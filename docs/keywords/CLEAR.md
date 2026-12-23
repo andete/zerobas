@@ -13,8 +13,7 @@ SPDX-License-Identifier: BSD-2-Clause
 > (2026-11-25, 8 more cases); not yet re-reviewed ([the keyword plan](spec-plan.md)).
 >
 > **Status (2026-11-06):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. One recorded
-> difference: less free memory than the VG-8020 (below).
+> errors ✓ · RAM usage not yet proven · every error ✓.
 > Speed is deliberately left out of these docs until on-par speed is
 > established for every keyword.
 
@@ -23,7 +22,7 @@ SPDX-License-Identifier: BSD-2-Clause
 `CLEAR` throws away every variable and array, and can at the same time set the
 size of the string space (where string values are kept) and the highest memory
 address BASIC may use. zerobas behaves like the Philips VG-8020 in every case
-we have measured, except that it has less free memory to give out.
+we have measured.
 
 ## Syntax
 
@@ -44,10 +43,14 @@ CLEAR [<string space>][,<memory top>]
   `n` afterwards. The size at start-up is 200. A bare `CLEAR`, `NEW` and `RUN`
   keep whatever size was set last.
 - **`CLEAR n,top`** also moves the top of BASIC's memory to `top` (it must lie
-  between &H8000 and &HF380 and leave room for the program and its string
-  space); moving the top does not change the string-space size.
+  between &H8000 and &HF380 and leave room for the program, its string space
+  and the file blocks); moving the top does not change the string-space size.
+- **How much room it wants**: `top` − 2 − 267 × (`MAXFILES` + 1) − `n` must lie
+  at least 160 bytes above the program's end, to the byte as on the VG-8020
+  (`make memedge-acceptance`).
 - **A refused `CLEAR` changes nothing**: the variables, the handler and the old
-  string-space size all stay.
+  string-space size all stay, and open files stay open. Only when the reason
+  is `Out of memory` are the open `GOSUB`s and `FOR`s gone.
 - **On a machine with a disk**, a `CLEAR` that succeeds also closes every open
   file (measured on the National CF-3300).
 
@@ -171,17 +174,8 @@ probe. Run file [`evidence/KDM_run1.out`](../../evidence/KDM_run1.out) (JSON, 20
 
 ## Differences from the reference
 
-**zerobas has less free memory than the VG-8020**, so a string space that just
-fits there can be `Out of memory` here: on 2026-09-27 `CLEAR 25000` was
-accepted on the VG-8020 and refused here. Since 2026-10-13 it fits on both
-(the disk's sector buffers moved out of a diskless machine's memory), and the
-first refused size is between 27000 and 27500 here since 2026-10-14 (26000 to
-27000 before, 25000 to 26000 before a second step on 2026-10-13), while the
-VG-8020 still accepts 28000
-([`fatfloor_clear_probe.out`](../../evidence/fatfloor_clear_probe.out),
-[`drawcompact_clear_probe.out`](../../evidence/drawcompact_clear_probe.out),
-[`wszero_s6_clear2.out`](../../evidence/wszero_s6_clear2.out)).
-That belongs to the **RAM usage** rung, which is not yet proven.
+None known. The free memory and the largest `CLEAR` are the VG-8020's
+(`make memedge-acceptance`).
 
 ## On later generations (MSX2, MSX2+)
 
@@ -189,7 +183,7 @@ That belongs to the **RAM usage** rung, which is not yet proven.
 
 ## Open (not measured)
 
-- [A] CLEAR n,top's room for the program (`CLEAR 200,&H8050`), `CLEAR 200,65535`, `CLEAR ,&HD000`; open
+- [A] `CLEAR 200,65535`, `CLEAR ,&HD000`; open
   files (the CF-3300's claim); CLEAR inside a GOSUB or a FOR.
 
 ## What we found, and how
@@ -246,7 +240,9 @@ That belongs to the **RAM usage** rung, which is not yet proven.
 ## Where it lives
 
 - `ex_clear` in [basic/clear.asm](../../basic/clear.asm): `clr_himem` reads the
-  memory top, `clr_h_fits` checks that it leaves room, `clr_done` clears, and
+  memory top, `mem_layout` and
+  `mem_fit` in [basic/main.asm](../../basic/main.asm) check that it leaves room,
+  `clr_done` clears, and
   `clr_files` closes the files.
 - The clearing itself is `vars_reset` in [basic/arrays.asm](../../basic/arrays.asm)
   and `clear_vars` in [basic/vars.asm](../../basic/vars.asm); the string space
@@ -263,6 +259,8 @@ That belongs to the **RAM usage** rung, which is not yet proven.
 
 - `make clearpool-acceptance` — the string-space size, what a bare `CLEAR`,
   `NEW` and `RUN` keep, and `Out of string space`.
+- `make memedge-acceptance` — the smallest memory `CLEAR` and `MAXFILES`
+  accept, and what a refused one leaves.
 - `make clearclose-acceptance` — files closed by `CLEAR` on the disk build.
 - `make kwsweep` — the bare form (a variable really reset), the string-space
   form, the memory-top form, and the error rows (`CLEAR 32767` among them).

@@ -15,36 +15,36 @@ How the measurements and decisions behind this page came about is in [archive/sp
   variables and arrays, growing up      [VARTAB .. STREND)
   free gap
   machine stack and frames, growing down   <- CSP, the frontier
-  CTLTOP = strheap_varceil()
+  STKTOP
   file blocks (MAXFILES)
-  string space                          [floor .. MEMSIZ), C = min(HIMEM, text ceiling)
+  string space                          (STKTOP .. MEMSIZ], C = min(HIMEM, text ceiling)
 ```
 
 The cells, all in [basic/sysvars.inc](../basic/sysvars.inc):
 
 | cell | holds |
 |---|---|
-| `CTLTOP` | the pool's top, equal to the published `STKTOP` |
+| `STKTOP` | the pool's top (published) |
 | `CSP` | the frontier: the base of the newest frame |
-| `GSP` | the base of the newest `GOSUB` frame, `CTLTOP` when there is none |
+| `GSP` | the base of the newest `GOSUB` frame, `STKTOP` when there is none |
 | `FSP` | the floor of the `FOR` run: the `FOR` frames are `[CSP, FSP)` |
 | `TSP` | the newest trap service record, valid only while `TRAPSVC` is non-zero |
 | `TRAPSVC` | the number of live service records |
 | `STREND` | the pool's collision floor: the first free byte above the arrays (section 6) |
 
-At rest `CSP`, `GSP`, `FSP`, `TSP` and `CTLTOP` are equal.
+At rest `CSP`, `GSP`, `FSP`, `TSP` and `STKTOP` are equal.
 
-`CTLTOP` is the file-block table's base less the string space: `min(HIMEM, text ceiling) - (MAXFILES+1) * 267 - 2 - string space`. This is the arithmetic the references publish as `STKTOP`, measured on the VG-8020 and the CF-3300 ([evidence/ctlstack_probe.py](../evidence/ctlstack_probe.py)): `CLEAR n` lowers it by exactly the change in `n`, `CLEAR n,addr` puts it at `addr - 269 - MAXFILES * 267 - n`, and each `MAXFILES` channel moves it by 267. The references take their frames from the memory `FRE(0)` reports, 7 bytes per `GOSUB` level and 25 per `FOR`.
+`STKTOP` is the file-block table's base less the string space: `min(HIMEM, text ceiling) - (MAXFILES+1) * 267 - 2 - string space`. The references use the same arithmetic, measured on the VG-8020 and the CF-3300 ([evidence/ctlstack_probe.py](../evidence/ctlstack_probe.py)): `CLEAR n` lowers it by exactly the change in `n`, `CLEAR n,addr` puts it at `addr - 269 - MAXFILES * 267 - n`, and each `MAXFILES` channel moves it by 267. The references take their frames from the memory `FRE(0)` reports, 7 bytes per `GOSUB` level and 25 per `FOR`.
 
-`strheap_varceil` answers the lower of `CTLTOP` and `CSP`, so a new variable or array cannot grow into live frames, and `FRE(0)` is that ceiling less `STREND`: every live frame lowers it by the frame's size.
+`CSP` is also the variables' ceiling, so a new variable or array cannot grow into live frames, and `FRE(0)` is `CSP` less `STREND`: every live frame lowers it by the frame's size.
 
-What moves the pool. `ctl_reset` ([basic/str-engine.asm](../basic/str-engine.asm)) sets `CSP`, `GSP`, `FSP` and `TSP` to a freshly derived `CTLTOP`, so it empties the pool, and it is called from:
+What moves the pool. `ctl_reset` ([basic/str-engine.asm](../basic/str-engine.asm)) sets `CSP`, `GSP`, `FSP` and `TSP` to `STKTOP`, so it empties the pool, and it is called from:
 
-- `clear_vars`, which is `RUN`, `NEW`, `CLEAR n`, `CLEAR n,addr`, `MAXFILES = n` (it ends in `CLEAR`'s wipe) and cold boot, which calls `ctl_reset` a second time once the sub-ROM is known;
+- `clear_vars`, which is `RUN`, `NEW`, `CLEAR n`, `CLEAR n,addr`, `MAXFILES = n` (it ends in `CLEAR`'s wipe) and cold boot;
 - the line store: storing or deleting a program line empties the pool, because the frames hold pointers into text the edit moves;
 - a control-stack overflow (section 5).
 
-`CLEAR` then slides the live machine stack down by the amount the frontier fell. A rejected `CLEAR` changes nothing. A `FOR` typed in direct mode survives the end of its line and does not survive `NEW` or `CLEAR`.
+`CLEAR` then slides the live machine stack down by the amount the frontier fell. A `CLEAR` or `MAXFILES` refused with `Out of memory` empties the pool and changes nothing else in memory. A `FOR` typed in direct mode survives the end of its line and does not survive `NEW` or `CLEAR`.
 
 What the references do, in measured terms. A `GOSUB` recursion ends in Out of memory at about 4000 levels on the VG-8020 and about 3300 on the CF-3300, and the depth moves with free memory: +2000 bytes of string space costs 286 frames on both. With `HIMEM` pinned by `CLEAR 200,&HC000` both reach the same depth. Abandoned trap dispatches are never reclaimed (section 4). Probes: [basic_probe_stackpool.py](../probes/basic/basic_probe_stackpool.py), [basic_probe_trapdepth.py](../probes/basic/basic_probe_trapdepth.py). The frame contents of the references were not read; only their sizes and their answers are used ([reference-stack-frames.md](reference-stack-frames.md)).
 
@@ -101,7 +101,7 @@ When the `NEXT` matches, the loop either continues (the frame stays, the body's 
 **`RETURN`** (`ex_return`):
 
 1. If `TRAPSVC` is non-zero it calls `trap_return_check` (section 4). The test is one RAM load on every `RETURN`.
-2. If `GSP` equals `CTLTOP` there is no `GOSUB` frame: every open `FOR` is dropped (`CSP := FSP`) and ERR 3 `RETURN without GOSUB` is raised, before any argument is parsed.
+2. If `GSP` equals `STKTOP` there is no `GOSUB` frame: every open `FOR` is dropped (`CSP := FSP`) and ERR 3 `RETURN without GOSUB` is raised, before any argument is parsed.
 3. Otherwise `ret_frame` ([basic/files.asm](../basic/files.asm)) reads the frame, sets `FSP := prevFSP`, `CSP := base + 7` and `GSP := prevFSP + gdelta`. The one store to `CSP` frees the frame, every `FOR` opened since it and a trap record below it. `RETURN <line>` pops the same way and then branches.
 
 **`RESUME`**, `RESUME NEXT` and `RESUME <line>` never touch the pool. An error handled by `ON ERROR` keeps the frames standing, as on both references (row `one` of the former gosuboom probe, no longer in the gate); the handler runs at the stack depth the error established.
@@ -132,7 +132,7 @@ What clears it:
 
 ## 5. Depth limits and the errors they raise
 
-A frame push refuses when the new base would be less than `STREND` plus `CTL_FRAME_MARGIN` (256 bytes, one page), or when `CSP` would wrap (an uninitialised pool, `CSP = 0`, refuses everything). The margin leaves room for the machine stack below the frontier. The VG-8020 refuses a frame with about 130 bytes left, so zerobas gives up a few frames sooner near the end of memory (the former gosuboom probe, row `edge`; no longer in the gate).
+A frame push refuses when the new base would be less than `STREND` plus `CTL_FRAME_MARGIN` (256 bytes, one page), or when `CSP` would wrap. The margin leaves room for the machine stack below the frontier. The VG-8020 refuses a frame with about 130 bytes left, so zerobas gives up a few frames sooner near the end of memory (the former gosuboom probe, row `edge`; no longer in the gate).
 
 The reachable depth is therefore a property of the memory map: it falls with every variable and array (the floor `STREND` rises), with `CLEAR n`, with `MAXFILES`, and with a lowered `HIMEM`. The absolute depth is not gated, because the references cannot agree on it either; what is gated is the model (section 7).
 
@@ -142,13 +142,13 @@ Errors:
 - **`NEXT without FOR` (ERR 1)** and **`RETURN without GOSUB` (ERR 3)**: section 3.
 - No separate "stack overflow" error exists.
 
-`FRE(0)` counts the frames as they stand. On the references 10 nested `GOSUB`s lower it by 70 bytes (7 per level, 25 per `FOR`), measured with [evidence/ctlfre_probe.py](../evidence/ctlfre_probe.py). Here `FRE(0)` is `min(CTLTOP, CSP) - STREND`, so each live frame lowers it by its size, and [sub/frelive.asm](../sub/frelive.asm) subtracts the evaluator's live depth on top.
+`FRE(0)` counts the frames as they stand. On the references 10 nested `GOSUB`s lower it by 70 bytes (7 per level, 25 per `FOR`), measured with [evidence/ctlfre_probe.py](../evidence/ctlfre_probe.py). Here `FRE(0)` is `CSP - STREND`, so each live frame lowers it by its size, and [sub/frelive.asm](../sub/frelive.asm) subtracts the evaluator's live depth on top.
 
 Evaluator and `DEF FN` depth share the pool only at its lower edge. Expression recursion runs on the machine stack below `CSP` and is refused against `STREND + STK_EVAL_RESERVE` by `stk_guard`, as [spec-basic-deepexpr-guard.md](spec-basic-deepexpr-guard.md) describes. A nested `DEF FN` call saves its block below `SP` (`ev_fn` in basic/deffn.asm) under the same reserve, and refuses with ERR 7. No separate nesting cap exists; unbounded `DEF FNA(X)=FNA(X)` ends in Out of memory.
 
 ## 6. The floor: `STREND`
 
-`STREND` (`$F6C6`, published) is the first free byte above the variables and arrays. Whatever makes or erases a variable or an array stores it ([basic/varfind.asm](../basic/varfind.asm), [basic/vars.asm](../basic/vars.asm)), and `vars_reset` sets it when the program area moves, so a push reads one word and nothing walks the arrays. `CTLTOP` is the only other stored bound; its inputs change only at `CLEAR`, `MAXFILES` and boot, and `clear_vars` rewrites it there.
+`STREND` (`$F6C6`, published) is the first free byte above the variables and arrays. Whatever makes or erases a variable or an array stores it ([basic/varfind.asm](../basic/varfind.asm), [basic/vars.asm](../basic/vars.asm)), and `vars_reset` sets it when the program area moves, so a push reads one word and nothing walks the arrays. `STKTOP` is the only other bound; it changes at `CLEAR`, `MAXFILES` and boot.
 
 ## 7. Gates
 

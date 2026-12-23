@@ -93,8 +93,8 @@ def call_store_line(m, lineno, token_bytes):
     """Store a line. BC=lineno, HL=TOKBUF_SCRATCH (pointing at token body)."""
     ptr = place_body(m, token_bytes)
     # 🔴 D-TXTCEIL: `store_line` now bounds the store against `SL_CEIL`, a RAM
-    # cell that `dl_store` publishes on the real machine (from fch_ctx_addr(1) =
-    # strheap_varceil). These tests call `store_line` DIRECTLY, so they must
+    # cell that `dl_store` publishes on the real machine (from
+    # STKTOP). These tests call `store_line` DIRECTLY, so they must
     # supply it too -- without it the cell is 0 in this harness's zeroed RAM,
     # every store is refused as OOM, and the abort funnel does `ld sp,(SAVSTK)`
     # with SAVSTK=0 and runs away (msxtest.StackLost). The value is TXTMAX, which

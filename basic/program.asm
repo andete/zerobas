@@ -96,30 +96,21 @@ dl_store:
                                             ; finished program on a mistyped line.
 dl_lnok:
                 push    bc                  ; guard line number across tokenise
-    IF CLEARPOOL
                 ; Publish the variable-region ceiling for the lineedit tenant, which
-                ; bounds the store: STKTOP (= strheap_varceil() at rest), set by
-                ; sh_ctl_reset at every clear_vars. Without it a program could grow
+                ; bounds the store: below STKTOP. Without it a program could grow
                 ; past HIMEM into the string and variable area.
                 ;
-                ; `push hl` is required: HL is tokenise's source cursor (parse_lineno
-                ; left it at the body) and fch_ctx_addr returns its result in HL.
-                ; BC is already saved by the push above; fetching here rather than
-                ; beside `jp store_line` keeps fch_ctx_addr from eating the line number.
-                ; fch_ctx_addr's IX contract is met by argument: store_line reaches the
-                ; tenant through le_call_op, which loads IX itself.
-                ; Guarded because the CLEARPOOL=0 build has no sh_chan_addr.
+                ; `push hl` is required: HL is tokenise's source cursor.
                 ; Evidence: evidence/prgend_overrun.py.
                 push    hl                  ; tokenise's source cursor
                 ld      hl,dir_line         ; an error in storing the line is a typed line's:
                 ld      (CURLINE),hl        ; no line number, ERL 65535
                 ld      a,1
                 ld      (DIRECTF),a
-                ld      hl,(STKTOP)         ; the variable ceiling that clear_vars
-                                            ; (sh_ctl_reset) publishes
+                ld      hl,(STKTOP)
                 ; The store must also leave the stack its reserve: the machine stack
                 ; descends from the pool's top, and growing the program pushes the
-                ; variable area up behind it, so a store bounded only by the varceil
+                ; variable area up behind it, so a store bounded only by STKTOP
                 ; would walk the variables into the live stack. Same reserve as
                 ; ctl_alloc keeps below the frontier (docs/spec-basic-spmerge.md §9).
                 ; STK_STORE_RESERVE: the VG-8020's store edge, sysvars.inc.
@@ -127,7 +118,6 @@ dl_lnok:
                 add     hl,de               ; -= STK_STORE_RESERVE
                 ld      (SL_CEIL),hl
                 pop     hl
-    ENDIF
                 ld      de,TOKBUF
                 call    tokenise            ; crunch the remainder of the line
                 ld      a,(TKOVF)
@@ -1031,7 +1021,7 @@ ex_return:
                                             ; SAVSTK, so a `pop hl` there would be
                                             ; wasted.
                 ld      hl,(GSP)            ; empty stack -> RETURN without GOSUB
-                ld      de,(CTLTOP)         ; this check comes first, before the
+                ld      de,(STKTOP)         ; this check comes first, before the
                 or      a                   ; argument is parsed or resolved, as on
                 sbc     hl,de               ; both references: `RETURN B` with an
                 jr      z,ex_ret_under      ; empty stack is ERR 3, not ERR 2, and

@@ -37,11 +37,7 @@ srm_try:                                    ; C = the length -> DE; CF: no room
                 ld      b,0
                 or      a
                 sbc     hl,bc
-    IF CLEARPOOL
                 ld      de,(STKTOP)
-    ELSE
-                ld      de,(STREND)
-    ENDIF
                 rst     $20
                 ret     c
                 ld      (FRETOP),hl

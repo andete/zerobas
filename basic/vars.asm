@@ -755,10 +755,9 @@ clear_vars:
                 ; call sites (cold boot in interp.asm init, RUN, NEW, CLEAR) and
                 ; the VG-8020 resets on all four: a live direct-mode FOR frame
                 ; does not survive NEW or CLEAR but does survive the end of the
-                ; typed line. One call empties the whole pool and re-derives its
-                ; top from strheap_varceil(); ex_clear stores POOLSIZE and HIMEM
-                ; before falling into clr_done, so CLEAR n / CLEAR n,addr move the
-                ; reachable depth (docs/control-stack.md §1).
+                ; typed line. One call empties the whole pool from STKTOP
+                ; down, which CLEAR has moved before it comes here
+                ; (docs/control-stack.md §1).
                 call    ctl_reset
                 ; Disarm the event traps too: an armed ON INTERVAL trap does not
                 ; fire after CLEAR on the VG-8020. Resetting GSP without TRAPSTK

@@ -141,7 +141,7 @@ cas_open_match:
 ; LOAD "CAS:" through #0's, OPEN "CAS:" AS #n through #n's. The buffer is
 ; block + FCH_HDRSZ, so no buffer of our own is needed. Channel blocks only move on
 ; MAXFILES / CLEAR, which close every file first.
-;   in: A = channel 0..MAXF. Clobbers A, BC, DE, HL, IX (fch_ctx_addr).
+;   in: A = channel 0..MAXF. Clobbers A, DE, HL.
 ; Evidence: evidence/casbuf_probe.out.
 cas_bufp_set:
                 call    fch_ctx_addr        ; HL = the channel's block

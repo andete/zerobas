@@ -13,7 +13,6 @@
 sub_first:
                 ld      a,1
                 ld      (SCNCNT),a
-                ld      (SUBSLOT_OK),a      ; the control pool may be laid out (ctl_reset)
                 ld      a,$F1
                 ld      ($F3E8),a
                 ld      a,11

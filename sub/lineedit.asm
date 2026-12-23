@@ -137,16 +137,11 @@ le_store:
                 ld      b,h
                 ld      c,l                     ; BC = size (for the bounds check)
                 ; bounds: PRGEND + size must stay below the ceiling selected
-                ; below -- SL_CEIL when CLEARPOOL, else the TXTMAX constant
+                ; below -- SL_CEIL
                 ld      hl,(PRGEND)
                 add     hl,bc
-    IF CLEARPOOL
                 ld      de,(SL_CEIL)        ; the live variable-region ceiling,
                                             ; published by dl_store
-    ELSE
-                ld      de,TXTMAX           ; CLEARPOOL=0 never writes SL_CEIL,
-                                            ; so keep the constant bound
-    ENDIF
                 or      a
                 sbc     hl,de                   ; (PRGEND+size) - the ceiling
                 jr      nc,le_oom               ; >= ceiling -> out of memory

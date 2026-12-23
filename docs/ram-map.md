@@ -33,7 +33,7 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 30 declared addresses in this project's own workspace `$E000..$F37F` (29 with a machine-readable width), plus **433** in the MSX standard work area at or above `$F380`.
+* **basic** — 30 declared addresses in this project's own workspace `$E000..$F37F` (29 with a machine-readable width), plus **431** in the MSX standard work area at or above `$F380`.
 * **disk** — 118 declared addresses in this project's own workspace `$E000..$F37F` (113 with a machine-readable width), plus **96** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
@@ -352,9 +352,9 @@ extents the standard already fixes would be noise, not rigour.
 | `$F66C` | 2 B | `basic` | `GFX_DDX` | $F66C: this command's dx (int16) (2) |  |
 | `$F66E` | 2 B | `basic` | `GFX_R` | radius (int16, >=0 -- resident guards G4-rneg) (2) |  |
 | `$F670` | 2 B | `basic` | `GFX_ASPS` | 8.8 minor scale S, round(minor_ratio*256); 256=no scale (2) |  |
-| `$F672` | 2 B | `basic` | `MEMSIZ` | MS-BASIC: top of string space = HIMEM - ((MAXF+1)*267 + 2), kept live (heap_cells) (2) |  |
+| `$F672` | 2 B | `basic` | `MEMSIZ` | MS-BASIC: top of string space = HIMEM - ((MAXF+1)*267 + 2), set by mem_set (basic/main.asm) (2) |  |
 | `$F672` |  | `disk` | `MEMSIZ` | PUBLISHED: top of string space |  |
-| `$F674` | 2 B | `basic` | `STKTOP` | MS-BASIC: top of BASIC's stack = MEMSIZ - POOLSIZE = the varceil, kept live (sh_ctl_reset) (2) |  |
+| `$F674` | 2 B | `basic` | `STKTOP` | MS-BASIC: top of BASIC's stack = MEMSIZ - the string space, set by mem_set (2) |  |
 | `$F674` |  | `disk` | `STKTOP` | PUBLISHED: top of BASIC's stack |  |
 | `$F676` |  | `basic` | `TXTTAB` | sysvar: pointer to the BASIC text base |  |
 | `$F676` |  | `disk` | `TXTTAB` | sysvar: pointer to the BASIC text base |  |
@@ -576,7 +576,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$FAF5` | 2 B | `basic` | `CSR_ADDR` | VRAM address of the cell the cursor covers (2 B) |  |
 | `$FAF7` | 1 B | `basic` | `CSR_CHAR` | the character it covers, put back on removal (1 B) |  |
 | `$FAF8` |  | `basic` | `EXBRSA` |  |  |
-| `$FAF9` | 2 B | `basic` | `POOLSIZE` | 2 B: the size CLEAR recorded. Written only by |  |
 | `$FAFB` | 2 B | `basic` | `TXTCEIL` | the text ceiling boot chose: TXTMAX or TXTMAX_NODISK (2 B) |  |
 | `$FAFD` | 1 B | `basic` | `CSR_ON` | 1 while the cursor is shown, else 0 (1 B) |  |
 | `$FAFE` | 2 B | `basic` | `RL_HL` | main -> tenant: the write cursor (LINEBUF, or AUTO's preset) (2) |  |
@@ -612,9 +611,8 @@ extents the standard already fixes would be noise, not rigour.
 | `$FC87` | 1 B | `basic` | `TRAPSVC` | 1 B: count of live SERVICING entries == depth of the |  |
 | `$FC88` | 1 B | `basic` | `SUBSLOT_OK` | 1 = a CD sub-ROM was found and recorded, else 0 (1 B) |  |
 | `$FC8A` | 2 B | `basic` | `CSP` | the pool's allocation frontier, descending (2) |  |
-| `$FC8C` | 2 B | `basic` | `CTLTOP` | the pool's TOP = strheap_varceil(), cached (2) |  |
 | `$FC8E` | 2 B | `basic` | `TSP` | newest trap SERVICE record; valid iff TRAPSVC != 0 (2) |  |
-| `$FC92` | 2 B | `basic` | `GSP` | newest GOSUB frame's address; == CTLTOP if none (2) |  |
+| `$FC92` | 2 B | `basic` | `GSP` | newest GOSUB frame's address; == STKTOP if none (2) |  |
 | `$FC94` | 2 B | `basic` | `FSP` | the FOR run's FLOOR: FOR frames are [CSP,FSP) (2) |  |
 | `$FC96` | 2 B | `basic` | `PRGEND` | addr of the $0000 end-of-program marker (2 bytes) |  |
 | `$FC96` | 2 B | `disk` | `PRGEND` | addr of the $0000 end-of-program marker (2 bytes) |  |

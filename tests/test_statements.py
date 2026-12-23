@@ -49,13 +49,6 @@ def run_prog_cap(m, lines):
     m.trap("BREAKX", lambda mm: setattr(mm.cpu, "f", mm.cpu.f & ~0x01))
     for b in ("CHGMOD", "CHGCLR", "CLS", "ERAFNK", "DSPFNK"):
         m.trap(b, lambda mm: None)
-    # `rp_lp` re-bases the machine stack on the pool frontier (`ld sp,(CSP)`)
-    # on every pass. On a real machine `ctl_reset` publishes `CSP` at cold boot,
-    # but it derives the value through a sub-ROM call this harness does not
-    # have, so here CSP stays 0 and SP would go to 0. Supply what the machine
-    # publishes: a value inside the harness's stack band [0x8000,0xf380] and
-    # below every private cell. TXTMAX_NODISK is the diskless program-RAM top.
-    m.trap("ctl_reset", lambda mm: mm.poke_w(mm.sym["CSP"], mm.sym["TXTMAX_NODISK"]))
     out = m.capture_chput()
     m.call("new_prog")
     for lineno, body in lines:
@@ -221,7 +214,7 @@ def run():
     # right side is Illegal function call unless X already exists.
     def run1(lines):
         m1 = Machine(ROM, SYM, rom_base=MAIN_BASE)
-        m1.poke_w(m1.sym["POOLSIZE"], 200)    # the cold-boot string space (init)
+        m1.string_space(200)    # the cold-boot string space (init)
         return run_prog_cap(m1, lines)
 
     check("LET X (double) exists before its RHS",

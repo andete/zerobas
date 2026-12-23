@@ -1079,17 +1079,12 @@ ev_ff_loc:                                  ; LOC(n)
 ; machine-specific, as the variable form's is).
 ; The channel takes the verbs' one rule (fch_check: 5 / 59 / 52, as on both references). An unopened
 ; channel answers its address: no mode test.
-; fch_ctx_addr is a CALSLT and IX is the evaluator's token cursor, so IX is saved
-; across it (as in lof_nz).
 ev_ff_varptrch:
                 ld      a,e
                 or      a                   ; Z on #0 -- FCB #0 is an
                 call    nz,fch_check_nz     ; address too, so
                                             ; only #1.. take the 52 range test
-                push    ix
-                call    fch_ctx_g           ; HL = channel A's block (fch_ctx_addr
-                                            ; behind stk_room)
-                pop     ix
+                call    fch_ctx_addr        ; HL = channel A's block
                 ex      de,hl               ; DE = the address; FACTYP is already
                 ret                         ; int (ev_ff_ckdone's flt_int_result)
 eof_dev:                                    ; A = FCH_MODES[E], not disk.
@@ -1196,7 +1191,6 @@ ev_ff_fre:
                                            ; bare FRE -> Syntax error
                 call    ev_logic            ; either type; the value is not used (no domain
                                             ; check: FRE(-1) must not raise, as POS(-1))
-    IF CLEARPOOL
                 ; The two forms answer different questions: FRE(s$) is the pool's
                 ; free bytes and FRE(n) is the variable space below the pool floor.
                 ld      c,SHOP_FRE          ; the string pool's
@@ -1204,12 +1198,10 @@ ev_ff_fre:
                 cp      3
                 jr      z,ev_fre_close
                 ld      c,SHOP_FREVAR       ; the variable space's
-    ENDIF
 ev_fre_close:
                 call    evsp_close
                 inc     ix
                 push    ix                  ; sh_go clobbers IX (the cursor)
-    IF CLEARPOOL
                 ld      a,c                 ; the op chosen above, in C -- which
                                             ; POOL to report is decided by the
                                             ; ARGUMENT'S TYPE, not here
@@ -1217,10 +1209,6 @@ ev_fre_close:
                 ; evaluator's stack depth for FRE(n); IX (one past FRE's `)`) is
                 ; its mark.
                 call    fre_go              ; HL = the free bytes
-    ELSE
-                ld      a,SHOP_FRE
-                call    sh_go               ; HL = the free bytes
-    ENDIF
                 pop     ix
                 call    flt_int_result      ; an int result even when the argument
                 ex      de,hl               ;  was a float or a string (A only):

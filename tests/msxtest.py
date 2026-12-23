@@ -162,7 +162,7 @@ class Machine:
         # boot sets too: 4 KB, clear of the tests' own cells.
         if "TXTMAX" in self.sym:
             self.poke_w(0xF674, 0xD000)
-            self.poke_w(0xF69B, 0xE000)
+            self.string_space(4096)
         # new_prog keeps the program base it finds in TXTTAB; the cold start seeds
         # it ($8001), so seed it here the same way.
         if "TXTTAB" in self.sym and "TXTBASE" in self.sym:
@@ -403,6 +403,12 @@ class Machine:
         if isinstance(data, int):
             data = bytes([data])
         self.mem[a:a + len(data)] = data
+
+    def string_space(self, size):
+        """`CLEAR size`'s string space, empty, above STKTOP: MEMSIZ and FRETOP at its last byte."""
+        top = self.mem[0xF674] + 256 * self.mem[0xF675] + size
+        self.poke_w(0xF672, top)
+        self.poke_w(0xF69B, top)
 
     def poke_w(self, a, v):
         self.mem[a] = v & 0xFF

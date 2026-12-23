@@ -35,12 +35,12 @@ repl:
                 ; and the `jr repl` below) and never returns, so discarding the stack
                 ; here discards nothing live. Every other candidate has a return
                 ; address in flight (spec §3 lists them).
-                ; Re-read on every pass, never cached: `CLEAR n,addr` moves `CTLTOP`
+                ; Re-read on every pass, never cached: `CLEAR n,addr` moves `STKTOP`
                 ; and so moves `CSP`, and rereading it makes the stack follow
                 ; `CLEAR`/`RUN`/`NEW` (spec §17).
                 ; Frames may be live here -- a `Break` leaves the GOSUB/FOR frames
                 ; standing so `CONT` can resume -- so the stack is based at the
-                ; frontier, below them, not at `CTLTOP`.
+                ; frontier, below them, not at `STKTOP`.
                 ; There is no cold-boot zero guard: on a cold boot ctl_reset has run
                 ; before the first `repl` entry (CSP is already set), and every
                 ; other entry is a `jp` from a running machine.

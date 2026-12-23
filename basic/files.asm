@@ -160,31 +160,14 @@ new_prog_quiet:
 ; mid-routine with live registers.
 ; --- layout_from_himem: MS-BASIC's memory layout below HIMEM ------------------
 ; A stock disk ROM reads it (through H.RUNC) to rebuild the layout under the HIMEM it
-; lowers. The rule, as the VG-8020 has it at HIMEM $F380 and $DF95 alike:
-; MEMSIZ = HIMEM - $218, FRETOP = MEMSIZ, FILTAB = MEMSIZ + 2 and its next word
-; MEMSIZ + $0F, STKTOP = MEMSIZ - 200, SAVSTK = STKTOP - 2.
-; This is the cold start's fallback only (MAXFILES 1, string space 200 are the boot
-; values); from the first clear_vars on, sh_ctl_reset (STKTOP) and heap_cells
-; (MEMSIZ / FRETOP / FILTAB / NULBUF) keep the cells by the general rule, through
-; CLEAR and MAXFILES.
-; Out: HL = STKTOP. Clobbers AF, DE.
+; lowers. As the VG-8020 has it at HIMEM $F380 and $DF95 alike: MEMSIZ = HIMEM - $218,
+; STKTOP = MEMSIZ - 200, SAVSTK = STKTOP - 2, FILTAB = MEMSIZ + 2. Out: HL = STKTOP.
 ; Evidence: evidence/AE_hrunc_when.out, evidence/AE_nmshost_sysdata.out, evidence/stke_memman.out.
 layout_from_himem:
-                ld      hl,(HIMEM)
-                ld      de,-$218
-                add     hl,de
-                ld      (MEMSIZ),hl
-                ld      (FRETOP),hl
-                inc     hl
-                inc     hl
-                ld      (FILTAB),hl
-                ld      de,$0D
-                add     hl,de
-                ld      (FILTAB+2),hl
-                ld      hl,(MEMSIZ)
-                ld      de,-200
-                add     hl,de
-                ld      (STKTOP),hl
+                call    mem_boot
+                push    hl
+                call    heap_cells
+                pop     hl
                 dec     hl
                 dec     hl
                 ld      (SAVSTK),hl
@@ -1212,22 +1195,6 @@ nst_body:
 ; clobbered, BC / DE / IX / IY kept, no CALSLT. Statement callers still guard
 ; their HL text cursor.
 ; ===========================================================================
-
-; fch_ctx_addr -- HL = base of channel A's context block (A = 1..FCH_CEIL).
-;
-; The table is MS-BASIC's file area, above the string pool: FILTAB = MEMSIZ + 2,
-; MEMSIZ = min(HIMEM,TXTCEIL) - (MAXF+1)*FCH_CTXSZ - 2, and FCB #A =
-;   FILTAB + 2*(MAXF+1) + A*FCH_BLKSZ
-; The address is asked of the string-heap tenant (op 18, sh_chan_addr), whose
-; callee chain is sub-ROM anyway, so a resident copy would save nothing.
-; IX: call_strheap is a CALSLT, so every caller guards IX itself if it needs it
-; (ev_ff_varptrch does).
-; Clobbers A, BC, DE, IX.
-fch_ctx_addr:
-                ld      l,a                 ; blk+0 = the channel number (1-based)
-                ld      a,SHOP_CHAN
-                jp      sh_go               ; HL = the channel block address
-
 
 ; fch_select -- make channel A the live one: FCH_ACTIVE := A (disk.rom's hooks
 ; find the channel's FCB row through it). A = channel (range-validated, or 0

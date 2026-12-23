@@ -81,13 +81,8 @@ def run():
         return SRCDESC
 
     def reset_strtab(pool=200):
-        """Fresh variable chain + string heap.
-
-        POOLSIZE is a COLD-BOOT-only default (basic/interp.asm init sets 200; NEW
-        and CLEAR deliberately keep the current size), so it is seeded here before
-        new_prog -- otherwise the heap floor derives from an unset cell and every
-        store fails with ERR=11 (out of string space)."""
-        m.poke_w(s["POOLSIZE"], pool)
+        """Fresh variable chain + string heap. NEW keeps the size of the string space, so it is set first."""
+        m.string_space(pool)
         m.call("new_prog")
 
     # ==================================================================

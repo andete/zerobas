@@ -91,7 +91,7 @@ evidence/AE_bload_ref.out	3c7dbc187902				unknown
 evidence/AE_bloadeject_ref.out	fa8bdef7f9ab	scratchpad/bloadeject.py			stated	file
 evidence/AE_bootcells3_diff_after.out	2c93dc8884d5				unknown	
 evidence/AE_bootcells3_diff_before.out	2c93dc8884d5				unknown	
-evidence/AE_bootcells3_hosts.out	688d4ebd7506	evidence/pubfree_map.py			inferred	cite:basic/sysvars.inc
+evidence/AE_bootcells3_hosts.out	688d4ebd7506				unknown	
 evidence/AE_bootdate_cleanup.out	513d3b1b659c				unknown	
 evidence/AE_bootdate_edit.out	74bb79303bd4	scratchpad/bootdate_probe.py			stated	file
 evidence/AE_bootfix_vg.out	6ecf0d302546				unknown	
@@ -5062,7 +5062,7 @@ evidence/wszero_s3_bisect.out	01f8e6bac28f				unknown
 evidence/wszero_s3_knife.py	01f8e6bac28f				n/a	
 evidence/wszero_s4_knife.py	4e360f72ad0c				n/a	
 evidence/wszero_s5_knife.py	3681f485898c				n/a	
-evidence/wszero_s5_q2_bisect.out	3681f485898c	evidence/pubfree_map.py			inferred	cite:basic/sysvars.inc
+evidence/wszero_s5_q2_bisect.out	3681f485898c				unknown	
 evidence/wszero_s6_clear2.out	99f966320018				unknown	
 evidence/wszero_s6_fremem.out	99f966320018				unknown	
 evidence/wszero_s6_knife.py	99f966320018				n/a	

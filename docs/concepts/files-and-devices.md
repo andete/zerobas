@@ -41,6 +41,9 @@ CF-3300 it agreed.
   §2, §4). The string space (`FRE("")`) is not touched.
 - **Setting `MAXFILES` closes every file and clears the variables**, even to
   the same value; so does an accepted `CLEAR`.
+- **A `MAXFILES` that does not fit in memory** is `Out of memory`: the files are
+  closed and the open `GOSUB`s and `FOR`s are gone, the count and the variables
+  stay as they were (`make memedge-acceptance`).
 - **Channel 0 is not for programs**: `OPEN ... AS #0` is `Bad file number`
   (52), and `CLOSE #0` does nothing. On the references it is the channel
   `LOAD` and `SAVE` use.

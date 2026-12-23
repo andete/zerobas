@@ -133,6 +133,7 @@ or append channel.
 | a drive that does not exist (`"Q:X.TXT"`) | 62 `Bad drive name` |
 | `MAXFILES=16`, `MAXFILES=-1` | 5 `Illegal function call` |
 | `MAXFILES=65536` | 6 `Overflow` |
+| `MAXFILES=15` with too little memory left | 7 `Out of memory` |
 
 ## Example
 

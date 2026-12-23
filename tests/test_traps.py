@@ -100,13 +100,13 @@ def t_set_state(fails):
 
 # The control frames live in one descending pool whose top the sub-ROM tenant
 # derives; there is no sub ROM here, so the harness seeds it. The addresses are
-# arbitrary; what matters is STREND < CTLTOP with room between.
+# arbitrary; what matters is STREND < STKTOP with room between.
 POOL_TOP, POOL_FLOOR = 0xD000, 0x9000
 
 
 def seed_pool(m, top=POOL_TOP):
     """An empty pool: every pointer at the top, the collision floor well below."""
-    for cell in ("CTLTOP", "CSP", "GSP", "FSP", "TSP"):
+    for cell in ("STKTOP", "CSP", "GSP", "FSP", "TSP"):
         m.poke_w(m.addr(cell), top)
     m.poke_w(m.addr("STREND"), POOL_FLOOR)
 
@@ -135,11 +135,11 @@ def t_check_traps_fire(fails):
     # The frames come out of one descending pool; the harness stands in for the
     # sub-ROM tenant that would size it (see the pool note above).
     # GSP and FSP are seeded apart on purpose: GSP is the innermost GOSUB frame,
-    # FSP is the FOR run's floor, and seeding both to CTLTOP would let a fix that
+    # FSP is the FOR run's floor, and seeding both to STKTOP would let a fix that
     # confused them pass. FSP is parked one FOR frame below the top, so the value
     # the frame records cannot come by accident from a zeroed cell.
     POOL_TOP, POOL_FLOOR = 0xD000, 0x9000
-    for cell in ("CTLTOP", "CSP", "GSP", "TSP"):
+    for cell in ("STKTOP", "CSP", "GSP", "TSP"):
         m.poke_w(m.addr(cell), POOL_TOP)
     m.poke_w(m.addr("STREND"), POOL_FLOOR)
     m.poke_w(m.addr("CURLINE"), 0x8000)            # the "current line" saved into the frame

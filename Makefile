@@ -4164,6 +4164,10 @@ switch-build-check:
 strtop-acceptance: machines
 	python3 probes/basic/basic_probe_strtop.py
 
+# --- memedge-acceptance: CLEAR and MAXFILES with memory nearly full, against the VG-8020's
+memedge-acceptance: machines
+	python3 probes/basic/basic_probe_memedge.py
+
 # --- hrun-acceptance: lines, boxes, fills and DRAW over a drawing, VRAM against the VG-8020's
 hrun-acceptance: machines
 	python3 probes/basic/basic_probe_hrun.py
@@ -4733,7 +4737,7 @@ clean:
         penderr-acceptance \
         stmtpend-characterize stmtpend-acceptance \
         screenerr-characterize screenerr-acceptance \
-        lineerr-characterize lineerr-acceptance hrun-acceptance strtop-acceptance \
+        lineerr-characterize lineerr-acceptance hrun-acceptance strtop-acceptance memedge-acceptance \
         lof-characterize lof-acceptance \
         badfnum-characterize badfnum-acceptance \
         deffn-acceptance deffn-selftest probe-sides-selftest switch-build-check cbios-build-check \

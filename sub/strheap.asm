@@ -77,7 +77,7 @@ she_dispatch:
                 ld      h,(hl)
                 ld      l,a
                 ; HL = she_table[op]
-                ; z80flow: table she_table 9
+                ; z80flow: table she_table 7
                 jp      (hl)
 she_table:
                 dw      she_gc              ; SHOP_GC
@@ -86,11 +86,7 @@ she_table:
                 dw      sh_val_parse        ; SHOP_VAL
                 dw      sh_free_gap         ; SHOP_FRE
                 dw      sh_read             ; SHOP_READ
-    IF CLEARPOOL
-                dw      sh_ctl_reset        ; SHOP_CTL
                 dw      sh_free_vars        ; SHOP_FREVAR
-                dw      sh_chan_addr        ; SHOP_CHAN
-    ENDIF
 ; --- the parameter block -----------------------------------------------------
 ; basic/str-engine.asm's `sh_go` pushes BC, DE, HL and then a word whose high
 ; byte is the op and low byte the caller's L, and passes the block's address in
@@ -102,7 +98,6 @@ she_table:
 ;   +10 START, +11 COUNT (pushed by the caller before `call sh_go`: SHOP_MID)
 ; VAL (SHOP_VAL, SHOP_VALSCR) puts its int result at +4 and its type at +6.
 ; IY is the block.
-SHB_LEN         equ     0
 SHB_OP          equ     1
 SHB_ERR         equ     1
 SHB_SRC         equ     2
@@ -137,122 +132,6 @@ she_put0:
                 call    she_putp
                 xor     a
                 jr      she_seterr_ret
-; --- strheap_floor: -> HL = the string pool's low boundary ------------------
-; MEMSIZ - POOLSIZE (docs/spec-basic-clearpool.md §3). The pool is
-; floor+1 .. MEMSIZ; everything below the floor belongs to variables and arrays.
-;
-; Derived, never stored: every input lives in RAM, so `CLEAR ,himem` (which
-; moves the ceiling and never touches POOLSIZE) is picked up on its own.
-;
-; The clamp is needed: HIMEM is user-settable (`CLEAR 500,&H9000`), so a
-; ceiling below the requested pool is expressible. A wrapped subtraction would
-; put the floor above the ceiling and hand out bodies over the top of RAM;
-; answering 0 makes every allocation fail with ERR 14.
-; Clobbers A,B,C,D,E,H,L.
-strheap_floor:
-                call    strheap_memsiz      ; HL = MEMSIZ, the pool's top
-                ld      de,(POOLSIZE)
-                or      a
-                sbc     hl,de
-                ret     nc
-svc_under:                                  ; (strheap_memsiz's under-run lands here too)
-                ld      hl,0                ; pool larger than the whole map
-                ret
-
-; --- strheap_varceil: -> HL = the variable/array region's ceiling ----------
-; = strheap_floor() = STKTOP. Memory, top down:
-;
-;   [PRGEND+2 .. varceil) variables+arrays | (STKTOP .. MEMSIZ] string pool
-;   | 1 B | [MEMSIZ+2 = FILTAB .. C) FILTAB's table + FCB #0..#MAXF
-;
-; The channel table sits above the string pool, so `MAXFILES=n` costs
-; n*FCH_CTXSZ of FRE(0) and leaves FRE("") alone, as the CF-3300 does (characterization §2: the
-; 267 B/channel ladder; §5: the string pool reads 200 at MAXFILES 0 and 8 alike).
-;
-; Derived, never stored: MAXF, POOLSIZE and HIMEM all live in RAM, so every
-; derivation is current and no hook is needed at CLEAR / MAXFILES / boot.
-; strheap_floor's clamp applies: answering 0 makes every allocation fail
-; rather than wrapping the ceiling above the pool.
-; Clobbers A,B,C,D,E,H,L. Preserves IX/IY (both array callers rely on IY).
-strheap_varceil:
-                call    strheap_floor       ; HL = the pool's floor = STKTOP
-svc_ctl:
-                ; Control frames descend from this same ceiling, so the variable and
-                ; array region may only grow up to the pool's live frontier CSP, not
-                ; to the empty pool's top. Without this a deep recursion and a fresh
-                ; `DIM` would overwrite each other; the pool's own check (ctl_alloc
-                ; against STREND) covers only one side. CSP == CTLTOP when the pool
-                ; is empty, so this costs nothing at rest.
-                ; It must not fire before the pool is initialised: CSP is not valid
-                ; until clear_vars has run sh_ctl_reset (cold boot, before any array
-                ; can exist), so a zero CSP is treated as "unchanged".
-                ld      de,(CSP)
-                ld      a,d
-                or      e
-                ret     z                   ; CSP not initialised yet -> unchanged
-                ; No stack reserve here, deliberately: CTL_STACK_MARGIN must be kept
-                ; clear below the frontier, but this routine is also the pool's top
-                ; (`CTLTOP`, basic/program.asm) and the source of the program-text
-                ; store ceiling `SL_CEIL`, so a reserve taken here would move the
-                ; whole map. The reserve is taken where variables and arrays grow
-                ; (basic/varfind.asm var_room).
-                push    hl
-                or      a
-                sbc     hl,de
-                pop     hl
-                ret     c                   ; ceiling already below CSP -> unchanged
-                ex      de,hl               ; CSP is the lower of the two
-                ret
-
-; --- strheap_memsiz: -> HL = MEMSIZ, the string pool's top -------------------
-; Layout, top down, as measured on the VG-8020: the ceiling C = min(HIMEM,TXTCEIL), then the file area
-; [MEMSIZ+2, C) (FILTAB's pointer table, 2 B a channel #0 included, and FCB
-; #0 .. #MAXFILES; FCH_CTXSZ = 267 B a channel in all), then the string pool
-; MEMSIZ - POOLSIZE + 1 .. MEMSIZ, then the variables. So
-; MEMSIZ = C - (MAXF+1)*FCH_CTXSZ - 2, FILTAB = MEMSIZ + 2, and STKTOP = the
-; pool's floor (strheap_floor).
-; Derived, never stored: sh_ctl_reset publishes the STKTOP cell and
-; heap_reset (basic/str-engine.asm) the rest (MEMSIZ / FRETOP / FILTAB /
-; NULBUF) from it at every clear_vars (boot, RUN, NEW, CLEAR, MAXFILES).
-; The clamp: a file area that does not fit under C answers 0 (svc_under), and
-; so does the floor under it, so every allocation then fails honestly.
-; Clobbers A,B,C,D,E,H,L. Preserves IX/IY.
-strheap_memsiz:
-                call    strheap_ceiling     ; HL = C
-                ld      a,(MAXF)
-                inc     a                   ; MAXFILES + 1 blocks: #0 is reserved
-                                            ; at every MAXFILES, 0 included
-                                            ; Evidence: evidence/fcb0_run.out.
-                ld      b,a
-                ld      de,-FCH_CTXSZ       ; one channel's block
-smz_lp:
-                add     hl,de               ; CF set iff no borrow (HL >= block)
-                jr      nc,svc_under
-                djnz    smz_lp
-                dec     hl
-                dec     hl                  ; FILTAB = MEMSIZ + 2
-                ret
-
-; --- strheap_ceiling: -> HL = C = min(HIMEM,TXTMAX) -------------------------
-; The heap's fixed upper bound: strings compact tight against it, never
-; against the moving FRETOP.
-; Clobbers A,B,C,H,L.
-strheap_ceiling:
-                ld      hl,(HIMEM)
-                ld      a,h
-                or      l
-                jr      z,shc_txtmax
-                push    hl
-                ld      bc,(TXTCEIL)        ; boot's ceiling, not the constant
-                or      a
-                sbc     hl,bc
-                pop     hl
-                jr      c,shc_have          ; HIMEM<TXTCEIL -> ceiling=HIMEM
-shc_txtmax:
-                ld      hl,(TXTCEIL)
-shc_have:
-                ret
-
 ; --- strheap_gc: O(n^1.5) sort-then-sweep compaction (spec §5) --------------
 ; Enumerate the live heap-body root descriptors into a transient buffer, sort
 ; them by heap address (in-place shell sort), then do one
@@ -282,8 +161,8 @@ strheap_gc:
                 inc     hl                  ; FRETOP is the last free byte
                 ld      (ix+0),l
                 ld      (ix+1),h            ; OLD_FRETOP: the lowest body
-                call    strheap_memsiz      ; HL = MEMSIZ, the pool's last byte
-                inc     hl                  ; C, behind it
+                ld      hl,(MEMSIZ)
+                inc     hl                  ; C, behind the pool's last byte
                 ld      (ix+2),l
                 ld      (ix+3),h            ; CEIL = C
                 ld      (ix+8),l
@@ -763,118 +642,37 @@ sgs_passdone:
 ; --- sh_free_gap: SHOP_FRE, the FRE("") value (docs/spec-basic-binfre.md §4) -
 ; -> SH_PTR = the number of bytes still allocatable; SH_ERR = 0 always.
 ;
-; With CLEARPOOL this is `FRETOP - strheap_floor()`: what is left of the pool
-; `CLEAR n` sized. The floor is STKTOP, the cell str_room
-; (basic/strmake.asm) tests, so FRE cannot drift from what an allocation will accept. The pool owns its floor
-; address, so there is no +2 (`CLEAR 100` then a 100-byte string reads 0).
+; FRETOP - STKTOP, the test str_room (basic/strmake.asm) makes, so FRE cannot drift from
+; what an allocation will accept.
 sh_free_gap:
                 ; Compact first: the heap is a bump allocator that only collects on a
                 ; collision, so FRETOP still counts every dead temp (`A$=STRING$(100,"A")`
                 ; leaves 200 bytes of garbage). The reference recovers a dropped string
                 ; at the next FRE(s$).
                 call    strheap_gc
-    IF CLEARPOOL
-                call    strheap_floor       ; HL = the pool floor
-    ELSE
-                ld      hl,(STREND)
-    ENDIF
-                ex      de,hl
+                ld      de,(STKTOP)
                 ld      hl,(FRETOP)
                 or      a
-                sbc     hl,de               ; HL = FRETOP - floor
+                sbc     hl,de               ; HL = FRETOP - STKTOP
                 jr      nc,sfg_have
 sfg_zero:
                 ld      hl,0                ; a full heap must read 0, never negative
 sfg_have:                                   ; common tail: SH_PTR = HL, SH_ERR = 0
                 call    she_putp
-sfg_ok:
                 xor     a
                 jp      she_seterr_ret
 
-    IF CLEARPOOL
 ; --- sh_free_vars: SHOP_FREVAR -- FRE(n), free VARIABLE space --------------
-; -> SH_PTR = `varceil - STREND`, the room the variable/array region still has
-; before it reaches the string pool; SH_ERR = 0 always.
-;
-; sh_free_gap answers the other pool. No GC here, on purpose: GC compacts string
-; bodies, and moves neither STREND nor the ceiling, so it could not change this
-; answer.
-;
-; The ceiling is strheap_varceil, not strheap_floor: the file-channel table sits
-; between them, so `MAXFILES=n` shows in FRE(0) and not in FRE(""), as on the
-; reference. FRE(0) is calibrated to the VG-8020's readings
-; (28815 at boot), not to a byte count of this machine's own map.
+; -> SH_PTR = CSP - STREND, the room between the arrays and the FOR / GOSUB records;
+; SH_ERR = 0 always. No collection here: it moves neither. Calibrated to the VG-8020's
+; readings (28815 at boot), not to a byte count of this machine's own map.
 sh_free_vars:
-                call    strheap_varceil     ; HL = the variable ceiling
+                ld      hl,(CSP)
                 ld      de,(STREND)
                 or      a
-                sbc     hl,de               ; HL = varceil - STREND
+                sbc     hl,de               ; HL = CSP - STREND
                 jr      nc,sfg_have         ; SH_PTR = the gap, SH_ERR = 0
                 jr      sfg_zero            ; region already at/over the floor -> 0
-
-; --- sh_ctl_reset: SHOP_CTL -- (re)derive the control pool's top and floor ------
-; (docs/control-stack.md §1)
-; CTLTOP := strheap_varceil(); CSP := GSP := FSP := TSP := CTLTOP;
-; SH_ERR always 0. Clobbers everything (tenant convention).
-;
-; CTLTOP is varceil because that is the reference's STKTOP:
-; `(ceiling - files) - string space`, the expression already used for the
-; channel table and the string pool.
-;
-; This is the only pool operation that crosses a slot, and it must be the only
-; one: it needs strheap_varceil (POOLSIZE/HIMEM/MAXF), which is sub-ROM knowledge, and it runs from clear_vars (cold
-; boot, RUN, NEW, CLEAR). The push and pop paths are main-ROM, touch only RAM,
-; and sit on the GOSUB/FOR hot path, so they must not CALSLT (docs/spec-basic-interpspeed.md).
-;
-; Do not wrap this in `IF CLEARPOOL`: it is already inside the block opened for
-; sh_free_vars/sh_chan_addr, and pasmo accepts the unbalanced pair silently.
-sh_ctl_reset:
-                ; FNSP is power-on garbage until written and `sg_walk_fnframe` walks
-                ; that chain on the first GC, so zero it here (no FN call is live
-                ; across NEW / RUN / CLEAR).
-                ld      hl,0
-                ld      (FNSP),hl
-                call    strheap_varceil     ; HL = the pool top (= reference STKTOP)
-                ld      (STKTOP),hl         ; published for heap_reset (main), which
-                                            ; derives MEMSIZ etc. from it
-                ld      (CTLTOP),hl
-                ld      (CSP),hl
-                ld      (GSP),hl
-                ld      (FSP),hl
-                ld      (TSP),hl
-                call    she_putp
-                jr      sfg_ok              ; SH_ERR = 0
-
-; --- sh_chan_addr: SHOP_CHAN -- the dynamic file-channel block address ---
-; SH_LEN = channel 0..MAXF -> SH_PTR = FCB #ch = MEMSIZ + 2 + 2*(MAXF+1) + ch*FCH_BLKSZ
-; SH_ERR = 0 always (the caller has range-checked the channel through
-; fch_valid; an out-of-range one would address past the table).
-;
-; Layout, bottom up: MEMSIZ, 2 B gap, FILTAB's pointer table (2 B a channel,
-; #0 included), then FCB #0, #1 .. #MAXFILES. The table's bytes stay reserved;
-; nothing here writes FILTAB. Reached from basic/files.asm's fch_ctx_addr.
-sh_chan_addr:
-                call    strheap_memsiz      ; HL = MEMSIZ: the table base is MEMSIZ+2.
-                                            ; Not varceil: its CSP clamp moves it onto
-                                            ; the control frames
-                ld      a,(MAXF)
-                inc     a
-                inc     a                   ; + 1: the 2 B from MEMSIZ to FILTAB
-                add     a,a                 ; the pointer table's size (+ those 2)
-                ld      e,a
-                ld      d,0
-                add     hl,de               ; HL = FCB #0
-                ld      a,(iy+SHB_LEN)          ; A = channel number, 0..MAXFILES
-                or      a
-                jr      z,sca_have          ; channel 0 -> the first block
-                ld      b,a
-                ld      de,FCH_BLKSZ        ; the 265 B block stride
-sca_lp:
-                add     hl,de
-                djnz    sca_lp
-sca_have:
-                jr      sfg_have            ; SH_PTR = HL, SH_ERR = 0
-    ENDIF
 
 ; --- sh_mid_store: SHOP_MID -- the MID$ statement's store ----------------
 ; (reached from basic/str-engine.asm ex_mid_stmt, after n/m are parsed).

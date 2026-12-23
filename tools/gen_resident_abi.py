@@ -316,11 +316,6 @@ REQUIRED_DISK_CALLBACK: list[str] = [
     "str_eval",                 # STRPTR = the RHS descriptor; CF = string
     "type_mismatch_error",      # ERR 13, raised from a call-back
     "stmt_error",               # ERR 2, likewise
-    # KILL refuses a file that is OPEN (64), which needs every open channel's
-    # directory position: the live channel's in the engine globals, a saved one
-    # in its context block, whose address only main can compute (the sub-ROM
-    # strheap op 18). The walk compares the FCB rows' names (hoc_dout).
-    "fch_ctx_addr",             # A = channel -> HL = its context block
     # A record write that fails (66 disk full, or a DSKIO code) raises from
     # inside H_CHOUT / H_CHCLOSE, as hk_kill's call-backs may: the code is
     # pending in DISKOP_ERR, and disk_error raises it (load_error if none).
@@ -394,6 +389,7 @@ REQUIRED_SUB2_P0CB: list[str] = [
     "p0_dpl_dio=dpl_dio",
     "p0_dpl_direct=dpl_direct",
     "p0_loc_missing=loc_missing",
+    "p0_maxf_set=maxf_set",
     # CONTINUATIONS, handed back in DE for main's ex_sub2 to `push de / ret` --
     # never called through p0cb (disk_error / load_error print and return):
     "p0_clr_wipe=clr_wipe",

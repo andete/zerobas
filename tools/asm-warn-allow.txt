@@ -100,7 +100,6 @@ main basic/bload.asm unused bl_load_error
 main basic/bload.asm unused bload_cont
 main basic/cascut-body.inc unused cas_capture_cut
 main basic/cascut-body.inc unused cas_name_cut
-main basic/clear.asm unused clr_floor
 main basic/cload.asm unused cas_ascii_load
 main basic/cload.asm unused cas_open_match
 main basic/cload.asm unused disk_prog_load
@@ -169,6 +168,7 @@ main basic/island-0b18.asm unused sub_isr_main
 main basic/list.asm unused list_all
 main basic/main.asm unused __MEAS_LOW_END
 main basic/main.asm unused __MEAS_PAGE1_END
+main basic/main.asm unused maxf_set
 main basic/main.asm unused sc_cellhl
 main basic/main.asm unused scan_isbd
 main basic/missing.asm unused sw_types
@@ -246,7 +246,6 @@ sub readline.asm unused rl_first
 sub readline.asm unused rsr_marks
 sub strheap.asm unused gc_slow
 sub strheap.asm unused sg_walk_temps
-sub strheap.asm unused svc_ctl
 sub sub/edctrl.asm unused ek_ctrl
 sub sub/filestmt.asm unused fo_hdr_tail
 sub sub/frelive.asm unused fl_sub

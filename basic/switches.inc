@@ -19,15 +19,6 @@ G6_RESIDENT     equ     1
 ; Evidence: evidence/g7_sprite_notes.md.
 G7_RESIDENT     equ     1
 
-; --- D-CLP: the CLEAR string-pool partition (docs/spec-basic-clearpool.md) ---
-; What the flag gates, main-ROM side:
-;     basic/clear.asm   the CLEAR <n> domain check + the POOLSIZE store
-;     basic/interp.asm  the cold-boot default of 200, and err_msgtab entry 14
-;     basic/str-engine.asm  the ERR 14 message string + ERRNO_STROOM
-; The pool floor is derived sub-side as min(HIMEM,TXTMAX) - POOLSIZE, so the low
-; region spends nothing on it and `CLEAR ,himem` keeps its size for free.
-CLEARPOOL       equ     1
-
 ; VDP(n) and BASE(n) are single-byte FUNCTION tokens (docs/spec-basic-graphics-g8.md),
 ; and their assignment form has no statement token of its own: a statement whose
 ; first token is $C8/$C9 IS the assignment. G8_RESIDENT gates the resident half; the
@@ -70,7 +61,7 @@ I2_RESIDENT     equ     1
 ; its `ds` pad grows by exactly that much, and a `jr` spanning the pin overflows. A
 ; switch-off build is a scaffold with no game addresses to keep, so it assembles the
 ; code without the pins.
-BASICINT_PINS   equ     G6_RESIDENT & G7_RESIDENT & G8_RESIDENT & I1_RESIDENT & TRAPS_T3 & TRAPS_T4 & CLEARPOOL
+BASICINT_PINS   equ     G6_RESIDENT & G7_RESIDENT & G8_RESIDENT & I1_RESIDENT & TRAPS_T3 & TRAPS_T4
 
 ; --- SWAP_RESIDENT: the SWAP build gate -------------------------------------
 ; 1 = SWAP is built. The flag guards three places that must move together: basic/sysvars.inc's SW_* cells, the

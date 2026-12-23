@@ -45,9 +45,9 @@ free for programs.
 | simple variables | `VARTAB` `$F6C2` | up | after the program | the same address |
 | arrays | `ARYTAB` `$F6C4` | up | after the variables | the same address |
 | free memory | `STREND` `$F6C6` | — | end of the arrays | the same address |
-| stack: `FOR`/`GOSUB` frames, expressions | `STKTOP` `$F674` | down | below the string space | below the file blocks |
-| string space (`CLEAR n`) | `MEMSIZ` `$F672` (top) | down | below the file blocks | right under the ceiling |
-| file blocks (`MAXFILES`) | `FILTAB` `$F860` | — | right under `HIMEM` | between stack and string space |
+| stack: `FOR`/`GOSUB` frames, expressions | `STKTOP` `$F674` | down | below the string space | the same address |
+| string space (`CLEAR n`) | `MEMSIZ` `$F672` (top) | down | below the file blocks | the same address |
+| file blocks (`MAXFILES`) | `FILTAB` `$F860` | — | right under `HIMEM` | the same address |
 | BASIC's ceiling | `HIMEM` `$FC4A` | — | `$F380` at boot | `$F380` at boot (diskless, since 2026-10-16) |
 | interpreter workspace | — | — | none | none on a diskless machine (since 2026-10-16) |
 | system work area | `$F380` | — | BIOS and BASIC | BIOS and BASIC |
@@ -66,8 +66,13 @@ small pointer table; `MEMSIZ` `$F168`; 200 bytes of strings; `STKTOP` `$F0A0`.
 
 On both machines one region, growing down from the stack top, holds the Z80
 stack, the `FOR`/`GOSUB` frames and expression work; reaching the arrays is
-`Out of memory` (error 7). zerobas computes its stack top as the reference
-does (ceiling − file blocks − string space). The frames differ in size:
+`Out of memory` (error 7). `STKTOP` is the
+ceiling − 2 − 267 × (`MAXFILES` + 1) − the string space, on both.
+zerobas works `MEMSIZ` and `STKTOP` out when `CLEAR`, `MAXFILES` or the start
+changes something (`mem_layout` in [basic/main.asm](../../basic/main.asm));
+everything else reads the two cells. `CLEAR` wants 160 bytes between the
+program's end and `STKTOP`, `MAXFILES` 139; less is `Out of memory`
+(`make memedge-acceptance`). The frames differ in size:
 
 | frame | VG-8020 | zerobas |
 |---|---|---|
@@ -194,13 +199,6 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 
 ## Differences from the reference
 
-- **14 bytes more free memory on a diskless machine** (TIER 4, D-FREPLUS14):
-  28829 against 28815 at start-up, and the same 14 after every `CLEAR` measured
-  ([`wszero_s15_clear.out`](../../evidence/wszero_s15_clear.out)). Until
-  2026-10-16 it was the other way round, 1658 bytes LESS
-  ([`wszero_s6_fremem.out`](../../evidence/wszero_s6_fremem.out)): `CLEAR 27500`
-  was `Out of memory` here ([`wszero_s6_clear2.out`](../../evidence/wszero_s6_clear2.out))
-  and fits now, as does `CLEAR 28800`.
 - **`DIM` leaves a little more room unused** (D-DIMRESERVE, TIER 4): sized to
   leave `K` bytes of `FRE(0)`, a `DIM` fits on the VG-8020 down to `K` = 110 and
   here down to 140 (it was 280 until 2026-10-10). zerobas keeps 116 bytes for its

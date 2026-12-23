@@ -26,7 +26,7 @@ dac_dbl equ 03517H
 dac_sng equ 03581H
 flt_to_int16 equ 032B9H
 vars_reset equ 03D8FH
-raise_now equ 02C09H
+raise_now equ 02C0EH
 flt_fmt equ 031B6H
 rl_vpeek equ 00B9AH
 rl_vpoke equ 00BA5H
@@ -43,13 +43,13 @@ crt_cp equ 03409H
 ; --- page-0 call-back (p0cb) targets: zerobas-sub's p0cb / p1cb reach these through CLPRIM, never by absolute address ---
 p0_chrgtr equ 00168H   ; main's chrgtr
 p0_outdo equ 0017AH   ; main's outdo
-p0_bp_ret equ 069E9H   ; main's bp_ret
+p0_bp_ret equ 069CEH   ; main's bp_ret
 p0_skip_spaces equ 0426BH   ; main's skip_spaces
 p0_exec_stmt equ 04177H   ; main's exec_stmt
 p0_gb_illegal equ 044A9H   ; main's gb_illegal
 p0_eval_addr equ 06504H   ; main's eval_addr
 p0_ztrap_entry equ 05B7CH   ; main's ztrap_entry
-p0_skip_comma equ 04144H   ; main's skip_comma
+p0_skip_comma equ 04147H   ; main's skip_comma
 p0_ex_key_stmt equ 07156H   ; main's ex_key_stmt
 p0_stmt_error equ 04282H   ; main's stmt_error
 p0_raise_error equ 04291H   ; main's raise_error
@@ -58,28 +58,29 @@ p0_oo_fail_bfn equ 0693AH   ; main's oo_fail_bfn
 p0_dpl_dio equ 0683EH   ; main's dpl_dio
 p0_dpl_direct equ 06839H   ; main's dpl_direct
 p0_loc_missing equ 061B6H   ; main's loc_missing
-p0_clr_wipe equ 0536FH   ; main's clr_wipe
+p0_maxf_set equ 03F92H   ; main's maxf_set
+p0_clr_wipe equ 05366H   ; main's clr_wipe
 p0_end_line_end equ 07038H   ; main's end_line_end
 p0_disk_error equ 07444H   ; main's disk_error
 p0_load_error equ 066E0H   ; main's load_error
 p0_dev_lpt equ 07395H   ; main's dev_lpt
 p0_dev_crt equ 06D0FH   ; main's dev_crt
 p0_dev_grp equ 06D14H   ; main's dev_grp
-p0_dev_cas equ 069EEH   ; main's dev_cas
+p0_dev_cas equ 069D3H   ; main's dev_cas
 p0_fname_expr equ 06D20H   ; main's fname_expr
 p0_dev_cmp equ 06CF6H   ; main's dev_cmp
 p0_nodisk_dev equ 02BE6H   ; main's nodisk_dev
 p0_pdfcb_resume equ 06D19H   ; main's pdfcb_resume
-p0_skipsp_test equ 02CACH   ; main's skipsp_test
-p0_upcase equ 0414AH   ; main's upcase
-p0_raise_now equ 02C09H   ; main's raise_now
+p0_skipsp_test equ 02CB1H   ; main's skipsp_test
+p0_upcase equ 0414DH   ; main's upcase
+p0_raise_now equ 02C0EH   ; main's raise_now
 p0_eval_byte_arg equ 04497H   ; main's eval_byte_arg
 p0_stmt_bare_end equ 04272H   ; main's stmt_bare_end
 p0_mxf_require_end equ 03E9DH   ; main's mxf_require_end
 p0_ms_open equ 06D42H   ; main's ms_open
 p0_fch_check_nz equ 06F6EH   ; main's fch_check_nz
 p0_fch_modes_ptr equ 04C06H   ; main's fch_modes_ptr
-p0_fch_ctx_addr equ 06F08H   ; main's fch_ctx_addr
+p0_fch_ctx_addr equ 03FB8H   ; main's fch_ctx_addr
 p0_fch_do_close_ch equ 06F78H   ; main's fch_do_close_ch
 p0_fch_close_all equ 06FB9H   ; main's fch_close_all
 p0_fatprim_op equ 06330H   ; main's fatprim_op
@@ -110,7 +111,7 @@ p0_cas_capture_name equ 0672EH   ; main's cas_capture_name
 p0_cas_name_cut equ 03EC4H   ; main's cas_name_cut
 p0_req_comma equ 0301AH   ; main's req_comma
 p0_key_drain equ 05A8FH   ; main's key_drain
-p0_req_operand equ 04138H   ; main's req_operand
+p0_req_operand equ 0413BH   ; main's req_operand
 p0_eval_byte_checked equ 0448BH   ; main's eval_byte_checked
 p0_spr_tenant equ 060ACH   ; main's spr_tenant
 p0_key_repaint equ 05A6FH   ; main's key_repaint

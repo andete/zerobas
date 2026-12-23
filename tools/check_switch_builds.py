@@ -70,7 +70,6 @@ SWITCHES = {
     "I1_RESIDENT": ("basic",),
     "TRAPS_T3": ("basic", "sub"),
     "TRAPS_T4": ("basic",),
-    "CLEARPOOL": ("basic", "sub"),
 }
 
 SRC = {"basic": ("cbios/src/main_msx1_eu_basic.asm", ["-I", "cbios/src", "-I", "cbios/derived/asm"]),

@@ -73,35 +73,21 @@ sh_go:
                 ret
 
 ; --- ctl_alloc / ctl_reset: the control pool's two main-ROM entry points ------
-; Thin wrappers over the strheap tenant. They sit beside `call_strheap` because the tenant
-; dispatch is one shared tail and main page 1 has no room to inline it
-; (docs/control-stack.md §1).
-;
-;   ctl_alloc   in: HL = frame size.  out: CF=0 -> HL = the frame's base (CSP already
-;               advanced). CF=1 -> pool full, nothing written; the caller raises
-;               ERR 7 through gosub_stk_over. Clobbers DE.
-;               It touches no slot: every push goes through here, so the collision
-;               floor is read from STREND (the sub ROM keeps it current,
-;               strheap_ctllim) rather than derived. "The frame collided with the
-;               variable area" is the only way to be full.
-;   ctl_reset   empties the pool and re-derives CTLTOP. Called from clear_vars only
-;               (cold boot / RUN / NEW / CLEAR).
-;
-; Clobbers A, IX (call_strheap's) plus DE.
+; ctl_alloc -- HL = a frame's size -> CF=0: HL = the frame's base (CSP already advanced);
+; CF=1: no room, nothing written; the caller raises ERR 7 through gosub_stk_over.
+; Colliding with the variables (STREND) is the only way to be full. Clobbers BC, DE.
 ctl_alloc:
                 ex      de,hl               ; DE = the frame size
                 ld      hl,(CSP)
                 or      a
                 sbc     hl,de               ; HL = the frame's base
-                ret     c                   ; CSP wrapped -> refuse, CF=1 (an
-                                            ; uninitialised pool, CSP=0, cannot push)
+                ret     c                   ; CSP wrapped -> refuse
                 ld      bc,(STREND)         ; the variable region's first free byte
                 ; The machine stack lives below the frontier and the evaluator descends
                 ; from `CSP` on every expression, so the floor needs a margin or the next
                 ; expression runs inside the arrays. It is folded into the floor:
                 ; BC = STREND + CTL_FRAME_MARGIN (one page, so `inc b`). No wrap:
-                ; STREND < $FF00 whenever CSP is live (sh_ctl_reset writes both; CSP = 0
-                ; refuses at the `ret c` above).
+                ; STREND < $FF00.
     IF CTL_FRAME_MARGIN != 256
                 db      CTL_ALLOC_INC_B_ASSUMES_A_ONE_PAGE_MARGIN
     ENDIF
@@ -189,27 +175,17 @@ pdf_baddrive:
                 ld      a,62
                 jp      raise_error
 
+; ctl_reset -- empty the stack of FOR, GOSUB and trap records: it starts at STKTOP. No FN
+; call is running either (the string collector walks FNSP's chain).
 ctl_reset:
-                ; Must survive being called before the sub ROM exists: `clear_vars`
-                ; reaches it at init before `init_ext_roms` discovers the sub-ROM slot,
-                ; and `call_strheap` there would take subrom_absent_error. So it
-                ; dispatches raw and tolerates CF; interp.asm calls it again once the scan
-                ; has run.
-                ; CSP := 0 first: a pool that is not live must say so. strheap_varceil's
-                ; min(varceil, CSP) stands down on a zero CSP and ctl_alloc's wrap test
-                ; refuses every push; power-on RAM reads $FF, which would do neither
-                ; (docs/valtyp-coldram-notes.md §1).
                 ld      hl,0
+                ld      (FNSP),hl
+                ld      hl,(STKTOP)
                 ld      (CSP),hl
-                ; `cp 1`, not `or a`: SUBSLOT_OK is zeroed only inside init_ext_roms, so at
-                ; cold boot it is power-on RAM ($FF) and subrom_call's own `or a` guard
-                ; would let it through into a wild CALSLT. Testing for the value the scan
-                ; writes makes garbage read as absent.
-                ld      a,(SUBSLOT_OK)
-                cp      1
-                ret     nz                  ; not recorded yet -- CSP=0 stands
-                ld      a,SHOP_CTL            ; SUBSLOT_OK = 1 above, so
-                jp      sh_go               ; sh_go's absent-raise cannot fire
+                ld      (GSP),hl
+                ld      (FSP),hl
+                ld      (TSP),hl
+                ret
 
 ; --- raise_now: A = an ERR number -> raise it, from main or from a math routine of the
 ; sub ROM. Errors are raised where they are found, so of two faults in a statement the
@@ -238,37 +214,11 @@ raise_now:
 ; page-0 sub-ROM tenant; every caller is main-ROM code.
 ; ===========================================================================
 
-; --- heap_reset: reset the string heap + temp-descriptor stack to EMPTY -----
-; FRETOP := MEMSIZ (heap_cells, basic/main.asm, also publishes MEMSIZ / FILTAB /
-; NULBUF from the STKTOP sh_ctl_reset wrote; CLEARPOOL=0 keeps FRETOP :=
-; min(HIMEM,TXTMAX)); TEMPPT := TEMPPOOL. Called by clear_vars (vars.asm) at
-; init/NEW/RUN/CLEAR.
-; It does not derive the pool boundary: that is computed sub-side as
-; min(HIMEM,TXTMAX) - POOLSIZE from two published sysvars plus the size CLEAR
-; recorded, which costs the low region nothing.
-; Evidence: docs/spec-basic-clrfix.md (`CLEAR ,himem` is a Syntax error on the VG-8020 and the CF-3300).
-; Clobbers A,B,C,H,L.
+; --- heap_reset: the string space empty, no temporaries ----------------------
+; Also publishes the cells that follow from MEMSIZ (heap_cells, basic/main.asm). Called by
+; clear_vars and vars_reset. Clobbers A, B, C, H, L.
 heap_reset:
-    IF CLEARPOOL
-                call    heap_cells          ; FRETOP := MEMSIZ, and the published layout cells
-                                            ; (basic/main.asm)
-    ELSE
-                ld      hl,(HIMEM)
-                ld      a,h
-                or      l
-                jr      z,hr_txtmax
-                push    hl
-                ld      bc,(TXTCEIL)        ; boot's ceiling, not the constant
-                or      a
-                sbc     hl,bc
-                pop     hl
-                jr      c,hr_have           ; HIMEM<TXTCEIL -> ceiling=HIMEM
-hr_txtmax:
-                ld      hl,(TXTCEIL)
-hr_have:
-                dec     hl
-                ld      (FRETOP),hl         ; the last byte below C, the ceiling
-    ENDIF
+                call    heap_cells
                 ld      hl,TEMPPOOL         ; empty pool: TEMPPT at its base
                 ld      (TEMPPT),hl
                 ret
@@ -1123,8 +1073,8 @@ req_comma:
 
 ; filtab_fill: fills MS-BASIC's FILE TABLE as the CF-3300's BASIC fills it (observed after
 ; MAXFILES=2): the word at (FILTAB) + 2*i is FCB #i's block, i = 0..MAXF, FCH_BLKSZ apart
-; from FCB #0 = (FILTAB) + 2*(MAXF+1), sh_chan_addr's own layout. The disk ROM finds a
-; channel's block here (disk/kernel-chanout.asm dout_blk).
+; from FCB #0 = (FILTAB) + 2*(MAXF+1). The disk ROM (disk/kernel-chanout.asm dout_blk) and fch_ctx_addr
+; find a channel's block here.
 ; Tail of heap_cells (main.asm), so every clear_vars (boot, CLEAR, MAXFILES) runs it. It
 ; must be in page 0: heap_cells is in the page-1 tenant's resident closure, and page 1 is
 ; switched out while a tenant runs. Split across the low region's two holes: ftf_a, the

@@ -12,7 +12,7 @@ it. This is the row that pins that, and it went **−225 B → +71 B** across th
 🎯 THE INVARIANT NEEDS NO ORACLE, AND THAT IS THE WHOLE REASON THIS PROBE EXISTS
 SEPARATELY:
 
-        PRGEND  <=  HIMEM - POOLSIZE
+        PRGEND  <=  HIMEM - POOL
 
 It is a claim about ZEROBAS's own map and holds whatever a machine reserves per
 file channel. `crf-oomsay` / `crf-oomlst` in `basic_probe_lnblank.py` compare
@@ -29,7 +29,7 @@ FULL. Without it, `p.n25`/`p.n40` would pass on a ROM that refused every line.
 ⚠️ AND EVERY ROW CHECKS ITS OWN FIXTURE BEFORE ITS SUBJECT. An earlier cut used
 `CLEAR 300,TXTTAB+400`, which is REFUSED — HIMEM stays at its default `$F380` —
 and the row then reported a comfortable green about a machine that had never
-been set up. Each case asserts `HIMEM == TXTTAB+GAP` and `POOLSIZE == POOL`
+been set up. Each case asserts `HIMEM == TXTTAB+GAP` and `POOL == POOL`
 first, and reports `NOT MEASURED` rather than a verdict when they disagree.
 """
 from __future__ import annotations
@@ -45,10 +45,7 @@ import omsx_repl                                                  # noqa: E402
 import probe_report                                               # noqa: E402
 
 ZB_M = os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU_DISK")
-# 🔴 D-RAMSHIFT (2026-10-13): PRGEND and POOLSIZE are zerobas's OWN cells, and
-# the workspace moves (RAM-usage work); they were copied here as 0xE026 / 0xE232
-# and read 65535 after the move. They come from the build's symbol table now;
-# TXTTAB and HIMEM are the MSX standard's fixed cells.
+# PRGEND is zerobas's own cell: its address comes from the build's symbol table.
 def _sym(name):
     import re as _re
     for _ln in open(os.path.join(ROOT, "build", "basic-reloc.sym")):
@@ -59,7 +56,8 @@ def _sym(name):
 
 
 TXTTAB, HIMEM = 0xF676, 0xFC4A
-PRGEND, POOL = _sym("PRGEND"), _sym("POOLSIZE")
+PRGEND = _sym("PRGEND")
+MEMSIZ, STKTOP = 0xF672, 0xF674          # the string space lies between them
 BODY = "REM " + "A" * 30                 # ~36 stored bytes per line
 LABEL_W = 9
 
@@ -96,18 +94,21 @@ def run(nlines, pool, gap):
             + [f'PRINT"[T";{peek16(TXTTAB)};"]"',
                f'PRINT"[E";{peek16(PRGEND)};"]"',
                f'PRINT"[H";{peek16(HIMEM)};"]"',
-               f'PRINT"[P";{peek16(POOL)};"]"'])
+               f'PRINT"[P";{peek16(MEMSIZ)};"]"',     # apart: memory is full, a longer sum does not fit
+               f'PRINT"[S";{peek16(STKTOP)};"]"'])
     raw = "".join(omsx_repl.run_cases(
         ZB_M, [("direct", ["NEW"] + prog)], batch=False, reset=(), boot=8.0,
         step=6.0, cap_gap=12.0, timeout=500.0)[0] or "")
     rows = [raw[i * 40:(i + 1) * 40].strip() for i in range(24)]
     out = {}
-    for key in "TEHP":
+    for key in "TEHPS":
         # 🔴 ONLY ROWS THAT *BEGIN* WITH THE FENCE. The echo of the PRINT line
         # contains `[T` too, and reading that reports the TYPED TEXT as a value.
         m = [mm for r in rows if r.startswith(f"[{key}")
              for mm in re.findall(rf"^\[{key}\s*(-?\d+)\s*\]", r)]
         out[key] = int(m[-1]) if m else None
+    if out["P"] is not None and out["S"] is not None:
+        out["P"] -= out["S"]
     return out
 
 
@@ -132,7 +133,7 @@ def main():
     bad = 0
     for label, n, pool, gap, want in sel:
         r = run(n, pool, gap)
-        if any(r[k] is None for k in "TEHP"):
+        if any(r[k] is None for k in "TEHPS"):
             bad += 1
             print(probe_report.row("DIFF", label, LABEL_W, {"zb": "<NO READING>"},
                                    "   🔴 the row never printed its sentinels "
@@ -143,7 +144,7 @@ def main():
             bad += 1
             print(probe_report.row(
                 "DIFF", label, LABEL_W,
-                {"zb": f"HIMEM={r['H']} want {r['T'] + gap}, POOLSIZE={r['P']} "
+                {"zb": f"HIMEM={r['H']} want {r['T'] + gap}, POOL={r['P']} "
                        f"want {pool}"},
                 "   🔴 NOT MEASURED: the CLEAR did not take, so every other "
                 "number here is about an un-set-up machine"))
@@ -167,7 +168,7 @@ def main():
     print(probe_report.footer(len(sel), len(sel),
                               f"{len(sel) - bad} within the pool floor, "
                               f"{bad} not"))
-    print("SIDE: zb only — `PRGEND <= HIMEM - POOLSIZE` is a claim about "
+    print("SIDE: zb only — `PRGEND <= HIMEM - POOL` is a claim about "
           "ZEROBAS's own map. The references reserve 293 + 267*MAXFILES below "
           "HIMEM against 12 + 50*MAXFILES here (D-HIMEMRES), so an FRE(0) "
           "comparison measures that architectural difference and not this rule.")

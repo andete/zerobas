@@ -88,16 +88,6 @@ def run():
     # seeds FRETOP (empty heap) + TEMPTOP (empty temp stack) as a real cold boot
     # does, so str_eval's operand snapshots have somewhere to allocate -- without
     # it same-length operands' bodies deref to garbage and every == misfires.
-    # D-CLP (docs/spec-basic-clearpool.md): the string heap's floor is now the
-    # POOL FLOOR, `min(HIMEM,TXTMAX) - POOLSIZE`, so an unseeded POOLSIZE of 0
-    # is a ZERO-BYTE POOL and every allocation below fails with `Out of string
-    # space`. heap_reset does NOT seed it -- the real cold boot sets it in
-    # basic/interp.asm `init`, ahead of clear_vars, and NEW/RUN/a bare CLEAR all
-    # deliberately keep whatever size is current. This poke is this harness's
-    # stand-in for that boot step, sized like a `CLEAR 4096` rather than the
-    # faithful 200 because these cases allocate freely and the subject under
-    # test is the string engine, not the pool.
-    m.poke_w(s["POOLSIZE"], 4096)
     m.call("heap_reset")
     STRPTR = s["STRPTR"]
     ERRMARK = s["ERRMARK"]
@@ -277,13 +267,6 @@ def run():
     def run_prog_cap(lines):
         """Store + RUN a small program, capturing CHPUT; screen BIOS stubbed out."""
         mm = Machine(ROM, SYM, rom_base=MAIN_BASE)
-        # D-CLP: same cold-boot stand-in as the main machine above -- this helper
-        # builds its OWN Machine and reaches heap_reset through run_prog's
-        # clear_vars, which does not (and must not) touch POOLSIZE. Left at 0 the
-        # pool is zero bytes wide and even `A$="HI"` on line 10 dies with
-        # `out of string space in 10`, which is a true report about an unbooted
-        # machine and tells you nothing about string COMPARISON.
-        mm.poke_w(mm.sym["POOLSIZE"], 4096)
         mm.trap("BREAKX", lambda x: setattr(x.cpu, "f", x.cpu.f & ~0x01))
         for b in ("CHGMOD", "CHGCLR", "CLS", "ERAFNK", "DSPFNK"):
             mm.trap(b, lambda x: None)
@@ -294,8 +277,8 @@ def run():
             mm.mem[TOKBUF:TOKBUF + 192] = b"\x00" * 192
             mm.call("tokenise", hl=SRC, de=TOKBUF)
     # 🔴 D-TXTCEIL: `store_line` now bounds the store against `SL_CEIL`, a RAM
-    # cell that `dl_store` publishes on the real machine (from fch_ctx_addr(1) =
-    # strheap_varceil). These tests call `store_line` DIRECTLY, so they must
+    # cell that `dl_store` publishes on the real machine (from
+    # STKTOP). These tests call `store_line` DIRECTLY, so they must
     # supply it too -- without it the cell is 0 in this harness's zeroed RAM,
     # every store is refused as OOM, and the abort funnel does `ld sp,(SAVSTK)`
     # with SAVSTK=0 and runs away (msxtest.StackLost). The value is TXTMAX, which
@@ -303,20 +286,6 @@ def run():
     # on testing what they tested.
             mm.poke_w(mm.sym["SL_CEIL"], mm.sym["TXTMAX"])
             mm.call("store_line", bc=lineno, hl=TOKBUF)
-        # 🔴 D-SPMERGE step 4: `rp_lp` re-bases the machine stack on the pool
-        # frontier (`ld sp,(CSP)`) on every pass -- that is what makes the pool's
-        # free sites symmetric. On a real machine `ctl_reset` publishes `CSP` at
-        # cold boot before anything runs (MEASURED 2026-09-12: ctl_reset at t=2.641
-        # and t=2.656, first `repl` at t=2.713 with CSP=D906 already), but it
-        # derives the value through a SUB-ROM call this harness does not have, so
-        # here it only gets as far as its own `CSP := 0` -- and `ld sp,(CSP)` then
-        # takes SP to 0 and the CPU runs away. Standing in for the boot is the same
-        # fix D-TXTCEIL made for `SL_CEIL`: supply what the machine publishes. The
-        # value only has to sit in the harness's stack band [0x8000,0xf380] AND
-        # below every private cell: $F000 sat in a 174-byte hole until D-WSZERO slice
-        # 5 packed the workspace (2026-10-14) and the pool then grew over live cells.
-        # TXTMAX_NODISK is the diskless program-RAM top, under every private cell.
-        mm.trap("ctl_reset", lambda mm: mm.poke_w(mm.sym["CSP"], mm.sym["TXTMAX_NODISK"]))
         mm.call("run_prog")
         return mm, bytes(out)
 

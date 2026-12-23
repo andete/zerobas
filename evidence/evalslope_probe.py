@@ -198,7 +198,7 @@ def setup(root):
     m.poke(0x9000, b"\x00\x00")
     m.poke_w(s["ARYTAB"], 0x9002)
     m.poke(0x9002, b"\x00\x00")
-    m.poke_w(s["POOLSIZE"], 4096)
+    m.string_space(4096)
     m.call("heap_reset")
     m.poke_w(s["CTLLIM"], 0x9100)          # far below: no guard refuses
     return m

@@ -3,7 +3,7 @@
 
 ; sysvars.inc -- the shared equates for every ROM in the tree: BIOS entry points,
 ; the MSX work-area cells, zerobas's own RAM cells and their layout, token and error
-; codes, sub-ROM tenant indices, and build switches (CLEARPOOL, SWAP_RESIDENT and
+; codes, sub-ROM tenant indices, and build switches (SWAP_RESIDENT and
 ; others). It contains almost no code; the few `db` lines are assembly-time checks.
 ; For the sub-ROM it also includes BASIC's switches and C-BIOS's hardware.asm / systemvars.asm /
 ; hooks.asm, which the merged main ROM has already included.
@@ -155,8 +155,8 @@
 ; VCBC: Voice Control Block, voice 2
 ; H_READ: prompt printed ("Ok" / ZB)
 ; H_STKE: BASIC reset its stack (MSX2 TH hook list)
-; MEMSIZ: MS-BASIC: top of string space = HIMEM - ((MAXF+1)*267 + 2), kept live (heap_cells) (2)
-; STKTOP: MS-BASIC: top of BASIC's stack = MEMSIZ - POOLSIZE = the varceil, kept live (sh_ctl_reset) (2)
+; MEMSIZ: MS-BASIC: top of string space = HIMEM - ((MAXF+1)*267 + 2), set by mem_set (basic/main.asm) (2)
+; STKTOP: MS-BASIC: top of BASIC's stack = MEMSIZ - the string space, set by mem_set (2)
 ; FILTAB: MS-BASIC: file-table pointer = MEMSIZ + 2; its next word (NULBUF) FILTAB + 2*(MAXF+1) + 9, kept live (heap_cells) (4)
 ; H_RUNC: BASIC clears its program state: NEW / a typed line / RUN / the cold start
 ; H_MAIN: about to read a line at command level
@@ -549,18 +549,14 @@ PAINT_TOKEN     equ     $BF     ; PAINT [STEP](x,y)[,[c][,[b]]] (statement)
 ; NORMALISED, unlike CLIKSW: `LOCATE ,,0` -> 0, `,,1` -> 1, `,,2` -> 1.
 ; Evidence: evidence/csrsw_probe.py.
 ; BASIC's error numbers, by the name of the fault. A string body that does not fit is Out of string
-; space when the pool `CLEAR n` sized is its own (CLEARPOOL), else Out of memory. An array that does
+; space when the space `CLEAR n` sized is its own. An array that does
 ; not fit ran out of VARIABLE space and stays Out of memory, also for a string array: the split is by
 ; the site that failed, never by the array's type (docs/aryoos-msx1-characterization.md).
-    IF CLEARPOOL
 ERRNO_STROOM    equ     14      ; Out of string space
-    ELSE
-ERRNO_STROOM    equ     7       ; Out of memory
-    ENDIF
 ERRNO_MISSOP    equ     24      ; Missing operand: a factor was required and the statement ended
 ERRNO_STRLONG   equ     15      ; String too long: a concatenation past STRMAX
 ERRNO_TYPEMM    equ     13      ; Type mismatch
-ERRNO_OOM       equ     7       ; Out of memory, whatever CLEARPOOL is
+ERRNO_OOM       equ     7       ; Out of memory
 STICK_TOKEN     equ     $A2     ; STICK(n) -> 0..8 direction (0 = centred)
 STRIG_TOKEN     equ     $A3     ; STRIG(n) -> 0 / -1 trigger state
 PDL_TOKEN       equ     $A4     ; PDL(n)   -> 0..255 paddle dial (input devices, I2)
@@ -1007,17 +1003,6 @@ SW_MODE         equ     $F7C2   ; 1 B: 0 = this operand may be created, 1 = must
 SVT_SP          equ     $F7C2 ; 2 B: the sub-ROM SAVE tenant's SP at dispatch, so its
                                 ; sv_load_error aborts. Aliases SW_MODE (SWPTMP+6), outside CURPTR..EXECPTR, which BSAVE uses while the SAVE
                                 ; tenant runs. Borrowed: SWAP is a statement and never runs inside a BSAVE/SAVE/CSAVE.
-; --- D-CLP: the CLEAR string-pool partition RAM (docs/spec-basic-clearpool.md)
-; The CLEAR string-pool partition. The reference has two pools split by a boundary that CLEAR moves (CLEAR 200
-; gives FRE(0)=28815, CLEAR 4000 gives 25015, exactly 3800 apart), so the pool is carved from the same RAM: a moving
-; boundary, not a second allocator. The pool floor is min(HIMEM, TXTCEIL) - POOLSIZE; POOLSIZE and TXTCEIL occupy
-; the MSX2-only RS2IQ bytes $FAF9-$FAFC (CHRCNT / ROMA / MODE on an MSX2; constant 0 on the VG-8020).
-; Evidence: evidence/AE_bootcells3_hosts.out, evidence/pubfree_map.py, evidence/wszero_s5_q2_bisect.out.
-POOLSIZE        equ     $FAF9   ; 2 B: the size CLEAR recorded. Written only by
-                                ; `CLEAR <n>`; initialised to 200 at cold boot and not reset by NEW / RUN / bare CLEAR / `CLEAR ,himem`: all
-                                ; four keep the current size.
-; There is no POOLBASE cell: the boundary is derived sub-side (see heap_reset in basic/str-engine.asm), because
-; the low region is the scarce ROM and the sub-ROM is not.
 ; --- D-EVLNO: the line-number scanner's tenant result pair --------------------
 ; parse_lineno (basic/program.asm) is a sub-ROM page-1 tenant. Its two results cannot ride back in registers (CALSLT
 ; owns everything on the way out), so the tenant writes them here and the resident stub reads them straight back.
@@ -1405,22 +1390,19 @@ ARY_CUR         equ     $F708   ; the text cursor past the ')', from there to th
 ; --- D-HIMRANGE: CLEAR memory-ceiling range-check bounds --------------------
 ; The <memory-top> argument's accepted band, measured identical on the VG-8020 and
 ; the CF-3300 (docs/spec-basic-himdom.md §5/§6). value > CLR_HIMEM_TOP or < $8000
-; -> ERR 5; $8000 <= value < PRGEND+POOLSIZE+CLR_HIMEM_MARGIN -> ERR 7 (Out of
-; memory); else accepted and HIMEM moves. Used by clr_himem (basic/clear.asm).
+; -> ERR 5; no room (CLR_ROOM) -> ERR 7 (Out of memory); else accepted and HIMEM moves. Used by clr_himem (basic/clear.asm).
 ; CLR_HIMEM_TOP is a CONSTANT on both machines despite their boot HIMEMs differing
 ; (62336 vs 56951): CLEAR reads a fixed top, NOT live HIMEM, so the ceiling can be
 ; raised back up to $F380 after lowering it. $F380 is the documented top of
 ; BASIC-usable RAM (below the BIOS work area).
 ; Evidence: evidence/himdom_probe.py.
 CLR_HIMEM_TOP    equ    $F380   ; 62336: highest address CLEAR accepts
-; The reserve (interpreter stack + overhead) that must remain between the top of
-; the program text and the string space below the new ceiling. Derived: the
-; measured floor for the 5-line n=200 probe program is in (33700,33750] and that
-; program's PRGEND is 32843, so MARGIN = floor - PRGEND - POOLSIZE is in
-; (657,707]; 680 sits at the centre. The floor tracks program TEXT (PRGEND) and
-; string space (POOLSIZE) as the reference does; variables do NOT count (CLEAR
-; wipes them).
-CLR_HIMEM_MARGIN equ    680
+; The room CLEAR and MAXFILES ask for from the program's end to the new STKTOP; the
+; VG-8020's to the byte, at every MAXFILES and string space tried. Variables do not count:
+; both wipe them.
+; Evidence: probes/basic/basic_probe_memedge.py.
+CLR_ROOM        equ     160
+MAXF_ROOM       equ     139
 ; USRTAB: the 10 DEF USR vectors (USR0..USR9), 2 bytes each, $F39A..$F3AD.
 ; Source: C-BIOS system variables (BSD 2-clause). On C-BIOS (no BASIC) this is
 ; unused work-area RAM, so DEF USR writing it is safe and observable.
@@ -2146,10 +2128,8 @@ PLAY_MORE       equ     $FE     ; AUDIO_STATUS: a voice's ring is full -- main w
 ; treats the shared sector buffer as a cache (docs/chancost-cf3300-characterization.md).
 ;
 ; The file table is MS-BASIC's file area: FILTAB = MEMSIZ + 2 =
-; min(HIMEM,TXTCEIL) - (MAXF+1)*267, above the string pool (sub/strheap.asm
-; strheap_memsiz). It is derived, never stored: the arithmetic lives sub-side
-; (sub/strheap.asm strheap_varceil / op 18), so `CLEAR n`, `CLEAR ,himem` and
-; `MAXFILES=n` are all picked up by the next derivation.
+; min(HIMEM,TXTCEIL) - (MAXF+1)*267, above the string space. FILTAB's table holds each
+; block's address (filtab_fill, fch_ctx_addr).
 FCH_CEIL        equ     15      ; the reference's MEASURED ceiling (exactly 15)
 ; The record must travel with the channel: basic/field.asm relies on a field's
 ; bytes living in the channel's context. fat_restage_channel handles mode 1 (INPUT)
@@ -2264,22 +2244,21 @@ CAS_VMIS        equ     $F879   ; sticky: 1 = a verify mismatch was seen (1) -- 
 ; (The cassette ASCII block buffers are gone: tape I/O goes through the channel's own
 ; buffer, CAS_BUFP.) (docs/spec-cas-ascii-saveload.md §4)
 ; The control stack is one descending pool; frames are GOSUB_FRAME and FOR_FRAME bytes.
-; The pool runs DOWN from CTLTOP -- strheap_varceil(), the same address the reference
-; publishes as STKTOP -- and collides with the variable/array region at STREND, so the
+; The pool runs DOWN from STKTOP and collides with the variable/array region at STREND, so the
 ; reachable depth responds to CLEAR and to HIMEM. (docs/control-stack.md §1)
 ;
 ;   [PRGEND+2 .. STREND)  variables + arrays, growing UP
 ;        [ the free gap ]
 ;                            control frames, growing DOWN   <- CSP
-;   CTLTOP = strheap_varceil()
-;   [varceil .. floor)      the MAXFILES channel table
-;   [floor .. C)            the string pool          C = min(HIMEM,TXTMAX)
+;   STKTOP
+;   (STKTOP .. MEMSIZ]      the string space
+;   [FILTAB .. C)           the file blocks          C = min(HIMEM,TXTCEIL)
 ;
 ; FSP is the FOR run's floor, not an index. The FOR frames a `NEXT` may match are
 ; exactly [CSP, FSP) -- everything pushed since the last non-FOR frame. Both references
 ; refuse to match a `FOR` frame lying below a live GOSUB frame, and this reproduces that
 ; with no per-frame type tag and no walk. (docs/spec-basic-forvar.md §4.1/§4.6)
-GSP             equ     $FC92   ; newest GOSUB frame's address; == CTLTOP if none (2)
+GSP             equ     $FC92   ; newest GOSUB frame's address; == STKTOP if none (2)
 FSP             equ     $FC94   ; the FOR run's FLOOR: FOR frames are [CSP,FSP) (2)
 ; A FOR frame, 25 B, the reference's size (docs/reference-stack-frames.md §2). Limit and step
 ; are in the variable's type: a `%` loop's are integers in the first two bytes of their
@@ -2343,17 +2322,10 @@ STK_ALLOC_RESERVE equ   110
 ; Measured to the reference's own edge, which is safe because it is above
 ; STK_ALLOC_RESERVE: after lnblank's crf shrink (`CLEAR 300,TXTTAB+1000`, then
 ; `99 REM Z`) the VG-8020 stores `20 REM` + 13 B and refuses + 14. SL_CEIL is STKTOP
-; (= CTLTOP) less this reserve.
+; less this reserve.
 ; Evidence: evidence/storeedge_after.out, evidence/storeedge_probe.py.
 STK_STORE_RESERVE equ   135
-CTLTOP          equ     $FC8C   ; the pool's TOP = strheap_varceil(), cached (2)
 TSP             equ     $FC8E   ; newest trap SERVICE record; valid iff TRAPSVC != 0 (2)
-; CTLTOP is a stored derivation, bounded on purpose. Its inputs (POOLSIZE,
-; HIMEM, MAXF) change only at `CLEAR` and `MAXFILES`, and both end in `clr_wipe`, whose
-; `clear_vars` (also run at cold boot, RUN and NEW) rewrites it and drops every frame, so
-; no frame outlives a change. The collision floor, which moves on every variable
-; allocation, stays derived sub-side.
-; Evidence: docs/spec-basic-forret.md §4.
 GOSUB_FRAME     equ     7       ; [CURLINE:2][resume:2][prevFSP:2][gdelta:1].
                                 ; prevFSP: restoring it discards every FOR opened since the
                                 ; GOSUB. The previous GOSUB frame (the chain -- FOR frames
@@ -2738,9 +2710,7 @@ SHOP_VALSCR     equ     2       ; VAL's parse of the STRSCR field
 SHOP_VAL        equ     3       ; VAL's parse of a string
 SHOP_FRE        equ     4       ; FRE(""): collect, then the free string space
 SHOP_READ       equ     5       ; the next DATA item
-SHOP_CTL        equ     6       ; derive the control pool and STKTOP
-SHOP_FREVAR     equ     7       ; FRE(0)
-SHOP_CHAN       equ     8       ; a file channel's block
+SHOP_FREVAR     equ     6       ; FRE(0)
 SUBROM_IDX_STRHEAP   equ 5      ; the string-heap engine (sub/strheap.asm strheap_engine), a pure-RAM leaf.
                                 ; Main-ROM stubs: basic/str-engine.asm `call_strheap` + one SH_* wrapper per op.
                                 ; Op 0 (ALLOC) is not issued by main.

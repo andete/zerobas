@@ -245,19 +245,110 @@ sc_flip:
                 pop     af
                 ret
 
-    IF CLEARPOOL
-; heap_cells: FRETOP := MEMSIZ, and the published layout cells. Order (measured on the
-; VG-8020): the file
-; area [MEMSIZ+2, C) above the string pool STKTOP+1 .. MEMSIZ, the variables below.
-; STKTOP is what sh_ctl_reset published (ctl_reset runs first at every clear_vars),
-; so MEMSIZ = STKTOP + POOLSIZE, FILTAB = MEMSIZ + 2, and its next word (NULBUF) =
-; FCB #0 + 9 = FILTAB + 2*(MAXF+1) + 9. Clobbers A,B,C,H,L.
+; --- the memory layout ---------------------------------------------------------
+; Downward from the ceiling, as on the VG-8020: the file blocks with FILTAB's table, two
+; bytes, MEMSIZ (the last byte of the string space), the string space, STKTOP (the stack
+; below it), the variables. MEMSIZ and STKTOP are worked out here, when CLEAR, MAXFILES or
+; the start-up changes something; everything else reads the two cells.
+
+; mem_layout: A = MAXFILES, BC = the string space, DE = HIMEM -> DE = MEMSIZ, HL = STKTOP;
+; CF: below 0. A disk machine's ceiling is lower than a HIMEM that CLEAR raised.
+mem_layout:
+                ld      hl,(TXTCEIL)
+                or      a
+                sbc     hl,de
+                add     hl,de               ; CF iff HL < DE, and A kept
+                jr      c,mly_top
+                ex      de,hl
+mly_top:
+                ld      de,-FCH_CTXSZ
+                inc     a                   ; file 0 has a block too
+mly_lp:
+                add     hl,de
+                dec     a
+                jr      nz,mly_lp
+                dec     hl
+                dec     hl
+                ld      d,h
+                ld      e,l
+                or      a
+                sbc     hl,bc
+                ret
+
+; mem_fit: is there room for BC bytes from the program's end to STKTOP = HL (CF as from
+; mem_layout)? Keeps DE and HL. If not, Out of memory, with the GOSUB and FOR stack
+; emptied and everything else as it was, as on the VG-8020.
+; Evidence: probes/basic/basic_probe_memedge.py.
+mem_fit:
+                jr      c,mft_no
+                push    de
+                push    hl
+                ld      de,(VARTAB)
+                sbc     hl,de               ; (CF is clear)
+                jr      c,mft_no
+                sbc     hl,bc
+                pop     hl
+                pop     de
+                ret     nc
+mft_no:
+                jp      gosub_stk_over
+
+; mem_boot: the start-up's layout under HIMEM, 200 bytes of string space.
+; mem_set: DE = MEMSIZ, HL = STKTOP. Keeps both.
+mem_boot:
+                ld      a,(MAXF)
+                ld      bc,200
+                ld      de,(HIMEM)
+                call    mem_layout
+mem_set:
+                ld      (STKTOP),hl
+                ld      (MEMSIZ),de
+                ret
+
+; maxf_set: MAXFILES = A, the string space as it is. Keeps HL.
+maxf_set:
+                push    hl
+                push    af
+                ld      hl,(MEMSIZ)
+                ld      de,(STKTOP)
+                or      a
+                sbc     hl,de
+                ld      b,h
+                ld      c,l
+                ld      de,(HIMEM)
+                pop     af
+                push    af
+                call    mem_layout
+                ld      bc,MAXF_ROOM
+                call    mem_fit
+                call    mem_set
+                pop     af
+                ld      (MAXF),a
+                pop     hl
+                ret
+
+; fch_ctx_addr -- A = a channel, 0..MAXFILES -> HL = its block, from FILTAB's table.
+; Clobbers A.
+fch_ctx_addr:
+                ld      hl,(FILTAB)
+                add     a,a
+                add     a,l
+                ld      l,a
+                jr      nc,fca_nc
+                inc     h
+fca_nc:
+                ld      a,(hl)
+                inc     hl
+                ld      h,(hl)
+                ld      l,a
+                ret
+
+; heap_cells: the cells that follow from MEMSIZ: FRETOP = MEMSIZ (nothing in the string
+; space), FILTAB = MEMSIZ + 2 with its table, and the next word (NULBUF) = FCB #0 + 9 =
+; FILTAB + 2*(MAXF+1) + 9. Clobbers A, B, C, H, L.
 heap_cells:
-                ld      hl,(STKTOP)
-                ld      bc,(POOLSIZE)
-                add     hl,bc
-                ld      (MEMSIZ),hl
-                ld      (FRETOP),hl         ; the empty pool's top
+                ld      hl,(MEMSIZ)
+                ld      (FRETOP),hl
                 inc     hl
                 inc     hl
                 ld      (FILTAB),hl
@@ -270,7 +361,6 @@ heap_cells:
                 add     hl,bc
                 ld      (FILTAB+2),hl       ; NULBUF
                 jp      filtab_fill         ; ... and FILTAB's table (float.asm)
-    ENDIF
 
 ; filtab_fill: entry (heap_cells' tail jump); the rest is float.asm ftf_a.
 filtab_fill:
@@ -479,7 +569,6 @@ __MEAS_LOW_END:
 ; Both ops go through the guarded gateway, which raises Out of memory when the stack
 ; has no room for the tenant.
 ; Evidence: evidence/freshape_run3.out.
-    IF CLEARPOOL
 fre_go:
                 cp      SHOP_FREVAR
                 jr      nz,frg_pool         ; FRE(s$)
@@ -501,7 +590,6 @@ fre_go:
                 ret
 frg_pool:
                 jp      sh_go_g             ; FRE(s$): the string pool, no stack in it
-    ENDIF
 
 ; ===========================================================================
 ; Page-1 half of the per-site stack tests (docs/spec-basic-deepexpr-guard.md; the low
@@ -509,15 +597,6 @@ frg_pool:
 ; site below is reached by a call that replaces a call of the same size, so the
 ; bodies live here, past the last pin, beside fre_go.
 ; ===========================================================================
-
-
-; --- fch_ctx_g: VARPTR(#n)'s fch_ctx_addr, behind stk_room --------------------
-; fch_ctx_addr serves statement callers too (FIELD, file I/O, CLOAD, boot,
-; disk.rom), so the test is at the one expression caller instead of in it. No room
-; raises Out of memory; A (the channel) is kept.
-fch_ctx_g:
-                call    stk_room
-                jp      fch_ctx_addr        ; (no room: raised)
 
 
 ; --- DSKI$(d,s): read sector s into the buffer; the VALUE is "" ------------------

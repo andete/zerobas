@@ -489,7 +489,8 @@ fs_maxfiles:
                 pop     hl
                 pop     de
                 ld      a,e
-                ld      (MAXF),a            ; commit the new ceiling (0..FCH_CEIL)
+                ld      ix,p0_maxf_set
+                call    p0cb                ; the new layout, or Out of memory
                 ld      de,p0_clr_wipe      ; a continuation: CLEAR's wipe, then
                 ret                         ; exec_stmt (HL)
 

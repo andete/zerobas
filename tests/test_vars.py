@@ -66,7 +66,7 @@ def run():
         be garbage when clear_vars runs at cold boot, so each caller resets the
         scalar+array region ITSELF afterwards via vars_reset. new_prog is the
         caller that establishes PRGEND and then tail-jumps to vars_reset."""
-        m.poke_w(s["POOLSIZE"], 200)   # cold-boot default (interp.asm init)
+        m.string_space(200)   # cold-boot default (interp.asm init)
         m.call("new_prog")
 
     def set_key(b, c, value):

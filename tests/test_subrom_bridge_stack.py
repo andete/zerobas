@@ -43,7 +43,6 @@ def run():
     m.poke(0x9000, b"\x00\x00")
     m.empty_vars(0x9002)
     m.poke(0x9002, b"\x00\x00")
-    m.poke_w(s["POOLSIZE"], 4096)
     m.call("heap_reset")
 
     m.poke(BODY, b"123")

@@ -1,0 +1,322 @@
+{
+ "format":1,
+ "machines":{
+  "Philips_VG_8020":[
+   {
+    "cases":[
+     ["direct",["NEW","MAXFILES=0","CLEAR200,33399","PRINT 7","CLEAR200,&HF380","PRINT 1+1;FRE(0);FRE(\"\");PEEK(&HF85F);PEEK(&HF674)+256*PEEK(&HF675)",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      MAXFILES=0                              Ok                                      CLEAR200,33399                          Out of memory                           Ok                                      PRINT 7                                  7                                      Ok                                      CLEAR200,&HF380                         Ok                                      PRINT 1+1;FRE(0);FRE(\"\");PEEK(&HF85F)   ;PEEK(&HF674)+256*PEEK(&HF675)           2  29082  200  0  61867                Ok                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","MAXFILES=1","CLEAR200,33666","PRINT 7","CLEAR200,&HF380","PRINT 1+1;FRE(0);FRE(\"\");PEEK(&HF85F);PEEK(&HF674)+256*PEEK(&HF675)",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      MAXFILES=1                              Ok                                      CLEAR200,33666                          Out of memory                           Ok                                      PRINT 7                                  7                                      Ok                                      CLEAR200,&HF380                         Ok                                      PRINT 1+1;FRE(0);FRE(\"\");PEEK(&HF85F)   ;PEEK(&HF674)+256*PEEK(&HF675)           2  28815  200  1  61600                Ok                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","MAXFILES=1","CLEAR500,33967","PRINT 7","CLEAR200,&HF380","PRINT 1+1;FRE(0);FRE(\"\");PEEK(&HF85F);PEEK(&HF674)+256*PEEK(&HF675)",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      MAXFILES=1                              Ok                                      CLEAR500,33967                          Ok                                      PRINT 7                                  7                                      Ok                                      CLEAR200,&HF380                         Ok                                      PRINT 1+1;FRE(0);FRE(\"\");PEEK(&HF85F)   ;PEEK(&HF674)+256*PEEK(&HF675)           2  28815  200  1  61600                Ok                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","MAXFILES=1","CLEAR200,33667","PRINT 7","CLEAR200,&HF380","PRINT 1+1;FRE(0);FRE(\"\");PEEK(&HF85F);PEEK(&HF674)+256*PEEK(&HF675)",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      MAXFILES=1                              Ok                                      CLEAR200,33667                          Ok                                      PRINT 7                                  7                                      Ok                                      CLEAR200,&HF380                         Ok                                      PRINT 1+1;FRE(0);FRE(\"\");PEEK(&HF85F)   ;PEEK(&HF674)+256*PEEK(&HF675)           2  28815  200  1  61600                Ok                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","MAXFILES=1","CLEAR500,33966","PRINT 7","CLEAR200,&HF380","PRINT 1+1;FRE(0);FRE(\"\");PEEK(&HF85F);PEEK(&HF674)+256*PEEK(&HF675)",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      MAXFILES=1                              Ok                                      CLEAR500,33966                          Out of memory                           Ok                                      PRINT 7                                  7                                      Ok                                      CLEAR200,&HF380                         Ok                                      PRINT 1+1;FRE(0);FRE(\"\");PEEK(&HF85F)   ;PEEK(&HF674)+256*PEEK(&HF675)           2  28815  200  1  61600                Ok                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","MAXFILES=0","CLEAR200,33400","PRINT 7","CLEAR200,&HF380","PRINT 1+1;FRE(0);FRE(\"\");PEEK(&HF85F);PEEK(&HF674)+256*PEEK(&HF675)",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      MAXFILES=0                              Ok                                      CLEAR200,33400                          Ok                                      PRINT 7                                  7                                      Ok                                      CLEAR200,&HF380                         Ok                                      PRINT 1+1;FRE(0);FRE(\"\");PEEK(&HF85F)   ;PEEK(&HF674)+256*PEEK(&HF675)           2  29082  200  0  61867                Ok                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","MAXFILES=5","CLEAR200,34734","PRINT 7","CLEAR200,&HF380","PRINT 1+1;FRE(0);FRE(\"\");PEEK(&HF85F);PEEK(&HF674)+256*PEEK(&HF675)",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      MAXFILES=5                              Ok                                      CLEAR200,34734                          Out of memory                           Ok                                      PRINT 7                                  7                                      Ok                                      CLEAR200,&HF380                         Ok                                      PRINT 1+1;FRE(0);FRE(\"\");PEEK(&HF85F)   ;PEEK(&HF674)+256*PEEK(&HF675)           2  27747  200  5  60532                Ok                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","MAXFILES=5","CLEAR200,34735","PRINT 7","CLEAR200,&HF380","PRINT 1+1;FRE(0);FRE(\"\");PEEK(&HF85F);PEEK(&HF674)+256*PEEK(&HF675)",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      MAXFILES=5                              Ok                                      CLEAR200,34735                          Ok                                      PRINT 7                                  7                                      Ok                                      CLEAR200,&HF380                         Ok                                      PRINT 1+1;FRE(0);FRE(\"\");PEEK(&HF85F)   ;PEEK(&HF674)+256*PEEK(&HF675)           2  27747  200  5  60532                Ok                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLEAR200,33913","MAXFILES=2","PRINT 7","CLEAR200,&HF380","PRINT 1+1;FRE(0);FRE(\"\");PEEK(&HF85F);PEEK(&HF674)+256*PEEK(&HF675)",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      CLEAR200,33913                          Ok                                      MAXFILES=2                              Ok                                      PRINT 7                                  7                                      Ok                                      CLEAR200,&HF380                         Ok                                      PRINT 1+1;FRE(0);FRE(\"\");PEEK(&HF85F)   ;PEEK(&HF674)+256*PEEK(&HF675)           2  28548  200  2  61333                Ok                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLEAR200,33912","MAXFILES=2","PRINT 7","CLEAR200,&HF380","PRINT 1+1;FRE(0);FRE(\"\");PEEK(&HF85F);PEEK(&HF674)+256*PEEK(&HF675)",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      CLEAR200,33912                          Ok                                      MAXFILES=2                              Out of memory                           Ok                                      PRINT 7                                  7                                      Ok                                      CLEAR200,&HF380                         Ok                                      PRINT 1+1;FRE(0);FRE(\"\");PEEK(&HF85F)   ;PEEK(&HF674)+256*PEEK(&HF675)           2  28815  200  1  61600                Ok                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLEAR200,34714","MAXFILES=5","PRINT 7","CLEAR200,&HF380","PRINT 1+1;FRE(0);FRE(\"\");PEEK(&HF85F);PEEK(&HF674)+256*PEEK(&HF675)",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      CLEAR200,34714                          Ok                                      MAXFILES=5                              Ok                                      PRINT 7                                  7                                      Ok                                      CLEAR200,&HF380                         Ok                                      PRINT 1+1;FRE(0);FRE(\"\");PEEK(&HF85F)   ;PEEK(&HF674)+256*PEEK(&HF675)           2  27747  200  5  60532                Ok                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLEAR200,37384","MAXFILES=15","PRINT 7","CLEAR200,&HF380","PRINT 1+1;FRE(0);FRE(\"\");PEEK(&HF85F);PEEK(&HF674)+256*PEEK(&HF675)",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      CLEAR200,37384                          Ok                                      MAXFILES=15                             Ok                                      PRINT 7                                  7                                      Ok                                      CLEAR200,&HF380                         Ok                                      PRINT 1+1;FRE(0);FRE(\"\");PEEK(&HF85F)   ;PEEK(&HF674)+256*PEEK(&HF675)           2  25077  200  15  57862               Ok                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLEAR200,33667","MAXFILES=1","PRINT 7","CLEAR200,&HF380","PRINT 1+1;FRE(0);FRE(\"\");PEEK(&HF85F);PEEK(&HF674)+256*PEEK(&HF675)",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      CLEAR200,33667                          Ok                                      MAXFILES=1                              Ok                                      PRINT 7                                  7                                      Ok                                      CLEAR200,&HF380                         Ok                                      PRINT 1+1;FRE(0);FRE(\"\");PEEK(&HF85F)   ;PEEK(&HF674)+256*PEEK(&HF675)           2  28815  200  1  61600                Ok                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLEAR200,34713","MAXFILES=5","PRINT 7","CLEAR200,&HF380","PRINT 1+1;FRE(0);FRE(\"\");PEEK(&HF85F);PEEK(&HF674)+256*PEEK(&HF675)",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      CLEAR200,34713                          Ok                                      MAXFILES=5                              Out of memory                           Ok                                      PRINT 7                                  7                                      Ok                                      CLEAR200,&HF380                         Ok                                      PRINT 1+1;FRE(0);FRE(\"\");PEEK(&HF85F)   ;PEEK(&HF674)+256*PEEK(&HF675)           2  28815  200  1  61600                Ok                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLEAR200,37383","MAXFILES=15","PRINT 7","CLEAR200,&HF380","PRINT 1+1;FRE(0);FRE(\"\");PEEK(&HF85F);PEEK(&HF674)+256*PEEK(&HF675)",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      CLEAR200,37383                          Ok                                      MAXFILES=15                             Out of memory                           Ok                                      PRINT 7                                  7                                      Ok                                      CLEAR200,&HF380                         Ok                                      PRINT 1+1;FRE(0);FRE(\"\");PEEK(&HF85F)   ;PEEK(&HF674)+256*PEEK(&HF675)           2  28815  200  1  61600                Ok                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 REM A LINE THAT TAKES ROOM","CLEAR200,33695","CLEAR200,33696","PRINT 7","CLEAR200,&HF380","PRINT 1+1;FRE(0);FRE(\"\");PEEK(&HF85F);PEEK(&HF674)+256*PEEK(&HF675)",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      10 REM A LINE THAT TAKES ROOM           CLEAR200,33695                          Out of memory                           Ok                                      CLEAR200,33696                          Ok                                      PRINT 7                                  7                                      Ok                                      CLEAR200,&HF380                         Ok                                      PRINT 1+1;FRE(0);FRE(\"\");PEEK(&HF85F)   ;PEEK(&HF674)+256*PEEK(&HF675)           2  28786  200  1  61600                Ok                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLEAR30000","PRINT 1+1;FRE(0);FRE(\"\");PEEK(&HF85F);PEEK(&HF674)+256*PEEK(&HF675)",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      CLEAR30000                              Out of memory                           Ok                                      PRINT 1+1;FRE(0);FRE(\"\");PEEK(&HF85F)   ;PEEK(&HF674)+256*PEEK(&HF675)           2  28815  200  1  61600                Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 REM A LINE THAT TAKES ROOM","CLEAR200,&H8400","MAXFILES=2","PRINT 1+1;FRE(0);FRE(\"\");PEEK(&HF85F);PEEK(&HF674)+256*PEEK(&HF675)",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      10 REM A LINE THAT TAKES ROOM           CLEAR200,&H8400                         Ok                                      MAXFILES=2                              Out of memory                           Ok                                      PRINT 1+1;FRE(0);FRE(\"\");PEEK(&HF85F)   ;PEEK(&HF674)+256*PEEK(&HF675)           2  242  200  1  33056                  Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","1 CLEAR200,&H8800","2 OPEN\"LPT:\"FOROUTPUTAS#1:A=5","10 CLEAR900","RUN","OPEN\"LPT:\"FOROUTPUTAS#1","PRINT A;PEEK(&HF85F);PEEK(&HF674)+256*PEEK(&HF675)",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      1 CLEAR200,&H8800                       2 OPEN\"LPT:\"FOROUTPUTAS#1:A=5           10 CLEAR900                             RUN                                     Ok                                      OPEN\"LPT:\"FOROUTPUTAS#1                 Ok                                      PRINT A;PEEK(&HF85F);PEEK(&HF674)+256   *PEEK(&HF675)                            0  1  33380                            Ok                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLEAR27000","MAXFILES=9","PRINT 1+1;FRE(0);FRE(\"\");PEEK(&HF85F);PEEK(&HF674)+256*PEEK(&HF675)","MAXFILES=3","PRINT 1+1;FRE(0);FRE(\"\");PEEK(&HF85F);PEEK(&HF674)+256*PEEK(&HF675)",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      CLEAR27000                              Ok                                      MAXFILES=9                              Out of memory                           Ok                                      PRINT 1+1;FRE(0);FRE(\"\");PEEK(&HF85F)   ;PEEK(&HF674)+256*PEEK(&HF675)           2  2015  27000  1  34800               Ok                                      MAXFILES=3                              Ok                                      PRINT 1+1;FRE(0);FRE(\"\");PEEK(&HF85F)   ;PEEK(&HF674)+256*PEEK(&HF675)           2  1481  27000  3  34266               Ok                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLEAR200,&H8800","A=5:B$=\"X\"","MAXFILES=15","PRINT A;PEEK(&HF85F);PEEK(&HF674)+256*PEEK(&HF675)","PRINTB$",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      CLEAR200,&H8800                         Ok                                      A=5:B$=\"X\"                              Ok                                      MAXFILES=15                             Out of memory                           Ok                                      PRINT A;PEEK(&HF85F);PEEK(&HF674)+256   *PEEK(&HF675)                            5  1  34080                            Ok                                      PRINTB$                                 X                                       Ok                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLEAR500","MAXFILES=3","NEW","PRINT 1+1;FRE(0);FRE(\"\");PEEK(&HF85F);PEEK(&HF674)+256*PEEK(&HF675)","MAXFILES=0","PRINT 1+1;FRE(0);FRE(\"\");PEEK(&HF85F);PEEK(&HF674)+256*PEEK(&HF675)","CLEAR","PRINT 1+1;FRE(0);FRE(\"\");PEEK(&HF85F);PEEK(&HF674)+256*PEEK(&HF675)",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      MAXFILES=3                              Ok                                      NEW                                     Ok                                      PRINT 1+1;FRE(0);FRE(\"\");PEEK(&HF85F)   ;PEEK(&HF674)+256*PEEK(&HF675)           2  27981  500  3  60766                Ok                                      MAXFILES=0                              Ok                                      PRINT 1+1;FRE(0);FRE(\"\");PEEK(&HF85F)   ;PEEK(&HF674)+256*PEEK(&HF675)           2  28782  500  0  61567                Ok                                      CLEAR                                   Ok                                      PRINT 1+1;FRE(0);FRE(\"\");PEEK(&HF85F)   ;PEEK(&HF674)+256*PEEK(&HF675)           2  28782  500  0  61567                Ok                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","1 CLEAR200,&H8800","2 OPEN\"LPT:\"FOROUTPUTAS#1:A=5","10 MAXFILES=15","RUN","OPEN\"LPT:\"FOROUTPUTAS#1","PRINT A;PEEK(&HF85F);PEEK(&HF674)+256*PEEK(&HF675)",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      1 CLEAR200,&H8800                       2 OPEN\"LPT:\"FOROUTPUTAS#1:A=5           10 MAXFILES=15                          RUN                                     Out of memory in 10                     Ok                                      OPEN\"LPT:\"FOROUTPUTAS#1                 Ok                                      PRINT A;PEEK(&HF85F);PEEK(&HF674)+256   *PEEK(&HF675)                            5  1  34080                            Ok                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","1 CLEAR200,&H8800","5 A=5:ONERRORGOTO40","10 MAXFILES=15","20 END","40 PRINT\"T\";ERR;ERL","RUN","PRINT A;PEEK(&HF85F);PEEK(&HF674)+256*PEEK(&HF675)",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      1 CLEAR200,&H8800                       5 A=5:ONERRORGOTO40                     10 MAXFILES=15                          20 END                                  40 PRINT\"T\";ERR;ERL                     RUN                                     T 7  10                                 No RESUME in 40                         Ok                                      PRINT A;PEEK(&HF85F);PEEK(&HF674)+256   *PEEK(&HF675)                            5  1  34080                            Ok                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","1 CLEAR200,&H8800:A=6:STOP","2 PRINT\"C\";A","RUN","MAXFILES=15","CONT",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      1 CLEAR200,&H8800:A=6:STOP              2 PRINT\"C\";A                            RUN                                     Break in 1                              Ok                                      MAXFILES=15                             Out of memory                           Ok                                      CONT                                    C 6                                     Ok                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","1 CLEAR200,&H8800:A=6:STOP","2 PRINT\"C\";A","RUN","CLEAR900","CONT",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      1 CLEAR200,&H8800:A=6:STOP              2 PRINT\"C\";A                            RUN                                     Break in 1                              Ok                                      CLEAR900                                Ok                                      CONT                                    Can't CONTINUE                          Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","1 CLEAR200,&H8800:GOSUB5","2 PRINT\"BACK\":END","5 ONERRORGOTO7","6 MAXFILES=15","7 RETURN","RUN",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      1 CLEAR200,&H8800:GOSUB5                2 PRINT\"BACK\":END                       5 ONERRORGOTO7                          6 MAXFILES=15                           7 RETURN                                RUN                                     RETURN without GOSUB in 7               Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","1 CLEAR200,&H8800:GOSUB5","2 PRINT\"BACK\":END","5 ONERRORGOTO7","6 CLEAR900","7 RETURN","RUN",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      1 CLEAR200,&H8800:GOSUB5                2 PRINT\"BACK\":END                       5 ONERRORGOTO7                          6 CLEAR900                              7 RETURN                                RUN                                     RETURN without GOSUB in 7               Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLEAR200,&H8800","A=5","MAXFILES=15,2","PRINT A;PEEK(&HF85F);PEEK(&HF674)+256*PEEK(&HF675)",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      CLEAR200,&H8800                         Ok                                      A=5                                     Ok                                      MAXFILES=15,2                           Syntax error                            Ok                                      PRINT A;PEEK(&HF85F);PEEK(&HF674)+256   *PEEK(&HF675)                            5  1  34080                            Ok                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLEAR200,&H8800","DEFINTA-Z","MAXFILES=15","A=1.5","PRINT A;PEEK(&HF85F);PEEK(&HF674)+256*PEEK(&HF675)",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      CLEAR200,&H8800                         Ok                                      DEFINTA-Z                               Ok                                      MAXFILES=15                             Out of memory                           Ok                                      A=1.5                                   Ok                                      PRINT A;PEEK(&HF85F);PEEK(&HF674)+256   *PEEK(&HF675)                            1  1  34080                            Ok                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","1 CLEAR200,&H8800","2 OPEN\"LPT:\"FOROUTPUTAS#1:A=5","10 CLEAR30000","RUN","OPEN\"LPT:\"FOROUTPUTAS#1","PRINT A;PEEK(&HF85F);PEEK(&HF674)+256*PEEK(&HF675)",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      1 CLEAR200,&H8800                       2 OPEN\"LPT:\"FOROUTPUTAS#1:A=5           10 CLEAR30000                           RUN                                     Out of memory in 10                     Ok                                      OPEN\"LPT:\"FOROUTPUTAS#1                 File already open                       Ok                                      PRINT A;PEEK(&HF85F);PEEK(&HF674)+256   *PEEK(&HF675)                            5  1  34080                            Ok                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","1 CLEAR200,&H8800:A=5:GOSUB5","2 PRINT\"BACK\":END","5 ONERRORGOTO7","6 CLEAR30000","7 PRINTA:RETURN","RUN","PRINT A;PEEK(&HF85F);PEEK(&HF674)+256*PEEK(&HF675)",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      1 CLEAR200,&H8800:A=5:GOSUB5            2 PRINT\"BACK\":END                       5 ONERRORGOTO7                          6 CLEAR30000                            7 PRINTA:RETURN                         RUN                                      5                                      RETURN without GOSUB in 7               Ok                                      PRINT A;PEEK(&HF85F);PEEK(&HF674)+256   *PEEK(&HF675)                            5  1  34080                            Ok                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLEAR200,&H8800","A=5","MAXFILES=16","PRINT A;PEEK(&HF85F);PEEK(&HF674)+256*PEEK(&HF675)",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      CLEAR200,&H8800                         Ok                                      A=5                                     Ok                                      MAXFILES=16                             Illegal function call                   Ok                                      PRINT A;PEEK(&HF85F);PEEK(&HF674)+256   *PEEK(&HF675)                            5  1  34080                            Ok                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","1 CLEAR200,34100","2 A$=\"AB\":FORI=1TO3:B$=B$+A$:NEXT:PRINTB$;1/3;FRE(\"\")","RUN","PRINT(1+(2+(3+4)))*2",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      1 CLEAR200,34100                        2 A$=\"AB\":FORI=1TO3:B$=B$+A$:NEXT:PRI   NTB$;1/3;FRE(\"\")                        RUN                                     ABABAB .33333333333333  194             Ok                                      PRINT(1+(2+(3+4)))*2                     20                                     Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","MAXFILES=2","PRINTVARPTR(#0);VARPTR(#1);VARPTR(#2)","CLEAR300,&HC000","PRINTVARPTR(#0);VARPTR(#2)","MAXFILES=1","PRINTVARPTR(#1)",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      MAXFILES=2                              Ok                                      PRINTVARPTR(#0);VARPTR(#1);VARPTR(#2)                                           -3995 -3730 -3465                       Ok                                      CLEAR300,&HC000                         Ok                                      PRINTVARPTR(#0);VARPTR(#2)              -17179 -16649                           Ok                                      MAXFILES=1                              Ok                                      PRINTVARPTR(#1)                         -16649                                  Ok                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   }
+  ]
+ }
+}

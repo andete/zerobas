@@ -40,37 +40,18 @@ def build():
     assemble_main(ROM, SYM)
 
 
-# D-CTLPOOL: the control frames come out of a pool whose TOP is derived by the
-# sub-ROM tenant (`strheap_varceil`), and there is no sub ROM in this harness --
-# `ctl_reset` checks SUBSLOT_OK, finds none, and correctly leaves the pool empty.
-# So the harness stands in for the tenant, which is what a unit test is for.
-# 🔴 IT MUST BE A TRAP ON `ctl_reset`, NOT A POKE IN setup(): `run_prog` calls
-# clear_vars -> ctl_reset on every RUN, which would wipe a pre-seeded pool. The
-# first cut poked the cells and every FOR and GOSUB still read 0.
-# The addresses are arbitrary but must satisfy STREND < CTLTOP with room between:
-# 0x9000..0xD000 is 16 KB, ~2000 frames, far more than any row here nests.
-POOL_TOP = 0xD000
-
-
-def seed_pool(m):
-    for cell in ("CTLTOP", "CSP", "GSP", "FSP", "TSP"):
-        m.poke_w(m.addr(cell), POOL_TOP)
-
-
 def setup(m, lines):
     """Store a program (list of (lineno, ascii-body)) and arm the run traps."""
     m.trap("BREAKX", lambda mm: setattr(mm.cpu, "f", mm.cpu.f & ~0x01))  # CF=0
     m.trap("CHPUT", lambda mm: None)                                     # discard
-    m.trap("ctl_reset", seed_pool)                                       # the pool
-    seed_pool(m)
     m.call("new_prog")
     for lineno, body in lines:
         m.poke(SRC, body.encode("ascii") + b"\x00")
         m.mem[TOKB:TOKB + 192] = b"\x00" * 192
         m.call("tokenise", hl=SRC, de=TOKB)
     # 🔴 D-TXTCEIL: `store_line` now bounds the store against `SL_CEIL`, a RAM
-    # cell that `dl_store` publishes on the real machine (from fch_ctx_addr(1) =
-    # strheap_varceil). These tests call `store_line` DIRECTLY, so they must
+    # cell that `dl_store` publishes on the real machine (from
+    # STKTOP). These tests call `store_line` DIRECTLY, so they must
     # supply it too -- without it the cell is 0 in this harness's zeroed RAM,
     # every store is refused as OOM, and the abort funnel does `ld sp,(SAVSTK)`
     # with SAVSTK=0 and runs away (msxtest.StackLost). The value is TXTMAX, which

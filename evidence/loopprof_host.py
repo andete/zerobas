@@ -211,7 +211,7 @@ class Prof:
         return w
 
     def _seed_pool(self, m):
-        for cell in ("CTLTOP", "CSP", "GSP", "FSP", "TSP"):
+        for cell in ("STKTOP", "CSP", "GSP", "FSP", "TSP"):
             m.poke_w(m.addr(cell), POOL_TOP)
         m.poke_w(m.addr("CTLLIM"), POOL_FLOOR)
 
@@ -324,7 +324,7 @@ class Prof:
         # size; unseeded, the first heap temporary is Out of string space and the
         # run counts ZERO passes (case s, 2026-11-06)
         m.poke_w(s["HIMEM"], s["TXTMAX"])
-        m.poke_w(s["POOLSIZE"], 200)
+        m.string_space(200)
         m.call("new_prog")
         rows = []
         for ln in text.strip().splitlines():

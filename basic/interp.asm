@@ -20,27 +20,12 @@
 ; --- INIT entry (cartridge header points here) -----------------------------
 init:
                 ei                          ; keyboard ISR must run for CHGET
-    IF CLEARPOOL
-                ; The string pool's default size, set before the first heap_reset
-                ; (which clear_vars below reaches) so the floor is never derived
-                ; from power-on RAM garbage. Cold boot only: NEW, RUN and a bare
-                ; CLEAR keep the current size, so this must not move into
-                ; clear_vars.
-                ld      hl,200
-                ld      (POOLSIZE),hl
-    ENDIF
-                ; A RESET keeps RAM, and with it SUBSLOT_OK = 1 from the previous
-                ; session. ctl_reset (reached through clear_vars below) takes 1 to
-                ; mean "the sub ROM is set up" and calls it before init_ext_roms
-                ; has scanned for it. Clear it: cold-start semantics, as the
-                ; VG-8020 has on reset.
+                ; A RESET keeps RAM, and with it SUBSLOT_OK = 1 from the previous session: no
+                ; call may go to the sub ROM before init_ext_roms has looked for it.
                 xor     a
                 ld      (SUBSLOT_OK),a
-                ; clear_vars -> heap_reset reads TXTCEIL, which the boot only
-                ; chooses after init_ext_roms (the HIMEM store below). Seed it with
-                ; the disk build's constant so this early reset never reads
-                ; power-on RAM.
-                ld      hl,TXTMAX
+                ; No disk ROM has lowered HIMEM yet: the diskless ceiling, until init_ceil.
+                ld      hl,TXTMAX_NODISK
                 ld      (TXTCEIL),hl
                 call    clear_vars          ; deterministic variable table
                 ; ERR/ERL are zeroed at cold boot only: clear_vars also runs on
@@ -153,11 +138,6 @@ ie_go:
                 sbc     hl,de
                 call    nc,layout_from_himem
                 ld      sp,(STKTOP)
-                ; Only now can the control pool be sized: clear_vars' earlier
-                ; ctl_reset did not know the sub-ROM slot yet, so it parked the
-                ; CSP=0 "not live" sentinel, and the pool top comes from
-                ; `strheap_varceil()` in the tenant. Later resets (NEW / RUN /
-                ; CLEAR) go through clear_vars with the scan long done.
                 ; HIMEM stays as the start-up left it: $F380 from C-BIOS, or lower when
                 ; a disk ROM or a cartridge keeps RAM for itself. init_ceil only picks the
                 ; text ceiling TXTCEIL, by HIMEM's high byte: the disk build's TXTMAX if a
@@ -176,12 +156,9 @@ readyr:         jp      repl                ; $409B
 ; bh_himem -- init_ceil's tail (basic/files.asm): HL = the HIMEM chosen. Returns to init_ceil's caller.
 bh_himem:
                 ld      (HIMEM),hl
-                ; Reset the heap against the chosen ceiling: clear_vars' heap_reset
-                ; ran against the seed, and a heap whose top (FRETOP) sat 256 B
-                ; below its ceiling would count those bytes as strings, and the
-                ; collector would walk them.
-                call    ctl_reset           ; first: it publishes STKTOP,
-                call    heap_reset          ; which heap_reset derives MEMSIZ from
+                call    mem_boot            ; the layout below it
+                call    ctl_reset
+                call    heap_reset
                 call    brom_screen         ; a TEXT cartridge boots in SCREEN 1 /
                                             ; WIDTH 29 with no header (NZ)
                 call    z,show_title        ; startup header lines
