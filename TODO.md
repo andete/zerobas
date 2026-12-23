@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (154)
+## Open (153)
 
 ### TIER 1 (13)
 
@@ -47,14 +47,13 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-FILECELLS — Disk BASIC's file statements keep their per-call state in other cells than both references** -> [D-FILECELLS](todo/open/D-FILECELLS.md) <!-- item:open/D-FILECELLS -->
 - [ ] **D-FMTSS — A two-sided FORMAT on a single-sided image: the CF-3300 says "Disk error", ours "Format complete"** -> [D-FMTSS](todo/open/D-FMTSS.md) <!-- item:open/D-FMTSS -->
 
-### TIER 5 (6)
+### TIER 5 (5)
 
 - [ ] **D-PCMRECRATE — At what rate does a real turbo R's PCMREC sample?** -> [D-PCMRECRATE](todo/open/D-PCMRECRATE.md) <!-- item:open/D-PCMRECRATE -->
 - [ ] **LOAD has cells of its own and the reference's loop is per sector; the built slice is the wrong shape** -> [X-STEP-9-RE-OPENED-WITH-AN](todo/open/X-STEP-9-RE-OPENED-WITH-AN.md) <!-- item:open/X-STEP-9-RE-OPENED-WITH-AN -->
 - [ ] **D-ASCTAPESPD — An ASCII BASIC tape's load (RUN"CAS:") and SAVE ,A against the VG-8020's speed** -> [D-ASCTAPESPD](todo/open/D-ASCTAPESPD.md) <!-- item:open/D-ASCTAPESPD -->
 - [ ] **There is no single RAM map, and that makes every RAM question expensive** -> [X-THERE-IS-NO-SINGLE-RAM-MAP](todo/open/X-THERE-IS-NO-SINGLE-RAM-MAP.md) <!-- item:open/X-THERE-IS-NO-SINGLE-RAM-MAP -->
 - [ ] **Tokenised LOAD costs more per byte than the reference, and that is not the interpretation gap** -> [X-TOKENISED-LOAD-IS-5-8-THE](todo/open/X-TOKENISED-LOAD-IS-5-8-THE.md) <!-- item:open/X-TOKENISED-LOAD-IS-5-8-THE -->
-- [ ] **D-PLAYLONGTIME — A ring-filling PLAY returns 14-15 jiffies earlier than on the VG-8020** -> [D-PLAYLONGTIME](todo/open/D-PLAYLONGTIME.md) <!-- item:open/D-PLAYLONGTIME -->
 
 ### TIER 6 (73)
 
@@ -192,8 +191,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (281)
+## Done (282)
 
+- [x] **D-PLAYLONGTIME — A ring-filling PLAY returns 14-15 jiffies earlier than on the VG-8020** -> [D-PLAYLONGTIME](todo/done/D-PLAYLONGTIME.md) <!-- item:done/D-PLAYLONGTIME -->
 - [x] **D-CHRGTRSKIP — CHRGTR skips only the space; the VG-8020's skips TAB and LF too, and F is $44 at 00** -> [D-CHRGTRSKIP](todo/done/D-CHRGTRSKIP.md) <!-- item:done/D-CHRGTRSKIP -->
 - [x] **D-GOSUBFRAME — GOSUB 65000 (missing line) pushes a return frame on zerobas, none on the VG-8020** -> [D-GOSUBFRAME](todo/done/D-GOSUBFRAME.md) <!-- item:done/D-GOSUBFRAME -->
 - [x] **D-SWAPNEW — SWAP A,B with no B is error 5 on both, but zerobas has created B holding A's value** -> [D-SWAPNEW](todo/done/D-SWAPNEW.md) <!-- item:done/D-SWAPNEW -->

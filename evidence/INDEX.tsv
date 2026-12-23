@@ -2913,7 +2913,7 @@ evidence/drawclash_vram.out	c7742c2e786e				unknown
 evidence/drawcompact_clear_probe.out	e98624bdadc5				unknown	
 evidence/drawcompact_disk.out	e98624bdadc5				unknown	
 evidence/drawcompact_fremem.out	e98624bdadc5				unknown	
-evidence/drawings.out		probes/basic/basic_probe_drawings.py			stated	file
+evidence/drawings.out	c5a7c5182afc	probes/basic/basic_probe_drawings.py			stated	file
 evidence/drawinplace_after.out	a3bee7e37488				unknown	
 evidence/drawinplace_before.out	a3bee7e37488				unknown	
 evidence/drawinplace_knife.out	a3bee7e37488				unknown	
@@ -4253,6 +4253,8 @@ evidence/playrate_grid_3way.out	c3555311736e				unknown
 evidence/playrate_rdot.out	7fe97cae071d				unknown	
 evidence/playrate_rest_after.out	7fe97cae071d				unknown	
 evidence/playstart_grid.out	788b1f1021c7				unknown	
+evidence/playtemp.out		evidence/playtemp_probe.py			stated	file
+evidence/playtemp_probe.py					n/a	
 evidence/playtrace_run1.out	8eac343a65b6	probes/bios/play_trace.py			stated	file
 evidence/playtrace_run2.out	8eac343a65b6	probes/bios/play_trace.py			stated	file
 evidence/playx2_probe.py	fc079d6c368e				n/a	

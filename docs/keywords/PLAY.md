@@ -155,6 +155,16 @@ between (`FOR I=1 TO 1:NEXT` is enough) and both machines agree, which is why
 the example has line 30. Joost ruled on 2026-09-27 to **decline** reproducing
 this window; it stays a stated difference.
 
+**Computed strings in more than one voice.** `PLAY "T120L16"+A$,"T120L16"+B$` does not play what it says on the
+VG-8020 and the CF-3300: the music lasts longer than the notes given (43 ticks instead of 22 in the shortest case,
+715 instead of 125 in the longest). One computed string, or strings held in variables, play correctly there.
+zerobas plays all of them as written; copying the fault would help no program. Times:
+[`playtemp.out`](../../evidence/playtemp.out).
+
+**`PLAY` returns sooner.** Both machines read the whole string before the first note, as far as it fits in the
+queue. zerobas reads 24 notes in 2 ticks, the VG-8020 in 15, so the music starts and ends that much earlier; the
+notes last equally long.
+
 The one rung not yet proven is **RAM usage**: the work-area cells written
 differ between the machines, and in the last comparison (2026-10-01) three of
 the ten test programs also showed a different amount of free string space.

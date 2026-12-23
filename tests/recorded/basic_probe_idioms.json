@@ -3145,6 +3145,1068 @@
     "result":[
      "  Ok                                      10 ON ERROR GOTO 100:END                100 PRINT \"TRAP\";ERR;ERL:RESUME NEXT    RUN                                     Ok                                      5 REM                                   CONT                                    Can't CONTINUE                          Ok                                      PRINT ERR;ERL                            17  65535                              Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
     ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","LIST 20"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      LIST 20                                 20 GOTO 40                              Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","LIST 20-"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      LIST 20-                                20 GOTO 40                              30 GOSUB 100:IF A THEN 10 ELSE 20       40 ON A GOTO 10,20,100                  50 RESTORE 30:RETURN                    100 PRINT ERL=40:RUN 50                 Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","LIST 20-40"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      LIST 20-40                              20 GOTO 40                              30 GOSUB 100:IF A THEN 10 ELSE 20       40 ON A GOTO 10,20,100                  Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","LIST -20"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      LIST -20                                10 A=1                                  20 GOTO 40                              Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","LIST 25-45"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      LIST 25-45                              30 GOSUB 100:IF A THEN 10 ELSE 20       40 ON A GOTO 10,20,100                  Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","LIST 35"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      LIST 35                                 Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","LIST ."]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      LIST .                                  100 PRINT ERL=40:RUN 50                 Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","LIST 40-20"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      LIST 40-20                              Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","LIST ,"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      LIST ,                                  Syntax error                            Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","LIST 20,30"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      LIST 20,30                              Syntax error                            Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","LIST -"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      LIST -                                  10 A=1                                  20 GOTO 40                              30 GOSUB 100:IF A THEN 10 ELSE 20       40 ON A GOTO 10,20,100                  50 RESTORE 30:RETURN                    100 PRINT ERL=40:RUN 50                 Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","LIST 20-40:PRINT\"X\""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      LIST 20-40:PRINT\"X\"                     20 GOTO 40                              30 GOSUB 100:IF A THEN 10 ELSE 20       40 ON A GOTO 10,20,100                  Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","LLIST 5000"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      LLIST 5000                              Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","LIST 70000"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      LIST 70000                              Syntax error                            Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","RENUM","LIST"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      RENUM                                   Ok                                      LIST                                    10 A=1                                  20 GOTO 40                              30 GOSUB 60:IF A THEN 10 ELSE 20        40 ON A GOTO 10,20,60                   50 RESTORE 30:RETURN                    60 PRINT ERL=40:RUN 50                  Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","RENUM 100","LIST"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      RENUM 100                               Ok                                      LIST                                    100 A=1                                 110 GOTO 130                            120 GOSUB 150:IF A THEN 100 ELSE 110    130 ON A GOTO 100,110,150               140 RESTORE 120:RETURN                  150 PRINT ERL=130:RUN 140               Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","RENUM 100,30,5","LIST"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      RENUM 100,30,5                          Ok                                      LIST                                    10 A=1                                  20 GOTO 105                             100 GOSUB 115:IF A THEN 10 ELSE 20      105 ON A GOTO 10,20,115                 110 RESTORE 100:RETURN                  115 PRINT ERL=105:RUN 110               Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","RENUM 100,30","LIST"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      RENUM 100,30                            Ok                                      LIST                                    10 A=1                                  20 GOTO 110                             100 GOSUB 130:IF A THEN 10 ELSE 20      110 ON A GOTO 10,20,130                 120 RESTORE 100:RETURN                  130 PRINT ERL=110:RUN 120               Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","RENUM ,,5","LIST"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      RENUM ,,5                               Ok                                      LIST                                    10 A=1                                  15 GOTO 25                              20 GOSUB 35:IF A THEN 10 ELSE 15        25 ON A GOTO 10,15,35                   30 RESTORE 20:RETURN                    35 PRINT ERL=25:RUN 30                  Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","RENUM 5,30","LIST"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      RENUM 5,30                              Illegal function call                   Ok                                      LIST                                    10 A=1                                  20 GOTO 40                              30 GOSUB 100:IF A THEN 10 ELSE 20       40 ON A GOTO 10,20,100                  50 RESTORE 30:RETURN                    100 PRINT ERL=40:RUN 50                 Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","RENUM 65000,10,1000","LIST"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      RENUM 65000,10,1000                     Illegal function call                   Ok                                      LIST                                    10 A=1                                  20 GOTO 40                              30 GOSUB 100:IF A THEN 10 ELSE 20       40 ON A GOTO 10,20,100                  50 RESTORE 30:RETURN                    100 PRINT ERL=40:RUN 50                 Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","RENUM 10,10,0","LIST"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      RENUM 10,10,0                           Illegal function call                   Ok                                      LIST                                    10 A=1                                  20 GOTO 40                              30 GOSUB 100:IF A THEN 10 ELSE 20       40 ON A GOTO 10,20,100                  50 RESTORE 30:RETURN                    100 PRINT ERL=40:RUN 50                 Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","RENUM 1,99","LIST"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      RENUM 1,99                              Illegal function call                   Ok                                      LIST                                    10 A=1                                  20 GOTO 40                              30 GOSUB 100:IF A THEN 10 ELSE 20       40 ON A GOTO 10,20,100                  50 RESTORE 30:RETURN                    100 PRINT ERL=40:RUN 50                 Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","45 GOTO 999","RENUM","LIST"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      45 GOTO 999                             RENUM                                   Undefined line 999 in 45                Ok                                      LIST                                    10 A=1                                  20 GOTO 40                              30 GOSUB 70:IF A THEN 10 ELSE 20        40 ON A GOTO 10,20,70                   50 GOTO 999                             60 RESTORE 30:RETURN                    70 PRINT ERL=40:RUN 60                  Ok                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","DELETE 20","LIST"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      DELETE 20                               Ok                                      LIST                                    10 A=1                                  30 GOSUB 100:IF A THEN 10 ELSE 20       40 ON A GOTO 10,20,100                  50 RESTORE 30:RETURN                    100 PRINT ERL=40:RUN 50                 Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","DELETE 20-40","LIST"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      DELETE 20-40                            Ok                                      LIST                                    10 A=1                                  50 RESTORE 30:RETURN                    100 PRINT ERL=40:RUN 50                 Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","DELETE -30","LIST"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      DELETE -30                              Ok                                      LIST                                    40 ON A GOTO 10,20,100                  50 RESTORE 30:RETURN                    100 PRINT ERL=40:RUN 50                 Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","DELETE 40-","LIST"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      DELETE 40-                              Illegal function call                   Ok                                      LIST                                    10 A=1                                  20 GOTO 40                              30 GOSUB 100:IF A THEN 10 ELSE 20       40 ON A GOTO 10,20,100                  50 RESTORE 30:RETURN                    100 PRINT ERL=40:RUN 50                 Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","DELETE 25","LIST"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      DELETE 25                               Illegal function call                   Ok                                      LIST                                    10 A=1                                  20 GOTO 40                              30 GOSUB 100:IF A THEN 10 ELSE 20       40 ON A GOTO 10,20,100                  50 RESTORE 30:RETURN                    100 PRINT ERL=40:RUN 50                 Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","DELETE","LIST"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      DELETE                                  Illegal function call                   Ok                                      LIST                                    10 A=1                                  20 GOTO 40                              30 GOSUB 100:IF A THEN 10 ELSE 20       40 ON A GOTO 10,20,100                  50 RESTORE 30:RETURN                    100 PRINT ERL=40:RUN 50                 Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","DELETE 20-45","LIST"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      DELETE 20-45                            Illegal function call                   Ok                                      LIST                                    10 A=1                                  20 GOTO 40                              30 GOSUB 100:IF A THEN 10 ELSE 20       40 ON A GOTO 10,20,100                  50 RESTORE 30:RETURN                    100 PRINT ERL=40:RUN 50                 Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","DELETE .","LIST"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      DELETE .                                Ok                                      LIST                                    10 A=1                                  20 GOTO 40                              30 GOSUB 100:IF A THEN 10 ELSE 20       40 ON A GOTO 10,20,100                  50 RESTORE 30:RETURN                    Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","DELETE 40-20","LIST"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      DELETE 40-20                            Illegal function call                   Ok                                      LIST                                    10 A=1                                  20 GOTO 40                              30 GOSUB 100:IF A THEN 10 ELSE 20       40 ON A GOTO 10,20,100                  50 RESTORE 30:RETURN                    100 PRINT ERL=40:RUN 50                 Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","20","LIST"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      20                                      LIST                                    10 A=1                                  30 GOSUB 100:IF A THEN 10 ELSE 20       40 ON A GOTO 10,20,100                  50 RESTORE 30:RETURN                    100 PRINT ERL=40:RUN 50                 Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","20 PRINT \"NEW\":'C","LIST"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      20 PRINT \"NEW\":'C                       LIST                                    10 A=1                                  20 PRINT \"NEW\":'C                       30 GOSUB 100:IF A THEN 10 ELSE 20       40 ON A GOTO 10,20,100                  50 RESTORE 30:RETURN                    100 PRINT ERL=40:RUN 50                 Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","RUN 40"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      RUN 40                                  RETURN without GOSUB in 50              Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","RUN 45"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      RUN 45                                  Undefined line number                   Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","GOTO 50"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      GOTO 50                                 RETURN without GOSUB in 50              Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","GOSUB 50"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      GOSUB 50                                Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","5 REM a:b \"c","6 'd","7 DATA a:PRINT","8 print\"q\":rem x","LIST -8"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      5 REM a:b \"c                            6 'd                                    7 DATA a:PRINT                          8 print\"q\":rem x                        LIST -8                                 5 REM a:b \"c                            6 'd                                    7 DATA a:PRINT                          8 PRINT\"q\":REM x                        Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","5 ?1:?\"a\";","6 if a=1then?2else?3","7 goto10","8 a=b:c=d mod e","LIST -8"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      5 ?1:?\"a\";                              6 if a=1then?2else?3                    7 goto10                                8 a=b:c=d mod e                         LIST -8                                 5 PRINT1:PRINT\"a\";                      6 IF A=1THENPRINT2ELSEPRINT3            7 GOTO10                                8 A=B:C=D MOD E                         Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","5 FORI=1TO10STEP2:NEXTI","6 A=&Hff+&o17","7 A=1.50+1e5+.5+1d3+2#+3!+4%","LIST -8"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      5 FORI=1TO10STEP2:NEXTI                 6 A=&Hff+&o17                           7 A=1.50+1e5+.5+1d3+2#+3!+4%            LIST -8                                 5 FORI=1TO10STEP2:NEXTI                 6 A=&HFF+&O17                           7 A=1.5+100000!+.5+1000#+2#+3!+4        Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","5 A=0.5:B=00012:C=12345678901234567","6 A=1E+20","7 A=1E-20","LIST -7"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      5 A=0.5:B=00012:C=12345678901234567     6 A=1E+20                               7 A=1E-20                               LIST -7                                 5 A=.5:B=12:C=1.2345678901235E+16       6 A=1E+20                               7 A=1E-20                               Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","5 A=123456789","6 A=1234567","7 A=100000","8 A=1.0E-5","9 A=.00001","LIST -9"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      5 A=123456789                           6 A=1234567                             7 A=100000                              8 A=1.0E-5                              9 A=.00001                              LIST -9                                 5 A=123456789#                          6 A=1234567#                            7 A=100000!                             8 A=1E-05                               9 A=1E-05                               Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","5 PRINTA$:LPRINTB","6 X=XORY","7 ONSTOPGOSUB5","8 CALLFORMAT","9 _TEST(1,2)","LIST -9"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      5 PRINTA$:LPRINTB                       6 X=XORY                                7 ONSTOPGOSUB5                          8 CALLFORMAT                            9 _TEST(1,2)                            LIST -9                                 5 PRINTA$:LPRINTB                       6 X=XORY                                7 ONSTOPGOSUB5                          8 CALLFORMAT                            9 _TEST(1,2)                            Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","5 LINEINPUTA$","6 GO TO 10","7 GOSUB  10","8 GO SUB 10","LIST -8"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      5 LINEINPUTA$                           6 GO TO 10                              7 GOSUB  10                             8 GO SUB 10                             LIST -8                                 5 LINEINPUTA$                           6 GOTO 10                               7 GOSUB  10                             8 GO SUB 10                             Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","5 A=INKEY$","6 TIME=TIME+1","7 NAME\"A\"AS\"B\"","8 POINT(1,1)","9 SCORE=TORE","LIST -9"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      5 A=INKEY$                              6 TIME=TIME+1                           7 NAME\"A\"AS\"B\"                          8 POINT(1,1)                            9 SCORE=TORE                            LIST -9                                 5 A=INKEY$                              6 TIME=TIME+1                           7 NAME\"A\"AS\"B\"                          8 POINT(1,1)                            9 SCORE=TORE                            Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","5 A$=\"tab\"+\"x","6 REM","7 '","8 :","9 ::A=1::","LIST -9"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      5 A$=\"tab\"+\"x                           6 REM                                   7 '                                     8 :                                     9 ::A=1::                               LIST -9                                 5 A$=\"tab\"+\"x                           6 REM                                   7 '                                     8 :                                     9 ::A=1::                               Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","AUTO 200,5"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      AUTO 200,5                              200                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","LIST 100:LIST 10"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      LIST 100:LIST 10                        100 PRINT ERL=40:RUN 50                 Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","PRINT FRE(0)>1000:PRINT FRE(\"\")"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      PRINT FRE(0)>1000:PRINT FRE(\"\")         -1                                       200                                    Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","A=7","RUN 100","PRINT A"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      A=7                                     Ok                                      RUN 100                                  0                                      RETURN without GOSUB in 50              Ok                                      PRINT A                                  0                                      Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","A=5:PRINT A:B=A*2","PRINT B","NEW","PRINT A;B"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      A=5:PRINT A:B=A*2                        5                                      Ok                                      PRINT B                                  10                                     Ok                                      NEW                                     Ok                                      PRINT A;B                                0  0                                   Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","A=7","GOTO 100","PRINT A"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      A=7                                     Ok                                      GOTO 100                                 0                                      RETURN without GOSUB in 50              Ok                                      PRINT A                                  0                                      Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","A=7","5 REM","PRINT A"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      A=7                                     Ok                                      5 REM                                   PRINT A                                  0                                      Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","A=7","LIST 5","PRINT A"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      A=7                                     Ok                                      LIST 5                                  Ok                                      PRINT A                                  7                                      Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","CONT"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      CONT                                    Can't CONTINUE                          Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","TRON","RUN 50"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      TRON                                    Ok                                      RUN 50                                  [50]                                    RETURN without GOSUB in 50              Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","CLEAR 100","PRINT FRE(\"\")","CLEAR","PRINT FRE(\"\")"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      CLEAR 100                               Ok                                      PRINT FRE(\"\")                            100                                    Ok                                      CLEAR                                   Ok                                      PRINT FRE(\"\")                            100                                    Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","?1;2:?3"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      ?1;2:?3                                  1  2                                    3                                      Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","PRINT 5 PRINT 6"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      PRINT 5 PRINT 6                          5                                      Syntax error                            Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","PRINT \"A';B"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      PRINT \"A';B                             A';B                                    Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","FOR I=1 TO 3:PRINT I:NEXT"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      FOR I=1 TO 3:PRINT I:NEXT                1                                       2                                       3                                      Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","IF 1 THEN 10"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      IF 1 THEN 10                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","FOR I=1 TO 3","NEXT","PRINT I"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      FOR I=1 TO 3                            Ok                                      NEXT                                    Ok                                      PRINT I                                  2                                      Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","INPUT A"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      INPUT A                                 ?                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","READ A"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      READ A                                  Out of DATA                             Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","DEF FNA(X)=X"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      DEF FNA(X)=X                            Illegal direct                          Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","KEY LIST"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      KEY LIST                                color                                   auto                                    goto                                    list                                    run                                     color 15,4,4                            cload\"                                  cont                                    list.                                    run                                    Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","WIDTH 10:LIST 30"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "               30 GOSUB 1                              00:IF A TH                              EN 10 ELSE                               20                                     Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      c a g l r                "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","WIDTH 41"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      WIDTH 41                                Illegal function call                   Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","10 A=1","20 GOTO 40","30 GOSUB 100:IF A THEN 10 ELSE 20","40 ON A GOTO 10,20,100","50 RESTORE 30:RETURN","100 PRINT ERL=40:RUN 50","CLS","A$=INPUT$(1)"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      A$=INPUT$(1)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","PRINT 1/3;2/3;1/7;-1/3","PRINT .1+.2;1-.9;100*1.1"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      PRINT 1/3;2/3;1/7;-1/3                   .33333333333333  .66666666666667        .14285714285714 -.33333333333333       Ok                                      PRINT .1+.2;1-.9;100*1.1                 .3  .1  110                            Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","PRINT 1234567890;12345678901234567890","PRINT 0.1;.01;.001;.0001;1.23E-3"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      PRINT 1234567890;12345678901234567890                                            1234567890  1.2345678901235E+19        Ok                                      PRINT 0.1;.01;.001;.0001;1.23E-3         .1  .01  1E-03  1E-04  1.23E-03        Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","PRINT 1E13;1E14;1E15;123456789012345","PRINT 99999999999999;.00000000000001;1E-14"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      PRINT 1E13;1E14;1E15;123456789012345     10000000000000  1E+14  1E+15            1.2345678901235E+14                    Ok                                      PRINT 99999999999999;.00000000000001;   1E-14                                    99999999999999  1E-14  1E-14           Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","PRINT 7\\2;-7\\2;7 MOD -3;-7 MOD 3;7.6\\2.5;7.6 MOD 2.6"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      PRINT 7\\2;-7\\2;7 MOD -3;-7 MOD 3;7.6\\   2.5;7.6 MOD 2.6                          3 -3  1 -1  3  1                       Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","PRINT INT(-1.5);FIX(-1.5);INT(1.5);CINT(1.5);CINT(2.5);CINT(-1.5)"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      PRINT INT(-1.5);FIX(-1.5);INT(1.5);CI   NT(1.5);CINT(2.5);CINT(-1.5)            -2 -1  1  1  2 -1                       Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","PRINT CSNG(1/3);CDBL(1/3);CSNG(1234567.8);CINT(32767.4)"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      PRINT CSNG(1/3);CDBL(1/3);CSNG(123456   7.8);CINT(32767.4)                       .333333  .33333333333333  1234570       32767                                  Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","PRINT 1=1;1=2;1<2;1>=2;1<>1;\"A\">\"B\";\"AB\">\"A\""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      PRINT 1=1;1=2;1<2;1>=2;1<>1;\"A\">\"B\";\"   AB\">\"A\"                                 -1  0 -1  0  0  0 -1                    Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","PRINT NOT 0;NOT 5;5 AND 3;5 OR 3;5 XOR 3;5 EQV 3;5 IMP 3"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      PRINT NOT 0;NOT 5;5 AND 3;5 OR 3;5 XO   R 3;5 EQV 3;5 IMP 3                     -1 -6  1  7  6 -7 -5                    Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","PRINT 1+2*3-4/2;(1+2)*3;10-5-2;100/10/2"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      PRINT 1+2*3-4/2;(1+2)*3;10-5-2;100/10   /2                                       5  9  3  5                             Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","PRINT 32767+1;-32768;32768;-32769;40000-1"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      PRINT 32767+1;-32768;32768;-32769;400   00-1                                     32768 -32768  32768 -32769  39999      Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","PRINT 1.5D2;1.5E2;15E-1;1E0;1D-2"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      PRINT 1.5D2;1.5E2;15E-1;1E0;1D-2         150  150  1.5  1  .01                  Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","A%=5/2:B!=1/3:C#=1/3:PRINT A%;B!;C#","A%=3.5:PRINT A%"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      A%=5/2:B!=1/3:C#=1/3:PRINT A%;B!;C#      2  .333333  .33333333333333            Ok                                      A%=3.5:PRINT A%                          3                                      Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","A!=123456789:PRINT A!","A!=.123456789:PRINT A!","A!=999999.9:PRINT A!"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      A!=123456789:PRINT A!                    123457000                              Ok                                      A!=.123456789:PRINT A!                   .123457                                Ok                                      A!=999999.9:PRINT A!                     1000000                                Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","PRINT VAL(\"1.5E2X\");VAL(\"  12 34\");VAL(\"&HFF\");VAL(\"-\");VAL(\"1E\");VAL(\"+5\")"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      PRINT VAL(\"1.5E2X\");VAL(\"  12 34\");VA   L(\"&HFF\");VAL(\"-\");VAL(\"1E\");VAL(\"+5\"   )                                        150  1234  255  0  1  5                Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","PRINT STR$(1/3);STR$(-5);STR$(1E20);STR$(.5)"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      PRINT STR$(1/3);STR$(-5);STR$(1E20);S   TR$(.5)                                  .33333333333333-5 1E+20 .5             Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","PRINT HEX$(-1);HEX$(65535);OCT$(-1);BIN$(255);HEX$(1.7)"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      PRINT HEX$(-1);HEX$(65535);OCT$(-1);B   IN$(255);HEX$(1.7)                      FFFFFFFF177777111111111                 Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","PRINT RND(1);RND(1);RND(0);RND(-1);RND(1)"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      PRINT RND(1);RND(1);RND(0);RND(-1);RN   D(1)                                     .59521943994623  .10658628050158        .10658628050158  .04389820420821        .0962486816692                         Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","PRINT SGN(-5);SGN(0);ABS(-5.5);ABS(5)"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      PRINT SGN(-5);SGN(0);ABS(-5.5);ABS(5)                                           -1  0  5.5  5                           Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","PRINT USING\"###.##\";1.005;-1.5;1000;99.999","PRINT USING\"#\";9.9"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      PRINT USING\"###.##\";1.005;-1.5;1000;9   9.999                                     1.01 -1.50%1000.00100.00              Ok                                      PRINT USING\"#\";9.9                      %10                                     Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","PRINT USING\"+##.#\";5;-5","PRINT USING\"##.#-\";5;-5","PRINT USING\"##,###\";1234567"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      PRINT USING\"+##.#\";5;-5                  +5.0 -5.0                              Ok                                      PRINT USING\"##.#-\";5;-5                  5.0  5.0-                              Ok                                      PRINT USING\"##,###\";1234567             %1,234,567                              Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","PRINT USING\"!\";\"HELLO\"","PRINT USING\"\\  \\\";\"HELLO\"","PRINT USING\"A#B\";5","PRINT USING\"_##\";5"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      PRINT USING\"!\";\"HELLO\"                  H                                       Ok                                      PRINT USING\"\\  \\\";\"HELLO\"               HELL                                    Ok                                      PRINT USING\"A#B\";5                      A5B                                     Ok                                      PRINT USING\"_##\";5                      _ 5                                     Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","PRINT USING\"##.##^^^^\";1234.5;.00012;-5","PRINT USING\"\\\\##\";5","PRINT USING\"&-&\";\"A\";\"B\""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      PRINT USING\"##.##^^^^\";1234.5;.00012;   -5                                       1.23E+03 1.20E-04-5.00E+00             Ok                                      PRINT USING\"\\\\##\";5                     Type mismatch                           Ok                                      PRINT USING\"&-&\";\"A\";\"B\"                A-B                                     Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","PRINT 5;-5;\"A\";5;\"B\"","PRINT 5,-5,\"A\"","PRINT;5","PRINT 1;:PRINT 2"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      PRINT 5;-5;\"A\";5;\"B\"                     5 -5 A 5 B                             Ok                                      PRINT 5,-5,\"A\"                           5            -5                        A                                       Ok                                      PRINT;5                                  5                                      Ok                                      PRINT 1;:PRINT 2                         1  2                                   Ok                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","PRINT 9.9999999999999;9.99999999999999;99999.5;999999.5"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      PRINT 9.9999999999999;9.9999999999999   9;99999.5;999999.5                       9.9999999999999  10  99999.5            999999.5                               Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","PRINT 100000;1000000;10000000;.1234567890123456"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      PRINT 100000;1000000;10000000;.123456   7890123456                               100000  1000000  10000000               .12345678901235                        Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","PRINT USING\"##\";1,2;3","PRINT USING\"## ##\";1;2;3","PRINT USING\"\";5"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      PRINT USING\"##\";1,2;3                    1 2 3                                  Ok                                      PRINT USING\"## ##\";1;2;3                 1  2 3                                 Ok                                      PRINT USING\"\";5                         Illegal function call                   Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","A=1:FOR I=1TO20:A=A*3:NEXT:PRINT A","A=1:FOR I=1TO50:A=A/3:NEXT:PRINT A"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      A=1:FOR I=1TO20:A=A*3:NEXT:PRINT A       3486784401                             Ok                                      A=1:FOR I=1TO50:A=A/3:NEXT:PRINT A       1.3929555690987E-24                    Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","PRINT -.5;-1E-5;-123456.789;+5;--5;-+5"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      PRINT -.5;-1E-5;-123456.789;+5;--5;-+   5                                       -.5 -1E-05 -123456.789  5  5 -5         Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","PRINT 5-3;5 -3;5 - 3;5--3"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      PRINT 5-3;5 -3;5 - 3;5--3                2  2  2  8                             Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","PRINT 1E62*10;1E-64/10;1E40*1E40"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      PRINT 1E62*10;1E-64/10;1E40*1E40        Overflow                                Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","S=0:FOR I=1TO100:S=S+I/10:NEXT:PRINT S","S!=0:FOR I=1TO100:S!=S!+.1:NEXT:PRINT S!"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      S=0:FOR I=1TO100:S=S+I/10:NEXT:PRINT    S                                        505                                    Ok                                      S!=0:FOR I=1TO100:S!=S!+.1:NEXT:PRINT    S!                                      10                                     Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","PRINT &HFF+1;&H7FFF+1;&H8000;&HFFFF;-&H8000"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      PRINT &HFF+1;&H7FFF+1;&H8000;&HFFFF;-   &H8000                                   256  32768 -32768 -1  32768            Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","PRINT LEFT$(\"ABC\",0);LEFT$(\"ABC\",5);RIGHT$(\"ABC\",2);MID$(\"ABC\",2);MID$(\"ABC\",5);MID$(\"ABC\",2,1)"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      PRINT LEFT$(\"ABC\",0);LEFT$(\"ABC\",5);R   IGHT$(\"ABC\",2);MID$(\"ABC\",2);MID$(\"AB   C\",5);MID$(\"ABC\",2,1)                   ABCBCBCB                                Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","PRINT LEN(\"\");LEN(\"ABC\");ASC(\"ABC\");CHR$(65);CHR$(48)+CHR$(49)"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      PRINT LEN(\"\");LEN(\"ABC\");ASC(\"ABC\");C   HR$(65);CHR$(48)+CHR$(49)                0  3  65 A01                           Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","PRINT INSTR(\"ABCABC\",\"C\");INSTR(4,\"ABCABC\",\"C\");INSTR(\"\",\"A\");INSTR(\"A\",\"\");INSTR(5,\"ABC\",\"A\")"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      PRINT INSTR(\"ABCABC\",\"C\");INSTR(4,\"AB   CABC\",\"C\");INSTR(\"\",\"A\");INSTR(\"A\",\"\"   );INSTR(5,\"ABC\",\"A\")                     3  6  0  1  0                          Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","PRINT LEFT$(\"ABC\",-1)","PRINT LEFT$(\"ABC\",256)","PRINT MID$(\"ABC\",256)","PRINT RIGHT$(\"ABC\",0)"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      PRINT LEFT$(\"ABC\",-1)                   Illegal function call                   Ok                                      PRINT LEFT$(\"ABC\",256)                  Illegal function call                   Ok                                      PRINT MID$(\"ABC\",256)                   Illegal function call                   Ok                                      PRINT RIGHT$(\"ABC\",0)                                                           Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","PRINT STRING$(3,\"AB\");STRING$(3,65);STRING$(0,\"A\");SPACE$(3);\"|\";STRING$(2,65.7)"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      PRINT STRING$(3,\"AB\");STRING$(3,65);S   TRING$(0,\"A\");SPACE$(3);\"|\";STRING$(2   ,65.7)                                  AAAAAA   |AA                            Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","A$=\"A\":B$=A$:A$=\"B\":PRINT A$;B$","SWAP A$,B$:PRINT A$;B$"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      A$=\"A\":B$=A$:A$=\"B\":PRINT A$;B$         BA                                      Ok                                      SWAP A$,B$:PRINT A$;B$                  AB                                      Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","A$=\"ABCDE\":MID$(A$,2)=\"XYZWVU\":PRINT A$","MID$(A$,5,3)=\"12\":PRINT A$","MID$(A$,6)=\"1\""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      A$=\"ABCDE\":MID$(A$,2)=\"XYZWVU\":PRINT    A$                                      AXYZW                                   Ok                                      MID$(A$,5,3)=\"12\":PRINT A$              AXYZ1                                   Ok                                      MID$(A$,6)=\"1\"                          Illegal function call                   Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","DIM A$(3):A$(1)=\"X\":PRINT A$(1);A$(0);\"-\"","PRINT A$(4)"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      DIM A$(3):A$(1)=\"X\":PRINT A$(1);A$(0)   ;\"-\"                                    X-                                      Ok                                      PRINT A$(4)                             Subscript out of range                  Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","A$=\"5\":PRINT VAL(A$)*2;A$+A$;A$*2"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      A$=\"5\":PRINT VAL(A$)*2;A$+A$;A$*2        10 55                                  Type mismatch                           Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","PRINT \"A\"=\"A\";\"A\"<\"a\";\"\"<\"A\";\"ABC\"<\"ABD\";\"B\">\"ABC\""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      PRINT \"A\"=\"A\";\"A\"<\"a\";\"\"<\"A\";\"ABC\"<\"A   BD\";\"B\">\"ABC\"                           -1 -1 -1 -1 -1                          Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","PRINT LEN(STR$(1/3));LEN(HEX$(10));VARPTR(A)=0"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      PRINT LEN(STR$(1/3));LEN(HEX$(10));VA   RPTR(A)=0                                16  1                                  Illegal function call                   Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","AB=1:ABC=2:PRINT AB;ABC","A1=5:A2=6:PRINT A1;A2","FOR1=5"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      AB=1:ABC=2:PRINT AB;ABC                  2  2                                   Ok                                      A1=5:A2=6:PRINT A1;A2                    5  6                                   Ok                                      FOR1=5                                  Syntax error                            Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","PRINT CVI(\"AB\");CVS(\"ABCD\");CVD(\"ABCDEFGH\")","PRINT LEN(MKI$(5));LEN(MKS$(5));LEN(MKD$(5))"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      PRINT CVI(\"AB\");CVS(\"ABCD\");CVD(\"ABCD   EFGH\")                                  Illegal function call                   Ok                                      PRINT LEN(MKI$(5));LEN(MKS$(5));LEN(M   KD$(5))                                 Illegal function call                   Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","CLS","A=1:A!=2:A#=3:A%=4:A$=\"5\":PRINT A;A!;A#;A%;A$"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      A=1:A!=2:A#=3:A%=4:A$=\"5\":PRINT A;A!;   A#;A%;A$                                 3  2  3  4 5                           Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
    }
   ]
  }
