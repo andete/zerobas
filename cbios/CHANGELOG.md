@@ -30,6 +30,7 @@ date.
 
 ### Changed
 - cbios_disk.rom is zerobas tag cbios-disk-rom-9: it uses the clock chip of an MSX2 and newer for the date and time, asks for the right disk on one drive before a sector call or a format, and keeps an open file on its own disk
+- BLTVM and BLTMV in the sub-ROM are faster
 - The MSX1 main ROMs hold no MSX2 code; their start-up no longer writes VDP register 8
 
 ### Fixed

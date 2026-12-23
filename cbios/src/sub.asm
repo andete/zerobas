@@ -750,13 +750,19 @@ grpsub_cell:
                 ei
                 pop     hl
                 pop     bc
+                ld      a,(ATRBYT)
+                ld      c,a
                 ld      e,8
                 jr      grpsub_sent
 grpsub_row:
                 ld      d,(hl)
                 ld      e,8
 grpsub_pixel:
-                call    grpsub_dot
+                rlc     d               ; as grpsub_dot, faster
+                ld      a,(BAKCLR)
+                jr      nc,grpsub_out
+                ld      a,c
+grpsub_out:
                 out     (VDP_REGS),a
 grpsub_sent:
                 dec     e
@@ -3040,17 +3046,17 @@ bltvm_from:
                 ld      (NX),bc
                 ld      (NY),de
 
-                ld      b,$10                   ; B: a 1 above the dot's bits, for
-                cp      8                       ; bltvm_get; 4, 8 or 2 of them
-                jr      nz,bltvm_not8
-                ld      b,$01
-bltvm_not8:
+                ; E = a dot's bits; D has a 1 for each dot that needs a new byte
+                ld      a,(SCRMOD)
+                ld      de,$FFFF
+                cp      8
+                jr      z,bltvm_first
+                ld      de,$1103
                 cp      6
-                jr      nz,bltvm_first
-                ld      b,$40
+                jr      z,bltvm_first
+                ld      de,$550F
 bltvm_first:
-                ld      c,$80                   ; no bits left: read a byte
-                call    bltvm_get
+                call    bltvm_byte
                 push    bc
                 push    hl
                 ld      hl,CDUMMY
@@ -3065,84 +3071,125 @@ bltvm_first:
                 and     15
                 or      $b0                     ; LMMC
                 out     (c),a
-
-                ld      a,128+ 44
-                out     (VDP_ADDR),a
-                ld      a,128+ 17
-                out     (VDP_ADDR),a
+                ld      a,$80 + 44
+                call    scan_r17
                 ei
-
                 pop     hl
                 pop     bc
-                ld      de,(NY)
-                push    de
-                call    bltvm_width
-                jr      bltvm_sent
-bltvm_row:
-                push    de
-                call    bltvm_width
-bltvm_send:
-                call    bltvm_get
-                push    af
-bltvm_wait:
-                ld      a,2
-                call    vdpsta
-                bit     7,a                     ; ready for a dot?
-                jr      nz,bltvm_ready
-                rra
-                jr      c,bltvm_wait
-                pop     af                      ; the command ended before the last
-                pop     de                      ; row, at the top of the screen
-                or      a
-                ret
-bltvm_ready:
-                pop     af
-                out     (VDP_REGS),a            ; write pixel color
-bltvm_sent:
-                dec     de
-                ld      a,d
-                or      e
-                jr      nz,bltvm_send
+                ld      a,(NY)
+                ld      b,a                     ; 212 rows at most
 
-                call    bltvm_width             ; pass over the row's dots that are
-                push    hl                      ; outside the screen
+                ; DE' = minus the dots between X and the screen's edge
+                exx
+                ld      de,(DX)
+                ld      a,(ARG_)
+                and     4                       ; DIX
+                jr      z,bltvm_right
+                ld      a,e
+                cpl
+                ld      e,a
+                ld      a,d
+                cpl
+                ld      d,a
+bltvm_right:
+                ld      a,(SCRMOD)
+                sub     6
+                cp      2
+                sbc     a,a
+                cpl
+                or      $FE                     ; SCREEN 6 and 7: X has 9 bits
+                or      d
+                ld      d,a
+                ; HL' = a row's dots past the edge, DE' = those before it
                 ld      hl,(NX)
-                and     a
-                sbc     hl,de
+                add     hl,de
+                jr      c,bltvm_clipped
+                ld      hl,0
+                ld      de,(NX)
+                jr      bltvm_counts
+bltvm_clipped:
+                xor     a
+                sub     e
+                ld      e,a
+                sbc     a,a
+                sub     d
+                ld      d,a
+bltvm_counts:
+                call    bltvm_count
                 ex      de,hl
-                pop     hl
-bltvm_skip:
-                ld      a,d
-                or      e
-                jr      z,bltvm_next
+                call    bltvm_count
+                ex      de,hl
+                ld      b,d
+                ld      c,e
+                jr      bltvm_sent              ; the first dot went with the command
+
+; The VDP takes a dot in less time than this loop needs for one, so there is no
+; wait for TR.
+bltvm_row:
+                ld      b,d
+                ld      c,e
+bltvm_loop:
+                exx
                 call    bltvm_get
-                dec     de
-                jr      bltvm_skip
-bltvm_next:
-                pop     de
-                dec     de
-                ld      a,d
-                or      e
+                exx
+                out     (VDP_REGS),a
+bltvm_sent:
+                djnz    bltvm_loop
+                dec     c
+                jr      nz,bltvm_loop
+                ld      b,h
+                ld      c,l
+                inc     c
+                jr      bltvm_past
+bltvm_skip:
+                exx                             ; past the edge: the VDP is at the
+                call    bltvm_get               ; next row already
+                exx
+                djnz    bltvm_skip
+bltvm_past:
+                dec     c
+                jr      nz,bltvm_skip
+                exx
+                dec     b                       ; the rows
+                exx
                 jr      nz,bltvm_row
                 call    wait_ce
                 xor     a
                 ret
 
+; A number of dots for a loop with DJNZ and DEC C: D and E for B and C
+; Input:     DE = the number; 0 gives E = 0
+; Registers: AF, DE
+bltvm_count:
+                dec     de
+                ld      a,e
+                inc     a
+                ld      e,d
+                ld      d,a
+                inc     e
+                ret
+
 ; A = the next dot of the screen data
-; Input:     B = 1 shifted left by 8 minus the bits in a dot
-;            C = the bits left of the current byte, a 1 and zeros; HL = next byte
-; Registers: AF, C, HL
+; Input:     C = the current byte, HL = the next one, D and E: see above
+; Registers: AF, C, D, HL
 bltvm_get:
-                ld      a,b
-bltvm_bit:
-                sla     c
-                jr      nz,bltvm_have
+                rlc     d
+                jr      nc,bltvm_dot
+bltvm_byte:
                 call    blt_ix
-                scf
-                rl      c
-bltvm_have:
-                rla
-                jr      nc,bltvm_bit
+bltvm_dot:
+                ld      a,c
+                bit     7,e
+                ret     nz                      ; SCREEN 8
+                rlca
+                rlca
+                bit     2,e
+                jr      z,bltvm_mask            ; SCREEN 6
+                rlca
+                rlca
+bltvm_mask:
+                ld      c,a
+                and     e
                 ret
 
 blt_ix:
@@ -3154,34 +3201,6 @@ blt_ram_in:
 blt_ram_out:
                 ld      (hl),a
                 inc     hl
-                ret
-
-; DE = how many dots of a row are on the screen
-; Registers: AF, DE
-bltvm_width:
-                push    hl
-                call    screen_width
-                ld      hl,(DX)
-                ld      a,d
-                dec     a
-                and     h
-                ld      h,a                     ; X as the VDP takes it
-                ld      a,(ARG_)
-                and     4                       ; DIX
-                jr      nz,bltvm_width_left
-                ex      de,hl
-                sbc     hl,de
-                dec     hl
-bltvm_width_left:
-                inc     hl                      ; from X to the edge
-                ld      de,(NX)
-                and     a
-                sbc     hl,de
-                jr      nc,bltvm_width_end      ; the whole row fits
-                add     hl,de
-                ex      de,hl
-bltvm_width_end:
-                pop     hl
                 ret
 
 ;-------------------------------------
@@ -3227,45 +3246,47 @@ bltmv_to:
                 ei
                 pop     hl
 
-                ld      a,(SCRMOD)
-                ld      b,8                     ; B = bits per dot
-                cp      b
-                jr      z,bltmv_start
-                ld      b,2
+                ld      a,(SCRMOD)              ; B = 1 shifted left by 8 minus the
+                ld      b,$01                   ; bits in a dot
+                cp      8
+                jr      z,bltmv_bits
+                ld      b,$40
                 cp      6
-                jr      z,bltmv_start
-                ld      b,4
-bltmv_start:
+                jr      z,bltmv_bits
+                ld      b,$10
+bltmv_bits:
                 ld      c,1                     ; the byte being filled; the 1
                                                 ; leaves it when it is full
                 ld      de,(NY)
+bltmv_wait:                                     ; for the first dot; each later one is
+                ld      a,2                     ; there long before the loop comes back
+                call    vdpsta
+                and     $81                     ; TR: a dot is ready, CE: busy
+                dec     a
+                jr      z,bltmv_wait            ; not ready, but busy
 bltmv_row:
                 push    de
                 ld      de,(NX)
 bltmv_dot:
-                ld      a,2
-                call    vdpsta
-                bit     7,a                     ; a dot is ready?
-                jr      nz,bltmv_read
-                rra
-                jr      c,bltmv_dot             ; no, and the command runs on
+                ld      a,b
+                cp      1
+                jr      nz,bltmv_shift
+                ld      c,0                     ; SCREEN 8: a dot is a byte
+                jr      bltmv_read
+bltmv_shift:
+                sla     c                       ; make room for the dot
+                rla
+                jr      nc,bltmv_shift
 bltmv_read:
+                push    af                      ; A = 1: the byte is full, else 0
                 ld      a,7
                 call    vdpsta
-                push    bc
-bltmv_align:
-                rrca                            ; the dot to the high bits
-                djnz    bltmv_align
-                pop     bc
-                push    bc
-bltmv_shift:
-                add     a,a
-                rl      c
-                djnz    bltmv_shift
-                ld      a,c
-                pop     bc
+                or      c
                 ld      c,a
-                jr      nc,bltmv_next
+                pop     af
+                dec     a
+                jr      nz,bltmv_next
+                ld      a,c
                 call    blt_ix
                 ld      c,1
 bltmv_next:
@@ -3281,7 +3302,7 @@ bltmv_next:
                 ld      a,c
                 dec     a
                 ret     z                       ; no byte is left half filled
-                inc     a
+                ld      a,c
 bltmv_fill:
                 add     a,a
                 jr      nc,bltmv_fill
@@ -3354,7 +3375,19 @@ blt_in:
                 inc     hl
                 push    af
                 call    blt_at_end
-                call    z,blt_fill
+                jr      nz,blt_in_end
+                exx                             ; BLTVM's counts
+                push    bc
+                push    de
+                push    hl
+                exx
+                call    blt_fill
+                exx
+                pop     hl
+                pop     de
+                pop     bc
+                exx
+blt_in_end:
                 pop     af
                 ret
 
