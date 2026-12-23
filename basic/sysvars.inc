@@ -96,7 +96,7 @@
 ; DOT: 2 B: the line `.` names. Cold value 0 (init).
 ;    Published address and name.
 ; ONELIN: 2 B: ON ERROR handler line's LINK address (the
-;    find_line_bc / GOTOTGT-shaped value, not the token body); 0 = no handler armed. Written by ex_on_error;
+;    find_line_bc value, not the token body); 0 = no handler armed. Written by ex_on_error;
 ;    read by raise_error's trap decision.
 ;    A handler is disarmed exactly when the variable table is cleared: RUN, NEW, CLEAR (direct-mode and in-run, so
 ;    MAXFILES too) and every program edit. The zero is in vars_reset (basic/arrays.asm), which all of those funnel
@@ -611,7 +611,7 @@ GFX_RES         equ     $F6F4   ; tenant->main: POINT result colour 0..15 (1)
 GFX_REL         equ     $F6F5   ; parse_coord: 1 = STEP (relative) coordinate, 0 = absolute (1)
 ; LINE marshalling + Bresenham state. It needs ~40 B that persist for the WHOLE draw
 ; (the tenant loops while EI), and the main interpreter is frozen mid-`LINE`, not dead:
-; CURLINE / the FOR/GOSUB stacks / GOTOTGT must be preserved across the subrom_call,
+; CURLINE / the FOR/GOSUB stacks must be preserved across the subrom_call,
 ; so the $E034+ gap is not usable. The window is $E100..$E157, below the PLAY ISR
 ; region ($F959+) so a live PLAY drain can't race it. All dead outside a GFX_OP=3 call.
 ; GFX_OP/GFX_C are shared with G1/G2.
@@ -893,7 +893,7 @@ ERRRESUME_TXT   equ     $F6B7   ; 2 B: the erroring statement's start (stmt_star
 ;           evidence/AE_trapref.out .. AE_trapref3.out (the bits, and which side raises what).
 ZTRAP           equ     $FC4C   ; 18 entries * 3 B = 54 B ($FC4C..$FC81). Each entry =
                                 ; [state:1][handler_line_link:2]. State bit 0 = ON, bit 1 = STOPPED or in the handler (so ON + STOP and
-                                ; SERVICING are both 11, as on the reference), bit 2 = the event. handler_line_link = the find_line_bc/GOTOTGT-shaped
+                                ; SERVICING are both 11, as on the reference), bit 2 = the event. handler_line_link = the find_line_bc-shaped
                                 ; LINK address (0 = no handler armed). Entry order is the reference's TRPTBL:
                                 ;   0..9   KEY 1..10   10     STOP       11     SPRITE
                                 ;   12..16 STRIG 0..4  17     INTERVAL
@@ -999,9 +999,8 @@ SW_ADDR         equ     $F7BC   ; 2 B: the operand just resolved
 SW_TYPE         equ     $F7BE   ; 1 B: its type (1 = string, 2/4/8 numeric)
 SW_ADDR1        equ     $F7BF   ; 2 B: operand 1, held across operand 2's parse
 SW_TYPE1        equ     $F7C1   ; 1 B: operand 1's type
-SW_MODE         equ     $F7C2   ; 1 B: 0 = this operand may be created, 1 = must exist
 SVT_SP          equ     $F7C2 ; 2 B: the sub-ROM SAVE tenant's SP at dispatch, so its
-                                ; sv_load_error aborts. Aliases SW_MODE (SWPTMP+6), outside CURPTR..EXECPTR, which BSAVE uses while the SAVE
+                                ; sv_load_error aborts. At SWPTMP+6, outside CURPTR..EXECPTR, which BSAVE uses while the SAVE
                                 ; tenant runs. Borrowed: SWAP is a statement and never runs inside a BSAVE/SAVE/CSAVE.
 ; --- D-EVLNO: the line-number scanner's tenant result pair --------------------
 ; parse_lineno (basic/program.asm) is a sub-ROM page-1 tenant. Its two results cannot ride back in registers (CALSLT
@@ -1553,7 +1552,6 @@ TAB_TOKEN       equ     $DB     ; TAB(n) — PRINT item, ABSOLUTE column
 SPC_TOKEN       equ     $DF     ; SPC(n) — PRINT item, RELATIVE n spaces
 ; Runtime control-flow state (page $E0).
 CURLINE         equ     $F6FA   ; link-field addr of the line being executed (2)
-GOTOTGT         equ     $F6FC   ; the line RUN starts at (2)
 ENDFLAG         equ     $F6FF   ; 1 = END/STOP reached, stop the run (1 B)
 ; CONT / Ctrl-STOP break-resume state. A program broken by STOP or Ctrl-STOP (own-design; PROVENANCE.md)
 ; (BREAKX) records where to resume: CONTLINE = link-field address of the

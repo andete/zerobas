@@ -57,21 +57,21 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `NOT` | [operators](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](NOT.md) | 6 | — |
 | `MOD` | [operators](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](MOD.md) | 6 | — |
 | `LET` | [operators](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](LET.md) | 5 | — |
-| `SWAP` | [operators](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](SWAP.md) | 4 | D-SWAPNEW |
+| `SWAP` | [operators](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](SWAP.md) | 4 | — |
 | `GOTO` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](GOTO.md) | 3 | D-GOTOSPACE |
-| `GOSUB` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](GOSUB.md) | 3 | D-GOSUBFRAME |
+| `GOSUB` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](GOSUB.md) | 3 | — |
 | `RETURN` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](RETURN.md) | 3 | — |
 | `IF` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](IF.md) | 4 | — |
 | `FOR` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](FOR.md) | 4 | — |
 | `NEXT` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](NEXT.md) | 3 | — |
 | `END` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](END.md) | 7 | D-ENDCLOSE |
 | `STOP` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](STOP.md) | 6 | — |
-| `CONT` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](CONT.md) | 19 | D-DELNOLINE, D-RUNCONT |
+| `CONT` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](CONT.md) | 19 | — |
 | `RUN` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](RUN.md) | 7 | — |
 | `ERR` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](ERR.md) | 2 | — |
 | `ERL` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](ERL.md) | 2 | — |
 | `ERROR` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](ERROR.md) | 2 | — |
-| `RESUME` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](RESUME.md) | 3 | D-ONERRVAR |
+| `RESUME` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](RESUME.md) | 3 | — |
 | `TRON` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](TRON.md) | 2 | — |
 | `TROFF` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](TROFF.md) | 2 | — |
 | `REM` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](REM.md) | 2 | — |

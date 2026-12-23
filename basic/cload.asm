@@ -71,12 +71,15 @@ dr_stored:
 ; --- dr_lineno: RUN <lineno> -- restart, then begin at the named line --------
 ; in: HL -> the line reference (docs/spec-basic-runline.md).
 ;
-; A bare RUN that starts elsewhere: run_prog_at (program.asm) is run_prog with GOTOTGT
-; already set. `ld sp,(SAVSTK)` is run_prog_top's half; it follows jump_line so an
-; undefined line raises ERR 8 from the original depth.
+; A bare RUN that starts elsewhere. The variables, the handler and the CONT point go before
+; the line is looked for, so they are gone after `RUN 15` with no line 15 too.
+; `ld sp,(SAVSTK)` is run_prog_top's half; it follows jump_line so an undefined line
+; raises ERR 8 from the original depth.
 dr_lineno:
+                push    hl
+                call    run_reset
+                pop     hl
                 call    jump_line
-                ld      (GOTOTGT),hl
                 ld      sp,(SAVSTK)         ; ...then top level, as bare RUN does
                 jp      run_prog_at
 

@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (160)
+## Open (155)
 
 ### TIER 1 (13)
 
@@ -56,7 +56,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Tokenised LOAD costs more per byte than the reference, and that is not the interpretation gap** -> [X-TOKENISED-LOAD-IS-5-8-THE](todo/open/X-TOKENISED-LOAD-IS-5-8-THE.md) <!-- item:open/X-TOKENISED-LOAD-IS-5-8-THE -->
 - [ ] **D-PLAYLONGTIME — A ring-filling PLAY returns 14-15 jiffies earlier than on the VG-8020** -> [D-PLAYLONGTIME](todo/open/D-PLAYLONGTIME.md) <!-- item:open/D-PLAYLONGTIME -->
 
-### TIER 6 (79)
+### TIER 6 (74)
 
 - [ ] **D-CLEARTOP — After `CLEAR n,address` the VG-8020 has one more byte of string space, until a collection** -> [D-CLEARTOP](todo/open/D-CLEARTOP.md) <!-- item:open/D-CLEARTOP -->
 - [ ] **D-DATEDEL — DEL in the boot date prompt: C-BIOS's INLIN deletes where the references' does not** -> [D-DATEDEL](todo/open/D-DATEDEL.md) <!-- item:open/D-DATEDEL -->
@@ -75,7 +75,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-F37DTERMLINE — BDOS $00 through $F37D: the rest of the calling line still runs** -> [D-F37DTERMLINE](todo/open/D-F37DTERMLINE.md) <!-- item:open/D-F37DTERMLINE -->
 - [ ] **D-INITEDGES — INITXT / INIT32 / DSPFNK / ERAFNK / FNKSB: key line row, margins, R0 bits, odd widths** -> [D-INITEDGES](todo/open/D-INITEDGES.md) <!-- item:open/D-INITEDGES -->
 - [ ] **D-DISKFNTYPE — Without Disk BASIC, MKI$ / CVI and kin give error 13 here and 5 on the VG-8020** -> [D-DISKFNTYPE](todo/open/D-DISKFNTYPE.md) <!-- item:open/D-DISKFNTYPE -->
-- [ ] **D-SWAPNEW — SWAP A,B with no B is error 5 on both, but zerobas has created B holding A's value** -> [D-SWAPNEW](todo/open/D-SWAPNEW.md) <!-- item:open/D-SWAPNEW -->
 - [ ] **D-DPBMOVE — With a foreign claim N > 0 the CF-3300's drive-A DPB sits at $F195 - N; zerobas's stays** -> [D-DPBMOVE](todo/open/D-DPBMOVE.md) <!-- item:open/D-DPBMOVE -->
 - [ ] **D-F371VEC — Vectors $F371 / $F374 read $C9 on zerobas; the CF-3300 holds JP $F327 / JP $F32C** -> [D-F371VEC](todo/open/D-F371VEC.md) <!-- item:open/D-F371VEC -->
 - [ ] **D-LOADCLOSE — A successful LOAD or MERGE closes every open file on the CF-3300; zerobas keeps them** -> [D-LOADCLOSE](todo/open/D-LOADCLOSE.md) <!-- item:open/D-LOADCLOSE -->
@@ -84,11 +83,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-INTNEGTYPE — INT of a negative non-whole single or double changes type on the VG-8020, not here** -> [D-INTNEGTYPE](todo/open/D-INTNEGTYPE.md) <!-- item:open/D-INTNEGTYPE -->
 - [ ] **D-VALPCT — VAL("-32768%") is Overflow here and -32768 on the VG-8020** -> [D-VALPCT](todo/open/D-VALPCT.md) <!-- item:open/D-VALPCT -->
 - [ ] **D-AMPGAP — A gap after `&` or a TAB / LF before it: the VG-8020 skips it, zerobas errors** -> [D-AMPGAP](todo/open/D-AMPGAP.md) <!-- item:open/D-AMPGAP -->
-- [ ] **D-GOSUBFRAME — GOSUB 65000 (missing line) pushes a return frame on zerobas, none on the VG-8020** -> [D-GOSUBFRAME](todo/open/D-GOSUBFRAME.md) <!-- item:open/D-GOSUBFRAME -->
 - [ ] **D-ENDCLOSE — END closes open files on the VG-8020; zerobas leaves them open** -> [D-ENDCLOSE](todo/open/D-ENDCLOSE.md) <!-- item:open/D-ENDCLOSE -->
-- [ ] **D-DELNOLINE — Deleting a nonexistent line after a STOP says `in 10`; the next CONT reruns the STOP** -> [D-DELNOLINE](todo/open/D-DELNOLINE.md) <!-- item:open/D-DELNOLINE -->
-- [ ] **D-RUNCONT — RUN to a missing line keeps the CONT point here; the VG-8020 drops it first** -> [D-RUNCONT](todo/open/D-RUNCONT.md) <!-- item:open/D-RUNCONT -->
-- [ ] **D-ONERRVAR — ON ERROR GOTO A is ON ERROR GOTO 0 on the VG-8020; zerobas says syntax error** -> [D-ONERRVAR](todo/open/D-ONERRVAR.md) <!-- item:open/D-ONERRVAR -->
 - [ ] **D-VALEXP — VAL's exponent at its 8-bit edges: VG-8020 wraps past 255 digits, zerobas overflows** -> [D-VALEXP](todo/open/D-VALEXP.md) <!-- item:open/D-VALEXP -->
 - [ ] **D-VCBLAYOUT — PLAY's voice-block bytes: zerobas's own layout, not the reference's** -> [D-VCBLAYOUT](todo/open/D-VCBLAYOUT.md) <!-- item:open/D-VCBLAYOUT -->
 - [ ] **D-INITIORACE — A frame interrupt pending at INITIO's entry plays a stale queued note on references** -> [D-INITIORACE](todo/open/D-INITIORACE.md) <!-- item:open/D-INITIORACE -->
@@ -198,8 +193,13 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (275)
+## Done (280)
 
+- [x] **D-GOSUBFRAME — GOSUB 65000 (missing line) pushes a return frame on zerobas, none on the VG-8020** -> [D-GOSUBFRAME](todo/done/D-GOSUBFRAME.md) <!-- item:done/D-GOSUBFRAME -->
+- [x] **D-SWAPNEW — SWAP A,B with no B is error 5 on both, but zerobas has created B holding A's value** -> [D-SWAPNEW](todo/done/D-SWAPNEW.md) <!-- item:done/D-SWAPNEW -->
+- [x] **D-RUNCONT — RUN to a missing line keeps the CONT point here; the VG-8020 drops it first** -> [D-RUNCONT](todo/done/D-RUNCONT.md) <!-- item:done/D-RUNCONT -->
+- [x] **D-DELNOLINE — Deleting a nonexistent line after a STOP says `in 10`; the next CONT reruns the STOP** -> [D-DELNOLINE](todo/done/D-DELNOLINE.md) <!-- item:done/D-DELNOLINE -->
+- [x] **D-ONERRVAR — ON ERROR GOTO A is ON ERROR GOTO 0 on the VG-8020; zerobas says syntax error** -> [D-ONERRVAR](todo/done/D-ONERRVAR.md) <!-- item:done/D-ONERRVAR -->
 - [x] **D-PAGEMEASURE — Readings the stale-comment sweep could not settle without an emulator run** -> [D-PAGEMEASURE](todo/done/D-PAGEMEASURE.md) <!-- item:done/D-PAGEMEASURE -->
 - [x] **D-TRAPSVC — KEY / STRIG / SPRITE / STOP traps not yet run against the trap-service rows** -> [D-TRAPSVC](todo/done/D-TRAPSVC.md) <!-- item:done/D-TRAPSVC -->
 - [x] **D-FRAMEROOM — `FOR` and `GOSUB` want 256 free bytes, the VG-8020 about half of that** -> [D-FRAMEROOM](todo/done/D-FRAMEROOM.md) <!-- item:done/D-FRAMEROOM -->

@@ -248,19 +248,11 @@ ic_yes:
 ; array area's "no arrays" sentinel (docs/concepts/variables.md;
 ; docs/spec-basic-arrays-slice4b-scalar-reloc.md §3b).
 
-; --- run_prog: execute the stored program (RUN) ------------------------------
-; RUN closes the files, clears the variables and the control stacks, then runs lines from GOTOTGT on.
-; There is one place where a program goes on, go_stmt, and every jump ends there: GOTO, GOSUB, a trap and
-; an error handler at a line's start, RETURN, NEXT, RESUME and CONT inside a line. They jump to it from
-; whatever depth they are at; it takes the stack back to the loop's own. A line that ends without a jump
-; returns to rp_ran, which goes to the next line or, after END or STOP (ENDFLAG), to the prompt.
-run_prog:
-                ld      hl,(TXTTAB)         ; the program start (a cartridge program sits at TEXT+1)
-                ld      (GOTOTGT),hl        ; bare RUN: start at the top
-run_prog_at:                                ; RUN <lineno>: GOTOTGT = that line
+; run_reset: what RUN does before the first line, and before RUN <lineno> looks for its line.
+run_reset:
                 ; RUN closes every open file first (measured on the CF-3300). NEW and END do not
                 ; close, which is why this sits here and not in clear_vars.
-                call    fch_close_all       ; nothing live: GOTOTGT is in RAM
+                call    fch_close_all
                 call    hstke               ; RUN, once
                 call    hrunc               ; RUN, once
                 call    clear_vars
@@ -278,9 +270,20 @@ run_prog_at:                                ; RUN <lineno>: GOTOTGT = that line
                 ; §4, §7.
                 ld      (ONEFLG),a          ; not inside a handler at RUN start (A is
                                             ; still 0 from the xor a above)
-                ; trap_init is not called here: clear_vars already runs it.
+                ; clear_vars disarms the traps.
+                ret
+
+; --- run_prog: execute the stored program (RUN) ------------------------------
+; RUN closes the files, clears the variables and the control stacks, then runs lines from the one in HL on.
+; There is one place where a program goes on, go_stmt, and every jump ends there: GOTO, GOSUB, a trap and
+; an error handler at a line's start, RETURN, NEXT, RESUME and CONT inside a line. They jump to it from
+; whatever depth they are at; it takes the stack back to the loop's own. A line that ends without a jump
+; returns to rp_ran, which goes to the next line or, after END or STOP (ENDFLAG), to the prompt.
+run_prog:
+                call    run_reset
+                ld      hl,(TXTTAB)         ; the program start (a cartridge program sits at TEXT+1)
+run_prog_at:                                ; RUN <lineno>: HL = that line, after run_reset
                 ld      (SAVSTK),sp         ; run_prog's own return is the loop's word
-                ld      hl,(GOTOTGT)
 ; go_line: HL = the line to go on with (its link field). go_fresh: CURLINE names it already.
 go_line:
                 ld      (CURLINE),hl
@@ -960,22 +963,22 @@ oom_main:                                   ; out_of_memory's other half (basic/
 ex_gosub:
                 rst    $10                ; past the GOSUB token
 ex_gosub_at:                                ; ON ... GOSUB enters here: HL on the line, A = its token
-                call    is_lref
-                jp      nz,stmt_error
-                ld      b,h
-                ld      c,l                 ; BC = the operand
+                ; The line is looked for first: a GOSUB to a line that is not there leaves no frame.
+                push    hl
+                call    jump_line
+                ex      (sp),hl
                 ; The resume point is the end of the statement, not the byte after
                 ; the line number: `GOSUB 100 ZZ` is accepted on both references
                 ; and the ZZ never runs.
                 inc     hl
                 inc     hl
                 inc     hl                  ; past the operand
+                pop     bc                  ; BC = the line
                 call    skip_stmt_tail      ; HL -> ':' or EOL; BC kept
                 call    gosub_push          ; push frame; BC kept; CF set = full
                 jr      c,oom_main
                 ld      h,b
                 ld      l,c
-                call    jump_line
                 ld      (CURLINE),hl
                 jp      go_top              ; the stack is new already
 
@@ -1485,13 +1488,14 @@ ex_on_error:
                 ;   * no operand (end of line, or `:`) is exactly `ON ERROR GOTO 0`: it disarms,
                 ;     re-raises inside an active handler, and the rest of the line still runs. It
                 ;     routes to oe_disable.
-                ;   * an operand that is present but not a line number raises Syntax error
-                ;     untrapped (oe_badop below).
+                ;   * an operand that is not a line number is not read: it disarms the same way, and
+                ;     then the operand is where a statement should end, so outside a handler the
+                ;     statement is a Syntax error, untrapped.
                 ;   * a line number takes the usual path, undefined-line included (ERR 8, trapped).
                 jr      z,oe_disable        ; `ON ERROR GOTO` <eol> or `:` == GOTO 0
                                             ; (rst $10's own Z: a 0 or a ':')
                 call    is_lref
-                jr      nz,oe_badop         ; present, not a line number
+                jr      nz,oe_disable       ; present, not a line number
                 call    lref_bc             ; $0E,lo,hi (is_lref said so): BC = the line,
                                             ; HL past the operand
                 ld      a,b
@@ -1504,18 +1508,6 @@ ex_on_error:
                                             ; (as go_line takes it)
                 jp      pop_exec            ; pop hl = cursor again (ON ERROR GOTO does
                                             ; not redirect flow -- continue the same line)
-; --- oe_badop: the operand is present and is not a line number ---
-; `ON ERROR GOTO A` / `ON ERROR GOTO "X"` -> `Syntax error in <line>`, untrapped (both references), with
-; ERR/ERL set to 2 / the erroring line, so record_errline is called, not skipped.
-; Entering at ra_abort (raise_error's abort body, below raise_error_hl, which makes the
-; trap decision) with the message in HL is the untrapped raise, the same steps
-; raise_error_forced (ERR 22) uses.
-oe_badop:
-                ld      a,2
-                call    seterr_rec          ; ERRFLG + ERRLIN := this line (ERL reads it)
-                ld      hl,err_syntax       ; err_msgtab entry 2
-                jp      ra_abort            ; PAST raise_error_hl -> never traps
-
 oe_disable:
                 ld      de,0                ; (DE, not HL -- HL still holds the cursor
                 ld      (ONELIN),de         ; to continue the line with)

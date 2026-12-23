@@ -13,7 +13,7 @@ SPDX-License-Identifier: BSD-2-Clause
 > re-reviewed ([the keyword plan](spec-plan.md)).
 >
 > **Status (2026-11-25):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ (D-RESUMEMISS fixed 2026-11-25) · RAM usage not yet proven · every error ✗ (D-ONERRVAR).
+> errors ✓ (D-RESUMEMISS fixed 2026-11-25) · RAM usage not yet proven · every error ✓.
 > Speed is deliberately left out of these docs until on-par speed is
 > established for every keyword.
 
@@ -73,8 +73,8 @@ RESUME <line number>
   carries on.
 - **A non-number after `GOTO`** (`ON ERROR GOTO A`) reads as no line, so it is
   `ON ERROR GOTO 0` on the VG-8020: inside a handler it re-raises the original
-  error (KER FX 34). (This page said "a Syntax error the handler does not
-  catch" -- zerobas's behaviour, D-ONERRVAR.)
+  error (KER FX 34). Outside a handler it is an untrapped
+  Syntax error, because the statement does not end there.
 - **The handler is disarmed** whenever the variables are cleared: `RUN`, `NEW`,
   `CLEAR` (and `MAXFILES`), and editing any program line.
 
@@ -196,20 +196,18 @@ included. Run file [`evidence/KER_run1.out`](../../evidence/KER_run1.out) (JSON,
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-RESUME-ONERROR** ON ERROR GOTO n arms line n -- a missing n is error 8 at once; ON ERROR GOTO 0 disarms, and so does a non-number after GOTO (`ON ERROR GOTO A` is GOTO 0). Inside the active handler, GOTO 0 re-raises the error that entered it -- untrapped, with its own line, and with the failing statement as CONT's resume point; it is a re-raise, not a re-run (a fixed cause still stops). GOTO n there arms n for the next error. ON ERROR GOTO acts on its number FIRST and checks the rest after: `ON ERROR GOTO A` outside a handler is error 2 with the trap already off, untrapped. | 10 | ✓ | ✗ 1: KER FX 34 |
+| **R-RESUME-ONERROR** ON ERROR GOTO n arms line n -- a missing n is error 8 at once; ON ERROR GOTO 0 disarms, and so does a non-number after GOTO (`ON ERROR GOTO A` is GOTO 0). Inside the active handler, GOTO 0 re-raises the error that entered it -- untrapped, with its own line, and with the failing statement as CONT's resume point; it is a re-raise, not a re-run (a fixed cause still stops). GOTO n there arms n for the next error. ON ERROR GOTO acts on its number FIRST and checks the rest after: `ON ERROR GOTO A` outside a handler is error 2 with the trap already off, untrapped. | 10 | ✓ | ✓ |
 
 <!-- RULES END -->
 
 ## Differences from the reference
 
-- **`ON ERROR GOTO A`** (rule R-RESUME-ONERROR, case KER FX 34;
-  [D-ONERRVAR](../../todo/open/D-ONERRVAR.md)): a non-number after GOTO is GOTO 0 on the reference
-  (inside a handler it re-raises the original error); zerobas says `Syntax error`.
+No recorded difference since 2026-12-23.
 
 **Every error** is now read on the screen (the older tool read errors through an
 `ON ERROR` handler and got nothing for `RESUME`): `RESUME 99` is 8 and `RESUME A`
 2, both in the handler's line, untrapped; `RESUME` with no error is 22 (KER FX 25,
-FY 21, FX 26). The one difference left is `ON ERROR GOTO A` (above). **RAM usage**: the RAM comparison has not yet
+FY 21, FX 26). **RAM usage**: the RAM comparison has not yet
 been able to rate `RESUME`'s test programs.
 
 ## On later generations (MSX2, MSX2+)
@@ -223,6 +221,8 @@ been able to rate `RESUME`'s test programs.
 
 ## What we found, and how
 
+- **`ON ERROR GOTO A` in a handler was a Syntax error** (fixed 2026-12-23, D-ONERRVAR). zerobas had an error path
+  of its own for an operand that is not a line number; the VG-8020 disarms, as for GOTO 0, and goes on from there.
 - **`RESUME 99` to a missing line hung zerobas** (fixed 2026-11-25, D-RESUMEMISS, found
   by the spec probe's KER FX 25). The `RESUME <line>` arm left the handler -- cleared
   the "handler active" flag -- BEFORE it looked the line up, so the missing line's

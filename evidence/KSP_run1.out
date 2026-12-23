@@ -868,10 +868,10 @@
     "Break in 10",
     "<prompt>",
     "20",
-    "Undefined line number in 10",
+    "Undefined line number",
     "<prompt>",
     "CONT",
-    "Break in 10",
+    "[B]",
     "<prompt>"
    ],
    [
@@ -935,7 +935,7 @@
     "Undefined line number",
     "<prompt>",
     "CONT",
-    "[B]",
+    "Can't CONTINUE",
     "<prompt>"
    ],
    [

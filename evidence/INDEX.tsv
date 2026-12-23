@@ -1670,7 +1670,7 @@ evidence/KDM_run1.out	d1a6967c14b0	kdim.py			inferred	cite:docs/keywords/spec-pl
 evidence/KDT_run1.out	f89bcaf1ae32	probes/basic/spec/kdeftype.py			inferred	cite:todo/open/D-KWSPEC.md
 evidence/KER_run1.out	71bce9fff3b6	kerr.py			inferred	cite:docs/keywords/spec-plan.md
 evidence/KFR_run1.out	d988eaf2ba97	kfor_model.py			inferred	cite:docs/keywords/spec-plan.md
-evidence/KGS_run1.out	dc78e1990c1e	kgosub.py			inferred	cite:todo/open/D-GOSUBFRAME.md
+evidence/KGS_run1.out	dc78e1990c1e	kgosub.py			inferred	cite:todo/done/D-GOSUBFRAME.md
 evidence/KIF_run1.out	fce890ddcfb5	probes/basic/spec/kif.py			inferred	cite:probes/basic/spec/kif_model.py
 evidence/KLT_run1.out	b3a9c3f4c9fd	probes/basic/spec/klet.py			inferred	cite:probes/basic/spec/klet_model.py
 evidence/KMA_run1.out	51bc3b5baaa4	probes/basic/spec/kmath.py			inferred	cite:probes/basic/spec/kmath_model.py
@@ -1680,7 +1680,7 @@ evidence/KNM_run1.out	662943866788				unknown
 evidence/KOP_run1.out	4269e2fe033c	probes/basic/spec/kops.py			inferred	cite:probes/basic/spec/kops_model.py
 evidence/KRN_run1.out	a31577bb9883				unknown	
 evidence/KSL_run1.out	8fd573448d3d	probes/basic/spec/kslice.py			inferred	cite:todo/open/D-KWSPEC.md
-evidence/KSP_run1.out	9bf808042632	kstop.py			inferred	cite:todo/open/D-DELNOLINE.md
+evidence/KSP_run1.out	9bf808042632	kstop.py			inferred	cite:todo/done/D-DELNOLINE.md
 evidence/KST_run1.out	8f7ef2d8e120	probes/basic/spec/kstr.py			inferred	cite:todo/open/D-KWSPEC.md
 evidence/KTN_run1.out	3b247f95d9b3	ktron.py			inferred	cite:docs/keywords/spec-plan.md
 evidence/KTR_run1.out	898f59f0d1f9	probes/basic/spec/ktrans.py			inferred	cite:probes/basic/spec/ktrans_model.py
@@ -4133,8 +4133,8 @@ evidence/pagecase/pcsplit.py	5904c7654dab				n/a
 evidence/pagecase/pmap.tcl	71441835b39b				n/a	
 evidence/pagecase/psum.py	71441835b39b				n/a	
 evidence/pagecase/slotw.tcl	5cd8e75132a0				n/a	
-evidence/pagemeasure.out		evidence/pagemeasure_probe.py			stated	file
-evidence/pagemeasure_probe.py					n/a	
+evidence/pagemeasure.out	1058fa2b0ade	evidence/pagemeasure_probe.py			stated	file
+evidence/pagemeasure_probe.py	1058fa2b0ade				n/a	
 evidence/paint4_after.out	b08d3563b500				unknown	
 evidence/paint4_before3.out	b08d3563b500				unknown	
 evidence/paint4_knives.py	b08d3563b500				n/a	
@@ -4775,6 +4775,8 @@ evidence/swap3_knives.py	61d77272646f				n/a
 evidence/swap3_probe.out	61d77272646f	evidence/swap3_probe.py			inferred	name
 evidence/swap3_probe.py	61d77272646f				n/a	
 evidence/swapmid_probe.py	63b502bc5292				n/a	
+evidence/swapnew.out		evidence/swapnew_probe.py			stated	file
+evidence/swapnew_probe.py					n/a	
 evidence/sweep_paintflood.py	fcd1a874796e				n/a	
 evidence/sweep_tranche1.py	fcd1a874796e				n/a	
 evidence/sweep_tranche11.py	ea3b43f9e442				n/a	

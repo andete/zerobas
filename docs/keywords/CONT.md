@@ -142,7 +142,7 @@ and predicts the WHOLE screen -- every prompt (so a hang cannot pass as "does no
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-CONT-WHEN** There is nothing to continue -- `Can't CONTINUE` -- before anything ran, after NEW or CLEAR, after a program line was added, changed or deleted, and after a RUN, even one that then failed on a missing line. A direct statement in between -- a typed STOP, END, an error, a FOR loop, a delete of a line that is not there -- leaves the resume point alone. An edit also clears the variables. | 14 | ✓ | ✗ 2: KST FY 8, KST FY 13 |
+| **R-CONT-WHEN** There is nothing to continue -- `Can't CONTINUE` -- before anything ran, after NEW or CLEAR, after a program line was added, changed or deleted, and after a RUN, even one that then failed on a missing line. A direct statement in between -- a typed STOP, END, an error, a FOR loop, a delete of a line that is not there -- leaves the resume point alone. An edit also clears the variables. | 14 | ✓ | ✓ |
 
 #### 2. Where it goes on
 
@@ -154,12 +154,7 @@ and predicts the WHOLE screen -- every prompt (so a hang cannot pass as "does no
 
 ## Differences from the reference
 
-- **Deleting a line that is not there, while stopped** (rule R-CONT-WHEN, case KST FY 8;
-  [D-DELNOLINE](../../todo/open/D-DELNOLINE.md)): the VG-8020 says `Undefined line number` and
-  CONT then goes on; zerobas says `Undefined line number in 10` and CONT runs the STOP again.
-- **RUN to a missing line keeps the resume point** (rule R-CONT-WHEN, case KST FY 13;
-  [D-RUNCONT](../../todo/open/D-RUNCONT.md)): after `RUN 15` fails, the VG-8020's CONT is `Can't
-  CONTINUE`; zerobas's continues the old program.
+No recorded difference since 2026-12-23.
 
 The three that stood until 2026-11-06 are under *What we found*.
 
@@ -176,6 +171,9 @@ The rung not yet proven is **RAM usage**.
 
 ## What we found, and how
 
+- **Two failed commands and the resume point** (fixed 2026-12-23, D-DELNOLINE and D-RUNCONT). A typed line number
+  that names no line changes nothing: CONT goes on, and RND too. `RUN 15` with no line 15 clears first and looks
+  for the line after, so CONT is `Can't CONTINUE` and the variables are gone. zerobas had both the other way round.
 - **`CONT` after a typed `CLEAR` went back into the program** (fixed
   2026-11-06, D-CLEARCONT). On the VG-8020 and the CF-3300, `CLEAR` typed while
   a program sits at a `STOP` ends the resume point: `CONT` says

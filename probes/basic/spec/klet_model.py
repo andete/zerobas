@@ -110,7 +110,7 @@ def expect(c, alt=frozenset()):
     if w in ("the second variable new", "a third, the second new"):
         if "second-new-ok" in alt:
             return 0, D(0), D(1)
-        return 5, D(1), D(0)                            # B never created by SWAP: it reads 0
+        return 5, D(1), D(0)                            # B is created, holding 0
     if w == "a type mismatch, both new":
         return 13, D(0), s("")
     if w == "a subscript out of range":
@@ -194,7 +194,7 @@ def rules(kw):
                     "a number and a string", "DEFINT makes C an integer, D a double"), ok),
             Rule("R-SWAP-NEW", s2, "The first variable may be new: it is created and takes the second's value, the "
                  "second gets 0. A second variable that does not exist is error 5 (Illegal function call) -- also "
-                 "with a third after it -- and the first keeps its value; the second is not created (it reads 0). "
+                 "with a third after it -- and the first keeps its value; the second is created all the same, holding 0. "
                  "Both new and of different types: error 13 first.",
                  by("the first variable new", "the second variable new", "a third, the second new",
                     "a type mismatch, both new"), ok),

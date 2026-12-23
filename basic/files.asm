@@ -202,17 +202,20 @@ hook_jp:        jp      (hl)
 store_line:
                 call    hstke               ; a typed line, once
                 call    hrunc               ; a typed line, once
-                call    rnd_reset           ; a typed line restarts RND, as CLEAR does
-                xor     a
-                ld      (CONTVALID),a       ; editing the program invalidates CONT
                 ld      (SL_NUM),bc
                 ld      (SL_TOK),hl
                 xor     a                   ; LE_OP_STORE = 0
-                call    le_call_op          ; A = LE_STATUS, Z = ok
+                call    le_call_op          ; A = LE_STATUS
+                cp      8                   ; a bare number naming no line is ERR 8,
+                jp      z,raise_error       ; trappable, and CONT still works (as the VG-8020)
+                push    af
+                call    rnd_reset           ; editing the program restarts RND, as CLEAR does,
+                xor     a
+                ld      (CONTVALID),a       ; and invalidates CONT
+                pop     af
+                or      a
                 ret     z                   ; ok (tenant already relinked +
                                             ; vars_reset)
-                cp      8                   ; a bare number naming no line
-                jp      z,raise_error       ; is ERR 8, trappable (as the VG-8020)
                 jp      out_of_memory
 basicint_play:                              ; the pinned $73E5's target (header:
                 call    pl_args             ; basic/missing.asm)

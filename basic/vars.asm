@@ -731,18 +731,12 @@ parse_lineno:
 ; --- rnd_reset: RND's 14-digit state := S0 -----------------------------------
 ; The VG-8020 resets it on power-on, NEW, CLEAR, RUN and a typed program line
 ; (docs/keywords/RND.md). clear_vars covers the first four; store_line calls
-; this for the fifth, mid-routine with live registers, so it keeps BC, DE, HL.
+; this for the fifth. Clobbers BC, DE, HL.
 rnd_reset:
-                push    hl
-                push    de
-                push    bc
                 ld      hl,RND_S0_PACKED
                 ld      de,RND_SEED
                 ld      bc,7
                 ldir
-                pop     bc
-                pop     de
-                pop     hl
                 ret
 
 ; --- clear_vars: empty the numeric AND string tables (called at INIT / RUN) --

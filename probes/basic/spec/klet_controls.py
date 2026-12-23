@@ -40,7 +40,7 @@ def dbl_short(c):
 
 
 def swap_new_copies(c):
-    """the missing second variable created holding the first's value -- zerobas's"""
+    """the missing second variable created holding the first's value"""
     if c.why in ("the second variable new", "a third, the second new"):
         return (c.e, c.v1, c.v2) == (5, M.D(1), M.D(1))
     return M.ok(c)
@@ -54,7 +54,7 @@ CONTROLS = {
             ("R-LET-RHS", "a right-side error stores 0", rhs_zero)],
     "SWAP": [("R-SWAP-TYPES", "numeric types converted and exchanged (no error)", alt("types-convert")),
              ("R-SWAP-NEW", "a missing second variable created and exchanged", alt("second-new-ok")),
-             ("R-SWAP-NEW", "the missing second created holding the first's value -- zerobas's", swap_new_copies),
+             ("R-SWAP-NEW", "the missing second created holding the first's value", swap_new_copies),
              ("R-SWAP-AFTER", "the Syntax error before any exchange", alt("error-first"))],
 }
 

@@ -1,4 +1,4 @@
-- [ ] **D-ONERRVAR — ON ERROR GOTO A is ON ERROR GOTO 0 on the VG-8020; zerobas says syntax error**
+- [x] **D-ONERRVAR — ON ERROR GOTO A is ON ERROR GOTO 0 on the VG-8020; zerobas says syntax error**
       (Found 2026-11-25 by D-KWSPEC's errors region, the ERROR / RESUME unit.)
       🎚️ TIER 6 — every error: a variable where ON ERROR GOTO's line belongs.
       🤖 **AUTONOMOUS** — [`kerr.py`](../../probes/basic/spec/kerr.py) -> [`KER_run1.out`](../../evidence/KER_run1.out)

@@ -685,7 +685,7 @@
     "20 X=1/0:PRINT \"[B]\":END",
     "100 ON ERROR GOTO A",
     "RUN",
-    "Syntax error in 100",
+    "Division by zero in 20",
     "<prompt>"
    ],
    [

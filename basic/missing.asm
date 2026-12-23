@@ -247,8 +247,6 @@ loc_missing:
 ex_swap:
                 inc     hl                  ; past the SWAP token
                 call    req_letter          ; operand 1 not a name -> Syntax error
-                xor     a
-                ld      (SW_MODE),a         ; operand 1: MAY be created
                 call    sw_operand
                 ld      de,(SW_ADDR)        ; park operand 1: operand 2's parse runs a
                 ld      (SW_ADDR1),de       ; nested eval() and keeps nothing in registers
@@ -256,18 +254,17 @@ ex_swap:
                 ld      (SW_TYPE1),a
                 call    req_comma
                 call    req_letter          ; operand 2 not a name -> Syntax error
-                ld      a,1
-                ld      (SW_MODE),a         ; operand 2: must already exist
+                ld      de,(ARYTAB)         ; the scalars' end, to see whether operand 2 is new
+                push    de
                 call    sw_operand
+                pop     de
                 ; No third-operand check here, deliberately. SWAP consumes exactly
                 ; `A,B`, exchanges them and `jp exec_stmt`s; a trailing token (`,C`,
                 ; a bare `,`) is rejected by exec_stmt's statement-boundary guard
                 ; (interp.asm es_noentry) as Syntax error, ERR 2. So `SWAP A,B,C` on
                 ; defined operands exchanges A<->B and then raises, as measured on
                 ; the VG-8020 and the CF-3300 (docs/spec-basic-swap3.md, rows s.ok3
-                ; `2 2` / s.ok3b `2 1`). sw_absent below owns the second-operand
-                ; rule: `SWAP A,B` on an undefined B is ERR 5, raised while
-                ; resolving operand 2, before the parse reaches a third operand.
+                ; `2 2` / s.ok3b `2 1`).
 sw_types:
                 ld      a,(SW_TYPE)
                 ld      b,a
@@ -281,6 +278,13 @@ sw_types:
 sw_width:
                 ld      b,a
                 push    hl                  ; guard the cursor across the exchange
+                ; A new operand 2 is Illegal function call, as on the VG-8020: it has been created
+                ; by then, holding 0 or "", so the same SWAP works the second time.
+                ; Evidence: evidence/swapnew_probe.py.
+                ld      hl,(ARYTAB)
+                or      a
+                sbc     hl,de
+                jp      nz,gb_illegal
                 ld      hl,(SW_ADDR1)
                 ld      de,(SW_ADDR)
 sw_xloop:
@@ -295,8 +299,7 @@ sw_xloop:
                 jp      pop_exec            ; pop hl + exec_stmt
 
 ; sw_operand: resolve ONE operand at HL -> SW_ADDR (its value address) and
-; SW_TYPE. SW_MODE picks the scalar routine: 0 = var_alloc_or_find (may create),
-; 1 = var_find_typed (never allocates; Illegal function call when absent).
+; SW_TYPE. A scalar that does not exist is created.
 ; An array element goes through ary_op0_resolve either way: it auto-dims, which is
 ; the measured `SWAP A,Q(0)` acceptance on an undimensioned Q, and it raises a bad
 ; subscript's own error (measured: `SWAP A,Q(9)` on `DIM Q(2)` is Subscript out of
@@ -313,18 +316,10 @@ sw_operand:
                 jr      z,sw_array
                 ; --- scalar: the entry's value field is entry+3 --------------
                 push    hl
-                pop     ix                  ; IX = the cursor; both routines below guard
+                pop     ix                  ; IX = the cursor; it guards
                                             ; IX across the array lookup
-                ld      a,(SW_MODE)
-                or      a
-                ld      a,e                 ; A = type (both routines want it there)
-                jr      nz,sw_must_exist
+                ld      a,e                 ; A = type
                 call    var_alloc_or_find            ; Out of memory is raised inside
-                jr      sw_value
-sw_must_exist:
-                call    var_find_typed
-                jr      nc,sw_absent
-sw_value:
                 inc     hl
                 inc     hl
                 inc     hl                  ; HL = the value field (entry+3)
@@ -337,25 +332,6 @@ sw_array:
                 call    ary_op0_resolve     ; returns BC = key, HL = cursor at '('
                 ld      (SW_ADDR),de        ; Z: DE = element addr, HL past ')'
                 ret
-sw_absent:
-                ; The second operand names a scalar that does not exist. Measured:
-                ; `A=1:SWAP A,B` is Illegal function call (ERR 5), not an
-                ; auto-created B; it fires before the exchange. gb_illegal is
-                ; reached only from here.
-                ; The type check comes first: `SWAP A,B$` with both undefined says
-                ; `Type mismatch` on both references, not `Illegal function call`.
-                ; Both types are already known (sw_operand resolves a type from the
-                ; name before looking the variable up), and only operand 2 reaches
-                ; here, so SW_TYPE1 is always set. A matching pair still raises
-                ; ERR 5.
-                ; Evidence: evidence/kwt3_swapchk.py.
-                ld      hl,SW_TYPE1
-                ld      a,(SW_TYPE)
-                cp      (hl)
-                jp      nz,type_mismatch_error
-                push    ix
-                pop     hl                  ; restore the cursor for the abort
-                jp      gb_illegal          ; ERR 5 (Illegal function call)
     ENDIF
 
 ; --- ex_tron / ex_troff: TRON | TROFF ---------------------------------------

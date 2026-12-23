@@ -400,7 +400,7 @@ bytes); 57 cases; run file [evidence/KLT_run1.out](../../evidence/KLT_run1.out);
 [klet_controls.py](../../probes/basic/spec/klet_controls.py) (9 rivals, each FALSE on some case). Both pages at
 DRAFT 1; every rule holds on the VG-8020. New on SWAP's page: an operator after the second variable (`SWAP A,B+0`)
 exchanges FIRST and raises Syntax error after -- the page had it among the plain shape errors. One difference:
-[D-SWAPNEW](../../todo/open/D-SWAPNEW.md) (a failed SWAP with a new second variable leaves it holding the first's
+[D-SWAPNEW](../../todo/done/D-SWAPNEW.md) (a failed SWAP with a new second variable leaves it holding the first's
 value here). **Two probe pitfalls, caught before any rule ran:** reading a plain name's TYPE from the byte before its
 VARPTR assumes MS-BASIC's variable-table layout (zerobas's differs, an array element has none) -- the cases now name
 each variable's type; and a variable created AFTER an array element's VARPTR was taken moves the arrays, so the

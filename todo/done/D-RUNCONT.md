@@ -1,4 +1,4 @@
-- [ ] **D-RUNCONT — RUN to a missing line keeps the CONT point here; the VG-8020 drops it first**
+- [x] **D-RUNCONT — RUN to a missing line keeps the CONT point here; the VG-8020 drops it first**
       (Found 2026-11-25 by D-KWSPEC's goldfish pass 1 over RUN / CONT.)
       🎚️ TIER 6 — every error: CONT after a RUN that failed.
       🤖 **AUTONOMOUS** — [`kstop.py`](../../probes/basic/spec/kstop.py) -> [`KSP_run1.out`](../../evidence/KSP_run1.out)

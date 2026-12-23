@@ -1,4 +1,4 @@
-- [ ] **D-DELNOLINE — Deleting a nonexistent line after a STOP says `in 10`; the next CONT reruns the STOP**
+- [x] **D-DELNOLINE — Deleting a nonexistent line after a STOP says `in 10`; the next CONT reruns the STOP**
       (Found 2026-11-25 by D-KWSPEC's goldfish pass 1 over CONT.)
       🎚️ TIER 6 — every error: a typed line number alone, for a line that is not there, while a program is stopped.
       🤖 **AUTONOMOUS** — [`kstop.py`](../../probes/basic/spec/kstop.py) -> [`KSP_run1.out`](../../evidence/KSP_run1.out)

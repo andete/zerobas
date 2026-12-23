@@ -442,6 +442,28 @@ ONELIN_FIRES = {
 ONELIN_INSERT = Case("onelin_edit_insert",
                      [ONELIN_H, ONELIN_E, "ON ERROR GOTO 100", "5 REM", "GOTO 10"])
 
+# --- what an error leaves behind ------------------------------------------------
+# RUN n clears before it looks for line n; a GOSUB to a missing line pushes no frame; a typed
+# number naming no line changes nothing (CONT and RND go on); a non-number after ON ERROR GOTO
+# is GOTO 0. Scored with the numeric facts: the value is the VG-8020's.
+AFTER_STOP = '10 X=5:PRINT RND(1):STOP:PRINT"R<";X;">"'
+AFTER_CASES = [
+    Case("after_run_var", ["10 X=5:STOP", "RUN", "RUN 15", 'PRINT"R<";X;">"']),
+    Case("after_run_cont", [AFTER_STOP, "RUN", "RUN 15", 'PRINT"R<";7;">"', "CONT"]),
+    Case("after_gosub", ["10 ON ERROR GOTO 90", "20 GOSUB 65000:W=W+1:RETURN",
+                         '90 IF ERR=3 THEN PRINT"R<";W;">":END', "95 RESUME NEXT", "RUN"]),
+    Case("after_ongosub", ["10 ON ERROR GOTO 90", "20 ON 1 GOSUB 65000:W=W+1:RETURN",
+                           '90 IF ERR=3 THEN PRINT"R<";W;">":END', "95 RESUME NEXT", "RUN"]),
+    Case("after_del_cont", [AFTER_STOP, "RUN", "20", "CONT"]),
+    Case("after_del_rnd", ["10 A=RND(1):STOP", "RUN", "20", 'PRINT"R<";INT(RND(1)*1000);">"']),
+    Case("after_edit_rnd", ["10 A=RND(1):STOP", "RUN", "20 REM", 'PRINT"R<";INT(RND(1)*1000);">"']),
+    Case("after_onerr_var", ["10 ON ERROR GOTO 100", "20 ERROR 200", "100 ON ERROR GOTO A",
+                             "RUN", 'PRINT"R<";ERR;ERL;">"']),
+    # SWAP creates a new second variable and then raises, so the retry exchanges.
+    Case("after_swap_new", ["10 ON ERROR GOTO 100", "20 A=1:SWAP A,B",
+                            '30 PRINT"R<";A;B;">":END', "100 RESUME", "RUN"]),
+]
+
 # --- §7 reset-scope cases (packet §7; answered by the ONELIN rows above) ------
 # A handler armed via direct mode (never touched by the program body), then a
 # reset hook, then a fresh minimal erroring program. Straight differential, no
@@ -506,8 +528,11 @@ def main() -> int:
         "tc_for_noto": "2", "tc_next_junk": "2", "tc_next_nofor": "1",
         "tc_swap": "2", "tc_unknown": "2", "tc_bareword": "2", "tc_juxt": "2",
         "tc_dangling": "2", "tc_for_ok": "42", "tc_resume_next": "5",
+        "after_run_var": "0", "after_run_cont": "7", "after_gosub": "1", "after_ongosub": "1",
+        "after_del_cont": "5", "after_del_rnd": "106", "after_edit_rnd": "595",
+        "after_onerr_var": "200  20", "after_swap_new": "0  1",
     }
-    ncases = [c for c in sel(NUM_CASES + TRAPCLASS_CASES) if c.label in want_num]
+    ncases = [c for c in sel(NUM_CASES + TRAPCLASS_CASES + AFTER_CASES) if c.label in want_num]
     if ncases:
         specs = [("direct", c.lines) for c in ncases]
         print(f"--- numeric-fact oracle-lock ({args.machine}) ---")

@@ -397,9 +397,8 @@ upcase:
 ; line entry and mid-line resume passes through. The run-mode read mirrors
 ; print_in_lineno's CURLINE+2 fetch. 65535 is the ERL-in-direct-mode sentinel.
 ; Clobbers A, DE, HL.
-; seterr_rec = set_errflg (A = the code), then falls in: the three abort arms that
-; record ERR and ERL back to back (raise_error_forced, arrays.asm's e21_last,
-; program.asm's oe_badop).
+; seterr_rec = set_errflg (A = the code), then falls in: the two abort arms that
+; record ERR and ERL back to back (raise_error_forced, arrays.asm's e21_last).
 ; Evidence: docs/spec-basic-error-handling-s2a-packet.md §3/(e); docs/spec-basic-direct-ctrl.md §5;
 ; docs/spec-basic-error-handling-s2.md §9 Q2 (the ERL sentinel, black-box pinned).
 seterr_rec:

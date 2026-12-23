@@ -13,7 +13,7 @@ SPDX-License-Identifier: BSD-2-Clause
 > plan](spec-plan.md)).
 >
 > **Status (2026-11-25):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✗ (D-GOSUBFRAME).
+> errors ✓ · RAM usage not yet proven · every error ✓.
 > Speed is deliberately left out of these docs until on-par speed is
 > established for every keyword.
 
@@ -154,15 +154,13 @@ per-case answer.
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-GOSUB-ERRORS** A line that does not exist is error 8, and NO frame is pushed (a RETURN after it is error 3); no line number is error 2; `GO SUB` with a space is error 2 (only GO TO has a spelled-out form). | 4 | ✓ | ✗ 1: KGS FY 8 |
+| **R-GOSUB-ERRORS** A line that does not exist is error 8, and NO frame is pushed (a RETURN after it is error 3); no line number is error 2; `GO SUB` with a space is error 2 (only GO TO has a spelled-out form). | 4 | ✓ | ✓ |
 
 <!-- RULES END -->
 
 ## Differences from the reference
 
-- **A GOSUB to a missing line pushes a frame** (rule R-GOSUB-ERRORS, case KGS FY 8;
-  [D-GOSUBFRAME](../../todo/open/D-GOSUBFRAME.md)): after `GOSUB 65000` (error 8 on both), a
-  RETURN is error 3 on the reference; zerobas's RETURN comes back to the failed GOSUB first.
+No recorded difference since 2026-12-23.
 
 The one rung not yet proven is **RAM usage**. Each open `GOSUB` now uses 7
 bytes of free memory, as on the VG-8020 (since 2026-10-17; it was 8). A
@@ -182,6 +180,8 @@ refuses a frame (256 bytes, the reference about 130).
 
 ## What we found, and how
 
+- **A `GOSUB` to a missing line left a return frame** (fixed 2026-12-23, D-GOSUBFRAME). The frame was pushed before
+  the line was looked for, so a RETURN after the error came back to the failed GOSUB.
 - **A `GOSUB` cost one byte more than on the reference** (fixed 2026-10-17).
   zerobas's frame kept two pointers: the previous `FOR` floor and the previous
   `GOSUB` frame. Between those two there is never more than one trap record

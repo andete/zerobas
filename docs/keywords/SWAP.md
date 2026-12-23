@@ -11,7 +11,7 @@ SPDX-License-Identifier: BSD-2-Clause
 > every recorded output is read by one. Not yet reviewed ([the keyword plan](spec-plan.md)).
 >
 > **Status (2026-11-24):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✗ (a SWAP that fails leaves a different variable behind). One difference, found by the spec probe (below).
+> errors ✓ · RAM usage not yet proven · every error ✓.
 > Speed is deliberately left out of these docs until on-par speed is
 > established for every keyword.
 
@@ -45,7 +45,8 @@ or functions.
   leaves both intact, also after later string allocations.
 - **The second variable must already exist; the first need not.**
   `B=1:SWAP A,B` creates `A` (it ends up 1, `B` ends up 0), but `A=1:SWAP A,B`
-  with no `B` yet is `Illegal function call` (error 5). An array that was
+  with no `B` yet is `Illegal function call` (error 5). `B` exists after that
+  error, holding 0, so the same `SWAP` works the second time. An array that was
   never `DIM`med is no problem: `A=1:SWAP A,Q(0)` creates `Q` as `DIM` would
   and exchanges.
 - **A wrong subscript** is `Subscript out of range` (error 9):
@@ -169,7 +170,7 @@ reference's cases: “numeric types converted and exchanged (no error)” is FAL
 | rule | cases | reference | zerobas |
 |---|---|---|---|
 | **R-SWAP-TYPES** Two different types -- integer and single, single and double, integer and a plain name, a number and a string, an integer and a double by DEFINT -- are error 13 (Type mismatch); nothing moves. | 5 | ✓ | ✓ |
-| **R-SWAP-NEW** The first variable may be new: it is created and takes the second's value, the second gets 0. A second variable that does not exist is error 5 (Illegal function call) -- also with a third after it -- and the first keeps its value; the second is not created (it reads 0). Both new and of different types: error 13 first. | 4 | ✓ | ✗ 2: KLT FX 38, KLT FX 50 |
+| **R-SWAP-NEW** The first variable may be new: it is created and takes the second's value, the second gets 0. A second variable that does not exist is error 5 (Illegal function call) -- also with a third after it -- and the first keeps its value; the second is created all the same, holding 0. Both new and of different types: error 13 first. | 4 | ✓ | ✓ |
 | **R-SWAP-SUBSCR** An array element out of range is error 9 (Subscript out of range); nothing moves. | 1 | ✓ | ✓ |
 | **R-SWAP-SHAPE** SWAP alone, one variable, a number in either place, or a parenthesised first variable are error 2 (Syntax error); nothing moves. | 5 | ✓ | ✓ |
 | **R-SWAP-AFTER** Anything after the second variable -- `,C`, `+0`, `-0`, `*1` -- is error 2, but only AFTER the exchange: A and B have been swapped. | 4 | ✓ | ✓ |
@@ -178,7 +179,7 @@ reference's cases: “numeric types converted and exchanged (no error)” is FAL
 
 ## Differences from the reference
 
-- **`A=1:SWAP A,B` with no `B` leaves `B` holding A's value here** ([D-SWAPNEW](../../todo/open/D-SWAPNEW.md); rule R-SWAP-NEW, KLT FX 38, 50): both raise error 5, but on the VG-8020 `B` is not created (it reads 0 afterwards), while zerobas has created it with the first variable's value.
+No recorded difference since 2026-12-23.
 
 The one rung not yet proven is **RAM usage**: `SWAP` uses the same amount of
 free memory on both machines, but the two machines write different work-area
@@ -197,7 +198,11 @@ the VG-8020 does not.
 
 ## What we found, and how
 
-- **The spec probe** (D-KWSPEC, 2026-11-24): every claim of this page held, and one more: an operator after the second variable (`SWAP A,B+0`) exchanges first and raises Syntax error after, as a third variable does. One difference: a failed SWAP with a new second variable (D-SWAPNEW).
+- **A new second variable is created before the error** (fixed 2026-12-23, D-SWAPNEW). The VG-8020 creates `B`, holding
+  0 or "", and then raises error 5 (or 13 when the types differ), so the same SWAP works the second time; zerobas
+  created nothing. The spec probe had this backwards: its `VARPTR(B)` failed on zerobas, and it then read A's bytes.
+  Measured with FRE and VARPTR: [`swapnew.out`](../../evidence/swapnew.out).
+- **The spec probe** (D-KWSPEC, 2026-11-24): every claim of this page held, and one more: an operator after the second variable (`SWAP A,B+0`) exchanges first and raises Syntax error after, as a third variable does.
 - **`SWAP` arrived on 2026-07-28**, after its behaviour on the VG-8020 was
   measured first (2026-07-27). Three things there are easy to guess wrong: the
   type rule is exact type equality, not just "number or string"; strings move
@@ -222,9 +227,8 @@ the VG-8020 does not.
 ## Where it lives
 
 `ex_swap` in [basic/missing.asm](../../basic/missing.asm): `sw_operand`
-resolves each operand (creating the first if needed), `sw_absent` raises the
-missing-second-operand error, and `sw_types` checks the types and exchanges the
-bytes.
+resolves each operand (creating it if needed), and `sw_types` checks the types, raises error 5 if
+the second one is new, and exchanges the bytes.
 
 ## Related concepts
 
