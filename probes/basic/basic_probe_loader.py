@@ -15,10 +15,11 @@ And `hook`: no interrupt can come while the disk ROM's INIT has the timer hook h
 
 With --prompt it is the small BASIC that has a prompt (`make loaderprompt-acceptance`), and a third set comes with it:
 
-  typed  lines typed at the prompt: direct statements, stored and changed lines, LIST, RUN, CONT, NEW, CTRL+STOP.
+  typed  lines typed at the prompt: direct statements, stored and changed lines, LIST, RUN, CONT, NEW, CTRL+STOP, and
+         the text of every error; `td_`: with a disk ROM, which has texts of its own.
 
 Two differences are meant and allowed for: an error is a number instead of a text, and the small BASIC has no
-prompt after a program ends (--prompt has one, and it is compared). The full BASIC is held against the reference machines by the other suites.
+prompt after a program ends. With --prompt neither is: it has the texts and the prompt. The full BASIC is held against the reference machines by the other suites.
 
 Every run has its own openMSX folder, so no machine is installed for it. Clean room: our own ROMs and programs,
 the screen.
@@ -331,13 +332,17 @@ SESSIONS = {
     "t_loop": ["10 GOTO 10", "RUN", "^C", "PRINT 7"],
     "t_break": ["PRINT 1^C", "PRINT 8"],
     "t_long": ['10 PRINT "ONE LINE THAT GOES ON TO THE NEXT ROW OF THE SCREEN"', "LIST", "RUN"],
+    **{f"t_text{i}": [f"ERROR {n}" for n in codes] for i, codes in enumerate(
+        [range(1, 8), range(8, 15), range(15, 22), range(22, 29), range(49, 56), range(56, 61), (70, 71, 72, 255)])},
+    "t_inline": ["10 ERROR 13", "RUN", "20 ERROR 200", "RUN 20", "10 GOTO 30", "RUN"],
+    "td_text1": [f"ERROR {n}" for n in range(59, 66)],
+    "td_text2": [f"ERROR {n}" for n in range(66, 73)],
 }
 
 
 TEXTS = {"NEXT without FOR": 1, "Syntax error": 2, "RETURN without GOSUB": 3, "Out of DATA": 4,
          "Illegal function call": 5, "Overflow": 6, "Out of memory": 7, "Undefined line number": 8,
-         "Subscript out of range": 9, "Division by zero": 11, "Type mismatch": 13, "Out of string space": 14,
-         "Can't CONTINUE": 17, "Missing operand": 24}
+         "Subscript out of range": 9, "Division by zero": 11, "Type mismatch": 13, "Out of string space": 14}
 
 
 # C-BIOS's other MSX1 variants, by the ending of the machine's name: the general one, Brazil and Japan
@@ -445,7 +450,7 @@ after time 12 {puts stderr "START [peek 0xFCAF] [peek 0xF3B0] [peek 0xF3AE]"; ex
 
 def alike(rows, prompt=False):
     """The full BASIC's screen as the small one would show it."""
-    for text, n in TEXTS.items():
+    for text, n in () if prompt else TEXTS.items():
         rows = [re.sub("^" + text, f"Error {n}", t) for t in rows]
     return rows[:rows.index("ZB")] if "ZB" in rows and not prompt else rows
 
@@ -479,9 +484,14 @@ def main() -> int:
         for n, lines in SESSIONS.items() if prompt else ():
             if only and n not in only:
                 continue
-            typed, secs = typing([E + ":CLS", *lines], 8.0)
-            for m in [*("SMALL" + k for k in kinds), "FULL"]:
-                jobs["typed", n, m] = pool.submit(screen, tmp, n, m, [], secs, typed)
+            typed, secs = typing([*([""] if n.startswith("td_") else []), E + ":CLS", *lines], 12.0 if n.startswith("td_") else 8.0)     # "": the date
+            disk = "D" if n.startswith("td_") else ""
+            for m in [*("SMALL" + disk + k for k in kinds), "FULL" + disk]:
+                media = []
+                if disk:
+                    media = ["-diska", os.path.join(tmp, f"{n}_{m}")]
+                    os.makedirs(media[1])
+                jobs["typed", n, m] = pool.submit(screen, tmp, n, m, media, secs + 4 * bool(disk), typed)
         hooks = {m: pool.submit(hook_open, tmp, m) for m in (*("SMALLD" + k for k in kinds), "FULLD")} if not only or "hook" in only else {}
         starts = {k: pool.submit(start_screen, tmp, "SMALLD" + k) for k in kinds} if not only or "start" in only else {}
     bad = 0
@@ -497,11 +507,11 @@ def main() -> int:
         if not m.startswith("SMALL"):
             continue
         got = job.result()
-        want = ONLY_SMALL[n][1] if n in ONLY_SMALL else ONLY_SMALL_DISK[n] if n in ONLY_SMALL_DISK else alike(jobs[kind, n, "FULLD" if kind == "disk" else "FULL"].result(), prompt)
+        want = ONLY_SMALL[n][1] if n in ONLY_SMALL else ONLY_SMALL_DISK[n] if n in ONLY_SMALL_DISK else alike(jobs[kind, n, "FULLD" if kind == "disk" or n.startswith("td_") else "FULL"].result(), prompt)
         if prompt and n in ONLY_SMALL:
-            want = [*want, "ZB"]
+            want = ["Syntax error in 20", "ZB"]
         if prompt and n in ONLY_SMALL_DISK:
-            want = [*want[:-1], "ZB", want[-1]]
+            want = [want[0], "Syntax error", "ZB", want[-1]]
         if m.endswith("_JP") and n in ONLY_SMALL_DISK:      # it stays in the start screen: the CF-3300's key line there
             want = [KEYS_32 if t == KEYS_40 else t for t in want]
         same = got == want and bool(got) and not got[0].startswith("<NO")
