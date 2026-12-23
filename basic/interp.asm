@@ -113,6 +113,9 @@ init:
                 ; C-BIOS's scan came to this ROM first, and `init` never returns to it. So it goes on
                 ; from here: the ROMs at $4000 and $8000 in slots 1 to 3, their INIT and their
                 ; entries in SLTATR.
+                ; A cartridge's INIT finds the cursor on row 15, as on the VG-8020 and the CF-3300.
+                ld      a,15
+                ld      (CSRY),a
                 ld      hl,EXPTBL + 1
                 ld      a,1
                 call    search_roms_lp
