@@ -234,6 +234,7 @@ ldr_endarg:
                 call    ldr_eos                 ; NZ + A=2 unless end-of-statement
                 jr      nz,ldr_fail
 ldr_check:
+                call    lines_to_numbers        ; also when it is refused below
                 ; R-D4: lo > hi -> ERR 5. This is a different rule from R-D2:
                 ; `DELETE 30-20` has an existing high end, so R-D2 passes.
                 ld      hl,(SL_DELHI)
@@ -505,6 +506,7 @@ pfd_next:
 ; Shifts the rest of the program (including the end marker) down over it and
 ; shrinks PRGEND. Clobbers A, BC, DE, HL.
 delete_at:
+                call    lines_to_numbers
                 ld      hl,(SL_SLOT)
                 call    le_skipline             ; HL = next-line address (token-aware)
                 ex      de,hl                   ; DE = next-line address
@@ -540,6 +542,7 @@ delete_at:
 ; and grows PRGEND. The caller has already bounds-checked. Clobbers A, BC, DE,
 ; HL.
 open_gap:
+                call    lines_to_numbers
                 ld      hl,(PRGEND)             ; count = (PRGEND+2) - slot
                 inc     hl
                 inc     hl
@@ -564,6 +567,58 @@ og_end:
                 ld      de,(SL_SIZE)
                 add     hl,de
                 ld      (PRGEND),hl
+                ret
+
+; --- lines_to_numbers: every line address in the program back to its number ----
+; Before a line moves, and before SAVE and RENUM read the program. Nothing to do while
+; PTRFLG is 0. The lengths stay as they are. Keeps HL; clobbers A, DE.
+; Evidence: evidence/lineptr2_probe.out, evidence/lineptr3_probe.out.
+lines_to_numbers:
+                ld      a,(PTRFLG)
+                or      a
+                ret     z
+                push    hl
+                xor     a
+                ld      (PTRFLG),a
+                ld      hl,(TXTTAB)
+ltn_line:
+                call    le_atend
+                jr      z,ltn_end
+                inc     hl
+                inc     hl
+                inc     hl
+                inc     hl
+ltn_tok:
+                ld      a,(hl)
+                or      a
+                jr      z,ltn_eol
+                cp      LINEADDR_TOKEN
+                jr      z,ltn_ref
+                call    le_tok_skip
+                jr      ltn_tok
+ltn_eol:
+                inc     hl
+                jr      ltn_line
+ltn_ref:
+                ld      (hl),LINENO_TOKEN
+                inc     hl
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)              ; DE = the byte before the line
+                inc     de
+                inc     de
+                inc     de
+                ld      a,(de)
+                dec     hl
+                ld      (hl),a
+                inc     de
+                inc     hl
+                ld      a,(de)
+                ld      (hl),a
+                inc     hl
+                jr      ltn_tok
+ltn_end:
+                pop     hl
                 ret
 
 ; --- relink_body: recompute every line's link pointer, stopping at the end
@@ -772,6 +827,7 @@ lrn_fc:
 lrn_fail:
                 jr      lrn_st                  ; a refused renum is a complete no-op
 lrn_start:
+                call    lines_to_numbers
                 ; Pass 2 begins at the first stored line, not at RN_OLD (R-RN7):
                 ; a reference in a line that is not itself renumbered is
                 ; rewritten too (`RENUM 100,3` turns `1 GOTO 3` into `1 GOTO 100`).

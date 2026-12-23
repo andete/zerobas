@@ -1,0 +1,10 @@
+# command: python3 evidence/lineptr3_probe.py zerobas_MSX1_EU_DISK
+# describe: cbios-disk-rom-8-14-gc0ca91b15-dirty
+# machines: zerobas_MSX1_EU_DISK
+# roms: basic-reloc.rom=b786e7b3 cbios_logo_msx1_basic.rom=01d57821 disk.rom=d0be27eb sub.rom=d0087f5b zerobas-main-eu.rom=6f23de9e
+zerobas_MSX1_EU_DISK	SAVE, not run	disk: ['80 0A 00 89 0E 14 00 00 15 80 14 00 8F 20']	text and $F6A9: []
+zerobas_MSX1_EU_DISK	SAVE after RUN	disk: ['80 0A 00 89 0E 14 00 00 15 80 14 00 8F 20']	text and $F6A9: []
+zerobas_MSX1_EU_DISK	RUN, SAVE, text after it	disk: ['80 0A 00 89 0E 14 00 00 15 80 14 00 8F 20']	text and $F6A9: ['A.80.A.0.89.E.14.0.0.0']
+zerobas_MSX1_EU_DISK	RUN, SAVE, LOAD	disk: ['80 0A 00 89 0E 14 00 00 15 80 14 00 8F 20']	text and $F6A9: ['A.80.A.0.89.E.14.0.0.0']
+zerobas_MSX1_EU_DISK	RUN, text	disk: []	text and $F6A9: ['A.80.A.0.89.D.9.80.0.D']
+zerobas_MSX1_EU_DISK	not run, text	disk: []	text and $F6A9: ['A.80.A.0.89.E.14.0.0.0']

@@ -251,6 +251,7 @@ ls_save:
                 ld      ix,p0_stmt_bare_end
                 call    p1cb                ; Z iff 0 or ':'
                 jp      nz,ls_syntax        ; junk: ERR 2, nothing written
+                call    lines_to_numbers    ; a file holds line numbers, no addresses
                 ld      ix,p0_ms_save_tok
                 call    p1cb                ; NULO mode $80, then H.BINS; their errors raise
                 jp      ls_exec             ; the line runs on
@@ -458,6 +459,7 @@ ls_csave:
                 call    ls_tape_parse_name  ; fills TSV_NAME from the staged copy
                 ld      hl,(FN_RESUME)      ; resume just past the expression
                 call    ls_csav_speed       ; optional ,1/,2 speed; raises 5 / 2 itself
+                call    lines_to_numbers    ; a file holds line numbers, no addresses
                 ld      a,SV_OP_SAV_CAS     ; CSAVE -> tape, tokenised
                 jp      ls_sv_tenant
 lcs_noname:

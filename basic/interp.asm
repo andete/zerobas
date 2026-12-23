@@ -320,10 +320,9 @@ req_lineno:
 ; $0D is the reference's own post-run form: the VG-8020 rewrites `$0E <number>`
 ; into `$0D <pointer>` in place the first time a jump runs (GOTO 10's operand
 ; reads 14 / 10 before RUN, 13 / $8000 after; the pointer is the byte before the
-; target line). A program stored after it ran -- a BASIC ROM cartridge, a file
-; SAVEd from a real MSX -- carries them, so both forms are read. zerobas never
-; writes the $0D form (it re-resolves each time). The line number sits at
-; pointer + 3 (the target's link is pointer + 1, its number + 3).
+; target line). A BASIC ROM cartridge can carry them too. The line number sits at
+; pointer + 3 (the target's link is pointer + 1, its number + 3). jump_line, below,
+; writes them.
 lref_bc:
                 ld      a,(hl)
                 inc     hl
@@ -1003,8 +1002,9 @@ ex_resume:
                 jr      z,res_same
                 cp      NEXT_TOKEN          ; RESUME NEXT
                 jr      z,res_next
-                call    req_lineno          ; RESUME <line> / RESUME 0 --
-                                            ; BC = the line, HL past the operand
+                push    hl
+                call    req_lineno          ; RESUME <line> / RESUME 0 -- BC = the line
+                pop     hl
                 ld      a,b
                 or      c
                 jr      z,res_same          ; RESUME 0 == RESUME
@@ -1012,7 +1012,7 @@ ex_resume:
                 ; raise ERR 8 from inside the active handler, untrapped (as the
                 ; VG-8020), otherwise the still-armed trap would catch it and loop
                 ; for ever.
-                call    goto_find
+                call    jump_line
                 xor     a
                 ld      (ONEFLG),a
                 jp      go_line
@@ -1087,11 +1087,45 @@ ex_goto:
                 inc     hl                  ; past the GOTO token
 ex_goto_at:
                 call    skip_spaces
-                call    req_lineno          ; $0E expected -- BC = the
-                                            ; line, HL past the operand
-goto_resolve:                               ; BC = the line's number
-                call    goto_find
+                call    jump_line
                 jp      go_line
+; --- jump_line: the line a jump goes to ------------------------------------
+; in: HL on the line reference. out: HL = the line (its link field). No reference is
+; ERR 2, a line that is not there ERR 8.
+; The first time, the number in the program becomes the address of the byte before the
+; line, so that the jump needs no search from then on; PTRFLG says that there are such
+; addresses. The line editor turns them all back before it moves a line, RENUM before
+; it starts and a tokenised SAVE before it writes (lines_to_numbers, sub/lineedit.asm). Only a jump that is
+; taken does this: RESTORE and the ON ... GOSUB of a trap look their line up.
+; Evidence: evidence/lineptr2_probe.out.
+jump_line:
+                ld      a,(hl)
+                call    is_lref
+                jp      nz,stmt_error
+                cp      LINEADDR_TOKEN
+                inc     hl
+                ld      c,(hl)
+                inc     hl
+                ld      b,(hl)
+                jr      z,jl_addr
+                push    hl                  ; [the operand's high byte]
+                call    goto_find
+                ld      b,h
+                ld      c,l
+                dec     bc
+                pop     hl
+                ld      (hl),b
+                dec     hl
+                ld      (hl),c
+                dec     hl
+                ld      a,LINEADDR_TOKEN
+                ld      (hl),a
+                ld      (PTRFLG),a
+jl_addr:
+                ld      h,b
+                ld      l,c
+                inc     hl
+                ret
 ; goto_find: BC = a line number -> HL = that line; a line that is not there is ERR 8.
 goto_find:
                 call    find_line_bc

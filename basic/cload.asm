@@ -61,7 +61,7 @@ do_run:
                 jr      z,dr_stored         ; end of statement -> bare RUN
                 cp      COLON
                 jr      z,dr_stored         ; `RUN : ...`      -> bare RUN
-                cp      LINENO_TOKEN        ; $0E -> RUN <lineno>
+                call    is_lref             ; RUN <lineno>
                 jr      z,dr_lineno         ; start at that line
                 ld      c,RUN_TOKEN         ; RUN <name>: sub-ROM tenant (ls_tenant)
                 jp      ex_ls               ; HL on the name
@@ -69,20 +69,13 @@ dr_stored:
                 jr      run_prog_top        ; bare RUN: the stored program, at top level
 
 ; --- dr_lineno: RUN <lineno> -- restart, then begin at the named line --------
-; in: HL -> the $0E LINENO_TOKEN (docs/spec-basic-runline.md).
+; in: HL -> the line reference (docs/spec-basic-runline.md).
 ;
-; A bare RUN whose CURLINE starts elsewhere. goto_resolve (interp.asm) is GOTO's tail
-; (find_line_bc, ERR 8 if undefined, GOTOTGT store); run_prog_at (program.asm) is
-; run_prog with GOTOTGT already set. The operand is GOTO's: $0E + line number LE.
-;
-; `ld sp,(SAVSTK)` is run_prog_top's half, inlined because run_prog_at is needed. It
-; follows goto_resolve so an undefined line raises ERR 8 from the original depth.
+; A bare RUN that starts elsewhere: run_prog_at (program.asm) is run_prog with GOTOTGT
+; already set. `ld sp,(SAVSTK)` is run_prog_top's half; it follows jump_line so an
+; undefined line raises ERR 8 from the original depth.
 dr_lineno:
-                inc     hl                  ; past $0E
-                ld      c,(hl)              ; target line number, LE (GOTO's grammar)
-                inc     hl
-                ld      b,(hl)
-                call    goto_find
+                call    jump_line
                 ld      (GOTOTGT),hl
                 ld      sp,(SAVSTK)         ; ...then top level, as bare RUN does
                 jp      run_prog_at

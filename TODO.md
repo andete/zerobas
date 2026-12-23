@@ -6,9 +6,9 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (165)
+## Open (164)
 
-### TIER 1 (14)
+### TIER 1 (13)
 
 - [ ] **D-BD2FRAGILE — Boulder Dash II is fragile to low-region changes that preserve every value** -> [D-BD2FRAGILE](todo/open/D-BD2FRAGILE.md) <!-- item:open/D-BD2FRAGILE -->
 - [ ] **D-PROGLADDER — The program ladder: whole 1980s-style BASIC programs as integration tests** -> [D-PROGLADDER](todo/open/D-PROGLADDER.md) <!-- item:open/D-PROGLADDER -->
@@ -23,7 +23,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-MSX1ON2 — The MSX1 BIOS calls on the MSX2 / MSX2+ references: same cases, not assumed same answers** -> [D-MSX1ON2](todo/open/D-MSX1ON2.md) <!-- item:open/D-MSX1ON2 -->
 - [ ] **D-TRSPEC — Elephant / goldfish spec pages for the MSX turbo R BIOS calls** -> [D-TRSPEC](todo/open/D-TRSPEC.md) <!-- item:open/D-TRSPEC -->
 - [ ] **D-KWSPEC — Elephant / goldfish spec pages for the BASIC keywords** -> [D-KWSPEC](todo/open/D-KWSPEC.md) <!-- item:open/D-KWSPEC -->
-- [ ] **D-LINEPTR — GOTO and GOSUB search for their line every time; the reference searches once** -> [D-LINEPTR](todo/open/D-LINEPTR.md) <!-- item:open/D-LINEPTR -->
 
 ### TIER 2 (5)
 
@@ -203,8 +202,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (268)
+## Done (269)
 
+- [x] **D-LINEPTR — GOTO and GOSUB search for their line every time; the reference searches once** -> [D-LINEPTR](todo/done/D-LINEPTR.md) <!-- item:done/D-LINEPTR -->
 - [x] **D-READNUM — READ of a number takes twice the VG-8020's time** -> [D-READNUM](todo/done/D-READNUM.md) <!-- item:done/D-READNUM -->
 - [x] **D-JPHARDWARE — hardware of the Japanese MSX2+ and turbo R that our staging machines do not have** -> [D-JPHARDWARE](todo/done/D-JPHARDWARE.md) <!-- item:done/D-JPHARDWARE -->
 - [x] **D-TRDRAM — The turbo R build switches to DRAM mode without copying the BIOS to RAM first** -> [D-TRDRAM](todo/done/D-TRDRAM.md) <!-- item:done/D-TRDRAM -->

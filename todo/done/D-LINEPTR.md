@@ -1,4 +1,4 @@
-- [ ] **D-LINEPTR — GOTO and GOSUB search for their line every time; the reference searches once**
+- [x] **D-LINEPTR — GOTO and GOSUB search for their line every time; the reference searches once**
       🎚️ TIER 1 — speed of ordinary programs (the charter), found while timing the program flow rewrite (filed 2026-12-23).
       🤖 **AUTONOMOUS** — a measured design to match; BASIC is picked up again (Joost 2026-12-23).
       MEASURED ([`flowspeed_probe.py`](../../evidence/flowspeed_probe.py), ticks): 300 times GOSUB over 32 lines, VG-8020 22, ours 45; next to each
@@ -17,3 +17,8 @@
         each change of the program.
       SAVE ([`lineptr3_probe.out`](../../evidence/lineptr3_probe.out), CF-3300): turns all back first, so a file holds numbers. $F6A9 (PTRFLG) is
         $0D while the program holds addresses, else 0. That byte is free here since D-READNUM; using it waits for Joost's yes (asked 2026-12-23).
+      🔨 **FIXED -- CLOSED (2026-12-23)**: `jump_line` (basic/interp.asm) writes the address and uses it; `lines_to_numbers`
+        (sub/lineedit.asm) turns all back. Joost approved $F6A9 on 2026-12-23. Now ([`flowspeed_run.out`](../../evidence/flowspeed_run.out)):
+        GOSUB far 25 (VG-8020 22), GOSUB 33 (29), GOTO 85 (111), GOTO far 69 (96), ON GOSUB 32 (34).
+        SAVE to disk as the CF-3300 ([`lineptr3_ours.out`](../../evidence/lineptr3_ours.out)). Suite `jumpaddr-acceptance`.
+        Found on the way and fixed: the error for a typed line number that is not there named the last line that ran, in ERL too.

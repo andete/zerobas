@@ -3134,6 +3134,11 @@ tapetail-acceptance: machines $(DISK_TEST_DSK)
 nodiskverbs-acceptance: machines
 	python3 probes/basic/basic_probe_nodiskverbs.py
 
+# --- jumpaddr-acceptance: a taken jump's line number becomes an address (D-LINEPTR) ---
+.PHONY: jumpaddr-acceptance
+jumpaddr-acceptance: machines
+	python3 -u probes/basic/basic_probe_jumpaddr.py
+
 # --- readref-acceptance: a READ string points at the program text (D-READREF) ---
 # 9 x 40-char DATA rows READ into A$() / a scalar leave FRE("") at 200 (ours ran
 # out of string space); MID$ copies such a string out before writing (the program

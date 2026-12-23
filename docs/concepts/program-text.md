@@ -121,10 +121,17 @@ use this to make room below the program. Each line is
 
 with two-byte values low byte first, and a "next line" address of 0 ends the
 program. The variables start right after that end marker; `VARTAB` (`$F6C2`)
-holds the address. The MSX documentation also describes a second form of line
-reference, `$0D` plus an address. The reference rewrites a jump's line number
-into that form in place when the jump runs, so a program saved after it ran
-carries them; zerobas reads both forms and writes only the line number.
+holds the address.
+
+A line reference has a second form, `$0D` plus an address: that of the byte
+before the line. The first time a jump is taken (`GOTO`, `GOSUB`, `THEN` or
+`ELSE` with a number, `RETURN`, `RESUME` and `RUN` with one, the entry an `ON`
+list uses) its number in the program is replaced by that address, so the next
+time needs no search, however far away the line is. `PTRFLG` (`$F6A9`) is 13
+while the program holds such addresses, else 0. Adding or removing a line,
+`DELETE`, `RENUM`, `CSAVE` and a tokenised `SAVE` first turn them all back into
+numbers, so a saved program holds none. Both machines do the same in every case
+measured (`make jumpaddr-acceptance`).
 
 A saved program keeps the line addresses of the machine that saved it. Both
 machines load it at their own start whatever start it was saved from.

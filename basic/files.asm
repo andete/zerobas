@@ -138,6 +138,7 @@ new_prog_quiet:
                 xor     a
                 ld      (CONTVALID),a       ; NEW wipes the program -> no CONT resume
                 ld      (TRACEFLAG),a       ; NEW is the only thing that clears TRON
+                ld      (PTRFLG),a          ; no line addresses in an empty program
                 ; The base is TXTTAB as it stands: a program may have moved it
                 ; (`POKE &HF677,&HC0:POKE &HC000,0:NEW` puts the program at $C001).
                 ; The cold start seeds $8001.

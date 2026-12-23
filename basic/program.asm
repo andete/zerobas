@@ -111,6 +111,10 @@ dl_lnok:
                 ; Guarded because the CLEARPOOL=0 build has no sh_chan_addr.
                 ; Evidence: evidence/prgend_overrun.py.
                 push    hl                  ; tokenise's source cursor
+                ld      hl,dir_line         ; an error in storing the line is a typed line's:
+                ld      (CURLINE),hl        ; no line number, ERL 65535
+                ld      a,1
+                ld      (DIRECTF),a
                 ld      hl,(STKTOP)         ; the variable ceiling that clear_vars
                                             ; (sh_ctl_reset) publishes
                 ; The store must also leave the stack its reserve: the machine stack
@@ -998,14 +1002,20 @@ err7_mark:                                  ; A = the landmark; the out-of-memor
 ex_gosub:
                 rst    $10                ; past the GOSUB token
 ex_gosub_at:                                ; ON ... GOSUB enters here: HL on the line, A = its token
-                call    req_lineno          ; BC = the line
+                call    is_lref
+                jp      nz,stmt_error
+                ld      b,h
+                ld      c,l                 ; BC = the operand
                 ; The resume point is the end of the statement, not the byte after
                 ; the line number: `GOSUB 100 ZZ` is accepted on both references
                 ; and the ZZ never runs.
-                call    skip_stmt_tail      ; HL -> ':' or EOL; BC (the target) kept
-                call    gosub_push          ; push frame; BC=target kept; CF set = full
+                call    skip_stmt_tail      ; HL -> ':' or EOL; BC kept
+                call    gosub_push          ; push frame; BC kept; CF set = full
                 jr      c,gosub_stk_over
-                jp      goto_resolve
+                ld      h,b
+                ld      l,c
+                call    jump_line
+                jp      go_line
 
 ; --- ex_return: RETURN -------------------------------------------------------
 ; Pop the top GOSUB frame and resume at its saved (CURLINE, resume-ptr) via the
