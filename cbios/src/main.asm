@@ -143,7 +143,11 @@ romid:
 ;  3 = MSX turbo R
                 db      MODEL_MSX
 ; Bit 0: if 1 then MSX-MIDI is present internally (MSX turbo R only)
+        IF MODEL_MSX = MODEL_MSXTR
+                db      1
+        ELSE
                 db      0
+        ENDIF
 ; Reserved
                 db      0
 
@@ -3108,7 +3112,12 @@ keyint:
                 push    iy
                 push    ix
 
+        IF MODEL_MSX = MODEL_MSXTR
+                jp      midi_int        ; MSX-MIDI's hooks, then H_KEYI
+keyint_vdp:
+        ELSE
                 call    H_KEYI
+        ENDIF
                 in      a,(VDP_STAT)
                 or      a
                 ld      (STATFL),a      ; save status

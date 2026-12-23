@@ -678,4 +678,22 @@ tapoof:
 stmotr:
                 ret
 
+; The built-in MSX-MIDI's part of the interrupt handler, before H_KEYI. A waiting
+; byte or the timer's flag calls its hook on any interrupt, whether or not its
+; own interrupt is switched on. The hooks' handlers take the cause away: they
+; read the byte, or write to port $EA. As the FS-A1GT does it: A is the status
+; bit, and the hooks run at the stack depth of H_KEYI.
+MIDI_STAT:      equ     $E9             ; bit 1: a byte is waiting; bit 7: the timer
+H_MDIN:         equ     H_OKNO          ; the turbo R's use of two of BASIC's hooks
+H_MDTM:         equ     H_FRQI
+midi_int:
+                in      a,(MIDI_STAT)
+                and     $02
+                call    nz,H_MDIN
+                in      a,(MIDI_STAT)
+                and     $80
+                call    nz,H_MDTM
+                call    H_KEYI
+                jp      keyint_vdp
+
 ; vim:ts=8:expandtab:filetype=z8a:syntax=z8a:

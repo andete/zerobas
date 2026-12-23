@@ -41,6 +41,9 @@
       ✅ PART 7 DONE 2026-12-23: measured with a ROM of our own in those places ([`xcals0.py`](../../evidence/xcals0.py)). The FS-A1GT and
         FS-A1ST do not go there: they run the main ROM's routine at that address. The FS-A1WSX crashes. Our turbo R build does as
         the turbo Rs now, all 15 cases, and msxtr-acceptance runs them. CALLF passes the caller's F in IY's low byte, on every build.
+      🧭 **JOOST 2026-12-23**: "shouldn't our turbo-r config have a midi port?" MSX-MIDI is no longer left out.
+      ✅ PART 8 DONE 2026-12-23: the machine has the FS-A1GT's MSX-MIDI, $002E says so, and the interrupt handler calls H.MDIN and H.MDTM as
+        measured on the FS-A1GT ([`xmidi.py`](../../evidence/xmidi.py), in msxtr-acceptance). Illusion City offers its MIDI choice.
       ⏭ LEFT:
         Whether the ROM's copy in RAM for DRAM mode is worth a machine with the turbo R's own memory chip (nothing a program
         reads shows it but the 64 KB that refuse writes). The recording rate has its own item, D-PCMRECRATE.

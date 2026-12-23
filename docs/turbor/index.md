@@ -27,6 +27,15 @@ been read for these pages: every interface line below is MAP's, to be corroborat
 | $0186 | PCMPLY | main | turbo R | MAP only | [main/PCMPLY.md](main/PCMPLY.md) | DRAFT 1 |
 | $0189 | PCMREC | main | turbo R | MAP only | [main/PCMREC.md](main/PCMREC.md) | DRAFT 1 |
 
+**MSX-MIDI** has no BIOS calls; the FS-A1GT has it built in and the FS-A1ST does not. The BIOS's part, from the MSX Datapack
+vol. 3, section 5 (`map.grauw.nl/resources/midi/msx-midi.php`), and measured on the FS-A1GT on 2026-12-23
+([xmidi.asm](../../evidence/xmidi.asm), [AE_xmidi.out](../../evidence/AE_xmidi.out)):
+- $002E in the main ROM is $01: MSX-MIDI is built in.
+- On every interrupt, before H.KEYI: a waiting byte (port $E9 bit 1) calls H.MDIN ($FF75) with A = $02, then the timer's flag (bit 7)
+  calls H.MDTM ($FF93) with A = $80, then H.KEYI comes. All three run at the same stack depth. H.MDIN also comes when the MIDI
+  IN interrupt is switched off and another interrupt finds a byte waiting.
+- C-BIOS's turbo R build does the same (`make msxtr-acceptance`). It has no MSX-MIDI BASIC extension.
+
 Nothing else, per the public sources read on 2026-11-23:
 - **Sub-ROM:** MAP's sub-ROM list says no new sub-ROM calls came with the MSX2+ or the turbo R.
 - **Work area:** MAP's system-variable list names one turbo R RAM cell, **$FFFD** (2 bytes), "temporary stack pointer

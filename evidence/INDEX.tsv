@@ -1348,6 +1348,7 @@ evidence/AE_xkana_msx2.out	5a4147d23db1	probes/bios/biosl_run.py	probes/bios/spe
 evidence/AE_xkana_msx2_decoded.out	5a4147d23db1	probes/bios/biosl_run.py	probes/bios/spec/xkana.asm --row msx2all	Philips_NMS_8250,zerobas_CBIOS_MSX2_EU_DISK,Sony_HB-F900,zerobas_CBIOS_MSX2_JP_DISK,Panasonic_FS-A1WSX,zerobas_CBIOS_MSX2+_JP_DISK	stated	file
 evidence/AE_xknj2_msx2.out	4a773d684cec	evidence/xknj2.py	measure		stated	file
 evidence/AE_xlinready_nodisk.out	d7c8c142b546				unknown	
+evidence/AE_xmidi.out		evidence/xmidi.py	measure		stated	file
 evidence/AE_xmode2_msx2.out	b49d2b6771bb	evidence/xmode_decode.py			inferred	cite:docs/msx2/sub/CHGMDP.md
 evidence/AE_xmode2_msx2_decoded.out	b49d2b6771bb	evidence/xmode_decode.py			inferred	cite:docs/msx2/sub/CHGMDP.md
 evidence/AE_xmode_msx2.out	821bce8c7070	evidence/xmode_decode.py			inferred	cite:docs/msx2/sub/CHGMDP.md
@@ -5084,6 +5085,8 @@ evidence/xifacetrace.py	1ca6e6a9e3da				n/a
 evidence/xinpodd.asm	688d26f76a44				n/a	
 evidence/xkana_decode.py	5a4147d23db1				n/a	
 evidence/xknj2.py	4a773d684cec				n/a	
+evidence/xmidi.asm					n/a	
+evidence/xmidi.py					n/a	
 evidence/xmode2_decode.py	b49d2b6771bb				n/a	
 evidence/xmode_decode.py	821bce8c7070				n/a	
 evidence/xmscan_decode.py	5e7ed5adcc29				n/a	

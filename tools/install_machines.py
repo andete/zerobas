@@ -198,7 +198,7 @@ def kanji(xml: str, levels: int) -> str:
 
 def turbor(xml: str) -> str:
     """a turbo R from the MSX2+ JP staging machine (openMSX bundles no C-BIOS turbo R): the S1990 with the R800, its
-    timer, the pause port and the PCM added; no cassette port; the reset port's bits not inverted. The hardware
+    timer, the pause port, the PCM and the FS-A1GT's MSX-MIDI added; no cassette port; the reset port's bits not inverted. The hardware
     numbers are those of openMSX's own turbo R configs. The disk controller stays the WD2793 our disk ROM drives."""
     for a, b in (("cbios_main_msx2+_jp.rom", "cbios_main_msxtr_jp.rom"), ("cbios_sub.rom", "cbios_sub_msxtr.rom"),
                  ("<type>MSX2+</type>", "<type>MSXturboR</type>"), ("<inverted>true<", "<inverted>false<"),
@@ -223,6 +223,10 @@ def turbor(xml: str) -> str:
         <volume>21000</volume>
       </sound>
     </TurboRPCM>
+
+    <MSX-MIDI id="MSX-Midi">
+      <io base="0xE8" num="8"/>
+    </MSX-MIDI>
 
   </devices>""")):
         if xml.count(a) != 1:
