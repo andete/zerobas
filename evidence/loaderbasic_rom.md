@@ -42,15 +42,36 @@ The machine is the C-BIOS MSX1 image without BASIC, with this ROM in the empty 1
 - A statement that is left out (`PLAY`) and an operator that is (`^`) give error 2.
 - Not tested: another disk ROM than ours, and real loader disks.
 
-Ticks for a loop, full BASIC / small BASIC (`TIME`, one run each, on the first ROM that ran):
+Ticks for a loop, full BASIC / small BASIC (`TIME`, one run each, on the ROM of 15,265 bytes):
 
 | loop | full | small |
 |---|---|---|
 | 2000 `FOR`/`NEXT` | 44 | 42 |
 | 500 `A=B+1` | 65 | 64 |
 | 500 `GOSUB` | 49 | 48 |
+| 100 `RESTORE`, `READ` of 4 integers | 37 | 29 |
+| 100 `RESTORE`, `READ` of 4 strings | 30 | 21 |
 | 500 `POKE` | 31 | 30 |
 | 500 `VPOKE` | 33 | 32 |
 | 300 `MID$` | 47 | 46 |
 | 300 `VAL("&H1F")` | 47 | 41 |
 | 200 `LOCATE`, `PRINT` | 56 | 54 |
+
+## What else would fit
+
+What the ROM grows by when one more entry point is let in (made with the same tool, assembled, not run):
+
+| | bytes |
+|---|---|
+| `STRIG()` | 12 |
+| `TIME=` | 33 |
+| `CINT`, `CSNG`, `CDBL`, `FIX` | 33 |
+| `SOUND` | 41 |
+| `SPC`, `TAB` | 81 |
+| `VARPTR` | 88 |
+| `VDP()`, reading | 89 |
+| `INSTR` | 246 |
+| together, added up | 623 |
+
+`INPUT` takes more than 2 KB. For `PLAY`, `ERASE`, `DEF FN`, `^`, `SQR`, `LOG` and `EXP` there is no figure yet: the tool does not know
+the way they call the second ROM.

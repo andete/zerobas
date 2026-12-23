@@ -184,4 +184,7 @@
         sources: 15,265 B with the fixed addresses a disk ROM enters, 1,119 B free at $4000. It starts `AUTOEXEC.BAS`, and `RUN`,
         `LOAD` and `BLOAD` work from disk. Gate: `make loader-acceptance`, 29 programs (18 in a cartridge, 9 on disk, 2 that must give
         error 2) against the full BASIC.
-      ➡️ **NEXT**: which statements belong in it. The set is still assumed; `INPUT`, `OPEN` and `PLAY` are out, and 1,119 B are free.
+      📏 What fits in the rest, 2026-12-23 ([`loaderbasic_rom.md`](../../evidence/loaderbasic_rom.md)): `TIME=`, `SOUND`, `STRIG()`, `SPC`, `TAB`, `VARPTR`, `VDP()`, `INSTR` and the
+        number conversions add about 623 B together. `INPUT` takes more than 2 KB. No row is slower than on the full BASIC.
+      ➡️ **NEXT**: Joost's word on that list, or on where the disk collection is, so that the set can be counted instead of assumed.
+        Meanwhile: a figure for `DEF FN`, `^` and the maths functions, whose calls to the second ROM the tool does not know yet.
