@@ -41,7 +41,7 @@ tk_loop:
                 ; ceiling, so its own test fires). One step from a body of at
                 ; most 314 writes at most 3 + a 253-byte verbatim tail (tk_apos;
                 ; the inner copy loops run 1:1 to the source's 0, never past
-                ; LINEMAX), 570 + the terminator, inside TOKBUFSZ.
+                ; LINEMAX), 570 + the three zeros, inside TOKBUFSZ.
                 ; Evidence: evidence/tokovf_probe.out.
                 push    hl
                 ld      hl,-(TOKBUF+TOKMAX_BODY+1)
@@ -316,6 +316,12 @@ tcn_skip:
 tk_end:
                 xor     a
                 ld      (de),a              ; 0x00 terminator
+                inc     de                  ; and a link of 0 behind it: a typed line is a program of
+                ld      (de),a              ; one line for the run loop (rp_ran). 314 + 3 bytes fit in
+                inc     de                  ; KBUF's 318
+                ld      (de),a
+                dec     de
+                dec     de
                 ; The crunch is bounded (docs/spec-basic-linemax.md §2): refuse a
                 ; body longer than TOKMAX_BODY (314), the reference's measured
                 ; ceiling, where it prints `Line buffer overflow` and stores

@@ -285,7 +285,7 @@ go_top:                                     ; HL = CURLINE, SP = SAVSTK
                 ; this exit does. On the arm that survives, ONEFLG is 0 by the test just
                 ; below; on the other, the ERR 21 abort funnels through fre_abort_low,
                 ; which clears ONEFLG unconditionally.
-                ; A TYPED line ends by falling through dir_line's own $0000 link into
+                ; A TYPED line ends by falling through the $0000 link behind it into
                 ; this exit, so clearing ONEFLG here would kill the handler context on
                 ; every benign direct line typed at a `Break in <handler>` prompt; the
                 ; reference keeps it (docs/spec-basic-err21-no-resume.md §2.2).
@@ -339,7 +339,15 @@ rp_ran:                                     ; (NEWSTT $4601 goes on here too: ba
                 ld      a,(ENDFLAG)
                 or      a
                 ret     nz                  ; END / STOP
-                ld      hl,(CURLINE)        ; on with the next line
+                ; On the line's end byte the next line is right behind it. MS-BASIC goes on from there too:
+                ; a program goes on when machine code it called has written over the line's link (make
+                ; realdisk-acceptance, `over`). REM, ' and a skipped ELSE stop before the end byte and take
+                ; the link.
+                ld      a,(hl)
+                or      a
+                inc     hl
+                jr      z,go_line
+                ld      hl,(CURLINE)
                 ld      a,(hl)
                 inc     hl
                 ld      h,(hl)

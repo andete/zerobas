@@ -10,7 +10,7 @@ named in a table or fallen into is taken along, except the entry points in LEFT_
   - A call from one of the two ROMs to the other becomes a direct call.
   - A routine in loader/pieces.asm replaces the one of the same name.
   - A routine that is only a jump disappears, `call X / ret` is `jp X`, and a jump to the next line goes.
-  - `ld a,<error> / jp raise_error` is there once for each error.
+  - `ld a,<error> / jp raise_error` is there once for each error, and of two equal routines there is one.
   - Code behind a jump without a label of its own is left out: only its address counts, in the full ROM.
   - The number of a routine in the second ROM becomes its address.
   - The labels at_XXXX in loader/pieces.asm go to that address; small routines fill the gap before it.
@@ -59,6 +59,7 @@ NO_CALL = set("keystr_tenant show_title lpt_flush key_repaint try_sub_slot ".spl
 CUT = {
     "init": [("ld (KEYARG),a",)],
     "bh_himem": [("ld a,KEYOP_FNKPAINT", "ld (KEYARG),a")],
+    "tk_end": [("inc de", "ld (de),a", "inc de", "ld (de),a", "dec de", "dec de")],     # for a typed line
 }
 # `ld de,X / ret` tells the main ROM to go on at X; here the routine goes there itself.
 CONTINUES = {"sub/loadsave.asm", "sub/filestmt.asm"}
@@ -425,6 +426,27 @@ def one_raise(out):
     return new
 
 
+def one_copy(out):
+    """Of two routines that are the same line for line the second becomes a jump to the first, which `shorten` then
+    leaves out. Only routines without a label inside, behind a jump or a `ret`."""
+    new, seen, i = [], {}, 0
+    while i < len(out):
+        j = i + 1
+        while j < len(out) and not is_label(out[j]) and not leaves(out[j - 1]):
+            j += 1
+        body = tuple(" ".join(ln.split()) for ln in out[i + 1:j])
+        if (is_label(out[i]) and i and leaves(out[i - 1]) and len(body) > 1 and leaves(IND + body[-1])
+                and not any(DATA.match(ln) or "$" in ln for ln in body)):
+            if body in seen:
+                new += [out[i], f"{IND}jp {seen[body]}"]
+                i = j
+                continue
+            seen[body] = out[i][:-1]
+        new += out[i:j]
+        i = j
+    return new
+
+
 def shorten(out, fixed, guards, consts):
     """Until nothing changes: labels of a lone jump become its target, `call X / ret` is `jp X`, and a jump
     to the next line goes."""
@@ -437,7 +459,7 @@ def shorten(out, fixed, guards, consts):
 
     def rename(ln):
         return ln if is_label(ln) else re.sub(r"\b[A-Za-z_]\w*\b", lambda m: final(m[0]), ln)
-    out = one_raise(out)
+    out = one_copy(one_raise(out))
     before = None
     while before != out:
         before = out

@@ -119,9 +119,9 @@ p0_key_op equ 05A79H   ; main's key_op
 p0_cas_ascii_load equ 06782H   ; main's cas_ascii_load
 p0_load_commit_prog equ 0676EH   ; main's load_commit_prog
 p0_dpl_oom equ 06849H   ; main's dpl_oom
-p0_exa_loop equ 07648H   ; main's exa_loop
+p0_exa_loop equ 0764DH   ; main's exa_loop
 p0_le_call_op equ 06E84H   ; main's le_call_op
 p0_print_string equ 0451DH   ; main's print_string
 p0_list_num equ 06228H   ; main's list_num
-p0_print_in_hl equ 075C5H   ; main's print_in_hl
+p0_print_in_hl equ 075CAH   ; main's print_in_hl
 p0_rn_undefined equ 001B3H   ; main's rn_undefined

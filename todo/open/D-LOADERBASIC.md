@@ -234,5 +234,6 @@
         way to open file 0, each error number raised in one place, and no code that is only there for an address in the full ROM.
       ✅ **THE COLLECTION WITH A REAL DISK ROM, 2026-12-23**: of the same 55 disks about 40 reach the same place on MS-BASIC, the full BASIC and
         the small one. About 12 differ between MS-BASIC and the full BASIC already (D-REALDISKPROGS).
-      ➡️ **NEXT**: D-REALDISKPROGS. The result so far goes to Joost, who decides whether step 1 is ready for C-BIOS.
+      ✅ The builder keeps one of two equal routines (39 bytes): 16,347 bytes, 37 free.
+      ➡️ **NEXT**: D-CARTSCAN, then the rest of D-REALDISKPROGS. The result so far goes to Joost, who decides whether step 1 is ready for C-BIOS.
         The prompt (step 2) is measured after that.

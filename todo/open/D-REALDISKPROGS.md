@@ -9,3 +9,8 @@
         - 3 games stop in SCREEN 0 or 2 where MS-BASIC is in SCREEN 2 or 3; two of them run with our own disk ROM
         - the rest stop at another line, or run where MS-BASIC stopped; not looked at
       Leave out what the memory size or the missing sub-ROM explains.
+      ✅ **2026-12-23, looked at**:
+        - A line whose link was written over by machine code: MS-BASIC goes on from its place in the text, ours followed the link. Fixed: the
+          run loop takes the line behind the end byte (`over` in `make realdisk-acceptance`; 188 statement forms checked, 21 typed lines).
+        - The restart in place of `Illegal function call in 20` is chance: a PC boot sector, whose 8086 bytes run as Z80 code. Nothing to fix.
+        - `Syntax error in 32896` (2 disks) is MemMan's restart of Disk BASIC: D-CARTSCAN.

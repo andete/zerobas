@@ -59,6 +59,8 @@ STATEMENTS = {
     "seq": ['OPEN "T.TXT" FOR OUTPUT AS #1:PRINT #1,"AB":PRINT #1,"C,D":CLOSE:PRINT 1',
             'OPEN "T.TXT" FOR INPUT AS #1:LINE INPUT #1,A$:INPUT #1,B$,C$:PRINT EOF(1);LOF(1);LOC(1);A$;B$;C$:CLOSE',
             'OPEN "T.TXT" FOR APPEND AS #1:PRINT #1,"X":CLOSE:PRINT DSKF(0)'],
+    # a line that writes over its own link and number: the program goes on with the line behind it
+    "over": ['A=PEEK(&H8001)+256*PEEK(&H8002):FOR I=0 TO 3:POKE A+I,128:NEXT:PRINT "1"', 'PRINT "2"', 'PRINT "3"'],
 }
 TEXTS = {"A.TXT": b"one", "B.TXT": b"two"}
 

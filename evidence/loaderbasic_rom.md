@@ -29,7 +29,8 @@ full BASIC. Until now its size was computed from routine lengths; this is an ass
 | with the addresses games enter | 15,798 |
 | with `FRE`, `ON STOP GOSUB` and `STOP ON` | 16,291 |
 | with what a real disk ROM needs for LOAD and RUN | 16,309 |
-| now, with what a real disk ROM needs for every disk statement | 16,361 |
+| with what a real disk ROM needs for every disk statement | 16,361 |
+| now, with one of two equal routines kept | 16,347 |
 | room at $4000 | 16,384 |
 
 The computed figure missed 778 B: start-up code, joints and the sprite size of `SCREEN`. The hand-written pieces and the direct calls
