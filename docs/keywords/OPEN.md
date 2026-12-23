@@ -71,6 +71,11 @@ the channel number may be left out.
   rows; a bare `"CAS:"` takes the next ASCII file. `FOR OUTPUT` writes the
   name into the tape header. `FOR APPEND` and random access are
   `Bad file name` (56) on both machines.
+- **What a disk file name may hold.** At most 8 characters, a dot and 3 more; what does not fit in the name goes
+  into the extension (`"TOOLONGNAME.TXT"` is `TOOLONGN.AME`) and the rest is dropped. A blank may only end a part:
+  `"A .TXT"` is A.TXT, `"A B"` is `Bad file name`. So are control characters, `+ , / : ; = [ ] \`, and a second
+  dot, except right after the first (`"A..B"` is A.B). The same rules hold for `SAVE`, `LOAD`, `KILL`, `NAME`,
+  `COPY` and `FILES`. Rows: [`basic_probe_idioms.py`](../../probes/basic/basic_probe_idioms.py).
 - **On a diskless machine** a name with no device is the cassette, and a
   drive name (`"A:X"`) is 56.
 - **`"GRP:"`** is the graphics screen, for output (D-OPENGRP, 2026-10-12).

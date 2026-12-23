@@ -1449,6 +1449,9 @@ error-acceptance: $(DISK_ROM) machines
 # error-acceptance above. Scope one case with `make error-trap-acceptance
 # ONLY=resume_next`.
 # TABs in a listing, USING in a PRINT list, PRINT#n's comma: against the CF-3300.
+idioms-acceptance: $(DISK_ROM) machines disk/empty720.dsk
+	python3 probes/basic/basic_probe_idioms.py
+
 tabs-acceptance: $(DISK_ROM) machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_tabs.py
 
@@ -4705,7 +4708,7 @@ clean:
         interval-trap-acceptance \
         stackpool-acceptance trapdepth-acceptance trapsvc-acceptance ctlcross-acceptance ctllim-acceptance \
         biosregs-acceptance txtceil-acceptance \
-        input-acceptance error-acceptance tabs-acceptance error-trap-acceptance stop-trap-acceptance strig-trap-acceptance key-trap-acceptance sprite-trap-acceptance intarg-acceptance abort-acceptance direct-ctrl-acceptance sound-acceptance play-acceptance play-trace-acceptance beep-acceptance float-acceptance math-acceptance subrom-acceptance \
+        input-acceptance error-acceptance tabs-acceptance idioms-acceptance error-trap-acceptance stop-trap-acceptance strig-trap-acceptance key-trap-acceptance sprite-trap-acceptance intarg-acceptance abort-acceptance direct-ctrl-acceptance sound-acceptance play-acceptance play-trace-acceptance beep-acceptance float-acceptance math-acceptance subrom-acceptance \
         subrom-inttest subrom-abi-check subrom-closure-check \
         graphics-floor-acceptance graphics-floor-teeth graphics-acceptance kwsweep kwtime kwram sysvarsweep fat-error-acceptance \
         logicops-characterize cursor-characterize cursor-acceptance \

@@ -50,6 +50,8 @@ One argument, an error code from 1 to 255.
   at the prompt it does not.
 - **A typed `ERROR` is caught too.** After a program has armed a handler and
   ended, `ERROR 7` typed at the prompt still jumps into the handler.
+  So does an error in a typed line that never runs: a number that is too big (`PRINT 1E99`, `20 A=&H10000`), a
+  line number past 65529, or `CONT` with nothing to continue.
 - **`ERROR 21` and `ERROR 22`** print `No RESUME` and `RESUME without error`,
   the two messages that belong to [`RESUME`](RESUME.md).
 

@@ -154,7 +154,7 @@ been able to rate `ERL`'s test programs.
 `ev_f_erlfn` in [basic/expr.asm](../../basic/expr.asm) returns the line that
 `record_errline` in [basic/interp.asm](../../basic/interp.asm) stored. It is
 returned as an unsigned number, so 65535 prints as 65535 rather than −1. The
-editor's case is `dl_ovf_report` in
+editor's case is `dl_direct` in
 [basic/program.asm](../../basic/program.asm).
 
 ## Related concepts

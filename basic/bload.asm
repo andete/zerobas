@@ -85,7 +85,7 @@ lh_jphl:
                 jp      (hl)
 
 ; --- build_83_name: resident marshalling shim -------------------------------
-; The body (build_83_name..bn_star_fill, basic/fcbname-body.inc) lives in the
+; The body (build_83_name, basic/fcbname-body.inc) lives in the
 ; sub-ROM page-1 tenant sub/fcbname.asm (SUBROM_IDX_FCBNAME); see
 ; docs/spec-basic-interrupt-traps.md §10.4. Marshal the one register input
 ; (HL = source ptr) and the two outputs (HL advanced -> closing quote, CF =

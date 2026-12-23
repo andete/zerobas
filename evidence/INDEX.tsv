@@ -424,7 +424,7 @@ evidence/AE_fiel_ref.out	6d7be189a979	scratchpad/xchanload.py		REF_VG_8020_NMS_1
 evidence/AE_fielhl_ref.out	d891a8f604c5	scratchpad/xchanload.py			stated	file
 evidence/AE_filesdev.out	0e4851c60f9e	evidence/filesdev_probe.py	> evidence/AE_filesdev.out	National_CF-3300	stated	file
 evidence/AE_filo_ref.out	81801632947e				unknown	
-evidence/AE_fix3_before.out	3f50cef97800				unknown	
+evidence/AE_fix3_before.out	3f50cef97800	probes/disk/foreignbasic_acceptance.py			inferred	cite:disk/fat.asm
 evidence/AE_fix3_close_after.out	b51907e14cfe				unknown	
 evidence/AE_fix3_wild_after.out	3f50cef97800				unknown	
 evidence/AE_fmtbad.out	e77e2f379b92	evidence/fmtbad_probe.py	> evidence/AE_fmtbad.out		stated	file
@@ -3450,6 +3450,7 @@ evidence/i2_char.py	1fe02d277dc5				n/a
 evidence/i2_frame.py	559e15dbfa52				n/a	
 evidence/i2_input_notes.md	1fe02d277dc5				n/a	
 evidence/i2_pinmap.py	f25ad594722d				n/a	
+evidence/idioms.out		probes/basic/basic_probe_idioms.py			stated	file
 evidence/iffread_journal_noseed.out	01503928f7c4				unknown	
 evidence/iffread_journal_seed.out	01503928f7c4				unknown	
 evidence/ifgoto_after.out	d43b2bd398d6				unknown	

@@ -123,10 +123,10 @@ ENCODE_CASES = [
 # was STALE, not broken. TKOVF's contract is "0 = ok, else the ERR CODE of the
 # crunch-time reject" (basic/tokenise.inc tke_fits already stored 25 for the
 # body-too-long arm). The float arm stored a bare flag 1, which forced
-# dl_overflow to special-case it, and that special case SKIPPED the ERRFLG store
+# its reader to special-case it, and that special case SKIPPED the ERRFLG store
 # -- so `PRINT ERR` after `20 A=1E99` read a stale code. Both references read 6
 # there (measured, boot-per-case, 2026-08-02). Making the two arms symmetric
-# fixed the defect AND deleted dl_overflow's branch.
+# fixed the defect AND deleted the reader's branch.
 TKOVF_FLOAT_REJECT = 6          # = ERR 6, `Overflow`
 OVERFLOW_CASES = ["1e63", "65535%"]
 

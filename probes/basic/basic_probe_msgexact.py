@@ -141,14 +141,13 @@ DISK_CODES = list(range(50, 65))
 #
 # --- cont-bare, res-noerr, ovf-line ---
 # `ERROR n` always enters through raise_error -> err_msgtab, so it exercises the
-# table path and never the direct path. Three messages have a second, non-table
-# print site that no `ERROR n` row reaches:
+# table path. These messages have a site of their own that no `ERROR n` row reaches:
 #
-#   cont-bare   ex_cont_no      (basic/program.asm) stores ERRFLG=17 itself
+#   cont-bare   ex_cont_no      (basic/program.asm) raises 17
 #   res-noerr   raise_error_forced (basic/interp.asm) stores ERRFLG=22 itself
-#   ovf-line    dl_overflow     (basic/program.asm) stores ERRFLG=TKOVF itself
+#   ovf-line    dl_refused      (basic/program.asm) raises TKOVF
 #
-# At those sites the ERRFLG store selects the text, so a wrong constant prints
+# At those sites the code selects the text, so a wrong constant prints
 # `Unprintable error` while the code walk stays green. These rows are the only
 # witnesses. Knife K2 cuts ex_cont_no's `ld a,17` to `ld a,99` and predicts
 # `cont-bare` red with code 17 green.

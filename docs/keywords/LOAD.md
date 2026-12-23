@@ -49,7 +49,8 @@ The file name is a string expression (`LOAD A$` works) and may carry a device:
   the first number is `Direct statement in file`.
 - **A line in a file has at most 255 characters**, one more than a typed line. The 256th begins the next line, so a
   longer line usually ends in `Direct statement in file`. A line number past 65529 is cut before the digit that
-  would pass it: `65530 PRINT` is line 6553 with `0 PRINT` in it.
+  would pass it: `65530 PRINT` is line 6553 with `0 PRINT` in it. A line with a number in it
+  that is too big (`1E99`, `&H10000`) stops the load with `Overflow`.
   Evidence: [`tabs.out`](../../evidence/tabs.out).
 - **On cassette**, the tape is searched by name; a bare `LOAD "CAS:"` takes the
   next program. Only ASCII programs count: a tokenised program or a binary

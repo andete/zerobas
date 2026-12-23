@@ -136,6 +136,10 @@ ROWS = [
     ("printcol", ['OPEN "P" FOR OUTPUT AS 1:PRINT #1,"AB",,"C";TAB(20);"D";SPC(3);"E":PRINT #1,"F",:PRINT #1,"G":CLOSE',
                   'OPEN "P" FOR INPUT AS 1:LINE INPUT #1,A$:LINE INPUT #1,B$:PRINT "[";A$;"]":PRINT "[";B$;"]":CLOSE'],
      "[F"),
+    # What a file name may hold: a blank only at a field's end, dots right after the first one ignored.
+    ("names", ['OPEN "A B" FOR OUTPUT AS 1', 'OPEN "A.T T" FOR OUTPUT AS 1', 'OPEN "A..B" FOR OUTPUT AS 1:CLOSE',
+               'OPEN "C .TXT" FOR OUTPUT AS 1:CLOSE', 'FILES "ABCDEFGH*.C"', 'FILES "A.*.C"', 'FILES "A *"',
+               'OPEN "ABCDEFGH I" FOR OUTPUT AS 1', 'FILES "A*..B"', 'FILES "C.*"'], "Bad file name"),
     # MERGE of an ASCII file: the same hooks and the same program on both (evidence/AE_printcol_ref.out).
     ("mergea", ['10 PRINT "ONE"', '20 PRINT "TWO"', 'SAVE "M.BAS",A', 'NEW', '5 PRINT "FIVE"', '10 PRINT "TEN"',
                 'MERGE "M.BAS"', 'LIST'], "FIVE"),

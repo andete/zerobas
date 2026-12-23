@@ -30,7 +30,9 @@
 ;   - more than 8 name chars: the extension starts there, positionally
 ;     (`TOOLONGNAME.BAS` -> `TOOLONGN.AME`, measured on both references)
 ;   - more than 3 ext chars: the remainder is ignored (`AB.EXTRA` -> `AB.EXT`)
-;   - a second '.' while the extension is still filling, or an empty name, is
+;   - a blank is allowed only at the end of a field (`A .TXT` yes, `A B` no); dots right
+;     after the first one are ignored (`A..B` is A.B)
+;   - a later '.' while the extension is still filling, or an empty name, is
 ;     rejected (CF set); the caller raises `Bad file name` (ERR 56)
 build_83_name:
                 ; pre-fill the 11-byte field with spaces
@@ -41,88 +43,90 @@ bn_fill:
                 ld      (de),a
                 inc     de
                 djnz    bn_fill
-                ; --- name part: up to 8 chars, until '.', '"', or NUL --------
-                ld      de,DISK_FCB_NAME    ; DE -> name field write cursor
-                ld      b,8                 ; max name chars remaining
-bn_name:
-                ld      a,(hl)
-                cp      '"'
-                jr      z,bn_done           ; end of filename, no extension
-                or      a
-                jr      z,bn_done           ; NUL (defensive) -> end
-                cp      '.'
-                jr      z,bn_ext            ; start of extension
-                cp      '*'
-                jr      z,bn_star_name      ; '*' -> fill the rest of the name with '?'
-                ; another name char
-                call    bn_chk              ; illegal-set test
-                jr      c,bn_reject
-                ld      c,a                 ; consumed even if the field is full
-                ld      a,b
-                or      a
-                ; A full name is not a reject: it is where the extension starts,
-                ; positionally, dot neither required nor consumed. Measured on both references:
-                ; `SAVE"TOOLONGNAME.BAS"` creates `TOOLONGN.AME`. The '.' test above must stay
-                ; first: `ABCDEFGH.IJK` has its dot at position 8 and takes the separator path.
-                jr      z,bn_ext_pos        ; name full -> extension, positionally
-                ld      a,c                 ; typed case is kept; disk.rom upper-cases
-                ld      (de),a              ; where the name meets the disk
-                inc     de
+                ld      de,DISK_FCB_NAME
+                ld      bc,$0800           ; 8 places; the character before is no blank
+                call    bn_fld
+bn_dots:
+                cp      '.'                 ; `A..B` is A.B
+                jr      nz,bn_ext
                 inc     hl
-                dec     b
-                jr      bn_name
+                ld      a,(hl)
+                jr      bn_dots
 bn_ext:
-                ; HL -> '.'; skip it, write up to 3 ext chars
-                inc     hl
-bn_ext_pos:                                 ; or entered with no dot, HL on the first
-                                            ; ext char (name-full path)
-                ld      de,DISK_FCB_NAME + 8 ; DE -> ext field write cursor
-                ld      b,3                 ; max ext chars remaining
-bn_ext_loop:
-                ; The full test comes before the '.' test: once three extension chars are in,
-                ; everything left is ignored, including the dot in `TOOLONGNAME.BAS` after `AME`.
-                ld      a,b
-                or      a
-                jr      z,bn_skip           ; ext full -> swallow the rest, not an
-                                            ; error (bn_skip ends on '"' / NUL)
-                ld      a,(hl)
-                cp      '"'
-                jr      z,bn_done
-                or      a
-                jr      z,bn_done
-                cp      '.'
-                jr      z,bn_reject         ; second '.' while filling: `A.B.C` is
-                                            ; `Bad file name` on the reference
-                cp      '*'
-                jr      z,bn_star_ext       ; '*' -> fill the rest of the ext with '?'
-                call    bn_chk              ; illegal-set test
-                jr      c,bn_reject
-                ld      (de),a              ; typed case kept
-                inc     de
-                inc     hl
+                ld      de,DISK_FCB_NAME + 8
+                ld      bc,$0300
+                call    bn_fld
+                inc     b
                 dec     b
-                jr      bn_ext_loop
-bn_done:
-                ; reject an empty name (e.g. "" or ".EXT" or "A:")
-                ld      a,(DISK_FCB_NAME)
-                cp      ' '
-                ret     nz                  ; CF clear = success: a stored char is
-                                            ; never below ' ' (bn_chk refuses them)
-                scf                         ; first name char still space -> empty
-                ret
+                jr      z,bn_skip         ; full: swallow the rest
+                cp      '.'
+                scf
+                ret     z                   ; a second `.` while filling
 bn_skip:
-                ; the 8.3 field is full; consume the rest of the quoted name and report
-                ; success. Both overflow forms are silent on the reference (`SAVE"AB.EXTRA"`
-                ; creates `AB.EXT`), measured.
-                ld      a,(hl)
-                cp      '"'
-                jr      z,bn_done
-                or      a
+                call    bn_end
                 jr      z,bn_done
                 inc     hl
                 jr      bn_skip
-bn_reject:
+bn_done:
+                ld      a,(DISK_FCB_NAME)
+                cp      ' '
+                ret     nz                  ; a name: CF clear
+                scf                         ; empty
+                ret
+; bn_fld -- one field of the name: HL -> DE, at most B characters, C = the character before. Ends at the closing
+; mark, at a `.` or when the field is full, HL and A on the character it ends at. A blank stands only at a field's
+; end. A `*` fills the field with `?` and skips up to a `.`; B = 1 when that `.` follows at once, which the
+; extension refuses like a second one (`A.*.C`). An illegal character leaves build_83_name with CF.
+bn_fld:
+                call    bn_end
+                ret     z
+                cp      '.'
+                ret     z
+                inc     b
+                dec     b
+                ret     z
+                call    bn_chk
+                jr      c,bn_rej
+                cp      ' '
+                jr      z,bn_put
+                ld      a,c
+                cp      ' '
+                jr      z,bn_rej
+                ld      a,(hl)
+                cp      '*'
+                jr      z,bn_star
+bn_put:
+                ld      (de),a
+                ld      c,a
+                inc     de
+                inc     hl
+                dec     b
+                jr      bn_fld
+bn_star:
+                ld      a,'?'
+bn_sfill:
+                ld      (de),a
+                inc     de
+                djnz    bn_sfill
+                inc     b
+bn_sskip:
+                inc     hl
+                call    bn_end
+                ret     z
+                cp      '.'
+                ret     z
+                ld      b,0
+                jr      bn_sskip
+bn_rej:
+                pop     de
                 scf
+                ret
+; bn_end -- A = (HL); Z at the closing `"` or a NUL.
+bn_end:
+                ld      a,(hl)
+                cp      '"'
+                ret     z
+                or      a
                 ret
 
 ; --- bn_chk: is this byte legal in an 8.3 field? ---
@@ -158,36 +162,3 @@ bn_chk:
 bn_badchars:
                 db      '+', ',', '/', ':', ';', '=', '[', $5C, ']', $FF
 BN_NBAD         equ     10
-
-; bn_star_name / bn_star_ext — expand a '*' wildcard (FILES/KILL pattern): fill the
-; remaining positions of the current field with '?', then swallow source chars up to
-; '.' / '"' / NUL (CP/M FCB '*' semantics).
-; in: DE = field write cursor, B = positions left in the field, HL -> the '*'.
-bn_star_name:
-                call    bn_star_fill        ; DE[0..B) := '?'
-bn_star_nskip:
-                inc     hl                  ; skip source chars until '.', '"' or NUL
-                ld      a,(hl)
-                cp      '.'
-                jr      z,bn_ext            ; extension follows
-                cp      '"'
-                jr      z,bn_done
-                or      a
-                jr      z,bn_done
-                jr      bn_star_nskip
-bn_star_ext:
-                call    bn_star_fill        ; DE[0..B) := '?'
-bn_star_eskip:
-                inc     hl                  ; skip source chars until '"' or NUL
-                jr      bn_skip
-; bn_star_fill — write '?' to (DE) B times (B may be 0 = field already full).
-bn_star_fill:
-                ld      a,b
-                or      a
-                ret     z                   ; field full -> nothing to fill
-                ld      a,'?'
-bsf_loop:
-                ld      (de),a
-                inc     de
-                djnz    bsf_loop
-                ret

@@ -212,7 +212,6 @@ main basic/vdpio.asm unused do_out
 main basic/vdpio.asm unused do_vpoke
 sub ../basic/title-body.inc unused show_title
 sub basic/cascut-body.inc unused cas_name_cut
-sub basic/fcbname-body.inc unused bn_star_eskip
 sub bload.asm unused sq_deveof
 sub circleparse.asm unused cpt_at_aspect
 sub circleparse.asm unused cpt_at_c

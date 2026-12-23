@@ -5,8 +5,8 @@ r"""who_reaches — who can reach routine X, resolving fall-through and shared t
 
 🔴 WHY THIS EXISTS (filed 2026-08-02 by D-MSGMIGRATE §9). That slice's
 blast-radius sweep grepped for `jp|call|jr .*print_msg` and missed a FOURTH
-reacher: `dl_store`'s line-number-out-of-range arm arrives by `jr dl_ovf_report`,
-a SHARED TAIL, and never names `print_msg` anywhere in its own body. The BUILD
+reacher: `dl_store`'s line-number-out-of-range arm arrived through a jump to a
+SHARED TAIL, and never names `print_msg` anywhere in its own body. The BUILD
 caught it -- the label vanished with a collapsed branch -- not the sweep. It
 passes a resident string, so it reaches nothing sub-hosted today; it would have,
 silently, had that string ever migrated.
@@ -126,29 +126,29 @@ def report(target, build, hops):
 
 
 def selftest() -> int:
-    """The D-MSGMIGRATE case itself: `dl_store` must come back as a SILENT
-    reacher of `print_msg`. Without that this tool would only be re-deriving what
+    """The D-MSGMIGRATE case's shape: `dl_lnok` must come back as a SILENT
+    reacher of `raise_error`, through `dl_refused`. Without that this tool would only be re-deriving what
     a grep already finds."""
     fails = 0
     m, rev = graph("main")
     text = span_text(m)
-    layers = by_hop(rev, "print_msg", 3)
+    layers = by_hop(rev, "raise_error", 3)
     h1 = layers.get(1, set())
     beyond = set().union(*[layers[h] for h in layers if h > 1]) if len(layers) > 1 else set()
-    if "dl_ovf_report" not in h1:
-        print("  selftest: dl_ovf_report is not a hop-1 reacher of print_msg")
+    if "dl_refused" not in h1:
+        print("  selftest: dl_refused is not a hop-1 reacher of raise_error")
         fails += 1
-    if "dl_store" not in beyond:
-        print("  selftest: dl_store -- D-MSGMIGRATE's OWN missed reacher -- is "
+    if "dl_lnok" not in beyond:
+        print("  selftest: dl_lnok is "
               "not reported beyond hop 1")
         fails += 1
-    elif "print_msg" in text.get("dl_store", ""):
-        print("  selftest: dl_store names print_msg, so it is not the silent "
+    elif "raise_error" in text.get("dl_lnok", ""):
+        print("  selftest: dl_lnok names raise_error, so it is not the silent "
               "case this tool exists for")
         fails += 1
     # ...and the control: hop-1 routines DO name it, which is why a grep finds
     # them and why "silent" means something
-    named = [n for n in h1 if "print_msg" in text.get(n, "")]
+    named = [n for n in h1 if "raise_error" in text.get(n, "")]
     if len(named) != len(h1):
         print(f"  selftest: {len(h1) - len(named)} hop-1 routine(s) do not name "
               f"the target -- the hop-1/grep equivalence this report asserts "

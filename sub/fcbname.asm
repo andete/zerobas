@@ -3,7 +3,7 @@
 
 ; zerobas-sub — fcbname.asm  (8.3-FCB-name builder tenant)
 ; ===========================================================================
-; build_83_name (+ bn_star_name/bn_star_ext/bn_star_fill), the disk 8.3-FCB-name
+; build_83_name (+ bn_fld, bn_end, bn_chk), the disk 8.3-FCB-name
 ; builder, hosted in sub-ROM page 1 (docs/spec-basic-interrupt-traps.md §10.4).
 ; Source is basic/fcbname-body.inc, included only here; basic/bload.asm keeps a
 ; small shim that calls in through subrom_call.
@@ -43,4 +43,4 @@ fcbn_store:
 ; The body calls nothing outside itself: the name keeps its typed case and
 ; disk.rom upper-cases where it meets the disk.
 
-                include "basic/fcbname-body.inc"    ; build_83_name..bn_star_fill
+                include "basic/fcbname-body.inc"    ; build_83_name

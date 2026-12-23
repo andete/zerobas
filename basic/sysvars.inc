@@ -2446,7 +2446,7 @@ FN_BLK          equ     FN_CELLS + FN_AREA  ; the whole frame, cells first
 FACTYP          equ     $F663   ; 2=int / 4=single / 8=double (1)
                                   ; the reference's VALTYP (the same 2/4/8 code; = VALTYP_PUB)
 ; TKOVF: the tokeniser's crunch-time reject -- 0 = ok, else the ERR CODE (6 a float
-; literal, 25 body too long). dl_overflow stores it into ERRFLG unconditionally. The
+; literal, 25 body too long). dl_refused (basic/program.asm) raises it as it is. The
 ; width stays on the equ line: spread over a continuation, the width reader took a
 ; number from the middle of the prose.
 TKOVF           equ     $F7C5   ; tokeniser reject code, 0 = ok (1 B)

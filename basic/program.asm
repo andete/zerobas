@@ -55,22 +55,14 @@ dl_cmd:
                 ; NEW is not matched here: it is a statement, so a typed NEW is
                 ; crunched and executed like any other.
                 ; direct mode: crunch the whole line and execute it now
+                ; docs/spec-basic-direct-ctrl.md §3: the typed line runs as a line of its own
+                ; through the run loop, so GOTO, RETURN and NEXT work from it.
+                ld      (SAVSTK),sp
+                call    dl_direct
                 ld      hl,LINEBUF
                 ld      de,TOKBUF
                 call    tokenise
-                ld      a,(TKOVF)           ; float-literal crunch-time overflow (basic/
-                or      a                   ; float.asm) -> reject the whole line, own
-                jr      nz,dl_overflow      ; wording; never execute/store
-                                            ; DIRECTF is derived in rp_exec, which this
-                                            ; path always reaches before any statement runs
-                ld      (SAVSTK),sp
-                ; --- direct-mode control flow (docs/spec-basic-direct-ctrl.md §3) ---
-                ; The typed line runs as a line of its own through the run loop, so GOTO, RETURN and
-                ; NEXT work from it. CURLINE = dir_line is what makes it the direct line.
-                ld      hl,dir_line
-                ld      (CURLINE),hl
-                xor     a                   ; left at 1 by the last END or STOP
-                ld      (ENDFLAG),a
+                call    dl_refused          ; an error here ends the line before it starts
                 ld      hl,TOKBUF
                 jp      rp_exec             ; unwinds to the REPL at end of line
 dl_store:
@@ -84,14 +76,9 @@ dl_store:
                 sub     '0'
                 cp      10
                 jr      nc,dl_lnok
+                call    dl_direct
                 ld      a,2                 ; ERR 2
-                call    set_errflg
-                ld      hl,err_syntax       ; low-region string pool (arrays.asm)
-                jr      dl_ovf_report       ; reports and returns to the REPL. Like the
-                                            ; overflow arm this does not call raise_error:
-                                            ; the error happens at line ENTRY, and
-                                            ; raise_error's trap arm would jump INTO a
-                                            ; finished program on a mistyped line.
+                jp      raise_error
 dl_file:                                    ; a line of a text file, HL on its number: what is left
                 call    parse_lineno        ; of a number past 65529 begins the body
 dl_lnok:
@@ -103,10 +90,7 @@ dl_lnok:
                 ; `push hl` is required: HL is tokenise's source cursor.
                 ; Evidence: evidence/prgend_overrun.py.
                 push    hl                  ; tokenise's source cursor
-                ld      hl,dir_line         ; an error in storing the line is a typed line's:
-                ld      (CURLINE),hl        ; no line number, ERL 65535
-                ld      a,1
-                ld      (DIRECTF),a
+                call    dl_direct           ; an error in storing the line is a typed line's
                 ld      hl,(STKTOP)
                 ; The store must also leave the stack its reserve: the machine stack
                 ; descends from the pool's top, and growing the program pushes the
@@ -119,9 +103,7 @@ dl_lnok:
                 pop     hl
                 ld      de,TOKBUF
                 call    tokenise            ; crunch the remainder of the line
-                ld      a,(TKOVF)
-                or      a
-                jr      nz,dl_overflow_pop
+                call    dl_refused
                 pop     bc
                 ld      hl,TOKBUF
                 call    store_line          ; OOM raises and never returns here
@@ -137,39 +119,23 @@ dl_quiet:
                 ld      hl,PRMWANT
                 res     1,(hl)
                 ret
-dl_overflow_pop:
-                pop     bc                  ; balance the stack (line number now unused)
-dl_overflow:
-                ; TKOVF carries the reject reason and is itself the ERR code (6 float
-                ; literal overflow, 25 crunched body too long); both messages are
-                ; sub-ROM-hosted and the tenant picks the text off ERRFLG. Either way the
-                ; line is never executed or stored.
-                ;
-                ; This reports rather than calling raise_error: the error happens at
-                ; line ENTRY, and raise_error's trap arm does `ld sp,(SAVSTK)` + `jp
-                ; go_fresh` whenever a handler is armed -- from the REPL that would jump
-                ; INTO a finished program on a mistyped line. The reference cannot trap
-                ; it either. Both references read ERR 6 for the float-literal reject.
+; dl_direct -- what runs or fails from here is a typed line: no line number, ERL 65535.
+dl_direct:
+                ld      hl,dir_line         ; CURLINE = dir_line is what makes it one
+                ld      (CURLINE),hl
+                xor     a                   ; left at 1 by the last END or STOP
+                ld      (ENDFLAG),a
+                inc     a
+                ld      (DIRECTF),a
+                ret
+; dl_refused -- tokenise refused the line: TKOVF is the ERR code (6 a number too big, 25 the line too long).
+; An ordinary error: `ON ERROR GOTO` gets it, as on the VG-8020, and it ends a LOAD or MERGE.
+; Evidence: probes/basic/basic_probe_idioms.py (typed_*).
+dl_refused:
                 ld      a,(TKOVF)
-                call    set_errflg          ; the reject reason IS the ERR code
-                ld      hl,err_subhosted    ; ERR 6 -> em_overflow, 25 -> em_linebuf_overflow
-dl_ovf_report:
-                ; Shared tail of both line-entry errors (crunch reject and line number
-                ; out of range): ERL := 65535 on both references, the direct-mode sentinel that
-                ; record_error_line (interp.asm rel_direct) writes for a direct-mode
-                ; runtime error. ERRLIN only; `.` (DOT) is not written by a direct-mode
-                ; error.
-                ; DE rather than HL because HL is the message pointer, this tail's input.
-                ld      de,65535
-                ld      (ERRLIN),de
-                                            ; The line-number-out-of-range arm reaches
-                                            ; print_msg by `jr` to this label, never
-                                            ; naming print_msg, so a grep for callers of
-                                            ; print_msg does not list it. It passes
-                                            ; err_syntax, a resident low-region string,
-                                            ; so it does not reach pm_sub -- but it would
-                                            ; if err_syntax were ever migrated.
-                jp      print_msg           ; reports and returns to the REPL
+                or      a
+                ret     z
+                jp      raise_error
 ; --- dir_line: the virtual line a typed line executes under -----------------
 ; docs/spec-basic-direct-ctrl.md §3. Laid out exactly like a stored line's
 ; header -- [link:2][lineno:2] -- so the run loop needs no direct-mode special
@@ -637,9 +603,7 @@ pm_lp:          ld      a,(hl)
 ; range here. `pop hl` does not disturb the flags, so the CF tested below is still
 ; subrom_call's.
 ;
-; Callers: fre_abort_low (abort path, SP reset), ex_cont_no (`jp print_msg` at
-; statement level), dl_overflow (`jp print_msg` at line entry; its caller is `repl` or
-; mrg_storeline, the ASCII LOAD/MERGE reader in basic/files.asm). The push/pop fence
+; Its main caller is fre_abort_low (abort path, SP reset). The push/pop fence
 ; below makes BC, DE and IX survive, so a new caller need not re-derive that they
 ; tolerate the CALSLT clobber.
 pm_sub:         push    bc                  ; the fence: BC/DE/IX survive
@@ -725,25 +689,8 @@ ex_cont:
                 ld      hl,(CONTPTR)
                 jp      go_stmt
 ex_cont_no:
-                ; Inside a running program this is a real, trappable ERR 17, as on the VG-8020.
-                ld      a,(DIRECTF)         ; CONT inside a running program with
-                or      a                   ; nothing to continue is a real, trappable
-                ld      a,17                ; ERR 17 (`Can't CONTINUE in <line>` when
-                jp      z,raise_error       ; untrapped, which stops the run)
-                                            ; Evidence: evidence/contusr_run.out.
-                call    set_errflg          ; direct mode: ERR 17, can't continue
-                ld      a,$C9               ; "can't continue" landmark (distinct byte)
-                ld      (ERRMARK),a
-                ; Direct mode sets ERRFLG instead of raising: like dl_overflow's arm
-                ; in this file, the refusal comes from the editor/prompt, so it
-                ; reports and returns to the REPL; raise_error's trap branch would
-                ; jump into a finished program from the prompt. (A running program
-                ; took raise_error above.)
-                ld      hl,err_subhosted    ; em_cont, keyed on the ERRFLG store
-                                            ; above: that store is load-bearing for
-                                            ; the text too -- change the 17 and this
-                                            ; prints `Unprintable error`.
-                jr      print_msg           ; encoded body + emitted CRLF
+                ld      a,17                ; Can't CONTINUE, an ordinary error, typed or not
+                jp      raise_error         ; (as the VG-8020). Evidence: evidence/contusr_run.out.
 
 ; --- find_line_bc: locate a stored line by number ----------------------------
 ; in: BC = line number. out: CF set + HL = the line's link-field address if

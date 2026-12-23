@@ -432,14 +432,13 @@ tk_hex_acc:
                 push    hl                  ; DE = DE*radix + digit
                 ld      h,d
                 ld      l,e
-                ld      a,(TKRADIX)
-                add     hl,hl               ; *2  (both radices)
-                add     hl,hl               ; *4
-                add     hl,hl               ; *8
-                cp      8
-                jr      z,tk_hex_mac        ; octal stops at *8
-                add     hl,hl               ; *16 (hex)
-tk_hex_mac:
+                ld      a,(TKRADIX)         ; 8 or 16: three or four doublings
+tk_hex_dbl:
+                add     hl,hl
+                jr      c,tk_hex_ovf        ; past &HFFFF: the line is refused, `Overflow`
+                rrca
+                bit     0,a
+                jr      z,tk_hex_dbl
                 ld      e,c
                 ld      d,0
                 add     hl,de               ; + digit
@@ -447,6 +446,9 @@ tk_hex_mac:
                 pop     hl
                 inc     hl
                 jr      tk_hex_lp
+tk_hex_ovf:
+                pop     hl
+                jp      tkf_overflow        ; sub/tkfloat.asm
 tk_hex_done:
                 ld      b,d
                 ld      c,e                 ; BC = value

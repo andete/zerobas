@@ -38,7 +38,8 @@ disk. Both references do this ([the device names](../overview/devices.md)).
 ## Errors
 
 The open's errors (a missing file opened for input: "File not found", 53), raised through ERROR. A name with
-`?` or `*` is Bad file name (56) in every mode: BASIC's parse leaves both in FILNAM, and the open refuses them. Ours frees the
+`?` or `*` is Bad file name (56) in every mode: BASIC's parse leaves both in FILNAM, and the open refuses them. So
+it does a character that is not allowed in a name (`A+B`) and a blank before another character (`A B`). Ours frees the
 block first, as the references do.
 
 ## Our implementation
