@@ -239,5 +239,8 @@
         address in its four MSX1 variants, so one small ROM fits all four.
       🧭 **JOOST 2026-12-23**: "yes" to waiting with the C-BIOS decision until the cartridge bug and the disks that differ are done; and
         only for the MSX1 variants for now. Before it is shown: run it on the general, BR and JP variants too (only EU so far).
-      ➡️ **NEXT**: the rest of D-REALDISKPROGS (12 disks), then the other three variants. Then the result goes to Joost, who decides whether step 1 is ready for C-BIOS.
-        The prompt (step 2) is measured after that.
+      ✅ **ALL FOUR MSX1 VARIANTS OF C-BIOS, 2026-12-23**: 44 programs on EU, general, BR and JP, 176 runs, none differs, and the start screen
+        with a disk ROM. One ROM serves all four. On the Japanese one it started in SCREEN 0; now SCREEN 1 and 39 columns for SCREEN 0, as on the
+        CF-3300, chosen by C-BIOS's own country byte at `$002B`. 16,223 bytes, 161 free.
+        - The disks that differed (D-REALDISKPROGS) are explained: none is a fault of the BASIC.
+      ➡️ **NEXT**: Joost decides whether step 1 is ready for C-BIOS. The prompt (step 2) is measured after that.

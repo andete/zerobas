@@ -4,12 +4,13 @@
 """The small BASIC (tools/loader_rom.py) against the full one: the same programs, the same screens.
 `make loader-acceptance`.
 
-The small BASIC runs on the C-BIOS MSX1 image without a BASIC. Two sets:
+The small BASIC runs on the C-BIOS MSX1 image without a BASIC, in its four variants (EU, general, Brazil, Japan). Two sets:
 
   cart   a program in a BASIC cartridge, no disk ROM: variables, strings, arrays, flow, errors, screen, VDP(),
          STRIG(), INPUT$, machine code. A statement that is left out must give error 2.
   disk   files on a disk, with our disk ROM: AUTOEXEC.BAS, RUN "name", LOAD ,R, BLOAD in its forms, FILES, COPY, CALL.
 
+`start`: the start screen with a disk ROM, which is SCREEN 1 on a Japanese machine.
 And `hook`: no interrupt can come while the disk ROM's INIT has the timer hook half written, on either BASIC.
 
 Two differences are meant and allowed for: an error is a number instead of a text, and the small BASIC has no
@@ -265,7 +266,8 @@ TYPED = {"onstop": "".join(f"after time {t} {{{CTRL_STOP}}}\n" for t in (6, 7, 8
 
 
 # a program saved as text: no tokeniser, and no line to name
-ONLY_SMALL_DISK = {"text": ["ZB Disk BASIC 1.0", "Error 2", "color  auto   goto   list   run"]}
+KEYS_40, KEYS_32 = "color  auto   goto   list   run", "color auto  goto  list  run"
+ONLY_SMALL_DISK = {"text": ["ZB Disk BASIC 1.0", "Error 2", KEYS_40]}
 
 
 def bas(*lines):
@@ -315,21 +317,31 @@ TEXTS = {"NEXT without FOR": 1, "Syntax error": 2, "RETURN without GOSUB": 3, "O
          "Subscript out of range": 9, "Division by zero": 11, "Type mismatch": 13, "Out of string space": 14}
 
 
+# C-BIOS's other MSX1 variants, by the ending of the machine's name: the general one, Brazil and Japan
+VARIANTS = {"GEN": "", "BR": "_BR", "JP": "_JP"}
+
+
 def install(tmp):
-    """The four machines in `tmp`, from the ones `make machines` installed."""
+    """The machines in `tmp`, from the ones `make machines` installed. The small ROM is the same in each variant of C-BIOS;
+    only the main ROM below $4000 is the variant's own."""
     share = os.path.join(tmp, "machines")
     os.makedirs(share)
-    small = os.path.join(REPO, "build", "loader-c-bios.rom")
+    rom = open(os.path.join(REPO, "build", "loader-c-bios.rom"), "rb").read()
     for name, base in (("SMALL", "zerobas_CBIOS_MSX1_EU"), ("SMALLD", "zerobas_CBIOS_MSX1_EU_DISK"),
+                       *((k + n, f"zerobas_CBIOS_MSX1{v}{d}") for n, v in VARIANTS.items()
+                         for k, d in (("SMALL_", ""), ("SMALLD_", "_DISK"))),
                        ("FULL", "zerobas_MSX1_EU"), ("FULLD", "zerobas_MSX1_EU_DISK")):
         path = omsx_preflight.machine_xml(base)
         if not path:
             sys.exit(f"INSTRUMENT FAULT: no machine {base}: `make machines` first")
         text = open(path).read()
         if name.startswith("SMALL"):
-            text, n = re.subn(r"<filename>[^<]*cbios_main_msx1_eu\.rom", f"<filename>{small}", text)
-            if n != 1:
+            main = re.findall(r"<filename>([^<]*cbios_main_msx1\w*\.rom)", text)
+            if len(main) != 1:
                 sys.exit(f"INSTRUMENT FAULT: {base} has no C-BIOS main ROM to replace")
+            small = os.path.join(tmp, name + ".rom")
+            open(small, "wb").write(open(main[0], "rb").read()[:0x4000] + rom[0x4000:])
+            text = text.replace(main[0], small)
         open(os.path.join(share, name + ".xml"), "w").write(text)
 
 
@@ -339,8 +351,10 @@ def screen(tmp, name, machine, media, secs):
         f.write(f"""set renderer none; set sound_driver null; set throttle off; set power on
 proc bye {{}} {{
   set o ""
-  for {{set i 0}} {{$i<960}} {{incr i}} {{ append o [format %02X [debug read VRAM $i]] }}
-  puts stderr "SCR $o"
+  set wide [expr {{[peek 0xFCAF] == 1 ? 32 : 40}}]
+  set from [expr {{$wide == 32 ? 0x1800 : 0}}]
+  for {{set i 0}} {{$i<24*$wide}} {{incr i}} {{ append o [format %02X [debug read VRAM [expr {{$from+$i}}]]] }}
+  puts stderr "SCR $wide $o"
   exit
 }}
 after time {secs} bye
@@ -348,11 +362,11 @@ after time {secs} bye
 """)
     r = subprocess.run(omsx_preflight.guarded(["openmsx", "-machine", machine, *media, "-script", script]),
                        capture_output=True, text=True, timeout=100, env=dict(os.environ, OPENMSX_USER_DATA=tmp))
-    m = re.search(r"SCR (\w+)", r.stderr + r.stdout)
+    m = re.search(r"SCR (\d+) (\w+)", r.stderr + r.stdout)
     if not m:
         return ["<NO READING> " + (r.stderr + r.stdout)[-200:]]
-    b = bytes.fromhex(m[1])
-    rows = ["".join(chr(c) if 32 <= c < 127 else " " for c in b[i:i + 40]).strip() for i in range(0, 960, 40)]
+    wide, b = int(m[1]), bytes.fromhex(m[2])
+    rows = ["".join(chr(c) if 32 <= c < 127 else " " for c in b[i:i + wide]).strip() for i in range(0, len(b), wide)]
     return [t for t in rows if t]
 
 
@@ -372,6 +386,22 @@ after time 8 {puts stderr "HOOK $all $open"; exit}
     return int(m[2]) if m and int(m[1]) else None
 
 
+# The start screen with a disk ROM: SCRMOD, LINLEN and LINL40 of the CF-3300 (Japan) and the VG-8020
+START = {"_JP": "1 29 39", "": "0 37 37"}
+
+
+def start_screen(tmp, machine):
+    script = os.path.join(tmp, f"start_{machine}.tcl")
+    with open(script, "w") as f:
+        f.write("""set renderer none; set sound_driver null; set throttle off; set power on
+after time 12 {puts stderr "START [peek 0xFCAF] [peek 0xF3B0] [peek 0xF3AE]"; exit}
+""")
+    r = subprocess.run(omsx_preflight.guarded(["openmsx", "-machine", machine, "-script", script]),
+                       capture_output=True, text=True, timeout=100, env=dict(os.environ, OPENMSX_USER_DATA=tmp))
+    m = re.search(r"START (\d+ \d+ \d+)", r.stderr + r.stdout)
+    return m[1] if m else None
+
+
 def alike(rows):
     """The full BASIC's screen as the small one would show it."""
     for text, n in TEXTS.items():
@@ -386,42 +416,53 @@ def main() -> int:
     # openMSX is started with this folder as its own, and the check of the machines reads the same variable
     os.environ["OPENMSX_USER_DATA"] = tmp
     jobs = {}
-    with concurrent.futures.ThreadPoolExecutor(4) as pool:
+    kinds = ("", *("_" + v for v in VARIANTS))
+    with concurrent.futures.ThreadPoolExecutor(6) as pool:
         for n, prog in [*PROGS.items(), *((n, p) for n, (p, _) in ONLY_SMALL.items())]:
             if only and n not in only:
                 continue
             rom = os.path.join(tmp, n + ".rom")
             cartridge(rom, [(10 * i + 10, t) for i, t in enumerate(prog)])
-            for m in ("SMALL",) if n in ONLY_SMALL else ("SMALL", "FULL"):
+            for m in [*("SMALL" + k for k in kinds), *(["FULL"] if n not in ONLY_SMALL else [])]:
                 jobs["cart", n, m] = pool.submit(screen, tmp, n, m, ["-carta", rom], 12)
         for n, files in DISKS.items():
             if only and n not in only:
                 continue
-            for m in ("SMALLD",) if n in ONLY_SMALL_DISK else ("SMALLD", "FULLD"):
+            for m in [*("SMALLD" + k for k in kinds), *(["FULLD"] if n not in ONLY_SMALL_DISK else [])]:
                 d = os.path.join(tmp, f"{n}_{m}")
                 os.makedirs(d)
                 for f, data in files.items():
                     open(os.path.join(d, f), "wb").write(data)
                 jobs["disk", n, m] = pool.submit(screen, tmp, "d" + n, m, ["-diska", d], 45 if n == "copybig" else 16)
-        hooks = {m: pool.submit(hook_open, tmp, m) for m in ("SMALLD", "FULLD")} if not only or "hook" in only else {}
+        hooks = {m: pool.submit(hook_open, tmp, m) for m in (*("SMALLD" + k for k in kinds), "FULLD")} if not only or "hook" in only else {}
+        starts = {k: pool.submit(start_screen, tmp, "SMALLD" + k) for k in kinds} if not only or "start" in only else {}
     bad = 0
+    for k, job in starts.items():
+        n, want = job.result(), START.get(k, START[""])
+        bad += n != want
+        print(f"start screen {k[1:] or 'EU':3} {'SAME' if n == want else 'DIFFERS'} SCRMOD, LINLEN, LINL40: {n}, the reference {want}")
     for m, job in hooks.items():
         n = job.result()
         bad += n != 0
-        print(f"boot hook {m:6} {'SAME' if n == 0 else 'DIFFERS'} writes to a live timer hook with interrupts on: {n}")
+        print(f"boot hook {m:10} {'SAME' if n == 0 else 'DIFFERS'} writes to a live timer hook with interrupts on: {n}")
     for (kind, n, m), job in jobs.items():
         if not m.startswith("SMALL"):
             continue
         got = job.result()
-        want = ONLY_SMALL[n][1] if n in ONLY_SMALL else ONLY_SMALL_DISK[n] if n in ONLY_SMALL_DISK else alike(jobs[kind, n, m.replace("SMALL", "FULL")].result())
+        want = ONLY_SMALL[n][1] if n in ONLY_SMALL else ONLY_SMALL_DISK[n] if n in ONLY_SMALL_DISK else alike(jobs[kind, n, "FULLD" if kind == "disk" else "FULL"].result())
+        if m.endswith("_JP") and n in ONLY_SMALL_DISK:      # it stays in the start screen: the CF-3300's key line there
+            want = [KEYS_32 if t == KEYS_40 else t for t in want]
         same = got == want and bool(got) and not got[0].startswith("<NO")
         bad += not same
-        print(f"{kind} {n:7} {'SAME' if same else 'DIFFERS'} {got if same else ''}")
+        variant = m.partition("_")[2] or "EU"
+        if variant == "EU" or not same:
+            print(f"{kind} {n:7} {variant:3} {'SAME' if same else 'DIFFERS'} {got if same else ''}")
         if not same:
             print(f"     small {got}\n     full  {want}")
-    print(f"loader gate: {'PASS' if not bad else 'FAIL'} ({len([j for j in jobs if j[2].startswith('SMALL')])} programs, "
-          f"{bad} differ)")
-    return 1 if bad or not (jobs or hooks) else 0
+    runs = [j for j in jobs if j[2].startswith("SMALL")]
+    print(f"loader gate: {'PASS' if not bad else 'FAIL'} ({len(runs) // len(kinds)} programs on {len(kinds)} variants of C-BIOS, "
+          f"{len(runs)} runs, {bad} differ)")
+    return 1 if bad or not (jobs or hooks or starts) else 0
 
 
 if __name__ == "__main__":

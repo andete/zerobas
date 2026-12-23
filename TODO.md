@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (163)
+## Open (161)
 
 ### TIER 1 (14)
 
@@ -25,14 +25,13 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-KWSPEC — Elephant / goldfish spec pages for the BASIC keywords** -> [D-KWSPEC](todo/open/D-KWSPEC.md) <!-- item:open/D-KWSPEC -->
 - [ ] **D-CARTSCAN — A cartridge that starts at $8000 never starts, and SLTATR stays empty** -> [D-CARTSCAN](todo/open/D-CARTSCAN.md) <!-- item:open/D-CARTSCAN -->
 
-### TIER 2 (8)
+### TIER 2 (7)
 
 - [ ] **D-TESTSTRATEGY — Formalise the test strategy at a high level, then optimise the whole test system** -> [D-TESTSTRATEGY](todo/open/D-TESTSTRATEGY.md) <!-- item:open/D-TESTSTRATEGY -->
 - [ ] **D-SPACETOOL — Z80 space tooling over pasmo: the placer, then one space scout over every image** -> [D-SPACETOOL](todo/open/D-SPACETOOL.md) <!-- item:open/D-SPACETOOL -->
 - [ ] **D-RTYCNTERR — Under MS-BASIC the disk ROM keeps its disk-error code in $FC9A (RTYCNT)** -> [D-RTYCNTERR](todo/open/D-RTYCNTERR.md) <!-- item:open/D-RTYCNTERR -->
 - [ ] **D-CBIOSTURBOR — A turbo R C-BIOS machine to stage the turbo R BIOS calls on** -> [D-CBIOSTURBOR](todo/open/D-CBIOSTURBOR.md) <!-- item:open/D-CBIOSTURBOR -->
 - [ ] **D-LOADERBASIC — Study: a small BASIC inside C-BIOS's own main ROM, grown in steps from there** -> [D-LOADERBASIC](todo/open/D-LOADERBASIC.md) <!-- item:open/D-LOADERBASIC -->
-- [ ] **D-REALDISKPROGS — Programs that go further on MS-BASIC than on ours, both with a real disk ROM** -> [D-REALDISKPROGS](todo/open/D-REALDISKPROGS.md) <!-- item:open/D-REALDISKPROGS -->
 - [ ] **D-COPYDRIVE — `COPY "A.TXT" TO "B:"`, a drive without a name, is Bad file name with our disk ROM** -> [D-COPYDRIVE](todo/open/D-COPYDRIVE.md) <!-- item:open/D-COPYDRIVE -->
 - [ ] **D-CBIOSVIDEO — Split C-BIOS's video.asm into a main-ROM, a sub-ROM and a small shared file** -> [D-CBIOSVIDEO](todo/open/D-CBIOSVIDEO.md) <!-- item:open/D-CBIOSVIDEO -->
 
@@ -42,9 +41,8 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-CHGMOD4PAGE — CHGMOD 4 leaves DPPAGE as it was; the MSX2 machines set it to 0** -> [D-CHGMOD4PAGE](todo/open/D-CHGMOD4PAGE.md) <!-- item:open/D-CHGMOD4PAGE -->
 - [ ] **D-DOSSHAREISR — Could zerobas-dos use the disk ROM's $0038 handler instead of its own?** -> [D-DOSSHAREISR](todo/open/D-DOSSHAREISR.md) <!-- item:open/D-DOSSHAREISR -->
 
-### TIER 4 (9)
+### TIER 4 (8)
 
-- [ ] **D-CURSORCALLS — C-BIOS's form of the graphics-cursor calls is smaller than ours** -> [D-CURSORCALLS](todo/open/D-CURSORCALLS.md) <!-- item:open/D-CURSORCALLS -->
 - [ ] **Compare RAM usage against the reference, cell by cell, over the whole RAM map** -> [X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE](todo/open/X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE.md) <!-- item:open/X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE -->
 - [ ] **D-BOOTCELLS — After power-on, FRETOP and about 20 more system cells differ from the VG-8020's** -> [D-BOOTCELLS](todo/open/D-BOOTCELLS.md) <!-- item:open/D-BOOTCELLS -->
 - [ ] **D-OWNCELLS — zerobas keeps some of its state in bytes MSX1 leaves undefined; references read 0** -> [D-OWNCELLS](todo/open/D-OWNCELLS.md) <!-- item:open/D-OWNCELLS -->
@@ -201,8 +199,10 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (284)
+## Done (286)
 
+- [x] **D-REALDISKPROGS — Programs that go further on MS-BASIC than on ours, both with a real disk ROM** -> [D-REALDISKPROGS](todo/done/D-REALDISKPROGS.md) <!-- item:done/D-REALDISKPROGS -->
+- [x] **D-CURSORCALLS — C-BIOS's form of the graphics-cursor calls is smaller than ours** -> [D-CURSORCALLS](todo/done/D-CURSORCALLS.md) <!-- item:done/D-CURSORCALLS -->
 - [x] **D-SETMODEPAGE — SETTXT, SETT32, SETGRP and SETMLT use page 0; the MSX2 machines use DPPAGE** -> [D-SETMODEPAGE](todo/done/D-SETMODEPAGE.md) <!-- item:done/D-SETMODEPAGE -->
 - [x] **D-DISKROMENTRIES — The small BASIC lacks addresses a real disk ROM calls** -> [D-DISKROMENTRIES](todo/done/D-DISKROMENTRIES.md) <!-- item:done/D-DISKROMENTRIES -->
 - [x] **D-PLAYLONGTIME — A ring-filling PLAY returns 14-15 jiffies earlier than on the VG-8020** -> [D-PLAYLONGTIME](todo/done/D-PLAYLONGTIME.md) <!-- item:done/D-PLAYLONGTIME -->

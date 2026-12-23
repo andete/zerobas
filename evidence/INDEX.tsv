@@ -4542,8 +4542,8 @@ evidence/savetail_knives.py	417c5427fbb9				n/a
 evidence/savetrap_after.out	8ab05e190210				unknown	
 evidence/savetrap_probe.py	8ab05e190210				n/a	
 evidence/savetrap_run.out	8ab05e190210				unknown	
-evidence/sc10scan_probe.out		evidence/sc10scan_probe.py			stated	file
-evidence/sc10scan_probe.py					n/a	
+evidence/sc10scan_probe.out	33b78f7d9070	evidence/sc10scan_probe.py			stated	file
+evidence/sc10scan_probe.py	33b78f7d9070				n/a	
 evidence/scr1prompt_probe.py	598c51f0878b				n/a	
 evidence/scr3sweep_probe.py	6fcdeb78bb56				n/a	
 evidence/scr3sweep_run.out	6fcdeb78bb56				unknown	

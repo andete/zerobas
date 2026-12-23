@@ -19,6 +19,10 @@ sub_first:
                 out     ($A0),a
                 ld      a,$8B
                 out     ($A1),a
+                call    is_japan
+                ret     nz
+                ld      a,39                ; SCREEN 0's columns on a Japanese machine; boot_wa has set 37
+                ld      (LINL40),a
                 ret
 
 ; the stack from STKTOP, a cartridge's program, then the disk ROM's start-up line
@@ -227,6 +231,18 @@ ms_open0:
                 pop     de
                 ret
 
+; --- The start: C-BIOS's four MSX1 variants use this one ROM --------------------------
+; Z-flag: a Japanese main ROM (the low half of $002B, the character set, is 0). Clobbers A.
+is_japan:
+                ld      a,($002B)
+                and     $0F
+                ret
+; A Japanese machine starts in SCREEN 1, the others in SCREEN 0, as the CF-3300 and the VG-8020.
+start_screen:
+                call    is_japan
+                jp      z,INIT32
+                jp      INITXT
+
 ; --- MS-BASIC's fixed addresses that a disk ROM or a game enters ------------------------
 at_406F:        jp      zb_error            ; ERROR
 at_409B:        jp      repl                ; READYR
@@ -278,5 +294,5 @@ at_739A:        xor     a                   ; a disk ROM returns here to run wha
                 call    ms_linker
                 jp      run_prog_top
 at_73AC:        jp      $739E               ; RUN
-at_7D2F:        dw      INITXT              ; the start-up screen
+at_7D2F:        dw      start_screen        ; the start-up screen
                 jp      init_ceil           ; $7D31: the version line
