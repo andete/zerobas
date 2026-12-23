@@ -5,7 +5,8 @@
 ;
 ; loader/pieces.asm -- the routines the small BASIC has instead of the full one's.
 ; tools/loader_rom.py takes every other routine from basic/ and sub/. A label here
-; replaces the routine of that name; a new name is added when something calls it.
+; replaces the routine of that name. A piece goes into the ROM when something uses it; an empty
+; line ends a piece.
 
 ; --- start-up: one ROM, so there is no second one to look for -----------------
 ; SCNCNT := 1 has the keyboard answer from here on; the envelope speed is the BIOS's.
@@ -80,7 +81,44 @@ sh_go:
                 or      a
                 ret
 
-; a BIOS call by address, as the second ROM's routines make it
+; a routine of the second ROM, its address in IX. Out: CF=0, "there is a second ROM"
+subrom_call:
+                call    p1cb
+                or      a
+                ret
+
+deffn_subcall:
+                ld      ix,deffn_tenant
+                jr      subrom_call
+
+; SIN, COS, TAN, ATN, RND: in A = the token
+evmc_total:
+                ld      hl,mt_table
+mt_next:
+                cp      (hl)
+                inc     hl
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)
+                inc     hl
+                jr      nz,mt_next
+                push    de
+                call    evmc_prologue
+                pop     hl
+                jp      evmc_dispatch
+mt_table:
+                db      ATN_TOKEN
+                dw      SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_ATN
+                db      SIN_TOKEN
+                dw      SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_SIN
+                db      COS_TOKEN
+                dw      SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_COS
+                db      TAN_TOKEN
+                dw      SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_TAN
+                db      RND_TOKEN
+                dw      SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_RND
+
+; a call by the address in IX
 p1cb:
                 jp      (ix)
 

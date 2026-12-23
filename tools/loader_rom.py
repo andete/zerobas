@@ -10,6 +10,7 @@ named in a table or fallen into is taken along, except the entry points in LEFT_
   - A call from one of the two ROMs to the other becomes a direct call.
   - A routine in loader/pieces.asm replaces the one of the same name.
   - A routine that is only a jump disappears, `call X / ret` is `jp X`, and a jump to the next line goes.
+  - The number of a routine in the second ROM becomes its address.
   - The labels at_XXXX in loader/pieces.asm go to that address; small routines fill the gap before it.
   - A test in the sources that a table must stay within a 256-byte page is made again on the result.
 
@@ -193,10 +194,11 @@ class Rom:
 
 
 def pieces(path):
-    """loader/pieces.asm: (its lines, {address: lines}, its labels)."""
-    lines, fixed, names, at = [], {}, set(), None
+    """loader/pieces.asm: (its pieces, which an empty line separates; {address: lines}; {label: its piece})."""
+    parts, fixed, names, at, new = [], {}, {}, None, True
     for ln in open(path):
         t = code_of(ln).strip()
+        new = new or not ln.strip()
         m = LABEL.match(t)
         if m:
             if m[1].startswith("at_"):
@@ -204,12 +206,15 @@ def pieces(path):
                 fixed[at] = [m[1] + ":"]
             else:
                 at = None
-                lines.append(m[1] + ":")
-                names.add(m[1])
+                if new:
+                    parts.append([])
+                    new = False
+                parts[-1].append(m[1] + ":")
+                names[m[1]] = len(parts) - 1
             t = m[2]
         if t:
-            (lines if at is None else fixed[at]).append(IND + t)
-    return lines, fixed, names
+            (parts[-1] if at is None else fixed[at]).append(IND + t)
+    return parts, fixed, names
 
 
 # --- choosing and joining --------------------------------------------------------------------------------
@@ -250,10 +255,13 @@ class Loader:
 
     def want(self, k, x):
         """The label of a routine; it is taken along, unless it is left out."""
-        if x in self.own_names:
-            return x
         if x in LEFT_OUT:
             self.left.add(x)
+            return x
+        if x in self.own_names:
+            if ("own", self.own_names[x]) not in self.done:
+                self.done["own", self.own_names[x]] = None
+                self.todo.append(("own", self.own_names[x]))
             return x
         m, s = self.rom["m"].body, self.rom["s"].body
         if k == "m" and x in m and x in s and any("SUBROM_IDX_" in ln for ln in m[x]):
@@ -300,6 +308,7 @@ class Loader:
         fail(f"unknown name {x}")
 
     def names(self, k, text):
+        text = re.sub(r"SUBROM_ENTRY_BASE_P\d ?\+ ?3\*SUBROM_IDX_(\w+)", lambda m: self.tenant[m[1]], text)
         parts = re.split(r"(\"[^\"]*\"|(?<![fF])'[^']*')", text)
         return "".join(p if i % 2 else IDENT.sub(
             lambda m: m[0] if m[1].lower() in NOT_NAMES else self.name(k, m[1]), p) for i, p in enumerate(parts))
@@ -361,11 +370,11 @@ class Loader:
     def build(self):
         """The whole ROM's lines, the lines for fixed addresses, and the page tests."""
         self.want("m", "init")
-        own = [ln if LABEL.match(ln) else IND + self.names("m", ln.strip()) for ln in self.own]
         fixed = {a: [v[0]] + [IND + self.names("m", ln.strip()) for ln in v[1:]] for a, v in self.fixed.items()}
         while self.todo:
             k, x = self.todo.pop()
-            self.done[k, x] = self.routine(k, x)
+            self.done[k, x] = self.routine(k, x) if k != "own" else [
+                ln if is_label(ln) else IND + self.names("m", ln.strip()) for ln in self.own[x]]
         out, guards = [], []
         for k in "ms":
             for x in self.rom[k].order:
@@ -378,7 +387,9 @@ class Loader:
             j = next(n for n in range(i + 1, len(out)) if is_label(out[n]))
             fixed[TABLES[t]] = out[i:j]
             del out[i:j]
-        return out + own, fixed, guards
+        for i in range(len(self.own)):
+            out += self.done.get(("own", i), [])
+        return out, fixed, guards
 
 
 # --- making it smaller -----------------------------------------------------------------------------------
@@ -391,7 +402,7 @@ def leaves(ln):
     return bool(re.match(r"\s+(ret|reti|retn|j[pr]\s+[^,]+)$", ln))
 
 
-def shorten(out, fixed, guards):
+def shorten(out, fixed, guards, consts):
     """Until nothing changes: labels of a lone jump become its target, `call X / ret` is `jp X`, and a jump
     to the next line goes."""
     moved = {}
@@ -440,7 +451,7 @@ def shorten(out, fixed, guards):
             falls = not leaves(ln) and not DATA.match(ln.strip())
         out = new
     return (out, {a: [ln if is_label(ln) else rename(ln) for ln in v] for a, v in fixed.items()},
-            [(final(x), rename(" " + g)) for x, g in guards])
+            [(final(x), rename(" " + g)) for x, g in guards], {n: rename(" " + v) for n, v in consts.items()})
 
 
 # --- placing and assembling --------------------------------------------------------------------------------
@@ -525,10 +536,10 @@ def main():
         if not os.path.exists(need):
             fail(f"{need} is missing: `make machines` first")
     job = Loader()
-    body, fixed, guards = shorten(*job.build())
+    body, fixed, guards, consts = shorten(*job.build(), job.consts)
     tail = ["left_out:"] + [f"{x}: equ left_out" for x in sorted(job.left)] + [f"{IND}jp stmt_error", "LOADER_END:"]
     have = {ln[:-1] for ln in body + tail if is_label(ln)}
-    tail += [f"{n}: equ {v}" for n, v in sorted(job.consts.items()) if n not in have]
+    tail += [f"{n}: equ {v}" for n, v in sorted(consts.items()) if n not in have]
     asm = Assembler("build/loader", tail)
     body, sym, lost = place(body, fixed, asm, {x for x, _ in guards})
     for x, g in guards:

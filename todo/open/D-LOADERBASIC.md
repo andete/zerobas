@@ -185,6 +185,6 @@
         `LOAD` and `BLOAD` work from disk. Gate: `make loader-acceptance`, 29 programs (18 in a cartridge, 9 on disk, 2 that must give
         error 2) against the full BASIC.
       📏 What fits in the rest, 2026-12-23 ([`loaderbasic_rom.md`](../../evidence/loaderbasic_rom.md)): `TIME=`, `SOUND`, `STRIG()`, `SPC`, `TAB`, `VARPTR`, `VDP()`, `INSTR` and the
-        number conversions add about 623 B together. `INPUT` takes more than 2 KB. No row is slower than on the full BASIC.
+        number conversions add 586 B together. Too large beside them: the maths functions 2,481 B with `^`, `DEF FN` 991 B, `INPUT` 2,275 B,
+        `PLAY` 2,471 B. No row is slower than on the full BASIC.
       ➡️ **NEXT**: Joost's word on that list, or on where the disk collection is, so that the set can be counted instead of assumed.
-        Meanwhile: a figure for `DEF FN`, `^` and the maths functions, whose calls to the second ROM the tool does not know yet.

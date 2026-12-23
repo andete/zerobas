@@ -71,7 +71,20 @@ What the ROM grows by when one more entry point is let in (made with the same to
 | `VARPTR` | 88 |
 | `VDP()`, reading | 89 |
 | `INSTR` | 246 |
-| together, added up | 623 |
+| all of these together | 586 |
 
-`INPUT` takes more than 2 KB. For `PLAY`, `ERASE`, `DEF FN`, `^`, `SQR`, `LOG` and `EXP` there is no figure yet: the tool does not know
-the way they call the second ROM.
+These are larger:
+
+| | bytes |
+|---|---|
+| `SQR` | 355 |
+| `EXP` | 638 |
+| `LOG` | 705 |
+| `DEF FN` and `FN` | 991 |
+| `SIN`, `COS`, `TAN`, `ATN`, `RND` | 1,149 |
+| `^` | 1,274 |
+| all the maths functions and `^` | 2,481 |
+| `INPUT` | 2,275 |
+| `PLAY` | 2,471 |
+
+`OPEN` and `FRE` have no figure yet.
