@@ -27,43 +27,8 @@
 ; name to pdf_badname (ERR 56): RAISED resident; in the BLOAD tenant filed in
 ; BL_STAT, returning to the caller (see above). Clobbers A, B, C, DE, HL.
 parse_disk_fcb:
-                ; --- detect an optional drive letter "X:" -------------------
-                ; "A:" / "B:" (case-insensitive). Default drive = A when absent.
-                ; Look at name[0] and name[1]: a letter followed by ':' is a
-                ; drive spec; anything else is a bare filename on drive A.
-                xor     a                   ; D-FCBHDR: 0 = no drive typed (the default
-                ld      (DISK_FCB_DRV),a    ; drive) -- what the reference's FCB header
-                                            ; +4 reads; it was 1. Nothing else reads it:
-                                            ; the engines are single-drive.
-                ld      a,(hl)
-                call    bl_upcase
-                ld      c,a                 ; C = candidate drive letter (upper)
-                inc     hl
-                ld      a,(hl)              ; second char
-                cp      ':'
-                jr      nz,no_drive         ; not "X:" -> bare name, drive A
-                ; second char is ':' -> first char must be A or B
-                ld      a,c
-                cp      'A'
-                jr      z,drive_a
-                cp      'B'
-                jr      z,drive_b
-                jp      pdf_baddrive           ; "X:" with X not A/B -> ERR 62 (D-DRVNAME;
-                                               ; binds per build, like pdf_badname)
-drive_a:
-                ld      a,1
-                jr      set_drive
-drive_b:
-                ld      a,2
-set_drive:
-                ld      (DISK_FCB_DRV),a
-                inc     hl                  ; HL -> char after the ':'
-                jr      build_name
-no_drive:
-                dec     hl                  ; undo the second-char peek; HL = name[0]
-build_name:
-                ; HL -> first char of the bare filename (after any "X:").
-                ; --- convert to the 11-byte 8.3 field at DISK_FCB_NAME ------
+                call    pdf_drive
+pdf_name:
                 call    build_83_name       ; HL advanced to the closing quote
                 ret     nc
                 ; A malformed name is `Bad file name` (ERR 56), raised, not
@@ -78,3 +43,25 @@ build_name:
                 ; 56 in BL_STAT and returns, and main raises it. BLOAD's own
                 ; answer on the reference is unmeasured.
                 jp      pdf_badname
+; pdf_drive -- the drive of the name at HL. out: A = DISK_FCB_DRV = 0 when none is typed (the default drive, the
+; FCB's own code for it), 1 = A:, 2 = B:, Z = none typed; HL = the name behind it.
+; Another character before the `:` is Bad drive name.
+pdf_drive:
+                inc     hl
+                ld      a,(hl)
+                dec     hl
+                cp      ':'
+                ld      a,0
+                jr      nz,pdf_set
+                ld      a,(hl)
+                and     $DF                 ; upper case
+                sub     'A'
+                cp      2
+                jp      nc,pdf_baddrive
+                inc     a
+                inc     hl
+                inc     hl
+pdf_set:
+                ld      (DISK_FCB_DRV),a
+                or      a
+                ret

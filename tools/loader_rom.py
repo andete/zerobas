@@ -10,6 +10,8 @@ named in a table or fallen into is taken along, except the entry points in LEFT_
   - A call from one of the two ROMs to the other becomes a direct call.
   - A routine in loader/pieces.asm replaces the one of the same name.
   - A routine that is only a jump disappears, `call X / ret` is `jp X`, and a jump to the next line goes.
+  - `ld a,<error> / jp raise_error` is there once for each error.
+  - Code behind a jump without a label of its own is left out: only its address counts, in the full ROM.
   - The number of a routine in the second ROM becomes its address.
   - The labels at_XXXX in loader/pieces.asm go to that address; small routines fill the gap before it.
   - A test in the sources that a table must stay within a 256-byte page is made again on the result.
@@ -319,6 +321,8 @@ class Loader:
                     break
             else:
                 fail(f"{x}: {' / '.join(run)} is not there to take out")
+        # what stands behind a jump without a label is there for its address in the full ROM only
+        src = src[:next((n + 1 for n, ln in enumerate(src) if leaves(" " + ln)), len(src))]
         ends, out, i = self.ends(src), [], 0
         while i < len(src):
             ln, nx = src[i], src[i + 1] if i + 1 < len(src) else ""
@@ -366,6 +370,10 @@ class Loader:
     def build(self):
         """The whole ROM's lines, the lines for fixed addresses, and the page tests."""
         self.want("m", "init")
+        for piece in self.own:
+            for a, b in zip(piece, piece[1:]):
+                if leaves(IND + a.strip()) and not is_label(b) and not DATA.match(b.strip()):
+                    fail(f"loader/pieces.asm: nothing reaches `{b.strip()}` (a label ends a block for a fixed address)")
         fixed = {a: [v[0]] + [IND + self.names("m", ln.strip()) for ln in v[1:]] for a, v in self.fixed.items()}
         while self.todo:
             k, x = self.todo.pop()
@@ -398,6 +406,25 @@ def leaves(ln):
     return bool(re.match(r"\s+(ret|reti|retn|j[pr]\s+[^,]+)$", ln))
 
 
+def one_raise(out):
+    """`ld a,<error> / jp raise_error` once for each error; the others jump to it. A pair behind a `db` stays: the
+    byte can be an opcode that steps over the `ld`."""
+    def error(i):
+        m = re.match(r"\s+ld\s+a,\s*(\w+)$", out[i]) if i + 1 < len(out) else None
+        return m[1] if m and re.match(r"\s+j[pr]\s+raise_error$", out[i + 1]) and not DATA.match(out[i - 1].strip()) else None
+    new, seen, i = [], set(), 0
+    while i < len(out):
+        e = error(i)
+        if e is None:
+            new.append(out[i])
+            i += 1
+            continue
+        new += [f"{IND}jp raise_{e}"] if e in seen else [f"raise_{e}:", out[i], out[i + 1]]
+        seen.add(e)
+        i += 2
+    return new
+
+
 def shorten(out, fixed, guards, consts):
     """Until nothing changes: labels of a lone jump become its target, `call X / ret` is `jp X`, and a jump
     to the next line goes."""
@@ -410,6 +437,7 @@ def shorten(out, fixed, guards, consts):
 
     def rename(ln):
         return ln if is_label(ln) else re.sub(r"\b[A-Za-z_]\w*\b", lambda m: final(m[0]), ln)
+    out = one_raise(out)
     before = None
     while before != out:
         before = out

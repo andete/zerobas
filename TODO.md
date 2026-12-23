@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (156)
+## Open (157)
 
 ### TIER 1 (13)
 
@@ -31,12 +31,13 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-RTYCNTERR — Under MS-BASIC the disk ROM keeps its disk-error code in $FC9A (RTYCNT)** -> [D-RTYCNTERR](todo/open/D-RTYCNTERR.md) <!-- item:open/D-RTYCNTERR -->
 - [ ] **D-CBIOSTURBOR — A turbo R C-BIOS machine to stage the turbo R BIOS calls on** -> [D-CBIOSTURBOR](todo/open/D-CBIOSTURBOR.md) <!-- item:open/D-CBIOSTURBOR -->
 - [ ] **D-LOADERBASIC — Study: a small BASIC inside C-BIOS's own main ROM, grown in steps from there** -> [D-LOADERBASIC](todo/open/D-LOADERBASIC.md) <!-- item:open/D-LOADERBASIC -->
-- [ ] **D-DISKROMENTRIES — The small BASIC lacks addresses a real disk ROM calls** -> [D-DISKROMENTRIES](todo/open/D-DISKROMENTRIES.md) <!-- item:open/D-DISKROMENTRIES -->
+- [ ] **D-REALDISKPROGS — Programs that go further on MS-BASIC than on ours, both with a real disk ROM** -> [D-REALDISKPROGS](todo/open/D-REALDISKPROGS.md) <!-- item:open/D-REALDISKPROGS -->
 - [ ] **D-COPYDRIVE — `COPY "A.TXT" TO "B:"`, a drive without a name, is Bad file name with our disk ROM** -> [D-COPYDRIVE](todo/open/D-COPYDRIVE.md) <!-- item:open/D-COPYDRIVE -->
 
-### TIER 3 (2)
+### TIER 3 (3)
 
 - [ ] **D-SETPAGNAMBAS — SETPAG in SCREEN 5-8 leaves bit 15 of NAMBAS out of VDP register 2** -> [D-SETPAGNAMBAS](todo/open/D-SETPAGNAMBAS.md) <!-- item:open/D-SETPAGNAMBAS -->
+- [ ] **D-CHGMOD4PAGE — CHGMOD 4 leaves DPPAGE as it was; the MSX2 machines set it to 0** -> [D-CHGMOD4PAGE](todo/open/D-CHGMOD4PAGE.md) <!-- item:open/D-CHGMOD4PAGE -->
 - [ ] **D-DOSSHAREISR — Could zerobas-dos use the disk ROM's $0038 handler instead of its own?** -> [D-DOSSHAREISR](todo/open/D-DOSSHAREISR.md) <!-- item:open/D-DOSSHAREISR -->
 
 ### TIER 4 (8)
@@ -194,8 +195,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (282)
+## Done (283)
 
+- [x] **D-DISKROMENTRIES — The small BASIC lacks addresses a real disk ROM calls** -> [D-DISKROMENTRIES](todo/done/D-DISKROMENTRIES.md) <!-- item:done/D-DISKROMENTRIES -->
 - [x] **D-PLAYLONGTIME — A ring-filling PLAY returns 14-15 jiffies earlier than on the VG-8020** -> [D-PLAYLONGTIME](todo/done/D-PLAYLONGTIME.md) <!-- item:done/D-PLAYLONGTIME -->
 - [x] **D-CHRGTRSKIP — CHRGTR skips only the space; the VG-8020's skips TAB and LF too, and F is $44 at 00** -> [D-CHRGTRSKIP](todo/done/D-CHRGTRSKIP.md) <!-- item:done/D-CHRGTRSKIP -->
 - [x] **D-GOSUBFRAME — GOSUB 65000 (missing line) pushes a return frame on zerobas, none on the VG-8020** -> [D-GOSUBFRAME](todo/done/D-GOSUBFRAME.md) <!-- item:done/D-GOSUBFRAME -->

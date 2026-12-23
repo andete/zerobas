@@ -1,0 +1,11 @@
+- [ ] **D-REALDISKPROGS — Programs that go further on MS-BASIC than on ours, both with a real disk ROM**
+      🎚️ TIER 2 — found on real disks; each is a program that stops or restarts.
+      🤖 **AUTONOMOUS** — each can be run on both sides and traced on ours.
+      Found 2026-12-23: 55 disks whose BASIC program runs, each for 45 seconds on the VG-8020 with an NMS 1200, on our full BASIC and on the small
+      one with the same disk ROM. About 12 end differently on the full BASIC:
+        - 2 give `Syntax error in 32896` after a program returns from machine code; MS-BASIC goes back to its prompt
+        - 1 restarts the machine; MS-BASIC gives `Illegal function call in 20`
+        - 1 (two disks) stands at the disk ROM's date question, so the machine started again; MS-BASIC is in the game
+        - 3 games stop in SCREEN 0 or 2 where MS-BASIC is in SCREEN 2 or 3; two of them run with our own disk ROM
+        - the rest stop at another line, or run where MS-BASIC stopped; not looked at
+      Leave out what the memory size or the missing sub-ROM explains.

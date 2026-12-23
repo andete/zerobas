@@ -1,4 +1,4 @@
-- [ ] **D-DISKROMENTRIES — The small BASIC lacks addresses a real disk ROM calls**
+- [x] **D-DISKROMENTRIES — The small BASIC lacks addresses a real disk ROM calls**
       🎚️ TIER 2 — with a real disk interface `BLOAD`, `COPY` and `FILES` do not work on the small BASIC.
       🤖 **AUTONOMOUS** — the addresses and what each takes and gives are measured; needs the entries in `loader/pieces.asm`, in very little room.
       Found 2026-12-23 by running the small BASIC's disk programs with other makers' disk ROMs in the place of ours (NMS 1200, CF-3300,
@@ -23,5 +23,5 @@
           address, which MS-BASIC has as NEWSTT. Ours had none for them, so the rest of the line was lost
         - `$739A` closes file 0 before it runs the program; it stayed marked open, and a disk ROM then refused a later COPY
         - `$6A0E` takes a drive without a name (`FILES "A:"`): FILNAM blank. E = 1 only with an extension; Z = no drive given
-      ➡️ **TO DO**, in the small BASIC, for BLOAD, FILES and COPY: `$4AFF`, `$6A0E`, `$6AFA`, `$6EF4`, `$6F0B`, `$7323`, `$7328`.
-        Test: `python3 probes/disk/realdisk_acceptance.py --small`.
+      ✅ **The small BASIC too (2026-12-23)**: `$4AFF`, `$6A0E`, `$6AFA`, `$6EF4`, `$6F0B`, `$7323`, `$7328`. The 13 disk programs give the
+        reference's screens with all five disk ROMs. 16,361 bytes, 23 free.

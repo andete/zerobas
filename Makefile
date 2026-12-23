@@ -3475,6 +3475,7 @@ loader-acceptance: $(LOADER_ROM)
 # The BASIC addresses a disk ROM calls, and the stack words it uses. Needs reference ROMs: local.
 realdisk-acceptance: $(LOADER_ROM)
 	python3 probes/disk/realdisk_acceptance.py $(ONLY)
+	python3 probes/disk/realdisk_acceptance.py --small
 
 # --- Does INPUT take an ARRAY ELEMENT target? (D-READVAR follow-up) -----------
 # D-READVAR deferred `READ A(1)` / `READ A$(1)` and said in as many words that

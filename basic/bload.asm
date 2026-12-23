@@ -30,7 +30,6 @@
 ; helpers under bl_-prefixed names so each side can bind them: resident these are
 ; zero-byte EQUs onto the real routines; in the tenant they bind to page-1-local
 ; clones (sub/bload.asm).
-bl_upcase       equ     upcase
 bl_load_error   equ     load_error
 
 ; bload_sub, the tenant wrapper bload_cont calls, sits at the end of basic/cload.asm.

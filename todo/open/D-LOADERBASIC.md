@@ -228,5 +228,11 @@
       ✅ **`FRE`, `ON STOP GOSUB`, `STOP ON`, 2026-12-23**: 16,291 B, 93 free. 493 B together, not the 262 first estimated: starting a trap's
         handler was not counted. All three disks go on to the line the full BASIC reaches. Gate: 44 programs.
       ✅ **ANOTHER DISK ROM, 2026-12-23**: programs start with five makers' disk ROMs; `BLOAD`, `COPY` and `FILES` do not work with them yet
-        (D-DISKROMENTRIES), so step 1 is not ready for a machine with a real disk interface.
-      ➡️ **NEXT**: D-DISKROMENTRIES. The result goes to Joost, who decides whether it is ready for C-BIOS. The prompt (step 2) is measured after that.
+        (D-DISKROMENTRIES).
+      ✅ **REAL DISK ROMS, COMPLETE (2026-12-23)**: both BASICs give the reference's screens with the disk ROMs of five machines, the
+        small one in 16,361 bytes, 23 free. The seven entries cost 122 bytes; 127 came back by sharing: one drive-letter parse, one
+        way to open file 0, each error number raised in one place, and no code that is only there for an address in the full ROM.
+      ✅ **THE COLLECTION WITH A REAL DISK ROM, 2026-12-23**: of the same 55 disks about 40 reach the same place on MS-BASIC, the full BASIC and
+        the small one. About 12 differ between MS-BASIC and the full BASIC already (D-REALDISKPROGS).
+      ➡️ **NEXT**: D-REALDISKPROGS. The result so far goes to Joost, who decides whether step 1 is ready for C-BIOS.
+        The prompt (step 2) is measured after that.

@@ -743,10 +743,9 @@ msf_back:
                 pop     hl                  ; slot 2
                 call    ms_filnam
                 ld      a,(DISK_FCB_NAME+8)
-                sub     ' '
-                jr      z,msf_noext
-                ld      a,1
-msf_noext:
+                cp      ' '+1
+                sbc     a,a
+                inc     a
                 ld      e,a
                 ld      hl,(FN_RESUME)
                 ld      a,(DISK_FCB_DRV)

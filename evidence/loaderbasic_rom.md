@@ -28,7 +28,8 @@ full BASIC. Until now its size was computed from routine lengths; this is an ass
 | with seven more words | 15,727 |
 | with the addresses games enter | 15,798 |
 | with `FRE`, `ON STOP GOSUB` and `STOP ON` | 16,291 |
-| now, with what a real disk ROM needs for LOAD and RUN | 16,309 |
+| with what a real disk ROM needs for LOAD and RUN | 16,309 |
+| now, with what a real disk ROM needs for every disk statement | 16,361 |
 | room at $4000 | 16,384 |
 
 The computed figure missed 778 B: start-up code, joints and the sprite size of `SCREEN`. The hand-written pieces and the direct calls
@@ -45,8 +46,8 @@ The machine is the C-BIOS MSX1 image without BASIC, with this ROM in the empty 1
 - 13 of 13 disks give the same screen with our disk ROM: `AUTOEXEC.BAS`, `RUN "name"`, `LOAD` with `,R`, `BLOAD` alone, with `,R`, `,S`
   and an offset, a missing file, and a list of files from `DATA`.
 - A statement that is left out (`PLAY`) and an operator that is (`^`) give error 2.
-- With five other makers' disk ROMs in the place of ours: `AUTOEXEC.BAS`, `RUN "name"`, `LOAD` with `,R` and `CALL` work. `BLOAD`, `COPY`
-  and `FILES` do not yet: those disk ROMs call six more addresses in BASIC (D-DISKROMENTRIES).
+- With five other makers' disk ROMs in the place of ours (NMS 1200, CF-3300, NMS 8250, FS-A1F, HB-F500) all 13 give the screen of
+  the VG-8020 with an NMS 1200: `python3 probes/disk/realdisk_acceptance.py --small`.
 
 Ticks for a loop, full BASIC / small BASIC (`TIME`, one run each, on the ROM of 15,265 bytes):
 

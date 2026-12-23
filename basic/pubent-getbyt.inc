@@ -11,8 +11,7 @@ ms_close0:
                 xor     a
 ms_close_a:
                 push    hl
-                call    ms_blk
-                ld      (PTRFIL),hl
+                call    ms_blkptr
                 pop     de
                 ld      bc,msc0_back
                 push    bc

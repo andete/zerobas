@@ -217,6 +217,16 @@ scs_mode_restore:
 scs_spr:
                 jp      gfx_spr_size_apply
 
+; a disk ROM opens file 0 for BLOAD only, by the name its parse of the name just left: LOAD's own way does it
+ms_open0:
+                push    de
+                push    hl
+                ld      c,e
+                call    ms_save_open
+                pop     hl
+                pop     de
+                ret
+
 ; --- MS-BASIC's fixed addresses that a disk ROM or a game enters ------------------------
 at_406F:        jp      zb_error            ; ERROR
 at_409B:        jp      repl                ; READYR
@@ -225,6 +235,7 @@ at_4253:        jp      ms_linker           ; LINKER
 at_4601:        jp      newstt_go           ; NEWSTT
 at_4666:        jp      zb_chrgtr           ; CHRGTR
 at_475A:        jp      usr_fcerr           ; Illegal function call
+at_4AFF:        jp      ms_xora             ; the end of a disk ROM's FILES, COPY and BLOAD
 at_4C64:        jp      zb_frmevl           ; FRMEVL
 at_4EF8:        ex      de,hl               ; a game returns to these four instructions
                 sub     c
@@ -232,9 +243,13 @@ at_4EF8:        ex      de,hl               ; a game returns to these four instr
                 ret
 at_542F:        jp      zb_frmqnt           ; FRMQNT
 at_67D0:        jp      zb_frestr           ; FRESTR
+at_6A0E:        jp      ms_namfil           ; the file name at HL
+at_6AFA:        jp      ms_open0            ; file 0 opened
 at_6C1C:        jp      ms_clsall           ; the open files closed
 at_6CF3:        jp      lh_back             ; after the program of a BLOAD,R
 at_6EC9:        jp      ms_bload_ret        ; the word BLOAD's name parse returns to
+at_6EF4:        jp      ms_bload_end        ; after a disk ROM's BLOAD
+at_6F0B:        jp      zb_frmqnt           ; an address of BLOAD
 at_6F1D:        jp      msf_node            ; after H.POSD
 at_72D4:        push    bc                  ; a byte from the tape in A
                 push    de
@@ -254,9 +269,14 @@ at_72E9:        push    bc                  ; the start of a block on the tape
                 pop     bc
                 jp      c,dpl_dio
                 ret
-at_739A:        call    ms_linker           ; a disk ROM returns here to run what it loaded
+at_7323:        ld      a,(TTYPOS)          ; a new line, unless at the line's start
+                or      a
+                ret     z
+                jp      print_crlf          ; $7328: a new line
+at_739A:        xor     a                   ; a disk ROM returns here to run what it loaded: file 0 closed first
+                call    ms_close_a
+                call    ms_linker
                 jp      run_prog_top
-                ds      12, $00
-                jp      $739A               ; $73AC: RUN
+at_73AC:        jp      $739E               ; RUN
 at_7D2F:        dw      INITXT              ; the start-up screen
                 jp      init_ceil           ; $7D31: the version line

@@ -64,31 +64,12 @@ mst_back:
 ; blank, as MS-BASIC's FILNAM, and a disk ROM takes that as every file. HL = the name, as parse_disk_fcb has it.
 ; (It belongs with ms_namfil, basic/files.asm; it sits here for room.)
 ms_namfcb:
-                push    hl
-                inc     hl
-                ld      a,(hl)
-                cp      ':'
-                jr      nz,mnf_name
-                inc     hl
+                call    pdf_drive
+                jp      z,pdf_name
                 ld      a,(hl)
                 cp      '"'
-mnf_name:
-                pop     hl
-                jp      nz,parse_disk_fcb
-                ld      a,(hl)
-                and     $DF                 ; upper case
-                sub     'A'
-                cp      2
-                jp      nc,pdf_baddrive
-                inc     a
-                ld      (DISK_FCB_DRV),a
-                ld      hl,DISK_FCB_NAME
-                ld      b,11
-mnf_blank:
-                ld      (hl),' '
-                inc     hl
-                djnz    mnf_blank
-                ret
+                jp      nz,pdf_name
+                jp      build_83_name       ; eleven blanks
 ; ms_docnv -- MS-BASIC's $517A: DAC to the type in A (2, 4 or 8). A and HL kept. A string: Type mismatch.
 ms_docnv:
                 push    hl
@@ -118,10 +99,8 @@ mdc_end:
 ms_clsall:
                 push    hl
                 call    fch_close_all
-                ld      hl,0
-                ld      (PTRFIL),hl
                 pop     hl
-                ret
+                jp      ms_xora             ; PTRFIL := 0
 
 ; vsf_float_coerce: var_store_fac's (basic/vars.asm) coercion of FAC to a single
 ; (A = 4) or double (A = 8) target; here where there is room. Out: FAC packed in

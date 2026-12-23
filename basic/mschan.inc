@@ -51,10 +51,7 @@ msn_go:                                     ; the text on the stack, FILNAM set
                 call    H_NULO
 mso_back:
                 ei
-                xor     a
-                ld      (PTRFIL),a
-                ld      (PTRFIL+1),a
-                ret
+                jp      ms_xora             ; PTRFIL := 0
 
 ; ms_load_open -- LOAD's, RUN's and MERGE's file: file 0 opened with NULO's mode 1, as BASIC opens it. NZ = a
 ; tokenised program (block +7 bit 7: NULO read its $FF marker ahead). PTRFIL and FCH_ACTIVE name it. HL kept.
@@ -76,6 +73,7 @@ ms_save_open:
 mso_ptr:
                 xor     a
                 ld      (FCH_ACTIVE),a
+ms_blkptr:                                  ; PTRFIL := HL = file A's block
                 call    ms_blk
                 ld      (PTRFIL),hl
                 ret
