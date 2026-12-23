@@ -1,0 +1,10 @@
+# command: python3 evidence/lineptr3_probe.py National_CF-3300
+# describe: cbios-disk-rom-8-10-g2d8ff6cd4
+# machines: National_CF-3300
+# roms: basic-reloc.rom=79037fed cbios_logo_msx1_basic.rom=01d57821 disk.rom=d0be27eb sub.rom=a4065e81 zerobas-main-eu.rom=526a1db0
+National_CF-3300	SAVE, not run	disk: ['80 0A 00 89 0E 14 00 00 15 80 14 00 8F 20']	text and $F6A9: []
+National_CF-3300	SAVE after RUN	disk: ['80 0A 00 89 0E 14 00 00 15 80 14 00 8F 20']	text and $F6A9: []
+National_CF-3300	RUN, SAVE, text after it	disk: ['80 0A 00 89 0E 14 00 00 15 80 14 00 8F 20']	text and $F6A9: ['A.80.A.0.89.E.14.0.0.0']
+National_CF-3300	RUN, SAVE, LOAD	disk: ['80 0A 00 89 0E 14 00 00 15 80 14 00 8F 20']	text and $F6A9: ['A.80.A.0.89.E.14.0.0.0']
+National_CF-3300	RUN, text	disk: []	text and $F6A9: ['A.80.A.0.89.D.9.80.0.D']
+National_CF-3300	not run, text	disk: []	text and $F6A9: ['A.80.A.0.89.E.14.0.0.0']

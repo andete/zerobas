@@ -3213,7 +3213,7 @@ evidence/floatspeed_run.out	227b0e57db41	evidence/floatspeed_probe.py		Philips_V
 evidence/floorcensus_s15.out	518f0fccbbfd				unknown	
 evidence/floorcensus_s15_fail.out	518f0fccbbfd	evidence/wszero_s14g_pubidle.py			inferred	cite:basic/sysvars.inc
 evidence/flowspeed_probe.py	fa4a28d9c84d				n/a	
-evidence/flowspeed_run.out	efea878baed7	evidence/flowspeed_probe.py			stated	file
+evidence/flowspeed_run.out	2d8ff6cd421f	evidence/flowspeed_probe.py			stated	file
 evidence/flowtail_after.out	44ab6477bbb5				unknown	
 evidence/flowtail_probe.py	ebac843547ee				n/a	
 evidence/flowtail_sep.out	ebac843547ee				unknown	
@@ -3808,8 +3808,10 @@ evidence/leftkeep_probe.py	c13f3f099934				n/a
 evidence/lefttm_knives.py	6bcd940f5d38				n/a	
 evidence/letnew_probe.py	3f3ff9565ee1				n/a	
 evidence/letnew_run.out	3f3ff9565ee1	evidence/letnew_probe.py			inferred	cite:basic/interp.asm
-evidence/lineptr2_probe.out	efea878baed7	evidence/lineptr2_probe.py		Philips_VG_8020	stated	file
-evidence/lineptr2_probe.py	efea878baed7				n/a	
+evidence/lineptr2_probe.out	2d8ff6cd421f	evidence/lineptr2_probe.py		Philips_VG_8020	stated	file
+evidence/lineptr2_probe.py	2d8ff6cd421f				n/a	
+evidence/lineptr3_probe.out		evidence/lineptr3_probe.py	National_CF-3300	National_CF-3300	stated	file
+evidence/lineptr3_probe.py					n/a	
 evidence/lineptr_probe.out	fa4a28d9c84d	evidence/lineptr_probe.py		Philips_VG_8020	stated	file
 evidence/lineptr_probe.py	fa4a28d9c84d				n/a	
 evidence/linkscan.py	69ba3e3c4c28				n/a	
@@ -4383,6 +4385,8 @@ evidence/readflt_knives.py	9c318d7099b9				n/a
 evidence/readflt_run.out	7d1e86fbcc71				unknown	
 evidence/readonlyinputs_inventory.md	4f548284b0a6				n/a	
 evidence/readref_knives.py	81625211392d				n/a	
+evidence/readspeed_probe.py					n/a	
+evidence/readspeed_run.out		evidence/readspeed_probe.py		Philips_VG_8020	stated	file
 evidence/readtab_probe.py	6e6e1323afe3				n/a	
 evidence/rearmsens_probe.py	f5d2e2a373f0				n/a	
 evidence/recbig_gate_wide.out	9bc945dab8a0				unknown	

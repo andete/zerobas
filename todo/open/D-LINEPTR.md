@@ -14,4 +14,6 @@
         STOP, CONT and an error do not.
       TO DO: every jump goes through `goto_find` now, and everything that reads program text takes both forms already (`lref_bc`,
         `tok_skip`, LIST). Left: write the address when a jump is taken, use it without a search, and turn all back in front of
-        each change of the program. Measure too: what a tokenised SAVE writes on the reference.
+        each change of the program.
+      SAVE ([`lineptr3_probe.out`](../../evidence/lineptr3_probe.out), CF-3300): turns all back first, so a file holds numbers. $F6A9 (PTRFLG) is
+        $0D while the program holds addresses, else 0. Ours keeps RDV_MODE there; where that goes is Joost's (asked 2026-12-23).
