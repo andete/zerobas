@@ -94,6 +94,8 @@ PINS = [
     Pin(0x3042, 3, "jp", "ms_todbl", "D-IFACEVALID DAC to double (zero DAC+4..7, VALTYP 8): jp ms_todbl"),
     Pin(0x325C, 3, "jp", "ms_smul", "D-IFACEVALID DAC single x BC:DE single -> double: jp ms_smul"),
     Pin(0x3297, 2, bytes([0xE1, 0xC9]), None, "D-BASICINT pop hl / ret"),
+    # $401C: a byte a self-starting disk reads and wants at $90 or more (evidence/byte401c.out).
+    Pin(0x401C, 1, bytes.fromhex("CD"), None, "a disk's check of the BASIC ROM: any byte from $90 up (call clear_vars)"),
     # $475A: the published Illegal function call entry (every USRTAB vector at
     # power-on): ld a,5; the `jp raise_error` after it moves.
     Pin(0x475A, 2, bytes.fromhex("3E05"), None, "D-USRDEF FCERR: ld a,5 / jp raise_error"),

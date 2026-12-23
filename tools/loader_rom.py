@@ -552,6 +552,8 @@ def main():
     if len(rom) != size or rom[:2] != b"AB":
         fail(f"the assembler wrote {len(rom)} bytes, not the {size} of the ROM")
     rom = rom.ljust(END - BASE, b"\xff")
+    if rom[0x1C] < 0x90:
+        fail(f"$401C holds ${rom[0x1C]:02X}: a disk checks that byte and wants $90 or more (evidence/byte401c.out)")
     open("build/loader.rom", "wb").write(rom)
     open("build/loader-c-bios.rom", "wb").write(open(image, "rb").read()[:BASE] + rom)
     count = collections.Counter(k for k, _ in job.done)

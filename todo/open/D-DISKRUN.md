@@ -25,6 +25,10 @@
       (MSX2), TestameB and calculus (the CF-3300 crashes, 10-23) and ss-final (flips run to run);
       FILES-DIFF are mostly one listing line apart. 🔮 "close to 10-21 minus the 18 D-BOOTDATE
       disks" -- MISSED: 26 of the 27 ZB-NOBOOT now boot.
+      📏 **RE-RUN 2026-12-23** ([`diskcorpus_20261223.out`](../../evidence/diskcorpus_20261223.out)), 144 images: no disk that
+      the CF-3300 starts stays at our prompt. It found Fdd22 not starting: its program reads the BASIC ROM's byte at $401C
+      and wants $90 or more ([`byte401c.out`](../../evidence/byte401c.out)); ours is pinned now. The two MemMan disks and Multiple end
+      where the CF-3300 does. f1sp3d-2 is UNSETTLED by the sampling moment only (the same loop before and after).
       🔴 **CLASS A (18 of the 27 ZB-NOBOOT): the CF-3300 reaches MSX-DOS's `Enter date` and
       zerobas BASIC** -- including disks whose root directory holds NO system file at all
       (empty.dsk has no entries; almost_real.dsk's "directory" is art text). zerobas reads

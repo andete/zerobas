@@ -2379,6 +2379,8 @@ evidence/bufinx_both1.out	73fc3efc5044				unknown
 evidence/buftag_probe.py	3991c872d788				n/a	
 evidence/buftmpl.asm	4a8fc9202b5a				n/a	
 evidence/buftmpl_probe.py	4a8fc9202b5a				n/a	
+evidence/byte401c.out		evidence/byte401c_probe.py	DISK.dsk; ... DISK.dsk 00 69 80 8C 90 95 C3 CD FF   (disk 2 of a two-disk game)		stated	file
+evidence/byte401c_probe.py					n/a	
 evidence/c3_section_times.out	02e9c996213f				unknown	
 evidence/c5low_probe.out	0202499872de				unknown	
 evidence/calatr_probe.out	93ad1e8e4255				unknown	
@@ -2830,6 +2832,7 @@ evidence/diskcarve_jr.out	68a6d298679e				unknown
 evidence/diskcarve_ngram.out	b11c502366f8				unknown	
 evidence/diskcorpus_20261104.out	9c15c6a591cf				unknown	
 evidence/diskcorpus_20261113b.out	cbb4b2462a4a				unknown	
+evidence/diskcorpus_20261223.out		probes/disk/diskcorpus_run.py			stated	file
 evidence/diskcorpus_dc.out	68a6d298679e				unknown	
 evidence/diskcorpus_dc5.out	b11c502366f8				unknown	
 evidence/diskcorpus_f37.out	ddf44524f884				unknown	

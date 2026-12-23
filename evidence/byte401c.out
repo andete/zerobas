@@ -1,0 +1,11 @@
+# command: python3 evidence/byte401c_probe.py DISK.dsk; ... DISK.dsk 00 69 80 8C 90 95 C3 CD FF   (disk 2 of a two-disk game)
+the ROM  You inserted the WRONG DISK, you fool!
+$00      (blank: did not start)
+$69      (blank: did not start)
+$80      (blank: did not start)
+$8C      (blank: did not start)
+$90      You inserted the WRONG DISK, you fool!
+$95      You inserted the WRONG DISK, you fool!
+$C3      You inserted the WRONG DISK, you fool!
+$CD      You inserted the WRONG DISK, you fool!
+$FF      You inserted the WRONG DISK, you fool!

@@ -27,6 +27,10 @@ init:
                 ; No disk ROM has lowered HIMEM yet: the diskless ceiling, until init_ceil.
                 ld      hl,TXTMAX_NODISK
                 ld      (TXTCEIL),hl
+                ; A disk that starts by itself reads this byte of the BASIC ROM and does not start when it
+                ; is below $90. A `call` ($CD) satisfies it.
+                ; Evidence: evidence/byte401c.out.
+                ds      $401C - $, $00
                 call    clear_vars          ; deterministic variable table
                 ; ERR/ERL are zeroed at cold boot only: clear_vars also runs on
                 ; NEW/CLEAR/RUN, which the reference does not clear. Power-on RAM
