@@ -115,3 +115,17 @@
         - Left: making a string (`CHR$`, `LEFT$`, `+`) takes about 1.5 times the VG-8020's time; each asks the sub-ROM for room.
         - Gate: `make evalmix-acceptance`, the 516 rows against the VG-8020's recorded answers (25 s).
       ➡️ **NEXT: STEP 5, packed numbers.**
+      📏 **STEP 5, packed numbers: where we stand, 2026-12-23** ([`floatspeed_run.out`](../../evidence/floatspeed_run.out), ticks for 100 rounds,
+        VG-8020 / zerobas):
+        - level or better: `X=D` 8/7, `1/3` 93/84 (division already works on packed digits), `STR$` 23/22, `D>E` 18/20.
+        - behind: `D+E` 15/20, `S!*T!` 31/42, `D*E` 49/112. The double multiply is what makes `EXP` 463/1360, `ATN` 591/1367,
+          `RND` 48/108 and `D^.5` 1144/2117 slow.
+        - Ours unpacks both operands to 18-byte records, one digit per byte, and packs the result again after every operation.
+        - The reference: the published work area has DAC and ARG packed, and room for a table of multiples of one operand (HOLD8, HOLD2,
+          HOLD). So a digit of the multiplier costs a few packed additions, not 14 digit products.
+      ➡️ **Order**: multiply on packed digits first, inside `fp_mul` (it can be compared with the old one on random operands, digit for
+        digit); then add and subtract; then the records themselves, so that nothing is unpacked any more.
+      🧩 **The multiply, design 2026-12-23** (estimated, not built): pack both operands (`fpd_pack`), make 1, 2, 4 and 8 times the first
+        (32 B), and add those for the bits of each digit of the second: about 21 packed additions of 8 bytes. Tens digits and ones digits
+        go to two sums, each moving one byte per digit pair, so nothing is shifted inside the loop; one last nibble shift joins them.
+        About 9,000 T instead of 66,000. All of it fits in the cells the old multiply uses (ARGA, ARGB, MULPROD, DIVREM): no new RAM.

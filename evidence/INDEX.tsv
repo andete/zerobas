@@ -3202,6 +3202,8 @@ evidence/flddesc_run.out	75df7f547d2b				unknown
 evidence/flddesc_run_after.out	31b05c913df9				unknown	
 evidence/fldfresh_run.out	31b05c913df9				unknown	
 evidence/fldfresh_run_after.out	31b05c913df9				unknown	
+evidence/floatspeed_probe.py					n/a	
+evidence/floatspeed_run.out		evidence/floatspeed_probe.py		Philips_VG_8020	stated	file
 evidence/floorcensus_s15.out	518f0fccbbfd				unknown	
 evidence/floorcensus_s15_fail.out	518f0fccbbfd	evidence/wszero_s14g_pubidle.py			inferred	cite:basic/sysvars.inc
 evidence/flowtail_after.out	44ab6477bbb5				unknown	

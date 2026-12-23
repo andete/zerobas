@@ -230,14 +230,14 @@ def main(argv):
         # slice shipped and stayed red, because nothing collects the honest rc=1
         # of a script outside the battery -- exactly the D-WALLIT shape.
         # `make selftest-check` now does. [[wallit-slice]]
-        want = {"ems_typecheck", "ems_err_pop2", "ems_err_pop1"}
+        want = {"ems_err_pop2", "ems_err_pop1"}
         got = set()
         for t in tails:
             for _, ns in t["pops"]:
                 got |= set(ns)
         missing = want - got
         # and the never-return set must contain the documented raisers
-        wantnr = {"stmt_error", "raise_now", "gb_illegal", "els_tc_common"}
+        wantnr = {"stmt_error", "raise_now", "gb_illegal", "type_mismatch_set"}
         missnr = wantnr - nr
         ok = not missing and not missnr
         print(f"selftest: tails={len(tails)} never-return={len(nr)}")

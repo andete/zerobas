@@ -802,17 +802,12 @@ dev_grp:        db      "GRP:",0
 ;   in:  HL -> the filename argument (leading spaces are skipped here)
 ;   out: HL -> a staged, '"'-terminated copy of the name at STRSCR+1;
 ;        (FN_RESUME) = the text cursor just past the expression.
-;        Does NOT return if the operand is not a string -> els_tc_common.
+;        Does NOT return if the operand is not a string -> Type mismatch.
 ;   Clobbers A, BC, DE.
 ;
 ; A non-string operand answers Type mismatch (OPEN 5 AS #1 / KILL 5 / SAVE 5 / LOAD 5 / BLOAD 5 /
 ; FILES 5, on the CF-3300), but the operand is EVALUATED first and its own fault wins: `SAVE 1/0` and
-; `OPEN 1/0 AS #1` answer Division by zero. So the exit is `els_tc_common`: eval the operand as
-; numeric (its own fault raises there) -> ERRMARK $DD means nothing parsed ->
-; stmt_error -> else type_mismatch_error. `els_typecheck` and `elas_typecheck` each pop their own
-; saved word and fall into it; this caller has none to pop, so it enters at the common label. The
-; dead return address left on the stack is discarded by raise_error's `ld sp,(SAVSTK)` unwind, which
-; every exit from there takes.
+; `OPEN 1/0 AS #1` answer Division by zero. str_eval does both.
 ;
 ; A bare `SAVE` / `LOAD` / `BLOAD` with no argument answers `Missing operand in 10` on the CF-3300;
 ; here it is a raised `Syntax error`, since `Missing operand` is not a message this path has.

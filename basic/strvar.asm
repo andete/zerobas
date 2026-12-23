@@ -166,7 +166,7 @@ str_eval_maybe_inputd:
                 ; vector, so the console form points that vector at the keyboard and
                 ; joins at sid_read. No channel, so no fch_check or fch_select.
                 cp      ')'
-                jp      nz,sid_no
+                jp      nz,ev_f_empty        ; anything else after the count: Syntax error
                 inc     hl                  ; HL past ')'
                 push    hl                  ; guard the eval cursor; str_pub_ok pops
                 ld      hl,chget_getbyte
@@ -184,7 +184,7 @@ sid_fnum:
                 call    eval                ; DE = channel f; HL advanced
                 ld      a,(hl)
                 cp      ')'
-                jp      nz,sid_no
+                jp      nz,ev_f_empty        ; anything else after the count: Syntax error
                 inc     hl                  ; HL past ')'
                 call    fch_check           ; 5 / 59 / 52 for a bad channel. We are
                                             ; already past the ')', so this is a
@@ -254,7 +254,6 @@ sidr_lp:
                 inc     hl
                 djnz    sidr_lp
                 jp      sfi_done            ; pop the cursor, then str_eval_ok
-sid_no          equ     ev_f_empty          ; anything else after the count: Syntax error
 ; sidr_done: the STRSCR loop's tail, used by read_into_strscr's `ris_done` alias
 ; (basic/files.asm, INPUT # / LINE INPUT #).
 sidr_done:
