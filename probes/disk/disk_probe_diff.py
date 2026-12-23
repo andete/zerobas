@@ -56,7 +56,7 @@ import os as _zbo, sys as _zbs
 _zbs.path.insert(0, _zbo.path.join(_zbo.path.dirname(_zbo.path.dirname(
     _zbo.path.abspath(__file__))), "lib"))
 # 🎯 the project temp root, as a side effect of import (probe_tmp.py).
-import probe_tmp  # noqa: E402,F401
+import probe_tmp  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from omsx_session import (OmsxRun, OURS_MACHINE, STOCK_MACHINE,  # noqa: E402
@@ -1310,8 +1310,9 @@ def main() -> int:
                        help="plug openMSX `simpl` printer into printerport at init (+ log to "
                             "--printer-log) — for LSTOUT/AUX list-device characterisation; the "
                             "list device then presents READY so a stock poll can complete")
-        p.add_argument("--printer-log", default="/tmp/zerobas_printer.log", dest="printer_log",
-                       help="printerlogfilename target when --plug-printer is set")
+        p.add_argument("--printer-log", default=probe_tmp.tmp("printer.log"), dest="printer_log",
+                       help="printerlogfilename target when --plug-printer is set (default: a file of this process's own, "
+                            "so that two runs at once do not empty each other's log)")
         p.add_argument("--printer-device", default="simpl", dest="printer_device",
                        help="openMSX printerport pluggable when --plug-printer is set "
                             "(e.g. simpl, logger, msx-printer, epson-printer)")
