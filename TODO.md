@@ -44,7 +44,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 
 ### TIER 4 (9)
 
-- [ ] **D-CURSORCALLS — SCANR in SCREEN 10 is three times slower than the FS-A1WX's** -> [D-CURSORCALLS](todo/open/D-CURSORCALLS.md) <!-- item:open/D-CURSORCALLS -->
+- [ ] **D-CURSORCALLS — C-BIOS's form of the graphics-cursor calls is smaller than ours** -> [D-CURSORCALLS](todo/open/D-CURSORCALLS.md) <!-- item:open/D-CURSORCALLS -->
 - [ ] **Compare RAM usage against the reference, cell by cell, over the whole RAM map** -> [X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE](todo/open/X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE.md) <!-- item:open/X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE -->
 - [ ] **D-BOOTCELLS — After power-on, FRETOP and about 20 more system cells differ from the VG-8020's** -> [D-BOOTCELLS](todo/open/D-BOOTCELLS.md) <!-- item:open/D-BOOTCELLS -->
 - [ ] **D-OWNCELLS — zerobas keeps some of its state in bytes MSX1 leaves undefined; references read 0** -> [D-OWNCELLS](todo/open/D-OWNCELLS.md) <!-- item:open/D-OWNCELLS -->

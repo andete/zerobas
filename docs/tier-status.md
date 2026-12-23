@@ -550,7 +550,7 @@ A keyword's LEVEL is its highest UNBROKEN run of proven rungs from T1: `T1✓ T2
 | — | TIER 3 | 🤖 | only seen when a program changes NAMBAS itself. | T-C01B34 |
 | — | TIER 3 | 🤖 | only seen when a program goes from another page to SCREEN 4. | T-2DBAFC |
 | — | TIER 3 | 🔭 | a simplification on zerobas-dos's side; it would also put the handler on CI's path. | T-952EBB |
-| — | TIER 4 | 🤖 | PAINT through the sub-ROM in one MSX2+ mode. | T-39C783 |
+| — | TIER 4 | 🤖 | room in both ROMs, no change in what a program sees. | T-07DC7A |
 | — | TIER 4 | 🤖 | RAM usage: this item is the measurement the RAM rung is | T-B1FFA5 |
 | — | TIER 4 | 🤖 | RAM usage (VG-8020): no program run differs, but a program or extension ROM that PEEKs / uses a | T-967BCE |
 | — | TIER 4 | 🤖 | RAM usage (VG-8020): no program run differs today; a PEEK of those bytes, or a cartridge that uses | T-88F530 |

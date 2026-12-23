@@ -2671,8 +2671,8 @@ evidence/ctrlram_probe.py	b5d641b645b5				n/a
 evidence/ctrlram_run.out	b5d641b645b5				unknown	
 evidence/ctrlstop_probe.py	609b36bd9bc5				n/a	
 evidence/cursorblock_probe.py	8c743e782fd3				n/a	
-evidence/cursorcalls_probe.out		evidence/cursorcalls_probe.py		Philips_NMS_8250,(zerobas_CBIOS_MSX2_EU),Panasonic_FS-A1WX,(zerobas_CBIOS_MSX2+_JP)	stated	file
-evidence/cursorcalls_probe.py					n/a	
+evidence/cursorcalls_probe.out	4d8db7b27234	evidence/cursorcalls_probe.py		Philips_NMS_8250,(zerobas_CBIOS_MSX2_EU),Panasonic_FS-A1WX,(zerobas_CBIOS_MSX2+_JP)	stated	file
+evidence/cursorcalls_probe.py	4d8db7b27234				n/a	
 evidence/cvitm_knives.py	fef3d6947d23				n/a	
 evidence/cvitm_probe.py	fef3d6947d23				n/a	
 evidence/cylw_edit.py	e5fb5f8832b0				n/a	
@@ -4542,6 +4542,8 @@ evidence/savetail_knives.py	417c5427fbb9				n/a
 evidence/savetrap_after.out	8ab05e190210				unknown	
 evidence/savetrap_probe.py	8ab05e190210				n/a	
 evidence/savetrap_run.out	8ab05e190210				unknown	
+evidence/sc10scan_probe.out		evidence/sc10scan_probe.py			stated	file
+evidence/sc10scan_probe.py					n/a	
 evidence/scr1prompt_probe.py	598c51f0878b				n/a	
 evidence/scr3sweep_probe.py	6fcdeb78bb56				n/a	
 evidence/scr3sweep_run.out	6fcdeb78bb56				unknown	

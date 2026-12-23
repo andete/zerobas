@@ -1377,8 +1377,8 @@ yae_srch:
                 ld      c,a
                 ld      a,(CMASK)
                 ld      h,a
+                call    nrdvrm          ; the VDP counts up from here
 yae_srch_lp:
-                call    nrdvrm
                 and     $F8
                 sub     c
                 sub     1               ; C-flag: it has the colour
@@ -1390,14 +1390,25 @@ yae_srch_lp:
                 bit     2,b
                 jr      nz,yae_srch_left
                 inc     l
-                jr      nz,yae_srch_lp
-                ret                     ; C-flag clear: XOR above
+                ret     z               ; C-flag clear: XOR above
+                jr      yae_srch_read
 yae_srch_left:
                 ld      a,l
-                dec     l
                 or      a
-                jr      nz,yae_srch_lp
-                ret
+                ret     z
+                dec     l
+                dec     a               ; the row is 256 bytes: R#14 stays
+                di
+                out     (VDP_ADDR),a
+                ld      a,h
+                and     $3F
+                ei
+                out     (VDP_ADDR),a
+                push    hl              ; the VDP needs time to fetch the byte
+                pop     hl
+yae_srch_read:
+                in      a,(VDP_DATA)
+                jr      yae_srch_lp
 yae_srch_found:
                 ld      h,0
                 scf

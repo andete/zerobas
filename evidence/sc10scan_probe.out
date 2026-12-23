@@ -1,0 +1,24 @@
+# command: python3 evidence/sc10scan_probe.py
+SCANR x=0 run=256 page 0: 52292 | 43626 
+SCANR x=25 run=256 page 0: 41566 | 38548 
+SCANR x=50 run=256 page 0: 42817 | 39851 
+SCANR x=75 run=256 page 0: 37884 | 30758 
+SCANR x=100 run=256 page 0: 44891 | 27912 
+SCANR x=125 run=256 page 0: 43050 | 24355 
+SCANR x=150 run=256 page 0: 41209 | 25285 
+SCANR x=175 run=256 page 0: 30520 | 21221 
+SCANR x=200 run=256 page 0: 28679 | 13515 
+SCANR x=225 run=256 page 0: 35883 | 9789 
+SCANR x=250 run=256 page 0: 34042 | 6232 
+SCANL x=0 run=256 page 0: 2221 | 1451 
+SCANL x=25 run=256 page 0: 19437 | 9835 
+SCANL x=50 run=256 page 0: 21278 | 16465 
+SCANL x=75 run=256 page 0: 31967 | 27491 
+SCANL x=100 run=256 page 0: 33611 | 27767 
+SCANL x=125 run=256 page 0: 31075 | 32101 
+SCANL x=150 run=256 page 0: 32916 | 37041 
+SCANL x=175 run=256 page 0: 30286 | 44551 
+SCANL x=200 run=256 page 0: 40975 | 53372 
+SCANL x=225 run=256 page 0: 33968 | 55346 
+SCANL x=250 run=256 page 0: 44657 | 61166 
+1248 cases, 0 wrong; at most 1.8 times the FS-A1WX's time
