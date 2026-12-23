@@ -559,13 +559,8 @@ ev_ff_val:
                 ; Syntax error, `VAL("&H1FFFF")` is Overflow, on both references.
                 jp      nz,raise_now        ; A = the error number (`pop ix` keeps flags)
                 ; Type 0: the answer is the integer in DE; otherwise the FACTYP (4/8)
-                ; of a value the tenant has already placed in FAC. The float arm ends
-                ; where a float literal's does (ev_f_float's tail), so every int
-                ; consumer keeps working.
-                ld      a,c
-                or      a
-                jp      nz,flt_to_int16     ; DE = the rounded int16; FAC/FACTYP stand
-                ret                         ; DE = the parsed integer value
+                ; of a value the tenant has already placed in FAC.
+                ret
 
 ; --- str_arg_hold: LEFT$ / RIGHT$ / MID$'s source ---
 ; HL = the cursor at the source -> BC = the word that keeps it (str_hold) while the

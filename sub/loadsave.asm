@@ -432,12 +432,12 @@ lo4_have:
                 ret
 
 ; ls_comma_eval -- main's expect_comma_eval: a REQUIRED ',' (ERR 2, raised and
-; trappable), then the expression. DE = value, HL advanced.
+; trappable), then an address. DE = it, HL advanced.
 ls_comma_eval:
                 ld      ix,p0_req_comma
                 call    p1cb                ; past the comma, or ERR 2
-                ld      ix,p0_eval
-                jp      p1cb                ; DE = value, HL advanced
+                ld      ix,p0_eval_addr
+                jp      p1cb                ; DE = the address, HL advanced
 
 ; ===========================================================================
 ; CSAVE "name"[,speed]   (main's do_csave)
@@ -475,12 +475,8 @@ ls_csav_speed:
                 cp      ','
                 jp      nz,ls_syntax        ; junk after the name
                 inc     hl                  ; past the comma
-                ld      ix,p0_eval
-                call    p1cb                ; DE = speed value, HL past it
-                ld      a,d
-                or      a
-                jp      nz,ls_illegal       ; > 255 -> 5
-                ld      a,e
+                ld      ix,p0_eval_byte_arg
+                call    p1cb                ; A = the speed, HL past it
                 dec     a                   ; 1 / 2 -> 0 / 1
                 cp      2
                 jp      nc,ls_illegal       ; only ,1 / ,2: `CSAVE "X",3` is 5

@@ -324,7 +324,7 @@ vlf_found:
                 inc     hl
                 inc     hl                  ; HL -> value field (entry+3)
 ; vlf_value: A = type (2/4/8), HL = a value field -> FACTYP = A, DE = the int16
-; (type 2) or FAC = the float + flt_to_int16's DE. ev_f_arr (arrays.asm) joins
+; (type 2) or FAC = the float. ev_f_arr (arrays.asm) joins
 ; here with an array element's address.
 vlf_value:
                 ld      (FACTYP),a
@@ -334,7 +334,7 @@ vlf_value:
                 ld      b,0
                 ld      de,FAC
                 ldir                        ; HL = value field (source), DE = FAC
-                jp      flt_to_int16        ; DE = int16 fast path (tail call)
+                ret
 
 ; --- inpc_cont / inpc_redo_p1: INPUT's two re-reads ------------------------------
 ; inpc_cont: the variable list wants more and the typed line ran out. As the
@@ -879,10 +879,10 @@ input_common:
                 cp      '#'                 ; file form (#n) vs the console form
                 jp      nz,input_console    ; console INPUT / LINE INPUT (basic/input.asm)
                 inc     hl
-                ; eval_chan (float-arith.asm) raises a fault in the channel-number expression here, before
+                ; eval_byte_arg raises a fault in the channel-number expression here, before
                 ; the field is read, as the reference does: a string, an out-of-range value, a
                 ; Division by zero.
-                call    eval_chan
+                call    eval_byte_arg
                 call    fch_check           ; D!=0 -> ERR 5, 0 -> ERR 59, > MAXF -> ERR 52
                 ; Classify the channel by FCH_MODES[ch] WITHOUT fch_select (a cassette channel owns
                 ; no fat.asm ctx; selecting it would LDIR garbage over the globals). CAS_IN reads
@@ -1195,7 +1195,7 @@ nst_body:
                 jr      nst_body
 
 ; --- CLOSE [#n] ---
-; ex_close is fs_close in sub/filestmt.asm. fch_check_d / fch_check_nz / fch_do_close_ch /
+; ex_close is fs_close in sub/filestmt.asm. fch_check_nz / fch_do_close_ch /
 ; fch_close_all stay here.
 
 ; ===========================================================================
@@ -1363,26 +1363,13 @@ onoff_decode:
 ; Raising from here is safe at every site: raise_error resets SP from SAVSTK on
 ; both the trap and the abort arm, so a caller's pushed cursor needs no pop.
 
-; fch_check_d -- the high-byte test alone: D != 0 -> ERR 5. Otherwise A = E and
-; Z <=> "channel 0", which is the one cell CLOSE and OPEN each answer their own
-; way.
-fch_check_d:
-                ; A string channel expression (`Type mismatch` on the reference, for all
-                ; 12 verbs) and any other fault in it have been raised by eval, so DE is
-                ; the channel's real value here.
-                ld      a,d
-                or      a
-                jp      nz,fchk_ifc
-                ld      a,e
-                or      a                   ; Z <=> channel 0
-                ret
-; (fchk_ifc = gb_illegal: its equ is in basic/aliases-early.inc)
-; fch_check -- the whole rule, for the seven verbs with no channel-0 exception.
+; fch_check -- E = a channel number, a byte: the whole rule, for the verbs with no
+; exception for channel 0.
 fch_check:
-                call    fch_check_d
-                jp      z,err_notopen_raise ; channel 0 -> ERR 59. A LEGAL channel
-                                            ; number that is merely not open, which
-                                            ; is why this is not simply "-> 52"
+                ld      a,e
+                or      a
+                jp      z,err_notopen_raise ; channel 0 -> ERR 59: a legal number that is
+                                            ; merely not open
 ; fch_check_nz -- entered directly by CLOSE and OPEN, which have already disposed
 ; of channel 0 themselves. Falls in from fch_check above.
 fch_check_nz:

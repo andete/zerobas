@@ -6,7 +6,7 @@
 ; entry. What stays here is runtime-hot float code that must not pay a per-call CALSLT:
 ;   * flt_fmt: the PRINT formatter (FAC/FACTYP -> FOUTBUF), resident because every float
 ;     PRINT uses it;
-;   * flt_to_int16 and neg_de: per-factor glue (flt_neg is at the end of the low region in
+;   * neg_de: per-factor glue (flt_neg is at the end of the low region in
 ;     basic/main.asm; flt_int_result is an alias set in basic/aliases-early.inc)
 ;
 ; Own-design algorithms; number FORMAT is MSX2 TH; token bytes oracle-pinned. No disassembly.
@@ -229,14 +229,9 @@ neg_de:
 ; flt_to_int16 (spec §9.4, §10.3)
 ; =============================================================================
 
-; --- flt_to_int16: FAC/FACTYP -> DE, truncating toward zero, address domain
-; (-32769<x<65536; a value >=32768 wraps by -65536 first, spec §10.3). Runs eagerly on
-; every float factor (ev_f_float, expr.asm), including inside pure-float expressions that
-; must not abort, so it is silent: out of domain -> DE=0, no error flag (the fallback value
-; unwired int consumers see; wired ones dispatch on FACTYP). The reference truncates
-; (oracle capture, spec §10.3). A thin wrapper over float-arith.asm's domain_convert_core
-; in its ADDRESS-domain mode: the checked callers (fac_to_int_addr for POKE/VPOKE/HEX$)
-; turn its CF out-of-domain signal into an error; this one ignores it.
+; --- flt_to_int16: the real number in FAC -> DE, truncated toward zero, for the sub-ROM's
+; maths, which knows its value is small. No error: DE = 0 outside -32769 < x < 65536.
+; Statements and functions convert with fac_to_int_strict / fac_to_int_addr, which raise.
 ; Evidence: tests/test_float.py.
 flt_to_int16:
                 ld      a,1

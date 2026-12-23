@@ -5382,3 +5382,12 @@ read from the frame in the VG-8020's stack RAM
 reference ROM byte was read, hashed or disassembled.
 
 **Code: own design**, on the number routines of basic/dacmath.asm.
+
+## An integer is made only where one is wanted (2026-12-23) — basic/float-arith.asm, basic/expr.asm
+
+**Behaviour source: black-box measurement only.** 34 statements and functions with 1.7, 15.9,
+-1.5, 40000 and 70000 where an integer is wanted, typed BASIC on the VG-8020 and the CF-3300:
+a fraction is cut, a negative byte is Illegal function call, above 32767 is Overflow. The
+rows are in `basic_probe_intarg.py` and `diskbasic_probe_badfnum.py`.
+
+**Code: own design.** A real result no longer carries an integer copy in DE.

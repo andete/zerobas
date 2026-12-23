@@ -113,6 +113,12 @@ ASSERTED = [
     ("width_n",       "WIDTH 256",           "ERR5"),  # >255, <=int16 -> ERR5
     ("width_ovf",     "WIDTH 99999",         "ERR6"),  # >int16 -> ERR6
     ("width_ok",      "WIDTH 32",            "cont"),  # in byte domain (valid both modes) -> cont
+    ("color_40k",     "COLOR 40000",         "ERR6"),
+    ("color_70k",     "COLOR ,,70000",       "ERR6"),
+    ("color_16",      "COLOR 16",            "ERR5"),
+    ("color_frac",    "COLOR 15.9",          "cont"),
+    ("bsave_ovf",     'BSAVE"CAS:A",70000,&HC000', "ERR6"),
+    ("csave_ovf",     'CSAVE"A",70000',      "ERR6"),
 ]
 
 # Not yet faithful — reported as a straight differential until their stage lands.

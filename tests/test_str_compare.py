@@ -324,10 +324,9 @@ def run():
         # F3 S3a (docs/concepts/variables.md): numeric variables are now
         # TYPED, keyed on (name, resolved type) with variable-width entries: an
         # unsuffixed name like T/U/V/R defaults to DOUBLE. Read
-        # through var_load_fac instead (BC=key, A=8=double), which returns the
-        # variable's int16 fast-path value exactly like every other float-aware
-        # int consumer (ev_f_var, PRINT, ...).
-        return mm.call("var_load_fac", a=8, b=ord(name), c=0).de
+        # through var_load_fac instead (BC=key, A=8=double) and convert.
+        de = mm.call("var_load_fac", a=8, b=ord(name), c=0).de
+        return mm.call("fac_to_int_strict", de=de).de
 
     # IF <string vs number> THEN <clause>: the clause must NOT run, AND the whole
     # RUN aborts to the prompt -- the line below the offending one does NOT run.

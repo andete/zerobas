@@ -46,7 +46,7 @@ WHAT IS NEW HERE, AND IS NOT IN `make tmfp-acceptance`:
            its own.
   w.*      The three readers that branched on the fault KIND and are now
            WIDENED to any pending code: fch_check (files.asm, all 12 file
-           verbs), eval_chan (float-arith.asm), ev_ff_ckpdl (expr.asm).
+           verbs), the channel number (eval_byte_arg), ev_ff_ckpdl (expr.asm).
 
 TWO READINGS, ONE GRAMMAR (D-ROWSHAPE): `o.*`/`n.*`/`r.*`/`w.*` rows are TRAPPED
 and read `[ ERR ]` from inside the handler; `u.*` rows are UNTRAPPED and read
@@ -209,7 +209,7 @@ CASES = [
     ("w.lof.dz",   "t", CLS + f"V=LOF({FP}+1)"),      # files.asm fch_check
     ("w.lof.5",    "t", CLS + f"V=LOF({FP5}+1)"),
     ("w.eof.dz",   "t", CLS + f"V=EOF({FP}+1)"),
-    ("w.chan.dz",  "t", CLS + f'PRINT #{FP}+1,"X"'),  # float-arith eval_chan
+    ("w.chan.dz",  "t", CLS + f'PRINT #{FP}+1,"X"'),  # the channel number
     ("w.pdl.dz",   "t", CLS + f"V=PDL({FP}+1)"),      # expr.asm ev_ff_ckpdl
     ("w.pdl.5",    "t", CLS + f"V=PDL({FP5}+1)"),
 
@@ -266,7 +266,7 @@ NEGATIVE = {
     "n.tm.rnd":  "NEGATIVE CONTROL — ev_mc_arg_checked's collapsed test",
     "n.tm.hex":  "NEGATIVE CONTROL — sfr_argok's deleted promotion, same answer",
     "n.tm.lof":  "NEGATIVE CONTROL — fch_check, widened but single-fault",
-    "n.tm.chan": "NEGATIVE CONTROL — eval_chan, widened but single-fault",
+    "n.tm.chan": "NEGATIVE CONTROL — the channel number, widened but single-fault",
     "n.ok.w":    "NEGATIVE CONTROL — NO fault at all: penderr_set must not "
                  "invent one",
     "n.ok.pdl":  "NEGATIVE CONTROL — a clean PDL still runs its domain check",

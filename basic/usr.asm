@@ -111,9 +111,9 @@ usr_ret:
                 cp      3
                 jr      z,ur_str
                 cp      4
-                jp      z,fac_typ_int16     ; a float result is already in FAC (= DAC):
+                jp      z,fac_is_typ     ; a float result is already in FAC (= DAC):
                 cp      8                   ; FACTYP := A, DE = the rounded int
-                jp      z,fac_typ_int16
+                jp      z,fac_is_typ
                 ld      de,(DAC+2)          ; an integer result
                 jp      flt_int_result      ; FACTYP := 2
 ur_str:                                     ; a string result: DAC+2 = its descriptor

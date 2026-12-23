@@ -138,7 +138,7 @@ gp_common:
                 jr      nz,gp_nochan
                 inc     hl
 gp_nochan:
-                call    eval                ; DE = channel
+                call    eval_byte_arg       ; DE = channel
                 call    fch_check           ; ERR 5 / 59 / 52
                 ; the channel must be open RANDOM (FCH_MODES[ch] == 4): not open is 59,
                 ; open but not RANDOM 61, a device channel 58.

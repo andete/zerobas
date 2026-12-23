@@ -180,7 +180,7 @@ CASES = [
     # -- els_tc_common (missing.asm): `A$=<numeric>` re-evaluates the RHS -----
     ("o.els.fp",  "t", CLS + f"Q2$={FP}+{TM}"),
     ("o.els.tm",  "t", CLS + f"Q2$={TM}+{FP}"),
-    # -- eval_chan (float-arith.asm): the one caller whose ordering was already
+    # -- the channel number (eval_byte_arg): the one caller whose ordering was already
     #    CHANGED on a measurement (D-BADFNUM §6), and the filed item's predicted
     #    refuter. A TMISMATCH channel SKIPS the coercion, so a fix that stops
     #    arming TMISMATCH lets the coercion run -- and the coercion can write
@@ -450,7 +450,7 @@ DENOMINATOR = (
     "(WHICH READER of the two deferred flags: the twelve check_expr_errors "
     "sites, reached here via WIDTH / CLEAR / LOCATE (eval_int16_checked), IF, "
     "PRINT (exp_num), PRINT's string-operand path (exps_notrel), PRINT # "
-    "(eval_chan) and A$=<numeric> (els_tc_common); PLUS the two SEPARATE "
+    "(the channel number) and A$=<numeric> (els_tc_common); PLUS the two SEPARATE "
     "hand-rolled copies of the same ordering that a fix to check_expr_errors "
     "would not move at all -- check_expr_errors_popbc (ex_let) and ex_let_arr "
     "(arrays.asm); PLUS the four readers that test TMISMATCH and never test "

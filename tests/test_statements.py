@@ -76,7 +76,8 @@ def run_prog_cap(m, lines):
 def var(m, name):
     """The variable `name` (a letter, at the type DEFTBL gives it) as an int16; 0 if there is none."""
     letter = ord(name.upper())
-    return m.call("var_load_fac", b=letter, c=0, a=m.peek(m.sym["DEFTBL"] + letter - ord("A"))[0]).de
+    cpu = m.call("var_load_fac", b=letter, c=0, a=m.peek(m.sym["DEFTBL"] + letter - ord("A"))[0])
+    return m.call("fac_to_int_strict", de=cpu.de).de
 
 
 def run():

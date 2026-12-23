@@ -700,10 +700,9 @@ ev_f_word:                                  ; $0C/$1C,<word LE>
                 inc     ix                  ; past the token and its word
                 ret
 
-; --- ev_f_float: SNG_TOKEN/DBL_TOKEN factor -> FAC/FACTYP + DE ------
+; --- ev_f_float: SNG_TOKEN/DBL_TOKEN factor -> FAC/FACTYP ------
 ; Copies the token's 4 (single) / 8 (double) value bytes into FAC, sets FACTYP
-; (4/8), and returns DE = the value rounded to int16 (flt_to_int16), so int
-; consumers work unchanged. A float in an int context rounds silently.
+; (4/8).
 ev_f_float:                                 ; A = SNG_TOKEN ($1D) / DBL_TOKEN ($1F)
     IF DBL_TOKEN-SNG_TOKEN != 2
                 db      EV_F_FLOAT_NEEDS_DBL_TOKEN_EQ_SNG_TOKEN_PLUS_2
@@ -720,7 +719,7 @@ eff_cp:
                 inc     hl
                 inc     ix
                 djnz    eff_cp
-                jp      flt_to_int16        ; DE = rounded int16 (0 if out of range)
+                ret
 
 ; --- ev_f_pos: unary plus is the identity ----------------------------
 ; Consumes the token and re-enters ev_f: the operand is just the next factor.
@@ -755,8 +754,7 @@ evfn_flt:
                 cp      3                   ; A = FACTYP
                 jp      z,ev_f_tmm          ; -"A"
                 pop     af
-                jp      flt_neg             ; float: the sign lives in FAC, and DE's
-                                            ; int16 view is already 0-operand
+                jp      flt_neg             ; float: the sign lives in FAC
 
 ev_f_paren:
                 inc     ix                  ; '('
@@ -813,12 +811,10 @@ ev_ff_arg_in:                               ; VARPTR(#n) joins here with IX on t
                 pop     bc
                 call    evsp_closen
                 inc     ix
-                ; Checked int coercion for PEEK/INP (address domain) and VPEEK
-                ; (VRAM 0..16383): the argument's FAC/FACTYP is still its own type
-                ; here (flt_int_result below forces int), so re-coerce it checked.
-                ; fac_to_int_addr/_strict clobber C, so the selector is guarded for
-                ; the read dispatch (a raise leaves BC on the stack; SAVSTK resets
-                ; SP). EOF/LOF/DSKF keep their own channel handling.
+                ; The argument becomes the integer its function takes: a VRAM address for
+                ; VPEEK, an address for INP and PEEK, a byte for all others (Overflow outside
+                ; int16, Illegal function call if negative or above 255). The conversions
+                ; clobber C; a raise may leave BC on the stack.
                 push    bc
                 ld      a,c
                 cp      VPEEK_TOKEN
@@ -827,57 +823,43 @@ ev_ff_arg_in:                               ; VARPTR(#n) joins here with IX on t
                 jr      z,ev_ff_ckaddr
                 cp      PEEK_TOKEN
                 jr      z,ev_ff_ckaddr
+                call    get_byte_arg        ; E = the byte, D = 0
+                pop     bc
     IF I1_RESIDENT
-                ; STICK/STRIG/PDL/PAD: the device index is a small non-negative
-                ; byte, so get_byte_arg is the right checked coercion (truncate
-                ; toward zero, ERR 6 outside int16, ERR 5 if negative or >255);
-                ; only the per-function bound is left to test: STICK 0..2,
-                ; STRIG 0..4, PDL 1..12, PAD 0..7.
+                ld      a,c
+                ld      b,3                 ; STICK: 0..2
                 cp      STICK_TOKEN
-                jr      z,ev_ff_ckstick
+                jr      z,ev_ff_ckdom
+                ld      b,5                 ; STRIG: 0..4
                 cp      STRIG_TOKEN
-                jr      z,ev_ff_ckstrig
+                jr      z,ev_ff_ckdom
     IF I2_RESIDENT
-                cp      PDL_TOKEN
-                jr      z,ev_ff_ckpdl
+                ld      b,8                 ; PAD: 0..7
                 cp      PAD_TOKEN
-                jr      z,ev_ff_ckpad
-    ENDIF
-                jr      ev_ff_ckdone        ; PEEK/VPEEK/INP/EOF/LOF/DSKF: no byte domain
-ev_ff_ckstrig:
-                call    get_byte_arg        ; A = E = index (D = 0)
-                cp      5                   ; STRIG: 0..4
-                jr      ev_ff_ckdom
-ev_ff_ckstick:
-                call    get_byte_arg
-                cp      3                   ; STICK: 0..2
-                jr      ev_ff_ckdom
-    IF I2_RESIDENT
-ev_ff_ckpad:
-                call    get_byte_arg
-                cp      8                   ; PAD: 0..7
-                jr      ev_ff_ckdom
-ev_ff_ckpdl:
-                call    get_byte_arg
-                ; PDL's domain excludes 0.
-                ld      a,e                 ; the byte get_byte_arg left in E
-                dec     a                   ; PDL 1..12 -> 0..11 (0 -> $FF -> illegal)
-                cp      12
-    ENDIF
-ev_ff_ckdom:
-                jp      nc,gb_illegal       ; -> ERR 5 illegal function call
-                jr      ev_ff_ckdone
+                jr      z,ev_ff_ckdom
+                cp      PDL_TOKEN
+                jr      nz,ev_ff_ckdone
+                ld      b,13                ; PDL: 1..12
+                ld      a,e
+                or      a
+                jp      z,gb_illegal
     ELSE
                 jr      ev_ff_ckdone
     ENDIF
-ev_ff_ckaddr:                             ; PEEK/INP: address domain, Overflow beyond
-                call    fac_to_int_addr     ; DE = checked addr; Overflow outside -32768..65535
+ev_ff_ckdom:
+                ld      a,e
+                cp      b
+                jp      nc,gb_illegal
+    ENDIF
                 jr      ev_ff_ckdone
-ev_ff_ckvram:                               ; VPEEK: VRAM 0..16383 (the shared get_vram_arg
-                call    get_vram_arg        ; leaf, as VPOKE:
-                                            ; DE=checked addr; ERR 6 >int16 / ERR 5 outside)
+ev_ff_ckaddr:
+                call    fac_to_int_addr     ; DE = the address; Overflow outside -32768..65535
+                jr      ev_ff_ckpop
+ev_ff_ckvram:
+                call    get_vram_arg        ; DE = 0..16383, as VPOKE
+ev_ff_ckpop:
+                pop     bc                  ; C = the selector
 ev_ff_ckdone:
-                pop     bc                  ; C = selector restored for the read dispatch
                 call    flt_int_result      ; the function returns an int even if its
                 ld      a,c                 ; dispatch on the selector
                 cp      VARPTR_TOKEN        ; VARPTR(#n), which joined at ev_ff_arg_in
@@ -1061,8 +1043,7 @@ ev_ff_lof:                                  ; LOF(n): length of open input file 
                 ; Evidence: measured on the CF-3300 (LOF is a double: PUT#1,300 then LOF(1) prints 76800).
                 ; The result is a DOUBLE carrying the whole 32-bit size, not its low
                 ; 16 bits: a 65280-byte file must read 65280 rather than -256, and
-                ; LOF(1)/7 prints 14 significant digits. The handler leaves it in DAC;
-                ; DE is refreshed from it, as every ev_f_* factor does.
+                ; LOF(1)/7 prints 14 significant digits. The handler leaves it in DAC.
                 ; Evidence: evidence/loftype_probe.py.
                 call    fch_check           ; 5 / 59 / 52 -- see ev_ff_eof above,
                                             ; including why channel 0 never
@@ -1080,9 +1061,7 @@ ev_ff_field:                                ; C = the din_call op (6 LOF, 8 LOC)
                                             ; it (the NMS 1200's, through CONINT at $521F)
                 ld      a,c
                 call    din_call            ; H.LOF / H.LOC: DAC = the value, a double
-                jp      fac_dbl_int16       ; FACTYP 8, then refresh DE: the silent
-                                            ; address-domain contract every ev_f_* tail
-                                            ; keeps
+                jp      fac_is_dbl
 
 ev_ff_loc:                                  ; LOC(n)
                 ; LOC is the disk ROM's H.LOC in every mode: the random record of the
@@ -1103,7 +1082,8 @@ ev_ff_loc:                                  ; LOC(n)
 ; fch_ctx_addr is a CALSLT and IX is the evaluator's token cursor, so IX is saved
 ; across it (as in lof_nz).
 ev_ff_varptrch:
-                call    fch_check_d         ; 5; Z on #0 -- FCB #0 is an
+                ld      a,e
+                or      a                   ; Z on #0 -- FCB #0 is an
                 call    nz,fch_check_nz     ; address too, so
                                             ; only #1.. take the 52 range test
                 push    ix
@@ -1195,7 +1175,7 @@ ev_cv_back:
                 pop     ix
                 ; CVI: VALTYP 2, the integer at DAC+2; CVS / CVD: VALTYP 4 / 8, the value in DAC
                 bit     1,c                 ; C = 2 (CVI) has bit 1; 4 / 8 do not
-                jp      z,flt_to_int16      ; float: tail, sets DE, returns to OUR caller
+                ret     z                   ; a float
                 ld      de,(FAC+2)          ; the integer
                 ret
 
@@ -1339,7 +1319,7 @@ evmc_ts_hit:
     ENDIF
 
 ; --- ev_mc_arg: parse "( <numeric expr> )" from IX, positioned on the selector byte ---
-; out: DE = the argument's int16 fast value, FAC/FACTYP = its real type. Unlike
+; out: FACTYP = the argument's type, DE = it if an integer, FAC if not. Unlike
 ; ev_ff_arg this does not force FACTYP:=2: each evmc_* picks its result type from
 ; the argument's. IX advanced past ')'. Clobbers as ev_xor.
 ev_mc_arg:
@@ -1351,11 +1331,11 @@ ev_mc_arg:
                 ret
 
 ; --- evconv_pack_same_type: the end of INT and FIX: DAC holds the integer part, FACTYP is
-; the argument's. DE := its int16 value. Clobbers A, B, C, D, E, H, L.
+; the argument's. Clobbers A, B, C, D, E, H, L.
 evconv_pack_same_type:
                 ld      a,(FAC)
                 and     $7F
-                jp      nz,flt_to_int16
+                ret     nz
 ecpst_zero:                                 ; shared tail: FAC := float zero, DE = 0
                 xor     a                   ; entered from var_load_fac (unset float)
                 ld      (FAC),a
@@ -1371,8 +1351,8 @@ evmc_arg_int:
 
 ; --- evmc_abs: ABS(x) -> |x|, same FACTYP as x ---
 ; Int path: magnitude, except -32768 escapes int16 and promotes to double
-; +32768.0. Float path: clear FAC's sign bit in place (0's is already clear) and
-; refresh DE; FACTYP untouched.
+; +32768.0. Float path: clear FAC's sign bit in place (0's is already clear);
+; FACTYP untouched.
 evmc_abs:
                 call    evmc_arg_int
                 jr      nz,evabs_float
@@ -1396,7 +1376,7 @@ evabs_float:
                 ret     z                   ; zero: nothing to clear, DE already 0
                 and     $7F
                 ld      (FAC),a
-                jp      flt_to_int16        ; tail call: DE refreshed; FACTYP untouched
+                ret
 
 ; --- evmc_sgn: SGN(x) -> -1/0/+1, always int (FACTYP:=2) ---
 evmc_sgn:
@@ -1490,8 +1470,8 @@ evmc_cdbl:
 ; --- evmc_sqr: SQR(x) -> non-negative square root, double ---
 ; Same arg-parse + widen shape as evmc_int/evmc_fix, then dispatches to fp_sqrt
 ; in the sub-ROM page-1 island via SUBROM_ENTRY_BASE_P1 + SUBROM_IDX_SQR. fp_sqrt
-; is compute-only: it leaves FAC correct but sets neither FACTYP nor DE, so the
-; evmc_dispatch tail sets FACTYP:=8 and refreshes DE via flt_to_int16. A domain
+; is compute-only: it leaves FAC correct but does not set FACTYP; the
+; evmc_dispatch tail does. A domain
 ; error (x<0) raises Illegal function call through raise_now8.
 ; Evidence: docs/spec-basic-math-pack.md §10.5; docs/spec-basic-subrom-mathpack.md §2/§3.
 evmc_sqr:
@@ -1542,14 +1522,13 @@ evmc_dispatch:
                 pop     ix                  ; IX = tenant entry
                 jp      cpow_tail           ; tail in basic/float-arith.asm: subrom_call,
                                             ; pop ix, subrom_absent_error on CF, then
-                                            ; FACTYP=8 and DE := flt_to_int16(FAC)
+                                            ; FACTYP=8
 
 ; --- evmc_log: LOG(x) -> natural logarithm, double ---
 ; Evidence: docs/mathpack.md §2.
 ; Same shape as evmc_sqr, with the domain check widened to x>0 (0 and a sign bit go
 ; to evmc_sqr_err). Dispatches to fp_log via
-; SUBROM_IDX_LOG; fp_log is compute-only, so evmc_dispatch sets FACTYP:=8 and
-; refreshes DE.
+; SUBROM_IDX_LOG; fp_log is compute-only, so evmc_dispatch sets FACTYP:=8.
 evmc_log:
                 call    evmc_prologue
                 ld      a,(DAC)
@@ -1596,7 +1575,7 @@ evmc_exp_huge:
 ; Evidence: docs/mathpack.md §2 (total over all x).
 ; ATN / SIN / COS / TAN / RND have no stubs of their own: they share
 ; evmc_total. All five are total over all x and compute-only, so the one
-; evmc_dispatch does the FACTYP:=8 and flt_to_int16 refresh for them.
+; evmc_dispatch does the FACTYP:=8 for them.
 
 ; --- ev_f_varptr: VARPTR(<var>) -> address of the variable's value field ---
 ; Returns the address of the 2-byte value cell in zerobas's own variable table

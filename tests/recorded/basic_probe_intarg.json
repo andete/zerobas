@@ -451,6 +451,60 @@
     "result":[
      "    C#                                      Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color auto  goto  list  run         "
     ]
+   },
+   {
+    "cases":[
+     ["direct",["10 ON ERROR GOTO 100","20 COLOR 40000","30 PRINTCHR$(67);CHR$(35):END","100 PRINTCHR$(35);ERR;CHR$(35)","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  MSX BASIC version 1.0                   Copyright 1983 by Microsoft             28815 Bytes free                        Ok                                      10 ON ERROR GOTO 100                    20 COLOR 40000                          30 PRINTCHR$(67);CHR$(35):END           100 PRINTCHR$(35);ERR;CHR$(35)          RUN                                     # 6 #                                   No RESUME in 100                        Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["10 ON ERROR GOTO 100","20 COLOR ,,70000","30 PRINTCHR$(67);CHR$(35):END","100 PRINTCHR$(35);ERR;CHR$(35)","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  MSX BASIC version 1.0                   Copyright 1983 by Microsoft             28815 Bytes free                        Ok                                      10 ON ERROR GOTO 100                    20 COLOR ,,70000                        30 PRINTCHR$(67);CHR$(35):END           100 PRINTCHR$(35);ERR;CHR$(35)          RUN                                     # 6 #                                   No RESUME in 100                        Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["10 ON ERROR GOTO 100","20 COLOR 16","30 PRINTCHR$(67);CHR$(35):END","100 PRINTCHR$(35);ERR;CHR$(35)","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  MSX BASIC version 1.0                   Copyright 1983 by Microsoft             28815 Bytes free                        Ok                                      10 ON ERROR GOTO 100                    20 COLOR 16                             30 PRINTCHR$(67);CHR$(35):END           100 PRINTCHR$(35);ERR;CHR$(35)          RUN                                     # 5 #                                   No RESUME in 100                        Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["10 ON ERROR GOTO 100","20 COLOR 15.9","30 PRINTCHR$(67);CHR$(35):END","100 PRINTCHR$(35);ERR;CHR$(35)","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  MSX BASIC version 1.0                   Copyright 1983 by Microsoft             28815 Bytes free                        Ok                                      10 ON ERROR GOTO 100                    20 COLOR 15.9                           30 PRINTCHR$(67);CHR$(35):END           100 PRINTCHR$(35);ERR;CHR$(35)          RUN                                     C#                                      Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["10 ON ERROR GOTO 100","20 BSAVE\"CAS:A\",70000,&HC000","30 PRINTCHR$(67);CHR$(35):END","100 PRINTCHR$(35);ERR;CHR$(35)","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  MSX BASIC version 1.0                   Copyright 1983 by Microsoft             28815 Bytes free                        Ok                                      10 ON ERROR GOTO 100                    20 BSAVE\"CAS:A\",70000,&HC000            30 PRINTCHR$(67);CHR$(35):END           100 PRINTCHR$(35);ERR;CHR$(35)          RUN                                     # 6 #                                   No RESUME in 100                        Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["10 ON ERROR GOTO 100","20 CSAVE\"A\",70000","30 PRINTCHR$(67);CHR$(35):END","100 PRINTCHR$(35);ERR;CHR$(35)","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  MSX BASIC version 1.0                   Copyright 1983 by Microsoft             28815 Bytes free                        Ok                                      10 ON ERROR GOTO 100                    20 CSAVE\"A\",70000                       30 PRINTCHR$(67);CHR$(35):END           100 PRINTCHR$(35);ERR;CHR$(35)          RUN                                     # 6 #                                   No RESUME in 100                        Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
    }
   ]
  }

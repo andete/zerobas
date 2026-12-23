@@ -39,7 +39,6 @@ vlf_unset_int   equ     ret_de0
 trap_syntax     equ     pl_syntax   ; ERR 2 (malformed trap statement)
                                 ; (from basic/program.asm; basic/trapstmt.asm and
                                 ; interp.asm use it above program.asm)
-fchk_ifc        equ     gb_illegal  ; ERR 5 (err_msgtab[5])
                                 ; (from basic/files.asm)
 ex_donothing    equ     gb_illegal
                                 ; (from basic/interp.asm)

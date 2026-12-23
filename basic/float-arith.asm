@@ -19,7 +19,7 @@
 ; A number is worked on as it is stored: a lead byte (sign, decimal exponent + 64) and
 ; packed digits, 3 bytes of them for a single and 7 for a double. Every float operation
 ; is made in double precision: its operands go to DAC (FAC here) and ARG as doubles, and
-; it leaves a double in DAC, FACTYP=8 and DE = a silent flt_to_int16 of the result.
+; it leaves a double in DAC and FACTYP=8.
 ;
 ; Runtime errors (Overflow, Division by zero) are raised at once through raise_now
 ; (basic/str-engine.asm), which does not return, also from a sub-ROM tenant.
@@ -159,19 +159,15 @@ crt_cp:                                     ; flags := A - (CRTCNT + CNSDFG); A,
                 cp      c
                 pop     bc
                 ret
-; --- fac_dbl_int16: publish FAC as a DOUBLE, then hand DE to our caller -------
-; A tail, not a call: whoever jumps here returns to THEIR caller out of
-; flt_to_int16. Reached by fall-through, by `^`'s `jp` below, and from
-; basic/expr.asm (evmc_dispatch, evmc_exp_huge).
-;
-; It must stay in the page-0 low region: two of its callers run inside the
-; page-1 tenant's resident closure with page 1 switched out, so a `jp` into
-; page 1 would hang (subrom-closure-check refuses it; docs/spec-basic-ngram14.md §2).
-fac_dbl_int16:
+; --- fac_is_dbl: every double result's end: FACTYP := 8. --- fac_is_typ: FACTYP := A.
+; DE is no part of a real number: who wants an integer converts it (fac_to_int_strict,
+; fac_to_int_addr, flt_to_int16). Tenants with page 1 switched out come here, so this stays
+; in the low region. Clobbers A.
+fac_is_dbl:
                 ld      a,8
-fac_typ_int16:                              ; FACTYP := A, then the int16 tail
+fac_is_typ:
                 ld      (FACTYP),a
-                jp      flt_to_int16        ; tail call: sets DE, returns to our caller
+                ret
 ; raf_zero_ok is an alias for cpow_x0_pos (its equ is in basic/aliases-early.inc).
 
 ; --- fac_zero_mantissa: zero the FAC mantissa so a zero FAC is canonical ----
@@ -202,7 +198,7 @@ raf_zero_ok:
 
 ; --- domain_convert_core: the shared body of both converters. CVT_MODE selects the
 ; domain: 0 = strict int16 (\, MOD, AND, OR, XOR, NOT; -32769<x<32768, no wrap), 1 = address
-; (POKE, VPOKE, HEX$, flt_to_int16 in float.asm; -32769<x<65536, a value >=32768 wraps).
+; (POKE, VPOKE, HEX$, flt_to_int16; -32769<x<65536, a value >=32768 wraps).
 ; out: CF clear + DE = result, or CF set + DE = 0 (out of domain; the caller decides between
 ; an error and silence). Does not check FACTYP==2 (every caller does). Clobbers A, B, C, D, E, H, L.
 domain_convert_core:
@@ -393,18 +389,6 @@ eval_addr:
                 ret
     ENDIF
 
-; --- eval_chan: evaluate a file-channel-number expression. eval raises what the expression
-; itself gets wrong (`PRINT#1+0*(1/0)`, `INPUT#A$`); the address-domain int coercion raises
-; Overflow for an out-of-range value (`INPUT#99999*99999`).
-; Shared by INPUT#/LINE INPUT# (files.asm) and PRINT# (print.asm).
-; out: DE = channel number, HL past the expr. Clobbers as eval + fac_to_int_addr.
-eval_chan:
-                call    eval
-                push    hl
-                call    fac_to_int_addr     ; out of the int domain: Overflow raised
-                pop     hl
-                ret
-
 ; --- fac_to_int_strict_reset: fac_to_int_strict, then FACTYP := 2. The shared tail for
 ; expr.asm's logical, \ and MOD operand sites (ev_xor/ev_or/ev_and/ev_not/ev_mod/ev_idiv),
 ; each of which needs the reset right after the conversion (spec §1 bullet 4). Clobbers as
@@ -477,10 +461,10 @@ opd_float:
                 ret     z
                 jr      dbl_tail
 
-; --- fac_to_dbl: DAC := the value in hand as a double, FACTYP := 8, DE := its int16 value.
+; --- fac_to_dbl: DAC := the value in hand as a double, FACTYP := 8.
 fac_to_dbl:
                 call    dac_dbl
-                jp      fac_dbl_int16
+                jp      fac_is_dbl
 ; --- flt_ret_32768: the result +32768, which no int16 holds: ABS(-32768), - of it and
 ; -32768\-1 come here. --- flt_ret_uint: DE = 0..65535 as a double.
 flt_ret_32768:
@@ -489,16 +473,16 @@ flt_ret_uint:
                 ld      hl,DAC
                 xor     a
                 call    dbl_uint
-                jp      fac_dbl_int16
+                jp      fac_is_dbl
 ; --- fac_to_sng: DAC := the value in hand as a single: rounded half up to 6 digits.
-; --- dac_sng: the same for a double that DAC holds. FACTYP := 4, DE := its int16 value.
+; --- dac_sng: the same for a double that DAC holds. FACTYP := 4.
 ; Past the range is Overflow. Clobbers A, B, C, DE, HL.
 fac_to_sng:
                 call    dac_dbl
 dac_sng:
                 call    sng_round
                 ld      a,4
-                jp      fac_typ_int16
+                jp      fac_is_typ
 ; --- sng_round: the first four bytes of the double in DAC := it as a single.
 sng_round:
                 ld      a,(DAC+4)
@@ -956,7 +940,7 @@ cpow_tail:
                                             ; in FAC (compute-only tenant).
                 pop     ix
                 jp      c,subrom_absent_error
-                jp      fac_dbl_int16
+                jp      fac_is_dbl
 
 ; --- combine_cmp: ev_rel's numeric-compare site. Both-int -> cmp16_bits ----
 ; (tail-called). Any float -> widen both to double + fp_cmp. FACTYP is always
@@ -1024,8 +1008,7 @@ sdivmod_mag:
 ; --- signed_div_de_bc: DE=dividend, BC=divisor (both SIGNED int16) -------
 ; -> DE = truncating signed quotient. Divisor 0 -> Division by zero. Quirk:
 ; -32768\-1 -> +32768, which escapes int16 without an error; it is realised by
-; promoting that one case to a double (FAC := 32768.0, FACTYP=8, DE := silent
-; flt_to_int16 of it). Clobbers A, B, C, D, E, H, L.
+; promoting that one case to a double (FAC := 32768.0, FACTYP=8). Clobbers A, B, C, D, E, H, L.
 signed_div_de_bc:
                 call    sdivmod_zerocheck
                 ld      a,b                 ; B/D still hold the original signed

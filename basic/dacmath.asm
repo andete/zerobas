@@ -10,7 +10,7 @@
 ; An operand is a double as BASIC stores it, 8 bytes: the lead byte (bit 7 the sign, the
 ; rest the decimal exponent + 64, the value being 0.d0d1..d13 x 10^exponent) and seven
 ; bytes of packed decimal digits. A lead byte of 0 is the number 0. The result goes to DAC,
-; FACTYP := 8, and DE := its int16 value (flt_to_int16, silent). ARG is not kept.
+; FACTYP := 8. DE is no part of the result. ARG is not kept.
 ;
 ; The byte behind each operand is its guard: the 15th digit, in the high nibble.
 ; Scratch: HOLD8 (the multiples, then the product), DIVREM / DIVPAD / FPD_*.
@@ -108,14 +108,14 @@ dad_far:
 dop_done:
                 ld      a,(DAC+1)
                 or      a
-                jp      nz,fac_dbl_int16
+                jp      nz,fac_is_dbl
                 ld      hl,DAC+2
                 ld      b,6
 dop_any:
                 or      (hl)
                 inc     l
                 djnz    dop_any
-                jp      nz,fac_dbl_int16
+                jp      nz,fac_is_dbl
                 jp      raf_zero_ok
 
 dad_minus:

@@ -109,7 +109,9 @@ VERBS = [
 #   c2    > MAXF (MAXFILES defaults to 1), still <= FCH_CEIL
 #   c16   > MAXF *and* above the measured reference ceiling of 15
 #   c256  D != 0.  Six of the nine sites used to truncate this to E = 0 silently.
-#   cneg  through eval_chan's int coercion first
+#   cneg  negative: also not a byte
+#   c40k  past int16: Overflow, though it would be an address
+#   c70k  past every integer: Overflow, never channel 0 (CLOSE #70000 must not close all)
 #   ctm   a STRING channel expression -> `Type mismatch`, uniformly, all 12 verbs.
 #
 # 🔴 `ctm` IS HERE BECAUSE SAMPLING IT COST A REGRESSION.  It began as three edge
@@ -121,7 +123,8 @@ VERBS = [
 # earned its keep by going red, one axis over from the axis this slice was
 # already sweeping deliberately.
 CLASSES = [("c0", "0"), ("c2", "2"), ("c16", "16"),
-           ("c256", "256"), ("cneg", "-1"), ("ctm", "A$")]
+           ("c256", "256"), ("cneg", "-1"),
+           ("c40k", "40000"), ("c70k", "70000"), ("ctm", "A$")]
 
 CASES = [
     ("ctl_syntax",     ['OPEM "HI.TXT" FOR INPUT AS #1']),
@@ -153,9 +156,11 @@ for _lbl, _stmt in [("trap_prw0", 'PRINT #0,"X"'), ("trap_prw2", 'PRINT #2,"X"')
 for _lbl, _line in [
         ("edge_flt_prw", 'PRINT #1.7,"X"'),      # float channel truncates to 1
         ("edge_flt_lof", "PRINT LOF(1.7)"),
-        ("edge_ovf",     'PRINT #99999*99999,"X"'),  # eval_chan raises FIRST
+        ("edge_ovf",     'PRINT #99999*99999,"X"'),  # the expression raises FIRST
         ("edge_c255",    'PRINT #255,"X"'),      # D=0, E=255, > MAXF
         ("edge_c1_eof",  "PRINT EOF(1)"),
+        ("edge_dskf40k", "PRINT DSKF(40000)"),
+        ("edge_dskf70k", "PRINT DSKF(70000)"),
         ("edge_mf2_clo", "MAXFILES=2:CLOSE #2:PRINT 7"),
         ("edge_mf2_lof", "MAXFILES=2:PRINT LOF(2)")]:
     CASES.append((_lbl, [_line]))
@@ -209,14 +214,14 @@ REF_EXPECT: dict = {
     "trap_get2": 52, "trap_clo2": 52,
     "trap_lof0": 59, "trap_lof2": 52, "trap_lof1": 59,
     "edge_flt_prw": "FNO", "edge_flt_lof": "FNO", "edge_ovf": "OVF",
-    "edge_c255": "BFN", "edge_c1_eof": "FNO",
+    "edge_c255": "BFN", "edge_c1_eof": "FNO", "edge_dskf40k": "OVF", "edge_dskf70k": "OVF",
     "edge_mf2_clo": 7, "edge_mf2_lof": "FNO",
     "k0_trapped": 52, "k0_control": 0,
 }
 for _cn, _ in CLASSES:
     for _vn, _ in VERBS:
         REF_EXPECT[f"{_vn}_{_cn}"] = {"c0": "FNO", "c2": "BFN", "c16": "BFN",
-                                      "c256": "IFC", "cneg": "IFC",
+                                      "c256": "IFC", "cneg": "IFC", "c40k": "OVF", "c70k": "OVF",
                                       "ctm": "TMIS"}[_cn]
 # The FOUR exceptions to the rule, each measured, each the reason a "one code per
 # channel class" fix would be wrong. ⚠️ The `ctm` column has NONE -- CLOSE and OPEN

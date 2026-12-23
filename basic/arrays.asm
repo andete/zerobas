@@ -390,7 +390,7 @@ ela_done:                                   ; (ex_let_arr_str's exits join here 
 ; expr.asm, right after var_name_key; ev_f reaches ev_f_var only for a plain
 ; letter, never a function token, so a '(' after a plain name is a subscript).
 ; Resolves via ary_op0_vt (op=RESOLVE, auto-dim on read), then loads
-; FAC/FACTYP and the DE int16 fast path like var_load_fac's value-field read.
+; FACTYP and FAC or DE like var_load_fac's value-field read.
 ; An error in a subscript or in the resolve raises and does not return here.
 ev_f_arr:
                 call    ary_op0_vt     ; HL=cursor, DE=elem_addr
@@ -399,7 +399,7 @@ ev_f_arr:
                 ex      de,hl               ; HL = elem addr = the value field (DE dead)
                 ld      a,(ARY_TYPE)
                 jp      vlf_value           ; var_load_fac's value-field read:
-                                            ; FACTYP, then DE = int16 or FAC + flt_to_int16
+                                            ; FACTYP, then DE = int16 or FAC
 
 ; =============================================================================
 ; String arrays (docs/spec-basic-arrays-slice3-strings.md).

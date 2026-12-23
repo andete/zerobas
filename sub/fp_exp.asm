@@ -53,7 +53,8 @@ fp_exp:
                 ld      hl,ARG
                 or      (hl)
                 ld      (hl),a              ; a half, with q's sign
-                call    fp_add              ; DE = n8, the integer part
+                call    fp_add
+                call    flt_to_int16        ; DE = n8, the integer part
                 ld      hl,552
                 add     hl,de
                 bit     7,h

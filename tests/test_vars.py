@@ -214,7 +214,8 @@ def run():
     for n0, n1, vtype, val in keys:
         m.poke(s["FACTYP"], 2)
         m.call("var_store_fac", b=ord(n0), c=ord(n1), a=vtype, de=val)
-    got = [m.call("var_load_fac", b=ord(n0), c=ord(n1), a=vtype).de for n0, n1, vtype, _ in keys]
+    got = [m.call("fac_to_int_strict", de=m.call("var_load_fac", b=ord(n0), c=ord(n1), a=vtype).de).de
+           for n0, n1, vtype, _ in keys]
     ok_typed = got == [k[3] for k in keys]
     fails += not ok_typed
     print(f"{'PASS' if ok_typed else 'FAIL'}  A, AB and A% are three variables: "

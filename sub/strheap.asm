@@ -1304,8 +1304,7 @@ svp_fok:
 
 ; --- svp_token: decode the token tk_float emitted at (HL) -------------------
 ; out: SH_LEN = 0 and DE = the int16 value, or SH_LEN = FACTYP (4/8) with FAC
-; holding the value bytes -- the state basic/expr.asm's ev_f_float leaves, so the
-; glue's flt_to_int16 finishes the job the same way.
+; holding the value bytes -- the state basic/expr.asm's ev_f_float leaves.
 ; Clobbers A,B,C,D,E,H,L.
 svp_token:
                 ld      a,(hl)

@@ -344,15 +344,13 @@ scc_apply:
 
 ; scc_eval (main's clr_eval): evaluate a COLOR component and require 0..15.
 ; out: E = the value, D = 0. Anything else raises and does not return.
-; 16 is the first illegal value and `COLOR 256` is ERR 5 too, so the high byte is
-; tested first (256's low byte is 0). `COLOR=NEW` / `COLOR=` / `COLOR=,1` are Syntax
+; `COLOR=NEW` / `COLOR=` / `COLOR=,1` are Syntax
 ; error on both references, raised by the eval.
 scc_eval:
-                ld      ix,p0_eval
-                call    p1cb
-                ld      a,e                 ; 16..255 has a bit in $F0, and the
-                and     $F0                 ; high byte joins the test (256 has a
-                or      d                   ; low byte of 0 and must not pass)
+                ld      ix,p0_eval_byte_checked
+                call    p1cb                ; DE = the byte
+                ld      a,e
+                and     $F0
                 ret     z                   ; 0..15 -> good (E = it, D = 0)
                 jp      ls_illegal          ; ERR 5 Illegal function call
 

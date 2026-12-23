@@ -1269,9 +1269,8 @@ tok_skip_to:                                ; C = the terminator token
 ; The int-argument statements/functions (STRING$/SPACE$/ON/WIDTH byte 0..255;
 ; VPOKE/VPEEK VRAM 0..16383) must raise the reference's Overflow (ERR 6, arg > int16)
 ; or Illegal function call (ERR 5, in int16 but out of the per-site range), not
-; silently take a wrong low byte. Each re-coerces the argument checked from FAC
-; (fac_to_int_strict re-derives it: an out-of-int16 value is still a float in FAC even
-; though eval's silent flt_to_int16 zeroed DE). They sit at the end of the file so
+; silently take a wrong low byte. A real number arrives in FAC and is
+; converted here (fac_to_int_strict). They sit at the end of the file so
 ; they do not land between page 1's dense forward `jr`s and their targets
 ; (goto_resolve/ex_if).
 ;

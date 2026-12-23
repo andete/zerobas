@@ -85,7 +85,7 @@ call or a PRINT USING in progress is safe.
 
 **Results and errors.** A tenant leaves the result in `DAC`; `Overflow` is raised where it is found (`raise_now`).
 `cpow_tail` in [basic/float-arith.asm](../basic/float-arith.asm) calls the tenant, and sets `FACTYP` to 8 and `DE` from
-the result (`fac_dbl_int16`). Every result is a double. `CF` back from the call means "no sub-ROM".
+the result (`fac_is_dbl`). Every result is a double. `CF` back from the call means "no sub-ROM".
 
 **SQR.** `fp_sqrt` is the pencil-and-paper square root, digit by digit. The remainder starts as 5 times the argument; the
 root carries a 5 behind its last digit, and that odd multiple of 5 is subtracted from the remainder until it no longer

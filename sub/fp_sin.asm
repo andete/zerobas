@@ -100,7 +100,8 @@ snk_have_f:
                 call    mul_k               ; q, rounded: it only picks n
                 ld      hl,K_HALF
                 call    ld_arg
-                call    fp_add              ; E = n, the integer part
+                call    fp_add
+                call    flt_to_int16        ; E = n, the integer part
                 ld      a,e
                 ld      hl,MATH_J
                 add     a,(hl)

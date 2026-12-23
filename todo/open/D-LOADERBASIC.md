@@ -155,7 +155,12 @@
         once, at the FOR. NEXT has two arms instead of four paths. 565 B less in the main ROM (2026-12-23), five differences closed
         (D-FORINTLIM, D-FORSTEP0, D-FORCOMMA, D-NEXTFRAME, D-NEXTCREATE), and loops with fractions or above 32767 twice as fast.
         `+ - *` lost their detour for real numbers that are whole: packed digits are as fast without it.
-      ➡️ **NEXT**: every operation on real numbers also works out DE, the value as an integer, though few callers read it. Find who does,
-        and convert only there: less code, and time off every `+ - * /` and NEXT (a single-precision loop is 66/74 ticks).
-      ➡️ **THEN**: the rest of program flow (4,049 B on 2026-12-23, before FOR / NEXT): dispatch, GOSUB / RETURN, IF, ON, READ, RUN. First by
+      ✅ **An integer only where one is wanted, built 2026-12-23**. Every operation on real numbers also worked out DE, its value as an
+        integer, and 0 without an error when it did not fit. Now a statement or function converts its own argument, through one of
+        three checked routines: byte, integer, address. A channel number is a byte, so its own evaluator and range test are gone.
+        - 23 of 68 measured rows were wrong and are right now, all for the same reason: `CLOSE #70000` closed every file,
+          `COLOR 70000` was accepted, `BSAVE` with 70000 hung; both references say Overflow.
+        - 41 B less in the main ROM (2026-12-23). Ticks for 1000 passes, VG-8020 / before / now: default 77/69/57, single precision
+          66/74/62, `STEP .5` 82/73/62, nested 100/97/93. Every loop measured is now faster than the VG-8020's.
+      ➡️ **NEXT**: the rest of program flow (4,049 B on 2026-12-23, before FOR / NEXT): dispatch, GOSUB / RETURN, IF, ON, READ, RUN. First by
         job: which routines do the same thing, and how the reference does it. Speed may not suffer.

@@ -289,7 +289,7 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
   [sub/fatprim.asm](../../sub/fatprim.asm)). `MAXFILES` (`fs_maxfiles`) is in
   the same file. It calls back into main for what other verbs share:
   `fname_expr`, `dev_cmp`, `oo_parse_reclen` (`LEN=`), the channel checks
-  (`fch_check_d`, `fch_check_nz`) in [basic/files.asm](../../basic/files.asm),
+  (`fch_check`, `fch_check_nz`) in [basic/files.asm](../../basic/files.asm),
   where `INPUT #` (`inp_readvar`) also is.
 - `PRINT #` is `ex_print` in [basic/print.asm](../../basic/print.asm).
 - `GRP:`: the `OPEN` arm is `fo_dev_grp` in

@@ -627,7 +627,6 @@ def run():
     m.poke(SRC, b"(" + hx("1D 41 15 00 00") + b")\x00")
     cpu = m.call("eval", hl=SRC)
     ck("(1.5) keeps FACTYP=4 (parens preserve floatness)", m.peek(FACTYP)[0], 4)
-    ck("(1.5) still yields the truncated int in DE", cpu.de, 1)
 
     print("# --- a float function of a whole number, one and two digits: a double comes back ---")
     import math

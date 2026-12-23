@@ -4,7 +4,7 @@
 ; stated there applies. No disassembly.
 ; filestmt.asm -- zerobas-sub page 0: the file-channel statements OPEN, CLOSE, MERGE
 ; and MAXFILES (docs/spec-sub2-p0cb.md §5 and §7). The channel machinery stays in
-; main: fch_check_d / fch_check_nz, fch_modes_ptr, fch_do_close_ch / fch_close_all,
+; main: fch_check_nz, fch_modes_ptr, fch_do_close_ch / fch_close_all,
 ; fopen_cross and the disk.rom crossing, the cassette routines, fname_expr /
 ; pdfcb_resume / dev_cmp (shared with the other file verbs), oo_parse_reclen and
 ; the device-name strings.
@@ -368,17 +368,17 @@ fs_casopen:
                 ld      a,(CAS_HDRID)
                 cp      ASCII_ID
                 ret
-; fs_chan -- `[#]n` at HL (A = (HL)): DE = n, HL past it, through fch_check_d
+; fs_chan -- `[#]n` at HL (A = (HL)): DE = n, HL past it, a byte
 ; (D != 0 -> ERR 5; else A = E, Z <=> channel 0). OPEN and CLOSE.
 fs_chan:
                 cp      '#'
                 jr      nz,fsc_ev
                 inc     hl
 fsc_ev:
-                ld      ix,p0_eval
-                call    p0cb                ; DE = the channel, HL past it
-                ld      ix,p0_fch_check_d
-                jp      p0cb
+                ld      ix,p0_eval_byte_arg
+                call    p0cb                ; A = E = the channel, HL past it
+                or      a
+                ret
 
 ; fo_as_term -- the end of a device OPEN: "AS [#]n" (DE = the channel); then only
 ; end of line or `:` may follow (Z, A = it),

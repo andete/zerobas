@@ -63,7 +63,7 @@ ex_print:
                 cp      '#'
                 jr      nz,exp_loop         ; no '#': ordinary screen PRINT
                 inc     hl
-                call    eval_chan           ; a channel-expression FP error (Division-by-
+                call    eval_byte_arg       ; a channel-expression FP error (Division-by-
                                             ; zero / Overflow) aborts the run, as INPUT#
                 call    fch_check           ; D!=0 -> ERR 5, 0 -> ERR 59, > MAXF -> ERR 52
                 ; Classify the channel by its stored mode without selecting it: a

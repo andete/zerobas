@@ -324,7 +324,8 @@ cpt_mul_trunc:
                 ld      hl,ARG
                 xor     a
                 call    dbl_uint
-                jp      fp_mul
+                call    fp_mul
+                jp      flt_to_int16
 
 ; cpt_boundary_prep: |angle| (DAC) -> (oct_raw, u14) record at HL.
 ; The reference's arc boundary is the octant loop's step index distributed
@@ -334,7 +335,7 @@ cpt_mul_trunc:
 ;   P1  round to 6 significant digits, half-up. Load-bearing: the
 ;       reference keeps the axis point because to 6 digits 1.5707963 is pi/2.
 ;   P2  q = theta6 * (4/pi)
-;   P3  oct_raw = trunc(q), which every operation leaves in DE
+;   P3  oct_raw = trunc(q), in DE
 ;   P4  f = q - oct_raw
 ;   P5  u14 = trunc(f * 16384)           0..16383
 ; The quadrant signs are implicit in the octant index.
@@ -342,7 +343,8 @@ cpt_boundary_prep:
                 push    hl
                 call    fac_to_sng_dbl
                 ld      hl,GFX_K_4PI
-                call    mul_k               ; DE = oct_raw
+                call    mul_k
+                call    flt_to_int16        ; DE = oct_raw
                 pop     hl
                 ld      (hl),e
                 inc     hl

@@ -181,7 +181,7 @@ sid_filef:
                 jr      nz,sid_fnum         ; no '#': the file number starts here
                 inc     hl
 sid_fnum:
-                call    eval                ; DE = channel f; HL advanced
+                call    eval_byte_arg       ; DE = channel f; HL advanced
                 ld      a,(hl)
                 cp      ')'
                 jp      nz,ev_f_empty        ; anything else after the count: Syntax error
