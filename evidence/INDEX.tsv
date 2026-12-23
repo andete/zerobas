@@ -4812,7 +4812,7 @@ evidence/t6enum_b9.out	2b4ecd161ba5	evidence/t6enum_probe.py			inferred	cite:too
 evidence/t6enum_exp.out	c013ffcc4c3b				unknown	
 evidence/t6enum_probe.py	c013ffcc4c3b				n/a	
 evidence/t6enum_run.out	c013ffcc4c3b	evidence/t6enum_probe.py			inferred	cite:tools/kwerrset.py
-evidence/tabs.out		probes/basic/basic_probe_tabs.py			stated	file
+evidence/tabs.out	8b00cc1cfec8	probes/basic/basic_probe_tabs.py			stated	file
 evidence/tailjunk_probe.py	c0addd040467				n/a	
 evidence/tanbig_after.out	5d4f0867a454				unknown	
 evidence/tanbig_bisect.out	06c9da120848				unknown	

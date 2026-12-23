@@ -101,8 +101,9 @@ PROGS = {
         'ON ERROR GOTO 50',
         E,
         'ERROR 11',
-        'PRINT "BACK":GOTO 40',
+        'PRINT "BACK":GOTO 60',
         'PRINT ERR;ERL:RESUME NEXT',
+        'GOTO 60',
     ],
     'math': [
         E,
