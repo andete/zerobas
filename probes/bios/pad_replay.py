@@ -11,6 +11,7 @@ lifts: the pen touches and lifts at uneven moments; every position read must be 
 import collections
 import concurrent.futures
 import gzip
+import itertools
 import os
 import re
 import subprocess
@@ -92,10 +93,11 @@ def event(t, x, y, touch, port):
 
 def openmsx(td, script, *args):
     with open(os.path.join(td, "t.tcl"), "w") as f:
-        f.write("set renderer none\nset throttle off\n" + script)
+        f.write("set throttle off\n" + script)
     env = dict(os.environ, OPENMSX_HOME=td)
     env.setdefault("OPENMSX_USER_DATA", os.path.expanduser("~/.openMSX/share"))
-    p = subprocess.Popen([omsx_preflight.find_omsx(), *args, "-control", "stdio", "-script", os.path.join(td, "t.tcl")],
+    p = subprocess.Popen(omsx_preflight.guarded([omsx_preflight.find_omsx(), "-command", "set renderer none; set sound_driver null", *args,
+                                                 "-control", "stdio", "-script", os.path.join(td, "t.tcl")]),
                          stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env)
     try:
         return p.communicate(timeout=60)[0].decode("latin-1")       # its input is closed: a script that fails ends too
@@ -118,8 +120,12 @@ def run(machine, port, script, t0=9.0):
             return None, said[-300:]
         text = open(omr, "rb").read()
         text = (gzip.decompress(text) if text[:2] == b"\x1f\x8b" else text).decode("latin-1")
-        i = text.rindex('      <item type="EndLog">')
-        text = text[:i] + "".join(event(*e, port) for e in script(t0)) + text[i:]
+        end = list(re.finditer(r'[ \t]*<item (id="\d+" )?type="EndLog"', text))[-1]        # an older openMSX numbers its items
+        more = "".join(event(*e, port) for e in script(t0))
+        if end[1]:
+            n = itertools.count(1 + max(map(int, re.findall(r'\bid="(\d+)"', text))))
+            more = re.sub(r"<item ", lambda _m: f'<item id="{next(n)}" ', more)
+        text = text[:end.start()] + more + text[end.start():]
         with open(omr, "wb") as f:
             f.write(gzip.compress(text.encode("latin-1")))
         said = openmsx(td, f"""reverse loadreplay -goto begin {omr}

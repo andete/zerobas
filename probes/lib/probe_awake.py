@@ -53,8 +53,13 @@ def hold_awake():
     try:
         # -i: idle sleep.  -s: system sleep, which 'Maintenance Sleep' uses
         # and -i does not touch. Ignored on battery, so no power-source test.
-        subprocess.Popen(["caffeinate", "-i", "-s", "-w", str(os.getpid())],
-                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        p = subprocess.Popen(["caffeinate", "-i", "-s", "-w", str(os.getpid())],
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            p.wait(0.1)                         # it ends at once when macOS refuses (too many assertions)
+            return False, "🔴 macOS refused caffeinate's assertion (see `pmset -g assertions`)"
+        except subprocess.TimeoutExpired:
+            pass
     except (OSError, subprocess.SubprocessError) as e:
         # Not fatal: the run proceeds exposed. Say so; never claim "held".
         return False, f"🔴 caffeinate unavailable ({type(e).__name__}) -- "

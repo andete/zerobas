@@ -17,8 +17,7 @@ import tempfile                                       # noqa: E402
 import omsx_preflight                                 # noqa: E402
 
 LOOP = "F3 06 00 D3 PORT 10 FC 00 18 FE"                # DI; LD B,0; OUT (n),A; DJNZ; NOP; JR $
-TCL = """set renderer none
-set throttle off
+TCL = """set throttle off
 proc go {port next} {
   set a 0xD000; foreach b [split [string map [list PORT $port] {%s}]] { debug write memory $a 0x$b; incr a }
   set ::next $next; reg SP 0xD800; reg PC 0xD000
@@ -36,7 +35,8 @@ def run(machine):
             f.write(TCL.replace("OUT", td + "/o"))
         env = dict(os.environ, OPENMSX_HOME=td)
         env.setdefault("OPENMSX_USER_DATA", os.path.expanduser("~/.openMSX/share"))
-        p = subprocess.Popen([omsx_preflight.find_omsx(), "-machine", machine, "-control", "stdio", "-script", td + "/t.tcl"],
+        p = subprocess.Popen(omsx_preflight.guarded([omsx_preflight.find_omsx(), "-command", "set renderer none; set sound_driver null",
+                                                 "-machine", machine, "-control", "stdio", "-script", td + "/t.tcl"]),
                              stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env)
         try:
             said = p.communicate(timeout=30)[0].decode("latin-1")
