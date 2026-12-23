@@ -1,0 +1,4 @@
+# command: python3 evidence/turbo537.py Panasonic_FS-A1WSX keys
+Panasonic_FS-A1WSX: ports $40 $41 after OUT ($40),8: F7 FB; a turn takes 26.0, after OUT ($41),0 17.3
+  88 keys held at start: ('F7 FB', '26.0', '17.3')
+zerobas_CBIOS_MSX2+_JP: ports $40 $41 after OUT ($40),8: FF FF; a turn takes 26.0, after OUT ($41),0 26.0

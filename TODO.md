@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (166)
+## Open (165)
 
 ### TIER 1 (14)
 
@@ -49,9 +49,8 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-FILECELLS — Disk BASIC's file statements keep their per-call state in other cells than both references** -> [D-FILECELLS](todo/open/D-FILECELLS.md) <!-- item:open/D-FILECELLS -->
 - [ ] **D-FMTSS — A two-sided FORMAT on a single-sided image: the CF-3300 says "Disk error", ours "Format complete"** -> [D-FMTSS](todo/open/D-FMTSS.md) <!-- item:open/D-FMTSS -->
 
-### TIER 5 (8)
+### TIER 5 (7)
 
-- [ ] **D-JPHARDWARE — hardware of the Japanese MSX2+ and turbo R that our staging machines do not have** -> [D-JPHARDWARE](todo/open/D-JPHARDWARE.md) <!-- item:open/D-JPHARDWARE -->
 - [ ] **D-PCMRECRATE — At what rate does a real turbo R's PCMREC sample?** -> [D-PCMRECRATE](todo/open/D-PCMRECRATE.md) <!-- item:open/D-PCMRECRATE -->
 - [ ] **LOAD has cells of its own and the reference's loop is per sector; the built slice is the wrong shape** -> [X-STEP-9-RE-OPENED-WITH-AN](todo/open/X-STEP-9-RE-OPENED-WITH-AN.md) <!-- item:open/X-STEP-9-RE-OPENED-WITH-AN -->
 - [ ] **D-ASCTAPESPD — An ASCII BASIC tape's load (RUN"CAS:") and SAVE ,A against the VG-8020's speed** -> [D-ASCTAPESPD](todo/open/D-ASCTAPESPD.md) <!-- item:open/D-ASCTAPESPD -->
@@ -204,8 +203,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (266)
+## Done (267)
 
+- [x] **D-JPHARDWARE — hardware of the Japanese MSX2+ and turbo R that our staging machines do not have** -> [D-JPHARDWARE](todo/done/D-JPHARDWARE.md) <!-- item:done/D-JPHARDWARE -->
 - [x] **D-TRDRAM — The turbo R build switches to DRAM mode without copying the BIOS to RAM first** -> [D-TRDRAM](todo/done/D-TRDRAM.md) <!-- item:done/D-TRDRAM -->
 - [x] **D-FMBIOS — C-BIOS's FM BIOS: the seven calls of MSX-MUSIC on MSX2+ and turbo R play music data as the real...** -> [D-FMBIOS](todo/done/D-FMBIOS.md) <!-- item:done/D-FMBIOS -->
 - [x] **D-KANJIFONT — A kanji font ROM of our own, built from a public-domain font** -> [D-KANJIFONT](todo/done/D-KANJIFONT.md) <!-- item:done/D-KANJIFONT -->
