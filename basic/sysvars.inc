@@ -1039,8 +1039,8 @@ PLN_PTR         equ     $F7B2   ; 2 B: LINEBUF pointer at the body (HL)
 
 ; --- Phase 1: minimal string-variable store (own-design; see PROVENANCE.md) --
 ; String variables are keyed by the same 2-character name as numeric ones and live in the unified scalar chain
-; [PRGEND+2, ARYTAB) beside the numeric scalars (basic/vars.asm str_get_key/str_set_key over sub/arrays.asm
-; scv_find/scv_alloc). STRMAX is a build-wide knob, consulted by string-heap body allocation.
+; [PRGEND+2, ARYTAB) beside the numeric scalars (basic/vars.asm str_get_key/str_set_key over
+; basic/varfind.asm). STRMAX is a build-wide knob, consulted by string-heap body allocation.
 ; Evidence: docs/spec-basic-arrays-slice4c-string-scalar-unification.md §5.
 STRMAX          equ     255     ; string heap
 
@@ -2346,8 +2346,8 @@ CSP             equ     $FC8A   ; the pool's allocation frontier, descending (2)
 ; Evidence: evidence/deepctl_edge_probe.py, evidence/flatedge_probe.py, evidence/guardattr_probe.py,
 ;   evidence/stackcorrupt_run.out.
 STK_EVAL_RESERVE equ   115    ; see stk_guard; checked by stackcorrupt's leaf rows
-; CTL_FRAME_MARGIN: what a FRAME push (ctl_alloc, DEF FN's fn_frame) keeps free, a whole
-; page so ctl_alloc's one-byte `cp high` is the whole test (sub/deffn.asm has a copy). It
+; CTL_FRAME_MARGIN: what a FRAME push (ctl_alloc) keeps free, a whole
+; page so ctl_alloc's one-byte `cp high` is the whole test. It
 ; is above STK_ALLOC_RESERVE for the statement stack under a frame; the evaluator's own
 ; guard covers expressions. On a trapped GOSUB / FOR overflow the pool is emptied, as on
 ; the VG-8020 (a RETURN in the handler is `RETURN without GOSUB`), so no frames stand
@@ -2425,18 +2425,12 @@ RL_KEY          equ     $F7AF   ; main -> tenant: the key CHGET returned (main w
 ; 0 write protected -> 68, else 69), cleared by every successful DSKIO and at every disk
 ; tenant's entry; disk_error raises it. (docs/spec-basic-diskerr.md)
 DISKOP_ERR      equ     $FC9A   ; tenant -> main: ERR code of the last DSKIO failure, 0 = none (1)
-; DEF FN frames come from the control pool, not from below `SP`, so a nested call's saved
-; formals are addressable and the GC can walk them. Frame layout, at the address (docs/spec-basic-fnpool.md)
-; ctl_alloc's arithmetic returns:
-;     [prevFNSP:2][size:1][the saved FN_BASE prefix: size]
-; so one past the frame is the CSP the call started with: the restore needs no second
-; cell, and the abort unwind walks the chain to the outermost.
-; FNSP is read by the error trap (to unwind FN frames) and by the string GC (which walks
-; the chain it heads), so it must survive a program load: it sits in the reference's own
-; PRMSTK cell (the previous definition block of a nested FN call), and FN_FST in PRMLEN.
-; Evidence: evidence/wszero_s7_abort_bisect.out.
-FNSP            equ     $F6E4   ; newest FN frame's address, 0 = no FN call live (2)
-FN_FST          equ     $F6E6   ; tenant -> main: 0 = frame saved, 1 = pool full -> ERR 7 (1)
+; A nested FN call saves the running one's block on the stack (basic/deffn.asm):
+;     [the next saved block:2][size:2][the block from FN_BASE: size]
+; FNSP heads the chain. The string collector follows it, and an error clears it, so it must
+; survive a program load: it is the reference's own PRMSTK (the previous definition block on
+; the stack).
+FNSP            equ     $F6E4   ; the newest saved block, 0 = no FN call live (2)
 ; --- D-STRADDLE: the random-record PASS cursor (2026-09-06) -----------------
 ; A record whose span crosses a 512-byte sector boundary is written in TWO passes, and
 ; these two words are the state that has to survive `frnd_locate`, `read_sector` and
@@ -2465,41 +2459,22 @@ FOR_STK_END     equ     $F74C   ; retired as a stack; kept only as FN_BASE's anc
 ; 100-byte block and 100/11 = 9, the measured 9-formal ceiling (10 formals is ERR 5 at
 ; the call). So the AREA is sized from the window and FN_MAXP falls out of the same
 ; division. A slot is shaped exactly like a scalar chain entry -- [name0][name1][type]
-; [value:2/4/8] -- which lets sub/arrays.asm's scv_find hand one back to var_load_fac /
-; var_store_fac / str_get_key / str_set_key unchanged.
+; [value:2/4/8] -- so one search serves both (basic/varwalk.inc).
 ;
 ; The window is $F74C..$F7BA, 110 B, claimed by no other name (tools/ram_map.py).
-; It is page 3, always mapped, so a sub-ROM CALSLT can read it: the shadow lookup lives
-; in the ARY tenant and costs the main ROM nothing.
-; The three cells come first. A nested call saves only the LIVE prefix of the frame (11
-; bytes at top level, not the whole area) with ONE `ldir` from FN_BASE, so the cells and
-; the live prefix have to be contiguous from a fixed base. With the cells above the area
-; the copy would take the first bytes of SLOT 0 instead of them, and FN_FEND/FN_SLOTP/
-; FN_RTYPE would never be restored.
-; The tenant ABI cells are part of the frame too: a CALSLT is not resumable, so the
-; phase, both cursors and the pending formal live in RAM, and
-; `DEF FNB(X)=FNA(X+1)+X` evaluates FNA's actual in the middle of FNB's own parse. They
-; sit at the BOTTOM, inside FN_CELLS, so the one `ldir` carries them. The price is 8 more
-; bytes of Z80 stack per nested call.
+; The cells come first: a nested call saves the block in use with one `ldir` from FN_BASE,
+; so the cells and the formals behind them have to be contiguous from a fixed base.
 ; Evidence: evidence/ramfree_probe.py.
 FN_BASE         equ     FOR_STK_END     ; $F74C: base of the whole DEF FN frame
-FN_PTR          equ     FN_BASE         ; 2 B: the call cursor, main <-> tenant
-FN_DPTR         equ     FN_BASE + 2     ; 2 B: the definition cursor, tenant-only
-; There is no `FN_REQ` cell: the request/answer byte travels in L through CALSLT
-; (basic/deffn.asm fn_lp). The servicer is ordinary main-ROM code holding a register
-; across a `call`, and an inner fn_call runs entirely inside the outer one's `call eval`.
-FN_KEY          equ     FN_BASE + 4     ; 2 B: the formal (or the $FFFF body/result phase
-                                        ; mark) -- and, from a park to the next formal,
-                                        ; main's stack address of the last parked
-                                        ; actual (basic/deffn.asm fn_st)
-FN_TYP          equ     FN_BASE + 6     ; 1 B: its type -- and the ERR code on req 0
+FN_PTR          equ     FN_BASE         ; 2 B: the cursor in the call
+FN_DPTR         equ     FN_BASE + 2     ; 2 B: the cursor in the definition
+FN_KEY          equ     FN_BASE + 4     ; 2 B: the formal's name while its argument is worked out
+FN_TYP          equ     FN_BASE + 6     ; 1 B: its type
 FN_FEND         equ     FN_BASE + 7     ; 1 B: low byte of one-past the live frame.
                                         ; == low FN_PAREA means "no FN call in
                                         ; progress" -- the fast miss every ordinary
                                         ; variable reference takes.
-FN_SLOTP        equ     FN_BASE + 8     ; 1 B: low FN_PAREA + 11 x the formals parked so
-                                        ; far (the ceiling count, and the
-                                        ; parked entries' size; dfn_body opens slots)
+FN_COUNT        equ     FN_BASE + 8     ; 1 B: the arguments read so far
 FN_RTYPE        equ     FN_BASE + 9     ; 1 B: the FN's own resolved type (its result type)
 FN_CELLS        equ     10              ; ...the ten above, saved with the live prefix
 FN_PAREA        equ     FN_BASE + FN_CELLS  ; the shadow-parameter slots themselves
@@ -2751,17 +2726,11 @@ VS_INT_VAL      equ     $F801   ; var_store_fac (vars.asm): the coerced int16 va
 ; clear_vars at INIT/RUN.
 ; It sits at the published address and uses the references' encoding (a float type code), so
 ; PEEK($F6CA + letter) reads a variable's default type. (docs/spec-basic-deftbl-strcode.md)
-; --- DEFTBL_STR: the DEFtbl's STRING code (namespace P) ----------------------
-; Two namespaces share these numbers:
-;   P (published, here)  the DEFTBL's float type code: 2 int / 3 string /
-;                        4 single / 8 double -- what PEEK($F6CA+letter) reads.
-;   C (chain, own)       the variable-chain entry's `type` byte, alias ARY_TYPE:
-;                        2/4/8 numeric and 1 string, with sub/arrays.asm's
-;                        elsize_from_type mapping 1 -> 3 (the [len][ptr] width).
-; On the references the two are one namespace (3 is both the code and the descriptor
-; width), so no map exists there. A P code must never reach the chain as a type or as an
-; `ldir` count: DEFSTR I:FOR I=1 TO 3 would write a byte of FAC over a string entry's
-; descriptor. Every P -> C crossing is checked:
+; --- DEFTBL_STR: the DEFtbl's STRING code ----------------------
+; 2 int / 3 string / 4 single / 8 double: what PEEK($F6CA+letter) reads, and also the type
+; byte of a variable's entry (ARY_TYPE), where it is the size of the value.
+; A string name must not reach code that stores a number: DEFSTR I:FOR I=1 TO 3 would write
+; a byte of FAC over a string entry's descriptor. Each place checks:
 ;   ev_f_name  -> ev_f_svar for a string name; the other names keep a number type
 ;   FOR/NEXT   -> ex_for's `cp DEFTBL_STR` (basic/program.asm), at parse time as the
 ;                 references do (`DEFSTR A` / `FOR AB=1 TO 3` is ERR 13)
@@ -2790,12 +2759,7 @@ MATH_J          equ     DIVREM+14       ; EXP's and LOG's table index, SIN's qua
                                         ; reductions (1)
 SQR_R           equ     DIVREM          ; fp_sqrt: the remainder, 17 digits packed (9)
 SQR_Q           equ     DIVPAD          ; fp_sqrt: the root's digits and the 5 behind them (9)
-; Sub-ROM dispatch ABI. The three FRAME ops ride in the DEF FN tenant (sub/deffn.asm, page 0), dispatched
-; on L: they touch nothing but page-3 RAM. They are op codes a tenant reads, so every build needs them.
-FNF_SAVE        equ $F0     ; L: allocate a pool frame, copy the FN_BASE prefix into it
-FNF_RESTORE     equ $F1     ; L: copy the newest frame back, pop the chain, restore CSP
-FNF_UNWIND      equ $F2     ; L: an abort left frames standing -- reclaim them all
-
+; Sub-ROM dispatch ABI.
 ; IX = SUBROM_ENTRY_BASE_P0 + 3*index selects a tenant; never renumber an index. This file holds the one
 ; definition of the sub-ROM ABI; both builds include it.
 SUBROM_ENTRY_BASE_P0 equ $0040  ; sub-ROM page-0 jp-table base, above the fixed $0038 IM1 vector
@@ -2885,11 +2849,8 @@ SUBROM_IDX_LINEEDIT  equ 15     ; lineedit_tenant (sub/lineedit.asm): the number
                                 ; `store_line`/`relink`.
 SUBROM_IDX_READVAL   equ 10     ; readdata_tenant (sub/readdata.asm): the READ/DATA value engine. page-0
                                 ; index 10 (the page-1 table's own index 10 is FORMAT; the two spaces are
-                                ; separate). Result rides back in RDV_ST/RDV_VAL. Page-0 indexes 11, 12 and
-                                ; 13 are retired and unused.
-SUBROM_IDX_DEFFN     equ 14     ; deffn_tenant (sub/deffn.asm): DEF FN's parse -- name resolve, the two
-                                ; lists walked together, the shadow slots and their ceiling. Page 0 because it
-                                ; calls no eval: every step is a token walk over page-3 RAM.
+                                ; separate). Result rides back in RDV_ST/RDV_VAL. Page-0 indexes 11 to 14
+                                ; are retired and unused.
 SUBROM_IDX_DEFTYPE   equ 10     ; deftype_tenant (sub/deftype.asm): DEFINT/DEFSNG/DEFDBL/DEFSTR. page-1
                                 ; table index 10 (the P0 and P1 tables number independently) -- IX =
                                 ; SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_DEFTYPE.

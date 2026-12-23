@@ -348,7 +348,7 @@ re-read, but no row asks).
 * ⚠️ **`ex_let_arr_str` may swallow an OOM.** Its `call ary_engine_call` is
   followed by `pop hl` / `jp exec_stmt` with no `FPERR` check, under a comment
   reading *"always Z (op=3 cannot fail)"* — which `aeng_copy_str`'s own header
-  ([`sub/arrays.asm`](../sub/arrays.asm)) contradicts in as many words: *"UNLIKE
+  (`sub/arrays.asm`) contradicts in as many words: *"UNLIKE
   slice-3 … this now CAN fail"*, `ARY_ERR=4` on `heap_alloc` OOM, and `exec_stmt`
   clears `FPERR` at the next statement. So `A$(1)=<a big string>` under a tight
   `CLEAR` would print nothing and store nothing.

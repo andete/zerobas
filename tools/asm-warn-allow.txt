@@ -108,7 +108,6 @@ main basic/cload.asm unused do_run
 main basic/cload.asm unused dpl_oom
 main basic/cload.asm unused frestr_ent
 main basic/cload.asm unused load_commit_prog
-main basic/deffn.asm unused fn_leave
 main basic/edscreen.asm unused rl_lastrow
 main basic/edscreen.asm unused rl_vpeek
 main basic/edscreen.asm unused rl_vpoke

@@ -30,7 +30,7 @@ with a *string* code:
   `2` / **`1`** / `4` / `8`.
 * **Namespace C (chain).** The variable-chain entry's `type` byte, alias
   `ARY_TYPE` — zerobas' own design, `2/4/8` numeric and **`1` string**, with
-  [`elsize_from_type`](../sub/arrays.asm) mapping `1 → 3` because a string
+  `elsize_from_type` mapping `1 → 3` because a string
   element is a 3-byte `[len][ptr]` descriptor. (On the references the two
   namespaces are ONE: `3` is both the code and the descriptor width, so the
   identity `elsize == type` holds and no map is needed.)

@@ -87,10 +87,6 @@ subrom_call:
                 or      a
                 ret
 
-deffn_subcall:
-                ld      ix,deffn_tenant
-                jr      subrom_call
-
 ; SIN, COS, TAN, ATN, RND: in A = the token
 evmc_total:
                 ld      hl,mt_table

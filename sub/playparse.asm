@@ -1282,7 +1282,7 @@ px_walk_go:
                 push    de                  ; DE is the queue write pointer
                 push    bc                  ; B = bytes left in THIS string
                 ld      b,h
-                ld      c,l                 ; BC = key (scv_find's register form)
+                ld      c,l                 ; BC = key (as var_find_typed takes it)
                 ld      a,3                 ; a string
                 call    var_find_typed
                 jr      c,px_found

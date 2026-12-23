@@ -12,7 +12,7 @@
 
 zb_frcsng equ 02FB2H
 pu_deref_body equ 02C1EH
-subrom_call equ 03C82H
+subrom_call equ 03C7EH
 ZB_HOST equ 0FD09H   ; (2 B) ZB_HOST_SIG while zerobas BASIC hosts the disk ROM: slot 0's own SLTWRK
 ZB_HOST_SIG equ 0425AH   ; NOT-A-CELL: "ZB", little-endian
 ENDFLAG equ 0F6FFH   ; 1 = END/STOP reached, stop the run (1 B)
@@ -86,7 +86,7 @@ parse_disk_fcb equ 0668FH
 eval equ 049B2H
 fch_check equ 06F78H
 fch_mode_class equ 06C25H
-tgt_store_desc equ 05A87H
+tgt_store_desc equ 05B43H
 req_letter equ 040F5H
 var_str_type equ 04651H
 tgt_parse equ 0468CH
@@ -98,10 +98,10 @@ type_mismatch_error equ 0428DH
 stmt_error equ 04282H
 fch_ctx_addr equ 06F08H
 disk_error equ 07444H
-read_line equ 04513H
+read_line equ 0450EH
 chget_getbyte equ 06E8EH
 fch_close_all equ 06FC8H
-eval_int16_checked equ 0448BH
-eval_byte_arg equ 0449CH
+eval_int16_checked equ 04486H
+eval_byte_arg equ 04497H
 skip_comma equ 04144H
 raise_error equ 04291H

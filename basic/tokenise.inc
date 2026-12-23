@@ -68,7 +68,7 @@ tk_loop:
                 jp      z,tk_string
                 cp      QUOTE_REM           ; "'" comment -> treat as REM
                 jp      z,tk_apos
-                call    is_digit_cf         ; a digit? (A kept; sub/deffn.asm)
+                call    is_digit_cf         ; a digit? (A kept; sub/tkfloat.asm)
                 jr      nc,tk_nondigit
                 ; A digit continues a name (verbatim) only if we were in one;
                 ; otherwise it begins a numeric constant. This is why `A1` keeps

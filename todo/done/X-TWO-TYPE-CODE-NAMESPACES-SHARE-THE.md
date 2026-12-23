@@ -9,4 +9,4 @@
       🔁 **RULED (Joost, 2026-09-10): stays as classed** — not before TIERS 1–4 unless it
       blocks a keyword tier; still his call when it is picked.
       🤖 AUTONOMOUS — 🏗️ **RULED BY JOOST 2026-10-27**: *"Merge to reference codes"* -- one namespace, the reference's (3 = string in both); see also the D-DEFSTR item below.
-      ✅ **CLOSED 2026-12-07 (D-ITEMTRIAGE):** merged into [X-THE-TWO-TYPE-CODE-NAMESPACES-SHOULD](../open/X-THE-TWO-TYPE-CODE-NAMESPACES-SHOULD.md): the same ruling, filed twice.
+      ✅ **CLOSED 2026-12-07 (D-ITEMTRIAGE):** merged into [X-THE-TWO-TYPE-CODE-NAMESPACES-SHOULD](X-THE-TWO-TYPE-CODE-NAMESPACES-SHOULD.md): the same ruling, filed twice.

@@ -7,7 +7,7 @@
 ; Contents: subrom_call and subrom_absent_error (the runtime dispatcher into a
 ; sub-ROM tenant, with sr_slot saving IY), the inline-byte call stubs sr_inl0 /
 ; sr_inl1 / sc_inl0 / sc_inl1 and sc_call (tenant call that raises when the sub-ROM
-; is absent), deffn_subcall, st_play (the music start), zks_p2 (tail of the function-key repaint)
+; is absent), st_play (the music start), zks_p2 (tail of the function-key repaint)
 ; and fch_park. The discovery recorder try_sub_slot is in basic/subrom-boot.asm.
 ;
 ; Why page 0: these bodies must stay below $4000. They are reached from contexts where
@@ -35,21 +35,6 @@
 ; + $0038 ISR) switched out, so the whole call is under DI (§3b/§3d); CALSLT
 ; clobbers all registers EXCEPT IY, which sr_slot saves -- the caller guards
 ; anything else live (e.g. the text cursor).
-; --- deffn_subcall: `ld ix,<the DEF FN tenant's entry>`, then falls through into
-; subrom_call. Shared by the DEF FN dispatch sites (basic/deffn.asm,
-; basic/interp.asm) so each needs only a 3-byte `call`.
-; The fall-through is legal: subrom_call is the first code here, the include before
-; it in basic/main.asm (basic/float-arith.asm) ends in `ret`, and no other label
-; shares subrom_call's address, so this label is the only way in.
-; `ld ix,nn` sets no flags and touches no other register, so L (the FNF_* op code),
-; A, DE and HL reach the tenant intact; `call deffn_subcall` pushes the one return
-; address `call subrom_call` would, so subrom_call's `ret` lands back at the site
-; with CF (absent vs completed) intact. Other subrom_call callers load their own
-; index and call the label below directly.
-; Evidence: evidence/longrun_scout.py, evidence/pair_carve_scout.py.
-deffn_subcall:
-                ld      ix,SUBROM_ENTRY_BASE_P0 + 3*SUBROM_IDX_DEFFN
-
 ; as sc_call
 ; z80flow: inline
 subrom_call:

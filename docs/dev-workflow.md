@@ -519,9 +519,8 @@ preserved or the crunch probe regresses:
   → free → string heap`), sharing arrays' own `[PRGEND+2, FRETOP)` region and
   its insert-and-shift/GC-retry mechanism — `VARTAB` is now DEAD RAM in the
   repack build (128 B freed; `ARYTAB`, the new scalar/array boundary cell,
-  lives at its foot). `var_find_typed`/`var_alloc_or_find` (vars.asm) are thin
-  glue over the ARY sub-ROM tenant's `SCALAR_FIND`/`SCALAR_ALLOC` ops
-  (sub/arrays.asm); `var_load_fac`/`var_store_fac` (the value codec) and the
+  lives at its foot). `var_find_typed`/`var_alloc_or_find` live in
+  `basic/varfind.asm`; `var_load_fac`/`var_store_fac` (the value codec) and the
   single-letter FOR/NEXT/READ shims are unchanged above that glue.
 - **Statement dispatch** is by token in `basic/interp.asm`; one source file per
   verb (`basic/clear.asm`, `basic/usr.asm`, `basic/print.asm`, …) added to both

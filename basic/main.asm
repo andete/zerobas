@@ -64,8 +64,7 @@ SUB_BUILD       equ     0
 ; See basic/keytrap.asm.
                 include "basic/keytrap.asm"
 ; Arrays, main-ROM glue half (basic/arrays.asm; docs/keywords/DIM.md): DIM/subscript parsing
-; (needs `eval`) and the FAC<->element copy/coercion. The engine itself (descriptor
-; walk, offsets, alloc, bound checks) is a sub-ROM page-0 tenant (sub/arrays.asm).
+; (needs `eval`) and the FAC<->element copy/coercion.
 ; Forward references to labels defined later are fine for pasmo; an `equ` alias of
 ; a later label used above its own line assembles as $0000 (basic/aliases-early.inc).
                 include "basic/arrays.asm"
@@ -354,7 +353,7 @@ __MEAS_LOW_END:
 ; DEF USR statement + USR() function (defines `ex_def`, `ev_usr`, `clear_usrtab`).
                 include "basic/usr.asm"
 ; DEF FN / FN. Needs `eval`, `str_eval` and the typed variable store, so it is
-; main-resident in page 1; the shadow lookup is the sub-ROM half (sub/arrays.asm scv_find).
+; main-resident in page 1.
                 include "basic/deffn.asm"
 
 ; The PRINT statement (defines `ex_print`, `pn_fmt`, `pnum_fit`, `print_crlf`).

@@ -62,7 +62,7 @@ Unchanged, and already correct here (all measured, all agreeing today):
 
 ## 3. Design — route the two overflow detections that already exist
 
-⚠️ **No new arithmetic.** [`sub/arrays.asm`](../sub/arrays.asm) already computes
+⚠️ **No new arithmetic.** `sub/arrays.asm` already computes
 exactly the quantity the rule needs, and already detects both overflows:
 
 ```

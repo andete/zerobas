@@ -15,7 +15,7 @@
 ; at $4010 in page 1). Each tenant is its own source file, included in the page
 ; it runs in:
 ;   page 0: tkfloat, basic/tokenise.inc, detok, arrays, strheap, printusing,
-;           graphics, readdata, deffn, keystr, filestmt, plus the
+;           graphics, readdata, keystr, filestmt, plus the
 ;           sub-local keyword table the detokeniser reads;
 ;   page 1: the math functions (mathwrap and the fp_* files), deftype, lofu32,
 ;           errtrap, fatprim, playparse, lineedit, casmatch, title, fcbname,
@@ -184,10 +184,9 @@ sub_p0_table:
                                                 ;   The table spans $0040..$0069 here, past
                                                 ;   the $0038 vector.
 
-                jp      deffn_tenant            ; index 14 (SUBROM_IDX_DEFFN): DEF FN's
-                                                ;   PARSE (sub/deffn.asm). A CALSLT is not
-                                                ;   resumable, so it is re-entered once per
-                                                ;   bounce and recovers its phase from L.
+                ret                             ; index 14: retired (was DEF FN's parse, now in
+                nop                             ;   basic/deffn.asm). The row keeps its 3 B
+                nop                             ;   so 15.. stay put.
 
                 jp      pu_sign_tenant          ; index 15 (SUBROM_IDX_PUSIGN): PRINT
                                                 ;   USING's `+`/`-` sign placement
@@ -283,8 +282,6 @@ tokenise_ei:
 ; with the tokeniser above. Its resident stub is basic/list.asm `detok`.
                 include "detok.asm"
 
-; The variable search DEF FN uses (sub/arrays.asm).
-                include "arrays.asm"
 
 ; Index 5 (strheap_engine): the string heap engine, a pure-RAM leaf
 ; (docs/spec-basic-arrays-slice4a-string-heap.md).
@@ -303,7 +300,6 @@ tokenise_ei:
 ; Its body is the shared basic/readdata-body.inc, and it brings page 0 its own
 ; tok_skip copy (basic/tokskip-body.inc).
                 include "readdata.asm"
-                include "deffn.asm"
 ; --- KEY n,"str" / KEY LIST / function-key defaults ----------------------------------
                 include "keystr.asm"
 

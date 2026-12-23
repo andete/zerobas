@@ -177,8 +177,9 @@ argument already evaluated
 - **…and the same, one call deeper** (fixed 2026-09-11, D-FNPOOL). A string
   function calling another string function that triggered a collection
   returned `qLMNO` where both references return `qABCD`. The saved outer call
-  now lives in the control-frame pool, where the tidier can find it
-  ([spec-basic-fnpool.md](../spec-basic-fnpool.md)).
+  is now linked, so the tidier can find it. Since 2026-12-23 it lies on the
+  machine stack, as the reference's published `PRMSTK` describes
+  ([control-stack.md](../control-stack.md)).
 - **Nesting ran out at depth 11** (found 2026-09-10, fixed 2026-09-12 by
   D-SPMERGE, which merged two stacks). Both references nest at least 30
   deep; zerobas now gives the VG-8020's answers at every depth measured up to
@@ -188,12 +189,9 @@ argument already evaluated
 
 - [basic/deffn.asm](../../basic/deffn.asm): `ex_deffn` records a definition
   (reached from `ex_def` in [basic/usr.asm](../../basic/usr.asm)); `ev_fn`
-  and `str_ev_fn` are the numeric and string calls, `fn_call` / `fn_leave`
-  the binding.
-- [sub/deffn.asm](../../sub/deffn.asm): `deffn_tenant` walks the parameter and
-  argument lists and raises the call's errors.
-- The shadow lookup sits in `scv_find` in [sub/arrays.asm](../../sub/arrays.asm),
-  where every variable reference passes.
+  is the call: the arguments, the body and the result.
+- Every search for a variable looks at the running call's parameters first
+  ([basic/varfind.asm](../../basic/varfind.asm)).
 
 ## Related concepts
 

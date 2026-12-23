@@ -75,7 +75,7 @@
       `FNSP` must be unwound there (one cell, or re-derived from `CSP`) or a frame
       leaks until the next `RUN`/`CLEAR`.
       🤖 AUTONOMOUS — the shape is ruled (Joost, 2026-09-11: the control-frame pool) and the measurements are done.
-      🟢 **SHIPPED 2026-09-11 (D-FNPOOL, [`docs/spec-basic-fnpool.md`](../../docs/spec-basic-fnpool.md)) —
+      🟢 **SHIPPED 2026-09-11 (D-FNPOOL, [`docs/archive/spec-basic-fnpool.md`](../../docs/archive/spec-basic-fnpool.md)) —
       `n.outer` READS `qABCD` ON ALL THREE MACHINES.** Joost ruled the shape the
       same day (*"go for 2 control-frame pool"*): the frame is
       `[prevFNSP:2][size:1][the saved prefix]` taken from the control pool, so one
@@ -106,5 +106,5 @@
       ✅ **THE RESIDUAL'S 🙋 IS ANSWERED (Joost, 2026-09-11): the pool, not the
       page-3 band** — so "page-3 RAM below LINEBUF, shared with D-FNALIAS" is no
       longer what this needs; `FNSP` is 2 B and the frames come from `ctl_alloc`
-      (see the ruling above and [`docs/spec-basic-fnpool.md`](../../docs/spec-basic-fnpool.md)).
+      (see the ruling above and [`docs/archive/spec-basic-fnpool.md`](../../docs/archive/spec-basic-fnpool.md)).
       The live-frame half has been shipped and gated since 2026-08-27.

@@ -23,7 +23,6 @@ probes/basic/basic_probe_kwsweep.py  max=1814
 sub/playparse.asm  max=1646
 probes/bios/spec/xgfx2.asm  max=1608
 tools/ram_map.py  max=1594
-sub/arrays.asm  max=1268
 probes/basic/basic_probe_namspc.py  max=1526
 basic/graphics.asm  max=1055
 probes/disk/disk_probe_diff.py  max=1455

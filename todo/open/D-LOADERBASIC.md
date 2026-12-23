@@ -185,6 +185,13 @@
         `LOAD` and `BLOAD` work from disk. Gate: `make loader-acceptance`, 29 programs (18 in a cartridge, 9 on disk, 2 that must give
         error 2) against the full BASIC.
       📏 What fits in the rest, 2026-12-23 ([`loaderbasic_rom.md`](../../evidence/loaderbasic_rom.md)): `TIME=`, `SOUND`, `STRIG()`, `SPC`, `TAB`, `VARPTR`, `VDP()`, `INSTR` and the
-        number conversions add 586 B together. Too large beside them: the maths functions 2,481 B with `^`, `DEF FN` 991 B, `INPUT` 2,275 B,
+        number conversions add 586 B together. Too large beside them: the maths functions 2,481 B with `^`, `INPUT` 2,275 B,
         `PLAY` 2,471 B. No row is slower than on the full BASIC.
+      ✅ **`FN`, built 2026-12-23** ([`basic/deffn.asm`](../../basic/deffn.asm)): a call runs in the main ROM alone. It was a conversation with the
+        second ROM, several crossings per call. The running call's block is saved on the machine stack and linked, as the published
+        `PRMSTK` describes. This replaces the ruling of 2026-09-11 (the frame pool); Joost 2026-12-23: "Yes".
+        - Ticks for 300 rounds, VG-8020 / before / now: `FNA(2)` 96/112/62, `FNC(1,2,3)` 219/209/130, `FNA$(B$)` 95/119/72, nested
+          158/205/105 (again on the final build: [`fnspeed_run.out`](../../evidence/fnspeed_run.out)).
+        - Room (2026-12-23): 708 B less in the sub-ROM, about 180 B more in the main ROM. In the small ROM `DEF FN` costs 481 B
+          instead of 991, so it fits beside the list above (1,067 B together, of 1,121 free).
       ➡️ **NEXT**: Joost's word on that list, or on where the disk collection is, so that the set can be counted instead of assumed.

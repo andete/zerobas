@@ -150,7 +150,7 @@ agreement in the slice.
 
 | change | file | region | bytes |
 |---|---|---|---|
-| `acs_oom`: `ld a,4` → `ld a,5` | [`sub/arrays.asm`](../sub/arrays.asm) | sub page 0 | **0** |
+| `acs_oom`: `ld a,4` → `ld a,5` | `sub/arrays.asm` | sub page 0 | **0** |
 | `ary_errmap`: 5th entry `db FPERR_STROOM` | [`basic/arrays.asm`](../basic/arrays.asm) | main **low** | **1** |
 
 `FPERR_STROOM` is the *symbol*, not a literal 11: with `CLEARPOOL` off it is 6,

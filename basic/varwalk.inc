@@ -1,8 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; varwalk.inc -- the search over the simple variables, assembled into the main ROM (basic/varfind.asm) and
-; into the sub ROM (sub/arrays.asm). The entry layout is in docs/concepts/variables.md:
+; varwalk.inc -- the search over the simple variables (basic/varfind.asm). The entry layout is in docs/concepts/variables.md:
 ;   type, name (2 bytes), value
 ; where the type is the value's size: 2 integer, 3 string descriptor, 4 single, 8 double. An entry is thus
 ; type + 3 bytes long. The formals of a running FN call have the same layout in FN_PAREA.

@@ -40,7 +40,7 @@ clear_usrtab:
                 ld      a,':'
                 ld      (KBFMIN),a
                 ; FN_FEND is the "an FN call is in progress" gate every scalar
-                ; reference consults (sub/arrays.asm scv_find); this is its cold-boot
+                ; reference consults (basic/varfind.asm); this is its cold-boot
                 ; reset (raise_error resets it on every fault).
                 ld      a,low FN_PAREA
                 ld      (FN_FEND),a

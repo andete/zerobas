@@ -33,7 +33,7 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 30 declared addresses in this project's own workspace `$E000..$F37F` (29 with a machine-readable width), plus **450** in the MSX standard work area at or above `$F380`.
+* **basic** — 30 declared addresses in this project's own workspace `$E000..$F37F` (29 with a machine-readable width), plus **449** in the MSX standard work area at or above `$F380`.
 * **disk** — 118 declared addresses in this project's own workspace `$E000..$F37F` (113 with a machine-readable width), plus **96** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
@@ -399,8 +399,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$F6C6` |  | `disk` | `STREND` | PUBLISHED: the arrays' end -- CALL FORMAT's work area starts here |  |
 | `$F6C8` | 2 B | `basic` | `DATAPTR` | next unread DATA item (ASCII) in the program (2) |  |
 | `$F6CA` | 26 B | `basic` | `DEFTBL` | per-letter default-type map, A..Z (26) -- |  |
-| `$F6E4` | 2 B | `basic` | `FNSP` | newest FN frame's address, 0 = no FN call live (2) |  |
-| `$F6E6` | 1 B | `basic` | `FN_FST` | tenant -> main: 0 = frame saved, 1 = pool full -> ERR 7 (1) |  |
+| `$F6E4` | 2 B | `basic` | `FNSP` | the newest saved block, 0 = no FN call live (2) |  |
 | `$F6E8` | 1 B | `basic` | `GFX_DSUBLEN` | $F6E8: slot 0's string length (X only) (1) |  |
 | `$F6E9` | 1 B | `basic` | `GFX_DREQ` | $F6E9: tenant->resident: 0 = done, 1 = resolve an |  |
 | `$F6EA` | 1 B | `basic` | `ARY_OP/TKNAME` | an array reference: 0 = use an element, 1 = DIM (1) |  |
@@ -460,11 +459,11 @@ extents the standard already fixes would be noise, not rigour.
 | `$F748` | 2 B | `basic` | `GFX_CXC` | centre X (int16 LE) (2) |  |
 | `$F74A` | 2 B | `basic` | `GFX_CYC` | centre Y (int16 LE) (2) |  |
 | `$F74C` | 2 B | `basic` | `FN_BASE/FN_PTR/FOR_STK_END` | retired as a stack; kept only as FN_BASE's anchor below, which must not move. |  |
-| `$F74E` | 2 B | `basic` | `FN_DPTR` | 2 B: the definition cursor, tenant-only |  |
-| `$F750` | 2 B | `basic` | `FN_KEY` | 2 B: the formal (or the $FFFF body/result phase |  |
-| `$F752` | 1 B | `basic` | `FN_TYP` | 1 B: its type -- and the ERR code on req 0 |  |
+| `$F74E` | 2 B | `basic` | `FN_DPTR` | 2 B: the cursor in the definition |  |
+| `$F750` | 2 B | `basic` | `FN_KEY` | 2 B: the formal's name while its argument is worked out |  |
+| `$F752` | 1 B | `basic` | `FN_TYP` | 1 B: its type |  |
 | `$F753` | 1 B | `basic` | `FN_FEND` | 1 B: low byte of one-past the live frame. |  |
-| `$F754` | 1 B | `basic` | `FN_SLOTP` | 1 B: low FN_PAREA + 11 x the formals parked so |  |
+| `$F754` | 1 B | `basic` | `FN_COUNT` | 1 B: the arguments read so far |  |
 | `$F755` | 1 B | `basic` | `FN_RTYPE` | 1 B: the FN's own resolved type (its result type) |  |
 | `$F756` | 32 B | `basic` | `FN_PAREA/PU_NUM` | PRINT USING numeric render buffer, 0-terminated (32 B) |  |
 | `$F771` | 1 B | `disk` | `CONOUT_CHAR` | CONOUT: saved char (1 B) | `basic` FN_PAREA/PU_NUM |

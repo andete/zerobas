@@ -62,9 +62,6 @@ ROWS = [
 
 def machine():
     m = Machine(T.ROM, T.SYM, rom_base=T.MAIN_BASE)
-    # an FN call slides the stack inside the tenant (fnf_save): the bridge must
-    # hand back the tenant's SP, as CALSLT does (tests/msxtest.py)
-    m.bridge_keeps_tenant_sp = True
     # FN_FEND as cold boot's clear_usrtab leaves it (tests/test_forfast.py F4)
     m.poke(m.sym["FN_FEND"], m.sym["FN_PAREA"] & 0xFF)
     # the string pool's cold-boot size (tests/test_str_compare.py's D-CLP stand-in:

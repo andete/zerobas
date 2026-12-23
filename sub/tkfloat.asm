@@ -745,3 +745,11 @@ tkf_mul10:
                 add     hl,de
                 ex      de,hl
                 ret
+
+; --- is_digit_cf: CF=1 iff A is '0'..'9'. Keeps A. ---------------------------------
+is_digit_cf:
+                cp      '0'
+                ccf                         ; below '0' -> CF clear
+                ret     nc
+                cp      '9'+1               ; CF iff <= '9'
+                ret

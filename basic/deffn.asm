@@ -17,7 +17,7 @@
 ;   2. The shadow block itself is saved and restored. The reference reads the
 ;      same address one nesting level deeper, so one fixed block is reused;
 ;      `DEF FNA(X)=X : DEF FNB(X)=FNA(X+1)+X` -> FNB(3) = 7, not 8, only holds
-;      if the outer frame comes back (fn_enter / fn_leave).
+;      if the outer frame comes back (ev_fn / fn_leave).
 ;   3. DEF FN does not parse its body. `DEF FNA(X)=X+*2` is OK, so is a missing
 ;      `=`, and `DEF FNA(B(1))=...` is OK at the DEF and ERR 2 at the CALL. The
 ;      DEF checks the name (a letter follows `FN`) and the formal list (each
@@ -34,9 +34,8 @@
 ; direct-mode definition would point into the line buffer the next command
 ; overwrites.
 ;
-; The shadow lookup is in sub/arrays.asm (scv_find, sub-ROM), where all four
-; scalar accessors reach it at once (var_find_typed / var_alloc_or_find via
-; ARY_OP 4/5, and str_get_key / str_set_key).
+; Every search for a variable looks at the running call's formals first
+; (basic/varfind.asm var_find_typed).
 ;
 ; Clean-room: original code. DEF FN / FN semantics are this project's own
 ; black-box measurements of the two reference machines (docs/deffn-scout-
@@ -132,264 +131,239 @@ dfv_ary:
 ; The call
 ; ===========================================================================
 
-; --- ev_fn: the operand entry (basic/expr.asm ev_f, IX = cursor) ------------
-ev_fn:
-                call    fn_call             ; IX = cursor in, HL = cursor out
-                push    hl
-                pop     ix
-                ret
-
-; --- fn_call: evaluate FN<name>[(<args>)] ----------------------------------
+; --- ev_fn: FN<name>[(<arguments>)], an operand (basic/expr.asm ev_f) -----------
 ; in:  IX -> the FN token.
-; out: HL past the call; the result in FAC/FACTYP/DE (numeric) or STRPTR
-;      (string). Clobbers everything.
+; out: IX past the call; the result as an operand leaves it (FACTYP, DE / FAC / STRPTR).
 ;
-; Call order: name -> ERR 18 -> walk the two lists together -> ERR 2 on a shape
-; mismatch -> ERR 5 past the ceiling -> bind -> evaluate. An undefined name
-; beats every other fault: `FNZ(1,2)` is ERR 18, not ERR 2.
-fn_call:
-                ; --- fn_enter: save the outer frame ------------------------
-                ; Only the live part of the frame is saved, and it comes from the
-                ; control pool (docs/spec-basic-fnpool.md), not from below SP, so a nested call's saved
-                ; formals are addressable and the GC walks them. SP is not
-                ; touched, which lets the stack base move (no absolute stack
-                ; floor compare). The body is a page-0 tenant op; ERR 7 comes
-                ; from the pool's own collision.
-                ; Evidence: tests/msxtest.py.
-                push    ix                  ; the caller's cursor: the dispatch loads IX
-                ld      l,FNF_SAVE          ; and CALSLT clobbers it
-                call    deffn_subcall
-                pop     ix
-                jp      c,subrom_absent_error
-                ld      a,(FN_FST)
-                or      a
-                jp      nz,gosub_stk_over   ; the pool is full -> ERR 7
-                ; The parked actuals leave with the call. Each string actual is
-                ; parked on the temp-descriptor stack (fn_st); the VG-8020 /
-                ; CF-3300 hold them there while the body runs (nine parked + one
-                ; pending + the body's own is `String formula too complex`) and
-                ; give them back when the call ends. fn_sn / fn_ld pop this; an
-                ; error resets SP and the statement resets the temp stack.
-                ; Evidence: evidence/fnalias2_scout.out.
+; FN_BASE.. holds the running call: its cells, then its formals laid out as variables, up to
+; FN_FEND. A call saves that block on the stack, under a link: (FNSP) -> [the next saved
+; block:2][size:2][the block]. The string collector follows the links (sub/strheap.asm), and
+; an error drops them all (raise_error).
+;
+; The arguments are worked out in the caller's scope, so each waits on the stack as an 11-byte
+; entry [type][name:2][value:8] until the last one is there. A string waits as the address of
+; its temporary, which the collector knows.
+;
+; The first fault wins: an undefined name, then per argument its own faults, its type, a tenth
+; argument, and the punctuation of the two lists.
+ev_fn:
+                ld      a,(FN_FEND)
+                sub     low FN_BASE
+                ld      c,a
+                ld      b,0                 ; BC = the block's size
+                ld      h,b
+                ld      l,b
+                sbc     hl,bc
+                add     hl,sp
+                ex      de,hl               ; DE = where it goes
+                ld      hl,(STREND)
+                push    bc
+                ld      bc,STK_EVAL_RESERVE
+                add     hl,bc
+                pop     bc
+                sbc     hl,de
+                jp      nc,stk_oom
+                ex      de,hl
+                ld      sp,hl
+                ex      de,hl
+                push    bc                  ; [size]
+                ld      hl,FN_BASE
+                ldir
+                ld      hl,(FNSP)
+                push    hl                  ; [the next saved block]
+                ld      (FNSP),sp
                 ld      hl,(TEMPPT)
                 push    hl                  ; [TEMPPT at the call]
 
-; ===========================================================================
-; The parse is a sub page-0 tenant; what is left here is a four-request servicer.
-;
-; Everything between the frame save and the frame restore is token walking over
-; page-3 RAM (name resolve, the two lists walked together, the delimiter
-; agreement, the shadow-slot open and its ceiling) and never touches `eval`.
-;
-; A CALSLT is not resumable: the tenant re-enters at its top every bounce and
-; recovers its phase from L, which carries both directions -- the tenant's
-; request on the way out (in A, subrom_call's result) and the servicer's answer
-; on the way back (in L, passed through CALSLT). One byte, because the two
-; alphabets are disjoint.
-;
-;   tenant -> main   1  evaluate the expression at FN_PTR; say what you got
-;                    2  PARK the value as formal (FN_KEY, FN_TYP) on this
-;                       routine's own stack; FN_KEY := the entry
-;                    3  own the string result off the frame, then LEAVE
-;                    4  coerce the result to FN_TYP and load it, then LEAVE
-;                    5  drop the parked entries, then evaluate (as 1)
-;                    0  raise FN_TYP
-;   main -> tenant  $81 a NUMERIC value (FAC/FACTYP/DE)
-;                   $82 a STRING value (STRPTR)
-;                   $83 stored
-;
-; There is no bare "leave" request: both terminal requests do their own work and
-; leave, because a bounce after either would carry nothing (the string case is
-; already a temp, the numeric case is sitting in DE).
-;
-; One evaluate request serves both the actuals and the body: main never decides
-; which expression it is looking at, only what came back: $82 or $81, and every type rule (a
-; string actual in a numeric formal, a numeric body in a `$` function, both
-; directions of ERR 13) is the tenant's.
-;
-; The last bounce may not be followed by another: an INT-typed factor returns its
-; value in DE (FACTYP=2; FAC is not written) and a CALSLT clobbers DE, so "load
-; the result" and "leave" must be the same request (docs/deffn-impl-2026-08-22.md §4.2).
-; ===========================================================================
-; Evidence: tools/carve_scout.py.
                 push    ix
                 pop     hl
                 inc     hl                  ; past the FN token
+                call    skip_spaces
+                call    var_name_key
                 ld      (FN_PTR),hl
-                ; The phase travels in L, not in a RAM cell: CALSLT passes the main
-                ; register set through to the tenant and subrom_call touches only
-                ; A/DE/IY on the way in. Nesting is safe: an inner fn_call runs
-                ; entirely inside the outer one's `call eval`, and the outer sets
-                ; L again at fn_ev_x after that returns.
-                ld      l,0                 ; phase 0: nothing asked yet
-fn_lp:
-                ; DE may hold an evaluated INT (FACTYP=2, FAC unwritten, see
-                ; var_store_fac) and a CALSLT clobbers it, with a whole tenant
-                ; bounce between request 1's `call eval` and request 2's store.
-                ; The push/pop here, in the resident half, keeps DE regardless of
-                ; what the BIOS's calslt does (subrom_call documents that it
-                ; clobbers all registers). An integer literal actual is FACTYP=2
-                ; as much as a DEFINT one.
-                ; Evidence: evidence/deffn_de_knife.py.
-                push    de
-                call    deffn_subcall       ; A = the tenant's request
-                pop     de                  ; (a `pop` does not touch CF)
-                jp      c,subrom_absent_error
-                dec     a
-                jr      z,fn_ev             ; 1 evaluate
-                dec     a
-                jr      z,fn_st             ; 2 store
-                dec     a
-                jr      z,fn_sn             ; 3 own the string, then leave
-                dec     a
-                jr      z,fn_ld             ; 4 load, then leave
-                dec     a
-                jr      z,fn_bod            ; 5 drop the parked entries, evaluate
-                ld      a,(FN_TYP)          ; 0 raise -- ERR 18 / 13 / 5, the tenant's
-                jp      raise_error         ; own disposition
-; --- request 5: the tenant has bound every parked value -- drop them -------
-; They are 11 B each, one per formal, and FN_SLOTP counts the formals in the
-; same unit (sub/deffn.asm dfn_actual), so its offset is their size. The stack
-; top is the last entry: fn_lp's push/pop around the bounce is balanced.
-fn_bod:
-                ld      a,(FN_SLOTP)
-                sub     low FN_PAREA        ; A = 11 x the formal count
-                ld      l,a
-                ld      h,0
-                add     hl,sp
-                ; the parked entries are released whole; nothing else sits above them
-                ; z80flow: ld-sp same
-                ld      sp,hl
-                ; ...and falls into request 1: evaluate the body
-; --- request 1: evaluate the expression at FN_PTR --------------------------
-fn_ev:
+                set     7,b                 ; the name as DEF FN stored it
+                ld      a,(VARTYPE)
+                ld      (FN_RTYPE),a
+                call    var_find_typed
+                ld      a,18                ; Undefined user function
+                jp      nc,raise_error
+                inc     hl
+                inc     hl
+                inc     hl
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)
+                ex      de,hl               ; HL = the definition, past its name
+                xor     a
+                ld      (FN_COUNT),a
+                ld      a,(hl)
+                cp      '('
+                jp      nz,fn_body          ; no formals: the call has no list either
+                inc     hl
+                ld      (FN_DPTR),hl
                 ld      hl,(FN_PTR)
-                call    eval_any
+                call    skip_spaces
+                cp      '('
+                jp      nz,stmt_error
+                inc     hl
                 ld      (FN_PTR),hl
-                ld      a,(FACTYP)
-                cp      3
-                ld      l,$82               ; the answer, straight into the phase
-                jr      z,fn_lp
-                dec     l                   ; $81: a number
-                jr      fn_lp
-; --- request 2: PARK the value on this routine's own stack ----------------
-; No slot of the callee is open yet, so the NEXT actual is still read in the
-; caller's scope; the tenant binds every parked value at once when the list
-; closes (request 5 then drops them). docs/spec-deffn-alias.md section 7.
-; The entry is a shadow slot's own layout, [type][name0][name1][value:8], and
-; FN_KEY, whose formal key it has just consumed, takes its address for the
-; binding bounce. Entries pushed one per actual are contiguous: everything
-; between two parks (the next bounce, the next actual's eval, any nested call)
-; is balanced on top of them, and a nested call's pool frame slides the stack
-; block whole (fnf_save), so their spacing survives; only the last one's address
-; is ever published, on the bounce that reads it.
-; Why this stack and not a pool block: a pool entry slides the whole live stack
-; down under it once per actual, and that copy grows with the depth (measured
-; slower: `DEF FNA(X)=FNA(X)` took 1010 jiffies to reach ERR 7 against 718).
-; stk_guard covers this stack as it covers every expression.
-; A number is coerced here to the formal's type (an int overflow raises, as in
-; var_store_fac). A string is parked on the TEMP-DESCRIPTOR STACK, which the GC
-; walks (the reference does the same: nine string actuals plus one pending
-; temporary are `String formula too complex` on the VG-8020), and the entry keeps
-; that descriptor's (fixed) address. str_own keeps an actual that is
-; already a temp as it is, so `"1"+""` costs one slot.
-; Evidence: evidence/fnalias2_time_pool.out.
-fn_st:
+fn_formal:
+                ld      hl,(FN_DPTR)
+                call    req_letter
+                call    var_name_key
+                ld      (FN_DPTR),hl
+                ld      (FN_KEY),bc
+                ld      a,(VARTYPE)
+                ld      (FN_TYP),a
+                ld      hl,(FN_PTR)
+                call    eval_any            ; a call in the argument puts the cells back
+                ld      (FN_PTR),hl
                 ld      hl,-FN_SLOTSZ
                 add     hl,sp
-                ; the entry is opened below everything live; fn_bod drops it
-                ; z80flow: ld-sp same
-                ld      sp,hl               ; HL = the new entry
-                ; Not through DE: an INT-typed value IS DE here (fn_lp's header)
-                ; and ary_store_write reads it.
-                ld      a,(FN_TYP)          ; the formal's own type
-                ld      (hl),a
-                inc     hl
-                ld      a,(FN_KEY+1)        ; name0 (ld (FN_KEY),bc puts B high)
-                ld      (hl),a
-                inc     hl
-                ld      a,(FN_KEY)          ; name1
-                ld      (hl),a
-                inc     hl
-                ld      (FN_KEY),sp         ; the binding bounce finds them here
+                ld      sp,hl               ; HL = the entry
                 ld      a,(FN_TYP)
-                cp      DEFTBL_STR
-                jr      z,fn_st_s
-                call    ary_store_write     ; coerce INTO the entry
-                jr      fn_st_x
-fn_st_s:
+                ld      (hl),a
+                inc     hl
+                ld      bc,(FN_KEY)
+                ld      (hl),b
+                inc     hl
+                ld      (hl),c
+                inc     hl
+                call    fn_match
+                jr      z,fn_arg_str
+                ld      a,(FN_TYP)
+                call    var_store_val
+                jr      fn_arg_done
+fn_arg_str:
                 push    hl
-                call    str_own    ; HL = a temp-stack descriptor
+                call    str_own             ; HL = its temporary
                 ex      de,hl
                 pop     hl
                 ld      (hl),e
                 inc     hl
                 ld      (hl),d
-fn_st_x:
-                ld      l,$83
-                jr      fn_lp
-; --- request 3: a string result must leave the frame before the frame does -
-; `DEF FNA$(X$)=X$` would otherwise return STRPTR pointing INTO the shadow slot
-; that fn_leave is about to overwrite with the outer frame.
-; A result that is already a temp is kept, not copied: a copy costs a second slot
-; of the 10-deep temp stack (nine string actuals + the body's concat + the copy
-; was 11, ERR 16 where the VG-8020 answers `19`).
-; The result moves DOWN to the first temp slot this call found free, and
-; everything above it (the parked actuals, the body's intermediates) is released.
-; A temp entry is only a descriptor (the GC keeps no back-pointer), so moving one
-; is three bytes; the old copy lies above TEMPPT, which the GC no longer walks.
-; Evidence: evidence/fnstrtemp_run.out.
-fn_sn:
-                call    str_own    ; HL = STRPTR = a temp entry
+fn_arg_done:
+                ld      hl,FN_COUNT
+                inc     (hl)
+                ld      a,FN_MAXP
+                cp      (hl)
+                ld      a,5                 ; Illegal function call
+                jp      c,raise_error
+                ld      hl,(FN_DPTR)
+                call    skip_spaces
+                inc     hl
+                ld      (FN_DPTR),hl
+                ld      c,a
+                ld      hl,(FN_PTR)
+                call    skip_spaces
+                inc     hl
+                ld      (FN_PTR),hl
+                cp      c
+                jp      nz,stmt_error
+                cp      ','
+                jp      z,fn_formal
+                cp      ')'
+                jp      nz,stmt_error
+                ld      hl,(FN_DPTR)
+
+; The entries become the block's formals, the last one first: of two formals with one name the
+; later one is found, as on the VG-8020.
+fn_body:
+                call    skip_spaces
+                cp      EQ_TOKEN
+                jr      nz,fn_noeq          ; a definition without `=` works
+                inc     hl
+fn_noeq:
+                ld      (FN_DPTR),hl
+                ld      de,FN_PAREA
+                ld      a,(FN_COUNT)
+                ld      b,a
+                inc     b
+                jr      fn_bind_next
+fn_bind:
+                push    bc
+                ld      hl,2
+                add     hl,sp               ; HL = the entry
+                ld      b,0
+                ld      c,(hl)
+                push    bc                  ; [the value's size]
+                ldi
+                ldi
+                ldi
+                pop     bc
+                ld      a,c
+                cp      3
+                jr      nz,fn_bind_num
+                ld      a,(hl)
+                inc     hl
+                ld      h,(hl)
+                ld      l,a                 ; the temporary
+                push    hl
+                ldir
+                pop     hl
+                ld      (hl),b              ; it owns nothing any more
+                jr      fn_bind_drop
+fn_bind_num:
+                ldir
+fn_bind_drop:
+                pop     bc
+                ld      hl,FN_SLOTSZ
+                add     hl,sp
+                ld      sp,hl
+fn_bind_next:
+                djnz    fn_bind
+                ld      a,e
+                ld      (FN_FEND),a
+                ld      hl,(FN_DPTR)
+                call    eval_any
+
+                ld      a,(FN_RTYPE)
+                call    fn_match
+                jr      nz,fn_result_num
+                call    str_own
                 pop     de                  ; DE = TEMPPT at the call
                 push    de
                 ld      bc,3
-                ldir                        ; DE <= HL always: forward is safe
+                ldir                        ; the result is the only temporary left
                 pop     hl
                 ld      (STRPTR),hl
-                ld      (TEMPPT),de         ; one past the result / the call's own
-                ld      a,3
-                ld      (FACTYP),a          ; the result is a string
-                jr      fn_fin
-; --- request 4: coerce the result to the FN's own type, THEN leave ---------
-; Into slot 0's value field: the body is done, nothing reads a formal again, and
-; fn_leave overwrites the frame next, so no allocation (hence no collection)
-; comes between. ary_store_write is the int-truncate / single-round /
-; double-widen ladder: `DEF FNA%(X)=X/2` answers 2 where its `!` twin answers
-; 2.5. The slot's key is only the tenant's phase mark.
-fn_ld:
-                ld      hl,FN_PAREA+3
-                ld      a,(FN_TYP)
-                call    ary_store_write
-                ld      hl,FN_PAREA+3
-                ld      a,(FN_TYP)
-                call    vlf_value           ; FAC/FACTYP/DE = the coerced result
-                pop     hl                  ; [TEMPPT at the call]
-                ld      (TEMPPT),hl         ; the parked actuals go with the call
-fn_fin:
-                ld      hl,(FN_PTR)         ; the cursor past the whole call
-
-; DE is the result, and the restore is an `ldir`. An int-typed factor returns its
-; value in DE (FACTYP=2; FAC is not written), so a `ldir` + `pop de` would hand
-; every INT-typed FN a leftover stack address (visible only with `DEFINT A-Z` or
-; a `%` function name). A float result lives in FAC, in RAM, and survives.
-fn_leave:
-                ; The frame is in the pool, so nothing on the Z80 stack belongs
-                ; to it: fn_call's own return address is where it was, and this
-                ; `ret` uses it. DE (the result) and HL (the cursor) are this
-                ; routine's contract and CALSLT clobbers both.
-                push    de                  ; [result]
-                push    hl                  ; [cursor]
-                ld      l,FNF_RESTORE
-                call    deffn_subcall       ; absent cannot happen here: the SAVE
-                pop     hl                  ; already errored if it were
+                ld      (TEMPPT),de
+                jr      fn_leave
+fn_result_num:                              ; A = the result's own type
+                ld      hl,FN_RTYPE
+                cp      (hl)
+                jr      z,fn_result_as_is
+                ld      a,(hl)
+                ld      hl,FN_PAREA+3       ; free from here on
+                push    hl
+                push    af
+                call    var_store_val
+                pop     af
+                pop     hl
+                call    vlf_value
+fn_result_as_is:
+                pop     hl
+                ld      (TEMPPT),hl
+fn_leave:                                   ; DE may be the result
+                ld      ix,(FN_PTR)
+                pop     hl
+                ld      (FNSP),hl
+                pop     bc
+                ld      hl,0
+                add     hl,sp               ; HL = the saved block
+                push    de
+                ld      de,FN_BASE
+                ldir
                 pop     de
+                ld      sp,hl
                 ret
 
-; --- the one error tail left --------------------------------------------
-; ERR 18, ERR 13 and ERR 5 are not raised from this file any more: each is a
-; disposition the tenant decides, so it is a code in FN_TYP that the servicer's
-; own `ld a,(FN_TYP) / jp raise_error` raises.
-; ERR 7 is the pool's disposition: `ctl_alloc`'s collision with the variables refuses
-; `DEF FNA(X)=FNA(X)`, which is Out of memory on both references. The caller
-; jumps straight to `gosub_stk_over`.
+; --- fn_match: a number for a numeric type A, a string for type 3, or Type mismatch --
+; out: Z for a string, NZ for a number and A = (FACTYP). Keeps BC, DE, HL.
+fn_match:
+                cp      3
+                jp      z,str_only
+                ld      a,(FACTYP)
+                cp      3
+                ret     nz
+                jp      type_mismatch_set

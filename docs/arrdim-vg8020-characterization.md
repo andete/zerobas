@@ -191,7 +191,7 @@ inside one battery.
 zerobas **already computes the exact quantity the rule needs**, in two steps, and
 already detects both overflows:
 
-- [`sub/arrays.asm`](../sub/arrays.asm) `ary_count_elems` multiplies the
+- `sub/arrays.asm` `ary_count_elems` multiplies the
   `boundₖ+1` terms with `ary_mul16_checked` and returns `CF` on overflow;
 - `ary_alloc` then multiplies that count by `elsize_from_type` with the same
   checked multiply, again returning `CF`.

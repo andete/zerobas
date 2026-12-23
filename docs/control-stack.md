@@ -5,11 +5,11 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # The control stack: `FOR`, `GOSUB` and trap frames
 
-How the measurements and decisions behind this page came about is in [archive/spec-basic-trapsvc.md](archive/spec-basic-trapsvc.md). The page below states what the code does now. The address map is in [concepts/memory-map.md](concepts/memory-map.md), the trap model in [concepts/interrupts-and-traps.md](concepts/interrupts-and-traps.md), the `DEF FN` frame in [spec-basic-fnpool.md](spec-basic-fnpool.md) and the stack room an expression needs in [spec-basic-deepexpr-guard.md](spec-basic-deepexpr-guard.md).
+How the measurements and decisions behind this page came about is in [archive/spec-basic-trapsvc.md](archive/spec-basic-trapsvc.md). The page below states what the code does now. The address map is in [concepts/memory-map.md](concepts/memory-map.md), the trap model in [concepts/interrupts-and-traps.md](concepts/interrupts-and-traps.md), the `DEF FN` frame in [archive/spec-basic-fnpool.md](archive/spec-basic-fnpool.md) and the stack room an expression needs in [spec-basic-deepexpr-guard.md](spec-basic-deepexpr-guard.md).
 
 ## 1. Where control frames live
 
-`GOSUB` frames, `FOR` frames, trap service records and `DEF FN` frames come from one pool that grows down in memory. Nothing is a fixed array, so no frame count is built in; the pool's size is the limit. The Z80 machine stack runs in the same region, directly below the pool's frontier.
+`GOSUB` frames, `FOR` frames and trap service records come from one pool that grows down in memory. Nothing is a fixed array, so no frame count is built in; the pool's size is the limit. The Z80 machine stack runs in the same region, directly below the pool's frontier.
 
 ```
   variables and arrays, growing up      [VARTAB .. STREND)
@@ -86,7 +86,7 @@ Step and limit are in the variable's type: integers in the first two bytes of th
 
 A dispatch pushes the `GOSUB` frame, then the record directly below it, and sets `TSP` and `FSP` to the record. Frame and record together are 10 bytes. The record is therefore outside the `FOR` run. The records chain through `prevTSP`, newest first.
 
-**`DEF FN` frame**: see [spec-basic-fnpool.md](spec-basic-fnpool.md). It is taken from the same frontier and chained through `FNSP`; no `GOSUB` or `FOR` frame can lie above one, because an `FN` body is an expression.
+**A nested `DEF FN` call** takes nothing from the pool. It saves the running call's parameter block on the machine stack, as `[the next saved block:2][size:2][the block]`, and `FNSP` (the published `PRMSTK`, "the previous definition block on the stack") heads the chain, so the string collector finds the strings in it. An error clears `FNSP`; the blocks go with the stack.
 
 `ctl_alloc` (HL = size; CF clear and HL = base on success, CF set when full) lowers `CSP` and, through `ctl_reloc` in [basic/cload.asm](../basic/cload.asm), moves the live part of the machine stack, `[SP, old CSP)`, down by the frame's size, adjusting `SAVSTK`, so that no return address stays above the new frame. The run loop re-bases `SP` on `CSP` at every line, which also reclaims stack left behind by frames that were popped.
 
@@ -138,13 +138,13 @@ The reachable depth is therefore a property of the memory map: it falls with eve
 
 Errors:
 
-- **Out of memory (ERR 7)** from `GOSUB`, `FOR`, a trap dispatch (either the frame or the record) and a nested `DEF FN` call, all through `gosub_stk_over`. It empties the whole pool with `ctl_reset` and zeroes `TRAPSVC`, as the VG-8020 does: in the handler of a trapped overflow `FRE(0)` reads nearly all memory, a `RETURN` is `RETURN without GOSUB` and a `NEXT` finds no frame. A trapped plain error inside one `GOSUB` keeps its frame (the former gosuboom probe, rows `ret` and `one`; no longer in the gate). The word at `SAVSTK` is left alone, so the abort or trap still unwinds to the run loop.
+- **Out of memory (ERR 7)** from `GOSUB`, `FOR`, a trap dispatch (either the frame or the record), all through `gosub_stk_over`. It empties the whole pool with `ctl_reset` and zeroes `TRAPSVC`, as the VG-8020 does: in the handler of a trapped overflow `FRE(0)` reads nearly all memory, a `RETURN` is `RETURN without GOSUB` and a `NEXT` finds no frame. A trapped plain error inside one `GOSUB` keeps its frame (the former gosuboom probe, rows `ret` and `one`; no longer in the gate). The word at `SAVSTK` is left alone, so the abort or trap still unwinds to the run loop.
 - **`NEXT without FOR` (ERR 1)** and **`RETURN without GOSUB` (ERR 3)**: section 3.
 - No separate "stack overflow" error exists.
 
 `FRE(0)` counts the frames as they stand. On the references 10 nested `GOSUB`s lower it by 70 bytes (7 per level, 25 per `FOR`), measured with [evidence/ctlfre_probe.py](../evidence/ctlfre_probe.py). Here `FRE(0)` is `min(CTLTOP, CSP) - STREND`, so each live frame lowers it by its size, and [sub/frelive.asm](../sub/frelive.asm) subtracts the evaluator's live depth on top.
 
-Evaluator and `DEF FN` depth share the pool only at its lower edge. Expression recursion runs on the machine stack below `CSP` and is refused against `STREND + STK_EVAL_RESERVE` by `stk_guard`, as [spec-basic-deepexpr-guard.md](spec-basic-deepexpr-guard.md) describes. A nested `DEF FN` call saves its live parameter prefix as a pool frame (`fnf_save` in [sub/deffn.asm](../sub/deffn.asm)) and refuses with ERR 7 when the frame would fall below `STREND`, or when fewer than 256 bytes would remain between where `SP` would land and `STREND`. No separate nesting cap exists; unbounded `DEF FNA(X)=FNA(X)` ends in Out of memory.
+Evaluator and `DEF FN` depth share the pool only at its lower edge. Expression recursion runs on the machine stack below `CSP` and is refused against `STREND + STK_EVAL_RESERVE` by `stk_guard`, as [spec-basic-deepexpr-guard.md](spec-basic-deepexpr-guard.md) describes. A nested `DEF FN` call saves its block below `SP` (`ev_fn` in basic/deffn.asm) under the same reserve, and refuses with ERR 7. No separate nesting cap exists; unbounded `DEF FNA(X)=FNA(X)` ends in Out of memory.
 
 ## 6. The floor: `STREND`
 

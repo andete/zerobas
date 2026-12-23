@@ -138,12 +138,12 @@ $8001            PRGEND+2         (ARYEND=$0000)   FRETOP            C = min(HIM
 | `TXTMAX` | `$BE00` (repack) | constant | ceiling input |
 
 - Array base is computed **four times** as `(PRGEND)+2`:
-  [`sub/arrays.asm scv_find, scvf_go`](../sub/arrays.asm) (`ary_alloc`), `ary_find`,
+  `sub/arrays.asm scv_find, scvf_go` (`ary_alloc`), `ary_find`,
   [`sub/strheap.asm strheap_aryend`](../sub/strheap.asm) (`strheap_aryend`), and
   [`basic/arrays.asm ary_reset`](../basic/arrays.asm) (`ary_reset`).
 - Collision invariant `ARYEND ≤ FRETOP`; on a bump collision the allocator GCs the
   heap **once** and retries before OOM
-  ([`sub/arrays.asm aal_tail`](../sub/arrays.asm), [`sub/strheap.asm ha_attempt`](../sub/strheap.asm)).
+  (`sub/arrays.asm aal_tail`, [`sub/strheap.asm ha_attempt`](../sub/strheap.asm)).
 - The heap treats everything below `FRETOP` as opaque array region; **GC never
   touches array data** — it only needs a correct "top of the region below me"
   (`ARYEND`), re-derived each alloc.
@@ -247,7 +247,7 @@ sub-ROM tenant; thin `FAC`-adjacent glue stays main-side. This is exactly how ar
 split.
 
 **Q4 locked — fold into the existing ARY tenant** (`SUBROM_IDX_ARY`,
-[`sub/arrays.asm`](../sub/arrays.asm)) as **new `ARY_OP` op-codes**, not a new leaf.
+`sub/arrays.asm`) as **new `ARY_OP` op-codes**, not a new leaf.
 Rationale: scalars and arrays share one region `[PRGEND+2, FRETOP)` and the same
 `strheap_gc` collision retry; one tenant owning the whole region keeps the invariant
 in a single place, and the scalar ops' args/results fit the **existing `ARY_*` param
@@ -256,7 +256,7 @@ block and no new `SUBROM_IDX` are needed.
 
 | Piece | Home | Notes |
 |---|---|---|
-| Scalar walk (find by key,type), insert-and-shift, `FRETOP` collision + GC-once-retry, `vars_reset` | **ARY tenant, new `ARY_OP` ops** ([`sub/arrays.asm`](../sub/arrays.asm)) | pure-RAM pointer work; calls in-page sibling `strheap_gc` (like `ary_alloc`) |
+| Scalar walk (find by key,type), insert-and-shift, `FRETOP` collision + GC-once-retry, `vars_reset` | **ARY tenant, new `ARY_OP` ops** (`sub/arrays.asm`) | pure-RAM pointer work; calls in-page sibling `strheap_gc` (like `ary_alloc`) |
 | `var_name_key`, `deftbl_lookup`, `var_str_type`, `ex_deftype` | **main** (unchanged) | pure key/type resolution, no pool address |
 | `var_load_fac` / `var_store_fac` value codec + coercion | **main** (unchanged bodies) | needs `FAC` + float routines (`fac_to_int_strict`, `round_single_and_pack`) — must stay main-side |
 | `var_alloc_or_find` / `var_find_typed` | **become thin main glue** → set `ARY_OP` = scalar-find/alloc, `ary_engine_call`, read `ARY_ADDR` | reuses `ary_engine_call` + `ary_errmap` ([`basic/input.asm ary_engine_call`](../basic/input.asm)) verbatim |
@@ -284,7 +284,7 @@ in-page `strheap_gc`/`ary_stride` siblings — so the tenant still passes
   `ARY_OP` = scalar-find/alloc and calls `ary_engine_call`; `clear_vars` (754-798)
   swaps the 128-byte wipe for `vars_reset` (`ARYTAB=PRGEND+2`).
   `var_load_fac`/`var_store_fac`/`var_name_key`/`deftbl_lookup` unchanged.
-- [`sub/arrays.asm`](../sub/arrays.asm) — **gains the scalar ops** (walk / insert-shift /
+- `sub/arrays.asm` — **gains the scalar ops** (walk / insert-shift /
   collision-retry / reset, ~130–180 B est., new `ARY_OP` dispatch entries); and
   `ary_alloc` (524), `ary_find` (455) re-anchor base `(PRGEND)+2` → `(ARYTAB)`.
 - [`sub/strheap.asm`](../sub/strheap.asm) — `strheap_aryend` (331-341): base

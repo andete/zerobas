@@ -51,8 +51,7 @@ sh_free_gap sh_free_vars sh_mid_store she_instr_op tk_loop
 """.split())
 
 # Work the small BASIC does not do: a call to one of these is left out.
-NO_CALL = set("keystr_tenant show_title lpt_flush key_repaint try_sub_slot trap_return_check set_state "
-              "deffn_subcall".split())
+NO_CALL = set("keystr_tenant show_title lpt_flush key_repaint try_sub_slot trap_return_check set_state ".split())
 
 # Lines taken out of a routine, as a run of lines.
 CUT = {

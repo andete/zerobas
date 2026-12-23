@@ -80,7 +80,7 @@ These are larger:
 | `SQR` | 355 |
 | `EXP` | 638 |
 | `LOG` | 705 |
-| `DEF FN` and `FN` | 991 |
+| `DEF FN` and `FN` (991 before their rewrite) | 481 |
 | `SIN`, `COS`, `TAN`, `ATN`, `RND` | 1,149 |
 | `^` | 1,274 |
 | all the maths functions and `^` | 2,481 |

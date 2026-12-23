@@ -133,7 +133,7 @@ DISK_SYM := $(BUILD)/disk.sym
 SUB_SRC   := sub/sub.asm
 SUB_PARTS := sub/equates.inc sub/deftype.asm sub/tkfloat.asm sub/mathwrap.asm sub/fp_sqrt.asm sub/fp_atan.asm \
              sub/fp_exp.asm sub/fp_log.asm sub/fp_pow.asm sub/fp_sin.asm \
-             sub/fp_rnd.asm sub/arrays.asm basic/varwalk.inc sub/strheap.asm sub/detok.asm \
+             sub/fp_rnd.asm basic/varwalk.inc sub/strheap.asm sub/detok.asm \
              basic/kwtable.inc basic/kwidx.inc \
              sub/printusing.asm basic/pu-render.inc sub/punum.asm \
              sub/errtrap.asm \
@@ -142,7 +142,6 @@ SUB_PARTS := sub/equates.inc sub/deftype.asm sub/tkfloat.asm sub/mathwrap.asm su
              sub/casmatch.asm basic/casmatch-body.inc basic/cal-refill-body.inc \
              basic/tokpay-body.inc \
              sub/fcbname.asm basic/fcbname-body.inc \
-             sub/deffn.asm \
              sub/bload.asm basic/bload-body.inc basic/pdfcb-body.inc basic/cascap-body.inc basic/cascut-body.inc \
              sub/save.asm basic/sv-bsvcas.inc \
              basic/sv-tsb.inc basic/sv-tputw.inc basic/sv-tne.inc \
@@ -4332,9 +4331,7 @@ math-acceptance: $(DISK_ROM) machines subrom-abi-check
 # DIM + subscript rvalue/lvalue for numeric arrays (docs/keywords/DIM.md).
 # Differential vs the VG-8020 across the semantics matrix PLUS the
 # adversarial regression the literal-only first cut missed (variable/nested/FOR-
-# loop subscripts -- the showstopper the review caught). The array *engine* is a
-# page-0 sub-ROM tenant (sub/arrays.asm), so these byte-identical outputs also
-# prove the split's ABI wiring. HEAVY + oracle-dependent (boots
+# loop subscripts -- the showstopper the review caught). HEAVY + oracle-dependent (boots
 # openMSX; needs your VG-8020 reference ROM, reachable via OPENMSX=); NOT part of
 # the emulator-free `unit-test` (tests/test_arrays.py is the fast layer under it).
 array-acceptance: $(DISK_ROM) $(SUB_ROM) machines

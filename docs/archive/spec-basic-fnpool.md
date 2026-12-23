@@ -1,5 +1,8 @@
 # `DEF FN` frames move into the control-frame pool (D-FNPOOL)
 
+**Replaced 2026-12-23** (Joost: "Yes"): the saved blocks are on the machine stack, linked through `FNSP`; see [control-stack.md](../control-stack.md).
+The premise below, that the collector can never address a block under `SP`, holds only without such a link.
+
 Ruled by Joost 2026-09-11: *"go for 2 control-frame pool"* — the string-`FN`
 GC-root fix takes the pool, not a page-3 shadow area. The scout (D-FNGCNEST, same
 day) measured the defect live on this tree: a string `FN` whose body calls another
@@ -17,7 +20,7 @@ follows a chain instead of stopping at the live frame.
 
 The pool is already the right place by every other measure: it descends from
 `CTLTOP` = `strheap_varceil()` (the reference's published `STKTOP`,
-[control-stack.md](control-stack.md) §1), it is sized by `CLEAR`, and it already refuses on collision
+[control-stack.md](../control-stack.md) §1), it is sized by `CLEAR`, and it already refuses on collision
 with the variable region at `CTLLIM`. 🎯 And `ctl_alloc` is **pure main-ROM
 arithmetic** — no tenant call, no slot crossing (measured: zero `call_strheap`
 in its body) — so an FN call pays no CALSLT it did not pay before.

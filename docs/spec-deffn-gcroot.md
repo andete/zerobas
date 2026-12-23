@@ -16,7 +16,7 @@ Filed against the **draft**; DEF FN shipped 2026-08-23. Both halves still hold:
   the actual into a temp, stores **that copy's** descriptor into the destination,
   and then restores `TEMPTOP` — releasing the temp. While an FN call is live the
   destination is a shadow slot, since `scv_find` consults `fn_shadow_find` first
-  ([`sub/arrays.asm`](../sub/arrays.asm)).
+  (`sub/arrays.asm`).
 
 ⚠️ One thing in the neighbouring prose is **not** true of the tree:
 `basic/deffn.asm@fa02a10:48` describes *"four `call fn_shadow` preludes in

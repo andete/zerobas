@@ -201,8 +201,8 @@ svc_ctl:
                 ; clear below the frontier, but this routine is also the pool's top
                 ; (`CTLTOP`, basic/program.asm) and the source of the program-text
                 ; store ceiling `SL_CEIL`, so a reserve taken here would move the
-                ; whole map. The reserve is taken at the two array-growth consumers
-                ; in sub/arrays.asm.
+                ; whole map. The reserve is taken where variables and arrays grow
+                ; (basic/varfind.asm var_room).
                 push    hl
                 or      a
                 sbc     hl,de
@@ -242,9 +242,7 @@ smz_lp:
 
 ; --- strheap_ceiling: -> HL = C = min(HIMEM,TXTMAX) -------------------------
 ; The heap's fixed upper bound: strings compact tight against it, never
-; against the moving FRETOP. A small duplicate of the ceiling calc in
-; sub/arrays.asm; the two read different things (this is the absolute ceiling,
-; arrays' own is the heap's low boundary), so sharing code buys nothing.
+; against the moving FRETOP.
 ; Clobbers A,B,C,H,L.
 strheap_ceiling:
                 ld      hl,(HIMEM)
@@ -469,8 +467,8 @@ sgw_tm_lp:
                 add     hl,de
                 jr      sgw_tm_lp
 ; --- sg_walk_fnframe: the formals of the running FN call, then those of the calls it interrupted ---
-; A string formal's body is otherwise reachable from nothing the collector walks. A saved frame is
-; [the next frame:2][size:1][a copy of FN_BASE.., FN_CELLS bytes and then its formals].
+; A string formal's body is otherwise reachable from nothing the collector walks. A saved block is
+; [the next saved block:2][size:2][a copy of FN_BASE.., FN_CELLS bytes and then its formals], on the stack.
 ; Evidence: docs/spec-deffn-gcroot.md.
 sg_walk_fnframe:
                 ld      hl,FN_PAREA
@@ -487,12 +485,13 @@ sgw_fnf_lp:
                 inc     hl
                 ld      d,(hl)
                 inc     hl
-                push    de                  ; [the next frame]
+                push    de                  ; [the next saved block]
                 ld      e,(hl)
-                ld      d,0
+                inc     hl
+                ld      d,(hl)
                 inc     hl
                 ex      de,hl
-                add     hl,de               ; HL = the frame's end
+                add     hl,de               ; HL = the block's end
                 push    hl
                 ld      hl,FN_CELLS
                 add     hl,de               ; HL = its first formal

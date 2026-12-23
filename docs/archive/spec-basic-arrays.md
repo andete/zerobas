@@ -123,7 +123,7 @@ where `type` reuses the F3 type byte (2/4/8; string = a later slice), `ndim` is 
 dimension count, each `boundK` is the inclusive upper subscript, and element data is
 row-major, `elsize = type` bytes per element (`2/4/8`), count = Π(boundK − base + 1).
 
-> **Later (as built):** the element order is **column-major** (first subscript varies fastest), a string element is a 3-byte `[len][ptr]` slot (`elsize` 3), and the base is always 0; see the header of [`sub/arrays.asm`](../../sub/arrays.asm) and §9.1 below.
+> **Later (as built):** the element order is **column-major** (first subscript varies fastest), a string element is a 3-byte `[len][ptr]` slot (`elsize` 3), and the base is always 0; see the header of `sub/arrays.asm` and §9.1 below.
 
 ---
 

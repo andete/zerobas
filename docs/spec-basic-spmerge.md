@@ -375,7 +375,7 @@ move the stack at all**:
 |---|---|
 | [`basic/program.asm ex_ret_under`](../basic/program.asm), [`basic/program.asm@55450e2:1653`](../basic/program.asm) | `RETURN`, the GOSUB frame |
 | [`basic/program.asm nx_miss`](../basic/program.asm), [`nx_end`](../basic/program.asm) | `NEXT` closing inner frames |
-| [`sub/deffn.asm fnf_save`](../sub/deffn.asm), [`fnf_restore`](../sub/deffn.asm), [`fnf_uw_lp`](../sub/deffn.asm) | the `DEF FN` frame |
+| `sub/deffn.asm fnf_save`, `fnf_restore`, `fnf_uw_lp` | the `DEF FN` frame |
 | [`sub/strheap.asm sh_ctl_reset`](../sub/strheap.asm) | the string-heap frame |
 
 So every alloc/free CYCLE lowers `SP` by the frame's size and never raises it
@@ -411,10 +411,10 @@ O(n²) in the number of frames, not the O(1) §9.3 argued for.
 
 ### 10.2 `fnf_save` does `ctl_alloc`'s arithmetic and skips `ctl_reloc`'s half
 
-[`sub/deffn.asm fnf_save`](../sub/deffn.asm) hand-rolls the allocation — its own header
+`sub/deffn.asm fnf_save` hand-rolls the allocation — its own header
 says so, *"`ctl_alloc`'s arithmetic done here, because main's low region is
 unreachable from a page-0 tenant"* — and then `ldir`s the FN prefix into the
-region it just claimed ([`sub/deffn.asm fnf_save`](../sub/deffn.asm)). Under the merge
+region it just claimed (`sub/deffn.asm fnf_save`). Under the merge
 that region IS the live stack block `[SP, CSP)`, so the copy lands on top of the
 newest pushed words, including `run_prog`'s return word at the `SAVSTK` anchor.
 
@@ -577,7 +577,7 @@ program, which is precisely what that control exists to catch, and it took
 and the source of the program-text store ceiling `SL_CEIL`, so a reserve taken there
 moves the whole map [[a-mechanical-fix-can-break-a-different-invariant]]. The same
 instruction two sites over — `dec h` after each `call strheap_varceil` in
-[`sub/arrays.asm`](../sub/arrays.asm) — bounds only the array growth it is about.
+`sub/arrays.asm` — bounds only the array growth it is about.
 **2 B of sub page 0**, `txtceil` and `loc` green, `array` 146/146.
 
 📏 **AFTER THE FIX THE MERGED BUILD REPRODUCES CLEAN EXACTLY, shifted by 32 elements

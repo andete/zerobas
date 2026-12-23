@@ -1,0 +1,14 @@
+# command: python3 evidence/fnspeed_probe.py
+# describe: cbios-disk-rom-8-20-g8e96fbc20-dirty
+# machines: Philips_VG_8020
+# roms: basic-reloc.rom=67f7c9cd cbios_logo_msx1_basic.rom=01d57821 disk.rom=d0be27eb loader-c-bios.rom=56e6f411 loader.rom=f65865a7 sub.rom=1e361b73 zerobas-main-eu.rom=36b04ff3
+row	VG-8020	zerobas
+FNA(2)	94	61
+FNA(B)=X*X+1	167	121
+FNN=5	58	48
+FNC(1,2,3)	215	127
+FNI%(K%)	89	61
+FNA$(B$)	92	70
+nested	154	102
+X=B	32	31
+refcache: 0 hit, 6 miss, 6 stored

@@ -321,7 +321,7 @@ and leave the observability behind, so the residual is closed here.
 
 **The correct fix is to FIX UP the keys, and re-sited it costs nothing on the wall
 that binds.** An element key is `(elem − ARYTAB)`; `aeng_erase`
-([`sub/arrays.asm aeng_erase`](../sub/arrays.asm)) compacts the descriptor list by
+(`sub/arrays.asm aeng_erase`) compacts the descriptor list by
 sliding everything above the erased array down by exactly one `stride`. So every
 element key at or above the erased array's own offset moves by the same known
 delta, and every key *inside* it names a variable that no longer exists:
@@ -626,7 +626,7 @@ Implemented 2026-08-08 on `main`, based on `76685e9`.
 | [`basic/field.asm`](../basic/field.asm) | `lrset_common` restructured: the FIELDed arm computes `LRSET_DEST`, the `=`/RHS parse is shared, an arm test on `FLD_CHAN` picks the store setup, `lrs_var` resolves the target's descriptor → width + body, and `lrset_notfld` snapshots instead of erroring; `jp z,stmt_error` → `jp z,type_mismatch_error`; the header's pre-slice-4c string-layout claim corrected |
 | [`basic/sysvars.inc`](../basic/sysvars.inc) | `LRSET_OFF` → `LRSET_DEST`, same address, **0 RAM** |
 | [`sub/lrsetst.asm`](../sub/lrsetst.asm) | the tenant loads the destination instead of computing `FSECTOR_BUF + offset` — **4 B smaller** |
-| [`sub/arrays.asm`](../sub/arrays.asm) | **new** `aer_fldfix` + its call in `aeng_erase` — the `ERASE` key fix-up (§5.4) |
+| `sub/arrays.asm` | **new** `aer_fldfix` + its call in `aeng_erase` — the `ERASE` key fix-up (§5.4) |
 | [`tests/test_field.py`](../tests/test_field.py) | the store cases re-poked on `LRSET_DEST`, **plus two new ones**: a destination outside `FSECTOR_BUF`, and the width-0 no-op with a poisoned destination |
 | [`probes/basic/basic_probe_lrvar.py`](../probes/basic/basic_probe_lrvar.py) | **new**, 21 rows, 3 positive controls — one per arm |
 | [`Makefile`](../Makefile) | `lrvar-characterize` + `lrvar-acceptance`, both `.PHONY` |

@@ -45,7 +45,7 @@
 ; the calling statement's base only -- and a scan whose stack
 ; would come within FL_STK_MARGIN of STREND (the pool's floor: the machine stack
 ; descends from the pool, and a near-full machine must not be written into).
-; Reads only RAM (the statement, SAVTXT, DEFTBL, STREND) and calls nothing
+; Reads only RAM (the statement, SAVTXT, DEFTBL, STREND, the saved FN blocks) and calls nothing
 ; outside this file: closure-clean for page 1.
 ; CLEAN-ROOM: own design over own measurements; no reference code read.
 ; ===========================================================================
@@ -507,6 +507,29 @@ fl_done:
                 pop     bc
                 pop     hl                  ; HL = the base
                 add     hl,de
+; What the running FN calls saved: (FNSP) -> [the next saved block:2][size:2][the block].
+                ex      de,hl               ; DE = the sum
+                ld      hl,(FNSP)
+fl_saved:
+                ld      a,h
+                or      l
+                jr      z,fl_counted
+                ld      c,(hl)
+                inc     hl
+                ld      b,(hl)
+                push    bc                  ; [the next one]
+                inc     hl
+                ld      c,(hl)
+                inc     hl
+                ld      b,(hl)
+                ld      hl,4
+                add     hl,bc
+                add     hl,de
+                ex      de,hl
+                pop     hl
+                jr      fl_saved
+fl_counted:
+                ex      de,hl
                 pop     de                  ; (the mark)
                 pop     de                  ; DE = the result word's address
                 ex      de,hl

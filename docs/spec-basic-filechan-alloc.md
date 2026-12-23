@@ -167,7 +167,7 @@ stays byte-identical):
   `CLEAR ,himem` and `MAXFILES=n` are picked up for free by the next
   derivation — no cell to keep fresh, no hook at three sites, no staleness hole.
 * Its **three consumers**: `sh_free_vars` (so `FRE(0)` moves), and
-  `scv_ceil_try` + `aal_ceil_try` in [`sub/arrays.asm`](../sub/arrays.asm) (so
+  `scv_ceil_try` + `aal_ceil_try` in `sub/arrays.asm` (so
   the space is actually *reserved*). The string pool's own floor and
   `heap_alloc` are deliberately **unchanged** — that is what keeps `FRE("")`
   at 200 across the ladder.

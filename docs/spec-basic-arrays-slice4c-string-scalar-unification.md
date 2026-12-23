@@ -102,7 +102,7 @@ Two facts define the starting line:
 - **Uniform 3-byte descriptor** `[len:1][ptr:2]` everywhere
   ([`sub/strheap.asm@edcae81:13,19`](../sub/strheap.asm)); `len==0` ⇒ never a root
   ([`sub/strheap.asm@edcae81:25`](../sub/strheap.asm), `sg_inrange`).
-- **`elsize_from_type`** ([`sub/arrays.asm elsize_from_type`](../sub/arrays.asm)) already maps
+- **`elsize_from_type`** (`sub/arrays.asm elsize_from_type`) already maps
   **type 1 → 3** (the heap descriptor size), identity for numeric 2/4/8, and
   **preserves BC,D,E,H,L, clobbers A only** — the exact primitive 4c needs for a
   variable-stride scalar walk.
@@ -149,9 +149,9 @@ marks scalar-end/array-base; string scalars simply join the region below it.
 
 ### 3a. Unify the entry stride (the `elsize_from_type` substitution)
 
-The 4b tenant's `scv_find` ([`sub/arrays.asm scv_find`](../sub/arrays.asm)) and
-`scv_alloc` ([`sub/arrays.asm scv_alloc`](../sub/arrays.asm)) compute stride as raw
-`type+3` ([`sub/arrays.asm scv_alloc`](../sub/arrays.asm) and the `scvf_lp` advance
+The 4b tenant's `scv_find` (`sub/arrays.asm scv_find`) and
+`scv_alloc` (`sub/arrays.asm scv_alloc`) compute stride as raw
+`type+3` (`sub/arrays.asm scv_alloc` and the `scvf_lp` advance
 `sub/arrays.asm@047d2d6:414-429`). 4c routes both through **`elsize_from_type`** so a type-1 entry strides by
 6 not 4. Because `elsize_from_type` is identity for numerics, **numeric behaviour is
 byte-for-byte unchanged**; the map is already a co-resident in-page sibling
@@ -182,7 +182,7 @@ loop:
 
 - End-test is **byte-wise against `(ARYTAB)`**, mirroring `scv_find`'s deliberate
   no-`ld de,(ARYTAB)` to avoid clobbering the walk registers
-  ([`sub/arrays.asm scvf_lp`](../sub/arrays.asm)).
+  (`sub/arrays.asm scvf_lp`).
 - Descriptor offset is **entry+3** (past `[name0][name1][type]`), vs `sg_walk_strtab`'s
   slot+2 — the single most bug-prone byte in the slice (a stale +2 would visit the
   `type` byte as a `len`, corrupting compaction). Gate it directly (§9).
@@ -241,7 +241,7 @@ sub-ROM tenants; thin marshalling glue main-side.
 
 | Piece | Home | Notes |
 |---|---|---|
-| `elsize_from_type` stride substitution in `scv_find`/`scv_alloc` | **ARY tenant** ([`sub/arrays.asm`](../sub/arrays.asm)) | in-page `call`, no ABI change; numeric identity preserved |
+| `elsize_from_type` stride substitution in `scv_find`/`scv_alloc` | **ARY tenant** (`sub/arrays.asm`) | in-page `call`, no ABI change; numeric identity preserved |
 | `sg_walk_scalars` (replaces `sg_walk_strtab`) | **string-heap tenant** ([`sub/strheap.asm`](../sub/strheap.asm)) | in-page `call elsize_from_type` sibling (co-resident, like `sg_walk_arrays`→`ary_stride`) |
 | `str_get_key`/`str_set_key` → `ARY_OP` 4/5 glue; source-protect (H1) | **main** ([`vars.asm`](../basic/vars.asm)) | reuses `ary_engine_call`/`ary_errmap` verbatim |
 | `sh_var_store` body copy | **string-heap tenant** (unchanged) | op=12 already exists |
@@ -265,7 +265,7 @@ sysvars (`PRGEND`, `ARYTAB`), the scalar RAM region, and the in-page `elsize_fro
   (903-910, repack); rewrite `str_get_key` (745-754) + `str_set_key` (770-825, repack
   body) as `ARY_OP` 4/5 glue + the H1 source-protect; `ssk_new`/BUG-B block removed
   (subsumed). Lean bodies unchanged.
-- [`sub/arrays.asm`](../sub/arrays.asm) — `scv_find` (414-429 stride advance) + `scv_alloc`
+- `sub/arrays.asm` — `scv_find` (414-429 stride advance) + `scv_alloc`
   (487 `STRIDE=type+3`) route through `elsize_from_type`. No dispatch change.
 - [`sub/strheap.asm`](../sub/strheap.asm) — replace `sg_walk_strtab` (606-628) with
   `sg_walk_scalars` (§3b); `sg_walk`'s first `call` retargeted. Verify `FRETOP` reset (H3).

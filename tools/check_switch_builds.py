@@ -63,12 +63,6 @@ PASMO = "pasmo"
 # from. A switch not listed here is a switch nothing flips — add it when you add
 # it. The value is what gets ASSEMBLED for that switch, so the scope claim is
 # per-switch rather than global.
-#
-# 🔴 IT USED TO BE A GLOBAL CLAIM -- "no switch is read from `sub/`" -- and that
-# kept CLEARPOOL OUT of this gate entirely: it is read from `sub/arrays.asm` and
-# `sub/strheap.asm`, so adding it tripped `scope_holds()` and the ELSE arm went
-# unassembled instead. A scope that excludes the switch that needs covering most
-# is a scope that has chosen its own denominator.
 SWITCHES = {
     "G6_RESIDENT": ("basic",),
     "G7_RESIDENT": ("basic", "sub"),

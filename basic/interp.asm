@@ -629,7 +629,7 @@ exd_step:
 ; direct write and never looks again.
 ; The pointer stays valid across the right side: a scalar entry's address moves
 ; only if something is inserted below it or the region's base moves.
-; scv_alloc (sub/arrays.asm) inserts only at ARYTAB, the scalar region's end;
+; var_alloc_or_find inserts only at ARYTAB, the scalar region's end;
 ; entries are never deleted; the base is PRGEND + 2, which no expression moves.
 ; Nothing in an expression creates a scalar (VARPTR and variable reads find, an
 ; FN call's formals live in FN_PAREA); only statements do (LET, FOR, READ/INPUT
@@ -814,22 +814,8 @@ raise_error:
                 ; Evidence: evidence/deffn_knives.py.
                 ld      a,low FN_PAREA
                 ld      (FN_FEND),a
-                ; The FN frames live in the pool and nothing unwinds `fn_leave` on
-                ; this path, so they would stand until the next RUN/CLEAR and
-                ; FRE(0) would shrink after a trapped error. The tenant walks the
-                ; chain and restores the frontier; it returns at once when no FN
-                ; call is live.
-                ; The call is guarded because the error path must not cross a slot
-                ; when it has nothing to do: some errors reach raise_error with the
-                ; stack already wrecked by runaway recursion, and a slot crossing
-                ; needs stack that machine no longer has. FNSP's high byte is zero
-                ; exactly when no FN call is live (a live frame is a pool address).
-                ld      a,(FNSP+1)
-                or      a
-                jr      z,rerr_nofn
-                ld      l,FNF_UNWIND
-                call    deffn_subcall       ; absent sub-ROM: nothing to unwind
-rerr_nofn:
+                ld      hl,0
+                ld      (FNSP),hl           ; and the saved ones went with the stack
                 call    record_errline
                 ; Resolve the abort-fallback message first (into HL), then decide
                 ; trap vs abort in raise_error_hl, so every error gets the trap

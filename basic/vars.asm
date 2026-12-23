@@ -31,8 +31,7 @@
 ; or else the per-letter DEFtbl default. `A`, `A%`, `A!`, `A#` are up to 4 distinct
 ; entries, stored as variable-width entries [name0:1][name1:1][type:1][value: 2/4/8].
 ; The chain is program text -> scalars -> arrays -> free -> string heap;
-; var_find_typed and var_alloc_or_find are thin glue over the arrays tenant's
-; SCALAR_FIND / SCALAR_ALLOC ops (sub/arrays.asm).
+; var_find_typed and var_alloc_or_find search and extend it (basic/varfind.asm).
 
 ; --- is_ident_cont: skip spaces at (HL), then CF set iff an ident-cont char --
 ; A cursor scan, not a predicate on A.
@@ -680,8 +679,7 @@ sgk_empty:
 STR_EMPTY:      db      0                   ; a shared empty-string descriptor
 
 ; --- str_set_key: BC = key, DE -> source descriptor [len][ptr] ---------------
-; op=5 (SCALAR_ALLOC, find-or-insert) resolves/creates the dest entry (scv_alloc,
-; sub/arrays.asm, writes the name and zero-fills a fresh value field), then
+; var_alloc_or_find finds or makes the target's entry, then
 ; str_store (basic/strmake.asm) gives it the string.
 ;
 ; (docs/spec-basic-arrays-slice4c-string-scalar-unification.md §6, Q1.)

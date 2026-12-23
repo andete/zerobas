@@ -257,7 +257,7 @@ is K-FA5, predicted to redden exactly the two out-of-range rows.
 
 ### 5.4 🔴 `ERASE` OF A FIELDED ARRAY IS A NEW NAMED LIMIT, WITH A PRICE AND NO ORACLE
 
-`aeng_erase` ([`sub/arrays.asm aeng_dim_err`](../sub/arrays.asm)) **compacts** the
+`aeng_erase` (`sub/arrays.asm aeng_dim_err`) **compacts** the
 descriptor list, sliding every FOLLOWING array down. An element key above the
 erased array is then stale, and the next `LSET A$(1)` writes into a different
 variable's field. Today's scalar-keyed entries are immune (a name key does not

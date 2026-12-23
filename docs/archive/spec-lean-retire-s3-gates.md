@@ -59,7 +59,7 @@ sub/sub.asm@19e8bfd:45              include "basic/sysvars.inc"
 `sub/sub.asm` includes **20 shared `basic/*.inc` files** — `sysvars.inc` (18 gates),
 `tokenise.inc` (9), `kwtable.inc` (4), `detok.inc` (2), and the `*-body.inc` family — so a
 large fraction of the gates this slice deletes are evaluated **twice**, once per ROM. It
-also carries two gates of its own ([`sub/arrays.asm@19e8bfd:83`](../../sub/arrays.asm),
+also carries two gates of its own (`sub/arrays.asm@19e8bfd:83`,
 [`sub/strheap.asm@19e8bfd:87`](../../sub/strheap.asm)).
 
 Both definitions are `$2812`, so the fold is the same on both sides and the edit is still

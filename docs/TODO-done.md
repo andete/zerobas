@@ -19572,7 +19572,7 @@ the section headings they were written beneath.
       `RETURN` ([`basic/program.asm:1623`](../basic/program.asm:1623),
       [`:1653`](../basic/program.asm:1653)), `NEXT`
       ([`:1949`](../basic/program.asm:1949), [`:2034`](../basic/program.asm:2034)), the
-      `DEF FN` frame ([`sub/deffn.asm:512`](../sub/deffn.asm:512), `:551`, `:574`) and
+      `DEF FN` frame (`sub/deffn.asm:512`, `:551`, `:574`) and
       the string-heap frame ([`sub/strheap.asm:1844`](../sub/strheap.asm:1844)). Every
       alloc/free CYCLE drains the frame's size out of the machine stack for good,
       and the 256 B reserve cannot see it because the reserve is measured at the
@@ -19596,7 +19596,7 @@ the section headings they were written beneath.
       of page 1 freed) — a DIFFERENT MACHINE, reverted; the real build overruns by
       exactly 10 B and the assembler refuses, so nothing ran stale.
       🔴 **AND `deffn-acceptance` WAS GREEN THROUGH ALL OF IT.** The second cause is
-      [`sub/deffn.asm:492`](../sub/deffn.asm:492) `fnf_save`, which hand-rolls
+      `sub/deffn.asm:492` `fnf_save`, which hand-rolls
       `ctl_alloc`'s arithmetic (its header says why: a page-0 tenant cannot reach
       main's low region) and then `ldir`s the FN prefix into what is now LIVE STACK.
       It survived five ticks because its own gate cannot see it: same `rc=0`, same
