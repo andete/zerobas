@@ -172,4 +172,13 @@
           `GOSUB` 29/39/35, `GOSUB` over 32 lines 22/48/45, `READ` 89/122/122. No row is slower than before.
         - 62 live suites pass. (An earlier note here said 52; five of those names were no suites and tested nothing.)
       📏 **Size, 2026-12-23**: about 16,316 B in one ROM (16,532 before), against 16,315 at $4000. Still computed for an assumed set, not built.
-      ➡️ **NEXT**: `READ` and jumps over many lines, where the VG-8020 is well ahead (D-LINEPTR): first how it does them.
+      ✅ **`READ`, `VAL`, jumps and the string collector, built 2026-12-23**: a number is read where it stands in the program, a taken jump
+        keeps its line's address (D-LINEPTR, D-READNUM), the collector sorts in place. The computed size went to 16,123 B.
+      📏 **THE SMALL ROM RUNS, 2026-12-23** ([`loaderbasic_rom.md`](../../evidence/loaderbasic_rom.md)): a prototype made from the same source files,
+        15,931 B with everything it needs, against 16,384 B at $4000. It runs on the C-BIOS MSX1 image without BASIC, and calls only
+        published BIOS entries. 18 of 18 test programs print the same as on the full BASIC, apart from an error as a number and no
+        prompt. No row is slower than the full BASIC.
+        - Found on the way and fixed: a `READ` past the last item searched the variables for a `DATA`, and could find one.
+        - Not there yet: anything with a disk. A disk ROM enters BASIC at fixed addresses, which the small ROM has to hold.
+      ➡️ **NEXT**: the fixed addresses a disk ROM needs for `RUN"AUTOEXEC.BAS"`, `LOAD` and `BLOAD`, then the generator and the test
+        programs from the prototype into the tree.
