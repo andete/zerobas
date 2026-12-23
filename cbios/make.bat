@@ -26,6 +26,10 @@ FOR %%i IN (main_msx1_br;main_msx2_br;main_msx2+_br) DO call ..\build %%i %1
 IF %1.==pasmo. pasmo -I disk disk\disk.asm ..\derived\bin\cbios_disk.rom
 :END
 cd ..
-python tools\kanji_font.py build derived\bin\cbios_kanji.rom
-python tools\msxtr_firmware.py derived\bin\cbios_main_msxtr_jp.rom derived\bin\cbios_sub_msxtr.rom derived\bin\cbios_msxtr_jp.rom
+copy /b src\kanji16.bin derived\bin\cbios_kanji.rom > NUL
+del derived\empty1 derived\empty2 derived\empty3 2> NUL
+fsutil file createnew derived\empty1 327680 > NUL
+fsutil file createnew derived\empty2 98304 > NUL
+fsutil file createnew derived\empty3 49152 > NUL
+copy /b derived\empty1+derived\bin\cbios_main_msxtr_jp.rom+derived\empty2+derived\bin\cbios_sub_msxtr.rom+derived\empty3 derived\bin\cbios_msxtr_jp.rom > NUL
 :QUIT

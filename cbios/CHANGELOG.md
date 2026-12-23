@@ -20,7 +20,6 @@ date.
 - cbios_disk.rom is zerobas tag cbios-disk-rom-8: it uses the clock chip of an MSX2 and newer for the date and time, asks for the right disk on one drive before a sector call or a format, and keeps an open file on its own disk
 - The text modes load the font from CGPNT, on MSX1 too
 - The MSX1 main ROMs hold no MSX2 code
-- Building needs Python 3
 
 ### Fixed
 - Many MSX2 calls, measured against real machines' BIOSes: SCANR, SCANL, DOGRPH, SCALXY, NVBXLN, NVBXFL, BLTMV, BLTVM, GRPPRT, CLS, CHGCLR, SETPAG, WRTVDP, REDCLK, WRTCLK, NEWPAD, VDPSTA, CHKNEW, BEEP, EOL, the palette, graphics cursor and mode calls, and VRAM access by ACPAGE

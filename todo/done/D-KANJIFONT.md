@@ -12,7 +12,7 @@
       ✅ CLOSED 2026-12-23. Read in the archives themselves: Shinonome 0.9.11's LICENSE puts everything in the public domain; X.Org's jiskan16 says
         "from JIS X 9051-1984, by permission to use", so it is not public domain and is not used. Shinonome's AUTHORS lists 107 symbols taken
         from jiskan16; those are left out, and 74 of them are drawn by [`kanji_font.py`](../../cbios/tools/kanji_font.py) (32 have no place in the
-        ROM, one kana is from Shinonome's Mincho face). The font: [`kanji16.hex`](../../cbios/src/kanji16.hex),
+        ROM, one kana is from Shinonome's Mincho face). The font: [`kanji16.bin`](../../cbios/src/kanji16.bin),
         [its licence](../../cbios/src/kanji16-license.txt). The Japanese MSX2, MSX2+ and turbo R staging machines have it.
         KNJPRT shows the right characters of both levels, evidence/xknj2.py's 192 cases stay the same on three rows, and Illusion City's
         menu shows letters.

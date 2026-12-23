@@ -1,4 +1,4 @@
-The characters in kanji16.hex
+The characters in kanji16.bin
 =============================
 
 They are the 16-dot Gothic face of the Shinonome font family 0.9.11, designed by Yasuyuki Furukawa and maintained by

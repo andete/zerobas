@@ -82,17 +82,19 @@ derived/bin/cbios_disk.rom: $(wildcard src/disk/* src/disk/basic/*)
 # The 16x16 kanji font of the Japanese MSX2, MSX2+ and turbo R machines: see src/kanji16-license.txt.
 ROMS_FULLPATH+=derived/bin/cbios_kanji.rom
 all: derived/bin/cbios_kanji.rom
-derived/bin/cbios_kanji.rom: src/kanji16.hex tools/kanji_font.py
+derived/bin/cbios_kanji.rom: src/kanji16.bin
 	@echo "Building: $@"
 	@mkdir -p $(@D)
-	@python3 tools/kanji_font.py build $@
+	@cp $< $@
 
-# The turbo R's one ROM chip, with the main ROM and sub-ROM where its hardware has them.
+# The turbo R's one ROM chip, 512 KB in blocks of 8 KB: the main ROM is blocks 40-43 and the sub-ROM 56-57, as on the
+# FS-A1GT, because DRAM mode puts RAM in the place of those blocks. The rest is empty.
 ROMS_FULLPATH+=derived/bin/cbios_msxtr_jp.rom
 all: derived/bin/cbios_msxtr_jp.rom
-derived/bin/cbios_msxtr_jp.rom: derived/bin/cbios_main_msxtr_jp.rom derived/bin/cbios_sub_msxtr.rom tools/msxtr_firmware.py
+derived/bin/cbios_msxtr_jp.rom: derived/bin/cbios_main_msxtr_jp.rom derived/bin/cbios_sub_msxtr.rom
 	@echo "Building: $@"
-	@python3 tools/msxtr_firmware.py derived/bin/cbios_main_msxtr_jp.rom derived/bin/cbios_sub_msxtr.rom $@
+	@(head -c 327680 /dev/zero; cat derived/bin/cbios_main_msxtr_jp.rom; head -c 98304 /dev/zero; \
+		cat derived/bin/cbios_sub_msxtr.rom; head -c 49152 /dev/zero) > $@
 
 ifeq ($(filter clean,$(MAKECMDGOALS)),)
 

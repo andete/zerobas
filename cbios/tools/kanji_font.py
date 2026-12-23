@@ -4,23 +4,23 @@
 # CLEAN-ROOM: the characters are the public-domain Shinonome font's and our own drawings; no kanji ROM of any machine is read.
 """The 16x16 kanji font ROM of the Japanese C-BIOS machines.
 
-    python3 tools/kanji_font.py build OUT.rom            the 256 KB ROM: JIS level 1, then level 2
     python3 tools/kanji_font.py show CODE [CODE ...]     characters as text (JIS codes in hex, or the characters themselves)
-    python3 tools/kanji_font.py import GOTHIC.bdf MINCHO.bdf    write src/kanji16.hex from Shinonome's two BDF files
+    python3 tools/kanji_font.py import GOTHIC.bdf MINCHO.bdf    write src/kanji16.bin from Shinonome's two BDF files
     python3 tools/kanji_font.py --selftest
 
-src/kanji16.hex holds one character a line: its JIS X 0208 code, a colon, 16 rows of 16 dots in hex. Shinonome took
+src/kanji16.bin is the finished ROM: 256 KB, JIS level 1, then level 2. A build only copies it; this tool is for a change of the font.
+Shinonome took
 107 symbols from X11's jiskan16, which is used by permission and is not public domain (Shinonome's AUTHORS file lists
 them). They are left out: 32 are line-drawing characters, which the ROM has no place for, one kana comes from Shinonome's
 own Mincho face, and symbols() below draws the other 74.
 
-The ROM: character number (row - $20) * 96 + column - $20, 512 less from row $30 on; 32 bytes
+A character's place: number (row - $20) * 96 + column - $20, 512 less from row $30 on; 32 bytes
 each, the upper left, upper right, lower left and lower right 8x8 cells."""
 import os
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-HEX = os.path.join(ROOT, "src", "kanji16.hex")
+FONT = os.path.join(ROOT, "src", "kanji16.bin")
 FROM_JISKAN = [int(x, 16) for x in """2124 2125 2126 212F 2131 2132 213D 213E 213F 2140 2142 2143 2144 2145 2146 2147 2148 2149
 214C 214D 214E 214F 2156 2157 2158 2159 215A 215B 215D 215F 2160 2161 2162 2165 2166 2168 2169 216A 216B 216C 216D 2174 217A
 217B 217C 217D 217E 2221 2222 2223 2228 223A 223B 223C 223D 224C 224D 224E 2250 225C 225D 2261 2262 2266 2267 2268 2269 226A
@@ -180,39 +180,32 @@ def imported(gothic, mincho):
     return keep
 
 
-def write_hex(chars):
-    with open(HEX, "w") as f:
-        f.write("# The 16x16 kanji font: JIS X 0208 code, then 16 rows of 16 dots. Written by tools/kanji_font.py import from the\n"
-                "# Shinonome font 0.9.11 (Yasuyuki Furukawa and /efont/, public domain; kanji16-license.txt), without its\n"
-                "# symbols from X11's jiskan16, which tools/kanji_font.py draws itself.\n")
-        for k in sorted(chars):
-            f.write(f"{k:04X}:" + "".join(f"{r:04X}" for r in chars[k]) + "\n")
-
-
-def font():
-    out = {}
-    for ln in open(HEX):
-        if ln[0] != "#":
-            k, _, v = ln.strip().partition(":")
-            out[int(k, 16)] = [int(v[i:i + 4], 16) for i in range(0, 64, 4)]
-    out.update(symbols())
-    return out
-
-
 def number(code):
     row, col = code >> 8, code & 255
     return None if 0x28 <= row <= 0x2F else (row - 0x20) * 96 + col - 0x20 - (512 if row >= 0x30 else 0)
 
 
-def rom():
+PLACES = {number(r << 8 | c): r << 8 | c for r in range(0x21, 0x75) for c in range(0x21, 0x7F) if not 0x28 <= r <= 0x2F}
+
+
+def rom(chars):
     b = bytearray(0x40000)
-    for k, rows in font().items():
+    for k, rows in chars.items():
         n = number(k)
-        if n is None:
-            continue
-        cells = [[r >> 8 for r in rows[:8]], [r & 255 for r in rows[:8]], [r >> 8 for r in rows[8:]], [r & 255 for r in rows[8:]]]
-        b[32 * n:32 * n + 32] = bytes(sum(cells, []))
+        b[32 * n:32 * n + 32] = bytes([r >> 8 for r in rows[:8]] + [r & 255 for r in rows[:8]] + [r >> 8 for r in rows[8:]]
+                                      + [r & 255 for r in rows[8:]])
     return bytes(b)
+
+
+def font(b=None):
+    """the characters in the ROM: {JIS code: 16 rows}; the space is the only blank one"""
+    b = b or open(FONT, "rb").read()
+    out = {}
+    for n, k in PLACES.items():
+        c = b[32 * n:32 * n + 32]
+        if any(c) or k == 0x2121:
+            out[k] = [c[y] << 8 | c[y + 8] for y in (*range(8), *range(16, 24))]
+    return out
 
 
 def show(codes):
@@ -240,12 +233,13 @@ def selftest():
             except UnicodeDecodeError:
                 pass
     lines = set(range(0x2821, 0x2841))
-    r = rom()
+    r = rom(f)
     n = number(0x3021) * 32
     checks = {
         "every JIS X 0208 character but the line-drawing ones is there": set(f) == want - lines,
         "the 74 symbols are exactly those left out of the import": set(sym) == set(FROM_JISKAN) - lines - {WI} and len(sym) == 74,
-        "the import holds none of them": not any(ln[:4] in {f"{k:04X}" for k in sym} for ln in open(HEX)),
+        "they are our drawings": all(f[k] == sym[k] for k in sym),
+        "the file is these characters and nothing else": r == open(FONT, "rb").read(),
         "only the space is blank": [k for k in f if not any(f[k])] == [0x2121],
         "no two characters share a place": len({number(k) for k in f}) == len(f),
         "the ROM's cell order": bytes(x for y in range(8) for x in (r[n + y], r[n + 8 + y])) == b"".join(v.to_bytes(2, "big") for v in f[0x3021][:8]),
@@ -260,13 +254,11 @@ def main():
     a = sys.argv[1:]
     if a == ["--selftest"]:
         return selftest()
-    if a[:1] == ["build"] and len(a) == 2:
-        with open(a[1], "wb") as f:
-            f.write(rom())
-    elif a[:1] == ["show"]:
+    if a[:1] == ["show"]:
         show(sum((jis(t) for t in a[1:]), []))
     elif a[:1] == ["import"] and len(a) == 3:
-        write_hex(imported(a[1], a[2]))
+        with open(FONT, "wb") as f:
+            f.write(rom({**imported(a[1], a[2]), **symbols()}))
     else:
         sys.exit(__doc__)
     return 0

@@ -7,9 +7,6 @@ C-BIOS without requiring modifications to the source code:
 It is available for Windows, Linux and probably on other Unix-like systems as
 well.
 
-Python 3 is needed too: it makes the kanji font ROM and the turbo R's firmware
-image (tools/kanji_font.py, tools/msxtr_firmware.py).
-
 Building with Pasmo:
 On Unix-like systems: Run "make". You should have GNU Make or something similar
 enough installed on your machine.

@@ -46,7 +46,7 @@ SUB_ROM = os.path.join(BUILD, "sub.rom")
 DISK_ROM = os.path.join(BUILD, "disk.rom")
 CBIOS_BIN = os.path.join(ROOT, "cbios", "derived", "bin")
 KANJI_ROM = os.path.join(CBIOS_BIN, "cbios_kanji.rom")
-MSXTR_ROM = os.path.join(CBIOS_BIN, "cbios_msxtr_jp.rom")          # cbios/tools/msxtr_firmware.py
+MSXTR_ROM = os.path.join(CBIOS_BIN, "cbios_msxtr_jp.rom")          # cbios/Makefile
 
 # C-BIOS's main ROMs: (generation, region) -> openMSX's bundled config for it
 STAGING = [(g, r) for g in ("MSX1", "MSX2", "MSX2+") for r in ("", "EU", "JP", "BR")]
