@@ -10,6 +10,8 @@ The small BASIC runs on the C-BIOS MSX1 image without a BASIC. Two sets:
          code. One statement that is left out must give error 2.
   disk   files on a disk, with our disk ROM: AUTOEXEC.BAS, RUN "name", LOAD ,R and BLOAD in its forms.
 
+And `hook`: no interrupt can come while the disk ROM's INIT has the timer hook half written, on either BASIC.
+
 Two differences are meant and allowed for: an error is a number instead of a text, and the small BASIC has no
 prompt after a program ends. The full BASIC is held against the reference machines by the other suites.
 
@@ -255,6 +257,22 @@ after time {secs} bye
     return [t for t in rows if t]
 
 
+def hook_open(tmp, machine):
+    """How often the timer hook was written past its first byte with interrupts on while that byte was a CALLF: an
+    interrupt there would call an address made of the old bytes. None = it was never written."""
+    script = os.path.join(tmp, f"hook_{machine}.tcl")
+    with open(script, "w") as f:
+        f.write("""set renderer none; set sound_driver null; set throttle off; set power on
+set all 0; set open 0
+debug set_watchpoint write_mem {0xFDA0 0xFDA3} {[peek 0xFD9F] == 0xF7} {incr all; if {[reg iff] != 0} {incr open}}
+after time 8 {puts stderr "HOOK $all $open"; exit}
+""")
+    r = subprocess.run(omsx_preflight.guarded(["openmsx", "-machine", machine, "-script", script]),
+                       capture_output=True, text=True, timeout=100, env=dict(os.environ, OPENMSX_USER_DATA=tmp))
+    m = re.search(r"HOOK (\d+) (\d+)", r.stderr + r.stdout)
+    return int(m[2]) if m and int(m[1]) else None
+
+
 def alike(rows):
     """The full BASIC's screen as the small one would show it."""
     for text, n in TEXTS.items():
@@ -286,7 +304,12 @@ def main() -> int:
                 for f, data in files.items():
                     open(os.path.join(d, f), "wb").write(data)
                 jobs["disk", n, m] = pool.submit(screen, tmp, "d" + n, m, ["-diska", d], 16)
+        hooks = {m: pool.submit(hook_open, tmp, m) for m in ("SMALLD", "FULLD")} if not only or "hook" in only else {}
     bad = 0
+    for m, job in hooks.items():
+        n = job.result()
+        bad += n != 0
+        print(f"boot hook {m:6} {'SAME' if n == 0 else 'DIFFERS'} writes to a live timer hook with interrupts on: {n}")
     for (kind, n, m), job in jobs.items():
         if not m.startswith("SMALL"):
             continue
@@ -299,7 +322,7 @@ def main() -> int:
             print(f"     small {got}\n     full  {want}")
     print(f"loader gate: {'PASS' if not bad else 'FAIL'} ({len([j for j in jobs if j[2].startswith('SMALL')])} programs, "
           f"{bad} differ)")
-    return 1 if bad or not jobs else 0
+    return 1 if bad or not (jobs or hooks) else 0
 
 
 if __name__ == "__main__":

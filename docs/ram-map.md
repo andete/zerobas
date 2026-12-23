@@ -33,8 +33,8 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 30 declared addresses in this project's own workspace `$E000..$F37F` (29 with a machine-readable width), plus **431** in the MSX standard work area at or above `$F380`.
-* **disk** — 118 declared addresses in this project's own workspace `$E000..$F37F` (113 with a machine-readable width), plus **96** in the MSX standard work area at or above `$F380`.
+* **basic** — 30 declared addresses in this project's own workspace `$E000..$F37F` (29 with a machine-readable width), plus **430** in the MSX standard work area at or above `$F380`.
+* **disk** — 118 declared addresses in this project's own workspace `$E000..$F37F` (113 with a machine-readable width), plus **95** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
@@ -388,7 +388,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$F6BC` | 2 B | `disk` | `FN_RESUME` | cursor past a filename expr (2 B) -- the reference's TEMP2 |  |
 | `$F6BE` | 2 B | `basic` | `CONTLINE` | saved CURLINE for CONT (2) |  |
 | `$F6C0` | 2 B | `basic` | `CONTPTR` | saved resume token pointer for CONT (2) |  |
-| `$F6C2` | 2 B | `basic` | `VARTAB` | published: variable-table base = (PRGEND)+2 (2 B) |  |
+| `$F6C2` | 2 B | `basic` | `VARTAB` | published: the program's end = where the variables begin (2 B) |  |
 | `$F6C2` |  | `disk` | `VARTAB` | PUBLISHED: the program text's end, the simple variables' start |  |
 | `$F6C4` | 2 B | `basic` | `ARYTAB` | published: scalar-region end == array base (2 B) |  |
 | `$F6C6` | 2 B | `basic` | `STREND` | published: the first free byte above the arrays (2 B) |  |
@@ -614,8 +614,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$FC8E` | 2 B | `basic` | `TSP` | newest trap SERVICE record; valid iff TRAPSVC != 0 (2) |  |
 | `$FC92` | 2 B | `basic` | `GSP` | newest GOSUB frame's address; == STKTOP if none (2) |  |
 | `$FC94` | 2 B | `basic` | `FSP` | the FOR run's FLOOR: FOR frames are [CSP,FSP) (2) |  |
-| `$FC96` | 2 B | `basic` | `PRGEND` | addr of the $0000 end-of-program marker (2 bytes) |  |
-| `$FC96` | 2 B | `disk` | `PRGEND` | addr of the $0000 end-of-program marker (2 bytes) |  |
 | `$FC99` |  | `basic` | `GFX_DVAL` | $FC99: the resolved int16, or a string body ptr (2) |  |
 | `$FC9A` | 1 B | `basic` | `DISKOP_ERR` | tenant -> main: ERR code of the last DSKIO failure, 0 = none (1) |  |
 | `$FC9A` | 1 B | `disk` | `DISKOP_ERR` | tenant -> main: ERR code of the last DSKIO failure, 0 = none (1) |  |

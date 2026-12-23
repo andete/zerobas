@@ -35,7 +35,6 @@ TXTBASE equ 08001H   ; text base (oracle: TXTTAB value after boot)
 TXTTAB equ 0F676H   ; sysvar: pointer to the BASIC text base
 TXTMAX equ 0E595H   ; NOT-A-CELL: the text ceiling (= the workspace floor)
 TXTMAX_NODISK equ 0F380H   ; NOT-A-CELL: the diskless build's text ceiling
-PRGEND equ 0FC96H   ; addr of the $0000 end-of-program marker (2 bytes)
 DSV_PTR equ 0EFE6H   ; DISK-ONLY: SAVE: current source byte pointer (2)
 DSV_END equ 0EFE8H   ; DISK-ONLY: SAVE/BSAVE: last source byte addr, inclusive (2)
 DISKSLOT_OK equ 0FB21H   ; nonzero = DISKSLOT valid (1 B; the disk ROM's drive count once INIT ran)
@@ -91,16 +90,16 @@ req_letter equ 040F8H
 var_str_type equ 04651H
 tgt_parse equ 0468CH
 tgt_desc equ 04774H
-skip_eq equ 04265H
+skip_eq equ 0425DH
 req_operand equ 0413BH
 str_eval equ 049DCH
-type_mismatch_error equ 0428DH
-stmt_error equ 04282H
+type_mismatch_error equ 04285H
+stmt_error equ 0427AH
 disk_error equ 07444H
-read_line equ 0450EH
+read_line equ 04506H
 chget_getbyte equ 06E8EH
 fch_close_all equ 06FB9H
-eval_int16_checked equ 04486H
-eval_byte_arg equ 04497H
+eval_int16_checked equ 0447EH
+eval_byte_arg equ 0448FH
 skip_comma equ 04147H
-raise_error equ 04291H
+raise_error equ 04289H
