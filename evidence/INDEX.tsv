@@ -4694,6 +4694,8 @@ evidence/stkedrv_before.out	7f5dbf5b91ed	stkedrv_probe.py			inferred	cite:todo/d
 evidence/stkedrv_probe.py	7f5dbf5b91ed				n/a	
 evidence/stmteq_after.out	dfa5dfb86430				unknown	
 evidence/stmteq_run.out	dfa5dfb86430				unknown	
+evidence/stmtspeed_probe.py					n/a	
+evidence/stmtspeed_run.out		evidence/stmtspeed_probe.py		Philips_VG_8020	stated	file
 evidence/stopempty_a.out	87fd61197423				unknown	
 evidence/stopinput_a.out	cd19b0a87790				unknown	
 evidence/stopinput_a3.out	cd19b0a87790				unknown	

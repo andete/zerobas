@@ -1,0 +1,55 @@
+# command: python3 evidence/stmtspeed_probe.py
+# describe: cbios-disk-rom-8-25-ged1f2120e-dirty
+# machines: Philips_VG_8020
+# roms: basic-reloc.rom=dcd46c5f cbios_logo_msx1_basic.rom=01d57821 disk.rom=d0be27eb loader-c-bios.rom=868c9d16 loader.rom=ef49ab93 sub.rom=df31fca7 zerobas-main-eu.rom=3b730319
+row	VG-8020	zerobas
+none	23	17
+LEFT$	34	29
+MID$	41	32
+RIGHT$	34	29
+CHR$	27	22
+ASC	31	25
+A$+B$	32	29
+A$=B$ cmp	30	28
+HEX$	34	25
+STRING$	34	26
+SPACE$	27	22
+Q$(J)=	28	25
+K(J)=	27	25
+=K(J)	31	27
+PEEK	30	24
+POKE	21	14
+VPEEK	30	22
+VPOKE	19	13
+AND	31	24
+MOD	38	30
+\	38	30
+PRINT	74	53
+PRINT J	80	40
+PRINT X	84	53
+PRINT TAB	81	62
+LOCATE	34	14
+USING	118	88
+SWAP	25	19
+INKEY$	19	17
+STICK	26	22
+REM '	11	10
+IF AND	60	45
+TIME	23	18
+CINT	26	22
+OUT	18	13
+INP	29	24
+SOUND	19	13
+CSRLIN	22	18
+VARPTR	32	25
+ERROR	18	17
+PSET	30	26
+LINE h	81	71
+LINE d	38	27
+LINE B	53	44
+LINE BF	27	24
+CIRCLE	32	20
+POINT	43	36
+PUT SPR	47	39
+DRAW	42	39
+refcache: 0 hit, 6 miss, 6 stored

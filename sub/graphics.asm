@@ -533,15 +533,10 @@ gpe_bg:
 ; H.TIMI/JIFFY alive, and drops to a brief di only around each pixel's
 ; read-modify-write (gfx_plot_cur).
 ;
-; Rasteriser (own design, host-fit to the VG-8020; spec §4.1): integer Bresenham,
-; endpoints sorted so the major axis ascends
-; (drawing is direction-independent), err = dmaj>>1, minor step when
-; err >= dmaj (then err -= dmaj). It runs over the true int16 endpoints and
-; plots only in-range pixels; that per-pixel test is the clip, so off-screen
-; portions silently produce no pixel. gfx_bres_init/gfx_bres_next use RAM state
-; only, no ports. gfx_calc_addr and gfx_color_rmw are shared with PSET; the
-; per-pixel reads go through gfx_rd_raw for its fetch window, now inside the
-; di bracket.
+; A line runs from its upper end to its lower one; at equal height it starts at the
+; second point. Both the shape and, over dots that are there already, the colours depend on
+; that. Measured on the VG-8020: probes/basic/basic_probe_hrun.py. Every caller has clamped the end
+; points to the screen (gfx_clamp_coords), so a coordinate is one byte.
 ; ===========================================================================
 gfx_line_op:
                 ; --- work area: GXPOS/GYPOS + GRPACX/GRPACY = p2, the segment's
@@ -575,22 +570,96 @@ glo_done:
                 ret
 
 ; ---------------------------------------------------------------------------
-; gfx_draw_seg — rasterise and plot the segment in GFX_X1/Y1/GFX_X2/Y2: dmaj+1
-; pixels (the start plus one per major step). Interrupts must already be EI
-; (caller = gfx_line_op / the box helpers); each pixel's VDP RMW is di-guarded
-; inside gfx_plot_cur. Clobbers everything.
+; gfx_draw_seg — draw the segment GFX_X1/Y1 - GFX_X2/Y2, both ends included. Interrupts
+; are on; each dot's VRAM access has its own di. The longer axis moves with every dot, the
+; other one when the error, dmaj>>1 at first, reaches dmaj. Clobbers everything.
 ; ---------------------------------------------------------------------------
 gfx_draw_seg:
-                call    gfx_bres_init       ; state <- endpoints; CX/CY = start; CNT = dmaj
-gds_loop:
-                call    gfx_plot_cur        ; plot (CX,CY) if on-screen (di-guarded RMW)
-                ld      hl,(GFX_CNT)
+                ld      a,(GFX_X1)
+                ld      e,a
+                ld      a,(GFX_Y1)
+                ld      d,a
+                ld      a,(GFX_X2)
+                ld      l,a
+                ld      a,(GFX_Y2)
+                ld      h,a
+                ld      a,d
+                cp      h
+                jr      c,gds_down
+                ex      de,hl
+gds_down:                                   ; D = y, E = x of the first dot, HL = the last
                 ld      a,h
-                or      l
-                ret     z                   ; no steps left -> the last pixel is drawn
-                dec     hl
-                ld      (GFX_CNT),hl
-                call    gfx_bres_next        ; advance one major step
+                sub     d
+                ld      b,a                 ; B = the height
+                ld      c,1
+                ld      a,l
+                sub     e
+                jr      nc,gds_right
+                neg
+                ld      c,$FF
+gds_right:
+                ld      h,a                 ; H = the width
+                ld      a,c
+                ld      (GFX_SX),a
+                ld      l,b
+                xor     a
+                ld      c,a
+                ld      a,h
+                cp      b
+                jr      nc,gds_wide
+                ld      l,h
+                ld      h,b
+                inc     c
+gds_wide:                                   ; H = dmaj, L = dmin
+                ld      a,c
+                ld      (GFX_STEEP),a
+                ld      b,h                 ; B = dots to go after this one
+                ld      c,h
+                srl     c                   ; C = the error
+gds_loop:
+                push    hl
+                push    de
+                push    bc
+                di
+                call    gfx_rmw_at
+                ei
+                pop     bc
+                pop     de
+                pop     hl
+                ld      a,b
+                or      a
+                ret     z
+                dec     b
+                ld      a,(GFX_STEEP)
+                or      a
+                jr      nz,gds_steep
+                ld      a,(GFX_SX)
+                add     a,e
+                ld      e,a
+                ld      a,c
+                add     a,l
+                jr      c,gds_dy
+                cp      h
+                jr      c,gds_err
+gds_dy:
+                sub     h                   ; (right as a byte after a carry too)
+                inc     d
+gds_err:
+                ld      c,a
+                jr      gds_loop
+gds_steep:
+                inc     d
+                ld      a,c
+                add     a,l
+                jr      c,gds_dx
+                cp      h
+                jr      c,gds_err
+gds_dx:
+                sub     h
+                ld      c,a
+                ld      a,(GFX_SX)
+                add     a,e
+                ld      e,a
                 jr      gds_loop
 
 ; ---------------------------------------------------------------------------
@@ -634,6 +703,9 @@ gfx_rmw_at:
                 call    gfx_calc_addr       ; HL = pattern addr, C = mask (B clobbered)
                 ld      (CLOC),hl
                 ld      a,c
+; gfx_rmw_dots — the same for several dots of one byte at once: A = their mask, HL = the
+; pattern byte's address (kept). The colour rule sees them as one dot, as a box fill needs.
+gfx_rmw_dots:
                 ld      (CMASK),a
                 call    gfx_rd_raw          ; A = pattern byte (HL preserved)
                 ld      e,a                 ; E = pattern byte
@@ -653,157 +725,6 @@ gfx_rmw_at:
                 ld      h,a
                 ld      c,e
                 jp      gfx_wr_raw          ; pattern[HL] = E ; ret
-
-; ---------------------------------------------------------------------------
-; gfx_bres_init — set up Bresenham state from GFX_X1/Y1/GFX_X2/Y2. Sorts so the
-; major axis ascends. Sets GFX_CX/CY = the start (min-major) point, GFX_DMAJ/DMIN,
-; GFX_ERR = DMAJ>>1, GFX_CNT = DMAJ, GFX_STEEP (0 = x-major, 1 = y-major) and
-; GFX_SMIN (minor step $0001/$FFFF). RAM only, no ports. Clobbers A/BC/DE/HL.
-; ---------------------------------------------------------------------------
-gfx_bres_init:
-                ld      hl,(GFX_X2)
-                ld      de,(GFX_X1)
-                or      a
-                sbc     hl,de               ; HL = x2 - x1 (signed)
-                call    gfx_abs16           ; HL = |dx|, A = sign(dx) ($01/$FF)
-                ld      (GFX_DMAJ),hl       ; provisional adx
-                ld      (GFX_SDX),a
-                ld      hl,(GFX_Y2)
-                ld      de,(GFX_Y1)
-                or      a
-                sbc     hl,de               ; HL = y2 - y1
-                call    gfx_abs16           ; HL = |dy|, A = sign(dy)
-                ld      (GFX_DMIN),hl       ; provisional ady
-                ld      (GFX_SDY),a
-                ; --- steep = ady > adx ? ---
-                ld      hl,(GFX_DMIN)       ; ady
-                ld      de,(GFX_DMAJ)       ; adx
-                or      a
-                sbc     hl,de               ; ady - adx
-                jr      c,gbi_shallow       ; ady < adx -> x-major
-                ld      a,h
-                or      l
-                jr      z,gbi_shallow       ; ady == adx -> x-major
-                ; --- steep (y-major): DMAJ=ady, DMIN=adx (swap) ---
-                ld      a,1
-                ld      (GFX_STEEP),a
-                ld      hl,(GFX_DMAJ)
-                ld      bc,(GFX_DMIN)
-                ld      (GFX_DMIN),hl       ; DMIN = adx
-                ld      (GFX_DMAJ),bc       ; DMAJ = ady
-                ld      a,(GFX_SDY)
-                cp      $01
-                jr      nz,gbi_st_p2        ; dy < 0 -> start p2, SMIN = -sign(dx)
-                call    gbi_start_p1
-                ld      a,(GFX_SDX)
-                call    gbi_smin
-                jr      gbi_fin
-gbi_st_p2:
-                call    gbi_start_p2
-                ld      a,(GFX_SDX)
-                xor     $FE                 ; flip sign byte: $01<->$FF
-                call    gbi_smin
-                jr      gbi_fin
-gbi_shallow:
-                xor     a
-                ld      (GFX_STEEP),a       ; x-major; DMAJ=adx, DMIN=ady already
-                ld      a,(GFX_SDX)
-                cp      $01
-                jr      nz,gbi_sh_p2        ; dx < 0 -> start p2, SMIN = -sign(dy)
-                call    gbi_start_p1
-                ld      a,(GFX_SDY)
-                call    gbi_smin
-                jr      gbi_fin
-gbi_sh_p2:
-                call    gbi_start_p2
-                ld      a,(GFX_SDY)
-                xor     $FE
-                call    gbi_smin
-gbi_fin:
-                ld      hl,(GFX_DMAJ)
-                ld      (GFX_CNT),hl        ; CNT = dmaj (major steps after the start)
-                srl     h
-                rr      l                   ; HL = dmaj >> 1
-                ld      (GFX_ERR),hl
-                ret
-
-; start-point setters + minor-sign helper (used by gfx_bres_init)
-gbi_start_p1:
-                ld      hl,(GFX_X1)
-                ld      (GFX_CX),hl
-                ld      hl,(GFX_Y1)
-                ld      (GFX_CY),hl
-                ret
-gbi_start_p2:
-                ld      hl,(GFX_X2)
-                ld      (GFX_CX),hl
-                ld      hl,(GFX_Y2)
-                ld      (GFX_CY),hl
-                ret
-; gbi_smin -- A = $01 (>=0) or $FF (<0) -> GFX_SMIN = $0001 / $FFFF.
-gbi_smin:
-                cp      $01
-                jr      z,gbi_smin_pos
-                ld      hl,$FFFF
-                ld      (GFX_SMIN),hl
-                ret
-gbi_smin_pos:
-                ld      hl,$0001
-                ld      (GFX_SMIN),hl
-                ret
-
-; ---------------------------------------------------------------------------
-; gfx_bres_next — advance the Bresenham state one major step: major coordinate
-; += 1 (sorted ascending); err += dmin; if err >= dmaj then minor += SMIN and
-; err -= dmaj. err stays in [0,dmaj) via a carry-aware compare/subtract, so it
-; is correct for full 16-bit deltas (err+dmin can be 17-bit). RAM only.
-; Clobbers A/BC/DE/HL.
-; ---------------------------------------------------------------------------
-gfx_bres_next:
-                ; --- major step: STEEP ? CY++ : CX++ ---
-                ld      a,(GFX_STEEP)
-                or      a
-                jr      nz,gbn_major_y
-                ld      hl,(GFX_CX)
-                inc     hl
-                ld      (GFX_CX),hl
-                jr      gbn_err
-gbn_major_y:
-                ld      hl,(GFX_CY)
-                inc     hl
-                ld      (GFX_CY),hl
-gbn_err:
-                ; --- err += dmin ; carry (bit 16) means definitely >= dmaj ---
-                ld      hl,(GFX_ERR)
-                ld      de,(GFX_DMIN)
-                add     hl,de               ; HL = err+dmin ; CF = 17th bit
-                ld      de,(GFX_DMAJ)
-                jr      c,gbn_step          ; overflow past 65535 -> >= dmaj -> step
-                or      a
-                sbc     hl,de               ; HL = (err+dmin) - dmaj ; CF=1 iff < dmaj (borrow)
-                jr      nc,gbn_step_stored  ; no borrow -> HL is the new err in [0,dmaj); step
-                add     hl,de               ; borrow: restore err+dmin, NO minor step
-                ld      (GFX_ERR),hl
-                ret
-gbn_step:
-                or      a
-                sbc     hl,de               ; HL = (65536+HL) - dmaj = new err (borrow expected)
-gbn_step_stored:
-                ld      (GFX_ERR),hl
-                ; --- minor step: STEEP ? CX += SMIN : CY += SMIN ---
-                ld      de,(GFX_SMIN)
-                ld      a,(GFX_STEEP)
-                or      a
-                jr      nz,gbn_minor_x
-                ld      hl,(GFX_CY)
-                add     hl,de
-                ld      (GFX_CY),hl
-                ret
-gbn_minor_x:
-                ld      hl,(GFX_CX)
-                add     hl,de
-                ld      (GFX_CX),hl
-                ret
 
 ; ---------------------------------------------------------------------------
 ; gfx_abs16 — HL = |HL| (signed 16-bit). A = $01 if the original HL >= 0, else
@@ -872,137 +793,116 @@ gfx_box_outline:
                 jp      gfx_draw_seg
 
 ; ---------------------------------------------------------------------------
-; gfx_box_fill — ,BF: solid rectangle GFX_X1/Y1..GFX_X2/Y2 as one horizontal run
-; per row, y stepping from TY1 toward TY2 by +-1 (order is irrelevant for a
-; solid fill). Clobbers everything.
+; gfx_box_fill — ,BF: the rectangle of the two corners, one row after the other, a byte at a
+; time. Clobbers everything.
+;
+; The dots a row covers in one byte are changed as one (gfx_rmw_dots), as on the VG-8020: over
+; dots that are there already this ends in other colours than one dot after the other would. A
+; whole byte is not even read: pattern $00 with the colour in the background nibble
+; (docs/bffill-msx1-characterization.md). The two storages look the same but differ under the
+; next drawing: `LINE(0,0)-(7,7),15,BF : PSET(0,0),6` leaves one dot in 6.
 ; ---------------------------------------------------------------------------
 gfx_box_fill:
                 call    gfx_box_stash
-                ; the run splitter needs xl <= xr and gfx_box_stash does not
-                ; sort. Both corners are post-clamp 0..255 with a zero high byte,
-                ; so one byte compare and one byte swap do it. A reversed box is
-                ; byte-identical to the forward one, and gfx_bf_gxpos takes the
-                ; per-axis MAX, which a swap cannot move.
-                ld      a,(GFX_TX1)
-                ld      hl,GFX_TX2
+                ld      hl,GFX_TX1
+                call    gbf_sort
+                ld      hl,GFX_TY1
+                call    gbf_sort            ; TX1 <= TX2, TY1 <= TY2
+gbf_loop:
+                call    gbf_row
+                ld      hl,GFX_TY1
+                ld      a,(GFX_TY2)
                 cp      (hl)
-                jr      c,gbf_xsorted
-                jr      z,gbf_xsorted
+                ret     z
+                inc     (hl)
+                jr      gbf_loop
+
+gbf_sort:                                   ; the low bytes at HL and HL+4, the smaller one first
+                ld      a,(hl)
+                ld      d,h
+                ld      e,l
+                inc     hl
+                inc     hl
+                inc     hl
+                inc     hl
+                cp      (hl)
+                ret     c
                 ld      b,(hl)
                 ld      (hl),a
                 ld      a,b
-                ld      (GFX_TX1),a
-gbf_xsorted:
-                ; X1/X2 are not preloaded: gbf_row rewrites them per scanline,
-                ; once per partial end.
-                ; row step = sign(TY2-TY1) ; count = |TY2-TY1| + 1
-                ld      hl,(GFX_TY2)
-                ld      de,(GFX_TY1)
-                or      a
-                sbc     hl,de
-                call    gfx_abs16           ; HL = |dy|, A = sign
-                inc     hl
-                ld      (GFX_FILLCNT),hl    ; scanline count
-                cp      $01
-                jr      z,gbf_ystep_pos
-                ld      hl,$FFFF
-                jr      gbf_ystep_set
-gbf_ystep_pos:
-                ld      hl,$0001
-gbf_ystep_set:
-                ld      (GFX_YSTEP),hl
-                ld      hl,(GFX_TY1)
-                ld      (GFX_Y1),hl         ; first row = TY1
-gbf_loop:
-                ld      hl,(GFX_Y1)
-                ld      (GFX_Y2),hl         ; horizontal segment: Y2 = Y1
-                call    gbf_row
-                ld      hl,(GFX_FILLCNT)
-                dec     hl
-                ld      (GFX_FILLCNT),hl
-                ld      a,h
-                or      l
-                ret     z
-                ld      hl,(GFX_Y1)
-                ld      de,(GFX_YSTEP)
-                add     hl,de
-                ld      (GFX_Y1),hl
-                jr      gbf_loop
+                ld      (de),a
+                ret
 
-; ---------------------------------------------------------------------------
-; gbf_row — one scanline of a box fill, split into
-;
-;       [ left partial ] [ whole bytes ] [ right partial ]
-;
-; A fill covering all eight pixels of a cell row does not set the pattern bits
-; (as the VG-8020, docs/bffill-msx1-characterization.md): it writes pattern $00
-; and puts the colour in the background nibble, forcing fg to 0. Colour 0 needs
-; no special case. Partial runs keep the per-pixel path.
-;
-; This is a fidelity rule, not just speed: the two storages render identically
-; but diverge on the next draw into the cell. `LINE(0,0)-(7,7),15,BF :
-; PSET(0,0),6` leaves one pixel in 6 (the cell was all background, so the PSET
-; claims the free fg nibble); storing the cell as all foreground would repaint
-; all eight. The speed (two blind writes per byte instead of eight RMWs) follows
-; from it.
-;
-; in:  GFX_TX1 = xl, GFX_TX2 = xr (sorted, 0..255), GFX_Y1 = GFX_Y2 = y
-; The partials go through gfx_draw_seg, which reads GFX_X1/GFX_X2, so this
-; rewrites those two cells.
-;
-; The whole bytes are done first, while the split is still in registers:
-; gfx_draw_seg clobbers every register, so running the fast pass last would mean
-; computing the split twice.
-; ---------------------------------------------------------------------------
+; gbf_row — the row TX1..TX2 at y = TY1.
 gbf_row:
-                ; SCREEN 3: the whole-byte path writes a pattern byte and a
-                ; colour byte at +$2000, but an MC byte is two cells and there is
-                ; no colour table, so fall back to the per-pixel rasteriser
-                ; (gbf_rw_all). Slower in SCREEN 3, correct in both.
                 call    gfx_is_mc
-                jr      z,gbf_rw_all
-                call    gbf_split           ; B = whole-byte count (0 = none)
+                jr      z,gbf_mc
+                ld      a,(GFX_TY1)
+                ld      d,a
+                ld      a,(GFX_TX1)
+                ld      e,a
+                call    gfx_calc_addr       ; HL = the first byte's address, C = its first dot
+                ld      a,e
+                and     $F8
+                ld      e,a
+                ld      a,(GFX_TX2)
+                and     $F8
+                sub     e
+                rrca
+                rrca
+                rrca
+                ld      b,a                 ; B = bytes after the first
+                ld      a,c
+                add     a,a
+                dec     a
+                ld      c,a                 ; C = that dot and all to its right
+gbr_lp:
                 ld      a,b
                 or      a
-                jr      z,gbf_rw_all
-                ld      e,d                 ; E = x of the first whole cell
-                ld      a,(GFX_Y1)
-                ld      d,a                 ; D = y
-                call    gfx_span_bytes      ; shared with PAINT
-                ; --- left partial: xl..(xl|7), iff xl is not cell-aligned ---
-                ld      a,(GFX_TX1)
+                jr      nz,gbr_byte
+                ld      a,(GFX_TX2)         ; the last byte: no dots right of TX2
                 and     $07
-                jr      z,gbf_rw_right
-                ld      a,(GFX_TX1)
-                ld      l,a
-                or      $07                 ; ...|7 IS 8*fl-1 whenever xl&7 != 0
-                call    gbf_seg
-gbf_rw_right:
-                ; --- right partial: (xr & $F8)..xr, iff xr is not a cell end ---
-                ld      a,(GFX_TX2)
-                and     $07
-                cp      $07
-                ret     z
-                ld      a,(GFX_TX2)
-                ld      h,a
-                and     $F8                 ; ...&$F8 IS 8*(fr+1) whenever xr&7 != 7
-                ld      l,a
-                ld      a,h
-                jr      gbf_seg
-gbf_rw_all:
-                ; no whole byte in this run: per-pixel for the whole run
-                ld      a,(GFX_TX1)
-                ld      l,a
-                ld      a,(GFX_TX2)
-                ; fall through
+                add     a,low gca_masks
+                ld      e,a
+                ld      d,high gca_masks
+                ld      a,(de)
+                neg
+                and     c
+                ld      c,a
+gbr_byte:
+                push    bc
+                ld      a,c
+                inc     a
+                jr      z,gbr_whole
+                dec     a
+                di
+                ld      (CLOC),hl
+                call    gfx_rmw_dots
+                ei
+                ld      de,8
+                add     hl,de
+                jr      gbr_next
+gbr_whole:
+                ld      b,1
+                ld      de,8
+                call    gsb_lp              ; (HL goes to the next byte)
+gbr_next:
+                pop     bc
+                ld      c,$FF
+                ld      a,b
+                dec     b
+                or      a
+                jr      nz,gbr_lp
+                ret
 
-; gbf_seg — draw the horizontal run L..A on the current row through the
-; per-pixel rasteriser. GFX_Y1/GFX_Y2 are already this row's y.
-gbf_seg:
-                ld      h,0
+gbf_mc:                                     ; SCREEN 3: a dot at a time
+                ld      hl,(GFX_TX1)
                 ld      (GFX_X1),hl
-                ld      l,a
+                ld      hl,(GFX_TX2)
                 ld      (GFX_X2),hl
+                ld      hl,(GFX_TY1)
+                ld      (GFX_Y1),hl
+                ld      (GFX_Y2),hl
                 jp      gfx_draw_seg
 
 ; ---------------------------------------------------------------------------
@@ -1087,32 +987,15 @@ gbf_shr3:
                 ret
 
 ; ---------------------------------------------------------------------------
-; gfx_bf_gxpos -- GXPOS/GYPOS after a box FILL: the clamped box's bottom-right,
-; max on each axis (not p2, and not the last pixel painted: the fill can run
-; bottom-to-top). GRPACX/GRPACY keep the raw p2 as for every LINE; the B outline
-; arm leaves the raw p2 in GXPOS/GYPOS and is untouched.
-;
-; The corners come from the stash (GFX_TX1..), which gfx_box_fill leaves alone;
-; GFX_X1/Y1/X2/Y2 are overwritten by the row loop by then.
+; gfx_bf_gxpos -- GXPOS/GYPOS after a box FILL: the clamped box's bottom-right, which
+; gfx_box_fill's sort has left in TX2/TY2 (not p2). GRPACX/GRPACY keep the raw p2 as for
+; every LINE; the B outline leaves the raw p2 in GXPOS/GYPOS.
 ; ---------------------------------------------------------------------------
 gfx_bf_gxpos:
-                ld      hl,(GFX_TX1)
-                ld      de,(GFX_TX2)
-                call    gbf_max16
+                ld      hl,(GFX_TX2)
                 ld      (GXPOS),hl
-                ld      hl,(GFX_TY1)
-                ld      de,(GFX_TY2)
-                call    gbf_max16
+                ld      hl,(GFX_TY2)
                 ld      (GYPOS),hl
-                ret
-
-; gbf_max16 -- HL = max(HL,DE). Both are post-clamp, so 0..255 with a zero high
-; byte: a single low-byte compare decides it.
-gbf_max16:
-                ld      a,e
-                cp      l
-                ret     c                   ; e < l -> HL is already the max
-                ex      de,hl
                 ret
 
 ; gfx_box_stash -- copy the two corners GFX_X1/Y1/X2/Y2 into GFX_TX1/TY1/TX2/TY2.
@@ -3209,7 +3092,7 @@ gdrw_mv_cursor:
 ; gfx_clamp_coords), not the raw one: `DRAW"A0S4M300,250"` from (10,10) leaves
 ; GXPOS/GYPOS on 255/191 while GRPACX/GRPACY keep 300/250. Clamping is monotonic,
 ; so clamp-then-compare agrees with compare-then-clamp, ties included.
-; gfx_bres_init only reads these four cells, so rasterisation leaves them intact.
+; gfx_draw_seg only reads these four cells, so drawing leaves them intact.
 ; ---------------------------------------------------------------------------
 ; Evidence: evidence/drawclamp_wa2.py.
 gdrw_gxpos:

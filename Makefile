@@ -4160,6 +4160,10 @@ probe-sides-selftest:
 switch-build-check:
 	python3 tools/check_switch_builds.py
 
+# --- hrun-acceptance: lines, boxes, fills and DRAW over a drawing, VRAM against the VG-8020's
+hrun-acceptance: machines
+	python3 probes/basic/basic_probe_hrun.py
+
 lineerr-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_lineerr.py --gate \
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
@@ -4725,7 +4729,7 @@ clean:
         penderr-acceptance \
         stmtpend-characterize stmtpend-acceptance \
         screenerr-characterize screenerr-acceptance \
-        lineerr-characterize lineerr-acceptance \
+        lineerr-characterize lineerr-acceptance hrun-acceptance \
         lof-characterize lof-acceptance \
         badfnum-characterize badfnum-acceptance \
         deffn-acceptance deffn-selftest probe-sides-selftest switch-build-check cbios-build-check \

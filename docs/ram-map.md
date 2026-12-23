@@ -33,7 +33,7 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 30 declared addresses in this project's own workspace `$E000..$F37F` (29 with a machine-readable width), plus **441** in the MSX standard work area at or above `$F380`.
+* **basic** — 30 declared addresses in this project's own workspace `$E000..$F37F` (29 with a machine-readable width), plus **433** in the MSX standard work area at or above `$F380`.
 * **disk** — 118 declared addresses in this project's own workspace `$E000..$F37F` (113 with a machine-readable width), plus **96** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
@@ -301,8 +301,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$F5BA` | 2 B | `basic` | `GFX_TY1` | box: stashed corner 1 Y (2) |  |
 | `$F5BC` | 2 B | `basic` | `GFX_TX2` | box: stashed corner 2 X (2) |  |
 | `$F5BE` | 2 B | `basic` | `GFX_TY2` | box: stashed corner 2 Y (2) |  |
-| `$F5C0` | 2 B | `basic` | `GFX_FILLCNT` | box fill: scanlines remaining (2) |  |
-| `$F5C2` | 2 B | `basic` | `GFX_YSTEP` | box fill: row step, $0001/$FFFF (2) |  |
 | `$F5C4` | 2 B | `basic` | `GFX_SVX` | start boundary vector X, screen-offset scaled ints (2) |  |
 | `$F5C6` | 2 B | `basic` | `GFX_SVY` | start boundary vector Y (2) |  |
 | `$F5C8` | 2 B | `basic` | `GFX_EVX` | end boundary vector X (2) |  |
@@ -468,16 +466,10 @@ extents the standard already fixes would be noise, not rigour.
 | `$F776` |  | `basic` | `DEFT_PTR/PU_DIG` | flt_fmt's significant digits, point removed (32 B) |  |
 | `$F796` | 2 B | `basic` | `GFX_CX` | Bresenham: current pixel X (int16, may be off-screen) (2) |  |
 | `$F798` | 2 B | `basic` | `GFX_CY` | Bresenham: current pixel Y (int16) (2) |  |
-| `$F79A` | 2 B | `basic` | `GFX_ERR` | Bresenham: error accumulator, in [0,DMAJ) (2) |  |
-| `$F79C` | 2 B | `basic` | `GFX_DMAJ` | Bresenham: major-axis delta (2) |  |
-| `$F79E` | 2 B | `basic` | `GFX_DMIN` | Bresenham: minor-axis delta (2) |  |
-| `$F7A0` | 2 B | `basic` | `GFX_CNT` | Bresenham: major steps still to take (2) |  |
-| `$F7A2` | 1 B | `basic` | `GFX_STEEP` | Bresenham: 0 = x-major, 1 = y-major (1) |  |
-| `$F7A3` | 2 B | `basic` | `GFX_SMIN` | Bresenham: minor-axis step, $0001 (+1) or $FFFF (-1) (2) |  |
+| `$F7A2` | 1 B | `basic` | `GFX_STEEP` | LINE: 0 = x moves with every dot, 1 = y does (1) |  |
+| `$F7A3` | 1 B | `basic` | `GFX_SX` | LINE: x's step, 1 or $FF (1) |  |
 | `$F7A3` | 2 B | `disk` | `INT_SP_SAVE` | caller SP during the handler (word) |  |
-| `$F7A5` | 1 B | `basic` | `GFX_SDX` | init scratch: sign of (x2-x1), $01/$FF (1) |  |
 | `$F7A5` | 2 B | `disk` | `CONIN_BUF` | CONIN: buffer base (word) |  |
-| `$F7A6` | 1 B | `basic` | `GFX_SDY` | init scratch: sign of (y2-y1), $01/$FF (1) | `disk` CONIN_BUF |
 | `$F7A7` | 1 B | `basic` | `SV_OP` | 1 B: main -> tenant, SV_OP_* engine selector |  |
 | `$F7A7` | 1 B | `disk` | `ED_TLEN` | BUFIN: the template's length (1 B) |  |
 | `$F7A8` | 1 B | `basic` | `SV_STAT` | 1 B: tenant -> main, 0 = written, 1 = load_error |  |

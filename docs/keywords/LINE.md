@@ -111,6 +111,14 @@ The one rung not yet proven is **RAM usage**.
 
 ## What we found, and how
 
+- **Lines over a drawing could end in other colours** (fixed 2026-12-23). Eight
+  neighbouring dots share two colours, so the order in which a line's dots are
+  drawn shows. The VG-8020 starts at the upper end, and at equal height at the second
+  point; the stepping starts there too, which moves a dot in a few lines. A
+  filled box changes all dots of a byte at once. zerobas started at the left
+  and went dot by dot. It was found while making filled boxes faster (63 ticks
+  before, 24 now, 27 on the VG-8020), by comparing video memory over random
+  dots and colours: `make hrun-acceptance`.
 - **Where two colours meet, the VG-8020 keeps both** (fixed 2026-10-30,
   D-FULLCLASH). Lines and boxes draw with the same pixel rule as `PSET`, so a line that
   crosses a full row of another colour now leaves that row's colour alone, as on the
@@ -146,7 +154,7 @@ The one rung not yet proven is **RAM usage**.
 `LINE`: `INPUT` goes to `LINE INPUT`, anything else to `ex_line_gfx` in
 [basic/graphics.asm](../../basic/graphics.asm), which parses the points,
 colour and box suffix. The drawing is in [sub/graphics.asm](../../sub/graphics.asm):
-`gfx_line_op`, the stepper `gfx_bres_init` / `gfx_bres_next`, the end-point
+`gfx_line_op`, the line itself `gfx_draw_seg`, the end-point
 clamp `gfx_clamp_coords`, and `gfx_box_outline` / `gfx_box_fill`.
 
 ## Related concepts
@@ -157,6 +165,8 @@ clamp `gfx_clamp_coords`, and `gfx_box_outline` / `gfx_box_fill`.
 
 - `make graphics-acceptance` — whole bitmaps and colour tables against the
   VG-8020: segments, boxes, fills, the clash and the off-screen clamp rows.
+- `make hrun-acceptance` — lines, boxes, filled boxes and `DRAW` over random
+  dots and colours, 208 drawings compared byte for byte in video memory.
 - `make lineerr-acceptance` — the error order, the colour range and the work
   area after an error.
 - `make unit-test` — host tests of the clamp and the box-fill splitter.

@@ -637,20 +637,12 @@ GFX_MODE        equ     BUFTX + 10   ; GFX_OP=3 sub-mode: 0=segment 1=box outlin
                                 ; in BUFTX: LINE / CIRCLE hold it across their own evaluation; DRAW never reads it
 GFX_CX          equ     $F796   ; Bresenham: current pixel X (int16, may be off-screen) (2)
 GFX_CY          equ     $F798   ; Bresenham: current pixel Y (int16) (2)
-GFX_ERR         equ     $F79A   ; Bresenham: error accumulator, in [0,DMAJ) (2)
-GFX_DMAJ        equ     $F79C   ; Bresenham: major-axis delta (2)
-GFX_DMIN        equ     $F79E   ; Bresenham: minor-axis delta (2)
-GFX_CNT         equ     $F7A0   ; Bresenham: major steps still to take (2)
-GFX_STEEP       equ     $F7A2   ; Bresenham: 0 = x-major, 1 = y-major (1)
-GFX_SMIN        equ     $F7A3   ; Bresenham: minor-axis step, $0001 (+1) or $FFFF (-1) (2)
-GFX_SDX         equ     $F7A5   ; init scratch: sign of (x2-x1), $01/$FF (1)
-GFX_SDY         equ     $F7A6   ; init scratch: sign of (y2-y1), $01/$FF (1)
+GFX_STEEP       equ     $F7A2   ; LINE: 0 = x moves with every dot, 1 = y does (1)
+GFX_SX          equ     $F7A3   ; LINE: x's step, 1 or $FF (1)
 GFX_TX1         equ     $F5B8   ; box: stashed corner 1 X (2)
 GFX_TY1         equ     $F5BA   ; box: stashed corner 1 Y (2)
 GFX_TX2         equ     $F5BC   ; box: stashed corner 2 X (2)
 GFX_TY2         equ     $F5BE   ; box: stashed corner 2 Y (2)
-GFX_FILLCNT     equ     $F5C0   ; box fill: scanlines remaining (2)
-GFX_YSTEP       equ     $F5C2   ; box fill: row step, $0001/$FFFF (2)
 ; CIRCLE (docs/spec-basic-graphics-g4.md §6). The same discipline: dead during any
 ; graphics statement, below the PLAY ISR region. GFX_OP=4 selects the tenant arm;
 ; GFX_OP/GFX_C are shared with the other graphics ops. Spoke lines are marshalled

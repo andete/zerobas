@@ -19,6 +19,7 @@ disassembly.
 import decimal
 import json
 import os
+import random
 from _tmp import tp
 import subprocess
 import sys
@@ -384,31 +385,11 @@ ABS_CASES = [
     (-1, 1, 0xFF), (-5, 5, 0xFF), (-0x8000, 0x8000, 0xFF), (-100, 100, 0xFF),
 ]
 
-# --- gfx_bres_init at the $8000 fixed point -----------------------------------
-# docs/fixpoint8000-msx1-sweep.md §4.1. gfx_abs16($8000) returns $8000 (the
-# value is its own two's-complement negation; ABS_CASES above asserts that).
-# This block asserts why that is correct: every consumer in gfx_bres_init reads
-# the result as an unsigned magnitude. GFX_CNT counts down with `dec hl` + an
-# or-zero test, GFX_ERR is a logical `srl h / rr l`, and the steep test compares
-# with `sbc hl,de` + CF. So a 32768-wide span is 32768 steps, not a wrapped
-# -32768.
-#
-# Reachable from `LINE(-32768,0)-(0,0)`, which the emulator probe does not run
-# (32768 masked plot steps; see the ovf_ok_min note in basic_probe_graphics.py).
-# Here it costs one call and draws nothing.
-# (x1, y1, x2, y2, dmaj, dmin, cnt, err, steep)
-BRES_8000_CASES = [
-    (-0x8000, 0, 0, 0, 0x8000, 0, 0x8000, 0x4000, 0),   # dx = +$8000, x-major
-    (0, 0, -0x8000, 0, 0x8000, 0, 0x8000, 0x4000, 0),   # dx = -$8000, same magnitude
-    # y-major: the swap makes DMAJ the larger of the two (ady), DMIN adx
-    (0, -0x8000, 0, 0, 0x8000, 0, 0x8000, 0x4000, 1),   # dy = $8000 -> y-major
-]
-
-# --- gfx_bres_init/next (G3): the Bresenham point set -------------------------
-# Oracle: the VG-8020 captured bitmaps (evidence/g3_line_char.out). pybres()
-# replicates the fitted variant (err=dmaj>>1, step when err>=dmaj, major sorted
-# ascending) and is asserted == the captured ground truth below; the asm is then
-# asserted == pybres over a battery, so asm == reference.
+# --- gfx_draw_seg: the dots of a line, in order --------------------------------
+# Oracle: the VG-8020 captured bitmaps (evidence/g3_line_char.out). pybres() is the
+# rule that fits them and 96 random lines over a drawing (gate: hrun-acceptance): from
+# the upper end, at equal height from the second point; err = dmaj>>1, step at
+# err >= dmaj. It is asserted == the captures; the asm is then asserted == pybres.
 CAPTURED = {
     (0, 0, 20, 7): {(x, y) for y, xs in {
         0: [0, 1], 1: [2, 3, 4], 2: [5, 6, 7], 3: [8, 9], 4: [10, 11, 12],
@@ -428,20 +409,20 @@ BRES_LINES = list(CAPTURED) + [
 
 
 def pybres(x0, y0, x1, y1):
-    dx, dy = abs(x1 - x0), abs(y1 - y0)
-    steep = dy > dx
-    if steep:
-        x0, y0, x1, y1, dx, dy = y0, x0, y1, x1, dy, dx
-    if x0 > x1:
+    if y0 >= y1:
         x0, y0, x1, y1 = x1, y1, x0, y0
-    sy = 1 if y1 >= y0 else -1
-    err, y, pts = dx >> 1, y0, set()
-    for x in range(x0, x1 + 1):
-        pts.add((y, x) if steep else (x, y))
-        err += dy
-        if err >= dx:
-            y += sy
-            err -= dx
+    dx, dy, sx = abs(x1 - x0), y1 - y0, 1 if x1 >= x0 else -1
+    steep = dy > dx
+    major, minor = (dy, dx) if steep else (dx, dy)
+    x, y, err, pts = x0, y0, major >> 1, [(x0, y0)]
+    for _ in range(major):
+        err += minor
+        step = err >= major
+        if step:
+            err -= major
+        x += sx if step or not steep else 0
+        y += 1 if step or steep else 0
+        pts.append((x, y))
     return pts
 
 
@@ -452,17 +433,46 @@ def _rd16s(m, name):
 
 
 def zbres(m, x0, y0, x1, y1):
-    """Drive the real asm rasteriser: poke endpoints, init, then step, collecting
-    the visited (CX,CY) points exactly as gfx_draw_seg's loop would plot them."""
+    """The dots gfx_draw_seg plots, in order; the plot itself spoils every register it may."""
     for name, val in (("GFX_X1", x0), ("GFX_Y1", y0), ("GFX_X2", x1), ("GFX_Y2", y1)):
-        m.poke_w(m.addr(name), val & 0xFFFF)
-    m.call("gfx_bres_init")
-    pts = [(_rd16s(m, "GFX_CX"), _rd16s(m, "GFX_CY"))]
-    cnt = int.from_bytes(m.peek(m.addr("GFX_CNT"), 2), "little")
-    for _ in range(cnt):
-        m.call("gfx_bres_next")
-        pts.append((_rd16s(m, "GFX_CX"), _rd16s(m, "GFX_CY")))
-    return set(pts)
+        m.poke_w(m.addr(name), val)
+    pts = []
+
+    def plot(mm):
+        pts.append((mm.cpu.e, mm.cpu.d))
+        mm.cpu.a = mm.cpu.bc = mm.cpu.de = mm.cpu.hl = 0x55
+    m.trap("gfx_rmw_at", plot)
+    m.call("gfx_draw_seg")
+    del m.traps[m.addr("gfx_rmw_at")]
+    return pts
+
+
+def zfill(m, x0, y0, x1, y1):
+    """The dots gfx_box_fill covers in SCREEN 2, each byte's as (x, y); a dot covered twice is listed twice."""
+    for name, val in (("GFX_X1", x0), ("GFX_Y1", y0), ("GFX_X2", x1), ("GFX_Y2", y1)):
+        m.poke_w(m.addr(name), val)
+    m.poke(m.addr("SCRMOD"), b"\x02")
+    pts = []
+
+    def dots(hl, mask):
+        pts.extend(((hl & 0xF8) + b, (hl >> 8) * 8 + (hl & 7)) for b in range(8) if mask & (0x80 >> b))
+
+    def some(mm):
+        dots(mm.cpu.hl, mm.cpu.a)
+        mm.cpu.a = mm.cpu.bc = mm.cpu.de = 0x55
+
+    def whole(mm):
+        for _ in range(mm.cpu.b):
+            dots(mm.cpu.hl, 0xFF)
+            mm.cpu.hl = (mm.cpu.hl + mm.cpu.de) & 0xFFFF
+        mm.cpu.b = 0
+    m.trap("gfx_rmw_dots", some)
+    m.trap("gsb_lp", whole)
+    m.call("gfx_box_fill")
+    for name in ("gfx_rmw_dots", "gsb_lp"):
+        del m.traps[m.addr(name)]
+    m.call("gfx_bf_gxpos")
+    return pts, (_rd16s(m, "GXPOS"), _rd16s(m, "GYPOS"))
 
 
 # --- PAINT (docs/keywords/PAINT.md) -----------------------------------------
@@ -731,31 +741,21 @@ def run():
               f"gfx_abs16 {v:>7} -> |{cpu.hl}| (want {want_abs}) "
               f"sign=${cpu.a:02X} (want ${want_sign:02X})")
 
-    # --- gfx_bres_init at $8000 ---
-    for x1, y1, x2, y2, dmaj, dmin, cnt, err, steep in BRES_8000_CASES:
-        for nm, v in (("GFX_X1", x1), ("GFX_Y1", y1), ("GFX_X2", x2), ("GFX_Y2", y2)):
-            m.poke_w(m.addr(nm), v & 0xFFFF)
-        m.call("gfx_bres_init")
-        got = tuple(int.from_bytes(m.peek(m.addr(n), 2), "little")
-                    for n in ("GFX_DMAJ", "GFX_DMIN", "GFX_CNT", "GFX_ERR"))
-        got_steep = m.peek(m.addr("GFX_STEEP"), 1)[0]
-        want = (dmaj, dmin, cnt, err)
-        check(got == want and got_steep == steep,
-              f"gfx_bres_init ({x1},{y1})-({x2},{y2}) -> dmaj/dmin/cnt/err="
-              f"{got} steep={got_steep} (want {want} steep={steep})")
-
     # --- pybres == the VG-8020 captured bitmaps (locks the oracle generator) ---
     for line, want in CAPTURED.items():
-        got = pybres(*line)
+        got = set(pybres(*line))
         check(got == want, f"pybres{line} == captured VG-8020 bitmap "
               f"({len(got)} pts)" + ("" if got == want else f"  DIFF {got ^ want}"))
 
-    # --- the asm rasteriser == pybres over the battery (=> == reference) -------
-    for line in BRES_LINES:
+    # --- gfx_draw_seg == pybres, dot for dot in the same order --------------------
+    rnd = random.Random(7)
+    more = [tuple(rnd.randrange(n) for n in (256, 192, 256, 192)) for _ in range(60)]
+    more += [(0, 0, 255, 191), (255, 0, 0, 191), (255, 191, 0, 190), (0, 0, 255, 0), (255, 0, 0, 0), (9, 191, 9, 0)]
+    for line in BRES_LINES + more:
         want = pybres(*line)
         got = zbres(m, *line)
-        check(got == want, f"gfx_bres {line} -> {len(got)} pts"
-              + ("" if got == want else f"  DIFF asm^py={sorted(got ^ want)[:6]}"))
+        check(got == want, f"gfx_draw_seg {line} -> {len(got)} dots"
+              + ("" if got == want else f"  first difference {[p for p in zip(got, want) if p[0] != p[1]][:2]}"))
 
     # --- G4 CIRCLE tenant math (sub-rom, rom_base=0) ---------------------------
     # gfx_circ_init/next: the pure midpoint-circle stepper == pymidpoint (own
@@ -881,38 +881,19 @@ def run():
         cpu = m.call("gbf_shr3", h=(v >> 8) & 0xFF, l=v & 0xFF)
         check(cpu.hl == want, f"gbf_shr3 {v} -> {cpu.hl} (want {want})")
 
-    # --- gbf_max16 / gfx_bf_gxpos: a box fill leaves the clamped box's -------
-    # bottom-right in GXPOS/GYPOS, while GRPACX/GRPACY keep the raw p2 and the
-    # `B` outline arm leaves GXPOS raw too. Measured on the VG-8020:
-    # `LINE(200,150)-(-30,-20),,BF` reports 200/150, which separates
-    # max-on-each-axis from "the last pixel the fill painted" (the fill runs
-    # bottom-to-top there, ending at y=0).
-    MAX16_CASES = [
-        ((0, 0), 0), ((5, 9), 9), ((9, 5), 9), ((7, 7), 7),
-        ((0, 255), 255), ((255, 0), 255), ((191, 0), 191),
-    ]
-    for (a, b), want in MAX16_CASES:
-        cpu = m.call("gbf_max16", h=(a >> 8) & 0xFF, l=a & 0xFF,
-                     d=(b >> 8) & 0xFF, e=b & 0xFF)
-        check(cpu.hl == want, f"gbf_max16 max({a},{b}) -> {cpu.hl} (want {want})")
-
-    # The stash holds the clamped corners in either order; the residue is the
-    # per-axis max of the two, never p2 and never the last row painted.
-    BF_GXPOS_CASES = [
-        # (TX1, TY1, TX2, TY2) -> (GXPOS, GYPOS)
-        ((20, 20, 60, 60), (60, 60)),        # on screen, p2 IS the bottom-right
-        ((200, 150, 255, 191), (255, 191)),  # p2 off both edges, post-clamp
-        ((200, 150, 0, 0), (200, 150)),      # p2 is the TOP-LEFT: p1 wins
-        ((0, 191, 255, 0), (255, 191)),      # mixed: each axis decides alone
-        ((255, 191, 255, 191), (255, 191)),  # degenerate
-    ]
-    for coords, want in BF_GXPOS_CASES:
-        for name, v in zip(("GFX_TX1", "GFX_TY1", "GFX_TX2", "GFX_TY2"),
-                           coords):
-            m.poke_w(m.addr(name), _w16(v))
-        m.call("gfx_bf_gxpos")
-        got = (_rd16s(m, "GXPOS"), _rd16s(m, "GYPOS"))
-        check(got == want, f"gfx_bf_gxpos {coords} -> {got} (want {want})")
+    # --- gfx_box_fill: every dot of the box once, and GXPOS/GYPOS ----------------
+    # A box fill leaves its bottom-right corner in GXPOS/GYPOS, while GRPACX/GRPACY keep
+    # the raw p2 and the `B` outline leaves GXPOS raw too. Measured on the VG-8020:
+    # `LINE(200,150)-(-30,-20),,BF` reports 200/150.
+    boxes = [(20, 20, 60, 23), (200, 150, 255, 153), (12, 9, 0, 0), (0, 4, 255, 0), (255, 191, 255, 191),
+             (0, 0, 7, 1), (8, 3, 15, 3), (33, 5, 38, 6), (39, 5, 40, 6), (248, 2, 255, 0), (250, 0, 247, 1)]
+    boxes += [tuple(rnd.randrange(n) for n in (256, 12, 256, 12)) for _ in range(30)]
+    for box in boxes:
+        x0, x1 = sorted(box[::2])
+        y0, y1 = sorted(box[1::2])
+        got, at = zfill(m, *box)
+        want = [(x, y) for y in range(y0, y1 + 1) for x in range(x0, x1 + 1)]
+        check(sorted(got) == sorted(want) and at == (x1, y1), f"gfx_box_fill {box} -> {len(got)} dots, GXPOS/GYPOS {at}")
 
     # --- gfx_circ_keep: the step-index wedge, driven point by point against the
     # Python oracle (py_keep). Battery covers: both parities, both wrap states,

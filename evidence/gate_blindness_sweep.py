@@ -88,10 +88,10 @@ ROUND1 = {
         "                ld      a,255               ; max: the X rows (b=4, b=2)\n",
         "                ld      a,254               ; MUTANT\n"),
     "M-BRESERR": (
-        "gfx_bres_init: the ERR seed dmaj>>1 computed on the WRONG half, so "
+        "gfx_draw_seg: the error starts at dmaj instead of dmaj>>1, so "
         "every sloped line picks a different sub-pixel phase", SUB, "sub",
-        "                srl     h\n                rr      l                   ; HL = dmaj >> 1\n",
-        "                srl     l\n                rr      l                   ; MUTANT\n"),
+        "                srl     c                   ; C = the error\n",
+        "                nop                         ; MUTANT\n"),
     "M-COLOUR": (
         "gfx_color_rmw: the clash decision inverted (c == bg now SETS)", SUB, "sub",
         "                jr      z,gcr_clear         ; c == bg -> clear the pixel, colour untouched\n",

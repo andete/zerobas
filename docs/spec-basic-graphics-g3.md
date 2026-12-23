@@ -134,6 +134,11 @@ error; a fully-off-screen segment draws nothing (still no error):
 
 ## 4. The rasteriser (own-design, host-fit to the reference) — crux 1
 
+**Corrected 2026-12-23:** the direction does matter. A line runs from its upper end, at equal
+height from its second point, with `err = dmaj>>1` at that end; the four bitmaps below are the
+same either way. Coordinates are clamped before, so one byte each is enough. Gate:
+`make hrun-acceptance`. The rest of §4 is the first version.
+
 **4.1 Exact variant (pinned by fitting, §11.3).** Integer Bresenham with:
 - **Sort endpoints so the major axis is ascending** (this is what makes drawing
   direction-independent — §11.3 measured `LINE(20,7)-(0,0)` ≡ `LINE(0,0)-(20,7)`).

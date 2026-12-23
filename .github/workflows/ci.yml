@@ -229,7 +229,7 @@ jobs:
           strig-trap-acceptance bootkey-acceptance pustardol-acceptance concat3-acceptance argspace-acceptance \
           casquote-acceptance catcopy-acceptance cloadverr-acceptance ctrlkeys-acceptance expwrap-acceptance \
           fldary-acceptance gcdi-acceptance inputary-acceptance keyrepaint-acceptance keyshift-acceptance \
-          lineerr-acceptance lof-acceptance nodev-acceptance playeq-acceptance pustype-acceptance \
+          lineerr-acceptance hrun-acceptance lof-acceptance nodev-acceptance playeq-acceptance pustype-acceptance \
           putiny-acceptance readflt-acceptance savedev-acceptance tmfp-acceptance math-acceptance \
           intarg-acceptance abort-acceptance trapdepth-acceptance trapsvc-acceptance ctlcross-acceptance \
           ctllim-acceptance iscntc-acceptance outdlp-acceptance strtms-acceptance namspc-acceptance \

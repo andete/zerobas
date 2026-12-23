@@ -63,10 +63,16 @@ def facts(lines):
 
 
 def complete(lines):
-    """whether each hook that came is in its case's log. MIDI IN is fed in real time: on a busy host its bytes can fill the log first"""
+    """whether each hook that came is in its case's log, and not only from inside another interrupt. MIDI IN is fed in real time: on a
+    busy host its bytes can fill the log before that. A handler that is really deeper is so in every measurement, and still differs"""
     letter = {"KEYI": "K", "MDIN": "I", "MDTM": "T", "TIMI": "V"}
-    return all(letter[n] in re.search(r"order (\w*)", ln)[1] for ln in lines if ln.startswith("[")
-               for n, c in re.findall(r"H\.(\w+) (\d+)", ln) if c != "0")
+    for ln in lines:
+        if ln.startswith("["):
+            order = re.search(r"order (\w*)", ln)[1]
+            depths = {int(d) for d in re.findall(r"[KITV](\d+)", ln.split("depth")[1].split(";")[0])}
+            if len(depths) > 1 or any(letter[n] not in order for n, c in re.findall(r"H\.(\w+) (\d+)", ln) if c != "0"):
+                return False
+    return True
 
 
 def main():
@@ -76,7 +82,7 @@ def main():
     for _again in range(3):
         if complete(got):
             break
-        print("  a log was full before every hook was in it: measured again")
+        print("  a log was full before every hook was in it by itself: measured again")
         got = run(machine)
     if what != "check":
         print(f"# command: python3 evidence/xmidi.py {what}\n# {machine}\n" + "\n".join(got))
