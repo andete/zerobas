@@ -243,4 +243,9 @@
         with a disk ROM. One ROM serves all four. On the Japanese one it started in SCREEN 0; now SCREEN 1 and 39 columns for SCREEN 0, as on the
         CF-3300, chosen by C-BIOS's own country byte at `$002B`. 16,223 bytes, 161 free.
         - The disks that differed (D-REALDISKPROGS) are explained: none is a fault of the BASIC.
-      ➡️ **NEXT**: Joost decides whether step 1 is ready for C-BIOS. The prompt (step 2) is measured after that.
+      📏 **THE PROMPT (STEP 2), MEASURED 2026-12-23** by building it, not run yet. Error numbers, no texts. `now` is 16,223 bytes:
+        - the prompt, the line editor, typed and stored lines, the tokeniser: 20,645 (4,422 more)
+        - with `LIST` too: 21,916 (5,693 more); `CONT` is 12 more. The table of all words is about 1,200 of it, shared by both.
+        - Room: 161 at $4000 and 5,360 below it, free in all four MSX1 variants of C-BIOS (six gaps, 160 to 1,907 bytes). So prompt and
+          `LIST` are 172 bytes short of fitting in the 32 KB, before any saving and before what the split over six gaps costs.
+      ➡️ **NEXT**: Joost decides whether step 1 is ready for C-BIOS. For step 2: find what the full BASIC can share, then place it.

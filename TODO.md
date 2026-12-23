@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (161)
+## Open (159)
 
 ### TIER 1 (14)
 
@@ -35,10 +35,8 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-COPYDRIVE — `COPY "A.TXT" TO "B:"`, a drive without a name, is Bad file name with our disk ROM** -> [D-COPYDRIVE](todo/open/D-COPYDRIVE.md) <!-- item:open/D-COPYDRIVE -->
 - [ ] **D-CBIOSVIDEO — Split C-BIOS's video.asm into a main-ROM, a sub-ROM and a small shared file** -> [D-CBIOSVIDEO](todo/open/D-CBIOSVIDEO.md) <!-- item:open/D-CBIOSVIDEO -->
 
-### TIER 3 (3)
+### TIER 3 (1)
 
-- [ ] **D-SETPAGNAMBAS — SETPAG in SCREEN 5-8 leaves bit 15 of NAMBAS out of VDP register 2** -> [D-SETPAGNAMBAS](todo/open/D-SETPAGNAMBAS.md) <!-- item:open/D-SETPAGNAMBAS -->
-- [ ] **D-CHGMOD4PAGE — CHGMOD 4 leaves DPPAGE as it was; the MSX2 machines set it to 0** -> [D-CHGMOD4PAGE](todo/open/D-CHGMOD4PAGE.md) <!-- item:open/D-CHGMOD4PAGE -->
 - [ ] **D-DOSSHAREISR — Could zerobas-dos use the disk ROM's $0038 handler instead of its own?** -> [D-DOSSHAREISR](todo/open/D-DOSSHAREISR.md) <!-- item:open/D-DOSSHAREISR -->
 
 ### TIER 4 (8)
@@ -199,8 +197,10 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (286)
+## Done (288)
 
+- [x] **D-SETPAGNAMBAS — SETPAG in SCREEN 5-8 leaves bit 15 of NAMBAS out of VDP register 2** -> [D-SETPAGNAMBAS](todo/done/D-SETPAGNAMBAS.md) <!-- item:done/D-SETPAGNAMBAS -->
+- [x] **D-CHGMOD4PAGE — CHGMOD 4 leaves DPPAGE as it was; the MSX2 machines set it to 0** -> [D-CHGMOD4PAGE](todo/done/D-CHGMOD4PAGE.md) <!-- item:done/D-CHGMOD4PAGE -->
 - [x] **D-REALDISKPROGS — Programs that go further on MS-BASIC than on ours, both with a real disk ROM** -> [D-REALDISKPROGS](todo/done/D-REALDISKPROGS.md) <!-- item:done/D-REALDISKPROGS -->
 - [x] **D-CURSORCALLS — C-BIOS's form of the graphics-cursor calls is smaller than ours** -> [D-CURSORCALLS](todo/done/D-CURSORCALLS.md) <!-- item:done/D-CURSORCALLS -->
 - [x] **D-SETMODEPAGE — SETTXT, SETT32, SETGRP and SETMLT use page 0; the MSX2 machines use DPPAGE** -> [D-SETMODEPAGE](todo/done/D-SETMODEPAGE.md) <!-- item:done/D-SETMODEPAGE -->

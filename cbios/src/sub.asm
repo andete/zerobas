@@ -2381,7 +2381,10 @@ setmode_bitmap:
                 jr      c,setmode_step
                 sla     e
 setmode_step:
+                ld      a,(NAMBAS+1)
+                add     a,a                     ; carry = A15: the next page
                 ld      a,d
+                adc     a,0
                 rrca
                 rrca
                 rrca
