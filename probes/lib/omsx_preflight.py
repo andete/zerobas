@@ -318,12 +318,13 @@ def guarded(cmd):
     `guard_cmd(cmd)` statement is one edit from guarding a variable the spawn no
     longer uses. tools/check_probe_preflight.py looks for the wrapping.
 
-    It also keeps openMSX from acting on its own (`isolate`), in two ways, both
-    measured (evidence/noautorun_diag.out):
+    It also keeps openMSX from acting on its own (`isolate`), in three ways:
       * every launch gets `set save_settings_on_exit false`. openMSX saves its
         settings on exit, so any `set` a probe made would land in the user's own
         ~/.openMSX/share/settings.xml. A test run must not reconfigure the
         user's emulator.
+      * the auto-fire slider starts at 0, whatever the user's settings say: it
+        presses and releases the space bar, so typed spaces get lost.
       * every launch gets the autorun breakpoint removed (UNARM_HOOK). With
         `autoruncassettes` on (the default) openMSX types the load command by
         itself (H.READ arms a breakpoint on H.MAIN, which types it), so cassette
@@ -383,7 +384,8 @@ def no_coremidi(cmd):
     return ["/usr/bin/env", f"DYLD_INSERT_LIBRARIES={lib}", *cmd] if lib else cmd
 
 
-NO_SAVE = "set save_settings_on_exit false"
+# The auto-fire slider of the Japanese MSX2+ and turbo R machines is a saved setting too: above 0 it cuts up typed spaces.
+NO_SAVE = "set save_settings_on_exit false; catch {set renshaturbo 0}"
 UNARM_HOOK = ("proc ::__zb_unarm {args} { if {[array exists ::openmsx::auto_run_bp]} "
               "{ foreach id [array names ::openmsx::auto_run_bp] { ::openmsx::auto_run_forget $id } } "
               "elseif {[info exists ::openmsx::auto_run_bp]} "

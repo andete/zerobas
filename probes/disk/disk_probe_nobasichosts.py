@@ -4,7 +4,7 @@
 """nobasic-all-acceptance: zerobas's disk ROM on C-BIOS hosts with NO BASIC (C-BIOS integration
 step 3; D-DISKMSX2HOST, 2026-11-27: one ROM for every C-BIOS config family).
 
-    disk_probe_nobasichosts.py [VARIANT ...]      (default: all 12, e.g. MSX1_EU, MSX2, MSX2+_JP)
+    disk_probe_nobasichosts.py [VARIANT ...]      (default: all 13, four at a time, e.g. MSX1_EU, MSX2, MSX2+_JP)
 
 Installs zerobas_CBIOS_<VARIANT>_DISK for each variant (tools/install_machines.py: C-BIOS built from cbios/, no BASIC,
 this tree's build/disk.rom in the subslot the config leaves free -- the installer prints which), then per variant runs:
@@ -21,11 +21,12 @@ import os
 import re
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(REPO, "tools"))
 ALL = ["MSX1_EU", "MSX1", "MSX1_JP", "MSX1_BR", "MSX2", "MSX2_EU", "MSX2_JP", "MSX2_BR",
-       "MSX2+", "MSX2+_EU", "MSX2+_JP", "MSX2+_BR"]
+       "MSX2+", "MSX2+_EU", "MSX2+_JP", "MSX2+_BR", "MSXTR_JP"]
 
 
 def done(p):
@@ -35,6 +36,14 @@ def done(p):
 # every spawn below is a LIST LITERAL with no `-machine` (tools/check_probe_preflight.py): the sub-probes guard
 # their own openMSX launches
 KW = dict(cwd=REPO, capture_output=True, text=True, timeout=1800)
+
+
+def one(v, slot):
+    """a variant's two probes: (session rc, output, reach rc, output)"""
+    m = f"zerobas_CBIOS_{v}_DISK"
+    env = dict(os.environ, DOSSESSION_ZB_MACHINE=m, NOBASICREACH_MACHINE=m, NOBASICREACH_SLOT=slot)
+    return (*done(subprocess.run(["python3", "-u", "probes/disk/disk_probe_dossession.py"], env=env, **KW)),
+            *done(subprocess.run(["python3", "-u", "probes/disk/disk_probe_nobasicreach.py"], env=env, **KW)))
 
 
 def main():
@@ -52,15 +61,14 @@ def main():
         return 2
     sub = dict(re.findall(r"installed: zerobas_CBIOS_(\S+)_DISK\s+\(disk in (3-\d)", out))
     red, fault = [], []
+    pool = ThreadPoolExecutor(4)
+    runs = {v: pool.submit(one, v, sub[v]) for v in vs if v in sub}
     for v in vs:
         if v not in sub:
             print(f"=== {v}: no subslot reported by the installer")
             fault.append(v)
             continue
-        m = f"zerobas_CBIOS_{v}_DISK"
-        env = dict(os.environ, DOSSESSION_ZB_MACHINE=m, NOBASICREACH_MACHINE=m, NOBASICREACH_SLOT=sub[v])
-        r1, o1 = done(subprocess.run(["python3", "-u", "probes/disk/disk_probe_dossession.py"], env=env, **KW))
-        r2, o2 = done(subprocess.run(["python3", "-u", "probes/disk/disk_probe_nobasicreach.py"], env=env, **KW))
+        r1, o1, r2, o2 = runs[v].result()
         s1 = next((ln for ln in reversed(o1.splitlines()) if ln.startswith(("PASS", "FAIL", "INSTRUMENT"))), "<none>")
         s2 = next((ln for ln in reversed(o2.splitlines()) if ln.startswith("nobasicreach:")), "<none>")
         print(f"=== {v} (disk {sub[v]}): session rc={r1} {s1}\n{'':20s}reach rc={r2} {s2}", flush=True)

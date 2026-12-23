@@ -79,6 +79,21 @@ derived/bin/cbios_disk.rom: $(wildcard src/disk/* src/disk/basic/*)
 	@mkdir -p $(@D) derived/lst
 	@$(PASMO) -I src/disk src/disk/disk.asm $@ derived/lst/cbios_disk.lst
 
+# The 16x16 kanji font of the Japanese MSX2, MSX2+ and turbo R machines: see src/kanji16-license.txt.
+ROMS_FULLPATH+=derived/bin/cbios_kanji.rom
+all: derived/bin/cbios_kanji.rom
+derived/bin/cbios_kanji.rom: src/kanji16.hex tools/kanji_font.py
+	@echo "Building: $@"
+	@mkdir -p $(@D)
+	@python3 tools/kanji_font.py build $@
+
+# The turbo R's one ROM chip, with the main ROM and sub-ROM where its hardware has them.
+ROMS_FULLPATH+=derived/bin/cbios_msxtr_jp.rom
+all: derived/bin/cbios_msxtr_jp.rom
+derived/bin/cbios_msxtr_jp.rom: derived/bin/cbios_main_msxtr_jp.rom derived/bin/cbios_sub_msxtr.rom tools/msxtr_firmware.py
+	@echo "Building: $@"
+	@python3 tools/msxtr_firmware.py derived/bin/cbios_main_msxtr_jp.rom derived/bin/cbios_sub_msxtr.rom $@
+
 ifeq ($(filter clean,$(MAKECMDGOALS)),)
 
 # Include main dependency files.

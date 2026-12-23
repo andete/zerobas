@@ -259,6 +259,15 @@ ver 0.35  2026-12-20(CET) "spinning faster"
           * The C-BIOS_Disk extension also starts on MSX2 machines with
             their own BIOS
           * MSX-DOS's prompts show a cursor while they wait for a key
+next release
+          * MSX turbo R machines, experimental
+          * MSX-MUSIC's FM BIOS plays music on MSX2+ and turbo R
+          * A kanji font for the Japanese MSX2, MSX2+ and turbo R machines
+          * The missing MSX2 calls work, and many more are as on real
+            machines
+          * The disk ROM is zerobas's cbios-disk-rom-8: it uses the clock
+            chip, and keeps files on their own disk on a one-drive machine
+          * More BIOS fixes; see CHANGELOG.md for the full list
 
 Special Thanks
 --------------

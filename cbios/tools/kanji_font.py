@@ -6,21 +6,21 @@
 
     python3 tools/kanji_font.py build OUT.rom            the 256 KB ROM: JIS level 1, then level 2
     python3 tools/kanji_font.py show CODE [CODE ...]     characters as text (JIS codes in hex, or the characters themselves)
-    python3 tools/kanji_font.py import GOTHIC.bdf MINCHO.bdf    write cbios/src/kanji16.hex from Shinonome's two BDF files
+    python3 tools/kanji_font.py import GOTHIC.bdf MINCHO.bdf    write src/kanji16.hex from Shinonome's two BDF files
     python3 tools/kanji_font.py --selftest
 
-cbios/src/kanji16.hex holds one character a line: its JIS X 0208 code, a colon, 16 rows of 16 dots in hex. Shinonome took
+src/kanji16.hex holds one character a line: its JIS X 0208 code, a colon, 16 rows of 16 dots in hex. Shinonome took
 107 symbols from X11's jiskan16, which is used by permission and is not public domain (Shinonome's AUTHORS file lists
 them). They are left out: 32 are line-drawing characters, which the ROM has no place for, one kana comes from Shinonome's
 own Mincho face, and symbols() below draws the other 74.
 
-The ROM (docs/msx2/sub/KNJPRT.md): character number (row - $20) * 96 + column - $20, 512 less from row $30 on; 32 bytes
+The ROM: character number (row - $20) * 96 + column - $20, 512 less from row $30 on; 32 bytes
 each, the upper left, upper right, lower left and lower right 8x8 cells."""
 import os
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-HEX = os.path.join(ROOT, "cbios", "src", "kanji16.hex")
+HEX = os.path.join(ROOT, "src", "kanji16.hex")
 FROM_JISKAN = [int(x, 16) for x in """2124 2125 2126 212F 2131 2132 213D 213E 213F 2140 2142 2143 2144 2145 2146 2147 2148 2149
 214C 214D 214E 214F 2156 2157 2158 2159 215A 215B 215D 215F 2160 2161 2162 2165 2166 2168 2169 216A 216B 216C 216D 2174 217A
 217B 217C 217D 217E 2221 2222 2223 2228 223A 223B 223C 223D 224C 224D 224E 2250 225C 225D 2261 2262 2266 2267 2268 2269 226A

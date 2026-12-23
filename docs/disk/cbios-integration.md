@@ -5,13 +5,14 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # Carrying zerobas's disk ROM in C-BIOS
 
-> **Status (2026-12-20):** ready for MSX-DOS 1 on a C-BIOS with no BASIC. Disk BASIC runs with zerobas BASIC as
+> **Status (2026-12-23):** ready for MSX-DOS 1 on a C-BIOS with no BASIC. Disk BASIC runs with zerobas BASIC as
 > host, and since cbios-disk-rom-3 under MS-BASIC too (the Philips VG-8020, the NMS 1200's machine).
 > The hand-off is a git TAG on the ready commit (Joost, 2026-12-02): `cbios-disk-rom-1`, `cbios-disk-rom-2`
 > (2026-12-03), `cbios-disk-rom-3` (2026-12-11, the changes under "Since cbios-disk-rom-2" below), then
 > `cbios-disk-rom-4` (2026-12-12, "Since cbios-disk-rom-3"), then `cbios-disk-rom-5` (2026-12-19, "Since
 > cbios-disk-rom-4"), then `cbios-disk-rom-6` (2026-12-20, "Since cbios-disk-rom-5"), then `cbios-disk-rom-7`
-> (2026-12-20, "Since cbios-disk-rom-6"). The disk ROM's own work goes on after it.
+> (2026-12-20, "Since cbios-disk-rom-6"), then `cbios-disk-rom-8` (2026-12-23, "Since cbios-disk-rom-7"). The disk
+> ROM's own work goes on after it.
 > Since 2026-11-27: the RAM layout is the CF-3300's (D-COPYSLOW), and Ctrl-C / Ctrl-S during output, WRBLK with a
 > zero count, and a B: named at A> behave as on the CF-3300 (all gated). Upstream submission is Joost's call, made
 > together, not this page's.
@@ -36,7 +37,7 @@ On C-BIOS **without a BASIC**, the disk ROM:
 
 | # | promise | gate |
 |---|---|---|
-| 1 | boots MSX-DOS 1 and runs MSX-DOS programs as the CF-3300 does, on every C-BIOS config | `make nobasic-all-acceptance` (the typed session on all 12 `zerobas_CBIOS_*_DISK` hosts), `make dossession-acceptance` |
+| 1 | boots MSX-DOS 1 and runs MSX-DOS programs as the CF-3300 does, on every C-BIOS config | `make nobasic-all-acceptance` (the typed session on all 13 `zerobas_CBIOS_*_DISK` hosts), `make dossession-acceptance` |
 | 2 | offers the published entries ([DSKIO](DSKIO.md), [DSKCHG](DSKCHG.md), [GETDPB](GETDPB.md), [CHOICE](CHOICE.md), [DSKFMT](DSKFMT.md), MTOFF) and the MSX-DOS 1 BDOS with the CF-3300's observable behaviour | `make bdos-acceptance`, `make bdos-nobasic-acceptance`, `make bdos-cbios-selfcheck` |
 | 3 | depends on nothing of zerobas's main ROM: the six routines Disk BASIC names there are reached only from Disk BASIC's hooks, which a BASIC-less host never runs | `make nobasic-all-acceptance` (`disk_probe_nobasicreach.py`: breakpoints on every such transfer and hook handler) |
 | 4 | uses only the RAM it claims (INIT, then H.RUNC, as the CF-3300), wherever the host put that claim, for a foreign claim of up to 473 B | `make diskguard-acceptance`; [disk-rom-host.md](../concepts/disk-rom-host.md), [ram-atlas.md](../ram-atlas.md) |
@@ -194,6 +195,29 @@ the one its FORMAT writes) in a 720 KB FAT12 image (Joost, 2026-12-02: "Recipe, 
 
 The pin moves only by hand: install the new C-BIOS with `--cbios <checkout>`, run `make nobasic-all-acceptance`, and
 update the pin's revision and hashes in the same commit.
+
+## Since cbios-disk-rom-7
+
+For MSX-DOS on C-BIOS:
+
+- On a machine with a clock chip (MSX2 and newer) date and time come from it, are set in it, and stamp the files; neither
+  the disk ROM nor COMMAND.COM asks the date at start-up.
+- With one drive, a sector call (PHYDIO, DSKIO), DSKCHG or DSKFMT for the drive that is not in asks for the disk swap,
+  and a drive the machine does not have is refused. PHYDIO for drive C: used to write on the disk in the drive.
+- A file open on A: stays on A:'s disk after B: was used; it used to be written on B:'s.
+- Without a BASIC and without a disk to start, H.RUNC returns, and C-BIOS shows its "No cartridge found." It used to crash
+  after the date question. The disk ROM takes TXTTAB = 0 as "no BASIC".
+- The $0038 handler for programs in page 0 has a stack of its own: a program with its stack in page 0 or 1 lost its
+  return address.
+- DSKIO, PHYDIO and SETRND return the CF-3300's registers. DSKIO at $4010 returns HL advanced, so the host's PHYDIO has to keep HL
+  (C-BIOS after 0.35 does).
+- The DPBs name their FAT buffers, and a held write sector is described in the buffer's header, as on the CF-3300.
+- INIT clears DISKVE and BREAKV first, so a machine whose RAM starts as $FF and has no disk in no longer resets in a loop.
+
+Under a BASIC as well: CLOSE on a write-protected disk reports it and keeps the data for a second try; DSKF, DSKI$ and
+DSKO$ refuse a drive that is not there; numbers above 65535 as arguments are Overflow with zerobas's BASIC.
+
+Known differences: as under cbios-disk-rom-4.
 
 ## Since cbios-disk-rom-6
 

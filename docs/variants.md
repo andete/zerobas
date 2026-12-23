@@ -42,7 +42,7 @@ from `cbios/`) and installs every row. Probes and gates run these machines only:
 | `National_CF-3300_ZEROBASDISK` | a rig: the CF-3300 reference with its disk ROM swapped for zerobas's | no | disk differentials |
 | extension `zerobas-disk` | zerobas's disk ROM as a cartridge (`-ext zerobas-disk`) | no | any machine |
 
-The Japanese MSX2, MSX2+ and turbo R machines have a kanji font ROM ([tools/kanji_font.py](../tools/kanji_font.py)): the public-domain
+The Japanese MSX2, MSX2+ and turbo R machines have a kanji font ROM ([cbios/tools/kanji_font.py](../cbios/tools/kanji_font.py)): the public-domain
 Shinonome font with 74 symbols of our own ([the licence](../cbios/src/kanji16-license.txt)). The MSX2 one has JIS level 1, as the
 HB-F900; the others levels 1 and 2.
 

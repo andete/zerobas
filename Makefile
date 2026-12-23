@@ -645,20 +645,11 @@ MACHINE_NODISK := zerobas_MSX1_EU
 CBIOS_ROMS := $(addprefix cbios/derived/bin/,$(shell python3 -c "import sys; sys.path.insert(0, 'tools'); \
                 import install_machines as m; print(' '.join(m.CBIOS_ROMS))"))
 $(BUILD)/cbios-roms.stamp: $(CBIOS_SRC) | $(BUILD)
+	python3 cbios/tools/kanji_font.py --selftest
 	$(MAKE) -C cbios PASMO="$(PASMO)" $(CBIOS_ROMS:cbios/%=%)
 	@touch $@
-# the 16x16 kanji font of the Japanese MSX2, MSX2+ and turbo R machines (cbios/src/kanji16-license.txt)
-KANJI_ROM := cbios/derived/bin/kanji16.rom
-$(KANJI_ROM): cbios/src/kanji16.hex tools/kanji_font.py
-	@mkdir -p $(@D)
-	python3 tools/kanji_font.py --selftest
-	python3 tools/kanji_font.py build $@
-# the turbo R's one ROM chip, with the main ROM and sub-ROM where the hardware has them
-MSXTR_ROM := cbios/derived/bin/msxtr_firmware.rom
-$(MSXTR_ROM): $(BUILD)/cbios-roms.stamp tools/msxtr_firmware.py
-	python3 tools/msxtr_firmware.py cbios/derived/bin/cbios_main_msxtr_jp.rom cbios/derived/bin/cbios_sub_msxtr.rom $@
 machines: $(BUILD)/machines.stamp
-$(BUILD)/machines.stamp: $(MAIN_ROM) $(DISK_ROM) $(SUB_ROM) $(BUILD)/cbios-roms.stamp $(KANJI_ROM) $(MSXTR_ROM) tools/install_machines.py \
+$(BUILD)/machines.stamp: $(MAIN_ROM) $(DISK_ROM) $(SUB_ROM) $(BUILD)/cbios-roms.stamp tools/install_machines.py \
                          tools/openmsx_paths.py
 	python3 tools/install_machines.py
 	@touch $@
@@ -2685,8 +2676,8 @@ endclose-acceptance: machines $(DISK_TEST_DSK)
 # --- nobasic-all-acceptance: the C-BIOS port's host, PINNED (C-BIOS integration step 3, Joost 2026-11-27) ---
 # zerobas_CBIOS_<variant>_DISK (C-BIOS from cbios/, no BASIC) with THIS tree's disk ROM: the no-BASIC MSX-DOS session against
 # the CF-3300 (disk_probe_dossession), and the reach proof -- no disk-ROM path enters zerobas's main ROM, every run
-# witnessed booting our ROM and reaching its BDOS (probes/disk/disk_probe_nobasicreach.py). All 12 config variants
-# (MSX1 / MSX2 / MSX2+ x international, EU, JP, BR); one variant: `python3 -u probes/disk/disk_probe_nobasichosts.py MSX1_EU`.
+# witnessed booting our ROM and reaching its BDOS (probes/disk/disk_probe_nobasicreach.py). All 13 config variants
+# (MSX1 / MSX2 / MSX2+ x international, EU, JP, BR; turbo R JP); one variant: `python3 -u probes/disk/disk_probe_nobasichosts.py MSX1_EU`.
 nobasic-all-acceptance: $(DISK_ROM) machines
 	python3 -u probes/disk/disk_probe_nobasichosts.py
 

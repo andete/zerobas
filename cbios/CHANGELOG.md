@@ -8,6 +8,28 @@ date.
 
 ## [Unreleased]
 
+### Added
+- MSX turbo R, experimental: C-BIOS_MSXturboR_JP and C-BIOS_MSXturboR_JP_DISK, with CHGCPU, GETCPU, PCMPLY, PCMREC, MSX-MIDI's interrupt hooks and the BIOS in RAM in R800 DRAM mode; tried in openMSX only, not yet on a real machine; no MSX-DOS 2
+- MSX-MUSIC's FM BIOS works on MSX2+ and turbo R: WRTOPL, INIOPL, MSTART, MSTOP, RDDATA, OPLDRV and TSTBGM; its 64 voices are C-BIOS's own
+- A 16x16 kanji font ROM for the Japanese MSX2 (JIS level 1), MSX2+ and turbo R (levels 1 and 2) machines, from the public domain Shinonome font; KNJPRT draws with it
+- The auto-fire slider (Ren-Sha Turbo) on the Japanese MSX2+ and turbo R machines
+- MSX2 calls that did nothing: TRIGHT, TLEFTC, DSPFNK, CLRTXT, DELLNO, INSLNO, PUTVRM, KYKLOK, PUTCHR, PROMPT, SDFSCR, SETSCR, BLTVD, BLTDV, BLTMD and BLTDM
+- The MSX2 start-up applies the clock chip's settings: screen mode, width, colours, position and beep; MSX-DOS starts in that screen
+
+### Changed
+- cbios_disk.rom is zerobas tag cbios-disk-rom-8: it uses the clock chip of an MSX2 and newer for the date and time, asks for the right disk on one drive before a sector call or a format, and keeps an open file on its own disk
+- The text modes load the font from CGPNT, on MSX1 too
+- The MSX1 main ROMs hold no MSX2 code
+- Building needs Python 3
+
+### Fixed
+- Many MSX2 calls, measured against real machines' BIOSes: SCANR, SCANL, DOGRPH, SCALXY, NVBXLN, NVBXFL, BLTMV, BLTVM, GRPPRT, CLS, CHGCLR, SETPAG, WRTVDP, REDCLK, WRTCLK, NEWPAD, VDPSTA, CHKNEW, BEEP, EOL, the palette, graphics cursor and mode calls, and VRAM access by ACPAGE
+- The start-up's RAM search leaves every byte as it was; a disk's boot loader that ran through empty RAM reset the machine
+- GTPAD's touch read: the position follows the pen, and a lifted pen reads as lifted
+- PHYDIO returns HL as it was
+- CALLF passes the caller's flags; ISFLIO calls its hook H.ISFL
+- The start-up logo leaves the RAM as it was
+
 ## [0.35] - 2026-12-20
 
 ### Changed

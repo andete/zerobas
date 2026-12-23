@@ -5075,9 +5075,9 @@ evidence/xdiskclock_run.py	031f7c07cbc6				n/a
 evidence/xdisknum.py	dcd806c8b8e2				n/a	
 evidence/xdlnm_decode.py	b7a898d84102				n/a	
 evidence/xdogrph_decode.py	3c7d7ad60d43				n/a	
-evidence/xdram.asm					n/a	
-evidence/xdram.out		evidence/xdram.py			stated	file
-evidence/xdram.py					n/a	
+evidence/xdram.asm	ecdec9b798ea				n/a	
+evidence/xdram.out	ecdec9b798ea	evidence/xdram.py			stated	file
+evidence/xdram.py	ecdec9b798ea				n/a	
 evidence/xeol_decode.py	e5eb16f60cd9				n/a	
 evidence/xextrom_decode.py	f7f187865c23				n/a	
 evidence/xfbhook.py	cdd4b610ccdb				n/a	

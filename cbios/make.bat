@@ -18,6 +18,7 @@ echo usage make.bat [pasmo or tniasm]
 GOTO QUIT
 :ASM
 FOR %%i IN (main_msx1;main_msx2;main_msx2+) DO call ..\build %%i %1
+FOR %%i IN (main_msxtr_jp;sub_msxtr;music_msxtr) DO call ..\build %%i %1
 FOR %%i IN (basic;sub;music;logo_msx1;logo_msx2;logo_msx2+) DO call ..\build %%i %1
 FOR %%i IN (main_msx1_eu;main_msx2_eu;main_msx2+_eu) DO call ..\build %%i %1
 FOR %%i IN (main_msx1_jp;main_msx2_jp;main_msx2+_jp) DO call ..\build %%i %1
@@ -25,4 +26,6 @@ FOR %%i IN (main_msx1_br;main_msx2_br;main_msx2+_br) DO call ..\build %%i %1
 IF %1.==pasmo. pasmo -I disk disk\disk.asm ..\derived\bin\cbios_disk.rom
 :END
 cd ..
+python tools\kanji_font.py build derived\bin\cbios_kanji.rom
+python tools\msxtr_firmware.py derived\bin\cbios_main_msxtr_jp.rom derived\bin\cbios_sub_msxtr.rom derived\bin\cbios_msxtr_jp.rom
 :QUIT

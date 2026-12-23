@@ -26,6 +26,7 @@ bdos_entry was reached (MSX-DOS ran through our BDOS). Also refused: fewer than 
 Clean room: zerobas's own ROM and symbols only; the C-BIOS and Microsoft's DOS files run as they are. Promoted from
 evidence/abireach_probe.py (AE_abireach2.out: 111 sites, 2 + 29 install-only hits).
 """
+import fcntl
 import os
 import re
 import shutil
@@ -130,16 +131,17 @@ def run_exercisers(found, bdos, log):
     done, broken = [], []
     for row in A.EXERCISERS:
         name, script, extra = row[0], row[1], (row[2] if len(row) > 2 else ())
-        try:
-            A.build_and_plan(name, script, A.DEFAULT_DOS_DISK, tuple(extra))
+        td = tempfile.mkdtemp(dir=probe_tmp.ROOT)
+        d = os.path.join(td, "d.dsk")
+        try:                            # nobasichosts runs several of these at once, and they build the same files
+            with open(os.path.join(REPO, "build", "exerciser-disks.lock"), "w") as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX)
+                A.build_and_plan(name, script, A.DEFAULT_DOS_DISK, tuple(extra))
+                shutil.copyfile(A.acc_dsk(name), d)
         except Exception as e:
             print(f"    {name}: build failed ({e!s:.60})")
             broken.append(name)
             continue
-        dsk = A.acc_dsk(name)
-        td = tempfile.mkdtemp(dir=probe_tmp.ROOT)
-        d = os.path.join(td, "d.dsk")
-        shutil.copyfile(dsk, d)
         tcl = os.path.join(td, "s.tcl")
         open(tcl, "w").write("set throttle off\n" + bp_tcl(found, bdos, log, name) + "after time 50 exit\n")
         subprocess.run(omsx_preflight.guarded(["openmsx", "-machine", MACHINE, "-diska", d, "-command",

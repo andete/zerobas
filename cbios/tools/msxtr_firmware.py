@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""The turbo R staging machine's firmware image, as the turbo R's hardware has it: one ROM chip of 8 KB blocks.
+"""C-BIOS's turbo R firmware image, as the turbo R's hardware has it: one ROM chip of 8 KB blocks.
 
     python3 tools/msxtr_firmware.py MAIN.rom SUB.rom OUT.rom
 

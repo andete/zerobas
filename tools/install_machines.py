@@ -45,15 +45,16 @@ LOGO_ROM = os.path.join(BUILD, "cbios_logo_msx1_basic.rom")
 SUB_ROM = os.path.join(BUILD, "sub.rom")
 DISK_ROM = os.path.join(BUILD, "disk.rom")
 CBIOS_BIN = os.path.join(ROOT, "cbios", "derived", "bin")
-KANJI_ROM = os.path.join(CBIOS_BIN, "kanji16.rom")
-MSXTR_ROM = os.path.join(CBIOS_BIN, "msxtr_firmware.rom")          # tools/msxtr_firmware.py
+KANJI_ROM = os.path.join(CBIOS_BIN, "cbios_kanji.rom")
+MSXTR_ROM = os.path.join(CBIOS_BIN, "cbios_msxtr_jp.rom")          # cbios/tools/msxtr_firmware.py
 
 # C-BIOS's main ROMs: (generation, region) -> openMSX's bundled config for it
 STAGING = [(g, r) for g in ("MSX1", "MSX2", "MSX2+") for r in ("", "EU", "JP", "BR")]
 # the ROM files the staging machines need from cbios/derived/bin (`make machines` builds them)
 CBIOS_ROMS = ([f"cbios_main_{g.lower()}{'_' + r.lower() if r else ''}.rom" for g, r in STAGING]
               + ["cbios_logo_msx1.rom", "cbios_logo_msx2.rom", "cbios_logo_msx2+.rom", "cbios_sub.rom",
-                 "cbios_music.rom", "cbios_music_msxtr.rom", "cbios_main_msxtr_jp.rom", "cbios_sub_msxtr.rom"])
+                 "cbios_music.rom", "cbios_music_msxtr.rom", "cbios_main_msxtr_jp.rom", "cbios_sub_msxtr.rom",
+                 "cbios_kanji.rom", "cbios_msxtr_jp.rom"])
 
 
 def staging_name(gen: str, region: str, disk: bool) -> str:
@@ -180,7 +181,7 @@ def staging(bundled: str, gen: str, region: str) -> tuple[str, str, int]:
 
 
 def kanji(xml: str, levels: int) -> str:
-    """a Japanese machine with our kanji font (tools/kanji_font.py): JIS level 1 at ports $D8-$D9, level 2 at $DA-$DB. The
+    """a Japanese machine with our kanji font (cbios/tools/kanji_font.py): JIS level 1 at ports $D8-$D9, level 2 at $DA-$DB. The
     HB-F900 has the first only, the MSX2+ and turbo R references both. How level 2 is reached is as on the FS-A1WSX"""
     dev = f"""    <Kanji id="Kanji ROM">
       <rom>

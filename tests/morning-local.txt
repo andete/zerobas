@@ -29,7 +29,7 @@ seqwmode-acceptance      # MSX-DOS sequential write on the test disk
 ctlout-acceptance        # MSX-DOS console output control keys
 dosdrvbx-acceptance      # MSX-DOS drive letters on a one-drive machine
 allocorder-acceptance    # MSX-DOS cluster allocation on the test disk
-nobasic-all-acceptance   # disk ROM on all 12 C-BIOS configs, about 15 minutes
+nobasic-all-acceptance   # disk ROM on all 13 C-BIOS configs, about 5 minutes
 #
 # Audio, input and timing suites
 perf-pin-check           # the zerobas timing pins hold on this Mac's openMSX; another openMSX build moves them

@@ -11,7 +11,7 @@
          firmware image). See the hang first.
       2. The copy at start-up, before the first switch; where each ROM goes is a fact of the hardware. The 64 KB refuse writes in this mode.
       3. Which mapper segments that takes from programs, against the FS-A1GT; then msxtr-acceptance and the three games again.
-      ✅ DONE 2026-12-23. The staging machine has the turbo R's memory chip and one firmware image (`tools/msxtr_firmware.py`); on it the
+      ✅ DONE 2026-12-23. The staging machine has the turbo R's memory chip and one firmware image (`cbios/tools/msxtr_firmware.py`); on it the
         start-up hung as expected, with $FF in the place of the main ROM. `dram_copy` in `cbios/src/turbor.asm` copies slot 0-0's pages
         0 and 1 and slot 3-1's to the last four 16 KB segments, right after the RAM is found and before a cartridge can pick the mode.
         The machine starts, `make msxtr-acceptance` and `make msx2stage-acceptance` pass on it, and Fray, Illusion City and Seed of

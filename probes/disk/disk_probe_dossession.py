@@ -11,7 +11,8 @@ Both machines boot a private copy of the reference DOS disk (test.dsk: MSX-DOS 1
 text file added (HELLO.TXT), answer the date prompt, then type each step of SESSION and snapshot after it: the
 text screen (the current mode's name table) and the cursor. After the session the disk image the machine wrote is
 read back -- the root directory (name, extension, attribute, size, date and time) and every file's bytes -- and compared too.
-Neither machine has a clock, so the stamps are deterministic (until 2026-11-25 this row left them out).
+The CF-3300 has no clock, so its stamps are the default date. A host with a clock chip (MSX2 and newer) shows and stamps
+the day of the run instead; a_clock_day() checks that it is that day, and all the rest is compared as it is.
 
 Clean-room: typed keys in; work-area RAM, VRAM and the disk image the machine wrote out. Microsoft's DOS files run
 as they are; nothing of theirs is read.
@@ -19,6 +20,7 @@ Each snapshot is a row: `ROW <step> SAME|DIVERGES`, the two screens printed unde
 Exit 0 all agree; 1 a divergence; 2 no reading / no DOS disk.
 usage: disk_probe_dossession.py [DOSDISK]
 """
+import datetime
 import hashlib
 import re
 import os
@@ -120,6 +122,24 @@ VALUE_ROWS = ("basicmem",)
 UNSCORED = ("basic",)
 
 
+def has_clock(machine):
+    return "MSX2" in machine or "MSXTR" in machine
+
+
+def a_clock_day(lines, screens, listing):
+    """A clock machine's reading with the day of its run put back to the CF-3300's default, 1984-01-01 at 00:00. Any
+    other date stays and diverges. The script writes the day itself, so a stored reading is judged by its own day."""
+    first = datetime.date.fromtimestamp(int(next(ln.split()[1] for ln in lines if ln.startswith("host "))))
+    days = [first, first + datetime.timedelta(1)]           # the run may pass midnight
+    shown = {f"Current date is {d:%a %Y-%m-%d}" for d in days}
+    words = {f"{(d.year - 1980) << 9 | d.month << 5 | d.day:04X}" for d in days}
+    screens = {tag: (w, ["Current date is Sun 1984-01-01" + r[30:] if r[:30] in shown else r for r in rows])
+               for tag, (w, rows) in screens.items()}
+    listing = [re.sub(r"date=\w+ time=\w+", "date=0821 time=0000", e) if e.split(" date=")[1][:4] in words else e
+               for e in listing]
+    return screens, listing
+
+
 def tcl(out):
     """The session as a chain of Tcl callbacks: type a step's line, then poll every 0.25 s until the machine is
     back at the prompt -- the cursor at column 3 of a row reading `A>`, and the screen unchanged for 1 s -- then
@@ -168,7 +188,7 @@ def tcl(out):
 
 def disk_listing(img):
     """The root directory (name.ext, attribute, size) and each file's sha1, from the image the machine wrote.
-    And each entry's date and time words (+24 / +22): neither machine has a clock, so they are deterministic --
+    And each entry's date and time words (+24 / +22), deterministic on a machine without a clock --
     the default 1984-01-01, the date the session sets, or the source's (D-COPYDATE: a copy keeps it) -- and the DIR
     screen must not be the only witness of them (added 2026-11-25; until then this row left them out)."""
     bps = struct.unpack_from("<H", img, 11)[0]
@@ -233,7 +253,9 @@ def run(machine):
     if os.path.exists(out):
         os.unlink(out)
     script = probe_tmp.tmp(f"dossession_{machine}.tcl")
-    open(script, "w").write(tcl(out))
+    # openMSX's Tcl has no `clock`: the new file's own time says which day the run is
+    day = f'set f [open {{{out}}} a]; puts $f "host [file mtime {{{out}}}]"; close $f\n' if has_clock(machine) else ""
+    open(script, "w").write(day + tcl(out))
     cmd = [OMSX, "-machine", machine, "-diska", dsk, "-command",
            "set renderer none; set sound_driver null", "-script", script]
 
@@ -283,6 +305,8 @@ def main():
     for side, m in MACHINES:
         lines, listing = run(m)
         got[side] = (render(lines), listing)
+        if has_clock(m):
+            got[side] = a_clock_day(lines, *got[side])
     bad, blind = [], []
     for tag, typed, _ in SESSION:
         cf, zb = got["CF"][0].get(tag), got["ZB"][0].get(tag)
