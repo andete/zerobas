@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (165)
+## Open (164)
 
 ### TIER 1 (13)
 
@@ -36,9 +36,8 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 
 - [ ] **D-DOSSHAREISR — Could zerobas-dos use the disk ROM's $0038 handler instead of its own?** -> [D-DOSSHAREISR](todo/open/D-DOSSHAREISR.md) <!-- item:open/D-DOSSHAREISR -->
 
-### TIER 4 (10)
+### TIER 4 (9)
 
-- [ ] **D-KANJIFONT — A kanji font ROM of our own, built from a public-domain font** -> [D-KANJIFONT](todo/open/D-KANJIFONT.md) <!-- item:open/D-KANJIFONT -->
 - [ ] **D-STRTOP — A string's text lies one byte lower than on the VG-8020** -> [D-STRTOP](todo/open/D-STRTOP.md) <!-- item:open/D-STRTOP -->
 - [ ] **Compare RAM usage against the reference, cell by cell, over the whole RAM map** -> [X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE](todo/open/X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE.md) <!-- item:open/X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE -->
 - [ ] **D-BOOTCELLS — After power-on, FRETOP and about 20 more system cells differ from the VG-8020's** -> [D-BOOTCELLS](todo/open/D-BOOTCELLS.md) <!-- item:open/D-BOOTCELLS -->
@@ -203,8 +202,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (263)
+## Done (264)
 
+- [x] **D-KANJIFONT — A kanji font ROM of our own, built from a public-domain font** -> [D-KANJIFONT](todo/done/D-KANJIFONT.md) <!-- item:done/D-KANJIFONT -->
 - [x] **D-SDFSCR — SDFSCR is a stub in C-BIOS's sub ROM: MSX-DOS on MSX2 / MSX2+ starts in SCREEN 1** -> [D-SDFSCR](todo/done/D-SDFSCR.md) <!-- item:done/D-SDFSCR -->
 - [x] **D-LOOPPROF — Where a plain statement's time goes: five measured levers** -> [D-LOOPPROF](todo/done/D-LOOPPROF.md) <!-- item:done/D-LOOPPROF -->
 - [x] **D-NEXTCREATE — A failing NEXT I (no FOR) creates the variable I on the VG-8020, not on zerobas** -> [D-NEXTCREATE](todo/done/D-NEXTCREATE.md) <!-- item:done/D-NEXTCREATE -->

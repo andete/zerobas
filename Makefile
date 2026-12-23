@@ -647,8 +647,14 @@ CBIOS_ROMS := $(addprefix cbios/derived/bin/,$(shell python3 -c "import sys; sys
 $(BUILD)/cbios-roms.stamp: $(CBIOS_SRC) | $(BUILD)
 	$(MAKE) -C cbios PASMO="$(PASMO)" $(CBIOS_ROMS:cbios/%=%)
 	@touch $@
+# the 16x16 kanji font of the Japanese MSX2, MSX2+ and turbo R machines (cbios/src/kanji16-license.txt)
+KANJI_ROM := cbios/derived/bin/kanji16.rom
+$(KANJI_ROM): cbios/src/kanji16.hex tools/kanji_font.py
+	@mkdir -p $(@D)
+	python3 tools/kanji_font.py --selftest
+	python3 tools/kanji_font.py build $@
 machines: $(BUILD)/machines.stamp
-$(BUILD)/machines.stamp: $(MAIN_ROM) $(DISK_ROM) $(SUB_ROM) $(BUILD)/cbios-roms.stamp tools/install_machines.py \
+$(BUILD)/machines.stamp: $(MAIN_ROM) $(DISK_ROM) $(SUB_ROM) $(BUILD)/cbios-roms.stamp $(KANJI_ROM) tools/install_machines.py \
                          tools/openmsx_paths.py
 	python3 tools/install_machines.py
 	@touch $@

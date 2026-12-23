@@ -45,6 +45,7 @@ LOGO_ROM = os.path.join(BUILD, "cbios_logo_msx1_basic.rom")
 SUB_ROM = os.path.join(BUILD, "sub.rom")
 DISK_ROM = os.path.join(BUILD, "disk.rom")
 CBIOS_BIN = os.path.join(ROOT, "cbios", "derived", "bin")
+KANJI_ROM = os.path.join(CBIOS_BIN, "kanji16.rom")
 
 # C-BIOS's main ROMs: (generation, region) -> openMSX's bundled config for it
 STAGING = [(g, r) for g in ("MSX1", "MSX2", "MSX2+") for r in ("", "EU", "JP", "BR")]
@@ -177,6 +178,24 @@ def staging(bundled: str, gen: str, region: str) -> tuple[str, str, int]:
     return bare, with_disk, sub
 
 
+def kanji(xml: str, levels: int) -> str:
+    """a Japanese machine with our kanji font (tools/kanji_font.py): JIS level 1 at ports $D8-$D9, level 2 at $DA-$DB. The
+    HB-F900 has the first only, the MSX2+ and turbo R references both"""
+    dev = f"""    <Kanji id="Kanji ROM">
+      <rom>
+        <filename>{KANJI_ROM}</filename>
+        <window base="0x0" size="0x{levels * 0x20000:X}"/>
+      </rom>
+      <io base="0xD8" num="2" type="O"/>
+      <io base="0xD9" num="1" type="I"/>
+""" + ("""      <io base="0xDA" num="2" type="O"/>
+      <io base="0xDB" num="1" type="I"/>
+""" if levels == 2 else "") + "    </Kanji>\n\n  </devices>"
+    if xml.count("  </devices>") != 1 or "<Kanji" in xml:
+        raise SystemExit("install_machines: a Japanese staging machine with no place for the kanji font, or with one already")
+    return xml.replace("  </devices>", dev)
+
+
 def turbor(xml: str) -> str:
     """a turbo R from the MSX2+ JP staging machine (openMSX bundles no C-BIOS turbo R): the S1990 with the R800, its
     timer, the pause port and the PCM added; no cassette port; the reset port's bits not inverted. The hardware
@@ -290,6 +309,8 @@ def main() -> int:
     for gen, region in STAGING:
         bare, with_disk, sub = staging(os.path.join(share_machines, bundled_name(gen, region) + ".xml"),
                                        gen, region)
+        if region == "JP" and gen != "MSX1":
+            bare, with_disk = (kanji(x, 1 if gen == "MSX2" else 2) for x in (bare, with_disk))
         out[staging_name(gen, region, False)] = bare
         out[staging_name(gen, region, True)] = with_disk
         notes[staging_name(gen, region, True)] = f"disk in 3-{sub}"
@@ -304,7 +325,7 @@ def main() -> int:
             ap.error(f"unknown machine(s): {', '.join(sorted(unknown))}")
         out = {k: v for k, v in out.items() if k in only}
 
-    need = [p for p in (MAIN_ROM, LOGO_ROM, sub_rom, DISK_ROM) if not os.path.isfile(p)]
+    need = [p for p in (MAIN_ROM, LOGO_ROM, sub_rom, DISK_ROM, KANJI_ROM) if not os.path.isfile(p)]
     need += [os.path.join(CBIOS_BIN, f) for f in CBIOS_ROMS if not os.path.isfile(os.path.join(CBIOS_BIN, f))]
     if need and not a.dry_run:
         sys.exit("install_machines: not built (make machines builds them): " + ", ".join(need))

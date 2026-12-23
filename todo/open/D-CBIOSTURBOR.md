@@ -29,8 +29,7 @@
       ✅ PART 4 DONE 2026-12-22, found with three turbo R games: the machine has the slots of the real ones (main ROM 0-0, MSX-MUSIC
         0-2, RAM 3-0, sub-ROM 3-1, disk ROM 3-2); RDSLT and WRSLT reach page 0 of 0-1, 0-2 and 0-3 (C-BIOS did not start with
         slot 0 expanded); a disk starts on the Z80. Fray's first screens are then the FS-A1GT's, and Seed of Dragon plays.
-        Illusion City runs to its sound menu, but shows blocks for letters: the machine has no kanji font ROM, and the repo has
-        no font to put there.
+        Illusion City runs to its menu; its letters are there since D-KANJIFONT (2026-12-23).
       ✅ PART 5 2026-12-22: xwv read byte by byte. The start-up now writes the main ROM's slot, $80, to $FFF7, as the FS-A1GT does; the
         rest of xwv is power-on cells and the tick a case falls on.
       ✅ PART 6 DONE 2026-12-22: the 24 probes with bytes wrong only on the turbo R row, read one by one. None shows a fault of this

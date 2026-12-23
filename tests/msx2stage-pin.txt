@@ -237,9 +237,9 @@ xsubini msx2jp SAME
 xsubini msx2p SAME
 xsubini msxtr SAME
 xsubknj msx2eu DIFFERS:13
-xsubknj msx2jp DIFFERS:976
-xsubknj msx2p DIFFERS:971
-xsubknj msxtr DIFFERS:969
+xsubknj msx2jp DIFFERS:473
+xsubknj msx2p DIFFERS:642
+xsubknj msxtr DIFFERS:639
 xsubkyk msx2eu SAME
 xsubkyk msx2jp DIFFERS:84
 xsubkyk msx2p DIFFERS:84
