@@ -50,7 +50,7 @@ p0_gb_illegal equ 044BFH   ; main's gb_illegal
 p0_eval_addr equ 06504H   ; main's eval_addr
 p0_ztrap_entry equ 05B74H   ; main's ztrap_entry
 p0_skip_comma equ 04147H   ; main's skip_comma
-p0_ex_key_stmt equ 0715BH   ; main's ex_key_stmt
+p0_ex_key_stmt equ 07132H   ; main's ex_key_stmt
 p0_stmt_error equ 04284H   ; main's stmt_error
 p0_raise_error equ 04293H   ; main's raise_error
 p0_pdf_badname equ 02BB4H   ; main's pdf_badname
@@ -61,7 +61,7 @@ p0_loc_missing equ 061B6H   ; main's loc_missing
 p0_maxf_set equ 03F91H   ; main's maxf_set
 p0_clr_wipe equ 05366H   ; main's clr_wipe
 p0_end_line_end equ 0703DH   ; main's end_line_end
-p0_disk_error equ 07444H   ; main's disk_error
+p0_disk_error equ 07448H   ; main's disk_error
 p0_load_error equ 066D6H   ; main's load_error
 p0_dev_lpt equ 07395H   ; main's dev_lpt
 p0_dev_crt equ 06D0FH   ; main's dev_crt
@@ -119,9 +119,9 @@ p0_key_op equ 05A79H   ; main's key_op
 p0_cas_ascii_load equ 06782H   ; main's cas_ascii_load
 p0_load_commit_prog equ 0676EH   ; main's load_commit_prog
 p0_dpl_oom equ 06849H   ; main's dpl_oom
-p0_exa_loop equ 0764DH   ; main's exa_loop
+p0_exa_loop equ 07651H   ; main's exa_loop
 p0_le_call_op equ 06E84H   ; main's le_call_op
-p0_print_string equ 0451DH   ; main's print_string
+p0_print_string equ 04517H   ; main's print_string
 p0_list_num equ 06228H   ; main's list_num
-p0_print_in_hl equ 075CAH   ; main's print_in_hl
+p0_print_in_hl equ 075CEH   ; main's print_in_hl
 p0_rn_undefined equ 001B3H   ; main's rn_undefined

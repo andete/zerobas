@@ -1274,6 +1274,7 @@ search_roms_check:
 
                 ; Initialize the ROM and set up the related system variables.
 search_roms_init:
+        IF NOT DEFINED MERGED_BASIC
                 ; Output a message to show that a ROM is found.
                 push    hl
                 push    af
@@ -1304,6 +1305,7 @@ search_roms_init_skip:
 
                 pop     af
                 pop     hl
+        ENDIF
 
                 ; Read the initialization address and initialize the ROM.
                 inc     hl
@@ -3834,11 +3836,11 @@ str_proginfo:
 str_proginfo_length:    equ     $ - str_proginfo
         ENDIF
 
+        IF NOT DEFINED MERGED_BASIC
 str_slot:
                 ;       [01234567890123456789012345678]
                 db      "Init ROM in slot: ",$00
 
-        IF NOT DEFINED MERGED_BASIC
 str_basic:
                 ;       [01234567890123456789012345678]
                 db      "Cannot execute a BASIC ROM.",$0D,$0A,$00
@@ -3855,7 +3857,8 @@ str_memory_err:
 
 
 ; With a merged BASIC the boot scan starts BASIC first and its INIT never returns,
-; so the "cannot execute a BASIC ROM" and "no cartridge" messages never print: their
+; so the "cannot execute a BASIC ROM" and "no cartridge" messages never print, and
+; BASIC scans the other slots without the "Init ROM" message (search_roms_lp): their
 ; labels alias another string and the text is left out.
         IF DEFINED MERGED_BASIC
 str_basic:      equ     str_error_prompt

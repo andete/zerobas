@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (158)
+## Open (159)
 
 ### TIER 1 (14)
 
@@ -52,8 +52,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-FILECELLS — Disk BASIC's file statements keep their per-call state in other cells than both references** -> [D-FILECELLS](todo/open/D-FILECELLS.md) <!-- item:open/D-FILECELLS -->
 - [ ] **D-FMTSS — A two-sided FORMAT on a single-sided image: the CF-3300 says "Disk error", ours "Format complete"** -> [D-FMTSS](todo/open/D-FMTSS.md) <!-- item:open/D-FMTSS -->
 
-### TIER 5 (5)
+### TIER 5 (6)
 
+- [ ] **D-CBIOSVIDEO — Split C-BIOS's video.asm into a main-ROM, a sub-ROM and a small shared file** -> [D-CBIOSVIDEO](todo/open/D-CBIOSVIDEO.md) <!-- item:open/D-CBIOSVIDEO -->
 - [ ] **D-PCMRECRATE — At what rate does a real turbo R's PCMREC sample?** -> [D-PCMRECRATE](todo/open/D-PCMRECRATE.md) <!-- item:open/D-PCMRECRATE -->
 - [ ] **LOAD has cells of its own and the reference's loop is per sector; the built slice is the wrong shape** -> [X-STEP-9-RE-OPENED-WITH-AN](todo/open/X-STEP-9-RE-OPENED-WITH-AN.md) <!-- item:open/X-STEP-9-RE-OPENED-WITH-AN -->
 - [ ] **D-ASCTAPESPD — An ASCII BASIC tape's load (RUN"CAS:") and SAVE ,A against the VG-8020's speed** -> [D-ASCTAPESPD](todo/open/D-ASCTAPESPD.md) <!-- item:open/D-ASCTAPESPD -->

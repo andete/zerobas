@@ -32,6 +32,9 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PASMO = os.environ.get("PASMO", "pasmo")
 PASMOFLAGS = os.environ.get("PASMOFLAGS", "").split()
 BASE, END = 0x4000, 0x8000
+# C-BIOS without a BASIC. The routines used from it are at the same address in its four MSX1 variants.
+IMAGE = "cbios/derived/bin/cbios_main_msx1_eu.rom"
+IMAGE_LST = "cbios/derived/lst/cbios_main_msx1_eu.lst"
 IND = " " * 16
 
 TOPS = {"m": ("cbios/src/main_msx1_eu_basic.asm", "build/zerobas-main-eu.sym"),
@@ -228,6 +231,7 @@ class Loader:
             if m:
                 self.tenant[m[2]] = m[1]
         self.todo, self.done, self.left, self.consts = [], {}, set(), {}
+        self.bios = symbols(IMAGE_LST)
 
     def ends(self, body):
         """Does nothing run on into what follows? `db $11` after code hides the next two bytes: it does."""
@@ -301,8 +305,8 @@ class Loader:
         other = self.rom["s" if k == "m" else "m"]
         if x in other.body:
             return self.want(k, x)
-        if x in self.rom["m"].sym:                  # a BIOS entry
-            self.consts[x] = "$%04X" % self.rom["m"].sym[x]
+        if x in self.bios:                          # C-BIOS, as built without a BASIC
+            self.consts[x] = "$%04X" % self.bios[x]
             return x
         fail(f"unknown name {x}")
 
@@ -577,8 +581,7 @@ def place(body, fixed, asm, stay):
 
 def main():
     os.chdir(REPO)
-    image = "cbios/derived/bin/cbios_main_msx1_eu.rom"
-    for need in (TOPS["m"][1], TOPS["s"][1], image):
+    for need in (TOPS["m"][1], TOPS["s"][1], IMAGE, IMAGE_LST):
         if not os.path.exists(need):
             fail(f"{need} is missing: `make machines` first")
     job = Loader()
@@ -610,7 +613,7 @@ def main():
     if rom[0x1C] < 0x90:
         fail(f"$401C holds ${rom[0x1C]:02X}: a disk checks that byte and wants $90 or more (evidence/byte401c.out)")
     open("build/loader.rom", "wb").write(rom)
-    open("build/loader-c-bios.rom", "wb").write(open(image, "rb").read()[:BASE] + rom)
+    open("build/loader-c-bios.rom", "wb").write(open(IMAGE, "rb").read()[:BASE] + rom)
     count = collections.Counter(k for k, _ in job.done)
     free = END - BASE - size + lost
     print(f"loader_rom: {END - BASE - free} bytes, {free} free ({count['m']} routines of the main ROM, {count['s']} of "

@@ -1,44 +1,48 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; initext.asm -- documentation of the extension-ROM boot scan. This file holds no
-; code: init_ext_roms and rdslt_scan are in basic/island-font.asm. It records why
-; zerobas's own INIT has to initialise the extension ROMs (e.g. zerobas-disk)
-; itself, before entering the REPL.
+; initext.asm -- the extension ROMs at boot, and where to find them later.
 ;
-; On the combined machine, C-BIOS's boot scan reaches zerobas-BASIC (slot 0,
-; page 1) before the disk ROM (slot 3-1). zerobas's INIT enters the REPL and never
-; returns, so C-BIOS never scans the remaining slots and the disk ROM's INIT
-; (which installs its DSKIO/PHYD hooks and the SYSTEM/BDOS vector) never runs.
-; (Observed in openMSX: after boot the disk hooks + $F37D are still at C-BIOS
-; defaults; see disk/TODO.md.) So zerobas's INIT performs the rest of the scan
-; itself, without modifying C-BIOS: for every primary slot after its own, and
-; every expanded subslot, it looks for the standard "AB" cartridge header at
-; $4000 and CALSLTs the INIT entry (the word at $4002), as the BIOS boot scan
-; would. A standard extension/disk INIT installs its hooks and RETs.
+; C-BIOS's boot scan comes to this BASIC (slot 0, page 1) before the cartridges and the disk ROM, and `init` never
+; returns to it. So `init` goes on with the same scan, C-BIOS's search_roms_lp, from slot 1: every `AB` header at
+; $4000 and $8000 has its INIT called and its other words marked in SLTATR ($FCC9), the published table, as on the
+; VG-8020 and the CF-3300 (probes/basic/basic_probe_basicrom.py). CALL (basic/format.asm) and a cartridge with a BASIC
+; program (basic/basicrom.asm) are found in that table.
 ;
-; Scanning only primaries after our own matches the BIOS scan order: slots before
-; us were already initialised by C-BIOS, and our own non-returning INIT is never
-; re-entered (which would recurse / hang). Limitation (own-design; see
-; PROVENANCE.md): an extension ROM sharing zerobas's own (expanded) primary in a
-; different subslot is not reached; not the case for the slot-3-1 disk reference,
-; where zerobas is the slot-0 primary.
+; An extension ROM in another subslot of slot 0 is not reached: C-BIOS has been there already, or this is slot 0-0.
 ;
-; SOURCES (allowed): RDSLT $000C, CALSLT $001C -- MSX2 Technical Handbook / MSX
-; Assembly Page BIOS call list. EXPTBL $FCC1 (expanded-slot flags) -- MSX2 TH work
-; area / C-BIOS. Port $A8 primary-slot-select (page-1 field = bits 3-2) and the
-; slot-id byte format (bit7 expanded / bits3-2 secondary / bits1-0 primary) --
-; MSX2 TH slot architecture. "AB" header + INIT word at $4002 -- MSX2 TH cartridge
-; ROM format (the same header zerobas itself carries).
+; SOURCES: the header and SLTATR ($FCC9: a byte for each page of each slot; bit 7 TEXT, 6 DEVICE, 5 STATEMENT),
+; EXPTBL ($FCC1) and the slot-id byte -- MSX2 Technical Handbook. Own code. See basic/PROVENANCE.md.
 
-; init_ext_roms: run the remaining boot-scan INITs. Called from `init` just
-; before `repl`. Clobbers AF/BC/DE/HL/IX/IY (pre-REPL, nothing live).
-; init_ext_roms + rdslt_scan are in basic/island-font.asm, beside try_init_slot.
-; `call init_ext_roms` is in basic/interp.asm, `call rdslt_scan` in
-; basic/subrom-boot.asm.
-
-; The sub-ROM discovery recorder (try_sub_slot) is in basic/subrom-boot.asm;
-; init_ext_roms calls it after each try_init_slot, and the cold start clears
-; SUBSLOT_OK. The dispatch helper and absence path (subrom_call /
-; subrom_absent_error) are in basic/subromcall.asm. See docs/spec-basic-subrom.md
-; (WAVE-1 AMENDMENT).
+; --- slt_slot: HL = an entry of SLTATR -> its slot and page ------------------
+; out: A = the slot id (NZ: slot 0 has no entry), H = the page's high byte. Clobbers BC, DE.
+slt_slot:
+                ld      a,l
+                sub     low SLTATR          ; 00ppssPP: slot, subslot, page
+                ld      b,a
+                rrca
+                rrca
+                ld      c,a                 ; PP00ppss
+                and     $03
+                add     a,a
+                add     a,a
+                ld      e,a                 ; 0000ss00
+                ld      a,b
+                rlca
+                rlca
+                rlca
+                rlca
+                and     $03                 ; pp
+                ld      hl,EXPTBL
+                add     a,l                 ; (EXPTBL + 3 is in the same 256 bytes)
+                ld      l,a
+                sub     low EXPTBL
+                or      (hl)                ; bit 7: an expanded slot
+                or      e
+                ld      e,a
+                ld      a,c
+                and     $C0
+                ld      h,a
+                ld      a,e
+                or      a
+                ret

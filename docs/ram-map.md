@@ -33,7 +33,7 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 30 declared addresses in this project's own workspace `$E000..$F37F` (29 with a machine-readable width), plus **429** in the MSX standard work area at or above `$F380`.
+* **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **428** in the MSX standard work area at or above `$F380`.
 * **disk** — 118 declared addresses in this project's own workspace `$E000..$F37F` (113 with a machine-readable width), plus **95** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
@@ -48,10 +48,6 @@ second one is the question a per-component map cannot answer.
 | `$ED95` | 512 B | `basic` | `FAT_DBUF/FSECTOR_BUF` | DISK-ONLY: file data / read sector buffer ($ED95..$EF94; the CF-3300's) |  |
 | `$ED95` | 512 B | `disk` | `BD_DAY/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF` | DISK-ONLY: file data / read sector buffer ($ED95..$EF94; the CF-3300's) |  |
 | `$ED96` | 1 B | `disk` | `BD_MON` | the month (1 B) -- MUST follow BD_DAY: | `basic` FAT_DBUF/FSECTOR_BUF |
-| `$EF95` | 1 B | `basic` | `SCAN_PRIM` | BOOT-ONLY: primary slot currently being scanned (1) |  |
-| `$EF96` | 1 B | `basic` | `SCAN_SLOT` | BOOT-ONLY: candidate slot id for RDSLT/CALSLT (1) |  |
-| `$EF97` | 2 B | `basic` | `SCAN_INIT` | BOOT-ONLY: candidate ROM's INIT entry address (2) |  |
-| `$EF99` | 2 B | `basic` | `SCAN_IY` | BOOT-ONLY: CALSLT slot word: high byte = slot (IYh) (2) |  |
 | `$EF9B` |  | `basic` | `DISK_FCB/DISK_FCB_DRV` | +0: drive code (0=default,1=A,2=B); read only by the FCB header stamp |  |
 | `$EF9B` | 1 B | `disk` | `DK_FCB_DRV` | DISK_FCB+0 (basic/sysvars.inc DISK_FCB_DRV) (1 B) |  |
 | `$EF9C` | 11 B | `basic` | `DISK_FCB_NAME` | DISK-ONLY: +1..+11: 8.3 name field (11 bytes) |  |
@@ -262,9 +258,8 @@ extents the standard already fixes would be noise, not rigour.
 | `$F41C` |  | `basic` | `CURLIN` | the published current line NUMBER, $FFFF in direct mode; |  |
 | `$F41C` |  | `disk` | `CURLIN` | PUBLISHED (MSX2 TH): the line being run, $FFFF in direct mode |  |
 | `$F41E` | 1 B | `basic` | `KBFMIN` | TOKBUF-1; a `:`, the byte before the direct-mode statement that SAVTXT names (1) |  |
-| `$F41F` |  | `basic` | `BROM_TEXT/TOKBUF` | 2 B: the cartridge's TEXT word (high 0 = none) |  |
-| `$F421` | 1 B | `basic` | `BROM_SLOT` | 1 B: its slot id |  |
-| `$F459` | 255 B | `disk` | `ED_LINE` | BUFIN builds the line here (in KBUF, idle under MSX-DOS), as the CF-3300 (evidence/AE_buftmpl_watch.out); 255 B max, to BUF $F55E |  |
+| `$F41F` | 318 B | `basic` | `TOKBUF` | crunch buffer = the reference's KBUF (318 B) |  |
+| `$F459` | 255 B | `disk` | `ED_LINE` | BUFIN builds the line here (in KBUF, idle under MSX-DOS), as the CF-3300 (evidence/AE_buftmpl_watch.out); 255 B max, to BUF $F55E | `basic` TOKBUF |
 | `$F55E` |  | `basic` | `LINEBUF/STRSCR` | ASCII input line = the reference's BUF (LINEMAX B) (1 B) |  |
 | `$F55E` |  | `disk` | `BD_LINE/BUF/LINEBUF/STRSCR` | ASCII input line = the reference's BUF (LINEMAX B) (1 B) |  |
 | `$F567` |  | `basic` | `FOR_CUR/GFX_DEXP/PU_FDESC` | [len][ptr] copy for a format that cannot move (3) |  |

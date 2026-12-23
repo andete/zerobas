@@ -20,6 +20,11 @@ TEXT = $8010 -- around a program tokenised by our own crunch
            target line), not a `$0E` number: GOSUB, GOTO, IF ... THEN, ON ... GOSUB.
            zerobas raised Syntax error on the first one. (RESTORE is NOT one: the
            VG-8020 answers a RESTORE pointer with Undefined line number.)
+  init     a cartridge at $8000 with INIT, STATEMENT and DEVICE words: its INIT runs (a byte
+           in RAM), and SLTATR, the published table, says which words it has.
+  call     two cartridges with a STATEMENT word, at $4000 in slot 1 and at $8000 in slot 2:
+           each `CALL name` goes to the one that knows it, whatever stands behind it on the
+           line runs, and a name nobody knows is a Syntax error.
 
 Prediction (2026-10-12, after the fix): both SAME on both builds.
 Clean room: our own images, typed BASIC, the screen.
@@ -96,13 +101,31 @@ def build(path, program, pointers=False):
     open(path, "wb").write(bytes(img))
 
 
+def rom_image(path, base, init=b"", first="", device=False):
+    """A cartridge at `base` with INIT code, and a STATEMENT handler for the names that begin with `first`."""
+    # CHPUT a `!`, then HL past the arguments. Any other name: CF = 1.
+    handler = (bytes([0x3A, 0x89, 0xFD, 0xFE, ord(first or "?"), 0x28, 0x02, 0x37, 0xC9, 0x3E, ord("!"), 0xCD, 0xA2, 0x00])
+               + bytes([0x7E, 0xB7, 0xC8, 0xFE, ord(":"), 0xC8, 0x23, 0x18, 0xF7]))
+    img = bytearray(b"\xff" * 0x4000)
+    img[0:16] = b"AB" + struct.pack("<HHHH", base + 0x10 if init else 0, base + 0x20 if first else 0,
+                                    base + 0x20 if device else 0, 0) + bytes(6)
+    img[0x10:0x10 + len(init)] = init
+    img[0x20:0x20 + len(handler)] = handler
+    open(path, "wb").write(bytes(img))
+    return f"insert {{{path}}} -romtype Normal{base:04X}"
+
+
 def run(machine, rom, typed):
+    slots = [rom] if isinstance(rom, str) else rom
     raw = omsx_repl.run_cases(machine, [("direct", typed)], batch=False, reset=("",),
-                              run_gap=8.0, prologue=(f"carta {{{rom}}}", "reset"))[0] or ""
+                              run_gap=8.0, prologue=(*(f"cart{c} {r}" for c, r in zip("ab", slots)), "reset"))[0] or ""
     flat = raw.replace("\n", "")
     rows = [flat[i:i + 40].strip() for i in range(0, len(flat), 40) if flat[i:i + 40].strip()]
     # the prompt is "ZB" on zerobas by design, "Ok" on the reference: not compared
-    return [r for r in rows if r not in ("Ok", "ZB") and not r.startswith("color")]
+    rows = [r for r in rows if r not in ("Ok", "ZB") and not r.startswith("color")]
+    if not isinstance(rom, str) and typed[0] in rows:       # these boot to the prompt: without the title
+        rows = rows[rows.index(typed[0]):]
+    return rows
 
 
 CASES = {
@@ -112,14 +135,28 @@ CASES = {
     # there, its jump-time conversion rewrites jumps only.
     "lptr": (LPTR, 5, []),
 }
+# SLTATR's entries of slots 1 and 2 (a disk ROM has its own, in slot 3)
+TABLE = 'FOR I=16 TO 47:P=PEEK(-823+I):PRINT MID$(STR$(I)+STR$(P)+" ",1,-8*(P>0));:NEXT'
+ROMS = {
+    "init": ([(0x8000, dict(init=bytes([0x21, 0x00, 0xC0, 0x36, 0x77, 0xC9]), first="H", device=True))],
+             ["PRINT PEEK(&HC000)", TABLE]),
+    "call": ([(0x4000, dict(first="H")), (0x8000, dict(first="Q"))],
+             ['CALL HELLO:PRINT "N"', 'CALL QQ(1,2):PRINT "M"', "_HI", "CALL ZZ", TABLE]),
+}
 
 
 def main() -> int:
     tmp = tempfile.mkdtemp(prefix="zb_basicrom_gate_")
     bad = 0
+    jobs = []
     for name, (prog, ptrs, typed) in CASES.items():
-        rom = os.path.join(tmp, f"{name}.rom")
-        build(rom, prog, ptrs)
+        path = os.path.join(tmp, f"{name}.rom")
+        build(path, prog, ptrs)
+        jobs.append((name, f"{{{path}}}", typed))
+    for name, (images, typed) in ROMS.items():
+        jobs.append((name, [rom_image(os.path.join(tmp, f"{name}{i}.rom"), base, **kw)
+                            for i, (base, kw) in enumerate(images)], typed))
+    for name, rom, typed in jobs:
         ref = run(REF, rom, typed)
         if not ref:
             print(f"{name:5s} INSTRUMENT FAULT: the VG-8020 gave no reading")

@@ -835,10 +835,6 @@ TOKBUFSZ        equ     576     ; the reach of one over-long pass (into BUFMIN/B
     IF TOKBUF + TOKBUFSZ > LINEBUF + 258
                 db      TOKBUF_OVERSHOOT_PASSES_THE_END_OF_BUF
     ENDIF
-; Boot-only scratch in TOKBUF, idle until the first typed line: the slot and TEXT word of a BASIC-program
-; cartridge, found by the slot scan and used once by brom_run (basic/basicrom.asm) before anything is crunched.
-BROM_TEXT       equ     TOKBUF          ; 2 B: the cartridge's TEXT word (high 0 = none)
-BROM_SLOT       equ     TOKBUF+2        ; 1 B: its slot id
 TOKMAX_BODY     equ     314     ; logical ceiling: a longer body is refused (ERR 25)
 ; --- the $E1C0..$E240 window: HISTORY, and what actually lives there --------
 ; The fixed variable table that was here is gone: numeric scalars live in the contiguous chain (program text ->
@@ -1565,14 +1561,6 @@ CONTLINE        equ     $F6BE   ; saved CURLINE for CONT (2)
 CONTPTR         equ     $F6C0   ; saved resume token pointer for CONT (2)
                                 ; the reference's OLDTXT
 CONTVALID       equ     $F736   ; 1 = a CONT resume point is valid (1)
-; Extension-ROM INIT scan scratch (initext.asm). Used once at INIT, under `di`,
-; dead afterwards. RDSLT clobbers AF/BC/DE, so the slot id and INIT address are
-; held here across reads rather than in registers.
-; Evidence: evidence/copyslow_buffers_plan.md.
-SCAN_PRIM       equ     $EF95   ; BOOT-ONLY: primary slot currently being scanned (1)
-SCAN_SLOT       equ     $EF96   ; BOOT-ONLY: candidate slot id for RDSLT/CALSLT (1)
-SCAN_INIT       equ     $EF97   ; BOOT-ONLY: candidate ROM's INIT entry address (2)
-SCAN_IY         equ     $EF99   ; BOOT-ONLY: CALSLT slot word: high byte = slot (IYh) (2)
 ; Disk filename scratch, built by parse_disk_fcb. The FAT12 engine (basic/fat.asm)
 ; takes the 11-byte 8.3 NAME field directly (8 name + 3 ext, space-padded, upper
 ; case); the +0 drive code is filled by the parser but ignored (single drive A).
@@ -1580,8 +1568,7 @@ SCAN_IY         equ     $EF99   ; BOOT-ONLY: CALSLT slot word: high byte = slot 
 DISK_FCB        equ     $EF9B   ; DISK-ONLY: scratch name block (12 bytes)
 DISK_FCB_DRV    equ     DISK_FCB        ; +0: drive code (0=default,1=A,2=B); read only by the FCB header stamp
 DISK_FCB_NAME   equ     DISK_FCB + 1    ; DISK-ONLY: +1..+11: 8.3 name field (11 bytes)
-; Disk-ROM slot id recorded by the INIT scan (initext.asm) when it inits an external
-; "AB" ROM, so the disk verbs can CALSLT the disk ROM's standard DSKIO ($4010)
+; The disk ROM's slot id, which its INIT records, so the disk verbs can CALSLT the disk ROM's standard DSKIO ($4010)
 ; across slots (basic/fat.asm dskio_calslt). Unambiguous because the machine has
 ; exactly one external AB ROM. DISKSLOT_OK nonzero = a slot was recorded. (PROVENANCE.md §disk-ROM slot capture)
 DISKSLOT        equ     $FB22   ; disk ROM slot id for CALSLT (1)
@@ -2592,7 +2579,7 @@ PLF_RA2         equ     $F839   ; ...and for its DIRECT caller's (combine_add/ (
                                 ; in a register: DE (and BC) stay live across the
                                 ; call for the combine_* callers (2)
 ; --- sub-ROM dispatch (subrom S2b, docs/spec-basic-subrom.md §3c/§3g) ---------
-; Recorded by init_ext_roms' page-0 CD scan; read by subrom_call at dispatch, on every
+; Recorded by try_sub_slot at the start; read by subrom_call at dispatch, on every
 ; tenant call, so they must survive a program load.
 ; SUB_PING ($F105, sub/equates.inc) is the injection-gate cell and is not referenced by
 ; main-ROM code; SUBSLOT/SUBSLOT_OK are the private dispatch path (decoupled from EXBRSA

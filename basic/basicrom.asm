@@ -16,46 +16,29 @@
 ; Clean-room: the header layout is the published cartridge format; the rest is
 ; black-box measurement. No reference ROM byte read. See basic/PROVENANCE.md.
 
-; --- try_text_slot: is the slot just scanned a page-2 TEXT cartridge? --------
-; Called first by try_init_slot (basic/island-font.asm) for every scanned slot,
-; expanded or not. in: A = the slot id. Records the first slot whose $8000
-; holds `AB` with a non-zero TEXT (BROM_SLOT / BROM_TEXT). init_ext_roms clears
-; BROM_TEXT+1 before the scan; a TEXT is always $8000.., so a high byte of 0 means
-; none. Preserves A.
-try_text_slot:
-                push    af
-                ld      (SCAN_SLOT),a
-                ld      a,(BROM_TEXT+1)
-                or      a
-                jr      nz,tts_done         ; the first one wins
-                ld      hl,$8000
-                call    rdslt_scan
-                cp      'A'
-                jr      nz,tts_done
-                inc     hl
-                call    rdslt_scan          ; (RDSLT preserves HL)
-                cp      'B'
-                jr      nz,tts_done
-                ld      l,8                 ; $8008: TEXT
-                call    rdslt_scan
-                ld      (BROM_TEXT),a       ; low byte (RDSLT leaves the byte in E too:
-                inc     hl                  ; nothing survives it but HL)
-                call    rdslt_scan
-                or      a                   ; high byte 0: no TEXT (or a bogus one)
-                jr      z,tts_done
-                ld      (BROM_TEXT+1),a
-                ld      a,(SCAN_SLOT)
-                ld      (BROM_SLOT),a
-tts_done:
-                pop     af
-                ret
+; --- brom_find: the slot of a cartridge with a BASIC program at $8000 ---------
+; The boot scan (C-BIOS's search_roms) marks it in SLTATR, the published table: a byte for each
+; page of each slot, bit 7 = a TEXT word. MS-BASIC's table is the same (measured:
+; probes/basic/basic_probe_basicrom.py). The table stays valid, so BASIC can start a second time: a disk ROM
+; does that when a program restarts it.
+; out: Z = none; NZ, A = the slot id. Clobbers BC, DE, HL.
+brom_find:
+                ld      hl,SLTATR + 2       ; page 2 of slot 0
+brf_lp:
+                bit     7,(hl)
+                jp      nz,slt_slot
+                ld      de,4
+                add     hl,de
+                ld      a,l
+                cp      low (SLTATR + 66)
+                jr      nz,brf_lp
+                ret                         ; Z
 
 ; --- brom_screen: the boot screen when a TEXT cartridge is present -----------
 ; out: Z = none (the caller shows its SCREEN 0 header); NZ = one is
 ; present and the screen is already SCREEN 1 at width 29, as on the VG-8020.
 brom_screen:
-                ld      a,(BROM_TEXT+1)
-                or      a
+                call    brom_find
                 ret     z
                 ld      a,29
                 ld      (LINL32),a
@@ -67,14 +50,12 @@ brom_screen:
 ; Returns at once without one; otherwise RUNs it. run_prog returns at END, and the
 ; boot goes on to the prompt as after AUTOEXEC.BAS.
 brom_run:
-                ld      a,(BROM_TEXT+1)
-                or      a
+                call    brom_find
                 ret     z
-                ld      a,(BROM_SLOT)
                 ld      h,$80
                 call    ENASLT              ; page 2 := the cartridge, for good
                 ei
-                ld      hl,(BROM_TEXT)
+                ld      hl,($8008)          ; its TEXT word
                 inc     hl
                 ld      (TXTTAB),hl         ; the program starts at TEXT + 1
                 ld      hl,$C000            ; as on the references (measured)

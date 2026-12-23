@@ -235,5 +235,9 @@
       ✅ **THE COLLECTION WITH A REAL DISK ROM, 2026-12-23**: of the same 55 disks about 40 reach the same place on MS-BASIC, the full BASIC and
         the small one. About 12 differ between MS-BASIC and the full BASIC already (D-REALDISKPROGS).
       ✅ The builder keeps one of two equal routines (39 bytes): 16,347 bytes, 37 free.
-      ➡️ **NEXT**: D-CARTSCAN, then the rest of D-REALDISKPROGS. The result so far goes to Joost, who decides whether step 1 is ready for C-BIOS.
+      ✅ **THE CARTRIDGE SCAN IS C-BIOS'S OWN (D-CARTSCAN)**: 16,195 bytes, 189 free. It uses two routines of C-BIOS's main ROM, at the same
+        address in its four MSX1 variants, so one small ROM fits all four.
+      🧭 **JOOST 2026-12-23**: "yes" to waiting with the C-BIOS decision until the cartridge bug and the disks that differ are done; and
+        only for the MSX1 variants for now. Before it is shown: run it on the general, BR and JP variants too (only EU so far).
+      ➡️ **NEXT**: the rest of D-REALDISKPROGS (12 disks), then the other three variants. Then the result goes to Joost, who decides whether step 1 is ready for C-BIOS.
         The prompt (step 2) is measured after that.

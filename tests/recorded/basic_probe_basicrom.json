@@ -19,6 +19,24 @@
     "result":[
      "  AB 0                                    Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    "
     ]
+   },
+   {
+    "cases":[
+     ["direct",["PRINT PEEK(&HC000)","FOR I=16 TO 47:P=PEEK(-823+I):PRINT MID$(STR$(I)+STR$(P)+\" \",1,-8*(P>0));:NEXT"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":["carta insert {<TMP:35bdadd307aeef0ec4d3c5010ae6e36df7bae5f77a725443e1abc0fce6fabe09>} -romtype Normal8000","reset"],"reset":[""],"run_gap":8.0,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  MSX BASIC version 1.0                   Copyright 1983 by Microsoft             28815 Bytes free                        Ok                                                                              PRINT PEEK(&HC000)                       119                                    Ok                                      FOR I=16 TO 47:P=PEEK(-823+I):PRINT M   ID$(STR$(I)+STR$(P)+\" \",1,-8*(P>0));:   NEXT                                     18 96                                  Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["CALL HELLO:PRINT \"N\"","CALL QQ(1,2):PRINT \"M\"","_HI","CALL ZZ","FOR I=16 TO 47:P=PEEK(-823+I):PRINT MID$(STR$(I)+STR$(P)+\" \",1,-8*(P>0));:NEXT"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":["carta insert {<TMP:26ac891ebaae654e6e763fa019ec828baace8d3ec6f4d707d59ee9a12fbb77a9>} -romtype Normal4000","cartb insert {<TMP:d2742b9f1ab323879e061a7e2ad8b2bc11bd4a90832932e2145a05c9c54812f7>} -romtype Normal8000","reset"],"reset":[""],"run_gap":8.0,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  MSX BASIC version 1.0                   Copyright 1983 by Microsoft             28815 Bytes free                        Ok                                                                              CALL HELLO:PRINT \"N\"                    !N                                      Ok                                      CALL QQ(1,2):PRINT \"M\"                  !M                                      Ok                                      _HI                                     !                                       Ok                                      CALL ZZ                                 Syntax error                            Ok                                      FOR I=16 TO 47:P=PEEK(-823+I):PRINT M   ID$(STR$(I)+STR$(P)+\" \",1,-8*(P>0));:   NEXT                                     17 32  34 32                           Ok                                                                              color  auto   goto   list   run       "
+    ]
    }
   ]
  }

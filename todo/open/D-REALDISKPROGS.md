@@ -14,3 +14,4 @@
           run loop takes the line behind the end byte (`over` in `make realdisk-acceptance`; 188 statement forms checked, 21 typed lines).
         - The restart in place of `Illegal function call in 20` is chance: a PC boot sector, whose 8086 bytes run as Z80 code. Nothing to fix.
         - `Syntax error in 32896` (2 disks) is MemMan's restart of Disk BASIC: D-CARTSCAN.
+        - With D-CARTSCAN built, 12 of the 55 disks still end differently on the full BASIC, the PC boot sector among them.

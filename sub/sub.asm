@@ -62,8 +62,7 @@ DISK_BUILD      equ     0   ; 1 only in disk.rom, where DSKIO is LOCAL
 ; `ZB` at $0000: zerobas's own marker. Not the MSX2 sub-ROM's `CD`, which a
 ; C-BIOS finds by scanning every subslot and takes first, so ours in a lower
 ; subslot would capture EXBRSA and break EXTROM. Not `AB` either (the BIOS would
-; run it as a cartridge). init_ext_roms RDSLT-checks $0000/$0001 for 'Z'/'B' to
-; discover and record our slot.
+; run it as a cartridge). try_sub_slot looks for it in slot 3-2.
 ; Evidence: evidence/subrom_arch_report.md.
                 db      "ZB"                    ; $0000: zerobas sub-ROM marker
                 dw      0                        ; $0002: INIT entry — none (passive
@@ -362,8 +361,8 @@ __MEAS_SUB_P0_END:
 ; ===========================================================================
 ; PAGE 1 — $4000-$7FFF
 ; ===========================================================================
-; $4000 deliberately holds a non-"AB" marker: try_init_slot RDSLT-checks $4000
-; for 'A'/'B' on every expanded secondary (including 3-2), and a passive sub-ROM
+; $4000 deliberately holds a non-"AB" marker: the boot scan looks at $4000
+; for "AB" in every expanded secondary (including 3-2), and a passive sub-ROM
 ; must not be picked up as a bootable cartridge. "S1" = sub-ROM page 1.
                 db      "S1"                    ; $4000: page-1 marker (NOT 'A','B')
                 dw      0                        ; $4002: reserved

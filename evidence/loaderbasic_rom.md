@@ -30,7 +30,8 @@ full BASIC. Until now its size was computed from routine lengths; this is an ass
 | with `FRE`, `ON STOP GOSUB` and `STOP ON` | 16,291 |
 | with what a real disk ROM needs for LOAD and RUN | 16,309 |
 | with what a real disk ROM needs for every disk statement | 16,361 |
-| now, with one of two equal routines kept | 16,347 |
+| with one of two equal routines kept | 16,347 |
+| now, with C-BIOS's own cartridge scan | 16,195 |
 | room at $4000 | 16,384 |
 
 The computed figure missed 778 B: start-up code, joints and the sprite size of `SCREEN`. The hand-written pieces and the direct calls

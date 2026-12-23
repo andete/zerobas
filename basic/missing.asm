@@ -444,11 +444,10 @@ lh_adopt:                                   ; HL = the statement cursor
 
 ; --- sub_first ---------------------------------------------------------------
 ; The key scan on (SCNCNT := 1), then record the sub-ROM in 3-2 before the boot
-; scan runs the cartridges' INITs (interp.asm calls it just before init_ext_roms).
+; scan runs the cartridges' INITs (interp.asm calls it just before that scan).
 ; A cartridge sits in slot 1 or 2, ahead of 3-2, and its INIT -- which a game never
 ; returns from -- would find SUBSLOT_OK 0, so BEEP and the key line of ERAFNK /
-; DSPFNK would do nothing. The sub-ROM is in expanded slot 3 on all target
-; machines; the scan still records one found elsewhere. No trampoline is installed:
+; DSPFNK would do nothing. The sub-ROM is in slot 3-2 on every machine. No trampoline is installed:
 ; the sub ROM's $0038 goes through the BIOS's own CLPRIM.
 ; Evidence: probes/bios/biosl/b5sound.asm.
 sub_first:
@@ -463,8 +462,6 @@ sub_first:
                 out     ($A1),a             ; R11, so it is set once, at boot. Register
                                             ; and value are both 11. No PSG writer runs
                                             ; from the interrupt yet.
-                ld      a,$8B               ; slot 3-2
-                ld      (SCAN_SLOT),a
                 jp      try_sub_slot
 
 ; inpc_redo_p1: ?Redo from start, then the WHOLE statement again, its prompt

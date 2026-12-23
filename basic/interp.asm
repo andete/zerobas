@@ -21,7 +21,7 @@
 init:
                 ei                          ; keyboard ISR must run for CHGET
                 ; A RESET keeps RAM, and with it SUBSLOT_OK = 1 from the previous session: no
-                ; call may go to the sub ROM before init_ext_roms has looked for it.
+                ; call may go to the sub ROM before sub_first has looked for it.
                 xor     a
                 ld      (SUBSLOT_OK),a
                 ; No disk ROM has lowered HIMEM yet: the diskless ceiling, until init_ceil.
@@ -71,9 +71,6 @@ init:
     ENDIF
                 call    clear_usrtab        ; zero the DEF USR vectors
                 call    init_filechan       ; no open channel; PRINT dest = screen
-                xor     a
-                ld      (BROM_TEXT+1),a     ; no TEXT cartridge yet (the scan sets it; RAM
-                                            ; survives a reset)
                 ; The keyboard answers from here on: C-BIOS leaves the key-scan
                 ; countdown SCNCNT so that the interrupt wraps it before it scans,
                 ; and no key would be read for the first ~5 s. sub_first (below)
@@ -113,7 +110,14 @@ init:
                 ; Stack position as on the VG-8020 (measured there).
                 call    layout_from_himem
                 ld      sp,hl
-                call    init_ext_roms       ; run the boot-scan INITs C-BIOS skips
+                ; C-BIOS's scan came to this ROM first, and `init` never returns to it. So it goes on
+                ; from here: the ROMs at $4000 and $8000 in slots 1 to 3, their INIT and their
+                ; entries in SLTATR.
+                ld      hl,EXPTBL + 1
+                ld      a,1
+                call    search_roms_lp
+                call    trap_init           ; what an INIT or the RAM left must not look like an armed trap
+                ei
                 ; The program starts above BOTTOM, which a cartridge's INIT raises to keep RAM for itself.
                 ; Evidence: probes/basic/basic_probe_cartclaim.py.
                 ld      hl,(BOTTOM)

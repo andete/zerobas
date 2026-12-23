@@ -18,7 +18,7 @@
 ;
 ; No arguments, no return value, no RAM state, so this stub is the whole
 ; resident side. Called once, from `init` just before the REPL
-; (basic/interp.asm), after `init_ext_roms` has run the slot scan that sets
+; (basic/interp.asm), after `sub_first` has set
 ; SUBSLOT_OK, so the sub-ROM is reachable by then.
 ;
 ; No absent-sub-ROM error path, deliberately: subrom_call returns CF=1 when the

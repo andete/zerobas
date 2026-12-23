@@ -1,14 +1,14 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; format.asm -- the CALL statement's main-ROM side: the name goes to the disk ROM's STATEMENT entry.
+; format.asm -- the CALL statement's main-ROM side: the name goes to the extension ROMs.
 ;
 ;   CALL name            (or the abbreviation _name)
 ;
-; As an MS-BASIC: the name, upper case, goes to PROCNM, 0-terminated, and the expansion ROM's STATEMENT
-; handler (the word at $4004 of its header) is called in its slot with HL on the text after the name. CF = 0
-; back: it took the statement, HL past it. CF = 1, or no disk ROM (DRVTBL's count 0): Syntax error. The disk
-; ROM's handler runs CALL FORMAT and CALL SYSTEM (disk/kernel-basent.asm stmt_hdl).
+; As an MS-BASIC: the name, upper case, goes to PROCNM, 0-terminated, and each ROM with a STATEMENT word (bit 5
+; of its SLTATR entry) is asked in slot order: its handler, the word at $4004 or $8004, is called in its slot with
+; HL on the text after the name. CF = 0 back: it took the statement, HL past it. CF = 1: the next one. Nobody:
+; Syntax error. The disk ROM's handler runs CALL FORMAT and CALL SYSTEM (disk/kernel-basent.asm stmt_hdl).
 ;
 ; Clean-room: original code. The CALL token ($CA) is oracle-locked to the VG-8020 crunch; PROCNM and the
 ; expansion-ROM header are the MSX2 Technical Handbook's. No disassembly. See basic/PROVENANCE.md §CALL FORMAT.
@@ -32,29 +32,36 @@ exn_lp:
 exn_end:
                 xor     a
                 ld      (de),a
-                ld      a,(DISKSLOT_OK)
-                or      a
-                jp      z,stmt_error        ; no expansion ROM takes it
-                push    hl
-                ld      a,(DISKSLOT)
-                ld      hl,$4004            ; the header's STATEMENT word
-                push    af
-                call    RDSLT
-                ld      e,a
-                pop     af
-                push    af
-                push    de                  ; RDSLT changes DE
-                inc     hl
-                call    RDSLT
-                pop     de
-                ld      d,a
+                push    hl                  ; [text]
+                ld      hl,SLTATR
+exn_slot:                                   ; each ROM with a STATEMENT word, in slot order
+                bit     5,(hl)
+                jr      z,exn_next
+                push    hl                  ; [entry] [text]
+                call    slt_slot
+                ld      l,4                 ; the header's STATEMENT word
+                call    search_roms_read    ; DE = the word; A is kept
                 push    de
                 pop     ix
+                push    af
                 pop     iy                  ; IYh = the slot
+                pop     de
                 pop     hl
+                push    hl
+                push    de
                 call    CALSLT
                 ei
-                jp      c,stmt_error        ; not its name
+                pop     de
+                jr      nc,exn_taken        ; HL = past the statement
+                ex      de,hl               ; not its name: the next ROM
+exn_next:
+                inc     hl
+                ld      a,l
+                cp      low (SLTATR + 64)
+                jr      nz,exn_slot
+                jp      stmt_error
+exn_taken:
+                pop     de                  ; [text]
                 jp      exec_stmt
 
 ; --- disk_error: raise the last DSKIO failure's code, else the old face --------

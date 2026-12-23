@@ -12,3 +12,8 @@
           restarts Disk BASIC (MemMan's installer does), and the buffer then holds a program line: `Syntax error in 32896`.
       ➡️ PLAN: C-BIOS's `search_roms` (cbios/src/main.asm) does all of this and is in the same ROM. BASIC calls it for the slots after its
         own, without its messages, and basic/island-font.asm's own scan goes. brom_run and CALL then read SLTATR. The small BASIC the same.
+      ✅ **2026-12-23, built, both BASICs**: `init` calls `search_roms_lp` from slot 1; the old scan and its copy of the cartridge's place are
+        gone. SLTATR is as on both references in 9 of 10 cartridges; the tenth is TEXT at $4000, where ours does as the CF-3300. `CALL` asks each
+        ROM with a STATEMENT word. Gate: `init` and `call` in `make basicrom-acceptance`. The small BASIC won 152 bytes (189 free).
+        On the collection 6 of the 18 disks that ended differently now do as MS-BASIC, both MemMan disks among them.
+      ➡️ **LEFT**: `OPEN "name:"` to a cartridge with a DEVICE word.

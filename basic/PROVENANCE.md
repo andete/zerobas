@@ -1123,6 +1123,11 @@ oracle-confirmed / allowed-source-sourced.
 
 ## extension-ROM INIT scan (basic/initext.asm, basic/sysvars.inc)
 
+**Now**: the scan is C-BIOS's own `search_roms_lp` (cbios/src/main.asm, BSD-2), called from slot 1; `SLTATR` ($FCC9)
+and the header words are the MSX2 Technical Handbook's, and what ends up in the table was measured on the VG-8020 and
+the CF-3300 with our own cartridges (probes/basic/basic_probe_basicrom.py). `DISKSLOT` is DRVTBL's slot byte, which
+the disk ROM's INIT writes. What follows describes the earlier scan, `init_ext_roms`, which is gone.
+
 On the combined machine (zerobas-BASIC in slot 0 page 1, zerobas-disk in slot
 3-1), C-BIOS's cold-boot cartridge scan reaches zerobas-BASIC before slot 3-1;
 zerobas's INIT enters the REPL and never returns, so C-BIOS never scans the
