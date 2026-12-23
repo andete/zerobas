@@ -180,7 +180,7 @@ def staging(bundled: str, gen: str, region: str) -> tuple[str, str, int]:
 
 def kanji(xml: str, levels: int) -> str:
     """a Japanese machine with our kanji font (tools/kanji_font.py): JIS level 1 at ports $D8-$D9, level 2 at $DA-$DB. The
-    HB-F900 has the first only, the MSX2+ and turbo R references both"""
+    HB-F900 has the first only, the MSX2+ and turbo R references both. How level 2 is reached is as on the FS-A1WSX"""
     dev = f"""    <Kanji id="Kanji ROM">
       <rom>
         <filename>{KANJI_ROM}</filename>
@@ -190,10 +190,25 @@ def kanji(xml: str, levels: int) -> str:
       <io base="0xD9" num="1" type="I"/>
 """ + ("""      <io base="0xDA" num="2" type="O"/>
       <io base="0xDB" num="1" type="I"/>
+      <level_2_via>interlocked_write_read</level_2_via>
 """ if levels == 2 else "") + "    </Kanji>\n\n  </devices>"
     if xml.count("  </devices>") != 1 or "<Kanji" in xml:
         raise SystemExit("install_machines: a Japanese staging machine with no place for the kanji font, or with one already")
     return xml.replace("  </devices>", dev)
+
+
+def rensha(xml: str) -> str:
+    """the auto-fire slider of the Panasonic, Sanyo and Sony MSX2+ and of both turbo Rs: it pulses the space bar and trigger A.
+    Hardware only, no BIOS call; openMSX's setting is `renshaturbo`, 0 to 100, and 0 is off"""
+    at = "  <MapperReadBackBits>"
+    if xml.count(at) != 1:
+        raise SystemExit("install_machines: no place for the auto-fire in a Japanese MSX2+ staging machine")
+    return xml.replace(at, """  <RenShaTurbo>
+    <min_ints>47</min_ints>
+    <max_ints>221</max_ints>
+  </RenShaTurbo>
+
+""" + at)
 
 
 def turbor(xml: str) -> str:
@@ -206,6 +221,7 @@ def turbor(xml: str) -> str:
                  ("cbios-msx2+_jp.cmos", "cbios-msxtr_jp.cmos"), ("  <CassettePort/>\n", ""),
                  ("<keyboard_type>jp_ansi<", "<keyboard_type>jp_jis<"),
                  ("<keyboardlayout>50on<", "<keyboardlayout>JIS<"),
+                 ("<level_2_via>interlocked_write_read<", "<level_2_via>write<"),
                  ("  </devices>", """    <S1990 id="S1990">
       <io base="0xE4" num="2"/>
     </S1990>
@@ -316,6 +332,8 @@ def main() -> int:
                                        gen, region)
         if region == "JP" and gen != "MSX1":
             bare, with_disk = (kanji(x, 1 if gen == "MSX2" else 2) for x in (bare, with_disk))
+            if gen == "MSX2+":
+                bare, with_disk = rensha(bare), rensha(with_disk)
         out[staging_name(gen, region, False)] = bare
         out[staging_name(gen, region, True)] = with_disk
         notes[staging_name(gen, region, True)] = f"disk in 3-{sub}"
