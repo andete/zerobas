@@ -26,7 +26,8 @@ full BASIC. Until now its size was computed from routine lengths; this is an ass
 | with the fixed addresses for a disk ROM | 15,265 |
 | after the rewrites of the same day | 15,074 |
 | with seven more words | 15,727 |
-| now, with the addresses games enter | 15,798 |
+| with the addresses games enter | 15,798 |
+| now, with `FRE`, `ON STOP GOSUB` and `STOP ON` | 16,291 |
 | room at $4000 | 16,384 |
 
 The computed figure missed 778 B: start-up code, joints and the sprite size of `SCREEN`. The hand-written pieces and the direct calls
@@ -100,7 +101,15 @@ The 12:
 - 1 is saved as text. The small BASIC cannot read that, and named a wrong line in the error; now it names none.
 - 8 are not a fault of the small BASIC: they use MSX2 BIOS entries or video ports, or restart on the CF-3300 as well.
 
-`FRE` costs 77 bytes and `ON STOP GOSUB` with `STOP ON` about 185; 586 are free. The gate has 41 programs.
+## `FRE`, `ON STOP GOSUB` and `STOP ON`
+
+Joost, 2026-12-23: add them. Together 493 bytes; 93 are free. `FRE` is 77 of those. The rest is `ON STOP`, with the part that starts a
+trap's handler and the one that ends it at `RETURN`: the first estimate (about 185) had left those out.
+
+- The three disks that missed a word now get to the same line as on the full BASIC.
+  One of them then runs machine code that ends differently on the two; why is not known.
+- `FRE(0)` inside a larger sum does not count what that sum holds on the stack: `A-FRE(0)` differs by 16 bytes.
+- The gate has 44 programs. Two press Ctrl+STOP: trapped twice and then a break after `STOP OFF`, and one held by `STOP STOP`.
 
 ## What else would fit
 

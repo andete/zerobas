@@ -216,6 +216,33 @@ PROGS = {
         'GOTO 80',
         'PRINT ERR;ERL:RESUME NEXT',
     ],
+    'fre': [
+        'CLEAR 100',
+        E,
+        'PRINT FRE("")',
+        'A$=STRING$(30,"A"):PRINT FRE("")',
+        'A$="":PRINT FRE(A$)',
+        'A=FRE(0):DIM B(50):C=FRE(0):PRINT A-C;A>9999',
+        'GOTO 70',
+    ],
+    'onstop': [                                 # Ctrl+STOP three times: trapped, trapped, a break
+        E,
+        'ON STOP GOSUB 60:STOP ON',
+        'PRINT "START"',
+        'I=I+1:GOTO 40',
+        '',
+        'N=N+1:PRINT "TRAP";N:IF N=2 THEN STOP OFF:PRINT "OFF"',
+        'RETURN',
+    ],
+    'stophold': [                               # STOP STOP keeps the press for STOP ON
+        E,
+        'ON STOP GOSUB 60:STOP ON:STOP STOP',
+        'PRINT "HELD":T=TIME',
+        'IF TIME<T+300 THEN 40',
+        'PRINT "ON":STOP ON:N=1:N=N:GOTO 70',
+        'PRINT "TRAP":STOP OFF:RETURN',
+        'GOTO 70',
+    ],
     'noerr': [
         E,
         'FOR I=1 TO 2',
@@ -226,12 +253,15 @@ PROGS = {
 ONLY_SMALL = {                                  # what the small BASIC says to a statement it does not have
     "left": ([E, "PLAY \"C\""], ["Error 2 in 20"]),
     "left3": ([E, "TRON"], ["Error 2 in 20"]),
-    "left4": ([E, "STOP ON"], ["Error 2 in 20"]),
+    "left4": ([E, "SOUND 7,56"], ["Error 2 in 20"]),
     "left2": ([E, "PRINT 2^3"], ["Error 2 in 20"]),
 }
 
 
-TYPED = {"inputd": 'after time 7 {type "Q"}; after time 8 {type "XYZ"}'}
+CTRL_STOP = "keymatrixdown 6 2; keymatrixdown 7 16; after time 0.1 {keymatrixup 6 2; keymatrixup 7 16}"
+TYPED = {"onstop": "".join(f"after time {t} {{{CTRL_STOP}}}\n" for t in (6, 7, 8)),
+         "stophold": f"after time 6 {{{CTRL_STOP}}}",
+         "inputd": 'after time 7 {type "Q"}; after time 8 {type "XYZ"}'}
 
 
 # a program saved as text: no tokeniser, and no line to name

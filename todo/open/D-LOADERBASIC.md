@@ -224,5 +224,7 @@
       ✅ **THE COLLECTION RUN, 2026-12-23** ([`loaderbasic_rom.md`](../../evidence/loaderbasic_rom.md)): of 144 disks 55 run BASIC, and 43 of those do the same on the
         small one. Of the 12 others 8 are MSX2 programs or restart on the CF-3300 too, 1 is saved as text, 2 miss `FRE` or `ON STOP
         GOSUB`, and 1 entered `RUN` at `$73AC`: added, with five more addresses games enter. 15,798 B, 586 free.
-      ❓ **FOR JOOST**: `FRE` (77 B) and `ON STOP GOSUB` with `STOP ON` (about 185 B) in or not? They stop three disks, and both fit.
+      🧭 **JOOST 2026-12-23**: "yes, add them and push when green" (`FRE`, `ON STOP GOSUB`, `STOP ON`).
+      ✅ **`FRE`, `ON STOP GOSUB`, `STOP ON`, 2026-12-23**: 16,291 B, 93 free. 493 B together, not the 262 first estimated: starting a trap's
+        handler was not counted. All three disks go on to the line the full BASIC reaches. Gate: 44 programs.
       ➡️ **NEXT**: another disk ROM than ours. The result goes to Joost, who decides whether it is ready for C-BIOS. The prompt (step 2) is measured after that.

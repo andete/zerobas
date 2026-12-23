@@ -41,25 +41,22 @@ ex_auto ex_base_assign ex_circle ex_cont ex_deffn ex_delete ex_draw ex_dsko ex_e
 ex_get ex_input ex_interval ex_kill ex_lfiles ex_line ex_list ex_llist ex_lprint ex_lset ex_mid_stmt
 ex_motor ex_name ex_open ex_paint ex_play ex_preset ex_print_using ex_pset ex_put ex_renum ex_rset ex_sound
 ex_sprite ex_strig_stmt ex_time_assign ex_troff ex_tron
-ex_on_interval ex_on_key ex_on_sprite ex_on_stop ex_on_strig exp_spc exp_tab
+ex_on_interval ex_on_key ex_on_sprite ex_on_strig exp_spc exp_tab
 combine_pow ev_dskf_body ev_f_base ev_f_csrlin ev_f_instr ev_f_play ev_f_point ev_f_sprite ev_f_varptr
-ev_ff_cvd ev_ff_cvi ev_ff_cvs ev_ff_eof ev_ff_fre ev_ff_loc ev_ff_lof ev_ff_pad ev_ff_posany
+ev_ff_cvd ev_ff_cvi ev_ff_cvs ev_ff_eof ev_ff_loc ev_ff_lof ev_ff_pad ev_ff_posany
 ev_ff_varptrch ev_fn evmc_cdbl evmc_cint evmc_csng evmc_exp evmc_fix evmc_log evmc_sqr evmc_total
 str_dski str_fn_bin str_fn_oct str_mkd str_mki str_mks
-es_latch pch_grp pch_lpt pe_tenant pl_syntax subrom_absent_error
-sh_free_gap sh_free_vars sh_mid_store tk_loop
+pch_grp pch_lpt pe_tenant pl_syntax subrom_absent_error
+sh_mid_store tk_loop
 """.split())
 
 # Work the small BASIC does not do: a call to one of these is left out.
-NO_CALL = set("keystr_tenant show_title lpt_flush key_repaint try_sub_slot trap_return_check set_state ".split())
+NO_CALL = set("keystr_tenant show_title lpt_flush key_repaint try_sub_slot ".split())
 
 # Lines taken out of a routine, as a run of lines.
 CUT = {
     "init": [("ld (KEYARG),a",)],
     "bh_himem": [("ld a,KEYOP_FNKPAINT", "ld (KEYARG),a")],
-    "exec_stmt": [("ld a,(TRAPPEND)", "or a", "call nz,es_trap")],
-    "ex_return": [("ld a,(TRAPSVC)", "or a", "call nz,trap_return_check")],
-    "ier_done": [("call trap_init",)],
 }
 # `ld de,X / ret` tells the main ROM to go on at X; here the routine goes there itself.
 CONTINUES = {"sub/loadsave.asm", "sub/filestmt.asm"}

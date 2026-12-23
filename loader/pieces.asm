@@ -177,11 +177,10 @@ disk_prog_load:
                 ld      a,56
                 jp      raise_error
 
-; --- STOP, VDP(n)= ----------------------------------------------------------------
-ex_stop:                                    ; STOP alone: there is no ON STOP for STOP ON to arm
-                rst     $10
-                jp      z,do_break
-                jp      stmt_error
+; --- FRE, VDP(n)= -----------------------------------------------------------------
+; FRE(n) leaves out what the evaluator itself holds on the stack: a few bytes more than the full BASIC says
+fre_go:
+                jp      sh_go
 ; VDP(n)= is the one drawing operation here: straight to the register write
 spr_tenant:
                 xor     a
