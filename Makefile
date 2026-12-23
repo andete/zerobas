@@ -4160,6 +4160,10 @@ probe-sides-selftest:
 switch-build-check:
 	python3 tools/check_switch_builds.py
 
+# --- strtop-acceptance: where a string's bytes lie (VARPTR, FRETOP), against the VG-8020's
+strtop-acceptance: machines
+	python3 probes/basic/basic_probe_strtop.py
+
 # --- hrun-acceptance: lines, boxes, fills and DRAW over a drawing, VRAM against the VG-8020's
 hrun-acceptance: machines
 	python3 probes/basic/basic_probe_hrun.py
@@ -4729,7 +4733,7 @@ clean:
         penderr-acceptance \
         stmtpend-characterize stmtpend-acceptance \
         screenerr-characterize screenerr-acceptance \
-        lineerr-characterize lineerr-acceptance hrun-acceptance \
+        lineerr-characterize lineerr-acceptance hrun-acceptance strtop-acceptance \
         lof-characterize lof-acceptance \
         badfnum-characterize badfnum-acceptance \
         deffn-acceptance deffn-selftest probe-sides-selftest switch-build-check cbios-build-check \

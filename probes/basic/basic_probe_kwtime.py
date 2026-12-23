@@ -770,6 +770,9 @@ def main():
         return negative(a.zb_machine)
     only = set(a.only.split(",")) - {""} or None
     rows = select_rows(only)
+    if only and only - {r[0] for r in rows}:
+        print(f"kwtime: REFUSING -- no such row(s): {' '.join(sorted(only - {r[0] for r in rows}))} (a row's key, as `gosubkw`)")
+        return 2
     long_rows = too_long(rows)
     rows = [r for r in rows if r[0] not in long_rows]
     if long_rows:

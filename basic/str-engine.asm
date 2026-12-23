@@ -266,7 +266,8 @@ heap_reset:
 hr_txtmax:
                 ld      hl,(TXTCEIL)
 hr_have:
-                ld      (FRETOP),hl         ; HL = C, the ceiling
+                dec     hl
+                ld      (FRETOP),hl         ; the last byte below C, the ceiling
     ENDIF
                 ld      hl,TEMPPOOL         ; empty pool: TEMPPT at its base
                 ld      (TEMPPT),hl
@@ -311,7 +312,7 @@ strscr_desc:
 
 ; --- str_eval_lit: a '"'-quoted literal -> a [len][ptr] rvalue descriptor -----
 ; over the literal's bytes in place in the tokenised line (zero-copy: a literal is
-; never mutated, and its ptr sits outside [FRETOP,C) so it is never a GC root).
+; never mutated, and its ptr sits outside the string space so it is never a GC root).
 ; Entered with HL on the opening quote; advances HL past the closing quote.
 ; ev_f_lit (strvar.asm) reaches it by jp; leaves through str_eval_ok.
 ; Clobbers A,B,DE,HL.
@@ -960,8 +961,7 @@ ex_copy:
 ; STRINI ($6627), MS-BASIC's string-result start (a disk ROM's MKI$ / MKS$ / MKD$ call it through CALBAS):
 ; A bytes of string space, with a descriptor for them at DSCTMP (our RVDESC). Measured on the reference:
 ; in A = the length; out DE = the body, HL = DSCTMP = [length, body], A = the length, FRETOP fallen by
-; the length (evidence/AE_nmscalbas_ref.out). Our FRETOP is the body itself, where the reference's
-; sits one byte below it, as for every zerobas string. No room after a collection: Out of string space.
+; the length (evidence/AE_nmscalbas_ref.out). No room after a collection: Out of string space.
 ms_strini:
                 call    str_room
                 ld      hl,RVDESC

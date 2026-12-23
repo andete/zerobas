@@ -248,7 +248,7 @@ sc_flip:
     IF CLEARPOOL
 ; heap_cells: FRETOP := MEMSIZ, and the published layout cells. Order (measured on the
 ; VG-8020): the file
-; area [MEMSIZ+2, C) above the string pool [STKTOP, MEMSIZ), the variables below.
+; area [MEMSIZ+2, C) above the string pool STKTOP+1 .. MEMSIZ, the variables below.
 ; STKTOP is what sh_ctl_reset published (ctl_reset runs first at every clear_vars),
 ; so MEMSIZ = STKTOP + POOLSIZE, FILTAB = MEMSIZ + 2, and its next word (NULBUF) =
 ; FCB #0 + 9 = FILTAB + 2*(MAXF+1) + 9. Clobbers A,B,C,H,L.

@@ -52,7 +52,7 @@ trap_pend_late:
 ; The descriptor [len][ptr] is written straight into the target: no heap body.
 ; A READ string is charged nothing, as on the VG-8020 (9 x 40-char DATA rows READ
 ; into A$() leave FRE("") at 200). The heap's GC leaves a descriptor that points
-; outside [FRETOP,C) alone; MID$ copies such a body out before writing
+; outside the string space alone; MID$ copies such a body out before writing
 ; (sub/strheap.asm sh_mid_store); an edit, NEW or LOAD clears the variables, so
 ; none can dangle.
 ; Evidence: probes/basic/basic_probe_readref.py.

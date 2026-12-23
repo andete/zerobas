@@ -317,7 +317,8 @@ str_release_top:
                 inc     hl
                 ld      e,(hl)
                 inc     hl
-                ld      d,(hl)              ; DE = body
+                ld      d,(hl)
+                dec     de                  ; DE = the byte below the body
                 ld      hl,(FRETOP)
                 sbc     hl,de               ; CF is clear: the pop's sbc gave Z
                 jr      nz,srt_keep         ; not the edge: waits for a collection
@@ -325,7 +326,7 @@ str_release_top:
                 ld      l,a
                 adc     a,d
                 sub     l
-                ld      h,a                 ; HL = body + len
+                ld      h,a                 ; HL = the body's last byte
                 ld      (FRETOP),hl
 srt_keep:
                 pop     de

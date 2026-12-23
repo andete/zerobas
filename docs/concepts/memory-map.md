@@ -156,10 +156,9 @@ at the published address, scratch included. Where they stand:
 
 | | variables |
 |---|---|
-| now kept, matching | `VARTAB`† `ARYTAB` `STREND` `TEMPST` `TEMPPT` `DAC` `FBUFFR` `RNDX` `TTYPOS` `FNKSWI` `ATRBYT` `CNSDFG` |
+| now kept, matching | `VARTAB`† `ARYTAB` `STREND` `FRETOP` `TEMPST` `TEMPPT` `DAC` `FBUFFR` `RNDX` `TTYPOS` `FNKSWI` `ATRBYT` `CNSDFG` |
 | already read the same | `PRTFLG` `DIMFLG` `SUBFLG` `PRMFLG` `PTRFIL` `ESCCNT` `GRPHED` |
 | a stated difference (Joost, 2026-09-25: *"Stop here"*) | `ENDFOR` `TEMP` `ARYTA2` `DSCTMP` `ARG` `DECCNT` `HOLD` `HOLD2` `HOLD8` `LINWRK` |
-| not yet | `FRETOP` |
 
 † not one of the 29; it moved with the pointers. The stated ten are the
 reference's internal pointers and scratch. Partly matched: `DAC` holds floats
@@ -210,10 +209,6 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
   program line is stored to exactly the VG-8020's edge
   ([gate](../../probes/basic/basic_probe_dimedge.py)). Joost ruled on 2026-10-09
   to match the reference ([`DIM`](../keywords/DIM.md)).
-- **Frame sizes** (table above). Joost ruled on 2026-09-27 that zerobas should
-  never be worse; only `GOSUB` (8 against 7) is, and making it 7 turned out to
-  be a redesign — that choice is back with him.
-- **`STKTOP`, `MEMSIZ` and `FRETOP` are not published.**
 
 ## What we found, and how
 

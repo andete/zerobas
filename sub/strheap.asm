@@ -7,15 +7,15 @@
 ;
 ; A compacting string heap sharing the low free RAM span with the array
 ; region: arrays grow UP from ARYTAB, the heap grows DOWN from the ceiling
-; C = min(HIMEM,TXTMAX) via the sysvar FRETOP. The collision test is the single
+; MEMSIZ via the sysvar FRETOP, the last free byte. The collision test is the single
 ; invariant STREND <= FRETOP, STREND being the first free byte above the arrays.
 ; The other variables lie below ARYTAB.
 ;
 ; Every string descriptor is a uniform 3-byte [len:1][ptr:2] triple: a `$`-var
 ; STRTAB slot's tail, a string array element, a temp-descriptor-stack entry.
-; `ptr` points into the heap ([FRETOP,C)) or elsewhere (a token-stream literal,
+; `ptr` points into the heap (FRETOP+1 .. MEMSIZ) or elsewhere (a token-stream literal,
 ; STRSCR, STR_EMPTY, FLD_DESC, a FIELDed variable's slice of its channel
-; record). Only a ptr inside [FRETOP,C) makes a body a GC root candidate;
+; record). Only a ptr inside it makes a body a GC root candidate;
 ; anything else is stable and untouched by GC (spec §5.2). A length-0
 ; descriptor's ptr is by convention 0, so the len==0 check alone excludes it
 ; from root consideration. (`FIELD #1,0 AS A$` keeps a record pointer at length
@@ -139,7 +139,7 @@ she_put0:
                 jr      she_seterr_ret
 ; --- strheap_floor: -> HL = the string pool's low boundary ------------------
 ; MEMSIZ - POOLSIZE (docs/spec-basic-clearpool.md §3). The pool is
-; [floor, MEMSIZ); everything below the floor belongs to variables and arrays.
+; floor+1 .. MEMSIZ; everything below the floor belongs to variables and arrays.
 ;
 ; Derived, never stored: every input lives in RAM, so `CLEAR ,himem` (which
 ; moves the ceiling and never touches POOLSIZE) is picked up on its own.
@@ -162,8 +162,8 @@ svc_under:                                  ; (strheap_memsiz's under-run lands 
 ; --- strheap_varceil: -> HL = the variable/array region's ceiling ----------
 ; = strheap_floor() = STKTOP. Memory, top down:
 ;
-;   [PRGEND+2 .. varceil) variables+arrays | [STKTOP .. MEMSIZ) string pool
-;   | 2 B | [MEMSIZ+2 = FILTAB .. C) FILTAB's table + FCB #0..#MAXF
+;   [PRGEND+2 .. varceil) variables+arrays | (STKTOP .. MEMSIZ] string pool
+;   | 1 B | [MEMSIZ+2 = FILTAB .. C) FILTAB's table + FCB #0..#MAXF
 ;
 ; The channel table sits above the string pool, so `MAXFILES=n` costs
 ; n*FCH_CTXSZ of FRE(0) and leaves FRE("") alone, as the CF-3300 does (characterization §2: the
@@ -208,7 +208,7 @@ svc_ctl:
 ; Layout, top down, as measured on the VG-8020: the ceiling C = min(HIMEM,TXTCEIL), then the file area
 ; [MEMSIZ+2, C) (FILTAB's pointer table, 2 B a channel #0 included, and FCB
 ; #0 .. #MAXFILES; FCH_CTXSZ = 267 B a channel in all), then the string pool
-; [MEMSIZ - POOLSIZE, MEMSIZ), then the variables. So
+; MEMSIZ - POOLSIZE + 1 .. MEMSIZ, then the variables. So
 ; MEMSIZ = C - (MAXF+1)*FCH_CTXSZ - 2, FILTAB = MEMSIZ + 2, and STKTOP = the
 ; pool's floor (strheap_floor).
 ; Derived, never stored: sh_ctl_reset publishes the STKTOP cell and
@@ -230,7 +230,7 @@ smz_lp:
                 jr      nc,svc_under
                 djnz    smz_lp
                 dec     hl
-                dec     hl                  ; the 2 B between MEMSIZ and FILTAB
+                dec     hl                  ; FILTAB = MEMSIZ + 2
                 ret
 
 ; --- strheap_ceiling: -> HL = C = min(HIMEM,TXTMAX) -------------------------
@@ -279,9 +279,11 @@ strheap_gc:
                 push    hl
                 pop     ix                  ; IX = frame base
                 ld      hl,(FRETOP)
+                inc     hl                  ; FRETOP is the last free byte
                 ld      (ix+0),l
-                ld      (ix+1),h            ; OLD_FRETOP
-                call    strheap_memsiz      ; HL = C, the pool's top: MEMSIZ
+                ld      (ix+1),h            ; OLD_FRETOP: the lowest body
+                call    strheap_memsiz      ; HL = MEMSIZ, the pool's last byte
+                inc     hl                  ; C, behind it
                 ld      (ix+2),l
                 ld      (ix+3),h            ; CEIL = C
                 ld      (ix+8),l
@@ -292,7 +294,7 @@ strheap_gc:
                 ld      (ix+5),a            ; N = 0
                 ld      (ix+20),a           ; MODE = 0 (count)
                 call    sg_walk
-                ; N==0 (empty heap) -> FRETOP = C, nothing to move.
+                ; N==0 (empty heap) -> FRETOP = MEMSIZ, nothing to move.
                 ld      a,(ix+4)
                 or      (ix+5)
                 jr      z,sg_finish
@@ -359,10 +361,11 @@ sg_sweep:
                 pop     hl
                 jr      nc,sg_sweep         ; P >= BASE -> more elements
 sg_finish:
-                ; --- Phase G: publish FRETOP = DEST (the ceiling itself if nothing is
+                ; --- Phase G: publish FRETOP, the byte below DEST (MEMSIZ if nothing is
                 ; live), free the frame ---
                 ld      l,(ix+8)
                 ld      h,(ix+9)
+                dec     hl
                 ld      (FRETOP),hl
                 ld      hl,22
                 add     hl,sp

@@ -3,9 +3,10 @@
 
 ; strmake.asm -- making a string: the space for it, its temporary, its bytes.
 ;
-; CLEAN-ROOM: own design, on the published cells: FRETOP (the string space is used downward
-; from it), STKTOP (its floor) and the temporaries at TEMPPT. Checked black-box against the
-; VG-8020 by probes/basic/basic_probe_strpeak.py.
+; CLEAN-ROOM: own design, on the published cells: FRETOP (the last free byte: the string
+; space is used downward from there), STKTOP (its floor, the byte below the space) and the
+; temporaries at TEMPPT. Checked black-box against the VG-8020 by
+; probes/basic/basic_probe_strpeak.py and basic_probe_strtop.py.
 ;
 ; Every operation makes one new string from its operands where they are; then the operands
 ; leave the temporaries, the newer first, and the result goes on. Only a full string space
@@ -45,6 +46,7 @@ srm_try:                                    ; C = the length -> DE; CF: no room
                 ret     c
                 ld      (FRETOP),hl
                 ex      de,hl
+                inc     de                  ; (no string ends at $FFFF: CF stays clear)
                 ret
 
 ; --- str_temp_alloc: A = a length -> HL = a new temporary, DE = its bytes, to fill (0 for

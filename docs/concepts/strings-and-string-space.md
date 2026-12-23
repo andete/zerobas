@@ -9,8 +9,7 @@ SPDX-License-Identifier: BSD-2-Clause
 > **Status (2026-10-09):** what a program can see agrees with the Philips
 > VG-8020 in every measured case: the size of the string space, what each
 > string costs, when `Out of string space` and `String formula too complex`
-> happen. One open difference in which error wins (TIER 6, below); the
-> published `FRETOP` cell is not kept yet (TIER 4).
+> happen, and where in memory each string lies (one byte excepted, below).
 > Speed is deliberately left out of these docs until on-par speed is
 > established for every keyword.
 
@@ -140,18 +139,10 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 
 ## Differences from the reference
 
-- **Which error wins when the string space is small** (open, TIER 6). With
-  less free string space than twice an operand's length, `X$+X$` is
-  `Out of string space` here where both references say `String too long`:
-  `X$=STRING$(128,"A"):PRINT LEN(X$+X$)` in the starting 200 bytes is the
-  plainest case. zerobas copies the first operand before it checks the
-  combined length. Joost ruled on 2026-09-27 that the string space's ownership
-  rules be reworked so the length is checked first; not done yet
-  ([spec-basic-strlong.md](../spec-basic-strlong.md) §5).
-- **The published `FRETOP` cell (`$F69B`) is not kept** (TIER 4, Joost's
-  *"All 29"* ruling of 2026-09-24, see [memory-map.md](memory-map.md)).
-  zerobas keeps the same pointer at its own address; it moves by the same
-  amount for each string.
+- **After `CLEAR n,address` one more byte fits on the VG-8020** (open, TIER 6):
+  its `FRETOP` starts one byte above `MEMSIZ` there, until the first
+  collection. `CLEAR 20,&HC000:A$=STRING$(21,"X")` works on the VG-8020 and is
+  `Out of string space` here.
 - **One measured case holds less, not more:** `X=LEN(MID$(…)+"Q")` leaves
   0 bytes in use here and 3 on the VG-8020, because zerobas extends a
   temporary in place. Left as it is: it can only give a program more room
@@ -160,6 +151,11 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
   argument to a `DEF FN` function. zerobas copies it.
 
 ## What we found, and how
+
+- **Every string lay one byte lower than on the VG-8020** (fixed 2026-12-23).
+  `FRETOP` is the last free byte: the first string ends at `MEMSIZ` itself.
+  zerobas took it for the first used byte, so `VARPTR` and `PEEK` showed other
+  addresses. `make strtop-acceptance` compares them in 19 programs.
 
 - **A chain of `+` needed less string space here than on a real MSX**
   (fixed 2026-11-05, D-CONCAT3; found by a program-ladder text formatter that
