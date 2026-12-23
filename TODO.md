@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (163)
+## Open (162)
 
 ### TIER 1 (13)
 
@@ -56,10 +56,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Tokenised LOAD costs more per byte than the reference, and that is not the interpretation gap** -> [X-TOKENISED-LOAD-IS-5-8-THE](todo/open/X-TOKENISED-LOAD-IS-5-8-THE.md) <!-- item:open/X-TOKENISED-LOAD-IS-5-8-THE -->
 - [ ] **D-PLAYLONGTIME — A ring-filling PLAY returns 14-15 jiffies earlier than on the VG-8020** -> [D-PLAYLONGTIME](todo/open/D-PLAYLONGTIME.md) <!-- item:open/D-PLAYLONGTIME -->
 
-### TIER 6 (80)
+### TIER 6 (79)
 
 - [ ] **D-CLEARTOP — After `CLEAR n,address` the VG-8020 has one more byte of string space, until a collection** -> [D-CLEARTOP](todo/open/D-CLEARTOP.md) <!-- item:open/D-CLEARTOP -->
-- [ ] **D-FRAMEROOM — `FOR` and `GOSUB` want 256 free bytes, the VG-8020 about half of that** -> [D-FRAMEROOM](todo/open/D-FRAMEROOM.md) <!-- item:open/D-FRAMEROOM -->
 - [ ] **D-DATEDEL — DEL in the boot date prompt: C-BIOS's INLIN deletes where the references' does not** -> [D-DATEDEL](todo/open/D-DATEDEL.md) <!-- item:open/D-DATEDEL -->
 - [ ] **D-LPTFIELD — FIELD on a file opened to LPT: raises 61 (Bad file mode); the reference 5** -> [D-LPTFIELD](todo/open/D-LPTFIELD.md) <!-- item:open/D-LPTFIELD -->
 - [ ] **D-FPMULBCD — fp_mul with an invalid BCD digit (> 9): the new loop's leftmost cell can differ** -> [D-FPMULBCD](todo/open/D-FPMULBCD.md) <!-- item:open/D-FPMULBCD -->
@@ -201,8 +200,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (272)
+## Done (273)
 
+- [x] **D-FRAMEROOM — `FOR` and `GOSUB` want 256 free bytes, the VG-8020 about half of that** -> [D-FRAMEROOM](todo/done/D-FRAMEROOM.md) <!-- item:done/D-FRAMEROOM -->
 - [x] **D-STRTOP — A string's text lies one byte lower than on the VG-8020** -> [D-STRTOP](todo/done/D-STRTOP.md) <!-- item:done/D-STRTOP -->
 - [x] **D-GOSUBT5 — GOSUB's keyword-alone time regressed from 0.78x to 1.1x the VG-8020's** -> [D-GOSUBT5](todo/done/D-GOSUBT5.md) <!-- item:done/D-GOSUBT5 -->
 - [x] **The two type-code namespaces should probably become one** -> [X-THE-TWO-TYPE-CODE-NAMESPACES-SHOULD](todo/done/X-THE-TWO-TYPE-CODE-NAMESPACES-SHOULD.md) <!-- item:done/X-THE-TWO-TYPE-CODE-NAMESPACES-SHOULD -->

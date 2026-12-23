@@ -1,4 +1,4 @@
-"""Unit test: ctl_alloc's live-block relocation (D-SPMERGE cut 2), no emulator.
+"""Unit test: for_alloc's live-block relocation (D-SPMERGE cut 2), no emulator.
 
 🔴 THIS ROUTINE IS INVISIBLE TO THE BATTERY, WHICH IS THE WHOLE REASON IT EXISTS.
 `ctl_reloc` only copies when the machine stack is INSIDE the control pool's
@@ -9,9 +9,9 @@ step 3) is the one that will exercise it, and by then a mistake here corrupts th
 stack silently. So the copy is witnessed HERE, by placing the frontier above the
 harness's own stack and calling the real routine.
 
-What the routine must do (§9.2), in: HL = frame size:
+What the routine must do (§9.2), for a FOR frame:
 
-    base := CSP - size            refuse (CF=1) if base < STREND
+    base := CSP - size            refuse (CF=1) if CSP < STREND + FOR_ROOM
     copy [SP, CSP) down by size   so the frame takes the space it vacated
     SP := SP - size ; CSP := base
     out: HL = base, CF = 0
@@ -56,13 +56,13 @@ def test_copy(m, fails):
     # D-WSZERO slice 3 (2026-10-14): TOP was $F800, and CSP itself now lives at
     # $F712 (PARM1) -- inside [SP, $F800), so the copy moved CSP and read back 0.
     # $F700 keeps the copied block between the harness's stack ($F380) and CSP.
-    TOP, SIZE = 0xF700, 8
+    TOP, SIZE = 0xF700, m.sym["FOR_FRAME"]
     m.poke_w(CSP, TOP)
     m.poke_w(STREND, 0x8000)
     # Markers inside the block the copy has to move. 0xF600 is comfortably above
     # the harness's own frame and below the frontier.
     m.poke(0xF600, bytes([0xA5, 0x5A, 0xC3]))
-    r = m.call("ctl_alloc", hl=SIZE)
+    r = m.call("for_alloc")
     fails = check(fails, "CSP := base", m.peek(CSP, 2)[0] | (m.peek(CSP, 2)[1] << 8), TOP - SIZE)
     fails = check(fails, "HL = the frame's base", r.hl, TOP - SIZE)
     fails = check(fails, "CF clear (allocated)", r.f & 1, 0)
@@ -74,12 +74,12 @@ def test_copy(m, fails):
 def test_noop(m, fails):
     """SP ABOVE the frontier -- the shipping configuration. Nothing may move."""
     CSP, STREND = m.sym["CSP"], m.sym["STREND"]
-    TOP, SIZE = 0xD900, 8
+    TOP, SIZE = 0xD900, m.sym["FOR_FRAME"]
     m.poke_w(CSP, TOP)
     m.poke_w(STREND, 0x8000)
     m.poke(0xD800, bytes([0x11, 0x22, 0x33]))
     m.poke(0xD800 - SIZE, bytes([0, 0, 0]))
-    r = m.call("ctl_alloc", hl=SIZE)
+    r = m.call("for_alloc")
     fails = check(fails, "CSP := base (no-op path)",
                   m.peek(CSP, 2)[0] | (m.peek(CSP, 2)[1] << 8), TOP - SIZE)
     fails = check(fails, "HL = the frame's base", r.hl, TOP - SIZE)
@@ -90,12 +90,12 @@ def test_noop(m, fails):
 def test_refuse(m, fails):
     """base below STREND: refuse, write nothing, and do not touch the stack."""
     CSP, STREND = m.sym["CSP"], m.sym["STREND"]
-    m.poke_w(CSP, 0x8010)
+    m.poke_w(CSP, 0x8000 + m.sym["FOR_ROOM"] - 1)
     m.poke_w(STREND, 0x8000)
-    r = m.call("ctl_alloc", hl=0x40)
+    r = m.call("for_alloc")
     fails = check(fails, "CF set (pool full)", r.f & 1, 1)
     fails = check(fails, "CSP untouched",
-                  m.peek(CSP, 2)[0] | (m.peek(CSP, 2)[1] << 8), 0x8010)
+                  m.peek(CSP, 2)[0] | (m.peek(CSP, 2)[1] << 8), 0x8000 + m.sym["FOR_ROOM"] - 1)
     return fails
 
 
@@ -108,7 +108,7 @@ def run():
         print(f"=== {title} ===")
         fails = fn(Machine(ROM, SYM, rom_base=MAIN_BASE), fails)
         print()
-    print("ALL PASS — ctl_alloc relocates the live block per spec §9.2"
+    print("ALL PASS — for_alloc relocates the live block per spec §9.2"
           if not fails else f"{fails} FAILED")
     return fails
 

@@ -223,7 +223,7 @@ check_traps:
                 ld      (hl),ZTS_SERVICING  ; the event taken, the handler running (03)
                 pop     hl                  ; HL = resume ptr
                 call    gosub_push          ; push [CURLINE][resume=HL]; C (idx) kept; CF=full
-                jp      c,gosub_stk_over    ; ERR 7
+                jp      c,out_of_memory    ; ERR 7
                 ; The service record is pushed after the GOSUB frame, so it lands at
                 ; a lower address (newer than the frame) and is freed by the one
                 ; `CSP := GSP + GOSUB_FRAME` store in ret_frame. It sits

@@ -439,7 +439,7 @@ aryn_mul:
                 add     a,6                 ; the header
                 ld      c,a                 ; (B = 0)
                 add     hl,bc
-                jp      c,stk_oom
+                jp      c,out_of_memory
                 ld      b,h
                 ld      c,l
                 ld      hl,(STREND)

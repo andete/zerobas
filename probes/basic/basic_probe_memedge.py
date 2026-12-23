@@ -9,7 +9,9 @@ CLEAN-ROOM: typed BASIC and small programs; the screen is what is compared.
 
 STKTOP = HIMEM - 2 - 267 * (MAXFILES + 1) - the string space. CLEAR wants 160 bytes from the program's end to it,
 MAXFILES 139. The `c` and `m` rows type a HIMEM just at and just below that edge (and raise it again before reading:
-an expression needs room too); the others look at what a refused statement leaves: the files are closed and the GOSUB stack is empty, all the rest is as it was.
+an expression needs room too), the
+`for` and `gosub` rows one where the last FOR (150 bytes free) or GOSUB (134) just fits; the others look at what a refused
+statement leaves (the `o-` rows: from inside a GOSUB or a FOR): the files are closed and the GOSUB stack is empty, all the rest is as it was.
 """
 import os
 import re
@@ -63,6 +65,39 @@ ROWS = {
     "runs": ["1 CLEAR200,34100", '2 A$="AB":FORI=1TO3:B$=B$+A$:NEXT:PRINTB$;1/3;FRE("")', "RUN", "PRINT(1+(2+(3+4)))*2"],
     "chan": ["MAXFILES=2", "PRINTVARPTR(#0);VARPTR(#1);VARPTR(#2)", "CLEAR300,&HC000", "PRINTVARPTR(#0);VARPTR(#2)", "MAXFILES=1",
              "PRINTVARPTR(#1)"],
+}
+FILL = "1 DIMZ%(60):I=0:J=0:K=0:L=0:M=0"
+FREE = 'ERASEZ%:PRINT"F"'
+FORS = [f"{n} FOR{v}=1TO2" for n, v in enumerate("IJKLM", 2)]
+SUBS = [f"{n} GOSUB{n + 1}" for n in range(2, 10)]
+
+
+def frames(himem, *lines):
+    """An array fills the memory; the last frame just fits or does not: the line the error names."""
+    return [FILL, *lines, f"CLEAR200,{himem}", "RUN"]
+
+
+for _name, _at, _lines in (
+        ("for3", 33970, FORS[:3] + ["5 " + FREE]), ("for5", 34042, FORS + ["7 " + FREE]),
+        ("gosub4", 33928, SUBS[:4] + ["6 " + FREE]), ("gosub8", 33992, SUBS + ["10 " + FREE]),
+        ("forgo", 34024, FORS[:4] + ["6 GOSUB7", "7 " + FREE]), ("gofor", 33962, SUBS[:4] + ["6 FORI=1TO2", "7 " + FREE])):
+    ROWS[_name], ROWS[_name + "-"] = frames(_at, *_lines), frames(_at - 1, *_lines)
+# What an Out of memory inside a GOSUB leaves: the handler goes on at line 9; a second error says the stack was emptied.
+HANDLER = ["7 E=E+1:IFE>1THENPRINT\"EMPTY\";ERR:END:ELSERESUME9", "9 RETURN"]
+
+
+def oom(statement, first="", himem=34050):
+    return [f"1 DIMZ%(60):E=0:B=0:ONERRORGOTO7{first}", "2 GOSUB4", '3 PRINT"BACK";E:END', "4 " + statement, *HANDLER,
+            f"CLEAR200,{himem}", "RUN"]
+
+
+ROWS |= {
+    "o-expr": oom("B=" + "(" * 60 + "1" + ")" * 60), "o-dim": oom("DIMX(500)"), "o-auto": oom("A(1)=1:B(1)=1:C(1)=1:D(1)=1"),
+    "o-fn": oom("B=FNA(1)", ":DEFFNA(X)=FNA(X)+1"), "o-clear": oom("CLEAR30000"), "o-err7": oom("ERROR7"),
+    "o-str": oom("A$=STRING$(250,65)"),
+    "o-for": [ln.replace("GOSUB4", "FORI=1TO2").replace("9 RETURN", '9 NEXT:PRINT"N"') for ln in oom("DIMX(500)") if ln[0] != "3"],
+    "o-rec": ["5 E=0:D=0:ONERRORGOTO900", "50 GOSUB800", '70 PRINT"T";E:RETURN', "800 D=D+1:GOSUB800",
+              '900 E=E+1:IFE>1THENPRINT"EMPTY";ERR:END:ELSERESUME70', "CLEAR200,34050", "RUN"],
 }
 MACHINES = ("Philips_VG_8020", "zerobas_MSX1_EU")
 

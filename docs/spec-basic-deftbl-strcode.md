@@ -36,7 +36,7 @@ with a *string* code:
   identity `elsize == type` holds and no map is needed.)
 
 **The two namespaces are distinct, and they happen to agree on the value `1`.**
-`DEFTBL_STR` is used symmetrically for the write ([`sub/deftype.asm edt_codes`](../sub/deftype.asm))
+`DEFTBL_STR` is used symmetrically for the write ([`sub/deftype.asm deftype_tenant`](../sub/deftype.asm))
 and the test ([`basic/vars.asm vnk_dollar`](../basic/vars.asm)), so namespace P is
 internally consistent whatever its value. But **three sites feed a namespace-P
 code straight into namespace C**, and today that is invisible because `1 == 1`:

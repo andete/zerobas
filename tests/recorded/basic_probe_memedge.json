@@ -316,6 +316,195 @@
     "result":[
      "  Ok                                      NEW                                     Ok                                      MAXFILES=2                              Ok                                      PRINTVARPTR(#0);VARPTR(#1);VARPTR(#2)                                           -3995 -3730 -3465                       Ok                                      CLEAR300,&HC000                         Ok                                      PRINTVARPTR(#0);VARPTR(#2)              -17179 -16649                           Ok                                      MAXFILES=1                              Ok                                      PRINTVARPTR(#1)                         -16649                                  Ok                                                                                                                                                                                                      color  auto   goto   list   run       "
     ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","1 DIMZ%(60):I=0:J=0:K=0:L=0:M=0","2 FORI=1TO2","3 FORJ=1TO2","4 FORK=1TO2","5 ERASEZ%:PRINT\"F\"","CLEAR200,33970","RUN",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      1 DIMZ%(60):I=0:J=0:K=0:L=0:M=0         2 FORI=1TO2                             3 FORJ=1TO2                             4 FORK=1TO2                             5 ERASEZ%:PRINT\"F\"                      CLEAR200,33970                          Ok                                      RUN                                     F                                       Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","1 DIMZ%(60):I=0:J=0:K=0:L=0:M=0","2 FORI=1TO2","3 FORJ=1TO2","4 FORK=1TO2","5 ERASEZ%:PRINT\"F\"","CLEAR200,33969","RUN",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      1 DIMZ%(60):I=0:J=0:K=0:L=0:M=0         2 FORI=1TO2                             3 FORJ=1TO2                             4 FORK=1TO2                             5 ERASEZ%:PRINT\"F\"                      CLEAR200,33969                          Ok                                      RUN                                     Out of memory in 4                      Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","1 DIMZ%(60):I=0:J=0:K=0:L=0:M=0","2 GOSUB3","3 GOSUB4","4 GOSUB5","5 GOSUB6","6 ERASEZ%:PRINT\"F\"","CLEAR200,33928","RUN",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      1 DIMZ%(60):I=0:J=0:K=0:L=0:M=0         2 GOSUB3                                3 GOSUB4                                4 GOSUB5                                5 GOSUB6                                6 ERASEZ%:PRINT\"F\"                      CLEAR200,33928                          Ok                                      RUN                                     F                                       Ok                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","1 DIMZ%(60):I=0:J=0:K=0:L=0:M=0","2 FORI=1TO2","3 FORJ=1TO2","4 FORK=1TO2","5 FORL=1TO2","6 FORM=1TO2","7 ERASEZ%:PRINT\"F\"","CLEAR200,34041","RUN",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      1 DIMZ%(60):I=0:J=0:K=0:L=0:M=0         2 FORI=1TO2                             3 FORJ=1TO2                             4 FORK=1TO2                             5 FORL=1TO2                             6 FORM=1TO2                             7 ERASEZ%:PRINT\"F\"                      CLEAR200,34041                          Ok                                      RUN                                     Out of memory in 6                      Ok                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","1 DIMZ%(60):I=0:J=0:K=0:L=0:M=0","2 FORI=1TO2","3 FORJ=1TO2","4 FORK=1TO2","5 FORL=1TO2","6 FORM=1TO2","7 ERASEZ%:PRINT\"F\"","CLEAR200,34042","RUN",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      1 DIMZ%(60):I=0:J=0:K=0:L=0:M=0         2 FORI=1TO2                             3 FORJ=1TO2                             4 FORK=1TO2                             5 FORL=1TO2                             6 FORM=1TO2                             7 ERASEZ%:PRINT\"F\"                      CLEAR200,34042                          Ok                                      RUN                                     F                                       Ok                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","1 DIMZ%(60):I=0:J=0:K=0:L=0:M=0","2 GOSUB3","3 GOSUB4","4 GOSUB5","5 GOSUB6","6 ERASEZ%:PRINT\"F\"","CLEAR200,33927","RUN",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      1 DIMZ%(60):I=0:J=0:K=0:L=0:M=0         2 GOSUB3                                3 GOSUB4                                4 GOSUB5                                5 GOSUB6                                6 ERASEZ%:PRINT\"F\"                      CLEAR200,33927                          Ok                                      RUN                                     Out of memory in 5                      Ok                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","1 DIMZ%(60):I=0:J=0:K=0:L=0:M=0","2 GOSUB3","3 GOSUB4","4 GOSUB5","5 GOSUB6","6 GOSUB7","7 GOSUB8","8 GOSUB9","9 GOSUB10","10 ERASEZ%:PRINT\"F\"","CLEAR200,33992","RUN",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      1 DIMZ%(60):I=0:J=0:K=0:L=0:M=0         2 GOSUB3                                3 GOSUB4                                4 GOSUB5                                5 GOSUB6                                6 GOSUB7                                7 GOSUB8                                8 GOSUB9                                9 GOSUB10                               10 ERASEZ%:PRINT\"F\"                     CLEAR200,33992                          Ok                                      RUN                                     F                                       Ok                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","1 DIMZ%(60):I=0:J=0:K=0:L=0:M=0","2 FORI=1TO2","3 FORJ=1TO2","4 FORK=1TO2","5 FORL=1TO2","6 GOSUB7","7 ERASEZ%:PRINT\"F\"","CLEAR200,34024","RUN",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      1 DIMZ%(60):I=0:J=0:K=0:L=0:M=0         2 FORI=1TO2                             3 FORJ=1TO2                             4 FORK=1TO2                             5 FORL=1TO2                             6 GOSUB7                                7 ERASEZ%:PRINT\"F\"                      CLEAR200,34024                          Ok                                      RUN                                     F                                       Ok                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","1 DIMZ%(60):I=0:J=0:K=0:L=0:M=0","2 GOSUB3","3 GOSUB4","4 GOSUB5","5 GOSUB6","6 GOSUB7","7 GOSUB8","8 GOSUB9","9 GOSUB10","10 ERASEZ%:PRINT\"F\"","CLEAR200,33991","RUN",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      1 DIMZ%(60):I=0:J=0:K=0:L=0:M=0         2 GOSUB3                                3 GOSUB4                                4 GOSUB5                                5 GOSUB6                                6 GOSUB7                                7 GOSUB8                                8 GOSUB9                                9 GOSUB10                               10 ERASEZ%:PRINT\"F\"                     CLEAR200,33991                          Ok                                      RUN                                     Out of memory in 9                      Ok                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","1 DIMZ%(60):I=0:J=0:K=0:L=0:M=0","2 FORI=1TO2","3 FORJ=1TO2","4 FORK=1TO2","5 FORL=1TO2","6 GOSUB7","7 ERASEZ%:PRINT\"F\"","CLEAR200,34023","RUN",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      1 DIMZ%(60):I=0:J=0:K=0:L=0:M=0         2 FORI=1TO2                             3 FORJ=1TO2                             4 FORK=1TO2                             5 FORL=1TO2                             6 GOSUB7                                7 ERASEZ%:PRINT\"F\"                      CLEAR200,34023                          Ok                                      RUN                                     Out of memory in 6                      Ok                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","1 DIMZ%(60):I=0:J=0:K=0:L=0:M=0","2 GOSUB3","3 GOSUB4","4 GOSUB5","5 GOSUB6","6 FORI=1TO2","7 ERASEZ%:PRINT\"F\"","CLEAR200,33962","RUN",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      1 DIMZ%(60):I=0:J=0:K=0:L=0:M=0         2 GOSUB3                                3 GOSUB4                                4 GOSUB5                                5 GOSUB6                                6 FORI=1TO2                             7 ERASEZ%:PRINT\"F\"                      CLEAR200,33962                          Ok                                      RUN                                     F                                       Ok                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","1 DIMZ%(60):I=0:J=0:K=0:L=0:M=0","2 GOSUB3","3 GOSUB4","4 GOSUB5","5 GOSUB6","6 FORI=1TO2","7 ERASEZ%:PRINT\"F\"","CLEAR200,33961","RUN",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      1 DIMZ%(60):I=0:J=0:K=0:L=0:M=0         2 GOSUB3                                3 GOSUB4                                4 GOSUB5                                5 GOSUB6                                6 FORI=1TO2                             7 ERASEZ%:PRINT\"F\"                      CLEAR200,33961                          Ok                                      RUN                                     Out of memory in 6                      Ok                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","1 DIMZ%(60):E=0:B=0:ONERRORGOTO7","2 GOSUB4","3 PRINT\"BACK\";E:END","4 DIMX(500)","7 E=E+1:IFE>1THENPRINT\"EMPTY\";ERR:END:ELSERESUME9","9 RETURN","CLEAR200,34050","RUN",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      1 DIMZ%(60):E=0:B=0:ONERRORGOTO7        2 GOSUB4                                3 PRINT\"BACK\";E:END                     4 DIMX(500)                             7 E=E+1:IFE>1THENPRINT\"EMPTY\";ERR:END   :ELSERESUME9                            9 RETURN                                CLEAR200,34050                          Ok                                      RUN                                     EMPTY 3                                 Ok                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","1 DIMZ%(60):E=0:B=0:ONERRORGOTO7","2 GOSUB4","3 PRINT\"BACK\";E:END","4 B=((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((1))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))","7 E=E+1:IFE>1THENPRINT\"EMPTY\";ERR:END:ELSERESUME9","9 RETURN","CLEAR200,34050","RUN",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      1 DIMZ%(60):E=0:B=0:ONERRORGOTO7        2 GOSUB4                                3 PRINT\"BACK\";E:END                     4 B=(((((((((((((((((((((((((((((((((   (((((((((((((((((((((((((((1)))))))))   )))))))))))))))))))))))))))))))))))))   ))))))))))))))                          7 E=E+1:IFE>1THENPRINT\"EMPTY\";ERR:END   :ELSERESUME9                            9 RETURN                                CLEAR200,34050                          Ok                                      RUN                                     EMPTY 3                                 Ok                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","1 DIMZ%(60):E=0:B=0:ONERRORGOTO7","2 GOSUB4","3 PRINT\"BACK\";E:END","4 A(1)=1:B(1)=1:C(1)=1:D(1)=1","7 E=E+1:IFE>1THENPRINT\"EMPTY\";ERR:END:ELSERESUME9","9 RETURN","CLEAR200,34050","RUN",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      1 DIMZ%(60):E=0:B=0:ONERRORGOTO7        2 GOSUB4                                3 PRINT\"BACK\";E:END                     4 A(1)=1:B(1)=1:C(1)=1:D(1)=1           7 E=E+1:IFE>1THENPRINT\"EMPTY\";ERR:END   :ELSERESUME9                            9 RETURN                                CLEAR200,34050                          Ok                                      RUN                                     EMPTY 3                                 Ok                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","1 DIMZ%(60):E=0:B=0:ONERRORGOTO7:DEFFNA(X)=FNA(X)+1","2 GOSUB4","3 PRINT\"BACK\";E:END","4 B=FNA(1)","7 E=E+1:IFE>1THENPRINT\"EMPTY\";ERR:END:ELSERESUME9","9 RETURN","CLEAR200,34050","RUN",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      1 DIMZ%(60):E=0:B=0:ONERRORGOTO7:DEFF   NA(X)=FNA(X)+1                          2 GOSUB4                                3 PRINT\"BACK\";E:END                     4 B=FNA(1)                              7 E=E+1:IFE>1THENPRINT\"EMPTY\";ERR:END   :ELSERESUME9                            9 RETURN                                CLEAR200,34050                          Ok                                      RUN                                     EMPTY 3                                 Ok                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","1 DIMZ%(60):E=0:B=0:ONERRORGOTO7","2 GOSUB4","3 PRINT\"BACK\";E:END","4 CLEAR30000","7 E=E+1:IFE>1THENPRINT\"EMPTY\";ERR:END:ELSERESUME9","9 RETURN","CLEAR200,34050","RUN",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      1 DIMZ%(60):E=0:B=0:ONERRORGOTO7        2 GOSUB4                                3 PRINT\"BACK\";E:END                     4 CLEAR30000                            7 E=E+1:IFE>1THENPRINT\"EMPTY\";ERR:END   :ELSERESUME9                            9 RETURN                                CLEAR200,34050                          Ok                                      RUN                                     EMPTY 3                                 Ok                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","5 E=0:D=0:ONERRORGOTO900","50 GOSUB800","70 PRINT\"T\";E:RETURN","800 D=D+1:GOSUB800","900 E=E+1:IFE>1THENPRINT\"EMPTY\";ERR:END:ELSERESUME70","CLEAR200,34050","RUN",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      5 E=0:D=0:ONERRORGOTO900                50 GOSUB800                             70 PRINT\"T\";E:RETURN                    800 D=D+1:GOSUB800                      900 E=E+1:IFE>1THENPRINT\"EMPTY\";ERR:E   ND:ELSERESUME70                         CLEAR200,34050                          Ok                                      RUN                                     T 1                                     EMPTY 3                                 Ok                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","1 DIMZ%(60):E=0:B=0:ONERRORGOTO7","2 FORI=1TO2","4 DIMX(500)","7 E=E+1:IFE>1THENPRINT\"EMPTY\";ERR:END:ELSERESUME9","9 NEXT:PRINT\"N\"","CLEAR200,34050","RUN",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      1 DIMZ%(60):E=0:B=0:ONERRORGOTO7        2 FORI=1TO2                             4 DIMX(500)                             7 E=E+1:IFE>1THENPRINT\"EMPTY\";ERR:END   :ELSERESUME9                            9 NEXT:PRINT\"N\"                         CLEAR200,34050                          Ok                                      RUN                                     EMPTY 1                                 Ok                                                                                                                                                                                                                                                                                                                                                                                                              color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","1 DIMZ%(60):E=0:B=0:ONERRORGOTO7","2 GOSUB4","3 PRINT\"BACK\";E:END","4 A$=STRING$(250,65)","7 E=E+1:IFE>1THENPRINT\"EMPTY\";ERR:END:ELSERESUME9","9 RETURN","CLEAR200,34050","RUN",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      1 DIMZ%(60):E=0:B=0:ONERRORGOTO7        2 GOSUB4                                3 PRINT\"BACK\";E:END                     4 A$=STRING$(250,65)                    7 E=E+1:IFE>1THENPRINT\"EMPTY\";ERR:END   :ELSERESUME9                            9 RETURN                                CLEAR200,34050                          Ok                                      RUN                                     BACK 1                                  Ok                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","1 DIMZ%(60):E=0:B=0:ONERRORGOTO7","2 GOSUB4","3 PRINT\"BACK\";E:END","4 ERROR7","7 E=E+1:IFE>1THENPRINT\"EMPTY\";ERR:END:ELSERESUME9","9 RETURN","CLEAR200,34050","RUN",""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  Ok                                      NEW                                     Ok                                      1 DIMZ%(60):E=0:B=0:ONERRORGOTO7        2 GOSUB4                                3 PRINT\"BACK\";E:END                     4 ERROR7                                7 E=E+1:IFE>1THENPRINT\"EMPTY\";ERR:END   :ELSERESUME9                            9 RETURN                                CLEAR200,34050                          Ok                                      RUN                                     BACK 1                                  Ok                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
+    ]
    }
   ]
  }

@@ -111,8 +111,7 @@ dl_lnok:
                 ; The store must also leave the stack its reserve: the machine stack
                 ; descends from the pool's top, and growing the program pushes the
                 ; variable area up behind it, so a store bounded only by STKTOP
-                ; would walk the variables into the live stack. Same reserve as
-                ; ctl_alloc keeps below the frontier (docs/spec-basic-spmerge.md §9).
+                ; would walk the variables into the live stack.
                 ; STK_STORE_RESERVE: the VG-8020's store edge, sysvars.inc.
                 ld      de,-STK_STORE_RESERVE
                 add     hl,de               ; -= STK_STORE_RESERVE
@@ -923,12 +922,8 @@ exa_off:
 ; subroutine (`NEXT without FOR`, as on both references; docs/control-stack.md §3).
 gosub_push:
                 push    hl
-                ld      hl,(STREND)
-                ld      de,GOSUB_FRAME + CTL_FRAME_MARGIN
-                add     hl,de               ; no wrap: see ctl_alloc
-                ex      de,hl
-                ld      hl,(CSP)
-                rst     $20
+                ld      de,GOSUB_ROOM
+                call    frame_room
                 pop     de                  ; DE = the resume pointer
                 ret     c                   ; collided with the variable area
                 ld      hl,FSP
@@ -955,26 +950,11 @@ gosub_push:
                 ld      (SAVSTK),sp
                 or      a
                 jp      (ix)
-; gosub_stk_over: shared control-stack-overflow tail (ex_gosub, the traps, DEF FN, the pool).
-gosub_stk_over:
-                ; The VG-8020 empties its stack on this overflow, so the pool goes
-                ; too: in the handler of a trapped GOSUB overflow FRE(0) reads nearly
-                ; all memory and a RETURN is `RETURN without GOSUB` (a plain trapped
-                ; ERROR inside one GOSUB keeps its frame, on both machines). ctl_reset empties the pool
-                ; as RUN / CLEAR do (every GOSUB / FOR / DEF FN frame and trap
-                ; record); the word at SAVSTK -- run_prog's return, just above this
-                ; statement's own stack -- is untouched, so the trap branch and the
-                ; abort still unwind to it, and the run loop re-bases SP on the new
-                ; frontier at the handler's first line (go_stmt).
-                ; Evidence: evidence/gosubedge_probe.py.
+oom_main:                                   ; out_of_memory's other half (basic/main.asm)
                 call    ctl_reset
                 xor     a
                 ld      (TRAPSVC),a         ; no trap in service: its record went too
-                ld      a,$CE               ; control-stack overflow landmark
-err7_mark:                                  ; A = the landmark; the out-of-memory
-                                            ; tail above joins here
-                ld      (ERRMARK),a
-                ld      a,7                 ; ERR 7: out of memory
+                ld      a,ERRNO_OOM
                 jp      raise_error
 ; --- ex_gosub: GOSUB <line> --------------------------------------------------
 ex_gosub:
@@ -992,7 +972,7 @@ ex_gosub_at:                                ; ON ... GOSUB enters here: HL on th
                 inc     hl                  ; past the operand
                 call    skip_stmt_tail      ; HL -> ':' or EOL; BC kept
                 call    gosub_push          ; push frame; BC kept; CF set = full
-                jr      c,gosub_stk_over
+                jr      c,oom_main
                 ld      h,b
                 ld      l,c
                 call    jump_line

@@ -66,12 +66,12 @@ var_room:
                 push    hl
                 ld      hl,(STREND)
                 add     hl,bc
-                jp      c,low_oom
+                jp      c,out_of_memory
                 ex      de,hl               ; DE = the new end
                 ld      hl,-STK_ALLOC_RESERVE
                 add     hl,sp
                 rst     $20
-                jp      c,low_oom
+                jp      c,out_of_memory
                 ld      hl,(STREND)
                 ld      (STREND),de
                 pop     bc

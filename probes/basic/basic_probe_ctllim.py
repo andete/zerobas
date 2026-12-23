@@ -7,7 +7,7 @@ WHY THIS EXISTS. Control frames live in one pool that descends from the stack
 top and must stop at `STREND`, the first byte above the variables and arrays
 (docs/control-stack.md §6). Whatever makes a variable or an array stores
 STREND. A path that grew the region without storing it would leave it too LOW,
-and `ctl_alloc` would hand out frames INSIDE live variables. Nothing raises; the
+and `for_alloc` would hand out frames INSIDE live variables. Nothing raises; the
 program just gets wrong answers later. This gate looks for that.
 
 🎯 THE ROWS TEST THE CORRUPTION, NOT THE POINTER. A probe that read `STREND` back
@@ -167,9 +167,8 @@ def nest_prog():
     """D-STACKFLOOR: the pool driven to its floor, then a 16-deep expression WITH
     EVERY FRAME STILL STANDING (the handler RESUMEs, it does not RETURN). The
     VG-8020 evaluates it (evidence/poolexh_run.out, 3962 frames standing);
-    with frames kept only 256 clear of the arrays zerobas managed 2 levels once
-    the evaluator had a floor, and a refusal here RESUMEs into itself -- which
-    this gate reads as NOTHING PRINTED. CTL_FRAME_MARGIN (768) is the fix."""
+    a refusal here RESUMEs into itself -- which
+    this gate reads as NOTHING PRINTED."""
     expr = "(" * NEST_AFTER + "1" + "+1)" * NEST_AFTER
     return ["5 CLEAR 200",
             "10 ONERRORGOTO900",
@@ -300,12 +299,11 @@ def main():
             if got_s is None:                     # zerobas only, per the note above
                 bad.append(f"{s}/{lab}")
                 if lab == "l.nest":
-                    # knife K-SF2 (CTL_FRAME_MARGIN back to 256) reads exactly this
                     print(f"🔴 {s} {lab}: NOTHING PRINTED while both references "
                           f"answered -- the tail's expression was REFUSED (ERR 7) "
                           f"and the handler RESUMEd into the refusal for ever: the "
                           f"frames left the evaluator too little room "
-                          f"(CTL_FRAME_MARGIN, basic/sysvars.inc).")
+                          f"(FOR_ROOM and GOSUB_ROOM, basic/sysvars.inc).")
                     continue
                 print(f"🔴 {s} {lab}: NOTHING PRINTED while both references "
                       f"answered. A floor stale enough to reach the interpreter's "

@@ -143,9 +143,15 @@ stk_room:
                 sbc     hl,sp               ; CF iff SP is above it: room to recurse
                 pop     hl
                 ret     c
-low_oom:
-                ld      a,ERRNO_OOM         ; no room: Out of memory
-                jp        raise_now
+; out_of_memory: every Out of memory a statement or an expression runs into, as on the
+; VG-8020: the stack of FOR, GOSUB and trap records is emptied, so a trapped one leaves the
+; handler room to work in, and a RETURN there is `RETURN without GOSUB`. A typed ERROR 7 and
+; Out of string space empty nothing. Evidence: probes/basic/basic_probe_memedge.py.
+out_of_memory:
+                in      a,($A8)             ; a math tenant may be in page 1: main (slot 0) back,
+                and     $F3                 ; as raise_now does
+                out     ($A8),a
+                jp      oom_main            ; basic/program.asm
 
 ; --- sh_go_g: sh_go behind stk_room ---------------------------------------------
 ; The guarded entry of the string-heap gateway, for every op reached from an
@@ -291,7 +297,7 @@ mem_fit:
                 pop     de
                 ret     nc
 mft_no:
-                jp      gosub_stk_over
+                jp      out_of_memory
 
 ; mem_boot: the start-up's layout under HIMEM, 200 bytes of string space.
 ; mem_set: DE = MEMSIZ, HL = STKTOP. Keeps both.

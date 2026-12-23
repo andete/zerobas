@@ -212,9 +212,7 @@ store_line:
                                             ; vars_reset)
                 cp      8                   ; a bare number naming no line
                 jp      z,raise_error       ; is ERR 8, trappable (as the VG-8020)
-                ld      a,$CC               ; out-of-memory landmark (distinct byte)
-                jp      err7_mark           ; ERRMARK := A, then ERR 7 --
-                                            ; gosub_stk_over's own tail, verbatim
+                jp      out_of_memory
 basicint_play:                              ; the pinned $73E5's target (header:
                 call    pl_args             ; basic/missing.asm)
 bp_ret:
@@ -1211,11 +1209,6 @@ fch_select:
                 call    fch_modes_ptr
                 ld      a,(hl)              ; A = the mode
                 ret
-; for_alloc -- ex_for's frame allocation. A tail jump: ctl_alloc's carry and DE reach
-; ex_for's `jp c,ef_over`.
-for_alloc:
-                ld      hl,FOR_FRAME
-                jp      ctl_alloc
     IF BASICINT_PINS
                 ds      $6F1D - $, $00
 basicint_6f1d:

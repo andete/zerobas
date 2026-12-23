@@ -607,20 +607,20 @@ ev_f_empty:
 ; --- stk_guard: the evaluator's stack floor -----------------------------------
 ; Called first in ev_f, which every unbounded expression recursion passes through (a
 ; parenthesis, a function argument, a unary minus, NOT, each operand after a pending
-; operator). stk_oom is the refusal's tail; it falls into ev_f_raise, so the two stay adjacent.
+; operator).
 ; in: nothing. out: returns (CF set) while SP is more than STK_EVAL_RESERVE above
 ; STREND (the first free byte above the arrays). Clobbers HL and F only; BC is
 ; preserved because callers such as ex_sound keep a register number in C across `call eval`.
 ;
 ; Why: the machine stack descends from the pool's frontier into the free gap, and the
-; other floor (ctl_alloc's static 256 B margin) is tested only when a frame is pushed,
+; other floor (FOR_ROOM, GOSUB_ROOM) is tested only when a frame is pushed,
 ; not while an expression recurses. Deep nesting (20 parentheses reach 756 B below the
 ; frontier, 32 nested ABS 1332 B) would overwrite an array DIM'd to the edge. The
 ; VG-8020 checks as it recurses and raises Out of memory at 24 nested ABS.
 ;
 ; A refusal raises Out of memory; the raise resets SP, so nothing is unwound.
 ;
-; The reserve (STK_EVAL_RESERVE, basic/sysvars.inc) is not ctl_alloc's 256: it need hold
+; The reserve (STK_EVAL_RESERVE, basic/sysvars.inc) need hold
 ; only what runs below a factor that passed, the deepest leaf (a transcendental, a
 ; sub-ROM tenant's CALSLT frames) plus an interrupt.
 ; Evidence: evidence/stackcorrupt_run.out, evidence/stackhw_run.out.
@@ -632,8 +632,7 @@ stk_guard:
                 pop     bc                  ; (POP touches no flag)
                 sbc     hl,sp               ; CF iff SP is above it: room to recurse
                 ret     c
-stk_oom:
-                ld      e,ERRNO_OOM         ; Out of memory; falls into ev_f_raise
+                jp      out_of_memory
 ev_f_raise:                                 ; shared tail: E = the ERR number to raise
                 ld      a,e
                 jp      raise_now

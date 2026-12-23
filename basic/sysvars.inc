@@ -2294,17 +2294,13 @@ CSP             equ     $FC8A   ; the pool's allocation frontier, descending (2)
 ; Evidence: evidence/deepctl_edge_probe.py, evidence/flatedge_probe.py, evidence/guardattr_probe.py,
 ;   evidence/stackcorrupt_run.out.
 STK_EVAL_RESERVE equ   115    ; see stk_guard; checked by stackcorrupt's leaf rows
-; CTL_FRAME_MARGIN: what a FRAME push (ctl_alloc) keeps free, a whole
-; page so ctl_alloc's one-byte `cp high` is the whole test. It
-; is above STK_ALLOC_RESERVE for the statement stack under a frame; the evaluator's own
-; guard covers expressions. On a trapped GOSUB / FOR overflow the pool is emptied, as on
-; the VG-8020 (a RETURN in the handler is `RETURN without GOSUB`), so no frames stand
-; while the handler evaluates.
-; Evidence: evidence/leafdepth_run.out, evidence/poolexh_run.out.
-CTL_FRAME_MARGIN equ   256
-    IF low CTL_FRAME_MARGIN
-                db      CTL_FRAME_MARGIN_MUST_BE_WHOLE_PAGES
-    ENDIF
+; What a FOR and a GOSUB (or a trap) want free between the variables and the frontier, their
+; own frame of FOR_FRAME / GOSUB_FRAME bytes included: the VG-8020's to the byte, at every
+; depth. What is left below the frame, 125 and 127 bytes, is more than STK_EVAL_RESERVE and
+; STK_ALLOC_RESERVE ask. On a refusal the pool is emptied (out_of_memory).
+; Evidence: probes/basic/basic_probe_memedge.py.
+FOR_ROOM        equ     150
+GOSUB_ROOM      equ     134
 CTL_STACK_MARGIN equ    256    ; ctllim-acceptance is green at this size; a larger one costs GOSUB depth for nothing.
                                ; Its one user is the GC's sort-buffer headroom
                                ; (sub/strheap.asm); the three edges below use

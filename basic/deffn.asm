@@ -162,7 +162,7 @@ ev_fn:
                 add     hl,bc
                 pop     bc
                 sbc     hl,de
-                jp      nc,stk_oom
+                jp      nc,out_of_memory
                 ex      de,hl
                 ld      sp,hl
                 ex      de,hl

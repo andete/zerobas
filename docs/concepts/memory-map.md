@@ -353,14 +353,11 @@ Every RAM cell is declared in [basic/sysvars.inc](../../basic/sysvars.inc)
 (and `disk/equates.inc`, `sub/`); [tools/ram_map.py](../../tools/ram_map.py)
 generates [docs/ram-map.md](../ram-map.md) from them.
 
-The boundaries are derived, not stored, in
-[sub/strheap.asm](../../sub/strheap.asm): `strheap_ceiling` is the lower of
-`HIMEM` and the text ceiling boot chose (`TXTCEIL`: `$ECF8` without a disk,
-`$E36A` with one); `strheap_floor` subtracts the string space;
-`strheap_chantab` subtracts `MAXFILES` × 267; `strheap_varceil` is the stack
-top. The stack's floor is the published `STREND`, and `ctl_alloc` in
-[basic/str-engine.asm](../../basic/str-engine.asm) refuses a frame that would
-reach it, keeping a reserve for the Z80 stack. The cold start in
+`MEMSIZ` and `STKTOP` are worked out by `mem_layout` in
+[basic/main.asm](../../basic/main.asm) from the lower of `HIMEM` and the text
+ceiling boot chose (`TXTCEIL`). The stack's floor is the published `STREND`:
+`FOR` wants 150 free bytes above it and `GOSUB` 134 (`frame_room` in
+[basic/str-engine.asm](../../basic/str-engine.asm)). The cold start in
 [basic/interp.asm](../../basic/interp.asm) sets `HIMEM` to `TXTMAX` unless a
 disk ROM has already lowered it (`install_basic_hooks`,
 [disk/kernel.asm](../../disk/kernel.asm)); `CLEAR` checks and records its two

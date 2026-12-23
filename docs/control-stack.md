@@ -88,7 +88,7 @@ A dispatch pushes the `GOSUB` frame, then the record directly below it, and sets
 
 **A nested `DEF FN` call** takes nothing from the pool. It saves the running call's parameter block on the machine stack, as `[the next saved block:2][size:2][the block]`, and `FNSP` (the published `PRMSTK`, "the previous definition block on the stack") heads the chain, so the string collector finds the strings in it. An error clears `FNSP`; the blocks go with the stack.
 
-`FOR` takes its frame with `ctl_alloc`, which keeps the machine stack: `ctl_alloc` (HL = size; CF clear and HL = base on success, CF set when full) lowers `CSP` and, through `ctl_reloc` in [basic/cload.asm](../basic/cload.asm), moves the live part of the machine stack, `[SP, old CSP)`, down by the frame's size, adjusting `SAVSTK`, so that no return address stays above the new frame. The run loop re-bases `SP` on `CSP` at every line, which also reclaims stack left behind by frames that were popped.
+`FOR` takes its frame with `for_alloc`, which keeps the machine stack: `for_alloc` (CF clear and HL = base on success, CF set when full) lowers `CSP` and, through `ctl_reloc` in [basic/cload.asm](../basic/cload.asm), moves the live part of the machine stack, `[SP, old CSP)`, down by the frame's size, adjusting `SAVSTK`, so that no return address stays above the new frame. The run loop re-bases `SP` on `CSP` at every line, which also reclaims stack left behind by frames that were popped.
 
 ## 3. How `NEXT`, `RETURN` and `RESUME` search the frames
 
@@ -132,13 +132,13 @@ What clears it:
 
 ## 5. Depth limits and the errors they raise
 
-A frame push refuses when the new base would be less than `STREND` plus `CTL_FRAME_MARGIN` (256 bytes, one page), or when `CSP` would wrap. The margin leaves room for the machine stack below the frontier. The VG-8020 refuses a frame with about 130 bytes left, so zerobas gives up a few frames sooner near the end of memory (the former gosuboom probe, row `edge`; no longer in the gate).
+A frame push refuses when fewer than 150 bytes (`FOR`, `FOR_ROOM`) or 134 (`GOSUB` and a trap, `GOSUB_ROOM`) are free between `STREND` and `CSP`, the frame included. Both are the VG-8020's to the byte, at every depth tried (`make memedge-acceptance`). What is left below the frame is for the machine stack.
 
 The reachable depth is therefore a property of the memory map: it falls with every variable and array (the floor `STREND` rises), with `CLEAR n`, with `MAXFILES`, and with a lowered `HIMEM`. The absolute depth is not gated, because the references cannot agree on it either; what is gated is the model (section 7).
 
 Errors:
 
-- **Out of memory (ERR 7)** from `GOSUB`, `FOR`, a trap dispatch (either the frame or the record), all through `gosub_stk_over`. It empties the whole pool with `ctl_reset` and zeroes `TRAPSVC`, as the VG-8020 does: in the handler of a trapped overflow `FRE(0)` reads nearly all memory, a `RETURN` is `RETURN without GOSUB` and a `NEXT` finds no frame. A trapped plain error inside one `GOSUB` keeps its frame (the former gosuboom probe, rows `ret` and `one`; no longer in the gate). The word at `SAVSTK` is left alone, so the abort or trap still unwinds to the run loop.
+- **Out of memory (ERR 7)**, from `GOSUB`, `FOR`, a trap dispatch, an expression, `DIM`, a new variable, a nested `FN` or a refused `CLEAR` or `MAXFILES`, all through `out_of_memory` ([basic/main.asm](../basic/main.asm)). It empties the whole pool with `ctl_reset` and zeroes `TRAPSVC`, as the VG-8020 does: in the handler a `RETURN` is `RETURN without GOSUB` and a `NEXT` finds no frame. A typed `ERROR 7`, `Out of string space` and every other error keep the frames (`make memedge-acceptance`). The word at `SAVSTK` is left alone, so the abort or trap still unwinds to the run loop.
 - **`NEXT without FOR` (ERR 1)** and **`RETURN without GOSUB` (ERR 3)**: section 3.
 - No separate "stack overflow" error exists.
 
@@ -160,6 +160,6 @@ Evaluator and `DEF FN` depth share the pool only at its lower edge. Expression r
 | `make trapsvc-acceptance` | section 4's rows, including `int.nest` (a `GOSUB` inside a handler must leave the handler's own return recognised); each two-window row's first number is an arming guard checked before any verdict |
 | `make ctllim-acceptance` | section 6: each row drives the pool to its floor and counts changed cells, which must be zero, with a scalar-only row, an array row and a control row |
 | `make dimedge-acceptance`, `make parennest-acceptance`, `make deffn-acceptance` | the stack-room edges and `DEF FN` depth against the VG-8020 |
-| `make unit-test` | [tests/test_ctl_reloc.py](../tests/test_ctl_reloc.py): `ctl_alloc`'s live-stack move, with no emulator |
+| `make unit-test` | [tests/test_ctl_reloc.py](../tests/test_ctl_reloc.py): `for_alloc`'s live-stack move, with no emulator |
 
 The `trapsvc` gate is checked by cutting the code it guards ([evidence/trapsvc_calib.py](../evidence/trapsvc_calib.py)): cutting the in-service-to-ON value in `trap_return_check` reddens the rows that depend on the re-enable.

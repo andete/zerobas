@@ -8,7 +8,7 @@
 ; (sub/loadsave.asm, sub/tapeprog.asm). This file keeps what they call back into:
 ; do_run / run_prog_top, the cassette ASCII reader (cas_ascii_load, cal_getbyte,
 ; cas_in_getbyte), the load commit (load_commit_prog, dpl_walk, disk_prog_load,
-; ascii_load, autoexec_run), and ctl_reloc (tail jump from ctl_alloc in
+; ascii_load, autoexec_run), and ctl_reloc (tail jump from for_alloc in
 ; str-engine.asm; CLEAR calls it too). cascap-body.inc is included for cas_capture_name.
 ;
 ; CLOAD and LOAD"CAS:" read a tokenised BASIC program off cassette into the
@@ -425,10 +425,10 @@ autoexec_run:
 
 
 ; --- ctl_reloc: move the live block out of the new frame's way --------------
-; Tail-jumped from ctl_alloc (basic/str-engine.asm), which has set CSP to the frame's
+; Tail-jumped from for_alloc (basic/str-engine.asm), which has set CSP to the frame's
 ; base (docs/spec-basic-spmerge.md §9).
 ;   in:  HL = the base (== the new frontier), DE = the frame size
-;   out: HL = the base, CF = 0, and `ret` goes to ctl_alloc's own caller
+;   out: HL = the base, CF = 0, and `ret` goes to for_alloc's own caller
 ;
 ; `SP` lives in this region, so a frame would land below the return addresses in flight
 ; and the next `ret` would pop the frame. The block between `SP` and the frontier moves
@@ -438,7 +438,7 @@ autoexec_run:
 ; expression evaluator has unwound, so it is the handler's own chain (a pushed word
 ; or two, a return address or two), about ten bytes.
 ;
-; ctl_alloc jumps here rather than calling: a `call` would push a return address onto
+; for_alloc jumps here rather than calling: a `call` would push a return address onto
 ; the block being relocated.
 ctl_reloc:
                 add     hl,de               ; HL = the old frontier
@@ -454,11 +454,11 @@ ctl_reloc:
                 ld      b,a                 ; BC = frontier - SP = the block length
                 jr      c,ctr_done          ; SP above the frontier: nothing between them to move
                 ; No empty-block test: `ldir` with BC=0 would copy 65536 bytes, but the block is at
-                ; least two bytes (ctl_alloc's caller's return address is below the frontier).
+                ; least two bytes (for_alloc's caller's return address is below the frontier).
                 or      a
                 sbc     hl,de               ; HL = SP - size = where the block goes
                 di                          ; SP first: an interrupt must not push into the block
-                ; The bare `ei` below is correct: every ctl_alloc caller runs with interrupts on
+                ; The bare `ei` below is correct: ex_for runs with interrupts on
                 ; (statement-level pushes; the ISR only sets
                 ; TRAPPEND). The block between SP and the old frontier moves whole.
                 ; z80flow: ld-sp same

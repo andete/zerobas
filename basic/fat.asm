@@ -103,7 +103,7 @@ ex_for:
                 ld      (FOR_CUR+FRM_LINE),hl
                 ; The FOR frames a NEXT may match are [CSP, FSP): moving CSP is the push.
                 call    for_alloc
-                jp      c,gosub_stk_over    ; it would reach the variables: Out of memory
+                jp      c,out_of_memory    ; it would reach the variables: Out of memory
                 ex      de,hl
                 ld      hl,FOR_CUR
                 ld      bc,FOR_FRAME

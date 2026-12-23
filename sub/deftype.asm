@@ -16,7 +16,7 @@
 ;
 ; All four DEF<type> verbs crunch to single-byte tokens ($AB..$AE, matching the reference),
 ; so this tenant reads the token back from below the handed-over cursor and
-; indexes a 4-byte type-code table. No memory-ABI flag byte carries
+; works out the type code. No memory-ABI flag byte carries
 ; the verb (see ex_deftype in basic/usr.asm).
 ;
 ; Clean-room: this is our own code, relocated. No disassembly.
@@ -30,19 +30,22 @@ deftype_tenant:
                 ; handing the cursor over, so the byte just BELOW it is that
                 ; token: $AB DEFSTR, $AC DEFINT, $AD DEFSNG, $AE DEFDBL. They
                 ; are contiguous (basic/sysvars.inc: do not reorder), so
-                ; `sub DEFSTR_TOKEN` gives a 0..3 index into edt_codes.
+                ; `sub DEFSTR_TOKEN` gives 0..3.
                 ;
                 ; No range check: the only caller is ex_deftype, which the
                 ; dispatch table reaches from exactly these four token rows.
                 ld      a,(hl)              ; the statement token itself
                 inc     hl                  ; step over it -> range-list text
                 sub     DEFSTR_TOKEN        ; $AB..$AE -> 0..3
-                push    hl
-                ld      hl,edt_codes
-                add     a,l                 ; index (the table cannot straddle a
-                ld      l,a                 ;  page: 4 bytes, see the align note)
-                ld      c,(hl)              ; C = DEFTBL type code for this verb
-                pop     hl
+                ld      b,a
+                ld      a,DEFTBL_STR        ; 0: DEFSTR
+                jr      z,edt_code
+                ld      a,1                 ; 1..3: 2 integer, 4 single, 8 double
+edt_dbl:
+                add     a,a
+                djnz    edt_dbl
+edt_code:
+                ld      c,a                 ; C = DEFTBL type code for this verb
                 ; fall into edt_list
 ; --- range-list parser: C = type code (preserved by skip_spaces/is_letter/upcase)
 edt_list:
@@ -118,25 +121,3 @@ edt_skip_spaces:
                 ret     nz
                 inc     hl
                 jr      edt_skip_spaces
-
-; Type codes in token order ($AB DEFSTR, $AC DEFINT, $AD DEFSNG, $AE DEFDBL):
-; 2 int / 4 single / 8 double / DEFTBL_STR string (basic/sysvars.inc). The index
-; add in deftype_tenant is 8-bit (`add a,l`), so these four bytes must not cross
-; a 256-byte boundary. The pad below enforces that (at most 3 bytes; it emits
-; nothing when already clear) and the asserts after it prove it; if one fires,
-; this pad broke. An edit to an earlier sub file once moved the table onto a
-; page boundary: docs/deffn-impl-2026-08-22.md §4.5.
-    IF (low $) > 252
-                ds      256 - (low $), $00
-    ENDIF
-edt_codes:
-                db      DEFTBL_STR          ; $AB DEFSTR
-        IF ((edt_codes + 3) / 256) - (edt_codes / 256)
-                ERROR   "edt_codes crosses a 256-byte boundary (deftype_tenant's 8-bit add)"
-        ENDIF
-                db      2                   ; $AC DEFINT
-                db      4                   ; $AD DEFSNG
-                db      8                   ; $AE DEFDBL
-    IF (high edt_codes) != (high (edt_codes+3))
-                db      EDT_CODES_STRADDLES_A_PAGE__ADD_A_L_INDEX_IS_8_BIT
-    ENDIF
