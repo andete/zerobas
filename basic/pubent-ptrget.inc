@@ -104,7 +104,7 @@ vfc_exp0:
                 cp      c
                 ret     z                   ; the same type: the bytes as they are
                 cp      4
-                jr      z,vfc_round6
+                jp      z,sng_round         ; double -> single
                 xor     a                   ; single -> double: four zero bytes
                 ld      hl,FAC+4
                 ld      b,4
@@ -112,20 +112,13 @@ vfc_zlp:        ld      (hl),a
                 inc     hl
                 djnz    vfc_zlp
                 ret
-vfc_round6:                                 ; double -> single
-                ld      a,(FAC+4)
-                cp      $50
-                ret     c                   ; below a half: cut
-                ld      hl,FAC+3
-                ld      b,3
-                jp      bcd_up              ; a carry out goes one decade up, the sign kept
 
 ; cmul_zero: combine_mul's float arm (basic/float-arith.asm), first the zero products; here where there is room.
 ; In: pop_lhs_and_probe's state (the lhs in LHS_FACTYP / LHS_FAC or FP_LHSVAL, the rhs in FACTYP / FAC or DE).
 ; A float operand whose exponent byte is 0 makes the product a zero, and the VG-8020's carries one operand's
 ; digit bytes: the left's when either operand is a double, else the right's -- whichever of the two is the zero
 ; (an integer's as a single: 3 gives 30 00 00). Exponent byte 0, a double (evidence/KOP_run1.out, KOP ZM).
-; An integer 0 is such a zero too. Otherwise on to cmul_float, HL clobbered (fx_cvt sets it), DE kept for an
+; An integer 0 is such a zero too. Otherwise on to cmul_dbl, HL clobbered, DE kept for an
 ; integer rhs.
 cmul_zero:
                 ld      a,(LHS_FACTYP)
@@ -147,7 +140,7 @@ cmz_lval:
                 ld      e,0                 ; (a float rhs: nothing reads DE)
 cmz_rval:
                 or      e
-                jp      nz,cmul_float
+                jp      nz,cmul_dbl
 cmz_zero:
                 ld      a,(LHS_FACTYP)
                 ld      b,a

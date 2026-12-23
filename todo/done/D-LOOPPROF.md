@@ -1,4 +1,4 @@
-- [ ] **D-LOOPPROF — Where a plain statement's time goes: five measured levers**
+- [x] **D-LOOPPROF — Where a plain statement's time goes: five measured levers**
       (Filed 2026-10-20 from a host profile.)
       🎚️ TIER 5 — on-par speed: the `%` FOR loop, 84 ticks against 73 over 3000 passes on 2026-11-14 (the rest is faster than the VG-8020).
       🤖 **AUTONOMOUS** — each lever is a slice; results must stay byte-identical.
@@ -206,3 +206,7 @@
       NEXT's dispatch ~550, against ~1530 for the whole VG-8020 pass). ➡️ Shorten that path
       rather than redesign the frame: e.g. NEXT's step without the cached-entry re-fetch and
       re-bias (nxi_take ~350 T for an add / store / signed compare).
+      ✅ **DONE 2026-12-23**: `NEXT` rewritten with one arm for integers and one for real numbers. 1000 empty passes, VG-8020 / zerobas in
+      ticks: `%` 25/24, default 77/69, `STEP .5` 82/73 (161 before), 50001 to 51000 78/78 (186 before), counting down 80/71, two nested
+      100/97, `NEXT I` 95/98. Left: a single-precision variable, 66/74. The levers built on exact integers (`nx_pki`, `fx_cvt`) are gone:
+      with packed numbers the plain way is as fast.

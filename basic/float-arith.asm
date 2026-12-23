@@ -4,7 +4,7 @@
 ; float-arith.asm -- the floating-point arithmetic core, included only inside
 ; basic/main.asm. It holds the typed binary operators (combine_add, combine_sub,
 ; combine_mul, combine_div_float, combine_pow, combine_cmp), the operands as doubles
-; (dac_dbl, ops_dbl, dbl_int, nx_pack), the store coercions (fac_to_sng, fac_to_dbl),
+; (dac_dbl, ops_dbl, dbl_int, int_bcd), the store coercions (fac_to_sng, fac_to_dbl),
 ; conversion of the FAC to integers (domain_convert_core, fac_to_int_*), signed integer
 ; \ and MOD (signed_div_de_bc, signed_mod_de_bc), the cmp16_bits and div10 leaves that
 ; must sit in the page-0 low region, and the console row-bound helpers crt_rows / crt_cp.
@@ -432,7 +432,7 @@ dac_dbl:
 dbl_int:
                 push    hl
                 ex      de,hl
-                call    nx_pack
+                call    int_bcd
                 pop     hl
 dbl_tail:                                   ; a single's last four bytes as a double
                 ld      a,l
@@ -496,22 +496,24 @@ flt_ret_uint:
 fac_to_sng:
                 call    dac_dbl
 dac_sng:
-                ld      a,(DAC+4)
-                cp      $50
-                jr      c,dsn_cut
-                ld      hl,DAC+3
-                ld      b,3
-                call    bcd_up
-dsn_cut:
+                call    sng_round
                 ld      a,4
                 jp      fac_typ_int16
+; --- sng_round: the first four bytes of the double in DAC := it as a single.
+sng_round:
+                ld      a,(DAC+4)
+                cp      $50
+                ret     c
+                ld      hl,DAC+3
+                ld      b,3
+                jp      bcd_up
 
-; --- nx_pack: HL = an int16, DE -> a variable's value field -------------------
+; --- int_bcd: HL = an int16, DE -> a variable's value field -------------------
 ; Writes [lead][3 BCD pairs] -- what the packed form
 ; of the same exact value, single or double alike (an int16 has at most
-; five digits; a double's last four bytes are already 0, nx_pki said so).
+; five digits; the caller clears a double's last four bytes).
 ; Clobbers A, BC, DE, HL.
-nx_pack:
+int_bcd:
                 ld      a,h
                 or      l
                 jp      z,npk_zero
@@ -754,30 +756,6 @@ abs16:
 ; int fast path vs BCD widen-and-combine, and returns DE = result with FACTYP
 ; set (2 for the int paths, 8 for any float path).
 
-; A float `+ - *` whose operands both hold exact int16 values runs on the int
-; path: `A=I+7` with I a default-type (double) loop counter would otherwise be
-; a BCD widen plus fp_add. The float arms below (caddsub_float, cmul_float)
-; first ask fx_cvt whether each operand is an exact int16 (nx_pki over its
-; packed bytes; an int16 operand is one already). If both are, they call the
-; int path (caddsub_int / cmul_int) on those values and fx_tail turns its
-; answer into what the BCD path would have left:
-;   * the int path's own exact answer (FACTYP = 2, DE), made a double by dbl_int, leaves
-;     through fac_dbl_int16, the BCD path's own tail;
-;   * an int path that overflowed has already run the BCD op itself, through
-;     ops_dbl on the original operands (FACTYP = 8); fx_tail hands
-;     that back as it stands.
-; Never taken: a fraction, a value past int16, -32768 as a float (nx_pki), a
-; zero lead byte over a nonzero mantissa or a "negative zero" ($80 lead), and
-; an int16 rhs of $8000: for '-' the int path keeps that one as int16 (no
-; promotion), which a float operand must not inherit. Then the float arm runs
-; the BCD path.
-; Canonical operands only, as for nx_fast: a mantissa with a leading 0 digit
-; ($42 $05 = 5) or a nibble above 9, which only POKE or CVS / CVD of foreign
-; bytes can produce, is read by nx_pki as the integer its digits spell and gets
-; the canonical answer, where the BCD add could keep the odd form.
-; Page 1 is mapped here: combine_* are reached only from main page-1 code (the
-; climber's cl_leaf, NEXT), never from a tenant.
-
 ; --- combine_add / combine_sub: ev_e's '+'/'-' sites. Two thin entry points
 ; sharing one body (FP_OPMODE, own scratch, 0=add/1=sub). The int fast path
 ; differs only in adc-vs-sbc (both set P/V on signed 16-bit overflow, unlike
@@ -797,9 +775,8 @@ combine_sub:
 caddsub_go:
                 ld      (FP_OPMODE),a
                 call    pop_lhs_and_probe
-                jr      nz,caddsub_float
+                jr      nz,caddsub_dbl
                 ld      hl,(FP_LHSVAL)
-caddsub_int:                                ; HL = the lhs, DE = the rhs
                 ld      a,(FP_OPMODE)
                 or      a                   ; CF=0 (needed by adc/sbc) + tests the mode
                 jr      nz,caddsub_int_sub
@@ -820,20 +797,15 @@ caddsub_int_check:
                 ; (`(-32768\1)+(-32768\1)` promotes to -65536), which is why
                 ; the operation mode is tested and not just DE.
                 or      a                   ; A still holds FP_OPMODE
-                jr      z,caddsub_old       ; '+' -> always promote
+                jr      z,caddsub_dbl       ; '+' -> always promote
                 ld      a,d
                 xor     $80
                 or      e
-                jr      nz,caddsub_old      ; '-' promotes, unless the RHS is $8000
+                jr      nz,caddsub_dbl      ; '-' promotes, unless the RHS is $8000
 caddsub_ok:
                 ex      de,hl
                 jp      set_factyp_int_ret
-caddsub_float:
-                call    fx_cvt              ; NC: HL = the lhs, DE = the rhs, both
-                jr      c,caddsub_old       ; exact int16s
-                call    caddsub_int
-                jr      fx_tail
-caddsub_old:                                ; the float path, and the int path's
+caddsub_dbl:                                ; the float path, and the int path's
                 call    ops_dbl ; promotion (DE = the rhs either way)
 caddsub_disp:
                 ld      a,(FP_OPMODE)
@@ -850,9 +822,8 @@ caddsub_disp:
 combine_mul:
                 call    pop_lhs_and_probe
                 jp      nz,cmul_zero        ; a float operand: zero products first
-                                            ; (basic/pubent-ptrget.inc), then cmul_float
+                                            ; (basic/pubent-ptrget.inc), then cmul_dbl
                 ld      hl,(FP_LHSVAL)
-cmul_int:                                   ; HL = the lhs, DE = the rhs
                 ; The product's sign rides C (abs16 and mul16x16_32 keep it) and
                 ; the rhs rides the stack. The 32767/32768 bound is one borrow
                 ; (`cp $80` -> CF = positive, then 32768 - P - CF).
@@ -882,60 +853,9 @@ cmul_int:                                   ; HL = the lhs, DE = the rhs
                 jp      set_factyp_int_ret
 cmul_overflow:
                 pop     de                  ; DE = the rhs, as ops_dbl
-cmul_old:                                   ; wants it (the float path's is live)
+cmul_dbl:                                   ; wants it (the float path's is live)
                 call    ops_dbl
                 jp      fp_mul        ; overflow raises inside
-cmul_float:
-                call    fx_cvt              ; NC: HL = the lhs, DE = the rhs, both
-                jr      c,cmul_old          ; exact int16s
-                call    cmul_int
-; --- fx_tail: the int path came back from a float arm's exact-int16 detour ------
-; FACTYP = 2: DE is its exact answer -> the BCD path's FAC and tail. Otherwise
-; it overflowed into the BCD op, whose answer (FAC, DE and every register) is
-; final: AF, the one pair the test below takes, is put back.
-fx_tail:
-                push    af
-                call    factyp_is2
-                jr      z,fxt_int
-                pop     af
-                ret
-fxt_int:
-                pop     hl                  ; (the int path's AF: dead)
-                ld      hl,FAC
-                call    dbl_int
-                jp      fac_dbl_int16       ; FACTYP := 8, DE := flt_to_int16
-
-; --- fx_cvt: are both operands of a float `+ - *` exact int16s? ------------
-; In: the popped lhs (LHS_FACTYP; FP_LHSVAL or LHS_FAC), the rhs (FACTYP; DE or
-; FAC). Out: NC, HL = the lhs, DE = the rhs; or CF (one is not, or the rhs is
-; the int16 $8000), DE then still the rhs's own DE when that rhs is an int16
-; (the only case ops_dbl reads it). Clobbers A, BC, HL (and DE on a
-; float rhs, whose DE nothing reads).
-fx_cvt:
-                call    factyp_is2
-                jr      z,fxc_rint          ; an int16 rhs is its DE
-                ld      b,a                 ; B = the type = the byte count (4 / 8)
-                ld      hl,FAC
-                call    nx_pki              ; NC: DE = its exact value
-                ret     c
-fxc_rint:
-                ld      a,d
-                xor     $80
-                or      e
-                scf
-                ret     z                   ; $8000 (only an int16 can be): the int path's
-                                            ; '-' would keep it int16, the BCD path not
-                ld      hl,(FP_LHSVAL)
-                ld      a,(LHS_FACTYP)
-                cp      2
-                ret     z                   ; NC: an int16 lhs is FP_LHSVAL
-                push    de
-                ld      b,a
-                ld      hl,LHS_FAC
-                call    nx_pki              ; NC: DE = the lhs's exact value
-                ex      de,hl
-                pop     de
-                ret
 
 ; --- combine_div_float: ev_t's '/' site. Always float ----------------------
 ; ('/' is always real division, always double).

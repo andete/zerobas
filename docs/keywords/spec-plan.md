@@ -495,8 +495,8 @@ I=3 TO 1` once, I 4 -- predicted 0 runs: a miss); an integer variable TRUNCATES 
 ends); a limit it cannot hold is Overflow at the FOR; STEP 0 never ends, also with the start past the limit; limit and
 STEP are read once; a FOR that fails pushes NO frame. Four differences, filed: [D-FORFRAME](../../todo/done/D-FORFRAME.md)
 (TIER 3: a failed FOR keeps its frame on zerobas -- with RESUME NEXT and STEP missing the program hangs),
-[D-FORINTLIM](../../todo/open/D-FORINTLIM.md), [D-FORSTEP0](../../todo/open/D-FORSTEP0.md),
-[D-NEXTCREATE](../../todo/open/D-NEXTCREATE.md). **Three probe faults, each caught by a run that read wrong on BOTH
+[D-FORINTLIM](../../todo/done/D-FORINTLIM.md), [D-FORSTEP0](../../todo/done/D-FORSTEP0.md),
+[D-NEXTCREATE](../../todo/done/D-NEXTCREATE.md). **Three probe faults, each caught by a run that read wrong on BOTH
 machines:** recording only the LAST error (RESUME NEXT runs on along the line: a failed FOR's body and NEXT then raise
 NEXT without FOR over the FOR's own error); a guard `IF WN%>20 THEN n` before NEXT (a false IF skips the rest of the
 line, NEXT included: every loop read one run) -- now `ON -(WN%>20) GOTO n`; and a VARPTR of a variable that does not

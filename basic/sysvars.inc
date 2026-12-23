@@ -2328,23 +2328,19 @@ CAS_VMIS        equ     $F879   ; sticky: 1 = a verify mismatch was seen (1) -- 
 ; with no per-frame type tag and no walk. (docs/spec-basic-forvar.md §4.1/§4.6)
 GSP             equ     $FC92   ; newest GOSUB frame's address; == CTLTOP if none (2)
 FSP             equ     $FC94   ; the FOR run's FLOOR: FOR frames are [CSP,FSP) (2)
-; A FOR frame is 25 B (the reference's size, docs/reference-stack-frames.md §2; docs/spec-basic-forfloat.md), laid out
-;   [name1][name0][type] [limit: type + 8] [step: type + 8] [CURLINE:2] [body:2]
-; A SLOT is what a factor leaves: FACTYP, then the int16 (type 2, 2 B used) or
-; FAC's 8 bytes -- so NEXT runs `var + step` and `var : limit` through the
-; evaluator's own combine_add / combine_cmp, int16 fast path and BCD alike.
-FOR_FRAME       equ     25      ; FOR frame size, in bytes
+; A FOR frame, 25 B, the reference's size (docs/reference-stack-frames.md §2). Limit and step
+; are in the variable's type: a `%` loop's are integers in the first two bytes of their
+; fields, any other loop's are doubles.
+FOR_FRAME       equ     25
+FRM_KIND        equ     0       ; the variable's type: 2 / 4 / 8 (1)
+FRM_VALUE       equ     1       ; the address of its value: a scalar does not move (2)
+FRM_ENDS        equ     3       ; the comparison of variable and limit that ends it, 0 none (1)
+FRM_STEP        equ     4       ; (8)
+FRM_LIMIT       equ     12      ; (8; offset 20 is not used)
+FRM_LINE        equ     21      ; CURLINE of the FOR (2)
+FRM_BODY        equ     23      ; the text behind it (2)
 SEQ_EOF         equ     $F707   ; seqio tenant -> main: 1 = the TAPE channel is at its end (1 B)
-FOR_CUR         equ     BUFTX   ; scratch: a working copy of one FOR frame, and
-                                ; also the key a NEXT parses into before it matches
-                                ; (nx_have only writes it after the match, so the two uses cannot
-                                ; collide). In BUFTX, statement-exclusive (FOR / NEXT);
-                                ; FOR_LIM..FOR_SIGN follow. (25)
-FOR_LIM         equ     FOR_CUR + 3     ; the limit slot [type][8] (9)
-FOR_STEP        equ     FOR_CUR + 12    ; the step slot [type][8] (9)
-FOR_LINE        equ     FOR_CUR + 21    ; CURLINE of the FOR (2)
-FOR_BODY        equ     FOR_CUR + 23    ; the loop body's text pointer (2)
-FOR_SIGN        equ     FOR_CUR + 25    ; NEXT's scratch: the step's sign byte (1)
+FOR_CUR         equ     BUFTX   ; FOR builds its frame here (25)
 CSP             equ     $FC8A   ; the pool's allocation frontier, descending (2)
 ; --- CTL_STACK_MARGIN: what the pool leaves for the MACHINE STACK ------------
 ; SP descends from the pool's frontier, so the frontier cannot be allowed down to STREND:
@@ -3143,7 +3139,7 @@ MSGESC_SUB      equ     6       ; body = this byte alone -> the sub-ROM tenant
     IF BUFTX < STRSCR + 9 || GFX_DFSTK + 4*GFX_DFCAP > GFX_POVF
                 db      S14D_BUFTX_GUESTS_OUTSIDE_THEIR_57_BYTES
     ENDIF
-    IF FOR_SIGN + 1 > GFX_POVF || PU_DEC + 1 > GFX_POVF || GFX_DEXP + GFX_DEXP_CAP > GFX_DFTOP
+    IF FOR_CUR + FOR_FRAME > GFX_POVF || PU_DEC + 1 > GFX_POVF || GFX_DEXP + GFX_DEXP_CAP > GFX_DFTOP
                 db      S14D_BUFTX_GUEST_OVERRAN
     ENDIF
 

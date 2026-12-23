@@ -1200,54 +1200,6 @@ ex_ret_under:
 ;     frame, every FOR opened since it, and a trap service record if this RETURN
 ;     is a handler's -- all sit at lower addresses than DE.
 
-; --- for_name: parse a FOR/NEXT loop variable into the frame key -------------
-; Shared by ex_for and ex_next (docs/spec-basic-forvar.md §4.3).
-; in:  HL = cursor at the name's first letter (the caller has run is_letter).
-; out: FOR_CUR[0..2] = the frame's KEY; A = the resolved type; BC = the key
-;      (var_name_key's, untouched by for_key -- ex_for hands A and BC straight to
-;      var_alloc_or_find); HL advanced past the whole name and its type suffix.
-; Clobbers A, BC, DE, HL (var_name_key's own contract).
-;
-; The key is [name1][name0][type], not [name0][name1][type]: `LD (nn),BC` writes
-; C first and var_name_key returns B = name0 / C = name1, and for_get/
-; for_set_typed read it straight back with `ld bc,(FOR_CUR)`. So name0 lives at
-; FOR_CUR+1, and every reader says +1 deliberately; name1 is 0 for any
-; single-character name, so a bare-NEXT sentinel on FOR_CUR+0 would match
-; `NEXT A` against any top frame.
-;
-; FOR_CUR is also NEXT's key: it is scratch that only ex_for and nx_have write,
-; and nx_have writes it after the match, so ex_next parks its parsed key here
-; and nx_scan compares each frame against it in place; the ldir after a match
-; rewrites the same three bytes.
-;
-; for_key is the second entry point (for_name falls into it): ex_next parses
-; with tgt_parse, which resolves a subscript too, but the frame-key store is the
-; same three fields. ex_for must not switch to tgt_parse (spec-basic-nxary.md
-; §5.2).
-for_name:
-                call    var_name_key        ; BC = key, HL past name + suffix,
-for_key:                                    ; (VARTYPE) = the resolved type (the
-                ld      (FOR_CUR),bc        ; suffix, or the DEFtbl default for
-                ld      a,(VARTYPE)         ; name0 when there is none)
-                ld      (FOR_CUR+2),a
-                ret
-
-; --- for_set_at: FOR's start value -> the loop variable's ENTRY --------------
-; in:  HL = the entry ex_for created-or-found before the start expression, the
-;      value live as eval left it, FOR_CUR[2] = the type.
-; A `%` loop variable keeps eval's int16 tail (FACTYP forced to 2), so
-; `FOR A%=1.7 TO 3` starts at 2 on both references (the int coercion would
-; truncate to 1). Any other type takes the value whole (`FOR A=.5` starts at
-; .5). Falls into var_store_at.
-; With I new, the VG-8020's `FOR I=FRE(0) TO ...` reads 11 B less than if I were
-; created after the start expression: it makes I's 11 B double before that
-; expression runs. ex_for's header has the order.
-; Evidence: evidence/letnew_run.out.
-for_set_at:
-                ld      a,(FOR_CUR+2)
-                cp      2
-                call    z,set_factyp2       ; a `%` loop keeps eval's int16 tail;
-                                            ; set_factyp2 touches A and FACTYP only
 ; --- var_store_at: HL = a scalar's ENTRY -> coerce the live RHS into it ------
 ; in:  HL = the entry (type, name, value), DE valid iff (FACTYP) == 2,
 ;      else FAC/FACTYP hold the RHS's own float value -- var_store_fac's RHS
@@ -1267,7 +1219,8 @@ var_store_at:
                 ld      a,(hl)              ; A = the entry's own type (2/4/8)
                 inc     hl
                 inc     hl
-                inc     hl                  ; HL = its value field
+                inc     hl
+var_store_val:                              ; HL = the value field, A = the type
                 push    hl                  ; [value] across the coercion
                 cp      2
                 jr      z,vsa_int
@@ -1311,817 +1264,180 @@ ary_store_write:
                 jr      z,vsa_single
                 jr      vsa_dwiden
 
-; --- slot_store / slot_load: a FOR frame's typed limit/step slot -------------
-; A slot is [FACTYP][8]: an int16 in its first two bytes, or FAC's eight. Its
-; job is to hand NEXT the value exactly as the factor that FOR evaluated left it,
-; so combine_add / combine_cmp see the same operand an expression would.
-; slot_store: HL = slot, the value live (FACTYP + DE or FAC). Clobbers A,BC,DE,HL.
-; An exact-int16 limit/step is kept as an int16 slot -- an int16 as eval left it,
-; or a single/double that holds an exact int16 (`TO N` with N = 300) converted
-; (nx_pki), for `%` loops too. Both slots int16 sends NEXT down its int path
-; (nx_fast); the first NEXT that cannot take it widens the int16 slots for good
-; (nx_demote) into the packed double, so the BCD path never widens per pass. A
-; fraction or a value past int16 is stored as it stands. A `%` loop with a
-; fractional slot runs the general path, which gives the same answers (an exact
-; int16 compares and adds the same as the double holding it, and an add past
-; int16 is ERR 6 at the int store whichever operand type promoted it);
-; nx_demote never widens a `%` loop's int16 slot back.
-slot_store:
-                ld      a,(FACTYP)
-                ld      b,a                 ; B = the type = the byte count (4 / 8)
-                and     3                   ; 2 = an int16 (kept); 3 = a string --
-                jr      nz,sst_go           ; neither is a float to test
-                push    hl
-                ld      hl,FAC
-                call    nx_pki              ; an exact int16 in a single/double?
-                pop     hl
-                jr      c,sst_go            ; no: stored as it stands
-                ld      a,2                 ; yes: an int16 slot, DE = the value
-                jr      sst_typ
-sst_go:
-                ld      a,(FACTYP)
-sst_typ:
-                ld      (hl),a
-                inc     hl
-                cp      2
-                jr      nz,sst_fac
-                ld      (hl),e
-                inc     hl
-                ld      (hl),d
-                ret
-sst_fac:
-                ex      de,hl
-                ld      hl,FAC
-                ld      bc,8
-                ldir
-                ret
-; slot_load: HL = slot -> FACTYP, and DE (int16) or FAC. Out: A = the byte whose
-; bit 7 is the value's SIGN -- an int16's high byte, a BCD value's lead byte
-; (sign + exponent). Clobbers A,BC,DE,HL.
-slot_load:
-                ld      a,(hl)
-                ld      (FACTYP),a
-                inc     hl
-                cp      2
-                jr      nz,sld_fac
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)
-                ld      a,d
-                ret
-sld_fac:
-                ld      de,FAC
-                ld      a,(hl)
-                ld      bc,8
-                ldir
-                ret
-
-; --- ex_for: FOR <var> = <init> TO <limit> [STEP <step>] ---------------------
-; Create-or-find the loop variable, assign init to it, then push a frame
-; [name1][name0][type][limit slot:9][step slot:9][CURLINE:2][resume-ptr:2] (25 B,
-; the reference's size; sysvars.inc FOR_FRAME) and fall through to run the loop
-; body (the statements following FOR). NEXT consults the top frame.
-;
-; The loop variable is an ordinary scalar variable reference (docs/spec-basic-
-; forvar.md): any name (2 significant chars), any type suffix, the DEFtbl
-; default when there is none -- what LET and READ and INPUT accept.
-;
-; The type is in the frame because the references put it in the match:
-; `FOR A%=1 TO 3` / `NEXT A` is NEXT without FOR on both machines, so the loop
-; variable's identity is (name0, name1, type) and nx_scan compares all three.
-; One field serves both the match and the store: var_find_typed keys on exactly
-; that triple.
-;
-; The variable exists before the start expression runs (the VG-8020's
-; `FOR I=FRE(0) TO ...` with I new reads 11 B less -- I's whole double entry),
-; so the lookup is made in front of inc_eval and the store goes through the
-; entry (for_set_at). Still one lookup; `FOR A$=` is refused before it, so a
-; string name is never created here.
-; `FOR A(1)=` is a Syntax error (both references): var_name_key walks a name and
-; a suffix and never a subscript, so it leaves HL on the `(` and the EQ_TOKEN
-; test below rejects it.
-    IF BASICINT_PINS
-                                            ; (ex_for lives in basic/fat.asm in the
-                                            ; shipping build)
-    ELSE
-ex_for:
-                inc     hl                  ; past the FOR token
-                call    req_letter          ; FOR needs a loop variable
-                call    for_name            ; FOR_CUR[0..2] = the key; A = the type
-                cp      DEFTBL_STR          ; `FOR A$=` -- and `DEFSTR A` / `FOR AB=` --
-                jp      z,type_mismatch_error ; are ERR 13, not ERR 2 (both refs). The test is on
-                                            ; the resolved type, not on the `$`
-                                            ; char.
-                push    hl                  ; [cursor]
-                call    var_alloc_or_find            ; A = the type, BC = the key (for_name's
-                                            ; out) -> HL = the variable's entry,
-                                            ; created zero-valued if new, before
-                                            ; the start expression; Out of memory
-                                            ; raised inside (var_alloc_or_find)
-                ex      (sp),hl             ; HL = cursor, [entry] across '=' + eval
-                call    skip_eq             ; '=' -> $EF
-                jp      nz,stmt_error
-                call    inc_eval            ; DE = initial value, HL advanced
-                ex      (sp),hl             ; HL = entry, [cursor]
-                push    hl                  ; [cursor][entry]
-                call    for_set_at          ; var := initial value, through the entry
-                pop     de                  ; DE = the entry
-                pop     hl                  ; HL = the cursor
-                push    de                  ; [entry] -- kept for the frame
-                call    skip_spaces
-                cp      TO_TOKEN           ; TO -> $D9
-                jp      nz,stmt_error
-                call    inc_eval            ; the limit, as a factor leaves it
-                push    hl
-                ld      hl,FOR_LIM
-                call    slot_store          ; typed, not an int16 tail
-                pop     hl
-                call    set_factyp2         ; the default STEP below is an int16 1
-                call    skip_spaces
-                ; The default is loaded first and eval overwrites it, so the two
-                ; arms need no join. `ld de,nn` touches no flag, so the CP below
-                ; still reads skip_spaces' char.
-                ld      de,1                ; default step = +1
-                cp      STEP_TOKEN         ; STEP -> $DC (optional)
-                jr      nz,ef_havestep
-                call    inc_eval            ; DE = step
-ef_havestep:
-                push    hl
-                ld      hl,FOR_STEP
-                call    slot_store          ; the step, typed
-                pop     hl
-                ; The loop variable's entry is cached in the int16 limit's spare
-                ; slot bytes (+3..+4 of FOR_LIM: an int16 uses two of the eight):
-                ; nx_fast, which runs only when limit and step are int16, reads it
-                ; instead of walking the scalar chain every pass. Safe for the
-                ; frame's life: a new scalar is inserted at ARYTAB and shifts only
-                ; the arrays (sub/arrays.asm scv_alloc), and CLEAR / RUN / NEW / a
-                ; typed line drop every frame before anything else can move.
-                pop     de                  ; DE = the entry
-                ld      a,(FOR_LIM)
-                cp      2
-                jr      nz,ef_nocache       ; a float limit uses those bytes
-                ld      (FOR_LIM+3),de
-ef_nocache:
-                ld      (FOR_BODY),hl       ; the resume ptr (loop body)
-                push    hl                  ; and it rides the stack to the tail
-                                            ; below instead of being re-loaded --
-                                            ; ldir does not touch the stack
-                ld      hl,(CURLINE)        ; HL is free: the body rides the stack and
-                ld      (FOR_LINE),hl       ; HL is reloaded with FOR_FRAME just below
-                ; FSP is not touched here, and the NEXT walk rests on that: the FOR
-                ; run is [CSP, FSP), so lowering the frontier is the push and the run
-                ; stays contiguous -- nothing but a FOR frame is pushed without also
-                ; moving FSP.
-                ; A fault in the limit or STEP expression (a string: Type mismatch;
-                ; STEP with nothing: Missing operand) is raised before the frame is
-                ; pushed, so the NEXT that RESUME NEXT reaches finds no frame, as on
-                ; both references.
-                ; The two calls below must stay the size of the `ld hl,FOR_FRAME /
-                ; call ctl_alloc` pair they replace (6 B): an inline 3 B call here
-                ; shifted the code up to the $6CF3 pin and machine code that calls
-                ; into that stretch (Chuckie Egg) reset.
-                ; Evidence: probes/basic/spec/kfor.py.
-                call    for_alloc           ; HL := FOR_FRAME, ctl_alloc (its carry out)
-                jp      c,ef_over           ; collided with the variable area
-                ex      de,hl               ; DE = the frame base (ldir destination)
-                ld      hl,FOR_CUR          ; push the FOR_FRAME-byte frame
-                ld      bc,FOR_FRAME
-                ldir
-                jp      pop_exec            ; HL = loop body -> run it
-    ENDIF
-; ef_over is an alias of gosub_stk_over (byte-identical, position-independent).
-; Evidence: tools/dupspan_indep.py.
-ef_over         equ     gosub_stk_over
-
-; --- ex_next: NEXT [<var>] ---------------------------------------------------
-; Step the loop variable of the matching FOR frame, test against the limit, and
-; either resume at the frame's body (loop continues) or pop the frame and run on
-; (loop ends). A named NEXT closes any inner frames above the matching one.
-;
-; The name parse is for_name's, shared with ex_for, and the match is a
-; three-byte compare against FOR_CUR[0..2] -- name0, name1 and the resolved type.
-;
-; NEXT takes a comma-separated list (docs/spec-basic-nxlist.md): `NEXT B,A` is
-; exactly `NEXT B : NEXT A`. nx_end reads the `,` and re-enters at nx_comma; the
-; loop-continues exit (nx_again) resumes at the frame's own body and never sees
-; it, so the inner body runs its full count before the list moves on.
-; The list state is the sentinel's value, not a flag or a RAM cell: nx_scan
-; treats FOR_CUR+1 = 0 as "match the top frame" and any other non-letter as
-; "match nothing", so ex_next parks 0 and nx_comma parks 1. That one byte makes
-; `NEXT B,` a NEXT without FOR while a bare `NEXT` takes the top frame.
-;
-; A `$` NEXT name is not rejected here: `FOR A=1 TO 3` / `NEXT A$` is NEXT
-; without FOR on both references, not Type mismatch. var_name_key resolves a `$`
-; name's type to DEFTBL_STR (docs/spec-basic-forvar.md §4.2), a code ex_for refuses to put in a frame, so
-; such a
-; key matches nothing, walks the stack out and raises ERR 1.
+; --- ex_next: NEXT [<variable>[,<variable>]...] ----------------------------------
+; A loop is found by the address of its variable, so an array element matches none, though
+; its subscript is worked out: `NEXT A(99)` is Subscript out of range. A variable that does
+; not exist is made, as any other target. The FOR frames in reach are [CSP, FSP), down to
+; the innermost GOSUB. The loops inside the one found are closed; if none is, all stay.
+; `NEXT B,A` is `NEXT B : NEXT A`; the comma is read only when B's loop has ended.
 ex_next:
-                xor     a                   ; 0 = "a bare NEXT here matches the TOP
-                jr      nx_head             ; frame"
+                rst     $10
+                jr      nz,nx_item
+                push    hl                  ; no variable: the newest loop
+                ld      hl,(CSP)
+                call    nx_more
+                jr      nx_have
 nx_comma:
-                ; Reached only from nx_end, with HL on the `,` of a list.
-                ; 1 = "a bare NEXT here matches NOTHING". A trailing comma is not a
-                ; bare NEXT: `FOR A / FOR B / NEXT B,` is NEXT without FOR on both
-                ; references even though an outer frame is standing. 1 is not 0 and
-                ; is not a letter, so nx_scan's 3-byte compare walks the whole stack
-                ; out and nx_nofor raises ERR 1.
-                ld      a,1
-nx_head:
-                ld      (FOR_CUR+1),a       ; park the sentinel; for_name overwrites it
-                rst    $10                ; past the NEXT token (or past the `,`)
-                ; CHRGTR's Z is exactly "0 or `:`" -- the terminator nx_notletter
-                ; accepts after is_letter fails -- and leaves A = that byte, NC. A
-                ; bare NEXT goes straight on.
+                rst     $10
+                ld      de,0                ; `NEXT B,`: matches none
                 jr      z,nx_find
+nx_item:
                 call    is_letter
-                jr      nc,nx_notletter     ; no variable -- the parked sentinel stands
-                ; A NEXT operand is an ordinary variable reference, subscript and
-                ; all (docs/spec-basic-nxary.md). `NEXT A(1)` is NEXT without FOR
-                ; but `NEXT A(99)` is Subscript out of range, so the subscript is
-                ; evaluated -- and it auto-DIMs too (trap the error, then DIM, reads
-                ; Redimensioned array on both references). That is tgt_parse's
-                ; ary_op0_resolve op=0; the call sites are tabulated in tgt_parse's
-                ; own header (basic/vars.asm).
-                call    var_str_type        ; A = mode (0 num / 1 str); HL NOT advanced.
-                                            ; The $ arm must pick the STRING array
-                call    tgt_parse      ; BC=key, (VARTYPE)=type, (TGT_ADDR)=elem
-                                           ; Subscript out of range
-                call    for_key             ; FOR_CUR[0..2] = (BC, VARTYPE)
-                ; On the array path BC and (VARTYPE) are whatever ary_op0_resolve
-                ; left behind, so the key stored here is not the name's. That does
-                ; not matter, because the store below makes it unmatchable, and it
-                ; is cheaper to call for_key unconditionally than to branch around
-                ; it.
-                ; An element matches no frame: (TGT_ADDR) is 0 for a scalar and an
-                ; array element lives in RAM above $8000, so the high byte is 0 iff
-                ; scalar -- otherwise it is >= $80, which no is_letter-gated name0
-                ; can be. The key is unmatchable and ERR 1 falls out with no error
-                ; path.
-                ld      a,(TGT_ADDR+1)
-                or      a
-                jr      z,nx_find           ; a scalar keeps its real key
-                ld      (FOR_CUR+1),a
-                jr      nx_find
-; nx_nofor sits here, ahead of nx_find, to stay within `jr z` reach of nx_bound.
-; Entered only by that `jr`; nothing falls into it.
-nx_nofor:
-                pop     hl                  ; discard the saved cursor
-                ld      a,$CB               ; "next without for" landmark
-                ld      (ERRMARK),a
-                ld      a,1                 ; ERR 1: next without for
-                jp      raise_error
-nx_notletter:
-                ; `NEXT 1` is ERR 2 on the reference, not "next without for" -- only a
-                ; statement terminator is a variable-less NEXT. This one test serves
-                ; both entries, and the parked sentinel decides what a terminator
-                ; means: `NEXT` takes the top frame, `NEXT B,` matches nothing.
-                ; `NEXT B,1` lands on the same ERR 2 as `NEXT 1` (both references), which is why this
-                ; is a shared test and not a guard in nx_comma.
-                or      a
-                jr      z,nx_find
-                cp      COLON
-                jp      nz,stmt_error
-                                            ; falls through to nx_find
-nx_find:
-                push    hl                  ; save the post-NEXT cursor
-                ld      hl,(CSP)            ; the NEWEST frame -- the run's top
-                jr      nx_bound
-nx_miss:
-                pop     hl                  ; the frame just rejected
-                ld      de,FOR_FRAME
-                add     hl,de               ; close it: on to the next-older frame
-                ld      (CSP),hl            ; (a named NEXT closes inner frames as
-                                            ;  it walks)
-nx_bound:
-                ; One frame-stack bound test (docs/spec-basic-nxlist.md §4.3), entered from nx_find ("is the
-                ; stack
-                ; empty?") and from nx_miss ("did the walk run out?"); both arrive
-                ; with HL = FSP and both answer NEXT without FOR at zero. The
-                ; subtraction that answers it also continues into the frame-base
-                ; computation, so nx_scan need not reload (FSP).
-                ; The run is [CSP, FSP) and HL walks it from the top. It is
-                ; exhausted when HL reaches the floor, which is the base of the
-                ; innermost live GOSUB frame (not the base of an array). That makes
-                ; a NEXT stop at a GOSUB frame instead of matching past it:
-                ; `NEXT without FOR` on both references (docs/control-stack.md §3).
-                ld      de,(FSP)
-                ld      a,h
-                cp      d
-                jr      nz,nx_scan
-                ld      a,l
-                cp      e
-                jr      z,nx_nofor          ; reached the floor -> no frame left
+                jp      nc,stmt_error
+                call    var_str_type
+                call    tgt_parse           ; BC = the name, (TGT_ADDR) = an element or 0
+                ld      de,(TGT_ADDR)
+                ld      a,d
+                or      e
+                jr      nz,nx_find
+                push    hl
+                ld      a,(VARTYPE)
+                call    var_alloc_or_find
+                ex      de,hl
+                pop     hl
+                inc     de
+                inc     de
+                inc     de
+nx_find:                                    ; DE = the variable's value, HL = the cursor
+                push    hl
+                ld      hl,(CSP)
 nx_scan:
-                ld      a,(FOR_CUR+1)       ; name0 (for_name's header: +1, not +0)
-                or      a
-                jr      z,nx_have           ; bare NEXT accepts the top frame
+                call    nx_more
                 push    hl
-                ld      de,FOR_CUR
-                ld      b,3                 ; name0, name1 and the TYPE:
-nx_cmp:                                     ; `FOR A%` / `NEXT A` is NEXT without FOR on
-                ld      a,(de)              ; both references, so the type is part of the
-                cp      (hl)                ; identity and not just of the store.
-                inc     hl                  ; INC touches no flag, so the CP result
-                inc     de                  ; survives to the JR below.
-                jr      nz,nx_miss
-                djnz    nx_cmp
-                pop     hl                  ; matched -- falls through to nx_have
-nx_have:
-                push    hl                  ; save the frame base (for pop / keep)
-                ; An int16 limit and step (the fast path's condition, read in the
-                ; frame itself) copy only the 15 bytes nx_fast and nx_again read --
-                ; [name0 name1 type][limit type+2][step type+2][line][body] -- not
-                ; all 25. A bail to the general path re-copies the whole frame.
-                push    hl
-                ld      de,3
-                add     hl,de
-                ld      a,(hl)              ; the limit's type
-                ld      e,9
-                add     hl,de
-                cp      (hl)                ; == the step's type?
-                pop     hl
-                jr      nz,nx_fullcopy
-                cp      2
-                jr      nz,nx_fullcopy
-                jp      nxi                 ; a `%` variable steps in the frame
-nx_copy15:
-                ld      de,FOR_CUR
-                ldi
-                ldi
-                ldi
-                ldi
-                ldi
-                ldi                         ; name, type, the limit's type + int16
-                ldi
-                ldi                         ; + the cached entry
-                ld      bc,4
-                add     hl,bc
-                ex      de,hl
-                add     hl,bc
-                ex      de,hl
-                ldi
-                ldi
-                ldi                         ; the step's type + int16
-                ld      c,6
-                add     hl,bc
-                ex      de,hl
-                add     hl,bc
-                ex      de,hl
-                ldi
-                ldi
-                ldi
-                ldi                         ; FOR_LINE, FOR_BODY
-                jp      nx_fast
-nx_fullcopy:
-                ld      de,FOR_CUR          ; work on a copy of the frame
-                ld      bc,FOR_FRAME
-                ldir
-                ; Which path: a loop whose two slots are int16 tries nx_fast (a `%`
-                ; loop has its own arm there); a float loop with exactly one int16
-                ; slot (`FOR A=1 TO 9 STEP .5`) widens it for good first. A `%`
-                ; loop's mixed slots (`FOR I%=1 TO 3.7`, `STEP .5`) reach nx_demote
-                ; but must not be widened: they run the general path.
-                ld      a,(FOR_LIM)
-                cp      2
-                ld      a,(FOR_STEP)        ; (ld: the flags are the limit's)
-                jr      nz,nx_lnoint
-                cp      2
-                jp      z,nx_fast           ; both int16: the int path (`jp`: the
-                                            ; NEXT re-entry's re-base)
-                call    nx_demote           ; int16 limit, BCD step
-                jr      nx_slow
-nx_lnoint:
-                cp      2
-                call    z,nx_demote         ; BCD limit, int16 step
-nx_slow:
-                ; `var := var + step`, then `var : limit`, both through the
-                ; evaluator's own operators and its LHS-frame protocol
-                ; (push_lhs_frame with DE = the lhs, then the rhs as a factor leaves
-                ; it). Each has an int16 fast path that promotes to BCD on overflow
-                ; and a BCD path for anything fractional or past int16, so `STEP
-                ; .25`, `FOR A=56700 TO 56702`, `FOR A=1 TO 32767 STEP 16384` (A
-                ; ends at 32769) and a body that makes the variable fractional all
-                ; work.
-                ; Evidence: evidence/forfloat_probe.py.
-                call    for_get             ; the variable, at its OWN type
-                call    push_lhs_frame      ; (DE = an int16 variable's value)
-                ld      hl,FOR_STEP
-                call    slot_load           ; the step as the rhs; A = its sign byte
-                ld      (FOR_SIGN),a
-                call    combine_add         ; var + step
-                ; as after combine_cmp below
-                ; z80flow: depth 4
-                call    for_set_typed       ; stored, and left in FAC/DE as stored; a `%`
-                                            ; loop's Overflow is raised here, in the NEXT line
-                call    push_lhs_frame
-                ld      hl,FOR_LIM
-                call    slot_load
-                call    combine_cmp         ; A = 1 <, 2 =, 4 >
-                ; The two directions differ only in which verdict ends the loop (docs/spec-basic-nxlist.md
-                ; §4.4).
-                ; each push_lhs_frame / combine_* pair is balanced: back to nx_slow's depth,
-                ; the post-NEXT cursor (nx_find) and the frame base (nx_have) pushed
-                ; z80flow: depth 4
-                ld      b,a
-nx_cmpd:                                    ; (nx_fast joins here: B = its verdict)
-                ld      a,(FOR_SIGN)
-                rla                         ; CF = the step is negative
-                ld      a,4                 ; step >= 0: end when value > limit
-                jr      nc,nx_dir
-                ld      a,1                 ; step <  0: end when value < limit
-nx_dir:
-                cp      b
-                jr      z,nx_end
-nx_again:
-                pop     hl                  ; frame stays on the stack
-                ld      hl,(FOR_LINE)       ; resume at the loop body
-                ld      de,(CURLINE)
-                ld      (CURLINE),hl
-                ; C = 0 iff the line does not change (a FOR and its NEXT on one
-                ; line): DIRECTF and CURLIN are already that line's, so
-                ; derive_directf below is skipped.
-                or      a
-                sbc     hl,de
-                ld      a,h
-                or      l
-                ld      c,a
-                ; A continuing NEXT re-enters exec_stmt directly, as a statement
-                ; handler does at a statement's end, instead of returning through
-                ; the run loop (rp_lp's stack re-base, RESUMEFLAG, rp_exec's
-                ; derive_directf / BREAKX / shadow test, `call exec`). The depth is
-                ; the same -- both words this handler pushed are popped here, so
-                ; `ret` would leave from exec_stmt's own entry depth. What the run
-                ; loop did that must still happen: the Ctrl-STOP poll (a press, or
-                ; the STOP shadow still set, takes the old road, where rp_exec
-                ; breaks / releases it) and CURLIN for the line now running. No
-                ; INTFLG test is needed: exec_stmt reads the latch at every
-                ; statement boundary itself (es_bl -> es_latch, basic/interp.asm),
-                ; and this path enters it at the body's first statement.
-                ; DIRECTF is re-derived: a NEXT typed at the prompt continues a
-                ; program's loop, and the body is program text.
-                ; Evidence: evidence/pctloop_prof.out.
-                inc     c
-                dec     c
-                call    nz,derive_directf   ; DIRECTF + CURLIN for the FOR's line
-                pop     bc                  ; discard the post-NEXT cursor
-                ; The stack is re-based here, as rp_lp does on every pass: that
-                ; re-base reclaims a freed inner FOR / GOSUB frame, and without it
-                ; every inner FOR of a nested loop made ctl_alloc relocate the stack
-                ; under DI (long frame-interrupt gaps). The live block here is
-                ; exactly two words: the return into the run loop (exec's caller)
-                ; and, at SAVSTK, the loop's own anchor word -- checked, and
-                ; anything else takes the old road.
-                ; Evidence: evidence/nxdirect_gap_c3.out.
-                ld      hl,2
-                add     hl,sp
-                ld      de,(SAVSTK)
-                or      a
-                sbc     hl,de
-                jr      nz,nx_again_rs      ; not the run loop's layout: old road
-                pop     de                  ; DE = the return into the run loop
-                pop     bc                  ; BC = the anchor word
-                ld      sp,(CSP)            ; the frontier
-                push    bc
-                ld      (SAVSTK),sp
-                push    de
-                ld      hl,(FOR_BODY)
-                jp      exec_stmt
-nx_again_rs:
-                push    bc                  ; (the cursor slot nx_again_run pops)
-nx_again_run:
-                ld      hl,(FOR_BODY)
-                ld      (RESUMEPTR),hl
-                ld      a,1
-                ld      (RESUMEFLAG),a
-                pop     bc                  ; discard the post-NEXT cursor
-                ret
-nx_end:
-                pop     hl                  ; frame base -> pop the frame
-                ld      de,FOR_FRAME        ; the pool descends, so
-                add     hl,de               ; freeing it means raising the frontier
-                ld      (CSP),hl
-                pop     hl                  ; restore the post-NEXT cursor
-                ; `NEXT B,A` is `NEXT B : NEXT A`, and this is the only path that
-                ; may read the comma: the loop-continues exit (nx_again) resumes at
-                ; the frame's own body and never reaches the terminator, which keeps
-                ; the rest of the list invisible while the inner loop runs.
-                ; skip_comma also skips blanks, for `NEXT B , A`.
-                call    skip_comma
-                jp      z,nx_comma
-                jp      exec_stmt           ; run on past NEXT
-; --- nx_fast: NEXT of a loop whose limit and step are int16 ---
-; (A `%` loop takes the `%` arm below, nx_fint.)
-; When the limit and step are exact int16 (slot_store) and the variable's own packed
-; bytes hold an exact int16, `var + step` and `var : limit` are int16 arithmetic with
-; the same answers as the BCD path (an exact sum, packed canonically). This does them
-; on int16s with one lookup and writes the packed sum in place. The proof is the
-; variable itself (nx_pki), so no frame byte is needed and a body that writes an
-; integer (`A=A+1`, `A=5`) stays on this path. A body that writes a fraction or a
-; value past int16, or a sum that overflows int16, leaves through nx_fbail: the slots
-; are widened for good (nx_demote) and the general path runs this NEXT from the
-; start; nothing has been written yet.
-; The frame is unchanged in size: an int16 slot is [2][lo][hi] + 6 unused bytes.
-nx_fast:
-                ld      hl,(FOR_LIM+3)      ; the entry ex_for cached
-                ld      b,(hl)              ; B = the entry's type = its byte count
-                inc     hl
-                inc     hl
-                inc     hl                  ; HL = its value field
-                push    hl                  ; [value field]
-                bit     1,b                 ; type 2 is a `%` loop (4 / 8
-                jr      nz,nx_fint          ; have bit 1 clear)
-                call    nx_pki              ; NC: DE = the variable, an exact int16
-                jr      c,nx_fbail          ; (and B = 0: nx_pki counts it down)
-nx_fadd:
-                ld      hl,(FOR_STEP+1)
-                ld      a,h
-                ld      (FOR_SIGN),a        ; the step's sign byte, as slot_load gives it
-                adc     hl,de               ; CF = 0 from nx_pki; P/V = int16 overflow
-                jp      pe,nx_fbail         ; overflow: the BCD path promotes past 32767
-                pop     de                  ; DE = the value field
-                push    hl                  ; [the new value]
-                bit     1,b                 ; still 2 on the `%` arm, 0 after nx_pki
-                jr      nz,nx_fput
-                call    nx_pack             ; written in place, the BCD path's bytes
-nx_fcmp:
-                pop     hl
-                ld      de,(FOR_LIM+1)
-                call    cmp16_bits          ; A = 1 <, 2 =, 4 > -- combine_cmp's code
-                ld      b,a
-                call    set_factyp2         ; as combine_cmp leaves FACTYP
-                jp      nx_cmpd
-nx_fbail:
-                pop     hl                  ; drop [value field]
-nx_fslow:
-                pop     hl                  ; the frame base (nx_have's push)
-                push    hl                  ; (the fast path copied only 15 bytes)
-                ld      de,FOR_CUR
-                ld      bc,FOR_FRAME
-                ldir
-                call    nx_demote           ; (a `%` loop: nx_demote returns at once)
-                jp      nx_slow
-; The `%` arm. A `%` loop's variable is an int16 and its two slots are int16, so
-; the general path's `var + step` and its store are two-byte operations with the same
-; sum (`adc hl,de` sets P/V the same for either operand order). This reads the two
-; bytes, adds, and writes them back in place: one lookup and none of the operator
-; plumbing. An overflow (`FOR I%=32760 TO 32767 STEP 5`) leaves through nx_fbail with
-; nothing written, and the general path raises Overflow on the NEXT line as usual.
-; FACTYP and the compare are nx_fast's own.
-nx_fint:
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)              ; DE = the variable
-                or      a                   ; CF = 0 for the adc (var_find_typed set it)
-                jr      nx_fadd
-nx_fput:
-                ex      de,hl               ; HL = the value field, DE = the new value
-                ld      (hl),e
-                inc     hl
-                ld      (hl),d
-                jr      nx_fcmp
-
-; --- nxi: NEXT of a `%` loop, stepped and compared in the frame ---
-; For an int16 limit and step (nx_have's test) and a type-2 variable (the entry cached
-; in the frame's FOR_LIM+3..4). No 15-byte copy into FOR_CUR, no cmp16_bits. Same
-; verdict as nx_fast's `%` arm: value += step (an int16 overflow falls back to the
-; copy path, which raises as usual), then the end test, signed: step >= 0 ends when
-; value > limit, step < 0 when value < limit, made unsigned by flipping both sign
-; bits. FACTYP = 2 as combine_cmp leaves it. A continuing loop copies only FOR_LINE /
-; FOR_BODY, which nx_again reads.
-;   in: HL = the frame base, [frame base] on the stack (nx_have's push)
-nxi:
-                push    hl
-                ld      de,6
-                add     hl,de
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)              ; DE = the cached entry
-                ex      de,hl
-                ld      a,(hl)              ; its type
-                inc     hl
-                inc     hl
-                cp      2
-                jr      nz,nxi_no           ; not `%`: the copy path (nx_fast's other arms)
-nxi_take:                                   ; (a label only: tests/test_forfast.py counts it)
-                inc     hl                  ; HL = its value field
-                ld      c,(hl)
-                inc     hl
-                ld      b,(hl)              ; BC = the variable
-                pop     de                  ; DE = the frame base
-                push    hl                  ; [value field + 1]
-                ld      hl,13
-                add     hl,de
+                inc     hl                  ; FRM_VALUE
                 ld      a,(hl)
                 inc     hl
                 ld      h,(hl)
-                ld      l,a                 ; HL = the step
-                ld      a,h                 ; A = its sign byte (kept to the test)
-                or      a
-                adc     hl,bc               ; HL = the new value; P/V = int16 overflow
-                jp      pe,nxi_ovf
-                ex      (sp),hl             ; HL = value field + 1, [the new value]
-                pop     bc                  ; BC = the new value
-                ld      (hl),b
-                dec     hl
-                ld      (hl),c              ; stored
-                ld      hl,4
-                add     hl,de
+                ld      l,a
+                rst     $20
+                pop     hl
+                jr      z,nx_found
+                ld      bc,FOR_FRAME
+                add     hl,bc
+                jr      nx_scan
+
+; nx_more: back if a FOR frame is left at HL, else NEXT without FOR. Keeps DE, HL.
+nx_more:
+                ld      bc,(FSP)
+                ld      a,l
+                cp      c
+                ret     nz
+                ld      a,h
+                cp      b
+                ret     nz
+                ld      a,1
+                jp      raise_error
+
+; HL = the frame, [cursor]. IX is the frame from here on: the number routines keep it.
+nx_found:
+                ld      (CSP),hl
+nx_have:
+                push    hl
+                pop     ix
+                ld      l,(ix+FRM_VALUE)
+                ld      h,(ix+FRM_VALUE+1)
+                ld      a,(ix+FRM_KIND)
+                cp      2
+                jr      nz,nx_real
                 ld      e,(hl)
                 inc     hl
-                ld      d,(hl)              ; DE = the limit
-                ld      h,a                 ; H = the step's sign byte
-                ld      a,b
-                xor     $80
-                ld      b,a
-                ld      a,d
-                xor     $80
-                ld      d,a                 ; both biased: unsigned order = signed order
-                bit     7,h
-                jr      nz,nxi_neg
-                ld      h,d
-                ld      l,e
-                or      a
-                sbc     hl,bc               ; CF = value > limit: the loop ends
-                jr      nxi_dec
-nxi_neg:
-                ld      h,b
-                ld      l,c
-                or      a
-                sbc     hl,de               ; CF = value < limit: the loop ends
-nxi_dec:
-                ld      a,2
-                ld      (FACTYP),a          ; as combine_cmp leaves it (CF kept)
-                jp      c,nx_end            ; [frame base] is what nx_end pops
-                pop     hl
-                push    hl                  ; HL = the frame base
-                ld      de,21
-                add     hl,de
-                ld      de,FOR_LINE
-                ldi
-                ldi
-                ldi
-                ldi                         ; FOR_LINE, FOR_BODY
-                jp      nx_again
-nxi_ovf:
-                pop     hl                  ; drop [value field + 1]
-                pop     hl
-                push    hl                  ; HL = the frame base
-                jp      nx_fullcopy         ; the general path raises the overflow
-nxi_no:
-                pop     hl                  ; HL = the frame base
-                jp      nx_copy15
-; --- nx_demote: widen a float loop's int16 slots for good ---
-; FOR_CUR's int16 slot(s) become the packed double slot_store wrote (type 8), and both slots are written back into the frame, so
-; the BCD path never widens per pass. A `%` loop is never widened: its slots stay as
-; FOR left them (nx_have's mixed-slot arms and nx_fast's bail all reach a `%` loop
-; here).
-; In: the frame base is the word under our return address (nx_have's push).
-; Clobbers A, BC, DE, HL.
-nx_demote:
-                ld      a,(FOR_CUR+2)
-                cp      2
-                ret     z                   ; a `%` loop: nothing to widen
-                ld      hl,FOR_LIM
-                call    nxd_slot
-                ld      hl,FOR_STEP
-                call    nxd_slot
-                pop     bc                  ; our return address
-                pop     hl                  ; HL = the frame base
+                ld      d,(hl)
                 push    hl
-                push    bc
-                ld      de,FOR_LIM - FOR_CUR
-                add     hl,de
-                ex      de,hl               ; DE = the frame's limit slot
-                ld      hl,FOR_LIM
-                ld      bc,FOR_LINE - FOR_LIM ; both slots, 18 B
+                ld      l,(ix+FRM_STEP)
+                ld      h,(ix+FRM_STEP+1)
+                or      a
+                adc     hl,de
+                ld      a,6                 ; past the integers: Overflow, nothing stored
+                jp      pe,raise_error
+                ex      de,hl
+                pop     hl
+                ld      (hl),d
+                dec     hl
+                ld      (hl),e
+                ld      l,(ix+FRM_LIMIT)
+                ld      h,(ix+FRM_LIMIT+1)
+                ex      de,hl
+                call    cmp16_bits
+                jr      nx_test
+nx_real:
+                ld      bc,DAC
+                call    opd_dbl             ; DAC := the variable
+                ld      e,FRM_STEP
+                call    nx_arg
+                call    fp_add
+                ld      a,(ix+FRM_KIND)
+                cp      8
+                jr      z,nx_put
+                call    sng_round           ; a single: compared as it is stored
+                ld      hl,DAC
+                call    dbl_tail
+nx_put:
+                ld      e,(ix+FRM_VALUE)
+                ld      d,(ix+FRM_VALUE+1)
+                ld      c,(ix+FRM_KIND)     ; 4 or 8, its size too
+                ld      b,0
+                ld      hl,DAC
                 ldir
-                ret
-nxd_slot:
-                ld      a,(hl)
-                cp      2
-                ret     nz                  ; already BCD (or not a number)
-                push    hl
-                call    slot_load           ; FACTYP = 2, DE = the int16
-                call    fac_to_dbl          ; a double, FACTYP = 8
-                pop     hl
-                jp      sst_go              ; [8][FAC] into the slot
-
-; --- nx_pki: HL = a packed single/double, B = its byte count (4 / 8) ---
-; -> NC and DE = its value iff it is an exact int16 in -32767..32767 (and every digit
-; past the point zero, to the last byte); CF otherwise. Read straight off the packed
-; bytes [sign + exponent $40 + digits][BCD pairs], with no unpack. -32768 answers CF
-; (the general path handles it).
-; Clobbers A, BC, DE, HL.
-nx_pki:
-                ld      a,(hl)
-                ex      de,hl               ; DE -> the lead byte
-                ld      hl,0                ; the magnitude
-                dec     b                   ; B = the mantissa bytes left to check
-                push    af                  ; [lead] -- its bit 7 is the sign
+                ld      e,FRM_LIMIT
+                call    nx_arg
+                call    fp_cmp
+nx_test:                                    ; A = 1 / 2 / 4: the variable <, =, > the limit
+                cp      (ix+FRM_ENDS)
+                jr      z,nx_end
+                ld      l,(ix+FRM_LINE)     ; on with the body
+                ld      h,(ix+FRM_LINE+1)
+                ld      de,(CURLINE)
+                rst     $20
+                ld      (CURLINE),hl
+                ; A FOR and its NEXT on one line: DIRECTF and CURLIN are that line's already.
+                ; A NEXT typed at the prompt continues a program's loop.
+                call    nz,derive_directf
+                ld      l,(ix+FRM_BODY)
+                ld      h,(ix+FRM_BODY+1)
+                pop     bc                  ; the cursor
+                ; This goes on to exec_stmt itself instead of returning through the run loop,
+                ; and moves the stack back to the frontier as that loop does: an ended inner
+                ; loop's room comes back. What is live is the return into the run loop and, at
+                ; SAVSTK, the loop's anchor word; with anything else it returns the long way.
+                ; Evidence: evidence/pctloop_prof.out, evidence/nxdirect_gap_c3.out.
+                ex      de,hl               ; DE = the body
+                ld      hl,2
+                add     hl,sp
+                ld      bc,(SAVSTK)
                 or      a
-                jr      z,npi_tail          ; zero: every mantissa byte must be 0
-                and     $7F
-                sub     $41                 ; A = digits before the point - 1
-                cp      5
-                jr      nc,npi_no           ; |x| < 1 or >= 100000
-                ld      c,a                 ; C = digits still to take - 1
-                ; one or two digits (a loop counter) are the first packed byte alone;
-                ; the rest must be 0 (npi_tail).
-                cp      2
-                jr      nc,npi_gen
-                inc     de
-                dec     b
-                ld      a,(de)
-                dec     c
-                jr      z,npi_f2
-                and     $0F
-                jr      nz,npi_no           ; one digit: its low nibble is 0
-                ld      a,(de)
-                rrca
-                rrca
-                rrca
-                rrca
-                ld      l,a                 ; HL = the digit (H = 0)
-                jr      npi_tail
-npi_f2:
-                and     $F0
-                rrca                        ; hi x 8
-                ld      l,a
-                rrca
-                rrca                        ; hi x 2
-                add     a,l
-                ld      l,a                 ; hi x 10
-                ld      a,(de)
-                and     $0F
-                add     a,l
-                ld      l,a                 ; HL = hi x 10 + lo
-                jr      npi_tail
-npi_gen:
-                cp      4
-                jr      nz,npi_byte
-                inc     de                  ; five digits: the first must be <= 3, so
-                ld      a,(de)              ; the magnitude stays below 40000 and
-                dec     de                  ; never wraps 16 bits
-                cp      $40
-                jr      nc,npi_no
-npi_byte:
-                inc     de
-                dec     b
-                ld      a,(de)
-                rrca
-                rrca
-                rrca
-                rrca
-                call    npi_x10             ; the high digit
-                dec     c
-                jp      m,npi_lowz          ; that was the last: the low one must be 0
-                ld      a,(de)
-                call    npi_x10             ; the low digit
-                dec     c
-                jp      p,npi_byte
-                jr      npi_tail
-npi_lowz:
-                ld      a,(de)
-                and     $0F
-                jr      nz,npi_no
-npi_tail:
-                inc     b
-                dec     b
-                jr      z,npi_end
-npi_tlp:
-                inc     de
-                ld      a,(de)
-                or      a
-                jr      nz,npi_no
-                djnz    npi_tlp
-npi_end:
-                bit     7,h
-                jr      nz,npi_no           ; 32768..39999: not an int16
-                ex      de,hl               ; DE = the magnitude
-                pop     af
-                rla                         ; CF = the sign
-                call    c,neg_de
-                or      a                   ; NC: exact
-                ret
-npi_no:
-                pop     af
-                scf
-                ret
-; HL = HL * 10 + (A & 15). Keeps BC, DE.
-npi_x10:
-                and     $0F
+                sbc     hl,bc
+                ex      de,hl
+                jr      nz,nx_return
+                pop     de
+                pop     bc
+                ld      sp,(CSP)
+                push    bc
+                ld      (SAVSTK),sp
                 push    de
-                ld      d,h
-                ld      e,l
-                add     hl,hl
-                add     hl,hl
-                add     hl,de
-                add     hl,hl
-                ld      e,a
+                jp      exec_stmt
+nx_return:
+                ld      (RESUMEPTR),hl
+                ld      a,1
+                ld      (RESUMEFLAG),a
+                ret
+nx_end:
+                ld      de,FOR_FRAME        ; the loop is over: its frame goes
+                add     ix,de
+                ld      (CSP),ix
+                pop     hl
+                call    skip_comma
+                jp      z,nx_comma
+                jp      exec_stmt
+
+; nx_arg: ARG := the frame's double at offset E. Clobbers BC, DE, HL.
+nx_arg:
+                push    ix
+                pop     hl
                 ld      d,0
                 add     hl,de
-                pop     de
+                ld      de,ARG
+                ld      bc,8
+                ldir
                 ret
 
 err_stack       equ     err_mem             ; shares sl_oom's "out of memory" text

@@ -1682,8 +1682,8 @@ evidence/LOOP-RESTART.md	bda981aee951				n/a
 evidence/LOWSTK_fix.out	24430574183a	make bdos-nobasic-acceptance	ONLY=LOWSTK   (first with disk/runtime.asm + disk/init.asm at 23cd6a557, then with the fix)		stated	file
 evidence/LPT_k6.out	530f3d458908				unknown	
 evidence/LPT_k7.out	530f3d458908				unknown	
-evidence/LP_after.out	8b1d19816e24	evidence/loopprof_host.py			inferred	cite:todo/open/D-LOOPPROF.md
-evidence/LP_base.out	8b1d19816e24	evidence/loopprof_host.py			inferred	cite:todo/open/D-LOOPPROF.md
+evidence/LP_after.out	8b1d19816e24	evidence/loopprof_host.py			inferred	cite:todo/done/D-LOOPPROF.md
+evidence/LP_base.out	8b1d19816e24	evidence/loopprof_host.py			inferred	cite:todo/done/D-LOOPPROF.md
 evidence/LP_flags.out	63ae81040d4c				unknown	
 evidence/LP_run1.out	63ae81040d4c				unknown	
 evidence/LT_outdlp.out	63ae81040d4c				unknown	
@@ -3258,7 +3258,7 @@ evidence/forfloat_after_run.out	755a2bf3d267				unknown
 evidence/forfloat_probe.py	601a44c9fdc4				n/a	
 evidence/forfloat_run.out	601a44c9fdc4				unknown	
 evidence/forframe_probe.py	0d1dfb7c22f0				n/a	
-evidence/forframe_run1.out	0d1dfb7c22f0	forframe_probe.py			inferred	cite:todo/open/D-LOOPPROF.md
+evidence/forframe_run1.out	0d1dfb7c22f0	forframe_probe.py			inferred	cite:todo/done/D-LOOPPROF.md
 evidence/forframe_run2.out	0d1dfb7c22f0				unknown	
 evidence/forret_knives.py	3db99ae36e26				n/a	
 evidence/framelog_key.out	f5f48df7f9f6				unknown	
@@ -3826,7 +3826,7 @@ evidence/loadclock_probe.py	e026d4d0a765				n/a
 evidence/loadclock_run.out	e026d4d0a765				unknown	
 evidence/loadclock_runs.out	629d36b0671d				unknown	
 evidence/loadclock_seekskip.out	3708541337fe				unknown	
-evidence/loaderbasic_resize.md					n/a	
+evidence/loaderbasic_resize.md	ed05f39ff958				n/a	
 evidence/loaderbasic_study.md	9ab087c98d22				n/a	
 evidence/loaderbasic_synergy.md	e8fc197b0be7				n/a	
 evidence/loadfat_clock.out	9e754a839292				unknown	
@@ -3858,14 +3858,14 @@ evidence/loopprof_1111.out	ada5cd6fc52c				unknown
 evidence/loopprof_host.out	2659f210d138	evidence/loopprof_host.py			inferred	name
 evidence/loopprof_host.py	2659f210d138				n/a	
 evidence/loopprof_nxi.out	ac116f7f8663				unknown	
-evidence/loops4_n3000.out	2c8d1cde5c7a	evidence/loops4_run.py			inferred	cite:todo/open/D-LOOPPROF.md
+evidence/loops4_n3000.out	2c8d1cde5c7a	evidence/loops4_run.py			inferred	cite:todo/done/D-LOOPPROF.md
 evidence/loops4_n3000b.out	2c8d1cde5c7a				unknown	
 evidence/loops4_nxi.out	ac116f7f8663				unknown	
 evidence/loops4_run.py	99f1962388c1				n/a	
 evidence/loops4_time.bas	0d3313912b9e				n/a	
 evidence/loops4_time.out	0d3313912b9e				unknown	
 evidence/loops4_time10.out	d0c43fc2976a				unknown	
-evidence/loops4_time2.out	0d3313912b9e	tests/test_forint.py			inferred	cite:todo/open/D-LOOPPROF.md
+evidence/loops4_time2.out	0d3313912b9e	tests/test_forint.py			inferred	cite:todo/done/D-LOOPPROF.md
 evidence/loops4_time3.out	258eb60e1d47				unknown	
 evidence/loops4_time4.out	258eb60e1d47				unknown	
 evidence/loops4_time5.out	afe7f8c14efb				unknown	
@@ -4031,7 +4031,7 @@ evidence/numstr_knives.py	f996b386adf6				n/a
 evidence/numstr_probe.py	f996b386adf6				n/a	
 evidence/nxdd_prof.out	05e7aa5c6229				unknown	
 evidence/nxdirect_c3c6.out	258eb60e1d47				unknown	
-evidence/nxdirect_gap_c3.out	258eb60e1d47	asavedi_pc_probe.py			inferred	cite:todo/open/D-LOOPPROF.md
+evidence/nxdirect_gap_c3.out	258eb60e1d47	asavedi_pc_probe.py			inferred	cite:todo/done/D-LOOPPROF.md
 evidence/nxdirect_s3.out	258eb60e1d47				unknown	
 evidence/official_knife.out	5f2e0e5e6fb6				unknown	
 evidence/officialcell_before.out	5f2e0e5e6fb6				unknown	

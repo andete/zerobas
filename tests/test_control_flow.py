@@ -12,7 +12,7 @@ this locks the same behaviour in as a fast, emulator-free regression.
 
 Method: tokenise each line body, store it with `store_line` (line-link editor,
 already unit-tested), trap BREAKX (never pressed) and CHPUT (discard any
-break/error text), then `run_prog` and read variables back via `var_get`.
+break/error text), then `run_prog` and read variables back with `var`.
 
 Oracle: the documented BASIC semantics (FOR sums, GOSUB nesting, RESTORE resets
 the DATA cursor, ON N branches to the Nth target) — pure program behaviour, not
@@ -86,26 +86,9 @@ def run_program(m, lines):
 
 
 def var(m, name):
-    """Integer variable `name` (single letter) -> its 16-bit value.
-
-    ⚠️ READ THROUGH for_get: scalars live in the contiguous chain the ARY sub-ROM
-    tenant manages.
-
-    ⚠️ AND IT TAKES A KEY, NOT A LETTER, SINCE D-FORVAR (spec-basic-forvar.md).
-    This was `var_get`, a single-letter shim that upcased its argument and asked
-    deftbl_num_type for the letter's default type. The FOR frame now carries the
-    loop variable's WHOLE identity, so the caller supplies it in FOR_CUR as
-    [name1][name0][type] -- the order `LD (nn),BC` lays BC down in, which is why
-    name0 is at +1. The type is still the letter's DEFtbl default, read from
-    DEFTBL here rather than hardcoded: that is exactly what the retired lookup
-    did, and hardcoding 8 would make this helper lie under DEFINT."""
-    s = m.sym
+    """The variable `name` (a letter, at the type DEFTBL gives it) as an int16; 0 if there is none."""
     letter = ord(name.upper())
-    m.poke(s["FOR_CUR"], 0)                     # name1: a single-char name
-    m.poke(s["FOR_CUR"] + 1, letter)            # name0
-    m.poke(s["FOR_CUR"] + 2,
-           m.peek(s["DEFTBL"] + letter - ord("A"))[0])
-    return m.call("for_get").de
+    return m.call("var_load_fac", b=letter, c=0, a=m.peek(m.sym["DEFTBL"] + letter - ord("A"))[0]).de
 
 
 def check(fails, label, got, want):

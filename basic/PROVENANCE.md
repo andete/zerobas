@@ -5371,3 +5371,14 @@ was read, hashed or disassembled.
 
 **Code: own design.** The operations the string tenant (sub/strheap.asm) did, rewritten to
 raise their errors at once; the tenant keeps the collector, the searches and the parses.
+
+## `FOR` and `NEXT` rewritten (2026-12-23) — basic/fat.asm, basic/program.asm
+
+**Behaviour source: black-box measurement only.** The rules are those of
+[`kfor.py`](../probes/basic/spec/kfor.py), typed BASIC on the VG-8020. That start, limit and
+step are converted once, and that a loop is known by a pointer to its variable's value, is
+read from the frame in the VG-8020's stack RAM
+([`forframe_probe.py`](../evidence/forframe_probe.py), docs/reference-stack-frames.md §2). No
+reference ROM byte was read, hashed or disassembled.
+
+**Code: own design**, on the number routines of basic/dacmath.asm.

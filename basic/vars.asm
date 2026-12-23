@@ -7,7 +7,7 @@
 ; suffix into a two-character key plus a type; var_str_type; is_ident_cont); the
 ; assignment-target parse and stores (tgt_parse, tgt_store_num, tgt_store_fac,
 ; tgt_store_str, tgt_desc); typed numeric variable access (var_store_fac,
-; deftbl_lookup, for_get / for_set_typed); string scalar access (str_get_key,
+; deftbl_lookup); string scalar access (str_get_key,
 ; str_set_key); the array-element offset helpers (ary_snapshot_offset,
 ; ary_apply_offset); the numeric-item reader of INPUT # (ni_numitem);
 ; parse_lineno; and the resets (rnd_reset, clear_vars).
@@ -660,28 +660,6 @@ ela_err         equ     ems_err_pop2
 ; elas_err discards the one-word [OFFSET] frame; it is an alias of ems_err_pop1
 ; (byte-identical, position-independent), checked by check_tenant_closure.py.
 elas_err        equ     ems_err_pop1
-
-; --- for_get / for_set_typed: the FOR frame's loop variable ------------------
-; in: FOR_CUR[0..2] = the frame's key (name0, name1, resolved type), as for_name
-; (basic/program.asm) parsed it or as nx_have's ldir copied it back down.
-; (docs/spec-basic-forvar.md §4.5; the loop math is the evaluator's, docs/spec-basic-forfloat.md.)
-;   for_get       -- loads the variable through var_load_fac (FAC/FACTYP =
-;       type, DE = int16 tail).
-;   for_set_typed -- NEXT's store: the live FACTYP/FAC/DE as combine_add left
-;       it, coerced by var_store_fac, which raises ERR 6 when a
-;       `%` loop leaves int16 (both references).
-; FOR's initial value is stored through the entry pointer by for_set_at
-; (basic/program.asm), which also applies the `%` loop's int16-tail rule.
-for_get:
-                ld      bc,(FOR_CUR)        ; name0, name1
-                ld      a,(FOR_CUR+2)       ; the resolved type -- var_find_typed keys on
-                jp      var_load_fac        ; all three (FAC/FACTYP=type, DE=int16 tail)
-for_set_typed:
-                ld      bc,(FOR_CUR)
-                ld      a,(FOR_CUR+2)
-                jp      var_store_fac       ; tail call: FAC/FACTYP (or DE for an
-                                            ; int) are left as STORED, which is what
-                                            ; NEXT compares with the limit
 
 ; --- string-variable store (own-design; see PROVENANCE.md) -----------------
 ; String scalars are entries in the same chain as numeric scalars and arrays

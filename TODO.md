@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (171)
+## Open (165)
 
 ### TIER 1 (13)
 
@@ -48,7 +48,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-FILECELLS — Disk BASIC's file statements keep their per-call state in other cells than both references** -> [D-FILECELLS](todo/open/D-FILECELLS.md) <!-- item:open/D-FILECELLS -->
 - [ ] **D-FMTSS — A two-sided FORMAT on a single-sided image: the CF-3300 says "Disk error", ours "Format complete"** -> [D-FMTSS](todo/open/D-FMTSS.md) <!-- item:open/D-FMTSS -->
 
-### TIER 5 (8)
+### TIER 5 (7)
 
 - [ ] **D-PCMRECRATE — At what rate does a real turbo R's PCMREC sample?** -> [D-PCMRECRATE](todo/open/D-PCMRECRATE.md) <!-- item:open/D-PCMRECRATE -->
 - [ ] **LOAD has cells of its own and the reference's loop is per sector; the built slice is the wrong shape** -> [X-STEP-9-RE-OPENED-WITH-AN](todo/open/X-STEP-9-RE-OPENED-WITH-AN.md) <!-- item:open/X-STEP-9-RE-OPENED-WITH-AN -->
@@ -56,10 +56,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **There is no single RAM map, and that makes every RAM question expensive** -> [X-THERE-IS-NO-SINGLE-RAM-MAP](todo/open/X-THERE-IS-NO-SINGLE-RAM-MAP.md) <!-- item:open/X-THERE-IS-NO-SINGLE-RAM-MAP -->
 - [ ] **Tokenised LOAD costs more per byte than the reference, and that is not the interpretation gap** -> [X-TOKENISED-LOAD-IS-5-8-THE](todo/open/X-TOKENISED-LOAD-IS-5-8-THE.md) <!-- item:open/X-TOKENISED-LOAD-IS-5-8-THE -->
 - [ ] **D-PLAYLONGTIME — A ring-filling PLAY returns 14-15 jiffies earlier than on the VG-8020** -> [D-PLAYLONGTIME](todo/open/D-PLAYLONGTIME.md) <!-- item:open/D-PLAYLONGTIME -->
-- [ ] **D-LOOPPROF — Where a plain statement's time goes: five measured levers** -> [D-LOOPPROF](todo/open/D-LOOPPROF.md) <!-- item:open/D-LOOPPROF -->
 - [ ] **D-GOSUBT5 — GOSUB's keyword-alone time regressed from 0.78x to 1.1x the VG-8020's** -> [D-GOSUBT5](todo/open/D-GOSUBT5.md) <!-- item:open/D-GOSUBT5 -->
 
-### TIER 6 (84)
+### TIER 6 (79)
 
 - [ ] **D-DATEDEL — DEL in the boot date prompt: C-BIOS's INLIN deletes where the references' does not** -> [D-DATEDEL](todo/open/D-DATEDEL.md) <!-- item:open/D-DATEDEL -->
 - [ ] **D-LPTFIELD — FIELD on a file opened to LPT: raises 61 (Bad file mode); the reference 5** -> [D-LPTFIELD](todo/open/D-LPTFIELD.md) <!-- item:open/D-LPTFIELD -->
@@ -87,11 +86,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-INTNEGTYPE — INT of a negative non-whole single or double changes type on the VG-8020, not here** -> [D-INTNEGTYPE](todo/open/D-INTNEGTYPE.md) <!-- item:open/D-INTNEGTYPE -->
 - [ ] **D-VALPCT — VAL("-32768%") is Overflow here and -32768 on the VG-8020** -> [D-VALPCT](todo/open/D-VALPCT.md) <!-- item:open/D-VALPCT -->
 - [ ] **D-AMPGAP — A gap after `&` or a TAB / LF before it: the VG-8020 skips it, zerobas errors** -> [D-AMPGAP](todo/open/D-AMPGAP.md) <!-- item:open/D-AMPGAP -->
-- [ ] **D-FORINTLIM — FOR I%=1 TO 40000 is overflow at the FOR on the VG-8020; zerobas loops** -> [D-FORINTLIM](todo/open/D-FORINTLIM.md) <!-- item:open/D-FORINTLIM -->
-- [ ] **D-FORSTEP0 — FOR I=3 TO 1 STEP 0: the VG-8020 loops for ever, zerobas runs the body once** -> [D-FORSTEP0](todo/open/D-FORSTEP0.md) <!-- item:open/D-FORSTEP0 -->
-- [ ] **D-NEXTCREATE — A failing NEXT I (no FOR) creates the variable I on the VG-8020, not on zerobas** -> [D-NEXTCREATE](todo/open/D-NEXTCREATE.md) <!-- item:open/D-NEXTCREATE -->
-- [ ] **D-NEXTFRAME — A failed NEXT J drops the open FOR frame on zerobas; the VG-8020 keeps it** -> [D-NEXTFRAME](todo/open/D-NEXTFRAME.md) <!-- item:open/D-NEXTFRAME -->
-- [ ] **D-FORCOMMA — FOR I=1 TO 2 STEP 1,2 raises one syntax error on the VG-8020, two on zerobas** -> [D-FORCOMMA](todo/open/D-FORCOMMA.md) <!-- item:open/D-FORCOMMA -->
 - [ ] **D-GOSUBFRAME — GOSUB 65000 (missing line) pushes a return frame on zerobas, none on the VG-8020** -> [D-GOSUBFRAME](todo/open/D-GOSUBFRAME.md) <!-- item:open/D-GOSUBFRAME -->
 - [ ] **D-ENDCLOSE — END closes open files on the VG-8020; zerobas leaves them open** -> [D-ENDCLOSE](todo/open/D-ENDCLOSE.md) <!-- item:open/D-ENDCLOSE -->
 - [ ] **D-DELNOLINE — Deleting a nonexistent line after a STOP says `in 10`; the next CONT reruns the STOP** -> [D-DELNOLINE](todo/open/D-DELNOLINE.md) <!-- item:open/D-DELNOLINE -->
@@ -209,8 +203,14 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (256)
+## Done (262)
 
+- [x] **D-LOOPPROF — Where a plain statement's time goes: five measured levers** -> [D-LOOPPROF](todo/done/D-LOOPPROF.md) <!-- item:done/D-LOOPPROF -->
+- [x] **D-NEXTCREATE — A failing NEXT I (no FOR) creates the variable I on the VG-8020, not on zerobas** -> [D-NEXTCREATE](todo/done/D-NEXTCREATE.md) <!-- item:done/D-NEXTCREATE -->
+- [x] **D-NEXTFRAME — A failed NEXT J drops the open FOR frame on zerobas; the VG-8020 keeps it** -> [D-NEXTFRAME](todo/done/D-NEXTFRAME.md) <!-- item:done/D-NEXTFRAME -->
+- [x] **D-FORCOMMA — FOR I=1 TO 2 STEP 1,2 raises one syntax error on the VG-8020, two on zerobas** -> [D-FORCOMMA](todo/done/D-FORCOMMA.md) <!-- item:done/D-FORCOMMA -->
+- [x] **D-FORSTEP0 — FOR I=3 TO 1 STEP 0: the VG-8020 loops for ever, zerobas runs the body once** -> [D-FORSTEP0](todo/done/D-FORSTEP0.md) <!-- item:done/D-FORSTEP0 -->
+- [x] **D-FORINTLIM — FOR I%=1 TO 40000 is overflow at the FOR on the VG-8020; zerobas loops** -> [D-FORINTLIM](todo/done/D-FORINTLIM.md) <!-- item:done/D-FORINTLIM -->
 - [x] **D-CONVZERO — CSNG / CDBL of a single with exponent byte 0 or &H80 keep its bytes on the VG-8020** -> [D-CONVZERO](todo/done/D-CONVZERO.md) <!-- item:done/D-CONVZERO -->
 - [x] **D-RNDNEGZERO — RND of a sign-bit zero (80 00 00 00) reseeds from m = 0 on VG-8020; zerobas repeats** -> [D-RNDNEGZERO](todo/done/D-RNDNEGZERO.md) <!-- item:done/D-RNDNEGZERO -->
 - [x] **D-RNDZERO — RND state 0 gives 8 zero bytes on the VG-8020, a zero with leftover digit bytes here** -> [D-RNDZERO](todo/done/D-RNDZERO.md) <!-- item:done/D-RNDZERO -->

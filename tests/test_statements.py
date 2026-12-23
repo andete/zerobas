@@ -74,18 +74,9 @@ def run_prog_cap(m, lines):
 
 
 def var(m, name):
-    # Uses for_get: scalars live in the contiguous chain the ARY sub-ROM
-    # tenant manages.
-    # It takes a key, not a letter: the FOR frame carries the loop variable's
-    # identity as [name1][name0][type] (name0 at +1). Type comes from DEFTBL, as
-    # a hardcoded 8 would lie under DEFINT. docs/spec-basic-forvar.md §4.5.
-    s = m.sym
+    """The variable `name` (a letter, at the type DEFTBL gives it) as an int16; 0 if there is none."""
     letter = ord(name.upper())
-    m.poke(s["FOR_CUR"], 0)                     # name1: a single-char name
-    m.poke(s["FOR_CUR"] + 1, letter)            # name0
-    m.poke(s["FOR_CUR"] + 2,
-           m.peek(s["DEFTBL"] + letter - ord("A"))[0])
-    return m.call("for_get").de
+    return m.call("var_load_fac", b=letter, c=0, a=m.peek(m.sym["DEFTBL"] + letter - ord("A"))[0]).de
 
 
 def run():

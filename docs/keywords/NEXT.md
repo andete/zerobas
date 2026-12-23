@@ -12,8 +12,7 @@ SPDX-License-Identifier: BSD-2-Clause
 > the model is now an interpreter, 10 more cases); not yet re-reviewed ([the keyword plan](spec-plan.md)).
 >
 > **Status (2026-11-25):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✗ (a failing NEXT I does not create I: D-NEXTCREATE; a
-> failing NEXT J drops the open loop: D-NEXTFRAME).
+> errors ✓ · every error ✓ (2026-12-23) · RAM usage not yet proven.
 > Speed is deliberately left out of these docs until on-par speed is
 > established for every keyword.
 
@@ -163,19 +162,14 @@ two groups).
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-NEXT-ERRORS** NEXT with no frame to close is error 1 (NEXT without FOR), and a miss leaves every frame where it was: after a failed NEXT J inside FOR I, a bare NEXT still steps I. | 4 | ✓ | ✗ 1: KFR FY 24 |
-| **R-NEXT-CREATE** A NEXT that names a variable MAKES it, even when it then fails (NEXT I without FOR: I exists and reads 0; a failed NEXT J makes J) -- a bare NEXT makes nothing. | 2 | ✓ | ✗ 2: KFR FX 36, KFR FY 32 |
+| **R-NEXT-ERRORS** NEXT with no frame to close is error 1 (NEXT without FOR), and a miss leaves every frame where it was: after a failed NEXT J inside FOR I, a bare NEXT still steps I. | 4 | ✓ | ✓ |
+| **R-NEXT-CREATE** A NEXT that names a variable MAKES it, even when it then fails (NEXT I without FOR: I exists and reads 0; a failed NEXT J makes J) -- a bare NEXT makes nothing. | 2 | ✓ | ✓ |
 
 <!-- RULES END -->
 
 ## Differences from the reference
 
-- **A failing NEXT keeps the open loops** (rule R-NEXT-ERRORS, case KFR FY 24;
-  [D-NEXTFRAME](../../todo/open/D-NEXTFRAME.md)): after `NEXT J` inside `FOR I` (error 1 on both), the reference's
-  bare NEXT steps I and the loop goes on; zerobas's search dropped I's frame, so its bare NEXT is a second error 1.
-- **A failing NEXT I creates I** (rule R-NEXT-CREATE, cases KFR FX 36, FY 32; [D-NEXTCREATE](../../todo/open/D-NEXTCREATE.md)):
-  after `NEXT I` with no FOR (error 1 on both), the reference's VARPTR(I) finds I; zerobas never created it (VARPTR
-  raises error 5, as for any variable that does not exist).
+None in the cases measured.
 
 The rung not yet proven is **RAM usage**.
 
@@ -190,6 +184,9 @@ The rung not yet proven is **RAM usage**.
 
 ## What we found, and how
 
+- **A `NEXT` that failed closed the loops it had passed, and did not create
+  its variable** (fixed 2026-12-23): after a trapped `NEXT J`, the loop over I
+  could not go on. `NEXT` now closes loops only when it has found its own.
 - **`NEXT` added two whole numbers** (fixed 2026-09-27, D-FORFLOAT). A loop
   with a fractional step never ended and one past 32767 wrapped round to
   negative numbers; `NEXT` now uses the same decimal arithmetic as the rest of
@@ -217,10 +214,10 @@ The rung not yet proven is **RAM usage**.
 ## Where it lives
 
 `ex_next` in [basic/program.asm](../../basic/program.asm), with `nx_comma`
-(the list), `nx_scan` and `nx_cmp` (finding the matching loop) and `nx_have`
-(step and test). The arithmetic is `combine_add` and `combine_cmp` in
-[basic/float-arith.asm](../../basic/float-arith.asm); array names go through
-the shared `tgt_parse` in [basic/vars.asm](../../basic/vars.asm).
+(the list), `nx_scan` (finding the loop, by its variable's address) and
+`nx_have` (step and test: integers there, other numbers with `fp_add` and
+`fp_cmp` in [basic/dacmath.asm](../../basic/dacmath.asm)). Names go through the
+shared `tgt_parse` in [basic/vars.asm](../../basic/vars.asm).
 
 ## Tests that cover it
 

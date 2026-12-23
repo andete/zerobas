@@ -12,7 +12,7 @@
 
 zb_frcsng equ 02FB2H
 pu_deref_body equ 02C1EH
-subrom_call equ 03CD6H
+subrom_call equ 03C8DH
 ZB_HOST equ 0FD09H   ; (2 B) ZB_HOST_SIG while zerobas BASIC hosts the disk ROM: slot 0's own SLTWRK
 ZB_HOST_SIG equ 0425AH   ; NOT-A-CELL: "ZB", little-endian
 ENDFLAG equ 0F6FFH   ; 1 = END/STOP reached, stop the run (1 B)
@@ -83,7 +83,7 @@ SUBROM_IDX_FORMAT equ 0000AH   ; format_tenant (sub/format.asm): CALL FORMAT's s
 fname_expr equ 06D20H
 pdfcb_resume equ 06D19H
 parse_disk_fcb equ 0668FH
-eval equ 049C6H
+eval equ 049B2H
 fch_check equ 06F80H
 fch_mode_class equ 06C25H
 tgt_store_desc equ 05A87H
@@ -93,7 +93,7 @@ tgt_parse equ 0468CH
 tgt_desc equ 04774H
 skip_eq equ 04265H
 req_operand equ 04138H
-str_eval equ 049F0H
+str_eval equ 049DCH
 type_mismatch_error equ 0428DH
 stmt_error equ 04282H
 fch_ctx_addr equ 06F08H

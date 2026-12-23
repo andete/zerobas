@@ -1,4 +1,4 @@
-- [ ] **D-FORINTLIM — FOR I%=1 TO 40000 is overflow at the FOR on the VG-8020; zerobas loops**
+- [x] **D-FORINTLIM — FOR I%=1 TO 40000 is overflow at the FOR on the VG-8020; zerobas loops**
       (Found 2026-11-25 by D-KWSPEC's flow region.)
       🎚️ TIER 6 — every error: a limit an integer variable cannot hold.
       🤖 **AUTONOMOUS** — [`kfor.py`](../../probes/basic/spec/kfor.py) -> [`KFR_run1.out`](../../evidence/KFR_run1.out)
@@ -12,3 +12,4 @@
       towards zero at the FOR (FY 6 STEP 1.5: 5 runs, I% 6; FY 7 STEP -.5 is 0 and never ends). zerobas: FY 8 / FY 9
       loop (21 runs), FY 10 is 6 only at the NEXT, FY 6 runs 4 times (I% 5) and FY 7 3 times (I% 0) -- it keeps the
       fraction and cuts the sum. One fix: convert start / limit / STEP to the variable's type, range-checked, at FOR.
+      ✅ **FIXED 2026-12-23**: `FOR` and `NEXT` rewritten ([`basic/fat.asm`](../../basic/fat.asm), [`basic/program.asm`](../../basic/program.asm)): start, limit and step become the variable's type at the FOR, with Overflow there. All FOR rules hold (KFR FX, FY).

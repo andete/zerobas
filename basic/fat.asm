@@ -3,8 +3,8 @@
 
 ; fat.asm -- main page 1 code: ex_for (the FOR statement), cont_record (the CONT
 ; resume point), ctl_put, and fatprim_op (the call into the sub-ROM's FAT-primitive
-; tenant). The first three are assembled only when the fixed-address pins are in
-; force (BASICINT_PINS); program.asm holds the other copies.
+; tenant). cont_record and ctl_put are assembled here only when the fixed-address pins
+; are in force (BASICINT_PINS); program.asm holds the other copies.
 ;
 ; The FAT12 engine is no longer assembled here: its bodies are the shared files
 ; basic/fat-prim-body.inc, fat-delete-body.inc and fatio-body.inc, which
@@ -48,84 +48,107 @@
 ; fatprim_op below with the routine picked by DISKOP_OP. No resident shims for it
 ; remain in this file. See basic/PROVENANCE.md §FAT12 primitive eviction.
 
+; --- ex_for: FOR <variable>=<start> TO <limit> [STEP <step>] ---------------------
+; The variable is made before the start is worked out, as LET does. Start, limit and step
+; become the variable's own type here, once: a `%` loop cuts them toward zero and raises
+; Overflow for what it cannot hold, any other loop keeps limit and step as doubles. So NEXT
+; has nothing to convert. The frame (FOR_FRAME, basic/sysvars.inc) is built in FOR_CUR, which
+; no expression writes, and copied to the control pool.
+; A `(` behind the name (`FOR A(1)=`) fails the `=` test.
+ex_for:
+                inc     hl                  ; past the FOR token
+                call    req_letter
+                call    var_name_key        ; BC = the name, (VARTYPE) = its type
+                ld      a,(VARTYPE)
+                cp      DEFTBL_STR
+                jp      z,type_mismatch_error
+                ld      (FOR_CUR+FRM_KIND),a
+                push    hl
+                call    var_alloc_or_find   ; HL = the variable's entry
+                inc     hl
+                inc     hl
+                inc     hl
+                ld      (FOR_CUR+FRM_VALUE),hl
+                pop     hl
+                call    skip_eq
+                jp      nz,stmt_error
+                call    inc_eval
+                push    hl
+                ld      hl,(FOR_CUR+FRM_VALUE)
+                ld      a,(FOR_CUR+FRM_KIND)
+                call    var_store_val       ; the start
+                pop     hl
+                call    skip_spaces
+                cp      TO_TOKEN
+                jp      nz,stmt_error
+                call    inc_eval
+                push    hl
+                ld      hl,FOR_CUR+FRM_LIMIT
+                call    for_slot
+                pop     hl
+                call    set_factyp2         ; no STEP: the integer 1
+                call    skip_spaces
+                ld      de,1
+                cp      STEP_TOKEN
+                call    z,inc_eval
+                push    hl
+                ld      hl,FOR_CUR+FRM_STEP
+                call    for_slot
+                ld      (FOR_CUR+FRM_ENDS),a
+                pop     hl
+                push    hl
+                call    skip_stmt_tail      ; the body starts behind the whole statement, so what
+                ld      (FOR_CUR+FRM_BODY),hl ; does not belong there is one Syntax error
+                ld      hl,(CURLINE)
+                ld      (FOR_CUR+FRM_LINE),hl
+                ; The FOR frames a NEXT may match are [CSP, FSP): moving CSP is the push.
+                call    for_alloc
+                jp      c,gosub_stk_over    ; it would reach the variables: Out of memory
+                ex      de,hl
+                ld      hl,FOR_CUR
+                ld      bc,FOR_FRAME
+                ldir
+                jp      pop_exec
+
+; --- for_slot: the value in hand in the loop's type -> the frame's field at HL. Out: A =
+; the comparison of variable and limit that ends a loop with this step: 4 (>) for a positive
+; one, 1 (<) for a negative one, 0 (none) for 0. Clobbers everything.
+for_slot:
+                push    hl
+                ld      a,(FOR_CUR+FRM_KIND)
+                cp      2
+                jr      z,fsl_int
+                call    dac_dbl
+                pop     de
+                ld      hl,DAC
+                ld      a,(hl)              ; the lead byte: 0, or the sign in bit 7
+                ld      bc,8
+                ldir
+                or      a
+                ret     z
+fsl_sign:
+                rlca
+                ld      a,4
+                ret     nc
+                ld      a,1
+                ret
+fsl_int:
+                call    fac_to_int_strict
+                pop     hl
+                ld      (hl),e
+                inc     hl
+                ld      (hl),d
+                ld      a,d
+                or      e
+                ret     z
+                ld      a,d
+                jr      fsl_sign
+
     IF BASICINT_PINS
-; ex_for, cont_record and ctl_put sit here, at the hole before the $6CF3 pin, so
+; cont_record and ctl_put sit here, at the hole before the $6CF3 pin, so
 ; the `jr`s that span the hole keep their reach. program.asm holds the copies
 ; assembled when the pins are off.
 ; Evidence: tools/pin_plan.py.
-ex_for:
-                inc     hl                  ; past the FOR token
-                call    req_letter          ; FOR needs a loop variable
-                call    for_name            ; FOR_CUR[0..2] = the key; A = the type
-                cp      DEFTBL_STR          ; `FOR A$=`, `DEFSTR A` / `FOR AB=`: ERR 13, not ERR 2, as both references
-                jp      z,type_mismatch_error ; (tested on the resolved type, not the `$` char)
-                push    hl                  ; [cursor]
-                call    var_alloc_or_find            ; A = the type, BC = the key (for_name's out) -> HL = the
-                                            ; variable's entry, created zero-valued if new, before the
-                                            ; start expression; Out of memory is raised inside (var_alloc_or_find)
-                ex      (sp),hl             ; HL = cursor, [entry] across '=' + eval
-                call    skip_eq             ; '=' -> $EF
-                jp      nz,stmt_error
-                call    inc_eval            ; DE = initial value, HL advanced
-                ex      (sp),hl             ; HL = entry, [cursor]
-                push    hl                  ; [cursor][entry]
-                call    for_set_at          ; var := initial value, through the entry
-                pop     de                  ; DE = the entry
-                pop     hl                  ; HL = the cursor
-                push    de                  ; [entry] kept for the frame
-                call    skip_spaces
-                cp      TO_TOKEN           ; TO -> $D9
-                jp      nz,stmt_error
-                call    inc_eval            ; the limit, as a factor leaves it
-                push    hl
-                ld      hl,FOR_LIM
-                call    slot_store          ; typed, not an int16 tail
-                pop     hl
-                call    set_factyp2         ; the default STEP below is an int16 1
-                call    skip_spaces
-                ; The default is loaded first and eval overwrites it, so the
-                ; The default step is loaded first and eval overwrites it, so the two arms need
-                ; no join. `ld de,nn` touches no flag, so the CP below still reads
-                ; skip_spaces' char.
-                ld      de,1                ; default step = +1
-                cp      STEP_TOKEN         ; STEP -> $DC (optional)
-                jr      nz,ef_havestep
-                call    inc_eval            ; DE = step
-ef_havestep:
-                push    hl
-                ld      hl,FOR_STEP
-                call    slot_store          ; the step, typed
-                pop     hl
-                ; The loop variable's entry is cached in the int16 limit's spare slot bytes
-                ; (FOR_LIM+3..+4) for nx_fast; see program.asm's copy of this routine for why
-                ; the address stays valid for the frame's life.
-                pop     de                  ; DE = the entry
-                ld      a,(FOR_LIM)
-                cp      2
-                jr      nz,ef_nocache       ; a float limit uses those bytes
-                ld      (FOR_LIM+3),de
-ef_nocache:
-                ld      (FOR_BODY),hl       ; the resume ptr (loop body)
-                push    hl                  ; the body ptr rides the stack to the tail below;
-                                            ; ldir does not touch the stack
-                ld      hl,(CURLINE)        ; HL is free: it is reloaded with FOR_FRAME below
-                ld      (FOR_LINE),hl       ; HL is reloaded with FOR_FRAME just below
-                ; FSP is not touched here, and the NEXT walk rests on that: the FOR run is
-                ; [CSP, FSP), so lowering the frontier is the push and the run stays
-                ; contiguous -- nothing but a FOR frame is pushed without also moving FSP.
-                ; An error in the limit or STEP expression (a string: Type mismatch; STEP with nothing:
-                ; Missing operand) has been raised before the frame is pushed, so RESUME NEXT never finds
-                ; a frame with a 0 step. A longer sequence here shifts the
-                ; code below the $6CF3 pin and breaks machine-code programs that call into it.
-                ; for_alloc lives in front of the $72D4 pin (basic/field.asm).
-                ; Evidence: probes/basic/spec/kfor.py.
-                call    for_alloc           ; HL := FOR_FRAME, ctl_alloc (its carry out)
-                jp      c,ef_over           ; collided with the variable area
-                ex      de,hl               ; DE = the frame base (ldir destination)
-                ld      hl,FOR_CUR          ; push the FOR_FRAME-byte frame
-                ld      bc,FOR_FRAME
-                ldir
-                jp      pop_exec            ; HL = loop body -> run it
 cont_record:
                 ld      a,(DIRECTF)
                 or      a

@@ -207,122 +207,18 @@ def run():
     print(f"{'PASS' if ok_abs else 'FAIL'}  var_str_type 'AB$' → A={cpu_abs.a}, CF={int(carry(cpu_abs))}")
 
     # ==================================================================
-    # Case 8: for_name / for_get / for_set_at — the FOR frame's loop variable.
-    # These were var_get/var_set, single-letter shims taking ONE upcased char in
-    # A. D-FORVAR (docs/spec-basic-forvar.md §4.3/§4.5) retired the shim: both
-    # references match a NEXT on the loop variable's WHOLE identity -- both
-    # significant name characters AND the resolved type (row n.xtype) -- so the
-    # key arrives whole in FOR_CUR and for_name is what parses it.
-    #
-    # 🔴 THE KEY IS [name1][name0][type], NOT [name0][name1][type]. `LD (nn),BC`
-    # writes C first and var_name_key returns B = name0, so this IS the layout --
-    # and it is asserted here rather than assumed, because the slice's first
-    # draft put the bare-NEXT sentinel on the wrong byte and only three of 33
-    # emulator rows could see it. name1 is 0 for every single-character name,
-    # which is exactly why it cannot be the byte a 0 sentinel lives in.
+    # Case 8: a variable is its two letters AND its type: store three, read three.
     # ==================================================================
-    def for_key(name0, name1, vtype):
-        m.poke(s["FOR_CUR"], name1)
-        m.poke(s["FOR_CUR"] + 1, name0)
-        m.poke(s["FOR_CUR"] + 2, vtype)
-
     reset_tables()
-    poke_name(m, NAMEBUF, "ab%=1")
-    cpu_fn = m.call("for_name", hl=NAMEBUF)
-    got_key = bytes(m.peek(s["FOR_CUR"], 3))
-    want_key = bytes([ord("B"), ord("A"), TYPE_INT])   # name1, name0, type
-    ok_fn = (got_key == want_key
-             and cpu_fn.hl == NAMEBUF + 3       # past "ab%", stopped at '='
-             and cpu_fn.a == TYPE_INT)
-    fails += not ok_fn
-    print(f"{'PASS' if ok_fn else 'FAIL'}  for_name 'ab%' → FOR_CUR="
-          f"{got_key.hex()} (want {want_key.hex()}: name1,name0,type), "
-          f"HL+{cpu_fn.hl - NAMEBUF}, A={cpu_fn.a}")
-
-    # A `$` name resolves to DEFTBL_STR, and THAT is what makes `NEXT A$` match no
-    # frame at all (spec §4.2). It is unit-tested here because the cell itself is
-    # what carries the rule -- a screen row can only see the consequence.
-    reset_tables()
-    poke_name(m, NAMEBUF, "a$=1")
-    cpu_fs = m.call("for_name", hl=NAMEBUF)
-    ok_fs = (cpu_fs.a == DEFTBL_STR
-             and m.peek(s["FOR_CUR"] + 2)[0] == DEFTBL_STR)
-    fails += not ok_fs
-    print(f"{'PASS' if ok_fs else 'FAIL'}  for_name 'a$' → type={cpu_fs.a} "
-          f"(want DEFTBL_STR={DEFTBL_STR}, NOT 8 — a `$` name is not a double)")
-
-    # Round-trip through the frame key, single-char name at the DEFtbl default.
-    reset_tables()
-    for_key(ord("A"), 0, 8)                    # clear_vars leaves every letter DOUBLE
-    # D-FORFLOAT: FOR's store keeps the value AS eval LEFT IT -- FACTYP
-    # included -- and forces int16 only for a `%` loop variable. Every value
-    # below is an int literal, which eval leaves with FACTYP = 2; say so,
-    # rather than inheriting whatever an earlier case left in FACTYP (the
-    # first run read 0x7777 for BOTH names off a stale FAC).
-    # D-LETNEWFIRST (2026-10-19): `for_set` (keyed, a lookup AFTER the start
-    # expression) is gone; ex_for creates the variable FIRST with
-    # var_alloc_or_find and stores through the entry with for_set_at. This
-    # helper does exactly those two steps, keyed from FOR_CUR as ex_for's
-    # for_name leaves BC and A.
-    def for_set_int(de):
+    keys = [("A", "\0", 8, 0x2222), ("A", "B", 8, 0x1111), ("A", "\0", TYPE_INT, 0x0444)]
+    for n0, n1, vtype, val in keys:
         m.poke(s["FACTYP"], 2)
-        key = m.peek(s["FOR_CUR"], 3)
-        ent = m.call("var_alloc_or_find", b=key[1], c=key[0], a=key[2])
-        assert carry(ent), "var_alloc_or_find: out of memory in the harness"
-        m.poke(s["FACTYP"], 2)
-        return m.call("for_set_at", hl=ent.hl, de=de)
-
-    for_set_int(0x7777)
-    cpu_g = m.call("for_get")
-    ok_shim = (cpu_g.de == 0x7777)
-    fails += not ok_shim
-    print(f"{'PASS' if ok_shim else 'FAIL'}  for_set_at/for_get round-trip "
-          f"'A'=0x7777: DE={cpu_g.de:#06x}")
-
-    # A 2-CHARACTER loop variable is a different cell from its first letter --
-    # the whole point of the slice, and invisible to the case above.
-    reset_tables()
-    for_key(ord("A"), ord("B"), 8)
-    for_set_int(0x1111)
-    for_key(ord("A"), 0, 8)
-    for_set_int(0x2222)
-    for_key(ord("A"), ord("B"), 8)
-    ab = m.call("for_get").de
-    for_key(ord("A"), 0, 8)
-    a1 = m.call("for_get").de
-    ok_two = (ab == 0x1111 and a1 == 0x2222)
-    fails += not ok_two
-    print(f"{'PASS' if ok_two else 'FAIL'}  'AB' and 'A' are distinct loop "
-          f"variables: AB={ab:#06x}, A={a1:#06x}")
-
-    # ...and so is the same NAME at a different TYPE, which is what n.xtype says
-    # the reference matches on.
-    reset_tables()
-    for_key(ord("A"), 0, TYPE_INT)
-    for_set_int(0x0444)
-    for_key(ord("A"), 0, 8)
-    for_set_int(0x0555)
-    for_key(ord("A"), 0, TYPE_INT)
-    ai = m.call("for_get").de
-    for_key(ord("A"), 0, 8)
-    ad = m.call("for_get").de
-    ok_typed = (ai == 0x0444 and ad == 0x0555)
+        m.call("var_store_fac", b=ord(n0), c=ord(n1), a=vtype, de=val)
+    got = [m.call("var_load_fac", b=ord(n0), c=ord(n1), a=vtype).de for n0, n1, vtype, _ in keys]
+    ok_typed = got == [k[3] for k in keys]
     fails += not ok_typed
-    print(f"{'PASS' if ok_typed else 'FAIL'}  'A%' and 'A#' are distinct loop "
-          f"variables: A%={ai:#06x}, A#={ad:#06x}")
-
-    # Cross-check: a keyed store and the frame key see the SAME cell.
-    # ⚠️ var_find_typed keys on (name, TYPE), so the keyed store has to use the
-    # same type or the two address different entries and the read-back is an
-    # unset 0 rather than a loud failure.
-    reset_tables()
-    m.poke(s["FACTYP"], 2)
-    m.call("var_store_fac", b=ord("A"), c=0, a=8, de=0x3333)   # 8 = DOUBLE default
-    for_key(ord("A"), 0, 8)
-    cpu_cross = m.call("for_get")
-    ok_cross = (cpu_cross.de == 0x3333)
-    fails += not ok_cross
-    print(f"{'PASS' if ok_cross else 'FAIL'}  keyed store + for_get('A') interop: DE={cpu_cross.de:#06x}")
+    print(f"{'PASS' if ok_typed else 'FAIL'}  A, AB and A% are three variables: "
+          f"{' '.join(f'{g:#06x}' for g in got)}")
 
     # D-TRAPCOST (2026-11-05): var_find_typed walks [PRGEND+2, ARYTAB) in the main
     # ROM when no FN call is live (basic/varfind.asm). A hand-built chain: the same

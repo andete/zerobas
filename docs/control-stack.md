@@ -67,13 +67,15 @@ The previous `GOSUB` frame is `prevFSP + gdelta`. Pushing sets `GSP` and `FSP` t
 
 | offset | field |
 |---|---|
-| 0 | name byte 1, name byte 0, the variable's type: the match key |
-| 3 | limit slot: a type byte and 8 bytes |
-| 12 | step slot, same shape |
+| 0 | the variable's type: 2, 4 or 8 |
+| 1 | the address of its value: the match key |
+| 3 | the comparison of variable and limit that ends the loop: 4 (greater) for a positive step, 1 (less) for a negative one, 0 (none) for `STEP 0` |
+| 4 | the step, 8 bytes |
+| 12 | the limit, 8 bytes; offset 20 is not used |
 | 21 | `CURLINE` of the `FOR` |
-| 23 | the text pointer of the loop body |
+| 23 | the text pointer of the loop body, the end of the `FOR` statement |
 
-An `int16` slot uses two of its 8 bytes. When the limit is `int16` its spare bytes at offsets 6 and 7 cache the loop variable's entry address for `nx_fast`. A `FOR` push leaves `FSP` alone.
+Step and limit are in the variable's type: integers in the first two bytes of their fields for a `%` loop, doubles for any other. `FOR` converts them once. A `FOR` push leaves `FSP` alone.
 
 **Trap service record, 3 bytes** (`TRAP_FRAME`), pushed by `check_traps` in [basic/traps.asm](../basic/traps.asm):
 
@@ -90,7 +92,7 @@ A dispatch pushes the `GOSUB` frame, then the record directly below it, and sets
 
 ## 3. How `NEXT`, `RETURN` and `RESUME` search the frames
 
-**`NEXT`** looks only in the `FOR` run `[CSP, FSP)`, newest frame first. A bare `NEXT` takes the top frame. A named `NEXT` compares the three key bytes, so `FOR A%` does not match `NEXT A`, and each frame it passes is closed (`CSP` rises over it). Reaching `FSP` raises `NEXT without FOR` (ERR 1), with every `FOR` frame in the run already closed. The list form `NEXT B,A` is [spec-basic-nxlist.md](spec-basic-nxlist.md).
+**`NEXT`** looks only in the `FOR` run `[CSP, FSP)`, newest frame first. A bare `NEXT` takes the top frame. A named `NEXT` compares the address of its variable's value, so `FOR A%` does not match `NEXT A`. When it finds its frame, the frames it passed are closed (`CSP` rises over them). Reaching `FSP` raises `NEXT without FOR` (ERR 1) and leaves the frames as they were. The list form `NEXT B,A` is [spec-basic-nxlist.md](spec-basic-nxlist.md).
 
 Because `FSP` is the base of the newest `GOSUB` frame (or of a trap record), a `FOR` opened before that `GOSUB` is outside the run, and a `NEXT` inside the subroutine cannot see it. It raises ERR 1. Both references answer the same, measured on the VG-8020 and the CF-3300 with `x.nxgos`, `x.nxdeep` and `x.nxagain` in [basic_probe_ctlcross.py](../probes/basic/basic_probe_ctlcross.py); `x.retfor` pins the other direction. No per-frame type tag is needed, and no walk past a `GOSUB` frame exists.
 

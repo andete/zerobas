@@ -12,8 +12,7 @@ SPDX-License-Identifier: BSD-2-Clause
 > the model is now an interpreter, 15 more cases); not yet re-reviewed ([the keyword plan](spec-plan.md)).
 >
 > **Status (2026-11-25):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ (a FOR that fails pushes no frame since D-FORFRAME, 2026-11-25) · RAM usage not yet proven · every
-> error ✗ (D-FORINTLIM, D-FORSTEP0, D-FORCOMMA).
+> errors ✓ · every error ✓ (2026-12-23) · RAM usage not yet proven.
 > Speed is deliberately left out of these docs until on-par speed is
 > established for every keyword.
 
@@ -23,8 +22,7 @@ SPDX-License-Identifier: BSD-2-Clause
 statements up to the matching [`NEXT`](NEXT.md) run, and `NEXT` adds the step
 and decides whether to go round again. `FOR` sets the loop up; the counting and
 the stop test happen at `NEXT`, so read the two pages together. zerobas
-behaves like the Philips VG-8020 on the ordinary loops; it differs on an integer
-loop's out-of-range or fractional bounds and on `STEP 0` (see Differences).
+behaves like the Philips VG-8020 in every case measured.
 
 ## Syntax
 
@@ -211,7 +209,7 @@ two groups).
 |---|---|---|---|
 | **R-FOR-RUNS** FOR stores the start in the variable, and the body runs AT LEAST ONCE -- also when the start is already past the limit. NEXT adds STEP (default 1) and runs the body again unless the variable has passed the limit in STEP's direction, so a loop ends one step past the last value its body saw (FOR I=1 TO 3: I 4; FOR I=3 TO 1: one run, I 4). | 6 | ✓ | ✓ |
 | **R-FOR-FRACTION** STEP is converted to the variable's type at FOR and the sum is stored in that type: STEP 1/3 is .333333 for a single (4 runs, ending at 1.33333) and fourteen digits for a double. | 5 | ✓ | ✓ |
-| **R-FOR-STEP0** STEP 0 never ends -- with the start below, at or past the limit (the probe's guard stops all three). | 3 | ✓ | ✗ 1: KFR FX 6 |
+| **R-FOR-STEP0** STEP 0 never ends -- with the start below, at or past the limit (the probe's guard stops all three). | 3 | ✓ | ✓ |
 | **R-FOR-ONCE** The limit and STEP are evaluated once, at FOR: changing them in the body changes nothing. The VARIABLE is the counter itself: I=5 in the body ends the loop after one run with I 6. | 4 | ✓ | ✓ |
 | **R-FOR-NEST** Loops nest, and a FOR pushes its frame ON TOP even when its variable already has one: FOR I=1 TO 2:FOR I=1 TO 3 ... NEXT I:NEXT I runs 3 bodies and ends with no error (I 5); a FOR on I above an open FOR J leaves J's frame alone. A FOR without NEXT is no error. | 6 | ✓ | ✓ |
 
@@ -219,28 +217,21 @@ two groups).
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-FOR-INT** An integer variable cuts the start, the limit and the STEP towards zero at FOR (-1.6 is -1; STEP 1.5 is 1; STEP .5 and -.5 are 0 and never end). | 7 | ✓ | ✗ 2: KFR FY 6, KFR FY 7 |
-| **R-FOR-OVERFLOW** A start, limit or STEP an integer variable cannot hold is error 6 (Overflow) at the FOR, after the cut (32767.9 is 32767 and fits); stepping past 32767 or below -32768 is error 6 at NEXT, the variable keeping its last value. | 7 | ✓ | ✗ 4: KFR FX 16, KFR FY 8, KFR FY 9, KFR FY 10 |
+| **R-FOR-INT** An integer variable cuts the start, the limit and the STEP towards zero at FOR (-1.6 is -1; STEP 1.5 is 1; STEP .5 and -.5 are 0 and never end). | 7 | ✓ | ✓ |
+| **R-FOR-OVERFLOW** A start, limit or STEP an integer variable cannot hold is error 6 (Overflow) at the FOR, after the cut (32767.9 is 32767 and fits); stepping past 32767 or below -32768 is error 6 at NEXT, the variable keeping its last value. | 7 | ✓ | ✓ |
 
 #### 3. Errors
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
 | **R-FOR-ERRORS** FOR works in order, and an error stops it where it stands: the variable is MADE first (a number as the variable makes nothing; an array element is error 2), then `=` (error 2), then the start is evaluated and STORED (its own error, or 13 for a string; a variable that existed keeps its value), then TO (error 2), the limit (nothing: 24; a string: 13), STEP (nothing: 24). A string variable is 13. | 15 | ✓ | ✓ |
-| **R-FOR-NOFRAME** A FOR that stops on an error pushes NO frame: RESUME NEXT goes on with the statement after it, so the body runs once and its NEXT is error 1. Text after STEP's value is the one error that comes after the push: error 2, and the loop then runs. | 5 | ✓ | ✗ 1: KFR FY 16 |
+| **R-FOR-NOFRAME** A FOR that stops on an error pushes NO frame: RESUME NEXT goes on with the statement after it, so the body runs once and its NEXT is error 1. Text after STEP's value is the one error that comes after the push: error 2, and the loop then runs. | 5 | ✓ | ✓ |
 
 <!-- RULES END -->
 
 ## Differences from the reference
 
-- **An integer loop's bounds** (rules R-FOR-OVERFLOW, R-FOR-INT; cases KFR FX 16, FY 6 - 10;
-  [D-FORINTLIM](../../todo/open/D-FORINTLIM.md)): the reference converts the start, limit and step to the
-  variable's type at the FOR -- out of range is Overflow there, a fraction is cut. zerobas loops on a start or limit
-  out of range, raises a step's Overflow only at the NEXT, and keeps a fractional step (STEP 1.5: 4 runs, not 5).
-- **Text after STEP's value** (rule R-FOR-NOFRAME, case KFR FY 16; [D-FORCOMMA](../../todo/open/D-FORCOMMA.md)):
-  `FOR I=1 TO 2 STEP 1,2` is one Syntax error on the reference and two on zerobas; the loop runs the same.
-- **STEP 0 with the start past the limit** (rule R-FOR-STEP0, case KFR FX 6; [D-FORSTEP0](../../todo/open/D-FORSTEP0.md)):
-  `FOR I=3 TO 1 STEP 0` never ends there; zerobas runs the body once.
+None in the cases measured.
 
 The rung not yet proven is **RAM usage**. The loop's record on the stack was rebuilt at the reference's own size, 25
 bytes, in September 2026; the cell-by-cell RAM comparison has not yet proven the rung.
@@ -259,6 +250,12 @@ bytes, in September 2026; the cell-by-cell RAM comparison has not yet proven the
 
 ## What we found, and how
 
+- **Limit and step were kept in whatever type they were written** (fixed
+  2026-12-23). `NEXT` had to convert them on every pass, and had a second,
+  integer way through for speed. An integer loop with a limit of 40000 never
+  ended, `STEP 1.5` counted in halves, `STEP 0` could end, and a loop with a
+  fractional step took twice the VG-8020's time. The VG-8020's own record,
+  read from its stack, showed the simpler way: convert once, at the `FOR`.
 - **A new loop variable was created after its start value** (fixed
   2026-10-19, D-LETNEWFIRST, with `LET`'s identical case). `FOR I=FRE(0) TO
   ...` with no `I` yet read 11 bytes more than on the VG-8020
@@ -288,10 +285,10 @@ bytes, in September 2026; the cell-by-cell RAM comparison has not yet proven the
 
 ## Where it lives
 
-`ex_for` in [basic/program.asm](../../basic/program.asm) builds the loop
-record; `slot_store` and `slot_load` keep the limit and step in their own
-type. The arithmetic is the evaluator's own (`combine_add`, `combine_cmp` in
-[basic/float-arith.asm](../../basic/float-arith.asm)), reached from `NEXT`.
+`ex_for` in [basic/fat.asm](../../basic/fat.asm) turns the start, limit and
+step into the variable's type and builds the loop's record (`FOR_FRAME` in
+[basic/sysvars.inc](../../basic/sysvars.inc)); `for_slot` stores one of them.
+[`NEXT`](NEXT.md) does the arithmetic.
 The design notes are in [spec-basic-forvar.md](../spec-basic-forvar.md) and
 [spec-basic-forfloat.md](../spec-basic-forfloat.md).
 

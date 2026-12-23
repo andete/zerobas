@@ -33,7 +33,9 @@ UNITS = ["todo-marker-check", "line-citation-check", "doc-link-check", "todo-ite
 DIRECT = {"audit-citations": ["python3", "tools/audit_citations.py"],
           "citation-paths": ["python3", "tools/check_citation_paths.py"],
           # reads the staged set, so it belongs here and not in the static gate
-          "new-evidence-header": ["python3", "tools/check_new_evidence_header.py"]}
+          "new-evidence-header": ["python3", "tools/check_new_evidence_header.py"],
+          # a patch applied with conflicts leaves these lines in the file, and `git add` takes them
+          "conflict-markers": ["sh", "-c", "! git grep --cached -nE '^(<{7}|>{7}) '"]}
 
 # tracked files `make all` regenerates from the sources (Makefile rules); never edited by hand
 BUILT_TRACKED = ["sub/basic-resident-abi.inc", "disk/basic-resident-abi.inc"]

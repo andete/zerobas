@@ -150,5 +150,12 @@
       📏 **THE SIZE AGAIN, 2026-12-23** ([`loaderbasic_resize.md`](../../evidence/loaderbasic_resize.md)): the same assumed loader set is about 17.1 KB in one
         ROM (about 21.75 KB at the same stage on 2026-12-22), against 16,315 B at $4000 and 20,330 B or more with the pieces below it. It
         fits with the pieces; for $4000 alone about 0.8 KB is still too much.
-      ➡️ **NEXT**: program flow (4,049 B on 2026-12-23), now the largest job and the only one not yet rewritten: dispatch, FOR / NEXT, GOSUB,
-        IF, READ, RUN. First by job: which routines do the same thing, and how the reference does it. Speed may not suffer.
+      ✅ **FOR and NEXT, built 2026-12-23** ([`basic/program.asm`](../../basic/program.asm), [`basic/fat.asm`](../../basic/fat.asm)). The VG-8020's frame
+        (read from its stack: a pointer to the value, the step's sign, step and limit in one of two kinds) shows the simple way: convert
+        once, at the FOR. NEXT has two arms instead of four paths. 565 B less in the main ROM (2026-12-23), five differences closed
+        (D-FORINTLIM, D-FORSTEP0, D-FORCOMMA, D-NEXTFRAME, D-NEXTCREATE), and loops with fractions or above 32767 twice as fast.
+        `+ - *` lost their detour for real numbers that are whole: packed digits are as fast without it.
+      ➡️ **NEXT**: every operation on real numbers also works out DE, the value as an integer, though few callers read it. Find who does,
+        and convert only there: less code, and time off every `+ - * /` and NEXT (a single-precision loop is 66/74 ticks).
+      ➡️ **THEN**: the rest of program flow (4,049 B on 2026-12-23, before FOR / NEXT): dispatch, GOSUB / RETURN, IF, ON, READ, RUN. First by
+        job: which routines do the same thing, and how the reference does it. Speed may not suffer.
