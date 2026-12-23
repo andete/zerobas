@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (164)
+## Open (163)
 
 ### TIER 1 (14)
 
@@ -42,9 +42,8 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-CHGMOD4PAGE — CHGMOD 4 leaves DPPAGE as it was; the MSX2 machines set it to 0** -> [D-CHGMOD4PAGE](todo/open/D-CHGMOD4PAGE.md) <!-- item:open/D-CHGMOD4PAGE -->
 - [ ] **D-DOSSHAREISR — Could zerobas-dos use the disk ROM's $0038 handler instead of its own?** -> [D-DOSSHAREISR](todo/open/D-DOSSHAREISR.md) <!-- item:open/D-DOSSHAREISR -->
 
-### TIER 4 (10)
+### TIER 4 (9)
 
-- [ ] **D-SETMODEPAGE — SETTXT, SETT32, SETGRP and SETMLT use page 0; the MSX2 machines use DPPAGE** -> [D-SETMODEPAGE](todo/open/D-SETMODEPAGE.md) <!-- item:open/D-SETMODEPAGE -->
 - [ ] **D-CURSORCALLS — NSETCX, SETC in SCREEN 3 and SCANR differ from the MSX2 machines in rare cases** -> [D-CURSORCALLS](todo/open/D-CURSORCALLS.md) <!-- item:open/D-CURSORCALLS -->
 - [ ] **Compare RAM usage against the reference, cell by cell, over the whole RAM map** -> [X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE](todo/open/X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE.md) <!-- item:open/X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE -->
 - [ ] **D-BOOTCELLS — After power-on, FRETOP and about 20 more system cells differ from the VG-8020's** -> [D-BOOTCELLS](todo/open/D-BOOTCELLS.md) <!-- item:open/D-BOOTCELLS -->
@@ -202,8 +201,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (283)
+## Done (284)
 
+- [x] **D-SETMODEPAGE — SETTXT, SETT32, SETGRP and SETMLT use page 0; the MSX2 machines use DPPAGE** -> [D-SETMODEPAGE](todo/done/D-SETMODEPAGE.md) <!-- item:done/D-SETMODEPAGE -->
 - [x] **D-DISKROMENTRIES — The small BASIC lacks addresses a real disk ROM calls** -> [D-DISKROMENTRIES](todo/done/D-DISKROMENTRIES.md) <!-- item:done/D-DISKROMENTRIES -->
 - [x] **D-PLAYLONGTIME — A ring-filling PLAY returns 14-15 jiffies earlier than on the VG-8020** -> [D-PLAYLONGTIME](todo/done/D-PLAYLONGTIME.md) <!-- item:done/D-PLAYLONGTIME -->
 - [x] **D-CHRGTRSKIP — CHRGTR skips only the space; the VG-8020's skips TAB and LF too, and F is $44 at 00** -> [D-CHRGTRSKIP](todo/done/D-CHRGTRSKIP.md) <!-- item:done/D-CHRGTRSKIP -->

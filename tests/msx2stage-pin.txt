@@ -261,7 +261,7 @@ xsubmv msx2jp SAME
 xsubmv msx2p SAME
 xsubmv msxtr SAME
 xsubmv2 msx2eu SAME
-xsubmv2 msx2jp DIFFERS:1
+xsubmv2 msx2jp SAME
 xsubmv2 msx2p DIFFERS:1
 xsubmv2 msxtr SAME
 xsubpad msx2eu DIFFERS:204

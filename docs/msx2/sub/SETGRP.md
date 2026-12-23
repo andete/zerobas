@@ -54,6 +54,9 @@ changes. The main ROM's entry does the same.
 - R#2-R#6 from GRPNAM, GRPCOL, GRPCGP, GRPATR, GRPPAT, with R#3 OR $7F and R#4 OR 3; R#10 and R#11 := the high bits of
   GRPCOL and GRPATR.
 
+**The display page**: $4000 * DPPAGE is added to every table address; ACPAGE is not used, and neither cell changes. The same
+from the main ROM's entry. [M] on the NMS 8250, FS-A1WX and FS-A1GT ([setpage_probe.py](../../../evidence/setpage_probe.py)).
+
 ## Differences from the reference
 
 None known: C-BIOS agrees on every case of round 3, on all three machines.

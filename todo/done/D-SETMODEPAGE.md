@@ -1,4 +1,4 @@
-- [ ] **D-SETMODEPAGE — SETTXT, SETT32, SETGRP and SETMLT use page 0; the MSX2 machines use DPPAGE**
+- [x] **D-SETMODEPAGE — SETTXT, SETT32, SETGRP and SETMLT use page 0; the MSX2 machines use DPPAGE**
       🎚️ TIER 4 — only seen with another page on display.
       🤖 **AUTONOMOUS** — the rule is measured.
       Reported by C-BIOS, 2026-12-23: NMS 8250, FS-A1, HB-F1XD and FS-A1WX, 342 cases each. With DPPAGE = 1, SETT32 adds $4000 to every table

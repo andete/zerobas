@@ -61,9 +61,14 @@ changes. The main ROM's entry does the same.
 - LINLEN 41 and above, TEXT 2: R#2 = TXTNAM / $400 OR 3, R#3 = TXTCOL / $40 OR 7, R#10 = TXTCOL / $4000, R#4 = CGPBAS /
   $800 (not TXTCGP). F $44.
 
+**The display page**: $1000 in TEXT 1, $2000 in TEXT 2 * DPPAGE is added to every table address; ACPAGE is not used, and neither cell changes. The same
+from the main ROM's entry. [M] on the NMS 8250, FS-A1WX and FS-A1GT ([setpage_probe.py](../../../evidence/setpage_probe.py)).
+
 ## Differences from the reference
 
-None known: C-BIOS agrees on every case of round 3, on all three machines.
+On page 0 none known: C-BIOS agrees on every case of round 3, on all three machines.
+
+With DPPAGE not 0, A and the undocumented flags differ on return: the machines leave part of the page's address in A, C-BIOS 0.
 
 ## On the turbo R
 

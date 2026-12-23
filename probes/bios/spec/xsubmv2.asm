@@ -10,7 +10,7 @@
 ; The capture (CAP = C001): +0 $A5 when finished, +1/+2 the case count; per case a 24-byte record from +3:
 ;   +0 SCRMOD, +1 the entry's low byte, +2 FLAGS, +3/+4 CLOC before, +5 CMASK before, +6/+7 CLOC after,
 ;   +8 CMASK after, +9 A, +10 F after the move, +11/+12 X, +13/+14 Y, +15 RG9SAV ($FFE8) and +16 ACPAGE at the call,
-;   +17/+18 BC, +19/+20 DE, +21/+22 HL after, +23 the F of `ld a, i` right after the return (bit 2 = IFF2).
+;   +17/+18 BC, +19/+20 DE, +21/+22 HL after, +23 the F of `ld a, i` right after the return, an "off" read twice (bit 2 = IFF2).
 ; Run: python3 -u probes/bios/biosl_run.py probes/bios/spec/xsubmv2.asm --row msx2all
 ; Decode: python3 evidence/xsubmv2_decode.py evidence/AE_xsubmv2_msx2.out
 ;
@@ -133,6 +133,9 @@ started:
                 call    EXTROM
                 push    af
                 ld      a, i
+                jp      pe, mv_ion
+                ld      a, i                    ; an "off" is read again: an interrupt during it reads 0
+mv_ion:
                 di
                 push    af
                 push    bc

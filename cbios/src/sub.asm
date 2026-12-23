@@ -2178,8 +2178,7 @@ setpag:
 ; Output   : A = 0, F = Z only; the interrupt state is kept. CHGMOD with a
 ;            mode over 8 only enables the interrupts.
 ; Registers: All but IY
-; Called with interrupts disabled, the VDP is kept from raising any while the
-; mode is set up, as the routines used for that enable them.
+; Interrupts are on during the call, also when it is made with them off.
 chgmod_entry:
                 cp      9
                 jr      c,chgmod_valid
@@ -2205,35 +2204,9 @@ initmode:
                 jp      pe,initmode_on  ; an interrupt taken during LD A,I
                 ld      a,i             ; reads 0
                 jp      pe,initmode_on
-                ld      a,(RG0SAV)
-                ld      b,a
-                and     $CF             ; no line and light pen interrupts
-                ld      (RG0SAV),a
-                push    bc
-                ld      b,a
-                ld      c,0
-                call    initmode_send
-                ld      a,(RG1SAV)
-                and     $DF             ; no frame interrupts
-                ld      (RG1SAV),a
-                ld      b,a
-                inc     c
-                call    initmode_send
-                pop     bc
-                push    bc
                 ld      a,c
                 call    initmode_call
                 di
-                pop     bc
-                ld      a,b
-                and     $30             ; the two bits of R#0 back
-                ld      b,a
-                ld      a,(RG0SAV)
-                or      b
-                ld      (RG0SAV),a
-                ld      b,a
-                ld      c,0
-                call    initmode_send
                 jr      initmode_end
 initmode_on:
                 ld      a,c
@@ -2244,7 +2217,7 @@ initmode_end:
                 add     a,a             ; F = Z only
                 ret
 initmode_call:
-                call    leave_yjk
+                call    mode_call_start
                 jp      (hl)
 
 ; SCREEN 10-12 is SCREEN 8 with bits set in R#25, so on an MSX2+ a mode call
@@ -2252,10 +2225,13 @@ initmode_call:
 ; R#27. SETTXT, SETT32, SETGRP and SETMLT leave all three alone. Interrupts are
 ; on afterwards.
 ; Registers: F
-leave_yjk:
-        IF VDP = V9958
+mode_call_start:
                 push    af
                 push    bc
+                ld      bc,(RG0SAV - 1)         ; R#0 as in its copy before interrupts are
+                ld      c,0                     ; let in: a line interrupt switched on
+                call    wrtvdp                  ; past the copy would never end
+        IF VDP = V9958
                 ld      a,(RG25SAV)
                 and     $E4
                 ld      b,a
@@ -2266,19 +2242,10 @@ leave_yjk:
                 call    wrtvdp
                 inc     c
                 call    wrtvdp
+        ENDIF
                 pop     bc
                 pop     af
-        ENDIF
                 ei
-                ret
-
-; R#C := B; interrupts disabled
-initmode_send:
-                ld      a,b
-                out     (VDP_ADDR),a
-                ld      a,c
-                or      $80
-                out     (VDP_ADDR),a
                 ret
 
 ;-------------------------------------
@@ -2291,7 +2258,7 @@ initmode_send:
 ; Registers: All but IX and IY; interrupts enabled
 settxt:
                 xor     a
-                call    setmode_page0
+                call    setmode_dppage
                 ld      a,(LINLEN)
                 cp      41
                 ld      a,(RG2SAV)
@@ -2303,15 +2270,16 @@ settxt_40:
                 ret
 sett32:
                 ld      a,1
-                jr      setmode_page0
+                jr      setmode_dppage
 setgrp:
                 ld      a,2
-                jr      setmode_page0
+                jr      setmode_dppage
 setmlt:
                 ld      a,3
-setmode_page0:
+setmode_dppage:                         ; the tables of display page DPPAGE
                 push    ix
-                ld      c,0
+                ld      hl,DPPAGE
+                ld      c,(hl)
                 di
                 call    setmode
                 pop     ix
@@ -3812,7 +3780,7 @@ newpad_wait:
 ; Changes: all
 chgmdp:
                 cp      9
-                call    c,leave_yjk
+                call    c,mode_call_start
                 call    chgmod
                 call    iniplt
                 and     a               ; F = $10

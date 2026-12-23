@@ -4615,6 +4615,8 @@ evidence/sessions_s8910b.out	87fd61197423				unknown
 evidence/sessions_s8b.out	cd19b0a87790				unknown	
 evidence/sessions_s8c.out	cd19b0a87790				unknown	
 evidence/sessops_probe.py	ad59ef30cb3a				n/a	
+evidence/setpage_probe.out		evidence/setpage_probe.py			stated	file
+evidence/setpage_probe.py					n/a	
 evidence/setrnd_dos.asm	bab0743bf4fc				n/a	
 evidence/setrnd_dos_probe.py	bab0743bf4fc				n/a	
 evidence/setrnd_probe.py	bab0743bf4fc				n/a	

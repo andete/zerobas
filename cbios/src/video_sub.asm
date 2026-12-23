@@ -444,6 +444,11 @@ init32:
                 ; Disable video output.
                 call    disscr
 
+                ; No VRAM pages.
+                xor     a
+                ld      (DPPAGE),a
+                ld      (ACPAGE),a
+
                 ld      a,$01           ; SCREEN1
                 ld      (SCRMOD),a
                 ld      (OLDSCR),a
@@ -469,9 +474,6 @@ init32:
                 ld      a,(LINL32)
                 ld      (LINLEN),a
 
-                xor     a
-                ld      (DPPAGE),a
-                ld      (ACPAGE),a
                 call    clrspr_attr_spritemode1 ; MSX2: the other way round,
                 call    chgclr                  ; with FORCLR as it was
                 call    cls_screen1
@@ -486,6 +488,11 @@ init32:
 inigrp:
                 ; Disable video output.
                 call    disscr
+
+                ; No VRAM pages.
+                xor     a
+                ld      (DPPAGE),a
+                ld      (ACPAGE),a
 
                 ld      a,$02
                 ld      (SCRMOD),a
@@ -516,9 +523,6 @@ inigrp_lp:
                 ld      hl,(GRPPAT)
                 ld      (PATBAS),hl
 
-                xor     a
-                ld      (DPPAGE),a
-                ld      (ACPAGE),a
                 call    cls_screen2     ; the tables, then the sprites
                 call    chgclr          ; the colour table takes BAKCLR as it was
                 call    clrspr_attr_spritemode1
@@ -533,6 +537,11 @@ inigrp_lp:
 inimlt:
                 ; Disable video output.
                 call    disscr
+
+                ; No VRAM pages.
+                xor     a
+                ld      (DPPAGE),a
+                ld      (ACPAGE),a
 
                 ld      a,$03
                 ld      (SCRMOD),a
@@ -572,10 +581,6 @@ inimlt_loop3:
                 ld      (ATRBAS),hl
                 ld      hl,(MLTPAT)
                 ld      (PATBAS),hl
-
-                xor     a
-                ld      (DPPAGE),a
-                ld      (ACPAGE),a
 
                 call    cls_screen3     ; the patterns, then the sprites
                 call    chgclr          ; the patterns take BAKCLR as it was
@@ -704,15 +709,18 @@ init_sc4:
                 ; Disable video output.
                 call    disscr
 
+                ; No VRAM pages.
+                xor     a
+                ld      (DPPAGE),a
+                ld      (ACPAGE),a
+
                 ld      a,$04
                 ld      (SCRMOD),a
 
                 ld      hl,$1E00        ; past SCREEN 4's sprite colours
                 ld      (ATRBAS),hl
                 ld      a,4             ; the registers first, as in INIGRP
-                call    setmode_page0
-                xor     a
-                ld      (ACPAGE),a
+                call    setmode_dppage
 
                 ld      hl,(GRPNAM)
                 ld      (NAMBAS),hl
