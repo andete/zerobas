@@ -569,6 +569,14 @@ msc_rnd:
 msc_ent:
                 xor     a
                 ld      (DISKOP_ERR),a      ; no disk code yet: only the disk sets one
+                ; The sector held in memory goes out first, on its own: the directory read inside FCLOSE would
+                ; clear its error. If that fails it stays held, for the next CLOSE, as on the CF-3300.
+                ; Evidence: probes/disk/disk_probe_closefail.py (wp).
+                call    dbuf_flush
+                ld      a,(DISKOP_ERR)
+                or      a
+                ld      hl,DBUF_HELD
+                jr      nz,msc_held
                 push    ix
                 pop     de
                 call    bdos_close          ; FCLOSE: the directory entry, then the FAT (CF = a failure)
@@ -580,7 +588,9 @@ msc_ent:
                 or      a
                 ret     z
                 jp      hk_err_exit
-
+msc_held:
+                inc     (hl)                ; DBUF_HELD := 1
+                jp      hk_err_exit
 
 ; chd_top -- IX = the address of the first word BASIC keeps: its entry SP + the frame + IY. AF, DE kept.
 chd_top:

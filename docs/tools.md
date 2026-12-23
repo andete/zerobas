@@ -153,7 +153,7 @@ The shared modules in `probes/lib/`. A new probe or knife imports these instead 
 - [omsx_run.py](../probes/lib/omsx_run.py) -- Drive openMSX headlessly and capture machine state to a file. *imported by 27 files: probes/basic 18, probes/lib 4, probes/tape 3, probes/programs 2*
 - [probe_awake.py](../probes/lib/probe_awake.py) -- Hold off macOS idle and system sleep for the life of this process. *imported by 2 files: probes/lib 1, tools 1*
 - [probe_cart.py](../probes/lib/probe_cart.py) -- Mint a tiny, self-authored MSX cartridge for the openMSX harness. *imported by nothing*
-- [probe_refcache.py](../probes/lib/probe_refcache.py) -- Cache of the raw capture of a `run_cases` call, so a repeat is served from disk. *make `refcache-check`; imported by 63 files: probes/disk 31, probes/basic 23, probes/lib 4, probes/bios 2 +2 more directories*
+- [probe_refcache.py](../probes/lib/probe_refcache.py) -- Cache of the raw capture of a `run_cases` call, so a repeat is served from disk. *make `refcache-check`; imported by 64 files: probes/disk 32, probes/basic 23, probes/lib 4, probes/bios 2 +2 more directories*
 - [probe_report.py](../probes/lib/probe_report.py) -- The ONE report-row grammar this tree prints, and its parser. *imported by 32 files: probes/basic 29, probes/disk 1, tests 1, tools 1*
 - [probe_sides.py](../probes/lib/probe_sides.py) -- The machine facts, in one place, so a probe stops re-deriving them. *make `probe-sides-selftest`; imported by 11 files: probes/basic 7, probes/disk 4*
 - [probe_signal.py](../probes/lib/probe_signal.py) -- Capture-on-signal, the plumbing every probe shares. *imported by 7 files: probes/basic 7*

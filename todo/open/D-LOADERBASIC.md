@@ -162,5 +162,7 @@
           `COLOR 70000` was accepted, `BSAVE` with 70000 hung; both references say Overflow.
         - 41 B less in the main ROM (2026-12-23). Ticks for 1000 passes, VG-8020 / before / now: default 77/69/57, single precision
           66/74/62, `STEP .5` 82/73/62, nested 100/97/93. Every loop measured is now faster than the VG-8020's.
-      ➡️ **NEXT**: the rest of program flow (4,049 B on 2026-12-23, before FOR / NEXT): dispatch, GOSUB / RETURN, IF, ON, READ, RUN. First by
+      📏 **Size after both, 2026-12-23**: about 16.5 KB in one ROM (17.15 KB before), so about 0.2 KB more than $4000 holds alone. Counted as in
+        [`loaderbasic_resize.md`](../../evidence/loaderbasic_resize.md); filler in the middle of a routine is taken off by the script now.
+      ➡️ **NEXT**: the rest of program flow (3,368 B on 2026-12-23): dispatch, GOSUB / RETURN, IF, ON, READ, RUN. First by
         job: which routines do the same thing, and how the reference does it. Speed may not suffer.

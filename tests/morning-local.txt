@@ -15,7 +15,6 @@ dosbasic-acceptance      # MSX-DOS disk, not recorded
 p1dta-acceptance         # MSX-DOS program on a disk, not recorded
 p1vec-acceptance         # MSX-DOS program on a disk, not recorded
 bootenv-acceptance       # own boot code written into a copy of the MSX-DOS boot disk, which GitHub does not have
-closefail-acceptance     # the MSX-DOS boot disk on the CF-3300
 callsystem-acceptance    # MSX-DOS CALL SYSTEM, test disk
 diskguard-acceptance     # disk ROM guard probe on the test disk
 verifyread-acceptance    # MSX-DOS VERIFY, FDC command trace

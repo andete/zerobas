@@ -36,12 +36,14 @@ import sys
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(REPO, "probes", "disk"))
 sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
+SRC = os.path.join(REPO, "disk", "test720.dsk")      # no MSX-DOS on it: both boot to Disk BASIC
+sys.argv[1:] = [SRC]                                 # dossession takes its disk as its argument when imported
 import disk_probe_dossession as D                   # noqa: E402
 import disk_probe_diskfull                          # noqa: E402
 import omsx_preflight                               # noqa: E402
+import probe_refcache                               # noqa: E402
 import probe_tmp                                    # noqa: E402
 
-SRC = os.path.expanduser("~/Documents/msx/msx/disks/test.dsk")
 OURS = os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU_DISK")
 CASES = {
     "wp": [("mf", "MAXFILES=1"), ("o1", 'OPEN "F1.TXT" FOR OUTPUT AS #1'), ("p1", 'PRINT #1,"B"'),
@@ -118,7 +120,7 @@ BLK0 = 0xDD6E   # channel #1's block +0 at MAXFILES=1, the same address on both 
 
 def run(machine, case):
     steps = CASES[case]
-    D.SESSION = [("boot", None, 14), ("date", "", 5), ("basic", "BASIC", 8)] + [(t, x, 30) for t, x in steps]
+    D.SESSION = [("boot", None, 14), ("date", "", 5)] + [(t, x, 30) for t, x in steps]
     dsk = probe_tmp.tmp(f"closefail_{case}_{machine}.dsk")
     shutil.copyfile(SRC, dsk)
     if case in ("full", "rfail"):
@@ -155,9 +157,13 @@ def run(machine, case):
     tcl = tcl.replace(b, "{" + " ".join(D.NO_PROMPT + tuple(t for t, _ in steps)) + "}")
     sf = probe_tmp.tmp(f"closefail_{case}_{machine}.tcl")
     open(sf, "w").write(tcl)
-    subprocess.run(omsx_preflight.guarded(["openmsx", "-machine", machine, "-diska", dsk, "-command",
-                   "set renderer none; set sound_driver null", "-script", sf]),
-                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=1800)
+    cmd = ["openmsx", "-machine", machine, "-diska", dsk, "-command",
+           "set renderer none; set sound_driver null", "-script", sf]
+
+    def spawn():
+        subprocess.run(omsx_preflight.guarded(cmd), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=1800)
+    # the CF-3300's answers are recorded in tests/recorded (probes/lib/recorded.py)
+    probe_refcache.cached_run(cmd, [out], spawn, inouts=[dsk], media=[ro], ok=lambda v: v is None)
     if not os.path.exists(out):
         return None
     lines = open(out).read().splitlines()

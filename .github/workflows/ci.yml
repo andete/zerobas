@@ -223,7 +223,7 @@ jobs:
           loc-acceptance copy-acceptance nodiskerr-acceptance graphics-floor-acceptance fdcdi-acceptance \
           fdcmasked-acceptance diskfre-acceptance subsig-acceptance bootkeys-acceptance litref-acceptance \
           asavechan-acceptance deepexpr-acceptance bsavevar-acceptance fcbhdr-acceptance inpredo-acceptance \
-          namecase-acceptance nameord-acceptance readerl-acceptance readref-acceptance trapstmt-acceptance \
+          closefail-acceptance namecase-acceptance nameord-acceptance readerl-acceptance readref-acceptance trapstmt-acceptance \
           casdirect-acceptance posdummy-acceptance recauto-acceptance usrdef-acceptance filesbare-acceptance \
           tanbig-acceptance clearclose-acceptance ifsem-acceptance catterm-acceptance key-trap-acceptance \
           strig-trap-acceptance bootkey-acceptance pustardol-acceptance concat3-acceptance argspace-acceptance \
