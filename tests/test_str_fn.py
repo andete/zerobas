@@ -25,6 +25,7 @@ Oracle basis:
 """
 
 import os
+import random
 from _tmp import tp
 import sys
 
@@ -313,6 +314,28 @@ def run():
     set_var("B", b"LL")
     ck_num("INSTR(A$,B$)  A$=HELLO B$=LL", num_expr("INSTR(A$,B$)"), 3)
     ck_num('INSTR("X"+A$,B$)  concat lhs', num_expr('INSTR("X"+A$,B$)'), 4)
+
+    print("# --- instr_search against Python's find: random strings of two letters, all lengths ---")
+    rnd = random.Random(5)
+    wrong = []
+    for n in range(4000):
+        size = rnd.choice((0, 1, 2, 5, 20, 254, 255, rnd.randrange(256)))
+        hay = bytes(rnd.choice(b"AB" if n % 2 else b"AAAAAAAB") for _ in range(size))
+        start = rnd.choice((1, 2, max(size, 1), min(size + 1, 255), rnd.randrange(1, 256)))
+        want = rnd.randrange(3)
+        at = rnd.randrange(size + 1)
+        needle = (hay[at:at + rnd.randrange(12)] if want == 0 else hay[at:] if want == 1
+                  else bytes(rnd.choice(b"AB") for _ in range(rnd.randrange(6))))
+        m.poke(0xB000, hay + b"AB")         # what follows must not be found
+        m.poke(0xB200, needle + b"\x00")
+        m.poke(0xB400, bytes((len(hay), 0x00, 0xB0, len(needle), 0x00, 0xB2)))
+        cpu = m.call("instr_search", hl=0xB400, de=0xB403, bc=start)
+        right = hay.find(needle, start - 1) + 1 if start <= size else 0
+        if cpu.hl != right:
+            wrong.append((hay, needle, start, cpu.hl, right))
+    ck_num("4000 random searches, wrong answers", len(wrong), 0)
+    if wrong:
+        print("   first:", wrong[0])
 
     print()
     print("ALL PASS — string-functions S2 (HEX$/OCT$/SPACE$/STRING$/INSTR)" if not fails

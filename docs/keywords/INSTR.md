@@ -210,8 +210,7 @@ None measured: every case agrees with the VG-8020 (D-CLOSESPACE and D-INSTREMPTY
 arguments, keeping a variable or a temporary where it is (`str_hold`, in the
 same file); the start position is checked by the shared `eval_pos_arg` in
 [basic/interp.asm](../../basic/interp.asm), the same check `MID$` uses. The
-search itself is `sh_instr_search` in [sub/strheap.asm](../../sub/strheap.asm),
-in the sub-ROM.
+search itself is `instr_search`, in the same file.
 
 ## Tests that cover it
 

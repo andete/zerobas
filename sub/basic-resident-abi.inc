@@ -27,7 +27,7 @@ dac_sng equ 03581H
 flt_to_int16 equ 032B9H
 vars_reset equ 03D8EH
 raise_now equ 02C09H
-flt_fmt equ 031B8H
+flt_fmt equ 031B6H
 rl_vpeek equ 00B9AH
 rl_vpoke equ 00BA5H
 rl_vaddr equ 00BB2H

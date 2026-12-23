@@ -33,7 +33,7 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 30 declared addresses in this project's own workspace `$E000..$F37F` (29 with a machine-readable width), plus **449** in the MSX standard work area at or above `$F380`.
+* **basic** — 30 declared addresses in this project's own workspace `$E000..$F37F` (29 with a machine-readable width), plus **447** in the MSX standard work area at or above `$F380`.
 * **disk** — 118 declared addresses in this project's own workspace `$E000..$F37F` (113 with a machine-readable width), plus **96** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
@@ -535,8 +535,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$F82E` | 4 B | `basic` | `MUL32` | mul16x16_32: 32-bit unsigned product, LE |  |
 | `$F837` | 2 B | `basic` | `PLF_RA` | pop_lhs_and_probe: scratch home for its own |  |
 | `$F839` | 2 B | `basic` | `PLF_RA2` | ...and for its DIRECT caller's (combine_add/ (2 B) |  |
-| `$F83B` | 2 B | `basic` | `ISRCH_A` | resolved A-operand body base (2 B) |  |
-| `$F83D` |  | `basic` | `ISRCH_B` | $F83D: resolved B-operand body base (2 B) |  |
 | `$F83E` |  | `basic` | `DIVPAD/SQR_Q` | fp_div: the divisor, packed BCD at nibbles 1..14 (8) |  |
 | `$F842` | 1 B | `basic` | `TKPOS` | running digit-position counter (1) |  |
 | `$F843` | 1 B | `basic` | `TKINTLEN` | integer-part digit count = P (1) |  |

@@ -1,0 +1,14 @@
+# command: python3 evidence/instrspeed_probe.py
+# describe: cbios-disk-rom-8-21-ga6e03bb5d-dirty
+# machines: Philips_VG_8020
+# roms: basic-reloc.rom=48e6bfed cbios_logo_msx1_basic.rom=01d57821 disk.rom=d0be27eb loader-c-bios.rom=76ff9d64 loader.rom=6a64201e sub.rom=64dcced9 zerobas-main-eu.rom=e8f6f360
+row	VG-8020	zerobas
+none	34	26
+one letter	61	47
+a word	63	49
+from 3	70	52
+literals	60	48
+not there	56	45
+B in L$	165	73
+AB in L$	218	236
+refcache: 0 hit, 6 miss, 6 stored

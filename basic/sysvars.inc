@@ -1127,11 +1127,6 @@ STRSCR          equ     LINEBUF             ; = BUF ($F55E): [len][bytes:STRMAX]
 TEMPD           equ     10                  ; temp-descriptor stack depth (TEMPST's)
 TEMPPOOL        equ     $F67A               ; TEMPST: low (deepest-push) address
 TEMPBASE        equ     TEMPPOOL + TEMPD*3  ; $F698: high boundary (the pool's exclusive top)
-; INSTR (ev_f_instr/instr_search, str-engine.asm) resolves both operands' heap-body base addresses once up front (the
-; descriptors are not inline-bodied, so IX/IY cannot index bytes off them) and holds them in these two cells across the
-; search loop. Absolute, not chained off TEMPBASE, so they stay off the published DSCTMP ($F698) and FRETOP ($F69B).
-ISRCH_A         equ     $F83B               ; resolved A-operand body base (2 B)
-ISRCH_B         equ     ISRCH_A + 2         ; $F83D: resolved B-operand body base (2 B)
 STRENG_SPARE    equ     $ECFC               ; NOT-A-CELL: $ECFC: 1 B free
 ; Basic-core RAM (this window, DB_WIN, the graphics union, DRAW's state and the persistent cells) sits above
 ; disk.rom's cell block; its ceiling is basic's own FAT block, FAT_SECPERCLUS (below in this file).
@@ -2772,13 +2767,12 @@ SUBROM_IDX_INTTEST   equ 3      ; the interrupt self-test tenant (sub/sub.asm su
 SHOP_GC         equ     0       ; collect garbage
 SHOP_MID        equ     1       ; the MID$ statement's store
 SHOP_VALSCR     equ     2       ; VAL's parse of the STRSCR field
-SHOP_INSTR      equ     3       ; INSTR's search
-SHOP_VAL        equ     4       ; VAL's parse of a string
-SHOP_FRE        equ     5       ; FRE(""): collect, then the free string space
-SHOP_READNUM    equ     6       ; the next DATA item, as a number
-SHOP_CTL        equ     7       ; derive the control pool and STKTOP
-SHOP_FREVAR     equ     8       ; FRE(0)
-SHOP_CHAN       equ     9       ; a file channel's block
+SHOP_VAL        equ     3       ; VAL's parse of a string
+SHOP_FRE        equ     4       ; FRE(""): collect, then the free string space
+SHOP_READNUM    equ     5       ; the next DATA item, as a number
+SHOP_CTL        equ     6       ; derive the control pool and STKTOP
+SHOP_FREVAR     equ     7       ; FRE(0)
+SHOP_CHAN       equ     8       ; a file channel's block
 SUBROM_IDX_STRHEAP   equ 5      ; the string-heap engine (sub/strheap.asm strheap_engine), a pure-RAM leaf.
                                 ; Main-ROM stubs: basic/str-engine.asm `call_strheap` + one SH_* wrapper per op.
                                 ; Op 0 (ALLOC) is not issued by main.

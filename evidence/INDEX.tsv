@@ -3256,8 +3256,8 @@ evidence/fnram_gate.out	82f8c0d0ddd5				unknown
 evidence/fnram_peak.out	82f8c0d0ddd5				unknown	
 evidence/fnram_run.out	82f8c0d0ddd5				unknown	
 evidence/fnspace_after2.out	d70e7a2aa6c1				unknown	
-evidence/fnspeed_probe.py					n/a	
-evidence/fnspeed_run.out		evidence/fnspeed_probe.py		Philips_VG_8020	stated	file
+evidence/fnspeed_probe.py	a6e03bb5dd83				n/a	
+evidence/fnspeed_run.out	a6e03bb5dd83	evidence/fnspeed_probe.py		Philips_VG_8020	stated	file
 evidence/fnstrtemp_probe.py	03382cca8591				n/a	
 evidence/fnstrtemp_run.out	03382cca8591				unknown	
 evidence/foreignbasic_baku_run.out	04052f35fcdf	tools/install-foreign-machines.py	--disk-rom build/disk.rom		stated	file
@@ -3481,6 +3481,8 @@ evidence/instr128_after.out	013906dff3b6				unknown
 evidence/instr128_before.out	013906dff3b6				unknown	
 evidence/instr128_knife.py	013906dff3b6				n/a	
 evidence/instr128_probe.py	013906dff3b6				n/a	
+evidence/instrspeed_probe.py					n/a	
+evidence/instrspeed_run.out		evidence/instrspeed_probe.py		Philips_VG_8020	stated	file
 evidence/instrtm_knives.py	8869b828bc38				n/a	
 evidence/instrtm_probe.py	8869b828bc38				n/a	
 evidence/interpspeed_nocache.out	dee4291a314b				unknown	

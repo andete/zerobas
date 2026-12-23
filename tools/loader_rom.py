@@ -47,7 +47,7 @@ ev_ff_cvd ev_ff_cvi ev_ff_cvs ev_ff_eof ev_ff_fre ev_ff_loc ev_ff_lof ev_ff_pad 
 ev_ff_varptrch ev_fn evmc_cdbl evmc_cint evmc_csng evmc_exp evmc_fix evmc_log evmc_sqr evmc_total
 str_dski str_eval_maybe_inputd str_fn_bin str_fn_oct str_mkd str_mki str_mks
 es_latch pch_grp pch_lpt pe_tenant pl_syntax subrom_absent_error
-sh_free_gap sh_free_vars sh_mid_store she_instr_op tk_loop
+sh_free_gap sh_free_vars sh_mid_store tk_loop
 """.split())
 
 # Work the small BASIC does not do: a call to one of these is left out.

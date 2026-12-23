@@ -797,6 +797,79 @@ scb_lt:
 scb_done:
                 pop     bc
                 ret
+; --- instr_search: the place of one string in another ------------------------------
+; in:  HL = the descriptor of the string searched, DE = of the one looked for,
+;      C = the first place to try, 1..255.
+; out: HL = the place, 1 = the first character, or 0. An empty string is found at C if the
+;      other one has a character there. Clobbers A, B, C, D, E, IX.
+instr_search:
+                ld      a,(hl)
+                sub     c
+                jr      c,is_zero           ; it ends before place C
+                inc     a
+                ld      b,a                 ; B = the characters from place C on
+                inc     hl
+                ld      a,(hl)
+                inc     hl
+                ld      h,(hl)
+                ld      l,a
+                ld      a,(de)
+                or      a
+                jr      z,is_empty
+                push    hl                  ; [the first character's address]
+                push    de
+                pop     ix                  ; (ix+0) = the length looked for
+                ld      a,b
+                ld      b,0
+                add     hl,bc
+                dec     hl                  ; HL = place C
+                sub     (ix+0)
+                jr      c,is_none
+                inc     a
+                ld      c,a                 ; BC = the places left to try
+                ld      e,(ix+1)
+                ld      d,(ix+2)
+is_scan:
+                ld      a,(de)
+                cpir                        ; the next place with its first character
+                jr      nz,is_none
+                push    hl
+                push    de
+                push    bc
+                ld      b,(ix+0)
+                jr      is_next
+is_cmp:
+                ld      a,(de)
+                cp      (hl)
+                jr      nz,is_differ
+                inc     hl
+is_next:
+                inc     de
+                djnz    is_cmp
+                pop     bc
+                pop     de
+                pop     hl                  ; HL = one past the place
+                pop     de
+                or      a
+                sbc     hl,de
+                ret
+is_differ:
+                pop     bc
+                pop     de
+                pop     hl
+                ld      a,b
+                or      c
+                jr      nz,is_scan
+is_none:
+                pop     hl
+is_zero:
+                ld      hl,0
+                ret
+is_empty:
+                ld      l,c
+                ld      h,a
+                ret
+
     IF BASICINT_PINS
 ; MS-BASIC's three moves by VALTYP, which a disk ROM calls directly in page 0 (the NMS 1200's CVI / CVS /
 ; CVD use $2F08, its MKI$ / MKS$ / MKD$ $2F10 and $2EF3). Each copies VALTYP bytes; "DAC" is DAC+2 for
@@ -1376,8 +1449,7 @@ efi_dup_a:
                 ex      (sp),hl             ; HL = a$'s word                      [cursor]
                 call    str_resolve         ; HL = its descriptor, where it is now
                 ld      de,(STRPTR)         ; DE = b$'s
-                ld      a,SHOP_INSTR
-                call    sh_go_g             ; HL = the 1-based match, or 0
+                call    instr_search        ; HL = the 1-based match, or 0
                 ex      de,hl
                 pop     ix                  ; IX = cursor (bridge back to ev_f's convention)
                 jp      flt_int_result      ; INSTR returns an int even when a float rode

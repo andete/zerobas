@@ -77,13 +77,12 @@ she_dispatch:
                 ld      h,(hl)
                 ld      l,a
                 ; HL = she_table[op]
-                ; z80flow: table she_table 10
+                ; z80flow: table she_table 9
                 jp      (hl)
 she_table:
                 dw      she_gc              ; SHOP_GC
                 dw      sh_mid_store        ; SHOP_MID (sets SH_ERR: 0 ok / 3 range)
                 dw      sh_val_scr          ; SHOP_VALSCR
-                dw      she_instr_op        ; SHOP_INSTR
                 dw      sh_val_parse        ; SHOP_VAL
                 dw      sh_free_gap         ; SHOP_FRE
                 dw      sh_read_num         ; SHOP_READNUM
@@ -99,10 +98,10 @@ she_table:
 ; op (cells that share a slot are never live in the same op):
 ;   +0 LEN (the caller's L)          +1 OP in, ERR out (sh_go's A)
 ;   +2 SRC in / PTR out (HL)         +4 DEST (DE)
-;   +6 NUM / P (BC)                  +8 sh_go's return address
+;   +6 NUM (BC)                  +8 sh_go's return address
 ;   +10 START, +11 COUNT (pushed by the caller before `call sh_go`: SHOP_MID)
 ; VAL (SHOP_VAL, SHOP_VALSCR) puts its int result at +4 and its type at +6.
-; IY is the block: INSTR saves it around b$.
+; IY is the block.
 SHB_LEN         equ     0
 SHB_OP          equ     1
 SHB_ERR         equ     1
@@ -110,7 +109,6 @@ SHB_SRC         equ     2
 SHB_PTR         equ     2
 SHB_DEST        equ     4
 SHB_NUM         equ     6
-SHB_P           equ     6
 SHB_START       equ     10
 SHB_VINT        equ     4
 SHB_VTYPE       equ     6
@@ -127,11 +125,6 @@ she_putp:
                 ld      (iy+SHB_PTR),l
                 ld      (iy+SHB_PTR+1),h
                 ret
-she_instr_op:
-                push    iy                  ; the search takes IY for b$
-                call    sh_instr_search     ; HL = the position
-                pop     iy
-                jr      she_put0            ; SH_PTR = HL, SH_ERR = 0
 ; she_seterr_ret: the shared `ld (iy+SHB_ERR),a / ret` tail; jump here.
 she_seterr_ret:
                 ld      (iy+SHB_ERR),a
@@ -956,114 +949,6 @@ smd_range:
                 ld      a,3
 smd_ser:
                 jp      she_seterr_ret
-
-; --- sh_instr_search: SHOP_INSTR -- the INSTR search body ----------------
-; (reached from basic/str-engine.asm instr_search, after a$/b$/p are parsed
-; and snapshotted).
-; in: SH_SRC = a$ temp descriptor address, SH_DEST = b$ temp descriptor
-; address, SH_P = p (already validated >=1). out: SH_PTR = 1-based match
-; position, or 0 if not found.
-; Empty b$: result = p if p <= len_a, else 0. Otherwise max_start =
-; len_a-len_b+1 (carry on the subtraction -> no room -> 0); if p > max_start,
-; no match; else try start = p..max_start, comparing len_b bytes each time.
-; Clobbers A, B, C, D, E, H, L, IX, IY.
-sh_instr_search:                            ; IY = the block on entry
-                call    she_src
-                push    hl
-                pop     ix                  ; IX = a$ descriptor
-                ld      c,(iy+SHB_P)
-                ld      b,(iy+SHB_P+1)      ; BC = p
-                call    she_dest
-                push    hl
-                pop     iy                  ; IY = b$ descriptor (she_instr_op
-                                            ; saved the block's)
-                ld      a,(ix+1)
-                ld      (ISRCH_A),a
-                ld      a,(ix+2)
-                ld      (ISRCH_A+1),a       ; ISRCH_A = a$'s CURRENT body base
-                ld      a,(iy+1)
-                ld      (ISRCH_B),a
-                ld      a,(iy+2)
-                ld      (ISRCH_B+1),a       ; ISRCH_B = b$'s CURRENT body base
-                ld      a,(iy+0)            ; A = len_b
-                or      a
-                jr      nz,sis_nonempty
-                ; --- empty b$: result = p when p <= len_a, else 0 ---
-                ; The VG-8020's rule (R-INSTR-EMPTY, docs/keywords/INSTR.md):
-                ; INSTR(7,"ABCABC","") is 0, INSTR("","") is 0.
-                ; p >= 1 (eval_pos_arg).
-                ld      a,(ix+0)            ; len_a
-                inc     b
-                dec     b
-                jr      nz,sis_empty_zero   ; p >= 256: past any a$
-                cp      c
-                jr      c,sis_empty_zero    ; len_a < p
-                ld      a,c                 ; p
-                jr      sis_empty_result
-sis_empty_zero:
-                xor     a
-sis_empty_result:
-                ld      l,a
-                ld      h,0                 ; HL = the result (she_instr_op stores it)
-                ret
-sis_nonempty:
-                ; max_start is an unsigned byte (up to 255), so "b$ longer than a$"
-                ; is the carry of the subtraction, not a sign test. With len_b >= 1,
-                ; len_a - len_b + 1 is 1..255 and cannot wrap to 0.
-                ; Evidence: evidence/instr128_before.out.
-                ld      a,(ix+0)            ; len_a
-                sub     (iy+0)              ; A = len_a - len_b
-                jr      c,sis_zero          ; b$ longer than a$ -> no room
-                inc     a                   ; A = max_start, 1..255
-                ld      d,a                 ; D = max_start
-                ld      a,b
-                or      a
-                jr      nz,sis_zero         ; p >= 256 > max_start -> no match
-                ld      a,c                 ; A = p
-                cp      d
-                jr      z,sis_outer         ; p == max_start
-                jr      c,sis_outer         ; p < max_start
-                jr      sis_zero            ; p > max_start
-sis_outer:
-                ld      c,a                 ; C = start (1-based)
-                ld      hl,(ISRCH_A)
-                ld      b,0
-                add     hl,bc               ; HL = a$-body + start
-                dec     hl                  ; HL = apos: start is 1-based and
-                                            ; ISRCH_A is the BODY base, so the byte at
-                                            ; position `start` is body+(start-1)
-                ld      de,(ISRCH_B)        ; DE = b$-body = bpos
-                ld      b,(iy+0)            ; B = len_b (inner-loop counter)
-sis_cmp:
-                ld      a,(de)
-                cp      (hl)
-                jr      nz,sis_next
-                inc     hl
-                inc     de
-                djnz    sis_cmp
-                ld      l,c                 ; full match -> result = start
-                ld      h,0
-                ret
-sis_next:
-                ld      a,c                 ; A = start
-                inc     a                   ; start++
-                jr      z,sis_zero          ; past 255: the last start (max_start 255)
-                                            ; failed. Without this the start wraps
-                                            ; to 0 and compares the byte before a$'s
-                                            ; body
-                                            ; Evidence: evidence/instr128_knife.py.
-                push    af
-                ld      a,(ix+0)
-                sub     (iy+0)
-                inc     a                   ; A = max_start (recomputed)
-                ld      d,a
-                pop     af                  ; A = start (restored)
-                cp      d
-                jr      z,sis_outer
-                jr      c,sis_outer
-sis_zero:
-                ld      hl,0
-                ret
 
 ; --- sh_val_parse: SHOP_VAL -- VAL's number parser ----------------------
 ; (reached from basic/str-engine.asm str_val_parse; pure RAM work on the string

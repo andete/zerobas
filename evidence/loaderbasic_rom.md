@@ -70,8 +70,8 @@ What the ROM grows by when one more entry point is let in (made with the same to
 | `SPC`, `TAB` | 81 |
 | `VARPTR` | 88 |
 | `VDP()`, reading | 89 |
-| `INSTR` | 246 |
-| all of these together | 586 |
+| `INSTR` (246 before its rewrite) | 164 |
+| all of these together | 504 |
 
 These are larger:
 
