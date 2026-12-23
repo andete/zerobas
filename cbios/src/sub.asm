@@ -3413,9 +3413,9 @@ bltvd:
                 xor     a
                 call    blt_file
                 ld      (BLT_PTR),hl
-                ld      hl,BLT_DONE
-                ld      (SX),hl
-                call    blt_fill
+                call    blt_fill                ; an empty file is an error, and leaves SX
+                ld      de,BLT_DONE
+                ld      (SX),de
                 ld      ix,blt_in
                 call    bltvm_from
                 sbc     a,a

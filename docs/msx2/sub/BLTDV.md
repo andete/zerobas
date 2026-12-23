@@ -77,7 +77,7 @@ not the whole VRAM, ACPAGE / DPPAGE, R#46 or the time taken.
 
 ## Differences from the reference
 
-C-BIOS gives the references' results in all 38 cases, on its MSX2 and MSX2+ builds with zerobas's disk ROM: the data, the
+C-BIOS gives the references' results in all 49 cases, on its MSX2 and MSX2+ builds with zerobas's disk ROM: the data, the
 block, $F571-$F572, carry, the interrupt state, the error numbers and the files on the disk ([evidence/AE_xsubbltd_msx2_decoded.out](../../../evidence/AE_xsubbltd_msx2_decoded.out)).
 Files of 128 and 394 bytes are whole too [XD 37, 36].
 `make msx2stage-acceptance` checks it.

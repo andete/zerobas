@@ -34,6 +34,13 @@ _a = NAMES
 for _k, _v in NAMELIST:
     NADDR[_k] = _a
     _a += len(_v) + 1
+NAMES2 = 0x9C00         # more names, a second area (the first one is full)
+NAMELIST2 = [("emp", b'"EMPTY.BIN"'), ("nx0", b'"NX0.PIC"'), ("noq", b'"ARR.PIC'), ("spc", b' "ARR.PIC"'), ("l11", b'"LONGNAMEPIC"'),
+             ("dot", b'"ARR.PIC.X"'), ("dt1", b'"ARR.P.X"'), ("l9", b'"LONGNAMEX.PIC"'), ("drc", b'"C:"'), ("dr1", b'"1:"')]
+_a2 = NAMES2
+for _k, _v in NAMELIST2:
+    NADDR[_k] = _a2
+    _a2 += len(_v) + 1
 
 # host-made files on the image
 BSV_START, BSV_END = 0x9420, 0x942F
@@ -44,6 +51,8 @@ HOSTFILES = {
     "LONG.BIN": bytes([0x33]) * 300,
     "BG1.PIC": struct.pack("<HH", 16, 17) + bytes((i * 3 + 1) & 0xFF for i in range(272)),   # several records long
     "LONGNAME.PIC": struct.pack("<HH", 4, 2) + bytes(range(0xB1, 0xB9)),     # an array under a 14-byte quoted name
+    "EMPTY.BIN": b"",
+    "NX0.PIC": struct.pack("<HH", 0, 2) + bytes(range(0xC1, 0xC9)),          # a picture 0 dots wide
 }
 
 
@@ -147,6 +156,17 @@ CASES = [
      0, 0),
     ("BLTDV SCREEN 8 (8,8) 130x3 -> \"BG2.PIC\" (394 bytes)", BLTDV, BLK, 8, dv(8, 8, "bg2", 130, 3), 0, 8, 7, 2, 0),
     ("BLTDV SCREEN 8 (8,8) 124x1 -> \"BG3.PIC\" (128 bytes)", BLTDV, BLK, 8, dv(8, 8, "bg3", 124, 1), 0, 8, 7, 2, 0),
+    ("BLTMD \"EMPTY.BIN\" (0 bytes) -> $9500-$95FF", BLTMD, BLK, 8, md("emp", 0x9500, 0x95FF), 0, 0, 0, 1, 0x94F8),
+    ("BLTVD \"EMPTY.BIN\" (0 bytes) -> (40,8)", BLTVD, BLK, 8, vd("emp", 40, 8, 0), 0, 36, 7, 0, 0),
+    ("BLTVD \"NX0.PIC\" (NX 0, NY 2) -> (40,8)", BLTVD, BLK, 8, vd("nx0", 40, 8, 0), 0, 36, 7, 0, 0),
+    ("BLTVD \"ARR.PIC without the closing quote", BLTVD, BLK, 8, vd("noq", 40, 8, 0), 0, 36, 7, 0, 0),
+    ("BLTVD \"ARR.PIC\" after a space", BLTVD, BLK, 8, vd("spc", 40, 8, 0), 0, 36, 7, 0, 0),
+    ("BLTVD \"LONGNAMEPIC\" (11 characters, no dot)", BLTVD, BLK, 8, vd("l11", 40, 8, 0), 0, 36, 7, 0, 0),
+    ("BLTVD \"ARR.PIC.X\"", BLTVD, BLK, 8, vd("dot", 40, 8, 0), 0, 36, 7, 0, 0),
+    ("BLTVD \"ARR.P.X\"", BLTVD, BLK, 8, vd("dt1", 40, 8, 0), 0, 36, 7, 0, 0),
+    ("BLTVD \"LONGNAMEX.PIC\" (9 characters before the dot)", BLTVD, BLK, 8, vd("l9", 40, 8, 0), 0, 36, 7, 0, 0),
+    ("BLTMD \"C:\" -> $9500-$95FF", BLTMD, BLK, 8, md("drc", 0x9500, 0x95FF), 0, 0, 0, 1, 0x94F8),
+    ("BLTMD \"1:\" -> $9500-$95FF", BLTMD, BLK, 8, md("dr1", 0x9500, 0x95FF), 0, 0, 0, 1, 0x94F8),
 ]
 # the second block (case 16): every word's low byte and every garbage byte differ from the $F562 block's
 ALTBLOCK = dm(0x9020, 0x9029, "hlb")[:6] + bytes(0xA1 + i for i in range(9))
@@ -157,6 +177,10 @@ def table():
     for k, v in NAMELIST:
         out.append(f"                db      {', '.join(f'${c:02X}' for c in v)}, 0   ; {k} {v.decode()}")
     out.append("names_end:")
+    out.append("names2_rom:")
+    for k, v in NAMELIST2:
+        out.append(f"                db      {', '.join(f'${c:02X}' for c in v)}, 0   ; {k} {v.decode()}")
+    out.append("names2_end:")
     out.append(f"alt_rom:        db      {', '.join(f'${c:02X}' for c in ALTBLOCK)}")
     out.append("cases:")
     for i, (lab, ent, hl, scr, blk, pre, wx, wy, ram, ra) in enumerate(CASES):
@@ -279,12 +303,15 @@ RECORDED = os.path.join(ROOT, "evidence", "AE_xsubbltd_msx2_decoded.out")
 
 def cases_of(text):
     """The blocks of one machine's decoded text (a block per case, the files last), without what is no result of the call:
-    the registers but carry and the interrupt state, S#2 but CE, and RAM the probe did not set (case 16, past its 15 bytes)."""
+    the registers but carry and the interrupt state, S#2 but CE, RAM the probe did not set (case 16, past its 15 bytes), and
+    $F571-$F572 after the error on an empty file (cases 38, 39)."""
     text = re.sub(r"A=\w\w F=(\w\w) BC=\w+ DE=\w+ HL=\w+ IX=\w+ IY=\w+", lambda m: f"carry={int(m[1], 16) & 1}", text)
     text = re.sub(r"(S#2|wait:) ([0-9A-F]{2})\b", lambda m: f"{m[1]} CE={int(m[2], 16) & 1}", text)
     text = re.sub(r"drive A after.*", "drive A", re.sub(r"files on \S+'s", "files on", text))
     out = [b.rstrip("\n").split("\n") for b in re.split(r"^  (?=\[|files)", text, flags=re.M)[1:]]
     for b in out:
+        if b[0].startswith(("[38]", "[39]")):
+            b[:] = [re.sub(r"\$F571-\$F572 \w{4}", "$F571-$F572 ....", ln) for ln in b]
         if b[0].startswith("[16]"):
             b[:] = [ln[:15 + 3 * 15] if "RAM $9F00" in ln else ln for ln in b if "RAM $9F30" not in ln]
     return out

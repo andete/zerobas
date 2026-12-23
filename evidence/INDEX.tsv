@@ -2565,8 +2565,8 @@ evidence/cloadverr_knife.out	66f4b6d3eb86	evidence/cloadverr_knife.py			inferred
 evidence/cloadverr_knife.py	66f4b6d3eb86				n/a	
 evidence/cloadverr_probe.py	66f4b6d3eb86				n/a	
 evidence/cloadverr_run.out	66f4b6d3eb86	cloadverr_probe.py			inferred	cite:todo/open/X-ERR-VERIFY-AND-BRK-MSG-ARE.md
-evidence/clockvalid_probe.out		evidence/clockvalid_probe.py		Philips_NMS_8250,Sony_HB-F1XD,Panasonic_FS-A1WX,zerobas_CBIOS_MSX2_EU,zerobas_CBIOS_MSX2+_JP	stated	file
-evidence/clockvalid_probe.py					n/a	
+evidence/clockvalid_probe.out	c7145e4d44da	evidence/clockvalid_probe.py		Philips_NMS_8250,Sony_HB-F1XD,Panasonic_FS-A1WX,zerobas_CBIOS_MSX2_EU,zerobas_CBIOS_MSX2+_JP	stated	file
+evidence/clockvalid_probe.py	c7145e4d44da				n/a	
 evidence/closeall_probe.py	ca9ac3f265be				n/a	
 evidence/closedir_probe.py	fb5b9e841408				n/a	
 evidence/closesweep.py	02dfc1b69228				n/a	

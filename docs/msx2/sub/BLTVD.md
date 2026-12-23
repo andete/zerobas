@@ -75,17 +75,24 @@ VRAM, ACPAGE / DPPAGE, R#46 or the time taken.
   — a CPU-to-VRAM transfer. R#46 (the command code) read $00 in every record, also where a command with a
   nonzero code must have run: it is not captured once the command has ended, so which command and code the call
   issued is not read [A] (VD-16).
+- **An empty file** calls H.ERRO with E = 55 (Input past end); the block is left as given and $F571-$F572 := $8003 [M XD 39].
+- **NX = 0 in the file:** nothing is drawn and the call returns with carry set [M XD 40].
+- **The name** [M XD 41-48]: spaces before the opening quote are skipped and the closing quote may be missing; without a dot the
+  characters after the eighth are the extension (`"LONGNAMEPIC"` is LONGNAME.PIC); after a full extension the rest is dropped
+  (`"ARR.PIC.X"` is ARR.PIC). A second dot after a shorter extension (`"ARR.P.X"`) and more than eight characters before the dot give
+  error 56 (Bad file name), a drive the machine does not have (`"C:"`, `"1:"`) error 62 (Bad drive name).
 - The three references agree in every case [M].
 
 ## Differences from the reference
 
-C-BIOS gives the references' results in all 38 cases, on its MSX2 and MSX2+ builds with zerobas's disk ROM: the data, the
+C-BIOS gives the references' results in all 49 cases, on its MSX2 and MSX2+ builds with zerobas's disk ROM: the data, the
 block, $F571-$F572, carry, the interrupt state, the error numbers and the files on the disk ([evidence/AE_xsubbltd_msx2_decoded.out](../../../evidence/AE_xsubbltd_msx2_decoded.out)).
 A file longer than one of its 128-byte reads (BG1.PIC, 276 bytes) is drawn whole [XD 35].
 `make msx2stage-acceptance` checks it.
 
 - The other registers differ: A $00 and F $40 after a call on C-BIOS (F $54 on the references), and BC, DE, HL, IX and IY hold
   other values.
+- After the error on an empty file C-BIOS leaves another value in $F571-$F572.
 - Without a disk ROM, C-BIOS calls H.ERRO with error 5. No reference without a disk ROM was measured.
 - If H.ERRO returns, C-BIOS shows `File error` and stops, because it has no BASIC to report the error.
 - The disk functions exist from the disk ROM's start-up on (its H.RUNC handler). C-BIOS calls H.STKE before that, so a
@@ -100,9 +107,9 @@ Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: A, F, the block and the
 | case | inputs | state | what it separates |
 |---|---|---|---|
 | VD-02 | the data saved by BSAVE ... ,S | — | the other file layouts |
-| VD-03 | name `"A:X.PIC"`, no 0 terminator, a string expression | — | the name syntax (unquoted: error 13, XD 32; BLTDV takes `"A:"`, XD 30) |
+| VD-03 | name `"A:X.PIC"`, a string expression | — | the name syntax (unquoted: error 13, XD 32; BLTDV takes `"A:"`, XD 30) |
 | VD-05 | a file shorter than its header claims | — | carry ("error in the parameters") vs error vs partial draw |
-| VD-05b | a file with NX = 0 or NY = 0 in its header | — | nothing drawn vs a 0 taken as 512 / 1024 by the VDP; NX / NY written |
+| VD-05b | a file with NY = 0 in its header (NX = 0: XD 40) | — | nothing drawn vs a 0 taken as 1024 by the VDP; NX / NY written |
 | VD-06 | LOGOP 1, 2, 4, 8-15, $13 | — | each operation, the T forms, the no-op codes, masking of bits 4-7 (0 and 3 measured, XD 24, 25) |
 | VD-07 | DY ≥ 256 (page 1+); DY 1000 / DY 500 (SCREEN 7 / 8) + NY 50; DX 600 | — | page crossing; range check vs the VDP's masking; the VRAM end (the right edge: dropped, XD 23) |
 | VD-08 | ARG DIY, bit 5 (MXD), bits 0, 1, 6, 7 | file data asymmetric in X and Y | the order of the rows; expansion RAM (DIX measured, XD 26) |

@@ -7,7 +7,7 @@
 ; Runs from H.STKE (after every ROM, the disk ROM included, has initialised; xbblk1's frame) on its own stack ($8FF0), with H.ERRO
 ; hooked (RST 30h into this cartridge): an error reaching BASIC's error handler is recorded (E) and the case is
 ; abandoned by restoring SP -- the handbook's way for a caller outside BASIC.
-; Drive A = evidence/xsubbltd.py's image (host-made RAWDATA.BIN, BSAVED.BIN, ARR.PIC, LONG.BIN); the files the calls
+; Drive A = evidence/xsubbltd.py's image (host-made RAWDATA.BIN, BSAVED.BIN, ARR.PIC, LONG.BIN, EMPTY.BIN, NX0.PIC); the files the calls
 ; write are read back from the image after the run (BIOSL_KEEP_DSK; `xsubbltd.py decode`).
 ; Per case (the generated table `cases`: entry, HL, SCRMOD, the 15-byte block, the window's preset, wx, wy, ram
 ; (0 a VRAM window, 1 RAM, 2 a VRAM window read only, 3 RAM read only), raddr): R#45 := 0; CHGMOD, interrupts off;
@@ -29,7 +29,7 @@
 ;
 ; @disk $ZEROBAS_TMP/xsubbltd.dsk
 ; @cap A000
-; @caplen 2610
+; @caplen 3110
 ; @vdpfull 9F7F 9F98
 ; @timeout 240
 
@@ -43,6 +43,7 @@ DONE    equ     $A000
 CAP     equ     $A001
 SRC     equ     $9000
 NAMES   equ     $9E00
+NAMES2  equ     $9C00
 ALT     equ     $9F00
 ptr     equ     $9F80
 tp      equ     $9F82
@@ -134,12 +135,16 @@ stke:
                 di
                 ld      hl, CAP
                 ld      de, CAP+1
-                ld      bc, $2700
+                ld      bc, $3200
                 ld      (hl), 0
                 ldir
                 ld      hl, names_rom
                 ld      de, NAMES
                 ld      bc, names_end - names_rom
+                ldir
+                ld      hl, names2_rom
+                ld      de, NAMES2
+                ld      bc, names2_end - names2_rom
                 ldir
                 ld      hl, alt_rom
                 ld      de, ALT
@@ -513,6 +518,18 @@ names_rom:
                 db      $22, $42, $47, $32, $2E, $50, $49, $43, $22, 0   ; bg2 "BG2.PIC"
                 db      $22, $42, $47, $33, $2E, $50, $49, $43, $22, 0   ; bg3 "BG3.PIC"
 names_end:
+names2_rom:
+                db      $22, $45, $4D, $50, $54, $59, $2E, $42, $49, $4E, $22, 0   ; emp "EMPTY.BIN"
+                db      $22, $4E, $58, $30, $2E, $50, $49, $43, $22, 0   ; nx0 "NX0.PIC"
+                db      $22, $41, $52, $52, $2E, $50, $49, $43, 0   ; noq "ARR.PIC
+                db      $20, $22, $41, $52, $52, $2E, $50, $49, $43, $22, 0   ; spc  "ARR.PIC"
+                db      $22, $4C, $4F, $4E, $47, $4E, $41, $4D, $45, $50, $49, $43, $22, 0   ; l11 "LONGNAMEPIC"
+                db      $22, $41, $52, $52, $2E, $50, $49, $43, $2E, $58, $22, 0   ; dot "ARR.PIC.X"
+                db      $22, $41, $52, $52, $2E, $50, $2E, $58, $22, 0   ; dt1 "ARR.P.X"
+                db      $22, $4C, $4F, $4E, $47, $4E, $41, $4D, $45, $58, $2E, $50, $49, $43, $22, 0   ; l9 "LONGNAMEX.PIC"
+                db      $22, $43, $3A, $22, 0   ; drc "C:"
+                db      $22, $31, $3A, $22, 0   ; dr1 "1:"
+names2_end:
 alt_rom:        db      $20, $90, $29, $90, $6C, $9E, $A1, $A2, $A3, $A4, $A5, $A6, $A7, $A8, $A9
 cases:
                 dw      $01A9, $F562   ; 0 BLTDM $9000-$903F -> "DM1.BIN"
@@ -705,6 +722,61 @@ cases:
                 dw      8
                 db      7, 2
                 dw      $0000
+                dw      $01A5, $F562   ; 38 BLTMD "EMPTY.BIN" (0 bytes) -> $9500-$95FF
+                db      8, $00, $9C, $53, $54, $00, $95, $FF, $95, $59, $5A, $5B, $5C, $5D, $5E, $5F, $00
+                dw      0
+                db      0, 1
+                dw      $94F8
+                dw      $019D, $F562   ; 39 BLTVD "EMPTY.BIN" (0 bytes) -> (40,8)
+                db      8, $00, $9C, $53, $54, $28, $00, $08, $00, $59, $5A, $5B, $5C, $5D, $00, $00, $00
+                dw      36
+                db      7, 0
+                dw      $0000
+                dw      $019D, $F562   ; 40 BLTVD "NX0.PIC" (NX 0, NY 2) -> (40,8)
+                db      8, $0C, $9C, $53, $54, $28, $00, $08, $00, $59, $5A, $5B, $5C, $5D, $00, $00, $00
+                dw      36
+                db      7, 0
+                dw      $0000
+                dw      $019D, $F562   ; 41 BLTVD "ARR.PIC without the closing quote
+                db      8, $16, $9C, $53, $54, $28, $00, $08, $00, $59, $5A, $5B, $5C, $5D, $00, $00, $00
+                dw      36
+                db      7, 0
+                dw      $0000
+                dw      $019D, $F562   ; 42 BLTVD "ARR.PIC" after a space
+                db      8, $1F, $9C, $53, $54, $28, $00, $08, $00, $59, $5A, $5B, $5C, $5D, $00, $00, $00
+                dw      36
+                db      7, 0
+                dw      $0000
+                dw      $019D, $F562   ; 43 BLTVD "LONGNAMEPIC" (11 characters, no dot)
+                db      8, $2A, $9C, $53, $54, $28, $00, $08, $00, $59, $5A, $5B, $5C, $5D, $00, $00, $00
+                dw      36
+                db      7, 0
+                dw      $0000
+                dw      $019D, $F562   ; 44 BLTVD "ARR.PIC.X"
+                db      8, $38, $9C, $53, $54, $28, $00, $08, $00, $59, $5A, $5B, $5C, $5D, $00, $00, $00
+                dw      36
+                db      7, 0
+                dw      $0000
+                dw      $019D, $F562   ; 45 BLTVD "ARR.P.X"
+                db      8, $44, $9C, $53, $54, $28, $00, $08, $00, $59, $5A, $5B, $5C, $5D, $00, $00, $00
+                dw      36
+                db      7, 0
+                dw      $0000
+                dw      $019D, $F562   ; 46 BLTVD "LONGNAMEX.PIC" (9 characters before the dot)
+                db      8, $4E, $9C, $53, $54, $28, $00, $08, $00, $59, $5A, $5B, $5C, $5D, $00, $00, $00
+                dw      36
+                db      7, 0
+                dw      $0000
+                dw      $01A5, $F562   ; 47 BLTMD "C:" -> $9500-$95FF
+                db      8, $5E, $9C, $53, $54, $00, $95, $FF, $95, $59, $5A, $5B, $5C, $5D, $5E, $5F, $00
+                dw      0
+                db      0, 1
+                dw      $94F8
+                dw      $01A5, $F562   ; 48 BLTMD "1:" -> $9500-$95FF
+                db      8, $63, $9C, $53, $54, $00, $95, $FF, $95, $59, $5A, $5B, $5C, $5D, $5E, $5F, $00
+                dw      0
+                db      0, 1
+                dw      $94F8
                 dw      0
 ; ---- CASES END ----
 

@@ -4006,7 +4006,22 @@ blt_read:
                 ret     z
                 call    blt_dma
                 ld      c,$27           ; random block read
-                jp      BDOS
+                push    de
+                call    BDOS
+                ld      a,h
+                or      l
+                pop     hl              ; the FCB
+                ret     nz
+                ld      de,33           ; nothing read, and nothing before: an empty file
+                add     hl,de
+                ld      a,(hl)
+                inc     hl
+                or      (hl)
+                inc     hl
+                or      (hl)
+                ret     nz
+                ld      e,55            ; Input past end
+                jr      blt_error
 
 ; The transfer address := DE; then DE = the FCB, HL = how many
 blt_dma:

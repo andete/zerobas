@@ -57,15 +57,18 @@ taken.
 - **Past the block:** $F571-$F572 (in BUF, right after the block) := SPTR after a load [M XD 3-6, 8, 34: preset
   $A4 $A5], := $8003 after the load of nothing [M XD 18]; $F55E-$F561 and LOGOPR ($FB02) are left [M].
 - The three references agree in every case [M].
+- **An empty file** calls H.ERRO with E = 55 (Input past end); nothing is loaded, and $F571-$F572 := SPTR [M XD 38].
+- **The name** follows the rules on [BLTVD's page](BLTVD.md): `"C:"` and `"1:"` give error 62 here too [M XD 47, 48].
 
 ## Differences from the reference
 
-C-BIOS gives the references' results in all 38 cases, on its MSX2 and MSX2+ builds with zerobas's disk ROM: the data, the
+C-BIOS gives the references' results in all 49 cases, on its MSX2 and MSX2+ builds with zerobas's disk ROM: the data, the
 block, $F571-$F572, carry, the interrupt state, the error numbers and the files on the disk ([evidence/AE_xsubbltd_msx2_decoded.out](../../../evidence/AE_xsubbltd_msx2_decoded.out)).
 `make msx2stage-acceptance` checks it.
 
 - The other registers differ: A $00 and F $40 after a call on C-BIOS (F $54 on the references), and BC, DE, HL, IX and IY hold
   other values.
+- After the error on an empty file C-BIOS leaves $F571-$F572 as they were.
 - Without a disk ROM, C-BIOS calls H.ERRO with error 5. No reference without a disk ROM was measured.
 - If H.ERRO returns, C-BIOS shows `File error` and stops, because it has no BASIC to report the error.
 - The disk functions exist from the disk ROM's start-up on (its H.RUNC handler). C-BIOS calls H.STKE before that, so a
@@ -81,7 +84,7 @@ Measured 2026-11-23 (D-TRSPEC) on the FS-A1GT / FS-A1ST: A, F, the block and the
 |---|---|---|---|
 | MD-02b | a file written by BSAVE (BASIC) | — | the same as XD 5 for BASIC's own file |
 | MD-06 | SPTR inside the block itself ($F562); FNPTR inside the block / BUF | — | the block and the name read before the load vs during |
-| MD-05 | EPTR = SPTR; a 0-byte file | — | one byte loaded (the count rule says so); an empty file: nothing loaded vs an error |
+| MD-05 | EPTR = SPTR | — | one byte loaded (the count rule says so) |
 | MD-05b | SPTR $FFE0 with a 64-byte file, EPTR $FFFF / $001F | — | the load stopped at $FFFF vs wrapped to $0000 (page 0 is the BIOS during the call) |
 | MD-05c | a load over the stack or the work area ($F380-) | — | refused vs loaded (and what then breaks) |
 | MD-07 | name without terminator, a string expression | — | the name syntax (unquoted: error 13, XD 33) |
