@@ -24,13 +24,13 @@
 # `inline` (below) so its three callers can be told apart; search_table is
 # only ever jumped to, so it is already part of chput_decode_char ($11DA).
 #
-# 1. video.asm chgmod: `ld hl,chgmod_tbl / jp jump_table` at $02AF/$02B2;
+# 1. video_msx1.asm chgmod: `ld hl,chgmod_tbl / jp jump_table` at $02AF/$02B2;
 #    the table follows at $02B5: initxt, init32, inigrp, inimlt (4 entries,
 #    VDP = TMS99X8 build, `cp 4 / ret nc` guards the index).
 table $0215 $02B5 4 in=CHGMOD
-# 2. video.asm cls: `ld hl,cls_table / call jump_table` at $07B8/$07BB;
+# 2. video_msx1.asm cls: `ld hl,cls_table / call jump_table` at $07B8/$07BB;
 #    cls_table at $07C0: cls_screen0..3 (4 entries, `cp 4 / ret nc` before).
-#    $07B1 is cls_z (video.asm, `ret nz`), which falls into cls.
+#    $07B1 is cls_z (video_msx1.asm, `ret nz`), which falls into cls.
 table $0215 $07C0 4 in=$07B1
 # 3. ($11DA is chput_decode_char, chput.asm: `call cnvchr / ret nc`.)
 #    chput.asm chput_ctrl_search: `ld b,12 / ld hl,chput_ctrl_table /

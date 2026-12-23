@@ -76,7 +76,7 @@ because the address keeps 17 bits. BC, DE and HL are kept, R#14's copy is not wr
 
 ## Differences from the reference
 
-None seen: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/video.asm) go to the same address in all 240 cases on all
+None seen: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/video_sub.asm) go to the same address in all 240 cases on all
 three rows ([evidence/AE_xnvram_msx2.out](../../../evidence/AE_xnvram_msx2.out); gated by `make msx2stage-acceptance`).
 
 **The main ROM's NRDVRM ($0174)** is not the same call. With ACPAGE 0 and the pages a bitmap mode has, it goes to the same

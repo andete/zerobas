@@ -106,6 +106,12 @@ import openmsx_paths  # noqa: E402
 # a bare `tempfile.*` lands under that root.
 import probe_tmp  # noqa: E402,F401
 
+# No launch opens the computer's sound device. A run with its own settings folder gets openMSX's defaults, sound on, and
+# opens it until `set sound_driver null` comes. setdefault: a run that is meant to be heard sets the variable itself.
+# SDL 3 reads the first name, SDL 2 the second.
+for _v in ("SDL_AUDIO_DRIVER", "SDL_AUDIODRIVER"):
+    os.environ.setdefault(_v, "dummy")
+
 BUILD = os.path.join(REPO, "build")
 
 

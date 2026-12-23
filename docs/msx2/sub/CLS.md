@@ -65,9 +65,13 @@ windows preset $5A -- the ones read are named below):
 
 **SCREEN 10** of the MSX2+ has 16 palette colours: [the rule of SCREEN 10](../concepts/screen-modes.md#the-pixels-of-screen-10).
 
+**R#7, HL and BC** [M] ([subrom_same_probe.py](../../../evidence/subrom_same_probe.py), through the main ROM's CLS; the same on an
+NMS 8250, FS-A1, HB-F1XD and FS-A1WX): SCREEN 2, 3 and 4 also write BDRCLR to R#7; the other modes leave R#7 alone. The main ROM's CLS
+keeps HL in every mode and BC in SCREEN 5-8.
+
 ## Differences from the reference
 
-C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/sub.asm and video.asm) give the same VRAM, cells and interrupt state in
+C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/sub.asm and video_sub.asm) give the same VRAM, cells and interrupt state in
 all 51 cases of xsubcls2 on all three rows ([evidence/AE_xsubcls2_msx2.out](../../../evidence/AE_xsubcls2_msx2.out); gated
 by `make msx2stage-acceptance`), following the MSX2s where the FS-A1WSX differs (case 42). A and F come back with other
 values; the call publishes all registers as changed.

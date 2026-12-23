@@ -62,7 +62,7 @@ R#25-R#27, which only the FS-A1WSX has. DE, HL, IX and IY are kept in every case
 
 ## Differences from the reference
 
-None seen: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/video.asm) give the same port writes, registers and cells in
+None seen: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/video_sub.asm) give the same port writes, registers and cells in
 all 194 cases of xwv2, both entries, on all three rows ([evidence/AE_xwv2_msx2.out](../../../evidence/AE_xwv2_msx2.out);
 gated by `make msx2stage-acceptance`). The main ROM's F for C 0-7 varies on the references and is not compared.
 

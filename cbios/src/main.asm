@@ -656,7 +656,11 @@ romid:
                 include "util.asm"
                 ;include "slot.asm"
 
-                include "video.asm"
+        IF VDP = TMS99X8
+                include "video_msx1.asm"
+        ELSE
+                include "video_msx2.asm"
+        ENDIF
                 include "debug.asm"
 
 ; $0000 CHKRAM
@@ -2374,6 +2378,11 @@ fnksb:
 ;            line's row, the rows above it first scroll up one, and the
 ;            cursor with them. SCREEN 2 and up: only CNSDFG is set.
 dspfnk:
+        IF VDP != TMS99X8
+                push    ix              ; the sub-ROM's, as on the MSX2 machines
+                ld      ix,$011D
+                jp      subrom
+        ELSE
                 ld      a,$FF
                 call    fnk_span        ; HL = the span's first cell
                 push    hl
@@ -2440,6 +2449,7 @@ dspfnk_first:
                 ld      a,' '           ; the slot's last cell
                 out     (VDP_DATA),a
                 jr      dspfnk_key
+        ENDIF
 
 ;--------------------------------
 ; $00CC ERAFNK
@@ -3815,9 +3825,6 @@ vram_clear_lp:  xor     a
                 include "tape.asm"       ; behind the font: the cassette routines
         ENDIF
                 include "player.asm"     ; behind the font: the music player
-        IF VDP != TMS99X8
-                include "graph2.asm"     ; behind the font: SCREEN 5-8's graphics calls
-        ENDIF
 
 ;---------------------------------
 ; system messages

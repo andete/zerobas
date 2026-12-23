@@ -4771,8 +4771,10 @@ evidence/sub2c_ping.out	fee28f837037				unknown
 evidence/subdisk_census.py	57d49357dec5				n/a	
 evidence/subrom_arch_report.md	4dcead09c863				n/a	
 evidence/subrom_demand_report.md	4dcead09c863				n/a	
-evidence/subrom_use_probe.out		evidence/subrom_use_probe.py			stated	file
-evidence/subrom_use_probe.py					n/a	
+evidence/subrom_same_probe.out		evidence/subrom_same_probe.py			stated	file
+evidence/subrom_same_probe.py					n/a	
+evidence/subrom_use_probe.out	dd9ddae2ac52	evidence/subrom_use_probe.py			stated	file
+evidence/subrom_use_probe.py	dd9ddae2ac52				n/a	
 evidence/subsig_probe.out	4dcead09c863				unknown	
 evidence/suite_census.out	618113ee9cfa	evidence/suite_census.py			inferred	name
 evidence/suite_census.py	618113ee9cfa				n/a	

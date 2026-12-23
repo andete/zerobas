@@ -71,7 +71,7 @@ row at a cell's top. CMASK is not touched. In SCREEN 5-8, where CLOC holds X, th
 
 ## Differences from the reference
 
-None seen: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/video.asm) give the same results in every case of this call on all three
+None seen: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/video_sub.asm) give the same results in every case of this call on all three
 rows ([evidence/AE_xsubgc3_msx2.out](../../../evidence/AE_xsubgc3_msx2.out), [AE_xsubmv_msx2.out](../../../evidence/AE_xsubmv_msx2.out), [AE_xsubmv2_msx2.out](../../../evidence/AE_xsubmv2_msx2.out); gated by `make msx2stage-acceptance`).
 
 ## On the turbo R

@@ -54,7 +54,7 @@ byte, although the main SETC sets a bit there in SCREEN 0 and 1. Interrupts are 
 
 ## Differences from the reference
 
-None seen: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/video.asm) give the same results in every case of this call on all three
+None seen: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/video_sub.asm) give the same results in every case of this call on all three
 rows ([evidence/AE_xsubgc3_msx2.out](../../../evidence/AE_xsubgc3_msx2.out); gated by `make msx2stage-acceptance`).
 
 ## On the turbo R

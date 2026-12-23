@@ -53,7 +53,7 @@ case** -- the cases are named by the SCREEN CHGMOD set, not by A):
 
 ## Differences from the reference
 
-None seen: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/video.asm) give the same registers, cells and VRAM in all 54
+None seen: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/video_sub.asm) give the same registers, cells and VRAM in all 54
 cases of xsubcc2, both entries, on all three rows ([evidence/AE_xsubcc2_msx2.out](../../../evidence/AE_xsubcc2_msx2.out);
 gated by `make msx2stage-acceptance`). A and F come back with other values; the call publishes all registers as changed.
 

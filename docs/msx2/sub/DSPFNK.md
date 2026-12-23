@@ -11,8 +11,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## Summary
 
-The sub-ROM's function-key display. The main ROM's DSPFNK ($00CF) goes to the sub-ROM in screen
-modes 5 to 8, and handles the other modes itself. What the sub-ROM version shows in a bitmap
+The sub-ROM's function-key display. The main ROM's DSPFNK ($00CF) goes to the sub-ROM in every
+screen mode ([evidence/subrom_use_probe.out](../../../evidence/subrom_use_probe.out)); the handbook says SCREEN 5 to 8. What the sub-ROM version shows in a bitmap
 mode is the open question. Shared facts: [the screen-modes page](../concepts/screen-modes.md).
 
 ## The specification
@@ -45,8 +45,7 @@ mode is the open question. Shared facts: [the screen-modes page](../concepts/scr
 
 ## Differences from the reference
 
-None measured: C-BIOS's MSX2 / MSX2+ builds (the subject; cbios/src/sub.asm calls the main ROM's DSPFNK through
-CALSLT and returns with interrupts on) agree with all three references on every case, VRAM, CNSDFG and IFF
+None measured: C-BIOS's MSX2 / MSX2+ builds (the subject; cbios/src/sub.asm draws the line; the main ROM's DSPFNK passes the call on) agree with all three references on every case, VRAM, CNSDFG and IFF
 included ([evidence/AE_dspfnk_cbios.out](../../../evidence/AE_dspfnk_cbios.out); gated by `make
 msx2stage-acceptance`). A and F after the text-mode cases differ; the handbook publishes the registers as all
 destroyed, so biosl_run excuses them.

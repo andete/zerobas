@@ -60,14 +60,14 @@ leaves $A5, with ATRBYT 9 gives $95. SCREEN 8, EOR: $C3 EOR $5A = $99. SCREEN 2 
 - BC, DE and HL are kept, and interrupts are on afterwards.
 
 **The main ROM's SETC ($0120)** on these machines: in SCREEN 5-8 the same PSET, but always $50 whatever LOGOPR holds (LOGOPR
-is kept); A is $50, F $44 and HL changes. In SCREEN 0, 1, 2 and 4 it is the MSX1 [SETC](../../bios/SETC.md) with a bit in
+is kept; SCREEN 10 goes to the sub-ROM's SETC, as if LOGOPR were 0); A is $50, F $44 and HL changes. In SCREEN 0, 1, 2 and 4 it is the MSX1 [SETC](../../bios/SETC.md) with a bit in
 the pattern byte, in SCREEN 3 the nibble; interrupts are on afterwards.
 
 **SCREEN 10** of the MSX2+ has 16 palette colours: [the rule of SCREEN 10](../concepts/screen-modes.md#the-pixels-of-screen-10).
 
 ## Differences from the reference
 
-None seen: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/video.asm) give the same results in every case of this call on all three
+None seen: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/video_sub.asm) give the same results in every case of this call on all three
 rows ([evidence/AE_xsubgc3_msx2.out](../../../evidence/AE_xsubgc3_msx2.out); gated by `make msx2stage-acceptance`).
 One thing is left in the main ROM's: when A is a pattern byte, F bits 3 and 5 are 0 on the references and follow A in C-BIOS.
 

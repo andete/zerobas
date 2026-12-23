@@ -43,7 +43,7 @@ lies in, and whether the screen mode matters, the published interface does not s
 
 ## Differences from the reference
 
-None measured: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/video.asm) address every case of the
+None measured: C-BIOS's MSX2 / MSX2+ builds (the subject, cbios/src/video_msx2.asm) address every case of the
 [shared matrix](README.md#the-shared-vram-address-matrix) as the references do, ACPAGE above 3, SCREEN 0-4 with ACPAGE not 0
 and SCRMOD 10 included, with the same registers and port writes. What still differs in the probes is the content of VRAM: each
 machine has its own font. Gated by `make msx2stage-acceptance`.

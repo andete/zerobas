@@ -470,7 +470,7 @@ MODEL_MSX:      equ     MODEL_SUBROM
                 include "debug.asm"
                 include "slot.asm"
                 include "fontload.asm"
-                include "video.asm"
+                include "video_sub.asm"
 
 ;-------------------------------------
 ; $0085 DOGRPH
@@ -806,16 +806,112 @@ mapxyc:
 
 ;-------------------------------------
 ; $011D DSPFNK
-; Function : Turns the function key line on and draws it, as the main ROM's
-;            DSPFNK: the labels in SCREEN 0 and 1, only CNSDFG := $FF in
-;            SCREEN 2 and up. Returns with interrupts on.
-; Registers: All
+; Function : Turns the function key line on (CNSDFG := $FF) and, in SCREEN 0
+;            and 1, draws it on row CRTCNT, in the text width's span: the
+;            labels of keys 1-5, or 6-10 while SHIFT is down (FNKSWI := 1 or
+;            0), each in a slot of (LINLEN + 1) / 5 cells and cut to one cell
+;            less
+; Registers: AF, BC, DE, IX. Returns with interrupts on
+; Remark   : A label's $01 makes the next character of $40-$5F a graphic
+;            one; control codes show as spaces. With the cursor on the key
+;            line's row, the rows above it first scroll up one, and the
+;            cursor with them. SCREEN 2 and up: only CNSDFG is set.
 dspfnk:
-                ld      iy,(EXPTBL-1)
-                ld      ix,$00CF
-                call    calslt
+                ld      a,$FF
+                ld      (CNSDFG),a
+                ld      a,(SCRMOD)
+                cp      2
+                jr      nc,dspfnk_ei
+                push    hl
+                ld      hl,CSRY
+                ld      a,(CRTCNT)
+                cp      (hl)
+                jr      nz,dspfnk_row
+                dec     (hl)
+                ld      l,1             ; the text rows scroll up one
+                call    dellno
+dspfnk_row:
+                ld      a,(CRTCNT)
+                dec     a
+                call    line_addr
+                push    hl
+                call    nsetwr
+                ld      a,(LINLEN)
+                ld      b,a
+                ld      a,' '
+dspfnk_blank:
+                out     (VDP_DATA),a
+                nop
+                djnz    dspfnk_blank
+                pop     hl
+                call    nsetwr
+                xor     a
+                ld      (GRPHED),a      ; the key line ends a graphic header
+                call    dspfnk_labels
+                pop     hl
+dspfnk_ei:
                 ei
                 ret
+
+dspfnk_labels:
+                ld      a,(LINLEN)
+                inc     a
+                ld      b,-1
+dspfnk_slot:
+                inc     b
+                sub     5
+                jr      nc,dspfnk_slot  ; B = the slot
+                inc     b
+                dec     b
+                ret     z               ; LINLEN 1-3: no room for labels
+                ld      de,FNKSTR
+                ld      a,(NEWKEY+6)
+                and     1               ; 0: SHIFT is down
+                ld      (FNKSWI),a
+                jr      nz,dspfnk_keys
+                ld      de,FNKSTR+5*16
+dspfnk_keys:
+                ld      c,5
+dspfnk_key:
+                push    bc
+                push    de
+                jr      dspfnk_first    ; a label shows in slot - 1 cells
+dspfnk_char:
+                ld      a,(de)
+                or      a
+                jr      z,dspfnk_pad    ; the label's end: spaces after it
+                inc     de
+                cp      $20
+                jr      nc,dspfnk_put
+                dec     a
+                jr      nz,dspfnk_pad   ; a control code shows as a space
+                ld      a,(de)          ; $01: a graphic character
+                or      a
+                jr      z,dspfnk_pad
+                inc     de
+                sub     $40
+                cp      $20
+                jr      c,dspfnk_put    ; $40-$5F: $00-$1F
+                add     a,$40           ; any other: itself
+                db      $21             ; LD HL,nn: skips the LD A,' '
+dspfnk_pad:
+                ld      a,' '
+dspfnk_put:
+                out     (VDP_DATA),a
+dspfnk_first:
+                djnz    dspfnk_char
+                pop     de
+                pop     bc
+                inc     de
+                ld      a,e
+                or      $0F
+                ld      e,a             ; the next label: FNKSTR's start
+                                        ; addresses all end in $F
+                dec     c
+                ret     z
+                ld      a,' '           ; the slot's last cell
+                out     (VDP_DATA),a
+                jr      dspfnk_key
 
 ;-------------------------------------
 ; $00A1 TRIGHT
@@ -1411,8 +1507,7 @@ scan_mc_put:
                 rlca
                 rlca
 scan_mc_bits:
-                and     c
-                ld      b,a
+                ld      b,a             ; all of ATRBYT, as SETC
                 ld      a,c
                 cpl
                 ld      c,a
@@ -1577,26 +1672,19 @@ nvbxfl_nx:
 cls_sub:
                 ld      a,(SCRMOD)
                 cp      2
-                jr      nc,cls_sub_graphic
-                ld      a,i             ; P/V: interrupts on
-                jp      pe,cls_sub_text
-                ld      a,i             ; again: an NMOS Z80 reads P/V 0 when
-cls_sub_text:                           ; an interrupt comes during LD A,I
+                jr      c,clrtxt        ; SCREEN 0 and 1: the same as CLRTXT
+                ei
+                push    bc
                 push    af
                 call    cls
-                ld      a,(CNSDFG)
-                or      a
-                jr      nz,cls_sub_keys
                 pop     af
-                ret     pe
-                di
-                ret
-cls_sub_keys:
-                pop     af
-                jp      dspfnk
-cls_sub_graphic:
-                ei
-                jp      cls
+                pop     bc
+                cp      5
+                ret     nc              ; SCREEN 2-4: the border colour too
+                ld      a,(BDRCLR)
+                ld      b,a
+                ld      c,7
+                jp      wrtvdp
 
 ;-------------------------------------
 ; $0119 CLRTXT
@@ -1639,11 +1727,7 @@ clrtxt_linttb:
                 ld      a,(CNSDFG)
                 or      a
                 jr      z,clrtxt_kept
-                push    iy
-                ld      iy,(EXPTBL-1)
-                ld      ix,$00C9        ; FNKSB in the main ROM
-                call    calslt
-                pop     iy
+                call    dspfnk
                 call    is_msx2plus
                 jr      z,clrtxt_kept
                 pop     af
