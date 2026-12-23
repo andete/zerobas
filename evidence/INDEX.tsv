@@ -4944,8 +4944,8 @@ evidence/trptbl_probe.out	705a178478f1	evidence/trptbl_probe.py			inferred	name
 evidence/trptbl_probe.py	705a178478f1				n/a	
 evidence/trtap_decode.py	482a8ca9664a				n/a	
 evidence/truncload_probe.py	710465ca0de6				n/a	
-evidence/ttypos_probe.out		evidence/ttypos_probe.py			stated	file
-evidence/ttypos_probe.py					n/a	
+evidence/ttypos_probe.out	47c0c6125c10	evidence/ttypos_probe.py			stated	file
+evidence/ttypos_probe.py	47c0c6125c10				n/a	
 evidence/turbo537.py	b78350f2adc5				n/a	
 evidence/twochan_probe.py	0da01618e2fd				n/a	
 evidence/txttab_move.out	d1dcaf994dc1				unknown	

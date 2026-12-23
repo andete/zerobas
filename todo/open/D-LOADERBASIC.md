@@ -248,12 +248,15 @@
         - with `LIST` too: 21,916 (5,693 more); `CONT` is 12 more. The table of all words is about 1,200 of it, shared by both.
         - Room: 161 at $4000 and 5,360 below it, free in all four MSX1 variants of C-BIOS (six gaps, 160 to 1,907 bytes). So prompt and
           `LIST` are 172 bytes short of fitting in the 32 KB, before any saving and before what the split over six gaps costs.
-      📏 **A trial of step 2 runs, 2026-12-24** (a scratch build, not in the tree). Prompt, typed and stored lines, `LIST`, `CONT` and
-        breaking off fit in the one ROM plus C-BIOS's six gaps, with about 1,000 bytes left. Ten typed sessions give the full BASIC's
-        screen on all four MSX1 variants, but for errors printed as numbers. What made it fit:
-        - C-BIOS's own `INLIN` reads the line: 1,054 bytes. It needs CTRL+STOP let go first (`BREAKX`).
-        - `RENUM` and `AUTO` come along with the line store unless left out: 238 in all; there may be room for them again.
-        - One `pchar`, `print_string`, `div10`, `ln_div_entry` and `is_letter`; `LIST` prints straight away, without the window: 139.
-        - Not yet: the tokeniser's and the lister's keyword walks shared; error texts; the start screen's text.
-      ➡️ **NEXT**: Joost decides whether step 1 is ready for C-BIOS. For step 2: build the trial into `tools/loader_rom.py` and
-        `loader/pieces.asm`, with its sessions as a test.
+      ✅ **Step 2 is built, 2026-12-24** (`tools/loader_rom.py --prompt`, [`loader/prompt.asm`](../../loader/prompt.asm),
+        `make loader-prompt`): prompt, typed and stored lines, `LIST`, `CONT` and CTRL+STOP. A second output of the same tool; the version
+        without a prompt is the same bytes as before. 16,346 bytes at $4000 and 4,141 in the gaps below it, 1,212 left there.
+        - Tests: `make loaderprompt-acceptance`, the 44 loader programs and 12 typed sessions on the four MSX1 variants (224 runs, 0 differ),
+          and `make realdisk-acceptance` runs it with the real disk ROMs. Errors are numbers, as in the version without a prompt.
+        - C-BIOS's own `INLIN` reads the line, which saves 1,054 bytes. It needs CTRL+STOP let go first (`BREAKX`).
+        - One `pchar`, `print_string`, `div10`, `ln_div_entry` and `is_letter`; `LIST` prints straight away, without the window.
+        - Below $4000 are the prompt's own routines, `DEFINT`'s and a few small helpers; code runs as fast there.
+        - Not yet: the tokeniser's and the lister's keyword walks shared; error texts; `RENUM`, `AUTO`, `DELETE` (238 bytes and more;
+          Joost says which words).
+      ➡️ **NEXT**: Joost decides whether step 1 is ready for C-BIOS. For step 2: he says which words
+        come next; error texts are measured first.

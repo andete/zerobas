@@ -9,7 +9,7 @@ A disk ROM does its statements through hooks, and calls BASIC back at fixed addr
 BASIC only if those addresses, their registers and the words on the stack are there. Each program below runs from
 AUTOEXEC.BAS, and its screen has to be the one of the VG-8020 with an NMS 1200 (REF_VG_8020_NMS_1200, run live).
 
---small runs the small BASIC (tools/loader_rom.py) on the programs of `make loader-acceptance`.
+--small runs the small BASIC (tools/loader_rom.py) on the programs of `make loader-acceptance`, --prompt the one with a prompt.
 --disk NAME ... picks disk ROMs. One whose ROM is not installed is named and left out; none at all is a failure.
 It needs reference ROMs, so it runs on the author's machine and not in CI (tests/morning-local.txt).
 """
@@ -108,17 +108,18 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("only", nargs="*")
     ap.add_argument("--small", action="store_true")
+    ap.add_argument("--prompt", action="store_true")
     ap.add_argument("--disk", nargs="+", choices=list(DISK_ROMS), default=list(DISK_ROMS))
     a = ap.parse_args()
     # "text" is a program saved as text, which the small BASIC refuses on purpose
     programs = {n: f for n, f in L.DISKS.items() if n != "text"}
-    if not a.small:
+    if not (a.small or a.prompt):
         programs.update({n: statement(s) for n, s in STATEMENTS.items()})
     if a.only:
         programs = {n: programs[n] for n in a.only}
-    base = "SMALLD" if a.small else "FULLD"
+    base = "SMALLD" if (a.small or a.prompt) else "FULLD"
     tmp = tempfile.mkdtemp(prefix="zb_realdisk_")
-    L.install(tmp)
+    L.install(tmp, a.prompt)
     share = openmsx_paths.find_share()
     os.symlink(os.path.join(openmsx_paths.find_user_share(), "systemroms"), os.path.join(tmp, "systemroms"))
     xml = open(f"{tmp}/machines/{base}.xml").read()

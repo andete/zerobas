@@ -13,8 +13,12 @@ The small BASIC runs on the C-BIOS MSX1 image without a BASIC, in its four varia
 `start`: the start screen with a disk ROM, which is SCREEN 1 on a Japanese machine.
 And `hook`: no interrupt can come while the disk ROM's INIT has the timer hook half written, on either BASIC.
 
+With --prompt it is the small BASIC that has a prompt (`make loaderprompt-acceptance`), and a third set comes with it:
+
+  typed  lines typed at the prompt: direct statements, stored and changed lines, LIST, RUN, CONT, NEW, CTRL+STOP.
+
 Two differences are meant and allowed for: an error is a number instead of a text, and the small BASIC has no
-prompt after a program ends. The full BASIC is held against the reference machines by the other suites.
+prompt after a program ends (--prompt has one, and it is compared). The full BASIC is held against the reference machines by the other suites.
 
 Every run has its own openMSX folder, so no machine is installed for it. Clean room: our own ROMs and programs,
 the screen.
@@ -312,18 +316,51 @@ DISKS = {
              "M.BIN": binary(0xD000, CODE), "N.BIN": binary(0xD010, CODE.replace(b"\x2a", b"\x2b"))},
 }
 
+# Lines typed at the prompt; ^C at the end is CTRL+STOP instead of Enter.
+SESSIONS = {
+    "t_hello": ['PRINT "HELLO";1+2'],
+    "t_prog": ["10 FOR I=1 TO 3", "20 PRINT I;", "30 NEXT", "LIST", "RUN"],
+    "t_edit": ["10 A=1", "30 PRINT A", "20 A=A+4", "10", "15 A=7", "LIST", "RUN", "LIST 20-"],
+    "t_errs": ["PRINT 1/0", "GOTO 99", "10 GOTO 99", "RUN", "FOO=", "NEXT"],
+    "t_list": ['10 PRINT "A";&HFF;1.5#;-3;&O17:REM x', "20 IF A=1 THEN 10 ELSE GOSUB 10:' note",
+               '30 DATA a b,"c:d":DEFINT A-Z', '40 A$=CHR$(65)+LEFT$("XY",1)', "LIST"],
+    "t_ranges": ["10 A=1", "20 B=2", "30 C=3", "LIST 20", "LIST -20", "LIST 20-30", "LIST .", "LIST 25"],
+    "t_new": ["10 PRINT 5", "NEW", "LIST", "20 PRINT 6", "RUN"],
+    "t_stop": ["10 PRINT 1:STOP", "20 PRINT 2", "RUN", "CONT", "CONT"],
+    "t_vars": ["A=5:B$=\"X\"", "PRINT A;B$", "10 PRINT A", "RUN", "PRINT A"],
+    "t_loop": ["10 GOTO 10", "RUN", "^C", "PRINT 7"],
+    "t_break": ["PRINT 1^C", "PRINT 8"],
+    "t_long": ['10 PRINT "ONE LINE THAT GOES ON TO THE NEXT ROW OF THE SCREEN"', "LIST", "RUN"],
+}
+
+
 TEXTS = {"NEXT without FOR": 1, "Syntax error": 2, "RETURN without GOSUB": 3, "Out of DATA": 4,
          "Illegal function call": 5, "Overflow": 6, "Out of memory": 7, "Undefined line number": 8,
-         "Subscript out of range": 9, "Division by zero": 11, "Type mismatch": 13, "Out of string space": 14}
+         "Subscript out of range": 9, "Division by zero": 11, "Type mismatch": 13, "Out of string space": 14,
+         "Can't CONTINUE": 17, "Missing operand": 24}
 
 
 # C-BIOS's other MSX1 variants, by the ending of the machine's name: the general one, Brazil and Japan
 VARIANTS = {"GEN": "", "BR": "_BR", "JP": "_JP"}
 
 
-def install(tmp):
+def typing(lines, at):
+    """Tcl that types `lines` from second `at` on; and when it is done."""
+    out = ""
+    for ln in lines:
+        text = ln.removesuffix("^C")
+        if text:
+            out += f"after time {at:.2f} {{type {{{text}}}}}\n"
+            at += len(text) * 0.14 + 0.6
+        out += (f"after time {at:.2f} {{{CTRL_STOP}}}\n" if ln.endswith("^C") else
+                f"after time {at:.2f} {{keymatrixdown 7 128; after time 0.1 {{keymatrixup 7 128}}}}\n")
+        at += 1.2
+    return out, at + 1
+
+
+def install(tmp, prompt=False):
     """The machines in `tmp`, from the ones `make machines` installed. The small ROM is the same in each variant of C-BIOS;
-    only the main ROM below $4000 is the variant's own."""
+    only the main ROM below $4000 is the variant's own. With a prompt it has code there too: an image for each variant."""
     share = os.path.join(tmp, "machines")
     os.makedirs(share)
     rom = open(os.path.join(REPO, "build", "loader-c-bios.rom"), "rb").read()
@@ -340,12 +377,16 @@ def install(tmp):
             if len(main) != 1:
                 sys.exit(f"INSTRUMENT FAULT: {base} has no C-BIOS main ROM to replace")
             small = os.path.join(tmp, name + ".rom")
-            open(small, "wb").write(open(main[0], "rb").read()[:0x4000] + rom[0x4000:])
+            image = open(main[0], "rb").read()[:0x4000] + rom[0x4000:]
+            if prompt:
+                own = os.path.basename(main[0]).replace("cbios_main_msx1", "prompt-c-bios")
+                image = open(os.path.join(REPO, "build", own), "rb").read()
+            open(small, "wb").write(image)
             text = text.replace(main[0], small)
         open(os.path.join(share, name + ".xml"), "w").write(text)
 
 
-def screen(tmp, name, machine, media, secs):
+def screen(tmp, name, machine, media, secs, typed=None):
     script = os.path.join(tmp, f"{name}_{machine}.tcl")
     with open(script, "w") as f:
         f.write(f"""set renderer none; set sound_driver null; set throttle off; set power on
@@ -358,7 +399,7 @@ proc bye {{}} {{
   exit
 }}
 after time {secs} bye
-{TYPED.get(name, "")}
+{TYPED.get(name, "") if typed is None else typed}
 """)
     r = subprocess.run(omsx_preflight.guarded(["openmsx", "-machine", machine, *media, "-script", script]),
                        capture_output=True, text=True, timeout=100, env=dict(os.environ, OPENMSX_USER_DATA=tmp))
@@ -402,17 +443,18 @@ after time 12 {puts stderr "START [peek 0xFCAF] [peek 0xF3B0] [peek 0xF3AE]"; ex
     return m[1] if m else None
 
 
-def alike(rows):
+def alike(rows, prompt=False):
     """The full BASIC's screen as the small one would show it."""
     for text, n in TEXTS.items():
         rows = [re.sub("^" + text, f"Error {n}", t) for t in rows]
-    return rows[:rows.index("ZB")] if "ZB" in rows else rows
+    return rows[:rows.index("ZB")] if "ZB" in rows and not prompt else rows
 
 
 def main() -> int:
-    only = set(sys.argv[1:])
+    prompt = "--prompt" in sys.argv[1:]
+    only = set(sys.argv[1:]) - {"--prompt"}
     tmp = tempfile.mkdtemp(prefix="zb_loader_")
-    install(tmp)
+    install(tmp, prompt)
     # openMSX is started with this folder as its own, and the check of the machines reads the same variable
     os.environ["OPENMSX_USER_DATA"] = tmp
     jobs = {}
@@ -434,6 +476,12 @@ def main() -> int:
                 for f, data in files.items():
                     open(os.path.join(d, f), "wb").write(data)
                 jobs["disk", n, m] = pool.submit(screen, tmp, "d" + n, m, ["-diska", d], 45 if n == "copybig" else 16)
+        for n, lines in SESSIONS.items() if prompt else ():
+            if only and n not in only:
+                continue
+            typed, secs = typing([E + ":CLS", *lines], 8.0)
+            for m in [*("SMALL" + k for k in kinds), "FULL"]:
+                jobs["typed", n, m] = pool.submit(screen, tmp, n, m, [], secs, typed)
         hooks = {m: pool.submit(hook_open, tmp, m) for m in (*("SMALLD" + k for k in kinds), "FULLD")} if not only or "hook" in only else {}
         starts = {k: pool.submit(start_screen, tmp, "SMALLD" + k) for k in kinds} if not only or "start" in only else {}
     bad = 0
@@ -449,7 +497,11 @@ def main() -> int:
         if not m.startswith("SMALL"):
             continue
         got = job.result()
-        want = ONLY_SMALL[n][1] if n in ONLY_SMALL else ONLY_SMALL_DISK[n] if n in ONLY_SMALL_DISK else alike(jobs[kind, n, "FULLD" if kind == "disk" else "FULL"].result())
+        want = ONLY_SMALL[n][1] if n in ONLY_SMALL else ONLY_SMALL_DISK[n] if n in ONLY_SMALL_DISK else alike(jobs[kind, n, "FULLD" if kind == "disk" else "FULL"].result(), prompt)
+        if prompt and n in ONLY_SMALL:
+            want = [*want, "ZB"]
+        if prompt and n in ONLY_SMALL_DISK:
+            want = [*want[:-1], "ZB", want[-1]]
         if m.endswith("_JP") and n in ONLY_SMALL_DISK:      # it stays in the start screen: the CF-3300's key line there
             want = [KEYS_32 if t == KEYS_40 else t for t in want]
         same = got == want and bool(got) and not got[0].startswith("<NO")

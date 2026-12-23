@@ -34,6 +34,8 @@ boot_run:
                 ld      (DIRECTF),a
                 call    brom_run
                 call    autoexec_run
+                jp      repl
+
 ; no line editor: a program that ends leaves its screen as it is
 repl:
                 ei

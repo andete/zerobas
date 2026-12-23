@@ -3471,11 +3471,20 @@ $(LOADER_ROM): $(BUILD)/machines.stamp tools/loader_rom.py loader/pieces.asm
 loader-acceptance: $(LOADER_ROM)
 	python3 probes/basic/basic_probe_loader.py $(ONLY)
 
+# the same with a prompt: typed and stored lines, LIST and CONT (loader/prompt.asm)
+PROMPT_ROM := $(BUILD)/prompt.rom
+loader-prompt: $(PROMPT_ROM)
+$(PROMPT_ROM): $(LOADER_ROM) loader/prompt.asm
+	PASMO="$(PASMO)" PASMOFLAGS="$(PASMOFLAGS)" python3 tools/loader_rom.py --prompt
+loaderprompt-acceptance: $(LOADER_ROM) $(PROMPT_ROM)
+	python3 probes/basic/basic_probe_loader.py --prompt $(ONLY)
+
 # --- realdisk-acceptance: our BASIC with five makers' own disk ROMs, against MS-BASIC with one -----
 # The BASIC addresses a disk ROM calls, and the stack words it uses. Needs reference ROMs: local.
-realdisk-acceptance: $(LOADER_ROM)
+realdisk-acceptance: $(LOADER_ROM) $(PROMPT_ROM)
 	python3 probes/disk/realdisk_acceptance.py $(ONLY)
 	python3 probes/disk/realdisk_acceptance.py --small
+	python3 probes/disk/realdisk_acceptance.py --prompt
 
 # --- Does INPUT take an ARRAY ELEMENT target? (D-READVAR follow-up) -----------
 # D-READVAR deferred `READ A(1)` / `READ A$(1)` and said in as many words that
@@ -4738,7 +4747,7 @@ clean:
         runtail-characterize runtail-acceptance runline-acceptance \
         castail-characterize castail-acceptance cas-ascii-acceptance wprotect-acceptance \
         cassave-characterize cassave-acceptance \
-        readvar-characterize readvar-acceptance loader-acceptance \
+        readvar-characterize readvar-acceptance loader-acceptance loaderprompt-acceptance loader-prompt \
         inputary-characterize inputary-acceptance \
         arylv-characterize arylv-acceptance lvsites-characterize \
         lvfix-characterize lvfix-acceptance \

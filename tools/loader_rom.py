@@ -18,7 +18,11 @@ named in a table or fallen into is taken along, except the entry points in LEFT_
 
 build/loader-c-bios.rom is the C-BIOS MSX1 image without a BASIC with this ROM in its page 1.
 
-    python3 tools/loader_rom.py        # after `make machines`, which builds the images it reads
+With --prompt it has a prompt too: typed and stored lines, LIST and CONT. That is more than 16 KB, so routines go
+into the runs of zeros below $4000 that C-BIOS's four MSX1 variants have in common, the prompt's own first. It is
+one image for each variant: build/prompt-c-bios.rom, and _br, _eu and _jp.
+
+    python3 tools/loader_rom.py [--prompt]     # after `make machines`, which builds the images it reads
 """
 from __future__ import annotations
 
@@ -35,6 +39,10 @@ BASE, END = 0x4000, 0x8000
 # C-BIOS without a BASIC. The routines used from it are at the same address in its four MSX1 variants.
 IMAGE = "cbios/derived/bin/cbios_main_msx1_eu.rom"
 IMAGE_LST = "cbios/derived/lst/cbios_main_msx1_eu.lst"
+# The images the small BASIC with a prompt goes into, and the shortest run of zeros there that is worth using.
+VARIANTS = ("", "_br", "_eu", "_jp")
+VARIANT = "cbios/derived/bin/cbios_main_msx1%s.rom"
+SHORTEST = 100
 IND = " " * 16
 
 TOPS = {"m": ("cbios/src/main_msx1_eu_basic.asm", "build/zerobas-main-eu.sym"),
@@ -55,6 +63,13 @@ pch_grp pch_lpt pe_tenant pl_syntax subrom_absent_error
 sh_mid_store tk_loop
 """.split())
 
+# With a prompt these are in it, and the parts of the line store that only RENUM, AUTO and DELETE use are not.
+PROMPT_IN = set("tk_loop ex_list ex_cont ".split())
+PROMPT_OUT = set("le_renum le_auto le_delrange ".split())
+
+# Both ROMs have a routine of this name for the same job, written differently: the main ROM's is taken.
+ONE_JOB = {"pchar", "print_string", "div10", "ln_div_entry", "is_letter"}
+
 # Work the small BASIC does not do: a call to one of these is left out.
 NO_CALL = set("keystr_tenant show_title lpt_flush key_repaint try_sub_slot ".split())
 
@@ -63,6 +78,7 @@ CUT = {
     "init": [("ld (KEYARG),a",)],
     "bh_himem": [("ld a,KEYOP_FNKPAINT", "ld (KEYARG),a")],
     "tk_end": [("inc de", "ld (de),a", "inc de", "ld (de),a", "dec de", "dec de")],     # for a typed line
+    "dt_lp": [("ld (DT_TOK),hl", "xor a", "ld (DT_TOKN),a", "ld (DT_TOKN+1),a")],   # the window of the second ROM
 }
 # `ld de,X / ret` tells the main ROM to go on at X; here the routine goes there itself.
 CONTINUES = {"sub/loadsave.asm", "sub/filestmt.asm"}
@@ -222,9 +238,16 @@ def pieces(path):
 # --- choosing and joining --------------------------------------------------------------------------------
 
 class Loader:
-    def __init__(self):
+    def __init__(self, prompt=False):
         self.rom = {k: Rom(*v) for k, v in TOPS.items()}
         self.own, self.fixed, self.own_names = pieces("loader/pieces.asm")
+        self.left_out, self.cut = LEFT_OUT, dict(CUT)
+        if prompt:
+            self.left_out = LEFT_OUT - PROMPT_IN | PROMPT_OUT
+            del self.cut["tk_end"], self.own_names["repl"]
+            more, _, names = pieces("loader/prompt.asm")
+            self.own_names.update((n, i + len(self.own)) for n, i in names.items())
+            self.own += more
         self.tenant = {}
         for ln in open("sub/sub.asm"):
             m = re.match(r"\s+jp\s+(\w+)\s*;.*?SUBROM_IDX_(\w+)", ln)
@@ -258,7 +281,7 @@ class Loader:
 
     def want(self, k, x):
         """The label of a routine; it is taken along, unless it is left out."""
-        if x in LEFT_OUT:
+        if x in self.left_out:
             self.left.add(x)
             return x
         if x in self.own_names:
@@ -266,6 +289,8 @@ class Loader:
                 self.done["own", self.own_names[x]] = None
                 self.todo.append(("own", self.own_names[x]))
             return x
+        if k == "s" and x in ONE_JOB:
+            k = "m"
         m, s = self.rom["m"].body, self.rom["s"].body
         if k == "m" and x in m and x in s and any("SUBROM_IDX_" in ln for ln in m[x]):
             k = "s"                         # main's is the crossing to the routine itself
@@ -290,7 +315,7 @@ class Loader:
 
     def name(self, k, x):
         r = self.rom[k]
-        if x in self.own_names or x in LEFT_OUT or x in r.body:
+        if x in self.own_names or x in self.left_out or x in r.body:
             return self.want(k, x)
         if k == "s" and x.startswith("p0_"):        # a main-ROM routine, as the sub-ROM names it
             return self.name("m", x[3:])
@@ -319,7 +344,7 @@ class Loader:
     def routine(self, k, x):
         """The lines of one routine, its crossings made direct."""
         src = [ln for ln in self.rom[k].body[x] if not re.match(r"ds \$[0-9A-Fa-f]{4} ?-", ln)]
-        for run in CUT.get(x, ()):
+        for run in self.cut.get(x, ()):
             for i in range(len(src)):
                 if tuple(src[i:i + len(run)]) == run:
                     del src[i:i + len(run)]
@@ -362,7 +387,7 @@ class Loader:
             i += 1
         if not ends:
             n = self.following(k, x)
-            if n in self.own_names or n in LEFT_OUT:
+            if n in self.own_names or n in self.left_out:
                 out.append("jp " + self.want(k, n))
             elif n in NO_CALL:
                 out.append("ret")
@@ -511,7 +536,7 @@ class Assembler:
         self.stem, self.tail = stem, tail
 
     def __call__(self, body, may_fail=False):
-        """Assemble; a `jr` that does not reach becomes `jp` in `body`. The symbols, or None."""
+        """Assemble; a `jr` that does not reach becomes `jp`. The symbols, or None."""
         while True:
             with open(self.stem + ".asm", "w") as f:
                 f.write("\n".join(HEAD + body + self.tail) + "\n")
@@ -521,10 +546,12 @@ class Assembler:
             m = re.search(r"Relative jump out of range\s+on line (\d+)", text)
             if not m:
                 break
-            i = int(m[1]) - 1 - len(HEAD)
-            if not re.match(r"\s+jr\b", body[i]):
-                fail("does not reach: " + body[i])
-            body[i] = re.sub(r"\bjr\b", "jp", body[i])
+            i, part = int(m[1]) - 1 - len(HEAD), body
+            if i >= len(body):
+                i, part = i - len(body), self.tail
+            if not re.match(r"\s+jr\b", part[i]):
+                fail("does not reach: " + part[i])
+            part[i] = re.sub(r"\bjr\b", "jp", part[i])
         if r.returncode:
             if may_fail:
                 return None
@@ -579,26 +606,76 @@ def place(body, fixed, asm, stay):
     return body, sym, lost
 
 
-def main():
-    os.chdir(REPO)
-    for need in (TOPS["m"][1], TOPS["s"][1], IMAGE, IMAGE_LST):
-        if not os.path.exists(need):
-            fail(f"{need} is missing: `make machines` first")
-    job = Loader()
+def low_room(images):
+    """[address, bytes]: the runs of zeros below $4000 that all the images have. The first byte of a run is left alone: it
+    can be the end of what stands before it."""
+    used = bytes(any(column) for column in zip(*(r[:BASE] for r in images)))
+    return [(m.start() + 1, m.end() - m.start() - 1) for m in re.finditer(rb"\0{%d,}" % SHORTEST, used)]
+
+
+def spread(body, sym, need, rooms, first, stay):
+    """Take routines of `need` bytes out of `body` for the rooms below $4000, those of `first` before the others.
+    Returns (what stays, the lines for below)."""
+    starts = [i for i in range(1, len(body)) if is_label(body[i]) and leaves(body[i - 1])]
+    blocks = {x: (sym[body[y][:-1]] - sym[body[x][:-1]], y) for x, y in zip(starts, starts[1:])}
+    home = {i: x for x, (_, y) in blocks.items() for i in range(x, y)}
+    at = {ln[:-1]: i for i, ln in enumerate(body) if is_label(ln)}
+    keep = {home.get(at[x]) for x in stay if x in at}
+    for i, ln in enumerate(body):               # a `djnz` cannot become a `jp`: both ends stay
+        m = re.match(r"\s+djnz\s+(\w+)$", ln)
+        if m and home.get(i) != home.get(at[m[1]]):
+            keep |= {home.get(i), home.get(at[m[1]])}
+    order = sorted((x for x in blocks if x not in keep and blocks[x][0] > 0),
+                   key=lambda x: (body[x][:-1] not in first, -blocks[x][0]))
+    low, gone, moved = [], set(), 0
+    for addr, room in rooms:
+        low += [f"{IND}org ${addr:04X}"]
+        for x in order:
+            size, y = blocks[x]
+            if x in gone or moved >= need or size > room:
+                continue
+            inside = {ln[:-1] for ln in body[x:y] if is_label(ln)}
+            lines = [ln if not (m := re.match(r"\s+jr\s+(?:\w+,\s*)?(\w+)$", ln)) or m[1] in inside
+                     else re.sub(r"\bjr\b", "jp", ln) for ln in body[x:y]]
+            grown = size + sum(a != b for a, b in zip(lines, body[x:y]))
+            if grown > room:
+                continue
+            low += lines
+            room -= grown
+            moved += size
+            gone.add(x)
+        low += [f"low_{addr:04X}:"]
+    out = {i for x in gone for i in range(x, blocks[x][1])}
+    return [ln for i, ln in enumerate(body) if i not in out], low
+
+
+def build(stem, prompt):
+    """(the ROM at $4000, its size, what is lost in gaps, the job, {address: bytes below $4000}, their room)"""
+    job = Loader(prompt)
     body, fixed, guards, consts = shorten(*job.build(), job.consts)
     tail = ["left_out:"] + [f"{x}: equ left_out" for x in sorted(job.left)] + [f"{IND}jp stmt_error", "LOADER_END:"]
     have = {ln[:-1] for ln in body + tail if is_label(ln)}
     tail += [f"{n}: equ {v}" for n, v in sorted(consts.items()) if n not in have]
-    asm = Assembler("build/loader", tail)
+    stay = {x for x, _ in guards}
+    rooms, low, start = [], [], BASE
+    if prompt:
+        rooms = low_room([open(VARIANT % v, "rb").read() for v in VARIANTS])
+        start = rooms[0][0]
+        small = {ln[:-1] for ln in Loader().build()[0] if is_label(ln)}
+        first = {ln[:-1] for ln in body if is_label(ln)} - small
+        whole = body + [ln for a in sorted(fixed) for ln in fixed[a]]
+        sym = Assembler(stem, tail)(whole)
+        # 64: the gaps before the fixed addresses, and jumps that become longer
+        body, low = spread(whole[:len(body)], sym, sym["LOADER_END"] - END + 64, rooms, first, stay)
+    asm = Assembler(stem, tail + low)
     # A disk may check that $401C holds $90 or more (evidence/byte401c.out): bytes in front of the first routine move
     # what comes there.
-    stay = {x for x, _ in guards}
     for pad in range(1 + 0x1D - 0x10):
         lead = [f"{IND}ds {pad}, $FF"] if pad else []
-        got = place(lead + body, fixed, asm, stay)
-        if open("build/loader.rom", "rb").read()[0x1C] >= 0x90:
+        body1, sym, lost = place(lead + body, fixed, asm, stay)
+        got = open(stem + ".rom", "rb").read()
+        if got[BASE - start + 0x1C] >= 0x90:
             break
-    body, sym, lost = got
     for x, g in guards:
         v = evaluate(g, sym)
         if v is None or v:
@@ -606,21 +683,43 @@ def main():
     size = sym["LOADER_END"] - BASE
     if size > END - BASE:
         fail(f"{size} bytes, {size - (END - BASE)} too many")
-    rom = open("build/loader.rom", "rb").read()
+    below = {}
+    for addr, room in rooms:
+        n = sym[f"low_{addr:04X}"] - addr
+        if n > room:
+            fail(f"${addr:04X}: {n} bytes where {room} are free")
+        below[addr] = got[addr - start:addr - start + n]
+    rom = got[BASE - start:]
     if len(rom) != size or rom[:2] != b"AB":
         fail(f"the assembler wrote {len(rom)} bytes, not the {size} of the ROM")
-    rom = rom.ljust(END - BASE, b"\xff")
     if rom[0x1C] < 0x90:
         fail(f"$401C holds ${rom[0x1C]:02X}: a disk checks that byte and wants $90 or more (evidence/byte401c.out)")
-    open("build/loader.rom", "wb").write(rom)
-    open("build/loader-c-bios.rom", "wb").write(open(IMAGE, "rb").read()[:BASE] + rom)
-    count = collections.Counter(k for k, _ in job.done)
-    free = END - BASE - size + lost
-    print(f"loader_rom: {END - BASE - free} bytes, {free} free ({count['m']} routines of the main ROM, {count['s']} of "
-          "the sub-ROM)")
-    unused = LEFT_OUT - job.left
+    unused = job.left_out - job.left
     if unused:
-        fail("LEFT_OUT names what nothing asks for: " + " ".join(sorted(unused)))
+        fail("left out is what nothing asks for: " + " ".join(sorted(unused)))
+    return rom.ljust(END - BASE, b"\xff"), size, lost, job, below, sum(n for _, n in rooms)
+
+
+def main():
+    os.chdir(REPO)
+    prompt = sys.argv[1:] == ["--prompt"]
+    if sys.argv[1:] and not prompt:
+        fail("usage: loader_rom.py [--prompt]")
+    for need in (TOPS["m"][1], TOPS["s"][1], IMAGE, IMAGE_LST, *((VARIANT % v for v in VARIANTS) if prompt else ())):
+        if not os.path.exists(need):
+            fail(f"{need} is missing: `make machines` first")
+    stem = "build/prompt" if prompt else "build/loader"
+    rom, size, lost, job, below, room = build(stem, prompt)
+    open(stem + ".rom", "wb").write(rom)
+    for v in VARIANTS if prompt else [None]:
+        image = bytearray(open(IMAGE if v is None else VARIANT % v, "rb").read()[:BASE] + rom)
+        for addr, code in below.items():
+            image[addr:addr + len(code)] = code
+        open(f"{stem}-c-bios{v or ''}.rom", "wb").write(image)
+    count = collections.Counter(k for k, _ in job.done)
+    free, low = END - BASE - size + lost, sum(map(len, below.values()))
+    print(f"loader_rom: {END - BASE - free} bytes, {free} free" + (f"; below $4000 {low}, {room - low} free" if prompt else "") +
+          f" ({count['m']} routines of the main ROM, {count['s']} of the sub-ROM)")
     return 0
 
 
