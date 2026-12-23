@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""TABs and LFs between the words of a program: each listing is written to disk by BASIC itself (PRINT#, `~` a TAB, `^` an
+"""Listings as a text editor writes them. TABs and LFs between the words of a program: each listing is written to disk by BASIC itself (PRINT#, `~` a TAB, `^` an
 LF, `'` a quote), loaded as text and run. The CF-3300 against zerobas.
 The u rows: USING after other items of a PRINT list. The h rows: what follows PRINT#1. The b rows: a line of a
 listing with a number and only blanks.
@@ -68,17 +68,71 @@ O="OPEN'CRT:'FOR OUTPUT AS#1:"
 H={"h1":["SCREEN0","10 "+O+"PRINT#1 5","RUN"],"h2":["SCREEN0","10 "+O+"PRINT#1;5","RUN"],"h3":["SCREEN0","10 "+O+"PRINT#1 'A'","RUN"],"h4":["SCREEN0","10 "+O+"PRINT#1 USING'##';5","RUN"],"h5":["SCREEN0","10 "+O+"PRINT#1;USING'##';5","RUN"],"h6":["SCREEN0","10 "+O+"PRINT#1:PRINT#1","RUN"],"h7":["SCREEN0","10 "+O+"PRINT#1,;5","RUN"],"h8":["SCREEN0","10 "+O+"PRINT#1,,5","RUN"],
 "b0":w("10 PRINT 1","20 ","30 PRINT 3")+["LIST"],"b1":w("10 PRINT 1","20  ","30 PRINT 3")+["LIST"],"b2":w("10 PRINT 1","20~","30 PRINT 3")+["LIST"],"b3":w("10 PRINT 1","20 REM","20 ~","30 PRINT 3")+["LIST"],"b4":w("10 PRINT 1","20 REM","20    ","30 PRINT 3")+["LIST"]}
 C.update({k:[x.replace("'",Q) for x in v] for k,v in H.items()})
+# Files as editors write them: line ends, blank lines, order, long lines, numbers past 65529.
+def raw(bs,after=("LOAD\"T.BAS\"","@WAIT3","CLS","LIST","RUN")):
+    # write the exact bytes through a RANDOM-free route: PRINT#1,CHR$(n); in DATA rows; the file's own ^Z is what CLOSE adds
+    out=["10 OPEN\"T.BAS\"FOR OUTPUT AS#1","20 READ A:IF A>=0 THEN PRINT#1,CHR$(A);:GOTO 20","30 CLOSE"]
+    n=40
+    bs=list(bs)+[-1]
+    for i in range(0,len(bs),24):
+        out.append(f"{n} DATA "+",".join(map(str,bs[i:i+24]))); n+=10
+    return out+["RUN",f"@WAIT{4+len(bs)//40}","NEW",*after]
+L=lambda s:s.encode("latin1")
+F={
+"lf":raw(L("10 PRINT 1\n20 PRINT 2\n")),
+"crlf":raw(L("10 PRINT 1\r\n20 PRINT 2\r\n")),
+"cr":raw(L("10 PRINT 1\r20 PRINT 2\r")),
+"noeol":raw(L("10 PRINT 1\r\n20 PRINT 2")),
+"noeollf":raw(L("10 PRINT 1\n20 PRINT 2")),
+"blank":raw(L("10 PRINT 1\r\n\r\n20 PRINT 2\r\n")),
+"blank0":raw(L("\r\n10 PRINT 1\r\n20 PRINT 2\r\n")),
+"blanksp":raw(L("10 PRINT 1\r\n   \r\n20 PRINT 2\r\n")),
+"order":raw(L("20 PRINT 2\r\n10 PRINT 1\r\n20 PRINT 3\r\n")),
+"lower":raw(L("10 for i=1 to 2:print i;:next\r\n20 print \"Low\"\r\n")),
+"nonum":raw(L("10 PRINT 1\r\nPRINT 5\r\n20 PRINT 2\r\n")),
+"rem":raw(L("10 PRINT 1\r\n' comment\r\n20 PRINT 2\r\n")),
+"eof":raw(L("10 PRINT 1\r\n20 PRINT 2\r\n\x1a30 PRINT 3\r\n")),
+"eofmid":raw(L("10 PRINT 1\r\n20 PRINT 2\x1a")),
+"bom":raw(b"\xef\xbb\xbf10 PRINT 1\r\n20 PRINT 2\r\n"),
+"high":raw(L("10 PRINT \"\xe9\xff\"\r\n20 PRINT 2\r\n")),
+"ctl":raw(L("10 PRINT \"A\x01B\x7f\"\r\n20 PRINT 2\r\n")),
+"nul":raw(L("10 PRINT 1\x00\r\n20 PRINT 2\r\n")),
+"ff":raw(L("10 PRINT 1\r\n\x0c20 PRINT 2\r\n")),
+"lead":raw(L("  10 PRINT 1\r\n 20 PRINT 2\r\n")),
+"tight":raw(L("10PRINT1\r\n20PRINT2\r\n")),
+"dig":raw(L("10 PRINT 1\r\n20\r\n30 PRINT 3\r\n")),
+"long":raw(L("10 PRINT \""+"A"*245+"\"\r\n20 PRINT 2\r\n")),
+"long2":raw(L("10 REM "+"B"*260+"\r\n20 PRINT 2\r\n")),
+"merge":raw(L("15 PRINT 15\n5 PRINT 5\n"),("10 PRINT 10","MERGE\"T.BAS\"","@WAIT3","CLS","LIST","RUN")),
+"run":raw(L("10 PRINT 1\n20 PRINT 2\n"),("CLS","RUN\"T.BAS\"","@WAIT3")),
+"lfcr":raw(L("10 PRINT 1\n\r20 PRINT 2\n\r")),
+"crcrlf":raw(L("10 PRINT 1\r\r\n20 PRINT 2\r\r\n")),
+"big":raw(L("65529 PRINT 1\r\n65530 PRINT 2\r\n")),
+"zero":raw(L("0 PRINT 0\r\n1 PRINT 1\r\n")),
+"empty":raw(L("\r\n")),
+"input":raw(L("AB\nCD\r\nEF"),("10 OPEN\"T.BAS\"FOR INPUT AS#1","20 IF EOF(1)THEN END","30 LINE INPUT#1,A$:PRINT\"[\";:FOR I=1 TO LEN(A$):PRINT ASC(MID$(A$,I));:NEXT:PRINT\"]\":GOTO 20","CLS","RUN","@WAIT2")),
+}
+A=lambda n:"10 REM "+"A"*(n-7)
+for n in (253,254,255,256,257,300): F[f"L{n}"]=raw(L(A(n)+"\r\n20 PRINT 2\r\n"),("LOAD\"T.BAS\"","@WAIT3","A=PEEK(&H8001)+256*PEEK(&H8002)-65536:PRINT \"<\";A+32767;PEEK(A+2)"))
+F["L256q"]=raw(L(A(255)+":\r\n20 PRINT 2\r\n"),("LOAD\"T.BAS\"","@WAIT3","LIST20"))
+F["L256n"]=raw(L(A(255)+"20 PRINT 7\r\n30 PRINT 2\r\n"),("LOAD\"T.BAS\"","@WAIT3","LIST20-"))
+for t in ("6553 0 PRINT 2","6552 9 PRINT 2","6553 PRINT 2","6553:0","655 30 PRINT 2","065530 PRINT 2","0065529 PRINT 2"): F["t"+t.replace(" ","_")]=["NEW",t,"CLS","LIST"]
+for t in ("6553 0 PRINT 2","6552 9 PRINT 2","655 30 PRINT 2","065530 PRINT 2","99999","65530","65530 X"): F["f"+t.replace(" ","_")]=raw(L("10 PRINT 1\r\n"+t+"\r\n20 PRINT 3\r\n"),("LOAD\"T.BAS\"","@WAIT3","CLS","LIST"))
+C.update(F)
 def one(a):
     m,k=a
     img=omsx_repl.private_image("disk/test720.dsk",f"tb_{m}_{k}.dsk")
     t=omsx_repl.run_cases(m,[("direct",["SCREEN0","NEW",*C[k],"@WAIT2"])],batch=False,diska=img)[0] or "NONE"
-    return " ".join(t.split("color")[0].split("RUN" if k[0]=="u" or k[0]=="h" else "CLOSE")[-1].split())[-110:].replace("Ok","|").replace("ZB","|")
+    t = " ".join(t.split("color")[0].split("RUN" if k[0]=="u" or k[0]=="h" else "NEW" if k in F else "CLOSE")[-1].split())
+    if k[0] == "L" or k.startswith("long"):
+        t = t.replace(" ", "")                 # the two screens wrap a long line at different columns
+    return t[-110:].replace("Ok","|").replace("ZB","|")
 J=[(m,k) for k in C for m in M]
 with T(8) as p: R=dict(zip(J,p.map(one,J)))
 bad = 0
 for k in C:
     a, b = (R[m, k] for m in M)
     bad += a != b
-    print(f"{k:7s} {'same' if a == b else 'DIFF'} [{a}]" + ("" if a == b else f"\n{'':13s}[{b}]"))
+    print(f"{k:17s} {'same' if a == b else 'DIFF'} [{a}]" + ("" if a == b else f"\n{'':23s}[{b}]"))
 print(f"tabs: {len(C)} rows, {bad} differ")
 raise SystemExit(bad > 0)

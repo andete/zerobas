@@ -77,15 +77,13 @@ dl_store:
                 call    parse_lineno        ; HL -> first digit; BC = number, HL at the
                                             ; body (parse_lineno eats the one separator
                                             ; blank itself, so no skip_spaces here)
-                ; A line number past 65529 is refused (as both references): `Syntax error`, nothing stored,
-                ; ERR reads 2 (65529 is accepted). Unguarded, `99999 REM` would wrap to
-                ; line 34463 silently.
-                ld      a,b
-                cp      high (LINENO_CEIL+1)
-                jr      c,dl_lnok
-                ld      a,c
-                cp      low (LINENO_CEIL+1)
-                jr      c,dl_lnok
+                ; A typed line number past 65529 is refused (as both references): `Syntax error`,
+                ; nothing stored, ERR reads 2. parse_lineno stops in front of the digit that would
+                ; pass it, so a digit is left at HL then and only then.
+                ld      a,(hl)
+                sub     '0'
+                cp      10
+                jr      nc,dl_lnok
                 ld      a,2                 ; ERR 2
                 call    set_errflg
                 ld      hl,err_syntax       ; low-region string pool (arrays.asm)
@@ -94,6 +92,8 @@ dl_store:
                                             ; the error happens at line ENTRY, and
                                             ; raise_error's trap arm would jump INTO a
                                             ; finished program on a mistyped line.
+dl_file:                                    ; a line of a text file, HL on its number: what is left
+                call    parse_lineno        ; of a number past 65529 begins the body
 dl_lnok:
                 push    bc                  ; guard line number across tokenise
                 ; Publish the variable-region ceiling for the lineedit tenant, which

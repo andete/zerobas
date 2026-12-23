@@ -50,7 +50,7 @@ p0_gb_illegal equ 044ABH   ; main's gb_illegal
 p0_eval_addr equ 06504H   ; main's eval_addr
 p0_ztrap_entry equ 05B6BH   ; main's ztrap_entry
 p0_skip_comma equ 04147H   ; main's skip_comma
-p0_ex_key_stmt equ 07156H   ; main's ex_key_stmt
+p0_ex_key_stmt equ 07161H   ; main's ex_key_stmt
 p0_stmt_error equ 04284H   ; main's stmt_error
 p0_raise_error equ 04293H   ; main's raise_error
 p0_pdf_badname equ 02BB4H   ; main's pdf_badname
@@ -60,7 +60,7 @@ p0_dpl_direct equ 06839H   ; main's dpl_direct
 p0_loc_missing equ 061B6H   ; main's loc_missing
 p0_maxf_set equ 03F91H   ; main's maxf_set
 p0_clr_wipe equ 05366H   ; main's clr_wipe
-p0_end_line_end equ 07038H   ; main's end_line_end
+p0_end_line_end equ 07043H   ; main's end_line_end
 p0_disk_error equ 07444H   ; main's disk_error
 p0_load_error equ 066E0H   ; main's load_error
 p0_dev_lpt equ 07395H   ; main's dev_lpt
@@ -99,7 +99,7 @@ p0_ms_fname equ 06CB1H   ; main's ms_fname
 p0_ms_fname_merg equ 06CA9H   ; main's ms_fname_merg
 p0_ms_fname_save equ 06CACH   ; main's ms_fname_save
 p0_ms_bload equ 051CBH   ; main's ms_bload
-p0_dsk_ascii_drive equ 0701DH   ; main's dsk_ascii_drive
+p0_dsk_ascii_drive equ 07028H   ; main's dsk_ascii_drive
 p0_run_prog_top equ 0671EH   ; main's run_prog_top
 p0_disk_prog_load equ 0681AH   ; main's disk_prog_load
 p0_sv_tenant equ 0692BH   ; main's sv_tenant

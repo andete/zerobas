@@ -43,6 +43,14 @@ The file name is a string expression (`LOAD A$` works) and may carry a device:
   `Syntax error` (2), including `,S`, which belongs to [`BLOAD`](BLOAD.md).
 - **A truncated tokenised file is not an error.** The CF-3300 loads what is
   there and stops, silently, at every point the file can be cut.
+- **A listing from a text editor** loads when each line ends in CR or CR LF. TABs between the words are fine, and
+  so are blank lines, lines out of order, small letters and a last line with no end. What does not work is the same
+  on the CF-3300: LF alone does not end a line, so a Unix file becomes one long line; a byte order mark in front of
+  the first number is `Direct statement in file`.
+- **A line in a file has at most 255 characters**, one more than a typed line. The 256th begins the next line, so a
+  longer line usually ends in `Direct statement in file`. A line number past 65529 is cut before the digit that
+  would pass it: `65530 PRINT` is line 6553 with `0 PRINT` in it.
+  Evidence: [`tabs.out`](../../evidence/tabs.out).
 - **On cassette**, the tape is searched by name; a bare `LOAD "CAS:"` takes the
   next program. Only ASCII programs count: a tokenised program or a binary
   file of the same name is stepped over without a message. The search prints

@@ -792,7 +792,8 @@ MIDS_DEST       equ     WSTX    ; MID$ statement: the target descriptor's addres
 INP_CURSOR      equ     $F956    ; console INPUT LINEBUF read pointer (2 B)
 ; --- The line buffers (D-LINEMAX, docs/spec-basic-linemax.md) ---------------
 ; LINEBUF is the reference's own BUF ($F55E, 258 B), where a typed line is read: up to 254 characters plus the 0 end
-; at $F65C. A longer line has its tail dropped and is stored, with no error (as the VG-8020). The readers compare
+; at $F65C. A longer line has its tail dropped and is stored, with no error (as the VG-8020). A
+; line of a text file may have 255 (basic/files.asm ascii_read_lines). The readers compare
 ; only the low byte of the cap, for equality, and console INPUT's cursor is a 16-bit pointer, so no page alignment
 ; is needed. (docs/linemax-vg8020-characterization.md §1)
 ; WSTX is BUF's last two bytes ($F65E-$F65F): a cell held across ONE statement's own evaluation lives here (MID$'s /
@@ -807,8 +808,8 @@ LINEMAX         equ     255     ; 254 chars + the 0 terminator (the reference's 
 ; Evidence: docs/lnblank-msx1-characterization.md §4.
 LINENO_CEIL     equ     65529
 ; The same ceiling bounds a line-number reference inside a statement, with a different response: a leading number
-; past it is refused, a reference past it is split (the digit that would overflow starts a fresh $0E). bl_acc tests
-; the accumulator before taking a digit, so the bound is the largest value that may still take one:
+; past it is refused when typed (in a text file its last digits begin the line's body), a reference past it is split
+; (the digit that would overflow starts a fresh $0E). bl_acc and pln_scan test the accumulator before taking a digit, so the bound is the largest value that may still take one:
 ;   v*10 + d > LINENO_CEIL  <=>  v >= (LINENO_CEIL/10)+1   for d <= 9
 ; = 6553. `GOTO 65529` is one reference; `GOTO 65530` is 6553 then 0.
 ; Evidence: docs/spec-basic-lnref.md §2; docs/lnref-msx1-characterization.md §2 (measured on both references).

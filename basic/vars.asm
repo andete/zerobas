@@ -723,7 +723,7 @@ parse_lineno:
                 call    sc_inl1             ; reduced build w/o sub-ROM (never on
                 db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_PARSELN)
                                             ; the merged machine, which always ships it)
-                ld      bc,(PLN_NUM)        ; the parsed number ($FFFF if it saturated)
+                ld      bc,(PLN_NUM)        ; the parsed number
                 ld      hl,(PLN_PTR)        ; LINEBUF pointer at the body
                 ret
 

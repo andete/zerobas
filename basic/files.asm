@@ -1472,15 +1472,21 @@ arl_charloop:
                 jr      z,arl_endline       ; CR -> end of this line
                 ld      c,a                 ; C = the data char (survives the bounds math)
                 ld      hl,(MRG_PTR)
-                ld      a,l                 ; bounds: keep the last LINEBUF byte for the 0
-                cp      (LINEBUF+LINEMAX-1) & $FF  ; the cap's LOW byte: unique in LINEBUF's
-                jr      z,arl_charloop      ;  255 B, so EQUALITY is exact; line full ->
-                                            ;  drop extra chars. (An order test would need
-                                            ;  a page-aligned LINEBUF.)
+                ld      a,l                 ; a line of a file is at most 255 characters, one more
+                cp      (LINEBUF+LINEMAX) & $FF  ; than a typed one. The low byte is unique in the
+                jr      z,arl_full          ;  256 B, so EQUALITY is exact
+arl_put:
                 ld      (hl),c
                 inc     hl
                 ld      (MRG_PTR),hl
                 jr      arl_charloop
+arl_full:                                   ; the 256th character begins the next line, as on the
+                push    bc                  ; CF-3300: without a number there it is `Direct
+                call    mrg_storeline       ; statement in file`
+                pop     bc
+                ret     c
+                ld      hl,LINEBUF
+                jr      arl_put
 arl_endline:
                 call    mrg_storeline       ; tokenise + store this line
                 ret     c                   ; non-numbered line -> CF set (caller errors)
@@ -1533,7 +1539,7 @@ diskslot_test:
     ENDIF
 
 ; mrg_storeline -- 0-terminate LINEBUF at MRG_PTR and, if it is a numbered (or blank)
-; line, hand it to dispatch_line (same tokenise + store_line path as a typed line).
+; line, store it as a typed line is stored.
 ;   out: CF set = a non-blank, non-numbered line (error); CF clear = stored/skipped.
 mrg_storeline:
                 ld      hl,(MRG_PTR)
@@ -1545,7 +1551,7 @@ mrg_storeline:
                 jr      c,msl_err
                 cp      '9'+1
                 jr      nc,msl_err          ; not a digit -> not a numbered line
-                call    dispatch_line       ; numbered -> crunch + store (insert/replace)
+                call    dl_file             ; numbered -> crunch + store (insert/replace)
 msl_ok:
                 or      a                   ; CF clear = ok
                 ret

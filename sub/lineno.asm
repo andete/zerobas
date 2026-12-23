@@ -17,7 +17,7 @@
 ; parseln_tenant -- the marshalling shell. IN: HL -> the first digit (passed
 ; through subrom_call/CALSLT). OUT: PLN_NUM = the line number, PLN_PTR = HL at the
 ; body. Nothing rides in registers: CALSLT owns them on the way out. Cannot fail;
-; dl_store's ceiling check judges the value, not this routine.
+; dl_store refuses a typed number with a digit left behind it.
 ; Evidence: tools/carve_scout.py.
 parseln_tenant:
                 call    pln_scan
@@ -26,7 +26,7 @@ parseln_tenant:
                 ret
 
 ; --- pln_scan: ASCII decimal at (HL) -> BC, HL advanced past the number -------
-; Accumulates BC = BC*10 + digit (16-bit; overflow saturates, see pl_sat).
+; It stops in front of a digit that would take the number past 65529.
 ; Clobbers A, HL.
 ;
 ; A blank inside the number is transparent (docs/spec-basic-lnblank.md):
@@ -51,36 +51,26 @@ pl_lp:
                 sub     '0'
                 cp      10
                 jr      nc,pl_blank         ; not a digit (A = the byte - '0')
-                push    hl                  ; BC = BC*10 + A
-                ld      h,b
+                push    hl
+                ld      hl,-LINENO_ACC_STOP
+                add     hl,bc
+                jr      c,pl_stop           ; one more digit would pass 65529: the number ends here
+                ld      h,b                 ; BC = BC*10 + A, never past 65529
                 ld      l,c
-                add     hl,hl               ; 2*acc
-                jr      c,pl_sat
-                add     hl,hl               ; 4*acc
-                jr      c,pl_sat
-                add     hl,bc               ; 5*acc
-                jr      c,pl_sat
-                add     hl,hl               ; 10*acc
-                jr      c,pl_sat
+                add     hl,hl
+                add     hl,hl
+                add     hl,bc
+                add     hl,hl
                 ld      c,a
                 ld      b,0
-                add     hl,bc               ; + digit
-                jr      c,pl_sat
+                add     hl,bc
                 ld      b,h
                 ld      c,l
                 pop     hl
                 inc     hl
                 jr      pl_lp
-pl_sat:
-                ; A carry out of the BC*10+digit chain means the number passed 65535.
-                ; The ceiling check in dl_store cannot see a wrapped accumulator
-                ; (`99999` wraps to 34463, under the ceiling), so overflow is caught
-                ; here and saturates to $FFFF, which that check rejects.
-                ;
-                ; The remaining digits are not consumed: the caller refuses the line
-                ; and never reads HL again. The `pop` balances the push above.
-                pop     hl
-                ld      bc,$FFFF
+pl_stop:
+                pop     hl                  ; on that digit
                 ret
 pl_blank:
                 ; Not a digit. Only a blank can continue the number; anything else
