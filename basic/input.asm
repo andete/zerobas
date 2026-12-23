@@ -336,7 +336,9 @@ lgb_eof:
 ;      (4/8) with the value in FAC. CF set = ?Redo. Clobbers A,BC,DE,HL,IX.
 ; Evidence: evidence/inpnum_run.out, evidence/inpnum_run2.out.
 inp_num:
-                call    inp_val             ; A = ERR, HL = the end, DE = the int,
+                ld      a,SHOP_VALSCR
+inp_num_op:                                 ; A = the op: READ's own finds the field itself
+                call    sh_go               ; A = ERR, HL = the end, DE = the int,
                 scf                         ; C = the type (0 = the int; 4/8 = FAC)
                 ret     nz                  ; a refused literal (`&`, `1E99`) -> ?Redo,
                                             ; A = VAL's code (READ's exr_nan reads it)

@@ -3810,8 +3810,8 @@ evidence/letnew_probe.py	3f3ff9565ee1				n/a
 evidence/letnew_run.out	3f3ff9565ee1	evidence/letnew_probe.py			inferred	cite:basic/interp.asm
 evidence/lineptr2_probe.out	2d8ff6cd421f	evidence/lineptr2_probe.py		Philips_VG_8020	stated	file
 evidence/lineptr2_probe.py	2d8ff6cd421f				n/a	
-evidence/lineptr3_probe.out		evidence/lineptr3_probe.py	National_CF-3300	National_CF-3300	stated	file
-evidence/lineptr3_probe.py					n/a	
+evidence/lineptr3_probe.out	92b32f15df69	evidence/lineptr3_probe.py	National_CF-3300	National_CF-3300	stated	file
+evidence/lineptr3_probe.py	92b32f15df69				n/a	
 evidence/lineptr_probe.out	fa4a28d9c84d	evidence/lineptr_probe.py		Philips_VG_8020	stated	file
 evidence/lineptr_probe.py	fa4a28d9c84d				n/a	
 evidence/linkscan.py	69ba3e3c4c28				n/a	
@@ -4383,10 +4383,12 @@ evidence/readfix_datareset.out	c09d30253e2e				unknown
 evidence/readflt_after.out	9c318d7099b9				unknown	
 evidence/readflt_knives.py	9c318d7099b9				n/a	
 evidence/readflt_run.out	7d1e86fbcc71				unknown	
+evidence/readnum_probe.out		evidence/readnum_probe.py		Philips_VG_8020	stated	file
+evidence/readnum_probe.py					n/a	
 evidence/readonlyinputs_inventory.md	4f548284b0a6				n/a	
 evidence/readref_knives.py	81625211392d				n/a	
-evidence/readspeed_probe.py					n/a	
-evidence/readspeed_run.out		evidence/readspeed_probe.py		Philips_VG_8020	stated	file
+evidence/readspeed_probe.py	92b32f15df69				n/a	
+evidence/readspeed_run.out	92b32f15df69	evidence/readspeed_probe.py		Philips_VG_8020	stated	file
 evidence/readtab_probe.py	6e6e1323afe3				n/a	
 evidence/rearmsens_probe.py	f5d2e2a373f0				n/a	
 evidence/recbig_gate_wide.out	9bc945dab8a0				unknown	

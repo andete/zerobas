@@ -33,7 +33,7 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 30 declared addresses in this project's own workspace `$E000..$F37F` (29 with a machine-readable width), plus **451** in the MSX standard work area at or above `$F380`.
+* **basic** — 30 declared addresses in this project's own workspace `$E000..$F37F` (29 with a machine-readable width), plus **450** in the MSX standard work area at or above `$F380`.
 * **disk** — 118 declared addresses in this project's own workspace `$E000..$F37F` (113 with a machine-readable width), plus **96** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
@@ -376,7 +376,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$F6A6` | 1 B | `basic` | `FCH_RDMODE` | current read: 0=INPUT# (stop at ','/CR), 1=LINE (1) |  |
 | `$F6A6` | 1 B | `disk` | `FCH_RDMODE` | current read: 0=INPUT# (stop at ','/CR), 1=LINE (1) |  |
 | `$F6A7` | 2 B | `basic` | `BL_PTR` | 2 B: main -> tenant, the token cursor after BLOAD (the reference's TEMP) |  |
-| `$F6A9` | 1 B | `basic` | `RDV_MODE` | $F6A9: main -> tenant MODE (1 B): |  |
 | `$F6AA` | 1 B | `basic` | `AUTFLG` | the standard AUTO-mode flag: with it set INLIN reads the line from column 1 (zerobas's BASIC never sets it) (1) |  |
 | `$F6AB` | 2 B | `basic` | `AU_NUM/RN_NEW` | AUTO: the line number being prompted (2) |  |
 | `$F6AD` | 2 B | `basic` | `AU_INC/RN_INC` | AUTO: the increment (2) |  |

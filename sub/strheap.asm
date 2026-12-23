@@ -77,7 +77,7 @@ she_dispatch:
                 ld      h,(hl)
                 ld      l,a
                 ; HL = she_table[op]
-                ; z80flow: table she_table 9
+                ; z80flow: table she_table 10
                 jp      (hl)
 she_table:
                 dw      she_gc              ; SHOP_GC
@@ -86,6 +86,7 @@ she_table:
                 dw      she_instr_op        ; SHOP_INSTR
                 dw      sh_val_parse        ; SHOP_VAL
                 dw      sh_free_gap         ; SHOP_FRE
+                dw      sh_read_num         ; SHOP_READNUM
     IF CLEARPOOL
                 dw      sh_ctl_reset        ; SHOP_CTL
                 dw      sh_free_vars        ; SHOP_FREVAR
@@ -1164,6 +1165,23 @@ sh_val_scr:
                 inc     hl                  ; HL = its first byte
                 jr      svp_body
 
+; --- sh_read_num: SHOP_READNUM -- the next DATA item, as a number --------------------
+; READ's numeric targets: read_one_value finds the item, and the parse reads it where it stands in the
+; program. ERR 4 = out of data. The scan can be long, so interrupts are on meanwhile, as in
+; sub/readdata.asm.
+sh_read_num:
+                ei
+                call    read_one_value
+                di
+                ld      (RDV_VAL),de        ; the item, for a refusal (exr_nan)
+                dec     a
+                ld      a,4
+                jp      nz,she_seterr_ret
+                ex      de,hl
+                ld      a,(STRSCR)
+                ld      b,a
+                jr      svp_body
+
 sh_val_parse:
                 ld      hl,(STRPTR)
                 ld      b,(hl)              ; B = byte count
@@ -1253,6 +1271,38 @@ svp_flt:
                 ld      a,b
                 or      a
                 jp      z,svp_done          ; a bare sign, or nothing left -> 0
+                ; Up to four digits and nothing else is a whole number as it stands.
+                cp      5
+                jr      nc,svp_long
+                push    hl
+                push    bc
+                ld      de,0
+svp_dig:
+                ld      a,(hl)
+                sub     '0'
+                cp      10
+                jr      nc,svp_nodig
+                inc     hl
+                push    hl
+                ld      h,d
+                ld      l,e
+                add     hl,hl
+                add     hl,hl
+                add     hl,de
+                add     hl,hl               ; x 10
+                ld      e,a
+                ld      d,0
+                add     hl,de
+                ex      de,hl
+                pop     hl
+                djnz    svp_dig
+                pop     bc                  ; C bit0 = the sign
+                pop     hl
+                jr      svp_fin             ; DE = the number; its end is the field's
+svp_nodig:
+                pop     bc
+                pop     hl
+svp_long:
                 xor     a
                 ld      (TKOVF),a           ; the reject flag is ours to read: only
                                             ; `tokenise` clears it, and VAL does

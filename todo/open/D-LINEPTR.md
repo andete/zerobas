@@ -16,4 +16,4 @@
         `tok_skip`, LIST). Left: write the address when a jump is taken, use it without a search, and turn all back in front of
         each change of the program.
       SAVE ([`lineptr3_probe.out`](../../evidence/lineptr3_probe.out), CF-3300): turns all back first, so a file holds numbers. $F6A9 (PTRFLG) is
-        $0D while the program holds addresses, else 0. Ours keeps RDV_MODE there; where that goes is Joost's (asked 2026-12-23).
+        $0D while the program holds addresses, else 0. That byte is free here since D-READNUM; using it waits for Joost's yes (asked 2026-12-23).

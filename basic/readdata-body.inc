@@ -12,11 +12,10 @@
 ; Clean-room: this is our own code, relocated verbatim. No disassembly.
 
 ; --- read_one_value: fetch the next DATA item -------------------------------
-; in:  (RDV_MODE) 0 = NUMERIC, 1 = STRING; see docs/spec-basic-readvar.md.
-; out: A = status -- 0 = out of data, 1 = an item was read: STRSCR = [len][bytes]
-;      in both modes (ex_read parses a numeric one), DE = its first byte in the
-;      program text, the DATA cursor advanced to the following item. "Not a
-;      number" is ex_read's to decide.
+; in:  (VARTYPE) = the target's type; see docs/spec-basic-readvar.md.
+; out: A = status -- 0 = out of data, 1 = an item was found: DE = its first byte in
+;      the program text, STRSCR[0] = its length, the DATA cursor advanced to the
+;      following item. "Not a number" is ex_read's to decide.
 ; Clobbers A, BC, DE, HL.
 ;
 ; The status is a byte rather than a carry flag because a CF/DE pair cannot carry
@@ -65,16 +64,14 @@ rov_at:
                 ld      hl,(DATALINE)
                 ld      (RDV_LINE),hl
                 ld      hl,(DATAPTR)
-                ; A numeric item is captured as text too and ex_read parses it with
-                ; VAL's parser (inp_num), so `DATA 1.5`, `2E3`, `-.25` and `40000`
-                ; read as on the VG-8020. rov_str sends a NUMERIC item to the
+                ; A numeric item is found the same way and VAL's parser reads it where it
+                ; stands (sub/strheap.asm sh_read_num), so `DATA 1.5`, `2E3`, `-.25` and
+                ; `40000` read as on the VG-8020. rov_str sends a NUMERIC item to the
                 ; unquoted loop even when it opens with '"': the quote is content
                 ; there, so `DATA "5"` reaches the parser with its quote and is
                 ; refused there, as on the reference.
-; --- rov_str: the item's raw ASCII span -> STRSCR ([len][bytes]) ------------
-; in: HL at the item start (DATAPTR). out: HL at the item's terminator, joining
-; the numeric path's own comma / data_seek tail. STRSCR is page-3 RAM, so a page-0
-; tenant may fill it; wrapping it as a descriptor may not happen here (RDV_MODE).
+; --- rov_str: the item's raw ASCII span: where it starts and how long it is ---
+; in: HL at the item start (DATAPTR). Nothing is copied.
 ;
 ; The lexing rule is measured and not symmetric (spec §6.1, both references): skip
 ; leading spaces, then take bytes verbatim to the next comma or the end of the
@@ -88,13 +85,12 @@ rov_at:
 ; Evidence: evidence/readflt_run.out.
 rov_str:
                 call    skip_spaces         ; leading spaces are not part of the item
-                ld      de,STRSCR+1         ; DE -> the byte buffer
                 ld      b,0                 ; B = length so far
                 cp      '"'
                 jr      nz,rovs_unq
-                ld      a,(RDV_MODE)        ; a '"' opens a quoted item only for a
-                or      a                   ; STRING target (RDV_MODE != 0)
-                jr      z,rovs_unq
+                ld      a,(VARTYPE)         ; a '"' opens a quoted item only for a
+                cp      DEFTBL_STR          ; string target
+                jr      nz,rovs_unq
                 inc     hl                  ; past the opening quote
                 push    hl                  ; the item's first byte
 rovs_qlp:
@@ -104,8 +100,7 @@ rovs_qlp:
                 inc     hl
                 cp      '"'
                 jr      z,rovs_done         ; the closing quote ends it, and is eaten
-                ld      c,a
-                call    rovs_put
+                inc     b
                 jr      rovs_qlp
 rovs_unq:
                 push    hl                  ; the item's first byte
@@ -120,13 +115,12 @@ rovs_lp:
                                             ; above must not have this arm: a ':'
                                             ; inside quotes is content.
                 inc     hl
-                ld      c,a
-                call    rovs_put
+                inc     b
                 jr      rovs_lp
 rovs_done:
                 ld      a,b
-                ld      (STRSCR),a          ; STRSCR = [len][bytes]; the start pushed
-                                            ; above is the value the tail pops
+                ld      (STRSCR),a          ; the length; the start pushed above is the
+                                            ; value the tail pops
                 call    skip_spaces
                 cp      ','
                 jr      z,rov_comma
@@ -145,16 +139,6 @@ rov_st:
                 pop     de                  ; DE = value
                 ld      a,1
                 ret                         ; A = 1: an item was read
-rovs_put:
-                ld      a,b                 ; C = the byte. STRSCR holds STRMAX bytes;
-                cp      STRMAX              ; a DATA item cannot reach that (LINEMAX is
-                ret     nc                  ; 255 and crunching only shrinks), so this
-                ld      a,c                 ; is a structural bound, not a live clamp
-                ld      (de),a
-                inc     de
-                inc     b
-                ret
-
 ; --- data_seek: scan forward for the next DATA statement --------------------
 ; in:  HL = a token position; DATALINE = link-field of the line containing it.
 ; out: CF set -> DATAPTR = first ASCII item after the next DATA token (DATALINE

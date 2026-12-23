@@ -1316,15 +1316,13 @@ err_stack       equ     err_mem             ; shares sl_oom's "out of memory" te
 ; input.asm; this differs only in reading its value from a DATA item instead of a
 ; console field.
 ;
-; var_str_type already returns the item mode: 1 for a string target and 0 for a
-; numeric one, which is RDV_MODE's encoding, so the branch is stored once and re-read
-; after the DATA read.
+; The target's type decides: a number is found and parsed in one sub-ROM call, a string is taken by reference.
 ex_read:
                 inc     hl                  ; past the READ token
 exr_lp:
                 call    rl_vst              ; READ needs a variable, then
                                             ; var_str_type: A = 1 iff the name carries a '$' (or its
-                ld      (RDV_MODE),a        ; DEFtbl default is a string) = the DATA-item read mode
+                                            ; DEFtbl default is a string)
                 call    tgt_parse      ; BC = key, HL past the whole
                                             ; reference, (TGT_ADDR) = element address or
                                             ; 0; (VARTYPE) = the resolved type.
@@ -1335,19 +1333,20 @@ exr_lp:
                 push    hl                  ; [exec cursor], guarded across
                                             ; the read and the store
                 push    bc                  ; [exec cursor, key]
-                call    read_one_value      ; A = status; STRSCR = the item; DE = its
-                                            ; first byte (tgt_store_ref's input)
-                dec     a
-                jr      nz,exr_bad          ; 0 -> out of data
-                ld      a,(RDV_MODE)
-                or      a
-                jr      nz,exr_str
-                call    inp_num             ; VAL's parse of the item (`1.5`, `2E3`, `&H10`, 40000)
-                pop     bc                  ; the key (inp_num clobbers BC)
+                ld      a,(VARTYPE)
+                cp      DEFTBL_STR
+                jr      z,exr_str
+                ld      a,SHOP_READNUM
+                call    inp_num_op          ; VAL's parse of the item (`1.5`, `2E3`, `&H10`, 40000)
+                pop     bc                  ; the key (inp_num_op clobbers BC)
                 jr      c,exr_nan           ; CF: not a number (only blanks may follow)
                 call    inp_store           ; int16 or float -> the target (scalar or element), coerced
                 jr      exr_chk             ; (`99999` into A% raised Overflow in inp_store)
 exr_str:
+                call    read_one_value      ; A = status; STRSCR[0] = the length; DE = the
+                                            ; first byte (tgt_store_ref's inputs)
+                dec     a
+                jr      nz,exr_bad          ; 0 -> out of data
                 pop     bc                  ; the key
                 call    tgt_store_ref       ; var$[key] = the DATA item's bytes
                                             ; or the resolved element (op=3 COPY_STR)
@@ -1357,7 +1356,9 @@ exr_chk:
                 jp      nz,exec_stmt        ; READ statement done
                 jr      ex_read             ; a comma: ex_read's own `inc hl` steps
                                             ; past it, then the next variable
-exr_nan:                                    ; the item is not a number
+exr_nan:                                    ; the item is not a number, or there is none
+                cp      4
+                jr      z,exr_bad
                 cp      6                   ; Overflow (`1E99`) is raised as it is
                                             ; (the flags ride over the loads and stores below)
                 ld      hl,(RDV_VAL)        ; leave the item unread, as the VG-8020:
@@ -1438,9 +1439,8 @@ ers_find:
 ; resident stub
 ; CALSLTs the tenant, then rebuilds the (A, DE) contract from the RDV_ST/RDV_VAL
 ; cells, since registers cannot ride back through subrom_call.
-; in:  (RDV_MODE) 0 = numeric / 1 = string (the caller sets it).
-; out: A = 0 out of data / 1 item read / 2 the item is not a number;
-;      DE = the value in numeric mode, STRSCR = [len][bytes] in string mode.
+; in:  (VARTYPE) = the target's type.
+; out: A = 0 out of data / 1 item read, DE = its first byte, STRSCR[0] = its length.
 ; read_one_value's body sits in basic/files.asm (beside fch_select). Its `ld a,0`,
 ; not `xor a`, keeps subrom_call's CF: no tenant -> out of data.
 

@@ -1291,7 +1291,7 @@ DEFT_STATUS     equ     DISKOP_STATUS   ; tenant -> main: 0 ok / 1 = stmt_error
 RDV_VAL         equ     DEFT_PTR + 2    ; $F778: the value read (int16 LE) (2)
 RDV_ST          equ     RDV_VAL + 2     ; $F77A: tenant -> main STATUS (1): (1 B)
                                         ;   0 = out of data      (ERR 4)
-                                        ;   1 = an item was read (RDV_VAL / STRSCR)
+                                        ;   1 = an item was read (RDV_VAL, STRSCR[0])
                                         ;   2 = the item is not a NUMBER (ERR 2) --
                                         ;       c.strnum, numeric mode only
 RDV_LINE        equ     DEFT_PTR        ; $F776: the link field of the line
@@ -1299,15 +1299,6 @@ RDV_LINE        equ     DEFT_PTR        ; $F776: the link field of the line
                                         ; DEFT_PTR: a READ and a DEF-type statement
                                         ; are never in flight together, and READ
                                         ; never touches DEFT_PTR.
-RDV_MODE        equ     $F6A9           ; $F6A9: main -> tenant MODE (1 B):
-                                        ;   0 = numeric, data_parse_int -> RDV_VAL
-                                        ;   1 = string, the item's RAW ASCII span ->
-                                        ;       STRSCR ([len][bytes]); RDV_VAL undefined
-                                        ; A page-0 tenant cannot wrap it: strscr_desc is
-                                        ; in the main low region, switched out while the
-                                        ; sub-ROM's page 0 is in. The tenant fills
-                                        ; STRSCR; ex_read wraps + stores main-side, as
-                                        ; ex_input does.
 ; --- D-ARYLV: the resolved lvalue TARGET of a READ / INPUT / LINE INPUT -------
 ; docs/spec-basic-arylv.md §4.3. tgt_parse (basic/vars.asm) writes it; the two
 ; tgt_store_* helpers read it to pick their destination:
@@ -2818,9 +2809,10 @@ SHOP_VALSCR     equ     2       ; VAL's parse of the STRSCR field
 SHOP_INSTR      equ     3       ; INSTR's search
 SHOP_VAL        equ     4       ; VAL's parse of a string
 SHOP_FRE        equ     5       ; FRE(""): collect, then the free string space
-SHOP_CTL        equ     6       ; derive the control pool and STKTOP
-SHOP_FREVAR     equ     7       ; FRE(0)
-SHOP_CHAN       equ     8       ; a file channel's block
+SHOP_READNUM    equ     6       ; the next DATA item, as a number
+SHOP_CTL        equ     7       ; derive the control pool and STKTOP
+SHOP_FREVAR     equ     8       ; FRE(0)
+SHOP_CHAN       equ     9       ; a file channel's block
 SUBROM_IDX_STRHEAP   equ 5      ; the string-heap engine (sub/strheap.asm strheap_engine), a pure-RAM leaf.
                                 ; Main-ROM stubs: basic/str-engine.asm `call_strheap` + one SH_* wrapper per op.
                                 ; Op 0 (ALLOC) is not issued by main.

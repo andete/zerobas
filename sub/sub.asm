@@ -167,9 +167,7 @@ sub_p0_table:
                 jp      readdata_tenant         ; index 10 (SUBROM_IDX_READVAL): the READ/DATA
                                                 ;   value engine (sub/readdata.asm). Result
                                                 ;   rides back in RDV_ST/RDV_VAL (registers
-                                                ;   cannot); RDV_MODE is the INPUT cell
-                                                ;   (numeric int16 / raw span -> STRSCR);
-                                                ;   RDV_ST 2 = not a number
+                                                ;   cannot)
                                                 ;   (docs/spec-eviction-g7-space.md,
                                                 ;   docs/spec-basic-readvar.md).
                 ret                             ; index 11: retired (was BEEP's body, now in

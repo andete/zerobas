@@ -12,10 +12,8 @@
 ;
 ; The body is basic/readdata-body.inc. Registers cannot ride back through
 ; subrom_call, so the tenant lands (A, DE) in RDV_ST/RDV_VAL and the resident stub
-; rebuilds them. RDV_MODE is an INPUT cell and the CF is a three-valued status;
-; the string arm fills STRSCR (page-3 RAM, reachable from page 0) and ex_read wraps
-; it main-side, because strscr_desc is in the main LOW region and is switched OUT
-; while this tenant runs (docs/spec-basic-readvar.md §4.1).
+; rebuilds them. This entry serves a string target, which takes the item by reference; a number goes through
+; sub/strheap.asm sh_read_num, which calls read_one_value itself (docs/spec-basic-readvar.md).
 ;
 ; skip_spaces, upcase and tok_skip are duplicated sub-locally below (the page-0
 ; tokeniser's own `upcase` is reused instead; the resident tok_skip and
@@ -29,7 +27,7 @@ readdata_tenant:
                                             ; frames and keys. An IRQ takes the $0038
                                             ; trampoline, and nothing the ISR runs
                                             ; touches program text or RDV_*
-                call    read_one_value      ; A = status, DE = value (numeric mode)
+                call    read_one_value      ; A = status, DE = the item
                 ld      (RDV_VAL),de
                 ld      (RDV_ST),a
                 di                          ; the trampoline contract: DI before ret

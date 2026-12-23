@@ -232,7 +232,7 @@ vst_yes:
 ; out: BC = the key (a scalar target's store argument);
 ;      HL = cursor past the whole reference (past `)` for an array; on the scalar
 ;           path, past any trailing spaces too);
-;      (TGT_ADDR) = the element address, or 0 for a scalar.
+;      (TGT_ADDR) = the element address, or 0 for a scalar; (VARTYPE) = the target's type.
 ; Clobbers A,BC,DE,HL (DE is not preserved; no caller has DE live across this call).
 ; Callers: NEXT, READ, console INPUT (numeric and string), LINE INPUT, MID$()=,
 ; INPUT #n, and FIELD..AS and LSET/RSET through tgt_parse. A rule changed here
@@ -256,6 +256,8 @@ tgt_parse:
                 jr      tp_set
 tp_ary:
                 call    ary_op0_vt          ; makes the array on its first use
+                ld      a,(ARY_TYPE)        ; the subscript left its own type in VARTYPE
+                ld      (VARTYPE),a         ; (the loads keep Z)
 tp_set:
                 ld      (TGT_ADDR),de       ; (LD (nn),rr touches no flag, so the Z
                 ret                         ; from either path survives to the caller)
@@ -270,17 +272,8 @@ tgt_store_fac:                              ; FAC + FACTYP already set (INPUT's 
                 ld      hl,(TGT_ADDR)
                 ld      a,h
                 or      l
-                jr      nz,tsn_ary
                 ld      a,(VARTYPE)
-                jp      var_store_fac       ; scalar: var[key] := DE, coerced
-tsn_ary:
-                ld      a,(ARY_TYPE)        ; not (VARTYPE): resolving A%(I)
-                                            ; evaluates the subscript, which re-runs
-                                            ; var_name_key for I and overwrites (VARTYPE)
-                                            ; with I's type. ary_parse_call latches the
-                                            ; target's own type in ARY_TYPE. For an untyped
-                                            ; A(I) both hold the DEFtbl double, so the
-                                            ; substitution is invisible there.
+                jp      z,var_store_fac     ; scalar: var[key] := DE, coerced
                 jp      ary_store_write     ; array: element := DE, coerced
 
 ; --- ni_numitem: one numeric INPUT # item into STRSCR = [len][bytes], any device ---

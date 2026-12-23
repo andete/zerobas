@@ -160,9 +160,7 @@ SUB_PING_P1             equ     $C1     ; written by the page-1 ping
 ; index 9 = deftype_tenant (full comment in basic/sysvars.inc).
 ; index 10 = readdata_tenant (sub/readdata.asm): the READ/DATA value engine
 ; (read_one_value + data_seek + data_parse_int). Page-0 clean: tokenised program RAM +
-; ASCII parsing only -- no eval, no float pack, no BIOS. In STRING mode (RDV_MODE) the
-; item's raw ASCII span is copied into STRSCR (page-3 RAM, so still page-0 clean); the
-; descriptor wrap stays main-side because strscr_desc is in the main low region
+; ASCII parsing only -- no eval, no float pack, no BIOS. It returns the item's place and length
 ; (docs/spec-basic-readvar.md §4.1).
 ; (SUBROM_IDX_READVAL: defined in basic/sysvars.inc)
 
