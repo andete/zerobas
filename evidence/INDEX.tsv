@@ -2105,12 +2105,14 @@ evidence/XVDPREG_run4_repeat.out	86c03d3a15ba				unknown
 evidence/XVDPREG_run5.out	34b48db894f7	probes/bios/biosl_run.py	probes/bios/spec/xvdpreg.asm --row nodisk	Philips_VG_8020,zerobas_MSX1_EU	stated	file
 evidence/XVRAM_run4.out	f267b63c7aed				unknown	
 evidence/abireach_probe.py	3b52250c55f0				n/a	
-evidence/addsub_digit.out		evidence/before_error_files.py	Philips_VG_8020 zerobas_MSX1_EU evidence/addsub_digit.rows		stated	file
-evidence/addsub_digit.rows		evidence/before_error_files.py	Philips_VG_8020 zerobas_MSX1_EU evidence/addsub_digit.rows		stated	file
-evidence/addsub_edge.out		evidence/before_error_files.py	Philips_VG_8020 zerobas_MSX1_EU evidence/addsub_edge.rows		stated	file
-evidence/addsub_edge.rows		evidence/before_error_files.py	Philips_VG_8020 zerobas_MSX1_EU evidence/addsub_edge.rows		stated	file
-evidence/addsub_edge2.out		evidence/before_error_files.py	Philips_VG_8020 zerobas_MSX1_EU evidence/addsub_edge2.rows		stated	file
-evidence/addsub_edge2.rows		evidence/before_error_files.py	Philips_VG_8020 zerobas_MSX1_EU evidence/addsub_edge2.rows		stated	file
+evidence/addsub_digit.out	ab3caaed2de3	evidence/before_error_files.py	Philips_VG_8020 zerobas_MSX1_EU evidence/addsub_digit.rows		stated	file
+evidence/addsub_digit.rows	ab3caaed2de3	evidence/before_error_files.py	Philips_VG_8020 zerobas_MSX1_EU evidence/addsub_digit.rows		stated	file
+evidence/addsub_edge.out	ab3caaed2de3	evidence/before_error_files.py	Philips_VG_8020 zerobas_MSX1_EU evidence/addsub_edge.rows		stated	file
+evidence/addsub_edge.rows	ab3caaed2de3	evidence/before_error_files.py	Philips_VG_8020 zerobas_MSX1_EU evidence/addsub_edge.rows		stated	file
+evidence/addsub_edge2.out	ab3caaed2de3	evidence/before_error_files.py	Philips_VG_8020 zerobas_MSX1_EU evidence/addsub_edge2.rows		stated	file
+evidence/addsub_edge2.rows	ab3caaed2de3	evidence/before_error_files.py	Philips_VG_8020 zerobas_MSX1_EU evidence/addsub_edge2.rows		stated	file
+evidence/addsub_functions.out		evidence/before_error_files.py	Philips_VG_8020 zerobas_MSX1_EU evidence/addsub_functions.rows		stated	file
+evidence/addsub_functions.rows		evidence/before_error_files.py	Philips_VG_8020 zerobas_MSX1_EU evidence/addsub_functions.rows		stated	file
 evidence/akcm_probe.py	fb59da63f5a0				n/a	
 evidence/alias_after_2026-09-09.out	e1f540bd215e				unknown	
 evidence/alias_before_2026-09-09.out	e1f540bd215e				unknown	

@@ -13,7 +13,9 @@ ROWS, each a direct `PRINT "[";<exprs>;"]"` (the brackets prove the PRINT ran;
 an error prints its message instead). Every row below agrees to the LAST digit
 on the reference and gave a different answer under the old reduction -- so a
 reduction change in either direction turns one red. Rows whose last digit is
-the polynomial's (SIN(1E10), SIN(1)) are deliberately absent.
+the polynomial's (SIN(1E10), SIN(1)) are deliberately absent, or in LAST_DIGIT:
+there a number may be one off in its last place (COS(1E13) is .951056516295153..,
+.95105651629516 on the VG-8020 and .95105651629515 here).
   ctrl   SIN(0)                   -> [ 0 ]  (exit 2 if the reference misses it)
   q*/c*  quantised huge angles    t*  TAN Overflow    o*  ordinary angles
 
@@ -26,6 +28,7 @@ import argparse
 import os
 import shutil
 import sys
+from decimal import Decimal, InvalidOperation
 
 sys.path.insert(0, os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "lib"))
@@ -60,6 +63,17 @@ CASES = [
     ("oc12", "COS(12345.678#)"),
     ("om12", "COS(-12345.678#)"),
 ]
+LAST_DIGIT = {"q13", "q50"}
+
+
+def same(label: str, a: str, b: str) -> bool:
+    if a == b or label not in LAST_DIGIT:
+        return a == b
+    try:
+        x, y = ([Decimal(n) for n in s.strip("[]").split()] for s in (a, b))
+    except InvalidOperation:
+        return False
+    return len(x) == len(y) and all(abs(p - q) <= Decimal(1).scaleb(p.adjusted() - 13) for p, q in zip(x, y))
 
 
 def reading(raw: str | None, line: str) -> str:
@@ -122,7 +136,7 @@ def main() -> int:
             continue
         ref = res.get(REF, {}).get(label)
         cells = "  ".join(f"{s}={res[s][label]!r}" for s in sides)
-        diff = any(res[s][label] != ref for s in sides if s != REF) if ref else False
+        diff = any(not same(label, ref, res[s][label]) for s in sides if s != REF) if ref else False
         bad += diff
         print(f"{'DIFF' if diff else 'ok  '} {label:5s} {lit:34s} {cells}")
     print(f"tanbig: {bad} row(s) diverge from the {REF}")
