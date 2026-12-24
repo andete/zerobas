@@ -33,7 +33,7 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **387** in the MSX standard work area at or above `$F380`.
+* **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **385** in the MSX standard work area at or above `$F380`.
 * **disk** — 108 declared addresses in this project's own workspace `$E000..$F37F` (103 with a machine-readable width), plus **81** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
@@ -236,8 +236,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$F406` | 2 B | `basic` | `ACT_LOW` | active low-signal length word (the live baud) |  |
 | `$F40B` | 2 B | `basic` | `ASPCT1` | published: the aspect ratio's 1st word -- $100 at the prompt (2) |  |
 | `$F40D` | 2 B | `basic` | `ASPCT2` | published: the aspect ratio's 2nd word -- $100 at the prompt (2) |  |
-| `$F410` | 2 B | `basic` | `GFX_DTX` | $F410: move target X (2) |  |
-| `$F412` | 2 B | `basic` | `GFX_DTY` | $F412: ...Y (2) |  |
 | `$F414` | 1 B | `basic` | `ERRFLG` | 1 B: last error's MSX ERR code (0 = none yet). |  |
 | `$F415` | 1 B | `basic` | `LPTPOS` | printer head column, 0-based (1) |  |
 | `$F415` | 1 B | `disk` | `LPTPOS` | printer head column, 0-based (1) |  |

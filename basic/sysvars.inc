@@ -1135,8 +1135,6 @@ GFX_DFN         equ     $F735     ; $F735: 1 = N (no-update) prefix pending (1)
 GFX_DARG        equ     $F72C           ; $F72C: last parsed argument (int16 LE) (2)
 GFX_DDX         equ     $F66C           ; $F66C: this command's dx (int16) (2)
 GFX_DDY         equ     $F7BA           ; $F7BA: ...dy (2)
-GFX_DTX         equ     $F410           ; $F410: move target X (2)
-GFX_DTY         equ     $F412           ; $F412: ...Y (2)
 GFX_DTMP        equ     $F7A9           ; $F7A9: mul/sign scratch (2)
 GFX_DSP         equ     $F7AC           ; $F7AC: tenant entry SP -- an error deep in the (2 B)
                                         ; parse restores it and exits, so every helper can
@@ -2581,9 +2579,6 @@ MSGESC_SUB      equ     6       ; body = this byte alone -> the sub-ROM tenant
 ; Transient cells moved into idle published bytes. Each guest's last byte must stay below its host's next
 ; neighbour; a widening that runs into the reference's next cell fails the build here.
 ; Evidence: evidence/s11_plan.md.
-    IF GFX_DTY + 2 > ERRFLG
-                db      S11_DRAW_TARGET_OVERRAN_INTO_ERRFLG
-    ENDIF
     IF GFX_Y2 + 2 > GFX_DPTR
                 db      S11_LINE_ENDPOINTS_OVERRAN_INTO_GFX_DPTR
     ENDIF

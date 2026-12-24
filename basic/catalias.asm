@@ -72,6 +72,8 @@ boot_wa:
                 ldir
                 ld      hl,ZB_HOST_SIG      ; marks zerobas BASIC as the host, for the disk ROM
                 ld      (ZB_HOST),hl        ; (before the scan runs its INIT)
+                ld      a,':'
+                ld      (ENDPRG),a          ; and four zeros: a line with nothing on it
                 ld      a,37
                 ld      (LINL40),a
                 ld      a,1

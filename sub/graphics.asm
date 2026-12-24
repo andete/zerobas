@@ -2819,26 +2819,26 @@ gss_end:
 ; is relative in both axes, `M20,+10` absolute in both).
 gdo_m:
                 call    gdrw_arg_signed     ; HL = GFX_DARG, A = 1 iff a sign was present
-                ld      (GFX_DTX),hl        ; provisional: absolute target X
+                push    hl
                 push    af
                 call    gdrw_getc           ; (ran off the end -> ERR 5, inside getc)
                 cp      ','
                 jr      nz,gdrw_err5        ; no 2nd operand -> ERR 5
                 call    gdrw_arg_signed
-                ld      (GFX_DTY),hl
                 pop     af
+                pop     de                  ; DE = the first operand, HL = the second
                 or      a
                 jr      z,gdo_m_abs         ; no sign on operand 1 -> absolute move
                 ; --- relative: both operands are scaled AND rotated ---
-                ld      hl,(GFX_DTX)
+                push    hl
+                ex      de,hl
                 call    gdrw_scale_hl
                 ld      (GFX_DDX),hl
-                ld      hl,(GFX_DTY)
+                pop     hl
                 call    gdrw_scale_hl
                 ld      (GFX_DDY),hl
                 jp      gdo_rel_go          ; rotate + move, shared with U..H
 gdo_m_abs:
-
                 call    gdrw_move_abs
                 jp      gdo_next
 
@@ -2972,46 +2972,45 @@ gdrw_move_rel:
                 ld      hl,(GRPACX)
                 ld      de,(GFX_DDX)
                 add     hl,de
-                ld      (GFX_DTX),hl
+                push    hl
                 ld      hl,(GRPACY)
                 ld      de,(GFX_DDY)
                 add     hl,de
-                ld      (GFX_DTY),hl
+                pop     de
                 ; fall through
 
 ; ---------------------------------------------------------------------------
-; gdrw_move_abs -- draw (unless B) from the cursor to (GFX_DTX,GFX_DTY), then
+; gdrw_move_abs -- draw (unless B) from the cursor to the target, DE = x and HL = y, then
 ; advance the cursor (unless N).
 ;
 ; Both endpoints are clamped to the screen before rasterising, as LINE does; the
 ; ideal line is never clipped. GRPAC still follows the unclipped coordinate
 ; (`DRAW"BM300,250"` leaves GRPACX/GRPACY on 300/250), so the clamp sits below
-; gdrw_move_rel's target arithmetic and the cursor write in gdrw_mv_cursor reads
-; the raw GFX_DTX/GFX_DTY.
+; gdrw_move_rel's target arithmetic, and gdrw_mv_cursor takes the raw target.
 ; ---------------------------------------------------------------------------
 ; Evidence: evidence/drawclamp_char.py.
 gdrw_move_abs:
                 ld      a,(GFX_DFB)
                 or      a
                 jr      nz,gdrw_mv_cursor   ; B prefix: move only, GXPOS untouched
+                push    hl
+                push    de
+                ld      (GFX_Y2),hl
+                ld      (GFX_X2),de
                 ld      hl,(GRPACX)
                 ld      (GFX_X1),hl
                 ld      hl,(GRPACY)
                 ld      (GFX_Y1),hl
-                ld      hl,(GFX_DTX)
-                ld      (GFX_X2),hl
-                ld      hl,(GFX_DTY)
-                ld      (GFX_Y2),hl
                 call    gfx_clamp_coords    ; both endpoints, as LINE
                 call    gfx_draw_seg        ; the rasteriser
                 call    gdrw_gxpos
+                pop     de
+                pop     hl
 gdrw_mv_cursor:
                 ld      a,(GFX_DFN)
                 or      a
                 ret     nz                  ; N prefix: the position does not advance
-                ld      hl,(GFX_DTX)
-                ld      (GRPACX),hl
-                ld      hl,(GFX_DTY)
+                ld      (GRPACX),de
                 ld      (GRPACY),hl
                 ret
 

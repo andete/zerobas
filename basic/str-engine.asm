@@ -262,10 +262,14 @@ lpt_flush:
                 ld      (LPTPOS),a
                 ret
 
-; curlin_direct: from here on what runs is a typed line. Clobbers HL.
+; curlin_direct: from here on what runs is a typed line: no line number, ERL 65535. No statement runs yet: SAVTXT names
+; MS-BASIC's empty one, so RESUME NEXT after an error in crunching ends the line. Clobbers HL.
+; Evidence: evidence/runcells_probe.out.
 curlin_direct:
                 ld      hl,$FFFF
                 ld      (CURLIN),hl
+                ld      hl,ENDPRG
+                ld      (SAVTXT),hl
                 ret
 ; skipsp_test -- skip spaces at (HL); A = the first non-space char, Z iff it is the terminator.
 skipsp_test:

@@ -1245,6 +1245,24 @@
     "result":[
      " Input past end in 10                    Ok                                      PRINT\"/\";ERR;ERL                        / 55  10                                Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run    "
     ]
+   },
+   {
+    "cases":[
+     ["direct",["SCREEN0","NEW","10 POKE&HF7F5,170:A=1+2:A=1.5-2#:A=A<3:PRINT PEEK(&HF7F5)","CLS","RUN","@WAIT5","PRINT\"/\";ERR;ERL"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"5db23b5531c105dbb5eb16a6b864aa1a83e5d21b4b2aba7f5e0888211df89e54"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     " Ok                                      RUN                                      170                                    Ok                                      PRINT\"/\";ERR;ERL                        / 0  0                                  Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run    "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["SCREEN0","NEW","10 SCREEN2:DRAW\"BM50,60R9\":SCREEN0:FOR I=0TO4:PRINT PEEK(&HF40F+I);:NEXT","CLS","RUN","@WAIT5","PRINT\"/\";ERR;ERL"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":{"sha256":"5db23b5531c105dbb5eb16a6b864aa1a83e5d21b4b2aba7f5e0888211df89e54"},"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  58  0  0  0  0                         Ok                                      PRINT\"/\";ERR;ERL                        / 0  0                                  Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run    "
+    ]
    }
   ],
   "Philips_VG_8020":[

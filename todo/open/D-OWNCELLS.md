@@ -17,7 +17,6 @@
       DISKOP_OP chose between routines of which one was left: OPEN's file header, which is now part of OPEN (sub/filestmt.asm).
       ✅ DONE 2026-12-24: the run state (CURLINE, DIRECTF, ENDFLAG, CONTVALID, CONTLINE, ERRRESUME). CURLIN, OLDLIN, OLDTXT, ERRLIN and ERRTXT
       hold what the references hold there, step by step (evidence/runcells_probe.out); a trap pending at the program's end fires now.
-      LEFT there: SAVTXT reads $F40F at the references' prompt (ENDPRG, a fixed empty line); DRAW uses ENDPRG's bytes for GFX_DTX / GFX_DTY.
       ✅ DONE 2026-12-24: the file state (FCH_MODES, FCH_ACTIVE, PRDEST, PRDEV, 19 bytes). The file's block holds its mode and device, PTRFIL names
       the block in use, PRTFLG is the printer (evidence/filecells_probe.out, filecells-acceptance). Repaired with it: PRINT#1,INPUT$(1,#2) (was
       error 61), and a TAB to the printer goes out as spaces.
@@ -34,4 +33,6 @@
       the machine stack under its type and goes from there to DAC, the right one to ARG, as on three references, which agree in 19 expressions
       (evidence/operands_probe.out). 9000 random expressions give the same bytes, type and error as before; main ROM +127 bytes.
       LEFT: the references put the operator's number in $F664 and a byte of the product in $F7F5; ours writes neither.
-      ORDER: GFX_DTX / GFX_DTY in ENDPRG's bytes with SAVTXT = $F40F at the prompt; then ARL_GETBYTE, FCH_MODE, RL_AUTO.
+      ✅ DONE 2026-12-24: GFX_DTX / GFX_DTY (4 bytes). DRAW keeps its target in registers and on the stack; ENDPRG is the fixed empty line and
+      SAVTXT points at it at the prompt (evidence/drawcells_probe.out; SAVTXT equals the VG-8020 in all 148 steps of runcells_probe).
+      ORDER: ARL_GETBYTE, FCH_MODE, RL_AUTO, each with the reference's cell measured first.

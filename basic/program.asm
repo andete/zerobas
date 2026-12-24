@@ -72,7 +72,7 @@ dl_store:
                 sub     '0'
                 cp      10
                 jr      nc,dl_lnok
-                call    dl_direct
+                call    curlin_direct
                 ld      a,2                 ; ERR 2
                 jp      raise_error
 dl_file:                                    ; a line of a text file, HL on its number: what is left
@@ -86,7 +86,7 @@ dl_lnok:
                 ; `push hl` is required: HL is tokenise's source cursor.
                 ; Evidence: evidence/prgend_overrun.py.
                 push    hl                  ; tokenise's source cursor
-                call    dl_direct           ; an error in storing the line is a typed line's
+                call    curlin_direct           ; an error in storing the line is a typed line's
                 ld      hl,(STKTOP)
                 ; The store must also leave the stack its reserve: the machine stack
                 ; descends from the pool's top, and growing the program pushes the
@@ -117,16 +117,10 @@ dl_quiet:
                 ret
 ; dl_crunch -- the line in LINEBUF becomes the direct one, crunched in TOKBUF.
 dl_crunch:
-                call    dl_direct
+                call    curlin_direct
                 ld      hl,LINEBUF
                 ld      de,TOKBUF
                 jp      tokenise
-; dl_direct -- what runs or fails from here is a typed line: no line number, ERL 65535.
-dl_direct:
-                call    curlin_direct
-                ld      hl,empty_line       ; no statement runs yet: SAVTXT names an empty one, so RESUME NEXT after
-                ld      (SAVTXT),hl         ; an error in crunching ends the line (MS-BASIC has its ENDPRG here)
-                ret
 ; dl_refused -- tokenise refused the line: TKOVF is the ERR code (6 a number too big, 25 the line too long).
 ; An ordinary error: `ON ERROR GOTO` gets it, as on the VG-8020, and it ends a LOAD or MERGE.
 ; Evidence: probes/basic/basic_probe_prompt.py (typed_*).
