@@ -28,7 +28,7 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `HEX$` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](HEX$.md) | 6 | — |
 | `OCT$` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](OCT$.md) | 6 | — |
 | `BIN$` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](BIN$.md) | 6 | — |
-| `ABS` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](ABS.md) | 6 | D-ABSINTEDGE |
+| `ABS` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](ABS.md) | 6 | — |
 | `SGN` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](SGN.md) | 6 | — |
 | `INT` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](INT.md) | 7 | D-INTNEGTYPE |
 | `FIX` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](FIX.md) | 7 | — |

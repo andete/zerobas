@@ -465,10 +465,24 @@ opd_float:
 fac_to_dbl:
                 call    dac_dbl
                 jp      fac_is_dbl
-; --- flt_ret_32768: the result +32768, which no int16 holds: ABS(-32768), - of it and
-; -32768\-1 come here. --- flt_ret_uint: DE = 0..65535 as a double.
-flt_ret_32768:
-                ld      de,32768
+; --- int_signed: the end of `*` and `\`. DE = a magnitude 0..32768, A = its sign (0: positive),
+; FACTYP 2. DE := the signed integer. --- int_pos: the same for a positive one (ABS). A positive 32768
+; fits no integer: --- sng_32768 (DE = $8000) makes it the single 32768, as the VG-8020 and the CF-3300
+; do for ABS, unary minus, `*` and `\`; their `+` and `-` give a double.
+; --- flt_ret_uint: DE = 0..65535 as a double.
+; Evidence: evidence/int_edge_type.out.
+int_signed:
+                or      a
+                jp      nz,neg_de
+int_pos:
+                ld      a,d
+                xor     $80
+                or      e
+                ret     nz
+sng_32768:
+                call    flt_ret_uint        ; its first four bytes are the single's
+                ld      a,4
+                jp      fac_is_typ
 flt_ret_uint:
                 ld      hl,DAC
                 xor     a
@@ -772,12 +786,12 @@ caddsub_int_check:
                 jp      po,caddsub_ok       ; P/V clear -> no signed overflow
                 ; Overflowed. Promote to a double, except for a subtract whose
                 ; RHS is $8000: there the reference's int subtract wraps mod
-                ; 65536 and never promotes (`0-cint(-32768)` prints -32768,
+                ; 65536 (`0-cint(-32768)` prints -32768,
                 ; `32767-cint(-32768)` prints -1; docs/fixpoint8000-msx1-sweep.md
                 ; §5.4). $8000 is its own two's-complement negation, so an
                 ; `a + neg16(b)` subtract could not see the overflow at all.
                 ; `sbc hl,de` has already produced the wrapped value, so the
-                ; quirk is just a suppressed promotion. '+' is not exempt
+                ; quirk is that value, made a double. '+' is not exempt
                 ; (`(-32768\1)+(-32768\1)` promotes to -65536), which is why
                 ; the operation mode is tested and not just DE.
                 or      a                   ; A still holds FP_OPMODE
@@ -785,7 +799,9 @@ caddsub_int_check:
                 ld      a,d
                 xor     $80
                 or      e
-                jr      nz,caddsub_dbl      ; '-' promotes, unless the RHS is $8000
+                jr      nz,caddsub_dbl      ; '-' promotes, unless the RHS is $8000:
+                ex      de,hl               ; then the wrapped value, as a double
+                jp      fac_to_dbl
 caddsub_ok:
                 ex      de,hl
                 jp      set_factyp_int_ret
@@ -809,8 +825,7 @@ combine_mul:
                                             ; (basic/pubent-ptrget.inc), then cmul_dbl
                 ld      hl,(FP_LHSVAL)
                 ; The product's sign rides C (abs16 and mul16x16_32 keep it) and
-                ; the rhs rides the stack. The 32767/32768 bound is one borrow
-                ; (`cp $80` -> CF = positive, then 32768 - P - CF).
+                ; the rhs rides the stack.
                 push    de                  ; the rhs, for cmul_overflow
                 push    de
                 call    abs16               ; HL=|lhs|, A=lhs sign (0/$80)
@@ -827,14 +842,11 @@ combine_mul:
                 jr      nz,cmul_overflow    ; high word nonzero -> definitely > 32768
                 ex      de,hl               ; DE = P
                 ld      hl,32768
-                ld      a,c
-                cp      $80                 ; CF = a positive product
-                sbc     hl,de               ; 32768-P-CF: borrows iff P is over the
-                jr      c,cmul_overflow     ; sign's bound (32767 / 32768 negative)
+                sbc     hl,de               ; (CF clear from the `or`) borrows iff P > 32768
+                jr      c,cmul_overflow
                 pop     hl                  ; drop the rhs
-                or      a                   ; A = the sign still: NZ = negative
-                call    nz,neg_de           ; DE = -DE (float.asm)
-                jp      set_factyp_int_ret
+                ld      a,c
+                jp      int_signed          ; the sign, and +32768 as a single
 cmul_overflow:
                 pop     de                  ; DE = the rhs, as ops_dbl
 cmul_dbl:                                   ; wants it (the float path's is live)
@@ -1007,8 +1019,7 @@ sdivmod_mag:
 
 ; --- signed_div_de_bc: DE=dividend, BC=divisor (both SIGNED int16) -------
 ; -> DE = truncating signed quotient. Divisor 0 -> Division by zero. Quirk:
-; -32768\-1 -> +32768, which escapes int16 without an error; it is realised by
-; promoting that one case to a double (FAC := 32768.0, FACTYP=8). Clobbers A, B, C, D, E, H, L.
+; -32768\-1 -> +32768, which fits no int16: a single, no error (int_signed). Clobbers A, B, C, D, E, H, L.
 signed_div_de_bc:
                 call    sdivmod_zerocheck
                 ld      a,b                 ; B/D still hold the original signed
@@ -1019,27 +1030,9 @@ signed_div_de_bc:
                 push    af                  ; stash the quotient's intended sign
                                             ; across sdivmod_mag, which overwrites
                                             ; B/D with magnitudes
-                call    sdivmod_mag         ; DE=quot(mag), (FP_RSIGN)=dividend sign
-                pop     af
-                ld      (FP_RSIGN),a        ; overwrite with the quotient's own sign
-                or      a
-                jr      z,sdiv_applied
-                call    neg_de              ; DE = -DE (float.asm)
-sdiv_applied:
-                ld      a,(FP_RSIGN)
-                or      a
-                ret     nz                  ; a negative quotient never escapes int16
-                                            ; (magnitude 32768 only in the +32768 case)
-                ld      a,d
-                cp      $80
-                ret     nz
-                ld      a,e
-                or      a
-                ; DE == $8000 with the intended sign positive -> the true value
-                ; is +32768, which does not fit int16: promote to double.
-                jp      z,flt_ret_32768
-sdiv_ret:
-                ret
+                call    sdivmod_mag         ; DE=quot(mag)
+                pop     af                  ; A = the quotient's own sign
+                jp      int_signed
 
 ; --- signed_mod_de_bc: DE=dividend, BC=divisor (both SIGNED int16) -------
 ; -> DE = truncating signed remainder (sign = the dividend's sign). Divisor 0

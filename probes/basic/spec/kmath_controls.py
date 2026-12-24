@@ -148,7 +148,7 @@ def assign_zeroed(c):
 
 CONTROLS = [
     # (keyword, rule it shadows, what it alters, select, check)
-    ("ABS", "R-ABS-INT", "ABS(-32768%) the DOUBLE 32768 -- zerobas's rule", lambda c: mx(c) and c.ty == "I",
+    ("ABS", "R-ABS-INT", "ABS(-32768%) the DOUBLE 32768", lambda c: mx(c) and c.ty == "I",
      is_(lambda ty, b: M.m_abs(ty, b, int_edge="D"))),
     ("ABS", "R-ABS-INT", "ABS(-32768%) error 6 (no integer 32768)", lambda c: mx(c) and c.ty == "I",
      is_(lambda ty, b: ("err", 6) if ty == "I" and M.value(b) == -32768 else M.m_abs(ty, b))),

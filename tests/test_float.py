@@ -437,11 +437,11 @@ def run_f2(m, s, ck):
     cpu = m.call("signed_mod_de_bc", de=1, bc=0)
     ckf("signed_mod_de_bc(1 mod 0) ERR=division by zero", m.raised, 11)
     # the -32768\-1 escape quirk: true magnitude 32768 doesn't fit int16 ->
-    # promoted to double (FAC=32768.0, FACTYP=8), DE = silent flt_to_int16
+    # a single, 45 32 76 80 (evidence/int_edge_type.out)
     m.raised = 0
     cpu = m.call("signed_div_de_bc", de=(-32768) & 0xFFFF, bc=(-1) & 0xFFFF)
     ckf("signed_div_de_bc(-32768\\-1) ERR (no error, quirk)", m.raised, 0)
-    ckf("signed_div_de_bc(-32768\\-1) promotes to double", m.peek(FACTYP)[0], 8)
+    ckf("signed_div_de_bc(-32768\\-1) is a single", m.peek(FACTYP)[0], 4)
     ckf("signed_div_de_bc(-32768\\-1) FAC value", decode_fac(m, s), D(32768))
 
     print("# --- F2: int-overflow promotion (eval() integration, spec §10.2) ---")
@@ -458,6 +458,24 @@ def run_f2(m, s, ck):
         cpu = m.call("eval", hl=SRC2)
         ckf(f"eval(overflow case) FACTYP", m.peek(FACTYP)[0], 8)
         ckf(f"eval(overflow case) value", decode_fac(m, s), want)
+
+    # The types at the int16 wall, as both references give them (evidence/int_edge_type.out):
+    # an exact +32768 from `*` or `\\` is a single, from `+` / `-` a double, and x - (-32768)
+    # with x >= 0 is the wrapped value as a double.
+    MIN16, MINUS1 = b"\x0C\x00\x80", b"\x0C\xFF\xFF"      # &H8000, &HFFFF
+    for name, src, typ, want in [
+        ("-32768*-1", MIN16 + bytes([0xF3]) + MINUS1, 4, 32768),
+        ("16384*2", enc_int(16384) + bytes([0xF3]) + enc_int(2), 4, 32768),
+        ("3*10923", enc_int(3) + bytes([0xF3]) + enc_int(10923), 8, 32769),
+        ("-32768\\-1", MIN16 + bytes([0xFC]) + MINUS1, 4, 32768),
+        ("16384+16384", enc_int(16384) + bytes([0xF1]) + enc_int(16384), 8, 32768),
+        ("0--32768", enc_int(0) + bytes([0xF2]) + MIN16, 8, -32768),
+    ]:
+        m.poke(SRC2, src + b"\x00")
+        m.poke(FACTYP, 2)
+        m.call("eval", hl=SRC2)
+        ckf(f"eval({name}) FACTYP", m.peek(FACTYP)[0], typ)
+        ckf(f"eval({name}) value", decode_fac(m, s), D(want))
 
     # --- F2 review: float relationals must PRESERVE ev_rel's requested ------
     # relation bits in C across the widen/fp_cmp core (combine_cmp pushes BC

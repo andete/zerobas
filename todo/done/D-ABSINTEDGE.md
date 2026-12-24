@@ -1,4 +1,4 @@
-- [ ] **D-ABSINTEDGE — `ABS(-32768%)` is a single on the VG-8020 and a double here**
+- [x] **D-ABSINTEDGE — `ABS(-32768%)` is a single on the VG-8020 and a double here**
       🎚️ TIER 6 — one value at one edge, and only its TYPE differs: both machines give 32768.
       🤖 **AUTONOMOUS** — measured by [`kmath.py`](../../probes/basic/spec/kmath.py) ->
       [`KMA_run1.out`](../../evidence/KMA_run1.out), which sees a result's type through the probe's own USR
@@ -12,3 +12,6 @@
       ➡️ When picked up: `evmc_abs` in basic/expr.asm (the -32768 path). The acceptance is R-ABS-INT and its control
       "ABS(-32768%) the DOUBLE 32768 -- zerobas's rule" in
       [`kmath_controls.py`](../../probes/basic/spec/kmath_controls.py) (FALSE on 1 of the reference's cases).
+      ✅ DONE 2026-12-24: the VG-8020 and the CF-3300 give the single 32768 for ABS, unary minus, `*` and `\`, and a double
+      for `+` and `-`; also `x - (-32768)` with x >= 0 is a double there. All alike here now
+      ([`int_edge_type.out`](../../evidence/int_edge_type.out)), through one shared ending (`int_signed`, basic/float-arith.asm).

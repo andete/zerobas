@@ -677,8 +677,8 @@ def build(stem, prompt):
         first = {ln[:-1] for ln in body if is_label(ln)} - small
         whole = body + [ln for a in sorted(fixed) for ln in fixed[a]]
         sym = Assembler(stem, tail)(whole)
-        # 64: the gaps before the fixed addresses, and jumps that become longer
-        body, low = spread(whole[:len(body)], sym, sym["LOADER_END"] - END + 64, rooms, first, stay)
+        # 128: the gaps before the fixed addresses, and jumps that become longer
+        body, low = spread(whole[:len(body)], sym, sym["LOADER_END"] - END + 128, rooms, first, stay)
     asm = Assembler(stem, tail + low)
     # A disk may check that $401C holds $90 or more (evidence/byte401c.out): bytes in front of the first routine move
     # what comes there.

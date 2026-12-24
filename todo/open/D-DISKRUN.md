@@ -401,8 +401,10 @@
       - [ ] **ss-final.dsk: restarts for ever at its "Loading" line; both references get to the program's start text** -- 🎚️ TIER 1 —
             📏 2026-12-24: BDOS $09, $0F, $1A (DTA $0100) and $27 are the references' on ours, with the same registers. The references go
             on in the loaded program without another BIOS or BDOS call for 7 s. Ours calls $0000 0.8 s after the read (SP $D804, page 0
-            in the main ROM), restarts and does it all again, every 4.2 s. Next: on zerobas only, what the program finds in RAM and
-            in the slots that sends it to $0000.
+            in the main ROM), restarts and does it all again, every 4.2 s.
+            With the parts swapped: our BIOS and BASIC with a real disk ROM reach the start text, a real CF-3300 BIOS with our
+            disk ROM does not. So the disk ROM is the half to look at. PARKED: following the loaded program up to its reset
+            (its registers, code or calls) is not allowed, in small steps either.
       📏 **2026-12-02 (after D-COPYSLOW steps 2-4, 7dfde361d; [AE_cs4_diskcorpus.out](../../evidence/AE_cs4_diskcorpus.out), against the 11-28 row set
       [AE_s1a_diskcorpus.out](../../evidence/AE_s1a_diskcorpus.out)):** BOTH-RUN 101 -> 99, two rows down, none up (🔮 "no row worse": MISS) --
       frayeng2.xsa BOTH-RUN -> ZB-NOBOOT and f1sp3d-2.dsk BOTH-RUN -> UNSETTLED, each reproduced alone and both still so

@@ -679,8 +679,7 @@ ev_f_erlfn:                                 ; ERL -> ERRLIN (word), widened to F
                 ; Not the plain int16 path of ev_f_digit/byte/word: ERRLIN is an unsigned word
                 ; 0..65535 (a line number can exceed 32767, and the direct-mode sentinel is
                 ; 65535), which would print negative through the signed int16 PRINT path. It is
-                ; promoted to float as ABS(-32768) is (evabs_float, basic/float-arith.asm):
-                ; flt_ret_uint (FACTYP := 8, so PRINT takes the float path).
+                ; made a double by flt_ret_uint (FACTYP := 8, so PRINT takes the float path).
                 ld      hl,(ERRLIN)
                 jr      ev_f_uword
 ; Evidence: docs/spec-basic-time.md §3.2.
@@ -771,10 +770,8 @@ ev_f_neg:
                 jr      nz,evfn_flt
                 pop     af
                 ret     po                  ; int, no overflow -> DE is the answer
-                jp      evabs_esc           ; int $8000: the true value is +32768,
-                                            ; which escapes int16 -> promote to a
-                                            ; double, as ABS(-32768%), -32768\-1 and
-                                            ; -32768*-1 do
+                jp      sng_32768           ; int $8000: the true value is +32768,
+                                            ; which fits no int16: a single
                                             ; (measured: docs/fixpoint8000-msx1-sweep.md §4.6)
 evfn_flt:
                 cp      3                   ; A = FACTYP
@@ -1369,26 +1366,15 @@ evmc_arg_int:
                 jp      factyp_is2  ; Z = already an int
 
 ; --- evmc_abs: ABS(x) -> |x|, same FACTYP as x ---
-; Int path: magnitude, except -32768 escapes int16 and promotes to double
-; +32768.0. Float path: clear FAC's sign bit in place (0's is already clear);
-; FACTYP untouched.
+; Int path: magnitude; -32768's fits no int16 and is a single (int_pos). Float path: clear FAC's
+; sign bit in place (0's is already clear); FACTYP untouched.
 evmc_abs:
                 call    evmc_arg_int
                 jr      nz,evabs_float
-                ld      a,d
-                cp      $80
-                jr      nz,evabs_noesc
-                ld      a,e
-                or      a
-                jr      nz,evabs_noesc
-                ; DE == -32768: escapes int16 -> promote to double +32768.0
-evabs_esc:
-                jp      flt_ret_32768       ; basic/float-arith.asm
-evabs_noesc:
                 ex      de,hl
                 call    abs16
                 ex      de,hl
-                ret
+                jp      int_pos             ; basic/float-arith.asm
 evabs_float:
                 ld      a,(FAC)
                 or      a

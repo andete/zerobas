@@ -141,7 +141,6 @@ main basic/files.asm unused ris_notlf
 main basic/files.asm unused rl_inl_bios
 main basic/float-arith.asm unused caddsub_disp
 main basic/float-arith.asm unused crt_cp
-main basic/float-arith.asm unused sdiv_ret
 main basic/float.asm unused basicint_3297
 main basic/float.asm unused flt_to_int16
 main basic/float.asm unused ms_smul_ent
