@@ -543,7 +543,7 @@ A keyword's LEVEL is its highest UNBROKEN run of proven rungs from T1: `T1✓ T2
 | — | TIER 2 | 🔭 | room work is ~14% of all commits since 2026-08 (468 of 3406 subjects), much of it | T-76F4C7 |
 | — | TIER 2 | 🔭 | no misbehaviour measured, but the cell is the host's, not ours. | T-B33352 |
 | — | TIER 2 | 🤖 | after the first D-CBIOSMSX2FIX fixes. | T-95685B |
-| — | TIER 2 | 🤖 | no code changes; what it finds goes to Joost before anything is built. | T-FEB89E |
+| — | TIER 2 | ⛔ | Joost's direction since 2026-12-24. | T-37905B |
 | — | TIER 3 | 🔭 | a simplification on zerobas-dos's side; it would also put the handler on CI's path. | T-952EBB |
 | — | TIER 4 | 🤖 | RAM usage: this item is the measurement the RAM rung is | T-B1FFA5 |
 | — | TIER 4 | 🤖 | RAM usage (VG-8020): no program run differs, but a program or extension ROM that PEEKs / uses a | T-967BCE |

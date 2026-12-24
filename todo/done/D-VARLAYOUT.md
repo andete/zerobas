@@ -9,5 +9,5 @@
       order is zerobas's own throughout (basic/varfind.asm, basic/program.asm's `[name0][name1][type]` key, the FOR
       frame's 3-byte compare, sub/arrays.asm's walk), so a fix is every variable walk at once -- price it before
       starting. Not measured: the ARRAY entry's header (the reference's: type, two name bytes, then the size).
-      ✅ **CLOSED 2026-12-23** by step 3 of [D-LOADERBASIC](../open/D-LOADERBASIC.md): the table, arrays included, is the VG-8020's byte for byte;
+      ✅ **CLOSED 2026-12-23** by step 3 of [D-LOADERBASIC](D-LOADERBASIC.md): the table, arrays included, is the VG-8020's byte for byte;
       the four ENTRY rules hold. Gate: `make vartab-acceptance`.

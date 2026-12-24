@@ -1,0 +1,1764 @@
+# command: python3 evidence/basic_where_probe.py Philips_VG_8020 Philips_NMS_8250 Sony_HB-F900 Panasonic_FS-A1WX Panasonic_FS-A1WSX Panasonic_FS-A1GT Panasonic_FS-A1ST zerobas_MSX1_EU
+# per machine: cycles from OUT to OUT (- = does not come back), ERR n = BASIC error n, slots of page 0/page 1 = cycles, [sub-ROM entries]
+# Philips_VG_8020 sub 00 main 0
+# Philips_NMS_8250 sub 83 main 0
+# Sony_HB-F900 sub 83 main 0
+# Panasonic_FS-A1WX sub 87 main 128
+# Panasonic_FS-A1WSX sub 87 main 128
+# Panasonic_FS-A1GT sub 87 main 128
+# Panasonic_FS-A1ST sub 87 main 128
+# zerobas_MSX1_EU sub 00 main 0
+
+SCREEN -  A=1
+   Philips_VG_8020           13029  0/0=13029  []
+   Philips_NMS_8250          12145  0/0=12145  []
+   Sony_HB-F900              15787  0/0=14897,0/3-2=890  []
+   Panasonic_FS-A1WX         12145  0-0/0-0=12145  []
+   Panasonic_FS-A1WSX        20191  0-0/0-0=19275,0-0/3-2=916  []
+   Panasonic_FS-A1GT          2392  0-0/0-0=2392  []
+   Panasonic_FS-A1ST          2393  0-0/0-0=2393  []
+   zerobas_MSX1_EU            8052  0/0=8052  []
+
+SCREEN -  A$="AB"
+   Philips_VG_8020            9507  0/0=9507  []
+   Philips_NMS_8250           9507  0/0=9507  []
+   Sony_HB-F900              13149  0/0=12259,0/3-2=890  []
+   Panasonic_FS-A1WX          9507  0-0/0-0=9507  []
+   Panasonic_FS-A1WSX        17553  0-0/0-0=16637,0-0/3-2=916  []
+   Panasonic_FS-A1GT          1902  0-0/0-0=1902  []
+   Panasonic_FS-A1ST          1900  0-0/0-0=1900  []
+   zerobas_MSX1_EU            7512  0/0=7512  []
+
+SCREEN -  A=B+C
+   Philips_VG_8020           15534  0/0=15534  []
+   Philips_NMS_8250          23625  0/0=22687,0/3-3=938  []
+   Sony_HB-F900              19176  0/0=18286,0/3-2=890  []
+   Panasonic_FS-A1WX         15534  0-0/0-0=15534  []
+   Panasonic_FS-A1WSX        23580  0-0/0-0=22664,0-0/3-2=916  []
+   Panasonic_FS-A1GT          3102  0-0/0-0=3102  []
+   Panasonic_FS-A1ST          3098  0-0/0-0=3098  []
+   zerobas_MSX1_EU           12712  0/0=12712  []
+
+SCREEN -  A=B*C
+   Philips_VG_8020           22977  0/0=22977  []
+   Philips_NMS_8250          31068  0/0=30130,0/3-3=938  []
+   Sony_HB-F900              26619  0/0=25729,0/3-2=890  []
+   Panasonic_FS-A1WX         22977  0-0/0-0=22977  []
+   Panasonic_FS-A1WSX        31023  0-0/0-0=30107,0-0/3-2=916  []
+   Panasonic_FS-A1GT          4349  0-0/0-0=4349  []
+   Panasonic_FS-A1ST          4339  0-0/0-0=4339  []
+   zerobas_MSX1_EU           18332  0/0=18332  []
+
+SCREEN -  A=B/C
+   Philips_VG_8020           26513  0/0=26513  []
+   Philips_NMS_8250          29343  0/0=28405,0/3-3=938  []
+   Sony_HB-F900              24894  0/0=24004,0/3-2=890  []
+   Panasonic_FS-A1WX         29298  0-0/0-0=28382,0-0/3-2=916  []
+   Panasonic_FS-A1WSX        21252  0-0/0-0=21252  []
+   Panasonic_FS-A1GT          4165  0-0/0-0=4165  []
+   Panasonic_FS-A1ST          4157  0-0/0-0=4157  []
+   zerobas_MSX1_EU           21198  0/0=21198  []
+
+SCREEN -  A=B^C
+   Philips_VG_8020          549597  0/0=549597  []
+   Philips_NMS_8250         597409  0/0=588967,0/3-3=8442  []
+   Sony_HB-F900             587699  0/0=578799,0/3-2=8900  []
+   Panasonic_FS-A1WX        587969  0-0/0-0=578809,0-0/3-2=9160  []
+   Panasonic_FS-A1WSX       584300  0-0/0-0=576056,0-0/3-2=8244  []
+   Panasonic_FS-A1GT         96612  0-0/0-0=96058,0-0/3-2=553  []
+   Panasonic_FS-A1ST         97530  0-0/0-0=96977,0-0/3-2=553  []
+   zerobas_MSX1_EU          552621  0/0=14415,0/3-2=538206  []
+
+SCREEN -  A=SIN(B)
+   Philips_VG_8020          309677  0/0=309677  []
+   Philips_NMS_8250         339817  0/0=335127,0/3-3=4690  []
+   Sony_HB-F900             336747  0/0=331407,0/3-2=5340  []
+   Panasonic_FS-A1WX        336909  0-0/0-0=331413,0-0/3-2=5496  []
+   Panasonic_FS-A1WSX       333240  0-0/0-0=328660,0-0/3-2=4580  []
+   Panasonic_FS-A1GT         54967  0-0/0-0=54413,0-0/3-2=554  []
+   Panasonic_FS-A1ST         55865  0-0/0-0=55312,0-0/3-2=553  []
+   zerobas_MSX1_EU          210744  0/0=11136,0/3-2=199608  []
+
+SCREEN -  A=ATN(B)
+   Philips_VG_8020          388417  0/0=388417  []
+   Philips_NMS_8250         419302  0/0=413674,0/3-3=5628  []
+   Sony_HB-F900             417361  0/0=411131,0/3-2=6230  []
+   Panasonic_FS-A1WX        417550  0-0/0-0=411138,0-0/3-2=6412  []
+   Panasonic_FS-A1WSX       409504  0-0/0-0=404008,0-0/3-2=5496  []
+   Panasonic_FS-A1GT         69052  0-0/0-0=68498,0-0/3-2=554  []
+   Panasonic_FS-A1ST         69935  0-0/0-0=69382,0-0/3-2=553  []
+   zerobas_MSX1_EU          314150  0/0=11093,0/3-2=303057  []
+
+SCREEN -  A=LOG(C)
+   Philips_VG_8020          446571  0/0=446571  []
+   Philips_NMS_8250         483462  0/0=476896,0/3-3=6566  []
+   Sony_HB-F900             478273  0/0=471153,0/3-2=7120  []
+   Panasonic_FS-A1WX        478489  0-0/0-0=471161,0-0/3-2=7328  []
+   Panasonic_FS-A1WSX       478489  0-0/0-0=471161,0-0/3-2=7328  []
+   Panasonic_FS-A1GT         80343  0-0/0-0=79777,0-0/3-2=566  []
+   Panasonic_FS-A1ST         79403  0-0/0-0=78849,0-0/3-2=554  []
+   zerobas_MSX1_EU          216122  0/0=11214,0/3-2=204908  []
+
+SCREEN -  A=EXP(B)
+   Philips_VG_8020          349632  0/0=349632  []
+   Philips_NMS_8250         385778  0/0=380150,0/3-3=5628  []
+   Sony_HB-F900             379460  0/0=373230,0/3-2=6230  []
+   Panasonic_FS-A1WX        384026  0-0/0-0=377614,0-0/3-2=6412  []
+   Panasonic_FS-A1WSX       375980  0-0/0-0=370484,0-0/3-2=5496  []
+   Panasonic_FS-A1GT         62452  0-0/0-0=61849,0-0/3-2=603  []
+   Panasonic_FS-A1ST         63361  0-0/0-0=62757,0-0/3-2=604  []
+   zerobas_MSX1_EU          288409  0/0=11066,0/3-2=277343  []
+
+SCREEN -  A=SQR(C)
+   Philips_VG_8020          444362  0/0=444362  []
+   Philips_NMS_8250         482137  0/0=475571,0/3-3=6566  []
+   Sony_HB-F900             476948  0/0=469828,0/3-2=7120  []
+   Panasonic_FS-A1WX        477164  0-0/0-0=469836,0-0/3-2=7328  []
+   Panasonic_FS-A1WSX       477164  0-0/0-0=469836,0-0/3-2=7328  []
+   Panasonic_FS-A1GT         81904  0-0/0-0=81301,0-0/3-2=603  []
+   Panasonic_FS-A1ST         82805  0-0/0-0=82201,0-0/3-2=604  []
+   zerobas_MSX1_EU           59986  0/0=11201,0/3-2=48785  []
+
+SCREEN -  A=RND(1)
+   Philips_VG_8020           39396  0/0=39396  []
+   Philips_NMS_8250          45402  0/0=44464,0/3-3=938  []
+   Sony_HB-F900              42154  0/0=41264,0/3-2=890  []
+   Panasonic_FS-A1WX         46558  0-0/0-0=45642,0-0/3-2=916  []
+   Panasonic_FS-A1WSX        38512  0-0/0-0=38512  []
+   Panasonic_FS-A1GT          7043  0-0/0-0=7043  []
+   Panasonic_FS-A1ST          7048  0-0/0-0=7048  []
+   zerobas_MSX1_EU           34029  0/0=10790,0/3-2=23239  []
+
+SCREEN -  A=INT(B)
+   Philips_VG_8020           13145  0/0=13145  []
+   Philips_NMS_8250          20035  0/0=19097,0/3-3=938  []
+   Sony_HB-F900              16787  0/0=15897,0/3-2=890  []
+   Panasonic_FS-A1WX         13145  0-0/0-0=13145  []
+   Panasonic_FS-A1WSX        21191  0-0/0-0=20275,0-0/3-2=916  []
+   Panasonic_FS-A1GT          2607  0-0/0-0=2607  []
+   Panasonic_FS-A1ST          2619  0-0/0-0=2619  []
+   zerobas_MSX1_EU           10412  0/0=10412  []
+
+SCREEN -  A%=B
+   Philips_VG_8020           11858  0/0=11858  []
+   Philips_NMS_8250          10974  0/0=10974  []
+   Sony_HB-F900              18993  0/0=18103,0/3-2=890  []
+   Panasonic_FS-A1WX         10974  0-0/0-0=10974  []
+   Panasonic_FS-A1WSX        10974  0-0/0-0=10974  []
+   Panasonic_FS-A1GT          2194  0-0/0-0=2194  []
+   Panasonic_FS-A1ST          2196  0-0/0-0=2196  []
+   zerobas_MSX1_EU            7774  0/0=7774  []
+
+SCREEN -  A=VAL(B$)
+   Philips_VG_8020           14335  0/0=14335  []
+   Philips_NMS_8250          21225  0/0=20287,0/3-3=938  []
+   Sony_HB-F900              17977  0/0=17087,0/3-2=890  []
+   Panasonic_FS-A1WX         22381  0-0/0-0=21465,0-0/3-2=916  []
+   Panasonic_FS-A1WSX        22381  0-0/0-0=21465,0-0/3-2=916  []
+   Panasonic_FS-A1GT          2900  0-0/0-0=2900  []
+   Panasonic_FS-A1ST          2900  0-0/0-0=2900  []
+   zerobas_MSX1_EU           14782  0/0=11804,3-2/0=2978  []
+
+SCREEN -  A=ABS(B)
+   Philips_VG_8020           12674  0/0=12674  []
+   Philips_NMS_8250          19564  0/0=18626,0/3-3=938  []
+   Sony_HB-F900              16316  0/0=15426,0/3-2=890  []
+   Panasonic_FS-A1WX         12674  0-0/0-0=12674  []
+   Panasonic_FS-A1WSX        20720  0-0/0-0=19804,0-0/3-2=916  []
+   Panasonic_FS-A1GT          2539  0-0/0-0=2539  []
+   Panasonic_FS-A1ST          2539  0-0/0-0=2539  []
+   zerobas_MSX1_EU            9665  0/0=9665  []
+
+SCREEN -  A$=B$+B$
+   Philips_VG_8020           12986  0/0=12986  []
+   Philips_NMS_8250          12986  0/0=12986  []
+   Sony_HB-F900              16628  0/0=15738,0/3-2=890  []
+   Panasonic_FS-A1WX         21032  0-0/0-0=20116,0-0/3-2=916  []
+   Panasonic_FS-A1WSX        21032  0-0/0-0=20116,0-0/3-2=916  []
+   Panasonic_FS-A1GT          2625  0-0/0-0=2625  []
+   Panasonic_FS-A1ST          2627  0-0/0-0=2627  []
+   zerobas_MSX1_EU           11484  0/0=11484  []
+
+SCREEN -  A$=MID$(B$,2,1)
+   Philips_VG_8020           16285  0/0=16285  []
+   Philips_NMS_8250          24376  0/0=23438,0/3-3=938  []
+   Sony_HB-F900              19927  0/0=19037,0/3-2=890  []
+   Panasonic_FS-A1WX         16285  0-0/0-0=16285  []
+   Panasonic_FS-A1WSX        16285  0-0/0-0=16285  []
+   Panasonic_FS-A1GT          3278  0-0/0-0=3278  []
+   Panasonic_FS-A1ST          3272  0-0/0-0=3272  []
+   zerobas_MSX1_EU           12304  0/0=12304  []
+
+SCREEN -  A$=LEFT$(B$,1)
+   Philips_VG_8020           19385  0/0=19385  []
+   Philips_NMS_8250          22215  0/0=21277,0/3-3=938  []
+   Sony_HB-F900              17766  0/0=16876,0/3-2=890  []
+   Panasonic_FS-A1WX         14124  0-0/0-0=14124  []
+   Panasonic_FS-A1WSX        14124  0-0/0-0=14124  []
+   Panasonic_FS-A1GT          2846  0-0/0-0=2846  []
+   Panasonic_FS-A1ST          2848  0-0/0-0=2848  []
+   zerobas_MSX1_EU           11239  0/0=11239  []
+
+SCREEN -  A$=STR$(B)
+   Philips_VG_8020           17690  0/0=17690  []
+   Philips_NMS_8250          24580  0/0=23642,0/3-3=938  []
+   Sony_HB-F900              25709  0/0=24819,0/3-2=890  []
+   Panasonic_FS-A1WX         25736  0-0/0-0=24820,0-0/3-2=916  []
+   Panasonic_FS-A1WSX        17690  0-0/0-0=17690  []
+   Panasonic_FS-A1GT          3491  0-0/0-0=3491  []
+   Panasonic_FS-A1ST          3511  0-0/0-0=3511  []
+   zerobas_MSX1_EU           11561  0/0=11561  []
+
+SCREEN -  A$=HEX$(9)
+   Philips_VG_8020           18257  0/0=18257  []
+   Philips_NMS_8250          19886  0/0=18948,0/3-3=938  []
+   Sony_HB-F900              21015  0/0=20125,0/3-2=890  []
+   Panasonic_FS-A1WX         12996  0-0/0-0=12996  []
+   Panasonic_FS-A1WSX        21042  0-0/0-0=20126,0-0/3-2=916  []
+   Panasonic_FS-A1GT          2600  0-0/0-0=2600  []
+   Panasonic_FS-A1ST          2586  0-0/0-0=2586  []
+   zerobas_MSX1_EU            8696  0/0=8696  []
+
+SCREEN -  A$=CHR$(65)
+   Philips_VG_8020           11427  0/0=11427  []
+   Philips_NMS_8250          11427  0/0=11427  []
+   Sony_HB-F900              15069  0/0=14179,0/3-2=890  []
+   Panasonic_FS-A1WX         19473  0-0/0-0=18557,0-0/3-2=916  []
+   Panasonic_FS-A1WSX        19473  0-0/0-0=18557,0-0/3-2=916  []
+   Panasonic_FS-A1GT          2285  0-0/0-0=2285  []
+   Panasonic_FS-A1ST          2289  0-0/0-0=2289  []
+   zerobas_MSX1_EU            8768  0/0=8768  []
+
+SCREEN -  A$=STRING$(9,65)
+   Philips_VG_8020           13870  0/0=13870  []
+   Philips_NMS_8250          20760  0/0=19822,0/3-3=938  []
+   Sony_HB-F900              21889  0/0=20999,0/3-2=890  []
+   Panasonic_FS-A1WX         21916  0-0/0-0=21000,0-0/3-2=916  []
+   Panasonic_FS-A1WSX        21916  0-0/0-0=21000,0-0/3-2=916  []
+   Panasonic_FS-A1GT          2777  0-0/0-0=2777  []
+   Panasonic_FS-A1ST          2765  0-0/0-0=2765  []
+   zerobas_MSX1_EU           10104  0/0=10104  []
+
+SCREEN -  A$=SPACE$(9)
+   Philips_VG_8020           11610  0/0=11610  []
+   Philips_NMS_8250          11610  0/0=11610  []
+   Sony_HB-F900              19629  0/0=18739,0/3-2=890  []
+   Panasonic_FS-A1WX         11610  0-0/0-0=11610  []
+   Panasonic_FS-A1WSX        19656  0-0/0-0=18740,0-0/3-2=916  []
+   Panasonic_FS-A1GT          2324  0-0/0-0=2324  []
+   Panasonic_FS-A1ST          2329  0-0/0-0=2329  []
+   zerobas_MSX1_EU            8722  0/0=8722  []
+
+SCREEN -  A=INSTR(B$,"C")
+   Philips_VG_8020           17708  0/0=17708  []
+   Philips_NMS_8250          25799  0/0=24861,0/3-3=938  []
+   Sony_HB-F900              25727  0/0=24837,0/3-2=890  []
+   Panasonic_FS-A1WX         25754  0-0/0-0=24838,0-0/3-2=916  []
+   Panasonic_FS-A1WSX        25754  0-0/0-0=24838,0-0/3-2=916  []
+   Panasonic_FS-A1GT          3509  0-0/0-0=3509  []
+   Panasonic_FS-A1ST          3509  0-0/0-0=3509  []
+   zerobas_MSX1_EU           12659  0/0=12659  []
+
+SCREEN -  A=LEN(B$)
+   Philips_VG_8020           14777  0/0=14777  []
+   Philips_NMS_8250          22868  0/0=21930,0/3-3=938  []
+   Sony_HB-F900              18419  0/0=17529,0/3-2=890  []
+   Panasonic_FS-A1WX         14777  0-0/0-0=14777  []
+   Panasonic_FS-A1WSX        22823  0-0/0-0=21907,0-0/3-2=916  []
+   Panasonic_FS-A1GT          2931  0-0/0-0=2931  []
+   Panasonic_FS-A1ST          2934  0-0/0-0=2934  []
+   zerobas_MSX1_EU           10439  0/0=10439  []
+
+SCREEN -  A=ASC(B$)
+   Philips_VG_8020           15356  0/0=15356  []
+   Philips_NMS_8250          23447  0/0=22509,0/3-3=938  []
+   Sony_HB-F900              18998  0/0=18108,0/3-2=890  []
+   Panasonic_FS-A1WX         15356  0-0/0-0=15356  []
+   Panasonic_FS-A1WSX        23402  0-0/0-0=22486,0-0/3-2=916  []
+   Panasonic_FS-A1GT          3012  0-0/0-0=3012  []
+   Panasonic_FS-A1ST          3017  0-0/0-0=3017  []
+   zerobas_MSX1_EU           10771  0/0=10771  []
+
+SCREEN -  MID$(A$,1,1)="Z"
+   Philips_VG_8020           13667  0/0=13667  []
+   Philips_NMS_8250          20557  0/0=19619,0/3-3=938  []
+   Sony_HB-F900              21686  0/0=20796,0/3-2=890  []
+   Panasonic_FS-A1WX         21713  0-0/0-0=20797,0-0/3-2=916  []
+   Panasonic_FS-A1WSX        13667  0-0/0-0=13667  []
+   Panasonic_FS-A1GT          2735  0-0/0-0=2735  []
+   Panasonic_FS-A1ST          2735  0-0/0-0=2735  []
+   zerobas_MSX1_EU           13049  0/0=12140,3-2/0=909  []
+
+SCREEN -  SWAP B,C
+   Philips_VG_8020            9134  0/0=9134  []
+   Philips_NMS_8250           9134  0/0=9134  []
+   Sony_HB-F900              17153  0/0=16263,0/3-2=890  []
+   Panasonic_FS-A1WX         17180  0-0/0-0=16264,0-0/3-2=916  []
+   Panasonic_FS-A1WSX        17180  0-0/0-0=16264,0-0/3-2=916  []
+   Panasonic_FS-A1GT          1831  0-0/0-0=1831  []
+   Panasonic_FS-A1ST          1832  0-0/0-0=1832  []
+   zerobas_MSX1_EU            6840  0/0=6840  []
+
+SCREEN -  DIM Q(9)
+   Philips_VG_8020           17584  0/0=17584  []
+   Philips_NMS_8250          24474  0/0=23536,0/3-3=938  []
+   Sony_HB-F900              21226  0/0=20336,0/3-2=890  []
+   Panasonic_FS-A1WX         17584  0-0/0-0=17584  []
+   Panasonic_FS-A1WSX        17584  0-0/0-0=17584  []
+   Panasonic_FS-A1GT          3358  0-0/0-0=3358  []
+   Panasonic_FS-A1ST          3345  0-0/0-0=3345  []
+   zerobas_MSX1_EU           16114  0/0=16114  []
+
+SCREEN -  ERASE Q
+   Philips_VG_8020            6371  0/0=6371  []
+   Philips_NMS_8250           6371  0/0=6371  []
+   Sony_HB-F900               6371  0/0=6371  []
+   Panasonic_FS-A1WX          6371  0-0/0-0=6371  []
+   Panasonic_FS-A1WSX         6371  0-0/0-0=6371  []
+   Panasonic_FS-A1GT          1281  0-0/0-0=1281  []
+   Panasonic_FS-A1ST          1281  0-0/0-0=1281  []
+   zerobas_MSX1_EU            4800  0/0=4800  []
+
+SCREEN -  A=FRE(0)
+   Philips_VG_8020           16102  0/0=16102  []
+   Philips_NMS_8250          21708  0/0=20770,0/3-3=938  []
+   Sony_HB-F900              22461  0/0=21571,0/3-2=890  []
+   Panasonic_FS-A1WX         22864  0-0/0-0=21948,0-0/3-2=916  []
+   Panasonic_FS-A1WSX        22864  0-0/0-0=21948,0-0/3-2=916  []
+   Panasonic_FS-A1GT          2724  0-0/0-0=2724  []
+   Panasonic_FS-A1ST          2877  0-0/0-0=2877  []
+   zerobas_MSX1_EU           24470  0/0=19276,0/3-2=4767,3-2/0=427  []
+
+SCREEN -  A=FRE("")
+   Philips_VG_8020           22993  0/0=22993  []
+   Philips_NMS_8250          29883  0/0=28945,0/3-3=938  []
+   Sony_HB-F900              31012  0/0=30122,0/3-2=890  []
+   Panasonic_FS-A1WX         22993  0-0/0-0=22993  []
+   Panasonic_FS-A1WSX        22993  0-0/0-0=22993  []
+   Panasonic_FS-A1GT          4417  0-0/0-0=4417  []
+   Panasonic_FS-A1ST          4423  0-0/0-0=4423  []
+   zerobas_MSX1_EU           20343  0/0=12142,3-2/0=8201  []
+
+SCREEN -  FORI=1TO9:NEXT
+   Philips_VG_8020           64013  0/0=64013  []
+   Philips_NMS_8250          66843  0/0=65905,0/3-3=938  []
+   Sony_HB-F900              70413  0/0=68633,0/3-2=1780  []
+   Panasonic_FS-A1WX         66798  0-0/0-0=65882,0-0/3-2=916  []
+   Panasonic_FS-A1WSX        70467  0-0/0-0=68635,0-0/3-2=1832  []
+   Panasonic_FS-A1GT         11185  0-0/0-0=11185  []
+   Panasonic_FS-A1ST         11171  0-0/0-0=11171  []
+   zerobas_MSX1_EU           44378  0/0=44378  []
+
+SCREEN -  GOSUB10
+   Philips_VG_8020           10367  0/0=10367  []
+   Philips_NMS_8250          10367  0/0=10367  []
+   Sony_HB-F900              18386  0/0=17496,0/3-2=890  []
+   Panasonic_FS-A1WX         18413  0-0/0-0=17497,0-0/3-2=916  []
+   Panasonic_FS-A1WSX        18413  0-0/0-0=17497,0-0/3-2=916  []
+   Panasonic_FS-A1GT          2006  0-0/0-0=2006  []
+   Panasonic_FS-A1ST          2007  0-0/0-0=2007  []
+   zerobas_MSX1_EU            6640  0/0=6640  []
+
+SCREEN -  IF B THEN A=2
+   Philips_VG_8020           15385  0/0=15385  []
+   Philips_NMS_8250          23476  0/0=22538,0/3-3=938  []
+   Sony_HB-F900              19027  0/0=18137,0/3-2=890  []
+   Panasonic_FS-A1WX         15385  0-0/0-0=15385  []
+   Panasonic_FS-A1WSX        15385  0-0/0-0=15385  []
+   Panasonic_FS-A1GT          3036  0-0/0-0=3036  []
+   Panasonic_FS-A1ST          3036  0-0/0-0=3036  []
+   zerobas_MSX1_EU           10796  0/0=10796  []
+
+SCREEN -  READ A
+   Philips_VG_8020           14599  0/0=14599  []
+   Philips_NMS_8250          22690  0/0=21752,0/3-3=938  []
+   Sony_HB-F900              22618  0/0=21728,0/3-2=890  []
+   Panasonic_FS-A1WX         14599  0-0/0-0=14599  []
+   Panasonic_FS-A1WSX        14599  0-0/0-0=14599  []
+   Panasonic_FS-A1GT          2868  0-0/0-0=2868  []
+   Panasonic_FS-A1ST          2856  0-0/0-0=2856  []
+   zerobas_MSX1_EU           11331  0/0=8997,3-2/0=2334  []
+
+SCREEN -  RESTORE
+   Philips_VG_8020            5147  0/0=5147  []
+   Philips_NMS_8250           5147  0/0=5147  []
+   Sony_HB-F900               8789  0/0=7899,0/3-2=890  []
+   Panasonic_FS-A1WX         13193  0-0/0-0=12277,0-0/3-2=916  []
+   Panasonic_FS-A1WSX        13193  0-0/0-0=12277,0-0/3-2=916  []
+   Panasonic_FS-A1GT          1040  0-0/0-0=1040  []
+   Panasonic_FS-A1ST          1039  0-0/0-0=1039  []
+   zerobas_MSX1_EU            3702  0/0=3702  []
+
+SCREEN -  DEFINTZ
+   Philips_VG_8020            5471  0/0=5471  []
+   Philips_NMS_8250           5471  0/0=5471  []
+   Sony_HB-F900              13490  0/0=12600,0/3-2=890  []
+   Panasonic_FS-A1WX          5471  0-0/0-0=5471  []
+   Panasonic_FS-A1WSX         5471  0-0/0-0=5471  []
+   Panasonic_FS-A1GT          1092  0-0/0-0=1092  []
+   Panasonic_FS-A1ST          1093  0-0/0-0=1093  []
+   zerobas_MSX1_EU            5720  0/0=5018,0/3-2=702  []
+
+SCREEN -  CLEAR
+   Philips_VG_8020           11080  0/0=11080  []
+   Philips_NMS_8250          10196  0/0=10196  []
+   Sony_HB-F900              18215  0/0=17325,0/3-2=890  []
+   Panasonic_FS-A1WX         18242  0-0/0-0=17326,0-0/3-2=916  []
+   Panasonic_FS-A1WSX        10196  0-0/0-0=10196  []
+   Panasonic_FS-A1GT          1966  0-0/0-0=1966  []
+   Panasonic_FS-A1ST          1979  0-0/0-0=1979  []
+   zerobas_MSX1_EU           11403  0/0=11403  []
+
+SCREEN -  PRINT B;
+   Philips_VG_8020           21535  0/0=21535  []
+   Philips_NMS_8250          29906  0/0=28968,0/3-3=938  []
+   Sony_HB-F900              25457  0/0=24567,0/3-2=890  []
+   Panasonic_FS-A1WX         29886  0-0/0-0=28970,0-0/3-2=916  []
+   Panasonic_FS-A1WSX        21840  0-0/0-0=21840  []
+   Panasonic_FS-A1GT          4922  0-0/0-0=4922  []
+   Panasonic_FS-A1ST          4922  0-0/0-0=4922  []
+   zerobas_MSX1_EU           15178  0/0=15178  []
+
+SCREEN -  PRINT B$;
+   Philips_VG_8020           11260  0/0=11260  []
+   Philips_NMS_8250          11372  0/0=11372  []
+   Sony_HB-F900              19391  0/0=18501,0/3-2=890  []
+   Panasonic_FS-A1WX         11382  0-0/0-0=11382  []
+   Panasonic_FS-A1WSX        11382  0-0/0-0=11382  []
+   Panasonic_FS-A1GT          2527  0-0/0-0=2527  []
+   Panasonic_FS-A1ST          2530  0-0/0-0=2530  []
+   zerobas_MSX1_EU            9643  0/0=9643  []
+
+SCREEN -  PRINT USING "##.#";B;
+   Philips_VG_8020           33363  0/0=33363  []
+   Philips_NMS_8250          41678  0/0=40740,0/3-3=938  []
+   Sony_HB-F900              37229  0/0=36339,0/3-2=890  []
+   Panasonic_FS-A1WX         33607  0-0/0-0=33607  []
+   Panasonic_FS-A1WSX        33607  0-0/0-0=33607  []
+   Panasonic_FS-A1GT          6965  0-0/0-0=6965  []
+   Panasonic_FS-A1ST          6968  0-0/0-0=6968  []
+   zerobas_MSX1_EU           28458  0/0=20913,0/3-2=3180,3-2/0=4365  []
+
+SCREEN -  LOCATE 1,1
+   Philips_VG_8020           19496  0/0=19496  []
+   Philips_NMS_8250          21125  0/0=20187,0/3-3=938  []
+   Sony_HB-F900              17877  0/0=16987,0/3-2=890  []
+   Panasonic_FS-A1WX         14235  0-0/0-0=14235  []
+   Panasonic_FS-A1WSX        22281  0-0/0-0=21365,0-0/3-2=916  []
+   Panasonic_FS-A1GT          2890  0-0/0-0=2890  []
+   Panasonic_FS-A1ST          2890  0-0/0-0=2890  []
+   zerobas_MSX1_EU            6344  0/0=6344  []
+
+SCREEN -  WIDTH 37
+   Philips_VG_8020            6983  0/0=6983  []
+   Philips_NMS_8250           8881  0/0=8704,3-0/0=177  [15D]
+   Sony_HB-F900              85326  0/0=25230,0/3-2=1780,3-0/0=58316  [15D,119]
+   Panasonic_FS-A1WX        117752  0-0/0-0=29122,0-0/3-2=1832,3-1/0-0=86798  [15D,119,11D]
+   Panasonic_FS-A1WSX        85291  0-0/0-0=22551,0-0/3-2=916,3-1/0-0=61824  [15D,119]
+   Panasonic_FS-A1GT         72984  0-0/0-0=4565,0-0/3-2=553,3-1/0-0=67865  [15D,119,11D]
+   Panasonic_FS-A1ST         73870  0-0/0-0=5414,0-0/3-2=554,3-1/0-0=67902  [15D,119,11D]
+   zerobas_MSX1_EU            7093  0/0=6594,0/3-2=499  []
+
+SCREEN -  CLS
+   Philips_VG_8020           86471  0/0=86471  []
+   Philips_NMS_8250          43142  0/0=13106,0/3-3=938,3-0/0=29098  [115]
+   Sony_HB-F900              39408  0/0=9858,0/3-2=890,3-0/0=28660  [115]
+   Panasonic_FS-A1WX         62677  0-0/0-0=18130,0-0/3-2=916,0-0/3-3=522,3-1/0-0=43109  [115,11D]
+   Panasonic_FS-A1WSX        47599  0-0/0-0=16221,0-0/3-2=916,0-0/3-3=522,3-1/0-0=29940  [115]
+   Panasonic_FS-A1GT         36864  0-0/0-0=2242,0-0/3-2=384,0-0/3-3=345,3-1/0-0=33894  [115,11D]
+   Panasonic_FS-A1ST         36864  0-0/0-0=2242,0-0/3-2=384,0-0/3-3=344,3-1/0-0=33894  [115,11D]
+   zerobas_MSX1_EU           52222  0/0=40850,3-2/0=11372  []
+
+SCREEN -  KEY OFF
+   Philips_VG_8020            8222  0/0=8222  []
+   Philips_NMS_8250           8278  0/0=8278  []
+   Sony_HB-F900              16411  0/0=15521,0/3-2=890  []
+   Panasonic_FS-A1WX         16481  0-0/0-0=15565,0-0/3-2=916  []
+   Panasonic_FS-A1WSX        16481  0-0/0-0=15565,0-0/3-2=916  []
+   Panasonic_FS-A1GT          2518  0-0/0-0=2518  []
+   Panasonic_FS-A1ST          2530  0-0/0-0=2530  []
+   zerobas_MSX1_EU            8077  0/0=7575,0/3-2=502  []
+
+SCREEN -  KEY ON
+   Philips_VG_8020           17025  0/0=17025  []
+   Philips_NMS_8250          26368  0/0=13228,0/3-3=938,3-0/0=12202  [11D]
+   Sony_HB-F900              23996  0/0=9980,0/3-2=890,3-0/0=13126  [11D]
+   Panasonic_FS-A1WX         20421  0-0/0-0=7252,3-1/0-0=13169  [11D]
+   Panasonic_FS-A1WSX        20421  0-0/0-0=7252,3-1/0-0=13169  [11D]
+   Panasonic_FS-A1GT          5105  0-0/0-0=1457,3-1/0-0=3648  [11D]
+   Panasonic_FS-A1ST          5095  0-0/0-0=1468,3-1/0-0=3627  [11D]
+   zerobas_MSX1_EU           11294  0/0=10789,0/3-2=505  []
+
+SCREEN -  KEY 1,"A"
+   Philips_VG_8020           22615  0/0=22615  []
+   Philips_NMS_8250          10059  0/0=10059  []
+   Sony_HB-F900              13701  0/0=12811,0/3-2=890  []
+   Panasonic_FS-A1WX         31809  0-0/0-0=19103,0-0/3-2=916,3-1/0-0=11790  [11D]
+   Panasonic_FS-A1WSX        18105  0-0/0-0=17189,0-0/3-2=916  []
+   Panasonic_FS-A1GT          5681  0-0/0-0=2366,3-1/0-0=3315  [11D]
+   Panasonic_FS-A1ST          5694  0-0/0-0=2364,3-1/0-0=3330  [11D]
+   zerobas_MSX1_EU           22509  0/0=9395,0/3-2=822,3-2/0=12292  []
+
+SCREEN -  COLOR 15,4,7
+   Philips_VG_8020           11755  0/0=11755  []
+   Philips_NMS_8250          23188  0/0=19016,0/3-3=938,3-0/0=3234  [155]
+   Sony_HB-F900              18739  0/0=14615,0/3-2=890,3-0/0=3234  [155]
+   Panasonic_FS-A1WX         16446  0-0/0-0=11887,3-1/0-0=4559  [155]
+   Panasonic_FS-A1WSX        24492  0-0/0-0=19017,0-0/3-2=916,3-1/0-0=4559  [155]
+   Panasonic_FS-A1GT          3425  0-0/0-0=2403,3-1/0-0=1022  [155]
+   Panasonic_FS-A1ST          3412  0-0/0-0=2390,3-1/0-0=1022  [155]
+   zerobas_MSX1_EU           10659  0/0=9026,0/3-2=1633  []
+
+SCREEN -  SCREEN 0
+   Philips_VG_8020         1084644  0/0=1084644  []
+   Philips_NMS_8250        1831710  0/0=1044832,0/3-3=23450,3-0/0=763428  [159]
+   Sony_HB-F900            1882214  0/0=1031626,0/3-2=27590,3-0/0=822998  [159]
+   Panasonic_FS-A1WX       2607855  0-0/0-0=1095932,0-0/3-2=39388,3-1/0-0=1472535  [159]
+   Panasonic_FS-A1WSX      2595324  0-0/0-0=1088802,0-0/3-2=38472,3-1/0-0=1468050  [159]
+   Panasonic_FS-A1GT        652092  0-0/0-0=200672,0-0/3-2=5656,3-1/0-0=445764  [159]
+   Panasonic_FS-A1ST        652213  0-0/0-0=201951,0-0/3-2=5671,3-1/0-0=444591  [159]
+   zerobas_MSX1_EU          123905  0/0=110462,0/3-2=1098,3-2/0=12345  []
+
+SCREEN -  SCREEN 1
+   Philips_VG_8020         1107300  0/0=1107300  []
+   Philips_NMS_8250        1901292  0/0=1052717,0/3-3=24388,3-0/0=824187  [159,11D]
+   Sony_HB-F900            1945705  0/0=1040688,0/3-2=28480,3-0/0=876537  [159,11D]
+   Panasonic_FS-A1WX       2662625  0-0/0-0=1100642,0-0/3-2=40304,3-1/0-0=1521679  [159,11D]
+   Panasonic_FS-A1WSX      2658980  0-0/0-0=1097889,0-0/3-2=39388,3-1/0-0=1521703  [159,11D]
+   Panasonic_FS-A1GT        712517  0-0/0-0=201674,0-0/3-2=6159,3-1/0-0=504684  [159,11D]
+   Panasonic_FS-A1ST        710794  0-0/0-0=201628,0-0/3-2=6187,3-1/0-0=502979  [159,11D]
+   zerobas_MSX1_EU          141927  0/0=118938,0/3-2=1098,3-2/0=21891  []
+
+SCREEN -  SCREEN ,2
+   Philips_VG_8020          170021  0/0=170021  []
+   Philips_NMS_8250         130325  0/0=21715,0/3-3=1876,3-0/0=106734  [159]
+   Sony_HB-F900             130647  0/0=21243,0/3-2=2670,3-0/0=106734  [159]
+   Panasonic_FS-A1WX         18800  0-0/0-0=15668,0-0/3-2=916,3-1/0-0=2216  [159]
+   Panasonic_FS-A1WSX        10754  0-0/0-0=8538,3-1/0-0=2216  [159]
+   Panasonic_FS-A1GT          2320  0-0/0-0=1724,3-1/0-0=596  [159]
+   Panasonic_FS-A1ST          2320  0-0/0-0=1724,3-1/0-0=596  [159]
+   zerobas_MSX1_EU            9454  0/0=7906,0/3-2=1096,3-2/0=452  []
+
+SCREEN -  BEEP
+   Philips_VG_8020          153248  0/0=153248  []
+   Philips_NMS_8250         178932  0/0=33362,0/3-3=2814,3-0/0=142756  [17D]
+   Sony_HB-F900             175540  0/0=30114,0/3-2=2670,3-0/0=142756  [17D]
+   Panasonic_FS-A1WX        168056  0-0/0-0=22958,0-0/3-2=1832,3-1/0-0=143266  [17D]
+   Panasonic_FS-A1WSX       168056  0-0/0-0=22958,0-0/3-2=1832,3-1/0-0=143266  [17D]
+   Panasonic_FS-A1GT        149894  0-0/0-0=4669,0-0/3-2=1119,3-1/0-0=144107  [17D]
+   Panasonic_FS-A1ST        149900  0-0/0-0=4644,0-0/3-2=1106,3-1/0-0=144150  [17D]
+   zerobas_MSX1_EU          150328  0/0=5145,0/3-2=145183  []
+
+SCREEN -  SOUND 7,184
+   Philips_VG_8020            9001  0/0=9001  []
+   Philips_NMS_8250           9001  0/0=9001  []
+   Sony_HB-F900              12643  0/0=11753,0/3-2=890  []
+   Panasonic_FS-A1WX          9001  0-0/0-0=9001  []
+   Panasonic_FS-A1WSX         9001  0-0/0-0=9001  []
+   Panasonic_FS-A1GT          1807  0-0/0-0=1807  []
+   Panasonic_FS-A1ST          1807  0-0/0-0=1807  []
+   zerobas_MSX1_EU            6103  0/0=6103  []
+
+SCREEN -  PLAY "L64C"
+   Philips_VG_8020           92778  0/0=92778  []
+   Philips_NMS_8250         102498  0/0=100622,0/3-3=1876  []
+   Sony_HB-F900             110347  0/0=108567,0/3-2=1780  []
+   Panasonic_FS-A1WX        106732  0-0/0-0=105816,0-0/3-2=916  []
+   Panasonic_FS-A1WSX       110401  0-0/0-0=108569,0-0/3-2=1832  []
+   Panasonic_FS-A1GT         18550  0-0/0-0=18550  []
+   Panasonic_FS-A1ST         18542  0-0/0-0=18542  []
+   zerobas_MSX1_EU           22827  0/0=7155,0/3-2=15672  []
+
+SCREEN -  A$=INKEY$
+   Philips_VG_8020            8663  0/0=8663  []
+   Philips_NMS_8250           8663  0/0=8663  []
+   Sony_HB-F900              16682  0/0=15792,0/3-2=890  []
+   Panasonic_FS-A1WX          8663  0-0/0-0=8663  []
+   Panasonic_FS-A1WSX        16709  0-0/0-0=15793,0-0/3-2=916  []
+   Panasonic_FS-A1GT          1738  0-0/0-0=1738  []
+   Panasonic_FS-A1ST          1738  0-0/0-0=1738  []
+   zerobas_MSX1_EU            7023  0/0=7023  []
+
+SCREEN -  A=STICK(0)
+   Philips_VG_8020           12994  0/0=12994  []
+   Philips_NMS_8250          12994  0/0=12994  []
+   Sony_HB-F900              16636  0/0=15746,0/3-2=890  []
+   Panasonic_FS-A1WX         12994  0-0/0-0=12994  []
+   Panasonic_FS-A1WSX        12994  0-0/0-0=12994  []
+   Panasonic_FS-A1GT          2616  0-0/0-0=2616  []
+   Panasonic_FS-A1ST          2621  0-0/0-0=2621  []
+   zerobas_MSX1_EU            9925  0/0=9925  []
+
+SCREEN -  A=STRIG(0)
+   Philips_VG_8020           12938  0/0=12938  []
+   Philips_NMS_8250          19828  0/0=18890,0/3-3=938  []
+   Sony_HB-F900              16580  0/0=15690,0/3-2=890  []
+   Panasonic_FS-A1WX         20984  0-0/0-0=20068,0-0/3-2=916  []
+   Panasonic_FS-A1WSX        20984  0-0/0-0=20068,0-0/3-2=916  []
+   Panasonic_FS-A1GT          2596  0-0/0-0=2596  []
+   Panasonic_FS-A1ST          2614  0-0/0-0=2614  []
+   zerobas_MSX1_EU           10513  0/0=10513  []
+
+SCREEN -  A=PDL(1)
+   Philips_VG_8020           30838  0/0=30838  []
+   Philips_NMS_8250          33668  0/0=32730,0/3-3=938  []
+   Sony_HB-F900              29219  0/0=28329,0/3-2=890  []
+   Panasonic_FS-A1WX         33623  0-0/0-0=32707,0-0/3-2=916  []
+   Panasonic_FS-A1WSX        25577  0-0/0-0=25577  []
+   Panasonic_FS-A1GT          2578  0-0/0-0=2578  []
+   Panasonic_FS-A1ST          2568  0-0/0-0=2568  []
+   zerobas_MSX1_EU           21463  0/0=21463  []
+
+SCREEN -  A=PAD(0)
+   Philips_VG_8020           22313  0/0=22313  []
+   Philips_NMS_8250          30462  0/0=29524,0/3-3=938  []
+   Sony_HB-F900              30390  0/0=29500,0/3-2=890  []
+   Panasonic_FS-A1WX         30417  0-0/0-0=29501,0-0/3-2=916  []
+   Panasonic_FS-A1WSX        22371  0-0/0-0=22371  []
+   Panasonic_FS-A1GT         12986  0-0/0-0=12986  []
+   Panasonic_FS-A1ST         13007  0-0/0-0=13007  []
+   zerobas_MSX1_EU           10267  0/0=10267  []
+
+SCREEN -  A=PEEK(0)
+   Philips_VG_8020           14557  0/0=14557  []
+   Philips_NMS_8250          21447  0/0=20509,0/3-3=938  []
+   Sony_HB-F900              18199  0/0=17309,0/3-2=890  []
+   Panasonic_FS-A1WX         14557  0-0/0-0=14557  []
+   Panasonic_FS-A1WSX        22603  0-0/0-0=21687,0-0/3-2=916  []
+   Panasonic_FS-A1GT          2845  0-0/0-0=2845  []
+   Panasonic_FS-A1ST          2849  0-0/0-0=2849  []
+   zerobas_MSX1_EU           10456  0/0=10456  []
+
+SCREEN -  POKE 53248,1
+   Philips_VG_8020           13311  0/0=13311  []
+   Philips_NMS_8250          21402  0/0=20464,0/3-3=938  []
+   Sony_HB-F900              16953  0/0=16063,0/3-2=890  []
+   Panasonic_FS-A1WX         13311  0-0/0-0=13311  []
+   Panasonic_FS-A1WSX        13311  0-0/0-0=13311  []
+   Panasonic_FS-A1GT          2535  0-0/0-0=2535  []
+   Panasonic_FS-A1ST          2538  0-0/0-0=2538  []
+   zerobas_MSX1_EU            8013  0/0=8013  []
+
+SCREEN -  A=INP(168)
+   Philips_VG_8020           14143  0/0=14143  []
+   Philips_NMS_8250          22234  0/0=21296,0/3-3=938  []
+   Sony_HB-F900              22162  0/0=21272,0/3-2=890  []
+   Panasonic_FS-A1WX         14143  0-0/0-0=14143  []
+   Panasonic_FS-A1WSX        22189  0-0/0-0=21273,0-0/3-2=916  []
+   Panasonic_FS-A1GT          2780  0-0/0-0=2780  []
+   Panasonic_FS-A1ST          2782  0-0/0-0=2782  []
+   zerobas_MSX1_EU           10609  0/0=10609  []
+
+SCREEN -  OUT 47,0
+   Philips_VG_8020            8816  0/0=8816  []
+   Philips_NMS_8250           8816  0/0=8816  []
+   Sony_HB-F900              16835  0/0=15945,0/3-2=890  []
+   Panasonic_FS-A1WX          8816  0-0/0-0=8816  []
+   Panasonic_FS-A1WSX        16862  0-0/0-0=15946,0-0/3-2=916  []
+   Panasonic_FS-A1GT          1779  0-0/0-0=1779  []
+   Panasonic_FS-A1ST          1776  0-0/0-0=1776  []
+   zerobas_MSX1_EU            5888  0/0=5888  []
+
+SCREEN -  A=TIME
+   Philips_VG_8020           12559  0/0=12559  []
+   Philips_NMS_8250          19569  0/0=18631,0/3-3=938  []
+   Sony_HB-F900              16521  0/0=15631,0/3-2=890  []
+   Panasonic_FS-A1WX         20725  0-0/0-0=19809,0-0/3-2=916  []
+   Panasonic_FS-A1WSX        20525  0-0/0-0=19609,0-0/3-2=916  []
+   Panasonic_FS-A1GT          2444  0-0/0-0=2444  []
+   Panasonic_FS-A1ST          2429  0-0/0-0=2429  []
+   zerobas_MSX1_EU            9184  0/0=9184  []
+
+SCREEN -  TIME=0
+   Philips_VG_8020            6933  0/0=6933  []
+   Philips_NMS_8250           6933  0/0=6933  []
+   Sony_HB-F900              10575  0/0=9685,0/3-2=890  []
+   Panasonic_FS-A1WX         14979  0-0/0-0=14063,0-0/3-2=916  []
+   Panasonic_FS-A1WSX         6933  0-0/0-0=6933  []
+   Panasonic_FS-A1GT          1395  0-0/0-0=1395  []
+   Panasonic_FS-A1ST          1395  0-0/0-0=1395  []
+   zerobas_MSX1_EU            4676  0/0=4676  []
+
+SCREEN -  INTERVAL OFF
+   Philips_VG_8020            5918  0/0=5918  []
+   Philips_NMS_8250           5918  0/0=5918  []
+   Sony_HB-F900              13937  0/0=13047,0/3-2=890  []
+   Panasonic_FS-A1WX         13964  0-0/0-0=13048,0-0/3-2=916  []
+   Panasonic_FS-A1WSX         5918  0-0/0-0=5918  []
+   Panasonic_FS-A1GT          1203  0-0/0-0=1203  []
+   Panasonic_FS-A1ST          1203  0-0/0-0=1203  []
+   zerobas_MSX1_EU            4174  0/0=4174  []
+
+SCREEN -  ON INTERVAL=9 GOSUB 10
+   Philips_VG_8020           10088  0/0=10088  []
+   Philips_NMS_8250          10088  0/0=10088  []
+   Sony_HB-F900              13730  0/0=12840,0/3-2=890  []
+   Panasonic_FS-A1WX         10088  0-0/0-0=10088  []
+   Panasonic_FS-A1WSX        10088  0-0/0-0=10088  []
+   Panasonic_FS-A1GT          2033  0-0/0-0=2033  []
+   Panasonic_FS-A1ST          2033  0-0/0-0=2033  []
+   zerobas_MSX1_EU           11816  0/0=11816  []
+
+SCREEN -  ON KEY GOSUB 10
+   Philips_VG_8020            7195  0/0=7195  []
+   Philips_NMS_8250           7195  0/0=7195  []
+   Sony_HB-F900              15214  0/0=14324,0/3-2=890  []
+   Panasonic_FS-A1WX          7195  0-0/0-0=7195  []
+   Panasonic_FS-A1WSX        15241  0-0/0-0=14325,0-0/3-2=916  []
+   Panasonic_FS-A1GT          1443  0-0/0-0=1443  []
+   Panasonic_FS-A1ST          1432  0-0/0-0=1432  []
+   zerobas_MSX1_EU            4709  0/0=4709  []
+
+SCREEN -  A=VDP(1)
+   Philips_VG_8020           15167  0/0=15167  []
+   Philips_NMS_8250          24772  0/0=22456,0/3-3=938,3-0/0=1378  [165]
+   Sony_HB-F900              20323  0/0=18055,0/3-2=890,3-0/0=1378  [165]
+   Panasonic_FS-A1WX         17337  0-0/0-0=15327,3-1/0-0=2010  [165]
+   Panasonic_FS-A1WSX        25383  0-0/0-0=22457,0-0/3-2=916,3-1/0-0=2010  [165]
+   Panasonic_FS-A1GT          3465  0-0/0-0=3030,3-1/0-0=435  [165]
+   Panasonic_FS-A1ST          3466  0-0/0-0=3044,3-1/0-0=422  [165]
+   zerobas_MSX1_EU           16480  0/0=16480  []
+
+SCREEN -  VDP(7)=244
+   Philips_VG_8020            9430  0/0=9430  []
+   Philips_NMS_8250          11934  0/0=9981,3-0/0=1953  [161]
+   Sony_HB-F900              20439  0/0=17158,0/3-2=890,3-0/0=2391  [161]
+   Panasonic_FS-A1WX         20809  0-0/0-0=17135,0-0/3-2=916,3-1/0-0=2758  [161]
+   Panasonic_FS-A1WSX        12763  0-0/0-0=10005,3-1/0-0=2758  [161]
+   Panasonic_FS-A1GT          2652  0-0/0-0=2025,3-1/0-0=627  [161]
+   Panasonic_FS-A1ST          2653  0-0/0-0=2025,3-1/0-0=628  [161]
+   zerobas_MSX1_EU            8098  0/0=7535,3-2/0=563  []
+
+SCREEN -  A=BASE(2)
+   Philips_VG_8020           15002  0/0=15002  []
+   Philips_NMS_8250          24318  0/0=21893,0/3-3=938,3-0/0=1487  [16D]
+   Sony_HB-F900              21070  0/0=18693,0/3-2=890,3-0/0=1487  [16D]
+   Panasonic_FS-A1WX         26151  0-0/0-0=23095,0-0/3-2=916,3-1/0-0=2140  [16D]
+   Panasonic_FS-A1WSX        26151  0-0/0-0=23095,0-0/3-2=916,3-1/0-0=2140  [16D]
+   Panasonic_FS-A1GT          3580  0-0/0-0=3108,3-1/0-0=472  [16D]
+   Panasonic_FS-A1ST          3578  0-0/0-0=3118,3-1/0-0=460  [16D]
+   zerobas_MSX1_EU           10473  0/0=10473  []
+
+SCREEN -  BASE(2)=2048
+   Philips_VG_8020           12551  0/0=12551  []
+   Philips_NMS_8250          27645  0/0=17032,0/3-3=938,3-0/0=9675  [169]
+   Sony_HB-F900              74451  0/0=19808,0/3-2=1780,3-0/0=52863  [169]
+   Panasonic_FS-A1WX         71135  0-0/0-0=19834,0-0/3-2=1832,3-1/0-0=49469  [169]
+   Panasonic_FS-A1WSX        67444  0-0/0-0=17033,0-0/3-2=916,3-1/0-0=49495  [169]
+   Panasonic_FS-A1GT         48650  0-0/0-0=3546,0-0/3-2=567,3-1/0-0=44537  [169]
+   Panasonic_FS-A1ST         46930  0-0/0-0=2606,0-0/3-2=553,3-1/0-0=43771  [169]
+   zerobas_MSX1_EU           11633  0/0=7464,3-2/0=4169  []
+
+SCREEN -  VPOKE 0,1
+   Philips_VG_8020            8892  0/0=8892  []
+   Philips_NMS_8250          11967  0/0=10186,3-0/0=1781  [171]
+   Sony_HB-F900              20472  0/0=17363,0/3-2=890,3-0/0=2219  [171]
+   Panasonic_FS-A1WX         12633  0-0/0-0=10210,3-1/0-0=2423  [171]
+   Panasonic_FS-A1WSX        12633  0-0/0-0=10210,3-1/0-0=2423  [171]
+   Panasonic_FS-A1GT          2812  0-0/0-0=2060,3-1/0-0=752  [171]
+   Panasonic_FS-A1ST          2797  0-0/0-0=2069,3-1/0-0=728  [171]
+   zerobas_MSX1_EU            5785  0/0=5785  []
+
+SCREEN -  A=VPEEK(0)
+   Philips_VG_8020           14406  0/0=14406  []
+   Philips_NMS_8250          25575  0/0=23337,0/3-3=938,3-0/0=1300  [175]
+   Sony_HB-F900              25503  0/0=23313,0/3-2=890,3-0/0=1300  [175]
+   Panasonic_FS-A1WX         18150  0-0/0-0=16208,3-1/0-0=1942  [175]
+   Panasonic_FS-A1WSX        26196  0-0/0-0=23338,0-0/3-2=916,3-1/0-0=1942  [175]
+   Panasonic_FS-A1GT          3860  0-0/0-0=3201,3-1/0-0=659  [175]
+   Panasonic_FS-A1ST          3865  0-0/0-0=3219,3-1/0-0=647  [175]
+   zerobas_MSX1_EU            9811  0/0=9811  []
+
+SCREEN -  A=POS(0)
+   Philips_VG_8020           12379  0/0=12379  []
+   Philips_NMS_8250          12379  0/0=12379  []
+   Sony_HB-F900              16021  0/0=15131,0/3-2=890  []
+   Panasonic_FS-A1WX         12379  0-0/0-0=12379  []
+   Panasonic_FS-A1WSX        12379  0-0/0-0=12379  []
+   Panasonic_FS-A1GT          2467  0-0/0-0=2467  []
+   Panasonic_FS-A1ST          2470  0-0/0-0=2470  []
+   zerobas_MSX1_EU            9111  0/0=9111  []
+
+SCREEN -  A=CSRLIN
+   Philips_VG_8020           10751  0/0=10751  []
+   Philips_NMS_8250          10751  0/0=10751  []
+   Sony_HB-F900              18770  0/0=17880,0/3-2=890  []
+   Panasonic_FS-A1WX         18797  0-0/0-0=17881,0-0/3-2=916  []
+   Panasonic_FS-A1WSX        10751  0-0/0-0=10751  []
+   Panasonic_FS-A1GT          2152  0-0/0-0=2152  []
+   Panasonic_FS-A1ST          2139  0-0/0-0=2139  []
+   zerobas_MSX1_EU            8200  0/0=8200  []
+
+SCREEN -  A=VARPTR(B)
+   Philips_VG_8020           14343  0/0=14343  []
+   Philips_NMS_8250          22434  0/0=21496,0/3-3=938  []
+   Sony_HB-F900              22362  0/0=21472,0/3-2=890  []
+   Panasonic_FS-A1WX         14343  0-0/0-0=14343  []
+   Panasonic_FS-A1WSX        22389  0-0/0-0=21473,0-0/3-2=916  []
+   Panasonic_FS-A1GT          2771  0-0/0-0=2771  []
+   Panasonic_FS-A1ST          2771  0-0/0-0=2771  []
+   zerobas_MSX1_EU           10668  0/0=10668  []
+
+SCREEN -  A=USR(0)
+   Philips_VG_8020               - ERR 5  0/0=30623265  []
+   Philips_NMS_8250              - ERR 5  0/0=29224011,0/3-3=391232,3-0/0=144294  [17D,181]
+   Sony_HB-F900                  - ERR 5  0/0=29197868,0/3-2=444196,3-0/0=143126  [17D,181]
+   Panasonic_FS-A1WX             - ERR 5  0-0/0-0=28419450,0-0/3-2=445267,3-1/0-0=144706  [17D,181]
+   Panasonic_FS-A1WSX            - ERR 5  0-0/0-0=28409835,0-0/3-2=444351,3-1/0-0=147260  [17D,181]
+   Panasonic_FS-A1GT             - ERR 5  0-0/0-0=30816145,0-0/3-2=294851,3-1/0-0=145075  [17D,181]
+   Panasonic_FS-A1ST             - ERR 5  0-0/0-0=30817888,0-0/3-2=295657,3-1/0-0=144521  [17D,181]
+   zerobas_MSX1_EU               - ERR 5  0/0=30528504,0/3-2=4019  []
+
+SCREEN -  MOTOR OFF
+   Philips_VG_8020            5384  0/0=5384  []
+   Philips_NMS_8250           5384  0/0=5384  []
+   Sony_HB-F900               9026  0/0=8136,0/3-2=890  []
+   Panasonic_FS-A1WX         13430  0-0/0-0=12514,0-0/3-2=916  []
+   Panasonic_FS-A1WSX        13499  0-0/0-0=12583,0-0/3-2=916  []
+   Panasonic_FS-A1GT             - ERR 2  0-0/0-0=30816875,0-0/3-2=294846,3-1/0-0=144853  [17D,181]
+   Panasonic_FS-A1ST             - ERR 2  0-0/0-0=30814651,0-0/3-2=295551,3-1/0-0=144461  [17D,181]
+   zerobas_MSX1_EU            3847  0/0=3847  []
+
+SCREEN -  LIST
+   Philips_VG_8020               -  0/0=30631071  []
+   Philips_NMS_8250              -  0/0=29424446,0/3-3=392084,3-0/0=1976  [181]
+   Sony_HB-F900                  -  0/0=29333582,0/3-2=444110,3-0/0=808  [181]
+   Panasonic_FS-A1WX             -  0-0/0-0=28614221,0-0/3-2=446092,3-1/0-0=1440  [181]
+   Panasonic_FS-A1WSX            -  0-0/0-0=28671383,0-0/3-2=447008,3-1/0-0=3240  [181]
+   Panasonic_FS-A1GT             -  0-0/0-0=30960649,0-0/3-2=294776,3-1/0-0=767  [181]
+   Panasonic_FS-A1ST             -  0-0/0-0=30958680,0-0/3-2=295474,3-1/0-0=340  [181]
+   zerobas_MSX1_EU               -  0/0=30568509,0/3-2=4773,3-2/0=9528  []
+
+SCREEN -  LIST 10
+   Philips_VG_8020               -  0/0=30636217  []
+   Philips_NMS_8250              -  0/0=29434813,0/3-3=392084,3-0/0=1976  [181]
+   Sony_HB-F900                  -  0/0=29337230,0/3-2=444110,3-0/0=808  [181]
+   Panasonic_FS-A1WX             -  0-0/0-0=28610573,0-0/3-2=445176,3-1/0-0=1440  [181]
+   Panasonic_FS-A1WSX            -  0-0/0-0=28550220,0-0/3-2=444260,3-1/0-0=3240  [181]
+   Panasonic_FS-A1GT             -  0-0/0-0=30961264,0-0/3-2=294830,3-1/0-0=766  [181]
+   Panasonic_FS-A1ST             -  0-0/0-0=30959125,0-0/3-2=295627,3-1/0-0=340  [181]
+   zerobas_MSX1_EU               -  0/0=30597150,0/3-2=4860,3-2/0=3920  []
+
+SCREEN -  RENUM
+   Philips_VG_8020               -  0/0=30638111  []
+   Philips_NMS_8250              -  0/0=29414385,0/3-3=392084,3-0/0=1976  [181]
+   Sony_HB-F900                  -  0/0=29351733,0/3-2=444110,3-0/0=808  [181]
+   Panasonic_FS-A1WX             -  0-0/0-0=28574223,0-0/3-2=445176,3-1/0-0=1440  [181]
+   Panasonic_FS-A1WSX            -  0-0/0-0=28565175,0-0/3-2=444260,3-1/0-0=3240  [181]
+   Panasonic_FS-A1GT             -  0-0/0-0=30971850,0-0/3-2=294789,3-1/0-0=781  [181]
+   Panasonic_FS-A1ST             -  0-0/0-0=30973486,0-0/3-2=295503,3-1/0-0=339  [181]
+   zerobas_MSX1_EU               -  0/0=30571965,0/3-2=11961  []
+
+SCREEN -  DELETE 30
+   Philips_VG_8020               -  0/0=30616764  []
+   Philips_NMS_8250              -  0/0=29347151,0/3-3=391146,3-0/0=2414  [181]
+   Sony_HB-F900                  -  0/0=29323863,0/3-2=444110,3-0/0=808  [181]
+   Panasonic_FS-A1WX             -  0-0/0-0=28542886,0-0/3-2=444260,3-1/0-0=1440  [181]
+   Panasonic_FS-A1WSX            -  0-0/0-0=28658900,0-0/3-2=446092,3-1/0-0=3240  [181]
+   Panasonic_FS-A1GT             -  0-0/0-0=30972220,0-0/3-2=294773,3-1/0-0=778  [181]
+   Panasonic_FS-A1ST             -  0-0/0-0=30970195,0-0/3-2=295546,3-1/0-0=340  [181]
+   zerobas_MSX1_EU               -  0/0=30513795,0/3-2=10335  []
+
+SCREEN -  CLOSE
+   Philips_VG_8020            6106  0/0=6106  []
+   Philips_NMS_8250           6106  0/0=6106  []
+   Sony_HB-F900              14125  0/0=13235,0/3-2=890  []
+   Panasonic_FS-A1WX          6106  0-0/0-0=6106  []
+   Panasonic_FS-A1WSX        14152  0-0/0-0=13236,0-0/3-2=916  []
+   Panasonic_FS-A1GT          1237  0-0/0-0=1237  []
+   Panasonic_FS-A1ST          1239  0-0/0-0=1239  []
+   zerobas_MSX1_EU            7688  0/0=7287,3-2/0=401  []
+
+SCREEN -  MAXFILES=1
+   Philips_VG_8020           14198  0/0=14198  []
+   Philips_NMS_8250          22289  0/0=21351,0/3-3=938  []
+   Sony_HB-F900              22217  0/0=21327,0/3-2=890  []
+   Panasonic_FS-A1WX         22244  0-0/0-0=21328,0-0/3-2=916  []
+   Panasonic_FS-A1WSX        14198  0-0/0-0=14198  []
+   Panasonic_FS-A1GT          2782  0-0/0-0=2782  []
+   Panasonic_FS-A1ST          2784  0-0/0-0=2784  []
+   zerobas_MSX1_EU           15924  0/0=15067,3-2/0=857  []
+
+SCREEN -  A=VDP(9)
+   Philips_NMS_8250          24709  0/0=22401,0/3-3=938,3-0/0=1370  [165]
+   Sony_HB-F900              20260  0/0=18000,0/3-2=890,3-0/0=1370  [165]
+   Panasonic_FS-A1WX         25355  0-0/0-0=22402,0-0/3-2=916,3-1/0-0=2037  [165]
+   Panasonic_FS-A1WSX        17309  0-0/0-0=15272,3-1/0-0=2037  [165]
+   Panasonic_FS-A1GT          3431  0-0/0-0=2993,3-1/0-0=438  [165]
+   Panasonic_FS-A1ST          3431  0-0/0-0=2993,3-1/0-0=438  [165]
+
+SCREEN -  VDP(24)=0
+   Philips_NMS_8250          11979  0/0=9981,3-0/0=1998  [161]
+   Sony_HB-F900              15621  0/0=12733,0/3-2=890,3-0/0=1998  [161]
+   Panasonic_FS-A1WX         12827  0-0/0-0=10005,3-1/0-0=2822  [161]
+   Panasonic_FS-A1WSX        21675  0-0/0-0=17183,0-0/3-2=916,3-1/0-0=3576  [161]
+   Panasonic_FS-A1GT          2662  0-0/0-0=2025,3-1/0-0=637  [161]
+   Panasonic_FS-A1ST          2658  0-0/0-0=2022,3-1/0-0=636  [161]
+
+SCREEN -  A=BASE(20)
+   Philips_NMS_8250          25610  0/0=23134,0/3-3=938,3-0/0=1538  [16D]
+   Sony_HB-F900              21161  0/0=18733,0/3-2=890,3-0/0=1538  [16D]
+   Panasonic_FS-A1WX         18196  0-0/0-0=16005,3-1/0-0=2191  [16D]
+   Panasonic_FS-A1WSX        26242  0-0/0-0=23135,0-0/3-2=916,3-1/0-0=2191  [16D]
+   Panasonic_FS-A1GT          3588  0-0/0-0=3122,3-1/0-0=466  [16D]
+   Panasonic_FS-A1ST          3601  0-0/0-0=3136,3-1/0-0=465  [16D]
+
+SCREEN -  COLOR=NEW
+   Philips_NMS_8250          35022  0/0=12888,0/3-3=938,3-0/0=21196  [155]
+   Sony_HB-F900              31288  0/0=9640,0/3-2=890,3-0/0=20758  [155]
+   Panasonic_FS-A1WX         45084  0-0/0-0=17868,0-0/3-2=916,0-0/3-3=1044,3-1/0-0=25256  [155]
+   Panasonic_FS-A1WSX        45084  0-0/0-0=17868,0-0/3-2=916,0-0/3-3=1044,3-1/0-0=25256  [155]
+   Panasonic_FS-A1GT         11737  0-0/0-0=2201,0-0/3-2=758,0-0/3-3=686,3-1/0-0=8092  [155]
+   Panasonic_FS-A1ST         11736  0-0/0-0=2188,0-0/3-2=784,0-0/3-3=675,3-1/0-0=8089  [155]
+
+SCREEN -  COLOR=(1,2,3,4)
+   Philips_NMS_8250          27907  0/0=20389,0/3-3=938,3-0/0=6580  [155]
+   Sony_HB-F900              74713  0/0=23165,0/3-2=1780,3-0/0=49768  [155]
+   Panasonic_FS-A1WX         71539  0-0/0-0=25104,0-0/3-2=1832,0-0/3-3=522,3-1/0-0=44081  [155]
+   Panasonic_FS-A1WSX        67848  0-0/0-0=22303,0-0/3-2=916,0-0/3-3=522,3-1/0-0=44107  [155]
+   Panasonic_FS-A1GT         46387  0-0/0-0=3693,0-0/3-2=932,0-0/3-3=349,3-1/0-0=41412  [155]
+   Panasonic_FS-A1ST         48220  0-0/0-0=4580,0-0/3-2=945,0-0/3-3=337,3-1/0-0=42358  [155]
+
+SCREEN -  COLOR=RESTORE
+   Philips_NMS_8250           9501  0/0=6888,3-0/0=2613  [155]
+   Sony_HB-F900              18006  0/0=14065,0/3-2=890,3-0/0=3051  [155]
+   Panasonic_FS-A1WX         20915  0-0/0-0=15955,0-0/3-2=916,0-0/3-3=522,3-1/0-0=3522  [155]
+   Panasonic_FS-A1WSX        12869  0-0/0-0=8825,0-0/3-3=522,3-1/0-0=3522  [155]
+   Panasonic_FS-A1GT          5066  0-0/0-0=1792,0-0/3-2=392,0-0/3-3=337,3-1/0-0=2545  [155]
+   Panasonic_FS-A1ST          5038  0-0/0-0=1791,0-0/3-2=385,0-0/3-3=343,3-1/0-0=2519  [155]
+
+SCREEN -  SET BEEP 1,4
+   Philips_NMS_8250          12142  0/0=10043,3-0/0=2099  [179]
+   Sony_HB-F900              20647  0/0=17220,0/3-2=890,3-0/0=2537  [179]
+   Panasonic_FS-A1WX         12798  0-0/0-0=10067,3-1/0-0=2731  [179]
+   Panasonic_FS-A1WSX        12798  0-0/0-0=10067,3-1/0-0=2731  [179]
+   Panasonic_FS-A1GT          2655  0-0/0-0=2064,3-1/0-0=591  [179]
+   Panasonic_FS-A1ST          2639  0-0/0-0=2037,3-1/0-0=602  [179]
+
+SCREEN -  SET ADJUST(0,0)
+   Philips_NMS_8250          21834  0/0=16896,0/3-3=938,3-0/0=4000  [179]
+   Sony_HB-F900              22248  0/0=16920,0/3-2=890,3-0/0=4438  [179]
+   Panasonic_FS-A1WX         22840  0-0/0-0=16897,0-0/3-2=916,3-1/0-0=5027  [179]
+   Panasonic_FS-A1WSX        14794  0-0/0-0=9767,3-1/0-0=5027  [179]
+   Panasonic_FS-A1GT          3032  0-0/0-0=1992,3-1/0-0=1040  [179]
+   Panasonic_FS-A1ST          3032  0-0/0-0=1992,3-1/0-0=1040  [179]
+
+SCREEN -  SET PROMPT "Ok"
+   Philips_NMS_8250          21750  0/0=15062,0/3-3=938,3-0/0=5750  [179]
+   Sony_HB-F900              23365  0/0=16287,0/3-2=890,3-0/0=6188  [179]
+   Panasonic_FS-A1WX         23955  0-0/0-0=16264,0-0/3-2=916,3-1/0-0=6775  [179]
+   Panasonic_FS-A1WSX        15909  0-0/0-0=9134,3-1/0-0=6775  [179]
+   Panasonic_FS-A1GT          3297  0-0/0-0=1841,3-1/0-0=1456  [179]
+   Panasonic_FS-A1ST          3294  0-0/0-0=1839,3-1/0-0=1455  [179]
+
+SCREEN -  SET SCREEN
+   Philips_NMS_8250           8324  0/0=7007,3-0/0=1317  [179]
+   Sony_HB-F900              16343  0/0=14136,0/3-2=890,3-0/0=1317  [179]
+   Panasonic_FS-A1WX          8358  0-0/0-0=7031,3-1/0-0=1327  [179]
+   Panasonic_FS-A1WSX         8348  0-0/0-0=7031,3-1/0-0=1317  [179]
+   Panasonic_FS-A1GT          1771  0-0/0-0=1416,3-1/0-0=355  [179]
+   Panasonic_FS-A1ST          1771  0-0/0-0=1430,3-1/0-0=341  [179]
+
+SCREEN -  GET DATE A$
+   Philips_NMS_8250          12513  0/0=8912,3-0/0=3601  [1B1]
+   Sony_HB-F900              20720  0/0=16089,0/3-2=890,3-0/0=3741  [1B1]
+   Panasonic_FS-A1WX         21233  0-0/0-0=16066,0-0/3-2=916,3-1/0-0=4251  [1B1]
+   Panasonic_FS-A1WSX        21233  0-0/0-0=16066,0-0/3-2=916,3-1/0-0=4251  [1B1]
+   Panasonic_FS-A1GT          2728  0-0/0-0=1808,3-1/0-0=920  [1B1]
+   Panasonic_FS-A1ST          2728  0-0/0-0=1808,3-1/0-0=920  [1B1]
+
+SCREEN -  GET TIME A$
+   Philips_NMS_8250          11921  0/0=8912,3-0/0=3009  [1B1]
+   Sony_HB-F900              15456  0/0=11664,0/3-2=890,3-0/0=2902  [1B1]
+   Panasonic_FS-A1WX         20832  0-0/0-0=16066,0-0/3-2=916,3-1/0-0=3850  [1B1]
+   Panasonic_FS-A1WSX        20832  0-0/0-0=16066,0-0/3-2=916,3-1/0-0=3850  [1B1]
+   Panasonic_FS-A1GT          2654  0-0/0-0=1805,3-1/0-0=849  [1B1]
+   Panasonic_FS-A1ST          2653  0-0/0-0=1817,3-1/0-0=836  [1B1]
+
+SCREEN -  SET DATE "24/12/24"
+   Philips_NMS_8250              - ERR 5  0/0=29076562,0/3-3=389356,3-0/0=148442  [179,17D,181]
+   Sony_HB-F900              24721  0/0=16671,0/3-2=890,3-0/0=7160  [179]
+   Panasonic_FS-A1WX         17265  0-0/0-0=9518,3-1/0-0=7747  [179]
+   Panasonic_FS-A1WSX        17265  0-0/0-0=9518,3-1/0-0=7747  [179]
+   Panasonic_FS-A1GT          3530  0-0/0-0=1915,3-1/0-0=1615  [179]
+   Panasonic_FS-A1ST          3526  0-0/0-0=1912,3-1/0-0=1614  [179]
+
+SCREEN -  SET TITLE "A"
+   Philips_NMS_8250          21713  0/0=16199,0/3-3=938,3-0/0=4576  [179]
+   Sony_HB-F900              17264  0/0=11798,0/3-2=890,3-0/0=4576  [179]
+   Panasonic_FS-A1WX         22786  0-0/0-0=16269,0-0/3-2=916,3-1/0-0=5601  [179]
+   Panasonic_FS-A1WSX        14671  0-0/0-0=9070,3-1/0-0=5601  [179]
+   Panasonic_FS-A1GT          3080  0-0/0-0=1846,3-1/0-0=1234  [179]
+   Panasonic_FS-A1ST          3078  0-0/0-0=1845,3-1/0-0=1233  [179]
+
+SCREEN -  CALL MEMINI
+   Philips_NMS_8250         898642  0/0=145214,0/3-2=11609,0/3-3=13786,3-0/0=512234,3-0/3-2=153942,3-0/3-3=61857  []
+   Sony_HB-F900            3741891  0/0=2929647,0/3-1=32256,0/3-2=6230,1/0=126,2/0=126,3-0/0=699871,3-1/0=73635  []
+   Panasonic_FS-A1WX       4366834  0-0/0-0=2884461,0-0/0-2=5201,0-0/3-0=32256,0-0/3-2=5496,0-1/0-0=446,0-2/0-0=446,0-3/0-0=446,1/0-0=126,2/0-0=126,3-0/0-0=73635,3-1/0-0=1364195  []
+   Panasonic_FS-A1WSX      4374162  0-0/0-0=2891627,0-0/0-2=5201,0-0/3-0=32256,0-0/3-2=6412,0-1/0-0=446,0-2/0-0=446,0-3/0-0=446,1/0-0=126,2/0-0=126,3-0/0-0=73635,3-1/0-0=1363441  []
+   Panasonic_FS-A1GT         61775  0-0/0-0=14026,0-0/0-2=1739,0-0/3-2=566,3-0/0-0=10144,3-1/0-0=35301  []
+   Panasonic_FS-A1ST         62538  0-0/0-0=14950,0-0/0-2=1610,0-0/3-2=553,3-0/0-0=10128,3-1/0-0=35297  []
+
+SCREEN -  CALL MFILES
+   Philips_NMS_8250              - ERR 70  0/0=29272034,0/3-3=397917,3-0/0=147225  [17D,181]
+   Sony_HB-F900                  - ERR 70  0/0=29179251,0/3-2=449943,3-0/0=146057  [17D,181]
+   Panasonic_FS-A1WX             - ERR 70  0-0/0-0=28392341,0-0/0-2=5201,0-0/3-2=450095,3-1/0-0=148458  [17D,181]
+   Panasonic_FS-A1WSX            - ERR 70  0-0/0-0=28455697,0-0/0-2=5201,0-0/3-2=451927,3-1/0-0=151012  [17D,181]
+   Panasonic_FS-A1GT             - ERR 70  0-0/0-0=30752739,0-0/0-2=1742,0-0/3-2=296181,3-1/0-0=145452  [17D,181]
+   Panasonic_FS-A1ST             - ERR 70  0-0/0-0=30752522,0-0/0-2=1621,0-0/3-2=296838,3-1/0-0=145109  [17D,181]
+
+SCREEN -  WIDTH 80
+   Philips_NMS_8250        2114489  0/0=1082288,0/3-3=27202,3-0/0=1004999  [15D,119,11D]
+   Sony_HB-F900            2065588  0/0=1061035,0/3-2=30260,3-0/0=974293  [15D,119,11D]
+   Panasonic_FS-A1WX       2834082  0-0/0-0=1121125,0-0/3-2=42136,3-1/0-0=1670821  [15D,119,11D]
+   Panasonic_FS-A1WSX      2846613  0-0/0-0=1128255,0-0/3-2=43052,3-1/0-0=1675306  [15D,119,11D]
+   Panasonic_FS-A1GT        830354  0-0/0-0=206222,0-0/3-2=7353,3-1/0-0=616779  [15D,119,11D]
+   Panasonic_FS-A1ST        832268  0-0/0-0=208177,0-0/3-2=7324,3-1/0-0=616767  [15D,119,11D]
+
+SCREEN 2  PSET(9,9)
+   Philips_VG_8020           11589  0/0=11589  []
+   Philips_NMS_8250          11959  0/0=11959  []
+   Sony_HB-F900              11959  0/0=11959  []
+   Panasonic_FS-A1WX         11982  0-0/0-0=11982  []
+   Panasonic_FS-A1WSX        11982  0-0/0-0=11982  []
+   Panasonic_FS-A1GT          2838  0-0/0-0=2838  []
+   Panasonic_FS-A1ST          2833  0-0/0-0=2833  []
+   zerobas_MSX1_EU            8964  0/0=7737,3-2/0=1227  []
+
+SCREEN 2  PSET(9,9),2
+   Philips_VG_8020           13574  0/0=13574  []
+   Philips_NMS_8250          13944  0/0=13944  []
+   Sony_HB-F900              13944  0/0=13944  []
+   Panasonic_FS-A1WX         13967  0-0/0-0=13967  []
+   Panasonic_FS-A1WSX        13967  0-0/0-0=13967  []
+   Panasonic_FS-A1GT          3234  0-0/0-0=3234  []
+   Panasonic_FS-A1ST          3228  0-0/0-0=3228  []
+   zerobas_MSX1_EU           10027  0/0=8800,3-2/0=1227  []
+
+SCREEN 2  PRESET(9,9)
+   Philips_VG_8020           11273  0/0=11273  []
+   Philips_NMS_8250          11606  0/0=11606  []
+   Sony_HB-F900              11606  0/0=11606  []
+   Panasonic_FS-A1WX         11624  0-0/0-0=11624  []
+   Panasonic_FS-A1WSX        11624  0-0/0-0=11624  []
+   Panasonic_FS-A1GT          2652  0-0/0-0=2652  []
+   Panasonic_FS-A1ST          2650  0-0/0-0=2650  []
+   zerobas_MSX1_EU            8913  0/0=7737,3-2/0=1176  []
+
+SCREEN 2  A=POINT(9,9)
+   Philips_VG_8020           17328  0/0=17328  []
+   Philips_NMS_8250          17669  0/0=17669  []
+   Sony_HB-F900              17669  0/0=17669  []
+   Panasonic_FS-A1WX         17562  0-0/0-0=17562  []
+   Panasonic_FS-A1WSX        17682  0-0/0-0=17682  []
+   Panasonic_FS-A1GT          3737  0-0/0-0=3737  []
+   Panasonic_FS-A1ST          3736  0-0/0-0=3736  []
+   zerobas_MSX1_EU           12271  0/0=11565,3-2/0=706  []
+
+SCREEN 2  LINE(0,0)-(99,50)
+   Philips_VG_8020          187271  0/0=187271  []
+   Philips_NMS_8250         215372  0/0=212558,0/3-3=2814  []
+   Sony_HB-F900             215622  0/0=212062,0/3-2=3560  []
+   Panasonic_FS-A1WX        217551  0-0/0-0=213887,0-0/3-2=3664  []
+   Panasonic_FS-A1WSX       217551  0-0/0-0=213887,0-0/3-2=3664  []
+   Panasonic_FS-A1GT         79652  0-0/0-0=79086,0-0/3-2=566  []
+   Panasonic_FS-A1ST         78748  0-0/0-0=78182,0-0/3-2=566  []
+   zerobas_MSX1_EU          128614  0/0=17591,3-2/0=111023  []
+
+SCREEN 2  LINE(0,0)-(99,50),2,B
+   Philips_VG_8020          475454  0/0=475454  []
+   Philips_NMS_8250         551649  0/0=544145,0/3-3=7504  []
+   Sony_HB-F900             546388  0/0=538378,0/3-2=8010  []
+   Panasonic_FS-A1WX        547428  0-0/0-0=539184,0-0/3-2=8244  []
+   Panasonic_FS-A1WSX       547428  0-0/0-0=539184,0-0/3-2=8244  []
+   Panasonic_FS-A1GT        213578  0-0/0-0=211905,0-0/3-2=1673  []
+   Panasonic_FS-A1ST        214250  0-0/0-0=212591,0-0/3-2=1659  []
+   zerobas_MSX1_EU          360383  0/0=26326,3-2/0=334057  []
+
+SCREEN 2  LINE(0,0)-(99,50),2,BF
+   Philips_VG_8020          412235  0/0=412235  []
+   Philips_NMS_8250         506774  0/0=500208,0/3-3=6566  []
+   Sony_HB-F900             500384  0/0=493264,0/3-2=7120  []
+   Panasonic_FS-A1WX        515792  0-0/0-0=507548,0-0/3-2=8244  []
+   Panasonic_FS-A1WSX       511415  0-0/0-0=503171,0-0/3-2=8244  []
+   Panasonic_FS-A1GT        246072  0-0/0-0=243797,0-0/3-2=2275  []
+   Panasonic_FS-A1ST        245817  0-0/0-0=243540,0-0/3-2=2276  []
+   zerobas_MSX1_EU          354694  0/0=26270,3-2/0=328424  []
+
+SCREEN 2  CIRCLE(90,90),20
+   Philips_VG_8020          400953  0/0=400953  []
+   Philips_NMS_8250         448602  0/0=442974,0/3-3=5628  []
+   Sony_HB-F900             442284  0/0=436054,0/3-2=6230  []
+   Panasonic_FS-A1WX        453109  0-0/0-0=445781,0-0/3-2=7328  []
+   Panasonic_FS-A1WSX       453109  0-0/0-0=445781,0-0/3-2=7328  []
+   Panasonic_FS-A1GT        130980  0-0/0-0=129823,0-0/3-2=1157  []
+   Panasonic_FS-A1ST        130930  0-0/0-0=129774,0-0/3-2=1156  []
+   zerobas_MSX1_EU          256584  0/0=23121,0/3-2=1553,3-2/0=231910  []
+
+SCREEN 2  PAINT(5,5),1,1
+   Philips_VG_8020         1131442  0/0=1131442  []
+   Philips_NMS_8250        1459764  0/0=1440066,0/3-3=19698  []
+   Sony_HB-F900            1441795  0/0=1420435,0/3-2=21360  []
+   Panasonic_FS-A1WX       1453397  0-0/0-0=1431413,0-0/3-2=21984  []
+   Panasonic_FS-A1WSX      1457135  0-0/0-0=1434235,0-0/3-2=22900  []
+   Panasonic_FS-A1GT        526493  0-0/0-0=521403,0-0/3-2=5090  []
+   Panasonic_FS-A1ST        525407  0-0/0-0=520313,0-0/3-2=5094  []
+   zerobas_MSX1_EU          777957  0/0=33032,3-2/0=744925  []
+
+SCREEN 2  DRAW "R9D9"
+   Philips_VG_8020           45684  0/0=45684  []
+   Philips_NMS_8250          56280  0/0=55342,0/3-3=938  []
+   Sony_HB-F900              56208  0/0=55318,0/3-2=890  []
+   Panasonic_FS-A1WX         52225  0-0/0-0=51309,0-0/3-2=916  []
+   Panasonic_FS-A1WSX        56602  0-0/0-0=55686,0-0/3-2=916  []
+   Panasonic_FS-A1GT         17128  0-0/0-0=17128  []
+   Panasonic_FS-A1ST         17165  0-0/0-0=17165  []
+   zerobas_MSX1_EU           40367  0/0=7610,3-2/0=32757  []
+
+SCREEN 2  PUT SPRITE 0,(9,9),1,0
+   Philips_VG_8020           18642  0/0=18642  []
+   Philips_NMS_8250          18058  0/0=18058  []
+   Sony_HB-F900              18058  0/0=18058  []
+   Panasonic_FS-A1WX         18093  0-0/0-0=18093  []
+   Panasonic_FS-A1WSX        18093  0-0/0-0=18093  []
+   Panasonic_FS-A1GT          4332  0-0/0-0=4332  []
+   Panasonic_FS-A1ST          4346  0-0/0-0=4346  []
+   zerobas_MSX1_EU           28948  0/0=21333,3-2/0=7615  []
+
+SCREEN 2  SPRITE$(1)="A"
+   Philips_VG_8020           11288  0/0=11288  []
+   Philips_NMS_8250          11339  0/0=11339  []
+   Sony_HB-F900              11339  0/0=11339  []
+   Panasonic_FS-A1WX         11356  0-0/0-0=11356  []
+   Panasonic_FS-A1WSX        11356  0-0/0-0=11356  []
+   Panasonic_FS-A1GT          2673  0-0/0-0=2673  []
+   Panasonic_FS-A1ST          2674  0-0/0-0=2674  []
+   zerobas_MSX1_EU           11390  0/0=7610,3-2/0=3780  []
+
+SCREEN 2  A$=SPRITE$(1)
+   Philips_VG_8020           13448  0/0=13448  []
+   Philips_NMS_8250          14958  0/0=14958  []
+   Sony_HB-F900              14958  0/0=14958  []
+   Panasonic_FS-A1WX         14994  0-0/0-0=14994  []
+   Panasonic_FS-A1WSX        14994  0-0/0-0=14994  []
+   Panasonic_FS-A1GT          3743  0-0/0-0=3743  []
+   Panasonic_FS-A1ST          3716  0-0/0-0=3716  []
+   zerobas_MSX1_EU           12685  0/0=10626,3-2/0=2059  []
+
+SCREEN 2  CLS
+   Philips_VG_8020          832648  0/0=832648  []
+   Philips_NMS_8250         392500  0/0=39410,0/3-3=4690,3-0/0=348400  [115]
+   Sony_HB-F900             399136  0/0=44068,0/3-2=6230,3-0/0=348838  [115]
+   Panasonic_FS-A1WX        414573  0-0/0-0=44204,0-0/3-2=6412,3-1/0-0=363957  [115]
+   Panasonic_FS-A1WSX       414573  0-0/0-0=44204,0-0/3-2=6412,3-1/0-0=363957  [115]
+   Panasonic_FS-A1GT        393652  0-0/0-0=7904,0-0/3-2=3384,3-1/0-0=382364  [115]
+   Panasonic_FS-A1ST        393537  0-0/0-0=7762,0-0/3-2=3383,3-1/0-0=382392  [115]
+   zerobas_MSX1_EU          387466  0/0=387466  []
+
+SCREEN 2  VPOKE 0,1
+   Philips_VG_8020            8892  0/0=8892  []
+   Philips_NMS_8250          11967  0/0=10186,3-0/0=1781  [171]
+   Sony_HB-F900              11967  0/0=10186,3-0/0=1781  [171]
+   Panasonic_FS-A1WX         12633  0-0/0-0=10210,3-1/0-0=2423  [171]
+   Panasonic_FS-A1WSX        12633  0-0/0-0=10210,3-1/0-0=2423  [171]
+   Panasonic_FS-A1GT          2798  0-0/0-0=2058,3-1/0-0=740  [171]
+   Panasonic_FS-A1ST          2810  0-0/0-0=2070,3-1/0-0=740  [171]
+   zerobas_MSX1_EU            5785  0/0=5785  []
+
+SCREEN 2  A=VPEEK(0)
+   Philips_VG_8020           12288  0/0=12288  []
+   Philips_NMS_8250          15366  0/0=14066,3-0/0=1300  [175]
+   Sony_HB-F900              15366  0/0=14066,3-0/0=1300  [175]
+   Panasonic_FS-A1WX         16032  0-0/0-0=14090,3-1/0-0=1942  [175]
+   Panasonic_FS-A1WSX        16032  0-0/0-0=14090,3-1/0-0=1942  [175]
+   Panasonic_FS-A1GT          3515  0-0/0-0=2869,3-1/0-0=646  [175]
+   Panasonic_FS-A1ST          3507  0-0/0-0=2859,3-1/0-0=648  [175]
+   zerobas_MSX1_EU            9677  0/0=9677  []
+
+SCREEN 2  SCREEN 2
+   Philips_VG_8020          883121  0/0=883121  []
+   Philips_NMS_8250         642417  0/0=61589,0/3-3=7504,3-0/0=573324  [159]
+   Sony_HB-F900             593175  0/0=51493,0/3-2=8010,3-0/0=533672  [159]
+   Panasonic_FS-A1WX        657243  0-0/0-0=58773,0-0/3-2=9160,3-1/0-0=589310  [159]
+   Panasonic_FS-A1WSX       657174  0-0/0-0=58704,0-0/3-2=9160,3-1/0-0=589310  [159]
+   Panasonic_FS-A1GT        598298  0-0/0-0=11926,0-0/3-2=5119,3-1/0-0=581253  [159]
+   Panasonic_FS-A1ST        596455  0-0/0-0=10800,0-0/3-2=5105,3-1/0-0=580550  [159]
+   zerobas_MSX1_EU          441320  0/0=427877,0/3-2=1098,3-2/0=12345  []
+
+SCREEN 3  PSET(9,9)
+   Philips_VG_8020           11013  0/0=11013  []
+   Philips_NMS_8250          15719  0/0=14227,3-0/0=1492  [091,09D]
+   Sony_HB-F900              15719  0/0=14227,3-0/0=1492  [091,09D]
+   Panasonic_FS-A1WX         15780  0-0/0-0=14278,3-1/0-0=1502  [091,09D]
+   Panasonic_FS-A1WSX        15780  0-0/0-0=14278,3-1/0-0=1502  [091,09D]
+   Panasonic_FS-A1GT          3413  0-0/0-0=2888,3-1/0-0=525  [091,09D]
+   Panasonic_FS-A1ST          3426  0-0/0-0=2903,3-1/0-0=523  [091,09D]
+   zerobas_MSX1_EU            8496  0/0=7711,3-2/0=785  []
+
+SCREEN 3  PSET(9,9),2
+   Philips_VG_8020           13882  0/0=13882  []
+   Philips_NMS_8250          17704  0/0=16212,3-0/0=1492  [091,09D]
+   Sony_HB-F900              17704  0/0=16212,3-0/0=1492  [091,09D]
+   Panasonic_FS-A1WX         17765  0-0/0-0=16263,3-1/0-0=1502  [091,09D]
+   Panasonic_FS-A1WSX        17765  0-0/0-0=16263,3-1/0-0=1502  [091,09D]
+   Panasonic_FS-A1GT          3810  0-0/0-0=3288,3-1/0-0=522  [091,09D]
+   Panasonic_FS-A1ST          3811  0-0/0-0=3288,3-1/0-0=523  [091,09D]
+   zerobas_MSX1_EU            9559  0/0=8774,3-2/0=785  []
+
+SCREEN 3  PRESET(9,9)
+   Philips_VG_8020           11026  0/0=11026  []
+   Philips_NMS_8250          15732  0/0=14240,3-0/0=1492  [091,09D]
+   Sony_HB-F900              15732  0/0=14240,3-0/0=1492  [091,09D]
+   Panasonic_FS-A1WX         15793  0-0/0-0=14291,3-1/0-0=1502  [091,09D]
+   Panasonic_FS-A1WSX        15793  0-0/0-0=14291,3-1/0-0=1502  [091,09D]
+   Panasonic_FS-A1GT          3400  0-0/0-0=2890,3-1/0-0=510  [091,09D]
+   Panasonic_FS-A1ST          3401  0-0/0-0=2891,3-1/0-0=510  [091,09D]
+   zerobas_MSX1_EU            8496  0/0=7711,3-2/0=785  []
+
+SCREEN 3  A=POINT(9,9)
+   Philips_VG_8020           17178  0/0=17178  []
+   Philips_NMS_8250          21732  0/0=20624,3-0/0=1108  [091,095]
+   Sony_HB-F900              21732  0/0=20624,3-0/0=1108  [091,095]
+   Panasonic_FS-A1WX         21668  0-0/0-0=20555,3-1/0-0=1113  [091,095]
+   Panasonic_FS-A1WSX        21788  0-0/0-0=20675,3-1/0-0=1113  [091,095]
+   Panasonic_FS-A1GT          4460  0-0/0-0=4122,3-1/0-0=338  [091,095]
+   Panasonic_FS-A1ST          4473  0-0/0-0=4133,3-1/0-0=340  [091,095]
+   zerobas_MSX1_EU           12134  0/0=11565,3-2/0=569  []
+
+SCREEN 3  LINE(0,0)-(99,50)
+   Philips_VG_8020           45639  0/0=45639  []
+   Philips_NMS_8250         203880  0/0=162103,0/3-3=2814,3-0/0=38963  [091,09D,0B5,0A5]
+   Sony_HB-F900             196111  0/0=154478,0/3-2=2670,3-0/0=38963  [091,09D,0B5,0A5]
+   Panasonic_FS-A1WX        197766  0-0/0-0=155927,0-0/3-2=2748,3-1/0-0=39091  [091,09D,0B5,0A5]
+   Panasonic_FS-A1WSX       197766  0-0/0-0=155927,0-0/3-2=2748,3-1/0-0=39091  [091,09D,0B5,0A5]
+   Panasonic_FS-A1GT         42852  0-0/0-0=29307,3-1/0-0=13545  [091,09D,0B5,0A5]
+   Panasonic_FS-A1ST         42844  0-0/0-0=29270,3-1/0-0=13574  [091,09D,0B5,0A5]
+   zerobas_MSX1_EU           32628  0/0=10981,3-2/0=21647  []
+
+SCREEN 3  LINE(0,0)-(99,50),2,B
+   Philips_VG_8020          109500  0/0=109500  []
+   Philips_NMS_8250         493912  0/0=379340,0/3-3=6566,3-0/0=108006  [091,09D,0AD,0B5]
+   Sony_HB-F900             488723  0/0=373597,0/3-2=7120,3-0/0=108006  [091,09D,0AD,0B5]
+   Panasonic_FS-A1WX        497041  0-0/0-0=377421,0-0/3-2=7328,3-1/0-0=112292  [091,09D,0AD,0B5]
+   Panasonic_FS-A1WSX       497041  0-0/0-0=377421,0-0/3-2=7328,3-1/0-0=112292  [091,09D,0AD,0B5]
+   Panasonic_FS-A1GT        111301  0-0/0-0=71149,0-0/3-2=1107,3-1/0-0=39045  [091,09D,0AD,0B5]
+   Panasonic_FS-A1ST        111440  0-0/0-0=71134,0-0/3-2=1107,3-1/0-0=39199  [091,09D,0AD,0B5]
+   zerobas_MSX1_EU           77357  0/0=12956,3-2/0=64401  []
+
+SCREEN 3  LINE(0,0)-(99,50),2,BF
+   Philips_VG_8020          342033  0/0=342033  []
+   Philips_NMS_8250        2004099  0/0=1514485,0/3-3=26264,3-0/0=463350  [091,09D,0A5,0B5]
+   Sony_HB-F900            1987008  0/0=1492098,0/3-2=29370,3-0/0=465540  [091,09D,0A5,0B5]
+   Panasonic_FS-A1WX       2023844  0-0/0-0=1515256,0-0/3-2=31144,3-1/0-0=477444  [091,09D,0A5,0B5]
+   Panasonic_FS-A1WSX      2017423  0-0/0-0=1514867,0-0/3-2=31144,3-1/0-0=471412  [091,09D,0A5,0B5]
+   Panasonic_FS-A1GT        455715  0-0/0-0=284853,0-0/3-2=3962,3-1/0-0=166900  [091,09D,0A5,0B5]
+   Panasonic_FS-A1ST        456280  0-0/0-0=285630,0-0/3-2=3937,3-1/0-0=166713  [091,09D,0A5,0B5]
+   zerobas_MSX1_EU         1117233  0/0=49316,3-2/0=1067917  []
+
+SCREEN 3  CIRCLE(90,90),20
+   Philips_VG_8020          341251  0/0=341251  []
+   Philips_NMS_8250         973942  0/0=779894,0/3-3=13132,3-0/0=180916  [091,09D]
+   Sony_HB-F900             962780  0/0=767186,0/3-2=14240,3-0/0=181354  [091,09D]
+   Panasonic_FS-A1WX        973931  0-0/0-0=773439,0-0/3-2=14656,3-1/0-0=185836  [091,09D]
+   Panasonic_FS-A1WSX       973862  0-0/0-0=773370,0-0/3-2=14656,3-1/0-0=185836  [091,09D]
+   Panasonic_FS-A1GT        207875  0-0/0-0=143721,0-0/3-2=1697,3-1/0-0=62457  [091,09D]
+   Panasonic_FS-A1ST        208887  0-0/0-0=144349,0-0/3-2=1710,3-1/0-0=62828  [091,09D]
+   zerobas_MSX1_EU          215600  0/0=23107,0/3-2=1553,3-2/0=190940  []
+
+SCREEN 3  PAINT(5,5),1,1
+   Philips_VG_8020           99216  0/0=99216  []
+   Philips_NMS_8250         195857  0/0=86712,0/3-3=2814,3-0/0=106331  [091,0C1,0C5,0B9,0B1]
+   Sony_HB-F900             189775  0/0=80336,0/3-2=2670,3-0/0=106769  [091,0C1,0C5,0B9,0B1]
+   Panasonic_FS-A1WX        191995  0-0/0-0=80870,0-0/3-2=2748,3-1/0-0=108377  [091,0C1,0C5,0B9,0B1]
+   Panasonic_FS-A1WSX       191995  0-0/0-0=80870,0-0/3-2=2748,3-1/0-0=108377  [091,0C1,0C5,0B9,0B1]
+   Panasonic_FS-A1GT         52629  0-0/0-0=15582,0-0/3-2=553,3-1/0-0=36494  [091,0C1,0C5,0B9,0B1]
+   Panasonic_FS-A1ST         51686  0-0/0-0=14638,0-0/3-2=553,3-1/0-0=36494  [091,0C1,0C5,0B9,0B1]
+   zerobas_MSX1_EU          120116  0/0=16709,3-2/0=103407  []
+
+SCREEN 3  DRAW "R9D9"
+   Philips_VG_8020           28460  0/0=28460  []
+   Philips_NMS_8250          62635  0/0=51828,0/3-3=938,3-0/0=9869  [091,09D,0A5,0B5]
+   Sony_HB-F900              58672  0/0=47475,0/3-2=890,3-0/0=10307  [091,09D,0A5,0B5]
+   Panasonic_FS-A1WX         59433  0-0/0-0=47824,0-0/3-2=916,3-1/0-0=10693  [091,09D,0A5,0B5]
+   Panasonic_FS-A1WSX        59433  0-0/0-0=47824,0-0/3-2=916,3-1/0-0=10693  [091,09D,0A5,0B5]
+   Panasonic_FS-A1GT         12657  0-0/0-0=9062,3-1/0-0=3595  [091,09D,0A5,0B5]
+   Panasonic_FS-A1ST         12664  0-0/0-0=9035,3-1/0-0=3629  [091,09D,0A5,0B5]
+   zerobas_MSX1_EU           23457  0/0=6794,3-2/0=16663  []
+
+SCREEN 3  PUT SPRITE 0,(9,9),1,0
+   Philips_VG_8020           18642  0/0=18642  []
+   Philips_NMS_8250          18058  0/0=18058  []
+   Sony_HB-F900              18058  0/0=18058  []
+   Panasonic_FS-A1WX         18093  0-0/0-0=18093  []
+   Panasonic_FS-A1WSX        18093  0-0/0-0=18093  []
+   Panasonic_FS-A1GT          4332  0-0/0-0=4332  []
+   Panasonic_FS-A1ST          4338  0-0/0-0=4338  []
+   zerobas_MSX1_EU           23742  0/0=16127,3-2/0=7615  []
+
+SCREEN 3  SPRITE$(1)="A"
+   Philips_VG_8020           11288  0/0=11288  []
+   Philips_NMS_8250          12056  0/0=12056  []
+   Sony_HB-F900              12056  0/0=12056  []
+   Panasonic_FS-A1WX         12097  0-0/0-0=12097  []
+   Panasonic_FS-A1WSX        12097  0-0/0-0=12097  []
+   Panasonic_FS-A1GT          3395  0-0/0-0=3395  []
+   Panasonic_FS-A1ST          3410  0-0/0-0=3410  []
+   zerobas_MSX1_EU           12044  0/0=8264,3-2/0=3780  []
+
+SCREEN 3  A$=SPRITE$(1)
+   Philips_VG_8020           15745  0/0=15745  []
+   Philips_NMS_8250          13545  0/0=13545  []
+   Sony_HB-F900              13545  0/0=13545  []
+   Panasonic_FS-A1WX         13557  0-0/0-0=13557  []
+   Panasonic_FS-A1WSX        13557  0-0/0-0=13557  []
+   Panasonic_FS-A1GT          2982  0-0/0-0=2982  []
+   Panasonic_FS-A1ST          2993  0-0/0-0=2993  []
+   zerobas_MSX1_EU           17944  0/0=11178,3-2/0=6766  []
+
+SCREEN 3  CLS
+   Philips_VG_8020          111601  0/0=111601  []
+   Philips_NMS_8250          59735  0/0=14209,0/3-3=938,3-0/0=44588  [115]
+   Sony_HB-F900              55286  0/0=9808,0/3-2=890,3-0/0=44588  [115]
+   Panasonic_FS-A1WX         57423  0-0/0-0=9890,0-0/3-2=916,3-1/0-0=46617  [115]
+   Panasonic_FS-A1WSX        57423  0-0/0-0=9890,0-0/3-2=916,3-1/0-0=46617  [115]
+   Panasonic_FS-A1GT         49430  0-0/0-0=1442,3-1/0-0=47988  [115]
+   Panasonic_FS-A1ST         49430  0-0/0-0=1442,3-1/0-0=47988  [115]
+   zerobas_MSX1_EU           51060  0/0=51060  []
+
+SCREEN 3  VPOKE 0,1
+   Philips_VG_8020            8892  0/0=8892  []
+   Philips_NMS_8250          11967  0/0=10186,3-0/0=1781  [171]
+   Sony_HB-F900              11967  0/0=10186,3-0/0=1781  [171]
+   Panasonic_FS-A1WX         12633  0-0/0-0=10210,3-1/0-0=2423  [171]
+   Panasonic_FS-A1WSX        12633  0-0/0-0=10210,3-1/0-0=2423  [171]
+   Panasonic_FS-A1GT          2815  0-0/0-0=2075,3-1/0-0=740  [171]
+   Panasonic_FS-A1ST          2816  0-0/0-0=2074,3-1/0-0=742  [171]
+   zerobas_MSX1_EU            5785  0/0=5785  []
+
+SCREEN 3  A=VPEEK(0)
+   Philips_VG_8020           14279  0/0=14279  []
+   Philips_NMS_8250          17351  0/0=16051,3-0/0=1300  [175]
+   Sony_HB-F900              17351  0/0=16051,3-0/0=1300  [175]
+   Panasonic_FS-A1WX         18023  0-0/0-0=16081,3-1/0-0=1942  [175]
+   Panasonic_FS-A1WSX        18017  0-0/0-0=16075,3-1/0-0=1942  [175]
+   Panasonic_FS-A1GT          3809  0-0/0-0=3150,3-1/0-0=659  [175]
+   Panasonic_FS-A1ST          3825  0-0/0-0=3179,3-1/0-0=646  [175]
+   zerobas_MSX1_EU            9453  0/0=9453  []
+
+SCREEN 3  SCREEN 3
+   Philips_VG_8020          164867  0/0=164867  []
+   Philips_NMS_8250         284228  0/0=27917,0/3-3=2814,3-0/0=253497  [159]
+   Sony_HB-F900             298705  0/0=28670,0/3-2=3560,3-0/0=266475  [159]
+   Panasonic_FS-A1WX        298655  0-0/0-0=28698,0-0/3-2=3664,3-1/0-0=266293  [159]
+   Panasonic_FS-A1WSX       298655  0-0/0-0=28698,0-0/3-2=3664,3-1/0-0=266293  [159]
+   Panasonic_FS-A1GT        237892  0-0/0-0=4544,0-0/3-2=1659,3-1/0-0=231689  [159]
+   Panasonic_FS-A1ST        239822  0-0/0-0=5407,0-0/3-2=1661,3-1/0-0=232754  [159]
+   zerobas_MSX1_EU          107298  0/0=93855,0/3-2=1098,3-2/0=12345  []
+
+SCREEN 5  PSET(9,9)
+   Philips_NMS_8250          13549  0/0=11137,3-0/0=2412  [06D]
+   Sony_HB-F900              13549  0/0=11137,3-0/0=2412  [06D]
+   Panasonic_FS-A1WX         14102  0-0/0-0=11161,3-1/0-0=2941  [06D]
+   Panasonic_FS-A1WSX        14102  0-0/0-0=11161,3-1/0-0=2941  [06D]
+   Panasonic_FS-A1GT          3282  0-0/0-0=2250,3-1/0-0=1032  [06D]
+   Panasonic_FS-A1ST          3282  0-0/0-0=2248,3-1/0-0=1034  [06D]
+
+SCREEN 5  PSET(9,9),2
+   Philips_NMS_8250          15767  0/0=12655,3-0/0=3112  [06D]
+   Sony_HB-F900              15767  0/0=12655,3-0/0=3112  [06D]
+   Panasonic_FS-A1WX         16636  0-0/0-0=12679,3-1/0-0=3957  [06D]
+   Panasonic_FS-A1WSX        16636  0-0/0-0=12679,3-1/0-0=3957  [06D]
+   Panasonic_FS-A1GT          3821  0-0/0-0=2586,3-1/0-0=1235  [06D]
+   Panasonic_FS-A1ST          3805  0-0/0-0=2544,3-1/0-0=1260  [06D]
+
+SCREEN 5  PRESET(9,9)
+   Philips_NMS_8250          13562  0/0=11150,3-0/0=2412  [06D]
+   Sony_HB-F900              13562  0/0=11150,3-0/0=2412  [06D]
+   Panasonic_FS-A1WX         14115  0-0/0-0=11174,3-1/0-0=2941  [06D]
+   Panasonic_FS-A1WSX        14115  0-0/0-0=11174,3-1/0-0=2941  [06D]
+   Panasonic_FS-A1GT          3298  0-0/0-0=2278,3-1/0-0=1019  [06D]
+   Panasonic_FS-A1ST          3284  0-0/0-0=2250,3-1/0-0=1034  [06D]
+
+SCREEN 5  A=POINT(9,9)
+   Philips_NMS_8250          50635  0/0=48388,0/3-3=938,3-0/0=1309  [095]
+   Sony_HB-F900              50563  0/0=48364,0/3-2=890,3-0/0=1309  [095]
+   Panasonic_FS-A1WX         50759  0-0/0-0=48438,0-0/3-2=916,3-1/0-0=1405  [095]
+   Panasonic_FS-A1WSX        50759  0-0/0-0=48438,0-0/3-2=916,3-1/0-0=1405  [095]
+   Panasonic_FS-A1GT          8870  0-0/0-0=8003,3-1/0-0=867  [095]
+   Panasonic_FS-A1ST          8884  0-0/0-0=8017,3-1/0-0=867  [095]
+
+SCREEN 5  LINE(0,0)-(99,50)
+   Philips_NMS_8250          19406  0/0=15322,3-0/0=4084  [075]
+   Sony_HB-F900              19406  0/0=15322,3-0/0=4084  [075]
+   Panasonic_FS-A1WX         20286  0-0/0-0=15346,3-1/0-0=4940  [075]
+   Panasonic_FS-A1WSX        20286  0-0/0-0=15346,3-1/0-0=4940  [075]
+   Panasonic_FS-A1GT          4615  0-0/0-0=3101,3-1/0-0=1514  [075]
+   Panasonic_FS-A1ST          4612  0-0/0-0=3085,3-1/0-0=1527  [075]
+
+SCREEN 5  LINE(0,0)-(99,50),2,B
+   Philips_NMS_8250          31510  0/0=16954,3-0/0=14556  [075]
+   Sony_HB-F900              39529  0/0=24083,0/3-2=890,3-0/0=14556  [075]
+   Panasonic_FS-A1WX         41711  0-0/0-0=24156,0-0/3-2=916,3-1/0-0=16639  [075]
+   Panasonic_FS-A1WSX        41711  0-0/0-0=24156,0-0/3-2=916,3-1/0-0=16639  [075]
+   Panasonic_FS-A1GT         12930  0-0/0-0=3424,3-1/0-0=9506  [075]
+   Panasonic_FS-A1ST         12909  0-0/0-0=3419,3-1/0-0=9490  [075]
+
+SCREEN 5  LINE(0,0)-(99,50),2,BF
+   Philips_NMS_8250         127348  0/0=30155,0/3-3=1876,3-0/0=95317  [075]
+   Sony_HB-F900             132545  0/0=27000,0/3-2=1780,3-0/0=103765  [075]
+   Panasonic_FS-A1WX        132309  0-0/0-0=27026,0-0/3-2=1832,3-1/0-0=103451  [075]
+   Panasonic_FS-A1WSX       132309  0-0/0-0=27026,0-0/3-2=1832,3-1/0-0=103451  [075]
+   Panasonic_FS-A1GT        116199  0-0/0-0=5583,0-0/3-2=1106,3-1/0-0=109510  [075]
+   Panasonic_FS-A1ST        115841  0-0/0-0=5526,0-0/3-2=1106,3-1/0-0=109209  [075]
+
+SCREEN 5  CIRCLE(90,90),20
+   Philips_NMS_8250         322487  0/0=318735,0/3-3=3752  []
+   Sony_HB-F900             323866  0/0=319416,0/3-2=4450  []
+   Panasonic_FS-A1WX        342670  0-0/0-0=337174,0-0/3-2=5496  []
+   Panasonic_FS-A1WSX       342670  0-0/0-0=337174,0-0/3-2=5496  []
+   Panasonic_FS-A1GT        113349  0-0/0-0=112192,0-0/3-2=1157  []
+   Panasonic_FS-A1ST        113358  0-0/0-0=112213,0-0/3-2=1145  []
+
+SCREEN 5  PAINT(5,5),1,1
+   Philips_NMS_8250         311742  0/0=47883,0/3-3=4690,3-0/0=259169  [069]
+   Sony_HB-F900             309248  0/0=44163,0/3-2=5340,3-0/0=259745  [069]
+   Panasonic_FS-A1WX        325455  0-0/0-0=37063,0-0/3-2=4580,3-1/0-0=283812  [069]
+   Panasonic_FS-A1WSX       325455  0-0/0-0=37063,0-0/3-2=4580,3-1/0-0=283812  [069]
+   Panasonic_FS-A1GT        205639  0-0/0-0=5646,0-0/3-2=1709,3-1/0-0=198284  [069]
+   Panasonic_FS-A1ST        205512  0-0/0-0=5597,0-0/3-2=1697,3-1/0-0=198218  [069]
+
+SCREEN 5  DRAW "R9D9"
+   Philips_NMS_8250          20632  0/0=16326,3-0/0=4306  [085]
+   Sony_HB-F900              20632  0/0=16326,3-0/0=4306  [085]
+   Panasonic_FS-A1WX         20992  0-0/0-0=16374,3-1/0-0=4618  [085]
+   Panasonic_FS-A1WSX        20992  0-0/0-0=16374,3-1/0-0=4618  [085]
+   Panasonic_FS-A1GT          5083  0-0/0-0=3230,3-1/0-0=1854  [085]
+   Panasonic_FS-A1ST          5080  0-0/0-0=3227,3-1/0-0=1854  [085]
+
+SCREEN 5  PUT SPRITE 0,(9,9),1,0
+   Philips_NMS_8250          26919  0/0=15872,3-0/0=11047  [151]
+   Sony_HB-F900              26919  0/0=15872,3-0/0=11047  [151]
+   Panasonic_FS-A1WX         36377  0-0/0-0=23026,0-0/3-2=916,3-1/0-0=12435  [151]
+   Panasonic_FS-A1WSX        36377  0-0/0-0=23026,0-0/3-2=916,3-1/0-0=12435  [151]
+   Panasonic_FS-A1GT          8764  0-0/0-0=3185,3-1/0-0=5579  [151]
+   Panasonic_FS-A1ST          8750  0-0/0-0=3201,3-1/0-0=5549  [151]
+
+SCREEN 5  SPRITE$(1)="A"
+   Philips_NMS_8250          11534  0/0=11534  []
+   Sony_HB-F900              11534  0/0=11534  []
+   Panasonic_FS-A1WX         11551  0-0/0-0=11551  []
+   Panasonic_FS-A1WSX        11551  0-0/0-0=11551  []
+   Panasonic_FS-A1GT          2695  0-0/0-0=2695  []
+   Panasonic_FS-A1ST          2678  0-0/0-0=2678  []
+
+SCREEN 5  A$=SPRITE$(1)
+   Philips_NMS_8250          36121  0/0=36121  []
+   Sony_HB-F900              44140  0/0=43250,0/3-2=890  []
+   Panasonic_FS-A1WX         44179  0-0/0-0=43263,0-0/3-2=916  []
+   Panasonic_FS-A1WSX        44179  0-0/0-0=43263,0-0/3-2=916  []
+   Panasonic_FS-A1GT          7269  0-0/0-0=7269  []
+   Panasonic_FS-A1ST          7269  0-0/0-0=7269  []
+
+SCREEN 5  CLS
+   Philips_NMS_8250         277060  0/0=33410,0/3-3=3752,3-0/0=239898  [115]
+   Sony_HB-F900             287373  0/0=34139,0/3-2=4450,3-0/0=248784  [115]
+   Panasonic_FS-A1WX        287608  0-0/0-0=34225,0-0/3-2=4580,3-1/0-0=248803  [115]
+   Panasonic_FS-A1WSX       287608  0-0/0-0=34225,0-0/3-2=4580,3-1/0-0=248803  [115]
+   Panasonic_FS-A1GT        284971  0-0/0-0=5745,0-0/3-2=2261,3-1/0-0=276965  [115]
+   Panasonic_FS-A1ST        284834  0-0/0-0=5668,0-0/3-2=2213,3-1/0-0=276954  [115]
+
+SCREEN 5  VPOKE 0,1
+   Philips_NMS_8250          11967  0/0=10186,3-0/0=1781  [171]
+   Sony_HB-F900              11967  0/0=10186,3-0/0=1781  [171]
+   Panasonic_FS-A1WX         12633  0-0/0-0=10210,3-1/0-0=2423  [171]
+   Panasonic_FS-A1WSX        12633  0-0/0-0=10210,3-1/0-0=2423  [171]
+   Panasonic_FS-A1GT          2798  0-0/0-0=2057,3-1/0-0=741  [171]
+   Panasonic_FS-A1ST          2800  0-0/0-0=2060,3-1/0-0=740  [171]
+
+SCREEN 5  A=VPEEK(0)
+   Philips_NMS_8250          46919  0/0=44681,0/3-3=938,3-0/0=1300  [175]
+   Sony_HB-F900              48534  0/0=45906,0/3-2=890,3-0/0=1738  [175]
+   Panasonic_FS-A1WX         48741  0-0/0-0=45883,0-0/3-2=916,3-1/0-0=1942  [175]
+   Panasonic_FS-A1WSX        48741  0-0/0-0=45883,0-0/3-2=916,3-1/0-0=1942  [175]
+   Panasonic_FS-A1GT          8082  0-0/0-0=7435,3-1/0-0=647  [175]
+   Panasonic_FS-A1ST          8085  0-0/0-0=7426,3-1/0-0=659  [175]
+
+SCREEN 5  SCREEN 5
+   Philips_NMS_8250         499503  0/0=48319,0/3-3=5628,3-0/0=445556  [159]
+   Sony_HB-F900             418127  0/0=38647,0/3-2=5340,3-0/0=374140  [159]
+   Panasonic_FS-A1WX        482412  0-0/0-0=45855,0-0/3-2=6412,3-1/0-0=430145  [159]
+   Panasonic_FS-A1WSX       482217  0-0/0-0=45855,0-0/3-2=6412,3-1/0-0=429950  [159]
+   Panasonic_FS-A1GT        418064  0-0/0-0=8222,0-0/3-2=3383,3-1/0-0=406458  [159]
+   Panasonic_FS-A1ST        418115  0-0/0-0=8091,0-0/3-2=3385,3-1/0-0=406639  [159]
+
+SCREEN 5  COPY(0,0)-(9,9) TO (20,20)
+   Philips_NMS_8250          25646  0/0=19362,3-0/0=6284  [18D]
+   Sony_HB-F900              25646  0/0=19362,3-0/0=6284  [18D]
+   Panasonic_FS-A1WX         34751  0-0/0-0=26516,0-0/3-2=916,3-1/0-0=7319  [18D]
+   Panasonic_FS-A1WSX        34751  0-0/0-0=26516,0-0/3-2=916,3-1/0-0=7319  [18D]
+   Panasonic_FS-A1GT          5993  0-0/0-0=3916,3-1/0-0=2077  [18D]
+   Panasonic_FS-A1ST          5993  0-0/0-0=3888,3-1/0-0=2105  [18D]
+
+SCREEN 5  COPY(0,0)-(9,9) TO D%
+   Philips_NMS_8250          67952  0/0=25333,0/3-3=938,3-0/0=41681  [18D]
+   Sony_HB-F900              63434  0/0=20863,0/3-2=890,3-0/0=41681  [18D]
+   Panasonic_FS-A1WX         70011  0-0/0-0=25265,0-0/3-2=916,3-1/0-0=43830  [18D]
+   Panasonic_FS-A1WSX        70011  0-0/0-0=25265,0-0/3-2=916,3-1/0-0=43830  [18D]
+   Panasonic_FS-A1GT         23648  0-0/0-0=3673,3-1/0-0=19975  [18D]
+   Panasonic_FS-A1ST         23655  0-0/0-0=3639,3-1/0-0=20016  [18D]
+
+SCREEN 5  COPY D% TO (20,20)
+   Philips_NMS_8250          30085  0/0=14088,3-0/0=15997  [18D]
+   Sony_HB-F900              38104  0/0=21217,0/3-2=890,3-0/0=15997  [18D]
+   Panasonic_FS-A1WX         35671  0-0/0-0=16913,0-0/3-2=916,3-1/0-0=17842  [18D]
+   Panasonic_FS-A1WSX        35671  0-0/0-0=16913,0-0/3-2=916,3-1/0-0=17842  [18D]
+   Panasonic_FS-A1GT          7995  0-0/0-0=2874,3-1/0-0=5121  [18D]
+   Panasonic_FS-A1ST          7992  0-0/0-0=2873,3-1/0-0=5119  [18D]
+
+SCREEN 5  SET PAGE 0,1
+   Philips_NMS_8250          53383  0/0=17631,0/3-3=938,3-0/0=34814  [179]
+   Sony_HB-F900              36014  0/0=13230,0/3-2=890,3-0/0=21894  [179]
+   Panasonic_FS-A1WX         41457  0-0/0-0=17632,0-0/3-2=916,3-1/0-0=22909  [179]
+   Panasonic_FS-A1WSX        41457  0-0/0-0=17632,0-0/3-2=916,3-1/0-0=22909  [179]
+   Panasonic_FS-A1GT         52082  0-0/0-0=2753,0-0/3-2=590,3-1/0-0=48739  [179]
+   Panasonic_FS-A1ST         51996  0-0/0-0=2731,0-0/3-2=554,3-1/0-0=48711  [179]
+
+SCREEN 5  COLOR SPRITE(0)=4
+   Philips_NMS_8250          13010  0/0=10003,3-0/0=3007  [155]
+   Sony_HB-F900              13010  0/0=10003,3-0/0=3007  [155]
+   Panasonic_FS-A1WX         13686  0-0/0-0=10027,3-1/0-0=3659  [155]
+   Panasonic_FS-A1WSX        13686  0-0/0-0=10027,3-1/0-0=3659  [155]
+   Panasonic_FS-A1GT          3282  0-0/0-0=2029,3-1/0-0=1253  [155]
+   Panasonic_FS-A1ST          3282  0-0/0-0=2029,3-1/0-0=1253  [155]
+
+SCREEN 5  COLOR SPRITE$(0)="A"
+   Philips_NMS_8250          13401  0/0=10581,3-0/0=2820  [155]
+   Sony_HB-F900              13401  0/0=10581,3-0/0=2820  [155]
+   Panasonic_FS-A1WX         14378  0-0/0-0=10605,3-1/0-0=3773  [155]
+   Panasonic_FS-A1WSX        14378  0-0/0-0=10605,3-1/0-0=3773  [155]
+   Panasonic_FS-A1GT          3058  0-0/0-0=2154,3-1/0-0=904  [155]
+   Panasonic_FS-A1ST          3076  0-0/0-0=2157,3-1/0-0=919  [155]
+
+SCREEN 5  LINE(0,0)-(99,50),2,BF,XOR
+   Philips_NMS_8250         127901  0/0=30155,0/3-3=1876,3-0/0=95870  [075]
+   Sony_HB-F900             133029  0/0=26931,0/3-2=1780,3-0/0=104318  [075]
+   Panasonic_FS-A1WX        132793  0-0/0-0=26957,0-0/3-2=1832,3-1/0-0=104004  [075]
+   Panasonic_FS-A1WSX       132990  0-0/0-0=26957,0-0/3-2=1832,3-1/0-0=104201  [075]
+   Panasonic_FS-A1GT        116145  0-0/0-0=5584,0-0/3-2=1107,3-1/0-0=109454  [075]
+   Panasonic_FS-A1ST        115941  0-0/0-0=5545,0-0/3-2=1107,3-1/0-0=109289  [075]
+
+SCREEN 8  PSET(9,9)
+   Philips_NMS_8250          13546  0/0=11137,3-0/0=2409  [06D]
+   Sony_HB-F900              13546  0/0=11137,3-0/0=2409  [06D]
+   Panasonic_FS-A1WX         14099  0-0/0-0=11161,3-1/0-0=2938  [06D]
+   Panasonic_FS-A1WSX        14099  0-0/0-0=11161,3-1/0-0=2938  [06D]
+   Panasonic_FS-A1GT          3269  0-0/0-0=2247,3-1/0-0=1022  [06D]
+   Panasonic_FS-A1ST          3283  0-0/0-0=2247,3-1/0-0=1036  [06D]
+
+SCREEN 8  PSET(9,9),2
+   Philips_NMS_8250          15764  0/0=12655,3-0/0=3109  [06D]
+   Sony_HB-F900              15764  0/0=12655,3-0/0=3109  [06D]
+   Panasonic_FS-A1WX         16633  0-0/0-0=12679,3-1/0-0=3954  [06D]
+   Panasonic_FS-A1WSX        16633  0-0/0-0=12679,3-1/0-0=3954  [06D]
+   Panasonic_FS-A1GT          3807  0-0/0-0=2559,3-1/0-0=1248  [06D]
+   Panasonic_FS-A1ST          3821  0-0/0-0=2574,3-1/0-0=1247  [06D]
+
+SCREEN 8  PRESET(9,9)
+   Philips_NMS_8250          13559  0/0=11150,3-0/0=2409  [06D]
+   Sony_HB-F900              13559  0/0=11150,3-0/0=2409  [06D]
+   Panasonic_FS-A1WX         14112  0-0/0-0=11174,3-1/0-0=2938  [06D]
+   Panasonic_FS-A1WSX        14112  0-0/0-0=11174,3-1/0-0=2938  [06D]
+   Panasonic_FS-A1GT          3287  0-0/0-0=2250,3-1/0-0=1037  [06D]
+   Panasonic_FS-A1ST          3299  0-0/0-0=2279,3-1/0-0=1020  [06D]
+
+SCREEN 8  A=POINT(9,9)
+   Philips_NMS_8250          49434  0/0=47187,0/3-3=938,3-0/0=1309  [095]
+   Sony_HB-F900              46186  0/0=43987,0/3-2=890,3-0/0=1309  [095]
+   Panasonic_FS-A1WX         46382  0-0/0-0=44061,0-0/3-2=916,3-1/0-0=1405  [095]
+   Panasonic_FS-A1WSX        46382  0-0/0-0=44061,0-0/3-2=916,3-1/0-0=1405  [095]
+   Panasonic_FS-A1GT          8885  0-0/0-0=8018,3-1/0-0=867  [095]
+   Panasonic_FS-A1ST          8885  0-0/0-0=8018,3-1/0-0=867  [095]
+
+SCREEN 8  LINE(0,0)-(99,50)
+   Philips_NMS_8250          19403  0/0=15322,3-0/0=4081  [075]
+   Sony_HB-F900              19403  0/0=15322,3-0/0=4081  [075]
+   Panasonic_FS-A1WX         20283  0-0/0-0=15346,3-1/0-0=4937  [075]
+   Panasonic_FS-A1WSX        20283  0-0/0-0=15346,3-1/0-0=4937  [075]
+   Panasonic_FS-A1GT          4615  0-0/0-0=3101,3-1/0-0=1514  [075]
+   Panasonic_FS-A1ST          4619  0-0/0-0=3090,3-1/0-0=1529  [075]
+
+SCREEN 8  LINE(0,0)-(99,50),2,B
+   Philips_NMS_8250          31507  0/0=16954,3-0/0=14553  [075]
+   Sony_HB-F900              35635  0/0=19754,0/3-2=890,3-0/0=14991  [075]
+   Panasonic_FS-A1WX         37134  0-0/0-0=19779,0-0/3-2=916,3-1/0-0=16439  [075]
+   Panasonic_FS-A1WSX        37134  0-0/0-0=19779,0-0/3-2=916,3-1/0-0=16439  [075]
+   Panasonic_FS-A1GT         12929  0-0/0-0=3424,3-1/0-0=9505  [075]
+   Panasonic_FS-A1ST         12912  0-0/0-0=3423,3-1/0-0=9489  [075]
+
+SCREEN 8  LINE(0,0)-(99,50),2,BF
+   Philips_NMS_8250         127153  0/0=30155,0/3-3=1876,3-0/0=95122  [075]
+   Sony_HB-F900             132542  0/0=27000,0/3-2=1780,3-0/0=103762  [075]
+   Panasonic_FS-A1WX        132237  0-0/0-0=26957,0-0/3-2=1832,3-1/0-0=103448  [075]
+   Panasonic_FS-A1WSX       132306  0-0/0-0=27026,0-0/3-2=1832,3-1/0-0=103448  [075]
+   Panasonic_FS-A1GT        115900  0-0/0-0=5553,0-0/3-2=1158,3-1/0-0=109189  [075]
+   Panasonic_FS-A1ST        116198  0-0/0-0=5532,0-0/3-2=1157,3-1/0-0=109510  [075]
+
+SCREEN 8  CIRCLE(90,90),20
+   Philips_NMS_8250         322484  0/0=318732,0/3-3=3752  []
+   Sony_HB-F900             319486  0/0=315036,0/3-2=4450  []
+   Panasonic_FS-A1WX        342667  0-0/0-0=337171,0-0/3-2=5496  []
+   Panasonic_FS-A1WSX       342667  0-0/0-0=337171,0-0/3-2=5496  []
+   Panasonic_FS-A1GT        113349  0-0/0-0=112192,0-0/3-2=1157  []
+   Panasonic_FS-A1ST        113246  0-0/0-0=112102,0-0/3-2=1144  []
+
+SCREEN 8  PAINT(5,5),1,1
+   Philips_NMS_8250         310441  0/0=46682,0/3-3=4690,3-0/0=259069  [069]
+   Sony_HB-F900             305212  0/0=41363,0/3-2=4450,3-0/0=259399  [069]
+   Panasonic_FS-A1WX        329924  0-0/0-0=41440,0-0/3-2=4580,3-1/0-0=283904  [069]
+   Panasonic_FS-A1WSX       329924  0-0/0-0=41440,0-0/3-2=4580,3-1/0-0=283904  [069]
+   Panasonic_FS-A1GT        197667  0-0/0-0=6555,0-0/3-2=1735,3-1/0-0=189378  [069]
+   Panasonic_FS-A1ST        197823  0-0/0-0=6520,0-0/3-2=1711,3-1/0-0=189592  [069]
+
+SCREEN 8  DRAW "R9D9"
+   Philips_NMS_8250          20632  0/0=16326,3-0/0=4306  [085]
+   Sony_HB-F900              20632  0/0=16326,3-0/0=4306  [085]
+   Panasonic_FS-A1WX         20992  0-0/0-0=16374,3-1/0-0=4618  [085]
+   Panasonic_FS-A1WSX        20992  0-0/0-0=16374,3-1/0-0=4618  [085]
+   Panasonic_FS-A1GT          5085  0-0/0-0=3244,3-1/0-0=1841  [085]
+   Panasonic_FS-A1ST          5072  0-0/0-0=3232,3-1/0-0=1840  [085]
+
+SCREEN 8  PUT SPRITE 0,(9,9),1,0
+   Philips_NMS_8250          26919  0/0=15872,3-0/0=11047  [151]
+   Sony_HB-F900              30561  0/0=18624,0/3-2=890,3-0/0=11047  [151]
+   Panasonic_FS-A1WX         32802  0-0/0-0=18697,0-0/3-2=916,3-1/0-0=13189  [151]
+   Panasonic_FS-A1WSX        32802  0-0/0-0=18697,0-0/3-2=916,3-1/0-0=13189  [151]
+   Panasonic_FS-A1GT          8805  0-0/0-0=3213,3-1/0-0=5591  [151]
+   Panasonic_FS-A1ST          8764  0-0/0-0=3201,3-1/0-0=5563  [151]
+
+SCREEN 8  SPRITE$(1)="A"
+   Philips_NMS_8250          11534  0/0=11534  []
+   Sony_HB-F900              11534  0/0=11534  []
+   Panasonic_FS-A1WX         11551  0-0/0-0=11551  []
+   Panasonic_FS-A1WSX        11551  0-0/0-0=11551  []
+   Panasonic_FS-A1GT          2694  0-0/0-0=2694  []
+   Panasonic_FS-A1ST          2693  0-0/0-0=2693  []
+
+SCREEN 8  A$=SPRITE$(1)
+   Philips_NMS_8250          36121  0/0=36121  []
+   Sony_HB-F900              39763  0/0=38873,0/3-2=890  []
+   Panasonic_FS-A1WX         39802  0-0/0-0=38886,0-0/3-2=916  []
+   Panasonic_FS-A1WSX        39802  0-0/0-0=38886,0-0/3-2=916  []
+   Panasonic_FS-A1GT          7265  0-0/0-0=7265  []
+   Panasonic_FS-A1ST          7267  0-0/0-0=7267  []
+
+SCREEN 8  CLS
+   Philips_NMS_8250         550631  0/0=59812,0/3-3=7504,3-0/0=483315  [115]
+   Sony_HB-F900             575034  0/0=56845,0/3-2=8900,3-0/0=509289  [115]
+   Panasonic_FS-A1WX        573769  0-0/0-0=56984,0-0/3-2=9160,3-1/0-0=507625  [115]
+   Panasonic_FS-A1WSX       573769  0-0/0-0=56984,0-0/3-2=9160,3-1/0-0=507625  [115]
+   Panasonic_FS-A1GT        560902  0-0/0-0=10632,0-0/3-2=5117,3-1/0-0=545153  [115]
+   Panasonic_FS-A1ST        561019  0-0/0-0=10470,0-0/3-2=5080,3-1/0-0=545469  [115]
+
+SCREEN 8  VPOKE 0,1
+   Philips_NMS_8250          11967  0/0=10186,3-0/0=1781  [171]
+   Sony_HB-F900              11967  0/0=10186,3-0/0=1781  [171]
+   Panasonic_FS-A1WX         12633  0-0/0-0=10210,3-1/0-0=2423  [171]
+   Panasonic_FS-A1WSX        12633  0-0/0-0=10210,3-1/0-0=2423  [171]
+   Panasonic_FS-A1GT          2798  0-0/0-0=2058,3-1/0-0=740  [171]
+   Panasonic_FS-A1ST          2817  0-0/0-0=2075,3-1/0-0=742  [171]
+
+SCREEN 8  A=VPEEK(0)
+   Philips_NMS_8250          47619  0/0=45381,0/3-3=938,3-0/0=1300  [175]
+   Sony_HB-F900              43170  0/0=40980,0/3-2=890,3-0/0=1300  [175]
+   Panasonic_FS-A1WX         43863  0-0/0-0=41005,0-0/3-2=916,3-1/0-0=1942  [175]
+   Panasonic_FS-A1WSX        43863  0-0/0-0=41005,0-0/3-2=916,3-1/0-0=1942  [175]
+   Panasonic_FS-A1GT          8030  0-0/0-0=7371,3-1/0-0=659  [175]
+   Panasonic_FS-A1ST          8011  0-0/0-0=7391,3-1/0-0=620  [175]
+
+SCREEN 8  SCREEN 8
+   Philips_NMS_8250         712476  0/0=67520,0/3-3=8442,3-0/0=636514  [159]
+   Sony_HB-F900             657157  0/0=58601,0/3-2=8900,3-0/0=589656  [159]
+   Panasonic_FS-A1WX        657036  0-0/0-0=58635,0-0/3-2=9160,3-1/0-0=589241  [159]
+   Panasonic_FS-A1WSX       657231  0-0/0-0=58635,0-0/3-2=9160,3-1/0-0=589436  [159]
+   Panasonic_FS-A1GT        657159  0-0/0-0=12513,0-0/3-2=5663,3-1/0-0=638983  [159]
+   Panasonic_FS-A1ST        657088  0-0/0-0=12327,0-0/3-2=5645,3-1/0-0=639116  [159]
+
+SCREEN 8  COPY(0,0)-(9,9) TO (20,20)
+   Philips_NMS_8250          25548  0/0=19362,3-0/0=6186  [18D]
+   Sony_HB-F900              25548  0/0=19362,3-0/0=6186  [18D]
+   Panasonic_FS-A1WX         30368  0-0/0-0=22139,0-0/3-2=916,3-1/0-0=7313  [18D]
+   Panasonic_FS-A1WSX        30368  0-0/0-0=22139,0-0/3-2=916,3-1/0-0=7313  [18D]
+   Panasonic_FS-A1GT          5991  0-0/0-0=3900,3-1/0-0=2091  [18D]
+   Panasonic_FS-A1ST          5991  0-0/0-0=3900,3-1/0-0=2091  [18D]
+
+SCREEN 8  COPY(0,0)-(9,9) TO D%
+   Philips_NMS_8250          57474  0/0=25264,0/3-3=938,3-0/0=31272  [18D]
+   Sony_HB-F900              57402  0/0=25240,0/3-2=890,3-0/0=31272  [18D]
+   Panasonic_FS-A1WX         55271  0-0/0-0=20888,0-0/3-2=916,3-1/0-0=33467  [18D]
+   Panasonic_FS-A1WSX        55271  0-0/0-0=20888,0-0/3-2=916,3-1/0-0=33467  [18D]
+   Panasonic_FS-A1GT         22001  0-0/0-0=3677,3-1/0-0=18324  [18D]
+   Panasonic_FS-A1ST         21976  0-0/0-0=3675,3-1/0-0=18301  [18D]
+
+SCREEN 8  COPY D% TO (20,20)
+   Philips_NMS_8250          29537  0/0=14088,3-0/0=15449  [18D]
+   Sony_HB-F900              29537  0/0=14088,3-0/0=15449  [18D]
+   Panasonic_FS-A1WX         30698  0-0/0-0=14112,3-1/0-0=16586  [18D]
+   Panasonic_FS-A1WSX        30698  0-0/0-0=14112,3-1/0-0=16586  [18D]
+   Panasonic_FS-A1GT          7977  0-0/0-0=2849,3-1/0-0=5128  [18D]
+   Panasonic_FS-A1ST          7980  0-0/0-0=2860,3-1/0-0=5120  [18D]
+
+SCREEN 8  SET PAGE 0,1
+   Philips_NMS_8250          53357  0/0=17631,0/3-3=938,3-0/0=34788  [179]
+   Sony_HB-F900              36178  0/0=13230,0/3-2=890,3-0/0=22058  [179]
+   Panasonic_FS-A1WX         32661  0-0/0-0=13255,0-0/3-2=916,3-1/0-0=18490  [179]
+   Panasonic_FS-A1WSX        32661  0-0/0-0=13255,0-0/3-2=916,3-1/0-0=18490  [179]
+   Panasonic_FS-A1GT         52040  0-0/0-0=2737,0-0/3-2=553,3-1/0-0=48750  [179]
+   Panasonic_FS-A1ST         52008  0-0/0-0=2729,0-0/3-2=553,3-1/0-0=48725  [179]
+
+SCREEN 8  COLOR SPRITE(0)=4
+   Philips_NMS_8250          13010  0/0=10003,3-0/0=3007  [155]
+   Sony_HB-F900              13010  0/0=10003,3-0/0=3007  [155]
+   Panasonic_FS-A1WX         13686  0-0/0-0=10027,3-1/0-0=3659  [155]
+   Panasonic_FS-A1WSX        13686  0-0/0-0=10027,3-1/0-0=3659  [155]
+   Panasonic_FS-A1GT          3279  0-0/0-0=2028,3-1/0-0=1251  [155]
+   Panasonic_FS-A1ST          3275  0-0/0-0=2031,3-1/0-0=1244  [155]
+
+SCREEN 8  COLOR SPRITE$(0)="A"
+   Philips_NMS_8250          13401  0/0=10581,3-0/0=2820  [155]
+   Sony_HB-F900              13401  0/0=10581,3-0/0=2820  [155]
+   Panasonic_FS-A1WX         14378  0-0/0-0=10605,3-1/0-0=3773  [155]
+   Panasonic_FS-A1WSX        14378  0-0/0-0=10605,3-1/0-0=3773  [155]
+   Panasonic_FS-A1GT          3061  0-0/0-0=2142,3-1/0-0=919  [155]
+   Panasonic_FS-A1ST          3060  0-0/0-0=2141,3-1/0-0=918  [155]
+
+SCREEN 8  LINE(0,0)-(99,50),2,BF,XOR
+   Philips_NMS_8250         127706  0/0=30155,0/3-3=1876,3-0/0=95675  [075]
+   Sony_HB-F900             133026  0/0=26931,0/3-2=1780,3-0/0=104315  [075]
+   Panasonic_FS-A1WX        132790  0-0/0-0=26957,0-0/3-2=1832,3-1/0-0=104001  [075]
+   Panasonic_FS-A1WSX       132987  0-0/0-0=26957,0-0/3-2=1832,3-1/0-0=104198  [075]
+   Panasonic_FS-A1GT        115984  0-0/0-0=5541,0-0/3-2=1119,3-1/0-0=109323  [075]
+   Panasonic_FS-A1ST        116247  0-0/0-0=5533,0-0/3-2=1106,3-1/0-0=109608  [075]
+
+SCREEN -  SET SCROLL 8,8
+   Philips_NMS_8250              - ERR 2  0/0=29226576,0/3-3=391232,3-0/0=147259  [179,17D,181]
+   Sony_HB-F900                  - ERR 2  0/0=29185903,0/3-2=444196,3-0/0=146967  [179,17D,181]
+   Panasonic_FS-A1WX         71134  0-0/0-0=20614,0-0/3-2=1832,3-1/0-0=48688  [179]
+   Panasonic_FS-A1WSX        71134  0-0/0-0=20614,0-0/3-2=1832,3-1/0-0=48688  [179]
+   Panasonic_FS-A1GT         48713  0-0/0-0=3707,0-0/3-2=553,3-1/0-0=44453  [179]
+   Panasonic_FS-A1ST         48729  0-0/0-0=3677,0-0/3-2=603,3-1/0-0=44449  [179]
+
+SCREEN -  SCREEN 12
+   Philips_NMS_8250              - ERR 5  0/0=29117260,0/3-3=390294,3-0/0=144758  [159,17D,181]
+   Sony_HB-F900                  - ERR 5  0/0=29165289,0/3-2=443306,3-0/0=145196  [159,17D,181]
+   Panasonic_FS-A1WX        690392  0-0/0-0=65791,0-0/3-2=10076,3-1/0-0=614525  [159]
+   Panasonic_FS-A1WSX       690392  0-0/0-0=65791,0-0/3-2=10076,3-1/0-0=614525  [159]
+   Panasonic_FS-A1GT        655160  0-0/0-0=14056,0-0/3-2=6173,3-1/0-0=634931  [159]
+   Panasonic_FS-A1ST        655300  0-0/0-0=13822,0-0/3-2=6187,3-1/0-0=635292  [159]
+
+SCREEN -  SCREEN 10
+   Philips_NMS_8250              - ERR 5  0/0=29259526,0/3-3=392170,3-0/0=143590  [159,17D,181]
+   Sony_HB-F900                  - ERR 5  0/0=29166949,0/3-2=443306,3-0/0=144028  [159,17D,181]
+   Panasonic_FS-A1WX        694112  0-0/0-0=68613,0-0/3-2=10992,3-1/0-0=614507  [159]
+   Panasonic_FS-A1WSX       690399  0-0/0-0=65860,0-0/3-2=10076,3-1/0-0=614463  [159]
+   Panasonic_FS-A1GT        655351  0-0/0-0=14095,0-0/3-2=6161,3-1/0-0=635095  [159]
+   Panasonic_FS-A1ST        653473  0-0/0-0=12928,0-0/3-2=6161,3-1/0-0=634384  [159]

@@ -69,3 +69,4 @@ The FS-A1GT is the reference of the turbo R staging machine.
    prefix keeps them apart from openMSX's bundled `C-BIOS_*` machines.
 3. **Every staging variant is installed**: C-BIOS's 12 main ROMs, each without and with the disk ROM.
 4. **Open**: where zerobas's sub-ROM goes on a future MSX2 + BASIC variant (slot 3-0 holds C-BIOS's sub-ROM).
+   The plan for BASIC on every generation is in [basic-placement.md](basic-placement.md).
