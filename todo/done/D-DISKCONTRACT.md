@@ -1,4 +1,4 @@
-- [ ] **D-DISKCONTRACT — The disk ROM's BIOS-level entries and the BDOS: what is compared, not only called**
+- [x] **D-DISKCONTRACT — The disk ROM's BIOS-level entries and the BDOS: what is compared, not only called**
       (Filed 2026-11-17; Joost widening the focus: "Widen to BDOS/disk BIOS".)
       🎚️ TIER 1 — the entry surface; the disk ROM's first user is C-BIOS WITHOUT BASIC (Joost 2026-11-14).
       🤖 **AUTONOMOUS** — black box: registers, RAM, the disk image, the FDC's port traffic; the CF-3300 the reference.
@@ -253,3 +253,6 @@
         ✅ GAP 5 CLOSED, 2026-12-22 ([`phydrv.out`](../../evidence/phydrv.out)): a direct DSKFMT with D = 1 asks for the swap as both references do
         (it formatted the disk that was in). Found with it: a file open on A: was WRITTEN ON B:'s disk after any use of B:; BASIC's
         FCBs now carry their drive (+0, as both references) and COPY's two do as well, so its drive swapping code is gone.
+      ✅ **CLOSED 2026-12-24.** Gaps 1 to 8 are closed (each above). Left, all TIER 6: gap 9 ($4030's HL, a printer that is not
+        ready, MTOFF: hardly observable) and the fixes that have items of their own: D-DSKCHGREGS, D-DSKCHGTIME, D-GETDPBMEDIA,
+        D-F37DDTA, D-FSIZERS, D-FCBEXTENT, D-WRZEREXT, D-SLACK, D-REFUSALREGS.

@@ -27,9 +27,10 @@ TAPECORPUS_DIR (or --dir). The pick is probes/tape/tapecorpus_pick.list.
     BOTH-PROMPT both in direct mode     ERROR a machine did not run / no .cas
 
     TAPECORPUS_DIR=... python3 -u probes/tape/tapecorpus_run.py [--only SUBSTR]
-        [--times 60,180,300,420] [--out /tmp/tapecorpus.json] [--resume]
+        [--times 60,180,300,420] [--out FILE.json] [--resume] [--jobs 6]
 """
 import argparse, hashlib, json, os, shutil, signal, subprocess, sys, tempfile, time, zipfile
+from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -167,6 +168,7 @@ def main():
     # Joost 2026-11-01 (D-BASICINT / D-BASICPUB scope): does a title run on OTHER
     # MSX models at all? --ref puts another machine in the reference's place.
     ap.add_argument("--ref", default=REF)
+    ap.add_argument("--jobs", type=int, default=6, help="titles side by side (the whole pick: about a minute)")
     a = ap.parse_args()
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     if not a.dir or not os.path.isdir(a.dir):
@@ -182,17 +184,21 @@ def main():
         for r in results:
             tally[r["class"]] = tally.get(r["class"], 0) + 1
     done = {r["title"] for r in results}
-    for i, t in enumerate(titles, 1):
-        if t in done:
-            continue
+
+    def pair(t):
         zpath = os.path.join(a.dir, t + ".zip")
         td = tempfile.mkdtemp(prefix="tcorpz_")
         try:
             cas = unpack(zpath, td) if os.path.exists(zpath) else None
             ref = run_one(a.ref, cas, times) if cas else None
-            zb = run_one(ZB, cas, times) if cas else None
+            return ref, run_one(ZB, cas, times) if cas else None
         finally:
             shutil.rmtree(td, ignore_errors=True)
+
+    todo = [t for t in titles if t not in done]
+    pool = ThreadPoolExecutor(a.jobs)
+    for t, (ref, zb) in zip(todo, pool.map(pair, todo)):
+        i = titles.index(t) + 1
         cls, apart = classify(ref, zb, last)
         tally[cls] = tally.get(cls, 0) + 1
         row = {"title": t, "class": cls, "apart": apart,

@@ -3456,8 +3456,8 @@ evidence/hookid_load.py	e4f9cfdbd428				n/a
 evidence/hookid_probe.py	8d76e2e6d77e				n/a	
 evidence/hookregs_run.out	5d80bc9ab777				unknown	
 evidence/hookscan_probe.py	d368e783534e				n/a	
-evidence/hread_hmain.out		evidence/hread_hmain_probe.py	--ref		stated	file
-evidence/hread_hmain_probe.py					n/a	
+evidence/hread_hmain.out	d27f8d26437e	evidence/hread_hmain_probe.py	--ref		stated	file
+evidence/hread_hmain_probe.py	d27f8d26437e				n/a	
 evidence/hrunc_when.py	df172c9b2a63				n/a	
 evidence/i1_input_char1.py	84094084df03				n/a	
 evidence/i1_input_char2.py	84094084df03				n/a	
@@ -4854,6 +4854,7 @@ evidence/tanbig_model.py	b1aa6a99b6ed				n/a
 evidence/tanbig_run.out	06c9da120848	tanbig_probe.py			inferred	cite:docs/TODO-done.md
 evidence/tanbig_signs.out	5d4f0867a454				unknown	
 evidence/tapdiff_break3.out	e3d4a1d9075e				unknown	
+evidence/tapecorpus_20261224.out		probes/tape/tapecorpus_run.py	(zerobas of d27f8d264)		stated	file
 evidence/tapecorpus_bloadstk.out	24205b17f952				unknown	
 evidence/tapecorpus_clmlst.out	7fa701ffbb3b				unknown	
 evidence/tapecorpus_grpbase.out	646f97dd32a6				unknown	

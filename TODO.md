@@ -6,9 +6,9 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (153)
+## Open (152)
 
-### TIER 1 (13)
+### TIER 1 (12)
 
 - [ ] **D-BD2FRAGILE — Boulder Dash II is fragile to low-region changes that preserve every value** -> [D-BD2FRAGILE](todo/open/D-BD2FRAGILE.md) <!-- item:open/D-BD2FRAGILE -->
 - [ ] **D-PROGLADDER — The program ladder: whole 1980s-style BASIC programs as integration tests** -> [D-PROGLADDER](todo/open/D-PROGLADDER.md) <!-- item:open/D-PROGLADDER -->
@@ -18,7 +18,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-SESSIONS — Typed sessions as integration tests: the prompt, not a loaded program** -> [D-SESSIONS](todo/open/D-SESSIONS.md) <!-- item:open/D-SESSIONS -->
 - [ ] **D-KWPROVEN — What proves a rung? T2, T4, T5 and T6 have no proving row type** -> [D-KWPROVEN](todo/open/D-KWPROVEN.md) <!-- item:open/D-KWPROVEN -->
 - [ ] **D-KWPROVEN-2 — T6: what bounds "the exhaustive error set"? The one rung still without a definition** -> [D-KWPROVEN-2](todo/open/D-KWPROVEN-2.md) <!-- item:open/D-KWPROVEN-2 -->
-- [ ] **D-DISKCONTRACT — The disk ROM's BIOS-level entries and the BDOS: what is compared, not only called** -> [D-DISKCONTRACT](todo/open/D-DISKCONTRACT.md) <!-- item:open/D-DISKCONTRACT -->
 - [ ] **D-MSX2SPEC — Elephant / goldfish spec pages for the MSX2 and MSX2+ BIOS calls** -> [D-MSX2SPEC](todo/open/D-MSX2SPEC.md) <!-- item:open/D-MSX2SPEC -->
 - [ ] **D-MSX1ON2 — The MSX1 BIOS calls on the MSX2 / MSX2+ references: same cases, not assumed same answers** -> [D-MSX1ON2](todo/open/D-MSX1ON2.md) <!-- item:open/D-MSX1ON2 -->
 - [ ] **D-TRSPEC — Elephant / goldfish spec pages for the MSX turbo R BIOS calls** -> [D-TRSPEC](todo/open/D-TRSPEC.md) <!-- item:open/D-TRSPEC -->
@@ -191,8 +190,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (295)
+## Done (296)
 
+- [x] **D-DISKCONTRACT — The disk ROM's BIOS-level entries and the BDOS: what is compared, not only called** -> [D-DISKCONTRACT](todo/done/D-DISKCONTRACT.md) <!-- item:done/D-DISKCONTRACT -->
 - [x] **D-CLOADREAD — After CLOAD zerobas calls H.READ; the VG-8020 prints Ok and calls H.MAIN alone** -> [D-CLOADREAD](todo/done/D-CLOADREAD.md) <!-- item:done/D-CLOADREAD -->
 - [x] **D-ABSINTEDGE — `ABS(-32768%)` is a single on the VG-8020 and a double here** -> [D-ABSINTEDGE](todo/done/D-ABSINTEDGE.md) <!-- item:done/D-ABSINTEDGE -->
 - [x] **D-FPOS — `FPOS` is not a word here: `PRINT FPOS(1)` reads an array** -> [D-FPOS](todo/done/D-FPOS.md) <!-- item:done/D-FPOS -->

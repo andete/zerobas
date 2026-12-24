@@ -675,3 +675,8 @@
       at the same address.
       📍 **2026-12-21 (tape layer retired, Joost):** tape/tape.asm is gone; the cassette BIOS is C-BIOS's
         (cbios/src/tape.asm, the routines C-BIOS took over from zerobas). A fix lands there, in zerobas's C-BIOS copy.
+      📼 **2026-12-24, all 42 tapes again** ([`tapecorpus_20261224.out`](../../evidence/tapecorpus_20261224.out)): NEAR 11, RESET 1, RUNS? 21,
+        SAME 9; no tape lost to the layout changes since the last run. Boulder Dash II and Hustler look further apart at T420, but have
+        frames that are the same byte for byte (T402 / T400, T405 / T400): timing. Blocker loops through the same lines on both. The RESET
+        is Chuckie Egg, the slot 3 case (D-SLOT3EXP, won't fix): it ended in a black screen, now it ends at the start-up screen.
+        The tool runs six titles side by side now: about a minute for all.
