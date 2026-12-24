@@ -39,7 +39,7 @@ Any optional argument can be skipped with an empty comma:
   is `Overflow`.
 - **The aspect squashes one axis.** Below 1 the circle keeps its width and
   gets flatter (`.5` halves the height); above 1 it keeps its height and gets
-  narrower. A negative aspect is error 5.
+  narrower. An aspect of 0 or below is error 5.
 - **Angles are in radians, counter-clockwise from 3 o'clock.** `0,1.57` draws
   the upper-right quarter; `0,3.14` the top half. If the end is smaller than
   the start, the arc runs through 0. A *negative* angle also draws a radius

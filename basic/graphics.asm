@@ -74,27 +74,14 @@ ex_preset:
                 ld      a,(de)
                 inc     hl                  ; past the PSET/PRESET token
                 and     $0F                 ; colour is a 4-bit nibble
-                ld      (GFX_C),a           ; provisional default (overridden by ,c below)
+                ld      (GFX_C),a           ; the default, for gfx_attr
                 call    parse_coord         ; BC = x, DE = y (int16, STEP resolved); HL past ')'
                 ; Work area := the point, THEN the SCREEN-2 gate: a bad coordinate
                 ; expression must raise its own error before ERR 5, and a later
                 ; colour fault must leave GRPAC on the point, as both references do
                 ; (spec-basic-lineerr.md §2).
                 call    gfx_point_gate      ; BC/DE/HL preserved
-                ; --- optional ",c" colour override ---
-                call    skip_comma
-                jr      nz,gfx_plot_go      ; no ",c" -> keep the default colour
-                inc     hl                  ; consume the ','
-                push    bc                  ; save x across the colour eval (eval clobbers all)
-                push    de                  ; save y
-                call    gfx_eval_colour     ; DE = colour; ERR 6 > int16, ERR 5 outside
-                                            ; 0..15; GFX_C = value
-                ; A range check (ERR 5 outside 0..15), not a mask: `PSET(20,21),16` is
-                ; Illegal function call, the same rule CIRCLE and PAINT use
-                ; (spec-basic-graphics-g2.md §3.5, spec-basic-lineerr.md §5.1).
-                pop     de                  ; restore y
-                pop     bc                  ; restore x
-gfx_plot_go:
+                call    gfx_attr            ; the colour; BC/DE preserved
                 ; --- range test decides plot vs silent no-op ---
                 ; INVARIANT: this `jp nc` is what makes GFX_OP=1's aliased marshalling
                 ; safe. The tenant's op-1 arm reads the low byte of GXPOS/GYPOS and
@@ -164,9 +151,6 @@ iv_seq:
 ; (the tenant clips per pixel); only |coord| > int16 (in parse_coord) or SCREEN 0/1
 ; raises.
 ex_line_gfx:
-                ld      a,(FORCLR)
-                and     $0F
-                ld      (GFX_C),a           ; default colour = foreground (overridden by ,c)
                 ld      a,(hl)
                 cp      MINUS_TOKEN         ; '-' -> continuation (p1 = last point)
                 jr      z,elg_from_grpac
@@ -203,37 +187,24 @@ elg_second:
                 ; --- optional ",[c][,B|BF]" ---
                 xor     a
                 ld      (GFX_MODE),a        ; default: segment
-                call    skip_comma
-                jr      nz,elg_draw         ; no options
-                rst    $10                ; consume the 1st comma; Z = 0 or ':'
-                ; A list that ends where the colour was required is Missing operand
-                ; (ERR 24), not Syntax error: `LINE (0,0)-(9,9),` and
-                ; `LINE (0,0)-(9,9),:V=1`. This does not extend to the box slot one
-                ; field along, which is ERR 2 for the same two shapes.
-                ; (CHRGTR's own Z is that test.)
-                jp      z,loc_missing       ; end of line / next statement -> ERR 24
-                cp      ','                 ; ",," -> colour omitted, straight to box field
-                jr      z,elg_box_comma
-                call    is_box_kw           ; single-comma box (",B"/",BF") ?
-                jr      z,elg_box_read
-                ; --- colour expression ---
-                call    gfx_eval_colour     ; ERR 6 if > int16, ERR 5 outside 0..15 (both references)
-                call    skip_comma
-                jr      nz,elg_draw         ; ",c" only
-elg_box_comma:
-                rst    $10                ; consume the box-introducing comma
-elg_box_read:
-                ld      a,(hl)
-                cp      'B'                 ; box keyword
+                call    gfx_attr_fg         ; A = the byte after the colour
+                cp      ','
+                jr      z,elg_box
+                call    end_or_syntax       ; `LINE(5,6)-(50,60),8X` draws nothing
+                jr      elg_draw
+elg_box:
+                rst     $10
+                cp      'B'
                 jp      nz,elg_syntax
-                inc     hl
-                ld      a,(hl)
+                rst     $10                 ; Z: the statement ends after the B
+                ld      b,1                 ; ,B: the outline
+                jr      z,elg_box_set
                 cp      'F'
-                ld      a,1                 ; ,B -> outline (ld keeps the flags)
-                jr      nz,elg_box_set
+                jp      nz,elg_syntax       ; `,BX` draws nothing; `,BFX` does, then errs
                 inc     hl
-                inc     a                   ; ,BF -> 2 = fill
+                inc     b                   ; ,BF: filled
 elg_box_set:
+                ld      a,b
                 ld      (GFX_MODE),a
 elg_draw:
                 ; The work-area writes (GXPOS/GYPOS + GRPACX/GRPACY = p2) happen in
@@ -242,27 +213,6 @@ elg_draw:
                 jp      gfx_call_exec       ; `call gfx_call / jp exec_stmt`, PSET's tail
 ; (elg_syntax = pl_syntax: its equ is in basic/aliases-early.inc)
 
-; --- is_box_kw: is HL at a "B"/"BF" box suffix? (does NOT advance HL) ----------
-; ZF=1 iff HL points at 'B' or 'BF' terminating the statement (next char after it is
-; the line/statement terminator 0 or ':'), i.e. a genuine box flag rather than a
-; colour expression that merely starts with the variable B (e.g. "B*2"). Clobbers A.
-is_box_kw:
-                ld      a,(hl)
-                cp      'B'
-                ret     nz                  ; not 'B' -> NZ (not a box suffix)
-                push    hl
-                inc     hl
-                ld      a,(hl)              ; char after 'B'
-                cp      'F'
-                jr      nz,ibk_term
-                inc     hl
-                ld      a,(hl)              ; "BF" -> char after 'F'
-ibk_term:
-                pop     hl                  ; restore HL (non-destructive peek)
-                or      a
-                ret     z                   ; 0 (end of line) -> box (ZF=1)
-                cp      ':'                 ; ':' (next statement) -> box; else NZ
-                ret
                 include "basic/pubent-ptrget.inc"
 
 ; --- parse_coord: parse "[STEP] (x,y)" at HL -------------------------------
@@ -426,6 +376,35 @@ gfx_store_colour_checked:
                 ld      (GFX_C),a
                 ret
 
+; --- gfx_attr_fg / gfx_attr: the optional ",c" of PSET, PRESET, LINE, CIRCLE and PAINT ---
+; In: HL = the cursor after the coordinates (CIRCLE: the radius); gfx_attr: GFX_C = the default colour, which is
+; the foreground for gfx_attr_fg. Out: GFX_C and ATRBYT = the colour, HL at the next byte that is not a blank, A =
+; that byte: a comma, the end, or leftover text after a given colour. BC and DE kept.
+; ATRBYT is set as soon as the colour is known, so an error later in the statement leaves it. Text where a comma or
+; the end should be is a Syntax error here, before anything is drawn and with ATRBYT as it was.
+gfx_attr_fg:
+                ld      a,(FORCLR)
+                and     $0F
+                ld      (GFX_C),a
+gfx_attr:
+                push    bc
+                push    de
+                call    skip_comma
+                jr      z,ga_comma
+                call    end_or_syntax
+                jr      ga_set
+ga_comma:
+                rst     $10
+                jp      z,loc_missing       ; nothing after the comma: Missing operand
+                cp      ','                 ; ",,": the default
+                call    nz,gfx_eval_colour
+ga_set:
+                ld      a,(GFX_C)
+                ld      (ATRBYT),a
+                pop     de
+                pop     bc
+                jp      skip_spaces
+
 ; =============================================================================
 ; CIRCLE (+ ellipse aspect + start/end-angle arcs + negative-angle spokes).
 ; docs/spec-basic-graphics-g4.md. Entry: HL just past the CIRCLE token.
@@ -483,8 +462,10 @@ cp_loop:
                 dec     a
                 jr      z,cp_req_coord      ; DREQ=1: parse centre (x,y)
                 dec     a
-                jr      z,cp_req_int        ; DREQ=2: eval int16 (r / c)
-                ; DREQ=3: eval a float expression (angle / aspect) -> DAC, a double
+                jr      z,cp_req_int        ; DREQ=2: eval int16 (the radius)
+                dec     a
+                jr      z,cp_req_attr       ; DREQ=3: the optional colour
+                ; DREQ=4: eval a float expression (angle / aspect) -> DAC, a double
                 call    eval                ; HL advanced; value in FAC
                 push    hl                  ; dac_dbl clobbers HL; it
                 call    dac_dbl             ; cannot raise, so GFX_DPTR is
@@ -499,12 +480,12 @@ cp_req_coord:
                 jr      cp_store            ; gfx_work_area preserves HL
 cp_req_int:
                 call    gfx_eval_int16      ; DE=value, HL advanced (ERR 6 if > int16)
-                call    gfx_mode_gate       ; the gate, AFTER the value. Runs on every
-                                            ; int request rather than only the radius:
-                                            ; gating twice is gating once, and that is
-                                            ; cheaper than a "which argument" flag
+                call    gfx_mode_gate       ; the gate, after the radius
                 ld      (GFX_DVAL),de
-cp_store:                                   ; one store for all three requests
+                jr      cp_store
+cp_req_attr:
+                call    gfx_attr_fg
+cp_store:                                   ; one store for all the requests
                 ld      (GFX_DPTR),hl       ; the advanced cursor
                 ld      a,1
                 ld      (GFX_DRESUME),a
@@ -546,33 +527,11 @@ ex_paint:
                 ; stops at an already-C cell, as the references do, so the walk pitch is 4
                 ; in MC to land on the next cell (sub/graphics.asm gfx_pstep).
                 call    gfx_point_gate      ; work area + mode gate, BC/DE/HL preserved
-                ; The off-screen-seed test sits below the work-area write: `PAINT(300,100)`
-                ; leaves GRPACX/GRPACY and GXPOS/GYPOS on the raw unclipped (300,100)
-                ; before raising ERR 5 on both references, also in SCREEN 0 and through STEP (which writes the
-                ; resolved point). The seed test versus the mode gate is unordered: both
-                ; raise ERR 5 with the same work area.
-                call    gfx_in_range        ; CF = 1 iff 0<=x<=255 and 0<=y<=191
-                jp      nc,gfx_err5         ; off-screen seed -> ERR 5 (not a silent clip)
-                ; --- default colour = FORCLR ---
-                ld      a,(FORCLR)
-                and     $0F
-                ld      (GFX_C),a
-                ; --- optional ",[C][,[B]]" ---
-                call    skip_comma
-                jr      nz,ep_default_b     ; no fields at all -> C=FORCLR, B=C
-                rst    $10                ; consume the comma; Z iff end of statement
-                jp      z,loc_missing       ; dangling comma -> ERR 24
+                call    gfx_attr_fg         ; A = the byte after the colour
                 cp      ','
-                jr      z,ep_parse_b        ; ",," -> C omitted; HL on the comma before B
-                ; The comma is already consumed, so end of statement here is a dangling
-                ; comma, not an omitted argument: `PAINT(50,50),` is ERR 24 (Missing
-                ; operand) and does not paint, as the VG-8020 and the CF-3300 (docs/spec-basic-paintmiss.md). The verb's own grammar swallows the comma,
-                ; so eval never sees it to raise ERR 24.
-                ; --- given C: eval (a string, MSX2's tile$, is ERR 13) + range-check 0..15 ---
-                call    gfx_eval_colour     ; ERR 6 if > int16, ERR 5 outside 0..15; GFX_C=value
-                call    skip_comma
-                jr      nz,ep_default_b     ; no ",B" -> B = C
-                ; ...falls into ep_parse_b with HL on the comma introducing B
+                jr      z,ep_parse_b
+                call    end_or_syntax       ; `PAINT(50,60),15X` paints nothing
+                jr      ep_default_b
 ep_parse_b:
                 ; Reached both from the comma that ends a given C (`PAINT(x,y),15,`) and from
                 ; the `,,` route. A dangling comma is ERR 24 either way. A third comma
@@ -597,13 +556,16 @@ ep_parse_b:
                 xor     a                   ; SCREEN 2: B is a whole byte, 0..255
 ep_b_dom:
                 call    gfx_chk_dom         ; A = E; ERR 5 outside the mode's domain
+                ld      a,(SCRMOD)          ; in SCREEN 2 the border is the paint colour,
+                cp      3                   ; whatever is given: a line in any other colour
+                ld      a,e                 ; is painted over
+                jr      z,ep_store_b
                 ; No trailing-token check here: a complete `PAINT(x,y),C,B` fills, then
                 ; exec_stmt's boundary guard rejects any leftover token (`,`, `,X`, `,:`) as
                 ; ERR 2, after the fill as the VG-8020 and the CF-3300 do (docs/spec-basic-paint4.md).
                 ; ep_draw guards HL across the
                 ; tenant and `jp exec_stmt`s, so the cursor lands on the leftover token.
                 ; ep_parse_b's third-comma site raises ERR 2 before B is complete (no fill).
-                jr      ep_store_b          ; GFX_B := A, shared with the default arm
                 ; The dangling-comma raiser is not a shared tail: ep_default_b below is also
                 ; reached by the legitimate omissions (`PAINT(x,y)`, `PAINT(x,y),15`), which
                 ; must keep painting. Only the two `jp z,loc_missing` sites raise 24.
@@ -611,7 +573,12 @@ ep_default_b:
                 ld      a,(GFX_C)           ; B omitted -> B = C
 ep_store_b:
                 ld      (GFX_B),a           ; low byte only: GFX_B is 1 B
-ep_draw:
+                ; A seed off the screen is error 5, after every argument has been read
+                ; (`PAINT(300,60),15,` is Missing operand) and with the work area on it.
+                ld      bc,(GXPOS)
+                ld      de,(GYPOS)
+                call    gfx_in_range        ; CF = 1 iff 0<=x<=255 and 0<=y<=191
+                jp      nc,gfx_err5
                 ld      a,5                 ; GFX_OP = 5 -> tenant PAINT
                 call    gfx_call            ; op in A; HL restored, gfx_absent owns the bail
                 ld      a,(GFX_POVF)
@@ -777,7 +744,6 @@ spr_assign:
                 ld      a,7                 ; GFX_OP = 7 -> tenant pattern write
                 ; Shared tail: run the sprite tenant and resume. The caller sets A to the op;
                 ; one saved cursor must be on top of the stack, which pop_exec takes.
-spr_stmt_done:
                 call    spr_tenant
                 jp      pop_exec            ; pop hl + exec_stmt
 
@@ -846,11 +812,10 @@ ex_put_sprite:
                 ld      a,(SCRMOD)
                 or      a
                 jp      z,gfx_err5          ; PUT SPRITE in SCREEN 0 -> ERR 5
-                xor     a
-                ld      (GFX_SFLAGS),a
-                call    gfx_eval_int16      ; DE = plane (domain checked by the tenant)
+                call    gfx_eval_int16      ; DE = plane
                 ld      (GFX_SN),de
-                call    skip_comma
+                xor     a                   ; no part yet, only the plane's range: a plane
+                call    pspr_store          ; above 31 is error 5 before anything after it
                 jp      nz,gfx_syntax       ; `PUT SPRITE 0` -> ERR 2
                 rst    $10     
                 cp      '('
@@ -862,42 +827,43 @@ ex_put_sprite:
                 jp      gfx_syntax          ; `PUT SPRITE 0,` -> ERR 2
 pspr_coords:
                 call    parse_coord         ; BC = x, DE = y (int16, STEP resolved)
-                ld      (GXPOS),bc          ; the work area takes the raw coordinate
-                ld      (GRPACX),bc
-                ld      (GYPOS),de
-                ld      (GRPACY),de         ; the tenant reads GXPOS/GYPOS as its coordinates
+                call    gfx_work_area       ; the raw coordinate; the tenant reads it there
                 ld      a,1                 ; bit 0 = coordinates given
-                ld      (GFX_SFLAGS),a
-                call    skip_comma
-                jr      nz,pspr_go
+                call    pspr_store
+                jr      nz,pspr_done
 pspr_optional:
                 rst    $10                ; past the ',' before the colour
                 cp      ','
                 jr      z,pspr_pattern      ; colour omitted -> keep the entry's colour
                 call    gfx_eval_int16      ; DE = colour (domain checked by the tenant)
                 ld      (GFX_SC),de
-                ld      a,(GFX_SFLAGS)
-                or      $02                 ; bit 1 = colour given
-                ld      (GFX_SFLAGS),a
-                call    skip_comma
-                jr      nz,pspr_go
+                ld      a,2                 ; bit 1 = colour given
+                call    pspr_store
+                jr      nz,pspr_done
 pspr_pattern:
                 inc     hl                  ; past the ',' before the pattern number
                 call    gfx_eval_int16      ; DE = pattern number
                 ld      (GFX_SPATN),de
-                ld      a,(GFX_SFLAGS)
-                or      $04                 ; bit 2 = pattern given
-                ld      (GFX_SFLAGS),a
+                ld      a,4                 ; bit 2 = pattern given
+                call    pspr_store
                 ; No trailing-token check here: a complete `PUT SPRITE p,(x,y),c,n` places the
                 ; sprite, then exec_stmt's boundary guard rejects any leftover token (`,`,
                 ; `,X`, `,:`) as ERR 2, after the placement as the references do. pspr_go
                 ; guards HL across the tenant and `jp exec_stmt`s, so the cursor lands on the
                 ; leftover token. The incomplete-argument sites in ex_put_sprite
                 ; (`PUT SPRITE 0`, `0,`) raise before the placement (docs/spec-basic-sprite5.md).
-pspr_go:
+pspr_done:
+                jp      exec_stmt
+
+; Store one part of the sprite's entry, A = its bit in GFX_SFLAGS: each part is in VRAM before the next argument is
+; read, so an error in that one leaves it there. Out: Z iff a comma follows, HL on it.
+pspr_store:
+                ld      (GFX_SFLAGS),a
                 push    hl
                 ld      a,9                 ; GFX_OP = 9 -> tenant attribute merge
-                jp      spr_stmt_done       ; shared tenant-and-resume tail
+                call    spr_tenant
+                pop     hl
+                jp      skip_comma
 
     ENDIF
 
@@ -1012,8 +978,6 @@ g8_assign:
                                             ; exec_stmt, as on the VG-8020)
                 pop     af                  ; A = OP, now that nothing else can write GFX_OP
                 push    hl                  ; keep the cursor across the tenant call
-                ; Not `jp spr_stmt_done`: that tail is under IF G7_RESIDENT and this arm
-                ; under IF G8_RESIDENT, and the two switches are independent.
                 call    spr_tenant          ; GFX_OP := A, then the tenant
                 jp      pop_exec            ; pop hl + exec_stmt
 g8_missing:

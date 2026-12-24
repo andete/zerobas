@@ -89,10 +89,11 @@ cpt_after_r:
                 res     7,h                 ; the sign bit dropped, as on the VG-8020
                 ld      (GFX_R),hl
                 call    cpt_defaults
-                call    cpt_comma           ; no optional fields -> draw
-; The four `cpt_at_*` labels are reached only after a comma has been consumed,
+                ld      bc,3*256+P_C        ; DREQ 3 = the optional colour
+                jr      cpt_req
+; The three `cpt_at_*` labels are reached only after a comma has been consumed,
 ; so a statement that ends at one of them has a dangling comma, not an omitted
-; argument: Missing operand (ERR 24) on both references, at all four slots, on
+; argument: Missing operand (ERR 24) on both references, at every slot, on
 ; both the end-of-line and the `:` arm (docs/spec-basic-circmiss.md section 3).
 ; An omitted slot between commas is legal: the `cp ','` arm one line below each
 ; label carries it, and `CIRCLE(50,50),20,,0.1,6.2` still draws.
@@ -104,31 +105,15 @@ cpt_after_r:
 ;     the reference draws, then raises. The leftover comma is left to the
 ;     resident's cp_done boundary (draw-then-raise, as SWAP/PAINT/SPRITE;
 ;     docs/spec-basic-circle-restructure.md).
-cpt_at_c:
-                call    cpt_skipsp
-                cp      ','
-                jr      z,cpt_start_intro   ; c omitted; this comma also intros start
-                ld      bc,2*256+P_C        ; DREQ 2
-                jr      cpt_req_chk
-
-; --- after c: 0..15 range check, then the optional ",start" ----------------
+; --- after the colour: the optional ",start" -------------------------------
 cpt_after_c:
-                ld      hl,(GFX_DVAL)       ; c
-                ld      a,h
-                or      a
-                jr      nz,cpt_err5         ; c<0 or >255 -> ERR 5
-                ld      a,l
-                cp      16
-                jr      nc,cpt_err5         ; >15 -> ERR 5
-                ld      (GFX_C),a
-cpt_start_intro:
                 call    cpt_comma           ; the comma introducing start, or draw
                 call    cpt_angle_defaults
 cpt_at_start:
                 call    cpt_skipsp
                 cp      ','
                 jr      z,cpt_start_empty   ; start empty; comma intros end
-                ld      bc,3*256+P_START    ; DREQ 3 = eval float -> DAC
+                ld      bc,4*256+P_START    ; DREQ 4 = eval float -> DAC
                 jr      cpt_req_chk
 
 ; --- after start angle: boundary prep, then the optional ",end" ------------
@@ -142,7 +127,7 @@ cpt_at_end:
                 call    cpt_skipsp
                 cp      ','
                 jr      z,cpt_end_empty     ; end empty; comma intros aspect
-                ld      bc,3*256+P_END
+                ld      bc,4*256+P_END
                 jr      cpt_req_chk
 
 ; --- after end angle: boundary prep, then the optional ",aspect" -----------
@@ -156,8 +141,8 @@ cpt_at_aspect:
                 call    cpt_skipsp
                 cp      ','
                 jr      z,cpt_err2          ; too many args -> Syntax error
-                ld      bc,3*256+P_ASPECT
-cpt_req_chk:                                ; the four cpt_at_* slots: A = the byte
+                ld      bc,4*256+P_ASPECT
+cpt_req_chk:                                ; the three cpt_at_* slots: A = the byte
                 or      a                   ; after a consumed comma; end of
                 jr      z,cpt_err24         ; statement here is a dangling
                 cp      COLON               ; comma -> Missing operand
@@ -193,6 +178,7 @@ cpt_finish:
 cpt_after_aspect:
                 ld      a,(DAC)             ; the aspect, a double
                 or      a
+                jp      z,cpt_err5          ; aspect 0 -> ERR 5; the smallest number above it is not
                 jp      m,cpt_err5          ; aspect < 0 -> ERR 5
                 cp      65
                 ld      a,0
@@ -240,15 +226,20 @@ cpt_skipsp:
                 ld      (GFX_DPTR),hl
                 ret
 
-; cpt_comma: consume the `,` at the cursor (falls into cpt_advance) -- or, on
-; anything else, leave the whole segment through cpt_finish (drops the caller's
-; return, as cpt_angle_from_dac's refusal does). Clobbers A, HL.
+; cpt_comma: consume the `,` at the cursor (falls into cpt_advance). At the end of the
+; statement leave the whole segment through cpt_finish (drops the caller's return, as
+; cpt_angle_from_dac's refusal does); anything else is a Syntax error, with nothing drawn.
+; Clobbers A, HL.
 cpt_comma:
                 call    cpt_skipsp
                 cp      ','
                 jr      z,cpt_advance
                 pop     hl
-                jr      cpt_finish
+                or      a
+                jr      z,cpt_finish
+                cp      COLON
+                jr      z,cpt_finish
+                jr      cpt_err2
 ; cpt_advance: consume one token byte (HL=GFX_DPTR, inc, store). Clobbers HL.
 cpt_advance:
                 ld      hl,(GFX_DPTR)
@@ -258,9 +249,6 @@ cpt_advance:
 
 ; cpt_defaults: the defaults for the optional fields.
 cpt_defaults:
-                ld      a,(FORCLR)
-                and     $0F
-                ld      (GFX_C),a
                 ld      hl,256
                 ld      (GFX_ASPS),hl
                 ld      h,l                 ; HL = 0

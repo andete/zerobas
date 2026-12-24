@@ -228,12 +228,9 @@ def fill_disc(v, cx, cy, r, c):
 
 # --- the corpus: (name, vram, seed (x,y), C, B, span-stack capacity or None) ----
 # Sized for the host sim: the OLD side is the expensive one, and the full-screen
-# flood is most of the run. ⚠️ A C != B case cannot be FENCED by a box: with
-# C != B nothing bounds extend_lr's walk (R-FLOOD -- `passable` is true for
-# every pixel), and only gfx_paint_inside's "already C" stops a PUSH. So those
-# cases are kept small by two FULL-WIDTH rows in colour C above and below --
-# the walk runs to x=0..255 between them (which is itself the edge case
-# wanted) and no push ever crosses them.
+# flood is most of the run. B is C in every case: in SCREEN 2 that is what PAINT
+# passes, whatever border it was given. The walls in other colours do not bound
+# the fill, so those pictures are fenced in colour C.
 def corpus():
     cases = []
     cases.append(("flood", blank(), (128, 96), 15, 15, None))
@@ -249,8 +246,8 @@ def corpus():
         circle(v, 128, 96, r, c)
     cases.append(("concentric-in-9", v.copy(), (128, 96 - 16), 9, 9, None))
     cases.append(("concentric-c11", v.copy(), (128, 96 - 5), 11, 11, None))
-    hline(v, 0, 255, 76, 7); hline(v, 0, 255, 90, 7)   # C rows for C != B
-    cases.append(("concentric-c7-b9", v, (128, 96 - 14), 7, 9, None))
+    hline(v, 0, 255, 76, 7); hline(v, 0, 255, 90, 7)   # the fence
+    cases.append(("concentric-in-7", v, (128, 96 - 14), 7, 7, None))
 
     # a comb: a bar with teeth every 3 px hanging down -> many small spans
     v = blank(); hline(v, 10, 130, 60, 15); vline(v, 10, 60, 90, 15)
@@ -277,40 +274,39 @@ def corpus():
     box(v, 100, 106, 140, 118, 13)
     cases.append(("edges", v, (50, 112), 13, 13, None))
 
-    # the seed ON a drawn border pixel (G5's `PAINT(16,16),7,15`: C != B, the
-    # seed reads B and is admitted), fenced in colour C
+    # the seed ON a drawn pixel of another colour, fenced in colour C
     v = blank(); box(v, 30, 36, 90, 64, 15)
     hline(v, 0, 255, 30, 7); hline(v, 0, 255, 70, 7)
-    cases.append(("seed-on-border", v, (30, 50), 7, 15, None))
-    # C != B with walls in B, in a third colour, and in C itself (R-FLOOD)
+    cases.append(("seed-on-line", v, (30, 50), 7, 7, None))
+    # walls in two other colours, and in C itself
     v = blank(); hline(v, 0, 255, 10, 6); hline(v, 0, 255, 34, 6)
     box(v, 30, 16, 60, 28, 15); circle(v, 90, 22, 8, 3); vline(v, 75, 12, 32, 6)
-    cases.append(("c-ne-b", v, (20, 20), 6, 15, None))
+    cases.append(("other-walls", v, (20, 20), 6, 6, None))
     # C == the background nibble: only DRAWN non-C pixels are inside, and
     # painting them clears their bits (the clash rule's c == bg arm)
     v = blank(); fill_disc(v, 60, 60, 7, 9); circle(v, 60, 60, 3, 4)
     cases.append(("c-is-bg", v, (60, 55), 4, 4, None))
 
     # mixed fg/bg cells: random pattern bytes, colour nibbles drawn from
-    # {C, B, two others}, so every (fg==C?, bg==C?) combination of
+    # {C, D, two others}, so every (fg==C?, bg==C?) combination of
     # gfx_paint_cell's four masks occurs many times over; fenced in C
-    for name, seed, C, B in (("mixed-cb", 1, 9, 9), ("mixed-c-ne-b", 2, 9, 5),
+    for name, seed, C, D in (("mixed-cb", 1, 9, 9), ("mixed-cd", 2, 9, 5),
                              ("mixed-cb2", 4, 5, 5)):
         rnd = _lcg(seed)
         v = blank()
-        nib = (C, B, 2, 12)
-        for cy in ((4, 5) if C == B else (4,)):
+        nib = (C, D, 2, 12)
+        for cy in ((4, 5) if C == D else (4,)):
             for cx in range(4, 20):
                 for row in range(8):
                     a = cy * 256 + cx * 8 + row
                     r = next(rnd)
                     v[PAT + a] = (r & 0xFF) & ((r >> 8) & 0xFF)
                     v[COL + a] = (nib[(r >> 20) & 3] << 4) | nib[(r >> 22) & 3]
-        bottom = 48 if C == B else 40      # C != B walks every row full-width
+        bottom = 48 if C == D else 40
         hline(v, 0, 255, 31, C); hline(v, 0, 255, bottom, C)
         sx, sy = next((x, y) for y in range(34, bottom) for x in range(64, 160)
                       if colour_at(v, x, y) != C)
-        cases.append((name, v, (sx, sy), C, B, None))
+        cases.append((name, v, (sx, sy), C, C, None))
 
     # the Out-of-memory edge: a span stack with room for 4 entries, on a comb
     v = blank(); hline(v, 10, 245, 60, 15)

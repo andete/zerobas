@@ -2485,6 +2485,36 @@
      "  W 40  60  40  60  5                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     color  auto   goto   list   run       "
     ],
     "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[31.1673553482356,255]}]],[1,[{"__t__":[31.164880732048346,255]}]]]}],["sentinel",{"__d__":[[0,31.1673553482356],[1,31.164880732048346]]}]]}
+   },
+   {
+    "cases":[
+     ["stored",["COLOR15,1,1:SCREEN2:CLS","LINE(20,20)-(60,60),15,B","PAINT(40,40),15,3","A=POINT(40,40):B=POINT(21,21):C=POINT(59,59):D=POINT(100,100)","SCREEN0:PRINT\"R\";A;B;C;D:POKE&HE000,255:END"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":90.0,"sentinel":[57344,255],"sentinel_capture":true,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  R 15  15  15  1                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         color  auto   goto   list   run       "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[26.95266577176708,255]}]]]}],["sentinel",{"__d__":[[0,26.95266577176708]]}]]}
+   },
+   {
+    "cases":[
+     ["stored",["COLOR15,1,1:SCREEN2:CLS","LINE(20,20)-(60,60),15,B","LINE(30,20)-(30,60),3","PAINT(40,40),15,3","A=POINT(40,40):B=POINT(30,40):C=POINT(22,40):D=POINT(100,100)","SCREEN0:PRINT\"R\";A;B;C;D:POKE&HE000,255:END"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":90.0,"sentinel":[57344,255],"sentinel_capture":true,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  R 15  15  15  15                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        color  auto   goto   list   run       "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[43.96270866828046,255]}]]]}],["sentinel",{"__d__":[[0,43.96270866828046]]}]]}
+   },
+   {
+    "cases":[
+     ["stored",["COLOR15,1,1:SCREEN2:CLS","LINE(20,20)-(60,60),15,B","LINE(22,25)-(58,50),5","PAINT(40,58),15","A=POINT(40,58):B=POINT(23,57):C=POINT(57,22):D=POINT(40,37):E=POINT(22,25):F=POINT(58,50):G=POINT(100,100)","SCREEN0:PRINT\"R\";A;B;C;D;E;F;G:POKE&HE000,255:END"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":10.0,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":[],"run_gap":90.0,"sentinel":[57344,255],"sentinel_capture":true,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  R 15  15  15  15  15  15  15                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            color  auto   goto   list   run       "
+    ],
+    "settle":{"__d__":[["marks",{"__d__":[[0,[{"__t__":[46.508672750307646,255]}]]]}],["sentinel",{"__d__":[[0,46.508672750307646]]}]]}
    }
   ]
  }

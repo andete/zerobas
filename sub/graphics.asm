@@ -1897,66 +1897,38 @@ gfx_paint_plot:
                 ret
 
 ; ---------------------------------------------------------------------------
-; gfx_paint_read -- IN: D=y, E=x. OUT: A = effective colour nibble 0..15;
-; Zf=1 iff the pixel's pattern bit is clear (never-drawn background).
-; di-guarded; clobbers BC/DE/HL.
-;
-; A group's shared colour byte only changes the apparent colour of set-bit
-; pixels, so an undrawn pixel always reads as the group's background nibble.
-; Testing "border" as plain "colour == GFX_B" would make a border colour equal
-; to the current background (`PAINT(100,100),7,1` with BAKCLR=1) refuse to
-; extend at all although nothing is drawn there; the reference still floods.
-; So a border is a drawn pixel (bit set) whose colour is B; an undrawn pixel
-; is never a border. (Empirical VG-8020 PAINT differential,
-; docs/archive/spec-basic-graphics-g5.md.)
+; gfx_paint_read -- IN: D=y, E=x. OUT: A = the pixel's colour 0..15; an undrawn
+; pixel of SCREEN 2 has its group's background colour. di-guarded; clobbers
+; BC/DE/HL.
 ; ---------------------------------------------------------------------------
 gfx_paint_read:
-                ; MULTICOLOUR arm: there is no pattern bit, a cell is its colour, so
-                ; return Zf=0 always -- no MC cell is "never-drawn background" (a
-                ; background-coloured cell is a border here, the opposite of
-                ; SCREEN 2; `PAINT(10,10),9,4` with background 4 does not spread).
-                ; `cp $FF` forces NZ and preserves A (a colour is 0..15, never $FF);
-                ; `or a` would report colour 0 as background.
                 di
                 call    gfx_is_mc
                 jr      nz,gprd_g2
                 call    gfx_point_mc        ; A = the cell's colour nibble 0..15
                 ei
-                cp      $FF                 ; A preserved, Zf=0 -> "drawn", always
                 ret
 gprd_g2:
                 call    gfx_calc_addr       ; HL = pattern addr, C = mask
                 call    gfx_rd_raw          ; A = pattern byte
                 ld      d,a                 ; D = pattern byte
-                ld      e,c                 ; E = mask
+                ld      b,c                 ; B = mask (gfx_point_extract's own IN)
                 ld      a,h                 ; colour addr = pattern addr + $2000
                 add     a,$20               ; pattern high <= $17 -> no carry out
                 ld      h,a
                 call    gfx_rd_raw          ; A = colour byte
                 ld      c,a                 ; C = colour byte
-                ld      a,d                 ; A = pattern byte
-                and     e                   ; Zf=1 iff the bit is clear (background)
-                push    af                  ; save that Zf across gfx_point_extract
-                ld      a,d
-                ld      b,e                 ; B = mask (gfx_point_extract's own IN)
-                call    gfx_point_extract   ; A = effective colour nibble (clobbers flags)
-                ld      b,a                 ; stash colour (LD r,r' never touches flags)
-                pop     af                  ; restore the bit-clear Zf (A now stale)
-                ld      a,b                 ; A = colour nibble; Zf still the bit test
                 ei
-                ret
+                ld      a,d                 ; A = pattern byte
+                jp      gfx_point_extract   ; A = the colour
 
 ; ---------------------------------------------------------------------------
 ; gfx_paint_inside -- IN: (GFX_PTESTY)=y, (GFX_PTESTX)=x. OUT: CF=1 iff the
-; pixel needs fill: passable (gfx_paint_passable) and its colour is not GFX_C.
-; An undrawn pixel is never a border but is stopped by "already C" if its
-; background nibble equals GFX_C (a PAINT whose C equals the background is a
-; no-op everywhere, as the PSET clash rule c==bg -> clear bit).
+; pixel needs fill: it is not the border colour and not GFX_C already.
 ; Used to decide whether to push a pixel as the start of a new span: the
-; "already C" stop keeps a painted region from being re-pushed over and over,
-; which bounds span-stack use. Not used by extend_lr's walk, which needs the
-; looser gfx_paint_passable (a border pixel eaten to C by a painted neighbour's
-; group clash must not stop it). Clobbers everything.
+; "already C" stop keeps a painted region from being pushed over and over,
+; which bounds span-stack use. Not used by gfx_paint_extend_lr's walk, which goes
+; over pixels of colour C in SCREEN 3. Clobbers everything.
 ; gfx_paint_passable leaves B = the pixel's colour, so the C test here needs no
 ; re-read. SCREEN 2 scans with gfx_paint_cell instead; this routine serves
 ; MULTICOLOUR's per-column scan. A change to the SCREEN-2 meaning of "inside"
@@ -1964,7 +1936,7 @@ gprd_g2:
 ; ---------------------------------------------------------------------------
 ; Evidence: tests/test_paintcell.py.
 gfx_paint_inside:
-                call    gfx_paint_passable  ; CF=0 iff a DRAWN==B border; B = colour
+                call    gfx_paint_passable  ; CF=0 iff the border; B = colour
                 ret     nc
                 ld      a,(GFX_C)
                 cp      b
@@ -1974,44 +1946,24 @@ gfx_paint_inside:
 
 ; ---------------------------------------------------------------------------
 ; gfx_paint_passable -- IN/OUT/clobbers as gfx_paint_inside, but CF=1 iff the
-; pixel is not a drawn==B border. An undrawn pixel is always passable; so is an
-; already-C pixel, unlike gfx_paint_inside. Used only by gfx_paint_extend_lr's
-; walk: a span's extent is bounded by drawn border pixels alone, "already
-; painted" belongs to the push decision. Re-painting an already-C pixel while
-; walking through it is a no-op (the clash RMW is idempotent when the group's
-; fg is already C). With the stricter test, a border pixel recoloured to C by
-; an adjacent painted pixel's group clash ("border eaten") would look like a
-; stop and trap the fill inside the wall (confirmed by the VG-8020 differential,
-; docs/archive/spec-basic-graphics-g5.md).
+; pixel is not the border colour, GFX_B. In SCREEN 2 that is the paint colour,
+; whatever border PAINT was given (basic/graphics.asm ex_paint, as PNTINI does it):
+; a line in any other colour is painted over, one in the paint colour bounds the
+; fill, and an undrawn pixel counts by its background colour.
+; Evidence: evidence/ntwall_sep.py, evidence/paint_random.out.
 ; ---------------------------------------------------------------------------
 gfx_paint_passable:
                 ld      a,(GFX_PTESTY)
                 ld      d,a
                 ld      a,(GFX_PTESTX)
                 ld      e,a
-                call    gfx_paint_read      ; A = colour; Zf=1 iff bit clear (background)
-                ld      b,a                 ; B = colour (LD doesn't touch flags)
-                jr      z,gpsb_ok           ; background -> always passable
-                ; SCREEN 2: a drawn pixel is a border only when C == B. With C != B
-                ; both references fill past every wall, even one in a third colour,
-                ; so nothing bounds the walk; the one remaining stop is
-                ; gfx_paint_inside's "already C". MULTICOLOUR is different: there the
-                ; references do bound, because a cell is its colour and the
-                ; drawn/undrawn distinction does not exist (as in gfx_paint_read).
-                ; A = B is loaded once for both modes (`ld` leaves Zf alone).
-                ; Evidence: evidence/ntwall_sep.py.
-                call    gfx_is_mc           ; Zf=1 iff multicolour (clobbers A only)
+                call    gfx_paint_read      ; A = the pixel's colour
+                ld      b,a
                 ld      a,(GFX_B)
-                jr      z,gpsb_cmp          ; MC -> the plain DRAWN==B border test
-                ld      hl,GFX_C
-                cp      (hl)                ; B == C ?
-                jr      nz,gpsb_ok          ; C != B -> nothing bounds this walk
-gpsb_cmp:
                 cp      b
-                ret     z                   ; drawn AND == B -> CF=0 (border, blocked)
-gpsb_ok:
+                ret     z                   ; the border: CF=0
                 scf
-                ret                         ; background, or drawn-but-!=B -> CF=1
+                ret
 
 ; ---------------------------------------------------------------------------
 ; gfx_paint_op -- GFX_OP=5 entry. EI for the (possibly long) fill; DI only
@@ -2031,7 +1983,7 @@ gfx_paint_op:
 ; ---------------------------------------------------------------------------
 ; gfx_paint_extend_lr -- IN: span (GFX_PFY,GFX_PXL,GFX_PXR) known to lie in
 ; the fillable region. Extends PXL leftward and PXR rightward while passable
-; (stops at a drawn==B border or the x=0/255 edge). Updates GFX_PXL/GFX_PXR in
+; (stops at the border or the x=0/255 edge). Updates GFX_PXL/GFX_PXR in
 ; place. Clobbers everything + GFX_PSCX.
 ;
 ; Called for the seed and for every popped span: gfx_paint_scan_row only tests
@@ -2039,15 +1991,9 @@ gfx_paint_op:
 ; within that range and its true extent (e.g. a notch reopening into a wider
 ; area) is found by re-walking it.
 ;
-; Uses gfx_paint_passable, not gfx_paint_inside: a wall pixel eaten by a
-; painted neighbour's group clash reads as C, and the stricter test would stop
-; the walk there (VG-8020 differential, docs/archive/spec-basic-graphics-g5.md).
-;
-; Each newly crossed pixel is painted at once. A group clash takes effect only
-; when a pixel is painted, so recording the bound and painting later would let
-; the next wall pixel (another VRAM group) still read its old colour and stop
-; the walk a group early. Painting inline lets one pass cross a chain of
-; single-pixel "eaten" walls; the caller repaints the range, harmlessly.
+; It only looks; gfx_paint_row paints the span afterwards. Painting on the way
+; would turn a line of another colour in the same eight pixels into the paint
+; colour, and the walk would take it for the border.
 ; ---------------------------------------------------------------------------
 gfx_paint_extend_lr:
 gpel_left:
@@ -2064,7 +2010,6 @@ gpel_left:
                 jr      nc,gpel_left_done
                 ld      a,(GFX_PSCX)
                 ld      (GFX_PXL),a
-                call    gfx_paint_plot      ; paint NOW (GFX_PTESTX/Y still set)
                 jr      gpel_left
 gpel_left_done:
 gpel_right:
@@ -2081,7 +2026,6 @@ gpel_right:
                 jr      nc,gpel_right_done
                 ld      a,(GFX_PSCX)
                 ld      (GFX_PXR),a
-                call    gfx_paint_plot      ; paint NOW (GFX_PTESTX/Y still set)
                 jr      gpel_right
 gpel_right_done:
                 ret
@@ -2091,12 +2035,8 @@ gpel_right_done:
 ; (gfx_paint_extend_lr), push it, then drain the stack via gfx_paint_process
 ; until empty or GFX_POVF fires. Clobbers everything.
 ;
-; The seed is painted and used as the flood origin even when its own colour
-; equals GFX_B: `PAINT(100,100),7,1` on a plain background already equal to the
-; border still floods, and so does a seed placed on a drawn border pixel.
-; "== B stops the walk" applies only to pixels the flood extends into. A seed
-; that already reads the paint colour is refused: see the admission test below
-; (VG-8020 differential, docs/archive/spec-basic-graphics-g5.md; docs/spec-basic-paints2seed.md).
+; A seed that already has the border colour (in SCREEN 2 the paint colour) paints
+; nothing (docs/spec-basic-paints2seed.md).
 ; ---------------------------------------------------------------------------
 gfx_paint_flood:
                 ; Snap the seed onto the pitch lattice. C = pitch-1 = 0 (SCREEN 2, a
@@ -2113,42 +2053,11 @@ gfx_paint_flood:
                 or      c
                 ld      (GFX_PXL),a
                 ld      (GFX_PXR),a
-                ; Seed admission. The test differs per mode:
-                ;
-                ;   MULTICOLOUR -- refuse iff the cell already reads B:
-                ;     `LINE(20,20)-(60,60),15,B : PAINT(20,20),9,15`
-                ;        -> POINT(20,20)=15 (the seed cell is still the wall),
-                ;           POINT(40,40)=4 (the interior was never entered)
-                ;     `PAINT(10,10),9,4` with the background at 4
-                ;        -> POINT(10,10)=4, the seed itself unpainted
-                ;     a seed already coloured C floods normally
-                ;
-                ;   SCREEN 2 -- the mirror: refuse iff it already reads C:
-                ;     `PSET(10,10),9 : PAINT(10,10),9,7` -> POINT(10,0)=4
-                ;     `LINE(20,20)-(60,60),15,B : PSET(30,30),9 : PAINT(30,30),9,15`
-                ;        -> POINT(50,50)=4, the interior never entered
-                ;     This also covers an undrawn seed, which only arises when
-                ;     C == the background:
-                ;     `LINE(20,20)-(60,60),15,B : PSET(35,30),9 : PAINT(30,30),4,15`
-                ;        -> POINT(35,30)=9, that drawn pixel survives (a flood would
-                ;           repaint it with C == bg and the clash rule would clear it;
-                ;           it must be on the seed's row to reach the looser walk)
-                ;
-                ; gfx_paint_read takes D=y, E=x in registers; it does not read
-                ; GFX_PTESTX/GFX_PTESTY.
+                ld      (GFX_PTESTX),a
                 ld      a,(GFX_PFY)
-                ld      d,a
-                ld      a,(GFX_PXL)
-                ld      e,a
-                call    gfx_paint_read      ; A = the seed's EFFECTIVE colour
-                ld      b,a
-                call    gfx_is_mc           ; Zf=1 iff MULTICOLOUR (clobbers A only)
-                ld      a,(GFX_B)           ; MC: the border colour
-                jr      z,gpf_seed_cmp
-                ld      a,(GFX_C)           ; SCREEN 2: the paint colour
-gpf_seed_cmp:
-                cp      b
-                ret     z                   ; not admissible -> paint NOTHING at all
+                ld      (GFX_PTESTY),a
+                call    gfx_paint_passable
+                ret     nc                  ; on the border -> paint NOTHING at all
                 call    gfx_paint_extend_lr
                 ; --- push the discovered seed span, then drain the stack ---
                 ld      a,(GFX_PXL)
@@ -2527,10 +2436,8 @@ gpf_count:
 ; pair once (di-guarded, as gfx_paint_read). Preserves B/DE; clobbers A/HL.
 ; Relies on gfx_calc_addr leaving B alone.
 ;
-; In SCREEN 2 gfx_paint_inside is just "effective colour != C": inside =
-; passable AND colour != C, and passable fails only for a drawn pixel when
-; C == B and colour == B, i.e. colour == C, which the second clause already
-; refuses. So the border colour drops out, and each nibble of the colour byte
+; In SCREEN 2 the border is the paint colour, so gfx_paint_inside is just
+; "colour != C", and each nibble of the colour byte
 ; answers for every column whose pattern bit picks it. With F/G = $FF iff the
 ; fg/bg nibble != C (else $00):
 ;     mask = (P AND F) OR (~P AND G)  =  G XOR (P AND (F XOR G))

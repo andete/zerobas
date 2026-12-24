@@ -823,6 +823,15 @@ PAINT_FILL_CASES = [
     # empty-first-field comma path through the same bounded profile.
     ("comma_empty_c", [BOX, "PAINT(40,40),,15"],
      [(40, 40), (21, 21), (59, 59), (100, 100)]),
+    # In SCREEN 2 the border is the fill colour, whatever is given: a line in 15 bounds a fill in 15 with border 3, a line in 3
+    # does not, and a fill in 3 with border 15 stops at a line in 3. The slanted line in another colour shares its groups of
+    # eight pixels with the fill, so painting while looking for the end of a row would stop there.
+    ("border_other_bounded", [BOX, "PAINT(40,40),15,3"],
+     [(40, 40), (21, 21), (59, 59), (100, 100)]),
+    ("border_line_painted_over", [BOX, "LINE(30,20)-(30,60),3", "PAINT(40,40),15,3"],
+     [(40, 40), (30, 40), (22, 40), (100, 100)]),
+    ("slanted_line_painted_over", [BOX, "LINE(22,25)-(58,50),5", "PAINT(40,58),15"],
+     [(40, 58), (23, 57), (57, 22), (40, 37), (22, 25), (58, 50), (100, 100)]),
     # B=16 is inside the SCREEN-2 domain (0..255; it is multicolour where 16 raises), and it can
     # never match a real 0..15 pixel, so this is a C!=B flood: no error, whole screen -> C.
     #

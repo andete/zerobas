@@ -1103,65 +1103,24 @@ def run():
     check(not carry(cpu), "gfx_pstk: an EMPTY stack pops nothing (CF clear)")
 
     # --- G5 PAINT -- gfx_paint_inside/gfx_paint_passable decision logic -----
-    # (gfx_paint_read trapped -- bit-aware, per its header in sub/graphics.asm:
-    # a drawn pixel (bit_set=True) is tested against both GFX_B and GFX_C; an
-    # undrawn/background pixel (bit_set=False) is never a border -- only the
-    # "already C" rule can stop it there.)
-    def trap_paint_read(mm, c, s):
-        mm.cpu.a = c
-        mm.cpu.f = 0x00 if s else 0x40     # Zf=1 iff bit clear (background)
-
-    for b, c, colour, bit_set, want in [
-        (5, 5, 5, True,  False),  # drawn, == B -> not inside
-        (5, 7, 7, True,  False),  # drawn, == C already -> not inside
-        (5, 7, 3, True,  True),   # drawn, neither -> inside
-        (0, 0, 0, True,  False),  # drawn, C==B==colour (the C==B bounded-case collapse)
-        (5, 7, 5, False, True),   # background whose bg-nibble==B is
-                                  # never a border (an undrawn pixel can't be)
-        (5, 7, 7, False, False),  # background whose bg-nibble==C -> still the
-                                  # "already done" stop (a no-op PAINT, C==bg)
+    # (gfx_paint_read trapped: A = the pixel's colour.) `passable`: not the border colour. `inside`: not the paint
+    # colour either. In SCREEN 2 the resident makes the two the same, so only SCREEN 3 has rows with C != B.
+    for b, c, colour, passable, inside in [
+        (5, 5, 5, False, False),  # SCREEN 2: the paint colour bounds the fill
+        (5, 5, 3, True,  True),   # ... and nothing else does
+        (0, 0, 0, False, False),
+        (5, 7, 5, False, False),  # SCREEN 3: the border colour
+        (5, 7, 7, True,  False),  # painted already: walked over, not pushed again
+        (5, 7, 3, True,  True),
     ]:
-        m.trap("gfx_paint_read", lambda mm, c=colour, s=bit_set: trap_paint_read(mm, c, s))
-        m.poke(m.addr("GFX_B"), b)
-        m.poke(m.addr("GFX_C"), c)
-        m.poke(m.addr("GFX_PTESTX"), 10)
-        m.poke(m.addr("GFX_PTESTY"), 10)
-        cpu = m.call("gfx_paint_inside")
-        check(carry(cpu) == want,
-              f"gfx_paint_inside B={b} C={c} colour={colour} bit_set={bit_set} "
-              f"-> {carry(cpu)} want {want}")
-
-    # gfx_paint_passable: CF=1 iff NOT (drawn AND ==B) -- an already-C pixel
-    # (drawn or background) is passable here, unlike gfx_paint_inside (extend_lr's
-    # walk must cross an "eaten" pixel, not stop at it). `passable` depends on C
-    # and on the screen mode, so the table has a C column and a mode column;
-    # leaving C stale would answer the `drawn, == B -> blocked` row under an
-    # accidental C. The regimes:
-    #   SCREEN 2, C == B  -> bounded, the classic rule
-    #   SCREEN 2, C != B  -> a drawn ==B pixel does not block
-    #   SCREEN 3 (MC)     -> the references bound whatever C is
-    for b, c, scrmod, colour, bit_set, want in [
-        (5, 5, 2, 5, True,  False),  # SCREEN 2, C == B: drawn ==B -> blocked
-        (5, 5, 2, 3, True,  True),   # SCREEN 2, C == B: drawn !=B -> passable
-        (5, 7, 2, 5, True,  True),   # SCREEN 2, C != B: nothing bounds it
-        (5, 7, 2, 3, True,  True),   # SCREEN 2, C != B: passable anyway
-        (5, 5, 2, 5, False, True),   # background whose bg-nibble==B: never a border
-        (5, 7, 2, 5, False, True),   # background, C != B: passable
-        (5, 7, 3, 5, True,  False),  # multicolour: a drawn ==B cell blocks even
-                                     #    with C != B (graphics-acceptance rows,
-                                     #    e.g. mc_border_stops ref=[9,4])
-        (5, 7, 3, 3, True,  True),   # MC, != B -> passable
-    ]:
-        m.trap("gfx_paint_read", lambda mm, c=colour, s=bit_set: trap_paint_read(mm, c, s))
-        m.poke(m.addr("GFX_B"), b)
-        m.poke(m.addr("GFX_C"), c)
-        m.poke(m.addr("SCRMOD"), scrmod)
-        m.poke(m.addr("GFX_PTESTX"), 10)
-        m.poke(m.addr("GFX_PTESTY"), 10)
-        cpu = m.call("gfx_paint_passable")
-        check(carry(cpu) == want,
-              f"gfx_paint_passable B={b} C={c} SCREEN {scrmod} colour={colour} "
-              f"bit_set={bit_set} -> {carry(cpu)} want {want}")
+        for name, want in (("gfx_paint_passable", passable), ("gfx_paint_inside", inside)):
+            m.trap("gfx_paint_read", lambda mm, c=colour: setattr(mm.cpu, "a", c))
+            m.poke(m.addr("GFX_B"), b)
+            m.poke(m.addr("GFX_C"), c)
+            m.poke(m.addr("GFX_PTESTX"), 10)
+            m.poke(m.addr("GFX_PTESTY"), 10)
+            cpu = m.call(name)
+            check(carry(cpu) == want, f"{name} B={b} C={c} colour={colour} -> {carry(cpu)} want {want}")
 
     # --- G5 PAINT -- whole-algorithm span-fill vs the Python oracle ---------
     # Case A: bounded box, C==B -- fill self-limits to the interior (spec's

@@ -145,7 +145,6 @@ main basic/float.asm unused basicint_3297
 main basic/float.asm unused flt_to_int16
 main basic/float.asm unused ms_smul_ent
 main basic/graphics.asm unused elg_second
-main basic/graphics.asm unused ep_draw
 main basic/graphics.asm unused ep_overflow
 main basic/graphics.asm unused gfx_store_colour_checked
 main basic/graphics.asm unused spr_set
@@ -210,7 +209,6 @@ sub ../basic/title-body.inc unused show_title
 sub basic/cascut-body.inc unused cas_name_cut
 sub bload.asm unused sq_deveof
 sub circleparse.asm unused cpt_at_aspect
-sub circleparse.asm unused cpt_at_c
 sub circleparse.asm unused cpt_at_end
 sub circleparse.asm unused cpt_at_start
 sub deftype.asm unused edt_list

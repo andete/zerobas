@@ -30,7 +30,8 @@ LINE [[STEP](<x1>,<y1>)]-[STEP](<x2>,<y2>)[,[<colour>][,B|,BF]]
 ```
 
 The `-` and the second point are required. The colour may be skipped with an
-empty comma (`LINE(0,0)-(9,9),,B`).
+empty comma (`LINE(0,0)-(9,9),,B`). With one comma, `LINE(0,0)-(9,9),B`,
+the `B` is a variable: a line in colour B.
 
 ## Details
 

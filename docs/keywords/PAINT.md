@@ -33,11 +33,10 @@ PAINT [STEP](<x>,<y>)[,[<colour>][,<border>]]
 
 - **Colour defaults to the foreground colour; the border defaults to the
   fill colour.** The fill spreads up, down, left and right, never diagonally.
-- **In SCREEN 2, a border colour different from the fill colour is not a
-  border at all.** SCREEN 2 keeps one foreground colour per row of 8 pixels,
-  and on both reference machines a `PAINT` whose border differs from its fill
-  covers the *whole screen*, walls of any colour included. Use the same colour
-  for the shape and the fill.
+- **In SCREEN 2 the border is always the fill colour.** A border you give is
+  checked (0 to 255) and then ignored: `PAINT(50,60),15,3` stops at lines in 15
+  and paints over lines in 3 and every other colour. Use the same colour for
+  the shape and the fill.
 - **In SCREEN 3 (multicolour) a separate border colour works**: a box drawn in
   15 stops a fill in 11.
 - **When there is nothing to do, nothing happens** — but the rule differs by
@@ -92,7 +91,9 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 
 ## Differences from the reference
 
-None known.
+In 2 of 448 random pictures the VG-8020 leaves a pocket one pixel wide at the
+right edge of the screen (column 255) unpainted, and zerobas paints it
+(D-PAINTCOL255).
 
 The one rung not yet proven is **RAM usage**.
 
@@ -120,6 +121,12 @@ The one rung not yet proven is **RAM usage**.
   2026-09-05, D-NTFLOOD). zerobas still stopped at walls drawn in the border
   colour; two walls in two different colours showed the references cross
   both.
+- **One rule instead of two** (2026-12-24). zerobas painted over a line in the
+  fill colour when another border was given, and could stop at a line in another
+  colour: it painted while it was still looking for the end of a row, which
+  turned the next line's pixels into the fill colour. In 448 random pictures
+  about one in twelve looked different; now 2 do
+  ([`paint_random.out`](../../evidence/paint_random.out)).
 - **The fill's work list moved** (2026-09-27, D-PAINTSP). It was a fixed
   table; it now grows down below the stack, as on the reference. Joost ruled
   on 2026-09-27: *"re-architect: grow below SP"*. Its first version kept too
