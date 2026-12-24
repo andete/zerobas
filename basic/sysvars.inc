@@ -206,7 +206,7 @@
 ; PUTPNT: the key buffer's put pointer (2)
 ; GETPNT: the key buffer's get pointer (2)
 ; BASROM: != 0: a protected ROM BASIC, not breakable (1)
-; AUTFLG: the standard AUTO-mode flag: with it set INLIN reads the line from column 1 (zerobas's BASIC never sets it) (1)
+; AUTFLG: the standard AUTO-mode flag: with it set INLIN reads the line from column 1 ; AUTO: the character shown behind the number (1)
 ; DAC: = FAC; published decimal accumulator (FAC lives there)
 ; FBUFFR: published: number-conversion buffer (43 B)
 ; H_CHRG: published hook CHRGTR calls first (MSX2 TH hook table)
@@ -1733,23 +1733,10 @@ RN_LINE         equ     SL_SIZE         ; RENUM: the OLD number of the line it i
 ; via ln_div_entry; print_msg walks the message pool). The DELETE and LIST heads
 ; make no such call, because those verbs report nothing and re-enter nothing.
 RN_PTR          equ     $F5E4           ; RENUM: the reference-pass cursor (2)
-RN_NEW          equ     $F6AB           ; RENUM: first new line number (2)
-                                  ; the reference's AUTLIN (shared with AUTO's AU_NUM)
+RN_NEW          equ     AUTLIN          ; RENUM: first new line number (2); its head puts AUTO's back
 RN_OLD          equ     $F5E6           ; RENUM: old line to start renumbering at (2)
-RN_INC          equ     $F6AD           ; RENUM: increment (2)
-                                  ; the reference's AUTINC (shared with AUTO's AU_INC)
-; AUTO's two values, a fifth namespace on RENUM's own cells: an AUTO session and a
-; RENUM cannot be in flight together (each ends the line and the program on its
-; way out).
-AU_NUM          equ     RN_NEW          ; AUTO: the line number being prompted (2)
-AU_INC          equ     RN_INC          ; AUTO: the increment (2)
+RN_INC          equ     AUTINC          ; RENUM: increment (2); as RN_NEW
 TKDCOUNT        equ     $F7FF   ; classification digit count = D, saturating (1)
-; read_line's mode flag. 0 = block in CHGET (the REPL); 1 = poll CHSNS and BREAKX
-; (an AUTO session), because Ctrl-STOP is not a character and can never arrive
-; through CHGET. Cleared at the top of `repl`, so a line that ERRORS out of an AUTO
-; session cannot leave the prompt polling.
-RL_AUTO         equ     $F732           ; read_line: 1 = AUTO's polling mode (1)
-
 ; --- D-LPTVERB: the printer column ------------------------------------------
 ; LPOS(n)'s source, and LPRINT's flush condition. 0-based: 0 = the printer head
 ; is at the start of a line.
@@ -2097,7 +2084,7 @@ STK_ALLOC_RESERVE equ   110
 STK_STORE_RESERVE equ   135
 GOSUB_FRAME     equ     7       ; [GOSUB token][the trap's entry in ZTRAP, or 0:2][CURLIN:2][where to go on:2]
 SL_CEIL         equ     $F71A   ; store_line: the ceiling a store stays below (2 B)
-; $F71C..$F73F is the persistent diskless set -- ARL_GETBYTE, RL_AUTO, FCH_MODE, PRMWANT:
+; $F71C..$F73F is the persistent diskless set -- ARL_GETBYTE, FCH_MODE, PRMWANT:
 ; the cells a loader's NEXT statements read after a load over $ECF8..$F37F. Rule: only
 ; state zerobas keeps between statements goes here.
 ; COPY "src" TO "dst" keeps the source's drive (disk/equates.inc COPY_SRCDRV, the byte before) and name while the
@@ -2534,7 +2521,7 @@ SUBROM_IDX_PUNUM     equ 24     ; pu_num_tenant (sub/punum.asm): PRINT USING's n
 SUBROM_IDX_CURSOR    equ 26     ; cursor_tenant (sub/cursor.asm): the line editor's block cursor,
                                 ; E=1 show / E=0 remove. page 1: it calls RDVRM/WRTVRM.
 SUBROM_IDX_READLINE  equ 25     ; readline_tenant (sub/readline.asm): the screen editor's line reader;
-                                ; main's read_line/rl_loop are a stub for it.
+                                ; main's read_line is a stub for it.
 SUBROM_IDX_PARSELN   equ 23     ; parseln_tenant (sub/lineno.asm): the ASCII line-number scanner `dl_store`
                                 ; runs once per typed/loaded numbered line. page 1: the body calls nothing at
                                 ; all, so it needs neither island's privilege, and the page-0 table is full to

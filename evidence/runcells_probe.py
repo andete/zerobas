@@ -16,7 +16,8 @@ MACHINES = ["Philips_VG_8020", "National_CF-3300", "Philips_NMS_8250", "zerobas_
 CELLS = {"CURLIN": 0xF41C, "SAVTXT": 0xF6AF, "OLDLIN": 0xF6BE, "OLDTXT": 0xF6C0, "ERRLIN": 0xF6B3, "ERRTXT": 0xF6B7, "DOT": 0xF6B5}
 P = ["NEW", "10 A=1:STOP:B=2", "20 END:C=3", "30 REM"]
 STOPKEY = "<CTRL-STOP>"
-PRE = ""  # Tcl for the start of a session
+PRE = ""  # Tcl for the start of a session; it may collect a string in H, emptied at each step
+EXTRA = ""  # Tcl text behind the cells
 GROUPS = {
     "stop, END, the end": P + ["RUN", "PRINT 1", "STOP", "NEXT", "CONT", "CONT", "CONT", "CONT"],
     "what ends CONT": P + ["RUN", "CLEAR", "CONT", "RUN", "20 END", "CONT", "RUN", "MAXFILES=1", "CONT", "RUN", "NEW", "CONT"],
@@ -44,7 +45,7 @@ def run(job, pre=None):
     m, g = job
     td = tempfile.mkdtemp(); out = td + "/o"; steps = GROUPS[g]
     keys = " ".join("STOP" if s == STOPKEY else (s + "\r").encode().hex() for s in steps)
-    vals = " ".join(f"{k}=[format %02X%02X [peek {a + 1}] [peek {a}]]" for k, a in CELLS.items())
+    vals = " ".join(f"{k}=[format %02X%02X [peek {a + 1}] [peek {a}]]" for k, a in CELLS.items()) + EXTRA
     tcl = f'''set save_settings_on_exit false; set renderer none; set sound_driver null; set throttle off; after realtime 60 exit; {PRE if pre is None else pre}
 set o [open {{{out}}} w]; set i 0; set L {{{keys}}}
 proc txt {{}} {{ set b [expr {{[peek 0xF922]+256*[peek 0xF923]}}]; set w [expr {{[peek 0xFCAF]==0 ? ([peek 0xF3B0]>40 ? 80 : 40) : 32}}]; set r {{}}
@@ -52,7 +53,7 @@ proc txt {{}} {{ set b [expr {{[peek 0xF922]+256*[peek 0xF923]}}]; set w [expr {
     append s [expr {{$c>32 && $c<127 ? [format %c $c] : " "}}] }}; set s [string trim $s]; if {{$s ne ""}} {{ lappend r $s }} }}
   return [join [lrange $r end-4 end-1] " / "] }}
 proc nxt {{}} {{ if {{$::i}} {{ puts $::o "{vals}\\t[txt]"; flush $::o }}
-  if {{$::i>=[llength $::L]}} {{ close $::o; exit }}; set k [lindex $::L $::i]; incr ::i
+  if {{$::i>=[llength $::L]}} {{ close $::o; exit }}; set ::H {{}}; set k [lindex $::L $::i]; incr ::i
   if {{$k eq "STOP"}} {{ keymatrixdown 6 2; keymatrixdown 7 16; after time 0.3 {{ keymatrixup 7 16; keymatrixup 6 2 }} }} else {{ type [binary format H* $k] }}
   after time [expr {{4 + [string length $k]/20 + ($k eq "52554E0d" || $k eq "52554e0d" ? 9 : 0)}}] nxt }}
 after time 20 {{ type "\\r"; after time 4 nxt }}

@@ -47,7 +47,7 @@ def feed(m, keys):
     m.poke(sym["CSRY"], b"\x01"); m.poke(sym["CSRX"], b"\x01")
     m.poke(sym["LINLEN"], bytes([COLS])); m.poke(sym["CRTCNT"], bytes([ROWS]))
     m.poke(sym["SCRMOD"], b"\x00"); m.poke_w(sym["NAMBAS"], 0)
-    m.poke(sym["LINTTB"], b"\x01" * ROWS); m.poke(sym["RL_AUTO"], b"\x00")
+    m.poke(sym["LINTTB"], b"\x01" * ROWS); m.poke(sym["AUTFLG"], b"\x00")
 
     def chget(mm):
         mm.cpu.a = seq[st["i"]]

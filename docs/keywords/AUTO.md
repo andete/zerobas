@@ -43,8 +43,17 @@ AUTO [<start>][,<increment>]
   command is typed.
 - **`AUTO` ends the line and the program**: in `AUTO 10:B=9`, `B=9` never runs.
   It also works as a program statement.
-- **An increment of 0 is refused**: `AUTO 10,0` and `AUTO ,` are
-  `Illegal function call` (error 5).
+- **A comma without an increment counts on in the last steps**: after
+  `AUTO 100,5`, `AUTO 20,` gives 20, 25, 30, …. The first time there is no last
+  step yet, and it is refused like an increment of 0.
+- **An increment of 0 is refused**: `AUTO 10,0` is `Illegal function call`
+  (error 5).
+- **The number is part of the line.** Rub it out and type another, and `AUTO`
+  goes on from there. Rub it out and type a command, and the command runs and
+  `AUTO` ends.
+- **A mistake does not end `AUTO`**: a line it cannot store, such as `A=1E99`
+  (`Overflow`), gives the error and `Ok`, and the same number comes again.
+- **After 65529 it stops by itself**, without `Ok`.
 
 ## Example
 
@@ -109,9 +118,9 @@ the `AUTO` session).
 ## Where it lives
 
 - `pe_auto` in [sub/pgmedit.asm](../../sub/pgmedit.asm) (the sub-ROM's page 1 since 2026-11-04; the second sub-ROM's from 2026-10-24) parses the
-  statement and starts the session; the prompt loop `exa_loop` in
-  [basic/program.asm](../../basic/program.asm) prints each prompt (with the `*`
-  when the line exists) and reads the line.
+  statement and sets `AUTFLG` ($F6AA), `AUTLIN` ($F6AB) and `AUTINC` ($F6AD), as
+  MS-BASIC does. While `AUTFLG` is set the prompt shows a number before it reads
+  a line: `auto_num` in [basic/program.asm](../../basic/program.asm).
 - `le_auto` in [sub/lineedit.asm](../../sub/lineedit.asm) parses the start and
   the increment.
 - The design notes are in [spec-basic-editverb.md](../spec-basic-editverb.md).

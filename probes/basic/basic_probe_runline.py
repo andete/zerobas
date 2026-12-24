@@ -3,19 +3,8 @@
 # SPDX-License-Identifier: BSD-2-Clause
 r"""D-RUNLINE2 — `RUN <lineno>` AT THE PROMPT, gated.
 
-`dispatch_line` has a fast path for the REPL's own bare `RUN`, and `is_cmd`
-matches when the next input byte is a DELIMITER -- right for telling `RUN` from
-`RUNNER`, and wrong as a "takes no argument" test. D-RUNARG fixed that: only the
-bare form stays on the fast path, everything else is crunched and reaches
-`do_run` as a statement. Before it, `RUN 20` at the prompt ran from the TOP --
-a SILENT WRONG PROGRAM RUN, the class this project ranks worst.
-
-\U0001f534 AND THAT FIX WAS UNROWED. TODO.md's R2 carried the defect as still
-open and ⛔ BLOCKED ("needs a fixture") until 2026-09-10, when measuring it
-showed all five rows already agreeing on all three machines -- D-RUNARG had
-closed it and nothing recorded that. An unrowed fix is one knife away from
-silently regressing, and `namspc`'s own denominator names direct mode as NOT
-COVERED, so no other battery would have caught it either.
+A typed RUN with a line number starts at that line. Running from the TOP would be a
+SILENT WRONG PROGRAM RUN, the class this project ranks worst.
 
 \U0001f3af THE LETTERS ARE THE READING. The stored program is
 
@@ -28,9 +17,7 @@ is the entire defect. Line 40's bare
 
 ⚠️ `r.ctl` IS NOT DECORATION: if a bare `RUN` does not print `ABC` the
 fixture never ran, and every row below is an artefact rather than a statement
-about `RUN`. `r.nospace` separates two rules -- `RUN20` never matched `is_cmd`
-even before D-RUNARG, so if it agreed while `RUN 20` did not, the defect would
-be in the space-delimited fast path specifically and not in `do_run`.
+about `RUN`.
 
 \U0001f534 THE CAPTURE HAS NO NEWLINES -- it is a flat 40-column screen dump,
 each row space-padded and concatenated. Two rounds of a line-anchored regex read
@@ -59,7 +46,7 @@ CASES = [
     ("r.20",      "RUN 20",   "the subject: a line number at the PROMPT"),
     ("r.30",      "RUN 30",   "a second line number -- one row could be luck"),
     ("r.nospace", "RUN20",    "no space: never took the fast path at all"),
-    ("r.colon",   "RUN 20:",  "a trailing colon, which dl_bare treats as bare"),
+    ("r.colon",   "RUN 20:",  "a trailing colon"),
 ]
 
 # Measured 2026-09-10 on vg8020 AND cf3300, which agree on every row.

@@ -35,4 +35,8 @@
       LEFT: the references put the operator's number in $F664 and a byte of the product in $F7F5; ours writes neither.
       ✅ DONE 2026-12-24: GFX_DTX / GFX_DTY (4 bytes). DRAW keeps its target in registers and on the stack; ENDPRG is the fixed empty line and
       SAVTXT points at it at the prompt (evidence/drawcells_probe.out; SAVTXT equals the VG-8020 in all 148 steps of runcells_probe).
-      ORDER: ARL_GETBYTE, FCH_MODE, RL_AUTO, each with the reference's cell measured first.
+      ✅ DONE 2026-12-24: RL_AUTO (1 byte). AUTO is a state of the prompt in AUTFLG / AUTLIN / AUTINC, as on three references
+      (evidence/autocells_probe.out, all steps alike): `AUTO n,` keeps the last increment, a refused line does not end AUTO, every
+      numbered line sets AUTLIN, RENUM leaves both cells alone. A typed RUN is crunched like any other line.
+      LEFT there: the prompt does not call H.PINL / H.INLI; that comes with BASIC reading its lines through the BIOS's line editor.
+      ORDER: ARL_GETBYTE, FCH_MODE, each with the reference's cell measured first.

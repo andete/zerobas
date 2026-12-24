@@ -1086,54 +1086,44 @@ lrno_ok:
 ; and CHPUT, none reachable from a page-1 tenant. The statement head that
 ; calls this is sub/pgmedit.asm pe_auto; the loop is main's exa_loop.
 ;   IN : RN_PTR = the statement cursor, ON the AUTO token.
-;   OUT: AU_NUM / AU_INC; LE_STATUS = 0, or the ERR CODE (2 or 5).
+;   OUT: AUTLIN / AUTINC, and LE_STATUS = 0; or LE_STATUS = the ERR CODE (2 or 5), and both cells as they were.
 ;
-; AUTO's defaults are not RENUM's: `RENUM ,,5` starts at 10 (R-RN5) and
-; `AUTO ,7` starts at 0 (R-AU4). Bare `AUTO` is 10 all the same, so 10 is a
-; whole-argument-absent rule here and a per-field default there.
+; AUTO's defaults are not RENUM's: `RENUM ,,5` starts at 10 (R-RN5) and `AUTO ,7` at 0 (R-AU4). `AUTO n,`
+; counts on with the last AUTO's increment, which is 0, and so ERR 5, after power-on.
+; Evidence: evidence/autocells_probe.out.
 le_auto:
                 ld      hl,(RN_PTR)
                 inc     hl                      ; past the AUTO token
-                ld      de,10
-                ld      (AU_INC),de             ; R-AU1/R-AU2: the increment is 10
-                ld      (AU_NUM),de             ; unless a comma form changes it, and
-                                                ; bare AUTO starts at 10
-                ld      b,0                     ; B = 1 once a START has been seen
-                call    ldr_num                 ; (ldr_num preserves BC)
-                jr      nc,lau_comma
-                ld      (AU_NUM),de
-                inc     b
-lau_comma:
+                call    ldr_num                 ; the start: DE = 0 when there is none
+                ld      b,d
+                ld      c,e                     ; BC = the start
+                sbc     a,a                     ; A = 0: none (the loads leave CF alone)
+                ld      e,a
                 call    ldr_skipsp
                 cp      ','
-                jr      nz,lau_end
-                inc     hl
-                ; R-AU5: an absent increment after the comma is 0, which the
-                ; check below turns into ERR 5 (so bare `AUTO ,` is Illegal
-                ; function call).
-                ld      de,0
-                ld      (AU_INC),de
-                ; R-AU4: with a comma present and no start typed, the start is 0
-                ; (the same DE = 0).
-                ld      a,b
+                jr      z,lau_inc
+                ld      a,e
+                ld      de,10                   ; no comma: in tens, and from 10
                 or      a
-                jr      nz,lau_inc
-                ld      (AU_NUM),de
+                jr      nz,lau_end
+                ld      c,e
+                jr      lau_end
 lau_inc:
+                inc     hl
                 call    ldr_num
-                jr      nc,lau_end
-                ld      (AU_INC),de
+                jr      c,lau_end
+                ld      de,(AUTINC)             ; none: the last AUTO's
 lau_end:
                 ; R-AU9: a ':' tail is accepted and then abandoned; anything else
                 ; is ERR 2.
                 call    ldr_eos                 ; NZ + A=2 unless end-of-statement
                 jr      nz,lau_fail
-lau_ok:
-                ld      hl,(AU_INC)             ; R-AU5: increment 0 is ERR 5
-                ld      a,h
-                or      l
+                ld      a,d
+                or      e
                 ld      a,5
-                jr      z,lau_fail
+                jr      z,lau_fail              ; R-AU5: increment 0 is ERR 5
+                ld      (AUTLIN),bc
+                ld      (AUTINC),de
                 xor     a
 lau_fail:
                 ld      (LE_STATUS),a

@@ -232,10 +232,7 @@ REQUIRED_SUB2_P0CB: list[str] = [
     "p0_cas_ascii_load=cas_ascii_load",       # an $EA program (the ASCII reader)
     "p0_load_commit_prog=load_commit_prog",   # the commit, shared with the disk LOAD
     "p0_dpl_oom=dpl_oom",             # a store overflow, shared with the disk LOAD
-    # DELETE / AUTO / RENUM, sub/pgmedit.asm. CONTINUATION (returned in DE,
-    # never p0cb'd):
-    "p0_exa_loop=exa_loop",           # AUTO's modal loop: blocks on the keyboard, in main
-    # ordinary returning routines (end_line_end / raise_error are imported above):
+    # DELETE / AUTO / RENUM, sub/pgmedit.asm (end_line_end / raise_error are imported above):
     "p0_le_call_op=le_call_op",       # the lineedit tenant (LIST and the line store too)
     "p0_print_string=print_string",
     "p0_list_num=list_num",

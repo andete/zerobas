@@ -443,7 +443,6 @@ basicint_run:
                 call    ms_linker           ; the links of the game's program rebuilt (basic/interp.asm)
                 jp      run_prog
     ENDIF
-run_kw:         db      "RUN",0
 
     IF BASICINT_PINS
                 include "basic/mschan-len.inc"

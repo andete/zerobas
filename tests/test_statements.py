@@ -11,7 +11,7 @@ bypass by calling internals directly:
              sets LINLEN, re-inits via CHGMOD)
   - DELETE / RENUM / AUTO  (statement heads in sub/pgmedit.asm, zerobas-sub
              page 1, calling the sub ROM's lineedit tenant back through p1cb;
-             AUTO's loop stays main's exa_loop)
+             AUTO ends as a state of the prompt: AUTFLG, AUTLIN, AUTINC)
 
 Method: store a small program, run it through run_prog (each statement goes
 through exec -> exec_stmt -> the handler), trap BREAKX (never pressed) and the
@@ -190,19 +190,30 @@ def run():
           (b"Undefined line 77 in 1\r\n", False, True))
 
     m = edit_machine()
-    seen = {}
+    out = run_prog_cap(m, [(10, "AUTO 100,5"), (20, "PRINT 2")])
+    word = lambda n: int.from_bytes(m.peek(m.sym[n], 2), "little")
+    cells = lambda: (m.mem[m.sym["AUTFLG"]], word("AUTLIN"), word("AUTINC"))
+    check("AUTO 100,5 sets AUTFLG, AUTLIN and AUTINC and ends the run without a prompt (R-AU9)",
+          (out, cells(), m.mem[m.sym["PRMWANT"]]), (b"", (0x20, 100, 5), 0))
+    out = m.capture_chput()
+    m.call("auto_num")
+    free = bytes(out)
+    m.poke_w(m.sym["AUTLIN"], 20)
+    out = m.capture_chput()
+    m.call("auto_num")
+    check("the number of the next line, and `*` behind one that exists (R-AU6)",
+          (free, bytes(out), m.mem[m.sym["AUTFLG"]]), (b"100 ", b"20*", ord("*")))
 
-    def ctrl_stop(mm):                          # read_line: Ctrl-STOP at once
-        seen["rl_auto"] = mm.mem[mm.sym["RL_AUTO"]]
-        mm.cpu.f |= 0x01
-    m.trap("rl_loop", ctrl_stop)
-    out = run_prog_cap(m, [(10, "AUTO 100,5")])
-    # The break opens a fresh line: the VG-8020 types the next command below
-    # the abandoned prompt, no `Ok`.
-    check("AUTO 100,5 prompts `100 ` with RL_AUTO = 1, Ctrl-STOP ends it on a new line (R-AU8)",
-          (out, seen.get("rl_auto"), m.mem[m.sym["RL_AUTO"]],
-           m.peek(m.sym["AU_NUM"], 2), m.peek(m.sym["AU_INC"], 2), m.mem[m.sym["PRMWANT"]]),
-          (b"100 \r\n", 1, 0, bytes([100, 0]), bytes([5, 0]), 0))
+    def typed(text):
+        m.poke(m.sym["LINEBUF"], text + b"\x00")
+        m.call("dispatch_line")
+        return cells()
+    check("a line without text is not stored under AUTO, the number goes on (R-AU7)",
+          (typed(b"20*"), has_line(m, 20)), ((ord("*"), 25, 5), True))
+    check("AUTO's own `*` and one blank are not part of the line", (typed(b"25* REM X"), has_line(m, 25)),
+          ((ord("*"), 30, 5), True))
+    check("past 65529 AUTO ends", typed(b"65529 REM"), (0, 65534, 5))
+    check("a numbered line sets AUTLIN without AUTO too", typed(b"40 REM"), (0, 45, 5))
 
     # --- LET / FOR create their scalar target before the right side ----------
     # Measured on the VG-8020 (evidence/letnew_probe.py ->

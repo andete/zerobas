@@ -43,15 +43,6 @@ repl:
                 ; the screen are captured separately); flushing first is a choice.
                 call    lpt_flush
                 call    out_scr             ; the prompt and any output go to the screen; A = 0
-                ld      (RL_AUTO),a         ; ...and the line editor blocks again
-                                            ; (defensive after an AUTO session: a
-                                            ; typed line that ERRORS out of one
-                                            ; unwinds straight to here, so clearing
-                                            ; the flag only in AUTO's own exit
-                                            ; (exa_stop, basic/program.asm) would
-                                            ; leave the prompt polling and a
-                                            ; Ctrl-STOP there dispatching a stale
-                                            ; buffer)
                 ld      a,(TTYPOS)          ; BASIC's print column decides, not the
                 or      a                   ; cursor: after `PRINT "X";` then
                 call    nz,print_crlf       ; SCREEN 0 the VG-8020 opens a line first
@@ -70,6 +61,9 @@ repl_read:
                 call    H_MAIN              ; a line is about to be read -- also
                                             ; after a stored line, which has no
                                             ; prompt (M alone)
+                ld      a,(AUTFLG)
+                or      a
+                call    nz,auto_num         ; AUTO: the line's number comes first
                 call    read_line           ; LINEBUF <- typed line (ASCII, 0-term)
                 jr      c,repl_abort        ; CF set = aborted (Ctrl-C, Ctrl-STOP):
                                             ; discarded
@@ -91,7 +85,10 @@ repl_done:                                  ; a run or a typed line ends here, f
 ; No prompt: the VG-8020 opens a fresh line and prints nothing. The newline is
 ; unconditional -- on an empty prompt line it still moves down one row.
 ; Evidence: evidence/stopinput_a.out.
+; An AUTO ends with it.
 repl_abort:
+                xor     a
+                ld      (AUTFLG),a
                 call    print_crlf
                 jr      repl_read
 
@@ -112,20 +109,14 @@ print_string:
 ; CHGET delivers $7F rather than $08 -- both are treated as erase-left here.)
 ; HL is the write cursor; it is guarded across every BIOS call (CHGET/CHPUT
 ; make no register guarantees).
-; Two entry points: `read_line` starts a fresh line at LINEBUF; `rl_loop` is
-; entered with HL already set, which is how AUTO prepends its line number -- the
-; digits are written at LINEBUF and the user's body accumulates after them, so
-; the buffer dispatch_line sees is an ordinary `<number> <body>`. rl_bs's floor
-; is still LINEBUF, so backspacing can erase the number itself (not measured).
 ;
 ; CF on return: clear = the line was ended with Enter; set = the poll below saw
 ; Ctrl-STOP.
 ; read_line_col1 -- PINLIN's entry: the line is read from column 1, as the
 ; VG-8020's PINLIN does (docs/bios/PINLIN.md R-L-PIN). Carry rides the stack to
-; the column choice below: set here, clear from read_line / rl_loop.
+; the column choice below: set here, clear from read_line.
 read_line:
                 ld      hl,LINEBUF
-rl_loop:
                 or      a                   ; not PINLIN (carry clear)
 rl_entry:
                 push    hl                  ; [the write cursor], until the line ends
@@ -151,7 +142,7 @@ rl_entry:
                 ld      a,(AUTFLG)          ; with AUTFLG set the VG-8020's INLIN reads
                 or      a                   ; the line from column 1, not from where
                 ld      a,(CSRX)            ; input began (docs/bios/PINLIN.md
-                jr      z,rl_col0           ; R-L-AUTFLG); zerobas's BASIC never sets it
+                jr      z,rl_col0           ; R-L-AUTFLG): AUTO's number is part of the line
                 ld      a,1
 rl_col0:
                 ld      (FSTPOS+1),a
@@ -170,7 +161,7 @@ rl_wait:
                 ; reference's keyboard interrupt also queues a ^C, which its line
                 ; editor reads as the same abort; polling reaches that abort without
                 ; the BIOS change.)
-rl_poll:                                    ; an AUTO session may not block
+rl_poll:
                 call    BREAKX              ; CF set = Ctrl-STOP is down
                 jr      c,rl_break
                 call    zb_chsns            ; ZF set = nothing waiting yet (CHSNS, the

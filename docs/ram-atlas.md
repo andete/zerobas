@@ -61,17 +61,19 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$DB1B-$DB1E` | 4 |   | D:R |   | D:R B:MDR | B:MDR |   | D:R B:MDR | B:MR |  |
 | `$DB1F-$DB22` | 4 |   | D:R |   | D:R B:MDR | B:MDR |   | D:R B:MDR | B:MD |  |
 | `$DB23-$DB24` | 2 |   | D:R |   | D:R B:MDR | B:MD |   | D:R B:MDR | B:MDR |  |
-| `$DB25-$DB27` | 3 |   | D:R |   | D:R B:MDR | B:MDR |   | D:R B:MDR | B:MDR |  |
-| `$DB28-$DB28` | 1 |   | D:R B:MD |   | D:R B:MDR | B:MDR |   | D:R B:MDR | B:MDR |  |
-| `$DB29-$DB2A` | 2 |   | D:R B:MD |   | D:R B:MR | B:MR |   | D:R B:MDR | B:MDR |  |
-| `$DB2B-$DB2E` | 4 |   | D:R B:MD |   | D:R B:MDR | B:MR |   | D:R B:MDR | B:MD |  |
+| `$DB25-$DB27` | 3 |   | D:R |   | D:R B:MDR | B:MDR |   | D:R B:MDR | B:MR |  |
+| `$DB28-$DB28` | 1 |   | D:R B:MD |   | D:R B:MDR | B:MDR |   | D:R B:MDR | B:MR |  |
+| `$DB29-$DB2A` | 2 |   | D:R B:MD |   | D:R B:MR | B:MR |   | D:R B:MDR | B:MD |  |
+| `$DB2B-$DB2C` | 2 |   | D:R B:MD |   | D:R B:MDR | B:MR |   | D:R B:MDR | B:MD |  |
+| `$DB2D-$DB2E` | 2 |   | D:R B:MD |   | D:R B:MDR | B:MR |   | D:R B:MDR | B:MDR |  |
 | `$DB2F-$DB2F` | 1 |   | D:R B:MD |   | D:R B:MDR | B:MD |   | D:R B:MDR | B:MDR |  |
-| `$DB30-$DB34` | 5 |   | D:R B:MDR |   | D:R B:MDR | B:MD |   | D:R B:MDR | B:MDR |  |
-| `$DB35-$DB35` | 1 |   | D:R B:MDR |   | D:R B:MDR | B:MDR |   | D:R B:MDR | B:MDR |  |
-| `$DB36-$DB36` | 1 |   | D:R B:MDR | B:D | D:R B:MDR | B:MDR |   | D:R B:MDR | B:MDR |  |
-| `$DB37-$DB37` | 1 |   | D:R B:MDR | B:D | D:R B:MDR | B:MD |   | D:R B:MDR | B:MD |  |
-| `$DB38-$DB38` | 1 |   | D:R B:MDR | B:D | D:R B:MDR | B:MD |   | D:R B:MD | B:MD |  |
-| `$DB39-$DB3A` | 2 |   | D:R B:MDR | B:D | D:R B:MDR | B:MDR |   | D:R B:MD | B:MD |  |
+| `$DB30-$DB32` | 3 |   | D:R B:MDR |   | D:R B:MDR | B:MD |   | D:R B:MDR | B:MDR |  |
+| `$DB33-$DB34` | 2 |   | D:R B:MDR |   | D:R B:MDR | B:MD |   | D:R B:MDR | B:MD |  |
+| `$DB35-$DB35` | 1 |   | D:R B:MDR |   | D:R B:MDR | B:MDR |   | D:R B:MDR | B:MD |  |
+| `$DB36-$DB36` | 1 |   | D:R B:MDR | B:D | D:R B:MDR | B:MDR |   | D:R B:MDR | B:MD |  |
+| `$DB37-$DB37` | 1 |   | D:R B:MDR | B:D | D:R B:MDR | B:MD |   | D:R B:MDR | B:MDR |  |
+| `$DB38-$DB38` | 1 |   | D:R B:MDR | B:D | D:R B:MDR | B:MD |   | D:R B:MD | B:MDR |  |
+| `$DB39-$DB3A` | 2 |   | D:R B:MDR | B:D | D:R B:MDR | B:MDR |   | D:R B:MDR | B:MDR |  |
 | `$DB3B-$DB3B` | 1 |   | D:R B:MDR | B:D | D:R B:MDR | B:MD |   | D:R B:MD | B:MD |  |
 | `$DB3C-$DB3C` | 1 |   | D:R B:MDR | B:MD | D:R B:MDR | B:MD |   | D:R B:MDR | B:MD |  |
 | `$DB3D-$DB3D` | 1 |   | D:R B:MDR | B:MD | D:R B:MDR | B:MDR |   | D:R B:MDR | B:MD |  |
@@ -603,9 +605,9 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F6A6-$F6A6` | 1 |   |   |   |   |   |   |   |   | FCH_RDMODE |
 | `$F6A7-$F6A8` | 2 |   | B:M | B:M | B:M | B:M |   |   |   | BL_PTR |
 | `$F6A9-$F6A9` | 1 |   | I:M | I:M | I:M | I:M |   | I:M B:M | I:M |  |
-| `$F6AA-$F6AA` | 1 |   | I:M B:M | I:M B:M | I:M B:M | I:M B:M |   |   |   | AUTFLG |
-| `$F6AB-$F6AC` | 2 |   | I:D | I:D | I:D | I:D |   |   |   | AU_NUM/RN_NEW |
-| `$F6AD-$F6AE` | 2 |   |   |   |   |   |   |   |   | AU_INC/RN_INC |
+| `$F6AA-$F6AA` | 1 |   | I:M B:M | I:M B:M | I:M B:M | I:M B:M |   | B:M | B:M | AUTFLG |
+| `$F6AB-$F6AC` | 2 |   | I:D | I:D | I:D | I:D |   |   |   | RN_NEW |
+| `$F6AD-$F6AE` | 2 |   |   |   |   |   |   |   |   | RN_INC |
 | `$F6AF-$F6B0` | 2 |   | B:M | B:M | B:M | B:M |   | B:M | B:M | SAVTXT |
 | `$F6B1-$F6B2` | 2 |   | I:D H:D B:MD | I:D H:D B:MD | I:D H:D B:MD | I:D H:D B:MD |   | I:D H:D B:MD | I:D H:D B:MD | SAVSTK |
 | `$F6B3-$F6B6` | 4 |   |   |   |   |   |   | B:M |   | ERRLIN, DOT |
@@ -622,9 +624,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F6E6-$F6E7` | 2 |   | B:M | B:M | B:M | B:M |   |   |   |  |
 | `$F6E8-$F6E9` | 2 |   |   |   |   |   |   |   |   | GFX_DSUBLEN, GFX_DREQ |
 | `$F6EA-$F6EA` | 1 |   |   |   |   |   |   | B:S | B:S | ARY_OP/TKNAME |
-| `$F6EB-$F731` | 71 |   |   |   |   |   |   |   |   | TKRADIX, TKRTOK, ARY_TYPE/CLPTR, ARY_NIDX, CLINK, GFX_OP/LST_LO/RN_TGT/SL_DELLO/SL_NUM,... |
-| `$F732-$F732` | 1 |   |   |   |   |   |   | B:M | B:M | RL_AUTO |
-| `$F733-$F73A` | 8 |   |   |   |   |   |   |   |   | GFX_DFN |
+| `$F6EB-$F73A` | 80 |   |   |   |   |   |   |   |   | TKRADIX, TKRTOK, ARY_TYPE/CLPTR, ARY_NIDX, CLINK, GFX_OP/LST_LO/RN_TGT/SL_DELLO/SL_NUM,... |
 | `$F73B-$F73B` | 1 |   |   |   |   |   |   | B:S | B:S | FCH_MODE |
 | `$F73C-$F73C` | 1 |   |   |   |   |   |   |   |   |  |
 | `$F73D-$F73D` | 1 |   |   |   |   |   |   | B:M | B:M | PRMWANT |

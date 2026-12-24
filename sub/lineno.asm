@@ -86,6 +86,13 @@ pl_bl_end:
                 cp      256-'0'
                 jr      z,pl_bl_eos
                 pop     hl                  ; back to where it began
+                ld      a,(AUTFLG)          ; AUTO's own `*` behind the number is not part of the line
+                cp      '*'
+                jr      nz,pl_sep
+                cp      (hl)
+                jr      nz,pl_sep
+                inc     hl
+pl_sep:
                 ld      a,(hl)
                 cp      ' '
                 ret     nz                  ; no space there: the body begins here. A TAB is

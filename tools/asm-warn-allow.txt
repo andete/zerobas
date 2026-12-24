@@ -216,7 +216,6 @@ sub graphics.asm unused gfx_paint_cell
 sub graphics.asm unused gpsr_columns
 sub graphics.asm unused graphics_selftest
 sub graphics.asm unused gsv_store
-sub lineedit.asm unused lau_ok
 sub lineedit.asm unused ldr_check
 sub lineedit.asm unused ldr_line
 sub lineedit.asm unused llr_ok

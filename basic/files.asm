@@ -1159,23 +1159,6 @@ basicint_6f1d:
                 jp      msf_node            ; $6F1D: where MS-BASIC's name parse goes on after H.POSD (the
     ENDIF                                   ; NMS 1200 writes `inc sp / inc sp / jp $6F1D` there)
 
-; dl_bare: is the RUN at (HL) BARE -- nothing but ':' or the end after the 3-letter
-; keyword? CF set iff so; HL preserved (basic/program.asm, the REPL's fast path).
-dl_bare:
-                push    hl
-                inc     hl
-                inc     hl
-                rst    $10                ; past the 3-letter keyword
-                pop     hl
-                or      a
-                scf
-                ret     z                   ; end of line -> bare
-                cp      COLON
-                scf
-                ret     z                   ; `RUN : ...` -> bare
-                or      a                   ; anything else -> an ARGUMENT: crunch it
-                ret
-
 ; --- onoff_decode: the shared ON | OFF | STOP sub-keyword decode -------------
 ; STOP, INTERVAL, STRIG(n), KEY(n), SPRITE and MOTOR all decode the same three
 ; sub-keywords into the same three ZTRAP states.

@@ -2219,10 +2219,7 @@ runtail-acceptance: machines $(DISK_TEST_DSK)
 	        --repeat $(if $(REPEAT),$(REPEAT),1)
 
 # --- `RUN <lineno>` AT THE PROMPT (D-RUNLINE2) --------------------------------
-# `dispatch_line`'s fast path for the REPL's own bare RUN used `is_cmd`, which
-# matches on a DELIMITER -- right for telling RUN from RUNNER, wrong as a "takes
-# no argument" test. Before D-RUNARG, `RUN 20` typed at the prompt ran from the
-# TOP: a SILENT WRONG PROGRAM RUN, the class this project ranks worst.
+# A typed RUN with a line number starts at that line, not at the top.
 # 🔴 THAT FIX WAS UNROWED until 2026-09-10. TODO.md's R2 still carried the defect
 # as open and ⛔ BLOCKED; measuring it found all five rows already agreeing on
 # all three machines. `namspc`'s denominator names DIRECT MODE as not covered, so

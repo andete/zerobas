@@ -2,8 +2,8 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 
 ; sub/readline.asm — readline_tenant: the screen editor's line reader
-; docs/spec-basic-screditor.md. The REPL, INPUT, LINE INPUT, FORMAT's prompt and
-; AUTO read a typed line through main's `read_line` / `rl_loop`, which marshals
+; docs/spec-basic-screditor.md. The REPL, INPUT, LINE INPUT and FORMAT's prompt
+; read a typed line through main's `read_line`, which marshals
 ; the write cursor in HL and calls this tenant. It (1) echoes keys through
 ; CHPUT, including the cursor keys $1C..$1F, HOME and CLS, and (2) on Enter reads
 ; the logical line under the cursor back out of VRAM into the buffer, as the

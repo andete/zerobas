@@ -44,23 +44,9 @@ Narrowing found it is not about filenames at all:
 
 ## 3. The cause is one word in a delimiter test
 
-The REPL's `dl_cmd` matches `RUN` with `is_cmd`, whose contract is:
-
-> CF set iff (HL) case-folds to the template **AND the next input byte is a
-> delimiter (end / space / ':')**, so "RUN" matches but "RUNNER" does not.
-
-That is exactly right for telling `RUN` from `RUNNER`, and exactly wrong as a
-*"takes no argument"* test. **A space is a delimiter**, so `RUN <anything>`
-matched the bare-RUN fast path and the argument was discarded. The no-space
-forms work only because `"` and `2` are not delimiters, so `is_cmd` never
-matched and the line was crunched into `do_run`, which handles arguments
-correctly.
-
-`dl_bare` now asks the second question — *is there anything but `:` or
-end-of-line after the keyword?* — and only the bare form keeps the fast path.
-
-⚠️ **`jr` → `jp` at the call site**: `dl_bare`'s body pushed `dl_run` out of
-relative range.
+A shortcut for the typed word `RUN` took a space for the end of the word, so `RUN <anything>` ran as a bare `RUN`. There is
+no shortcut any more: a typed `RUN` is crunched and run as any other statement, as on the references, and `do_run`
+(basic/cload.asm) tells its forms apart.
 
 ## 4. Two arms, and one that the ROM-hash guard caught being inert
 

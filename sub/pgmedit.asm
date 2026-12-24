@@ -18,11 +18,8 @@
 ;                    error abort's " in <HL>" + CRLF)
 ;   rn_undefined     data in main's page 0, read by print_string (main's page 0 is
 ;                    mapped while a page-1 tenant runs)
-; and as continuations (returned in DE, never p1cb'd):
-;   end_line_end     DELETE and RENUM end the line and the run (R-D8, R-RN16)
-;   exa_loop         AUTO's modal loop: it blocks on the keyboard (rl_loop) and
-;                    stores every line it reads (dispatch_line), so it runs in main
-;                    at the statement's own SP, off this tenant's CALSLT frame
+; and as a continuation (returned in DE, never p1cb'd):
+;   end_line_end     all three end the line and the run (R-D8, R-RN16, R-AU9)
 ;
 ; Main's three entry labels share ex_screen's one byte, `ld c,a` in front of ex_scr
 ; (basic/program.asm): exec_stmt hands a handler A = its token
@@ -41,7 +38,6 @@
 ;   DELETE / RENUM / AUTO's parse   the lineedit tenant at S-36, 18 B deeper
 ;   RENUM's report   print_string / list_num / print_in_hl entered at S-20, 18 B
 ;                    deeper (print_in_hl's own `push hl` 2 B more)
-;   AUTO's loop      exa_loop at S, a continuation after exs_tail's `push de / ret`
 ; RENUM runs nested here, report loop included: it ends the run (R-RN16), and its
 ; loop is bounded by the program's dangling references -- it waits on nothing.
 ; Interrupts: the tenant enters under subrom_call's DI; the first nested le_call_op
@@ -76,23 +72,18 @@ pe_tenant:                                  ; A = C = the token (scr_tenant's ta
 ; renumbering happens anyway (`1 GOTO 77` becomes `10 GOTO 77`). So status 1 is a
 ; report and only status >= 2 reaches raise_error.
 pe_renum:
+                ld      de,(AUTLIN)         ; the lineedit tenant works in AUTO's two cells; they are put
+                push    de                  ; back, as RENUM leaves them alone on the references
+                ld      de,(AUTINC)
+                push    de
                 ld      (RN_PTR),hl         ; the statement cursor, on the token
                 ld      a,LE_OP_RENUM
 per_call:
                 ld      ix,p0_le_call_op
                 call    p1cb                ; A = LE_STATUS, Z = ok
-                ; R-RN16: done -> the run stops, as DELETE and LIST do.
-                ; OLDTXT is deliberately not cleared and vars_reset not run
-                ; (R-RN17, measured on both references with lines that move:
-                ; `1 A=7/RUN/RENUM/PRINT A` reads 7, and
-                ; `1 STOP/2 PRINT 5/RUN/RENUM/CONT` still prints 5). No byte
-                ; changes length, so neither the variables nor the CONT address
-                ; has moved.
-                jp      z,ls_end_line       ; 0 = the whole renumbering is done
-                cp      1                   ; A = LE_STATUS: >= 2 is the ERR
-                jp      nz,ls_raise         ; code itself (2 for R-RN14/15, 5 for
-                                            ; R-RN11/12/13); raises
-                ld      hl,p0_rn_undefined  ; 1 = report one dangling reference
+                cp      1                   ; 1 = report one dangling reference; else done (0) or the
+                jr      nz,per_end          ; ERR code itself (2 for R-RN14/15, 5 for R-RN11/12/13)
+                ld      hl,p0_rn_undefined
                 ld      ix,p0_print_string
                 call    p1cb
                 ld      de,(RN_TGT)
@@ -103,6 +94,21 @@ per_call:
                 call    p1cb                ; " in <HL>" + CRLF (the error abort's)
                 ld      a,LE_OP_RENUM_NEXT
                 jr      per_call
+per_end:
+                pop     de
+                ld      (AUTINC),de
+                pop     de
+                ld      (AUTLIN),de
+                or      a
+                jp      nz,ls_raise         ; A = the ERR code; raises
+                ; R-RN16: done -> the run stops, as DELETE and LIST do.
+                ; OLDTXT is deliberately not cleared and vars_reset not run
+                ; (R-RN17, measured on both references with lines that move:
+                ; `1 A=7/RUN/RENUM/PRINT A` reads 7, and
+                ; `1 STOP/2 PRINT 5/RUN/RENUM/CONT` still prints 5). No byte
+                ; changes length, so neither the variables nor the CONT address
+                ; has moved.
+                jp      ls_end_line
 
 ; ===========================================================================
 ; DELETE [<lo>][-[<hi>]]
@@ -140,17 +146,15 @@ pe_delete:
 ; AUTO [<start>][,<inc>]
 ; ===========================================================================
 ; docs/spec-basic-editverb.md §3.3. The argument is parsed by the lineedit tenant
-; (le_auto, into AU_NUM / AU_INC); the modal loop is main's exa_loop
-; (basic/program.asm), this tenant's continuation (see the header).
+; (le_auto, into AUTLIN / AUTINC); AUTFLG then makes the prompt number the lines
+; (basic/repl.asm). The line and the run end without a prompt.
 pe_auto:
                 ld      (RN_PTR),hl         ; the statement cursor, on the token
                 ld      a,LE_OP_AUTO
                 ld      ix,p0_le_call_op
-                call    p1cb                ; A = LE_STATUS, Z = ok.
-                                            ; 2 = R-AU9 trailing junk, 5 = R-AU5
-                                            ; (increment 0, which bare
-                jp      nz,ls_raise         ; `AUTO ,` reduces to)
-                inc     a                   ; -> 1: read_line polls from here on
-                ld      (RL_AUTO),a
-                ld      de,p0_exa_loop      ; the loop, in main (a continuation)
-                ret
+                call    p1cb                ; A = LE_STATUS, Z = ok
+                jp      nz,ls_raise         ; 2 = R-AU9 trailing junk, 5 = R-AU5 (increment 0)
+                ld      (PRMWANT),a
+                ld      a,' '
+                ld      (AUTFLG),a
+                jp      ls_end_line

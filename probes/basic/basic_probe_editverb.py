@@ -171,6 +171,10 @@ AUTO = [
                       "LIST"], "LIST"),
     ("aut-tail",     ["AUTO 10:B=9", BREAK, "PRINT B"], "PRINT B"),    # R-AU9
     ("aut-ceiling",  ["AUTO 65525,10", "REM A", "REM B", BREAK, "LIST"], "LIST"),
+    # the increment of the last AUTO; a line that is refused does not end AUTO; a mark typed over
+    ("aut-lastinc",  ["AUTO 100,5", BREAK, "AUTO 20,", "REM A", "REM B", BREAK, "LIST"], "LIST"),
+    ("aut-refused",  ["AUTO 100,5", "A=1E99", "REM A", BREAK, "LIST"], "LIST"),
+    ("aut-mark",     ["10 REM", "20 REM", "AUTO", "*A", " B", " C", BREAK, "LIST"], "LIST"),
 ]
 
 # --- the LLIST battery -------------------------------------------------------

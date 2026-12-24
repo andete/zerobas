@@ -1564,18 +1564,9 @@ no `,R` option; running is the whole point). It reuses the LOAD plumbing
 verbatim (`parse_disk_fcb` + `disk_prog_load`) and adds nothing to the load
 logic — only the always-run decision.
 
-**Dispatch path.** `RUN` already has a token, `RUN_TOKEN` ($8A). A *bare* `RUN`
-or `RUN <lineno>` typed in direct mode is handled earlier as raw ASCII in
-`basic/program.asm`'s `dl_cmd` (`is_cmd` matches "RUN" only when followed by a
-delimiter — end / space / colon) and runs the stored program from the start
-without ever reaching the executor. But `RUN"file"` has a `"` right after RUN
-(not a delimiter), so `dl_cmd` does NOT match it: it falls through to
-tokenise+exec, crunching as `RUN_TOKEN` followed by the quoted filename kept
-verbatim as ASCII (oracle-confirmed below). To handle that token at run time, a
-`RUN_TOKEN` case was added to the executor's statement dispatch in
-`basic/interp.asm` (next to `LOAD_TOKEN`→`ex_load`): `RUN_TOKEN`→`ex_run`→
-`do_run`. This is purely additive and does not disturb the direct-mode bare-RUN
-path (that path never produces a `RUN_TOKEN` reaching the executor).
+**Dispatch path.** `RUN` already has a token, `RUN_TOKEN` ($8A). A typed line
+is crunched and executed like any other, and exec sends the token to `ex_run` →
+`do_run`.
 
 **`do_run` (basic/cload.asm).** On entry HL points past `RUN_TOKEN`.
 `skip_spaces`, then dispatch on the next char:
@@ -1587,12 +1578,8 @@ path (that path never produces a `RUN_TOKEN` reaching the executor).
   `jp run_prog_top`** (D-RUNTAIL, see below). Net effect: load the tokenised
   program, then run it. This mirrors `do_load`'s disk path exactly, minus the
   `RUNFLAG` test.
-- anything else (a bare tokenised `RUN`, or `RUN<lineno>` which the tokeniser
-  stored as `RUN_TOKEN` + a line-ref token) → `jp run_prog`: run the stored
-  program from the start, matching the existing bare-RUN semantics (a line
-  number is ignored, exactly as the `dl_cmd` path ignores it). A simple
-  defensive branch; in practice bare RUN is consumed by `dl_cmd` and rarely
-  reaches here.
+- nothing → `jp run_prog`: run the stored program from the start. A line number
+  starts at that line (`dr_lineno`).
 
 No new keyword token (`RUN_TOKEN` already exists) and the disk filename is
 verbatim ASCII in the crunch stream, so the tokeniser is untouched and crunch
@@ -1621,8 +1608,7 @@ callers `ret c`. The contract is stated on `disk_prog_load`'s own exits and
 purpose.
 
 **(2) `jp run_prog` from a statement entered the run loop NESTED.** `RUN"A:name"`
-is not the REPL's `RUN` command (`is_cmd` needs a delimiter after "RUN" and this
-one is `"`), so it reaches `do_run` as a crunched statement, inside the enclosing
+reaches `do_run` as a crunched statement, inside the enclosing
 line's own run loop. `run_prog` overwrites `CURLINE`; when the loaded program
 ended, its `ret` landed back in `exec` and the **enclosing** loop resumed with
 `CURLINE` pointing at the loaded program's end marker, walked off it into

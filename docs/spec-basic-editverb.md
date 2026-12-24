@@ -207,33 +207,29 @@ routines in between.
 Status 1 is a **report**, not an error: R-RN10 measured `ERR` at 0 and
 `ON ERROR` not trapping, so only status ≥ 2 reaches `raise_error`.
 
-### 3.3 `AUTO` — the mirror of `LIST`'s split
+### 3.3 `AUTO` — a state of the prompt
 
-The **argument** is parsed sub-side (`LE_OP_AUTO = 7`); the **modal loop** is
-main-resident, because it drives `read_line`, `dispatch_line`, `find_line_bc`,
-`list_num` and `CHPUT` — all main page 1.
+As on three references ([autocells_probe.out](../evidence/autocells_probe.out)), `AUTO` has no loop of its own. The
+statement sets three published cells and ends the line and the run, without `Ok`:
 
-🎯 **The loop stores nothing itself.** It writes the line number's digits at the
-front of `LINEBUF` (`list_num` already leaves them 0-terminated in `NUMBUF`),
-points `read_line`'s cursor just past them, and hands the finished buffer to
-`dispatch_line`, which sees an ordinary `<number> <body>`. Every rule
-`dispatch_line` already enforces — the 65529 refusal, the crunch overflow,
-D-DOTGAPS's `.` write — applies for free.
+| cell | meaning |
+|---|---|
+| `AUTFLG` $F6AA | 0 = no `AUTO`; else the character shown behind the number, a space or `*` |
+| `AUTLIN` $F6AB | the number of the next line |
+| `AUTINC` $F6AD | the increment |
 
-Three measured constraints:
+Before it reads a line the prompt looks at `AUTFLG`, and `auto_num` prints `AUTLIN` with a `*` when that line exists. The
+line is read from column 1, so the number is part of it and can be edited, and `dispatch_line` handles it as any other:
 
-* 🔴 **the `*` is screen-only** (R-AU6). The prompt reads `10*` when line 10
-  exists and `10 ` when it does not, but the stored line is `10 REM X` either
-  way. So the marker goes to `CHPUT` and a **space** goes to the buffer.
-* 🔴 **an empty entry stores nothing** (R-AU7) — and that is *not* the same as
-  storing an empty body, which `dispatch_line` reads as the bare-line-number
-  form and would use to **delete** the line.
-* 🔴 **`read_line` may not block.** Ctrl-STOP is not a character and never
-  arrives through `CHGET`, so a blocking read makes the session unbreakable.
-  `RL_AUTO` switches `rl_loop` to poll `CHSNS` + `BREAKX`. The flag is cleared
-  defensively at the top of `repl`, because a typed line that ERRORs out of a
-  session unwinds straight there — clearing it only in `ex_auto`'s own exit
-  would leave the **prompt** polling.
+* **Every numbered line sets `AUTLIN` to its number plus `AUTINC`**, with or without `AUTO`. Past 65529 `AUTFLG` becomes 0,
+  and a sum past 65535 is not stored.
+* **`AUTO`'s own `*`, right behind the number, is dropped**, and after it one blank as always (`pln_scan`, sub/lineno.asm).
+* **A line without text is not stored** while `AUTFLG` is set; without `AUTO` it deletes the line.
+* **A line that is refused** (`Overflow`, a number past 65529) prints its error and `Ok`, and the same number comes again.
+* **A command ends `AUTO`**, and so does CTRL+STOP.
+
+The argument is parsed in the sub-ROM (`LE_OP_AUTO = 7`), which stores nothing when it refuses. `AUTO n,` counts on with
+the `AUTINC` that is there. `RENUM` works in the same two cells and puts them back, as they do not change on the references.
 
 ### 3.4 The tenant selector — the same latent bug, one op later
 
@@ -273,9 +269,6 @@ that reddens everything has not localised anything. Run twice.
 | **K2** | `le_tok_skip` → a plain `inc hl` byte scan in `lrn_scan` | `rnm-hexref` only | every other `rnm-` row — this is the knife that proves R-RN19 is load-bearing and not decoration |
 | **K3** | drop the `PRDEST` restore after `list_walk` | `llt-sink` | every other `llt-` row, and every `lst-` row |
 | **K4** | run pass 3 before pass 2 | every `rnm-` row with a reference | `rnm-norefs`, `rnm-empty` |
-| **K5** | `ex_auto` writes `*` into `LINEBUF` instead of a space | `aut-star` | `aut-plain` (no existing line ⇒ a space either way) |
-| **K6** | `RL_AUTO` never set (block in `CHGET`) | every `aut-` row → harness timeout | the `rnm-`/`llt-` batteries |
-| **K7** | `ex_auto` calls `dispatch_line` unconditionally | `aut-empty` (the line is deleted) | `aut-plain`, `aut-star` |
 | **K8** | `lrn_order`'s strict-`>` test → `>=` | `rnm-ordeq` | `rnm-ordgt` — the pair is what makes the boundary a measurement |
 
 ⚠️ The restore point is a **scratchpad snapshot** taken after the change and
@@ -322,9 +315,6 @@ A boundary found by one case is not left as one case: `rnm-ceil{1,2,3}at` and
 | K2 | **CUT** (after re-aiming, below) |
 | K3 | **MISS, and the miss is the finding** — §6.4 |
 | K4 | **CUT** — deleting the reference pass leaves headers renumbered and every reference stale |
-| K5 | **CUT** — `*` into `LINEBUF` breaks `aut-star`, not `aut-plain` |
-| K6 | **CUT** — without `RL_AUTO` the session is unbreakable |
-| K7 | **CUT** — an unconditional `dispatch_line` DELETES the line on an empty entry |
 | K8 | **CUT** — accepting an equal new start breaks `rnm-ordeq`, not `rnm-ordgt` |
 
 Both rounds were byte-identical: openMSX is deterministic, so a knife result
@@ -489,8 +479,3 @@ quantity the instrument was never wired to.
 * **`.` after `RENUM`/`AUTO`** — D-DOTLINE's `DOT` cell. `RENUM` does not write
   it and `AUTO` writes it only through `dispatch_line`. Neither is measured
   against a reference. Pinned, not claimed.
-* **Backspacing over `AUTO`'s prompt digits** — `rl_bs`'s floor is `LINEBUF`,
-  so the digits can be erased. Plausible for a screen editor and **unmeasured**.
-* **An error inside an `AUTO` session** — whether a mistyped line ends the
-  session on the reference is unmeasured; zerobas ends it (the unwind to `repl`
-  clears `RL_AUTO`).

@@ -33,7 +33,7 @@
 
 ; --- dispatch_line: decide what to do with the freshly read LINEBUF ----------
 ; Called by the REPL after read_line. Leading digit -> store/replace/delete a
-; numbered line; "RUN" -> run; anything else -> direct execution.
+; numbered line; anything else -> direct execution.
 ; Tail-calls into a handler that returns to the REPL.
 dispatch_line:
                 ld      hl,LINEBUF
@@ -47,18 +47,13 @@ dl_cmd:
                 ld      (PRMWANT),a         ; first char of a direct command (printable, so
                                             ; bit 5/6 set) survives dl_quiet's `res 1` in
                                             ; any nested store
-                ld      de,run_kw
-                call    is_cmd
-                call    c,dl_bare           ; only the BARE `RUN` is the REPL's own; RUN
-                jp      c,dl_run            ; with an argument is crunched (see dl_bare)
-                                            ; `jp`: dl_run is out of `jr` range
-                ; NEW is not matched here: it is a statement, so a typed NEW is
-                ; crunched and executed like any other.
-                ; direct mode: crunch the whole line and execute it now
+                ; direct mode: crunch the whole line and execute it now, RUN and NEW as any other
                 ; docs/spec-basic-direct-ctrl.md §3: the typed line runs as a line of its own
                 ; through the run loop, so GOTO, RETURN and NEXT work from it.
                 call    dl_crunch
                 call    dl_refused          ; an error here ends the line before it starts
+                xor     a
+                ld      (AUTFLG),a          ; a command ends an AUTO, one that is refused does not
                 ld      hl,KBFMIN           ; the `:` before the line
                 jp      go_stmt             ; takes back room a CLEAR gave; unwinds to the REPL at end of line
 dl_store:
@@ -101,7 +96,28 @@ dl_lnok:
                 call    tokenise            ; crunch the remainder of the line
                 call    dl_refused
                 pop     bc
+                ; AUTLIN is the number of the next line, with or without an AUTO, as on the references. An AUTO
+                ; ends where there is none, past LINENO_CEIL, and does not store a line without text.
+                ; Evidence: evidence/autocells_probe.out.
+                ld      hl,(AUTINC)
+                add     hl,bc
+                jr      c,dl_last
+                ld      (AUTLIN),hl
+                ld      de,-(LINENO_CEIL+1)
+                add     hl,de               ; CF set = past it
+dl_last:
+                ld      hl,AUTFLG
+                ld      a,(hl)
+                jr      nc,dl_next
+                ld      (hl),0
+dl_next:
                 ld      hl,TOKBUF
+                or      a
+                jr      z,dl_put            ; no AUTO: a number alone deletes the line
+                ld      a,(hl)
+                or      a
+                jr      z,dl_quiet
+dl_put:
                 call    store_line          ; OOM raises and never returns here
                 ; A stored or deleted line discards the FOR / GOSUB stack (as the VG-8020): their
                 ; resume pointers point into text the edit moved. Done here, in main
@@ -129,59 +145,6 @@ dl_refused:
                 or      a
                 ret     z
                 jp      raise_error
-; --- dl_bare: is the REPL keyword at (HL) FOLLOWED BY AN ARGUMENT? ------------
-; `is_cmd` matches when the next input byte is a delimiter (end, SPACE or ':'),
-; which tells `RUN` from `RUNNER` but is no "takes no argument" test: `RUN 20`,
-; `RUN A$` and `RUN "name"` would all match the bare-RUN fast path and lose their
-; argument. Only the bare form belongs on the fast path; everything else is
-; crunched and reaches `do_run` as a statement, which handles the argument.
-;   in: HL -> the keyword.  out: CF set iff nothing but ':' or end follows.
-;   HL is preserved; the caller still needs it.
-; Measured against the CF-3300: `RUN 20` runs from line 20; `RUN "f"` and `RUN A$` are File not found.
-; (dl_bare's body is in basic/files.asm.)
-
-; Evidence: evidence/fnamedev_probe.py.
-dl_run:
-                jr      run_prog
-
-; --- is_cmd: does the word at (HL) match the uppercase template at (DE)? ------
-; CF set iff (HL) case-folds to the 0-terminated template AND the next input
-; byte is a delimiter (end / space / ':'), so "RUN" matches but "RUNNER" does
-; not. HL and DE are preserved. Clobbers A, C.
-is_cmd:
-                push    hl
-                push    de
-ic_lp:
-                ld      a,(de)
-                or      a
-                jr      z,ic_endword        ; template consumed
-                ld      c,a
-                ld      a,(hl)
-                call    upcase
-                cp      c
-                jr      nz,ic_no
-                inc     hl
-                inc     de
-                jr      ic_lp
-ic_endword:
-                ld      a,(hl)
-                or      a
-                jr      z,ic_yes
-                cp      ' '
-                jr      z,ic_yes
-                cp      COLON
-                jr      z,ic_yes
-ic_no:
-                pop     de
-                pop     hl
-                or      a                   ; CF clear
-                ret
-ic_yes:
-                pop     de
-                pop     hl
-                scf
-                ret
-
 ; (parse_lineno lives in basic/vars.asm)
 
 ; --- new_prog: clear the stored program (NEW) --------------------------------
@@ -616,98 +579,25 @@ err_mem         equ     err_mem_arr
 ; (sub/lineedit.asm: le_delrange, le_renum, le_auto), reached through
 ; le_call_op, a p0cb call. RENUM's report texts (rn_undefined / in_msg) stay in
 ; main, where print_string reads them through p0cb.
-; What stays here is AUTO's modal loop, below: it waits on the keyboard
-; (rl_loop) and stores every line it reads (dispatch_line), so it must not run
-; nested under the sub ROM's CALSLT frame. The tenant parses, sets RL_AUTO and
-; returns exa_loop as its continuation, which exs_tail jumps to with the stack
-; exactly as the statement entered.
+; What stays here is the number AUTO puts in front of a line, below. AUTO is a state of the prompt, AUTFLG,
+; as on the references: a line is typed, stored or refused with an error as any other.
 
-; --- exa_loop: AUTO's modal loop, a continuation -----------------------------
-; docs/spec-basic-editverb.md §3.3, measured in docs/editverb-msx1-characterization.md §3.
-; Entered from pe_auto (sub/pgmedit.asm)
-; through exs_tail, with AU_NUM / AU_INC parsed (le_auto) and RL_AUTO = 1; HL is
-; not read. It drives read_line, dispatch_line, find_line_bc, list_num and CHPUT.
-;
-; The loop stores nothing itself: it writes the line number's digits at the
-; front of LINEBUF, points read_line's cursor just past them, and hands the
-; finished buffer to dispatch_line as an ordinary `<number> <body>` line, so
-; every rule dispatch_line enforces (the 65529 refusal, crunch overflow, `.`)
-; applies here too.
-;
-; The `*` is screen-only: the prompt reads `10*` when line 10 exists and `10 `
-; when it does not, but the stored line is `10 REM X` either way, so the marker
-; goes to CHPUT and the space goes to the buffer.
-exa_loop:
-                ld      de,(AU_NUM)
-                call    list_num            ; print the digits -- and leave them
-                                            ; 0-terminated in NUMBUF, which is what
-                                            ; makes the buffer copy below free
-                ld      bc,(AU_NUM)
-                call    find_line_bc        ; CF set = that line already exists
-                ld      a,' '
-                jr      nc,exa_mark
-                ld      a,'*'
-exa_mark:
-                call    CHPUT               ; screen only (see the header)
-                ld      hl,NUMBUF
-                ld      de,LINEBUF
-exa_copy:
-                ld      a,(hl)
-                ld      (de),a
-                inc     hl
-                inc     de
-                or      a
-                jr      nz,exa_copy
-                dec     de                  ; DE -> the terminator just written
-                ld      a,' '               ; the one separator blank parse_lineno
-                ld      (de),a              ; eats
-                inc     de                  ; DE = where the typed body begins
+; --- auto_num: the number of the next line, for AUTO --------------------------
+; docs/spec-basic-editverb.md §3.3. AUTFLG becomes the character behind the number: a space, or `*` when
+; the line exists. The line is read from column 1 on, so the number is part of it; dispatch_line drops the
+; `*`. Clobbers all.
+auto_num:
+                ld      de,(AUTLIN)
                 push    de
-                ex      de,hl               ; HL = read_line's write cursor
-                call    rl_loop             ; the second entry point: HL preset
-                pop     de
-                jr      c,exa_brk           ; Ctrl-STOP ends the session, and
-                                            ; the half-typed line is discarded
-                ; An empty entry stores nothing. That is not the same as storing an
-                ; empty body: dispatch_line would read it as the bare-line-number
-                ; form and delete the line.
-                ld      a,l
-                cp      e
-                jr      nz,exa_store
-                ld      a,h
-                cp      d
-                jr      z,exa_next
-exa_store:
-                call    dispatch_line       ; store / replace, exactly as if typed
-exa_next:
-                ld      hl,(AU_NUM)
-                ld      de,(AU_INC)
-                add     hl,de
-                jr      c,exa_stop          ; a 16-bit wrap ends the session
-                ld      a,h                 ; so does passing the same 65529
-                cp      high (LINENO_CEIL+1)    ; ceiling a typed line obeys --
-                jr      c,exa_ok            ; `AUTO 65525,10` prompts once and stops
-                ld      a,l                 ; (LINENO_CEIL+1 is $FFFA, so H can never
-                cp      low (LINENO_CEIL+1) ; be above its high byte and the two-step
-                jr      nc,exa_stop         ; compare is exact)
-exa_ok:
-                ld      (AU_NUM),hl
-                jr      exa_loop
-exa_brk:
-                ; A Ctrl-STOP (or Ctrl-C) leaves AUTO with no `Ok`: AUTO is a direct
-                ; command, so PRMWANT would still ask for the prompt. Clearing it
-                ; makes the REPL read the next line silently (repl_read), as the VG-8020. The break
-                ; still opens a line, so the next command is typed below the
-                ; abandoned `80 ` prompt.
-                call    print_crlf
-                xor     a
-                ld      (PRMWANT),a
-                jr      exa_off
-exa_stop:
-                xor     a
-exa_off:
-                ld      (RL_AUTO),a         ; the prompt blocks again
-                jp      end_line_end        ; AUTO ends the line and the run
+                call    list_num
+                pop     bc
+                call    find_line_bc        ; CF set = that line exists
+                ld      a,' '
+                jr      nc,an_mark
+                ld      a,'*'
+an_mark:
+                ld      (AUTFLG),a
+                jp      CHPUT
 
 ; --- gosub_push: a GOSUB frame, for GOSUB and for a trap -----------------------
 ; As on the references (docs/control-stack.md): [GOSUB token][trap entry:2][CURLIN:2][where to go on:2], 7 bytes right
@@ -1462,8 +1352,8 @@ oe_reraise:
 ; inline-byte call) and the continuation key_drain (KEY LIST's print loop).
 ; --- DELETE / AUTO / RENUM ---
 ; Their statement halves are sub/pgmedit.asm's (scr_tenant forwards the token); the
-; engines are the sub ROM's lineedit tenant, through le_call_op. AUTO's modal loop
-; stays here as the continuation exa_loop.
+; engines are the sub ROM's lineedit tenant, through le_call_op. the
+; number AUTO shows is auto_num's.
 ex_save:
 ex_csave:
 ex_bsave:
@@ -1499,7 +1389,7 @@ exs_tail:
                 ; file_tenant (sub/filestmt.asm; sub.sym: p0_X = main's X), of ls_tenant
                 ; (sub/loadsave.asm) and of scr_tenant (sub/scrstmt.asm); ex_key_stmt is
                 ; scr_key's KEY(n) exit (basic/trapstmt.asm)
-                ; z80flow: targets exec_stmt run_prog end_line_end bp_ret bload_cont ms_bsave ms_bload key_drain disk_error load_error clr_wipe exa_loop ex_key_stmt
+                ; z80flow: targets exec_stmt run_prog end_line_end bp_ret bload_cont ms_bsave ms_bload key_drain disk_error load_error clr_wipe ex_key_stmt
                 ret                         ; -> the continuation, HL = its cursor
 
 ; (trap_syntax, the trappable ERR 2 of the trap statements, is an alias of pl_syntax
