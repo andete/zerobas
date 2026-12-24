@@ -12,7 +12,8 @@ Lists the names of the files on the disk, all or those matching a pattern, on th
 ## Behaviour
 
 `FILES` lists every file, `FILES "pattern"` those matching, with `?` and `*` as wildcards, in directory
-order, several names per line as the screen width allows. LFILES sends the same listing to the printer.
+order, several names per line as the screen width allows. A drive alone (`FILES "A:"`)
+or a blank pattern is every file; `FILES ""` and a blank before the drive are 56 Bad file name. LFILES sends the same listing to the printer.
 
 ## Errors
 

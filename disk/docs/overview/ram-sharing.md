@@ -18,9 +18,6 @@ Under MS-BASIC the system variables belong to the host, so the disk ROM keeps it
 area: FILES's selector (`FILES_OP`) and its result (`FILES_HIT`) are there, not in $FCAC / $FCAE, which are
 KANAST and FLBMEM under Microsoft's BIOS (a Japanese MSX typed kana after FILES while the selector sat in $FCAC).
 
-Two uses that can never run at once may share an address, and say so where they are declared: `FILES_HIT` sits on
-`FILES_HASPAT`, because the listing reads the pattern flag before it records what matched.
-
 ## The BDOS write cells
 
 The BDOS write cells (`BDOS_WRCLUS` and its neighbours) sit on the scratch cells of BDOS RDBLK ($27): a write and

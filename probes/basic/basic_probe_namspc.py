@@ -761,7 +761,7 @@ DEFERRED: dict[str, "probe_report.Deferral"] = {
     # of rejecting and parse_disk_fcb raised `Bad file name` (ERR 56) instead
     # of load_error's print-and-return. m.blank and m.drvbare graduated when
     # FILES began listing the disk for a blank or drive-only pattern, in
-    # disk.rom's hk_files (hkf_pat) and not in the shared builder; `KILL"A:"`,
+    # disk.rom's hk_files (hk_patarg) and not in the shared builder; `KILL"A:"`,
     # `LOAD"A:"` and `SAVE"A:"` read `Bad file name` on both sides (m.drvkill /
     # m.drvload / m.drvsave, scored), so the empty-name rejection is right for
     # every verb with no bare form, and those three rows would catch the fix

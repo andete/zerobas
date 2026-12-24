@@ -37,7 +37,7 @@ hk_kill:
                 dec     a                   ; the I/O error: 2
 hkk_done:
                 ; The disposition goes to hkn_done in A and is decoded there; no RAM cell holds it.
-                jr      hkn_done            ; 0 none matched / 1 deleted / 2 mount error or open file
+                jp      hkn_done            ; 0 none matched / 1 deleted / 2 mount error or open file
 
 ; --- hk_name: NAME's body, run in the disk ROM (MSX2 TH hook; disk/docs/hooks/H.NAME.md) ---
 ;
@@ -63,18 +63,19 @@ hk_name:
                 call    ff_name             ; locate the old file: FWR_DIRSEC / DIROFF
                 jp      c,hkn_nf
                 ; The rename is the kernel's FREN, as the CF-3300's NAME enters SFIRST and then FREN
-                ; (evidence/AE_basdup.out). Its FCB is built on the stack: +0 the drive (0, the one the parse
-                ; selected), +1 the old name, +17 the new one, both upper case as the entries are.
+                ; (evidence/AE_basdup.out). Its FCB is built on the stack: +0 the old name's drive,
+                ; +1 the old name, +17 the new one, both upper case as the entries are.
                 pop     bc                  ; BC = the new name's text
                 ld      hl,-28
                 add     hl,sp
                 ld      sp,hl               ; [FCB]
                 ex      de,hl               ; DE = the FCB
                 push    bc                  ; [text][FCB]
-                xor     a
+                ld      hl,DK_FCB_DRV
+                ld      a,(hl)
                 ld      (de),a              ; +0
                 inc     de
-                ld      hl,DISK_FCB_NAME
+                inc     hl
                 call    cpy_up11            ; +1..11 the old name
                 pop     hl                  ; the new name's text
                 call    fb_fname            ; -> DISK_FCB_NAME (may raise); HL past it
@@ -86,6 +87,14 @@ hk_name:
                 call    cpy_up11            ; +17..27 the new name
                 ld      hl,2
                 add     hl,sp
+                ld      a,(DK_FCB_DRV)      ; the new name's drive: none typed (0), or the old one's; a code's bit 1:
+                or      a                   ; 2 = B:, 0 / 1 = A:
+                jr      z,hkn_same
+                xor     (hl)
+                and     2
+                ld      a,71                ; Rename across disk
+                jr      nz,hnd_raise
+hkn_same:
                 ex      de,hl               ; DE = the FCB
                 call    fren_wild           ; A 0 renamed; $FF Cy none, $FF NC the new name exists; 2 I/O
                 ld      b,a
@@ -167,7 +176,7 @@ hk_err_exit:
 ; The one 8.3 buffer is reused, so the source is stashed first: DISK_FCB_NAME moves into
 ; COPY_SRC so the destination can overwrite it. The other order copies a file onto itself.
 hk_copy:
-                call    fb_fname            ; the source; HL past it
+                call    hk_patarg           ; the source; HL past it
                 push    hl                  ; hkn_done's slot (the cursor after the destination goes in)
                 ld      hl,DK_FCB_DRV       ; stash the source: its drive, then its name
                 ld      de,COPY_SRCDRV      ; owned by COPY alone
@@ -179,18 +188,16 @@ hkc_to:
                 cp      TO_TOKEN
                 jr      nz,hkc_noto         ; no `TO`: ERR 5 at the statement's end, else ERR 2
                 inc     hl
-                call    fb_fname            ; destination name -> DISK_FCB_NAME (may raise); HL past it
+                call    hk_patarg           ; destination name -> DISK_FCB_NAME (may raise); HL past it
                 ex      (sp),hl             ; the slot := the cursor
                 ; An open source or destination is 64 (CF-3300). DISK_FCB_NAME holds the destination and COPY_SRC
-; the source; hoc_name takes the source's pattern at DE.
-                call    fat_mount           ; for hkk_open_check's reads;
-                jr      c,hkc_go            ; on failure hkc_body reports it
+; the source; hoc_name takes the source's pattern at DE. No disk is read for this, so a machine with one drive does
+; not ask for a diskette first (evidence/copydrive_probe.py).
                 call    hkk_open_check      ; the destination
                 jr      c,hkn_open          ; `File still open`: NAME's arm
                 ld      de,COPY_SRC
                 call    hoc_name            ; the source
                 jr      c,hkn_open
-hkc_go:
                 call    hkc_body            ; A = 0/1/2/3
                 jr      hkc_done
 hkc_noto:
@@ -261,18 +268,17 @@ hk_files:
 hkf_sel:
                 push    af                  ; the selector, across the evaluator
                 xor     a
-                ld      (FILES_HASPAT),a    ; no pattern yet
-                ld      (DK_FCB_DRV),a      ; and the default drive (A:) until one is typed
+                ld      (DK_FCB_DRV),a      ; the default drive (A:) and every file, until a name is typed
+                push    hl
+                call    fcb_all
+                pop     hl
                 call    skip_sp             ; skip blanks before the filespec
 hkf_chk:
                 or      a
                 jr      z,hkf_run           ; end of statement -> whole directory
                 cp      COLON
                 jr      z,hkf_run           ; `FILES:...` -> ditto
-                call    fb_fstr             ; an expression (may raise 13 / 24): HL = the name, DE = past it
-                push    de
-                call    hkf_pat             ; the name, or none
-                pop     hl                  ; the text past the pattern
+                call    hk_patarg           ; HL = the text past the pattern
 hkf_run:
                 pop     af                  ; the selector, asserted only now
                 push    hl                  ; hkn_done's slot: the cursor
@@ -284,10 +290,10 @@ hkf_run:
 ; --- hkf_body: the directory search and the 8.3 emit (disk/docs/hooks/H.FILE.md) ---
 ;
 ;   in   FILES_OP = DISKOP_SEL_FILES | DISKOP_SEL_LFILES (op AND sink AND
-;        layout); FILES_HASPAT = 1 if DISK_FCB_NAME holds an 8.3 wildcard
+;        layout); DISK_FCB_NAME = the 8.3 pattern
 ;   out  FILES_HIT = 0 nothing matched / 1 ok / 2 mount or DSKIO error
 ;
-; FILES_HIT is working state here, in the pattern flag's cell once that is read. The end reads it
+; FILES_HIT is working state here. The end reads it
 ; back to know whether anything was emitted.
 ;
 ; Interrupts: the hook is entered with them off and nothing here turns them on; read_sector is
@@ -304,20 +310,9 @@ hkf_body:
                 ; CON on both references; evidence/AE_filesdev.out). The search FCB is the parse's name block
                 ; (its drive byte is not read under BASIC); the DTA it fills (33 B) is a frame on the stack, and
                 ; the DTA pointer is put back after.
-                ld      a,(FILES_HASPAT)
-                or      a                   ; NZ: a pattern
-                ld      a,0                 ; (flags kept)
+                xor     a
                 ld      (FILES_HIT),a       ; nothing matched yet
                 ld      (DISKOP_ERR),a      ; a failed read leaves its code; the end of the root none
-                jr      nz,hfb_pat
-                ld      hl,DISK_FCB_NAME    ; a bare FILES: every name
-                ld      b,11
-                ld      a,'?'
-hfb_q:
-                ld      (hl),a
-                inc     hl
-                djnz    hfb_q
-hfb_pat:
                 ld      hl,(DOS_DTAPTR)
                 push    hl                  ; [DTA]
                 ld      hl,-33

@@ -1,0 +1,182 @@
+# command: python3 evidence/copydrive_probe.py
+same    COPY "A.TXT" TO "A:"
+    all       5 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    COPY "A.TXT" TO "B:"
+    all       <B> | <A> | <B> | <A> | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    COPY "A.TXT" TO "B:A.TXT"
+    all       <B> | <A> | <B> | <A> | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    COPY "A.TXT" TO ""
+    all       56 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    COPY "A.TXT" TO " "
+    all       5 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    COPY "A.TXT" TO "A: "
+    all       5 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    COPY "A.TXT" TO "."
+    all       56 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    COPY "A.TXT" TO "A:."
+    all       56 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    COPY "A.TXT" TO "A:.BAK"
+    all       56 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    COPY "A.TXT" TO "C:"
+    all       62 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    COPY "A.TXT" TO "A:?"
+    all       OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS | A  new files a:3
+same    COPY "A.TXT" TO "A:*.*"
+    all       5 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    COPY "A.TXT" TO " A:"
+    all       56 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    COPY "A.TXT" TO " Q:"
+    all       56 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    COPY "A:" TO "B:"
+    NMS 1200  <many changes> OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+    CF-3300   <many changes> 
+    zerobas   <many changes> OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    COPY "A:" TO "A:"
+    all       5 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    COPY "B:" TO "A:"
+    NMS 1200  <many changes> OK | <many changes> C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+    CF-3300   <many changes> 
+    zerobas   <many changes> OK | <many changes> C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    COPY "A:" TO "D.TXT"
+    all       5 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS | D .TXT  new files d.txt:99
+same    COPY " A:" TO "A:"
+    all       56 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    COPY "" TO "D.TXT"
+    all       56 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    COPY "" TO "B:"
+    all       56 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    COPY "A:"
+    all       5 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    COPY ""
+    all       56 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    COPY " "
+    all       5 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    COPY "A:":PRINT 1
+    all       5 30 | 1 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    COPY "A:" XY
+    all       2 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    COPY "*.TXT" TO "A:"
+    all       5 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    COPY "*.TXT" TO "B:"
+    all       <many changes> OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    COPY "*.*" TO "B:"
+    NMS 1200  <many changes> OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+    CF-3300   <many changes> 
+    zerobas   <many changes> OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    COPY "NO.TXT" TO "A:"
+    all       53 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    COPY "NO.TXT" TO "B:"
+    all       53 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    OPEN "B.TXT" FOR INPUT AS #1:COPY "A.TXT" TO "A:"
+    all       64 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    OPEN "B.TXT" FOR INPUT AS #1:COPY "A.TXT" TO "B:"
+    all       <B> | <A> | <B> | <A> | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    OPEN "B.TXT" FOR INPUT AS #1:COPY "A.TXT" TO "?.TXT"
+    all       64 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    OPEN "B.TXT" FOR INPUT AS #1:COPY "A.TXT" TO "?.BAK"
+    all       OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS | A .BAK  new files a.bak:3
+same    OPEN "B.TXT" FOR INPUT AS #1:COPY "A:" TO "A:"
+    all       64 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    OPEN "A.TXT" FOR INPUT AS #1:COPY "A.TXT" TO "A:"
+    all       64 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    OPEN "B.TXT" FOR INPUT AS #1:COPY "A.TXT" TO "B:B.TXT"
+    all       <B> | <A> | <B> | <A> | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    OPEN "B.TXT" FOR INPUT AS #1:KILL "B:B.TXT"
+    all       <B> | OK | <A> | C .BIN A .TXT | AUTOEXEC.BAS
+same    OPEN "B:B.TXT" FOR INPUT AS #1:KILL "B.TXT"
+    all       <B> | <A> | OK | C .BIN A .TXT | AUTOEXEC.BAS
+same    OPEN "A:B.TXT" FOR INPUT AS #1:KILL "B.TXT"
+    all       64 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    OPEN "B:B.TXT" FOR INPUT AS #1:KILL "B:B.TXT"
+    all       <B> | 64 30 | OK | <A> | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    OPEN "B.TXT" FOR INPUT AS #1:NAME "B:B.TXT" AS "D.TXT"
+    all       <B> | OK | <A> | C .BIN D .TXT | A .TXT AUTOEXEC.BAS  new files d.txt:3
+same    OPEN "B:B.TXT" FOR INPUT AS #1:COPY "B.TXT" TO "D.TXT"
+    all       <B> | <A> | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS | D .TXT  new files d.txt:3
+same    OPEN "B.TXT" FOR INPUT AS #1:COPY "B:B.TXT" TO "D.TXT"
+    all       <many changes> OK | <many changes> C .BIN B .TXT | A .TXT AUTOEXEC.BAS | D .TXT  new files d.txt:3
+same    COPY "NO.TXT" TO "B:X.TXT"
+    all       53 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    COPY "B:NO.TXT" TO "X.TXT"
+    all       <B> | 53 30 | OK | <A> | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    OPEN "A.TXT" FOR INPUT AS #1:COPY "NO.TXT" TO "A.TXT"
+    all       64 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    OPEN "A.TXT" FOR INPUT AS #1:COPY "A.TXT" TO "B:A.TXT"
+    all       64 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    NAME "B:B.TXT" AS "D.TXT"
+    all       <B> | OK | <A> | C .BIN D .TXT | A .TXT AUTOEXEC.BAS  new files d.txt:3
+same    NAME "B:B.TXT" AS "B:D.TXT"
+    all       <B> | OK | <A> | C .BIN D .TXT | A .TXT AUTOEXEC.BAS  new files d.txt:3
+same    NAME "B.TXT" AS "A:D.TXT"
+    all       OK | C .BIN D .TXT | A .TXT AUTOEXEC.BAS  new files d.txt:3
+same    NAME "A:B.TXT" AS "D.TXT"
+    all       OK | C .BIN D .TXT | A .TXT AUTOEXEC.BAS  new files d.txt:3
+same    NAME "B.TXT" AS "B:D.TXT"
+    all       71 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    NAME "B:B.TXT" AS "A:D.TXT"
+    all       <B> | 71 30 | OK | <A> | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    NAME "NO.TXT" AS "B:D.TXT"
+    all       53 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    NAME "B:NO.TXT" AS "A:D.TXT"
+    all       <B> | 53 30 | OK | <A> | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    NAME "B.TXT" AS "B:A.TXT"
+    all       71 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    NAME "B:B.TXT" AS "A.TXT"
+    all       <B> | 65 30 | OK | <A> | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    NAME "*.TXT" AS "B:*.BAK"
+    all       71 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    NAME "B:*.TXT" AS "*.BAK"
+    all       <B> | OK | <A> | C .BIN B .BAK | A .BAK AUTOEXEC.BAS  new files a.bak:3 b.bak:3
+same    NAME "B.TXT" AS "C:D.TXT"
+    all       62 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    OPEN "B.TXT" FOR INPUT AS #1:NAME "B.TXT" AS "B:D.TXT"
+    all       64 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    OPEN "B.TXT" FOR INPUT AS #1:NAME "B.TXT" AS "Q:X"
+    all       64 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    MAXFILES=2:OPEN "B.TXT" FOR INPUT AS #1:OPEN "B:B.TXT" FOR INPUT AS #2
+    all       <B> | OK | <A> | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    MAXFILES=2:OPEN "B:B.TXT" FOR INPUT AS #1:OPEN "B:B.TXT" FOR INPUT AS #2
+    all       <B> | File already open in 30
+same    FILES
+    all       C .BIN B .TXT | A .TXT AUTOEXEC.BAS | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    FILES ""
+    all       56 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    FILES " "
+    all       C .BIN B .TXT | A .TXT AUTOEXEC.BAS | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    FILES "A:"
+    all       C .BIN B .TXT | A .TXT AUTOEXEC.BAS | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    FILES "B:"
+    all       <B> | C .BIN B .TXT | A .TXT AUTOEXEC.BAS | OK | <A> | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    FILES "A: "
+    all       C .BIN B .TXT | A .TXT AUTOEXEC.BAS | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    FILES "a:"
+    all       C .BIN B .TXT | A .TXT AUTOEXEC.BAS | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    FILES " A:"
+    all       56 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    FILES " A:A.TXT"
+    all       56 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    FILES "Q:"
+    all       62 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    FILES " Q:"
+    all       56 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    FILES " A.TXT"
+    all       56 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    FILES "A:*.TXT"
+    all       B .TXT A .TXT | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    FILES "."
+    all       56 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    FILES "NO.TXT"
+    all       53 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    FILES:PRINT 1
+    all       C .BIN B .TXT | A .TXT AUTOEXEC.BAS | 1 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    FILES "A:":PRINT 1
+    all       C .BIN B .TXT | A .TXT AUTOEXEC.BAS | 1 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    KILL "A:"
+    all       56 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    KILL " "
+    all       56 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    NAME "A:" AS "D.TXT"
+    all       56 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+same    NAME "A.TXT" AS "A:"
+    all       56 30 | OK | C .BIN B .TXT | A .TXT AUTOEXEC.BAS
+RESULT: 87 statements, 0 differ

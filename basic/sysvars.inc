@@ -2200,9 +2200,7 @@ GP_RECNO        equ     $EFCB   ; DISK-ONLY: 4 B ($EFCB..$EFCE): GET / PUT's rec
                                 ; 1-based, 32 bits (the CF-3300's record is 1 .. 2^32-1).
                                 ; Written by disk.rom's rnd_parse / hk_dget, read nowhere else.
 GP_RECLEN       equ     $F09A   ; DISK-ONLY: active channel's record length (word), loaded per calc
-FILES_HASPAT    equ     $F09D   ; DISK-ONLY: FILES: 1 = a filespec pattern is in DISK_FCB_NAME (1)
-FILES_HIT       equ     FILES_HASPAT ; DISK-ONLY: FILES: 0 none matched / 1 some / 2 a disk error; the
-                                ; listing reads the pattern flag first, then the cell holds this (1)
+FILES_HIT       equ     $F09D   ; DISK-ONLY: FILES: 0 none matched / 1 some / 2 a disk error (1)
 ; --- Tier-3 cassette name-matching (CLOAD"name" / LOAD"CAS:name" / RUN"CAS:" /
 ; MERGE"CAS:"): docs/archive/tape/docs/spec-cas-tier3-cload.md Item A.
 ; Live only during a cassette program open (cas_open_match): the requested name, the

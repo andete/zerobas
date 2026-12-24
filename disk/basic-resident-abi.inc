@@ -20,8 +20,7 @@ ONEFLG equ 0F6BBH   ; 1 B: $FF = currently inside a handler (no RESUME
 STRSCR equ 0F55EH   ; = BUF ($F55E): [len][bytes:STRMAX] staging (256 B)
 FN_RESUME equ 0F6BCH   ; cursor past a filename expr (2 B) -- the reference's TEMP2
 DISK_FCB_NAME equ 0EF9CH   ; DISK-ONLY: +1..+11: 8.3 name field (11 bytes)
-FILES_HASPAT equ 0F09DH   ; DISK-ONLY: FILES: 1 = a filespec pattern is in DISK_FCB_NAME (1)
-FILES_HIT equ 0F09DH   ; DISK-ONLY: FILES: 0 none matched / 1 some / 2 a disk error; the
+FILES_HIT equ 0F09DH   ; DISK-ONLY: FILES: 0 none matched / 1 some / 2 a disk error (1)
 FILES_OP equ 0EFEBH   ; DISK-ONLY: FILES: DISKOP_SEL_FILES / DISKOP_SEL_LFILES, from hkf_run to the end (1)
 FAC equ 0F7F6H   ; float accumulator = DAC: value bytes as tokenised (8)
 FACTYP equ 0F663H   ; 2=int / 4=single / 8=double (1)

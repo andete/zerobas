@@ -100,44 +100,39 @@ dlk_z:                                      ; open clears all four in every mode
 
 
 
-; hkf_pat -- FILES's pattern, or NONE. A pattern holding only blanks and an optional `A:` / `B:`
-; lists the whole disk on the CF-3300 (`FILES " "`, `"A:"`, `"a:"`, `"A: "`), where the shared name
-; builder (pdfcb) answers Bad file name; `FILES ""` is 56 there and `"Q:"` is 62. The builder's own
-; rejection stays right for KILL / LOAD / SAVE.
-; out: FILES_HASPAT 0 (list all) or 1 with DISK_FCB_NAME built.
-; Evidence: probes/disk/disk_probe_filesbare.py.
-hkf_pat:
-                ld      a,(hl)              ; HL = the name in SECTOR_BUF, `"`-closed (fb_fstr)
-                cp      '"'
-                jr      z,hkp_name          ; "" -> the builder's 56, as there
-                call    hkp_sp              ; leading blanks; A = (HL)
-                and     $DF                 ; upper-case a letter
-                cp      'A'
-                jr      z,hkp_drv
-                cp      'B'
-                jr      nz,hkp_end
-hkp_drv:
-                sub     'A'-1               ; 1 A:, 2 B: (a name instead: pdfcb rewrites it)
-                ld      (DK_FCB_DRV),a
-                inc     hl
-                ld      a,(hl)
-                cp      ':'
-                jr      nz,hkp_name         ; `AB.TXT`: a name, not a drive
-                inc     hl
-                call    hkp_sp
-hkp_end:
-                ld      a,(hl)
-                cp      '"'
-                ret     z                   ; nothing left: list it all (HASPAT 0)
-hkp_name:
-                ld      hl,SECTOR_BUF       ; the whole name again (the drive too)
-                call    fb_parse            ; -> DISK_FCB_NAME (8.3 wildcard); CF = malformed
-                jp      c,fbf_bad           ; 56
-                ld      a,1
-                ld      (FILES_HASPAT),a
+; hk_patarg -- the file name of FILES and COPY, an expression at HL (may raise 13 / 24): a name with nothing but
+; blanks behind an optional `A:` / `B:` means every file, as on the CF-3300 and the NMS 1200 (`COPY "A.TXT" TO "B:"`,
+; `FILES " "`). `""`, `"."` and a drive behind a blank stay Bad file name, `"Q:"` Bad drive name; KILL, NAME, LOAD and
+; SAVE take fb_fname, which refuses the empty name.
+; out: DK_FCB_DRV, DISK_FCB_NAME; HL = the text past the expression.
+; Evidence: evidence/copydrive_probe.py, probes/disk/disk_probe_filesbare.py.
+hk_patarg:
+                call    fb_fstr             ; HL = the name in SECTOR_BUF, `"`-closed; DE = the text past it
+                push    de
+                call    hkp_name
+                pop     hl
                 ret
-; hkp_sp -- out: A = (HL), the first non-blank. An alias of skip_sp (disk/fat.asm), the same code.
-hkp_sp          equ     skip_sp
+hkp_name:
+                push    hl
+                call    fb_parse
+                pop     hl
+                ret     nc
+                ld      a,(hl)
+                cp      '"'
+                jp      z,fbf_bad           ; "": 56
+                call    drv_pfx
+                call    skip_sp             ; A = (HL), the first non-blank
+                cp      '"'
+                jp      nz,fbf_bad
+; fcb_all -- DISK_FCB_NAME := every file, eleven `?`. Clobbers B, HL.
+fcb_all:
+                ld      hl,DISK_FCB_NAME
+                ld      b,11
+fca_lp:
+                ld      (hl),'?'
+                inc     hl
+                djnz    fca_lp
+                ret
 
 ; df_first -- FILES's screen listing starts on a fresh row: after `PRINT "AB";` the CF-3300 puts the
 ; first name under AB, not beside it. Only before the first entry (FILES_HIT still 0); after
@@ -160,7 +155,8 @@ df_first:
 ; --- hkk_open_check: does an open disk file match DISK_FCB_NAME? (oracle: evidence/killopen_probe.py) ---
 ; Walks BASIC's file blocks 1..MAXFIL (FILTAB); for each open one on a disk device (+0 the mode, +4 the
 ; device, a negative one being BASIC's own CAS / CRT / GRP / LPT) it matches the FCB's name against the
-; pattern with fat_find's name_cmp, so `KILL "K*.TXT"` sees an open K1.TXT as the reference does.
+; pattern with fat_find's name_cmp, so `KILL "K*.TXT"` sees an open K1.TXT as the reference does. The byte before the
+; pattern is its drive.
 ;   out: CF=1 a match is open; CF=0 none. Clobbers everything.
 hkk_open_check:
                 ld      de,DISK_FCB_NAME
@@ -185,9 +181,15 @@ hoc_lp:
                 jr      nz,hoc_nx           ; not a disk file
                 ld      a,b
                 call    dout_row            ; HL = its FCB row
-                inc     hl                  ; the FCB's name
                 pop     de
                 push    de
+                dec     de
+                ld      a,(de)
+                xor     (hl)                ; the drives, a code's bit 1: 2 = B:, 0 / 1 = A:
+                and     2
+                jr      nz,hoc_nx           ; the same name on the other drive is another file
+                inc     de
+                inc     hl                  ; the FCB's name
                 call    hoc_cmp             ; Z = it matches the pattern
                 jr      z,hoc_hit
 hoc_nx:

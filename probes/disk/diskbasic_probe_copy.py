@@ -76,11 +76,19 @@ CASES = [
                   [("TEST    BAK", "TEST    BIN"), ("PROG    BAK", "PROG    BIN")]),
     ("c.wplain",  ['20 COPY"*.BAS"TO"Z.TXT"', '30 PRINT"[c.wplain OK]":END'],                       ("Z       TXT", "PROG3   BAS")),
     ("c.wslot",   ['20 KILL"HI.TXT":COPY"*.BAS"TO"Z.BAS"', '30 PRINT"[c.wslot OK]":END'],           ("Z       BAS", "PROG3   BAS")),
+    # a drive, or only blanks, for a name: every file (evidence/copydrive_probe.py has drive B: too)
+    ("c.drv",     ['20 COPY"PROG.BAS"TO"A:"', '30 PRINT"[c.drv OK]":END'],                          ("PROG    BAS", "PROG    BAS")),
+    ("c.drvmiss", ['20 COPY"NOPE.BAS"TO"A:"', '30 PRINT"[c.drvmiss OK]":END'],                      None),
+    ("c.drvsrc",  ['20 COPY"A:"TO"A:"', '30 PRINT"[c.drvsrc OK]":END'],                             ("PROG    BAS", "PROG    BAS")),
+    ("c.blank",   ['20 COPY"PROG.BAS"TO" "', '30 PRINT"[c.blank OK]":END'],                         None),
+    ("c.empty",   ['20 COPY"PROG.BAS"TO""', '30 PRINT"[c.empty OK]":END'],                          None),
+    ("c.dot",     ['20 COPY"PROG.BAS"TO"A:."', '30 PRINT"[c.dot OK]":END'],                         None),
 ]
 EXPECT = {"c.plain": "OK", "c.big": "OK", "c.exist": "OK", "c.var": "OK",
           "c.missing": "ERR 53", "c.self": "ERR 5", "c.wild": "ERR 5", "c.nodest": "ERR 5",
           "c.wild1": "OK", "c.wmid": "OK", "c.wnone": "ERR 53", "c.fill": "OK",
-          "c.wmany": "OK", "c.wplain": "OK", "c.wslot": "OK"}
+          "c.wmany": "OK", "c.wplain": "OK", "c.wslot": "OK",
+          "c.drv": "ERR 5", "c.drvmiss": "ERR 53", "c.drvsrc": "ERR 5", "c.blank": "ERR 5", "c.empty": "ERR 56", "c.dot": "ERR 56"}
 
 def fence(tag, cap):
     """The printed `[tag ...]`, never the typed echo (an echo carries `";`)."""

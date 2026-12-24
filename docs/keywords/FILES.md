@@ -95,6 +95,11 @@ The one rung not yet proven is **RAM usage**.
 
 ## What we found, and how
 
+- **A blank before the drive was let through** (fixed 2026-12-24, D-COPYDRIVE).
+  `FILES " A:"` listed the disk; on the CF-3300 and the NMS 1200 the drive must
+  come first, and this is `Bad file name`
+  ([`copydrive_probe.out`](../../evidence/copydrive_probe.out)).
+
 - **A name with no extension was listed with a dot** (fixed 2026-10-27,
   D-FILESNOEXT). After `SAVE"Q"` the CF-3300 lists `Q` with a space where the
   dot would be, keeping every name 12 columns wide; zerobas printed `Q       .`

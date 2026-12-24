@@ -11,7 +11,8 @@ Copies a file, or every file matching a pattern, under a new name: `COPY "source
 
 ## Behaviour
 
-The copy gets the same bytes and the source's date. A wildcard source copies every match. A device name is a device:
+The copy gets the same bytes and the source's date. A wildcard source copies every match. A drive without a name
+means every file, on either side: `COPY "A.TXT" TO "B:"` keeps the name, `COPY "A:" TO "B:"` copies the whole disk. A device name is a device:
 `COPY "X.TXT" TO "CON"` prints the file, `COPY "NUL" TO "X.TXT"` makes an empty X.TXT, as on the CF-3300.
 
 The copy goes through BASIC's free RAM, from the end of the arrays (STREND) up to 536 bytes under the top of BASIC's
@@ -22,18 +23,19 @@ registers](https://github.com/andete/zerobas/blob/1708e515147b/evidence/AE_copyr
 returns is opened in place ([FOPEN](../bdos/FOPEN.md)); [FMAKE](../bdos/FMAKE.md) makes the destination (an old one
 is made again); then [RDBLK](../bdos/RDBLK.md) of the buffer's size and [WRBLK](../bdos/WRBLK.md) of what it read,
 pass by pass; the source's date and time go into the destination's FCB, [FCLOSE](../bdos/FCLOSE.md) writes the
-entry; [SNEXT](../bdos/SNEXT.md) finds the next match. A 4 KB COPY takes 1.98 s, the CF-3300's 4.59 s; a 30 KB one
-6.80 s (14.20 s) ([the times](https://github.com/andete/zerobas/blob/1708e515147b/evidence/AE_copyspeed.out)).
+entry; [SNEXT](../bdos/SNEXT.md) finds the next match. A 4 KB COPY takes 2.17 s, the CF-3300's 4.59 s; a 30 KB one
+6.59 s (14.20 s) ([the times](https://github.com/andete/zerobas/blob/1708e515147b/evidence/AE_copyspeed.out)).
 
 ```mermaid
 sequenceDiagram
     participant B as BASIC
     participant A as Source drive (A:)
     participant D as Destination drive (B:)
-    B->>D: open check
+    B->>A: find the source
+    B->>D: make the new file
     loop until the file is copied
         B->>A: read a buffer full
-        B->>D: write it (the first pass makes the file)
+        B->>D: write it
     end
     B->>A: back to the source
 ```
@@ -50,7 +52,7 @@ name on the other drive is not a copy onto itself.
 | a file copied onto itself | 5 Illegal function call |
 | no TO part (53 instead when the source is missing too) | 5 Illegal function call |
 | a wildcard copy meets a file it just made | 5 Illegal function call, after the other copies |
-| the source or the destination is open | 64 File still open |
+| the source or the destination is open on that drive (looked at before any disk is read) | 64 File still open |
 | a number instead of a name | 13 Type mismatch |
 | no disk in the drive | 70 Disk offline |
 

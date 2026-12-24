@@ -55,6 +55,7 @@ keyword; both machines store it that way in the program.
 | a number as the old name (`NAME 5 AS "B"`) | 13 `Type mismatch` |
 | a number as the new name, old file present | 13 `Type mismatch` |
 | no `AS` part, old file present | 2 `Syntax error` |
+| a new name with the other drive (`NAME "A.TXT" AS "B:C.TXT"`) | 71 `Rename across disk` |
 | no disk in the drive | 70 `Disk offline` |
 | no disk system (the diskless VG-8020) | 5 `Illegal function call` |
 
@@ -92,6 +93,13 @@ None known.
 The one rung not yet proven is **RAM usage**.
 
 ## What we found, and how
+
+- **A file on drive B: was renamed on A:** (fixed 2026-12-24, D-COPYDRIVE).
+  `NAME "B:B.TXT" AS "D.TXT"` looked the file up on B: and then renamed the one
+  of that name on A:. A new name with the other drive was accepted; the CF-3300
+  and the NMS 1200 answer 71, after the errors about the old name
+  ([`copydrive_probe.out`](../../evidence/copydrive_probe.out), from
+  [`copydrive_probe.py`](../../evidence/copydrive_probe.py)).
 
 - **An open file was matched in any case** (fixed 2026-10-28; Joost ruled on
   2026-10-27 for an exact match that costs no more memory than the reference).

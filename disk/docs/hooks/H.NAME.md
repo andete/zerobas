@@ -22,6 +22,7 @@ The file keeps its place in the directory, so it keeps its place in the FILES li
 | the old file is open | 64 File still open |
 | a number as either name | 13 Type mismatch |
 | no AS part, the old file present | 2 Syntax error |
+| a new name with the other drive (`NAME "A.TXT" AS "B:C.TXT"`) | 71 Rename across disk |
 | no disk in the drive | 70 Disk offline |
 
 ## Our implementation

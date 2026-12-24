@@ -84,6 +84,11 @@ The one rung not yet proven is **RAM usage**.
 
 ## What we found, and how
 
+- **A file open on one drive protected its namesake on the other** (fixed
+  2026-12-24, D-COPYDRIVE): with `B.TXT` open on A:, `KILL "B:B.TXT"` was `File
+  still open`. NAME and COPY did the same
+  ([`copydrive_probe.out`](../../evidence/copydrive_probe.out)).
+
 - **An open file was matched in any case** (fixed 2026-10-28; Joost ruled on
   2026-10-27 for an exact match that costs no more memory than the reference).
   The CF-3300 checks whether a file is open by the name as it was typed, upper

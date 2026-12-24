@@ -408,7 +408,7 @@ fmg_ovf:
 ; The drives: each FCB carries its own (+0), and every call asks for its diskette (fcb_drv), in the CF-3300's
 ; order and number (evidence/AE_copyab2_twodisks.out); on one drive the selects are silent.
 ; No new RAM: a frame on the stack for the statement: +0 the source's FCB (SFIRST's DTA), +37 the
-; destination's, +74 0 until a match, then 1, 3 once the destination is made, +75 a pass's byte count; above it
+; destination's, +74 0 until a match, then 1, +75 a pass's byte count; above it
 ; the caller's DTA.
 HKC_FRAME       equ     77
 hkc_body:
@@ -485,6 +485,16 @@ hkc_open:
                 call    msn_rs              ; record size 1
                 xor     a
                 call    rr_set              ; from the first byte
+                ld      ix,37
+                add     ix,sp               ; the destination's FCB: made before the source is read, as on the
+                push    ix                  ; CF-3300 (its diskette is asked for first; evidence/copydrive_probe.py)
+                pop     de
+                call    bdos_create_body    ; FMAKE: an old file's chain freed, the entry made or truncated
+                or      a
+                jp      nz,hkc_fail
+                call    msn_rs
+                xor     a
+                call    rr_set
 hkc_pass:
                 ld      ix,0
                 add     ix,sp               ; IX = the source's FCB
@@ -507,20 +517,6 @@ hkc_pass:
                 ld      (hl),d              ; +75 := the bytes read
                 ld      ix,37
                 add     ix,sp               ; IX = the destination's FCB
-                ld      hl,74
-                add     hl,sp
-                bit     1,(hl)
-                jr      nz,hkc_made
-                set     1,(hl)              ; made on the first pass
-                push    ix
-                pop     de
-                call    bdos_create_body    ; FMAKE: an old file's chain freed, the entry made or truncated
-                or      a
-                jp      nz,hkc_fail
-                call    msn_rs
-                xor     a
-                call    rr_set
-hkc_made:
                 ld      hl,75
                 add     hl,sp
                 ld      a,(hl)

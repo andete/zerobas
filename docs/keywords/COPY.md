@@ -108,6 +108,14 @@ The one rung not yet proven is **RAM usage**.
 
 ## What we found, and how
 
+- **A drive without a name was `Bad file name`** (fixed 2026-12-24,
+  D-COPYDRIVE). `COPY "A.TXT" TO "B:"` copies under the same name; a drive
+  alone (or only blanks) means every file, for the source too, so
+  `COPY "A:" TO "B:"` copies the disk and `COPY "A.TXT" TO "A:"` is a copy onto
+  itself (error 5). `""` and `"."` stay `Bad file name`
+  ([`copydrive_probe.out`](../../evidence/copydrive_probe.out), from
+  [`copydrive_probe.py`](../../evidence/copydrive_probe.py)).
+
 - **A wildcard that matched several files was always error 5** (fixed
   2026-11-06, D-COPYALL). It had been left that way on purpose, because the
   CF-3300 seemed inconsistent: some cases returned, some never did. A careful

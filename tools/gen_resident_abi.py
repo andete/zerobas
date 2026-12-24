@@ -125,10 +125,7 @@ REQUIRED_DISK_RAM = [
                                 # resume point: one cell, both ways
     "DISK_FCB_NAME",            # the one 8.3 name field, which NAME fills
                                 # twice: old to look up, then new to stamp
-    "FILES_HASPAT",             # 1 = a filespec pattern is staged,
-                                # 0 = list the whole directory
-    "FILES_HIT",                # the same cell once the listing has read it:
-                                # what matched (0 / 1) or a disk error (2)
+    "FILES_HIT",                # FILES: what matched (0 / 1) or a disk error (2)
     "FILES_OP",                 # FILES / LFILES, the listing's selector. Both are
                                 # the disk ROM's own cells: under MS-BASIC the
                                 # system variables belong to the host
@@ -199,7 +196,7 @@ REQUIRED_DISK_RAM = [
     # argue that.
     "COPY_SRC",                 # the source's 11-byte 8.3 name, across fname_expr
     # FILES/LFILES' walk and emit run in disk.rom
-    # (docs/disk/disk-code-home.md §3). FILES_HASPAT is published above.
+    # (docs/disk/disk-code-home.md §3).
     "LPTPOS",                   # printer head column: LFILES zeroes it at the end
                                 # of a listing that emitted something
     # KILL walks the channel table to refuse an OPEN file (64). Read only. The

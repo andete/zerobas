@@ -2613,6 +2613,8 @@ evidence/copyab_probe.py	ef4c28522804				n/a
 evidence/copyall_cmp.out	e866d632a4a1	copyall_cmp.py			inferred	cite:docs/TODO-done.md
 evidence/copyall_zb.out	e866d632a4a1				unknown	
 evidence/copydev_probe.py	1708e515147b				n/a	
+evidence/copydrive_probe.out		evidence/copydrive_probe.py			stated	file
+evidence/copydrive_probe.py					n/a	
 evidence/copymulti_probe.py	1ecac26f86c2				n/a	
 evidence/copymulti_run1.out	1ecac26f86c2				unknown	
 evidence/copymulti_run2.out	1ecac26f86c2				unknown	
