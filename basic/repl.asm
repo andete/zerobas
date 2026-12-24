@@ -79,8 +79,9 @@ repl:
                                             ; (body: str-engine.asm)
                 ld      hl,prompt_text
                 call    print_string
-                call    H_READ              ; the prompt is up (the reference: every
-                                            ; prompt, R then M)
+                ld      a,(PRMWANT)
+                dec     a                   ; the prompt is up: R then M, but M alone
+                call    nz,H_READ           ; after a CLOAD, as on the reference
 repl_read:
                 call    H_MAIN              ; a line is about to be read -- also
                                             ; after a stored line, which has no

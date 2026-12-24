@@ -184,6 +184,8 @@ lcl_load:
                 set     7,(hl)              ; a tokenised ($D3) file only
                 call    do_tape_prog        ; sub/tapeprog.asm
                 jr      c,ls_ret            ; failed: already reported
+                ld      a,1
+                ld      (PRMWANT),a         ; its prompt calls no H.READ (basic/repl.asm)
                 jr      ls_end_line         ; the line ends
 
 ; ===========================================================================

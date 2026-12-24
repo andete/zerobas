@@ -2479,6 +2479,7 @@ PLY_XSP         equ     $F82A   ; PLAY X: saved SP at pt_voice's call (2)
 ;     prompt), while a character keeps a high bit (prompt) -- so the stores a
 ;     direct command makes itself (AUTO, ASCII LOAD/MERGE call dispatch_line per
 ;     line) can never silence that command's own prompt;
+;   * a CLOAD that succeeded writes 1: the prompt comes without H.READ;
 ;   * an error, by whatever path it unwinds, touches nothing.
 ; Neither the Z flag (a runtime error's unwind returns with incidental flags) nor a plain
 ; CLEAR in the silent exit works: AUTO's and cassette LOAD/MERGE's nested stores cleared it.

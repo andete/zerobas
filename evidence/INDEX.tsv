@@ -3456,6 +3456,8 @@ evidence/hookid_load.py	e4f9cfdbd428				n/a
 evidence/hookid_probe.py	8d76e2e6d77e				n/a	
 evidence/hookregs_run.out	5d80bc9ab777				unknown	
 evidence/hookscan_probe.py	d368e783534e				n/a	
+evidence/hread_hmain.out		evidence/hread_hmain_probe.py	--ref		stated	file
+evidence/hread_hmain_probe.py					n/a	
 evidence/hrunc_when.py	df172c9b2a63				n/a	
 evidence/i1_input_char1.py	84094084df03				n/a	
 evidence/i1_input_char2.py	84094084df03				n/a	
@@ -3505,7 +3507,7 @@ evidence/instrspeed_probe.py	68ebae7a928e				n/a
 evidence/instrspeed_run.out	68ebae7a928e	evidence/instrspeed_probe.py		Philips_VG_8020	stated	file
 evidence/instrtm_knives.py	8869b828bc38				n/a	
 evidence/instrtm_probe.py	8869b828bc38				n/a	
-evidence/int_edge_type.out		kmath.py	's: probes/basic/spec/kmath.py)		stated	file
+evidence/int_edge_type.out	894609816962	kmath.py	's: probes/basic/spec/kmath.py)		stated	file
 evidence/interpspeed_nocache.out	dee4291a314b				unknown	
 evidence/interpspeed_probe.py	9b7f998f4929				n/a	
 evidence/intfast_after.out	508043a20674				unknown	

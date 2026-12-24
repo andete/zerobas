@@ -95,7 +95,7 @@ str_eval equ 049E6H
 type_mismatch_error equ 0428FH
 stmt_error equ 04284H
 disk_error equ 0743FH
-read_line equ 0451EH
+read_line equ 04522H
 chget_getbyte equ 06E8EH
 fch_close_all equ 06FC1H
 eval_int16_checked equ 04488H

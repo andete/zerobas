@@ -2799,6 +2799,11 @@ basicrom-acceptance: machines
 devcart-acceptance: machines
 	python3 -u evidence/devcart_probe.py
 
+# --- hreadmain-acceptance: H.READ and H.MAIN around every command that loads a program, as on the VG-8020 (tape) and
+# the CF-3300 (disk) ---
+hreadmain-acceptance: machines disk/empty720.dsk
+	python3 -u evidence/hread_hmain_probe.py
+
 # --- officialcell-acceptance: jobs kept in the OFFICIAL work-area cell (D-OFFICIAL)
 # Joost's rule (2026-10-13): an invented RAM cell gives way to the official one
 # for the same job. TRCFLG / MAXFIL against the VG-8020; DATPTR reported.

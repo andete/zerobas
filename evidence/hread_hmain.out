@@ -1,0 +1,81 @@
+# command: python3 evidence/hread_hmain_probe.py --ref
+== Philips_VG_8020
+  ok   10 REM                                                                                   M
+  ok   20 REM                                                                                   M
+  ok   30 REM                                                                                   M
+  ok   CSAVE"X"                                                                                 RM
+  ok   SAVE"CAS:Y"                                                                              RM
+  ok   BSAVE"CAS:Z",&HC000,&HC010                                                               RM
+  ok   CLOAD"X"                                                                                 M
+  ok   CLOAD?"X"                                                                                M
+  ok   LOAD"CAS:Y"                                                                              MMMMRM
+  ok   MERGE"CAS:Y"                                                                             MMMMRM
+  ok   BLOAD"CAS:Z"                                                                             RM
+  ok   NEW                                                                                      RM
+  ok   10 PRINT 5:CLOAD:PRINT 6                                                                 M
+  ok   RUN                                                                                      M
+  ok   LIST                                                                                     RM
+  ok   CLOAD:PRINT 7                                                                            M
+  ok   10 REM X                                                                                 M
+  ok   CLOAD?                                                                                   RM
+  ok   PRINT 1                                                                                  RM
+  ok   X                                                                                        RM
+== National_CF-3300
+  ok   10 REM                                                                                   M
+  ok   SAVE"X"                                                                                  RM
+  ok   SAVE"Y",A                                                                                RM
+  ok   BSAVE"Z",&HC000,&HC010                                                                   RM
+  ok   LOAD"X"                                                                                  RM
+  ok   LOAD"Y"                                                                                  MMRM
+  ok   MERGE"Y"                                                                                 MMRM
+  ok   BLOAD"Z"                                                                                 RM
+  ok   10 OPEN"A"FOR OUTPUT AS 1:PRINT#1,"10 REM":PRINT#1,"20 REM":PRINT#1,"PRINT 3":CLOSE      M
+  ok   20 OPEN"B"FOR OUTPUT AS 1:PRINT#1,"10 REM":PRINT#1,"":PRINT#1,"20 REM";:CLOSE            M
+  ok   RUN                                                                                      RM
+  ok   MERGE"A"                                                                                 MMMRM
+  ok   MERGE"B"                                                                                 MMMMRM
+  ok   RUN"B"                                                                                   MMMMRM
+  ok   PRINT 1                                                                                  RM
+  ok   X                                                                                        RM
+H.READ / H.MAIN: PASS
+
+# command: python3 evidence/hread_hmain_probe.py
+== zerobas_MSX1_EU
+  ok   10 REM                                                                                   M
+  ok   20 REM                                                                                   M
+  ok   30 REM                                                                                   M
+  ok   CSAVE"X"                                                                                 RM
+  ok   SAVE"CAS:Y"                                                                              RM
+  ok   BSAVE"CAS:Z",&HC000,&HC010                                                               RM
+  ok   CLOAD"X"                                                                                 M
+  ok   CLOAD?"X"                                                                                M
+  ok   LOAD"CAS:Y"                                                                              MMMMRM
+  ok   MERGE"CAS:Y"                                                                             MMMMRM
+  ok   BLOAD"CAS:Z"                                                                             RM
+  ok   NEW                                                                                      RM
+  ok   10 PRINT 5:CLOAD:PRINT 6                                                                 M
+  ok   RUN                                                                                      M
+  ok   LIST                                                                                     RM
+  ok   CLOAD:PRINT 7                                                                            M
+  ok   10 REM X                                                                                 M
+  ok   CLOAD?                                                                                   RM
+  ok   PRINT 1                                                                                  RM
+  ok   X                                                                                        RM
+== zerobas_MSX1_EU_DISK
+  ok   10 REM                                                                                   M
+  ok   SAVE"X"                                                                                  RM
+  ok   SAVE"Y",A                                                                                RM
+  ok   BSAVE"Z",&HC000,&HC010                                                                   RM
+  ok   LOAD"X"                                                                                  RM
+  ok   LOAD"Y"                                                                                  MMRM
+  ok   MERGE"Y"                                                                                 MMRM
+  ok   BLOAD"Z"                                                                                 RM
+  ok   10 OPEN"A"FOR OUTPUT AS 1:PRINT#1,"10 REM":PRINT#1,"20 REM":PRINT#1,"PRINT 3":CLOSE      M
+  ok   20 OPEN"B"FOR OUTPUT AS 1:PRINT#1,"10 REM":PRINT#1,"":PRINT#1,"20 REM";:CLOSE            M
+  ok   RUN                                                                                      RM
+  ok   MERGE"A"                                                                                 MMMRM
+  ok   MERGE"B"                                                                                 MMMMRM
+  ok   RUN"B"                                                                                   MMMMRM
+  ok   PRINT 1                                                                                  RM
+  ok   X                                                                                        RM
+H.READ / H.MAIN: PASS

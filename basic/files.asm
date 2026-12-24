@@ -1479,6 +1479,8 @@ ex_name:
 ; Sources: MSX-BASIC language reference (ASCII program = line text + CR/LF, Ctrl-Z
 ; terminator); clean-room, no reference ROM read. See PROVENANCE §MERGE and
 ; basic/docs/spec-ascii-saveload.md §4; the cassette re-point basic/docs/spec-cas-ascii-saveload.md §6 D2.
+; H.MAIN is called for each line read, blank ones and the one that finds the end included, as on both
+; references. Evidence: evidence/hread_hmain.out.
 ;   out: CF clear = whole file stored OK; CF set = a non-blank, non-numbered line.
 ;
 ; Bytes come through arl_getbyte, which jumps through the ARL_GETBYTE RAM vector
@@ -1486,6 +1488,7 @@ ex_name:
 ; cas_ascii_drive in cload.asm).
 ascii_read_lines:
 arl_newline:
+                call    H_MAIN              ; a line is about to be read, from a file too
                 ld      hl,LINEBUF          ; start a fresh line
                 ld      (MRG_PTR),hl
 arl_charloop:
@@ -1525,6 +1528,7 @@ arl_eofline:
                 jr      z,arl_ok            ; nothing accumulated -> done
                 call    mrg_storeline
                 ret     c
+                call    H_MAIN              ; the references ask for one more line here
 arl_ok:
                 or      a                   ; CF clear = success
                 ret

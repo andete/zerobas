@@ -275,7 +275,7 @@ jobs:
       - name: recorded and zerobas-only suites, 4 at a time
         run: |
           ZEROBAS_RECORDED=replay make -j4 -k --output-sync=target \
-          kwsweep strparen-acceptance strpeak-acceptance vartab-acceptance evalmix-acceptance logicops-acceptance error-acceptance basicrom-acceptance devcart-acceptance \
+          kwsweep strparen-acceptance strpeak-acceptance vartab-acceptance evalmix-acceptance logicops-acceptance error-acceptance basicrom-acceptance devcart-acceptance hreadmain-acceptance \
           arrdim-acceptance curgeo-acceptance diskfull-acceptance savetail-acceptance tapetail-acceptance \
           savedate-acceptance putdir-acceptance listflt-acceptance namegate-acceptance nxary-acceptance \
           prnumwrap-acceptance officialcell-acceptance catusr-acceptance lpterrnl-acceptance filesnl-acceptance \
