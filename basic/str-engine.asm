@@ -727,6 +727,13 @@ wt_lp:
 ; unclaimed one is a bare `ret`.
 ; Evidence: evidence/AE_fbhook1.out.
 ex_copy:
+    IF DEFINED MSX2_BASIC
+                rst     $10
+                ld      ix,$018D            ; the sub-ROM's COPY: the screen, arrays, and those with a file
+                call    $015F               ; EXTROM
+                jp      nc,exec_stmt
+                dec     hl                  ; a file to a file: HL is on what follows the word again
+    ENDIF
                 ld      de,H_COPY
                 jp      stmt_hook
 

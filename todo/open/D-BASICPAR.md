@@ -21,5 +21,7 @@
         ⚠️ Open: the title and the password are kept but not used at start-up.
       ✅ `PUT SPRITE` from SCREEN 4, `COLOR SPRITE` and `COLOR SPRITE$` (`sprstmt2-acceptance`); `SPRITE$` in the main ROM through the BIOS;
         the coordinates at `$579C` and `$57AB`, as on nine machines, so `LINE @(x,y)`, `CIRCLE @`, `PAINT @` and `PUT SPRITE n,@` work.
-      ➡️ Next in step 2: `COPY` and drawing in `SCREEN` 5 to 8. MSX2+ and turbo R follow the MSX2 machine: on the MSX2+ slot 3 is
+      ✅ `COPY` between the screen, arrays and files (`copystmt2-acceptance`, 397 lines); `$5EA4` finds a whole array with `SUBFLG` = 1, on
+        MSX1 too, as nine machines do. Fixed on the way in C-BIOS's file calls (BLTVD): a file that ends before the picture is error 55.
+      ➡️ Next in step 2: drawing in `SCREEN` 5 to 8 (`PSET`, `PRESET`, `LINE`, `CIRCLE`, `PAINT`, `DRAW`, `POINT`). MSX2+ and turbo R follow the MSX2 machine: on the MSX2+ slot 3 is
         full, and the turbo R's BIOS is about 700 bytes longer before BASIC and keeps `slot0_page1` in page 1.

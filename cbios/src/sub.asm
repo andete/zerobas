@@ -451,6 +451,11 @@ MODEL_MSX:      equ     MODEL_SUBROM
                 jp      setscr
 
 ; $018D SCOPY   (BASIC)
+        IF DEFINED MERGED_BASIC
+                ds      $018D - $,$C9
+                ei
+                jp      bas_copy
+        ENDIF
 
 ; $0191 BLTVV Copy from VRAM to VRAM
                 ds      $0191 - $,$C9
@@ -3520,19 +3525,39 @@ blt_bdos:
                 pop     ix
                 ret
 
-; Fills the buffer from the file, or writes what is in it before HL
-; Output   : HL - the buffer
+; Fills the buffer from the file, up to its end: what is left of a file can be less
+; Output   : HL - the first byte
 ; Registers: AF
 blt_fill:
-                ld      hl,BLT_END
-                ld      a,$27                   ; random block read
-                jr      blt_buffer
-blt_flush:
-                ld      a,$26                   ; random block write
-blt_buffer:
                 push    de
                 push    bc
-                ld      c,a
+                ld      hl,BLT_END - BLT_BUF
+                ld      de,BLT_BUF
+                ld      c,$27                   ; random block read
+                call    blt_io
+                ld      b,h
+                ld      c,l
+                ld      hl,BLT_BUF - 1
+                add     hl,bc
+                ld      de,BLT_END - 1
+                ld      a,b
+                or      c
+                jr      z,blt_filled
+                lddr
+blt_filled:
+                ex      de,hl
+                inc     hl
+                pop     bc
+                pop     de
+                ret
+
+; Writes what is in the buffer before HL
+; Output   : HL - the buffer
+; Registers: AF
+blt_flush:
+                push    de
+                push    bc
+                ld      c,$26                   ; random block write
                 ld      de,BLT_BUF
                 or      a
                 sbc     hl,de
@@ -3620,6 +3645,8 @@ blt_open_ext:
                 ld      hl,BLT_FCB + 9
                 ld      b,3
                 call    blt_open_part
+                cp      ':'
+                jr      z,blt_open_bad          ; a device's name
                 cp      '.'
                 jr      nz,blt_open_call
                 inc     b
@@ -3652,6 +3679,8 @@ blt_open_part:
                 cp      '"'
                 ret     z
                 cp      '.'
+                ret     z
+                cp      ':'
                 ret     z
                 inc     b
                 dec     b

@@ -2640,6 +2640,8 @@ evidence/copyab_probe.py	ef4c28522804				n/a
 evidence/copyall_cmp.out	e866d632a4a1	copyall_cmp.py			inferred	cite:docs/TODO-done.md
 evidence/copyall_zb.out	e866d632a4a1				unknown	
 evidence/copydev_probe.py	1708e515147b				n/a	
+evidence/copydisk2_probe.out		evidence/copydisk2_probe.py	Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
+evidence/copydisk2_probe.py					n/a	
 evidence/copydrive_probe.out	87bf68ca0f25	evidence/copydrive_probe.py			stated	file
 evidence/copydrive_probe.py	87bf68ca0f25				n/a	
 evidence/copymulti_probe.py	1ecac26f86c2				n/a	
@@ -2669,6 +2671,8 @@ evidence/copyslow_fcbstate_plan.md	2ba23840dcc7				n/a
 evidence/copyslow_overlay_plan.md	2c3e6aeb8e99				n/a	
 evidence/copyslow_s6e_overlay.md	aaa14267bc1f				n/a	
 evidence/copyspeed_probe.py	1708e515147b				n/a	
+evidence/copystmt2_probe.out		evidence/copystmt2_probe.py	Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
+evidence/copystmt2_probe.py					n/a	
 evidence/copytime_probe.py	aa55a225417a				n/a	
 evidence/copyverb_probe.py	3faaed1d7140				n/a	
 evidence/copywild_kwtime.out	caae71d36a4c	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \	C-BIOS_MSX1_EU_REPACK_DISK	stated	file

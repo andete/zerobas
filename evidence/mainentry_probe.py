@@ -44,6 +44,15 @@ for a_ in (0x579C, 0x57AB):
                                ("-(10,20), $57AB refuses it, $579C gives the last point", "F2280F0A2C0F142900", 100, 50, 0), ("@(10,20), $57AB refuses it", "40280F0A2C0F142900", 10, 20, 8)):
         CASES.append((f"coordinate {n_}", a_, int(t_[:2], 16), T, 2, "", t_, lambda r, x_=x_, y_=y_, k_=k_: r["BC"] == x_ & 0xFFFF and r["DE"] == y_ & 0xFFFF and r["HL"] == T + k_))
 
+# a whole array by its name, as COPY has it: SUBFLG ($F6A5) = 1. BC = its number of dimensions, 5 bytes into the array, DE = the
+# bytes from there on. F%(1) is at ARYTAB: type and name 3, length 2, dimensions 1, size 2, two values 4 = 12 bytes; QQ%(5) follows
+REFUSED = lambda r: False
+AR = lambda r: int(r["GX"][:4], 16)
+for n_, t_, ok_ in (("QQ% at the end", "51512500", lambda r: r["BC"] == AR(r) + 12 + 5 and r["DE"] == 15 and r["HL"] == T + 3), ("QQ% TO", "515125D900", lambda r: r["BC"] == AR(r) + 12 + 5 and r["DE"] == 15 and r["HL"] == T + 3),
+                    ("QQ%(2)", "51512528132900", lambda r: r["BC"] == AR(r) + 12 + 5 and r["DE"] == 15 and r["HL"] == T + 3), ("F%", "462500", lambda r: r["BC"] == AR(r) + 5 and r["DE"] == 7 and r["HL"] == T + 2),
+                    ("ZZ%, which is not there", "5A5A2500", REFUSED), ("QQ$, which is not there", "51512400", REFUSED), ("a number", "1200", REFUSED)):
+    CASES.append((f"whole array {n_}", 0x5EA4, int(t_[:2], 16), T, 2, "", t_, ok_))
+
 
 def code(a, reg_a, hl):
     """A, HL := the input; call; AF, BC, DE, HL to $D100, VALTYP to $D108, DAC to $D109, GXPOS to GRPACY to $D112; $D111 := $A5; VALTYP := 2"""
@@ -58,13 +67,16 @@ def run(job):
     td = tempfile.mkdtemp(); out = os.path.join(td, "o")
     # the entry code sets VALTYP and DAC itself, as USR() has just filled them
     setup = b"\x3e" + bytes([vt]) + b"\x32\x63\xf6" + b"\x21\xb0\xd0\x11\xf6\xf7\x01\x08\x00\xed\xb0"
-    prog = (setup + code(a, ra, hl)).hex(); pd = (dac or "00" * 8); pt = text or "00"
+    arr = CASES[k][0].startswith("whole array")
+    body = code(a, ra, hl)
+    if arr: setup += b"\x3e\x01\x32\xa5\xf6"; body = body.replace(b"\x21\xb3\xfc", b"\x21\xc4\xf6")
+    prog = (setup + body).hex(); pd = (dac or "00" * 8); pt = text or "00"
     tcl = f'''set save_settings_on_exit false; set renderer none; set sound_driver null; set throttle off; after realtime 60 exit
 proc wr {{a h}} {{ foreach {{x y}} [split $h {{}}] {{ poke $a 0x$x$y; incr a }} }}
 proc ty {{s}} {{ set p [peek16 0xF3F8]; foreach c [split $s {{}}] {{ poke $p [scan $c %c]; incr p; if {{$p>=0xFC18}} {{set p 0xFBF0}} }}; poke 0xF3F8 [expr {{$p&255}}]; poke 0xF3F9 [expr {{$p>>8}}] }}
 after time 17 {{ ty "\\r" }}
 after time 24 {{ wr 0xD000 {prog}; wr 0xD0B0 {pd}; wr 0xD0C0 {pt}; poke 0xD111 0; wr 0xFCB3 1111222264003200; ty "DEFUSR=&HD000\\r" }}
-after time 26 {{ ty "A=USR(0)\\r" }}
+after time 26 {{ ty "{"DIM F%(1),QQ%(5):" if arr else ""}A=USR(0)\\r" }}
 after time 29 {{ set o [open {{{out}}} w]; for {{set j 0xD100}} {{$j<0xD11A}} {{incr j}} {{ puts -nonewline $o [format %02X [peek $j]] }}; close $o; exit }}
 '''
     f = os.path.join(td, "s.tcl"); open(f, "w").write(tcl)
@@ -91,8 +103,8 @@ def main():
         for m in ms:
             r = R[(m, k)]
             if not r: print(f"   {m:22} no reading"); continue
-            v = ("refused" if f"${c[1]:04X} refuses" in c[0] else "did not come back") if not r["back"] else "as expected" if c[7](r) else "OTHER"
-            print(f"   {m:22} {v:18}" + (f"AF {r['AF']:04X} BC {r['BC']:04X} DE {r['DE']:04X} HL {r['HL']:04X} VALTYP {r['VT']:02X} DAC {r['DAC']}" + (f" GXPOS to GRPACY {r['GX']}" if "coord" in c[0] else "") if r["back"] else ""))
+            v = ("refused" if f"${c[1]:04X} refuses" in c[0] or c[7] is REFUSED else "did not come back") if not r["back"] else "as expected" if c[7](r) else "OTHER"
+            print(f"   {m:22} {v:18}" + (f"AF {r['AF']:04X} BC {r['BC']:04X} DE {r['DE']:04X} HL {r['HL']:04X} VALTYP {r['VT']:02X} DAC {r['DAC']}" + (f" GXPOS to GRPACY {r['GX']}" if "coord" in c[0] else f" ARYTAB and STREND {r['GX'][:9]}" if "array" in c[0] else "") if r["back"] else ""))
 
 
 if __name__ == "__main__": main()

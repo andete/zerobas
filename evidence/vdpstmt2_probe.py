@@ -49,6 +49,11 @@ SETUP = re.compile(r"((?:SCREEN \d(?:,\d)?|WIDTH 80):)?(.*)")            # a mod
 
 NAME = "vdpstmt2_probe"                          # another probe with lines of its own sets these (sprstmt2_probe.py)
 PRE = "SCREEN 0:"
+POST = ""                                       # behind a statement that returns before the VDP is done: a wait
+DISK = None                                     # a disk image: every run gets a copy of its own
+FILL = ()                                       # SCREEN 5 to 8: rows of the picture that get eight bytes of dots at their left end
+GAP = 4.5                                       # seconds of the machine's time for a line
+WIPE = False                                    # the other pages and the rows below the screen emptied first
 LATER = None                                    # lines that start so need a statement the machine under test does not have yet
 SHOW = 3                                        # how many of the changed bytes of VRAM are named
 
@@ -57,7 +62,7 @@ def run(machine, only, part, again=None):
     idx = again or [i for i, s in enumerate(TESTS) if not only or only in s][part::PARTS]
     td = tempfile.mkdtemp(); out = os.path.join(td, "o")
     pre = PRE + "WIDTH 37:KEY OFF:COLOR 15,4,7:CLEAR:A=0:"
-    lines = " ".join((pre + (SETUP.fullmatch(TESTS[i])[1] or "").rstrip(":") + ":OUT 46,1:" + SETUP.fullmatch(TESTS[i])[2] + ":OUT 46,0:SCREEN 0:WIDTH 37").encode().hex() for i in idx)
+    lines = " ".join((pre + (SETUP.fullmatch(TESTS[i])[1] or "").rstrip(":") + ":OUT 46,1:" + SETUP.fullmatch(TESTS[i])[2] + POST + ":OUT 46,0:SCREEN 0:WIDTH 37").encode().hex() for i in idx)
     cells = " ".join(f"{{{n} {a} {k}}}" for n, a, k in CELLS)
     tcl = f'''set save_settings_on_exit false; set renderer none; set sound_driver null; set throttle off; after realtime 240 exit
 set L {{{lines}}}; set I {{{" ".join(map(str, idx))}}}; set o [open {{{out}}} w]; set i -1; set on 0; set vram {{}}; set buf {{}}
@@ -73,7 +78,11 @@ proc snap {{w}} {{ set ::on 0; set r "[lindex $::I $::i]|$w"
     if {{$x ne $y}} {{ binary scan $x cu* X; binary scan $y cu* Y; for {{set k 0}} {{$k<1024}} {{incr k}} {{ if {{[lindex $X $k]!=[lindex $Y $k]}} {{ incr n; if {{$n<={SHOW}}} {{append t [format /%05X:%02X [expr {{$j+$k}}] [lindex $X $k]]}} }} }} }} }}
   append r " VRAM=$n$t"; puts $::o $r; back }}
 # what a line changed is put back, so that the next one starts from the same state
-proc keep {{}} {{ set ::vram [debug read_block VRAM 0 131072]; set ::k1 [debug read_block memory 0xF3B3 52]; set ::k2 [debug read_block memory 0xFFE7 16]
+proc keep {{}} {{ if {{{int(WIPE)} && [peek 0xFCAF]>4}} {{ set a [expr {{[peek 0xFCAF]>6?65536:32768}}]; debug write_block VRAM $a [binary format x[expr {{131072-$a}}]]
+    debug write_block VRAM [expr {{$a==65536?0xD400:0x6A00}}] [binary format x2816] }}
+  if {{[peek 0xFCAF]>4}} {{ set a [expr {{[peek 0xFCAF]>6?256:128}}]
+    foreach r {{{" ".join(map(str, FILL))}}} {{ for {{set j 0}} {{$j<8}} {{incr j}} {{ debug write VRAM [expr {{$r*$a+$j}}] [expr {{($r&15)*16+$j+1}}] }} }} }}
+  set ::vram [debug read_block VRAM 0 131072]; set ::k1 [debug read_block memory 0xF3B3 52]; set ::k2 [debug read_block memory 0xFFE7 16]
   set ::k3 [debug read_block {{VDP regs}} 0 28] }}
 proc back {{}} {{ debug write_block memory 0xF3B3 $::k1; debug write_block memory 0xFFE7 $::k2; debug write_block {{VDP regs}} 0 $::k3 }}
 proc feed {{}} {{
@@ -85,7 +94,7 @@ proc feed {{}} {{
   after time 0.03 feed
 }}
 proc next {{}} {{ if {{$::on}} {{snap "none"}}; incr ::i; if {{$::i>=[llength $::L]}} {{ close $::o; exit }}
-  foreach {{a b}} [split [lindex $::L $::i]0D {{}}] {{ lappend ::buf [expr 0x$a$b] }}; after time 4.5 next }}
+  foreach {{a b}} [split [lindex $::L $::i]0D {{}}] {{ lappend ::buf [expr 0x$a$b] }}; after time {GAP} next }}
 proc mark {{}} {{ if {{$::wp_last_value==1}} {{set ::on 1; keep}} elseif {{$::on}} {{snap ok}} }}
 debug set_watchpoint write_io 46 {{}} mark
 debug set_bp 0xFFB1 {{$::on}} {{snap "ERR[expr {{[reg de]&255}}]"}}
@@ -96,7 +105,7 @@ after time 30 {{ feed; next }}
     os.symlink(os.environ.get("OPENMSX_USER_DATA") or user + "/share", home + "/share")
     if os.path.isdir(f"{user}/persistent/{machine}"): shutil.copytree(f"{user}/persistent/{machine}", f"{home}/persistent/{machine}")
     env = {k: v for k, v in os.environ.items() if k != "OPENMSX_USER_DATA"}
-    r = subprocess.run(omsx_preflight.guarded(["openmsx", "-machine", machine, "-script", f]), env=dict(env, OPENMSX_HOME=home), capture_output=True, text=True, timeout=260)
+    r = subprocess.run(omsx_preflight.guarded(["openmsx", "-machine", machine, "-script", f] + (["-diska", shutil.copy(DISK, td + "/d.dsk")] if DISK else [])), env=dict(env, OPENMSX_HOME=home), capture_output=True, text=True, timeout=260)
     res = {}
     for l in open(out).read().split("\n") if os.path.exists(out) else []:
         if "|" in l: k, v = l.split("|", 1); res[int(k)] = v

@@ -1,12 +1,12 @@
-; The BASIC statements in the sub-ROM of MSX2 and up: COLOR, SCREEN, WIDTH, VDP, BASE, VPOKE, SET, GET DATE, GET TIME and
-; PUT SPRITE, and the function VPEEK
+; The BASIC statements in the sub-ROM of MSX2 and up: COLOR, SCREEN, WIDTH, VDP, BASE, VPOKE, SET, GET DATE, GET TIME,
+; PUT SPRITE and COPY, and the function VPEEK
 ;
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
 ; CLEAN-ROOM: own code. What the statements accept and change, and how they are entered, was measured on three machines
 ; (evidence/scrstmt2_probe.out, evidence/vdpstmt2_probe.out, evidence/setstmt2_probe.out,
-; evidence/sprstmt2_probe.out, evidence/subentry_probe.out); the entries' addresses and the work area are published.
+; evidence/sprstmt2_probe.out, evidence/copystmt2_probe.out, evidence/copydisk2_probe.out, evidence/subentry_probe.out); the entries' addresses and the work area are published.
 ;
 ; Included by sub.asm in a build with a BASIC (MERGED_BASIC). The BASIC in the main ROM enters a statement with EXTROM:
 ;   in   HL = the text, on the first character behind the statement's word; A and F as CHRGTR left them: A = that character,
@@ -24,12 +24,21 @@ BAS_ADDRESS:    equ     $542F           ; the expression at HL: DE = -32768 to 6
 BAS_DAC_ADDR:   equ     $5439           ; the value in DAC, of type VALTYP: HL = -32768 to 65535
 
 BAS_COORD:      equ     $579C           ; "[STEP](x,y)" at HL, or the last point at a "-": GXPOS and GYPOS; HL behind it
+BAS_COORD_TO:   equ     $57AB           ; the same without the last point: "[STEP](x,y)"
 BAS_FRMEVL:     equ     $4C64           ; the expression at HL: DAC and VALTYP
 BAS_FRESTR:     equ     $67D0           ; the string in DAC, or a Type mismatch: HL = its length and address; a temporary one is free
-BAS_PTRGET:     equ     $5EA4           ; the variable at HL: DE = its value's address, and VALTYP
+BAS_PTRGET:     equ     $5EA4           ; the variable at HL: DE = its value's address, and VALTYP. With SUBFLG = 1 the array of
+                                        ; that name: BC = its number of dimensions, a word for each and the values follow,
+                                        ; DE = how many bytes there are from BC on
 BAS_STRINI:     equ     $6627           ; room for a string of A bytes: its length and address in DSCTMP
 
-BAS_EQUAL:      equ     $EF             ; tokens
+BAS_PSET:       equ     $C2             ; tokens; PRESET is the next one
+BAS_TO:         equ     $D9
+BAS_MINUS:      equ     $F2
+BAS_AND:        equ     $F6             ; OR and XOR are the next ones
+BAS_FUNCTION:   equ     $FF             ; in front of a function's token
+BAS_TAN:        equ     $8D
+BAS_EQUAL:      equ     $EF
 BAS_OR:         equ     $F7
 BAS_BEEP:       equ     $C0
 BAS_SCREEN:     equ     $C5
@@ -1646,3 +1655,390 @@ bas_get_clock_digit:
                 ld      (de),a
                 inc     de
                 ret
+
+;-------------------------------------
+; $018D COPY
+; COPY (x,y)-(x,y)[,page] TO, COPY array[,direction] TO or COPY name[,direction] TO, with behind TO (x,y)[,[page][,operation]], an
+; array or a file's name; not from an array to an array, and a direction only to the screen.
+; Output   : C-flag set: a name to a name, or nothing behind a name: HL = the text as it was, for the disk ROM
+; Remark   : Back before the VDP is done with a copy from screen to screen.
+bas_copy:
+                jp      z,bas_missing
+                push    hl                      ; [the text]
+                cp      '('
+                jp      nz,bas_copy_named
+                ld      ix,BAS_COORD
+                call    bas_point_at
+                ld      (SX),bc
+                ld      (SY),de
+                ld      a,(hl)
+                cp      BAS_MINUS
+                jp      nz,bas_syntax
+                call    bas_next
+                call    bas_point
+                push    hl
+                ld      hl,(SX)
+                call    bas_span
+                ld      (NX),hl
+                sbc     a,a
+                and     4                       ; DIX
+                push    af
+                ld      b,d
+                ld      c,e
+                ld      hl,(SY)
+                call    bas_span
+                ld      (NY),hl
+                sbc     a,a
+                and     8                       ; DIY
+                pop     bc
+                or      b
+                ld      (ARG_),a
+                pop     hl
+                ld      a,(hl)
+                cp      ','
+                ld      a,(ACPAGE)
+                jr      nz,bas_copy_page
+                call    bas_next
+                call    bas_byte
+                call    bas_page
+bas_copy_page:
+                ld      (SY + 1),a
+                ld      a,(hl)
+                cp      BAS_TO
+                jp      nz,bas_syntax
+                call    bas_copy_mode
+                call    bas_next
+                cp      '('
+                jr      nz,bas_copy_from_screen
+                call    bas_copy_to_screen
+                push    hl
+                call    bltvv
+bas_copy_done:
+                pop     hl
+                pop     de
+                jp      c,bas_illegal
+                ret                             ; NC: done
+bas_copy_from_screen:
+                call    bas_copy_operand
+                jr      c,bas_copy_to_array
+                ld      (DX),bc
+                push    hl
+                call    bltdv
+                jr      bas_copy_done
+
+; The dots need less room than the array has: it takes a picture only with a byte to spare.
+bas_copy_to_array:
+                ld      (DX),bc
+                push    hl
+                push    de
+                ld      de,(NX)
+                ld      a,(NY)
+                ld      b,a
+                ld      hl,-1
+                ld      a,h
+bas_copy_dots:
+                add     hl,de
+                adc     a,0
+                djnz    bas_copy_dots           ; AHL = the dots less 1
+                ld      b,a
+                ld      a,(SCRMOD)
+                cp      8
+                jr      z,bas_copy_bytes        ; a byte is 1 dot
+                srl     b
+                rr      h
+                rr      l                       ; 2 dots
+                cp      6
+                jr      nz,bas_copy_bytes
+                srl     b
+                rr      h
+                rr      l                       ; 4 dots
+bas_copy_bytes:
+                ex      de,hl                   ; DE = the bytes less 1
+                pop     hl
+                or      a
+                sbc     hl,de
+                jr      c,bas_copy_illegal
+                ld      de,4 + 1 + 1            ; the width and height, the one less, the one to spare
+                sbc     hl,de
+                jr      c,bas_copy_illegal
+                call    bltmv
+                jr      bas_copy_done
+bas_copy_illegal:
+                jp      bas_illegal
+
+; From an array or a file: SX = its first byte and SY = its last, or SX = the name
+bas_copy_named:
+                call    bas_copy_operand
+                push    af                      ; [C = an array, NC = a name]
+                ld      (SX),bc
+                ex      de,hl
+                add     hl,bc
+                dec     hl
+                ld      (SY),hl
+                ex      de,hl
+                ld      a,(hl)
+                cp      ','
+                ld      a,0
+                jr      nz,bas_copy_direction
+                call    bas_next
+                call    bas_byte
+                cp      4
+                jr      nc,bas_copy_illegal
+                add     a,a
+                add     a,a
+                ld      (ARG_),a                ; DIX and DIY
+                ld      a,(hl)
+                cp      BAS_TO
+                call    z,bas_next
+                cp      '('
+                jp      nz,bas_syntax
+                jr      bas_copy_named_screen
+bas_copy_direction:
+                ld      (ARG_),a
+                ld      a,(hl)
+                cp      BAS_TO
+                jr      nz,bas_copy_no_to
+                call    bas_next
+                cp      '('
+                jr      nz,bas_copy_named_named
+bas_copy_named_screen:
+                call    bas_copy_to_screen
+                pop     af
+                push    hl
+                jr      c,bas_copy_array_screen
+                call    bltvd
+                jr      bas_copy_done_far
+bas_copy_array_screen:
+                call    bltvm
+bas_copy_done_far:
+                jp      bas_copy_done
+bas_copy_named_named:
+                call    bas_copy_operand
+                jr      c,bas_copy_name_array
+                pop     af
+                jr      nc,bas_copy_files
+                ld      (DX),bc                 ; an array to a file
+                push    hl
+                ld      hl,SX
+                call    bltdm
+                jr      bas_copy_done_far
+bas_copy_name_array:
+                pop     af
+                jp      c,bas_syntax
+                ld      (DX),bc                 ; a file to an array
+                ex      de,hl
+                add     hl,bc
+                dec     hl
+                ld      (DY),hl
+                ex      de,hl
+                push    hl
+                ld      hl,SX
+                call    bltmd
+                jr      bas_copy_done_far
+bas_copy_no_to:
+                pop     af
+                jp      c,bas_syntax
+bas_copy_files:
+                pop     hl
+                scf
+                ret
+
+; "(x,y)[,[page][,operation]]" at HL: DX, DY and L_OP
+bas_copy_to_screen:
+                call    bas_copy_mode
+                call    bas_point
+                ld      (DX),bc
+                ld      a,(ACPAGE)
+                ld      d,a
+                ld      (DY),de
+                xor     a
+                ld      (L_OP),a
+                call    bas_copy_more
+                call    bas_argument
+                jr      z,bas_copy_operation
+                call    bas_page
+                ld      (DY + 1),a
+                call    bas_copy_more
+bas_copy_operation:
+                call    bas_next
+                jp      z,bas_missing
+                call    bas_operation
+                ld      (L_OP),a
+                ret
+
+; Back only for a comma at HL: at the statement's end the caller is done, and anything else is refused before the copy begins
+bas_copy_more:
+                ld      a,(hl)
+                cp      ','
+                ret     z
+                pop     de
+                or      a
+                ret     z
+                cp      ':'
+                ret     z
+                jp      bas_syntax
+
+bas_copy_mode:
+                ld      a,(SCRMOD)
+                cp      5
+                ret     nc
+                jp      bas_illegal
+
+; An array or a string at HL: C-flag set: BC = the array's first byte, DE = how many; NC: BC = the string between quotes, and a 0
+bas_copy_operand:
+                push    hl
+                ld      ix,BAS_FRMEVL
+                call    bas_main
+                ld      a,(VALTYP)
+                cp      3
+                jr      z,bas_copy_string
+                pop     hl
+                ld      a,1
+                ld      (SUBFLG),a
+                ld      ix,BAS_PTRGET
+                call    bas_main
+                xor     a
+                ld      (SUBFLG),a
+                push    hl
+                ld      a,(bc)
+                inc     bc
+                ld      l,a
+                ld      h,0
+                add     hl,hl                   ; the dimensions' bytes
+                push    hl
+                add     hl,bc
+                ld      b,h
+                ld      c,l
+                pop     hl
+                inc     hl
+                ex      de,hl
+                or      a
+                sbc     hl,de
+                ex      de,hl
+                pop     hl
+                scf
+                ret
+bas_copy_string:
+                ex      (sp),hl
+                ld      ix,BAS_FRESTR
+                call    bas_main
+                ld      a,(hl)
+                inc     hl
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)
+                ex      de,hl
+                ld      de,BLT_BUF
+                push    de
+                push    af
+                ld      a,'"'
+                ld      (de),a
+                inc     de
+                pop     af
+                cp      64                      ; longer than any name
+                jr      c,bas_copy_string_length
+                ld      a,64
+bas_copy_string_length:
+                ld      c,a
+                ld      b,0
+                or      a
+                jr      z,bas_copy_string_end
+                ldir
+bas_copy_string_end:
+                xor     a
+                ld      (de),a
+                pop     bc
+                pop     hl
+                ret
+
+; A coordinate at HL: BC and DE, inside the screen
+bas_point:
+                ld      ix,BAS_COORD_TO
+bas_point_at:
+                call    bas_main
+                jp      scalxy
+
+; From HL to BC: HL = how many, C-flag set when that is down
+bas_span:
+                ld      a,c
+                sub     l
+                ld      l,a
+                ld      a,b
+                sbc     a,h
+                ld      h,a
+                inc     hl
+                ret     nc
+                ld      a,2
+                sub     l
+                ld      l,a
+                sbc     a,a
+                sub     h
+                ld      h,a
+                scf
+                ret
+
+; A = a page's number, 0-3 or, from SCREEN 7 up, 0-1. Registers: F, E
+bas_page:
+                ld      e,a
+                ld      a,(SCRMOD)
+                cp      7
+                ld      a,e
+                jr      nc,bas_page_two
+                cp      4
+                ret     c
+bas_page_two:
+                cp      2
+                ret     c
+                jp      bas_illegal
+
+; "[T]PSET", PRESET, AND, OR or XOR at HL, A = the first character: A = the VDP's number for it; HL behind it
+; In the text TOR is the word TO and an R, and TAND the function TAN and a D.
+bas_operation:
+                ld      bc,'R'*256 + 8 + 2
+                cp      BAS_TO
+                jr      z,bas_operation_letter
+                ld      bc,'D'*256 + 8 + 1
+                cp      BAS_FUNCTION
+                jr      z,bas_operation_tan
+                ld      c,0
+                cp      'T'
+                jr      nz,bas_operation_word
+                push    bc
+                call    bas_next
+                pop     bc
+                ld      c,8                     ; dots of colour 0 are left out
+bas_operation_word:
+                sub     BAS_PSET
+                jr      z,bas_operation_found
+                dec     a
+                ld      b,4
+                jr      z,bas_operation_add
+                sub     BAS_AND - BAS_PSET - 1
+                cp      3
+                jp      nc,bas_syntax
+                inc     a
+                ld      b,a
+bas_operation_add:
+                ld      a,b
+bas_operation_found:
+                or      c
+bas_operation_end:
+                push    af
+                call    bas_next
+                pop     af
+                ret
+bas_operation_tan:
+                push    bc
+                call    bas_next
+                pop     bc
+                cp      BAS_TAN
+                jr      nz,bas_operation_syntax
+bas_operation_letter:
+                push    bc
+                call    bas_next
+                pop     bc
+                cp      b
+                ld      a,c
+                jr      z,bas_operation_end
+bas_operation_syntax:
+                jp      bas_syntax

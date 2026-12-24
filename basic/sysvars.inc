@@ -1118,7 +1118,7 @@ GFX_DSUB        equ     $F703           ; $F703: the resolved values, 2 slots (M
 GFX_DSUBLEN     equ     $F6E8           ; $F6E8: slot 0's string length (X only) (1)
 GFX_DREQ        equ     $F6E9           ; $F6E9: tenant->resident: 0 = done, 1 = resolve an
                                         ; int, 2 = resolve a string (1)
-GFX_DRESUME     equ     $F6A5           ; $F6A5: resident->tenant: 1 = resuming (1)
+GFX_DRESUME     equ     $F6A5           ; $F6A5: resident->tenant: 2 = resuming (1); not 1: that is SUBFLG's for PTRGET
 GFX_DVAL        equ     $FB3C           ; $FB3C: MCLPTR, published: the string DRAW parses; or the resolved int16 (2)
 GFX_DVLEN       equ     $FB3B           ; $FB3B: MCLLEN, published: that string's length (1)
 GFX_DEXP        equ     BUFTX           ; $F567: NUL-terminated copy of the text between

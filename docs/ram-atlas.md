@@ -527,7 +527,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F3E8-$F3E8` | 1 | B:M | I:M H:M D:M B:M | I:M H:M B:M | I:M H:M D:M B:M | I:M H:M B:M | B:M | H:M D:M B:M | H:M B:M |  |
 | `$F3E9-$F3E9` | 1 |   |   |   |   |   |   |   |   | FORCLR |
 | `$F3EA-$F3EB` | 2 |   |   |   |   |   | b:R | b:R | b:R | BAKCLR, BDRCLR |
-| `$F3EC-$F3F1` | 6 |   |   |   |   |   |   |   |   | GFX_SN, GFX_SC |
+| `$F3EC-$F3F1` | 6 |   |   |   |   |   |   |   |   | GFX_SN, GFX_SDESC, GFX_SC |
 | `$F3F2-$F3F2` | 1 |   |   |   |   |   |   | B:M |   | ATRBYT |
 | `$F3F3-$F3F5` | 3 |   |   |   |   |   |   |   |   | QUEUES, GFX_CPHASE |
 | `$F3F6-$F3F6` | 1 | B:M | I:M H:M D:M B:M | I:M H:M B:M | I:M H:M D:M B:M | I:M H:M B:M | B:M | I:M H:M D:M B:M | I:M H:MD B:M | SCNCNT, BD_SCNCNT |
@@ -537,7 +537,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F410-$F413` | 4 |   |   |   |   |   |   |   |   |  |
 | `$F414-$F415` | 2 |   |   |   |   |   |   | B:M |   | ERRFLG, LPTPOS |
 | `$F416-$F416` | 1 |   | B:M | B:M | B:M | B:M |   | B:M | B:M | PRTFLG |
-| `$F417-$F41B` | 5 |   |   |   |   |   |   |   |   | NTMSXP, GFX_G8N |
+| `$F417-$F41B` | 5 |   |   |   |   |   |   |   |   | NTMSXP, GFX_G8N, GFX_VLEN |
 | `$F41C-$F41D` | 2 |   | B:MD | B:MD | B:MD | B:MD |   | B:MD | B:MD | CURLIN |
 | `$F41E-$F41E` | 1 |   |   |   |   |   |   | B:M |   | KBFMIN |
 | `$F41F-$F43C` | 30 |   | B:M | B:M | B:M | B:M |   | B:S | B:S | TOKBUF |

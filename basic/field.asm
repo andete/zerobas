@@ -417,6 +417,9 @@ newstt_line:
 ; Not a name: Syntax error. A disk ROM's FIELD and LSET / RSET write a descriptor through DE.
 ; Placed in the pad in front of the $73AC pin, behind ex_rset's `jp`.
 zb_ptrget:
+                ld      a,(SUBFLG)
+                dec     a
+                jp      z,ptrget_array
                 call    req_letter
                 call    tgt_parse           ; BC = the key, (TGT_ADDR) = an element's address or 0
                 push    hl                  ; [past the reference]

@@ -146,6 +146,29 @@ vfc_zlp:        ld      (hl),a
 ; PTRGET ($5EA4), MS-BASIC's "find a variable" (MSX2 Technical Handbook, App. 2), for code outside BASIC: HL =
 ; the variable's name. Body: zb_ptrget (basic/field.asm).
     IF BASICINT_PINS
+; With SUBFLG = 1: the whole array of that name, no brackets read. BC = its number of dimensions (a word for each and the
+; values follow), DE = the bytes from there on; no such array: Illegal function call. Measured on nine machines
+; (evidence/mainentry_probe.out).
+ptrget_array:
+                ld      (SUBFLG),a          ; 0
+                call    req_letter
+                call    var_name_key
+                push    hl
+                ld      a,(VARTYPE)
+                ld      (FACTYP),a
+                call    ary_find
+                jp      nc,ev_f_ifc
+                inc     hl
+                inc     hl
+                inc     hl
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)
+                inc     hl
+                ld      b,h
+                ld      c,l
+                pop     hl
+                ret
                 ds      $5EA4 - $, $00
 ptrget_ent:     jp      zb_ptrget           ; fixed address $5EA4
     ENDIF

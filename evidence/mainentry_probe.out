@@ -373,3 +373,80 @@ $57AB coordinate @(10,20), $57AB refuses it
    Panasonic_FS-A1WSX     refused           
    Panasonic_FS-A1ST      refused           
    Panasonic_FS-A1GT      refused           
+
+$5EA4 whole array QQ% at the end
+   Philips_VG_8020        as expected       AF 0042 BC 801F DE 000F HL D0C3 VALTYP 02 DAC 0000000000000000 ARYTAB and STREND 800E 802E
+   National_CF-3300       as expected       AF 0042 BC 801F DE 000F HL D0C3 VALTYP 02 DAC 0000000000000000 ARYTAB and STREND 800E 802E
+   Philips_NMS_8250       as expected       AF 0042 BC 801F DE 000F HL D0C3 VALTYP 02 DAC 0000000000000000 ARYTAB and STREND 800E 802E
+   Sony_HB-F1XD           as expected       AF 0042 BC 801F DE 000F HL D0C3 VALTYP 02 DAC 0000000000000000 ARYTAB and STREND 800E 802E
+   Sony_HB-F900           as expected       AF 0042 BC 801F DE 000F HL D0C3 VALTYP 02 DAC 0000000000000000 ARYTAB and STREND 800E 802E
+   Panasonic_FS-A1WX      as expected       AF 0042 BC 801F DE 000F HL D0C3 VALTYP 02 DAC 0000000000000000 ARYTAB and STREND 800E 802E
+   Panasonic_FS-A1WSX     as expected       AF 0042 BC 801F DE 000F HL D0C3 VALTYP 02 DAC 0000000000000000 ARYTAB and STREND 800E 802E
+   Panasonic_FS-A1ST      as expected       AF 0042 BC 801F DE 000F HL D0C3 VALTYP 02 DAC 0000000000000000 ARYTAB and STREND 800E 802E
+   Panasonic_FS-A1GT      as expected       AF 0042 BC 801F DE 000F HL D0C3 VALTYP 02 DAC 0000000000000000 ARYTAB and STREND 800E 802E
+
+$5EA4 whole array QQ% TO
+   Philips_VG_8020        as expected       AF 0042 BC 801F DE 000F HL D0C3 VALTYP 02 DAC 0000000000000000 ARYTAB and STREND 800E 802E
+   National_CF-3300       as expected       AF 0042 BC 801F DE 000F HL D0C3 VALTYP 02 DAC 0000000000000000 ARYTAB and STREND 800E 802E
+   Philips_NMS_8250       as expected       AF 0042 BC 801F DE 000F HL D0C3 VALTYP 02 DAC 0000000000000000 ARYTAB and STREND 800E 802E
+   Sony_HB-F1XD           as expected       AF 0042 BC 801F DE 000F HL D0C3 VALTYP 02 DAC 0000000000000000 ARYTAB and STREND 800E 802E
+   Sony_HB-F900           as expected       AF 0042 BC 801F DE 000F HL D0C3 VALTYP 02 DAC 0000000000000000 ARYTAB and STREND 800E 802E
+   Panasonic_FS-A1WX      as expected       AF 0042 BC 801F DE 000F HL D0C3 VALTYP 02 DAC 0000000000000000 ARYTAB and STREND 800E 802E
+   Panasonic_FS-A1WSX     as expected       AF 0042 BC 801F DE 000F HL D0C3 VALTYP 02 DAC 0000000000000000 ARYTAB and STREND 800E 802E
+   Panasonic_FS-A1ST      as expected       AF 0042 BC 801F DE 000F HL D0C3 VALTYP 02 DAC 0000000000000000 ARYTAB and STREND 800E 802E
+   Panasonic_FS-A1GT      as expected       AF 0042 BC 801F DE 000F HL D0C3 VALTYP 02 DAC 0000000000000000 ARYTAB and STREND 800E 802E
+
+$5EA4 whole array QQ%(2)
+   Philips_VG_8020        as expected       AF 0042 BC 801F DE 000F HL D0C3 VALTYP 02 DAC 0000000000000000 ARYTAB and STREND 800E 802E
+   National_CF-3300       as expected       AF 0042 BC 801F DE 000F HL D0C3 VALTYP 02 DAC 0000000000000000 ARYTAB and STREND 800E 802E
+   Philips_NMS_8250       as expected       AF 0042 BC 801F DE 000F HL D0C3 VALTYP 02 DAC 0000000000000000 ARYTAB and STREND 800E 802E
+   Sony_HB-F1XD           as expected       AF 0042 BC 801F DE 000F HL D0C3 VALTYP 02 DAC 0000000000000000 ARYTAB and STREND 800E 802E
+   Sony_HB-F900           as expected       AF 0042 BC 801F DE 000F HL D0C3 VALTYP 02 DAC 0000000000000000 ARYTAB and STREND 800E 802E
+   Panasonic_FS-A1WX      as expected       AF 0042 BC 801F DE 000F HL D0C3 VALTYP 02 DAC 0000000000000000 ARYTAB and STREND 800E 802E
+   Panasonic_FS-A1WSX     as expected       AF 0042 BC 801F DE 000F HL D0C3 VALTYP 02 DAC 0000000000000000 ARYTAB and STREND 800E 802E
+   Panasonic_FS-A1ST      as expected       AF 0042 BC 801F DE 000F HL D0C3 VALTYP 02 DAC 0000000000000000 ARYTAB and STREND 800E 802E
+   Panasonic_FS-A1GT      as expected       AF 0042 BC 801F DE 000F HL D0C3 VALTYP 02 DAC 0000000000000000 ARYTAB and STREND 800E 802E
+
+$5EA4 whole array F%
+   Philips_VG_8020        as expected       AF 0042 BC 8013 DE 0007 HL D0C2 VALTYP 02 DAC 0000000000000000 ARYTAB and STREND 800E 802E
+   National_CF-3300       as expected       AF 0042 BC 8013 DE 0007 HL D0C2 VALTYP 02 DAC 0000000000000000 ARYTAB and STREND 800E 802E
+   Philips_NMS_8250       as expected       AF 0042 BC 8013 DE 0007 HL D0C2 VALTYP 02 DAC 0000000000000000 ARYTAB and STREND 800E 802E
+   Sony_HB-F1XD           as expected       AF 0042 BC 8013 DE 0007 HL D0C2 VALTYP 02 DAC 0000000000000000 ARYTAB and STREND 800E 802E
+   Sony_HB-F900           as expected       AF 0042 BC 8013 DE 0007 HL D0C2 VALTYP 02 DAC 0000000000000000 ARYTAB and STREND 800E 802E
+   Panasonic_FS-A1WX      as expected       AF 0042 BC 8013 DE 0007 HL D0C2 VALTYP 02 DAC 0000000000000000 ARYTAB and STREND 800E 802E
+   Panasonic_FS-A1WSX     as expected       AF 0042 BC 8013 DE 0007 HL D0C2 VALTYP 02 DAC 0000000000000000 ARYTAB and STREND 800E 802E
+   Panasonic_FS-A1ST      as expected       AF 0042 BC 8013 DE 0007 HL D0C2 VALTYP 02 DAC 0000000000000000 ARYTAB and STREND 800E 802E
+   Panasonic_FS-A1GT      as expected       AF 0042 BC 8013 DE 0007 HL D0C2 VALTYP 02 DAC 0000000000000000 ARYTAB and STREND 800E 802E
+
+$5EA4 whole array ZZ%, which is not there
+   Philips_VG_8020        refused           
+   National_CF-3300       refused           
+   Philips_NMS_8250       refused           
+   Sony_HB-F1XD           refused           
+   Sony_HB-F900           refused           
+   Panasonic_FS-A1WX      refused           
+   Panasonic_FS-A1WSX     refused           
+   Panasonic_FS-A1ST      refused           
+   Panasonic_FS-A1GT      refused           
+
+$5EA4 whole array QQ$, which is not there
+   Philips_VG_8020        refused           
+   National_CF-3300       refused           
+   Philips_NMS_8250       refused           
+   Sony_HB-F1XD           refused           
+   Sony_HB-F900           refused           
+   Panasonic_FS-A1WX      refused           
+   Panasonic_FS-A1WSX     refused           
+   Panasonic_FS-A1ST      refused           
+   Panasonic_FS-A1GT      refused           
+
+$5EA4 whole array a number
+   Philips_VG_8020        refused           
+   National_CF-3300       refused           
+   Philips_NMS_8250       refused           
+   Sony_HB-F1XD           refused           
+   Sony_HB-F900           refused           
+   Panasonic_FS-A1WX      refused           
+   Panasonic_FS-A1WSX     refused           
+   Panasonic_FS-A1ST      refused           
+   Panasonic_FS-A1GT      refused           

@@ -26,8 +26,8 @@ address); **with a BASIC**: only a build with a BASIC has it (zerobas's MSX2 tes
 build only). Sub-ROM: 88 addresses, all MSX2 (none added by the MSX2+) — 67 BIOS calls, 20 BASIC
 statement internals and 1 reserved entry. Of the 67 calls, 43 are in the handbook (36 in App. 1, 7 in
 App. 3) and 24 only in MAP. C-BIOS: 52 implemented, 10 stub, 5 missing (DELLNO,
-INSLNO, PUTVRM, KYKLOK, PUTCHR); of the 20 BASIC internals 12 are there in a build with a BASIC; the
-other 8 and RESVI are missing too. Turbo R entries
+INSLNO, PUTVRM, KYKLOK, PUTCHR); of the 20 BASIC internals 13 are there in a build with a BASIC; the
+other 7 and RESVI are missing too. Turbo R entries
 (CHGCPU, GETCPU, PCMPLY, PCMREC): out of scope.
 
 | address | name | ROM | standard | C-BIOS | listed in | page | note |
@@ -121,7 +121,7 @@ other 8 and RESVI are missing too. Turbo R entries
 | $0181 | PROMPT | sub | MSX2 | implemented | TH App. 1 | [sub/PROMPT.md](sub/PROMPT.md) |  |
 | $0185 | SDFSCR | sub | MSX2 | implemented | MAP only | [sub/SDFSCR.md](sub/SDFSCR.md) |  |
 | $0189 | SETSCR | sub | MSX2 | implemented | MAP only | [sub/SETSCR.md](sub/SETSCR.md) |  |
-| $018D | SCOPY | sub | MSX2 | missing | MAP only | — BASIC statement internal, not a BIOS call | HL = BASIC text pointer |
+| $018D | SCOPY | sub | MSX2 | with a BASIC | MAP only | — BASIC statement internal, not a BIOS call | HL = BASIC text pointer |
 | $0191 | BLTVV | sub | MSX2 | implemented | TH App. 3 | [sub/BLTVV.md](sub/BLTVV.md) |  |
 | $0195 | BLTVM | sub | MSX2 | implemented | TH App. 3 | [sub/BLTVM.md](sub/BLTVM.md) |  |
 | $0199 | BLTMV | sub | MSX2 | implemented | TH App. 3 | [sub/BLTMV.md](sub/BLTMV.md) |  |

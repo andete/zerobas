@@ -345,7 +345,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$F69B` |  | `disk` | `FRETOP` | the string heap's low boundary -- the work area ends below it |  |
 | `$F69D` | 1 B | `basic` | `BL_STAT` | 1 B: tenant -> main (the reference's TEMP3). 0 = loaded, 1 = `load |  |
 | `$F69F` | 2 B | `basic` | `BL_OFS` | 2 B: main -> tenant, BLOAD's offset (0 = none) -- the reference's TEMP8 |  |
-| `$F6A5` | 1 B | `basic` | `GFX_DRESUME` | $F6A5: resident->tenant: 1 = resuming (1) |  |
+| `$F6A5` |  | `basic` | `GFX_DRESUME` | $F6A5: resident->tenant: 2 = resuming (1); not 1: that is SUBFLG's for PTRGET |  |
 | `$F6A6` | 1 B | `basic` | `FCH_RDMODE` | current read: 0=INPUT# (stop at ','/CR), 1=LINE (1) |  |
 | `$F6A7` | 2 B | `basic` | `BL_PTR` | 2 B: main -> tenant, the token cursor after BLOAD (the reference's TEMP) |  |
 | `$F6AA` | 1 B | `basic` | `AUTFLG` | the standard AUTO-mode flag: with it set INLIN reads the line from column 1 ; AUTO: the character shown behind the number (1) |  |

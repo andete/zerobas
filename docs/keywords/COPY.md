@@ -57,6 +57,44 @@ the wildcards `?` and `*`; so may the destination.
 - **Without a disk system** (a diskless MSX such as the VG-8020) `COPY` is
   `Illegal function call` (error 5).
 
+## On MSX2 and up
+
+`COPY` also copies pictures there, in `SCREEN 5` to `8`, between the screen, an array and a disk file:
+
+```
+COPY (x,y)-(x,y)[,page] TO (x,y)[,[page][,operation]]
+COPY (x,y)-(x,y)[,page] TO <array or file name>
+COPY <array or file name>[,direction] TO (x,y)[,[page][,operation]]
+COPY <array> TO <file name>
+COPY <file name> TO <array>
+```
+
+- **The rectangle** goes from the first corner to the second, and is drawn in that order: `COPY(9,9)-(0,0) TO (20,20)` puts dot (9,9) at (20,20)
+  and works up and to the left. A corner outside the screen becomes the nearest dot on it. `STEP` works in the second corner only.
+- **The page** is the active one when left out: 0 to 3, or 0 and 1 in `SCREEN 7` and `8`.
+- **The operation** is `PSET` (when left out), `PRESET`, `AND`, `OR` or `XOR`; with a `T` in front (`TPSET`) dots of colour 0 are left out.
+- **The direction**, 0 to 3, is for a picture that comes from an array or a file: 1 mirrors it left to right, 2 upside down, 3 both.
+- **An array** is named without brackets (`COPY(0,0)-(9,9) TO A%`). It gets the width, the height, and then the dots, two to a byte in `SCREEN 5` and
+  `7`, four in `SCREEN 6`, one in `SCREEN 8`. It has to be at least a byte larger than that. A file holds the same bytes, and between an array
+  and a file every byte is copied as it is, picture or not.
+- **`COPY` from screen to screen does not wait** until the VDP is done.
+
+| situation | error |
+|---|---|
+| a picture to or from the screen in `SCREEN 0` to `4` | 5 `Illegal function call` |
+| a page, direction or operation that is not there | 5, 5 and 2 |
+| the array is too small, or not there | 5 `Illegal function call` |
+| an array to an array, or a direction without the screen behind `TO` | 2 `Syntax error` |
+| what comes from an array or a file is not a picture | 5 `Illegal function call` |
+| the file ends before the picture does | 55 `Input past end` |
+| the file is not there | 53 `File not found` |
+
+Measured line by line on the NMS 8250, the FS-A1WSX and the FS-A1GT, 397 lines; zerobas's MSX2 test machine gives the same answers
+([`copystmt2_probe.py`](../../evidence/copystmt2_probe.py), [`copystmt2_probe.out`](../../evidence/copystmt2_probe.out),
+[`copydisk2_probe.py`](../../evidence/copydisk2_probe.py), [`copydisk2_probe.out`](../../evidence/copydisk2_probe.out);
+`make copystmt2-acceptance`). The statement runs in the sub-ROM there ([basic_sub.asm](../../cbios/src/basic_sub.asm)), which hands
+a file to a file back to the disk ROM. The rest of this page is about that form, the only one on MSX1.
+
 ### Errors
 
 | situation | error |

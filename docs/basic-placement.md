@@ -102,6 +102,7 @@ Measured on the NMS 8250, FS-A1WSX and FS-A1GT, 33 statements each ([probe](../e
   All three leave the result in `DAC` and `VALTYP`.
 - Main offers every `GET` to `$01B1`. The sub-ROM comes back with the carry flag set, and `HL` as it was, when it is not `DATE` or `TIME`; main then goes on
   with the file's `GET`.
+- Main offers every `COPY` to `$018D` in the same way: the carry flag set means a file to a file, and main calls the disk ROM's hook.
 - `WIDTH` is the exception: main has worked out the argument, and the sub-ROM gets it in `A`.
 - The sub-ROM works out arguments by calling main's own routines: `IX` is `$521C` (a byte) after `COLOR`, `SCREEN`, `VDP` and `VPOKE`, `$520F` (an integer) after
   `BASE`. A refused value goes to main's `$475A`, so the error is raised in main, with main in page 0.
@@ -126,7 +127,7 @@ same on all of them. They belong to MS-BASIC, not to one ROM, and ours has them 
 | `$3236` | the word in `HL`, without a sign, becomes the function's value, a single | `BASE()` | nine machines | not yet: the same |
 | `$3058` | lets a string pass, refuses anything else | `GET TIME A` | nine machines (a string passing) | when `GET TIME` comes |
 | `$67D0` | the string's length and address, or Type mismatch | `SET DATE 1`, `SET TITLE` | the three MSX2 and up | yes |
-| `$5EA4` | the variable at `HL` | `COPY A` | the three MSX2 and up | yes |
+| `$5EA4` | the variable at `HL`; with `SUBFLG` (`$F6A5`) = 1 the whole array of that name: `BC` = its number of dimensions, `DE` = the bytes from there on | `COPY A` | the variable: the three MSX2 and up; the array: nine machines | yes |
 | `$4055` | Syntax error | `SET`, `SET FOO` | the three MSX2 and up | not at that place: the sub-ROM raises error 2 through `$406F` |
 | `$6627` | room for a string | `GET DATE A$` | the three MSX2 and up | yes |
 
@@ -146,6 +147,7 @@ Done so far, in `cbios/src/basic_sub.asm`, assembled only into a build with BASI
 | `VDP()`, `BASE()`, both ways, `VPOKE` and `VPEEK` with everything MSX2 BASIC adds | `$0161` to `$0175` | about 430 | `vdpstmt2-acceptance`: 339 lines, the same three |
 | `SET` with ten words behind it, `GET DATE` and `GET TIME` | `$0179`, `$01B1` | 1,091 | `setstmt2-acceptance`: 335 lines, those three and the HB-F900 |
 | `PUT SPRITE` in SCREEN 4 and up, `COLOR SPRITE`, `COLOR SPRITE$` | `$0151`, `$0155` | 284 | `sprstmt2-acceptance`: 244 lines, the first three |
+| `COPY` between the screen, arrays and files | `$018D` | 627 | `copystmt2-acceptance`: 397 lines, the first three |
 
 `SCREEN 9` to `12` and `VDP(26)` to `VDP(28)` belong to the MSX2+ and wait for its machine. The MSX1 build keeps its own three statements and has none of this.
 

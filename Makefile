@@ -2824,6 +2824,12 @@ setstmt2-acceptance: machines
 sprstmt2-acceptance: machines
 	python3 -u evidence/sprstmt2_probe.py --check zerobas_MSX2_EU
 
+# --- copystmt2-acceptance: COPY of the MSX2 test machine between the screen, arrays and disk files: the error, every changed byte of
+# video memory or the array's words after 397 lines, as the NMS 8250, FS-A1WSX and FS-A1GT answer -------
+copystmt2-acceptance: machines disk/empty720.dsk
+	python3 -u evidence/copystmt2_probe.py --check zerobas_MSX2_EU
+	python3 -u evidence/copydisk2_probe.py --check zerobas_MSX2_EU_DISK
+
 # --- frames-acceptance: SAVSTK is the newest FOR or GOSUB frame, and the frames are the references': their token, the
 # trap's entry, the line and the place in the text, a zero word at the end -------
 frames-acceptance: machines

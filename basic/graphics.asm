@@ -408,7 +408,7 @@ cp_req_attr:
                 call    gfx_attr_fg
 cp_store:                                   ; one store for all the requests
                 ld      (GFX_DPTR),hl       ; the advanced cursor
-                ld      a,1
+                ld      a,2
                 ld      (GFX_DRESUME),a
                 jr      cp_loop
 cp_done:
@@ -562,7 +562,7 @@ gdw_want_int:
                 call    gfx_eval_int16      ; DE = the coerced int16 (ERR 6 if > int16)
                 ld      (GFX_DVAL),de
 gdw_resume:
-                ld      a,1
+                ld      a,2
                 ld      (GFX_DRESUME),a
                 jr      gdw_call
 gdw_finish:
