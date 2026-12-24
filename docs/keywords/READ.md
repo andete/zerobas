@@ -141,7 +141,9 @@ interpreter and runs over the reference's cases: “a READ at the prompt starts 
 
 ## Differences from the reference
 
-No known difference in behaviour.
+- After a bad item the DATA line is the current line: a later error, `STOP` or `RETURN` in the READ's own line names the
+  DATA line, on both machines ([data_error_line.out](../../evidence/data_error_line.out)). One case differs: a plain
+  `RESUME` to a READ that is the first statement of its line. The VG-8020 names that line again, zerobas the DATA line.
 
 The rung not yet proven is **RAM usage**.
 

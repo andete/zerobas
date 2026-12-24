@@ -347,16 +347,27 @@ rp_ran:                                     ; (NEWSTT $4601 goes on here too: ba
                 ; On the line's end byte the next line is right behind it. MS-BASIC goes on from there too:
                 ; a program goes on when machine code it called has written over the line's link (make
                 ; realdisk-acceptance, `over`). REM, ' and a skipped ELSE stop before the end byte and take
-                ; the link.
+                ; the link. After a bad DATA item CURLINE is the DATA line (exr_syn), so the link has to lead
+                ; past the text: if not, go on from link to link, from the program's start if need be.
                 ld      a,(hl)
                 or      a
                 inc     hl
                 jr      z,go_line
+                ex      de,hl               ; DE = in the line's text
                 ld      hl,(CURLINE)
+                rst     $20
+                jr      c,rp_link
+                ld      hl,(TXTTAB)
+rp_link:
                 ld      a,(hl)
                 inc     hl
                 ld      h,(hl)
                 ld      l,a
+                rst     $20
+                jr      nc,go_line
+                ld      a,h                 ; a typed line's link is in ROM, below its text
+                sub     dir_line >> 8
+                jr      nz,rp_link
                 jr      go_line
 
 ; --- end_line_end: ENDFLAG := 1, and the line is over -----------------------
@@ -562,8 +573,8 @@ print_in_lineno:
                 jp      nz,print_crlf
                 call    cur_lineno          ; HL = line number
 print_in_hl:                                ; " in <HL>" + CRLF; the error abort names
-                push    hl                  ; ERRLIN, which a bad DATA item sets to the
-                ld      hl,in_msg           ; DATA line
+                push    hl                  ; ERRLIN
+                ld      hl,in_msg
                 call    print_string        ; " in "
                 pop     hl
                 call    ln_div_entry
@@ -1298,12 +1309,13 @@ exr_nan:
                 cp      6                   ; Overflow (`1E99`) is raised as it is
                 jp      z,raise_error
 exr_syn:
-                ld      de,(DATLIN)         ; `12X`, `"5"`, `HELLO`: a Syntax error in the DATA line
-                ld      (ERRLIN),de
-                ld      (DOT),de
+                ld      bc,(DATLIN)         ; `12X`, `"5"`, `HELLO`: a Syntax error in the DATA line. It is
+                call    find_line_bc        ; the current line from here on, also for what runs behind the
+                ld      (CURLINE),hl        ; READ after RESUME NEXT, as on the VG-8020
+                xor     a                   ; (evidence/data_error_line.out)
+                ld      (DIRECTF),a
                 ld      a,2
-                call    set_errflg
-                jp      rerr_msg
+                jp      raise_error
 exr_bad:                                    ; no `pop` -- raise_error resets SP
                 ld      a,$CA               ; "out of data" landmark
                 ld      (ERRMARK),a

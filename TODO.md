@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (151)
+## Open (152)
 
 ### TIER 1 (12)
 
@@ -55,7 +55,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **There is no single RAM map, and that makes every RAM question expensive** -> [X-THERE-IS-NO-SINGLE-RAM-MAP](todo/open/X-THERE-IS-NO-SINGLE-RAM-MAP.md) <!-- item:open/X-THERE-IS-NO-SINGLE-RAM-MAP -->
 - [ ] **Tokenised LOAD costs more per byte than the reference, and that is not the interpretation gap** -> [X-TOKENISED-LOAD-IS-5-8-THE](todo/open/X-TOKENISED-LOAD-IS-5-8-THE.md) <!-- item:open/X-TOKENISED-LOAD-IS-5-8-THE -->
 
-### TIER 6 (71)
+### TIER 6 (72)
 
 - [ ] **D-PLAYERRNEXT — After a PLAY that failed in its second voice, the VG-8020's next PLAY fails too** -> [D-PLAYERRNEXT](todo/open/D-PLAYERRNEXT.md) <!-- item:open/D-PLAYERRNEXT -->
 - [ ] **D-PAINTCOL255 — PAINT fills a pocket at column 255 that the VG-8020 leaves** -> [D-PAINTCOL255](todo/open/D-PAINTCOL255.md) <!-- item:open/D-PAINTCOL255 -->
@@ -106,6 +106,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-INIREGS — INIGRP / INIMLT return other DE and HL on zerobas** -> [D-INIREGS](todo/open/D-INIREGS.md) <!-- item:open/D-INIREGS -->
 - [ ] **D-TAPECORPUSNOISE — Tape corpus per-title difference counts swing with timing, not only correctness** -> [D-TAPECORPUSNOISE](todo/open/D-TAPECORPUSNOISE.md) <!-- item:open/D-TAPECORPUSNOISE -->
 - [ ] **D-CHRGTRTOK — CHRGTR treats numeric tokens $0B-$1F as plain characters; the VG-8020's decodes them** -> [D-CHRGTRTOK](todo/open/D-CHRGTRTOK.md) <!-- item:open/D-CHRGTRTOK -->
+- [ ] **D-DATARESUME — After a bad DATA item, RESUME to a READ that starts its line keeps the DATA line's number** -> [D-DATARESUME](todo/open/D-DATARESUME.md) <!-- item:open/D-DATARESUME -->
 - [ ] **D-TEXTAF — The text calls' A / F on return differ from the VG-8020's** -> [D-TEXTAF](todo/open/D-TEXTAF.md) <!-- item:open/D-TEXTAF -->
 - [ ] **D-SLACK — A new file's never-written records hold different garbage** -> [D-SLACK](todo/open/D-SLACK.md) <!-- item:open/D-SLACK -->
 - [ ] **PLAY zeroes the other voices' amplitudes on the VG-8020, not here** -> [X-A-PLAY-ZEROES-THE-OTHER-VOICES](todo/open/X-A-PLAY-ZEROES-THE-OTHER-VOICES.md) <!-- item:open/X-A-PLAY-ZEROES-THE-OTHER-VOICES -->

@@ -1,0 +1,38 @@
+# command: python3 evidence/data_error_line.py Philips_VG_8020 zerobas_MSX1_EU
+== error behind it => 2  95  5  95  6  95  7  30
+<< RESUME => 2  95  7  5  25  7  30  ||  2  95  7  5  95  7  30
+== RESUME, READ inside the line => 1  2  95  7  5  95  7  30
+== RESUME line => 2  95  7  30
+== STOP => 2  95 / Break in 95
+== STOP, CONT => 2  95 / Break in 95 / CONT / 5  95  7  30
+== GOSUB => 2  95  8  60  5  95  7  30
+== FOR => 2  95  5  95  5  95  6  95  7  30
+== FOR, NEXT elsewhere => 2  95  5  95  5  95  7  30
+== GOTO on => 2  95  8  60
+== GOTO past the DATA => 2  95  9  99
+== GOTO back => 2  95  4  12
+== DATA first, GOTO between => 2  5  4  12
+== DATA first, GOTO on => 2  5  8  60
+== DATA first, GOTO itself => 4  12  0  12 / RESUME without error in 90
+== DATA first, GOSUB => 2  5  8  60  5  5  7  30
+== GOTO a missing line => 2  95  8  95  7  30
+== IF ELSE => 2  95  5  95  7  30
+== good READ behind it => 2  95  5  95  7  30
+== TRON => 2  95  1 [30] 7  30
+== LIST . => 2  95 / LIST. / 95 DATA QQ
+== LIST . after the next error => 2  95  5  95 / LIST. / 95 DATA QQ
+== typed READ => READ A:PRINT 1 / Syntax error in 95
+== typed READ, CONT => READ A:PRINT 1 / Syntax error in 95 / CONT
+== typed READ, trapped => READ A:ERROR 5:PRINT 1 / 2  95  5  95  1
+== REM behind it => 2  95  7  30
+== ' behind it => 2  95  7  30
+== a skipped ELSE => 2  95  1  7  30
+== DATA first, a skipped ELSE => 4  12  2  5  1  7  30
+== DATA first, REM => 4  12  2  5  7  30
+== DATA in the line itself => 2  20  1  7  30
+== last line, REM => 2  95
+== no handler => Syntax error in 95 / CONT / Syntax error in 95
+== second error in the handler => 2  95 / Subscript out of range in 90
+== string READ => 2  95  5  95
+== last line => 2  95  0  95 / RESUME without error in 90
+1 differ of 36

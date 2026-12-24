@@ -28,6 +28,12 @@ statement began. After RESUME NEXT, D is the next item from there:
   posrestore after RESTORE 210:READ A and a READ B,C that runs out: the second item of 210
   posptr     DATPTR's distance from the program's start, and DATLIN, after READ A,B
 
+After a refused item the DATA line stays the current line for what runs behind the READ (more cases:
+evidence/data_error_line.out):
+  curerr, curstop, curgosub, curfor  a later error, STOP, RETURN and NEXT in the READ's line
+  currem, curelse, curfirst          REM and a skipped ELSE go on with the line behind the READ's
+  curdirect                          READ typed at the prompt, with a handler
+
 Prints `ROW <name> VG=[...] ZB=[...] <SAME|DIVERGES>`; exit 0 all agree, 1 a
 divergence, 2 the VG-8020 gave no reading.
 Clean-room: typed BASIC in, the text screen out. VG-8020 vs zerobas NODISK.
@@ -42,6 +48,11 @@ def _pos(first, failing, *data):
     return ["NEW", "10 ON ERROR GOTO 90", "20 " + first, "25 " + failing, '30 READ D:PRINT "D=";D:END',
             "90 IF ERL=30 THEN PRINT ERR:END", "95 RESUME NEXT",
             *(f"{200 + 10 * i} DATA {d}" for i, d in enumerate(data)), "RUN"]
+
+
+def _cur(behind, *more, data=95):
+    return ["NEW", "10 ON ERROR GOTO 90", "20 READ A:" + behind, "30 ERROR 7:END", *more,
+            "90 PRINT ERR;ERL;:RESUME NEXT", f"{data} DATA QQ", "99 ERROR 9:END", "RUN"]
 
 
 CASES = {
@@ -72,6 +83,15 @@ CASES = {
     "posrestore": _pos("RESTORE 210:READ A", "READ B,C", "5", "6,7"),
     "posptr": ["NEW", "20 READ A,B", "30 PRINT PEEK(&HF6C8)+256*PEEK(&HF6C9)-PEEK(&HF676)-256*PEEK(&HF677);"
                "PEEK(&HF6A3)+256*PEEK(&HF6A4)", "40 DATA 5", "50 DATA 6,7", "RUN"],
+    "curerr": _cur("ERROR 5"),
+    "curstop": _cur("STOP") + ["CONT"],
+    "curgosub": _cur("GOSUB 60:ERROR 5", "60 ERROR 8:RETURN"),
+    "curfor": _cur("FOR I=1 TO 2:ERROR 5:NEXT:ERROR 6"),
+    "currem": _cur("REM X"),
+    "curelse": _cur("IF 1 THEN PRINT 1; ELSE PRINT 2;"),
+    "curfirst": _cur("IF 1 THEN PRINT 1; ELSE PRINT 2;", "12 ERROR 4", data=5),
+    "curdirect": ["NEW", "10 ON ERROR GOTO 90", "20 END", "90 PRINT ERR;ERL;:RESUME NEXT", "95 DATA QQ", "RUN",
+                  "READ A:ERROR 5:PRINT 1"],
 }
 
 
