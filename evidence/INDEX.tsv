@@ -3217,8 +3217,8 @@ evidence/fieldram_probe.py	315da996556b				n/a
 evidence/fieldram_run.out	315da996556b				unknown	
 evidence/fieldram_run_after.out	31b05c913df9				unknown	
 evidence/fieldwrite_probe.py	67ad99b953ba				n/a	
-evidence/filecells_probe.out		evidence/filecells_probe.py	National_CF-3300 Philips_NMS_8250 zerobas_MSX1_EU_DISK		stated	file
-evidence/filecells_probe.py					n/a	
+evidence/filecells_probe.out	b3571459c269	evidence/filecells_probe.py	National_CF-3300 Philips_NMS_8250 zerobas_MSX1_EU_DISK		stated	file
+evidence/filecells_probe.py	b3571459c269				n/a	
 evidence/filedrow_clrtrapstk.out	f82530a3fe66				unknown	
 evidence/filedrow_ramfree.out	014b12d807c6				unknown	
 evidence/filedrow_slice1.out	06f571a97999				unknown	
