@@ -12,7 +12,7 @@
 
 zb_frcsng equ 02FB2H
 pu_deref_body equ 02C2AH
-subrom_call equ 03C76H
+subrom_call equ 03C6CH
 ZB_HOST equ 0FD09H   ; (2 B) ZB_HOST_SIG while zerobas BASIC hosts the disk ROM: slot 0's own SLTWRK
 ZB_HOST_SIG equ 0425AH   ; NOT-A-CELL: "ZB", little-endian
 ENDFLAG equ 0F6FFH   ; 1 = END/STOP reached, stop the run (1 B)

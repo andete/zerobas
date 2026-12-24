@@ -111,30 +111,42 @@ class G:
             l=10+10*i; L.append(f"{l} "+":".join(s.stm(l) for _ in range(s.r.randint(1,2))))
         L+=["700 POKE&HE001,9:GOTO700","800 PRINT\"E\"ERR;ERL;:RESUME NEXT",f"900 {s.let()}:RETURN",f"910 DATA {s.lit()},{s.c('X Y',chr(34)+'a,b'+chr(34),'12A','')},{s.lit()}, Q "]
         return L
-def run(a):
-    i,m=a; f=f"{t}/o{i}_{m}"; o='set save_settings_on_exit false; set renderer none; set sound_driver null; set throttle off; set power on\nafter realtime 90 exit\nset ::t 9\n'
+def run(a,slow=0):
+    i,m=a; f=f"{t}/o{i}_{m}"; o='set save_settings_on_exit false; set renderer none; set sound_driver null; set throttle off; after realtime 90 exit\nset ::L {}\n'
     for l in ["POKE&HE001,0:POKE&HE100,0"]+G(i).prog()+["RUN"]:
         e=l.replace("\\","\\\\").replace('"','\\"').replace("$","\\$").replace("[","\\[")
-        o+="after time $::t [list type \"%s\"]; after time [expr {$::t+%g}] [list type \"\\r\"]; incr ::t %d\n"%(e,len(l)/14+1,int(len(l)/14)+3)
-    o+='proc cap {w} { set s ""; for {set c 0} {$c<960} {incr c} { set v [vpeek $c]; append s [format %02x $v] }; puts stderr "@@$w $s"; exit }\n'
-    o+='proc chk n { if {[peek 0xE001]==9} {cap done}; if {$n>60} {cap late}; after time 1 "chk [expr {$n+1}]" }\nafter time [expr {$::t+1}] {chk 0}\n'
+        o+="lappend ::L \"%s\\r\"\n"%e
+    o+='proc cap {w} { set s ""; for {set c 0} {$c<960} {incr c} { set v [vpeek $c]; append s [format %02x $v] }; puts stderr "@@$w $s [prg]"; exit }\n'
+    # the stored program, as each line's number and length: a lost key shows here
+    o+='proc w a { expr {[peek $a]+256*[peek [expr {$a+1}]]} }\nproc prg {} { set p [w 0xF676]; set s ""; while {[set n [w $p]]>$p && [string length $s]<900} { append s [w [expr {$p+2}]]:[expr {$n-$p}],; set p $n }; return $s }\n'
+    # (the next line goes in when the machine has read the last one to its end: the key buffer is empty and the cursor in column 1)
+    o+='proc chk n { if {[peek 0xE001]==9} {cap done}; if {$n>60} {cap late}; after time 1 "chk [expr {$n+1}]" }\n'
+    o+='proc nxt {} { if {![llength $::L]} {chk 0; return}; set l [lindex $::L 0]; set ::L [lrange $::L 1 end]; type -freq %d $l; after time [expr {[string length $l]/%g+1}] {rdy 0} }\n'%(15-3*slow,14-3*slow)
+    o+='proc rdy n { if {([peek 0xF3F8]==[peek 0xF3FA]&&[peek 0xF3DD]==[expr {1}])||$n>40} nxt else {after time 0.1 "rdy [expr {$n+1}]"} }\nafter time 9 nxt\n'
     open(f+".tcl","w").write(o)
     e=subprocess.run(omsx_preflight.guarded(["openmsx","-machine",m,"-script",f+".tcl"]),capture_output=True,text=True).stderr
     for l in e.split("\n"):
         if l.startswith("@@"):
-            w,h=l[2:].split(" "); b=bytes.fromhex(h); return a,(w,"\n".join("".join(chr(x) if 32<=x<127 else "." for x in b[r:r+40]).rstrip() for r in range(0,960,40)).rstrip())
-    return a,("none","")
+            w,h,g=(l[2:]+" ").split(" ")[:3]; b=bytes.fromhex(h); return a,(w,"\n".join("".join(chr(x) if 32<=x<127 else "." for x in b[r:r+40]).rstrip() for r in range(0,960,40)).rstrip(),g)
+    return a,("none","","")
+def pair(i):
+    """both machines on case i; slower again when they did not store the same program, or when only one of them finished:
+    openMSX's typing lost a key (of RUN, in the second case). What stays after four times is a difference."""
+    for k in range(4):
+        x,y=run((i,ref),k)[1],run((i,ours),k)[1]
+        if x[2]==y[2] and (x[0]==y[0] or k==3): return i,x[:2],y[:2]
+    return i,("typing",""),("typing","")
 if __name__=="__main__":
     if sys.argv[1]=="show":
         n=int(sys.argv[2]); print("\n".join(G(n).prog()))
-        for m in (ref,ours): r=run((n,m))[1]; print(f"---- {m} {r[0]}\n{r[1]}")
+        for m,r in zip((ref,ours),pair(n)[1:]): print(f"---- {m} {r[0]}\n{r[1]}")
         sys.exit()
-    a,n=int(sys.argv[1]),int(sys.argv[2]); J=[(i,m) for i in range(a,a+n) for m in (ref,ours)]
-    with ThreadPoolExecutor(8) as p: R=dict(p.map(run,J))
+    a,n=int(sys.argv[1]),int(sys.argv[2])
+    with ThreadPoolExecutor(8) as p: R={(i,m):r for i,x,y in p.map(pair,range(a,a+n)) for m,r in ((ref,x),(ours,y))}
     d=0
     for i in range(a,a+n):
         x,y=R[i,ref],R[i,ours]
         if x!=y and (x[0],y[0])!=("late","late"):      # (a loop without an end is caught somewhere in it)
             d+=1; u,v=x[1].split("\n"),y[1].split("\n"); k=next((k for k in range(max(len(u),len(v))) if (u+[""]*99)[k]!=(v+[""]*99)[k]),0)
             print(f"case {i}: {x[0]}/{y[0]} row {k}: {(u+['']*99)[k]!r} || {(v+['']*99)[k]!r}")
-    print(f"{d} differ of {n}; not finished on the reference: {sum(R[i,ref][0]!='done' for i in range(a,a+n))}")
+    print(f"{d} differ of {n}; not finished on the reference: {sum(R[i,ref][0] in ('late','none') for i in range(a,a+n))}; not compared (typing): {sum(R[i,ref][0]=='typing' for i in range(a,a+n))}")

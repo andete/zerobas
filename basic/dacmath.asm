@@ -12,10 +12,10 @@
 ; bytes of packed decimal digits. A lead byte of 0 is the number 0. The result goes to DAC,
 ; FACTYP := 8. DE is no part of the result. ARG is not kept.
 ;
-; The byte behind each operand is its guard: the 15th digit, in the high nibble.
+; The byte behind each operand is its guard: the 15th and the 16th digit.
 ; Scratch: HOLD8 (the multiples, then the product), DIVREM / DIVPAD / FPD_*.
 ; Overflow is raised at once; a result too small is 0.
-DACG            equ     DAC+8               ; the guard digit of each
+DACG            equ     DAC+8               ; the guard digits of each
 ARGG            equ     ARG+8
 FPQ             equ     HOLD8               ; fp_div: 15 quotient digits, one a byte, and a 0
 
@@ -28,9 +28,10 @@ fp_sub:
                 xor     $80
                 ld      (hl),a
 ; --- fp_add: DAC := DAC + ARG ----------------------------------------------------
-; The operand with the smaller exponent is shifted right to the other's scale, keeping one
-; guard digit; the digits are added or subtracted. A sum rounds half up. A difference rounds
-; an exact 5 down (docs/spec-float-subtract-tie-compat.md §3).
+; The operand with the smaller exponent is shifted right to the other's scale, keeping two
+; guard digits; the digits are added or subtracted, and the result rounds half up. In a
+; difference, guard digits of exactly 50 count as 51, so that 2-5E-14 is below 2
+; (docs/spec-float-subtract-tie-compat.md).
 ; x + 0 and 0 + x are x, untouched.
 ; Clobbers A, B, C, D, E, H, L.
 fp_add:
@@ -57,8 +58,8 @@ fp_add:
                 call    dac_swap
                 pop     af
 dad_order:
-                cp      15
-                jr      nc,dad_far          ; it does not even reach the guard digit
+                cp      16
+                jr      nc,dad_far          ; it does not even reach the guard digits
                 ld      hl,DACG
                 ld      (hl),0
                 call    arg_shr
@@ -89,7 +90,6 @@ dop_round:
                 ld      a,(DACG)
                 cp      $50
                 jr      c,dop_done
-dop_up:
                 ld      hl,DAC+7
                 ld      b,7
                 call    bcd_up
@@ -119,7 +119,9 @@ dop_any:
                 jp      raf_zero_ok
 
 dad_minus:
-                or      a
+                ld      a,(hl)
+                sub     $50
+                sub     1                   ; CF: they are 50; one more goes off
 dad_minus_lp:
                 ld      a,(de)
                 sbc     a,(hl)
@@ -173,7 +175,7 @@ dad_nibble:
                 ld      hl,DAC+1
                 ld      a,(hl)
                 cp      $10
-                jr      nc,dad_tie
+                jp      nc,dop_round
                 ld      l,low DACG
                 ld      b,8
                 xor     a
@@ -183,11 +185,7 @@ dad_left:
                 djnz    dad_left
                 ld      a,1
                 call    dac_expsub
-dad_tie:
-                ld      a,(DACG)
-                cp      $51                 ; an exact 5 stays down
-                jp      nc,dop_up
-                jr      dop_done
+                jp      dop_round
 
 ; --- dac_expsub: DAC's exponent less A; below the range the result is 0 and the
 ; operation's caller gets it. --- dac_expinc: one more; past the range is Overflow.
@@ -244,8 +242,8 @@ dsw_lp:
                 djnz    dsw_lp
                 ret
 
-; --- arg_shr: ARG's digits A places right (0..14), zeros in front; what passes the
-; guard digit is dropped. Clobbers A, B, C, DE, HL. -------------------------------
+; --- arg_shr: ARG's digits A places right (0..15), zeros in front; what passes the
+; guard digits is dropped. Clobbers A, B, C, DE, HL. ------------------------------
 arg_shr:
                 ld      hl,ARGG
                 ld      (hl),0
@@ -274,7 +272,7 @@ ash_zero:
                 djnz    ash_zero
 ash_odd:
                 pop     af
-                jr      nc,ash_cut
+                ret     nc
                 ld      hl,ARG+1
                 ld      b,8
                 xor     a
@@ -282,11 +280,6 @@ ash_nib:
                 rrd
                 inc     l
                 djnz    ash_nib
-ash_cut:
-                ld      hl,ARGG
-                ld      a,(hl)
-                and     $F0
-                ld      (hl),a
                 ret
 
 ; --- fp_mul: DAC := DAC * ARG ----------------------------------------------------

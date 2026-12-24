@@ -6,8 +6,8 @@ host Z80.
 CLEAN-ROOM: runs our own image only. The expected values are Python's integers.
 
   A  add, subtract, multiply, divide: DAC is the exact result by the documented rule: the smaller
-     operand cut at the 15th digit of the larger's scale; a sum, a product or a quotient cut to 15
-     digits and rounded half up; a difference with an exact 5 rounded down. Every pair of digit
+     operand cut at the 16th digit of the larger's scale; in a difference, 50 there counts as 51; the
+     result cut to 15 digits and rounded half up. Every pair of digit
      counts, every exponent difference, runs of 9s, near-equal operands, the ends of the range,
      signs, zeros, and a seeded random corpus (DACMATH_RANDOM, default 3000 an operation).
   B  compare: against Python's.
@@ -55,9 +55,9 @@ def split(b):
     return (b[0] >> 7, (b[0] & 127) - 64, int(b[1:].hex()))
 
 
-def finish(neg, m15, e, half=5):
+def finish(neg, m15, e):
     """15 digits -> a double, rounded"""
-    m = m15 // 10 + (m15 % 10 >= half)
+    m = m15 // 10 + (m15 % 10 >= 5)
     if m == 10 ** 14:
         m, e = 10 ** 13, e + 1
     if m == 0 or e < -63:
@@ -75,20 +75,20 @@ def w_add(a, b):
     (sa, ea, ma), (sb, eb, mb) = split(a), split(b)
     if ea < eb:
         sa, ea, ma, sb, eb, mb = sb, eb, mb, sa, ea, ma
-    x, y = ma * 10, mb * 10 // 10 ** (ea - eb)
+    x, y = ma * 100, mb * 100 // 10 ** (ea - eb)
     if sa == sb:
         r = x + y
-        if r >= 10 ** 15:
+        if r >= 10 ** 16:
             r, ea = r // 10, ea + 1
-        return finish(sa, r, ea)
-    r = x - y
+        return finish(sa, r // 10, ea)
+    r = x - y - (y % 100 == 50)
     if r == 0:
         return ZERO
     if r < 0:
         r, sa = -r, sb
-    while r < 10 ** 14:
+    while r < 10 ** 15:
         r, ea = r * 10, ea - 1
-    return finish(sa, r, ea, half=6)
+    return finish(sa, r // 10, ea)
 
 
 def w_sub(a, b):

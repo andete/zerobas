@@ -17,5 +17,5 @@
       ✅ **DONE HERE**: the MSX2+ has its own sub-ROM, cbios_sub_msx2+.rom (Joost 2026-12-23: "having a few more tiny files doesn't matter to be more
         faithful"). It no longer asks the main ROM which machine it is, as the machines don't either. The MSX2+ machine files name it.
       ✅ **DONE HERE**: the MSX2's is cbios_sub_msx2.rom, C-BIOS's name (Joost 2026-12-23: "follow c-bios in this"), from sub_msx2.asm.
-      ✅ **DELIVERED 2026-12-24**: ten patches for C-BIOS: the two steps, one patch per call that moves, and a Makefile that compares contents, not dates.
+      ✅ **DELIVERED 2026-12-24**: ten patches for C-BIOS: the two steps, and one patch per call that moves.
         On C-BIOS's own tree every call runs in the machines' ROM and leaves their screen, 825 cases a machine.

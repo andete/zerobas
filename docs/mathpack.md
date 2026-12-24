@@ -40,7 +40,7 @@ those 8 bytes, and a coefficient table is `db n` followed by `n` of them, highes
 
 **The two operands.** Every operation works on the published pair `DAC` ($F7F6) and `ARG` ($F847), as the BIOS's own
 number routines do: `fp_add`, `fp_sub`, `fp_mul` and `fp_div` ([basic/dacmath.asm](../basic/dacmath.asm)) leave
-`DAC op ARG` in `DAC`, rounded to 14 digits through one guard digit kept in the byte behind each operand. So the result of
+`DAC op ARG` in `DAC`, rounded to 14 digits through the guard digits kept in the byte behind each operand. So the result of
 one step is already the operand of the next, with nothing converted in between. They set `FACTYP` to 8 and return the
 integer part in `DE`, which the reductions below use; `fp_cmp` compares and changes neither operand. An Overflow is
 raised at once, and a result below the range is 0.

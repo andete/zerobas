@@ -100,8 +100,9 @@ excluded, trailing zeros included):
 - **`^`** gives a double and binds tighter than a leading minus (`-2^2` is −4).
   **Comparisons** give −1 or 0, floats compared as floats; `IF .5 THEN` is taken.
 - **Rounding** is half-up on the 15th digit, except that a subtraction exactly
-  halfway rounds toward zero (`2-5E-14` is 1.9999999999999) — the reference's
-  behaviour, reproduced on purpose.
+  halfway rounds toward zero (`2-5E-14` is 1.9999999999999). A sum and a
+  difference keep two digits more than they show, so `1E14-.6` is
+  99999999999999 ([the exact rule](../spec-float-subtract-tie-compat.md)).
 - **Overflow** (error 6) is decided from the operands' exponents before
   normalising, their sum for `*` and their difference for `/`: `2E62*4` is
   `Overflow` although 8E62 would fit. A result too
