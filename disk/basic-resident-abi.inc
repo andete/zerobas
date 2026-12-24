@@ -84,7 +84,7 @@ parse_disk_fcb equ 0668FH
 eval equ 049C1H
 fch_check equ 06F69H
 fch_mode_class equ 06C1FH
-tgt_store_desc equ 05B5EH
+tgt_store_desc equ 05B67H
 req_letter equ 040F8H
 var_str_type equ 04651H
 tgt_parse equ 0468CH

@@ -2264,6 +2264,7 @@ evidence/bdosx9_run3.out	d8e9efb48f21				unknown
 evidence/bdosx9_run6.out	4650c0a78a8b				unknown	
 evidence/bdosx9_stock.out	754e100d22e4				unknown	
 evidence/beepobs_probe.py	15cf599d4c05				n/a	
+evidence/before_error.out		per row a typed program 10 ONERRORGOTO90 / 15 <setup> / 20 <statement> / 22 ?"<"; / 25 <print> / 30 ?">":END / 90 ?ERR;ERL;:RESUMENEXT, RUN; the screen on Philips VG-8020 || zerobas_MSX1_EU			stated	file
 evidence/bfbyte_knives.md	fa251938097b				n/a	
 evidence/bfbyte_sim.py	fa251938097b				n/a	
 evidence/bfiles_probe.py	a3593daa3fce				n/a	
@@ -4418,7 +4419,7 @@ evidence/ramshift_txtceil.out	0e48e6d3bcd8	tools/install-repack-machine.py	--mer
 evidence/rawval_f22.out	a6b1f5602456	evidence/rawval_probe.py			inferred	cite:docs/spec-basic-df2-2-intarg-coercion.md
 evidence/rawval_probe.py	4948685264e7				n/a	
 evidence/rdrndfix_kwram.out	3ab541b364f0	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \		stated	file
-evidence/readamp_run.out		four typed BASIC programs (a, b, c: one answer or `<n> E <ERR>` per line; d: `<n> E <ERR> <ERL>`), Philips VG-8020 | zerobas_MSX1_EU			stated	file
+evidence/readamp_run.out	ce3963c4d51f	four typed BASIC programs (a, b, c: one answer or `<n> E <ERR>` per line; d: `<n> E <ERR> <ERL>`), Philips VG-8020 | zerobas_MSX1_EU			stated	file
 evidence/readerl_run.out	a20afa3ffeb0				unknown	
 evidence/readerl_trace.out	a20afa3ffeb0				unknown	
 evidence/readfix_datareset.out	c09d30253e2e				unknown	
@@ -4488,7 +4489,8 @@ evidence/resnexteol_measure.out	9305055035b2				unknown
 evidence/resnextlast_measure.bas	04fb1237b328				n/a	
 evidence/resnextlast_measure.out	04fb1237b328				unknown	
 evidence/resnexttron_measure.bas	04fb1237b328				n/a	
-evidence/resume_leftover.out		per row a program 10 ONERRORGOTO90 / 20 <line>:?"SAME" / 30 ?"NEXT":END / 90 <handler>, RUN, the screen afterwards			stated	file
+evidence/resume_contxt.out		per row a program 10 ONERRORGOTO90 / 20 <first> / 25 ?"L25" / 30 ?"END":END / 90 ?ERR;:<handler>, RUN; the screen on Philips VG-8020 || zerobas_MSX1_EU			stated	file
+evidence/resume_leftover.out	ce3963c4d51f	per row a program 10 ONERRORGOTO90 / 20 <line>:?"SAME" / 30 ?"NEXT":END / 90 <handler>, RUN, the screen afterwards			stated	file
 evidence/revertsweep.py	167a7d53ace2				n/a	
 evidence/rg7_knife.py	22407d11748e				n/a	
 evidence/rg7_vdp_probe.py	22407d11748e				n/a	

@@ -109,28 +109,28 @@ ex_locate:
                 jr      c,loc_row           ; `LOCATE ,row` -- column omitted
                 ld      (LOC_COL),a
                 call    skip_comma          ; another argument? (Z: yes)
-                jr      nz,loc_apply
+                jr      nz,loc_end
                 inc     hl                  ; consume its comma
 loc_row:
                 call    loc_next
                 jr      c,loc_cur           ; `LOCATE col,,cursor` -- row omitted
                 ld      (LOC_ROW),a
                 call    skip_comma
-                jr      nz,loc_apply
+                jr      nz,loc_end
                 inc     hl
 loc_cur:
                 call    loc_next            ; the cursor argument
-                jr      c,loc_apply         ; omitted (`LOCATE 1,1,`): leave the switch
-                                            ; alone
+                jp      c,gfx_syntax        ; `LOCATE 1,1,,1`: nothing is applied
                 cp      1                   ; 0 = off; anything else = on, folded to 1:
                 sbc     a,a                 ; 0 -> $FF -> 0
                 inc     a                   ; n -> 0 -> 1
                 ld      (CSRSW),a
+                jr      loc_apply
+loc_end:                                    ; `LOCATE 5,3X` moves nothing, but text after the
+                call    end_or_syntax       ; third argument is met after the move, as on the VG-8020
 ; loc_apply: write the parsed position, each axis clamped to the screen, then
-; look for a fourth argument. The domain check (0..255, in loc_next) is separate
-; from the clamp. The apply touches only RAM (and A/B) and the test only HL, so
-; applying first equals testing first; a 1- or 2-argument form re-runs skip_comma
-; on a byte it already found not to be a comma.
+; go on. The domain check (0..255, in loc_next) is separate from the clamp.
+; Evidence: evidence/before_error.out.
 loc_apply:
                 ; column: clamp to the current width (LINLEN), not a fixed 40.
                 ; Measured: WIDTH 40 -> 40/41/255 all land at col 39; WIDTH 32 ->
@@ -164,13 +164,8 @@ loc_col_set:
 loc_row_set:
                 inc     a                   ; CSRY is 1-BASED
                 ld      (CSRY),a
-                call    skip_comma
-                jp      nz,exec_stmt
-                ; A fourth argument: the first three are already applied, then it is
-                ; rejected (measured: `LOCATE 1,1,1,1` moves to (1,1) and prints
-                ; `Syntax error` there).
-                inc     hl                  ; past its comma
-                jp      stmt_error
+                jp      exec_stmt           ; a fourth argument is its Syntax error, with the first
+                                            ; three applied (`LOCATE 1,1,1,1` moves to (1,1))
 
 ; loc_next: parse ONE argument position.
 ;   out: CF=0 -> A = the argument's byte value (0..255)
@@ -196,6 +191,14 @@ loc_omit:
                 inc     hl                  ; consume the comma
                 scf                         ; CF = 1: omitted
                 ret
+; end_or_syntax: A = the character at the cursor. Returns at the end of the statement (0 or a
+; colon), else raises a Syntax error: for a statement that looks before it acts.
+end_or_syntax:
+                or      a
+                ret     z
+                cp      COLON
+                ret     z
+                jp      gfx_syntax
 ; Alias of g8_missing (byte-identical, position-independent per
 ; tools/dupspan_indep.py). g8_missing is assembled only under IF G8_RESIDENT, while
 ; this site is always assembled, so a bare `equ` would make G8_RESIDENT 0 fail with

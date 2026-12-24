@@ -308,7 +308,7 @@ scr_color:
                 ld      a,e
                 ld      (CLR_SAVE),a        ; the shadow, not the sysvar
                 call    scr_skip_comma
-                jr      nz,scc_apply
+                jr      nz,scc_end
 scc_bg:
                 call    p0_chrgtr           ; past the comma; Z at the statement's
                 jr      z,scc_apply         ; end (00 or ':', CHRGTR's contract)
@@ -318,7 +318,7 @@ scc_bg:
                 ld      a,e
                 ld      (CLR_SAVE+1),a      ; the shadow, not the sysvar
                 call    scr_skip_comma
-                jr      nz,scc_apply
+                jr      nz,scc_end
 scc_bd:
                 ld      ix,p0_stmt_bare_end
                 call    p1cb                ; past the comma; Z iff the statement ends
@@ -329,6 +329,12 @@ scc_bd:
                 ld      a,e
                 ld      (BDRCLR),a          ; not shadowed: stored last, and nothing
                                             ; between here and the commit can fail
+                jr      scc_apply           ; `COLOR 3,5,7X` applies all three, then is an error
+scc_end:                                    ; `COLOR 3,5X` applies nothing (evidence/before_error.out)
+                or      a
+                jr      z,scc_apply
+                cp      ':'
+                jp      nz,ls_syntax
 scc_apply:
                 push    hl
                 ld      hl,(CLR_SAVE)       ; (main's clr_commit) publish the shadow:

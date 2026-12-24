@@ -285,8 +285,8 @@ def run():
           (decode_queue(m, 0), decode_queue(m, 2)), ([("END",)], [("END",)]))
     check("PLAY ,E, started at once: PLYCNT nets 0", m.mem[PLYCNT], 0)
     m, st = parse([b""])
-    check('PLAY "": nothing queued, nothing started, nothing counted',
-          (m.mem[MUSICF], m.mem[PLYCNT], decode_queue(m, 0)), (0, 0, []))
+    check('PLAY "": a round of its own, only end markers (evidence/before_error.out)',
+          (m.mem[MUSICF], m.mem[PLYCNT], [decode_queue(m, v) for v in range(3)]), (7, 0, [[("END",)]] * 3))
 
     # --- spaces ignored --------------------------------------------------------
     m, st = parse([b"C D E"])

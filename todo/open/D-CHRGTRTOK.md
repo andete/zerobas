@@ -9,3 +9,8 @@
       zerobas returns each as a plain character and writes none of the cells. The program text is the same format on
       both machines (docs/concepts/program-text.md), so such code meets these tokens on zerobas too. Priced when
       picked up; not cheap (a decoder for 19 tokens).
+      A BASIC program can see it too ([`resume_contxt.out`](../../evidence/resume_contxt.out), 14 rows, 2026-12-24): on the VG-8020
+      an error for leftover text that is a numeric constant (`20 X=(1)10`) keeps "at the constant" as its place, which means
+      wherever CONTXT points. A handler that reads a constant of its own (`90 N=1:RESUME NEXT`) moves CONTXT, so RESUME NEXT goes
+      on inside the handler: `RESUME without error in 20`, or the program just ends (`IF 1 THEN RESUME NEXT`). zerobas goes on
+      after line 20's statement. Matching it means a CONTXT write for every constant a program reads.

@@ -332,6 +332,8 @@ fn_bind_next:
                 ld      (FN_FEND),a
                 ld      hl,(FN_DPTR)
                 call    eval_any
+                call    skip_spaces         ; text left after the definition's expression is a
+                call    end_or_syntax       ; Syntax error in the call
 
                 ld      a,(FN_RTYPE)
                 call    fn_match

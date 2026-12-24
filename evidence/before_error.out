@@ -1,0 +1,161 @@
+# command: per row a typed program 10 ONERRORGOTO90 / 15 <setup> / 20 <statement> / 22 ?"<"; / 25 <print> / 30 ?">":END / 90 ?ERR;ERL;:RESUMENEXT, RUN; the screen on Philips VG-8020 || zerobas_MSX1_EU
+# the question: what has a statement already done when its error is raised? (== same on both, << differs)
+== A%=1 | A%=99999 | ?A% => 6 20 < 1 >
+== A$="abc" | MID$(A$,2,1)="x"1 | ?A$ => 2 20 <axc >
+== A$="abc" | MID$(A$,2)="xy")Z | ?A$ => 2 20 <axy >
+== A=1:B=2 | SWAPA,B1 | ?A;B => 5 20 < 1 2 >
+== A=1:B=2 | SWAPA,B,C | ?A;B => 2 20 < 2 1 >
+== A=5 | A=7X | ?A => 2 20 < 7 >
+== A$="a" | A$="b"X | ?A$ => 2 20 <b >
+== A=5 | FORA=1TO3X | ?A => 2 20 < 1 >
+== A=5 | FORA=1TO"a" | ?A => 13 20 < 1 >
+== A=5 | FORA=1TO3STEP"a" | ?A => 13 20 < 1 >
+== A=5 | FORA=1TO3STEP | ?A => 24 20 < 1 >
+== A=5 | FORA=1 | ?A => 2 20 < 1 >
+== A%=5 | FORA%=1TO99999 | ?A% => 6 20 < 1 >
+== A=0 | DIMB(3),C(-1) | B(3)=1:?B(3) => 5 20 < 1 >
+== A=0 | DIMB(3)X | DIMB(5):?B(5) => 2 20 < 10 25 9 25 >
+== A=0 | DIMB(3),B(4),C(2) | DIMC(3):?C(3) => 10 20 < 0 >
+== A=0 | B(11)=1 | DIMB(20):?B(20) => 9 20 < 10 25 9 25 >
+== A=0 | B(5)="a" | DIMB(20):?B(20) => 13 20 < 10 25 9 25 >
+== A=0 | A=B(1)+"a" | DIMB(20):?B(20) => 13 20 < 10 25 9 25 >
+== A=0 | A=B(99) | DIMB(20):?B(20) => 9 20 < 10 25 9 25 >
+== A=1 | READA,B | ?A;B => 4 20 < 1 0 >
+== RESTORE99 | A=1 | ?A => 8 15 < 1 >
+== A=3 | POKE&HE000,1X | ?PEEK(&HE000) => 2 20 < 1 >
+== POKE&HE000,7 | POKE&HE000,300 | ?PEEK(&HE000) => 5 20 < 7 >
+== POKE&HE000,7 | POKE&HE000,1,2 | ?PEEK(&HE000) => 2 20 < 1 >
+== A=1 | LOCATE5,3X | ?CSRLIN;POS(0) => 2 20 < 0 11 >
+== A=1 | LOCATE5,3,9 | ?CSRLIN;POS(0) => < 3 9 >
+== A=1 | LOCATE5,3,1,1 | ?CSRLIN;POS(0) => 2 20 < 3 16 >
+== A=1 | LOCATE5,300 | ?CSRLIN;POS(0) => 5 20 < 0 11 >
+== A=1 | LOCATE5,3,300 | ?CSRLIN;POS(0) => 5 20 < 0 11 >
+== DEFINTA:A=1.5 | DEFSTRA-CX | A="a":?A => 2 20 <a >
+== A=1 | DEFSTRA,1 | A="a":?A => 2 20 <a >
+== A=1 | DEFSTRB-A | B="a":?B => 2 20 < 13 25 0 >
+== A=1 | CLEAR200X | ?A => 2 20 < 1 >
+== A=1 | CLEAR200,1 | ?A => 5 20 < 1 >
+== A=1 | CLEAR"a" | ?A => 13 20 < 1 >
+== A=1 | CLEAR200,&HE000,1 | ?A => 2 20 < 1 >
+== A=1 | ERASEB | ?A => 5 20 < 1 >
+== DIMB(3):B(1)=4 | ERASEB,C | ?B(1) => 5 20 < 0 >
+== DIMB(3):B(1)=4 | ERASEBX | ?B(1) => 5 20 < 4 >
+== DIMB(3):B(1)=4 | ERASEB(1) | ?B(1) => 2 20 < 0 >
+== A=1 | COLOR3,4X | ?PEEK(&HF3E9);PEEK(&HF3EA) => 2 20 < 15 4 >
+== A=1 | COLOR3,4,99 | ?PEEK(&HF3E9);PEEK(&HF3EA) => 5 20 < 15 4 >
+== A=1 | COLOR3,99 | ?PEEK(&HF3E9);PEEK(&HF3EA) => 5 20 < 15 4 >
+== A=1 | COLOR3,4,5,6 | ?PEEK(&HF3E9);PEEK(&HF3EA) => 2 20 < 3 4 >
+== A=1 | WIDTH20X | ?PEEK(&HF3B0) => 2 20 < 20 >
+== A=1 | WIDTH99 | ?PEEK(&HF3B0) => 5 20 < 39 >
+== A=1 | KEY1,"abc"X | ?PEEK(&HF87F) => 2 20 < 97 >
+== A=1 | KEY1,5 | ?PEEK(&HF87F) => 13 20 < 99 >
+== A=1 | KEY(1)ONX | ?PEEK(&HFC4C) => 2 20 < 1 >
+== A=1 | INTERVALONX | ?PEEK(&HFC7F) => 2 20 < 1 >
+== A=1 | ONINTERVAL=5GOSUB99 | ?PEEK(&HFCA0) => 8 20 < 5 >
+== A=1 | ONKEYGOSUB30,99 | ?PEEK(&HFC4E) => 8 20 < 128 >
+== A=1 | ONSTOPGOSUB99 | ?A => 8 20 < 1 >
+== A=1 | SOUND1,5X | ?A => 2 20 < 1 >
+== A=1 | SOUND0,300 | ?A => 5 20 < 1 >
+== A=1 | SCREEN0,1,9 | ?PEEK(&HF3DB) => < 9 >
+== POKE&HF3DB,1 | SCREEN0,,0X | ?PEEK(&HF3DB) => 2 20 < 0 >
+== POKE&HF3DB,1 | SCREEN0,,0,9 | ?PEEK(&HF3DB);PEEK(&HF417) => 5 20 < 0 0 >
+== A=1 | VPOKE800,65X | ?VPEEK(800) => 2 20 < 65 >
+== A=1 | VPOKE800,300 | ?VPEEK(800) => 5 20 < 32 >
+== A=1 | VDP(7)=17X | ?VDP(7) => 2 20 < 17 >
+== A=1 | BASE(0)=99999 | ?BASE(0) => 6 20 < 0 >
+== A=1 | BASE(5)=1024X | ?BASE(5) => 2 20 < 1024 >
+== TIME=0 | TIME=30000X | ?TIME>29000 => 2 20 <-1 >
+== A=1 | DEFFNA(X)=X+1X | ?FNA(1) => < 2 25 >
+== A=1 | DEFUSR=5X | ?PEEK(&HF39A) => 2 20 < 5 >
+== A=1 | DEFUSR1=99999 | ?PEEK(&HF39C) => 6 20 < 90 >
+== A=1 | LSETA$="a" | ?A$ => 5 20 < >
+== A$="abc" | LSETA$="z"X | ?A$ => 5 20 <abc >
+== A$="abc" | LSETA$=5 | ?A$ => 5 20 <abc >
+== A=1 | MOTORONX | ?A => 2 20 < 1 >
+== A=1 | OUT&HA0,3X | ?INP(&HA2)>=0 => 2 20 <-1 >
+== A=1 | LETA=2:B=3X | ?A;B => 2 20 < 2 3 >
+== A=1 | ?"x";5;"y"X;9 | ?A => x 5 y 0 9 < 1 >
+== A=1 | ?1;2;1/0;3 | ?POS(0) => 1 2 11 20 < 15 >
+== A=1 | ?"a",;)1 | ?A => a 2 20 < 1 >
+== A=1 | ?USING"##";5;"a" | ?A => 5 13 20 < 1 >
+== A=1 | ?USING"&";"a";5 | ?A => a 13 20 < 1 >
+== A=1 | ?TAB(5);TAB(300);1 | ?A => 5 20 < 1 >
+== A=1 | ?SPC(300) | ?A => 5 20 < 1 >
+== A=1 | LPRINT1/0 | ?A => 11 20 < 1 >
+== A=1 | OPEN"GRP:"FOROUTPUTAS#1X | CLOSE:?A => 2 20 < 1 >
+== A=1 | OPEN"GRP:"AS#1:OPEN"GRP:"AS#1 | CLOSE:?A => 54 20 < 1 >
+== A=1 | MAXFILES=2X | ?PEEK(&HF85F) => 2 20 < 1 >
+== A=1 | MAXFILES=99 | ?PEEK(&HF85F) => 5 20 < 1 >
+== A=1 | STRIG(0)ONX | ?PEEK(&HFC6A) => 2 20 < 0 >
+== A=1 | SPRITEONX | ?PEEK(&HFC6D) => 2 20 < 1 >
+== A=1 | ONERRORGOTO99 | ?A => 8 20 < 1 >
+== A=1 | PLAY"A","B",5 | ?PLAY(0) => 13 20 < 0 >
+== A=1 | PLAY"AZ" | ?PLAY(0) => 5 20 < 0 >
+== A=1 | GOSUB30X | ?A => >
+== A=1 | RESTORE20X | ?A => 2 20 < 1 >
+== A=1 | NEXTA | ?A => 1 20 < 1 >
+== A=1 | FORI=1TO2:NEXTI,J | ?I => 1 20 < 3 >
+== A=1 | FORI=1TO2:NEXTIX | ?I => 1 20 < 1 >
+== A=1 | RANDOM | ?A => 2 20 < 1 >
+== A=1 | LOCATE5X | ?CSRLIN;POS(0) => 2 20 < 0 11 >
+== A=1 | LOCATE,3X | ?CSRLIN;POS(0) => 2 20 < 0 11 >
+== A=1 | LOCATE5,3,1X | ?CSRLIN;POS(0) => 2 20 < 3 16 >
+== A=1 | LOCATE5,3, | ?CSRLIN;POS(0) => 24 20 < 0 12 >
+== A=1 | LOCATE5,3,,1 | ?CSRLIN;POS(0) => 2 20 < 0 11 >
+== A=1 | LOCATE5,,X | ?CSRLIN;POS(0) => < 0 9 >
+== A=1 | LOCATE5,3" | ?CSRLIN;POS(0) => 2 20 < 0 11 >
+== A=1 | LOCATE5,3:A=2 | ?CSRLIN;POS(0);A => < 3 9 2 >
+== A=1 | IFA=1THENLOCATE5,3ELSEA=2 | ?CSRLIN;POS(0);A => < 3 9 1 >
+== A=1 | LOCATE5,3'HI | ?CSRLIN;POS(0) => < 3 9 >
+== DIMB(3):B(1)=4 | ERASEB(1),C | ?B(1) => 2 20 < 0 >
+== DIMB(3):B(1)=4 | ERASEB( | ?B(1) => 2 20 < 0 >
+== A=1 | ERASEB(1) | ?A => 5 20 < 1 >
+== DIMB(3),C(3):B(1)=4:C(1)=5 | ERASEB(1),C | ?B(1);C(1) => 2 20 < 0 5 >
+== DIMB(3):B(1)=4 | ERASEB, | ?B(1) => 2 20 < 0 >
+== DIMB(3),C(3):B(1)=4:C(1)=5 | ERASE B , C | ?B(1);C(1) => < 0 0 >
+== A=1 | COLOR3X | ?PEEK(&HF3E9);PEEK(&HF3EA) => 2 20 < 15 4 >
+== A=1 | COLOR,5X | ?PEEK(&HF3E9);PEEK(&HF3EA) => 2 20 < 15 4 >
+== A=1 | COLOR3,5,7X | ?PEEK(&HF3E9);PEEK(&HF3EA);PEEK(&HF3EB) => 2 20 < 3 5 7 >
+== A=1 | IFATHENCOLOR3ELSEA=2 | ?PEEK(&HF3E9);PEEK(&HF3EA);PEEK(&HF3EB) => < 3 4 4 >
+== A=1 | COLOR3,5'A | ?PEEK(&HF3E9);PEEK(&HF3EA);PEEK(&HF3EB) => < 3 5 4 >
+== A=1 | VDP(7)=17, | ?VDP(7) => 2 20 < 17 >
+== A=1 | VDP(8)=1X | ?A => 5 20 < 1 >
+== A=1 | VDP(9)=1X | ?A => 5 20 < 1 >
+== A=1 | BASE(5)=1000X | ?BASE(5) => 5 20 < 6144 >
+== A=1 | BASE(5)=1024,1 | ?BASE(5) => 2 20 < 1024 >
+== DEFFNA(X)=X+1X | A=FNA(1) | ?A => 2 20 < 0 >
+== DEFFNA(X)=X+1X | A=FNA(1)+1/0 | ?A => 2 20 < 0 >
+== DEFFNA(X)=X+1) | A=FNA(1) | ?A => 2 20 < 0 >
+== DEFFNA(X)=X+1,5 | A=FNA(1) | ?A => 2 20 < 0 >
+== DEFFNA=5X | A=FNA | ?A => 2 20 < 0 >
+== DEFFNA$(X$)=X$+"b"X | A$=FNA$("a") | ?A$ => 2 20 < >
+== DEFFNA(X)=X+1'hi | A=FNA(1) | ?A => < 2 >
+== DEFFNA(X)=X+1 : DEFFNB(X)=FNA(X)*2 : A=5 | A=FNB(1) | ?A => < 4 >
+== IF1THENDEFFNA(X)=X+1ELSEA=5 | A=FNA(1) | ?A => < 2 >
+== A=1 | PLAY"AZ" | FORI=1TO60:NEXT:?PLAY(0);PLAY(1);PEEK(&HFB3F);PEEK(&HFB40) => 5 20 < 0 0 0 0 >
+== A=1 | PLAY"A","Z" | ?PLAY(0);PLAY(1);PLAY(2);PEEK(&HFB3F);PEEK(&HFB40) => 5 20 < 0 0 0 0 0 >
+== A=1 | PLAY"A"X | ?PLAY(0);PLAY(1);PEEK(&HFB3F);PEEK(&HFB40) => 2 20 < 0 0 0 0 >
+== A=1 | PLAY"A"5 | ?PLAY(0);PEEK(&HFB3F);PEEK(&HFB40) => 2 20 < 0 0 0 >
+== A=1 | PLAY"A"'X | FORI=1TO60:NEXT:?PLAY(0);PEEK(&HFB3F);PEEK(&HFB40) => <-1 1 0 >
+== A=1 | PLAY"A":A=2 | FORI=1TO60:NEXT:?PLAY(0);PEEK(&HFB3F);PEEK(&HFB40);A => <-1 1 0 2 >
+== PLAY"L1AAA" | PLAY"B"X | ?PLAY(0);PLAY(1);PEEK(&HFB3F);PEEK(&HFB40) => 2 20 <-1 -1 1 0 >
+== PLAY"L1AAA" | PLAY"BZ" | ?PLAY(0);PLAY(1);PEEK(&HFB3F);PEEK(&HFB40) => 5 20 <-1 -1 1 0 >
+== A=1 | PLAY"AZ" | PLAY"":FORI=1TO60:NEXT:?PLAY(0);PEEK(&HFB3F);PEEK(&HFB40) => 5 20 <-1 1 0 >
+== A=1 | PLAY"AZ" | PLAY"":FORI=1TO600:NEXT:?PLAY(0);PEEK(&HFB3F);PEEK(&HFB40) => 5 20 < 0 0 0 >
+== A=1 | PLAY"L64"+STRING$(120,"A")+"Z" | FORI=1TO60:NEXT:?PLAY(0);PEEK(&HFB3F);PEEK(&HFB40) => 14 20 < 0 0 0 >
+== A=1 | PLAY"":X=PEEK(&HFB3F):Y=PEEK(&HFB40) | ?X;Y => < 7 0 >
+== A=1 | PLAY"AZ" | TIME=0:PLAY"B":FORI=0TO1:I=-(PLAY(0)=0):NEXT:?TIME\5 => 5 20 < 10 >
+== A=1 | PLAY"L4AZ" | FORI=1TO9:PLAY"":NEXT:?PLAY(0);PEEK(&HFB3F);PEEK(&HFB40) => 5 20 <-1 1 8 >
+== PLAY"L1A" | PLAY"":PLAY"","L4C" | FORI=1TO60:NEXT:?PLAY(0);PEEK(&HFB3F);PEEK(&HFB40) => <-1 1 2 >
+<< A=1 | PLAY"","BZ" | PLAY"":FORI=1TO60:NEXT:?PLAY(0);PEEK(&HFB3F);PEEK(&HFB40) => 5 20 < 5 25 0 0 0 > || 5 20 <-1 2 0 >
+<< A=1 | PLAY"AZ" | PLAY"","B":FORI=1TO60:NEXT:?PLAY(0);PEEK(&HFB3F);PEEK(&HFB40) => 5 20 <-1 1 0 > || 5 20 <-1 3 0 >
+2 differ of 149
+# writes to MUSICF ($FB3F) and PLYCNT (cnt, $FB40), in frames, after the typed line
+wPLAY.Philips_VG_8020 @@583.92:cnt1 583.92:cnt0 583.92:7 584.00:6 584.01:4 584.03:0
+wPLAYL1A.Philips_VG_8020 @@589.99:cnt1 590.00:cnt0 590.00:7 591.02:5 591.04:1 690.66:0
+wPLAYL64A.Philips_VG_8020 @@593.30:cnt1 593.30:cnt0 593.30:7 594.01:5 594.03:1 598.95:0
+wPLAYL8ABL8C.Philips_VG_8020 @@614.81:cnt1 614.81:cnt0 614.82:7 615.00:3 626.91:1 638.82:0
+wPLAY.zerobas_MSX1_EU @@585.08:0 585.08:cnt0 585.20:cnt255 585.20:7 585.20:cnt0 585.98:6 585.99:4 586.00:0
+wPLAYL1A.zerobas_MSX1_EU @@591.06:0 591.06:cnt0 591.35:cnt255 591.35:7 591.35:cnt0 591.98:5 591.99:1 691.65:0
+wPLAYL64A.zerobas_MSX1_EU @@594.05:0 594.05:cnt0 594.25:cnt255 594.25:7 594.25:cnt0 594.98:5 594.98:1 599.94:0
+wPLAYL8ABL8C.zerobas_MSX1_EU @@615.02:0 615.02:cnt0 615.36:cnt255 615.36:7 615.36:cnt0 615.93:3 627.87:1 639.81:0

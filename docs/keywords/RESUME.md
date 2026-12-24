@@ -202,7 +202,10 @@ included. Run file [`evidence/KER_run1.out`](../../evidence/KER_run1.out) (JSON,
 
 ## Differences from the reference
 
-No recorded difference since 2026-12-23.
+- **`RESUME NEXT` after leftover text that is a number** ([D-CHRGTRTOK](../../todo/open/D-CHRGTRTOK.md)). After `20 X=(1)10`
+  with `90 N=1:RESUME NEXT` the VG-8020 goes on inside the handler, behind its last number, and says `RESUME without
+  error in 20`; zerobas goes on after line 20's statement ([`resume_contxt.out`](../../evidence/resume_contxt.out)). A handler
+  without a number in it, and any other error, is the same on both.
 
 **Every error** is now read on the screen (the older tool read errors through an
 `ON ERROR` handler and got nothing for `RESUME`): `RESUME 99` is 8 and `RESUME A`

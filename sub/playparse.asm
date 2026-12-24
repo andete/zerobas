@@ -73,11 +73,11 @@ ppt_seed:
                 di                          ; the trampoline contract: DI before ret
                 ret
 ; --- pt_fresh: a new PLAY ---------------------------------------------------
-; When every string is empty (or none is named) the PLAY queues and counts nothing.
-; Otherwise all three voices take part: one not named, or named with "", parses nothing
-; and queues only its end marker, where the voices sync (as the VG-8020). Each voice's
-; parse state (+13..+19, +22) is snapshotted into VCX_SNAP and VCX_DONE zeroed.
-; Evidence: evidence/plycnt_run2.out.
+; All three voices take part: one not named, or named with "", parses nothing and queues
+; only its end marker, where the voices sync, so `PLAY""` is a round of its own (as the
+; VG-8020). Each voice's parse state (+13..+19, +22) is snapshotted into VCX_SNAP and
+; VCX_DONE zeroed.
+; Evidence: evidence/before_error.out.
 pt_fresh:
                 ld      bc,$0001            ; B = voice index 0, C = voice-0 mask bit
 pf_lp:
@@ -86,17 +86,8 @@ pf_lp:
                 pop     bc
                 ld      a,(AUDIO_VMASK)
                 and     c
-                jr      z,pf_empty          ; not named
-                ld      a,(ix+VCX_VCXLEN)
-                or      a
                 jr      nz,pf_snap
-                ld      a,c
-                cpl
-                ld      hl,AUDIO_VMASK
-                and     (hl)
-                ld      (hl),a              ; named with "": not a voice that counts
-pf_empty:
-                ld      (ix+VCX_VCXLEN),0   ; parses nothing: only its end marker
+                ld      (ix+VCX_VCXLEN),0   ; not named: parses nothing, only its end marker
 pf_snap:
                 xor     a
                 ld      (ix+VCX_DONE),a
@@ -121,16 +112,9 @@ pf_snap:
                 ld      a,b
                 cp      3
                 jr      c,pf_lp
-                ld      hl,AUDIO_VMASK
-                ld      a,(hl)
-                or      a
-                jr      z,pf_none
-                ld      (hl),7              ; every voice takes part
+                ld      a,7                 ; every voice takes part
+                ld      (AUDIO_VMASK),a
                 ret
-pf_none:
-                pop     hl                  ; nothing to play: no parse, no voice, no count --
-                di                          ; leave the tenant (the trampoline contract: DI);
-                ret                         ; AUDIO_STATUS stays main's 0
 ; --- pt_parse: one window over the voices still in AUDIO_VMASK ---------------
 ; A finished voice leaves AUDIO_VMASK. A full ring does not end the window: that voice
 ; stays in AUDIO_VMASK and the others still get theirs, so behind a ring-filling A an
@@ -157,7 +141,8 @@ pt_vloop:
                 pop     af
                 jr      nc,pt_vdone
                 cp      PLAY_MORE           ; A = AUDIO_STATUS (pk_full / px_err leave it in A)
-                jr      nz,pt_err           ; an error: AUDIO_STATUS says which
+                ret     nz                  ; an error: AUDIO_STATUS says which. What was
+                                            ; queued waits for the next PLAY, as on the VG-8020
                 jr      pt_vnext            ; a full ring: the voice stays, the others go on
 pt_vdone:
                 ld      hl,AUDIO_VMASK
@@ -177,12 +162,6 @@ pt_vnext:
                 inc     (hl)                ; a PLAY statement queued
                 xor     a
                 ld      (AUDIO_STATUS),a    ; 0 = ok
-                ret
-; --- pt_err: a voice's error ends the window; what was published still starts
-pt_err:
-                push    af
-                call    st_go
-                pop     af
                 ret
 ; --- pt_publish: B = voice, C = its bit. QD_PUT := VCX_WPUT ---------------------
 ; The start is not here: pt_parse's `call st_go` (st_play, basic/biosfnk.asm, page 0)

@@ -42,7 +42,9 @@ subscripts.
 - **An array that does not exist is `Illegal function call`** (error 5) — never
   declared, already erased, or of another type.
 - **Anything that is not a plain name is `Syntax error`** (error 2): a bare
-  `ERASE`, `ERASE A(1)`, `ERASE A()`, `ERASE 5`, or a stray comma.
+  `ERASE`, `ERASE A(1)`, `ERASE A()`, `ERASE 5`, or a stray comma. The array named
+  before the wrong part is gone by then: `ERASE A(1)` removes the whole of `A`
+  ([`before_error.out`](../../evidence/before_error.out)), and is error 5 when there is no `A`.
 
 | you write | you get |
 |---|---|

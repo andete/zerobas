@@ -1,0 +1,16 @@
+# command: per row a program 10 ONERRORGOTO90 / 20 <first> / 25 ?"L25" / 30 ?"END":END / 90 ?ERR;:<handler>, RUN; the screen on Philips VG-8020 || zerobas_MSX1_EU
+# << = differs. The VG-8020 differs exactly when the text left over is a numeric constant AND the handler reads a numeric constant from its text.
+<< X=(1)10 | N=1:?"H":N$="A":RESUMENEXT => 2 H H RESUME without error in 20 Ok || 2 H L25 END ZB
+== X=(1)10 | ?"H":RESUMENEXT:X=5:?"T":END => 2 H L25 END Ok || 2 H L25 END ZB
+<< X=(1)10 | N=0:RESUMENEXT:?"T":END => 2 RESUME without error in 20 Ok || 2 L25 END ZB
+<< X=(1)10 | N=0:IFZTHEN?"U":ELSEZ=8:RESUMENEXT:?"T":END => 2 RESUME without error in 20 Ok || 2 L25 END ZB
+== X=(1)10:?"S" | N$="A":RESUMENEXT => 2 S L25 END Ok || 2 S L25 END ZB
+<< X=(1)10:?"S" | N=1:RESUMENEXT => 2 RESUME without error in 20 Ok || 2 S L25 END ZB
+<< X=(1)&H10 | N=1:RESUMENEXT => 2 RESUME without error in 20 Ok || 2 L25 END ZB
+<< X=(1)1.5 | N=1:RESUMENEXT => 2 RESUME without error in 20 Ok || 2 L25 END ZB
+== X=(1)10 | N=VAL("5"):RESUMENEXT => 2 L25 END Ok || 2 L25 END ZB
+== X=(1)10 | N=ERR+ERL:RESUMENEXT => 2 L25 END Ok || 2 L25 END ZB
+<< X=(1)10 | IFERL=20THENRESUMENEXT => 2 Ok || 2 L25 END ZB
+<< X=(1)10 | ?PEEK(&HF666)+256*PEEK(&HF667):RESUMENEXT => 2 32831 RESUME without error in 20 Ok || 2 0 L25 END ZB
+== 5 | N=1:RESUMENEXT => L25 END Ok || L25 END ZB
+== X=1:5 | N=1:RESUMENEXT => 2 L25 END Ok || 2 L25 END ZB

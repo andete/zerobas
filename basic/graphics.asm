@@ -1008,11 +1008,8 @@ g8_assign:
                 jr      z,g8_missing        ; `VDP(0)=` / `VDP(0)=:` -> ERR 24
                 call    gfx_eval_int16      ; DE = value (ERR 13 on a string)
                 ld      (GFX_G8V),de
-                call    skipsp_test
-                jr      z,g8_run
-                cp      ':'
-                jp      nz,gfx_syntax       ; `VDP(0)=1,2` -> a trappable ERR 2, not
-g8_run:                                     ; exec_stmt's run-aborting stmt_error
+                                            ; (`VDP(7)=17,2` writes, then is a Syntax error in
+                                            ; exec_stmt, as on the VG-8020)
                 pop     af                  ; A = OP, now that nothing else can write GFX_OP
                 push    hl                  ; keep the cursor across the tenant call
                 ; Not `jp spr_stmt_done`: that tail is under IF G7_RESIDENT and this arm

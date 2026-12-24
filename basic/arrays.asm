@@ -298,8 +298,8 @@ ed_done:
 ; docs/spec-basic-arrays-slice2-erase.md §4.1.
 ; For each comma-separated bare NAME (no bound/subscript list): parse the
 ; name and type with var_name_key, then ary_erase (basic/files.asm). Two kinds of error:
-;   Syntax error: no name where one is expected (bare ERASE, a stray comma, a digit), or a `(` after
-;     the name (`ERASE A(1)`);
+;   Syntax error: no name where one is expected (bare ERASE, a stray comma, a digit), or anything but a
+;     comma after the name: `ERASE A(1)` erases A first, as on the VG-8020 (evidence/before_error.out);
 ;   Illegal function call: no array by that name and type.
 ; Left to right, first bad name wins: names already processed stay erased.
 ;
@@ -311,10 +311,9 @@ ee_lp:
                                             ; expected" case: bare ERASE (EOL), a
                                             ; leading/trailing/double comma, and a
                                             ; numeric argument (digit)
-                call    vnk_paren           ; BC=key, HL past name; (VARTYPE) = 2/4/8, or
+                call    var_name_key        ; BC=key, HL past name; (VARTYPE) = 2/4/8, or
                                             ; DEFTBL_STR for a `$` name and a DEFSTR-bare
-                                            ; one alike; also skip_spaces / cp '('
-                jr      z,ee_synerr         ; Tier A: `ERASE A(` -- subscript form
+                                            ; one alike
                 push    hl
                 ld      a,(VARTYPE)
                 call    ary_erase
@@ -327,8 +326,7 @@ ee_lp:
 ; tools/dupspan_indep.py); every call site keeps the name.
 ee_done         equ     ed_done
 ee_synerr_pop:                              ; ex_def_err (usr.asm) aliases this and
-                pop     af                  ; still arrives with AF pushed; ERASE
-ee_synerr:                                  ; itself pushes nothing
+                pop     af                  ; arrives with AF pushed
                 jp      stmt_error
 
 ; asw_wb_int: reached only as vars.asm's `vsf_wb_int`; the array store itself
