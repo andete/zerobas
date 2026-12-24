@@ -270,7 +270,7 @@ class Loader:
         self.left_out, self.cut = LEFT_OUT, dict(CUT)
         if prompt:
             self.left_out = LEFT_OUT - PROMPT_IN | PROMPT_OUT
-            del self.cut["tk_end"], self.own_names["repl"]
+            del self.cut["tk_end"], self.own_names["repl"], self.own_names["repl_done"]
             more, _, names = pieces("loader/prompt.asm")
             self.own_names.update((n, i + len(self.own)) for n, i in names.items())
             self.own += more

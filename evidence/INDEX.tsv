@@ -3322,6 +3322,8 @@ evidence/forret_knives.py	3db99ae36e26				n/a
 evidence/framelog_key.out	f5f48df7f9f6				unknown	
 evidence/framelog_probe.py	f5f48df7f9f6				n/a	
 evidence/framelog_run.out	f5f48df7f9f6	framelog_probe.py			inferred	cite:todo/done/D-DSKIOCYL.md
+evidence/frames_probe.out		evidence/frames_probe.py			stated	file
+evidence/frames_probe.py					n/a	
 evidence/fray_c01e.out	0b417fb308a2				unknown	
 evidence/fray_calls_probe.py	d2c26b0ba41e				n/a	
 evidence/fray_race_probe.py	c2d917481e8d				n/a	

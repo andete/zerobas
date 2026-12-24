@@ -663,14 +663,16 @@ sfg_have:                                   ; common tail: SH_PTR = HL, SH_ERR =
                 jp      she_seterr_ret
 
 ; --- sh_free_vars: SHOP_FREVAR -- FRE(n), free VARIABLE space --------------
-; -> SH_PTR = CSP - STREND, the room between the arrays and the FOR / GOSUB records;
+; -> SH_PTR = SAVSTK + 2 - STREND, the room between the arrays and the FOR / GOSUB frames;
 ; SH_ERR = 0 always. No collection here: it moves neither. Calibrated to the VG-8020's
 ; readings (28815 at boot), not to a byte count of this machine's own map.
 sh_free_vars:
-                ld      hl,(CSP)
+                ld      hl,(SAVSTK)
+                inc     hl
+                inc     hl
                 ld      de,(STREND)
                 or      a
-                sbc     hl,de               ; HL = CSP - STREND
+                sbc     hl,de
                 jr      nc,sfg_have         ; SH_PTR = the gap, SH_ERR = 0
                 jr      sfg_zero            ; region already at/over the floor -> 0
 

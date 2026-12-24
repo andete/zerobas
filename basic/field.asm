@@ -7,7 +7,7 @@
 ;     calls its MS-BASIC hook, and the disk ROM's handler does the work;
 ;   * stmt_table, the statement dispatch table: one handler word per statement token,
 ;     in token order, indexed by exec_stmt;
-;   * for_alloc, and the code at the pinned addresses $72D4, $72E9 and $73AC
+;   * the code at the pinned addresses $72D4, $72E9 and $73AC
 ;     (basicint_taprd, basicint_tapst, basicint_run), with `ds` pads in front of each.
 ;
 ; MSX random-access files partition a channel's fixed record buffer into named
@@ -398,7 +398,7 @@ newstt_line:
 ; ($F6C2) to its end themselves. Black-box on the VG-8020: variables cleared, DATA
 ; restored, the variables start AT VARTAB AS GIVEN, HL ignored, the rest of the
 ; calling statement dropped -- a bare RUN in every way but where the program ends.
-; RUN starts at the top level (run_prog_top resets SP, dropping BLOAD,R's
+; RUN starts at the top level (run_prog resets SP, dropping BLOAD,R's
 ; frames). The program is RELINKED first, like every
 ; load (cload.asm load_commit_prog): the VG-8020 runs a program whose first line
 ; link was garbled.
@@ -441,7 +441,7 @@ binl_run:
                 ds      $73AC - $, $00
 basicint_run:
                 call    ms_linker           ; the links of the game's program rebuilt (basic/interp.asm)
-                jp      run_prog_top
+                jp      run_prog
     ENDIF
 run_kw:         db      "RUN",0
 

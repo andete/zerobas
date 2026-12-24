@@ -139,13 +139,13 @@ ie_go:
                 ; A disk ROM that lowered HIMEM rebuilt the layout through H.RUNC,
                 ; or did not: STKTOP not below HIMEM any more -> rebuild it here.
                 ; Either way the rest of the start-up runs on a stack below what the
-                ; disk ROM now owns (repl re-bases SP into the pool after that).
+                ; disk ROM now owns (repl takes SP from SAVSTK after that).
                 ld      hl,(STKTOP)
                 ld      de,(HIMEM)
                 or      a
                 sbc     hl,de
                 call    nc,layout_from_himem
-                ld      sp,(STKTOP)
+                ld      sp,(SAVSTK)         ; 2 under STKTOP: ctl_reset puts a zero word there
                 ; HIMEM stays as the start-up left it: $F380 from C-BIOS, or lower when
                 ; a disk ROM or a cartridge keeps RAM for itself. mem_layout (basic/main.asm)
                 ; keeps BASIC below the disk ROM's cells when CLEAR raises HIMEM.
@@ -162,7 +162,6 @@ readyr:         jp      repl                ; $409B
 ; bh_himem -- init_ceil's tail (basic/files.asm). Returns to init_ceil's caller.
 bh_himem:
                 call    mem_boot            ; the layout below it
-                call    ctl_reset
                 call    heap_reset
                 call    brom_screen         ; a TEXT cartridge boots in SCREEN 1 /
                                             ; WIDTH 29 with no header (NZ)
@@ -196,7 +195,7 @@ boot_main:
 ; then the hand-over line (AUTOEXEC.BAS) and the prompt.
 ; Evidence: docs/archive/disk/disk-basic-hooks.md "The hand-over at boot", evidence/AE_zbnms_boot.out.
 boot_run:
-                ld      sp,(STKTOP)
+                ld      sp,(SAVSTK)
                 call    hstke
                 call    brom_run            ; RUN a cartridge's BASIC program
                 call    autoexec_run        ; the hand-over's RUN"AUTOEXEC.BAS (cload.asm)

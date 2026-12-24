@@ -36,7 +36,7 @@
 ;                   RETURNS to the statement's caller
 ;   end_line_end    nothing; the line (and a run) ends -- LOAD without ,R, CLOAD,
 ;                   SAVE "CAS:", SAVE ,A
-;   run_prog_top    nothing; LOAD ,R and RUN <name> run the loaded program
+; run_prog          nothing; LOAD ,R and RUN <name> run the loaded program
 ;   load_handoff    nothing (it reads FN_RESUME); BLOAD, and ,R's call into the loaded code
 ;   bp_ret          a bare `ret`: what main's handler did with `ret` / `ret c` -- a load
 ;                   that FAILED and already reported, and the tape writes' `jp sv_tenant`,
@@ -105,8 +105,8 @@ lrn_cas:
                 call    do_tape_prog        ; tokenised OR $EA ASCII; CF = failed
 lrn_loaded:
                 jr      c,ls_ret            ; failed and reported: run NOTHING
-ls_run_top:                                 ; main's `jp run_prog_top`: a CONTINUATION
-                ld      de,p0_run_prog_top
+ls_run_top:                                 ; main's `jp run_prog`: a CONTINUATION
+                ld      de,p0_run_prog
                 ret
 
 ; ===========================================================================

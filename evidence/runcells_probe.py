@@ -40,12 +40,12 @@ GROUPS = {
 }
 
 
-def run(job):
+def run(job, pre=None):
     m, g = job
     td = tempfile.mkdtemp(); out = td + "/o"; steps = GROUPS[g]
     keys = " ".join("STOP" if s == STOPKEY else (s + "\r").encode().hex() for s in steps)
     vals = " ".join(f"{k}=[format %02X%02X [peek {a + 1}] [peek {a}]]" for k, a in CELLS.items())
-    tcl = f'''set save_settings_on_exit false; set renderer none; set sound_driver null; set throttle off; after realtime 60 exit; {PRE}
+    tcl = f'''set save_settings_on_exit false; set renderer none; set sound_driver null; set throttle off; after realtime 60 exit; {PRE if pre is None else pre}
 set o [open {{{out}}} w]; set i 0; set L {{{keys}}}
 proc txt {{}} {{ set b [expr {{[peek 0xF922]+256*[peek 0xF923]}}]; set w [expr {{[peek 0xFCAF]==0 ? ([peek 0xF3B0]>40 ? 80 : 40) : 32}}]; set r {{}}
   for {{set y 0}} {{$y<24}} {{incr y}} {{ set s ""; for {{set x 0}} {{$x<$w}} {{incr x}} {{ set c [vpeek [expr {{$b+$y*$w+$x}}]]

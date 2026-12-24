@@ -4,14 +4,14 @@
 emulator paging: a flat host Z80 image of zerobas's main ROM.
 
 These are the §9.1 host tests of docs/spec-traps-t1-stop-reslice.md: the tri-state,
-auto-STOP, PENDING latch and GSP-match service-stack logic. They poke
+auto-STOP, PENDING latch and the GOSUB frame that names the trap's entry. They poke
 ct_find / check_traps / trap_return_check by label and assert the RAM result.
 End-to-end Ctrl-STOP -> handler -> RETURN -> resume is covered by the openMSX
 stop-trap-acceptance differential (§9.2).
 
 Oracle: the documented trap semantics (arc spec §3): only state==ON fires; firing
-auto-suspends to SERVICING; OFF clears PENDING; a RETURN whose
-GSP matches the service record re-enables the trap to ON.
+auto-suspends to SERVICING; OFF clears PENDING; the RETURN of
+a frame that names the entry re-enables the trap to ON.
 """
 
 import os
@@ -52,7 +52,7 @@ def stop_entry(m):
 def reset_traps(m):
     """Clear the whole ZTRAP window and bookkeeping, as trap_init does."""
     z = m.addr("ZTRAP")
-    for a in range(z, m.addr("TRAPSVC") + 1):           # ZTRAP..TRAPSVC, as trap_init
+    for a in range(z, z + m.addr("ZTRAP_NENT") * ENTSZ):   # as trap_init
         m.poke(a, b"\x00")
     for a in range(m.addr("FNKFLG"), m.addr("TRAPPEND") + 1):   # FNKFLG..ONGSBF (= TRAPPEND)
         m.poke(a, b"\x00")
@@ -98,29 +98,16 @@ def t_set_state(fails):
     return fails
 
 
-# The control frames live in one descending pool whose top the sub-ROM tenant
-# derives; there is no sub ROM here, so the harness seeds it. The addresses are
-# arbitrary; what matters is STREND < STKTOP with room between.
-POOL_TOP, POOL_FLOOR = 0xD000, 0x9000
+# The harness's stack is the control stack: SAVSTK is the newest frame, here the end of the stack. The addresses are
+# arbitrary; what matters is STREND < SAVSTK with room between.
+POOL_TOP, POOL_FLOOR = 0xF380, 0x9000
 
 
 def seed_pool(m, top=POOL_TOP):
-    """An empty pool: every pointer at the top, the collision floor well below."""
-    for cell in ("STKTOP", "CSP", "GSP", "FSP", "TSP"):
-        m.poke_w(m.addr(cell), top)
+    """No frame, and the collision floor well below."""
+    m.poke_w(m.addr("STKTOP"), top)
+    m.poke_w(m.addr("SAVSTK"), top)
     m.poke_w(m.addr("STREND"), POOL_FLOOR)
-
-
-def seed_record(m, idx, rec=0x7B00, prev=POOL_TOP):
-    """One live service record at `rec`, with its GOSUB frame directly above it.
-    The record carries no gsp: `TSP + TRAP_FRAME == GSP` is what says "this RETURN
-    is the trap's". Returns the GSP value that matches it."""
-    m.poke_w(m.addr("TSP"), rec)
-    m.poke_w(rec, prev)                       # prevTSP, the record chain
-    m.poke(rec + 2, bytes([idx]))
-    gsp = rec + m.addr("TRAP_FRAME")
-    m.poke_w(m.addr("GSP"), gsp)
-    return gsp
 
 
 def t_check_traps_fire(fails):
@@ -131,70 +118,23 @@ def t_check_traps_fire(fails):
     STMT = 0x9C40            # the resume statement pointer passed in HL
     set_entry(m, ZTI_STOP, ZTS_ON, handler=HANDLER, pending=True)
     m.poke(m.addr("TRAPPEND"), b"\x01")
-    m.poke(m.addr("TRAPSVC"), b"\x00")
-    # The frames come out of one descending pool; the harness stands in for the
-    # sub-ROM tenant that would size it (see the pool note above).
-    # GSP and FSP are seeded apart on purpose: GSP is the innermost GOSUB frame,
-    # FSP is the FOR run's floor, and seeding both to STKTOP would let a fix that
-    # confused them pass. FSP is parked one FOR frame below the top, so the value
-    # the frame records cannot come by accident from a zeroed cell.
-    POOL_TOP, POOL_FLOOR = 0xD000, 0x9000
-    for cell in ("STKTOP", "CSP", "GSP", "TSP"):
-        m.poke_w(m.addr(cell), POOL_TOP)
-    m.poke_w(m.addr("STREND"), POOL_FLOOR)
+    seed_pool(m)
     m.poke_w(m.addr("CURLIN"), 20)                 # the current line, saved into the frame
-    seeded_fsp = POOL_TOP - m.addr("FOR_FRAME")
-    m.poke_w(m.addr("FSP"), seeded_fsp)
-
-    # A trap that fires does not return: the stack starts anew under the frames, with the run
-    # loop's return, found through SAVSTK, as its one word. Here that is call()'s own return.
-    m.poke_w(m.addr("SAVSTK"), 0xF380 - 2)
+    # A trap that fires does not return: the stack starts anew under its frame. go_line ends the call here.
     gone = []
-    m.trap("go_line", lambda mm: gone.append((mm.cpu.hl, mm.cpu.sp)))
+
+    def at_go_line(mm):
+        gone.append((mm.cpu.hl, mm.cpu.sp))
+        mm.cpu.push(m.sym["repl_done"])
+
+    m.trap("go_line", at_go_line)
     m.call("check_traps", hl=STMT)
-    fails = check(fails, "check_traps went to the handler's line", [g[0] for g in gone], [HANDLER])
-    fails = check(fails, "the stack is the loop's return, under both frames", gone[0][1],
-                  POOL_TOP - m.addr("GOSUB_FRAME") - m.addr("TRAP_FRAME") - 2)
-    fails = check(fails, "SAVSTK names it", m.peek(m.addr("SAVSTK"), 2), gone[0][1].to_bytes(2, "little"))
-    fails = check(fails, "STOP now SERVICING", m.peek(e)[0] & 3, ZTS_SERVICING)
-    fails = check(fails, "STOP PENDING cleared", m.peek(e)[0] & ZTS_PENDING, 0)
-    fails = check(fails, "TRAPSVC bumped to 1", m.peek(m.addr("TRAPSVC"))[0], 1)
-    # GSP advanced by one frame; the record's gsp == that new GSP.
-    # Frame widths are read from the symbols, not restated: a test that restates a
-    # constant rots into agreement with whatever it was last edited to match.
-    gframe = m.addr("GOSUB_FRAME")
-    tframe = m.addr("TRAP_FRAME")
-    new_gsp = m.peek(m.addr("GSP"), 2)
-    new_gsp = new_gsp[0] | (new_gsp[1] << 8)
-    # The pool descends, so a push lowers the pointer by exactly one frame.
-    fails = check(fails, "GSP descended by one GOSUB_FRAME", POOL_TOP - new_gsp, gframe)
-    # The service record sits immediately below its own GOSUB frame, so no gsp key
-    # is stored: the pointer identity is the match. Assert that geometry.
-    tsp = m.peek(m.addr("TSP"), 2)
-    tsp = tsp[0] | (tsp[1] << 8)
-    fails = check(fails, "service record sits under its frame", tsp + tframe, new_gsp)
-    rec = m.peek(tsp, tframe)
-    fails = check(fails, "service record prevTSP", rec[0] | (rec[1] << 8), POOL_TOP)
-    fails = check(fails, "service record idx", rec[2], ZTI_STOP)
-    # FSP moves to the record, not to the frame: the FOR run is [CSP,FSP), so
-    # leaving FSP at the frame base would put the record inside the run and the
-    # next NEXT would read it as a FOR frame.
-    new_fsp = m.peek(m.addr("FSP"), 2)
-    fails = check(fails, "FSP excludes the service record",
-                  new_fsp[0] | (new_fsp[1] << 8), tsp)
-    # the pushed GOSUB frame carries resume == STMT (bytes 2-3 of the frame)
-    frame = m.peek(new_gsp, gframe)
-    fails = check(fails, "frame line = CURLIN", frame[0] | (frame[1] << 8), 20)
-    fails = check(fails, "frame resume ptr = STMT", frame[2] | (frame[3] << 8), STMT)
-    # Bytes 4-5 carry the FOR run's floor at push time, so the handler's RETURN
-    # discards whatever FOR frames it opened. Byte 6 is gdelta: the previous GOSUB
-    # frame is prevFSP + gdelta. This test seeds GSP and FSP 25 B apart (a real run
-    # never reaches that; there the gap is 0 or one 3-B trap record), which still
-    # fits the byte, so the chain must come back exactly: POOL_TOP.
-    fails = check(fails, "frame records prevFSP", frame[4] | (frame[5] << 8), seeded_fsp)
-    fails = check(fails, "frame records gdelta", frame[6], POOL_TOP - seeded_fsp)
-    fails = check(fails, "prevFSP + gdelta = prevGSP",
-                  (frame[4] | (frame[5] << 8)) + frame[6], POOL_TOP)
+    size = m.addr("GOSUB_FRAME")
+    fails = check(fails, "check_traps went to the handler's line, the stack under the frame", gone, [(HANDLER, POOL_TOP - size)])
+    fails = check(fails, "SAVSTK is the frame", m.peek(m.addr("SAVSTK"), 2), (POOL_TOP - size).to_bytes(2, "little"))
+    fails = check(fails, "STOP now SERVICING, the event taken", m.peek(e)[0], ZTS_SERVICING)
+    want = bytes([m.addr("GOSUB_TOKEN")]) + b"".join(w.to_bytes(2, "little") for w in (e, 20, STMT))
+    fails = check(fails, "the frame: token, the entry, CURLIN, STMT", m.peek(POOL_TOP - size, size), want)
     return fails
 
 
@@ -221,41 +161,21 @@ def t_check_traps_nofire(fails):
 
 
 def t_trap_return_check(fails):
+    """RETURN hands it the entry the GOSUB frame names. 03 (the handler ran, or its STOP) goes back to ON; what the
+    handler's own OFF or ON left stands."""
     m = Machine(RES_ROM, RES_SYM, rom_base=MAIN_BASE)
     e = stop_entry(m)
-
-    reset_traps(m)
-    m.poke(e, bytes([ZTS_SERVICING]))
-    m.poke(m.addr("TRAPSVC"), b"\x01")
-    seed_pool(m)
-    GSPV = seed_record(m, ZTI_STOP)             # this RETURN's GSP == the record
-    m.call("trap_return_check")
-    fails = check(fails, "return match: SERVICING->ON", m.peek(e)[0] & 3, ZTS_ON)
-    fails = check(fails, "return match: TRAPSVC popped", m.peek(m.addr("TRAPSVC"))[0], 0)
-
-    # gsp MISMATCH: a normal/nested RETURN -> nothing changes
-    reset_traps(m)
-    m.poke(e, bytes([ZTS_SERVICING]))
-    m.poke(m.addr("TRAPSVC"), b"\x01")
-    seed_record(m, ZTI_STOP)
-    # A nested GOSUB inside the handler: the pool descends, so a further frame puts
-    # GSP one GOSUB_FRAME below the record's own: no match, nothing moves. Any
-    # non-equal value would pass, so the width is not load-bearing; the sign is
-    # what makes it a nested GOSUB.
-    m.poke_w(m.addr("GSP"), GSPV - m.addr("GOSUB_FRAME"))
-    m.call("trap_return_check")
-    fails = check(fails, "return mismatch: state untouched", m.peek(e)[0] & 3, ZTS_SERVICING)
-    fails = check(fails, "return mismatch: TRAPSVC untouched", m.peek(m.addr("TRAPSVC"))[0], 1)
-
-    # handler changed the state (SERVICING overwritten by STOP OFF/ON): leave it,
-    # but still pop the record on a gsp match
-    reset_traps(m)
-    m.poke(e, bytes([ZTS_OFF]))               # handler did STOP OFF
-    m.poke(m.addr("TRAPSVC"), b"\x01")
-    seed_record(m, ZTI_STOP)
-    m.call("trap_return_check")
-    fails = check(fails, "return match, handler-OFF: stays OFF", m.peek(e)[0] & 3, ZTS_OFF)
-    fails = check(fails, "return match, handler-OFF: record popped", m.peek(m.addr("TRAPSVC"))[0], 0)
+    for label, state, want, pend in (
+        ("SERVICING", ZTS_SERVICING, ZTS_ON, 0),
+        ("SERVICING, an event since", ZTS_SERVICING | ZTS_PENDING, ZTS_ON | ZTS_PENDING, 1),
+        ("the handler's OFF", ZTS_OFF, ZTS_OFF, 0),
+        ("the handler's ON", ZTS_ON, ZTS_ON, 0),
+    ):
+        reset_traps(m)
+        m.poke(e, bytes([state]))
+        m.call("trap_return_check", hl=e)
+        fails = check(fails, f"return, {label}: the entry", m.peek(e)[0], want)
+        fails = check(fails, f"return, {label}: TRAPPEND", int(m.peek(m.addr("TRAPPEND"))[0] != 0), pend)
     return fails
 
 

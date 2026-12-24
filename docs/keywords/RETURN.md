@@ -199,7 +199,7 @@ is discussed on the [`GOSUB`](GOSUB.md) page.
 
 ## Where it lives
 
-`ex_return` and `ret_frame` in [basic/program.asm](../../basic/program.asm);
+`ex_return` in [basic/program.asm](../../basic/program.asm);
 the line form jumps through `ex_goto_at` in
 [basic/interp.asm](../../basic/interp.asm), the same code `GOTO` uses.
 

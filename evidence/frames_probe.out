@@ -1,0 +1,58 @@
+# command: python3 evidence/frames_probe.py
+# at each mark: SP, then the frames from SAVSTK up to STKTOP, newest first; the last word is what ends a search
+
+=== typed lines
+  (Philips_VG_8020, National_CF-3300, Philips_NMS_8250 alike)
+  160: SP = SAVSTK-2, SAVSTK: 0000
+  161: SP = SAVSTK-2, SAVSTK: FOR(variable 8006 line 65535 text F431) 0000
+  162: SP = SAVSTK-2, SAVSTK: FOR(variable 8006 line 65535 text F431) 0000
+  161: SP = SAVSTK-2, SAVSTK: FOR(variable 8006 line 65535 text F431) 0000
+  163: SP = SAVSTK-2, SAVSTK: FOR(variable 8006 line 65535 text F431) 0000
+  164: SP = SAVSTK-2, SAVSTK: 0000
+  165: SP = SAVSTK-2, SAVSTK: 0000
+
+=== FOR and GOSUB
+  (Philips_VG_8020, National_CF-3300, Philips_NMS_8250 alike)
+  163: SP = SAVSTK-2, SAVSTK: 0000
+  168: SP = SAVSTK-2, SAVSTK: GOSUB(trap 0000 line 10 text 8013) 0000
+  169: SP = SAVSTK-2, SAVSTK: FOR(variable 80C2 line 100 text 8081) GOSUB(trap 0000 line 10 text 8013) 0000
+  164: SP = SAVSTK-2, SAVSTK: 0000
+  165: SP = SAVSTK-2, SAVSTK: FOR(variable 80CD line 20 text 802A) 0000
+  166: SP = SAVSTK-2, SAVSTK: 0000
+  170: SP = SAVSTK-2, SAVSTK: GOSUB(trap 0000 line 30 text 8053) FOR(variable 80D8 line 30 text 804D) 0000
+  171: SP = SAVSTK-2, SAVSTK: FOR(variable 80E8 line 200 text 80B1) FOR(variable 80DD line 200 text 80A3) GOSUB(trap 0000 line 30 text 8053) FOR(variable 80D8 line 30 text 804D) 0000
+  170: SP = SAVSTK-2, SAVSTK: GOSUB(trap 0000 line 30 text 8053) FOR(variable 80D8 line 30 text 804D) 0000
+  171: SP = SAVSTK-2, SAVSTK: FOR(variable 80E8 line 200 text 80B1) FOR(variable 80DD line 200 text 80A3) GOSUB(trap 0000 line 30 text 8053) FOR(variable 80D8 line 30 text 804D) 0000
+  167: SP = SAVSTK-2, SAVSTK: 0000
+
+=== an outer NEXT, the same variable again
+  (Philips_VG_8020, National_CF-3300, Philips_NMS_8250 alike)
+  160: SP = SAVSTK-2, SAVSTK: 0000
+  161: SP = SAVSTK-2, SAVSTK: 0000
+  162: SP = SAVSTK-2, SAVSTK: FOR(variable 807D line 30 text 806E) FOR(variable 8088 line 30 text 8064) FOR(variable 807D line 30 text 805A) 0000
+
+=== an error
+  (Philips_VG_8020, National_CF-3300, Philips_NMS_8250 alike)
+  174: SP = SAVSTK-2, SAVSTK: FOR(variable 8059 line 50 text 8031) GOSUB(trap 0000 line 10 text 8014) 0000
+  173: SP = SAVSTK-2, SAVSTK: FOR(variable 8059 line 50 text 8031) GOSUB(trap 0000 line 10 text 8014) 0000
+  174: SP = SAVSTK-2, SAVSTK: FOR(variable 8059 line 50 text 8031) GOSUB(trap 0000 line 10 text 8014) 0000
+  173: SP = SAVSTK-2, SAVSTK: FOR(variable 8059 line 50 text 8031) GOSUB(trap 0000 line 10 text 8014) 0000
+  172: SP = SAVSTK-2, SAVSTK: 0000
+
+=== RETURN without GOSUB, NEXT without FOR
+  (Philips_VG_8020, National_CF-3300, Philips_NMS_8250 alike)
+  174: SP = SAVSTK-2, SAVSTK: 0000
+  172: SP = SAVSTK-2, SAVSTK: 0000
+  174: SP = SAVSTK-2, SAVSTK: FOR(variable 807A line 30 text 803B) GOSUB(trap 0000 line 20 text 802D) 0000
+  173: SP = SAVSTK-2, SAVSTK: FOR(variable 807A line 30 text 803B) GOSUB(trap 0000 line 20 text 802D) 0000
+
+=== a trap
+  (Philips_VG_8020, National_CF-3300, Philips_NMS_8250 alike)
+  176: SP = SAVSTK-2, SAVSTK: GOSUB(trap FC7F line 20 text 8028) FOR(variable 807D line 10 text 8028) 0000
+  177: SP = SAVSTK-2, SAVSTK: GOSUB(trap 0000 line 100 text 8066) GOSUB(trap FC7F line 20 text 8028) FOR(variable 807D line 10 text 8028) 0000
+  175: SP = SAVSTK-2, SAVSTK: FOR(variable 807D line 10 text 8028) 0000
+
+=== CLEAR, DEF FN
+  (Philips_VG_8020, National_CF-3300, Philips_NMS_8250 alike)
+  179: SP = SAVSTK-2, SAVSTK: GOSUB(trap 0000 line 20 text 801E) 0000
+  180: SP = SAVSTK-2, SAVSTK: 0000

@@ -11,7 +11,7 @@
 ; INTFLG = 3 into the STOP entry's event. No hook is used.
 ;
 ; This file is the BASIC side, in the EI run loop, RAM only: trap_init (cold-boot /
-; RUN reset of the table), ztrap_entry and set_state (the ON / OFF / STOP
+; RUN reset of the table), set_state (the ON / OFF / STOP
 ; statements' states), es_trap, ct_find, check_traps (fire the highest-priority
 ; pending trap that is ON) and trap_return_check (the RETURN re-enable).
 ; check_traps is called only when TRAPPEND is non-zero, so the per-statement cost
@@ -118,23 +118,9 @@ est_go:
 ; ===========================================================================
 ; The dispatch half (docs/spec-traps-t1-stop-reslice.md). Resident page-1, EI run
 ; loop, RAM-only. Reached from the run-loop TRAPPEND gate (check_traps) and the
-; ex_return TRAPSVC gate (trap_return_check). The shared state helper set_state
+; RETURN of a trap's frame (trap_return_check). The shared state helper set_state
 ; also arms STOP ON/OFF/STOP.
 ; ===========================================================================
-
-; ztrap_entry: HL = &ZTRAP[A] (the state byte of entry index A).
-;   IN: A = entry index (0..17).  OUT: HL = ZTRAP + A*ZTRAP_ENTSZ.
-;   Clobbers DE. A preserved.
-ztrap_entry:
-                ld      l,a
-                ld      h,0
-                ld      e,l
-                ld      d,h                 ; DE = A
-                add     hl,hl               ; 2A
-                add     hl,de               ; 3A   (ZTRAP_ENTSZ = 3)
-                ld      de,ZTRAP
-                add     hl,de               ; ZTRAP + 3A
-                ret
 
 ; set_state: a trap statement's ON / OFF / STOP on a ZTRAP entry, in the reference's
 ; bits (bit 0 on, bit 1 stopped or in the handler, bit 2 the event):
@@ -204,91 +190,35 @@ ctf_next:
 
 ; check_traps: fire the highest-priority armed+pending trap, if any.
 ;   IN:  HL = the statement pointer about to run (the RETURN resume point).
-;   OUT: does not return if one fired: a GOSUB frame was pushed, the entry is
-;        SERVICING, a service record is on the control pool, and the run loop goes
-;        on at the handler's line. Returns if nothing fired: HL/CURLIN unchanged,
+;   OUT: does not return if one fired: a GOSUB frame that names the entry was
+;        pushed, the entry is SERVICING, and the run loop goes on at the handler's
+;        line. Returns if nothing fired: HL/CURLIN unchanged,
 ;        TRAPPEND cleared.
 ;   Called from es_trap only when TRAPPEND!=0. Clobbers A, BC, DE.
 check_traps:
                 push    hl                  ; [S] = resume stmt ptr
                 call    ct_find
                 jr      nc,ct_none
-                ; No separate depth guard: the service record comes out of the
-                ; control pool, so "too many nested in-service traps" is the same
-                ; overflow as any other and gosub_push decides it.
-                ; --- fire: HL=&state, C=idx, DE=handler ---
                 ld      (hl),ZTS_SERVICING  ; the event taken, the handler running (03)
+                ld      b,d
+                ld      c,e                 ; BC = the handler's line
+                ex      de,hl               ; DE = the entry: RETURN knows the trap by it
                 pop     hl                  ; HL = resume ptr
-                call    gosub_push          ; push [CURLIN][resume=HL]; C (idx) kept; CF=full
+                call    gosub_push
                 jp      c,out_of_memory    ; ERR 7
-                ; The service record is pushed after the GOSUB frame, so it lands at
-                ; a lower address (newer than the frame) and is freed by the one
-                ; `CSP := GSP + GOSUB_FRAME` store in ret_frame. It sits
-                ; immediately below its own frame, so "is this RETURN the trap's
-                ; own?" is the pointer identity TSP + TRAP_FRAME == GSP. Its three
-                ; bytes come out of the margin gosub_push has just tested.
-                pop     de                  ; the loop's return, gosub_push's one word
-                ld      a,c
-                push    af
-                inc     sp                  ; [2] the trap index
-                ld      hl,(TSP)
-                push    hl                  ; [0..1] prevTSP -- the record chain
-                ld      (TSP),sp
-                ld      (CSP),sp
-                ; FSP moves with it: it is the FOR run's floor, and leaving it at the
-                ; GOSUB frame's base would put this 3-byte record inside the run,
-                ; where the next NEXT would read it as a FOR frame.
-                ld      (FSP),sp
-                push    de
-                ld      (SAVSTK),sp
-                ld      hl,TRAPSVC
-                inc     (hl)
-                call    ztrap_entry         ; (A is the index still)
-                inc     hl
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)              ; DE = the handler's line. TRAPPEND stays set: a 2nd
-                ex      de,hl               ; pending trap fires at the next boundary; ct_none
-                jp      go_line             ; clears it
+                ld      h,b
+                ld      l,c
+                jp      go_line             ; TRAPPEND stays set: a 2nd pending trap fires at the next boundary
 ct_none:
                 pop     hl                  ; restore resume ptr (unchanged)
                 xor     a
                 ld      (TRAPPEND),a        ; nothing firable -> drop the gate
                 ret
 
-; trap_return_check: on RETURN, re-enable the trap whose service record sits just
-; below the current (pre-pop) GOSUB frame. Called from ex_return only when
-; TRAPSVC!=0. The top record is at TSP: [prevTSP:2][idx:1]. If its end equals GSP
-; this RETURN is the trap frame's own: pop the record, and iff the entry is still
-; 03 set it back to ON (and re-raise TRAPPEND if an event came in during
-; the handler). The handler's own OFF or ON stands; its STOP is the same 03, so
-; RETURN clears it, as the bits leave no other reading. No match ->
-; a normal/nested RETURN, leave everything. Clobbers A, BC, DE, HL.
+; trap_return_check: RETURN from a trap's handler: HL = the entry its GOSUB frame names. If the entry is still 03 it is
+; set back to ON (and TRAPPEND raised if an event came in during the handler). The handler's own OFF or ON stands; its
+; STOP is the same 03, so RETURN clears it, as the bits leave no other reading. Clobbers A.
 trap_return_check:
-                ; The record is read first (TSP is valid: the caller tested
-                ; TRAPSVC != 0), and its end is compared with GSP; on a match
-                ; GSP-1 is the idx byte.
-                ld      hl,(TSP)
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)              ; DE = prevTSP
-                inc     hl                  ; (the idx byte)
-                inc     hl                  ; HL = TSP + TRAP_FRAME
-    IF TRAP_FRAME != 3
-                db      TRAP_RETURN_CHECK_WALKS_A_3_BYTE_RECORD
-    ENDIF
-                ld      bc,(GSP)
-                or      a
-                sbc     hl,bc
-                ret     nz                  ; a normal or nested RETURN -- leave all
-                ld      (TSP),de            ; pop the record (its POOL space is
-                                            ; reclaimed by ret_frame's single
-                                            ; CSP := GSP + GOSUB_FRAME, below it)
-                ld      hl,TRAPSVC
-                dec     (hl)
-                dec     bc                  ; BC = GSP-1 = the record's idx byte
-                ld      a,(bc)
-                call    ztrap_entry         ; HL = &ZTRAP[idx]
                 ld      a,(hl)
                 cpl                         ; state bits 11 (SERVICING) -> 00
                 and     ZTS_STATE_MASK

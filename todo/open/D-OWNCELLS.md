@@ -24,5 +24,9 @@
       ✅ DONE 2026-12-24: the tape's state (CAS_BUFP, CAL_CNT, CAL_NEEDFILL, CAL_SAVE, CAS_WCNT, SEQ_EOF, 7 bytes). The position is byte 6 of the
       file's block and the byte given back is in the published CASPRV; OPEN reads the header only, a block is read when it is asked for
       (evidence/tapecells_probe.out, tapecells-acceptance). Repaired with it: LINE INPUT# from tape keeps a lone LF; zero bytes are dropped.
-      ORDER, each with a measurement of the reference's cell first: (4) CSP GSP FSP TSP TRAPSVC: the reference finds its
-      frames on the stack; SUBSLOT_OK becomes a build constant; (5) LHS_FACTYP, which shares $F7F5 with VAL's token byte.
+      ✅ DONE 2026-12-24: the control stack (CSP, GSP, FSP, TSP, TRAPSVC, 9 bytes). FOR and GOSUB frames are on the machine stack with the
+      references' tokens, SAVSTK is the newest, a trap's GOSUB frame names its entry (evidence/frames_probe.out, frames-acceptance: 35 points
+      of seven programs equal to three references). A finished loop's frame goes at once, also in the middle of a line, and CLEAR empties the
+      stack at once; before, both waited for the next line.
+      ORDER, each with a measurement of the reference's cell first: SUBSLOT_OK becomes a build constant; (5) LHS_FACTYP, which shares $F7F5
+      with VAL's token byte.

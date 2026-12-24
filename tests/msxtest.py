@@ -596,7 +596,9 @@ class Machine:
         cpu.pc = name_or_addr if isinstance(name_or_addr, int) else self.sym[name_or_addr]
         entry = name_or_addr if isinstance(name_or_addr, str) else f"{name_or_addr:#06x}"
         steps = 0
-        while cpu.pc != _SENTINEL:
+        # A run ends at the prompt (repl_done), which takes the stack back itself: for a call that is its end too.
+        prompt = self.sym.get("repl_done")
+        while cpu.pc != _SENTINEL and cpu.pc != prompt:
             fn = self.traps.get(cpu.pc)
             if fn is not None:
                 fn(self)               # model the trapped routine's effect

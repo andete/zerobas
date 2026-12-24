@@ -1268,16 +1268,6 @@ ev_fre_close:
                 ex      de,hl               ;  was a float or a string (A only):
                 ret                         ;  DE = the free bytes
 
-; Entered only by label.
-; Evidence: tools/pin_plan.py.
-ctl_get:
-                ld      a,(de)
-                ld      l,a
-                inc     de
-                ld      a,(de)
-                ld      h,a
-                inc     de
-                ret
 
     IF I2_RESIDENT
 ; --- PDL(n) / PAD(n): analog input devices ------------------------------

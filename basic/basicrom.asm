@@ -47,8 +47,7 @@ brom_screen:
                 ret
 
 ; --- brom_run: map the cartridge into page 2 and RUN its program -------------
-; Returns at once without one; otherwise RUNs it. run_prog returns at END, and the
-; boot goes on to the prompt as after AUTOEXEC.BAS.
+; Returns at once without one; otherwise RUNs it, and its end is the prompt.
 brom_run:
                 call    brom_find
                 ret     z
@@ -60,4 +59,6 @@ brom_run:
                 ld      (TXTTAB),hl         ; the program starts at TEXT + 1
                 ld      hl,$C000            ; as on the references (measured)
                 ld      (VARTAB),hl
+                ld      a,2
+                ld      (PRMWANT),a         ; the prompt is shown at its end
                 jp      run_prog

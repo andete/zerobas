@@ -57,7 +57,6 @@ dl_cmd:
                 ; direct mode: crunch the whole line and execute it now
                 ; docs/spec-basic-direct-ctrl.md §3: the typed line runs as a line of its own
                 ; through the run loop, so GOTO, RETURN and NEXT work from it.
-                ld      (SAVSTK),sp
                 call    dl_crunch
                 call    dl_refused          ; an error here ends the line before it starts
                 ld      hl,KBFMIN           ; the `:` before the line
@@ -230,30 +229,19 @@ run_reset:
 ; The loop goes from line to line by the text alone, not by the links, as MS-BASIC does.
 ;
 ; There is one place where a program goes on: go_line for GOTO, GOSUB, a trap and an error handler, go_stmt
-; for RETURN, NEXT, RESUME and CONT. They jump to it from whatever depth they are at; it takes the stack
-; back to the loop's own. What ends a run (end_line_end, do_break, an error) does the same and returns with
-; the loop's return.
+; for RETURN, NEXT, RESUME and CONT. They jump to it from whatever depth they are at: the stack is taken
+; back to SAVSTK, the newest FOR or GOSUB frame, as on the references. What ends a run (end_line_end,
+; do_break, an error) goes to the prompt the same way (repl_done, basic/repl.asm).
 run_prog:
                 call    run_reset
                 ld      hl,(TXTTAB)         ; the program start (a cartridge program sits at TEXT+1)
-run_prog_at:                                ; RUN <lineno>: HL = that line, after run_reset
-                ld      (SAVSTK),sp         ; run_prog's own return is the loop's word
 ; go_line: HL = the line to go on with (its link field).
 go_line:
                 dec     hl                  ; the end byte before it
-; go_stmt: HL = the place to go on at, a `:` or a line's end byte; CURLIN = the line it is in.
+; go_stmt: HL = the place to go on at, a `:` or a line's end byte; CURLIN = the line it is in. A statement that moved
+; SAVSTK ends here too (FOR, the end of a NEXT loop).
 go_stmt:
                 ld      sp,(SAVSTK)
-                ; The stack starts at the control stack's frontier. RETURN, NEXT and others only raise
-                ; that frontier, so the room they give back is taken here. One word is live: the loop's
-                ; return. SP is the frontier itself for a moment, which is safe: an interrupt pushes
-                ; below it, and the frames are above.
-                ; Evidence: evidence/spmerge_gosubdrain.py.
-                pop     de
-                ; z80flow: ld-sp -2
-                ld      sp,(CSP)
-                push    de
-                ld      (SAVSTK),sp
 ; STOP, CTRL-STOP and the traps are looked at by exec, on every separator.
 rp_exec:
                 call    exec
@@ -284,16 +272,17 @@ rp_ran:                                     ; HL on the line's end byte (NEWSTT 
 ; last line's end byte, finds the end again and says Ok, as often as it is typed.
 rp_end:
                 call    is_direct
-                ret     z
+                jp      z,repl_done
                 ld      a,(ONEFLG)
                 or      a
                 ld      a,21                ; No RESUME
                 jp      nz,raise_error
                 ld      hl,(SAVTXT)
-                jp      cont_record         ; its `ret` is the loop's own
+                call    cont_record
+                jp      repl_done
 
 ; --- end_line_end: the run or the typed line is over ------------------------
-; From any depth: the stack back to the loop's own, whose return goes to the prompt.
+; From any depth: to the prompt, which takes the stack back.
 ; Shared by END, LIST/LLIST, DELETE, RENUM and AUTO's stop.
 ; --- ex_new: NEW as a STATEMENT, not just a direct-mode command --------------
 ; NEW erases the program AND stops (as the VG-8020): `10 PRINT"[A]":NEW` / `20 LIST`
@@ -316,8 +305,7 @@ ex_new:
                 call    new_prog            ; then the stored program itself
                                             ; falls into end_line_end
 end_line_end:
-                ld      sp,(SAVSTK)
-                ret
+                jp      repl_done
     ENDIF
 rp_break:
                 ; Consume the interrupt's CTRL-STOP latch: the VG-8020's interpreter
@@ -402,7 +390,8 @@ do_break:
                 ld      hl,brk_msg
                 call    print_string
                 ld      hl,(CURLIN)
-                jr      print_in_line
+                call    print_in_line
+                jp      repl_done
 
 ; --- cont_record: record a CONT resume point ---------------------------------
 ; in: HL = where CONT goes on, a `:` or a line's end byte; CURLIN = the line. Clobbers A, DE.
@@ -737,56 +726,33 @@ exa_off:
                 ld      (RL_AUTO),a         ; the prompt blocks again
                 jp      end_line_end        ; AUTO ends the line and the run
 
-; --- gosub_push: push a bounds-checked GOSUB return frame --------------------
-; The frame is [CURLIN:2][resume-ptr:2][prevFSP:2][gdelta:1] -- 7 B as the
-; reference's (sysvars.inc GOSUB_FRAME: the previous GOSUB frame is prevFSP +
-; gdelta), taken from the control pool; resume = the token position to run when
-; RETURN pops it. prevFSP restores FSP (the FOR run's floor), discarding every
-; FOR opened since this GOSUB. Shared by ex_gosub and the
-; interrupt-trap dispatcher's GOSUB-into-handler branch
-; (docs/spec-basic-interrupt-traps.md §2.1/§10.1).
-;   IN:  HL = where to resume, a `:` or an end byte; CURLIN = the line.
-;   OUT: CF set = stack full, nothing done. CF clear = pushed, and the machine stack starts
-;        anew under the frame with the loop's return (SAVSTK) as its one word: what the
-;        caller had pushed is gone, as go_stmt would drop it at the next statement.
-;        Preserves BC (GOSUB's operand, the trap's index). Clobbers A, DE, HL, IX.
-; GSP and FSP both become the frame's base. FSP is the FOR run's floor, so every FOR
-; frame opened before this GOSUB is now below it and invisible to a NEXT inside the
-; subroutine (`NEXT without FOR`, as on both references; docs/control-stack.md §3).
+; --- gosub_push: a GOSUB frame, for GOSUB and for a trap -----------------------
+; As on the references (docs/control-stack.md): [GOSUB token][trap entry:2][CURLIN:2][where to go on:2], 7 bytes right
+; under the frame before it, on the machine stack.
+;   IN:  HL = where to go on, a `:` or an end byte; CURLIN = the line; DE = the entry of the trap, 0 for GOSUB.
+;   OUT: CF set = no room, nothing done. CF clear = pushed, and the stack starts anew under the frame.
+;        BC kept. Clobbers A, DE, HL, IX.
 gosub_push:
                 push    hl
+                push    de
                 ld      de,GOSUB_ROOM
                 call    frame_room
-                pop     de                  ; DE = the resume pointer
-                ret     c                   ; collided with the variable area
-                ld      hl,FSP
-                ld      a,(GSP)
-                sub     (hl)                ; low (GSP - FSP): 0, or 3 under a trap record
+                pop     de
+                pop     hl
+                ret     c
                 pop     ix                  ; the way back
                 ld      sp,(SAVSTK)
-                pop     hl                  ; the loop's return
-                ; z80flow: ld-sp -2
-                ld      sp,(CSP)            ; safe for an interrupt, as in go_stmt
-                push    af
-                inc     sp                  ; [6] gdelta -- the frame chain
-                push    hl
-                ld      hl,(FSP)
-                ex      (sp),hl             ; [4..5] prevFSP
-                push    de                  ; [2..3] where in the line to resume
                 push    hl
                 ld      hl,(CURLIN)
-                ex      (sp),hl             ; [0..1] the line's number
-                ld      (CSP),sp
-                ld      (GSP),sp
-                ld      (FSP),sp
                 push    hl
-                ld      (SAVSTK),sp
-                or      a
+                push    de
+                ld      a,GOSUB_TOKEN
+                push    af
+                inc     sp
+                ld      (SAVSTK),sp         ; (CF is still clear)
                 jp      (ix)
 oom_main:                                   ; out_of_memory's other half (basic/main.asm)
                 call    ctl_reset
-                xor     a
-                ld      (TRAPSVC),a         ; no trap in service: its record went too
                 ld      a,ERRNO_OOM
                 jp      raise_error
 ; --- ex_gosub: GOSUB <line> --------------------------------------------------
@@ -805,6 +771,7 @@ ex_gosub_at:                                ; ON ... GOSUB enters here: HL on th
                 inc     hl                  ; past the operand
                 pop     bc                  ; BC = the line
                 call    skip_stmt_tail      ; HL -> ':' or EOL; BC kept
+                ld      de,0
                 call    gosub_push          ; push frame; BC kept; CF set = full
                 jr      c,oom_main
                 dec     bc                  ; the end byte before the line
@@ -812,80 +779,52 @@ ex_gosub_at:                                ; ON ... GOSUB enters here: HL on th
                 ld      l,c
                 jp      rp_exec             ; the stack is new already
 
-; --- ex_return: RETURN -------------------------------------------------------
-; Pop the top GOSUB frame and resume at its saved (CURLIN, resume-ptr) via the
-; RUN loop's mid-line resume path. (HL enters on the RETURN token.)
+; --- ex_return: RETURN [<line>] -----------------------------------------------
+; The newest GOSUB frame, with every FOR opened since, goes, and the program goes on where it says. With no GOSUB the
+; FORs go all the same and it is RETURN without GOSUB, whatever follows the word. `RETURN <line>` reads its line after
+; that, as GOTO does, so an error in it is in RETURN's own line and finds the frame gone (as both references).
 ex_return:
-                ; If a trap is servicing and this RETURN's frame is the trap's own
-                ; (GSP match), auto-resume it to ON before the normal pop
-                ; (spec-traps-t1-stop-reslice.md §8). The gate is one RAM load on
-                ; every RETURN in the common (no-trap) case.
-                push    hl                  ; the token cursor, across both the trap
-                                            ; check and the empty-stack check below
-                                            ; (each needs HL). The push must precede
-                                            ; trap_return_check, which destroys HL
-                                            ; unconditionally.
-                ld      a,(TRAPSVC)
-                or      a
+                push    hl
+                ld      hl,(SAVSTK)
+                ld      de,FOR_FRAME
+ret_walk:
+                ld      a,(hl)
+                cp      FOR_TOKEN
+                jr      nz,ret_found
+                add     hl,de
+                jr      ret_walk
+ret_found:
+                ld      (SAVSTK),hl
+                sub     GOSUB_TOKEN
+                ld      a,3                 ; RETURN without GOSUB: the end of the stack, a zero
+                jp      nz,raise_error
+                inc     hl
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)              ; the trap's entry, or 0
+                inc     hl
+                push    hl
+                ex      de,hl
+                ld      a,h
+                or      l
                 call    nz,trap_return_check
-                                            ; The ex_ret_under arm leaves the pushed
-                                            ; HL on the stack on purpose: both of
-                                            ; raise_error's exits reset SP from
-                                            ; SAVSTK, so a `pop hl` there would be
-                                            ; wasted.
-                ld      hl,(GSP)            ; empty stack -> RETURN without GOSUB
-                ld      de,(STKTOP)         ; this check comes first, before the
-                or      a                   ; argument is parsed or resolved, as on
-                sbc     hl,de               ; both references: `RETURN B` with an
-                jr      z,ex_ret_under      ; empty stack is ERR 3, not ERR 2, and
-                                            ; `RETURN 99` is ERR 3, not ERR 8.
+                pop     hl
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)              ; DE = the line
+                inc     hl
+                ld      c,(hl)
+                inc     hl
+                ld      b,(hl)              ; BC = where to go on
+                inc     hl
+                ld      (SAVSTK),hl
                 pop     hl
                 call    stmt_bare_end       ; Z iff the statement ends here
-                jr      z,ret_frame_bare
-                                            ; whatever follows the bare RETURN does
-                                            ; not run
-                ; `RETURN <line>` (docs/spec-basic-retln.md §2): pop the frame and
-                ; hand the cursor to GOTO's own parser -- $0E branches, anything else
-                ; is ex_goto_at's own `jp nz,stmt_error` (ERR 2). The pop comes
-                ; first because both references pop before they raise (a handler's
-                ; bare RETURN reports ERR 3 after `RETURN 99` and after `RETURN B`).
-                ; Neither path writes CURLIN, so the error is filed against the
-                ; RETURN's own line, not the caller's; that rules out reusing the
-                ; bare tail below, whose `ld (CURLIN),de` would file it against the
-                ; caller.
-                push    hl
-                call    ret_frame           ; GSP -= GOSUB_FRAME; the frame's contents are dead
-                pop     hl                  ; on this path (BC is the branch target)
-                jp      ex_goto_at          ; its own skip_spaces is a no-op here --
-                                            ; HL is already past the blanks
-ret_frame_bare:
-                call    ret_frame
+                jp      nz,ex_goto_at
                 ld      (CURLIN),de
                 ld      h,b
                 ld      l,c
                 jp      go_stmt
-ex_ret_under:
-                ; No GOSUB frame: the reference's walk (both references) runs the whole stack and
-                ; discards every open FOR before it gives up and raises. The FOR
-                ; run is [CSP,FSP), so dropping the frontier to the floor discards
-                ; every open FOR in one store.
-                ld      hl,(FSP)
-                ld      (CSP),hl
-                ld      a,3                 ; ERR 3: return without gosub
-                jp      raise_error
-; ret_frame: pop the top GOSUB frame. out: DE = its saved CURLIN, BC = its resume
-; pointer, GSP -= GOSUB_FRAME, HL = the new GSP, and FSP is truncated back to the
-; frame's recorded depth. The caller has already established that the stack is
-; non-empty. A subroutine because the bare arm needs the contents while the
-; `RETURN <line>` arm needs only the GSP decrement and must not let the contents
-; reach CURLIN.
-; Notes on its body (in basic/files.asm):
-;   * Restoring the FOR run's floor (`ld (FSP),hl` of prevFSP) discards the
-;     frames opened since this GOSUB; `RETURN <line>` discards the same ones as a
-;     bare RETURN (both references), which is why both arms pop.
-;   * DE has walked to base+GOSUB_FRAME exactly, so `ld (CSP),de` drops the
-;     frame, every FOR opened since it, and a trap service record if this RETURN
-;     is a handler's -- all sit at lower addresses than DE.
 
 ; --- var_store_at: HL = a scalar's ENTRY -> coerce the live RHS into it ------
 ; in:  HL = the entry (type, name, value), DE valid iff (FACTYP) == 2,
@@ -954,14 +893,14 @@ ary_store_write:
 ; --- ex_next: NEXT [<variable>[,<variable>]...] ----------------------------------
 ; A loop is found by the address of its variable, so an array element matches none, though
 ; its subscript is worked out: `NEXT A(99)` is Subscript out of range. A variable that does
-; not exist is made, as any other target. The FOR frames in reach are [CSP, FSP), down to
-; the innermost GOSUB. The loops inside the one found are closed; if none is, all stay.
+; not exist is made, as any other target. The search goes up from SAVSTK, the newest frame,
+; as long as the frames are FORs: the innermost GOSUB ends it. The loops inside the one found are closed; if none is, all stay.
 ; `NEXT B,A` is `NEXT B : NEXT A`; the comma is read only when B's loop has ended.
 ex_next:
                 rst     $10
                 jr      nz,nx_item
                 push    hl                  ; no variable: the newest loop
-                ld      hl,(CSP)
+                ld      hl,(SAVSTK)
                 call    nx_more
                 jr      nx_have
 nx_comma:
@@ -986,7 +925,7 @@ nx_item:
                 inc     de
 nx_find:                                    ; DE = the variable's value, HL = the cursor
                 push    hl
-                ld      hl,(CSP)
+                ld      hl,(SAVSTK)
 nx_scan:
                 call    nx_more
                 push    hl
@@ -1002,21 +941,17 @@ nx_scan:
                 add     hl,bc
                 jr      nx_scan
 
-; nx_more: back if a FOR frame is left at HL, else NEXT without FOR. Keeps DE, HL.
+; nx_more: back if a FOR frame is at HL, else NEXT without FOR. Keeps BC, DE, HL.
 nx_more:
-                ld      bc,(FSP)
-                ld      a,l
-                cp      c
-                ret     nz
-                ld      a,h
-                cp      b
-                ret     nz
+                ld      a,(hl)
+                cp      FOR_TOKEN
+                ret     z
                 ld      a,1
                 jp      raise_error
 
 ; HL = the frame, [cursor]. IX is the frame from here on: the number routines keep it.
 nx_found:
-                ld      (CSP),hl
+                ld      (SAVSTK),hl
 nx_have:
                 push    hl
                 pop     ix
@@ -1079,11 +1014,11 @@ nx_test:                                    ; A = 1 / 2 / 4: the variable <, =, 
 nx_end:
                 ld      de,FOR_FRAME        ; the loop is over: its frame goes
                 add     ix,de
-                ld      (CSP),ix
+                ld      (SAVSTK),ix
                 pop     hl
                 call    skip_comma
                 jp      z,nx_comma
-                jp      exec_stmt
+                jp      go_stmt
 
 ; nx_arg: ARG := the frame's double at offset E. Clobbers BC, DE, HL.
 nx_arg:
@@ -1514,7 +1449,7 @@ oe_reraise:
 ; ON STOP / SPRITE / STRIG / KEY / INTERVAL GOSUB, INTERVAL ON|OFF|STOP, STRIG(n)
 ; ON|OFF|STOP and KEY(n) ON|OFF|STOP live in basic/trapstmt.asm, under the same labels
 ; (ex_on_stop .. ex_key_stmt), so ex_on / ex_ff_stmt reach them directly. The trap
-; machinery (check_traps, set_state, ztrap_entry, the ISR side) is elsewhere.
+; machinery (check_traps, set_state, the ISR side) is elsewhere.
 ; --- OPEN / CLOSE / MERGE / MAXFILES: a sub-ROM page-0 tenant ---
 ; The handlers are sub/filestmt.asm's (OPEN "GRP:"'s arm is basic/grpdev.asm). The
 ; four stmt_table rows land on one byte: exec_stmt enters every handler with A = its
@@ -1531,7 +1466,7 @@ oe_reraise:
 ; exs_tail. RUN <name> joins ex_ls from do_run (basic/cload.asm) with C = RUN_TOKEN;
 ; bare RUN and RUN <line> stay there. The loaders and writers stay in main
 ; (do_tape_prog, disk_prog_load, sv_tenant, bload_sub) and are called back through
-; p0cb; the continuations: run_prog_top, load_handoff and bp_ret (a handler's own
+; p0cb; the continuations: run_prog, load_handoff and bp_ret (a handler's own
 ; `ret`).
 ; --- SCREEN / COLOR / WIDTH / KEY ---
 ; basic/screen.asm's four handlers (and SCREEN's sprite-size arms from
@@ -1582,7 +1517,7 @@ exs_tail:
                 ; file_tenant (sub/filestmt.asm; sub.sym: p0_X = main's X), of ls_tenant
                 ; (sub/loadsave.asm) and of scr_tenant (sub/scrstmt.asm); ex_key_stmt is
                 ; scr_key's KEY(n) exit (basic/trapstmt.asm)
-                ; z80flow: targets exec_stmt run_prog_top end_line_end bp_ret bload_cont ms_bsave ms_bload key_drain disk_error load_error clr_wipe exa_loop ex_key_stmt
+                ; z80flow: targets exec_stmt run_prog end_line_end bp_ret bload_cont ms_bsave ms_bload key_drain disk_error load_error clr_wipe exa_loop ex_key_stmt
                 ret                         ; -> the continuation, HL = its cursor
 
 ; (trap_syntax, the trappable ERR 2 of the trap statements, is an alias of pl_syntax

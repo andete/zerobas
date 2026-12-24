@@ -6,10 +6,9 @@
 ;
 ; CLOAD and LOAD themselves and the tape reader live in the sub-ROM
 ; (sub/loadsave.asm, sub/tapeprog.asm). This file keeps what they call back into:
-; do_run / run_prog_top, the cassette ASCII reader (cas_ascii_load, cas_file0,
+; do_run, the cassette ASCII reader (cas_ascii_load, cas_file0,
 ; cas_in_getbyte, cas_get), the load commit (load_commit_prog, dpl_walk, disk_prog_load,
-; ascii_load, autoexec_run), and ctl_reloc (tail jump from for_alloc in
-; str-engine.asm; CLEAR calls it too). cascap-body.inc is included for cas_capture_name.
+; ascii_load, autoexec_run). cascap-body.inc is included for cas_capture_name.
 ;
 ; CLOAD and LOAD"CAS:" read a tokenised BASIC program off cassette into the
 ; stored-program area and make it current, as if typed:
@@ -40,7 +39,7 @@
 ;   end / ':'      -> bare RUN
 ;   LINENO_TOKEN   -> RUN <lineno> ($0E + 16-bit value): dr_lineno
 ;   anything else  -> RUN <name>: sub/loadsave.asm's ls_run loads as LOAD <name> does,
-;                     minus ,R, and runs at top level (it returns run_prog_top as the
+;                     minus ,R, and runs at top level (it returns run_prog as the
 ;                     continuation). It clears CASVFY.
 ; Bare RUN and RUN <lineno> load nothing and stay here.
 ;
@@ -58,64 +57,25 @@ ex_run:
                 inc     hl                  ; HL -> args (past the RUN token)
 do_run:
                 call    skipsp_test ; A = the first non-space byte
-                jr      z,dr_stored         ; end of statement -> bare RUN
+                jp      z,run_prog          ; end of statement -> bare RUN
                 cp      COLON
-                jr      z,dr_stored         ; `RUN : ...`      -> bare RUN
+                jp      z,run_prog          ; `RUN : ...`      -> bare RUN
                 call    is_lref             ; RUN <lineno>
                 jr      z,dr_lineno         ; start at that line
                 ld      c,RUN_TOKEN         ; RUN <name>: sub-ROM tenant (ls_tenant)
                 jp      ex_ls               ; HL on the name
-dr_stored:
-                jr      run_prog_top        ; bare RUN: the stored program, at top level
 
 ; --- dr_lineno: RUN <lineno> -- restart, then begin at the named line --------
 ; in: HL -> the line reference (docs/spec-basic-runline.md).
 ;
 ; A bare RUN that starts elsewhere. The variables, the handler and the CONT point go before
 ; the line is looked for, so they are gone after `RUN 15` with no line 15 too.
-; `ld sp,(SAVSTK)` is run_prog_top's half; it follows jump_line so an undefined line
-; raises ERR 8 from the original depth.
 dr_lineno:
                 push    hl
                 call    run_reset
                 pop     hl
                 call    jump_line
-                ld      sp,(SAVSTK)         ; ...then top level, as bare RUN does
-                jp      run_prog_at
-
-; --- run_prog_top: enter run_prog at top level, from a statement context ------
-; (docs/spec-basic-runtail.md §3.1; docs/runtail-msx1-characterization.md.)
-;
-; RUN"A:name" reaches do_run as a statement inside the enclosing line's run loop. A
-; plain `jp run_prog` there would nest the loop and overwrite SAVSTK, and the
-; enclosing loop would resume on garbage when the loaded program ends. The reference
-; prints nothing.
-;
-; The REPL's bare RUN (dl_run's `jp run_prog`) runs at dispatch_line's depth, whose
-; `ret` returns to the prompt. SAVSTK is that depth (recorded by dispatch_line,
-; basic/program.asm), so restoring it reproduces that shape. Any GOSUB/FOR context
-; between here and the prompt is discarded, as RUN means.
-;
-; autoexec_run does not come here directly: it hands the disk ROM's RUN"AUTOEXEC.BAS line to
-; dispatch_line, as a typed line, so SAVSTK is written first.
-;
-; SAVSTK = 0 is a real entry state (a disk boot jumping to basicint_run before the
-; prompt ran; the C-BIOS cold start leaves $0000). `ld sp,(SAVSTK)` would set
-; SP = $0000, the next `ret` would take $FFFF and the machine would reboot. The
-; CF-3300 runs the program. With no anchor the caller's stack stays and the program's
-; `ret` goes to the prompt.
-; Evidence: evidence/roboirq_fix9.out.
-run_prog_top:
-                ld      hl,(SAVSTK)
-                ld      a,h
-                or      l
-                jr      z,rpt_cold          ; never written: no prompt depth yet
-                ld      sp,hl               ; the prompt-clean depth
-                jp      run_prog            ; ...its `ret` now returns to the REPL
-rpt_cold:
-                ld      hl,repl
-                push    hl                  ; the program's end reaches the prompt
-                jp      run_prog
+                jp      go_line
 
                 include "basic/cascap-body.inc"     ; cas_capture_name, shared with the sub BLOAD tenant
 
@@ -344,6 +304,7 @@ ascii_load:
 ; line, only when the quote is there, so a cartridge's BASIC program does not run twice.
 ; Evidence: evidence/AE_autoexec_ref.out.
 autoexec_run:
+                call    ctl_reset           ; a disk ROM may have moved STKTOP since
                 ld      a,(LINEBUF + 13)
                 cp      '"'
                 ret     nz                  ; no AUTOEXEC.BAS
@@ -353,62 +314,6 @@ autoexec_run:
                 ldir
                 jp      dispatch_line
 
-
-; --- ctl_reloc: move the live block out of the new frame's way --------------
-; Tail-jumped from for_alloc (basic/str-engine.asm), which has set CSP to the frame's
-; base (docs/spec-basic-spmerge.md §9).
-;   in:  HL = the base (== the new frontier), DE = the frame size
-;   out: HL = the base, CF = 0, and `ret` goes to for_alloc's own caller
-;
-; `SP` lives in this region, so a frame would land below the return addresses in flight
-; and the next `ret` would pop the frame. The block between `SP` and the frontier moves
-; down by `size` and the frame takes the space it vacated.
-;
-; The block is small (§9.3): frames are pushed at a statement boundary, where the
-; expression evaluator has unwound, so it is the handler's own chain (a pushed word
-; or two, a return address or two), about ten bytes.
-;
-; for_alloc jumps here rather than calling: a `call` would push a return address onto
-; the block being relocated.
-ctl_reloc:
-                add     hl,de               ; HL = the old frontier
-                ld      b,h
-                ld      c,l
-                ld      hl,0
-                add     hl,sp               ; HL = SP
-                ld      a,c
-                sub     l
-                ld      c,a
-                ld      a,b
-                sbc     a,h
-                ld      b,a                 ; BC = frontier - SP = the block length
-                jr      c,ctr_done          ; SP above the frontier: nothing between them to move
-                ; No empty-block test: `ldir` with BC=0 would copy 65536 bytes, but the block is at
-                ; least two bytes (for_alloc's caller's return address is below the frontier).
-                or      a
-                sbc     hl,de               ; HL = SP - size = where the block goes
-                di                          ; SP first: an interrupt must not push into the block
-                ; The bare `ei` below is correct: ex_for runs with interrupts on
-                ; (statement-level pushes; the ISR only sets
-                ; TRAPPEND). The block between SP and the old frontier moves whole.
-                ; z80flow: ld-sp same
-                ld      sp,hl
-                ; SAVSTK points into the block, so it moves with it (§3 hazard 3). It is a saved
-                ; SP, the depth an abort or RESUME unwinds to; the abort's tail `ret` pops the word
-                ; at it, so an unadjusted SAVSTK would pop a wrong word.
-                ld      hl,(SAVSTK)
-                sbc     hl,de               ; CF clear: the `sbc` above cannot borrow (SP > size)
-                ld      (SAVSTK),hl
-                ld      hl,0
-                add     hl,sp               ; HL = the destination again (`ld sp,de` does not exist)
-                ex      de,hl               ; DE = destination
-                add     hl,de               ; HL = source (destination + size == SP)
-                ldir                        ; forward copy: destination < source, so the overlap is safe
-                ei
-ctr_done:
-                ld      hl,(CSP)            ; the frame's base
-                or      a                   ; CF = 0
-                ret
 
 ; --- bload_sub: tenant wrapper ---------------------------------------------
 ; The parse and the decision on the tenant's BL_STAT run in sub/loadsave.asm,

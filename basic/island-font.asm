@@ -111,16 +111,17 @@ sfm_count:
                 ld      e,a                 ; E = the count
                 jr      str_cut
 
-; ctl_reset -- empty the stack of FOR, GOSUB and trap records: it starts at STKTOP. No FN
-; call is running either (the string collector walks FNSP's chain).
+; ctl_reset -- no FOR and no GOSUB: SAVSTK is at the stack's bottom, the zero word under STKTOP that ends every search,
+; as on the references. No FN call is running either (the string collector walks FNSP's chain). Out: HL = (SAVSTK).
 ctl_reset:
                 ld      hl,0
                 ld      (FNSP),hl
                 ld      hl,(STKTOP)
-                ld      (CSP),hl
-                ld      (GSP),hl
-                ld      (FSP),hl
-                ld      (TSP),hl
+                dec     hl
+                ld      (hl),0
+                dec     hl
+                ld      (hl),0
+                ld      (SAVSTK),hl
                 ret
 
 ; --- raise_now: A = an ERR number -> raise it, from main or from a math routine of the

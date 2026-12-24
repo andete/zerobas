@@ -181,9 +181,7 @@ layout_from_himem:
                 push    hl
                 call    heap_cells
                 pop     hl
-                dec     hl
-                dec     hl
-                ld      (SAVSTK),hl
+                call    ctl_reset
                 inc     hl
                 inc     hl
                 ret
@@ -292,15 +290,6 @@ var_load_fac:
                 jp      ecpst_zero
 ; (vlf_unset_int = ret_de0: its equ is in basic/aliases-early.inc)
 ; Evidence: tools/dupspan_indep.py.
-; fch_modes_zero -- CLEAR's and MAXFILES's end: every channel's block, #0 .. #MAXFILES, may stand somewhere
-; else now (a new ceiling, another MAXFILES), so its mode byte := 0, closed, as the CF-3300's CLEAR leaves
-; them; what the RAM held there before would read as an open file. Then the next statement (HL = cursor).
-; Evidence: evidence/clearmode_ref.out.
-fch_modes_zero:
-                push    hl
-                call    fch_zero
-                pop     hl
-                jp      pop_exec
 ; fch_zero -- the mode byte of every file's block := 0: closed. Clobbers A, HL.
 fch_zero:
                 ld      a,(MAXF)
@@ -567,10 +556,11 @@ evnf_rel:
 
 ; init_ceil -- the start-up's second half, $7D31's routine: MS-BASIC's version line, which a disk ROM's
 ; hand-over calls (CALBAS) before its own banner. HIMEM stays as it is, $F380 or what a disk ROM or a cartridge
-; left; interp.asm's bh_himem does the rest: the heap and the control pool, the title, the key row; returns.
+; left; interp.asm's bh_himem does the rest: the heap, the title, the key row; returns.
 init_ceil:
                 jp      bh_himem
-; mem_boot: the start-up's layout under HIMEM, 200 bytes of string space.
+; mem_boot: the start-up's layout under HIMEM, 200 bytes of string space. Out: HL = STKTOP. It writes no zero word
+; there (ctl_reset): a disk ROM asks for the version line with its stack at STKTOP.
 mem_boot:
                 ld      a,(MAXF)
                 ld      bc,200
@@ -579,6 +569,11 @@ mem_boot:
                 call    mem_set
                 push    hl
                 call    fch_zero            ; no file is open
+                pop     hl
+                push    hl
+                dec     hl
+                dec     hl
+                ld      (SAVSTK),hl
                 pop     hl
                 ret
 ; zb_frmevl -- FRMEVL ($4C64) for code outside BASIC: HL = the text in; out: HL past the expression,
@@ -1166,31 +1161,6 @@ basicint_6f1d:
                 jp      msf_node            ; $6F1D: where MS-BASIC's name parse goes on after H.POSD (the
     ENDIF                                   ; NMS 1200 writes `inc sp / inc sp / jp $6F1D` there)
 
-; ret_frame: pop the top GOSUB frame. out: DE = its saved CURLIN, BC = its resume
-; pointer, GSP -= GOSUB_FRAME, HL = the new GSP, and FSP is truncated back to the
-; frame's recorded depth. The caller has ALREADY established that the stack is
-; non-empty. (Reached from basic/program.asm, ex_return's two arms.)
-ret_frame:
-                ld      de,(GSP)            ; DE = the read cursor
-                call    ctl_get
-                push    hl                  ; [saved CURLIN]
-                call    ctl_get
-                push    hl                  ; [resume ptr]
-                call    ctl_get             ; HL = prevFSP
-                ld      (FSP),hl            ; prevFSP: discards the FOR frames opened
-                                            ; since this GOSUB
-                ld      a,(de)              ; [6] gdelta
-                inc     de
-                ld      (CSP),de            ; one store frees the whole subtree
-                add     a,l                 ; prevGSP = prevFSP + gdelta (7-B frame)
-                ld      l,a
-                adc     a,h
-                sub     l
-                ld      h,a
-                ld      (GSP),hl
-                pop     bc                  ; BC = resume ptr
-                pop     de                  ; DE = saved CURLIN
-                ret
 ; dl_bare: is the RUN at (HL) BARE -- nothing but ':' or the end after the 3-letter
 ; keyword? CF set iff so; HL preserved (basic/program.asm, the REPL's fast path).
 dl_bare:
@@ -1466,8 +1436,7 @@ ex_new:
                 call    new_prog            ; then the stored program itself
                                             ; falls into end_line_end
 end_line_end:
-                ld      sp,(SAVSTK)
-                ret
+                jp      repl_done
 diskslot_test:
                 ld      a,(DISKSLOT_OK)
                 or      a

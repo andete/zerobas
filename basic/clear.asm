@@ -12,8 +12,7 @@
 ; <string-space> is range-checked as an int16 (negative is Illegal function
 ; call), <memory-top> by clr_chk, and both must leave room above the program
 ; (mem_fit), else Out of memory. An accepted CLEAR wipes the variables, closes
-; every open file (clr_files) and moves the stack when STKTOP moves
-; (ctl_reloc). A rejected one leaves the variables, the files and the layout.
+; every open file (clr_files) and starts the stack anew under STKTOP. A rejected one leaves the variables, the files and the layout.
 ;
 ; Each argument passes through the checked evaluators (docs/spec-basic-evalchk.md), so a malformed
 ; expression is not swallowed; trailing garbage falls through to `stmt_error`
@@ -110,32 +109,25 @@ clr_h_set:
                 jp      raise_now
 clr_done:                                   ; a bare CLEAR: nothing moved yet
                 call    clr_files
-clr_wipe:
-                push    hl                  ; clear_vars clobbers HL; guard the
-                                            ; statement cursor across the wipe
-                ; CLEAR moves the pool's frontier and the machine stack is based on
-                ; it (docs/spec-basic-spmerge.md §9). A bigger string space lowers
-                ; STKTOP, which would leave the stack above the new
-                ; frontier, inside the pool, so the next string allocation would
-                ; overwrite it. The stack is therefore moved by the delta below.
-                ld      hl,(CSP)            ; the frontier BEFORE the wipe
+clr_wipe:                                   ; HL = the text behind the statement
+                ; Every FOR and GOSUB ends and STKTOP may have moved, so the stack starts anew there. It goes first:
+                ; what is wiped below may be where it was.
+                ex      de,hl
+                ld      hl,(STKTOP)
+                dec     hl
+                dec     hl
+                ld      sp,hl
+                ld      hl,rp_ran           ; the run loop's return
                 push    hl
+                push    de
                 call    hstke
                 call    clear_vars
                 call    vars_reset          ; CLEAR wipes any live scalars/arrays too;
                                             ; VARTAB is already valid here
                                             ; (a program may already exist)
-                pop     hl                  ; the OLD frontier
-                ld      de,(CSP)            ; the NEW one
-                or      a
-                sbc     hl,de               ; HL = how far the frontier FELL
-                jr      c,clr_nomove        ; it ROSE (a smaller pool): the stack is
-                                            ; still below it; a negative delta would wrap
-                                            ; ctl_reloc
-                ex      de,hl               ; DE = the delta, HL = the new frontier --
-                call    ctl_reloc           ; ctl_reloc's contract; moves the block, SP and SAVSTK
-clr_nomove:
-                jp      fch_modes_zero      ; the blocks' modes, then the next statement (HL)
+                call    fch_zero            ; the blocks may stand somewhere new: every mode 0, closed
+                                            ; Evidence: evidence/clearmode_ref.out.
+                jp      pop_exec
 
 clr_files:                                  ; close every file, HL kept
                 push    hl

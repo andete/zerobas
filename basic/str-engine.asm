@@ -7,8 +7,7 @@
 ; layer it builds on is basic/strvar.asm, and strings are made by basic/strmake.asm. It
 ; holds the string
 ; functions (LEN, ASC, VAL, CHR$, STR$, LEFT$, RIGHT$, MID$ and the MID$ statement,
-; HEX$, OCT$, BIN$, SPACE$, INKEY$, STRING$), heap_reset, the control-frame
-; allocator for_alloc and ctl_reset, and several error-raising helpers.
+; HEX$, OCT$, BIN$, SPACE$, INKEY$, STRING$), heap_reset, frame_room, and several error-raising helpers.
 ; See docs/spec-basic-arrays-slice4a-string-heap.md and basic/PROVENANCE.md.
 ; Every string descriptor is a uniform 3-byte [len:1][ptr:2] triple; `ptr` points at a
 ; body in the string heap (a compacting allocator in the sub-ROM tenant,
@@ -72,26 +71,13 @@ sh_go:
                 or      a                   ; Z iff ERR = 0, CF = 0
                 ret
 
-; --- for_alloc / frame_room / ctl_reset: the stack of FOR, GOSUB and trap records -
-; for_alloc -- room for a FOR frame below the frontier: CF=0: HL = its base, which CSP now
-; is, and what stood below the old frontier has moved down (ctl_reloc); CF=1: no room,
-; nothing written. Clobbers A, BC, DE.
-for_alloc:
-                ld      de,FOR_ROOM
-                call    frame_room
-                ret     c
-                ld      de,-FOR_FRAME
-                add     hl,de
-                ld      (CSP),hl            ; the frontier IS the frame's base
-                ld      de,FOR_FRAME
-                jp      ctl_reloc           ; a tail jump: no extra word rides the stack
-; frame_room -- are DE bytes free between the variables and the frontier? CF=1: no.
-; Out: HL = CSP. Clobbers A, DE. No wrap: STREND < $FF00.
+; --- frame_room -- are DE bytes free between the variables and the newest frame? CF=1: no. -
+; Out: HL = (SAVSTK). Clobbers A, DE. No wrap: STREND < $FF00.
 frame_room:
                 ld      hl,(STREND)
                 add     hl,de
                 ex      de,hl
-                ld      hl,(CSP)
+                ld      hl,(SAVSTK)
                 rst     $20
                 ret
 ; --- pdf_badname: a structurally malformed 8.3 filename -> ERR 56 ----------

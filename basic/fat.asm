@@ -47,7 +47,7 @@
 ; become the variable's own type here, once: a `%` loop cuts them toward zero and raises
 ; Overflow for what it cannot hold, any other loop keeps limit and step as doubles. So NEXT
 ; has nothing to convert. The frame (FOR_FRAME, basic/sysvars.inc) is built in FOR_CUR, which
-; no expression writes, and copied to the control pool.
+; no expression writes, and copied to the stack as the newest frame.
 ; A `(` behind the name (`FOR A(1)=`) fails the `=` test.
 ex_for:
                 inc     hl                  ; past the FOR token
@@ -95,14 +95,23 @@ ex_for:
                 ld      (FOR_CUR+FRM_BODY),hl ; does not belong there is one Syntax error
                 ld      hl,(CURLIN)
                 ld      (FOR_CUR+FRM_LINE),hl
-                ; The FOR frames a NEXT may match are [CSP, FSP): moving CSP is the push.
-                call    for_alloc
-                jp      c,out_of_memory    ; it would reach the variables: Out of memory
+                ld      a,FOR_TOKEN
+                ld      (FOR_CUR),a
+                ld      de,FOR_ROOM
+                call    frame_room
+                jp      c,out_of_memory     ; it would reach the variables: Out of memory
+                pop     bc                  ; the text cursor
+                ld      de,-FOR_FRAME       ; HL = (SAVSTK)
+                add     hl,de
+                ld      (SAVSTK),hl
+                ld      sp,hl               ; the frame takes the place of what the statement had there
+                push    bc
                 ex      de,hl
                 ld      hl,FOR_CUR
                 ld      bc,FOR_FRAME
                 ldir
-                jp      pop_exec
+                pop     hl
+                jp      go_stmt
 
 ; --- for_slot: the value in hand in the loop's type -> the frame's field at HL. Out: A =
 ; the comparison of variable and limit that ends a loop with this step: 4 (>) for a positive

@@ -412,7 +412,7 @@ after time {secs} bye
 {TYPED.get(name, "") if typed is None else typed}
 """)
     r = subprocess.run(omsx_preflight.guarded(["openmsx", "-machine", machine, *media, "-script", script]),
-                       capture_output=True, text=True, timeout=100, env=dict(os.environ, OPENMSX_USER_DATA=tmp))
+                       capture_output=True, text=True, timeout=300, env=dict(os.environ, OPENMSX_USER_DATA=tmp))
     m = re.search(r"SCR (\d+) (\w+)", r.stderr + r.stdout)
     if not m:
         return ["<NO READING> " + (r.stderr + r.stdout)[-200:]]
@@ -432,7 +432,7 @@ debug set_watchpoint write_mem {0xFDA0 0xFDA3} {[peek 0xFD9F] == 0xF7} {incr all
 after time 8 {puts stderr "HOOK $all $open"; exit}
 """)
     r = subprocess.run(omsx_preflight.guarded(["openmsx", "-machine", machine, "-script", script]),
-                       capture_output=True, text=True, timeout=100, env=dict(os.environ, OPENMSX_USER_DATA=tmp))
+                       capture_output=True, text=True, timeout=300, env=dict(os.environ, OPENMSX_USER_DATA=tmp))
     m = re.search(r"HOOK (\d+) (\d+)", r.stderr + r.stdout)
     return int(m[2]) if m and int(m[1]) else None
 
@@ -448,7 +448,7 @@ def start_screen(tmp, machine):
 after time 12 {puts stderr "START [peek 0xFCAF] [peek 0xF3B0] [peek 0xF3AE]"; exit}
 """)
     r = subprocess.run(omsx_preflight.guarded(["openmsx", "-machine", machine, "-script", script]),
-                       capture_output=True, text=True, timeout=100, env=dict(os.environ, OPENMSX_USER_DATA=tmp))
+                       capture_output=True, text=True, timeout=300, env=dict(os.environ, OPENMSX_USER_DATA=tmp))
     m = re.search(r"START (\d+ \d+ \d+)", r.stderr + r.stdout)
     return m[1] if m else None
 

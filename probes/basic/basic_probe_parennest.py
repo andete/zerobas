@@ -65,16 +65,8 @@ CASES = ([(f"p{n:02d}", prog(f"p{n:02d}", parens(n)), str(n + 1)) for n in (8, 1
 # scored against the reference, so a cap that ever comes back is RED on its own
 # row -- which is what this file is for now that the defect is gone.
 #
-# 🔴 AND THE FIRST CUT FLIPPED ALL NINE TOO, AND WAS STILL WRONG (same day). A
-# bare `ld sp,(CSP)` at `repl:` produced exactly these sixteen values and took
-# THIRTY-TWO other suites down with it, because `ctl_alloc` allocates DOWNWARD
-# FROM `CSP`: with the stack based there as well, the first `GOSUB`/`FOR`/trap
-# frame landed inside live stack. What makes the second cut different is NOT this
-# file -- it is `ctl_reloc` (basic/program.asm), which moves the live block out of
-# the frame's way. These rows going green was necessary and nowhere near
-# sufficient, and the full battery plus the five excluded targets is what actually
-# decided it. Keep this paragraph: it is the reason nobody should read a green
-# parennest as the fix.
+# These rows going green says that the machine stack has the room, not that the FOR and GOSUB frames on it are right:
+# frames-acceptance, ctlcross-acceptance and trapsvc-acceptance say that.
 WRECKED: set[str] = set()
 
 

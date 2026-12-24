@@ -28,7 +28,6 @@ parse_lineno     POINTER  returns HL = the line's body, A undefined; the load lo
 blk_dev          CLOBBER  returns the device in A; HL stays the file's block, and the load reads its mode
 pnt_digstart     POINTER  returns HL = PU_NUM, or PU_NUM+1 past a `-` (sub/punum.asm); the load reads the first digit (2026-10-29, D-PUNEGLEAD)
 ldi2             POINTER  returns HL (and DE) advanced past the two bytes it copied (`ldi / ldi`, disk/kernel.asm, D-FOREIGNBASIC step 1a 2026-12-04); dpb_geo's load reads the next DPB field at HL
-ztrap_entry      POINTER  returns HL = ZTRAP + 3A; the load reads the trap state
 pu_fmtc          POINTER  returns HL = the PRINT USING format's body + C (sub/printusing.asm, D-PULONG); A is kept, so the load reads the format char (2026-11-03, sub D-REREAD)
 pu_fmte          POINTER  returns HL = the PRINT USING format's body + E (pu_fmtc's second entry); the load reads the format char (2026-11-03, sub D-REREAD)
 she_src          POINTER  returns HL = the source descriptor's address from the S16 stack block (sub/strheap.asm); the load reads its length (2026-10-16)

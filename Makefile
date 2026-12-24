@@ -2807,6 +2807,11 @@ basicrom-acceptance: machines
 filecells-acceptance: machines
 	python3 -u evidence/filecells_probe.py --check $(MACHINE_DISK)
 
+# --- frames-acceptance: SAVSTK is the newest FOR or GOSUB frame, and the frames are the references': their token, the
+# trap's entry, the line and the place in the text, a zero word at the end -------
+frames-acceptance: machines
+	python3 -u evidence/frames_probe.py --check $(MACHINE_DISK)
+
 # --- tapecells-acceptance: a file on tape keeps its position, its buffer and a byte given back where MS-BASIC does, and
 # reads LF, CR and zero bytes as the VG-8020, the CF-3300 and the NMS 8250 do -------
 tapecells-acceptance: machines
@@ -4307,8 +4312,8 @@ injector-check:
 # reset. Scope with `make direct-ctrl-acceptance ONLY=xfer,break`.
 #
 # THE PROBE IS BOOT-PER-CASE AND MUST STAY THAT WAY: half the defect it gates is
-# COLD-BOOT STATE (FSP/GSP were initialised only by run_prog), so in a batched
-# run the first case that RUNs a stored program initialises them for the whole
+# COLD-BOOT STATE (the control stack was initialised only by run_prog), so in a batched
+# run the first case that RUNs a stored program initialises it for the whole
 # boot and every later direct-mode case passes -- a green gate over a live bug.
 # Consequently this target is SLOW (80 openMSX boots);
 # oracle-dependent (needs the VG-8020 reference machine).

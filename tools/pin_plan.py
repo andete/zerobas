@@ -103,14 +103,14 @@ PINS = [
     Pin(0x4EF8, 4, bytes.fromhex("EB912FC9"), None, "D-BASICINT ex de,hl / sub c / cpl / ret"),
     Pin(0x6CF3, 3, "jp", "lh_back", "D-BASICINT BLOAD,R continuation: jp lh_back"),
     # $73AC is the RUN entry's body (basic/field.asm basicint_run), not a `jp` to
-    # it: call $4253; the `jp run_prog_top` after it moves.
+    # it: call $4253; the `jp run_prog` after it moves.
     # $72D4 / $72E9 are the tape bodies (basic/field.asm): the 6 bytes checked are
     # their address-free head -- push bc / push de / push hl / call TAPIN ($00E4)
     # or TAPION ($00E1); the `jp c,dpl_dio` after them moves.
     Pin(0x72D4, 6, bytes.fromhex("C5D5E5CDE400"), None, "D-BASICINT2 tape byte read: TAPIN, ERR 19"),
     Pin(0x72E9, 6, bytes.fromhex("C5D5E5CDE100"), None, "D-BASICINT2 tape start: TAPION, ERR 19"),
     Pin(0x73AC, 3, bytes.fromhex("CD5342"), None,
-        "D-BASICINT RUN entry: call $4253 (relink), then run_prog_top"),
+        "D-BASICINT RUN entry: call $4253 (relink), then run_prog"),
     # The MS-BASIC locations a disk ROM's FILES / BINS / BINL call (D-IFACEVALID, evidence/AE_nmscalbas_ref.out).
     # $7323 is a body, checked by its address-free head (
     # PTRFIL $F864, TTYPOS $F661 are fixed cells).

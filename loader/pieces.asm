@@ -27,15 +27,18 @@ sub_first:
 
 ; the stack from STKTOP, a cartridge's program, then the disk ROM's start-up line
 boot_run:
-                ld      sp,(STKTOP)
+                ld      sp,(SAVSTK)
                 ld      hl,$FFFF
                 ld      (CURLIN),hl         ; no program line yet: an error names none
+                ld      a,2
+                ld      (PRMWANT),a         ; the build with a prompt shows it when the program ends
                 call    brom_run
                 call    autoexec_run
                 jp      repl
 
 ; no line editor: a program that ends leaves its screen as it is
 repl:
+repl_done:
                 ei
                 jr      repl
 
@@ -303,7 +306,7 @@ at_7323:        ld      a,(TTYPOS)          ; a new line, unless at the line's s
 at_739A:        xor     a                   ; a disk ROM returns here to run what it loaded: file 0 closed first
                 call    ms_close_a
                 call    ms_linker
-                jp      run_prog_top
+                jp      run_prog
 at_73AC:        jp      $739E               ; RUN
 at_7D2F:        dw      start_screen        ; the start-up screen
                 jp      init_ceil           ; $7D31: the version line

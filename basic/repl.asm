@@ -26,24 +26,9 @@
 ; points (CHGET, CHPUT). No disassembly.
 
 repl:
-                ; --- base the machine stack in the pool ---
-                ; docs/spec-basic-spmerge.md §3/§9.4. SP is rebased to the pool
-                ; frontier on every pass, so a deeply nested parenthesised
-                ; expression has room (the references answer to depth 32).
-                ;
-                ; Sited here only: `repl` is entered by `jp` only (basic/interp.asm
-                ; and the `jr repl` below) and never returns, so discarding the stack
-                ; here discards nothing live. Every other candidate has a return
-                ; address in flight (spec §3 lists them).
-                ; Re-read on every pass, never cached: `CLEAR n,addr` moves `STKTOP`
-                ; and so moves `CSP`, and rereading it makes the stack follow
-                ; `CLEAR`/`RUN`/`NEW` (spec §17).
-                ; Frames may be live here -- a `Break` leaves the GOSUB/FOR frames
-                ; standing so `CONT` can resume -- so the stack is based at the
-                ; frontier, below them, not at `STKTOP`.
-                ; There is no cold-boot zero guard: on a cold boot ctl_reset has run
-                ; before the first `repl` entry (CSP is already set), and every
-                ; other entry is a `jp` from a running machine.
+                ; The stack starts under the newest FOR or GOSUB frame: a Break leaves the frames for CONT, and a typed
+                ; FOR stays open for a typed NEXT. The prompt is entered by `jp` only and never returns.
+                ld      sp,(SAVSTK)
                 ; --- flush a partial PRINTER line ---
                 ; `LPRINT"A";` leaves a trailing CR/LF in the printer log, while
                 ; `LPRINT"ABC";:PRINT LPOS(0)` reads 3, and LPOS from a separate
@@ -95,6 +80,8 @@ repl_read:
                 ; alone" is that value.
                 ld      (PRMWANT),a
                 call    dispatch_line       ; store / RUN / NEW / direct-execute
+repl_done:                                  ; a run or a typed line ends here, from any depth
+                ld      sp,(SAVSTK)
                 ld      a,(PRMWANT)
                 or      a
                 jr      z,repl_read         ; a silent line: no prompt

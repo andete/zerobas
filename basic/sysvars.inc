@@ -841,8 +841,7 @@ TOKMAX_BODY     equ     314     ; logical ceiling: a longer body is refused (ERR
 ; ARYTAB is an equate; vars_reset starts them at VARTAB (on RUN, NEW, CLEAR, MAXFILES,
 ; a program edit), ARYTAB and STREND also by whatever makes or erases a variable or an array.
 ; Evidence: probes/basic/basic_probe_sysvarsweep.py, evidence/ptrchain_probe.py.
-; every `ld (SAVSTK),sp` (go_stmt, direct mode) is at its routine's entry depth; its other
-; writes (ctl_reloc, the DEF FN frame copy) move it with the block it points into;
+; SAVSTK is written where a frame comes or goes (FOR, NEXT, gosub_push, RETURN) and by ctl_reset;
 ; Evidence: docs/sysvar-rehoming-decisions.md §3; docs/spec-basic-error-handling-s2b-packet.md §3.
 ; every reset through it abandons the running statement (unwind)
 ; z80flow: stack-anchor unwind
@@ -869,9 +868,8 @@ TOKMAX_BODY     equ     314     ; logical ceiling: a longer body is refused (ERR
 ; Evidence: docs/spec-basic-oneflg-reset-scope.md.
 ; ONEFLG stores $FF (the reference's value, not 1) inside a handler; its readers test it with `or a`.
 ; The event-trap table ZTRAP is the published TRPTBL ($FC4C-$FC99, 78 B, 3 B an entry) in the reference's layout and
-; bits; C-BIOS's interrupt and keyboard scan raise SPRITE, INTERVAL, STRIG and KEY events in it, BASIC the rest. The
-; dispatch bookkeeping (TRAPSVC) sits in its unused tail, one contiguous block with it because trap_init zero-fills
-; both at cold boot and RUN.
+; bits; C-BIOS's interrupt and keyboard scan raise SPRITE, INTERVAL, STRIG and KEY events in it, BASIC the rest.
+; trap_init zero-fills it at cold boot and RUN.
 ; Evidence: docs/spec-basic-interrupt-traps.md §3; docs/concepts/interrupts-and-traps.md;
 ;           evidence/AE_trapref.out .. AE_trapref3.out (the bits, and which side raises what).
 ZTRAP           equ     $FC4C   ; 18 entries * 3 B = 54 B ($FC4C..$FC81). Each entry =
@@ -898,11 +896,6 @@ ZTS_PENDING     equ     $04     ; bit 2 = an event occurred, awaiting dispatch
 TRAPPEND        equ     $FBD8   ; 1 B = ONGSBF, the published "a trap is pending" cell: 1 = an event came in on an entry that
                                 ; is ON (the BIOS sets it, or BASIC for STOP and at ON / RETURN). Gates the run-loop check_traps;
                                 ; cleared once nothing is firable.
-TRAPSVC         equ     $FC87   ; 1 B: count of live SERVICING entries == depth of the
-                                ; service stack. Gates ex_return's re-enable hook (0 = no added cost on a normal RETURN).
-; The service record lives in the control pool (TSP), pushed right after its GOSUB frame so it sits directly below
-; it, out of the [CSP,FSP) run a NEXT walks. TRAPSVC is only the count, because ex_return gates on it with one RAM
-; load per RETURN. A RETURN is the trap's own when TSP + TRAP_FRAME == GSP; there is no stored key.
 ; --- BLOAD tenant marshalling (docs/keywords/BLOAD.md "Where it lives") -------
 ; The BLOAD verb body is a sub-ROM page-1 tenant (sub/bload.asm). subrom_call clobbers every register and forces
 ; CF=0 on return, so the one input and the one output ride through RAM, in their own cells (not aliases of
@@ -2038,30 +2031,25 @@ CAS_VMIS        equ     $F879   ; sticky: 1 = a verify mismatch was seen (1) -- 
 ;
 ;   [VARTAB .. STREND)  variables + arrays, growing UP
 ;        [ the free gap ]
-;                            control frames, growing DOWN   <- CSP
+;                            control frames, growing DOWN   <- SAVSTK
 ;   STKTOP
 ;   (STKTOP .. MEMSIZ]      the string space
 ;   [FILTAB .. C)           the file blocks          C = min(HIMEM,the text ceiling)
 ;
-; FSP is the FOR run's floor, not an index. The FOR frames a `NEXT` may match are
-; exactly [CSP, FSP) -- everything pushed since the last non-FOR frame. Both references
-; refuse to match a `FOR` frame lying below a live GOSUB frame, and this reproduces that
-; with no per-frame type tag and no walk. (docs/spec-basic-forvar.md §4.1/§4.6)
-GSP             equ     $FC92   ; newest GOSUB frame's address; == STKTOP if none (2)
-FSP             equ     $FC94   ; the FOR run's FLOOR: FOR frames are [CSP,FSP) (2)
-; A FOR frame, 25 B, the reference's size (docs/reference-stack-frames.md §2). Limit and step
-; are in the variable's type: a `%` loop's are integers in the first two bytes of their
+; SAVSTK (published) is the newest frame, and the stack of a statement starts under it, as on the references. Each frame
+; starts with its token, so a search walks up from there: NEXT over FOR frames only, RETURN over them to the first GOSUB.
+; The zero word under STKTOP ends it. Evidence: evidence/frames_probe.out.
+; A FOR frame. Limit and step are in the variable's type: a `%` loop's are integers in the first two bytes of their
 ; fields, any other loop's are doubles.
 FOR_FRAME       equ     25
-FRM_KIND        equ     0       ; the variable's type: 2 / 4 / 8 (1)
-FRM_VALUE       equ     1       ; the address of its value: a scalar does not move (2)
+FRM_VALUE       equ     1       ; (0: the FOR token) the address of its value: a scalar does not move (2)
 FRM_ENDS        equ     3       ; the comparison of variable and limit that ends it, 0 none (1)
-FRM_STEP        equ     4       ; (8)
-FRM_LIMIT       equ     12      ; (8; offset 20 is not used)
+FRM_KIND        equ     4       ; the variable's type: 2 / 4 / 8 (1)
+FRM_STEP        equ     5       ; (8)
+FRM_LIMIT       equ     13      ; (8)
 FRM_LINE        equ     21      ; CURLIN of the FOR (2)
 FRM_BODY        equ     23      ; the text behind it (2)
 FOR_CUR         equ     BUFTX   ; FOR builds its frame here (25)
-CSP             equ     $FC8A   ; the pool's allocation frontier, descending (2)
 ; --- CTL_STACK_MARGIN: what the pool leaves for the MACHINE STACK ------------
 ; SP descends from the pool's frontier, so the frontier cannot be allowed down to STREND:
 ; the next expression the evaluator parses would run below it and into the arrays.
@@ -2082,13 +2070,13 @@ CSP             equ     $FC8A   ; the pool's allocation frontier, descending (2)
 ; Evidence: evidence/deepctl_edge_probe.py, evidence/flatedge_probe.py, evidence/guardattr_probe.py,
 ;   evidence/stackcorrupt_run.out.
 STK_EVAL_RESERVE equ   115    ; see stk_guard; checked by stackcorrupt's leaf rows
-; What a FOR and a GOSUB (or a trap) want free between the variables and the frontier, their
+; What a FOR and a GOSUB (or a trap) want free between the variables and SAVSTK, their
 ; own frame of FOR_FRAME / GOSUB_FRAME bytes included: the VG-8020's to the byte, at every
 ; depth. What is left below the frame, 125 and 127 bytes, is more than STK_EVAL_RESERVE and
 ; STK_ALLOC_RESERVE ask. On a refusal the pool is emptied (out_of_memory).
 ; Evidence: probes/basic/basic_probe_memedge.py.
-FOR_ROOM        equ     150
-GOSUB_ROOM      equ     134
+FOR_ROOM        equ     148
+GOSUB_ROOM      equ     132
 CTL_STACK_MARGIN equ    256    ; ctllim-acceptance is green at this size; a larger one costs GOSUB depth for nothing.
                                ; Its one user is the GC's sort-buffer headroom
                                ; (sub/strheap.asm); the three edges below use
@@ -2109,17 +2097,7 @@ STK_ALLOC_RESERVE equ   110
 ; less this reserve.
 ; Evidence: evidence/storeedge_after.out, evidence/storeedge_probe.py.
 STK_STORE_RESERVE equ   135
-TSP             equ     $FC8E   ; newest trap SERVICE record; valid iff TRAPSVC != 0 (2)
-GOSUB_FRAME     equ     7       ; [CURLIN:2][resume:2][prevFSP:2][gdelta:1].
-                                ; prevFSP: restoring it discards every FOR opened since the
-                                ; GOSUB. The previous GOSUB frame (the chain -- FOR frames
-                                ; interleave) is prevFSP + gdelta: FSP <= GSP always, and the
-                                ; only thing that can sit between them is ONE trap service
-                                ; record (3 B), because a trap pushes its record right under its
-                                ; own GOSUB frame and moves FSP to it (basic/traps.asm), so
-                                ; gdelta is 0 or 3. 7 B is the reference's GOSUB frame size
-                                ; (docs/reference-stack-frames.md).
-TRAP_FRAME      equ     3       ; [prevTSP:2][idx:1]
+GOSUB_FRAME     equ     7       ; [GOSUB token][the trap's entry in ZTRAP, or 0:2][CURLIN:2][where to go on:2]
 SL_CEIL         equ     $F71A   ; store_line: the ceiling a store stays below (2 B)
 ; $F71C..$F73F is the persistent diskless set -- ARL_GETBYTE, RL_AUTO, FCH_MODE, PRMWANT:
 ; the cells a loader's NEXT statements read after a load over $ECF8..$F37F. Rule: only
@@ -2633,13 +2611,9 @@ MSGESC_SUB      equ     6       ; body = this byte alone -> the sub-ROM tenant
     IF GFX_DTY + 2 > ERRFLG
                 db      S11_DRAW_TARGET_OVERRAN_INTO_ERRFLG
     ENDIF
-; SUBSLOT_OK must sit past trap_init's fill (ZTRAP..TRAPSVC), which runs at every clear_vars.
-    IF SUBSLOT_OK <= TRAPSVC
+; SUBSLOT_OK must sit past trap_init's fill of ZTRAP, which runs at every clear_vars.
+    IF SUBSLOT_OK < ZTRAP + ZTRAP_NENT*ZTRAP_ENTSZ
                 db      BOOTCELLS_SUBSLOT_OK_INSIDE_TRAP_INITS_FILL
-    ENDIF
-; ...and the control pool's six pointers inside TRPTBL's reserved tail.
-    IF CSP <= SUBSLOT_OK || FSP + 2 > DISKOP_ERR
-                db      BOOTCELLS_CONTROL_POOL_LEFT_THE_TRPTBL_TAIL
     ENDIF
     IF GFX_Y2 + 2 > GFX_DPTR
                 db      S11_LINE_ENDPOINTS_OVERRAN_INTO_GFX_DPTR

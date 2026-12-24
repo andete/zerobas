@@ -339,9 +339,10 @@ reference has zeros. The interrupt side only sets bits and the `TRAPPEND` flag,
 which is `ONGSBF`; Ctrl-STOP's event is BASIC's, from the `INTFLG` the
 interrupt sets, and its repeat while held is the keyboard's auto-repeat. The
 run loop reads that flag at `rp_trapchk`, and `check_traps` in
-[basic/traps.asm](../../basic/traps.asm) pushes an ordinary `GOSUB` frame plus
-a small service record, marks the trap in service and jumps to the handler.
-`RETURN` recognises its own trap's record (`trap_return_check`) and switches
+[basic/traps.asm](../../basic/traps.asm) pushes a `GOSUB` frame with the
+address of the trap's entry in it, as the references do, marks the trap in
+service and jumps to the handler. `RETURN` finds the entry in the frame
+(`trap_return_check`) and switches
 the trap back on. `trap_init` empties the table at power-on, `RUN`, `NEW` and
 `CLEAR` (`clear_vars` in [basic/vars.asm](../../basic/vars.asm)).
 

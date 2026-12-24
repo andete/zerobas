@@ -70,7 +70,7 @@ iic_no:
 ; --- newstt ($4601): the next statement, for code outside BASIC -------------------
 ; A Disk BASIC handler leaves a statement by SP := (SAVSTK), HL := past the statement
 ; (its ':' or the line's end), `jp $4601`
-; (measured on the VG-8020). SAVSTK is the SP at which rp_exec made its
+; (measured on the VG-8020). SAVSTK is the newest FOR or GOSUB frame, where rp_exec made its
 ; `call exec` (direct and run mode) and exec_stmt ends a line by `ret z`, so call it
 ; and go on at rp_ran as rp_exec does. The address and contract are the MSX2 Technical
 ; Handbook's (ch.2); the code is our own.
@@ -370,8 +370,7 @@ nnm_ok:
 ; trap_init: reset the whole ZTRAP table + all bookkeeping to zero -- every trap
 ; OFF, no handler, no pending, counters/gates clear. Called at cold boot (before
 ; any statement runs) and at RUN, so garbage RAM can never look like a phantom
-; armed trap. Zeroes ZTRAP..TRAPSVC ($FC4C..$FC87) in one fill. The edge shadow
-; is bit 6 of each entry, so the same fill clears it. A second fill clears
+; armed trap. The first fill clears
 ; FNKFLG..ONGSBF (TRAPPEND is ONGSBF, $FBD8, just past FNKFLG, 10 B): every KEY(n)
 ; is OFF after RUN, so FNKFLG must not divert a key. Clobbers A, BC, DE, HL.
 trap_init:
@@ -379,7 +378,7 @@ trap_init:
                 ld      bc,TRAPPEND-FNKFLG  ; FNKFLG..ONGSBF (= TRAPPEND), 11 B
                 call    ti_fill
                 ld      hl,ZTRAP
-                ld      bc,TRAPSVC-ZTRAP    ; ZTRAP..TRAPSVC ($FC88 is SUBSLOT_OK)
+                ld      bc,ZTRAP_NENT*ZTRAP_ENTSZ-1
                 jr      ti_fill
     IF TRAPPEND != FNKFLG+10
                 db      TRAP_INIT_ASSUMES_ONGSBF_RIGHT_AFTER_FNKFLG
@@ -761,10 +760,7 @@ clear_vars:
                 ; (docs/control-stack.md §1).
                 call    ctl_reset
                 ; Disarm the event traps too: an armed ON INTERVAL trap does not
-                ; fire after CLEAR on the VG-8020. Resetting GSP without TRAPSTK
-                ; would let a later GOSUB/RETURN land on a stale record's saved
-                ; gsp and re-enable a killed trap (docs/control-stack.md §4).
-                ; trap_init already runs on cold boot and RUN, so this adds NEW
+                ; fire after CLEAR on the VG-8020. trap_init already runs on cold boot and RUN, so this adds NEW
                 ; and CLEAR and is idempotent on the others.
                 ; Evidence: evidence/clrarm_probe.py.
                 call    trap_init

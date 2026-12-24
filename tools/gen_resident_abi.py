@@ -149,7 +149,6 @@ REQUIRED_SUB2_P0CB: list[str] = [
     "p0_exec_stmt=exec_stmt",   # the continuation most arms return in DE
     "p0_gb_illegal=gb_illegal",  # ERR 5
     "p0_eval_addr=eval_addr",
-    "p0_ztrap_entry=ztrap_entry",
     "p0_skip_comma=skip_comma",
     # CONTINUATION (returned in DE, never p0cb'd): KEY(n) ON|OFF|STOP, which
     # sub2's scr_key hands back to main's trap arm on the `(`.
@@ -208,7 +207,7 @@ REQUIRED_SUB2_P0CB: list[str] = [
     "p0_dsk_ascii_drive=dsk_ascii_drive",
     # SAVE / CSAVE / BSAVE / LOAD / CLOAD / BLOAD / RUN <name>, sub/loadsave.asm.
     # CONTINUATIONS (returned in DE, never p0cb'd):
-    "p0_run_prog_top=run_prog_top",   # LOAD ,R / RUN <name>
+    "p0_run_prog=run_prog",   # LOAD ,R / RUN <name>
     # (p0_bp_ret above doubles as the handler's own `ret`)
     # ordinary returning routines; the loaders and writers stay main's:
     "p0_disk_prog_load=disk_prog_load",

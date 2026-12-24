@@ -48,17 +48,6 @@ fre_abort_low:
                 ; leaves) must not `ret` into the helper's caller, so SP is
                 ; reset to SAVSTK here.
                 ;
-                ; The `ret` at the end of the print tail is then exactly right in
-                ; both modes: run_prog and dl_cmd each `ld (SAVSTK),sp`
-                ; immediately before entering the run loop, and the loop's normal
-                ; exit is a `ret` at that same depth. So this reset plus the
-                ; tail's `ret` is the ordinary end-of-RUN / end-of-line exit,
-                ; taken early. (the run loop reaches its exit by `jp cont_record`, a
-                ; tail call, so cont_record's `ret` is that loop-exit `ret`.)
-                ;
-                ; Reset first, before the message is printed: the printing
-                ; routines push and pop below the new SP and never touch the word
-                ; at it, which is the return address the tail consumes.
                 ld      sp,(SAVSTK)
                 ; An untrapped abort stops the music (run and direct mode alike,
                 ; hence here in the funnel); a trapped error does not, and that
@@ -92,7 +81,8 @@ fre_abort_low:
                 ; Evidence: evidence/readerl_run.out.
                 call    print_msg_stopcr
                 ld      hl,(ERRLIN)
-                jp      print_in_line       ; " in <ERRLIN>" + CRLF, or CRLF
+                call    print_in_line       ; " in <ERRLIN>" + CRLF, or CRLF
+                jp      repl_done
 
 ; The reference's ERR 21 text. err_msgtab entry 21 (basic/missing.asm) points
 ; here, which also makes `ERROR 21` print it.
