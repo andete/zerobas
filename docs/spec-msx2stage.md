@@ -5,7 +5,7 @@ fixes for the msx2 and higher bios calls, basic comes later."* No zerobas BASIC 
 
 ## 1. The staging area
 
-- **The source.** zerobas holds one copy of C-BIOS's source, [cbios/](../cbios/) (based on 0.35, cbios/UPSTREAM).
+- **The source.** zerobas holds one copy of C-BIOS's source, [cbios/](../cbios/) (based on 0.36, cbios/UPSTREAM).
   A fix to an MSX2 / MSX2+ BIOS call is an edit under `cbios/src/`.
 - **The machines.** `make machines` builds every C-BIOS main ROM from that copy and installs each as
   `zerobas_CBIOS_<GEN>_<REGION>[_DISK]` ([variants.md](variants.md)). The rows below use `zerobas_CBIOS_MSX2_EU_DISK`,

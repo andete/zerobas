@@ -41,6 +41,14 @@ merged_basic_pad_font   MACRO
                 include "basic/island-font.asm"
                 ENDM
 
+; MS-BASIC keeps its double-precision add at $269A, and a disk ROM calls it there directly:
+; src/inlin.asm expands this between two of its routines, on each generation the two
+; that end just below that address.
+merged_basic_dadd       MACRO
+                ds      $269A - $
+                jp      ms_dadd
+                ENDM
+
                 include "main_msx1_eu.asm"
 
 ; The BASIC, from the end of C-BIOS's page-0 code to $7FFF, plus its pieces in

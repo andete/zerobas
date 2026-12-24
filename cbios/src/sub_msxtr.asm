@@ -1,4 +1,4 @@
-; C-BIOS sub-ROM for an MSX turbo R machine
+; C-BIOS sub ROM for MSX turbo R machines
 ;
 ; Copyright (c) 2026 Joost Yervante Damad.  All rights reserved.
 ;
@@ -25,8 +25,8 @@
 
                 include "hardware.asm"
 
-VDP:            equ     V9958           ; all the MSX2+ has, and
-SUB_MSXTR:      equ     1
+VDP:            equ     V9958
+TURBO_R:        equ     YES
 
                 include "sub.asm"
 

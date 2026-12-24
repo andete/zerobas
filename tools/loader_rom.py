@@ -19,7 +19,7 @@ named in a table or fallen into is taken along, except the entry points in LEFT_
 build/loader-c-bios.rom is the C-BIOS MSX1 image without a BASIC with this ROM in its page 1.
 
 With --prompt it has a prompt too: typed and stored lines, LIST, DELETE and CONT. That is more than 16 KB, so routines go
-into the runs of zeros below $4000 that C-BIOS's four MSX1 variants have in common, the prompt's own first. It is
+into the filler (runs of $00 or $FF) below $4000 that C-BIOS's four MSX1 variants have in common, the prompt's own first. It is
 one image for each variant: build/prompt-c-bios.rom, and _br, _eu and _jp.
 
     python3 tools/loader_rom.py [--prompt]     # after `make machines`, which builds the images it reads
@@ -40,7 +40,7 @@ BASE, END = 0x4000, 0x8000
 # They are assembled here with WITH_BASIC set (cbios/src/main.asm): no line for each ROM that starts.
 IMAGE = "build/cbios_with_basic_eu.rom"
 IMAGE_LST = "build/cbios_with_basic_eu.lst"
-# The images the small BASIC with a prompt goes into, and the shortest run of zeros there that is worth using.
+# The images the small BASIC with a prompt goes into, and the shortest run of filler there that is worth using.
 VARIANTS = ("", "_br", "_eu", "_jp")
 VARIANT = "build/cbios_with_basic%s.rom"
 SHORTEST = 100
@@ -636,10 +636,11 @@ def place(body, fixed, asm, stay, spare):
 
 
 def low_room(images):
-    """[address, bytes]: the runs of zeros below $4000 that all the images have. The first byte of a run is left alone: it
+    """[address, bytes]: the runs of one filler byte, $00 or $FF, below $4000 that all the images have. The first byte of a run is left alone: it
     can be the end of what stands before it."""
-    used = bytes(any(column) for column in zip(*(r[:BASE] for r in images)))
-    return [(m.start() + 1, m.end() - m.start() - 1) for m in re.finditer(rb"\0{%d,}" % SHORTEST, used)]
+    same = bytes(c[0] if len(set(c)) == 1 else 1 for c in zip(*(r[:BASE] for r in images)))
+    return [(m.start() + 1, m.end() - m.start() - 1)
+            for m in re.finditer(rb"\x00{%d,}|\xff{%d,}" % (SHORTEST, SHORTEST), same)]
 
 
 def spread(body, sym, need, rooms, first, stay):

@@ -7,7 +7,7 @@
     <manufacturer>C-BIOS</manufacturer>
     <code>MSX-MUSIC</code>
     <release_year>2026</release_year>
-    <description>An FM music cartridge with C-BIOS's FM BIOS and 8 KB of SRAM, as an FM-PAC has.</description>
+    <description>An FM music cartridge with C-BIOS's FM BIOS and 8 KB of SRAM.</description>
     <type>sound expansion</type>
   </info>
 

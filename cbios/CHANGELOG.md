@@ -8,42 +8,55 @@ date.
 
 ## [Unreleased]
 
+## [0.36] - 2026-12-24
+
 ### Added
 - TRIGHT and TLEFTC in the sub-ROM
 - DSPFNK in the sub-ROM
 - DOGRPH in the sub-ROM draws a line; SCALXY there scales SCREEN 2 and 4
-- SCANR and SCANL in SCREEN 5-8
+- SCANR and SCANL in the main ROM work in SCREEN 5-8
 - CLRTXT in the sub-ROM
 - DELLNO and INSLNO in the sub-ROM
 - PUTVRM in the sub-ROM
-- KYKLOK and PUTCHR in the sub-ROM, on the Japanese machines
-- BEEP on MSX2 plays the sound and volume of SET BEEP; a new clock chip gets default settings at start-up
+- KYKLOK and PUTCHR in the sub-ROM, on Japanese machines
+- BEEP on MSX2 and MSX2+ plays the sound and volume of SET BEEP
+- An MSX2 or MSX2+ whose clock chip holds no valid settings gets default ones at start-up
+- An MSX2 or MSX2+ starts with the clock chip's settings: screen position, mode, width and colours
 - PROMPT, SDFSCR and SETSCR in the sub-ROM
-- The MSX2 start-up applies the clock chip's settings: screen mode, width, colours, position and beep; MSX-DOS starts in that screen
 - BLTVD, BLTDV, BLTMD and BLTDM in the sub-ROM, with a disk ROM
-- KNJPRT in the sub-ROM draws a kanji character
-- A 16x16 kanji font ROM for the Japanese MSX2 (JIS level 1) and MSX2+ (levels 1 and 2) machines, from the public domain Shinonome font
-- MSX-MUSIC's FM BIOS works on MSX2+: WRTOPL, INIOPL, MSTART, MSTOP, RDDATA, OPLDRV and TSTBGM; its 64 voices are C-BIOS's own
-- openMSX extension C-BIOS_MSX-MUSIC: C-BIOS's FM BIOS as an FM music cartridge for any machine, with the 8 KB of SRAM that games save to on an FM-PAC
-- The auto-fire slider (Ren-Sha Turbo) on the Japanese MSX2+ machines
-- MSX turbo R, experimental: C-BIOS_MSXturboR_JP, a machine with a disk drive, with CHGCPU, GETCPU, PCMPLY, PCMREC, the FM BIOS, the kanji font, the auto-fire slider, MSX-MIDI's interrupt hooks and the BIOS in RAM in R800 DRAM mode; tried in openMSX only, not yet on a real machine; no MSX-DOS 2
+- KNJPRT in the sub-ROM draws a character of the kanji ROM
+- cbios_kanji.rom, a 16x16 kanji font from the public domain Shinonome font, for the Japanese MSX2 (JIS level 1) and MSX2+ (levels 1 and 2) machines
+- The FM BIOS of MSX-MUSIC on the MSX2+ works: WRTOPL, INIOPL, MSTART, MSTOP, RDDATA, OPLDRV and TSTBGM; the 64 voices are C-BIOS's own and sound different from other makers'
+- The C-BIOS_MSX-MUSIC openMSX extension: an FM music cartridge with C-BIOS's FM BIOS, for machines without MSX-MUSIC, and 8 KB of SRAM for games that save to an FM-PAC
+- The auto-fire slider (Ren-Sha Turbo) on the Japanese MSX2+ machines, in openMSX: `set renshaturbo 0` (off) to `100`
+- MSX turbo R, experimental: the openMSX machine C-BIOS_MSXturboR_JP, with a disk drive. It has CHGCPU, GETCPU, PCMPLY, PCMREC, the FM BIOS, the kanji font, the auto-fire slider and MSX-MIDI's interrupt hooks. Tried in openMSX only; it has no MSX-DOS 2
 
 ### Changed
-- cbios_disk.rom is zerobas tag cbios-disk-rom-9: it uses the clock chip of an MSX2 and newer for the date and time, asks for the right disk on one drive before a sector call or a format, and keeps an open file on its own disk
+- cbios_disk.rom is zerobas tag cbios-disk-rom-9: on MSX2 and newer the clock chip gives the date and time; with one drive, PHYDIO, DSKIO and DSKFMT ask for the right disk, and an open file stays on its own disk
 - BLTVM and BLTMV in the sub-ROM are faster
-- The MSX1 main ROMs hold no MSX2 code; their start-up no longer writes VDP register 8
+- The sub-ROM is now two files: cbios_sub_msx2.rom and cbios_sub_msx2+.rom replace cbios_sub.rom; a machine file of your own needs the new name
+- The "No cartridge found." screen says that C-BIOS starts disks too when there is a disk drive
+- The MSX1 main ROMs hold no MSX2 code, and their start-up no longer writes VDP register 8, which an MSX1 does not have
 
 ### Fixed
+- SCANR and SCANL on the MSX2 and up drew the wrong thing in SCREEN 0 and 1, and in SCREEN 3 on page 0 instead of the active page
+- READC on the MSX2 and up gave the wrong colour in SCREEN 0 and 1, ignored the active page in SCREEN 3, and changed IX in SCREEN 5-8
+- SETC on the MSX2 and up ignored the active page in SCREEN 3
+- NSETCX on the MSX2 and up drew the wrong thing in SCREEN 0 and 1
+- DSPFNK on the MSX2 and up ignored the active page when the cursor was on the function key line's row: it scrolled page 0
+- Xak did not find an FM-PAC and played no FM music through it
+- The start-up wrote RET instructions past the end of the hooks, up to $FFE7 instead of $FFD8; an MSX1 no longer writes anything above the hooks
 - The start-up's RAM search left $F0 in the first byte of every RAM page; a disk's boot loader that ran through empty RAM reset the machine
-- GTPAD could give a wrong touch pad position when the pen was lifted during the read; the read is also faster
+- GTPAD could give a wrong touch pad position when the pen was lifted or moved during the read
 - PHYDIO returned HL changed after a disk access
 - CALLF gave the called routine a stray flags byte in IY instead of the caller's
 - ISFLIO did not call its hook H.ISFL
 - The MSX2 and MSX2+ start-up logo overwrote the RAM at $C000-$EA7F, which a program may keep across a reset
 - A _DISK machine without a disk crashed after MSX-DOS's date question; it shows "No cartridge found." now
+- With a disk that does not hold MSX-DOS, such as a data disk or a game in BASIC, a machine with a disk drive restarted over and over; it shows "No cartridge found." now, also after MSX-DOS's BASIC command
 - The disk ROM could hang the machine at start-up when a timer interrupt came while it wrote its timer hook
 - With Microsoft's BASIC, OPEN and SAVE on the C-BIOS_Disk extension took file names that a disk ROM refuses, such as A+B
-- SCANR and SCANL in the sub-ROM did nothing in SCREEN 5-8 and scanned SCREEN 2 and 4 in the wrong unit
+- SCANR and SCANL in the sub-ROM did nothing in SCREEN 5-8 and scanned SCREEN 2 and 4 in the wrong unit; below SCREEN 5 they ignored ACPAGE
 - REDCLK and WRTCLK could read or write the wrong block of the clock chip
 - NVBXLN drew a wrong box unless the corners came in top-left, bottom-right order
 - NVBXFL did not clip its corners, and returned before the VDP had finished
@@ -52,19 +65,25 @@ date.
 - GRPPRT in SCREEN 5-8 drew control codes as characters and never wrapped at the right edge
 - CLS in SCREEN 5-7 used a wrong fill colour for some values of BAKCLR and left out the function key line
 - CHGCLR in the sub-ROM set wrong colours for values above 15
-- WRTVDP kept no copies of R#25-R#27 in the sub-ROM and did not pass on R#0's digitize bit
-- SETPAG set the VDP's table registers wrongly outside SCREEN 5-8
+- WRTVDP in the MSX2+ sub-ROM kept no copies of R#25-R#27
+- WRTVDP did not pass on a change of R#0's external video bit to R#9 and the AV control port
+- CHPUT saved the cursor column in TTYPOS counted from 1 instead of 0
+- SETPAG set the VDP's table registers wrongly in every mode but SCREEN 7
 - NRDVRM and NWRVRM in the sub-ROM ignored the active page in SCREEN 0-4
+- CHGMOD 4 did not go back to page 0
 - The graphics cursor calls in the sub-ROM used one bit per pixel in SCREEN 2 and 4, and SETC ignored the logical operation
-- CHGMOD and the INIT calls coming from SCREEN 7 or 8 wrote part of the tables to a wrong place in VRAM
-- CLRSPR ignored the active page in SCREEN 1 and wrote to VRAM in SCREEN 0 on MSX2+
+- CHGMOD and the INI calls coming from SCREEN 7 or 8 wrote part of the tables to a wrong place in VRAM
+- CLRSPR ignored the active page in SCREEN 1, and wrote to VRAM in SCREEN 0 on MSX2+
+- CLS in the sub-ROM ignored the active page in SCREEN 0-4, and did not set the border colour in SCREEN 2-4
 - The palette calls used the wrong palette table in SCREEN 0 with 40 columns, and GETPLT could return a wrong colour
-- EOL on MSX2 cleared far too much when the column was past the end of the row
-- After SCREEN 10-12 on MSX2+ the next screen mode was still shown in YJK colours
+- EOL on MSX2, and ESC K, cleared far too much when the column was past the end of the row
+- After SCREEN 10-12 on MSX2+ the next screen mode was still shown in YJK colours, and it kept the horizontal scroll
 - The text modes loaded C-BIOS's own font instead of the one CGPNT points at
 - Drawing in SCREEN 10 used SCREEN 8's colours and damaged the picture around it
-- The VRAM calls wrote once too often to the VDP when ACPAGE was not 0 in SCREEN 0-4, which swallowed the caller's next register write
-- CHKNEW changed A, VDPSTA enabled the interrupts, and NEWPAD read a device for functions it does not have
+- The VRAM calls that follow ACPAGE wrote once too often to the VDP when it was not 0 in SCREEN 0-4, which spoiled the caller's next register write
+- CLS on MSX2 always cleared page 0 in SCREEN 0-4, and did not set the border colour in SCREEN 2-4
+- CHKNEW changed A, VDPSTA turned interrupts on, and GTPAD and NEWPAD read the mouse port for function numbers above 19
+- VDP registers 20-22, the colour burst, were not set at start-up on MSX2 and MSX2+
 
 ## [0.35] - 2026-12-20
 
@@ -281,7 +300,8 @@ date.
 
 Older releases are described in `doc/cbios.txt` and `doc/changelog-old.txt`.
 
-[Unreleased]: https://github.com/cbios/cbios/compare/v0.35...master
+[Unreleased]: https://github.com/cbios/cbios/compare/v0.36...master
+[0.36]: https://github.com/cbios/cbios/compare/v0.35...v0.36
 [0.35]: https://github.com/cbios/cbios/compare/v0.34...v0.35
 [0.34]: https://github.com/cbios/cbios/compare/v0.33...v0.34
 [0.33]: https://github.com/cbios/cbios/compare/v0.32...v0.33

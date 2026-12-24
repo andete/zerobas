@@ -2236,10 +2236,10 @@ evidence/basentrun_nowaste.out	f067c19c4b61				unknown
 evidence/basfcbhid_probe.py	ea33ef396a2b				n/a	
 evidence/basic_random.out	5e1bce359b6b	evidence/basic_random.py	2000 1500		stated	file
 evidence/basic_random.py	5e1bce359b6b				n/a	
-evidence/basic_sizes.out		evidence/basic_sizes.py			stated	file
-evidence/basic_sizes.py					n/a	
-evidence/basic_where_probe.out		evidence/basic_where_probe.py	Philips_VG_8020 Philips_NMS_8250 Sony_HB-F900 Panasonic_FS-A1WX Panasonic_FS-A1WSX Panasonic_FS-A1GT Panasonic_FS-A1ST zerobas_MSX1_EU		stated	file
-evidence/basic_where_probe.py					n/a	
+evidence/basic_sizes.out	870c0f5c74fc	evidence/basic_sizes.py			stated	file
+evidence/basic_sizes.py	870c0f5c74fc				n/a	
+evidence/basic_where_probe.out	870c0f5c74fc	evidence/basic_where_probe.py	Philips_VG_8020 Philips_NMS_8250 Sony_HB-F900 Panasonic_FS-A1WX Panasonic_FS-A1WSX Panasonic_FS-A1GT Panasonic_FS-A1ST zerobas_MSX1_EU		stated	file
+evidence/basic_where_probe.py	870c0f5c74fc				n/a	
 evidence/basicint_73e5.out	62b0459dea3f				unknown	
 evidence/basicint_73e5_len.out	62b0459dea3f				unknown	
 evidence/basicint_73e5_pinned.out	9f54906c853d				unknown	

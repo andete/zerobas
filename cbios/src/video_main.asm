@@ -29,8 +29,8 @@
 ; THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ;
 
-; The same in the main ROMs of the MSX1 and of the MSX2 and up; the sub-ROM does
-; not have these.
+; The video routines that are the same in the main ROM of an MSX1 and of an
+; MSX2 and up. The rest: video_msx1.asm, video_msx2.asm and video_shared.asm.
 
 ;--------------------------------
 ; $0062 CHGCLR
@@ -74,26 +74,6 @@ chgclr_r7:
                 ld      bc,$0020
                 jp      filvrm
 
-        IF COMPILE_FONT != NO
-;------------------------------
-; Initialise font.
-; Uploads the font at CGPNT (slot, address) to VRAM address specified by CGPBAS.
-; A font in the main ROM's page 0, the default, goes in one block; one elsewhere
-; is read from its slot a byte at a time.
-init_font:
-                ld      hl,CGPNT
-                ld      a,(EXPTBL)
-                cp      (hl)
-                ld      hl,(CGPNT+1)
-                ld      de,(CGPBAS)
-                ld      bc,$0800
-                jp      nz,font_copy
-                ld      a,h
-                cp      $38                     ; does it end in page 0?
-                jp      nc,font_copy
-                jp      ldirvm
-        ENDIF
-
 ;--------------------------------
 ; $0126 GTASPC
 ; Function : Gets the screen's aspect ratio, for CIRCLE
@@ -104,23 +84,4 @@ gtaspc:
                 ld      hl,(ASPCT2)
                 ret
 
-; Output   : Z if the pixel at the graphics cursor has the border colour
-; Registers: AF, C
-scan_border:
-                call    readc
-                ld      c,a
-                ld      a,(BRDATR)
-                cp      c
-                ret
-
-; Output   : C if the graphics cursor is on its row's last pixel (X 255,
-;            SCREEN 3: block 63), as the pattern table starts at a multiple
-;            of 256
-; Registers: AF
-scan_last:
-                ld      a,(CLOC)
-                add     a,8             ; the last column: $F8 and up
-                ret     nc
-                ld      a,(CMASK)
-                rra                     ; SCREEN 2: $01, SCREEN 3: $0F
-                ret
+; vim:ts=8:expandtab:filetype=z8a:syntax=z8a:

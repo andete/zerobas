@@ -28,9 +28,7 @@
 ; THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ;
 
-; sub_msx2.asm, sub_msx2+.asm and sub_msxtr.asm define VDP and include this file.
 COMPILE_FONT:   equ     YES
-CALL_SUB:       equ     NO
 MODEL_MSX:      equ     MODEL_SUBROM
 
                 include "systemvars.asm"
@@ -145,17 +143,17 @@ MODEL_MSX:      equ     MODEL_SUBROM
 ; $0095 READC
                 ds      $0095 - $,$C9
                 ei
-                jp      readc_sub
+                jp      readc
 
 ; $0099 SETATR
                 ds      $0099 - $,$C9
                 ei
-                jp      setatr_sub
+                jp      setatr
 
 ; $009D SETC
                 ds      $009D - $,$C9
                 ei
-                jp      setc_sub
+                jp      setc
 
 ; $00A1 TRIGHT
                 ds      $00A1 - $,$C9
@@ -219,23 +217,23 @@ MODEL_MSX:      equ     MODEL_SUBROM
 
 ; $00D1 CHGMOD Set screen mode.
                 ds      $00D1 - $,$C9
-                jp      chgmod_entry
+                jp      chgmod
 
 ; $00D5 INITXT Set VDP for 40x24 text mode (SCREEN0).
                 ds      $00D5 - $,$C9
-                jp      initxt_entry
+                jp      initxt
 
 ; $00D9 INIT32 Set VDP for 32x24 text mode (SCREEN1).
                 ds      $00D9 - $,$C9
-                jp      init32_entry
+                jp      init32
 
 ; $00DD INIGRP Set VDP for graphics mode (SCREEN2).
                 ds      $00DD - $,$C9
-                jp      inigrp_entry
+                jp      inigrp
 
 ; $00E1 INIMLT Set VDP for multicolour mode (SCREEN3).
                 ds      $00E1 - $,$C9
-                jp      inimlt_entry
+                jp      inimlt
 
 ; $00E5 SETTXT Set VDP for 40x24 text mode (SCREEN0).
                 ds      $00E5 - $,$C9
@@ -332,7 +330,6 @@ MODEL_MSX:      equ     MODEL_SUBROM
                 ei
                 jp      vdpsta_sub
 
-
 ; $0135 KYKLOK
                 ds      $0135 - $,$C9
                 jp      kyklok
@@ -380,6 +377,7 @@ MODEL_MSX:      equ     MODEL_SUBROM
 
 ; $017D BEEP
                 ds      $017D - $,$C9
+                ei
                 jp      beep
 
 ; $0181 PROMPT
@@ -389,6 +387,7 @@ MODEL_MSX:      equ     MODEL_SUBROM
 
 ; $0185 SDFSCR Restore screen parameters from RTC
                 ds      $0185 - $,$C9
+                ei
                 jp      sdfscr
 
 ; $0189 SETSCR Restore screen parameters from RTC and print welcome message
@@ -466,36 +465,32 @@ MODEL_MSX:      equ     MODEL_SUBROM
                 include "util.asm"
                 include "debug.asm"
                 include "slot.asm"
-                include "fontload.asm"
                 include "video_sub.asm"
                 include "video_shared.asm"
 
 ;-------------------------------------
 ; $0085 DOGRPH
-; Function : Draws a line from (BC,DE) to (GXPOS,GYPOS) by one VDP LINE
-;            command, in every screen mode
+; Function : Draws a line from (BC,DE) to (GXPOS,GYPOS)
 ; Input    : BC, DE       - X and Y of one end
 ;            GXPOS, GYPOS - X and Y of the other end
 ;            ATRBYT       - colour
 ;            LOGOPR       - logical operation (the low four bits)
 ; Output   : A - the command byte
-; Registers: AF
-; Remark   : Both ends are first scaled and clipped as SCALXY does. The line
-;            runs down, from the end with the smaller Y; when the Ys are
-;            equal, from (GXPOS,GYPOS). Returns while the VDP is drawing.
+; Registers: AF, AF'
+; Remark   : Both ends are first clipped by SCALXY. The line runs down; with
+;            equal Ys it starts at (GXPOS,GYPOS). Returns while the VDP draws.
 dogrph:
-        IF VDP = V9958
-                call    yae_draw
-        ENDIF
+                ld      a,$70           ; LINE
+; Runs command A: LINE, or LMMV to fill the box between the two ends.
+dogrph_cmd:
+                ex      af,af'
                 push    hl
                 push    de
                 push    bc
                 call    scalxy_sub
                 push    bc              ; X of the one end
                 push    de              ; its Y
-                ld      bc,(GXPOS)
-                ld      de,(GYPOS)
-                call    scalxy_sub      ; BC, E = the other end
+                call    scalxy_gpos     ; BC, E = the other end
                 pop     hl
                 ld      a,l
                 pop     hl              ; HL, A = the one end
@@ -520,17 +515,24 @@ dogrph_start:                           ; from (HL,A) down to (BC,E)
                 jr      z,dogrph_major
                 ld      a,4             ; ARG: DIX, to the left
                 jr      nc,dogrph_major
-                pop     hl
-                push    hl
-                ld      a,c             ; to the right: the other difference
+                xor     a               ; to the right: HL := -HL
                 sub     l
                 ld      l,a
-                ld      a,b
-                sbc     a,h
+                sbc     a,a
+                sub     h
                 ld      h,a
                 xor     a
 dogrph_major:                           ; HL = the X distance
                 ld      b,a
+                ex      af,af'
+                ld      c,a
+                ex      af,af'
+                inc     hl
+                inc     e
+                bit     7,c
+                jr      nz,dogrph_draw  ; LMMV: HL = the width, E = the height
+                dec     hl
+                dec     e
                 inc     h
                 dec     h
                 jr      nz,dogrph_draw
@@ -540,14 +542,18 @@ dogrph_major:                           ; HL = the X distance
                 ld      e,l             ; Y is the longer, or as long
                 ld      l,a
                 inc     b               ; ARG: MAJ
-dogrph_draw:                            ; HL = the long side, E = the short
-                call    wait_ce
-                di
+; Gives a drawing command in colour ATRBYT with LOGOPR.
+; Input    : HL - NX, E - NY, D - DY, B - ARG, A' - the command;
+;            on the stack DX, BC, DE and HL for the caller
+dogrph_draw:
+        IF VDP = V9958
+                call    yae_check
+                jr      z,yae_draw
+dogrph_send:
+        ENDIF
+                call    scan_cmd
                 ld      a,36
-                out     (VDP_ADDR),a
-                ld      a,$80 + 17
-                out     (VDP_ADDR),a
-                ld      c,VDP_REGS      ; R#36 and up
+                call    scan_r17
                 ex      (sp),hl
                 out     (c),l           ; DX
                 out     (c),h
@@ -565,13 +571,95 @@ dogrph_draw:                            ; HL = the long side, E = the short
                 out     (c),b           ; ARG
                 ld      a,(LOGOPR)
                 and     $0F
-                or      $70             ; LINE
+                ld      e,a
+                ex      af,af'
+                or      e
                 out     (c),a
                 ei
                 pop     bc
                 pop     de
                 pop     hl
                 ret
+
+        IF VDP = V9958
+; DOGRPH_DRAW for SCREEN 10: a colour goes to the high four bits of a pixel. With
+; operation 0 bit 3 is set too, and the low three bits are kept: AND 7, then OR.
+yae_draw:
+                ex      (sp),ix         ; DX
+                ld      a,(ATRBYT)
+                ld      c,a
+                push    bc
+                ld      a,(LOGOPR)
+                push    af
+                or      a
+                jr      nz,yae_draw_last
+                ex      af,af'
+                push    af
+                cp      $B0             ; LMMC: LMMV will do for the AND
+                jr      nz,yae_draw_and
+                ld      a,$80
+yae_draw_and:
+                ex      af,af'
+                ld      a,7
+                ld      (ATRBYT),a
+                ld      a,1             ; AND
+                ld      (LOGOPR),a
+                call    yae_draw_pass
+                pop     af
+                ex      af,af'
+                ld      a,2             ; OR
+                ld      (LOGOPR),a
+                scf
+yae_draw_last:
+                call    yae_colour
+                ld      (ATRBYT),a
+                call    yae_draw_pass
+                pop     af
+                ld      (LOGOPR),a
+                pop     bc
+                ld      a,c
+                ld      (ATRBYT),a
+                pop     ix
+                pop     bc
+                pop     de
+                pop     hl
+                ret
+yae_draw_pass:
+                push    hl
+                push    de
+                push    bc
+                push    ix
+                jr      dogrph_send
+
+; Output   : A - colour C as a pixel of SCREEN 10, bit 3 is the C-flag
+; Registers: F
+yae_colour:
+                ld      a,c
+                rla
+                rla
+                rla
+                rla
+                ret
+        ENDIF
+
+; Draws HL pixels from X = DE on row CMASK, page ACPAGE, by command A.
+; Registers: AF, AF'
+draw_row:
+                ex      af,af'
+                push    hl
+                push    de
+                push    bc
+                push    de
+                ld      a,(CMASK)
+                ld      d,a
+                ld      e,1
+                ld      b,0
+                jp      dogrph_draw
+
+; BC, DE = GXPOS, GYPOS, clipped by SCALXY below
+scalxy_gpos:
+                ld      bc,(GXPOS)
+                ld      de,(GYPOS)
 
 ;-------------------------------------
 ; $008D SCALXY
@@ -585,10 +673,9 @@ scalxy_sub:
                 call    scalxy
                 push    af
                 ld      a,(SCRMOD)
-                cp      2
-                jr      z,scalxy_sub_div
-                cp      4
-                jr      z,scalxy_sub_div
+                sub     2
+                and     $FD
+                jr      z,scalxy_sub_div        ; SCREEN 2 or 4
                 pop     af
                 ret
 scalxy_sub_div:
@@ -610,7 +697,7 @@ scalxy_sub_div:
 ;            GRPACX, GRPACY for the position
 ;            FORCLR, BAKCLR for the colours
 ;            LOGOPR for logical operator
-; Output:    ATRBYT = FORCLR if a character was printed
+; Output:    ATRBYT = FORCLR after a character
 ; Registers: F, IX
 ; Remark:    The cell ends at the right edge and at line 211. From an
 ;            accumulator outside the screen nothing is drawn or moved on. In
@@ -620,50 +707,23 @@ grpprt_sub:
                 push    de
                 push    bc
                 push    af
-
                 push    iy
-                ld      iy,(EXPTBL-1)
-                ld      ix,$00AB        ; CNVCHR in the main ROM
-                call    calslt
+                ld      ix,$00AB        ; CNVCHR
+                call    call_main
                 pop     iy
                 jr      nc,grpsub_done  ; the 1 before a graphic character
-                jr      nz,grpsub_char  ; a graphic character
-                cp      13
-                jr      z,grpsub_line
+                jr      nz,grpsub_print ; a graphic character
                 cp      32
-                jr      c,grpsub_done
-grpsub_char:
+                jr      nc,grpsub_print
+                cp      13
+                call    z,grpsub_line
+                jr      grpsub_done
+grpsub_print:
                 call    getpat
                 ld      a,(FORCLR)
                 ld      (ATRBYT),a
-
-                call    grpsub_lines
-                jr      c,grpsub_done
-                call    screen_width
-                ld      hl,(GRPACX)
-                and     a
-                sbc     hl,de
-                jr      nc,grpsub_done
-                ld      a,(SCRMOD)
-                cp      5
-                jr      c,grpsub_drawn
-                ld      hl,(GRPACX)     ; the graphics cursor goes along
-                ld      (CLOC),hl
-                ld      a,(GRPACY)
-                ld      (CMASK),a
-                call    grpsub_draw
-grpsub_drawn:
-
-                ld      hl,(GRPACX)
-                ld      bc,8
-                add     hl,bc
-                ld      (GRPACX),hl
-                call    screen_width
-                and     a
-                sbc     hl,de
-                jr      c,grpsub_done
-grpsub_line:
-                call    grpsub_newline
+                ld      ix,PATWRK
+                call    grpsub_cell
 grpsub_done:
                 pop     af
                 pop     bc
@@ -672,125 +732,136 @@ grpsub_done:
                 ei
                 ret
 
-; The accumulator to the start of the next cell line, or of the first
-; Registers: AF, DE, HL
-grpsub_newline:
-                ld      hl,0
-                ld      (GRPACX),hl
+; Draws the 8 x 8 pattern at IX in ATRBYT and BAKCLR, and moves the accumulator
+; to the next cell. Does nothing if that is outside the screen.
+; Registers: AF, BC, DE, HL, AF'
+grpsub_cell:
                 ld      hl,(GRPACY)
-                ld      de,8
+                ld      de,-212
                 add     hl,de
-                ld      de,212
-                and     a
-                sbc     hl,de
-                add     hl,de
-                jr      c,grpsub_down
-                ld      hl,0
-grpsub_down:
-                ld      (GRPACY),hl
-                ret
-
-; B = the lines of a cell at GRPACY that are on the screen; C-flag set if none
-; Registers: AF, B, DE, HL
-grpsub_lines:
-                ld      hl,(GRPACY)
-                ld      de,212
-                and     a
-                sbc     hl,de
-                ccf
                 ret     c
                 ld      a,l
-                neg                     ; the lines left above 212, or more
-                inc     h
-                jr      nz,grpsub_whole ; than 255 of them
+                neg                     ; the lines from here to 211
                 cp      8
-                jr      c,grpsub_part
-grpsub_whole:
+                jr      c,grpsub_lines
                 ld      a,8
-grpsub_part:
-                ld      b,a
+grpsub_lines:
+                ld      b,a             ; B = the lines to draw
+                call    screen_width
+                ex      de,hl
+                ld      hl,(GRPACX)
                 and     a
+                sbc     hl,de
+                ret     nc
+                push    hl
+                ld      a,(SCRMOD)
+                cp      5
+                call    nc,grpsub_draw
+                ld      hl,(GRPACX)
+                ld      de,8
+                add     hl,de
+                ld      (GRPACX),hl
+                pop     hl
+                add     hl,de
+                ret     nc              ; not at the right edge
+grpsub_line:
+                ld      hl,0
+                ld      (GRPACX),hl
+                ld      hl,GRPACY       ; the low byte only
+                ld      a,(hl)
+                add     a,8
+                cp      212
+                jr      c,grpsub_y
+                xor     a
+grpsub_y:
+                ld      (hl),a
                 ret
 
-; Draws the first B lines of the pattern in PATWRK.
-; Registers: AF, BC, DE, HL
-; Remark   : At the right edge the VDP goes on with the next line while the
+; Draws the first B lines of the pattern at IX.
+; Registers: AF, BC, DE, HL, AF'
+; Remark   : The VDP takes a dot sooner than the loop comes back.
+;            At the right edge the VDP goes on with the next line while the
 ;            pattern's own line is not finished, so a clipped character's
-;            lines run into each other, as on the MSX2s measured.
+;            lines run into each other.
 grpsub_draw:
-        IF VDP = V9958
-                call    yae_draw
-        ENDIF
-                ld      hl,(GRPACX)
-                ld      (DX),hl
-                ld      a,(ACPAGE)
-                ld      hl,(GRPACY)
+                push    ix
+                pop     de
+                ld      a,(BAKCLR)
                 ld      h,a
-                ld      (DY),hl
-                ld      hl,8
-                ld      (NX),hl
-                ld      l,b
-                ld      (NY),hl
-                xor     a
-                ld      (ARG_),a
-                ld      hl,PATWRK
-                ld      d,(hl)
-                call    grpsub_dot
-                ld      (CDUMMY),a      ; the first pixel goes with the command
-                push    bc
-                push    hl
-                call    exec_cmd
-                ld      a,(LOGOPR)
-                and     15
-                or      $B0             ; LMMC
-                out     (c),a
-                ld      a,128 + 44
-                out     (VDP_ADDR),a
-                ld      a,128 + 17
-                out     (VDP_ADDR),a
-                ei
-                pop     hl
-                pop     bc
                 ld      a,(ATRBYT)
-                ld      c,a
-                ld      e,8
+                ld      l,a             ; L = ATRBYT, H = BAKCLR
+                push    hl
+                ld      a,(de)
+                rlca
+                ld      a,l
+                jr      c,grpsub_first
+                ld      a,h
+grpsub_first:
+                ld      (ATRBYT),a      ; the first pixel goes with the command
+                call    grpsub_lmmc
+                di
+                ld      a,$80 + 44
+                call    scan_r17
+                ei
+        IF VDP = V9958
+                call    yae_check
+                jr      nz,grpsub_colours
+                ld      a,(LOGOPR)
+                cp      1               ; C: operation 0
+                push    af
+                ld      c,l
+                call    yae_colour
+                ld      l,a
+                pop     af
+                ld      c,h
+                call    yae_colour
+                ld      h,a
+grpsub_colours:
+        ENDIF
+                ld      a,(de)
+                scf
+                adc     a,a
                 jr      grpsub_sent
 grpsub_row:
-                ld      d,(hl)
-                ld      e,8
+                ld      a,(de)
+                scf                     ; the 1 behind the pattern line ends it
+                adc     a,a
 grpsub_pixel:
-                rlc     d               ; as grpsub_dot, faster
-                ld      a,(BAKCLR)
-                jr      nc,grpsub_out
-                ld      a,c
+                ld      c,a
+                ld      a,l
+                jr      c,grpsub_out
+                ld      a,h
 grpsub_out:
                 out     (VDP_REGS),a
+                ld      a,c
 grpsub_sent:
-                dec     e
+                add     a,a
                 jr      nz,grpsub_pixel
-                inc     hl
+                inc     de
                 djnz    grpsub_row
+                pop     hl
+                ld      a,l
+                ld      (ATRBYT),a
                 ret
 
-; A = the colour of the next pixel of the pattern line D
-; Registers: AF, D
-grpsub_dot:
-                rlc     d
-                ld      a,(ATRBYT)
-                ret     c
-                ld      a,(BAKCLR)
-                ret
-
-; DE = the pixels of a line: 512 in SCREEN 6 and 7, else 256
-; Registers: AF, DE
-screen_width:
-                ld      de,256
-                ld      a,(SCRMOD)
-                and     6
-                cp      6
-                ret     nz
-                inc     d
-                ret
+; Starts LMMC for 8 x B pixels at the graphics accumulator.
+; Registers: AF, AF'
+grpsub_lmmc:
+                push    hl
+                push    de
+                push    bc
+                ld      hl,(GRPACX)
+                push    hl
+                ld      (CLOC),hl       ; the graphics cursor goes along
+                ld      a,$B0
+                ex      af,af'
+                ld      a,(GRPACY)
+                ld      (CMASK),a
+                ld      d,a
+                ld      e,b
+                ld      b,0
+                ld      hl,8
+                jp      dogrph_draw
 
 ;-------------------------------------
 ; $0091 MAPXYC
@@ -832,18 +903,13 @@ dspfnk:
                 ld      l,1             ; the text rows scroll up one
                 call    dellno
 dspfnk_row:
-                ld      a,(CRTCNT)
-                dec     a
-                call    line_addr
+                ld      hl,(CRTCNT)     ; L = the key line's row
+                call    line_addr       ; B = 0
                 push    hl
-                call    nsetwr
                 ld      a,(LINLEN)
-                ld      b,a
+                ld      c,a
                 ld      a,' '
-dspfnk_blank:
-                out     (VDP_DATA),a
-                nop
-                djnz    dspfnk_blank
+                call    bigfil
                 pop     hl
                 call    nsetwr
                 xor     a
@@ -915,49 +981,173 @@ dspfnk_first:
                 jr      dspfnk_key
 
 ;-------------------------------------
+; Calls IX in the main ROM and turns interrupts on.
+call_main:
+                ld      iy,(EXPTBL-1)
+                call    calslt
+                ei
+                ret
+
+;-------------------------------------
+; The graphics cursor. Outside SCREEN 5-8 the sub-ROM always works on the
+; multicolour grid: CLOC is the pattern byte, CMASK $F0 (left) or $0F.
+; In SCREEN 5-8 CLOC is X and CMASK is Y.
+
+;-------------------------------------
+; $0095 READC
+; Function : Reads the colour of the pixel at the graphics cursor
+; Output   : A - the colour
+; Registers: AF
+; Remark   : Below SCREEN 5 only the low 14 bits of CLOC count.
+readc:
+                push    hl
+                push    bc
+                ld      a,(SCRMOD)
+                cp      5
+                jr      nc,readc_bitmap
+                ld      hl,(CLOC)
+                res     7,h
+                res     6,h
+                call    nrdvrm
+                ld      c,a
+                ld      a,(CMASK)
+                rla
+                ld      a,c
+                jr      nc,readc_lower
+readc_upper:
+                rrca
+                rrca
+                rrca
+                rrca
+readc_lower:
+                and     $0F
+                jr      gc_pop
+readc_bitmap:
+                ld      a,32
+                ld      b,$40           ; POINT
+                call    gc_cmd
+                call    wait_ce
+                ld      a,7
+                call    vdpsta          ; S#7: the colour
+        IF VDP = V9958
+                ld      b,a
+                call    yae_check
+                ld      a,b
+                jr      nz,gc_pop
+                bit     3,a
+                jr      nz,readc_upper
+                ld      a,$FF           ; a YJK pixel
+        ENDIF
+                jr      gc_pop
+
+;-------------------------------------
+; $009D SETC
+; Function : Sets the pixel at the graphics cursor to the colour ATRBYT
+; Output   : A - the byte written: the old one AND NOT CMASK, OR ATRBYT whole
+;                (times 16 for the left block)
+;                SCREEN 5-8: the VDP's command, PSET with LOGOPR
+; Registers: AF
+setc:
+                push    hl
+                push    bc
+                ld      a,(SCRMOD)
+                cp      5
+                jr      nc,setc_bitmap
+                ld      hl,(CLOC)
+                call    nrdvrm
+                ld      c,a
+                ld      a,(CMASK)
+                ld      b,a
+                cpl
+                and     c
+                ld      c,a
+                ld      a,(ATRBYT)
+                rl      b
+                jr      nc,setc_lower
+                add     a,a
+                add     a,a
+                add     a,a
+                add     a,a
+setc_lower:
+                or      c
+                call    nwrvrm
+                jr      gc_pop
+setc_bitmap:
+        IF VDP = V9958
+                call    yae_check
+                jr      nz,setc_pset
+                push    de
+                ld      de,(CLOC)
+                ld      hl,1
+                ld      a,$80           ; LMMV
+                call    draw_row
+                pop     de
+                jr      gc_pop
+setc_pset:
+        ENDIF
+                ld      a,(LOGOPR)
+                and     $0F
+                or      $50             ; PSET
+                ld      b,a
+                ld      a,36
+                call    gc_cmd
+                ld      a,b
+gc_pop:
+                pop     bc
+                pop     hl
+                ret
+
+; Gives VDP command B at the graphics cursor, in colour ATRBYT.
+; Input    : A - the register for X: 32 or 36
+; Registers: AF, C, HL
+gc_cmd:
+                ld      hl,(CLOC)
+                call    scan_xy
+                ld      a,(ATRBYT)
+                out     (c),a           ; CLR
+                xor     a
+                out     (c),a           ; ARG
+                out     (c),b
+                ei
+                ret
+
+;-------------------------------------
 ; $00A1 TRIGHT
-; Function : Moves the graphics cursor one multicolour cell half to the right,
-;            stopping at the right edge of a 256-byte row. The same in every
-;            screen mode (SCRMOD is not read).
-; Input    : CLOC, CMASK
-; Output   : CMASK bit 7 set: CMASK = $0F, CLOC kept.
-;            Otherwise, when CLOC's low byte is $F8 or more: the stop, CLOC and
-;            CMASK kept, A = $F8, C-flag set.
-;            Otherwise CLOC + 8, CMASK = $F0.
-;            On a move A = CMASK and F = the flags of "and a", C-flag clear.
+; Function : As RIGHTC, but not past the right edge of the multicolour grid
+; Output   : CLOC, CMASK; C-flag set and nothing moved at the right edge
 ; Registers: AF
 tright:
                 ld      a,(CMASK)
                 add     a,a
-                ld      a,$0F
-                jr      c,tright_set
+                jr      c,rightc
                 ld      a,(CLOC)
                 and     $F8
                 cp      $F8
                 scf
                 ret     z
-                ld      a,(CLOC)
-                add     a,8
-                ld      (CLOC),a
+
+;-------------------------------------
+; $00A5 RIGHTC
+; Function : Moves the graphics cursor half a multicolour cell to the right,
+;            in every screen mode
+; Output   : A - CMASK
+; Registers: AF
+rightc:
+                ld      a,(CMASK)
+                add     a,a
+                ld      a,$0F
+                jp      c,gc_mask
                 ld      a,$F0
-tright_set:
-                ld      (CMASK),a
-                and     a
-                ret
+                push    hl
+                ld      hl,8
+                jr      gc_next
 
 ;-------------------------------------
 ; $00A9 TLEFTC
-; Function : Moves the graphics cursor one step to the left, stopping at the
-;            left edge.
+; Function : Moves the graphics cursor to the left: one pixel in SCREEN 5 and
+;            up (CLOC is the X), else half a multicolour cell
 ; Input    : CLOC, CMASK, SCRMOD
-; Output   : SCREEN 5 and up: CLOC is the X. CLOC 0 is the stop (A = $FF,
-;            C-flag set); otherwise CLOC - 1, CMASK kept, A = the new CLOC's
-;            high byte and F = the flags of "or a".
-;            Lower modes, the multicolour step: CMASK bit 7 clear gives
-;            CMASK = $F0, CLOC kept; bit 7 set gives CLOC - 8 and CMASK = $0F,
-;            or the stop (A = 0, C-flag set) when CLOC's low byte is below 8.
-;            On a multicolour move A = CMASK and F = the flags of "and a".
-;            Every move clears the C-flag.
+; Output   : CLOC, CMASK; C-flag set and nothing moved at the left edge
 ; Registers: AF
 tleftc:
                 ld      a,(SCRMOD)
@@ -983,18 +1173,137 @@ tleftc_xstop:
 tleftc_cell:
                 ld      a,(CMASK)
                 add     a,a
-                ld      a,$F0
-                jr      nc,tright_set
+                jr      nc,leftc
                 ld      a,(CLOC)
                 cp      8
-                jr      c,tleftc_cstop
-                sub     8
-                ld      (CLOC),a
+                jr      c,gc_edge
+
+;-------------------------------------
+; $00AD LEFTC
+; Function : Moves the graphics cursor half a multicolour cell to the left, in
+;            every screen mode
+; Output   : A - CMASK
+; Registers: AF
+leftc:
+                ld      a,(CMASK)
+                add     a,a
+                ld      a,$F0
+                jr      nc,gc_mask
                 ld      a,$0F
-                jr      tright_set
-tleftc_cstop:
+                push    hl
+                ld      hl,-8
+gc_next:
+                ld      (CMASK),a
+gc_move:                                ; CLOC += HL
+                push    de
+                ld      de,(CLOC)
+                add     hl,de
+                ld      (CLOC),hl
+                pop     de
+                pop     hl
+                and     a
+                ret
+
+;-------------------------------------
+; $00B9 TUPC
+; Function : Moves the graphics cursor up, unless it is on the top row; SCREEN
+;            5-8: decrements Y
+; Output   : C-flag set on the top row, A = 0; else as UPC, SCREEN 5-8: A = Y
+; Registers: AF
+tupc:
+                ld      a,(SCRMOD)
+                cp      5
+                jr      nc,tupc_bitmap
+                ld      a,(CLOC)
+                and     7
+                call    z,gc_row
+                jr      z,gc_edge
+
+;-------------------------------------
+; $00BD UPC
+; Function : Moves the graphics cursor to the byte above
+; Output   : A - the row in the cell (0-7) before the move
+; Registers: AF
+upc:
+                push    hl
+                ld      hl,-1
+                ld      a,(CLOC)
+                and     7
+                jr      nz,gc_move
+                ld      l,7             ; -$F9: the cell above
+                jr      gc_move
+
+;-------------------------------------
+; $00B1 TDOWNC
+; Function : Moves the graphics cursor down, unless it is on the bottom row;
+;            SCREEN 5-8: increments Y up to 211
+; Output   : C-flag set on the bottom row, A = 0 (SCREEN 5-8: Y); else as
+;            DOWNC, SCREEN 5-8: A = Y
+; Registers: AF
+tdownc:
+                ld      a,(SCRMOD)
+                cp      5
+                jr      nc,tdownc_bitmap
+                ld      a,(CLOC)
+                inc     a
+                and     7
+                call    z,gc_row
+                jr      c,gc_edge
+
+;-------------------------------------
+; $00B5 DOWNC
+; Function : Moves the graphics cursor to the byte below
+; Output   : A - the row in the cell (0-7) after the move
+; Registers: AF
+downc:
+                push    hl
+                ld      hl,1
+                ld      a,(CLOC)
+                inc     a
+                and     7
+                jr      nz,gc_move
+                ld      l,$F9           ; the cell below
+                jr      gc_move
+
+tupc_bitmap:
+                ld      a,(CMASK)
+                sub     1
+                jr      nc,gc_mask
+gc_edge:
                 xor     a
                 scf
+                ret
+tdownc_bitmap:
+                ld      a,(CMASK)
+                cp      211
+                ccf
+                ret     c
+                inc     a
+gc_mask:
+                ld      (CMASK),a
+                and     a
+                ret
+
+; Output : C-flag set if the graphics cursor is on or beyond the last of the 6
+;          cell rows from MLTCGP, Z-flag if it is on the first or above it
+; Changes: AF
+gc_row:
+                push    hl
+                push    de
+                ld      de,(MLTCGP)
+                ld      hl,(CLOC)
+                and     a
+                sbc     hl,de           ; H = the cursor's cell row
+                ld      a,4
+                jr      c,gc_row_above
+                cp      h
+                inc     h
+                dec     h
+                db      $3E             ; ld a,n: skips the xor
+gc_row_above:
+                xor     a
+                pop     de
+                pop     hl
                 ret
 
 ;-------------------------------------
@@ -1013,8 +1322,7 @@ tleftc_cstop:
 ;                            last pixel
 ;            CSAVEA, CSAVEM - the run's first pixel
 ; Registers: AF, BC, DE, HL
-; Remark   : SCREEN 5 and up use the VDP's commands; LOGOPR plays no part.
-;            SCREEN 2-4 work on the multicolour grid. Interrupts are on
+; Remark   : SCREEN 2-4 work on the multicolour grid. Interrupts are on
 ;            afterwards.
 scanr_sub:
                 ld      a,(SCRMOD)
@@ -1117,10 +1425,8 @@ scan_save:
 ;            C  - not 0 if a pixel was painted, 0 if there was none or all
 ;                 were ATRBYT already
 ;            CLOC, CMASK - the leftmost of the pixels, or the start
-;            DE - SCREEN 5 and up: CLOC, but $0054 when the row is all
-;                 ATRBYT down to X 0; kept in SCREEN 2-4 and at X 0
 ; Registers: AF, BC, DE, HL
-; Remark   : As SCANR.
+; Remark   : See SCANR
 scanl_sub:
                 ld      hl,0
                 ld      c,l             ; nothing painted
@@ -1168,82 +1474,43 @@ scanl_mc:
 ; Input    : HL, A - X and direction (SCAN_SRCH's B) to look for a pixel of
 ;                    another colour
 ; Output   : HL = BC on entry; C = $FF if painted, else 0
-; Registers: AF, BC, HL; DE = $0054 if the row's edge ended the search
+; Registers: AF, BC, HL
 scan_paint:
                 push    bc
                 ld      b,a
                 ld      a,(ATRBYT)
                 call    scan_srch
                 pop     bc
-                jr      nc,scan_paint_edge
+                jr      nc,scan_paint_same
                 and     a
                 sbc     hl,de
                 sbc     hl,bc
+scan_paint_same:
                 ld      h,b
                 ld      l,c
                 ld      c,0
-                ret     nc              ; found beyond the run
-                bit     7,h             ; a negative length: SCANR from past the
-                ret     nz              ; right edge
-        IF VDP = V9958
-                call    yae_check
-                jr      nz,scan_paint_one
-                ld      a,(ATRBYT)      ; SCREEN 10: clear all but the low bits,
-                push    af              ; then set the colour's
-                ld      a,7
-                ld      (ATRBYT),a
-                ld      a,$81           ; LMMV, AND
-                call    scan_paint_cmd
-                pop     af
+                ret     nc              ; none, or beyond the run
+                bit     7,h             ; a negative length: SCANR from past
+                ret     nz              ; the right edge
+                ld      a,(LOGOPR)
                 push    af
-                scf
-                call    yae_shift
-                and     $F8             ; not the colour's bits above 15
-                ld      (ATRBYT),a
-                ld      a,$82           ; LMMV, OR
-                call    scan_paint_cmd
-                pop     af
-                ld      (ATRBYT),a
-                ld      a,$82
-                ret
-        ENDIF
-scan_paint_one:
+                xor     a
+                ld      (LOGOPR),a
+                ld      c,$80           ; LMMV
                 ld      a,(SCRMOD)
                 cp      8
-                ld      a,$80           ; LMMV
-                jr      c,scan_paint_cmd
-                ld      a,$C0           ; HMMV: a pixel is a byte
-; Gives command A for HL pixels from X = DE.
-; Output   : C = $FF
-; Registers: BC
-scan_paint_cmd:
-                push    af
-                call    scan_cmd
-                ld      a,36
-                call    scan_r17
-                out     (c),e           ; DX
-                out     (c),d
-                call    scan_row        ; DY
-                out     (c),l           ; NX
-                out     (c),h
-                ld      a,1
-                out     (c),a           ; NY
-                xor     a
-                out     (c),a
-                ld      a,(ATRBYT)
-                out     (c),a           ; CLR
-                xor     a
-                out     (c),a           ; ARG
+                jr      c,scan_paint_go
+        IF VDP = V9958
+                call    yae_check
+                jr      z,scan_paint_go
+        ENDIF
+                ld      c,$C0           ; HMMV: a pixel is a byte
+scan_paint_go:
+                ld      a,c
+                call    draw_row
                 pop     af
-                out     (c),a
+                ld      (LOGOPR),a
                 ld      c,$FF
-                ei
-                ret
-scan_paint_edge:
-                ld      h,b
-                ld      l,c
-                ld      c,0
-                ld      de,$0054        ; what the references leave there
                 ret
 
 ; Searches row CMASK of page ACPAGE by the VDP's SRCH command.
@@ -1255,32 +1522,17 @@ scan_srch:
                 push    af
         IF VDP = V9958
                 call    yae_check
-                jp      z,yae_srch
+                jr      z,yae_srch
         ENDIF
-                call    scan_cmd
                 ld      a,32
-                call    scan_r17
-                out     (c),l           ; SX
-                out     (c),h
-                call    scan_row        ; SY
+                call    scan_xy         ; SX, SY
                 pop     af
-                out     (VDP_ADDR),a
-                ld      a,$80 + 44      ; CLR
-                out     (VDP_ADDR),a
-                ld      a,b
-                out     (VDP_ADDR),a
-                ld      a,$80 + 45      ; ARG
-                out     (VDP_ADDR),a
+                out     (c),a           ; CLR
+                out     (c),b           ; ARG
                 ld      a,$60           ; SRCH
-                out     (VDP_ADDR),a
-                ld      a,$80 + 46
-                out     (VDP_ADDR),a
+                out     (c),a
                 ei
-scan_srch_wait:
-                ld      a,2
-                call    vdpsta
-                rra
-                jr      c,scan_srch_wait
+                call    wait_ce         ; A = S#2, shifted right
                 and     $08             ; BD: found
                 ret     z
                 ld      a,8
@@ -1294,175 +1546,53 @@ scan_srch_wait:
                 ret
 
         IF VDP = V9958
-; A := the colour A shifted to the high nibble; bit 3 is the C-flag.
-; Registers: AF
-yae_shift:
-                rla
-                rla
-                rla
-                rla
-                ret
-
-; Called first by a routine that draws in ATRBYT (and BAKCLR) with LOGOPR.
-; Outside SCREEN 10 it only returns. In SCREEN 10 it does the routine's work, by
-; running the code after the CALL with other values in those cells, and returns
-; to the routine's caller:
-;   LOGOPR 0   : AND 7, then OR the shifted colour with bit 3 set
-;   others     : the operation with the shifted colour, bit 3 clear
-; Output   : in SCREEN 10 A = LOGOPR, F = the flags of "and a"
-yae_draw:
-                call    yae_check
-                ret     nz
-                ex      (sp),ix         ; IX = the code after the CALL
-                ld      a,(BAKCLR)
-                push    af
-                ld      a,(LOGOPR)
-                push    af
-                cp      1               ; C-flag: operation 0
-                ld      a,(ATRBYT)
-                push    af
-                call    yae_shift
-                ld      (ATRBYT),a
-                pop     af
-                push    af
-                ld      a,(BAKCLR)
-                call    yae_shift
-                ld      (BAKCLR),a
-                pop     af
-                push    af
-                jr      nc,yae_draw_last
-                ld      a,(ATRBYT)
-                push    af
-                ld      a,(BAKCLR)
-                push    af
-                ld      a,7
-                ld      (ATRBYT),a
-                ld      (BAKCLR),a
-                ld      a,1             ; AND
-                ld      (LOGOPR),a
-                push    hl
-                push    de
-                push    bc
-                call    yae_draw_ix
-                pop     bc
-                pop     de
-                pop     hl
-                pop     af
-                ld      (BAKCLR),a
-                pop     af
-                ld      (ATRBYT),a
-                ld      a,2             ; OR
-                ld      (LOGOPR),a
-yae_draw_last:
-                call    yae_draw_ix
-                pop     af
-                ld      (ATRBYT),a
-                pop     af
-                ld      (LOGOPR),a
-                pop     af
-                ld      (BAKCLR),a
-                pop     ix
-                ld      a,(LOGOPR)
-                and     a
-                ret
-yae_draw_ix:
-                jp      (ix)
-
-; SCAN_SRCH for SCREEN 10; the colour (as AF) is on the stack.
+; SCAN_SRCH for SCREEN 10, where SRCH cannot leave out a pixel's low three bits.
 yae_srch:
                 pop     af
+                ld      c,a
                 scf
-                call    yae_shift
+                call    yae_colour
                 and     $F8
                 ld      c,a
                 ld      a,(CMASK)
                 ld      h,a
-                call    nrdvrm          ; the VDP counts up from here
-yae_srch_lp:
+                call    wait_ce         ; a command may still be drawing
+                call    nsetrd          ; R#14 holds for the row
+yae_srch_pixel:
+                di
+                ld      a,l
+                out     (VDP_ADDR),a
+                ld      a,h
+                and     $3F
+                out     (VDP_ADDR),a
+                ei
+                inc     hl              ; time for the VDP
+                dec     hl
+                in      a,(VDP_DATA)
                 and     $F8
                 sub     c
-                sub     1               ; C-flag: it has the colour
-                sbc     a,a             ; $FF if so, else 0
+                jr      z,yae_srch_test
+                ld      a,2             ; another colour
+yae_srch_test:
                 xor     b
                 and     2
-                xor     2
                 jr      z,yae_srch_found
                 bit     2,b
                 jr      nz,yae_srch_left
                 inc     l
-                ret     z               ; C-flag clear: XOR above
-                jr      yae_srch_read
+                jr      nz,yae_srch_pixel
+                ret                     ; NC
 yae_srch_left:
                 ld      a,l
-                or      a
-                ret     z
                 dec     l
-                dec     a               ; the row is 256 bytes: R#14 stays
-                di
-                out     (VDP_ADDR),a
-                ld      a,h
-                and     $3F
-                ei
-                out     (VDP_ADDR),a
-                push    hl              ; the VDP needs time to fetch the byte
-                pop     hl
-yae_srch_read:
-                in      a,(VDP_DATA)
-                jr      yae_srch_lp
+                or      a
+                jr      nz,yae_srch_pixel
+                ret                     ; NC
 yae_srch_found:
                 ld      h,0
                 scf
                 ret
         ENDIF
-
-setc_sub:
-        IF VDP = V9958
-                call    yae_draw
-        ENDIF
-                jp      setc
-
-; The colour of a YJK pixel is $FF.
-readc_sub:
-        IF VDP = V9958
-                call    readc
-                push    af
-                call    yae_check
-                jr      nz,readc_end
-                pop     af
-                bit     3,a
-                jr      z,readc_yjk
-                rrca
-                rrca
-                rrca
-                rrca
-                and     $0F
-                ret
-readc_yjk:
-                ld      a,$FF
-                ret
-readc_end:
-                pop     af
-                ret
-        ELSE
-                jp      readc
-        ENDIF
-
-; SCREEN 10 has 16 colours, as SCREEN 5.
-setatr_sub:
-        IF VDP = V9958
-                push    af
-                call    yae_check
-                jr      nz,setatr_end
-                pop     af
-                cp      16
-                ccf
-                ret     c
-                ld      (ATRBYT),a
-                ret
-setatr_end:
-                pop     af
-        ENDIF
-                jp      setatr
 
 ; Waits for the VDP to be ready for a command and turns interrupts off.
 ; Registers: AF
@@ -1471,6 +1601,18 @@ scan_cmd:
                 di
                 ret
 
+; Waits for the VDP, sends X = HL and row CMASK of page ACPAGE from register A
+; on, and gets ready to send R#44 and up. Interrupts are off afterwards.
+; Registers: AF, C
+scan_xy:
+                push    af
+                call    scan_cmd
+                pop     af
+                call    scan_r17
+                out     (c),l
+                out     (c),h
+                call    scan_row
+                ld      a,44
 ; Sets R#17 to A, for writes from that register on through port C.
 ; Registers: A, C
 scan_r17:
@@ -1517,45 +1659,37 @@ scan_mc_put:
 ;            GXPOS, GYPOS   - X and Y of the opposite one
 ;            ATRBYT, LOGOPR - colour and logical operation
 ; Output   : GXPOS, GYPOS   - the end of the last line drawn
-; Registers: AF, BC, DE, HL
-; Remark   : Both corners are clipped as SCALXY does and are part of the
-;            figure. Each side is a DOGRPH line and no pixel is drawn twice,
+; Registers: AF, BC, DE, HL, AF'
+; Remark   : Both corners are clipped by SCALXY. No pixel is drawn twice,
 ;            unless the rectangle is two pixels high.
 nvbxln:
                 call    scalxy_sub
-                push    bc
                 push    de
-                ld      bc,(GXPOS)
-                ld      de,(GYPOS)
-                call    scalxy_sub
-                ld      (GXPOS),bc
-                ld      (GYPOS),de
-                pop     de
-                pop     bc
-                ld      hl,(GXPOS)
+                push    bc
+                call    scalxy_gpos
+                pop     hl
                 and     a
-                sbc     hl,bc
-                jp      z,dogrph        ; one pixel wide: a line
-                jr      nc,nvbxln_y
-                ld      hl,(GXPOS)
-                ld      (GXPOS),bc
-                ld      b,h
-                ld      c,l
-nvbxln_y:                               ; BC = the left side, GXPOS the right
-                ld      hl,GYPOS
-                ld      a,(hl)
+                sbc     hl,bc           ; Z: one pixel wide
+                add     hl,bc           ; C: HL < BC, keeps Z
+                jr      nc,nvbxln_x
+                push    hl
+                ld      h,b
+                ld      l,c
+                pop     bc
+nvbxln_x:                               ; BC = the left side, HL the right
+                ld      (GXPOS),hl
+                pop     hl
+                ex      de,hl
+                ld      (GYPOS),hl
+                jr      z,nvbxln_line
+                ld      a,l
                 cp      e
-                jp      z,dogrph        ; one pixel high: a line
-                jr      nc,nvbxln_draw
-                ld      (hl),e
-                ld      e,a
-nvbxln_draw:                            ; DE = the top, GYPOS the bottom
-                ld      hl,(GYPOS)
+                jr      z,nvbxln_line   ; one pixel high
+                jr      nc,nvbxln_y
                 ex      de,hl
-                call    dogrph          ; the bottom
-                ex      de,hl
-                ld      (GYPOS),de
-                call    dogrph          ; the top
+nvbxln_y:                               ; DE = the top, HL the bottom
+                call    nvbxln_row      ; the bottom
+                call    nvbxln_row      ; the top
                 inc     e
                 dec     l
                 ld      (GYPOS),hl
@@ -1564,7 +1698,12 @@ nvbxln_draw:                            ; DE = the top, GYPOS the bottom
                 call    dogrph          ; the right side, between the two
                 pop     bc
                 ld      (GXPOS),bc
+nvbxln_line:
                 jp      dogrph          ; the left side
+nvbxln_row:
+                ex      de,hl
+                ld      (GYPOS),de
+                jr      nvbxln_line
 
 ;-------------------------------------
 ; $00CD NVBXFL
@@ -1572,392 +1711,235 @@ nvbxln_draw:                            ; DE = the top, GYPOS the bottom
 ; Input    : BC, DE         - X and Y of one corner
 ;            GXPOS, GYPOS   - X and Y of the opposite one
 ;            ATRBYT, LOGOPR - colour and logical operation
-; Output   : GXPOS, GYPOS   - clipped as SCALXY does
-; Registers: AF, BC, DE, HL
-; Remark   : Both corners are clipped and are part of the figure. Returns when
-;            the VDP has finished.
+; Output   : GXPOS, GYPOS   - clipped by SCALXY
+; Registers: AF, BC, DE, HL, AF'
+; Remark   : Both corners are clipped. Returns when the VDP has finished.
 nvbxfl:
-        IF VDP = V9958
-                call    yae_draw
-        ENDIF
-                call    scalxy_sub
-                push    bc
-                push    de
-                ld      bc,(GXPOS)
-                ld      de,(GYPOS)
-                call    scalxy_sub
+                ld      a,$80           ; LMMV
+                call    dogrph_cmd
+                call    scalxy_gpos
                 ld      (GXPOS),bc
                 ld      (GYPOS),de
-                pop     de
-                pop     bc
-                ld      a,(GYPOS)
-                sub     e
-                ld      d,0             ; ARG: to the right and down
-                jr      nc,nvbxfl_ny
-                neg
-                ld      d,8             ; DIY: up
-nvbxfl_ny:
-                inc     a
-                ld      l,a
-                ld      h,0
-                push    hl              ; the height
-                ld      hl,(GXPOS)
-                and     a
-                sbc     hl,bc
-                jr      nc,nvbxfl_nx
-                ld      a,l
-                cpl
-                ld      l,a
-                ld      a,h
-                cpl
-                ld      h,a
-                inc     hl
-                set     2,d             ; DIX: to the left
-nvbxfl_nx:
-                inc     hl              ; the width
-                push    bc
-                call    scan_cmd
-                ld      a,36
-                call    scan_r17
-                ex      (sp),hl
-                out     (c),l           ; DX
-                out     (c),h
-                out     (c),e           ; DY
-                ld      a,(ACPAGE)
-                out     (c),a
-                pop     hl
-                out     (c),l           ; NX
-                out     (c),h
-                pop     hl
-                out     (c),l           ; NY
-                out     (c),h
-                ld      a,d
-                out     (VDP_ADDR),a
-                ld      a,$80 + 45      ; ARG
-                out     (VDP_ADDR),a
-                ld      a,(ATRBYT)
-                out     (VDP_ADDR),a
-                ld      a,$80 + 44      ; CLR
-                out     (VDP_ADDR),a
-                ld      a,(LOGOPR)
-                and     $0F
-                or      $80             ; LMMV
-                out     (VDP_ADDR),a
-                ld      a,$80 + 46
-                out     (VDP_ADDR),a
-                ei
-                call    wait_ce
-                xor     a               ; A = 0, F = $54
-                and     a
-                ret
+                jp      wait_ce
 
 ;-------------------------------------
 ; $0115 CLS
-; Function : Clears the screen of the mode in SCRMOD; in SCREEN 0 and 1 also
-;            draws the function key line if it is on
-; Input    : BAKCLR
+; Function : Clears the screen of the mode in SCRMOD; in SCREEN 0 and 1 as
+;            CLRTXT, in SCREEN 2-4 followed by CHGCLR
+; Input    : BAKCLR, ACPAGE
 ; Registers: All
-; Remark   : In SCREEN 0 and 1 without the key line the interrupt state stays
-;            as it was; else interrupts are on afterwards.
 cls_sub:
                 ld      a,(SCRMOD)
                 cp      2
-                jr      c,clrtxt        ; SCREEN 0 and 1: the same as CLRTXT
-                ei
-                push    bc
-                push    af
-                call    cls
-                pop     af
-                pop     bc
+                jr      c,clrtxt
                 cp      5
-                ret     nc              ; SCREEN 2-4: the border colour too
-                ld      a,(BDRCLR)
-                ld      b,a
-                ld      c,7
-                jp      wrtvdp
+                jp      nc,cls
+                call    cls             ; with all 8 bits of BAKCLR, which
+                jp      chgclr          ; CHGCLR cuts to 4
 
 ;-------------------------------------
 ; $0119 CLRTXT
-; Function : Writes spaces over 24 rows at NAMBAS in the active page, whatever
-;            the screen mode, puts the cursor home, resets LINTTB and shows the
-;            function key line if it is on
-; Input    : NAMBAS, ACPAGE, CNSDFG; in SCREEN 0 LINLEN (80 columns above 40)
-; Output   : Without the key line: A = 0, F = $54, BC = 0, HL = LINTTB + 24
-; Registers: AF, BC, HL, IX; with the key line also DE
-; Remark   : The interrupt state stays as it was; with the key line on an MSX2
-;            interrupts are on afterwards, on an MSX2+ as they were.
+; Function : Clears 24 rows of text at NAMBAS in any screen mode, puts the
+;            cursor home and draws the function key line if it is on
+; Input    : ACPAGE; SCREEN 0: LINLEN (80 columns above 40)
+; Registers: All
+; Remark   : The interrupt state stays as it was, but with a V9938 the key
+;            line leaves interrupts on.
 clrtxt:
                 ld      a,i             ; P/V: interrupts on
                 jp      pe,clrtxt_clear
                 ld      a,i             ; again: an NMOS Z80 reads P/V 0 when
 clrtxt_clear:                           ; an interrupt comes during LD A,I
                 push    af
-                ld      bc,32*24
                 ld      a,(SCRMOD)
                 or      a
-                jr      nz,clrtxt_fill
-                ld      bc,40*24
-                ld      a,(LINLEN)
-                cp      41
-                jr      c,clrtxt_fill
-                ld      bc,80*24
-clrtxt_fill:
-                ld      hl,(NAMBAS)
-                ld      a,$20
-                call    bigfil
-                ld      hl,$0101
-                ld      (CSRY),hl
-                ld      hl,LINTTB       ; 24, 23, ..., 1 down the rows
-                ld      b,24
-clrtxt_linttb:
-                ld      (hl),b
-                inc     hl
-                djnz    clrtxt_linttb
-                ld      c,b
+                call    z,cls_screen0   ; returns Z
+                call    nz,cls_screen1
                 ld      a,(CNSDFG)
                 or      a
-                jr      z,clrtxt_kept
-                call    dspfnk
-        IF VDP != V9958
-                pop     af
-                ei
-                ret
+        IF VDP = V9958
+                call    nz,dspfnk
+                pop     bc
+        ELSE
+                pop     bc
+                jp      nz,dspfnk
         ENDIF
-clrtxt_kept:
-                pop     af
-                jp      pe,clrtxt_on
+                bit     2,c             ; P/V as it was
+                ret     nz
+clrtxt_di:
                 di
-                jr      clrtxt_end
-clrtxt_on:
-                ei
-clrtxt_end:
-                ld      a,0
-                and     a
                 ret
 
 ;-------------------------------------
 ; $0121 DELLNO
-; Function : Deletes a screen row: the rows below it move up, the bottom text
-;            row becomes blank. LINTTB moves along and FSTPOS goes down by one.
-; Input    : L - the row, counted from 1
-; Output   : As EOL for the bottom text row. With L below that row nothing is
-;            done and A = the bottom text row - L, C-flag set.
-; Registers: AF, BC, DE, HL, IX
-; Remark   : The bottom text row is CRTCNT + CNSDFG. Rows are copied in the
-;            active page; EOL blanks its row in the first 16 KB of VRAM.
-;            Interrupts are on afterwards, but on an MSX2+ as they were when
-;            a row was cleared.
+; Function : Deletes a row of text: the rows below it move up and the bottom
+;            row becomes blank. Nothing happens below the bottom row.
+; Input    : L - the row, from 1; ACPAGE (the blank row is always in page 0)
+; Registers: All
+; Remark   : Interrupts are on afterwards, but with a V9958 as they were.
 dellno:
                 call    line_count
                 jr      c,line_none
-                ld      e,a             ; the rows to move
-        IF VDP = V9958
-                call    line_exit
-        ENDIF
-                ld      a,e
-                or      a
-                jr      z,line_clear
+                ld      e,h
+                push    de              ; E = the row to blank
+                jr      z,line_blank
+                push    af
                 push    hl
-                ld      h,0
-                ld      bc,LINTTB-1
-                add     hl,bc
-                ld      c,e
-                ld      b,0
-                ld      d,h
-                ld      e,l             ; DE = the row's entry in LINTTB
+                call    line_linttb
                 inc     hl
                 ldir
                 ld      hl,FSTPOS
-                dec     (hl)
+                dec     (hl)            ; INLIN's start row moves up too
                 pop     hl
-                ld      b,a
-                dec     l               ; rows from 0
-dellno_loop:
+                call    line_addr
+                jr      line_move
+
+;-------------------------------------
+; $0125 INSLNO
+; Function : Inserts a blank row of text: the row and those below it move
+;            down and the bottom row is lost. Nothing happens below that row.
+; Input    : L - the row, from 1; ACPAGE (the blank row is always in page 0)
+; Registers: All
+; Remark   : Interrupts are on afterwards, but with a V9958 as they were.
+inslno:
+                call    line_count
+                jr      c,line_none
                 ld      e,l
-                inc     l
-                ld      d,l
+                push    de              ; E = the row to blank
+                jr      z,line_blank
+                push    af
+                ld      l,h
+                push    hl
+                call    line_linttb
+                push    hl
+                dec     hl
+                lddr
+                pop     hl
+                ld      (hl),h          ; the bottom row's line ends there
+                pop     hl
+                call    line_addr
+                xor     a               ; BC = -BC
+                ld      b,a
+                sub     c
+                ld      c,a
+                dec     b
+line_move:                              ; row HL + BC to row HL, and so on
+                pop     af
+line_move_loop:
+                push    af
+                push    bc
+                ld      d,h
+                ld      e,l
+                add     hl,bc
+                push    hl
                 call    line_copy
-                djnz    dellno_loop
-                inc     l
-line_moved:
-                ld      c,VDP_DATA      ; BC = $0098, as the MSX2s return it
-; Blanks row L with the main ROM's EOL.
-line_clear:
+                pop     hl
+                pop     bc
+                pop     af
+                dec     a
+                jr      nz,line_move_loop
+line_blank:
+                pop     hl
                 ld      h,1
-                push    iy
-                ld      iy,(EXPTBL-1)
-                ld      ix,$0168        ; EOL in the main ROM
-                call    calslt
-                pop     iy
+                ld      ix,$0168        ; EOL
+                jp      call_main
 line_none:
                 ei
                 ret
 
-;-------------------------------------
-; $0125 INSLNO
-; Function : Inserts a blank screen row: the row and those below it move down,
-;            the bottom text row is lost. LINTTB moves along.
-; Input    : L - the row, counted from 1
-; Output   : As EOL for row L. With L below the bottom text row nothing is
-;            done and A = the bottom text row - L, H = the bottom text row,
-;            C-flag set.
-; Registers: AF, BC, DE, HL, IX
-; Remark   : As DELLNO's.
-inslno:
-                call    line_count
-                add     a,l             ; A = the bottom text row again
+; Input    : L - a row
+; Output   : H - the bottom row, above the function key line
+;            A - the number of rows below row L; Z: none, C: L is below H
+; Registers: BC, DE
+; Remark   : With a V9958 and interrupts off, the caller's RET turns them off
+;            again, unless L is below H.
+line_count:
+                ld      a,(CNSDFG)      ; -1: the key line is on
+                ld      h,a
+                ld      a,(CRTCNT)
+                add     a,h
                 ld      h,a
                 sub     l
-                jr      c,line_none
-                ld      e,a             ; the rows to move
         IF VDP = V9958
-                call    line_exit
-        ENDIF
-                ld      a,e
-                or      a
-                jr      z,line_clear
-                push    hl
-                ld      l,h
-                ld      h,0
-                ld      bc,LINTTB-1
-                add     hl,bc
-                push    hl
-                ld      c,e
-                ld      b,0
-                ld      d,h
-                ld      e,l             ; DE = the bottom text row's entry
-                dec     hl
-                lddr
-                pop     hl
-                ld      (hl),h          ; its line ends there: $FB
-                pop     hl
+                ret     c
                 ld      b,a
-                push    hl
-                ld      l,h
-                dec     l               ; rows from 0
-inslno_loop:
-                ld      e,l
-                dec     l
-                ld      d,l
-                call    line_copy
-                djnz    inslno_loop
-                pop     hl
-                jr      line_moved
-
-; Output   : A = the rows below row L in the text area, C-flag: L is not in it
-; Changes  : AF
-line_count:
-                push    bc
-                ld      a,(CNSDFG)
-                ld      b,a
-                ld      a,(CRTCNT)
-                add     a,b
-                pop     bc
-                sub     l
-                ret
-
-        IF VDP = V9958
-; On an MSX2+ entered with interrupts off: makes the caller end with them off.
-; Changes  : AF, D, IX
-line_exit:
-                pop     ix
+                pop     de
                 ld      a,i             ; P/V: interrupts on
-                jp      pe,line_exit_done
-                ld      a,i             ; again: an NMOS Z80 reads P/V 0 when
-                jp      pe,line_exit_done ; an interrupt comes during LD A,I
+                jp      pe,line_count_int
+                ld      a,i             ; see CLRTXT
+                jp      pe,line_count_int
                 push    hl
-                ld      hl,line_di
-                ex      (sp),hl         ; returned to after the caller's RET
-line_exit_done:
-                jp      (ix)
-line_di:
-                di
-                ret
-        ENDIF
-
-; Copies the text window of row D to row E (from 0), in the active page.
-; Changes  : AF, DE
-line_copy:
-                push    hl
-                push    bc
-                push    de
-                ld      a,d
-                call    line_addr
-                pop     de
-                push    hl
-                ld      a,e
-                call    line_addr
-                ex      de,hl           ; DE = to
-                pop     hl              ; HL = from
-                ld      a,(LINLEN)
-line_copy_part:
-                ld      b,40            ; LINWRK's size
-                cp      b
-                jr      nc,line_copy_size
-                ld      b,a
-line_copy_size:
-                sub     b
-                push    af              ; the cells after this part
-                push    de
-                push    hl
-                call    nsetrd
-                ld      c,VDP_DATA
-                ld      hl,LINWRK
-                push    hl
-                push    bc
-                ex      (sp),hl         ; time for the VDP
+                ld      hl,clrtxt_di
                 ex      (sp),hl
-line_copy_in:
-                ini
-                jp      nz,line_copy_in
-                pop     bc
-                ex      de,hl
-                call    nsetwr
-                pop     de              ; LINWRK
-                ex      de,hl
-line_copy_out:
-                outi
-                jp      nz,line_copy_out
-                ld      a,l
-                sub     LINWRK % 256
-                ld      c,a             ; BC = the part's size
-                pop     hl
-                pop     de
-                add     hl,bc
-                ex      de,hl
-                add     hl,bc
-                ex      de,hl
-                pop     af
-                jr      nz,line_copy_part
-                pop     bc
-                pop     hl
+line_count_int:
+                push    de
+                ld      a,b
+                or      a
+        ENDIF
                 ret
+
+; Input    : L - a row, A - a number
+; Output   : HL, DE - the row's entry in LINTTB, BC = A
+; Registers: F
+line_linttb:
+                ld      c,a
+                ld      b,0
+                ld      h,b
+                ld      de,LINTTB-1
+                add     hl,de
+                ld      d,h
+                ld      e,l
+                ret
+
+; Input    : L - a row, from 1
+; Output   : HL - the VRAM address of its first character, BC - a row's width
+; Registers: AF, DE
+line_addr:
+                ld      e,l
+                ld      a,(SCRMOD)
+                call    mode_width
+                ld      bc,80
+                or      a
+                jr      z,line_addr_width
+                ld      c,40
+                dec     a
+                jr      z,line_addr_width
+                ld      c,32
+line_addr_width:
+                ld      a,(LINLEN)
+                ld      l,a
+                ld      a,c
+                sub     l
+                inc     a
+                srl     a               ; the left margin, rounded up
+                ld      hl,(NAMBAS)
+                ld      d,b
+                push    de
+                ld      e,a
+                add     hl,de
+                pop     de
+line_addr_row:
+                dec     e
+                ret     z
+                add     hl,bc
+                jr      line_addr_row
 
 ;-------------------------------------
 ; $0129 PUTVRM
-; Function : Writes a byte to the name table cell at (H, L) of the text window,
-;            in the active page
-; Input    : C - the byte
+; Function : Writes a character to the text screen, in the active page
+; Input    : C - the character
 ;            H - the column, L - the row, both from 1
-; Output   : A = C, DE = the cell's offset from NAMBAS
 ; Registers: AF, DE
 putvrm:
                 push    hl
                 push    bc
-                ld      d,h
-                ld      a,l
-                dec     a
+                push    hl
                 call    line_addr
+                pop     de
                 ld      e,d
                 dec     e
                 ld      d,0
                 add     hl,de
-                push    hl
-                ld      bc,(NAMBAS)
-                or      a
-                sbc     hl,bc
-                ex      de,hl
-                pop     hl
                 call    nsetwr
                 pop     bc
                 pop     hl
@@ -1965,17 +1947,80 @@ putvrm:
                 out     (VDP_DATA),a
                 ret
 
+; Copies LINLEN characters in the active page, 40 at a time (LINWRK's size)
+; Input    : HL - from, DE - to
+; Registers: All
+line_copy:
+                ld      a,(LINLEN)
+line_copy_part:
+                ld      bc,40
+                cp      c
+                jr      nc,line_copy_size
+                ld      c,a
+line_copy_size:
+                sub     c
+                push    af              ; the characters after this part
+                push    de
+                push    bc
+                ld      de,LINWRK
+                push    de
+                call    ldirmv_new      ; keeps HL
+                pop     de
+                pop     bc
+                ex      (sp),hl
+                push    bc
+                call    ldirvm_new      ; keeps HL too
+                pop     bc
+                add     hl,bc
+                ex      de,hl
+                pop     hl
+                add     hl,bc
+                pop     af
+                jr      nz,line_copy_part
+                ret
+
+;-------------------------------------
+; $0135 KYKLOK
+; Function : Switches the kana lock (KANAST) and its lamp. With bit 0 of MODE
+;            set it clears that bit and only turns the lamp off. Does nothing
+;            outside Japan.
+; Registers: AF, B, HL
+kyklok:
+                call    japanese_only
+                ld      b,$80           ; bit 7 of PSG register 15: lamp off
+                ld      hl,MODE
+                bit     0,(hl)
+                res     0,(hl)
+                jr      nz,kyklok_lamp
+                ld      hl,KANAST
+                ld      a,(hl)
+                inc     a
+                jr      z,kyklok_kana   ; $FF, on: off
+                ld      a,$FF
+                ld      b,0
+kyklok_kana:
+                ld      (hl),a
+kyklok_lamp:
+                ld      a,15
+                out     (PSG_REGS),a
+                in      a,(PSG_STAT)
+                and     $7F
+                or      b
+                out     (PSG_DATA),a
+                ei
+                ret
+
 ;-------------------------------------
 ; $0139 PUTCHR
-; Function : Puts a character in the key buffer, as if it had been typed
+; Function : Puts a character in the key buffer, as if it was typed. Does
+;            nothing outside Japan.
 ; Input    : A - the character
-; Output   : HL = the next place in the buffer, Z-flag: the buffer was full and
-;            the character is lost
+;            Z - put it in as it is; NZ - convert from romaji to kana first
+; Output   : Z - the buffer is full, the character is lost
 ; Registers: AF, HL
-; Remark   : Only on a Japanese machine; elsewhere it returns at once.
+; TODO     : The conversion: with NZ the character goes in as it is too.
 putchr:
                 call    japanese_only
-                di
                 ld      hl,(PUTPNT)
                 ld      (hl),a
                 inc     hl
@@ -1992,430 +2037,458 @@ putchr_full:
                 ei
                 ret
 
-;-------------------------------------
-; $0135 KYKLOK
-; Function : Switches the kana lock and its lamp. With bit 0 of MODE set it
-;            clears that bit and puts the lamp out instead.
-; Input    : KANAST, MODE, PSG register 15
-; Output   : A = PSG register 15, F = its flags, B = its low seven bits,
-;            HL = MODE
-; Registers: AF, B, HL
-; Remark   : Only on a Japanese machine; elsewhere it returns at once.
-kyklok:
-                call    japanese_only
-                di
-                ld      a,15
-                out     (PSG_REGS),a
-                in      a,(PSG_STAT)
-                and     $7F             ; bit 7 clear: the lamp is on
-                ld      b,a
-                ld      hl,MODE
-                bit     0,(hl)
-                res     0,(hl)
-                jr      nz,kyklok_off
-                ld      a,(KANAST)
-                inc     a               ; $FF is on
-                jr      z,kyklok_new
-                ld      a,$FF
-kyklok_new:
-                ld      (KANAST),a
-                or      a
-                jr      z,kyklok_off
-                ld      a,b
-                or      a
-                jr      kyklok_lamp
-kyklok_off:
-                ld      a,b
-                or      $80
-kyklok_lamp:
-                out     (PSG_DATA),a
-                ei
-                ret
-
-; Returns from the caller, with everything as it was, unless the main ROM's
-; character set (the low nibble of $002B) is the Japanese one.
-; Changes  : none
+; Returns with interrupts off if the main ROM's character set (the low 4 bits
+; of $002B) is Japanese; else it returns to the caller's caller.
+; Registers: F; HL if not Japanese
 japanese_only:
-                push    af
-                push    bc
-                push    de
                 push    hl
-                ld      a,i             ; P/V: interrupts on
-                jp      pe,japanese_only_read
-                ld      a,i             ; again: an NMOS Z80 reads P/V 0 when
-japanese_only_read:                     ; an interrupt comes during LD A,I
+                push    de
+                push    bc
                 push    af
                 ld      hl,$002B
                 ld      a,(EXPTBL)
                 call    rdslt
                 and     $0F
-                ld      l,a
-                pop     af
-                jp      po,japanese_only_test
-                ei
-japanese_only_test:
-                ld      a,l
-                or      a
-                pop     hl
-                pop     de
                 pop     bc
-                jr      z,japanese_only_yes
-                pop     af
-                inc     sp              ; drop the caller's return point
-                inc     sp
-                ret
-japanese_only_yes:
-                pop     af
-                ret
-
-; Input    : A = a row, from 0
-; Output   : HL = the VRAM address of the text window's first cell in it
-; Changes  : AF, BC
-line_addr:
-                ld      bc,32
-                ld      l,a
-                ld      a,(SCRMOD)
-                or      a
-                jr      nz,line_addr_width
-                ld      c,40
-                ld      a,(LINLEN)
-                cp      41
-                jr      c,line_addr_width
-                ld      c,80
-line_addr_width:
-                ld      a,(LINLEN)
-                neg
-                add     a,c
-                inc     a
-                srl     a               ; the left margin, rounded up
-                push    de
-                ld      e,a
-                ld      d,b
-                ld      a,l
-                ld      hl,(NAMBAS)
-                add     hl,de
-                ex      de,hl
-                ld      l,c
-                ld      h,b
-                ld      b,8             ; HL = DE + A * HL
-                ex      de,hl
-line_addr_mult:
-                rrca
-                jr      nc,line_addr_skip
-                add     hl,de
-line_addr_skip:
-                sla     e
-                rl      d
-                djnz    line_addr_mult
+                ld      a,b
+                pop     bc
                 pop     de
+                pop     hl
+                ret     z
+                pop     hl
+                ei
                 ret
 
 ;-------------------------------------
 ; $013D SETPAG
-; Function:  Switches to display page DPPAGE (every register copy is made to
-;            fit SCRMOD and the page, then all are sent to the VDP)
-; Input:     DPPAGE, ACPAGE (unused), SCRMOD, LINLEN (SCREEN 0: over 40 is the
-;            80 column mode), the table bases
-; Output:    A = SCRMOD; interrupts enabled
-; Registers: A
-; A page is $8000 bytes in SCREEN 5 and 6, $10000 in 7 and 8, $4000 in 1-4,
-; $2000 in SCREEN 0 with 80 columns and $1000 with 40. SCREEN 0-4 take their
-; bases from the mode's own cells (TXTNAM to MLTPAT), but for two: SCREEN 4's
-; sprite attributes are at ATRBAS, SCREEN 0's 80 column characters at CGPBAS.
-; R#9's 212 line bit goes with SCRMOD too. With SCRMOD over 8 nothing is
-; changed.
+; Function:  Switches to display page DPPAGE: makes the copies of the VDP's
+;            registers fit SCRMOD and the page, and sends them all
+; Input:     DPPAGE, SCRMOD, LINLEN (SCREEN 0: 80 columns above 40), the
+;            addresses of the mode's tables
+; Registers: AF
+; Remark:    Does nothing with SCRMOD above 8. Interrupts are on afterwards.
 setpag:
-                push    af
                 push    hl
                 push    de
                 push    bc
-                push    ix
-                di
-                ld      a,(DPPAGE)
-                ld      c,a
                 ld      a,(SCRMOD)
                 cp      9
-                call    c,setmode
-                pop     ix
+                call    c,setmode_dppage
                 pop     bc
                 pop     de
                 pop     hl
-                pop     af
-                ld      a,(SCRMOD)
-                ei
-                ret
-
-;-------------------------------------
-; $00D1 CHGMOD, $00D5 INITXT, $00D9 INIT32, $00DD INIGRP, $00E1 INIMLT
-; Output   : A = 0, F = Z only; the interrupt state is kept. CHGMOD with a
-;            mode over 8 only enables the interrupts.
-; Registers: All but IY
-; Interrupts are on during the call, also when it is made with them off.
-chgmod_entry:
-                cp      9
-                jr      c,chgmod_valid
-                ei
-                ret
-chgmod_valid:
-                ld      hl,chgmod
-                jr      initmode
-initxt_entry:
-                ld      hl,initxt
-                jr      initmode
-init32_entry:
-                ld      hl,init32
-                jr      initmode
-inigrp_entry:
-                ld      hl,inigrp
-                jr      initmode
-inimlt_entry:
-                ld      hl,inimlt
-initmode:
-                ld      c,a
-                ld      a,i             ; P/V = IFF2; read again if it is 0, as
-                jp      pe,initmode_on  ; an interrupt taken during LD A,I
-                ld      a,i             ; reads 0
-                jp      pe,initmode_on
-                ld      a,c
-                call    initmode_call
-                di
-                jr      initmode_end
-initmode_on:
-                ld      a,c
-                call    initmode_call
-                ei
-initmode_end:
-                ld      a,0
-                add     a,a             ; F = Z only
-                ret
-initmode_call:
-                call    mode_call_start
-                jp      (hl)
-
-; SCREEN 10-12 is SCREEN 8 with bits set in R#25, so on an MSX2+ a mode call
-; clears them (YJK, YAE), and the sideways scroll: SP2 and MSK there, R#26 and
-; R#27. SETTXT, SETT32, SETGRP and SETMLT leave all three alone. Interrupts are
-; on afterwards.
-; Registers: F
-mode_call_start:
-                push    af
-                push    bc
-                ld      bc,(RG0SAV - 1)         ; R#0 as in its copy before interrupts are
-                ld      c,0                     ; let in: a line interrupt switched on
-                call    wrtvdp                  ; past the copy would never end
-        IF VDP = V9958
-                ld      a,(RG25SAV)
-                and     $E4
-                ld      b,a
-                ld      c,25
-                call    wrtvdp
-                ld      b,0             ; R#26 and R#27: no scroll
-                inc     c
-                call    wrtvdp
-                inc     c
-                call    wrtvdp
-        ENDIF
-                pop     bc
-                pop     af
-                ei
                 ret
 
 ;-------------------------------------
 ; $00E5 SETTXT, $00E9 SETT32, $00ED SETGRP, $00F1 SETMLT
 ; Function : Switch the VDP, not the work area, to SCREEN 0, 1, 2 or 3
-; Input    : the mode's table addresses (TXTNAM ... MLTPAT) and the copies of
-;            the registers; SETTXT: LINLEN above 40 selects 80 columns, with
-;            the characters at CGPBAS
-; Output   : A = 0; F as `or a` on 0, SETTXT with 40 columns: on R#2
-; Registers: All but IX and IY; interrupts enabled
+; Input    : LINLEN (SCREEN 0: 80 columns above 40), the addresses of the
+;            mode's tables, DPPAGE
+; Registers: All; interrupts are on afterwards
 settxt:
                 xor     a
-                call    setmode_dppage
-                ld      a,(LINLEN)
-                cp      41
-                ld      a,(RG2SAV)
-                jr      c,settxt_40
-                xor     a
-settxt_40:
-                or      a
-                ld      a,0
-                ret
+                db      $21             ; LD HL,nn: skips the next LD A
 sett32:
                 ld      a,1
-                jr      setmode_dppage
+                db      $21
 setgrp:
                 ld      a,2
-                jr      setmode_dppage
+                db      $21
 setmlt:
                 ld      a,3
-setmode_dppage:                         ; the tables of display page DPPAGE
-                push    ix
-                ld      hl,DPPAGE
-                ld      c,(hl)
+setmode_dppage:
+                ld      bc,(DPPAGE)     ; C = the page shown
                 di
                 call    setmode
-                pop     ix
-                xor     a
                 ei
                 ret
 
-; The registers for a screen mode and page: into the copies, then all copies
-; to the VDP.
-; Input  : A = the mode (0-8), C = the page; interrupts disabled
-; Changes: AF, BC, DE, HL, IX
-setmode:
-                ld      ixl,a
-                ; R#0, R#1: the mode bits
+;-------------------------------------
+; $00D1 CHGMOD, $00D5 INITXT, $00D9 INIT32, $00DD INIGRP, $00E1 INIMLT
+; Function : Switch to a screen mode, 0-8, and clear it
+; Input    : CHGMOD: A - the mode; above 8 nothing happens
+;            LINL40, LINL32, the colours, the addresses of the mode's tables
+; Output   : SCRMOD, OLDSCR, LINLEN, the ...BAS cells, the pages
+; Registers: All
+; Remark   : Interrupts are off afterwards, as CALSLT turned them off; the
+;            main ROM's EXTROM puts them back as they were.
+initxt:
+                xor     a
+                db      $21             ; LD HL,nn: skips the next LD A
+init32:
+                ld      a,1
+                db      $21
+inigrp:
+                ld      a,2
+                db      $21
+inimlt:
+                ld      a,3
+chgmod:
+                cp      9
+                ei
+                ret     nc
+                ld      (SCRMOD),a
+                ld      e,a
+                call    disscr
+
+                ld      hl,0
+                ld      (DPPAGE),hl     ; and ACPAGE
+        IF VDP = V9958
+                ld      (RG25SAV + 1),hl ; no horizontal scroll
+                ld      a,(RG25SAV)     ; ends SCREEN 10-12: YJK and YAE off,
+                and     $E4             ; and the scroll's MSK and SP2
+                ld      (RG25SAV),a
+        ENDIF
+                xor     a
+                ld      (RG8SAV + 23 - 8),a
+                ld      hl,RG1SAV
+                res     7,(hl)          ; no use on MSX2
+                set     5,(hl)          ; VDP interrupts on
+                ; The aspect ratio is 1, in SCREEN 6 and 7 (512 pixels) 2
+                ld      hl,$0100
+                ld      b,h
+                ld      c,l
+                ld      a,e
+                sub     6
+                cp      2
+                jr      nc,chgmod_aspect
+                inc     h
+                ld      bc,$0080
+chgmod_aspect:
+                ld      (ASPCT1),hl
+                ld      (ASPCT2),bc
+
+                ld      a,e
+                cp      5
+                jr      nc,chgmod_bitmap
+                cp      2
+                jr      nc,chgmod_bases
+                ld      (OLDSCR),a
+                or      a
+                ld      a,(LINL32)
+                jr      nz,chgmod_linlen
+                ld      a,(LINL40)
+chgmod_linlen:
+                ld      (LINLEN),a
+                ld      a,e
+chgmod_bases:
+                bit     2,a
+                jr      z,chgmod_not4
+                rrca                    ; SCREEN 4 has SCREEN 2's cells
+chgmod_not4:
                 add     a,a
+                ld      l,a
+                add     a,a
+                add     a,a
+                add     a,l
+                add     a,TXTNAM & $FF
+                ld      l,a
+                ld      h,TXTNAM / 256  ; HL = the mode's NAM, COL, CGP, ATR, PAT
+                ld      de,NAMBAS
+                ldi
+                ldi
+                inc     hl
+                inc     hl
+                ldi
+                ldi                     ; CGPBAS
+                ld      a,(SCRMOD)
+                or      a
+                jr      z,chgmod_text
+                push    hl
+                inc     hl
+                inc     hl
+                ldi
+                ldi                     ; PATBAS
+                pop     hl
+                ldi
+                ldi                     ; ATRBAS
+                bit     2,a
+                jr      z,chgmod_regs
+                ld      bc,$1E00        ; past SCREEN 4's sprite colours
+                jr      chgmod_atrbas
+chgmod_text:
+                ld      hl,$0800        ; the blink table of 80 columns
+                ld      (TXTCOL),hl
+                ld      a,(LINLEN)
+                cp      41
+                jr      c,chgmod_regs
+                ld      h,$10
+                ld      (CGPBAS),hl
+                jr      chgmod_regs
+chgmod_bitmap:
+                ld      hl,0
+                ld      (NAMBAS),hl
+                cp      7
+                ld      hl,$7800
+                ld      bc,$7600
+                jr      c,chgmod_patbas
+                ld      hl,$F000
+                ld      bc,$FA00
+chgmod_patbas:
+                ld      (PATBAS),hl
+chgmod_atrbas:
+                ld      (ATRBAS),bc
+
+                ; The registers before the tables: in SCREEN 7 and 8 the VDP
+                ; puts bytes at other places in its memory.
+chgmod_regs:
+                ld      a,(SCRMOD)
+                ld      c,0
+                di
+                call    setmode
+                ld      a,(SCRMOD)
+                cp      2
+                jr      nc,chgmod_graphic
+                or      a
+                call    nz,clrspr_tables
+                call    chgclr
+                call    cls
+                ld      ix,$00C9        ; FNKSB: the function key line
+                call    call_main
+        IF COMPILE_FONT != NO
+                call    init_font       ; last: it stays whole if tables overlap
+        ENDIF
+                jr      chgmod_end
+chgmod_graphic:
+                cp      5
+                push    af
+                call    c,chgmod_names
+                pop     af
+                call    nc,chgclr
+                call    cls_sub
+                call    clrspr_tables
+chgmod_end:
+                call    enascr
+                di
+                ret
+
+; Fills the name table of SCREEN 2-4: 0-255 three times, in SCREEN 3 each four
+; rows the same 32 numbers.
+chgmod_names:
+                ld      hl,(NAMBAS)
+                call    setwrt
+                ld      d,0             ; the row
+chgmod_names_row:
+                ld      a,(SCRMOD)
+                cp      3
+                ld      a,d
+                jr      z,chgmod_names_sc3
+                add     a,a
+                add     a,a
+chgmod_names_sc3:
+                add     a,a
+                add     a,a
+                add     a,a
+                and     $E0
+                ld      b,32
+chgmod_names_byte:
+                out     (VDP_DATA),a
+                inc     a
+                djnz    chgmod_names_byte
+                inc     d
+                ld      a,d
+                cp      24
+                jr      nz,chgmod_names_row
+                ret
+
+;-------------------------------------
+; $00F5 CLRSPR
+; Function : Initialises all sprites; with a V9958 not in SCREEN 0
+; Input    : SCRMOD, ACPAGE, PATBAS, ATRBAS, FORCLR
+; Output   : E - FORCLR
+; Registers: AF, BC, E, HL
+clrspr:
+                ld      a,(RG1SAV)      ; R#1 as RG1SAV says
+                call    wrtvdp_r1
+        IF VDP = V9958
+                ld      a,(SCRMOD)
+                or      a
+                ret     z
+        ENDIF
+                ld      hl,(PATBAS)     ; the patterns first: the attributes stay
+                ld      bc,256 * 8      ; where the two overlap
+                xor     a
+                call    bigfil
+clrspr_tables:                          ; the attributes, then the colours
+                ld      a,(FORCLR)
+                ld      e,a
+                push    de
+                ld      a,(SCRMOD)
+                cp      4
+                push    af
+                ld      d,209           ; Y, sprite mode 1
+                jr      c,clrspr_attr
+                ld      d,217           ; mode 2
+clrspr_attr:
+                ld      hl,(ATRBAS)
+                call    nsetwr
+                ld      bc,$2000        ; B = counter, C = pattern number
+                di
+clrspr_attr_lp:
+                ld      a,d
+                out     (VDP_DATA),a
+                inc     hl              ; wait between VRAM accesses
+                inc     hl
+                in      a,(VDP_DATA)    ; X is kept
+                ld      a,c
+                inc     hl              ; SCREEN 0 has the fewest access slots
+                inc     hl
+                nop
+                out     (VDP_DATA),a
+                inc     c
+                call    gspsiz
+                jr      nc,clrspr_attr_8
+                inc     c
+                inc     c
+                inc     c
+clrspr_attr_8:
+                ld      a,e
+                out     (VDP_DATA),a    ; colour
+                djnz    clrspr_attr_lp
+                ei
+                pop     af
+                ld      a,e
+                pop     de
+                ret     c               ; no colour table in mode 1
+                ld      hl,(ATRBAS)
+                dec     h
+                dec     h
+                ld      bc,32 * 16
+                jp      bigfil
+
+; Makes the copies of the registers fit a screen mode and page, and sends all
+; copies to the VDP.
+; Input:     A = the mode (0-8), C = the page; interrupts off
+; Registers: AF, BC, DE, HL, BC', DE', HL'
+setmode:
+                call    mode_width
+                ld      e,a
+                add     a,a
+                add     a,e
                 ld      e,a
                 ld      d,0
                 ld      hl,setmode_modes
                 add     hl,de
-                ld      a,(RG0SAV)
-                and     $F1
-                or      (hl)
-                ld      (RG0SAV),a
-                inc     hl
-                ld      a,(RG1SAV)
-                and     $E7
-                or      (hl)
-                ld      (RG1SAV),a
-
-                ; R#9 bit 7: 212 lines in SCREEN 5 and up, 192 below
-                ld      hl,RG8SAV + 1
-                res     7,(hl)
-                ld      d,c
-                ld      e,0                     ; DE = page * $4000 / 64
-                ld      a,ixl
-                cp      5
-                jp      nc,setmode_bitmap
-                or      a
-                jp      z,setmode_text
-
-                ; SCREEN 1-4
-                ld      bc,T32NAM
-                dec     a
-                jr      z,setmode_tiles
-                ld      bc,MLTNAM
-                cp      2
-                jr      z,setmode_tiles
-                ld      bc,GRPNAM
-setmode_tiles:
-                call    setmode_r2
-                call    setmode_base             ; colours
-                ld      a,ixl
-                cp      3
-                jr      z,setmode_nocol
-                rrca
-                ld      a,$7F
-                call    nc,setmode_orl           ; SCREEN 2 and 4
-                call    setmode_r3
-setmode_nocol:
-                call    setmode_base             ; characters
-                ld      a,5
-                call    setmode_shift
-                ld      a,ixl
-                rrca
-                ld      a,3
-                call    nc,setmode_orl
-                ld      a,l
-                ld      (RG4SAV),a
-                ld      a,ixl
-                cp      4
-                jr      z,setmode_atr4
-                call    setmode_base             ; sprite attributes
-                call    setmode_r5
-                jr      setmode_pat
-setmode_atr4:
-                ld      bc,ATRBAS
-                call    setmode_base
-                ld      a,$06
-                call    setmode_orl
-                call    setmode_r5
-                ld      bc,GRPPAT
-setmode_pat:
-                call    setmode_base             ; sprite patterns
-                ld      a,5
-                call    setmode_shift
-                ld      a,l
-                ld      (RG6SAV),a
-                jr      setmode_send
-
-setmode_text:
-                srl     d
-                rr      e                       ; page * $2000 / 64
-                ld      bc,TXTNAM
-                ld      a,(LINLEN)
-                cp      41
-                jr      nc,setmode_text80
-                srl     d
-                rr      e                       ; page * $1000 / 64
-                call    setmode_r2
-                ld      bc,TXTCGP
-                jr      setmode_textchr
-setmode_text80:
+                ld      b,(hl)          ; B = the mode bits
+                push    hl
                 ld      hl,RG0SAV
-                set     2,(hl)
-                call    setmode_r2
-                ld      hl,RG2SAV
-                ld      a,(hl)
-                or      3
+                ld      a,b
+                xor     (hl)
+                and     $0E
+                xor     (hl)
                 ld      (hl),a
-                call    setmode_base             ; TXTCOL
-                ld      a,7
-                call    setmode_orl
-                call    setmode_r3
-                ld      bc,CGPBAS
-setmode_textchr:
-                call    setmode_base
-                ld      a,5
-                call    setmode_shift
-                ld      a,l
-                ld      (RG4SAV),a
-                jr      setmode_send
-
-setmode_bitmap:
-                set     7,(hl)
-                ld      e,d                     ; E = page in steps of $8000
-                cp      7
-                jr      c,setmode_step
-                sla     e
-setmode_step:
-                ld      a,(NAMBAS+1)
-                add     a,a                     ; carry = A15: the next page
-                ld      a,d
+                inc     hl              ; RG1SAV
+                ld      a,b
+                rrca
+                xor     (hl)
+                and     $18
+                xor     (hl)
+                ld      (hl),a
+                bit     7,b
+                jr      z,setmode_lines
+                ld      a,(NAMBAS + 1)  ; SCREEN 5-8: R#2 is the page, one
+                rla                     ; further with NAMBAS at $8000 or up
+                ld      a,c
                 adc     a,0
                 rrca
                 rrca
                 rrca
                 or      $1F
                 ld      (RG2SAV),a
-                ld      hl,(ATRBAS)
-                add     hl,hl                   ; H = base / 128, carry = A15
-                ld      a,e
-                adc     a,0
-                ld      (RG8SAV + 3),a
-                ld      a,h
-                or      3
-                ld      (RG5SAV),a
-                ld      a,e
-                add     a,a
-                add     a,a
-                add     a,a
-                add     a,a
-                ld      e,a                     ; page * step / $800
-                ld      a,(PATBAS+1)
-                rrca
-                rrca
-                rrca
-                and     $1F
-                add     a,e
-                ld      (RG6SAV),a
+setmode_lines:
+                ld      hl,RG8SAV + 9 - 8
+                ld      a,b
+                xor     (hl)
+                and     $80             ; 212 lines in SCREEN 5-8, else 192
+                xor     (hl)
+                ld      (hl),a
+                pop     hl
+                inc     hl
+                ld      a,(hl)
+                inc     hl
+                ld      e,(hl)
+                ld      hl,setmode_lists
+                add     hl,de
+                push    hl
+                ld      l,c
+                ld      h,d
+setmode_page:
+                add     hl,hl
+                dec     a
+                jr      nz,setmode_page
+                ex      de,hl           ; DE = the page's address / 64
+                pop     hl              ; HL = the mode's list
 
-setmode_send:
-                xor     a                       ; R#17 := 0, counting up
-                call    setmode_index
-                ld      c,VDP_REGS
+                exx
+                ld      hl,RG2SAV
+                ld      de,setmode_shifts
+                exx
+setmode_table:
+                ld      a,(hl)
+                inc     hl
+                or      a
+                jr      z,setmode_next  ; the register stays as it is
+                ld      c,(hl)          ; C = the bits that are always 1
+                inc     hl
+                push    hl
+                ld      l,a
+                ld      h,TXTNAM / 256
+                rla
+                jr      c,setmode_cell
+                ld      h,ATRBAS / 256
+setmode_cell:
+                ld      a,(hl)
+                inc     hl
+                ld      h,(hl)
+                ld      l,a
+                xor     a
+                add     hl,hl
+                rla
+                add     hl,hl
+                rla
+                ld      l,h
+                ld      h,a
+                add     hl,de           ; HL = the table's address / 64
+                exx
+                ld      a,(de)
+                exx
+                ld      b,a
+                inc     b
+                jr      setmode_shifted
+setmode_shift:
+                srl     h
+                rr      l
+setmode_shifted:
+                djnz    setmode_shift
+                ld      a,l
+                or      c
+                push    hl
+                exx
+                pop     bc
+                ld      (hl),a
+                ld      a,(de)
+                cp      2
+                jr      nc,setmode_low
+                push    hl
+                ld      hl,RG8SAV + 10 - 8
+                add     a,l
+                ld      l,a
+                ld      (hl),b          ; R#3 goes on in R#10, R#5 in R#11
+                pop     hl
+setmode_low:
+                exx
+                pop     hl
+setmode_next:
+                exx
+                inc     de
+                inc     hl
+                ld      a,l
+                exx
+                cp      RG7SAV & $FF
+                jr      nz,setmode_table
+
+                xor     a
+                call    scan_r17
                 ld      hl,RG0SAV
                 ld      b,8
                 otir
@@ -2424,83 +2497,67 @@ setmode_send:
                 otir
         IF VDP = V9958
                 ld      a,25
-                call    setmode_index
+                call    scan_r17
                 ld      hl,RG25SAV
-                ld      bc,$0300 + VDP_REGS
+                ld      b,3
                 otir
         ENDIF
                 ret
 
-; R#17 := A
-setmode_index:
-                out     (VDP_ADDR),a
-                ld      a,17 + $80
-                out     (VDP_ADDR),a
+; Input    : A - a screen mode
+; Output   : A - 0 for SCREEN 0 with 80 columns, 1 with 40, else the mode + 1
+; Registers: F
+mode_width:
+                or      a
+                jr      nz,mode_width_found
+                ld      a,(LINLEN)
+                cp      41
+                ccf
+                sbc     a,a             ; -1: 80 columns
+mode_width_found:
+                inc     a
                 ret
 
-; HL := the cell at BC / 64 + DE; BC to the next cell
-setmode_base:
-                ld      a,(bc)
-                inc     bc
-                ld      l,a
-                ld      a,(bc)
-                inc     bc
-                ld      h,a
-                xor     a
-                add     hl,hl
-                rla
-                add     hl,hl
-                rla
-                ld      l,h
-                ld      h,a
-                add     hl,de
-                ret
+; For R#2-R#6: the table's address / 64 is shifted right by
+setmode_shifts:
+                db      4,0,5,1,5
 
-; HL := HL >> A
-setmode_shift:
-                srl     h
-                rr      l
-                dec     a
-                jr      nz,setmode_shift
-                ret
-
-; L := L OR A
-setmode_orl:
-                or      l
-                ld      l,a
-                ret
-
-; the name table's cell at BC to R#2
-setmode_r2:
-                call    setmode_base
-                ld      a,4
-                call    setmode_shift
-                ld      a,l
-                ld      (RG2SAV),a
-                ret
-
-; the colour table HL * 64 to R#3 and R#10
-setmode_r3:
-                ld      a,l
-                ld      (RG3SAV),a
-                ld      a,h
-                ld      (RG8SAV + 2),a
-                ret
-
-; the sprite attribute table HL * 64 to R#5 and R#11
-setmode_r5:
-                srl     h
-                rr      l
-                ld      a,l
-                ld      (RG5SAV),a
-                ld      a,h
-                ld      (RG8SAV + 3),a
-                ret
-
-; the mode bits of R#0 and R#1, SCREEN 0 (40 columns) to 8
+; For SCREEN 0 with 80 columns, with 40, SCREEN 1-8:
+; - bit 7: 212 lines, bit 5-4: M1-M2 (R#1), bit 3-1: M5-M3 (R#0)
+; - a page is 64 bytes shifted left by this
+; - the list below
 setmode_modes:
-                db      $00,$10, $00,$00, $02,$00, $00,$08, $04,$00
-                db      $06,$00, $08,$00, $0A,$00, $0E,$00
+                db      $24,7,setmode_text80 - setmode_lists
+                db      $20,6,setmode_text40 - setmode_lists
+                db      $00,8,setmode_sc1 - setmode_lists
+                db      $02,8,setmode_sc2 - setmode_lists
+                db      $10,8,setmode_sc3 - setmode_lists
+                db      $04,8,setmode_sc4 - setmode_lists
+                db      $86,9,setmode_bitmap - setmode_lists
+                db      $88,9,setmode_bitmap - setmode_lists
+                db      $8A,10,setmode_bitmap - setmode_lists
+                db      $8E,10,setmode_bitmap - setmode_lists
+
+; For R#2-R#6: 0, or where the table's address is and the bits always 1
+setmode_lists:
+setmode_text80:
+                db      TXTNAM & $FF,3,TXTCOL & $FF,7,CGPBAS & $FF,0,0,0
+setmode_sc1:
+                db      T32NAM & $FF,0,T32COL & $FF,0,T32CGP & $FF,0
+                db      T32ATR & $FF,0,T32PAT & $FF,0
+setmode_sc2:
+                db      GRPNAM & $FF,0,GRPCOL & $FF,$7F,GRPCGP & $FF,3
+                db      GRPATR & $FF,0,GRPPAT & $FF,0
+setmode_sc3:
+                db      MLTNAM & $FF,0,0,MLTCGP & $FF,0
+                db      MLTATR & $FF,0,MLTPAT & $FF,0
+setmode_sc4:
+                db      GRPNAM & $FF,0,GRPCOL & $FF,$7F,GRPCGP & $FF,3
+                db      ATRBAS & $FF,3,GRPPAT & $FF,0
+setmode_text40:
+                db      TXTNAM & $FF,0,0,TXTCGP & $FF
+setmode_bitmap:                         ; the 0s also end the list above
+                db      0,0,0,ATRBAS & $FF,3,PATBAS & $FF,0
 
 ;-------------------------------------
 ; $0141 INIPLT
@@ -2508,7 +2565,6 @@ setmode_modes:
 ; Registers: AF, BC, DE
 iniplt:
                 push    hl
-                push    bc
                 call    palette_vram
                 call    nsetwr
                 ld      bc,16
@@ -2520,12 +2576,7 @@ iniplt_loop:    ld      a,(hl)
                 inc     hl
                 out     (VDP_PALT),a
                 djnz    iniplt_loop
-                pop     bc
-                ld      b,0
                 pop     hl
-                ld      de,$1007
-                ld      a,$08
-                add     a,$ff           ; A = 7, F = $11
                 ret
 
 ;-------------------------------------
@@ -2543,7 +2594,6 @@ rstplt:
 rstplt_loop:    in      a,(VDP_DATA)
                 out     (VDP_PALT),a
                 djnz    rstplt_loop
-                ld      d,b
                 ret
 
 ;-------------------------------------
@@ -2555,14 +2605,8 @@ rstplt_loop:    in      a,(VDP_DATA)
 ; Registers: AF,BC,DE
 getplt:
                 push    hl
-                push    af
-                call    palette_vram
-                pop     af
                 ld      d,a
-                ld      c,a
-                ld      b,0
-                add     hl,bc           ; numbers above 15 read past the table
-                add     hl,bc
+                call    palette_colour
                 call    nsetrd
                 in      a,(VDP_DATA)
                 ld      b,a
@@ -2584,11 +2628,7 @@ setplt:
                 push    af
                 push    bc
                 push    hl
-                call    palette_vram
-                ld      c,d
-                ld      b,0
-                add     hl,bc           ; numbers above 15 write past the table
-                add     hl,bc
+                call    palette_colour
                 call    nsetwr
                 pop     hl
                 ld      b,d
@@ -2602,41 +2642,37 @@ setplt:
                 out     (VDP_PALT),a    ; set green
                 out     (VDP_DATA),a
                 ret
-;
-; internal - get palette base address from screen mode
-; in : SCRMOD; in SCREEN 0 LINLEN: up to 40 the WIDTH 40 table
-; out: HL = base address
-;
+
+; Input    : D - a colour; above 15 it is past the table
+; Output   : HL - its address in the palette table in VRAM
+; Registers: AF, BC
+palette_colour:
+                call    palette_vram
+                ld      c,d
+                ld      b,0
+                add     hl,bc
+                add     hl,bc
+                ret
+
+; Output   : HL - the address of the screen mode's palette table in VRAM
+; Registers: AF, BC
 palette_vram:
                 ld      a,(SCRMOD)
-                or      a
-                call    z,palette_width
-                inc     a
-                ld      hl,palette_vram_table
-                add     a,a
-                add     a,l
+                call    mode_width
                 ld      l,a
-                ld      a,h
-                adc     a,0
-                ld      h,a
+                ld      h,0
+                add     hl,hl
+                ld      bc,palette_vram_table
+                add     hl,bc
                 ld      a,(hl)
                 inc     hl
                 ld      h,(hl)
                 ld      l,a
                 ret
 
-palette_width:
-                ld      h,a
-                ld      a,(LINLEN)
-                cp      41
-                ld      a,h
-                ret     nc
-                dec     a
-                ret
-
 palette_vram_table:
-                dw      $0400           ; SCREEN 0 - WIDTH 40
-                dw      $0f00           ; SCREEN 0 - WIDTH 80
+                dw      $0f00           ; SCREEN 0 - 80 columns
+                dw      $0400           ; SCREEN 0 - 40 columns
                 dw      $2020           ; SCREEN 1
                 dw      $1b80           ; SCREEN 2
                 dw      $2020           ; SCREEN 3
@@ -2652,146 +2688,107 @@ palette_vram_init:
 
 ;-------------------------------------
 ; $017D BEEP
-; Function:  Plays the sound that SET BEEP stored in the clock chip (block 2,
+; Function:  Plays the beep that SET BEEP stored in the clock chip (block 2,
 ;            register 10: bits 3-2 the sound, bits 1-0 the volume), then
-;            GICINI: the PSG silent and PLAY's state reset
+;            GICINI
 ; Registers: All but IY
-; NOTE: interrupts are on afterwards; an MSX2+ returns them as they came.
+; Remark:    Interrupts are on during the beep, and on an MSX2 afterwards; on
+;            an MSX2+ the caller's state comes back, through EXTROM.
 beep:
-                ld      a,i             ; P/V: interrupts on
-                jp      pe,beep_iff
-                ld      a,i             ; again: an NMOS Z80 reads P/V 0 when
-beep_iff:                               ; an interrupt comes during LD A,I
-                push    af
-                push    iy
-                di
-                ld      a,13
+                ld      a,13            ; the clock chip's MODE is put back
                 out     (RTC_ADDR),a
-                in      a,(RTC_DATA)    ; MODE: put back below
-                and     $0F
-                ld      d,a
+                in      a,(RTC_DATA)
+                push    af
                 ld      c,$2A
                 call    redclk
                 ld      b,a
                 ld      a,13
                 out     (RTC_ADDR),a
-                ld      a,d
+                pop     af
                 out     (RTC_DATA),a
-                ei
                 ld      a,b
                 and     3
                 ld      e,a
                 ld      d,0
-                ld      hl,beep_levels
+                ld      hl,beep_volumes
                 add     hl,de
                 ld      c,(hl)          ; C = volume
-                ld      hl,beep_long
+                ld      e,4
                 add     hl,de
-                add     hl,de           ; HL = where the steps' length is
                 ld      a,b
+                ld      b,(hl)          ; a volume step lasts B * H * 18 cycles
                 and     $0C
-                jr      z,beep_single
-                cp      $08
-                jr      c,beep_chord
-                push    af
-                ld      de,$07BE        ; tone A only
+                ld      e,a             ; 4 * the sound
+                ld      ix,beep_tones
+                add     ix,de
+                ld      hl,167*256 + $BE ; L = mixer: channel A
+                sub     4
+                jr      nz,beep_length
+                ld      l,$B8           ; sound 1 is a chord: A, B and C
+                ld      de,$02A7
+                call    beep_period
+                ld      de,$04A8
+                call    beep_period     ; A = 0
+beep_length:
+                cp      8
+                jr      c,beep_mixer    ; sounds 1 and 2: 365 ms a tone
+                ld      h,54
+                jr      z,beep_mixer    ; sound 3: 122 ms
+                ld      h,240           ; sound 0; its bit 2 is 0
+beep_mixer:
+                ld      d,7
+                ld      e,l
                 call    beep_psg
-                pop     af
-                ld      de,beep_two
-                jr      z,beep_tones
-                ld      de,beep_short - beep_long
-                add     hl,de
-                ld      de,beep_three
-beep_tones:
-                ld      a,(de)
+beep_note:
+                ld      a,(ix+0)
                 or      a
                 jr      z,beep_end
-                push    de
+                inc     ix
                 ld      e,a
                 ld      d,0
-                call    beep_psg        ; R0
-                ld      de,$0100
-                call    beep_psg
-                call    beep_decay
-                pop     de
-                inc     de
-                jr      beep_tones
-
-beep_single:
-                ld      de,$0055
-                call    beep_psg
-                ld      de,$0100
-                call    beep_psg
-                ld      de,$07BE
-                call    beep_psg
+                call    beep_period
+                push    bc
+beep_step:                              ; from volume C down to 1
                 ld      d,8
                 ld      e,c
                 call    beep_psg
-                ld      hl,BEEP_SINGLE_LEN
-                call    beep_wait
-                jr      beep_end
-
-beep_chord:
-                push    hl
-                ld      hl,beep_chord_regs
-                ld      b,7
-beep_chord_lp:
-                ld      d,(hl)
-                inc     hl
-                ld      e,(hl)
-                inc     hl
+                bit     2,h
+                jr      nz,beep_abc
+                ld      bc,34*256 + 1   ; sound 0: one step of 43 ms
+                jr      beep_wait
+beep_abc:
+                inc     d
                 call    beep_psg
-                djnz    beep_chord_lp
-                pop     hl
-                call    beep_decay
+                inc     d
+                call    beep_psg
+beep_wait:
+                ld      d,b
+beep_wait_h:
+                ld      e,h
+beep_wait_e:
+                dec     e
+                jr      nz,beep_wait_e
+                dec     d
+                jr      nz,beep_wait_h
+                dec     c
+                jr      nz,beep_step
+                pop     bc
+                jr      beep_note
 beep_end:
                 ld      ix,$0090        ; GICINI
-                ld      iy,(EXPTBL - 1)
-                call    calslt
-                ei
-                pop     iy
-                pop     af
         IF VDP = V9958
-                ret     pe
+                call    call_main
                 di
+                ret
+        ELSE
+                jp      call_main
         ENDIF
-                ret
 
-; Channels A, B and C from volume C down to 1.
-; Input:   HL = where the length of a step is
-; Changes: AF, B, DE
-beep_decay:
-                push    bc
-                push    hl
-                ld      a,(hl)
-                inc     hl
-                ld      h,(hl)
-                ld      l,a
-beep_decay_lp:
-                ld      e,c
-                ld      d,8
+; PSG registers D and D+1, a tone's period := E. Output: A, E = 0
+beep_period:
                 call    beep_psg
                 inc     d
-                call    beep_psg
-                inc     d
-                call    beep_psg
-                push    hl
-                call    beep_wait
-                pop     hl
-                dec     c
-                jr      nz,beep_decay_lp
-                pop     hl
-                pop     bc
-                ret
-
-; Waits HL times 30 cycles. Changes: AF, HL
-beep_wait:
-                dec     hl
-                ld      a,h
-                or      l
-                jr      nz,beep_wait
-                ret
-
+                ld      e,0
 ; PSG register D := E; the interrupt routine selects registers too.
 ; Changes: A
 beep_psg:
@@ -2803,119 +2800,138 @@ beep_psg:
                 ei
                 ret
 
-BEEP_SINGLE_LEN: equ    4785            ; about 43 ms
-beep_levels:    db      4,7,10,15
-beep_long:      dw      10081,5760,4032,2688    ; volume steps of 365 ms in all
-beep_short:     dw      3360,1920,1344,896      ; and of 122 ms
-beep_two:       db      $2A,$35,0
-beep_three:     db      $6B,$47,$55,0
-beep_chord_regs:
-                db      7,$B8, 2,$A7, 3,0, 4,$A8, 5,0, 0,$A6, 1,0
+beep_volumes:   db      4,7,10,15
+                db      105,60,42,28    ; 420 / volume
+beep_tones:     db      $55,0,0,0, $A6,0,0,0, $2A,$35,0,0, $6B,$47,$55,0
 
 ;-------------------------------------
 ; $0181 PROMPT
-; Function:  Prints the prompt that SET PROMPT stored in the clock chip (block
-;            3: the ID 2, then up to 6 characters, low nibble first), or "Ok";
-;            then a new line
-; Registers: All but IY; interrupts are on afterwards
+; Function:  Prints the prompt that SET PROMPT stored in the clock chip, or
+;            "Ok", and a new line. Block 3 holds it: the ID 2, then up to 6
+;            characters, the low four bits first.
+; Registers: All but IY
+; Remark:    Interrupts are on afterwards.
 prompt:
                 ld      c,$30
                 call    redclk
                 cp      2
                 ld      hl,prompt_ok
-                jr      nz,print_line
+                jp      nz,print_line
                 ld      b,6
 prompt_lp:
                 inc     c
-                call    redclk
-                ld      l,a
-                inc     c
-                call    redclk
-                rlca
-                rlca
-                rlca
-                rlca
-                or      l
+                call    redclk_byte
                 jr      z,prompt_end
                 call    chput_main
                 djnz    prompt_lp
 prompt_end:
-                ld      hl,prompt_none
-; Prints the string at HL, up to a 0 or two spaces, and a new line.
-print_line:
-                ld      a,(hl)
-                or      a
-                jr      z,print_line_end
-                inc     hl
-                cp      $20
-                jr      nz,print_line_chr
-                cp      (hl)
-                jr      z,print_line_end
-print_line_chr:
-                call    chput_main
-                jr      print_line
-print_line_end:
-                ld      a,$0D
-                call    chput_main
-                ld      a,$0A
-                call    chput_main
-                ei
-                ret
-prompt_ok:      db      "Ok"
-prompt_none:    db      0
-
-; CHPUT in the main ROM. Registers: AF
-chput_main:
-                push    ix
-                push    iy
-                ld      ix,$00A2
-                ld      iy,(EXPTBL - 1)
-                call    calslt
-                pop     iy
-                pop     ix
-                ret
+                ld      hl,prompt_crlf
+                jp      print_line
 
 ;-------------------------------------
 ; $0185 SDFSCR
-; Function:  Applies the clock chip's settings (block 2, whatever its ID):
-;            screen mode, interlace, width, colours, key click, printer type
-;            and cassette speed. The function key line is off afterwards.
-; Registers: All but IY; interrupts are on after a switch to 80 columns and
-;            otherwise as they were
+; Function:  Applies the settings in the clock chip, block 2, whatever its ID:
+;            screen mode 0 or 1, interlace, width, colours, key click, printer
+;            type and cassette speed. The function key line is off afterwards,
+;            ATRBYT is the foreground colour.
+; Registers: All but IY
 sdfscr:
-                ld      c,$29           ; the switches
-                call    redclk
+                ld      c,$29           ; bit 3: 2400 baud, 2: no MSX printer,
+                call    redclk          ; 1: key click, 0: key line, for SETSCR
                 ld      b,a
-                and     2
-                neg
-                sbc     a,a             ; $FF if the bit is set
+                rr      b
+                rr      b
+                sbc     a,a             ; $FF if the bit is set, else 0
                 ld      (CLIKSW),a
-                ld      a,b
-                and     4
-                neg
+                rr      b
                 sbc     a,a
                 ld      (NTMSXP),a
                 ld      hl,CS120
-                bit     3,b
-                jr      z,sdfscr_tape
-                ld      hl,CS240        ; 2400 baud
+                rr      b
+                jr      nc,sdfscr_tape
+                ld      hl,CS240
 sdfscr_tape:
-                ld      de,LOW_
+                ld      de,LOW_         ; and HIGH_ and HEADER
                 ld      bc,5
                 ldir
                 xor     a
                 ld      (CNSDFG),a
-                ld      hl,FORCLR       ; then BAKCLR and BDRCLR
-                ld      bc,$0326
-sdfscr_colours:
+                ld      hl,BDRCLR       ; then BAKCLR and FORCLR
+                ld      bc,3*256 + $28
+sdfscr_colour:
                 call    redclk
                 ld      (hl),a
+                dec     hl
+                dec     c
+                djnz    sdfscr_colour
+                ld      (ATRBYT),a      ; the foreground
+                ld      c,$24
+                call    redclk_byte
+                ld      b,a             ; B = the width
+sdfscr_clmlst:
+                sub     14              ; CLMLST: 14 less than the last multiple
+                jr      nc,sdfscr_clmlst ; of 14 in the width
+                cpl
+                add     a,b
+                sub     27
+                ld      (CLMLST),a
+                ld      c,$23           ; bit 1: interlace, 0: SCREEN 1
+                call    redclk
+                ld      hl,RG8SAV + 9 - 8
+                res     3,(hl)
+                bit     1,a
+                jr      z,sdfscr_mode
+                set     3,(hl)
+sdfscr_mode:
+                rra
+                ld      a,b
+                jr      c,sdfscr_screen1
+                ld      (LINL40),a
+                jp      initxt
+sdfscr_screen1:
+                ld      (LINL32),a
+                jp      init32
+
+;-------------------------------------
+; $0189 SETSCR
+; Function:  SDFSCR, then the function key line if the settings have it on, and
+;            the version
+; Registers: All but IY
+; Remark:    Interrupts are on afterwards.
+setscr:
+                call    sdfscr
+                ld      c,$29
+                call    redclk
+                rra
+                call    c,dspfnk
+                ld      hl,setscr_text
+; Prints the string at HL, up to a 0, or up to two spaces and then a new line.
+print_line:
+                ld      a,(hl)
+                or      a
+                ret     z
                 inc     hl
-                inc     c
-                djnz    sdfscr_colours
-                ld      a,(FORCLR)
-                ld      (ATRBYT),a
-                ld      c,$24           ; the width, low nibble first
+                cp      ' '
+                jr      nz,print_line_chr
+                cp      (hl)
+                jp      z,prompt_end
+print_line_chr:
+                call    chput_main
+                jr      print_line
+
+prompt_ok:      db      "Ok"
+prompt_crlf:    db      $0D,$0A,0
+setscr_text:
+                include "../derived/asm/version.asm"
+
+; CHPUT in the main ROM. Registers: IX, IY
+chput_main:
+                ld      ix,$00A2
+                jp      call_main
+
+; A = the byte in the clock chip's memory at C, low half, and C + 1
+; Output: Z - it is 0. C := C + 1. Changes: E
+redclk_byte:
                 call    redclk
                 ld      e,a
                 inc     c
@@ -2925,60 +2941,7 @@ sdfscr_colours:
                 rlca
                 rlca
                 or      e
-                ld      e,a
-                ld      c,$23
-                call    redclk
-                ld      hl,RG8SAV+9-8
-                res     3,(hl)
-                bit     1,a
-                jr      z,sdfscr_mode
-                set     3,(hl)          ; interlace
-sdfscr_mode:
-                ld      d,a
-                ld      a,e             ; CLMLST: the last multiple of 14 in the
-sdfscr_columns: sub     14              ; width, less 14
-                jr      nc,sdfscr_columns
-                add     a,14            ; the width modulo 14
-                cpl
-                add     a,e             ; width - modulo - 1
-                sub     13
-                ld      (CLMLST),a
-                ld      a,e
-                bit     0,d
-                jr      nz,sdfscr_screen1
-                ld      (LINL40),a
-                ld      hl,RG0SAV
-                ld      a,(hl)
-                push    af
-                call    $00D5           ; INITXT
-                pop     af
-                cpl
-                ld      hl,RG0SAV
-                and     (hl)
-                and     4
-                ret     z
-                ei                      ; now 80 columns, and it was not before
                 ret
-sdfscr_screen1:
-                ld      (LINL32),a
-                jp      $00D9           ; INIT32
-
-;-------------------------------------
-; $0189 SETSCR
-; Function:  SDFSCR, then the function key line if the settings have it on, and
-;            the version
-; Registers: All but IY; interrupts are on afterwards
-setscr:
-                call    sdfscr
-                ld      c,$29
-                call    redclk
-                rra
-                call    c,dspfnk
-                ld      hl,setscr_text
-                jp      print_line
-setscr_text:
-                include "../derived/asm/version.asm"
-                db      0
 
 ;
 ; internal, wait for VDP command to end and execute the next one
@@ -3012,14 +2975,7 @@ blt_clip:
                 ret     z
 
                 push    hl
-                ld      hl,256
-                ld      a,(SCRMOD)
-                and     6                       ; SCREEN 6 or 7
-                cp      6
-                ld      a,(SCRMOD)
-                jr      nz,blt_clip_x           ; SCREEN 5 or 8 => X-max = 256
-                inc     h                       ; x-max = 512
-blt_clip_x:
+                call    screen_width
                 or      a
                 sbc     hl,bc
                 pop     hl
@@ -3030,6 +2986,17 @@ blt_clip_x:
                 or      a
                 sbc     hl,de
                 pop     hl
+                ret
+
+; HL = the pixels of a line: 512 in SCREEN 6 and 7, else 256
+; Registers: AF, HL
+screen_width:
+                ld      hl,256
+                ld      a,(SCRMOD)
+                and     6
+                cp      6
+                ret     nz
+                inc     h
                 ret
 
 ;-------------------------------------
@@ -3064,8 +3031,8 @@ bltvv:
 ; Registers: All
 bltvm:
                 ld      hl,(SX)
-                ld      ix,blt_ram_in
-; From HL; the routine at IX gives the bytes after NX and NY.
+                ld      ix,bltvm_dot
+; HL = the screen data; IX = bltvm_dot, or blt_in for a file's
 bltvm_from:
                 ld      c,(hl)                  ; read NX from screen data to BC
                 inc     hl
@@ -3081,6 +3048,7 @@ bltvm_from:
                 ret     c
                 ld      (NX),bc
                 ld      (NY),de
+                ld      b,e                     ; B = the rows, 212 at most
 
                 ; E = a dot's bits; D has a 1 for each dot that needs a new byte
                 ld      a,(SCRMOD)
@@ -3093,15 +3061,10 @@ bltvm_from:
                 ld      de,$550F
 bltvm_first:
                 call    bltvm_byte
+                ld      (CDUMMY),a              ; the first dot goes with the command
                 push    bc
                 push    hl
-                ld      hl,CDUMMY
-                ld      b,(hl)
-                push    bc
-                ld      (hl),a                  ; the first dot goes with the command
                 call    exec_cmd
-                pop     af
-                ld      (CDUMMY),a
 
                 ld      a,(hl)
                 and     15
@@ -3112,10 +3075,9 @@ bltvm_first:
                 ei
                 pop     hl
                 pop     bc
-                ld      a,(NY)
-                ld      b,a                     ; 212 rows at most
 
-                ; DE' = minus the dots between X and the screen's edge
+                ; DE' = minus the dots of a row on the screen, HL' = those past its
+                ; edge. First DE' = minus the dots between X and the edge.
                 exx
                 ld      de,(DX)
                 ld      a,(ARG_)
@@ -3136,31 +3098,19 @@ bltvm_right:
                 or      $FE                     ; SCREEN 6 and 7: X has 9 bits
                 or      d
                 ld      d,a
-                ; HL' = a row's dots past the edge, DE' = those before it
                 ld      hl,(NX)
                 add     hl,de
                 jr      c,bltvm_clipped
+                ex      de,hl
+                sbc     hl,de                   ; HL := -NX
+                ex      de,hl
                 ld      hl,0
-                ld      de,(NX)
-                jr      bltvm_counts
 bltvm_clipped:
-                xor     a
-                sub     e
-                ld      e,a
-                sbc     a,a
-                sub     d
-                ld      d,a
-bltvm_counts:
-                call    bltvm_count
-                ex      de,hl
-                call    bltvm_count
-                ex      de,hl
                 ld      b,d
                 ld      c,e
                 jr      bltvm_sent              ; the first dot went with the command
 
-; The VDP takes a dot in less time than this loop needs for one, so there is no
-; wait for TR.
+; The VDP takes a dot sooner than the loop comes back: no wait for TR.
 bltvm_row:
                 ld      b,d
                 ld      c,e
@@ -3170,40 +3120,27 @@ bltvm_loop:
                 exx
                 out     (VDP_REGS),a
 bltvm_sent:
-                djnz    bltvm_loop
-                dec     c
+                inc     c
+                jr      nz,bltvm_loop
+                inc     b
                 jr      nz,bltvm_loop
                 ld      b,h
                 ld      c,l
-                inc     c
-                jr      bltvm_past
-bltvm_skip:
+bltvm_past:
+                ld      a,b
+                or      c
+                jr      z,bltvm_next
                 exx                             ; past the edge: the VDP is at the
                 call    bltvm_get               ; next row already
                 exx
-                djnz    bltvm_skip
-bltvm_past:
-                dec     c
-                jr      nz,bltvm_skip
+                dec     bc
+                jr      bltvm_past
+bltvm_next:
                 exx
-                dec     b                       ; the rows
+                dec     b
                 exx
                 jr      nz,bltvm_row
-                call    wait_ce
-                xor     a
-                ret
-
-; A number of dots for a loop with DJNZ and DEC C: D and E for B and C
-; Input:     DE = the number; 0 gives E = 0
-; Registers: AF, DE
-bltvm_count:
-                dec     de
-                ld      a,e
-                inc     a
-                ld      e,d
-                ld      d,a
-                inc     e
-                ret
+                jp      wait_ce                 ; returns C clear
 
 ; A = the next dot of the screen data
 ; Input:     C = the current byte, HL = the next one, D and E: see above
@@ -3212,7 +3149,9 @@ bltvm_get:
                 rlc     d
                 jr      nc,bltvm_dot
 bltvm_byte:
-                call    blt_ix
+                ld      c,(hl)
+                inc     hl
+                jp      (ix)                    ; bltvm_dot or blt_in
 bltvm_dot:
                 ld      a,c
                 bit     7,e
@@ -3226,17 +3165,6 @@ bltvm_dot:
 bltvm_mask:
                 ld      c,a
                 and     e
-                ret
-
-blt_ix:
-                jp      (ix)
-blt_ram_in:
-                ld      c,(hl)
-                inc     hl
-                ret
-blt_ram_out:
-                ld      (hl),a
-                inc     hl
                 ret
 
 ;-------------------------------------
@@ -3253,8 +3181,8 @@ blt_ram_out:
 ;            the VDP stops early and the last dot it gave is repeated.
 bltmv:
                 ld      hl,(DX)
-                ld      ix,blt_ram_out
-; To HL; the routine at IX takes the bytes after NX and NY.
+                ld      ix,bltmv_stored
+; HL = where it goes; IX = bltmv_stored, or blt_out for a file
 bltmv_to:
                 ld      bc,(NX)
                 ld      de,(NY)
@@ -3266,15 +3194,11 @@ bltmv_to:
                 inc     hl
                 ld      (hl),d
                 inc     hl
-                ld      a,b
-                or      c
-                scf
-                ret     z
-                ld      a,d
-                or      e
-                scf
-                ret     z
 
+                call    blt_clip
+                jr      nz,bltmv_start
+                ret     c                       ; C and Z: NX or NY is 0
+bltmv_start:
                 push    hl
                 call    exec_cmd
                 ld      a,$A0                   ; LMCM
@@ -3293,9 +3217,8 @@ bltmv_to:
 bltmv_bits:
                 ld      c,1                     ; the byte being filled; the 1
                                                 ; leaves it when it is full
-                ld      de,(NY)
-bltmv_wait:                                     ; for the first dot; each later one is
-                ld      a,2                     ; there long before the loop comes back
+bltmv_wait:                                     ; for the first dot; the others are
+                ld      a,2                     ; there before the loop comes back
                 call    vdpsta
                 and     $81                     ; TR: a dot is ready, CE: busy
                 dec     a
@@ -3307,7 +3230,7 @@ bltmv_dot:
                 ld      a,b
                 cp      1
                 jr      nz,bltmv_shift
-                ld      c,0                     ; SCREEN 8: a dot is a byte
+                dec     c                       ; SCREEN 8: C := 0, a dot is a byte
                 jr      bltmv_read
 bltmv_shift:
                 sla     c                       ; make room for the dot
@@ -3322,8 +3245,10 @@ bltmv_read:
                 pop     af
                 dec     a
                 jr      nz,bltmv_next
-                ld      a,c
-                call    blt_ix
+                ld      (hl),c
+                inc     hl
+                jp      (ix)                    ; bltmv_stored or blt_out
+bltmv_stored:
                 ld      c,1
 bltmv_next:
                 dec     de
@@ -3342,281 +3267,320 @@ bltmv_next:
 bltmv_fill:
                 add     a,a
                 jr      nc,bltmv_fill
-                call    blt_ix
+                ld      (hl),a
+                inc     hl
                 or      a
                 ret
 
 ;-------------------------------------
-; The disk forms of the block transfers. The file calls are in the main ROM
-; (blt_file), since a disk ROM needs that in page 0. On the stack is a frame:
-; the FCB, then a buffer. The word after the block, which the references also
-; write, points to it during the call.
-; A file error goes to H.ERRO with the BASIC error number in E.
-BLT_FILE:       equ     $3B00                   ; blt_file in the main ROM
-BLT_PTR:        equ     SX+15
-BLT_FCB:        equ     37
-BLT_BUF:        equ     128
-BLT_FRAME:      equ     BLT_FCB+BLT_BUF
-BLT_DONE:       equ     $8003                   ; what the references leave in the
-                                                ; name's field and after the block
-; Input:     A = 0 open, 1 create, 2 read, 3 write, 4 close; HL = the frame
-;            DE = the name (open, create) or the bytes (read, write)
-;            BC = how many
-; Registers: AF, BC
-blt_file:
-                push    ix
-                push    iy
-                ld      ix,BLT_FILE
-                ld      iy,(EXPTBL - 1)
-                call    calslt
-                pop     iy
-                pop     ix
-                ret
+; The calls that copy to and from a disk file. A file name is a quoted string,
+; "D:NAME.EXT", and a 0. An error goes to H.ERRO with BASIC's number in E: 13 no
+; quote, 53 not found, 55 the file ends too soon, 56 bad name, 62 bad drive,
+; 66 disk full, 67 directory full. In BUF, after the block, are the FCB and a
+; buffer.
+BLT_FCB:        equ     SX + 15
+BLT_BUF:        equ     BLT_FCB + 37
+BLT_END:        equ     ENDBUF                  ; less than 256 bytes further
+BLT_BDOS:       equ     $23BF                   ; in the main ROM
+BLT_ERROR:      equ     $23C2
 
 ;-------------------------------------
 ; $019D BLTVD
 ; Function:  Copy from a disk file to VRAM
-; Input:     SX = address of the file's name, in quotes, then a 0
-;            DX, DY, ARG_, L_OP
+; Input:     SX = address of the file's name; DX, DY, ARG_, L_OP
 ; Output:    NX, NY as in the file, which is screen data as BLTVM's
+;            C-flag set if NX or NY is 0
 ; Registers: All
 bltvd:
                 ld      de,(SX)
-                ld      hl,-BLT_FRAME
-                add     hl,sp
-                ld      sp,hl
-                xor     a
-                call    blt_file
-                ld      (BLT_PTR),hl
-                call    blt_fill                ; an empty file is an error, and leaves SX
-                ld      de,BLT_DONE
-                ld      (SX),de
-                ld      ix,blt_in
-                call    bltvm_from
-                sbc     a,a
-blt_free:
-                ld      hl,(BLT_PTR)
-                ld      de,BLT_FRAME
-                add     hl,de
-                ld      sp,hl
-                ld      hl,BLT_DONE
-                ld      (BLT_PTR),hl
-                add     a,a
-                ret
-
-; C = the next byte of the file; HL = its place in the buffer, and the next
-; Registers: C, HL
-blt_in:
-                ld      c,(hl)
-                inc     hl
-                push    af
-                call    blt_at_end
-                jr      nz,blt_in_end
-                exx                             ; BLTVM's counts
-                push    bc
-                push    de
-                push    hl
-                exx
+                ld      c,$0F
+                call    blt_open
                 call    blt_fill
-                exx
-                pop     hl
-                pop     de
-                pop     bc
-                exx
-blt_in_end:
-                pop     af
-                ret
+                ld      ix,blt_in
+                jp      bltvm_from
 
-; Z if HL is at the buffer's end. Registers: F
-blt_at_end:
-                push    de
-                push    hl
-                ld      de,(BLT_PTR)
-                and     a
-                sbc     hl,de
-                ld      de,BLT_FRAME
-                sbc     hl,de
-                pop     hl
-                pop     de
-                ret
-
-; HL = the frame, DE = its buffer. Registers: F
-blt_buffer:
-                ld      hl,(BLT_PTR)
-                ld      de,BLT_FCB
-                add     hl,de
-                ex      de,hl
-                ld      hl,(BLT_PTR)
-                ret
-
-; Fills the buffer from the file; HL = the buffer. Registers: AF, HL
-blt_fill:
-                push    bc
-                push    de
-                call    blt_buffer
-                ld      bc,BLT_BUF
-                ld      a,2
-                jr      blt_buffer_file
-
-; Writes the buffer's bytes before HL to the file; HL = the buffer
-; Registers: AF, HL
-blt_flush:
-                push    bc
-                push    de
-                push    hl
-                call    blt_buffer
-                ex      (sp),hl
-                and     a
-                sbc     hl,de
-                ld      b,h
-                ld      c,l
-                pop     hl
-                ld      a,3
-blt_buffer_file:
-                call    blt_file
-                ex      de,hl
-                pop     de
-                pop     bc
-                ret
+; bltvm_byte read C from HL - 1: was that past the buffer?
+blt_in:
+                ld      a,l
+                cp      (BLT_END + 1) & $FF
+                jp      nz,bltvm_dot
+                call    blt_fill
+                jp      bltvm_byte
 
 ;-------------------------------------
 ; $01A1 BLTDV
 ; Function:  Copy from VRAM to a disk file
-; Input:     SX, SY, NX, NY, ARG_
-;            DX = address of the file's name, in quotes, then a 0
+; Input:     SX, SY, NX, NY, ARG_; DX = address of the file's name
 ; Output:    the file: screen data as BLTMV's
+;            C-flag set if NX or NY is 0
 ; Registers: All
 bltdv:
                 ld      de,(DX)
-                ld      hl,-BLT_FRAME
-                add     hl,sp
-                ld      sp,hl
-                ld      a,1
-                call    blt_file
-                ld      (BLT_PTR),hl
-                ld      de,BLT_DONE
-                ld      (DX),de
-                ld      de,BLT_FCB
-                add     hl,de
+                ld      c,$16
+                call    blt_open
+                ld      hl,BLT_BUF
                 ld      ix,blt_out
                 call    bltmv_to
-                sbc     a,a
                 push    af
                 call    blt_flush
-                ld      hl,(BLT_PTR)
-                ld      a,4
-                call    blt_file
+                call    blt_close
                 pop     af
-                jp      blt_free
+                ret
 
-; Puts A in the buffer at HL, and writes the buffer when it is full.
-; Registers: AF, HL
 blt_out:
-                ld      (hl),a
-                inc     hl
-                call    blt_at_end
-                ret     nz
-                jr      blt_flush
+                ld      a,l
+                cp      BLT_END & $FF
+                call    z,blt_flush
+                jp      bltmv_stored
 
 ;-------------------------------------
 ; $01A5 BLTMD
 ; Function:  Copy from a disk file to RAM
-; Input:     HL = the block: the address of the file's name (in quotes, then a
-;                 0), a word not used, the first and the last address in RAM
+; Input:     HL = the block: the address of the file's name, a word not used,
+;                 the first and the last address in RAM
+; Output:    C-flag clear
 ; Registers: All
-; Remark:    Reads up to the file's end. A last address just before the first
-;            reads nothing.
+; Remark:    Stops at the end of the file.
 bltmd:
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)
-                inc     hl
+                ld      d,h
+                ld      e,l
                 inc     hl
                 inc     hl
-                ld      c,(hl)
                 inc     hl
-                ld      b,(hl)
                 inc     hl
-                ld      a,(hl)
-                inc     hl
-                ld      h,(hl)
-                ld      l,a
-                xor     a
+                ld      a,$0F
                 jr      blt_ram
 
 ;-------------------------------------
 ; $01A9 BLTDM
 ; Function:  Copy from RAM to a disk file
-; Input:     HL = the block: the first and the last address in RAM, and the
-;                 address of the file's name, in quotes, then a 0
+; Input:     HL = the block: the first and the last address in RAM, the address
+;                 of the file's name
+; Output:    C-flag clear
 ; Registers: All
 bltdm:
+                ld      d,h
+                ld      e,l
+                inc     de
+                inc     de
+                inc     de
+                inc     de
+                ld      a,$16
+; HL -> first and last address, DE -> address of the name, A = open or create
+blt_ram:
+                push    af
                 ld      c,(hl)
                 inc     hl
                 ld      b,(hl)
-                inc     hl
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)
                 inc     hl
                 ld      a,(hl)
                 inc     hl
                 ld      h,(hl)
                 ld      l,a
-                ex      de,hl
-                ld      a,1
-
-; BC = the first address, HL = the last, DE = the name, A = 0 to read, 1 to write
-blt_ram:
-                push    af
-                and     a
+                or      a
                 sbc     hl,bc
+                inc     hl                      ; HL = how many
+                ex      de,hl
+                ld      a,(hl)
                 inc     hl
+                ld      h,(hl)
+                ld      l,a
+                ex      de,hl
                 pop     af
-                push    hl                      ; how many
-                push    bc
-                push    af
-                ld      hl,-BLT_FCB
-                add     hl,sp
-                ld      sp,hl
-                call    blt_file
                 push    hl
-                ld      de,BLT_FCB+1
-                add     hl,de
-                ld      a,(hl)                  ; A as it came
-                inc     hl
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)
-                inc     hl
-                ld      c,(hl)
-                inc     hl
-                ld      b,(hl)
-                pop     hl
-                add     a,2
-                call    blt_file
-                ld      a,4
-                call    blt_file
-                ld      de,BLT_FCB
-                add     hl,de
-                ld      sp,hl
-                pop     af
+                push    bc
+                ld      c,a
+                call    blt_open
+                ld      a,c
+                ld      c,$27
+                rra
+                jr      c,blt_ram_io            ; $0F: read
+                dec     c
+blt_ram_io:
                 pop     de
                 pop     hl
-                ld      a,h
-                or      l
-                jr      nz,blt_ram_end
-                ld      de,BLT_DONE
-blt_ram_end:
-                ld      (BLT_PTR),de
+                call    blt_io
                 xor     a
+blt_close:
+                ld      c,$10
+; Calls the disk ROM's function C for the FCB
+; Output   : A, HL - the function's
+; Registers: F, DE; interrupts are on
+blt_fcb:
+                ld      de,BLT_FCB
+blt_bdos:
+                push    ix
+                push    bc
+                exx
+                push    hl
+                push    de
+                push    bc
+                exx
+                ld      ix,BLT_BDOS
+                call    call_main
+                exx
+                pop     bc
+                pop     de
+                pop     hl
+                exx
+                pop     bc
+                pop     ix
                 ret
+
+; Fills the buffer from the file, or writes what is in it before HL
+; Output   : HL - the buffer
+; Registers: AF
+blt_fill:
+                ld      hl,BLT_END
+                ld      a,$27                   ; random block read
+                jr      blt_buffer
+blt_flush:
+                ld      a,$26                   ; random block write
+blt_buffer:
+                push    de
+                push    bc
+                ld      c,a
+                ld      de,BLT_BUF
+                or      a
+                sbc     hl,de
+                call    blt_io
+                pop     bc
+                pop     de
+                ld      hl,BLT_BUF
+                ret
+
+; Reads (C = $27) or writes (C = $26) HL bytes at DE
+; Registers: AF, DE, HL
+blt_io:
+                push    hl
+                push    bc
+                ld      c,$1A                   ; set the transfer address
+                call    blt_bdos
+                pop     bc
+                pop     hl
+                call    blt_fcb
+                or      a
+                ret     z
+                ld      e,66
+                bit     0,c
+                jr      z,blt_error
+                ld      a,h                     ; the end of the file: an error if
+                or      l                       ; nothing was left
+                ret     nz
+                ld      e,55
+blt_error:
+                ld      ix,BLT_ERROR
+                jp      call_main
+
+; Opens (C = $0F) or creates (C = $16) the file with the name at DE
+; Registers: AF, B, DE, HL
+blt_open:
+                ld      hl,BLT_FCB + 36
+                xor     a
+                ld      b,25
+blt_open_zeros:
+                ld      (hl),a
+                dec     hl
+                djnz    blt_open_zeros
+                ld      b,11
+blt_open_spaces:
+                ld      (hl),' '
+                dec     hl
+                djnz    blt_open_spaces
+                ld      (hl),a                  ; HL = the drive: 0 is the default
+blt_open_quote:
+                ld      a,(de)
+                inc     de
+                cp      ' '
+                jr      z,blt_open_quote
+                cp      '"'
+                ld      a,13
+                jr      nz,blt_open_error
+                inc     de
+                ld      a,(de)
+                dec     de
+                cp      ':'
+                jr      nz,blt_open_name
+                ld      a,(de)
+                inc     de
+                inc     de
+                and     $DF
+                sub     'A'
+                ld      b,a
+                ld      a,(NMBDRV)
+                dec     a
+                cp      b
+                ld      a,62
+                jr      c,blt_open_error
+                inc     b
+                ld      (hl),b
+blt_open_name:
+                inc     hl
+                ld      b,8
+                call    blt_open_part
+                bit     3,b
+                jr      nz,blt_open_bad         ; no name
+                cp      '.'
+                jr      nz,blt_open_ext         ; or the ninth character
+                inc     de
+blt_open_ext:
+                ld      hl,BLT_FCB + 9
+                ld      b,3
+                call    blt_open_part
+                cp      '.'
+                jr      nz,blt_open_call
+                inc     b
+                djnz    blt_open_bad            ; a dot after 0-2 characters
+blt_open_call:
+                or      $FF                     ; stays without a disk ROM
+                call    blt_fcb
+                ld      hl,1                    ; records of one byte
+                ld      (BLT_FCB + 14),hl
+                inc     a
+                ret     nz
+                ld      a,53
+                bit     0,c
+                jr      nz,blt_open_error
+                ld      a,67
+blt_open_error:
+                ld      e,a
+                jr      blt_error
+blt_open_bad:
+                ld      a,56
+                jr      blt_open_error
+
+; Copies up to B characters of a name from DE to HL, as capitals
+; Output   : DE - the first one not copied, also in A; B - how many fewer
+; Registers: F, HL
+blt_open_part:
+                ld      a,(de)
+                or      a
+                ret     z
+                cp      '"'
+                ret     z
+                cp      '.'
+                ret     z
+                inc     b
+                dec     b
+                ret     z
+                cp      'a'
+                jr      c,blt_open_store
+                cp      'z' + 1
+                jr      nc,blt_open_store
+                sub     'a' - 'A'
+blt_open_store:
+                ld      (hl),a
+                inc     hl
+                inc     de
+                dec     b
+                jr      blt_open_part
 
 ;-------------------------------------
 ; $0131 VDPSTA
 ; Input:   A - status register
 ; Output:  A - its value; interrupts off
 ; Changes: F
+; Remark:  Called through EXTROM, the caller's interrupt state comes back.
 vdpsta_sub:
                 call    vdpsta
                 di
@@ -3632,7 +3596,7 @@ vdpsta_sub:
 ;                 +1: X offset (XSAVE)
 ;                 +2: Y offset (YSAVE)
 ;                 +3: $00
-;                 other numbers: as 12 + their low two bits, but 0 is +1
+;                 other numbers go by their low two bits: 0 and 1 are +1
 ; Output:    A  - value; interrupts on
 ; Registers: All
 ; Remark:    Each flip of pin 8 makes a mouse show the next 4 bits of its
@@ -3641,8 +3605,8 @@ vdpsta_sub:
 ;            + 8 while pin 8 is low and Y + 8 while it is high. Read 6, the
 ;            first of the second round, is 7-9 only for a trackball.
 newpad:
-        IF DEFINED SUB_MSXTR
-                cp      12              ; a turbo R has no touch pad or light pen
+        IF TURBO_R = YES
+                cp      12              ; no touch pad or light pen
                 jr      nc,newpad_mouse
                 xor     a
                 ret
@@ -3655,18 +3619,17 @@ newpad_mouse:
                 jr      z,newpad_fetch  ; 12
                 sub     4
                 jr      z,newpad_fetch  ; 16
-                ld      a,b             ; the others go by their low two bits
-                and     3
-                xor     3
-                ret     z               ; 11, 15, 19: A = $00
+                or      $FC             ; the low two bits: $FC-$FF
+                inc     a
+                ret     z               ; 3: A = $00
                 ld      hl,YSAVE
-                dec     a
-                jr      z,newpad_read   ; Y
-                ld      hl,XSAVE
+                inc     a
+                jr      z,newpad_read   ; 2: Y
+                dec     hl
+                dec     hl              ; 0 and 1: X
 newpad_read:
                 ld      a,(hl)
                 ret
-
 newpad_fetch:
                 di
                 ld      a,15
@@ -3756,237 +3719,144 @@ newpad_wait:
 ; Input:   A = screen mode
 ; Changes: all
 chgmdp:
-                cp      9
-                call    c,mode_call_start
                 call    chgmod
                 call    iniplt
-                and     a               ; F = $10
                 ret
 
 ;-------------------------------------
 ; $01BD KNJPRT
 ; Function:  Draws a character of the kanji ROM at the graphics accumulator, in
-;            SCREEN 5 and up, and moves the accumulator 16 to the right
+;            SCREEN 5 and up, and moves that 16 to the right
 ; Input:     BC - JIS code: B $21-$27 or $30-$4F, on an MSX2+ also $50-$74;
-;                 C $21-$7E. Nothing is done for another code
+;                 C $21-$7E. Another code does nothing
 ;            A  - 0: 16 x 16; 1: the even rows only, as 8 lines; other: the
 ;                 odd rows
 ;            GRPACX, GRPACY for the position
 ;            ATRBYT, BAKCLR for the colours
 ;            LOGOPR for logical operator
 ; Registers: F, IX
-; Remark:    Without a kanji ROM the character is a solid block. It is drawn in
-;            cells of 8 x 8. A cell that starts right of the screen goes to
-;            the start of the next cell line instead. Interrupts are on
-;            afterwards.
+; Remark:    Drawn as GRPPRT draws its cells: the right half goes to the next
+;            line if it starts at the right edge. Without a kanji ROM the
+;            character is a solid block. Interrupts are on afterwards.
+KNJ_BUF:        equ     SX + 15                 ; in BUF
+
 knjprt:
                 push    hl
                 push    de
                 push    bc
                 push    af
-                call    knj_number
-                jr      c,knj_done
-                ld      a,(SCRMOD)
-                cp      5
-                jr      c,knj_drawn
-                push    hl
-                call    screen_width
-                ld      hl,(GRPACX)
-                and     a
-                sbc     hl,de
-                pop     hl
-                jr      nc,knj_drawn
-                pop     af
-                push    af
-                call    knj_draw
-knj_drawn:
-                ld      hl,(GRPACX)
-                ld      de,16
-                add     hl,de
-                ld      (GRPACX),hl
-knj_done:
-                pop     af
-                pop     bc
-                pop     de
-                pop     hl
-                ei
-                ret
-
-; HL = the number in the kanji ROM of the character BC; C-flag set if it has none
-; Registers: AF, BC, DE
-knj_number:
                 ld      a,c
-                sub     $21
-                cp      $7F - $21
-                ccf
-                ret     c
+                sub     $20
+                ld      e,a
+                dec     a
+                cp      $7E - $20
+                jr      nc,knj_done
+                ld      d,-2                    ; the ROM has no rows $28-$2F
                 ld      a,b
-                cp      $21
-                ret     c
-                ld      de,$20                  ; rows of 96, from $2020
-                cp      $28
-                jr      c,knj_row
-                cp      $30
-                ret     c
-                ld      de,$220                 ; no characters for $28-$2F
-                cp      $50
-                jr      c,knj_row
+                sub     $30
         IF VDP = V9958
-                cp      $75
-                ccf
-                ret     c
+                cp      $75 - $30
         ELSE
-                scf                             ; level 2 is for the MSX2+
-                ret
+                cp      $50 - $30
         ENDIF
+                jr      c,knj_row
+                ld      d,0
+                add     a,$30 - $21
+                cp      $28 - $21
+knj_done:
+                jp      nc,grpsub_done
 knj_row:
                 ld      a,b
                 sub     $20
+                ld      b,a
+                add     a,a
+                add     a,b
                 ld      l,a
                 ld      h,0
-                ld      b,h                     ; BC = the cell
-                push    de
-                ld      d,h
-                ld      e,l
+                ld      b,5
+knj_number:
                 add     hl,hl
-                add     hl,de
-                pop     de
-                add     hl,hl
-                add     hl,hl
-                add     hl,hl
-                add     hl,hl
-                add     hl,hl                   ; x 96
-                add     hl,bc
-                and     a
-                sbc     hl,de
-                and     a
-                ret
+                djnz    knj_number
+                add     hl,de                   ; the number: 96 to a row
 
-; Draws character HL in mode A at the graphics accumulator
-; Registers: AF, BC, DE, HL
-knj_draw:
-                ex      de,hl
-                ld      hl,-32
-                add     hl,sp
-                ld      sp,hl
-                push    af
-                ld      c,$D8                   ; the ports of characters 0-$FFF
-                bit     4,d
+                ld      c,$D8                   ; the ports for 0-$FFF
+        IF VDP = V9958
+                bit     4,h
                 jr      z,knj_port
-                ld      c,$DA                   ; and of $1000-$1FFF
+                ld      c,$DA                   ; and for $1000-$1FFF
 knj_port:
-                ld      a,e
-                and     $3F
-                out     (c),a
+        ENDIF
+                out     (c),l                   ; bits 0-5
+                add     hl,hl
+                add     hl,hl
                 inc     c
-                ex      de,hl
-                add     hl,hl
-                add     hl,hl
-                ld      a,h
-                and     $3F
-                out     (c),a
-                ex      de,hl
-                push    hl
-                ld      b,32                    ; four cells: the upper left, the
-                inir                            ; upper right, the two below
-                pop     hl
+                out     (c),h                   ; bits 6-11
                 pop     af
-                ld      c,a
-                and     a
-                jr      z,knj_full
+                push    af
+                ld      hl,KNJ_BUF
+                or      a
+                jr      nz,knj_half
+                ld      b,32                    ; upper left, upper right, lower
+                inir                            ; left, lower right
+                jr      knj_draw
+knj_half:
                 dec     a
-                jr      z,knj_rows
-                inc     hl
-knj_rows:
-                call    knj_pair
-                jr      knj_drop
-knj_full:
-                call    knj_pair
-                ld      de,16
-                add     hl,de
+                jr      z,knj_even
+                in      a,(c)
+knj_even:
+                call    knj_rows                ; to two cells: left, right
+                ld      l,(KNJ_BUF + 8) & $FF
+                call    knj_rows
+                ld      l,(KNJ_BUF + 4) & $FF
+                call    knj_rows
+                ld      l,(KNJ_BUF + 12) & $FF
+                call    knj_rows
+knj_draw:
+                ld      ix,KNJ_BUF
                 ld      de,(GRPACY)
+                ld      hl,(GRPACX)
                 push    de
                 push    hl
+                call    knj_pair
+                pop     hl
+                pop     de
+                pop     af
+                push    af
+                push    de
+                push    hl
+                or      a
+                jr      nz,knj_drawn
+                ld      (GRPACX),hl
                 ld      hl,8
                 add     hl,de
                 ld      (GRPACY),hl
-                pop     hl
                 call    knj_pair
+knj_drawn:
                 pop     hl
-                ld      (GRPACY),hl
-knj_drop:
-                ld      hl,32
-                add     hl,sp
-                ld      sp,hl
-                ret
-
-; Draws the cell at HL at the accumulator and the one 8 bytes on to its right,
-; or neither if the accumulator is above or below the screen
-; Input:     C = 0: a cell is 8 bytes; other: every second byte of these 8 and
-;            of the 8 bytes 16 on
-; Registers: AF, B, DE
-knj_pair:
-                push    hl
-                call    knj_cell
-                pop     hl
-                ret     c                       ; the left one is below the screen
-                push    hl
-                ld      hl,(GRPACY)
-                push    hl
-                ld      hl,(GRPACX)
-                push    hl
-                ld      de,8
+                ld      de,16
                 add     hl,de
                 ld      (GRPACX),hl
-                call    screen_width
-                and     a
-                sbc     hl,de
-                call    nc,grpsub_newline
-                pop     de
                 pop     hl
-                ex      (sp),hl
-                push    de
-                push    hl
-                ld      de,8
-                add     hl,de
-                call    knj_cell
-                pop     hl
-                pop     de
-                ld      (GRPACX),de
-                pop     de
-                ld      (GRPACY),de
+                ld      (GRPACY),hl
+                jp      grpsub_done
+
+; HL gets every second one of 8 bytes from port C. Registers: AF, B, HL
+knj_rows:
+                ld      b,4
+knj_rows_lp:
+                ini
+                inc     b
+                in      a,(c)
+                djnz    knj_rows_lp
                 ret
 
-; Draws the cell at HL at the accumulator. Input: C as knj_pair
-; Output:    C-flag set if the accumulator is above or below the screen
-; Registers: AF, B, DE, HL
+; Draws two cells. Registers: as grpsub_cell
+knj_pair:
+                call    knj_cell
 knj_cell:
-                ld      de,PATWRK
-                ld      b,8
-knj_byte:
-                ld      a,(hl)
-                ld      (de),a
-                inc     de
-                inc     hl
-                ld      a,c
-                and     a
-                jr      z,knj_next
-                inc     hl
-                ld      a,b
-                cp      5
-                jr      nz,knj_next
-                push    de
+                call    grpsub_cell
                 ld      de,8
-                add     hl,de
-                pop     de
-knj_next:
-                djnz    knj_byte
-                call    grpsub_lines
-                ret     c
-                push    bc
-                call    grpsub_draw
-                pop     bc
-                and     a
+                add     ix,de
                 ret
 
 ;-------------------------------------
@@ -3999,24 +3869,7 @@ knj_next:
 ; Output:    A  - Read value in lowest four bits
 ; Registers: F
 redclk:
-                push    bc
-                ld      a,13
-                out     (RTC_ADDR),a
-                ld      a,c
-                rrca
-                rrca
-                rrca
-                rrca
-                and     3
-                ld      b,a
-                in      a,(RTC_DATA)
-                and     $0C             ; keep the timer and alarm enables
-                or      b
-                pop     bc
-                out     (RTC_DATA),a
-                ld      a,c
-                and     15
-                out     (RTC_ADDR),a
+                call    rtc_select
                 in      a,(RTC_DATA)
                 and     15
                 ret
@@ -4031,8 +3884,15 @@ redclk:
 ;            A  - Value to write
 ; Registers: F
 wrtclk:
-                push    bc
-                ld      b,a
+                push    af
+                call    rtc_select
+                pop     af
+                and     15
+                out     (RTC_DATA),a
+                ret
+
+; Select clock-RAM block and address C (xxBBAAAA). Changes AF.
+rtc_select:
                 push    bc
                 ld      a,13
                 out     (RTC_ADDR),a
@@ -4041,20 +3901,16 @@ wrtclk:
                 rrca
                 rrca
                 rrca
-                and     3
                 ld      b,a
                 in      a,(RTC_DATA)
+                xor     b
                 and     $0C             ; keep the timer and alarm enables
-                or      b
-                pop     bc
+                xor     b
                 out     (RTC_DATA),a
+                pop     bc
                 ld      a,c
                 and     15
                 out     (RTC_ADDR),a
-                ld      a,b
-                and     15
-                out     (RTC_DATA),a
-                pop     bc
                 ret
 
 ; Empty space until end of page.

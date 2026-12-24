@@ -8,7 +8,7 @@ SPDX-License-Identifier: BSD-2-Clause
 zerobas's main ROM (`build/zerobas-main-eu.rom`) is C-BIOS with zerobas's relocated BASIC merged in above
 it. Since 2026-12-21 (Joost: the build change before the MSX2 work, D-CBIOSVENDOR) zerobas holds **its own
 copy of the C-BIOS source** in [`../cbios/`](../cbios/), based on an upstream release
-([`../cbios/UPSTREAM`](../cbios/UPSTREAM): C-BIOS 0.35, `fde59b7`) and edited in place
+([`../cbios/UPSTREAM`](../cbios/UPSTREAM): C-BIOS 0.36, `46be003`) and edited in place
 (`git diff` against that release lists the edits).
 
 ## What the firewall is about

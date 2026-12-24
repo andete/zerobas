@@ -350,10 +350,28 @@ cl_rel_rhs:
                 push    bc                  ; [entry]
                 jp      cl_opnd          ; rel's rhs is arithmetic
 
-; cl_lvtab (the code of each binary operator by token - GT_TOKEN) is pure data read only
-; by `ld hl,cl_lvtab`; it lives in basic/island-0160.asm.
 ; cl_leaf (each operator's leaf by id) is pure data read only by `ld hl,cl_leaf-6`; it
 ; lives in basic/field.asm.
+
+; cl_lvtab: the evaluator's precedence code of each binary operator, indexed by
+; token - GT_TOKEN ($EE..$FC), read once per operand with an absolute
+; `ld hl,cl_lvtab`. The CL_* codes are defined at the climber above.
+cl_lvtab:
+                db      CL_REL              ; $EE >
+                db      CL_REL              ; $EF =
+                db      CL_REL              ; $F0 <
+                db      CL_ADD              ; $F1 +
+                db      CL_ADD              ; $F2 -
+                db      CL_MUL              ; $F3 *
+                db      CL_MUL              ; $F4 /
+                db      CL_POW              ; $F5 ^
+                db      CL_AND              ; $F6 AND
+                db      CL_OR               ; $F7 OR
+                db      CL_XOR              ; $F8 XOR
+                db      CL_EQV              ; $F9 EQV
+                db      CL_IMP              ; $FA IMP
+                db      CL_MOD              ; $FB MOD
+                db      CL_IDIV             ; $FC integer division
 
 ; lg_apply: HL = lhs, DE = rhs, BC = apply leaf -> DE = result.
 ; The byte loop is shared; each leaf is the 2-3 byte ALU core that actually
@@ -1334,7 +1352,18 @@ evmc_ts_hit:
                 pop     hl
                 jp      evmc_dispatch
 
-; evmc_total_tab (db token, entry-low rows) lives in basic/island-0160.asm.
+; --- evmc_total_tab: <selector token>, <low byte of the sub-ROM entry> ------
+; All five are compute-only tenants (they leave FAC correct but touch neither
+; FACTYP nor DE), so evmc_dispatch does the shared FACTYP:=8 + flt_to_int16
+; refresh for all of them.
+evmc_total_tab:
+                db      ATN_TOKEN, (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_ATN) & $FF
+                db      SIN_TOKEN, (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_SIN) & $FF
+                db      COS_TOKEN, (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_COS) & $FF
+                db      TAN_TOKEN, (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_TAN) & $FF
+                ; RND's argument value is read by fp_rnd itself (ignored when positive,
+                ; consumed as mant14 when negative), so RND shares the row format.
+                db      RND_TOKEN, (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_RND) & $FF
 
 ; Guard: the table stores one byte per entry, so all five entries must share
 ; SUBROM_ENTRY_BASE_P1's 256-byte page. RND has the largest index, so checking it
@@ -1343,6 +1372,79 @@ evmc_ts_hit:
     IF ((SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_RND) >> 8) - (SUBROM_ENTRY_BASE_P1 >> 8)
                 db      EVMC_TOTAL_TAB_ENTRIES_CROSS_A_256B_PAGE__STORE_FULL_ADDRESSES
     ENDIF
+
+; --- instr_search: the place of one string in another ------------------------------
+; in:  HL = the descriptor of the string searched, DE = of the one looked for,
+;      C = the first place to try, 1..255.
+; out: HL = the place, 1 = the first character, or 0. An empty string is found at C if the
+;      other one has a character there. Clobbers A, B, C, D, E, IX.
+instr_search:
+                ld      a,(hl)
+                sub     c
+                jr      c,is_zero           ; it ends before place C
+                inc     a
+                ld      b,a                 ; B = the characters from place C on
+                inc     hl
+                ld      a,(hl)
+                inc     hl
+                ld      h,(hl)
+                ld      l,a
+                ld      a,(de)
+                or      a
+                jr      z,is_empty
+                push    hl                  ; [the first character's address]
+                push    de
+                pop     ix                  ; (ix+0) = the length looked for
+                ld      a,b
+                ld      b,0
+                add     hl,bc
+                dec     hl                  ; HL = place C
+                sub     (ix+0)
+                jr      c,is_none
+                inc     a
+                ld      c,a                 ; BC = the places left to try
+                ld      e,(ix+1)
+                ld      d,(ix+2)
+is_scan:
+                ld      a,(de)
+                cpir                        ; the next place with its first character
+                jr      nz,is_none
+                push    hl
+                push    de
+                push    bc
+                ld      b,(ix+0)
+                jr      is_next
+is_cmp:
+                ld      a,(de)
+                cp      (hl)
+                jr      nz,is_differ
+                inc     hl
+is_next:
+                inc     de
+                djnz    is_cmp
+                pop     bc
+                pop     de
+                pop     hl                  ; HL = one past the place
+                pop     de
+                or      a
+                sbc     hl,de
+                ret
+is_differ:
+                pop     bc
+                pop     de
+                pop     hl
+                ld      a,b
+                or      c
+                jr      nz,is_scan
+is_none:
+                pop     hl
+is_zero:
+                ld      hl,0
+                ret
+is_empty:
+                ld      l,c
+                ld      h,a
+                ret
 
 ; --- ev_mc_arg: parse "( <numeric expr> )" from IX, positioned on the selector byte ---
 ; out: FACTYP = the argument's type, DE = it if an integer, FAC if not. Unlike

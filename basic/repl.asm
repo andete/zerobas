@@ -284,4 +284,6 @@ txt_mode:
 ; The prompt text stays `ZB` (the identity marker); the layout is the
 ; reference's -- `Ok` sits alone on its row and the typed line starts at column 0
 ; of the next, so a typed line wraps at the same column as on the reference.
-; prompt_text is pure data in basic/island-0160.asm, read only by absolute `ld`.
+; Pure data, read only by absolute `ld`.
+prompt_text:
+                db      "ZB",13,10,0

@@ -30,7 +30,13 @@
 ;
 ; Defined before sysvars.inc, which sites the string-engine RAM layout (STRMAX /
 ; STRSCR / the temp ring; see docs/spec-basic-string-engine.md §5).
-BASIC_ORG:      equ     $2B5C   ; the end of C-BIOS's page-0 code: past vdp_bios, its 12-byte VDP table
+; Each generation has its own: BASIC follows the end of its C-BIOS. The fixed addresses
+; further on (the pins) are the same on all.
+    IF VDP = TMS99X8
+BASIC_ORG:      equ     $2B5C
+    ELSE
+BASIC_ORG:      equ     $2BD8
+    ENDIF
 
 ; SUB_BUILD distinguishes this main-ROM assembly from sub/sub.asm, which shares
 ; several body .inc files with it (bload-body.inc's ,R handoff differs by side).
@@ -101,6 +107,8 @@ mxf_require_end:
 ; msg_redo: data, read by `ld hl,msg_redo` only (basic/input.asm).
 ; Evidence: tools/pin_plan.py.
 msg_redo:       db      "?Redo from start",0
+; rn_undefined -- RENUM's report text; read through p0cb from sub/pgmedit.asm.
+rn_undefined:   db      "Undefined line ",0
 
 ; --- flt_neg: flip FAC's sign bit (a value-0 lead byte is exempt) ----------------
 flt_neg:

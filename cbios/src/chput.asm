@@ -45,9 +45,9 @@ chput:
                 push    af
                 call    chput_decode_char
                 call    chput_restore_cursor
-                ld      a,(CSRX)                ; TTYPOS = the column, from 0
+                ld      a,(CSRX)
                 dec     a
-                ld      (TTYPOS),a
+                ld      (TTYPOS),a              ; the column, from 0
 chput_exit:
                 pop     af
                 pop     bc
@@ -334,15 +334,27 @@ chput_esc_k:
 ; Blanks the cursor's row from the cursor to the end of the line; HL = the
 ; cursor's VRAM address. Also the function key line's span (fnk_span).
 chput_esc_k_fill:
+        IF VDP != TMS99X8
+                call    chput_esc_k_area
+                jp      filvrm
+chput_esc_k_area:
+        ENDIF
                 ld      a,(LINLEN)
-                inc     a                       ; because CSRX is 1-based
                 ld      hl,CSRX
                 sub     (hl)
+                jr      nc,chput_esc_k_count
+                xor     a                       ; past the end: one cell
+chput_esc_k_count:
+                inc     a                       ; because CSRX is 1-based
                 ld      c,a
                 ld      b,0
                 ld      a,32
+        IF VDP = TMS99X8
                 call    curs2hl
                 jp      filvrm
+        ELSE
+                jp      curs2hl
+        ENDIF
                 
 ; -- Insert line
 chput_esc_ll:
@@ -445,7 +457,7 @@ text_bottom:
                 sbc     a,0
                 ret
 
-        IF MODEL_MSX = MODEL_MSX1
+        IF VDP = TMS99X8
 ; DSPFNK with the cursor on the key line's row (A = CRTCNT, DE = the cursor):
 ; the rows above the key line scroll up as ESC M on row 1 does, and the
 ; cursor goes up with its row.

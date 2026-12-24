@@ -357,9 +357,8 @@ logo_height:    equ     ($ - logo_names) / logo_width
         ENDIF
 ;
         IF VDP = V9938
-                ; The picture is unpacked in RAM. What was there goes to VRAM
-                ; page 1 for the time being: a program may keep something in
-                ; RAM across a soft reset, and the MSX2s measured leave it.
+                ; Save the RAM at logo_buffer to VRAM page 1; it is put back
+                ; after the logo, so programs can keep data in RAM over a reset.
                 ld      a,$40                   ; write
                 call    logo_vram
                 call    logo_otir
@@ -858,9 +857,8 @@ msx2logodata:
                 call    $17d
                 ; MSX2+ logo version
 
-                ; The picture is unpacked in RAM. What was there goes to VRAM
-                ; page 1 for the time being: a program may keep something in
-                ; RAM across a soft reset, and the MSX2s measured leave it.
+                ; Save the RAM at logo_buffer to VRAM page 1; it is put back
+                ; after the logo, so programs can keep data in RAM over a reset.
                 ld      a,$40                   ; write
                 call    logo_vram
                 call    logo_otir

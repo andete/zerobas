@@ -38,6 +38,8 @@ pinlin:
 ; Function : Prints "? " and reads a line, as INLIN
 ; Output   : See PINLIN
 ; Registers: All
+qinlin_prompt:
+                db      "? ",0
 qinlin:
                 call    H_QINL
                 ld      hl,qinlin_prompt
@@ -151,6 +153,11 @@ inlin_loop:
 inlin_put:
                 call    chput
                 jr      inlin_loop
+        IF DEFINED MERGED_BASIC
+        IF VDP != TMS99X8
+                merged_basic_dadd
+        ENDIF
+        ENDIF
 inlin_char:
                 inc     (hl)
                 dec     (hl)
@@ -186,7 +193,11 @@ inlin_tab_lp:
                 dec     a
                 and     7
                 jr      nz,inlin_tab_lp
+        IF DEFINED MERGED_BASIC
+                jp      inlin_loop      ; too far for a JR with the BASIC's entry between
+        ELSE
                 jr      inlin_loop
+        ENDIF
 
 ; CTRL+U: to where the line is read from, then clear it as CTRL+E.
 inlin_clrln:
@@ -246,16 +257,11 @@ inlin_eol_next:
                 ld      (CSRY),bc
                 jr      inlin_cursor
 
-; MS-BASIC keeps its double-precision add at $269A, and a disk ROM calls it there
-; directly. A BASIC merged into this ROM brings that add (ms_dadd); this is its entry.
         IF DEFINED MERGED_BASIC
-                ds      $269A - $
-dadd_slot:
-                jp      ms_dadd
+        IF VDP = TMS99X8
+                merged_basic_dadd
         ENDIF
-
-qinlin_prompt:
-                db      "? ",0
+        ENDIF
 
 ; CTRL+F: to the start of the next word, over the whole screen. Words are
 ; runs of letters and digits.

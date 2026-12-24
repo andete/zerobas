@@ -1,4 +1,4 @@
-C-BIOS 0.35
+C-BIOS 0.36
 ===========
 
 This software is a substitute BIOS which is can be used for running MSX
@@ -259,16 +259,20 @@ ver 0.35  2026-12-20(CET) "spinning faster"
           * The C-BIOS_Disk extension also starts on MSX2 machines with
             their own BIOS
           * MSX-DOS's prompts show a cursor while they wait for a key
-next release
-          * MSX turbo R machines, experimental
-          * MSX-MUSIC's FM BIOS plays music on MSX2+ and turbo R, and as a
-            cartridge (the C-BIOS_MSX-MUSIC openMSX extension) on any machine;
-            the cartridge has 8 KB of SRAM for saved games, as an FM-PAC
+ver 0.36  2026-12-24(CET) "Turbo 2 Music"
+          * MSX turbo R, experimental: the C-BIOS_MSXturboR_JP openMSX
+            machine, with a disk drive
+          * The FM BIOS of MSX-MUSIC plays music on MSX2+ and turbo R, and
+            on other machines with the C-BIOS_MSX-MUSIC openMSX extension,
+            which also has 8 KB of SRAM for saved games
           * A kanji font for the Japanese MSX2, MSX2+ and turbo R machines
-          * The missing MSX2 calls work, and many more are as on real
-            machines
-          * The disk ROM is zerobas's cbios-disk-rom-8: it uses the clock
-            chip, and keeps files on their own disk on a one-drive machine
+          * The sub-ROM has the MSX2 calls that were missing, and many
+            fixes in the ones it had
+          * Separate sub-ROMs for MSX2, MSX2+ and turbo R: cbios_sub.rom
+            is gone
+          * The disk ROM is zerobas's cbios-disk-rom-9: it uses the clock
+            chip of an MSX2 and newer, and with one drive it asks for the
+            right disk
           * More BIOS fixes; see CHANGELOG.md for the full list
 
 Special Thanks

@@ -68,7 +68,7 @@ Case numbers `[M xsubset n]` are the probe's case table.
 
 C-BIOS's MSX2 / MSX2+ builds (the subject) apply the settings, print a banner and draw the key line as specified, on all three rows
 ([evidence/AE_xsubset_c.out](../../../evidence/AE_xsubset_c.out)). What differs:
-- the banner is C-BIOS's own, "C-BIOS 0.35". It is shorter, so it does not wrap in an 18-column window [M xsubset 14];
+- the banner is C-BIOS's own, "C-BIOS 0.36". It is shorter, so it does not wrap in an 18-column window [M xsubset 14];
 - the key line is drawn once, before the banner; its work area $FC18-$FC3E is not used;
 - the leftover values in the registers.
 

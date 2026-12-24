@@ -41,6 +41,9 @@ scode_tbl_shift:
                 db      "KLMNOPQR"                      ;04
                 db      "STUVWXYZ"                      ;05
 
+; GRAPH and kana tables: nothing in C-BIOS reads them yet, so a ROM with a merged
+; BASIC leaves them out for room.
+        IF NOT DEFINED MERGED_BASIC
 scode_tbl_graph:
                 db      $0F,$07,$01,$02,$03,$04,$05,$06 ;00
                 db      $0D,$E0,$17,$00,$09,$00,$84,$82 ;01
@@ -91,6 +94,7 @@ scode_tbl_shift_caps_kana:
                 db		$00,$00,$A8,$00,$00,$00,$00,$00 ;03
                 db		$00,$00,$00,$00,$00,$00,$00,$00 ;04
                 db		$00,$00,$00,$00,$00,$00,$00,$AF ;05
+        ENDIF
 
 
 ; vim:ts=8:expandtab:filetype=z8a:syntax=z8a:

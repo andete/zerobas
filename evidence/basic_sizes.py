@@ -34,7 +34,7 @@ for rom,s,pref in (("build/zerobas-main-eu.rom","build/zerobas-main-eu.sym",("ba
     print("==",rom,sum(C.values()))
     for f,n in C.most_common(60): print(f"{n:6} {f}",end=" | ")
     print()
-G=[("Running a program: dispatch, GOTO/FOR/IF, program store, CLEAR","basic/(interp|main|program|clear|missing|tokskip-body|tokpay-body|repl|basicrom|usr|mschan|biosfnk).*|sub/(sub|lineno|errtrap|mathwrap).asm|basic/(subromcall|pubent.*)"),
+G=[("Running a program: dispatch, GOTO/FOR/IF, program store, CLEAR","basic/(interp|main|program|clear|missing|field|fat|catalias|tokskip-body|tokpay-body|repl|basicrom|usr|mschan|biosfnk).*|sub/(sub|lineno|errtrap|mathwrap).asm|basic/(subromcall|pubent.*)"),
 ("Typing and listing: line editor, tokeniser, LIST, keyword table, RENUM","sub/(lineedit|edctrl|cursor|pgmedit|detok|keystr|readline).asm|basic/(list|detok|tokenise|kwtable|kwidx|edscreen).*"),
 ("Expressions, variables, arrays, DEF FN","basic/(expr|vars|varfind|arrays|deffn).asm|sub/(deftype).asm|basic/sv-.*"),
 ("Strings and their storage","basic/(str-engine|strvar|strmake).asm|sub/(strheap|frelive).asm"),
@@ -43,8 +43,7 @@ G=[("Running a program: dispatch, GOTO/FOR/IF, program store, CLEAR","basic/(int
 ("Drawing and sprites","basic/(graphics|screen).asm|sub/(graphics|circleparse|paintbios|grpprt).asm"),
 ("Screen settings: SCREEN, COLOR, WIDTH, KEY, VDP, BASE","sub/scrstmt.asm"),
 ("PLAY, SOUND, BEEP","basic/play.*|sub/(playparse|beep).asm"),
-("Files and tape, without a disk","basic/(files|cload|save|bload|casmatch|cas).*|sub/(loadsave|tapeprog|casmatch|save|bload|filestmt).asm"),
-("Disk statements outside the disk ROM","basic/(field|fat|fcbname|catalias|extdev|cal-refill).*|sub/fatprim.asm"),
+("Files, tape and cartridge devices","basic/(files|cload|save|bload|casmatch|cascap|cascut|extdev|fcbname|cal-refill).*|sub/(fatprim|fcbname|loadsave|tapeprog|casmatch|save|bload|filestmt).asm"),
 ("ON ... GOSUB traps, error messages","basic/(traps|trapstmt|title).*|sub/errmsg.asm")]
 a,b=[c for c in W.values()]; left=set(f for c in W.values() for f in c if not f.startswith("cbios/")); ta=tb=0
 print()

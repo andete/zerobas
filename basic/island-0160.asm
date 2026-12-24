@@ -1,10 +1,10 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; island-0160.asm -- island 2: BASIC code in C-BIOS's padding before its jump table ($0160..$01FF).
+; island-0160.asm -- island 2: BASIC code in C-BIOS's padding after its jump table ($018C..$01FF).
 ; CLEAN-ROOM: original code, placed in C-BIOS's padding (cbios/src/main_msx1_eu_basic.asm places it).
 
-                ds      $0160 - $          ; the island's start: the addresses the layout was measured on
+                ds      $018C - $          ; past the turbo R's last BIOS call, so that every generation has the same layout
 
 
 ; chrgtr -- RST 10h, the published MSX BIOS CHRGTR (MSX2 Technical Handbook,
@@ -70,45 +70,6 @@ outdo:
                 call    H_OUTD              ; the published hook (a RET by default)
                 pop     af
                 jp      outdo_dest
-
-; --- pure-data blocks, to the brim --
-; Each is read by absolute `ld hl/de,<label>` sites only; none is a `jr` target
-; or fallen into. The `IF $ > $0200` guard below refuses an overrun.
-; cl_lvtab: the evaluator's precedence code of each binary operator, indexed by
-; token - GT_TOKEN ($EE..$FC), read once per operand with an absolute
-; `ld hl,cl_lvtab`. The CL_* codes are defined at the climber in basic/expr.asm.
-cl_lvtab:
-                db      CL_REL              ; $EE >
-                db      CL_REL              ; $EF =
-                db      CL_REL              ; $F0 <
-                db      CL_ADD              ; $F1 +
-                db      CL_ADD              ; $F2 -
-                db      CL_MUL              ; $F3 *
-                db      CL_MUL              ; $F4 /
-                db      CL_POW              ; $F5 ^
-                db      CL_AND              ; $F6 AND
-                db      CL_OR               ; $F7 OR
-                db      CL_XOR              ; $F8 XOR
-                db      CL_EQV              ; $F9 EQV
-                db      CL_IMP              ; $FA IMP
-                db      CL_MOD              ; $FB MOD
-                db      CL_IDIV             ; $FC integer division
-; --- evmc_total_tab: <selector token>, <low byte of the sub-ROM entry> ------
-; All five are compute-only tenants (they leave FAC correct but touch neither
-; FACTYP nor DE), so evmc_dispatch does the shared FACTYP:=8 + flt_to_int16
-; refresh for all of them.
-evmc_total_tab:
-                db      ATN_TOKEN, (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_ATN) & $FF
-                db      SIN_TOKEN, (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_SIN) & $FF
-                db      COS_TOKEN, (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_COS) & $FF
-                db      TAN_TOKEN, (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_TAN) & $FF
-                ; RND's argument value is read by fp_rnd itself (ignored when positive,
-                ; consumed as mant14 when negative), so RND shares the row format.
-                db      RND_TOKEN, (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_RND) & $FF
-prompt_text:
-                db      "ZB",13,10,0
-; rn_undefined -- RENUM's report text; read through p0cb from sub/pgmedit.asm.
-rn_undefined:   db      "Undefined line ",0
 
 ; --- the key line follows SHIFT ---------------
 ; Measured on the VG-8020: while SHIFT is held the bottom row shows F6..F10 and

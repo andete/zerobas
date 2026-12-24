@@ -44,10 +44,10 @@ SP_REGS:        equ     $E002
 COMPILE_FONT:   equ     YES
 
 ; MERGED_BASIC is defined by a variant that carries a BASIC merged into this ROM
-; (main_msx1_eu_basic.asm). Such a ROM leaves out what the BASIC replaces, and on
-; MSX1 moves the boot banner into the logo ROM to make room.
+; (main_msx1_eu_basic.asm). Such a ROM leaves out what the BASIC replaces, and
+; moves the boot banner into the logo ROM to make room.
         IF DEFINED MERGED_BASIC
-BANNER_IN_LOGO: equ     VDP = TMS99X8
+BANNER_IN_LOGO: equ     YES
         ELSE
 BANNER_IN_LOGO: equ     0
         ENDIF
@@ -214,11 +214,7 @@ romid:
 
 ; $0056 FILVRM  Fill VRAM
                 ds      $0056 - $
-        IF VDP = TMS99X8
                 jp      filvrm
-        ELSE
-                jp      filvrm_entry
-        ENDIF
 
 ; $0059 LDIRMV  Copy VRAM to RAM
                 ds      $0059 - $
@@ -594,7 +590,7 @@ romid:
 
 ; $0165 CHKNEW   Is the current screen mode a bitmap mode?
                 ds      $0165 - $
-                jp      chknew_entry
+                jp      chknew
 
 ; $0168 EOL      Deletes to the end of the line
                 ds      $0168 - $
@@ -739,10 +735,8 @@ chkram_sslot:
                 ; Find the longest contiguous memory area for this slot
                 ; configuration.  Note that there is always ROM in pages
                 ; 1 and 0.
-                ; Each probed byte must take its own complement (every bit
-                ; flips) and then gets its value back, as on the National
-                ; CF-3300 and the Philips VG-8020, whose RAM keeps its power-on
-                ; contents through the boot: a disk boot loader may run through it.
+                ; Each byte must take its own complement, then gets its value
+                ; back: a disk's boot loader may run through empty RAM.
                 ld      hl,$FF00
 chkram_find:
                 ld      a,(hl)
@@ -815,7 +809,7 @@ chkram_select:
 ;            paddle's pin (paddle 1/2 on pin 1, 3/4 on pin 2, ...) that is
 ;            as long as the paddle's value times 41 cycles: the time of one
 ;            pass of the counting loop.
-        IF MODEL_MSX != MODEL_MSXTR     ; (turbor.asm has its own)
+        IF MODEL_MSX != MODEL_MSXTR     ; else in turbor.asm
 gtpdl:
                 dec     a
                 srl     a               ; CF = port 2, A = R14 bit of the paddle
@@ -930,9 +924,9 @@ gtpad_done:
 
 gtpad_sense:
                 ; If touched: SI during a conversion picks the channel of the
-                ; next, so the first is discarded. Then X and Y until two pairs
-                ; in a row differ by less than 5 in both: the pen may move
-                ; between X and Y.
+                ; next one, so the first is discarded. Then X and Y, until two
+                ; pairs in a row differ by 4 or less: the pen may move between
+                ; X and Y.
                 ld      a,l
                 call    gtpad_out       ; CS high
                 in      a,(PSG_STAT)
@@ -946,26 +940,20 @@ gtpad_again:
                 ex      (sp),hl         ; HL = the pair before
                 ld      a,h
                 sub     d
-                call    gtpad_near
+                add     a,4
+                cp      9
                 ld      a,l
                 pop     hl
                 jr      nc,gtpad_again
                 sub     e
-                call    gtpad_near
+                add     a,4
+                cp      9
                 jr      nc,gtpad_again
                 in      a,(PSG_STAT)
                 rra                     ; lifted meanwhile: X and Y are wrong
                 jr      c,gtpad_done
                 ld      (PADY),de       ; PADY = E, PADX = D
                 jr      gtpad_done      ; CF = 0: $FF
-
-; A, CF = a difference: CF = 1 if it is less than 5 either way.
-gtpad_near:
-                jr      nc,gtpad_abs
-                neg
-gtpad_abs:
-                cp      5
-                ret
 
 ; Read a pair: D = X, E = Y. The rest is as gtpad_frame_si's.
 gtpad_xy:
@@ -1092,8 +1080,38 @@ chkram_done:
                 call    init_clock
         ENDIF
 
+        IF BANNER_IN_LOGO
                 call    logo_find
                 jr      nz,logo_none
+                jr      logo_found
+logo_find:                              ; Z: there is a logo ROM
+        ENDIF
+                ld      b,15
+                ld      de,logo_ident
+                ld      hl,$8000
+logo_check:
+                push    bc
+                push    hl
+                push    de
+                ld      a,(EXPTBL)
+                call    rdslt
+                pop     hl
+                pop     de
+                pop     bc
+                cp      (hl)
+        IF BANNER_IN_LOGO
+                ret     nz
+        ELSE
+                jr      nz,logo_none
+        ENDIF
+                ex      de,hl
+                inc     de
+                inc     hl
+                djnz    logo_check
+        IF BANNER_IN_LOGO
+                ret
+logo_found:
+        ENDIF
 
                 ld      ix,$8010
                 ld      iy,(EXPTBL -1)
@@ -1156,30 +1174,13 @@ vramsize_done:
                 ld      (BAKCLR),a
                 ld      a,COLOR_FORE
                 ld      (FORCLR),a
+                ld      (ATRBYT),a
                 ld      a,29
                 ld      (LINL32),a
-        IF VDP != TMS99X8
-                ld      a,1
-                ld      (CLIKSW),a
-                ld      a,14
-                ld      (CLMLST),a
-        IF LOCALE_BASIC = LOCAL_BASIC_JP
-                ld      a,39
-                ld      (LINL40),a
-        ENDIF
-        ENDIF
                 call    init32
         IF VDP != TMS99X8
                 ld      ix,$0141 ; call INIPLT
                 call    extrom
-                call    clock_adjust
-        ENDIF
-
-        IF VDP != TMS99X8
-                ; The clock chip's other settings apply after the cartridges:
-                ; their INIT finds SCREEN 1 in the default colours.
-                call    search_roms
-                call    clock_screen
         ENDIF
 
         IF BANNER_IN_LOGO
@@ -1194,16 +1195,16 @@ vramsize_done:
                 call    prn_text
         ENDIF
 
-        IF VDP = TMS99X8
                 call    search_roms
-        ENDIF
+; A merged BASIC is the first ROM the scan finds, and its INIT never returns.
+        IF NOT DEFINED MERGED_BASIC
         IF MODEL_MSX = MODEL_MSXTR
                 ld      a,$82           ; the cartridges started on the Z80; from
                 call    chgcpu          ; here on the R800 runs, in DRAM mode
         ENDIF
-                ; H.STKE comes before H.RUNC here. With a BASIC it comes after: the
-                ; disk ROM's H.RUNC does not return but starts BASIC, and BASIC
-                ; calls H.STKE. Without one, nothing would call it after H.RUNC.
+        IF VDP != TMS99X8
+                call    call_sdfscr     ; the clock chip's screen settings
+        ENDIF
                 call    H_STKE
                 call    run_basic_roms
 
@@ -1217,48 +1218,38 @@ vramsize_done:
 
                 ; This is the hook the disk ROM uses for booting.
         IF MODEL_MSX = MODEL_MSXTR
-                jp      cpu_h_runc
-cpu_h_runc_end:
-        ELSE
+                ld      a,$80           ; a disk starts on the Z80
+                call    chgcpu
+        ENDIF
                 call    H_RUNC
+        IF MODEL_MSX = MODEL_MSXTR
+                ld      a,$82           ; nothing started: back to DRAM mode
+                call    chgcpu
         ENDIF
 
 ; We couldn't boot anything, instead show disk contents.
 ; TODO: This breaks boot of MG2, so disabled for now.
 ;                jp      disk_intr
 
-        IF VDP != TMS99X8
-                ld      a,(H_PHYD)      ; a disk ROM's start has cleared the
-                cp      $C9             ; screen (SDFSCR): the banner again
+                ld      a,(H_PHYD)
+                cp      $C9                     ; no disk ROM: still a RET
+                push    af
                 ld      hl,str_proginfo
-                call    nz,prn_text
+        IF VDP = TMS99X8
+                call    nz,prn_text             ; a disk ROM cleared the screen
+        ELSE
+                call    prn_text                ; SDFSCR did
         ENDIF
                 ld      hl,str_nocart
                 call    prn_text
+                pop     af
+                ld      hl,str_disks
+                call    nz,prn_text
+                ld      hl,str_restart
+                call    prn_text
 
                 jp      hang_up_mode
-
-; Z if the logo ROM is in slot 0, page 2 (its first 15 bytes are logo_ident).
-logo_find:
-                ld      b,15
-                ld      de,logo_ident
-                ld      hl,$8000
-logo_check:
-                push    bc
-                push    hl
-                push    de
-                ld      a,(EXPTBL)
-                call    rdslt
-                pop     hl
-                pop     de
-                pop     bc
-                cp      (hl)
-                ret     nz
-                ex      de,hl
-                inc     de
-                inc     hl
-                djnz    logo_check
-                ret
+        ENDIF
 
 logo_ident:
                 db      "C-BIOS Logo ROM"
@@ -1442,6 +1433,7 @@ search_roms_address:
                 pop     bc
                 ret
 
+        IF NOT DEFINED MERGED_BASIC
 ;----------------------
 ; Run any BASIC roms found.
 run_basic_roms:
@@ -1459,6 +1451,7 @@ run_basic_roms_next:
                 inc     hl
                 djnz    run_basic_roms_lp
                 ret
+        ENDIF
 
 ;------------------------
 ; Initialize RAM
@@ -1471,10 +1464,9 @@ init_ram:
                 ld      (hl),a
                 ld      de,$F381
         IF VDP = TMS99X8
-; An MSX1 writes nothing above the hooks: the hook fill below ends at $FFD8.
-                ld      bc,H_KEYI-1-$F380
+                ld      bc,H_KEYI - 1 - $F380 ; up to the hooks
         ELSE
-                ld      bc,$FFFD-$F380
+                ld      bc,$FFFD - $F380
         ENDIF
                 ldir
 
@@ -1483,7 +1475,7 @@ init_ram:
                 ld      hl,H_KEYI
                 ld      (hl),$C9
                 ld      de,H_KEYI+1
-                ld      bc,$FFD8-H_KEYI ; the hooks, H_BEXT and the cells after it
+                ld      bc,$FFD8 - H_KEYI
                 ldir
 
 ; Initialize key matrix
@@ -1495,7 +1487,6 @@ init_ram:
                 ldir
 
 ; The workarea fill above has already cleared KEYBUF and RG9SAV-RG23SAV.
-; RG8SAV and RG9SAV get their start values here.
         IF VDP != TMS99X8
                 ld      hl,LOCALE_INT >> 6 * 256 + $08
                 ld      (RG8SAV),hl     ; and RG9SAV
@@ -1611,15 +1602,21 @@ init_ram:
                 ld      (QUEUES),hl
 
 ; other settings
+        IF LOCALE_BASIC = LOCAL_BASIC_JP
+                ld      a,39
+        ELSE
                 ld      a,37
+        ENDIF
                 ld      (LINL40),a
                 ld      a,32            ; Set to 29 after splash screen.
                 ld      (LINL32),a
                 ;TODO: Rely on call to INIT32 instead.
                 ld      a,(LINL32)
                 ld      (LINLEN),a
-                ld      a,24
-                ld      (CRTCNT),a
+                ld      hl,14*256 + 24
+                ld      (CRTCNT),hl     ; and CLMLST
+                ld      hl,CLIKSW       ; 0 here
+                inc     (hl)
 
                 ld      a,COLOR_BORDER
                 ld      (BDRCLR),a
@@ -1792,9 +1789,11 @@ wait_b:
 ; HL = string with null termination
 
 prn_text:
+        IF VDP != TMS99X8
                 ld      a,(SCRMOD)
                 cp      5
                 jr      nc,prn_text_graph
+        ENDIF
 prn_text_char:
                 ld      a,(hl)
                 or      a
@@ -1802,6 +1801,7 @@ prn_text_char:
                 call    chput
                 inc     hl
                 jr      prn_text_char
+        IF VDP != TMS99X8
 prn_text_graph:
                 ld      a,(hl)
                 or      a
@@ -1810,6 +1810,7 @@ prn_text_graph:
                 call    extrom
                 inc     hl
                 jr      prn_text_graph
+        ENDIF
 
 ;--------------------------------
 ; Determine bytes per line in the current text mode.
@@ -1995,8 +1996,8 @@ getypr_dbl:
 
 ;--------------------------------
 ; $0030 CALLF
-; Input   : the slot ID and the address, inline after the call
-; Output  : as CALSLT, to which IY is the slot ID over the caller's F
+; Function: CALSLT with the slot ID and the address inline after the call
+; Remark  : the called routine gets IY = slot ID, caller's F
 callf:
                 exx
                 pop     hl              ; the inline data
@@ -2427,7 +2428,7 @@ fnksb:
 ;            cursor with them. SCREEN 2 and up: only CNSDFG is set.
 dspfnk:
         IF VDP != TMS99X8
-                push    ix              ; the sub-ROM's, as on the MSX2 machines
+                push    ix              ; the sub-ROM's DSPFNK
                 ld      ix,$011D
                 jp      subrom
         ELSE
@@ -2537,7 +2538,13 @@ fnk_span_text:
                 ld      l,a
                 ld      h,1
                 ld      (CSRY),hl       ; column 1 of row CRTCNT
+        IF VDP = TMS99X8
                 call    chput_esc_k_fill
+        ELSE
+                call    chput_esc_k_area
+                ld      a,32
+                call    filvrm          ; always in page 0
+        ENDIF
                 pop     af              ; A = CRTCNT, Z kept
                 pop     de              ; E = CSRY, D = CSRX
                 ld      (CSRY),de
@@ -2566,14 +2573,15 @@ totext:
 
 ;--------------------------------
 ; $00C0 BEEP
-; Function : Sounds a short beep on PSG channel A, then resets the sound
-;            system with GICINI
-; Registers: AF, BC, E
-; Remark   : Interrupts are on during the beep and afterwards.
+; Function : Sounds a short beep, then resets the sound system with GICINI;
+;            on MSX2 and newer the sub-ROM's BEEP, with SET BEEP's sound
+; Registers: AF, BC, E; on MSX2 and newer AF, BC, DE, HL
+; Remark   : Interrupts are on during the beep and, but for an MSX2+,
+;            afterwards.
 beep:
         IF VDP != TMS99X8
                 push    ix
-                ld      ix,$017D        ; BEEP in the sub-ROM: SET BEEP's sound
+                ld      ix,$017D
                 call    extrom
                 pop     ix
                 ret
@@ -2780,11 +2788,10 @@ snsmat:
 ;            C  = media ID of the disk
 ;            DE = begin sector
 ;            HL = begin address in memory
-; Changes:   all
+; Changes:   all but HL
 ; Remark:    Before the call is called, the Z-flag must be reset, and the
 ;            execution address which was in HL must be at the last stack address
-; HL comes back as entered, as on the National CF-3300 and the Philips VG-8020:
-; the disk ROM's DSKIO returns HL at the last sector it attempted.
+;            HL is kept: the disk ROM's DSKIO may change it.
 phydio:
                 push    hl
                 call    H_PHYD
@@ -3173,11 +3180,17 @@ keyint:
                 push    ix
 
         IF MODEL_MSX = MODEL_MSXTR
-                jp      midi_int        ; MSX-MIDI's hooks, then H_KEYI
-keyint_vdp:
-        ELSE
-                call    H_KEYI
+                ; The built-in MSX-MIDI: a waiting byte or the timer calls its
+                ; hook on any interrupt, even with its own interrupt off. H.MDIN
+                ; must read the byte, H.MDTM must write to port $EA.
+                in      a,(MIDI_STAT)
+                and     $02
+                call    nz,H_MDIN
+                in      a,(MIDI_STAT)
+                and     $80
+                call    nz,H_MDTM
         ENDIF
+                call    H_KEYI
                 in      a,(VDP_STAT)
                 or      a
                 ld      (STATFL),a      ; save status
@@ -3540,6 +3553,7 @@ key_store_nowrap:
                 ret
 
 
+        IF VDP != TMS99X8
 ;--------------------------------
 ; $015C SUBROM
 ; Function : Calls a routine in SUB-ROM
@@ -3601,6 +3615,7 @@ extrom_skip_ei:
                 exx
                 ex      af,af'
                 ret
+        ENDIF
 
 ;------------------------------------
 hang_up_mode:
@@ -3626,48 +3641,17 @@ calbas:
         IF MODEL_MSX != MODEL_MSX1
 ;--------------------------------
 ; $0168 EOL
-; Function : Deletes to the end of the line: spaces from the cell at (H, L) to
-;            the end of the text window, one cell if H is past it
+; Function : Deletes to the end of the line, at least one character
 ; Input    : H  - x-coordinate of cursor
 ;            L  - y-coordinate of cursor
-; Output   : A = LINLEN, H = the column after the last cell cleared,
-;            DE = the first cell's offset from NAMBAS
-; Registers: AF, DE, H
-; Remark   : Writes to the first 16 KB of VRAM, also with ACPAGE not 0.
+; Registers: All
 eol:
-                push    bc
                 ld      de,(CSRY)
                 push    de
                 ld      (CSRY),hl
-                push    hl
-                ld      d,0
-                ld      e,l
-                ld      hl,LINTTB-1
-                add     hl,de
-                ld      (hl),$AF        ; a blanked row: not linked
-                call    curs2hl
-                pop     bc              ; B = column, C = row
+                call    chput_esc_k ; clear till EOL
                 pop     de
                 ld      (CSRY),de
-                call    setwrt
-                ld      e,c
-eol_loop:
-                ld      a,$20
-                out     (VDP_DATA),a
-                inc     b
-                ld      a,(LINLEN)
-                cp      b
-                jr      nc,eol_loop
-                push    af
-                ld      a,e
-                ld      de,(NAMBAS)
-                or      a
-                sbc     hl,de
-                ex      de,hl
-                ld      h,b
-                ld      l,a
-                pop     af
-                pop     bc
                 ret
         ENDIF
 
@@ -3762,115 +3746,111 @@ pad_font:
         IF DEFINED MERGED_BASIC
                 merged_basic_pad_font   ; the merged BASIC's code in this padding
         ENDIF
-                include "fontload.asm"
                 ds      $1bbf - $
                 include "font.asm"
 
         IF VDP != TMS99X8
-; The settings in the clock chip, block 2. Without the ID $A in register 0 they
-; are not valid: write this region's defaults, and clear block 3 (the title,
-; password or prompt).
-; Registers: All
+; For the disk calls of the sub-ROM (BLTVD, BLTDV, BLTMD, BLTDM), at a fixed
+; address: one sub-ROM serves every main ROM.
+                ds      $23bf - $
+                jp      BDOS            ; $23BF: the disk ROM needs page 0 here
+        IF DEFINED MERGED_BASIC
+                jp      zb_error        ; $23C2: E = a BASIC error number
+        ELSE
+                call    H_ERRO          ; $23C2: E = a BASIC error number
+                ld      de,str_file_error
+                jp      print_error
+str_file_error: db      "File error",0
+        ENDIF
+
+; The settings in the clock chip, block 2: adjust X and Y (registers 1 and 2),
+; SCREEN mode (3, bit 0), width (4 and 5, low and high), colours, beep. They
+; are valid with the ID 10 in register 0 and a width of 1-80, or 1-32 in
+; SCREEN 1. If not, writes this region's defaults and clears block 3 (title,
+; password or prompt). Then sets the screen's position, VDP R#18.
+; Registers: AF, BC, HL
 init_clock:
-                ld      c,$20           ; block 2, register 0: the ID
+                ld      a,13
+                out     (RTC_ADDR),a
+                ld      a,8+2           ; the clock runs, block 2
+                out     (RTC_DATA),a
+                xor     a
                 call    clock_read
-                cp      $0A
+                cp      10
                 jr      nz,init_clock_set
-                ld      c,$24           ; the width, low nibble first
-                call    clock_read
-                push    af
-                ld      c,$25
-                call    clock_read
-                rlca
-                rlca
-                rlca
-                rlca
-                pop     bc
-                or      b
-                push    af
-                ld      c,$23           ; the mode: bit 0 = SCREEN 1
+                ld      a,5
+                call    clock_byte
+                ld      b,a
+                dec     b               ; width - 1
+                ld      a,3
                 call    clock_read
                 rra
-                pop     bc              ; B = the width: 1-80, SCREEN 1 1-32
-                ld      a,32
-                jr      c,init_clock_width
-                ld      a,80
+                ld      a,79
+                jr      nc,init_clock_width
+                ld      a,31
 init_clock_width:
                 cp      b
                 jr      c,init_clock_set
-                ld      a,b
-                or      a
-                ret     nz
+                ld      a,2
+                call    clock_byte
+                ld      b,a
+                jr      init_clock_adjust
 init_clock_set:
-                ld      c,$20
                 ld      hl,clock_defaults
-                ld      b,2*13
+                ld      bc,13*256 + RTC_DATA
 init_clock_lp:
-                ld      a,(hl)
-                inc     hl
-                push    hl
-                push    bc
-                ld      ix,$01F9        ; WRTCLK
-                call    extrom
-                pop     bc
-                pop     hl
-                inc     c
-                ld      a,c
-                cp      $20 + 13
-                jr      nz,init_clock_next
-                ld      c,$30           ; block 3
-init_clock_next:
-                djnz    init_clock_lp
-                ret
-
-; R#18 from the clock chip: adjust Y in the high nibble, X in the low one.
-clock_adjust:
-                ld      a,$0F           ; the copy of the palette pointer as the
-                ld      (RG8SAV+16-8),a ; palette's set-up leaves it
-                ld      c,$22
-                call    clock_read
-                rlca
-                rlca
-                rlca
-                rlca
+                ld      a,b
+                dec     a
+                out     (RTC_ADDR),a
+                outi                    ; B := B - 1
+                jr      nz,init_clock_lp
+                ld      a,13
+                out     (RTC_ADDR),a
                 ld      b,a
-                push    bc
-                ld      c,$21
-                call    clock_read
-                pop     bc
-                or      b
-                ld      b,a
+                ld      a,8+3           ; block 3
+                out     (RTC_DATA),a
+init_clock_clr:
+                ld      a,b
+                dec     a
+                out     (RTC_ADDR),a
+                xor     a
+                out     (RTC_DATA),a
+                djnz    init_clock_clr
+init_clock_adjust:                      ; B = Y and X, 0 with the defaults
                 ld      c,18
                 jp      wrtvdp
 
-; The clock chip's settings: screen, colours, key click, printer, cassette and
-; the function key line.
-clock_screen:
-                ld      ix,$0185        ; SDFSCR
-                call    extrom
-                ei
-                ld      c,$29
+; A = the byte in registers A (high half) and A - 1. Changes: BC
+clock_byte:
+                ld      c,a
                 call    clock_read
-                rra
-                ret     nc
-                jp      dspfnk
+                rlca
+                rlca
+                rlca
+                rlca
+                ld      b,a
+                ld      a,c
+                dec     a
+                call    clock_read
+                or      b
+                ret
 
-; Reads register C (block * 16 + register) of the clock chip's memory into A.
 clock_read:
-                ld      ix,$01F5        ; REDCLK
-                jp      extrom
+                out     (RTC_ADDR),a
+                in      a,(RTC_DATA)
+                and     15
+                ret
 
-; The ID, adjust X and Y, mode, width (low, high), foreground, background,
-; border, switches (key line and click on), beep, title colour, and one more.
+; Registers 12-0: one more, title colour, beep, switches (key line and click
+; on), border, background, foreground, width (high, low), mode, adjust Y and X,
+; the ID.
 clock_defaults:
         IF LOCALE_CHSET = LOCAL_CHSET_JP
-                db      $0A,0,0,1,13,1,15,4,7,3,0,0,0   ; SCREEN 1, width 29
+                db      0,0,0,3,7,4,15,1,13,1,0,0,10    ; SCREEN 1, width 29
         ELSE
-                db      $0A,0,0,0,5,2,15,4,4,3,1,0,2    ; SCREEN 0, width 37
+                db      2,0,1,3,4,4,15,2,5,0,0,0,10     ; SCREEN 0, width 37
         ENDIF
-                ds      13
         ENDIF
-
 ;
 ; This routine is called just after displaying the logo.
 ; This fixes the Mirai sprite garbage bug.
@@ -3938,15 +3918,9 @@ str_error_prompt:
 str_memory_err:
                 db      "MEMORY NOT FOUND.",$00
 
-
-; With a merged BASIC the boot scan starts BASIC first and its INIT never returns,
-; so the "cannot execute a BASIC ROM" and "no cartridge" messages never print, and
-; BASIC scans the other slots without the "Init ROM" message (search_roms_lp): their
-; labels alias another string and the text is left out.
-        IF DEFINED MERGED_BASIC
-str_basic:      equ     str_error_prompt
-str_nocart:     equ     str_error_prompt
-        ELSE
+; With a merged BASIC the boot scan starts BASIC first and its INIT never returns, so
+; the "no cartridge" text never prints and is left out.
+        IF NOT DEFINED MERGED_BASIC
 str_syntax_error:
                 db      "SYNTAX.",$00
 
@@ -3955,11 +3929,14 @@ str_nocart:
                 db      $0D,$0A,$0D,$0A
                 db      "No cartridge found.",$0D,$0A
                 db      $0D,$0A
-                db      "This version of C-BIOS can",$0D,$0A
-                db      "only start cartridges.",$0D,$0A
+                db      "This version of C-BIOS only",$0D,$0A
+                db      "starts cartridges",$00
+str_disks:
+                db      " and disks",$00
+str_restart:
+                db      ".",$0D,$0A
                 db      "Please restart your MSX",$0D,$0A
-                db      "(emulator) with a cartridge",$0D,$0A
-                db      "inserted.",$00
+                db      "(emulator) with one inserted.",$00
 
         ENDIF
 
@@ -4002,245 +3979,9 @@ vdp_bios:
 ; defines MERGED_BASIC includes it after this file): it brings its own entries at
 ; the fixed addresses below.
         IF NOT DEFINED MERGED_BASIC
-        IF VDP != TMS99X8
-;-------------------------------------
-; File calls for the sub-ROM's BLTVD, BLTDV, BLTMD and BLTDM, at a fixed address
-; because one sub-ROM serves every main ROM.
-; Input:     A  = 0 open, 1 create, 2 read, 3 write, 4 close
-;            HL = 37 bytes for the FCB
-;            DE = the name (0, 1) or the bytes (2, 3); BC = how many (2, 3)
-; Registers: AF, BC; interrupts are on afterwards
-; Remark:    Does not return on an error: H.ERRO gets the BASIC error number in
-;            E, with interrupts off.
-                ds      $3B00 - $
-blt_file:
-                push    hl
-                push    de
-                push    ix
-                push    iy
-                call    blt_file_do
-                pop     iy
-                pop     ix
-                pop     de
-                pop     hl
-                ei
-                ret
-
-blt_file_do:
-                cp      2
-                jr      c,blt_open
-                jr      z,blt_read
-                cp      4
-                jr      z,blt_close
-                ld      a,b
-                or      c
-                ret     z
-                call    blt_dma
-                ld      c,$26           ; random block write
-                call    BDOS
-                or      a
-                ret     z
-                ld      e,66            ; Disk full
-                jr      blt_error
-blt_read:
-                ld      a,b
-                or      c
-                ret     z
-                call    blt_dma
-                ld      c,$27           ; random block read
-                push    de
-                call    BDOS
-                ld      a,h
-                or      l
-                pop     hl              ; the FCB
-                ret     nz
-                ld      de,33           ; nothing read, and nothing before: an empty file
-                add     hl,de
-                ld      a,(hl)
-                inc     hl
-                or      (hl)
-                inc     hl
-                or      (hl)
-                ret     nz
-                ld      e,55            ; Input past end
-                jr      blt_error
-
-; The transfer address := DE; then DE = the FCB, HL = how many
-blt_dma:
-                push    bc
-                push    hl
-                ld      c,$1A
-                call    BDOS
-                pop     de
-                pop     hl
-                ret
-
-blt_close:
-                ld      c,$10
-                ex      de,hl
-                jp      BDOS
-
-blt_open:
-                push    af
-                ld      a,(H_PHYD)
-                cp      $C9
-                jr      z,blt_no_disk
-                push    hl
-                call    blt_name
-                pop     de              ; DE = the FCB
-                pop     af
-                push    de
-                add     a,a             ; 0: open $0F, 1: create $16
-                ld      c,$0F
-                jr      z,blt_open_call
-                ld      c,$16
-blt_open_call:
-                push    af
-                call    BDOS
-                ld      c,a
-                pop     af
-                pop     hl
-                inc     c
-                jr      nz,blt_opened
-                or      a
-                ld      e,53            ; File not found
-                jr      z,blt_error
-                ld      e,67            ; Too many files
-                jr      blt_error
-blt_opened:
-                ld      de,14           ; records of one byte, from the start
-                add     hl,de
-                ld      (hl),1
-                inc     hl
-                ld      (hl),d
-                ld      e,33 - 15
-                add     hl,de
-                ld      b,4
-blt_open_record:
-                ld      (hl),d
-                inc     hl
-                djnz    blt_open_record
-                ret
-
-blt_no_disk:
-                ld      e,5             ; no disk ROM: Illegal function call
-                jr      blt_error
-blt_bad_name:
-                ld      e,56            ; Bad file name
-blt_error:
-                di
-                call    H_ERRO
-                ld      de,str_blt_error
-                jp      print_error
-str_blt_error:  db      "File error",0
-
-; Makes the FCB at HL from the name at DE: "D:NAME.EXT" in quotes
-; Registers: AF, BC, DE, HL
-blt_name:
-                push    hl
-                ld      b,37
-                xor     a
-blt_name_clear:
-                ld      (hl),a
-                inc     hl
-                djnz    blt_name_clear
-                pop     hl
-                push    hl
-                ld      b,11
-blt_name_spaces:
-                inc     hl
-                ld      (hl),' '
-                djnz    blt_name_spaces
-                pop     hl
-blt_name_start:
-                ld      a,(de)
-                inc     de
-                cp      ' '
-                jr      z,blt_name_start
-                cp      '"'
-                jr      z,blt_name_quoted
-                ld      e,13            ; Type mismatch
-                jr      blt_error
-blt_name_quoted:
-                inc     de
-                ld      a,(de)
-                dec     de
-                cp      ':'
-                jr      nz,blt_name_field
-                ld      a,(de)
-                and     $DF             ; to a capital
-                sub     'A' - 1
-                cp      1
-                jr      z,blt_name_drive
-                cp      2
-                ld      c,62            ; Bad drive name
-                jr      z,blt_name_drive
-                ld      e,c
-                jr      blt_error
-blt_name_drive:
-                ld      (hl),a
-                inc     de
-                inc     de
-blt_name_field:
-                inc     hl
-                ld      b,8
-                call    blt_name_part
-                jr      nz,blt_name_ext ; more than 8: the rest is the extension
-                bit     3,b
-                jr      nz,blt_bad_name ; no name
-                cp      '.'
-                ret     nz
-                inc     de
-blt_name_skip:
-                ld      a,b
-                or      a
-                jr      z,blt_name_ext
-                inc     hl
-                djnz    blt_name_skip
-blt_name_ext:
-                ld      b,3
-                call    blt_name_part
-                ret     nz              ; more than 3: the rest is dropped
-                cp      '.'
-                ret     nz
-                ld      a,b
-                or      a
-                ret     z
-                jr      blt_bad_name
-
-; Copies up to B characters from DE to HL, as capitals. Z: stopped at A = '.',
-; '"' or 0, at DE; NZ: B is 0 and there is more
-; Registers: AF, B, DE, HL
-blt_name_part:
-                ld      a,(de)
-                or      a
-                ret     z
-                cp      '"'
-                ret     z
-                cp      '.'
-                ret     z
-                inc     b
-                dec     b
-                jr      nz,blt_name_put
-                or      a               ; NZ
-                ret
-blt_name_put:
-                cp      'a'
-                jr      c,blt_name_store
-                cp      'z' + 1
-                jr      nc,blt_name_store
-                sub     $20
-blt_name_store:
-                ld      (hl),a
-                inc     hl
-                inc     de
-                djnz    blt_name_part
-                jr      blt_name_part
-        ENDIF
-
 ; FM Music Macro is calling the routine(seems to display message).
 ; in : HL(an address of string with null termination)
-                ds      $6678 - $
+                ds      $6678 - $,$FF   ; not 0: Xak takes that for an FM-PAC
                 call    prn_text ; as a substitution
 
 
@@ -4282,16 +4023,21 @@ unk7D17_text:   db      "unknown@7D17",0
 ; NMS8250 disk ROM can call to this address.
                 ds      $7D31 - $
 ; Restore screen parameters from RTC and print welcome message.
+        IF VDP != TMS99X8
                 ld      ix,$0189        ; SETSCR
                 call    extrom
                 ; Print BASIC copyright message.
+        ENDIF
                 ret
+
+        IF VDP != TMS99X8
 
 ; NMS8250 disk ROM calls to this address.
 ; Restore screen parameters from RTC.
 call_sdfscr:
                 ld      ix,$0185        ; SDFSCR
                 jp      extrom
+        ENDIF
 
 ; NMS8250 disk ROM can call to this address.
                 ds      $7E14 - $
@@ -4309,17 +4055,20 @@ unk7E14_text:   db      "unknown@7E14",0
                 ret
 
         IF MODEL_MSX = MODEL_MSXTR
-; The part of slot0_rdslt and slot0_wrslt that runs while page 0 is another
-; subslot's.
-; Input:   A = slot 0's secondary slot select value for the access
-slot0_rd:
+; The part of slot0_access that runs while page 0 is another subslot's.
+slot0_page1:
+                ld      a,c
+                xor     d
+                and     $F0
+                xor     d               ; A = the saved SSL, but pages 0 and 1
+                bit     4,d
                 ld      (SSL_REGS),a
+                jr      nz,slot0_write
                 ld      e,(hl)
-                jr      slot0_back
-slot0_wr:
-                ld      (SSL_REGS),a
+slot0_write:
+                jr      z,slot0_done
                 ld      (hl),e
-slot0_back:
+slot0_done:
                 and     $F0
                 ld      (SSL_REGS),a
                 jp      slot0_end

@@ -9,10 +9,9 @@
     python3 tools/kanji_font.py --selftest
 
 src/kanji16.bin is the finished ROM: 256 KB, JIS level 1, then level 2. A build only copies it; this tool is for a change of the font.
-Shinonome took
-107 symbols from X11's jiskan16, which is used by permission and is not public domain (Shinonome's AUTHORS file lists
-them). They are left out: 32 are line-drawing characters, which the ROM has no place for, one kana comes from Shinonome's
-own Mincho face, and symbols() below draws the other 74.
+Shinonome took 107 symbols from X11's jiskan16, which is used by permission and is not public domain (Shinonome's AUTHORS
+file lists them). They are left out: 32 are line-drawing characters, which the ROM has no place for, one kana comes from
+Shinonome's own Mincho face, and symbols() below draws the other 74.
 
 A character's place: number (row - $20) * 96 + column - $20, 512 less from row $30 on; 32 bytes
 each, the upper left, upper right, lower left and lower right 8x8 cells."""

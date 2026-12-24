@@ -53,7 +53,7 @@ room on MSX1; how they are divided is an estimate, as no reference ROM was read.
 
 | Part | Main | Our sub-ROM | Today | Target |
 |---|---|---|---|---|
-| Running a program: dispatch, `FOR`, `IF`, program store | 5,077 | 757 | 5,834 | 3,100 |
+| Running a program: dispatch, `FOR`, `IF`, program store | 5,807 | 757 | 6,564 | 3,100 |
 | Typing and listing: editor, tokeniser, `LIST`, keyword table | 272 | 5,053 | 5,325 | 2,800 |
 | Expressions, variables, arrays, `DEF FN` | 3,557 | 303 | 3,860 | 2,300 |
 | Strings and their storage | 2,040 | 2,807 | 4,847 | 1,600 |
@@ -62,11 +62,13 @@ room on MSX1; how they are divided is an estimate, as no reference ROM was read.
 | Drawing and sprites | 1,062 | 5,306 | 6,368 | 2,500 |
 | Screen settings | 0 | 484 | 484 | 500 |
 | `PLAY`, `SOUND`, `BEEP` | 147 | 2,395 | 2,542 | 1,000 |
-| Files and tape, without a disk | 2,219 | 3,075 | 5,294 | 1,500 |
-| Disk statements outside the disk ROM | 1,138 | 264 | 1,402 | 0 (disk ROM) |
+| Files, tape and cartridge devices | 2,627 | 3,355 | 5,982 | 1,500 |
 | Traps, error messages | 454 | 737 | 1,191 | 900 |
 | Glue and the rest | | | about 850 | 300 |
 | **Total** | | | **about 46,600** | **21,300** |
+
+The disk statements' own work is in the disk ROM already; the main ROM has only their heads, which call the disk ROM's hooks. The disk ROM
+is full, so nothing more goes there.
 
 The pass by job of 2026-12-22 ([basic synergy](../evidence/loaderbasic_synergy.md)) estimated about 4 KB from sharing routines
 as they are. The rest has to come from simpler designs per part, so each part starts with measuring how the reference does it.
@@ -79,16 +81,18 @@ counts are the reference's times, one run each and with the interrupts in them.
 Slower than the VG-8020 already, by more than 5% (cycles, VG-8020 and ours): a filled `LINE` in SCREEN 3 (342,000 and 1,117,000), `PUT SPRITE`,
 `FRE(0)`, `CLOSE`, `PAINT` in SCREEN 3, `ON INTERVAL`, `SPRITE$` in SCREEN 3, `MAXFILES`, `VDP(n)`.
 
-## Proposed order
+## Order
+
+Joost, 2026-12-24: the places before the shrinking.
 
 1. **BASIC on an MSX2 machine**, still with our own sub-ROM next to C-BIOS's, so that every later choice is tested on both. A test
-   machine first; not shipped.
-2. **Disk statements into the disk ROM**, where the references have them.
-3. **The parts furthest over target**: drawing, files and tape, strings; then running a program, typing and listing.
-4. **The sub-ROM statements** to C-BIOS's sub-ROM on MSX2 and up, at the published entries, and the MSX2 statements with them.
-5. Our own sub-ROM goes when it is empty.
+   machine; not shipped.
+2. **The sub-ROM statements** to C-BIOS's sub-ROM on MSX2 and up, at the published entries, and the MSX2 statements with them.
+3. **Smaller designs, one part at a time**, those furthest over target first: drawing, files and tape, running a program, strings,
+   typing and listing.
+4. Our own sub-ROM goes when it is empty.
 
 ## Open
 
-- Whether a target that turns out impossible may stay in a second ROM on MSX1.
+- The aim on MSX1 is 32 KB. Whether a part that cannot reach its target may stay in a second ROM is decided when one gets stuck.
 - The slot of our sub-ROM on MSX2 and up meanwhile: 3-0 holds C-BIOS's there.

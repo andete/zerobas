@@ -171,69 +171,11 @@ pdf_baddrive:
                 ld      a,62
                 jp      raise_error
 
-; ctl_reset -- empty the stack of FOR, GOSUB and trap records: it starts at STKTOP. No FN
-; call is running either (the string collector walks FNSP's chain).
-ctl_reset:
-                ld      hl,0
-                ld      (FNSP),hl
-                ld      hl,(STKTOP)
-                ld      (CSP),hl
-                ld      (GSP),hl
-                ld      (FSP),hl
-                ld      (TSP),hl
-                ret
-
-; --- raise_now: A = an ERR number -> raise it, from main or from a math routine of the
-; sub ROM. Errors are raised where they are found, so of two faults in a statement the
-; first is the one reported (docs/spec-basic-penderr.md).
-; VALTYP ($F663) is what machine code in H.ERRO reads at the error: the type of
-; whatever the reference last evaluated (8 after `/`, SQR / LOG and (-x)^frac; 3 after
-; ASC(""); 2 after `\` and 0^-1). The entries above set it first: raise_now8
-; (E = 8) and raise_now_t (E = the type).
-; Evidence: evidence/herro_run2.out.
-raise_now8:
-                ld      e,8                 ; the double the reference leaves
-raise_now_t:
-                ld      hl,FACTYP
-                ld      (hl),e              ; VALTYP as the reference has it
-raise_now:
-                ld      e,a
-                in      a,($A8)             ; a math tenant may be in page 1: main (slot 0) back. The
-                and     $F3                 ; stack is reset by the raise, so the tenant's frame is let go
-                out     ($A8),a
-                ld      a,e
-                jp      raise_error
-
 ; ===========================================================================
 ; Shared low-region helpers. Page 1 reaches them by ordinary in-slot call (page 1 and
 ; the low region are the main ROM's co-mapped slot-0 pages). Not reachable from a
 ; page-0 sub-ROM tenant; every caller is main-ROM code.
 ; ===========================================================================
-
-; --- heap_reset: the string space empty, no temporaries ----------------------
-; Also publishes the cells that follow from MEMSIZ (heap_cells, basic/main.asm). Called by
-; clear_vars and vars_reset. Clobbers A, B, C, H, L.
-heap_reset:
-                call    heap_cells
-                ld      hl,TEMPPOOL         ; empty pool: TEMPPT at its base
-                ld      (TEMPPT),hl
-                ret
-
-; --- pu_deref_body: HL = a [len:1][ptr:2] descriptor address -> HL = its current
-; body address (the ptr tail dereferenced). The shared "[len][ptr] -> bytes" reader
-; for every page-1 string consumer (print_strval, PRINT USING string fields, LSET/RSET,
-; CVI). Preserves every register except HL. Preserving A is load-bearing:
-; ex_print_using's format copy keeps the format length in A across this call as the
-; ldir count. See docs/spec-print-hash-using.md.
-pu_deref_body:
-                push    af                  ; keep the caller's A (the format length)
-                inc     hl
-                ld      a,(hl)              ; ptr-lo
-                inc     hl
-                ld      h,(hl)              ; ptr-hi
-                ld      l,a                 ; HL = body
-                pop     af
-                ret
 
 ; --- mk_rvdesc: A = len, HL = body address -> RVDESC := [len][ptr(=body)]; out: HL =
 ; RVDESC. Wraps a fixed RAM buffer (STRSCR producers) as an rvalue descriptor. One
@@ -744,78 +686,6 @@ scb_lt:
                 ld      a,1
 scb_done:
                 pop     bc
-                ret
-; --- instr_search: the place of one string in another ------------------------------
-; in:  HL = the descriptor of the string searched, DE = of the one looked for,
-;      C = the first place to try, 1..255.
-; out: HL = the place, 1 = the first character, or 0. An empty string is found at C if the
-;      other one has a character there. Clobbers A, B, C, D, E, IX.
-instr_search:
-                ld      a,(hl)
-                sub     c
-                jr      c,is_zero           ; it ends before place C
-                inc     a
-                ld      b,a                 ; B = the characters from place C on
-                inc     hl
-                ld      a,(hl)
-                inc     hl
-                ld      h,(hl)
-                ld      l,a
-                ld      a,(de)
-                or      a
-                jr      z,is_empty
-                push    hl                  ; [the first character's address]
-                push    de
-                pop     ix                  ; (ix+0) = the length looked for
-                ld      a,b
-                ld      b,0
-                add     hl,bc
-                dec     hl                  ; HL = place C
-                sub     (ix+0)
-                jr      c,is_none
-                inc     a
-                ld      c,a                 ; BC = the places left to try
-                ld      e,(ix+1)
-                ld      d,(ix+2)
-is_scan:
-                ld      a,(de)
-                cpir                        ; the next place with its first character
-                jr      nz,is_none
-                push    hl
-                push    de
-                push    bc
-                ld      b,(ix+0)
-                jr      is_next
-is_cmp:
-                ld      a,(de)
-                cp      (hl)
-                jr      nz,is_differ
-                inc     hl
-is_next:
-                inc     de
-                djnz    is_cmp
-                pop     bc
-                pop     de
-                pop     hl                  ; HL = one past the place
-                pop     de
-                or      a
-                sbc     hl,de
-                ret
-is_differ:
-                pop     bc
-                pop     de
-                pop     hl
-                ld      a,b
-                or      c
-                jr      nz,is_scan
-is_none:
-                pop     hl
-is_zero:
-                ld      hl,0
-                ret
-is_empty:
-                ld      l,c
-                ld      h,a
                 ret
 
     IF BASICINT_PINS

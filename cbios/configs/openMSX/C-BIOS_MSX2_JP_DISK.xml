@@ -110,7 +110,7 @@
       <io base="0x90" num="2"/>
     </PrinterPort>
 
-    <Kanji id="C-BIOS Kanji ROM">
+    <Kanji id="Kanji ROM">
       <rom>
         <!--sha1:cbios_kanji.rom-->
         <filename>cbios_kanji.rom</filename>

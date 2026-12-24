@@ -1,6 +1,6 @@
 C-BIOS source, a plain copy held and edited by zerobas (BSD-2-Clause, see doc/ and ../LICENSE.C-BIOS).
 
-base: fde59b7  (C-BIOS 0.35, "Release 0.35 on 2026-12-20")
+base: 46be003  (C-BIOS 0.36, "Release 0.36 on 2026-12-24", tag v0.36)
 
 Not copied: src/disk/ -- C-BIOS's copy of zerobas's own disk ROM; zerobas builds it from ../disk/.
 

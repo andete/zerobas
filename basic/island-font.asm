@@ -110,7 +110,64 @@ sfm_start:
 sfm_count:
                 ld      e,a                 ; E = the count
                 jr      str_cut
-                ds      $1AF5 - $           ; what follows starts at $1AF5
+
+; ctl_reset -- empty the stack of FOR, GOSUB and trap records: it starts at STKTOP. No FN
+; call is running either (the string collector walks FNSP's chain).
+ctl_reset:
+                ld      hl,0
+                ld      (FNSP),hl
+                ld      hl,(STKTOP)
+                ld      (CSP),hl
+                ld      (GSP),hl
+                ld      (FSP),hl
+                ld      (TSP),hl
+                ret
+
+; --- raise_now: A = an ERR number -> raise it, from main or from a math routine of the
+; sub ROM. Errors are raised where they are found, so of two faults in a statement the
+; first is the one reported (docs/spec-basic-penderr.md).
+; VALTYP ($F663) is what machine code in H.ERRO reads at the error: the type of
+; whatever the reference last evaluated (8 after `/`, SQR / LOG and (-x)^frac; 3 after
+; ASC(""); 2 after `\` and 0^-1). The entries above set it first: raise_now8
+; (E = 8) and raise_now_t (E = the type).
+; Evidence: evidence/herro_run2.out.
+raise_now8:
+                ld      e,8                 ; the double the reference leaves
+raise_now_t:
+                ld      hl,FACTYP
+                ld      (hl),e              ; VALTYP as the reference has it
+raise_now:
+                ld      e,a
+                in      a,($A8)             ; a math tenant may be in page 1: main (slot 0) back. The
+                and     $F3                 ; stack is reset by the raise, so the tenant's frame is let go
+                out     ($A8),a
+                ld      a,e
+                jp      raise_error
+
+; --- heap_reset: the string space empty, no temporaries ----------------------
+; Also publishes the cells that follow from MEMSIZ (heap_cells, basic/main.asm). Called by
+; clear_vars and vars_reset. Clobbers A, B, C, H, L.
+heap_reset:
+                call    heap_cells
+                ld      hl,TEMPPOOL         ; empty pool: TEMPPT at its base
+                ld      (TEMPPT),hl
+                ret
+
+; --- pu_deref_body: HL = a [len:1][ptr:2] descriptor address -> HL = its current
+; body address (the ptr tail dereferenced). The shared "[len][ptr] -> bytes" reader
+; for every page-1 string consumer (print_strval, PRINT USING string fields, LSET/RSET,
+; CVI). Preserves every register except HL. Preserving A is load-bearing:
+; ex_print_using's format copy keeps the format length in A across this call as the
+; ldir count. See docs/spec-print-hash-using.md.
+pu_deref_body:
+                push    af                  ; keep the caller's A (the format length)
+                inc     hl
+                ld      a,(hl)              ; ptr-lo
+                inc     hl
+                ld      h,(hl)              ; ptr-hi
+                ld      l,a                 ; HL = body
+                pop     af
+                ret
 
                 include "basic/initext.asm"
 

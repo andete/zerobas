@@ -1,4 +1,4 @@
-; C-BIOS sub-ROM for MSX2 machines
+; C-BIOS sub ROM for MSX2 machines
 ;
 ; Copyright (c) 2026 Joost Yervante Damad.  All rights reserved.
 ;
@@ -26,6 +26,7 @@
                 include "hardware.asm"
 
 VDP:            equ     V9938
+TURBO_R:        equ     NO
 
                 include "sub.asm"
 
