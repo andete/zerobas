@@ -258,9 +258,9 @@
         - Below $4000 are the prompt's own routines, `DEFINT`'s and a few small helpers; code runs as fast there.
         - The error texts, 647 bytes: the 34 of the main ROM in one list in code order, a text's last letter marked, so no table of
           addresses. The disk ROM's own come through `H.ERRP`. The version without a prompt keeps its numbers.
-        - Not yet: the tokeniser's and the lister's keyword walks shared; `RENUM`, `AUTO`, `DELETE` (238 bytes and more; Joost says
-          which words).
-      ➡️ **NEXT**: Joost decides whether step 1 is ready for C-BIOS. For step 2: he says which words
-        come next.
+        - Not yet: the tokeniser's and the lister's keyword walks shared.
+        - `DELETE` is in since 2026-12-24 (Joost: useful; `RENUM` and `AUTO` are highly unlikely in a loader, so they stay out and give
+          error 2). Three typed sessions test it. 153 bytes are free at $4000 and 272 below it.
+      ➡️ **NEXT**: C-BIOS 0.36 comes without a BASIC, so the hand-over of step 1 waits for a release after it.
       For C-BIOS, with the BASIC itself and not before (Joost 2026-12-24: 0.36 comes without a BASIC): the switch `WITH_BASIC` in
       cbios/src/main.asm, which leaves out the "Init ROM in slot" lines.

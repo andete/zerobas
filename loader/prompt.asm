@@ -111,3 +111,7 @@ err_texts:
                 db      "Direct statement in fil","e"+$80; 57
                 db      "Sequential I/O onl","y"+$80    ; 58
                 db      "File not OPE","N"+$80          ; 59
+
+; Of DELETE, RENUM and AUTO only DELETE is here. It does not go by way of the call it shares with the screen
+; statements: that one wants the address to go on at in DE.
+ex_delete:      jp      pe_delete

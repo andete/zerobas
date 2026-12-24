@@ -18,7 +18,7 @@ named in a table or fallen into is taken along, except the entry points in LEFT_
 
 build/loader-c-bios.rom is the C-BIOS MSX1 image without a BASIC with this ROM in its page 1.
 
-With --prompt it has a prompt too: typed and stored lines, LIST and CONT. That is more than 16 KB, so routines go
+With --prompt it has a prompt too: typed and stored lines, LIST, DELETE and CONT. That is more than 16 KB, so routines go
 into the runs of zeros below $4000 that C-BIOS's four MSX1 variants have in common, the prompt's own first. It is
 one image for each variant: build/prompt-c-bios.rom, and _br, _eu and _jp.
 
@@ -64,9 +64,9 @@ pch_grp pch_lpt pe_tenant pl_syntax subrom_absent_error
 sh_mid_store tk_loop
 """.split())
 
-# With a prompt these are in it, and the parts of the line store that only RENUM, AUTO and DELETE use are not.
-PROMPT_IN = set("tk_loop ex_list ex_cont ".split())
-PROMPT_OUT = set("le_renum le_auto le_delrange ".split())
+# With a prompt these are in it, and the parts of the line store that only RENUM and AUTO use are not.
+PROMPT_IN = set("tk_loop ex_list ex_cont ex_delete ".split())
+PROMPT_OUT = set("le_renum le_auto ".split())
 
 # Both ROMs have a routine of this name for the same job, written differently: the main ROM's is taken.
 ONE_JOB = {"pchar", "print_string", "div10", "ln_div_entry", "is_letter"}
