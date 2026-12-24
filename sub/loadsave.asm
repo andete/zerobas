@@ -251,12 +251,16 @@ ls_save:
                 ld      ix,p0_stmt_bare_end
                 call    p1cb                ; Z iff 0 or ':'
                 jp      nz,ls_syntax        ; junk: ERR 2, nothing written
+                ld      a,(DISK_FCB_DRV)
+                cp      EXT_DRV
+                jr      nc,lsv_ascii        ; a cartridge's device: as text
                 call    lines_to_numbers    ; a file holds line numbers, no addresses
                 ld      ix,p0_ms_save_tok
                 call    p1cb                ; NULO mode $80, then H.BINS; their errors raise
                 jp      ls_exec             ; the line runs on
 lsv_ascii_flag:
                 call    ls_flag_a
+lsv_ascii:
                 ; SAVE ,A to disk: file 0 opened with NULO's mode 2, the listing through H.FILO a byte
                 ; at a time, then H.NTFL closes it (and writes its Ctrl-Z), as MS-BASIC saves it.
                 ld      ix,p0_fch_park

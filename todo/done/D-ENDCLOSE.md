@@ -1,4 +1,4 @@
-- [ ] **D-ENDCLOSE — END closes open files on the VG-8020; zerobas leaves them open**
+- [x] **D-ENDCLOSE — END closes open files on the VG-8020; zerobas leaves them open**
       🎚️ TIER 6 — every edge: only a `PRINT #` after END can see it.
       🤖 **AUTONOMOUS** — [`kstop.py`](../../probes/basic/spec/kstop.py) -> [`KSP_run1.out`](../../evidence/KSP_run1.out)
       KST FY 2: `10 OPEN "CRT:" FOR OUTPUT AS #1:END` / `RUN` / `PRINT #1,"[X]"` -- the VG-8020 says `File not OPEN`,
@@ -15,3 +15,4 @@
       needed: the fix is END closing every file, as both references do. Pinned in the gate as KNOWN until it lands.
       ⏸️ A BASIC-side fix (END's path in basic/, closing through the disk hooks): it waits behind the disk ROM per
       Joost's focus (2026-11-25).
+      ✅ **2026-12-24**: END closes every file. Gate: `make endclose-acceptance`, `make devcart-acceptance`.

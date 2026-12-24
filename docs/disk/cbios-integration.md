@@ -386,7 +386,6 @@ Each measured against the CF-3300 (or both references) and gated; the item files
 
 There are also BASIC-side differences, which a BASIC-less C-BIOS never meets:
 
-- END keeps disk files open ([D-ENDCLOSE](../../todo/open/D-ENDCLOSE.md));
 - the rest of the calling line after BDOS $00 through $F37D
   ([D-F37DTERMLINE](../../todo/open/D-F37DTERMLINE.md)).
 

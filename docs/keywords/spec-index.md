@@ -64,7 +64,7 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `IF` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](IF.md) | 4 | — |
 | `FOR` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](FOR.md) | 4 | — |
 | `NEXT` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](NEXT.md) | 3 | — |
-| `END` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](END.md) | 7 | D-ENDCLOSE |
+| `END` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](END.md) | 7 | — |
 | `STOP` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](STOP.md) | 6 | — |
 | `CONT` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](CONT.md) | 19 | — |
 | `RUN` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](RUN.md) | 7 | — |
@@ -141,9 +141,9 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `OPEN` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [user page](OPEN.md) | — | D-INPQUOTE2 |
 | `CLOSE` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [user page](CLOSE.md) | — | D-FDCDI |
 | `EOF` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [user page](EOF.md) | — | — |
-| `LOAD` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [user page](LOAD.md) | — | D-LOADCLOSE, D-CASTYPE, D-LOADDIRECT |
+| `LOAD` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [user page](LOAD.md) | — | D-CASTYPE, D-LOADDIRECT |
 | `SAVE` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [user page](SAVE.md) | — | D-FDCDI |
-| `MERGE` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [user page](MERGE.md) | — | D-LOADCLOSE |
+| `MERGE` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [user page](MERGE.md) | — | — |
 | `BLOAD` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [user page](BLOAD.md) | — | — |
 | `BSAVE` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [user page](BSAVE.md) | — | — |
 | `CLOAD` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | VG-8020 | [user page](CLOAD.md) | — | — |

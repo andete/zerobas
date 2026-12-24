@@ -71,6 +71,8 @@ the channel number may be left out.
   rows; a bare `"CAS:"` takes the next ASCII file. `FOR OUTPUT` writes the
   name into the tape header. `FOR APPEND` and random access are
   `Bad file name` (56) on both machines.
+- **`"NAME:"`** can also be a cartridge's own device
+  ([details](../concepts/files-and-devices.md#devices)).
 - **What a disk file name may hold.** At most 8 characters, a dot and 3 more; what does not fit in the name goes
   into the extension (`"TOOLONGNAME.TXT"` is `TOOLONGN.AME`) and the rest is dropped. A blank may only end a part:
   `"A .TXT"` is A.TXT, `"A B"` is `Bad file name`. So are control characters, `+ , / : ; = [ ] \`, and a second
@@ -208,6 +210,8 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
   padded nothing on zerobas and 5 spaces on the VG-8020, which counts `TAB`
   from column 0 here exactly as it counts the `,` zones. Found while fixing
   `TAB` in [`LPRINT`](LPRINT.md); `TAB` and `,` now share one routine.
+- **A cartridge's own device was never asked** (fixed 2026-12-24, D-CARTSCAN):
+  `OPEN "NAME:"` was `Bad file name` whatever cartridge was in the machine.
 - **Without a disk, `OPEN "NUL:"` went to the cassette** (fixed 2026-10-29,
   D-NODEV). The VG-8020 with no disk answers `Bad file name` for any name with a
   `:` in it that is not a device it knows (`"NUL:"`, `"AB:"`, `":X"`,

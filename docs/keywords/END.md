@@ -122,15 +122,13 @@ and predicts the WHOLE screen -- every prompt (so a hang cannot pass as "does no
 | rule | cases | reference | zerobas |
 |---|---|---|---|
 | **R-END-STOP** END stops the program where it stands, with no message, and the prompt returns; in direct mode it does nothing. CONT after END goes on with the statement after it -- mid-line if one follows -- and a GOSUB still pending is KEPT (its RETURN works). | 6 | ✓ | ✓ |
-| **R-END-CLOSE** END closes every open file (a `PRINT #1` after it is `File not OPEN`) and finishes an error handler (a typed RESUME is then `RESUME without error`). | 2 | ✓ | ✗ 1: KST FY 2 |
+| **R-END-CLOSE** END closes every open file (a `PRINT #1` after it is `File not OPEN`) and finishes an error handler (a typed RESUME is then `RESUME without error`). | 2 | ✓ | ✓ |
 
 <!-- RULES END -->
 
 ## Differences from the reference
 
-- **END leaves files open** (rule R-END-CLOSE, case KST FY 2; [D-ENDCLOSE](../../todo/open/D-ENDCLOSE.md)):
-  both references close them (a disk file and `CRT:`); on zerobas a `PRINT #1` after
-  END still prints, or goes into the still-open disk file.
+None is known.
 
 The rung not yet proven is **RAM usage**.
 
@@ -141,9 +139,13 @@ The rung not yet proven is **RAM usage**.
 ## Open (not measured)
 
 - [A] What the probe cannot reach yet: CTRL+STOP (a held key), STOP ON / OFF (the traps region), `RUN "name"`
-  (the files region), a DISK file left open at END (D-ENDCLOSE: the VG-8020 closes a `CRT:` file).
+  (the files region).
 
 ## What we found, and how
+
+- **`END` left the files open** (fixed 2026-12-24, D-ENDCLOSE). Both references
+  close them; a program that ends by running off its last line leaves them open
+  there too ([`devcart_probe.out`](../../evidence/devcart_probe.out)).
 
 - **`END 1` ended the program silently** (fixed 2026-10-24, D-BAREEXTRA, found
   2026-09-27, [t6enum_b5.out](../../evidence/t6enum_b5.out)). The VG-8020

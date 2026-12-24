@@ -1,4 +1,4 @@
-- [ ] **D-CARTSCAN — A cartridge that starts at $8000 never starts, and SLTATR stays empty**
+- [x] **D-CARTSCAN — A cartridge that starts at $8000 never starts, and SLTATR stays empty**
       🎚️ TIER 1 — a program that does not start.
       🤖 **AUTONOMOUS** — measured on both references with our own test cartridges; the code is in C-BIOS.
       Measured 2026-12-23, VG-8020 and CF-3300 alike, a header `AB` at $4000 or $8000:
@@ -16,4 +16,6 @@
         gone. SLTATR is as on both references in 9 of 10 cartridges; the tenth is TEXT at $4000, where ours does as the CF-3300. `CALL` asks each
         ROM with a STATEMENT word. Gate: `init` and `call` in `make basicrom-acceptance`. The small BASIC won 152 bytes (189 free).
         On the collection 6 of the 18 disks that ended differently now do as MS-BASIC, both MemMan disks among them.
-      ➡️ **LEFT**: `OPEN "name:"` to a cartridge with a DEVICE word.
+      ✅ **2026-12-24, built: `OPEN "name:"`** (basic/extdev.asm). A cartridge with a DEVICE word is asked for the name and then called for every
+        statement on the file as on both references: 68 statements, `evidence/devcart_probe.py`, gate `make devcart-acceptance`. Known
+        differences: `FPOS` (D-FPOS), and `KILL` / `FILES` on such a name say Bad file name where the CF-3300 says Bad drive name.

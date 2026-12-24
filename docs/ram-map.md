@@ -48,7 +48,7 @@ second one is the question a per-component map cannot answer.
 | `$ED95` | 512 B | `basic` | `FAT_DBUF/FSECTOR_BUF` | DISK-ONLY: file data / read sector buffer ($ED95..$EF94; the CF-3300's) |  |
 | `$ED95` | 512 B | `disk` | `BD_DAY/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF` | DISK-ONLY: file data / read sector buffer ($ED95..$EF94; the CF-3300's) |  |
 | `$ED96` | 1 B | `disk` | `BD_MON` | the month (1 B) -- MUST follow BD_DAY: | `basic` FAT_DBUF/FSECTOR_BUF |
-| `$EF9B` |  | `basic` | `DISK_FCB/DISK_FCB_DRV` | +0: drive code (0=default,1=A,2=B); read only by the FCB header stamp |  |
+| `$EF9B` |  | `basic` | `DISK_FCB/DISK_FCB_DRV` | +0: drive code (0=default,1=A,2=B), or a cartridge's device; read only by the FCB header stamp |  |
 | `$EF9B` | 1 B | `disk` | `DK_FCB_DRV` | DISK_FCB+0 (basic/sysvars.inc DISK_FCB_DRV) (1 B) |  |
 | `$EF9C` | 11 B | `basic` | `DISK_FCB_NAME` | DISK-ONLY: +1..+11: 8.3 name field (11 bytes) |  |
 | `$EF9C` | 11 B | `disk` | `DISK_FCB_NAME` | DISK-ONLY: +1..+11: 8.3 name field (11 bytes) |  |

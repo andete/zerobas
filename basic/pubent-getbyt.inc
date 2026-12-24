@@ -13,6 +13,9 @@ ms_close_a:
                 push    hl
                 call    ms_blkptr
                 pop     de
+                call    blk_ext
+                ld      a,2
+                jp      c,ext_call
                 ld      bc,msc0_back
                 push    bc
                 push    de

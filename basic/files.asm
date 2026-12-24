@@ -137,11 +137,12 @@ sth_call:
 ; channel helpers -- and ms_open, the disk file's open on the hook cells, which only
 ; main's page 0 can call.
 ; --- new_prog: clear the stored program (NEW) --------------------------------
-; Empty program = a $0000 link word at the text base. Clobbers A, HL.
-; NEW and LOAD each call H.STKE once; the cold boot's early reset enters at
+; Empty program = a $0000 link word at the text base. Clobbers everything.
+; Every open file is closed first, but not file 0, from which LOAD reads. NEW and LOAD each call H.STKE once; the cold boot's early reset enters at
 ; new_prog_quiet, its H.STKE comes after the banner.
 ; Evidence: tools/pin_plan.py.
 new_prog:
+                call    fch_close_all
                 call    hstke
                 call    hrunc               ; NEW (and LOAD's ASCII path)
 new_prog_quiet:
@@ -223,9 +224,8 @@ store_line:
                 xor     a
                 ld      (CONTVALID),a       ; and invalidates CONT
                 pop     af
-                or      a
-                ret     z                   ; ok (tenant already relinked +
-                                            ; vars_reset)
+                or      a                   ; ok (tenant already relinked + vars_reset):
+                jp      z,fch_close_all     ; the variables are gone and the files closed
                 jp      out_of_memory
 basicint_play:                              ; the pinned $73E5's target (header:
                 call    pl_args             ; basic/missing.asm)
@@ -629,11 +629,6 @@ ev_dskf_body:
     ENDIF
 ms_ptrfil0:                                 ; $6C1C
                 jp      ms_clsall
-dskf_hook:
-                call    H_DSKF              ; a disk ROM leaves past our `call`; unclaimed (RETs) it returns:
-                jp      gb_illegal          ; no disk ROM -> Illegal function call
-                ; (The range rule -- 5 for a value that is not a byte, 62 for a byte that is no drive -- lives
-                ; with the body, disk/kernel-rdblk.asm hk_dskf.)
 
 ; fch_mode_class -- the shared channel-mode classifier. A = FCH_MODES[E]; raises
 ; ERR 59 "file not open" if that is 0; CF set if E is a disk file channel
@@ -720,6 +715,9 @@ ms_fname_save:
                 push    bc
 ms_fname:
                 push    hl                  ; slot 2
+                ld      a,(DISK_FCB_DRV)
+                cp      EXT_DRV
+                jr      nc,msf_back         ; a cartridge's device is no matter for the disk ROM
                 ld      hl,msf_back
                 push    hl                  ; slot 1: a drive prefix returns here
                 ld      hl,STRSCR+1
@@ -787,12 +785,6 @@ dcmp_miss:
                 ld      a,1
                 or      a                   ; NZ
                 ret
-
-; dev_lpt (basic/field.asm) / dev_crt / dev_grp stay in main page 1: the sub ROM's fs_open hands their addresses to
-; dev_cmp through p0cb, and dev_cmp reads (DE) with main's page 0 mapped.
-
-dev_crt:        db      "CRT:",0
-dev_grp:        db      "GRP:",0
 
 ; --- fname_expr: a filename ARGUMENT is a string EXPRESSION ------------------
 ; Evidence: docs/spec-basic-fnexpr.md; the non-string face docs/spec-basic-fnexpr2.md §3.
@@ -908,7 +900,8 @@ input_common:
                 ; SAVSTK and reads no HL.
                 ; Evidence: evidence/chdir_run.out.
                 cp      4
-                jp      z,sid_badmode
+                call    z,rnd_ext           ; 61, or A = 0
+                jr      z,inp_setsrc
                 dec     a                   ; a channel must be open for INPUT (1);
                 jp      nz,err_badfnum_raise ; A = 0 still means "disk" to arl_set_src
 inp_setsrc:                                 ; (both arms arrive with the cursor pushed)
@@ -939,6 +932,7 @@ inp_got:
                 call    tgt_store_str       ; scalar key OR element address
                 pop     hl
 inp_tail:                                   ; the numeric item rejoins here
+                call    ext_back
                 ; `INPUT #n` takes a LIST of targets (`INPUT#1,A$,B$`).
                 ; Evidence: docs/spec-basic-lvsites.md, row f.mixctl. inp_readvar opens by
                 ; requiring the separator, so the tail tests for a comma and re-enters at the top,
@@ -1404,6 +1398,9 @@ fdcc_disk:
                 ld      (PTRFIL),hl
                 ld      bc,fdcc_clear
                 push    bc
+                call    blk_ext
+                ld      a,2
+                jp      c,ext_call          ; the cartridge closes it
                 push    hl
                 push    hl
                 call    H_NTFL

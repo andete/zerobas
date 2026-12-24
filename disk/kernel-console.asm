@@ -112,8 +112,7 @@ filo_mode:
                 push    hl
                 call    ms_rlen             ; GP_RECLEN := the record length
                 pop     hl
-                ld      de,9
-                add     hl,de
+                call    mfl_rec             ; HL = the block's record
                 ld      (FLD_CUROFF),hl     ; the record: where the first field starts
                 ld      de,(GP_RECLEN)
                 add     hl,de

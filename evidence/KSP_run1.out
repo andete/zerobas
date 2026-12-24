@@ -791,7 +791,7 @@
     "RUN",
     "<prompt>",
     "PRINT #1,\"[X]\"",
-    "[X]",
+    "File not OPEN",
     "<prompt>"
    ],
    [

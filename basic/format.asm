@@ -38,13 +38,8 @@ exn_slot:                                   ; each ROM with a STATEMENT word, in
                 bit     5,(hl)
                 jr      z,exn_next
                 push    hl                  ; [entry] [text]
-                call    slt_slot
-                ld      l,4                 ; the header's STATEMENT word
-                call    search_roms_read    ; DE = the word; A is kept
-                push    de
-                pop     ix
-                push    af
-                pop     iy                  ; IYh = the slot
+                ld      a,4                 ; the header's STATEMENT word
+                call    slt_word
                 pop     de
                 pop     hl
                 push    hl

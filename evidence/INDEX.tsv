@@ -166,7 +166,7 @@ evidence/AE_claimuse_cf.out	fe6b8326b81d				unknown
 evidence/AE_claimuse_hbd.out	fe6b8326b81d				unknown	
 evidence/AE_claimuse_zb.out	fe6b8326b81d				unknown	
 evidence/AE_claimuse_zb2.out	fe6b8326b81d				unknown	
-evidence/AE_closeall.out	ca9ac3f265be	closeall_probe.py			inferred	cite:todo/open/D-LOADCLOSE.md
+evidence/AE_closeall.out	ca9ac3f265be	closeall_probe.py			inferred	cite:todo/done/D-LOADCLOSE.md
 evidence/AE_closedir.out	fb5b9e841408	evidence/closedir_probe.py	> evidence/AE_closedir.out	National_CF-3300	stated	file
 evidence/AE_clsall.out	aeb64a4c0a75	scratchpad/clsall_probe.py			stated	file
 evidence/AE_cnvchr_live.out	922574771051				unknown	
@@ -306,7 +306,7 @@ evidence/AE_edr_scen_stock.out	137dccf584fa	edr_scen.py			inferred	cite:todo/don
 evidence/AE_edr_var1.out	1217c559e5bf				unknown	
 evidence/AE_edr_var2.out	1217c559e5bf				unknown	
 evidence/AE_ejecthold.out	4c67ac0c6402	evidence/ejecthold_probe.py		National_CF-3300	stated	file
-evidence/AE_endclose1.out	ea2f89bd83ca	probes/disk/disk_probe_endclose.py			inferred	cite:todo/open/D-ENDCLOSE.md
+evidence/AE_endclose1.out	ea2f89bd83ca	probes/disk/disk_probe_endclose.py			inferred	cite:todo/done/D-ENDCLOSE.md
 evidence/AE_errp_both.out	4a6bb090e40f				unknown	
 evidence/AE_errpe_ref.out	5e62a3340703	xchanload.py			stated	file
 evidence/AE_errphl.out	e1ad28dd6a43				unknown	
@@ -2613,8 +2613,8 @@ evidence/copyab_probe.py	ef4c28522804				n/a
 evidence/copyall_cmp.out	e866d632a4a1	copyall_cmp.py			inferred	cite:docs/TODO-done.md
 evidence/copyall_zb.out	e866d632a4a1				unknown	
 evidence/copydev_probe.py	1708e515147b				n/a	
-evidence/copydrive_probe.out		evidence/copydrive_probe.py			stated	file
-evidence/copydrive_probe.py					n/a	
+evidence/copydrive_probe.out	87bf68ca0f25	evidence/copydrive_probe.py			stated	file
+evidence/copydrive_probe.py	87bf68ca0f25				n/a	
 evidence/copymulti_probe.py	1ecac26f86c2				n/a	
 evidence/copymulti_run1.out	1ecac26f86c2				unknown	
 evidence/copymulti_run2.out	1ecac26f86c2				unknown	
@@ -2801,6 +2801,8 @@ evidence/demonia_trace6.out	e0071c284aaa				unknown
 evidence/demonia_trace7.out	e0071c284aaa				unknown	
 evidence/devbare_knives.py	c3ea8b8f32ce				n/a	
 evidence/devbare_probe.py	c3ea8b8f32ce				n/a	
+evidence/devcart_probe.out		evidence/devcart_probe.py			stated	file
+evidence/devcart_probe.py					n/a	
 evidence/devprn_run.py	c1ff590b9fcb				n/a	
 evidence/dget_probe.py	57b4558a624a				n/a	
 evidence/dget_run.out	57b4558a624a				unknown	

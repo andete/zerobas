@@ -25,7 +25,10 @@ mso_mode:
                 ld      c,a
                 ld      a,b                 ; A = the file number, C = the mode
                 push    bc
-                call    H_NOFO              ; a random file's LEN=, HL past it
+                ld      a,(DISK_FCB_DRV)
+                cp      EXT_DRV
+                ld      a,b
+                call    c,H_NOFO            ; a random file's LEN=, HL past it
                 ei                          ; a CALLF returns DI
                 call    mxf_require_end     ; anything after it: Syntax error, nothing opened
                 pop     bc
@@ -39,6 +42,9 @@ ms_nulo:
 msn_go:                                     ; the text on the stack, FILNAM set
                 ld      a,d
                 call    ms_blk              ; HL = the file's block
+                ld      a,(DISK_FCB_DRV)
+                cp      EXT_DRV
+                jp      nc,ext_open
                 pop     bc                  ; the text
                 ld      ix,mso_back
                 push    ix                  ; NULO comes back here

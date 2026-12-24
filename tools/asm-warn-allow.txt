@@ -119,7 +119,7 @@ main basic/field.asm unused basicint_73e5
 main basic/field.asm unused binl_run
 main basic/field.asm unused basicint_taprd
 main basic/field.asm unused basicint_tapst
-main basic/field.asm unused dev_lpt
+main basic/program.asm unused dev_lpt
 main basic/field.asm unused gp_raise
 main basic/field.asm unused ms_crdo
 main basic/field.asm unused ms_crdonz
@@ -127,8 +127,8 @@ main basic/files.asm unused basicint_6cf3
 main basic/files.asm unused basicint_6f1d
 main basic/files.asm unused dev_cas
 main basic/files.asm unused dev_cmp
-main basic/files.asm unused dev_crt
-main basic/files.asm unused dev_grp
+main basic/program.asm unused dev_crt
+main basic/program.asm unused dev_grp
 main basic/files.asm unused inp_got
 main basic/files.asm unused ms_bakuback
 main basic/files.asm unused ms_filidx

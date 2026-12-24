@@ -143,7 +143,7 @@ The rungs not yet proven are **RAM usage** and **every error**.
 ## Open (not measured)
 
 - [A] What the probe cannot reach yet: CTRL+STOP (a held key), STOP ON / OFF (the traps region), `RUN "name"`
-  (the files region), a DISK file left open at END (D-ENDCLOSE: the VG-8020 closes a `CRT:` file).
+  (the files region).
 
 ## What we found, and how
 

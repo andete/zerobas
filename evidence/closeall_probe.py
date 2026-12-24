@@ -19,7 +19,7 @@ sys.path[:0] = [os.path.join(REPO, "probes", "lib")]
 import omsx_preflight  # noqa: E402
 import probe_tmp  # noqa: E402
 
-machines = sys.argv[1:] or ["National_CF-3300", "C-BIOS_MSX1_EU_REPACK_DISK"]
+machines = sys.argv[1:] or ["National_CF-3300", "zerobas_MSX1_EU_DISK"]
 VERBS = [("SAVE", 'SAVE "P.BAS"'), ("SAVE,A", 'SAVE "A.BAS",A'), ("LOAD", 'LOAD "P.BAS"'),
          ("LOAD ascii", 'LOAD "A.BAS"'), ("MERGE", 'MERGE "A.BAS"'), ("BSAVE", 'BSAVE "B.BIN",&HC100,&HC10F'),
          ("BLOAD", 'BLOAD "B.BIN"'), ("RUN", "RUN")]

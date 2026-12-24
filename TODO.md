@@ -6,9 +6,9 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (158)
+## Open (156)
 
-### TIER 1 (14)
+### TIER 1 (13)
 
 - [ ] **D-BD2FRAGILE — Boulder Dash II is fragile to low-region changes that preserve every value** -> [D-BD2FRAGILE](todo/open/D-BD2FRAGILE.md) <!-- item:open/D-BD2FRAGILE -->
 - [ ] **D-PROGLADDER — The program ladder: whole 1980s-style BASIC programs as integration tests** -> [D-PROGLADDER](todo/open/D-PROGLADDER.md) <!-- item:open/D-PROGLADDER -->
@@ -23,7 +23,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-MSX1ON2 — The MSX1 BIOS calls on the MSX2 / MSX2+ references: same cases, not assumed same answers** -> [D-MSX1ON2](todo/open/D-MSX1ON2.md) <!-- item:open/D-MSX1ON2 -->
 - [ ] **D-TRSPEC — Elephant / goldfish spec pages for the MSX turbo R BIOS calls** -> [D-TRSPEC](todo/open/D-TRSPEC.md) <!-- item:open/D-TRSPEC -->
 - [ ] **D-KWSPEC — Elephant / goldfish spec pages for the BASIC keywords** -> [D-KWSPEC](todo/open/D-KWSPEC.md) <!-- item:open/D-KWSPEC -->
-- [ ] **D-CARTSCAN — A cartridge that starts at $8000 never starts, and SLTATR stays empty** -> [D-CARTSCAN](todo/open/D-CARTSCAN.md) <!-- item:open/D-CARTSCAN -->
 
 ### TIER 2 (6)
 
@@ -58,8 +57,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **There is no single RAM map, and that makes every RAM question expensive** -> [X-THERE-IS-NO-SINGLE-RAM-MAP](todo/open/X-THERE-IS-NO-SINGLE-RAM-MAP.md) <!-- item:open/X-THERE-IS-NO-SINGLE-RAM-MAP -->
 - [ ] **Tokenised LOAD costs more per byte than the reference, and that is not the interpretation gap** -> [X-TOKENISED-LOAD-IS-5-8-THE](todo/open/X-TOKENISED-LOAD-IS-5-8-THE.md) <!-- item:open/X-TOKENISED-LOAD-IS-5-8-THE -->
 
-### TIER 6 (75)
+### TIER 6 (74)
 
+- [ ] **D-FPOS — `FPOS` is not a word here: `PRINT FPOS(1)` reads an array** -> [D-FPOS](todo/open/D-FPOS.md) <!-- item:open/D-FPOS -->
 - [ ] **D-MSX2INITROW — a cartridge's INIT finds the cursor on row 2 on our MSX2 and MSX2+, row 1 on the real ones** -> [D-MSX2INITROW](todo/open/D-MSX2INITROW.md) <!-- item:open/D-MSX2INITROW -->
 - [ ] **D-Z80FLOWADDR — `make z80flow-report` stops: its hand-written addresses are old** -> [D-Z80FLOWADDR](todo/open/D-Z80FLOWADDR.md) <!-- item:open/D-Z80FLOWADDR -->
 - [ ] **D-CLEARTOP — After `CLEAR n,address` the VG-8020 has one more byte of string space, until a collection** -> [D-CLEARTOP](todo/open/D-CLEARTOP.md) <!-- item:open/D-CLEARTOP -->
@@ -81,13 +81,11 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-DISKFNTYPE — Without Disk BASIC, MKI$ / CVI and kin give error 13 here and 5 on the VG-8020** -> [D-DISKFNTYPE](todo/open/D-DISKFNTYPE.md) <!-- item:open/D-DISKFNTYPE -->
 - [ ] **D-DPBMOVE — With a foreign claim N > 0 the CF-3300's drive-A DPB sits at $F195 - N; zerobas's stays** -> [D-DPBMOVE](todo/open/D-DPBMOVE.md) <!-- item:open/D-DPBMOVE -->
 - [ ] **D-F371VEC — Vectors $F371 / $F374 read $C9 on zerobas; the CF-3300 holds JP $F327 / JP $F32C** -> [D-F371VEC](todo/open/D-F371VEC.md) <!-- item:open/D-F371VEC -->
-- [ ] **D-LOADCLOSE — A successful LOAD or MERGE closes every open file on the CF-3300; zerobas keeps them** -> [D-LOADCLOSE](todo/open/D-LOADCLOSE.md) <!-- item:open/D-LOADCLOSE -->
 - [ ] **D-NOMEDIAID — A FAT without an MSX media ID: zerobas reads it through the BPB, the CF-3300 does not** -> [D-NOMEDIAID](todo/open/D-NOMEDIAID.md) <!-- item:open/D-NOMEDIAID -->
 - [ ] **D-ABSINTEDGE — `ABS(-32768%)` is a single on the VG-8020 and a double here** -> [D-ABSINTEDGE](todo/open/D-ABSINTEDGE.md) <!-- item:open/D-ABSINTEDGE -->
 - [ ] **D-INTNEGTYPE — INT of a negative non-whole single or double changes type on the VG-8020, not here** -> [D-INTNEGTYPE](todo/open/D-INTNEGTYPE.md) <!-- item:open/D-INTNEGTYPE -->
 - [ ] **D-VALPCT — VAL("-32768%") is Overflow here and -32768 on the VG-8020** -> [D-VALPCT](todo/open/D-VALPCT.md) <!-- item:open/D-VALPCT -->
 - [ ] **D-AMPGAP — A gap after `&` or a TAB / LF before it: the VG-8020 skips it, zerobas errors** -> [D-AMPGAP](todo/open/D-AMPGAP.md) <!-- item:open/D-AMPGAP -->
-- [ ] **D-ENDCLOSE — END closes open files on the VG-8020; zerobas leaves them open** -> [D-ENDCLOSE](todo/open/D-ENDCLOSE.md) <!-- item:open/D-ENDCLOSE -->
 - [ ] **D-VALEXP — VAL's exponent at its 8-bit edges: VG-8020 wraps past 255 digits, zerobas overflows** -> [D-VALEXP](todo/open/D-VALEXP.md) <!-- item:open/D-VALEXP -->
 - [ ] **D-VCBLAYOUT — PLAY's voice-block bytes: zerobas's own layout, not the reference's** -> [D-VCBLAYOUT](todo/open/D-VCBLAYOUT.md) <!-- item:open/D-VCBLAYOUT -->
 - [ ] **D-INITIORACE — A frame interrupt pending at INITIO's entry plays a stale queued note on references** -> [D-INITIORACE](todo/open/D-INITIORACE.md) <!-- item:open/D-INITIORACE -->
@@ -196,8 +194,11 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (289)
+## Done (292)
 
+- [x] **D-LOADCLOSE — A successful LOAD or MERGE closes every open file on the CF-3300; zerobas keeps them** -> [D-LOADCLOSE](todo/done/D-LOADCLOSE.md) <!-- item:done/D-LOADCLOSE -->
+- [x] **D-ENDCLOSE — END closes open files on the VG-8020; zerobas leaves them open** -> [D-ENDCLOSE](todo/done/D-ENDCLOSE.md) <!-- item:done/D-ENDCLOSE -->
+- [x] **D-CARTSCAN — A cartridge that starts at $8000 never starts, and SLTATR stays empty** -> [D-CARTSCAN](todo/done/D-CARTSCAN.md) <!-- item:done/D-CARTSCAN -->
 - [x] **D-COPYDRIVE — `COPY "A.TXT" TO "B:"`, a drive without a name, is Bad file name with our disk ROM** -> [D-COPYDRIVE](todo/done/D-COPYDRIVE.md) <!-- item:done/D-COPYDRIVE -->
 - [x] **D-SETPAGNAMBAS — SETPAG in SCREEN 5-8 leaves bit 15 of NAMBAS out of VDP register 2** -> [D-SETPAGNAMBAS](todo/done/D-SETPAGNAMBAS.md) <!-- item:done/D-SETPAGNAMBAS -->
 - [x] **D-CHGMOD4PAGE — CHGMOD 4 leaves DPPAGE as it was; the MSX2 machines set it to 0** -> [D-CHGMOD4PAGE](todo/done/D-CHGMOD4PAGE.md) <!-- item:done/D-CHGMOD4PAGE -->

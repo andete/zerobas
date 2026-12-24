@@ -27,10 +27,14 @@
 ; name to pdf_badname (ERR 56): RAISED resident; in the BLOAD tenant filed in
 ; BL_STAT, returning to the caller (see above). Clobbers A, B, C, DE, HL.
 parse_disk_fcb:
-                call    pdf_drive
+                call    ext_name            ; CF: a cartridge's device (basic/extdev.asm)
+                call    nc,pdf_drive
 pdf_name:
                 call    build_83_name       ; HL advanced to the closing quote
                 ret     nc
+                ld      a,(DISK_FCB_DRV)
+                cp      EXT_DRV
+                ret     nc                  ; a device needs no file name
                 ; A malformed name is `Bad file name` (ERR 56), raised, not
                 ; load_error's print-and-return: a return from here would land in
                 ; the caller, which would go on with a half-built pattern.

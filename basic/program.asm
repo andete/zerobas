@@ -218,8 +218,8 @@ ic_yes:
 
 ; run_reset: what RUN does before the first line, and before RUN <lineno> looks for its line.
 run_reset:
-                ; RUN closes every open file first (measured on the CF-3300). NEW and END do not
-                ; close, which is why this sits here and not in clear_vars.
+                ; RUN closes every open file first, as CLEAR, NEW, LOAD, DELETE, END and a typed line do;
+                ; RENUM does not (evidence/devcart_probe.py).
                 call    fch_close_all
                 call    hstke               ; RUN, once
                 call    hrunc               ; RUN, once
@@ -1443,7 +1443,25 @@ ms_bload_end:
                 call    ms_close_a
                 ld      hl,(SAVENT)
                 jp      lho_run
+    ENDIF
 
+dskf_hook:
+                call    H_DSKF              ; a disk ROM leaves past our `call`; unclaimed (RETs) it returns:
+                jp      gb_illegal          ; no disk ROM -> Illegal function call
+                ; (The range rule -- 5 for a value that is not a byte, 62 for a byte that is no drive -- lives
+                ; with the body, disk/kernel-rdblk.asm hk_dskf.)
+
+fat_io_eof:                                 ; EOF of a disk file (basic/mschan-in.inc)
+                ld      a,4
+                jp      din_call
+; dev_lpt / dev_crt / dev_grp stay in main page 1: the sub ROM's fs_open hands their addresses to
+; dev_cmp through p0cb, and dev_cmp reads (DE) with main's page 0 mapped.
+
+dev_lpt:        db      "LPT:",0
+dev_crt:        db      "CRT:",0
+dev_grp:        db      "GRP:",0
+
+    IF BASICINT_PINS
 ; MS-BASIC's two boot locations an MSX1 disk ROM's H.RUNC handler uses (docs/archive/disk/disk-basic-hooks.md):
 ; the word at $7D2F, the start-up screen's routine (STARTUP_SCREEN, basic/sysvars.inc), and $7D31, the version line.
                 ds      $7D2F - $, $00

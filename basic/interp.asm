@@ -576,6 +576,7 @@ ex_end:
                 ; inside the handler after a Break.
                 xor     a
                 ld      (ONEFLG),a
+                call    fch_close_all       ; END closes the files; running off the program's end does not
                 jp      end_line_end        ; ENDFLAG := 1; the run stops
 ex_rem:
                 ret                         ; rest of line is a comment -> done

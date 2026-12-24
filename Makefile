@@ -83,7 +83,7 @@ DEPS  := basic/interp.asm basic/initext.asm basic/title.asm basic/repl.asm \
          basic/vars.asm basic/strvar.asm basic/str-engine.asm basic/strmake.asm basic/expr.asm basic/poke.asm basic/catalias.asm basic/vdpio.asm \
          basic/clear.asm basic/usr.asm basic/time.asm basic/print.asm basic/screen.asm basic/list.asm \
          basic/fat.asm basic/bload.asm basic/cload.asm basic/save.asm basic/files.asm \
-         basic/field.asm basic/format.asm basic/printusing.asm basic/program.asm basic/float.asm \
+         basic/field.asm basic/format.asm basic/extdev.asm basic/printusing.asm basic/program.asm basic/float.asm \
          basic/float-arith.asm basic/dacmath.asm basic/biosfnk.asm basic/subromcall.asm basic/edscreen.asm basic/input.asm \
          basic/arrays.asm basic/sound.asm basic/soundstmt.asm basic/play.asm basic/graphics.asm basic/traps.asm \
          basic/missing.asm basic/trapstmt.asm basic/varfind.asm basic/varwalk.inc \
@@ -2681,7 +2681,7 @@ bufinctl-acceptance: machines
 cartclaim-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_cartclaim.py
 
-# --- endclose-acceptance: END closes open files on both references, disk and CRT: (D-ENDCLOSE pinned) ---
+# --- endclose-acceptance: END closes open files, disk and CRT: ---
 endclose-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/disk/disk_probe_endclose.py
 
@@ -2791,6 +2791,11 @@ keyshift-acceptance: machines
 # to the published header format -- never a third-party image (Joost, 2026-10-12).
 basicrom-acceptance: machines
 	python3 -u probes/basic/basic_probe_basicrom.py
+
+# --- devcart-acceptance: a cartridge's DEVICE handler is called as the VG-8020 and the CF-3300 call it, and the
+# statements that close open files close them (a cartridge's file shows it) ---
+devcart-acceptance: machines
+	python3 -u evidence/devcart_probe.py
 
 # --- officialcell-acceptance: jobs kept in the OFFICIAL work-area cell (D-OFFICIAL)
 # Joost's rule (2026-10-13): an invented RAM cell gives way to the official one

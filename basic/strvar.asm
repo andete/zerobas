@@ -206,6 +206,9 @@ sid_fnum:
                 cp      4
                 ld      a,55                ; input past end (modes 2/3/5/6 alike)
                 jr      nz,sid_raise
+                call    fch_select_e
+                call    rnd_ext             ; 61, or a cartridge's file
+                jr      sid_ok
 sid_badmode:                                ; EOF() raises here too
                 ld      a,61                ; bad file mode (RANDOM)
 sid_raise:

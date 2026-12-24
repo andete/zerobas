@@ -20,9 +20,6 @@
 ;   4, 6, 8  EOF, LOF, LOC: H.EOF / H.LOF / H.LOC with HL = the block. The handler drops its return word and
 ;         returns to the next: DAC = the value (EOF -1 or 0, VALTYP 2; LOF and LOC doubles, VALTYP 8).
 ; Evidence: docs/archive/disk/disk-basic-hooks.md, "How a channel handler returns"; evidence/AE_bakuexit_ref.out.
-fat_io_eof:
-                ld      a,4
-                jr      din_call
 fat_io_seqbyte:
                 xor     a                   ; op 0: the next byte
 din_call:
@@ -31,6 +28,9 @@ din_call:
                 ld      a,(FCH_ACTIVE)
                 call    ms_blk              ; HL = the file's block
                 pop     af
+                ld      b,a
+                call    blk_ext
+                jp      c,ext_in
                 cp      4
                 jr      nc,din_len
                 push    af                  ; [the op]

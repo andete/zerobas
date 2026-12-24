@@ -167,6 +167,9 @@ The one rung not yet proven is **RAM usage**.
 
 ## What we found, and how
 
+- **`DELETE` left open files open** (fixed 2026-12-24). On both references it
+  closes them, as a typed line does; `RENUM` leaves them open
+  ([`devcart_probe.out`](../../evidence/devcart_probe.out)).
 - **`DELETE` used to be a `Syntax error`.** It was given its token on
   2026-08-01 (D-KWGAP4) and its statement on 2026-08-02 (D-DELETE).
 - **The two ends of a range are not symmetric** (D-DELETE). Measured on both

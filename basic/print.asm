@@ -85,7 +85,8 @@ ex_print:
                 ; INPUT is 52, to a RANDOM one 61.
                 ; Evidence: evidence/chdir_run.out.
                 cp      4
-                jp      z,sid_badmode       ; RANDOM: 61 (Bad file mode)
+                call    z,rnd_ext           ; RANDOM: 61 (Bad file mode), or A = 0
+                jr      z,exp_dev_set
                 sub     DOUT_MODE           ; must be open FOR OUTPUT / APPEND
                 jp      nz,err_badfnum_raise ; INPUT: 52 (Bad file number)
                 jr      exp_dev_set         ; A = 0 = the disk sink
@@ -404,6 +405,9 @@ pch_lpt:
                                             ; and suppress the flush
                 ld      (LPTPOS),a
                 jr      pch_done
+pch_ext:
+                call    ext_call            ; the byte in C
+                jp      pch_done
 pch_lpt_home:
                 xor     a
                 ld      (LPTPOS),a
@@ -417,6 +421,9 @@ pch_disk:
                 ld      e,c                 ; the byte (ms_blk returns the mode in A)
                 ld      a,(FCH_ACTIVE)
                 call    ms_blk              ; HL = the file's block
+                ld      a,6
+                call    blk_ext
+                jr      c,pch_ext
                 ld      a,e
                 push    ix
                 call    pch_filo
@@ -532,9 +539,25 @@ sink_col:
                 sub     4                   ; PRDEV 4 = GRP: -> A = 0 = the column
                 ret     z
                 add     a,3                 ; back to PRDEV - 1
-                jr      nz,pcz_screen       ; a FILE/CRT/tape channel keeps CSRX
+                jr      nz,pcz_file
                 ld      a,(LPTPOS)          ; already 0-based
                 ret
+pcz_file:                                   ; a CRT / tape / disk channel keeps CSRX; a cartridge's file has its own column
+                inc     a
+                jr      nz,pcz_screen
+                push    hl
+                call    act_ext
+                push    af
+                ld      a,l
+                add     a,8
+                ld      l,a
+                jr      nc,pcz_nc
+                inc     h
+pcz_nc:
+                pop     af
+                ld      a,(hl)
+                pop     hl
+                ret     c
 pcz_screen:
                 ld      a,(CSRX)
                 dec     a                   ; 0-based column

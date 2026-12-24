@@ -172,7 +172,7 @@ ndd_lp:
                 ld      a,(hl)
                 inc     hl
                 cp      ':'
-                jp      z,pdf_badname       ; raises: the pushed HL is discarded with it
+                jr      z,ndd_dev
                 cp      '"'                 ; the staged copy's terminator
                 jr      z,ndd_tape
                 or      a
@@ -180,6 +180,10 @@ ndd_lp:
 ndd_tape:
                 pop     hl                  ; Z already (the cassette): both arrivals set
                 ret                         ; it, and pop keeps F
+ndd_dev:                                    ; NZ: the disk arm, whose parse asks the cartridges
+                or      a
+                pop     hl
+                ret
 
 ; (The event-trap statements, basic/trapstmt.asm, are included in main page 1; the
 ; no-FN-call walk of var_find_typed and basic/varfind.asm are not low-region
@@ -534,6 +538,7 @@ __MEAS_LOW_END:
 ; build/write bulk is a sub-ROM tenant with its own write path, see basic/format.asm).
 ; It reuses fat.asm's resident layer, so it follows fat.asm + files.asm.
                 include "basic/format.asm"
+                include "basic/extdev.asm"
 
 ; Stored numbered-line program: storage, NEW, RUN (defines `dispatch_line`).
                 include "basic/program.asm"

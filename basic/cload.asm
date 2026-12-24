@@ -329,8 +329,6 @@ cig_eof:
 ; CF-out contract for the ASCII path (docs/spec-basic-runtail.md §3.2): CF clear = loaded, CF set = failed
 ; and reported; the callers that run the program refuse on CF.
 disk_prog_load:
-                call    diskslot_test
-                jr      z,dpl_err           ; no disk ROM
                 call    ms_load_open        ; NULO; its errors (53, 56, ...) raise there
                 jr      z,ascii_load        ; not tokenised
                 ; A tokenised program: H.BINL loads it in place and ends the statement through a direct-mode
@@ -346,22 +344,6 @@ disk_prog_load:
                 pop     af
                 jp      raise_error
 
-; dpl_err -- the normal error path: an unexpected EOF mid-program, a wrong marker, an
-; Open after the file vanished, a missing disk slot, or any ascii_load failure. No Close
-; (the read side has no dirty state). `call` + `scf`, not `jp`: the CF-set half of the
-; CF-out contract; load_error's own carry belongs to its other callers.
-;
-; Also the exit for every tape content fault (the tape reader reaches it through p1cb,
-; docs/spec-basic-castail.md §3.2),
-; so `dpl_` is not disk-only. Tape BIOS failures go to dpl_dio.
-;
-; No not-found test here: it would read DISKOP_OP, which only fatprim_bounce writes, so
-; a broken tape would answer `File not found` from a stale cell. Both references say
-; `Device I/O error`.
-dpl_err:
-                call    load_error
-                scf
-                ret
 ; dpl_direct -- an ASCII program with a line that has no line number. Both references
 ; print `Direct statement in file` (57), with no line and no handler run, for LOAD and
 ; MERGE from tape and disk, and for a BSAVE binary LOADed as a program. The verb has
@@ -375,7 +357,7 @@ dpl_direct:
 ; error or Ctrl-STOP) raises 19, `Device I/O error`, as the VG-8020. Under ON ERROR a
 ; LOAD / CLOAD / RUN "CAS:" broken mid-search reads `19 in 20`. Motor off first. Content
 ; faults (unrecognised file id, CLOAD? of an ASCII file, a non-numbered line) and the
-; disk arms stay on dpl_err.
+; disk arms have their own errors.
 ; Evidence: probes/basic/basic_probe_casbrk.py.
 dpl_dio:
                 call    TAPIOF

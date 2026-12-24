@@ -170,6 +170,16 @@ ls_bload:
 ms_bload:
                 ld      de,$6EC9
                 jp      msb_go
+ext_name:                                   ; a cartridge has no device here: always a file's name
+                or      a
+                ret
+
+rnd_ext:
+                jp      sid_badmode
+
+pcz_file:
+                jp      pcz_screen
+
 nodisk_dev:                                 ; without a disk ROM there is no file to load
                 call    diskslot_test
                 ret     nz

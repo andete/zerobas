@@ -404,6 +404,18 @@ ms_mkstr:
 ; No FIELD layout is known here: the layout is the variable descriptor's, which is main's, so nothing is
 ; hand-mirrored in this ROM.
 
+; mfl_rec -- FIELD (disk/kernel-console.asm): HL = a block -> HL = its record.
+mfl_rec:
+                ld      de,4
+                add     hl,de
+                ld      a,(hl)
+                cp      9                   ; a drive is 0 to 8
+                ccf
+                jr      c,fc_if_cy          ; a device's file has no record: Illegal function call
+                ld      de,9 - 4
+                add     hl,de
+                ret
+
 ; ms_cvi / ms_cvs / ms_cvd -- H.CVI / H.CVS / H.CVD. Contract: disk/docs/hooks/H.CVI.md, H.CVS.md, H.CVD.md.
 ; As the NMS 1200's, $2F08 moves the bytes into DAC by VALTYP (an integer to DAC+2).
 ms_cvd:

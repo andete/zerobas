@@ -1,0 +1,8576 @@
+{
+"OPEN\"FOO:\"FOR OUTPUT AS#1:PRINT#1,\"AB\";:CLOSE#1": {
+"Philips_VG_8020": [
+"",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A02 HL=F277 DEVICE=02 PTRFIL=0000",
+"A=06 BC=F441 DE=0236 HL=F277 DEVICE=02 PTRFIL=F277: 02 ff ff 00 4a ff ff 00 00",
+"A=06 BC=F442 DE=0136 HL=F277 DEVICE=02 PTRFIL=F277: 02 ff ff 00 4a ff ff 00 00",
+"A=02 BC=0095 DE=0004 HL=F277 DEVICE=02 PTRFIL=F277: 02 ff ff 00 4a ff ff 00 00"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+2
+],
+0
+],
+[
+6,
+2,
+65,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+66,
+0,
+[
+2,
+74
+]
+],
+[
+2,
+2,
+0,
+0,
+[
+2,
+74
+]
+]
+]
+],
+"National_CF-3300": [
+"",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A02 HL=DD6E DEVICE=02 PTRFIL=0000",
+"A=06 BC=F441 DE=0236 HL=DD6E DEVICE=02 PTRFIL=DD6E: 02 ff ff ff 4a ff ff 00 ff",
+"A=06 BC=F442 DE=0136 HL=DD6E DEVICE=02 PTRFIL=DD6E: 02 ff ff ff 4a ff ff 00 ff",
+"A=02 BC=0095 DE=0004 HL=DD6E DEVICE=02 PTRFIL=DD6E: 02 ff ff ff 4a ff ff 00 ff"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+2
+],
+0
+],
+[
+6,
+2,
+65,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+66,
+0,
+[
+2,
+74
+]
+],
+[
+2,
+2,
+0,
+0,
+[
+2,
+74
+]
+]
+]
+]
+},
+"OPEN\"FOO:BAR.TXT\"FOR INPUT AS#1:A$=INPUT$(2,#1):CLOSE": {
+"Philips_VG_8020": [
+"",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=F277 DEVICE=02 PTRFIL=0000",
+"A=08 BC=0002 DE=F698 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=0001 DE=F698 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=02 BC=6B24 DE=0004 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+2,
+2,
+0,
+0,
+[
+1,
+74
+]
+]
+]
+],
+"National_CF-3300": [
+"",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=DD6E DEVICE=02 PTRFIL=0000",
+"A=08 BC=0002 DE=F698 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=0001 DE=F698 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=02 BC=6B24 DE=0004 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+2,
+2,
+0,
+0,
+[
+1,
+74
+]
+]
+]
+]
+},
+"OPEN\"FOO:\"FOR INPUT AS#1:LINEINPUT#1,A$:PRINTA$:INPUT#1,B$,C$:PRINTB$;C$": {
+"Philips_VG_8020": [
+"10 PRINT 5 | XYZ",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=F277 DEVICE=02 PTRFIL=0000",
+"A=08 BC=487B DE=0000 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=FE31 DE=0000 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=FD30 DE=0000 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=FC20 DE=0000 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=FB50 DE=0000 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=FA52 DE=0000 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=F949 DE=0000 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=F84E DE=0000 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=F754 DE=0000 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=F620 DE=0000 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=F535 DE=0000 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=F50D DE=0000 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=4BF1 DE=2C2C HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=FE58 DE=2C2C HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=FD59 DE=2C2C HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=4BF1 DE=2C2C HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=FE5A DE=2C2C HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=FE0D DE=2C2C HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+]
+]
+],
+"National_CF-3300": [
+"10 PRINT 5 | XYZ",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=DD6E DEVICE=02 PTRFIL=0000",
+"A=08 BC=487B DE=0000 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=FE31 DE=0000 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=FD30 DE=0000 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=FC20 DE=0000 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=FB50 DE=0000 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=FA52 DE=0000 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=F949 DE=0000 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=F84E DE=0000 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=F754 DE=0000 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=F620 DE=0000 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=F535 DE=0000 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=F50D DE=0000 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=4BF1 DE=2C2C HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=FE58 DE=2C2C HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=FD59 DE=2C2C HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=4BF1 DE=2C2C HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=FE5A DE=2C2C HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=FE0D DE=2C2C HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+]
+]
+]
+},
+"OPEN\"foo:\"FOR OUTPUT AS#1": {
+"Philips_VG_8020": [
+"",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A02 HL=F277 DEVICE=02 PTRFIL=0000"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+2
+],
+0
+]
+]
+],
+"National_CF-3300": [
+"",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A02 HL=DD6E DEVICE=02 PTRFIL=0000"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+2
+],
+0
+]
+]
+]
+},
+"OPEN\"FOOD:\"FOR OUTPUT AS#1": {
+"Philips_VG_8020": [
+"Bad file name",
+[
+"[FOOD] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000"
+],
+[
+[
+255,
+"FOOD",
+0,
+0,
+0
+]
+]
+],
+"National_CF-3300": [
+"Bad file name",
+[
+"[FOOD] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000"
+],
+[
+[
+255,
+"FOOD",
+0,
+0,
+0
+]
+]
+]
+},
+"OPEN\"F1O:\"FOR OUTPUT AS#1": {
+"Philips_VG_8020": [
+"Bad file name",
+[
+"[F1O] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000"
+],
+[
+[
+255,
+"F1O",
+0,
+0,
+0
+]
+]
+],
+"National_CF-3300": [
+"Bad file name",
+[
+"[F1O] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000"
+],
+[
+[
+255,
+"F1O",
+0,
+0,
+0
+]
+]
+]
+},
+"OPEN\"FOO:\"AS#1": {
+"Philips_VG_8020": [
+"",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A04 HL=F277 DEVICE=02 PTRFIL=0000"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+4
+],
+0
+]
+]
+],
+"National_CF-3300": [
+"",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A04 HL=DD6E DEVICE=02 PTRFIL=0000"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+4
+],
+0
+]
+]
+]
+},
+"OPEN\"FOO:\"FOR APPEND AS#1": {
+"Philips_VG_8020": [
+"",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A08 HL=F277 DEVICE=02 PTRFIL=0000"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+8
+],
+0
+]
+]
+],
+"National_CF-3300": [
+"",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A08 HL=DD6E DEVICE=02 PTRFIL=0000"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+8
+],
+0
+]
+]
+]
+},
+"OPEN\"FOO:\"FOR INPUT AS#1:PRINT EOF(1)": {
+"Philips_VG_8020": [
+"1",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=F277 DEVICE=02 PTRFIL=0000",
+"A=0E BC=3925 DE=0004 HL=F277 DEVICE=02 PTRFIL=0000"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+14,
+2,
+0,
+0,
+0
+]
+]
+],
+"National_CF-3300": [
+"1",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=DD6E DEVICE=02 PTRFIL=0000",
+"A=0E BC=3925 DE=0004 HL=DD6E DEVICE=02 PTRFIL=0000"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+14,
+2,
+0,
+0,
+0
+]
+]
+]
+},
+"OPEN\"FOO:\"FOR INPUT AS#1:PRINT LOC(1)": {
+"Philips_VG_8020": [
+"1",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=F277 DEVICE=02 PTRFIL=0000",
+"A=0A BC=3903 DE=0004 HL=F277 DEVICE=02 PTRFIL=0000"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+10,
+2,
+0,
+0,
+0
+]
+]
+],
+"National_CF-3300": [
+"1",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=DD6E DEVICE=02 PTRFIL=0000",
+"A=0A BC=3903 DE=0004 HL=DD6E DEVICE=02 PTRFIL=0000"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+10,
+2,
+0,
+0,
+0
+]
+]
+]
+},
+"OPEN\"FOO:\"FOR INPUT AS#1:PRINT LOF(1)": {
+"Philips_VG_8020": [
+"1",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=F277 DEVICE=02 PTRFIL=0000",
+"A=0C BC=3914 DE=0004 HL=F277 DEVICE=02 PTRFIL=0000"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+12,
+2,
+0,
+0,
+0
+]
+]
+],
+"National_CF-3300": [
+"1",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=DD6E DEVICE=02 PTRFIL=0000",
+"A=0C BC=3914 DE=0004 HL=DD6E DEVICE=02 PTRFIL=0000"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+12,
+2,
+0,
+0,
+0
+]
+]
+]
+},
+"OPEN\"FOO:\"FOR INPUT AS#1:PRINT FPOS(1)": {
+"Philips_VG_8020": [
+"1",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=F277 DEVICE=02 PTRFIL=0000",
+"A=10 BC=3939 DE=0004 HL=F277 DEVICE=02 PTRFIL=0000"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+16,
+2,
+0,
+0,
+0
+]
+]
+],
+"National_CF-3300": [
+"1",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=DD6E DEVICE=02 PTRFIL=0000",
+"A=10 BC=3939 DE=0004 HL=DD6E DEVICE=02 PTRFIL=0000"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+16,
+2,
+0,
+0,
+0
+]
+]
+]
+},
+"SAVE\"FOO:X\"": {
+"Philips_VG_8020": [
+"",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A02 HL=F16E DEVICE=02 PTRFIL=0000",
+"A=02 BC=6317 DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 02 ff 00 00 4a ff 00 00 ff"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+2
+],
+0
+],
+[
+2,
+2,
+0,
+0,
+[
+2,
+74
+]
+]
+]
+],
+"National_CF-3300": [
+"",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A02 HL=DC65 DEVICE=02 PTRFIL=0000",
+"A=02 BC=6317 DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 02 5f e5 5f 4a 5f b1 00 26"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+2
+],
+0
+],
+[
+2,
+2,
+0,
+0,
+[
+2,
+74
+]
+]
+]
+]
+},
+"LOAD\"FOO:X\"": {
+"Philips_VG_8020": [
+"Direct statement in file",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=F16E DEVICE=02 PTRFIL=0000",
+"A=08 BC=FF9C DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FE9C DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FD9C DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FC9C DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FB9C DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FA9C DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=F99C DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=F89C DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=F79C DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=F69C DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=F59C DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FF47 DE=6BF3 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FF47 DE=6BF3 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FE47 DE=6BF3 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FD47 DE=6BF3 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FC47 DE=6BF3 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FB47 DE=6BF3 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=02 BC=6317 DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+2,
+2,
+0,
+0,
+[
+1,
+74
+]
+]
+]
+],
+"National_CF-3300": [
+"Direct statement in file",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=DC65 DEVICE=02 PTRFIL=0000",
+"A=08 BC=FF9C DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FE9C DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FD9C DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FC9C DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FB9C DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FA9C DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=F99C DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=F89C DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=F79C DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=F69C DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=F59C DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FF47 DE=6BF3 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FF47 DE=6BF3 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FE47 DE=6BF3 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FD47 DE=6BF3 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FC47 DE=6BF3 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FB47 DE=6BF3 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=02 BC=6317 DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+2,
+2,
+0,
+0,
+[
+1,
+74
+]
+]
+]
+]
+},
+"MERGE\"FOO:X\"": {
+"Philips_VG_8020": [
+"Direct statement in file",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=F16E DEVICE=02 PTRFIL=0000",
+"A=08 BC=FF07 DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FE07 DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FD07 DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FC07 DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FB07 DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FA07 DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=F907 DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=F807 DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=F707 DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=F607 DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=F507 DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FF47 DE=6BF3 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FF47 DE=6BF3 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FE47 DE=6BF3 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FD47 DE=6BF3 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FC47 DE=6BF3 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FB47 DE=6BF3 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=02 BC=6317 DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+2,
+2,
+0,
+0,
+[
+1,
+74
+]
+]
+]
+],
+"National_CF-3300": [
+"Direct statement in file",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=DC65 DEVICE=02 PTRFIL=0000",
+"A=08 BC=FF07 DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FE07 DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FD07 DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FC07 DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FB07 DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FA07 DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=F907 DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=F807 DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=F707 DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=F607 DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=F507 DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FF47 DE=6BF3 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FF47 DE=6BF3 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FE47 DE=6BF3 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FD47 DE=6BF3 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FC47 DE=6BF3 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FB47 DE=6BF3 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=02 BC=6317 DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+2,
+2,
+0,
+0,
+[
+1,
+74
+]
+]
+]
+]
+},
+"RUN\"FOO:X\"": {
+"Philips_VG_8020": [
+"Direct statement in file",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=F16E DEVICE=02 PTRFIL=0000",
+"A=08 BC=FF9C DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FE9C DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FD9C DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FC9C DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FB9C DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FA9C DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=F99C DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=F89C DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=F79C DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=F69C DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=F59C DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FF47 DE=6BF3 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FF47 DE=6BF3 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FE47 DE=6BF3 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FD47 DE=6BF3 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FC47 DE=6BF3 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FB47 DE=6BF3 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=02 BC=6317 DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+2,
+2,
+0,
+0,
+[
+1,
+74
+]
+]
+]
+],
+"National_CF-3300": [
+"Direct statement in file",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=DC65 DEVICE=02 PTRFIL=0000",
+"A=08 BC=FF9C DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FE9C DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FD9C DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FC9C DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FB9C DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FA9C DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=F99C DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=F89C DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=F79C DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=F69C DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=F59C DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FF47 DE=6BF3 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FF47 DE=6BF3 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FE47 DE=6BF3 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FD47 DE=6BF3 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FC47 DE=6BF3 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FB47 DE=6BF3 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=02 BC=6317 DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+2,
+2,
+0,
+0,
+[
+1,
+74
+]
+]
+]
+]
+},
+"BSAVE\"FOO:X\",0,1": {
+"Philips_VG_8020": [
+"Bad file name",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+]
+]
+],
+"National_CF-3300": [
+"Bad file name",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+]
+]
+]
+},
+"BLOAD\"FOO:X\"": {
+"Philips_VG_8020": [
+"Bad file name",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+]
+]
+],
+"National_CF-3300": [
+"Bad file name",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+]
+]
+]
+},
+"CLOAD\"FOO:X\"": {
+"Philips_VG_8020": [
+"",
+[],
+[]
+],
+"National_CF-3300": [
+"",
+[],
+[]
+]
+},
+"OPEN\"F:\"FOR INPUT AS#1": {
+"Philips_VG_8020": [
+"Bad file name",
+[
+"[F] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000"
+],
+[
+[
+255,
+"F",
+0,
+0,
+0
+]
+]
+],
+"National_CF-3300": [
+"Bad drive name",
+[],
+[]
+]
+},
+"OPEN\"FO O:\"FOR INPUT AS#1": {
+"Philips_VG_8020": [
+"Bad file name",
+[
+"[FO O] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000"
+],
+[
+[
+255,
+"FO O",
+0,
+0,
+0
+]
+]
+],
+"National_CF-3300": [
+"Bad file name",
+[
+"[FO O] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000"
+],
+[
+[
+255,
+"FO O",
+0,
+0,
+0
+]
+]
+]
+},
+"OPEN\" FOO:\"FOR INPUT AS#1": {
+"Philips_VG_8020": [
+"Bad file name",
+[],
+[]
+],
+"National_CF-3300": [
+"Bad file name",
+[
+"[ FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000"
+],
+[
+[
+255,
+" FOO",
+0,
+0,
+0
+]
+]
+]
+},
+"OPEN\"FOO\"FOR INPUT AS#1": {
+"Philips_VG_8020": [
+"",
+[],
+[]
+],
+"National_CF-3300": [
+"File not found",
+[],
+[]
+]
+},
+"OPEN\"1FOO:\"FOR INPUT AS#1": {
+"Philips_VG_8020": [
+"Bad file name",
+[],
+[]
+],
+"National_CF-3300": [
+"Bad file name",
+[
+"[1FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000"
+],
+[
+[
+255,
+"1FOO",
+0,
+0,
+0
+]
+]
+]
+},
+"OPEN\"ABCDEFGHIJKLMNOPQ:\"FOR INPUT AS#1": {
+"Philips_VG_8020": [
+"Bad file name",
+[
+"[ABCDEFGHIJKLMNO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000"
+],
+[
+[
+255,
+"ABCDEFGHIJKLMNO",
+0,
+0,
+0
+]
+]
+],
+"National_CF-3300": [
+"Bad file name",
+[
+"[ABCDEFGHIJKLMNO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000"
+],
+[
+[
+255,
+"ABCDEFGHIJKLMNO",
+0,
+0,
+0
+]
+]
+]
+},
+"OPEN\"ABCDEFGHIJKLMNO:\"FOR INPUT AS#1": {
+"Philips_VG_8020": [
+"Bad file name",
+[
+"[ABCDEFGHIJKLMNO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000"
+],
+[
+[
+255,
+"ABCDEFGHIJKLMNO",
+0,
+0,
+0
+]
+]
+],
+"National_CF-3300": [
+"Bad file name",
+[
+"[ABCDEFGHIJKLMNO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000"
+],
+[
+[
+255,
+"ABCDEFGHIJKLMNO",
+0,
+0,
+0
+]
+]
+]
+},
+"OPEN\"F-O:\"FOR INPUT AS#1": {
+"Philips_VG_8020": [
+"Bad file name",
+[
+"[F-O] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000"
+],
+[
+[
+255,
+"F-O",
+0,
+0,
+0
+]
+]
+],
+"National_CF-3300": [
+"Bad file name",
+[
+"[F-O] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000"
+],
+[
+[
+255,
+"F-O",
+0,
+0,
+0
+]
+]
+]
+},
+"OPEN\"FOO:\"FOR INPUT AS#1:PRINT#1,\"A\"": {
+"Philips_VG_8020": [
+"Bad file number",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=F277 DEVICE=02 PTRFIL=0000"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+]
+]
+],
+"National_CF-3300": [
+"Bad file number",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=DD6E DEVICE=02 PTRFIL=0000"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+]
+]
+]
+},
+"OPEN\"FOO:\"FOR OUTPUT AS#1:A$=INPUT$(1,#1)": {
+"Philips_VG_8020": [
+"Input past end",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A02 HL=F277 DEVICE=02 PTRFIL=0000"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+2
+],
+0
+]
+]
+],
+"National_CF-3300": [
+"Input past end",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A02 HL=DD6E DEVICE=02 PTRFIL=0000"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+2
+],
+0
+]
+]
+]
+},
+"OPEN\"FOO:\"FOR OUTPUT AS#1:INPUT#1,A$": {
+"Philips_VG_8020": [
+"Bad file number",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A02 HL=F277 DEVICE=02 PTRFIL=0000"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+2
+],
+0
+]
+]
+],
+"National_CF-3300": [
+"Bad file number",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A02 HL=DD6E DEVICE=02 PTRFIL=0000"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+2
+],
+0
+]
+]
+]
+},
+"OPEN\"FOO:\"FOR OUTPUT AS#1:PRINT#1,1,2": {
+"Philips_VG_8020": [
+"",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A02 HL=F277 DEVICE=02 PTRFIL=0000",
+"A=06 BC=F720 DE=03C5 HL=F277 DEVICE=02 PTRFIL=F277: 02 ff ff 00 4a ff ff 00 00",
+"A=06 BC=F731 DE=02C5 HL=F277 DEVICE=02 PTRFIL=F277: 02 ff ff 00 4a ff ff 00 00",
+"A=06 BC=F720 DE=01C5 HL=F277 DEVICE=02 PTRFIL=F277: 02 ff ff 00 4a ff ff 00 00",
+"A=06 BC=0E20 DE=00C5 HL=F277 DEVICE=02 PTRFIL=F277: 02 ff ff 00 4a ff ff 00 00",
+"A=06 BC=0D20 DE=00C5 HL=F277 DEVICE=02 PTRFIL=F277: 02 ff ff 00 4a ff ff 00 00",
+"A=06 BC=0C20 DE=00C5 HL=F277 DEVICE=02 PTRFIL=F277: 02 ff ff 00 4a ff ff 00 00",
+"A=06 BC=0B20 DE=00C5 HL=F277 DEVICE=02 PTRFIL=F277: 02 ff ff 00 4a ff ff 00 00",
+"A=06 BC=0A20 DE=00C5 HL=F277 DEVICE=02 PTRFIL=F277: 02 ff ff 00 4a ff ff 00 00",
+"A=06 BC=0920 DE=00C5 HL=F277 DEVICE=02 PTRFIL=F277: 02 ff ff 00 4a ff ff 00 00",
+"A=06 BC=0820 DE=00C5 HL=F277 DEVICE=02 PTRFIL=F277: 02 ff ff 00 4a ff ff 00 00",
+"A=06 BC=0720 DE=00C5 HL=F277 DEVICE=02 PTRFIL=F277: 02 ff ff 00 4a ff ff 00 00",
+"A=06 BC=0620 DE=00C5 HL=F277 DEVICE=02 PTRFIL=F277: 02 ff ff 00 4a ff ff 00 00",
+"A=06 BC=0520 DE=00C5 HL=F277 DEVICE=02 PTRFIL=F277: 02 ff ff 00 4a ff ff 00 00",
+"A=06 BC=0420 DE=00C5 HL=F277 DEVICE=02 PTRFIL=F277: 02 ff ff 00 4a ff ff 00 00",
+"A=06 BC=0320 DE=00C5 HL=F277 DEVICE=02 PTRFIL=F277: 02 ff ff 00 4a ff ff 00 00",
+"A=06 BC=0220 DE=00C5 HL=F277 DEVICE=02 PTRFIL=F277: 02 ff ff 00 4a ff ff 00 00",
+"A=06 BC=0120 DE=00C5 HL=F277 DEVICE=02 PTRFIL=F277: 02 ff ff 00 4a ff ff 00 00",
+"A=06 BC=F720 DE=03C5 HL=F277 DEVICE=02 PTRFIL=F277: 02 ff ff 00 4a ff ff 00 00",
+"A=06 BC=F732 DE=02C5 HL=F277 DEVICE=02 PTRFIL=F277: 02 ff ff 00 4a ff ff 00 00",
+"A=06 BC=F720 DE=01C5 HL=F277 DEVICE=02 PTRFIL=F277: 02 ff ff 00 4a ff ff 00 00",
+"A=06 BC=F70D DE=00C5 HL=F277 DEVICE=02 PTRFIL=F277: 02 ff ff 00 4a ff ff 00 00",
+"A=06 BC=F70A DE=00C5 HL=F277 DEVICE=02 PTRFIL=F277: 02 ff ff 00 4a ff ff 00 00"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+2
+],
+0
+],
+[
+6,
+2,
+32,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+49,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+32,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+32,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+32,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+32,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+32,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+32,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+32,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+32,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+32,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+32,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+32,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+32,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+32,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+32,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+32,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+32,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+50,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+32,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+13,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+10,
+0,
+[
+2,
+74
+]
+]
+]
+],
+"National_CF-3300": [
+"",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A02 HL=DD6E DEVICE=02 PTRFIL=0000",
+"A=06 BC=F720 DE=03C5 HL=DD6E DEVICE=02 PTRFIL=DD6E: 02 ff ff ff 4a ff ff 00 ff",
+"A=06 BC=F731 DE=02C5 HL=DD6E DEVICE=02 PTRFIL=DD6E: 02 ff ff ff 4a ff ff 00 ff",
+"A=06 BC=F720 DE=01C5 HL=DD6E DEVICE=02 PTRFIL=DD6E: 02 ff ff ff 4a ff ff 00 ff",
+"A=06 BC=0B20 DE=00C5 HL=DD6E DEVICE=02 PTRFIL=DD6E: 02 ff ff ff 4a ff ff 00 ff",
+"A=06 BC=0A20 DE=00C5 HL=DD6E DEVICE=02 PTRFIL=DD6E: 02 ff ff ff 4a ff ff 00 ff",
+"A=06 BC=0920 DE=00C5 HL=DD6E DEVICE=02 PTRFIL=DD6E: 02 ff ff ff 4a ff ff 00 ff",
+"A=06 BC=0820 DE=00C5 HL=DD6E DEVICE=02 PTRFIL=DD6E: 02 ff ff ff 4a ff ff 00 ff",
+"A=06 BC=0720 DE=00C5 HL=DD6E DEVICE=02 PTRFIL=DD6E: 02 ff ff ff 4a ff ff 00 ff",
+"A=06 BC=0620 DE=00C5 HL=DD6E DEVICE=02 PTRFIL=DD6E: 02 ff ff ff 4a ff ff 00 ff",
+"A=06 BC=0520 DE=00C5 HL=DD6E DEVICE=02 PTRFIL=DD6E: 02 ff ff ff 4a ff ff 00 ff",
+"A=06 BC=0420 DE=00C5 HL=DD6E DEVICE=02 PTRFIL=DD6E: 02 ff ff ff 4a ff ff 00 ff",
+"A=06 BC=0320 DE=00C5 HL=DD6E DEVICE=02 PTRFIL=DD6E: 02 ff ff ff 4a ff ff 00 ff",
+"A=06 BC=0220 DE=00C5 HL=DD6E DEVICE=02 PTRFIL=DD6E: 02 ff ff ff 4a ff ff 00 ff",
+"A=06 BC=0120 DE=00C5 HL=DD6E DEVICE=02 PTRFIL=DD6E: 02 ff ff ff 4a ff ff 00 ff",
+"A=06 BC=F720 DE=03C5 HL=DD6E DEVICE=02 PTRFIL=DD6E: 02 ff ff ff 4a ff ff 00 ff",
+"A=06 BC=F732 DE=02C5 HL=DD6E DEVICE=02 PTRFIL=DD6E: 02 ff ff ff 4a ff ff 00 ff",
+"A=06 BC=F720 DE=01C5 HL=DD6E DEVICE=02 PTRFIL=DD6E: 02 ff ff ff 4a ff ff 00 ff",
+"A=06 BC=F70D DE=00C5 HL=DD6E DEVICE=02 PTRFIL=DD6E: 02 ff ff ff 4a ff ff 00 ff",
+"A=06 BC=F70A DE=00C5 HL=DD6E DEVICE=02 PTRFIL=DD6E: 02 ff ff ff 4a ff ff 00 ff"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+2
+],
+0
+],
+[
+6,
+2,
+32,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+49,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+32,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+32,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+32,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+32,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+32,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+32,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+32,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+32,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+32,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+32,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+32,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+32,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+32,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+50,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+32,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+13,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+10,
+0,
+[
+2,
+74
+]
+]
+]
+]
+},
+"OPEN\"FOO:\"AS#1:PRINT#1,\"A\";:A$=INPUT$(1,#1):PRINTA$": {
+"Philips_VG_8020": [
+"1",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A04 HL=F277 DEVICE=02 PTRFIL=0000",
+"A=06 BC=F441 DE=0131 HL=F277 DEVICE=02 PTRFIL=F277: 04 ff ff 00 4a ff ff 00 00",
+"A=08 BC=0001 DE=F698 HL=F277 DEVICE=02 PTRFIL=F277: 04 ff ff 00 4a ff ff 00 00"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+4
+],
+0
+],
+[
+6,
+2,
+65,
+0,
+[
+4,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+4,
+74
+]
+]
+]
+],
+"National_CF-3300": [
+"1",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A04 HL=DD6E DEVICE=02 PTRFIL=0000",
+"A=06 BC=F441 DE=0131 HL=DD6E DEVICE=02 PTRFIL=DD6E: 04 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=0001 DE=F698 HL=DD6E DEVICE=02 PTRFIL=DD6E: 04 ff ff ff 4a ff ff 00 ff"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+4
+],
+0
+],
+[
+6,
+2,
+65,
+0,
+[
+4,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+4,
+74
+]
+]
+]
+]
+},
+"OPEN\"FOO:\"FOR INPUT AS#1:A$=INPUT$(20,#1)": {
+"Philips_VG_8020": [
+"Input past end",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=F277 DEVICE=02 PTRFIL=0000",
+"A=08 BC=0014 DE=F698 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=0013 DE=F698 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=0012 DE=F698 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=0011 DE=F698 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=0010 DE=F698 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=000F DE=F698 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=000E DE=F698 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=000D DE=F698 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=000C DE=F698 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=000B DE=F698 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=000A DE=F698 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=0009 DE=F698 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=0008 DE=F698 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=0007 DE=F698 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=0006 DE=F698 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=0005 DE=F698 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=0004 DE=F698 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=0003 DE=F698 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=0002 DE=F698 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+]
+]
+],
+"National_CF-3300": [
+"Input past end",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=DD6E DEVICE=02 PTRFIL=0000",
+"A=08 BC=0014 DE=F698 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=0013 DE=F698 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=0012 DE=F698 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=0011 DE=F698 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=0010 DE=F698 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=000F DE=F698 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=000E DE=F698 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=000D DE=F698 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=000C DE=F698 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=000B DE=F698 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=000A DE=F698 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=0009 DE=F698 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=0008 DE=F698 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=0007 DE=F698 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=0006 DE=F698 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=0005 DE=F698 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=0004 DE=F698 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=0003 DE=F698 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=0002 DE=F698 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+]
+]
+]
+},
+"OPEN\"FOO:\"FOR INPUT AS#1:CLEAR": {
+"Philips_VG_8020": [
+"",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=F277 DEVICE=02 PTRFIL=0000",
+"A=02 BC=6B24 DE=0004 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+2,
+2,
+0,
+0,
+[
+1,
+74
+]
+]
+]
+],
+"National_CF-3300": [
+"",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=DD6E DEVICE=02 PTRFIL=0000",
+"A=02 BC=6B24 DE=0004 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+2,
+2,
+0,
+0,
+[
+1,
+74
+]
+]
+]
+]
+},
+"OPEN\"FOO:\"FOR INPUT AS#1:MAXFILES=2": {
+"Philips_VG_8020": [
+"",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=F277 DEVICE=02 PTRFIL=0000",
+"A=02 BC=6B24 DE=0004 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+2,
+2,
+0,
+0,
+[
+1,
+74
+]
+]
+]
+],
+"National_CF-3300": [
+"",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=DD6E DEVICE=02 PTRFIL=0000",
+"A=02 BC=6B24 DE=0004 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+2,
+2,
+0,
+0,
+[
+1,
+74
+]
+]
+]
+]
+},
+"OPEN\"FOO:\"FOR INPUT AS#1:NEW": {
+"Philips_VG_8020": [
+"",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=F277 DEVICE=02 PTRFIL=0000",
+"A=02 BC=6B24 DE=0004 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+2,
+2,
+0,
+0,
+[
+1,
+74
+]
+]
+]
+],
+"National_CF-3300": [
+"",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=DD6E DEVICE=02 PTRFIL=0000",
+"A=02 BC=6B24 DE=0004 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+2,
+2,
+0,
+0,
+[
+1,
+74
+]
+]
+]
+]
+},
+"OPEN\"FOO:\"FOR INPUT AS#1:OPEN\"FOO:\"FOR INPUT AS#1": {
+"Philips_VG_8020": [
+"File already open",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=F277 DEVICE=02 PTRFIL=0000",
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=02 PTRFIL=0000"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+255,
+"FOO",
+0,
+0,
+0
+]
+]
+],
+"National_CF-3300": [
+"File already open",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=DD6E DEVICE=02 PTRFIL=0000",
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=02 PTRFIL=0000"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+255,
+"FOO",
+0,
+0,
+0
+]
+]
+]
+},
+"OPEN\"FOO:\"FOR INPUT AS#1:GET#1": {
+"Philips_VG_8020": [
+"Syntax error",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=F277 DEVICE=02 PTRFIL=0000",
+"A=04 BC=0013 DE=F434 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+4,
+2,
+0,
+0,
+[
+1,
+74
+]
+]
+]
+],
+"National_CF-3300": [
+"Syntax error",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=DD6E DEVICE=02 PTRFIL=0000",
+"A=04 BC=0013 DE=F434 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+4,
+2,
+0,
+0,
+[
+1,
+74
+]
+]
+]
+]
+},
+"OPEN\"FOO:\"FOR INPUT AS#1 LEN=5": {
+"Philips_VG_8020": [
+"Syntax error",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+]
+]
+],
+"National_CF-3300": [
+"Syntax error",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+]
+]
+]
+},
+"OPEN\"FOO:\"FOR INPUT AS#1:SAVE\"FOO:Y\"": {
+"Philips_VG_8020": [
+"",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=F277 DEVICE=02 PTRFIL=0000",
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=02 PTRFIL=0000",
+"A=00 BC=0004 DE=4A02 HL=F16E DEVICE=02 PTRFIL=0000",
+"A=02 BC=6317 DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 02 ff 00 00 4a ff 00 00 ff"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+2
+],
+0
+],
+[
+2,
+2,
+0,
+0,
+[
+2,
+74
+]
+]
+]
+],
+"National_CF-3300": [
+"",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=DD6E DEVICE=02 PTRFIL=0000",
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=02 PTRFIL=0000",
+"A=00 BC=0004 DE=4A02 HL=DC65 DEVICE=02 PTRFIL=0000",
+"A=02 BC=6317 DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 02 5f e5 5f 4a 5f b1 00 26"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+2
+],
+0
+],
+[
+2,
+2,
+0,
+0,
+[
+2,
+74
+]
+]
+]
+]
+},
+"SAVE\"FOO:Y\",A": {
+"Philips_VG_8020": [
+"",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A02 HL=F16E DEVICE=02 PTRFIL=0000",
+"A=02 BC=6317 DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 02 ff 00 00 4a ff 00 00 ff"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+2
+],
+0
+],
+[
+2,
+2,
+0,
+0,
+[
+2,
+74
+]
+]
+]
+],
+"National_CF-3300": [
+"",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A02 HL=DC65 DEVICE=02 PTRFIL=0000",
+"A=02 BC=6317 DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 02 5f e5 5f 4a 5f b1 00 26"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+2
+],
+0
+],
+[
+2,
+2,
+0,
+0,
+[
+2,
+74
+]
+]
+]
+]
+},
+"KILL\"FOO:Y\"": {
+"Philips_VG_8020": [
+"Illegal function call",
+[],
+[]
+],
+"National_CF-3300": [
+"Bad drive name",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+]
+]
+]
+},
+"FILES\"FOO:Y\"": {
+"Philips_VG_8020": [
+"Illegal function call",
+[],
+[]
+],
+"National_CF-3300": [
+"Bad drive name",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+]
+]
+]
+},
+"OPEN\"FOO:\"FOR OUTPUT AS#1:PRINT#1,USING\"##\";5;": {
+"Philips_VG_8020": [
+"",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A02 HL=F277 DEVICE=02 PTRFIL=0000",
+"A=06 BC=F720 DE=02D3 HL=F277 DEVICE=02 PTRFIL=F277: 02 ff ff 00 4a ff ff 00 00",
+"A=06 BC=F735 DE=01D3 HL=F277 DEVICE=02 PTRFIL=F277: 02 ff ff 00 4a ff ff 00 00"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+2
+],
+0
+],
+[
+6,
+2,
+32,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+53,
+0,
+[
+2,
+74
+]
+]
+]
+],
+"National_CF-3300": [
+"",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A02 HL=DD6E DEVICE=02 PTRFIL=0000",
+"A=06 BC=F720 DE=02D3 HL=DD6E DEVICE=02 PTRFIL=DD6E: 02 ff ff ff 4a ff ff 00 ff",
+"A=06 BC=F735 DE=01D3 HL=DD6E DEVICE=02 PTRFIL=DD6E: 02 ff ff ff 4a ff ff 00 ff"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+2
+],
+0
+],
+[
+6,
+2,
+32,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+53,
+0,
+[
+2,
+74
+]
+]
+]
+]
+},
+"OPEN\"CRT:\"FOR OUTPUT AS#1": {
+"Philips_VG_8020": [
+"",
+[],
+[]
+],
+"National_CF-3300": [
+"",
+[],
+[]
+]
+},
+"OPEN\"CON:\"FOR OUTPUT AS#1": {
+"Philips_VG_8020": [
+"Bad file name",
+[
+"[CON] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000"
+],
+[
+[
+255,
+"CON",
+0,
+0,
+0
+]
+]
+],
+"National_CF-3300": [
+"Bad file name",
+[
+"[CON] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000"
+],
+[
+[
+255,
+"CON",
+0,
+0,
+0
+]
+]
+]
+},
+"OPEN\"FOO:A\"FOR OUTPUT AS#1:PRINT#1,TAB(3)\"X\";": {
+"Philips_VG_8020": [
+"",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A02 HL=F277 DEVICE=02 PTRFIL=0000",
+"A=06 BC=0320 DE=0003 HL=F277 DEVICE=02 PTRFIL=F277: 02 ff ff 00 4a ff ff 00 00",
+"A=06 BC=0220 DE=0003 HL=F277 DEVICE=02 PTRFIL=F277: 02 ff ff 00 4a ff ff 00 00",
+"A=06 BC=0120 DE=0003 HL=F277 DEVICE=02 PTRFIL=F277: 02 ff ff 00 4a ff ff 00 00",
+"A=06 BC=F458 DE=013A HL=F277 DEVICE=02 PTRFIL=F277: 02 ff ff 00 4a ff ff 00 00"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+2
+],
+0
+],
+[
+6,
+2,
+32,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+32,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+32,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+88,
+0,
+[
+2,
+74
+]
+]
+]
+],
+"National_CF-3300": [
+"",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A02 HL=DD6E DEVICE=02 PTRFIL=0000",
+"A=06 BC=F458 DE=013A HL=DD6E DEVICE=02 PTRFIL=DD6E: 02 ff ff ff 4a ff ff 00 ff"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+2
+],
+0
+],
+[
+6,
+2,
+88,
+0,
+[
+2,
+74
+]
+]
+]
+]
+},
+"OPEN\"FOO:\"FOR INPUT AS#1|70 REM": {
+"Philips_VG_8020": [
+"OPEN\"FOO:\"FOR INPUT AS#1 | 70 REM",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=F277 DEVICE=02 PTRFIL=0000",
+"A=02 BC=6B24 DE=0004 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+2,
+2,
+0,
+0,
+[
+1,
+74
+]
+]
+]
+],
+"National_CF-3300": [
+"OPEN\"FOO:\"FOR INPUT AS#1 | 70 REM",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=DD6E DEVICE=02 PTRFIL=0000",
+"A=02 BC=6B24 DE=0004 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+2,
+2,
+0,
+0,
+[
+1,
+74
+]
+]
+]
+]
+},
+"10 REM|20 REM|OPEN\"FOO:\"FOR INPUT AS#1|10": {
+"Philips_VG_8020": [
+"10 REM | 20 REM | OPEN\"FOO:\"FOR INPUT AS#1 | 10",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=F277 DEVICE=02 PTRFIL=0000",
+"A=02 BC=6B24 DE=0004 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+2,
+2,
+0,
+0,
+[
+1,
+74
+]
+]
+]
+],
+"National_CF-3300": [
+"10 REM | 20 REM | OPEN\"FOO:\"FOR INPUT AS#1 | 10",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=DD6E DEVICE=02 PTRFIL=0000",
+"A=02 BC=6B24 DE=0004 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+2,
+2,
+0,
+0,
+[
+1,
+74
+]
+]
+]
+]
+},
+"10 REM|20 REM|OPEN\"FOO:\"FOR INPUT AS#1|DELETE 20": {
+"Philips_VG_8020": [
+"10 REM | 20 REM | OPEN\"FOO:\"FOR INPUT AS#1 | DELETE 20",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=F277 DEVICE=02 PTRFIL=0000",
+"A=02 BC=6B24 DE=0004 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+2,
+2,
+0,
+0,
+[
+1,
+74
+]
+]
+]
+],
+"National_CF-3300": [
+"10 REM | 20 REM | OPEN\"FOO:\"FOR INPUT AS#1 | DELETE 20",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=DD6E DEVICE=02 PTRFIL=0000",
+"A=02 BC=6B24 DE=0004 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+2,
+2,
+0,
+0,
+[
+1,
+74
+]
+]
+]
+]
+},
+"10 REM|20 REM|OPEN\"FOO:\"FOR INPUT AS#1|RENUM": {
+"Philips_VG_8020": [
+"10 REM | 20 REM | OPEN\"FOO:\"FOR INPUT AS#1 | RENUM",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=F277 DEVICE=02 PTRFIL=0000"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+]
+]
+],
+"National_CF-3300": [
+"10 REM | 20 REM | OPEN\"FOO:\"FOR INPUT AS#1 | RENUM",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=DD6E DEVICE=02 PTRFIL=0000"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+]
+]
+]
+},
+"10 END|OPEN\"FOO:\"FOR INPUT AS#1|RUN": {
+"Philips_VG_8020": [
+"10 END | OPEN\"FOO:\"FOR INPUT AS#1 | RUN",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=F277 DEVICE=02 PTRFIL=0000",
+"A=02 BC=6B24 DE=0004 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+2,
+2,
+0,
+0,
+[
+1,
+74
+]
+]
+]
+],
+"National_CF-3300": [
+"10 END | OPEN\"FOO:\"FOR INPUT AS#1 | RUN",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=DD6E DEVICE=02 PTRFIL=0000",
+"A=02 BC=6B24 DE=0004 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+2,
+2,
+0,
+0,
+[
+1,
+74
+]
+]
+]
+]
+},
+"10 OPEN\"FOO:\"FOR INPUT AS#1|RUN": {
+"Philips_VG_8020": [
+"10 OPEN\"FOO:\"FOR INPUT AS#1 | RUN",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=F277 DEVICE=02 PTRFIL=0000"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+]
+]
+],
+"National_CF-3300": [
+"10 OPEN\"FOO:\"FOR INPUT AS#1 | RUN",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=DD6E DEVICE=02 PTRFIL=0000"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+]
+]
+]
+},
+"10 OPEN\"FOO:\"FOR INPUT AS#1:END|RUN": {
+"Philips_VG_8020": [
+"10 OPEN\"FOO:\"FOR INPUT AS#1:END | RUN",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=F277 DEVICE=02 PTRFIL=0000",
+"A=02 BC=6B24 DE=0004 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+2,
+2,
+0,
+0,
+[
+1,
+74
+]
+]
+]
+],
+"National_CF-3300": [
+"10 OPEN\"FOO:\"FOR INPUT AS#1:END | RUN",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=DD6E DEVICE=02 PTRFIL=0000",
+"A=02 BC=6B24 DE=0004 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+2,
+2,
+0,
+0,
+[
+1,
+74
+]
+]
+]
+]
+},
+"10 OPEN\"FOO:\"FOR INPUT AS#1:STOP|RUN": {
+"Philips_VG_8020": [
+"10 OPEN\"FOO:\"FOR INPUT AS#1:STOP | RUN | Break in 10",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=F277 DEVICE=02 PTRFIL=0000"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+]
+]
+],
+"National_CF-3300": [
+"10 OPEN\"FOO:\"FOR INPUT AS#1:STOP | RUN | Break in 10",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=DD6E DEVICE=02 PTRFIL=0000"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+]
+]
+]
+},
+"10 OPEN\"FOO:\"FOR INPUT AS#1:DELETE 20|20 REM|RUN": {
+"Philips_VG_8020": [
+"10 OPEN\"FOO:\"FOR INPUT AS#1:DELETE 20 | 20 REM | RUN",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=F277 DEVICE=02 PTRFIL=0000",
+"A=02 BC=6B24 DE=0004 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+2,
+2,
+0,
+0,
+[
+1,
+74
+]
+]
+]
+],
+"National_CF-3300": [
+"10 OPEN\"FOO:\"FOR INPUT AS#1:DELETE 20 | 20 REM | RUN",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=DD6E DEVICE=02 PTRFIL=0000",
+"A=02 BC=6B24 DE=0004 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+2,
+2,
+0,
+0,
+[
+1,
+74
+]
+]
+]
+]
+},
+"OPEN\"FOO:\"FOR INPUT AS#1|END": {
+"Philips_VG_8020": [
+"OPEN\"FOO:\"FOR INPUT AS#1 | END",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=F277 DEVICE=02 PTRFIL=0000",
+"A=02 BC=6B24 DE=0004 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+2,
+2,
+0,
+0,
+[
+1,
+74
+]
+]
+]
+],
+"National_CF-3300": [
+"OPEN\"FOO:\"FOR INPUT AS#1 | END",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=DD6E DEVICE=02 PTRFIL=0000",
+"A=02 BC=6B24 DE=0004 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+2,
+2,
+0,
+0,
+[
+1,
+74
+]
+]
+]
+]
+},
+"OPEN\"FOO:\"FOR INPUT AS#1|LOAD\"FOO:A\"": {
+"Philips_VG_8020": [
+"OPEN\"FOO:\"FOR INPUT AS#1 | LOAD\"FOO:A\" | Direct statement in file",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=F277 DEVICE=02 PTRFIL=0000",
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=02 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=F16E DEVICE=02 PTRFIL=0000",
+"A=02 BC=6B24 DE=0004 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=FF9C DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FE9C DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FD9C DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FC9C DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FB9C DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FA9C DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=F99C DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=F89C DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=F79C DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=F69C DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=F59C DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FF47 DE=6BF3 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FF47 DE=6BF3 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FE47 DE=6BF3 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FD47 DE=6BF3 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FC47 DE=6BF3 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FB47 DE=6BF3 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=02 BC=6317 DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+2,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+2,
+2,
+0,
+0,
+[
+1,
+74
+]
+]
+]
+],
+"National_CF-3300": [
+"OPEN\"FOO:\"FOR INPUT AS#1 | LOAD\"FOO:A\" | Direct statement in file",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=DD6E DEVICE=02 PTRFIL=0000",
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=02 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=DC65 DEVICE=02 PTRFIL=0000",
+"A=02 BC=6B24 DE=0004 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=FF9C DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FE9C DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FD9C DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FC9C DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FB9C DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FA9C DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=F99C DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=F89C DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=F79C DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=F69C DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=F59C DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FF47 DE=6BF3 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FF47 DE=6BF3 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FE47 DE=6BF3 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FD47 DE=6BF3 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FC47 DE=6BF3 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FB47 DE=6BF3 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=02 BC=6317 DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+2,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+2,
+2,
+0,
+0,
+[
+1,
+74
+]
+]
+]
+]
+},
+"OPEN\"FOO:\"FOR INPUT AS#1|MERGE\"FOO:A\"": {
+"Philips_VG_8020": [
+"OPEN\"FOO:\"FOR INPUT AS#1 | MERGE\"FOO:A\" | Direct statement in file",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=F277 DEVICE=02 PTRFIL=0000",
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=02 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=F16E DEVICE=02 PTRFIL=0000",
+"A=08 BC=FF07 DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FE07 DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FD07 DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FC07 DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FB07 DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FA07 DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=F907 DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=F807 DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=F707 DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=F607 DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=F507 DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=02 BC=6B24 DE=0004 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=FF47 DE=6BF3 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FF47 DE=6BF3 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FE47 DE=6BF3 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FD47 DE=6BF3 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FC47 DE=6BF3 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=08 BC=FB47 DE=6BF3 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff",
+"A=02 BC=6317 DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 01 ff 00 00 4a ff 00 00 ff"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+2,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+2,
+2,
+0,
+0,
+[
+1,
+74
+]
+]
+]
+],
+"National_CF-3300": [
+"OPEN\"FOO:\"FOR INPUT AS#1 | MERGE\"FOO:A\" | Direct statement in file",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=DD6E DEVICE=02 PTRFIL=0000",
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=02 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=DC65 DEVICE=02 PTRFIL=0000",
+"A=08 BC=FF07 DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FE07 DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FD07 DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FC07 DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FB07 DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FA07 DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=F907 DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=F807 DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=F707 DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=F607 DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=F507 DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=02 BC=6B24 DE=0004 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=FF47 DE=6BF3 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FF47 DE=6BF3 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FE47 DE=6BF3 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FD47 DE=6BF3 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FC47 DE=6BF3 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=08 BC=FB47 DE=6BF3 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26",
+"A=02 BC=6317 DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 01 5f e5 5f 4a 5f b1 00 26"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+2,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+2,
+2,
+0,
+0,
+[
+1,
+74
+]
+]
+]
+]
+},
+"OPEN\"BAR:X\"FOR INPUT AS#1": {
+"Philips_VG_8020": [
+"Bad file name",
+[
+"[BAR] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000"
+],
+[
+[
+255,
+"BAR",
+0,
+0,
+0
+]
+]
+],
+"National_CF-3300": [
+"Bad file name",
+[
+"[BAR] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000"
+],
+[
+[
+255,
+"BAR",
+0,
+0,
+0
+]
+]
+]
+},
+"SAVE\"BAR:X\"": {
+"Philips_VG_8020": [
+"Bad file name",
+[
+"[BAR] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000"
+],
+[
+[
+255,
+"BAR",
+0,
+0,
+0
+]
+]
+],
+"National_CF-3300": [
+"Bad file name",
+[
+"[BAR] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000"
+],
+[
+[
+255,
+"BAR",
+0,
+0,
+0
+]
+]
+]
+},
+"LOAD\"BAR:X\"": {
+"Philips_VG_8020": [
+"Bad file name",
+[
+"[BAR] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000"
+],
+[
+[
+255,
+"BAR",
+0,
+0,
+0
+]
+]
+],
+"National_CF-3300": [
+"Bad file name",
+[
+"[BAR] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000"
+],
+[
+[
+255,
+"BAR",
+0,
+0,
+0
+]
+]
+]
+},
+"10 PRINT 1|20 A=2|SAVE\"FOO:X\"": {
+"Philips_VG_8020": [
+"10 PRINT 1 | 20 A=2 | SAVE\"FOO:X\"",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A02 HL=F16E DEVICE=02 PTRFIL=0000",
+"A=06 BC=F731 DE=02C9 HL=F16E DEVICE=02 PTRFIL=F16E: 02 ff 00 00 4a ff 00 00 ff",
+"A=06 BC=F730 DE=01C9 HL=F16E DEVICE=02 PTRFIL=F16E: 02 ff 00 00 4a ff 00 00 ff",
+"A=06 BC=F720 DE=00C9 HL=F16E DEVICE=02 PTRFIL=F16E: 02 ff 00 00 4a ff 00 00 ff",
+"A=06 BC=F550 DE=F800 HL=F16E DEVICE=02 PTRFIL=F16E: 02 ff 00 00 4a ff 00 00 ff",
+"A=06 BC=F552 DE=F800 HL=F16E DEVICE=02 PTRFIL=F16E: 02 ff 00 00 4a ff 00 00 ff",
+"A=06 BC=F549 DE=F800 HL=F16E DEVICE=02 PTRFIL=F16E: 02 ff 00 00 4a ff 00 00 ff",
+"A=06 BC=F54E DE=F800 HL=F16E DEVICE=02 PTRFIL=F16E: 02 ff 00 00 4a ff 00 00 ff",
+"A=06 BC=F554 DE=F800 HL=F16E DEVICE=02 PTRFIL=F16E: 02 ff 00 00 4a ff 00 00 ff",
+"A=06 BC=F520 DE=F800 HL=F16E DEVICE=02 PTRFIL=F16E: 02 ff 00 00 4a ff 00 00 ff",
+"A=06 BC=F531 DE=F800 HL=F16E DEVICE=02 PTRFIL=F16E: 02 ff 00 00 4a ff 00 00 ff",
+"A=06 BC=F50D DE=F800 HL=F16E DEVICE=02 PTRFIL=F16E: 02 ff 00 00 4a ff 00 00 ff",
+"A=06 BC=F50A DE=F800 HL=F16E DEVICE=02 PTRFIL=F16E: 02 ff 00 00 4a ff 00 00 ff",
+"A=06 BC=F732 DE=02C9 HL=F16E DEVICE=02 PTRFIL=F16E: 02 ff 00 00 4a ff 00 00 ff",
+"A=06 BC=F730 DE=01C9 HL=F16E DEVICE=02 PTRFIL=F16E: 02 ff 00 00 4a ff 00 00 ff",
+"A=06 BC=F720 DE=00C9 HL=F16E DEVICE=02 PTRFIL=F16E: 02 ff 00 00 4a ff 00 00 ff",
+"A=06 BC=F541 DE=FC00 HL=F16E DEVICE=02 PTRFIL=F16E: 02 ff 00 00 4a ff 00 00 ff",
+"A=06 BC=F53D DE=FC00 HL=F16E DEVICE=02 PTRFIL=F16E: 02 ff 00 00 4a ff 00 00 ff",
+"A=06 BC=F532 DE=FC00 HL=F16E DEVICE=02 PTRFIL=F16E: 02 ff 00 00 4a ff 00 00 ff",
+"A=06 BC=F50D DE=FC00 HL=F16E DEVICE=02 PTRFIL=F16E: 02 ff 00 00 4a ff 00 00 ff",
+"A=06 BC=F50A DE=FC00 HL=F16E DEVICE=02 PTRFIL=F16E: 02 ff 00 00 4a ff 00 00 ff",
+"A=02 BC=6317 DE=0004 HL=F16E DEVICE=02 PTRFIL=F16E: 02 ff 00 00 4a ff 00 00 ff"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+2
+],
+0
+],
+[
+6,
+2,
+49,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+48,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+32,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+80,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+82,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+73,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+78,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+84,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+32,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+49,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+13,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+10,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+50,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+48,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+32,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+65,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+61,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+50,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+13,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+10,
+0,
+[
+2,
+74
+]
+],
+[
+2,
+2,
+0,
+0,
+[
+2,
+74
+]
+]
+]
+],
+"National_CF-3300": [
+"10 PRINT 1 | 20 A=2 | SAVE\"FOO:X\"",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A02 HL=DC65 DEVICE=02 PTRFIL=0000",
+"A=06 BC=F731 DE=02C9 HL=DC65 DEVICE=02 PTRFIL=DC65: 02 5f e5 5f 4a 5f b1 00 26",
+"A=06 BC=F730 DE=01C9 HL=DC65 DEVICE=02 PTRFIL=DC65: 02 5f e5 5f 4a 5f b1 00 26",
+"A=06 BC=F720 DE=00C9 HL=DC65 DEVICE=02 PTRFIL=DC65: 02 5f e5 5f 4a 5f b1 00 26",
+"A=06 BC=F550 DE=F800 HL=DC65 DEVICE=02 PTRFIL=DC65: 02 5f e5 5f 4a 5f b1 00 26",
+"A=06 BC=F552 DE=F800 HL=DC65 DEVICE=02 PTRFIL=DC65: 02 5f e5 5f 4a 5f b1 00 26",
+"A=06 BC=F549 DE=F800 HL=DC65 DEVICE=02 PTRFIL=DC65: 02 5f e5 5f 4a 5f b1 00 26",
+"A=06 BC=F54E DE=F800 HL=DC65 DEVICE=02 PTRFIL=DC65: 02 5f e5 5f 4a 5f b1 00 26",
+"A=06 BC=F554 DE=F800 HL=DC65 DEVICE=02 PTRFIL=DC65: 02 5f e5 5f 4a 5f b1 00 26",
+"A=06 BC=F520 DE=F800 HL=DC65 DEVICE=02 PTRFIL=DC65: 02 5f e5 5f 4a 5f b1 00 26",
+"A=06 BC=F531 DE=F800 HL=DC65 DEVICE=02 PTRFIL=DC65: 02 5f e5 5f 4a 5f b1 00 26",
+"A=06 BC=F50D DE=F800 HL=DC65 DEVICE=02 PTRFIL=DC65: 02 5f e5 5f 4a 5f b1 00 26",
+"A=06 BC=F50A DE=F800 HL=DC65 DEVICE=02 PTRFIL=DC65: 02 5f e5 5f 4a 5f b1 00 26",
+"A=06 BC=F732 DE=02C9 HL=DC65 DEVICE=02 PTRFIL=DC65: 02 5f e5 5f 4a 5f b1 00 26",
+"A=06 BC=F730 DE=01C9 HL=DC65 DEVICE=02 PTRFIL=DC65: 02 5f e5 5f 4a 5f b1 00 26",
+"A=06 BC=F720 DE=00C9 HL=DC65 DEVICE=02 PTRFIL=DC65: 02 5f e5 5f 4a 5f b1 00 26",
+"A=06 BC=F541 DE=FC00 HL=DC65 DEVICE=02 PTRFIL=DC65: 02 5f e5 5f 4a 5f b1 00 26",
+"A=06 BC=F53D DE=FC00 HL=DC65 DEVICE=02 PTRFIL=DC65: 02 5f e5 5f 4a 5f b1 00 26",
+"A=06 BC=F532 DE=FC00 HL=DC65 DEVICE=02 PTRFIL=DC65: 02 5f e5 5f 4a 5f b1 00 26",
+"A=06 BC=F50D DE=FC00 HL=DC65 DEVICE=02 PTRFIL=DC65: 02 5f e5 5f 4a 5f b1 00 26",
+"A=06 BC=F50A DE=FC00 HL=DC65 DEVICE=02 PTRFIL=DC65: 02 5f e5 5f 4a 5f b1 00 26",
+"A=02 BC=6317 DE=0004 HL=DC65 DEVICE=02 PTRFIL=DC65: 02 5f e5 5f 4a 5f b1 00 26"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+2
+],
+0
+],
+[
+6,
+2,
+49,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+48,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+32,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+80,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+82,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+73,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+78,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+84,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+32,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+49,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+13,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+10,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+50,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+48,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+32,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+65,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+61,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+50,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+13,
+0,
+[
+2,
+74
+]
+],
+[
+6,
+2,
+10,
+0,
+[
+2,
+74
+]
+],
+[
+2,
+2,
+0,
+0,
+[
+2,
+74
+]
+]
+]
+]
+},
+"OPEN\"FOO:\"FOR INPUT AS#1:LINEINPUT#1,A$:PRINTA$:LINEINPUT#1,B$:PRINTB$": {
+"Philips_VG_8020": [
+"AB | D | E,FGH",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=F277 DEVICE=02 PTRFIL=0000",
+"A=08 BC=487B DE=0000 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=FE41 DE=0000 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=FD42 DE=0000 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=FD0D DE=0000 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=12 BC=FD43 DE=0000 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=487B DE=0000 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=FE44 DE=0000 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=FD0A DE=0000 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=FC0A DE=0000 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=FB2C DE=0000 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=FA46 DE=0000 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=F91A DE=0000 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=F847 DE=0000 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=F748 DE=0000 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=F70D DE=0000 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+18,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+]
+]
+],
+"National_CF-3300": [
+"AB | D | E,FGH",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=DD6E DEVICE=02 PTRFIL=0000",
+"A=08 BC=487B DE=0000 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=FE41 DE=0000 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=FD42 DE=0000 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=FD0D DE=0000 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=12 BC=FD43 DE=0000 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=487B DE=0000 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=FE44 DE=0000 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=FD0A DE=0000 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=FC0A DE=0000 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=FB2C DE=0000 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=FA46 DE=0000 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=F91A DE=0000 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=F847 DE=0000 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=F748 DE=0000 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=F70D DE=0000 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+18,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+]
+]
+]
+},
+"OPEN\"FOO:\"FOR INPUT AS#1:INPUT#1,A$,B$,C$:PRINTA$;\"/\";B$;\"/\";C$": {
+"Philips_VG_8020": [
+"AB/DE/FGH",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=F277 DEVICE=02 PTRFIL=0000",
+"A=08 BC=4BF1 DE=2C2C HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=FE41 DE=2C2C HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=FD42 DE=2C2C HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=FD0D DE=2C2C HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=12 BC=FD43 DE=2C2C HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=4BF1 DE=2C2C HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=FE44 DE=2C2C HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=FE0A DE=2C2C HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=FD0A DE=2C2C HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=4BF1 DE=2C2C HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=FE46 DE=2C2C HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=FD1A DE=2C2C HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=FC47 DE=2C2C HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=FB48 DE=2C2C HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=FB0D DE=2C2C HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+18,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+]
+]
+],
+"National_CF-3300": [
+"AB/DE/FGH",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=DD6E DEVICE=02 PTRFIL=0000",
+"A=08 BC=4BF1 DE=2C2C HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=FE41 DE=2C2C HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=FD42 DE=2C2C HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=FD0D DE=2C2C HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=12 BC=FD43 DE=2C2C HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=4BF1 DE=2C2C HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=FE44 DE=2C2C HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=FE0A DE=2C2C HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=FD0A DE=2C2C HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=4BF1 DE=2C2C HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=FE46 DE=2C2C HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=FD1A DE=2C2C HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=FC47 DE=2C2C HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=FB48 DE=2C2C HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=FB0D DE=2C2C HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+18,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+]
+]
+]
+},
+"OPEN\"FOO:\"FOR INPUT AS#1:A$=INPUT$(12,#1):FORI=1TO12:PRINTASC(MID$(A$,I));:NEXT": {
+"Philips_VG_8020": [
+"65 66 13 67 68 10 69 44 70 | 26 71 72",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=F277 DEVICE=02 PTRFIL=0000",
+"A=08 BC=000C DE=F698 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=000B DE=F698 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=000A DE=F698 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=0009 DE=F698 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=0008 DE=F698 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=0007 DE=F698 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=0006 DE=F698 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=0005 DE=F698 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=0004 DE=F698 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=0003 DE=F698 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=0002 DE=F698 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00",
+"A=08 BC=0001 DE=F698 HL=F277 DEVICE=02 PTRFIL=F277: 01 ff ff 00 4a ff ff 00 00"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+]
+]
+],
+"National_CF-3300": [
+"65 66 13 67 68 10 69 44 70 | 26 71 72",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A01 HL=DD6E DEVICE=02 PTRFIL=0000",
+"A=08 BC=000C DE=F698 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=000B DE=F698 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=000A DE=F698 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=0009 DE=F698 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=0008 DE=F698 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=0007 DE=F698 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=0006 DE=F698 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=0005 DE=F698 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=0004 DE=F698 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=0003 DE=F698 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=0002 DE=F698 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff",
+"A=08 BC=0001 DE=F698 HL=DD6E DEVICE=02 PTRFIL=DD6E: 01 ff ff ff 4a ff ff 00 ff"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+1
+],
+0
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+],
+[
+8,
+2,
+0,
+0,
+[
+1,
+74
+]
+]
+]
+]
+},
+"OPEN\"FOO:\"AS#1:PUT#1,3": {
+"Philips_VG_8020": [
+"Syntax error",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A04 HL=F277 DEVICE=02 PTRFIL=0000",
+"A=04 BC=8013 DE=F430 HL=F277 DEVICE=02 PTRFIL=F277: 04 ff ff 00 4a ff ff 00 00"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+4
+],
+0
+],
+[
+4,
+2,
+0,
+0,
+[
+4,
+74
+]
+]
+]
+],
+"National_CF-3300": [
+"Syntax error",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A04 HL=DD6E DEVICE=02 PTRFIL=0000",
+"A=04 BC=8013 DE=F430 HL=DD6E DEVICE=02 PTRFIL=DD6E: 04 ff ff ff 4a ff ff 00 ff"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+4
+],
+0
+],
+[
+4,
+2,
+0,
+0,
+[
+4,
+74
+]
+]
+]
+]
+},
+"OPEN\"FOO:\"AS#1:FIELD#1,3 AS A$": {
+"Philips_VG_8020": [
+"Illegal function call",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A04 HL=F277 DEVICE=02 PTRFIL=0000"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+4
+],
+0
+]
+]
+],
+"National_CF-3300": [
+"Illegal function call",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A04 HL=DD6E DEVICE=02 PTRFIL=0000"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+4
+],
+0
+]
+]
+]
+}
+}

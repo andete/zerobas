@@ -137,6 +137,9 @@ The one rung not yet proven is **RAM usage**.
 
 ## What we found, and how
 
+- **`NEW` left open files open** (fixed 2026-12-24). On both references it
+  closes them; here a disk file open for output lost what was written to it
+  ([`devcart_probe.out`](../../evidence/devcart_probe.out)).
 - **`NEW` inside a program was a `Syntax error`** (fixed 2026-09-12,
   D-NEWSTMT). zerobas only recognised `NEW` as a word typed at the prompt; a
   program that reached it failed. Before fixing it, the VG-8020 was asked what

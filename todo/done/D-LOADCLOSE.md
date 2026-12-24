@@ -1,4 +1,4 @@
-- [ ] **D-LOADCLOSE — A successful LOAD or MERGE closes every open file on the CF-3300; zerobas keeps them**
+- [x] **D-LOADCLOSE — A successful LOAD or MERGE closes every open file on the CF-3300; zerobas keeps them**
       🎚️ TIER 6 — every edge: no program seen relying on it either way. Raise it if one turns up (a chained program
       that keeps writing #1 after a MERGE works here and fails on the CF; one that leaves #1 unclosed before a LOAD has
       it flushed and closed there, left open here).
@@ -17,3 +17,5 @@
       measure FDC"), the place a close-all before the load would sit (evidence/copyslow_fcb0_plan.md).
       🤖 **AUTONOMOUS** — the fix is the reference's measured behaviour; it needs only the order question above (close
       before or after the read) settled by a run with a failing ASCII LOAD / MERGE as well.
+      ✅ **2026-12-24**: LOAD closes the files when it clears the program, after its own file is found; MERGE at the first line it stores, as a
+        typed line does. NEW and DELETE left them open too, and a file open for output lost its data. Gate: `make devcart-acceptance`.

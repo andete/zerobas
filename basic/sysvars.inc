@@ -1566,7 +1566,8 @@ CONTVALID       equ     $F736   ; 1 = a CONT resume point is valid (1)
 ; case); the +0 drive code is filled by the parser but ignored (single drive A).
 ; Evidence: basic/PROVENANCE.md §disk-BLOAD scratch FCB.
 DISK_FCB        equ     $EF9B   ; DISK-ONLY: scratch name block (12 bytes)
-DISK_FCB_DRV    equ     DISK_FCB        ; +0: drive code (0=default,1=A,2=B); read only by the FCB header stamp
+DISK_FCB_DRV    equ     DISK_FCB        ; +0: drive code (0=default,1=A,2=B), or a cartridge's device; read only by the FCB header stamp
+EXT_DRV         equ     9               ; DISK_FCB_DRV from here on: a cartridge's device (basic/extdev.asm)
 DISK_FCB_NAME   equ     DISK_FCB + 1    ; DISK-ONLY: +1..+11: 8.3 name field (11 bytes)
 ; The disk ROM's slot id, which its INIT records, so the disk verbs can CALSLT the disk ROM's standard DSKIO ($4010)
 ; across slots (basic/fat.asm dskio_calslt). Unambiguous because the machine has

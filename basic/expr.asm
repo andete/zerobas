@@ -1044,6 +1044,8 @@ ev_ff_eof:                                  ; EOF(n): -1 at end of the input fil
                 ; disk.rom to read.
                 ; Evidence: evidence/eofcas_run.out.
                 jr      nc,eof_dev
+                ld      c,4
+                call    ext_fn              ; a cartridge's file answers itself
                 ; A disk channel answers EOF only when it is open FOR INPUT:
                 ; OUTPUT, APPEND and RANDOM are Bad file mode (61), trappable (CF-3300).
                 ; A = FCH_MODES[E] (fch_mode_class), INPUT = 1. INPUT$'s own 61
@@ -1078,6 +1080,7 @@ ev_ff_lof:                                  ; LOF(n): length of open input file 
 ev_ff_field:                                ; C = the din_call op (6 LOF, 8 LOC)
                 call    fch_mode_class      ; device/cassette channels have no length
                 jp      nc,ev_f_ifc         ; ERR 5, as ev_ff_eof above
+                call    ext_fn
                 ld      a,e                 ; (fch_mode_class keeps C)
                 ld      (FCH_ACTIVE),a      ; the channel live: disk.rom reads it -- and
                                             ; it STAYS live, so

@@ -100,14 +100,6 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
 
 ## Differences from the reference
 
-On disk, one user-visible difference is known:
-
-- **`LOAD` from disk leaves open files open** (D-LOADCLOSE, measured
-  2026-12-01). On the CF-3300 a successful `LOAD`, tokenised or ASCII, closes
-  every open file, so a later `PRINT #1` says `File not OPEN`. zerobas keeps
-  them open. A `LOAD` that fails (for example `Disk offline`) leaves them open
-  on both ([readings](../../evidence/AE_closeall.out)).
-
 Two items concern `LOAD`:
 
 - **One open internal item is filed against `LOAD`**: moving the disk channels
@@ -136,6 +128,11 @@ Two items concern `LOAD`:
 **RAM usage** is not yet proven.
 
 ## What we found, and how
+
+- **`LOAD` left open files open** (fixed 2026-12-24, D-LOADCLOSE). A `LOAD`
+  that finds its file closes every open file, as on the CF-3300; one that fails
+  before that leaves them open on both
+  ([readings](../../evidence/AE_closeall.out)).
 
 - **A disk `LOAD` went through a sector buffer, and lost its place on the
   disk** (fixed 2026-11-07, D-LOADDIRECT). Logging the floppy controller's

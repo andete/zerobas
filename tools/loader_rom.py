@@ -80,6 +80,15 @@ CUT = {
     "tk_end": [("inc de", "ld (de),a", "inc de", "ld (de),a", "dec de", "dec de")],     # for a typed line
     "dt_lp": [("ld (DT_TOK),hl", "xor a", "ld (DT_TOKN),a", "ld (DT_TOKN+1),a")],   # the window of the second ROM
 }
+# The devices of cartridges (basic/extdev.asm) are not in the small BASIC: these runs go wherever they stand.
+CUT_ANYWHERE = [
+    ("call blk_ext", "ld a,2", "jp c,ext_call"),
+    ("ld a,6", "call blk_ext", "jr c,pch_ext"),
+    ("ld b,a", "call blk_ext", "jp c,ext_in"),
+    ("ld a,(DISK_FCB_DRV)", "cp EXT_DRV", "jp nc,ext_open"),
+    ("ld a,(DISK_FCB_DRV)", "cp EXT_DRV", "jr nc,msf_back"),
+    ("ld a,(DISK_FCB_DRV)", "cp EXT_DRV", "ret nc"),
+]
 # `ld de,X / ret` tells the main ROM to go on at X; here the routine goes there itself.
 CONTINUES = {"sub/loadsave.asm", "sub/filestmt.asm"}
 CONTINUES_NOT = {"ls_exec", "ls_pop_exec"}       # also reached through a real call
@@ -351,6 +360,8 @@ class Loader:
                     break
             else:
                 fail(f"{x}: {' / '.join(run)} is not there to take out")
+        for run in CUT_ANYWHERE:
+            src = "\n".join(src + [""]).replace("\n".join(run + ("",)), "").split("\n")[:-1]
         # what stands behind a jump without a label is there for its address in the full ROM only
         src = src[:next((n + 1 for n, ln in enumerate(src) if leaves(" " + ln)), len(src))]
         ends, out, i = self.ends(src), [], 0
@@ -540,7 +551,7 @@ class Assembler:
         while True:
             with open(self.stem + ".asm", "w") as f:
                 f.write("\n".join(HEAD + body + self.tail) + "\n")
-            r = subprocess.run([PASMO, *PASMOFLAGS, self.stem + ".asm", self.stem + ".rom", self.stem + ".sym"],
+            r = subprocess.run([PASMO, *PASMOFLAGS, self.stem + ".asm", self.stem + ".part", self.stem + ".sym"],
                                capture_output=True, text=True)
             text = r.stdout + r.stderr
             m = re.search(r"Relative jump out of range\s+on line (\d+)", text)
@@ -562,8 +573,9 @@ class Assembler:
 HEAD = ["; made by tools/loader_rom.py", f"{IND}org ${BASE:04X}", f'{IND}db "AB"', f"{IND}dw init,0,0,0,0,0,0"]
 
 
-def place(body, fixed, asm, stay):
-    """Put each fixed block at its address, between two routines, and fill the gap with routines from further on."""
+def place(body, fixed, asm, stay, spare):
+    """Put each fixed block at its address, between two routines, and fill the gap with routines from further on.
+    spare: the bytes left open in each gap at least, for jumps that become longer. None: it does not fit so."""
     lost = 0
     for addr in sorted(fixed):
         later = [ln for a in sorted(fixed) if a > addr for ln in fixed[a]]
@@ -582,7 +594,7 @@ def place(body, fixed, asm, stay):
         starts = [i for i in range(at, len(body)) if is_label(body[i]) and leaves(body[i - 1])]
         blocks = [(sym[body[y][:-1]] - sym[body[x][:-1]], x, y) for x, y in zip(starts, starts[1:])
                   if not any(is_label(ln) and ln[:-1] in stay for ln in body[x:y])]
-        for slack in range(40):                 # moving a routine can make a jump longer
+        for slack in range(spare, 40):                 # moving a routine can make a jump longer
             pick, room = [], gap - slack
             for size, x, y in sorted(blocks, reverse=True):
                 if 0 < size <= room:
@@ -598,7 +610,7 @@ def place(body, fixed, asm, stay):
             if sym and all(v < BASE for n, v in sym.items() if n.startswith("gap_")):
                 break
         else:
-            fail(f"no place for ${addr:04X}")
+            return None
         body, lost = new, lost + room + slack
     sym = asm(body)
     if any(v >= BASE for n, v in sym.items() if n.startswith("gap_")):
@@ -672,8 +684,11 @@ def build(stem, prompt):
     # what comes there.
     for pad in range(1 + 0x1D - 0x10):
         lead = [f"{IND}ds {pad}, $FF"] if pad else []
-        body1, sym, lost = place(lead + body, fixed, asm, stay)
-        got = open(stem + ".rom", "rb").read()
+        placed = next(filter(None, (place(lead + body, fixed, asm, stay, spare) for spare in (2, 4, 0, 8, 16))), None)
+        if not placed:
+            fail("no place for the fixed addresses")
+        body1, sym, lost = placed
+        got = open(stem + ".part", "rb").read()
         if got[BASE - start + 0x1C] >= 0x90:
             break
     for x, g in guards:
@@ -710,7 +725,8 @@ def main():
             fail(f"{need} is missing: `make machines` first")
     stem = "build/prompt" if prompt else "build/loader"
     rom, size, lost, job, below, room = build(stem, prompt)
-    open(stem + ".rom", "wb").write(rom)
+    open(stem + ".rom", "wb").write(rom)         # only now: a build that fails leaves no ROM that looks new
+    os.remove(stem + ".part")
     for v in VARIANTS if prompt else [None]:
         image = bytearray(open(IMAGE if v is None else VARIANT % v, "rb").read()[:BASE] + rom)
         for addr, code in below.items():

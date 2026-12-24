@@ -129,6 +129,8 @@ pe_delete:
                 ; since a failing delete must leave the CONT point alone (its CONT
                 ; still resumes).
                 ld      (CONTVALID),a       ; A = 0 (the Z above)
+                ld      ix,p0_fch_close_all ; the open files are closed, as NEW does
+                call    p1cb
                 ; R-D8: the run stops, as with END: the run loop tests ENDFLAG right
                 ; after `exec` returns, before it dereferences CURLINE (which points
                 ; into the text just memmoved).

@@ -145,11 +145,15 @@ gp_nochan:
                 call    fch_mode_class      ; ERR 59 if NOT OPEN; CF set = disk
                 pop     hl                  ; channel; E (the channel) survives
                 jr      nc,gp_dev           ; LPT:/CRT: -> ERR 58 sequential i/o only
-                cp      4
-                jr      nz,gp_bfm           ; a disk channel must be RANDOM -> ERR 61
                 push    hl                  ; the text at `,r` or the statement's end
+                ld      c,a
                 ld      a,e
                 call    ms_blk              ; HL = the file's block
+                call    blk_ext
+                jp      c,gp_ext
+                ld      a,c
+                cp      4
+                jr      nz,gp_bfm           ; a disk channel must be RANDOM -> ERR 61
                 ld      (PTRFIL),hl
                 pop     de
                 pop     af
@@ -437,7 +441,6 @@ zpg_set:
                 pop     hl
                 ret
                 include "basic/mschan-in.inc"
-dev_lpt:        db      "LPT:",0            ; with dev_crt / dev_grp (basic/files.asm)
                 ds      $739A - $, $00
 ; Pin $739A: a real disk ROM returns here from H.BINL when the loaded program is to run (`,R`, RUN "name"),
 ; with VARTAB at the program's end.

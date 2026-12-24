@@ -57,6 +57,7 @@ CF-3300 it agreed.
 | `"CRT:"` | the screen | output only |
 | `"LPT:"` | the printer | output only |
 | `"GRP:"` | text on the graphics screen | output only, one channel at a time |
+| `"NAME:"` | a cartridge with a `DEVICE` word in its header | the cartridge decides |
 
 - **With no `FOR` clause** a disk file is opened for random access, and a
   `CRT:` or `LPT:` channel for output.
@@ -78,8 +79,14 @@ CF-3300 it agreed.
   `PRINT #` always pads 14 spaces. Only one `GRP:` channel may be open.
   `PRINT #` in `SCREEN 0` or `1` is `Illegal function call` (5); the
   `OPEN` is accepted there. Details: [`OPEN`](../keywords/OPEN.md).
-- **Other device names** are not measured on either machine. The cassette
-  is [cassette.md](cassette.md).
+- **Any other name with a `:`** is asked of the cartridges that have a
+  `DEVICE` word in their header, in slot order; when none answers it is
+  `Bad file name` (56). With a disk ROM a single letter is always a drive.
+  How a cartridge is called for `OPEN`, `PRINT #`, `INPUT #`, `CLOSE`, `EOF`,
+  `LOAD` and `SAVE` is at the top of [`extdev.asm`](../../basic/extdev.asm);
+  the calls are the same on the VG-8020, the CF-3300 and zerobas
+  ([`devcart_probe.out`](../../evidence/devcart_probe.out)).
+- The cassette is [cassette.md](cassette.md).
 
 ### Sequential and random access
 
@@ -130,7 +137,7 @@ header, then the 256-byte record buffer, 265 bytes in all.
 | offset | holds | values written by `OPEN` |
 |---|---|---|
 | +0 | the mode | 1 input, 2 output or append, 4 random |
-| +4 | the device | 0 a disk file named without a drive, 1 `A:`, &HFC `GRP:`, &HFD `CRT:`, &HFE `LPT:`, &HFF `CAS:` |
+| +4 | the device | 0 a disk file named without a drive, 1 `A:`, &H44 to &HFB a cartridge, &HFC `GRP:`, &HFD `CRT:`, &HFE `LPT:`, &HFF `CAS:` |
 | +6 | the position | the write position of a disk output or append channel; 0 for a disk input or random channel |
 | +9 | the record buffer | 256 bytes |
 
@@ -281,6 +288,8 @@ one.
 - `make kwsweep` — every channel statement's everyday row and error rows.
 - `make chancost-characterize` — what `MAXFILES` costs, clears and accepts.
 - `make fcbhdr-acceptance` — the header bytes after `OPEN`, per device.
+- `make devcart-acceptance` — a cartridge's device against the VG-8020 and
+  the CF-3300, and which statements close open files.
 - `make opengrp-acceptance` — the `GRP:` device against the VG-8020.
 - `make fcb0-acceptance` — channel 0's block and the blocks' order.
 - `make badfnum-acceptance`, `make nohash-acceptance` — channel numbers.

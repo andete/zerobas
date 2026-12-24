@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""D-ENDCLOSE (docs/disk/cbios-integration.md): DOES `END` CLOSE AN OPEN FILE? A disk file and `CRT:`, on the
+"""DOES `END` CLOSE AN OPEN FILE? A disk file and `CRT:`, on the
 VG-8020 + Sony HBD-F1, the National CF-3300 and zerobas.
 
 Joost 2026-11-25: "yes, measure that". kstop.py's goldfish pass found the VG-8020 answering `File not OPEN` to a
@@ -18,8 +18,7 @@ The VG-8020 + HBD-F1 is composed here (`Philips_VG_8020_HBDF1` in openMSX's user
 Philips_VG_8020 config with its external slot 1 holding the Sony_HBD-F1 extension's drive -- the shape of the
 Philips_VG_8020_NMS1200 machine the spec rows use -- since run_cases takes no -ext.
 
-Clean room: typed BASIC in, the screen out. Exit 0 when both references close and zerobas's open files read as pinned
-(D-ENDCLOSE); 1 otherwise; 2 a missing reading.
+Clean room: typed BASIC in, the screen out. Exit 0 when all three close; 1 otherwise; 2 a missing reading.
 """
 import os
 import re
@@ -91,17 +90,11 @@ def main():
         print(f"\nINSTRUMENT FAULT: no reading on {blind}")
         return 2
     # MEASURED 2026-11-26 (evidence/AE_endclose1.out): both references CLOSE, for a disk file and CRT: alike -- no
-    # split, so no ruling is needed. zerobas leaves both open: D-ENDCLOSE, pinned as KNOWN. A reference moving means
-    # the instrument did; zerobas closing means the fix landed and the pin must go.
+    # split. A reference moving means the instrument did.
     bad = [f"{side} {dev}" for side in ("VG", "CF") for dev, _ in DEVICES if not got[(side, dev)].startswith("CLOSED")]
-    zb = {dev: got[("ZB", dev)] for dev, _ in DEVICES}
-    fixed = [dev for dev, v in zb.items() if v.startswith("CLOSED")]
-    odd = [dev for dev, v in zb.items() if not v.startswith(("CLOSED", "OPEN"))]
-    if fixed:
-        print(f"🔴 D-ENDCLOSE FIXED on {fixed}: drop the KNOWN pin")
-    ok = not bad and not fixed and not odd
-    print(f"\n{'PASS' if ok else 'FAIL'}: both references close every file at END"
-          + (" (zerobas's open files pinned: D-ENDCLOSE)" if ok else f" -- references {bad}, zerobas odd {odd}"))
+    bad += [f"ZB {dev}" for dev, _ in DEVICES if not got[("ZB", dev)].startswith("CLOSED")]
+    ok = not bad
+    print(f"\n{'PASS' if ok else 'FAIL'}: every file is closed at END" + ("" if ok else f" -- not on {bad}"))
     return 0 if ok else 1
 
 
