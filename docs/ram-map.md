@@ -33,7 +33,7 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **382** in the MSX standard work area at or above `$F380`.
+* **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **380** in the MSX standard work area at or above `$F380`.
 * **disk** — 108 declared addresses in this project's own workspace `$E000..$F37F` (103 with a machine-readable width), plus **81** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
@@ -220,8 +220,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$F3E9` |  | `basic` | `FORCLR` | foreground colour |  |
 | `$F3EA` |  | `basic` | `BAKCLR` | background colour |  |
 | `$F3EB` |  | `basic` | `BDRCLR` | border colour |  |
-| `$F3EC` | 2 B | `basic` | `GFX_SN` | $F3EC: SPRITE$ entry index / PUT SPRITE plane (2) |  |
-| `$F3EE` | 2 B | `basic` | `GFX_SDESC` | $F3EE: SPRITE$(n)= RHS string descriptor |  |
+| `$F3EC` | 2 B | `basic` | `GFX_SN` | $F3EC: PUT SPRITE plane (2) |  |
 | `$F3F0` | 2 B | `basic` | `GFX_SC` | $F3F0: PUT SPRITE colour (2). x/y need no cells -- (2 B) |  |
 | `$F3F2` | 1 B | `basic` | `ATRBYT` | current graphics attribute / plot colour (1) |  |
 | `$F3F3` |  | `basic` | `QUEUES` | (2) the queue table's address: QUETAB as the boot leaves it |  |
@@ -242,7 +241,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$F416` | 1 B | `basic` | `PRTFLG` | PUBLISHED: 1 while LPRINT or LLIST writes to the printer, else 0 (1) |  |
 | `$F417` |  | `basic` | `NTMSXP` |  |  |
 | `$F419` | 2 B | `basic` | `GFX_G8N` | $F419: written index n (int16 LE) (2) |  |
-| `$F41B` | 1 B | `basic` | `GFX_VLEN` | $F41B: the entry size the tenant read back (1) |  |
 | `$F41C` |  | `basic` | `CURLIN` | the number of the line that runs, $FFFF for a typed one and at the prompt |  |
 | `$F41C` |  | `disk` | `CURLIN` | PUBLISHED (MSX2 TH): the line being run, $FFFF in direct mode |  |
 | `$F41E` | 1 B | `basic` | `KBFMIN` | TOKBUF-1; a `:`, the byte before the direct-mode statement that SAVTXT names (1) |  |

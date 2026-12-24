@@ -364,6 +364,11 @@ MODEL_MSX:      equ     MODEL_SUBROM
                 jp      setplt
 
 ; $0151 PUTSPRT (BASIC)
+        IF DEFINED MERGED_BASIC
+                ds      $0151 - $,$C9
+                ei
+                jp      bas_put_sprite
+        ENDIF
 ; $0155 COLOR   (BASIC)
         IF DEFINED MERGED_BASIC
                 ds      $0155 - $,$C9

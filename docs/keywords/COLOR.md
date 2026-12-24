@@ -89,7 +89,10 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 - The colours run from 0 to 15, in `SCREEN 6` to 31 and in `SCREEN 8` to 255.
 - `COLOR` alone and `COLOR=NEW` give the standard palette back; `COLOR=RESTORE` takes the palette from its copy in video memory.
 - `COLOR=(colour,red,green,blue)` sets one palette colour, each part 0 to 7; a part left out stays.
-- `COLOR SPRITE` and `COLOR SPRITE$` are not there yet.
+- `COLOR SPRITE(plane)=colour` gives all 16 lines of a sprite one colour, 0 to 127; `COLOR SPRITE$(plane)=text` gives each line the
+  byte of its own, as far as the text goes. Both need `SCREEN 4` or up (error 5), and take the byte as it is: 64 and 32 are the
+  VDP's bits for sprites that mix and do not collide, and in `COLOR SPRITE$` 128 is the shift to the left.
+  ([`sprstmt2_probe.out`](../../evidence/sprstmt2_probe.out))
 
 Measured line by line on the NMS 8250, the FS-A1WSX and
 the FS-A1GT; zerobas's MSX2 test machine gives

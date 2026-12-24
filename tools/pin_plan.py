@@ -156,6 +156,8 @@ PINS = [
     Pin(0x520F, 3, "call", "eval_int16_checked", "an integer (body): call eval_int16_checked"),
     Pin(0x5439, 2, bytes.fromhex("ED5B"), None, "DAC as an address (body): ld de,(DAC+2)"),
     Pin(0x521C, 3, "jp", "ms_getbyt", "GETBYT: jp ms_getbyt"),
+    Pin(0x579C, 3, "call", "skip_spaces", "a coordinate, an `@` or a lone `-` allowed (body): call skip_spaces / cp '@'"),
+    Pin(0x57AB, 3, "call", "coord_read", "a coordinate: call coord_read, then the work area"),
     Pin(0x5EA4, 3, "jp", "zb_ptrget", "PTRGET: jp zb_ptrget"),
 ]
 DS_PIN = re.compile(r"^\s+ds\s+\$([0-9A-Fa-f]{4})\s*-\s*\$", re.M)

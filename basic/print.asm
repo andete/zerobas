@@ -216,6 +216,8 @@ pnf_len:
                 rst     $18
                 ret
 
+                include "basic/pubent-coord.inc"
+
 ; --- dgt_push: HL -> decimal digits on the STACK, LSB first, under a sentinel -
 ; Shared by pn_conv here, ln_div_entry (basic/list.asm) and pfi_pos
 ; (basic/printusing.asm).

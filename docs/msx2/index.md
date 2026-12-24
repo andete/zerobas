@@ -26,8 +26,8 @@ address); **with a BASIC**: only a build with a BASIC has it (zerobas's MSX2 tes
 build only). Sub-ROM: 88 addresses, all MSX2 (none added by the MSX2+) — 67 BIOS calls, 20 BASIC
 statement internals and 1 reserved entry. Of the 67 calls, 43 are in the handbook (36 in App. 1, 7 in
 App. 3) and 24 only in MAP. C-BIOS: 52 implemented, 10 stub, 5 missing (DELLNO,
-INSLNO, PUTVRM, KYKLOK, PUTCHR); of the 20 BASIC internals 11 are there in a build with a BASIC; the
-other 9 and RESVI are missing too. Turbo R entries
+INSLNO, PUTVRM, KYKLOK, PUTCHR); of the 20 BASIC internals 12 are there in a build with a BASIC; the
+other 8 and RESVI are missing too. Turbo R entries
 (CHGCPU, GETCPU, PCMPLY, PCMREC): out of scope.
 
 | address | name | ROM | standard | C-BIOS | listed in | page | note |
@@ -106,7 +106,7 @@ other 9 and RESVI are missing too. Turbo R entries
 | $0145 | RSTPLT | sub | MSX2 | implemented | TH App. 1 | [sub/RSTPLT.md](sub/RSTPLT.md) |  |
 | $0149 | GETPLT | sub | MSX2 | implemented | TH App. 1 | [sub/GETPLT.md](sub/GETPLT.md) |  |
 | $014D | SETPLT | sub | MSX2 | implemented | TH App. 1 | [sub/SETPLT.md](sub/SETPLT.md) |  |
-| $0151 | PUTSPRT | sub | MSX2 | missing | MAP only | — BASIC statement internal, not a BIOS call | HL = BASIC text pointer |
+| $0151 | PUTSPRT | sub | MSX2 | with a BASIC | MAP only | — BASIC statement internal, not a BIOS call | HL = BASIC text pointer |
 | $0155 | COLOR | sub | MSX2 | with a BASIC | MAP only | — BASIC statement internal, not a BIOS call | HL = BASIC text pointer |
 | $0159 | SCREEN | sub | MSX2 | with a BASIC | MAP only | — BASIC statement internal, not a BIOS call | HL = BASIC text pointer |
 | $015D | WIDTHS | sub | MSX2 | with a BASIC | MAP only | — BASIC statement internal, not a BIOS call | HL = BASIC text pointer |

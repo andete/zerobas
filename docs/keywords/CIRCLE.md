@@ -31,6 +31,8 @@ Any optional argument can be skipped with an empty comma:
 
 ## Details
 
+- An `@` may stand in front of the centre, `CIRCLE @(50,50),10`: it changes nothing.
+
 - **A circle is pixel-round.** With the default aspect, a radius of 20 is
   41 pixels wide and 41 high. A radius of 0 sets just the centre.
 - **A negative radius loses its sign bit.** `-1` is drawn as 32767 (a huge

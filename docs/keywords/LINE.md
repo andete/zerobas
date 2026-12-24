@@ -35,6 +35,8 @@ the `B` is a variable: a line in colour B.
 
 ## Details
 
+- An `@` may stand in front of the first point, `LINE @(10,10)-(20,20)`: it changes nothing. In front of the second it is error 2.
+
 - **The first point is optional.** `LINE -(x2,y2)` continues from the last
   point, so a series of `LINE -` statements draws a connected path.
 - **Two `STEP`s chain.** In `LINE STEP(a,b)-STEP(c,d)` the first offset counts

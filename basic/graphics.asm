@@ -75,12 +75,12 @@ ex_preset:
                 ; expression must raise its own error before ERR 5, and a later
                 ; colour fault must leave GRPAC on the point, as both references do
                 ; (spec-basic-lineerr.md §2).
-                call    gfx_point_gate      ; BC/DE/HL preserved
+                call    gfx_mode_gate       ; BC/DE/HL preserved
                 call    gfx_attr            ; the colour; BC/DE preserved
                 ; --- range test decides plot vs silent no-op ---
                 ; INVARIANT: this `jp nc` is what makes GFX_OP=1's aliased marshalling
                 ; safe. The tenant's op-1 arm reads the low byte of GXPOS/GYPOS and
-                ; assumes 0..255 / in range; gfx_work_area stores BC/DE verbatim
+                ; assumes 0..255 / in range; parse_coord stores BC/DE verbatim
                 ; (16-bit), and gfx_in_range returns CF=1 only when B==0 and E<192, so
                 ; on the only path that reaches the tenant the work-area cells are the
                 ; plot target. Do not move the tenant call above this test, and do not
@@ -102,7 +102,7 @@ ev_f_point:
                 inc     ix                  ; past the POINT token
                 push    ix
                 pop     hl                  ; HL = cursor (parse_coord's HL convention)
-                call    parse_coord         ; BC = x, DE = y (int16, STEP resolved); HL past ')'
+                call    coord_read          ; BC = x, DE = y (int16, STEP resolved); HL past ')'
                 push    hl                  ; save the advanced cursor across the call
                 call    gfx_in_range        ; CF = 1 iff on-screen
                 jr      nc,pt_offscreen
@@ -145,39 +145,27 @@ iv_seq:
 ; (the tenant clips per pixel); only |coord| > int16 (in parse_coord) or SCREEN 0/1
 ; raises.
 ex_line_gfx:
-                ld      a,(hl)
-                cp      MINUS_TOKEN         ; '-' -> continuation (p1 = last point)
-                jr      z,elg_from_grpac
-                ; --- explicit first endpoint ---
-                call    parse_coord         ; BC = x1, DE = y1 (STEP rel current GRPAC)
-                ; Stage p1 into all four work-area cells (GRPAC and GXPOS/GYPOS), so a
-                ; fault in p2 leaves the same state as the reference.
-                call    gfx_work_area
+                call    coord_first         ; BC = x1, DE = y1; at a '-' the last point
                 call    skip_spaces
                 cp      MINUS_TOKEN         ; '-' between the two coordinates is mandatory
                 jp      nz,elg_syntax
-                ; falls into elg_from_grpac: gfx_work_area just staged p1 into GRPAC,
-                ; so reading it back gives p1
-elg_from_grpac:
                 inc     hl                  ; consume '-'
-                ld      bc,(GRPACX)         ; p1 = last-referenced point (or the explicit
-                ld      de,(GRPACY)         ; one, just staged there)
                 ld      (GFX_X1),bc
                 ld      (GFX_Y1),de         ; GRPAC = p1 -> p2's STEP resolves vs it
 elg_second:
                 call    parse_coord         ; BC = x2, DE = y2 (STEP rel GRPAC = p1)
                 ld      (GFX_X2),bc
                 ld      (GFX_Y2),de
-                ; Work area := p2, THEN the SCREEN-2 gate, so every fault the two
+                ; The work area is p2 now; THEN the SCREEN-2 gate, so every fault the two
                 ; endpoints can raise is reported before ERR 5 and before the
                 ; colour/box fields are touched.
                 ; The tenant also writes the work area from GFX_X2/GFX_Y2
-                ; (sub/graphics.asm gfx_line_op). On this path the gfx_point_gate
-                ; below has already written p2, and the CIRCLE spokes' own write is
+                ; (sub/graphics.asm gfx_line_op). On this path parse_coord
+                ; has already written p2, and the CIRCLE spokes' own write is
                 ; superseded by gco_done, so the duplicate is unobservable; it is
                 ; kept because removing it buys nothing and risks a path no row
                 ; watches.
-                call    gfx_point_gate      ; BC/DE/HL preserved
+                call    gfx_mode_gate       ; BC/DE/HL preserved
                 ; --- optional ",[c][,B|BF]" ---
                 xor     a
                 ld      (GFX_MODE),a        ; default: segment
@@ -209,48 +197,6 @@ elg_draw:
 
                 include "basic/pubent-ptrget.inc"
 
-; --- parse_coord: parse "[STEP] (x,y)" at HL -------------------------------
-; in:  HL = cursor at the coordinate (after the verb/function token).
-; out: BC = x, DE = y (int16; STEP already added to GRPACX/GRPACY); HL past ')'.
-; A coordinate > int16 aborts ERR 6 (get_int16_checked); a missing '(' / ',' / ')'
-; or operand aborts Syntax error (ERR 2) via raise_error, which resets SP to SAVSTK
-; -- so the pushed x need not be balanced on the error path.
-parse_coord:
-                call    skip_spaces
-                sub     STEP_TOKEN          ; $DC -> relative: A = 0, ZF = 1
-                jr      nz,pc_flag
-                inc     hl                  ; consume STEP
-pc_flag:
-                push    af                  ; ZF = STEP, kept across both evals (a
-                                            ; raise resets SP, as for the x below)
-                call    skip_spaces
-                cp      '('
-                jp      nz,pc_syntax
-                inc     hl
-                call    gfx_eval_int16      ; DE = x, ERR 6 if > int16 (HL guarded)
-                push    de                  ; save x across the y eval
-                call    skip_comma
-                jp      nz,pc_syntax
-                inc     hl
-                call    gfx_eval_int16      ; DE = value; ERR 6 if > int16
-                call    close_paren         ; skip, `)` or ERR 2, past it
-                pop     bc                  ; BC = x ; DE = y
-                pop     af                  ; ZF = STEP (pushed at pc_flag)
-                ret     nz                  ; absolute -> done
-                ; --- STEP: add the last-referenced point (HL is the cursor, kept) ---
-                push    hl
-                ld      hl,(GRPACX)
-                add     hl,bc
-                ld      b,h
-                ld      c,l                 ; BC = x + GRPACX
-                ld      hl,(GRPACY)
-                add     hl,de
-                ex      de,hl               ; DE = y + GRPACY
-                pop     hl
-                ret
-; (the raise aborts with SP reset, so the pushed x is still discarded.)
-pc_syntax       equ     pl_syntax   ; ERR 2 (bad coordinate form)
-
 ; --- gfx_in_range: is (x,y) on the SCREEN-2 surface? -----------------------
 ; in: BC = x (int16), DE = y (int16). out: CF = 1 iff 0<=x<=255 and 0<=y<=191,
 ; else CF = 0 (off-screen -- silent no-op / POINT -1). A negative or >255 coord has
@@ -276,7 +222,7 @@ gir_off:
 ; gfx_err5 is an alias of interp.asm's gb_illegal (basic/aliases-early.inc).
 ; Evidence: tools/dupspan_indep.py.
 
-; --- gfx_point_gate / gfx_mode_gate / gfx_work_area -------------------------
+; --- gfx_mode_gate: a drawing statement needs SCREEN 2 or 3 -----------------
 ; (docs/spec-basic-lineerr.md.) The ordering rule:
 ;
 ;   a graphics statement moves the work area to the point its mandatory
@@ -291,19 +237,13 @@ gir_off:
 ; before the gate. The same holds for LINE, for CIRCLE across its two mandatory
 ; arguments (a bad radius is ERR 13, a bad colour ERR 5) and for PAINT.
 ;
-; Three entry points because CIRCLE's two mandatory arguments are resolved at two
-; different request sites: the common case wants both halves (gfx_point_gate),
-; CIRCLE's centre wants the work area alone (gfx_work_area) and CIRCLE's radius
-; the gate alone (gfx_mode_gate). The radius site gates on every int request, not
-; just the first: gating twice is the same as gating once (the second test can only
-; pass), so no "which argument am I on" flag is needed.
+; parse_coord and coord_first (basic/pubent-coord.inc) move the work area; the gate is called behind them, and for
+; CIRCLE behind the radius. That site gates on every int request, not just the first: gating twice is the same as
+; gating once (the second test can only pass).
 ;
-; in:  BC = x, DE = y (the resolved point). BC, DE and HL are all preserved --
+; BC, DE and HL are all preserved --
 ; every caller still holds the cursor in HL, and PSET's caller still needs the
 ; point in BC/DE for its own range test. Clobbers A only.
-gfx_point_gate:
-                call    gfx_work_area
-                ; fall through into the gate
 gfx_mode_gate:
                 ld      a,(SCRMOD)
                 cp      3                   ; MULTICOLOUR, whose pixel ops
@@ -311,12 +251,6 @@ gfx_mode_gate:
                 cp      2                   ; SCREEN 2
                 ret     z
                 jp      gfx_err5            ; SCREEN 0/1 -> Illegal function call
-gfx_work_area:
-                ld      (GXPOS),bc          ; pending pixel target X
-                ld      (GRPACX),bc         ; last-referenced point X
-                ld      (GYPOS),de
-                ld      (GRPACY),de
-                ret
 
 ; --- gfx_eval_int16: "evaluate + strict-int16-check" pair -------------------
 ; in: HL = cursor at the expression. out: DE = value, HL advanced past the
@@ -461,12 +395,10 @@ cp_loop:
                 pop     hl                  ; stored after it with nothing observable lost
                 jr      cp_store
 cp_req_coord:
-                call    parse_coord         ; BC=cx, DE=cy (STEP resolved), HL advanced
-                ld      (GFX_CXC),bc
+                call    coord_first         ; BC=cx, DE=cy, HL advanced; the work area is the
+                ld      (GFX_CXC),bc        ; centre before the radius is even requested
                 ld      (GFX_CYC),de
-                call    gfx_work_area       ; work area := the CENTRE, before the radius
-                                            ; is even requested (both references)
-                jr      cp_store            ; gfx_work_area preserves HL
+                jr      cp_store
 cp_req_int:
                 call    gfx_eval_int16      ; DE=value, HL advanced (ERR 6 if > int16)
                 call    gfx_mode_gate       ; the gate, after the radius
@@ -501,13 +433,13 @@ cp_done:
 ; 4th-argument -> ERR 2 reject), and the work-area writes. The tenant's own
 ; span-stack overflow (GFX_POVF) is surfaced here as ERR 7 (Out of memory).
 ;
-; PAINT calls gfx_point_gate at the same site as the other four verbs; the only
+; PAINT calls gfx_mode_gate at the same site as the other four verbs; the only
 ; thing that distinguishes it is the extra off-screen-seed reject underneath,
 ; which no sibling has.
 ; =============================================================================
 ex_paint:
                 inc     hl                  ; past the PAINT token
-                call    parse_coord         ; BC = seed x, DE = seed y (STEP resolved)
+                call    coord_first         ; BC = seed x, DE = seed y
                 ; --- work area := the seed, then the mode gate ---
                 ; Neither is first or last: `PAINT((Q$<5),21)` in SCREEN 0 is ERR 13 (the gate
                 ; does not open the routine), and `PAINT(20,21),0*(1/0)` leaves GRPAC/GXPOS on
@@ -515,7 +447,7 @@ ex_paint:
                 ; PAINT shares the gate with its siblings, MULTICOLOUR included. The fill
                 ; stops at an already-C cell, as the references do, so the walk pitch is 4
                 ; in MC to land on the next cell (sub/graphics.asm gfx_pstep).
-                call    gfx_point_gate      ; work area + mode gate, BC/DE/HL preserved
+                call    gfx_mode_gate       ; BC/DE/HL preserved
                 call    gfx_attr_fg         ; A = the byte after the colour
                 cp      ','
                 jr      z,ep_parse_b
@@ -721,18 +653,41 @@ spr_assign:
                 ld      a,(SCRMOD)
                 or      a
                 jp      z,gfx_err5          ; SPRITE$= in SCREEN 0 -> ERR 5
-                call    spr_parse_index     ; GFX_SN = n; HL past ')'
+                call    spr_index           ; DE = n; HL past ')'
+                push    de                  ; [n]
                 call    skip_eq             ; skip_spaces + cp EQ_TOKEN
                 jp      nz,gfx_syntax       ; `SPRITE$(0)` with no `=` -> ERR 2
                 call    str_eval_next       ; past `=` and spaces (both references); STRPTR -> [len][ptr]
                                             ; (SPRITE$(0)=5 -> ERR 13)
-                push    hl                  ; guard the statement cursor
-                ld      hl,(STRPTR)         ; the [len][ptr] descriptor; the tenant
-                ld      (GFX_SDESC),hl      ; dereferences it (bodies live in page-3 RAM)
-                ld      a,7                 ; GFX_OP = 7 -> tenant pattern write
-                ; Shared tail: run the sprite tenant and resume. The caller sets A to the op;
-                ; one saved cursor must be on top of the stack, which pop_exec takes.
-                call    spr_tenant
+                pop     de
+                push    hl                  ; [the text]
+                ld      a,e
+                call    CALPAT              ; HL = its place in VRAM, A = its size
+                ld      b,a
+                ex      de,hl
+                ld      hl,(STRPTR)
+                ld      c,(hl)              ; C = the string's length
+                inc     hl
+                ld      a,(hl)
+                inc     hl
+                ld      h,(hl)
+                ld      l,a
+                ex      de,hl               ; DE = its bytes
+spa_next:
+                ld      a,c
+                or      a
+                jr      z,spa_put           ; behind the string's end: 0
+                dec     c
+                ld      a,(de)
+                inc     de
+spa_put:
+    IF DEFINED MSX2_BASIC
+                call    $0177               ; NWRVRM: past the first 16K and in the active page
+    ELSE
+                call    WRTVRM
+    ENDIF
+                inc     hl
+                djnz    spa_next
                 jp      pop_exec            ; pop hl + exec_stmt
 
 ; --- ev_f_sprite: SPRITE$(n) as a string FACTOR -----------------------------
@@ -745,28 +700,26 @@ ev_f_sprite:
                 cp      '$'
                 jp      nz,ev_f_empty       ; not SPRITE$: Syntax error
                 inc     hl
-                call    spr_parse_index     ; GFX_SN = n; HL past ')'
-                push    hl                  ; guard the cursor across the read
-                ld      a,8                 ; GFX_OP = 8 -> tenant pattern read
-                call    spr_tenant
-                ld      a,(GFX_VLEN)
-                call    str_temp_alloc      ; HL = temp descriptor, DE = body
+                call    spr_index           ; DE = n; HL past ')'
+                push    hl                  ; [the text]
+                ld      a,e
+                call    CALPAT              ; HL = its place in VRAM, A = its size
+                push    hl
+                call    str_temp_alloc      ; HL = temp descriptor, DE = body; A is kept
                 ld      (STRPTR),hl
-                ld      hl,GFX_VBUF
-                ld      a,(GFX_VLEN)
+                pop     hl
                 ld      c,a
                 ld      b,0
-                ldir
+                call    LDIRMV
                 jp      sfi_done            ; pop hl, then str_eval_ok
 
-; --- spr_parse_index: "(n)" -> GFX_SN, HL past ')' -------------------------
-; n is an ordinary numeric expression (ERR 6 beyond int16, inside gfx_eval_int16);
-; its 0..255 domain is the tenant's check, so the ERR 5 comes back through
-; spr_tenant like every other sprite domain error. Clobbers A, DE.
-spr_parse_index:
+; --- spr_index: "(n)" -> DE = n, 0..255, else ERR 5; HL past ')' ------------
+spr_index:
                 call    g8_open_paren       ; DE = n, HL past ')' (same grammar as VDP(n)/BASE(n))
-                ld      (GFX_SN),de
-                ret
+                ld      a,d
+                or      a
+                ret     z
+                jp      gfx_err5
 
     ENDIF   ; G7_RESIDENT -- reopened after spr_tenant below
 
@@ -795,8 +748,13 @@ spr_tenant:
 ; tenant applies the mod-256 store and the early-clock rule, and the work area
 ; keeps the raw value.
 ex_put_sprite:
-                inc     hl                  ; past the SPRITE token
                 ld      a,(SCRMOD)
+    IF DEFINED MSX2_BASIC
+                ld      ix,$0151            ; SCREEN 4 and up: the sub-ROM's PUTSPRT
+                cp      4
+                jp      nc,exc_sub
+    ENDIF
+                inc     hl                  ; past the SPRITE token
                 or      a
                 jp      z,gfx_err5          ; PUT SPRITE in SCREEN 0 -> ERR 5
                 call    gfx_eval_int16      ; DE = plane
@@ -805,16 +763,9 @@ ex_put_sprite:
                 call    pspr_store          ; above 31 is error 5 before anything after it
                 jp      nz,gfx_syntax       ; `PUT SPRITE 0` -> ERR 2
                 rst    $10     
-                cp      '('
-                jr      z,pspr_coords
-                cp      STEP_TOKEN
-                jr      z,pspr_coords
                 cp      ','
                 jr      z,pspr_optional     ; `PUT SPRITE p,,c,n` keeps BOTH coordinates
-                jp      gfx_syntax          ; `PUT SPRITE 0,` -> ERR 2
-pspr_coords:
-                call    parse_coord         ; BC = x, DE = y (int16, STEP resolved)
-                call    gfx_work_area       ; the raw coordinate; the tenant reads it there
+                call    coord_first         ; the raw coordinate; the tenant reads it from the work area
                 ld      a,1                 ; bit 0 = coordinates given
                 call    pspr_store
                 jr      nz,pspr_done
@@ -929,7 +880,7 @@ g8_int_result:
 
 ; --- g8_open_paren: HL at "(<expr>)" -> DE = value, HL past the ')' --------
 ; Shared by the function forms above, the assignment forms below and
-; spr_parse_index (`SPRITE$(n)` and `VDP(n)` are the same grammar), so it is
+; spr_index (`SPRITE$(n)` and `VDP(n)` are the same grammar), so it is
 ; assembled when either G7 or G8 is built.
 g8_open_paren:
                 call    skip_spaces

@@ -19,5 +19,7 @@
         Fixed on the way: `CHRGTR` ($4666) gave Z on the character `0`, on MSX1 too; C-BIOS's MSX2 start-up now writes `$D3` to the AV control port and
         AVCSAV, as seven machines do. The prompt comes from the sub-ROM's PROMPT ($0181), so `SET PROMPT` shows.
         ⚠️ Open: the title and the password are kept but not used at start-up.
-      ➡️ Next in step 2: `COLOR SPRITE`, `COPY` and drawing in `SCREEN` 5 to 8. MSX2+ and turbo R follow the MSX2 machine: on the MSX2+ slot 3 is
+      ✅ `PUT SPRITE` from SCREEN 4, `COLOR SPRITE` and `COLOR SPRITE$` (`sprstmt2-acceptance`); `SPRITE$` in the main ROM through the BIOS;
+        the coordinates at `$579C` and `$57AB`, as on nine machines, so `LINE @(x,y)`, `CIRCLE @`, `PAINT @` and `PUT SPRITE n,@` work.
+      ➡️ Next in step 2: `COPY` and drawing in `SCREEN` 5 to 8. MSX2+ and turbo R follow the MSX2 machine: on the MSX2+ slot 3 is
         full, and the turbo R's BIOS is about 700 bytes longer before BASIC and keeps `slot0_page1` in page 1.

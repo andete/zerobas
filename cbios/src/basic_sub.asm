@@ -1,18 +1,18 @@
-; The BASIC statements in the sub-ROM of MSX2 and up: COLOR, SCREEN, WIDTH, VDP, BASE, VPOKE, SET, GET DATE and GET TIME,
-; and the function VPEEK
+; The BASIC statements in the sub-ROM of MSX2 and up: COLOR, SCREEN, WIDTH, VDP, BASE, VPOKE, SET, GET DATE, GET TIME and
+; PUT SPRITE, and the function VPEEK
 ;
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
 ; CLEAN-ROOM: own code. What the statements accept and change, and how they are entered, was measured on three machines
 ; (evidence/scrstmt2_probe.out, evidence/vdpstmt2_probe.out, evidence/setstmt2_probe.out,
-; evidence/subentry_probe.out); the entries' addresses and the work area are published.
+; evidence/sprstmt2_probe.out, evidence/subentry_probe.out); the entries' addresses and the work area are published.
 ;
 ; Included by sub.asm in a build with a BASIC (MERGED_BASIC). The BASIC in the main ROM enters a statement with EXTROM:
 ;   in   HL = the text, on the first character behind the statement's word; A and F as CHRGTR left them: A = that character,
 ;        Z = the statement ends there
 ;   out  HL = the text behind what was used. BASIC refuses anything but the statement's end there.
-; The functions VDP() and BASE() get HL on the function's own word, and leave the value in DAC and VALTYP.
+; PUT SPRITE gets HL on the word SPRITE. The functions VDP() and BASE() get HL on the function's own word, and leave the value in DAC and VALTYP.
 ; Arguments are worked out by the main ROM's BASIC, at MS-BASIC's own addresses, so this ROM fits any BASIC that has them.
 ; A refusal is raised there as well and does not come back.
 
@@ -23,6 +23,7 @@ BAS_GETBYT:     equ     $521C           ; the expression at HL: A = E = a byte; 
 BAS_ADDRESS:    equ     $542F           ; the expression at HL: DE = -32768 to 65535
 BAS_DAC_ADDR:   equ     $5439           ; the value in DAC, of type VALTYP: HL = -32768 to 65535
 
+BAS_COORD:      equ     $579C           ; "[STEP](x,y)" at HL, or the last point at a "-": GXPOS and GYPOS; HL behind it
 BAS_FRMEVL:     equ     $4C64           ; the expression at HL: DAC and VALTYP
 BAS_FRESTR:     equ     $67D0           ; the string in DAC, or a Type mismatch: HL = its length and address; a temporary one is free
 BAS_PTRGET:     equ     $5EA4           ; the variable at HL: DE = its value's address, and VALTYP
@@ -32,6 +33,7 @@ BAS_EQUAL:      equ     $EF             ; tokens
 BAS_OR:         equ     $F7
 BAS_BEEP:       equ     $C0
 BAS_SCREEN:     equ     $C5
+BAS_SPRITE:     equ     $C7
 BAS_TIME:       equ     $CB
 BAS_NEW:        equ     $94
 BAS_RESTORE:    equ     $8C
@@ -96,10 +98,12 @@ bas_equals:
 ;-------------------------------------
 ; $0155 COLOR
 ; COLOR [text][,[background][,border]]: the colours change together, when all are good; without a comma or the end behind
-; one, nothing changes. COLOR alone, COLOR=NEW: the standard palette. COLOR=RESTORE: the palette from its copy in VRAM.
+; one, nothing changes. COLOR SPRITE is below. COLOR alone, COLOR=NEW: the standard palette. COLOR=RESTORE: the palette from its copy in VRAM.
 ; COLOR=(colour[,[red][,[green][,blue]]]): what is left out stays.
 bas_color:
                 jp      z,iniplt
+                cp      BAS_SPRITE
+                jp      z,bas_color_sprite
                 cp      BAS_EQUAL
                 jr      z,bas_palette
                 ld      de,(FORCLR)
@@ -259,6 +263,198 @@ bas_illegal_far:
                 jp      bas_illegal
 
 ;-------------------------------------
+; COLOR SPRITE(plane)=colour, for the 16 lines of the sprite; COLOR SPRITE$(plane)=text: a byte for each line, as far as
+; the text goes. SCREEN 4 and up.
+bas_color_sprite:
+                ld      a,(SCRMOD)
+                cp      4
+                jp      c,bas_illegal
+                call    bas_next
+                cp      '$'
+                jr      z,bas_color_sprites
+                call    bas_plane_index
+                push    de                      ; [the plane]
+                call    bas_equals
+                ld      b,0                     ; nothing stays
+                call    bas_sprite_colour
+                pop     de
+                ret
+bas_color_sprites:
+                call    bas_next
+                call    bas_plane_index
+                push    de                      ; [the plane]
+                call    bas_equals
+                call    bas_string              ; DE = its bytes, B = how many
+                ex      (sp),hl                 ; [the text]
+                push    de
+                ex      de,hl
+                call    bas_plane_colours
+                call    nsetwr
+                pop     de
+                pop     hl
+                ld      a,b
+                cp      17
+                jr      c,bas_color_sprites_in
+                ld      b,16
+bas_color_sprites_in:
+                inc     b
+                jr      bas_color_sprites_next
+bas_color_sprites_lp:
+                ld      a,(de)
+                inc     de
+                out     (VDP_DATA),a
+bas_color_sprites_next:
+                djnz    bas_color_sprites_lp
+                ret
+
+; "(plane)" at HL: E = 0-31, HL behind it
+bas_plane_index:
+                call    bas_index
+                ld      a,d
+                or      a
+                jr      nz,bas_plane_illegal
+bas_plane_check:
+                ld      a,e
+                cp      32
+                ret     c
+bas_plane_illegal:
+                jp      bas_illegal
+
+; The colour at HL, 0-127, to the lines of a sprite: B = the bits that stay; on the stack under the return address, the
+; plane. F as CHRGTR's behind the colour, HL there.
+bas_sprite_colour:
+                push    bc
+                call    bas_byte
+                ld      a,e
+                pop     bc
+                cp      128
+                jr      nc,bas_plane_illegal
+                ld      c,a
+                pop     af                      ; the return address
+                pop     de
+                push    de
+                push    af
+                call    bas_sprite_lines
+                dec     hl
+                jp      bas_next
+
+; The 16 colour bytes of the sprite on plane E: each AND B OR C
+; Changes: AF
+bas_sprite_lines:
+                push    hl
+                push    de
+                call    bas_plane_colours
+                ld      e,16
+bas_sprite_line:
+                call    nrdvrm
+                and     b
+                or      c
+                call    nwrvrm
+                inc     hl
+                dec     e
+                jr      nz,bas_sprite_line
+                pop     de
+                pop     hl
+                ret
+
+; HL = the place of the 16 colour bytes of the sprite on plane E: 512 in front of the attributes
+; Changes: AF, DE
+bas_plane_colours:
+                ld      a,e
+                add     a,a
+                add     a,a                     ; 4 planes on, 16 bytes
+                call    calatr
+                dec     h
+                dec     h
+                ret
+
+;-------------------------------------
+; $0151 PUTSPRT
+; PUT SPRITE plane[,[place][,[colour][,pattern]]], in SCREEN 4 and up; HL is on the word SPRITE. The colours are changed
+; as soon as the place or the colour is known; the pattern and the place come last, so an error before them leaves both.
+; A place left of the screen is 32 to the right, with bit 7 of the 16 colours; another place clears that bit.
+bas_put_sprite:
+                call    bas_next
+                jp      z,bas_missing
+                call    bas_byte
+                call    bas_plane_check
+                push    de                      ; [D = a place is given, 0: no; E = the plane]
+                call    bas_comma
+                call    bas_next
+                cp      ','
+                jr      z,bas_put_colour
+                ld      ix,BAS_COORD
+                call    bas_main
+                pop     de
+                ld      a,(GXPOS + 1)
+                and     $80
+                ld      c,a
+                ld      b,$7F
+                call    bas_sprite_lines
+                ld      d,1
+                push    de
+                dec     hl
+                call    bas_next
+                jr      z,bas_put_place
+                call    bas_comma
+bas_put_colour:
+                call    bas_next
+                jp      z,bas_missing
+                cp      ','
+                jr      z,bas_put_pattern
+                ld      b,$80                   ; the left place stays
+                call    bas_sprite_colour
+                jr      z,bas_put_place
+                call    bas_comma
+bas_put_pattern:
+                call    bas_next
+                jp      z,bas_missing
+                call    bas_byte
+                call    gspsiz
+                ld      a,e
+                jr      nc,bas_put_pattern_set
+                cp      64
+                jp      nc,bas_plane_illegal
+                add     a,a                     ; 16x16: four patterns each
+                add     a,a
+bas_put_pattern_set:
+                pop     de
+                push    de
+                push    hl
+                ld      c,a
+                ld      a,e
+                push    de
+                call    calatr
+                pop     de
+                dec     d                       ; without a place the pattern goes where the y belongs, as on real machines
+                jr      nz,bas_put_pattern_at
+                inc     hl
+                inc     hl
+bas_put_pattern_at:
+                ld      a,c
+                call    nwrvrm
+                pop     hl
+bas_put_place:
+                pop     de
+                dec     d
+                ret     nz
+                push    hl
+                ld      a,e
+                call    calatr
+                ld      a,(GYPOS)
+                call    nwrvrm
+                inc     hl
+                ld      a,(GXPOS + 1)
+                rlca
+                ld      a,(GXPOS)
+                jr      nc,bas_put_x
+                add     a,32
+bas_put_x:
+                call    nwrvrm
+                pop     hl
+                ret
+
+;-------------------------------------
 ; $0159 SCREEN
 ; SCREEN [mode][,[sprite size][,[key click][,[tape speed][,[printer][,interlace]]]]]: each is done before the next is read.
 bas_screen:
@@ -267,7 +463,7 @@ bas_screen:
                 jr      z,bas_screen_sprite
                 call    bas_byte
                 cp      9
-                jr      nc,bas_illegal_far
+                jp      nc,bas_illegal_far
                 push    hl
                 call    chgmdp
                 ei
@@ -280,7 +476,7 @@ bas_screen_sprite:
                 call    bas_argument
                 jr      z,bas_screen_click
                 cp      4
-                jr      nc,bas_illegal_far
+                jp      nc,bas_illegal_far
                 ld      bc,(RG1SAV - 1)
                 xor     b
                 and     3
@@ -299,7 +495,7 @@ bas_screen_tape:
                 jr      z,bas_screen_printer
                 dec     a
                 cp      2
-                jr      nc,bas_illegal_far
+                jp      nc,bas_illegal_far
                 push    hl
                 ld      hl,CS120
                 or      a
@@ -320,7 +516,7 @@ bas_screen_interlace:
                 call    bas_argument
                 jp      z,bas_syntax
                 cp      4
-                jr      nc,bas_illegal_far
+                jp      nc,bas_illegal_far
                 ld      b,0
                 rrca
                 jr      nc,bas_screen_pages
@@ -709,9 +905,12 @@ bas_vpoke:
                 ex      de,hl
                 call    nwrvrm
                 ex      de,hl
-bas_bank_0:                                     ; the VRAM's first 16K again, as the VDP's other users expect
-                ld      bc,14
-                jp      wrtvdp
+bas_bank_0:                                     ; the first 16K of the active page again, as the VDP's other users expect
+                push    hl
+                ld      hl,0
+                call    nsetrd
+                pop     hl
+                ret
 
 ;-------------------------------------
 ; $0175 VPEEK

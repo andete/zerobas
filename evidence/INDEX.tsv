@@ -3975,8 +3975,8 @@ evidence/m2boot_trace.py	742324436ba2				n/a
 evidence/m2dirty_probe.py	4e5edb136fc9				n/a	
 evidence/m5alloc_probe.py	3d6319f6a192				n/a	
 evidence/machxml_repro.py	789fd5ba98cd				n/a	
-evidence/mainentry_probe.out		evidence/mainentry_probe.py			stated	file
-evidence/mainentry_probe.py					n/a	
+evidence/mainentry_probe.out	b7379d3fa0f1	evidence/mainentry_probe.py			stated	file
+evidence/mainentry_probe.py	b7379d3fa0f1				n/a	
 evidence/mapxyc3_probe.py	86c1328d17e8				n/a	
 evidence/mapxyc3_run.out	86c1328d17e8				unknown	
 evidence/masters_cells.out	f067c19c4b61	scratchpad/disklook.py			stated	file
@@ -4697,8 +4697,8 @@ evidence/setrnd_dos_probe.py	bab0743bf4fc				n/a
 evidence/setrnd_probe.py	bab0743bf4fc				n/a	
 evidence/setrnd_rs_probe.py	4befd867dff1				n/a	
 evidence/setrnd_run2.out	5d295b775647				unknown	
-evidence/setstmt2_probe.out		evidence/setstmt2_probe.py	Philips_NMS_8250 Sony_HB-F900 Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
-evidence/setstmt2_probe.py					n/a	
+evidence/setstmt2_probe.out	b7379d3fa0f1	evidence/setstmt2_probe.py	Philips_NMS_8250 Sony_HB-F900 Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
+evidence/setstmt2_probe.py	b7379d3fa0f1				n/a	
 evidence/shblk_plan.md	28932ec0f26b				n/a	
 evidence/sinturns_score.out	1d846daf1a1c	evidence/sinturns_score.py	> evidence/sinturns_score.out		stated	file
 evidence/sinturns_score.py	1d846daf1a1c				n/a	
@@ -4743,6 +4743,8 @@ evidence/sprite5_knives.py	14fd9a5c44d6				n/a
 evidence/sprite5_probe.py	14fd9a5c44d6				n/a	
 evidence/spritestate.out	7d0a6f3f0b95				unknown	
 evidence/spritestate_probe.py	7d0a6f3f0b95				n/a	
+evidence/sprstmt2_probe.out		evidence/sprstmt2_probe.py	Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
+evidence/sprstmt2_probe.py					n/a	
 evidence/sqr_speed.bas	60d3bcbf668a				n/a	
 evidence/sqr_speed.out	60d3bcbf668a				unknown	
 evidence/srchfcb_ref.out	09517d262789	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \		stated	file
@@ -5069,8 +5071,8 @@ evidence/vartab_knife.out	fb17b447a124				unknown
 evidence/vartab_run.out	681ce39d2d6d	probes/basic/basic_probe_vartab.py	Philips_VG_8020		stated	file
 evidence/vdpdom_run.out	28aeb7b32b07				unknown	
 evidence/vdpie_probe.py	fa90dd8c412b				n/a	
-evidence/vdpstmt2_probe.out		evidence/vdpstmt2_probe.py			stated	file
-evidence/vdpstmt2_probe.py					n/a	
+evidence/vdpstmt2_probe.out	b7379d3fa0f1	evidence/vdpstmt2_probe.py			stated	file
+evidence/vdpstmt2_probe.py	b7379d3fa0f1				n/a	
 evidence/vdpwait.py	c8ac69a4427c				n/a	
 evidence/vectors_probe.py	d39fd5431955				n/a	
 evidence/verbclass.py	3a030d178fd6				n/a	

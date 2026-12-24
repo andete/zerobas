@@ -96,7 +96,7 @@ DEPS  := basic/interp.asm basic/initext.asm basic/title.asm basic/repl.asm \
          basic/tokskip-body.inc \
          basic/deffn.asm basic/keytrap.asm basic/playsvc.asm basic/subrom-boot.asm \
          basic/pdfcb-body.inc basic/title-body.inc \
-         basic/kwtable.inc basic/pubent-frcsng.inc basic/pubent-math.inc basic/pubent-getbyt.inc basic/pubent-ptrget.inc basic/pubent-readyr.inc basic/mschan.inc basic/mschan-in.inc basic/mschan-len.inc basic/nisrc.inc \
+         basic/kwtable.inc basic/pubent-frcsng.inc basic/pubent-math.inc basic/pubent-getbyt.inc basic/pubent-coord.inc basic/pubent-ptrget.inc basic/pubent-readyr.inc basic/mschan.inc basic/mschan-in.inc basic/mschan-len.inc basic/nisrc.inc \
          basic/sysvars.inc basic/switches.inc cbios/src/hardware.asm cbios/src/systemvars.asm cbios/src/hooks.asm basic/aliases-early.inc
 
 # zerobas-disk: a standalone 16 KB disk-interface ROM (not an IPS patch). Lives
@@ -2815,9 +2815,14 @@ vdpstmt2-acceptance: machines
 	python3 -u evidence/vdpstmt2_probe.py --check zerobas_MSX2_EU
 
 # --- setstmt2-acceptance: SET, GET DATE and GET TIME of the MSX2 test machine, in C-BIOS's sub-ROM: the string or the error, the clock
-# chip's memory, the pages and the registers after 334 lines, as the NMS 8250, HB-F900, FS-A1WSX and FS-A1GT answer -------
+# chip's memory, the pages and the registers after 335 lines, as the NMS 8250, HB-F900, FS-A1WSX and FS-A1GT answer -------
 setstmt2-acceptance: machines
 	python3 -u evidence/setstmt2_probe.py --check zerobas_MSX2_EU
+
+# --- sprstmt2-acceptance: PUT SPRITE, COLOR SPRITE, COLOR SPRITE$ and SPRITE$ of the MSX2 test machine: the error or every changed
+# byte of video memory and the registers after 244 lines, as the NMS 8250, FS-A1WSX and FS-A1GT answer -------
+sprstmt2-acceptance: machines
+	python3 -u evidence/sprstmt2_probe.py --check zerobas_MSX2_EU
 
 # --- frames-acceptance: SAVSTK is the newest FOR or GOSUB frame, and the frames are the references': their token, the
 # trap's entry, the line and the place in the text, a zero word at the end -------

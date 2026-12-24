@@ -31,6 +31,8 @@ PAINT [STEP](<x>,<y>)[,[<colour>][,<border>]]
 
 ## Details
 
+- An `@` may stand in front of the point, `PAINT @(15,15)`: it changes nothing.
+
 - **Colour defaults to the foreground colour; the border defaults to the
   fill colour.** The fill spreads up, down, left and right, never diagonally.
 - **In SCREEN 2 the border is always the fill colour.** A border you give is

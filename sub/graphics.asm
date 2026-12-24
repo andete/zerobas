@@ -74,11 +74,7 @@ gt_nostamp:
                 jp      z,gfx_paint_op      ; GFX_OP == 5 (PAINT)
                 dec     a
                 jp      z,gfx_draw_op       ; GFX_OP == 6 (DRAW)
-                dec     a
-                jp      z,gfx_spr_wpat      ; GFX_OP == 7 (SPRITE$(n)= pattern write)
-                dec     a
-                jp      z,gfx_spr_rpat      ; GFX_OP == 8 (SPRITE$(n) pattern read)
-                dec     a
+                sub     3
                 jp      z,gfx_spr_attr      ; GFX_OP == 9 (PUT SPRITE attribute merge)
                 dec     a
                 jp      z,gfx_spr_xsave     ; GFX_OP == 10 (snapshot the attribute x bytes)
@@ -3226,21 +3222,15 @@ gdrw_at_none:
                 ret                         ; CF=0 (the `or a`): no argument here
 
 ; ===========================================================================
-; G7 -- sprites (docs/spec-basic-graphics-g7.md). GFX_OP = 7 / 8 / 9.
+; PUT SPRITE in SCREEN 1 to 3 (docs/spec-basic-graphics-g7.md). GFX_OP = 9.
 ; ===========================================================================
-;   GFX_OP = 7  -> gfx_spr_wpat: write pattern entry GFX_SN from GFX_VBUF
-;          = 8  -> gfx_spr_rpat: read  pattern entry GFX_SN into GFX_VBUF
-;          = 9  -> gfx_spr_attr: merge the given PUT SPRITE arguments into the
-;                                attribute entry for plane GFX_SN
-;
-; The split: the resident half evaluates; everything downstream of the values is
-; decided here: the 8/32-byte entry size from RG1SAV, the entry address and its
-; `& $3FFF` wrap, the zero-pad, the domain checks (returned as GFX_RES = 5), the
-; early-clock rule for a negative x, the x4 pattern scaling in 16x16 mode, and
-; the merge that makes an omitted argument keep the byte already in the entry.
+; gfx_spr_attr merges the given arguments into the attribute entry for plane GFX_SN.
+; The resident half evaluates; decided here are the entry address, the domain checks
+; (returned as GFX_RES = 5), the early-clock rule for a negative x, the x4 pattern scaling
+; in 16x16 mode, and the merge that makes an omitted argument keep the byte already there.
 ;
 ; VRAM access uses the di-guarded gfx_vram_wr / gfx_vram_rd, so each byte's
-; address latch is atomic against the ISR. At most 32 bytes move; these run under
+; address latch is atomic against the ISR. These run under
 ; the DI CALSLT entered with. Clean-room: own design; table addresses and the VDP
 ; port contract are published hardware documentation, the behavioural rules come
 ; from black-box measurement. No disassembly.
@@ -3263,89 +3253,11 @@ gvr_body:
                 djnz    gvr_body
                 ret
 
-; --- gfx_spr_addr: pattern entry GFX_SN -> HL = address, B = entry size -----
-; The address is deliberately not clamped: `SPRITE$(255)` in 16x16 mode wraps
-; inside the 16 KB of VRAM, as the reference does.
-; n outside 0..255 -> CF set, GFX_RES = 5.
-gfx_spr_addr:
-                ld      a,(RG1SAV)
-                and     $02                 ; bit 1 = 16x16 (bit 0 is magnification,
-                ld      b,8                 ; which does not change the entry size)
-                jr      z,gsa_size
-                ld      b,32
-gsa_size:
-                ld      de,(GFX_SN)
-                ld      a,d
-                or      a
-                jr      nz,gfx_spr_err5     ; n < 0 or n > 255 -> ERR 5
-                ld      hl,0
-                ld      a,b
-gsa_mul:
-                add     hl,de               ; HL = size * n
-                dec     a
-                jr      nz,gsa_mul
-                ld      de,GFX_SPAT_BASE
-                add     hl,de
-                ld      a,h
-                and     $3F                 ; AND $3FFF -- VRAM wraps, it does not clamp
-                ld      h,a
-                or      a                   ; CF = 0: address valid
-                ret
 gfx_spr_err5:
                 ld      a,5                 ; the resident raises this as ERR 5
                 ld      (GFX_RES),a
                 scf
                 ret
-
-; --- gfx_spr_wpat: GFX_OP = 7, SPRITE$(n) = <string> -----------------------
-; The resident hands over the string descriptor in GFX_SDESC; up to 32 body bytes
-; are copied to GFX_VBUF and the rest of the entry is zero-padded.
-gfx_spr_wpat:
-                call    gfx_spr_addr
-                ret     c
-                push    hl                  ; [entry address]
-                push    bc                  ; [entry size]
-; stage the entry from the descriptor ([len][ptr] in page-3 RAM): the copy,
-; the truncate and the zero-pad all happen here.
-                ld      hl,(GFX_SDESC)
-                ld      a,(hl)
-                inc     hl
-                ld      c,a                 ; C = the assigned length
-                ld      a,(hl)
-                inc     hl
-                ld      h,(hl)
-                ld      l,a                 ; HL = body address
-                ld      de,GFX_VBUF
-                ld      b,32
-gsw_lp:
-                ld      a,c
-                or      a
-                jr      z,gsw_zero          ; body exhausted -> zero-pad the rest
-                dec     c
-                ld      a,(hl)
-                inc     hl
-                jr      gsw_put
-gsw_zero:
-                xor     a
-gsw_put:
-                ld      (de),a
-                inc     de
-                djnz    gsw_lp              ; a longer string is simply never read
-                pop     bc                  ; [entry size]
-                pop     hl                  ; [entry address]
-                ld      de,GFX_VBUF
-                jr      gvw_body            ; B = the entry size
-
-; --- gfx_spr_rpat: GFX_OP = 8, A$ = SPRITE$(n) -----------------------------
-; Always hands back EXACTLY the entry size (8 or 32) -- never the length that was
-; assigned. The resident allocates a temp string of GFX_VLEN and copies GFX_VBUF.
-gfx_spr_rpat:
-                call    gfx_spr_addr
-                ret     c
-                ld      a,b
-                ld      (GFX_VLEN),a
-                ld      de,GFX_VBUF
-                jr      gvr_body
 
 ; --- gfx_spr_attr: GFX_OP = 9, PUT SPRITE ----------------------------------
 ; A read-modify-write of the 4-byte entry [y][x][pattern][colour]: every argument

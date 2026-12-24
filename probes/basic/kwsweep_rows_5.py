@@ -810,4 +810,16 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      'OPEN"R.DAT"AS#1:FIELD#1,4 AS A$:RSET A$="B":A=ASC(A$):CLOSE#1:PRINT"[";A;"]"', "stored",
      "NEEDS-DISK: " "RIGHT justification: byte 1 is a SPACE (32), not the \"B\" that "
      "FORM:right-justify `lset` puts there."),
+    ("at5", 'line @(10,10)-(20,10)',
+     'SCREEN2:LINE @(10,10)-(20,10),15:CIRCLE @(50,50),10,15:PUT SPRITE 0,@(10,20),5,3:A=POINT(15,10):B=POINT(60,50):C=VPEEK(6912):SCREEN0:PRINT"[@";A;B;C;"]"', "stored",
+     "NOECHO:[@ an `@` in front of the first point of LINE, CIRCLE's centre and PUT SPRITE's place changes nothing."),
+    ("atpaint5", 'paint @(15,15),11',
+     'SCREEN2:LINE(10,10)-(20,20),11,B:PAINT @(15,15),11:A=POINT(15,15):B=POINT(5,5):SCREEN0:PRINT"[@p";A;B;"]"', "stored",
+     "NOECHO:[@p the same for PAINT."),
+    ("atpset5", 'pset @(10,10)',
+     'SCREEN2:PSET @(10,10),15', "stored",
+     "NOECHO:Syntax PROVES-T6:2 SUBJECT:PSET FORM:colour-explicit PSET, as POINT, refuses the `@`."),
+    ("atline5", 'line(10,10)-@(20,10)',
+     'SCREEN2:LINE(10,10)-@(20,10),15', "stored",
+     "NOECHO:Syntax PROVES-T6:2 SUBJECT:LINE FORM:segment LINE's second point refuses the `@`."),
 ]

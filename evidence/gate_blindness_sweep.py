@@ -144,13 +144,6 @@ MUTS = {
         SUB, "sub",
         "                ld      a,(GFX_SSIZE)\n                and     $03\n",
         "                ld      a,(GFX_SSIZE)\n                and     $01                 ; MUTANT\n"),
-    # --- the sprite PATTERN table address (tenant) --------------------------
-    "M-SPRPBASE": (
-        "gfx_spr_addr: the sprite pattern generator base 8 bytes high, so "
-        "every SPRITE$ write and read is one 8x8 entry off",
-        SUB, "sub",
-        "                ld      de,GFX_SPAT_BASE\n",
-        "                ld      de,GFX_SPAT_BASE+8  ; MUTANT\n"),
     # --- the attribute-x snapshot that brackets CHGMOD (tenant) -------------
     "M-SPRXREST": (
         "gfx_spr_xrest: the attribute entry stride 4 -> 3, so the 32 saved x "
@@ -162,15 +155,6 @@ MUTS = {
         "                inc     hl                  ; 4 bytes per attribute entry\n"
         "                inc     hl\n                inc     hl\n                nop                 ; MUTANT\n"
         "                djnz    gsxr_lp\n"),
-    # --- the sprite ENTRY SIZE read (tenant) --------------------------------
-    "M-SPRENTSZ": (
-        "gfx_spr_addr: the 16x16 bit read from RG1SAV bit 2 instead of bit 1, "
-        "so every entry is 8 bytes whatever SCREEN n,2 said",
-        SUB, "sub",
-        "                ld      a,(RG1SAV)\n"
-        "                and     $02                 ; bit 1 = 16x16 (bit 0 is magnification,\n",
-        "                ld      a,(RG1SAV)\n"
-        "                and     $04                 ; MUTANT (bit 0 is magnification,\n"),
     # --- the BASE(n)= reprogram (tenant) ------------------------------------
     "M-BASESHIFT": (
         "g8_wrshifted: R4 (pattern generator) divided by $1000 instead of "

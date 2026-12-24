@@ -45,14 +45,19 @@ COLOR=(15,1,2,3):BASE(0)=2048|COLOR=(15,1,2,3):BASE(5)=7168|SCREEN 1:COLOR=(15,1
 SCREEN 5:VDP(6)=1:A=BASE(28)|WIDTH 80:A=BASE(1)|WIDTH 80:A=BASE(3)|WIDTH 80:BASE(0)=1024|WIDTH 80:BASE(0)=2048|WIDTH 80:BASE(0)=8192|WIDTH 80:BASE(1)=512|WIDTH 80:BASE(1)=4096|WIDTH 80:BASE(2)=2048|WIDTH 80:BASE(2)=8192|WIDTH 80:BASE(3)=128|WIDTH 80:BASE(0)=4096:A=BASE(0)|WIDTH 80:BASE(2)=8192:A=BASE(2)|SCREEN 1,2:BASE(8)=128|SCREEN 1:BASE(8)=8192|SCREEN 1:BASE(9)=2048|SCREEN 1:BASE(6)=64|SCREEN 2:BASE(13)=8192|SCREEN 2:BASE(14)=2048|SCREEN 3:BASE(18)=8192|SCREEN 3:BASE(19)=2048|A=BASE(13)|A=BASE(16)|A=BASE(21)|A=BASE(23)|A=BASE(27)|A=BASE(31)|A=BASE(32)|A=BASE(36)|A=BASE(37)|A=BASE(41)|A=BASE(1.6)|A=BASE("A")|A=BASE()|A=BASE
 WIDTH 80:SCREEN 1:A=BASE(2)|WIDTH 80:SCREEN 1:BASE(2)=4096|WIDTH 80:SCREEN 5:A=BASE(2)|WIDTH 80:SCREEN 2:A=BASE(2)|WIDTH 80:SCREEN 1:SCREEN 0:A=BASE(2)|WIDTH 80:SCREEN 4:A=BASE(23)|COLOR=NEW:A=VDP(17)|COLOR=RESTORE:A=VDP(17)|COLOR=(3,1,2,3):A=VDP(17)|COLOR 1:A=VDP(17)""".replace("\n", "|").split("|")
 CELLS = [("SCR", 0xFCAF, 1), ("PAGE", 0xFAF5, 2), ("NAME", 0xF922, 8), ("ATR", 0xF3F2, 1), ("COL", 0xF3E9, 3), ("BASES", 0xF3B3, 40), ("LIN", 0xF3B0, 1)]
-SETUP = re.compile(r"((?:SCREEN \d(?:,2)?|WIDTH 80):)?(.*)")            # a mode set first is not part of what is measured
+SETUP = re.compile(r"((?:SCREEN \d(?:,\d)?|WIDTH 80):)?(.*)")            # a mode set first is not part of what is measured
+
+NAME = "vdpstmt2_probe"                          # another probe with lines of its own sets these (sprstmt2_probe.py)
+PRE = "SCREEN 0:"
+LATER = None                                    # lines that start so need a statement the machine under test does not have yet
+SHOW = 3                                        # how many of the changed bytes of VRAM are named
 
 
 def run(machine, only, part, again=None):
     idx = again or [i for i, s in enumerate(TESTS) if not only or only in s][part::PARTS]
     td = tempfile.mkdtemp(); out = os.path.join(td, "o")
-    pre = "SCREEN 0:WIDTH 37:KEY OFF:COLOR 15,4,7:CLEAR:A=0:"
-    lines = " ".join((pre + (SETUP.fullmatch(TESTS[i])[1] or "") + "OUT 46,1:" + SETUP.fullmatch(TESTS[i])[2] + ":OUT 46,0:SCREEN 0:WIDTH 37").encode().hex() for i in idx)
+    pre = PRE + "WIDTH 37:KEY OFF:COLOR 15,4,7:CLEAR:A=0:"
+    lines = " ".join((pre + (SETUP.fullmatch(TESTS[i])[1] or "").rstrip(":") + ":OUT 46,1:" + SETUP.fullmatch(TESTS[i])[2] + ":OUT 46,0:SCREEN 0:WIDTH 37").encode().hex() for i in idx)
     cells = " ".join(f"{{{n} {a} {k}}}" for n, a, k in CELLS)
     tcl = f'''set save_settings_on_exit false; set renderer none; set sound_driver null; set throttle off; after realtime 240 exit
 set L {{{lines}}}; set I {{{" ".join(map(str, idx))}}}; set o [open {{{out}}} w]; set i -1; set on 0; set vram {{}}; set buf {{}}
@@ -65,7 +70,7 @@ proc snap {{w}} {{ set ::on 0; set r "[lindex $::I $::i]|$w"
   append r " A=[h2 [expr {{[peek16 0xF6C2]+3}}] 8]"
   set v [debug read_block VRAM 0 131072]; set n 0; set t {{}}
   for {{set j 0}} {{$j<131072}} {{incr j 1024}} {{ set x [string range $v $j [expr {{$j+1023}}]]; set y [string range $::vram $j [expr {{$j+1023}}]]
-    if {{$x ne $y}} {{ binary scan $x cu* X; binary scan $y cu* Y; for {{set k 0}} {{$k<1024}} {{incr k}} {{ if {{[lindex $X $k]!=[lindex $Y $k]}} {{ incr n; if {{$n<4}} {{append t [format /%05X:%02X [expr {{$j+$k}}] [lindex $X $k]]}} }} }} }} }}
+    if {{$x ne $y}} {{ binary scan $x cu* X; binary scan $y cu* Y; for {{set k 0}} {{$k<1024}} {{incr k}} {{ if {{[lindex $X $k]!=[lindex $Y $k]}} {{ incr n; if {{$n<={SHOW}}} {{append t [format /%05X:%02X [expr {{$j+$k}}] [lindex $X $k]]}} }} }} }} }}
   append r " VRAM=$n$t"; puts $::o $r; back }}
 # what a line changed is put back, so that the next one starts from the same state
 proc keep {{}} {{ set ::vram [debug read_block VRAM 0 131072]; set ::k1 [debug read_block memory 0xF3B3 52]; set ::k2 [debug read_block memory 0xFFE7 16]
@@ -103,7 +108,6 @@ after time 30 {{ feed; next }}
 
 # the value is the moment's or the machine's own, not the statement's
 LEFT = {"A": ("A=VDP(-8)", "A=VDP(-2)", "A=VDP(10)", "SCREEN 5:A=VDP(-2)", "SCREEN 5:A=VDP(10)", "SCREEN 5:A=VPEEK(32768)")}
-LATER = "SET PAGE"                              # lines with a statement the machine under test does not have yet
 
 
 def fields(d):
@@ -111,7 +115,7 @@ def fields(d):
     r = {k: v for k, v in d.items() if k not in ("SAV", "VDP")}; s, v = d["SAV"], d["VDP"]
     r.update((f"copy {i}", s[2 * i:2 * i + 2]) for i in range(24) if i not in (9, 16, 18, 19))
     r.update((f"R#{i}", v[2 * i:2 * i + 2]) for i in (*range(8), 14, 15))
-    if int(d["VRAM"].split("/")[0]) > 9: r["VRAM"] = "a new screen"
+    if int(d["VRAM"].split("/")[0]) > max(9, SHOW): r["VRAM"] = "a new screen"
     return r
 
 
@@ -126,11 +130,11 @@ def state(words, base=None):
 
 def check(m):
     want = {}; bad = n = 0
-    for b in open(os.path.join(ROOT, "evidence", "vdpstmt2_probe.out")).read().split("\n\n")[1:]:
+    for b in open(os.path.join(ROOT, "evidence", NAME + ".out")).read().split("\n\n")[1:]:
         L = b.strip("\n").split("\n"); one = state(L[1].split()[1:]); want[L[0]] = [fields(x) for x in [one] + [state(l.split()[1:], one) for l in L[2:4]] if x]
     with cf.ThreadPoolExecutor(PARTS) as p: got = {k: v for r in p.map(lambda k: run(m, None, k), range(PARTS)) for k, v in r.items()}
     for i, s in enumerate(TESTS):
-        if LATER in s: continue
+        if LATER and s.startswith(LATER): continue
         n += 1; o = fields(state(got[i].split(" "))) if i in got else {"state": "missing"}
         d = {k: v for k, v in o.items() if s not in LEFT.get(k, ()) and v not in [r.get(k) for r in want[s]]}
         if d: bad += 1; print(f"DIFFERS {s}: " + ", ".join(f"{k} {v}, the references {sorted({str(r.get(k)) for r in want[s]})}" for k, v in d.items()))
@@ -143,7 +147,7 @@ def main():
     if a[:1] == ["--check"]: sys.exit(check(a[1]))
     if a[:1] == ["--only"]: only, a = a[1], a[2:]
     ms = a or MACHINES
-    print("# command: python3 evidence/vdpstmt2_probe.py" + "".join(" " + x for x in sys.argv[1:]))
+    print(f"# command: python3 evidence/{NAME}.py" + "".join(" " + x for x in sys.argv[1:]))
     print("# state at the end of the statement or at its error; the first machine in full, the others where they differ")
     with cf.ThreadPoolExecutor(6) as p: P = list(p.map(lambda x: run(x[0], only, x[1]), [(m, k) for m in ms for k in range(PARTS)]))
     R = [{k: v for r in P[i * PARTS:(i + 1) * PARTS] for k, v in r.items()} for i in range(len(ms))]

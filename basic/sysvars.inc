@@ -259,6 +259,8 @@ GTPDL           equ     $00DE   ; A = paddle 1..12 -> A = 0..255 dial
 ; --- VDP VRAM access BIOS entry points (VPOKE / VPEEK) ---------------------
 ; Source: MSX Assembly Page BIOS call list / MSX2 Technical Handbook, VDP I/O.
 WRTVRM          equ     $004D   ; write A to VRAM address HL (VPOKE)
+LDIRMV          equ     $0059   ; copy BC bytes of VRAM at HL to DE
+CALPAT          equ     $0084   ; HL := sprite pattern A's place in VRAM, A := its size (8 / 32)
 RDVRM           equ     $004A   ; read VRAM address HL -> A (VPEEK)
 
 ; --- Graphics arc (SCREEN 2 geometry engine; docs/spec-basic-graphics.md) ----
@@ -712,7 +714,6 @@ GFX_CPHASE      equ     $F3F5   ; CIRCLE-parse co-routine phase (sub/circleparse
 ; G7 sprites (docs/spec-basic-graphics-g7.md §8). Table bases + the VDP register
 ; mirror the sprite size lives in; the parameter block itself is in the
 ; window next to GFX_VBUF.
-GFX_SPAT_BASE   equ     $3800   ; SCREEN 1/2 sprite PATTERN generator table base
 GFX_SATR_BASE   equ     $1B00   ; SCREEN 1/2 sprite ATTRIBUTE table base (4 B per plane)
 ; VDP(n) / BASE(n) (docs/spec-basic-graphics-g8.md). The TMS9918's registers are
 ; write-only, so every MSX reads them back through RAM mirrors: RG0SAV..RG7SAV are
@@ -1136,19 +1137,13 @@ GFX_DSP         equ     $F7AC           ; $F7AC: tenant entry SP -- an error dee
                                         ; just jump to the error tail instead of threading
                                         ; a CF through the whole call chain (2)
 GFX_DESC        equ     $01             ; (unused; kept out of the buffer grammar)
-; G7 sprites: the <=32 byte staging buffer for the tenant's VRAM block ops, and
-; the 4-byte attribute entry the resident read-modify-writes through them. It
-; aliases the PAINT window (one graphics statement in flight at a time). 32 = the
-; 16x16 pattern entry.
-GFX_VBUF        equ     $F82A           ; $F82A: sprite pattern/attribute staging (32 B)
-; The sprite parameter block. The resident evaluates (`eval`, the string heap and
-; the token cursor are all page-1 resident); the tenant decides: entry size and
-; address, the domain checks, the early-clock rule, the x4 pattern scaling and the
+; Sprites: PUT SPRITE's 4-byte attribute entry, and the 32 x bytes kept across a
+; mode set. It aliases the PAINT window (one graphics statement in flight at a time).
+GFX_VBUF        equ     $F82A           ; $F82A: sprite attribute staging (32 B)
+; PUT SPRITE's parameter block. The resident evaluates (`eval` and the token cursor
+; are page-1 resident); the tenant decides: the entry's address, the domain checks, the early-clock rule, the x4 pattern scaling and the
 ; merge with the bytes already in the entry.
-GFX_SN          equ     $F3EC           ; $F3EC: SPRITE$ entry index / PUT SPRITE plane (2)
-GFX_VLEN        equ     $F41B           ; $F41B: the entry size the tenant read back (1)
-GFX_SDESC       equ     $F3EE           ; $F3EE: SPRITE$(n)= RHS string descriptor
-                                        ; ([len][ptr]); the tenant dereferences it (2)
+GFX_SN          equ     $F3EC           ; $F3EC: PUT SPRITE plane (2)
 GFX_SC          equ     $F3F0           ; $F3F0: PUT SPRITE colour (2). x/y need no cells -- (2 B)
                                         ; they ride the arc's pinned GXPOS/GYPOS pair, which
                                         ; PUT SPRITE writes anyway (the work area keeps the
@@ -2571,9 +2566,6 @@ MSGESC_SUB      equ     6       ; body = this byte alone -> the sub-ROM tenant
     ENDIF
     IF GFX_SC + 2 > ATRBYT
                 db      S11_SPRITE_CELLS_OVERRAN_INTO_ATRBYT
-    ENDIF
-    IF GFX_VLEN + 1 > $F41C
-                db      S11_SPRITE_LENGTH_OVERRAN_INTO_CURLIN
     ENDIF
     IF GFX_SSIZE + 1 > PU_FMTD
                 db      S11_SPRITE_SIZE_OVERRAN_INTO_PU_FMTD

@@ -29,7 +29,7 @@ and not about the place.
 | The same in SCREEN 3 | main | main, with the pixels by the sub-ROM's cursor calls (`$0091`-`$00C5`) |
 | `PSET`, `LINE`, `PAINT` in SCREEN 5 and 8 | -- | sub-ROM: `$006D`, `$0075`, `$0069`; `POINT` by `$0095`, `DRAW` by `$0085` |
 | `CIRCLE` in SCREEN 5 and 8 | -- | no published entry reached |
-| `PUT SPRITE` | main | main in SCREEN 2 and 3; sub-ROM `$0151` in SCREEN 5 and 8 |
+| `PUT SPRITE` | main | main in SCREEN 1 to 3; sub-ROM `$0151` in SCREEN 4 and up |
 | `SPRITE$` | main | main |
 | `COLOR`, `SCREEN`, `WIDTH` | main | sub-ROM: `$0155`, `$0159`, `$015D` |
 | `VDP`, `BASE`, `VPOKE`, `VPEEK` | main | sub-ROM: `$0161`-`$0175` |
@@ -119,6 +119,8 @@ same on all of them. They belong to MS-BASIC, not to one ROM, and ours has them 
 | `$475A` | Illegal function call | every refused value | the three MSX2 and up | yes |
 | `$521C` | the expression at `HL` as a byte | `COLOR`, `SCREEN`, `VDP()=`, `VPOKE` | nine machines | yes |
 | `$520F` | the expression at `HL` as an integer | `BASE()=`, `SET ADJUST` | nine machines | yes |
+| `$579C` | `[STEP](x,y)` at `HL`: `BC` = x, `DE` = y, stored as the last point and in `GXPOS`/`GYPOS`; an `@` in front is allowed, and at a `-` it is the last point | `PUT SPRITE` | nine machines | yes |
+| `$57AB` | the same without the `@` and the `-` | `PSET` | nine machines | yes |
 | `$5439` | the value in `DAC` as an address | `VPEEK` | nine machines | yes |
 | `$4FCF` | the byte in `A` becomes the function's value | `VDP()`, `VPEEK` | nine machines | not yet: the sub-ROM writes `DAC` itself |
 | `$3236` | the word in `HL`, without a sign, becomes the function's value, a single | `BASE()` | nine machines | not yet: the same |
@@ -142,7 +144,8 @@ Done so far, in `cbios/src/basic_sub.asm`, assembled only into a build with BASI
 |---|---|---|---|
 | `COLOR`, `SCREEN`, `WIDTH` with everything MSX2 BASIC adds to them | `$0155`, `$0159`, `$015D` | about 540 | `scrstmt2-acceptance`: 227 lines as the NMS 8250, FS-A1WSX and FS-A1GT answer |
 | `VDP()`, `BASE()`, both ways, `VPOKE` and `VPEEK` with everything MSX2 BASIC adds | `$0161` to `$0175` | about 430 | `vdpstmt2-acceptance`: 339 lines, the same three |
-| `SET` with ten words behind it, `GET DATE` and `GET TIME` | `$0179`, `$01B1` | SIZE | `setstmt2-acceptance`: 334 lines, those three and the HB-F900 |
+| `SET` with ten words behind it, `GET DATE` and `GET TIME` | `$0179`, `$01B1` | 1,091 | `setstmt2-acceptance`: 335 lines, those three and the HB-F900 |
+| `PUT SPRITE` in SCREEN 4 and up, `COLOR SPRITE`, `COLOR SPRITE$` | `$0151`, `$0155` | 284 | `sprstmt2-acceptance`: 244 lines, the first three |
 
 `SCREEN 9` to `12` and `VDP(26)` to `VDP(28)` belong to the MSX2+ and wait for its machine. The MSX1 build keeps its own three statements and has none of this.
 

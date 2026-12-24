@@ -120,16 +120,11 @@ a claim about code, and it is the cheapest claim in the whole slice to check.*
 
 ## 4. The design, and its price
 
-Three entry points, 29 bytes, in `basic/graphics.asm` beside `gfx_err5`:
+The coordinate parser moves the work area itself, at the addresses the reference has it (`$579C`, `$57AB`;
+[pubent-coord.inc](../basic/pubent-coord.inc)); `gfx_mode_gate` in `basic/graphics.asm` is the gate, called behind it, and behind
+the radius for CIRCLE. (Before 2026-12-24 `gfx_point_gate` did both and `gfx_work_area` the first half; the knife results below
+name those.)
 
-```
-gfx_point_gate:   work area := (BC,DE), then the gate     ; the common case
-gfx_mode_gate:    the gate alone                          ; CIRCLE's radius
-gfx_work_area:    the work area alone                     ; CIRCLE's centre
-```
-
-They **nest** — `gfx_point_gate` falls into `gfx_mode_gate`, which is followed
-by `gfx_work_area` — so the two extra entry points cost 4 bytes between them.
 `BC`, `DE` and `HL` are all preserved (every caller still holds the cursor in
 `HL`; PSET's caller still needs the point in `BC`/`DE` for its own range test);
 `A` is the only clobber.
