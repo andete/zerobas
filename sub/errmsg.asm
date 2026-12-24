@@ -40,7 +40,7 @@
 ; --- errmsg_tenant: the SUBROM_IDX_ERRMSG entry ----------------------------
 ; in:  ERRFLG = the MSX ERR code (1..255). No register arguments.
 ; out: the message body emitted through CHPUT. No CRLF and no " in <line>":
-;      main keeps both (print_in_lineno appends the suffix).
+;      main keeps both (print_in_line appends the suffix).
 ; Clobbers everything.
 errmsg_tenant:
                 ld      a,(ERRFLG)

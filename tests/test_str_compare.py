@@ -300,7 +300,7 @@ def run():
     # runtime error now aborts the RUN, matching real MSX. This REVERSES the
     # earlier own-design "continue to the next line" divergence that this test used
     # to assert; the type-mismatch here funnels through fre_abort_low, which now
-    # sets ENDFLAG.) S1 D-2 further appends " in <line>" in RUN mode, so the message
+    # ends the run.) S1 D-2 further appends " in <line>" in RUN mode, so the message
     # is "type mismatch in 20" (the error is on line 20 in each program below).
     mm, out = run_prog_cap([
         (10, 'A$="HI"'),

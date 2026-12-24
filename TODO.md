@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (153)
+## Open (152)
 
 ### TIER 1 (12)
 
@@ -56,7 +56,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **There is no single RAM map, and that makes every RAM question expensive** -> [X-THERE-IS-NO-SINGLE-RAM-MAP](todo/open/X-THERE-IS-NO-SINGLE-RAM-MAP.md) <!-- item:open/X-THERE-IS-NO-SINGLE-RAM-MAP -->
 - [ ] **Tokenised LOAD costs more per byte than the reference, and that is not the interpretation gap** -> [X-TOKENISED-LOAD-IS-5-8-THE](todo/open/X-TOKENISED-LOAD-IS-5-8-THE.md) <!-- item:open/X-TOKENISED-LOAD-IS-5-8-THE -->
 
-### TIER 6 (72)
+### TIER 6 (71)
 
 - [ ] **D-PLAYERRNEXT — After a PLAY that failed in its second voice, the VG-8020's next PLAY fails too** -> [D-PLAYERRNEXT](todo/open/D-PLAYERRNEXT.md) <!-- item:open/D-PLAYERRNEXT -->
 - [ ] **D-PAINTCOL255 — PAINT fills a pocket at column 255 that the VG-8020 leaves** -> [D-PAINTCOL255](todo/open/D-PAINTCOL255.md) <!-- item:open/D-PAINTCOL255 -->
@@ -76,7 +76,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-RECHOLE — A never-written random record reads the CF-3300's stale sector buffer; here it blanks** -> [D-RECHOLE](todo/open/D-RECHOLE.md) <!-- item:open/D-RECHOLE -->
 - [ ] **D-FCBSHAPE — Adopt the MSX FCB layout for file channels (unlocks VARPTR(#n))** -> [D-FCBSHAPE](todo/open/D-FCBSHAPE.md) <!-- item:open/D-FCBSHAPE -->
 - [ ] **D-REFUSALREGS — Registers and FCB after a refused disk operation: FCB +24, WRRND L / CR, DSKFMT B** -> [D-REFUSALREGS](todo/open/D-REFUSALREGS.md) <!-- item:open/D-REFUSALREGS -->
-- [ ] **D-F37DTERMLINE — BDOS $00 through $F37D: the rest of the calling line still runs** -> [D-F37DTERMLINE](todo/open/D-F37DTERMLINE.md) <!-- item:open/D-F37DTERMLINE -->
 - [ ] **D-INITEDGES — INITXT / INIT32 / DSPFNK / ERAFNK / FNKSB: key line row, margins, R0 bits, odd widths** -> [D-INITEDGES](todo/open/D-INITEDGES.md) <!-- item:open/D-INITEDGES -->
 - [ ] **D-DPBMOVE — With a foreign claim N > 0 the CF-3300's drive-A DPB sits at $F195 - N; zerobas's stays** -> [D-DPBMOVE](todo/open/D-DPBMOVE.md) <!-- item:open/D-DPBMOVE -->
 - [ ] **D-F371VEC — Vectors $F371 / $F374 read $C9 on zerobas; the CF-3300 holds JP $F327 / JP $F32C** -> [D-F371VEC](todo/open/D-F371VEC.md) <!-- item:open/D-F371VEC -->
@@ -191,8 +190,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (306)
+## Done (307)
 
+- [x] **D-F37DTERMLINE — BDOS $00 through $F37D: the rest of the calling line still runs** -> [D-F37DTERMLINE](todo/done/D-F37DTERMLINE.md) <!-- item:done/D-F37DTERMLINE -->
 - [x] **D-LOADERBASIC — Study: a small BASIC inside C-BIOS's own main ROM, grown in steps from there** -> [D-LOADERBASIC](todo/done/D-LOADERBASIC.md) <!-- item:done/D-LOADERBASIC -->
 - [x] **D-MUSICSRAM — C-BIOS's FM music cartridge gets the FM-PAC's 8 KB of SRAM** -> [D-MUSICSRAM](todo/done/D-MUSICSRAM.md) <!-- item:done/D-MUSICSRAM -->
 - [x] **D-F37DNODISK — With no disk interface $F37D holds $C9 here, $00 on the VG-8020** -> [D-F37DNODISK](todo/done/D-F37DNODISK.md) <!-- item:done/D-F37DNODISK -->

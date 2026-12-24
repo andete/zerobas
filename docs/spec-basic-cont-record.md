@@ -19,6 +19,9 @@ reachable by `CONT` in new ways.
 
 ## 1. The rule to build
 
+> Since 2026-12-24 the point is kept as the references keep it (evidence/runcells_probe.out): `OLDLIN` = the line's
+> number, `OLDTXT` = the separator to go on at, 0 = "Can't CONTINUE"; an error records it also when it is trapped.
+>
 > **On every run stop, in RUN MODE, the interpreter records where it stopped:
 > `CONTLINE := CURLINE`, `CONTPTR := the stop's own resume position`,
 > `CONTVALID := 1`. In DIRECT MODE it records nothing and changes nothing.

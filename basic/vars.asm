@@ -772,8 +772,8 @@ clear_vars:
                 ; VG-8020 and the CF-3300. Every caller ends the CONT resume
                 ; point, so it is dropped here once (NEW keeps its own store
                 ; because LOAD reaches new_prog without passing through here).
-                xor     a
-                ld      (CONTVALID),a
+                ld      hl,0
+                ld      (OLDTXT),hl
                 ld      hl,DEFTBL           ; reset every letter's default type
                 ld      b,26                ; to DOUBLE (8) -- DEFINT/SNG/DBL/STR are
                 ld      a,8                 ; re-established by re-running their statements

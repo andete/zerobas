@@ -168,6 +168,7 @@ main basic/missing.asm unused sw_types
 main basic/mschan.inc unused ms_open
 main basic/poke.asm unused do_poke
 main basic/program.asm unused err_stack
+main basic/program.asm unused print_in_hl
 main basic/program.asm unused ex_file
 main basic/program.asm unused rp_brk_run
 main basic/program.asm unused dev_cmp

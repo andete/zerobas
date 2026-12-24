@@ -33,67 +33,6 @@ err_mem_arr:
 err_syntax:
                 db      "Syntax error",0
 
-; --- e21_no_resume: ERR 21 "no resume" -- the run fell off the END of the ----
-; program while still owing a RESUME. docs/spec-basic-err21-no-resume.md §3.2.
-; Reached only by `jp nz` from go_stmt's end-of-program exit (basic/program.asm), at
-; the run loop's own depth, with ONEFLG != 0 and CURLINE = the address of the
-; $0000 end marker. Never returns except on the direct-mode arm, whose `ret`
-; is the run loop's own exit `ret` (same depth).
-;
-; It does not go through raise_error: raise_error ends in ra_abort, which
-; records SAVTXT (the failing statement) as the CONT resume point. After this
-; abort the reference's CONT reprints nothing, so the resume point is the
-; fall-off position, the ordinary `HL = 0 / CONTLINE = the marker` record the
-; silent arm makes. The trap decision raise_error would add is inert anyway:
-; ONEFLG != 0 is the raise condition, so raise_error_hl would force-abort
-; every time.
-e21_no_resume:
-                ld      hl,0                ; the fall-off resume point, recorded
-                call    cont_record         ; here, while CURLINE is still the
-                                            ; marker, before the walk moves it
-                ; Direct mode raises nothing (spec §2.2): a typed line ends by
-                ; falling through dir_line's own $0000 link into this exit
-                ; (basic/program.asm rp_notend), so without this gate every
-                ; benign line typed at a `Break in <handler>` prompt would abort
-                ; with "no resume". cont_record already no-oped on this arm, so
-                ; the `ret` here leaves the run loop as the silent arm's tail
-                ; call does.
-                ld      a,(DIRECTF)
-                or      a
-                ret     nz
-                ; CURLINE := the last stored line, which is what ERL and the
-                ; " in <line>" suffix both name, not the handler's line
-                ; (spec §2.1(1): handler at 100, line 110 after it -> `No RESUME
-                ; in 110`; `100 GOTO 200` -> `in 200`).
-                ;
-                ; Same link chain find_line_bc walks, stopping at the same $0000
-                ; terminator, which is the cell CURLINE points at, so the walk
-                ; cannot miss. BC trails HL by one line and is pre-seeded, so an
-                ; empty program (unreachable: RUN clears ONEFLG) still writes a
-                ; defined value.
-                ld      hl,(TXTTAB)  ; program start (a cartridge program sits at TEXT+1)
-                ld      b,h
-                ld      c,l
-e21_walk:
-                ld      e,(hl)              ; DE = this line's link
-                inc     hl
-                ld      d,(hl)
-                dec     hl                  ; HL = this line's link-field address
-                ld      a,d
-                or      e
-                jr      z,e21_last          ; HL is the terminator -> BC is the last line
-                ld      b,h                 ; BC := this line, then step HL to the next
-                ld      c,l
-                ex      de,hl
-                jr      e21_walk
-e21_last:
-                ld      (CURLINE),bc
-                ld      a,21
-                call    seterr_rec          ; sets ERL := that line (run mode; the gate
-                                            ; above proved DIRECTF==0)
-                ld      hl,err_no_resume    ; falls into fre_abort_low, which clears
-                                            ; ONEFLG on the way through, then prints
-                                            ; the message and " in <line>"
 ; --- fre_abort_low: the PRDEST-zero + fresh-line + print tail of ------------
 ; raise_error (interp.asm page 1 jumps here). The
 ; reference starts every runtime error message at column 0: if the aborted
@@ -127,26 +66,18 @@ fre_abort_low:
                 ; preserved by the call. Both references
                 ; (docs/spec-basic-gicini.md).
                 call    psg_silence
-                ; ENDFLAG := 1 is the `inc a` after PRDEST below: an untrapped
-                ; runtime error aborts the RUN, so the run loop's post-`call exec`
-                ; ENDFLAG check (program.asm rp_exec) unwinds to the REPL. This is
-                ; the single abort funnel; the program.asm/interp.asm error sites
-                ; `jp fre_abort_low`. Harmless in direct mode (run_prog + ex_cont
-                ; re-clear ENDFLAG before any run). (docs/spec-basic-error-handling.md)
                 xor     a
                 ; An abort ends the handler context; otherwise ONEFLG would stay
                 ; 1 back to the prompt and the next error would force-abort
                 ; instead of trapping (measured against the VG-8020;
                 ; docs/spec-basic-oneflg-reset-scope.md §4).
-                ; Unconditional on purpose, no DIRECTF gate: a direct-mode error
+                ; Unconditional on purpose, no test for a typed line: a direct-mode error
                 ; also kills the handler context of a merely suspended run (the
                 ; reference then reports "RESUME without error in <line>" from
                 ; inside the CONTinued handler). Raisers that never set the flag
                 ; store an already-0 value, a no-op.
                 ld      (ONEFLG),a
                 ld      (PRDEST),a          ; error text always goes to the screen
-                inc     a                   ; A = 1
-                ld      (ENDFLAG),a         ; the run stops
                 ld      a,(CSRX)
                 cp      2                   ; CSRX is 1-based: 1 = column 0; carry is
                                             ; also set for 0, which never occurs on
@@ -155,27 +86,13 @@ fre_abort_low:
                                             ; must not add a leading CRLF there
                                             ; Evidence: tests/msxtest.py.
                 call    nc,print_crlf       ; mid-line (CSRX>=2) -> fresh line first
-                ; A run-mode error appends " in <line>"; a direct-mode error
-                ; prints unchanged (docs/spec-basic-error-handling.md §5.4; DIRECTF
-                ; derivation: docs/spec-basic-direct-ctrl.md §5). The line named is ERRLIN, not the current
-                ; one, and ERRLIN also decides whether one is named: the two
-                ; agree except for a bad DATA item, which the VG-8020 reports in
-                ; the DATA line (`Syntax error in 20` from line 30, also from a
-                ; `READ A` typed at the prompt). record_errline writes ERRLIN =
-                ; 65535 for every other direct-mode error, so that value is the
-                ; "no line" test. A re-raise (`ON ERROR GOTO 0`) keeps the
-                ; original ERRLIN and printed that line already. The body is
-                ; printed first (print_msg_stopcr is the body alone, without the
-                ; CRLF print_msg would add), so ERRLIN is read afterwards.
-                ; (docs/spec-basic-msgenc-carve.md §4.2/§4.3)
+                ; The line named is ERRLIN, not the current one: a bad DATA item is reported in the DATA
+                ; line, and a re-raise (`ON ERROR GOTO 0`) names the original one. $FFFF = a typed line,
+                ; which is not named. The body is printed without the CRLF print_msg would add.
                 ; Evidence: evidence/readerl_run.out.
                 call    print_msg_stopcr
                 ld      hl,(ERRLIN)
-                ld      a,h
-                and     l
-                inc     a                   ; Z iff ERRLIN = 65535
-                jp      nz,print_in_hl      ; " in <ERRLIN>" + CRLF (program.asm)
-                jp      print_crlf          ; no line: the CRLF print_msg would add
+                jp      print_in_line       ; " in <ERRLIN>" + CRLF, or CRLF
 
 ; The reference's ERR 21 text. err_msgtab entry 21 (basic/missing.asm) points
 ; here, which also makes `ERROR 21` print it.

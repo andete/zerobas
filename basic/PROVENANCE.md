@@ -1040,23 +1040,12 @@ held, on both the reference and C-BIOS). So the Ctrl-STOP functional check runs 
 the default C-BIOS_MSX1 machine — no Philips fallback was needed (the Philips-only
 rule applies only to tape `bload"cas:",r` landmark probes).
 
-**CONT resume-state RAM layout (own-design, quarantined).** On a break, the run
-loop records the minimal state needed to continue: `CONTLINE` (`$E0D0`, 2) = the
-link-field address of the interrupted line (same meaning as the run loop's
-`CURLINE`), `CONTPTR` (`$E0D2`, 2) = the exact token position to resume at, and
-`CONTVALID` (`$E0D4`, 1) = 1 when a resume point is live. CONT restores these via
-the existing mid-line resume path (`RESUMEFLAG`/`RESUMEPTR`, the same mechanism
-RETURN/NEXT use) and re-enters the run loop **without** re-clearing variables or
-the GOSUB/FOR/DATA state, so the suspended run continues with its full context.
-The resume *point* differs by break source: a Ctrl-STOP saves the statement that
-was about to run (so CONT re-runs from there); the `STOP` statement saves the
-position right after the STOP token (so CONT runs the statement after STOP).
-`CONTVALID` is cleared at RUN entry, on a program edit (`store_line`), on
-`NEW`, and by `CLEAR` (in `clear_vars`, D-CLEARCONT), so CONT after a clean completion / a STOP-less run / an edit gives
-`can't continue`. This three-word layout and the choice of resume points are
-own-design (zerobas's run loop is its own design — not the reference's CONTXT /
-OLDTXT / OLDLIN sysvar set, reproducing which would need a forbidden source);
-sufficient for the loader-stub scope.
+**CONT's resume point.** It is kept in the published cells `OLDLIN` ($F6BE, the line's number) and `OLDTXT` ($F6C0, the
+place in the text), with the content measured on the VG-8020, the CF-3300 and the NMS 8250 by PEEK and POKE
+([runcells_probe.out](../evidence/runcells_probe.out)): `OLDTXT` names a separator, the `:` before a statement or the end
+byte of a line, and 0 means `Can't CONTINUE`. A Ctrl-STOP, an error and a broken INPUT record the statement itself, so
+CONT runs it again; STOP and END record what follows them; the program's end records the last line's end byte. RUN, NEW,
+CLEAR, MAXFILES and a program edit write the 0. The running line is `CURLIN` ($F41C), its number.
 
 **Message text.** `break in <line>` and `can't continue` reproduce the *role* and
 the documented observable wording of MSX-BASIC's `Break in <line>` and
@@ -1109,9 +1098,9 @@ wrong.
 | `STOP` statement token | `$90` | already oracle-confirmed (controlflow); re-confirmed here | sourced |
 | `BREAKX` Ctrl-STOP poll entry | `$00B7` (CF set = pressed) | MSX Assembly Page BIOS call list / MSX2 TH; oracle-confirmed working on C-BIOS_MSX1 (`bios_probe_breakx.py`, `cbios-probe-results.md`) | sourced |
 | Ctrl-STOP poll between statements/lines in the run loop | — | own code (poll point is ours); BREAKX contract is sourced | sourced |
-| CONT resume-state layout: `CONTLINE` ($E0D0), `CONTPTR` ($E0D2), `CONTVALID` ($E0D4) | — | **own design** — minimal resume state in free page-$E0 RAM; NOT the reference's CONTXT/OLDLIN sysvar set | quarantined |
+| CONT resume state: `OLDLIN` ($F6BE), `OLDTXT` ($F6C0) | — | published cells (MSX2 TH work area); content measured, evidence/runcells_probe.out | sourced |
 | Resume points: STOP → after the STOP token; Ctrl-STOP → the statement about to run | — | **own design**; reuses the existing RESUMEFLAG/RESUMEPTR mid-line resume path | quarantined |
-| `CONTVALID` cleared on RUN / `store_line` (edit) / `NEW` / `CLEAR` → `can't continue` thereafter | — | own code reproducing the language-reference "Can't CONTINUE after edit / no run" behaviour | sourced |
+| `OLDTXT` = 0 on RUN / `store_line` (edit) / `NEW` / `CLEAR` → `Can't CONTINUE` thereafter | — | measured, evidence/runcells_probe.out | sourced |
 | `break in <line>` / `can't continue` message wording | — | **own design** lowercase approximation of MSX-BASIC's `Break in <line>` / `Can't CONTINUE` (role + observable text from MSX2 TH message list); not copied from any disassembly | quarantined |
 | `can't continue` error landmark | `$C9` at `ERRMARK` ($E010) | own choice (distinct landmark byte) | sourced |
 

@@ -38,7 +38,7 @@
 ; There is no sink restore: exec_stmt opens every statement with
 ; `xor a / ld (PRDEST),a`, so the next statement prints to the screen anyway.
 ;
-; Unlike LLIST, LPRINT does not end the line: no ENDFLAG store here.
+; Unlike LLIST, LPRINT does not end the line: the run goes on.
 ex_lprint:
                 inc     hl                  ; past the LPRINT token
                 ld      a,1

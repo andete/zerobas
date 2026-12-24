@@ -4,7 +4,7 @@
 
 These are the stored-program statements — FOR/NEXT, GOSUB/RETURN, GOTO, IF/THEN,
 READ/DATA/RESTORE, ON…GOTO, STOP/CONT, LET — which need the full executor state
-(CURLINE, the FOR/GOSUB frame stacks, the DATA cursor). Rather than call each
+(CURLIN, the FOR/GOSUB frame stacks, the DATA cursor). Rather than call each
 handler in isolation, we run *small whole programs* through `run_prog` and assert
 the observable result in the integer-variable store. That is exactly what the
 openMSX differential probes (loops/data/controlflow) verify on real hardware;
@@ -174,9 +174,7 @@ def test_stop_cont(m, fails):
     ])
     m.call("run_prog")
     fails = check(fails, "after STOP (line 30 not run)", var(m, "A"), 1)
-    # CONT resumes at the statement after STOP -> runs line 30. It is typed, and dispatch_line
-    # clears the mark of the last END or STOP for every typed line.
-    m.poke(m.addr("ENDFLAG"), b"\x00")
+    # CONT resumes at the statement after STOP -> runs line 30.
     m.call("ex_cont")
     fails = check(fails, "after CONT (line 30 runs)", var(m, "A"), 2)
     return fails

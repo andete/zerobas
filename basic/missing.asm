@@ -358,8 +358,7 @@ tr_set:
 ; and no newline of its own, so it appears inline at the cursor (`PRINT "A";`
 ; followed by a traced line reads `A[30]`).
 ;
-; CURLINE is the line's link-field address, so the number is the 2-byte field at
-; CURLINE+2. ln_div_entry (list.asm) prints HL as a bare unsigned decimal; it
+; The number is CURLIN. ln_div_entry (list.asm) prints HL as a bare unsigned decimal; it
 ; clobbers A/BC/DE/HL and uses NUMBUF, which is free here because this runs
 ; between statements. pchar preserves every register, so only HL needs guarding.
 ; The body is in basic/strvar.asm; the header above is its contract.
@@ -414,7 +413,7 @@ err_msgtab:
                                             ; nothing raises it yet)
                 dw      err_subhosted       ; 20: Verify error (sub-hosted, em_verify)
                 dw      err_no_resume       ; 21: no resume (docs/spec-basic-err21-no-
-                                            ; resume.md; string and e21_no_resume are in
+                                            ; resume.md; string is in
                                             ; basic/arrays.asm's low region)
                 dw      err_subhosted       ; 22: RESUME without error (raise_error_forced)
                 dw      err_unprintable     ; 23: unprintable error (ERROR n with an
@@ -475,6 +474,5 @@ sub_first:
 inpc_redo_p1:
                 ld      hl,msg_redo
                 call    print_msg           ; "?Redo from start" (CRLF emitted)
-                pop     bc                  ; drop varstart
-                call    stmt_start
-                jp      exec_stmt
+                ld      hl,(SAVTXT)
+                jp      go_stmt

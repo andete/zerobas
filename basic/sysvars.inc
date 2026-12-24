@@ -55,11 +55,8 @@
 ; LINLEN: current line length (active width)
 ; CLMLST: PRINT's last comma-zone column: LINLEN - LINLEN MOD 14 - 14,
 ;    floored at 0 (kept by SCREEN / WIDTH, 14 at boot)
-; CURLIN: the published current line NUMBER, $FFFF in direct mode;
-;    a program can PEEK it. zerobas's own run loop keeps
-;    CURLINE (a link-field POINTER, $E038); this copy is
-;    written at the prompt and at program end, which is
-;    also kwtime's "the program ended" signal.
+; CURLIN: the number of the line that runs, $FFFF for a typed one and at the prompt
+;    (also kwtime's "the program ended" signal). The run loop's only record of the line.
 ; FORCLR: foreground colour
 ; BAKCLR: background colour
 ; BDRCLR: border colour
@@ -111,9 +108,8 @@
 ;    clearing it anywhere that also catches a STOP breaks that.
 ;    Evidence: probes/basic/basic_probe_error_trap.py.
 ; SAVTXT: 2 B: the current statement, as MS-BASIC keeps it: the `:` before it (es_sep), or
-;    the line before's end byte at a line's start (rp_exec, derive_directf); a THEN / ELSE clause
-;    keeps its IF's. A disk ROM finds the statement's token from it; main's readers step past
-;    it (stmt_start). The only source for the erroring statement's start (raise_error fires
+;    the line before's end byte at a line's start (rp_ran); a THEN / ELSE clause
+;    keeps its IF's. A disk ROM finds the statement's token from it. The only source for the erroring statement's start (raise_error fires
 ;    from arbitrary call depth). No cold init: written before any raise_error reads it.
 ; INTVAL: 2 B, published: the INTERVAL period in frames (ON INTERVAL=n)
 ; INTCNT: 2 B, published: the interrupt's count to the next INTERVAL event; it counts every
@@ -620,7 +616,7 @@ GFX_RES         equ     $F6F4   ; tenant->main: POINT result colour 0..15 (1)
 GFX_REL         equ     $F6F5   ; parse_coord: 1 = STEP (relative) coordinate, 0 = absolute (1)
 ; LINE marshalling + Bresenham state. It needs ~40 B that persist for the WHOLE draw
 ; (the tenant loops while EI), and the main interpreter is frozen mid-`LINE`, not dead:
-; CURLINE / the FOR/GOSUB stacks must be preserved across the subrom_call,
+; CURLIN / the FOR/GOSUB stacks must be preserved across the subrom_call,
 ; so the $E034+ gap is not usable. The window is $E100..$E157, below the PLAY ISR
 ; region ($F959+) so a live PLAY drain can't race it. All dead outside a GFX_OP=3 call.
 ; GFX_OP/GFX_C are shared with G1/G2.
@@ -854,9 +850,6 @@ TOKMAX_BODY     equ     314     ; logical ceiling: a longer body is refused (ERR
 ; ARYTAB is an equate; vars_reset starts them at VARTAB (on RUN, NEW, CLEAR, MAXFILES,
 ; a program edit), ARYTAB and STREND also by whatever makes or erases a variable or an array.
 ; Evidence: probes/basic/basic_probe_sysvarsweep.py, evidence/ptrchain_probe.py.
-DIRECTF         equ     $F73C   ; 1 = executing a direct-mode line, 0 = running a (1 B)
-                                ; stored program. Read by fre_abort_low for the run-mode " in <line>" suffix; written (run_prog/ex_cont 0,
-                                ; dispatch_line 1) before any statement runs, so it needs no cold-boot init.
 ; every `ld (SAVSTK),sp` (go_stmt, direct mode) is at its routine's entry depth; its other
 ; writes (ctl_reloc, the DEF FN frame copy) move it with the block it points into;
 ; Evidence: docs/sysvar-rehoming-decisions.md §3; docs/spec-basic-error-handling-s2b-packet.md §3.
@@ -884,11 +877,6 @@ DIRECTF         equ     $F73C   ; 1 = executing a direct-mode line, 0 = running 
 ; ONELIN moves when a handler is armed (not only when one fires), unlike ONEFLG / ERRFLG / ERRLIN.
 ; Evidence: docs/spec-basic-oneflg-reset-scope.md.
 ; ONEFLG stores $FF (the reference's value, not 1) inside a handler; its readers test it with `or a`.
-ERRRESUME       equ     $F73E   ; 2 B: the erroring statement's CURLINE (link address), captured at trap time
-                                ; Read by the RESUME family. No cold init: the trap writes it before RESUME can read it (ONEFLG=0 guards a
-                                ; premature read via "RESUME without error", ERR 22).
-ERRRESUME_TXT   equ     $F6B7   ; 2 B: the erroring statement's start (stmt_start of SAVTXT);
-                                ; the reference's ERRTXT, the same job (RESUME's text pointer).
 ; The event-trap table ZTRAP is the published TRPTBL ($FC4C-$FC99, 78 B, 3 B an entry) in the reference's layout and
 ; bits; C-BIOS's interrupt and keyboard scan raise SPRITE, INTERVAL, STRIG and KEY events in it, BASIC the rest. The
 ; dispatch bookkeeping (TRAPSVC) sits in its unused tail, one contiguous block with it because trap_init zero-fills
@@ -1012,9 +1000,6 @@ PLN_NUM         equ     $F7B0   ; 2 B: the parsed line number (BC), $FFFF if the
                                 ; BC*10+digit chain carried (pl_sat's saturation --
                                 ; dl_store's ceiling check rejects it)
 PLN_PTR         equ     $F7B2   ; 2 B: LINEBUF pointer at the body (HL)
-; CURLINE == dir_line is the sole definition of direct mode: the virtual line header a typed line executes under
-; Evidence: docs/spec-basic-direct-ctrl.md §3.
-; (`dir_line`, program.asm) is a ROM constant, the one value CURLINE takes that is not an address in the program text.
 
 ; --- Phase 1: minimal string-variable store (own-design; see PROVENANCE.md) --
 ; String variables are keyed by the same 2-character name as numeric ones and live in the unified scalar chain
@@ -1551,19 +1536,9 @@ LPOS_TOKEN      equ     $9C     ; LPOS(n) — $FF-prefixed; 0-based PRINTER colu
 TAB_TOKEN       equ     $DB     ; TAB(n) — PRINT item, ABSOLUTE column
 SPC_TOKEN       equ     $DF     ; SPC(n) — PRINT item, RELATIVE n spaces
 ; Runtime control-flow state (page $E0).
-CURLINE         equ     $F6FA   ; link-field addr of the line being executed (2)
-ENDFLAG         equ     $F6FF   ; 1 = END/STOP reached, stop the run (1 B)
-; CONT / Ctrl-STOP break-resume state. A program broken by STOP or Ctrl-STOP (own-design; PROVENANCE.md)
-; (BREAKX) records where to resume: CONTLINE = link-field address of the
-; interrupted line (same meaning as CURLINE), CONTPTR = the token position to
-; continue at (the statement after STOP, or the start of the next line for a
-; Ctrl-STOP between lines). CONTVALID = 1 means a CONT resume point is live;
-; editing the program (store_line / NEW) clears it so CONT errors "Can't CONTINUE".
-CONTLINE        equ     $F6BE   ; saved CURLINE for CONT (2)
-                                ; the reference's OLDLIN (holds the line's link address here, not its number)
-CONTPTR         equ     $F6C0   ; saved resume token pointer for CONT (2)
-                                ; the reference's OLDTXT
-CONTVALID       equ     $F736   ; 1 = a CONT resume point is valid (1)
+; CURLIN, SAVTXT, ERRLIN, ERRTXT, OLDLIN and OLDTXT are the published cells and hold what MS-BASIC keeps there:
+; a line is its number ($FFFF = a typed line), a place in the text is the separator before the statement (a `:`,
+; or the end byte of the line before). OLDTXT = 0 is "Can't CONTINUE". Evidence: evidence/runcells_probe.out.
 ; Disk filename scratch, built by parse_disk_fcb. The FAT12 engine (basic/fat.asm)
 ; takes the 11-byte 8.3 NAME field directly (8 name + 3 ext, space-padded, upper
 ; case); the +0 drive code is filled by the parser but ignored (single drive A).
@@ -1641,7 +1616,7 @@ TSV_NAME        equ     CAS_WANT ; tape save: 6-char filename buffer (space-padd
                                 ; (declared (1 B) in the old map; tape_parse_name writes all 6)
 ; scan_stmt_end (SUBROM_IDX_SCANSTMT, sub/errtrap.asm) result, for RESUME NEXT
 ; (docs/spec-basic-error-handling-s2b-packet.md §5.5). Aliased over the tape
-; CSAVE/BSAVE write scratch (RESUME NEXT and a tape CSAVE/BSAVE never run at the same instant). No input cell: the tenant reads ERRRESUME+2
+; CSAVE/BSAVE write scratch (RESUME NEXT and a tape CSAVE/BSAVE never run at the same instant). No input cell: the tenant reads ERRTXT
 ; directly. $0000 doubles as the failure sentinel (a real statement/line pointer
 ; is never $0000). RAM, so visible from main and the sub-ROM page-1 tenant.
 SSE_OUT         equ     TSV_PTR ; tenant -> main: next statement's start, or
@@ -2162,7 +2137,7 @@ FRM_VALUE       equ     1       ; the address of its value: a scalar does not mo
 FRM_ENDS        equ     3       ; the comparison of variable and limit that ends it, 0 none (1)
 FRM_STEP        equ     4       ; (8)
 FRM_LIMIT       equ     12      ; (8; offset 20 is not used)
-FRM_LINE        equ     21      ; CURLINE of the FOR (2)
+FRM_LINE        equ     21      ; CURLIN of the FOR (2)
 FRM_BODY        equ     23      ; the text behind it (2)
 SEQ_EOF         equ     $F707   ; seqio tenant -> main: 1 = the TAPE channel is at its end (1 B)
 FOR_CUR         equ     BUFTX   ; FOR builds its frame here (25)
@@ -2215,7 +2190,7 @@ STK_ALLOC_RESERVE equ   110
 ; Evidence: evidence/storeedge_after.out, evidence/storeedge_probe.py.
 STK_STORE_RESERVE equ   135
 TSP             equ     $FC8E   ; newest trap SERVICE record; valid iff TRAPSVC != 0 (2)
-GOSUB_FRAME     equ     7       ; [CURLINE:2][resume:2][prevFSP:2][gdelta:1].
+GOSUB_FRAME     equ     7       ; [CURLIN:2][resume:2][prevFSP:2][gdelta:1].
                                 ; prevFSP: restoring it discards every FOR opened since the
                                 ; GOSUB. The previous GOSUB frame (the chain -- FOR frames
                                 ; interleave) is prevFSP + gdelta: FSP <= GSP always, and the
@@ -2227,7 +2202,7 @@ GOSUB_FRAME     equ     7       ; [CURLINE:2][resume:2][prevFSP:2][gdelta:1].
 TRAP_FRAME      equ     3       ; [prevTSP:2][idx:1]
 SL_CEIL         equ     $F71A   ; store_line: the ceiling a store stays below (2 B)
 ; $F71C..$F73F is the persistent diskless set -- FCH_MODES, ARL_GETBYTE, CAS_BUFP,
-; RL_AUTO, FCH_ACTIVE, CONTVALID, CAL_*, FCH_NUM / FCH_MODE, DIRECTF, PRMWANT, ERRRESUME:
+; RL_AUTO, FCH_ACTIVE, CAL_*, FCH_NUM / FCH_MODE, PRMWANT:
 ; the cells a loader's NEXT statements read after a load over $ECF8..$F37F. Rule: only
 ; state zerobas keeps between statements goes here.
 ; COPY "src" TO "dst" keeps the source's drive (disk/equates.inc COPY_SRCDRV, the byte before) and name while the

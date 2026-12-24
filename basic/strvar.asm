@@ -298,7 +298,7 @@ trace_line:
                 push    hl                  ; guard the token cursor
                 ld      a,'['
                 rst     $18
-                call    cur_lineno          ; HL = the line number
+                ld      hl,(CURLIN)
                 call    ln_div_entry
                 ld      a,']'
                 rst     $18

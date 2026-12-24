@@ -2677,8 +2677,8 @@ verifyread-acceptance: machines
 dosctl-acceptance: machines
 	python3 probes/disk/disk_probe_dosctl.py
 
-# --- f37dterm-acceptance: BDOS $00 through $F37D ends the BASIC program, as the CF-3300 (D-F37DTERM; the same
-# line's rest still runs -- D-F37DTERMLINE, pinned) ---
+# --- f37dterm-acceptance: BDOS $00 through $F37D ends the BASIC program, as the CF-3300, the rest of the
+# calling line included ---
 f37dterm-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/disk/disk_probe_f37dterm.py
 

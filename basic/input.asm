@@ -244,10 +244,8 @@ isc_brk:
                 xor     a
                 ld      (INTFLG),a          ; consumed, as the VG-8020's interpreter does
 inp_break:
-                ld      sp,(SAVSTK)
-                call    stmt_start          ; CONT re-runs this INPUT
-                call    do_break            ; record, `Break in <line>`, ENDFLAG
-                ret
+                ld      hl,(SAVTXT)         ; CONT re-runs this INPUT
+                jp      do_break            ; record, `Break in <line>`, the run over
 
 ; --- inpc_more_input: is there another field to read from LINEBUF? ----------
 ; The only delimiters in LINEBUF are ',' and the 0 terminator (read_line stores

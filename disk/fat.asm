@@ -341,22 +341,17 @@ bb_dirio:
                 ds      $47BE - $, $00      ; pad up to the $47BE entry
 k_47BE:         jp      wrblk_body          ; $47BE: BDOS $26 WRBLK canonical entry
 
-; bb_term -- BDOS $00 TERMINATE through $F37D. From a BASIC program the CF-3300 ends the
-; program silently (no further statement, no message, no `Ok`, CLEAR kept). Here: what END
-; does to the run -- ONEFLG 0, ENDFLAG 1 -- and back with A = 0. Under MSX-DOS (DISKVE's
-; high byte set) nothing: A = 0.
+; bb_term -- TERM, function 0, through $F37D. A BASIC program ends silently, the rest of the calling line
+; included, and its CLEAR is kept (measured on the CF-3300): BASIC's own READYR does that, on any BASIC. Under
+; MSX-DOS (DISKVE's high byte set) nothing: A = 0.
 ; CLEAN-ROOM: the published BDOS function list and black-box readings of the screen.
-; Evidence: evidence/wrzer_callwatch.out.
+; Evidence: evidence/AE_f37dterm1.out.
 bb_term:
                 ld      a, (DISKVE + 1)
                 or      a
-                ld      a, 0
-                ret     nz                  ; MSX-DOS: nothing
-                ld      (ONEFLG), a
-                inc     a
-                ld      (ENDFLAG), a
-                dec     a
-                ret
+                jp      z, cc_basic
+                xor     a
+                ret                         ; MSX-DOS: nothing
                 ds      $47D1 - $, $00      ; pad up to the $47D1 entry
 k_47D1:                                      ; $47D1: BDOS $28 WRZER canonical entry (a veneer: MSX-DOS calls it)
 ; wrz_ent: WRZER writes 128-byte records whatever the FCB's record size, and keeps +15

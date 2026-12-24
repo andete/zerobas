@@ -384,10 +384,5 @@ Each measured against the CF-3300 (or both references) and gated; the item files
 | a second disk interface | supported | not handled | deferred |
 | the date's format at COMMAND.COM's prompt | `84-01-01` | `1984-01-01` | the main ROM's country setting, not the disk ROM's |
 
-There are also BASIC-side differences, which a BASIC-less C-BIOS never meets:
-
-- the rest of the calling line after BDOS $00 through $F37D
-  ([D-F37DTERMLINE](../../todo/open/D-F37DTERMLINE.md)).
-
 The real-disk corpus (`probes/disk/diskcorpus_run.py`) is the broader check: 143 images, most of which run on both
 zerobas and the CF-3300.

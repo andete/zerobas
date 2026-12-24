@@ -93,7 +93,7 @@ ex_for:
                 push    hl
                 call    skip_stmt_tail      ; the body starts behind the whole statement, so what
                 ld      (FOR_CUR+FRM_BODY),hl ; does not belong there is one Syntax error
-                ld      hl,(CURLINE)
+                ld      hl,(CURLIN)
                 ld      (FOR_CUR+FRM_LINE),hl
                 ; The FOR frames a NEXT may match are [CSP, FSP): moving CSP is the push.
                 call    for_alloc
@@ -144,14 +144,13 @@ fsl_int:
 ; assembled when the pins are off.
 ; Evidence: tools/pin_plan.py.
 cont_record:
-                ld      a,(DIRECTF)
-                or      a
-                ret     nz                  ; direct mode: leave the resume point alone
-                ld      (CONTPTR),hl        ; resume token pointer (0 = fresh-line entry)
-                ld      hl,(CURLINE)
-                ld      (CONTLINE),hl       ; line to resume in (link-field addr)
-                inc     a                   ; A is still 0 -> 1
-                ld      (CONTVALID),a       ; a CONT resume point is now live
+                ld      de,(CURLIN)
+                ld      a,d
+                and     e
+                inc     a
+                ret     z                   ; a typed line: leave the resume point alone
+                ld      (OLDTXT),hl
+                ld      (OLDLIN),de
                 ret
     ENDIF
 

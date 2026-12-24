@@ -1,6 +1,7 @@
 # Direct-mode control flow — spec + as-built
 
-Status: **LANDED**. Gate: `make direct-ctrl-acceptance` (40/40 vs Philips VG-8020).
+Status: **LANDED**; since 2026-12-24 a typed line needs no line header of its own (§3, §5): `CURLIN` = $FFFF says it is
+typed, and the tokeniser's three zeros end it as a link of 0 ends a program (evidence/runcells_probe.out). Gate: `make direct-ctrl-acceptance` (40/40 vs Philips VG-8020).
 Probe: `probes/basic/basic_probe_direct_ctrl.py`. Repack build only
 (`IF ROM_BASE < $4000`); the lean 16 KB cart is byte-full at its `$8000` ceiling
 and stays byte-identical.

@@ -234,7 +234,7 @@ stmt_table:
                 dw      ex_llist          ; $9E LLIST_TOKEN
                 dw      ex_cls            ; $9F CLS_TOKEN
                 dw      ex_width          ; $A0 WIDTH_TOKEN
-                dw      ex_rem            ; $A1 ELSE_TOKEN
+                dw      ex_else           ; $A1 ELSE_TOKEN
                 dw      ex_tron           ; $A2 TRON_TOKEN
                 dw      ex_troff          ; $A3 TROFF_TOKEN
     IF SWAP_RESIDENT
@@ -392,13 +392,8 @@ ms_crdo:                                    ; $7328
 ; text newstt_go stacked, e.g. a disk ROM's `:CLEAR` after LOAD) runs in nsg_dir and ends at the prompt.
 ; HL, A clobbered.
 newstt_line:
-                ld      hl,(CURLIN)
-                ld      a,h
-                and     l
-                inc     a                   ; Z = $FFFF
+                call    is_direct
                 ret     nz
-                ld      hl,dir_line
-                ld      (CURLINE),hl
                 pop     hl                  ; newstt_go's return: not taken
                 pop     hl                  ; the text
                 jp      nsg_dir
@@ -453,23 +448,6 @@ basicint_run:
                 call    ms_linker           ; the links of the game's program rebuilt (basic/interp.asm)
                 jp      run_prog_top
     ENDIF
-; stmt_start -- HL = the statement SAVTXT names (past its `:`, or past the line header). A clobbered.
-stmt_start:
-                ld      hl,(SAVTXT)
-                ld      a,(hl)
-                inc     hl
-                or      a
-                ret     nz
-                inc     hl
-                inc     hl
-                inc     hl
-                inc     hl
-                ret
-; dir_line / run_kw: data, never executed (the `jp` above). dir_line's link is
-; self-relative, so it holds anywhere, and derive_directf's `cp dir_line >> 8` asks
-; only that it is in ROM (header: basic/program.asm).
-dir_line:       dw      dir_line + 2        ; [link] -> the word below
-                dw      0                   ; [lineno] = 0 == the $0000 end marker
 run_kw:         db      "RUN",0
 
     IF BASICINT_PINS

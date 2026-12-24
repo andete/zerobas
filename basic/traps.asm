@@ -93,22 +93,19 @@ tsr_put:
 ;   OUT: returns -- nothing fired (BC, DE kept: a handler's entry contract; A, F
 ;        free: exec_stmt reloads A); or does NOT return: a trap fired, its GOSUB
 ;        frame resumes at HL, and the run loop goes on at the handler's line.
-;   An end of line is not a statement: the next line's first statement comes back
-;   here. A `:` is a boundary: exec_stmt does not re-run this test past it, so a
-;   trap fires AT the `:` -- its GOSUB frame resumes there, and the `:` then
-;   dispatches the same statement. Direct mode never dispatches.
+;   HL ends on a separator, the frame's resume place. A line's end byte is a boundary like a `:`: the
+;   trap fires there, before the next line is entered (and traced). Neither boundary is tested again at
+;   the statement behind it. Direct mode never dispatches.
 es_trap:
-                call    skipsp_test         ; A = the first non-space, Z = end of line
-                ret     z
+                call    skip_spaces
                 ld      a,(TRAPPEND)
                 cp      2                   ; 2 is trap_pend_late's countdown: one
                 jr      nz,est_go           ; statement more, then 1 (the BIOS's own
                 dec     a                   ; value) dispatches
                 jr      tpd_set
 est_go:
-                ld      a,(DIRECTF)
-                or      a
-                ret     nz
+                call    is_direct
+                ret     z
                 push    bc
                 push    de
                 push    hl
@@ -209,7 +206,7 @@ ctf_next:
 ;   IN:  HL = the statement pointer about to run (the RETURN resume point).
 ;   OUT: does not return if one fired: a GOSUB frame was pushed, the entry is
 ;        SERVICING, a service record is on the control pool, and the run loop goes
-;        on at the handler's line. Returns if nothing fired: HL/CURLINE unchanged,
+;        on at the handler's line. Returns if nothing fired: HL/CURLIN unchanged,
 ;        TRAPPEND cleared.
 ;   Called from es_trap only when TRAPPEND!=0. Clobbers A, BC, DE.
 check_traps:
@@ -222,7 +219,7 @@ check_traps:
                 ; --- fire: HL=&state, C=idx, DE=handler ---
                 ld      (hl),ZTS_SERVICING  ; the event taken, the handler running (03)
                 pop     hl                  ; HL = resume ptr
-                call    gosub_push          ; push [CURLINE][resume=HL]; C (idx) kept; CF=full
+                call    gosub_push          ; push [CURLIN][resume=HL]; C (idx) kept; CF=full
                 jp      c,out_of_memory    ; ERR 7
                 ; The service record is pushed after the GOSUB frame, so it lands at
                 ; a lower address (newer than the frame) and is freed by the one

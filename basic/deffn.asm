@@ -56,9 +56,8 @@ ex_deffn:
                 ; Direct mode is `Illegal direct` (ERR 12), for DEF FN only:
                 ; `DEF USR=&HC000` and a bare `A=1` at the prompt are both OK on
                 ; both references.
-                ld      a,(DIRECTF)         ; valid here (set at rp_exec)
-                or      a
-                jr      z,exdf_run
+                call    is_direct
+                jr      nz,exdf_run
                 ld      a,12                ; Illegal direct
                 jp      raise_error
 exdf_run:

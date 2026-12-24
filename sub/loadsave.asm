@@ -291,8 +291,8 @@ lsv_list:
                 push    bc
                 call    lsv_dev_tail        ; `,A` or the end of the statement, else 2
                 pop     bc
-                ld      a,1
-                ld      (DIRECTF),a         ; the run ends FIRST, as a tape SAVE's
+                ld      hl,$FFFF
+                ld      (CURLIN),hl         ; the run ends FIRST, as a tape SAVE's
                 ld      a,b
                 ld      (PRDEST),a
                 ld      (PRDEV),a
@@ -304,8 +304,8 @@ lsv_list:
                 jp      ls_end_line
 lsv_grp:
                 call    lsv_dev_tail
-                ld      a,1
-                ld      (DIRECTF),a         ; the run is over: ERR 5 in 65535
+                ld      hl,$FFFF
+                ld      (CURLIN),hl         ; the run is over: ERR 5 in 65535
                 jp      ls_fail_ifc         ; ERR 5
 lsv_dev_tail:
                 ld      hl,(FN_RESUME)      ; past the name EXPRESSION, in the text
@@ -334,10 +334,10 @@ lsv_cas_flag:
 ; ls_cas_ascii_save -- main's cas_ascii_save: SAVE"CAS:" as an ASCII listing. The $EA
 ; header block, then the LIST walk through the tape sink (PRDEV 3 -> cas_wbyte, 256-byte
 ; blocks), then the Ctrl-Z and the pad. A tape SAVE in a program leaves the run BEFORE it
-; writes (DIRECTF = 1: a break is `19 in 65535`), and ENDS the run (CSAVE does not).
+; writes (CURLIN = $FFFF: a break is `19 in 65535`), and ENDS the run (CSAVE does not).
 ls_cas_ascii_save:
-                ld      a,1
-                ld      (DIRECTF),a
+                ld      hl,$FFFF
+                ld      (CURLIN),hl
                 xor     a                   ; through channel #0's buffer
                 ld      ix,p0_cas_bufp_set
                 call    p1cb

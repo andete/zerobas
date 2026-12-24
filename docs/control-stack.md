@@ -56,7 +56,7 @@ Offsets run from the frame's base, the lowest address. Words are little-endian.
 
 | offset | field |
 |---|---|
-| 0 | `CURLINE`: the line to resume in |
+| 0 | `CURLIN`: the number of the line to resume in |
 | 2 | the text pointer to resume at, the end of the `GOSUB` statement |
 | 4 | `prevFSP`: the `FOR` floor before this frame |
 | 6 | `gdelta`: 0, or 3 when a trap service record sits between the previous `GOSUB` frame and its `FOR` floor |
@@ -72,7 +72,7 @@ The previous `GOSUB` frame is `prevFSP + gdelta`. Pushing sets `GSP` and `FSP` t
 | 3 | the comparison of variable and limit that ends the loop: 4 (greater) for a positive step, 1 (less) for a negative one, 0 (none) for `STEP 0` |
 | 4 | the step, 8 bytes |
 | 12 | the limit, 8 bytes; offset 20 is not used |
-| 21 | `CURLINE` of the `FOR` |
+| 21 | `CURLIN` of the `FOR` |
 | 23 | the text pointer of the loop body, the end of the `FOR` statement |
 
 Step and limit are in the variable's type: integers in the first two bytes of their fields for a `%` loop, doubles for any other. `FOR` converts them once. A `FOR` push leaves `FSP` alone.

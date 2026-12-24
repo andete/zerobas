@@ -1,4 +1,4 @@
-- [ ] **D-F37DTERMLINE — BDOS $00 through $F37D: the rest of the calling line still runs**
+- [x] **D-F37DTERMLINE — BDOS $00 through $F37D: the rest of the calling line still runs**
       (Filed 2026-11-26 when D-F37DTERM landed its program-end half.)
       🎚️ TIER 6 — every edge: a program that calls function 0 through $F37D, with more statements after the call.
       🤖 **AUTONOMOUS** — the gate pins it (`make f37dterm-acceptance`, row `after`).
@@ -12,3 +12,6 @@
       routine the disk ROM jumps to that restores page 1 to BASIC's slot and unwinds to SAVSTK with interrupts back
       on, as the abort funnel does without its message. Measure first how the CF-3300 leaves interrupts and the
       stack (FRE(0) is already SAME).
+      ✅ FIXED 2026-12-24: bb_term goes to BASIC's prompt through READYR ($409B), the published entry a Ctrl-C at a BDOS line input uses
+      already. Nothing after the call runs, the CLEAR is kept (f37dterm-acceptance, three rows SAME), and the disk ROM no longer writes a
+      cell of our BASIC: under MS-BASIC that byte was in DEF FN's parameter block.

@@ -101,7 +101,6 @@ REQUIRED_SUB = [
 REQUIRED_DISK_RAM = [
     "ZB_HOST",
     "ZB_HOST_SIG",
-    "ENDFLAG",
     "ONEFLG",
     "DISK_FCB_NAME",
     "FILES_HIT",

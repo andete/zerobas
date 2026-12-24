@@ -49,7 +49,7 @@
 ; --- ex_llist: LLIST [<lo>][-[<hi>]] ---------------------------------------
 ; LLIST is LIST with a different sink (the twenty range shapes were re-measured on
 ; the printer, on both references, and all agree, docs/editverb-msx1-characterization.md
-; §4). It shares the parse, the validation, the walk and the ENDFLAG tail; only the
+; §4). It shares the parse, the validation, the walk and the tail that ends the run; only the
 ; sink pchar feeds differs.
 ;
 ; The verb rides the Z80 stack across the call, so the head knows its sink without
@@ -82,12 +82,11 @@ exl_walk:
                 call    list_walk           ; walk + emit [LST_LO, LST_HI]
                 ; The screen sink is restored by `repl`, which opens with its own
                 ; `ld (PRDEST),a`, not here: every exit from this verb reaches the
-                ; REPL (the ENDFLAG below stops the run, and the raise above happens
+                ; REPL (the jump below stops the run, and the raise above happens
                 ; before the sink is set). If LLIST ever stops ending the run, the
                 ; sink leaks into the next statement (`llt-sink` would catch it).
                 ;
-                ; The run stops: the run loop tests ENDFLAG right after `exec` returns
-                ; (as ex_end / DELETE). Unlike DELETE, CONTVALID is not cleared: LIST
+                ; The run stops (as with END and DELETE). Unlike DELETE, OLDTXT is not cleared: LIST
                 ; is not a program edit, so CONT still resumes (lse-cont gates it).
                 jp      end_line_end
 ; reached by `jp z` from files.asm and expr.asm

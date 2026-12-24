@@ -10,7 +10,7 @@
 ; top-to-bottom and feeds each line's token body to `exec`. Around the loop are
 ; the control statements and their bookkeeping:
 ;   * program control and interruption: NEW, STOP, CONT, the break handler
-;     (do_break) and the message printers (print_msg, print_in_lineno);
+;     (do_break) and the message printers (print_msg, print_in_line);
 ;   * GOSUB / RETURN and the FOR / NEXT frames (ex_gosub, ex_return, ex_next);
 ;   * READ / RESTORE, ON ... GOTO / GOSUB, and ON ERROR GOTO;
 ;   * the statement heads for the disk, screen and file verbs (ex_save, ex_load,
@@ -60,7 +60,7 @@ dl_cmd:
                 ld      (SAVSTK),sp
                 call    dl_crunch
                 call    dl_refused          ; an error here ends the line before it starts
-                ld      hl,TOKBUF
+                ld      hl,KBFMIN           ; the `:` before the line
                 jp      rp_exec             ; unwinds to the REPL at end of line
 dl_store:
                 call    parse_lineno        ; HL -> first digit; BC = number, HL at the
@@ -124,14 +124,9 @@ dl_crunch:
                 jp      tokenise
 ; dl_direct -- what runs or fails from here is a typed line: no line number, ERL 65535.
 dl_direct:
-                ld      hl,dir_line         ; CURLINE = dir_line is what makes it one
-                ld      (CURLINE),hl
+                call    curlin_direct
                 ld      hl,empty_line       ; no statement runs yet: SAVTXT names an empty one, so RESUME NEXT after
                 ld      (SAVTXT),hl         ; an error in crunching ends the line (MS-BASIC has its ENDPRG here)
-                xor     a                   ; left at 1 by the last END or STOP
-                ld      (ENDFLAG),a
-                inc     a
-                ld      (DIRECTF),a
                 ret
 ; dl_refused -- tokenise refused the line: TKOVF is the ERR code (6 a number too big, 25 the line too long).
 ; An ordinary error: `ON ERROR GOTO` gets it, as on the VG-8020, and it ends a LOAD or MERGE.
@@ -141,22 +136,6 @@ dl_refused:
                 or      a
                 ret     z
                 jp      raise_error
-; --- dir_line: the virtual line a typed line executes under -----------------
-; docs/spec-basic-direct-ctrl.md §3. Laid out exactly like a stored line's
-; header -- [link:2][lineno:2] -- so the run loop needs no direct-mode special
-; case: CURLINE := dir_line and every existing path just works.
-;
-; It lives in ROM: it is constant, nothing can corrupt it, and it claims no RAM.
-; The two words OVERLAP by design -- the link points at the lineno field, whose
-; value 0 is simultaneously the $0000 end-of-program marker. So running off the
-; end of a typed line takes the loop's ordinary fall-through (CURLINE := link) and
-; then its ordinary "$0000 link -> end of program" exit, back to the REPL. It is
-; deliberately not the stored program's own end marker (at VARTAB - 2): a typed `NEW` /
-; `LOAD` / line edit moves that mid-line.
-;
-; The lineno field is never printed: print_in_lineno and record_errline are the
-; only readers of CURLINE+2 and both take their DIRECTF branch first. Its value is
-; 0, so even a missed gate would print "in 0", not garbage.
 ; --- dl_bare: is the REPL keyword at (HL) FOLLOWED BY AN ARGUMENT? ------------
 ; `is_cmd` matches when the next input byte is a delimiter (end, SPACE or ':'),
 ; which tells `RUN` from `RUNNER` but is no "takes no argument" test: `RUN 20`,
@@ -233,40 +212,37 @@ run_reset:
                                             ; vars_reset (docs/concepts/variables.md;
                                             ; docs/spec-basic-arrays-slice4b-
                                             ; scalar-reloc.md §3b, §13a-F1).
-                xor     a
-                ld      (ENDFLAG),a
                 ; ONELIN is disarmed by vars_reset (basic/arrays.asm), called above; the
                 ; reference disarms it whenever the variable world is reset (RUN, NEW,
                 ; CLEAR/MAXFILES and every program edit); docs/spec-basic-onelin-reset-scope.md
                 ; §4, §7.
-                ld      (ONEFLG),a          ; not inside a handler at RUN start (A is
-                                            ; still 0 from the xor a above)
+                xor     a
+                ld      (ONEFLG),a          ; not inside a handler at RUN start
                 ; clear_vars disarms the traps.
                 ret
 
 ; --- run_prog: execute the stored program (RUN) ------------------------------
 ; RUN closes the files, clears the variables and the control stacks, then runs lines from the one in HL on.
-; There is one place where a program goes on, go_stmt, and every jump ends there: GOTO, GOSUB, a trap and
-; an error handler at a line's start, RETURN, NEXT, RESUME and CONT inside a line. They jump to it from
-; whatever depth they are at; it takes the stack back to the loop's own. A line that ends without a jump
-; returns to rp_ran, which goes to the next line or, after END or STOP (ENDFLAG), to the prompt.
+;
+; Where a run is, is two cells, as in MS-BASIC (evidence/runcells_probe.out): CURLIN, the number of the line,
+; $FFFF for a typed one, and the place in the text. A place is always a separator: the `:` before a
+; statement, or the end byte of the line before, behind which the next line's link and number follow.
+; The loop goes from line to line by the text alone, not by the links, as MS-BASIC does.
+;
+; There is one place where a program goes on: go_line for GOTO, GOSUB, a trap and an error handler, go_stmt
+; for RETURN, NEXT, RESUME and CONT. They jump to it from whatever depth they are at; it takes the stack
+; back to the loop's own. What ends a run (end_line_end, do_break, an error) does the same and returns with
+; the loop's return.
 run_prog:
                 call    run_reset
                 ld      hl,(TXTTAB)         ; the program start (a cartridge program sits at TEXT+1)
 run_prog_at:                                ; RUN <lineno>: HL = that line, after run_reset
                 ld      (SAVSTK),sp         ; run_prog's own return is the loop's word
-; go_line: HL = the line to go on with (its link field). go_fresh: CURLINE names it already.
+; go_line: HL = the line to go on with (its link field).
 go_line:
-                ld      (CURLINE),hl
-go_fresh:
-                ld      hl,0
-; go_stmt: HL = the statement to go on with, in the line CURLINE names; 0 = that line's start.
+                dec     hl                  ; the end byte before it
+; go_stmt: HL = the place to go on at, a `:` or a line's end byte; CURLIN = the line it is in.
 go_stmt:
-                ld      a,h
-                or      a                   ; Z: a line's start; no statement is below $0100. Carry clear
-; go_same: with the carry set, the same for a place in the line that is running, so SAVTXT (HL is on a `:`,
-; or on the line's end), DIRECTF and CURLIN need no work. The flags last until the jumps below.
-go_same:
                 ld      sp,(SAVSTK)
                 ; The stack starts at the control stack's frontier. RETURN, NEXT and others only raise
                 ; that frontier, so the room they give back is taken here. One word is live: the loop's
@@ -278,107 +254,50 @@ go_same:
                 ld      sp,(CSP)
                 push    de
                 ld      (SAVSTK),sp
-                jr      c,rp_same
-                jr      nz,rp_exec
-                ld      hl,(CURLINE)
-go_top:                                     ; HL = CURLINE, SP = SAVSTK
+; STOP, CTRL-STOP and the traps are looked at by exec, on every separator.
+rp_exec:
+                call    exec
+rp_ran:                                     ; HL on the line's end byte (NEWSTT $4601 goes on here too)
+                ld      (SAVTXT),hl         ; at the start of a line it names the end byte before it
+                inc     hl                  ; the line's link field
                 ld      a,(hl)
                 inc     hl
                 or      (hl)                ; the link: 0 = the program's end
-                ; Falling off the end while still owing a RESUME is an error (docs/spec-basic-err21-
-                ; no-resume.md §3.1) (`No RESUME in <line>`): the test is a prefix, above everything else
-                ; this exit does. On the arm that survives, ONEFLG is 0 by the test just
-                ; below; on the other, the ERR 21 abort funnels through fre_abort_low,
-                ; which clears ONEFLG unconditionally.
-                ; A TYPED line ends by falling through the $0000 link behind it into
-                ; this exit, so clearing ONEFLG here would kill the handler context on
-                ; every benign direct line typed at a `Break in <handler>` prompt; the
-                ; reference keeps it (docs/spec-basic-err21-no-resume.md §2.2).
-                jr      nz,rp_notend
-                ld      a,(ONEFLG)
-                or      a
-                jp      nz,e21_no_resume    ; basic/arrays.asm, low region
-                ; Running off the end is a run stop (docs/spec-basic-cont-record.md §3.3, §2.1),
-                ; so it records a resume point like
-                ; every other one: CONTPTR = 0, the "re-enter FRESH at CONTLINE"
-                ; sentinel (a real resume pointer is a text-area / TOKBUF address and
-                ; is never $0000). CONTLINE is CURLINE, i.e. the address of the $0000
-                ; end marker, so a CONT resumes here, re-detects end-of-program and
-                ; returns to Ok silently, repeatedly, as the reference does.
-                ; The record is idempotent at this exit: re-entering writes the same
-                ; three values back. DIRECTF is stale-1 on that re-entry (the typed CONT
-                ; line's), so cont_record skips; had it been 0 the values written would
-                ; have been identical anyway (docs/spec-basic-cont-record.md §3.6).
-                ld      hl,0
-                jp      cont_record         ; tail call: ITS `ret` is the loop's own
-                                            ; exit `ret`, at the same depth
-rp_notend:
+                jr      z,rp_end
                 inc     hl
+                ld      e,(hl)
                 inc     hl
+                ld      d,(hl)
+                ld      (CURLIN),de
                 inc     hl                  ; HL -> token body
-                ; TRON: decorate this line with `[<lineno>]` before it runs
-                ; (basic/missing.asm). This is the only fresh-line entry point, which
-                ; gives the measured trace shapes without any extra test:
-                ;   * a jump to a line and the step to the next line both pass here, so
-                ;     both are traced;
-                ;   * going on inside a line (RETURN, NEXT) does not, so it is silent.
-                ; (FOR/NEXT traces [20][30][30][40]; GOSUB [40][20].)
-                ;
-                ; No direct-mode test is needed: a typed line runs via `jp rp_exec`
-                ; (dispatch_line), which starts below this. The one case that comes
-                ; back through here after a typed line, the fall-through off dir_line,
-                ; returns to the REPL on the $0000 link above.
+                ; TRON: print `[<lineno>]` before the line runs (trace_line, basic/strvar.asm). Every line
+                ; entry passes here, also the one by RESUME to a line's first statement; going on inside a
+                ; line does not (as the VG-8020).
                 ld      a,(TRACEFLAG)
                 or      a
                 call    nz,trace_line       ; preserves HL (the token cursor)
-; HL = the statement about to run, CURLINE its line. STOP and CTRL-STOP are looked at by exec_stmt, at
-; every statement. DIRECTF is worked out from CURLINE here, where every line entry passes
-; (docs/spec-basic-direct-ctrl.md §5).
-rp_exec:
-                push    hl
-                call    derive_directf      ; SAVTXT, DIRECTF and CURLIN
-                pop     hl
-rp_same:
-                call    exec
-rp_ran:                                     ; (NEWSTT $4601 goes on here too: basic/vars.asm)
-                ld      a,(ENDFLAG)
+                call    es_disp             ; this boundary's checks were on the end byte before the line
+                jr      rp_ran
+; The link is 0: the program's end, or a typed line's (the tokeniser writes three zeros).
+; Running off the program's end while still owing a RESUME is an error, in the last line that ran
+; (docs/spec-basic-err21-no-resume.md). Otherwise it is a run stop like the others: CONT goes on at the
+; last line's end byte, finds the end again and says Ok, as often as it is typed.
+rp_end:
+                call    is_direct
+                ret     z
+                ld      a,(ONEFLG)
                 or      a
-                ret     nz                  ; END / STOP
-                ; On the line's end byte the next line is right behind it. MS-BASIC goes on from there too:
-                ; a program goes on when machine code it called has written over the line's link (make
-                ; realdisk-acceptance, `over`). REM, ' and a skipped ELSE stop before the end byte and take
-                ; the link. After a bad DATA item CURLINE is the DATA line (exr_syn), so the link has to lead
-                ; past the text: if not, go on from link to link, from the program's start if need be.
-                ld      a,(hl)
-                or      a
-                inc     hl
-                jr      z,go_line
-                ex      de,hl               ; DE = in the line's text
-                ld      hl,(CURLINE)
-                rst     $20
-                jr      c,rp_link
-                ld      hl,(TXTTAB)
-rp_link:
-                ld      a,(hl)
-                inc     hl
-                ld      h,(hl)
-                ld      l,a
-                rst     $20
-                jr      nc,go_line
-                ld      a,h                 ; a typed line's link is in ROM, below its text
-                sub     dir_line >> 8
-                jr      nz,rp_link
-                jr      go_line
+                ld      a,21                ; No RESUME
+                jp      nz,raise_error
+                ld      hl,(SAVTXT)
+                jp      cont_record         ; its `ret` is the loop's own
 
-; --- end_line_end: ENDFLAG := 1, and the line is over -----------------------
-; Shared by END, LIST/LLIST, DELETE, RENUM and AUTO's stop (docs/spec-basic-spmerge.md §8.3). Every `ret`
-; that
-; leaves `exec` has to become a jump (the stack merge needs zero words above the
-; frontier at a statement boundary, docs/spec-basic-spmerge.md §8.1), so folding
-; five of them into one leaves fewer sites to convert.
+; --- end_line_end: the run or the typed line is over ------------------------
+; From any depth: the stack back to the loop's own, whose return goes to the prompt.
+; Shared by END, LIST/LLIST, DELETE, RENUM and AUTO's stop.
 ; --- ex_new: NEW as a STATEMENT, not just a direct-mode command --------------
 ; NEW erases the program AND stops (as the VG-8020): `10 PRINT"[A]":NEW` / `20 LIST`
-; prints `[A]` then `Ok` with no listing. Hence it sets ENDFLAG; otherwise `exec` would walk a
+; prints `[A]` then `Ok` with no listing. Otherwise `exec` would walk a
 ; program that no longer exists. Sited immediately above `end_line_end` so the stop
 ; is a fall-through.
 ; Evidence: evidence/kwdrain_newdefect.py.
@@ -395,38 +314,11 @@ ex_new:
                 jp      nz,stmt_error       ; anything else: ERR 2, nothing erased
                 call    clear_vars          ; NEW clears variables too
                 call    new_prog            ; then the stored program itself
-                                            ; falls into end_line_end: ENDFLAG := 1,
-                                            ; so the run loop returns to the REPL
-                                            ; instead of walking erased text
+                                            ; falls into end_line_end
 end_line_end:
-                ld      a,1
-                ld      (ENDFLAG),a
+                ld      sp,(SAVSTK)
                 ret
     ENDIF
-; --- derive_directf: DIRECTF := "the line CURLINE names is the TYPED one" ----
-; It also sets CURLIN, the line's number. Clobbers A, HL.
-;
-; DIRECTF is derived, never carried: a sticky flag would be wrong in both
-; directions, both measured on the VG-8020 (a direct `GOSUB 10` into a broken line 10 reports "Syntax error
-; IN 10",
-; and the RETURN back into the rest of the typed line reports a bare "Syntax error").
-; docs/spec-basic-direct-ctrl.md §5.
-; The high byte alone decides it. CURLINE's value set is small: a stored line's
-; link address, always in [TXTBASE $8001, TXTMAX $BE00); dir_line; and dir_line+2
-; (what the run loop's fall-through leaves after a typed line ends). ROM and the
-; text area are disjoint, so the only address sharing dir_line's page is
-; dir_line+2 -- and go_stmt returns to the REPL on that one before reaching rp_exec.
-;
-; It is a routine, not inline in rp_exec, because rp_exec is not the only place that
-; needs it (docs/spec-basic-locarg.md §5): the ON ERROR re-raise restores the erroring statement's CURLINE
-; and
-; aborts through rerr_msg, which never passes rp_exec. The two cases that disagree
-; fail in opposite directions: a typed disarm after a stored-line error must print
-; the " in <line>" suffix, and a stored-handler disarm after a typed error must not
-; print one (docs/spec-basic-onerr0.md §7). Opposite directions is why this is a
-; derive and not a constant.
-; (derive_directf's body is in basic/str-engine.asm; it is entered only by `call`, from
-; rp_exec.)
 rp_break:
                 ; Consume the interrupt's CTRL-STOP latch: the VG-8020's interpreter
                 ; leaves INTFLG 0 once it has handled the key, so a later ISCNTC does
@@ -434,9 +326,8 @@ rp_break:
                 ; Evidence: evidence/intflg_left_run.out.
                 xor     a
                 ld      (INTFLG),a
-                ld      a,(DIRECTF)         ; direct mode: no trap machinery (see
-                or      a                   ; es_trap) -> always the classic break,
-                jr      nz,rp_do_break      ; reported as a bare "break" by do_break
+                call    is_direct           ; direct mode: no trap machinery (see es_trap)
+                jr      z,rp_do_break       ; -> always the classic break, a bare "Break"
                 ; STOP trap (spec-traps-t1-stop-reslice.md §6/§12.3). `ON STOP GOSUB`
                 ; + `STOP ON` makes the program unbreakable from the keyboard. While the
                 ; STOP entry has bit 0 set the key never breaks (as the VG-8020); a press is
@@ -486,21 +377,15 @@ rp_real_break:
                 ; Evidence: evidence/ctrlstop_probe.py.
                 pop     hl                  ; HL = resume stmt ptr
 rp_do_break:
-                pop     de                  ; drop es_latch's return -- do_break's `ret`
-                                            ; leaves at the CALLER's depth
-                ; Ctrl-STOP pressed between lines/statements. HL = the statement
-                ; that was about to run -> the CONT resume point. do_break records
-                ; it, prints "Break in <line>", and sets ENDFLAG; we then return
-                ; to the REPL (the run is suspended, not torn down).
+                ; Ctrl-STOP pressed between statements: CONT goes on at the one about to run.
+                call    skipsp_test         ; past the blanks before the separator
                 jr      do_break
 
 ; --- do_break: record a CONT resume point and report "Break in <line>" -------
-; in: HL = the token position to resume at; CURLINE = the line being interrupted
-;     (its link-field address). Used by both Ctrl-STOP (resume = next statement
-;     to run) and the STOP statement (resume = statement after STOP).
-; Saves CONTLINE/CONTPTR, raises CONTVALID, prints the break message, and sets
-; ENDFLAG so the run loop unwinds back to the REPL. Clobbers A, BC, DE, HL.
+; in: HL = where CONT goes on, a `:` or a line's end byte; CURLIN = the line.
+; Prints the break message and ends the run, from any depth.
 do_break:
+                ld      sp,(SAVSTK)
                 call    cont_record         ; the shared record (below); a DIRECT-mode
                                             ; break records and invalidates nothing
                 ; A break destroys the PLAY queue on both references (docs/spec-basic-gicini.md), and `CONT`
@@ -509,10 +394,6 @@ do_break:
                 ; and is reached from page 1 by an ordinary in-slot call. cont_record
                 ; above has already consumed HL.
                 call    psg_silence
-                ld      a,1
-                ld      (ENDFLAG),a         ; stop the run, fall back to the REPL
-                ; report: "break in <lineno>" + CR/LF. The line number is at
-                ; CURLINE+2 (the lineno field after the 2-byte link).
                 call    txt_mode            ; `Break in 10` on the TEXT screen (as the VG-8020),
                                             ; as ra_abort does for an error, not into the bitmap
                 ld      a,(CSRX)            ; a fresh line first when the cursor is
@@ -520,60 +401,39 @@ do_break:
                 call    nc,print_crlf       ; message does (as both references)
                 ld      hl,brk_msg
                 call    print_string
-                ; The " in <lineno>" + CRLF tail is the shared print_in_lineno, which
-                ; suppresses the suffix itself in direct mode (the reference prints a
-                ; bare "Break" for a typed STOP), so this stays one unconditional jump.
-                jr      print_in_lineno
+                ld      hl,(CURLIN)
+                jr      print_in_line
 
 ; --- cont_record: record a CONT resume point ---------------------------------
-; docs/spec-basic-cont-record.md §3.0. The run loop records where it stopped at
-; every run stop, and the four stops differ only in the pointer they hand in:
-;   do_break (STOP / Ctrl-STOP)  HL = the next statement to run
-;   ex_end   (END, interp.asm)   HL = the position AFTER the END token -- mid-line
-;   ra_abort (interp.asm)        HL = SAVTXT, the FAILING statement's own start
-;   the end-of-program exit      HL = 0, the "re-enter FRESH at CONTLINE" sentinel
-; in: HL = resume token position, or 0. CURLINE = the line to resume in.
-; Clobbers A, HL.
-;
-; Direct mode records nothing and does not invalidate: with a live resume point
-; underneath, the reference keeps it across a typed STOP, END, error and any
-; ordinary typed line (spec §2.2). CONT does not consume what this records (spec
-; §2.1): only RUN, NEW and a program edit clear CONTVALID.
+; in: HL = where CONT goes on, a `:` or a line's end byte; CURLIN = the line. Clobbers A, DE.
+; OLDTXT and OLDLIN are the published cells for it, used as MS-BASIC uses them: OLDTXT = 0 is "Can't
+; CONTINUE" (evidence/runcells_probe.out). Every run stop records: STOP and CTRL-STOP, END, an error (the
+; failing statement), the program's end. A typed line records nothing and leaves an older point alone; CONT
+; does not use it up. RUN, NEW, CLEAR, MAXFILES and a program edit clear it.
     IF BASICINT_PINS
                                             ; (cont_record lives in basic/fat.asm in
                                             ; the shipping build)
     ELSE
 cont_record:
-                ld      a,(DIRECTF)
-                or      a
-                ret     nz                  ; direct mode: leave the resume point alone
-                ld      (CONTPTR),hl        ; resume token pointer (0 = fresh-line entry)
-                ld      hl,(CURLINE)
-                ld      (CONTLINE),hl       ; line to resume in (link-field addr)
-                inc     a                   ; A is still 0 -> 1
-                ld      (CONTVALID),a       ; a CONT resume point is now live
+                ld      de,(CURLIN)
+                ld      a,d
+                and     e
+                inc     a
+                ret     z                   ; a typed line: leave the resume point alone
+                ld      (OLDTXT),hl
+                ld      (OLDLIN),de
                 ret
     ENDIF
 
-; --- print_in_lineno: " in <CURLINE lineno>" + CRLF --------------------------
-; Shared by do_break ("break in <N>") and fre_abort_low (a runtime error's run-mode
-; " in <line>" suffix). CURLINE = the current line's link-field address; the line
-; number is the 2-byte field at CURLINE+2. ln_div_entry prints HL as a bare unsigned
-; decimal. Clobbers A, BC, DE, HL. See docs/spec-basic-error-handling.md §5.4.
-print_in_lineno:
-                ; DIRECT mode names no line (docs/spec-basic-direct-ctrl.md §5): a typed
-                ; `STOP` reports a bare "Break" and a typed error carries no suffix (as the VG-8020). The
-                ; gate lives here, at the single place that reads CURLINE+2 for output,
-                ; so do_break's tail stays one unconditional jump and the direct line's
-                ; [lineno] field never has to be initialised. (fre_abort_low keeps its
-                ; own DIRECTF test: it picks print_string vs print_string_stopcr, so it
-                ; must branch before it prints.)
-                ld      a,(DIRECTF)
-                or      a
-                jp      nz,print_crlf
-                call    cur_lineno          ; HL = line number
-print_in_hl:                                ; " in <HL>" + CRLF; the error abort names
-                push    hl                  ; ERRLIN
+; --- print_in_line: " in <HL>" + CRLF, or the CRLF alone if HL is $FFFF, a typed line --
+; in: HL = CURLIN (a break) or ERRLIN (an error). Clobbers A, BC, DE, HL.
+print_in_line:
+                ld      a,h
+                and     l
+                inc     a
+                jp      z,print_crlf
+print_in_hl:                                ; " in <HL>" + CRLF
+                push    hl
                 ld      hl,in_msg
                 call    print_string        ; " in "
                 pop     hl
@@ -591,7 +451,7 @@ print_in_hl:                                ; " in <HL>" + CRLF; the error abort
 ; Messages get their own entry.
 ;
 ; print_msg_stopcr is the body-only primitive and print_msg the CRLF wrapper;
-; fre_abort_low's DIRECTF test picks between them. Clobbers A (+ the HL walk);
+; print_in_line picks between them. Clobbers A (+ the HL walk);
 ; pchar preserves every register, so the abort path's depth-independence
 ; (D-CUR-D, basic/arrays.asm) is unchanged.
 print_msg_stopcr:                           ; run mode: body only, no CRLF
@@ -694,23 +554,22 @@ trap_state_done:
                                             ; swallow the rest of the line)
 ; --- ex_cont: CONT statement -- resume a STOPped / broken program ------------
 ; If a CONT resume point is live (recorded by cont_record at the last run stop,
-; and not invalidated by RUN / NEW / CLEAR / a program edit), restore CURLINE +
-; go on at CONTPTR. Otherwise report "Can't CONTINUE".
+; and not invalidated by RUN / NEW / CLEAR / a program edit), restore CURLIN and
+; go on at OLDTXT. Otherwise report "Can't CONTINUE".
 ; Reached as a direct-mode statement from the REPL.
 ; CONT does not consume the resume point (docs/spec-basic-cont-record.md §2.1): a second bare CONT
 ; re-resumes the
 ; same point, and after a run that has finished that point is the $0000 end
 ; marker, so it resumes past the end, runs nothing and returns silently to Ok.
 ex_cont:
-                ld      a,(CONTVALID)
-                or      a
+                ld      hl,(OLDTXT)
+                ld      a,h
+                or      l
                 jr      z,ex_cont_no        ; nothing to continue
                 ; The control stack is as the run left it. go_stmt drops what is after CONT on the typed
-                ; line, as the VG-8020 does. After a program that ran to its end CONTPTR is 0 and CONTLINE
-                ; the end marker: the loop finds the end again and goes back to the prompt.
-                ld      hl,(CONTLINE)
-                ld      (CURLINE),hl
-                ld      hl,(CONTPTR)
+                ; line, as the VG-8020 does.
+                ld      de,(OLDLIN)
+                ld      (CURLIN),de
                 jp      go_stmt
 ex_cont_no:
                 ld      a,17                ; Can't CONTINUE, an ordinary error, typed or not
@@ -879,17 +738,17 @@ exa_off:
                 jp      end_line_end        ; AUTO ends the line and the run
 
 ; --- gosub_push: push a bounds-checked GOSUB return frame --------------------
-; The frame is [CURLINE:2][resume-ptr:2][prevFSP:2][gdelta:1] -- 7 B as the
+; The frame is [CURLIN:2][resume-ptr:2][prevFSP:2][gdelta:1] -- 7 B as the
 ; reference's (sysvars.inc GOSUB_FRAME: the previous GOSUB frame is prevFSP +
 ; gdelta), taken from the control pool; resume = the token position to run when
 ; RETURN pops it. prevFSP restores FSP (the FOR run's floor), discarding every
 ; FOR opened since this GOSUB. Shared by ex_gosub and the
 ; interrupt-trap dispatcher's GOSUB-into-handler branch
 ; (docs/spec-basic-interrupt-traps.md §2.1/§10.1).
-;   IN:  HL = resume token pointer; CURLINE = the line to resume in.
+;   IN:  HL = where to resume, a `:` or an end byte; CURLIN = the line.
 ;   OUT: CF set = stack full, nothing done. CF clear = pushed, and the machine stack starts
 ;        anew under the frame with the loop's return (SAVSTK) as its one word: what the
-;        caller had pushed is gone, as go_same would drop it at the next statement.
+;        caller had pushed is gone, as go_stmt would drop it at the next statement.
 ;        Preserves BC (GOSUB's operand, the trap's index). Clobbers A, DE, HL, IX.
 ; GSP and FSP both become the frame's base. FSP is the FOR run's floor, so every FOR
 ; frame opened before this GOSUB is now below it and invisible to a NEXT inside the
@@ -907,7 +766,7 @@ gosub_push:
                 ld      sp,(SAVSTK)
                 pop     hl                  ; the loop's return
                 ; z80flow: ld-sp -2
-                ld      sp,(CSP)            ; safe for an interrupt, as in go_same
+                ld      sp,(CSP)            ; safe for an interrupt, as in go_stmt
                 push    af
                 inc     sp                  ; [6] gdelta -- the frame chain
                 push    hl
@@ -915,8 +774,8 @@ gosub_push:
                 ex      (sp),hl             ; [4..5] prevFSP
                 push    de                  ; [2..3] where in the line to resume
                 push    hl
-                ld      hl,(CURLINE)
-                ex      (sp),hl             ; [0..1] the line
+                ld      hl,(CURLIN)
+                ex      (sp),hl             ; [0..1] the line's number
                 ld      (CSP),sp
                 ld      (GSP),sp
                 ld      (FSP),sp
@@ -948,13 +807,13 @@ ex_gosub_at:                                ; ON ... GOSUB enters here: HL on th
                 call    skip_stmt_tail      ; HL -> ':' or EOL; BC kept
                 call    gosub_push          ; push frame; BC kept; CF set = full
                 jr      c,oom_main
+                dec     bc                  ; the end byte before the line
                 ld      h,b
                 ld      l,c
-                ld      (CURLINE),hl
-                jp      go_top              ; the stack is new already
+                jp      rp_exec             ; the stack is new already
 
 ; --- ex_return: RETURN -------------------------------------------------------
-; Pop the top GOSUB frame and resume at its saved (CURLINE, resume-ptr) via the
+; Pop the top GOSUB frame and resume at its saved (CURLIN, resume-ptr) via the
 ; RUN loop's mid-line resume path. (HL enters on the RETURN token.)
 ex_return:
                 ; If a trap is servicing and this RETURN's frame is the trap's own
@@ -990,9 +849,9 @@ ex_return:
                 ; is ex_goto_at's own `jp nz,stmt_error` (ERR 2). The pop comes
                 ; first because both references pop before they raise (a handler's
                 ; bare RETURN reports ERR 3 after `RETURN 99` and after `RETURN B`).
-                ; Neither path writes CURLINE, so the error is filed against the
+                ; Neither path writes CURLIN, so the error is filed against the
                 ; RETURN's own line, not the caller's; that rules out reusing the
-                ; bare tail below, whose `ld (CURLINE),de` would file it against the
+                ; bare tail below, whose `ld (CURLIN),de` would file it against the
                 ; caller.
                 push    hl
                 call    ret_frame           ; GSP -= GOSUB_FRAME; the frame's contents are dead
@@ -1001,7 +860,7 @@ ex_return:
                                             ; HL is already past the blanks
 ret_frame_bare:
                 call    ret_frame
-                ld      (CURLINE),de
+                ld      (CURLIN),de
                 ld      h,b
                 ld      l,c
                 jp      go_stmt
@@ -1014,12 +873,12 @@ ex_ret_under:
                 ld      (CSP),hl
                 ld      a,3                 ; ERR 3: return without gosub
                 jp      raise_error
-; ret_frame: pop the top GOSUB frame. out: DE = its saved CURLINE, BC = its resume
+; ret_frame: pop the top GOSUB frame. out: DE = its saved CURLIN, BC = its resume
 ; pointer, GSP -= GOSUB_FRAME, HL = the new GSP, and FSP is truncated back to the
 ; frame's recorded depth. The caller has already established that the stack is
 ; non-empty. A subroutine because the bare arm needs the contents while the
 ; `RETURN <line>` arm needs only the GSP decrement and must not let the contents
-; reach CURLINE.
+; reach CURLIN.
 ; Notes on its body (in basic/files.asm):
 ;   * Restoring the FOR run's floor (`ld (FSP),hl` of prevFSP) discards the
 ;     frames opened since this GOSUB; `RETURN <line>` discards the same ones as a
@@ -1213,14 +1072,10 @@ nx_test:                                    ; A = 1 / 2 / 4: the variable <, =, 
                 jr      z,nx_end
                 ld      l,(ix+FRM_LINE)     ; on with the body
                 ld      h,(ix+FRM_LINE+1)
-                ld      de,(CURLINE)
-                ld      (CURLINE),hl
-                rst     $20
+                ld      (CURLIN),hl
                 ld      l,(ix+FRM_BODY)
                 ld      h,(ix+FRM_BODY+1)
-                jp      nz,go_stmt
-                scf                         ; a loop within one line
-                jp      go_same
+                jp      go_stmt
 nx_end:
                 ld      de,FOR_FRAME        ; the loop is over: its frame goes
                 add     ix,de
@@ -1307,12 +1162,9 @@ exr_nan:
                 cp      6                   ; Overflow (`1E99`) is raised as it is
                 jp      z,raise_error
 exr_syn:
-                ld      bc,(DATLIN)         ; `12X`, `"5"`, `HELLO`: a Syntax error in the DATA line. It is
-                call    find_line_bc        ; the current line from here on, also for what runs behind the
-                ld      (CURLINE),hl        ; READ after RESUME NEXT, as on the VG-8020
-                xor     a                   ; (evidence/data_error_line.out)
-                ld      (DIRECTF),a
-                ld      a,2
+                ld      hl,(DATLIN)         ; `12X`, `"5"`, `HELLO`: a Syntax error in the DATA line. It is
+                ld      (CURLIN),hl         ; the current line from here on, as on the VG-8020
+                ld      a,2                 ; (evidence/data_error_line.out)
                 jp      raise_error
 exr_bad:                                    ; no `pop` -- raise_error resets SP
                 ld      a,4                 ; ERR 4: out of data
@@ -1648,17 +1500,14 @@ oe_disable:
                 jp      exec_stmt
 oe_reraise:
                 ; res_ctx (basic/interp.asm) is RESUME's leave-the-handler restore: ONEFLG:=0,
-                ; CURLINE:=the erroring statement's line, HL:=its text pointer. The re-raise wants
-                ; that context and then an abort instead of a resume, so SAVTXT names the statement
-                ; (ra_abort hands it to cont_record, so a CONT after the re-raise re-raises at the
-                ; erroring statement) and rerr_msg raises ERRFLG's code without re-recording ERRLIN.
+                ; CURLIN := the erroring statement's line, HL := its place in the text. The re-raise wants
+                ; that context and then an abort instead of a resume, so CONT goes on at the erroring statement
+                ; (and re-raises), whatever the handler recorded since, and rerr_msg raises ERRFLG's code without re-recording ERRLIN.
                 ; Not "disarm, then RESUME": the reference does not re-execute the statement it
                 ; re-raises from (`PRINT"[X]";ASC("")` prints `[X]` once; docs/spec-basic-onerr0.md §4.1).
                 call    res_ctx
-                ; The MODE too, derived from the CURLINE res_ctx just restored: rerr_msg does not
-                ; pass rp_exec, so without this the report would carry the re-raising statement's
-                ; mode and the " in <line>" suffix would be wrong (see derive_directf's header).
-                call    derive_directf      ; HL = the statement
+                ld      (SAVTXT),hl
+                call    cont_record
                 jp      rerr_msg
 
 ; --- the event-trap statements, in main's low region --------------------------

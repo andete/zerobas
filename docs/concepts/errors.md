@@ -248,10 +248,9 @@ with the code in E and takes the code back from E (`set_errflg`; the few
 editor refusals that print their own message call it too), stores it in `ERRFLG`,
 `record_errline` writes `ERL` (65535 in direct mode), and then, if a handler
 is armed and none is active, it resets the stack to the run loop's anchor
-(`SAVSTK` — an error can come from any depth), saves the failing statement for
-`RESUME` and jumps to the handler as `GOTO` would. Otherwise `fre_abort_low`
+(`SAVSTK` — an error can come from any depth), and jumps to the handler as `GOTO` would. Otherwise `fre_abort_low`
 in [basic/arrays.asm](../../basic/arrays.asm) prints the message and
-`print_in_lineno` the ` in <line>`.
+`print_in_line` the ` in <line>`.
 
 Messages are looked up by code: `err_msgtab` in
 [basic/missing.asm](../../basic/missing.asm) covers 1–25, and most of its

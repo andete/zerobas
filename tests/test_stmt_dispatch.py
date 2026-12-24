@@ -131,7 +131,7 @@ EXPECTED = [
     ('END_TOKEN', 'ex_end'),
     ('STOP_TOKEN', 'ex_stop'),
     ('CONT_TOKEN', 'ex_cont'),
-    ('ELSE_TOKEN', 'ex_rem'),
+    ('ELSE_TOKEN', 'ex_else'),
     ('LET_TOKEN', 'ex_letkw'),
     ('PEEK_PREFIX', 'ex_ff_stmt'),
     ('DIM_TOKEN', 'ex_dim'),

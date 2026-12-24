@@ -49,7 +49,7 @@
 ; with interrupts on (an interrupt takes main's $0038, whose work is all in page 0).
 ;
 ; The code is otherwise main's, statement for statement: the same LE_OP order, status
-; decoding, CONTVALID cleared on a succeeding DELETE only, and end-of-run continuation.
+; decoding, OLDTXT cleared on a succeeding DELETE only, and end-of-run continuation.
 
 ; --- the dispatch -------------------------------------------------------------
 pe_tenant:                                  ; A = C = the token (scr_tenant's tail)
@@ -82,7 +82,7 @@ per_call:
                 ld      ix,p0_le_call_op
                 call    p1cb                ; A = LE_STATUS, Z = ok
                 ; R-RN16: done -> the run stops, as DELETE and LIST do.
-                ; CONTVALID is deliberately not cleared and vars_reset not run
+                ; OLDTXT is deliberately not cleared and vars_reset not run
                 ; (R-RN17, measured on both references with lines that move:
                 ; `1 A=7/RUN/RENUM/PRINT A` reads 7, and
                 ; `1 STOP/2 PRINT 5/RUN/RENUM/CONT` still prints 5). No byte
@@ -112,7 +112,7 @@ per_call:
 ; tenant's (le_delrange). The grammar is `[$0E lo] [$F2 [$0E hi]]`, pure token
 ; bytes, so the argument marshals as one pointer (spec §3.1, measured both ways, §7 K6).
 ; Nothing comes back but a status (R-D8): DELETE ends the line and the program on
-; both paths (success via ENDFLAG, failure via raise_error), so the advanced cursor
+; both paths (success via end_line_end, failure via raise_error), so the advanced cursor
 ; has no reader. `DELETE 20:B=9` leaves B at 0 with ERR 0 on both references: the
 ; ':' is accepted and then abandoned.
 pe_delete:
@@ -125,15 +125,15 @@ pe_delete:
                 call    p1cb                ; A = LE_STATUS, Z = ok
                 jp      nz,ls_raise         ; A = the ERR code; never returns
                 ; R-D7: a succeeding delete is a program edit. The tenant has already
-                ; run relink + vars_reset; CONTVALID is cleared here and only here,
+                ; run relink + vars_reset; OLDTXT is cleared here and only here,
                 ; since a failing delete must leave the CONT point alone (its CONT
                 ; still resumes).
-                ld      (CONTVALID),a       ; A = 0 (the Z above)
+                ld      h,a                 ; A = 0
+                ld      l,a
+                ld      (OLDTXT),hl
                 ld      ix,p0_fch_close_all ; the open files are closed, as NEW does
                 call    p1cb
-                ; R-D8: the run stops, as with END: the run loop tests ENDFLAG right
-                ; after `exec` returns, before it dereferences CURLINE (which points
-                ; into the text just memmoved).
+                ; R-D8: the run stops, as with END: the text it was in has moved.
                 jp      ls_end_line         ; main's `jp end_line_end`
 
 ; ===========================================================================

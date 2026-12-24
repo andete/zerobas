@@ -389,35 +389,34 @@ upcase:
                 ret     nc                  ; above 'z'
                 sub     $20
                 ret
-; --- record_errline: ERRLIN := run mode? CURLINE+2 : 65535 (direct) -------
-; DIRECTF is always valid here: it is derived at rp_exec from CURLINE, which every
-; line entry and mid-line resume passes through. The run-mode read mirrors
-; print_in_lineno's CURLINE+2 fetch. 65535 is the ERL-in-direct-mode sentinel.
-; Clobbers A, DE, HL.
-; seterr_rec = set_errflg (A = the code), then falls in: the two abort arms that
-; record ERR and ERL back to back (raise_error_forced, arrays.asm's e21_last).
-; Evidence: docs/spec-basic-error-handling-s2a-packet.md §3/(e); docs/spec-basic-direct-ctrl.md §5;
-; docs/spec-basic-error-handling-s2.md §9 Q2 (the ERL sentinel, black-box pinned).
+; --- record_errline: ERRLIN := the line, ERRTXT := the statement, for ERL and RESUME -------
+; ERRLIN is $FFFF for a typed line, as CURLIN is. A stored line is also `.` (DOT) from here on, for a trapped
+; error too, and the place CONT goes on at; a typed one leaves both alone (docs/spec-basic-dotline.md §2
+; R-DOT3c). Clobbers A, DE, HL.
+; seterr_rec = set_errflg (A = the code), then falls in.
+; Evidence: evidence/runcells_probe.out.
 seterr_rec:
                 call    set_errflg
 record_errline:
-                ld      a,(DIRECTF)
-                or      a
-                jr      nz,rel_direct
-                call    cur_lineno          ; HL = the erroring line number
+                ld      hl,(CURLIN)
                 ld      (ERRLIN),hl
-                ; Evidence: docs/spec-basic-dotline.md §2 R-DOT3c.
-                ; An error in a stored line also records `.`, so `LIST .` after a
-                ; failure shows the line that failed. A trapped error writes it
-                ; too, so this sits before the trap decision, not on the abort arm.
+                ld      a,h
+                and     l
+                inc     a
+                jr      z,rel_txt
                 ld      (DOT),hl
-                ret
-rel_direct:
-                ld      hl,65535
-                ld      (ERRLIN),hl
-                ; A direct-mode error does not write `.` (it keeps its value, as on
-                ; both references), so these two stores must not be merged into a
-                ; shared tail: ERRLIN and DOT follow different rules here.
+rel_txt:
+                ld      hl,(SAVTXT)
+                ld      (ERRTXT),hl
+                jp      cont_record
+; is_direct: Z = the running line was typed (CURLIN = $FFFF). Clobbers A.
+is_direct:
+                push    hl
+                ld      hl,(CURLIN)
+                ld      a,h
+                and     l
+                inc     a
+                pop     hl
                 ret
 ; MS-BASIC's run-the-hand-over-line location, a disk ROM's H.RUNC handler's last jump (interp.asm boot_run).
                 ds      $4173 - $, $00
@@ -442,12 +441,6 @@ exec_stmt:
                 ; records it) or at the line's end, and a THEN / ELSE clause keeps the IF's, as
                 ; MS-BASIC's NEWSTT does. rp_exec records a line's or a resumed statement's.
                 ; Evidence: docs/spec-basic-stmtpend.md.
-                ld      de,TEMPPOOL         ; the temp-descriptor stack is emptied at
-                ld      (TEMPPT),de        ; every statement boundary -- temps never
-                                            ; survive past the statement that created
-                                            ; them. Must use DE, not HL: HL is the
-                                            ; live statement cursor (in: HL = token
-                                            ; buffer). DE is dead on entry.
                 ; A trap is dispatched between statements, not only between lines
                 ; (an ON INTERVAL=1 handler lands at every statement boundary of a
                 ; long line, as on the VG-8020). The STOP / CTRL-STOP latch is
@@ -466,7 +459,15 @@ exec_stmt:
                 ld      a,(TRAPPEND)
                 or      a
                 call    nz,es_trap          ; basic/traps.asm; may not return
-es_disp:
+es_disp:                                    ; a statement without the boundary's checks: a line's first, a
+                                            ; THEN or ELSE clause
+                ld      de,TEMPPOOL         ; the temp-descriptor stack is emptied at
+                ld      (TEMPPT),de        ; every statement boundary -- temps never
+                                            ; survive past the statement that created
+                                            ; them. Must use DE, not HL: HL is the
+                                            ; live statement cursor (in: HL = token
+                                            ; buffer). DE is dead on entry.
+es_skip:
                 call    skip_spaces         ; leading spaces are skipped (spec §5) --
                 or      a                   ; skipsp_test inline
                 ret     z                   ; end of line -> back to the prompt
@@ -513,7 +514,7 @@ es_noentry:                                 ; a letter never reaches here
 es_sep:
                 ld      (SAVTXT),hl         ; the `:` before the statement, where MS-BASIC keeps it
                 inc     hl
-                jr      es_disp
+                jr      es_skip
 es_bl:
                 call    es_latch            ; basic/keytrap.asm (A = INTFLG)
                 jr      es_disp             ; no trap test at this boundary
@@ -567,9 +568,14 @@ ex_end:
                 xor     a
                 ld      (ONEFLG),a
                 call    fch_close_all       ; END closes the files; running off the program's end does not
-                jp      end_line_end        ; ENDFLAG := 1; the run stops
-ex_rem:
-                ret                         ; rest of line is a comment -> done
+                jp      end_line_end        ; the run stops
+ex_rem:                                     ; REM and ': on to the line's end byte. The text decides, as on
+                xor     a                   ; the VG-8020: a 0 inside it ends the line there
+                ld      b,a
+                ld      c,a
+                cpir
+                dec     hl
+                jp      exec_stmt
 ex_data:                                    ; DATA is a no-op at run time: skip its
                 inc     hl                  ; verbatim body up to ':' or EOL, then
                 ld      c,0                 ; continue with the next statement.
@@ -578,7 +584,7 @@ ex_data:                                    ; DATA is a no-op at run time: skip 
 exd_lp:
                 ld      a,(hl)
                 or      a
-                ret     z                   ; end of line
+                jp      z,exec_stmt         ; end of line
                 cp      '"'
                 jr      nz,exd_nq
                 ld      a,c
@@ -727,21 +733,9 @@ stmt_bare_end:
                 cp      COLON
                 ret                         ; Z iff ':'
 
-; --- cur_lineno: HL = the line number of the line being run (CURLINE's +2/+3) --
-; A leaf: no stack, no exit. Out: HL = line number, DE = CURLINE+3.
-cur_lineno:
-                ld      hl,(CURLINE)
-                inc     hl
-                inc     hl
-                ld      e,(hl)              ; lineno LE -> DE
-                inc     hl
-                ld      d,(hl)
-                ex      de,hl               ; HL = the line number
-                ret
-
 ; Evidence: docs/spec-basic-error-handling.md §S1.
 ; --- fre_abort_low -------------------------------------------------------------
-; The abort funnel (basic/arrays.asm) sets ENDFLAG + emits the fresh-line and
+; The abort funnel (basic/arrays.asm) ends the run and emits the fresh-line and
 ; prints; the shared error sites in interp.asm/program.asm jump to it.
 
 ; --- stmt_error: unknown statement -- report and return to the prompt -------
@@ -776,10 +770,9 @@ type_mismatch_error:
 ; if mid-line, print the message, and in run mode " in <line>"). Otherwise the
 ; trap is taken: reset SP to the run-loop-clean SAVSTK anchor (the trap fires from
 ; arbitrary call depth; this must precede the jump), capture the erroring
-; statement's resume context (CURLINE + SAVTXT) into ERRRESUME for a later
-; RESUME, then go on (go_fresh) at ONELIN's line.
-; ONELIN stores the handler line's LINK address (find_line_bc's return convention,
-; a CURLINE-shaped value).
+; statement's context (record_errline: ERRLIN and ERRTXT) for a later
+; RESUME, then go on (go_line) at ONELIN's line.
+; ONELIN stores the handler line's LINK address (as find_line_bc returns it).
 ; Clobbers A, DE, HL (and SP, on the trap path only).
 raise_error:
                 call    set_errflg          ; the hook, then ERR
@@ -845,27 +838,15 @@ raise_error_hl:
                 or      a                    ;
                 jr      nz,ra_abort          ; inside a handler, no RESUME -> forced abort
                 ; take the trap (HL message discarded -- a trap prints nothing):
-                ld      hl,(CURLINE)         ; capture the resume context via HL, so DE
-                ld      (ERRRESUME),hl       ; keeps ONELIN for the CURLINE store below
-                call    stmt_start          ; HL = the erroring statement's start
-                ld      (ERRRESUME_TXT),hl
-                ld      (CURLINE),de         ; the handler's line
+                ex      de,hl                ; HL = the handler's line
                 ld      a,$FF                ; as the references store here
                 ld      (ONEFLG),a           ; inside a handler now
-                jp      go_fresh
+                jp      go_line
 ra_abort:                                    ; the abort body (HL = message)
-                ; An untrapped abort is a run stop too, and its resume point is the
-                ; failing statement's own start, not the line start:
-                ; `10 PRINT"[7]":B=ASC("")` + RUN + CONT re-raises `Illegal
-                ; function call in 10` and does not reprint [7]
-                ; (docs/spec-basic-cont-record.md §2.1, §3.4). SAVTXT is exactly
-                ; that pointer, maintained by exec_stmt at every statement entry;
-                ; the only clean source, since raise_error fires from arbitrary
-                ; call depth.
-                ; The push/pop pair is balanced before the `jp`, so the abort
-                ; chain's depth-independence is untouched; fre_abort_low resets SP
-                ; from SAVSTK as its own first act.
-                push    hl                   ; guard the message across the record
+                ; An untrapped abort is a run stop too; record_errline has recorded the failing statement
+                ; for CONT: `10 PRINT"[7]":B=ASC("")` + RUN + CONT re-raises `Illegal function call in 10`
+                ; and does not reprint [7] (docs/spec-basic-cont-record.md §2.1, §3.4).
+                push    hl                   ; the message
                 ; Back to text mode before the message: an untrapped error in
                 ; SCREEN 2 would otherwise print into the bitmap, and only the
                 ; prompt would return to text. txt_mode is the prompt's own rule
@@ -874,8 +855,6 @@ ra_abort:                                    ; the abort body (HL = message)
                 ; everything: the message rides the push above.
                 ; Evidence: the VG-8020 shows the message on the text screen.
                 call    txt_mode
-                call    stmt_start
-                call    cont_record          ; (basic/program.asm; run mode only)
                 pop     hl
                 call    hstke                ; an untrapped error, once
                 jp      fre_abort_low
@@ -985,24 +964,16 @@ ex_resume:
                 xor     a
                 ld      (ONEFLG),a
                 jp      go_line
-; res_next: RESUME NEXT -> the statement after the erroring one. Unlike res_same this
-; does not call res_ctx: the tenant does that prep itself (ONEFLG:=0,
-; CURLINE:=erroring CURLINE, reading ERRRESUME directly). It reports via SSE_OUT
-; alone, since CALSLT clobbers all registers: a 2-byte pointer, always the resume
-; point, with CURLINE the erroring line's. After an end of line it is that line's own
-; $00 and the run loop steps to the next line itself, so RESUME NEXT on a program's
-; last line, or in a direct line, ends the run.
-; subrom_call returns CF=1 only if the sub-ROM is absent (never on the merged machine).
-; Evidence: docs/subrom-tenant-playbook.md §2.
+; res_next: RESUME NEXT -> the end of the erroring statement. The tenant leaves the handler (ONEFLG, CURLIN)
+; and answers in SSE_OUT, since CALSLT clobbers all registers: a `:` or the line's end byte.
 res_next:
                 call    sc_inl1             ; reduced build w/o sub-ROM (never on
                 db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_SCANSTMT)
                                             ; the merged machine, which always ships it)
-                ld      hl,(SSE_OUT)        ; the resume point -- CURLINE already correct
+                ld      hl,(SSE_OUT)        ; the resume point
                 jr      res_setptr
 ; --- res_ctx: leave the handler and restore the erroring statement's context -
-; ONEFLG:=0, CURLINE:=the erroring statement's CURLINE, HL:=its text pointer
-; (SAVTXT, as captured into ERRRESUME at trap time). Clobbers A, HL.
+; ONEFLG := 0, CURLIN := ERRLIN, HL := ERRTXT, the separator before the statement. Clobbers A, HL.
 ; Shared with `ON ERROR GOTO 0` inside an active handler, which needs the identical
 ; restore before it re-raises: the erroring line is reported, not the handler's, and
 ; a later CONT resumes at the erroring statement.
@@ -1010,9 +981,9 @@ res_next:
 res_ctx:
                 xor     a
                 ld      (ONEFLG),a
-                ld      hl,(ERRRESUME)
-                ld      (CURLINE),hl
-                ld      hl,(ERRRESUME_TXT)
+                ld      hl,(ERRLIN)
+                ld      (CURLIN),hl
+                ld      hl,(ERRTXT)
                 ret
 res_same:                                   ; RESUME / RESUME 0 -> re-run the erroring
                 call    res_ctx             ; statement; falls through to res_setptr
@@ -1140,13 +1111,18 @@ if_then:
 if_lineno:                                  ; shared tail: the ELSE arm
                 call    is_lref             ; jumps here with A = (HL)
                 jr      z,ex_goto_at        ; HL on $0E / $0D -> conditional GOTO
-                jp      exec_stmt
+                jp      es_disp             ; a clause: the boundary was the IF's
 if_false:
                 call    if_skip_to_else     ; scan to ELSE token or end of line
                 or      a
-                ret     z                   ; no ELSE -> line done
+                jr      z,ex_else_x         ; no ELSE -> line done
                 rst    $10                ; past the ELSE ($A1) token
                 jr      if_lineno           ; ELSE <line> -> GOTO, else <statements>
+ex_else:                                    ; an ELSE behind a THEN clause that ran: skip the rest of the line
+                ld      c,0
+                call    tok_skip_to
+ex_else_x:
+                jp      exec_stmt
 
 ; --- if_skip_to_else: token-aware scan to the ELSE token or EOL -------------
 ; out: HL on the $A1 ELSE token (A = $A1) or on the 0 terminator (A = 0).

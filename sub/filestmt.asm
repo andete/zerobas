@@ -556,7 +556,7 @@ fmc_ioerr:
                 jp      fs_disk_error
 fmc_found_dio:
                 ; the first data block failed after `Found:`: the VG-8020 raises 19,
-                ; trapped, with ERL 65535 (DIRECTF 0 -> 1)
-                ld      hl,DIRECTF
-                inc     (hl)
+                ; trapped, with ERL 65535
+                ld      hl,$FFFF
+                ld      (CURLIN),hl
                 jp      fs_dio

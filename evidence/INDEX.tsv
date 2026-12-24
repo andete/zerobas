@@ -4557,6 +4557,8 @@ evidence/romsize_report.md	29c455086e15				n/a
 evidence/rowrite.asm	c8fef5d8f938				n/a	
 evidence/rowrite_probe.py	c8fef5d8f938				n/a	
 evidence/rst_scout.py	1de440df9306				n/a	
+evidence/runcells_probe.out		evidence/runcells_probe.py			stated	file
+evidence/runcells_probe.py					n/a	
 evidence/runclose_run.out	4dbb6dfb6fed				unknown	
 evidence/runline_knife.py	d19e5eb9ac94				n/a	
 evidence/runline_knives.py	ffc2eb96692a				n/a	

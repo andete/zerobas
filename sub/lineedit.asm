@@ -247,7 +247,7 @@ ldr_fc:
 ldr_fail:
                 jr      le_st                   ; R-D7: a failed delete is a complete
                                                 ; no-op: no relink, no vars_reset, and
-                                                ; the head leaves CONTVALID alone
+                                                ; the head leaves OLDTXT alone
 ldr_walk:
                 ; Delete every stored line whose number is in [lo, hi].
                 ; The walk steps with VARTAB + skip_to_eol, not the link chain:

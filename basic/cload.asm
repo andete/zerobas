@@ -87,7 +87,7 @@ dr_lineno:
 ; (docs/spec-basic-runtail.md §3.1; docs/runtail-msx1-characterization.md.)
 ;
 ; RUN"A:name" reaches do_run as a statement inside the enclosing line's run loop. A
-; plain `jp run_prog` there would nest the loop and overwrite CURLINE, and the
+; plain `jp run_prog` there would nest the loop and overwrite SAVSTK, and the
 ; enclosing loop would resume on garbage when the loaded program ends. The reference
 ; prints nothing.
 ;
@@ -205,8 +205,7 @@ cas_ascii_load:
                 ; Ctrl-STOP after it is an untrapped `Device I/O error`; before it (the search), a
                 ; trapped `19 in 20`.
                 call    new_prog            ; LOAD replaces the current program
-                ld      a,1                 ; ... so an error from here on is a
-                ld      (DIRECTF),a         ; direct-mode one
+                call    curlin_direct       ; ... so an error from here on is a direct-mode one
                 call    cas_ascii_setup     ; skip the rest of the header + prime block 1
                 jp      c,dpl_dio           ; header / block-1 unreadable -> 19
                                             ; `jp`: out of `jr` range

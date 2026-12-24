@@ -4,7 +4,7 @@
 ; zerobas-sub — errtrap.asm  (scan_stmt_end: RESUME NEXT's statement-advance)
 ; ===========================================================================
 ; RESUME NEXT advances from the erroring statement's own start (captured at
-; trap time into ERRRESUME via SAVTXT, basic/interp.asm) to the next
+; trap time into ERRTXT from SAVTXT, basic/interp.asm) to the next
 ; statement: the next ':'-separated one on the same line, or the following
 ; line if the erroring statement ran to end-of-line
 ; (docs/spec-basic-error-handling-s2b-packet.md §5.5).
@@ -23,19 +23,13 @@
 ; together), not through A, which CALSLT does not reliably preserve. The
 ; result is a plain pointer; $0000 is the failure sentinel (a real
 ; statement/line pointer is never $0000). This entry also does the
-; ONEFLG/CURLINE prep that RESUME's other forms get from res_ctx
+; ONEFLG/CURLIN prep that RESUME's other forms get from res_ctx
 ; (basic/interp.asm), so the main-side stub needs no `call res_ctx`; ONEFLG
-; and CURLINE are plain RAM, visible sub-side (playbook §2).
+; and CURLIN are plain RAM, visible sub-side (playbook §2).
 ;
-; in:  ERRRESUME (RAM, set at basic/interp.asm raise_error): [0..1] = the
-;      erroring line's CURLINE value, [2..3] = the erroring statement's start
-;      pointer (a SAVTXT value in tokenised program-text RAM).
-; out: SSE_OUT = the resume pointer, CURLINE = the erroring line's. The
-;      pointer is the statement just past a COLON on the same line, or, if
-;      the statement ran to end-of-line, that line's own $00: an empty
-;      statement, after which the run loop steps to the next line by its own
-;      link walk (end of program and direct mode included). The main stub
-;      just does `ld hl,(SSE_OUT)`.
+; in:  ERRLIN and ERRTXT, the published cells: the erroring line's number, and the separator before the
+;      erroring statement (a `:`, or the end byte before the line).
+; out: SSE_OUT = where to go on, the `:` behind the statement or the line's end byte; CURLIN = the line.
 ;      Clobbers A, HL (sub-side only; nothing survives back through
 ;      subrom_call/CALSLT except the RAM cell above).
 ;
@@ -49,16 +43,23 @@
 scan_stmt_end:
                 xor     a
                 ld      (ONEFLG),a          ; leaving the handler (RESUME NEXT commits)
-                ld      hl,(ERRRESUME)
-                ld      (CURLINE),hl        ; restore the erroring line (the run loop
-                                            ; steps on from it after an end-of-line)
-                ld      hl,(ERRRESUME_TXT)    ; the erroring statement's own start
+                ld      hl,(ERRLIN)
+                ld      (CURLIN),hl
+                ld      hl,(ERRTXT)         ; the separator before the statement: a `:`, or the end byte
+                ld      a,(hl)              ; before the line, with the link and the number behind it
+                inc     hl
+                or      a
+                jr      nz,sse_lp
+                inc     hl
+                inc     hl
+                inc     hl
+                inc     hl
 sse_lp:
                 ld      a,(hl)
                 or      a
                 jr      z,sse_eol
                 cp      COLON
-                jr      z,sse_colon
+                jr      z,sse_eol
                 cp      REM_TOKEN
                 jr      z,sse_toeol
                 cp      DATA_TOKEN
@@ -82,16 +83,9 @@ sse_toeol:                                  ; REM/DATA/ELSE -- consume verbatim 
                 jr      z,sse_eol
                 inc     hl
                 jr      sse_toeol
-sse_colon:
-                inc     hl                  ; HL -> the next statement (same line)
-sse_eol:                                    ; (or HL on the line's own $00)
-                ; At end of line, resume on the line's own $00 and let the run
-                ; loop step to the next line: an empty statement returns from exec
-                ; at once, the run loop follows CURLINE's link, and the end marker
-                ; (also in direct mode) ends the run and says Ok, as the VG-8020
-                ; does. Advancing past the
-                ; terminator would run the bytes after the last line as statements.
-                ; CURLINE is already the erroring line's.
+sse_eol:                                    ; HL on the `:` or on the line's own $00
+                ; From the $00 the run loop goes to the next line itself (the program's end and a typed
+                ; line included), as the VG-8020 does.
                 ; Evidence: evidence/resnextlast_measure.out.
                 ld      (SSE_OUT),hl
                 ret

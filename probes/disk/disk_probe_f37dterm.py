@@ -26,11 +26,6 @@ import omsx_repl  # noqa: E402
 import probe_tmp  # noqa: E402
 
 MACHINES = (("CF", "National_CF-3300"), ("ZB", os.environ.get("F37DTERM_ZB_MACHINE") or "zerobas_MSX1_EU_DISK"))
-# 🔴 THE KNOWN DIFFERENCE, PINNED (D-F37DTERMLINE, 2026-11-26, evidence/AE_f37dterm1.out): the disk ROM ends the run
-# (ENDFLAG, as END), so line 40 no longer runs -- but the REST OF LINE 30 still does: the assignment's handler goes
-# on to the next statement, and stopping it from inside the call needs BASIC's own seam. The row must still diverge
-# exactly so (CF False, ZB True); SAME means the fix landed and the pin must go.
-KNOWN = {"after": (False, True)}
 PROG = ["NEW", "10 CLEAR 200,&HD000", "20 FOR I=0 TO 5:READ A:POKE &HD000+I,A:NEXT",
         '30 DEFUSR=&HD000:X=USR(0):PRINT "AFTER"', '40 PRINT "LINE40"', "50 DATA 14,0,205,125,243,201",
         "RUN", "PRINT FRE(0)"]
@@ -62,10 +57,7 @@ def main():
     bad = []
     for row in ("after", "next", "fre"):
         v = "SAME" if got["CF"][row] == got["ZB"][row] else "DIVERGES"
-        if row in KNOWN:
-            v = ("KNOWN DIFFERENCE (D-F37DTERMLINE)" if (got["CF"][row], got["ZB"][row]) == KNOWN[row]
-                 else "SAME -- 🔴 D-F37DTERMLINE FIXED: drop the pin" if v == "SAME" else "DIVERGES (the pin moved)")
-        bad += [row] if not v.startswith(("SAME", "KNOWN")) or "FIXED" in v else []
+        bad += [row] if v != "SAME" else []
         print(f"ROW {row:6s} CF={got['CF'][row]!s:6s} ZB={got['ZB'][row]!s:6s} {v}")
     if got["CF"]["after"] or got["CF"]["next"]:
         print("INSTRUMENT FAULT: the CF-3300 ran on past TERMINATE -- the stub or the program is not what was measured")

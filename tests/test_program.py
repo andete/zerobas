@@ -244,11 +244,11 @@ def test_new_prog_empty(m, fails):
     fails += not ok
     print(f"{'PASS' if ok else 'FAIL'}  new_prog: chain has 0 lines (got {len(entries)})")
 
-    # 1e. CONTVALID cleared
-    cv = m.mem[s["CONTVALID"]]
+    # 1e. OLDTXT cleared
+    cv = m.mem[s["OLDTXT"]] | (m.mem[s["OLDTXT"] + 1] << 8)
     ok = (cv == 0)
     fails += not ok
-    print(f"{'PASS' if ok else 'FAIL'}  new_prog: CONTVALID = 0 (got {cv})")
+    print(f"{'PASS' if ok else 'FAIL'}  new_prog: OLDTXT = 0 (got {cv})")
 
     return fails
 
@@ -551,28 +551,27 @@ def test_relink_standalone(m, fails):
 
 
 def test_new_prog_invalidates_cont(m, fails):
-    """new_prog clears CONTVALID.
+    """new_prog clears OLDTXT.
 
-    Oracle: program.asm new_prog: 'xor a / ld (CONTVALID),a' — NEW wipes the
-    program -> no CONT resume'. Editing the program (store_line / NEW) clears
-    CONTVALID so CONT errors 'Can't CONTINUE' (sysvars.inc CONTVALID comment).
+    Oracle: OLDTXT = 0 after NEW on the VG-8020, the CF-3300 and the NMS 8250, where 0 is
+    exactly `Can't CONTINUE` (evidence/runcells_probe.out).
     """
     call_new_prog(m)
     s = m.sym
-    # Set CONTVALID to 1 (pretend a STOP was executed)
-    m.poke(s["CONTVALID"], 1)
+    # A place in the text (pretend a STOP was executed)
+    m.poke_w(s["OLDTXT"], 0x800A)
     # Call new_prog again
     call_new_prog(m)
-    cv = m.mem[s["CONTVALID"]]
+    cv = m.mem[s["OLDTXT"]] | (m.mem[s["OLDTXT"] + 1] << 8)
     ok = (cv == 0)
     fails += not ok
-    print(f"{'PASS' if ok else 'FAIL'}  new_prog: CONTVALID cleared to 0 "
+    print(f"{'PASS' if ok else 'FAIL'}  new_prog: OLDTXT cleared to 0 "
           f"(got {cv})")
     return fails
 
 
 def test_clear_vars_invalidates_cont(m, fails):
-    """clear_vars clears CONTVALID -- so CLEAR (and RUN / NEW / boot) end CONT.
+    """clear_vars clears OLDTXT -- so CLEAR (and RUN / NEW / boot) end CONT.
 
     Oracle: measured, not the code -- `CLEAR` typed while a program sits at a
     STOP, then `CONT`, is `Can't CONTINUE` on the VG-8020 (typed session
@@ -581,31 +580,31 @@ def test_clear_vars_invalidates_cont(m, fails):
     """
     call_new_prog(m)
     s = m.sym
-    m.poke(s["CONTVALID"], 1)
+    m.poke_w(s["OLDTXT"], 0x800A)
     m.call("clear_vars")
-    cv = m.mem[s["CONTVALID"]]
+    cv = m.mem[s["OLDTXT"]] | (m.mem[s["OLDTXT"] + 1] << 8)
     ok = (cv == 0)
     fails += not ok
-    print(f"{'PASS' if ok else 'FAIL'}  clear_vars: CONTVALID cleared to 0 "
+    print(f"{'PASS' if ok else 'FAIL'}  clear_vars: OLDTXT cleared to 0 "
           f"(got {cv})")
     return fails
 
 
 def test_store_line_invalidates_cont(m, fails):
-    """store_line clears CONTVALID.
+    """store_line clears OLDTXT.
 
-    Oracle: program.asm store_line: 'xor a / ld (CONTVALID),a — editing the
-    program invalidates CONT'.
+    Oracle: OLDTXT = 0 after a line is stored, on the same three machines
+    (evidence/runcells_probe.out).
     """
     call_new_prog(m)
     s = m.sym
-    # Set CONTVALID to 1
-    m.poke(s["CONTVALID"], 1)
+    # A place in the text, as after a STOP
+    m.poke_w(s["OLDTXT"], 0x800A)
     call_store_line(m, lineno=10, token_bytes=BODY_1)
-    cv = m.mem[s["CONTVALID"]]
+    cv = m.mem[s["OLDTXT"]] | (m.mem[s["OLDTXT"] + 1] << 8)
     ok = (cv == 0)
     fails += not ok
-    print(f"{'PASS' if ok else 'FAIL'}  store_line: CONTVALID cleared to 0 "
+    print(f"{'PASS' if ok else 'FAIL'}  store_line: OLDTXT cleared to 0 "
           f"(got {cv})")
     return fails
 
@@ -719,12 +718,12 @@ def run():
     print()
 
     m = make_machine()
-    print("=== new_prog: CONTVALID cleared ===")
+    print("=== new_prog: OLDTXT cleared ===")
     fails = test_new_prog_invalidates_cont(m, fails)
     print()
 
     m = make_machine()
-    print("=== store_line: CONTVALID cleared ===")
+    print("=== store_line: OLDTXT cleared ===")
     fails = test_clear_vars_invalidates_cont(m, fails)
     fails = test_store_line_invalidates_cont(m, fails)
     print()

@@ -28,10 +28,8 @@ sub_first:
 ; the stack from STKTOP, a cartridge's program, then the disk ROM's start-up line
 boot_run:
                 ld      sp,(STKTOP)
-                ld      hl,dir_line         ; no program line yet: an error names none
-                ld      (CURLINE),hl
-                ld      a,h
-                ld      (DIRECTF),a
+                ld      hl,$FFFF
+                ld      (CURLIN),hl         ; no program line yet: an error names none
                 call    brom_run
                 call    autoexec_run
                 jp      repl

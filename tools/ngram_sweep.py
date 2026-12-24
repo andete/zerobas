@@ -130,10 +130,6 @@ def parse():
 # behind a reason that does not apply to them. A false decline is worse than the
 # re-analysis it was meant to save. Selftest arm D3 is that near-miss.
 DECLINED = {
-    ("ld a,$dd", "ld (errmark),a", "ld de,0"):
-        "D-EVFERR: a new `jp ev_f_err` is a factor deciding to fail with NO "
-        "error code, which measured wrong at all seven sites that made it "
-        "(basic/expr.asm, beside ev_f_err)",
     # GA-LHSTYP2 (2026-10-04, space plan B-2) RETIRED the key that stood here,
     # `push de / call push_lhs_frame / call set_factyp_int_ret`: push_lhs_frame
     # now ends in `jp set_factyp2` AFTER its FACTYP capture, so the reset is gone

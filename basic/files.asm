@@ -147,7 +147,9 @@ new_prog:
                 call    hrunc               ; NEW (and LOAD's ASCII path)
 new_prog_quiet:
                 xor     a
-                ld      (CONTVALID),a       ; NEW wipes the program -> no CONT resume
+                ld      h,a                 ; A = 0
+                ld      l,a
+                ld      (OLDTXT),hl         ; NEW wipes the program -> no CONT resume
                 ld      (TRACEFLAG),a       ; NEW is the only thing that clears TRON
                 ld      (PTRFLG),a          ; no line addresses in an empty program
                 ; The base is TXTTAB as it stands: a program may have moved it
@@ -222,7 +224,9 @@ store_line:
                 push    af
                 call    rnd_reset           ; editing the program restarts RND, as CLEAR does,
                 xor     a
-                ld      (CONTVALID),a       ; and invalidates CONT
+                ld      h,a                 ; A = 0
+                ld      l,a
+                ld      (OLDTXT),hl         ; and invalidates CONT
                 pop     af
                 or      a                   ; ok (tenant already relinked + vars_reset):
                 jp      z,fch_close_all     ; the variables are gone and the files closed
@@ -1217,14 +1221,14 @@ basicint_6f1d:
                 jp      msf_node            ; $6F1D: where MS-BASIC's name parse goes on after H.POSD (the
     ENDIF                                   ; NMS 1200 writes `inc sp / inc sp / jp $6F1D` there)
 
-; ret_frame: pop the top GOSUB frame. out: DE = its saved CURLINE, BC = its resume
+; ret_frame: pop the top GOSUB frame. out: DE = its saved CURLIN, BC = its resume
 ; pointer, GSP -= GOSUB_FRAME, HL = the new GSP, and FSP is truncated back to the
 ; frame's recorded depth. The caller has ALREADY established that the stack is
 ; non-empty. (Reached from basic/program.asm, ex_return's two arms.)
 ret_frame:
                 ld      de,(GSP)            ; DE = the read cursor
                 call    ctl_get
-                push    hl                  ; [saved CURLINE]
+                push    hl                  ; [saved CURLIN]
                 call    ctl_get
                 push    hl                  ; [resume ptr]
                 call    ctl_get             ; HL = prevFSP
@@ -1240,7 +1244,7 @@ ret_frame:
                 ld      h,a
                 ld      (GSP),hl
                 pop     bc                  ; BC = resume ptr
-                pop     de                  ; DE = saved CURLINE
+                pop     de                  ; DE = saved CURLIN
                 ret
 ; dl_bare: is the RUN at (HL) BARE -- nothing but ':' or the end after the 3-letter
 ; keyword? CF set iff so; HL preserved (basic/program.asm, the REPL's fast path).
@@ -1534,13 +1538,10 @@ ex_new:
                 jp      nz,stmt_error       ; anything else: ERR 2, nothing erased
                 call    clear_vars          ; NEW clears variables too
                 call    new_prog            ; then the stored program itself
-                                            ; falls into end_line_end: ENDFLAG := 1,
-                                            ; so the run loop returns to the REPL
-                                            ; instead of walking erased text
+                                            ; falls into end_line_end
 end_line_end:
-                ld      a,1
-                ld      (ENDFLAG),a
-                ret                         ; -> stage A turns THIS into `jp rp_after`
+                ld      sp,(SAVSTK)
+                ret
 diskslot_test:
                 ld      a,(DISKSLOT_OK)
                 or      a

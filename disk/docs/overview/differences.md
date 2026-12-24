@@ -32,7 +32,6 @@ that a program could see are listed first.
 - **[FCLOSE](../bdos/FCLOSE.md):** The flags other than the carry (zero, sign, parity) differ after FCLOSE. Nothing known reads them.
 - **[FOPEN](../bdos/FOPEN.md):** Ours opens any extent: it does not refuse an extent the file does not reach. Tracked as D-FCBEXTENT.
 - **[SETDTA](../bdos/SETDTA.md):** The references answer A = $08 and F = 0; ours answers other working values. Nothing known reads them. Tracked as D-F37DREGS.
-- **[TERM](../bdos/TERM.md):** From BASIC, ours ends the program but does not run the rest of the calling line. Tracked as D-F37DTERMLINE.
 - **[WRBLK](../bdos/WRBLK.md):** 
   - In the new cluster a write past the end goes into, the references build the sector from their sector buffer (the last sector they transferred), so its bytes before the write are that sector's; ours keeps the disk's. Tracked as D-WRBLKGAP.
   - Shrinking with HL = 0: the CF-3300's own truncation leaves the file unclosable (FCLOSE answers $FF and never writes the FAT chain); ours closes it. A deliberate difference.

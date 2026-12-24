@@ -182,7 +182,7 @@ The rungs not yet proven are **RAM usage** and **every error**.
 `ex_stop` in [basic/program.asm](../../basic/program.asm) sends a bare `STOP`
 to `do_break`, which Ctrl-STOP uses too: it records the `CONT` point
 (`cont_record`), silences the sound, returns to the text screen and prints
-`Break` with `print_in_lineno`. `STOP ON`/`OFF`/`STOP` are handled in the
+`Break` with `print_in_line`. `STOP ON`/`OFF`/`STOP` are handled in the
 same routine.
 
 ## Related concepts

@@ -15,6 +15,9 @@
       Two were bugs, repaired: DRAW set the disk error code, and OPEN"CRT:" wrote in the key buffer (idioms-acceptance w44, w45).
       ✅ DONE 2026-12-24: ERRMARK and DISKOP_OP, the kana lock's cells on a Japanese machine. Only our tests read ERRMARK; they read ERRFLG now.
       DISKOP_OP chose between routines of which one was left: OPEN's file header, which is now part of OPEN (sub/filestmt.asm).
-      ORDER, each with a measurement of the reference's cell first: (2) CURLINE, DIRECTF, ENDFLAG, CONTVALID, ERRRESUME: second copies of CURLIN, OLDTXT and ERRLIN; (3)
+      ✅ DONE 2026-12-24: the run state (CURLINE, DIRECTF, ENDFLAG, CONTVALID, CONTLINE, ERRRESUME). CURLIN, OLDLIN, OLDTXT, ERRLIN and ERRTXT
+      hold what the references hold there, step by step (evidence/runcells_probe.out); a trap pending at the program's end fires now.
+      LEFT there: SAVTXT reads $F40F at the references' prompt (ENDPRG, a fixed empty line); DRAW uses ENDPRG's bytes for GFX_DTX / GFX_DTY.
+      ORDER, each with a measurement of the reference's cell first: (3)
       FCH_MODES, FCH_ACTIVE, PRDEST, PRDEV, CAS_BUFP: the file block and PTRFIL hold it; (4) CSP GSP FSP TSP TRAPSVC: the reference finds its
       frames on the stack; SUBSLOT_OK becomes a build constant; (5) LHS_FACTYP, which shares $F7F5 with VAL's token byte.

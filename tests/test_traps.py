@@ -142,7 +142,7 @@ def t_check_traps_fire(fails):
     for cell in ("STKTOP", "CSP", "GSP", "TSP"):
         m.poke_w(m.addr(cell), POOL_TOP)
     m.poke_w(m.addr("STREND"), POOL_FLOOR)
-    m.poke_w(m.addr("CURLINE"), 0x8000)            # the "current line" saved into the frame
+    m.poke_w(m.addr("CURLIN"), 20)                 # the current line, saved into the frame
     seeded_fsp = POOL_TOP - m.addr("FOR_FRAME")
     m.poke_w(m.addr("FSP"), seeded_fsp)
 
@@ -184,6 +184,7 @@ def t_check_traps_fire(fails):
                   new_fsp[0] | (new_fsp[1] << 8), tsp)
     # the pushed GOSUB frame carries resume == STMT (bytes 2-3 of the frame)
     frame = m.peek(new_gsp, gframe)
+    fails = check(fails, "frame line = CURLIN", frame[0] | (frame[1] << 8), 20)
     fails = check(fails, "frame resume ptr = STMT", frame[2] | (frame[3] << 8), STMT)
     # Bytes 4-5 carry the FOR run's floor at push time, so the handler's RETURN
     # discards whatever FOR frames it opened. Byte 6 is gdelta: the previous GOSUB

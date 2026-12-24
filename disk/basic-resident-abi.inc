@@ -12,7 +12,6 @@
 
 ZB_HOST equ 0FD09H   ; (2 B) ZB_HOST_SIG while zerobas BASIC hosts the disk ROM: slot 0's own SLTWRK
 ZB_HOST_SIG equ 0425AH   ; NOT-A-CELL: "ZB", little-endian
-ENDFLAG equ 0F6FFH   ; 1 = END/STOP reached, stop the run (1 B)
 ONEFLG equ 0F6BBH   ; 1 B: $FF = currently inside a handler (no RESUME
 DISK_FCB_NAME equ 0EF9CH   ; DISK-ONLY: +1..+11: 8.3 name field (11 bytes)
 FILES_HIT equ 0F09DH   ; DISK-ONLY: FILES: 0 none matched / 1 some / 2 a disk error (1)

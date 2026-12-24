@@ -22,7 +22,7 @@ Under MSX-DOS, TERM ends the program and MSX-DOS warm-boots back to COMMAND.COM'
 documented behaviour; the same warm boot an Abort from the disk-error handler makes, which is measured).
 
 From BASIC through $F37D, TERM ends the **BASIC program** silently: no error message, `Ok`, and the variables
-kept. The statements after the call on the same line still run on the references.
+kept. The statements after the call on the same line do not run either.
 
 ## Errors
 
@@ -30,11 +30,11 @@ None.
 
 ## Our implementation
 
-`bb_term` in [disk/fat.asm](../../fat.asm).
+`bb_term` in [disk/fat.asm](../../fat.asm): it goes to BASIC's prompt through `READYR` ($409B), a published entry.
 
 ## Differences from the reference
 
-From BASIC, ours ends the program but does not run the rest of the calling line. Tracked as D-F37DTERMLINE.
+None known.
 
 ## Evidence
 
