@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (152)
+## Open (151)
 
 ### TIER 1 (12)
 
@@ -35,9 +35,8 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 
 - [ ] **D-DOSSHAREISR — Could zerobas-dos use the disk ROM's $0038 handler instead of its own?** -> [D-DOSSHAREISR](todo/open/D-DOSSHAREISR.md) <!-- item:open/D-DOSSHAREISR -->
 
-### TIER 4 (9)
+### TIER 4 (8)
 
-- [ ] **D-MUSICSRAM — C-BIOS's FM music cartridge gets the FM-PAC's 8 KB of SRAM** -> [D-MUSICSRAM](todo/open/D-MUSICSRAM.md) <!-- item:open/D-MUSICSRAM -->
 - [ ] **Compare RAM usage against the reference, cell by cell, over the whole RAM map** -> [X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE](todo/open/X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE.md) <!-- item:open/X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE -->
 - [ ] **D-BOOTCELLS — After power-on, FRETOP and about 20 more system cells differ from the VG-8020's** -> [D-BOOTCELLS](todo/open/D-BOOTCELLS.md) <!-- item:open/D-BOOTCELLS -->
 - [ ] **D-OWNCELLS — zerobas keeps some of its state in bytes MSX1 leaves undefined; references read 0** -> [D-OWNCELLS](todo/open/D-OWNCELLS.md) <!-- item:open/D-OWNCELLS -->
@@ -190,8 +189,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (304)
+## Done (305)
 
+- [x] **D-MUSICSRAM — C-BIOS's FM music cartridge gets the FM-PAC's 8 KB of SRAM** -> [D-MUSICSRAM](todo/done/D-MUSICSRAM.md) <!-- item:done/D-MUSICSRAM -->
 - [x] **D-F37DNODISK — With no disk interface $F37D holds $C9 here, $00 on the VG-8020** -> [D-F37DNODISK](todo/done/D-F37DNODISK.md) <!-- item:done/D-F37DNODISK -->
 - [x] **D-CBIOSVIDEO — Split C-BIOS's video.asm into a main-ROM, a sub-ROM and a small shared file** -> [D-CBIOSVIDEO](todo/done/D-CBIOSVIDEO.md) <!-- item:done/D-CBIOSVIDEO -->
 - [x] **D-MUSICSYNC — Take over C-BIOS's shorter FM BIOS and its single ROM for the cartridge** -> [D-MUSICSYNC](todo/done/D-MUSICSYNC.md) <!-- item:done/D-MUSICSYNC -->

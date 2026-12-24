@@ -1,0 +1,3 @@
+# command: python3 evidence/fmpac_probe.py 
+fmpac                start 7FF6=00 7FF7=00 | iniopl 7FF6=01 7FF7=00 | sram a5 5a c3 3c (wrote a5 5a c3 3c) | off: gone | again a5 | banks 01 02 03 | chip 15 | saved ['pac:8206']
+zerobas-music        start 7FF6=00 7FF7=00 | iniopl 7FF6=01 7FF7=00 | sram a5 5a c3 3c (wrote a5 5a c3 3c) | off: gone | again a5 | banks 01 02 03 | chip 15 | saved ['pac:8206']

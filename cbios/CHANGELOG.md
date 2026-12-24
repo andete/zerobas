@@ -24,7 +24,7 @@ date.
 - KNJPRT in the sub-ROM draws a kanji character
 - A 16x16 kanji font ROM for the Japanese MSX2 (JIS level 1) and MSX2+ (levels 1 and 2) machines, from the public domain Shinonome font
 - MSX-MUSIC's FM BIOS works on MSX2+: WRTOPL, INIOPL, MSTART, MSTOP, RDDATA, OPLDRV and TSTBGM; its 64 voices are C-BIOS's own
-- openMSX extension C-BIOS_MSX-MUSIC: C-BIOS's FM BIOS as an FM music cartridge for any machine
+- openMSX extension C-BIOS_MSX-MUSIC: C-BIOS's FM BIOS as an FM music cartridge for any machine, with the 8 KB of SRAM that games save to on an FM-PAC
 - The auto-fire slider (Ren-Sha Turbo) on the Japanese MSX2+ machines
 - MSX turbo R, experimental: C-BIOS_MSXturboR_JP, a machine with a disk drive, with CHGCPU, GETCPU, PCMPLY, PCMREC, the FM BIOS, the kanji font, the auto-fire slider, MSX-MIDI's interrupt hooks and the BIOS in RAM in R800 DRAM mode; tried in openMSX only, not yet on a real machine; no MSX-DOS 2
 

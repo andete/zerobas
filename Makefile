@@ -2968,6 +2968,9 @@ $(ZEROBAS_DOS_DSK): tools/zerobas-dos.pin tools/fetch_zerobas_dos.py
 msxtr-acceptance: machines $(ZEROBAS_DOS_DSK)
 	python3 probes/bios/msxtr_acceptance.py --selftest
 	python3 probes/bios/msxtr_acceptance.py
+# --- fmcart-acceptance: our FM music cartridge's registers and SRAM against an FM-PAC's recorded answers ---
+fmcart-acceptance: machines
+	python3 evidence/fmpac_probe.py check
 # --- pad-acceptance: GTPAD with a scripted pen in an openMSX replay: no window, no mouse ---
 pad-acceptance: machines
 	python3 probes/bios/pad_replay.py

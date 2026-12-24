@@ -21,7 +21,7 @@ One table, one tool (`make machines` runs it):
   extensions/zerobas-disk
       zerobas's disk ROM as a cartridge, for any machine (`-ext zerobas-disk`).
   extensions/zerobas-music
-      the FM BIOS and its chip as a cartridge, for any machine (`-ext zerobas-music`).
+      the FM BIOS, its chip and 8 KB of SRAM as a cartridge, for any machine (`-ext zerobas-music`).
 
 Machines go to the share openMSX reads ($OPENMSX_USER_DATA when set: a worktree's private share). They name
 this tree's ROMs by absolute path (build/, cbios/derived/bin/): every one of them measures this tree's build,
@@ -55,7 +55,7 @@ STAGING = [(g, r) for g in ("MSX1", "MSX2", "MSX2+") for r in ("", "EU", "JP", "
 # the ROM files the staging machines need from cbios/derived/bin (`make machines` builds them)
 CBIOS_ROMS = ([f"cbios_main_{g.lower()}{'_' + r.lower() if r else ''}.rom" for g, r in STAGING]
               + ["cbios_logo_msx1.rom", "cbios_logo_msx2.rom", "cbios_logo_msx2+.rom", "cbios_sub_msx2.rom", "cbios_sub_msx2+.rom",
-                 "cbios_music.rom", "cbios_music_msxtr.rom", "cbios_main_msxtr_jp.rom", "cbios_sub_msxtr.rom",
+                 "cbios_music.rom", "cbios_music_cart_64k.rom", "cbios_music_msxtr.rom", "cbios_main_msxtr_jp.rom", "cbios_sub_msxtr.rom",
                  "cbios_kanji.rom", "cbios_msxtr_jp.rom"])
 
 
@@ -328,8 +328,8 @@ def music_extension() -> str:
     """C-BIOS's own extension file, on this tree's ROM"""
     with open(os.path.join(ROOT, "cbios/configs/openMSX/extensions/C-BIOS_MSX-MUSIC.xml")) as f:
         xml = f.read()
-    rom = os.path.join(CBIOS_BIN, "cbios_music.rom")
-    return xml.replace("<filename>cbios_music.rom<", f"<filename>{rom}<").replace("C-BIOS MSX-MUSIC<", "zerobas-music<")
+    rom = os.path.join(CBIOS_BIN, "cbios_music_cart_64k.rom")
+    return xml.replace("<filename>cbios_music_cart_64k.rom<", f"<filename>{rom}<").replace("C-BIOS MSX-MUSIC<", "zerobas-music<")
 
 
 # names older trees installed; reported, never deleted (removing files from someone's openMSX folder is not
