@@ -119,10 +119,12 @@ slt_word:
                 ret
 
 ; blk_ext -- HL = a block: CF = 1 when its file is a cartridge's. All registers are kept.
-; act_ext -- the same for the file FCH_ACTIVE; HL = its block, A is lost.
+; act_ext -- the same for the file FCH_ACTIVE; HL = its block, A is lost. A tape's file is never the active one: file 0
+; is then, closed, and nothing has filled its block since MAXFILES= made it.
 act_ext:
                 ld      a,(FCH_ACTIVE)
                 call    ms_blk
+                ret     z                   ; not open (CF = 0)
 blk_ext:
                 push    bc
                 push    hl
