@@ -1,9 +1,8 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; fat.asm -- main page 1 code: ex_for (the FOR statement), cont_record (the CONT
-; resume point), and fatprim_op (the call into the sub-ROM's FAT-primitive
-; tenant). cont_record is assembled here only when the fixed-address pins
+; fat.asm -- main page 1 code: ex_for (the FOR statement) and cont_record (the CONT
+; resume point). cont_record is assembled here only when the fixed-address pins
 ; are in force (BASICINT_PINS); program.asm holds the other copies.
 ;
 ; The FAT12 engine is no longer assembled here: its bodies are the shared files
@@ -42,11 +41,6 @@
 ;     (public MSX-BASIC file-format reference), already in sysvars.inc.
 ; No reference BIOS / disk-ROM / MSX-BASIC / MSX-DOS disassembly was read.
 ; See basic/PROVENANCE.md §disk DSKIO host engine.
-;
-; The FAT12 primitive/sector layer (docs/spec-evict-diskfile-cluster.md §11) runs
-; in a sub-ROM page-1 tenant (sub/fatprim.asm fatprim_tenant), reached through
-; fatprim_op below with the routine picked by DISKOP_OP. No resident shims for it
-; remain in this file. See basic/PROVENANCE.md §FAT12 primitive eviction.
 
 ; --- ex_for: FOR <variable>=<start> TO <limit> [STEP <step>] ---------------------
 ; The variable is made before the start is worked out, as LET does. Start, limit and step
@@ -161,12 +155,3 @@ cont_record:
                 ret
     ENDIF
 
-
-; --- fatprim_op: run fatprim-tenant op A ------------------------------------
-; Returns what subrom_call returns: CF=1 iff the sub-ROM is absent. Clobbers IX,
-; as subrom_call does.
-fatprim_op:
-                ld      (DISKOP_OP),a
-                call    sr_inl1
-                db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_FATPRIM)
-                ret

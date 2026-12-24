@@ -73,18 +73,6 @@ SUBROM_IDX_PING         equ     0
 ; RAM text and calls nothing in main. Args/result go through RAM (SSE_IN/SSE_OUT/SSE_EOL,
 ; basic/sysvars.inc).
 ; (SUBROM_IDX_SCANSTMT: defined in basic/sysvars.inc)
-; index 12 = fatprim_tenant (sub/fatprim.asm): the FAT12 primitive/sector layer
-; (docs/spec-evict-diskfile-cluster.md §11). One selector-dispatched entry covers all 15
-; marshalled primitives (DISKOP_OP, basic/sysvars.inc, picks the routine). Only the
-; main-ROM stubs compute `IX = SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_FATPRIM`.
-; (SUBROM_IDX_FATPRIM: defined in basic/sysvars.inc)
-; index 13 = dirverb_tenant (sub/dirverb.asm): the directory-verb I/O bodies
-; (docs/spec-evict-diskfile-cluster.md §12). One selector-dispatched entry covers KILL's
-; delete loop and NAME's dir-entry stamp (DISKOP_OP, basic/sysvars.inc, picks the body).
-; Both call the fatprim primitives (fat_delete / read_sector / fatprim_write_sector)
-; sub-locally, with no marshalling. Only the main-ROM heads compute
-; `IX = SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_DIRVERB`.
-; (SUBROM_IDX_DIRVERB: defined in basic/sysvars.inc)
 ; index 14 = play_parse_tenant (sub/playparse.asm; docs/spec-basic-audio-play-slice2a.md):
 ; a pure RAM leaf that reads each voice's MML (ptr,len) from the VCBs + AUDIO_VMASK,
 ; parses it into the VOICxQ ring buffer (own-design PLAY_OP_* packets) and sets MUSICF

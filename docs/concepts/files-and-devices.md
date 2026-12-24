@@ -246,8 +246,8 @@ each plus 2 bytes of table. That table is MS-BASIC's own: the word at `FILTAB`
 the CF-3300 fills it (since 2026-11-28; until then zerobas reserved it but left
 it stale). `fch_ctx_addr` finds a block, and `VARPTR(#n)`
 (`ev_ff_varptrch` in [basic/expr.asm](../../basic/expr.asm)) returns it.
-`OPEN` writes the header through `t_fch_hdr` in
-[sub/fatprim.asm](../../sub/fatprim.asm). Mode, record length and last record
+`OPEN` writes the header through `fo_hdr_tail` in
+[sub/filestmt.asm](../../sub/filestmt.asm). Mode, record length and last record
 sit in fixed per-channel tables (`FCH_MODES`, `FCH_RECLENS`, `FCH_RECNOS` in
 [basic/sysvars.inc](../../basic/sysvars.inc)).
 

@@ -89,7 +89,6 @@ def run():
     # it same-length operands' bodies deref to garbage and every == misfires.
     m.call("heap_reset")
     STRPTR = s["STRPTR"]
-    ERRMARK = s["ERRMARK"]
     ERRNO_TYPEMM = s["ERRNO_TYPEMM"]
     TEMPBASE = s["TEMPBASE"]
     TEMPPOOL = s["TEMPPOOL"]    # empty pool: TEMPPT = TEMPPOOL (grows UP)
@@ -133,7 +132,6 @@ def run():
     m.trap_raise_now()   # routines are called, not run (msxtest)
 
     def clear_markers():
-        m.poke(ERRMARK, 0)
         m.raised = 0
 
     def num_expr(text):
@@ -256,9 +254,9 @@ def run():
 
     # control: a well-typed comparison must NOT set the markers.
     got = num_expr('"A"="A"')
-    ok = got == 0xFFFF and m.mem[ERRMARK] == 0 and m.raised == 0
-    check('"A"="A" leaves ERRMARK/ERR clear (control)', ok,
-          f"DE={got:#06x} ERRMARK={m.mem[ERRMARK]} ERR={m.raised}")
+    ok = got == 0xFFFF and m.raised == 0
+    check('"A"="A" raises nothing (control)', ok,
+          f"DE={got:#06x} ERR={m.raised}")
 
     # ------------------------------------------------------------------
     print("# --- statement-level abort (ex_if / ex_let / PRINT-item) ---")

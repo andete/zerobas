@@ -13,7 +13,8 @@
       ✅ LISTED 2026-12-24: evidence/owncells.md, every cell read in the source: 12 cells (18 bytes) in addresses MSX1 leaves undefined, 62 (207
       bytes) in published cells of something else where the value stays visible, 223 in scratch areas used in our own way, 136 as published.
       Two were bugs, repaired: DRAW set the disk error code, and OPEN"CRT:" wrote in the key buffer (idioms-acceptance w44, w45).
-      ORDER, each with a measurement of the reference's cell first: (1) ERRMARK, DISKOP_OP, which nothing needs, and on a Japanese machine are
-      the kana lock's cells; (2) CURLINE, DIRECTF, ENDFLAG, CONTVALID, ERRRESUME: second copies of CURLIN, OLDTXT and ERRLIN; (3)
+      ✅ DONE 2026-12-24: ERRMARK and DISKOP_OP, the kana lock's cells on a Japanese machine. Only our tests read ERRMARK; they read ERRFLG now.
+      DISKOP_OP chose between routines of which one was left: OPEN's file header, which is now part of OPEN (sub/filestmt.asm).
+      ORDER, each with a measurement of the reference's cell first: (2) CURLINE, DIRECTF, ENDFLAG, CONTVALID, ERRRESUME: second copies of CURLIN, OLDTXT and ERRLIN; (3)
       FCH_MODES, FCH_ACTIVE, PRDEST, PRDEV, CAS_BUFP: the file block and PTRFIL hold it; (4) CSP GSP FSP TSP TRAPSVC: the reference finds its
       frames on the stack; SUBSLOT_OK becomes a build constant; (5) LHS_FACTYP, which shares $F7F5 with VAL's token byte.

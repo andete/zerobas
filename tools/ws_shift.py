@@ -71,7 +71,7 @@ def is_mirror(m, n):
 
 def derives_from_mirror(m, n, seen=None):
     """True when disk name n is defined, through any chain, by a name the
-    generated ABI imports from main (`FOPEN_SEL equ DISKOP_OP`). Such a name
+    generated ABI imports from main (`MYCELL equ DISKOP_ERR`). Such a name
     moves when the BUILD regenerates the ABI, which a dry run does not -- so it
     moves when the BUILD regenerates the ABI, which a dry run does not -- so it
     is verified through its main original, like the mirror itself."""

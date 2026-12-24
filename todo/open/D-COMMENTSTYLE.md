@@ -201,8 +201,7 @@
         byte-identical, guards green. Corrected: fatiow-body's header said main reaches fat_io_close through
         a stub served by sub/save.asm's t_fat_io_close; neither exists (the body is disk.rom's, through
         disk/kernel-hooks.asm). bdosx8 wrote 12 records and fills 14 regs slots, not 10 and 12. Put back:
-        the CF-3300's "no claimed cell per byte" BSAVE observation. Residual: basic/sysvars.inc still
-        defines DISKOP_SEL_FAT_IO_CLOSE (24) and calls the bodies fatprim rows; nothing uses either.
+        the CF-3300's "no claimed cell per byte" BSAVE observation.
       📝 probes/bios/spec/xdsk3.asm 447 -> 444, probes/bios/spec/xpcmply.asm 656 -> 653, sub/beep.asm 120 -> 89,
         basic/playsvc.asm 79 -> 77, probes/disk/bdosx6.asm 193 -> 181 (2026-12-08); every ROM byte-identical,
         guards green, the probes' `@` directives unchanged. Put back: playsvc's trace tool and its

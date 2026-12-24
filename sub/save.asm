@@ -27,7 +27,7 @@
 ;     callers outside save.asm.
 ;
 ; Error path. A TAPOON / TAPOUT failure (Ctrl-STOP in the write) jumps to
-; `sv_tape_err`: SV_STAT 19, TAPIOF, ERRMARK, then an abort to save_tenant from
+; `sv_tape_err`: SV_STAT 19, TAPIOF, then an abort to save_tenant from
 ; whatever depth (`svt_go` notes SP at dispatch and sv_fail restores it). The
 ; resident stub sees SV_STAT and raises it once as `Device I/O error`, as the
 ; VG-8020 does.
@@ -76,8 +76,6 @@ svt_go:
 sv_fail:                                    ; A = the SV_STAT code
                 ld      (SV_STAT),a
                 call    TAPIOF
-                ld      a,$EE
-                ld      (ERRMARK),a
                 ld      sp,(SVT_SP)         ; abort, from any depth
                 ret                         ; -> save_tenant, after `call svt_go`
 ; sv_tape_err -- a tape engine's TAPOON/TAPOUT failed (Ctrl-STOP in the write).

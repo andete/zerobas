@@ -103,7 +103,6 @@ def run():
         """A statement boundary: no pending fault, an empty temp stack, and the
         'arrays' ending at ctllim."""
         m.raised = 0
-        m.poke(s["ERRMARK"], 0)
         m.poke_w(TEMPPT, TEMPPOOL)
         m.poke_w(STREND, ctllim)
         lo[0] = 0x10000

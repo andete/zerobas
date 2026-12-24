@@ -137,7 +137,7 @@ SUB_PARTS := sub/equates.inc sub/deftype.asm sub/tkfloat.asm sub/mathwrap.asm su
              basic/kwtable.inc basic/kwidx.inc \
              sub/printusing.asm basic/pu-render.inc sub/punum.asm \
              sub/errtrap.asm \
-             sub/fatprim.asm basic/fat-prim-body.inc \
+             basic/fat-prim-body.inc \
              sub/lineedit.asm \
              sub/casmatch.asm basic/casmatch-body.inc basic/cal-refill-body.inc \
              basic/tokpay-body.inc \

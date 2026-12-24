@@ -13,8 +13,8 @@
 ; status byte in LE_STATUS, and the head raises any error itself
 ; (raise_error is main page-1 resident, unreachable from here).
 ;
-; One subrom_call index, selected by LE_OP (passed in C; aliased onto the
-; DISKOP_OP / DISKOP_STATUS cells the other tenants share, which is safe
+; One subrom_call index, selected by LE_OP (passed in C; the status goes back in
+; DISKOP_STATUS, a cell the other tenants share, which is safe
 ; because one subrom_call reaches exactly one tenant):
 ;   LE_OP_STORE (0)     store SL_NUM / SL_TOK (empty body -> delete; else
 ;                       bounds-check + insert)
@@ -54,7 +54,7 @@
 ; line-link-format and token-stream provenance: MSX2 Technical Handbook
 ; Table 2.20 / Figure 2.12 for the control-flow token set; line-link layout
 ; and text base from allowed sources, oracle-confirmed). The dispatch and
-; marshalling glue is own design, after the fatprim/dirverb precedent and
+; marshalling glue is own design, after
 ; the MSX2 Technical Handbook CALSLT ABIs. No reference-ROM disassembly.
 ; See sub/PROVENANCE.md.
 ; ===========================================================================

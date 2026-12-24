@@ -10,7 +10,7 @@ green and the defect class it guards against silently comes back.
 The class (D-CONTR, docs/spec-basic-cont-record.md §5.5): the error-abort funnel
 does `ld sp,(SAVSTK)`, SAVSTK is 0 in this harness's zeroed RAM, so the funnel's
 tail `ret` pops from $0000 and the CPU runs away through memory until the
-2,000,000-step guard fires. test_poke.py's ERRMARK row swallowed that guard with
+2,000,000-step guard fires. test_poke.py's missing-comma row swallowed that guard with
 `except: pass` and asserted on a byte read AFTERWARDS -- it was measuring where
 2M steps happened to land, and it agreed for the wrong reason for its whole life.
 

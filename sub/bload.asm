@@ -65,14 +65,12 @@ bl_upcase:
                 ret
 
 ; bl_load_error: sub-local reporter. Mirrors the resident routine's shape
-; (TAPIOF, ERRMARK, then `ret`) instead of aborting, because the body reaches it
+; (TAPIOF, then `ret`) instead of aborting, because the body reaches it
 ; by `jp` from several stack depths and the `ret` must return to the caller.
 ; The message is not printed here: the resident stub sees BL_STAT and reports
 ; once.
 bl_load_error:
                 call    TAPIOF
-                ld      a,$EE
-                ld      (ERRMARK),a
                 ld      a,1
                 ld      (BL_STAT),a
                 ret

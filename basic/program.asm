@@ -1012,8 +1012,6 @@ ex_ret_under:
                 ; every open FOR in one store.
                 ld      hl,(FSP)
                 ld      (CSP),hl
-                ld      a,$CD               ; "return without gosub" landmark
-                ld      (ERRMARK),a
                 ld      a,3                 ; ERR 3: return without gosub
                 jp      raise_error
 ; ret_frame: pop the top GOSUB frame. out: DE = its saved CURLINE, BC = its resume
@@ -1317,8 +1315,6 @@ exr_syn:
                 ld      a,2
                 jp      raise_error
 exr_bad:                                    ; no `pop` -- raise_error resets SP
-                ld      a,$CA               ; "out of data" landmark
-                ld      (ERRMARK),a
                 ld      a,4                 ; ERR 4: out of data
                 jp      raise_error
 

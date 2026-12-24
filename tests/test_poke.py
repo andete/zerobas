@@ -101,56 +101,26 @@ def run():
               + f"  ({desc})")
 
     # --- error path: missing comma -> req_comma -> stmt_error ----------------
-    # poke.asm: if ',' is absent, req_comma jumps to stmt_error (B-12; it was
-    # poke_err, which popped the saved address first), which writes ERRMARK=$DD
-    # and prints an error string.
-    # We confirm ERRMARK is set (observable; no comma in the stream).
-    m.mem[m.sym["ERRMARK"]] = 0x00          # clear first
+    # The error ends in the abort funnel, which resets SP and never returns, so the
+    # published ERRFLG is read there. The trap resets SP as the funnel does: how deep
+    # the stack is when the error is raised is not part of the contract. No
+    # except-guard: a runaway must be loud.
+    ERRFLG = 0xF414
+    m.mem[ERRFLG] = 0x00                    # clear first
     m.capture_chput()                       # absorb any error-string output
-    # ⚠️ SAMPLE ERRMARK AT THE ABORT FUNNEL, NOT AFTER THE CALL RETURNS.
-    # This used to `try: m.call(...) except: pass` and read ERRMARK afterwards --
-    # but the funnel does `ld sp,(SAVSTK)`, and SAVSTK is 0 in this harness's
-    # zeroed RAM, so its tail `ret` popped from $0000 and the CPU ran away
-    # through memory until msxtest's 2,000,000-step guard fired. The assertion
-    # was therefore reading "whatever ERRMARK held after 2M steps of executing
-    # the ROM from an arbitrary entry point", which happened to still be $DD.
-    # D-CONTR (docs/spec-basic-cont-record.md) shifted page 1 by 19 bytes, the
-    # runaway landed on `ex_goto_undef` instead, and the row went red with
-    # ERRMARK=$DB -- a REAL failure of the apparatus, not of do_poke.
-    # 🔴 AND IT IS NOT EVEN A FUNCTION OF THE BUILD ALONE. Re-sampled the OLD way
-    # on ONE fixed build, this case reads $DB after the four POKE cases above and
-    # $3A on its own -- the runaway walks different memory. The assertion was
-    # never measuring stmt_error; it was measuring where 2M steps happened to
-    # land, and it agreed for the wrong reason for as long as it did.
-    # Trapping fre_abort_low samples the byte at the one moment the test is
-    # actually about, and removes the runaway entirely.
-    # 🔴 THE TRAP MODELS THE FUNNEL'S SP RESET, because the depth is not fixed.
-    # Until space plan B-12 the path was `jp poke_err` (= ex_let_err: pop the
-    # saved address, `jp stmt_error`) with NO intervening frame, so a plain
-    # trap RET happened to land on m.call's sentinel. C5-lite routed the check
-    # through `call req_comma`, whose return address is still on the stack when
-    # it jumps to stmt_error -- harmless on the machine (the funnel's `ld
-    # sp,(SAVSTK)` discards it) but the plain RET resumed do_poke past the
-    # failed comma and ran away for 2M steps. The real funnel never returns to
-    # where it was raised; neither does this one: SP goes back to m.call's own
-    # frame (msxtest.call: SP = $F380, then the sentinel is pushed), whatever
-    # depth the error came from. No except-guard: a genuine runaway must be LOUD.
     seen = []
 
     def abort_funnel(mm):
-        seen.append(mm.mem[mm.sym["ERRMARK"]])
+        seen.append(mm.mem[ERRFLG])
         mm.cpu.sp = 0xF380 - 2          # the sentinel's frame: the funnel's SP reset
 
     m.trap("fre_abort_low", abort_funnel)
     bad_stream = hex_tok(0xC600) + b'\x00'  # addr token then EOL (no comma, no value)
     m.poke(BUF, bad_stream)
     m.call("do_poke", hl=BUF)
-    errmark = seen[0] if seen else None
-    ok = errmark == 0xDD   # stmt_error always sets ERRMARK=$DD (interp.asm)
+    ok = seen == [2]
     fails += not ok
-    print(f"{'PASS' if ok else 'FAIL'}  POKE missing comma -> ERRMARK="
-          f"{'<funnel never reached>' if errmark is None else f'{errmark:#04x}'}"
-          f" (want 0xdd = stmt_error sentinel, sampled AT fre_abort_low)")
+    print(f"{'PASS' if ok else 'FAIL'}  POKE missing comma -> ERR={seen} (want [2], Syntax error)")
 
     print()
     print("ALL PASS — do_poke writes mem[addr]=val_lo for all cases"

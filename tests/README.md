@@ -76,7 +76,7 @@ routine honours its side; the stub supplies the other side.
 | `test_list.py` | 2 | `CHPUT` | the detok-inverts-tokenise round-trip (self-justifying) |
 | `test_screen.py` | 2 | `CHGMOD`/`CHGCLR`/`CLS`/`ERAFNK`/`DSPFNK` | the BIOS-call contracts + the colour sysvars |
 | `test_vdpio.py` | 2 | `WRTVRM`, `io_out` | WRTVRM(HL,A) / OUT(port,val) against the fed operands |
-| `test_poke.py` | 1 (pure) | none | `mem[addr]=val`; the error-path ERRMARK |
+| `test_poke.py` | 1 (pure) | none | `mem[addr]=val`; the error-path ERR number |
 | `test_usr.py` | 2 | the USR target address | the USRTAB vector store; `ev_usr` calls it with `HL=arg` |
 | `test_program.py` | 1 (pure) | `CHPUT`/`BREAKX` (neutralised) | the documented line-link layout; insert/replace/delete/relink |
 | `test_tape.py` | 1 + 2 | PSG/PPI ports (`io_in`/`io_out`) | the documented FSK frame + STMOTR/PPI/PSG contracts; `tapin` decodes a synthetic waveform |

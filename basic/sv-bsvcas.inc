@@ -6,8 +6,7 @@
 ; One of the five SAVE-family WRITE ENGINES evicted from main page 1 into the
 ; sub-ROM PAGE-1 tenant sub/save.asm (SUBROM_IDX_SAVE) to fund `TIME` and
 ; interrupt-traps T5 together -- docs/decision-fund-time-and-t5.md, D-FUND-1.
-; BLOAD's mirror, and the same mechanism: beside fatprim_tenant the FAT12 write
-; primitives are in-page calls instead of cross-slot round trips.
+; BLOAD's mirror, and the same mechanism.
 ;
 ; The text is VERBATIM. It sits at its ORIGINAL POSITION — chosen so the (now
 ; retired) lean 16 KB cart stayed byte-frozen when this was carved — and the

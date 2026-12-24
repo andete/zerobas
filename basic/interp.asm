@@ -748,12 +748,11 @@ cur_lineno:
 ; A statement-level syntax error is trappable: every malformed statement raises
 ; ERR 2 into an armed `ON ERROR GOTO` handler rather than aborting the RUN.
 ; err_msgtab[2] is the syntax error string, so the untrapped output is the plain
-; abort; ERRMARK/PRDEST keep their meaning.
+; abort.
 ; Evidence: measured on the VG-8020; docs/spec-basic-graphics-g8.md §7.
 stmt_error:
                 xor     a                   ; an error mid-PRINT# must reach the
                 ld      (PRDEST),a          ; screen, not the half-written file
-                call    errmark_expr; distinct from BLOAD's $EE tape error
                 ld      a,2                 ; -> trap if armed, else the identical
                 jr      raise_error         ; message + abort (fre_abort_low tail)
     ; err_syntax lives in the low region (basic/arrays.asm). (docs/spec-basic-arrays-slice3-strings.md §5.3)
@@ -1100,23 +1099,9 @@ jl_addr:
 goto_find:
                 call    find_line_bc
                 ret     c
-                ld      a,$DB               ; "undefined line" landmark
-                ld      (ERRMARK),a
                 ld      a,8                 ; ERR 8: undefined line number
                 jp      raise_error
 
-; --- errmark_expr: the expression-error landmark ---------------------------
-; `ld a,$DD` + `ld (ERRMARK),a`, shared by cold error paths. Leaves A = $DD and writes
-; no flag.
-;
-; It must be sited after an unconditional `jp`: placed immediately above
-; `raise_error_hl`, which `rerr_msg` falls through into, every untrapped error ran
-; this block instead of the abort and returned silently. A helper may only be
-; spliced where the instruction above it cannot reach it.
-errmark_expr:
-                ld      a,$DD
-                ld      (ERRMARK),a
-                ret
 ; err_line's text is sub-ROM hosted (ERRFLG = 8); goto_find reaches it through
 ; raise_error, which sets ERRFLG.
 

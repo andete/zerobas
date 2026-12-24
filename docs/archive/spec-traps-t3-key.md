@@ -711,7 +711,7 @@ the slice is funded: `git show a4e4bd4 -- basic/program.asm basic/screen.asm | g
 removing a call.** Every `fat_*` routine `do_disk_bload` reaches is a *stub* whose entire
 body is "set `DISKOP_OP`, load `IX`, `call subrom_call`" — dispatching into
 **`fatprim_tenant`, which is already a sub-ROM PAGE-1 tenant**
-([`sub/fatprim.asm fatprim_tenant`](../../sub/fatprim.asm)) with a selector for each one
+(`sub/fatprim.asm fatprim_tenant`) with a selector for each one
 (`t_fat_mount`, `t_fat_find`, `t_fat_open`, `t_fat_read_file_sector`, …). A BLOAD tenant
 placed in **sub page 1, co-resident with `fatprim`**, calls those **directly and
 sub-locally**: no `subrom_call`, no `CALSLT`, no low-region touch. The blocker only

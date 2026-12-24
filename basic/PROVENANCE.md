@@ -3922,6 +3922,9 @@ space levers.
 
 ## FAT12 primitive/sector-layer eviction, Phase 1 (basic/fat.asm, basic/fat-prim-body.inc, basic/fat-delete-body.inc, sub/fatprim.asm, basic/sysvars.inc, sub/equates.inc, sub/sub.asm)
 
+**Gone since.** The FAT engine is the disk ROM's now, and the tenant with its selector was removed: the one
+routine left in it, OPEN's file header, is `fo_hdr_tail` in `sub/filestmt.asm`. The rest of this section is history.
+
 **What changed and why.** `docs/spec-evict-diskfile-cluster.md` §11 (SIGNED
 OFF 2026-07-19). Phase 1 of the disk/file command cluster eviction: the
 FAT12 **primitive/sector layer** of `basic/fat.asm` (`dskio_calslt`,

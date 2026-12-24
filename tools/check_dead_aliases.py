@@ -12,7 +12,7 @@ while every other gate was green.
 An alias is dead when all three hold:
   * the definition is `NAME equ TARGET` where TARGET is a bare identifier;
   * TARGET is a code label (it appears as `target:` in the sources), not a
-    data/constant equate -- `FOPEN_SEL equ DISKOP_OP` aliases a RAM cell and
+    data/constant equate -- `CM_STATUS equ DISKOP_STATUS` aliases a RAM cell and
     has different lifetime rules;
   * NAME appears nowhere else in the sources outside comments.
 

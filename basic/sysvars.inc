@@ -605,7 +605,7 @@ STAR_TOKEN      equ     $F3     ; '*'
 ; --- RAM scratch (page-3 RAM; NOT part of the ROM image) -------------------
 ; zerobas's own choice of free RAM (see PROVENANCE.md).
 ; Graphics marshalling block (main -> page-0 graphics tenant, selected by GFX_OP).
-; It MUST NOT alias the audio/disk param cells (DISKOP_OP/AUDIO_VMASK $E9FB):
+; It MUST NOT alias the audio param cell (AUDIO_VMASK):
 ; graphics runs concurrently with a live PLAY drain, so a shared cell would race the
 ; ISR. For the statements that move the work area (PSET/PRESET, LINE, PAINT: GFX_OP
 ; 1/3/5) coordinates travel through the published GXPOS/GYPOS, so the marshal and the
@@ -736,8 +736,6 @@ BASETAB         equ     $F3B3   ; BASE(0..19): 20 LE words, 4 groups of 5 (name,
 CURPTR          equ     $F7BC   ; current load pointer (2 bytes) -- SWPTMP+0
 ENDPTR          equ     $F7BE   ; final load address  (2 bytes) -- SWPTMP+2
 EXECPTR         equ     $F7C0   ; execution address   (2 bytes) -- SWPTMP+4
-ERRMARK         equ     $FCAD   ; error landmark marker byte (1 B)
-                                ; in KANAMD, a kana-keyboard cell idle on C-BIOS
 ; --- Phase 2: MAXFILES multi-channel control (free $E011.. gap below CURPTR) ---
 ; FCH_CEIL channels can be open at once. The ceiling is RAM-bounded (each channel is
 ; a 50-byte state save + a 512-byte data buffer); real MSX MAXFILES is RAM-bounded
@@ -929,8 +927,7 @@ TRAPSVC         equ     $FC87   ; 1 B: count of live SERVICING entries == depth 
 ; --- BLOAD tenant marshalling (docs/keywords/BLOAD.md "Where it lives") -------
 ; The BLOAD verb body is a sub-ROM page-1 tenant (sub/bload.asm). subrom_call clobbers every register and forces
 ; CF=0 on return, so the one input and the one output ride through RAM, in their own cells (not aliases of
-; DISKOP_OP/DISKOP_STATUS): the tenant holds its status across the whole load, while the fatprim cells are live on
-; every getbyte. The tenant loads from tape only: a disk file's BLOAD is the disk ROM's (H.PARD).
+; DISKOP_STATUS): the tenant holds its status across the whole load. The tenant loads from tape only: a disk file's BLOAD is the disk ROM's (H.PARD).
 BL_PTR          equ     $F6A7   ; 2 B: main -> tenant, the token cursor after BLOAD (the reference's TEMP)
 BL_STAT         equ     $F69D   ; 1 B: tenant -> main (the reference's TEMP3). 0 = loaded, 1 = `load
                                 ; error` printed, and any other value is the MSX ERR code the resident stub raises (19 from the tape).
@@ -941,8 +938,8 @@ BL_STAT         equ     $F69D   ; 1 B: tenant -> main (the reference's TEMP3). 0
 ; SAVE"CAS:" / CSAVE); the disk engines are the disk ROM's, reached through H.NULO / H.BINS and H.PARD.
 ; The parse stays resident (it calls `eval`, which is main page 1 and switched out while a page-1 tenant runs), so
 ; the tenant needs no cursor: every argument is already in its RAM home (DISK_FCB_NAME / TSV_NAME / CURPTR / DSV_END
-; / TSV_END / EXECPTR / VRAM_FLAG). Only the op selector and the status ride, in their own cells (not DISKOP_OP /
-; DISKOP_STATUS), because the status is held across the whole write while the fatprim cells are live on every putbyte.
+; / TSV_END / EXECPTR / VRAM_FLAG). Only the op selector and the status ride, in their own cells (not
+; DISKOP_STATUS), because the status is held across the whole write.
 ; BLOAD's `,offset`: parsed by main before the tenant runs, added by the tenant to the header's start / end / exec.
 ; An alias of SWAP's operand scratch, which only ex_swap touches, never live across a BLOAD.
 BL_OFS          equ     $F69F   ; 2 B: main -> tenant, BLOAD's offset (0 = none) -- the reference's TEMP8
@@ -1755,77 +1752,12 @@ DSK_STAMP       equ     $F31B   ; DISK-ONLY: JIFFY at the last sector command (f
 ; FAT12 working scratch (transient within a single call).
 ; Read and write byte-stream state (fat_io_*): nothing in main or sub uses the read
 ; side; BLOAD's disk load and INPUT channels are disk.rom's own.
-; DISKOP marshalling block: the FAT12 primitive/sector layer's resident<->tenant
-; ABI (docs/spec-evict-diskfile-cluster.md §11). It claims the last 5 free bytes
-; below FCH_CTX ($E9FB..$E9FF, between FWR_DIROFF+2 and the $EA00 channel-context
-; table). It is not an alias of live scratch: a FATPRIM shim is reachable from
-; inside do_save's DSV_PTR/DSV_END walk and field.asm's GP_* random-access loop
-; state, so aliasing onto either would let a primitive call clobber the caller's
-; live loop variables. RAM, so visible from main (page-1 resident shims) and the
-; sub-ROM page-1 tenant (sub/fatprim.asm).
-DISKOP_OP       equ     $FCAC   ; main -> tenant: DISKOP_SEL_* primitive selector (1)
-                                ; KANAST, a kana-keyboard cell idle on C-BIOS (an armed selector: not a register)
-; DISKOP_ERR is not disk-only: the FAT tenant clears it for every op, including the
+; DISKOP_ERR is not disk-only: OPEN clears it for every channel, including the
 ; device channels' (OPEN"CRT:" / "GRP:" / "CAS:"), and so do BLOAD and SAVE on tape.
-; DISKOP_OP selector values, one per marshalled FAT12 primitive, in basic/fat.asm's
-; original routine order. Never renumber (basic/fat.asm's shims and
-; sub/fatprim.asm's dispatch table key off these numerically). 0..14 and 18 are
-; retired: no shim in main and no sender anywhere; they only return.
-DISKOP_SEL_READ_SECTOR          equ 0
-DISKOP_SEL_WRITE_SECTOR         equ 1
-DISKOP_SEL_FAT_MOUNT            equ 2
-DISKOP_SEL_FAT_FIND             equ 3
-DISKOP_SEL_NAME_CMP             equ 4
-DISKOP_SEL_FAT_OPEN             equ 5
-DISKOP_SEL_FAT_READ_FAT_SECTOR  equ 6
-DISKOP_SEL_FAT_READ_FILE_SECTOR equ 7
-DISKOP_SEL_FAT_ALLOC_CLUSTER    equ 8
-DISKOP_SEL_FAT_WRITE_FAT_ENTRY  equ 9
-DISKOP_SEL_FAT_COUNT_FREE       equ 10
-DISKOP_SEL_FAT_FLUSH_DATA_SECTOR equ 11
-DISKOP_SEL_FAT_DIR_CREATE       equ 12
-DISKOP_SEL_FAT_DIR_UPDATE       equ 13
-DISKOP_SEL_FAT_DELETE           equ 14
-; 15 / 16 / 17 were DISKOP_SEL_RAND_OPEN / GET / PUT (the fat_rand_* random-record
-; engine); retired, rows are `jp fp_stash_ok`. The numbers are not reused: the
-; table is append-only.
-; DISKOP_SEL_FIA_WALKED: fat_io_append's "chain already walked" tail.
-DISKOP_SEL_FIA_WALKED           equ 18  ; RETIRED: no sender
-; DISKOP_SEL_FCH_RESTAGE: re-read into FSECTOR_BUF whatever the just-loaded channel
-; had staged there.
-DISKOP_SEL_FCH_RESTAGE          equ 19  ; RETIRED: no sender, row is `jp fp_stash_ok`
-DISKOP_SEL_FCH_DETACH           equ 20  ; RETIRED (it never had a sender): flush the
-                                        ; dirty partial sector in place before handing
-                                        ; the shared buffer to another channel
-; Channel context save/load. HL = the context block (fch_ctx_addr).
-DISKOP_SEL_FCH_SAVE             equ 21  ; RETIRED: nothing to save, row is `jp fp_stash_ok`
-DISKOP_SEL_FCH_LOAD             equ 22  ; RETIRED: no sender, row is `jp fp_stash_ok`
-; DISKOP_SEL_FAT_IO_CLOSE: a fatprim row number kept so the others do not move.
-; Never renumber.
-DISKOP_SEL_FCH_HDR              equ 23  ; stamp a channel's FCB header
-DISKOP_SEL_FAT_IO_CLOSE         equ 24  ; flush partial sector + dir update
-; DISKOP_OP selector values for the dirverb tenant (SUBROM_IDX_DIRVERB): a separate
-; value namespace on the same DISKOP_OP cell. fatprim (index 12) and dirverb
-; (index 13) are never in flight at once (one subrom_call reaches exactly one
-; tenant), so 0/1 here are dirverb-local and do not alias fatprim's
-; READ_SECTOR/WRITE_SECTOR.
-DISKOP_SEL_KILL                 equ 0   ; dirverb: KILL's fat_delete loop
-DISKOP_SEL_NAME_STAMP           equ 1   ; dirverb: NAME's read+overwrite+write
-; The directory LISTING (docs/spec-basic-lfiles.md §2/§3). These two are not only a
-; selector: the same cell picks the tenant's SINK (CHPUT vs LPTOUT, df_out) and its
-; LAYOUT (packed rows vs one entry per line, df_emit/df_end), so nothing may write
-; DISKOP_OP between the head's store and the tenant's return.
-DISKOP_SEL_FILES                equ 2   ; dirverb: FILES  -> screen, packed rows
-DISKOP_SEL_LFILES               equ 3   ; dirverb: LFILES -> printer, one per line
-DISKOP_SEL_DSKO                 equ 4   ; dirverb: DSKO$ -- (DSKBUF_PTR) -> sector FWR_DIRSEC
-DISKOP_SEL_DSKI                 equ 5   ; dirverb: DSKI$ -- sector FWR_DIRSEC -> (DSKBUF_PTR)
-DISKOP_SEL_COPYSTASH            equ 6   ; dirverb: COPY's first half -- DISK_FCB_NAME -> COPY_SRC
-DISKOP_SEL_COPY                 equ 7   ; dirverb: COPY's body -- COPY_SRC -> DISK_FCB_NAME, sector by sector
 
 ; --- Line-editor tenant ABI (SUBROM_IDX_LINEEDIT, docs/spec-eviction-g4-
-; space.md §4, carve #2): reuses the SAME DISKOP_OP/DISKOP_STATUS RAM cells,
-; ANOTHER separate value namespace (fatprim/dirverb/audio/lineedit are never
-; in flight at once -- one subrom_call reaches exactly one tenant), aliased
+; space.md §4, carve #2): shares the DISKOP_STATUS cell with the
+; other tenants (one subrom_call reaches exactly one tenant), aliased
 ; under line-editor-local names for readability at the call sites.
 ; LE_OP (the LE_OP_* selector) rides in register C: le_call_op / relink load it,
 ; the tenant's le_dispatch reads it.
@@ -1872,7 +1804,7 @@ LE_OP_RENUM_NEXT        equ 6   ; lineedit: resume the reference pass at RN_PTR
 ; LIST's split): the loop drives read_line/dispatch_line/CHPUT, all main page 1.
 LE_OP_AUTO              equ 7   ; lineedit: AUTO [<start>][,<inc>] -- PARSE ONLY
 ; DELETE's two range ends and its statement cursor ride the same three cells
-; store_line marshals: a second value namespace on them, like LE_OP on DISKOP_OP.
+; store_line marshals: a second use of the same cells.
 ; They do not overlap: every reader of SL_NUM / SL_SIZE / SL_TOK is on the
 ; LE_OP_STORE path (le_store itself, prog_find_del (SL_NUM) and open_gap
 ; (SL_SIZE)); delete_at reads only SL_SLOT + VARTAB; relink_body reads neither.
@@ -1911,9 +1843,6 @@ RN_LINE         equ     SL_SIZE         ; RENUM: the OLD number of the line it i
 ; and the head runs print_msg + list_num in between (list_num formats into NUMBUF
 ; via ln_div_entry; print_msg walks the message pool). The DELETE and LIST heads
 ; make no such call, because those verbs report nothing and re-enter nothing.
-; They are homed in the $EA30 window documented as free, not in the $E00x gap
-; below CURPTR: $E000 is the demo blob's "JONG" marker / POKE test target, and a
-; 2-byte cell at $E00F would run over ERRMARK at $E010.
 RN_PTR          equ     $F5E4           ; RENUM: the reference-pass cursor (2)
 RN_NEW          equ     $F6AB           ; RENUM: first new line number (2)
                                   ; the reference's AUTLIN (shared with AUTO's AU_NUM)
@@ -1946,9 +1875,8 @@ RL_AUTO         equ     $F732           ; read_line: 1 = AUTO's polling mode (1)
 ; LPTPOS is the reference's cell (C-BIOS's LPTOUT zeroes it on an abort, as the reference).
 
 ; --- Cassette name-match/skip tenant ABI (SUBROM_IDX_CASMATCH, docs/spec-
-; eviction-g5-space.md): reuses the SAME DISKOP_STATUS RAM cell, ANOTHER
-; separate value namespace (fatprim/dirverb/audio/lineedit/casmatch are never
-; in flight at once -- one subrom_call reaches exactly one tenant). No selector
+; eviction-g5-space.md): shares the DISKOP_STATUS cell with the
+; other tenants (one subrom_call reaches exactly one tenant). No selector
 ; cell: casmatch_tenant has exactly one entry point (cas_open_match).
 CM_STATUS       equ     DISKOP_STATUS   ; tenant -> main: 0 = matched (-> CF
                                         ; clear) / 1 = not found or tape error
@@ -1961,9 +1889,7 @@ CM_STATUS       equ     DISKOP_STATUS   ; tenant -> main: 0 = matched (-> CF
 ; every register and forces CF=0 on return, so both outputs ride through RAM.
 ; BN_PTR carries the source pointer to the tenant AND the advanced pointer back;
 ; BN_STAT carries the reject flag back (0 = ok / 1 = reject, `rra`'d to CF by the
-; resident shim). BN_STAT is the fatprim DISKOP_STATUS cell: the
-; FCB-name build runs entirely in the disk-verb PARSE phase, strictly before any
-; fat_io_* primitive, so that cell is dead here.
+; resident shim). BN_STAT is the shared DISKOP_STATUS cell.
 BN_PTR          equ     $FB36           ; SAVSP, idle: main <-> tenant: filename ptr (in) /
                                         ; advanced ptr = closing '"' (out) (2)
 BN_STAT         equ     DISKOP_STATUS   ; tenant -> main: 0 ok / 1 reject (-> CF) (1)
@@ -2054,8 +1980,7 @@ PLAY_DEF_NOTEL  equ     4
 PLAY_DEF_TEMPO  equ     120
 PLAY_DEF_VOLUME equ     8
 ; Marshalling: audio and disk are never in flight together (a PLAY does no disk
-; I/O, one subrom_call reaches one tenant), so audio reuses the DISKOP cells --
-; the same "separate namespace, same cell" as fatprim vs dirverb above.
+; I/O, one subrom_call reaches one tenant), so audio shares the DISKOP_STATUS cell.
 AUDIO_VMASK     equ     $FB35       ; $FB35 main->tenant: voices-present bitmask
                                 ; PRSCNT, the reference's PLAY parse status -- the same statement's job
 AUDIO_STATUS    equ     DISKOP_STATUS   ; $FCAE tenant->main: 0 ok / nonzero ERR code
@@ -2697,14 +2622,6 @@ SUBROM_IDX_FORMAT    equ 10     ; format_tenant (sub/format.asm): CALL FORMAT's 
 SUBROM_IDX_SCANSTMT  equ 11     ; scan_stmt_end tenant (sub/errtrap.asm): RESUME NEXT's statement advance; a
                                 ; pure leaf that walks tokenised program RAM text and calls nothing in main.
                                 ; Main-ROM stub: basic/interp.asm `ex_resume`'s res_next arm.
-SUBROM_IDX_FATPRIM   equ 12     ; fatprim_tenant (sub/fatprim.asm), selector-dispatched on DISKOP_OP, a pure
-                                ; RAM+BIOS(CALSLT) leaf. One live row, 23 (OPEN's FCB header stamp, via
-                                ; fatprim_bounce); the primitive rows are retired and no resident shims remain.
-SUBROM_IDX_DIRVERB   equ 13     ; dirverb_tenant (sub/dirverb.asm): the directory-verb I/O bodies,
-                                ; selector-dispatched (DISKOP_OP picks KILL's delete loop vs NAME's dir-entry
-                                ; stamp); calls the fatprim primitives (fat_delete / read_sector /
-                                ; fatprim_write_sector) sub-locally; a pure RAM+BIOS(CALSLT) leaf. Main-ROM
-                                ; heads: the `ELSE` branches of do_kill/do_name (basic/files.asm).
 SUBROM_IDX_PLAY_PARSE equ 14    ; play_parse_tenant (sub/playparse.asm): the PLAY MML parser, a pure RAM
                                 ; leaf: reads the per-voice (ptr,len) from the VCBs + AUDIO_VMASK, parses each
                                 ; MML string into its VOICxQ ring buffer, sets MUSICF last. Only ex_play

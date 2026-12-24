@@ -61,7 +61,7 @@ def _build_subrom():
     """Assemble sub/sub.asm once per process -> (full 32 KB bytes, symbols). The
     sub-ROM's file layout already matches its two-page CALSLT contract: page-0
     tenants (dispatch table, evicted tokeniser and its keyword table, ...) sit at
-    $0000-$3FFF, page-1 tenants (fp_sqrt, fatprim_tenant, lineedit_tenant, ...) at
+    $0000-$3FFF, page-1 tenants (fp_sqrt, play_parse_tenant, lineedit_tenant, ...) at
     $4000-$7FFF, where a real CALSLT maps them. Callers slice the piece they need
     (see _install_subrom_bridge)."""
     if "bytes" not in _SUB_CACHE:

@@ -130,7 +130,6 @@ def run():
         m.mem[TOKBUF:TOKBUF + 256] = b"\x00" * 256
         m.call("tokenise", hl=SRC, de=TOKBUF)
         m.raised = 0
-        m.poke(s["ERRMARK"], 0)
         m.poke_w(s["TEMPPT"], s["TEMPPOOL"])
         m.poke_w(STREND, ctllim)
         lo[0] = 0x10000

@@ -36,8 +36,8 @@ Three test groups:
 
  2. Functional (zerobas only) — all four CLEAR forms parse correctly and let
     the rest of the statement line execute.  Proven by chaining a POKE after
-    the CLEAR and reading the sentinel byte back.  ERRMARK ($E010, zerobas
-    error landmark) must stay 0x00 (no error fired).
+    the CLEAR and reading the sentinel byte back.  ERRFLG ($F414, the
+    last error's number) must stay 0x00 (no error fired).
 
  3. Divergence observation — CLEAR on the reference adjusts heap-related
     sysvars (MEMSIZ $F672, STKTOP $F674, FRETOP $F69B, TXTTAB pointer $F676 …)
@@ -138,7 +138,7 @@ def _sym(name):
     raise SystemExit(f"{name} is not in build/basic-reloc.sym -- build first")
 
 
-ERRMARK      = _sym("ERRMARK")
+ERRFLG       = 0xF414        # the published error number (ERR)
 
 # A free RAM sentinel location clear of all cart regions
 SENT         = 0xD000   # free RAM; used by POKE continuation tests
@@ -298,40 +298,39 @@ def main() -> int:
     # -----------------------------------------------------------------------
     print("\n--- Case 2: Functional — all CLEAR forms parse, line continues ---")
 
-    # ERRMARK ($E010) starts at whatever RAM value the C-BIOS left (typically
-    # 0xFF on a fresh boot).  zerobas only WRITES to ERRMARK on error, so to
-    # detect a clean run we must pre-zero it with a POKE before the CLEAR, then
+    # ERRFLG ($F414) holds the last error's number and only an error writes it, so
+    # to detect a clean run we pre-zero it with a POKE before the CLEAR, then
     # confirm it stayed 0x00.  The sentinel for continuation proof is a SEPARATE
     # POKE *after* the CLEAR on the same line — that only fires if CLEAR itself
     # parsed and executed without aborting the line.
 
     # 2a: CLEAR 200,&HD000 : POKE &HD000,&H5A
-    #     read SENT ($D000) == 5A (line continued); ERRMARK pre-zeroed, must stay 00
+    #     read SENT ($D000) == 5A (line continued); ERRFLG pre-zeroed, must stay 00
     v = run(ZB_MACHINE, None,
-            lines_for(f"POKE &H{ERRMARK:04X},0:CLEAR 200,&HD000:POKE &H{SENT:04X},&H5A"),
-            [(SENT, 1), (ERRMARK, 1), (HIMEM, 2)])
+            lines_for(f"POKE &H{ERRFLG:04X},0:CLEAR 200,&HD000:POKE &H{SENT:04X},&H5A"),
+            [(SENT, 1), (ERRFLG, 1), (HIMEM, 2)])
     check(ok, "CLEAR n,himem: line continues (POKE fires, SENT=5A)",
           get(v, SENT) == "5a",
           f"SENT={get(v, SENT)!r}")
-    check(ok, "CLEAR n,himem: no error (ERRMARK stays 00 after pre-zero)",
-          get(v, ERRMARK) == "00",
-          f"ERRMARK={get(v, ERRMARK)!r}")
+    check(ok, "CLEAR n,himem: no error (ERRFLG stays 00 after pre-zero)",
+          get(v, ERRFLG) == "00",
+          f"ERRFLG={get(v, ERRFLG)!r}")
     check(ok, "CLEAR n,himem: HIMEM stored correctly",
           le16(get(v, HIMEM)) == HIMEM_TARGET,
           f"HIMEM={get(v, HIMEM)!r}")
 
     # 2b: bare CLEAR : POKE &HD001,&H7B
-    #     line continues (SENT2=7B); ERRMARK pre-zeroed, must stay 00
+    #     line continues (SENT2=7B); ERRFLG pre-zeroed, must stay 00
     SENT2 = 0xD001
     v = run(ZB_MACHINE, None,
-            lines_for(f"POKE &H{ERRMARK:04X},0:CLEAR:POKE &H{SENT2:04X},&H7B"),
-            [(SENT2, 1), (ERRMARK, 1)])
+            lines_for(f"POKE &H{ERRFLG:04X},0:CLEAR:POKE &H{SENT2:04X},&H7B"),
+            [(SENT2, 1), (ERRFLG, 1)])
     check(ok, "bare CLEAR: line continues (POKE fires, SENT2=7B)",
           get(v, SENT2) == "7b",
           f"SENT2={get(v, SENT2)!r}")
-    check(ok, "bare CLEAR: no error (ERRMARK stays 00 after pre-zero)",
-          get(v, ERRMARK) == "00",
-          f"ERRMARK={get(v, ERRMARK)!r}")
+    check(ok, "bare CLEAR: no error (ERRFLG stays 00 after pre-zero)",
+          get(v, ERRFLG) == "00",
+          f"ERRFLG={get(v, ERRFLG)!r}")
 
     # 2c: CLEAR ,&HD000 -- string-space omitted. 🔴 REVERSED 2026-08-23 BY
     # D-CLRFIX. This group used to assert that the line CONTINUES, that no error
@@ -355,14 +354,14 @@ def main() -> int:
     # 2d: CLEAR 200 (himem omitted, string-space only)
     SENT4 = 0xD003
     v = run(ZB_MACHINE, None,
-            lines_for(f"POKE &H{ERRMARK:04X},0:CLEAR 200:POKE &H{SENT4:04X},&H11"),
-            [(SENT4, 1), (ERRMARK, 1)])
+            lines_for(f"POKE &H{ERRFLG:04X},0:CLEAR 200:POKE &H{SENT4:04X},&H11"),
+            [(SENT4, 1), (ERRFLG, 1)])
     check(ok, "CLEAR n (himem omitted): line continues (POKE fires, SENT4=11)",
           get(v, SENT4) == "11",
           f"SENT4={get(v, SENT4)!r}")
-    check(ok, "CLEAR n (himem omitted): no error (ERRMARK stays 00 after pre-zero)",
-          get(v, ERRMARK) == "00",
-          f"ERRMARK={get(v, ERRMARK)!r}")
+    check(ok, "CLEAR n (himem omitted): no error (ERRFLG stays 00 after pre-zero)",
+          get(v, ERRFLG) == "00",
+          f"ERRFLG={get(v, ERRFLG)!r}")
 
     # -----------------------------------------------------------------------
     # Case 3 — Divergence observation (informational, does not fail the run)

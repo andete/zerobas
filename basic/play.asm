@@ -15,8 +15,7 @@
 ; from the timer interrupt.
 ;
 ; Each voice's MML (ptr,len) goes into the MSX VCB fields VCXPTR/VCXLEN
-; (basic/sysvars.inc); AUDIO_VMASK (shared with DISKOP_OP; audio and disk are never
-; in flight together) carries the voices-present mask. DE runs along the three VCBs'
+; (basic/sysvars.inc); AUDIO_VMASK carries the voices-present mask. DE runs along the three VCBs'
 ; [len][ptr] slots (VCBA/VCBB/VCBC, VCB_STRIDE apart, all in page $FB): a slot has a
 ; descriptor's layout, so one 3-byte ldir fills it. AUDIO_VMASK takes 1/3/7 as voices
 ; fill in order; the 3-voice cap is E passing VCBC's slot.

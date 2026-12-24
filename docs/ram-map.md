@@ -33,7 +33,7 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **417** in the MSX standard work area at or above `$F380`.
+* **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **415** in the MSX standard work area at or above `$F380`.
 * **disk** — 108 declared addresses in this project's own workspace `$E000..$F37F` (103 with a machine-readable width), plus **82** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
@@ -586,8 +586,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$FCA6` | 1 B | `basic` | `GRPHED/GRP_HDR` | 1 = a CHR$(1) header is pending on the GRP: channel (the next byte draws |  |
 | `$FCA8` | 1 B | `basic` | `INSFLG` | published insert-mode flag: $FF on, 0 off (1 B) |  |
 | `$FCA9` |  | `basic` | `CSRSW` | cursor display: 0 = off, 1 = on |  |
-| `$FCAC` | 1 B | `basic` | `DISKOP_OP` | main -> tenant: DISKOP_SEL_* primitive selector (1) |  |
-| `$FCAD` | 1 B | `basic` | `ERRMARK` | error landmark marker byte (1 B) |  |
 | `$FCAE` | 1 B | `basic` | `AUDIO_STATUS/BN_STAT/CM_STATUS/DEFT_STATUS/DISKOP_STATUS/LE_STATUS` | $FCAE tenant->main: 0 ok / nonzero ERR code |  |
 | `$FCAF` |  | `basic` | `SCRMOD` | current screen mode (0..3) |  |
 | `$FCB2` | 1 B | `basic` | `GFX_B` | PAINT's border colour (the reference's BRDATR), range-checked against the mode's |  |

@@ -84,7 +84,7 @@ one of those two is wrong.
 | 2 | [`fat-delete-body.inc fat_delete`](../basic/fat-delete-body.inc) `KILL` | Cy=1 → error | refuses | ✅ correct |
 | 3 | [`basic/files.asm@4c2831f:1331`](../basic/files.asm) `NAME`'s old file | Cy=1 → error | refuses | ✅ correct |
 | 4 | [`cload.asm autoexec_run`](../basic/cload.asm) cassette-side find | Cy=1 → error | — | ✅ correct |
-| 5 | [`sub/fatprim.asm@25b0b1e:148`](../sub/fatprim.asm) tenant dispatch | marshals Cy back | — | ✅ transport, not policy |
+| 5 | `sub/fatprim.asm@25b0b1e:148` tenant dispatch | marshals Cy back | — | ✅ transport, not policy |
 | 6 | `basic/randio-body.inc@40c62a1:72` (deleted by c577b59c; now [`hk_dget`](../disk/kernel.asm)) `fat_rand_open` → `fro_create` | **creates** | `rand_new`: ref `dir` = **0**, i.e. the reference CREATES | ✅ **intentional** |
 | 7 | [`basic/fat.asm@b624c24:282`](../basic/fat.asm) `fat_io_append` | **creates** | `append_new`: ref `dir` = **absent** | 🔴 **the defect** |
 

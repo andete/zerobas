@@ -223,17 +223,48 @@ fo_stamp_devtype:
                 ld      a,(OO_DEVTYPE)
                 ld      (hl),a
                 ; fall through
-; fo_hdr_tail -- stamp the channel's FCB header (VARPTR(#n)'s +0 mode, +4 device,
-; +6 position) through the FAT tenant's row 23 (sub/fatprim.asm t_fch_hdr).
+; fo_hdr_tail -- write the header of the channel's FCB, which a program can PEEK through
+; VARPTR(#n), as the references write it at OPEN: +0 the mode (1 INPUT, 2 OUTPUT and
+; APPEND, 4 RANDOM), +4 the device ($FD CRT:, $FE LPT:, $FF CAS:, $FC GRP:, else the drive
+; as typed: 0 none, 1 A:, 2 B:), +6 the position: 0, except in a disk OUTPUT or APPEND
+; channel, where disk.rom has set it (an APPEND opens at the size). +1..+3, +5, +7 and +8
+; hold a pointer into the reference's disk work area, or leftovers: not written.
 ;   in: E = the channel, OO_DEVTYPE = its FCH_MODES value; the cursor stacked.
 fo_hdr_tail:
                 ld      a,e
                 ld      ix,p0_fch_ctx_addr
                 call    p0cb                ; HL = the channel's block
-                ld      a,DISKOP_SEL_FCH_HDR
-                ld      ix,p0_fatprim_op
-                call    p0cb
+                push    hl
+                ld      a,(OO_DEVTYPE)
+                add     a,a
+                ld      e,a
+                ld      d,0
+                ld      hl,fhd_tab-2        ; FCH_MODES 1.. -> row 0..
+                add     hl,de
+                ld      c,(hl)              ; the mode
+                inc     hl
+                ld      a,(hl)              ; the device, 0 = the drive
+                pop     hl
+                ld      (hl),c              ; +0
+                or      a
+                jr      nz,fhd_dev
+                ld      a,(DISK_FCB_DRV)
+fhd_dev:
+                ld      de,4
+                add     hl,de
+                ld      (hl),a              ; +4
+                inc     hl
+                inc     hl                  ; +6
+                ld      a,(OO_DEVTYPE)
+                cp      DOUT_MODE
+                jr      z,fhd_end           ; disk.rom's position stands
+                ld      (hl),0
+fhd_end:
+                xor     a
+                ld      (DISKOP_ERR),a      ; a new channel has no disk error pending
                 jp      fs_pop_exec
+; FCH_MODES 1 INPUT, 2 -, 3 DOUT, 4 RANDOM, 5 LPT, 6 CRT, 7 CAS OUT, 8 CAS IN, 9 GRP
+fhd_tab:        db      1,0, 2,0, 2,0, 4,0, 2,$FE, 2,$FD, 2,$FF, 1,$FF, 2,$FC
 ; --- OPEN "CAS:name" FOR INPUT|OUTPUT AS #n ---------------------------------------
 ; A cassette sequential channel (FCH_MODES = CAS_IN_MODE / CAS_OUT_MODE). The name
 ; is captured into CAS_WANT and honoured; APPEND and RANDOM are 56 on both

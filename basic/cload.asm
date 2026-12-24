@@ -367,8 +367,6 @@ dpl_dio:
 ; reader's out-of-memory tail (through p1cb). No Close.
 dpl_oom:
                 call    new_prog            ; leave a clean (empty) program
-                ld      a,$CC               ; out-of-memory landmark (as store_line)
-                ld      (ERRMARK),a
                 ld      hl,err_prog_mem
                 call    print_msg
                 scf                         ; CF set: a failed load, so RUN"file" does not run the empty program

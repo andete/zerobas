@@ -1784,8 +1784,7 @@ ev_f_base:
                 call    ev_logic            ; evaluate + discard the index argument
                 call    evsp_close
                 inc     ix
-                call    errmark_expr; BASE is descoped -> expression-error marker
-                jp      ret_de0     ; ...and a 0 result (no fabricated address)
+                jp      ret_de0             ; BASE is left out: a 0 result (no fabricated address)
     ENDIF
 
 ; --- mul16: HL = (HL * DE) low 16 bits -------------------------------------

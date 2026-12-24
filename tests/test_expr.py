@@ -9,7 +9,7 @@ Calling convention (from expr.asm header comment + call sites in poke.asm etc.):
   IN:  HL = cursor into the crunched token stream
   OUT: DE = 16-bit result, HL advanced past the expression
   CLOBBERS: A, BC
-  ERROR: ERRMARK ($E010) set to $DD on div-by-zero / expression error.
+  ERROR: raised at once; the harness keeps the ERR number in m.raised.
 
 Strategy: for pure-math, relational, and logical cases we feed `tokenise` the
 ASCII expression, then call `eval` on the resulting token buffer — exactly as
@@ -21,8 +21,7 @@ Expected values are justified by:
   - MSX-BASIC language contract: TRUE = -1 (0xFFFF), FALSE = 0
     (MSX2 Technical Handbook §2, integer expressions and comparisons)
   - bitwise NOT on 16-bit words: NOT 0 = 0xFFFF (ones-complement)
-  - zerobas documented div-by-zero contract: result = 0, ERRMARK = 0xDD
-    (expr.asm, div_zero label and surrounding comment)
+  - division by zero: ERR 11
   - RDVRM BIOS contract: read VRAM address in HL -> result in A
     (MSX2 Technical Handbook BIOS call list / MSX Assembly Page)
   - Z80 IN instruction contract: reads the port in BC -> result in A
@@ -42,7 +41,6 @@ ROM = tp("zb_eval.rom")
 SYM = tp("zb_eval.sym")
 SRC = 0xC000          # ASCII expression source (free RAM, above ROM)
 TOKBUF = 0xC100       # token output buffer for tokenise
-ERRMARK_ADDR = 0xE010 # ERRMARK sysvar (from sysvars.inc)
 
 
 def build():
@@ -58,20 +56,19 @@ def tokenise_expr(m, text):
 
 
 def eval_expr(m, text):
-    """Tokenise an ASCII expression and evaluate it; return (de_result, errmark)."""
-    # Clear ERRMARK before each call so each test is independent.
-    m.mem[ERRMARK_ADDR] = 0x00
+    """Tokenise an ASCII expression and evaluate it; return (de_result, ERR number)."""
+    m.raised = 0
     tok = tokenise_expr(m, text)
     cpu = m.call("eval", hl=tok)
-    return cpu.de, m.mem[ERRMARK_ADDR]
+    return cpu.de, m.raised
 
 
 def eval_tokens(m, token_bytes):
-    """Evaluate a pre-built token stream (list of bytes); return (de_result, errmark)."""
-    m.mem[ERRMARK_ADDR] = 0x00
+    """Evaluate a pre-built token stream (list of bytes); return (de_result, ERR number)."""
+    m.raised = 0
     m.poke(TOKBUF, bytes(token_bytes) + b"\x00")
     cpu = m.call("eval", hl=TOKBUF)
-    return cpu.de, m.mem[ERRMARK_ADDR]
+    return cpu.de, m.raised
 
 
 def run():
@@ -103,11 +100,9 @@ def run():
     VPEEK  = s["VPEEK_TOKEN"]     # $98
     INP    = s["INP_TOKEN"]       # $90
     FFPFX  = s["PEEK_PREFIX"]     # $FF (function-token prefix)
-    ERRMARK_VAL = 0xDD            # zerobas error marker (ev_f_err); the div-by-zero
-                                  # path uses ERR instead -- see Group 6
     TRUE16 = 0xFFFF               # MSX-BASIC truth value = -1 unsigned 16-bit
 
-    cases = []  # (description, got, want, errmark_got, errmark_want)
+    cases = []  # (description, got, want, err_got, err_want)
 
     # -------------------------------------------------------------------------
     # Group 1: Arithmetic & precedence
@@ -264,11 +259,8 @@ def run():
     # -------------------------------------------------------------------------
     fails = 0
     for desc, got, want, em_got, em_want in cases:
-        # For ERRMARK sub-rows (em_want=0 means "don't check em separately")
-        # we already folded em into the 'got' / 'want' columns where needed.
         val_ok = (got == want)
-        # For div-by-zero rows, also check ERRMARK:
-        em_ok = (em_got == em_want) if em_want != 0 else True
+        em_ok = (em_got == em_want)
         ok = val_ok and em_ok
         fails += not ok
         tag = "PASS" if ok else "FAIL"
@@ -276,7 +268,7 @@ def run():
         if not val_ok:
             extra = f"  want {want:#06x} got {got:#06x}"
         if not em_ok:
-            extra += f"  ERRMARK want {em_want:#04x} got {em_got:#04x}"
+            extra += f"  ERR want {em_want} got {em_got}"
         print(f"{tag}  {desc!r}{extra}")
 
     print()

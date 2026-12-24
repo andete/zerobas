@@ -70,7 +70,6 @@ def run():
     # functions have somewhere to allocate their result bodies.
     m.call("heap_reset")
     STRPTR = s["STRPTR"]
-    ERRMARK = s["ERRMARK"]
     STRMAX = s["STRMAX"]     # 255 in zerobas's build (slice-4a widened 64->255)
     TEMPBASE = s["TEMPBASE"]
     TEMPPOOL = s["TEMPPOOL"]    # empty pool: TEMPPT = TEMPPOOL (grows UP)
@@ -125,7 +124,7 @@ def run():
         m.call("tokenise", hl=SRC, de=TOKBUF)
 
     def clear_markers():
-        m.poke(ERRMARK, 0)
+        m.raised = 0
 
     def num_expr(text):
         """Evaluate a NUMERIC expression -> DE (unsigned 16)."""
@@ -282,7 +281,7 @@ def run():
     ck_num('INSTR(4,"AAAA","AA")  no room left', num_expr('INSTR(4,"AAAA","AA")'), 0)
 
     # D-MISS-2: INSTR's start position is no longer checked by two hand-rolled
-    # tests that caught p<1 only (deferred ev_f_ifc, ERRMARK=$DD, DE=0). It goes
+    # tests that caught p<1 only (deferred ev_f_ifc, DE=0). It goes
     # through eval_pos_arg, which enforces the FULL reference rule -- 1..255 ->
     # ERR 5, past int16 -> ERR 6 -- because the old tests had no upper bound and
     # no int16 stage: INSTR(256,a$,b$) returned a silent 0 where the reference

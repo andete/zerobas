@@ -64,9 +64,8 @@ part. Each corresponds to a confidently wrong row the sweep produced.
       restores the blindness.
 
   (6) A name is not a route: sub/ code may not seed the main build. A name
-      referenced in sub/ code usually resolves sub-locally (sub/fatprim.asm's
-      `call fat_read_fat_sector` reaches basic/fat-prim-body.inc's own copy;
-      sub/format.asm defines its own write_sector), so seeding the main label of
+      referenced in sub/ code usually resolves sub-locally (a shared body included
+      in both ROMs has a copy in each), so seeding the main label of
       that name keeps dead main spans alive. The shape that creates these is an
       eviction: moving a caller into the sub-ROM leaves its main-side shim
       standing, and the moved body's own `call` reads as the reason to keep it.
@@ -242,8 +241,7 @@ class Spans:
     # does not evaluate conditions, so the span falls through if ANY of those
     # paths does. Read as an instruction, `endif` always fell through: a span
     # whose last include is a body wrapped in `IF SUB_BUILD ... ENDIF` kept the
-    # next label live in a build where the body is absent
-    # (`fatprim_bounce`, then the callerless `fat_io_append` below it).
+    # next label live in a build where the body is absent.
     # An include is expanded in place first, so the `IF` it opens is seen
     # together with the lines before it. An `IF` that opens in an earlier span
     # cannot be seen from here; that tail keeps its edge, the safe direction.

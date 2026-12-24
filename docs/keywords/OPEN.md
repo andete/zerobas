@@ -305,8 +305,7 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
 - `fs_open` in [sub/filestmt.asm](../../sub/filestmt.asm), in the
   sub-ROM's page 0 since 2026-11-04 (the second sub-ROM's from 2026-10-21; main's `ex_open` hands it over): the name,
   the device, the mode, the `AS` clause (`fo_parse_as_chan`) and the header
-  (`fo_hdr_tail`, which calls `t_fch_hdr` in
-  [sub/fatprim.asm](../../sub/fatprim.asm)). `MAXFILES` (`fs_maxfiles`) is in
+  (`fo_hdr_tail`). `MAXFILES` (`fs_maxfiles`) is in
   the same file. It calls back into main for what other verbs share:
   `fname_expr`, `dev_cmp`, `oo_parse_reclen` (`LEN=`), the channel checks
   (`fch_check`, `fch_check_nz`) in [basic/files.asm](../../basic/files.asm),

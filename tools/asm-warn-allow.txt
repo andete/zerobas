@@ -113,7 +113,6 @@ main basic/edscreen.asm unused rl_vpoke
 main basic/expr.asm unused basicint_4ef8
 main basic/expr.asm unused ev_ff_pos
 main basic/expr.asm unused frmevl_ent
-main basic/fat.asm unused fatprim_op
 main basic/field.asm unused basicint_73e5
 main basic/field.asm unused binl_run
 main basic/field.asm unused basicint_taprd
@@ -214,7 +213,6 @@ sub deftype.asm unused edt_list
 sub equates.inc 3pass -
 sub errmsg.asm unused em_offer
 sub errmsg.asm unused em_scan0
-sub fatprim.asm unused t_fch_hdr
 sub fcbname.asm unused fcbn_store
 sub graphics.asm unused g8_reprogram
 sub graphics.asm unused gcep_plot

@@ -79,7 +79,7 @@ G4 tightly at +530 — riskier, relies on the full DRY; **not recommended**.)
   after `dirverb`. Add to Makefile `SUB_PARTS` (the [[makefile-subparts-stale-tenant]]
   trap) + `DEPS`.
 - **ABI (cheapest, survey-endorsed):** extend fatprim's existing selector `fp_table`
-  ([sub/fatprim.asm@d3885b3:79](../sub/fatprim.asm)) with three new rows
+  (`sub/fatprim.asm@d3885b3:79`) with three new rows
   (`DISKOP_SEL_RAND_OPEN`/`_GET`/`_PUT` = 15/16/17) → `t_fat_rand_open`/`get`/`put`
   wrappers that `call` the moved bodies and stash `{HL,A,STATUS}` via the existing
   `fp_stash_ok`/`fp_stash_err` tails. Reuses `SUBROM_IDX_FATPRIM` (no new index), the

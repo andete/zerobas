@@ -18,7 +18,7 @@
 ;           graphics, readdata, keystr, filestmt, plus the
 ;           sub-local keyword table the detokeniser reads;
 ;   page 1: the math functions (mathwrap and the fp_* files), deftype, lofu32,
-;           errtrap, fatprim, playparse, lineedit, casmatch, title, fcbname,
+;           errtrap, playparse, lineedit, casmatch, title, fcbname,
 ;           circleparse, bload, save, errmsg, lineno, punum, readline, cursor,
 ;           grpprt, edctrl, frelive, loadsave, tapeprog, scrstmt, pgmedit, beep, paintbios.
 ; Besides the tenants this file holds the page-0 interrupt entry (sub_isr), the
@@ -390,7 +390,9 @@ sub_p1_table:
                 jp      deftype_tenant          ; 10 (SUBROM_IDX_DEFTYPE) DEFINT / DEFSNG / DEFDBL / DEFSTR (sub/deftype.asm)
                 jp      scan_stmt_end           ; 11 (SUBROM_IDX_SCANSTMT) RESUME NEXT's quote-aware statement advance; a pure leaf
                                                 ;   that walks only tokenised program RAM text
-                jp      fatprim_tenant          ; 12 (SUBROM_IDX_FATPRIM) only OPEN's FCB header stamp (row 23 of the op selector) is still live
+                ret                             ; 12: retired (was OPEN's FCB header, now in sub/filestmt.asm)
+                nop
+                nop
                 ret                             ; 13: retired (was lofu32_tenant: the disk ROM's H.LOF / H.LOC
                 nop                             ;   answer in DAC now). The row keeps its 3 B so 14.. stay put.
                 nop
@@ -499,11 +501,6 @@ sub_p1_ping:
 ; pure leaf (no resident-ABI import); arguments and result go through RAM
 ; (SSE_IN/SSE_OUT/SSE_EOL).
                 include "errtrap.asm"
-
-; FAT12 primitive/sector layer (index 12, sub/fatprim.asm; docs/spec-evict-diskfile-cluster.md
-; §11): a pure RAM+BIOS
-; (CALSLT) leaf, no resident-ABI import.
-                include "fatprim.asm"
 
 ; play_parse_tenant (docs/spec-basic-audio-play-slice2a.md). A pure RAM leaf: reads
 ; the marshalled per-voice MML (ptr,len) from the VCBs + AUDIO_VMASK, parses each

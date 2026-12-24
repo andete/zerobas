@@ -193,7 +193,6 @@ REQUIRED_SUB2_P0CB: list[str] = [
     "p0_fch_ctx_addr=fch_ctx_addr",
     "p0_fch_do_close_ch=fch_do_close_ch",
     "p0_fch_close_all=fch_close_all",
-    "p0_fatprim_op=fatprim_op",
     "p0_cas_capture_cut=cas_capture_cut",
     "p0_cas_open_match=cas_open_match",
     "p0_cas_bufp_set=cas_bufp_set",

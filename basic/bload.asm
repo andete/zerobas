@@ -102,14 +102,12 @@ build_83_name:
                 rra                         ; BN_STAT bit0 -> CF (1 = reject)
                 ret
 
-; --- error path: stop the tape, drop a marker, report, return to the prompt -
+; --- error path: stop the tape, report, return to the prompt -
 ; Reached when a cassette BIOS call fails (CF set), the file is not binary, or
 ; the arguments do not parse. Under bare C-BIOS this fires immediately: its
-; TAPION/TAPIN are stubs that always set CF (observable as $EE at ERRMARK).
+; TAPION/TAPIN are stubs that always set CF.
 load_error:
                 call    TAPIOF
-                ld      a,$EE
-                ld      (ERRMARK),a
                 ld      hl,err_io
                 jp      print_msg
 err_io:

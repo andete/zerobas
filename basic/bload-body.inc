@@ -11,7 +11,7 @@
 ;
 ; Every name it calls resolves on the tenant's side:
 ;   bl_upcase — a sub-local copy in sub/bload.asm.
-;   bl_load_error — sub-local in the tenant: TAPIOF + ERRMARK, sets BL_STAT and
+;   bl_load_error — sub-local in the tenant: TAPIOF, sets BL_STAT and
 ;     rets; the resident stub does the reporting once on the way out.
 ;   bl_tape_dio — 19 for a failed tape search / read.
 ;   The ,R exec jump is main's (basic/bload.asm load_handoff): it CALLs into the

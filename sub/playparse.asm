@@ -4,7 +4,7 @@
 ; zerobas-sub — playparse.asm  (the PLAY MML parser tenant)
 ; ===========================================================================
 ; play_parse_tenant — SUBROM_IDX_PLAY_PARSE (page 1), the PLAY parser run from the
-; sub-ROM (docs/spec-basic-audio-play-slice2a.md). A pure RAM leaf like fatprim/dirverb:
+; sub-ROM (docs/spec-basic-audio-play-slice2a.md). A pure RAM leaf:
 ; the resident ex_play stub (basic/play.asm) evaluates the up-to-three MML string
 ; arguments and marshals each present voice's (body ptr, length) into that voice's VCB
 ; (VCXPTR/VCXLEN) plus a voices-present bitmask in AUDIO_VMASK. This tenant parses each

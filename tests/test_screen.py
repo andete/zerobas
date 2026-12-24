@@ -130,7 +130,7 @@ def run():
     # old row passed because a no-op returns cleanly; the new contract goes
     # `jp z,loc_missing` -> `jp raise_error`, whose `ld sp,(SAVSTK)` funnel the
     # host harness cannot follow (SAVSTK is 0 in zeroed RAM -> the CPU runs
-    # away). So sample AT the funnel, exactly as test_poke.py's ERRMARK row does
+    # away). So sample AT the funnel, exactly as test_poke.py's missing-comma row does
     # -- no except-guard, so a genuine runaway stays LOUD.
     log = m.record("CHGMOD", regs=("a",))
     raised = []
