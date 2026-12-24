@@ -190,7 +190,7 @@ def staging(bundled: str, gen: str, region: str) -> tuple[str, str, int]:
 
 def msx2_basic(xml: str, disk: bool) -> str:
     """the MSX2 EU staging machine -> the one with zerobas's BASIC"""
-    for rom, new in (("cbios_main_msx2_eu.rom", "main.rom"), ("cbios_logo_msx2.rom", "logo.rom")):
+    for rom, new in (("cbios_main_msx2_eu.rom", "main.rom"), ("cbios_logo_msx2.rom", "logo.rom"), ("cbios_sub_msx2.rom", "cbios-sub.rom")):
         old = os.path.join(CBIOS_BIN, rom)
         if xml.count(old) != 1:
             raise SystemExit(f"install_machines: {xml.count(old)} x {rom} in the MSX2 EU staging machine, want 1")
@@ -407,7 +407,7 @@ def main() -> int:
         out = {k: v for k, v in out.items() if k in only}
 
     need = [p for p in (MAIN_ROM, LOGO_ROM, sub_rom, DISK_ROM, KANJI_ROM) if not os.path.isfile(p)]
-    need += [p for f in ("main.rom", "logo.rom", "sub.rom") if not os.path.isfile(p := os.path.join(MSX2_BIN, f))]
+    need += [p for f in ("main.rom", "logo.rom", "cbios-sub.rom", "sub.rom") if not os.path.isfile(p := os.path.join(MSX2_BIN, f))]
     need += [os.path.join(CBIOS_BIN, f) for f in CBIOS_ROMS if not os.path.isfile(os.path.join(CBIOS_BIN, f))]
     if need and not a.dry_run:
         sys.exit("install_machines: not built (make machines builds them): " + ", ".join(need))

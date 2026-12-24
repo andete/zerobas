@@ -59,12 +59,14 @@
 ; Evidence: tests/test_stmt_dispatch.py.
 scr_tenant:                                 ; index 33: C = the token (main's ex_scr)
                 ld      a,c                 ; A = C
+    IF NOT DEFINED MSX2_BASIC            ; from MSX2 on: cbios/src/basic_sub.asm
                 cp      SCREEN_TOKEN
                 jp      z,scr_screen
                 cp      COLOR_TOKEN
                 jp      z,scr_color
                 cp      WIDTH_TOKEN
                 jp      z,scr_width
+    ENDIF
                 cp      KEY_TOKEN
                 jp      nz,pe_tenant        ; any other token is DELETE / AUTO / RENUM
                                             ; (sub/pgmedit.asm)
@@ -154,6 +156,7 @@ scr_skip_comma:
                 cp      ','
                 ret
 
+    IF NOT DEFINED MSX2_BASIC
 ; ===========================================================================
 ; SCREEN <mode>[,<sprite>][,<click>][,<baud>][,<printer>]   (main's ex_screen)
 ; ===========================================================================
@@ -411,3 +414,4 @@ scw_bound:
                 ld      ix,p0_key_repaint
                 call    p1cb                ; the re-init cleared row 23
                 jp      ls_pop_exec         ; main's `jp pop_exec`
+    ENDIF   ; the MSX1's SCREEN, COLOR and WIDTH

@@ -1356,13 +1356,34 @@ ex_ls:                                      ; do_run's name arm: C = RUN_TOKEN
 ex_delete:
 ex_auto:
 ex_renum:
+    IF NOT DEFINED MSX2_BASIC
 ex_screen:
 ex_color:
 ex_width:
+    ENDIF
 ex_key:
                 ld      c,a                 ; C = the statement token
                 call    scr_call            ; the SCRSTMT tenant (+ CLMLST, basic/catalias.asm)
                 jr      exs_tail            ; the same continuation
+    IF DEFINED MSX2_BASIC
+; From MSX2 on these are the BIOS's sub-ROM's, at its published entries (cbios/src/basic_sub.asm).
+ex_screen:
+                rst     $10
+                ld      ix,$0159
+                jr      exc_sub
+ex_color:
+                rst     $10
+                ld      ix,$0155
+exc_sub:                                    ; HL = the text, A and F as CHRGTR left them; HL back at the end
+                call    $015F               ; EXTROM
+                jp      exec_stmt
+ex_width:
+                inc     hl
+                call    req_operand
+                call    eval_byte_checked   ; A = E = the width
+                ld      ix,$015D
+                jr      exc_sub
+    ENDIF
 ex_open:
 ex_close:
 ex_merge:

@@ -2804,6 +2804,11 @@ basicrom-acceptance: machines
 filecells-acceptance: machines
 	python3 -u evidence/filecells_probe.py --check $(MACHINE_DISK)
 
+# --- scrstmt2-acceptance: COLOR, SCREEN and WIDTH of the MSX2 test machine, whose BASIC has them in C-BIOS's sub-ROM: the error, the
+# work area, the VDP's registers and the palette after 227 lines, as the NMS 8250, FS-A1WSX and FS-A1GT answer -------
+scrstmt2-acceptance: machines
+	python3 -u evidence/scrstmt2_probe.py --check zerobas_MSX2_EU
+
 # --- frames-acceptance: SAVSTK is the newest FOR or GOSUB frame, and the frames are the references': their token, the
 # trap's entry, the line and the place in the text, a zero word at the end -------
 frames-acceptance: machines

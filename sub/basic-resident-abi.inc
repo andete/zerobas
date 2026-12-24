@@ -47,7 +47,7 @@ p0_bp_ret equ 069A8H   ; main's bp_ret
 p0_skip_spaces equ 04263H   ; main's skip_spaces
 p0_exec_stmt equ 04177H   ; main's exec_stmt
 p0_gb_illegal equ 04488H   ; main's gb_illegal
-p0_eval_addr equ 064F3H   ; main's eval_addr
+p0_eval_addr equ 064F6H   ; main's eval_addr
 p0_skip_comma equ 0413DH   ; main's skip_comma
 p0_ex_key_stmt equ 07102H   ; main's ex_key_stmt
 p0_stmt_error equ 0427AH   ; main's stmt_error

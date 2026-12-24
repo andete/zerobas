@@ -10,5 +10,8 @@
       ✅ **STEP 1, THE MSX2 MACHINE 2026-12-24**: `zerobas_MSX2_EU` and `zerobas_MSX2_EU_DISK` run this BASIC on C-BIOS's MSX2 BIOS (not shipped);
         our own sub-ROM sits in slot 3-3, the disk ROM is the same file on every generation. 986 of 995 keyword rows equal the VG-8020; two differ
         as a real MSX2 does, 5 cannot be judged there, 2 are a fault in the row's own program (they fail the same way on MSX1).
-      ➡️ Next: step 2 of docs/basic-placement.md, the statements in the sub-ROM. MSX2+ and turbo R follow the MSX2 machine: on the MSX2+ slot 3 is
+      ✅ **STEP 2, `COLOR`, `SCREEN`, `WIDTH` 2026-12-24**: in C-BIOS's sub-ROM at the published entries on the MSX2 machine, with `SCREEN` 4 to 8,
+        interlace, 80 columns and the palette. 227 lines as three real MSX2 and up answer (evidence/scrstmt2_probe.py and .out, `scrstmt2-acceptance`).
+        `CLMLST` after a `WIDTH` below 14 is now the reference's on MSX1 too.
+      ➡️ Next in step 2: `VDP()`, `BASE()`, `VPOKE`, `VPEEK` the same way, then `SET`, `GET DATE` / `GET TIME`, `COPY` and drawing in `SCREEN` 5 to 8. MSX2+ and turbo R follow the MSX2 machine: on the MSX2+ slot 3 is
         full, and the turbo R's BIOS is about 700 bytes longer before BASIC and keeps `slot0_page1` in page 1.

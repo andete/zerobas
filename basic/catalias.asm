@@ -55,9 +55,8 @@ brk_release:
 ; black box):
 ;   CLIKSW ($F3DB) = 1 at power-on -- the key click switch (`SCREEN ,,n` moves it after);
 ;   CLMLST ($F3B2) = 14 at power-on, and recomputed by SCREEN / WIDTH from LINLEN:
-;     WIDTH 40 / 37 / 32 -> 14, WIDTH 20 -> 0 (LINLEN - LINLEN MOD 14 - 14, floored at 0).
+;     LINLEN - LINLEN MOD 14 - 14: WIDTH 40 / 37 / 32 -> 14, WIDTH 20 -> 0, WIDTH 13 -> 242.
 ;   INITXT does not recompute it (a POKEd 99 survives on both references): BASIC does.
-; For MSX1 widths (1..40) that is 14 from 28 up, else 0.
 ; boot_wa: called from interp.asm's cold start, before the cartridge scan (a cartridge's
 ; INIT already sees these values there, as LINL40 37). Clobbers AF, BC, DE, HL.
 ; Evidence: evidence/clmlst_probe1.out.
@@ -78,14 +77,20 @@ boot_wa:
                 ld      (LINL40),a
                 ld      a,1
                 ld      (CLIKSW),a
-; set_clmlst: CLMLST := 14 if LINLEN >= 28, else 0. Clobbers A, F.
+; set_clmlst: CLMLST := 14 less than the last multiple of 14 in LINLEN; -14 below 14 columns. Clobbers A, B, F.
+; Evidence: evidence/scrstmt2_probe.out; the VG-8020 too.
+    IF NOT DEFINED MSX2_BASIC
 set_clmlst:
                 ld      a,(LINLEN)
-                cp      28
-                sbc     a,a                 ; $FF below 28, 0 from 28
+                ld      b,a
+scl_zone:
+                sub     14
+                jr      nc,scl_zone
                 cpl
-                and     14
+                add     a,b
+                sub     27
                 ld      (CLMLST),a
+    ENDIF                                   ; (the MSX2's sub-ROM sets it)
                 ret
 bw_cas:         db      $53, $5C, $26, $2D, $0F         ; CS120: LOW, HIGH, HEADER
                 db      $25, $2D, $0E, $16, $1F         ; CS240
@@ -96,6 +101,10 @@ bw_cas:         db      $53, $5C, $26, $2D, $0F         ; CS120: LOW, HIGH, HEAD
 scr_call:
                 push    bc
                 ld      ix,SUBROM_ENTRY_BASE_P1+3*SUBROM_IDX_SCRSTMT
+    IF DEFINED MSX2_BASIC
+                pop     bc
+                jp      subrom_call
+    ELSE
                 call    subrom_call         ; HL / C in; DE / HL out
                 pop     bc
                 push    af
@@ -109,4 +118,5 @@ scc_clm:
 scc_out:
                 pop     af
                 ret
+    ENDIF
 

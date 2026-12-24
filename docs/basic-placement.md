@@ -92,6 +92,32 @@ Joost, 2026-12-24: the places before the shrinking.
    typing and listing.
 4. Our own sub-ROM goes when it is empty.
 
+## Step 2: how main and sub-ROM meet
+
+Measured on the NMS 8250, FS-A1WSX and FS-A1GT, 33 statements each ([probe](../evidence/subentry_probe.py), [results](../evidence/subentry_probe.out)):
+
+- Main enters a statement at its published entry with `HL` as `CHRGTR` left it: on the first character behind the statement's word. It comes back with `HL` at the
+  statement's end. When a number follows, `CHRGTR` has read it already and `HL` is its fixed ROM address `$46E6`.
+- The functions `VDP()` and `BASE()` are entered with `HL` on the function's own word. `VPEEK` has its argument in `DAC` and no text pointer.
+  All three leave the result in `DAC` and `VALTYP`.
+- `WIDTH` is the exception: main has worked out the argument, and the sub-ROM gets it in `A`.
+- The sub-ROM works out arguments by calling main's own routines: `IX` is `$521C` (a byte) after `COLOR`, `SCREEN`, `VDP` and `VPOKE`, `$520F` (an integer) after
+  `BASE`. A refused value goes to main's `$475A`, so the error is raised in main, with main in page 0.
+
+So the sub-ROM needs no address of ours that is not already at its MS-BASIC place: `$4666`, `$475A`, `$4C64`, `$521C` and `$542F` are pinned in our BASIC, `$520F` is
+not yet. One sub-ROM then works with our BASIC whatever its build, and nothing in it has to be generated from BASIC's labels.
+
+Done so far, in `cbios/src/basic_sub.asm`, assembled only into a build with BASIC:
+
+| Statements | Entries | Bytes in the sub-ROM | Judged by |
+|---|---|---|---|
+| `COLOR`, `SCREEN`, `WIDTH` with everything MSX2 BASIC adds to them | `$0155`, `$0159`, `$015D` | about 540 | `scrstmt2-acceptance`: 227 lines as the NMS 8250, FS-A1WSX and FS-A1GT answer |
+
+`SCREEN 9` to `12` belong to the MSX2+ and wait for its machine. The MSX1 build keeps its own three statements and has none of this.
+
+Joost, 2026-12-24: C-BIOS built without BASIC has to stay **functionally** the same, not byte for byte. Its code may move and be shared with the
+statements; the published entries keep their addresses, and `msx2stage-acceptance` and the BIOS suites say whether it still does the same.
+
 ## Open
 
 - The aim on MSX1 is 32 KB. Whether a part that cannot reach its target may stay in a second ROM is decided when one gets stuck.

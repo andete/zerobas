@@ -95,7 +95,8 @@ def build_main(out_dir=None):
 
 
 def build_msx2():
-    """The MSX2 test machine's ROMs: build/msx2/main.rom, logo.rom and sub.rom. BASIC's own sub-ROM calls BASIC by
+    """The MSX2 test machine's ROMs: build/msx2/main.rom, logo.rom, cbios-sub.rom (C-BIOS's sub-ROM
+    with BASIC's statements for it) and sub.rom. BASIC's own sub-ROM calls BASIC by
     address, so each generation has one. The disk ROM does not: the build stops if its import would differ."""
     out = os.path.join("build", "msx2")
     os.makedirs(os.path.join(REPO, out), exist_ok=True)
@@ -103,6 +104,7 @@ def build_msx2():
     run(["make", "-s", "-C", CBIOS, os.path.join("derived", "asm", "version.asm")])
     assemble(os.path.join("cbios", "src", "main_msx2_eu_basic.asm"), os.path.join(out, "main.rom"), sym)
     assemble(os.path.join("cbios", "src", "logo_msx2_basic.asm"), os.path.join(out, "logo.rom"), os.path.join(out, "logo.sym"))
+    assemble(os.path.join("cbios", "src", "sub_msx2_basic.asm"), os.path.join(out, "cbios-sub.rom"), os.path.join(out, "cbios-sub.sym"))
     if gen_resident_abi.generate(os.path.join(REPO, sym), "disk/basic-resident-abi.inc", write=False) != open(
             os.path.join(REPO, "disk", "basic-resident-abi.inc")).read():
         sys.exit("build_main: the disk ROM's import differs on the MSX2; it must be one disk ROM for every generation")

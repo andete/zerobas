@@ -365,8 +365,23 @@ MODEL_MSX:      equ     MODEL_SUBROM
 
 ; $0151 PUTSPRT (BASIC)
 ; $0155 COLOR   (BASIC)
+        IF DEFINED MERGED_BASIC
+                ds      $0155 - $,$C9
+                ei
+                jp      bas_color
+        ENDIF
 ; $0159 SCREEN  (BASIC)
+        IF DEFINED MERGED_BASIC
+                ds      $0159 - $,$C9
+                ei
+                jp      bas_screen
+        ENDIF
 ; $015D WIDTHS  (BASIC)
+        IF DEFINED MERGED_BASIC
+                ds      $015D - $,$C9
+                ei
+                jp      bas_width
+        ENDIF
 ; $0161 VDP     (BASIC)
 ; $0165 VDPF    (BASIC)
 ; $0169 BASE    (BASIC)
@@ -2890,13 +2905,7 @@ sdfscr_colour:
                 ld      c,$24
                 call    redclk_byte
                 ld      b,a             ; B = the width
-sdfscr_clmlst:
-                sub     14              ; CLMLST: 14 less than the last multiple
-                jr      nc,sdfscr_clmlst ; of 14 in the width
-                cpl
-                add     a,b
-                sub     27
-                ld      (CLMLST),a
+                call    set_clmlst
                 ld      c,$23           ; bit 1: interlace, 0: SCREEN 1
                 call    redclk
                 ld      hl,RG8SAV + 9 - 8
@@ -3945,6 +3954,22 @@ rtc_select:
                 and     15
                 out     (RTC_ADDR),a
                 ret
+
+; CLMLST: 14 less than the last multiple of 14 in the width
+; Input    : A = B - the width
+; Registers: AF
+set_clmlst:
+                sub     14
+                jr      nc,set_clmlst
+                cpl
+                add     a,b
+                sub     27
+                ld      (CLMLST),a
+                ret
+
+        IF DEFINED MERGED_BASIC
+                include "basic_sub.asm"
+        ENDIF
 
 ; Empty space until end of page.
                 ds      $4000 - $
