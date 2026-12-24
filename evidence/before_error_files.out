@@ -1,0 +1,385 @@
+# command: python3 evidence/before_error_files.py Philips_VG_8020 zerobas_MSX1_EU
+== A=1 | OPEN"GRP:"FOROUTPUTAS#1:PRINT#1,"A";1/0 | CLOSE:?A => 5 20 < 1 >
+== A=1 | OPEN"CRT:"FOROUTPUTAS#1:PRINT#1,"AB";1/0 | CLOSE:?A => AB 11 20 < 1 >
+== A=1 | PRINT"AB";1/0 | ?POS(0) => AB 11 20 < 11 >
+== A=1 | PRINT"AB";5;Q$+1 | ?POS(0) => AB 5 13 20 < 14 >
+== A=1 | PRINT"AB",1/0 | ?POS(0) => AB 11 20 < 23 >
+== A=1 | PRINT"AB"TAB(5)1/0 | ?POS(0) => AB 11 20 < 14 >
+== A=1 | PRINT"AB"SPC(3);1/0 | ?POS(0) => AB 11 20 < 14 >
+== A=1 | PRINT"AB";TAB(999) | ?POS(0) => AB 5 20 < 10 >
+== A=1 | PRINTUSING"##";1;1/0 | ?POS(0) => 1 11 20 < 11 >
+== A=1 | PRINTUSING"## ##";1;"A" | ?POS(0) => 1 13 20 < 12 >
+== A=1 | PRINTUSING"X##";1X | ?POS(0) => X 1 2 20 < 11 >
+== A=1 | PRINTUSING"X##" | ?POS(0) => 2 20 < 8 >
+== A=1 | PRINTUSING"X##"; | ?POS(0) => X 24 20 < 10 >
+== A=1 | PRINTUSING"";1 | ?POS(0) => 5 20 < 8 >
+== A=1 | PRINTUSING"X";1 | ?POS(0) => X 5 20 < 9 >
+== A=1 | PRINTUSING"&";"A";1 | ?POS(0) => A 13 20 < 10 >
+== A=1 | PRINTUSING"!";1 | ?POS(0) => 13 20 < 9 >
+== A=1 | PRINT#1,"A" | ?A => 59 20 < 1 >
+== A=1 | PRINT#1 | ?A => 2 20 < 1 >
+== A=1 | PRINT# | ?A => 24 20 < 1 >
+== A=1 | PRINT#1X | ?A => 2 20 < 1 >
+== A=1 | PRINT#99,1/0 | ?A => 52 20 < 1 >
+== A=1 | PRINT#1,1/0 | ?A => 59 20 < 1 >
+== MAXFILES=2 | OPEN"CRT:"FOROUTPUTAS#2X | PRINT#2,"Q":CLOSE => Syntax error in 20
+== MAXFILES=2 | OPEN"CRT:"FOROUTPUTAS#2,LEN=5 | PRINT#2,"Q":CLOSE => Syntax error in 20
+== MAXFILES=2 | OPEN"CRT:"FOROUTPUTAS#2LEN=5 | PRINT#2,"Q":CLOSE => Syntax error in 20
+== MAXFILES=2 | OPEN"CRT:"FOROUTPUTAS#2LEN=5X | PRINT#2,"Q":CLOSE => Syntax error in 20
+== MAXFILES=2 | OPEN"CRT:"FOROUTPUTAS#3 | ?1 => Bad file number in 20
+== MAXFILES=2 | OPEN"CRT:"FOROUTPUTAS#0 | ?1 => Bad file number in 20
+== MAXFILES=2 | OPEN"CRT:"FOROUTPUTAS | ?1 => Missing operand in 20
+== MAXFILES=2 | OPEN"CRT:"FOROUTPUT | ?1 => Syntax error in 20
+== MAXFILES=2 | OPEN"CRT:"FORX | ?1 => Syntax error in 20
+== MAXFILES=2 | OPEN"CRT:"FORINPUTAS#1 | ?1 => Bad file name in 20
+== MAXFILES=2 | OPEN"CRT:"FORAPPENDAS#1 | ?1 => Bad file name in 20
+== MAXFILES=2 | OPEN"CRT:"AS#1 | PRINT#1,"Q":CLOSE => <Q >
+== MAXFILES=2 | OPEN"CRT:"AS1 | PRINT#1,"Q":CLOSE => <Q >
+== MAXFILES=2 | OPEN"XYZ:"FOROUTPUTAS#1 | ?1 => Bad file name in 20
+== MAXFILES=2 | OPEN"XYZ:"FOROUTPUTAS#9 | ?1 => Bad file name in 20
+== MAXFILES=2 | OPEN""FOROUTPUTAS#1 | ?1 => Bad file name in 20
+== MAXFILES=2 | OPEN 5FOROUTPUTAS#1 | ?1 => Type mismatch in 20
+== MAXFILES=2 | OPEN"CRT:",OUTPUT | ?1 => Syntax error in 20
+== MAXFILES=2:OPEN"CRT:"FOROUTPUTAS#1 | CLOSE#1X | PRINT#1,"Q" => Syntax error in 20
+== MAXFILES=2:OPEN"CRT:"FOROUTPUTAS#1 | CLOSE#1,X$ | PRINT#1,"Q" => Type mismatch in 20
+== MAXFILES=2:OPEN"CRT:"FOROUTPUTAS#1 | CLOSE#1,9 | PRINT#1,"Q" => Bad file number in 20
+== MAXFILES=2:OPEN"CRT:"FOROUTPUTAS#1 | CLOSE#1,1/0 | PRINT#1,"Q" => Division by zero in 20
+== MAXFILES=2:OPEN"CRT:"FOROUTPUTAS#1 | CLOSEX | PRINT#1,"Q" => <Q >
+== MAXFILES=2:OPEN"CRT:"FOROUTPUTAS#1 | CLOSE, | PRINT#1,"Q" => Syntax error in 20
+== MAXFILES=2:OPEN"CRT:"FOROUTPUTAS#1 | CLOSE#1, | PRINT#1,"Q" => Missing operand in 20
+== MAXFILES=2:OPEN"CRT:"FOROUTPUTAS#1 | CLOSE# | PRINT#1,"Q" => Missing operand in 20
+== MAXFILES=2:OPEN"CRT:"FOROUTPUTAS#1 | CLOSE-1 | PRINT#1,"Q" => Illegal function call in 20
+== MAXFILES=2:OPEN"CRT:"FOROUTPUTAS#1:A=5 | MAXFILES=1X | ?A:PRINT#1,"Q" => Syntax error in 20
+== MAXFILES=2:OPEN"CRT:"FOROUTPUTAS#1:A=5 | MAXFILES=99 | ?A:PRINT#1,"Q" => Illegal function call in 20
+== MAXFILES=2:OPEN"CRT:"FOROUTPUTAS#1:A=5 | MAXFILES=A$ | ?A:PRINT#1,"Q" => Type mismatch in 20
+== MAXFILES=2:OPEN"CRT:"FOROUTPUTAS#1:A=5 | MAXFILES | ?A:PRINT#1,"Q" => Syntax error in 20
+== MAXFILES=2:OPEN"CRT:"FOROUTPUTAS#1 | INPUT#1,A | ?A:CLOSE => Bad file number in 20
+== MAXFILES=2:OPEN"CRT:"FOROUTPUTAS#1 | LINEINPUT#1,A$ | ?A:CLOSE => Bad file number in 20
+== MAXFILES=2:OPEN"CRT:"FOROUTPUTAS#1 | A$=INPUT$(1,#1) | ?A:CLOSE => Input past end in 20
+== A=1 | INPUT#1,A | ?A => 59 20 < 1 >
+== A=1 | INPUT#1 | ?A => 2 20 < 1 >
+== A=1 | INPUT#,A | ?A => 2 20 < 1 >
+== A=1 | LINEINPUT#1,A | ?A => 59 20 < 1 >
+== A=1 | LINEINPUTA | ?A => 13 20 < 1 >
+== A=1 | LINEINPUT"Q";A | ?A => Q 13 20 < 1 >
+== A=1 | LINEINPUT | ?A => 2 20 < 1 >
+== A=1 | INPUT | ?A => ?
+== A=1 | INPUT"Q" | ?A => 2 20 < 1 >
+== A=1 | INPUT"Q",A | ?A => 2 20 < 1 >
+== A=1 | INPUT"Q"A | ?A => 2 20 < 1 >
+== A=1 | INPUT 5 | ?A => ?
+== A=1 | INPUT"Q";5 | ?A => Q?
+== A=1 | A$=INPUT$(0) | ?LEN(A$) => 5 20 < 0 >
+== A=1 | A$=INPUT$(256) | ?LEN(A$) => 5 20 < 0 >
+== A=1 | A$=INPUT$(1,#1) | ?LEN(A$) => 59 20 < 0 >
+== A=1 | A$=INPUT$(1/0) | ?LEN(A$) => 11 20 < 0 >
+== A=1 | FIELD#1,5ASA$ | ?A => 5 20 < 1 >
+== A=1 | GET#1 | ?A => 59 20 < 1 >
+== A=1 | PUT#1 | ?A => 59 20 < 1 >
+== A=1 | LPRINT"A";1/0 | ?LPOS(0) =>
+== A=1 | LPRINT"AB",1/0 | ?LPOS(0) =>
+== A=1 | WRITE 5 | ?A => 2 20 < 1 >
+== MAXFILES=2:OPEN"LPT:"FOROUTPUTAS#1 | PRINT#1,"AB";1/0 | ?LPOS(0):CLOSE =>
+== MAXFILES=2:OPEN"CRT:"FOROUTPUTAS#1 | PRINT#1,USING"##";1;1/0 | ?A:CLOSE => 1 Division by zero in 20
+== MAXFILES=2:OPEN"CRT:"FOROUTPUTAS#1 | ?EOF(1) | CLOSE => Illegal function call in 20
+== MAXFILES=2:OPEN"CRT:"FOROUTPUTAS#1 | ?LOF(1) | CLOSE => Illegal function call in 20
+== MAXFILES=2 | ?EOF(1) | ?1 => File not OPEN in 20
+== MAXFILES=2 | ?EOF(9) | ?1 => Bad file number in 20
+== A=1 | SAVE | ?A => 24 20 < 1 >
+== A=1 | SAVE"XYZ:" | ?A => 56 20 < 1 >
+== A=1 | SAVE"CAS:A",B | ?A => 2 20 < 1 >
+== A=1 | SAVE 5 | ?A => 13 20 < 1 >
+== A=1 | LOAD | ?A => 24 20 < 1 >
+== A=1 | LOAD"XYZ:" | ?A => 56 20 < 1 >
+== A=1 | LOAD"CRT:" | ?A => 56 20 < 1 >
+== A=1 | MERGE | ?A => 24 20 < 1 >
+== A=1 | MERGE"CRT:" | ?A => 56 20 < 1 >
+== A=1 | BSAVE"CAS:A" | ?A => 2 20 < 1 >
+== A=1 | BSAVE"CAS:A",1 | ?A => 2 20 < 1 >
+== A=1 | BSAVE"CAS:A",5,1 | ?A =>
+== A=1 | BSAVE"CRT:A",1,5 | ?A => 56 20 < 1 >
+== A=1 | BLOAD | ?A => 24 20 < 1 >
+== A=1 | BLOAD"CRT:A" | ?A => 56 20 < 1 >
+== A=1 | BLOAD"CAS:A",X | ?A =>
+== A=1 | CSAVE | ?A => 24 20 < 1 >
+== A=1 | CSAVE"A",3 | ?A => 5 20 < 1 >
+== A=1 | CLOAD?X | ?A => 13 20 < 1 >
+== A=1 | MOTORX | ?PEEK(&HA8)*0 => 2 20 < 0 >
+== A=1 | MOTORON1 | ?A => 2 20 < 1 >
+== A=1 | PRINTUSING"X##";1A | ?POS(0) => X 1 2 20 < 11 >
+== A=1 | PRINTUSING"##";1 2 | ?POS(0) => 12 < 1 >
+== A=1 | PRINTUSING"##";1"A" | ?POS(0) => 1 2 20 < 10 >
+== A=1 | PRINTUSING"##";1,,2 | ?POS(0) => 1 2 20 < 10 >
+== A=1 | PRINTUSING"##";1;;2 | ?POS(0) => 1 2 20 < 10 >
+== A=1 | PRINTUSING"##";1;, | ?POS(0) => 1 2 20 < 10 >
+== A=1 | PRINTUSING"##";,1 | ?POS(0) => 2 20 < 8 >
+== A=1 | PRINTUSING"##";1;:?"Z"; | ?POS(0) => 1Z< 4 >
+== A=1 | PRINTUSING"##Y";1;:?"Z"; | ?POS(0) => 1YZ< 5 >
+== A=1 | PRINTUSING"##Y";1 | ?POS(0) => 1Y < 1 >
+== A=1 | PRINTUSING"X##Y##";1:?"Z"; | ?POS(0) => X 1Y Z< 2 >
+== A=1 | PRINTUSING"X##Y##";1;:?"Z"; | ?POS(0) => X 1YZ< 6 >
+== A=1 | PRINTUSING"X!";1 | ?POS(0) => X 13 20 < 10 >
+== A=1 | PRINTUSING"X##";"A" | ?POS(0) => X 13 20 < 10 >
+== A=1 | PRINTUSING"X##";1/0 | ?POS(0) => X 11 20 < 10 >
+== A=1 | PRINTUSING"XYZ"; | ?POS(0) => XYZ 5 20 < 11 >
+== A=1 | PRINTUSING"XYZ";1/0 | ?POS(0) => XYZ 5 20 < 11 >
+== A=1 | PRINTUSING"XYZ";"A" | ?POS(0) => XYZ 5 20 < 11 >
+== A=1 | PRINTUSING"";"A" | ?POS(0) => 5 20 < 8 >
+== A=1 | PRINTUSING""; | ?POS(0) => 5 20 < 8 >
+== A=1 | PRINTUSING"X##",1 | ?POS(0) => 2 20 < 8 >
+== A=1 | PRINTUSING 5;1 | ?POS(0) => 13 20 < 9 >
+== A=1 | PRINTUSING"X##";5TAB(9)1 | ?POS(0) => X 5 2 20 < 11 >
+== A=1 | PRINTUSING"X##";TAB(9);1 | ?POS(0) => X 2 20 < 9 >
+== A=1 | PRINTUSING"##";1;"A" | ?POS(0) => 1 13 20 < 11 >
+== A=1 | PRINTUSING"##X&";1;2 | ?POS(0) => 1X 13 20 < 12 >
+== A=1 | LPRINTUSING"X##"; | ?LPOS(0) =>
+== A=1 | LPRINTUSING"X##";1X | ?LPOS(0) =>
+== A=1 | INPUT#1X | ?A => 2 20 < 1 >
+== A=1 | INPUT#1; | ?A => 2 20 < 1 >
+== A=1 | INPUT#1, | ?A => 59 20 < 1 >
+== A=1 | INPUT#9 | ?A => 2 20 < 1 >
+== A=1 | INPUT#99 | ?A => 2 20 < 1 >
+== A=1 | INPUT#1/0 | ?A => 11 20 < 1 >
+== A=1 | INPUT#1,5 | ?A => 59 20 < 1 >
+== A=1 | LINEINPUT#1 | ?A => 2 20 < 1 >
+== A=1 | LINEINPUT#1X | ?A => 2 20 < 1 >
+== A=1 | LINEINPUT#9 | ?A => 2 20 < 1 >
+== A=1 | LINEINPUT#1,5 | ?A => 59 20 < 1 >
+== A=1 | PRINT#1,USING | ?A => 59 20 < 1 >
+== A=1 | PRINT#9 | ?A => 2 20 < 1 >
+== MAXFILES=2:OPEN"CRT:"FOROUTPUTAS#1 | PRINT#1X | ?A:CLOSE => Syntax error in 20
+== MAXFILES=2:OPEN"CRT:"FOROUTPUTAS#1 | PRINT#1;5 | ?A:CLOSE => Syntax error in 20
+== MAXFILES=2:OPEN"CRT:"FOROUTPUTAS#1 | INPUT#1 | ?A:CLOSE => Syntax error in 20
+<< A=1 | OPEN":"FOROUTPUTAS#1 | ?1 =>  || 56 20 < 1 >
+== A=1 | OPEN"A:"FOROUTPUTAS#1 | ?1 => 56 20 < 1 >
+== A=1 | OPEN" "FOROUTPUTAS#9 | ?1 => 56 20 < 1 >
+== A=1 | OPEN""FOROUTPUTAS#9 | ?1 => 56 20 < 1 >
+== A=1 | OPEN""FOROUTPUTAS#1 | ?1 => 56 20 < 1 >
+== A=1 | OPEN"CAS:"FOROUTPUTAS#9 | ?1 => 52 20 < 1 >
+== A=1 | OPEN""FORAPPENDAS#1 | ?1 => 56 20 < 1 >
+== A=1 | SAVE"" | ?1 => 56 20 < 1 >
+== A=1 | LOAD"" | ?1 => 56 20 < 1 >
+== A=1 | BSAVE"",1,2 | ?1 => 56 20 < 1 >
+== A=1 | OPEN" "FOROUTPUTAS#1 | ?1 => 56 20 < 1 >
+== A=1 | OPEN"  "FOROUTPUTAS#1 | ?1 => 56 20 < 1 >
+== A=1 | OPEN" A"FOROUTPUTAS#9 | ?1 => 56 20 < 1 >
+== A=1 | OPEN" A"FOROUTPUTAS#1 | ?1 => 56 20 < 1 >
+== A=1 | OPEN"."FOROUTPUTAS#9 | ?1 => 56 20 < 1 >
+== A=1 | OPEN"A.B.C"FOROUTPUTAS#9 | ?1 => 56 20 < 1 >
+== A=1 | OPEN" :"FOROUTPUTAS#9 | ?1 => 56 20 < 1 >
+<< A=1 | OPEN":"FOROUTPUTAS#9 | ?1 => 52 20 < 1 > || 56 20 < 1 >
+== A=1 | OPEN":A"FOROUTPUTAS#9 | ?1 => 56 20 < 1 >
+== A=1 | OPEN"::"FOROUTPUTAS#9 | ?1 => 56 20 < 1 >
+== A=1 | OPEN"AB:"FOROUTPUTAS#9 | ?1 => 56 20 < 1 >
+== A=1 | OPEN"A:B"FOROUTPUTAS#9 | ?1 => 56 20 < 1 >
+== A=1 | OPEN"CRT:X"FOROUTPUTAS#9 | ?1 => 52 20 < 1 >
+== A=1 | OPEN"crt:"FOROUTPUTAS#9 | ?1 => 52 20 < 1 >
+== A=1 | OPEN"CRT"FOROUTPUTAS#9 | ?1 => 52 20 < 1 >
+== A=1 | OPEN" CRT:"FOROUTPUTAS#9 | ?1 => 56 20 < 1 >
+== A=1 | OPEN CHR$(0)FOROUTPUTAS#9 | ?1 => 56 20 < 1 >
+== A=1 | OPEN CHR$(1)+"A"FOROUTPUTAS#9 | ?1 => 56 20 < 1 >
+== A=1 | OPEN"ABCDEFGHIJ"FOROUTPUTAS#9 | ?1 => 52 20 < 1 >
+== A=1 | SAVE" " | ?1 => 56 20 < 1 >
+<< A=1 | SAVE":" | ?1 =>  || 56 20 < 1 >
+== A=1 | BLOAD"" | ?1 => 56 20 < 1 >
+== A=1 | BLOAD" " | ?1 => 56 20 < 1 >
+== A=1 | MERGE"" | ?1 => 56 20 < 1 >
+== A=1 | RUN"" | ?1 => 56 20 < 1 >
+== A=1 | LOAD"A:" | ?1 => 56 20 < 1 >
+== A=1 | CSAVE"" | ?1 => 5 20 < 1 >
+== A=1 | KILL"" | ?1 => 5 20 < 1 >
+== A=1 | OPEN"CAS: "FOROUTPUTAS#9 | ?1 => 52 20 < 1 >
+== A=1 | OPEN"CAS: A"FOROUTPUTAS#9 | ?1 => 52 20 < 1 >
+== A=1 | OPEN"CAS:A.B.C"FOROUTPUTAS#9 | ?1 => 56 20 < 1 >
+== A=1 | OPEN"CAS:.A"FOROUTPUTAS#9 | ?1 => 56 20 < 1 >
+== A=1 | OPEN"CAS:A:B"FOROUTPUTAS#9 | ?1 => 52 20 < 1 >
+== A=1 | OPEN"CAS:"+CHR$(1)FOROUTPUTAS#9 | ?1 => 56 20 < 1 >
+== A=1 | OPEN"CRT: A"FOROUTPUTAS#9 | ?1 => 52 20 < 1 >
+== A=1 | OPEN"CRT:A.B.C"FOROUTPUTAS#9 | ?1 => 56 20 < 1 >
+== A=1 | OPEN"A*"FOROUTPUTAS#9 | ?1 => 52 20 < 1 >
+== A=1 | OPEN"A?"FOROUTPUTAS#9 | ?1 => 52 20 < 1 >
+== A=1 | OPEN"A+B"FOROUTPUTAS#9 | ?1 => 52 20 < 1 >
+== A=1 | OPEN"A B"FOROUTPUTAS#9 | ?1 => 52 20 < 1 >
+== A=1 | OPEN"A."FOROUTPUTAS#9 | ?1 => 52 20 < 1 >
+== A=1 | OPEN"A.."FOROUTPUTAS#9 | ?1 => 52 20 < 1 >
+== A=1 | OPEN"A..B"FOROUTPUTAS#9 | ?1 => 52 20 < 1 >
+== A=1 | OPEN"A.B."FOROUTPUTAS#9 | ?1 => 56 20 < 1 >
+== A=1 | OPEN"A.B "FOROUTPUTAS#9 | ?1 => 52 20 < 1 >
+== A=1 | OPEN"A. B"FOROUTPUTAS#9 | ?1 => 52 20 < 1 >
+== A=1 | OPEN"A.BCDE"FOROUTPUTAS#9 | ?1 => 52 20 < 1 >
+== A=1 | OPEN"A.BCDEFGHIJKLM.C"FOROUTPUTAS#9 | ?1 => 52 20 < 1 >
+== A=1 | OPEN"A"+CHR$(0)FOROUTPUTAS#9 | ?1 => 56 20 < 1 >
+== A=1 | OPEN"ABCDEFGHIJKL.M.N"FOROUTPUTAS#9 | ?1 => 52 20 < 1 >
+== A=1 | OPEN"A/B"FOROUTPUTAS#9 | ?1 => 52 20 < 1 >
+== A=1 | OPEN"A,B;C=D"FOROUTPUTAS#9 | ?1 => 52 20 < 1 >
+== A=1 | OPEN CHR$(34)FOROUTPUTAS#9 | ?1 => 56 20 < 1 >
+== A=1 | OPEN CHR$(127)FOROUTPUTAS#9 | ?1 => 52 20 < 1 >
+== A=1 | OPEN CHR$(255)FOROUTPUTAS#9 | ?1 => 56 20 < 1 >
+== A=1 | OPEN"A*.*.C"FOROUTPUTAS#9 | ?1 => 56 20 < 1 >
+== A=1 | CSAVE" " | ?1 =>
+== A=1 | CSAVE"",9 | ?1 => 5 20 < 1 >
+== A=1 | CSAVE"A",9 | ?1 => 5 20 < 1 >
+== A=1 | CSAVE""X | ?1 => 5 20 < 1 >
+== A=1 | CSAVE"."; | ?1 => 2 20 < 1 >
+== A=1 | OPEN"CRT:.A"FOROUTPUTAS#9 | ?1 => 56 20 < 1 >
+== A=1 | OPEN"CRT:"+CHR$(1)FOROUTPUTAS#9 | ?1 => 56 20 < 1 >
+== A=1 | OPEN"CAS:A B"FOROUTPUTAS#9 | ?1 => 52 20 < 1 >
+== A=1 | OPEN"GRP:A.B.C"FOROUTPUTAS#1 | ?1 => 56 20 < 1 >
+== A=1 | OPEN" .A"FOROUTPUTAS#9 | ?1 => 56 20 < 1 >
+== A=1 | OPEN"A"+CHR$(255)FOROUTPUTAS#9 | ?1 => 52 20 < 1 >
+== A=1 | OPEN"A.B"+CHR$(255)FOROUTPUTAS#9 | ?1 => 52 20 < 1 >
+== A=1 | OPEN"A.BCD"+CHR$(255)FOROUTPUTAS#9 | ?1 => 52 20 < 1 >
+== A=1 | OPEN"A.BCD"+CHR$(1)FOROUTPUTAS#9 | ?1 => 52 20 < 1 >
+== A=1 | OPEN"ABCDEFGH.B.C"FOROUTPUTAS#9 | ?1 => 56 20 < 1 >
+== A=1 | OPEN"ABCDEFGHI.B.C"FOROUTPUTAS#9 | ?1 => 56 20 < 1 >
+== A=1 | OPEN CHR$(254)FOROUTPUTAS#9 | ?1 => 52 20 < 1 >
+== A=1 | OPEN CHR$(31)FOROUTPUTAS#9 | ?1 => 56 20 < 1 >
+== A=1 | CSAVE CHR$(1),9 | ?1 => 5 20 < 1 >
+== A=1 | CSAVE"A.B.C",9 | ?1 => 5 20 < 1 >
+== A=1 | CSAVE" A",9 | ?1 => 5 20 < 1 >
+== A=1 | CSAVE CHR$(34),9 | ?1 => 5 20 < 1 >
+== A=1 | SAVE"CRT:.A" | ?1 => 56 20 < 1 >
+== A=1 | SAVE"CRT:A.B.C" | ?1 => 56 20 < 1 >
+== A=1 | SAVE"CAS:A.B.C" | ?1 => 56 20 < 1 >
+== A=1 | BSAVE"CAS:A.B.C",1,2 | ?1 => 56 20 < 1 >
+== A=1 | BSAVE"A.B.C",1,2 | ?1 => 56 20 < 1 >
+== A=1 | SAVE"A.B.C" | ?1 => 56 20 < 1 >
+== A=1 | LOAD"A.B.C" | ?1 => 56 20 < 1 >
+== A=1 | BLOAD"A.B.C" | ?1 => 56 20 < 1 >
+== A=1 | BLOAD"CAS:A.B.C" | ?1 => 56 20 < 1 >
+== A=1 | MERGE"A.B.C" | ?1 => 56 20 < 1 >
+== A=1 | RUN"A.B.C" | ?1 => 56 20 < 1 >
+== A=1 | PRINTUSING"##X.##";1 | ?POS(0) => 1X < 1 >
+== A=1 | PRINTUSING"##X+##";1 | ?POS(0) => 1X < 1 >
+== A=1 | PRINTUSING"##X**#";1 | ?POS(0) => 1X < 1 >
+== A=1 | PRINTUSING"##X$$#";1 | ?POS(0) => 1X < 1 >
+== A=1 | PRINTUSING"X.##"; | ?POS(0) => X 24 20 < 10 >
+== A=1 | PRINTUSING"X+##"; | ?POS(0) => X 24 20 < 10 >
+== A=1 | PRINTUSING"X**#"; | ?POS(0) => X 24 20 < 10 >
+== A=1 | PRINTUSING"X\"; | ?POS(0) => X\ 5 20 < 10 >
+== A=1 | PRINTUSING"X\";1 | ?POS(0) => X\ 5 20 < 10 >
+== A=1 | PRINTUSING"X##": | ?POS(0) => 2 20 < 8 >
+== A=1 | PRINTUSING"##";1) | ?POS(0) => 1 2 20 < 10 >
+== A=1 | PRINTUSING"##";1ELSE?2 | ?POS(0) => 1 < 1 >
+== A=1 | IFATHENPRINTUSING"##";1ELSE?2 | ?POS(0) => 1 < 1 >
+== A=1 | PRINTUSING"##";1'Q | ?POS(0) => 1 < 1 >
+== A=1 | OPEN"*"FOROUTPUTAS#9 | ?1 => 56 20 < 1 >
+== A=1 | OPEN"?"FOROUTPUTAS#9 | ?1 => 52 20 < 1 >
+== A=1 | OPEN"CAS:*"FOROUTPUTAS#9 | ?1 => 52 20 < 1 >
+== A=1 | OPEN"CAS:"+CHR$(255)FOROUTPUTAS#9 | ?1 => 56 20 < 1 >
+== A=1 | CSAVE CHR$(34)X | ?1 => 2 20 < 1 >
+== A=1 | CSAVE CHR$(0)X | ?1 => 2 20 < 1 >
+== A=1 | INPUT#0 | ?1 => 2 20 < 1 >
+== A=1 | INPUT#0,A | ?1 => 59 20 < 1 >
+== A=1 | INPUT#300 | ?1 => 5 20 < 1 >
+== A=1 | INPUT#1 A | ?1 => 2 20 < 1 >
+== A=1 | LINEINPUT#9,A | ?1 => 52 20 < 1 >
+== A=1 | INPUT#9,5 | ?1 => 52 20 < 1 >
+== A=1 | INPUT ; | ?1 => ?
+== A=1 | PRINT 1) | ?POS(0) => 1 2 20 < 11 >
+== A=1 | PRINTUSING"X##Y";1X | ?POS(0) => X 1 2 20 < 11 >
+== A=1 | PRINTUSING"##X##Y";1X | ?POS(0) => 1 2 20 < 10 >
+== A=1 | PRINTUSING"##X"+STRING$(30,"#");1 | ?POS(0) => 1X < 1 >
+== A=1 | PRINTUSING"X"+STRING$(30,"#");1 | ?POS(0) => X 5 20 < 9 >
+== A=1 | PRINTUSING"X"+STRING$(30,"#"); | ?POS(0) => X 24 20 < 10 >
+== A=1 | PRINTUSING"##"+STRING$(130,"X")+"##";1; | ?POS(0) => 14 20 < 9 >
+== A=1 | PRINTUSING STRING$(130,"X")+"##";1; | ?POS(0) => 14 20 < 9 >
+== A=1 | PRINTUSING STRING$(130,"X"); | ?POS(0) => XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX XXXXXXXXXXXXX 5 20 < 21 >
+== A=1 | PRINTUSING STRING$(130,"X")+"##"; | ?POS(0) => 14 20 < 9 >
+== A=1 | PRINTUSING"##"+STRING$(130,"X");1,2,3 | ?POS(0) => 14 20 < 9 >
+== A=1 | PRINTUSING"##X.##Y";1,2,3 | ?POS(0) => 1X%2.00Y 3X < 1 >
+== A=1 | PRINTUSING"X.Y##";1,2 | ?POS(0) => X.Y 1X.Y 2 < 1 >
+== A=1 | PRINTUSING"##X.";1 | ?POS(0) => 1X. < 1 >
+== A=1 | PRINTUSING"##X+";1 | ?POS(0) => 1X+ < 1 >
+== A=1 | PRINTUSING"##X+Y";1 | ?POS(0) => 1X+Y < 1 >
+== A=1 | PRINTUSING"##X*Y$Z";1 | ?POS(0) => 1X*Y$Z < 1 >
+== A=1 | PRINTUSING"##-X**Y";1 | ?POS(0) => 1 X < 1 >
+== A=1 | PRINTUSING"##X\  \";1 | ?POS(0) => 1X < 1 >
+== A=1 | PRINTUSING"##X\";1 | ?POS(0) => 1X\ < 1 >
+== A=1 | PRINTUSING"##X\";1,2 | ?POS(0) => 1X\ 2X\ < 1 >
+== A=1 | PRINTUSING"##X$$";1 | ?POS(0) => 1X < 1 >
+== A=1 | PRINTUSING"##X**";1 | ?POS(0) => 1X < 1 >
+== A=1 | PRINTUSING"##X**$#";1 | ?POS(0) => 1X < 1 >
+== A=1 | PRINTUSING"&X.##";"A" | ?POS(0) => AX < 1 >
+== A=1 | PRINTUSING"!X.##";"A";2 | ?POS(0) => AX%2.00 < 1 >
+== A=1 | ?USING"X##";1;:?USING"Y##";2 | ?POS(0) => X 1Y 2 < 1 >
+== A=1 | ?USING"X##";1:?USING"Y##";2 | ?POS(0) => X 1 Y 2 < 1 >
+== A=1 | ?"Q";USING"X##";1X | ?POS(0) => QX 1 2 20 < 12 >
+== MAXFILES=2:OPEN"CRT:"FOROUTPUTAS#1 | PRINT#1,USING"X.##Y";1 | ?POS(0):CLOSE => X%1.00Y < 1 >
+== MAXFILES=2:OPEN"CRT:"FOROUTPUTAS#1 | PRINT#1,USING"X.##Y"; | ?POS(0):CLOSE => X Missing operand in 20
+== A=1 | PRINTUSING"$$";5 | ?POS(0) => $5 < 1 >
+== A=1 | PRINTUSING"X$$Y";5 | ?POS(0) => X$5Y < 1 >
+== A=1 | PRINTUSING"$$.##";5 | ?POS(0) => $5.00 < 1 >
+== A=1 | PRINTUSING"X**Y";5 | ?POS(0) => X*5Y < 1 >
+== A=1 | PRINTUSING"**";5 | ?POS(0) => *5 < 1 >
+== A=1 | PRINTUSING"X**Y##";5 | ?POS(0) => X*5Y < 1 >
+== A=1 | PRINTUSING"**$";5 | ?POS(0) => *$5 < 1 >
+== A=1 | PRINTUSING"**$Y";5 | ?POS(0) => *$5Y < 1 >
+== A=1 | PRINTUSING"**Y";123 | ?POS(0) => %123Y < 1 >
+== A=1 | PRINTUSING"$$Y";123 | ?POS(0) => %$123Y < 1 >
+== A=1 | PRINTUSING"**.##";5 | ?POS(0) => *5.00 < 1 >
+== A=1 | PRINTUSING"+**";5 | ?POS(0) => *+5 < 1 >
+== A=1 | PRINTUSING"+$$";5 | ?POS(0) => +$5 < 1 >
+== A=1 | PRINTUSING"$$$";5 | ?POS(0) => $5$ < 1 >
+== A=1 | PRINTUSING"***";5 | ?POS(0) => *5* < 1 >
+== A=1 | PRINTUSING"****";5,6 | ?POS(0) => *5*6 < 1 >
+== A=1 | PRINTUSING"$$$$";5,6 | ?POS(0) => $5$6 < 1 >
+== A=1 | PRINTUSING"$$,";5 | ?POS(0) => $5 < 1 >
+== A=1 | PRINTUSING"$$-";5 | ?POS(0) => $5 < 1 >
+== A=1 | PRINTUSING"**-";-5 | ?POS(0) => *5- < 1 >
+== A=1 | PRINTUSING"$$+";5 | ?POS(0) => $5+ < 1 >
+== A=1 | PRINTUSING"$$^^^^";5 | ?POS(0) => $5E+00 < 1 >
+== A=1 | PRINTUSING"**^^^^";5 | ?POS(0) => *5E+00 < 1 >
+== A=1 | PRINTUSING"##X$$Y";1 | ?POS(0) => 1X < 1 >
+== A=1 | PRINTUSING"##X**Y";1 | ?POS(0) => 1X < 1 >
+== A=1 | PRINTUSING"##-X**";1 | ?POS(0) => 1 X < 1 >
+== A=1 | PRINTUSING"X"+STRING$(30,"#");1/0 | ?POS(0) => X 11 20 < 10 >
+== A=1 | PRINTUSING"X"+STRING$(30,"#");"A" | ?POS(0) => X 5 20 < 9 >
+== A=1 | PRINTUSING"X"+STRING$(24,"#");1 | ?POS(0) => X 1 < 1 >
+== A=1 | PRINTUSING"X"+STRING$(25,"#");1 | ?POS(0) => X 5 20 < 9 >
+== A=1 | PRINTUSING"X"+STRING$(25,"#");1/0 | ?POS(0) => X 11 20 < 10 >
+== A=1 | PRINTUSING"X\"+SPACE$(30)+"\Y";"A" | ?POS(0) => XA Y < 1 >
+== A=1 | PRINTUSING"$";5 | ?POS(0) => $ 5 20 < 9 >
+== A=1 | PRINTUSING"*";5 | ?POS(0) => * 5 20 < 9 >
+== A=1 | PRINTUSING"$$X";-5 | ?POS(0) => %-$5X < 1 >
+== A=1 | PRINTUSING"$$X";1.5 | ?POS(0) => $2X < 1 >
+== A=1 | PRINTUSING"**X";1.5 | ?POS(0) => *2X < 1 >
+== A=1 | PRINTUSING"$$";5.5;66;7 | ?POS(0) => $6%$66$7 < 1 >
+== A=1 | PRINTUSING"+*Y";5 | ?POS(0) => +*Y 5 20 < 11 >
+== A=1 | PRINTUSING"+$Y";5 | ?POS(0) => +$Y 5 20 < 11 >
+== A=1 | PRINTUSING"X+$";5 | ?POS(0) => X+$ 5 20 < 11 >
+== A=1 | PRINTUSING"**.";5 | ?POS(0) => *5. < 1 >
+== A=1 | PRINTUSING"$$.";5 | ?POS(0) => $5. < 1 >
+== A=1 | PRINTUSING"$$.Y";5 | ?POS(0) => $5.Y < 1 >
+== A=1 | PRINTUSING"##.Y";5 | ?POS(0) => 5.Y < 1 >
+== A=1 | PRINTUSING"$$*Y";5 | ?POS(0) => $5*Y < 1 >
+== A=1 | PRINTUSING"$$**";5 | ?POS(0) => $5 < 1 >
+== A=1 | PRINTUSING"**$$";5 | ?POS(0) => *$5$ < 1 >
+== A=1 | PRINTUSING"**,";5 | ?POS(0) => **5 < 1 >
+== A=1 | PRINTUSING"**";0 | ?POS(0) => *0 < 1 >
+== A=1 | PRINTUSING"$$";.4 | ?POS(0) => $0 < 1 >
+== A=1 | PRINTUSING"**";.4 | ?POS(0) => *0 < 1 >
+== A=1 | PRINTUSING"$$";1E10 | ?POS(0) => %$10000000000 < 1 >
+== A=1 | PRINTUSING"+$$";-5 | ?POS(0) => -$5 < 1 >
+== A=1 | PRINTUSING"+**$";-5 | ?POS(0) => *-$5 < 1 >
+== A=1 | PRINTUSING"[$$]";5 | ?POS(0) => [$5] < 1 >
+== A=1 | PRINTUSING"[$$,]";5 | ?POS(0) => [ $5] < 1 >
+== A=1 | PRINTUSING"[**,]";5 | ?POS(0) => [**5] < 1 >
+== A=1 | PRINTUSING"[$$^^^^]";-5 | ?POS(0) => [%-$5E+00] < 1 >
+== A=1 | PRINTUSING"[**^^^^]";-5 | ?POS(0) => [-5E+00] < 1 >
+== A=1 | PRINTUSING"[**$^^^^]";5 | ?POS(0) => [$50E-01] < 1 >
+== A=1 | PRINTUSING"[$$-]";5 | ?POS(0) => [$5 ] < 1 >
+== A=1 | PRINTUSING"[$$-]";-5 | ?POS(0) => [$5-] < 1 >
+== A=1 | PRINTUSING"$$";"A" | ?POS(0) => 13 20 < 9 >
+== A=1 | PRINTUSING"+.Y##";5 | ?POS(0) => +.Y 5 < 1 >
+== A=1 | PRINTUSING"+.##";.5 | ?POS(0) => +.50 < 1 >
+== A=1 | PRINTUSING"+.";5 | ?POS(0) => +. 5 20 < 10 >
+== A=1 | PRINTUSING"X+*##";5 | ?POS(0) => X+* 5 < 1 >
+== A=1 | PRINTUSING"X+$##";5 | ?POS(0) => X+$ 5 < 1 >
+== A=1 | PRINTUSING"X+*";5 | ?POS(0) => X+* 5 20 < 11 >
+== A=1 | PRINTUSING"###$$";42 | ?POS(0) => 42 < 1 >
+== A=1 | PRINTUSING"**$$###";42 | ?POS(0) => $42$ < 1 >
+== A=1 | PRINTUSING"[**$$###]";42;7 | ?POS(0) => [$42$ 7] < 1 >
+== A=1 | PRINTUSING"$$$###";42 | ?POS(0) => %$42$ < 1 >
+== A=1 | PRINTUSING"***###";42;7 | ?POS(0) => 42* 7 < 1 >
+3 differ of 383

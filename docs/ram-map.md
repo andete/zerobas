@@ -269,7 +269,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$F56D` | 1 B | `basic` | `PU_POS` | current scan index into the format (1) |  |
 | `$F56E` | 1 B | `basic` | `PU_W` | current field width (1) |  |
 | `$F56F` | 1 B | `basic` | `PU_TYPE` | field type: 0 num #, 1 str &, 2 str !, 3 str \..\ (1) |  |
-| `$F570` | 1 B | `basic` | `PU_FLAGS` | bit0 = trailing separator (suppress NL); bit1 = wrapped (1) |  |
+| `$F570` | 1 B | `basic` | `PU_FLAGS` | bit1 = wrapped, or no second pass wanted; the others belong to the field (1) |  |
 | `$F571` | 1 B | `basic` | `GFX_MODE` | GFX_OP=3 sub-mode: 0=segment 1=box outline 2=box fill (1) |  |
 | `$F572` | 1 B | `basic` | `GFX_ASPMAJ` | 0 = x-major (aspect<=1), 1 = y-major (aspect>1) (1) |  |
 | `$F573` | 1 B | `basic` | `GFX_ARCF` | 0 = full circle (ignore S/E), 1 = arc (apply the mask) (1) |  |

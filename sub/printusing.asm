@@ -3,18 +3,17 @@
 
 ; zerobas-sub — printusing.asm  (PRINT USING format-scanner tenant)
 ; ===========================================================================
-; The PRINT USING format literal-scanners (pu_to_field + pu_emit_tail) as a
-; sub-ROM page 0 tenant (docs/spec-evict-printusing.md). Both are pure leaves
-; over the PU_* RAM sysvars + pchar: they scan the format string (through
-; PU_FMTD) and emit its literal characters, identifying the next #/!/&/\..\
-; field (pu_to_field) or stopping at it (pu_emit_tail). No eval, no
-; pu_deref_body, no div10, so they are a valid page-0 tenant run under DI.
+; The PRINT USING format scanner (pu_to_field) as a sub-ROM page 0 tenant
+; (docs/spec-evict-printusing.md), a pure leaf
+; over the PU_* RAM sysvars + pchar: it scans the format string (through
+; PU_FMTD) and emits its literal characters, up to the next #/!/&/\..\
+; field, which it identifies. No eval, no pu_deref_body, no div10, so it is a valid page-0 tenant run under DI.
 ;
 ; The shared body is basic/pu-render.inc. Here it binds `pchar` to the
 ; sub-local DETOKBUF append in sub/detok.asm (co-resident page-0 tenants share
-; the one definition). The two entry wrappers reset the DETOKBUF cursor, run
-; the scanner and 0-terminate the buffer; the resident stubs
-; (basic/printusing.asm) drain DETOKBUF through the real print_string,
+; the one definition). The entry wrapper resets the DETOKBUF cursor, runs
+; the scanner and 0-terminates the buffer; the resident stub
+; (basic/printusing.asm) drains DETOKBUF through the real print_string,
 ; honouring PRDEST, so one scanner feeds both PRINT USING -> screen and
 ; PRINT# USING -> file.
 ;
@@ -31,11 +30,10 @@
 ; ===========================================================================
 
 BACKSLASH       equ     $5C                 ; '\' field char (pu-render.inc)
-; These tenants are not re-runnable from the start (pu_to_field advances
-; PU_POS) but they resume: they read PU_POS afresh on entry. pu_pchar below
+; The scanner is not re-runnable from the start (it advances PU_POS) but it
+; resumes: it reads PU_POS afresh on entry. pu_pchar below
 ; stops a scanner when the window is full, with PU_POS on the character it did
-; not store; the resident side drains the window and calls again (pu_to_field's
-; stub loops on DB_MORE; pu_emit_tail's driver, detok_emit, already does).
+; not store; the resident stub drains the window and calls again (DB_MORE).
 
 ; --- pu_pchar: pchar, or stop the scanner when the window is full ----------
 ; Every emit site in basic/pu-render.inc sits at its scanner's own stack depth
@@ -81,25 +79,14 @@ pu_fmte:
 ; Reset the DETOKBUF cursor, run pu_to_field (emits leading literals, sets
 ; PU_TYPE/PU_W/PU_POS), 0-terminate the buffer, and return the answer in A
 ; (CALSLT-safe; the resident stub turns it back into CF): 0 = a field was
-; found, or the window filled first (DB_MORE says which); 1 = no field; 2 = a
-; field over 24 wide.
+; found, or the window filled first (DB_MORE says which); 1 = no field.
 pu_tofield_tenant:
                 call    db_begin0   ; cursor -> the window, no skip
-                call    pu_to_field         ; NC field / window full; CF: A = 1 or 2
+                call    pu_to_field         ; NC field / window full; CF: A = 1
                 ld      hl,(DB_CUR)
                 ld      (hl),0      ; 0-terminate (ld: CF survives)
-                ret     c                   ; A = 1 no field / 2 too wide
+                ret     c                   ; A = 1 no field
                 xor     a                   ; field found (or DB_MORE) -> A=0
-                ret
-
-; --- pu_tail_tenant: the SUBROM_IDX_PU_TAIL entry -------------------------
-; Reset the cursor, run pu_emit_tail (emits trailing literals up to the next
-; field / format end), 0-terminate. No result flag.
-pu_tail_tenant:
-                call    db_begin0   ; cursor -> the window, no skip
-                call    pu_emit_tail
-                ld      hl,(DB_CUR)
-                ld      (hl),0
                 ret
 
 ; --- pu_sign_tenant: PRINT USING's `+` / `-` sign placement ------------------
@@ -296,6 +283,6 @@ pet_done:
                 ld      (hl),0      ; 0-terminate for the drain
                 ret
 
-; The shared scanner body (pu_to_field/ptf_* + pu_emit_tail), with pchar bound
+; The shared scanner body (pu_to_field/ptf_*), with pchar bound
 ; to the sub-local DETOKBUF append.
                 include "basic/pu-render.inc"

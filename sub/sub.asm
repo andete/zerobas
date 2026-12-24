@@ -152,9 +152,9 @@ sub_p0_table:
                                                 ;   format scanner: emit leading literals +
                                                 ;   identify the next field (docs/spec-evict-
                                                 ;   printusing.md). Main stub basic/printusing.asm.
-                jp      pu_tail_tenant          ; index 7 (SUBROM_IDX_PU_TAIL): PRINT USING
-                                                ;   trailing-literal emitter. Both are pure
-                                                ;   PU_*-RAM+pchar leaves; render into DETOKBUF.
+                ret                             ; index 7: not used
+                nop
+                nop
                 jp      graphics_tenant         ; index 8 (SUBROM_IDX_GRAPHICS): the SCREEN-2
                                                 ;   geometry engine's page-0 island,
                                                 ;   GFX_OP-selector dispatched:
@@ -283,8 +283,8 @@ tokenise_ei:
 ; (docs/spec-basic-arrays-slice4a-string-heap.md).
                 include "strheap.asm"
 
-; PRINT USING format scanners (index 6/7 = pu_tofield_tenant / pu_tail_tenant):
-; pure PU_*-RAM+pchar leaves (docs/spec-evict-printusing.md). They reuse detok.asm's sub-local pchar (DETOKBUF
+; PRINT USING format scanner (index 6 = pu_tofield_tenant):
+; a pure PU_*-RAM+pchar leaf (docs/spec-evict-printusing.md). It reuses detok.asm's sub-local pchar (DETOKBUF
 ; append), so this must follow it.
                 include "printusing.asm"
 

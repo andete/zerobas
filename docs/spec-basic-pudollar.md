@@ -78,27 +78,13 @@ in `basic/printusing.asm` is the entire resident cost.
 ⚠️ The estimate written before building was ~60 sub-ROM bytes; the measurement is
 129. The estimate was short and is recorded as short.
 
-## 4. What is NOT implemented, and why it is written down
+## 4. The pair without a `#` behind it
 
-Two rows stay divergent. Both were divergent before this change; neither is
-regressed by it, and leaving them unnamed is how a denominator rots
-([[a-row-written-off-as-out-of-scope-leaves-the-bookkeeping]]).
-
-* **`s.trail` — `USING"###$$";42`.** VG-8020 ` 42`, CF-3300 and zerobas ` 42$$`.
-  The reference **consumes** a trailing pair and emits nothing for it. This is
-  why `ptf_dollar` requires the pair to be followed by `#`, where `ptf_star`
-  requires no such thing: without that test the pair would be consumed here too
-  and the row would move to a third answer that matches nobody. The narrower
-  recogniser leaves it exactly where it already was.
-* **`s.stardol` — `USING"**$$###";42`.** Three machines, three answers:
-  VG-8020 `$42$`, CF-3300 `42$$`, zerobas `****$42`. The VG's is **four columns
-  wide** where the two prefixes together reserve four and the run is three, so
-  it is parsing something this document has not identified. ➡️ **The next row to
-  run is `**$###`** — MS-BASIC documents `**$` as the *combined* fill-and-float
-  form, which would make `**$$###` a `**$` prefix followed by a literal `$` and
-  is the only reading offered so far that produces four columns. Not asserted:
-  it is a hypothesis from one observation until that row is run
-  ([[a-mechanism-inferred-from-one-observation]]).
+`**` and `$$` are whole fields by themselves: `$$`;5 is `$5` and `**`;5 is `*5`
+([measured](../evidence/before_error_files.out)). `###$$`;42 is ` 42`, because
+the text behind the last value ends where the next field starts. `**$$###`;42
+is `$42$`: the field is `**$`, the next `$` is text, and `###` is the next
+field. The CF-3300 has `**` but not `$$`; zerobas follows the VG-8020.
 
 ## 5. Knives — 3/3, and the asymmetry is the evidence
 

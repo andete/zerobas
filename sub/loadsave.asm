@@ -462,6 +462,10 @@ ls_csave:
                 jp      z,ls_syntax         ; `CSAVE,2` -> Syntax error (measured)
                 ld      ix,p0_fname_expr
                 call    p1cb                ; HL -> the staged '"'-terminated copy
+                ld      de,(STRPTR)
+                ld      a,(de)
+                or      a
+                jp      z,ls_illegal        ; `CSAVE""` is 5, before what follows it is read
                 call    ls_tape_parse_name  ; fills TSV_NAME from the staged copy
                 ld      hl,(FN_RESUME)      ; resume just past the expression
                 call    ls_csav_speed       ; optional ,1/,2 speed; raises 5 / 2 itself

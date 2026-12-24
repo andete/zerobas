@@ -3,9 +3,8 @@
 
 ; pu-render.inc — PRINT USING format scanners (shared render body).
 ;
-; pu_to_field and pu_emit_tail emit the format's literal characters (everything
-; outside a #/!/&/\..\ field) and, for pu_to_field, identify the next field's
-; type and width. Both are leaves over the PU_* RAM sysvars and `pchar`: no
+; pu_to_field emits the format's literal characters (everything outside a
+; #/!/&/\..\ field) and identifies the next field's type and width. It is a leaf over the PU_* RAM sysvars and `pchar`: no
 ; eval, no pu_deref_body, no div10 (docs/spec-evict-printusing.md).
 ;
 ; Included from sub-ROM page 0 (sub/printusing.asm): `pchar` is re-bound to a
@@ -16,13 +15,13 @@
 ; Clean-room: our own code, no disassembly of any reference ROM.
 
 ; pu_to_field — emit literal format chars from PU_POS until a field; on reaching the
-; format end, wrap to 0 once (format reuse). Out: CF clear + PU_TYPE/PU_W set +
+; format end, wrap to 0 once (format reuse), or not at all when PU_FLAGS bit 1 is set on entry. Out: CF clear + PU_TYPE/PU_W set +
 ; PU_POS advanced past the field; CF set if no field exists (after one wrap).
 ; Clobbers A, B, C, DE, HL.
 pu_to_field:
                 ld      a,(PU_FLAGS)
-                and     $01                 ; keep bit0 (trailing separator, per statement); bits 1-6
-                                            ; (wrapped, `**`, sign, decimal) are per-field state
+                and     $02                 ; keep bit 1 (wrapped, set by the caller to forbid it); the
+                                            ; others (`**`, sign, decimal) are per-field state
                 ld      (PU_FLAGS),a
                 xor     a
                 ld      (PU_TYPE),a         ; bit2 (floating `$`) is per-field state too; only this clears it
@@ -277,11 +276,12 @@ ptf_w_ne:
                 ld      (PU_TYPE),a         ; (`and` clears CF)
                 ret
 ptf_wide:
-                ld      a,2                 ; the tenant's answer: ERR 5
-                scf
+                ld      a,$80               ; too wide: ERR 5, but only once its value is evaluated
+                ld      (PU_TYPE),a
+                or      a                   ; (CF clear: a field)
                 ret
-; --- ptf_star: `**` before a `#` run selects asterisk fill --------
-; docs/spec-basic-pufloat.md. Both characters are consumed and both count toward
+; --- ptf_star: `**` starts a number field with asterisk fill -----
+; docs/spec-basic-pufloat.md. It needs no `#` behind it: `**`;5 is `*5`. Both characters are consumed and both count toward
 ; the width; the emitter (basic/printusing.asm pu_do_number) reads PU_FLAGS bit 2
 ; and pads with `*` instead of a space.
 ; A lone `*`, or one at the very end of the format, stays a literal; only the
@@ -303,24 +303,16 @@ ptf_star:
                 inc     c                   ; C = index past BOTH asterisks
                 ; `**$`: asterisk fill with a floating dollar. On the VG-8020 the `$` sits right
                 ; before the digits, after any sign: `**$##.##`;5 is `***$5.00`, -5 is
-                ; `**-$5.00`. So a `$` right after the pair, followed by `#` or `.`, is the
-                ; floating dollar (PU_TYPE bit2) of one column (bit3), consumed with the pair.
+                ; `**-$5.00`. So a `$` right after the pair is the floating dollar (PU_TYPE bit2)
+                ; of one column (bit3), consumed with the pair.
                 ; Evidence: evidence/pustardol_measure.out.
                 ld      a,(PU_FMTLEN)
-                sub     c
-                cp      2
-                jr      c,ptf_star_go       ; fewer than 2 chars left: no `$#`
+                cp      c
+                jr      z,ptf_star_go       ; the pair ends the format
                 inc     hl
                 ld      a,(hl)
                 cp      '$'
                 jr      nz,ptf_star_go
-                inc     hl
-                ld      a,(hl)
-                cp      '#'
-                jr      z,ptf_star_dol
-                cp      '.'
-                jr      nz,ptf_star_go
-ptf_star_dol:
                 ld      a,(PU_TYPE)
                 or      $0C                 ; bit2 the floating `$`, bit3 one column
                 ld      (PU_TYPE),a
@@ -328,12 +320,12 @@ ptf_star_dol:
 ptf_star_go:
                 ld      a,c
                 ld      (PU_POS),a          ; past the asterisks (and the `$`)
-                jp      ptf_scan
+                jp      ptf_num
 ptf_star_lit:
                 ld      a,'*'
                 jr      ptf_lit             ; (shares ptf_dollar_lit's emit + step)
 
-; --- ptf_dollar: `$$` before a `#` run selects the floating dollar ----------
+; --- ptf_dollar: `$$` starts a number field with the floating dollar --------
 ; docs/spec-basic-pudollar.md. Same construct as `**`: a two-character prefix
 ; that reserves its own two columns. Both characters are consumed and both count
 ; toward the width; the emitter (sub/printusing.asm pu_emit_tenant) puts a `$`
@@ -344,9 +336,8 @@ ptf_star_lit:
 ; A lone `$`, or one at the very end of the format, stays a literal -- measured,
 ; on both references: `USING"$###"` with 42 is `$ 42` on all three machines and
 ; `USING"##$"` is `42$`.
-; Unlike `ptf_star`, the pair must be followed by `#` (or `.`): `USING"###$$";42`
-; reads ` 42$$` here and ` 42` on the VG-8020, which consumes a trailing pair;
-; that row is out of scope (spec §4), and requiring the `#` leaves it as it was.
+; Like `**` it needs no `#` behind it: `$$`;5 is `$5`.
+; Evidence: evidence/before_error_files.out.
 ptf_dollar:
                 ld      a,(PU_POS)
                 inc     a
@@ -359,22 +350,12 @@ ptf_dollar:
                 cp      '$'
                 jr      nz,ptf_dollar_lit   ; not a PAIR -> literal
                 inc     c                   ; C = index past BOTH dollars
-                ld      a,(PU_FMTLEN)
-                cp      c
-                jr      z,ptf_dollar_lit    ; the pair ends the format
-                inc     hl
-                ld      a,(hl)
-                cp      '#'
-                jr      z,ptf_dollar_go
-                cp      '.'                 ; `$$.##`;-.5 is `-$.50`
-                jr      nz,ptf_dollar_lit   ; not a numeric field -> literal
-ptf_dollar_go:
                 ld      a,(PU_TYPE)
                 or      $04
                 ld      (PU_TYPE),a
                 ld      a,c
                 ld      (PU_POS),a          ; past BOTH dollars
-                jp      ptf_scan
+                jp      ptf_num
 ptf_dollar_lit:
                 ld      a,'$'
 ptf_lit:                                    ; A = a literal char: emit it, step past
@@ -399,11 +380,22 @@ ptf_plus:
                 jr      z,ptf_plus_sign
                 ; The sign may also be followed by the floating-dollar prefix: the VG-8020 reads
                 ; `+$$###`;42 as `  +$42`, six columns with the `+` inside the field.
-                cp      '*'                 ; `+**$##.##`;5 is
-                jr      z,ptf_plus_sign     ; `***+$5.00` -- the `+` is the sign
-                cp      '.'                 ; `+.##`;-.5 is `-.50`
-                jr      z,ptf_plus_sign
+                ld      e,a                 ; `+**$##.##`;5 is
+                cp      '*'                 ; `***+$5.00` -- the `+` is the sign
+                jr      z,ptf_plus_two
                 cp      '$'
+                jr      z,ptf_plus_two
+                ld      e,'#'
+                cp      '.'                 ; `+.##`;-.5 is `-.50`
+                jr      nz,ptf_plus_lit
+ptf_plus_two:                               ; E = what must follow: the pair's other half, or a `#`
+                ld      a,(PU_FMTLEN)
+                dec     a
+                cp      c
+                jr      z,ptf_plus_lit      ; nothing does
+                inc     hl
+                ld      a,(hl)
+                cp      e
                 jr      nz,ptf_plus_lit
 ptf_plus_sign:
                 ld      a,(PU_FLAGS)
@@ -462,27 +454,3 @@ ptf_back_unterm:
                 ; lone '\' with no close -> treat it as a literal and keep scanning.
                 ld      a,BACKSLASH
                 jr      ptf_lit_far         ; (ptf_lit itself is out of jr range)
-
-; pu_emit_tail — emit literal format chars from PU_POS up to (not including) the next
-; field or the format end. No wrap. Clobbers A, B, DE, HL.
-pu_emit_tail:
-                ld      a,(PU_POS)
-                ld      b,a
-                ld      a,(PU_FMTLEN)
-                cp      b
-                ret     z                   ; end of format
-                ld      e,b
-                call    pu_fmte             ; HL = format body + E
-                ld      a,(hl)
-                cp      '#'
-                ret     z
-                cp      '!'
-                ret     z
-                cp      '&'
-                ret     z
-                cp      BACKSLASH
-                ret     z
-                call    pu_pchar
-                ld      hl,PU_POS           ; (pu_emit_tail reloads A and HL)
-                inc     (hl)
-                jr      pu_emit_tail

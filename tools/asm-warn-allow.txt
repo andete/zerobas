@@ -126,7 +126,6 @@ main basic/field.asm unused ms_crdonz
 main basic/files.asm unused basicint_6cf3
 main basic/files.asm unused basicint_6f1d
 main basic/files.asm unused dev_cas
-main basic/files.asm unused dev_cmp
 main basic/program.asm unused dev_crt
 main basic/program.asm unused dev_grp
 main basic/files.asm unused inp_got
@@ -173,6 +172,7 @@ main basic/poke.asm unused do_poke
 main basic/program.asm unused err_stack
 main basic/program.asm unused ex_file
 main basic/program.asm unused rp_brk_run
+main basic/program.asm unused dev_cmp
 main basic/pubent-getbyt.inc unused conint_ent
 main basic/pubent-getbyt.inc unused getbyt_ent
 main basic/pubent-getbyt.inc unused ms_bload

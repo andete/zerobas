@@ -1499,10 +1499,8 @@ init_ram:
 ; The workarea fill above has already cleared KEYBUF and RG9SAV-RG23SAV.
 ; RG8SAV and RG9SAV get their start values here.
         IF VDP != TMS99X8
-                ld      a,$08
-                ld      (RG8SAV),a
-                ld      a,LOCALE_INT >> 6
-                ld      (RG8SAV + 1),a
+                ld      hl,LOCALE_INT >> 6 * 256 + $08
+                ld      (RG8SAV),hl     ; and RG9SAV
         ENDIF
 
 ; The tape timing: CS120 (1200 baud), CS240 (2400 baud) and the current

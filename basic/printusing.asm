@@ -39,8 +39,6 @@
 ;
 ; Entry: ex_print_using, HL -> the USING token (ex_print dispatched here).
 
-BACKSLASH       equ     $5C                 ; '\' (avoid the assembler's escape char)
-
 ; pu_deref_body ([len][ptr] -> body) is in the low region (basic/str-engine.asm);
 ; the string-field sites below reach it by in-slot call.
 
@@ -68,18 +66,14 @@ ex_print_using:
                 jp      nz,stmt_error       ; ',' / EOL / a bare value -> ERR 2
                 inc     hl
                 xor     a
-                ld      (PU_POS),a          ; (PU_FLAGS: pu_to_field clears it
-                                            ; before any reader runs)
-                ; a field-less format is an error whether or not values follow (ERR 5);
-                ; without the ';' the separator test above already gave ERR 2
-                push    hl                  ; pu_has_field clobbers HL (the token cursor)
-                call    pu_has_field
+                ld      (PU_POS),a
+                ; the text before the first field is out before either error, as on the VG-8020
+                push    hl                  ; the scan clobbers HL (the token cursor)
+                call    pu_lits
                 pop     hl
-                jp      nc,pu_ifc           ; no field -> ERR 5, values or not
-                ; a field is present, so at least one value is required; pu_main's own
-                ; end-of-list test cannot serve, as pu_msep reaches it after a legal
-                ; trailing separator
+                jp      c,pu_ifc            ; no field -> ERR 5, values or not
                 call    req_operand         ; `PRINT USING"##";` -> ERR 24
+                jr      pu_value
 ; --- main loop: one value per field, cycling the format ---------------------
 pu_main:
                 call    skipsp_test
@@ -87,10 +81,13 @@ pu_main:
                 cp      COLON
                 jr      z,pu_endlist        ; next statement
                 push    hl                  ; pu_to_field clobbers HL (the token cursor)
-                call    pu_to_field         ; emit literals up to the next field
+                call    pu_to_field         ; emit literals up to the next field (there is one)
                 pop     hl
-                jr      c,pu_endlist        ; (defensive: no field -> stop)
+pu_value:
                 ld      a,(PU_TYPE)
+                rla
+                jr      c,pu_wide
+                rra
                 and     $03                 ; bit2 is a numeric-field modifier, not a type
                 jr      z,pu_mnum
                 call    pu_do_string
@@ -102,25 +99,32 @@ pu_msep_chk:
                 cp      ';'
                 jr      z,pu_msep
                 cp      ','
-                jr      nz,pu_endlist       ; no separator -> value list done
+                jr      z,pu_msep
+                or      a
+                jr      z,pu_endnl
+                cp      COLON
+                jp      nz,stmt_error       ; ERR 2 on the same line, the text behind the field left out
+pu_endnl:
+                or      $FF                 ; NZ: the list ends without a separator
+                jr      pu_endlist
 pu_msep:
                 inc     hl
                 jr      pu_main
 pu_endlist:
                 ; Z = the list ended on a trailing separator: only pu_main's EOL/':'
-                ; exits arrive Z (pu_main is re-entered only from pu_msep, and
-                ; req_operand refused EOL/':' on the first pass). `jr nz` (no
-                ; separator) and pu_to_field's no-field exit (A=1, `or a`) arrive NZ.
+                ; exits arrive Z (pu_main is entered only from pu_msep); pu_endnl
+                ; arrives NZ.
                 push    af                  ; Z = suppress the newline
-                push    hl                  ; pu_emit_tail clobbers HL (the token cursor)
-                call    pu_emit_tail        ; trailing literals up to the next field
+                push    hl                  ; the scan clobbers HL (the token cursor)
+                call    pu_lits             ; trailing literals up to the next field
                 pop     hl
                 pop     af
                 call    nz,print_crlf       ; (pchar keeps every register: HL survives)
-                call    skip_spaces
-                cp      COLON
-                jp      z,exec_stmt         ; HL on ':' -> step into the next statement
-                ret
+                jp      exec_stmt
+
+pu_wide:                                    ; a field over 24 wide: ERR 5, after the value
+                call    eval_any
+                jp      pu_ifc
 
 ; pu_ifc is an alias of gb_illegal (equ in basic/aliases-early.inc).
 
@@ -155,39 +159,20 @@ phf_set:
                 ld      (PU_FMTD),hl
                 ret
 
-; pu_has_field -- CF set iff the format's PU_FMTLEN bytes contain a field char
-; (#/!/&/\). Clobbers A, B, DE, HL.
-pu_has_field:
-                ld      hl,(PU_FMTD)
-                call    pu_deref_body       ; HL = the format's current body
-                ld      a,(PU_FMTLEN)
-                ld      b,a
-                or      a
-                ret     z                   ; empty -> CF clear
-phf_lp:
-                ld      a,(hl)
-                cp      '#'
-                jr      z,phf_yes
-                cp      '!'
-                jr      z,phf_yes
-                cp      '&'
-                jr      z,phf_yes
-                cp      BACKSLASH
-                jr      z,phf_yes
-                inc     hl
-                djnz    phf_lp
-                or      a                   ; CF clear -> no field
-                ret
-phf_yes:
-                scf
-                ret
-
-; --- pu_to_field / pu_emit_tail: the PRINT USING format literal-scanners ------
-; docs/spec-evict-printusing.md. Both are leaves that live in sub-ROM page 0
-; (sub/printusing.asm). The resident stubs CALSLT the tenant, which emits the
-; literals into DETOKBUF, then drain DETOKBUF through print_string, honouring PRDEST
-; (so PRINT# USING's file form is unaffected).
+; --- pu_to_field / pu_lits: the PRINT USING format scanner --------------------
+; docs/spec-evict-printusing.md. The scanner lives in sub-ROM page 0 (sub/printusing.asm).
+; It emits the format's literals into DETOKBUF up to the next field; the stub here drains
+; that through print_string, honouring PRDEST (PRINT# USING's file form).
+; pu_to_field starts the format again at its end; pu_lits stops there: the text before the
+; first field, and the text left when the values have run out.
+;   out: CF = no field. Clobbers everything.
+pu_lits:
+                ld      a,2                 ; PU_FLAGS bit 1: no second pass
+                db      $FE                 ; cp n: steps over the xor
 pu_to_field:
+                xor     a
+                ld      (PU_FLAGS),a
+ptf_go:
                 call    sr_inl0             ; tenant: emit leading literals -> DETOKBUF,
                 db      low (SUBROM_ENTRY_BASE_P0 + 3*SUBROM_IDX_PU_TOFIELD)
                                             ; set PU_TYPE/PU_W/PU_POS, A = no-field flag
@@ -196,18 +181,10 @@ pu_to_field:
                 call    print_dbwin         ; drain literals -> pchar (PRDEST sink)
                 ld      a,(DB_MORE)         ; the scanner stopped because the window was
                 or      a                   ; full, not at a field --
-                pop     bc                  ; B = 0 field found / 1 none / 2 too wide
-                jr      nz,pu_to_field      ; drained: scan on from PU_POS
-                ld      a,b
-                cp      2
-                jp      z,pu_ifc            ; a field over 24 wide -> ERR 5
-                or      a
-                ret     z                   ; field -> CF clear
-                scf                         ; no field -> CF set (pu_main: jr c,pu_endlist)
+                pop     bc                  ; B = 0 field found / 1 none
+                jr      nz,ptf_go           ; drained: scan on from PU_POS
+                rr      b                   ; CF = 1 none
                 ret
-pu_emit_tail:
-                ld      ix,SUBROM_ENTRY_BASE_P0 + 3*SUBROM_IDX_PU_TAIL
-                jp      detok_emit
 
 ; pu_do_number -- eval the next value and emit it right-justified in PU_W; '%' + full
 ; number on overflow. HL = token cursor (guarded across div10). Clobbers everything.

@@ -53,15 +53,13 @@ SUBROM_IDX_PING         equ     0
 ; param block (basic/sysvars.inc). Main-ROM stubs: basic/str-engine.asm `call_strheap`
 ; plus one SH_* wrapper per op (op 0, ALLOC, has none).
 ; (SUBROM_IDX_STRHEAP: defined in basic/sysvars.inc)
-; index 6/7 = the PRINT USING format scanners (sub/printusing.asm): pu_to_field (emit
-; leading literals, identify the next field) and pu_emit_tail (emit trailing literals).
-; Pure leaves over PU_* RAM + pchar; the value-render/deref paths stay resident. Both
+; index 6 = the PRINT USING format scanner (sub/printusing.asm): pu_to_field (emit
+; literals, identify the next field). A pure leaf over PU_* RAM + pchar; the value-render/deref paths stay resident. Both
 ; render literals into DETOKBUF (sub-local pchar re-bind); their main-ROM stubs
 ; (basic/printusing.asm) drain it via print_string, honouring PRDEST so PRINT# USING is
 ; unaffected. TOFIELD returns the no-field flag in A (0=field found, 1=none).
 ; docs/spec-evict-printusing.md.
 ; (SUBROM_IDX_PU_TOFIELD: defined in basic/sysvars.inc)
-; (SUBROM_IDX_PU_TAIL: defined in basic/sysvars.inc)
 
 ; --- Page-1 tenant index kept in sync with basic/sysvars.inc (spec sync note) --
 ; index 10 = format_tenant (sub/format.asm), the CALL FORMAT body

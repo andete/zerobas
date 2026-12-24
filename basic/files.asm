@@ -759,33 +759,6 @@ basicint_6cf3:
                 jp      lh_back
     ENDIF
 
-; dev_cmp -- case-insensitive compare of the string at (HL) against the
-; 0-terminated device name at (DE). Match: Z, HL advanced past the prefix.
-; Mismatch: NZ, HL unchanged. Clobbers A, C, DE.
-dev_cmp:
-                push    hl                  ; save the start for the mismatch restore
-dcmp_lp:
-                ld      a,(de)
-                or      a
-                jr      z,dcmp_hit          ; hit the 0 term -> full prefix matched
-                ld      c,a                 ; expected (uppercase) char
-                ld      a,(hl)
-                call    upcase
-                cp      c
-                jr      nz,dcmp_miss
-                inc     hl
-                inc     de
-                jr      dcmp_lp
-dcmp_hit:
-                pop     bc                  ; discard the saved start (keep advanced HL)
-                xor     a                   ; Z set
-                ret
-dcmp_miss:
-                pop     hl                  ; restore HL to the string start
-                ld      a,1
-                or      a                   ; NZ
-                ret
-
 ; --- fname_expr: a filename ARGUMENT is a string EXPRESSION ------------------
 ; Evidence: docs/spec-basic-fnexpr.md; the non-string face docs/spec-basic-fnexpr2.md §3.
 ; Wherever a filename is accepted, any string expression is (`OPEN A$ AS #1`, `OPEN A$+".DAT"`,
@@ -879,6 +852,10 @@ input_common:
                 ; the field is read, as the reference does: a string, an out-of-range value, a
                 ; Division by zero.
                 call    eval_byte_arg
+                push    de
+                call    req_comma           ; ERR 2 before the channel is looked at
+                dec     hl                  ; (inp_readvar takes it)
+                pop     de
                 call    fch_check           ; D!=0 -> ERR 5, 0 -> ERR 59, > MAXF -> ERR 52
                 ; Classify the channel by FCH_MODES[ch] WITHOUT fch_select (a cassette channel owns
                 ; no fat.asm ctx; selecting it would LDIR garbage over the globals). CAS_IN reads

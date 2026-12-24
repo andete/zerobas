@@ -32,6 +32,23 @@ CASES = {
     "saved": 'SAVE "A:X"',
     "bsaved": 'BSAVE "A:X",&HC000,&HC010',
     "killd": 'KILL "A:X"',
+    # a name that is no name: Bad file name before the tape or the device is touched
+    "empty": 'SAVE ""',
+    "blank": 'SAVE " X"',
+    "dots": 'SAVE "A.B.C"',
+    "casdots": 'SAVE "CAS:A.B.C"',
+    "longdots": 'SAVE "ABCDEFGHIJKL.M.N"',      # the second `.` is past the eleven places: a name
+    "midblank": 'SAVE "A B"',
+    "star": 'SAVE "*"',
+    "opencrt": 'OPEN "CRT:A.B.C" FOR OUTPUT AS #1',
+    "openctl": 'OPEN "CRT:"+CHR$(1) FOR OUTPUT AS #1',
+    "loadempty": 'LOAD ""',
+    "bloaddots": 'BLOAD "A.B.C"',
+    "csavempty": 'CSAVE "",1',
+    # INPUT # wants its comma before it looks at the channel
+    "input": 'INPUT #1',
+    "lineinput": 'LINE INPUT #9',
+    "inputvar": 'INPUT #1,A',
 }
 
 

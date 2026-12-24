@@ -178,8 +178,8 @@ ndd_lp:
                 or      a
                 jr      nz,ndd_lp
 ndd_tape:
-                pop     hl                  ; Z already (the cassette): both arrivals set
-                ret                         ; it, and pop keeps F
+                pop     hl
+                jp      tape_name           ; Z: the cassette, or 56 (basic/files.asm)
 ndd_dev:                                    ; NZ: the disk arm, whose parse asks the cartridges
                 or      a
                 pop     hl

@@ -7,8 +7,7 @@ SPDX-License-Identifier: BSD-2-Clause
 # `PRINT` — write text and numbers to the screen
 
 > **Status (2026-10-14):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error not yet proven. Two
-> recorded differences, both in rare `PRINT USING` formats with `$$` (below).
+> errors ✓ · RAM usage not yet proven · every error not yet proven.
 > Speed is deliberately left out of these docs until on-par speed is
 > established for every keyword.
 
@@ -64,6 +63,7 @@ same statement for the printer.
   | `##.##` with 3.14159 | ` 3.14` | `##.#` with 2.35 | ` 2.4` |
   | `+###` | ` +42` | `###-` with -42 | ` 42-` |
   | `**###` | `***42` | `$$###` | `  $42` |
+  | `**` with 5 | `*5` | `$$` with 5 | `$5` |
   | `#####,` with 12345 | `12,345` | `##.##^^^^` with 123.456 | ` 1.23E+02` |
   | `!` with "ABC" | `A` | `&` with "ABC" | `ABC` |
   | `\   \` with "ABCDE" | `ABCDE` | `X#Y` with 5 | `X5Y` |
@@ -84,11 +84,13 @@ same statement for the printer.
 | `PRINT USING "abc";5` (no field in the format) | error 5 |
 | a string field (`!`, `&`, `\  \`) given a number | error 13; the value is worked out first, so `PRINT USING "!";1/0` is error 11 |
 | a number field given a string (`PRINT USING "##";"AB"`) | error 13, at once |
-| a number field more than 24 columns wide, e.g. 25 `#` | error 5 |
+| a number field more than 24 columns wide, e.g. 25 `#` | error 5, after the value is worked out |
 
-None of the `PRINT USING` errors above prints anything first, except the last:
-the text in front of the over-wide field comes out before the error
-(`PRINT USING "AB` followed by 25 `#` prints `AB`, then error 5).
+The text in front of the first field is printed before the errors about a
+missing value, a missing field and a value: `PRINT USING "AB##";` prints `AB`,
+then error 24, and `PRINT USING "abc";5` prints `abc`, then error 5. Text that
+does not belong behind a value (`PRINT USING "##";1X`) is error 2, on the same
+line as the ` 1`.
 
 The 24 columns count every `#`, the point, commas, a leading `+`, `**` and
 `$$`, but not `^^^^` and not a trailing `+` or `-`. A format itself can be up
@@ -124,17 +126,7 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 
 ## Differences from the reference
 
-**Two `PRINT USING` formats with `$$` in an unusual place still differ**
-(recorded with D-USING on 2026-09-09, not re-measured since):
-
-| format, value | VG-8020 | zerobas |
-|---|---|---|
-| `###$$`, 42 | ` 42` — the trailing pair is swallowed | ` 42$$` |
-| `**$$###`, 42 | `$42$` | `****$42` |
-
-The National CF-3300 gives a third answer for the second. Why the VG-8020
-prints `$42$` has not been worked out; the ordinary `$$` in front of the
-digits is implemented and matches.
+None known.
 
 Two rungs are not yet proven. **Every error**: the error sets of `TAB(` and
 `SPC(` are measured and agree, but those of the separator forms (`;`, `,`,
@@ -172,6 +164,15 @@ the set of documented work-area cells each machine writes is not the same.
   `PRINT T` for every number variable (a `Type mismatch`); the test written
   for the fix has a row for that now.
 
+- **Text behind the last value was cut in the wrong place, and `**` and `$$`
+  needed a `#`** (fixed 2026-12-24). When the values run out, the VG-8020
+  still prints the text up to the next field. zerobas looked for that field
+  with a second, simpler scan that did not know fields starting with a point,
+  `+`, `**` or `$$`: `PRINT USING "##X.##";1` printed ` 1X.` instead of
+  ` 1X`. One scan now does both. It also takes `**` and `$$` as whole fields,
+  which explains the VG-8020's `$42$` for `**$$###`: the field is `**$`, and
+  the next `$` is text
+  ([measured](../../evidence/before_error_files.out)).
 - **A sign with no room gave up nothing** (fixed 2026-10-29, D-PUNEGLEAD).
   When a sign has no column of its own, the VG-8020 lets it take the place of
   the `0` in front of the point: `PRINT USING "#.##";-.5` prints `-.50`, and

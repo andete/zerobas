@@ -192,7 +192,7 @@ detok:
 ; again with DB_SKIP advanced past what was already drained. Only LIST and KEY LIST
 ; can set DB_MORE (re-runnable, pure over the line / the key table); PRINT USING's
 ; tenants cannot, and sub/printusing.asm asserts they fit one window.
-; its callers pick the tenant in IX (key_drain, pu_emit_tail, LIST):
+; its callers pick the tenant in IX (key_drain, LIST):
 ; analysed inside each, the CALSLT in its subrom_call sees that caller's constant
 ; z80flow: inline
 detok_emit:

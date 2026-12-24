@@ -106,7 +106,7 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `DEF` | composite | per statement | VG-8020 | [user page](DEF.md) | — | — |
 | `GET` | composite | per statement | CF-3300 | [user page](GET.md) | — | — |
 | `PUT` | composite | per statement | CF-3300 | [user page](PUT.md) | — | — |
-| `PRINT` | [text](../concepts/screen-editor.md) | screen + work area | VG-8020 | [user page](PRINT.md) | — | D-USING |
+| `PRINT` | [text](../concepts/screen-editor.md) | screen + work area | VG-8020 | [user page](PRINT.md) | — | — |
 | `LPRINT` | [text](../concepts/screen-editor.md) | screen + work area | VG-8020 | [user page](LPRINT.md) | — | — |
 | `CLS` | [text](../concepts/screen-editor.md) | screen + work area | VG-8020 | [user page](CLS.md) | — | — |
 | `LOCATE` | [text](../concepts/screen-editor.md) | screen + work area | VG-8020 | [user page](LOCATE.md) | — | — |

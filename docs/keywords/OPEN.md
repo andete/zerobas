@@ -169,6 +169,7 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
 
 ## Differences from the reference
 
+- **`OPEN ":"` without a disk** is the cassette on the VG-8020 and error 56 here.
 - **`VARPTR(#0)`** — channel 0, the one `LOAD` and `SAVE` use — is an address
   on both references and `File not OPEN` (59) here, because zerobas reserves
   no block for it. Joost ruled on 2026-10-09: *"build it"*; it will cost
@@ -194,6 +195,14 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
 
 ## What we found, and how
 
+- **A name that is no name was accepted** (fixed 2026-12-24). BASIC looks at
+  the file name before the disk ROM or the device does: a second point inside
+  the eleven places (`"CAS:A.B.C"`), a control character, or a point in front
+  is `Bad file name` (56), and so is an empty name or one that starts with a
+  blank or `*` when no device is named. zerobas left that to the disk ROM, so
+  without a disk, and for `CAS:`, `CRT:`, `LPT:` and `GRP:`, any name passed.
+  The same check now serves `SAVE`, `LOAD`, `RUN`, `MERGE`, `BLOAD` and `BSAVE`
+  ([measured](../../evidence/before_error_files.out)).
 - **A failing `CLOSE`, a full record that cannot be written, and `APPEND`
   onto a whole number of records** (2026-11-28, D-COPYSLOW). On the CF-3300
   a `CLOSE` that fails leaves the channel open in random mode, so the next

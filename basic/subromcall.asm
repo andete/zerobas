@@ -74,7 +74,7 @@ subrom_absent_error:
                 ld      hl,err_subrom_absent
                 ; ends the statement: for detok_emit (6 bytes of its own frame pushed) and the
                 ; routines it is inlined into, it never returns to their caller
-                ; z80flow: abort in=detok_emit,detok,pu_emit_tail,key_drain
+                ; z80flow: abort in=detok_emit,detok,key_drain
                 jp      print_msg
 
 ; --- sc_inl0/sc_inl1/sr_inl0/sr_inl1: a tenant call with its entry INLINE -----

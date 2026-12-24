@@ -2174,7 +2174,7 @@ PU_TYPE         equ     BUFTX + 8   ; field type: 0 num #, 1 str &, 2 str !, 3 s
                                 ; specifier, bit6 `.`, bit7 `,` and the exponent form) while the four
                                 ; type values need only bits 0-1. Every reader must therefore mask:
                                 ; `and $03` for the type, `and $04` for the flag.
-PU_FLAGS        equ     BUFTX + 9   ; bit0 = trailing separator (suppress NL); bit1 = wrapped (1)
+PU_FLAGS        equ     BUFTX + 9   ; bit1 = wrapped, or no second pass wanted; the others belong to the field (1)
 PU_WP           equ     BUFTX + 3   ; pu_fmt_int scratch write pointer (2) -- ALIASED by
                                 ; PU_COMMAS / PU_DEC below
 ; PU_COMMAS and PU_DEC alias PU_WP, which is safe because pu_fmt_int runs only when
@@ -2696,8 +2696,6 @@ SUBROM_IDX_STRHEAP   equ 5      ; the string-heap engine (sub/strheap.asm strhea
 SUBROM_IDX_PU_TOFIELD equ 6     ; PRINT USING format scanner: emits leading literals and identifies the next
                                 ; field (sub/printusing.asm pu_tofield_tenant), a pure PU_*-RAM leaf; main-ROM stub
                                 ; basic/printusing.asm `pu_to_field`
-SUBROM_IDX_PU_TAIL   equ 7      ; PRINT USING trailing-literal emitter (sub/printusing.asm pu_tail_tenant);
-                                ; main-ROM stub `pu_emit_tail`
 SUBROM_IDX_GRAPHICS  equ 8      ; the SCREEN-2 geometry engine (sub/graphics.asm graphics_tenant), dispatched on
                                 ; GFX_OP (0 = floor self-test, 1 = PSET/PRESET plot, 2 = POINT read). Main-ROM stubs:
                                 ; basic/graphics.asm ex_pset/ex_preset/ev_f_point; IX = SUBROM_ENTRY_BASE_P0 + 3*8 = $0028

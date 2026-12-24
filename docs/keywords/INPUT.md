@@ -121,6 +121,10 @@ keyboard form.
 
 ## What we found, and how
 
+- **`INPUT #9` without a variable complained about the channel** (fixed
+  2026-12-24). The comma is wanted before the channel is looked at: it is
+  `Syntax error` (2), also for a channel that is not open or does not exist
+  ([measured](../../evidence/before_error_files.out)).
 - **A line feed on its own in a data file was read differently** (fixed
   2026-11-06, D-INPLF; found by the program ladder). MSX writes a carriage
   return and a line feed at each line's end, and both machines read that

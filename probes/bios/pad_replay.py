@@ -8,7 +8,8 @@
 
 steps: the pen touches, moves twice and lifts; the position must follow and stay after the lift.
 lifts: the pen touches and lifts at uneven moments; every position read must be one the pen had.
-jumps: the same while the pen jumps without lifting (X and Y are read one after the other).
+jumps: the same while the pen jumps without lifting (X and Y are read one after the other), also between 0 and 255,
+which a VG-8020, a CF-3300 and an NMS 8250 do not take for neighbours.
 nudge: it moves 4 in both. A VG-8020 and a CF-3300 take that as the same place and may give the old X with the new Y;
 from 5 on they read again. So here a mixed position must turn up, and a pad that trembles does not hold the caller up."""
 import collections
@@ -152,6 +153,7 @@ def main():
     machines = sys.argv[1:] or MACHINES
     more = [("lifts, a little slower", lambda t: lifts(t, .0004)), ("lifts, slower", lambda t: lifts(t, .0011))]
     walks = [("jumps", lambda t: moves(t, [(40, 60), (200, 150), (90, 220), (150, 30)])),
+             ("from edge to edge", lambda t: moves(t, [(0, 0), (255, 255)])),
              ("a jump of 5", lambda t: moves(t, [(100, 100), (105, 105)])), ("nudge", lambda t: moves(t, [(100, 100), (104, 104)]))]
     jobs = [(m, p, s) for m in machines for p in (0, 1) for s in [("steps", steps), ("lifts", lifts), *more, *walks]]
     with concurrent.futures.ThreadPoolExecutor(4) as ex:

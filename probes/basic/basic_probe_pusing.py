@@ -200,24 +200,29 @@ CASES = [
     ("x.dollar",   'PRINT USING"$$##";5'),
     ("x.amp",      'PRINT USING"&";"ABC"'),
     ("x.slash",    'PRINT USING"\\   \\";"ABCDE"'),
-    # 🔴 D-PUDOLLAR's TWO OUT-OF-SCOPE ROWS. The fix implements `$$` BEFORE a
-    # `#` run and nothing else, so these two stay divergent -- and they are
-    # carried here rather than left unwritten, because out of scope for the FIX
-    # is not out of scope for the DENOMINATOR.
-    #   s.trail    `###$$`;42   vg ` 42`      cf/zb ` 42$$`
-    #              -- the VG-8020 CONSUMES a trailing pair and emits nothing.
-    #   s.stardol  `**$$###`;42 vg `$42$`     cf `42$$`   zb `****$42`
-    #              -- three machines, three answers. The VG's is four columns
-    #              wide where both prefixes together reserve four, so it is
-    #              parsing something this file has not identified; the next row
-    #              to run is `**$###`, MS-BASIC's documented combined form.
+    # `**` and `$$` are whole fields, with or without a `#` behind them; `**$$###` is `**$` and then `$###`, whose
+    # `$` is text. When the values run out, the text up to the next field comes out, whatever that field starts with.
     ("s.trail",    'PRINT USING"###$$";42'),
     ("s.stardol",  'PRINT USING"**$$###";42'),
+    ("y.dol",      'PRINT USING"$$";5'),
+    ("y.star",     'PRINT USING"**";5'),
+    ("y.stard",    'PRINT USING"**$";5'),
+    ("y.dols",     'PRINT USING"$$$$";5;66'),
+    ("y.stars",    'PRINT USING"****";5;6'),
+    ("y.dolexp",   'PRINT USING"[$$^^^^]";-5'),
+    ("y.starneg",  'PRINT USING"**-";-5'),
+    ("y.pluslit",  'PRINT USING"+*Y##";5'),
+    ("y.plusdol",  'PRINT USING"+$$";5'),
+    ("y.nopoint",  'PRINT USING"##X.##";1'),
+    ("y.noplus",   'PRINT USING"##X+##";1'),
+    ("y.nostar",   'PRINT USING"##X**#";1'),
+    ("y.nodol",    'PRINT USING"##X$$#";1'),
+    ("y.nowide",   'PRINT USING"##X"+STRING$(30,"#");1'),
 ]
 
 # rows whose two references DISAGREE and where NOTHING has chosen between them:
 # carried for the record, never scored.
-NO_ORACLE = {"x.dollar", "s.trail", "s.stardol"}
+NO_ORACLE = {"x.dollar"}
 
 # 🎯 ROWS WHERE THE REFERENCES SPLIT AND A DOCUMENTED CALL SELECTS ONE OF THEM.
 # Until D-PUDOLLAR there was no such category, and its absence was a hole rather
@@ -244,8 +249,16 @@ CHOSEN = {
     "s.plus":   "vg8020",
     "x.amp":    "vg8020",
     "x.slash":  "vg8020",
+    "s.trail":  "vg8020",
+    "s.stardol":"vg8020",
+    "y.dol":    "vg8020",
+    "y.stard":  "vg8020",
+    "y.dols":   "vg8020",
+    "y.dolexp": "vg8020",
+    "y.plusdol":"vg8020",
+    "y.nodol":  "vg8020",
 }
-assert not (set(CHOSEN) & {"s.trail", "s.stardol", "x.dollar"}), \
+assert not (set(CHOSEN) & {"x.dollar"}), \
     "a CHOSEN row cannot also be an unresolved split"
 
 
@@ -349,6 +362,22 @@ EXPECT = {
     'e.dot0'        : "' 2.E+00'",
     'x.amp'         : "'ABC'",
     'x.slash'       : "'ABCDE'",
+    's.trail'       : "' 42'",
+    's.stardol'     : "'$42$'",
+    'y.dol'         : "'$5'",
+    'y.star'        : "'*5'",
+    'y.stard'       : "'*$5'",
+    'y.dols'        : "'$5%$66'",
+    'y.stars'       : "'*5*6'",
+    'y.dolexp'      : "'[%-$5E+00]'",
+    'y.starneg'     : "'*5-'",
+    'y.pluslit'     : "'+*Y 5'",
+    'y.plusdol'     : "'+$5'",
+    'y.nopoint'     : "' 1X'",
+    'y.noplus'      : "' 1X'",
+    'y.nostar'      : "' 1X'",
+    'y.nodol'       : "' 1X'",
+    'y.nowide'      : "' 1X'",
 }
 
 # rows the references answer differently from each other are NOT in EXPECT at all

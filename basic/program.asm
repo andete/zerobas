@@ -1469,6 +1469,101 @@ dev_lpt:        db      "LPT:",0
 dev_crt:        db      "CRT:",0
 dev_grp:        db      "GRP:",0
 
+; dev_cmp -- case-insensitive compare of the string at (HL) against the
+; 0-terminated device name at (DE). Match: Z, HL advanced past the prefix.
+; Mismatch: NZ, HL unchanged. Clobbers A, BC, DE. A device whose file name is not a legal one (dev_name) is a
+; mismatch too: what follows then finds no such device or drive and raises Bad file name.
+dev_cmp:
+                push    hl                  ; save the start for the mismatch restore
+dcmp_lp:
+                ld      a,(de)
+                or      a
+                jr      z,dcmp_hit          ; hit the 0 term -> full prefix matched
+                ld      c,a                 ; expected (uppercase) char
+                ld      a,(hl)
+                call    upcase
+                cp      c
+                jr      nz,dcmp_miss
+                inc     hl
+                inc     de
+                jr      dcmp_lp
+dcmp_hit:
+                call    dev_name
+                jr      c,dcmp_miss
+                pop     bc                  ; discard the saved start (keep advanced HL)
+                xor     a                   ; Z set
+                ret
+dcmp_miss:
+                pop     hl                  ; restore HL to the string start
+                ld      a,1
+                or      a                   ; NZ
+                ret
+
+; dev_name -- is the text at HL, up to the `"`, a file name to MS-BASIC's own parse? CF = no: it starts with a
+; `.` or $FF, or has a control character in the eight places of the name or the three behind the dots, or another `.`
+; there. An empty one is a name here. HL kept; clobbers A, B.
+; Evidence: evidence/before_error_files.out.
+dev_name:
+                push    hl
+                ld      a,(hl)
+                inc     a                   ; $FF
+                jr      z,dvn_bad
+                cp      '.'+1
+                jr      z,dvn_bad
+                ld      b,8
+dvn_name:
+                ld      a,(hl)
+                cp      '"'
+                jr      z,dvn_out           ; CF clear
+                cp      ' '
+                jr      c,dvn_out
+                cp      '.'
+                jr      z,dvn_dots
+                inc     hl
+                djnz    dvn_name
+dvn_dots:
+                ld      a,(hl)
+                inc     hl
+                cp      '.'
+                jr      z,dvn_dots          ; `A..B` is A.B
+                dec     hl
+                ld      b,3
+dvn_ext:
+                ld      a,(hl)
+                cp      '"'
+                jr      z,dvn_out
+                cp      ' '
+                jr      c,dvn_out
+                cp      '.'
+                jr      z,dvn_bad
+                inc     hl
+                djnz    dvn_ext
+                or      a
+                db      $3E                 ; ld a,n: steps over the scf
+dvn_bad:
+                scf
+dvn_out:
+                pop     hl
+                ret
+; tape_name -- the name at HL with no device in front, on a machine without a disk: Z, or Bad file name when it is
+; empty, starts with a blank or a `*`, or dev_name refuses it.
+tape_name:
+                ld      a,(hl)
+                cp      '"'
+                jr      z,tpn_bad
+                cp      ' '
+                jr      z,tpn_bad
+                cp      '*'
+                jr      z,tpn_bad
+                call    dev_name
+tpn_bad_c:
+                jp      c,pdf_badname
+                xor     a
+                ret
+tpn_bad:
+                scf
+                jr      tpn_bad_c
+
     IF BASICINT_PINS
 ; MS-BASIC's two boot locations an MSX1 disk ROM's H.RUNC handler uses (docs/archive/disk/disk-basic-hooks.md):
 ; the word at $7D2F, the start-up screen's routine (STARTUP_SCREEN, basic/sysvars.inc), and $7D31, the version line.
