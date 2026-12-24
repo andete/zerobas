@@ -940,20 +940,26 @@ gtpad_again:
                 ex      (sp),hl         ; HL = the pair before
                 ld      a,h
                 sub     d
-                add     a,4
-                cp      9
+                call    gtpad_near
                 ld      a,l
                 pop     hl
                 jr      nc,gtpad_again
                 sub     e
-                add     a,4
-                cp      9
+                call    gtpad_near
                 jr      nc,gtpad_again
                 in      a,(PSG_STAT)
                 rra                     ; lifted meanwhile: X and Y are wrong
                 jr      c,gtpad_done
                 ld      (PADY),de       ; PADY = E, PADX = D
                 jr      gtpad_done      ; CF = 0: $FF
+
+; A, CF = a difference: CF = 1 if it is 4 or less either way.
+gtpad_near:
+                jr      nc,gtpad_abs
+                neg
+gtpad_abs:
+                cp      5
+                ret
 
 ; Read a pair: D = X, E = Y. The rest is as gtpad_frame_si's.
 gtpad_xy:

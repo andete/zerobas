@@ -209,20 +209,37 @@ chgcpu_end:
 ; Function : Tells which CPU runs
 ; Input    : None
 ; Output   : A  - 0: Z80, 1: R800 in ROM mode, 2: R800 in DRAM mode
-;            CF - clear only in DRAM mode; ZF clear
 ; Registers: AF
+; Remark   : F is $81 on the Z80, $01 in ROM mode and $00 in DRAM mode; on the
+;            R800 its bits 5 and 3 are those of F at entry.
 getcpu:
+                push    bc
+                push    af
+                pop     bc              ; C = F at entry
                 ld      a,S1990_CPU
                 out     (S1990_REG),a
                 in      a,(S1990_DATA)
                 and     $60
                 rlca
-                rlca
-                rlca
-                xor     3               ; 0, 1 or 3
-                cp      3
-                ret     nz
-                dec     a
+                rlca                    ; $81, $01 or $00
+                ld      b,a
+                add     a,a
+                jr      nc,getcpu_r800
+                ld      c,b
+                ld      b,0
+                jr      getcpu_end
+getcpu_r800:
+                ld      a,c
+                and     $28
+                or      b
+                ld      c,a
+                ld      a,2
+                sub     b
+                ld      b,a
+getcpu_end:
+                push    bc
+                pop     af
+                pop     bc
                 ret
 
 ; The PCM's ports. PCM_DATA is the D/A converter, $80 for silence. PCM_CTRL:
@@ -234,7 +251,7 @@ PCM_PLAYS:      equ     $03
 PCM_RECORDS:    equ     $0C
 PCM_PERIOD:     equ     $1049           ; one display line, 228/14 of those, times 256
 
-; In both calls IXH is A at entry, IYH 0 to play or else PCM_CTRL while
+; In both calls IX is AF at entry, IYH 0 to play or else PCM_CTRL while
 ; it holds the input, HL the address (with E the bits above it in VRAM), D:BC the
 ; length left, HL' the time of the next sample and DE' the time between two, both
 ; in SYSTIMER counts times 256.
@@ -249,11 +266,19 @@ PCM_PERIOD:     equ     $1049           ; one display line, 228/14 of those, tim
 ; Output   : A  - 0, carry clear: played; 2, carry set: STOP was pressed
 ;            HL - the address after the last byte played (with E in VRAM)
 ;            BC - the length left (with D in VRAM); interrupts on
-; Registers: All
+; Registers: All, but DE is kept for data in RAM
 ; Remark   : A byte $00 and the byte n after it are n samples of silence, 256
 ;            for n = 0. The Z80 hands the work to the R800.
 pcmply:
                 call    pcm_r800
+                ld      a,ixh
+                rlca
+                jr      c,pcmply_start
+                push    de
+                call    pcmply_start
+                pop     de
+                ret
+pcmply_start:
                 ld      iyh,0
                 ld      a,PCM_PLAYS
                 call    pcm_start
@@ -299,7 +324,7 @@ pcm_stopped:
                 inc     sp
                 ld      a,2
                 scf
-; The end of both calls, with their A and carry.
+; The end of both calls, with their A and F, but bits 5 and 3 of F as at entry.
 pcm_end:
                 push    af
                 ld      a,$80
@@ -310,13 +335,19 @@ pcm_end:
                 out     (VDP_ADDR),a
                 ld      a,$8E
                 out     (VDP_ADDR),a
+                ex      (sp),hl
+                ld      a,ixl           ; F at entry
+                and     $28
+                or      l
+                ld      l,a
+                ex      (sp),hl
                 pop     af
                 ei
                 ret
 
 ; Runs the rest of the call on the R800, and goes back to the Z80 after it if
 ; that called.
-; Output : IXH - A at entry
+; Output : IX - AF at entry
 ; Changes: AF, IY
 pcm_r800:
                 push    af
