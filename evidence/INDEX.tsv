@@ -2528,8 +2528,8 @@ evidence/circdom_char3.py	4552ea053003				n/a
 evidence/circdom_knives.py	8c719bd7b9c5				n/a	
 evidence/circdom_predictions.md	8c719bd7b9c5				n/a	
 evidence/circdom_scan.py	8c719bd7b9c5				n/a	
-evidence/circgrp1_probe.out		evidence/circgrp1_probe.py	Philips_VG_8020		stated	file
-evidence/circgrp1_probe.py					n/a	
+evidence/circgrp1_probe.out	854283db86fd	evidence/circgrp1_probe.py	Philips_VG_8020		stated	file
+evidence/circgrp1_probe.py	854283db86fd				n/a	
 evidence/circmiss_after.out	e23e350d058c				unknown	
 evidence/circmiss_before.out	e23e350d058c				unknown	
 evidence/circmiss_gates.out	e23e350d058c				unknown	
@@ -2967,10 +2967,10 @@ evidence/drawleak_probe.py	e5140722389e				n/a
 evidence/drawop_knives.py	789fd5ba98cd				n/a	
 evidence/drawop_probe.py	789fd5ba98cd				n/a	
 evidence/drawrest_probe.out	e9be56e863e8				unknown	
-evidence/drawspeed2_probe.out		evidence/drawspeed2_probe.py	Philips_NMS_8250 zerobas_MSX2_EU		stated	file
-evidence/drawspeed2_probe.py					n/a	
-evidence/drawstmt2_probe.out		evidence/drawstmt2_probe.py	Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
-evidence/drawstmt2_probe.py					n/a	
+evidence/drawspeed2_probe.out	854283db86fd	evidence/drawspeed2_probe.py	Philips_NMS_8250 zerobas_MSX2_EU		stated	file
+evidence/drawspeed2_probe.py	854283db86fd				n/a	
+evidence/drawstmt2_probe.out	854283db86fd	evidence/drawstmt2_probe.py	Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
+evidence/drawstmt2_probe.py	854283db86fd				n/a	
 evidence/drawsub_probe.py	f042072de52b				n/a	
 evidence/drawsub_probe_fixed.out	e9be56e863e8	evidence/drawsub_probe.py			inferred	name
 evidence/drawsubst_probe.py	e5140722389e				n/a	
