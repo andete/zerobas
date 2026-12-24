@@ -1,0 +1,6 @@
+# command: python3 evidence/pcmrec_rate.py
+machine, call: us a sample for rate codes 0-3 in RAM, then 0-3 in VRAM
+Panasonic_FS-A1GT PCMPLY [63.9, 127.6, 191.3, 255.0, 63.9, 127.7, 191.3, 255.0]
+Panasonic_FS-A1GT PCMREC [111.7, 95.8, 111.7, 63.9, 111.7, 95.8, 111.7, 63.8]
+zerobas_CBIOS_MSXTR_JP_DISK PCMPLY [63.9, 127.6, 191.3, 255.0, 63.9, 127.6, 191.3, 255.0]
+zerobas_CBIOS_MSXTR_JP_DISK PCMREC [63.9, 127.6, 191.3, 254.9, 63.9, 127.6, 191.3, 255.0]

@@ -4,7 +4,7 @@
 # CLEAN-ROOM: calls GTPAD ($00DB) from our own cartridge and reads our own log in RAM; nothing of a reference ROM is read.
 """GTPAD with a scripted pen: the pen's events are written into an openMSX replay, so no mouse and no window are needed.
 
-    python3 probes/bios/pad_replay.py [MACHINE ...]      default: C-BIOS's MSX1, MSX2 and MSX2+ machines
+    python3 probes/bios/pad_replay.py [MACHINE ...]      default: C-BIOS's MSX1, MSX2, MSX2+ and turbo R machines
 
 steps: the pen touches, moves twice and lifts; the position must follow and stay after the lift.
 lifts: the pen touches and lifts at uneven moments; every position read must be one the pen had.
@@ -28,7 +28,8 @@ import tempfile                                       # noqa: E402
 import omsx_preflight                                 # noqa: E402
 
 SEC, LOG, SIZE = 3436363520, 0xC000, 4000             # openMSX's clock; samples of three bytes: PAD(0), PAD(1), PAD(2)
-MACHINES = ["zerobas_CBIOS_MSX1_EU", "zerobas_CBIOS_MSX2_EU", "zerobas_CBIOS_MSX2+_JP"]
+MACHINES = ["zerobas_CBIOS_MSX1_EU", "zerobas_CBIOS_MSX2_EU", "zerobas_CBIOS_MSX2+_JP", "zerobas_CBIOS_MSXTR_JP_DISK"]
+LATE = {"zerobas_CBIOS_MSXTR_JP_DISK": 30.0, "Panasonic_FS-A1GT": 30.0}         # when the pen starts: these boot slower
 ASM = """                org     $4000
                 db      "AB"
                 dw      start, 0, 0, 0, 0, 0, 0
@@ -157,7 +158,7 @@ def main():
              ("a jump of 5", lambda t: moves(t, [(100, 100), (105, 105)])), ("nudge", lambda t: moves(t, [(100, 100), (104, 104)]))]
     jobs = [(m, p, s) for m in machines for p in (0, 1) for s in [("steps", steps), ("lifts", lifts), *more, *walks]]
     with concurrent.futures.ThreadPoolExecutor(4) as ex:
-        res = list(ex.map(lambda j: run(j[0], j[1], j[2][1]), jobs))
+        res = list(ex.map(lambda j: run(j[0], j[1], j[2][1], LATE.get(j[0], 9.0)), jobs))
     bad = 0
     for (m, p, (name, script)), (got, why) in zip(jobs, res):
         where = f"{m} port {p + 1}, {name}"

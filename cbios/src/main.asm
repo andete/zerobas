@@ -865,10 +865,6 @@ gtpdl_done:
 ;            pin 2 signals the end of a conversion (EOC). Pin 1 is low while
 ;            the pad is touched, pin 4 while the button is pressed.
 gtpad:
-        IF MODEL_MSX = MODEL_MSXTR
-                ld      ix,$01AD        ; NEWPAD: 0-11 do nothing there
-                jp      extrom
-        ELSE
                 ld      b,a
                 add     a,$F8
         IF MODEL_MSX = MODEL_MSX1
@@ -1008,7 +1004,6 @@ gtpad_out:
                 ld      a,$0E
                 out     (PSG_REGS),a
                 ret
-        ENDIF
 
 ; The game "Hacker" jumps directly to this location($0D02).
 ; Star force calls $0D0E.

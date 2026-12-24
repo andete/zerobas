@@ -386,12 +386,8 @@ pcm_stopped:
                 ld      a,$45
 pcm_end:
                 ex      af,af'
-                ld      a,iyh
-                or      a
                 ld      a,$80
-                jr      nz,pcm_end_input
                 out     (PCM_DATA),a
-pcm_end_input:
                 ld      a,PCM_PLAYS
                 out     (PCM_CTRL),a
                 xor     a               ; back to the first 16 KB of VRAM
@@ -488,22 +484,27 @@ pcm_wait_loop:
 
 ; A := the byte at the address, which moves on; the length goes down.
 pcm_fetch:
-                ld      a,ixh
-                rlca
-                jr      c,pcm_fetch_vram
+                inc     ixh
+                dec     ixh
+                jp      m,pcm_fetch_vram
                 ld      a,(hl)
-                jr      pcm_step
+pcm_step_ram:
+                inc     hl
+                dec     bc              ; D is 0
+                ret
 pcm_fetch_vram:
                 in      a,(VDP_DATA)
-pcm_step:
                 push    af
-                inc     hl
-                ld      a,ixh
-                rlca
-                jr      nc,pcm_step_len
+                call    pcm_step
+                pop     af
+                ret
+; The same for an address in VRAM. Changes: AF
+pcm_step:
+                inc     l
+                jr      nz,pcm_step_len
+                inc     h
                 ld      a,h
                 and     $3F
-                or      l
                 jr      nz,pcm_step_len
                 or      h               ; the VDP does not carry past 16 KB in
                 jr      nz,pcm_step_16k ; every screen mode
@@ -517,7 +518,6 @@ pcm_step_len:
                 dec     d
 pcm_step_low:
                 dec     bc
-                pop     af
                 ret
 
 ;--------------------------------
@@ -546,7 +546,6 @@ pcmrec_r800:
                 out     (PCM_CTRL),a
                 ld      a,$80
                 out     (PCM_DATA),a
-                out     (PCM_DATA),a
                 ld      a,ixh
                 and     3
                 jr      nz,pcmrec_ok
@@ -555,6 +554,8 @@ pcmrec_r800:
                 in      a,(S1990_DATA)
                 and     $60
                 jr      z,pcmrec_ok
+                ld      a,$80
+                out     (PCM_DATA),a
                 ld      a,PCM_PLAYS
                 out     (PCM_CTRL),a
                 push    bc
@@ -661,46 +662,41 @@ pcmrec_put_run:
                 ld      a,iyl
 ; Stores A at the address, which moves on; the length goes down.
 pcm_store:
-                push    af
-                ld      a,ixh
-                rlca
-                jr      c,pcm_store_vram
-                pop     af
+                inc     ixh
+                dec     ixh
+                jp      m,pcm_store_vram
                 ld      (hl),a
-                jp      pcm_step
+                jp      pcm_step_ram
 pcm_store_vram:
-                pop     af
                 out     (VDP_DATA),a
                 jp      pcm_step
 
 ; Waits for its time, then measures the input by trying the bits from high to
-; low; the D/A converter holds $80 before and after.
+; low. At the fastest rate there is just enough time for this.
 ; Input  : IYH - PCM_CTRL while it holds the input
 ; Output : A - the sample, 1-255
 ; Changes: F, BC', HL'
 pcm_sample:
-                call    pcm_wait
                 exx
+                add     hl,de
+pcm_sample_wait:
+                in      a,(SYSTIMER)
+                sub     h
+                jp      m,pcm_sample_wait
                 ld      a,iyh
                 out     (PCM_CTRL),a
-                ld      bc,$0080        ; B = the bits kept, C = the one tried
+                xor     a               ; A = the level, B = the bit tried
+                ld      bc,$8000 + PCM_CTRL
 pcm_sample_bit:
-                in      a,(PCM_CTRL)
-                rlca
-                jr      nc,pcm_sample_drop
-                ld      a,b
-                or      c
+                or      b
+                out     (PCM_DATA),a
+                db      $ED,$70         ; in f,(c): the sign is the comparator
+                jp      m,pcm_sample_keep
+                xor     b
+pcm_sample_keep:
+                srl     b
+                jr      nc,pcm_sample_bit
                 ld      b,a
-pcm_sample_drop:
-                srl     c
-                jr      z,pcm_sample_end
-                ld      a,b
-                or      c
-                out     (PCM_DATA),a
-                jr      pcm_sample_bit
-pcm_sample_end:
-                ld      a,$80
-                out     (PCM_DATA),a
                 ld      a,iyh
                 and     $EF
                 out     (PCM_CTRL),a
