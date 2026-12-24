@@ -69,7 +69,9 @@ CASES = {
     "m.three":  ([f'PLAY"{LONG}","{LONG}","{LONG}"'], M3),
     "m.skipb":  ([f'PLAY"{LONG}",,"{LONG}"'], M),
     "m.voiceb": ([f'PLAY,"{LONG}"'], M),
-    "m.empty":  (['PLAY""'], M),
+    # the wait: straight after PLAY"" the bit is still on until the next interrupt, on the VG-8020 as here, so without it
+    # the row reads where in the frame the program happens to be
+    "m.empty":  (['PLAY""', "FOR I=1 TO 60:NEXT"], M),
     "m.rest":   (['PLAY"R1"'], M),
     "m.err":    ([f'PLAY"{LONG}"', "ON ERROR GOTO 50", "ERROR 5", "RESUME 60"], M),
     "m.clear":  ([f'PLAY"{LONG}"', "CLEAR"], M),
