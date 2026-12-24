@@ -405,13 +405,13 @@ RULES += [
          "are XI5 2 / 3, and MUSICF $FF with no interrupt is R-IO-MPFF.)", lambda c: c.src == "XI5",
          lambda c: c.vcb == VCB_RESET * 3 and c.nchg == len(mp5_changes(c)) and c.cells == mp5_changes(c)[:24]),
     Rule("R-IO-REGS5", S5, "The registers, I and the PSG (all $00, all $FF and a pattern) as R-IO-REGS3 / R-IO-I / "
-         "R-IO-PSG say; port $AA WHOLE in the clean cases ($96, $C3), its high nibble in XI5 1, where the interrupt "
-         "that slipped in scanned the keyboard ($35 read as $3A).",
+         "R-IO-PSG say; port $AA WHOLE where the witness shows no interrupt in the window ($96, $C3 on the "
+         "reference), its high nibble where one slipped in and scanned the keyboard (XI5 1: $35 read as $3A).",
          lambda c: c.src == "XI5",
          lambda c: (c.af, c.de >> 8, c.de & 0xFF) == (0xFF54, SETS[c.rs][2] >> 8, 0x0B)
          and (c.bc, c.hl, c.ix, c.iy, c.afx, c.bcx, c.dex, c.hlx) == SETS[c.rs][1:2] + SETS[c.rs][3:]
          and all(c.psg[k] == pattern(c, k) for k in (0, 1, 2, 3, 4, 5, 6, 12, 13))
-         and (c.aa >> 4 == c.aa_in >> 4 if c.id == "XI5 1" else c.aa == c.aa_in)
+         and (c.aa == c.aa_in if c.jifb == c.jifa else c.aa >> 4 == c.aa_in >> 4)
          and c.ireg == c.ireg_in
          and (c.psg[7], c.psg[8], c.psg[9], c.psg[10], c.psg[11], c.psg[14]) == (0xB8, 0, 0, 0, 0x0B, 0xCF)),
 ]

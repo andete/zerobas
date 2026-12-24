@@ -7,7 +7,10 @@
     python3 probes/bios/pad_replay.py [MACHINE ...]      default: C-BIOS's MSX1, MSX2 and MSX2+ machines
 
 steps: the pen touches, moves twice and lifts; the position must follow and stay after the lift.
-lifts: the pen touches and lifts at uneven moments; every position read must be one the pen had."""
+lifts: the pen touches and lifts at uneven moments; every position read must be one the pen had.
+jumps: the same while the pen jumps without lifting (X and Y are read one after the other).
+nudge: it moves 4 in both. A VG-8020 and a CF-3300 take that as the same place and may give the old X with the new Y;
+from 5 on they read again. So here a mixed position must turn up, and a pad that trembles does not hold the caller up."""
 import collections
 import concurrent.futures
 import gzip
@@ -85,6 +88,10 @@ def lifts(t0, shift=0.0):
     return out
 
 
+def moves(t0, at):
+    return [(t0 + k * .0213 + (k % 11) * .0007, *at[k % len(at)], 1) for k in range(400)]
+
+
 def event(t, x, y, touch, port):
     return (f'      <item type="TouchpadState">\n        <StateChange>\n          <time>\n            <time>{int(t * SEC)}</time>\n'
             f"          </time>\n        </StateChange>\n        <x>{x}</x>\n        <y>{y}</y>\n"
@@ -137,13 +144,16 @@ after time {t0 + 11.5} {{ set f [open {out} w]; fconfigure $f -translation binar
         got = [tuple(b[i:i + 3]) for i in range(0, len(b), 3)]
         while got and got[-1] == (0, 0, 0):                         # the part of the log a slow machine did not reach
             got.pop()
+        got = got[:-1] if len(got) < SIZE else got                  # its last sample may be half written
         return (got, "") if got else (None, "the pen was never seen")
 
 
 def main():
     machines = sys.argv[1:] or MACHINES
     more = [("lifts, a little slower", lambda t: lifts(t, .0004)), ("lifts, slower", lambda t: lifts(t, .0011))]
-    jobs = [(m, p, s) for m in machines for p in (0, 1) for s in [("steps", steps), ("lifts", lifts), *more]]
+    walks = [("jumps", lambda t: moves(t, [(40, 60), (200, 150), (90, 220), (150, 30)])),
+             ("a jump of 5", lambda t: moves(t, [(100, 100), (105, 105)])), ("nudge", lambda t: moves(t, [(100, 100), (104, 104)]))]
+    jobs = [(m, p, s) for m in machines for p in (0, 1) for s in [("steps", steps), ("lifts", lifts), *more, *walks]]
     with concurrent.futures.ThreadPoolExecutor(4) as ex:
         res = list(ex.map(lambda j: run(j[0], j[1], j[2][1]), jobs))
     bad = 0
@@ -155,6 +165,10 @@ def main():
             continue
         real = {e[1:3] for e in script(0)}
         wrong = collections.Counter(g[1:] for g in got if g[1:] not in real)
+        if name == "nudge":
+            mixed, wrong = sum(wrong.values()), {w: n for w, n in wrong.items() if w not in ((100, 104), (104, 100))}
+            if not mixed:
+                wrong = {"no mixed position": 1}
         seen = [g for g in dict.fromkeys(got) if g[1:] in real]
         lost = name == "steps" and seen != [(255, 40, 60), (255, 200, 60), (255, 90, 150), (0, 90, 150)]
         bad += bool(wrong) or lost

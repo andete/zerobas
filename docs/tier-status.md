@@ -310,7 +310,7 @@ Knife connectedness was measured on an earlier build (cbios-disk-rom-9-37-g39b43
 | T3 | a `PROVES-T3:` row: a COMMON ERROR situation scored against the reference — or T6 ticked, which proves every error the reference raises and so the common ones (Joost, 2026-09-29); `T3∅` = declared NOT APPLICABLE, the keyword has no common error to prove (REM END STOP CLS LLIST, Joost 2026-09-29) | **146** of 160 |
 | T4 | for EVERY authored form, a SUPPORTED row that `make kwram` rated PASS on (a) FREE MEMORY — FRE(0)/FRE("") move by the same amount — and (b) ADDRESSES — the same set of documented work-area cells ($F380..) written, each ending on the same value; (c) ECONOMY, cells written zerobas ÷ reference, is shown beside it and never ticked (row type ruled by Joost 2026-09-30; the rung, derived from the whole-RAM-map comparison vs the VG-8020, 2026-09-24) | **0** of 160 (economy measured for 123) |
 | T5 | ⚪ NO BAR YET — the KEYWORD ALONE: zerobas ÷ VG-8020 over each row minus a same-length twin without the keyword's statement (worst row; a function's reading includes its carrying statement, and a twin whose line the deletion empties runs one `REM` dispatch in its place on both sides; `~` = not isolatable, or a ratio whose two differences leave it wider than ±25 %), shown in the cell and never ticked (Joost, 2026-09-24) | **0** of 160 (the keyword alone is MEASURED for 99, `~` for 65 more; T5 never ticks) |
-| T6 | for EVERY authored form, one SUPPORTED `PROVES-T6:<code>` row per error the REFERENCE raises for that form (the measured set in `tools/kwerrset.py`), matched in code AND line; knife-proven CONNECTED (Joost, 2026-09-27) | **126** of 160 |
+| T6 | for EVERY authored form, one SUPPORTED `PROVES-T6:<code>` row per error the REFERENCE raises for that form (the measured set in `tools/kwerrset.py`), matched in code AND line; knife-proven CONNECTED (Joost, 2026-09-27) | **125** of 160 |
 
 ### Level reached — the ladder (Joost, 2026-09-24)
 
@@ -391,7 +391,7 @@ A keyword's LEVEL is its highest UNBROKEN run of proven rungs from T1: `T1✓ T2
 | `FIX` | 🟢 NO KNOWN GAP | level 3 · T1✓ T2✓ T3✓ T4— 0.8× truncate T5 0.89× truncate T6✓ | knife ✓ · 1/1 forms |
 | `FN` | 🟢 NO KNOWN GAP | level 3 · T1✓ T2✓ T3✓ T4— 1.1× string-valued T5 ~ T6✓ | knife ✓ · 2/2 forms |
 | `FOR` | 🟢 NO KNOWN GAP | level 3 · T1✓ T2✓ T3✓ T4— 1.7× step T5 ~ T6✓ | knife ✓ · 3/3 forms |
-| `FPOS` | ⚪ UNPROVEN | level 0 · T1— T2— T3— T4— T5— T6— | knife ✗ · 0/1 forms |
+| `FPOS` | ⚪ UNPROVEN | level 0 · T1— T2— T3— T4— T5— T6— | knife ✗ · 1/1 forms |
 | `FRE` | 🟢 NO KNOWN GAP | level 3 · T1✓ T2✓ T3✓ T4— 1.5× free-ram T5 1.6× free-ram T6✓ | knife ✓ · 2/2 forms |
 | `GET` | ⚫ N/A | level 0 · T1— T2— T3— T4— T5— T6— | no BARE form — exercised only inside a composite |
 | `GOSUB` | 🟢 NO KNOWN GAP | level 3 · T1✓ T2✓ T3✓ T4— T5 1.1× call T6✓ | knife ✓ · 1/1 forms |
@@ -457,7 +457,7 @@ A keyword's LEVEL is its highest UNBROKEN run of proven rungs from T1: `T1✓ T2
 | `RENUM` | 🟢 NO KNOWN GAP | level 3 · T1✓ T2✓ T3✓ T4— T5 ~ T6✓ | knife ✓ · 4/4 forms |
 | `RESTORE` | 🟢 NO KNOWN GAP | level 3 · T1✓ T2✓ T3✓ T4— T5 ~ T6✓ | knife ✓ · 2/2 forms |
 | `RESUME` | 🟢 NO KNOWN GAP | level 3 · T1✓ T2✓ T3✓ T4— T5 3.4× bare T6— | knife ✓ · 3/3 forms |
-| `RETURN` | 🟢 NO KNOWN GAP | level 3 · T1✓ T2✓ T3✓ T4— T5 0.71× line T6✓ | knife ✓ · 2/2 forms |
+| `RETURN` | 🟢 NO KNOWN GAP | level 3 · T1✓ T2✓ T3✓ T4— T5 0.71× line T6— | knife ✓ · 2/2 forms |
 | `RIGHT$` | 🟢 NO KNOWN GAP | level 3 · T1✓ T2✓ T3✓ T4— 0.84× suffix T5 0.97× suffix T6✓ | knife ✓ · 1/1 forms |
 | `RND` | 🟢 NO KNOWN GAP | level 3 · T1✓ T2✓ T3✓ T4— 1.1× reseeded-draw T5 2.1× reseeded-draw T6✓ | knife ✓ · 1/1 forms |
 | `RSET` | 🟢 NO KNOWN GAP | level 3 · T1✓ T2✓ T3✓ T4— 0.82× right-justify T5 1× right-justify T6✓ | knife ✓ · 1/1 forms |

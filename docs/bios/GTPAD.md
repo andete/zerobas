@@ -66,6 +66,19 @@ scans the keys behind a call, whatever the call does with the interrupt flag.
 
 <!-- RULES END -->
 
+## With a touch pad
+
+Measured with a scripted pen in openMSX on the VG-8020, the CF-3300 and the NMS 8250 ([pad_replay.py](../../probes/bios/pad_replay.py),
+[pad_replay_refs.out](../../evidence/pad_replay_refs.out)). The pad gives X and Y one after the other, so the pen can move in between.
+
+- The BIOS reads the pair twice. If X and Y each differ by 4 or less, it takes the position. From 5 on it reads both pairs again.
+- So a pen that jumps never gives the old X with the new Y, except within 4 steps. Nothing is averaged.
+- A pen lifted during the read leaves the last position as it was. Once the VG-8020 kept a Y that was 2 off (148 for 150): within
+  the 4 it accepts.
+
+zerobas reads until two pairs in a row are that close: 6 conversions of the pad where the references take 6, 8 to 11 where they take 12.
+Test: `make pad-acceptance`.
+
 ## Differences from the reference
 
 None measured: every rule holds on zerobas.
@@ -85,7 +98,7 @@ Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+):
 
 ## Open (not measured)
 
-- **[A]** A joystick, touch pad or paddle plugged in: every case had the ports empty.
+- **[A]** A joystick or paddle plugged in: every case of the rules had the ports empty.
 - **[A]** Entry values other than those measured; the alternate registers and SP; the time it takes.
 - **[A]** Cells preset one way only: PSG R15 other than $CF, INTFLG other than 0 (outside ISCNTC /
   CKCNTC), CAPST, TRGFLG, NEWKEY and OLDKEY other than their presets, one key-buffer layout.

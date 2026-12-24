@@ -1,0 +1,58 @@
+# command: python3 probes/bios/pad_replay.py Philips_VG_8020 National_CF-3300 Philips_NMS_8250 zerobas_CBIOS_MSX1_EU
+🔴 Philips_VG_8020 port 1, steps: 3696 samples, 3663 with a position the pen never had {(90, 148): 3663} the pen's path is [(255, 40, 60), (255, 200, 60), (255, 90, 150)]
+ok   Philips_VG_8020 port 1, lifts: 2586 samples, 0 with a position the pen never had  
+ok   Philips_VG_8020 port 1, lifts, a little slower: 2566 samples, 0 with a position the pen never had  
+ok   Philips_VG_8020 port 1, lifts, slower: 2618 samples, 0 with a position the pen never had  
+ok   Philips_VG_8020 port 1, jumps: 1148 samples, 0 with a position the pen never had  
+ok   Philips_VG_8020 port 1, a jump of 5: 1148 samples, 0 with a position the pen never had  
+ok   Philips_VG_8020 port 1, nudge: 1325 samples, 0 with a position the pen never had  
+ok   Philips_VG_8020 port 2, steps: 3677 samples, 0 with a position the pen never had  
+ok   Philips_VG_8020 port 2, lifts: 2574 samples, 0 with a position the pen never had  
+ok   Philips_VG_8020 port 2, lifts, a little slower: 2540 samples, 0 with a position the pen never had  
+ok   Philips_VG_8020 port 2, lifts, slower: 2596 samples, 0 with a position the pen never had  
+ok   Philips_VG_8020 port 2, jumps: 1148 samples, 0 with a position the pen never had  
+ok   Philips_VG_8020 port 2, a jump of 5: 1148 samples, 0 with a position the pen never had  
+ok   Philips_VG_8020 port 2, nudge: 1323 samples, 0 with a position the pen never had  
+ok   National_CF-3300 port 1, steps: 3670 samples, 0 with a position the pen never had  
+ok   National_CF-3300 port 1, lifts: 2563 samples, 0 with a position the pen never had  
+ok   National_CF-3300 port 1, lifts, a little slower: 2543 samples, 0 with a position the pen never had  
+ok   National_CF-3300 port 1, lifts, slower: 2570 samples, 0 with a position the pen never had  
+ok   National_CF-3300 port 1, jumps: 1143 samples, 0 with a position the pen never had  
+ok   National_CF-3300 port 1, a jump of 5: 1143 samples, 0 with a position the pen never had  
+ok   National_CF-3300 port 1, nudge: 1316 samples, 0 with a position the pen never had  
+ok   National_CF-3300 port 2, steps: 3650 samples, 0 with a position the pen never had  
+ok   National_CF-3300 port 2, lifts: 2533 samples, 0 with a position the pen never had  
+ok   National_CF-3300 port 2, lifts, a little slower: 2534 samples, 0 with a position the pen never had  
+ok   National_CF-3300 port 2, lifts, slower: 2542 samples, 0 with a position the pen never had  
+ok   National_CF-3300 port 2, jumps: 1144 samples, 0 with a position the pen never had  
+ok   National_CF-3300 port 2, a jump of 5: 1144 samples, 0 with a position the pen never had  
+ok   National_CF-3300 port 2, nudge: 1314 samples, 0 with a position the pen never had  
+ok   Philips_NMS_8250 port 1, steps: 3523 samples, 0 with a position the pen never had  
+ok   Philips_NMS_8250 port 1, lifts: 2454 samples, 0 with a position the pen never had  
+ok   Philips_NMS_8250 port 1, lifts, a little slower: 2474 samples, 0 with a position the pen never had  
+ok   Philips_NMS_8250 port 1, lifts, slower: 2518 samples, 0 with a position the pen never had  
+ok   Philips_NMS_8250 port 1, jumps: 1101 samples, 0 with a position the pen never had  
+ok   Philips_NMS_8250 port 1, a jump of 5: 1101 samples, 0 with a position the pen never had  
+ok   Philips_NMS_8250 port 1, nudge: 1270 samples, 0 with a position the pen never had  
+ok   Philips_NMS_8250 port 2, steps: 3505 samples, 0 with a position the pen never had  
+ok   Philips_NMS_8250 port 2, lifts: 2467 samples, 0 with a position the pen never had  
+ok   Philips_NMS_8250 port 2, lifts, a little slower: 2482 samples, 0 with a position the pen never had  
+ok   Philips_NMS_8250 port 2, lifts, slower: 2495 samples, 0 with a position the pen never had  
+ok   Philips_NMS_8250 port 2, jumps: 1096 samples, 0 with a position the pen never had  
+ok   Philips_NMS_8250 port 2, a jump of 5: 1099 samples, 0 with a position the pen never had  
+ok   Philips_NMS_8250 port 2, nudge: 1267 samples, 0 with a position the pen never had  
+ok   zerobas_CBIOS_MSX1_EU port 1, steps: 4000 samples, 0 with a position the pen never had  
+ok   zerobas_CBIOS_MSX1_EU port 1, lifts: 4000 samples, 0 with a position the pen never had  
+ok   zerobas_CBIOS_MSX1_EU port 1, lifts, a little slower: 4000 samples, 0 with a position the pen never had  
+ok   zerobas_CBIOS_MSX1_EU port 1, lifts, slower: 4000 samples, 0 with a position the pen never had  
+ok   zerobas_CBIOS_MSX1_EU port 1, jumps: 2598 samples, 0 with a position the pen never had  
+ok   zerobas_CBIOS_MSX1_EU port 1, a jump of 5: 2598 samples, 0 with a position the pen never had  
+ok   zerobas_CBIOS_MSX1_EU port 1, nudge: 2628 samples, 0 with a position the pen never had  
+ok   zerobas_CBIOS_MSX1_EU port 2, steps: 4000 samples, 0 with a position the pen never had  
+ok   zerobas_CBIOS_MSX1_EU port 2, lifts: 4000 samples, 0 with a position the pen never had  
+ok   zerobas_CBIOS_MSX1_EU port 2, lifts, a little slower: 4000 samples, 0 with a position the pen never had  
+ok   zerobas_CBIOS_MSX1_EU port 2, lifts, slower: 4000 samples, 0 with a position the pen never had  
+ok   zerobas_CBIOS_MSX1_EU port 2, jumps: 2588 samples, 0 with a position the pen never had  
+ok   zerobas_CBIOS_MSX1_EU port 2, a jump of 5: 2588 samples, 0 with a position the pen never had  
+ok   zerobas_CBIOS_MSX1_EU port 2, nudge: 2622 samples, 0 with a position the pen never had  
+pad_replay: FAIL

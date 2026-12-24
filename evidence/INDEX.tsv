@@ -4134,6 +4134,7 @@ evidence/p0cbc2_knife_ls1.out	d49414bf1e27	tools/install-repack-machine.py	--mer
 evidence/p1closure.out	ad9558830343	tools/check_tenant_closure.py	build/basic-reloc.sym sub/basic-resident-abi.inc		stated	file
 evidence/p1dta_run.out	88aa7cbd0fff				unknown	
 evidence/p1wa_probe.py	d39fd5431955				n/a	
+evidence/pad_replay_refs.out		probes/bios/pad_replay.py	Philips_VG_8020 National_CF-3300 Philips_NMS_8250 zerobas_CBIOS_MSX1_EU		stated	file
 evidence/padtrace_decode.out	601a44c9fdc4				unknown	
 evidence/padtrace_probe.py	601a44c9fdc4				n/a	
 evidence/padwatch.py	ec0f7da7d86c				n/a	

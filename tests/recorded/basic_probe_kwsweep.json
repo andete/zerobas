@@ -960,6 +960,17 @@
    },
    {
     "cases":[
+     ["direct",["1 cload\"zr\""]],
+     ["direct",["1 cload"]]
+    ],
+    "params":{"batch":true,"boot":8.0,"cap_gap":2.5,"capture":["stored_line",63094],"cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["NEW"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "0b8001009b227a722200",
+     "078001009b00"
+    ]
+   },
+   {
+    "cases":[
      ["direct",["1 delete 20"]],
      ["direct",["1 delete 20-30"]],
      ["direct",["1 delete -20"]],
@@ -981,17 +992,6 @@
      "0f800100aa200e64002c0e070000",
      "10800100aa200e64002c2c0e140000",
      "078001009e00"
-    ]
-   },
-   {
-    "cases":[
-     ["direct",["1 cload\"zr\""]],
-     ["direct",["1 cload"]]
-    ],
-    "params":{"batch":true,"boot":8.0,"cap_gap":2.5,"capture":["stored_line",63094],"cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["NEW"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
-    "result":[
-     "0b8001009b227a722200",
-     "078001009b00"
     ]
    },
    {
@@ -1665,6 +1665,10 @@
      ["direct",["1 screen 2:paint(1,1),\"a\""]],
      ["direct",["1 screen 2:paint(1,1),1,1,1"]],
      ["direct",["1 screen 2:paint(1,1),1,\"a\""]],
+     ["direct",["1 a=fpos(-1)"]],
+     ["direct",["1 a=fpos(\"a\")"]],
+     ["direct",["1 a=fpos(1)"]],
+     ["direct",["1 a=fpos(16)"]],
      ["direct",["1 a=fre()"]],
      ["direct",["1 a=fre(\"\",\"\")"]],
      ["direct",["1 a=val(5)"]],
@@ -2431,6 +2435,10 @@
      "14800100c520133abf28122c12292c22612200",
      "16800100c520133abf28122c12292c122c122c1200",
      "16800100c520133abf28122c12292c122c22612200",
+     "0e80010041efffa728f2122900",
+     "0f80010041efffa7282261222900",
+     "0d80010041efffa728122900",
+     "0e80010041efffa7280f102900",
      "0c80010041efff8f282900",
      "1180010041efff8f2822222c22222900",
      "0d80010041efff9428162900",
@@ -3345,6 +3353,10 @@
      ["stored",["SCREEN 2:PAINT(1,1),\"A\""]],
      ["stored",["SCREEN 2:PAINT(1,1),1,1,1"]],
      ["stored",["SCREEN 2:PAINT(1,1),1,\"A\""]],
+     ["stored",["A=FPOS(-1)"]],
+     ["stored",["A=FPOS(\"A\")"]],
+     ["stored",["A=FPOS(1)"]],
+     ["stored",["A=FPOS(16)"]],
      ["stored",["A=FRE()"]],
      ["stored",["A=FRE(\"\",\"\")"]],
      ["stored",["A=VAL(5)"]],
@@ -4103,6 +4115,10 @@
      "  Type mismatch in 10                     Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    ",
      "  Syntax error in 10                      Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    ",
      "  Type mismatch in 10                     Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    ",
+     "  Ok                                      10 A=FPOS(-1)                           RUN                                     Illegal function call in 10             Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            ",
+     "  Ok                                      10 A=FPOS(\"A\")                          RUN                                     Type mismatch in 10                     Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            ",
+     "  Ok                                      10 A=FPOS(1)                            RUN                                     Internal error in 10                    Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            ",
+     "  Ok                                      10 A=FPOS(16)                           RUN                                     Bad file number in 10                   Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            ",
      "  Ok                                      10 A=FRE()                              RUN                                     Syntax error in 10                      Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            ",
      "  Ok                                      10 A=FRE(\"\",\"\")                         RUN                                     Syntax error in 10                      Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            ",
      "  Ok                                      10 A=VAL(5)                             RUN                                     Type mismatch in 10                     Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            ",
@@ -4218,36 +4234,6 @@
      "  Ok                                      10 POKE&HE001,0                         20 POKE&HE001,PEEK(&HE001)+1            30 IF PEEK(&HE001)<2 THEN RUN 20        40 PRINT\"[\";PEEK(&HE001);\"]\"            RUN                                     [ 2 ]                                   Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    ",
      "  Ok                                      10 A=VPEEK(4096)                        20 IF A=99 THEN PRINT\"[2x]\":END         30 VPOKE 4096,99:RUN                    RUN                                     [2x]                                    Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            ",
      "  Ok                                      PRINT\"[\";BIN$(5);\"]\"                    [101]                                   Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    "
-    ]
-   },
-   {
-    "cases":[
-     ["direct",["1 a=fpos(-1)"]],
-     ["direct",["1 a=fpos(\"a\")"]],
-     ["direct",["1 a=fpos(1)"]],
-     ["direct",["1 a=fpos(16)"]]
-    ],
-    "params":{"batch":true,"boot":8.0,"cap_gap":2.5,"capture":["stored_line",63094],"cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["NEW"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
-    "result":[
-     "0e80010041efffa728f2122900",
-     "0f80010041efffa7282261222900",
-     "0d80010041efffa728122900",
-     "0e80010041efffa7280f102900"
-    ]
-   },
-   {
-    "cases":[
-     ["stored",["A=FPOS(-1)"]],
-     ["stored",["A=FPOS(\"A\")"]],
-     ["stored",["A=FPOS(1)"]],
-     ["stored",["A=FPOS(16)"]]
-    ],
-    "params":{"batch":true,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["NEW","CLS"],"run_gap":null,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
-    "result":[
-     "  Ok                                      10 A=FPOS(-1)                           RUN                                     Illegal function call in 10             Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       ",
-     "  Ok                                      10 A=FPOS(\"A\")                          RUN                                     Type mismatch in 10                     Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       ",
-     "  Ok                                      10 A=FPOS(1)                            RUN                                     Internal error in 10                    Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       ",
-     "  Ok                                      10 A=FPOS(16)                           RUN                                     Bad file number in 10                   Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color  auto   goto   list   run       "
     ]
    }
   ]
