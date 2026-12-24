@@ -138,7 +138,7 @@ def main():
         except Overflow:
             continue
         if sx == sy == "%" and op == "-" and y == -32768:
-            continue                # wraps: basic/float-arith.asm combine_sub has its own rule
+            continue                # wraps: basic/float-arith.asm op_int's `-` has its own rule
         cases += 1
         exact = {"+": x + y, "-": x - y, "*": x * y}[op]
         line = f"X{sx}={text(x)}:Y{sy}={text(y)}:A#=X{sx}{op}Y{sy}"

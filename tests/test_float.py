@@ -478,7 +478,7 @@ def run_f2(m, s, ck):
         ckf(f"eval({name}) value", decode_fac(m, s), D(want))
 
     # --- F2 review: float relationals must PRESERVE ev_rel's requested ------
-    # relation bits in C across the widen/fp_cmp core (combine_cmp pushes BC
+    # relation bits in C across the widen/fp_cmp core (op_dbl pushes BC
     # on its float path). Caught by the full differential gate: with C
     # trashed to a value holding the =/> bits, every float `=`/`>` compare
     # passed by luck and every `<`/`<>`/`<=` answered wrong (spec §10.1).

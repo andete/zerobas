@@ -2,9 +2,8 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 
 ; float-arith.asm -- the floating-point arithmetic core, included only inside
-; basic/main.asm. It holds the typed binary operators (combine_add, combine_sub,
-; combine_mul, combine_div_float, combine_pow, combine_cmp), the operands as doubles
-; (dac_dbl, ops_dbl, dbl_int, int_bcd), the store coercions (fac_to_sng, fac_to_dbl),
+; basic/main.asm. It holds the binary operators (op_int, op_dbl, op_pow), the
+; operands as doubles (op_right, dac_dbl, opd_dbl, dbl_int, int_bcd), the store coercions (fac_to_sng, fac_to_dbl),
 ; conversion of the FAC to integers (domain_convert_core, fac_to_int_*), signed integer
 ; \ and MOD (signed_div_de_bc, signed_mod_de_bc), the cmp16_bits and div10 leaves that
 ; must sit in the page-0 low region, and the console row-bound helpers crt_rows / crt_cp.
@@ -432,19 +431,21 @@ dbl_uint:
                 pop     hl
                 jr      dbl_tail
 
-; --- ops_dbl: a binary operator's two operands. DAC := the left one (LHS_FACTYP, and
-; FP_LHSVAL or LHS_FAC), ARG := the right one (FACTYP, and DE or DAC), both doubles.
-; Clobbers A, B, C, DE, HL.
-ops_dbl:
+; --- op_right: ARG := a binary operator's right operand (FACTYP, and DE or DAC) as a double. In: C = the
+; operator's id; for `^` MATH_N := it as an int16, 0 when it is outside. Clobbers A, B, C, DE, HL.
+op_right:
+                ld      a,(FACTYP)
+                cp      3
+                jp      z,type_mismatch_set
+                ld      a,c
+                cp      POW_TOKEN-GT_TOKEN
+                call    z,op_power
                 ld      a,(FACTYP)
                 ld      hl,DAC
                 ld      bc,ARG
-                call    opd_dbl
-                ld      a,(LHS_FACTYP)
-                ld      de,(FP_LHSVAL)
-                ld      hl,LHS_FAC
-                ld      bc,DAC
-opd_dbl:                                    ; BC -> the cell, A = the type, DE / HL the source
+; --- opd_dbl: the 8 bytes at BC := a number as a double: A = its type, DE = an integer, HL -> a real one's bytes.
+; Clobbers A, B, C, DE, HL.
+opd_dbl:
                 cp      2
                 jr      nz,opd_float
                 ld      h,b
@@ -656,23 +657,15 @@ npks_lp:
 ; =============================================================================
 
 ; --- push_lhs_frame: DE = the lhs -> push the lhs frame, sized by its type ---
-; and set FACTYP := 2. The matching combine_* pops the frame
-; (pop_lhs_and_probe, basic/input.asm). Top first:
+; and set FACTYP := 2. The climber's cl_red_num (basic/expr.asm) takes it off again. Top first:
 ;
 ;     [FACTYP]  then  int16 (2): the lhs DE                       -> 4 B
 ;                     single (4, or 3: < 5): FAC+0, FAC+2          -> 6 B
 ;                     double (8: > 5): FAC+0, +2, +4, +6           -> 10 B
 ;
 ; Each type keeps only what its readers read, so a pending `1+(` costs what the VG-8020 holds
-; per level: 8 + the operand's width (spec-basic-deepexpr-guard.md §5.3):
-;   * an int16 lhs is its DE (FP_LHSVAL); LHS_FAC is never read when
-;     LHS_FACTYP = 2;
-;   * a float lhs is its FAC bytes; its DE is never read (FP_LHSVAL is read
-;     only under LHS_FACTYP = 2), so it is not pushed;
-;   * a single needs FAC+0..3 alone: ops_dbl takes the lead
-;     byte and 3 digit bytes of any type but 8. The split is
-;     `cp 5` on both sides. No type is 5 (FACTYP is only ever 2 3 4 8), and
-;     pop_lhs_and_probe's NZ relies on that.
+; per level: 8 + the operand's width (spec-basic-deepexpr-guard.md §5.3). No type is 5 (FACTYP is
+; only ever 2 3 4 8).
 ;
 ; The return address is popped into HL first because the frame must stay on
 ; the stack after this routine returns; pushes on top of our own return
@@ -681,9 +674,8 @@ npks_lp:
 ; dead), pushes the FAC words through HL, and resets FACTYP inline; a
 ; `push de / jp set_factyp2` tail is 23 T slower, which the double path cannot
 ; pay.
-; The call must stay open-coded (`call push_lhs_frame`) at all four sites (the
-; climber's two shifts, basic/expr.asm; NEXT's two, basic/program.asm): a
-; helper wrapping it would put its own return address inside the frame.
+; The call must stay open-coded (`call push_lhs_frame`) at the climber's two shifts
+; (basic/expr.asm): a helper wrapping it would put its own return address inside the frame.
 ; Clobbers A, DE, HL; BC is kept (the climber's relational shift holds the
 ; relation bits in C across this call). Returns A = 2. FACTYP is reset after
 ; the capture.
@@ -719,19 +711,12 @@ plf_sgl:
                 ex      de,hl
                 jp      (hl)
 
-; (pop_lhs_and_probe lives in basic/input.asm)
-
-; --- set_factyp_int_ret: FACTYP := 2, ret. Shared tail for combine_add/sub/
-; mul's int-fast-path success returns (the result value is already in DE).
-; Clobbers A. An alias of expr.asm's set_factyp2.
-set_factyp_int_ret equ set_factyp2
-
 ; =============================================================================
 ; abs16
 ; =============================================================================
 
 ; --- abs16: HL = signed int16 -> HL = |HL|, A = the original sign (0/$80). -
-; Used by combine_mul for both operands. Clobbers A, DE.
+; Used by op_int's `*` for both operands. Clobbers A, DE.
 abs16:
                 ld      a,h
                 and     $80
@@ -745,135 +730,159 @@ abs16:
 ; (mul16x16_32 lives in basic/input.asm)
 
 ; =============================================================================
-; combine_* -- expr.asm binary-operator dispatch entry points
+; + - * / ^ and the comparisons
 ; =============================================================================
-; Called with the LHS frame already pushed via push_lhs_frame ([FACTYP] on
-; top, then the lhs DE (an int16 lhs) or its 4 / 8 FAC bytes (a single / a
-; double)) and DE/FACTYP/FAC holding the just-evaluated RHS. Each pops the
-; frame (into LHS_FACTYP and FP_LHSVAL or LHS_FAC: pop_lhs_and_probe), decides
-; int fast path vs BCD widen-and-combine, and returns DE = result with FACTYP
-; set (2 for the int paths, 8 for any float path).
-
-; --- combine_add / combine_sub: ev_e's '+'/'-' sites. Two thin entry points
-; sharing one body (FP_OPMODE, own scratch, 0=add/1=sub). The int fast path
-; differs only in adc-vs-sbc (both set P/V on signed 16-bit overflow, unlike
-; plain ADD HL,ss) and which BCD op to promote into; the float path differs
-; only in which BCD op to call. Clobbers A, B, C, D, E, H, L.
-; each combine_* starts with pop_lhs_and_probe, which takes push_lhs_frame's typed
-; frame off its caller's stack: a data-dependent effect for the caller
-; z80flow: stack-effect var
-; Evidence: evidence/loopprof_host.out, evidence/loopprof_host.py, tests/test_intfast.py.
-combine_add:
-                xor     a
-                jr      caddsub_go
-; as combine_add
-; z80flow: stack-effect var
-combine_sub:
-                ld      a,1
-caddsub_go:
-                ld      (FP_OPMODE),a
-                call    pop_lhs_and_probe
-                jr      nz,caddsub_dbl
-                ld      hl,(FP_LHSVAL)
-                ld      a,(FP_OPMODE)
-                or      a                   ; CF=0 (needed by adc/sbc) + tests the mode
-                jr      nz,caddsub_int_sub
-                adc     hl,de
-                jr      caddsub_int_check
-caddsub_int_sub:
+; --- op_int: HL = the left operand, DE = the right one, both integers; FACTYP 2. C = the operator's id (3..7 + - * / ^,
+; or $10 | the relation bits asked for). Out: the result in DE under FACTYP 2, or in DAC under 4 or 8.
+; Clobbers A, B, C, DE, HL.
+; Evidence: evidence/loopprof_host.out, evidence/loopprof_host.py.
+op_int:
+                ld      a,c
+                sub     PLUS_TOKEN-GT_TOKEN
+                jr      nz,opi_sub
+                adc     hl,de               ; CF = 0
+                jp      pe,opi_undo
+opi_ok:
+                ex      de,hl
+                ret
+opi_undo:                                   ; past the integers: HL = the left operand again
+                or      a
                 sbc     hl,de
-caddsub_int_check:
-                jp      po,caddsub_ok       ; P/V clear -> no signed overflow
-                ; Overflowed. Promote to a double, except for a subtract whose
-                ; RHS is $8000: there the reference's int subtract wraps mod
-                ; 65536 (`0-cint(-32768)` prints -32768,
-                ; `32767-cint(-32768)` prints -1; docs/fixpoint8000-msx1-sweep.md
-                ; §5.4). $8000 is its own two's-complement negation, so an
-                ; `a + neg16(b)` subtract could not see the overflow at all.
-                ; `sbc hl,de` has already produced the wrapped value, so the
-                ; quirk is that value, made a double. '+' is not exempt
-                ; (`(-32768\1)+(-32768\1)` promotes to -65536), which is why
-                ; the operation mode is tested and not just DE.
-                or      a                   ; A still holds FP_OPMODE
-                jr      z,caddsub_dbl       ; '+' -> always promote
+                jr      opi_dbl
+opi_sub:
+                dec     a
+                jr      nz,opi_mul
+                sbc     hl,de               ; CF = 0
+                jp      po,opi_ok
+                ; -32768 on the right: the reference's result wraps (`0-cint(-32768)` is -32768,
+                ; `32767-cint(-32768)` is -1), and is a double. With `+` it does not wrap.
+                ; Evidence: docs/fixpoint8000-msx1-sweep.md §5.4.
                 ld      a,d
                 xor     $80
                 or      e
-                jr      nz,caddsub_dbl      ; '-' promotes, unless the RHS is $8000:
-                ex      de,hl               ; then the wrapped value, as a double
-                jp      fac_to_dbl
-caddsub_ok:
                 ex      de,hl
-                jp      set_factyp_int_ret
-caddsub_dbl:                                ; the float path, and the int path's
-                call    ops_dbl ; promotion (DE = the rhs either way)
-caddsub_disp:
-                ld      a,(FP_OPMODE)
-                or      a
-                jp      z,fp_add
-                jp      fp_sub
-
-; --- combine_mul: ev_t's '*' site. The int path checks the signed 16-bit
-; product against the sign-dependent bound (32767 positive / 32768 negative)
-; via a full unsigned 32-bit magnitude product (mul16x16_32): mul16's
-; low-16-only result can't distinguish "exact" from "wrapped".
-; as combine_add
-; z80flow: stack-effect var
-combine_mul:
-                call    pop_lhs_and_probe
-                jp      nz,cmul_zero        ; a float operand: zero products first
-                                            ; (basic/pubent-ptrget.inc), then cmul_dbl
-                ld      hl,(FP_LHSVAL)
-                ; The product's sign rides C (abs16 and mul16x16_32 keep it) and
-                ; the rhs rides the stack.
-                push    de                  ; the rhs, for cmul_overflow
+                jp      z,fac_to_dbl
+                ex      de,hl
+                add     hl,de               ; the left operand again
+                jr      opi_dbl
+opi_mul:
+                dec     a
+                jr      nz,opi_rest
+                ; The magnitudes' full 32-bit product, against 32767 or, for a negative one, 32768.
+                push    hl                  ; both, for a product past the integers
                 push    de
-                call    abs16               ; HL=|lhs|, A=lhs sign (0/$80)
+                push    de
+                call    abs16               ; HL = |left|, A = its sign (0 / $80)
                 ld      c,a
-                ex      (sp),hl             ; HL = the rhs, (SP) = |lhs|
-                call    abs16               ; HL=|rhs|, A=rhs sign
+                ex      (sp),hl
+                call    abs16               ; HL = |right|, A = its sign
                 xor     c
                 ld      c,a                 ; C = the product's sign
-                ex      de,hl               ; DE = |rhs|
-                pop     hl                  ; HL = |lhs|
-                call    mul16x16_32         ; DE:HL = the 32-bit unsigned product
+                ex      de,hl
+                pop     hl
+                call    mul16x16_32         ; DE:HL = the product; C kept
                 ld      a,d
                 or      e
-                jr      nz,cmul_overflow    ; high word nonzero -> definitely > 32768
-                ex      de,hl               ; DE = P
+                jr      nz,opi_mulbig
+                ex      de,hl
                 ld      hl,32768
-                sbc     hl,de               ; (CF clear from the `or`) borrows iff P > 32768
-                jr      c,cmul_overflow
-                pop     hl                  ; drop the rhs
+                sbc     hl,de               ; CF = 0
+                jr      c,opi_mulbig
+                pop     hl
+                pop     hl
                 ld      a,c
                 jp      int_signed          ; the sign, and +32768 as a single
-cmul_overflow:
-                pop     de                  ; DE = the rhs, as ops_dbl
-cmul_dbl:                                   ; wants it (the float path's is live)
-                call    ops_dbl
-                jp      fp_mul        ; overflow raises inside
+opi_mulbig:
+                pop     de
+                pop     hl
+                ld      c,STAR_TOKEN-GT_TOKEN
+                jr      opi_dbl
+opi_rest:
+                bit     4,c
+                jr      z,opi_dbl           ; `/` and `^` work on doubles
+                call    cmp16_bits
+                jr      op_rel
+opi_dbl:                                    ; two integers as doubles
+                ld      (MATH_N),de         ; for `^`
+                push    bc
+                push    hl
+                ld      hl,ARG
+                call    dbl_int
+                pop     de
+                ld      hl,DAC
+                call    dbl_int
+                pop     bc
 
-; --- combine_div_float: ev_t's '/' site. Always float ----------------------
-; ('/' is always real division, always double).
-; as combine_add
-; z80flow: stack-effect var
-combine_div_float:
-                call    pop_lhs_and_probe   ; ZF result ignored -- '/' is always
-                                            ; float regardless
-                call    ops_dbl
-                ld      a,(ARG)             ; a zero divisor is raised here, at once,
+; --- op_dbl: DAC := DAC op ARG, two doubles, FACTYP := 8; a comparison gives -1 or 0 in DE under FACTYP 2.
+; In: C as op_int; for `*` B = the left operand's type and FACTYP the right one's. Past the range is Overflow.
+; Clobbers A, B, C, DE, HL.
+op_dbl:
+                ld      a,c
+                sub     PLUS_TOKEN-GT_TOKEN
+                jp      z,fp_add
+                dec     a
+                jp      z,fp_sub
+                dec     a
+                jr      z,opd_mul
+                dec     a
+                jr      z,opd_div
+                dec     a
+                jr      z,op_pow
+                push    bc
+                call    fp_cmp
+                pop     bc
+; --- op_rel2: FACTYP := 2, then --- op_rel: DE := -1 when the relation A (1 <, 2 =, 4 >) is one of those asked for in C,
+; else 0. Clobbers A, B.
+op_rel2:
+                ld      b,a
+                call    set_factyp2
+                ld      a,b
+op_rel:
+                ld      de,0
+                and     c
+                ret     z
+                dec     de
+                ret
+opd_div:
+                ld      a,(ARG)
                 or      a
-                ld      a,11                ; with VALTYP 8, as the VG-8020 does;
-                                            ; fp_div's own test stays
-                                            ; Evidence: evidence/deferr_side_run.out.
-                jp      z,raise_now8
-                jp      fp_div        ; overflow raises inside
+                jp      nz,fp_div
+                ld      a,11                ; a zero divisor is raised at once, with VALTYP 8,
+                jp      raise_now8          ; as the VG-8020 does (evidence/deferr_side_run.out)
+opd_mul:
+                ; A zero product has exponent byte 0 and the digits of one operand: the left one's when either
+                ; is a double, else the right one's (evidence/KOP_run1.out, KOP ZM).
+                ld      hl,DAC
+                ld      a,(ARG)
+                or      a
+                jr      z,opd_zero
+                ld      a,(hl)
+                or      a
+                jp      nz,fp_mul
+opd_zero:
+                ld      a,(FACTYP)
+                or      b
+                and     8
+                jr      nz,opd_zleft
+                ex      de,hl
+                ld      hl,ARG
+                ld      bc,8
+                ldir
+opd_zleft:
+                xor     a
+                ld      (DAC),a
+                jp      fac_is_dbl
+op_power:                                   ; `^`: MATH_N := the right operand as an int16
+                call    factyp_is2
+                jr      z,opw_int
+                xor     a
+                ld      (CVT_MODE),a
+                call    domain_convert_core
+opw_int:
+                ld      (MATH_N),de
+                ret
 
-; =============================================================================
-; combine_pow -- ev_pw's `^` site
-; =============================================================================
-; Always float (like combine_div_float; docs/mathpack.md §5). Every
-; disposition/classification
+; --- op_pow: DAC := DAC ^ ARG, MATH_N = ARG as an int16 (op_right, op_int), FACTYP := 8 (docs/mathpack.md §5). Every
 ; decision is made here, never in the tenant: `A` is not preserved across
 ; CALSLT, so a domain/error status byte can't ride back from fp_pow in a
 ; register; only CF (subrom_call's "sub-ROM absent" signal) is reliable.
@@ -887,19 +896,8 @@ combine_div_float:
 ;
 ; The tenant (sub/fp_pow.asm, SUBROM_IDX_POW) receives x in DAC, y in ARG, n in DE and j in L.
 ; It leaves the result in DAC; cpow_tail sets FACTYP and DE.
-; as combine_add
-; z80flow: stack-effect var
-combine_pow:
-                call    pop_lhs_and_probe   ; ZF ignored -- ^ is always float
-                call    factyp_is2
-                jr      z,cpow_y_int
-                xor     a                   ; y as an int16: 0 when it is outside
-                ld      (CVT_MODE),a
-                call    domain_convert_core
-cpow_y_int:
-                push    de
-                call    ops_dbl             ; DAC := x, ARG := y
-                pop     de
+op_pow:
+                ld      de,(MATH_N)
                 ld      a,(ARG)
                 or      a
                 jr      nz,cpow_y_nonzero
@@ -951,34 +949,6 @@ cpow_tail:
                 call    subrom_call         ; the result in FAC (compute-only tenant)
                 pop     ix
                 jp      fac_is_dbl
-
-; --- combine_cmp: ev_rel's numeric-compare site. Both-int -> cmp16_bits ----
-; (tail-called). Any float -> widen both to double + fp_cmp. FACTYP is always
-; reset to 2 (a relational always yields an int -1/0), and the relation bit is
-; returned in A as cmp16_bits' caller (ev_rel, expr.asm) expects.
-; Preserves BC: the caller (expr.asm's cl_red_rel) still holds the requested
-; relation bits in C across this call (its `and c` intersect comes right
-; after). cmp16_bits leaves BC alone, but the float path's widen/BCD core
-; clobbers everything, so it saves/restores BC itself.
-; as combine_add
-; z80flow: stack-effect var
-combine_cmp:
-                call    pop_lhs_and_probe
-                jr      nz,ccmp_float
-                call    set_factyp2
-                ld      hl,(FP_LHSVAL)
-                jp      cmp16_bits          ; tail call: A = relation bit
-ccmp_float:
-                push    bc                  ; C = ev_rel's requested relation bits
-                call    ops_dbl
-                call    fp_cmp
-                ld      e,a                 ; E = relation bit (DE is dead here:
-                                            ; ev_rel overwrites it with the -1/0
-                                            ; result right after the intersect)
-                call    set_factyp2
-                pop     bc
-                ld      a,e
-                ret
 
 ; =============================================================================
 ; Signed \ and MOD

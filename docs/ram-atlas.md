@@ -650,7 +650,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F7C4-$F7C4` | 1 |   | I:M | I:M | I:M | I:M |   | I:M B:M | I:M | TRACEFLAG |
 | `$F7C5-$F7C5` | 1 |   |   |   |   |   |   | B:S | B:S | FBUFFR/TKOVF |
 | `$F7C6-$F7CC` | 7 |   | B:M | B:M | B:M | B:M |   |   |   | FOUTBUF/MATH_T/NUMBUF |
-| `$F7CD-$F7F7` | 43 |   |   |   |   |   |   |   |   | MATH_A, MATH_X, DIVREM/SQR_R, FPD_PB, FPD_SH, FPD_SLOT, MATH_N, MATH_J, LHS_FAC, LHS_FA... |
+| `$F7CD-$F7F7` | 43 |   |   |   |   |   |   |   |   | MATH_A, MATH_X, DIVREM/SQR_R, FPD_PB, FPD_SH, FPD_SLOT, MATH_N, MATH_J, DAC/FAC, FAC |
 | `$F7F8-$F7F9` | 2 |   | B:M | B:M | B:M | B:M |   |   |   | (in DAC/FAC), (in FAC) |
 | `$F7FA-$F7FD` | 4 |   |   |   |   |   |   |   |   | (in DAC/FAC), (in FAC) |
 | `$F7FE-$F7FE` | 1 |   |   |   |   |   |   | B:MS | B:MS | CVT_MODE/DACG/TKNZPOS |
@@ -659,11 +659,11 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F804-$F805` | 2 |   |   |   |   |   |   | B:S | B:S | FOSIGCOUNT/TKVALEND |
 | `$F806-$F829` | 36 |   |   |   |   |   |   |   |   | FO_DIG/FPQ/MP_T, MP_ACC |
 | `$F82A-$F82A` | 1 |   |   |   |   |   |   | B:S | B:S | GFX_VBUF/MULCAND/PLY_XSP/TKDIG |
-| `$F82B-$F841` | 23 |   |   |   |   |   |   |   |   | MULTPLR/PLY_NUMOVF, MUL32, PLF_RA, PLF_RA2, DIVPAD/SQR_Q |
+| `$F82B-$F841` | 23 |   |   |   |   |   |   |   |   | MULTPLR/PLY_NUMOVF, MUL32, DIVPAD/SQR_Q |
 | `$F842-$F846` | 5 |   |   |   |   |   |   | B:S | B:S | TKPOS, TKINTLEN, TKHAVESIG, TKEXP |
 | `$F847-$F84A` | 4 |   |   |   |   |   |   |   |   | TKEXPD, TKEXPSIGN, TKDEXP, ARG |
 | `$F84B-$F84C` | 2 |   |   |   |   |   |   | B:S | B:S | TKSRCSAVE, (in ARG) |
-| `$F84D-$F855` | 9 |   |   |   |   |   |   |   |   | ARGG/FP_LHSVAL, FP_OPMODE, FP_RSIGN, (in ARG) |
+| `$F84D-$F855` | 9 |   |   |   |   |   |   |   |   | ARGG, FP_RSIGN, (in ARG) |
 | `$F856-$F856` | 1 |   |   |   |   |   |   | B:M | B:M | KEYARG |
 | `$F857-$F857` | 1 |   | B:M | B:M | B:M | B:M |   |   |   | RNDX |
 | `$F858-$F85E` | 7 |   | B:M | B:M | B:M | B:M |   | B:M |   | RND_SEED |

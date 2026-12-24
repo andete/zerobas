@@ -465,15 +465,9 @@ basicint_73e5:
     ENDIF
 
 
-; cl_leaf -- the evaluator's leaf for each binary operator, by id (token -
-; GT_TOKEN, 3..14), read only by basic/expr.asm's climber (`ld hl,cl_leaf-6`).
-; Pure data: nothing falls into it, no `jr` reaches it.
+; cl_leaf -- the evaluator's leaf for each operator on integers alone, by id (token - GT_TOKEN, 8..14), read only by
+; basic/expr.asm's climber (`ld hl,cl_leaf-16`). Pure data: nothing falls into it, no `jr` reaches it.
 cl_leaf:
-                dw      combine_add         ; + (combine_*: the typed frame)
-                dw      combine_sub         ; -
-                dw      combine_mul         ; *
-                dw      combine_div_float   ; /  ALWAYS float (spec §10.1)
-                dw      combine_pow         ; ^
                 dw      lg_and              ; AND (lg_apply's byte cores)
                 dw      lg_or
                 dw      lg_xor

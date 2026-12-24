@@ -56,7 +56,7 @@ ex_get ex_input ex_interval ex_kill ex_lfiles ex_line ex_list ex_llist ex_lprint
 ex_motor ex_name ex_open ex_paint ex_play ex_preset ex_print_using ex_pset ex_put ex_renum ex_rset ex_sound
 ex_sprite ex_strig_stmt ex_time_assign ex_troff ex_tron
 ex_on_interval ex_on_key ex_on_sprite ex_on_strig exp_spc exp_tab
-combine_pow ev_dskf_body ev_f_base ev_f_csrlin ev_f_instr ev_f_play ev_f_point ev_f_sprite ev_f_varptr
+op_pow op_power ev_dskf_body ev_f_base ev_f_csrlin ev_f_instr ev_f_play ev_f_point ev_f_sprite ev_f_varptr
 ev_ff_cvd ev_ff_cvi ev_ff_cvs ev_ff_eof ev_ff_fpos ev_ff_loc ev_ff_lof ev_ff_pad ev_ff_posany
 ev_ff_varptrch ev_fn evmc_cdbl evmc_cint evmc_csng evmc_exp evmc_fix evmc_log evmc_sqr evmc_total
 str_dski str_fn_bin str_fn_oct str_mkd str_mki str_mks

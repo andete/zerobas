@@ -506,68 +506,6 @@ ms_strini_ent:                              ; $6627: STRINI
                 jp      ms_strini
     ENDIF
 
-; --- pop_lhs_and_probe: shared preamble for combine_add/sub/mul/cmp -------
-; (below): pops the lhs frame push_lhs_frame wrote (basic/float-arith.asm): its
-; [FACTYP] into LHS_FACTYP, then -- by that type, as push_lhs_frame sized it --
-; the lhs DE into FP_LHSVAL (2), FAC+0..3 into LHS_FAC (< 5: a single), or
-; FAC+0..7 (> 5: a double).
-; TWO return addresses sit on top of that frame when this runs: this routine's own
-; and its direct caller's (combine_* is reached by a plain "call" after
-; push_lhs_frame ran). Ours is stashed in RAM (PLF_RA; DE and BC must stay live) and
-; the caller's is CARRIED down the frame in HL: each `ex (sp),hl` takes one frame
-; word out and leaves the return address in its slot, so it ends in the frame's last
-; slot, where combine_* expects its own return address. Then jump to PLF_RA (a
-; "jp (hl)" is equivalent to a "ret" here but doesn't need the target on the
-; stack first). LD/PUSH/JP(HL) never touch flags, so the ZF the final "cp 2" sets
-; for our caller survives the restore.
-; out: ZF set iff both LHS_FACTYP and the current (rhs) FACTYP are int (==2); ZF
-; clear otherwise (no caller reads A after a NZ: each branches to its float path).
-; Clobbers A, HL (DE, BC preserved).
-; The NZ of any other pair is `cp 3`'s, which also refuses a string on the right:
-; Type mismatch. A string on the left never gets a frame (cl_lhs_str, basic/expr.asm).
-; takes push_lhs_frame's typed frame (4 / 6 / 10 B) off the stack
-; z80flow: stack-effect var
-pop_lhs_and_probe:
-                pop     hl                  ; HL = our own return address
-                ld      (PLF_RA),hl
-                pop     hl                  ; HL = our direct caller's (combine_*'s own)
-                                            ; return address, carried DOWN the frame by
-                                            ; `ex (sp),hl`
-                pop     af
-                ld      (LHS_FACTYP),a
-                cp      2
-                jr      z,plap_int          ; an int16 lhs: only its DE is there
-                ex      (sp),hl
-                ld      (LHS_FAC+0),hl
-                pop     hl
-                ex      (sp),hl
-                ld      (LHS_FAC+2),hl
-                cp      5
-                jr      c,plap_rhs          ; a single: done
-                pop     hl
-                ex      (sp),hl
-                ld      (LHS_FAC+4),hl
-                pop     hl
-                ex      (sp),hl
-                ld      (LHS_FAC+6),hl      ; a double
-plap_rhs:
-                ld      a,(FACTYP)
-plap_rtyp:
-                cp      3                   ; NZ, unless the rhs is a string
-                jp      z,type_mismatch_set
-plap_ret:
-                ld      hl,(PLF_RA)         ; does not affect flags
-                ; the return address went through PLF_RA: a return to RA+0
-                ; z80flow: return
-                jp      (hl)                ; jump to OUR return address directly (cheaper
-                                            ; than push+ret); flags reach our caller intact
-plap_int:
-                ex      (sp),hl
-                ld      (FP_LHSVAL),hl
-                call    factyp_is2          ; ZF set iff the rhs is int16 too
-                jr      z,plap_ret
-                jr      plap_rtyp
-
 ; --- mul16x16_32: HL(multiplicand, unsigned) * DE(multiplier, unsigned) ----
 ; -> 32-bit unsigned product in DE:HL (high:low). Classic shift-double-and-add
 ; over 16 iterations, MSB-first on the multiplier; extends expr.asm's mul16 (which

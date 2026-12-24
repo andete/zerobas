@@ -116,7 +116,7 @@ $8E (`SQR` $87). The equates are in [basic/sysvars.inc](../basic/sysvars.inc) an
 **How `^` is parsed.** There is one precedence climber in `expr.asm`. `^` is its tightest level (`CL_POW`) and every binary
 level is left-associative, so `2^3^2` is 64. Unary minus is the next level down: `ev_f_neg` parses its operand through
 `ev_pw`, an entry that admits only `^`. That gives `-2^2` = -4 and `2^-3^2` = `2^-(3^2)`. The `cl_leaf` entry for `^` is
-`combine_pow` ([basic/float-arith.asm](../basic/float-arith.asm)), always float; it classifies the exponent and
+`op_pow` ([basic/float-arith.asm](../basic/float-arith.asm)), always float; it classifies the exponent and
 dispatches (§5).
 
 **RAM.** The pack claims no cells of its own except `RND_SEED`. Its scratch ([basic/sysvars.inc](../basic/sysvars.inc)) is
@@ -206,7 +206,7 @@ records a worst of 1.69 units. The results beyond 2 ulp are in the fold zone (`x
 
 ## 5. `^`
 
-`combine_pow` classifies and every error is raised main-side. Evaluation order:
+`op_pow` classifies and every error is raised main-side. Evaluation order:
 
 1. `y = 0`: result 1.0, including `0^0`.
 2. `x = 0`: `y > 0` gives 0 (also for fractional `y`); `y < 0` is `Division by zero`, raised at once.

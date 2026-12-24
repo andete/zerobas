@@ -136,7 +136,6 @@ main basic/files.asm unused ms_ptrfil0
 main basic/files.asm unused pdfcb_resume
 main basic/files.asm unused ris_notlf
 main basic/files.asm unused rl_inl_bios
-main basic/float-arith.asm unused caddsub_disp
 main basic/float-arith.asm unused crt_cp
 main basic/float.asm unused basicint_3297
 main basic/float.asm unused flt_to_int16

@@ -880,8 +880,7 @@ svp_plus:
 ; Fractions, exponents, embedded blanks and values past int16 are all handled in
 ; tk_float, so VAL calls it rather than keeping a second copy (docs/spec-basic-valfloat.md §4a).
 ; Its token goes to the byte in front of FAC, so a real number's bytes land in FAC itself; an
-; integer's value is still in BC when it returns. That byte (LHS_FACTYP) is free here: a
-; pending left operand waits on the machine stack while the right one is worked out.
+; integer's value is still in BC when it returns.
 ; Evidence: evidence/val_probe.py.
 svp_flt:
                 ld      a,b
@@ -915,7 +914,7 @@ svp_long:
                                             ; `tokenise` clears it, and VAL does
                                             ; not go through tokenise
                 ld      de,FAC-1
-    IF LHS_FACTYP != FAC-1 || DBL_TOKEN != SNG_TOKEN+2 || INT2_TOKEN >= SNG_TOKEN || INT1_TOKEN >= SNG_TOKEN || INT_DIGIT_BASE+9 >= SNG_TOKEN
+    IF DBL_TOKEN != SNG_TOKEN+2 || INT2_TOKEN >= SNG_TOKEN || INT1_TOKEN >= SNG_TOKEN || INT_DIGIT_BASE+9 >= SNG_TOKEN
                 db      VAL_READS_THE_TOKEN_IN_FRONT_OF_FAC
     ENDIF
                 call    tk_float

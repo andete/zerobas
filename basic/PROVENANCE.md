@@ -3797,7 +3797,7 @@ only, lean 16 KB `basic.rom` byte-identical (pinned).
 |------|-------|------------------|--------|
 | `fac_to_int_strict` (domain −32769<x<32768) and `fac_to_int_addr` (domain −32769<x<65536, wrap-then-truncate) — both TRUNCATE, not round | — | oracle-pinned (§10.3: `2.9\1`→`2`, `-2.9\1`→`-2`; address domain `40000.1`→`40001`, `65535.5`→wraps to `0`) | sourced |
 | F1's `flt_to_int16` reworked to the same wrap-then-truncate shape but SILENT (no FPERR) — used eagerly on every float factor, per spec §1 | — | own design; supersedes F1's D-F1-2 half-up interim (§10.3 explicitly corrects it) | sourced |
-| Operator-site protocol: a fixed-size LHS frame (FACTYP+FAC, 9 significant bytes) is pushed onto the Z80 stack at every `+ - * relational` site before the RHS is evaluated (FACTYP reset to 2 first); `combine_add`/`sub`/`mul`/`cmp`/`div_float` pop it back and dispatch int-fast-path-with-overflow-promotion vs BCD widen-and-combine | — | own design (spec §1 bullet 4's named mechanism); overflow-promotion RESULTS are oracle-pinned (§10.2: `32767+1`→`32768.0` double, `3125*625`→`1953125` exact) | sourced |
+| Operator protocol: the left operand waits on the Z80 stack under its type, 2, 4 or 8 bytes; `cl_red_num` (basic/expr.asm) takes it off again and gives the operator two integers in HL and DE, or two doubles in DAC and ARG | the same on three references: `evidence/operands_probe.out` | black-box measurement of the stack and the work area; own code. Overflow-promotion RESULTS are oracle-pinned (§10.2: `32767+1`→`32768.0` double, `3125*625`→`1953125` exact) | sourced |
 | int⊗int overflow detection via the Z80 P/V flag after `ADC`/`SBC HL,ss` (`+`/`-`) and a full 32-bit unsigned product (`mul16x16_32`, `*`) — not 16-bit wraparound | — | own design; Z80 P/V-on-signed-overflow is architecture, not a reference-BASIC behaviour | sourced |
 | `/` is unconditionally the float path in the repack build (no int fast path) | — | oracle-pinned (§10.1: "`/` is always real division, always double") | sourced |
 | Relationals never int-convert either side — both operands widen to double when either is float | — | oracle-pinned (§10.1: `40000=40000!`→`-1`, no Overflow) | sourced |
@@ -3833,7 +3833,7 @@ operation" tail (`raf_zero_ok` / `type_mismatch_error` / `fp_runtime_error`,
 reached via a jump chain) reached through an intervening `call` boundary,
 so the abort's own final `ret` resumed the WRONG frame instead of unwinding
 past it. Fixed by having each such gate (`check_preexp_bounds` in
-float-arith.asm; `push_lhs_frame`/`pop_lhs_and_probe`, also float-arith.asm;
+float-arith.asm; `push_lhs_frame`, also float-arith.asm;
 `check_expr_errors`/`check_expr_errors_popbc` in interp.asm) explicitly
 discard the dead intervening return address(es) before jumping into the
 shared abort tail — own design, no oracle involvement (pure Z80 stack-frame

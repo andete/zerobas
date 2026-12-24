@@ -33,7 +33,7 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **392** in the MSX standard work area at or above `$F380`.
+* **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **387** in the MSX standard work area at or above `$F380`.
 * **disk** — 108 declared addresses in this project's own workspace `$E000..$F37F` (103 with a machine-readable width), plus **81** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
@@ -456,8 +456,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$F7E9` | 1 B | `basic` | `FPD_SLOT` | fp_div: low byte of the next quotient digit's place (1) |  |
 | `$F7EA` | 2 B | `basic` | `MATH_N` | EXP's n, LOG's decimal exponent, ^'s exponent (int16); the sign of |  |
 | `$F7EC` | 1 B | `basic` | `MATH_J` | EXP's and LOG's table index, SIN's quadrant, ^'s mode, ATN's |  |
-| `$F7ED` | 8 B | `basic` | `LHS_FAC` | ...and the LHS operand's raw FAC bytes (8) |  |
-| `$F7F5` |  | `basic` | `LHS_FACTYP` | ev_e/ev_t binary-op sites: the LHS operand's FACTYP, |  |
 | `$F7F6` | 8 B | `basic` | `DAC/FAC` | = FAC; published decimal accumulator (FAC lives there) |  |
 | `$F7F6` | 8 B | `disk` | `FAC` | float accumulator = DAC: value bytes as tokenised (8) |  |
 | `$F7FE` | 1 B | `basic` | `CVT_MODE/DACG/TKNZPOS` | domain_convert_core: 0 = the strict signed domain, |  |
@@ -472,8 +470,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$F82A` | 24 B | `basic` | `GFX_VBUF/MULCAND/PLY_XSP/TKDIG` | tokeniser/formatter: significant-digit array, $F82A..$F841 |  |
 | `$F82C` | 2 B | `basic` | `MULTPLR/PLY_NUMOVF` | mul16x16_32: multiplier operand, shifted in place (2) |  |
 | `$F82E` | 4 B | `basic` | `MUL32` | mul16x16_32: 32-bit unsigned product, LE |  |
-| `$F837` | 2 B | `basic` | `PLF_RA` | pop_lhs_and_probe: scratch home for its own |  |
-| `$F839` | 2 B | `basic` | `PLF_RA2` | ...and for its DIRECT caller's (combine_add/ (2 B) |  |
 | `$F83E` |  | `basic` | `DIVPAD/SQR_Q` | fp_div: the divisor, packed BCD at nibbles 1..14 (8) |  |
 | `$F842` | 1 B | `basic` | `TKPOS` | running digit-position counter (1) |  |
 | `$F843` | 1 B | `basic` | `TKINTLEN` | integer-part digit count = P (1) |  |
@@ -484,8 +480,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$F848` | 1 B | `basic` | `TKEXPSIGN` | 1 = the exponent being parsed is negative (1) | `disk` ARG |
 | `$F849` | 2 B | `basic` | `TKDEXP` | signed dec_exp, pre-/post-round (2) | `disk` ARG |
 | `$F84B` | 2 B | `basic` | `TKSRCSAVE` | (2) | `disk` ARG |
-| `$F84F` | 2 B | `basic` | `ARGG/FP_LHSVAL` | combine_*: the LHS operand's plain int16 value, |  |
-| `$F851` | 1 B | `basic` | `FP_OPMODE` | combine_add/combine_sub shared body: 0=add, |  |
+| `$F84F` |  | `basic` | `ARGG` |  |  |
 | `$F853` | 1 B | `basic` | `FP_RSIGN` | signed_div_de_bc/signed_mod_de_bc: result sign (1) |  |
 | `$F856` | 1 B | `basic` | `KEYARG` | main -> keystr_tenant op/slot (0 = |  |
 | `$F857` |  | `basic` | `RNDX` | published 8 B seed; byte 0 reads 00 (1) |  |

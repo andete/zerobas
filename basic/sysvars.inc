@@ -2309,7 +2309,7 @@ TKSRCSAVE       equ     $F84B   ; (2)
 ; docs/mathpack.md. The operands are DAC and ARG, packed doubles with a guard digit behind
 ; each (basic/dacmath.asm).
 ; HOLD8 (cbios/src/systemvars.asm): fp_mul's multiples (32) and product (15), fp_div's quotient
-; digits (16), combine_pow's compare (8).
+; digits (16), op_pow's compare (8).
 MP_T            equ     HOLD8   ; fp_mul: DAC's digits times 1, 2, 4 and 8, packed (4 x 8)
 MP_ACC          equ     MP_T+32 ; fp_mul: the 28-digit product, packed, MSD first (14, and one for the shift)
 FO_DIG          equ     HOLD8   ; flt_fmt: the digits, one a byte (14)
@@ -2320,18 +2320,8 @@ DIVREM          equ     $F7DE   ; fp_div: the running remainder, packed BCD (8)
 FPD_PB          equ     DIVREM+8 ; fp_div: address of the packed divisor's last nonzero byte (2)
 FPD_SH          equ     DIVREM+10 ; fp_div: low byte of the remainder's last byte that can be nonzero (1)
 FPD_SLOT        equ     DIVREM+11 ; fp_div: low byte of the next quotient digit's place (1)
-LHS_FACTYP      equ     $F7F5   ; ev_e/ev_t binary-op sites: the LHS operand's FACTYP,
-                                ; popped off the machine-stack frame into RAM so the
-                                ; widening loaders can address it (1)
-                                ; VAL also puts its number's token here, in front of FAC
-                                ; (sub/strheap.asm svp_flt), before the operand is popped
-LHS_FAC         equ     $F7ED   ; ...and the LHS operand's raw FAC bytes (8)
 ; Small general scratch cells, grouped so each use is documented once (float-arith.asm
 ; headers name which routine owns which cell).
-FP_LHSVAL       equ     $F84F   ; combine_*: the LHS operand's plain int16 value,
-                                ; stashed off the machine stack (2)
-FP_OPMODE       equ     $F851   ; combine_add/combine_sub shared body: 0=add,
-                                ; 1=sub (1)
 FP_RSIGN        equ     $F853   ; signed_div_de_bc/signed_mod_de_bc: result sign (1)
 KEYARG          equ     $F856   ; main -> keystr_tenant op/slot (0 =
                                 ; defaults, 1..10 = store, 255 = LIST) (1)
@@ -2342,15 +2332,6 @@ MUL32           equ     $F82E   ; mul16x16_32: 32-bit unsigned product, LE
 CVT_MODE        equ     $F7FE   ; domain_convert_core: 0 = the strict signed domain,
                                 ; 1=address domain; aliases tk_float's TKNZPOS
                                 ; (tk_float calls nothing) (1)
-PLF_RA          equ     $F837   ; pop_lhs_and_probe: scratch home for its own
-                                ; "call"-pushed return address (2)
-PLF_RA2         equ     $F839   ; ...and for its DIRECT caller's (combine_add/ (2 B)
-                                ; sub/mul/cmp/div_float's own) "call"-pushed return
-                                ; address, which also sits on top of the persistent
-                                ; lhs frame (every combine_* is reached by a plain
-                                ; "call" after push_lhs_frame ran). Neither is held
-                                ; in a register: DE (and BC) stay live across the
-                                ; call for the combine_* callers (2)
 ; --- sub-ROM dispatch (subrom S2b, docs/spec-basic-subrom.md §3c/§3g) ---------
 ; The slot is the build constant SUB_SLOT; no cell says that the sub-ROM is there, the start-up looks once.
 DB_CUR          equ     $F5F4   ; detok: the DETOKBUF write cursor, held across (2 B)
@@ -2470,7 +2451,7 @@ SUBROM_IDX_EXP       equ 3      ; fp_exp tenant (sub/fp_exp.asm); main-ROM stub 
 SUBROM_IDX_LOG       equ 4      ; fp_log tenant (sub/fp_log.asm); main-ROM stub basic/expr.asm `evmc_log`
 SUBROM_IDX_POW       equ 5      ; fp_pow tenant (sub/fp_pow.asm): the `^` operator's int-path
                                 ; square-and-multiply / frac-path EXP(y*LOG(x)) body. Main-ROM stub is basic/
-                                ; float-arith.asm `combine_pow`.
+                                ; float-arith.asm `op_pow`.
 SUBROM_IDX_SIN       equ 6      ; fp_sin tenant (sub/fp_sin.asm): the shared sn_kernel + SIN's own
                                 ; quadrant select. Main-ROM stub basic/expr.asm `evmc_sin`
 SUBROM_IDX_COS       equ 7      ; fp_cos tenant (sub/fp_sin.asm, same sn_kernel); main-ROM stub
@@ -2662,26 +2643,17 @@ MSGESC_SUB      equ     6       ; body = this byte alone -> the sub-ROM tenant
                 db      S12_TKDIG_CROSSES_A_PAGE__DETOK_CP_LOW_TKDIG
     ENDIF
 ; co-live pairs (one routine holds both): they may NOT share a byte
-    IF SQR_Q + 9 > ARG || ARG + 9 > FP_OPMODE - 1
-                db      THE_FLOAT_SCRATCH_OVERLAPS_ARG_OR_THE_OPERATION
+    IF SQR_Q + 9 > ARG
+                db      THE_FLOAT_SCRATCH_OVERLAPS_ARG
     ENDIF
-    IF MATH_X + 8 > FOUTBUF + 24 || MATH_N < FPD_SLOT + 1 || MATH_J + 1 > LHS_FAC
+    IF MATH_X + 8 > FOUTBUF + 24 || MATH_N < FPD_SLOT + 1 || MATH_J + 1 > DAC
                 db      THE_MATH_SCRATCH_OUTSIDE_ITS_HOSTS
     ENDIF
     IF DIVREM < FOUTBUF + 24
                 db      S12_DIVREM_INSIDE_FOUTBUF
     ENDIF
-    IF DIVREM + 15 > LHS_FAC
-                db      S12_DIVREM_ON_LHS_FAC
-    ENDIF
     IF FPD_PB < DIVREM + 8 || FPD_SLOT + 1 > DIVREM + 15
                 db      DIVPACK_FPD_CELLS_OUTSIDE_DIVREMS_SPARE_BYTES
-    ENDIF
-    IF LHS_FAC + 8 > LHS_FACTYP
-                db      S12_LHS_FAC_ON_LHS_FACTYP
-    ENDIF
-    IF LHS_FACTYP + 1 > DAC
-                db      S12_LHS_FRAME_OVERRAN_INTO_DAC
     ENDIF
     IF TKOVF != FBUFFR
                 db      S12_TKOVF_LEFT_FBUFFR_0

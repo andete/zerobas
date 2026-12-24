@@ -500,9 +500,8 @@ to run).** A pending `+ − * / ^` or relational kept the lhs as DE plus a fixed
 10-byte FACTYP+FAC copy, 14 B for any type, where the VG-8020 keeps 8 + its own
 width (10 for an integer, 12 single, 16 double). `push_lhs_frame` now sizes the
 frame by the lhs's type -- [FACTYP] over the lhs DE (int16), FAC+0..3 (single) or
-FAC+0..7 (double) -- and `pop_lhs_and_probe` pops it by the same `cp 2` / `cp 5`
-split; each type keeps exactly what its readers read (FP_LHSVAL only under
-LHS_FACTYP = 2, `widen_lhsframe_to` 4 bytes for any type but 8). Per pending
+FAC+0..7 (double) -- and `cl_red_num` (basic/expr.asm) pops it by the same `cp 2` / `cp 5`
+split; each type keeps exactly what its readers read. Per pending
 typed operator: 6 B (int16), 8 (single), 12 (double), the [entry] word included
 ([`evalslope_typed_before.out`](../evidence/evalslope_typed_before.out) →
 [`evalslope_typed.out`](../evidence/evalslope_typed.out)):

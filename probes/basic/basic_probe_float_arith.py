@@ -142,10 +142,10 @@ EXPRS = [
     # negation, so `0 - $8000` = $8000 and an int16 unary minus returns the
     # operand unchanged where the true value is +32768. Three siblings already
     # promote that value to a double -- `-32768\-1` (spec §10.4), `-32768*-1`
-    # (combine_mul's sign-dependent 32767/32768 bound) and `ABS(-32768%)`
+    # (op_int's sign-dependent 32767/32768 bound) and `ABS(-32768%)`
     # (evmc_abs) -- and unary minus has no such arm. R1/R2 are the two routes
     # to an int16 $8000 operand; C1 is the control that indicts them (the SAME
-    # value through combine_sub, whose `sbc hl,de` P/V test does promote).
+    # value through op_int's `-`, whose `sbc hl,de` P/V test does promote).
     "-cint(-32768)",            # R1
     "-(-32768\\1)",             # R2 -- no CINT involved
     "0-cint(-32768)",           # C1 -- same value, promotes

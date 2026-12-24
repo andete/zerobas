@@ -113,7 +113,7 @@ str_only:                                   ; FACTYP must say string
 ; (2 x the level below the loosest it accepts, + 1), so no operator at or below it ever
 ; reduces it, and `rra` tells it from an operator.
 ; The entry's low byte (L): + - * / ^ AND OR XOR EQV IMP MOD \ their id (token - GT_TOKEN,
-; 3..14, the index into cl_leaf); a relational $10 | its requested relation
+; 3..14; cl_leaf has those from 8); a relational $10 | its requested relation
 ; bits (1 <, 2 =, 4 >), + $20 when its left operand is a string.
 ;
 ; An operand is a number (FACTYP 2, 4, 8: DE / FAC) or a string (FACTYP 3: STRPTR -> its
@@ -178,19 +178,53 @@ cl_cmp:                                     ; B = the incoming code, C = its id
                 jp      nc,cl_red_rel
                 cp      8
                 jp      nc,cl_red_int
-                ; + - * / ^: the typed frame is on top, as combine_* expect (see
-                ; push_lhs_frame); reached by a direct call, so it sits under the two return
-                ; addresses they expect.
-                add     a,a
                 ld      c,a
-                ld      b,0
-                ld      hl,cl_leaf-6
-                add     hl,bc
-                ld      c,(hl)
-                inc     hl
-                ld      b,(hl)              ; BC = combine_*
-                call    lg_go               ; DE / FAC = lhs OP rhs
+; + - * / ^ and a comparison of two numbers, C = the entry's low byte: the left operand comes off the stack as
+; push_lhs_frame put it there. Two integers go to op_int in HL and DE; any other pair to op_dbl as doubles, the left one in
+; DAC, the right one in ARG, B = the left one's type.
+; Evidence: evidence/operands_probe.out.
+cl_red_num:
+                pop     af                  ; A = the left operand's type
+                cp      2
+                jr      nz,crn_real
+                ld      a,(FACTYP)
+                cp      2
+                pop     hl
+                jr      nz,crn_mixed
+                call    op_int
                 jp      cl_after            ; `jp`, not `jr`: 2 T faster when taken
+crn_mixed:                                  ; an integer and a real number
+                ld      b,2
+                push    bc
+                push    hl
+                call    op_right
+                pop     de
+                ld      hl,DAC
+                call    dbl_int
+                pop     bc
+                jr      crn_dbl
+crn_real:
+                ld      b,a
+                push    bc
+                call    op_right
+                pop     bc
+                pop     hl
+                ld      (DAC),hl
+                pop     hl
+                ld      (DAC+2),hl
+                ld      hl,0                ; a single's last four bytes
+                ld      d,h
+                ld      e,h
+                bit     3,b
+                jr      z,crn_sgl
+                pop     hl
+                pop     de
+crn_sgl:
+                ld      (DAC+4),hl
+                ld      (DAC+6),de
+crn_dbl:
+                call    op_dbl
+                jp      cl_after
 ; --- cl_lhs_str: a string left operand is shifted ---------------------------
 ; push_lhs_frame comes here with a string on the left, its return address popped into HL:
 ; B = the incoming code when an arithmetic operator is shifted, below CL_ADD for a relational.
@@ -207,7 +241,7 @@ cl_lhs_str:
                 ; forgotten, as on the VG-8020 (`A$+NOT 2` is -3).
                 call    ev_sp
                 cp      NOT_TOKEN
-                jr      z,cl_opnd
+                jp      z,cl_opnd
                 call    cls_hold            ; HL = the word that keeps the left string
                 push    hl
                 call    ev_f
@@ -274,16 +308,8 @@ ms_xora:                                    ; $4AFF
 cl_red_rel:                                 ; L = $10 | the requested bits
                 ld      c,l
                 bit     5,l
-                jr      nz,cl_red_srel
-                call    combine_cmp         ; pops the frame + lhs; A = the actual relation bit (1/2/4);
-                                            ; FACTYP := 2; BC kept
-crr_got:
-                ld      de,0                ; false = 0
-                and     c                   ; requested AND actual (bits 4, 5 are never in A)
-                jp      z,cl_after
-                dec     de                  ; true = -1
-                jp      cl_after
-cl_red_srel:                                ; two strings: [the word that keeps the left one]
+                jp      z,cl_red_num
+                ; two strings: [the word that keeps the left one]
                 call    str_only            ; the right side must be one too
                 pop     hl
                 call    str_resolve         ; HL = the left descriptor, where it is now
@@ -294,10 +320,8 @@ cl_red_srel:                                ; two strings: [the word that keeps 
                 ld      (STRPTR),hl
                 call    str_release_top
                 call    str_cmp_bits        ; A = the actual relation bit; BC kept
-                ld      b,a
-                call    set_factyp2
-                ld      a,b
-                jr      crr_got
+                call    op_rel2
+                jp      cl_after
 cl_red_int:                                 ; L: 8..14, AND..\
                 push    hl                  ; [entry]: the conversion clobbers HL, C
                 call    fac_to_int_strict_reset ; the rhs -> int16, FACTYP := 2
@@ -306,7 +330,7 @@ cl_red_int:                                 ; L: 8..14, AND..\
                 add     a,a
                 ld      c,a
                 ld      b,0
-                ld      hl,cl_leaf-6
+                ld      hl,cl_leaf-16
                 add     hl,bc
                 ld      c,(hl)
                 inc     hl
@@ -333,8 +357,7 @@ cl_shift:
                 jr      nc,cl_sh_int
                 cp      PLUS_TOKEN-GT_TOKEN
                 jr      c,cl_sh_rel
-                ; + - * / ^: the lhs and its typed frame, contiguous (combine_*
-                ; pop them as ONE frame), the entry above them
+                ; + - * / ^: the left operand under its type, the entry above them
                 inc     ix                  ; past the operator
                 call    push_lhs_frame      ; the lhs frame, sized by its type
                                             ; (DE / FAC); FACTYP := 2 (BC kept)
@@ -413,10 +436,8 @@ lg_apply:
 ; analysed inside each caller, so the table lines below can tell them apart
 ; z80flow: inline
 lg_go:          push    bc
-                ; BC = a cl_leaf row: the climber's typed reduce (+ - * / ^) uses rows 0-4;
-                ; cl_red_int, through lg_apply, rows 5-9 (AND OR XOR EQV IMP)
-                ; z80flow: table cl_leaf 5 in=ev_logic,ev_pw
-                ; z80flow: table cl_leaf+10 5 in=lg_apply
+                ; BC = a cl_leaf row of cl_red_int's, through lg_apply: AND OR XOR EQV IMP
+                ; z80flow: table cl_leaf 5 in=lg_apply
                 ret                         ; jump to (BC); the leaf rets to us
 
 lg_and:         and     e
@@ -1741,7 +1762,7 @@ vptr_arr:
                 ; eval() for the subscripts, which leaves FACTYP as the subscript's type
                 ; (a non-literal subscript leaves 8 with its value in FAC, and consumers
                 ; then read FAC and ignore DE). Re-assert int after the resolve.
-                ; flt_int_result rather than set_factyp_int_ret, so that
+                ; flt_int_result, so that
                 ; `grep flt_int_result` lists every factor that returns an int.
                 call    flt_int_result      ; FACTYP := 2 (clobbers A only)
                 jr      vptr_close

@@ -11,7 +11,7 @@
 ; ---------------------------------------------------------------------------
 ; fp_pow -- the `^` (power operator) primitive. Current design: docs/mathpack.md
 ; §5; the bare § numbers below are docs/archive/spec-basic-mathpack-slice2.md's
-; (§13.5). combine_pow (basic/float-arith.asm) picks one of two paths and hands
+; (§13.5). op_pow (basic/float-arith.asm) picks one of two paths and hands
 ; it in through DE (n) and L (j):
 ;
 ;   Int path (j bit 7 clear): y is integer-valued, -32768<=y<=32767.
@@ -23,7 +23,7 @@
 ;
 ;   Frac path (j bit 7 set): y is fractional, or integer-valued outside
 ;   int16. EXP(y*LOG(x)) as in math-pack spec §5.1; x>0 is guaranteed by
-;   combine_pow's x<0 domain check (Illegal function call, main side).
+;   op_pow's x<0 domain check (Illegal function call, main side).
 ;   fp_log and fp_exp are direct in-page calls (sub/sub.asm includes fp_atan,
 ;   fp_exp and fp_log before this file); no nested subrom_call.
 ;
@@ -35,10 +35,10 @@
 ; `12*max(1,|t|)+10` ulp, worst measured 91 ulp at t~=11.3. This is a
 ; documented bounded deviation (§2 relaxation).
 ;
-; Home: the sub-ROM page-1 island (sub/sub.asm), dispatched from combine_pow
+; Home: the sub-ROM page-1 island (sub/sub.asm), dispatched from op_pow
 ; through subrom_call / SUBROM_ENTRY_BASE_P1+SUBROM_IDX_POW. Compute-only: an
 ; Overflow, including the frac path's huge-t replica of evmc_exp's coarse check
-; (§12.6), is raised here, and every other exit is a plain `ret`. combine_pow reads
+; (§12.6), is raised here, and every other exit is a plain `ret`. op_pow reads
 ; only CF (A is not preserved across CALSLT).
 ;
 ; MATH_T holds the running square, MATH_A the product so far while a square is made,

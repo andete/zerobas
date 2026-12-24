@@ -30,8 +30,8 @@
       stack at once; before, both waited for the next line.
       ✅ DONE 2026-12-24: SUBSLOT_OK. The start-up looks once for our sub-ROM and stops with "zerobas-sub ROM missing" without it; a call
       into it no longer tests anything (main ROM +103 bytes).
-      MEASURED 2026-12-24 (evidence/operands_probe.out, three references alike in 19 expressions): the left operand waits on the machine
-      stack as [type and operator][value: 2, 4 or 8 bytes]; then the right one goes to ARG, the left one to DAC, and the operator's number to
-      $F664. $F7F5 is written by a multiplication and by VAL only.
-      NEXT: LHS_FACTYP, LHS_FAC, FP_LHSVAL, FP_OPMODE, PLF_RA go: the climber (basic/expr.asm) pops the frame itself and gives each
-      operator its operands in DAC and ARG, or in HL and DE when both are integers.
+      ✅ DONE 2026-12-24: the left operand's cells (LHS_FACTYP, LHS_FAC, FP_LHSVAL, FP_OPMODE, PLF_RA, 14 bytes). The left operand waits on
+      the machine stack under its type and goes from there to DAC, the right one to ARG, as on three references, which agree in 19 expressions
+      (evidence/operands_probe.out). 9000 random expressions give the same bytes, type and error as before; main ROM +127 bytes.
+      LEFT: the references put the operator's number in $F664 and a byte of the product in $F7F5; ours writes neither.
+      ORDER: GFX_DTX / GFX_DTY in ENDPRG's bytes with SAVTXT = $F40F at the prompt; then ARL_GETBYTE, FCH_MODE, RL_AUTO.
