@@ -4743,8 +4743,8 @@ evidence/sprite5_knives.py	14fd9a5c44d6				n/a
 evidence/sprite5_probe.py	14fd9a5c44d6				n/a	
 evidence/spritestate.out	7d0a6f3f0b95				unknown	
 evidence/spritestate_probe.py	7d0a6f3f0b95				n/a	
-evidence/sprstmt2_probe.out		evidence/sprstmt2_probe.py	Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
-evidence/sprstmt2_probe.py					n/a	
+evidence/sprstmt2_probe.out	9d56b8b93efc	evidence/sprstmt2_probe.py	Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
+evidence/sprstmt2_probe.py	9d56b8b93efc				n/a	
 evidence/sqr_speed.bas	60d3bcbf668a				n/a	
 evidence/sqr_speed.out	60d3bcbf668a				unknown	
 evidence/srchfcb_ref.out	09517d262789	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \		stated	file
