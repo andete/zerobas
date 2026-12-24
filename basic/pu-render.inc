@@ -411,9 +411,9 @@ ptf_lit_far:
                 jr      ptf_lit
 
 ptf_bang:
-                ld      a,1
-                ld      (PU_W),a
-                inc     a                   ; type 2 = '!'
+                ld      a,1                 ; `!` is a `\..\` field of one character (an empty string
+                ld      (PU_W),a            ; gives a blank)
+                ld      a,3
                 jr      ptf_typ_inc
 ptf_amp:
                 ld      a,1                 ; type 1 = '&'

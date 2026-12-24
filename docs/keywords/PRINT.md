@@ -67,6 +67,11 @@ same statement for the printer.
   | `#####,` with 12345 | `12,345` | `##.##^^^^` with 123.456 | ` 1.23E+02` |
   | `!` with "ABC" | `A` | `&` with "ABC" | `ABC` |
   | `\   \` with "ABCDE" | `ABCDE` | `X#Y` with 5 | `X5Y` |
+  | `[!]` with "" | `[ ]` | `**#^^^^` with 0 | `**0E+00` |
+  | `#^^^^` with 5 | `0E+02` | `.##^^^^` with 5 | `.05E+02` |
+
+  In a `^^^^` field one column before the point is kept for the sign (unless the format has a `+` or `-`), and the
+  other columns are digits. With no column left the mantissa is `0`, and rounding up only raises the exponent.
 
 ### Errors
 

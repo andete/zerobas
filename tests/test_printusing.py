@@ -113,7 +113,7 @@ def run():
     # string). CHPUT capture is the output.
     # Oracle: documented string fields (printusing.asm header):
     #   type 1 '&'    -> the whole string
-    #   type 2 '!'    -> the first character (empty -> nothing)
+    #   type 3 '!'    -> PU_W is 1: the first character, or a blank (measured on the VG-8020)
     #   type 3 '\\..\\' -> left-justified in PU_W, space-padded, truncated if longer
     # -----------------------------------------------------------------------
     def str_case(label, text, ptype, width, want):
@@ -136,8 +136,8 @@ def run():
         report(label, bytes(out), want)
 
     str_case("PRINT USING &     ; 'HELLO'", "HELLO", 1, 0, b"HELLO")
-    str_case("PRINT USING !     ; 'HELLO'", "HELLO", 2, 0, b"H")
-    str_case("PRINT USING !     ; ''",      "",      2, 0, b"")
+    str_case("PRINT USING !     ; 'HELLO'", "HELLO", 3, 1, b"H")
+    str_case("PRINT USING !     ; ''",      "",      3, 1, b" ")
     str_case("PRINT USING \\...\\ ; 'HI'",    "HI",    3, 5, b"HI   ")  # pad to 5
     str_case("PRINT USING \\.\\  ; 'HELLO'",  "HELLO", 3, 3, b"HEL")    # truncate
 

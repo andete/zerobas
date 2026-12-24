@@ -1,5 +1,5 @@
 - [ ] **D-CBIOSVIDEO — Split C-BIOS's video.asm into a main-ROM, a sub-ROM and a small shared file**
-      🎚️ TIER 2 — structure only, but Joost may hold C-BIOS 0.36 for it (C-BIOS, 2026-12-23; not decided).
+      🎚️ TIER 2 — structure only, but C-BIOS 0.36 waits for it (C-BIOS, 2026-12-24).
       🤖 **AUTONOMOUS** — zerobas's copy first (Joost 2026-12-23: "zerobas is staging for c-bios and c-bios follows, so we fix it here first").
       Asked by C-BIOS for Joost, 2026-12-23; we propose the layout and make the patches, on C-BIOS's branch as it is then.
       video.asm is in both ROMs, 3,468 lines with 120 `IF`s. The two ROMs do not do the same: in SCREEN 0-4 with ACPAGE not 0 the sub-ROM's

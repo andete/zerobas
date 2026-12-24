@@ -218,6 +218,17 @@ CASES = [
     ("y.nostar",   'PRINT USING"##X**#";1'),
     ("y.nodol",    'PRINT USING"##X$$#";1'),
     ("y.nowide",   'PRINT USING"##X"+STRING$(30,"#");1'),
+    # exponent fields without a digit column, and the value 0, which gets one digit before the point
+    ("z.zero",      'PRINT USING"**#^^^^";0'),
+    ("z.dol",       'PRINT USING"$$##.#^^^^";0'),
+    ("z.plus",      'PRINT USING"+##^^^^";0'),
+    ("z.one",       'PRINT USING"#^^^^";5;-1'),
+    ("z.dot",       'PRINT USING"#.^^^^";95'),
+    ("z.lead",      'PRINT USING".##^^^^";5;0;-95'),
+    ("z.lead1",     'PRINT USING".#^^^^";1;50'),
+    ("z.sign",      'PRINT USING"+.#^^^^";0;5;-95'),
+    ("z.trail",     'PRINT USING".#^^^^-";5;-5'),
+    ("b.empty",    'PRINT USING"[!]";""'),               # `!` is one column: an empty string gives a blank
 ]
 
 # rows whose two references DISAGREE and where NOTHING has chosen between them:
@@ -257,6 +268,7 @@ CHOSEN = {
     "y.dolexp": "vg8020",
     "y.plusdol":"vg8020",
     "y.nodol":  "vg8020",
+    "z.dol":    "vg8020",
 }
 assert not (set(CHOSEN) & {"x.dollar"}), \
     "a CHOSEN row cannot also be an unresolved split"
@@ -378,6 +390,16 @@ EXPECT = {
     'y.nostar'      : "' 1X'",
     'y.nodol'       : "' 1X'",
     'y.nowide'      : "' 1X'",
+    'z.zero'        : "'**0E+00'",
+    'z.dol'         : "'  $0.0E+00'",
+    'z.plus'        : "' +0E+00'",
+    'z.one'         : "'0E+02%-0E+01'",
+    'z.dot'         : "'0.E+03'",
+    'z.lead'        : "'.05E+02.00E+00%-.01E+04'",
+    'z.lead1'       : "'.0E+02.0E+04'",
+    'z.sign'        : "'+.0E+00+.5E+01-.1E+03'",
+    'z.trail'       : "'.5E+01 .5E+01-'",
+    'b.empty'       : "'[ ]'",
 }
 
 # rows the references answer differently from each other are NOT in EXPECT at all

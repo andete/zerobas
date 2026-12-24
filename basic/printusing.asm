@@ -278,16 +278,14 @@ pfi_done:
                 ret
 
 ; pu_do_string -- eval the next value as a string and emit it per PU_TYPE:
-;   1 '&' whole, 2 '!' first char, 3 '\..\' fixed PU_W (left-justified, space-pad).
+;   1 '&' whole, 3 '\..\' or '!': PU_W places (left-justified, space-pad).
 ; pchar preserves all registers, so the B/C/HL loop counters survive each emit.
 pu_do_string:
                 call    str_eval            ; STRPTR -> the value; a number is ERR 13
                 push    hl                  ; guard the token cursor
                 ld      a,(PU_TYPE)
-                cp      1
+                dec     a
                 jr      z,pus_whole
-                cp      2
-                jr      z,pus_first
                 ; '\..\' fixed-width field
                 ld      hl,(STRPTR)
                 ld      a,(hl)
@@ -326,14 +324,6 @@ pus_whole_lp:
                 inc     hl
                 dec     b
                 jr      pus_whole_lp
-pus_first:
-                ld      hl,(STRPTR)
-                ld      a,(hl)
-                or      a
-                jr      z,pus_done          ; empty string -> emit nothing
-                call    pu_deref_body       ; HL -> bytes
-                ld      a,(hl)              ; A = first byte
-                rst     $18
 pus_done:
                 pop     hl
                 ret

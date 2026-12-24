@@ -1,0 +1,76 @@
+# command: python3 evidence/before_error_files.py Philips_VG_8020 zerobas_MSX1_EU evidence/ampb_blank.rows
+== A=5 | PRINT&B101  | 1 => 5 <>
+<< A=5 | PRINT&B101 AND 7 | 1 => 5 2 20 <> || 5 <>
+== A=5 | PRINT&B101AND7 | 1 => 5 <>
+<< A=5 | PRINT&B101 +1 | 1 => 5 1 <> || 6 <>
+== A=5 | PRINT&B101+1 | 1 => 6 <>
+== A=5 | PRINT&B101 :PRINT7 | 1 => 5 7 <>
+== A=5 | PRINT&B101:PRINT7 | 1 => 5 7 <>
+== A=5 | PRINT&B101 ;3 | 1 => 5 3 <>
+== A=5 | PRINT&B1 01 | 1 => 1 1 <>
+== A=5 | PRINT&B 101 | 1 => 0 101 <>
+== A=5 | PRINT&B101 2 | 1 => 5 2 <>
+== A=5 | PRINT&B1012 | 1 => 5 2 <>
+== A=5 | PRINT&B | 1 => 0 <>
+== A=5 | PRINT&B  | 1 => 0 <>
+== A=5 | PRINT&B2 | 1 => 0 2 <>
+== A=5 | PRINT&B101 ) | 1 => 5 2 20 <>
+<< A=5 | PRINT(&B101 ) | 1 => 2 20 <> || 5 <>
+== A=5 | PRINT(&B101) | 1 => 5 <>
+<< A=5 | PRINT&B101 MOD 3 | 1 => 5 2 20 <> || 2 <>
+== A=5 | PRINT&B101MOD3 | 1 => 2 <>
+<< A=5 | PRINT&B101 *2 | 1 => 5 2 20 <> || 10 <>
+<< A=5 | PRINT&B101 =5 | 1 => 5 2 20 <> || -1 <>
+== A=5 | PRINT&B11111111111111111 | 1 => 6 20 <>
+== A=5 | PRINT&B11111111111111111  | 1 => 6 20 <>
+== A=5 | PRINT&B101.5 | 1 => 5 2 20 <>
+== A=5 | PRINT&B101A | 1 => 5 5 <>
+== A=5 | PRINT&B101 A | 1 => 5 5 <>
+== A=5 | PRINT-&B101  | 1 => -5 <>
+<< A=5 | PRINT&B101  +1 | 1 => 5 1 <> || 6 <>
+== A=5 | PRINT&B101,3 | 1 => 5 3 <>
+== A=5 | PRINT&B101 ,3 | 1 => 5 3 <>
+== A=5 | PRINT&O17 AND 7 | 1 => 7 <>
+== A=5 | PRINT&O17 +1 | 1 => 16 <>
+== A=5 | PRINT&O1 7 | 1 => 1 7 <>
+== A=5 | PRINT&O 17 | 1 => 0 17 <>
+== A=5 | PRINT&O18 | 1 => 1 8 <>
+== A=5 | PRINT&H1F AND 7 | 1 => 7 <>
+== A=5 | PRINT&H1 F | 1 => 1 0 <>
+== A=5 | PRINT&H F | 1 => 0 0 <>
+== A=5 | PRINT&HFG | 1 => 15 0 <>
+== A=5 | PRINTVAL("&B101 ") | 1 => 5 <>
+== A=5 | PRINTVAL("&B1 01") | 1 => 1 <>
+== A=5 | PRINTVAL("&B101 X") | 1 => 5 <>
+== A=5 | PRINTVAL("& B101") | 1 => 5 <>
+== A=5 | PRINT& B101 | 1 => 5 <>
+== A=5 | PRINT&HF F | 1 => 15 0 <>
+<< A=5 | PRINT&b101 +1 | 1 => 5 1 <> || 6 <>
+== A=5 | PRINT&B101 REM | 1 => 5 2 20 <>
+== A=5 | PRINT&B101 'X | 1 => 5 <>
+<< A=5 | IF &B1 THEN PRINT7 | A;B => 2 20 < 2 25 > || 7 < 2 25 >
+== A=5 | IF &B1THEN PRINT7 | A;B => 7 < 2 25 >
+<< A=5 | A=&B101 :B=7 | A;B => 2 20 < 2 25 > || < 2 25 >
+<< A=5 | FOR I=&B1 TO &B11 :PRINTI;:NEXT | A;B => 2 20 1 1 20 < 2 25 > || 1 2 3 < 2 25 >
+== A=5 | POKE &HE000 ,&B1  | A;B => < 2 25 >
+<< A=5 | X=&B1 +A | A;B => 2 20 < 2 25 > || < 2 25 >
+== A=5 | ON &B1 GOTO 25 | A;B => 2 25 >
+== A=5 | A=&O17 :B=1 | A;B => < 2 25 >
+<< A=5 | PRINT CHR$(&B1000001 ) | A;B => 2 20 < 2 25 > || A < 2 25 >
+== A=5 | DATA &B1 :READ B | A;B => < 2 25 >
+== A=5 | PRINT TAB(&B101 )1 | A;B => 1 < 2 25 >
+== A=5 | LOCATE &B1 ,1 | A;B => < 2 25 >
+== A=5 | PRINT USING"!";"" | 1 => <>
+== A=5 | PRINT USING"!-!";"","A" | 1 => -A <>
+== A=5 | PRINT USING"!X";"" | 1 => X <>
+== A=5 | PRINT USING"&  &";"" | 1 => <>
+== A=5 | PRINT USING"&&";"" | 1 => <>
+== A=5 | PRINT USING"& &X";"" | 1 => <>
+== A=5 | PRINT USING"@X";"" | 1 => @X 5 20 <>
+== A=5 | PRINT USING"!!";"","B" | 1 => B <>
+== A=5 | PRINT USING"A!B";"" | 1 => A B <>
+== A=5 | PRINT USING"!";"A";"" | 1 => A <>
+== A=5 | PRINT USING"!";CHR$(0) | 1 => <>
+== A=5 | PRINT USING"&  &";"A";"" | 1 => A <>
+== A=5 | PRINT USING"!";"";:PRINT"X" | 1 => X <>
+13 differ of 74

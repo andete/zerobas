@@ -1502,6 +1502,17 @@ dcmp_miss:
                 or      a                   ; NZ
                 ret
 
+; tgt_make -- the variable whose name is at HL is made if it does not exist (an array is left to its own parse).
+; MID$'s target: on the VG-8020 `SWAP S$,T$` finds the T$ of a MID$(T$,...) that failed. HL kept; clobbers A, BC, DE.
+tgt_make:
+                push    hl
+                call    var_name_key
+                call    skip_spaces
+                cp      '('
+                ld      a,(VARTYPE)
+                call    nz,var_alloc_or_find
+                pop     hl
+                ret
 ; dev_name -- is the text at HL, up to the `"`, a file name to MS-BASIC's own parse? CF = no: it starts with a
 ; `.` or $FF, or has a control character in the eight places of the name or the three behind the dots, or another `.`
 ; there. An empty one is a name here. HL kept; clobbers A, B.

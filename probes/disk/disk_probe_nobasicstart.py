@@ -5,7 +5,9 @@
 
     disk_probe_nobasicstart.py [MACHINE ...]
 
-Two starts per machine: drive A empty, and a disk whose boot sector returns. The disk ROM asks the date on a machine without a
+Three starts per machine: drive A empty, a disk whose boot sector returns, and one whose boot sector goes to BASIC (`jp $4022`, what
+the boot code of a disk without MSXDOS.SYS does): the disk ROM leaves a mark at $F33D and restarts the machine, and the BIOS must
+keep that mark, or the disk starts again for ever. The disk ROM asks the date on a machine without a
 clock chip (MSX1) and reads the chip on one that has it; RETURN is typed.
 There is no BASIC to start, so H.RUNC must return, and C-BIOS then shows "No cartridge found."; the CPU must be in
 C-BIOS's ROM with its stack in RAM ten seconds later. Exit 0 when every start does, 1 otherwise, 2 without a reading.
@@ -40,13 +42,17 @@ after time 24 { puts $o [screen]; puts $o "[reg PC] [reg SP] [get_selected_slot 
 '''
 
 
-def disk(path):
-    """A 720 KB disk with an empty directory; its boot sector's code only returns."""
+KINDS = {"no disk": None, "a disk that does not start": b"\xC9",      # ret
+         "a disk that goes to BASIC": b"\xD0\xC3\x22\x40"}             # ret nc / jp $4022
+
+
+def disk(path, code):
+    """A 720 KB disk with an empty directory; CODE is its boot sector's."""
     b = bytearray(720 * 1024)
     b[0:3] = b"\xEB\xFE\x90"
     b[3:11] = b"OWNDISK "
     b[11:30] = bytes([0, 2, 2, 1, 0, 2, 112, 0, 0xA0, 5, 0xF9, 3, 0, 9, 0, 2, 0, 0, 0])
-    b[0x1E] = 0xC9
+    b[0x1E:0x1E + len(code)] = code
     b[510:512] = b"\x55\xAA"
     for f in (1, 4):
         b[f * 512:f * 512 + 3] = b"\xF9\xFF\xFF"
@@ -55,13 +61,15 @@ def disk(path):
 
 
 def start(job):
-    machine, with_disk = job
+    machine, kind = job
+    code = KINDS[kind]
     with tempfile.TemporaryDirectory(prefix="nobasicstart_") as d:
         out, tcl, dsk = (os.path.join(d, n) for n in ("out", "run.tcl", "own.dsk"))
-        disk(dsk)
+        if code:
+            disk(dsk, code)
         with open(tcl, "w") as f:
             f.write(TCL.replace("@OUT@", out))
-        cmd = [omsx_preflight.find_omsx(), "-machine", machine] + (["-diska", dsk] if with_disk else []) + [
+        cmd = [omsx_preflight.find_omsx(), "-machine", machine] + (["-diska", dsk] if code else []) + [
             "-command", "set renderer none; set sound_driver null", "-script", tcl]
         subprocess.run(omsx_preflight.guarded(cmd), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=300)
         lines = open(out).read().splitlines() if os.path.exists(out) else []
@@ -72,12 +80,12 @@ def start(job):
 
 
 def main():
-    jobs = [(m, k) for m in sys.argv[1:] or MACHINES for k in (False, True)]
+    jobs = [(m, k) for m in sys.argv[1:] or MACHINES for k in KINDS]
     with ThreadPoolExecutor(3) as pool:
         res = list(pool.map(start, jobs))
     worst = 0
     for (m, k), r in zip(jobs, res):
-        name = f"{m}, {'a disk that does not start' if k else 'no disk'}"
+        name = f"{m}, {k}"
         if r is None:
             print(f"NO READING {name}")
             worst = 2

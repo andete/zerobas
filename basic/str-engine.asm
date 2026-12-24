@@ -488,10 +488,11 @@ asc_empty:
 ; existing path.
 ; Evidence: evidence/ampb_run2.out.
 evnl_amp:
-                ld      a,(ix+1)
+                inc     ix
+                call    ev_sp               ; `& B101` too
                 cp      'B'                 ; (the crunch uppercases `&b`)
-                jp      nz,evnl_miss        ; not &B: the existing path (expr.asm)
-                inc     ix                  ; on the B
+                ld      a,'&'
+                jp      nz,ev_f_missop      ; not &B: Syntax error (expr.asm)
                 ld      de,0
 evnl_blp:
                 inc     ix
@@ -986,6 +987,7 @@ ex_mid_stmt:                                ; HL on the selector byte, from ex_f
                 inc     hl                  ; HL -> target var name
                 call    req_letter          ; a target that is not a name is Syntax error
                                             ; (`MID$(5,1)="X"` is 2 on the VG-8020)
+                call    tgt_make            ; it exists from here on, whatever fails below
                 call    str_target_parse    ; string-var target: type-check, parse, raise
                 push    hl                  ; [cursor] guard across the lookup
                 call    tgt_desc            ; HL -> dest descriptor (STRTAB / STR_EMPTY),

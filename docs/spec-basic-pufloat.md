@@ -556,6 +556,13 @@ count is derivable from two cells that already exist,
 
 verified against all seven format shapes above.
 
+The smallest fields and the value 0 follow it too (`z.*` in basic_probe_pusing.py):
+
+* the count can be 0 (`#`, `#.#`) or −1 (`.##`). Where no digit of the value goes, a `0` is printed: `#^^^^` with 5 is `0E+02`
+  (0.05 × 10², rounded; the carry raises the exponent only), `.##^^^^` with 5 is `.05E+02`;
+* `#.#` prints that `0` in the sign's column, so not for a negative value. `+.#` and `.#-` have no such column and print none;
+* the value 0 has one digit before the point at most, and exponent 0: `**#^^^^` gives `**0E+00`.
+
 ### 14.3 `flt_fmt`'s text is not uniform, and the renderer parses it
 
 The plan reads `flt_fmt`'s decimal text and shifts the point symbolically, so no

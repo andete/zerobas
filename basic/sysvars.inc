@@ -2167,7 +2167,7 @@ PU_FDESC        equ     BUFTX   ; [len][ptr] copy for a format that cannot move 
 PU_FMTLEN       equ     BUFTX + 5   ; live format length (1)
 PU_POS          equ     BUFTX + 6   ; current scan index into the format (1)
 PU_W            equ     BUFTX + 7   ; current field width (1)
-PU_TYPE         equ     BUFTX + 8   ; field type: 0 num #, 1 str &, 2 str !, 3 str \..\ (1)
+PU_TYPE         equ     BUFTX + 8   ; field type: 0 num #, 1 str &, 3 str ! or \..\ (1)
                                 ; bit2 = the floating `$`, a modifier on the numeric type rather than a
                                 ; type of its own. It lives here because PU_FLAGS is full (bit0
                                 ; trailing separator, bit1 wrapped, bit2 `**`, bits3-5 the sign

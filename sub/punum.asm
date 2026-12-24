@@ -424,28 +424,44 @@ pnt_exp:
                 dec     a                   ; ...and the point's own column
                 ld      c,a
 pnt_x_n:
-                ; --- the leading column ---------------------------------------
-                ; Emit nothing for a positive value that has integer digits. The
-                ; fixed-point path writes no sign either, and pu_sign_tenant
-                ; prepends its `+` rather than overwriting a blank (a space here
-                ; made `+##.##^^^^` overflow its own field and stopped `**`
-                ; filling). The `0` of `0.1E+04` is different: with no integer
-                ; digit it is the column.
-                ld      de,PU_NUM
+                ; --- the sign and a filling `0` -------------------------------
+                ; Nothing for the sign of a positive value: pu_sign_tenant puts its
+                ; `+` in front, and `**` fills the column. A `0` is printed where
+                ; no digit of the value goes:
+                ;   n = -1 (`.##` without a sign of its own): the first decimal is
+                ;     the `0`, so 5 is `.05E+02`;
+                ;   n = 0 and no decimals (`#`, `#.`): the `0` is the whole mantissa;
+                ;   n = 0 and a positive value: the `0` fills the sign's column
+                ;     (`#.#`: `0.1E+01`, `-.1E+01`), if there is one (not in `+.#`).
+                ld      a,(PU_FLAGS)        ; bit 3: the field has a sign of its own
+                and     $08
+                ld      e,a
+                ld      a,(PU_DEC)          ; bit 6: no column before the point
+                and     $40
+                or      e
+                ld      e,a                 ; 0: there is a column for the sign
                 ld      a,(hl)
+                inc     hl                  ; past flt_fmt's own sign column
                 cp      '-'
+                ld      a,e
+                ld      de,PU_NUM
                 jr      nz,pnt_x_pos
-                jr      pnt_x_put           ; A is the '-' already
+                ld      a,'-'               ; (not 0: the `-` has taken the column)
+                ld      (de),a
+                inc     de
 pnt_x_pos:
+                or      c
+                jr      z,pnt_x_fill
                 ld      a,c
-                or      a
-                jr      nz,pnt_x_sgnd
+                or      b
+                jr      z,pnt_x_fill
+                bit     7,c
+                jr      z,pnt_x_sgnd
+pnt_x_fill:
                 ld      a,'0'
-pnt_x_put:
                 ld      (de),a
                 inc     de
 pnt_x_sgnd:
-                inc     hl                  ; past flt_fmt's own sign column
                 push    de
                 pop     ix                  ; IX = the first mantissa digit, and
                                         ; the floor the carry walk stops at
@@ -517,8 +533,12 @@ pnt_x_have:
                 ld      a,b                 ; A = P (ld keeps the flags)
                 pop     bc                  ; C = n, B = places
                 jr      nz,pnt_x_pnz
-                ld      a,c                 ; a ZERO value: force the exponent to
-                                        ; 0 by taking P as n
+                ld      a,c                 ; a ZERO value: one digit before the point
+                cp      2                   ; at most (n = -1 is $FF: kept), and
+                jp      m,pnt_x_z1          ; exponent 0, by taking P as n
+                ld      c,1
+pnt_x_z1:
+                ld      a,c
 pnt_x_pnz:
                 sub     c
                 ld      (PU_COMMAS),a       ; the displayed exponent = P - n.
@@ -530,7 +550,11 @@ pnt_x_pnz:
                 push    ix
                 pop     de                  ; DE = where the mantissa begins
                 or      a
-                jr      z,pnt_x_round
+                jr      nz,pnt_x_cl
+                ld      a,(hl)              ; no digit to round: a carry only raises
+                cp      '5'                 ; the exponent
+                jr      nc,pnt_x_up
+                jr      pnt_x_pt
 pnt_x_cl:
                 ld      a,(hl)
                 or      a
@@ -543,7 +567,6 @@ pnt_x_cput:
                 ld      (de),a
                 inc     de
                 djnz    pnt_x_cl
-pnt_x_round:
                 ld      a,(hl)              ; first digit past the cut (0 when the
                 cp      '5'                 ; source was exhausted: no rounding)
                 jr      c,pnt_x_pt
@@ -552,7 +575,8 @@ pnt_x_round:
                 call    pnt_cwalk
                 jr      nz,pnt_x_pt         ; absorbed
                 ld      (hl),'1'            ; 999 -> 100: one more integer digit,
-                ld      a,(PU_COMMAS)       ; which the exponent absorbs, not the field
+pnt_x_up:                                   ; which the exponent absorbs, not the field
+                ld      a,(PU_COMMAS)
                 inc     a
                 ld      (PU_COMMAS),a
 pnt_x_pt:
