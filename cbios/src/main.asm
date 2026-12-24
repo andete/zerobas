@@ -1426,7 +1426,12 @@ init_ram:
                 ld      hl,$F380
                 ld      (hl),a
                 ld      de,$F381
-                ld      bc,$0C7D
+        IF VDP = TMS99X8
+; An MSX1 writes nothing above the hooks: the hook fill below ends at $FFD8.
+                ld      bc,H_KEYI-1-$F380
+        ELSE
+                ld      bc,$FFFD-$F380
+        ENDIF
                 ldir
 
 ; Initialize Disk work
@@ -1441,7 +1446,7 @@ init_ram:
                 ld      hl,H_KEYI
                 ld      (hl),a
                 ld      de,H_KEYI+1
-                ld      bc,$024D        ; shouldn't this be $0235 ?
+                ld      bc,$FFD8-H_KEYI ; the hooks, H_BEXT and the cells after it
                 ldir
 
 ; Initialize key matrix
@@ -1453,7 +1458,7 @@ init_ram:
                 ldir
 
 ; The workarea fill above has already cleared KEYBUF and RG9SAV-RG23SAV.
-; RG8SAV got $C9 from the hook fill and is set here.
+; RG8SAV and RG9SAV get their start values here.
         IF VDP != TMS99X8
                 ld      a,$08
                 ld      (RG8SAV),a

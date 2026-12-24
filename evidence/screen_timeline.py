@@ -6,7 +6,7 @@ time the probe reads the PC, SCRMOD ($FCAF) and the text name table of the mode
 (SCREEN 0 at VRAM 0, 40 columns; SCREEN 1 at $1800, 32 columns). The software is
 RUN, never decoded; no ROM byte is read.
 
-    DISKCORPUS_DIR=... python3 -u scratchpad/screen_timeline.py IMAGE [cf|eu|zb ...] [--times 3,5,8]
+    DISKCORPUS_DIR=... python3 -u evidence/screen_timeline.py IMAGE [cf|eu|zb ...] [--times 3,5,8]
 """
 import os, shutil, subprocess, sys, tempfile, time
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "probes", "lib"))
@@ -14,7 +14,7 @@ import omsx_preflight  # noqa: E402
 
 OMSX = shutil.which("openmsx") or "/Applications/openMSX.app/Contents/MacOS/openmsx"
 MACHINES = {"cf": ("National_CF-3300", []), "eu": ("Philips_VG_8020", ["-ext", "Philips_NMS_1200"]),
-            "zb": ("C-BIOS_MSX1_EU_REPACK_DISK", [])}
+            "zb": ("zerobas_MSX1_EU_DISK", [])}
 
 
 def run(image, key, times):

@@ -2841,6 +2841,7 @@ evidence/diskcarve_ngram.out	b11c502366f8				unknown
 evidence/diskcorpus_20261104.out	9c15c6a591cf				unknown	
 evidence/diskcorpus_20261113b.out	cbb4b2462a4a				unknown	
 evidence/diskcorpus_20261223.out	e10819afa041	probes/disk/diskcorpus_run.py			stated	file
+evidence/diskcorpus_20261224.out		probes/disk/diskcorpus_run.py			stated	file
 evidence/diskcorpus_dc.out	68a6d298679e				unknown	
 evidence/diskcorpus_dc5.out	b11c502366f8				unknown	
 evidence/diskcorpus_f37.out	ddf44524f884				unknown	
@@ -3448,6 +3449,8 @@ evidence/hookclaim_probe.py	e0e55d70f3fa				n/a
 evidence/hookclaim_run.out	e0e55d70f3fa				unknown	
 evidence/hookcount_probe.py	5e9171441326				n/a	
 evidence/hookdiff_probe.py	7ea04f5a72e2				n/a	
+evidence/hookfill_probe.out		evidence/hookfill_probe.py			stated	file
+evidence/hookfill_probe.py					n/a	
 evidence/hookid_chan.py	bedbf948236f				n/a	
 evidence/hookid_load.py	e4f9cfdbd428				n/a	
 evidence/hookid_probe.py	8d76e2e6d77e				n/a	

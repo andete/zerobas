@@ -320,10 +320,10 @@
       **UR-1.dsk ZB-NOBOOT -> BOTH-RUN** (ZB-NOBOOT since 11-07; which of the day's fixes did it is
       not isolated -- D-ROBOREG's bounce / SAVSTK / USR, D-DRVCOUNT, D-TAPEBIOS, D-IFFREAD all
       landed before this run) and facdemo3 ZB-ONLY -> FILES-SAME (D-DRVCOUNT).
-      - [ ] **diskcorpus_run.py's "last sample" sorts tags as STRINGS** -- 🎚️ APPARATUS — `sorted(t
+      - [x] **diskcorpus_run.py's "last sample" sorts tags as STRINGS** -- 🎚️ APPARATUS — `sorted(t
             for t in caps)` puts `T120` before `T45`, so the 2026-11-11 third sample at 120 s was
             never the one read as last: that row set's UNSETTLED reading rests on the 45 s sample.
-            Sort by the number.
+            Sort by the number. ✅ 2026-12-24: sorted by the number.
       📏 2026-11-25 (after D-DISKROMHOST step 4 (b) HOOK_SLOT and (c) the H.RUNC claim, 0f5e72f1f;
       [`AE_s4_diskcorpus.out`](../../evidence/AE_s4_diskcorpus.out)): BOTH-RUN 99, FILES-DIFF 8, FILES-EMPTY 2,
       FILES-SAME 11, UNSETTLED 17, ZB-ONLY 6 -- no row down; YOUMAKOR, xak2eng3 / 4 / 5 UNSETTLED -> BOTH-RUN; TestameB
@@ -335,7 +335,7 @@
       ([`AE_apA_youm_zb.out`](../../evidence/AE_apA_youm_zb.out)), between 40 and 45 s on slice B
       ([`AE_apB_youm_zb.out`](../../evidence/AE_apB_youm_zb.out)) -- the same loop, so the flip is the 45 s sample's
       PHASE; the CF-3300 is in SCREEN 2 from 20 s on ([`AE_apB_youm_ref.out`](../../evidence/AE_apB_youm_ref.out)).
-      - [ ] **YOUMAKOR.DSK: M.COM takes ~45 s to start under zerobas's MSX-DOS and then stays on a blank SCREEN 1**
+      - [x] **YOUMAKOR.DSK: M.COM takes ~45 s to start under zerobas's MSX-DOS and then stays on a blank SCREEN 1**
             -- 🎚️ TIER 1 — the CF-3300 shows its SCREEN 1 stage at 10..15 s and SCREEN 2 from 20 s. Both the load
             time and the stall are zerobas's; where it waits (which BDOS call, which file) is not measured yet.
             📏 **MEASURED (2026-12-02, after D-COPYSLOW, zerobas only -- BDOS / BIOS-call watches, no reference PC):**
@@ -361,6 +361,11 @@
             $F771 / $F772, slot 0's subslot flag -- none a version or VDP test; A = 5 then comes from its own data, which
             the corpus runs as a black box (not decoded). 🅿️ Parked there. The LOAD's 17.7 s is filed on its own:
             [D-COMLOAD](../done/D-COMLOAD.md) (a 53 KB .COM: CF-3300 7.75 s, zerobas 19.26 s).
+            ✅ **FIXED 2026-12-24.** The screens agree with the VG-8020 and the CF-3300 from 12 s on; R#0 was $01 here and $03 there. The
+            program calls WRTVDP with values it takes from $FFE7 (RG8SAV). An MSX1 writes nothing above $FFD8 at start-up: the hooks are
+            filled to $FFC9 on the VG-8020, to $FFD8 on the CF-3300 and three MSX2 machines. Ours filled $C9 to $FFE7 and cleared to $FFFD.
+            The fill in cbios/src/main.asm (`init_ram`) now ends at $FFD8, and an MSX1 leaves the cells above it alone. Probe:
+            [hookfill_probe.py](../../evidence/hookfill_probe.py).
       📏 2026-11-26 (D-CONCOL, the BDOS console column rule): **calculus.dsk ZB-ONLY -> FILES-DIFF**, reproduced alone
       ([AE_concol_calc.out](../../evidence/AE_concol_calc.out)). It NEVER ran on zerobas: before the change zerobas was still at "Loading CALCULUS ..." at
       45 s (the CF-3300 has loaded by 20 s and waits at its program's prompt) and FILES then showed a garbage SCREEN 1;
@@ -389,11 +394,20 @@
             D-FULLWRITE, [AE_fw_diskcorpus.out](../../evidence/AE_fw_diskcorpus.out), against [AE_wps123_diskcorpus.out](../../evidence/AE_wps123_diskcorpus.out)): every row the same but
             **calculus.dsk ZB-ONLY -> FILES-SAME** -- back again (🔮 "the same tally": MISS by this row). Not a fix: the
             same class flip as above, on a program that never loads; the loader item stands.
+            📏 **2026-12-24, the screens and the BDOS calls**: the loader's calls are the VG-8020's (block read $27, DTA $0100). Then the
+            CF-3300 ends with SCRMOD 255 and a garbage screen, as ours does; the VG-8020 + NMS 1200 restarts once and then shows the
+            program's own start text. So ours is as one reference and not as the other. ss-final.dsk has the same loader text and is
+            the clearer case (below): take that one first.
+      - [ ] **ss-final.dsk: restarts for ever at its "Loading" line; both references get to the program's start text** -- 🎚️ TIER 1 —
+            📏 2026-12-24: BDOS $09, $0F, $1A (DTA $0100) and $27 are the references' on ours, with the same registers. The references go
+            on in the loaded program without another BIOS or BDOS call for 7 s. Ours calls $0000 0.8 s after the read (SP $D804, page 0
+            in the main ROM), restarts and does it all again, every 4.2 s. Next: on zerobas only, what the program finds in RAM and
+            in the slots that sends it to $0000.
       📏 **2026-12-02 (after D-COPYSLOW steps 2-4, 7dfde361d; [AE_cs4_diskcorpus.out](../../evidence/AE_cs4_diskcorpus.out), against the 11-28 row set
       [AE_s1a_diskcorpus.out](../../evidence/AE_s1a_diskcorpus.out)):** BOTH-RUN 101 -> 99, two rows down, none up (🔮 "no row worse": MISS) --
       frayeng2.xsa BOTH-RUN -> ZB-NOBOOT and f1sp3d-2.dsk BOTH-RUN -> UNSETTLED, each reproduced alone and both still so
       with step 4 reverted (not step 4).
-      - [ ] **frayeng2.xsa: A TIMING RACE IN ITS LOADER, FLIPPED BY D-COPYSLOW step 3 S3 (c25c9cb97)** -- 🎚️ TIER 1 —
+      - [ ] **frayeng2.xsa: crashes after its last disk read; both references run it** -- 🎚️ TIER 1 —
             bisected over the ROM commits since 3893d563e in an isolated instance (tools/agent_wt.py; last good 5d91961d4).
             Black box, zerobas only ([AE_fray_s3race.out](../../evidence/AE_fray_s3race.out), [fray_calls_probe.py](../../evidence/fray_calls_probe.py)): both builds make the SAME 146
             BDOS / DSKIO calls with the same registers in and out and the same timestamps, and the same 140 FDC commands, to
@@ -420,6 +434,13 @@
             [AE_dbx_diskcorpus.out](../../evidence/AE_dbx_diskcorpus.out)): frayeng2 ZB-NOBOOT -> BOTH-RUN again, every other row as AE_ctlw0 -- the race's other
             side, a few cycles moved by an unrelated change; not a fix (🔮 "no row changes": MISS by this one). Probes: [fray_race_probe.py](../../evidence/fray_race_probe.py) /
             [fray_write_probe.py](../../evidence/fray_write_probe.py) (read / write watchpoints, zerobas only).
+            🔴 **2026-12-24: NOT A RACE.** With a reset 13..168 ms after power-on, which moves the disk's phase, the CF-3300 and the VG-8020 +
+            NMS 1200 run the game in 8 of 8 tries each and zerobas crashes in 8 of 8. All three make the same BDOS and DSKIO calls to the
+            last one (function $2F, sectors $B5-$BA to $6C00), and the blocks the game loaded and the registers at its return are the
+            CF-3300's. After that ours goes into the game's loop at $624E-$62AC, which neither reference reaches in 12 s, and leaves
+            it through `ret z` at $62AC with 0 on the stack. So the game decides differently in the first 0.3 s after that read.
+            Next: on zerobas only, which cells and ports it reads there. Logging those reads on the references is out: the range
+            holds their slot-switching code.
       - [x] **f1sp3d-2.dsk: BOTH-RUN -> UNSETTLED** -- 🎚️ TIER 1 — reproduced alone (zb S0 pc=$2447). ✅ **NOT A
             REGRESSION (2026-12-02): A SAMPLING PHASE.** Bisected (isolated instance) to 5d91961d4 (step 3 S1 + S2); but
             the SCREEN 1 name table ($1800) on the last good build 8c2d30de3 AND on 5d91961d4 holds the program's own
@@ -479,3 +500,6 @@
             loader CALLs NEWSTT (above, 12-03); TestameB UNSETTLED -> ZB-ONLY is a disk the CF-3300 crashes on (10-23);
             Seedofda UNSETTLED -> ZB-ONLY: the CF-3300 sits at its boot banner (CURLIN 0); ours ends in SCREEN 1 with a full
             name table (not read further: the reference shows no program to compare with).
+      📏 **2026-12-24 (after the start-up fill fix, [diskcorpus_20261224.out](../../evidence/diskcorpus_20261224.out), against
+      [diskcorpus_20261223.out](../../evidence/diskcorpus_20261223.out)):** YOUMAKOR and f1sp3d-2 UNSETTLED -> BOTH-RUN; UR-1 BOTH-RUN -> UNSETTLED
+      and ss-final FILES-EMPTY -> ZB-ONLY. UR-1 restarts the CF-3300 too, so its class depends on the sample; ss-final is the item above.

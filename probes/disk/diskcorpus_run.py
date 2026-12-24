@@ -187,7 +187,7 @@ def files_listed(cap) -> list[str]:
 def classify(ref, zb):
     if not ref or not zb:
         return "ERROR", None
-    last = sorted(t for t in ref if t != "F")[-1]
+    last = max((t for t in ref if t != "F"), key=lambda t: float(t[1:]))
     if last not in zb:
         return "ERROR", None
     sr, sz = state_of(ref[last]), state_of(zb[last])
@@ -230,7 +230,7 @@ def rerun_zb(a, names, times) -> int:
         if old is None or (want and old["class"] not in want):
             continue
         zb = run_one(ZB, os.path.join(a.dir, n), times, typed="FILES")
-        last = sorted(t for t in (zb or {}) if t != "F")[-1] if zb else None
+        last = max((t for t in zb or {} if t != "F"), key=lambda t: float(t[1:])) if zb else None
         if not zb or last is None:
             cls = "ERROR"
         else:
@@ -367,7 +367,7 @@ def main() -> int:
         zb = run_one(ZB, img, times, typed="FILES")
         cls, apart = classify(ref, zb)
         tally[cls] = tally.get(cls, 0) + 1
-        last = sorted(t for t in ref if t != "F")[-1] if ref else None
+        last = max((t for t in ref if t != "F"), key=lambda t: float(t[1:])) if ref else None
         row = {"image": n, "class": cls, "apart": apart,
                "ref_mode": mode_of(ref[last]["regs"]) if ref else None,
                "zb_mode": mode_of(zb[last]["regs"]) if zb and last in zb else None,
