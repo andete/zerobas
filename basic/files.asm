@@ -559,19 +559,17 @@ evnf_rel:
                 jp      cl_opnd
 
 ; init_ceil -- the start-up's second half, $7D31's routine: MS-BASIC's version line, which a disk ROM's
-; hand-over calls (CALBAS) before its own banner. The text ceiling (the diskless one unless a disk ROM lowered
-; HIMEM), then interp.asm's bh_himem: the heap and the control pool, the title, the key row; returns.
+; hand-over calls (CALBAS) before its own banner. HIMEM stays as it is, $F380 or what a disk ROM or a cartridge
+; left; interp.asm's bh_himem does the rest: the heap and the control pool, the title, the key row; returns.
 init_ceil:
-                ld      hl,TXTMAX_NODISK
-                ld      de,(HIMEM)
-                ld      a,d
-                cp      high TXTMAX
-                jr      nc,bh_store         ; no disk ROM lowered HIMEM: the diskless ceiling
-                ld      hl,TXTMAX           ; a disk ROM lowered it: the disk ceiling
-bh_store:
-                ld      (TXTCEIL),hl
-                ex      de,hl               ; HIMEM as it is: $F380, or what a disk ROM or a cartridge left
                 jp      bh_himem
+; mem_boot: the start-up's layout under HIMEM, 200 bytes of string space.
+mem_boot:
+                ld      a,(MAXF)
+                ld      bc,200
+                ld      de,(HIMEM)
+                call    mem_layout
+                jp      mem_set
 ; zb_frmevl -- FRMEVL ($4C64) for code outside BASIC: HL = the text in; out: HL past the expression,
 ; the value in DAC typed by VALTYP ($F663 = FACTYP) in the reference's shapes. A string: DAC+2 = its
 ; [len][address] descriptor, VALTYP 3. An integer at DAC+2 with DAC+0..1 = 0; a float is already the whole

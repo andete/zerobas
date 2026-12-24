@@ -13,8 +13,7 @@ disk ROM's OWN FAT -- no emulator.
 
 The disk is a Python model served by trapping read_sector / write_sector;
 fat_mount, fat_find, name_cmp, hk_srcfind, hkk_open_check and hkn_stamp run for
-real. The call-backs into main (fname_expr, pdfcb_resume, parse_disk_fcb) are
-modelled at calbak by their published contracts (tools/gen_resident_abi.py).
+real.
 
 Clean-room: our own routines (disk/kernel.asm, basic/fat-prim-body.inc), the
 public FAT12 layout.
@@ -110,43 +109,10 @@ def machine(disk, text=b""):
         disk.sec[sec] = bytearray(mm.peek(mm.cpu.hl, SECSIZE))
         mm.cpu.f &= ~0x01
 
-    def stage_name(mm, raw):
-        nm = name83(raw.decode())
-        mm.poke(s["DISK_FCB_NAME"], nm)
-
-    def calbak(mm):
-        ix = mm.cpu.ix
-        if ix == s["fname_expr"]:
-            # HL = cursor at a string literal: STRSCR = [len][bytes],
-            # FN_RESUME = past the closing quote
-            hl = mm.cpu.hl
-            while mm.mem[hl] == 0x20:
-                hl += 1
-            assert mm.mem[hl] == 0x22, "fname_expr model: a literal only"
-            end = hl + 1
-            while mm.mem[end] != 0x22:
-                end += 1
-            body = bytes(mm.mem[hl + 1:end])
-            mm.poke(s["STRSCR"], bytes([len(body)]) + body)
-            mm.poke_w(s["FN_RESUME"], end + 1)
-            mm.cpu.hl = end + 1
-        elif ix == s["pdfcb_resume"]:
-            n = mm.mem[s["STRSCR"]]
-            stage_name(mm, bytes(mm.peek(s["STRSCR"] + 1, n)))
-            mm.cpu.hl = mm.mem[s["FN_RESUME"]] | mm.mem[s["FN_RESUME"] + 1] << 8
-        elif ix == s["parse_disk_fcb"]:
-            n = mm.mem[s["STRSCR"]]
-            stage_name(mm, bytes(mm.peek(s["STRSCR"] + 1, n)))
-        else:
-            raise AssertionError("unexpected call-back to %04X" % ix)
-        mm.cpu.f &= ~0x01
-
     m.trap("read_sector", read_sector)
     m.trap("write_sector", write_sector)
     m.geom_from_bpb()   # this layout has no media ID: the BPB's geometry
-    m.trap("calbak", calbak)
     m.poke(TEXT, text + b"\x00")
-    m.poke_w(s["FN_RESUME"], TEXT)
     return m
 
 

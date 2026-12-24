@@ -300,7 +300,6 @@ basic-reloc: $(RELOC_SYM) $(RELOC_ROM) $(SUB_ROM) $(DISK_ROM)
 	python3 tools/check_resident_abi.py $(RELOC_SYM) sub/basic-resident-abi.inc
 	python3 tools/check_resident_abi.py $(RELOC_SYM) disk/basic-resident-abi.inc
 	python3 tools/check_tenant_closure.py $(RELOC_SYM) sub/basic-resident-abi.inc
-	python3 tools/check_tenant_closure.py --disk $(RELOC_SYM)
 	python3 tools/check_tenant_closure.py --page0 $(SUB_SYM) sub/sub.asm
 	python3 tools/check_tenant_closure.py --page1 $(SUB_SYM) sub/sub.asm
 	python3 tools/check_dead_code.py $(RELOC_SYM) $(SUB_SYM) $(DISK_SYM)
@@ -616,6 +615,10 @@ CBIOS_SRC  := $(shell git ls-files cbios/src cbios/Makefile 2>/dev/null)
 # it) rebuilds the merged main ROM when any BASIC or C-BIOS source changes.
 $(MAIN_ROM): $(SRC) $(DEPS) $(CBIOS_SRC) tools/build_main.py | $(BUILD)
 	PASMO="$(PASMO)" PASMOFLAGS="$(PASMOFLAGS)" python3 tools/build_main.py --main
+# The MSX2 test machine's ROMs: the same BASIC on C-BIOS's MSX2, with a sub-ROM built for it. After the MSX1's ROMs, whose
+# disk ROM it shares.
+$(BUILD)/msx2/sub.rom: $(MAIN_ROM) $(DISK_ROM) $(SUB_ROM) tools/build_main.py tools/gen_resident_abi.py
+	PASMO="$(PASMO)" PASMOFLAGS="$(PASMOFLAGS)" python3 tools/build_main.py --msx2
 # The product machine boots to the ZB prompt and runs a statement.
 boot-check: machines
 	python3 probes/basic/basic_probe_boot.py
@@ -636,7 +639,7 @@ disk-ext: $(DISK_ROM) tools/make_disk_extension.py
 	python3 tools/make_disk_extension.py $(DISK_ROM) $(DISK_EXT_DIR)
 
 # --- openMSX machines (docs/variants.md) ----------------------------------------
-# Every variant, one installer: the product (zerobas_MSX1_EU, zerobas_MSX1_EU_DISK), C-BIOS staging
+# Every variant, one installer: the product (zerobas_MSX1_EU, zerobas_MSX1_EU_DISK), the MSX2 test machine, C-BIOS staging
 # (zerobas_CBIOS_<GEN>[_<REGION>][_DISK], C-BIOS's 12 main ROMs built from cbios/), the CF-3300 rig and the
 # zerobas-disk extension. A stamp: it reinstalls when a ROM or the installer changes.
 MACHINE_DISK   := zerobas_MSX1_EU_DISK
@@ -650,7 +653,7 @@ $(BUILD)/cbios-roms.stamp: $(CBIOS_SRC) | $(BUILD) $(MAIN_ROM)
 	$(MAKE) -C cbios PASMO="$(PASMO)" $(CBIOS_ROMS:cbios/%=%)
 	@touch $@
 machines: $(BUILD)/machines.stamp
-$(BUILD)/machines.stamp: $(MAIN_ROM) $(DISK_ROM) $(SUB_ROM) $(BUILD)/cbios-roms.stamp tools/install_machines.py \
+$(BUILD)/machines.stamp: $(MAIN_ROM) $(DISK_ROM) $(SUB_ROM) $(BUILD)/msx2/sub.rom $(BUILD)/cbios-roms.stamp tools/install_machines.py \
                          tools/openmsx_paths.py
 	python3 tools/install_machines.py
 	@touch $@

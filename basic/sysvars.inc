@@ -572,6 +572,14 @@ COLON           equ     $3A     ; ':' statement separator
 QUOTE_REM       equ     $27     ; "'" — apostrophe comment, treated as REM
 APOS_MARK       equ     $E6     ; "remark-quote" marker emitted after `'`'s REM token
 
+; SUB_SLOT: where BASIC's own sub-ROM is. On an MSX2 C-BIOS's sub-ROM, a disk ROM and the RAM are in the other
+; subslots.
+    IF NOT DEFINED MSX2_BASIC
+SUB_SLOT        equ     $8B     ; 3-2
+    ELSE
+SUB_SLOT        equ     $8F     ; 3-3
+    ENDIF
+
 ; STARTUP_SCREEN: the routine BASIC's start-up screen comes from, a locale choice.
 ; MSX1 disk ROMs read the word at main ROM $7D2F from their H.RUNC handler and CALSLT
 ; it; on the reference it re-initialises the start-up screen: text with LINLEN 37 on
@@ -921,7 +929,7 @@ TRAPSVC         equ     $FC87   ; 1 B: count of live SERVICING entries == depth 
 ; --- BLOAD tenant marshalling (docs/keywords/BLOAD.md "Where it lives") -------
 ; The BLOAD verb body is a sub-ROM page-1 tenant (sub/bload.asm). subrom_call clobbers every register and forces
 ; CF=0 on return, so the one input and the one output ride through RAM, in their own cells (not aliases of
-; DISKOP_HL/DISKOP_STATUS): the tenant holds its status across the whole load, while the fatprim cells are live on
+; DISKOP_OP/DISKOP_STATUS): the tenant holds its status across the whole load, while the fatprim cells are live on
 ; every getbyte. The tenant loads from tape only: a disk file's BLOAD is the disk ROM's (H.PARD).
 BL_PTR          equ     $F6A7   ; 2 B: main -> tenant, the token cursor after BLOAD (the reference's TEMP)
 BL_STAT         equ     $F69D   ; 1 B: tenant -> main (the reference's TEMP3). 0 = loaded, 1 = `load
@@ -1180,8 +1188,8 @@ GFX_DSUBLEN     equ     $F6E8           ; $F6E8: slot 0's string length (X only)
 GFX_DREQ        equ     $F6E9           ; $F6E9: tenant->resident: 0 = done, 1 = resolve an
                                         ; int, 2 = resolve a string (1)
 GFX_DRESUME     equ     $F6A5           ; $F6A5: resident->tenant: 1 = resuming (1)
-GFX_DVAL        equ     $FC99           ; $FC99: the resolved int16, or a string body ptr (2)
-GFX_DVLEN       equ     $F734           ; $F734: that string's length (1)
+GFX_DVAL        equ     $FB3C           ; $FB3C: MCLPTR, published: the string DRAW parses; or the resolved int16 (2)
+GFX_DVLEN       equ     $FB3B           ; $FB3B: MCLLEN, published: that string's length (1)
 GFX_DEXP        equ     BUFTX           ; $F567: NUL-terminated copy of the text between
                                         ; `=`/`X` and its `;`, so the resident's eval runs
                                         ; on a BOUNDED buffer and can never walk off the
@@ -1317,16 +1325,13 @@ TXTBASE         equ     $8001   ; text base (oracle: TXTTAB value after boot)
 ; because BASIC and DOS never co-exist: a DOS boot replaces BASIC wholesale, and
 ; a program that BLOADs high must CLEAR/HIMEM down first.
 TXTMAX          equ     $E595   ; NOT-A-CELL: the text ceiling (= the workspace floor)
-; The ceiling is chosen at boot: TXTMAX is the disk build's (the disk ROM keeps
-; using the constant), TXTMAX_NODISK the diskless one, TXTCEIL what boot picked
-; (interp.asm, beside the HIMEM store: a disk ROM that lowered HIMEM means the disk
-; ceiling). Every main/sub reader loads TXTCEIL.
+; mem_layout (basic/main.asm) takes TXTMAX when a disk ROM is there (H.PHYD is no RET),
+; else TXTMAX_NODISK; the disk ROM uses the constant.
 ; The diskless ceiling is the reference's, $F380 (C-BIOS's HIMEM, which boot
 ; keeps). What still sits between TXTMAX and it is disk-only or boot-only and is
 ; never written on a diskless machine after boot.
 ; Evidence: probes/basic/basic_probe_wszero.py.
 TXTMAX_NODISK   equ     $F380  ; NOT-A-CELL: the diskless build's text ceiling
-TXTCEIL         equ     $FAFB   ; the text ceiling boot chose: TXTMAX or TXTMAX_NODISK (2 B)
 ; The cassette buffer is the CHANNEL's own record buffer (block + FCH_HDRSZ), as
 ; on the VG-8020: #0's for SAVE / LOAD / MERGE / the file search, #n's for OPEN
 ; "CAS:" AS #n. Set by cas_bufp_set (basic/cload.asm) when a tape transfer starts.
@@ -1760,29 +1765,12 @@ DSK_STAMP       equ     $F31B   ; DISK-ONLY: JIFFY at the last sector command (f
 ; sub-ROM page-1 tenant (sub/fatprim.asm).
 DISKOP_OP       equ     $FCAC   ; main -> tenant: DISKOP_SEL_* primitive selector (1)
                                 ; KANAST, a kana-keyboard cell idle on C-BIOS (an armed selector: not a register)
-; DISKOP_A / DISKOP_HL / DISKOP_ERR are not DISK-ONLY: the FAT tenant's shared entry
-; clears DISKOP_ERR and its shared exit (fp_stash_ok) stores DISKOP_A / DISKOP_HL
-; for every op, including the device-channel ones (t_fch_hdr, t_fch_load / save on
-; OPEN"CRT:" / "GRP:" / "CAS:"), and the BLOAD / SAVE tenants clear DISKOP_ERR on
-; the tape path. The 4 bytes are program RAM on a diskless machine, so they take
-; idle published cells (idle on zerobas and on C-BIOS, zeroed at boot).
-; Evidence: evidence/floorcensus_s15_fail.out, evidence/wszero_s14g_pubidle.py.
-DISKOP_A        equ     $FC17   ; tenant -> main: the primitive's real A output (LIMPNT, idle),
-                                ; if it has one (read_sector/write_sector's DSKIO
-                                ; error code); reloaded uniformly even where no
-                                ; caller currently reads it (1)
-DISKOP_HL       equ     $FB36   ; tenant -> main: the primitive's real HL output (SAVSP, idle)
-                                ; (fat_alloc_cluster's allocated cluster number);
-                                ; reloaded uniformly for every primitive (2)
-; fat_count_free's DE output (free cluster count) has no DISKOP_DE cell (the 5-byte gap above is full); it rides
-; back over FAT_WRTMP2 (fat_count_free's own scratch, RAM-visible both sides): the
-; tenant wrapper (sub/fatprim.asm t_fat_count_free) copies DE into FAT_WRTMP2
-; unconditionally before returning (corrective on the fcf_zero/mount-failure path,
-; which sets DE=0 directly). No external code reads FAT_WRTMP2.
+; DISKOP_ERR is not disk-only: the FAT tenant clears it for every op, including the
+; device channels' (OPEN"CRT:" / "GRP:" / "CAS:"), and so do BLOAD and SAVE on tape.
 ; DISKOP_OP selector values, one per marshalled FAT12 primitive, in basic/fat.asm's
 ; original routine order. Never renumber (basic/fat.asm's shims and
 ; sub/fatprim.asm's dispatch table key off these numerically). 0..14 and 18 are
-; retired: no shim in main and no sender anywhere; their rows are `jp fp_stash_ok`.
+; retired: no shim in main and no sender anywhere; they only return.
 DISKOP_SEL_READ_SECTOR          equ 0
 DISKOP_SEL_WRITE_SECTOR         equ 1
 DISKOP_SEL_FAT_MOUNT            equ 2
@@ -1973,10 +1961,10 @@ CM_STATUS       equ     DISKOP_STATUS   ; tenant -> main: 0 = matched (-> CF
 ; every register and forces CF=0 on return, so both outputs ride through RAM.
 ; BN_PTR carries the source pointer to the tenant AND the advanced pointer back;
 ; BN_STAT carries the reject flag back (0 = ok / 1 = reject, `rra`'d to CF by the
-; resident shim). Both alias the fatprim DISKOP_HL/DISKOP_STATUS cells: the
+; resident shim). BN_STAT is the fatprim DISKOP_STATUS cell: the
 ; FCB-name build runs entirely in the disk-verb PARSE phase, strictly before any
-; fat_io_* primitive, so those cells are dead here.
-BN_PTR          equ     DISKOP_HL       ; main <-> tenant: filename ptr (in) /
+; fat_io_* primitive, so that cell is dead here.
+BN_PTR          equ     $FB36           ; SAVSP, idle: main <-> tenant: filename ptr (in) /
                                         ; advanced ptr = closing '"' (out) (2)
 BN_STAT         equ     DISKOP_STATUS   ; tenant -> main: 0 ok / 1 reject (-> CF) (1)
 
@@ -2077,8 +2065,6 @@ AUDIO_STATUS    equ     DISKOP_STATUS   ; $FCAE tenant->main: 0 ok / nonzero ERR
 ; state (octave/length/tempo/...) lives in the VCBs; the source cursor rides HL and
 ; the byte count B during a voice parse.
 PLY_NUMOVF      equ     $F82C        ; $F82C (1): pt_number 16-bit overflow latch
-                                ; a literal, not an alias of the DISK-ONLY DISKOP_A, which
-                                ; would hide this diskless user from A17
 ; A wrapped number literal must reject, not alias into range.
 PLY_LASTDUR     equ     $F971           ; QUEBAK+0 (2): saved write pointer across pt_length
 PLY_PKMODE      equ     $F973           ; QUEBAK+2 (1): pt_put writes (1) or skips (0) the
@@ -2112,7 +2098,7 @@ PLAY_MORE       equ     $FE     ; AUDIO_STATUS: a voice's ring is full -- main w
 ; treats the shared sector buffer as a cache (docs/chancost-cf3300-characterization.md).
 ;
 ; The file table is MS-BASIC's file area: FILTAB = MEMSIZ + 2 =
-; min(HIMEM,TXTCEIL) - (MAXF+1)*267, above the string space. FILTAB's table holds each
+; min(HIMEM,the text ceiling) - (MAXF+1)*267, above the string space. FILTAB's table holds each
 ; block's address (filtab_fill, fch_ctx_addr).
 FCH_CEIL        equ     15      ; the reference's MEASURED ceiling (exactly 15)
 ; The record must travel with the channel: basic/field.asm relies on a field's
@@ -2234,7 +2220,7 @@ CAS_VMIS        equ     $F879   ; sticky: 1 = a verify mismatch was seen (1) -- 
 ;                            control frames, growing DOWN   <- CSP
 ;   STKTOP
 ;   (STKTOP .. MEMSIZ]      the string space
-;   [FILTAB .. C)           the file blocks          C = min(HIMEM,TXTCEIL)
+;   [FILTAB .. C)           the file blocks          C = min(HIMEM,the text ceiling)
 ;
 ; FSP is the FOR run's floor, not an index. The FOR frames a `NEXT` may match are
 ; exactly [CSP, FSP) -- everything pushed since the last non-FOR frame. Both references
@@ -2315,29 +2301,18 @@ GOSUB_FRAME     equ     7       ; [CURLINE:2][resume:2][prevFSP:2][gdelta:1].
                                 ; (docs/reference-stack-frames.md).
 TRAP_FRAME      equ     3       ; [prevTSP:2][idx:1]
 SL_CEIL         equ     $F71A   ; store_line: the ceiling a store stays below (2 B)
-; $F71C..$F73F is the persistent diskless set -- FCH_MODES, CSR_*, ARL_GETBYTE, CAS_BUFP,
+; $F71C..$F73F is the persistent diskless set -- FCH_MODES, ARL_GETBYTE, CAS_BUFP,
 ; RL_AUTO, FCH_ACTIVE, CONTVALID, CAL_*, FCH_NUM / FCH_MODE, DIRECTF, PRMWANT, ERRRESUME:
 ; the cells a loader's NEXT statements read after a load over $ECF8..$F37F. Rule: only
 ; state zerobas keeps between statements goes here.
-; The line editor's block cursor (sub/cursor.asm). The record is live at the prompt
-; (CSR_ON 1), so it sits in MSX2-only bytes of the MSX1 RS2IQ block (DPPAGE / ACPAGE /
-; AVCSAV / NORUSE on an MSX2; constant 0 on the VG-8020); EXBRSA stays 0.
-; Evidence: evidence/ramfree_e058.py.
-CSR_ADDR        equ     $FAF5   ; VRAM address of the cell the cursor covers (2 B)
-CSR_CHAR        equ     $FAF7   ; the character it covers, put back on removal (1 B)
-CSR_ON          equ     $FAFD   ; 1 while the cursor is shown, else 0 (1 B)
 ; COPY "src" TO "dst" keeps the source's drive (disk/equates.inc COPY_SRCDRV, the byte before) and name while the
 ; destination's take DISK_FCB: the head of the FCB its search reads.
 COPY_SRC        equ     $EFD6   ; DISK-ONLY: the source's 11-byte 8.3 name field
-; read_line's marshalling to the readline tenant. RL_HL / RL_ROW0 / RL_COL0 hold the
-; editor's state at the prompt, so they sit in MSX2-only bytes of the MSX1 RS2IQ block
-; (XSAVE / YSAVE on an MSX2; constant 0 on the VG-8020) rather than in the DEF FN
-; parameter areas. RL_STAT, RL_LAST and RL_KEY are read or written only within one tenant
+; read_line's marshalling to the readline tenant: the write cursor in HL, the answer in A.
+; Where the input began is in FSTPOS and the character under the cursor in CURSAV, as on
+; the references. RL_LAST and RL_KEY are read or written only within one tenant
 ; activation. (docs/spec-basic-screditor.md)
-RL_HL           equ     $FAFE   ; main -> tenant: the write cursor (LINEBUF, or AUTO's preset) (2)
-RL_STAT         equ     $F7AB   ; tenant -> main: 0 = Enter, $FF = Ctrl-STOP / Ctrl-C (1)
-RL_ROW0         equ     $FB00   ; the row where input began (1-based; 0 once scrolled off) (1)
-RL_COL0         equ     $FB01   ; the column where input began, after any prompt (1)
+; Evidence: evidence/linecells_probe.out.
 RL_LAST         equ     $F7AE   ; the logical line's last row at Enter (1)
 RL_KEY          equ     $F7AF   ; main -> tenant: the key CHGET returned (main waits in CHGET, as before) (1)
 ; The MSX ERR code of the LAST DSKIO failure, mapped by dskio_calslt (2 not ready -> 70,
@@ -2581,15 +2556,12 @@ PLF_RA2         equ     $F839   ; ...and for its DIRECT caller's (combine_add/ (
                                 ; call for the combine_* callers (2)
 ; --- sub-ROM dispatch (subrom S2b, docs/spec-basic-subrom.md §3c/§3g) ---------
 ; Recorded by try_sub_slot at the start; read by subrom_call at dispatch, on every
-; tenant call, so they must survive a program load.
+; tenant call, so it must survive a program load.
 ; SUB_PING ($F105, sub/equates.inc) is the injection-gate cell and is not referenced by
-; main-ROM code; SUBSLOT/SUBSLOT_OK are the private dispatch path (decoupled from EXBRSA
-; $FAF8, which a stray program could clobber).
-; They are outside SLTWRK ($FD09..), whose first entries the MSX standard hands to
-; whatever ROM owns that (slot, page): SUBSLOT is in an MSX2-only cell of the MSX1 RS2IQ
-; (LOGOPR), SUBSLOT_OK in TRPTBL's reserved tail, past the 18 entries MSX1 BASIC defines
-; (trap_init's fill stops below it). Both are constant 0 on the VG-8020.
-SUBSLOT         equ     $FB02   ; slot id of zerobas-sub (bit7 exp | 3-2 | 3), 1 (1 B)
+; main-ROM code. The slot itself is the constant SUB_SLOT. SUBSLOT_OK is outside SLTWRK
+; ($FD09..), whose first entries the MSX standard hands to whatever ROM owns that (slot,
+; page): it is in TRPTBL's reserved tail, past the 18 entries MSX1 BASIC defines
+; (trap_init's fill stops below it), and constant 0 on the VG-8020.
 SUBSLOT_OK      equ     $FC88   ; 1 = a CD sub-ROM was found and recorded, else 0 (1 B)
 DB_CUR          equ     $F5F4   ; detok: the DETOKBUF write cursor, held across (2 B)
                                 ; the whole sub-side walk (the core clobbers DE/HL, so
@@ -2831,8 +2803,8 @@ SUBROM_IDX_BEEP      equ 34     ; beep_tenant (sub/beep.asm): BEEP's body, direc
 SUBROM_IDX_PAINT     equ 35     ; paint_tenant (sub/paintbios.asm): the BIOS's PNTINI / SCANR / SCANL, C = the
                                 ; op (0 / 1 / 2), from the page-0 stub bios_scanr (basic/biosfnk.asm). page 1.
 ; EXBRSA ($FAF8): the published MSX2 work-area cell for the MSX2 SUB-ROM slot id. Not written: it belongs to the
-; real MSX2 SUB-ROM, ours is its own (marker "ZB"), and both MSX1 references leave it 0. Our dispatch reads
-; SUBSLOT. Kept as a documented address (MSX2 TH work-area map).
+; real MSX2 SUB-ROM, ours is its own (marker "ZB"), and both MSX1 references leave it 0. Our dispatch uses
+; SUB_SLOT. Kept as a documented address (MSX2 TH work-area map).
 ; Evidence: evidence/subsig_probe.out.
 
 ; --- D-MSGENC: error-message phrase escapes -- RETIRED BY DT-6 ----------------
@@ -2851,25 +2823,15 @@ MSGESC_SUB      equ     6       ; body = this byte alone -> the sub-ROM tenant
 ; Transient cells moved into idle published bytes. Each guest's last byte must stay below its host's next
 ; neighbour; a widening that runs into the reference's next cell fails the build here.
 ; Evidence: evidence/s11_plan.md.
-    IF GFX_DVAL + 2 > $FC9B
-                db      S11_DRAW_CELLS_OVERRAN_TRPTBLS_TAIL
-    ENDIF
     IF GFX_DTY + 2 > ERRFLG
                 db      S11_DRAW_TARGET_OVERRAN_INTO_ERRFLG
     ENDIF
-    IF RL_COL0 + 1 > SUBSLOT
-                db      BOOTCELLS_READLINE_CELLS_OVERRAN_INTO_SUBSLOT
-    ENDIF
-; SUBSLOT_OK must sit past trap_init's fill (ZTRAP..TRAPSVC), which runs at every clear_vars, and SUBSLOT
-; inside the MSX2-only bytes $FAF5-$FB02 (at $FB03 the RS-232C work area starts).
+; SUBSLOT_OK must sit past trap_init's fill (ZTRAP..TRAPSVC), which runs at every clear_vars.
     IF SUBSLOT_OK <= TRAPSVC
                 db      BOOTCELLS_SUBSLOT_OK_INSIDE_TRAP_INITS_FILL
     ENDIF
-    IF SUBSLOT > $FB02
-                db      BOOTCELLS_SUBSLOT_PAST_THE_MSX2_ONLY_BYTES
-    ENDIF
-; ...and the control pool's six pointers inside TRPTBL's reserved tail, below GFX_DVAL.
-    IF CSP <= SUBSLOT_OK || FSP + 2 > GFX_DVAL
+; ...and the control pool's six pointers inside TRPTBL's reserved tail.
+    IF CSP <= SUBSLOT_OK || FSP + 2 > DISKOP_ERR
                 db      BOOTCELLS_CONTROL_POOL_LEFT_THE_TRPTBL_TAIL
     ENDIF
     IF GFX_Y2 + 2 > GFX_DPTR

@@ -14,18 +14,16 @@
 ; reference BIOS/BASIC ROM. Sources are recorded in basic/PROVENANCE.md.
 
 
-; try_sub_slot: the sub-ROM, "ZB" at $0000 in slot 3-2, is there: record it. No INIT is
+; try_sub_slot: the sub-ROM, "ZB" at $0000 in slot SUB_SLOT, is there: record it. No INIT is
 ; called: it only answers calls (docs/spec-basic-subrom.md D-7). EXBRSA $FAF8 stays 0, as
 ; on both MSX1 references (evidence/subsig_probe.out). C-BIOS's search_roms_read reads the word.
 try_sub_slot:
-                ld      a,$8B
+                ld      a,SUB_SLOT
                 ld      hl,0
                 call    search_roms_read    ; DE = the word at $0000
                 ld      hl,'Z' + 256 * 'B'
                 rst     $20
                 ret     nz
-                ld      a,$8B
-                ld      (SUBSLOT),a
                 ld      a,1
                 ld      (SUBSLOT_OK),a
                 ret

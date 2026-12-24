@@ -1348,26 +1348,6 @@ msx2logodata_1:
 ;
         ENDIF
 ;
-        IF DEFINED MERGED_BASIC
-; The boot banner, for a main ROM with a merged BASIC. It prints it through logo_info, at a fixed address,
-; because its own page 0 has no room for the text.
-                ds      $bf80 - $,$ff
-logo_info:
-                ld      hl,logo_proginfo
-logo_info_lp:
-                ld      a,(hl)
-                or      a
-                ret     z
-                call    $a2             ; CHPUT
-                inc     hl
-                jr      logo_info_lp
-logo_proginfo:
-                ;       [01234567890123456789012345678]
-                include "../derived/asm/version.asm"
-                db      $0D,$0A
-                include "locale.asm"
-                db      $0D,$0A,$0D,$0A,$00
-        ENDIF
         IF VDP = V9938 OR VDP = V9958
 ; Sets the VDP up for the RAM the picture is unpacked in, at VRAM $08000
 ; Input:     A  - $40 to write, 0 to read
@@ -1413,4 +1393,24 @@ logo_buffer:    equ     $c000
 logo_size:      equ     128 * 85                ; 85 lines of SCREEN 5
         ENDIF
 ;
+        IF DEFINED MERGED_BASIC
+; The boot banner, for a main ROM with a merged BASIC. It prints it through logo_info, at a fixed address,
+; because its own page 0 has no room for the text.
+                ds      $bf80 - $,$ff
+logo_info:
+                ld      hl,logo_proginfo
+logo_info_lp:
+                ld      a,(hl)
+                or      a
+                ret     z
+                call    $a2             ; CHPUT
+                inc     hl
+                jr      logo_info_lp
+logo_proginfo:
+                ;       [01234567890123456789012345678]
+                include "../derived/asm/version.asm"
+                db      $0D,$0A
+                include "locale.asm"
+                db      $0D,$0A,$0D,$0A,$00
+        ENDIF
                 ds      $c000 - $,$ff

@@ -84,7 +84,7 @@ turned out to be.
   (sub page 1, `SUBROM_IDX_READLINE`) **one key per call** in `RL_KEY`; the
   tenant never blocks and needs no `EI`. A first cut polled `CHSNS` in main
   instead and `latch-check` went red: the injector's race window is inside
-  `CHGET`'s wait, and a machine that never waits there cannot be judged by it. Main records where input began (`RL_ROW0`/`RL_COL0`) at
+  `CHGET`'s wait, and a machine that never waits there cannot be judged by it. Main records where input began (the published `FSTPOS`, `$FBCA`) at
   entry. The per-keystroke cost is one CALSLT — nothing against typing speed.
   Page 1 went 5 → 11 B: the eviction funded itself.
   > **Later (as built, 2026-12):** §3 and §6 above disagree about the wait, and the code is neither alone: `rl_poll` in [`basic/repl.asm`](../basic/repl.asm) polls `BREAKX` and `CHSNS` (`zb_chsns`), then `zb_chget` ([`basic/island-0160.asm`](../basic/island-0160.asm)) loops on `CHSNS` with `HALT` and calls `CHGET` only once a key is waiting. The tenant still never waits.

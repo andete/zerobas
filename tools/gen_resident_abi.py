@@ -92,260 +92,40 @@ REQUIRED_SUB = [
 ]
 
 # --- the DISK ROM's profile (docs/disk/disk-code-home.md §2, §4) ------------------
-# disk.rom is a page-1 ROM like a sub-ROM page-1 tenant, so it faces the same
-# rule and gets the same bridge: while it is mapped at $4000-$7FFF, page 0
-# still holds slot 0, so main's low region is callable by absolute address and
-# main page 1 is not.
-#
-# CODE: ceiling-checked, as the sub list is.
-REQUIRED_DISK_CODE = [
-    "zb_frcsng",                # FRCSNG ($2FB2): MKS$ / MKD$ call it by its published address, disk ROM in page 1
-    "pu_deref_body",            # hk_cv turns the evaluator's string descriptor
-                                # into a body pointer itself: STRSCR is where
-                                # MKI$/MKS$/MKD$ stage their result, so a pointer
-                                # parked there would be overwritten
-    "subrom_call",              # hk_format dispatches the sub-ROM page-1
-                                # format_tenant. The dispatcher is low-region by
-                                # policy (basic/subrom-boot.asm), so it is callable
-                                # by absolute address while disk.rom holds page 1;
-                                # CALSLT nests
-]
+# RAM cells and constants only. The disk ROM calls BASIC at MS-BASIC's published addresses and through the hooks,
+# so one disk ROM serves every generation and every BASIC; tools/check_dead_code.py refuses a code address here.
 # RAM: not ceiling-checked. These are work-area cells above $8000, always
 # mapped, and the page-0-resident test would reject every one. They are here
 # rather than in disk/equates.inc so that a sysvar move cannot leave disk.rom
 # writing the old address.
 REQUIRED_DISK_RAM = [
-    "ZB_HOST",                  # zerobas BASIC's host marker (C-BIOS integration)
-    "ZB_HOST_SIG",              # a constant: its value
-    "ENDFLAG",                  # BDOS $00 through $F37D ends the BASIC
-    "ONEFLG",                   # program as END does (ENDFLAG 1, ONEFLG 0)
-    "STRSCR",                   # [len][bytes] staging buffer
-    "FN_RESUME",                # main stages the statement cursor here for the
-                                # handler, and fname_expr overwrites it with the
-                                # resume point: one cell, both ways
-    "DISK_FCB_NAME",            # the one 8.3 name field, which NAME fills
-                                # twice: old to look up, then new to stamp
-    "FILES_HIT",                # FILES: what matched (0 / 1) or a disk error (2)
-    "FILES_OP",                 # FILES / LFILES, the listing's selector. Both are
-                                # the disk ROM's own cells: under MS-BASIC the
-                                # system variables belong to the host
-    "FAC",                      # the packed float accumulator
-    "FACTYP",                   # 2 / 4 / 8
-    # disk/disk.asm asserts that this ROM's SECTOR_BUF is main's buffer.
-    "FSECTOR_BUF",              # main's data sector buffer = this ROM's SECTOR_BUF
-    # install_basic_hooks publishes the DSKI$/DSKO$ raw-sector buffer through
-    # DSKBUF_PTR ($F351); it must be the directory/raw tier, because FSECTOR_BUF
-    # is the open channel's staged data sector and sharing it let `DSKO$` write
-    # an open file's records over the sector it was given.
-    "FWBUF",                    # the FAT/dir metadata sector buffer
-    "STRPTR",                   # the evaluator's string descriptor pointer, which
-                                # hk_cv derefs (see pu_deref_body above);
-                                # read-only from the disk side
-    # The tokenised LOAD loop runs in disk.rom and writes main's program area
-    # directly (docs/disk/disk-code-home.md §2); these are what it
-    # touches. TXTBASE/TXTMAX are layout-dependent constants, not sysvars:
-    # publishing them here rather than re-declaring them in disk/equates.inc
-    # means a layout change that moves the text ceiling cannot leave the loader's bounds
-    # check reading the old one, and a hand-copied constant drifts silently
-    # where a generated one cannot.
-    "DISKOP_ERR",               # the ERR code of the last DSKIO failure. disk.rom's
-                                # FAT engine reaches the drive locally, so it must
-                                # map and publish this itself: main's `disk_error`
-                                # raises whatever is here, and with nothing written
-                                # it printed instead
-    "CLPTR",                    # store cursor into the program area
-    "CLINK",                    # saved link word of the current line
-    "TXTBASE",                  # text base: where the seed puts CLPTR/CLINK
-    "TXTTAB",                   # the program start a SAVE walks from
-                                # (sv-savdisk.inc; a cartridge program is not at TXTBASE)
-    "TXTMAX",                   # text ceiling: the loop's out-of-memory bound
-    "TXTMAX_NODISK",            # the diskless ceiling: disk.asm asserts its cell block under it
-    # The tokenised SAVE write engine runs in disk.rom
-    # (docs/disk/disk-code-home.md §3). basic/sv-savdisk.inc is assembled
-    # into disk.rom; every main cell it spells is published here, so the body
-    # needs no disk-side re-declaration.
-    "DSV_PTR",                  # SAVE: the image walk's current source byte
-    "DSV_END",                  # SAVE: its last source byte, inclusive
-    "DISKSLOT_OK",              # disk_write_begin's own guard. The body is shared
-                                # and the cell is main's: reading it costs nothing
-                                # and keeps the source identical in all three builds
-    # BSAVE's disk write engine (basic/sv-bsvdisk.inc) runs in disk.rom. Main's
-    # do_bsave parses into these cells (DSV_END, above, is the end) and crosses
-    # H_FOPEN once; the engine reads them, and walks CURPTR.
-    "CURPTR",                   # BSAVE: start, then the data walk's cursor
-    "EXECPTR",                  # BSAVE: the exec address (header bytes 5-6)
-    "VRAM_FLAG",                # BSAVE: 1 = `,S`, the data comes from VRAM
-    # BLOAD from disk runs in disk.rom (hk_dpbload). It reads the $FE header into
-    # CURPTR / ENDPTR / EXECPTR (contiguous: the tape path's layout, sysvars.inc),
-    # adds main's parsed `,offset` to all three and, with VRAM_FLAG (above) set,
-    # stores through WRTVRM. Main's ,R hand-off reads EXECPTR after the crossing.
-    "ENDPTR",                   # BLOAD: the header's end address (inclusive)
-    "BL_OFS",                   # BLOAD: the `,offset` main's pcr_bload parsed
-    # hk_name finds the old entry with disk.rom's own fat_find, so the directory
-    # position is in disk.rom's own cells and the stamp reads them by their bare
-    # names.
-    # COPY's body runs in disk.rom (docs/disk/disk-code-home.md §3).
-    # COPY_SRC is not aliased: it has exactly one
-    # consumer in the tree, the body being moved, and no disk-side twin, so the
-    # same address serves both sides. The declaration stays in basic/sysvars.inc
-    # and arrives here generated, which keeps it from drifting.
-    # COPY_SRC is not scratch. DISK_FCB_NAME is the only 8.3 buffer, so the
-    # source name has to survive main evaluating the destination expression
-    # through a call-back. A main sysvar owned by COPY alone is a cell main's
-    # evaluator does not touch; a disk-local scratch pick would have had to
-    # argue that.
-    "COPY_SRC",                 # the source's 11-byte 8.3 name, across fname_expr
-    # FILES/LFILES' walk and emit run in disk.rom
-    # (docs/disk/disk-code-home.md §3).
-    "LPTPOS",                   # printer head column: LFILES zeroes it at the end
-                                # of a listing that emitted something
-    # KILL walks the channel table to refuse an OPEN file (64). Read only. The
-    # channels are the CF-3300's 37-byte FCB slots.
-    "FCH_ACTIVE",               # channel live in the engine globals, 0 = none
-    "FCH_MODES",                # [ch] = 0 closed / 1..4 disk / 5.. device, cassette
-    "FCH_CEIL",                 # a constant: the channel ceiling, shared so the two
-                                # ROMs cannot drift
-    "LPT_MODE",                 # a constant, not a cell: modes below it are
-                                # disk files. Published so the disk side's test
-                                # cannot drift from fch_mode_class's `cp LPT_MODE`
-    # An output channel is an MSX-DOS FCB disk.rom keeps in the channel's FCB
-    # slot. The mode is main's declaration, published so the ROMs agree on it.
-    "DOUT_MODE",                # a constant: FCH_MODES value of such a channel
-    "FCH_RECMAX",               # a constant: the record's size at block+9; RANDOM's
-                                # record lives there, and hk_frnd / GET's clean end
-                                # space-fill all of it
-    "DOUT_FLG",                 # a constant: row offset of the flags byte
-    "DOUT_RFULL",               # a constant: flag bit, a full record awaits its write
-    "DOUT_DEAD",                # a constant: flag bit, a CLOSE failed
-    # LOF / LOC ask disk.rom through H_CHIN ops 6 / 8 and get the FCB's value in
-    # DE:HL, so no main cell is written from this ROM for them.
-    # RANDOM files (OPEN / GET / PUT / CLOSE) run in disk.rom (hk_frnd / hk_dget).
-    # The per-channel tables stay main's (OPEN's LEN= parse writes FCH_RECLENS)
-    # and the record engine's scratch cells are main's GP_* block, which nothing
-    # in main reads any more. Not aliased, as with COPY_SRC: disk.rom has no
-    # cells of these names, one address serves the one consumer, and a sysvar
-    # move reaches it by regeneration.
-    "FCH_RECLENS",              # [ch] word: the record length, OPEN's LEN= (default 256)
-    # LOC is the FCB row's +33..36 (disk.rom's rnd_loc, read unsigned through
-    # H_CHIN op 8), so no record-number cell is published.
-    "GP_RECNO",                 # the record number, 1-based
-    "GP_SEC",                   # the record's file sector
-    "GP_WITHIN",                # its offset in that sector
-    "GP_CLUS",                  # chain walk: the current cluster
-    "GP_CLIDX",                 # chain walk: clusters still to step
-    "GP_SECINCL",               # the sector within the final cluster
-    "GP_PHYS",                  # the absolute sector
-    "GP_FLAGS",                 # 1 = extend (PUT), 0 = read only (GET)
-    "GP_RECLEN",                # the live channel's record length
-    "GP_SRC",                   # the pass cursor into the record
-    "GP_LEFT",                  # record bytes still to move
-    # An input channel is disk.rom's FCB too, and its text rules run there
-    # (hk_chin, disk/fat.asm). Main keeps the read loops (read_into_strscr,
-    # INPUT$'s str_inputd_read) and sets the mode they read in; the numeric item
-    # is built straight into STRSCR (published above), its length byte the
-    # counter, so main's IN_RDLEN is not needed here.
-    "FCH_RDMODE",               # 2 = INPUT$ (raw: a CR-LF is two bytes of data),
-                                # else INPUT# / LINE INPUT# (the CR eats its LF)
-    "STRMAX",                   # a constant: the longest string; a numeric
-                                # item's bytes past it are read and dropped
-    # hk_lrset stores the justify flag and the target's descriptor itself, and
-    # compares the `=` token.
-    "LRSET_JUST",               # the verb's token: bit 0 = RSET
-    "MIDS_DEST",                # the target's descriptor, for lrset_finish
-    "EQ_TOKEN",                 # a constant: the `=` token
-    # hk_field sets the record's span for field_item.
-    "FLD_CUROFF",               # where the next field starts (block+9 first)
-    "FLD_END",                  # the byte past the record: the ERR 50 bound
-    "RVDESC",                   # the [w][ptr] descriptor FIELD stores
-    # CALL FORMAT's menu and its dispatch to the sub-ROM format_tenant run in
-    # disk.rom's hk_format; main keeps the DISKSLOT_OK gate and the H_FORM
-    # crossing. The two tenant cells and the entry constants come from main's sym
-    # file so a sysvar move or an entry-table change cannot leave disk.rom stale.
-    "LINEBUF",                  # read_line's line buffer: the typed choice
-    "SUBROM_ENTRY_BASE_P1",     # a constant: the sub-ROM page-1 jp-table base
-    "SUBROM_IDX_FORMAT",        # a constant: format_tenant's entry index
+    "ZB_HOST",
+    "ZB_HOST_SIG",
+    "ENDFLAG",
+    "ONEFLG",
+    "DISK_FCB_NAME",
+    "FILES_HIT",
+    "FILES_OP",
+    "FAC",
+    "FACTYP",
+    "FSECTOR_BUF",
+    "FWBUF",
+    "DISKOP_ERR",
+    "TXTTAB",
+    "TXTMAX_NODISK",
+    "DISKSLOT_OK",
+    "COPY_SRC",
+    "LPTPOS",
+    "FCH_RECLENS",
+    "GP_RECNO",
+    "GP_FLAGS",
+    "GP_RECLEN",
+    "LRSET_JUST",
+    "FLD_CUROFF",
+    "FLD_END",
+    "LINEBUF",
 ]
-# CALL-BACK: main page-1 targets, reached by an inter-slot call, not an
-# absolute one: the third class (docs/archive/disk/spec-diskbasic-hook-rearchitecture.md
-# §4 phase 0a). `calbak` (disk/kernel.asm) is `ld iy,(EXPTBL-1) / jp CALSLT`.
-#
-# It is ceiling-checked in the opposite direction. The CODE list must be below
-# __MEAS_LOW_END because a page-1 ROM reaches it by absolute address with page 0
-# still mapped. A call-back target must be at or above $4000, in page 1: if it
-# were in page 0 it would already be reachable that way and the inter-slot call
-# would be pure cost. Misfiling in either direction is fatal.
-#
-# The ABI is measured (evidence/xslot_abi.py leg 4): HL/DE/BC/A cross both
-# ways intact, and CF crosses too (a callee that sets it comes back set, one
-# that clears it comes back clear).
-# A name here must also be reachable through that entry: this list makes the
-# address available and says nothing about the call sequence.
-REQUIRED_DISK_CALLBACK: list[str] = [
-    # KILL's body runs in disk.rom and calls back for the three things only main
-    # can do. HL/DE/BC/A cross both ways intact, so nothing here needs RAM
-    # staging it does not already use.
-    "fname_expr",               # HL = cursor in; stashes FN_RESUME + STRSCR
-    "pdfcb_resume",             # parse_disk_fcb, then HL = (FN_RESUME)
-    # NAME. CF crosses (evidence/xslot_abi.py leg 4), so a call-back may be
-    # read for its carry. NAME mounts and finds with disk.rom's own FAT, as KILL
-    # and COPY do.
-    "parse_disk_fcb",           # HL = [len]name text -> DISK_FCB_NAME
-    # fat_count_free is assembled into disk.rom; hk_dskf calls it locally.
-    # LSET/RSET's bundles. Each is one logical act, not one helper: the target
-    # parse alone would otherwise be five crossings. All may raise, which is safe
-    # from a call-back.
-    # FIELD's two bundles. field_item returns a carry for "another item
-    # follows", so the handler's crossings scale with the item count. hk_field
-    # does the prologue and calls back for its three main-side steps:
-    "eval",                     # FIELD's channel expression: DE
-    "fch_check",                # 5 / 59 / 52
-    "fch_mode_class",           # A = the mode, 59 if not open, CF = disk
-    "tgt_store_desc",           # the variable := RVDESC (BC = key, TGT_ADDR)
-    # hk_lrset parses LSET / RSET itself and calls back one helper at a time:
-    "req_letter",               # the target must be a name (ERR 2)
-    "var_str_type",             # A = 1 for a string target
-    "tgt_parse",            # BC = key, (TGT_ADDR), HL past the reference
-    "tgt_desc",                 # HL = the target's descriptor / element offset
-    "skip_eq",                  # A = the next non-space byte (Z does not cross)
-    "req_operand",              # `LSET A$=` -> ERR 24
-    "str_eval",                 # STRPTR = the RHS descriptor; CF = string
-    "type_mismatch_error",      # ERR 13, raised from a call-back
-    "stmt_error",               # ERR 2, likewise
-    # A record write that fails (66 disk full, or a DSKIO code) raises from
-    # inside H_CHOUT / H_CHCLOSE, as hk_kill's call-backs may: the code is
-    # pending in DISKOP_ERR, and disk_error raises it (load_error if none).
-    "disk_error",
-    # CALL FORMAT's menu runs in disk.rom (hk_format) and reads its answer with
-    # main's line editor, so the CHGET wait happens with main in page 1 (PLAY and
-    # the traps keep ticking, basic/repl.asm's rule). The prompt is CHPUT'd from
-    # disk.rom: its text is there, and a print_string call-back would read main
-    # page 1 at the text's address.
-    "read_line",                # LINEBUF <- one edited line, echoed
-    # CALL FORMAT's dialogue takes one key per answer, as the CF-3300's does:
-    # INPUT$'s key source, so the wait is in main (a page-1 tenant must not
-    # wait). No echo; HL kept; CF clear.
-    "chget_getbyte",
-    # CALL SYSTEM closes every file before handing over to MSX-DOS, as the
-    # CF-3300 does (evidence/callsystem_peek.out `dosfile`).
-    "fch_close_all",
-    # GET / PUT's `, recno` is parsed in disk.rom's hk_dget, as the CF-3300's
-    # disk ROM parses it (evidence/dget_run*.out): HL = the cursor in, DE = the
-    # record and HL past it out; it may raise (13, 6), which is safe from here.
-    # The record is `eval` + check_expr_errors, and disk.rom's rnd_parse applies
-    # the CF-3300's domain (truncated, 1..65535, negatives wrapping), which no
-    # int16 converter can; eval_int16_checked stays for hk_dget's other user.
-    "eval_int16_checked",
-    "eval_byte_arg",            # the drive: A = E (0..255, else ERR 5)
-    "skip_comma",               # A = the next non-blank byte (Z does not cross)
-    # hk_dget makes its channel live with a plain store to FCH_ACTIVE, after the
-    # evaluator, whose expression may itself select another (`GET #1,LOF(2)`).
-    # The record's own refusals (5 record 0, 55 past EOF) are raised with their
-    # code in A. disk_error would need the code parked in DISKOP_ERR, where a
-    # later verb's `disk_error` could find it stale.
-    "raise_error",
-]
-
-Profile = collections.namedtuple("Profile", "code ram callback what p0cb",
+Profile = collections.namedtuple("Profile", "code ram what p0cb",
                                  defaults=((),))
 
 # P0CB: main addresses a zerobas-sub2 page-0 tenant calls through p0cb
@@ -470,13 +250,11 @@ REQUIRED_SUB2_P0CB: list[str] = [
     "p0_rn_undefined=rn_undefined",   # "Undefined line "
 ]
 
-# out-path -> Profile(code symbols, ram symbols, page-1 call-back symbols, what, p0cb symbols)
+# out-path -> Profile(code symbols, ram symbols, what, p0cb symbols)
 PROFILES = {
-    "sub/basic-resident-abi.inc":  Profile(REQUIRED_SUB, [], [], "sub-ROM",
+    "sub/basic-resident-abi.inc":  Profile(REQUIRED_SUB, [], "sub-ROM",
                                            REQUIRED_SUB2_P0CB),
-    "disk/basic-resident-abi.inc": Profile(REQUIRED_DISK_CODE,
-                                           REQUIRED_DISK_RAM,
-                                           REQUIRED_DISK_CALLBACK, "disk ROM"),
+    "disk/basic-resident-abi.inc": Profile([], REQUIRED_DISK_RAM, "disk ROM"),
 }
 
 
@@ -533,7 +311,7 @@ def generate(sym_path: str, out_path: str, write: bool = True,
     checker regenerates into memory and still has to know which ABI it is
     checking."""
     prof = profile_for(out_path, profile)
-    code, ram, callback, what = prof.code, prof.ram, prof.callback, prof.what
+    code, ram, what = prof.code, prof.ram, prof.what
     syms = load_syms(sym_path)
 
     # The alias split happens once, here, before any check runs. An entry may be
@@ -551,13 +329,11 @@ def generate(sym_path: str, out_path: str, write: bool = True,
     code = [sym_of(n) for n in code]
     ram = [sym_of(n) for n in ram]
     emit = [(local_of(n), sym_of(n))
-            for n in prof.code + prof.ram + prof.callback + list(prof.p0cb)]
-    callback_first = sym_of(prof.callback[0]) if prof.callback else None
+            for n in prof.code + prof.ram + list(prof.p0cb)]
     p0cb_first = sym_of(prof.p0cb[0]) if prof.p0cb else None
-    callback = [sym_of(n) for n in callback]
     p0cb = [sym_of(n) for n in prof.p0cb]
 
-    missing = [n for n in code + ram + callback + p0cb if n not in syms]
+    missing = [n for n in code + ram + p0cb if n not in syms]
     if missing:
         raise SystemExit(
             "FAIL: gen_resident_abi.py: missing resident symbol(s) in "
@@ -580,22 +356,6 @@ def generate(sym_path: str, out_path: str, write: bool = True,
             "under a page-1 CALSLT)"
         )
 
-    # The opposite test: a target below $4000 is already mapped while disk.rom
-    # runs, so an inter-slot call buys nothing and costs. PAGE_BASE, not
-    # `ceiling`: the low-region end moves with every carve, page 1 does not.
-    not_page1 = [
-        f"{name}=${syms[name]:04X}" for name in callback
-        if syms[name] < LOW_CEILING_FALLBACK
-    ]
-    if not_page1:
-        raise SystemExit(
-            "FAIL: gen_resident_abi.py: call-back symbol(s) resolve BELOW "
-            f"${LOW_CEILING_FALLBACK:04X}, so they are not in page 1: "
-            f"{', '.join(not_page1)} — page 0 stays mapped while disk.rom "
-            "runs, so these are callable by absolute address and belong in the "
-            "CODE list; an inter-slot call to them would be pure overhead"
-        )
-
     lines = [
         "; Copyright (c) 2026 Joost Yervante Damad",
         "; SPDX-License-Identifier: BSD-2-Clause",
@@ -613,10 +373,6 @@ def generate(sym_path: str, out_path: str, write: bool = True,
     for local, sym in emit:
         # The section marker goes where the block starts, not where the emit loop
         # does, so a header is never printed above the wrong block.
-        if callback_first and sym == callback_first:
-            lines.append("")
-            lines.append("; --- page-1 call-back targets: reached by an "
-                         "INTER-SLOT call (MSX2 TH), not an absolute one ---")
         if p0cb_first and sym == p0cb_first:
             lines.append("")
             lines.append(P0CB_HEADER)

@@ -35,11 +35,9 @@ Allowed sources (same master list as [`../README.md`](../README.md)):
   [`../basic/sysvars.inc`](../basic/sysvars.inc)). Used only by the S2a skeleton
   pings so the boot-gate probe can observe the round-trip; S2b's dispatch stub
   formalises the marshalling block that begins here.
-- **`SUBSLOT`/`SUBSLOT_OK` = $F106/$F107, `EXBRSA` = $FAF8 (S2b).** `SUBSLOT`/
-  `SUBSLOT_OK` are *own-choice free-RAM* cells (same repack-only window) for the
-  private dispatch path; `EXBRSA` $FAF8 is the published MSX2 sub-ROM-slot work
-  area (*source:* MSX2 TH work-area map); NOT written since D-SUBSIG (both MSX1
-  references leave it 0), and never read at dispatch (spec D-6/R4).
+- **`SUB_SLOT`, `SUBSLOT_OK` = $FC88, `EXBRSA` = $FAF8.** `SUB_SLOT` is a build constant, the slot our own sub-ROM
+  sits in (*own choice*). `SUBSLOT_OK` is an own cell. `EXBRSA` is the published MSX2 sub-ROM-slot work area (*source:*
+  MSX2 TH work-area map); on MSX1 it stays 0, as on both MSX1 references.
 - **`sub/tkfloat.asm` — the float literal CRUNCH (WAVE 1 tenant, now a co-located
   callee of the WAVE 2 whole-tokeniser eviction).** *Own design*, copied verbatim
   from our own `../basic/float.asm` (`tk_float`); the classification/format rules

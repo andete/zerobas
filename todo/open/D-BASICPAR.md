@@ -7,5 +7,8 @@
         and what each part of ours takes (evidence/basic_sizes.py and .out). About 46,600 bytes today, 21,300 is the room on MSX1.
       ✅ **STEP 1, PREPARED 2026-12-24**: cbios/ follows C-BIOS 0.36; the BASIC assembles into its MSX2 and MSX2+ main ROMs, every fixed address in
         place (BASIC_ORG per generation).
-      ➡️ Next: our sub-ROM's slot on MSX2, the logo ROM with the banner, the test machine, and the BASIC probes on it. The turbo R's BIOS is about
-        700 bytes longer before BASIC and keeps `slot0_page1` in page 1.
+      ✅ **STEP 1, THE MSX2 MACHINE 2026-12-24**: `zerobas_MSX2_EU` and `zerobas_MSX2_EU_DISK` run this BASIC on C-BIOS's MSX2 BIOS (not shipped);
+        our own sub-ROM sits in slot 3-3, the disk ROM is the same file on every generation. 986 of 995 keyword rows equal the VG-8020; two differ
+        as a real MSX2 does, 5 cannot be judged there, 2 are a fault in the row's own program (they fail the same way on MSX1).
+      ➡️ Next: step 2 of docs/basic-placement.md, the statements in the sub-ROM. MSX2+ and turbo R follow the MSX2 machine: on the MSX2+ slot 3 is
+        full, and the turbo R's BIOS is about 700 bytes longer before BASIC and keeps `slot0_page1` in page 1.

@@ -13,6 +13,7 @@ For the tools that read BASIC's layout it also writes BASIC's part of the build:
 
     python3 tools/build_main.py --main               # the merged main ROM
     python3 tools/build_main.py --main --out-dir D   # the same, every output under D
+    python3 tools/build_main.py --msx2               # the ROMs of the MSX2 test machine, in build/msx2/
 """
 from __future__ import annotations
 
@@ -29,6 +30,7 @@ import os as _zbo, sys as _zbs  # noqa: E402
 _zbs.path.insert(0, _zbo.path.join(_zbo.path.dirname(
     _zbo.path.dirname(_zbo.path.abspath(__file__))), "probes", "lib"))
 import omsx_preflight  # noqa: E402
+import gen_resident_abi  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CBIOS = os.path.join(REPO, "cbios")
@@ -42,14 +44,14 @@ def run(cmd, **kw):
     subprocess.run(omsx_preflight.guarded(cmd), check=True, **kw)
 
 
-def assemble(src: str, out: str, sym: str) -> str:
-    """pasmo from the repo root (BASIC's includes are repo-relative), with C-BIOS's include paths.
+def assemble(src: str, out: str, sym: str, flags=("-I", os.path.join("cbios", "src"), "-I", os.path.join("cbios", "derived", "asm")),
+             cwd: str = REPO) -> str:
+    """pasmo from the repo root (BASIC's includes are repo-relative), by default with C-BIOS's include paths.
     An overrun (a negative pad, an address emitted twice) is the fork's error to raise: the gates
     build with it."""
-    cmd = [PASMO, *PASMOFLAGS, "-I", os.path.join("cbios", "src"), "-I", os.path.join("cbios", "derived", "asm"),
-           src, out, sym]
+    cmd = [PASMO, *PASMOFLAGS, *flags, src, out, sym]
     print("  " + " ".join(cmd))
-    p = subprocess.run(omsx_preflight.guarded(cmd), cwd=REPO, capture_output=True, text=True)
+    p = subprocess.run(omsx_preflight.guarded(cmd), cwd=cwd, capture_output=True, text=True)
     text = p.stdout + p.stderr
     if p.returncode != 0:
         sys.exit(f"{text}\nbuild_main: pasmo failed on {src}")
@@ -92,15 +94,37 @@ def build_main(out_dir=None):
     print("done.")
 
 
+def build_msx2():
+    """The MSX2 test machine's ROMs: build/msx2/main.rom, logo.rom and sub.rom. BASIC's own sub-ROM calls BASIC by
+    address, so each generation has one. The disk ROM does not: the build stops if its import would differ."""
+    out = os.path.join("build", "msx2")
+    os.makedirs(os.path.join(REPO, out), exist_ok=True)
+    sym = os.path.join(out, "main.sym")
+    run(["make", "-s", "-C", CBIOS, os.path.join("derived", "asm", "version.asm")])
+    assemble(os.path.join("cbios", "src", "main_msx2_eu_basic.asm"), os.path.join(out, "main.rom"), sym)
+    assemble(os.path.join("cbios", "src", "logo_msx2_basic.asm"), os.path.join(out, "logo.rom"), os.path.join(out, "logo.sym"))
+    if gen_resident_abi.generate(os.path.join(REPO, sym), "disk/basic-resident-abi.inc", write=False) != open(
+            os.path.join(REPO, "disk", "basic-resident-abi.inc")).read():
+        sys.exit("build_main: the disk ROM's import differs on the MSX2; it must be one disk ROM for every generation")
+    with tempfile.TemporaryDirectory() as work:     # pasmo looks beside sub.asm first, where the MSX1's import is
+        for d in ("sub", "basic", os.path.join("cbios", "src")):
+            shutil.copytree(os.path.join(REPO, d), os.path.join(work, d))
+        gen_resident_abi.generate(os.path.join(REPO, sym), os.path.join(work, "sub", "basic-resident-abi.inc"))
+        rom = os.path.join(REPO, out, "sub.rom")
+        assemble("sub/sub.asm", rom, rom[:-3] + "sym", ["-E", "MSX2_BASIC=1", "-I", "sub", "--bin"], work)
+    run([sys.executable, "tools/pad_rom.py", rom, "32768"], cwd=REPO)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--main", action="store_true", required=True,
-                    help="build the merged main ROM (build/zerobas-main-eu.rom)")
+    what = ap.add_mutually_exclusive_group(required=True)
+    what.add_argument("--main", action="store_true", help="build the merged main ROM (build/zerobas-main-eu.rom)")
+    what.add_argument("--msx2", action="store_true", help="build the MSX2 test machine's ROMs (build/msx2/)")
     ap.add_argument("--out-dir",
                     help="write every output under this directory instead of build/")
     args = ap.parse_args()
-    build_main(args.out_dir)
+    build_msx2() if args.msx2 else build_main(args.out_dir)
     return 0
 
 

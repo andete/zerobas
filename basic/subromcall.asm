@@ -42,7 +42,7 @@ subrom_call:
                 or      a
                 scf
                 ret     z                   ; absent -> CF=1, no call (caller errors)
-                ld      a,(SUBSLOT)
+                ld      a,SUB_SLOT
 ; The caller's IY survives the call: `pop iy` below leaves the slot id in IYh, and
 ; callers such as PLAY's pl_voice hold a pointer in IY across string-variable
 ; lookups that are tenant calls. Saved here because this is the one door every

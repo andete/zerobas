@@ -154,10 +154,6 @@ class Machine:
         self.traps = {}                # addr -> callback(machine)
         self._call_sp0 = []            # each live call()'s own frame (abort_call)
         self._seed_hooks()
-        # The cold boot seeds the text ceiling cell (TXTCEIL, basic/interp.asm) with
-        # TXTMAX; a host test that never boots would read a ceiling of 0.
-        if "TXTCEIL" in self.sym and "TXTMAX" in self.sym:
-            self.poke_w(self.sym["TXTCEIL"], self.sym["TXTMAX"])
         # The string space's floor and top (STKTOP and FRETOP, by their published addresses), which
         # boot sets too: 4 KB, clear of the tests' own cells.
         if "TXTMAX" in self.sym:
@@ -388,7 +384,8 @@ class Machine:
                 cpu.sp = sub_sp
                 res = sub1.cpu
             cpu.hl, cpu.de, cpu.bc, cpu.a = res.hl, res.de, res.bc, res.a
-            cpu.f &= ~0x01                     # CF=0: dispatch completed (never "absent" here)
+            # subrom_call ends in `or a`: CF=0 (dispatch completed, never "absent" here), Z by A
+            cpu.f = cpu.f & ~0x41 | (0 if cpu.a else 0x40)
 
         self.trap("subrom_call", bridge)
 

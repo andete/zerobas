@@ -13,8 +13,10 @@
 ; published cell alone -- so does this.
 ;
 ; E = 1: show the cursor at CSRY/CSRX; E = 0: remove it. In insert mode
-; (INSFLG set) the cursor is the bottom three rows only. Both are idempotent
-; (CSR_ON), so a path that removes twice, or never showed it, writes nothing.
+; (INSFLG set) the cursor is the bottom three rows only. The character it covers
+; is in CURSAV, as on the references. The cell itself tells whether the cursor is
+; shown (255), so a path that removes twice, or never showed it, writes nothing.
+; CSRY / CSRX do not move while it is shown.
 ; SCREEN 0 and 1 only: the line reader switches a graphics mode to text first
 ; (txt_mode), so any other mode draws nothing.
 ; Page 1: it calls the BIOS VRAM entries, which live in page 0.
@@ -33,33 +35,30 @@
 ; table-base cells (NAMBAS/TXTCGP/T32CGP) are the published MSX work area; the
 ; border rule is C-BIOS's own (a BSD peer this project patches).
 cursor_tenant:
-                ld      a,e
-                or      a
-                ld      a,(CSR_ON)          ; (no flags: ct_off tests it itself)
-                jr      z,ct_off
-                or      a
-                ret     nz                  ; already shown
                 ld      a,(SCRMOD)
                 cp      2
                 ret     nc                  ; not a text mode: no cursor
+                push    de                  ; [E]
+                call    ek_getcsr           ; B = CSRY, C = CSRX (sub/edctrl.asm)
+                call    rl_vaddr            ; HL = NAMBAS + (row-1)*pitch + border +
+                                            ; (col-1), the cell the line editor
+                                            ; reads (basic/edscreen.asm; clobbers
+                                            ; A, B, DE)
+                call    RDVRM               ; A = the character there
+                pop     de                  ; [ ]
+                dec     e
+                jr      nz,ct_off
+                ld      (CURSAV),a
+                push    hl                  ; [cell]
+                ld      l,a                 ; L = the character
+                ld      a,(SCRMOD)
                 ; pattern base for the mode; the cell is NAMBAS-based (see header)
                 ld      de,(TXTCGP)
                 or      a
                 jr      z,ct_geom
                 ld      de,(T32CGP)
 ct_geom:
-                push    de                  ; [cgp]
-                call    ek_getcsr           ; B = CSRY, C = CSRX (sub/edctrl.asm)
-                call    rl_vaddr            ; HL = NAMBAS + (row-1)*pitch + border +
-                                            ; (col-1), the cell the line editor
-                                            ; reads (basic/edscreen.asm; clobbers
-                                            ; A, B, DE)
-                ld      (CSR_ADDR),hl
-                call    RDVRM               ; A = the character under the cursor
-                ld      (CSR_CHAR),a
                 ; source = cgp + char*8, destination = cgp + 255*8
-                pop     de                  ; DE = cgp   [ ]
-                ld      l,a
                 ld      h,0
                 add     hl,hl
                 add     hl,hl
@@ -93,17 +92,11 @@ ct_put:
                 inc     hl
                 inc     de
                 djnz    ct_copy
-                ld      hl,(CSR_ADDR)
+                pop     hl                  ; the cell [ ]
                 ld      a,255
-                call    WRTVRM              ; the cell shows character 255
-                ld      a,1
-                ld      (CSR_ON),a
-                ret
-ct_off:                                     ; A = CSR_ON, loaded at the top
-                or      a
-                ret     z                   ; nothing shown
-                xor     a
-                ld      (CSR_ON),a
-                ld      hl,(CSR_ADDR)
-                ld      a,(CSR_CHAR)
+                jp      WRTVRM              ; it shows character 255
+ct_off:                                     ; A = the character in the cell HL
+                inc     a
+                ret     nz                  ; nothing shown
+                ld      a,(CURSAV)
                 jp      WRTVRM              ; the character comes back

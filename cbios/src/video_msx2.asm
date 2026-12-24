@@ -542,7 +542,7 @@ storec:
 ; $011A SETATR
 ; Function : Sets the colour for SETC and NSETCX (ATRBYT)
 ; Input    : A  - the colour, 0-15
-;                 SCREEN 8: 0-255
+;                 SCREEN 8: 0-255, in SCREEN 10 too, unlike the sub-ROM's
 ;                 SCREEN 6: 0-31; 0-15 become their 2-bit colour in both
 ;                 halves of the nibble, (A AND 3) * 5, 16-31 become A AND 15
 ; Output   : C set if the colour is out of range; ATRBYT then stays
@@ -554,7 +554,6 @@ setatr:
                 jr      z,setatr_sc6
                 cp      8
                 jr      z,setatr_sc8
-setatr_16:
                 pop     af
                 cp      16
                 ccf
@@ -563,10 +562,6 @@ setatr_set:
                 ld      (ATRBYT),a
                 ret
 setatr_sc8:
-        IF VDP = V9958
-                call    yae_check
-                jr      z,setatr_16     ; SCREEN 10 has 16 colours
-        ENDIF
                 pop     af
                 and     a
                 jr      setatr_set

@@ -5,17 +5,15 @@
       🤖 **AUTONOMOUS** — Joost 2026-12-08: a divergence nobody has ruled on follows the rule (closest to the
       reference, efficiently). His goal of 2026-11-25 stands: "eventually we need to either avoid needing them or use
       the same location or mechanism as the references"; take whichever route is closer for each cell, cheapest first.
-      WHAT: D-BOOTCELLS step 3 moved zerobas's own state (SUBSLOT / SUBSLOT_OK, the control pool's GSP FSP CSP
-      TSP, the line editor's RL_HL / RL_ROW0 / RL_COL0, the block cursor's CSR_ADDR / CSR_CHAR / CSR_ON,
-      TXTCEIL) out of the published MS-BASIC cells (PARM1, PARM2, CONLO, SUBFLG,
-      SLTWRK) into the trap table's unused tail ($FC88, $FC8A-$FC98) and $FAF5-$FB02 (basic/sysvars.inc, the build
-      guards there). The published cells now hold the VG-8020's values; the moved values show in those undefined
-      bytes instead (evidence/AE_bootcells3_diff_after.out). subsig-acceptance read $FAF9 and went red (200 against
-      0); it now reads only its subject, EXBRSA at $FAF8, and names this item.
-      ROUTES (for Joost): (a) need fewer cells -- derive what can be derived (the program's end is VARTAB,
-      as on the references; TXTCEIL stays: it guards the disk work area when CLEAR raises HIMEM), keep transient state on
-      the stack; (b) the references' own mechanism -- MS-BASIC keeps its state in its documented cells and RAM below
-      HIMEM; zerobas could take its few remaining bytes the way a BASIC extension does (below HIMEM, which moves FRE
-      and needs a ruling against tier 4's FRE match) or in the cells whose meaning it actually implements; (c) a mix.
-      Left from step 3: KEYARG ($F856, 1 B, a leftover value after boot) and 5 B still in SLTWRK ($FD0B-$FD0F: SUBSLOT2
-      unused, SUB_PING / SUB_INT_DELTA self-test cells, STRPTR) -- all 0 at boot.
+      🧭 JOOST 2026-12-24: a private RAM cell is a red flag; first measure which published cell the reference uses. `$FBCA`-`$FBCC` (FSTPOS,
+      CURSAV) approved for BASIC on every generation.
+      ✅ DONE 2026-12-24: 11 cells gone from $F7AB and $FAF5-$FB02. The line editor starts at the published FSTPOS and the cursor saves its
+      character in the published CURSAV, as measured on the references (evidence/linecells_probe.out); the write cursor is on the stack; our
+      sub-ROM's slot is the build constant SUB_SLOT; the text ceiling is worked out from H.PHYD.
+      ✅ LISTED 2026-12-24: evidence/owncells.md, every cell read in the source: 12 cells (18 bytes) in addresses MSX1 leaves undefined, 62 (207
+      bytes) in published cells of something else where the value stays visible, 223 in scratch areas used in our own way, 136 as published.
+      Two were bugs, repaired: DRAW set the disk error code, and OPEN"CRT:" wrote in the key buffer (idioms-acceptance w44, w45).
+      ORDER, each with a measurement of the reference's cell first: (1) ERRMARK, DISKOP_OP, which nothing needs, and on a Japanese machine are
+      the kana lock's cells; (2) CURLINE, DIRECTF, ENDFLAG, CONTVALID, ERRRESUME: second copies of CURLIN, OLDTXT and ERRLIN; (3)
+      FCH_MODES, FCH_ACTIVE, PRDEST, PRDEV, CAS_BUFP: the file block and PTRFIL hold it; (4) CSP GSP FSP TSP TRAPSVC: the reference finds its
+      frames on the stack; SUBSLOT_OK becomes a build constant; (5) LHS_FACTYP, which shares $F7F5 with VAL's token byte.

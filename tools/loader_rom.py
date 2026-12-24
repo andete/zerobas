@@ -702,9 +702,16 @@ def build(stem, prompt):
     # what comes there.
     for pad in range(1 + 0x1D - 0x10):
         lead = [f"{IND}ds {pad}, $FF"] if pad else []
-        placed = next(filter(None, (place(lead + body, fixed, asm, stay, spare) for spare in (2, 4, 0, 8, 16))), None)
+        placed = None                                # the first that fits in the ROM, else the smallest
+        for spare in (2, 4, 0, 1, 3, 5, 6, 7, 8, 16):
+            p = place(lead + body, fixed, asm, stay, spare)
+            if p and (placed is None or p[1]["LOADER_END"] < placed[1]["LOADER_END"]):
+                placed = p
+            if placed and placed[1]["LOADER_END"] <= END:
+                break
         if not placed:
             fail("no place for the fixed addresses")
+        asm(placed[0])                               # the .part file is the last one assembled
         body1, sym, lost = placed
         got = open(stem + ".part", "rb").read()
         if got[BASE - start + 0x1C] >= 0x90:

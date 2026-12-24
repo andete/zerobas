@@ -24,9 +24,6 @@ init:
                 ; call may go to the sub ROM before sub_first has looked for it.
                 xor     a
                 ld      (SUBSLOT_OK),a
-                ; No disk ROM has lowered HIMEM yet: the diskless ceiling, until init_ceil.
-                ld      hl,TXTMAX_NODISK
-                ld      (TXTCEIL),hl
                 ; A disk that starts by itself reads this byte of the BASIC ROM and does not start when it
                 ; is below $90. A `call` ($CD) satisfies it.
                 ; Evidence: evidence/byte401c.out.
@@ -150,10 +147,8 @@ ie_go:
                 call    nc,layout_from_himem
                 ld      sp,(STKTOP)
                 ; HIMEM stays as the start-up left it: $F380 from C-BIOS, or lower when
-                ; a disk ROM or a cartridge keeps RAM for itself. init_ceil only picks the
-                ; text ceiling TXTCEIL, by HIMEM's high byte: the disk build's TXTMAX if a
-                ; disk ROM lowered it, otherwise the diskless one. Readers take
-                ; min(HIMEM, TXTCEIL).
+                ; a disk ROM or a cartridge keeps RAM for itself. mem_layout (basic/main.asm)
+                ; keeps BASIC below the disk ROM's cells when CLEAR raises HIMEM.
                 ; Evidence: evidence/himem_probe.py.
                 jp      boot_main           ; no disk ROM took the hand-over: main's own start
                 include "basic/pubent-readyr.inc"
@@ -164,9 +159,8 @@ ie_go:
                 ; Evidence: evidence/AE_f37dbufin_fix1.out.
                 ds      $409B - $, $00
 readyr:         jp      repl                ; $409B
-; bh_himem -- init_ceil's tail (basic/files.asm): HL = the HIMEM chosen. Returns to init_ceil's caller.
+; bh_himem -- init_ceil's tail (basic/files.asm). Returns to init_ceil's caller.
 bh_himem:
-                ld      (HIMEM),hl
                 call    mem_boot            ; the layout below it
                 call    ctl_reset
                 call    heap_reset
@@ -179,10 +173,6 @@ bh_himem:
                 ; statement frame: after show_title, whose INITXT clears the
                 ; screen, and through subrom_call rather than sc_call -- an absent
                 ; sub-ROM must not raise during init.
-                xor     a                   ; power-on RAM reads $FF, which the cursor
-                ld      (CSR_ON),a          ; tenant would take for "shown": no cursor
-                                            ; at the boot prompt, and its first removal
-                                            ; would write $FF to VRAM $FFFF
                 ld      a,CON_ROWS          ; 24, as the VG-8020: the key row is kept
                 ld      (CRTCNT),a          ; out by CNSDFG (crt_rows), not by CRTCNT
                 ld      a,$FF

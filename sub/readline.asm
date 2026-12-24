@@ -4,7 +4,7 @@
 ; sub/readline.asm — readline_tenant: the screen editor's line reader
 ; docs/spec-basic-screditor.md. The REPL, INPUT, LINE INPUT, FORMAT's prompt and
 ; AUTO read a typed line through main's `read_line` / `rl_loop`, which marshals
-; the write cursor in RL_HL and calls this tenant. It (1) echoes keys through
+; the write cursor in HL and calls this tenant. It (1) echoes keys through
 ; CHPUT, including the cursor keys $1C..$1F, HOME and CLS, and (2) on Enter reads
 ; the logical line under the cursor back out of VRAM into the buffer, as the
 ; reference does. The unit is the logical line; the boundary is bookkeeping the
@@ -18,8 +18,8 @@
 ;
 ; Start column: zerobas prints a `ZB` prompt, INPUT prints `? `, AUTO prints the
 ; line number; the reference's reader honours the column where input began
-; (FSTPOS). RL_ROW0/RL_COL0 record it at entry; a scroll during typing moves
-; RL_ROW0 up. On Enter, if the logical line's first row is that row the read
+; (FSTPOS), which main sets as a read begins; C-BIOS moves its row up when the
+; screen scrolls. On Enter, if the logical line's first row is that row the read
 ; starts at that column, else at column 1, skipping a `ZB` the row shows (a
 ; re-entered REPL row carries one).
 ;
@@ -27,9 +27,10 @@
 ; this tenant once per key, so nothing here blocks and the ISR keeps serving PLAY
 ; and the traps between keys.
 ;
-; Marshalling: RL_HL in (the write cursor: LINEBUF, or AUTO's preset after the
-; line number), RL_ROW0/RL_COL0 in (where input began), RL_STAT out (0 = more
-; keys, 1 = Enter, $FF = Ctrl-C; a carry cannot ride back through subrom_call).
+; Marshalling: HL in (the write cursor: LINEBUF, or AUTO's preset after the
+; line number) and out (the same, or after Enter the end of the line), FSTPOS in
+; (where input began), A out (0 = more keys, 1 = Enter, $FF = Ctrl-C; a carry
+; cannot ride back through subrom_call).
 ;
 ; Clean-room: original code; CSRY/CSRX/LINLEN/CRTCNT/NAMBAS/LINTTB/SCRMOD and
 ; CHGET/CHPUT/CHSNS/BREAKX/RDVRM are documented MSX work-area cells and BIOS
@@ -39,9 +40,10 @@
 ; --- readline_tenant: the SUBROM_IDX_READLINE entry -------------------------
 ; One key per call. Main's read_line records where input began, waits inside
 ; CHGET in main (interrupts live) and hands the key here in RL_KEY; nothing in
-; this tenant waits or needs EI. RL_STAT out: 0 = more keys,
+; this tenant waits or needs EI. A out: 0 = more keys,
 ; 1 = Enter (the line is in the buffer), $FF = Ctrl-C.
 readline_tenant:
+                push    hl                  ; [the write cursor]
                 ld      a,(RL_KEY)          ; the key main's CHGET returned: no wait here
                 cp      3                   ; Ctrl-C aborts the line
                 jr      nz,rl_key
@@ -52,7 +54,7 @@ readline_tenant:
 rl_more:
                 xor     a                   ; 0: not finished, main keeps waiting
 rl_stat:
-                ld      (RL_STAT),a
+                pop     hl                  ; the write cursor, or the end of the line [ ]
                 ret
 rl_key:
                 ; The edit keys shift the logical line (VG-8020): INS (18) toggles insert
@@ -142,8 +144,7 @@ rl_echo:
                                             ; wraps on the 40th character (CSRX 1) or the
                                             ; 41st (CSRX 2).
                 ; Wrapped on the bottom row: the screen scrolled. C-BIOS shifted LINTTB
-                ; but dropped the mark of the row that wrapped (measured); write it. The
-                ; row where input began moved up too.
+                ; but dropped the mark of the row that wrapped (measured); write it.
                 jp      rl_scrolled         ; tail: its ret is ours
 rl_put:
                 ld      a,c
@@ -170,7 +171,7 @@ rl_del:
                 call    rl_shift_left
                 jp      rl_more
 
-; --- Enter: the logical line under the cursor, VRAM -> (RL_HL) ---------------
+; --- Enter: the logical line under the cursor, VRAM -> the write cursor --------
 rl_enter:
                 xor     a
                 ld      (INSFLG),a          ; Enter ends insert mode (measured)
@@ -178,9 +179,10 @@ rl_enter:
                                             ; the CTRL-U/N walk in sub/edctrl.asm, up
                                             ; while LINTTB says the row above continues
 rl_first:
-                ld      a,(RL_ROW0)
+                ld      hl,(FSTPOS)         ; L = the row, H = the column
+                ld      a,l
                 cp      b
-                ld      a,(RL_COL0)
+                ld      a,h
                 jr      z,rl_col            ; the line where input began: after the prompt
                 ld      c,1
                 call    rl_vpeek
@@ -195,7 +197,8 @@ rl_first:
                 ld      a,3                 ; a re-entered REPL row: skip our own `ZB` prompt
 rl_col:
                 ld      c,a                 ; C = start column (1-based)
-                ld      de,(RL_HL)          ; DE = the write cursor
+                pop     de                  ; DE = the write cursor
+                push    de
 rl_rows:
                 ld      a,(LINLEN)
 rl_chars:
@@ -226,7 +229,7 @@ rl_rowend:
 rl_last:
                 ld      a,b
                 ld      (RL_LAST),a         ; the logical line's last row
-                ld      hl,(RL_HL)          ; strip trailing blanks back to the floor
+                pop     hl                  ; strip trailing blanks back to the write cursor [ ]
 rl_strip:
                 push    hl
                 or      a
@@ -241,7 +244,7 @@ rl_strip:
 rl_term:
                 xor     a
                 ld      (de),a              ; terminate the line
-                ld      (RL_HL),de          ; publish the end: AUTO compares it with
+                push    de                  ; [the end of the line]: AUTO compares it with
                                             ; its preset to see an EMPTY entry (keep)
 rl_down:                                    ; the cursor: below the logical line's LAST row
                 ld      a,(CSRY)
@@ -283,18 +286,11 @@ rl_botfix:
                 ret                         ; VG-8020's (R-L-INSLT)
 
 ; --- rl_scrolled: bookkeeping after a scroll this reader caused -------------
-; The row above the bottom now continues onto it (rl_botfix), and the row where
-; input began moved up with the screen. Shared by a typed wrap on the bottom row
+; The row above the bottom now continues onto it (rl_botfix). Shared by a typed wrap on the bottom row
 ; (rl_echo) and an insert that grows a line ending there (rsr_scroll).
 rl_scrolled:
                 xor     a
-                call    rl_botfix           ; [bottom-2] = 0: continues; [bottom-1] = $AF
-                ld      hl,RL_ROW0
-                ld      a,(hl)
-                or      a
-                ret     z                   ; already off the top
-                dec     (hl)
-                ret
+                jr      rl_botfix           ; [bottom-2] = 0: continues; [bottom-1] = $AF
 
 ; --- rl_vpeek / rl_vpoke / rl_vaddr / rl_lastrow: in main's low region ---------
 ; basic/edscreen.asm. Pure screen arithmetic over documented work-area cells and

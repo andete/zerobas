@@ -13,7 +13,7 @@
 ; Clean-room: $53A7 is a de-facto page-1 kernel-ABI address (class of $4010/$5454), known from
 ; call-target and register observation only; the body is conout_body (tier2-m8-spec.md).
 ; --- calbak: ONE inter-slot call back into main page 1 (MSX2 TH) ------------
-; IX = the main page-1 target (an address from the generated basic-resident-abi.inc). A / HL / DE / BC
+; IX = the main page-1 target, an MS-BASIC published address. A / HL / DE / BC
 ; pass through in both directions (measured on the references); IY is ours and IX is consumed.
 ; It returns with interrupts ON: CALSLT returns DI and the FDC driver keeps the caller's state per
 ; sector, so without the `ei` every disk verb that called back would run masked to its end (TIME

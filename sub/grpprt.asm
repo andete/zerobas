@@ -99,7 +99,7 @@ gp_bit:
                 jr      nc,gp_clip          ; below the screen
                 ld      (GXPOS),hl
                 ld      (GYPOS),de
-                ld      iy,(SUBSLOT-1)      ; IYh = ROM 1's slot (the CALSLT ABI)
+                ld      iy,SUB_SLOT*256     ; IYh = this ROM's slot (the CALSLT ABI)
                 ld      ix,SUBROM_ENTRY_BASE_P0 + 3*SUBROM_IDX_GRAPHICS
                 di                          ; as subrom_call: the plot's lean VDP
                 call    CALSLT              ; access must not race the ISR

@@ -118,8 +118,8 @@ def build(zerobas_dir, whole_image=False, hooks="practice", with_subroms=True, m
 
 def add_subroms(p, zerobas_dir, byname, whole_image):
     """Map build/sub.rom and build/sub2.rom as contexts of their own, seed
-    their sym labels as roots, and resolve CALSLT (slot cell SUBSLOT /
-    SUBSLOT2 + IX) and sub2's p0cb call-back (IX = a main address)."""
+    their sym labels as roots, and resolve CALSLT (slot constant
+    SUB_SLOT + IX) and the page-0 p0cb call-back (IX = a main address)."""
     from .decode import m
     imgs = {}
     present = subroms(zerobas_dir)
@@ -148,9 +148,7 @@ def add_subroms(p, zerobas_dir, byname, whole_image):
             p.boundaries.add(g)
             if v >= (lo0 if page == 0 else lo1) and imgs[k][v] != 0xFF:
                 p.roots.setdefault(g, name)
-    slot_of = {("m", byname["SUBSLOT"]): "sub", ("m", byname["DISKSLOT"]): "disk"}
-    if "sub2" in present:
-        slot_of[("m", byname["SUBSLOT2"])] = "sub2"
+    slot_of = {byname["SUB_SLOT"]: "sub", ("m", byname["DISKSLOT"]): "disk"}
 
     def resolve(iyh, ixs):
         k = slot_of.get(iyh)
@@ -184,7 +182,7 @@ def add_subroms(p, zerobas_dir, byname, whole_image):
             p.far_calls[cb] = FarCall("p0cb", ("IX",), back, kill=af_alt, gen=m("IXH", "IXL"))
     p.notes.append("build/sub.rom and build/sub2.rom are mapped as contexts sub/sub2 p0/p1 (each tenant "
                    "page with the main page it sees); their .sym labels are roots; CALSLT with a constant "
-                   "IX and IYH from SUBSLOT/SUBSLOT2, and either ROM's page-0 p0cb with a constant IX, are followed into "
+                   "IX and IYH = SUB_SLOT, and either ROM's page-0 p0cb with a constant IX, are followed into "
                    "the routine they reach.")
 
 

@@ -42,6 +42,10 @@ ctp_data_tokenised:
                 ; --- start a fresh program: store cursor at the text base ---
 ctp_begin:                                  ; (tests/test_loadbase.py enters here,
                                             ;  through tests/msxtest.py's sub bridge)
+                ld      hl,(STKTOP)         ; the ceiling a stored line has (basic/program.asm)
+                ld      de,2-STK_STORE_RESERVE
+                add     hl,de
+                ld      (SL_CEIL),hl
                 ld      hl,(TXTTAB)         ; the text base as it stands
                 ld      (CLPTR),hl
                 ld      hl,0                ; the saving machine's text base is not
@@ -90,11 +94,11 @@ ctp_line:
                 dec     de
                 dec     de                  ; DE = body length (incl. its $00 term)
 
-                ; bounds: this line's header (>=4 bytes) must fit below TXTCEIL
+                ; bounds: this line's header (>=4 bytes) must fit below SL_CEIL
 ctp_len:
                 push    de                  ; guard body length across TAPIN/stores
                 ld      hl,(CLPTR)
-                ld      de,(TXTCEIL)        ; the ceiling, less the
+                ld      de,(SL_CEIL)        ; the ceiling, less the
                 dec     de                  ;  4-byte header
                 dec     de
                 dec     de
@@ -129,7 +133,7 @@ ctp_body:
                 jr      z,ctp_line          ; whole body copied -> next line
                 push    de                  ; guard remaining count across TAPIN
                 ld      hl,(CLPTR)          ; bounds check
-                ld      de,(TXTCEIL)
+                ld      de,(SL_CEIL)
                 or      a
                 sbc     hl,de
                 jr      nc,ctp_oom_pop
@@ -156,7 +160,7 @@ ctp_scan:
 ctps_lp:
                 push    de
                 ld      hl,(CLPTR)          ; bounds check (as ctp_body)
-                ld      de,(TXTCEIL)
+                ld      de,(SL_CEIL)
                 or      a
                 sbc     hl,de
                 jr      nc,ctp_oom_pop

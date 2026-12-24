@@ -7,14 +7,8 @@
 ; the FAT shims in basic/fat.asm. One live operation, selected by DISKOP_OP:
 ; DISKOP_SEL_FCH_HDR (op 23), t_fch_hdr, which stamps the header a program can
 ; PEEK through VARPTR(#n) into a channel's FCB (+0 the mode, +4 the device,
-; +6 the position). Any other op value just returns through fp_stash_ok with
-; A = the op and the caller's HL.
-;
-; Result marshalling: Cy cannot ride back through subrom_call / CALSLT (its own
-; `or a` always clears it), so the result is persisted in the DISKOP block
-; (basic/sysvars.inc): fp_stash_ok stores {HL, A, STATUS = 0} and the resident
-; shim reloads them. HL goes in untouched, since subrom_call passes the caller's
-; HL through CALSLT.
+; +6 the position). Any other op value just returns. There is no result: it
+; always succeeds, and DISKOP_STATUS is 0.
 ;
 ; CLEAN-ROOM: original code (the dispatch/marshalling glue is own-design, the
 ; CALL FORMAT precedent + MSX2 Technical Handbook CALSLT/EXBRSA/sub-ROM-
@@ -23,13 +17,13 @@
 
 ; --- fatprim_tenant: the SUBROM_IDX_FATPRIM entry --------------------------
 ; Row 23 (DISKOP_SEL_FCH_HDR) runs t_fch_hdr with the caller's HL; every other
-; op goes straight to fp_stash_ok.
+; op goes straight to fp_done.
 fatprim_tenant:
                 xor     a
                 ld      (DISKOP_ERR),a      ; no DSKIO failure pending yet
                 ld      a,(DISKOP_OP)
                 cp      DISKOP_SEL_FCH_HDR
-                jr      nz,fp_stash_ok      ; every other row is retired
+                jr      nz,fp_done          ; every other row is retired
 t_fch_hdr:
                 push    hl
                 ld      a,(OO_DEVTYPE)
@@ -54,14 +48,9 @@ fhd_dev:
                 inc     hl                  ; +6
                 ld      a,(OO_DEVTYPE)
                 cp      DOUT_MODE
-                jr      z,fp_stash_ok       ; disk.rom's position stands
+                jr      z,fp_done           ; disk.rom's position stands
                 ld      (hl),0
-; --- uniform result-stash tail ---------------------------------------------
-; Persist {HL, A, STATUS = 0} into the DISKOP block. A is stored as it came in,
-; so DISKOP_A is the caller's own A.
-fp_stash_ok:
-                ld      (DISKOP_HL),hl
-                ld      (DISKOP_A),a
+fp_done:
                 xor     a
                 ld      (DISKOP_STATUS),a
                 ret

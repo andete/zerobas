@@ -57,7 +57,6 @@ def run():
 
     for iy in (0xFB41, 0xFB66, 0x0000):     # VCBA, VCBB, and a zero
         m.poke(s["SUBSLOT_OK"], b"\x01")
-        m.poke(s["SUBSLOT"], b"\x8B")
         c = m.call("subrom_call", iy=iy, ix=0x0123, hl=0x1111, de=0x2222)
         check(c.iy == iy, f"IY {iy:#06x} comes back from a tenant call (got {c.iy:#06x})")
         check(seen.get("iy", 0) >> 8 == 0x8B,

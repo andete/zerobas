@@ -97,15 +97,8 @@ part. Each corresponds to a confidently wrong row the sweep produced.
       absent. A callerless routine below such an include stayed in the ROM for
       that reason; `--why` is how that kind of chain is read.
 
-  (12) A callee whose only caller is in another ROM. The disk ROM calls back into
-      main BASIC across slots, so a main routine can be live with zero main-side
-      callers. The model is disk_abi_seeds(), which reads the generated disk
-      import and checks it against tools/gen_resident_abi.py's declared profile,
-      so the generator, the file and the label set must all agree or the gate
-      fails. The tools/ intersection arm is not the model. A callee that exists
-      purely for the disk ROM has no main-side caller; the symbols already in the
-      import were masked because they have main-side callers too
-      (docs/archive/disk/spec-diskbasic-hook-rearchitecture.md §4 phase 0a).
+  (12) The disk ROM names no main routine. It calls BASIC at MS-BASIC's published addresses and through the hooks, so
+      its generated import holds RAM cells and constants only; check_disk_abi() fails on a main label there.
 
 Seeds: the choice matters more than the algorithm.
 
@@ -161,7 +154,6 @@ ALLOWFILE = os.path.join("tools", "deadcode-allow.txt")
 # the generated resident-ABI import is the main build's external surface (fix 6)
 RESIDENT_ABI = os.path.join("sub", "basic-resident-abi.inc")
 DISK_ABI = os.path.join("disk", "basic-resident-abi.inc")
-DISK_ABI_FLOOR = 2       # REQUIRED_DISK_CODE is 3; a floor an edit cannot cross
 ABI_EQU = re.compile(r'^\s*([A-Za-z_]\w*)\s+equ\b', re.IGNORECASE)
 ABI_FLOOR = 8            # REQUIRED is 12; a floor an edit cannot quietly cross
 IDENT = re.compile(r'[A-Za-z_]\w*')
@@ -676,77 +668,19 @@ def pad_pinned(spans):
 DISK_PIN_ROOTS = ('sfirst', 'snext', 'conin')
 
 
-def disk_abi_seeds(spans):
-    """The main labels `disk.rom` may legitimately call back into (fix 12).
-
-    This is the per-tool lookup model the tools/ arm could not substitute for.
-    Three things must agree and any disagreement is fatal:
-
-      1. tools/gen_resident_abi.py's declared profile for this file (the code
-         half; the RAM half is work-area cells, not labels, and is checked to
-         be exactly that);
-      2. the generated disk/basic-resident-abi.inc the assembler consumes;
-      3. the main build's label set.
-
-    A rename that reaches only one of the three fails here. The tools/ arm
-    seeded these names by intersection, so a rename made them silently stop
-    being seeds instead of making anything go red.
-    """
+def check_disk_abi(spans):
+    """The disk ROM's import: the declaration and the generated file agree, and neither names a main label (fix 12)."""
     sys.path.insert(0, "tools")
-    try:
-        import gen_resident_abi as gra
-    except ImportError as e:                                # pragma: no cover
-        sys.exit(f"FAIL: cannot import tools/gen_resident_abi.py ({e}) -- it "
-                 f"DECLARES the disk ROM's call-back surface and this seed arm "
-                 f"is only as loud as that declaration")
-    prof = gra.PROFILES.get(DISK_ABI)
-    if prof is None:
-        sys.exit(f"FAIL: tools/gen_resident_abi.py has no profile for "
-                 f"{DISK_ABI} -- the disk ROM's call-back surface is undeclared, "
-                 f"so a main routine callable only from disk.rom would read DEAD")
-    # The same alias split the generator does. An import written "local=symbol"
-    # is emitted under `local` (disk.rom has its own fat_mount/fat_find, so
-    # main's would be imported under another name; no alias is declared today),
-    # but it is the symbol half that must resolve to a main label. Comparing the
-    # two halves against the wrong side shows drift where there is none.
-    def _sym(entry):
-        return entry.rpartition("=")[2]
-
-    def _local(entry):
-        head, _, tail = entry.rpartition("=")
-        return head or tail
-
-    code, ram = {_sym(n) for n in prof.code}, {_sym(n) for n in prof.ram}
-    callback = {_sym(n) for n in prof.callback}
-    # what the generated file is expected to spell, which is the local half
-    spelled = {_local(n) for n in prof.code + prof.ram + prof.callback}
-    if len(code) < DISK_ABI_FLOOR:
-        sys.exit(f"FAIL: the disk ABI declares {len(code)} code import(s), floor "
-                 f"is {DISK_ABI_FLOOR} -- an emptied list would stop seeding the "
-                 f"cross-ROM callees and report live code as dead")
-    if not os.path.exists(DISK_ABI):
-        sys.exit(f"FAIL: {DISK_ABI} is missing -- it is GENERATED into the build "
-                 f"and is what disk.rom actually calls")
-    infile = {m.group(1) for m in
-              (ABI_EQU.match(ln.split(';', 1)[0]) for ln in open(DISK_ABI))
-              if m}
-    drift = sorted(spelled ^ infile)
+    import gen_resident_abi as gra
+    prof = gra.PROFILES[DISK_ABI]
+    infile = {m.group(1) for m in (ABI_EQU.match(ln.split(';', 1)[0]) for ln in open(DISK_ABI)) if m}
+    drift = sorted(set(prof.code + prof.ram) ^ infile)
     if drift:
-        sys.exit(f"FAIL: {DISK_ABI} and tools/gen_resident_abi.py's profile "
-                 f"disagree on {drift} -- the generated file is STALE (rebuild) "
-                 f"or the profile changed without it. This seed arm reads the "
-                 f"declaration, so a drift here is a hole in the seed set")
-    missing = sorted(n for n in (code | callback) if n not in spans.nodes)
-    if missing:
-        sys.exit(f"FAIL: disk-ABI code import(s) {missing} do not resolve to a "
-                 f"main label -- renamed? A cross-ROM callee that stops matching "
-                 f"drops out of the seed set and its span reads as dead")
-    mislabelled = sorted(n for n in ram if n in spans.nodes)
-    if mislabelled:
-        sys.exit(f"FAIL: disk-ABI RAM import(s) {mislabelled} ARE main labels -- "
-                 f"the profile files them as work-area cells (ceiling-exempt, not "
-                 f"seeds). One of the two classifications is wrong")
-    return code | callback, len(callback)
+        sys.exit(f"FAIL: {DISK_ABI} and tools/gen_resident_abi.py's profile disagree on {drift} -- rebuild")
+    code = sorted(n for n in infile if n in spans.nodes)
+    if code or prof.code:
+        sys.exit(f"FAIL: the disk ROM imports main label(s) {code or prof.code}: it may use MS-BASIC's published addresses "
+                 f"and the hooks only, so that one disk ROM serves every BASIC")
 
 
 # (15) Pinned entries: the labels at tools/pin_plan.py's fixed addresses are
@@ -758,11 +692,10 @@ PIN_ROOTS = ('basicint_3297', 'basicint_6cf3', 'basicint_taprd',
              'basicint_tapst', 'basicint_run', 'basicint_73e5', 'makint')
 
 
-def _assert_disk_resolves_locally(m, abi):
+def _assert_disk_resolves_locally(m):
     """The standing control on fix (12), symmetric to the sub one below.
 
-    A main label named in disk/ code that is not in the disk ABI must resolve
-    disk-locally, or disk.rom reaches main by a route this sweep does not model.
+    A main label named in disk/ code must be a name of the disk ROM's own.
     The assembler enforces it, and "the assembler owns it" rots when nobody
     re-runs it.
     """
@@ -774,13 +707,10 @@ def _assert_disk_resolves_locally(m, abi):
             if e:
                 local.add(e.group(1))
     named = set(m.nodes) & external_names(['disk'])
-    escapes = sorted(n for n in named if n not in abi and n not in local)
+    escapes = sorted(n for n in named if n not in local)
     if escapes:
         sys.exit(f"FAIL: {escapes} name main label(s) in disk/ CODE and resolve "
-                 f"to neither the disk ABI ({DISK_ABI}) nor a disk-local "
-                 f"definition. Either disk.rom reaches main by a route this sweep "
-                 f"does not model -- add it to tools/gen_resident_abi.py's "
-                 f"REQUIRED_DISK_CODE and regenerate -- or the name is a leftover")
+                 f"to nothing in the disk ROM: it may use MS-BASIC's published addresses and the hooks only")
     return len(named)
 
 
@@ -955,12 +885,9 @@ def main(argv):
     # needs it.
     abi = resident_abi_seeds(m)
     _assert_sub_resolves_locally(m, s, abi)
-    # fix (12): the disk ROM's call-back surface. Unlike the tools/ arm this is a
-    # declaration checked three ways, so it may carry weight. It goes into both
-    # seed sets below, which lets the tools/ arm's standing control keep
-    # measuring only the tools/ arm.
-    dabi, _n_callback = disk_abi_seeds(m)
-    _n_disk = _assert_disk_resolves_locally(m, dabi)
+    # fix (12): the disk ROM names no main routine
+    check_disk_abi(m)
+    _n_disk = _assert_disk_resolves_locally(m)
     # The `tools/` arm is an intersection, not an assertion. `init`, the sub
     # entry-table tenants and the resident-ABI import all fail loudly if they stop
     # resolving; this arm is `set(m.nodes) & external_names(['tools'])`, so a main
@@ -987,21 +914,20 @@ def main(argv):
     # BASIC labels C-BIOS's own source names (its vector table's `jp iscntc`): C-BIOS enters
     # them
     abi = abi | set(PIN_ROOTS) | (m.outside_refs & set(m.nodes))
-    m_seeds = {'init'} | abi | dabi | tools_arm
+    m_seeds = {'init'} | abi | tools_arm
     m_seeds |= {n for n in m.nodes if n.startswith(PROLOGUE)}
     m_seeds |= pad_pinned(m)
     # where each seed came from, for --why (first listed source wins)
     m_src = {}
     for _kind, _set in (('init: the cartridge entry point', {'init'}),
                         ('resident_abi_seeds / pin roots', abi),
-                        ('disk_abi_seeds: the disk ROM call-back import', dabi),
                         ('pad_pinned: a pinned entry', pad_pinned(m)),
                         ('prologue: always live', {n for n in m.nodes
                                                    if n.startswith(PROLOGUE)}),
                         ('external_names: named in tools/ code', tools_arm)):
         for _n in _set:
             m_src.setdefault(_n, _kind)
-    _without = ({'init'} | abi | dabi | pad_pinned(m)
+    _without = ({'init'} | abi | pad_pinned(m)
                 | {n for n in m.nodes if n.startswith(PROLOGUE)})
     _d_with, _ = m.dead(m_seeds)
     _d_without, _ = m.dead(_without)
@@ -1016,11 +942,8 @@ def main(argv):
               "(D-SEEDHOLE2 §11.5) -- and it was measured contributing NOTHING "
               "on 2026-09-05, which is what made it safe to leave coarse.\n"
               "  Give these names a per-tool lookup model that fails loudly, or "
-              "seed them from something that does -- disk_abi_seeds() above is "
-              "the worked example (fix 12).")
-    print(f"  main: disk import surface {len(dabi)} seed(s) "
-          f"({_n_callback} of them page-1 call-backs), {_n_disk} main label(s) "
-          f"named in disk/ code, 0 escapes")
+              "seed them from something that does.")
+    print(f"  main: the disk ROM imports none of its routines; {_n_disk} name(s) in both, each the disk ROM's own there")
     builds['main'] = (m, m_seeds, main_sym)
     srcs = {'main': m_src}
 

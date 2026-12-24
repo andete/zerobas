@@ -355,7 +355,7 @@ generates [docs/ram-map.md](../ram-map.md) from them.
 
 `MEMSIZ` and `STKTOP` are worked out by `mem_layout` in
 [basic/main.asm](../../basic/main.asm) from the lower of `HIMEM` and the text
-ceiling boot chose (`TXTCEIL`). The stack's floor is the published `STREND`:
+ceiling: `TXTMAX` with a disk ROM (`H.PHYD` is set), else `TXTMAX_NODISK`. The stack's floor is the published `STREND`:
 `FOR` wants 150 free bytes above it and `GOSUB` 134 (`frame_room` in
 [basic/str-engine.asm](../../basic/str-engine.asm)). The cold start in
 [basic/interp.asm](../../basic/interp.asm) sets `HIMEM` to `TXTMAX` unless a

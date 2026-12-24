@@ -336,7 +336,12 @@ chput_esc_k:
 chput_esc_k_fill:
         IF VDP != TMS99X8
                 call    chput_esc_k_area
+        IF MODEL_MSX != MODEL_SUBROM
+                push    af
+                jp      filvrm_low              ; the first 16K in any mode
+        ELSE
                 jp      filvrm
+        ENDIF
 chput_esc_k_area:
         ENDIF
                 ld      a,(LINLEN)

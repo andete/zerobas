@@ -91,7 +91,7 @@ repl_read:
                                             ; discarded
                 ; The prompt follows only a direct command or an error -- the
                 ; protocol is at PRMWANT (basic/sysvars.inc). A = 2 here by
-                ; read_line's contract (its Enter exit is RL_STAT's 1 through `rla`
+                ; read_line's contract (its Enter exit is the tenant's 1 through `rla`
                 ; with CF clear; the CF exits left above) -- the protocol's "bit 1
                 ; alone" is that value.
                 ld      (PRMWANT),a
@@ -142,24 +142,23 @@ read_line:
 rl_loop:
                 or      a                   ; not PINLIN (carry clear)
 rl_entry:
+                push    hl                  ; [the write cursor], until the line ends
                 push    af                  ; [the PINLIN flag]
                 ; A Ctrl-STOP still held when the read begins is the previous
                 ; press -- typically the one that just broke the program. The
                 ; reference reacts to a press (its interrupt queues one ^C per
                 ; press), so wait for the key to be up before a press can count.
-                ld      (RL_HL),hl          ; (stored first: rl_release_kil's KILBUF
-                                            ; loads HL)
                 call    rl_release_kil      ; and empty its ^C
                 ; The line reader is the readline tenant (sub/readline.asm, page 1;
                 ; docs/spec-basic-screditor.md) -- cursor keys reach CHPUT, Enter
                 ; reads the logical line under the cursor out of VRAM.
                 ; The wait stays here, in main, inside CHGET with interrupts live;
                 ; the tenant is handed one key per call in RL_KEY and never waits.
-                ; HL rides in through RL_HL; CF (set = Ctrl-STOP / Ctrl-C) rides
-                ; back through RL_STAT, since a carry cannot cross subrom_call.
+                ; HL goes in and comes back; CF (set = Ctrl-STOP / Ctrl-C) comes
+                ; back in A, since a carry cannot cross subrom_call.
                 call    txt_mode            ; INPUT inside SCREEN 2 reads its line in a text mode too
                 ld      a,(CSRY)
-                ld      (RL_ROW0),a         ; where input begins
+                ld      (FSTPOS),a          ; where input begins: the row, and below the column
                 pop     af                  ; PINLIN (carry): column 1 always
                 ld      a,1
                 jr      c,rl_col0
@@ -169,7 +168,7 @@ rl_entry:
                 jr      z,rl_col0           ; R-L-AUTFLG); zerobas's BASIC never sets it
                 ld      a,1
 rl_col0:
-                ld      (RL_COL0),a
+                ld      (FSTPOS+1),a
                 ; The bottom row's two LINTTB entries are left as they are, as the
                 ; VG-8020 does (docs/bios/PINLIN.md R-L-INSLT); C-BIOS's scroll
                 ; moves the whole table and marks its new row $AF.
@@ -211,14 +210,13 @@ rl_get:
                 jr      c,rl_tenant         ; no sub-ROM: the key is not handled here
                 jr      z,rl_wait           ; Z = handled
 rl_tenant:
-                ld      a,(RL_KEY)
-                call    sr_inl1             ; one key
+                pop     hl                  ; the write cursor [ ]
+                call    sr_inl1             ; one key, in RL_KEY
                 db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_READLINE)
                 jp      c,subrom_absent_error
-                ld      a,(RL_STAT)
-                ld      hl,(RL_HL)          ; HL = the end of the text (AUTO's empty test)
-                or      a
-                jr      z,rl_wait           ; 0: more keys
+                push    hl                  ; (the flags are those of A)
+                jr      z,rl_wait           ; 0: more keys, the same HL
+                pop     hl                  ; HL = the end of the text (AUTO's empty test)
                 rla                         ; 1 -> CF clear (Enter); $FF -> CF set (break)
                 ret
 rl_break:                                   ; Ctrl-STOP while a line is read:
@@ -228,6 +226,7 @@ rl_break:                                   ; Ctrl-STOP while a line is read:
                 call    KILBUF              ; and its ^C with it
                 ld      e,0                 ; then the cursor comes down, CF rides through
                 call    rl_cursor           ; (subrom_call returns CF clear, so
+                pop     hl                  ; the write cursor [ ]
                 scf                         ; set it again)
                 ret
 ; rl_release: return once Ctrl-STOP is up, confirmed by a second read: C-BIOS's
@@ -248,7 +247,7 @@ rl_release_kil:
                 call    nc,BREAKX           ; one BREAKX can tear, and a missed press
                 ret     nc                  ; left its ^C to wreck the next line
                 call    rl_release
-                jp      KILBUF              ; (loads HL: rl_loop stores RL_HL before the call)
+                jp      KILBUF              ; (loads HL)
 rl_release:
                 call    BREAKX
                 jr      c,rl_release

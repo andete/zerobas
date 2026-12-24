@@ -23,32 +23,9 @@
 ; THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ;
 
-; MERGED_BASIC: see src/main.asm. zerobas builds its MSX1 machine from this
-; variant and its partner (logo_msx1_basic); C-BIOS's Makefile does not build it.
-MERGED_BASIC:   equ     1
-
-; The BASIC's build switches, before C-BIOS: its code in C-BIOS's padding tests them.
-                include "basic/switches.inc"
-
-; The BASIC's code in C-BIOS's padding: src/main.asm expands each macro at its site.
-merged_basic_pad_0200   MACRO
-                include "basic/island-0160.asm"
-                ENDM
-merged_basic_pad_0d01   MACRO
-                include "basic/island-0b18.asm"
-                ENDM
-merged_basic_pad_font   MACRO
-                include "basic/island-font.asm"
-                ENDM
-
-; MS-BASIC keeps its double-precision add at $269A, and a disk ROM calls it there directly:
-; src/inlin.asm expands this between two of its routines, on each generation the two
-; that end just below that address.
-merged_basic_dadd       MACRO
-                ds      $269A - $
-                jp      ms_dadd
-                ENDM
-
+; zerobas builds its MSX1 machine from this variant and its partner (logo_msx1_basic); C-BIOS's Makefile
+; does not build it.
+                include "merged_basic.asm"
                 include "main_msx1_eu.asm"
 
 ; The BASIC, from the end of C-BIOS's page-0 code to $7FFF, plus its pieces in

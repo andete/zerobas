@@ -1502,12 +1502,23 @@ scan_paint_same:
                 jr      c,scan_paint_go
         IF VDP = V9958
                 call    yae_check
-                jr      z,scan_paint_go
+                jr      nz,scan_paint_byte
+                ld      a,(ATRBYT)      ; SCREEN 10: only the colour's low 4 bits
+                ld      b,a
+                and     $0F
+                ld      (ATRBYT),a
+                ld      a,c
+                call    draw_row
+                ld      a,b
+                ld      (ATRBYT),a
+                jr      scan_paint_end
+scan_paint_byte:
         ENDIF
                 ld      c,$C0           ; HMMV: a pixel is a byte
 scan_paint_go:
                 ld      a,c
                 call    draw_row
+scan_paint_end:
                 pop     af
                 ld      (LOGOPR),a
                 ld      c,$FF
@@ -1725,8 +1736,8 @@ nvbxfl:
 ;-------------------------------------
 ; $0115 CLS
 ; Function : Clears the screen of the mode in SCRMOD; in SCREEN 0 and 1 as
-;            CLRTXT, in SCREEN 2-4 followed by CHGCLR
-; Input    : BAKCLR, ACPAGE
+;            CLRTXT; SCREEN 2-4 also get their border colour
+; Input    : BAKCLR, BDRCLR, ACPAGE
 ; Registers: All
 cls_sub:
                 ld      a,(SCRMOD)
@@ -1734,8 +1745,11 @@ cls_sub:
                 jr      c,clrtxt
                 cp      5
                 jp      nc,cls
-                call    cls             ; with all 8 bits of BAKCLR, which
-                jp      chgclr          ; CHGCLR cuts to 4
+                call    cls
+                ld      a,(BDRCLR)
+                ld      b,a
+                ld      c,7
+                jp      wrtvdp
 
 ;-------------------------------------
 ; $0119 CLRTXT
@@ -2037,7 +2051,7 @@ putchr_full:
                 ei
                 ret
 
-; Returns with interrupts off if the main ROM's character set (the low 4 bits
+; Returns if the main ROM's character set (the low 4 bits
 ; of $002B) is Japanese; else it returns to the caller's caller.
 ; Registers: F; HL if not Japanese
 japanese_only:
@@ -2056,7 +2070,6 @@ japanese_only:
                 pop     hl
                 ret     z
                 pop     hl
-                ei
                 ret
 
 ;-------------------------------------
@@ -2125,10 +2138,16 @@ inimlt:
                 ld      a,3
 chgmod:
                 cp      9
+                jr      c,chgmod_valid
                 ei
-                ret     nc
+                ret
+chgmod_valid:
                 ld      (SCRMOD),a
                 ld      e,a
+                ld      bc,(RG0SAV - 1) ; R#0 as in its copy before interrupts are
+                ld      c,0             ; let in: a line interrupt switched on
+                call    wrtvdp          ; past the copy would never end
+                ei
                 call    disscr
 
                 ld      hl,0
@@ -2254,8 +2273,11 @@ chgmod_graphic:
                 push    af
                 call    c,chgmod_names
                 pop     af
+                push    af
                 call    nc,chgclr
-                call    cls_sub
+                call    cls             ; SCREEN 2-4: with all 8 bits of BAKCLR,
+                pop     af
+                call    c,chgclr        ; which CHGCLR cuts to 4
                 call    clrspr_tables
 chgmod_end:
                 call    enascr
@@ -2887,7 +2909,18 @@ sdfscr_mode:
                 ld      a,b
                 jr      c,sdfscr_screen1
                 ld      (LINL40),a
-                jp      initxt
+                ld      hl,RG0SAV
+                ld      a,(hl)
+                push    af
+                call    initxt
+                pop     af
+                cpl
+                ld      hl,RG0SAV
+                and     (hl)
+                and     4
+                ret     z
+                ei                      ; now 80 columns, and it was not before
+                ret
 sdfscr_screen1:
                 ld      (LINL32),a
                 jp      init32

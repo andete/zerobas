@@ -47,11 +47,11 @@ ek_ctrl:
                 jr      nz,ek_notours       ; not an editing key
                 ; --- CTRL-U: to the line's start, then CTRL-E's erase ---
                 call    ek_firstrow         ; B = the logical line's first row
-                ld      a,(RL_ROW0)
+                ld      a,(FSTPOS)
                 cp      b
                 ld      c,1
                 jr      nz,eku_at
-                ld      a,(RL_COL0)         ; the input row: input's own column
+                ld      a,(FSTPOS+1)         ; the input row: input's own column
                 ld      c,a
 eku_at:
                 call    ek_setcsr

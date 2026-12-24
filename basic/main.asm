@@ -270,9 +270,17 @@ sc_flip:
 ; the start-up changes something; everything else reads the two cells.
 
 ; mem_layout: A = MAXFILES, BC = the string space, DE = HIMEM -> DE = MEMSIZ, HL = STKTOP;
-; CF: below 0. A disk machine's ceiling is lower than a HIMEM that CLEAR raised.
+; CF: below 0. A disk machine's ceiling is lower than a HIMEM that CLEAR raised: a disk
+; ROM is there when H.PHYD is no longer a RET.
 mem_layout:
-                ld      hl,(TXTCEIL)
+                push    af
+                ld      hl,TXTMAX_NODISK
+                ld      a,(H_PHYD)
+                cp      $C9
+                jr      z,mly_ceil
+                ld      hl,TXTMAX
+mly_ceil:
+                pop     af
                 or      a
                 sbc     hl,de
                 add     hl,de               ; CF iff HL < DE, and A kept
@@ -311,13 +319,7 @@ mem_fit:
 mft_no:
                 jp      out_of_memory
 
-; mem_boot: the start-up's layout under HIMEM, 200 bytes of string space.
 ; mem_set: DE = MEMSIZ, HL = STKTOP. Keeps both.
-mem_boot:
-                ld      a,(MAXF)
-                ld      bc,200
-                ld      de,(HIMEM)
-                call    mem_layout
 mem_set:
                 ld      (STKTOP),hl
                 ld      (MEMSIZ),de

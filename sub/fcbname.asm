@@ -19,9 +19,9 @@
 ; branch) stores HL -> BN_PTR before the call; this tenant reads BN_PTR into HL,
 ; runs the body, writes the advanced HL back to BN_PTR and the CF result to
 ; BN_STAT (0 = success / 1 = reject); the stub reloads HL <- BN_PTR and `rra`s
-; BN_STAT back into CF. BN_PTR/BN_STAT alias the shared DISKOP_HL/DISKOP_STATUS
-; cells (basic/sysvars.inc): the name build runs in the disk-verb parse phase,
-; before any fat_io_* primitive, so the fatprim marshalling cells are dead then.
+; BN_STAT back into CF. BN_STAT is the shared DISKOP_STATUS
+; cell (basic/sysvars.inc): the name build runs in the disk-verb parse phase,
+; before any fat_io_* primitive, so that cell is dead then.
 ;
 ; CLEAN-ROOM: original code, extracted verbatim from our own basic/bload.asm (see
 ; basic/PROVENANCE.md §disk-BLOAD scratch FCB for the 8.3-name rules provenance).
