@@ -459,7 +459,7 @@ sub_p1_ping:
                 include "basic-resident-abi.inc"
 ; sub/filestmt.asm (page 0, index 19) calls these main routines directly, not
 ; through p0cb: main's page 1 is mapped under a page-0 tenant and each is a
-; page-1 leaf (dev_cmp -> upcase; fch_modes_ptr). They are checked here because
+; page-1 leaf (dev_cmp -> upcase; ms_blk). They are checked here because
 ; the p0_ names are forward references in page 0.
     IF p0_dev_cmp < $4000
                 db      FILESTMT_DIRECT_DEV_CMP_LEFT_MAIN_PAGE_1__USE_P0CB
@@ -467,8 +467,8 @@ sub_p1_ping:
     IF p0_upcase < $4000
                 db      FILESTMT_DIRECT_DEV_CMP_CALLS_UPCASE_BELOW_4000__USE_P0CB
     ENDIF
-    IF p0_fch_modes_ptr < $4000
-                db      FILESTMT_DIRECT_FCH_MODES_PTR_LEFT_MAIN_PAGE_1__USE_P0CB
+    IF p0_ms_blk < $4000
+                db      FILESTMT_DIRECT_MS_BLK_LEFT_MAIN_PAGE_1__USE_P0CB
     ENDIF
 
                 include "mathwrap.asm"          ; the nine math entries, the moves they share, the polynomial

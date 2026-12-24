@@ -71,17 +71,13 @@ exl_entry:
                                             ; (raise_error resets SP: [verb] goes)
                 ; The sink is chosen after the parse: set before it, an `LLIST 10,20`
                 ; (Syntax error) raised inside a program with a live `ON ERROR` would
-                ; enter the handler with PRDEST still 1, and the handler's own PRINT
-                ; would go to the printer. Every exit above leaves PRDEST alone.
+                ; leave a line on the printer first.
                 pop     af                  ; A = the verb
                 sub     LE_OP_LSTRANGE      ; LIST -> 0 = the screen sink;
-                ld      (PRDEST),a          ; LLIST -> 1 = the file-channel sink
-                jr      z,exl_walk
-                ld      (PRDEV),a           ; A = 1 = LPT: the printer
-exl_walk:
+                ld      (PRTFLG),a          ; LLIST -> 1 = the printer
                 call    list_walk           ; walk + emit [LST_LO, LST_HI]
                 ; The screen sink is restored by `repl`, which opens with its own
-                ; `ld (PRDEST),a`, not here: every exit from this verb reaches the
+                ; `call out_scr`, not here: every exit from this verb reaches the
                 ; REPL (the jump below stops the run, and the raise above happens
                 ; before the sink is set). If LLIST ever stops ending the run, the
                 ; sink leaks into the next statement (`llt-sink` would catch it).
@@ -110,9 +106,8 @@ list_all:
                 ; fall into list_walk
 
 ; --- list_walk: walk the stored program, emitting each line as "number space
-; detokenised-body CRLF" through pchar. pchar follows the PRDEST sink: the screen
-; for LIST (PRDEST=0), or the open file channel for ASCII SAVE (PRDEST=1, see
-; SAVE ,A in sub/loadsave.asm), so the one detokeniser feeds both. Returns after
+; detokenised-body CRLF" through pchar. It writes to the screen for LIST, to the
+; printer for LLIST (PRTFLG) and to file 0 for SAVE ,A (PTRFIL, sub/loadsave.asm), so the one detokeniser feeds both. Returns after
 ; the $0000 end-of-program link. Clean-room: our own detokeniser; the ASCII listing
 ; format is the public MSX-BASIC language reference.
 list_walk:
@@ -159,7 +154,7 @@ lst_lp:
                 ld      a,' '               ; one space between number and body
                 rst     $18
                 pop     hl                  ; HL = token body
-                call    detok               ; render the body through pchar (PRDEST)
+                call    detok               ; render the body through pchar
                 call    print_crlf
 lst_skip:                                   ; below lo joins here: the guarded link IS
                 pop     hl                  ; HL = link -> next line's link field
@@ -180,7 +175,7 @@ list_num:
 ; docs/spec-basic-subrom-wave3-detok.md),
 ; where pchar/print_string are re-bound to DETOKBUF appends. `detok` here is a
 ; dispatch stub that CALSLTs the core once per line to fill DETOKBUF, then drains it
-; through the real pchar, honouring PRDEST, so the one core feeds both
+; through the real pchar, so the one core feeds both
 ; LIST->screen and ASCII-SAVE->disk. Cold path, so the whole-line DI span is
 ; harmless. ln_div_entry stays resident: list_num and program.asm's error
 ; line-number printing reach it by in-slot call and must not page out.
@@ -210,7 +205,7 @@ de_win:
                 call    subrom_call         ; HL=token body in; the core fills DB_WIN
                                             ; (0-terminated); CF=1 if the sub-ROM is absent
                 jp      c,subrom_absent_error ; reduced build w/o sub-ROM
-                call    print_dbwin         ; drain the window -> pchar (PRDEST sink)
+                call    print_dbwin         ; drain the window -> pchar (PRINT's output)
                 pop     ix
                 pop     hl
                 pop     bc

@@ -259,8 +259,6 @@ rp_exec:
                 call    exec
 rp_ran:                                     ; HL on the line's end byte (NEWSTT $4601 goes on here too)
                 ld      (SAVTXT),hl         ; at the start of a line it names the end byte before it
-                xor     a
-                ld      (PRDEST),a          ; a PRINT# or LPRINT at the line's end is over: the screen again
                 inc     hl                  ; the line's link field
                 ld      a,(hl)
                 inc     hl
@@ -463,7 +461,7 @@ pm_lp:          ld      a,(hl)
                 ret     z
                 cp      MSGESC_SUB          ; the sub-ROM-hosted marker -- the only
                 jr      z,pm_sub            ; escape; every other byte is a literal >= $20
-                rst     $18                 ; PRDEST sink (fre_abort_low zeroed it)
+                rst     $18                 ; the screen
                 jr      pm_lp
 
 ; --- pm_sub: the body lives in the sub-ROM (docs/spec-basic-msgsub.md §3.1) ----
@@ -1324,7 +1322,7 @@ dskf_hook:
                 ; (The range rule -- 5 for a value that is not a byte, 62 for a byte that is no drive -- lives
                 ; with the body, disk/kernel-rdblk.asm hk_dskf.)
 
-fat_io_eof:                                 ; EOF of a disk file (basic/mschan-in.inc)
+fat_io_eof:                                 ; EOF of the disk file whose block is at HL (basic/mschan-in.inc)
                 ld      a,4
                 jp      din_call
 ; dev_lpt / dev_crt / dev_grp stay in main page 1: the sub ROM's fs_open hands their addresses to

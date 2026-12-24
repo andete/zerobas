@@ -2802,6 +2802,11 @@ keyshift-acceptance: machines
 basicrom-acceptance: machines
 	python3 -u probes/basic/basic_probe_basicrom.py
 
+# --- filecells-acceptance: PTRFIL and PRTFLG while a statement prints to or reads a file, and a read of one file inside
+# a PRINT# or INPUT# of another, as the NMS 8250 and the CF-3300 answer -------
+filecells-acceptance: machines
+	python3 -u evidence/filecells_probe.py --check $(MACHINE_DISK)
+
 # --- devcart-acceptance: a cartridge's DEVICE handler is called as the VG-8020 and the CF-3300 call it, and the
 # statements that close open files close them (a cartridge's file shows it) ---
 devcart-acceptance: machines

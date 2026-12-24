@@ -9,7 +9,7 @@
 ;
 ; Included from sub-ROM page 0 (sub/printusing.asm): `pchar` is re-bound to a
 ; DETOKBUF append, and the resident stubs drain DETOKBUF through the real
-; print_string (honouring PRDEST, so PRINT# USING still reaches the file).
+; print_string (so PRINT# USING still reaches the file).
 ; The includer defines BACKSLASH.
 ;
 ; Clean-room: our own code, no disassembly of any reference ROM.

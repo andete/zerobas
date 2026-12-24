@@ -23,7 +23,6 @@
 ; the calls and the block's bytes were measured on the VG-8020 and the CF-3300 with a cartridge of our own
 ; (evidence/devcart_probe.py). See basic/PROVENANCE.md.
 
-BLK_DEV         equ     4                   ; in a block: the drive or the device
 
 ; In a block of a cartridge's file, +3 is a byte read and held for the next read when bit 0 of +5 is set.
 
@@ -119,31 +118,22 @@ slt_word:
                 ret
 
 ; blk_ext -- HL = a block: CF = 1 when its file is a cartridge's. All registers are kept.
-; act_ext -- the same for the file FCH_ACTIVE; HL = its block, A is lost. A tape's file is never the active one: file 0
-; is then, closed, and nothing has filled its block since MAXFILES= made it.
+; act_ext -- the same for the file PTRFIL names; HL = its block, A is lost.
 act_ext:
-                ld      a,(FCH_ACTIVE)
-                call    ms_blk
-                ret     z                   ; not open (CF = 0)
+                ld      hl,(PTRFIL)
 blk_ext:
                 push    bc
-                push    hl
                 ld      b,a
-                inc     hl
-                inc     hl
-                inc     hl
-                inc     hl
-                ld      a,(hl)
-                sub     (16 + 1) * 4        ; page 1 of slot 1
-                cp      $FC - (16 + 1) * 4
+                call    blk_dev
+                cp      (16 + 1) * 4 + 4    ; page 1 of slot 1
+                ccf
                 ld      a,b
-                pop     hl
                 pop     bc
                 ret
 
 ; ext_call -- the handler of the file whose block is at HL: A = the function, C, B, DE as it wants them. Out: what
 ; it returns, but IX. PTRFIL is the block while a byte goes or comes or the file is closed, as in MS-BASIC, and what
-; it was after that (its low byte is PRDEST).
+; it was after that.
 ext_call:
                 push    ix
                 push    iy
@@ -193,7 +183,7 @@ ext_open:
                 ld      a,(DISK_FCB_DRV)
                 ld      d,a
                 push    hl
-                ld      bc,BLK_DEV
+                ld      bc,FL_DEV
                 add     hl,bc
                 ld      (hl),a
                 xor     a
@@ -315,10 +305,10 @@ fps_hook:
                 ld      a,51                ; Internal error
                 jp      raise_error
 
-; rnd_ext -- the file FCH_ACTIVE is open for neither INPUT nor OUTPUT: Bad file mode for a disk's, but a cartridge
+; rnd_ext -- the file whose block is at HL is open for neither INPUT nor OUTPUT: Bad file mode for a disk's, but a cartridge
 ; reads and writes it. Out: A = 0, Z.
 rnd_ext:
-                call    act_ext
+                call    blk_ext
                 jp      nc,sid_badmode
                 xor     a
                 ret

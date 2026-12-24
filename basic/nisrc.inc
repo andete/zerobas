@@ -8,19 +8,19 @@
 
 ; --- helpers for ni_numitem (basic/vars.asm) ---
 ; ni_take -- A = the device's next byte, RAW (no CR-LF rule: ni_numitem applies its own); CF = the end. A disk is
-; din_call op 1 (H.INDS), any other device its ARL_GETBYTE source. Clobbers BC, DE, HL.
+; din_cur op 1 (H.INDS), any other device its ARL_GETBYTE source. Clobbers BC, DE, HL.
 ni_take:
                 call    ni_isdisk
                 jp      nz,arl_getbyte
                 ld      a,1
-                jp      din_call
-; ni_peek -- A = the next byte, NOT consumed; CF = none. A disk: din_call op 2 (H.INDS, then H.BAKU). The tape's:
+                jp      din_cur
+; ni_peek -- A = the next byte, NOT consumed; CF = none. A disk: din_cur op 2 (H.INDS, then H.BAKU). The tape's:
 ; take it, then hold it in cal_getbyte's own put-back (CAL_SAVE + CAL_NEEDFILL bit 7); the next
 ; arl_getbyte returns it. Clobbers BC, DE, HL.
 ni_peek:
                 call    ni_isdisk
                 ld      a,2
-                jp      z,din_call
+                jp      z,din_cur
                 call    arl_getbyte
                 ret     c
                 ld      (CAL_SAVE),a

@@ -175,8 +175,8 @@ ext_name:                                   ; a cartridge has no device here: al
 rnd_ext:
                 jp      sid_badmode
 
-pcz_file:
-                jp      pcz_screen
+pcz_file:                                   ; HL is on the stack
+                jp      pcz_pop
 
 nodisk_dev:                                 ; without a disk ROM there is no file to load
                 call    diskslot_test

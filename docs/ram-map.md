@@ -33,7 +33,7 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **407** in the MSX standard work area at or above `$F380`.
+* **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **403** in the MSX standard work area at or above `$F380`.
 * **disk** — 108 declared addresses in this project's own workspace `$E000..$F37F` (103 with a machine-readable width), plus **81** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
@@ -241,7 +241,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$F414` | 1 B | `basic` | `ERRFLG` | 1 B: last error's MSX ERR code (0 = none yet). |  |
 | `$F415` | 1 B | `basic` | `LPTPOS` | printer head column, 0-based (1) |  |
 | `$F415` | 1 B | `disk` | `LPTPOS` | printer head column, 0-based (1) |  |
-| `$F416` |  | `basic` | `PRTFLG` | the published "output to the printer" flag: OUTDO |  |
+| `$F416` | 1 B | `basic` | `PRTFLG` | PUBLISHED: 1 while LPRINT or LLIST writes to the printer, else 0 (1) |  |
 | `$F417` |  | `basic` | `NTMSXP` |  |  |
 | `$F419` | 2 B | `basic` | `GFX_G8N` | $F419: written index n (int16 LE) (2) |  |
 | `$F41B` | 1 B | `basic` | `GFX_VLEN` | $F41B: the entry size the tenant read back (1) |  |
@@ -319,7 +319,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$F5F9` | 1 B | `basic` | `GFX_BAD` | VRAM read-back mismatch count (1) |  |
 | `$F5FA` | 2 B | `basic` | `SSE_OUT/TSV_PTR` | tenant -> main: next statement's start, or |  |
 | `$F5FC` | 1 B | `basic` | `TSV_CNT` | tape save: loop counter (1) |  |
-| `$F5FD` | 1 B | `basic` | `PRDEV` | PRINT# device sink selector (1) |  |
 | `$F600` | 94 B | `basic` | `DB_WIN` | the render window, one page (94 B) |  |
 | `$F65E` |  | `basic` | `CLR_SAVE/LOC_COL/MIDS_DEST` | MID$ statement: the target descriptor's address (2 B) |  |
 | `$F65F` | 1 B | `basic` | `IN_RDLEN/LOC_ROW/OO_DEVTYPE` | OPEN device-channel type being parsed (transient, 1 B) |  |
@@ -399,18 +398,15 @@ extents the standard already fixes would be noise, not rigour.
 | `$F718` | 1 B | `basic` | `GFX_DSUBN` | $F718: substitutions RESOLVED for this command (1) |  |
 | `$F719` | 1 B | `basic` | `GFX_DSUBI` | $F719: substitutions SEEN so far this re-parse (1) |  |
 | `$F71A` | 2 B | `basic` | `SL_CEIL` | store_line: the ceiling a store stays below (2 B) |  |
-| `$F71C` | 16 B | `basic` | `FCH_MODES` | 16 B ($F71C..$F72B) |  |
 | `$F72C` | 2 B | `basic` | `GFX_DARG` | $F72C: last parsed argument (int16 LE) (2) |  |
 | `$F72E` | 2 B | `basic` | `ARL_GETBYTE` | ascii_read_lines byte-source vector (2) |  |
 | `$F730` | 2 B | `basic` | `CAS_BUFP` | base of the tape buffer in use (2 B) |  |
 | `$F732` | 1 B | `basic` | `RL_AUTO` | read_line: 1 = AUTO's polling mode (1) |  |
-| `$F733` | 1 B | `basic` | `FCH_ACTIVE` | channel live in the engine globals, 0 = none (1) |  |
 | `$F735` | 1 B | `basic` | `GFX_DFN` | $F735: 1 = N (no-update) prefix pending (1) |  |
 | `$F737` |  | `basic` | `CAL_CNT` | cassette ASCII load: read position in the |  |
 | `$F738` | 1 B | `basic` | `CAL_NEEDFILL` | cassette ASCII load: the reader's end state (1 B) |  |
 | `$F739` |  | `basic` | `CAL_SAVE/CAS_WCNT` | cassette ASCII load: parked byte across a refill (1) |  |
-| `$F73A` | 1 B | `basic` | `FCH_NUM` | open channel's file number, 0 = none open (1) |  |
-| `$F73B` | 1 B | `basic` | `FCH_MODE` | open mode: 0=none, 1=INPUT, 2=OUTPUT (1) |  |
+| `$F73B` | 1 B | `basic` | `FCH_MODE` | OPEN's FOR clause: 1 INPUT, 2 OUTPUT, 3 APPEND, 4 none (1) |  |
 | `$F73D` | 1 B | `basic` | `PRMWANT` | nonzero = print the prompt (1) |  |
 | `$F740` | 2 B | `basic` | `GFX_SOCT` | start: trunc(\|a0\|*4/pi), RAW/unmasked int16 (the |  |
 | `$F742` | 2 B | `basic` | `GFX_SU14` | start: trunc(frac * 16384), 0..16383 (2) |  |
@@ -504,7 +500,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$F860` | 2 B | `basic` | `FILTAB` | MS-BASIC: file-table pointer = MEMSIZ + 2; its next word (NULBUF) FILTAB + 2*(MAXF+1) + 9, kept live (heap_cells) (4) |  |
 | `$F860` | 2 B | `disk` | `FILTAB` | PUBLISHED: -> the file pointer table (its next word: NULBUF) |  |
 | `$F862` |  | `disk` | `NULBUF` | PUBLISHED: -> file #0's buffer |  |
-| `$F864` | 1 B | `basic` | `PRDEST/PTRFIL` | = PRDEST; MS-BASIC: the block of the file in use (2), 0 = none |  |
+| `$F864` |  | `basic` | `PTRFIL` | PUBLISHED: the block of the file in use (2), 0 = none |  |
 | `$F864` |  | `disk` | `PTRFIL` | PUBLISHED: -> the block of the file in use, 0 = none |  |
 | `$F866` | 6 B | `basic` | `CAS_WANT/FILNAM/TSV_NAME` | = CAS_WANT; MS-BASIC: the 11-byte name BASIC parsed (8.3, blank-padded) |  |
 | `$F866` | 11 B | `disk` | `FILNAM` | PUBLISHED: the 11-byte name BASIC parsed (8.3, blank-padded) |  |

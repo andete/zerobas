@@ -65,7 +65,7 @@ def run():
     # Oracle: base-10 arithmetic + the '-' sign rule (printusing.asm pu_fmt_int).
     # -----------------------------------------------------------------------
     for value in (0, 5, 42, -7, 12345, 32767, -32768):
-        # poison only NUMBUF's own 8 bytes ($E0C0..$E0C7) — STRPTR/PRDEST live
+        # poison only NUMBUF's own 8 bytes ($E0C0..$E0C7) — STRPTR lives
         # just above it, so a wider fill would clobber the PRINT destination.
         m.mem[NUMBUF:NUMBUF + 8] = b"\xee" * 8
         cpu = m.call("pu_fmt_int", de=value & 0xFFFF)

@@ -193,7 +193,6 @@ main basic/str-engine.asm unused ms_movmf
 main basic/str-engine.asm unused ms_todbl_ent
 main basic/str-engine.asm unused ms_vmove
 main basic/str-engine.asm unused nodisk_dev
-main basic/subromcall.asm unused fch_park
 main basic/subromcall.asm unused sr_slot
 main basic/traps.asm unused tgt_store_desc
 main basic/trapstmt.asm unused ex_key_stmt
@@ -206,7 +205,6 @@ main basic/vdpio.asm unused do_out
 main basic/vdpio.asm unused do_vpoke
 sub ../basic/title-body.inc unused show_title
 sub basic/cascut-body.inc unused cas_name_cut
-sub bload.asm unused sq_deveof
 sub circleparse.asm unused cpt_at_aspect
 sub circleparse.asm unused cpt_at_end
 sub circleparse.asm unused cpt_at_start
@@ -238,7 +236,6 @@ sub readline.asm unused rsr_marks
 sub strheap.asm unused gc_slow
 sub strheap.asm unused sg_walk_temps
 sub sub/edctrl.asm unused ek_ctrl
-sub sub/filestmt.asm unused fo_hdr_tail
 sub sub/frelive.asm unused fl_sub
 sub sub/loadsave.asm unused ls_run
 sub sub/pgmedit.asm unused pe_renum

@@ -33,7 +33,7 @@ err_mem_arr:
 err_syntax:
                 db      "Syntax error",0
 
-; --- fre_abort_low: the PRDEST-zero + fresh-line + print tail of ------------
+; --- fre_abort_low: the back-to-the-screen + fresh-line + print tail of ------------
 ; raise_error (interp.asm page 1 jumps here). The
 ; reference starts every runtime error message at column 0: if the aborted
 ; statement left the cursor mid-line (e.g. `PRINT"[";B(-1)` printed the `[`),
@@ -77,7 +77,7 @@ fre_abort_low:
                 ; inside the CONTinued handler). Raisers that never set the flag
                 ; store an already-0 value, a no-op.
                 ld      (ONEFLG),a
-                ld      (PRDEST),a          ; error text always goes to the screen
+                call    out_scr             ; error text always goes to the screen
                 ld      a,(CSRX)
                 cp      2                   ; CSRX is 1-based: 1 = column 0; carry is
                                             ; also set for 0, which never occurs on

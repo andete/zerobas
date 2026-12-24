@@ -18,6 +18,8 @@
       ✅ DONE 2026-12-24: the run state (CURLINE, DIRECTF, ENDFLAG, CONTVALID, CONTLINE, ERRRESUME). CURLIN, OLDLIN, OLDTXT, ERRLIN and ERRTXT
       hold what the references hold there, step by step (evidence/runcells_probe.out); a trap pending at the program's end fires now.
       LEFT there: SAVTXT reads $F40F at the references' prompt (ENDPRG, a fixed empty line); DRAW uses ENDPRG's bytes for GFX_DTX / GFX_DTY.
-      ORDER, each with a measurement of the reference's cell first: (3)
-      FCH_MODES, FCH_ACTIVE, PRDEST, PRDEV, CAS_BUFP: the file block and PTRFIL hold it; (4) CSP GSP FSP TSP TRAPSVC: the reference finds its
+      ✅ DONE 2026-12-24: the file state (FCH_MODES, FCH_ACTIVE, PRDEST, PRDEV, 19 bytes). The file's block holds its mode and device, PTRFIL names
+      the block in use, PRTFLG is the printer (evidence/filecells_probe.out, filecells-acceptance). Repaired with it: PRINT#1,INPUT$(1,#2) (was
+      error 61), and a TAB to the printer goes out as spaces.
+      ORDER, each with a measurement of the reference's cell first: (3) the tape's cells, CAS_BUFP and CAL_* CAS_WCNT; (4) CSP GSP FSP TSP TRAPSVC: the reference finds its
       frames on the stack; SUBSLOT_OK becomes a build constant; (5) LHS_FACTYP, which shares $F7F5 with VAL's token byte.

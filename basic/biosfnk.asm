@@ -39,8 +39,8 @@ calbas:
 
 ; OUTDLP ($014D): A to the printer, as measured on the VG-8020 with openMSX's
 ; printer logger. A TAB pads with spaces to the next multiple of 8 of LPTPOS (0
-; after a CR). LPTPOS is kept as BASIC's LPRINT keeps it (pch_lpt, basic/print.asm:
-; CR -> 0, LF leaves it, else +1, saturating at 255). A failing LPTOUT is BASIC's
+; after a CR). LPRINT, LLIST and a file on LPT: print through here (pchar). LPTPOS:
+; CR -> 0, LF leaves it, else +1, saturating at 255. A failing LPTOUT is BASIC's
 ; Device I/O error, as the VG-8020's.
 ; Graphic characters, docs/bios/OUTDLP.md R-OD-PRN / R-OD-POS / R-OD-A / R-OD-F: a
 ; graphic character's $01 does not move LPTPOS (on any printer). On a printer that is
@@ -101,7 +101,7 @@ odl_put:
                 jr      z,odl_done
                 ld      a,(LPTPOS)
                 inc     a
-                jr      z,odl_done          ; 255 saturates, as pch_lpt
+                jr      z,odl_done          ; 255 saturates: 0 would read as a line's start
                 ld      (LPTPOS),a
                 jr      odl_done
 odl_home:
@@ -271,7 +271,7 @@ nsx_full:
 isflio:
                 call    H_ISFL              ; the published hook (a RET by default)
                 push    hl
-                ld      hl,(PRDEST)         ; PTRFIL, both bytes (zerobas writes only the low one)
+                ld      hl,(PTRFIL)
                 ld      a,h
                 or      l
                 pop     hl

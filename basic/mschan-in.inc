@@ -2,14 +2,14 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
 ; mschan-in.inc -- a disk input file's byte, look-ahead, EOF, LOF and LOC on MS-BASIC's channel hooks, for the
-; live channel (FCH_ACTIVE). Included by basic/field.asm, in the pad in front of a pin.
+; file in use (PTRFIL). Included by basic/field.asm, in the pad in front of a pin.
 ; CLEAN-ROOM: own code; the hooks' registers and frames are this project's measurements
 ; (docs/archive/disk/disk-basic-hooks.md), the cells' addresses the MSX2 Technical Handbook's.
 
 ; fat_io_seqbyte is the ARL_GETBYTE source for a disk file open FOR INPUT (INPUT #, LINE INPUT #, INPUT$);
 ; fat_io_eof is EOF()'s answer. All guard IX: EOF() and INPUT$ run inside the evaluator, whose token cursor it
 ; is, and a hook is a CALLF (which also returns DI).
-; din_call, by the op in A:
+; din_call, by the op in A, HL = the file's block (din_cur: PTRFIL's):
 ;   0, 1  the next byte, H.INDS in BASIC's frame (HL = the block; BASIC's HL, DE, BC pushed, which the handler
 ;         returns): A = the byte, CF clear; at the end A = $1A, CF set.
 ;   2     the next byte, not taken: INDS, then H.BAKU gives it back (C = the byte, HL = the block). BAKU returns
@@ -22,12 +22,10 @@
 ; Evidence: docs/archive/disk/disk-basic-hooks.md, "How a channel handler returns"; evidence/AE_bakuexit_ref.out.
 fat_io_seqbyte:
                 xor     a                   ; op 0: the next byte
+din_cur:
+                ld      hl,(PTRFIL)
 din_call:
                 push    ix
-                push    af                  ; [the op]
-                ld      a,(FCH_ACTIVE)
-                call    ms_blk              ; HL = the file's block
-                pop     af
                 ld      b,a
                 call    blk_ext
                 jp      c,ext_in

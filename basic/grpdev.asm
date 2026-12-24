@@ -5,7 +5,7 @@
 ; arm and its FOR-INPUT reject are sub/filestmt.asm's.)
 ; A file of its own, included right after files.asm: inside files.asm these arms
 ; pushed the device and cassette arms' `jr`s to oo_fail_* out of range. Reached
-; only by `jp` (pchar's PRDEV dispatch); nothing page-0-side calls it.
+; only by `jp` (pchar, by the file's device); nothing page-0-side calls it.
 ; The drawing itself is grpprt_tenant, a zerobas-sub page-1 tenant whose source is
 ; sub/grpprt.asm.
 ; Clean-room: own design; every behaviour here is a black-box measurement of

@@ -133,9 +133,7 @@
 ; PROCNM: PUBLISHED: a CALL statement's name, 0-terminated, for an expansion ROM (16)
 ;    the reference's DRVINF+1 (the interface's slot)
 ; LPTPOS: printer head column, 0-based (1)
-; PRTFLG: the published "output to the printer" flag: OUTDO
-;    reads it; zerobas's own LPRINT uses
-;    PRDEST / PRDEV and leaves it 0
+; PRTFLG: PUBLISHED: 1 while LPRINT or LLIST writes to the printer, else 0 (1)
 ; QUETAB: 4 x 6-byte ring descriptors (3 voice + 1 RS232)
 ; QUEUES: (2) the queue table's address: QUETAB as the boot leaves it
 ; VOICAQ: voice-0 packet buffer (128 B)
@@ -183,7 +181,7 @@
 ; H_BINS: SAVE of the program tokenised, to the file at PTRFIL that NULO opened ($80)
 ; H_BINL: a tokenised program from the file at PTRFIL, opened by NULO; never returns
 ; FILNAM: = CAS_WANT; MS-BASIC: the 11-byte name BASIC parsed (8.3, blank-padded)
-; PTRFIL: = PRDEST; MS-BASIC: the block of the file in use (2), 0 = none
+; PTRFIL: PUBLISHED: the block of the file in use (2), 0 = none
 ; H_DSKO: DSKO$ handler -- the CF-3300 claims $FDEF and does
 ;    NOT claim $FDF4 (un-claiming $FDEF on it flips
 ;    `DSKO$ 0,0` from ERR 70 to ERR 5; un-claiming
@@ -741,13 +739,6 @@ EXECPTR         equ     $F7C0   ; execution address   (2 bytes) -- SWPTMP+4
 ; (1 at boot, 3 after MAXFILES=3).
 ; Evidence: evidence/officialcell_probe.out.
 MAXF            equ     $F85F   ; = MAXFIL: current MAXFILES ceiling (0..FCH_CEIL); default 1 (1)
-FCH_ACTIVE      equ     $F733   ; channel live in the engine globals, 0 = none (1)
-                                ; The cross-ROM name of the live channel: disk.rom's
-                                ; hooks find its FCB row through it (dout_live); 0
-                                ; tells SAVE ,A / BSAVE's stream from an OPEN's PRINT#.
-; FCH_MODES: per-channel mode array [0..FCH_CEIL]; [0] unused, [ch] = 0 closed /
-; 1 INPUT / 2 OUTPUT / 5-6 LPT-CRT / 7-8 CAS (FCH_CEIL+1 bytes).
-FCH_MODES       equ     $F71C   ; 16 B ($F71C..$F72B)
 ; The tokeniser's LINE-NUMBER MODE (docs/spec-basic-lnlist.md). A branch keyword
 ; (GOTO/GOSUB/THEN/RESTORE/RUN/RESUME) arms it and it runs to the end of the
 ; STATEMENT, turning every digit run that would begin a numeric constant into a
@@ -962,7 +953,7 @@ KEYOP_FNKPAINT  equ     254     ; keystr_tenant: draw the function-key line
 KEYOP_FNKBLANK  equ     253     ; keystr_tenant: erase it
 ; How the row is reserved: `CRTCNT` is the console scroll bound on both machines, and the reference subtracts one
 ; more under `KEY ON` inside its BIOS CHPUT while CRTCNT itself still reads 24. C-BIOS has no such adjustment but
-; does honour CRTCNT, and screen output goes through CHPUT (pchar's PRDEST dispatch), so KEY ON decrements CRTCNT and
+; does honour CRTCNT, and screen output goes through CHPUT (pchar), so KEY ON decrements CRTCNT and
 ; KEY OFF gives it back. Scrolling and LOCATE then both stop at 22 under KEY ON, and every other consumer of CRTCNT
 ; (the screen editor in sub/readline.asm, basic/repl.asm) inherits the bound. The price: PEEK(&HF3B1) reads 23 under
 ; KEY ON where the reference reads 24.
@@ -1016,45 +1007,14 @@ STRPTR          equ     $FD0E   ; pointer to the [len][bytes] descriptor (2 byte
                                 ; Lives in SLTWRK, our own slot 0's page-2 entry (the reference never writes $FCC9-$FFFE). The references point
                                 ; at the current string result's descriptor from DAC+2, inside the numeric accumulator, not in the VG-8020's PAINT
                                 ; scratch ($F94A-$F955); zerobas's FAC is DAC with a different STRPTR lifetime, so that is not adopted.
-; PRINT output destination: 0 = screen (CHPUT), 1 = the open file channel (fat_io_putbyte). The print primitives emit
-; through `pchar`, which consults it. Zeroed at cold start (init_filechan) and re-cleared at every statement
-; boundary / the REPL prompt / stmt_error, so only PRINT#'s own item loop ever sees 1.
-; Evidence: evidence/REFWRITES_union.out, evidence/STRPTR_run1.out.
-PRDEST          equ     $F864   ; PRINT destination: 0=screen, 1=file channel (1)
-                                ; PTRFIL's low byte, the reference's own "output goes to a file" cell (C-BIOS's ISFLIO tests it); the high
-                                ; byte is never written.
-    IF PTRFIL != PRDEST
-                db      PTRFIL_MUST_BE_PRDEST
-    ENDIF
-; When PRDEST=1, PRDEV selects which sink pchar uses: 0 = disk file (fat_io_putbyte), 1 = LPT printer (LPTOUT),
-; 2 = CRT screen (CHPUT). Set by PRINT#'s channel classify; read only while PRDEST=1, so its staleness between
-; statements is harmless. A device channel (LPT:/CRT:) stores FCH_MODES[ch]=LPT_MODE/CRT_MODE and owns no fat.asm
-; context. OO_DEVTYPE is the transient device type stashed across the OPEN parse.
-PRDEV           equ     $F5FD   ; PRINT# device sink selector (1)
-                                ; BUF, between TSV_CNT and DB_WIN; not PTRFIL+1, where it would stay 1/2/4 after an LPRINT or a device
-                                ; PRINT # and PEEK(&HF865) would read it.
+; Where PRINT goes is PRTFLG (the printer) and PTRFIL (the block of the file in use), MS-BASIC's own cells: `pchar`.
 OO_DEVTYPE      equ     WSTX + 1   ; OPEN device-channel type being parsed (transient, 1 B)
                                 ; WSTX+1, past fname_expr's terminator at $F65E
-; ascii_read_lines' byte-source vector (the read-side mirror of PRDEST/PRDEV): the address of the routine
+; ascii_read_lines' byte-source vector: the address of the routine
 ; arl_getbyte (files.asm) jumps into for the next file byte: A=byte/CF clear, or CF set = no more data, the
 ; contract fat_io_getbyte has. Defaults to fat_io_getbyte (init_filechan); cload.asm's cas_ascii_load re-points it
 ; at cal_getbyte (a TAPIN wrapper) for a cassette ASCII load and restores the default before returning.
 ARL_GETBYTE     equ     $F72E   ; ascii_read_lines byte-source vector (2)
-; A disk file open FOR OUTPUT is mode 3: its channel is an MSX-DOS FCB in disk.rom (the channel's FCB slot, record =
-; the block's +9), and its bytes go through H.FILO (basic/print.asm pch_disk); APPEND is kept as 3 too.
-DOUT_MODE       equ     3       ; FCH_MODES value: disk OUTPUT through disk.rom's FCB
-DOUT_FLG        equ     39      ; 265 B block, +39 flags (DOUT_RFULL / DOUT_DEAD)
-DOUT_RFULL      equ     0       ; bit: the record is full and not yet written
-DOUT_DEAD       equ     1       ; bit: a CLOSE failed; the next CLOSE frees it
-LPT_MODE        equ     5       ; FCH_MODES value: channel open to the LPT: printer device
-CRT_MODE        equ     6       ; FCH_MODES value: channel open to the CRT: screen device
-; Cassette sequential channels (OPEN"CAS:name" FOR OUTPUT|INPUT) own no fat.asm context (never fch_select'd):
-; PRINT#/INPUT#/CLOSE classify them straight from FCH_MODES. Their byte layer is the channel's own 256-byte block
-; buffer, CAS_BUFP (in the channel block after FCH_HDRSZ; basic/cload.asm cas_bufp_set).
-; The values are > CRT_MODE so the ">= LPT_MODE = device channel" tests still hold.
-CAS_OUT_MODE    equ     7       ; FCH_MODES value: OPEN"CAS:" FOR OUTPUT (PRINT# -> tape sink)
-CAS_IN_MODE     equ     8       ; FCH_MODES value: OPEN"CAS:" FOR INPUT (INPUT# <- tape source)
-GRP_MODE        equ     9       ; FCH_MODES value: OPEN"GRP:" (PRINT# -> the graphics screen)
 ; --- string HEAP RAM (arrays slice-4a, spec-basic-arrays- -----
 ; The string heap occupies [FRETOP,C) and grows down from the ceiling C. FRETOP is its own literal cell and the
 ; published FRETOP: an allocation pointer, which falls by the string's length on both references and zerobas (their
@@ -1626,13 +1586,8 @@ SSE_OUT         equ     TSV_PTR ; tenant -> main: next statement's start, or
 ; its claim: under MS-BASIC the selector must not sit in a system variable ($FCAC is
 ; KANAST under Microsoft's BIOS, and a Japanese MSX typed kana after FILES).
 FILES_OP        equ     $EFEB   ; DISK-ONLY: FILES: DISKOP_SEL_FILES / DISKOP_SEL_LFILES, from hkf_run to the end (1)
-; Sequential file-channel state: a single open channel (one global FREAD_*/FWR_*
-; state). FCH_NUM/FCH_MODE persist across statements (OPEN ... : LINE INPUT ... :
-; CLOSE); FCH_RDMODE + IN_RDLEN are transient within one read statement.
-FCH_NUM         equ     $F73A   ; open channel's file number, 0 = none open (1)
-FCH_MODE        equ     $F73B   ; open mode: 0=none, 1=INPUT, 2=OUTPUT (1)
-                                ; OPEN's provisional mode only: written at oo_setmode
-                                ; before every read; no mirror, no clears (files.asm oo_setmode)
+; An open file's state is in its block (FILTAB). These are for one statement: OPEN's mode, and the read in progress.
+FCH_MODE        equ     $F73B   ; OPEN's FOR clause: 1 INPUT, 2 OUTPUT, 3 APPEND, 4 none (1)
 FCH_RDMODE      equ     $F6A6   ; current read: 0=INPUT# (stop at ','/CR), 1=LINE (1)
                                 ; FLKINP, the reference's "a READ or INPUT statement is being executed"
 IN_RDLEN        equ     WSTX + 1   ; INPUT#/LINE INPUT#: bytes stored so far (1)
@@ -1840,7 +1795,7 @@ RL_AUTO         equ     $F732           ; read_line: 1 = AUTO's polling mode (1)
 ; LPOS(n)'s source, and LPRINT's flush condition. 0-based: 0 = the printer head
 ; is at the start of a line.
 ;
-; Maintained in the sink (pch_lpt), not the statement: `LPRINT TAB(10);` leaves LPOS
+; Maintained where the byte goes out (odl_put), not the statement: `LPRINT TAB(10);` leaves LPOS
 ; reading 10, and that padding is emitted through pchar by the PRINT item loop, so
 ; a counter incremented in the statement head would read 0 there. It is not CSRX:
 ; on a fresh machine the screen column and the printer column are both 0.
@@ -1999,7 +1954,7 @@ PLAY_MORE       equ     $FE     ; AUDIO_STATUS: a voice's ring is full -- main w
 ;
 ; The file table is MS-BASIC's file area: FILTAB = MEMSIZ + 2 =
 ; min(HIMEM,the text ceiling) - (MAXF+1)*267, above the string space. FILTAB's table holds each
-; block's address (filtab_fill, fch_ctx_addr).
+; block's address (filtab_fill, ms_blk).
 FCH_CEIL        equ     15      ; the reference's MEASURED ceiling (exactly 15)
 ; The record must travel with the channel: basic/field.asm relies on a field's
 ; bytes living in the channel's context. fat_restage_channel handles mode 1 (INPUT)
@@ -2015,6 +1970,7 @@ FCH_RECMAX      equ     256     ; the largest record (the OPEN LEN= domain is 1.
 ; (the `VARPTR(#n+1) - VARPTR(#n)` stride both references measure); MAXFILES
 ; charges 267 a channel (the 2 extra bytes are the FILTAB word the references keep
 ; per channel; zerobas reserves them above the blocks, contents not yet kept).
+FL_DEV          equ     4       ; a block's device byte
 FCH_HDRSZ       equ     9       ; the FCB header: mode +0, device +4, position +6
 FCH_BLKSZ       equ     FCH_HDRSZ + FCH_RECMAX      ; 265: the block, and the stride
 FCH_CTXSZ       equ     FCH_BLKSZ + 2               ; 267: what MAXFILES charges
@@ -2070,8 +2026,8 @@ PU_WP           equ     BUFTX + 3   ; pu_fmt_int scratch write pointer (2) -- AL
 ; `##.##` field's count.
 ; PRINT USING renders into its own buffers, not NUMBUF: NUMBUF is only eight bytes and
 ; shared with print.asm / list.asm / str-engine.asm, while a rendered number with commas
-; or an exponent runs to thirteen with its terminator and would reach PRDEST and PRDEV,
-; which are live across the render (PRINT# USING reads PRDEST to choose its sink).
+; or an exponent runs to thirteen with its terminator and would reach the cells
+; behind it.
 ; PU_NUM and PU_DIG are live at the same time, and while the field is built in the
 ; render window (DB_WIN). (docs/spec-basic-pufloat.md §14)
 PU_NUM          equ     $F756   ; PRINT USING numeric render buffer, 0-terminated (32 B)
@@ -2081,7 +2037,7 @@ PU_DEC          equ     BUFTX + 4   ; PRINT USING `.`: decimal places requested 
 ; --- Phase 2c: random-record LEN= (OPEN..AS #n LEN=r) ----------------------
 ; The random record length, per channel. FCH_RECLENS is a per-channel word array
 ; [0..FCH_CEIL] (a channel opened without LEN= defaults to 256); GP_RECLEN is the active
-; channel's value, loaded from FCH_RECLENS[FCH_ACTIVE] at the start of each GET/PUT
+; channel's value, loaded from FCH_RECLENS[the file] at the start of each GET/PUT
 ; record calc. The length is parsed and validated at OPEN (basic/files.asm).
 FCH_RECLENS     equ     $EFA7   ; DISK-ONLY: 32 B ($EFA7..$EFC6)
 GP_RECNO        equ     $EFCB   ; DISK-ONLY: 4 B ($EFCB..$EFCE): GET / PUT's record number,
@@ -2201,8 +2157,7 @@ GOSUB_FRAME     equ     7       ; [CURLIN:2][resume:2][prevFSP:2][gdelta:1].
                                 ; (docs/reference-stack-frames.md).
 TRAP_FRAME      equ     3       ; [prevTSP:2][idx:1]
 SL_CEIL         equ     $F71A   ; store_line: the ceiling a store stays below (2 B)
-; $F71C..$F73F is the persistent diskless set -- FCH_MODES, ARL_GETBYTE, CAS_BUFP,
-; RL_AUTO, FCH_ACTIVE, CAL_*, FCH_NUM / FCH_MODE, PRMWANT:
+; $F71C..$F73F is the persistent diskless set -- ARL_GETBYTE, CAS_BUFP, RL_AUTO, CAL_*, FCH_MODE, PRMWANT:
 ; the cells a loader's NEXT statements read after a load over $ECF8..$F37F. Rule: only
 ; state zerobas keeps between statements goes here.
 ; COPY "src" TO "dst" keeps the source's drive (disk/equates.inc COPY_SRCDRV, the byte before) and name while the
@@ -2850,8 +2805,4 @@ MSGESC_SUB      equ     6       ; body = this byte alone -> the sub-ROM tenant
 ; --- D-WSZERO S14g-a (2026-10-16): the CIRCLE / LINE cells inside BUFTX ----------
     IF GFX_ENEG + 1 > BUFTX + 57 || GFX_MODE < BUFTX + 10
                 db      S14GA_CIRCLE_CELLS_OUTSIDE_BUFTX
-    ENDIF
-; --- D-WSZERO S14g-c (2026-10-16): PRDEV inside BUF's gap ---------------------
-    IF PRDEV < TSV_CNT + 1 || PRDEV + 1 > DB_WIN
-                db      S14GC_PRDEV_OUTSIDE_THE_BUF_GAP
     ENDIF

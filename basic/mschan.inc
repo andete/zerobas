@@ -60,7 +60,7 @@ mso_back:
                 jp      ms_xora             ; PTRFIL := 0
 
 ; ms_load_open -- LOAD's, RUN's and MERGE's file: file 0 opened with NULO's mode 1, as BASIC opens it. NZ = a
-; tokenised program (block +7 bit 7: NULO read its $FF marker ahead). PTRFIL and FCH_ACTIVE name it. HL kept.
+; tokenised program (block +7 bit 7: NULO read its $FF marker ahead). PTRFIL names it. HL kept.
 ms_load_open:
                 push    hl
                 ld      c,1                 ; mode 1
@@ -71,15 +71,14 @@ ms_load_open:
                 pop     hl
                 ret
 
-; ms_save_open -- file 0 opened with NULO's mode in C ($80 SAVE, 2 SAVE ,A, 1 LOAD), PTRFIL and FCH_ACTIVE
+; ms_save_open -- file 0 opened with NULO's mode in C ($80 SAVE, 2 SAVE ,A, 1 LOAD), PTRFIL
 ; naming it. Out HL = the block.
 ms_save_open:
                 ld      b,0
                 call    ms_nulo
 mso_ptr:
                 xor     a
-                ld      (FCH_ACTIVE),a
-ms_blkptr:                                  ; PTRFIL := HL = file A's block
+ms_blkptr:                                  ; PTRFIL := HL = file A's block; A = its mode, Z = closed
                 call    ms_blk
                 ld      (PTRFIL),hl
                 ret

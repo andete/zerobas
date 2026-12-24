@@ -489,7 +489,7 @@ def direct_main_call_ok(n, page, main_syms, main_graph, abi, asserted):
         return False, "no main symbol file to walk the main body against"
     body = n[3:]
     if body not in main_graph:
-        return False, f"main routine {body} not found in basic/*.asm"
+        return False, f"main routine {body} not found in basic/"
     clo = main_closure(body, main_graph)
     if page == 0:
         if n not in asserted:
@@ -788,7 +788,7 @@ def tenant_closure(page, sub_sym, sub_asm, abi_path=_ABI_INC,
         main_sym = cand if os.path.exists(cand) else None
     main_syms = load_syms(main_sym) if main_sym else None
     main_graph = build_callgraph(main_files if main_files is not None
-                                 else sorted(glob.glob("basic/*.asm")))
+                                 else sorted(glob.glob("basic/*.asm") + glob.glob("basic/*.inc")))
     sources = collect_sources(sub_asm)
     graph = build_callgraph(sources)
     sub_local = set(graph)                        # every label defined in the sub image

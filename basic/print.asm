@@ -32,18 +32,15 @@
 ; docs/spec-basic-lptverb.md §3.1. The whole item loop is ex_print's; only the two
 ; sink cells differ, as LLIST shares ex_list.
 ;
-; The sink is two cells: PRDEST=1 alone routes pchar to pch_file, whose PRDEV
-; then selects disk, so PRDEV=1 is what names the printer.
-;
-; There is no sink restore: exec_stmt (after a `:`) and rp_ran (after a line) set
-; PRDEST to 0, so the next statement prints to the screen anyway.
+; PRTFLG sends the output to the printer, PTRFIL to the file whose block it names: MS-BASIC's own two cells, as the
+; references set them. The end of the statement (exp_done) or an error (raise_error) clears both.
+; Evidence: evidence/filecells_probe.out.
 ;
 ; Unlike LLIST, LPRINT does not end the line: the run goes on.
 ex_lprint:
                 inc     hl                  ; past the LPRINT token
                 ld      a,1
-                ld      (PRDEV),a           ; 1 = LPT: printer
-                ld      (PRDEST),a          ; stream items to it
+                ld      (PRTFLG),a          ; to the printer
                 call    skip_spaces
                 ; The '#' test must be explicit: falling into the item loop with
                 ; '#' in A does not give a Syntax error, the expression parser
@@ -64,53 +61,22 @@ ex_print:
                 call    req_comma           ; `PRINT#1` alone, `PRINT#1;A` and `PRINT#1 A` are
                                             ; Syntax errors on the CF-3300, whatever the channel is. DE is kept
                 call    fch_check           ; D!=0 -> ERR 5, 0 -> ERR 59, > MAXF -> ERR 52
-                ; Classify the channel by its stored mode without selecting it: a
-                ; device channel (LPT:/CRT:) owns no fat.asm context, so fch_select
-                ; would LDIR a garbage buffer over the engine globals
-                ; (docs/spec-basic-chan-notopen-err59.md).
-                ; fch_mode_class keeps E (the `call fch_select_e` below needs it),
-                ; fch_select keeps DE; both clobber only A/HL. One push spans both
-                ; and every raise between: raise_error resets SP from SAVSTK on
-                ; both the trap and the abort arm.
-                ; The class comes from fch_mode_class's own CF (disk iff A <
-                ; LPT_MODE); the device sink code is computed from the mode (adc
-                ; below).
-                push    hl                  ; the text cursor, popped at exp_dev_set
-                call    fch_mode_class      ; A = FCH_MODES[ch]; ERR 59 if not open;
-                                            ; CF iff a disk channel (A < LPT_MODE)
-                jr      nc,exp_dev          ; 5..9: a device channel, owns no fat ctx
-                ; --- disk file channel ---
-                call    fch_select_e        ; make channel e live; A = its mode
-                ; A trappable raise, as the CF-3300: PRINT# to a channel open FOR
-                ; INPUT is 52, to a RANDOM one 61.
-                ; Evidence: evidence/chdir_run.out.
+                push    hl                  ; the text cursor
+                call    fch_use             ; PTRFIL = the block; A = the mode; ERR 59 if not open
+                ; A trappable raise, as the CF-3300: PRINT# to a file open FOR INPUT is 52, a tape's too, to a
+                ; RANDOM one 61.
+                ; Evidence: evidence/chdir_run.out, probes/basic/basic_probe_casprdir.py.
                 cp      4
-                call    z,rnd_ext           ; RANDOM: 61 (Bad file mode), or A = 0
-                jr      z,exp_dev_set
-                sub     DOUT_MODE           ; must be open FOR OUTPUT / APPEND
-                jp      nz,err_badfnum_raise ; INPUT: 52 (Bad file number)
-                jr      exp_dev_set         ; A = 0 = the disk sink
-exp_dev:
-                cp      CAS_IN_MODE         ; CF iff LPT / CRT / CAS-out (5..7)
-                ; A cassette input channel raises 52, trappably, as the VG-8020.
-                ; Evidence: probes/basic/basic_probe_casprdir.py.
-                jp      z,err_badfnum_raise ; (never fch_select it: no fat ctx exists)
-                adc     a,-5                ; the sink: LPT 5 / CRT 6 / CAS-out 7 (CF)
-                                            ; -> 1 / 2 / 3, GRP 9 (NC) -> 4
-    IF LPT_MODE != 5 || CRT_MODE != 6 || CAS_OUT_MODE != 7 || CAS_IN_MODE != 8 || GRP_MODE != 9
-                db      EXP_DEV_ADC_ASSUMES_MODES_5_6_7_8_9
-    ENDIF
-exp_dev_set:
-                pop     hl                  ; the text cursor
-                ld      (PRDEV),a           ; 0 disk / 1 LPT / 2 CRT / 3 cassette / 4 GRP
-                ld      a,1
-                ld      (PRDEST),a          ; items now stream to the channel
+                call    z,rnd_ext           ; 61, or A = 0
+                dec     a
+                jp      z,err_badfnum_raise
+                pop     hl
                 ; fall through into the shared item loop
 exp_loop:
                 call    skipsp_test
-                jp      z,print_crlf        ; end of line -> newline, done
+                jr      z,exp_nl_stmt       ; the end of the line or a ':' -> newline, done
                 cp      COLON
-                jr      z,exp_nl_stmt       ; ':' -> newline, then next statement
+                jr      z,exp_nl_stmt
                 cp      ';'
                 jr      z,exp_semi
                 cp      ','
@@ -120,7 +86,7 @@ exp_loop:
                 ; Syntax error with no extra code (the token falls off the end of
                 ; ev_f's chain, which raises it).
                 ; USING "fmt"; values: first in the list or after other items, on the screen, the printer
-                ; or a channel (PRDEST is set by now). It takes the rest of the statement.
+                ; or a file (PTRFIL is set by now). It takes the rest of the statement.
                 cp      USING_TOKEN
                 jp      z,ex_print_using
                 cp      TAB_TOKEN           ; $DB -> TAB(n): absolute column
@@ -152,13 +118,15 @@ exp_semi:
                 ; `:` or another item.
 exp_stmt_end:
                 call    skipsp_test
-                ret     z                   ; trailing ';' at EOL -> no newline
+                jr      z,exp_done          ; a trailing ';' -> no newline
                 cp      COLON
-                jp      z,exec_stmt         ; trailing ';' before ':' -> no newline
+                jr      z,exp_done
                 jp      exp_loop
 exp_nl_stmt:
                 call    print_crlf
-                jp      exec_stmt           ; HL on ':' -> exec_stmt steps over it
+exp_done:                                   ; HL on the ':' or the line's end
+                call    out_scr
+                jp      exec_stmt
 exp_comma:
                 inc     hl
                 call    print_comma_zone    ; pad to the next 14-column zone
@@ -214,12 +182,16 @@ num_publish:
 ; next one whole (measured on the VG-8020 and CF-3300). Only the trailing space may
 ; wrap alone. The test: sign space + digits (the text less its trailing space) past
 ; LINLEN from the cursor column -> CR LF first. Never at column 1 (a number longer
-; than the line just wraps), and the screen only (PRDEST = 0).
+; than the line just wraps), and the screen only (no printer, no file).
 ; in: HL = the number's text (0-terminated, ending in its trailing space). Kept.
 pnum_fit:
-                ld      a,(PRDEST)
-                or      a
-                ret     nz                  ; a file or device: not here
+                push    hl
+                ld      hl,(PTRFIL)
+                ld      a,(PRTFLG)
+                or      h
+                or      l
+                pop     hl
+                ret     nz                  ; a file or the printer: not here
                 push    hl
                 ld      b,-1                ; the length less the trailing space
 pnf_len:
@@ -343,74 +315,42 @@ print_crlf:
                 ld      a,10
                 ; ...and falls through into pchar
 
-; pchar — emit the byte in A to the current PRINT destination: the screen via
-; CHPUT when PRDEST=0, or the open file channel via H.FILO when PRDEST=1.
-; Preserves every register, making it a drop-in for `call CHPUT` at every PRINT emit
-; site. A disk-full CY from the file path is best-effort-ignored here.
+; pchar -- emit the byte in A: to the printer when PRTFLG is set, to the file whose block PTRFIL names, else to
+; the screen. Every register is kept, so it stands in for `call CHPUT`.
 pchar:
                 push    hl
                 push    de
                 push    bc
                 push    af
-                ld      c,a                 ; C = byte to emit (survives the PRDEV load)
-                ld      a,(PRDEST)
+                ld      c,a
+                ld      a,(PRTFLG)
                 or      a
                 ld      a,c
-                jr      nz,pch_file
-                call    CHPUT
-                jr      pch_done
-pch_file:
-                ; PRDEST=1: PRDEV selects the sink. 0=disk file, 1=LPT printer,
-                ; 2=CRT screen (a device channel from OPEN"LPT:"/"CRT:"), 3=cassette
-                ; (SAVE"CAS:",A's block-framed tape sink), 4=GRP. C=byte.
-                ld      a,(PRDEV)
+                jr      nz,pch_out
+                ld      hl,(PTRFIL)
+                ld      a,h
+                or      l
+                jr      z,pch_scr
+                call    blk_dev             ; A = 0 GRP:, 1 CRT:, 2 LPT:, 3 CAS:, CF; else a disk or a cartridge
+                jr      nc,pch_disk
                 or      a
-                jr      z,pch_disk          ; 0 -> disk file
+                jp      z,pch_grp           ; the graphics screen, the byte in C
                 dec     a
-                jr      z,pch_lpt           ; 1 -> LPT: printer
+                jr      z,pch_scr
                 dec     a
-                jr      z,pch_crt           ; 2 -> CRT: screen
-                dec     a
-                jp      nz,pch_grp          ; 4 -> GRP: graphics screen
-                ld      a,c                 ; 3 -> cassette ASCII data block
+                ld      a,c
+                jr      z,pch_out
                 call    cas_wbyte
                 jr      pch_done
-pch_crt:
+pch_scr:
                 ld      a,c
                 call    CHPUT
                 jr      pch_done
-pch_lpt:
-                ld      a,c
-                call    LPTOUT
-                ; CTRL-STOP while the printer is not ready -> Device I/O error.
-                ; raise_error resets SP, so pchar's saved registers need no unwinding.
-                ld      a,19                ; Device I/O error (flags kept; the char is
-                jp      c,raise_error       ; reloaded from C just below)
-                ; --- maintain the printer column (LPOS's source) -----
-                ; LPOS counts the bytes actually sent, so the counter lives here
-                ; and not in ex_lprint: TAB/SPC padding reaches the printer through
-                ; this sink and never passes through the statement head.
-                ;
-                ; A CR returns the head to column 0. LF is not counted as an
-                ; advance (see LPTPOS in basic/sysvars.inc).
-                ld      a,c
-                cp      13                  ; CR -> column 0
-                jr      z,pch_lpt_home
-                cp      10                  ; LF -> no advance, no reset
-                jr      z,pch_done
-                ld      a,(LPTPOS)
-                inc     a
-                jr      z,pch_done          ; 255 saturates rather than wrapping to
-                                            ; 0, which would read as "line start"
-                                            ; and suppress the flush
-                ld      (LPTPOS),a
+pch_out:
+                call    bios_outdlp         ; the printer: a TAB as spaces, LPTPOS counted, a failure raised
                 jr      pch_done
 pch_ext:
                 call    ext_call            ; the byte in C
-                jp      pch_done
-pch_lpt_home:
-                xor     a
-                ld      (LPTPOS),a
                 jr      pch_done
 pch_disk:
                 ; An output file's byte goes through H.FILO as MS-BASIC sends it: HL =
@@ -418,13 +358,10 @@ pch_disk:
                 ; the call. The handler writes the byte (66 itself on a full disk), drops
                 ; its return word and the four words, and returns to the word under them:
                 ; pch_filo's caller. IX is guarded: a hook call is a CALLF.
-                ld      e,c                 ; the byte (ms_blk returns the mode in A)
-                ld      a,(FCH_ACTIVE)
-                call    ms_blk              ; HL = the file's block
                 ld      a,6
                 call    blk_ext
                 jr      c,pch_ext
-                ld      a,e
+                ld      a,c
                 push    ix
                 call    pch_filo
                 ei                          ; a CALLF returns DI
@@ -519,7 +456,7 @@ pcz_have:
                 jp      c,print_crlf        ; -> newline instead of padding
 pcz_pad:
                 ld      a,' '
-                rst     $18                 ; screen or file (PRDEST); preserves BC
+                rst     $18                 ; screen, printer or file; preserves BC
                 djnz    pcz_pad
                 ret
 
@@ -529,36 +466,42 @@ sink_col:
                 ; The column is the active sink's, not the screen cursor's: printing
                 ; to the printer moves neither CSRX nor LINLEN, and `LPRINT"A","B"`
                 ; pads 13 spaces on both references (the printer head is at 1).
-                ld      a,(PRDEST)
+                ld      a,(PRTFLG)
                 or      a
-                jr      z,pcz_screen        ; screen sink -> CSRX
-                ld      a,(PRDEV)
-                ; On a GRP: channel the column never advances (`PRINT #1,"AB","C";`
+                jr      nz,pcz_lpt
+                push    hl
+                ld      hl,(PTRFIL)
+                ld      a,h
+                or      l
+                jr      z,pcz_pop
+                call    blk_dev
+                jr      nc,pcz_file
+                ; On a GRP: file the column never advances (`PRINT #1,"AB","C";`
                 ; moves the cursor 17 glyphs on the VG-8020), so the zone is counted
                 ; from column 0.
-                sub     4                   ; PRDEV 4 = GRP: -> A = 0 = the column
-                ret     z
-                add     a,3                 ; back to PRDEV - 1
-                jr      nz,pcz_file
+                or      a                   ; 0 = GRP: = the column
+                jr      z,pcz_ret
+                cp      2
+                jr      nz,pcz_pop          ; CRT:, CAS:
+                pop     hl
+pcz_lpt:
                 ld      a,(LPTPOS)          ; already 0-based
                 ret
-pcz_file:                                   ; a CRT / tape / disk channel keeps CSRX; a cartridge's file has its own column
-                inc     a
-                jr      nz,pcz_screen
-                push    hl
-                call    act_ext
-                push    af
-                ld      a,l
-                add     a,8
+pcz_file:                                   ; a disk's file keeps CSRX; a cartridge's has its own column, +8
+                cp      (16 + 1) * 4 + 4
+                jr      c,pcz_pop
+                ld      a,8
+                add     a,l
                 ld      l,a
                 jr      nc,pcz_nc
                 inc     h
 pcz_nc:
-                pop     af
                 ld      a,(hl)
+pcz_ret:
                 pop     hl
-                ret     c
-pcz_screen:
+                ret
+pcz_pop:
+                pop     hl
                 ld      a,(CSRX)
                 dec     a                   ; 0-based column
                 ret

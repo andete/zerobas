@@ -166,11 +166,14 @@ str_eval_maybe_inputd:
                 ; references). It reuses the file form's loop: sid_read's loop
                 ; (`sidr_lp`) already consumes n bytes through the ARL_GETBYTE
                 ; vector, so the console form points that vector at the keyboard and
-                ; joins at sid_read. No channel, so no fch_check or fch_select.
+                ; joins at sid_read. No file, so no fch_check.
                 cp      ')'
                 jp      nz,ev_f_empty        ; anything else after the count: Syntax error
                 inc     hl                  ; HL past ')'
-                push    hl                  ; guard the eval cursor; str_pub_ok pops
+                pop     af                  ; n
+                ld      de,(PTRFIL)
+                push    de                  ; [PTRFIL], as for a file
+                push    hl                  ; [the eval cursor]
                 ld      hl,chget_getbyte
                 ld      (ARL_GETBYTE),hl
                 jr      sid_read
@@ -191,50 +194,41 @@ sid_fnum:
                 call    fch_check           ; 5 / 59 / 52 for a bad channel. We are
                                             ; already past the ')', so this is a
                                             ; raise, not a Syntax error
-                push    hl                  ; guard the eval cursor (fch_select + CALSLT)
-                ; Classify the channel BEFORE fch_select: a not-open (or device) slot
-                ; must not be selected (see fch_mode_class's header). Measured
-                ; reference rule: mode 1 reads; RANDOM is ERR 61; every other open
-                ; mode is ERR 55, except a CAS: channel opened FOR INPUT
-                ; (CAS_IN_MODE = 8), which the CF-3300 reads (`OPEN"CAS:D"FOR INPUT
-                ; AS#3 : A$=INPUT$(1,#3)` returns the tape's first byte). The `cp 1`
-                ; below is a whitelist of one; the CAS_IN_MODE arm follows it.
+                push    hl                  ; guard the eval cursor
+                ; Mode 1 reads, a disk's file or a tape's; RANDOM is ERR 61; every other mode is ERR 55.
                 ; Evidence: evidence/casfch_probe.py.
-                call    fch_mode_class      ; A = FCH_MODES[E]; ERR 59 if NOT OPEN
-                cp      1                   ; open FOR INPUT -> read it
+                call    fch_mode_class      ; A = the mode, HL = the block; ERR 59 if not open
+                cp      1
                 jr      z,sid_ok
-                cp      CAS_IN_MODE         ; OPEN"CAS:" FOR INPUT reads on the
-                jr      z,sid_cas           ; reference too (measured on the CF-3300)
                 cp      4
-                ld      a,55                ; input past end (modes 2/3/5/6 alike)
+                ld      a,55                ; input past end
                 jr      nz,sid_raise
-                call    fch_select_e
                 call    rnd_ext             ; 61, or a cartridge's file
                 jr      sid_ok
 sid_badmode:                                ; EOF() raises here too
                 ld      a,61                ; bad file mode (RANDOM)
 sid_raise:
                 jp      raise_error         ; no `pop hl` -- raise_error resets SP
-sid_cas:
-                ; No fch_select on a cassette channel: it owns no fat.asm ctx and
-                ; selecting it would LDIR garbage over the globals (input_common's
-                ; own arm skips it for the same reason, basic/files.asm).
-                call    arl_set_src         ; A = CAS_IN_MODE -> cas_in_getbyte
-                jr      sid_read
 sid_ok:
-                call    fch_select_e        ; hands back the mode, the 1 we had
-                call    arl_set_src         ; A = 1 -> fat_io_seqbyte
-                ld      a,2                 ; INPUT$ reads RAW -- the CR-LF
-                ld      (FCH_RDMODE),a      ; pair is two bytes of data to it
-sid_read:
+                ; PTRFIL names this file while it is read and what it named before after that: the INPUT$ of a
+                ; PRINT#1,INPUT$(1,#2) leaves the PRINT# in file 1.
+                ; Evidence: evidence/filecells_probe.out.
+                pop     de                  ; the cursor
+                pop     bc                  ; B = n
+                push    hl
+                ld      hl,(PTRFIL)
+                ex      (sp),hl             ; [the PTRFIL before]
+                push    de                  ; [the cursor]
+                push    bc
+                ld      (PTRFIL),hl
+                call    arl_set_src
+                pop     af
+sid_read:                                   ; A = n; [PTRFIL] [the cursor]
                 ; A count of 0 is ERR 5 on the CF-3300 and VG-8020 (`INPUT$(0)`, and
                 ; `INPUT$(0,#1)` on an open channel). Raised here, at the read,
                 ; because the reference checks the channel first for this one value:
                 ; `INPUT$(0,#1)` with #1 not open is 59 on both.
                 ; Evidence: probes/disk/disk_probe_inputdn.py.
-                pop     de                  ; the cursor
-                pop     af                  ; A = n
-                push    de                  ; the cursor back on top, for sfi_done
                 or      a
                 jp      z,gb_illegal        ; 5 (raise_error resets SP)
                 ; The result is a TEMP in string space, allocated before a byte is
@@ -258,6 +252,9 @@ sidr_lp:
                 ld      (hl),a
                 inc     hl
                 djnz    sidr_lp
+                pop     hl                  ; the cursor
+                ex      (sp),hl
+                ld      (PTRFIL),hl
                 jp      sfi_done            ; pop the cursor, then str_eval_ok
 ; sidr_done: the STRSCR loop's tail, used by read_into_strscr's `ris_done` alias
 ; (basic/files.asm, INPUT # / LINE INPUT #).

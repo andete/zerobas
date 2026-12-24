@@ -38,7 +38,7 @@ dout_pos:
                 inc     hl
                 ret
 ; dout_blk -- HL = &block+0, the channel block's MODE byte (2 OUTPUT, 4 RANDOM). IX = the row.
-; The block is the word at FILTAB + 2*n, n the row's own channel (not FCH_ACTIVE: FIELD / GET / PUT
+; The block is the word at FILTAB + 2*n, n the row's own channel (not PTRFIL's: FIELD / GET / PUT
 ; / the open check address other channels' rows). Clobbers A only: DE is saved because callers
 ; (din_fetch) keep DE across dout_pos / rnd_rec.
 dout_blk:

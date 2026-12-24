@@ -126,6 +126,7 @@ LPR = [
     ("lpr-tabmid",  ['LPRINT"ABCDEFGH";TAB(12);"X"']),
     ("lpr-tabscr",  ['PRINT"ABCDEFGH";:LPRINT TAB(12);"X"']),
     ("lpr-spc",     ['LPRINT SPC(3);"A"']),
+    ("lpr-chr9",    ['LPRINT"AB";CHR$(9);"C";CHR$(9);"D"']),   # a TAB goes out as spaces, to a multiple of 8
     # Does LPRINT accept a #channel like PRINT does?
     ("lpr-hash",    ['LPRINT#1,"A"']),
     ("lpr-inprog",  ['10 LPRINT"P"', "RUN"]),

@@ -57,8 +57,7 @@ repl:
                 ; The order against the prompt is not measured (the printer log and
                 ; the screen are captured separately); flushing first is a choice.
                 call    lpt_flush
-                xor     a                   ; the prompt + any output go to the
-                ld      (PRDEST),a          ; screen (defensive after a PRINT#)
+                call    out_scr             ; the prompt and any output go to the screen; A = 0
                 ld      (RL_AUTO),a         ; ...and the line editor blocks again
                                             ; (defensive after an AUTO session: a
                                             ; typed line that ERRORS out of one
@@ -115,7 +114,7 @@ print_string:
                 ld      a,(hl)
                 or      a
                 ret     z
-                rst     $18                 ; screen or file (PRDEST); preserves HL
+                rst     $18                 ; screen, printer or file; preserves HL
                 inc     hl
                 jr      print_string
 

@@ -244,11 +244,13 @@ Channel blocks are carved out of free memory when `MAXFILES` is set, 265 bytes
 each plus 2 bytes of table. That table is MS-BASIC's own: the word at `FILTAB`
 + 2 × n is block n's address, filled again at every `CLEAR` and `MAXFILES`, as
 the CF-3300 fills it (since 2026-11-28; until then zerobas reserved it but left
-it stale). `fch_ctx_addr` finds a block, and `VARPTR(#n)`
+it stale). `ms_blk` finds a block, and `VARPTR(#n)`
 (`ev_ff_varptrch` in [basic/expr.asm](../../basic/expr.asm)) returns it.
-`OPEN` writes the header through `fo_hdr_tail` in
-[sub/filestmt.asm](../../sub/filestmt.asm). Mode, record length and last record
-sit in fixed per-channel tables (`FCH_MODES`, `FCH_RECLENS`, `FCH_RECNOS` in
+The block's first byte is the mode, 0 for a closed file, and the byte at +4 the
+device; `OPEN` writes them in [sub/filestmt.asm](../../sub/filestmt.asm), or the
+disk ROM does. While a statement works with a file, `PTRFIL` (`$F864`) holds the
+address of its block, and `PRINT` writes there. A record length and last record
+sit in fixed per-channel tables (`FCH_RECLENS`, `FCH_RECNOS` in
 [basic/sysvars.inc](../../basic/sysvars.inc)).
 
 Each disk channel has one 37-byte MSX-DOS file control block, in the place the

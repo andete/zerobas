@@ -135,9 +135,11 @@ The rungs not yet proven are **RAM usage**, which has not been compared for
 
 ## Where it lives
 
-`ex_lprint` in [basic/print.asm](../../basic/print.asm) points the output at
-the printer and then runs `PRINT`'s own item loop. The printer sink is
-`pch_lpt` in the same file, which also keeps the head column for `LPOS`.
+`ex_lprint` in [basic/print.asm](../../basic/print.asm) sets `PRTFLG` and then
+runs `PRINT`'s own item loop. The bytes go out through `bios_outdlp` in
+[basic/biosfnk.asm](../../basic/biosfnk.asm), the BIOS's `OUTDLP`, which also
+keeps the head column for `LPOS` and prints a TAB (`CHR$(9)`) as spaces up to
+the next multiple of 8.
 `LPRINT USING` goes to `ex_print_using` in
 [basic/printusing.asm](../../basic/printusing.asm).
 

@@ -238,11 +238,34 @@ cls_hold:                                   ; str_hold, whose copy clobbers IX, 
                 call    str_hold
                 pop     ix
                 ret
+; fch_use -- file E in use: PTRFIL := HL = its block; A = its mode. Not open: ERR 59.
+fch_use:
+                ld      a,e
+                call    ms_blkptr
+                ret     nz
+                jp      err_notopen_raise
+; blk_dev -- the device of the file whose block is at HL (+4): A = 0 GRP:, 1 CRT:, 2 LPT:, 3 CAS:, with CF set;
+; anything else is a disk's (4 .. 12) or a cartridge's ($48 on) and CF is clear. The rest is kept.
+blk_dev:
+                push    hl
+                inc     hl
+                inc     hl
+                inc     hl
+                inc     hl
+                ld      a,(hl)
+                pop     hl
+                add     a,4                 ; $FC GRP:, $FD CRT:, $FE LPT:, $FF CAS:
+                cp      4
+                ret
 ; MS-BASIC's $4AFF, which a disk ROM calls (CALBAS) at the end of FILES, COPY, BLOAD and BSAVE: PTRFIL := 0,
 ; A = 0, Z, NC, nothing else changed (measured: evidence/xdiskentries_regs.out).
     IF BASICINT_PINS
-                ds      $4AFF - $, $00
+                ds      $4AFF - 4 - $, $00
     ENDIF
+; out_scr -- PRINT goes to the screen again, and no file is in use: PRTFLG and PTRFIL := 0. A = 0, the rest kept.
+out_scr:
+                xor     a
+                ld      (PRTFLG),a
 ms_xora:                                    ; $4AFF
                 xor     a
                 ld      (PTRFIL),a
@@ -504,16 +527,6 @@ eff_chain:
                 cp      PLUS_TOKEN          ; unary plus
                 jr      z,ev_f_pos          ; handled just above ev_f
                 jp      ec_paren            ; skip the FRMEVL entry
-; fch_modes_ptr (basic/cload.asm's; here for room) -- HL = &FCH_MODES[A]. A = channel. Clobbers A and HL only; DE is kept
-; because callers read E afterwards. Relies on FCH_MODES not straddling a page boundary,
-; as fch_mode_class (basic/files.asm) does.
-fch_modes_ptr:
-                add     a,FCH_MODES & $FF
-                ld      l,a
-                ld      a,FCH_MODES >> 8
-                adc     a,0
-                ld      h,a
-                ret
                 ; FRMEVL, the MS-BASIC expression evaluator entry, for code outside BASIC (a
                 ; Disk BASIC handler evaluates its arguments through it). zb_frmevl
                 ; (basic/files.asm) returns the reference's DAC / VALTYP shapes.
@@ -1041,12 +1054,8 @@ basicint_4ef8:
                 ret
     ENDIF
 ev_ff_eof:                                  ; EOF(n): -1 at end of the input file n
-                ; Make channel n (DE = arg) the live one, then ask disk.rom whether
-                ; its next byte is the end (fat_io_eof, H.EOF). fch_select is a
-                ; store and a table read (no context switch), and fat_io_eof guards
-                ; IX -- the evaluator's token cursor; HL/BC/A are clobbered (the
-                ; factor caller tolerates that, like PEEK). A bad channel number is
-                ; a function error.
+                ; The disk ROM says whether the file's next byte is the end (fat_io_eof, H.EOF), asked with its
+                ; block: PTRFIL stays what it is, as on the references (a PRINT#1,EOF(2) goes on in file 1).
                 call    fch_check           ; 5 / 59 / 52. `EOF(0)` is channel 0,
                                             ; which fch_check sends to
                                             ; err_notopen_raise (59) before the
@@ -1055,22 +1064,17 @@ ev_ff_eof:                                  ; EOF(n): -1 at end of the input fil
                 ; An open device channel is a function-domain error, not a syntax one:
                 ; `OPEN"CRT:"FOR OUTPUT AS#1:A=EOF(1)` is ERR 5. A tape opened FOR
                 ; INPUT answers EOF on the CF-3300 (0, 0, then -1 after the last line).
-                ; So every non-disk channel goes to the seqio tenant's op 6 with its
-                ; mode in H: a CAS: input channel peeks the tape, any other raises
-                ; ERR 5. Never fch_select one: a cassette channel owns no FCB row for
-                ; disk.rom to read.
                 ; Evidence: evidence/eofcas_run.out.
-                jr      nc,eof_dev
+                jr      c,eof_dev
                 ld      c,4
                 call    ext_fn              ; a cartridge's file answers itself
                 ; A disk channel answers EOF only when it is open FOR INPUT:
                 ; OUTPUT, APPEND and RANDOM are Bad file mode (61), trappable (CF-3300).
-                ; A = FCH_MODES[E] (fch_mode_class), INPUT = 1. INPUT$'s own 61
+                ; A = the mode, INPUT = 1. INPUT$'s own 61
                 ; raise is the tail.
                 ; Evidence: evidence/eofmode_run.out.
                 dec     a
                 jp      nz,sid_badmode
-                call    fch_select_e
                 call    fat_io_eof          ; H.EOF: DAC+2 = -1 at the end (a Ctrl-Z next
                                             ; counts), else 0. Only mode 1 gets here
                 ld      a,(FAC+3)
@@ -1096,16 +1100,12 @@ ev_ff_lof:                                  ; LOF(n): length of open input file 
                 ld      c,6                 ; din_call op 6: LOF
 ev_ff_field:                                ; C = the din_call op (6 LOF, 8 LOC)
                 call    fch_mode_class      ; device/cassette channels have no length
-                jp      nc,ev_f_ifc         ; ERR 5, as ev_ff_eof above
+                jp      c,ev_f_ifc          ; ERR 5, as ev_ff_eof above
                 call    ext_fn
-                ld      a,e                 ; (fch_mode_class keeps C)
-                ld      (FCH_ACTIVE),a      ; the channel live: disk.rom reads it -- and
-                                            ; it STAYS live, so
-                                            ; `INPUT #1,A$(LOF(2))` still meets #2
                 ld      (FAC+2),de          ; DAC+2 = the file number (fch_check's), VALTYP 2:
                 call    set_factyp2         ; MS-BASIC's shape, where a disk ROM's handler reads
                                             ; it (the NMS 1200's, through CONINT at $521F)
-                ld      a,c
+                ld      a,c                 ; HL = the block (ext_fn)
                 call    din_call            ; H.LOF / H.LOC: DAC = the value, a double
                 jp      fac_is_dbl
 
@@ -1121,7 +1121,7 @@ ev_ff_loc:                                  ; LOC(n)
                 jr      ev_ff_field
 ; --- ev_ff_varptrch: VARPTR(#n) -- the address of channel n's FCB ------------
 ; Answers the address of the channel's 265 B FCB (9 header + the 256 B record),
-; strided 265 apart, which is fch_ctx_addr's answer (the base is
+; strided 265 apart, which is ms_blk's answer (the base is
 ; machine-specific, as the variable form's is).
 ; The channel takes the verbs' one rule (fch_check: 5 / 59 / 52, as on both references). An unopened
 ; channel answers its address: no mode test.
@@ -1130,16 +1130,16 @@ ev_ff_varptrch:
                 or      a                   ; Z on #0 -- FCB #0 is an
                 call    nz,fch_check_nz     ; address too, so
                                             ; only #1.. take the 52 range test
-                call    fch_ctx_addr        ; HL = channel A's block
+                call    ms_blk              ; HL = channel A's block
                 ex      de,hl               ; DE = the address; FACTYP is already
                 ret                         ; int (ev_ff_ckdone's flt_int_result)
-eof_dev:                                    ; A = FCH_MODES[E], not disk.
-                                            ; Past LOC on purpose: LOF's dispatch
-                                            ; `jr` has no slack for a byte before it
-                ; The tape is the seqio tenant's only job (a disk INPUT channel's
-                ; EOF crosses to disk.rom), so its crossing is inlined here.
-                ; H = the mode is the tenant's whole input.
-                ld      h,a
+eof_dev:                                    ; A = the mode, HL = the block, not a disk's
+                ; Only a tape open FOR INPUT has an end; the seqio tenant looks for it.
+                dec     a
+                jp      nz,ev_f_ifc
+                call    blk_dev
+                cp      3
+                jp      nz,ev_f_ifc
                 push    ix                  ; IX: the evaluator's token cursor
                 call    sc_inl1
                 db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_SEQIO)

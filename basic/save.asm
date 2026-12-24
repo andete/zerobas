@@ -139,7 +139,7 @@ caf_pad:
 ; TAPOUT with the detokenise work and stamp non-uniform inter-byte gaps into the
 ; tape, and TAPIN then loses sync on reload. Bytes accumulate in RAM and the 256th
 ; triggers cas_flush_block, which emits the whole block in one tight TAPOUT loop.
-; Called from pchar's PRDEV=3 sink, which has already saved every register; all
+; Called from pchar for a file on CAS:, which has already saved every register; all
 ; state is the RAM cell CAS_WCNT.
 ;   in: A = byte to buffer.
 cas_wbyte:

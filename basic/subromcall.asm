@@ -7,8 +7,8 @@
 ; Contents: subrom_call and subrom_absent_error (the runtime dispatcher into a
 ; sub-ROM tenant, with sr_slot saving IY), the inline-byte call stubs sr_inl0 /
 ; sr_inl1 / sc_inl0 / sc_inl1 and sc_call (tenant call that raises when the sub-ROM
-; is absent), st_play (the music start), zks_p2 (tail of the function-key repaint)
-; and fch_park. The discovery recorder try_sub_slot is in basic/subrom-boot.asm.
+; is absent), st_play (the music start) and zks_p2 (tail of the function-key repaint).
+; The discovery recorder try_sub_slot is in basic/subrom-boot.asm.
 ;
 ; Why page 0: these bodies must stay below $4000. They are reached from contexts where
 ; main page 1 is switched out (a sub-ROM page-1 tenant) or from the interrupt. Callers
@@ -65,12 +65,11 @@ sr_slot:                                    ; A = the slot id
 
 ; subrom_absent_error: defensive statement abort for a sub-ROM-backed statement in
 ; a build without the sub-ROM (never reached on the merged machine, which always
-; ships it -- §3d). Zeroes PRDEST, prints and returns to the statement driver's
+; ships it -- §3d). Output to the screen, prints and returns to the statement driver's
 ; caller. Direct print, no " in <line>" suffix.
 ; err_subrom_absent aliases err_illegal_fn (basic/aliases-early.inc).
 subrom_absent_error:
-                xor     a
-                ld      (PRDEST),a
+                call    out_scr
                 ld      hl,err_subrom_absent
                 ; ends the statement: for detok_emit (6 bytes of its own frame pushed) and the
                 ; routines it is inlined into, it never returns to their caller
@@ -191,16 +190,3 @@ stp_lp:
 ; $0038 -> sub/sub.asm sub_isr -> the BIOS's CLPRIM ($F38C) -> basic/island-0b18.asm
 ; sub_isr_main (the real ISR, then DI). The reference machine keeps PAINT / CIRCLE /
 ; SCANR scratch at $F92D-$F958, so no RAM stub is copied here at boot.
-
-; --- fch_park: park the live file channel ------------------------------------
-; FCH_ACTIVE := 0, "no channel live", for the verbs that stream a file of their
-; own -- SAVE ,A (ascii_save), the BSAVE and BLOAD tenants. disk.rom's hk_fmake /
-; hk_chout / hk_chclose read FCH_ACTIVE = 0 as SAVE ,A's stream, not an OPEN's, and
-; the sub-ROM's ffds_full stamps a disk-full BSAVE only when no channel is live. The
-; next statement that names a channel makes it live again (fch_select).
-; Low because its three callers are page 1, which had no room.
-; Evidence: evidence/asavechan_probe.py.
-fch_park:
-                xor     a
-                jp      fch_select          ; FCH_ACTIVE := 0 (A := FCH_MODES[0],
-                                            ; which no caller reads)

@@ -139,16 +139,11 @@ gp_common:
 gp_nochan:
                 call    eval_byte_arg       ; DE = channel
                 call    fch_check           ; ERR 5 / 59 / 52
-                ; the channel must be open RANDOM (FCH_MODES[ch] == 4): not open is 59,
-                ; open but not RANDOM 61, a device channel 58.
-                push    hl                  ; fch_mode_class's index uses HL
-                call    fch_mode_class      ; ERR 59 if NOT OPEN; CF set = disk
-                pop     hl                  ; channel; E (the channel) survives
-                jr      nc,gp_dev           ; LPT:/CRT: -> ERR 58 sequential i/o only
+                ; the file must be open RANDOM: not open is 59, open but not RANDOM 61, a built-in device's 58.
                 push    hl                  ; the text at `,r` or the statement's end
+                call    fch_mode_class      ; HL = the block, A = the mode; CF = a device
+                jr      c,gp_dev
                 ld      c,a
-                ld      a,e
-                call    ms_blk              ; HL = the file's block
                 call    blk_ext
                 jp      c,gp_ext
                 ld      a,c
@@ -166,7 +161,7 @@ gp_nochan:
                 call    H_DGET
 gp_back:
                 ei                          ; a CALLF returns DI
-                jp      exec_stmt
+                jp      exp_done
 ; Each code's load is followed by an `ld bc,nn` opcode that steps over the next code's 2-byte load
 ; (BC is dead: raise_error resets the stack).
 gp_dev:

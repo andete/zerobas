@@ -212,7 +212,7 @@ scan_isbd:
 ; outdo_dest: OUTDO's ($0018) destination, after its hook. With PRTFLG non-zero
 ; OUTDO prints through the printer arm (bios_outdlp, basic/biosfnk.asm), as the
 ; VG-8020 (TAB columns tracked in LPTPOS). PRTFLG 0 keeps pchar (the screen, or the
-; channel BASIC's PRDEST / PRDEV name; LPRINT never sets PRTFLG). AF is restored
+; file PTRFIL names). AF is restored
 ; before either arm.
 ; Evidence: evidence/XSCANK_run2.out.
 outdo_dest:
@@ -223,12 +223,15 @@ outdo_dest:
                 pop     af
                 jp      bios_outdlp
 odd_scr:
-                ; PRDEST 0 (the screen) goes to CHPUT itself, in page 0, as the VG-8020's
+                ; With no file in use the byte goes to CHPUT itself, in page 0, as the VG-8020's
                 ; OUTDO does, with every register and F kept. pchar is main page 1,
                 ; which a cartridge calling RST 18h from its init does not have mapped.
-                ; A BASIC channel (PRDEST not 0) is only set with BASIC's page 1 in place.
-                ld      a,(PRDEST)
-                or      a
+                ; PTRFIL is only set with BASIC's page 1 in place.
+                push    hl
+                ld      hl,(PTRFIL)
+                ld      a,h
+                or      l
+                pop     hl
                 jr      nz,odd_chan
                 pop     af
                 jp      CHPUT
@@ -347,21 +350,6 @@ maxf_set:
                 pop     hl
                 ret
 
-; fch_ctx_addr -- A = a channel, 0..MAXFILES -> HL = its block, from FILTAB's table.
-; Clobbers A.
-fch_ctx_addr:
-                ld      hl,(FILTAB)
-                add     a,a
-                add     a,l
-                ld      l,a
-                jr      nc,fca_nc
-                inc     h
-fca_nc:
-                ld      a,(hl)
-                inc     hl
-                ld      h,(hl)
-                ld      l,a
-                ret
 
 ; heap_cells: the cells that follow from MEMSIZ: FRETOP = MEMSIZ (nothing in the string
 ; space), FILTAB = MEMSIZ + 2 with its table, and the next word (NULBUF) = FCB #0 + 9 =
@@ -537,7 +525,7 @@ __MEAS_LOW_END:
                 include "basic/basicrom.asm" ; a BASIC-program cartridge at boot
 
 ; Random-access record verbs: FIELD / LSET / RSET. Builds on the file-channel manager
-; (fch_select/fch_check) in files.asm and the string layer, so it follows files.asm +
+; (fch_use / fch_check) in files.asm and the string layer, so it follows files.asm +
 ; strvar.asm.
 ; The event-trap statements: ex_on / ex_ff_stmt reach them by `jp`; nothing falls
 ; into or out of them.

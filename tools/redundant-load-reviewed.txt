@@ -24,9 +24,8 @@
 #           CLOBBER  the callee leaves something else in A (a value, a type, a
 #                    flag), so the load is the caller's first sight of (ptr).
 
-fch_modes_ptr    POINTER  returns HL = FCH_MODES + A; the load reads the mode byte
-fs_modes_e       POINTER  `ld a,e` then a tail jump to fch_modes_ptr: returns HL = FCH_MODES + E (sub/filestmt.asm); the load reads the mode byte (2026-12-05, seen once sub2/ moved into sub/)
 parse_lineno     POINTER  returns HL = the line's body, A undefined; the load looks for a digit left behind the number (2026-12-23)
+blk_dev          CLOBBER  returns the device in A; HL stays the file's block, and the load reads its mode
 pnt_digstart     POINTER  returns HL = PU_NUM, or PU_NUM+1 past a `-` (sub/punum.asm); the load reads the first digit (2026-10-29, D-PUNEGLEAD)
 ldi2             POINTER  returns HL (and DE) advanced past the two bytes it copied (`ldi / ldi`, disk/kernel.asm, D-FOREIGNBASIC step 1a 2026-12-04); dpb_geo's load reads the next DPB field at HL
 ztrap_entry      POINTER  returns HL = ZTRAP + 3A; the load reads the trap state

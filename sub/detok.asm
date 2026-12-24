@@ -17,7 +17,7 @@
 ;   * div10        -> an own-design clone (16-bit shift/subtract)
 ;   * kwtable      -> the co-located sub copy (shared with the tokeniser, §2)
 ; The resident side (basic/list.asm `detok`) CALSLTs dtk_tenant once per line,
-; then drains the buffer through the real pchar, honouring PRDEST, so one core
+; then drains the buffer through the real pchar, so one core
 ; feeds both LIST->screen and ASCII-SAVE->disk.
 ;
 ; RAM: the render window DB_WIN (DB_WINSZ = 94 B) and DB_CUR (the write cursor) are
@@ -61,7 +61,7 @@ dtk_end:
 
 ; --- pchar (sub-local re-bind): append A to DETOKBUF ------------------------
 ; Every `call pchar` in the shared detok.inc means "append to the buffer" here
-; instead of "send to the PRDEST sink". Like the resident pchar it preserves
+; instead of "send it where PRINT goes". Like the resident pchar it preserves
 ; every register and flag. Windowed: the first DB_SKIP bytes are discarded, the
 ; next DB_WINSZ-1 are stored, and the byte after that sets DB_MORE instead of
 ; being stored, so a re-runnable renderer can be driven window by window from the

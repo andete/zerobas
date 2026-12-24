@@ -16,6 +16,7 @@ MACHINES = ["Philips_VG_8020", "National_CF-3300", "Philips_NMS_8250", "zerobas_
 CELLS = {"CURLIN": 0xF41C, "SAVTXT": 0xF6AF, "OLDLIN": 0xF6BE, "OLDTXT": 0xF6C0, "ERRLIN": 0xF6B3, "ERRTXT": 0xF6B7, "DOT": 0xF6B5}
 P = ["NEW", "10 A=1:STOP:B=2", "20 END:C=3", "30 REM"]
 STOPKEY = "<CTRL-STOP>"
+PRE = ""  # Tcl for the start of a session
 GROUPS = {
     "stop, END, the end": P + ["RUN", "PRINT 1", "STOP", "NEXT", "CONT", "CONT", "CONT", "CONT"],
     "what ends CONT": P + ["RUN", "CLEAR", "CONT", "RUN", "20 END", "CONT", "RUN", "MAXFILES=1", "CONT", "RUN", "NEW", "CONT"],
@@ -44,7 +45,7 @@ def run(job):
     td = tempfile.mkdtemp(); out = td + "/o"; steps = GROUPS[g]
     keys = " ".join("STOP" if s == STOPKEY else (s + "\r").encode().hex() for s in steps)
     vals = " ".join(f"{k}=[format %02X%02X [peek {a + 1}] [peek {a}]]" for k, a in CELLS.items())
-    tcl = f'''set save_settings_on_exit false; set renderer none; set sound_driver null; set throttle off; after realtime 80 exit
+    tcl = f'''set save_settings_on_exit false; set renderer none; set sound_driver null; set throttle off; after realtime 60 exit; {PRE}
 set o [open {{{out}}} w]; set i 0; set L {{{keys}}}
 proc txt {{}} {{ set b [expr {{[peek 0xF922]+256*[peek 0xF923]}}]; set w [expr {{[peek 0xFCAF]==0 ? ([peek 0xF3B0]>40 ? 80 : 40) : 32}}]; set r {{}}
   for {{set y 0}} {{$y<24}} {{incr y}} {{ set s ""; for {{set x 0}} {{$x<$w}} {{incr x}} {{ set c [vpeek [expr {{$b+$y*$w+$x}}]]
@@ -53,7 +54,7 @@ proc txt {{}} {{ set b [expr {{[peek 0xF922]+256*[peek 0xF923]}}]; set w [expr {
 proc nxt {{}} {{ if {{$::i}} {{ puts $::o "{vals}\\t[txt]"; flush $::o }}
   if {{$::i>=[llength $::L]}} {{ close $::o; exit }}; set k [lindex $::L $::i]; incr ::i
   if {{$k eq "STOP"}} {{ keymatrixdown 6 2; keymatrixdown 7 16; after time 0.3 {{ keymatrixup 7 16; keymatrixup 6 2 }} }} else {{ type [binary format H* $k] }}
-  after time 4 nxt }}
+  after time [expr {{4 + [string length $k]/20 + ($k eq "52554E0d" || $k eq "52554e0d" ? 9 : 0)}}] nxt }}
 after time 20 {{ type "\\r"; after time 4 nxt }}
 '''
     f = td + "/s.tcl"; open(f, "w").write(tcl)
@@ -71,7 +72,7 @@ def main():
     for g in list(GROUPS):
         if only and g not in only: del GROUPS[g]
     ms = [a for a in sys.argv[1:] if a[0] != "="] or MACHINES
-    print("# command: python3 evidence/runcells_probe.py " + " ".join(f"'{a}'" if " " in a else a for a in sys.argv[1:]))
+    print(f"# command: python3 evidence/{os.path.basename(sys.argv[0])} " + " ".join(f"'{a}'" if " " in a else a for a in sys.argv[1:]))
     print("# after each step: the cells (hex, high byte first), then the last lines on the screen")
     jobs = [(m, g) for g in GROUPS for m in ms]
     with cf.ThreadPoolExecutor(6) as p: R = dict(zip(jobs, p.map(run, jobs)))

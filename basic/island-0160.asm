@@ -58,7 +58,7 @@ cgt_low:                                    ; below a space: TAB and LF are skip
 
 ; outdo -- RST 18h, the published MSX BIOS OUTDO. Calls H.OUTD, then outputs A
 ; to the current output channel; every register preserved. zerobas's `pchar` is
-; that (screen, file, LPT:, CRT: or CAS: by PRDEST/PRDEV, all four pairs and the
+; that (the screen, the printer or the file in use, all four pairs and the
 ; flags kept), so `call pchar` sites are 1-byte `rst $18`.
 ; C-BIOS's own $0018 only calls H.OUTD, and its boot points H.OUTD at `chput`.
 ; Calling the hook and pchar would print every character twice, so the merge also

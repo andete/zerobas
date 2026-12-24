@@ -53,7 +53,7 @@ ixsp_unwind:                                ; expr.asm's evsp_close jumps here a
 ; Clobbers IX, IY. Raises (sc_call) only if the sub ROM is absent.
 ; Expression-time ops enter through `sh_go_g` (basic/main.asm), which tests the stack
 ; first. This raw entry serves the statement-time users: MID$()= and mid_own, INPUT's
-; inp_val, ctl_reset, fch_ctx_addr's statement callers.
+; inp_val, ctl_reset, ms_blk's statement callers.
 ; Evidence: tools/pin_plan.py.
 sh_go:
                 push    bc                  ; blk+6
@@ -239,8 +239,8 @@ str_pub_ok:
                 ld      (STRPTR),hl
                 jp      sfi_done            ; pop hl (cursor past the operand), then str_eval_ok
 
-; --- print_strval: emit the [len][ptr] descriptor at STRPTR via pchar (screen or --
-; file per PRDEST). print.asm / printusing reach it by in-slot call.
+; --- print_strval: emit the [len][ptr] descriptor at STRPTR via pchar.
+; print.asm / printusing reach it by in-slot call.
 ; Clobbers A, B, HL.
 print_strval:
                 ld      hl,(STRPTR)
@@ -251,7 +251,7 @@ print_strval:
                 call    pu_deref_body       ; HL = body
 psv_lp:
                 ld      a,(hl)
-                rst     $18                 ; screen or file (PRDEST); preserves all
+                rst     $18                 ; screen, printer or file; preserves all
                 inc     hl
                 djnz    psv_lp
                 ret
@@ -262,7 +262,7 @@ psv_lp:
 ; end of the statement (docs/lptverb-msx1-characterization.md §2.9: `LPRINT"A";` then
 ; a separate `PRINT LPOS(0)` reads 0, the same two on one line read 3).
 ;
-; Calls LPTOUT directly, not pchar: `repl` clears PRDEST right afterwards and the
+; Calls LPTOUT directly, not pchar: `repl` clears PRTFLG right afterwards and the
 ; flush must work whatever the last statement left behind.
 lpt_flush:
                 ld      a,(LPTPOS)
@@ -907,7 +907,7 @@ req_comma:
 
 ; filtab_fill: fills MS-BASIC's FILE TABLE as the CF-3300's BASIC fills it (observed after
 ; MAXFILES=2): the word at (FILTAB) + 2*i is FCB #i's block, i = 0..MAXF, FCH_BLKSZ apart
-; from FCB #0 = (FILTAB) + 2*(MAXF+1). The disk ROM (disk/kernel-chanout.asm dout_blk) and fch_ctx_addr
+; from FCB #0 = (FILTAB) + 2*(MAXF+1). The disk ROM (disk/kernel-chanout.asm dout_blk) and ms_blk
 ; find a channel's block here.
 ; Tail of heap_cells (main.asm), so every clear_vars (boot, CLEAR, MAXFILES) runs it. It
 ; must be in page 0: heap_cells is in the page-1 tenant's resident closure, and page 1 is

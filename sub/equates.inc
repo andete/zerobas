@@ -32,7 +32,7 @@
 ; renumber an existing entry: a main-ROM stub hard-codes only its index.
 ; index 2 = the detokeniser core (sub/detok.asm): the token->text walk, appending into
 ; DETOKBUF instead of streaming through pchar. The main-ROM stub is basic/list.asm
-; `detok`; the resident side drains DETOKBUF via print_string (honouring PRDEST, so one
+; `detok`; the resident side drains DETOKBUF via print_string (so one
 ; core feeds both LIST->screen and ASCII-SAVE->disk). It shares the co-located sub
 ; kwtable with the tokeniser. docs/spec-basic-subrom-wave3-detok.md.
 SUBROM_IDX_PING         equ     0
@@ -56,7 +56,7 @@ SUBROM_IDX_PING         equ     0
 ; index 6 = the PRINT USING format scanner (sub/printusing.asm): pu_to_field (emit
 ; literals, identify the next field). A pure leaf over PU_* RAM + pchar; the value-render/deref paths stay resident. Both
 ; render literals into DETOKBUF (sub-local pchar re-bind); their main-ROM stubs
-; (basic/printusing.asm) drain it via print_string, honouring PRDEST so PRINT# USING is
+; (basic/printusing.asm) drain it via print_string, so PRINT# USING is
 ; unaffected. TOFIELD returns the no-field flag in A (0=field found, 1=none).
 ; docs/spec-evict-printusing.md.
 ; (SUBROM_IDX_PU_TOFIELD: defined in basic/sysvars.inc)

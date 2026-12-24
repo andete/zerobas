@@ -7,7 +7,7 @@
 ; the head of each verb and the plumbing around it:
 ;   * the crossings into the disk ROM: chan_gate / chan_gate_bare (the presence gate
 ;     the channel verbs share), fopen_cross, hook_call, disk_error;
-;   * the channel table and its helpers: init_filechan, fch_select, fch_check,
+;   * the channel table and its helpers: init_filechan, fch_use, fch_check,
 ;     fch_do_close_ch, fch_close_all;
 ;   * the statement heads ex_files / ex_lfiles, ex_kill, ex_name,
 ;     ex_copy, ex_new / new_prog, ex_line, ex_input / input_common,
@@ -43,8 +43,7 @@
 ; The walk and the emit are not here: they are ops of the sub-ROM page-1
 ; dirverb_tenant (sub/dirverb.asm, DISKOP_SEL_FILES / DISKOP_SEL_LFILES). A page-1
 ; tenant keeps page 0 mapped, so CHPUT and LPTOUT are both reachable, and print_crlf
-; is pchar(13)+pchar(10) over a sink that is CHPUT whenever PRDEST=0, which exec_stmt
-; guarantees at the top of every statement. What stays here is the head: the
+; is pchar(13)+pchar(10), which is CHPUT: no file is in use there. What stays here is the head: the
 ; DISKSLOT_OK test, the eval-side filespec parse, one subrom_call and the statement
 ; tail.
 ;
@@ -112,8 +111,8 @@ sth_call:
 ;                                      string variables
 ;   PRINT #n, <items>                  write PRINT-formatted items to the file
 ;   CLOSE [#n]                         close the channel
-; PRINT# reuses the screen PRINT item loop, redirected byte-by-byte to the channel
-; via the PRDEST flag + the `pchar` sink (basic/print.asm). Every disk channel's
+; PRINT# reuses the screen PRINT item loop, whose bytes `pchar` (basic/print.asm)
+; sends to the file PTRFIL names. Every disk channel's
 ; bytes live in disk.rom (its FCB, one row per channel).
 ;
 ; Clean-room: original code; verb *semantics* + the FCB-by-name / sequential
@@ -299,16 +298,20 @@ var_load_fac:
 ; Evidence: evidence/clearmode_ref.out.
 fch_modes_zero:
                 push    hl
+                call    fch_zero
+                pop     hl
+                jp      pop_exec
+; fch_zero -- the mode byte of every file's block := 0: closed. Clobbers A, HL.
+fch_zero:
                 ld      a,(MAXF)
 fmz_lp:
                 push    af
-                call    fch_ctx_addr        ; HL = channel A's block
+                call    ms_blk
                 ld      (hl),0
                 pop     af
                 sub     1
                 jr      nc,fmz_lp
-                pop     hl
-                jp      pop_exec
+                ret
 ; MS-BASIC's "the block of file A" location ($6A6D): in A = the file number; out HL = its block, A = the
 ; mode byte at it, flags `and a`'s (Z: not open), BC kept. A disk ROM's LOF / LOC (the NMS 1200's) calls it
 ; (CALBAS). Measured on the reference: evidence/AE_nmscalbas_ref.out (DE comes back 4 there, kept here).
@@ -573,7 +576,11 @@ mem_boot:
                 ld      bc,200
                 ld      de,(HIMEM)
                 call    mem_layout
-                jp      mem_set
+                call    mem_set
+                push    hl
+                call    fch_zero            ; no file is open
+                pop     hl
+                ret
 ; zb_frmevl -- FRMEVL ($4C64) for code outside BASIC: HL = the text in; out: HL past the expression,
 ; the value in DAC typed by VALTYP ($F663 = FACTYP) in the reference's shapes. A string: DAC+2 = its
 ; [len][address] descriptor, VALTYP 3. An integer at DAC+2 with DAC+0..1 = 0; a float is already the whole
@@ -632,32 +639,19 @@ ev_dskf_body:
 ms_ptrfil0:                                 ; $6C1C
                 jp      ms_clsall
 
-; fch_mode_class -- the shared channel-mode classifier. A = FCH_MODES[E]; raises
-; ERR 59 "file not open" if that is 0; CF set if E is a disk file channel
-; (FCH_MODES[E] < LPT_MODE), CF clear if it is a length-less device channel
-; (LPT/CRT/CAS, mode >= LPT_MODE). Preserves E + IX (no CALSLT); clobbers A/HL.
-; FCH_MODES[0] is unused/0, so channel 0 would raise 59 here, but every caller
-; has already rejected it through fch_check.
-;
-; Callers:
-;   * ev_ff_eof / ev_ff_lof (below): CF clear -> function error, so EOF()/LOF()
-;     reject device+cassette channels (which own no file block: the disk ROM's
-;     H.EOF / H.LOF must never be asked about one).
-;   * ex_print's `PRINT #n` arm (basic/print.asm) and input_common's `#n` arm
-;     (basic/files.asm, INPUT# and LINE INPUT#): they ignore CF and dispatch on
-;     A themselves, but want the `or a` raise, so a not-open channel gives a
-;     trappable ERR 59.
+; fch_mode_class -- file E: HL = its block, A = its mode, CF set when it is on a built-in device (GRP:, CRT:, LPT:,
+; CAS:) and not a disk's or a cartridge's. Not open: ERR 59, trappable. Keeps E and IX. The caller has refused file 0
+; (fch_check). EOF, LOF, LOC, INPUT$, GET and PUT ask it: a built-in device has no size or position, and the disk ROM's
+; hooks must never be asked about one.
 ; Evidence: docs/spec-basic-chan-notopen-err59.md; measured on the CF-3300
 ; (a never-opened channel raises 59 and traps).
 fch_mode_class:
                 ld      a,e
-                call    fch_modes_ptr       ; HL = &FCH_MODES[E] (basic/files.asm)
-                ld      a,(hl)              ; A = FCH_MODES[E]
-                or      a                   ; 0 = the channel is NOT OPEN.
-                jp      z,err_notopen_raise ; -> ERR 59 "file not open" (trappable
-                                            ; into an armed handler)
-                cp      LPT_MODE
-                ret                         ; CF set (A<LPT_MODE) = disk file channel
+                call    ms_blk              ; HL = the block
+                jp      z,err_notopen_raise ; ERR 59, trappable
+                call    blk_dev             ; CF set = GRP:, CRT:, LPT: or CAS:, not a disk's file
+                ld      a,(hl)              ; A = the mode
+                ret
                 include "basic/nisrc.inc"
 ; zb_chrgtr -- CHRGTR ($4666) for code outside BASIC: HL advanced past blanks to the next byte, A = it;
 ; Z = the statement's end (':' or 0), C = a digit '0'..'9' (the TH's contract). Clobbers nothing else.
@@ -859,32 +853,17 @@ input_common:
                 dec     hl                  ; (inp_readvar takes it)
                 pop     de
                 call    fch_check           ; D!=0 -> ERR 5, 0 -> ERR 59, > MAXF -> ERR 52
-                ; Classify the channel by FCH_MODES[ch] WITHOUT fch_select (a cassette channel owns
-                ; no fat.asm ctx; selecting it would LDIR garbage over the globals). CAS_IN reads
-                ; via cas_in_getbyte; a disk channel keeps the fch_select + mode==1 path.
-                ; read_into_strscr sources bytes through the ARL_GETBYTE vector, set here per
-                ; channel type. This arm serves INPUT# and LINE INPUT#. fch_mode_class raises ERR 59
-                ; (trappable; docs/spec-basic-chan-notopen-err59.md) for a channel that is not open.
-                ; E is preserved (needed by the
-                ; fch_select below); A/HL are clobbered under the push/pop; D is not read before
-                ; `ld de,fat_io_getbyte`.
                 push    hl                  ; guard text cursor
-                call    fch_mode_class      ; A = FCH_MODES[ch]; ERR 59 if not open
-                cp      CAS_IN_MODE         ; (text cursor still pushed)
-                jr      z,inp_setsrc        ; cassette: A = CAS_IN_MODE already, and
-                                            ; NO fch_select (see above)
-                call    fch_select_e        ; make channel e live; A = its mode
-                ; As PRINT#'s: 61 on a RANDOM channel, 52 on one open FOR OUTPUT / APPEND, both
-                ; trappable. The cursor STAYS PUSHED across both raises: raise_error resets SP from
-                ; SAVSTK and reads no HL.
+                call    fch_use             ; PTRFIL = the block; A = the mode; ERR 59 if not open
+                ; As PRINT#'s: 61 on a RANDOM file, 52 on one open FOR OUTPUT / APPEND, both trappable.
+                ; The cursor STAYS PUSHED across both raises: raise_error resets SP and reads no HL.
                 ; Evidence: evidence/chdir_run.out.
                 cp      4
                 call    z,rnd_ext           ; 61, or A = 0
-                jr      z,inp_setsrc
-                dec     a                   ; a channel must be open for INPUT (1);
-                jp      nz,err_badfnum_raise ; A = 0 still means "disk" to arl_set_src
-inp_setsrc:                                 ; (both arms arrive with the cursor pushed)
-                call    arl_set_src         ; A = the mode (1 disk / CAS_IN_MODE tape)
+                jr      z,inp_opened
+                dec     a                   ; it must be open for INPUT (1)
+                jp      nz,err_badfnum_raise
+inp_opened:
                 pop     hl
 inp_readvar:
                 call    req_comma
@@ -924,7 +903,7 @@ inp_tail:                                   ; the numeric item rejoins here
                 or      a
                 call    z,skip_comma
                 jr      z,inp_readvar       ; another target -> round again
-                jp      exec_stmt
+                jp      exp_done            ; no file in use any more; the next statement
 
 ; read_into_strscr -- read bytes from the open channel into the STRSCR descriptor
 ; ([len][bytes]) until the mode's delimiter or EOF. FCH_RDMODE: 0 = field (stop at
@@ -942,12 +921,12 @@ read_into_strscr:
 ris_lp:
                 call    arl_getbyte         ; byte source vector: fat_io_seqbyte (disk, H.INDS
                                             ; into the disk ROM) or cas_in_getbyte (CAS: input),
-                                            ; set by arl_set_src per channel type
+                                            ; set by arl_set_src per device
                 jp     c,ris_done          ; EOF -> stop
                 ; (A file's field, tape or disk, is ni_stritem's below; this reader serves the
                 ; console's fields and every LINE INPUT.)
                 cp      $0A                 ; an LF -- ignored in a FIELD, but
-                jr      z,ris_lf            ; see ris_lf for LINE INPUT # from disk
+                jp      z,ris_lf            ; see ris_lf for LINE INPUT # from disk
 ris_notlf:
                 cp      $0D                 ; CR ends the line / field
                 jp     z,ris_cr
@@ -1109,22 +1088,12 @@ ris_done        equ     sidr_done
 ; screen, the multi-channel table empty, and MAXFILES = 1 (OPEN #1 works with no
 ; MAXFILES on the real CF-3300). Called from `init` before the banner is printed.
 init_filechan:
-                xor     a
-                ld      (PRDEST),a
-                ld      (PRDEV),a           ; default PRINT# sink = disk file
+                call    out_scr             ; A = 0
                 ; LPTPOS is plain RAM and holds garbage at power-on; `repl` flushes the
                 ; printer line whenever it is non-zero, so it must be cleared here or the
                 ; first prompt sends a spurious CR/LF to the printer.
                 ld      (LPTPOS),a          ; printer head at column 0
-                ld      (FCH_ACTIVE),a      ; no channel live in the engine globals
                 ; ARL_GETBYTE is not defaulted: every reader sets the vector before its first byte.
-                ; clear the per-channel mode array [0..FCH_CEIL].
-                ld      hl,FCH_MODES
-                ld      b,FCH_CEIL+1
-ifc_zero:
-                ld      (hl),a
-                inc     hl
-                djnz    ifc_zero
                 ld      a,1
                 ld      (MAXF),a            ; default ceiling = 1 (#1 always usable)
                 ret
@@ -1182,36 +1151,15 @@ nst_body:
 ; ===========================================================================
 ; Channel manager (MAXFILES)
 ;
-; Every disk channel is an MSX-DOS FCB in its own 37-byte slot, the CF-3300's, owned by the
-; disk ROM from OPEN, its record the block's +9; LOF / LOC ask the disk ROM through H.LOF /
-; H.LOC (basic/mschan-in.inc din_call). So "making a channel live" is just FCH_ACTIVE := ch (the cell disk.rom's
-; hooks find the row by) -- fch_select below, which hands back the mode in A --
-; and nothing is saved or loaded.
-;
-; Register discipline: fch_select is a store and a table read -- A and HL
-; clobbered, BC / DE / IX / IY kept, no CALSLT. Statement callers still guard
-; their HL text cursor.
+; A file is its block (FILTAB, ms_blk): +0 the mode, 0 closed, 1 INPUT, 2 OUTPUT or APPEND, 4 random; +4 the
+; device, the drive or $FC GRP:, $FD CRT:, $FE LPT:, $FF CAS:, or a cartridge's. PTRFIL names the block of the file a
+; statement works with, 0 = none, as in MS-BASIC. A disk's file has an MSX-DOS FCB in the disk ROM besides.
 ; ===========================================================================
 
-; fch_select -- make channel A the live one: FCH_ACTIVE := A (disk.rom's hooks
-; find the channel's FCB row through it). A = channel (range-validated, or 0
-; from fch_park: "nothing live"). out A = FCH_MODES[A], the mode -- what
-; input_common, PRINT# and CLOSE test next. FCH_MODE is OPEN's provisional cell
-; only and is not written here. Clobbers A, HL; keeps BC, DE, IX (no CALSLT).
-; fch_select_e = A := E, then fall in (five callers hold the channel in E;
-; fch_park enters at fch_select with A = 0).
-; Evidence: tools/gen_resident_abi.py.
     IF BASICINT_PINS
                 ds      $6F0B - $, $00
                 jp      zb_frmqnt           ; $6F0B: an address of BLOAD or BSAVE, for a disk ROM: HL the text, DE = it
     ENDIF
-fch_select_e:
-                ld      a,e
-fch_select:
-                ld      (FCH_ACTIVE),a
-                call    fch_modes_ptr
-                ld      a,(hl)              ; A = the mode
-                ret
 nst_skip:                                   ; ni_stritem's: here for room
                 call    ni_take
                 jr      nst_lead
@@ -1336,48 +1284,35 @@ fch_check_nz:
                 ld      a,b
                 ret
 
-; fch_do_close_ch -- close channel A: if open FOR OUTPUT, append the Ctrl-Z text-EOF
-; marker, flush, and stamp the directory; then mark the channel closed and release
-; the engine globals. A = channel (1..FCH_CEIL, assumed open). CALSLT inside
-; fat_io_* clobbers everything incl. IX/IY -- the caller must guard its HL cursor.
+; fch_do_close_ch -- close the open file A: a tape's or a disk's output is written out. PTRFIL is the block meanwhile
+; and what it was after that: LOAD and MERGE close the others while they read file 0. A hook or a
+; tape call clobbers everything incl. IX / IY -- the caller must guard its HL cursor.
 fch_do_close_ch:
-                ; A device channel (LPT:/CRT:, FCH_MODES[ch] >= LPT_MODE) owns no
-                ; engine context: skip fch_select and the OUTPUT flush; just clear
-                ; its mode entry.
-                ld      e,a                 ; keep the channel in E for fdcc_disk
-                call    fch_modes_ptr
-                ld      a,(hl)
-                cp      LPT_MODE
-                jr      c,fdcc_disk         ; mode < 5 -> disk channel (INPUT/OUTPUT)
-                cp      CAS_OUT_MODE
-                jr      z,fdcc_cas_out      ; 7 -> flush the final tape block + motor off
-                cp      CAS_IN_MODE
-                jr      z,fdcc_cas_in       ; 8 -> just stop the motor
-                jr      fdcc_closed         ; LPT/CRT device channel: clear entry, done
-fdcc_cas_out:
-                push    hl                  ; guard FCH_MODES[ch] ptr across the flush
-                call    cas_ascii_finish    ; Ctrl-Z EOF + pad the final block; the pad
-                                            ; loop's 256th byte flushes it (TAPOON+256+
-                                            ; TAPOOF), so the block is closed on return
-fdcc_motor_off:                             ; fdcc_cas_in joins here, HL on the stack
-                call    TAPIOF              ; motor off
-                pop     hl
-fdcc_closed:                                ; and the LPT/CRT arm here
-                ld      (hl),0              ; FCH_MODES[ch] = 0 (closed)
-                ret
-fdcc_cas_in:
+                ld      hl,(PTRFIL)
                 push    hl
-                jr      fdcc_motor_off      ; motor off (input channel: nothing to flush)
+                call    ms_blkptr           ; PTRFIL = HL = the block, A = the mode
+                ld      b,a
+                call    blk_dev
+                jr      nc,fdcc_disk
+                cp      3
+                jr      nz,fdcc_closed      ; GRP:, CRT:, LPT:
+                dec     b
+                call    nz,cas_ascii_finish ; a tape written: Ctrl-Z and the last block
+                call    TAPIOF              ; motor off
+fdcc_closed:
+                ld      hl,(PTRFIL)
+fdcc_done:
+                ld      (hl),0              ; closed
+                pop     hl
+                ld      (PTRFIL),hl
+                ret
 fdcc_disk:
-                call    fch_select_e        ; FCH_ACTIVE := the channel, for fdcc_clear
                 ; Every disk file is closed through H.NTFL, INPUT too, as MS-BASIC does:
                 ; HL = PTRFIL = the block. The handler (an output file's Ctrl-Z, last
                 ; record and directory entry; a random file's entry) drops its return
                 ; word and the two words pushed before it, so it comes back at
                 ; fdcc_clear; a failure raises with the file still open.
-                ld      a,e
-                call    ms_blk
-                ld      (PTRFIL),hl
+                push    hl
                 ld      bc,fdcc_clear
                 push    bc
                 call    blk_ext
@@ -1393,26 +1328,20 @@ fdcc_clear:
                 ; CLOSE `LEN(A$)` still reads the record, but a later OPEN + FIELD on
                 ; a channel that reuses the block silently rebinds it.
                 ; Evidence: evidence/flddesc_run.out.
-                ld      a,(FCH_ACTIVE)      ; = the channel (fch_select made it active)
-                call    fch_modes_ptr
-                xor     a
-                ld      (hl),a              ; FCH_MODES[ch] = 0 (closed)
-                ld      (FCH_ACTIVE),a      ; globals no longer hold a valid channel
-                ret
+                pop     hl                  ; the block
+                jr      fdcc_done
 ; fch_close_all -- close every open channel (flushing OUTPUT ones). Used by bare
 ; CLOSE and by MAXFILES (which reinitialises the channel table). Guard HL caller-
 ; side (CALSLT). Clobbers everything.
 fch_close_all:
-                ld      b,1                 ; channel index 1..FCH_CEIL
+                ld      b,1                 ; files 1..MAXFILES
 fcla_lp:
-                ld      a,b
-                cp      FCH_CEIL+1
-                ret     nc
+                ld      a,(MAXF)
+                cp      b
+                ret     c
                 push    bc
                 ld      a,b
-                call    fch_modes_ptr
-                ld      a,(hl)
-                or      a
+                call    ms_blk
                 jr      z,fcla_next         ; not open -> skip
                 ld      a,b
                 call    fch_do_close_ch
@@ -1519,7 +1448,7 @@ arl_ok:
 ; each line through the shared reader with H.INDS as the byte source (fat_io_seqbyte on file 0), then file 0
 ; closed. CF set = a line with no number (the reader's guard).
 dsk_ascii_drive:
-                ld      hl,fat_io_seqbyte   ; FCH_ACTIVE = 0 (ms_load_open)
+                ld      hl,fat_io_seqbyte   ; PTRFIL = file 0's block (ms_load_open)
                 ld      (ARL_GETBYTE),hl
                 call    ascii_read_lines
                 push    af

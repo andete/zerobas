@@ -435,8 +435,6 @@ pop_exec:
 ; Returns to the REPL at end of line (or hands off via BLOAD,R, never to return).
 exec:
 exec_stmt:
-                xor     a                   ; each statement starts on the screen;
-                ld      (PRDEST),a          ; only PRINT#'s own item loop sets dest=file
                 ; SAVTXT is not written here: a handler comes back with HL at the `:` (es_sep
                 ; records it) or at the line's end, and a THEN / ELSE clause keeps the IF's, as
                 ; MS-BASIC's NEWSTT does. rp_exec records a line's or a resumed statement's.
@@ -505,7 +503,7 @@ es_skip:
                 jp      z,ex_ff_stmt        ; $FF -> MID$ / STRIG starting a statement
 es_noentry:                                 ; a letter never reaches here
                 jp      stmt_error
-; A `:` is one boundary, not two. The boundary work above (PRDEST, TEMPPT, the STOP
+; A `:` is one boundary, not two. The boundary work above (TEMPPT, the STOP
 ; latch and trap test) ran with HL on the `:`, so re-running it for the statement
 ; after it would change nothing. Past the `:` only SAVTXT (RESUME's statement start) is new; the
 ; dispatch goes on from there. es_trap fires at the `:` (its handler resumes
@@ -745,8 +743,6 @@ stmt_bare_end:
 ; abort.
 ; Evidence: measured on the VG-8020; docs/spec-basic-graphics-g8.md §7.
 stmt_error:
-                xor     a                   ; an error mid-PRINT# must reach the
-                ld      (PRDEST),a          ; screen, not the half-written file
                 ld      a,2                 ; -> trap if armed, else the identical
                 jr      raise_error         ; message + abort (fre_abort_low tail)
     ; err_syntax lives in the low region (basic/arrays.asm). (docs/spec-basic-arrays-slice3-strings.md §5.3)
@@ -766,7 +762,7 @@ type_mismatch_error:
 ; Records ERR/ERL (ERRFLG/ERRLIN, sysvars.inc), then decides trap vs abort:
 ; ONELIN==0 (no handler) or ONEFLG!=0 (already inside a handler with no RESUME
 ; yet -> forced abort with the inner message) fall to ra_abort, the abort body
-; (err_msgtab lookup -> fre_abort_low, basic/arrays.asm: zero PRDEST, fresh-line
+; (err_msgtab lookup -> fre_abort_low, basic/arrays.asm: the screen, fresh-line
 ; if mid-line, print the message, and in run mode " in <line>"). Otherwise the
 ; trap is taken: reset SP to the run-loop-clean SAVSTK anchor (the trap fires from
 ; arbitrary call depth; this must precede the jump), capture the erroring
@@ -782,6 +778,7 @@ raise_error:
                 ; own output. A is reloaded below.
                 ; Evidence: evidence/lpterrnl_run.out.
                 call    lpt_flush
+                call    out_scr             ; a message or a handler's PRINT goes to the screen, not on in the file
                 ; A fault inside an FN body must not leave the shadow frame
                 ; standing. Nothing unwinds fn_leave here (SP is reset outright),
                 ; so a stale FN_FEND would leave later references to a formal's

@@ -147,7 +147,7 @@ cas_open_match:
 ;   in: A = channel 0..MAXF. Clobbers A, DE, HL.
 ; Evidence: evidence/casbuf_probe.out.
 cas_bufp_set:
-                call    fch_ctx_addr        ; HL = the channel's block
+                call    ms_blk              ; HL = the channel's block
                 ld      de,FCH_HDRSZ
                 add     hl,de
                 ld      (CAS_BUFP),hl

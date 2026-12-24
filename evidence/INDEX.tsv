@@ -2518,7 +2518,7 @@ evidence/chanswitch_kwsweep_full.out	59a5a1d22dc6	tools/install-repack-machine.p
 evidence/chanswitch_kwtime.out	59a5a1d22dc6	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \	C-BIOS_MSX1_EU_REPACK_DISK	stated	file
 evidence/chanswitch_walls.out	59a5a1d22dc6	tools/check_reloc.py	build/basic-reloc.rom build/basic-reloc.sym		stated	file
 evidence/chdir_knives.py	2cb9aba061ee				n/a	
-evidence/chdir_run.out	2cb9aba061ee	chdir_probe.py			inferred	cite:docs/TODO-done.md
+evidence/chdir_run.out	2cb9aba061ee	probes/basic/basic_probe_casprdir.py			inferred	cite:basic/print.asm
 evidence/chuckie_bisect.py	72ca6fe450d3				n/a	
 evidence/circdom_char.py	8c719bd7b9c5				n/a	
 evidence/circdom_char2.py	8c719bd7b9c5				n/a	
@@ -3217,6 +3217,8 @@ evidence/fieldram_probe.py	315da996556b				n/a
 evidence/fieldram_run.out	315da996556b				unknown	
 evidence/fieldram_run_after.out	31b05c913df9				unknown	
 evidence/fieldwrite_probe.py	67ad99b953ba				n/a	
+evidence/filecells_probe.out		evidence/filecells_probe.py	National_CF-3300 Philips_NMS_8250 zerobas_MSX1_EU_DISK		stated	file
+evidence/filecells_probe.py					n/a	
 evidence/filedrow_clrtrapstk.out	f82530a3fe66				unknown	
 evidence/filedrow_ramfree.out	014b12d807c6				unknown	
 evidence/filedrow_slice1.out	06f571a97999				unknown	

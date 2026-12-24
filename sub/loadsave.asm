@@ -204,8 +204,6 @@ ls_bload:
                 call    ls_fname_cas        ; NZ = a disk name (HL kept)
                 jp      nz,lbl_disk
                 call    ls_pcr_bload        ; the whole tail, HERE
-                ld      ix,p0_fch_park
-                call    p1cb                ; park the live channel
                 xor     a                   ; a tape BLOAD's search skips
                 ld      ix,p0_cas_bufp_set  ; other files through channel #0's
                 call    p1cb                ; buffer
@@ -265,28 +263,20 @@ lsv_ascii_flag:
 lsv_ascii:
                 ; SAVE ,A to disk: file 0 opened with NULO's mode 2, the listing through H.FILO a byte
                 ; at a time, then H.NTFL closes it (and writes its Ctrl-Z), as MS-BASIC saves it.
-                ld      ix,p0_fch_park
-                call    p1cb                ; park the live channel
                 ld      c,2
                 ld      ix,p0_ms_save_open
-                call    p1cb                ; NULO's errors raise there
-                xor     a
-                ld      (PRDEV),a           ; 0 = the disk sink
-                inc     a
-                ld      (PRDEST),a          ; 1 = pchar -> the file
+                call    p1cb                ; NULO's errors raise there; PTRFIL = file 0's block, so LIST writes to it
                 ld      ix,p0_list_all
                 call    p1cb                ; whole program: a LIST range must not cut it short
-                xor     a
-                ld      (PRDEST),a          ; the screen sink back before the close
                 ld      ix,p0_ms_close0
                 call    p1cb
                 jp      ls_end_line         ; the run stops, as LIST's does
 ; --- the three device arms (see ls_save) ----------------------------------
 lsv_lpt:
-                ld      b,1                 ; PRDEST 1 + PRDEV 1: the printer (LLIST's)
+                ld      b,1                 ; PRTFLG 1: the printer (LLIST's)
                 jr      lsv_list
 lsv_crt:
-                ld      b,0                 ; PRDEST 0: the screen (LIST's)
+                ld      b,0                 ; PRTFLG 0: the screen (LIST's)
 lsv_list:
                 push    bc
                 call    lsv_dev_tail        ; `,A` or the end of the statement, else 2
@@ -294,13 +284,9 @@ lsv_list:
                 ld      hl,$FFFF
                 ld      (CURLIN),hl         ; the run ends FIRST, as a tape SAVE's
                 ld      a,b
-                ld      (PRDEST),a
-                ld      (PRDEV),a
+                ld      (PRTFLG),a          ; (the prompt clears it)
                 ld      ix,p0_list_all
                 call    p1cb                ; the whole program, as SAVE ,A writes it
-                xor     a
-                ld      (PRDEST),a          ; the screen sink back
-                ld      (PRDEV),a           ; the default device back
                 jp      ls_end_line
 lsv_grp:
                 call    lsv_dev_tail
@@ -332,7 +318,7 @@ lsv_cas_flag:
                 call    ls_flag_a
                 ; falls through
 ; ls_cas_ascii_save -- main's cas_ascii_save: SAVE"CAS:" as an ASCII listing. The $EA
-; header block, then the LIST walk through the tape sink (PRDEV 3 -> cas_wbyte, 256-byte
+; header block, then the LIST walk to the tape (pchar -> cas_wbyte, 256-byte
 ; blocks), then the Ctrl-Z and the pad. A tape SAVE in a program leaves the run BEFORE it
 ; writes (CURLIN = $FFFF: a break is `19 in 65535`), and ENDS the run (CSAVE does not).
 ls_cas_ascii_save:
@@ -344,17 +330,17 @@ ls_cas_ascii_save:
                 ld      ix,p0_cas_write_ea_header
                 call    p1cb                ; $EA header block (name in TSV_NAME)
                 jp      c,ls_dio            ; Ctrl-STOP -> 19, raised
-                ld      a,1
-                ld      (PRDEST),a          ; route pchar (LIST's emit) to a sink
-                ld      a,3
-                ld      (PRDEV),a           ; sink 3 = cassette (cas_wbyte)
+                xor     a
+                ld      ix,p0_ms_blkptr
+                call    p1cb                ; PTRFIL = file 0's block
+                ld      hl,(PTRFIL)
+                ld      de,FL_DEV
+                add     hl,de
+                ld      (hl),$FF            ; its device: the tape, where LIST writes
                 ld      ix,p0_list_all
                 call    p1cb
                 ld      ix,p0_cas_ascii_finish
                 call    p1cb                ; Ctrl-Z EOF + pad the final block (flush)
-                xor     a
-                ld      (PRDEST),a          ; restore the screen sink
-                ld      (PRDEV),a           ; restore the default (disk) device
                 jp      ls_end_line
 
 ; ls_flag_a -- main's sav_flag_a: the `,A` of SAVE"...",A, disk and tape alike.

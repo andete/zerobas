@@ -4,7 +4,7 @@
 ; stated there applies. No disassembly.
 ; filestmt.asm -- zerobas-sub page 0: the file-channel statements OPEN, CLOSE, MERGE
 ; and MAXFILES (docs/spec-sub2-p0cb.md §5 and §7). The channel machinery stays in
-; main: fch_check_nz, fch_modes_ptr, fch_do_close_ch / fch_close_all,
+; main: fch_check_nz, ms_blk, fch_do_close_ch / fch_close_all,
 ; fopen_cross and the disk.rom crossing, the cassette routines, fname_expr /
 ; pdfcb_resume / dev_cmp (shared with the other file verbs), oo_parse_reclen and
 ; the device-name strings.
@@ -30,7 +30,7 @@
 ; Mapping: this page is the sub ROM's, main's page 1 stays mapped, main's page 0
 ; (the BIOS, the low region, $0038) does not. So:
 ;   * a main page-1 leaf is called directly: dev_cmp (-> main's upcase) and
-;     fch_modes_ptr, both asserted >= $4000 in sub/sub.asm;
+;     ms_blk, both asserted >= $4000 in sub/sub.asm;
 ;   * a leaf this page already has is called locally: skip_spaces
 ;     (sub/readdata.asm) and upcase (sub/tkfloat.asm);
 ;   * every other main routine goes through this page's p0cb (sub/sub.asm) with
@@ -131,18 +131,15 @@ fs_open:
                 ld      ix,p0_ms_open
                 call    p0cb                ; H.NOFO, the statement's end, H.NULO; HL = the cursor
                 pop     de
-                ; OUTPUT and APPEND are both kept as DOUT_MODE (3); NULO wrote the block's header
                 ld      a,(FCH_MODE)
-                cp      2
-                jr      c,fo_storemode      ; 1 INPUT
-                cp      4
-                jr      nc,fo_storemode     ; 4 RANDOM
-                ld      a,DOUT_MODE         ; 2 OUTPUT, 3 APPEND
+                cp      3
+                jr      nz,fo_storemode
+                dec     a                   ; APPEND is mode 2 in the block, as OUTPUT
 fo_storemode:
                 ld      b,a
                 push    hl                  ; the cursor, for fs_pop_exec
-                call    fs_modes_e          ; (A, HL only)
-                ld      (hl),b              ; FCH_MODES[ch] = the mode
+                call    fs_blk_e
+                ld      (hl),b              ; +0: the mode (a cartridge's file has none yet)
                 jp      fs_pop_exec
 
 ; fo_mode -- the FOR clause at HL: FCH_MODE and A = 1 INPUT, 2 OUTPUT, 3 APPEND, 4 none (RANDOM); HL past it.
@@ -184,22 +181,22 @@ fo_app_seq:
                 db      'A','P','P',END_TOKEN,0
 
 ; --- OPEN "LPT:" / "CRT:" / "GRP:" : a character-device channel -------------------
-; No FCB row: FCH_MODES[ch] = LPT_MODE / CRT_MODE / GRP_MODE. The FOR clause is
+; Its block holds the device. The FOR clause is
 ; optional and means OUTPUT (measured on the CF-3300); INPUT and APPEND are 56, Bad file name;
 ; LEN= is refused by the terminator check.
 ; Entry: HL -> the char after the device prefix, inside the staged copy.
 fo_dev_lpt:
-                ld      a,LPT_MODE
+                ld      a,$FE
                 jr      fo_dev_open
 fo_dev_crt:
-                ld      a,CRT_MODE
+                ld      a,$FD
                 jr      fo_dev_open
 ; fo_dev_grp -- OPEN "GRP:". The SCREEN mode is checked at PRINT #, not here. Clears
 ; GRP_HDR (power-on RAM is garbage; an armed header would bend the first glyph).
 fo_dev_grp:
                 xor     a
                 ld      (GRP_HDR),a
-                ld      a,GRP_MODE
+                ld      a,$FC
 fo_dev_open:
                 ld      (OO_DEVTYPE),a      ; the device type, across the parse
 fodv_fn:                                    ; skip the rest of the name to its quote
@@ -215,58 +212,31 @@ fodv_fn:                                    ; skip the rest of the name to its q
                 ld      a,(FCH_MODE)
                 rrca
                 jp      c,fs_badname        ; INPUT and APPEND
-; fo_stamp_devtype -- shared tail of the device, cassette and disk arms:
-; HL = the cursor, E = the channel; FCH_MODES[ch] := OO_DEVTYPE.
+; fo_stamp_devtype -- the block of a built-in device's file, which a program can PEEK through VARPTR(#n), written as
+; the references write it: +0 the mode, 1 INPUT, else 2; +4 the device, $FC GRP:, $FD CRT:, $FE LPT:, $FF CAS:; +6 the
+; position, 0. The other header bytes are leftovers there: not written.
+; HL = the cursor, E = the file, OO_DEVTYPE = the device.
 fo_stamp_devtype:
                 push    hl                  ; the cursor, for fs_pop_exec
-                call    fs_modes_e
+                call    fs_blk_e            ; HL = the block
+                ld      a,(FCH_MODE)
+                dec     a
+                ld      (hl),1
+                jr      z,fsd_dev
+                inc     (hl)                ; no FOR means OUTPUT
+fsd_dev:
+                ld      de,FL_DEV
+                add     hl,de
                 ld      a,(OO_DEVTYPE)
                 ld      (hl),a
-                ; fall through
-; fo_hdr_tail -- write the header of the channel's FCB, which a program can PEEK through
-; VARPTR(#n), as the references write it at OPEN: +0 the mode (1 INPUT, 2 OUTPUT and
-; APPEND, 4 RANDOM), +4 the device ($FD CRT:, $FE LPT:, $FF CAS:, $FC GRP:, else the drive
-; as typed: 0 none, 1 A:, 2 B:), +6 the position: 0, except in a disk OUTPUT or APPEND
-; channel, where disk.rom has set it (an APPEND opens at the size). +1..+3, +5, +7 and +8
-; hold a pointer into the reference's disk work area, or leftovers: not written.
-;   in: E = the channel, OO_DEVTYPE = its FCH_MODES value; the cursor stacked.
-fo_hdr_tail:
-                ld      a,e
-                ld      ix,p0_fch_ctx_addr
-                call    p0cb                ; HL = the channel's block
-                push    hl
-                ld      a,(OO_DEVTYPE)
-                add     a,a
-                ld      e,a
-                ld      d,0
-                ld      hl,fhd_tab-2        ; FCH_MODES 1.. -> row 0..
-                add     hl,de
-                ld      c,(hl)              ; the mode
                 inc     hl
-                ld      a,(hl)              ; the device, 0 = the drive
-                pop     hl
-                ld      (hl),c              ; +0
-                or      a
-                jr      nz,fhd_dev
-                ld      a,(DISK_FCB_DRV)
-fhd_dev:
-                ld      de,4
-                add     hl,de
-                ld      (hl),a              ; +4
                 inc     hl
-                inc     hl                  ; +6
-                ld      a,(OO_DEVTYPE)
-                cp      DOUT_MODE
-                jr      z,fhd_end           ; disk.rom's position stands
-                ld      (hl),0
-fhd_end:
                 xor     a
+                ld      (hl),a
                 ld      (DISKOP_ERR),a      ; a new channel has no disk error pending
                 jp      fs_pop_exec
-; FCH_MODES 1 INPUT, 2 -, 3 DOUT, 4 RANDOM, 5 LPT, 6 CRT, 7 CAS OUT, 8 CAS IN, 9 GRP
-fhd_tab:        db      1,0, 2,0, 2,0, 4,0, 2,$FE, 2,$FD, 2,$FF, 1,$FF, 2,$FC
 ; --- OPEN "CAS:name" FOR INPUT|OUTPUT AS #n ---------------------------------------
-; A cassette sequential channel (FCH_MODES = CAS_IN_MODE / CAS_OUT_MODE). The name
+; A tape's file. The name
 ; is captured into CAS_WANT and honoured; APPEND and RANDOM are 56 on both
 ; references. The arguments are validated in full before
 ; any tape I/O. Entry: HL past "CAS:" in the staged copy.
@@ -277,17 +247,13 @@ fo_dev_cas:
                 ld      a,(FCH_MODE)
                 cp      3
                 jp      nc,fs_badname       ; APPEND, RANDOM
-                dec     a
-                ld      a,CAS_IN_MODE
-                jr      z,focas_mode
-                ld      a,CAS_OUT_MODE
-focas_mode:
+                ld      a,$FF
                 ld      (OO_DEVTYPE),a
                 push    de                  ; the channel
                 push    hl                  ; the cursor (the tape BIOS clobbers all)
-                ld      a,(OO_DEVTYPE)
-                cp      CAS_OUT_MODE
-                jr      z,focas_do_out
+                ld      a,(FCH_MODE)
+                dec     a
+                jr      nz,focas_do_out
                 ; FOR INPUT: find the (named) file, require $EA, prime block 1
                 call    fs_casopen          ; Z iff a cassette data ($EA) file
                 jr      nz,focas_ioerr
@@ -335,11 +301,11 @@ fs_iscas:
                 ret     z
                 ld      ix,p0_nodisk_dev
                 jp      p0cb
-; fs_modes_e -- main's fch_modes_ptr on channel E: HL = &FCH_MODES[E] (A, HL only).
+; fs_blk_e -- main's ms_blk on file E: HL = its block, A = its mode, Z = closed.
 ; Called directly: a main page-1 leaf with no calls.
-fs_modes_e:
+fs_blk_e:
                 ld      a,e
-                jp      p0_fch_modes_ptr
+                jp      p0_ms_blk
 ; fs_put -- HL on OUT: require PUT after it (OUTPUT = OUT + PUT), HL past both
 fs_put:
                 inc     hl
@@ -410,10 +376,8 @@ fo_parse_as_chan:
                 ld      ix,p0_fch_check_nz
                 call    p0cb                ; > MAXF -> ERR 52; else A = E
                 push    hl
-                call    fs_modes_e          ; HL = &FCH_MODES[ch] (A, HL only)
-                ld      a,(hl)
+                call    fs_blk_e            ; Z = closed
                 pop     hl
-                or      a
                 ld      a,e
                 ret     z                   ; free: A = E = the channel
                 ld      a,54                ; File already open
@@ -435,9 +399,7 @@ fc_listloop:
                 jr      z,fc_done           ; channel 0 -> the one lenient no-op
                 ld      ix,p0_fch_check_nz
                 call    p0cb                ; > MAXF -> ERR 52
-                call    fs_modes_e          ; (preserves E)
-                ld      a,(hl)
-                or      a
+                call    fs_blk_e            ; (preserves E)
                 jr      z,fc_done           ; not open -> no-op
                 ld      a,e
                 ld      ix,p0_fch_do_close_ch

@@ -14,7 +14,7 @@
 ; the one definition). The entry wrapper resets the DETOKBUF cursor, runs
 ; the scanner and 0-terminates the buffer; the resident stub
 ; (basic/printusing.asm) drains DETOKBUF through the real print_string,
-; honouring PRDEST, so one scanner feeds both PRINT USING -> screen and
+; so one scanner feeds both PRINT USING -> screen and
 ; PRINT# USING -> file.
 ;
 ; pu_sign_tenant (SUBROM_IDX_PUSIGN) and pu_emit_tenant are also here; they
@@ -192,7 +192,7 @@ psh_done:
 
 ; --- pu_emit_tenant: PRINT USING's numeric pad + emit ------------------------
 ; docs/spec-basic-pufloat.md. Builds the finished field into DETOKBUF; the
-; resident stub drains it through the real print_string, honouring PRDEST.
+; resident stub drains it through the real print_string.
 ;
 ; It buffers rather than prints because a tenant cannot call the real `pchar`:
 ; `pchar` reaches CHPUT in the BIOS (PAGE 0) and lives in main PAGE 1, and

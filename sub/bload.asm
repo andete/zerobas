@@ -100,25 +100,17 @@ dev_cas:
                 db      "CAS:",0
 
 ; --- seqio_tenant: EOF() on a NON-DISK channel (SUBROM_IDX_SEQIO) -----------------
-; Only the tape's EOF (op 6) lives here: main's eof_dev (basic/expr.asm) sends
-; H = the channel's mode and no op byte. An INPUT channel on disk is disk.rom's.
-;   in : H = the channel's FCH_MODES value (not a disk file)
+; main's eof_dev (basic/expr.asm) asks it about a tape open FOR INPUT only.
 ;   out: SEQ_EOF = 1 at the end, else 0 (subrom_call returns only A, so the flag
 ;        rides in RAM).
 ; Evidence: evidence/ipe_probe.py.
 seqio_tenant:
-; --- sq_deveof: EOF() on a NON-DISK channel, H = its mode --------
 ; Measured on the CF-3300: a tape opened FOR INPUT answers 0 while data remains
 ; and -1 once the last line is read. The tape reader keeps (CAS_BUFP)+CAL_CNT
 ; on the NEXT byte after every serve and latches CAL_NEEDFILL = 2 when there is
 ; none, so the end is that latch, or a Ctrl-Z next (the soft end cas_in_getbyte
-; stops INPUT# on). A peek, nothing consumed. Any other device channel is Illegal
-; function call.
+; stops INPUT# on). A peek, nothing consumed.
 ; Evidence: evidence/eofcas_run.out.
-sq_deveof:
-                ld      a,h
-                cp      CAS_IN_MODE
-                jr      nz,sq_devifc
                 ld      a,(CAL_NEEDFILL)
                 cp      2
                 jr      z,sq_end            ; the tape's last byte was served
@@ -154,9 +146,6 @@ sq_dev1a:
                 cp      $1A
                 jr      z,sq_end            ; Ctrl-Z next: the soft end
                 jr      sq_byte
-sq_devifc:
-                ld      a,5                 ; Illegal function call
-                jp      raise_now
 sq_byte:                                    ; not at the end
                 ld      hl,SEQ_EOF
                 ld      (hl),0

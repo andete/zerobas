@@ -36,8 +36,6 @@
 ; in: HL -> first token after INPUT (a '"' prompt or the first variable);
 ;     FCH_RDMODE = 0 (INPUT) / 1 (LINE INPUT).
 input_console:
-                xor     a
-                ld      (PRDEST),a          ; INPUT is a console statement -> screen
                 ; --- optional prompt literal + separator ---
                 call    skip_spaces
                 cp      '"'
@@ -269,17 +267,14 @@ inpc_nomore:
                 or      1                   ; A nonzero -> ZF = 0 (no more input)
                 ret
 
-; --- arl_set_src: point ARL_GETBYTE at the right FILE byte source ----------
-; Shared by INPUT#/LINE INPUT# (input_common, basic/files.asm) and INPUT$(n,#f)
-; (str_eval_inputd, basic/strvar.asm), which both choose between the disk source and
-; the tape source before reading.
-;   in:  A = the channel's FCH_MODES value (1 = disk open FOR INPUT,
-;        CAS_IN_MODE = OPEN"CAS:" FOR INPUT). A SURVIVES (`cp` does not write it).
-;   out: ARL_GETBYTE set. CLOBBERS HL -- input_common holds the BASIC text cursor
-;        there and guards it; INPUT$ has already pushed its own.
+; --- arl_set_src: ARL_GETBYTE := the byte source of the file PTRFIL names, a tape's or a disk's -----
+; Called where an item is about to be read: an INPUT$ in a subscript of the target has its own source.
+; Clobbers A and HL.
 arl_set_src:
-                ld      hl,fat_io_seqbyte   ; the text rules
-                cp      CAS_IN_MODE
+                ld      hl,(PTRFIL)
+                call    blk_dev
+                cp      3
+                ld      hl,fat_io_seqbyte
                 jr      nz,ass_store
                 ld      hl,cas_in_getbyte
 ass_store:
@@ -384,6 +379,7 @@ inp_numitem:
                 call    tgt_parse       ; A = 0 (numeric): BC = key, HL past it
                 push    hl                  ; the text cursor
                 push    bc                  ; the key
+                call    arl_set_src
                 call    ni_numitem          ; STRSCR <- the item; CF = the end (any device)
                 call    c,seq_end           ; a failed read / nothing read / the item
 inu_got:
@@ -401,6 +397,7 @@ inu_got:
 ; is ni_stritem (basic/files.asm) for every device.
 ; Evidence: evidence/AE_casnum.out.
 inp_strread:
+                call    arl_set_src
                 ld      a,(FCH_RDMODE)
                 or      a
                 jp      nz,read_into_strscr ; LINE INPUT #: a whole line

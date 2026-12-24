@@ -149,7 +149,7 @@ class MainParser:
         m.poke_w(q["ARL_GETBYTE"], q["fat_io_seqbyte"])
         m.poke_w(q["FILTAB"], 0xBF00)
         m.poke_w(0xBF00 + 2 * CHAN, BLOCK)
-        m.poke(q["FCH_ACTIVE"], CHAN)
+        m.poke_w(q["PTRFIL"], BLOCK)
         m.poke(q["FCH_RDMODE"], 1)
 
         def words(mm, at, n):

@@ -30,7 +30,7 @@
 ; output is drained through print_string, so the output sink is honoured.
 ;
 ; PRINT# USING (the file form) is supported: ex_print (basic/print.asm) dispatches a
-; USING after a #channel here with PRDEST=1, so the formatter streams through pchar
+; USING after a #channel here with PTRFIL set, so the formatter streams through pchar
 ; to the file. Checked byte-for-byte on the CF-3300.
 ;
 ; Clean-room: original code. Field semantics follow the public MSX-BASIC language
@@ -120,7 +120,7 @@ pu_endlist:
                 pop     hl
                 pop     af
                 call    nz,print_crlf       ; (pchar keeps every register: HL survives)
-                jp      exec_stmt
+                jp      exp_done
 
 pu_wide:                                    ; a field over 24 wide: ERR 5, after the value
                 call    eval_any
@@ -162,7 +162,7 @@ phf_set:
 ; --- pu_to_field / pu_lits: the PRINT USING format scanner --------------------
 ; docs/spec-evict-printusing.md. The scanner lives in sub-ROM page 0 (sub/printusing.asm).
 ; It emits the format's literals into DETOKBUF up to the next field; the stub here drains
-; that through print_string, honouring PRDEST (PRINT# USING's file form).
+; that through print_string, wherever PRINT goes (PRINT# USING's file form).
 ; pu_to_field starts the format again at its end; pu_lits stops there: the text before the
 ; first field, and the text left when the values have run out.
 ;   out: CF = no field. Clobbers everything.
@@ -178,7 +178,7 @@ ptf_go:
                                             ; set PU_TYPE/PU_W/PU_POS, A = no-field flag
                 jp      c,subrom_absent_error
                 push    af                  ; guard the tenant's answer across the drain
-                call    print_dbwin         ; drain literals -> pchar (PRDEST sink)
+                call    print_dbwin         ; drain literals -> pchar (PRINT's output)
                 ld      a,(DB_MORE)         ; the scanner stopped because the window was
                 or      a                   ; full, not at a field --
                 pop     bc                  ; B = 0 field found / 1 none
@@ -236,7 +236,7 @@ pu_num_typed:
 pu_num_nosign:
                 ; the pad + emit is a sub-ROM tenant: it builds the finished field
                 ; into DETOKBUF and this stub drains it through print_string,
-                ; honouring PRDEST (a tenant cannot call `pchar`: one of BIOS page 0
+                ; wherever PRINT goes (a tenant cannot call `pchar`: one of BIOS page 0
                 ; and main page 1 is always switched out under a tenant)
                 call    sc_inl0             ; tenant call + absent raise
                 db      low (SUBROM_ENTRY_BASE_P0 + 3*SUBROM_IDX_PUEMIT)

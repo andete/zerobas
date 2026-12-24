@@ -9,7 +9,7 @@ The ROM partition was reached by evicting things one at a time as they stopped
 fitting, never by choosing boundaries with the whole call graph in view. A layout
 pass would fix that -- but "the battery is still green" is a weak thing to rest a
 wholesale re-placement on, and the part that would NOT survive a rebuild is the
-commentary: why `sid_cas` must not `fch_select`, why the KEY band is reversed,
+commentary: why the KEY band is reversed,
 why `ev_f_err` must not be shared while `penderr_de0` may. Most of that was
 learned by getting it wrong once, and no gate reads prose.
 
