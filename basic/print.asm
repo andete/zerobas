@@ -35,8 +35,8 @@
 ; The sink is two cells: PRDEST=1 alone routes pchar to pch_file, whose PRDEV
 ; then selects disk, so PRDEV=1 is what names the printer.
 ;
-; There is no sink restore: exec_stmt opens every statement with
-; `xor a / ld (PRDEST),a`, so the next statement prints to the screen anyway.
+; There is no sink restore: exec_stmt (after a `:`) and rp_ran (after a line) set
+; PRDEST to 0, so the next statement prints to the screen anyway.
 ;
 ; Unlike LLIST, LPRINT does not end the line: the run goes on.
 ex_lprint:

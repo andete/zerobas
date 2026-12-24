@@ -61,7 +61,7 @@ dl_cmd:
                 call    dl_crunch
                 call    dl_refused          ; an error here ends the line before it starts
                 ld      hl,KBFMIN           ; the `:` before the line
-                jp      rp_exec             ; unwinds to the REPL at end of line
+                jp      go_stmt             ; takes back room a CLEAR gave; unwinds to the REPL at end of line
 dl_store:
                 call    parse_lineno        ; HL -> first digit; BC = number, HL at the
                                             ; body (parse_lineno eats the one separator
@@ -259,6 +259,8 @@ rp_exec:
                 call    exec
 rp_ran:                                     ; HL on the line's end byte (NEWSTT $4601 goes on here too)
                 ld      (SAVTXT),hl         ; at the start of a line it names the end byte before it
+                xor     a
+                ld      (PRDEST),a          ; a PRINT# or LPRINT at the line's end is over: the screen again
                 inc     hl                  ; the line's link field
                 ld      a,(hl)
                 inc     hl
