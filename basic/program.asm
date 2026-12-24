@@ -558,18 +558,6 @@ flb_no:
 ; `equ err_mem`.
 err_mem         equ     err_mem_arr
 
-; --- arl_getbyte: ascii_read_lines' byte-source indirection --------------------
-; Jumps through the ARL_GETBYTE RAM vector to the current byte-source routine
-; (fat_io_getbyte by default; cload.asm's cas_in_getbyte for a file on
-; tape). `call arl_getbyte` pushes our caller's return address, then `jp (hl)`
-; jumps to the target without touching the stack, so the target's own `ret`
-; returns straight to ascii_read_lines.
-;   out: A = byte, CF clear; or CF set = no more data (source-defined "EOF").
-; Preserves nothing (neither source routine does); ascii_read_lines reloads
-; everything it needs from RAM after each call.
-; Position-independent (entered only by `call`, left only by `jp (hl)`, no data,
-; no `jr`/`djnz` across its boundary), so it can sit in either region.
-
 ; --- DELETE / RENUM / AUTO: the sub ROM's page 0 ---------------------------------
 ; The three editor verbs' statement halves -- ex_delete's marshalling head,
 ; ex_renum whole (its report loop included) and ex_auto's argument head -- are

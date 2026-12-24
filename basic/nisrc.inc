@@ -7,20 +7,17 @@
 ; CLEAN-ROOM: own code.
 
 ; --- helpers for ni_numitem (basic/vars.asm) ---
-; ni_take -- A = the device's next byte, RAW (no CR-LF rule: ni_numitem applies its own); CF = the end. A disk is
-; din_cur op 1 (H.INDS), any other device its ARL_GETBYTE source. Clobbers BC, DE, HL.
-ni_take:
-                call    ni_isdisk
-                jp      nz,arl_getbyte
-                ld      a,1
-                jp      din_cur
-; ni_peek -- A = the next byte, NOT consumed; CF = none. A disk: din_cur op 2 (H.INDS, then H.BAKU). A tape: read, then
+; ni_take -- A = the file's next byte, RAW (no CR-LF rule: ni_numitem applies its own); CF = the end.
+ni_take         equ     arl_getbyte
+; ni_peek -- A = the next byte, NOT consumed; CF = none. A disk: din_call op 2 (H.INDS, then H.BAKU). A tape: read, then
 ; given back (cas_hold). Clobbers BC, DE, HL.
 ni_peek:
-                call    ni_isdisk
+                ld      hl,(PTRFIL)
+                call    blk_dev
+                cp      3
                 ld      a,2
-                jp      z,din_cur
-                call    arl_getbyte
+                jp      nz,din_call
+                call    cas_get
                 jp      cas_hold            ; (at the end it is held already: A = the Ctrl-Z)
 ; ni_put -- A = a data byte -> STRSCR (a full one is dropped, reading goes on; a zero is no data).
 ni_put:

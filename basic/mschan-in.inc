@@ -6,10 +6,10 @@
 ; CLEAN-ROOM: own code; the hooks' registers and frames are this project's measurements
 ; (docs/archive/disk/disk-basic-hooks.md), the cells' addresses the MSX2 Technical Handbook's.
 
-; fat_io_seqbyte is the ARL_GETBYTE source for a disk file open FOR INPUT (INPUT #, LINE INPUT #, INPUT$);
+; fat_io_seqbyte is arl_getbyte's source for a disk file open FOR INPUT (INPUT #, LINE INPUT #, INPUT$);
 ; fat_io_eof is EOF()'s answer. All guard IX: EOF() and INPUT$ run inside the evaluator, whose token cursor it
 ; is, and a hook is a CALLF (which also returns DI).
-; din_call, by the op in A, HL = the file's block (din_cur: PTRFIL's):
+; din_call, by the op in A, HL = the file's block:
 ;   0, 1  the next byte, H.INDS in BASIC's frame (HL = the block; BASIC's HL, DE, BC pushed, which the handler
 ;         returns): A = the byte, CF clear; at the end A = $1A, CF set.
 ;   2     the next byte, not taken: INDS, then H.BAKU gives it back (C = the byte, HL = the block). BAKU returns
@@ -22,7 +22,6 @@
 ; Evidence: docs/archive/disk/disk-basic-hooks.md, "How a channel handler returns"; evidence/AE_bakuexit_ref.out.
 fat_io_seqbyte:
                 xor     a                   ; op 0: the next byte
-din_cur:
                 ld      hl,(PTRFIL)
 din_call:
                 push    ix

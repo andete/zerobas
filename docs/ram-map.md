@@ -33,7 +33,7 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **384** in the MSX standard work area at or above `$F380`.
+* **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **382** in the MSX standard work area at or above `$F380`.
 * **disk** — 108 declared addresses in this project's own workspace `$E000..$F37F` (103 with a machine-readable width), plus **81** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
@@ -396,9 +396,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$F719` | 1 B | `basic` | `GFX_DSUBI` | $F719: substitutions SEEN so far this re-parse (1) |  |
 | `$F71A` | 2 B | `basic` | `SL_CEIL` | store_line: the ceiling a store stays below (2 B) |  |
 | `$F72C` | 2 B | `basic` | `GFX_DARG` | $F72C: last parsed argument (int16 LE) (2) |  |
-| `$F72E` | 2 B | `basic` | `ARL_GETBYTE` | ascii_read_lines byte-source vector (2) |  |
 | `$F735` | 1 B | `basic` | `GFX_DFN` | $F735: 1 = N (no-update) prefix pending (1) |  |
-| `$F73B` | 1 B | `basic` | `FCH_MODE` | OPEN's FOR clause: 1 INPUT, 2 OUTPUT, 3 APPEND, 4 none (1) |  |
 | `$F73D` | 1 B | `basic` | `PRMWANT` | nonzero = print the prompt (1) |  |
 | `$F740` | 2 B | `basic` | `GFX_SOCT` | start: trunc(\|a0\|*4/pi), RAW/unmasked int16 (the |  |
 | `$F742` | 2 B | `basic` | `GFX_SU14` | start: trunc(frac * 16384), 0..16383 (2) |  |

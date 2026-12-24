@@ -76,7 +76,7 @@ Each family is one slice: built, its rows on both machines, one gate.
    itself), SETF after OPEN's GETP and SAVD before EOF / LOC / LOF, which the reference fires
    ([AE_getpseq.out](../evidence/AE_getpseq.out)); they change the hook sequence D-IFACEVALID phase B diffs. Family 1's MKx$ / CVx also needed main's side of the
    function exit (basic/strvar.asm mkf_hook, basic/expr.asm ev_cv_hook), not only the four entries.
-3. **PRINT # and INPUT #**: FILO per byte (pch_disk), INDS per byte (the disk arm of ARL_GETBYTE), H.BAKU behind
+3. **PRINT # and INPUT #**: FILO per byte (pch_disk), INDS per byte (the disk arm of arl_getbyte), H.BAKU behind
    INDS as on MS-BASIC; EOF / LOC / LOF.
    ✅ Built 2026-12-09 (basic/print.asm pch_disk, basic/mschan-in.inc din_call, basic/files.asm ris_cr). Main's
    look-ahead (ni_peek) is INDS then BAKU, whose exit skips 8 bytes past its return address (8 NOPs there). Page

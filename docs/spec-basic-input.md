@@ -66,7 +66,7 @@ tractable slice, not a subsystem:
 | Piece | Where | Role in console INPUT |
 |---|---|---|
 | `read_line` | `basic/repl.asm` | keyboard → `LINEBUF` ($E100), 0-terminated ASCII, echo + Backspace/DEL editing. The console line reader, verbatim. |
-| `read_into_strscr` + `ARL_GETBYTE` vector + `FCH_RDMODE` | `basic/files.asm` | the field/line splitter the file forms use (mode 0 = stop at `,`/CR, mode 1 = stop at CR). Re-point `ARL_GETBYTE` at a new `linebuf_getbyte` source and it splits the console line into fields into `STRSCR` — sharing the exact splitter, `STRMAX` clamp, and `STRSCR` descriptor with `INPUT#`. |
+| `read_into_strscr` + `arl_getbyte` + `FCH_RDMODE` | `basic/files.asm` | the field/line splitter the file forms use (mode 0 = stop at `,`/CR, mode 1 = stop at CR). Re-point `ARL_GETBYTE` at a new `linebuf_getbyte` source and it splits the console line into fields into `STRSCR` — sharing the exact splitter, `STRMAX` clamp, and `STRSCR` descriptor with `INPUT#`. |
 | `str_val_parse` | `basic/str-engine.asm` | `STRSCR`-descriptor → signed decimal int16 in DE (VAL's integer parser; currently unused — the build warns `str_val_parse is never used`). Numeric fields go through it. |
 | `var_name_key` + `var_set_key` | `basic/vars.asm` | numeric var assignment (`var[key]=DE`), exactly as `ex_let`. |
 | `var_str_type` + `var_name_key` + `str_set_key` | `basic/vars.asm` | string var assignment from a `STRSCR` descriptor, exactly as `ex_let_str` / the file `ex_input`. |
@@ -86,7 +86,7 @@ the lean image is unchanged.
    print nothing more. No literal → print `? ` (bare `INPUT A`). Advance past the prompt.
    Remember the cursor to the **start of the variable list**.
 2. **Read.** `call read_line` → `LINEBUF` holds the typed ASCII line, 0-terminated.
-3. **Parse + assign.** Reset a `LINEBUF` read cursor; `ARL_GETBYTE = linebuf_getbyte`. Walk the
+3. **Parse + assign.** Reset a `LINEBUF` read cursor; with `PTRFIL` 0, `arl_getbyte` reads there. Walk the
    variable list from the remembered start: for each var, `FCH_RDMODE = 0` (field mode, stop at
    `,`/CR), `read_into_strscr` pulls the next field into `STRSCR`; then
    - **numeric var** → `str_val_parse(STRSCR)` → DE; if the field is empty or has trailing

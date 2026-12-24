@@ -15,8 +15,7 @@
 ; disk/kernel-dskfmt.asm.
 ;
 ; The byte-granular fat_io_* cursor is not part of this file: it stays
-; main-ROM-resident, because the ARL_GETBYTE RAM vector points at it and is
-; only valid while the owning code is mapped in. The chain freer is in
+; main-ROM-resident, with the readers that call it. The chain freer is in
 ; basic/fat-delete-body.inc; a delete is the kernel's FDEL.
 ;
 ; Clean-room: our own code, extracted verbatim from basic/fat.asm (see that

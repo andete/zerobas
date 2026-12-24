@@ -126,12 +126,17 @@ fs_open:
                 call    p0cb
                 pop     af                  ; (the same text)
                 call    fo_mode
+                push    af                  ; [the mode]
                 call    fo_parse_as_chan    ; "AS [#]n" + ceiling + busy; A = E = the channel
+                pop     bc
+                ld      c,b                 ; C = the mode
                 push    de
+                push    bc
                 ld      ix,p0_ms_open
                 call    p0cb                ; H.NOFO, the statement's end, H.NULO; HL = the cursor
+                pop     bc
                 pop     de
-                ld      a,(FCH_MODE)
+                ld      a,b
                 cp      3
                 jr      nz,fo_storemode
                 dec     a                   ; APPEND is mode 2 in the block, as OUTPUT
@@ -142,7 +147,7 @@ fo_storemode:
                 ld      (hl),b              ; +0: the mode (a cartridge's file has none yet)
                 jp      fs_pop_exec
 
-; fo_mode -- the FOR clause at HL: FCH_MODE and A = 1 INPUT, 2 OUTPUT, 3 APPEND, 4 none (RANDOM); HL past it.
+; fo_mode -- the FOR clause at HL: A = 1 INPUT, 2 OUTPUT, 3 APPEND, 4 none (RANDOM); HL past it.
 ; Every OPEN reads it, the file number and the statement's end before it looks whether the device can do the mode.
 fo_mode:
                 call    skip_spaces
@@ -175,7 +180,6 @@ fom_input:
                 inc     hl
 fom_set:
                 ld      a,b
-                ld      (FCH_MODE),a
                 ret
 fo_app_seq:
                 db      'A','P','P',END_TOKEN,0
@@ -208,18 +212,20 @@ fodv_fn:                                    ; skip the rest of the name to its q
                 jr      nz,fodv_fn
                 ld      hl,(FN_RESUME)      ; resume in the program text
                 call    fo_mode
+                push    af                  ; [the mode]
                 call    fo_as_term          ; DE = ch; only a terminator may follow
-                ld      a,(FCH_MODE)
+                pop     bc
+                ld      a,b                 ; B = the mode
                 rrca
                 jp      c,fs_badname        ; INPUT and APPEND
 ; fo_stamp_devtype -- the block of a built-in device's file, which a program can PEEK through VARPTR(#n), written as
 ; the references write it: +0 the mode, 1 INPUT, else 2; +4 the device, $FC GRP:, $FD CRT:, $FE LPT:, $FF CAS:; +6 the
 ; position, 0. The other header bytes are leftovers there: not written.
-; HL = the cursor, E = the file, OO_DEVTYPE = the device.
+; HL = the cursor, E = the file, B = the FOR clause (fo_mode), OO_DEVTYPE = the device.
 fo_stamp_devtype:
                 push    hl                  ; the cursor, for fs_pop_exec
                 call    fs_blk_e            ; HL = the block
-                ld      a,(FCH_MODE)
+                ld      a,b
                 dec     a
                 ld      (hl),1
                 jr      z,fsd_dev
@@ -243,15 +249,18 @@ fsd_dev:
 fo_dev_cas:
                 call    fs_cascut           ; HL back in the program text
                 call    fo_mode
+                push    af                  ; [the mode]
                 call    fo_as_term          ; DE = ch; only a terminator may follow
-                ld      a,(FCH_MODE)
+                pop     bc
+                ld      a,b                 ; B = the mode
                 cp      3
                 jp      nc,fs_badname       ; APPEND, RANDOM
                 ld      a,$FF
                 ld      (OO_DEVTYPE),a
+                push    bc                  ; the mode
                 push    de                  ; the channel
                 push    hl                  ; the cursor (the tape BIOS clobbers all)
-                ld      a,(FCH_MODE)
+                ld      a,b
                 dec     a
                 jr      nz,focas_do_out
                 ; FOR INPUT: find the (named) file, require $EA. No block is read yet
@@ -277,9 +286,11 @@ focas_opened:
                 jp      c,fs_dio            ; 19, raised
                 pop     hl                  ; the cursor
                 pop     de                  ; the channel
+                pop     bc                  ; the mode
                 jp      fo_stamp_devtype
 focas_ioerr:                                ; not an $EA file: `load error`, which
                 pop     hl                  ; prints and returns -- a continuation
+                pop     de
                 pop     de
                 ld      de,p0_load_error
                 ret

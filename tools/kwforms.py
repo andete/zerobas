@@ -575,9 +575,9 @@ FORMS: dict[str, tuple[tuple[str, ...], str]] = {
         ("console", "channel"),
         "INPUT$(n) reads n characters from the KEYBOARD and INPUT$(n,#f) from a "
         "CHANNEL -- two sources, two forms. Both ship: the console form landed "
-        "2026-09-16 (D-INPDCON) as a FOURTH ARL_GETBYTE source rather than a "
+        "2026-09-16 (D-INPDCON) as one more byte source rather than a "
         "second copy of the read loop, str_inputd_read already consuming n bytes "
-        "into STRSCR through that vector. It had been the LAST MISSING keyword in "
+        "into STRSCR. It had been the LAST MISSING keyword in "
         "the sweep -- str_inputd required `,#f` and was a Syntax error without "
         "it. The CHANNEL form shipped long before but had NO ROW OF ITS OWN: it "
         "was exercised only inside printhash, as the instrument reading PRINT #'s "

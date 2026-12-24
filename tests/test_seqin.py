@@ -139,14 +139,13 @@ class Rig:
 
 
 class MainParser:
-    """Main's item and line readers over a disk Rig: ARL_GETBYTE := fat_io_seqbyte (ni_isdisk's test),
+    """Main's item and line readers over a disk Rig: PTRFIL = the file's block,
     din_call's H.INDS and H.BAKU cells trapped into the rig's handlers, BASIC's stack words as din_call
     pushed them."""
     def __init__(self, rig):
         self.rig = rig
         m = self.m = Machine(MAIN_ROM, MAIN_SYM, rom_base=MAIN_BASE)
         q = self.q = m.sym
-        m.poke_w(q["ARL_GETBYTE"], q["fat_io_seqbyte"])
         m.poke_w(q["FILTAB"], 0xBF00)
         m.poke_w(0xBF00 + 2 * CHAN, BLOCK)
         m.poke_w(q["PTRFIL"], BLOCK)

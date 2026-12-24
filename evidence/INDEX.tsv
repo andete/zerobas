@@ -2198,8 +2198,8 @@ evidence/asctok_save.bas	f65743bd3944				n/a
 evidence/asctok_time.out	f65743bd3944				unknown	
 evidence/asnum_crunch.py	203cd2b1d0ef				n/a	
 evidence/attr_probe.py	5f06f78e3b57				n/a	
-evidence/autocells_probe.out		evidence/autocells_probe.py			stated	file
-evidence/autocells_probe.py					n/a	
+evidence/autocells_probe.out	81e273162aac	evidence/autocells_probe.py			stated	file
+evidence/autocells_probe.py	81e273162aac				n/a	
 evidence/autodim_edge_probe.py	de3a0e508ef6				n/a	
 evidence/autodim_edge_r88.out	de3a0e508ef6				unknown	
 evidence/autodim_edge_r88b.out	de3a0e508ef6				unknown	

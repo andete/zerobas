@@ -1003,11 +1003,6 @@ STRPTR          equ     $FD0E   ; pointer to the [len][bytes] descriptor (2 byte
 ; Where PRINT goes is PRTFLG (the printer) and PTRFIL (the block of the file in use), MS-BASIC's own cells: `pchar`.
 OO_DEVTYPE      equ     WSTX + 1   ; OPEN device-channel type being parsed (transient, 1 B)
                                 ; WSTX+1, past fname_expr's terminator at $F65E
-; ascii_read_lines' byte-source vector: the address of the routine
-; arl_getbyte (files.asm) jumps into for the next file byte: A=byte/CF clear, or CF set = no more data, the
-; contract fat_io_getbyte has. Defaults to fat_io_getbyte (init_filechan); cload.asm's cas_ascii_drive points it
-; at cas_in_getbyte for a program on tape.
-ARL_GETBYTE     equ     $F72E   ; ascii_read_lines byte-source vector (2)
 ; --- string HEAP RAM (arrays slice-4a, spec-basic-arrays- -----
 ; The string heap occupies [FRETOP,C) and grows down from the ceiling C. FRETOP is its own literal cell and the
 ; published FRETOP: an allocation pointer, which falls by the string's length on both references and zerobas (their
@@ -1545,8 +1540,7 @@ SSE_OUT         equ     TSV_PTR ; tenant -> main: next statement's start, or
 ; its claim: under MS-BASIC the selector must not sit in a system variable ($FCAC is
 ; KANAST under Microsoft's BIOS, and a Japanese MSX typed kana after FILES).
 FILES_OP        equ     $EFEB   ; DISK-ONLY: FILES: DISKOP_SEL_FILES / DISKOP_SEL_LFILES, from hkf_run to the end (1)
-; An open file's state is in its block (FILTAB). These are for one statement: OPEN's mode, and the read in progress.
-FCH_MODE        equ     $F73B   ; OPEN's FOR clause: 1 INPUT, 2 OUTPUT, 3 APPEND, 4 none (1)
+; An open file's state is in its block (FILTAB). This is for one statement: the read in progress.
 FCH_RDMODE      equ     $F6A6   ; current read: 0=INPUT# (stop at ','/CR), 1=LINE (1)
                                 ; FLKINP, the reference's "a READ or INPUT statement is being executed"
 IN_RDLEN        equ     WSTX + 1   ; INPUT#/LINE INPUT#: bytes stored so far (1)
@@ -2084,7 +2078,7 @@ STK_ALLOC_RESERVE equ   110
 STK_STORE_RESERVE equ   135
 GOSUB_FRAME     equ     7       ; [GOSUB token][the trap's entry in ZTRAP, or 0:2][CURLIN:2][where to go on:2]
 SL_CEIL         equ     $F71A   ; store_line: the ceiling a store stays below (2 B)
-; $F71C..$F73F is the persistent diskless set -- ARL_GETBYTE, FCH_MODE, PRMWANT:
+; $F71C..$F73F is the persistent diskless set -- PRMWANT:
 ; the cells a loader's NEXT statements read after a load over $ECF8..$F37F. Rule: only
 ; state zerobas keeps between statements goes here.
 ; COPY "src" TO "dst" keeps the source's drive (disk/equates.inc COPY_SRCDRV, the byte before) and name while the

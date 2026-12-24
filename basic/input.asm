@@ -15,8 +15,8 @@
 ;
 ; Mostly composition of existing routines:
 ;   read_line (repl.asm)              keyboard -> LINEBUF, 0-terminated ASCII
-;   read_into_strscr + ARL_GETBYTE    field/line splitter -> STRSCR (files.asm);
-;     + FCH_RDMODE                      re-pointed here at `linebuf_getbyte`
+;   read_into_strscr + FCH_RDMODE     field/line splitter -> STRSCR (files.asm), which
+;                                       reads `linebuf_getbyte` while no file is in use
 ;   tgt_parse / tgt_store_num /       lvalue TARGET parse + store (vars.asm),
 ;     tgt_store_str / var_str_type      shared with ex_read
 ;                                       (docs/spec-basic-arylv.md)
@@ -188,8 +188,6 @@ inp_readline:
                 lddr                        ; -> LINEBUF+1 .. LINEBUF+256
                 ld      hl,LINEBUF+1
                 ld      (INP_CURSOR),hl     ; the read cursor (16-bit)
-                ld      de,linebuf_getbyte
-                ld      (ARL_GETBYTE),de    ; the field splitter reads from LINEBUF
                 ret
 
 ; --- inp_break: Ctrl-C or Ctrl-STOP while INPUT waits ------------------------
@@ -267,20 +265,6 @@ inpc_nomore:
                 or      1                   ; A nonzero -> ZF = 0 (no more input)
                 ret
 
-; --- arl_set_src: ARL_GETBYTE := the byte source of the file PTRFIL names, a tape's or a disk's -----
-; Called where an item is about to be read: an INPUT$ in a subscript of the target has its own source.
-; Clobbers A and HL.
-arl_set_src:
-                ld      hl,(PTRFIL)
-                call    blk_dev
-                cp      3
-                ld      hl,fat_io_seqbyte
-                jr      nz,ass_store
-                ld      hl,cas_in_getbyte
-ass_store:
-                ld      (ARL_GETBYTE),hl
-                ret
-
     IF !BASICINT_PINS
 ; Without the pins the input hooks' code sits here; with them, in field.asm's pads.
                 include "basic/mschan-in.inc"
@@ -298,11 +282,10 @@ eval_addr:
                 ret
     ENDIF
 
-; --- linebuf_getbyte: ARL_GETBYTE source for the console line --------------
-; The byte-source vector read_into_strscr calls (via arl_getbyte) while parsing a
-; console INPUT line. Returns the next LINEBUF byte and advances INP_CURSOR; the 0
+; --- linebuf_getbyte: arl_getbyte's source without a file, the console line ----
+; read_into_strscr parses a console INPUT line through it. Returns the next LINEBUF byte and advances INP_CURSOR; the 0
 ; terminator reports EOF (CF set) WITHOUT advancing, the same end contract
-; fat_io_getbyte / cas_in_getbyte present for the file sources. The cursor is a
+; fat_io_seqbyte / cas_get present for the file sources. The cursor is a
 ; 16-bit pointer (the buffer crosses a page).
 ; out: A = byte, CF clear on success; CF set at end-of-line. Clobbers A (HL preserved).
 linebuf_getbyte:
@@ -379,7 +362,6 @@ inp_numitem:
                 call    tgt_parse       ; A = 0 (numeric): BC = key, HL past it
                 push    hl                  ; the text cursor
                 push    bc                  ; the key
-                call    arl_set_src
                 call    ni_numitem          ; STRSCR <- the item; CF = the end (any device)
                 call    c,seq_end           ; a failed read / nothing read / the item
 inu_got:
@@ -397,7 +379,6 @@ inu_got:
 ; is ni_stritem (basic/files.asm) for every device.
 ; Evidence: evidence/AE_casnum.out.
 inp_strread:
-                call    arl_set_src
                 ld      a,(FCH_RDMODE)
                 or      a
                 jp      nz,read_into_strscr ; LINE INPUT #: a whole line

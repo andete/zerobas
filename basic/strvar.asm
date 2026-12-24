@@ -163,10 +163,8 @@ str_eval_maybe_inputd:
                 call    skip_comma          ; Z iff ','; skips spaces first
                 jr      z,sid_filef
                 ; `)` here is the console form (`A$=INPUT$(1)` reads a key on both
-                ; references). It reuses the file form's loop: sid_read's loop
-                ; (`sidr_lp`) already consumes n bytes through the ARL_GETBYTE
-                ; vector, so the console form points that vector at the keyboard and
-                ; joins at sid_read. No file, so no fch_check.
+                ; references). It reuses the file form's loop: with PTRFIL 0
+                ; sid_byte takes a key. No file, so no fch_check.
                 cp      ')'
                 jp      nz,ev_f_empty        ; anything else after the count: Syntax error
                 inc     hl                  ; HL past ')'
@@ -174,8 +172,8 @@ str_eval_maybe_inputd:
                 ld      de,(PTRFIL)
                 push    de                  ; [PTRFIL], as for a file
                 push    hl                  ; [the eval cursor]
-                ld      hl,chget_getbyte
-                ld      (ARL_GETBYTE),hl
+                ld      hl,0
+                ld      (PTRFIL),hl
                 jr      sid_read
 sid_filef:
                 ; The `#` is optional and spaces may follow the comma (the documented
@@ -221,7 +219,6 @@ sid_ok:
                 push    de                  ; [the cursor]
                 push    bc
                 ld      (PTRFIL),hl
-                call    arl_set_src
                 pop     af
 sid_read:                                   ; A = n; [PTRFIL] [the cursor]
                 ; A count of 0 is ERR 5 on the CF-3300 and VG-8020 (`INPUT$(0)`, and
@@ -243,7 +240,7 @@ sid_read:                                   ; A = n; [PTRFIL] [the cursor]
 sidr_lp:
                 push    bc
                 push    hl
-                call    arl_getbyte         ; through the vector (console, a CAS: or a
+                call    sid_byte            ; (the keyboard, a CAS: or a
                 pop     hl                  ; disk channel; CALSLT clobbers every
                 pop     bc                  ; register)
                 jp      c,gp_past_eof       ; the end before n bytes is 55, and the

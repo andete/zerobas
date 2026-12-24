@@ -7,7 +7,7 @@
 ; CLOAD and LOAD themselves and the tape reader live in the sub-ROM
 ; (sub/loadsave.asm, sub/tapeprog.asm). This file keeps what they call back into:
 ; do_run, the cassette ASCII reader (cas_ascii_load, cas_file0,
-; cas_in_getbyte, cas_get), the load commit (load_commit_prog, dpl_walk, disk_prog_load,
+; cas_get), the load commit (load_commit_prog, dpl_walk, disk_prog_load,
 ; ascii_load, autoexec_run). cascap-body.inc is included for cas_capture_name.
 ;
 ; CLOAD and LOAD"CAS:" read a tokenised BASIC program off cassette into the
@@ -137,7 +137,7 @@ err_prog_mem    equ     err_mem             ; shares sl_oom's "Out of memory"
 ; Reached through p1cb from the tape reader's header dispatch when the id byte is $EA
 ; instead of $D3. Mirrors disk ascii_load: new_prog, then the shared MERGE reader
 ; (ascii_read_lines, files.asm) tokenises and stores line by line; only the byte source
-; differs (cas_in_getbyte, in ARL_GETBYTE). ,R/RUN is the caller's.
+; differs. ,R/RUN is the caller's.
 ; Entry: cas_open_match has consumed the 16-byte header and matched the name.
 ;
 ; A file on tape comes in blocks of 256 bytes, each with a leader of its own, so a block is read whole into the file's
@@ -180,8 +180,6 @@ frestr_ent:     jp      zb_frestr           ; $67D0
 ;   out: CF from ascii_read_lines (set = a non-blank, non-numbered line).
 cas_ascii_drive:
                 call    cas_file0
-                ld      hl,cas_in_getbyte
-                ld      (ARL_GETBYTE),hl
                 call    ascii_read_lines    ; (the motor stops after every block)
                 push    af
                 call    out_scr             ; no file is in use any more
@@ -191,10 +189,8 @@ cas_ascii_drive:
 ; cas_get -- the next byte of the tape's file whose block is at HL: A, CF clear; CF set = the end, a Ctrl-Z, which
 ; stays the next byte. As MS-BASIC keeps it: +6 = the position in the 256-byte buffer behind the header, 0 = the next
 ; block has to be read first; CASPRV = a byte that was read and given back, 0 = none (so a zero byte given back is
-; lost). A failing read (Ctrl-STOP) is Device I/O error. cas_in_getbyte: the file PTRFIL names. Clobbers BC, DE, HL.
+; lost). A failing read (Ctrl-STOP) is Device I/O error. Clobbers BC, DE, HL.
 ; Evidence: evidence/tapecells_probe.out.
-cas_in_getbyte:
-                ld      hl,(PTRFIL)
 cas_get:
                 ex      de,hl
                 ld      hl,CASPRV

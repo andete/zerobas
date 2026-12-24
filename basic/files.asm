@@ -232,11 +232,18 @@ basicint_play:                              ; the pinned $73E5's target (header:
                 call    pl_args             ; basic/missing.asm)
 bp_ret:
                 ret                         ; back to the game's `call $73E5`
+; arl_getbyte -- the next byte of what is read: PTRFIL = 0, a typed line (INPUT); else the file whose block it is, on
+; tape or on disk (or a cartridge's), as MS-BASIC finds it. A = the byte, CF clear; CF set = the end. Keeps nothing.
 arl_getbyte:
-                ld      hl,(ARL_GETBYTE)
-                ; every store to ARL_GETBYTE: the byte sources of ascii_read_lines
-                ; z80flow: targets dsk_agetbyte linebuf_getbyte fat_io_seqbyte cas_in_getbyte chget_getbyte
-                jp      (hl)
+                ld      hl,(PTRFIL)
+                ld      a,h
+                or      l
+                jp      z,linebuf_getbyte
+arl_file:                                   ; HL = the block
+                call    blk_dev
+                cp      3
+                jp      z,cas_get
+                jp      fat_io_seqbyte
 ; dev_cas -- the device name the "CAS:" tests compare against (dev_cmp's 0-terminated
 ; prefix: BLOAD, LOAD, RUN, SAVE, BSAVE, OPEN). Read by absolute address only
 ; (`ld de,dev_cas`). Evidence: spec-bload-r.md §5.
@@ -914,9 +921,7 @@ read_into_strscr:
                 ; the statement sets that once and reads it again per variable.
                 ld      (STRSCR),a
 ris_lp:
-                call    arl_getbyte         ; byte source vector: fat_io_seqbyte (disk, H.INDS
-                                            ; into the disk ROM) or cas_in_getbyte (CAS: input),
-                                            ; set by arl_set_src per device
+                call    arl_getbyte         ; from the typed line, the tape or the disk
                 jp     c,ris_done          ; EOF -> stop
                 ; (A file's field, tape or disk, is ni_stritem's below; this reader serves the
                 ; console's fields and every LINE INPUT.)
@@ -1033,21 +1038,16 @@ le_call_op:
                 or      a
                 ret
 
-; --- chget_getbyte: ARL_GETBYTE source for the CONSOLE ---------
-; `INPUT$(n)` with no `,#f` reads n characters from the KEYBOARD: the same loop the
-; file form runs (sid_read's loop consumes n bytes through this vector), with the
-; keyboard as the source.
+; --- sid_byte: INPUT$'s next byte: a file's, or without a file the next key ---------
 ; Source: CHGET $009F, the BIOS "wait for a character" entry (MSX2 Technical Handbook BIOS list); page 0,
-; mapped throughout.
-; It never reports EOF: the keyboard has no end, so this always returns CF clear
-; and the loop runs exactly n times (INPUT$(n) waits for n keys).
-; It does not echo (CHGET does not), measured on both references.
-; out: A = the key, CF clear. HL preserved (the other sources promise it).
-chget_getbyte:
-                push    hl
+; mapped throughout. The keyboard has no end (CF clear), and CHGET does not echo, as on both references.
+sid_byte:
+                ld      hl,(PTRFIL)
+                ld      a,h
+                or      l
+                jp      nz,arl_file
                 call    zb_chget
-                pop     hl
-                or      a                   ; CF=0: never EOF
+                or      a                   ; CF=0: never the end
                 ret
 
 ; ms_bsave_ret -- $6E95, where MS-BASIC's BSAVE has its file-name parse return (H.PARD's stack word 3). A disk
@@ -1083,7 +1083,6 @@ init_filechan:
                 ; printer line whenever it is non-zero, so it must be cleared here or the
                 ; first prompt sends a spurious CR/LF to the printer.
                 ld      (LPTPOS),a          ; printer head at column 0
-                ; ARL_GETBYTE is not defaulted: every reader sets the vector before its first byte.
                 ld      a,1
                 ld      (MAXF),a            ; default ceiling = 1 (#1 always usable)
                 ret
@@ -1342,9 +1341,7 @@ ex_name:
 ; references. Evidence: evidence/hread_hmain.out.
 ;   out: CF clear = whole file stored OK; CF set = a non-blank, non-numbered line.
 ;
-; Bytes come through arl_getbyte, which jumps through the ARL_GETBYTE RAM vector
-; (sysvars.inc); each caller sets the vector before calling (dsk_ascii_drive here,
-; cas_ascii_drive in cload.asm).
+; Bytes come through arl_getbyte: PTRFIL names the file, on disk or on tape.
 ascii_read_lines:
 arl_newline:
                 call    H_MAIN              ; a line is about to be read, from a file too
@@ -1393,11 +1390,9 @@ arl_ok:
                 ret
 
 ; dsk_ascii_drive -- an ASCII program from file 0, which ms_load_open opened, into the program (LOAD, MERGE):
-; each line through the shared reader with H.INDS as the byte source (fat_io_seqbyte on file 0), then file 0
+; each line through the shared reader (PTRFIL = file 0's block, from ms_load_open), then file 0
 ; closed. CF set = a line with no number (the reader's guard).
 dsk_ascii_drive:
-                ld      hl,fat_io_seqbyte   ; PTRFIL = file 0's block (ms_load_open)
-                ld      (ARL_GETBYTE),hl
                 call    ascii_read_lines
                 push    af
                 call    ms_close0

@@ -20,9 +20,9 @@ pure in-RAM logic and fully testable here — the genuinely new code the slice a
     read. D-INPNUM's first cut, a numeric mode of read_into_strscr tested here for a
     day, left the trailing " \r\n" and read `1 0 2 0`; its oracle is now the emulator
     rows `inputnum` / `inputnum2` / `chanfor`.
-  * linebuf_getbyte — the ARL_GETBYTE byte-source vector for a console line: next
+  * linebuf_getbyte — arl_getbyte's source for a console line: next
     LINEBUF byte, advance INP_CURSOR, CF set (EOF) at the 0 terminator WITHOUT
-    advancing (the same end contract fat_io_getbyte / cas_in_getbyte present).
+    advancing (the same end contract fat_io_seqbyte / cas_get present).
   * inpc_more_input — "is another field available?" — ZF=1 iff the last field the
     splitter consumed ended on a ',' (drives the ?extra ignored / too-few decision).
   * the field split itself — read_into_strscr driven through linebuf_getbyte, sharing
@@ -61,7 +61,6 @@ def run():
     STRSCR = s["STRSCR"]
     LINEBUF = s["LINEBUF"]
     INP_CURSOR = s["INP_CURSOR"]
-    ARL_GETBYTE = s["ARL_GETBYTE"]
     FCH_RDMODE = s["FCH_RDMODE"]
 
     fails = 0
@@ -123,7 +122,7 @@ def run():
     def setup_line(line, at=1):
         m.poke(LINEBUF + at, line + b"\x00")
         m.poke_w(INP_CURSOR, LINEBUF + at)
-        m.poke_w(ARL_GETBYTE, s["linebuf_getbyte"])
+        m.poke_w(s["PTRFIL"], 0)          # no file: the typed line
 
     def read_field(mode):
         m.poke(FCH_RDMODE, mode)

@@ -2928,7 +2928,7 @@ fdcmasked-acceptance: machines $(DISK_EMPTY_DSK)
 # FCLOSE both, read back. Pinned to the CF-3300's readings (2026-11-14); the bug left
 # B's sector in A (RDBLK) or A empty with B's entry overwritten (SEQREAD) -- the knife,
 # evidence/SMX_knife.out.
-seqmix-acceptance: machines
+seqmix-acceptance: machines disk/empty720.dsk
 	ZEROBAS_BASIC_MACHINE=$(MACHINE_DISK) python3 -u probes/disk/disk_probe_seqmix.py
 
 # --- allocorder-acceptance: a file's next cluster on a FRAGMENTED disk (D-COPYSLOW step 3 S5 / Q4) ---

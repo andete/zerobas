@@ -11,18 +11,16 @@
 ; opens the file at its block: HL = the block, A = the drive, E = the mode, FILNAM = the name. NULO's handler
 ; drops its return word and the two words pushed before it, and hands back the first of those in HL, so the
 ; cell's `ret` lands on the address pushed under them. NULO points PTRFIL at the block; it is 0 again after.
-;   in: A = the file number, FCH_MODE = OPEN's mode (1 INPUT, 2 OUTPUT, 3 APPEND, 4 random), HL = the text
+;   in: A = the file number, C = OPEN's mode (1 INPUT, 2 OUTPUT, 3 APPEND, 4 random), HL = the text
 ;   after `AS n`, DISK_FCB the drive and the name. Out: HL = the text at the statement's end.
 ; Evidence: docs/archive/disk/disk-basic-hooks.md, "How a channel handler returns".
 ms_open:
-                ld      c,a
-                ld      a,(FCH_MODE)
+                ld      b,a
+                ld      a,c
                 cp      3
                 jr      nz,mso_mode
-                ld      a,8                 ; APPEND is NULO's mode 8
+                ld      c,8                 ; APPEND is NULO's mode 8
 mso_mode:
-                ld      b,c
-                ld      c,a
                 ld      a,b                 ; A = the file number, C = the mode
                 push    bc
                 ld      a,(DISK_FCB_DRV)
