@@ -372,7 +372,7 @@ DRAFT 1. Measured: MKI$ / MKS$ / MKD$ ARE CINT / CSNG / CDBL followed by the res
 is Overflow -- the page had said MKS$ has no range error: refuted); CVI / CVS / CVD take the first 2 / 4 / 8 bytes of
 a string at least that long, raw; without Disk BASIC every call whose argument computes is error 5. zerobas agrees on
 every value; differences [D-MKNOPAREN](../../todo/done/D-MKNOPAREN.md) (`S$=MKI$` 24, not 2),
-[D-DISKFNTYPE](../../todo/open/D-DISKFNTYPE.md) (diskless: a wrong-type argument 13, not 5), and D-ZEROLET for CVS.
+[D-DISKFNTYPE](../../todo/done/D-DISKFNTYPE.md) (diskless: a wrong-type argument 13, not 5; fixed since), and D-ZEROLET for CVS.
 **A probe pitfall, caught before any rule ran:** the empty source string's `FOR K=1 TO 0` loop ran its body ONCE (MSX
 BASIC's FOR, noted above), reading a byte that belonged to the next case and shifting every later DATA read; both
 machines shifted alike, so no difference showed it -- only the decoded lengths did (`[0]` with an S$ of 1 byte). The

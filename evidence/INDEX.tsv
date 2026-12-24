@@ -3988,6 +3988,7 @@ evidence/missop_msg_probe.py	1611dd5be4c8				n/a
 evidence/missop_probe.out	4dd24f69e732	evidence/missop_probe.py			inferred	name
 evidence/missop_probe.py	4dd24f69e732				n/a	
 evidence/mk360_dsk.py	106f955106a9				n/a	
+evidence/mkcv_type.out		22 calls of the MKI$ and CVI families, one per line of a typed program with ON ERROR GOTO (the lines below), on four machines			stated	file
 evidence/mkfloat_scout.py	4df7a3480d85				n/a	
 evidence/mkirange_after.out	6de68e42a52e				unknown	
 evidence/mkirange_run.out	6de68e42a52e				unknown	
@@ -4854,7 +4855,7 @@ evidence/tanbig_model.py	b1aa6a99b6ed				n/a
 evidence/tanbig_run.out	06c9da120848	tanbig_probe.py			inferred	cite:docs/TODO-done.md
 evidence/tanbig_signs.out	5d4f0867a454				unknown	
 evidence/tapdiff_break3.out	e3d4a1d9075e				unknown	
-evidence/tapecorpus_20261224.out		probes/tape/tapecorpus_run.py	(zerobas of d27f8d264)		stated	file
+evidence/tapecorpus_20261224.out	8e1e05d107a1	probes/tape/tapecorpus_run.py	(zerobas of d27f8d264)		stated	file
 evidence/tapecorpus_bloadstk.out	24205b17f952				unknown	
 evidence/tapecorpus_clmlst.out	7fa701ffbb3b				unknown	
 evidence/tapecorpus_grpbase.out	646f97dd32a6				unknown	

@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (152)
+## Open (151)
 
 ### TIER 1 (12)
 
@@ -56,7 +56,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **There is no single RAM map, and that makes every RAM question expensive** -> [X-THERE-IS-NO-SINGLE-RAM-MAP](todo/open/X-THERE-IS-NO-SINGLE-RAM-MAP.md) <!-- item:open/X-THERE-IS-NO-SINGLE-RAM-MAP -->
 - [ ] **Tokenised LOAD costs more per byte than the reference, and that is not the interpretation gap** -> [X-TOKENISED-LOAD-IS-5-8-THE](todo/open/X-TOKENISED-LOAD-IS-5-8-THE.md) <!-- item:open/X-TOKENISED-LOAD-IS-5-8-THE -->
 
-### TIER 6 (71)
+### TIER 6 (70)
 
 - [ ] **D-MSX2INITROW — a cartridge's INIT finds the cursor on row 2 on our MSX2 and MSX2+, row 1 on the real ones** -> [D-MSX2INITROW](todo/open/D-MSX2INITROW.md) <!-- item:open/D-MSX2INITROW -->
 - [ ] **D-Z80FLOWADDR — `make z80flow-report` stops: its hand-written addresses are old** -> [D-Z80FLOWADDR](todo/open/D-Z80FLOWADDR.md) <!-- item:open/D-Z80FLOWADDR -->
@@ -75,7 +75,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-REFUSALREGS — Registers and FCB after a refused disk operation: FCB +24, WRRND L / CR, DSKFMT B** -> [D-REFUSALREGS](todo/open/D-REFUSALREGS.md) <!-- item:open/D-REFUSALREGS -->
 - [ ] **D-F37DTERMLINE — BDOS $00 through $F37D: the rest of the calling line still runs** -> [D-F37DTERMLINE](todo/open/D-F37DTERMLINE.md) <!-- item:open/D-F37DTERMLINE -->
 - [ ] **D-INITEDGES — INITXT / INIT32 / DSPFNK / ERAFNK / FNKSB: key line row, margins, R0 bits, odd widths** -> [D-INITEDGES](todo/open/D-INITEDGES.md) <!-- item:open/D-INITEDGES -->
-- [ ] **D-DISKFNTYPE — Without Disk BASIC, MKI$ / CVI and kin give error 13 here and 5 on the VG-8020** -> [D-DISKFNTYPE](todo/open/D-DISKFNTYPE.md) <!-- item:open/D-DISKFNTYPE -->
 - [ ] **D-DPBMOVE — With a foreign claim N > 0 the CF-3300's drive-A DPB sits at $F195 - N; zerobas's stays** -> [D-DPBMOVE](todo/open/D-DPBMOVE.md) <!-- item:open/D-DPBMOVE -->
 - [ ] **D-F371VEC — Vectors $F371 / $F374 read $C9 on zerobas; the CF-3300 holds JP $F327 / JP $F32C** -> [D-F371VEC](todo/open/D-F371VEC.md) <!-- item:open/D-F371VEC -->
 - [ ] **D-NOMEDIAID — A FAT without an MSX media ID: zerobas reads it through the BPB, the CF-3300 does not** -> [D-NOMEDIAID](todo/open/D-NOMEDIAID.md) <!-- item:open/D-NOMEDIAID -->
@@ -190,8 +189,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (296)
+## Done (297)
 
+- [x] **D-DISKFNTYPE — Without Disk BASIC, MKI$ / CVI and kin give error 13 here and 5 on the VG-8020** -> [D-DISKFNTYPE](todo/done/D-DISKFNTYPE.md) <!-- item:done/D-DISKFNTYPE -->
 - [x] **D-DISKCONTRACT — The disk ROM's BIOS-level entries and the BDOS: what is compared, not only called** -> [D-DISKCONTRACT](todo/done/D-DISKCONTRACT.md) <!-- item:done/D-DISKCONTRACT -->
 - [x] **D-CLOADREAD — After CLOAD zerobas calls H.READ; the VG-8020 prints Ok and calls H.MAIN alone** -> [D-CLOADREAD](todo/done/D-CLOADREAD.md) <!-- item:done/D-CLOADREAD -->
 - [x] **D-ABSINTEDGE — `ABS(-32768%)` is a single on the VG-8020 and a double here** -> [D-ABSINTEDGE](todo/done/D-ABSINTEDGE.md) <!-- item:done/D-ABSINTEDGE -->

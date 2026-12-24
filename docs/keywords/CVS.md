@@ -142,7 +142,7 @@ reference's cases: “a short string padded with zero bytes (no error)” is FAL
 
 | rule | cases | reference | zerobas |
 |---|---|---|---|
-| **R-CVS-NODISK** Without Disk BASIC every call of CVS whose argument computes is error 5 (Illegal function call) -- whatever the argument, a number included (5, not 13), and the result assigned to the wrong type too; nothing is assigned and USR is not reached. | 22 | ✓ | ✗ 1: KMC FX 46 |
+| **R-CVS-NODISK** Without Disk BASIC every call of CVS whose argument computes is error 5 (Illegal function call) -- whatever the argument, a number included (5, not 13), and the result assigned to the wrong type too; nothing is assigned and USR is not reached. | 22 | ✓ | ✓ |
 
 #### 4. The result stored
 
@@ -154,7 +154,7 @@ reference's cases: “a short string padded with zero bytes (no error)” is FAL
 
 ## Differences from the reference
 
-- **Without Disk BASIC, `CVS(5)` is error 13 here, 5 on the VG-8020** ([D-DISKFNTYPE](../../todo/open/D-DISKFNTYPE.md); rule R-CVS-NODISK, KMC FX 46): the reference refuses every call with 5 before it looks at the argument's type.
+No rule on this page fails here.
 
 The one rung not yet proven is **RAM usage**: `CVS` uses the same amount of
 free memory on both machines, but the two write different sets of work-area

@@ -84,7 +84,7 @@ str_mkf:
                 jp      nz,ev_f_empty
                 inc     hl
                 push    bc                  ; C (the width) across the argument eval
-                call    eval                ; DE = n if int; FAC/FACTYP otherwise
+                call    eval_any            ; DE = n if int; FAC/FACTYP otherwise
                 pop     bc
                 ld      a,(hl)
                 cp      ')'
@@ -105,6 +105,8 @@ str_mkf:
                 ; call, as the reference does.
                 ; Evidence: docs/archive/disk/disk-basic-hooks.md, "The three exits", "A string result".
                 ld      a,(FACTYP)
+                cp      3
+                jp      z,dsk_badtype       ; a string
                 cp      2
                 jr      nz,mkf_sel
                 ld      (FAC+2),de          ; an integer: DAC+2

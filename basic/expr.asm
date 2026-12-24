@@ -1148,7 +1148,9 @@ ev_ff_cv:
                 pop     bc
                 call    evsp_close
                 inc     ix
-                call    str_only            ; a number is Type mismatch
+                ld      a,(FACTYP)
+                cp      3
+                jr      nz,dsk_badtype      ; a number
                 ; --- CVI/CVS/CVD belong to the DISK ROM ---------------------
                 ; Evidence: docs/disk/disk-code-home.md §3.
                 ; Sited after the operand and the `)` so a malformed call reports
@@ -1187,6 +1189,14 @@ ev_cv_hook:
                 ; HL = the CVI / CVS / CVD hook cell, by width
                 ; z80flow: targets H_CVI H_CVS H_CVD
                 jp      (hl)
+; dsk_badtype -- MKI$ and its kin on a string, CVI and its kin on a number: Type mismatch with a disk ROM,
+; and Illegal function call without one, as any call of them is. (The references leave the type to the disk ROM's
+; handler; zerobas's disk ROM counts on this test.) Evidence: evidence/mkcv_type.out.
+dsk_badtype:
+                ld      a,(H_CVI)
+                cp      $C9                 ; unclaimed: no disk ROM
+                jp      z,ev_f_ifc
+                jp      type_mismatch_set
 ev_cv_none:
                 pop     de                  ; ev_cv_back, which nobody took
                 pop     bc

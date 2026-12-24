@@ -1,0 +1,25 @@
+# command: 22 calls of the MKI$ and CVI families, one per line of a typed program with ON ERROR GOTO (the lines below), on four machines
+# the number is ERR. VG = Philips VG-8020 and zb = zerobas_MSX1_EU, both without a disk drive; CF = National CF-3300 and zbdisk = zerobas_MSX1_EU_DISK
+                               VG     zb |     CF zbdisk
+X$=MKI$("A",1)                  2      2 |      2      2 
+X$=MKI$("A"                     2      2 |      2      2 
+X$=MKD$("A")                    5      5 |     13     13 
+X=CVI(5)                        5      5 |     13     13 
+X=CVI(5,1)                      2      2 |      2      2 
+X=CVI(5                         2      2 |      2      2 
+X=CVI(1/0)                     11     11 |     11     11 
+X$=MKS$(1/0)                   11     11 |     11     11 
+X=MKI$("A")                     5      5 |     13     13 
+X=MKI$(1)                       5      5 |     13     13 
+X$=CVI("AB")                    5      5 |     13     13 
+X$=CVI(5)                       5      5 |     13     13 
+X=CVI("A")                      5      5 |      5      5 
+X=CVD(5)                        5      5 |     13     13 
+X$=MKI$(X$+1)                  13     13 |     13     13 
+X$="Q"+MKI$("A")                5      5 |     13     13 
+X=1+CVS(5)                      5      5 |     13     13 
+X$=MKI$()                       2      2 |      2      2 
+X=CVI()                         2      2 |      2      2 
+X$=MKI$(40000!)                 5      5 |      6      6 
+X=LEN(MKS$("A"))                5      5 |     13     13 
+X$=MKI$("A"+STR$(1/0))         11     11 |     11     11 

@@ -48,7 +48,7 @@ def cv_with(fn, alt):
 
 
 def nodisk_type_first(c):
-    """without Disk BASIC a wrong-type argument is error 13 before the 5 -- zerobas's"""
+    """without Disk BASIC a wrong-type argument is error 13 before the 5"""
     if c.src == "FX" and c.why in ("a string as the argument", "a number as the argument"):
         return c.e1 == 13
     return M.outcome_ok(c)
@@ -64,24 +64,24 @@ def zero_let(c):
 CONTROLS = {
     "MKI$": [("R-MKI-BYTES", "the number rounded half away from zero (not CINT's truncation)",
               with_conv("MKI$", lambda ty, b: C.m_cint(ty, b, how="round"))),
-             ("R-MKI-NODISK", "without Disk BASIC the argument's type checked first (13) -- zerobas's", nodisk_type_first)],
+             ("R-MKI-NODISK", "without Disk BASIC the argument's type checked first (13)", nodisk_type_first)],
     "MKS$": [("R-MKS-BYTES", "a double's digits beyond the 6th dropped (not rounded)",
               with_conv("MKS$", lambda ty, b: C.m_csng(ty, b, how="trunc"))),
-             ("R-MKS-NODISK", "without Disk BASIC the argument's type checked first (13) -- zerobas's", nodisk_type_first)],
+             ("R-MKS-NODISK", "without Disk BASIC the argument's type checked first (13)", nodisk_type_first)],
     "MKD$": [("R-MKD-BYTES", "every number's bytes as a double's -- an integer's two bytes widened, not converted",
               with_conv("MKD$", lambda ty, b: ("num", 8, b + bytes(8 - len(b))))),
-             ("R-MKD-NODISK", "without Disk BASIC the argument's type checked first (13) -- zerobas's", nodisk_type_first)],
+             ("R-MKD-NODISK", "without Disk BASIC the argument's type checked first (13)", nodisk_type_first)],
     "CVI": [("R-CVI-BYTES", "a short string padded with zero bytes (no error)", cv_with("CVI", "pad")),
             ("R-CVI-BYTES", "the last 2 bytes, not the first", cv_with("CVI", "last")),
             ("R-CVI-BYTES", "exactly 2 bytes required", cv_with("CVI", "exact")),
-            ("R-CVI-NODISK", "without Disk BASIC the argument's type checked first (13) -- zerobas's", nodisk_type_first)],
+            ("R-CVI-NODISK", "without Disk BASIC the argument's type checked first (13)", nodisk_type_first)],
     "CVS": [("R-CVS-BYTES", "a short string padded with zero bytes (no error)", cv_with("CVS", "pad")),
             ("R-CVS-BYTES", "an exponent-0 single made a clean zero", cv_with("CVS", "canon")),
             ("R-CVS-BYTES", "exactly 4 bytes required", cv_with("CVS", "exact")),
             ("R-CVS-ASSIGN", "an exponent-0 single stored in R as 8 zero bytes -- D-ZEROLET", zero_let)],
     "CVD": [("R-CVD-BYTES", "a short string padded with zero bytes (no error)", cv_with("CVD", "pad")),
             ("R-CVD-BYTES", "exactly 8 bytes required", cv_with("CVD", "exact")),
-            ("R-CVD-NODISK", "without Disk BASIC the argument's type checked first (13) -- zerobas's", nodisk_type_first)],
+            ("R-CVD-NODISK", "without Disk BASIC the argument's type checked first (13)", nodisk_type_first)],
 }
 
 

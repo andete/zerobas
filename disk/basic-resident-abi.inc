@@ -81,7 +81,7 @@ SUBROM_IDX_FORMAT equ 0000AH   ; format_tenant (sub/format.asm): CALL FORMAT's s
 fname_expr equ 06D16H
 pdfcb_resume equ 06D0FH
 parse_disk_fcb equ 0668FH
-eval equ 049BCH
+eval equ 049C1H
 fch_check equ 06F69H
 fch_mode_class equ 06C1FH
 tgt_store_desc equ 05B5EH
@@ -91,7 +91,7 @@ tgt_parse equ 0468CH
 tgt_desc equ 0477CH
 skip_eq equ 0425DH
 req_operand equ 0413BH
-str_eval equ 049E6H
+str_eval equ 049EBH
 type_mismatch_error equ 0428FH
 stmt_error equ 04284H
 disk_error equ 0743FH
