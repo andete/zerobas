@@ -80,58 +80,43 @@ cpu_init:
                 out     (SYSFLAGS),a
                 ld      a,(EXPTBL)
                 ld      (MAINSLOT),a
-                ; and on into the copy
+                                        ; and on into dram_copy
 
-;--------------------------------
-; In DRAM mode the hardware shows the last 64 KB of RAM in the place of the main
-; ROM (its last four 16 KB segments: the first two) and of slot 3-1's pages 0
-; and 1 (the other two): the sub-ROM and what is behind it. So the ROMs are
-; copied there, before anything can pick that mode. RAM is in slot 3-0.
-; Interrupts are off.
+; In DRAM mode the last 64 KB of RAM takes the place of the main ROM and of
+; slot 3-1's pages 0 and 1 (the sub-ROM and what follows it), so they are
+; copied there. The copying runs in RAM, as it switches page 0 away.
 dram_copy:
                 ld      hl,dram_copy_ram
-                ld      de,DRAM_COPY_AT
+                ld      de,BUF
                 ld      bc,dram_copy_end - dram_copy_ram
                 ldir
-                jp      DRAM_COPY_AT
-DRAM_COPY_AT:   equ     $F55E           ; BUF: the rest of page 3 keeps what it holds over a reset
-
-; Runs in RAM; only relative jumps.
+                jp      BUF
 dram_copy_ram:
-                ld      a,(SSL_REGS)
-                cpl
-                push    af
-                in      a,(PSL_STAT)
-                push    af
-                ld      a,$05           ; slot 3: 3-1 in pages 0 and 1, 3-0 behind it
+                ld      a,$05           ; slot 3: 3-1 in pages 0 and 1
                 ld      (SSL_REGS),a
-                ld      a,$F0           ; first slot 0 in pages 0 and 1
-                out     (PSL_STAT),a
                 ld      a,$FC           ; the fourth segment from the end
-                ld      hl,0
+                ld      h,b
+                ld      l,b
 dram_copy_lp:
-                out     (MAP_REG3),a       ; page 2
+                out     (MAP_REG3),a
+                cp      $FE
+                jr      c,dram_copy_main
+                ld      c,a
+                ld      a,$FF           ; slot 3 in all pages
+                out     (PSL_STAT),a
+                ld      a,c
+dram_copy_main:
                 ld      de,$8000
                 ld      bc,$4000
                 ldir
+                res     7,h             ; after page 1, page 0 again
                 inc     a
-                bit     7,h
-                jr      z,dram_copy_lp
-                or      a
-                jr      z,dram_copy_done
-                ld      l,a
-                ld      a,$FF           ; then slot 3
-                out     (PSL_STAT),a
-                ld      a,l
-                ld      hl,0
-                jr      dram_copy_lp
-dram_copy_done:
-                inc     a               ; page 2 has segment 1 again
+                jr      nz,dram_copy_lp
+                ld      (SSL_REGS),a    ; back to how chkram left them
+                inc     a
                 out     (MAP_REG3),a
-                pop     af
+                ld      a,$F0
                 out     (PSL_STAT),a
-                pop     af
-                ld      (SSL_REGS),a
                 ret
 dram_copy_end:
 
@@ -290,7 +275,6 @@ PCM_DATA:       equ     $A4
 PCM_CTRL:       equ     $A5
 PCM_PLAYS:      equ     $03
 PCM_RECORDS:    equ     $0C
-SYSTIMER:       equ     $E6             ; counts up every 3.911 us
 PCM_PERIOD:     equ     $1049           ; one display line, 228/14 of those, times 256
 
 ; In both calls IXH is A at entry, IXL is F at entry, HL the address (with E

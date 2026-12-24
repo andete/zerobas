@@ -1,4 +1,4 @@
-; C-BIOS MSX-MUSIC ROM for the MSX turbo R: its R800 needs other waits for the FM chip
+; C-BIOS MSX-MUSIC ROM for MSX turbo R machines
 ;
 ; Copyright (c) 2026 Joost Yervante Damad.  All rights reserved.
 ;
@@ -23,8 +23,10 @@
 ; THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ;
 
-MUSIC_MSXTR:    equ     1
+                include "hardware.asm"
 
-                include "music.asm"
+TURBO_R:        equ     YES
+
+                include "fmbios.asm"
 
 ; vim:ts=8:expandtab:filetype=z8a:syntax=z8a:

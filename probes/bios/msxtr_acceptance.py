@@ -181,7 +181,7 @@ after time 22 { puts $::o "[get_active_cpu] [debug read {S1990 regs} 6] [debug r
 '''
 
 
-def boot(disk):
+def boot(disk, ext=None):
     td = tempfile.mkdtemp(prefix="msxtr_")
     try:
         out, tcl = os.path.join(td, "out"), os.path.join(td, "s.tcl")
@@ -191,6 +191,8 @@ def boot(disk):
         cmd = [omsx_preflight.find_omsx(), "-machine", MACHINE]
         if disk:
             cmd += ["-diska", shutil.copy(DISK, td)]
+        if ext:
+            cmd += ["-ext", ext]
         cmd += ["-command", "set renderer none; set sound_driver null", "-script", tcl]
         env = dict(os.environ, OPENMSX_HOME=os.path.join(td, "home"), OPENMSX_USER_DATA=str(openmsx_paths.find_user_share()))
         subprocess.run(omsx_preflight.guarded(cmd), env=env, capture_output=True, text=True, timeout=300)
@@ -264,7 +266,7 @@ def check():
     # recording writes one file: one run at a time
     workers = 1 if os.environ.get("ZEROBAS_RECORDED") == "record" else 4
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
-        boots = [pool.submit(boot, d) for d in (False, True)]
+        boots = [pool.submit(boot, *a) for a in ((False,), (True,), (False, "ram64k"), (False, "ram512k"))]
         for probe, (caps, text) in zip(PROBES, pool.map(captures, PROBES)):
             if caps is None:
                 print(f"NO READING {probe}\n" + "\n".join("    | " + ln[:200] for ln in text.splitlines()[-6:]))
@@ -278,6 +280,8 @@ def check():
             worst = max(worst, 1 if bad else 0)
         for name, job, cpu, state, want in (
                 ("start-up without a disk", boots[0], "r800 0 128 ", "R800 in DRAM mode, $FCB1 $80", "No cartridge found"),
+                ("start-up with 64 KB of RAM in a cartridge", boots[2], "r800 0 128 ", "R800 in DRAM mode, $FCB1 $80", "No cartridge found"),
+                ("start-up with a 512 KB memory mapper in a cartridge", boots[3], "r800 0 128 ", "the same", "No cartridge found"),
                 ("zerobas-dos from a disk", boots[1], "z80 96 2 ", "Z80, $FCB1 $02", "A>")):
             got = job.result()
             ok = got.startswith(cpu) and want in got

@@ -58,10 +58,7 @@ dl_cmd:
                 ; docs/spec-basic-direct-ctrl.md §3: the typed line runs as a line of its own
                 ; through the run loop, so GOTO, RETURN and NEXT work from it.
                 ld      (SAVSTK),sp
-                call    dl_direct
-                ld      hl,LINEBUF
-                ld      de,TOKBUF
-                call    tokenise
+                call    dl_crunch
                 call    dl_refused          ; an error here ends the line before it starts
                 ld      hl,TOKBUF
                 jp      rp_exec             ; unwinds to the REPL at end of line
@@ -119,6 +116,12 @@ dl_quiet:
                 ld      hl,PRMWANT
                 res     1,(hl)
                 ret
+; dl_crunch -- the line in LINEBUF becomes the direct one, crunched in TOKBUF.
+dl_crunch:
+                call    dl_direct
+                ld      hl,LINEBUF
+                ld      de,TOKBUF
+                jp      tokenise
 ; dl_direct -- what runs or fails from here is a typed line: no line number, ERL 65535.
 dl_direct:
                 ld      hl,dir_line         ; CURLINE = dir_line is what makes it one

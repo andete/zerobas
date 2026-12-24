@@ -7,7 +7,7 @@
     <manufacturer>C-BIOS</manufacturer>
     <code>MSX-MUSIC</code>
     <release_year>2026</release_year>
-    <description>An FM music cartridge (MSX-MUSIC, YM2413) with C-BIOS's FM BIOS, for machines without MSX-MUSIC; no BASIC statements.</description>
+    <description>An FM music cartridge with C-BIOS's FM BIOS, for machines without MSX-MUSIC.</description>
     <type>sound expansion</type>
   </info>
 
@@ -18,8 +18,8 @@
           <mem base="0x4000" size="0x4000"/>
           <io base="0x7C" num="2" type="O"/>
           <rom>
-            <!--sha1:cbios_music_cart.rom-->
-            <filename>cbios_music_cart.rom</filename>
+            <!--sha1:cbios_music.rom-->
+            <filename>cbios_music.rom</filename>
           </rom>
           <sound>
             <volume>13000</volume>

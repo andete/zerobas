@@ -23,6 +23,7 @@ SPECS = {
     "get": (R, "GET#1X", "?LOC(1);LOF(1)"), "putnum": (R, "PUT#1,3X", "?LOC(1);LOF(1)"),
     "fieldend": (R, "FIELD#1:A=1", "?A;LEN(A$)"), "fieldjunk": ('OPEN"N"FOROUTPUTAS#1', "FIELD#1X", "?LOC(1)"),
     "merge": (F, 'MERGE"N"X', "FILES"), "mergemiss": (F, 'MERGE"Z"X', "FILES"),
+    "mergebad": ('OPEN"N"FOROUTPUTAS#1:PRINT#1,"HI:PRINT8":CLOSE', 'MERGE"N":PRINT7', "FILES"),
     "loadbad": (F, 'LOAD"N"', "FILES"), "runbad": (F, 'RUN"N"', "FILES"),
     "lineinput": (F + ':OPEN"N"FORINPUTAS#1', "LINEINPUT#1,A$,B$", "?A$"),
 }
@@ -30,7 +31,7 @@ SPECS = {
 
 def lines(spec):
     return [f"10 {spec[0]}", "15 REM" if spec[1] in ('LOAD"N"', 'RUN"N"') else "15 ON ERROR GOTO 90",
-            f"20 {spec[1]}", f"30 {spec[2]}:END", "90 PRINT ERR;ERL:RESUME 30", "RUN"]
+            f"20 {spec[1]}", f"30 {spec[2]}:END", "90 PRINT ERR;ERL:" + ("RESUME NEXT" if spec[1].startswith('MERGE"N":') else "RESUME 30"), "RUN"]
 
 
 def rows(scr):

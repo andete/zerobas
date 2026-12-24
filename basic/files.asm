@@ -1566,6 +1566,9 @@ mrg_storeline:
 msl_ok:
                 or      a                   ; CF clear = ok
                 ret
-msl_err:
+msl_err:                                    ; a line without a number: the error is that line's, as if it had
+                call    dl_crunch           ; been typed, so RESUME NEXT goes on inside it (CF-3300)
+                ld      hl,TOKBUF-1
+                ld      (SAVTXT),hl
                 scf                         ; CF set = direct/garbage line
                 ret

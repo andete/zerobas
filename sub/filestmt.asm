@@ -500,8 +500,6 @@ fm_ends:
 fm_fin:                                     ; the tape arm joins here
                 pop     hl
                 jp      nc,fs_end_line      ; back to command level (a continuation)
-                ld      a,1
-                ld      (DIRECTF),a         ; reported as in direct mode: no line number
                 ld      a,57                ; Direct statement in file
                 jp      fs_raise
 fm_badmode:

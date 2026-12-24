@@ -345,14 +345,12 @@ disk_prog_load:
                 jp      raise_error
 
 ; dpl_direct -- an ASCII program with a line that has no line number. Both references
-; print `Direct statement in file` (57), with no line and no handler run, for LOAD and
-; MERGE from tape and disk, and for a BSAVE binary LOADed as a program. The verb has
+; print `Direct statement in file` (57) with no line, for LOAD and MERGE from tape and
+; disk, and for a BSAVE binary LOADed as a program. (A MERGE's `ON ERROR GOTO` gets it, ERL 65535.) The verb has
 ; already left the run when its reader fails, so a plain raise is direct-mode and
 ; untrapped.
 ; Evidence: evidence/casdirect_diag.out, evidence/casdirect_knives_run1.out.
 dpl_direct:
-                ld      a,1
-                ld      (DIRECTF),a         ; reported as in direct mode: no line number
                 ld      a,57                ; Direct statement in file
                 jp      raise_error
 ; dpl_dio -- a tape BIOS failure (TAPION / TAPIN / the header search returning CF: I/O
