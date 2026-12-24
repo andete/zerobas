@@ -104,6 +104,7 @@ halt_lp:
 
 ; rdall -- (HL..HL+B-1) := RDPSG 0..B-1
 rdall:
+                halt                    ; the keyboard scan at an interrupt selects a PSG register itself
                 ld      c, 0
 rd_lp:
                 push    bc

@@ -3866,8 +3866,8 @@ evidence/leftkeep_probe.py	c13f3f099934				n/a
 evidence/lefttm_knives.py	6bcd940f5d38				n/a	
 evidence/letnew_probe.py	3f3ff9565ee1				n/a	
 evidence/letnew_run.out	3f3ff9565ee1	evidence/letnew_probe.py			inferred	cite:basic/interp.asm
-evidence/linecells_probe.out		evidence/linecells_probe.py			stated	file
-evidence/linecells_probe.py					n/a	
+evidence/linecells_probe.out	9f39cdefcbc2	evidence/linecells_probe.py			stated	file
+evidence/linecells_probe.py	9f39cdefcbc2				n/a	
 evidence/lineptr2_probe.out	2d8ff6cd421f	evidence/lineptr2_probe.py		Philips_VG_8020	stated	file
 evidence/lineptr2_probe.py	2d8ff6cd421f				n/a	
 evidence/lineptr3_ours.out	37e39237d146	evidence/lineptr3_probe.py	zerobas_MSX1_EU_DISK	zerobas_MSX1_EU_DISK	stated	file
@@ -4164,7 +4164,7 @@ evidence/outdlp_fail_run5.out	530f3d458908				unknown
 evidence/outdlp_fail_run6.out	530f3d458908				unknown	
 evidence/outdlp_probe.py	df76ec94d5bf				n/a	
 evidence/outdlp_run.out	df76ec94d5bf	outdlp_probe.py			inferred	cite:todo/done/D-DSKIOCYL.md
-evidence/owncells.md					n/a	
+evidence/owncells.md	9f39cdefcbc2				n/a	
 evidence/p0cb_knife_p1.out	43621e4cd4cd				unknown	
 evidence/p0cb_knife_p2.out	43621e4cd4cd				unknown	
 evidence/p0cb_run.out	43621e4cd4cd				unknown	
