@@ -19,12 +19,12 @@ hk_kill:
                 ; MS-BASIC's statement hook on any BASIC: HL = the text past KILL. fb_fname parses the
                 ; name (may raise 13 / 56 / 62); hkn_done ends the statement.
                 call    fb_fname            ; DISK_FCB_NAME; HL = the text past the name
+                call    hkd_end             ; anything more: nothing is deleted
                 push    hl                  ; hkn_done's slot: the cursor
                 ; The delete is the kernel's FDEL, as the CF-3300's KILL (evidence/AE_basdup.out). The mount
                 ; first keeps a disk-offline KILL answering `Disk offline`: FDEL answers a failed mount as no match.
                 call    fat_mount
-                ld      a,2                 ; mount / DSKIO error -> disk_error
-                jr      c,hkk_done
+                jr      c,hkn_io            ; mount / DSKIO error -> disk_error
                 ; An open file is refused before anything is deleted: 64 `File still open`, for a file open for
 ; output or input, live or saved channel, and through a wildcard (CF-3300). Returned as DISKOP_ERR + status 2.
                 call    hkk_open_check      ; CF=1: an open file matches the pattern
@@ -32,12 +32,7 @@ hk_kill:
                 ld      de,DISK_FCB_NAME-1  ; the drive byte, then the name: all FDEL reads
                 call    fdel_body           ; every match: A = 0 deleted, $FF none, 2 an I/O error
                 inc     a                   ; -> 1 / 0 / 3
-                cp      3
-                jr      nz,hkk_done
-                dec     a                   ; the I/O error: 2
-hkk_done:
-                ; The disposition goes to hkn_done in A and is decoded there; no RAM cell holds it.
-                jp      hkn_done            ; 0 none matched / 1 deleted / 2 mount error or open file
+                jr      hkn_fcb
 
 ; --- hk_name: NAME's body, run in the disk ROM (MSX2 TH hook; disk/docs/hooks/H.NAME.md) ---
 ;
@@ -45,7 +40,7 @@ hkk_done:
 ;   out  A = the disposition, decoded by hkn_done; CF = 1 (claimed)
 ;
 ; NAME's outcomes are KILL's three (0 not found, 1 done, 2 mount / I-O), decoded by hkn_done;
-; the missing-`AS` syntax error is a fourth, status 4.
+; the missing `AS` is Syntax error.
 ;
 ; `AS` is read straight from the program text (RAM, always mapped), so no call-back.
 hk_name:
@@ -105,19 +100,18 @@ hkn_same:
                 add     hl,sp
                 ld      sp,hl               ; the FCB let go
                 push    de                  ; hkn_done's slot
-                ld      a,b
-                or      a
-                ld      a,1
-                jr      z,hkn_done          ; renamed
-                ld      a,b
-                cp      2
-                jr      z,hkn_done          ; I/O: the pending disk code
+                inc     b
+                ld      a,b                 ; 1 renamed, 3 an I/O error, 0 $FF
+                jr      nz,hkn_fcb
                 ; A new name that already exists is 65 `File already exists` (CF-3300).
                 ; Evidence: evidence/t6enum_b8_zb.out.
                 inc     c
                 jr      nz,hkn_exists
-                xor     a                   ; none renamed (a hidden file FREN skips): File not found
-                jr      hkn_done
+                                            ; A = 0: none renamed (a hidden file FREN skips): File not found
+hkn_fcb:                                    ; A = FDEL's / FREN's answer + 1
+                cp      3
+                jr      nz,hkn_done
+                jr      hkn_io
 hkn_open:                                   ; shared by KILL's and COPY's open arms
                 ld      a,64                ; `File still open`
                 db      $01                 ; ld bc,nn: skips the next load (BC is dead to hk_err_exit)
@@ -134,17 +128,15 @@ hkn_noas:
                 ld      hl,DISK_FCB_NAME
                 call    hk_srcfind
                 jr      c,hkn_done          ; A = 2 (I/O) or 0 (missing -> 53)
-hkn_syn:
-                ld      a,4                 ; no `AS` -> Syntax error
+                jp      hkd_syn             ; no `AS` -> Syntax error
 hkn_done:
                 ; The end of KILL, NAME and COPY. A = 1 done: the next statement (fb_stmt_end);
                 ; 0 -> 53 File not found; 2 -> the code pending in DISKOP_ERR; 3 -> 5 Illegal
-                ; function call; 4 -> 2 Syntax error, raised through ERROR. The text cursor is
-                ; the slot on the stack.
+                ; function call, raised through ERROR. The text cursor is the slot on the stack.
                 pop     hl
                 dec     a
                 jp      z, fb_stmt_end      ; 1
-                ld      b, a                ; 0 / 2 / 3 / 4 -> -1 / 1 / 2 / 3
+                ld      b, a                ; 0 / 2 / 3 -> -1 / 1 / 2
                 ld      a, 53
                 inc     b
                 jr      z, hnd_raise        ; 0: File not found
@@ -152,10 +144,7 @@ hkn_done:
                 dec     b
                 dec     b
                 jr      z, hnd_raise        ; 2: the pending disk code
-                ld      a, 5
-                dec     b
-                jr      z, hnd_raise        ; 3: Illegal function call
-                ld      a, 2                ; 4: Syntax error
+                ld      a, 5                ; 3: Illegal function call
 hnd_raise:
 ; hk_err_exit: an error from a hook handler under any BASIC, A = the code: E := it, then CALBAS into
 ; ERROR ($406F, MS-BASIC's published entry), measured. ERROR resets the stack, so the frames above are let go.
@@ -170,7 +159,7 @@ hk_err_exit:
 ;   in   FN_RESUME = the statement cursor, just past the COPY token
 ;   out  A = the disposition, decoded by hkn_done; CF = 1 (claimed)
 ;
-; Dispositions are KILL's 0/1/2 plus 3 = ERR 5 and 4 = ERR 2. A missing `TO` folds into 3: the CF-3300
+; Dispositions are KILL's 0/1/2 plus 3 = ERR 5. A missing `TO` folds into 3: the CF-3300
 ; parses the one-argument form and refuses it with ERR 5, not ERR 2 (evidence/AE_copynoto.out).
 ;
 ; The one 8.3 buffer is reused, so the source is stashed first: DISK_FCB_NAME moves into
@@ -198,6 +187,9 @@ hkc_to:
                 ld      de,COPY_SRC
                 call    hoc_name            ; the source
                 jr      c,hkn_open
+                pop     hl
+                push    hl
+                call    hkd_end             ; anything more: nothing is copied
                 call    hkc_body            ; A = 0/1/2/3
                 jr      hkc_done
 hkc_noto:
@@ -205,18 +197,14 @@ hkc_noto:
                 ; with 5, but only if the source exists: a missing one is 53. Anything else after the source is
                 ; Syntax error, the source not looked up (the CF-3300 and the NMS 1200,
                 ; evidence/AE_copynoto.out).
-                cp      ':'
-                jr      z,hkc_end
-                or      a
-                jr      nz,hkn_syn
-hkc_end:
+                call    hkd_end
                 ld      hl,COPY_SRC
                 call    hk_srcfind          ; shared with NAME's no-AS
                 jr      c,hkc_done          ; A = 2 (I/O) or 0 (missing -> 53)
 hkc_ref:
                 ld      a,3                 ; refused -> ERR 5
 hkc_done:
-                ; hkc_body returns its disposition in A rather than storing it (see hkk_done).
+                ; hkc_body returns its disposition in A rather than storing it (see hkn_done).
                 jr      hkn_done            ; 0 / 1 / 2 / 3
 
 

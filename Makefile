@@ -2621,6 +2621,11 @@ prstrfn-acceptance: machines
 keyrepaint-acceptance: machines
 	python3 -u probes/basic/basic_probe_keyrepaint.py
 
+# --- diskorder-acceptance: what a disk statement has done when it stops with an error
+# `KILL "N"X` deletes nothing, `COPY "N" TO "M"X` copies nothing, `PUT #1X` writes nothing.
+diskorder-acceptance: machines $(DISK_EMPTY_DSK)
+	python3 probes/disk/disk_probe_order.py
+
 # --- filesbare-acceptance: FILES with a blank or drive-only pattern (D-FILESBARE)
 # `FILES " "` / `"A:"` / `"a:"` / `"A: "` list the disk on the CF-3300; `""` is
 # 56 and `"Q:"` 62 there too.

@@ -917,7 +917,10 @@ inp_tail:                                   ; the numeric item rejoins here
                 ; to carry: the channel was selected before this routine was entered and each pass
                 ; reads the next field. SP is at statement level here, the same depth inp_readvar
                 ; was first entered at, so every callee's abort contract holds on later passes.
-                call    skip_comma
+                ; LINE INPUT # has one target.
+                ld      a,(FCH_RDMODE)
+                or      a
+                call    z,skip_comma
                 jr      z,inp_readvar       ; another target -> round again
                 jp      exec_stmt
 

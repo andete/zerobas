@@ -1083,21 +1083,22 @@ ms_dget:
                 ld      h,(ix-3)            ; slot 1: the text
                 call    skip_sp
                 cp      ','
-                ld      a,0
-                jr      nz,mdg_nonum        ; A = 0: no record number
+                jr      z,mdg_num
+                call    hkd_end             ; anything more: nothing is read or written; Z
+                jr      mdg_nonum
+mdg_num:
                 inc     hl
                 call    hkd_frm             ; FRMEVL
                 push    hl
                 call    rnd_parse           ; GP_RECNO
                 pop     hl
-                ld      a,1
+                or      h                   ; NZ: the text is not in page 0
 mdg_nonum:
                 ex      (sp),hl             ; [the text]; HL = the block
-                push    af                  ; [A = a record number given]
+                push    af                  ; [NZ = a record number given]
                 call    ms_rlen             ; GP_RECLEN := the file's LEN
                 call    ms_row              ; IX = the row
                 pop     af
-                or      a
                 jr      nz,mdg_have
                 push    ix                  ; the next record: LOC + 1, the row's +33..36
                 pop     hl

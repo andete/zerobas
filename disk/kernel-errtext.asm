@@ -219,6 +219,19 @@ hkd_drv:
                 ld      a, e
                 ld      (DK_FCB_DRV), a
                 ret
+; hkd_byt -- BASIC's GETBYT: A = E = the number at HL.
+hkd_byt:
+                ld      ix,$521C
+                jp      hkd_calbas
+; hkd_end -- the statement has to end at HL (blanks skipped), else Syntax error: KILL, COPY, GET and PUT look before
+; they do anything, as on the CF-3300 (evidence/before_error_disk.out). out A = 0 or `:`, Z.
+hkd_end:
+                call    skip_sp
+                or      a
+                ret     z
+                cp      ':'
+                ret     z
+                jr      hkd_syn
 hkd_chk:                                    ; after the sector I/O: CF = failed
                 ld      a, (DISKOP_ERR)     ; the mapped code (70 offline, 69 I/O, ...)
                 ret     nc

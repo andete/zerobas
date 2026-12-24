@@ -2265,6 +2265,8 @@ evidence/bdosx9_run6.out	4650c0a78a8b				unknown
 evidence/bdosx9_stock.out	754e100d22e4				unknown	
 evidence/beepobs_probe.py	15cf599d4c05				n/a	
 evidence/before_error.out	18628eadeec3	per row a typed program 10 ONERRORGOTO90 / 15 <setup> / 20 <statement> / 22 ?"<"; / 25 <print> / 30 ?">":END / 90 ?ERR;ERL;:RESUMENEXT, RUN; the screen on Philips VG-8020 || zerobas_MSX1_EU			stated	file
+evidence/before_error_disk.out		evidence/before_error_files.py	National_CF-3300 zerobas_MSX1_EU_DISK evidence/before_error_disk.rows		stated	file
+evidence/before_error_disk.rows		evidence/before_error_files.py	National_CF-3300 zerobas_MSX1_EU_DISK evidence/before_error_disk.rows		stated	file
 evidence/before_error_files.out	ee3bc3038372	evidence/before_error_files.py	Philips_VG_8020 zerobas_MSX1_EU		stated	file
 evidence/before_error_files.py	ee3bc3038372				n/a	
 evidence/before_error_files.rows	ee3bc3038372	evidence/before_error_files.py	Philips_VG_8020 zerobas_MSX1_EU   (its input, one row a line)		stated	file
@@ -4224,8 +4226,8 @@ evidence/pasmosay_falsify.py	789fd5ba98cd				n/a
 evidence/patchfresh_falsify.py	11a1722fb256				n/a	
 evidence/pauselen_probe.py	efe6074eabbd				n/a	
 evidence/pauselen_run.out	efe6074eabbd				unknown	
-evidence/pcmrec_rate.out		evidence/pcmrec_rate.py			stated	file
-evidence/pcmrec_rate.py					n/a	
+evidence/pcmrec_rate.out	ac5b156fc4eb	evidence/pcmrec_rate.py			stated	file
+evidence/pcmrec_rate.py	ac5b156fc4eb				n/a	
 evidence/pctloop_prof.out	5d295b775647				unknown	
 evidence/peephole_apply.py	501bc2673c60				n/a	
 evidence/peephole_catalog.py	501bc2673c60				n/a	

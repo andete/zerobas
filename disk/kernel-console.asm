@@ -98,8 +98,8 @@ ms_fiel:
                 jr      nz,mfl_n
                 inc     hl
 mfl_n:
-                ld      ix,$521C            ; GETBYT: A = E = the file number
-                call    CALBAS
+                call    hkd_byt             ; A = E = the file number
+                jr      z,mfl_syn           ; nothing follows: 2, before the file is looked at
                 push    hl
                 call    ms_blk              ; HL = the block; raises 52 / 59
                 ld      a,(hl)
@@ -123,8 +123,7 @@ mfl_item:
                 cp      ','
                 jr      nz,fb_stmt_end      ; the end of the list
                 inc     hl
-                ld      ix,$521C            ; GETBYT: E = the width
-                call    CALBAS
+                call    hkd_byt             ; E = the width
                 push    de
                 call    skip_as
                 jr      nz,mfl_syn

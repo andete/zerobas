@@ -26,7 +26,10 @@ The handler reads `,n` from the text itself.
 
 ## Errors
 
-None measured.
+| Situation | Error |
+|---|---|
+| something other than `,` after the channel | 2 Syntax error; nothing is read or written |
+| record 0 | 5 Illegal function call |
 
 ## Our implementation
 

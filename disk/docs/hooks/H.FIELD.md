@@ -24,6 +24,7 @@ Divides a random file's record buffer into string variables.
 | a width below 0 or above 255 | 5 Illegal function call |
 | a string as the width, a number after AS | 13 Type mismatch |
 | no AS part | 2 Syntax error |
+| nothing after the channel (`FIELD #1`) | 2 Syntax error, before the channel is looked at |
 
 ## Our implementation
 

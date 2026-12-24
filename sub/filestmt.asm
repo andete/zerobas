@@ -476,6 +476,12 @@ fs_merge:
                 jr      z,fm_cas            ; -> tape merge; `d:` without a disk is 56
                 ld      ix,p0_pdfcb_resume
                 call    p0cb                ; DISK_FCB_NAME; HL resumes in the text
+                call    skip_spaces
+                or      a
+                jr      z,fm_ends
+                cp      COLON
+                jp      nz,fs_syntax        ; anything more: the file is not opened
+fm_ends:
                 push    hl                  ; guard the cursor across the merge
                 ld      hl,DISK_FCB_NAME    ; a wildcard name is 56 on the CF-3300,
                 ld      bc,11               ; as for OPEN and LOAD
@@ -494,6 +500,8 @@ fs_merge:
 fm_fin:                                     ; the tape arm joins here
                 pop     hl
                 jp      nc,fs_end_line      ; back to command level (a continuation)
+                ld      a,1
+                ld      (DIRECTF),a         ; reported as in direct mode: no line number
                 ld      a,57                ; Direct statement in file
                 jp      fs_raise
 fm_badmode:

@@ -22,6 +22,7 @@ The name may contain `?` and `*`; every match is deleted. The disk ends byte for
 | a drive past B: | 62 Bad drive name |
 | a number instead of a name | 13 Type mismatch |
 | no name at all | 24 Missing operand |
+| anything after the name | 2 Syntax error; nothing is deleted |
 | no disk in the drive | 70 Disk offline |
 | the disk write-protected | 68 Disk write protected |
 

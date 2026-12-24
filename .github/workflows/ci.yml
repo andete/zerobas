@@ -215,7 +215,7 @@ jobs:
           fdcmasked-acceptance diskfre-acceptance subsig-acceptance bootkeys-acceptance litref-acceptance \
           asavechan-acceptance deepexpr-acceptance bsavevar-acceptance fcbhdr-acceptance inpredo-acceptance \
           closefail-acceptance namecase-acceptance nameord-acceptance readerl-acceptance readref-acceptance jumpaddr-acceptance trapstmt-acceptance \
-          casdirect-acceptance posdummy-acceptance recauto-acceptance usrdef-acceptance filesbare-acceptance \
+          casdirect-acceptance posdummy-acceptance recauto-acceptance usrdef-acceptance filesbare-acceptance diskorder-acceptance \
           tanbig-acceptance clearclose-acceptance ifsem-acceptance catterm-acceptance key-trap-acceptance \
           strig-trap-acceptance bootkey-acceptance pustardol-acceptance concat3-acceptance argspace-acceptance \
           casquote-acceptance catcopy-acceptance cloadverr-acceptance ctrlkeys-acceptance expwrap-acceptance \
