@@ -3,7 +3,7 @@
 
 ; graphics.asm — the graphics engine, a page-0 sub-ROM tenant
 ; (SUBROM_IDX_GRAPHICS). graphics_tenant dispatches on GFX_OP: 0 the
-; VDP-latch self-test (graphics_selftest), 1 PSET/PRESET (gfx_plot), 2 POINT,
+; VDP-latch self-test (graphics_selftest), 1 PSET/PRESET (gfx_plot),
 ; 3 LINE and the ,B / ,BF boxes (gfx_line_op), 4 CIRCLE with ellipses, arcs and
 ; spokes (gfx_circle_op), 5 PAINT (gfx_paint_op), 6 DRAW (gfx_draw_op, the
 ; macro-language interpreter), 7-12 the sprite pattern and attribute work
@@ -64,8 +64,7 @@ graphics_tenant:
 gt_nostamp:
                 dec     a
                 jp      z,gfx_plot          ; GFX_OP == 1
-                dec     a
-                jp      z,gfx_point         ; GFX_OP == 2
+                dec     a                   ; 2 is free
                 dec     a
                 jp      z,gfx_line_op       ; GFX_OP == 3 (LINE / box)
                 dec     a
@@ -415,32 +414,6 @@ gp_g2:
     ENDIF
                 ret
 
-gfx_point:                                  ; E = x, D = y (gfx_is_mc keeps them)
-                ; POINT has no mode gate (the plotting ops do), so SCREEN 3 needs
-                ; its own address model here: the SCREEN 2 model against MC VRAM
-                ; would return a wrong colour with no error (measured: 1 here, 4 on both
-                ; references; docs/screen3-scout-2026-08-22.md §5).
-                call    gfx_is_mc
-                jr      nz,gpt_g2
-                call    gfx_point_mc
-                ld      (GFX_RES),a
-                ret
-gpt_g2:
-                call    gfx_calc_addr       ; HL = pattern addr, C = mask
-                call    gfx_rd_raw          ; A = pattern byte (HL/BC/DE preserved -> C=mask)
-                ld      d,a                 ; D = pattern byte
-                ld      e,c                 ; E = mask
-                ld      a,h                 ; colour addr = pattern addr + $2000
-                add     a,$20               ; pattern high <= $17, so +$20 never carries out
-                ld      h,a
-                call    gfx_rd_raw          ; A = colour byte (D/E preserved)
-                ld      c,a                 ; C = colour byte
-                ld      a,d                 ; A = pattern byte
-                ld      b,e                 ; B = mask
-                call    gfx_point_extract   ; A = pixel colour nibble
-                ld      (GFX_RES),a
-                ret
-
 ; ===========================================================================
 ; gfx_color_rmw — the SCREEN 2 colour-clash decision (pure leaf).
 ;   in:  A = plot colour c (0..15), B = current colour byte `cur`,
@@ -535,11 +508,7 @@ gpe_bg:
 ; points to the screen (gfx_clamp_coords), so a coordinate is one byte.
 ; ===========================================================================
 gfx_line_op:
-                ; --- work area: GXPOS/GYPOS + GRPACX/GRPACY = p2, the segment's
-                ; endpoint. Order matters for the CIRCLE spokes, which call this
-                ; op internally: gco_done draws the spokes first and writes the
-                ; circle's own work-area values after, so a spoke's endpoint never
-                ; survives as the last-referenced point.
+                ; --- work area: GXPOS/GYPOS + GRPACX/GRPACY = p2, the segment's endpoint.
                 ld      hl,(GFX_X2)
                 ld      (GXPOS),hl
                 ld      (GRPACX),hl
@@ -572,6 +541,11 @@ glo_done:
 ; its cell an end point lies makes no difference (as the VG-8020). Clobbers everything.
 ; ---------------------------------------------------------------------------
 gfx_draw_seg:
+    IF DEFINED MSX2_BASIC
+                ld      a,(SCRMOD)
+                cp      5
+                jp      nc,gfx_seg_vdp
+    ENDIF
                 ld      a,(GFX_X1)
                 ld      e,a
                 ld      a,(GFX_Y1)
@@ -689,6 +663,11 @@ gds_cells:                                  ; H and L, dots -> cells
 ; entry; di only around the VDP access. Off-screen is a no-op.
 ; ---------------------------------------------------------------------------
 gfx_plot_cur:
+    IF DEFINED MSX2_BASIC
+                ld      a,(SCRMOD)
+                cp      5
+                jp      nc,gfx_plot_vdp
+    ENDIF
                 ld      hl,(GFX_CX)
                 ld      a,h
                 or      a
@@ -1053,9 +1032,9 @@ gfx_box_stash:
 ; interval between the two marshalled boundaries (gfx_circ_keep). The octant is
 ; static per mirror position (gco_e8tab), the step index is the loop's qx, and
 ; the test runs on the raw point before the minor scale, as the reference does.
-; Boundaries, wrap flag and spoke endpoint vectors are computed once per circle
-; by gfx_circ_wedge_prep from the (oct_raw, u14) records sub/circleparse.asm
-; marshals. Spokes (negative angles) are drawn as line ops after the arc.
+; Boundaries and wrap flag are computed once per circle by gfx_circ_wedge_prep
+; from the (oct_raw, u14) records sub/circleparse.asm marshals. Where a negative
+; angle's boundary is met a line from the centre is drawn instead of the dot.
 ;
 ; Radius domain 0..32767: the upper bound is enforced by basic/graphics.asm
 ; cp_req_int (ERR 6 for |r|>=32768), the lower by sub/circleparse.asm
@@ -1069,7 +1048,7 @@ gfx_circle_op:
                 ld      a,(GFX_ARCF)
                 or      a
                 jr      z,gco_noarc         ; full circle/ellipse -- wedge unused
-                call    gfx_circ_wedge_prep ; wedge + spoke vectors from GFX_SOCT/EOCT
+                call    gfx_circ_wedge_prep ; the arc's two ends from GFX_SOCT/EOCT
 gco_noarc:
                 call    gfx_circ_init
 gco_loop:
@@ -1085,61 +1064,8 @@ gco_loop:
                 call    gfx_circ_next
                 jr      gco_loop
 gco_done:
-                ; --- deferred spokes + work area ---
-                ; The spokes are drawn after the arc (docs/spec-basic-graphics-g8.md §6).
-                ; GXPOS = r / GYPOS = cy is the
-                ; residue the reference leaves.
-                ld      a,(GFX_SNEG)
-                or      a
-                call    nz,gco_spoke_s
-                ld      a,(GFX_ENEG)
-                or      a
-                call    nz,gco_spoke_e
-                ld      hl,(GFX_CXC)
-                ld      (GRPACX),hl
-                ld      hl,(GFX_CYC)
-                ld      (GRPACY),hl
-                ld      hl,(GFX_R)
-                ld      (GXPOS),hl          ; quirk: GXPOS = r
-                ld      hl,(GFX_CYC)
-                ld      (GYPOS),hl          ; quirk: GYPOS = cy
                 di                          ; leave the EI region before returning via CALSLT
                 ret
-
-; --- gco_spoke_s / gco_spoke_e / gco_spoke: a radius spoke ------------------
-; Draws a line from the centre along the boundary vector (a negative start/end
-; angle). IN (gco_spoke): HL = the vector's base cell (X at +0, Y at +2). Calls
-; gfx_line_op directly.
-gco_spoke_s:
-                ld      hl,GFX_SVX
-                jr      gco_spoke
-gco_spoke_e:
-                ld      hl,GFX_EVX
-gco_spoke:
-                push    hl
-                ld      hl,(GFX_CXC)
-                ld      (GFX_X1),hl
-                ld      hl,(GFX_CYC)
-                ld      (GFX_Y1),hl
-                pop     hl
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)              ; DE = vector X
-                inc     hl
-                push    hl                  ; stash the Y-cell address
-                ld      hl,(GFX_CXC)
-                add     hl,de
-                ld      (GFX_X2),hl
-                pop     hl
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)              ; DE = vector Y
-                ld      hl,(GFX_CYC)
-                add     hl,de
-                ld      (GFX_Y2),hl
-                xor     a
-                ld      (GFX_MODE),a        ; segment, not a box
-                jp      gfx_line_op         ; tail call: its ret serves ours
 
 ; ===========================================================================
 ; Arc boundary: step-index wedge (docs/arcmask-msx1-characterization.md).
@@ -1184,11 +1110,7 @@ gwp_pos:
 ;   GFX_WRAPF  = pair S > pair E lexicographically (the wedge crosses 0)
 ;   GFX_FULLW  = pairs equal but the RAW (oct,u14) records differ -- a
 ;                near-2*pi sweep, keep everything
-;   GFX_SVX/EVX = pending spokes' endpoint vectors: the minor-scaled octant point
-;                at the boundary (the reference's spoke at -0.01 lands on the
-;                octant point (15,0))
-; Clobbers everything incl. GFX_QX/QY/QD (gfx_circle_op re-inits after) and
-; GFX_PX/PY/GFX_CS_AX as walk scratch.
+; Clobbers everything.
 ; ---------------------------------------------------------------------------
 gfx_circ_wedge_prep:
                 ; M = floor(r/sqrt2): candidate (r*46341)>>16, then one floor
@@ -1242,7 +1164,7 @@ gwp_mok:
                 ld      b,a
                 ld      a,(GFX_WS_O)
                 cp      b                   ; OS vs OE
-                jr      c,gwp_spokes        ; OS < OE -> plain wedge
+                ret     c                   ; OS < OE -> plain wedge
                 jr      nz,gwp_wrap         ; OS > OE -> wraps 0
                 ld      hl,(GFX_WE_P)
                 ld      de,(GFX_WS_P)
@@ -1251,7 +1173,7 @@ gwp_mok:
                 jr      c,gwp_wrap          ; PE < PS -> wraps 0
                 ld      a,h
                 or      l
-                jr      nz,gwp_spokes       ; PE > PS -> plain wedge
+                ret     nz                  ; PE > PS -> plain wedge
                 ; pairs equal: FULLW iff the raw records differ (near-2*pi sweep)
                 ld      hl,GFX_SOCT
                 ld      de,GFX_EOCT
@@ -1263,122 +1185,14 @@ gwp_raw:
                 inc     hl
                 inc     de
                 djnz    gwp_raw
-                jr      gwp_spokes          ; raw-identical -> zero-width wedge
+                ret                         ; raw-identical -> zero-width wedge
 gwp_full:
                 ld      a,1
                 ld      (GFX_FULLW),a
-                jr      gwp_spokes
+                ret
 gwp_wrap:
                 ld      a,1
                 ld      (GFX_WRAPF),a
-gwp_spokes:
-                ; --- pending spokes: endpoint := octant point at boundary ---
-                ld      a,(GFX_SNEG)
-                or      a
-                jr      z,gwp_no_s
-                ld      a,(GFX_WS_O)
-                ld      hl,(GFX_WS_P)
-                ld      de,GFX_SVX
-                call    gwp_spoke_vec
-gwp_no_s:
-                ld      a,(GFX_ENEG)
-                or      a
-                ret     z
-                ld      a,(GFX_WE_O)
-                ld      hl,(GFX_WE_P)
-                ld      de,GFX_EVX
-                ; fall through into gwp_spoke_vec; its ret serves ours
-
-; ---------------------------------------------------------------------------
-; gwp_spoke_vec -- IN: A = boundary octant (0..7), HL = boundary pos,
-; DE = dest vector base (X at +0, Y at +2). Walks the midpoint loop to step
-; k = pos (even octant) / M-pos (odd), mirrors (qx,qy) into the octant,
-; applies the minor scale, stores the (vx,vy) the spoke line will draw to.
-; Clobbers everything + GFX_QX/QY/QD + GFX_PX/PY/GFX_CS_AX scratch.
-; ---------------------------------------------------------------------------
-gwp_spoke_vec:
-                push    de                  ; [dest base]
-                push    af                  ; [octant]
-                bit     0,a
-                jr      z,gsv_keven
-                ex      de,hl
-                ld      hl,(GFX_M)
-                or      a
-                sbc     hl,de               ; k = M - pos (pos <= M-1 -> k >= 1)
-gsv_keven:
-                ld      (GFX_PX),hl         ; PX = k (walk target)
-                call    gfx_circ_init
-gsv_walk:
-                ld      hl,(GFX_QX)
-                ld      de,(GFX_PX)
-                or      a
-                sbc     hl,de
-                jr      z,gsv_have          ; qx == k -> found
-                ld      hl,(GFX_QX)
-                ld      (GFX_PY),hl         ; prev qx
-                ld      hl,(GFX_QY)
-                ld      (GFX_CS_AX),hl      ; prev qy
-                call    gfx_circ_next
-                ld      hl,(GFX_QY)
-                ld      de,(GFX_QX)
-                or      a
-                sbc     hl,de               ; still qx <= qy ?
-                jp      p,gsv_walk
-                ld      hl,(GFX_PY) ; k beyond the octant (the loop tops out
-                ld      (GFX_QX),hl ; at M+1): use the last emitted step
-                ld      hl,(GFX_CS_AX)
-                ld      (GFX_QY),hl
-gsv_have:
-                pop     af                  ; octant
-                ; mirror (qx,qy) into the octant. From the static map:
-                ;   x-source is qy (swapped) for octants 0,3,4,7 <=> (o+1)&2=0
-                ;   vx negative for octants 2,3,4,5             <=> (o+2)&4!=0
-                ;   vy negative for octants 0,1,2,3             <=> o<4
-                ld      c,a
-                inc     a
-                and     2
-                jr      nz,gsv_noswap
-                ld      hl,(GFX_QY)
-                ld      de,(GFX_QX)
-                jr      gsv_signs
-gsv_noswap:
-                ld      hl,(GFX_QX)
-                ld      de,(GFX_QY)
-gsv_signs:
-                ld      a,c
-                add     a,2
-                and     4
-                jr      z,gsv_xpos          ; vx stays positive
-                xor     a                   ; negate HL (vx)
-                sub     l
-                ld      l,a
-                sbc     a,a
-                sub     h
-                ld      h,a
-gsv_xpos:
-                ld      a,c
-                and     4
-                jr      nz,gsv_ypos         ; octant >= 4 -> vy positive
-                call    gfx_neg16_de        ; vy := -vy
-gsv_ypos:
-                ld      (GFX_PX),hl         ; vx
-                ld      (GFX_PY),de         ; vy
-                call    gfx_asp_scale ; minor axis scaled
-gsv_store:
-                pop     de                  ; dest base
-                ld      hl,(GFX_PX)
-                ld      a,l
-                ld      (de),a
-                inc     de
-                ld      a,h
-                ld      (de),a
-                inc     de
-                ld      hl,(GFX_PY)
-                ld      a,l
-                ld      (de),a
-                inc     de
-                ld      a,h
-                ld      (de),a
                 ret
 
 ; ---------------------------------------------------------------------------
@@ -1503,10 +1317,10 @@ gas_y:
 gfx_circ_emit_point:
                 ld      (GFX_PX),bc
                 ld      (GFX_PY),de
-                call    gfx_circ_keep       ; CF=1 iff this point survives (A=octant)
+                call    gfx_circ_keep       ; CF=1 iff this point survives (A=octant); NZ: it is an end with a spoke
                 ret     nc
+                push    af
                 call    gfx_asp_scale ; minor axis scaled
-gcep_plot:
                 ld      hl,(GFX_CXC)
                 ld      de,(GFX_PX)
                 add     hl,de
@@ -1515,7 +1329,21 @@ gcep_plot:
                 ld      de,(GFX_PY)
                 add     hl,de
                 ld      (GFX_CY),hl
-                jp      gfx_plot_cur        ; tail call: clip + DI-guarded RMW; ret
+                pop     af
+                jp      z,gfx_plot_cur      ; tail call: clip + DI-guarded RMW; ret
+                ; The spoke, from the centre to this point, instead of the dot.
+                ld      (GFX_Y2),hl
+                ld      hl,(GFX_CX)
+                ld      (GFX_X2),hl
+                ld      hl,(GFX_CXC)
+                ld      (GFX_X1),hl
+                ld      hl,(GFX_CYC)
+                ld      (GFX_Y1),hl
+; Draws the segment GFX_X1/Y1 - GFX_X2/Y2 and leaves GXPOS and GYPOS as it does. Clobbers everything.
+gdrw_segment:
+                call    gfx_clamp_coords    ; both endpoints, as LINE
+                call    gfx_draw_seg        ; the rasteriser
+                jp      gdrw_gxpos
 
 ; ---------------------------------------------------------------------------
 ; gfx_circ_scale -- IN: HL=v (signed raw offset). OUT: HL = sign(v) *
@@ -1559,7 +1387,8 @@ gcs_signed:
 ; gfx_circ_keep -- the step-index wedge test. IN: A = the current mirror's
 ; static octant (0..7); reads GFX_QX (the step index, always min(|dx|,|dy|)),
 ; GFX_M and the wedge cells. OUT: CF=1 iff the point is plotted: always when
-; GFX_ARCF=0 or GFX_FULLW=1; else iff the point's normalized (octant,pos) pair
+; GFX_ARCF=0 or GFX_FULLW=1; NZ too iff it is an end of the arc whose angle was negative: a spoke
+; goes there instead of the dot. Else iff the point's normalized (octant,pos) pair
 ; lies in the closed cyclic interval from (GFX_WS_O,GFX_WS_P) to
 ; (GFX_WE_O,GFX_WE_P), by lexicographic pair compares; wrap is decided once per
 ; circle (GFX_WRAPF). Pure 16-bit arithmetic. Clobbers A, BC, DE, HL.
@@ -1568,10 +1397,8 @@ gfx_circ_keep:
                 ld      c,a                 ; C = octant
                 ld      a,(GFX_ARCF)
                 or      a
-                jr      z,gck_keep          ; full circle/ellipse -> keep
-                ld      a,(GFX_FULLW)
-                or      a
-                jr      nz,gck_keep         ; near-2*pi wedge -> keep
+                scf
+                ret     z                   ; full circle/ellipse -> keep
                 ; pos = qx (even octant) / M - qx (odd octant)
                 ld      hl,(GFX_QX)
                 bit     0,c
@@ -1604,6 +1431,25 @@ gck_pair:
                 ld      a,c
                 and     7
                 ld      c,a                 ; C = octant 0..7, HL = pos
+                ex      de,hl
+                ld      hl,GFX_WS_P
+                call    gck_is
+                jr      nz,gck_not_s
+                ld      a,(GFX_SNEG)
+                or      a
+                jr      nz,gck_spoke
+gck_not_s:
+                ld      hl,GFX_WE_P
+                call    gck_is
+                jr      nz,gck_not_e
+                ld      a,(GFX_ENEG)
+                or      a
+                jr      nz,gck_spoke
+gck_not_e:
+                ld      a,(GFX_FULLW)
+                or      a
+                jr      nz,gck_keep         ; near-2*pi wedge -> keep
+                ex      de,hl
                 ; B := 1 iff P >= S  (octant compare, pos breaks the tie)
                 ld      b,1
                 ld      a,(GFX_WS_O)
@@ -1649,7 +1495,22 @@ gck_fin:
                 jr      nz,gck_keep
                 ret                         ; CF=0 (the `or a` cleared it) -> reject
 gck_keep:
+                xor     a
+gck_spoke:
                 scf
+                ret
+; Z iff the octant C and the position DE are the arc's end at HL. Clobbers A, HL.
+gck_is:
+                ld      a,(hl)
+                cp      e
+                ret     nz
+                inc     hl
+                ld      a,(hl)
+                cp      d
+                ret     nz
+                inc     hl
+                ld      a,(hl)
+                cp      c
                 ret
 
 ; ---------------------------------------------------------------------------
@@ -2593,8 +2454,13 @@ gdo_dscan:
 ; `DRAW"C6.." : SCREEN2 : DRAW".."` still draws in 6.
 gdo_c:
                 call    gdrw_arg_byte       ; >255 or negative -> ERR 5
+    IF DEFINED MSX2_BASIC
+                call    gfx_colour_mode
+                jp      c,gdrw_err5
+    ELSE
                 cp      16
                 jp      nc,gdrw_err5        ; C > 15 -> ERR 5 (measured)
+    ENDIF
                 ld      (GFX_C),a           ; the colour this DRAW plots with
                 ld      (ATRBYT),a          ; ...and the shared attribute, so it sticks
                 jr      gdo_next
@@ -2997,9 +2863,7 @@ gdrw_move_abs:
                 ld      (GFX_X1),hl
                 ld      hl,(GRPACY)
                 ld      (GFX_Y1),hl
-                call    gfx_clamp_coords    ; both endpoints, as LINE
-                call    gfx_draw_seg        ; the rasteriser
-                call    gdrw_gxpos
+                call    gdrw_segment
                 pop     de
                 pop     hl
 gdrw_mv_cursor:
@@ -3019,26 +2883,43 @@ gdrw_mv_cursor:
 ; The cells take the clamped endpoint (GFX_X2/Y2 and GFX_X1/Y1 after
 ; gfx_clamp_coords), not the raw one: `DRAW"A0S4M300,250"` from (10,10) leaves
 ; GXPOS/GYPOS on 255/191 while GRPACX/GRPACY keep 300/250. Clamping is monotonic,
-; so clamp-then-compare agrees with compare-then-clamp, ties included.
-; gfx_draw_seg only reads these four cells, so drawing leaves them intact.
+; so clamp-then-compare agrees with compare-then-clamp, ties included. SCREEN 3
+; leaves them in blocks of 4 x 4. gfx_draw_seg only reads these four cells.
 ; ---------------------------------------------------------------------------
-; Evidence: evidence/drawclamp_wa2.py.
+; Evidence: evidence/drawclamp_wa2.py, evidence/circgrp1_probe.out.
 gdrw_gxpos:
+    IF DEFINED MSX2_BASIC
+                ld      a,(SCRMOD)
+                cp      5
+                jr      c,gdrw_gx_lower
+                ld      hl,(GRPACX)         ; SCREEN 5 and up: always the start, not clamped
+                ld      (GXPOS),hl
+                ld      hl,(GRPACY)
+                ld      (GYPOS),hl
+                ret
+gdrw_gx_lower:
+    ENDIF
                 ld      hl,(GFX_Y2)         ; the CLAMPED target y
                 ld      de,(GFX_Y1)         ; the CLAMPED start y
                 or      a
                 sbc     hl,de               ; target.y - start.y
-                jp      m,gdrw_gx_start     ; target is HIGHER up -> the start wins
                 ld      hl,(GFX_X2)
+                ld      a,(GFX_Y2)
+                jp      p,gdrw_gx_store
+                ld      hl,(GFX_X1)         ; target is HIGHER up -> the start wins
+                ld      a,e
+gdrw_gx_store:
+                ld      e,a
+                call    gfx_is_mc
+                jr      nz,gdrw_gx_keep
+                srl     l                   ; SCREEN 3: in blocks of 4 x 4
+                srl     l
+                srl     e
+                srl     e
+gdrw_gx_keep:
+                ld      d,0
                 ld      (GXPOS),hl
-                ld      hl,(GFX_Y2)
-                ld      (GYPOS),hl
-                ret
-gdrw_gx_start:
-                ld      hl,(GFX_X1)
-                ld      (GXPOS),hl
-                ld      hl,(GFX_Y1)
-                ld      (GYPOS),hl
+                ld      (GYPOS),de
                 ret
 
 ; ---------------------------------------------------------------------------
@@ -3661,6 +3542,11 @@ g8_graintab:    dw      $03FF, $007F, $07FF, $007F, $07FF; ---------------------
 ; through gdrw_move_abs. Clobbers A, B, C, DE, HL.
 ; ---------------------------------------------------------------------------
 gfx_clamp_coords:
+    IF DEFINED MSX2_BASIC
+                ld      a,(SCRMOD)
+                cp      5
+                jp      nc,gfx_clamp_vdp
+    ENDIF
                 ld      hl,GFX_X1           ; X1,Y1,X2,Y2 -- contiguous int16s
                 ld      b,4
 gcc_lp:
@@ -3698,3 +3584,214 @@ gcc_next:
                 inc     hl                  ; -> the next cell's low byte
                 djnz    gcc_lp
                 ret
+
+    IF DEFINED MSX2_BASIC
+; ===========================================================================
+; SCREEN 5 and up, for CIRCLE and DRAW: the VDP's commands. The other statements are in C-BIOS's sub-ROM.
+; ===========================================================================
+; The colour A as SETATR makes it: C-flag set if the mode does not have it. Clobbers L.
+gfx_colour_mode:
+                ld      l,a
+                ld      a,(SCRMOD)
+                cp      8
+                jr      z,gcm_byte
+                cp      6
+                ld      a,l
+                jr      z,gcm_sc6
+                cp      16
+                ccf
+                ret
+gcm_sc6:
+                cp      32
+                ccf
+                ret     c
+                cp      16
+                jr      c,gcm_pair
+                and     15
+                ret
+gcm_pair:
+                and     3                   ; both of the pixels in the nibble
+                ld      l,a
+                add     a,a
+                add     a,a
+                add     a,l
+                ret
+gcm_byte:
+                ld      a,l
+                or      a
+                ret
+
+; The last X in HL. Clobbers A.
+gfx_last_x:
+                ld      hl,255
+                ld      a,(SCRMOD)
+                sub     6
+                cp      2
+                ret     nc
+                inc     h                   ; SCREEN 6 and 7
+                ret
+
+; GFX_X1, Y1, X2 and Y2 to the nearest place on the screen. Clobbers all.
+gfx_clamp_vdp:
+                ld      bc,GFX_X1
+                call    gcv_pair
+gcv_pair:
+                call    gfx_last_x
+                call    gcv_one
+                ld      hl,211
+gcv_one:
+                ld      a,(bc)
+                ld      e,a
+                inc     bc
+                ld      a,(bc)
+                ld      d,a
+                dec     bc
+                rla
+                jr      nc,gcv_high
+                ld      de,0                ; negative
+gcv_high:
+                or      a
+                sbc     hl,de
+                jr      nc,gcv_store
+                add     hl,de
+                ex      de,hl               ; beyond the last
+gcv_store:
+                ld      a,e
+                ld      (bc),a
+                inc     bc
+                ld      a,d
+                ld      (bc),a
+                inc     bc
+                ret
+
+; Waits until the VDP is done with its last command. Interrupts are off on return. Clobbers A.
+gfx_vdp_wait:
+                di
+                ld      a,2
+                out     ($99),a
+                ld      a,$80 + 15
+                out     ($99),a
+                in      a,($99)
+                rrca
+                ld      a,0
+                out     ($99),a
+                ld      a,$80 + 15
+                out     ($99),a
+                ret     nc
+                ei
+                jr      gfx_vdp_wait
+
+; Writes to port C go to the VDP's registers from A on. Clobbers A, C.
+gfx_vdp_from:
+                out     ($99),a
+                ld      a,$80 + 17
+                out     ($99),a
+                ld      c,$9B
+                ret
+
+; The dot (GFX_CX,GFX_CY) in GFX_C, if it is on the screen; LOGOPR does not count for CIRCLE. Clobbers A, BC, HL.
+gfx_plot_vdp:
+                ld      hl,(GFX_CY)
+                ld      a,h
+                or      a
+                ret     nz
+                ld      a,l
+                cp      212
+                ret     nc
+                ld      b,a
+                call    gfx_last_x
+                ld      a,h
+                ld      hl,(GFX_CX)
+                cp      h
+                ret     c
+                call    gfx_vdp_wait
+                ld      a,36
+                call    gfx_vdp_from
+                out     (c),l
+                out     (c),h
+                out     (c),b
+                ld      a,($FAF6)           ; ACPAGE
+                out     (c),a
+                ld      a,44
+                call    gfx_vdp_from
+                ld      a,(GFX_C)
+                out     (c),a
+                xor     a
+                out     (c),a
+                ld      a,$50               ; PSET
+                out     (c),a
+                ei
+                ret
+
+; The segment GFX_X1/Y1 - GFX_X2/Y2, on the screen, with LOGOPR: from its upper end down, at equal height from the second
+; point, as DOGRPH in C-BIOS's sub-ROM does. Clobbers everything.
+gfx_seg_vdp:
+                ld      hl,(GFX_X1)
+                ld      bc,(GFX_X2)
+                ld      a,(GFX_Y2)
+                ld      e,a
+                ld      a,(GFX_Y1)
+                cp      e
+                jr      c,gsv_down
+                ld      d,a
+                ld      a,e
+                ld      e,d
+                push    hl
+                ld      h,b
+                ld      l,c
+                pop     bc
+gsv_down:                                   ; from (HL,A) down to (BC,E)
+                ld      d,a
+                ld      a,e
+                sub     d
+                ld      e,a                 ; the height
+                push    hl
+                or      a
+                sbc     hl,bc
+                ld      b,0                 ; ARG: to the right
+                jr      z,gsv_longer
+                ld      b,4                 ; to the left
+                jr      nc,gsv_longer
+                ld      b,0
+                xor     a
+                sub     l
+                ld      l,a
+                sbc     a,a
+                sub     h
+                ld      h,a
+gsv_longer:                                 ; HL = the width
+                inc     h
+                dec     h
+                jr      nz,gsv_send
+                ld      a,e
+                cp      l
+                jr      c,gsv_send
+                ld      e,l                 ; the height is the longer, or as long
+                ld      l,a
+                inc     b
+gsv_send:
+                call    gfx_vdp_wait
+                ld      a,36
+                call    gfx_vdp_from
+                ex      (sp),hl
+                out     (c),l
+                out     (c),h
+                out     (c),d
+                ld      a,($FAF6)           ; ACPAGE
+                out     (c),a
+                pop     hl
+                out     (c),l
+                out     (c),h
+                out     (c),e
+                xor     a
+                out     (c),a
+                ld      a,(GFX_C)
+                out     (c),a
+                out     (c),b
+                ld      a,($FB02)           ; LOGOPR
+                and     $0F
+                or      $70                 ; LINE
+                out     (c),a
+                ei
+                ret
+    ENDIF

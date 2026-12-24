@@ -28,7 +28,7 @@ and not about the place.
 | `PSET`, `POINT`, `LINE`, `CIRCLE`, `PAINT`, `DRAW` in SCREEN 2 | main | **main** |
 | The same in SCREEN 3 | main | main, with the pixels by the sub-ROM's cursor calls (`$0091`-`$00C5`) |
 | `PSET`, `LINE`, `PAINT` in SCREEN 5 and 8 | -- | sub-ROM: `$006D`, `$0075`, `$0069`; `POINT` by `$0095`, `DRAW` by `$0085` |
-| `CIRCLE` in SCREEN 5 and 8 | -- | no published entry reached |
+| `CIRCLE` in SCREEN 5 and 8 | -- | main: no published entry reached |
 | `PUT SPRITE` | main | main in SCREEN 1 to 3; sub-ROM `$0151` in SCREEN 4 and up |
 | `SPRITE$` | main | main |
 | `COLOR`, `SCREEN`, `WIDTH` | main | sub-ROM: `$0155`, `$0159`, `$015D` |
@@ -144,10 +144,14 @@ Done so far, in `cbios/src/basic_sub.asm`, assembled only into a build with BASI
 | Statements | Entries | Bytes in the sub-ROM | Judged by |
 |---|---|---|---|
 | `COLOR`, `SCREEN`, `WIDTH` with everything MSX2 BASIC adds to them | `$0155`, `$0159`, `$015D` | about 540 | `scrstmt2-acceptance`: 227 lines as the NMS 8250, FS-A1WSX and FS-A1GT answer |
-| `VDP()`, `BASE()`, both ways, `VPOKE` and `VPEEK` with everything MSX2 BASIC adds | `$0161` to `$0175` | about 430 | `vdpstmt2-acceptance`: 339 lines, the same three |
+| `VDP()`, `BASE()`, both ways, `VPOKE` and `VPEEK` with everything MSX2 BASIC adds | `$0161` to `$0175` | about 430 | `vdpstmt2-acceptance`: 342 lines, the same three |
 | `SET` with ten words behind it, `GET DATE` and `GET TIME` | `$0179`, `$01B1` | 1,091 | `setstmt2-acceptance`: 335 lines, those three and the HB-F900 |
-| `PUT SPRITE` in SCREEN 4 and up, `COLOR SPRITE`, `COLOR SPRITE$` | `$0151`, `$0155` | 284 | `sprstmt2-acceptance`: 244 lines, the first three |
-| `COPY` between the screen, arrays and files | `$018D` | 627 | `copystmt2-acceptance`: 397 lines, the first three |
+| `PUT SPRITE` in SCREEN 4 and up, `COLOR SPRITE`, `COLOR SPRITE$` | `$0151`, `$0155` | 284 | `sprstmt2-acceptance`: 247 lines, the first three |
+| `COPY` between the screen, arrays and files | `$018D` | 627 | `copystmt2-acceptance`: 398 lines, the first three |
+| `PSET`, `PRESET`, `LINE` and `PAINT` in SCREEN 5 to 8 | `$006D`, `$0075`, `$0069` | about 410 | `drawstmt2-acceptance`: 440 lines, the first three |
+
+`POINT` reads through the BIOS on every machine now, MSX1 included. `CIRCLE` and `DRAW` keep their own code, with the dots and lines by the VDP in SCREEN 5 and
+up. How long they take in SCREEN 5 next to the NMS 8250: [drawspeed2_probe.out](../evidence/drawspeed2_probe.out).
 
 `SCREEN 9` to `12` and `VDP(26)` to `VDP(28)` belong to the MSX2+ and wait for its machine. The MSX1 build keeps its own three statements and has none of this.
 

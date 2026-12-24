@@ -110,13 +110,29 @@ MODEL_MSX:      equ     MODEL_SUBROM
 
 ; $0066 Handler for non-maskable interrupt (not used on MSX).
                 ds      $0066 - $,$C9
-                call    H_NMI
-                retn
+                jp      nmi_sub
 
+        IF DEFINED MERGED_BASIC
+; $0069 PAINT, with a BASIC
+                ei
+                jp      bas_paint
+
+; $006D PSET, with a BASIC
+                ds      $006D - $,$C9
+                ei
+                jp      bas_pset
+
+; $0071 ATRSCN  (BASIC)
+; $0075 GLINE, with a BASIC
+                ds      $0075 - $,$C9
+                ei
+                jp      bas_line
+        ELSE
 ; $0069 PAINT   (BASIC)
 ; $006D PSET    (BASIC)
 ; $0071 ATRSCN  (BASIC)
 ; $0075 GLINE   (BASIC)
+        ENDIF
 ; $0079 DOBOXF  (BASIC)
 ; $0081 BOXLIN  (BASIC)
 
@@ -532,6 +548,11 @@ MODEL_MSX:      equ     MODEL_SUBROM
                 include "slot.asm"
                 include "video_sub.asm"
                 include "video_shared.asm"
+
+; The rest of $0066.
+nmi_sub:
+                call    H_NMI
+                retn
 
 ;-------------------------------------
 ; $0085 DOGRPH
@@ -1518,6 +1539,10 @@ scanl_left:
                 pop     hl
                 and     a
                 sbc     hl,de
+                jr      nz,scanl_some
+                ld      c,l             ; the border is next to the start
+                ret
+scanl_some:
                 push    hl
                 ld      h,b
                 ld      l,c

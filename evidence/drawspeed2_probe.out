@@ -1,0 +1,17 @@
+# command: python3 evidence/drawspeed2_probe.py Philips_NMS_8250 zerobas_MSX2_EU
+# ms of emulated time for the number of rounds in the script, SCREEN 5; the loop itself is in the first row
+statement           Philips_NMS_8250       zerobas_MSX2_EU
+empty loop                       337                   219
+PSET                            1162                   813
+PSET XOR                        1205                   863
+POINT                           1311                   891
+LINE short                      1277                   878
+LINE long                        694                   484
+LINE B                          1921                  1089
+LINE BF                         1194                  1000
+PAINT box                       1865                  1648
+PAINT screen                    1831                  1849
+CIRCLE 80                       1638                  1085
+CIRCLE arc                      1158                  1064
+CIRCLE radii                    1173                  1068
+DRAW                            1101                  1005

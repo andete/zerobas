@@ -88,6 +88,7 @@ cpt_after_r:
                 ld      hl,(GFX_DVAL)       ; r
                 res     7,h                 ; the sign bit dropped, as on the VG-8020
                 ld      (GFX_R),hl
+                ld      (GXPOS),hl          ; the reference leaves the radius here; GYPOS is the centre's
                 call    cpt_defaults
                 ld      bc,3*256+P_C        ; DREQ 3 = the optional colour
                 jr      cpt_req
@@ -249,10 +250,18 @@ cpt_advance:
 
 ; cpt_defaults: the defaults for the optional fields.
 cpt_defaults:
-                ld      hl,256
+                ld      hl,(ASPCT2)         ; 128 in SCREEN 6 and 7: the height, out of 256
+                ld      a,h
+                or      a
+                jr      z,cpt_def_aspect
+                ld      hl,(ASPCT1)         ; 256 and up: the width instead, by ASPCT1
+                ld      a,1
+cpt_def_aspect:
                 ld      (GFX_ASPS),hl
-                ld      h,l                 ; HL = 0
+                ld      l,a
+                ld      h,0
                 ld      (GFX_ASPMAJ),hl     ; ASPMAJ, ARCF (BUFTX+11, +12)
+                ld      l,h
                 ld      (GFX_SNEG),hl       ; SNEG, ENEG   (BUFTX+13, +14)
                 ret
 

@@ -33,7 +33,7 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **380** in the MSX standard work area at or above `$F380`.
+* **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **376** in the MSX standard work area at or above `$F380`.
 * **disk** — 108 declared addresses in this project's own workspace `$E000..$F37F` (103 with a machine-readable width), plus **81** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
@@ -282,10 +282,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$F5BA` | 2 B | `basic` | `GFX_TY1` | box: stashed corner 1 Y (2) |  |
 | `$F5BC` | 2 B | `basic` | `GFX_TX2` | box: stashed corner 2 X (2) |  |
 | `$F5BE` | 2 B | `basic` | `GFX_TY2` | box: stashed corner 2 Y (2) |  |
-| `$F5C4` | 2 B | `basic` | `GFX_SVX` | start boundary vector X, screen-offset scaled ints (2) |  |
-| `$F5C6` | 2 B | `basic` | `GFX_SVY` | start boundary vector Y (2) |  |
-| `$F5C8` | 2 B | `basic` | `GFX_EVX` | end boundary vector X (2) |  |
-| `$F5CA` | 2 B | `basic` | `GFX_EVY` | end boundary vector Y (2) |  |
 | `$F5CC` | 1 B | `basic` | `GFX_FULLW` | full-wrap flag (0/1): the two boundaries land in the |  |
 | `$F5CD` | 2 B | `basic` | `GFX_QX` | midpoint-circle octant state: x (2) |  |
 | `$F5CF` | 2 B | `basic` | `GFX_QY` | midpoint-circle octant state: y (2) |  |

@@ -38,7 +38,7 @@ T += [S(5) + f"COPY(0,{y})-(3,{z})TO(40,40)" for y, z in ((205, 209), (208, 212)
 T += [S(5) + f"COPY({y},0)-({z},2)TO A%:A=A%(0)" for y, z in ((250, 254), (252, 256), (254, 300), (256, 258), (300, 303), (300, 250), (0, 300), (-5, 3), (-5, -2), (-300, 3), (3, -300))]
 T += [S(5) + f"COPY(0,0)-(5,5)TO(20,{y})" for y in (209, 210, 254, 257, 300, 511, 512, -1, -256, -300)] + [S(5) + f"COPY(5,5)-(0,0)TO(20,{y})" for y in (0, 3, 211, 212, 255, 256, -1)] + [S(5) + f"COPY(0,0)-(5,5)TO({x},20)" for x in (511, 512, -256, -300)] + [S(5) + f"COPY(5,5)-(0,0)TO({x},20)" for x in (0, 3, 255, 256, 300, -1)]
 T += [S(5) + f"COPY(0,0)-(5,5)TO A%:COPY A%{d}TO(20,{y})" for d, y in (("", 211), ("", 212), ("", 255), ("", 256), ("", 300), (",2", 3), (",2", 0), (",2", 256))] + [S(8) + f"COPY(0,0)-(5,5)TO(20,{y})" for y in (211, 212, 255, 256)] + [S(6) + f"COPY(0,0)-(5,5)TO({x},20)" for x in (511, 512, 600)]
-V.FILL = (*range(12), *range(205, 218)); V.NAME = "copystmt2_probe"; V.SHOW = 60; V.PRE = "SCREEN 0:"; V.POST = ":FOR I=0TO 200:NEXT"; V.TESTS = T; V.LEFT = {"VRAM": [t for t in T if t.endswith(("XOR,1", "XORX", "TPSETX"))]}; V.LATER = tuple(t for t in T if t.endswith("POINT(0,0)")); V.WIPE = True; V.SETUP = re.compile(r"(?:([^|]*)\|)?(.*)")
+V.FILL = (*range(12), *range(205, 218)); V.NAME = "copystmt2_probe"; V.SHOW = 60; V.PRE = "SCREEN 0:"; V.POST = ":FOR I=0TO 200:NEXT"; V.TESTS = T; V.LEFT = {"VRAM": [t for t in T if t.endswith(("XOR,1", "XORX", "TPSETX"))]}; V.WIPE = True; V.SETUP = re.compile(r"(?:([^|]*)\|)?(.*)")
 
 if __name__ == "__main__":
     assert len(set(T)) == len(T), [t for t in T if T.count(t) > 1]

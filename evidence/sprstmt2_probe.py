@@ -44,7 +44,7 @@ T += [S5 + "VPOKE &H7603,7:PUT SPRITE 0,(1,2),3,4"]
 # leaves out becomes bytes 5-7 of what was typed last. Not followed: it stays as it was.
 STRAY = [S5 + "PUT SPRITE " + x for x in ("29,(10,20)", "30,(10,20)", "31,(10,20)", "31,,5")]
 T += STRAY; STRAY.append(S5 + "PUT SPRITE 31,(10,20),5,3")
-V.NAME = "sprstmt2_probe"; V.SHOW = 40; V.LATER = "SCREEN 5:PSET"; V.PRE = "SCREEN 0,0:"; V.TESTS = T; V.LEFT = {"VRAM": STRAY, "R#14": ('SCREEN 5,2:SPRITE$(63)="A"',)}  # R#14: the VDP counts on after the last byte of a 16K
+V.NAME = "sprstmt2_probe"; V.SHOW = 40; V.PRE = "SCREEN 0,0:"; V.TESTS = T; V.LEFT = {"VRAM": STRAY, "R#14": ('SCREEN 5,2:SPRITE$(63)="A"',)}  # R#14: the VDP counts on after the last byte of a 16K
 
 if __name__ == "__main__":
     assert len(set(T)) == len(T), [t for t in T if T.count(t) > 1]

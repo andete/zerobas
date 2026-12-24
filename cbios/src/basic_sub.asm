@@ -1860,23 +1860,16 @@ bas_copy_to_screen:
                 ld      (DY + 1),a
                 call    bas_copy_more
 bas_copy_operation:
-                call    bas_next
-                jp      z,bas_missing
-                call    bas_operation
+                call    bas_next_operation
                 ld      (L_OP),a
                 ret
 
 ; Back only for a comma at HL: at the statement's end the caller is done, and anything else is refused before the copy begins
 bas_copy_more:
-                ld      a,(hl)
-                cp      ','
-                ret     z
+                call    bas_comma_end
+                ret     c
                 pop     de
-                or      a
-                ret     z
-                cp      ':'
-                ret     z
-                jp      bas_syntax
+                ret
 
 bas_copy_mode:
                 ld      a,(SCRMOD)
@@ -1991,6 +1984,22 @@ bas_page_two:
                 ret     c
                 jp      bas_illegal
 
+; C-flag set for a comma at HL, clear at the statement's end; anything else is refused
+bas_comma_end:
+                ld      a,(hl)
+                cp      ','
+                scf
+                ret     z
+                or      a
+                ret     z
+                cp      ':'
+                ret     z
+                jp      bas_syntax
+
+; An operation behind the comma at HL, see bas_operation
+bas_next_operation:
+                call    bas_next
+                jp      z,bas_missing
 ; "[T]PSET", PRESET, AND, OR or XOR at HL, A = the first character: A = the VDP's number for it; HL behind it
 ; In the text TOR is the word TO and an R, and TAND the function TAN and a D.
 bas_operation:
@@ -2042,3 +2051,251 @@ bas_operation_letter:
                 jr      z,bas_operation_end
 bas_operation_syntax:
                 jp      bas_syntax
+
+;-------------------------------------
+; Drawing in SCREEN 5 and up
+;-------------------------------------
+; $006D PSET
+; PSET and PRESET [STEP](x,y)[,[colour][,operation]]
+; Input    : A = the colour when none is given
+bas_pset:
+                push    af
+                call    bas_point
+                pop     af
+                call    bas_draw_colour
+                call    bas_draw_operation
+                push    hl
+                call    scalxy_gpos
+                jr      nc,bas_pset_done        ; outside the screen
+                call    mapxyc
+                call    setc
+bas_pset_done:
+                pop     hl
+                ret
+
+;-------------------------------------
+; $0075 LINE
+; LINE [[STEP](x,y)]-[STEP](x,y)[,[colour][,[B|BF][,operation]]]
+bas_line:
+                ld      ix,BAS_COORD
+                call    bas_main
+                push    bc
+                push    de                      ; [the first point]
+                ld      a,(hl)
+                cp      BAS_MINUS
+                jp      nz,bas_syntax
+                call    bas_next
+                call    bas_point
+                ld      a,(FORCLR)
+                call    bas_draw_colour
+                call    bas_comma_end
+                ld      de,dogrph
+                jr      nc,bas_line_shape
+                call    bas_next
+                ld      de,dogrph
+                cp      ','
+                jr      z,bas_line_shape
+                cp      'B'
+                jp      nz,bas_syntax
+                call    bas_next
+                ld      de,nvbxln
+                cp      'F'
+                jr      nz,bas_line_shape
+                call    bas_next
+                ld      de,nvbxfl
+bas_line_shape:
+                push    de
+                call    bas_draw_operation
+                pop     ix
+                pop     de
+                pop     bc
+                push    hl
+                ld      hl,(GXPOS)
+                push    hl
+                ld      hl,(GYPOS)
+                push    hl
+                call    bas_jump
+                pop     hl
+                ld      (GYPOS),hl
+                pop     hl
+                ld      (GXPOS),hl
+                pop     hl
+                ret
+
+;-------------------------------------
+; $0069 PAINT
+; PAINT [STEP](x,y)[,[colour][,border]]: up to the border colour, or to the colour itself when no border is given
+bas_paint:
+                ld      ix,BAS_COORD
+                call    bas_main
+                ld      a,(FORCLR)
+                call    bas_draw_colour
+                call    bas_comma_end
+                ld      a,(ATRBYT)
+                jr      nc,bas_paint_from
+                call    bas_next
+                jp      z,bas_missing
+                call    bas_byte
+                ld      a,(ATRBYT)
+                push    af
+                ld      a,e
+                call    bas_draw_colour_value
+                pop     bc
+                ld      a,(ATRBYT)
+                ld      c,a
+                ld      a,b
+                ld      (ATRBYT),a
+                ld      a,c
+bas_paint_from:
+                ld      (BRDATR),a
+                push    hl
+                call    scalxy_gpos
+                jp      nc,bas_illegal
+                call    mapxyc
+                ld      a,(CMASK)
+                ld      h,a
+                ld      l,0
+                push    hl
+                pop     ix
+                ld      de,0
+                push    de                      ; behind the last stretch: one of no pixels
+                inc     de
+                jr      bas_paint_row
+
+; Where to look is on the stack: how many pixels, from which X, and in which row (high byte), found going
+; which way (low byte: 1 down, -1 up; 0 for the start, which has no row behind it)
+bas_paint_next:
+                ld      hl,(STREND)
+                inc     h                       ; 256 bytes stay free
+                or      a
+                sbc     hl,sp
+                ld      e,7                     ; Out of memory
+                jp      nc,bas_error
+                pop     de
+                pop     hl
+                ld      a,d
+                or      e
+                ret     z                       ; HL = the text
+                ld      (CLOC),hl
+                pop     af
+                push    af
+                pop     ix
+                ld      (CMASK),a
+bas_paint_row:
+                call    scanr_sub
+                ld      a,h
+                or      l
+                jr      z,bas_paint_next
+                push    hl
+                push    hl
+                pop     iy                      ; the run's length
+                push    ix
+                pop     hl
+                ld      a,l
+                pop     hl
+                ex      de,hl                   ; HL = what was left to look at
+                or      a
+                jr      nz,bas_paint_behind
+                ld      h,a
+                ld      l,a
+                inc     ix                      ; the start: down, and all of the row above is new
+bas_paint_behind:
+                or      a
+                sbc     hl,de
+                ex      de,hl
+                jr      c,bas_paint_left
+                jr      z,bas_paint_left
+                ld      hl,(CLOC)
+                push    ix
+                push    hl
+                push    de                      ; the rest, behind the run
+bas_paint_left:
+                push    bc
+                push    de
+                ld      hl,(CSAVEA)
+                ld      (CLOC),hl
+                call    scanl_sub               ; HL = the pixels left of it, CLOC = the first
+                pop     de
+                ld      a,c
+                pop     bc
+                or      c
+                jp      z,bas_paint_next        ; the run had the colour already: not beyond it
+                push    ix
+                pop     bc
+                ld      a,b
+                add     a,c
+                ld      b,a
+                cp      212
+                jr      nc,bas_paint_back
+                push    bc                      ; the next row: the whole run
+                ld      bc,(CLOC)
+                push    bc
+                push    iy
+                pop     bc
+                push    hl
+                add     hl,bc
+                ex      (sp),hl
+bas_paint_back:
+                push    ix
+                pop     bc
+                ld      a,b
+                sub     c
+                cp      212
+                jp      nc,bas_paint_next
+                ld      b,a
+                xor     a
+                sub     c
+                ld      c,a
+                ld      a,h
+                or      l
+                jr      z,bas_paint_back_right
+                push    bc                      ; the row it came from: only where the run is wider, left
+                push    hl
+                ld      hl,(CLOC)
+                ex      (sp),hl
+                push    hl
+bas_paint_back_right:
+                bit     7,d
+                jp      z,bas_paint_next
+                push    bc                      ; and right
+                ld      hl,(CSAVEA)
+                add     hl,de
+                push    iy
+                pop     bc
+                add     hl,bc
+                push    hl
+                ld      hl,0
+                or      a
+                sbc     hl,de
+                push    hl
+                jp      bas_paint_next
+
+; [,[colour]] at HL: ATRBYT, from A when none is given; HL behind it
+bas_draw_colour:
+                push    af
+                call    bas_comma_end
+                jr      nc,bas_draw_colour_none
+                call    bas_next
+                jp      z,bas_missing
+                cp      ','
+                jr      z,bas_draw_colour_none
+                pop     de
+                call    bas_byte
+                jr      bas_draw_colour_value
+bas_draw_colour_none:
+                pop     af
+bas_draw_colour_value:
+                call    setatr
+                ret     nc
+                jp      bas_illegal
+
+; [,operation] at the statement's end: LOGOPR
+bas_draw_operation:
+                call    bas_comma_end
+                ld      a,0
+                call    c,bas_next_operation
+                ld      (LOGOPR),a
+                ret
+
+bas_jump:
+                jp      (ix)

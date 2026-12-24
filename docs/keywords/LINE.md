@@ -78,6 +78,25 @@ the `B` is a variable: a line in colour B.
 The whole set of errors `LINE` raises is {2, 5, 6, 13, 24}, the same on both
 machines.
 
+## On MSX2 and up
+
+`LINE` also draws in `SCREEN 4` to `8`, with the coordinates and colours of [`PSET`](PSET.md#on-msx2-and-up). In `SCREEN 5` and up an operation may
+follow, behind the place of `B` or `BF`:
+
+```
+LINE [[STEP](<x1>,<y1>)]-[STEP](<x2>,<y2>)[,[<colour>][,[B|BF][,<operation>]]]
+```
+
+- `LINE(1,2)-(30,40),5,,XOR` is a line with an operation; without the empty place, `,5,XOR`, it is a `Syntax error`.
+- An end outside the screen is moved to the edge before the line is drawn, as in `SCREEN 2`. The last point stays where it was asked for.
+- **A box's corners are drawn once**, so `XOR` leaves the whole outline. Only when its top and bottom are next to each other are the two sides
+  drawn twice, and `XOR` makes them disappear.
+- A comma at the end is error 24, `Missing operand`, except in the place of `B`: `LINE(1,2)-(30,40),5,` is a `Syntax error`.
+
+Measured line by line on the NMS 8250, the FS-A1WSX and the FS-A1GT; zerobas's MSX2 test machine gives the same answers, to the byte in video memory
+([`drawstmt2_probe.py`](../../evidence/drawstmt2_probe.py), [`drawstmt2_probe.out`](../../evidence/drawstmt2_probe.out), 440 lines for all the
+drawing statements; `make drawstmt2-acceptance`). The statement runs in the sub-ROM there ([basic_sub.asm](../../cbios/src/basic_sub.asm)).
+
 ## Example
 
 ```

@@ -656,10 +656,6 @@ GFX_ASPMAJ      equ     BUFTX + 11   ; 0 = x-major (aspect<=1), 1 = y-major (asp
 GFX_ASPS        equ     $F670   ; 8.8 minor scale S, round(minor_ratio*256); 256=no scale (2)
 GFX_ARCF        equ     BUFTX + 12   ; 0 = full circle (ignore S/E), 1 = arc (apply the mask) (1)
                                 ; in BUFTX (CIRCLE)
-GFX_SVX         equ     $F5C4   ; start boundary vector X, screen-offset scaled ints (2)
-GFX_SVY         equ     $F5C6   ; start boundary vector Y (2)
-GFX_EVX         equ     $F5C8   ; end boundary vector X (2)
-GFX_EVY         equ     $F5CA   ; end boundary vector Y (2)
 GFX_FULLW       equ     $F5CC   ; full-wrap flag (0/1): the two boundaries land in the
                                 ; SAME (octant,pos) cell but their RAW (oct,u14) records
                                 ; differ -- a near-2*pi sweep, keep everything. (1)

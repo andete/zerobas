@@ -89,7 +89,7 @@ COPY <file name> TO <array>
 | the file ends before the picture does | 55 `Input past end` |
 | the file is not there | 53 `File not found` |
 
-Measured line by line on the NMS 8250, the FS-A1WSX and the FS-A1GT, 397 lines; zerobas's MSX2 test machine gives the same answers
+Measured line by line on the NMS 8250, the FS-A1WSX and the FS-A1GT, 398 lines; zerobas's MSX2 test machine gives the same answers
 ([`copystmt2_probe.py`](../../evidence/copystmt2_probe.py), [`copystmt2_probe.out`](../../evidence/copystmt2_probe.out),
 [`copydisk2_probe.py`](../../evidence/copydisk2_probe.py), [`copydisk2_probe.out`](../../evidence/copydisk2_probe.out);
 `make copystmt2-acceptance`). The statement runs in the sub-ROM there ([basic_sub.asm](../../cbios/src/basic_sub.asm)), which hands

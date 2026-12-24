@@ -69,6 +69,21 @@ PAINT [STEP](<x>,<y>)[,[<colour>][,<border>]]
 The errors measured for `PAINT` are {2, 5, 6, 13, 24}, the same on both
 machines.
 
+## On MSX2 and up
+
+`PAINT` also fills in `SCREEN 4` to `8`, with the coordinates and colours of [`PSET`](PSET.md#on-msx2-and-up). `SCREEN 4` works as `SCREEN 2`. In
+`SCREEN 5` and up, as in `SCREEN 3`, the border may have another colour than the paint: `PAINT(30,30),7,5` fills up to colour 5. Without it the
+border is the paint's own colour.
+
+- **A row that is wholly in the paint's colour already stops it.** Where a band in the paint's colour crosses the area from border to border, what lies
+  behind it stays as it was.
+- There is no operation. Text behind the border colour is a `Syntax error`, after the area is filled.
+- A start outside the screen is error 5, `Illegal function call`; a start on the border fills nothing.
+
+Measured line by line on the NMS 8250, the FS-A1WSX and the FS-A1GT; zerobas's MSX2 test machine gives the same answers, to the byte in video memory
+([`drawstmt2_probe.py`](../../evidence/drawstmt2_probe.py), [`drawstmt2_probe.out`](../../evidence/drawstmt2_probe.out), 440 lines for all the
+drawing statements; `make drawstmt2-acceptance`). The statement runs in the sub-ROM there ([basic_sub.asm](../../cbios/src/basic_sub.asm)).
+
 ## Example
 
 ```

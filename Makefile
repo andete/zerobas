@@ -2820,15 +2820,25 @@ setstmt2-acceptance: machines
 	python3 -u evidence/setstmt2_probe.py --check zerobas_MSX2_EU
 
 # --- sprstmt2-acceptance: PUT SPRITE, COLOR SPRITE, COLOR SPRITE$ and SPRITE$ of the MSX2 test machine: the error or every changed
-# byte of video memory and the registers after 244 lines, as the NMS 8250, FS-A1WSX and FS-A1GT answer -------
+# byte of video memory and the registers after 247 lines, as the NMS 8250, FS-A1WSX and FS-A1GT answer -------
 sprstmt2-acceptance: machines
 	python3 -u evidence/sprstmt2_probe.py --check zerobas_MSX2_EU
 
 # --- copystmt2-acceptance: COPY of the MSX2 test machine between the screen, arrays and disk files: the error, every changed byte of
-# video memory or the array's words after 397 lines, as the NMS 8250, FS-A1WSX and FS-A1GT answer -------
+# video memory or the array's words after 398 lines, as the NMS 8250, FS-A1WSX and FS-A1GT answer -------
 copystmt2-acceptance: machines disk/empty720.dsk
 	python3 -u evidence/copystmt2_probe.py --check zerobas_MSX2_EU
 	python3 -u evidence/copydisk2_probe.py --check zerobas_MSX2_EU_DISK
+
+# --- circgrp1-acceptance: CIRCLE's radius lines, the last point LINE, DRAW, CIRCLE, PSET and PAINT leave, the default shape, and POINT in every
+# mode, on MSX1: 79 lines as the VG-8020 answers -------
+circgrp1-acceptance: machines
+	python3 -u evidence/circgrp1_probe.py --check zerobas_MSX1_EU
+
+# --- drawstmt2-acceptance: PSET, PRESET, POINT, LINE, PAINT, CIRCLE and DRAW of the MSX2 test machine in SCREEN 4 to 8: the error, every
+# changed byte of video memory and the graphics cells after 440 lines, as the NMS 8250, FS-A1WSX and FS-A1GT answer -------
+drawstmt2-acceptance: machines
+	python3 -u evidence/drawstmt2_probe.py --check zerobas_MSX2_EU
 
 # --- frames-acceptance: SAVSTK is the newest FOR or GOSUB frame, and the frames are the references': their token, the
 # trap's entry, the line and the place in the text, a zero word at the end -------

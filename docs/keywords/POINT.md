@@ -54,6 +54,15 @@ the pair an offset from the last point drawn.
 The errors measured for `POINT` on the reference are {2, 13}, the same on
 both machines.
 
+## On MSX2 and up
+
+`POINT` also reads in `SCREEN 4` to `8`: 0 to 15 in `SCREEN 5` and `7`, 0 to 3 in `SCREEN 6`, 0 to 255 in `SCREEN 8`, from the active page. Outside the
+screen it is -1: from x = 256 (512 in `SCREEN 6` and `7`) and from y = 212.
+
+Measured line by line on the NMS 8250, the FS-A1WSX and the FS-A1GT; zerobas's MSX2 test machine gives the same answers, to the byte in video memory
+([`drawstmt2_probe.py`](../../evidence/drawstmt2_probe.py), [`drawstmt2_probe.out`](../../evidence/drawstmt2_probe.out), 440 lines for all the
+drawing statements; `make drawstmt2-acceptance`). The dot is read by the BIOS (`SCALXY`, `MAPXYC` and `READC`), on MSX1 as well.
+
 ## Example
 
 ```

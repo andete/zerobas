@@ -50,6 +50,7 @@ SETUP = re.compile(r"((?:SCREEN \d(?:,\d)?|WIDTH 80):)?(.*)")            # a mod
 NAME = "vdpstmt2_probe"                          # another probe with lines of its own sets these (sprstmt2_probe.py)
 PRE = "SCREEN 0:"
 POST = ""                                       # behind a statement that returns before the VDP is done: a wait
+SUM = False                                     # a sum over all changed bytes, their places and values, when they are not all named
 DISK = None                                     # a disk image: every run gets a copy of its own
 FILL = ()                                       # SCREEN 5 to 8: rows of the picture that get eight bytes of dots at their left end
 GAP = 4.5                                       # seconds of the machine's time for a line
@@ -73,10 +74,10 @@ proc snap {{w}} {{ set ::on 0; set r "[lindex $::I $::i]|$w"
   append r " SAV=[h2 0xF3DF 8][h2 0xFFE7 16]"
   append r " VDP=[dbg {{VDP regs}} 0 28]"; append r " PAL=[dbg {{VDP palette}} 0 32]"
   append r " A=[h2 [expr {{[peek16 0xF6C2]+3}}] 8]"
-  set v [debug read_block VRAM 0 131072]; set n 0; set t {{}}
+  set v [debug read_block VRAM 0 131072]; set n 0; set t {{}}; set q 0
   for {{set j 0}} {{$j<131072}} {{incr j 1024}} {{ set x [string range $v $j [expr {{$j+1023}}]]; set y [string range $::vram $j [expr {{$j+1023}}]]
-    if {{$x ne $y}} {{ binary scan $x cu* X; binary scan $y cu* Y; for {{set k 0}} {{$k<1024}} {{incr k}} {{ if {{[lindex $X $k]!=[lindex $Y $k]}} {{ incr n; if {{$n<={SHOW}}} {{append t [format /%05X:%02X [expr {{$j+$k}}] [lindex $X $k]]}} }} }} }} }}
-  append r " VRAM=$n$t"; puts $::o $r; back }}
+    if {{$x ne $y}} {{ binary scan $x cu* X; binary scan $y cu* Y; for {{set k 0}} {{$k<1024}} {{incr k}} {{ if {{[lindex $X $k]!=[lindex $Y $k]}} {{ incr n; set q [expr {{($q*31+$j+$k+[lindex $X $k]*7)&0xFFFFFF}}]; if {{$n<={SHOW}}} {{append t [format /%05X:%02X [expr {{$j+$k}}] [lindex $X $k]]}} }} }} }} }}
+  append r " VRAM=$n$t"; if {{{int(SUM)} && $n>{SHOW}}} {{append r [format /sum:%06X $q]}}; puts $::o $r; back }}
 # what a line changed is put back, so that the next one starts from the same state
 proc keep {{}} {{ if {{{int(WIPE)} && [peek 0xFCAF]>4}} {{ set a [expr {{[peek 0xFCAF]>6?65536:32768}}]; debug write_block VRAM $a [binary format x[expr {{131072-$a}}]]
     debug write_block VRAM [expr {{$a==65536?0xD400:0x6A00}}] [binary format x2816] }}
@@ -124,7 +125,7 @@ def fields(d):
     r = {k: v for k, v in d.items() if k not in ("SAV", "VDP")}; s, v = d["SAV"], d["VDP"]
     r.update((f"copy {i}", s[2 * i:2 * i + 2]) for i in range(24) if i not in (9, 16, 18, 19))
     r.update((f"R#{i}", v[2 * i:2 * i + 2]) for i in (*range(8), 14, 15))
-    if int(d["VRAM"].split("/")[0]) > max(9, SHOW): r["VRAM"] = "a new screen"
+    if not SUM and int(d["VRAM"].split("/")[0]) > max(9, SHOW): r["VRAM"] = "a new screen"
     return r
 
 

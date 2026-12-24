@@ -183,20 +183,6 @@ def pymirror8(x, y):
             ((y, x), 7), ((y, -x), 0), ((-y, x), 4), ((-y, -x), 3)]
 
 
-def py_spoke_vec(octant, pos, r):
-    """gwp_spoke_vec: the octant point at a boundary, pre-minor-scale."""
-    k = pos if octant % 2 == 0 else py_mmax(r) - pos
-    last = None
-    for qx, qy in pymidpoint(r):
-        last = (qx, qy)
-        if qx == k:
-            break
-    qx, qy = last
-    for (vx, vy), o in pymirror8(qx, qy):
-        if o == octant:
-            return vx, vy
-
-
 # (label, start_angle, end_angle) -- the 4 pinned arcs; (cx,cy,r) and the
 # captured point set come from G4_DATA.
 ARC_CASES = [
@@ -959,33 +945,24 @@ def run():
         check(got == want, f"wedge_prep ({soct},{su})..({eoct},{eu}) r={r} "
               f"-> {got} (want {want})")
 
-    # --- spoke endpoint = the octant point at the boundary ------------------
-    # Reference capture, round 3: the spoke at theta=-0.01 lands on (15,0), the
-    # octant point, not (15,-1). That row is the teeth here.
-    SPOKE_CASES = [
-        # theta, r, want (pre-scale vector, screen convention)
-        (0.01, 15, (15, 0)),           # round 3
-        (1.57, 15, (1, -15)),          # the gate's own spoke_270 endpoint
-        (0.1, 15, (15, -1)),           # spoke_wedge2's short spoke
-        (1.57, 400, (1, -400)),        # r=400: a 255-capped vector gives (1,-398)
-        (3.14, 20, (-20, -1)),         # octant 3, step 1 mirrored: the
-                                       # boundary is 0.002 rad shy of pi
-        (4.71, 20, (-1, 20)),          # three-quarters, y positive (screen)
-    ]
-    for theta, r, want in SPOKE_CASES:
-        os_, us = py_marshal(theta)
-        zwedge_prep(m, os_, us, 0, 0, r, sneg=1)
-        got = (_rd16s(m, "GFX_SVX"), _rd16s(m, "GFX_SVY"))
-        check(got == want, f"spoke vec theta={theta} r={r} -> {got} "
-              f"(want {want})")
-    # minor scale applies to the spoke vector: ASPS=128 halves the minor (y)
-    os_, us = py_marshal(0.5)
-    zwedge_prep(m, os_, us, 0, 0, 100, sneg=1, asps=128)
-    sx, sy = _rd16s(m, "GFX_SVX"), _rd16s(m, "GFX_SVY")
-    zwedge_prep(m, os_, us, 0, 0, 100, sneg=1, asps=256)
-    fx, fy = _rd16s(m, "GFX_SVX"), _rd16s(m, "GFX_SVY")
-    check(sx == fx and sy == (0 - ((abs(fy) * 128 + 128) >> 8)),
-          f"spoke vec minor scale: ASPS=128 halves y ({fx},{fy})->({sx},{sy})")
+    # --- a spoke goes where the arc's end is, instead of its dot -----------
+    # Arc from octant 1, position 3 to octant 2, position 5; M = 14.
+    for octant, qx, sneg, eneg, want in [
+        (1, 11, 1, 0, (1, True)),       # the start: M - 3 in an odd octant
+        (1, 11, 0, 1, (1, False)),      # its angle is not negative: a dot
+        (1, 10, 1, 1, (1, False)),      # inside the arc
+        (2, 5, 1, 1, (1, True)),        # the end
+        (2, 5, 1, 0, (1, False)),
+        (2, 6, 1, 1, (0, None)),        # outside
+    ]:
+        m.poke(m.addr("GFX_SNEG"), sneg)
+        m.poke(m.addr("GFX_ENEG"), eneg)
+        cf = zcirc_keep(m, 1, 14, (1, 3), (2, 5), 0, 0, octant, qx)
+        got = (int(cf), not m.cpu.f & 0x40 if cf else None)
+        check(got == want, f"spoke at octant {octant} step {qx} neg {sneg}{eneg} "
+              f"-> {got} (want {want})")
+    m.poke(m.addr("GFX_SNEG"), 0)
+    m.poke(m.addr("GFX_ENEG"), 0)
 
     # --- Full integration: real wedge_prep + real octant loop + real keep ---
     # (static octant per mirror, the loop's own qx) == every captured VG-8020

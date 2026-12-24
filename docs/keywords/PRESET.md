@@ -52,6 +52,15 @@ The errors measured for `PRESET` on the reference are {2, 5, 13}, and
 zerobas matches each one. An out-of-range coordinate (error 6) and a dangling
 comma (error 24) were measured for `PSET`, not separately for `PRESET`.
 
+## On MSX2 and up
+
+As [`PSET`](PSET.md#on-msx2-and-up): `SCREEN 4` to `8`, and in `SCREEN 5` and up an operation behind the colour, `PRESET(10,20),,XOR`. The
+background colour is still what it takes when none is given.
+
+Measured line by line on the NMS 8250, the FS-A1WSX and the FS-A1GT; zerobas's MSX2 test machine gives the same answers, to the byte in video memory
+([`drawstmt2_probe.py`](../../evidence/drawstmt2_probe.py), [`drawstmt2_probe.out`](../../evidence/drawstmt2_probe.out), 440 lines for all the
+drawing statements; `make drawstmt2-acceptance`). The statement runs in the sub-ROM there ([basic_sub.asm](../../cbios/src/basic_sub.asm)).
+
 ## Example
 
 ```

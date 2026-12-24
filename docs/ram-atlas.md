@@ -527,7 +527,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F3E8-$F3E8` | 1 | B:M | I:M H:M D:M B:M | I:M H:M B:M | I:M H:M D:M B:M | I:M H:M B:M | B:M | H:M D:M B:M | H:M B:M |  |
 | `$F3E9-$F3E9` | 1 |   |   |   |   |   |   |   |   | FORCLR |
 | `$F3EA-$F3EB` | 2 |   |   |   |   |   | b:R | b:R | b:R | BAKCLR, BDRCLR |
-| `$F3EC-$F3F1` | 6 |   |   |   |   |   |   |   |   | GFX_SN, GFX_SDESC, GFX_SC |
+| `$F3EC-$F3F1` | 6 |   |   |   |   |   |   |   |   | GFX_SN, GFX_SC |
 | `$F3F2-$F3F2` | 1 |   |   |   |   |   |   | B:M |   | ATRBYT |
 | `$F3F3-$F3F5` | 3 |   |   |   |   |   |   |   |   | QUEUES, GFX_CPHASE |
 | `$F3F6-$F3F6` | 1 | B:M | I:M H:M D:M B:M | I:M H:M B:M | I:M H:M D:M B:M | I:M H:M B:M | B:M | I:M H:M D:M B:M | I:M H:MD B:M | SCNCNT, BD_SCNCNT |
@@ -537,7 +537,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F410-$F413` | 4 |   |   |   |   |   |   |   |   |  |
 | `$F414-$F415` | 2 |   |   |   |   |   |   | B:M |   | ERRFLG, LPTPOS |
 | `$F416-$F416` | 1 |   | B:M | B:M | B:M | B:M |   | B:M | B:M | PRTFLG |
-| `$F417-$F41B` | 5 |   |   |   |   |   |   |   |   | NTMSXP, GFX_G8N, GFX_VLEN |
+| `$F417-$F41B` | 5 |   |   |   |   |   |   |   |   | NTMSXP, GFX_G8N |
 | `$F41C-$F41D` | 2 |   | B:MD | B:MD | B:MD | B:MD |   | B:MD | B:MD | CURLIN |
 | `$F41E-$F41E` | 1 |   |   |   |   |   |   | B:M |   | KBFMIN |
 | `$F41F-$F43C` | 30 |   | B:M | B:M | B:M | B:M |   | B:S | B:S | TOKBUF |
@@ -583,8 +583,8 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F5BE-$F5BF` | 2 |   |   |   | B:DR | B:DR |   |   |   | GFX_TY2 |
 | `$F5C0-$F5C1` | 2 |   |   | H:D | B:DR | H:D B:DR |   |   |   |  |
 | `$F5C2-$F5C2` | 1 |   |   | H:D | B:R | H:D B:R |   |   |   |  |
-| `$F5C3-$F5C4` | 2 |   |   | B:D | B:R | B:DR |   |   |   | GFX_SVX |
-| `$F5C5-$F5D2` | 14 |   |   |   | B:R | B:R |   |   |   | GFX_SVY, GFX_EVX, GFX_EVY, GFX_FULLW, GFX_QX, GFX_QY, GFX_QD |
+| `$F5C3-$F5C4` | 2 |   |   | B:D | B:R | B:DR |   |   |   |  |
+| `$F5C5-$F5D2` | 14 |   |   |   | B:R | B:R |   |   |   | GFX_FULLW, GFX_QX, GFX_QY, GFX_QD |
 | `$F5D3-$F5F3` | 33 |   |   |   |   |   |   |   |   | GFX_PX, GFX_PY, GFX_CS_AX, GFX_CS_AY, GFX_M, GFX_WS_P, GFX_WS_O, GFX_WE_P, GFX_WE_O, GF... |
 | `$F5F4-$F5F7` | 4 |   |   |   |   |   | b:S | b:S B:S | b:S | DB_CUR, DB_MORE, DB_RESUME |
 | `$F5F8-$F5FF` | 8 |   |   |   |   |   |   |   |   | GFX_DJ, GFX_BAD, SSE_OUT/TSV_PTR, TSV_CNT |

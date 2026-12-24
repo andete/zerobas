@@ -21,7 +21,10 @@
         ⚠️ Open: the title and the password are kept but not used at start-up.
       ✅ `PUT SPRITE` from SCREEN 4, `COLOR SPRITE` and `COLOR SPRITE$` (`sprstmt2-acceptance`); `SPRITE$` in the main ROM through the BIOS;
         the coordinates at `$579C` and `$57AB`, as on nine machines, so `LINE @(x,y)`, `CIRCLE @`, `PAINT @` and `PUT SPRITE n,@` work.
-      ✅ `COPY` between the screen, arrays and files (`copystmt2-acceptance`, 397 lines); `$5EA4` finds a whole array with `SUBFLG` = 1, on
+      ✅ `COPY` between the screen, arrays and files (`copystmt2-acceptance`, 398 lines); `$5EA4` finds a whole array with `SUBFLG` = 1, on
         MSX1 too, as nine machines do. Fixed on the way in C-BIOS's file calls (BLTVD): a file that ends before the picture is error 55.
-      ➡️ Next in step 2: drawing in `SCREEN` 5 to 8 (`PSET`, `PRESET`, `LINE`, `CIRCLE`, `PAINT`, `DRAW`, `POINT`). MSX2+ and turbo R follow the MSX2 machine: on the MSX2+ slot 3 is
+      ✅ Drawing in `SCREEN` 4 to 8 (`drawstmt2-acceptance`, 440 lines): `PSET`, `PRESET`, `LINE`, `PAINT` in the sub-ROM; `POINT` through the BIOS on every
+        machine; `CIRCLE` and `DRAW` by the VDP. Fixed on the way, on MSX1 too: a radius line comes instead of the arc's last dot, `CIRCLE` and `DRAW` leave `GXPOS` as the
+        reference does and `CIRCLE` reads its default shape from `ASPCT1` and `ASPCT2` (`circgrp1-acceptance`). No slower than the NMS 8250 but for a whole-screen `PAINT`, 1 % (evidence/drawspeed2_probe.out).
+      ➡️ Next in step 2: `CLS`, `BEEP` and `KEY ON` through the sub-ROM's BIOS calls. MSX2+ and turbo R follow the MSX2 machine: on the MSX2+ slot 3 is
         full, and the turbo R's BIOS is about 700 bytes longer before BASIC and keeps `slot0_page1` in page 1.

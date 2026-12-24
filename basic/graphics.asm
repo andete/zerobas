@@ -67,6 +67,10 @@ ex_preset:
                 ld      e,a
                 ld      d,high FORCLR       ; DE = FORCLR / BAKCLR (DE is dead here)
                 ld      a,(de)
+    IF DEFINED MSX2_BASIC
+                ld      ix,$006D
+                call    gfx_bitmap
+    ENDIF
                 inc     hl                  ; past the PSET/PRESET token
                 and     $0F                 ; colour is a 4-bit nibble
                 ld      (GFX_C),a           ; the default, for gfx_attr
@@ -94,6 +98,23 @@ gfx_call_exec:                              ; LINE shares `call gfx_call / jp ex
                 call    gfx_call            ; op in A; HL restored
                 jp      exec_stmt           ; chain the next ':'-separated statement
 
+    IF DEFINED MSX2_BASIC
+; --- gfx_bitmap: in SCREEN 5 and up the statement is C-BIOS's sub-ROM's, at IX --------
+; In: HL = the byte in front of the text, A = what the entry gets. Below SCREEN 5 back, with both as they were.
+gfx_bitmap:
+                push    af
+                ld      a,(SCRMOD)
+                cp      5
+                jr      nc,gfx_bitmap_sub
+                pop     af
+                ret
+gfx_bitmap_sub:
+                rst     $10
+                pop     af
+                pop     de                  ; not back to the statement
+                jp      exc_sub
+    ENDIF
+
 ; --- ev_f_point: POINT(x,y) function -> the pixel's colour ------------------
 ; Reached from expr.asm's function dispatch (IX = cursor). No SCREEN-mode precheck
 ; (works in any mode). Off-screen -> -1. POINT is read-only: it resolves STEP
@@ -104,20 +125,12 @@ ev_f_point:
                 pop     hl                  ; HL = cursor (parse_coord's HL convention)
                 call    coord_read          ; BC = x, DE = y (int16, STEP resolved); HL past ')'
                 push    hl                  ; save the advanced cursor across the call
-                call    gfx_in_range        ; CF = 1 iff on-screen
-                jr      nc,pt_offscreen
-                ; POINT leaves GXPOS/GYPOS (BASIC-visible) and GRPAC untouched on both references, so x / y
-                ; go to the tenant in E / D rather than through the work area. DE rides
-                ; through gfx_tenant / sc_inl0 / subrom_call / CALSLT and is reloaded
-                ; with the result below.
-                ld      d,e                 ; D = y, 0..191 (gfx_in_range passed)
-                ld      e,c                 ; E = x, 0..255
-                ld      a,2                 ; GFX_OP = 2 -> tenant point read
-                ld      (GFX_OP),a
-                call    gfx_tenant
-                ld      a,(GFX_RES)         ; tenant result: pixel colour 0..15
+                call    $010E               ; SCALXY: C-flag set iff it is on the screen. The BIOS's pixel calls
+                jr      nc,pt_offscreen     ; leave GXPOS / GYPOS and GRPAC alone, as both references do
+                call    $0111               ; MAPXYC
+                call    $011D               ; READC
                 ld      e,a
-                ld      d,0                 ; DE = colour (positive)
+                ld      d,0
                 jr      pt_return
 pt_offscreen:
                 ld      de,$FFFF            ; off-screen POINT -> -1 (signed int16)
@@ -145,6 +158,12 @@ iv_seq:
 ; (the tenant clips per pixel); only |coord| > int16 (in parse_coord) or SCREEN 0/1
 ; raises.
 ex_line_gfx:
+    IF DEFINED MSX2_BASIC
+                dec     hl
+                ld      ix,$0075
+                call    gfx_bitmap
+                inc     hl
+    ENDIF
                 call    coord_first         ; BC = x1, DE = y1; at a '-' the last point
                 call    skip_spaces
                 cp      MINUS_TOKEN         ; '-' between the two coordinates is mandatory
@@ -246,10 +265,8 @@ gir_off:
 ; point in BC/DE for its own range test. Clobbers A only.
 gfx_mode_gate:
                 ld      a,(SCRMOD)
-                cp      3                   ; MULTICOLOUR, whose pixel ops
-                ret     z                   ; the tenant implements
-                cp      2                   ; SCREEN 2
-                ret     z
+                cp      2
+                ret     nc
                 jp      gfx_err5            ; SCREEN 0/1 -> Illegal function call
 
 ; --- gfx_eval_int16: "evaluate + strict-int16-check" pair -------------------
@@ -295,7 +312,11 @@ gfx_eval_colour:                            ; eval + strict int16 + 0..15 + GFX_
                                             ; gfx_eval_int16, so the depth under eval
                                             ; is unchanged; falls into the check + store
 gfx_store_colour_checked:
+    IF DEFINED MSX2_BASIC
+                xor     a                   ; a byte; SETATR refuses what the mode does not have
+    ELSE
                 ld      a,$F0               ; the 0..15 domain
+    ENDIF
                 call    gfx_chk_dom         ; A = E; ERR 5 if outside
                 ld      (GFX_C),a
                 ret
@@ -308,7 +329,9 @@ gfx_store_colour_checked:
 ; the end should be is a Syntax error here, before anything is drawn and with ATRBYT as it was.
 gfx_attr_fg:
                 ld      a,(FORCLR)
+    IF NOT DEFINED MSX2_BASIC
                 and     $0F
+    ENDIF
                 ld      (GFX_C),a
 gfx_attr:
                 push    bc
@@ -324,7 +347,14 @@ ga_comma:
                 call    nz,gfx_eval_colour
 ga_set:
                 ld      a,(GFX_C)
+    IF DEFINED MSX2_BASIC
+                call    $011A               ; SETATR: ATRBYT
+                jp      c,gfx_err5
+                ld      a,(ATRBYT)
+                ld      (GFX_C),a
+    ELSE
                 ld      (ATRBYT),a
+    ENDIF
                 pop     de
                 pop     bc
                 jp      skip_spaces
@@ -438,6 +468,10 @@ cp_done:
 ; which no sibling has.
 ; =============================================================================
 ex_paint:
+    IF DEFINED MSX2_BASIC
+                ld      ix,$0069
+                call    gfx_bitmap
+    ENDIF
                 inc     hl                  ; past the PAINT token
                 call    coord_first         ; BC = seed x, DE = seed y
                 ; --- work area := the seed, then the mode gate ---
@@ -540,7 +574,9 @@ ex_draw:
                 push    hl                  ; guard the statement cursor
                 call    gdw_hand_string     ; GFX_DVAL/GFX_DVLEN = the body + length
                 ld      a,(ATRBYT)
+    IF NOT DEFINED MSX2_BASIC
                 and     $0F
+    ENDIF
                 ld      (GFX_C),a           ; a colourless DRAW plots in ATRBYT, not FORCLR
                 ld      a,6                 ; GFX_OP = 6 -> tenant DRAW
                 ld      (GFX_OP),a

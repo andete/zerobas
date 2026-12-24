@@ -80,6 +80,16 @@ The errors measured for `DRAW` are {5, 13, 24}, the same on both machines.
 Not measured: how deep `X` sub-strings may nest, or what a string that runs
 itself (`A$="XA$;"`) does on the reference.
 
+## On MSX2 and up
+
+`DRAW` also draws in `SCREEN 4` to `8`, with the coordinates and colours of [`PSET`](PSET.md#on-msx2-and-up); in `SCREEN 8` `C` takes 0 to 255.
+
+- **It draws with the operation of the statement before it**: after `PSET(1,1),1,XOR`, `DRAW"R10"` is drawn with `XOR`.
+
+Measured line by line on the NMS 8250, the FS-A1WSX and the FS-A1GT; zerobas's MSX2 test machine gives the same answers, to the byte in video memory
+([`drawstmt2_probe.py`](../../evidence/drawstmt2_probe.py), [`drawstmt2_probe.out`](../../evidence/drawstmt2_probe.out), 440 lines for all the
+drawing statements; `make drawstmt2-acceptance`). The code is the one of `SCREEN 2`, with the lines by the VDP.
+
 ## Example
 
 ```

@@ -77,6 +77,20 @@ Any optional argument can be skipped with an empty comma:
 The errors measured for `CIRCLE` are {2, 5, 6, 13, 24}, the same on both
 machines.
 
+## On MSX2 and up
+
+`CIRCLE` also draws in `SCREEN 4` to `8`, with the coordinates and colours of [`PSET`](PSET.md#on-msx2-and-up).
+
+- **In `SCREEN 6` and `7` it is flattened to half its height**, because dots are half as wide there. The default comes from the work area:
+  `ASPCT2` (`$F40D`) is the height out of 256, and from 256 on `ASPCT1` (`$F40B`) is the width out of 256.
+- **It takes no operation.** The dots replace what is there, whatever the operation of the statement before was. The radius lines of a negative angle
+  do use that one: after `PSET(1,1),1,XOR` they are drawn with `XOR`.
+- **A radius line is drawn where the arc's end comes up, instead of that dot.** This shows with `XOR`, and in the last point: the centre in `SCREEN 5` and up.
+
+Measured line by line on the NMS 8250, the FS-A1WSX and the FS-A1GT; zerobas's MSX2 test machine gives the same answers, to the byte in video memory
+([`drawstmt2_probe.py`](../../evidence/drawstmt2_probe.py), [`drawstmt2_probe.out`](../../evidence/drawstmt2_probe.out), 440 lines for all the
+drawing statements; `make drawstmt2-acceptance`). The code is the one of `SCREEN 2`, with the dots and lines by the VDP.
+
 ## Example
 
 ```
@@ -110,6 +124,9 @@ proven is **RAM usage**.
 
 ## What we found, and how
 
+- **The details of a radius line** (fixed 2026-12-24). It comes instead of the arc's last dot, and it leaves the VDP's last point (`GXPOS`, `GYPOS`) at
+  the line's lower end, in SCREEN 3 in blocks of 4 by 4. zerobas drew the dot as well and left the centre there. The default shape now comes from
+  `ASPCT1` and `ASPCT2`, as on the VG-8020 ([`circgrp1_probe.out`](../../evidence/circgrp1_probe.out)).
 - **A negative radius was error 5 here** (fixed 2026-10-27, D-CIRCNEGR). When
   the graphics slice was designed the reference seemed to hang on one, and
   Joost signed off on error 5 as a documented deviation on 2026-07-21
@@ -157,6 +174,7 @@ arguments are read by `circleparse_tenant` in
 
 ## Tests that cover it
 
+- `make circgrp1-acceptance` — radius lines, the last point and the default shape, against the VG-8020.
 - `make graphics-acceptance` — whole bitmaps against the VG-8020: circles,
   ellipses, arcs, radius lines, large radii and off-screen centres.
 - `make lineerr-acceptance` — the error order shared with the other drawing
