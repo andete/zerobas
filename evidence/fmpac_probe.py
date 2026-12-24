@@ -3,9 +3,10 @@
 """What a game sees of an FM-PAC, and of our FM music cartridge.
 
     python3 evidence/fmpac_probe.py [EXTENSION ...]     default: fmpac and zerobas-music
-    python3 evidence/fmpac_probe.py check               zerobas-music against the FM-PAC's answers in evidence/fmpac_probe.out
+    python3 evidence/fmpac_probe.py check               zerobas-music against the FM-PAC's answers in evidence/fmpac_probe.out,
+                                                       on our own machine: it needs no ROM but ours
 
-A program in RAM calls the machine's RDSLT, WRSLT and CALSLT on the cartridge in slot 1 of a VG-8020:
+A program in RAM calls the machine's RDSLT, WRSLT and CALSLT on the cartridge in slot 1 (of a VG-8020, unless said otherwise):
   start    the registers $7FF6 (1: the chip answers on ports $7C and $7D) and $7FF7 (the bank) after the start-up
   iniopl   both after INIOPL ($4113), which must return
   sram     $4D at $5FFE and $69 at $5FFF turn the SRAM on: what it writes at $4000, $4800, $5000 and $5FFD, read back
@@ -63,7 +64,7 @@ def run(ext, machine="Philips_VG_8020"):
 if __name__ == "__main__":
     if sys.argv[1:] == ["check"]:
         ref = next(ln.split(None, 1)[1].strip() for ln in open(R + "/evidence/fmpac_probe.out") if ln.startswith("fmpac "))
-        our = run("zerobas-music"); same = ref.split(" | saved")[0] == our.split(" | saved")[0]
+        our = run("zerobas-music", "zerobas_MSX1_EU"); same = ref.split(" | saved")[0] == our.split(" | saved")[0]
         print(("PASS" if same else "FAIL") + f" zerobas-music: {our}" + ("" if same else f"\n     fmpac:         {ref}")); sys.exit(not same)
     print("# command: python3 evidence/fmpac_probe.py " + " ".join(sys.argv[1:]))
     for x in sys.argv[1:] or ["fmpac", "zerobas-music"]:
