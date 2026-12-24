@@ -948,10 +948,8 @@ cpow_dispatch:
 ; which jumps here. Entry contract: IX = the tenant entry, the text cursor
 ; pushed once beneath the return address.
 cpow_tail:
-                call    subrom_call         ; CF=1 iff sub-ROM absent. Result
-                                            ; in FAC (compute-only tenant).
+                call    subrom_call         ; the result in FAC (compute-only tenant)
                 pop     ix
-                jp      c,subrom_absent_error
                 jp      fac_is_dbl
 
 ; --- combine_cmp: ev_rel's numeric-compare site. Both-int -> cmp16_bits ----

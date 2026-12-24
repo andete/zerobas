@@ -17,10 +17,6 @@
 ; with pasmo 0.5.3, checked against the committed images, catches one that does not.
 ; Each comment names the file the alias came from.
 ; ===========================================================================
-err_illegal_fn  equ     err_illegal_fn_arr
-                                ; (from basic/interp.asm)
-err_subrom_absent equ   err_illegal_fn  ; shares interp.asm's identical "illegal
-                                ; (from basic/subromcall.asm)
 flt_int_result  equ     evsgn_settype
                                 ; (from basic/float.asm)
 inpc_synpop     equ     ex_let_err
@@ -54,10 +50,6 @@ exp_pos_syn     equ     pl_syntax           ; ERR 2 syntax error
                                 ; (from basic/print.asm)
 gfx_err5        equ     gb_illegal  ; ERR 5 (PSET/PRESET in SCREEN 0/1)
                                 ; (from basic/graphics.asm)
-gfx_absent      equ     gfx_err5
-                                ; (from basic/graphics.asm)
-pl_absent       equ     gb_illegal  ; defensive: merged ROM always ships the tenant
-                                ; (from basic/play.asm)
 pu_ifc          equ     gb_illegal
                                 ; (from basic/printusing.asm)
 snd_illegal     equ     gb_illegal  ; ERR 5 (register out of 0..13)

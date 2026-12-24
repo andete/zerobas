@@ -4158,6 +4158,8 @@ evidence/opensame_kwtime.out	d6892903df02	tools/install-repack-machine.py	--merg
 evidence/opensame_walls.out	d6892903df02				unknown	
 evidence/openwild_knife.py	0fd78783b54c				n/a	
 evidence/openwild_kwtime.out	4dcead09c863	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \	C-BIOS_MSX1_EU_REPACK_DISK	stated	file
+evidence/operands_probe.out		evidence/operands_probe.py			stated	file
+evidence/operands_probe.py					n/a	
 evidence/outdlp_fail_fixed.out	530f3d458908				unknown	
 evidence/outdlp_fail_probe.py	530f3d458908				n/a	
 evidence/outdlp_fail_run.out	530f3d458908				unknown	

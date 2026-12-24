@@ -455,26 +455,16 @@ pm_lp:          ld      a,(hl)
 
 ; --- pm_sub: the body lives in the sub-ROM (docs/spec-basic-msgsub.md §3.1) ----
 ; Sub-hosted ERR messages are emitted in sub-ROM PAGE 1 (SUBROM_IDX_ERRMSG) through
-; BIOS CHPUT. The tenant reads ERRFLG itself, so nothing marshals; HL is guarded only
-; for the fall-through below.
+; BIOS CHPUT. The tenant reads ERRFLG itself, so nothing marshals.
 ;
 ; Why a copy here: print_string and print_msg
 ; are in main page 1, which a page-1 CALSLT switches out, and check_tenant_closure
 ; --page1 enforces "no main-page-1 escape". So the sub-ROM cannot call back into this routine, and
 ; duplicating a nine-instruction CHPUT loop sub-side is contract-forced.
 ;
-; `ret nc` / `jr pm_lp` is the absent-sub-ROM degradation, and why err_subhosted is
-; one byte sited directly before err_unprintable (basic/interp.asm): subrom_call
-; returns CF=1 without calling when there is no sub-ROM; the loop then resumes at the
-; NEXT byte, the `U` of `Unprintable`. (A tokenised program can arrive from tape or
-; disk, so the absent case is reachable.)
-;
-; Nothing rides back but CF. `A` is not preserved across CALSLT (basic/float-arith.asm)
-; and subrom_call's own CF means "absent", never a tenant result, so the tenant cannot
-; say "not my code" and must answer every code, out-of-table ones with its own
-; `Unprintable error`. That is what lets rerr_unprintable route the whole out-of-dense
-; range here. `pop hl` does not disturb the flags, so the CF tested below is still
-; subrom_call's.
+; Nothing rides back: the tenant cannot say "not my code" and must answer every code,
+; out-of-table ones with its own `Unprintable error`. That is what lets rerr_unprintable
+; route the whole out-of-dense range here.
 ;
 ; Its main caller is fre_abort_low (abort path, SP reset). The push/pop fence
 ; below makes BC, DE and IX survive, so a new caller need not re-derive that they
@@ -482,15 +472,14 @@ pm_lp:          ld      a,(hl)
 pm_sub:         push    bc                  ; the fence: BC/DE/IX survive
                 push    de
                 push    ix
-                push    hl                  ; the fall-through pointer, not an arg
-                call    sr_inl1
+                push    hl
+                call    sc_inl1
                 db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_ERRMSG)
                 pop     hl
-                pop     ix                  ; POP does not touch flags, so the CF
-                pop     de                  ;    tested below is still subrom_call's
+                pop     ix
+                pop     de
                 pop     bc
-                ret     nc                  ; the tenant printed the body -> done
-                jr      pm_lp               ; ABSENT -> "Unprintable error"
+                ret
 
 print_msg:      call    print_msg_stopcr    ; direct mode: body + CRLF
                 jp      print_crlf
@@ -1491,7 +1480,7 @@ ex_bload:
 ex_ls:                                      ; do_run's name arm: C = RUN_TOKEN
                 ld      ix,SUBROM_ENTRY_BASE_P1+3*SUBROM_IDX_LOADSAVE
                 call    subrom_call         ; HL / C in; DE / HL out
-                jr      exs_tail            ; the same absent test and continuation
+                jr      exs_tail            ; the same continuation
 ex_delete:
 ex_auto:
 ex_renum:
@@ -1501,7 +1490,7 @@ ex_width:
 ex_key:
                 ld      c,a                 ; C = the statement token
                 call    scr_call            ; the SCRSTMT tenant (+ CLMLST, basic/catalias.asm)
-                jr      exs_tail            ; the same absent test and continuation
+                jr      exs_tail            ; the same continuation
 ex_open:
 ex_close:
 ex_merge:
@@ -1511,7 +1500,6 @@ ex_file:
                 ld      ix,SUBROM_ENTRY_BASE_P0+3*SUBROM_IDX_FILESTMT
                 call    subrom_call         ; HL / C in; DE / HL out
 exs_tail:
-                jp      c,subrom_absent_error
                 push    de
                 ; DE = the tenant's continuation: every `ld de,p0_X / ret` exit of
                 ; file_tenant (sub/filestmt.asm; sub.sym: p0_X = main's X), of ls_tenant

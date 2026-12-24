@@ -35,8 +35,8 @@ Allowed sources (same master list as [`../README.md`](../README.md)):
   [`../basic/sysvars.inc`](../basic/sysvars.inc)). Used only by the S2a skeleton
   pings so the boot-gate probe can observe the round-trip; S2b's dispatch stub
   formalises the marshalling block that begins here.
-- **`SUB_SLOT`, `SUBSLOT_OK` = $FC88, `EXBRSA` = $FAF8.** `SUB_SLOT` is a build constant, the slot our own sub-ROM
-  sits in (*own choice*). `SUBSLOT_OK` is an own cell. `EXBRSA` is the published MSX2 sub-ROM-slot work area (*source:*
+- **`SUB_SLOT`, `EXBRSA` = $FAF8.** `SUB_SLOT` is a build constant, the slot our own sub-ROM
+  sits in (*own choice*). `EXBRSA` is the published MSX2 sub-ROM-slot work area (*source:*
   MSX2 TH work-area map); on MSX1 it stays 0, as on both MSX1 references.
 - **`sub/tkfloat.asm` — the float literal CRUNCH (WAVE 1 tenant, now a co-located
   callee of the WAVE 2 whole-tokeniser eviction).** *Own design*, copied verbatim
@@ -150,9 +150,8 @@ Allowed sources (same master list as [`../README.md`](../README.md)):
   MSX-BASIC reference — the published table is measurably wrong about ERR 17's
   capitalisation, which is why it is not the source. The full argument is in
   [`../basic/PROVENANCE.md`](../basic/PROVENANCE.md) under the error-message row.
-  ⚠️ The `Unprintable error` fallback here **duplicates** main's `err_unprintable`
-  on purpose: the tenant cannot signal "not my code" (`A` is not preserved across
-  CALSLT and `subrom_call`'s CF means "absent"), so it must answer every input.
+  ⚠️ The tenant cannot signal "not my code", so it answers every input, an unknown
+  one with `Unprintable error`.
   *Source:* own design; the text itself is measured as above.
 - **(c) An own-design sub-ROM interrupt trampoline.** Real MSX2 sub-ROMs carry an
   equivalent (a valid `$0038` entry that services the interrupt in the main slot);

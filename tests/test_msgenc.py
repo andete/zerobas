@@ -43,8 +43,6 @@ LOW = int(re.search(r"^BASIC_ORG:\s+equ\s+\$([0-9A-Fa-f]+)",
 # sub-ROM image the same way. Moving a message between the two images means
 # moving its row between the dicts in the same edit, or the assertion is lost.
 EXPECT = {
-    "err_illegal_fn":       "Illegal function call",
-    "err_unprintable":      "Unprintable error",
     "err_io":               "load error",
     "err_mem":              "Out of memory",
     # err_too_complex / err_out_of_str / err_subscript / err_redim are pinned in
@@ -62,7 +60,6 @@ EXPECT = {
 ALIASES = {
     "err_stack":         "err_mem",
     "err_prog_mem":      "err_mem",
-    "err_subrom_absent": "err_illegal_fn",
 }
 
 
@@ -138,23 +135,6 @@ def main():
     # that spots those 9 B would corrupt it silently. The check itself lives
     # sub-side (see the end of this function).
 
-    # Absent-sub-ROM fall-through: err_subhosted is one byte (MSGESC_SUB) sited
-    # so that err_unprintable is the very next byte. With no sub-ROM,
-    # subrom_call returns CF=1 without calling and pm_sub resumes the decode
-    # loop right there, so the machine prints `Unprintable error` instead of
-    # nothing. This does not rest on "ERROR 12 cannot be typed without the
-    # sub-ROM", which is false for a program loaded already-tokenised from tape
-    # or disk. Relocating or tidying a one-byte string would break it and
-    # nothing else in the tree would notice.
-    subgap = syms["err_unprintable"] - syms["err_subhosted"]
-    if subgap != 1:
-        fails.append(
-            f"err_unprintable is no longer the byte AFTER err_subhosted "
-            f"(gap {subgap}, want 1). The absent-sub-ROM fall-through in "
-            f"print_msg_stopcr's pm_sub arm now decodes whatever sits between "
-            f"them -- see basic/interp.asm and docs/spec-basic-msgsub.md §3.1.")
-    else:
-        print("PASS  adjacent err_unprintable directly follows err_subhosted")
     # The byte err_subhosted holds must still be the one escape the decoder
     # dispatches on; a plain-text "tidy-up" would print a raw control character
     # instead of reaching the sub-ROM tenant.

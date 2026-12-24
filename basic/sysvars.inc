@@ -2352,14 +2352,7 @@ PLF_RA2         equ     $F839   ; ...and for its DIRECT caller's (combine_add/ (
                                 ; in a register: DE (and BC) stay live across the
                                 ; call for the combine_* callers (2)
 ; --- sub-ROM dispatch (subrom S2b, docs/spec-basic-subrom.md §3c/§3g) ---------
-; Recorded by try_sub_slot at the start; read by subrom_call at dispatch, on every
-; tenant call, so it must survive a program load.
-; SUB_PING ($F105, sub/equates.inc) is the injection-gate cell and is not referenced by
-; main-ROM code. The slot itself is the constant SUB_SLOT. SUBSLOT_OK is outside SLTWRK
-; ($FD09..), whose first entries the MSX standard hands to whatever ROM owns that (slot,
-; page): it is in TRPTBL's reserved tail, past the 18 entries MSX1 BASIC defines
-; (trap_init's fill stops below it), and constant 0 on the VG-8020.
-SUBSLOT_OK      equ     $FC88   ; 1 = a CD sub-ROM was found and recorded, else 0 (1 B)
+; The slot is the build constant SUB_SLOT; no cell says that the sub-ROM is there, the start-up looks once.
 DB_CUR          equ     $F5F4   ; detok: the DETOKBUF write cursor, held across (2 B)
                                 ; the whole sub-side walk (the core clobbers DE/HL, so
                                 ; the cursor cannot live in a register); lives in BUF, so
@@ -2530,8 +2523,7 @@ SUBROM_IDX_TITLE     equ 17     ; title_tenant (sub/title.asm): the startup head
                                 ; basic/title.asm). page 1, because its only edges are INITXT/CHPUT, which are
                                 ; page-0 BIOS and so invisible to a page-0 tenant. No arguments, no result, no
                                 ; RAM state. Only basic/title.asm `show_title` computes IX =
-                                ; SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_TITLE, and it needs no absent-sub-ROM
-                                ; error path: printing no header is a fine degradation.
+                                ; SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_TITLE.
 SUBROM_IDX_FCBNAME   equ 18     ; fcbname_tenant (sub/fcbname.asm): the disk 8.3-FCB-name builder
                                 ; build_83_name. page 1 (the page-0 table is full to the $0038 vector); a pure RAM
                                 ; leaf with an inlined upcase clone. Marshals HL/CF via BN_PTR/BN_STAT. Only
@@ -2610,10 +2602,6 @@ MSGESC_SUB      equ     6       ; body = this byte alone -> the sub-ROM tenant
 ; Evidence: evidence/s11_plan.md.
     IF GFX_DTY + 2 > ERRFLG
                 db      S11_DRAW_TARGET_OVERRAN_INTO_ERRFLG
-    ENDIF
-; SUBSLOT_OK must sit past trap_init's fill of ZTRAP, which runs at every clear_vars.
-    IF SUBSLOT_OK < ZTRAP + ZTRAP_NENT*ZTRAP_ENTSZ
-                db      BOOTCELLS_SUBSLOT_OK_INSIDE_TRAP_INITS_FILL
     ENDIF
     IF GFX_Y2 + 2 > GFX_DPTR
                 db      S11_LINE_ENDPOINTS_OVERRAN_INTO_GFX_DPTR

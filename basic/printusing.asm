@@ -173,10 +173,9 @@ pu_to_field:
                 xor     a
                 ld      (PU_FLAGS),a
 ptf_go:
-                call    sr_inl0             ; tenant: emit leading literals -> DETOKBUF,
+                call    sc_inl0             ; tenant: emit leading literals -> DETOKBUF,
                 db      low (SUBROM_ENTRY_BASE_P0 + 3*SUBROM_IDX_PU_TOFIELD)
                                             ; set PU_TYPE/PU_W/PU_POS, A = no-field flag
-                jp      c,subrom_absent_error
                 push    af                  ; guard the tenant's answer across the drain
                 call    print_dbwin         ; drain literals -> pchar (PRINT's output)
                 ld      a,(DB_MORE)         ; the scanner stopped because the window was
@@ -208,7 +207,7 @@ pu_do_number:
                 jr      z,pu_num_int        ; needs the renderer
                 call    fac_to_dbl
 pu_num_flt:
-                call    sc_inl1             ; tenant call + absent raise
+                call    sc_inl1             ; tenant call
                 db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_PUNUM)
                 ld      b,a                 ; the rendered length
                 jr      pu_num_typed
@@ -230,7 +229,7 @@ pu_num_typed:
                 ld      a,(PU_FLAGS)
                 bit     3,a
                 jr      z,pu_num_nosign
-                call    sc_inl0             ; tenant call + absent raise
+                call    sc_inl0             ; tenant call
                 db      low (SUBROM_ENTRY_BASE_P0 + 3*SUBROM_IDX_PUSIGN)
                 ld      b,a                 ; the rewritten length
 pu_num_nosign:
@@ -238,7 +237,7 @@ pu_num_nosign:
                 ; into DETOKBUF and this stub drains it through print_string,
                 ; wherever PRINT goes (a tenant cannot call `pchar`: one of BIOS page 0
                 ; and main page 1 is always switched out under a tenant)
-                call    sc_inl0             ; tenant call + absent raise
+                call    sc_inl0             ; tenant call
                 db      low (SUBROM_ENTRY_BASE_P0 + 3*SUBROM_IDX_PUEMIT)
                 call    print_dbwin
                 pop     hl

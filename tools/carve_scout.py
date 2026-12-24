@@ -35,7 +35,7 @@ Usage:
     python3 tools/carve_scout.py build/basic-reloc.sym --entries do_cload --why subrom_call
 
 Escapes named by `--plumbing` are reported separately as re-expressible: they are
-the tenant ABI itself (`subrom_call`, `subrom_absent_error`, `vars_reset`), which
+the tenant ABI itself (`subrom_call`, `vars_reset`), which
 a tenant does not need because it IS the sub-ROM. Everything else is a BLOCKER.
 NOTE the distinction that matters: plumbing reached DIRECTLY from cluster code is
 re-expressible; plumbing reached THROUGH a main page-1 routine you are NOT moving
@@ -83,7 +83,7 @@ from basic_org import BASIC_ORG  # noqa: E402  (D-CBIOS032: one definition)
 
 PAGE1 = 0x4000
 LOWREGION = BASIC_ORG
-DEFAULT_PLUMBING = ("subrom_call", "subrom_absent_error", "vars_reset")
+DEFAULT_PLUMBING = ("subrom_call", "vars_reset")
 _LBL = re.compile(r'^([A-Za-z_]\w*):')
 
 

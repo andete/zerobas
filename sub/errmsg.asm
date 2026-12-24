@@ -16,8 +16,7 @@
 ;
 ; No marshalling. The one input is ERRFLG ($F414), already written by
 ; raise_error before any message resolves; it is page-3 RAM, visible from either
-; island. `A` is not preserved across CALSLT and subrom_call's CF means
-; "sub-ROM absent", so nothing rides in a register. The tenant has no way to say
+; island. The tenant has no way to say
 ; "not my code", so it prints something for every input: an unlisted code gets
 ; em_unprintable.
 ;
@@ -206,9 +205,7 @@ em_seq_only:        db  "Sequential I/O only",0         ; ERR 58
 em_file_notopen:    db  "File not OPEN",0               ; ERR 59
 
 ; The fallback for every code main routes here that is not in the table:
-; 5, 7, 20, 21, 23, 26..49 and 65..255. Main has its own copy (err_unprintable, which ERR 23's dense
-; entry points at directly), so the whole out-of-dense range needs one main-side
-; mechanism (rerr_unprintable just loads a different pointer). ERR 26 is the
+; 5, 7, 20, 21, 23, 26..49 and 65..255 (rerr_unprintable). ERR 26 is the
 ; standing gate control that rides it.
 ; Codes below 25 that have dense err_msgtab entries pointing at main-resident
 ; strings never reach here; if one is repointed here without a row above, it gets

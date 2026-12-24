@@ -192,7 +192,6 @@ main basic/str-engine.asm unused ms_movmf
 main basic/str-engine.asm unused ms_todbl_ent
 main basic/str-engine.asm unused ms_vmove
 main basic/str-engine.asm unused nodisk_dev
-main basic/subromcall.asm unused sr_slot
 main basic/traps.asm unused tgt_store_desc
 main basic/trapstmt.asm unused ex_key_stmt
 main basic/vars.asm unused chrgtr_ent

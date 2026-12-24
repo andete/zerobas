@@ -20,10 +20,6 @@
 ; --- INIT entry (cartridge header points here) -----------------------------
 init:
                 ei                          ; keyboard ISR must run for CHGET
-                ; A RESET keeps RAM, and with it SUBSLOT_OK = 1 from the previous session: no
-                ; call may go to the sub ROM before sub_first has looked for it.
-                xor     a
-                ld      (SUBSLOT_OK),a
                 ; A disk that starts by itself reads this byte of the BASIC ROM and does not start when it
                 ; is below $90. A `call` ($CD) satisfies it.
                 ; Evidence: evidence/byte401c.out.
@@ -38,7 +34,8 @@ init:
                 ld      (ERRFLG),a
                 ; ERRFLG and DOT are inside the area C-BIOS clears, so no emulator row can see
                 ; those two stores.
-                ld      hl,0
+                ld      h,a
+                ld      l,a
                 ld      (ERRLIN),hl
                 ; A handler cannot survive power-on RAM garbage: cold-only clear.
                 ld      (ONELIN),hl         ; hl still 0 from just above
@@ -82,23 +79,14 @@ init:
                 ; Evidence: probes/bios/biosl/b1text.asm, evidence/autorun_tokdiag_h2.out,
                 ;   evidence/bootkey_run.out.
                 call    boot_wa             ; LINL40 := 37, CLIKSW := 1, CLMLST := 14
-                ; The sub-ROM first: it can sit after a cartridge in slot 1 or 2, so
-                ; a cartridge's INIT (which a game never returns from) would
-                ; otherwise find SUBSLOT_OK 0, and BEEP and the key line of ERAFNK /
-                ; DSPFNK would do nothing. The scan still records a sub-ROM found
-                ; in any other slot.
-                ; Evidence: probes/bios/biosl/b5sound.asm.
-                call    sub_first           ; SCNCNT := 1, then the sub-ROM (subrom-boot.asm)
+                call    sub_first           ; SCNCNT := 1; our sub-ROM must be there
                 ; The ten function-key defaults, cold boot only (the references keep
-                ; a KEY n,"str" across NEW/RUN/CLEAR). This runs after SUBSLOT_OK is
-                ; decided (sub_first, just above): earlier, subrom_call would take
-                ; power-on garbage for "present" and CALSLT a garbage slot id. It
-                ; runs before the cartridge scan, as the VG-8020 holds the defaults
+                ; a KEY n,"str" across NEW/RUN/CLEAR). This runs before the cartridge scan, as the VG-8020 holds the defaults
                 ; in FNKSTR by then.
                 ; Evidence: probes/bios/spec/xfnk.asm.
                 xor     a
                 ld      (KEYARG),a
-                call    sr_inl0             ; absent sub-ROM: the slots stay clear
+                call    sc_inl0
                 db      low (SUBROM_ENTRY_BASE_P0 + 3*SUBROM_IDX_KEYSTR)
                 ; MS-BASIC's layout below HIMEM is in place when a cartridge's INIT
                 ; runs, and the scan runs on a stack at STKTOP, below the RAM a disk
@@ -170,8 +158,7 @@ bh_himem:
                 ; (`color  auto   goto   list   run` on row 23, CNSDFG 255, the
                 ; scroll bound at row 22). This is KEY ON's work minus its
                 ; statement frame: after show_title, whose INITXT clears the
-                ; screen, and through subrom_call rather than sc_call -- an absent
-                ; sub-ROM must not raise during init.
+                ; screen.
                 ld      a,CON_ROWS          ; 24, as the VG-8020: the key row is kept
                 ld      (CRTCNT),a          ; out by CNSDFG (crt_rows), not by CRTCNT
                 ld      a,$FF
@@ -181,7 +168,7 @@ bh_himem:
                                             ; while SHIFT is held, which zerobas does not
                 ld      a,KEYOP_FNKPAINT
                 ld      (KEYARG),a
-                call    sr_inl0             ; paint row 23 (absent: stays blank)
+                call    sc_inl0             ; paint row 23
                 db      low (SUBROM_ENTRY_BASE_P0 + 3*SUBROM_IDX_KEYSTR)
                 ret
 ; boot_main -- the start-up when H.RUNC returned (no disk ROM, or one that leaves the hand-over to BASIC):
@@ -207,8 +194,6 @@ boot_run:
 ; DI span is cosmetic (drifts JIFFY/TIME only). Both program.asm call sites and
 ; the ASCII LOAD/MERGE/CLOAD funnel reach it through this one label.
 ;   in:  HL = source line, DE = destination (page-3 RAM); the body 0-terminates.
-;   out: CF = 1 if the sub-ROM is absent -> subrom_absent_error (reduced build
-;        only); otherwise back to program.asm.
 ; Evidence: docs/spec-basic-subrom-wave2-tokeniser.md.
 tokenise:
                 call    sc_inl0
@@ -690,8 +675,6 @@ els_pin:
                                             ; else is copied (str_set_at)
                 jp      fp_stmt_done
 
-; --- sc_call: in basic/subromcall.asm -----------------------------------------
-
 ; --- inc_skip_paren: in basic/field.asm (for room) -------------------------
 ; --- skip_eq: skip_spaces, then "is it `=`?" -- Z iff EQ_TOKEN is next -----------
 ; Same flags contract as skip_comma; every caller branches on NZ.
@@ -824,7 +807,7 @@ rerr_msg:                                  ; a label, zero bytes: `ON ERROR GOTO
 raise_error_hl:
                 ei                           ; a raise through p0cb (a statement in
                                              ; the sub ROM, OPEN / SAVE) abandons its
-                                             ; CALSLT, so sr_slot's `ei` never ran;
+                                             ; CALSLT, so subrom_call's `ei` never ran;
                                              ; BASIC runs with interrupts enabled
                 ld      de,(ONELIN)          ; DE = handler line LINK addr (kept to the end)
                 ld      a,d
@@ -855,7 +838,7 @@ ra_abort:                                    ; the abort body (HL = message)
                 call    hstke                ; an untrapped error, once
                 jp      fre_abort_low
 rerr_unprintable:
-                ; err_subhosted rather than the err_unprintable marker: every code
+                ; err_subhosted: every code
                 ; past the dense table (the sparse holes and 26..49 / 65..255) goes
                 ; to the tenant with no main-side membership test. The tenant
                 ; answers codes it does not know with its own `Unprintable error`.
@@ -880,20 +863,13 @@ raise_error_forced:                          ; reached only via ex_resume_noerr,
                                              ; re-raises `RESUME without error in 10`
 
 
-; err_subhosted / err_unprintable must stay adjacent (see below).
 ; --- err_subhosted: one-byte message body for sub-ROM hosted error texts ------
 ; A body of just MSGESC_SUB tells print_msg_stopcr's pm_sub arm (basic/program.asm)
 ; to dispatch to the sub-ROM page-1 tenant, which reads ERRFLG and emits the text.
 ; err_msgtab's dense holes (12/15/18/19) and rerr_unprintable (the fall-through for
 ; every out-of-dense code) point here.
 ;
-; Its position is load-bearing: err_unprintable must be the very next byte. When the
-; sub-ROM is absent, subrom_call returns CF=1 without calling and pm_sub resumes the
-; decode loop right here, printing `Unprintable error`. Do not insert anything
-; between these two labels or reorder them (tests/test_msgenc.py asserts it).
-err_subhosted:  db      MSGESC_SUB          ; falls through, deliberately
-err_unprintable:
-                db      "Unprintable error",0
+err_subhosted:  db      MSGESC_SUB
 
 ; --- ex_error: ERROR n statement ----------------------------------------------
 ; The argument's domain is 1..255 (as the VG-8020): 0, >255 and negative values all
@@ -963,9 +939,8 @@ ex_resume:
 ; res_next: RESUME NEXT -> the end of the erroring statement. The tenant leaves the handler (ONEFLG, CURLIN)
 ; and answers in SSE_OUT, since CALSLT clobbers all registers: a `:` or the line's end byte.
 res_next:
-                call    sc_inl1             ; reduced build w/o sub-ROM (never on
+                call    sc_inl1
                 db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_SCANSTMT)
-                                            ; the merged machine, which always ships it)
                 ld      hl,(SSE_OUT)        ; the resume point
                 jr      res_setptr
 ; --- res_ctx: leave the handler and restore the erroring statement's context -

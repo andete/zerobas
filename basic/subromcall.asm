@@ -4,11 +4,9 @@
 ; subromcall.asm -- the zerobas-sub dispatch helpers, in the page-0 low region (included
 ; by basic/main.asm). docs/spec-basic-subrom.md §3c/§3g.
 ;
-; Contents: subrom_call and subrom_absent_error (the runtime dispatcher into a
-; sub-ROM tenant, with sr_slot saving IY), the inline-byte call stubs sr_inl0 /
-; sr_inl1 / sc_inl0 / sc_inl1 and sc_call (tenant call that raises when the sub-ROM
-; is absent), st_play (the music start) and zks_p2 (tail of the function-key repaint).
-; The discovery recorder try_sub_slot is in basic/subrom-boot.asm.
+; Contents: subrom_call (the dispatcher into a sub-ROM tenant), its inline-byte call stubs
+; sc_inl0 / sc_inl1, st_play (the music start) and zks_p2 (tail of the function-key repaint).
+; The boot-time test that the sub-ROM is there is try_sub_slot, basic/subrom-boot.asm.
 ;
 ; Why page 0: these bodies must stay below $4000. They are reached from contexts where
 ; main page 1 is switched out (a sub-ROM page-1 tenant) or from the interrupt. Callers
@@ -28,66 +26,34 @@
 ; neither a page-1 tenant nor the $0038 ISR can reach it. What is here is what must
 ; stay below $4000: the runtime dispatcher, the ISR guard, and the trampoline body.
 
-; subrom_call: dispatch to a sub-ROM page-0 tenant. IX = entry address
-; (SUBROM_ENTRY_BASE_P0 + 3*index); args/results marshalled in page-2/3 RAM by
-; the caller. Returns CF=1 WITHOUT calling if the sub-ROM is absent (reduced
-; builds); CF=0 after a completed call. The tenant runs with slot-0 page 0 (BIOS
-; + $0038 ISR) switched out, so the whole call is under DI (§3b/§3d); CALSLT
-; clobbers all registers EXCEPT IY, which sr_slot saves -- the caller guards
-; anything else live (e.g. the text cursor).
-; as sc_call
+; subrom_call: call a sub-ROM tenant. IX = its entry address (SUBROM_ENTRY_BASE_P0 or _P1 + 3*index);
+; arguments and results are in registers CALSLT passes on (HL, DE, BC in; HL, DE, A out) or in RAM.
+; The sub-ROM is part of BASIC: SUB_SLOT is the slot it is built for, and the start-up has seen it
+; there. A page-0 tenant runs without the BIOS and its $0038 in page 0, so the whole call is under DI
+; (§3b/§3d). CALSLT clobbers every register, so the caller guards what is live, but for IY: PLAY's
+; pl_voice and others hold a pointer in it across a string-variable look-up, so it is kept here.
+;   out: A = the tenant's, Z iff it is 0, CF = 0.
+; Evidence: evidence/blocker_watch.out, evidence/iyclobber.out.
+; as sc_inl1
 ; z80flow: inline
 subrom_call:
-                ld      a,(SUBSLOT_OK)
-                or      a
-                scf
-                ret     z                   ; absent -> CF=1, no call (caller errors)
-                ld      a,SUB_SLOT
-; The caller's IY survives the call: `pop iy` below leaves the slot id in IYh, and
-; callers such as PLAY's pl_voice hold a pointer in IY across string-variable
-; lookups that are tenant calls. Saved here because this is the one door every
-; tenant call goes through.
-; Evidence: evidence/blocker_watch.out, evidence/iyclobber.out.
-sr_slot:                                    ; A = the slot id
-                push    iy                  ; the caller's IY, back after
-                push    de                  ; a tenant may take DE as an arg (crunch: dest)
-                ld      d,a
-                ld      e,0
-                push    de
-                pop     iy                  ; IYh = sub-ROM slot id (CALSLT ABI)
-                pop     de                  ; restore the tenant's DE arg
+                push    iy
+                ld      iy,SUB_SLOT * 256   ; IYh = the slot (CALSLT ABI)
                 di
-                call    CALSLT              ; HL/DE pass through; tenant runs under DI
+                call    CALSLT
                 ei
-                pop     iy                  ; the caller's IY again
-                or      a                   ; CF=0: call completed (A = tenant's result)
+                pop     iy
+                or      a
                 ret
 
-; subrom_absent_error: defensive statement abort for a sub-ROM-backed statement in
-; a build without the sub-ROM (never reached on the merged machine, which always
-; ships it -- §3d). Output to the screen, prints and returns to the statement driver's
-; caller. Direct print, no " in <line>" suffix.
-; err_subrom_absent aliases err_illegal_fn (basic/aliases-early.inc).
-subrom_absent_error:
-                call    out_scr
-                ld      hl,err_subrom_absent
-                ; ends the statement: for detok_emit (6 bytes of its own frame pushed) and the
-                ; routines it is inlined into, it never returns to their caller
-                ; z80flow: abort in=detok_emit,detok,key_drain
-                jp      print_msg
-
-; --- sc_inl0/sc_inl1/sr_inl0/sr_inl1: a tenant call with its entry INLINE -----
-; Instead of `ld ix,BASE+3*idx` + `call sc_call` / `call subrom_call`, a site is
-; `call <stub>` + `db low (BASE+3*idx)`. The stub reads the byte after the call,
-; builds IX from it (the high byte is the table's: $00 for the page-0 table, $40 for
-; the page-1 one), steps the return address past the byte, and either falls into
-; sc_call below (sc_inl*: raise if the sub-ROM is absent) or jumps to the raw
-; subrom_call (sr_inl*: CF=1 iff absent, the site decides). Mode in A: bit 7 = raw,
-; bits 6..0 = high byte / 2, so one `add a,a` yields CF = raw and A = the high byte.
-; Preserves BC/DE/HL (the tenants' argument registers); clobbers A, F and IX
-; (subrom_call overwrites A before the CALSLT anyway). Documented opcodes only: the
-; host core (tests/z80.py) runs a DD-prefixed reg/reg move on the plain register,
-; so `ld ixh,a` / `ld ixl,a` would break host tests that cross the sub-ROM bridge.
+; --- sc_inl0/sc_inl1: a tenant call with its entry INLINE ---------------------
+; Instead of `ld ix,BASE+3*idx` + `call subrom_call`, a site is `call <stub>` +
+; `db low (BASE+3*idx)`. The stub reads the byte after the call, builds IX from it (the
+; high byte is the table's: $00 for the page-0 table, $40 for the page-1 one), steps the
+; return address past the byte and goes to subrom_call.
+; Preserves BC/DE/HL (the tenants' argument registers); clobbers A, F and IX. Documented
+; opcodes only: the host core (tests/z80.py) runs a DD-prefixed reg/reg move on the plain
+; register, so `ld ixh,a` / `ld ixl,a` would break host tests that cross the sub-ROM bridge.
 ; A site that forgets its `db` executes the next opcode as the index; `make
 ; stubinl-check` (tools/check_stub_inline.py) refuses a stub reached by anything but
 ; `call`, a `call` not followed by its `db low (...)`, a db naming the other table,
@@ -99,9 +65,6 @@ subrom_absent_error:
 ; (call_strheap, str_set_key) keep an open-coded `ld ix`.
 STUBINL_P0H     equ     high SUBROM_ENTRY_BASE_P0
 STUBINL_P1H     equ     high SUBROM_ENTRY_BASE_P1
-                IF STUBINL_P1H & $81
-                db      STUBINL_P1_HIGH_BYTE_NOT_ENCODABLE__FIX_THE_MODE_CONSTANTS
-                ENDIF
                 IF STUBINL_P0H
                 db      STUBINL_P0_HIGH_BYTE_NOT_ZERO__sc_inl0_HARDCODES_IT
                 ENDIF
@@ -111,7 +74,7 @@ STUBINL_P1H     equ     high SUBROM_ENTRY_BASE_P1
 zks_p2:
                 ld      a,KEYOP_FNKPAINT
                 ld      (KEYARG),a
-                call    sr_inl0
+                call    sc_inl0
                 db      low (SUBROM_ENTRY_BASE_P0 + 3*SUBROM_IDX_KEYSTR)
                 pop     ix
                 pop     hl
@@ -119,51 +82,27 @@ zks_p2:
                 pop     bc
                 ret
 
-; as sc_call
-; z80flow: inline
-sr_inl1:
-                ld      a,$80 | STUBINL_P1H/2   ; raw call, page-1 table
-                jr      inl_go
-; as sc_call
-; z80flow: inline
-sr_inl0:
-                ld      a,$80                   ; raw call, page-0 table
-                jr      inl_go
-; as sc_call
+; the sub-ROM call wrappers: analysed inside each caller, the tenant (IX or the inline byte) is a
+; constant at the CALSLT
 ; z80flow: inline
 sc_inl1:
-                ld      a,STUBINL_P1H/2         ; raise if absent, page-1 table
+                ld      a,STUBINL_P1H
                 jr      inl_go
-; as sc_call
+; as sc_inl1
 ; z80flow: inline
 sc_inl0:
-                xor     a                       ; raise if absent, page-0 table
+                xor     a
 inl_go:
-                add     a,a                 ; CF = raw flag, A = the entry's high byte
                 ex      (sp),hl             ; HL -> the inline byte; caller's HL parked
                 push    hl
-                ld      l,(hl)              ; L = the entry's low byte
+                ld      l,(hl)              ; the entry: L from the site, H the table's
                 ld      h,a
                 push    hl
-                pop     ix                  ; IX = the tenant's entry
+                pop     ix
                 pop     hl
                 inc     hl                  ; past the byte
                 ex      (sp),hl             ; caller's HL back; return address fixed
-                jr      c,subrom_call       ; raw: subrom_call's CF returns to the site
-                ; falls into sc_call
-; --- sc_call: subrom_call, and raise if the sub-ROM is absent -------------
-; Used by the inline stubs above (which fall into it) and directly by
-; str_set_key and (by `jp`) call_strheap.
-; It adds one stack frame while subrom_call runs its CALSLT. The absent path never
-; returns (subrom_absent_error raises, and raise_error resets SP); the present path
-; returns through this `ret` with subrom_call's registers and flags untouched.
-; the sub-ROM call wrappers: analysed inside each caller, the tenant (IX
-; or the inline byte) and the slot cell are constants at the CALSLT
-; z80flow: inline
-sc_call:
-                call    subrom_call
-                jr      c,subrom_absent_error   ; jr: both low, same file
-                ret
+                jr      subrom_call
 
 ; st_play: PLAY's start, after a window has published every voice (sub/playparse.asm,
 ; through st_go): music playing, or every ring empty -> nothing; else st_start

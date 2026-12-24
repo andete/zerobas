@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """stubinl-check -- every inline-index tenant call is well formed (D-STUBINL).
 
-basic/subromcall.asm's sc_inl0 / sc_inl1 / sr_inl0 / sr_inl1 read the byte that
+basic/subromcall.asm's sc_inl0 / sc_inl1 read the byte that
 FOLLOWS their call as the tenant's entry (space plan B-11). That is a new call
 shape with a failure no emulator gate can name: a site that forgets its `db`
 runs the next opcode as the index and calls some OTHER tenant. So this reads the
@@ -31,7 +31,7 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-STUBS = ("sc_inl0", "sc_inl1", "sr_inl0", "sr_inl1")
+STUBS = ("sc_inl0", "sc_inl1")
 DEF_FILE = "basic/subromcall.asm"
 REF = re.compile(r"^(?P<label>[A-Za-z_]\w*:)?\s*(?P<op>call|jp|jr)\s+(?:(?P<cc>n?z|n?c|p[oe]?|m)\s*,\s*)?"
                  r"(?P<stub>" + "|".join(STUBS) + r")\b", re.I)
@@ -123,7 +123,7 @@ def selftest():
     arm("S3 NEGATIVE: a missing db is R2", len(r) == 1 and r[0].startswith("R2"))
     r = scan({"basic/a.asm": "    call sc_inl0\n    db low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_A)\n"}, set())[1]
     arm("S4 NEGATIVE: the other table's db is R3", len(r) == 1 and r[0].startswith("R3"))
-    r = scan({"basic/a.asm": "    jp sr_inl1\n    db low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_A)\n"}, set())[1]
+    r = scan({"basic/a.asm": "    jp sc_inl1\n    db low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_A)\n"}, set())[1]
     arm("S5 NEGATIVE: a jp to a stub is R1", len(r) == 1 and r[0].startswith("R1"))
     r = scan({"basic/a.asm": "    call nz,sc_inl1\n    db low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_A)\n"}, set())[1]
     arm("S6 NEGATIVE: a CONDITIONAL call is R1 (not taken, it executes the db)",

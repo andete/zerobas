@@ -5,7 +5,7 @@
 the machine boots back into BASIC, and BASIC works.
 
 zerobas stayed on C-BIOS's boot screen after a reset: RAM survives it, and
-SUBSLOT_OK = 1 from the session before made ctl_reset call the sub ROM before
+a cell from the session before made ctl_reset call the sub ROM before
 INIT had scanned for it (evidence/resetboot_trace.out).
 
 openMSX driven directly (the basic_probe_bootkey.py shape): boot to the

@@ -173,9 +173,9 @@ def run():
     # ------------------------------------------------------------------
     print("# --- U2 sh_go_g: the skip contract ---")
     entered = [0]
-    sc = s["sc_call"]
+    sc = s["subrom_call"]
     saved = m.traps.get(sc)
-    m.trap("sc_call", lambda mm: entered.__setitem__(0, entered[0] + 1))
+    m.trap("subrom_call", lambda mm: entered.__setitem__(0, entered[0] + 1))
     fresh(SP_SITE)                     # nothing fits
     cpu = m.call("sh_go_g", a=3, bc=0x9ABC, de=0x5678, hl=0x1234)
     check("refused: tenant not entered, Out of memory raised",

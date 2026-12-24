@@ -10,8 +10,7 @@
 ;
 ; A page-1 tenant fits: the only outward edges are INITXT and CHPUT, which are
 ; page-0 BIOS and so visible from page 1. No arguments, no return value, no RAM
-; state, and no absent-sub-ROM error path (a header that silently does not
-; print is a fine degradation).
+; state.
 ;
 ; Uses only documented BIOS entry points (INITXT, CHPUT); no disassembly.
 ; ===========================================================================

@@ -236,7 +236,7 @@ ex_deftype:
                 ; the CALSLT round trip is cheap. HL (the token cursor) goes in and
                 ; comes back through DEFT_PTR, since CALSLT clobbers the registers.
                 ld      (DEFT_PTR),hl
-                call    sc_inl1             ; tenant call + absent raise
+                call    sc_inl1             ; tenant call
                 db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_DEFTYPE) ; page 1
                 ld      a,(DEFT_STATUS)
                 or      a

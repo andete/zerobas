@@ -48,7 +48,7 @@
 ; every way the statement can fail), so errors come in the same order.
 ;
 ; STACK: this tenant runs 14 B below the statement's SP (ex_scr's `call
-; subrom_call` 2, sr_slot's `push iy` 2, C-BIOS's CALSLT frame 10: its call, the
+; subrom_call` 2, subrom_call's `push iy` 2, C-BIOS's CALSLT frame 10: its call, the
 ; saved slot pair, calslt_restore, the old $A8, clprim's call) and a p1cb adds 6
 ; (its call, the old $A8, clprim's call). So CHGMOD / CHGCLR / ERAFNK / DSPFNK,
 ; entered with the cursor parked, run 22 B below the statement's SP where main's

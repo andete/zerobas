@@ -106,10 +106,7 @@ EXPECT = {
 # What a code the tenant does NOT know must print. Main routes EVERY out-of-dense
 # code here (rerr_unprintable -> err_subhosted), so 26..49 and 65..255 land on
 # this string -- and `ERROR 26` is the standing gate control that rides it.
-# ⚠️ It duplicates main's own err_unprintable ON PURPOSE. The tenant cannot say
-# "not my code" (A is not preserved across CALSLT, and subrom_call's CF means
-# "absent"), so it must answer every input; that duplication is what buys the
-# whole out-of-dense range a zero-byte main-side routing.
+# The tenant cannot say "not my code", so it must answer every input.
 EXPECT_FALLBACK = "Unprintable error"
 
 

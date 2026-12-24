@@ -39,7 +39,7 @@ bl_load_error   equ     load_error
 ; no-CLEAR loader may fill. BL_STAT: 0 loaded -> load_handoff; 1 -> disk_error
 ; (printed); n -> ERR n. A disk BLOAD never comes here: the disk ROM takes it over at H.PARD (ms_bsv).
 bload_cont:
-                call    bload_sub           ; the sub-ROM BLOAD tenant (+ absent raise)
+                call    bload_sub           ; the sub-ROM BLOAD tenant 
                 ld      a,(BL_STAT)
                 or      a
                 jp      z,load_handoff      ; plain BLOAD returns; ,R calls EXECPTR
@@ -95,7 +95,7 @@ lh_jphl:
 ;   in:  HL -> first filename char.  out: HL -> closing '"', CF = reject.
 build_83_name:
                 ld      (BN_PTR),hl         ; source ptr -> tenant
-                call    sc_inl1             ; tenant call + absent raise
+                call    sc_inl1             ; tenant call
                 db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_FCBNAME)
                 ld      hl,(BN_PTR)         ; tenant wrote back the advanced ptr
                 ld      a,(BN_STAT)

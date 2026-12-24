@@ -34,27 +34,22 @@
 
 ; --- gfx_call: drive the page-0 graphics tenant -----------------------------
 ; Shared by PSET/PRESET (GFX_OP=1), LINE/box (3) and PAINT (5): store the op,
-; guard the token cursor across CALSLT, point IX at the tenant, call, restore HL,
-; and bail if the sub-ROM is absent.
+; guard the token cursor across CALSLT, call the tenant, restore HL.
 ;   in:  A = the GFX_OP code, HL = the token cursor.
-;   out: HL restored, CF clear. Does not return when the tenant is missing --
-;        gfx_absent owns that exit (defensive: the merged ROM always ships it).
+;   out: HL restored, CF clear.
 ; A change here serves all three verbs. PAINT alone reads GFX_POVF afterwards, and
 ; that stays at its own site.
 ; --- gfx_tenant: IX := the graphics tenant, then cross into it --------------
-; `jp` (not `call`) into subrom_call, so its own `ret` returns to our caller and
-; every site keeps its `call`/CF contract: CF=1 iff the sub-ROM is absent.
 gfx_tenant:
-                call    sr_inl0             ; CF=1 iff the sub-ROM is absent (no call made)
+                call    sc_inl0
                 db      low (SUBROM_ENTRY_BASE_P0 + 3*SUBROM_IDX_GRAPHICS)
                 ret
 
 gfx_call:
                 ld      (GFX_OP),a
                 push    hl                  ; guard the token cursor -- CALSLT clobbers HL
-                call    gfx_tenant          ; CF=1 iff the sub-ROM is absent (no call made)
+                call    gfx_tenant
                 pop     hl
-                jp      c,gfx_absent        ; defensive: merged ROM always ships the tenant
                 ret
 
 ; --- ex_pset / ex_preset: the pixel-plot statements -------------------------
@@ -96,7 +91,7 @@ ex_preset:
                 jp      nc,exec_stmt        ; off-screen -> no plot (work area already moved)
                 ld      a,1                 ; GFX_OP = 1 -> tenant plot (PSET/PRESET)
 gfx_call_exec:                              ; LINE shares `call gfx_call / jp exec_stmt`
-                call    gfx_call            ; op in A; HL restored, gfx_absent owns the bail
+                call    gfx_call            ; op in A; HL restored
                 jp      exec_stmt           ; chain the next ':'-separated statement
 
 ; --- ev_f_point: POINT(x,y) function -> the pixel's colour ------------------
@@ -113,14 +108,13 @@ ev_f_point:
                 jr      nc,pt_offscreen
                 ; POINT leaves GXPOS/GYPOS (BASIC-visible) and GRPAC untouched on both references, so x / y
                 ; go to the tenant in E / D rather than through the work area. DE rides
-                ; through gfx_tenant / sr_inl0 / subrom_call / CALSLT and is reloaded
+                ; through gfx_tenant / sc_inl0 / subrom_call / CALSLT and is reloaded
                 ; with the result below.
                 ld      d,e                 ; D = y, 0..191 (gfx_in_range passed)
                 ld      e,c                 ; E = x, 0..255
                 ld      a,2                 ; GFX_OP = 2 -> tenant point read
                 ld      (GFX_OP),a
-                call    gfx_tenant          ; CF=1 iff absent
-                jr      c,pt_offscreen      ; defensive: treat an absent tenant as off-screen
+                call    gfx_tenant
                 ld      a,(GFX_RES)         ; tenant result: pixel colour 0..15
                 ld      e,a
                 ld      d,0                 ; DE = colour (positive)
@@ -279,11 +273,7 @@ gir_off:
                 ret
 
 ; --- shared error tails -----------------------------------------------------
-; gfx_err5 is an alias of interp.asm's gb_illegal, and gfx_absent (the defensive
-; "tenant missing" tail, which cannot fire on the merged build) is an alias of
-; gfx_err5; the names stay so a distinct face can be given to either later.
-; (gfx_err5 = gb_illegal, gfx_absent = gfx_err5: their equs are in
-; basic/aliases-early.inc)
+; gfx_err5 is an alias of interp.asm's gb_illegal (basic/aliases-early.inc).
 ; Evidence: tools/dupspan_indep.py.
 
 ; --- gfx_point_gate / gfx_mode_gate / gfx_work_area -------------------------
@@ -451,9 +441,8 @@ ex_circle:
                 ld      (GFX_DRESUME),a     ; first entry is a fresh parse
                 ld      (GFX_RES),a         ; clear the tenant error slot
 cp_loop:
-                call    sr_inl1             ; run the page-1 parse tenant; CF=1 if absent
+                call    sc_inl1             ; run the page-1 parse tenant
                 db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_CIRCLEPARSE)
-                jp      c,gfx_absent
                 ld      a,(GFX_DREQ)
                 ld      hl,(GFX_DPTR)       ; the cursor (ld sets no flags): the request's
                                             ; resolution point AND cp_done's continuation
@@ -495,7 +484,7 @@ cp_done:
                 or      a
                 jp      nz,raise_error      ; the tenant's ERR code (ERR 2/5/6 sites)
                 ld      a,4                 ; GFX_OP = 4 -> tenant CIRCLE geometry
-                call    gfx_call            ; GFX_OP := A, gfx_tenant, gfx_absent on CF.
+                call    gfx_call            ; GFX_OP := A, gfx_tenant.
                                             ; Its push/pop of HL keeps HL = GFX_DPTR,
                                             ; loaded at the top of cp_loop's dispatch (the
                                             ; geometry op never writes GFX_DPTR)
@@ -580,7 +569,7 @@ ep_store_b:
                 call    gfx_in_range        ; CF = 1 iff 0<=x<=255 and 0<=y<=191
                 jp      nc,gfx_err5
                 ld      a,5                 ; GFX_OP = 5 -> tenant PAINT
-                call    gfx_call            ; op in A; HL restored, gfx_absent owns the bail
+                call    gfx_call            ; op in A; HL restored
                 ld      a,(GFX_POVF)
                 or      a
                 jp      z,exec_stmt         ; chain the next statement; span-stack overflow -> ERR 7
@@ -626,8 +615,7 @@ ex_draw:
                 xor     a
                 ld      (GFX_DRESUME),a     ; the first entry is a fresh parse
 gdw_call:
-                call    gfx_tenant  ; CF=1 iff the sub-ROM is absent
-                jp      c,gfx_absent        ; raise_error resets SP: the pushed cursor goes
+                call    gfx_tenant
                 ld      a,(GFX_DREQ)
                 or      a
                 jr      z,gdw_finish        ; the tenant is done
@@ -791,9 +779,8 @@ spr_tenant:
                 ld      (GFX_OP),a
                 xor     a
                 ld      (GFX_RES),a         ; 0 = no error; the tenant sets 5 on a domain miss
-                call    gfx_tenant  ; CF=1 iff the sub-ROM is absent; clobbers all
+                call    gfx_tenant          ; clobbers all
                                             ; (every caller guards its own cursor)
-                jp      c,gfx_absent        ; defensive
                 ld      a,(GFX_RES)
                 or      a
                 ret     z

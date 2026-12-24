@@ -203,8 +203,7 @@ de_win:
                 push    hl                  ; the tenant's argument, for a re-run
                 push    ix
                 call    subrom_call         ; HL=token body in; the core fills DB_WIN
-                                            ; (0-terminated); CF=1 if the sub-ROM is absent
-                jp      c,subrom_absent_error ; reduced build w/o sub-ROM
+                                            ; (0-terminated)
                 call    print_dbwin         ; drain the window -> pchar (PRINT's output)
                 pop     ix
                 pop     hl

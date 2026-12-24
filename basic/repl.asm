@@ -193,13 +193,11 @@ rl_get:
                 jr      nc,rl_tenant
                 ld      ix,SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_EDCTRL
                 call    subrom_call         ; A = 0: handled (its `or a` sets Z)
-                jr      c,rl_tenant         ; no sub-ROM: the key is not handled here
                 jr      z,rl_wait           ; Z = handled
 rl_tenant:
                 pop     hl                  ; the write cursor [ ]
-                call    sr_inl1             ; one key, in RL_KEY
+                call    sc_inl1             ; one key, in RL_KEY
                 db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_READLINE)
-                jp      c,subrom_absent_error
                 push    hl                  ; (the flags are those of A)
                 jr      z,rl_wait           ; 0: more keys, the same HL
                 pop     hl                  ; HL = the end of the text (AUTO's empty test)
@@ -242,7 +240,7 @@ rl_release:
                 ret
 ; rl_cursor: E = 1 show / 0 remove the line editor's block cursor.
 rl_cursor:
-                call    sr_inl1
+                call    sc_inl1
                 db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_CURSOR)
                 ret
 

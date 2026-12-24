@@ -26,7 +26,7 @@
 ; Each 1 bit is one call of the graphics tenant's plot (sub-ROM page 0, GFX_OP 1,
 ; the routine PSET uses), by a nested CALSLT straight from here (the BIOS is
 ; page 0 while a page-1 tenant runs), under DI as subrom_call makes it. It does
-; not go through main's sr_inl0: that would pull its whole static call graph
+; not go through main's sc_inl0: that would pull its whole static call graph
 ; into the resident closure. The colour-clash rule is thus PSET's own.
 ; The clip is the plot's precondition (gfx_in_range's: x 0..255, y 0..191,
 ; checked on the 16-bit value): the plot must never be handed an off-screen

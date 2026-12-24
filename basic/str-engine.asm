@@ -49,7 +49,7 @@ ixsp_unwind:                                ; expr.asm's evsp_close jumps here a
 ;   out: A = the ERR slot (or CMP's bits), Z iff 0, CF = 0; HL / DE / BC = the three
 ;        words as the tenant left them -- its results, or the caller's own values
 ;        where the op writes none (an op that writes no BC keeps it).
-; Clobbers IX, IY. Raises (sc_call) only if the sub ROM is absent.
+; Clobbers IX, IY.
 ; Expression-time ops enter through `sh_go_g` (basic/main.asm), which tests the stack
 ; first. This raw entry serves the statement-time users: MID$()= and mid_own, INPUT's
 ; inp_val, ctl_reset, ms_blk's statement callers.
@@ -63,7 +63,7 @@ sh_go:
                 ld      hl,0
                 add     hl,sp               ; HL = the block
                 ld      ix,SUBROM_ENTRY_BASE_P0 + 3*SUBROM_IDX_STRHEAP
-                call    sc_call
+                call    subrom_call
                 pop     af                  ; A = blk+1: ERR (the tenant overwrote the op)
                 pop     hl
                 pop     de

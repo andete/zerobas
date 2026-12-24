@@ -1014,22 +1014,20 @@ ris_lf:
                 jr      ris_keep            ; C = $0A, kept (the console's line holds none)
 
 ; --- le_call / le_call_op: the lineedit tenant's call sequence ----
-; Sequence: ld ix,SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_LINEEDIT / call subrom_call /
-; jp c,subrom_absent_error / ld a,(LE_STATUS) / or a. Used by LIST (list.asm) and the
+; The tenant, then its LE_STATUS. Used by LIST (list.asm) and the
 ; line STORE here; DELETE / RENUM / AUTO call it from sub/pgmedit.asm as p0_le_call_op.
 ; Four of the callers set the op immediately before, so `le_call_op` is a second ENTRY
 ; that takes it in A.
 ;   in:  A = the LE_OP_* code (passed on to the tenant in C).
 ;   out: A = LE_STATUS, Z set when it is 0 (ok). Every caller branches on exactly
-;        that, and `ret` preserves both. Does NOT return when the sub-ROM is
-;        absent: subrom_absent_error owns that exit.
+;        that, and `ret` preserves both.
 ; `relink` below has the same prefix but is deliberately not routed through here: it
 ; returns WITHOUT reading LE_STATUS, so this would change the A and flags its callers
 ; see (cload.asm has two plain `call relink` sites).
 le_call_op:
                 ld      c,a                 ; the op rides in C (sc_inl1, subrom_call
                                             ; and CALSLT pass BC)
-                call    sc_inl1             ; tenant call + absent raise
+                call    sc_inl1             ; tenant call
                 db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_LINEEDIT)
                 ld      a,(LE_STATUS)
                 or      a

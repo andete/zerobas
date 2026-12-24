@@ -416,7 +416,7 @@ err_msgtab:
                                             ; resume.md; string is in
                                             ; basic/arrays.asm's low region)
                 dw      err_subhosted       ; 22: RESUME without error (raise_error_forced)
-                dw      err_unprintable     ; 23: unprintable error (ERROR n with an
+                dw      err_subhosted       ; 23: unprintable error (ERROR n with an
                                             ; out-of-table code, or any hole above)
                 ; 24 (missing operand) and 25 (line buffer overflow) are not in the
                 ; table: past the bound a code takes err_subhosted anyway
@@ -445,12 +445,9 @@ lh_adopt:                                   ; HL = the statement cursor
                 jp      exec_stmt
 
 ; --- sub_first ---------------------------------------------------------------
-; The key scan on (SCNCNT := 1), then record the sub-ROM in 3-2 before the boot
-; scan runs the cartridges' INITs (interp.asm calls it just before that scan).
-; A cartridge sits in slot 1 or 2, ahead of 3-2, and its INIT -- which a game never
-; returns from -- would find SUBSLOT_OK 0, so BEEP and the key line of ERAFNK /
-; DSPFNK would do nothing. The sub-ROM is in slot 3-2 on every machine. No trampoline is installed:
-; the sub ROM's $0038 goes through the BIOS's own CLPRIM.
+; The key scan on (SCNCNT := 1), then the test that the sub-ROM is there (it does not return if not). interp.asm calls it just before
+; the boot scan runs the cartridges' INITs. No trampoline is installed: the sub ROM's $0038 goes
+; through the BIOS's own CLPRIM.
 ; Evidence: probes/bios/biosl/b5sound.asm.
 sub_first:
                 ld      a,1                 ; key scan on from here

@@ -45,7 +45,7 @@
 ; Clobbers everything (tenant convention).
 ; Evidence: tools/check_tenant_closure.py.
 strheap_engine:
-                ; Interrupts stay live for every op. sr_slot enters tenants under DI,
+                ; Interrupts stay live for every op. subrom_call enters tenants under DI,
                 ; and a GC or long copy under DI would miss VBLANKs (TIME drifts,
                 ; typed keys are lost). This is a page-0 tenant, so an IRQ takes the
                 ; $0038 trampoline (sub/sub.asm) back to the BIOS ISR, which touches

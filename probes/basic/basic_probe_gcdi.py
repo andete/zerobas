@@ -72,7 +72,7 @@ ROWS = {
                  '10 DIM B(600),D(600):Q0=1:Q1=1:Q2=1:Q3=1:Q4=1:Q5=1:Q6=1:Q7=1:Q8=1:Q9=1\n'
                  '20 FOR K=1 TO 4:DIM A(700),C(600):ERASE A:ERASE C:NEXT\n'
                  '30 LINE INPUT A$:LPRINT "CP 1 [";A$;"]";LEN(A$);Q9;FRE(0)>0\n'),
-    # an error raised through sub2's p0cb abandons its CALSLT, so sr_slot's `ei`
+    # an error raised through sub2's p0cb abandons its CALSLT, so subrom_call's `ei`
     # never ran and the ON ERROR handler went on under DI until its first variable
     # (D-LATEINT, the ladder's L4_errors). `OPEN "NUL:"` is 56 in sub2 on the
     # diskless target only (on DISK the disk path raises it, and was always clean);

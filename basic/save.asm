@@ -184,7 +184,7 @@ cas_fb_lp:
 ;   error code itself.
 sv_tenant:
                 ld      (SV_OP),a
-                call    sc_inl1             ; tenant call + absent raise
+                call    sc_inl1             ; tenant call
                 db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_SAVE)
                 ld      a,(SV_STAT)         ; 0 = written; 19 = a tape write broken
                 or      a                   ; with Ctrl-STOP

@@ -90,7 +90,7 @@ bw_cas:         db      $53, $5C, $26, $2D, $0F         ; CS120: LOW, HIGH, HEAD
                 db      $53, $5C, $26, $2D, $0F         ; active = CS120
 ; scr_call: program.asm's SCREEN / COLOR / WIDTH / KEY / DELETE / AUTO / RENUM call into the
 ; SCRSTMT tenant, then CLMLST after SCREEN and WIDTH only (a CLMLST a program POKEd stays
-; through COLOR / KEY). In: C = the token. Out: as subrom_call (Cy = absent, DE / HL).
+; through COLOR / KEY). In: C = the token. Out: DE / HL, the tenant's.
 scr_call:
                 push    bc
                 ld      ix,SUBROM_ENTRY_BASE_P1+3*SUBROM_IDX_SCRSTMT

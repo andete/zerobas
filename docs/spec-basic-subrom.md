@@ -307,13 +307,9 @@ Two consequences the arc inherits as hard rules:
 **Signature & discovery.** The sub-ROM carries the MSX2 sub-ROM ID byte pair
 **`CD` at `$0000`** (own-machine layout following the published MSX2 convention;
 cartridges use `AB`, sub-ROMs use `CD` — MSX2 Technical Handbook, allowed source
-grade B). The boot scan (§3g) records the sub-ROM's slot id in **EXBRSA `$FAF8`**
-(the published MSX2 work-area for the sub-ROM slot) and in a private
-`SUBSLOT`/`SUBSLOT_OK` pair mirroring `DISKSLOT`/`DISKSLOT_OK` — EXBRSA for
-convention-compatibility with a future real `$015C SUBROM`/`$015F EXTROM`
-implementation, the private flag for our own dispatch (so the two concerns stay
-decoupled and the private path never depends on a work-area a stray program
-could clobber).
+grade B). The slot is a build
+constant, `SUB_SLOT`; the start-up looks there once (§3g). No RAM cell holds the slot or says that the
+sub-ROM is there. EXBRSA `$FAF8` stays 0, as on both MSX1 references.
 
 **Entry tables (the `$4010`-style fixed contract), one per page.** Each page
 holds an append-only **jump table** of `jp` entries at a fixed base, and a tenant
@@ -342,21 +338,13 @@ fake", `decision §8b`).
    `SUB_ARG` scratch block are visible from both slots).
 3. Guard the text cursor (HL) and any live page-1 pointers on the stack
    (CALSLT clobbers all registers — the disk stubs' exact discipline).
-4. `SUBSLOT_OK` clear ⇒ jump to the absence-error path (§3d). Else load
-   `IY` from `SUBSLOT`, `IX` from the entry address, `call CALSLT`.
+4. Load `IY` from `SUB_SLOT`, `IX` from the entry address, `call CALSLT`.
 5. Read results from RAM; restore the cursor; continue.
 
 ### 3d. Absence semantics & the DI budget
 
-- **Absence.** The sub-ROM is part of the zerobas *virtual machine*'s built-in
-  complement — the merged/main deliverable **always** ships it, so absence is
-  not a normal runtime state there. It matters only for the reduced builds (lean
-  16 KB `basic.rom` cartridge, standalone tape IPS) that don't compile the
-  sub-ROM-backed statements in the first place. The stub still checks
-  `SUBSLOT_OK` defensively: absent ⇒ abort the statement via the normal error
-  path with **"Illegal function call"** (§9-Q4 answered — reuse the existing MSX
-  error rather than mint a divergent string; a reduced build never reaches it in
-  practice). No jump into unmapped ROM is ever possible.
+- **Absence.** The sub-ROM is part of BASIC, so its absence is a broken machine and not a state a
+  statement handles. The start-up prints `zerobas-sub ROM missing` and stops (§3g). A call does not test.
 - **DI budget.** Every sub-ROM tenant runs under DI. S1 sets the rule; each
   downstream slice's spec must **state its worst-case DI span** and confirm it
   is JIFFY-tolerant (the known MSX2 long-sub-ROM-call tick loss). Function-shaped
@@ -417,54 +405,11 @@ dragged along. S3 must still enumerate *every* call target of `float.asm` and
 confirm each resolves in **page 1 or RAM** (not the low region); any low-region
 callee must be moved to page 1 or copied sub-side before the eviction lands.
 
-### 3g. Boot-scan addition
+### 3g. The look at the start
 
-`init_ext_roms` gains a page-0 `CD` check parallel to its page-1 `AB` check.
-Within the existing `try_init_slot` (or a sibling `try_sub_slot`): RDSLT
-`$0000`/`$0001` for `'C'`/`'D'`; on a hit, record the slot id in `EXBRSA`
-(`$FAF8`) and `SUBSLOT`/`SUBSLOT_OK`. Unlike the disk case, **no INIT CALSLT is
-required at boot** — the sub-ROM installs no hooks and no SYSTEM vector; it is a
-passive callee, so recording the slot is the whole job. (Whether the sub-ROM
-carries an INIT word at all is an S2 detail; if present it may publish an
-entry-table version byte for forward-compat, but S1 does not require one.)
-
-- **Ordering (amended):** the sub-ROM now sits in slot **3-2**, which
-  `ier_sloop` (secondaries 0..3) reaches *after* the disk ROM in 3-1. So the
-  disk INIT is CALSLTed **before** the sub-ROM's `CD` is recorded — the reverse
-  of the original 3-0 plan. This is safe: the disk INIT does not read `EXBRSA`
-  or the sub-ROM slot (it is our own disk ROM, and the two subslots are
-  independent), so recording the `CD` after the disk INIT loses nothing. Neither
-  ROM depends on the other's slot record at boot.
-- **Firewall:** the added RDSLTs read *our own* sub-ROM bytes; no C-BIOS code is
-  read or relocated. Sourcing: RDSLT `$000C`, CALSLT `$001C`, EXPTBL `$FCC1`,
-  EXBRSA `$FAF8`, port `$A8`, slot-id byte format, `CD` sub-ROM signature — all
-  MSX2 Technical Handbook / MSX Assembly Page (allowed, already cited in
-  `initext.asm`'s SOURCES block; EXBRSA + `CD` are the only new citations).
-
-> 🔁 **Amended 2026-10-12 (D-SUB2, ruled by Joost 2026-10-11): a SECOND sub
-> ROM in slot 3-3.** zerobas-sub2 (`sub2/sub2.asm`, `build/sub2.rom`, slot byte
-> `$8F`) has this ROM's exact two-island layout -- page-0 table at
-> `SUBROM_ENTRY_BASE_P0`, page-1 table at `SUBROM_ENTRY_BASE_P1`, `$0038` into
-> the RAM trampoline -- with its own markers `"Z2"` / `"S2"`. The ROM is chosen
-> by the slot a caller CALSLTs, never by the address. ⚠️ Not `"ZB"`: the §3g
-> boot scan keeps the LAST subslot carrying `"ZB"`, so a second one would be
-> recorded as `SUBSLOT` (knife K-2B2, `evidence/sub2b_knife.out`). Gate:
-> `make sub2-acceptance` pings all four islands on both repack machines and
-> checks `SUBSLOT` stays `$8B`. Walls: `tools/check_sub_walls.py --sub2`, a
-> step of `make basic-reloc`. **Stage 2c (2026-10-12):** main reaches it through
-> `subrom2_call` (basic/subromcall.asm; IX = entry, CF=1 when absent), and
-> `try_sub_slot` records the `"Z2"` slot in `SUBSLOT2` ($F14B, cleared by
-> `init_ext_roms` before the scan). The gate's fifth call goes through it;
-> knife K-2C (`evidence/sub2c_knife.out`) drops the store and turns it red.
-
-> 🏁 **Amended 2026-11-04 (D-SUB2RETIRE step 2f): zerobas-sub2 is RETIRED.**
-> Every tenant moved to main or this ROM (steps 1 and 2a-2e); `subrom2_call` went
-> in step 2e, and step 2f deleted `sub2/sub2.asm` and `build/sub2.rom`, the `"Z2"`
-> arm of `try_sub_slot`, `make sub2-acceptance`, `check_sub_walls.py --sub2`, and
-> the 3-3 ROM in both repack machines and the user machines -- slot 3-3 is empty
-> again (D-2's map). `SUBSLOT2` ($FD0B since D-WSZERO) is kept in sysvars.inc,
-> unused, pending a RAM ruling. Its tenant sources now live in `sub/` and
-> assemble into this ROM (Makefile `SUB_PARTS`). The paragraph above is history.
+`sub_first` (basic/missing.asm), just before the scan that runs the cartridges' INITs, calls `try_sub_slot`
+(basic/subrom-boot.asm): two bytes, `ZB`, read at `$0000` of slot `SUB_SLOT`. When they are not there it prints
+`zerobas-sub ROM missing` and stops. **No INIT is called**: the sub-ROM installs no hooks and only answers calls.
 
 ## 4. Decisions to ratify (S1 sign-off)
 

@@ -39,7 +39,6 @@ ex_beep:
                 ld      ix,SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_BEEP
                 call    subrom_call
                 pop     hl
-                jp      c,subrom_absent_error
                 jp      exec_stmt           ; chain the next statement (HL preserved)
 
 ; ms_save_tok -- SAVE of the program tokenised: file 0 opened with mode $80, then H.BINS writes and closes it

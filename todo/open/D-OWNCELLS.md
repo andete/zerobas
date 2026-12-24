@@ -28,5 +28,10 @@
       references' tokens, SAVSTK is the newest, a trap's GOSUB frame names its entry (evidence/frames_probe.out, frames-acceptance: 35 points
       of seven programs equal to three references). A finished loop's frame goes at once, also in the middle of a line, and CLEAR empties the
       stack at once; before, both waited for the next line.
-      ORDER, each with a measurement of the reference's cell first: SUBSLOT_OK becomes a build constant; (5) LHS_FACTYP, which shares $F7F5
-      with VAL's token byte.
+      ✅ DONE 2026-12-24: SUBSLOT_OK. The start-up looks once for our sub-ROM and stops with "zerobas-sub ROM missing" without it; a call
+      into it no longer tests anything (main ROM +103 bytes).
+      MEASURED 2026-12-24 (evidence/operands_probe.out, three references alike in 19 expressions): the left operand waits on the machine
+      stack as [type and operator][value: 2, 4 or 8 bytes]; then the right one goes to ARG, the left one to DAC, and the operator's number to
+      $F664. $F7F5 is written by a multiplication and by VAL only.
+      NEXT: LHS_FACTYP, LHS_FAC, FP_LHSVAL, FP_OPMODE, PLF_RA go: the climber (basic/expr.asm) pops the frame itself and gives each
+      operator its operands in DAC and ARG, or in HL and DE when both are integers.

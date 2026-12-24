@@ -392,7 +392,7 @@ redundant-load-check: $(RELOC_SYM)
 	python3 tools/redundant_load_sweep.py
 
 # --- Inline-index tenant calls (D-STUBINL, space plan B-11) --------------------
-# basic/subromcall.asm's sc_inl0/sc_inl1/sr_inl0/sr_inl1 read the byte AFTER their
+# basic/subromcall.asm's sc_inl0/sc_inl1 read the byte AFTER their
 # `call` as the tenant's entry. A site that forgets that `db` runs the next opcode
 # as the index and calls some other tenant -- no emulator gate can name which.
 # Reads the source only: every reference is an unconditional `call` followed by
@@ -2852,8 +2852,8 @@ opengrp-acceptance: machines
 # zerobas-sub2 by D-SUB2RETIRE step 2f, 2026-11-04: there is no 3-3 ROM to ping.)
 
 # --- resetboot-acceptance: after a RESET the machine boots into BASIC and BASIC
-# works (D-RESETBOOT, Joost's report). RAM survives a reset; a stale SUBSLOT_OK
-# hung INIT. The VG-8020 is the control; both builds, idle and with a program.
+# works (D-RESETBOOT, Joost's report). RAM survives a reset; a cell that said
+# "the sub-ROM is there" once hung INIT. The VG-8020 is the control; both builds, idle and with a program.
 resetboot-acceptance: machines
 	python3 -u probes/basic/basic_probe_resetboot.py
 

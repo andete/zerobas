@@ -14,7 +14,7 @@
 ; per-byte path makes no other crossing.
 ;
 ; Stack, from the statement's SP (S): this routine runs at S-14 (ex_ls's call,
-; sr_slot's push iy, the CALSLT frame), the loop at S-16 and TAPIN at S-20.
+; subrom_call's push iy, the CALSLT frame), the loop at S-16 and TAPIN at S-20.
 ;
 ; CF out (docs/spec-basic-castail.md §3.2): CF set = the load failed and has already
 ; reported; CF clear = loaded. ls_load / ls_run then run nothing; ls_cload returns

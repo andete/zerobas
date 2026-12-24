@@ -92,7 +92,7 @@ sh_go:
                 or      a
                 ret
 
-; a routine of the second ROM, its address in IX. Out: CF=0, "there is a second ROM"
+; a routine of the second ROM, its address in IX. Out: Z iff its A is 0, CF=0
 subrom_call:
                 call    p1cb
                 or      a

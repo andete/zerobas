@@ -75,7 +75,7 @@ key_op:
                 ld      (KEYARG),a
                 push    hl
                 push    ix
-                call    sc_inl0             ; tenant call + absent raise
+                call    sc_inl0             ; tenant call
                 db      low (SUBROM_ENTRY_BASE_P0 + 3*SUBROM_IDX_KEYSTR)
                 pop     ix
                 pop     hl

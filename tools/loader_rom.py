@@ -60,7 +60,7 @@ combine_pow ev_dskf_body ev_f_base ev_f_csrlin ev_f_instr ev_f_play ev_f_point e
 ev_ff_cvd ev_ff_cvi ev_ff_cvs ev_ff_eof ev_ff_fpos ev_ff_loc ev_ff_lof ev_ff_pad ev_ff_posany
 ev_ff_varptrch ev_fn evmc_cdbl evmc_cint evmc_csng evmc_exp evmc_fix evmc_log evmc_sqr evmc_total
 str_dski str_fn_bin str_fn_oct str_mkd str_mki str_mks
-pch_grp pe_tenant pl_syntax subrom_absent_error
+pch_grp pe_tenant pl_syntax
 sh_mid_store tk_loop
 """.split())
 
@@ -261,6 +261,13 @@ def pieces(path):
     return parts, fixed, names
 
 
+def tested(src, i):
+    """Is a flag tested from line i on, before anything that sets one?"""
+    while i < len(src) and re.match(r"(push|pop|ld) ", src[i]):
+        i += 1
+    return i < len(src) and bool(re.match(r"(jr|jp|call) n?[zc],|ret n?[zc]$", src[i]))
+
+
 # --- choosing and joining --------------------------------------------------------------------------------
 
 class Loader:
@@ -385,11 +392,11 @@ class Loader:
         while i < len(src):
             ln, nx = src[i], src[i + 1] if i + 1 < len(src) else ""
             how = target = None
-            if (re.match(r"call s[cr]_inl[01]$", ln) and (m := re.match(r"db low ?\(.*SUBROM_IDX_(\w+)\)", nx))):
-                how, target, flag = "call", ("s", self.tenant[m[1]]), ln[5:7] == "sr"
+            if (re.match(r"call sc_inl[01]$", ln) and (m := re.match(r"db low ?\(.*SUBROM_IDX_(\w+)\)", nx))):
+                how, target, flag = "call", ("s", self.tenant[m[1]]), tested(src, i + 2)
             elif ((m := re.match(r"ld ix,SUBROM_ENTRY_BASE_P\d ?\+ ?3\*SUBROM_IDX_(\w+)$", ln)) and
-                  (n := re.match(r"(call|jp|jr) (subrom_call|sc_call)$", nx))):
-                how, target, flag = n[1], ("s", self.tenant[m[1]]), n[2] == "subrom_call"
+                  (n := re.match(r"(call|jp|jr) subrom_call$", nx))):
+                how, target, flag = n[1], ("s", self.tenant[m[1]]), tested(src, i + 2)
             elif (m := re.match(r"ld ix,p0_(\w+)$", ln)) and (n := re.match(r"(call|jp|jr) p[01]cb$", nx)):
                 how, target, flag = n[1], ("m", m[1]), False
             elif ((m := re.match(r"ld de,(\w+)$", ln)) and nx == "ret" and k == "s" and
@@ -408,7 +415,7 @@ class Loader:
                     out += [] if how == "call" else ["ret"]
                     continue
                 call = self.name(*target)
-                # "is there a sub-ROM" is always yes: carry clear
+                # subrom_call gives Z iff the tenant's A is 0
                 out += [f"{how} {call}"] if not flag else [f"call {call}", "or a"] + (["ret"] if how != "call" else [])
                 continue
             out.append(self.names(k, ln))

@@ -18,13 +18,8 @@
 ;
 ; No arguments, no return value, no RAM state, so this stub is the whole
 ; resident side. Called once, from `init` just before the REPL
-; (basic/interp.asm), after `sub_first` has set
-; SUBSLOT_OK, so the sub-ROM is reachable by then.
-;
-; No absent-sub-ROM error path, deliberately: subrom_call returns CF=1 when the
-; sub-ROM is missing, and the correct behaviour is to print no header and carry
-; on booting; a cosmetic banner's silent failure is harmless.
+; (basic/interp.asm).
 show_title:
-                call    sr_inl1             ; CF=1 (absent) -> no header, just return
+                call    sc_inl1
                 db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_TITLE)
                 ret

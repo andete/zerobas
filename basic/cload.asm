@@ -87,7 +87,7 @@ dr_lineno:
 ;   out: CF clear = matched, CAS_HDRID set; CF set = not found or tape error.
 ; Callers are sub-ROM tenants (sub/tapeprog.asm via p1cb, sub/filestmt.asm via p0cb).
 cas_open_match:
-                call    sc_inl1             ; tenant call + absent raise
+                call    sc_inl1             ; tenant call
                 db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_CASMATCH)
                 ld      a,(CM_STATUS)
                 or      a
@@ -325,6 +325,6 @@ autoexec_run:
 ; its lh_back.
 ;   out: BL_STAT (0 loaded / 1 load error / n ERR n)
 bload_sub:
-                call    sc_inl1             ; tenant call + absent raise
+                call    sc_inl1             ; tenant call
                 db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_BLOAD)
                 ret

@@ -153,8 +153,8 @@ def main():
         return md_table(rows, ["routine", "status", "inputs (live-in)", "clobbers (may write)",
                                "outputs any caller reads", "inline skip"])
 
-    show = ["skip_spaces", "inc_skip", "skip_comma", "abs16", "neg_de", "mul16", "sr_inl1", "sc_inl1",
-            "subrom_call", "sc_call", "chrgtr", "raise_error", "print_string", "eval", "fp_add"]
+    show = ["skip_spaces", "inc_skip", "skip_comma", "abs16", "neg_de", "mul16", "sc_inl0", "sc_inl1",
+            "subrom_call", "chrgtr", "raise_error", "print_string", "eval", "fp_add"]
     x3 = [contract_sample(A1, show)]
 
     def common(A, scope):

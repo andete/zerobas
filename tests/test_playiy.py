@@ -1,9 +1,9 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""Host test for D-PLAYIY (basic/subromcall.asm sr_slot): a tenant call hands the
+"""Host test for D-PLAYIY (basic/subromcall.asm subrom_call): a tenant call hands the
 caller's IY back.
 
-`sr_slot` loads IYh with the sub-ROM slot id for CALSLT, and IY used to come back
+`subrom_call` loads IYh with the sub-ROM slot id for CALSLT, and IY used to come back
 as that slot id ($8B00 for slot 3-2). PLAY's pl_voice holds its voice-block
 pointer in IY across `str_eval`, whose string VARIABLE lookup is a tenant call,
 so `PLAY "C",A$,B$` wrote B$'s descriptor to $8B02 -- into the program text of
@@ -12,7 +12,7 @@ evidence/iyclobber.out).
 
 🔴 WHY NO OTHER TEST SAW IT: Machine's subrom bridge (tests/msxtest.py) traps
 `subrom_call` itself and never touches IY, so on the host IY always survived.
-This test takes the bridge OUT and runs the real sr_slot, with CALSLT replaced
+This test takes the bridge OUT and runs the real subrom_call, with CALSLT replaced
 by a stub that does what a CALSLT may do to IY: anything.
 """
 
@@ -37,7 +37,7 @@ def run():
     build()
     m = Machine(MAIN_ROM, MAIN_SYM, rom_base=MAIN_BASE)
     s = m.sym
-    del m.traps[s["subrom_call"]]          # the REAL sr_slot, not the bridge
+    del m.traps[s["subrom_call"]]          # the REAL subrom_call, not the bridge
     fails = 0
 
     def check(ok, msg):
@@ -56,7 +56,6 @@ def run():
     m.trap("CALSLT", calslt)
 
     for iy in (0xFB41, 0xFB66, 0x0000):     # VCBA, VCBB, and a zero
-        m.poke(s["SUBSLOT_OK"], b"\x01")
         c = m.call("subrom_call", iy=iy, ix=0x0123, hl=0x1111, de=0x2222)
         check(c.iy == iy, f"IY {iy:#06x} comes back from a tenant call (got {c.iy:#06x})")
         check(seen.get("iy", 0) >> 8 == 0x8B,
@@ -65,11 +64,6 @@ def run():
               "HL, DE and IX reach CALSLT unchanged")
         check(c.a == 0x42 and not c.f & 1, "A = the tenant's result, CF = 0")
 
-    # absent: no call, CF = 1, IY untouched as before
-    seen.clear()
-    m.poke(s["SUBSLOT_OK"], b"\x00")
-    c = m.call("subrom_call", iy=0xFB41, ix=0x0123)
-    check(not seen and c.f & 1 and c.iy == 0xFB41, "absent sub-ROM: no call, CF = 1, IY kept")
     return fails
 
 

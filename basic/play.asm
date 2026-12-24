@@ -96,12 +96,11 @@ pld_go:
                 ld      a,(JIFFY)
                 push    af                  ; the frame this window is tried in
                 push    hl                  ; save the statement cursor -- CALSLT clobbers HL
-                call    sr_inl1             ; CF=1 iff the sub-ROM is absent (no call made)
+                call    sc_inl1
                 db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_PLAY_PARSE)
                 pop     hl                  ; restore cursor so exec_stmt chains the next stmt
-                pop     bc                  ; B = that frame (`pop` keeps CF)
-                jp      c,pl_absent
-                ld      a,(AUDIO_STATUS)    ; tenant result (RAM; subrom_call's CF is absence)
+                pop     bc                  ; B = that frame
+                ld      a,(AUDIO_STATUS)    ; the tenant's result
                 or      a
                 jr      z,pld_done
                 cp      PLAY_MORE
@@ -134,7 +133,6 @@ pld_done:
 ; Alias of identical code elsewhere; the name and every call site survive.
 ; Evidence: tools/dupspan_indep.py.
 pl_parse_err    equ     tm_raise
-; pl_absent = gb_illegal: its equ is in basic/aliases-early.inc (pasmo 0.5.3).
 
 ; --- ev_f_play: the PLAY(n) FUNCTION ---------------------------------------
 ; `PLAY(n)` reports the background-queue state; a different surface from the PLAY

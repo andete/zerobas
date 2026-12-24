@@ -288,7 +288,7 @@ ple_stmt:
 ; basic/missing.asm.
 relink:
                 ld      c,LE_OP_RELINK      ; in C, as le_call_op passes it
-                call    sc_inl1             ; tenant call + absent raise
+                call    sc_inl1             ; tenant call
                 db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_LINEEDIT)
                 ret
 trace_line:

@@ -1615,8 +1615,7 @@ evmc_prologue:
 
 ; evmc_dispatch -- the closing. in: HL = SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_x.
 ; IX is the parser's text cursor and subrom_call/CALSLT clobbers all registers, so
-; it is guarded across the call; pop leaves the flags, so CF survives to the
-; subrom_absent_error test. The entry reaches IX via the stack (no ld ix,hl) and
+; it is guarded across the call. The entry reaches IX via the stack (no ld ix,hl) and
 ; must be loaded after the guard push, or the guard would save the entry address
 ; instead of the cursor.
 evmc_dispatch:
@@ -1624,8 +1623,7 @@ evmc_dispatch:
                 push    hl
                 pop     ix                  ; IX = tenant entry
                 jp      cpow_tail           ; tail in basic/float-arith.asm: subrom_call,
-                                            ; pop ix, subrom_absent_error on CF, then
-                                            ; FACTYP=8
+                                            ; pop ix, then FACTYP=8
 
 ; --- evmc_log: LOG(x) -> natural logarithm, double ---
 ; Evidence: docs/mathpack.md §2.

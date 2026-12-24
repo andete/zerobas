@@ -335,7 +335,7 @@ HOLE_TEXT = "Unprintable error"
 # forty. Both misses were rows reasoned about as "not part of the wording change"
 # that are:
 #
-#   the 14 HOLES  print `err_unprintable`, which is itself one of the strings
+#   the 14 HOLES  print `Unprintable error`, which is itself one of the strings
 #                 being case-flipped; a hole shares code 23's string. Out of scope
 #                 for new text is not out of scope for the case fix.
 #   code 20       the err_msgtab[20] -> err_verify repoint is part of this slice

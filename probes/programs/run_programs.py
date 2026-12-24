@@ -308,7 +308,7 @@ def run(machine, name, text, gaps=False, typing="inject"):
 # its fix; one target can be clean while another is not).
 KNOWN_GAPS = {
     # D-GCDI5 emptied this, then D-LATEINT (2026-10-29) closed L4_errors' entry: an
-    # error raised through sub2's p0cb skipped sr_slot's `ei`, and the ON ERROR
+    # error raised through sub2's p0cb skipped subrom_call's `ei`, and the ON ERROR
     # handler ran under DI.
     # L5_house's entry closed 2026-11-06 (D-ASAVEDI: the detokeniser tenant runs with
     # interrupts live now; its SAVE ,A holes were all there, evidence/asavedi_pc.out).
