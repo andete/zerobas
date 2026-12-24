@@ -1262,12 +1262,19 @@ exr_lp:                                     ; HL = on READ or the comma, DE = wh
                 cp      DEFTBL_STR
                 ld      a,SHOP_READ
                 jr      z,exr_str
-                call    inp_num_op          ; VAL's parse of the item (`1.5`, `2E3`, `&H10`, 40000)
+                call    sh_go               ; VAL's parse of the item (`1.5`, `2E3`, `&H10`, 40000)
+                jr      nz,exr_nan          ; not a number, or no item
+                ld      a,c                 ; A = the type, for inp_store
                 pop     bc
-                jr      c,exr_nan           ; not a number (only blanks may follow), or no item
+                push    hl                  ; [where the number ended]
                 ld      hl,(TKVALEND)       ; the item's end
                 push    hl
                 call    inp_store           ; coerced as LET does (`99999` into A% is Overflow)
+                pop     de
+                pop     hl
+                call    inp_rest            ; `12X` stores 12, then is a Syntax error, as on the
+                jr      c,exr_syn           ; VG-8020 (evidence/readamp_run.out)
+                push    de
                 jr      exr_next
 exr_str:
                 call    sh_go               ; DE = the item, (STRSCR) = its length, HL = its end
@@ -1287,6 +1294,7 @@ exr_nan:
                 jr      z,exr_bad
                 cp      6                   ; Overflow (`1E99`) is raised as it is
                 jp      z,raise_error
+exr_syn:
                 ld      de,(DATLIN)         ; `12X`, `"5"`, `HELLO`: a Syntax error in the DATA line
                 ld      (ERRLIN),de
                 ld      (DOT),de

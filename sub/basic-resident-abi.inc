@@ -63,9 +63,9 @@ p0_clr_wipe equ 05366H   ; main's clr_wipe
 p0_end_line_end equ 0704BH   ; main's end_line_end
 p0_disk_error equ 0743FH   ; main's disk_error
 p0_load_error equ 066DFH   ; main's load_error
-p0_dev_lpt equ 07B31H   ; main's dev_lpt
-p0_dev_crt equ 07B36H   ; main's dev_crt
-p0_dev_grp equ 07B3BH   ; main's dev_grp
+p0_dev_lpt equ 07B3BH   ; main's dev_lpt
+p0_dev_crt equ 07B40H   ; main's dev_crt
+p0_dev_grp equ 07B45H   ; main's dev_grp
 p0_dev_cas equ 069DDH   ; main's dev_cas
 p0_fname_expr equ 06D16H   ; main's fname_expr
 p0_dev_cmp equ 06CF6H   ; main's dev_cmp

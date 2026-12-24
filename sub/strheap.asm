@@ -830,11 +830,19 @@ svp_sp:
                 jp      z,svp_done          ; `jp` for reach: both empty-answer arms
                                             ; are too far from the tail for `jr`
                 ld      a,(hl)
-                cp      ' '
+                call    svp_blank
                 jr      nz,svp_sign
                 inc     hl
                 dec     b
-                jr      svp_sp              ; skip leading spaces
+                jr      svp_sp              ; skip leading blanks
+; Z = A is a blank: a space, a TAB or an LF. A kept.
+svp_blank:
+                cp      ' '
+                ret     z
+                cp      9
+                ret     z
+                cp      10
+                ret
 svp_sign:
                 ; --- `&H` / `&O` / `&B` base literals ------------------------
                 ; Measured on both references:
@@ -846,6 +854,7 @@ svp_sign:
                 ;   &H &HZZ &O9 &B2 -> 0 (a prefix with no valid digit is zero,
                 ;                         not an error)
                 ;   & and &17 -> ERR 2  ('&' not followed by H/O/B)
+                ;   "& H10" -> 16       (blanks may stand after the '&')
                 ;   -&H10 -> 0          (a sign before a base literal does not
                 ;                        apply: the '&' test comes before the sign
                 ;                        one, so a leading '-' consumes itself and
@@ -964,10 +973,13 @@ svp_vint:                                   ; (svp_berr: A = its error code, DE 
 svp_base:
                 ex      de,hl               ; DE = cursor, HL = free
                 ld      hl,0                ; HL = accumulator
+svp_bgap:
                 inc     de
                 dec     b
                 jr      z,svp_amperr        ; a bare '&' -> ERR 2
                 ld      a,(de)
+                call    svp_blank
+                jr      z,svp_bgap
                 and     $DF                 ; upcase (h/o/b); a digit becomes junk,
                                             ; which is what we want -- '&17' is an
                                             ; error, not octal
@@ -1050,4 +1062,4 @@ svp_bfin:
                 ld      (iy+SHB_SRC+1),d
                                             ; cursor on this path)
                 ex      de,hl               ; DE = accumulator (the value)
-                jr      svp_done            ; SH_VINT = DE, SH_ERR = 0
+                jp      svp_done            ; SH_VINT = DE, SH_ERR = 0

@@ -456,7 +456,7 @@ A keyword's LEVEL is its highest UNBROKEN run of proven rungs from T1: `T1✓ T2
 | `REM` | 🟢 NO KNOWN GAP | level 3 · T1✓ T2✓ T3∅ T4— 0.21× comment T5 ~ T6— | knife ✓ · 1/1 forms |
 | `RENUM` | 🟢 NO KNOWN GAP | level 3 · T1✓ T2✓ T3✓ T4— T5 ~ T6✓ | knife ✓ · 4/4 forms |
 | `RESTORE` | 🟢 NO KNOWN GAP | level 3 · T1✓ T2✓ T3✓ T4— T5 ~ T6✓ | knife ✓ · 2/2 forms |
-| `RESUME` | 🟢 NO KNOWN GAP | level 3 · T1✓ T2✓ T3✓ T4— T5 3.4× bare T6— | knife ✓ · 3/3 forms |
+| `RESUME` | 🟢 NO KNOWN GAP | level 3 · T1✓ T2✓ T3✓ T4— T5 3.4× bare T6— | knife ✓ · 3/3 forms · 1 open, worst TIER 6 (T-F50171) |
 | `RETURN` | 🟢 NO KNOWN GAP | level 3 · T1✓ T2✓ T3✓ T4— T5 0.71× line T6— | knife ✓ · 2/2 forms |
 | `RIGHT$` | 🟢 NO KNOWN GAP | level 3 · T1✓ T2✓ T3✓ T4— 0.84× suffix T5 0.97× suffix T6✓ | knife ✓ · 1/1 forms |
 | `RND` | 🟢 NO KNOWN GAP | level 3 · T1✓ T2✓ T3✓ T4— 1.1× reseeded-draw T5 2.1× reseeded-draw T6✓ | knife ✓ · 1/1 forms |
@@ -566,6 +566,7 @@ A keyword's LEVEL is its highest UNBROKEN run of proven rungs from T1: `T1✓ T2
 | `CLEAR` | TIER 6 | 🤖 | one byte, only right after CLEAR with an address. | T-A8D44D |
 | `CVD`, `CVS` | TIER 6 | 🤖 | only reachable through `CVD` / `CVS` of arbitrary bytes or a POKE | T-9371E8 |
 | `MKD$`, `PEEK`, `VARPTR` | TIER 6 | 🤖 | 200-digit strings, and bytes only `VARPTR` / `PEEK` / `MKD$` can see. | T-647836 |
+| `RESUME` | TIER 6 | 🤖 | it takes a program with a typo in it, an error handler, and an assignment in the handler. | T-F50171 |
 | — | TIER 6 | 🤖 | text printed by a cartridge without its own CLS starts a line lower. | T-C8BE22 |
 | — | TIER 6 | 🤖 | a report by hand, no build or gate uses it. | T-CD4BD8 |
 | — | TIER 6 | 🤖 | every edge (filed 2026-12-12). Low priority (Joost 2026-12-12). | T-A73EE4 |
@@ -586,7 +587,6 @@ A keyword's LEVEL is its highest UNBROKEN run of proven rungs from T1: `T1✓ T2
 | — | TIER 6 | 🤖 | only a non-standard disk reaches it. | T-DF44FE |
 | — | TIER 6 | 🤖 | the values agree in every case; only the result's TYPE differs, which no PRINT tried shows. | T-4AC233 |
 | — | TIER 6 | 🤖 | a `%`-marked string at exactly -32768 (or -32768.x), an error where the | T-133419 |
-| — | TIER 6 | 🤖 | a blank between `&` and its letter is rare in typed BASIC and in data; the everyday | T-61E1AB |
 | — | TIER 6 | 🤖 | every edge (filed 2026-11-22). | T-B7D1BF |
 | — | TIER 6 | 🤖 | every edge (filed 2026-11-22, from a C-BIOS 0.32 port measurement). | T-66B0DE |
 | — | TIER 6 | 🤖 | every edge (a target reading IY on entry after CALLF, or after CALSLT into an expanded slot; | T-D22EA3 |

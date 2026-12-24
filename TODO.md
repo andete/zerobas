@@ -80,8 +80,8 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-NOMEDIAID — A FAT without an MSX media ID: zerobas reads it through the BPB, the CF-3300 does not** -> [D-NOMEDIAID](todo/open/D-NOMEDIAID.md) <!-- item:open/D-NOMEDIAID -->
 - [ ] **D-INTNEGTYPE — INT of a negative non-whole single or double changes type on the VG-8020, not here** -> [D-INTNEGTYPE](todo/open/D-INTNEGTYPE.md) <!-- item:open/D-INTNEGTYPE -->
 - [ ] **D-VALPCT — VAL("-32768%") is Overflow here and -32768 on the VG-8020** -> [D-VALPCT](todo/open/D-VALPCT.md) <!-- item:open/D-VALPCT -->
-- [ ] **D-AMPGAP — A gap after `&` or a TAB / LF before it: the VG-8020 skips it, zerobas errors** -> [D-AMPGAP](todo/open/D-AMPGAP.md) <!-- item:open/D-AMPGAP -->
 - [ ] **D-VALEXP — VAL's exponent at its 8-bit edges: VG-8020 wraps past 255 digits, zerobas overflows** -> [D-VALEXP](todo/open/D-VALEXP.md) <!-- item:open/D-VALEXP -->
+- [ ] **D-RESUMEJUNK — RESUME NEXT after leftover text and a handler that assigns: `RESUME without error` there** -> [D-RESUMEJUNK](todo/open/D-RESUMEJUNK.md) <!-- item:open/D-RESUMEJUNK -->
 - [ ] **D-VCBLAYOUT — PLAY's voice-block bytes: zerobas's own layout, not the reference's** -> [D-VCBLAYOUT](todo/open/D-VCBLAYOUT.md) <!-- item:open/D-VCBLAYOUT -->
 - [ ] **D-INITIORACE — A frame interrupt pending at INITIO's entry plays a stale queued note on references** -> [D-INITIORACE](todo/open/D-INITIORACE.md) <!-- item:open/D-INITIORACE -->
 - [ ] **D-CALSLTIY — IY in a CALLF target (and in a target in an expanded slot) differs from the references'** -> [D-CALSLTIY](todo/open/D-CALSLTIY.md) <!-- item:open/D-CALSLTIY -->
@@ -189,8 +189,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (297)
+## Done (298)
 
+- [x] **D-AMPGAP — A gap after `&` or a TAB / LF before it: the VG-8020 skips it, zerobas errors** -> [D-AMPGAP](todo/done/D-AMPGAP.md) <!-- item:done/D-AMPGAP -->
 - [x] **D-DISKFNTYPE — Without Disk BASIC, MKI$ / CVI and kin give error 13 here and 5 on the VG-8020** -> [D-DISKFNTYPE](todo/done/D-DISKFNTYPE.md) <!-- item:done/D-DISKFNTYPE -->
 - [x] **D-DISKCONTRACT — The disk ROM's BIOS-level entries and the BDOS: what is compared, not only called** -> [D-DISKCONTRACT](todo/done/D-DISKCONTRACT.md) <!-- item:done/D-DISKCONTRACT -->
 - [x] **D-CLOADREAD — After CLOAD zerobas calls H.READ; the VG-8020 prints Ok and calls H.MAIN alone** -> [D-CLOADREAD](todo/done/D-CLOADREAD.md) <!-- item:done/D-CLOADREAD -->

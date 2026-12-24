@@ -1,0 +1,19 @@
+# command: per row a program 10 ONERRORGOTO90 / 20 <line>:?"SAME" / 30 ?"NEXT":END / 90 <handler>, RUN, the screen afterwards
+# r0 X=-1:X=&H0 10:?2;X:N=3 | r1 X=-1:X=&H0 10 | r2 = r0's line | r3 as r0 with &H1 | r4 X=-1:X=(1)10:?2;X | r5 X=-1:X=1/0:?2;X:N=3 | r6 X=-1:X=(1)10
+# handler: ?N;"E";ERR:N=N+1:RESUMENEXT, but r2 and r6 have none of the N=N+1
+Philips_VG_8020
+@@r0 =>  0 E 2 RESUME without error in 20 Ok
+@@r1 =>  0 E 2 RESUME without error in 20 Ok
+@@r2 =>  0 E 2 2 0 SAME NEXT Ok
+@@r3 =>  0 E 2 RESUME without error in 20 Ok
+@@r4 =>  0 E 2 RESUME without error in 20 Ok
+@@r5 =>  0 E 11 2 -1 SAME NEXT Ok
+@@r6 =>  0 E 2 SAME NEXT Ok
+zerobas_MSX1_EU
+@@r0 =>  0 E 2 2 0 SAME NEXT ZB
+@@r1 =>  0 E 2 SAME NEXT ZB
+@@r2 =>  0 E 2 2 0 SAME NEXT ZB
+@@r3 =>  0 E 2 2 1 SAME NEXT ZB
+@@r4 =>  0 E 2 2 1 SAME NEXT ZB
+@@r5 =>  0 E 11 2 -1 SAME NEXT ZB
+@@r6 =>  0 E 2 SAME NEXT ZB

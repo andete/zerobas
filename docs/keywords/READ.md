@@ -162,6 +162,11 @@ The rung not yet proven is **RAM usage**.
   zerobas stayed at the end, so that `READ` failed a second time. Found while
   comparing where each machine keeps the `READ` position
   ([`datareset_probe.py`](../../evidence/datareset_probe.py)).
+- **A bad item left the variable alone** (fixed 2026-12-24). For `DATA 12X` and
+  `READ A` the VG-8020 puts 12 in `A` first and then gives the `Syntax error`;
+  `DATA HELLO` puts 0 there. zerobas kept the old value. With it came
+  `DATA & H10`: a blank after the `&` is skipped, so this is 16
+  ([`readamp_run.out`](../../evidence/readamp_run.out)).
 - **A bad item's error named the `READ` line** (fixed 2026-10-10, D-READERL).
   For `20 DATA 12X` / `30 READ A` the VG-8020 says `Syntax error in 20`, the
   `DATA` line where the typo is: `ERL` is 20 and `LIST .` lists line 20, even

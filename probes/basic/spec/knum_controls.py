@@ -66,7 +66,7 @@ CONTROLS = [
     ("OCT$", "R-OCT-HIGH", "truncation toward zero above 32767 too", rx, lambda c: M.m_radix(c, "trunc")),
     ("BIN$", "R-BIN-HIGH", "truncation toward zero above 32767 too", rx, lambda c: M.m_radix(c, "trunc")),
     ("VAL", "R-VAL-SPACE", "only spaces skipped -- zerobas's rule", vl, lambda c: M.m_val(c, ws=b" ")),
-    ("VAL", "R-VAL-PREFIX", "nothing allowed between & and its letter -- zerobas's rule", vl,
+    ("VAL", "R-VAL-PREFIX", "nothing allowed between & and its letter", vl,
      lambda c: M.m_val(c, amp_gap=False)),
     ("VAL", "R-VAL-RANGE", "any exponent outside 1..127 an overflow, no wrap -- zerobas's rule", vl,
      lambda c: M.m_val(c, wrap=False)),

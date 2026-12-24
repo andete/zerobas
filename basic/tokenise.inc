@@ -381,14 +381,15 @@ tk_print_q:                                 ; '?' -> PRINT token (oracle: ? -> $
 ; accumulator loop is parameterised by base (TKRADIX) and token (TKRTOK): hex *16
 ; over 0-9 A-F, octal *8 over 0-7.
 tk_hex:
-                inc     hl                  ; past '&'
-                ld      a,(hl)
+                push    hl                  ; [the '&']
+                inc     hl
+                call    tkf_fetch           ; blanks may stand before the letter
                 call    upcase
                 cp      'H'
                 jr      z,tk_hex_h
                 cp      'O'
                 jr      z,tk_hex_o
-                dec     hl                  ; not &H/&O (&B, bare &) -> copy '&' verbatim
+                pop     hl                  ; not &H/&O (&B, bare &) -> copy '&' verbatim
                 jp      tk_copy
 tk_hex_h:
                 ld      a,16                ; hex: radix 16, accumulate over 0-9 A-F
@@ -402,6 +403,7 @@ tk_hex_o:
                 ld      a,OCT_TOKEN
                 ld      (TKRTOK),a
 tk_hex_go:
+                pop     af                  ; drop [the '&']
                 inc     hl                  ; past the H / O
                 push    de                  ; save destination cursor
                 ld      de,0                ; DE = value

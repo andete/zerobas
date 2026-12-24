@@ -337,34 +337,32 @@ lgb_eof:
 ; Evidence: evidence/inpnum_run.out, evidence/inpnum_run2.out.
 inp_num:
                 ld      a,SHOP_VALSCR
-inp_num_op:                                 ; A = the op: READ's own finds the field itself
                 call    sh_go               ; A = ERR, HL = the end, DE = the int,
                 scf                         ; C = the type (0 = the int; 4/8 = FAC)
-                ret     nz                  ; a refused literal (`&`, `1E99`) -> ?Redo,
-                                            ; A = VAL's code (READ's exr_nan reads it)
+                ret     nz                  ; a refused literal (`&`, `1E99`) -> ?Redo
                 push    de                  ; [the int]
                 ld      de,(TKVALEND)       ; one past the field's last byte
-inm_lp:
+                call    inp_rest
+                pop     de                  ; DE = the int16
+                ld      a,c                 ; A = the type, for inp_store (CF kept)
+                ret
+
+; inp_rest: only blanks from HL up to DE? CF set = something else is there. Clobbers A, HL. (INPUT, READ)
+inp_rest:
                 push    hl
                 or      a
                 sbc     hl,de
                 pop     hl
-                jr      z,inm_ok            ; only blanks followed (Z, CF clear)
+                ret     z                   ; only blanks followed (CF clear)
                 ld      a,(hl)
                 inc     hl
                 cp      ' '
-                jr      z,inm_lp
+                jr      z,inp_rest
                 cp      9                   ; a TAB or an LF is a blank too
-                jr      z,inm_lp
+                jr      z,inp_rest
                 cp      10
-                jr      z,inm_lp
-                pop     de                  ; drop [the int]
-                xor     a                   ; A = 0: not one of VAL's codes
+                jr      z,inp_rest
                 scf                         ; anything else after the number
-                ret
-inm_ok:
-                pop     de                  ; DE = the int16
-                ld      a,c                 ; A = the type, for inp_store (NC kept)
                 ret
 
 ; inp_val: VAL's parse over the STRSCR field (sub op 10). Shared by console

@@ -1,4 +1,4 @@
-- [ ] **D-AMPGAP — A gap after `&` or a TAB / LF before it: the VG-8020 skips it, zerobas errors**
+- [x] **D-AMPGAP — A gap after `&` or a TAB / LF before it: the VG-8020 skips it, zerobas errors**
       (Split from D-VALWS 2026-11-25.)
       🎚️ TIER 6 — every edge: a blank between `&` and its letter is rare in typed BASIC and in data; the everyday
       half of D-VALWS (a TAB inside a decimal number) is fixed.
@@ -14,3 +14,6 @@
       yet). ~8 B for tk_hex alone; sub page 0 had 17 B after D-VALWS's jp -> jr carve and D-VALWS took 8 -- a carve
       first (more jp -> jr sites: `jp p0cb` at sub/filestmt.asm lines 434 / 474 / 603 were out of range then).
       Measure first what the reference stores for `& X1` (a gap, then neither H nor O) in a LOADed line.
+      ✅ DONE 2026-12-24 ([`readamp_run.out`](../../evidence/readamp_run.out)): the tokeniser, VAL and READ skip blanks after
+      the `&`, VAL also a TAB or LF at the start of its string; `& X1` and a bare `&` stay as typed, as on the VG-8020.
+      Found on the way and fixed: READ stores the number in front of the junk (`DATA 12X`) before it raises the error.
