@@ -24,7 +24,7 @@ returns is opened in place ([FOPEN](../bdos/FOPEN.md)); [FMAKE](../bdos/FMAKE.md
 is made again); then [RDBLK](../bdos/RDBLK.md) of the buffer's size and [WRBLK](../bdos/WRBLK.md) of what it read,
 pass by pass; the source's date and time go into the destination's FCB, [FCLOSE](../bdos/FCLOSE.md) writes the
 entry; [SNEXT](../bdos/SNEXT.md) finds the next match. A 4 KB COPY takes 2.17 s, the CF-3300's 4.59 s; a 30 KB one
-6.59 s (14.20 s) ([the times](https://github.com/andete/zerobas/blob/1708e515147b/evidence/AE_copyspeed.out)).
+6.59 s (14.20 s) ([the times](https://github.com/andete/zerobas/blob/87bf68ca0f25/evidence/AE_copyspeed.out)).
 
 ```mermaid
 sequenceDiagram
@@ -63,7 +63,7 @@ name on the other drive is not a copy onto itself.
 
 ## Evidence
 
-[the COPY page, with its measurements](https://github.com/andete/zerobas/blob/62bf6fe9a651/docs/keywords/COPY.md)
+[the COPY page, with its measurements](https://github.com/andete/zerobas/blob/87bf68ca0f25/docs/keywords/COPY.md)
 
 - [the swap prompts by file size](https://github.com/andete/zerobas/blob/ef4c28522804/evidence/AE_copyab_swaps.out) and [with two diskettes](https://github.com/andete/zerobas/blob/1708e515147b/evidence/AE_copyab2_twodisks.out)
 - [device names](https://github.com/andete/zerobas/blob/1708e515147b/evidence/AE_copydev.out)
