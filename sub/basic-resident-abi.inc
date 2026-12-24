@@ -91,9 +91,9 @@ p0_ms_close0 equ 051B4H   ; main's ms_close0
 p0_ms_save_open equ 06D6CH   ; main's ms_save_open
 p0_ms_save_tok equ 05C70H   ; main's ms_save_tok
 p0_ms_bsave equ 051CDH   ; main's ms_bsave
-p0_ms_fname equ 06CA0H   ; main's ms_fname
-p0_ms_fname_merg equ 06C98H   ; main's ms_fname_merg
-p0_ms_fname_save equ 06C9BH   ; main's ms_fname_save
+p0_ms_fname equ 06CA2H   ; main's ms_fname
+p0_ms_fname_merg equ 06C9AH   ; main's ms_fname_merg
+p0_ms_fname_save equ 06C9DH   ; main's ms_fname_save
 p0_ms_bload equ 051D2H   ; main's ms_bload
 p0_dsk_ascii_drive equ 06FEDH   ; main's dsk_ascii_drive
 p0_run_prog equ 07673H   ; main's run_prog

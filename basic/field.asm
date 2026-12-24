@@ -129,6 +129,13 @@ pus_is_sprite:
                 jp      ex_put_sprite       ; HL is ON the SPRITE token
     ENDIF
 ex_get:
+    IF DEFINED MSX2_BASIC
+                rst     $10
+                ld      ix,$01B1            ; GET DATE and GET TIME; CF: it is neither, and HL is as it was
+                call    $015F
+                jp      nc,exec_stmt
+                dec     hl
+    ENDIF
                 ld      a,GP_VERB_GET
 gp_common:
                 push    af                  ; the verb, C at the hook
@@ -298,7 +305,7 @@ stmt_table:
                 dw      ex_bload          ; $CF BLOAD_TOKEN
                 dw      ex_bsave          ; $D0 BSAVE_TOKEN
                 dw      ex_dsko           ; $D1 DSKO_TOKEN
-                dw      ex_donothing      ; $D2 SET_TOKEN
+                dw      ex_set            ; $D2 SET_TOKEN
                 dw      ex_name           ; $D3 NAME_TOKEN
                 dw      ex_kill           ; $D4 KILL_TOKEN
                 dw      ex_donothing      ; $D5 IPL_TOKEN

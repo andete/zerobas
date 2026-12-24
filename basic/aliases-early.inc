@@ -37,6 +37,9 @@ trap_syntax     equ     pl_syntax   ; ERR 2 (malformed trap statement)
                                 ; interp.asm use it above program.asm)
                                 ; (from basic/files.asm)
 ex_donothing    equ     gb_illegal
+    IF NOT DEFINED MSX2_BASIC
+ex_set          equ     gb_illegal          ; SET does something from the MSX2 on (basic/graphics.asm)
+    ENDIF
                                 ; (from basic/interp.asm)
 ev_f_attr       equ     gb_illegal
                                 ; (from basic/interp.asm)

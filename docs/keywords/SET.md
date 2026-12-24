@@ -4,7 +4,7 @@ SPDX-License-Identifier: BSD-2-Clause
 -->
 <!-- example: reference=VG-8020 disk=no -->
 
-# `SET` — a reserved word that is always refused
+# `SET` — always refused on an MSX1; settings on MSX2 and up
 
 > **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
 > errors ✓ · RAM usage not yet proven · every error ✓. No known divergence.
@@ -59,6 +59,36 @@ Error 5
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_set.out`](../../evidence/kwdoc_set.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+
+## On MSX2 and up
+
+`SET` has a job there. It moves the picture or changes a setting; most settings go to the clock chip's memory, which a battery
+keeps, and count again after a reset.
+
+| statement | what it does |
+|---|---|
+| `SET ADJUST(x,y)` | moves the picture, -7 to 8 each way |
+| `SET BEEP tone,volume` | the sound of `BEEP`, 1 to 4 each; one of the two may be left out |
+| `SET DATE d$[,A]` | the date, or with `,A` the alarm's day; 8 characters, in the machine's order ([`GET`](GET.md)) |
+| `SET TIME t$[,A]` | the time, or the alarm's hour and minute; `"12:34:50"` |
+| `SET PAGE shown,active` | the page on the screen and the page drawn in, from `SCREEN 5` on; one of the two may be left out |
+| `SET SCREEN` | keeps the mode (0 or 1), the width, the colours and `SCREEN`'s other settings |
+| `SET TITLE t$,colour` | six characters for the start-up screen, colour 1 to 4 |
+| `SET PROMPT p$` | six characters instead of `Ok` |
+| `SET PASSWORD p$` | a password; only a check number of it is kept (CRC-16, polynomial `$8005`) |
+| `SET VIDEO mode,...` | up to seven numbers for superimposing; each works as soon as it is read |
+
+- `SET TITLE`, `SET PROMPT` and `SET PASSWORD` share one place, so only the last one counts.
+- A date is checked for a month up to 12 and a day up to 31, not for the length of the month, and 0 passes.
+- Anything else behind `SET` is error 2, `Syntax error`. The MSX2+ adds `SET SCROLL`; zerobas has no build for that yet.
+- `SET PROMPT` works at once. Without one, zerobas's prompt is `ZB` where the references have `Ok`.
+- zerobas keeps the title and the password as the references do, but does not use them yet: nothing is shown or asked at start-up.
+
+Measured line by line on the NMS 8250, the HB-F900, the FS-A1WSX
+and the FS-A1GT; zerobas's MSX2 test machine gives
+the same answers ([`setstmt2_probe.py`](../../evidence/setstmt2_probe.py), [`setstmt2_probe.out`](../../evidence/setstmt2_probe.out); `make setstmt2-acceptance`).
+The statement runs in the sub-ROM there ([basic_sub.asm](../../cbios/src/basic_sub.asm)).
+The rest of this page is about the MSX1.
 
 ## Differences from the reference
 

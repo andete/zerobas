@@ -1,23 +1,38 @@
-; The BASIC statements in the sub-ROM of MSX2 and up: COLOR, SCREEN, WIDTH
+; The BASIC statements in the sub-ROM of MSX2 and up: COLOR, SCREEN, WIDTH, VDP, BASE, VPOKE, SET, GET DATE and GET TIME,
+; and the function VPEEK
 ;
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
 ; CLEAN-ROOM: own code. What the statements accept and change, and how they are entered, was measured on three machines
-; (evidence/scrstmt2_probe.out, evidence/subentry_probe.out); the entries' addresses and the work area are published.
+; (evidence/scrstmt2_probe.out, evidence/vdpstmt2_probe.out, evidence/setstmt2_probe.out,
+; evidence/subentry_probe.out); the entries' addresses and the work area are published.
 ;
 ; Included by sub.asm in a build with a BASIC (MERGED_BASIC). The BASIC in the main ROM enters a statement with EXTROM:
 ;   in   HL = the text, on the first character behind the statement's word; A and F as CHRGTR left them: A = that character,
 ;        Z = the statement ends there
 ;   out  HL = the text behind what was used. BASIC refuses anything but the statement's end there.
+; The functions VDP() and BASE() get HL on the function's own word, and leave the value in DAC and VALTYP.
 ; Arguments are worked out by the main ROM's BASIC, at MS-BASIC's own addresses, so this ROM fits any BASIC that has them.
 ; A refusal is raised there as well and does not come back.
 
 BAS_CHRGTR:     equ     $4666           ; HL to the next character: A, and Z at the statement's end
 BAS_ERROR:      equ     $406F           ; raises error E
+BAS_INTEGER:    equ     $520F           ; the expression at HL: DE = -32768 to 32767; A and F as CHRGTR's behind it
 BAS_GETBYT:     equ     $521C           ; the expression at HL: A = E = a byte; F as CHRGTR's behind it
+BAS_ADDRESS:    equ     $542F           ; the expression at HL: DE = -32768 to 65535
+BAS_DAC_ADDR:   equ     $5439           ; the value in DAC, of type VALTYP: HL = -32768 to 65535
+
+BAS_FRMEVL:     equ     $4C64           ; the expression at HL: DAC and VALTYP
+BAS_FRESTR:     equ     $67D0           ; the string in DAC, or a Type mismatch: HL = its length and address; a temporary one is free
+BAS_PTRGET:     equ     $5EA4           ; the variable at HL: DE = its value's address, and VALTYP
+BAS_STRINI:     equ     $6627           ; room for a string of A bytes: its length and address in DSCTMP
 
 BAS_EQUAL:      equ     $EF             ; tokens
+BAS_OR:         equ     $F7
+BAS_BEEP:       equ     $C0
+BAS_SCREEN:     equ     $C5
+BAS_TIME:       equ     $CB
 BAS_NEW:        equ     $94
 BAS_RESTORE:    equ     $8C
 
@@ -25,6 +40,9 @@ BAS_RESTORE:    equ     $8C
 ; Registers: AF' ; the rest is the routine's
 bas_next:
                 ld      ix,BAS_CHRGTR
+                jr      bas_main
+bas_integer:
+                ld      ix,BAS_INTEGER
                 jr      bas_main
 bas_byte:
                 ld      ix,BAS_GETBYT
@@ -47,8 +65,33 @@ bas_illegal:
                 db      $01
 bas_missing:
                 ld      e,24
+bas_error:
                 ld      ix,BAS_ERROR
                 jr      bas_main
+
+; "(number)": DE = the number, HL behind it, A and F as CHRGTR's. bas_index_word: HL is on the word in front of it.
+bas_index_word:
+                call    bas_next
+bas_index:
+                cp      '('
+                jr      nz,bas_syntax
+                call    bas_next
+                call    bas_integer
+                cp      ')'
+                jr      nz,bas_syntax
+                push    de
+                call    bas_next
+                pop     de
+                ret
+
+; "=" at HL, and something behind it: HL there
+bas_equals:
+                ld      a,(hl)
+                cp      BAS_EQUAL
+                jr      nz,bas_syntax
+                call    bas_next
+                ret     nz
+                jr      bas_missing
 
 ;-------------------------------------
 ; $0155 COLOR
@@ -109,13 +152,13 @@ bas_colour_value:
                 ld      a,e
                 jr      z,bas_colour_sc6
                 cp      16
-                jr      nc,bas_illegal
+                jp      nc,bas_illegal
 bas_colour_good:
                 pop     af
                 ret
 bas_colour_sc6:
                 cp      32
-                jr      nc,bas_illegal
+                jp      nc,bas_illegal
                 and     3
                 ld      e,a
                 add     a,a
@@ -371,3 +414,1036 @@ bas_width_done:
                 ld      a,(LINLEN)
                 ld      b,a
                 jp      set_clmlst
+
+;-------------------------------------
+; $0161 VDP
+; VDP(number)=byte: 0-7 are the registers R#0-R#7, 9 and up R#8 and up. There is no 8, that is the status when read.
+bas_vdp:
+                call    bas_index
+                ld      a,d
+                or      a
+                jp      nz,bas_illegal
+                ld      a,e
+                cp      8
+                jr      c,bas_vdp_register
+                jr      z,bas_vdp_illegal
+                dec     a
+                cp      24
+                jr      c,bas_vdp_register
+        IF VDP = V9958
+                jr      z,bas_vdp_illegal
+                cp      28
+                jr      c,bas_vdp_register
+        ENDIF
+                cp      32                      ; R#32-R#46: the VDP's commands
+                jr      c,bas_vdp_illegal
+                cp      47
+                jr      nc,bas_vdp_illegal
+bas_vdp_register:
+                push    af                      ; [the register]
+                call    bas_equals
+                call    bas_byte
+                pop     bc
+                ld      c,b
+                ld      b,e
+                jp      wrtvdp
+bas_vdp_illegal:
+                jp      bas_illegal
+
+;-------------------------------------
+; $0165 VDPF
+; VDP(number): 0-7 and 9 up are the registers' copies, 8 is the status at the last interrupt, -1 to -9 are the status
+; registers S#1-S#9 themselves.
+bas_vdpf:
+                call    bas_index_word
+                push    hl
+                ld      a,d
+                inc     a
+                jr      z,bas_vdpf_status
+                dec     a
+                jr      nz,bas_vdp_illegal
+                ld      a,e
+                ld      hl,RG0SAV               ; STATFL is behind RG7SAV
+                cp      9
+                jr      c,bas_vdpf_copy
+                ld      hl,RG8SAV - 9
+                cp      25
+                jr      c,bas_vdpf_copy
+        IF VDP = V9958
+                jr      z,bas_vdp_illegal
+                ld      hl,RG25SAV - 26
+                cp      29
+                jr      c,bas_vdpf_copy
+        ENDIF
+                jr      bas_vdp_illegal
+bas_vdpf_status:
+                sub     e
+                dec     a
+                cp      9
+                jr      nc,bas_vdp_illegal
+                inc     a
+                call    vdpsta
+                jr      bas_value_byte
+bas_vdpf_copy:
+                add     hl,de
+                ld      a,(hl)
+bas_value_byte:                                 ; the function's value is the byte A; HL is on the stack
+                ld      l,a
+                ld      h,0
+                ld      (DAC + 2),hl
+                ld      a,2                     ; an integer
+                ld      (VALTYP),a
+                pop     hl
+                ret
+
+;-------------------------------------
+; $0169 BASE
+; BASE(number)=address: the table of addresses of SCREEN 0-3, five a mode: names, colours, patterns, sprite attributes,
+; sprite patterns. The address has to be one the table can be at. If the mode is on the screen, it uses it at once.
+bas_base:
+                call    bas_index
+                ld      a,d
+                or      a
+                jr      nz,bas_base_illegal
+                ld      a,e
+                cp      4*5
+                jr      nc,bas_base_illegal
+                push    de                      ; [the number]
+                call    bas_equals
+                call    bas_integer
+                pop     bc
+                push    hl                      ; [the text]
+                ld      a,d
+                and     $C0
+                jr      nz,bas_base_illegal
+                ld      a,c
+                ld      b,-1
+bas_base_mode:
+                inc     b
+                sub     5
+                jr      nc,bas_base_mode
+                add     a,5                     ; A = the table, B = the mode
+                ld      hl,bas_base_steps
+                push    bc
+                bit     1,b
+                jr      z,bas_base_step
+                bit     0,b
+                jr      nz,bas_base_step
+                ld      l,bas_base_steps_sc2 & $FF
+                ld      h,bas_base_steps_sc2 / 256
+bas_base_step:
+                add     a,a
+                ld      c,a
+                ld      b,0
+                add     hl,bc
+                pop     bc
+                ld      a,(hl)
+                and     e
+                inc     hl
+                ld      l,(hl)
+                ld      h,a
+                ld      a,l
+                and     d
+                or      h
+                jr      nz,bas_base_illegal
+                ld      a,b                     ; the mode
+                ld      hl,TXTNAM
+                ld      b,0
+                add     hl,bc
+                add     hl,bc
+                ld      (hl),e
+                inc     hl
+                ld      (hl),d
+                ld      hl,SCRMOD
+                cp      (hl)
+                jr      nz,bas_base_done
+                call    setmode_dppage
+bas_base_done:
+                pop     hl
+                ret
+bas_base_illegal:
+                jp      bas_illegal
+; the steps in the address, less 1: of SCREEN 0, 1 and 3, and of SCREEN 2
+bas_base_steps:
+                dw      $0400-1,$0040-1,$0800-1,$0080-1,$0800-1
+bas_base_steps_sc2:
+                dw      $0400-1,$2000-1,$2000-1,$0080-1,$0800-1
+
+;-------------------------------------
+; $016D BASEF
+; BASE(number): of SCREEN 0-3 from the table, SCREEN 4 has SCREEN 2's; of SCREEN 5 and up they are fixed.
+bas_basef:
+                call    bas_index_word
+                push    hl
+                ld      a,d
+                or      a
+                jr      nz,bas_base_illegal
+                ld      a,e
+        IF VDP = V9958
+                cp      13*5                    ; SCREEN 10-12 have SCREEN 8's
+                jr      nc,bas_base_illegal
+                cp      10*5
+                jr      c,bas_basef_mode
+bas_basef_sc8:
+                sub     5
+                cp      9*5
+                jr      nc,bas_basef_sc8
+bas_basef_mode:
+        ENDIF
+                cp      9*5
+                jr      nc,bas_base_illegal
+                sub     5*5
+                jr      nc,bas_basef_bitmap
+                add     a,5*5
+                cp      4*5
+                jr      c,bas_basef_table
+                ld      h,$1E                   ; SCREEN 4's sprite attributes are at a place of their own
+                cp      4*5 + 3
+                jr      z,bas_basef_high
+                sub     2*5
+bas_basef_table:
+                cp      2
+                jr      nz,bas_basef_word
+                ld      a,(LINLEN)              ; the patterns of 80 columns do not move
+                cp      41
+                ld      hl,$1000
+                jr      nc,bas_value_word
+                ld      a,2
+bas_basef_word:
+                add     a,a
+                add     a,TXTNAM & $FF
+                ld      l,a
+                ld      h,TXTNAM / 256
+                ld      a,(hl)
+                inc     hl
+                ld      h,(hl)
+                ld      l,a
+                jr      bas_value_word
+bas_basef_bitmap:
+                ld      hl,$7678                ; H, L: the high bytes of the sprite attributes' and patterns' address
+                cp      2*5
+                jr      c,bas_basef_kind
+                ld      hl,$FAF0                ; SCREEN 7 and 8
+bas_basef_kind:
+                sub     5
+                jr      nc,bas_basef_kind
+                add     a,5 - 3
+                jr      z,bas_basef_high        ; the sprite attributes
+                ld      h,l
+                jr      c,bas_basef_high        ; the sprite patterns
+                ld      h,0
+bas_basef_high:
+                ld      l,0
+bas_value_word:                                 ; the function's value is 0-65535 in HL; the text's HL is on the stack
+                xor     a
+                ld      c,a
+                ld      d,a
+                ld      e,a
+                ld      b,16
+bas_value_digits:                               ; CDE = the six decimal digits
+                add     hl,hl
+                ld      a,e
+                adc     a,a
+                daa
+                ld      e,a
+                ld      a,d
+                adc     a,a
+                daa
+                ld      d,a
+                ld      a,c
+                adc     a,a
+                daa
+                ld      c,a
+                djnz    bas_value_digits
+                or      d
+                or      e
+                jr      z,bas_value_single      ; 0 has B = 0
+                ld      b,$46                   ; six digits before the point
+bas_value_shift:
+                ld      a,c
+                and     $F0
+                jr      nz,bas_value_single
+                dec     b
+                ex      de,hl
+                ld      a,c
+                add     hl,hl
+                adc     a,a
+                add     hl,hl
+                adc     a,a
+                add     hl,hl
+                adc     a,a
+                add     hl,hl
+                adc     a,a
+                ld      c,a
+                ex      de,hl
+                jr      bas_value_shift
+bas_value_single:
+                ld      hl,DAC
+                ld      (hl),b
+                inc     hl
+                ld      (hl),c
+                inc     hl
+                ld      (hl),d
+                inc     hl
+                ld      (hl),e
+                ld      a,4                     ; a single
+                ld      (VALTYP),a
+                pop     hl
+                ret
+
+;-------------------------------------
+; $0171 VPOKE
+; VPOKE address,byte: the address counts from the start of the active page.
+bas_vpoke:
+                jp      z,bas_missing
+                ld      ix,BAS_ADDRESS
+                call    bas_main
+                push    de                      ; [the address]
+                dec     hl
+                call    bas_next
+                call    bas_comma
+                call    bas_next
+                jp      z,bas_missing
+                call    bas_byte
+                pop     de
+                ex      de,hl
+                call    nwrvrm
+                ex      de,hl
+bas_bank_0:                                     ; the VRAM's first 16K again, as the VDP's other users expect
+                ld      bc,14
+                jp      wrtvdp
+
+;-------------------------------------
+; $0175 VPEEK
+; Input    : DAC, VALTYP - the address
+bas_vpeek:
+                ld      ix,BAS_DAC_ADDR
+                call    bas_main
+                call    nrdvrm
+                push    hl                      ; not used
+                push    af
+                call    bas_bank_0
+                pop     af
+                jp      bas_value_byte
+
+;-------------------------------------
+; $0179 SETS
+; SET and a word behind it
+bas_set:
+                ld      de,bas_set_words
+; Jumps to the routine of the word at HL; DE = the words, each with a 0 and its routine behind it. The last one is empty and
+; fits everything. Out: as at a statement's entry, behind the word.
+bas_word:
+                push    hl
+bas_word_letter:
+                ld      a,(de)
+                inc     de
+                or      a
+                jr      z,bas_word_found
+                cp      (hl)
+                inc     hl
+                jr      z,bas_word_letter
+bas_word_skip:
+                ld      a,(de)
+                inc     de
+                or      a
+                jr      nz,bas_word_skip
+                inc     de
+                inc     de
+                pop     hl
+                jr      bas_word
+bas_word_found:
+                pop     bc                      ; not used
+                ex      de,hl
+                ld      c,(hl)
+                inc     hl
+                ld      b,(hl)
+                ex      de,hl
+                push    bc
+                dec     hl
+                jp      bas_next                ; comes back in the routine
+
+bas_set_words:
+                db      "ADJUST",0
+                dw      bas_set_adjust
+                db      BAS_BEEP,0
+                dw      bas_set_beep
+                db      "DATE",0
+                dw      bas_set_date
+                db      BAS_TIME,0
+                dw      bas_set_time
+                db      "PAGE",0
+                dw      bas_set_page
+                db      BAS_SCREEN,0
+                dw      bas_set_screen
+                db      "TITLE",0
+                dw      bas_set_title
+                db      "PROMPT",0
+                dw      bas_set_prompt
+                db      "PASSW",BAS_OR,"D",0
+                dw      bas_set_password
+                db      "VIDEO",0
+                dw      bas_set_video
+                db      0
+                dw      bas_syntax
+
+; SET ADJUST(x,y): -7 to 8, moves the picture and is kept in the clock chip
+bas_set_adjust:
+                cp      '('
+                jp      nz,bas_syntax
+                call    bas_adjust
+                push    af
+                call    bas_comma
+                call    bas_adjust
+                push    af
+                ld      a,(hl)
+                cp      ')'
+                jp      nz,bas_syntax
+                call    bas_next
+                pop     de                      ; D = down
+                pop     af                      ; A = across
+                ld      e,a
+                ld      c,$21
+                call    wrtclk
+                inc     c
+                ld      a,d
+                call    wrtclk
+                ld      a,d
+                rlca
+                rlca
+                rlca
+                rlca
+                or      e
+                ld      b,a
+                ld      c,18
+                jp      wrtvdp
+; The number behind the character at HL: A = what the VDP and the clock chip have for it, 0-15
+bas_adjust:
+                call    bas_next
+                call    bas_integer
+                push    hl
+                ld      hl,7
+                add     hl,de
+                ld      a,h
+                or      a
+                jr      nz,bas_set_illegal
+                ld      a,l
+                cp      16
+                jr      nc,bas_set_illegal
+                ld      a,7
+                sub     l
+                and     15
+                pop     hl
+                ret
+
+; SET BEEP [tone][,volume]: 1 to 4 each
+bas_set_beep:
+                jp      z,bas_missing
+                ld      c,$2A
+                call    redclk
+                ld      d,a
+                rrca
+                rrca
+                and     3
+                ld      e,a
+                ld      a,d
+                and     3
+                ld      d,a
+                ld      bc,4*256 + 1
+                call    bas_pair
+                ld      a,e
+                add     a,a
+                add     a,a
+                or      d
+                ld      c,$2A
+                jp      wrtclk
+
+; SET PAGE [shown][,drawn in]: from SCREEN 5 on
+bas_set_page:
+                jp      z,bas_missing
+                ld      a,(SCRMOD)
+                ld      bc,4*256
+                sub     5
+                jr      c,bas_set_illegal
+                sub     2
+                jr      c,bas_set_page_get
+                ld      b,2
+bas_set_page_get:
+                ld      de,(DPPAGE)
+                call    bas_pair
+                ld      (DPPAGE),de
+                jp      setpag
+bas_set_illegal:
+                jp      bas_illegal
+
+; "[first][,second]" at HL. In: E and D = what they are when left out, less C; C = the lowest number, B = how many. Out: E, D.
+bas_pair:
+                ld      a,(hl)
+                cp      ','
+                jr      z,bas_pair_second
+                push    de
+                call    bas_pair_number
+                ex      (sp),hl
+                ld      d,h
+                pop     hl
+                ret     z
+                call    bas_comma
+bas_pair_second:
+                push    de
+                call    bas_next
+                jp      z,bas_missing
+                call    bas_pair_number
+                ld      d,e
+                ex      (sp),hl
+                ld      e,l
+                pop     hl
+                ret
+bas_pair_number:                                ; E = the number at HL less C, below B; F as CHRGTR's behind it
+                push    bc
+                call    bas_byte
+                pop     bc
+                push    af
+                ld      a,e
+                sub     c
+                cp      b
+                jr      nc,bas_set_illegal
+                ld      e,a
+                pop     af
+                ret
+
+; SET SCREEN: SCREEN 0 or 1, its width, the colours and SCREEN's other settings are kept in the clock chip
+bas_set_screen:
+                push    hl
+                ld      a,(OLDSCR)
+                rra
+                ld      a,(LINL40)
+                jr      nc,bas_set_screen_width
+                ld      a,(LINL32)
+bas_set_screen_width:
+                ld      e,a
+                sbc     a,a
+                and     1
+                ld      d,a
+                ld      a,(RG8SAV + 9 - 8)
+                and     8                       ; interlace
+                rrca
+                rrca
+                or      d
+                ld      c,$23
+                call    wrtclk
+                inc     c
+                ld      a,e
+                call    bas_clock_byte
+                ld      hl,FORCLR               ; then BAKCLR and BDRCLR
+                ld      b,3
+bas_set_screen_colour:
+                ld      a,(hl)
+                inc     hl
+                call    wrtclk
+                inc     c
+                djnz    bas_set_screen_colour
+                ld      a,(LOW_)
+                cp      $40                     ; CF: 2400 baud
+                rl      e
+                ld      a,(NTMSXP)
+                add     a,$FF                   ; CF: not 0
+                rl      e
+                ld      a,(CLIKSW)
+                add     a,$FF
+                rl      e
+                ld      a,(CNSDFG)
+                add     a,$FF
+                rl      e
+                ld      a,e
+                pop     hl
+                jp      wrtclk
+
+; SET TITLE [text][,colour]: six characters; the colour is 1 to 4
+bas_set_title:
+                cp      ','
+                jr      z,bas_set_title_colour
+                xor     a
+                call    bas_clock_text
+                ld      a,(hl)
+                cp      ','
+                ret     nz
+bas_set_title_colour:
+                call    bas_next
+                jp      z,bas_missing
+                ld      bc,4*256 + 1
+                call    bas_pair_number
+                ld      a,e
+                ld      c,$2B
+                jp      wrtclk
+
+; SET PROMPT text: six characters
+bas_set_prompt:
+                ld      a,2
+; The string at HL goes to the clock chip, 6 characters, with the number A in front of it to tell what it is
+bas_clock_text:
+                push    af
+                call    bas_string
+                pop     af
+                ld      c,$30
+                call    wrtclk
+                inc     c
+                push    hl
+                ld      h,6
+bas_clock_text_next:
+                ld      a,b
+                or      a
+                jr      z,bas_clock_text_put
+                dec     b
+                ld      a,(de)
+                inc     de
+bas_clock_text_put:
+                call    bas_clock_byte
+                dec     h
+                jr      nz,bas_clock_text_next
+                pop     hl
+                ret
+
+; The byte A goes to the clock chip at C and C + 1, the low half first. C := C + 2. Changes AF.
+bas_clock_byte:
+                push    af
+                call    wrtclk
+                inc     c
+                pop     af
+                rrca
+                rrca
+                rrca
+                rrca
+                call    wrtclk
+                inc     c
+                ret
+
+; The string expression at HL: B = its length, DE = its characters, HL behind it
+bas_string:
+                ld      ix,BAS_FRMEVL
+                call    bas_main
+                push    hl
+                ld      ix,BAS_FRESTR
+                call    bas_main
+                ld      b,(hl)
+                inc     hl
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)
+                pop     hl
+                ret
+
+; SET PASSWORD text: the CRC-16 of the whole text (polynomial $8005, from 0, the high bit first) is kept, not the text
+bas_set_password:
+                call    bas_string
+                push    hl
+                ld      hl,0
+                inc     b
+                jr      bas_password_next
+bas_password_byte:
+                ld      a,(de)
+                inc     de
+                xor     h
+                ld      h,a
+                ld      c,8
+bas_password_bit:
+                add     hl,hl
+                jr      nc,bas_password_shifted
+                ld      a,h
+                xor     $80
+                ld      h,a
+                ld      a,l
+                xor     $05
+                ld      l,a
+bas_password_shifted:
+                dec     c
+                jr      nz,bas_password_bit
+bas_password_next:
+                djnz    bas_password_byte
+                ld      c,$30
+                ld      a,$11                   ; 1: a password; then 1, 2, 3
+                call    bas_clock_byte
+                ld      a,$32
+                call    bas_clock_byte
+                ld      a,l
+                call    bas_clock_byte
+                ld      a,h
+                pop     hl
+                jr      bas_clock_byte
+
+; SET VIDEO [mode][,[Ym][,[CB][,[sync][,[voice][,[video in][,AV control]]]]]]: a number works at once, 0 to 3 for the first, 0 or 1
+; for the others
+bas_set_video:
+                jp      z,bas_missing
+                ld      c,0                     ; which one
+                cp      ','
+                jr      z,bas_video_more
+bas_video_number:
+                push    bc
+                call    bas_byte
+                pop     bc
+                push    af
+                push    bc
+                push    hl
+                call    bas_video
+                pop     hl
+                pop     bc
+                pop     af
+                ret     z
+                ld      a,(hl)
+                cp      ','
+                ret     nz
+bas_video_more:
+                inc     c
+                ld      a,c
+                cp      7
+                ret     z
+                call    bas_next
+                jp      z,bas_missing
+                cp      ','
+                jr      z,bas_video_more
+                jr      bas_video_number
+
+; Number C of SET VIDEO is E.
+bas_video:
+                ld      hl,bas_video_bits
+                ld      b,0
+                ld      a,c
+                or      a
+                jr      z,bas_video_mode
+                add     hl,bc
+                ld      a,e
+                cp      2
+                jr      nc,bas_video_illegal
+                ld      a,c
+                cp      4
+                ld      a,e
+                jr      nz,bas_video_bit
+                xor     1                       ; this one is on at 0
+bas_video_bit:
+                neg
+                and     (hl)
+                ld      b,a                     ; B = the new bit in its place
+                ld      a,(hl)
+                cpl
+                ld      e,a                     ; E = the bits that stay
+                ld      a,c
+                cp      2
+                jr      z,bas_video_r8
+bas_video_av:
+                ld      a,(AVCSAV)
+                xor     b
+                and     e
+                xor     b
+                ld      (AVCSAV),a
+                out     ($F7),a
+                ret
+bas_video_r8:
+                ld      a,(RG8SAV)
+                xor     b
+                and     e
+                xor     b
+                ld      b,a
+                ld      c,8
+                jp      wrtvdp
+bas_video_illegal:
+                jp      bas_illegal
+bas_video_mode:
+                ld      a,e
+                cp      4
+                jr      nc,bas_video_illegal
+                add     a,7
+                ld      c,a
+                add     hl,bc
+                ld      b,(hl)
+                ld      e,$3F
+                call    bas_video_av
+                push    bc
+                ld      a,(RG8SAV + 9 - 8)
+                xor     b
+                and     $CF
+                xor     b
+                ld      b,a
+                ld      c,9
+                call    wrtvdp
+                pop     bc
+                ld      a,b
+                rlca
+                rlca
+                and     $20
+                ld      b,a
+                ld      e,$DF
+                jr      bas_video_r8
+; the bit of each number: of the AV control port, but R#8's for number 2; then for each mode: bits 7-6 the port's, 5-4 R#9's,
+; 3 R#8's bit 5
+bas_video_bits:
+                db      0,$20,$10,$08,$01,$04,$10
+                db      $C0,$98,$90,$60
+
+; SET DATE text[,A] and SET TIME text[,A]. With A it is the alarm, which has only the day, the hour and the minute.
+bas_set_date:
+                call    bas_date_order
+                jr      bas_set_clock
+bas_set_time:
+                ld      de,bas_time_order
+bas_set_clock:
+                push    de
+                call    bas_string
+                ex      (sp),hl                 ; HL = the three parts; [the text]
+                ld      a,b
+                cp      8
+                jr      nz,bas_clock_syntax
+bas_set_clock_part:
+                call    bas_clock_digit
+                add     a,a
+                add     a,a
+                add     a,a
+                add     a,a
+                ld      c,a
+                call    bas_clock_digit
+                or      c
+                ld      c,a
+                ld      a,(hl)
+                cp      c
+                jr      c,bas_clock_illegal
+                inc     hl
+                ld      b,(hl)
+                inc     hl
+                push    bc                      ; [B = its place in the clock chip, C = its two digits]
+                ld      a,(hl)
+                inc     hl
+                or      a
+                jr      z,bas_set_clock_read
+                ld      b,a
+                ld      a,(de)
+                inc     de
+                cp      b
+                jr      z,bas_set_clock_part
+bas_clock_syntax:
+                jp      bas_syntax
+bas_clock_illegal:
+                jp      bas_illegal
+bas_set_clock_read:
+                ld      hl,3*2
+                add     hl,sp
+                ld      a,(hl)
+                inc     hl
+                ld      h,(hl)
+                ld      l,a
+                call    bas_alarm
+                ld      e,3
+bas_set_clock_store:
+                pop     bc
+                call    bas_clock_place
+                jr      c,bas_set_clock_stored
+                ld      a,b
+                cp      11
+                ld      a,c
+                jr      nz,bas_set_clock_put
+                rrca                            ; the year: the chip counts the leap years, 0 is one, and its year 0 is 80
+                rrca
+                rrca
+                and     2
+                add     a,c
+                push    bc
+                ld      c,$1B
+                and     3
+                call    wrtclk
+                pop     bc
+                ld      a,c
+                add     a,$20
+                daa
+bas_set_clock_put:
+                ld      c,b
+                call    bas_clock_byte
+bas_set_clock_stored:
+                dec     e
+                jr      nz,bas_set_clock_store
+                pop     bc                      ; the text in front of the A
+                ld      a,d
+                or      a
+                ld      a,8                     ; the clock counts
+                jr      z,bas_clock_mode
+                ld      a,4                     ; the alarm is on
+; Switches on the bits A of the clock chip's mode. Changes AF and C.
+bas_clock_mode:
+                ld      c,a
+                ld      a,13
+                out     (RTC_ADDR),a
+                in      a,(RTC_DATA)
+                or      c
+                out     (RTC_DATA),a
+                ret
+
+; B = a part's place in the clock, D = $10 for the alarm: B = the place in the chip; CF: the alarm does not have it. Changes AF.
+bas_clock_place:
+                ld      a,d
+                or      a
+                ret     z
+                ld      a,b
+                cp      1                       ; the seconds
+                ret     c
+                cp      8                       ; the month and the year
+                ccf
+                ret     c
+                or      d
+                ld      b,a
+                ret
+
+bas_clock_digit:
+                ld      a,(de)
+                inc     de
+                sub     '0'
+                cp      10
+                ret     c
+                jr      bas_clock_illegal
+
+; The end or ",A" is at HL: D = 0 or $10, HL behind it. bas_alarm: HL may be on a space.
+bas_alarm:
+                dec     hl
+                call    bas_next
+                ld      d,0
+                ret     z
+                call    bas_comma
+                call    bas_next
+                cp      'A'
+                jr      nz,bas_clock_syntax
+                call    bas_next
+                ld      d,$10
+                ret
+
+; DE = the parts of a date in the order of the main ROM ($002B, bits 6-4)
+bas_date_order:
+                push    hl
+                ld      hl,$002B
+                ld      a,(EXPTBL)
+                call    rdslt
+                ei
+                and     $70
+                rrca                            ; 9 bytes each: * 8 / 16 and * 1 / 16
+                ld      e,a
+                rrca
+                rrca
+                rrca
+                add     a,e
+                ld      e,a
+                ld      d,0
+                ld      hl,bas_date_orders
+                add     hl,de
+                ex      de,hl
+                pop     hl
+                ret
+; each part: the highest, its place in the clock chip, what is behind it
+bas_date_orders:
+                db      $99,11,"/",$12,9,"/",$31,7,0
+                db      $12,9,"/",$31,7,"/",$99,11,0
+                db      $31,7,"/",$12,9,"/",$99,11,0
+bas_time_order:
+                db      $23,4,":",$59,2,":",$59,0,0
+
+;-------------------------------------
+; $01B1 GETPUT
+; GET DATE variable$[,A] and GET TIME variable$[,A]. CF: it is not one of them, and HL is as it was.
+bas_get:
+                ld      de,bas_get_words
+                jp      bas_word
+bas_get_words:
+                db      "DATE",0
+                dw      bas_get_date
+                db      BAS_TIME,0
+                dw      bas_get_time
+                db      0
+                dw      bas_get_other
+bas_get_other:
+                scf
+                ret
+bas_get_date:
+                call    bas_date_order
+                jr      bas_get_clock
+bas_get_time:
+                ld      de,bas_time_order
+bas_get_clock:
+                push    de                      ; [the parts]
+                ld      ix,BAS_PTRGET
+                call    bas_main
+                ld      a,(VALTYP)
+                cp      3
+                ld      b,d
+                ld      c,e
+                ld      e,13                    ; Type mismatch
+                jp      nz,bas_error
+                push    bc
+                call    bas_alarm
+                pop     bc                      ; BC = the variable
+                ex      (sp),hl                 ; HL = the parts, [the text]
+                push    bc                      ; [the variable]
+                push    hl
+                push    de
+                ld      a,8
+                ld      ix,BAS_STRINI
+                call    bas_main
+                pop     bc
+                ld      a,b                     ; 0, or $10 for the alarm
+                pop     hl
+                ld      de,(DSCTMP + 1)         ; where the characters go
+                push    af
+                ld      a,13
+                out     (RTC_ADDR),a
+                in      a,(RTC_DATA)
+                and     7                       ; the clock waits
+                out     (RTC_DATA),a
+bas_get_clock_part:
+                inc     hl
+                ld      b,(hl)
+                inc     hl
+                pop     af
+                push    af
+                push    de
+                ld      d,a
+                call    bas_clock_place
+                ld      a,0
+                jr      c,bas_get_clock_put
+                ld      c,b
+                call    redclk_byte
+                bit     4,b
+                jr      nz,bas_get_clock_put
+                ld      d,a
+                ld      a,b
+                cp      11
+                ld      a,d
+                jr      nz,bas_get_clock_put
+                add     a,$80
+                daa
+bas_get_clock_put:
+                pop     de
+                push    af
+                rrca
+                rrca
+                rrca
+                rrca
+                call    bas_get_clock_digit
+                pop     af
+                call    bas_get_clock_digit
+                ld      a,(hl)
+                inc     hl
+                or      a
+                jr      z,bas_get_clock_done
+                ld      (de),a
+                inc     de
+                jr      bas_get_clock_part
+bas_get_clock_done:
+                pop     af
+                ld      a,8
+                call    bas_clock_mode
+                pop     de
+                ld      hl,DSCTMP
+                ld      bc,3
+                ldir
+                pop     hl
+                or      a                       ; NC: done
+                ret
+bas_get_clock_digit:
+                and     15
+                add     a,'0'
+                ld      (de),a
+                inc     de
+                ret

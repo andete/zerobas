@@ -100,20 +100,51 @@ Measured on the NMS 8250, FS-A1WSX and FS-A1GT, 33 statements each ([probe](../e
   statement's end. When a number follows, `CHRGTR` has read it already and `HL` is its fixed ROM address `$46E6`.
 - The functions `VDP()` and `BASE()` are entered with `HL` on the function's own word. `VPEEK` has its argument in `DAC` and no text pointer.
   All three leave the result in `DAC` and `VALTYP`.
+- Main offers every `GET` to `$01B1`. The sub-ROM comes back with the carry flag set, and `HL` as it was, when it is not `DATE` or `TIME`; main then goes on
+  with the file's `GET`.
 - `WIDTH` is the exception: main has worked out the argument, and the sub-ROM gets it in `A`.
 - The sub-ROM works out arguments by calling main's own routines: `IX` is `$521C` (a byte) after `COLOR`, `SCREEN`, `VDP` and `VPOKE`, `$520F` (an integer) after
   `BASE`. A refused value goes to main's `$475A`, so the error is raised in main, with main in page 0.
 
-So the sub-ROM needs no address of ours that is not already at its MS-BASIC place: `$4666`, `$475A`, `$4C64`, `$521C` and `$542F` are pinned in our BASIC, `$520F` is
-not yet. One sub-ROM then works with our BASIC whatever its build, and nothing in it has to be generated from BASIC's labels.
+### Main's entries, as the sub-ROM statements show them
+
+Every statement measured this way also shows which fixed places of main it uses, in `IX` at the return or at an error. Joost, 2026-12-24: they can be
+used for other statements as well, but might be internal to one MSX2 ROM. So each was called from a small program of our own on nine machines, the VG-8020
+and CF-3300 (MSX1) among them ([probe](../evidence/mainentry_probe.py), [results](../evidence/mainentry_probe.out)): the six marked "nine machines" do the
+same on all of them. They belong to MS-BASIC, not to one ROM, and ours has them at the same place on every generation once something uses them.
+
+| Address | What it does there | Seen after | The same on | In our BASIC |
+|---|---|---|---|---|
+| `$406F` | raises the error in `E` | the return word `$4072` at each error | the three MSX2 and up | yes |
+| `$475A` | Illegal function call | every refused value | the three MSX2 and up | yes |
+| `$521C` | the expression at `HL` as a byte | `COLOR`, `SCREEN`, `VDP()=`, `VPOKE` | nine machines | yes |
+| `$520F` | the expression at `HL` as an integer | `BASE()=`, `SET ADJUST` | nine machines | yes |
+| `$5439` | the value in `DAC` as an address | `VPEEK` | nine machines | yes |
+| `$4FCF` | the byte in `A` becomes the function's value | `VDP()`, `VPEEK` | nine machines | not yet: the sub-ROM writes `DAC` itself |
+| `$3236` | the word in `HL`, without a sign, becomes the function's value, a single | `BASE()` | nine machines | not yet: the same |
+| `$3058` | lets a string pass, refuses anything else | `GET TIME A` | nine machines (a string passing) | when `GET TIME` comes |
+| `$67D0` | the string's length and address, or Type mismatch | `SET DATE 1`, `SET TITLE` | the three MSX2 and up | yes |
+| `$5EA4` | the variable at `HL` | `COPY A` | the three MSX2 and up | yes |
+| `$4055` | Syntax error | `SET`, `SET FOO` | the three MSX2 and up | not at that place: the sub-ROM raises error 2 through `$406F` |
+| `$6627` | room for a string | `GET DATE A$` | the three MSX2 and up | yes |
+
+The same calls showed a fault in our `CHRGTR` (`$4666`), on MSX1 too: on the character `0` it answered "the statement ends here". Nine machines say it does not;
+ours is right now.
+
+`$4666` (`CHRGTR`), `$4C64` (`FRMEVL`) and `$542F` (the expression at `HL` as an address; the same on nine machines) are there as well.
+
+So the sub-ROM needs no address of ours that is not at its MS-BASIC place. One sub-ROM then works with our BASIC whatever its build, and nothing in it has
+to be generated from BASIC's labels.
 
 Done so far, in `cbios/src/basic_sub.asm`, assembled only into a build with BASIC:
 
 | Statements | Entries | Bytes in the sub-ROM | Judged by |
 |---|---|---|---|
 | `COLOR`, `SCREEN`, `WIDTH` with everything MSX2 BASIC adds to them | `$0155`, `$0159`, `$015D` | about 540 | `scrstmt2-acceptance`: 227 lines as the NMS 8250, FS-A1WSX and FS-A1GT answer |
+| `VDP()`, `BASE()`, both ways, `VPOKE` and `VPEEK` with everything MSX2 BASIC adds | `$0161` to `$0175` | about 430 | `vdpstmt2-acceptance`: 339 lines, the same three |
+| `SET` with ten words behind it, `GET DATE` and `GET TIME` | `$0179`, `$01B1` | SIZE | `setstmt2-acceptance`: 334 lines, those three and the HB-F900 |
 
-`SCREEN 9` to `12` belong to the MSX2+ and wait for its machine. The MSX1 build keeps its own three statements and has none of this.
+`SCREEN 9` to `12` and `VDP(26)` to `VDP(28)` belong to the MSX2+ and wait for its machine. The MSX1 build keeps its own three statements and has none of this.
 
 Joost, 2026-12-24: C-BIOS built without BASIC has to stay **functionally** the same, not byte for byte. Its code may move and be shared with the
 statements; the published entries keep their addresses, and `msx2stage-acceptance` and the BIOS suites say whether it still does the same.

@@ -20,13 +20,14 @@ entry; its changes to existing sub-ROM entries (SCREEN 10-12) are on those entri
 The **C-BIOS** column is read from C-BIOS's jump tables (`main.asm` $015C-$0189, `sub.asm`) and the
 body each entry jumps to: **implemented**; **partial** (part of the body prints a debug message and
 returns); **stub** (the whole body prints a debug message and returns); **missing** (no jump at the
-address). It says nothing about whether an implemented body matches the references.
+address); **with a BASIC**: only a build with a BASIC has it (zerobas's MSX2 test machine). It says nothing about whether an implemented body matches the references.
 
 **Counts.** Main ROM: 12 entries, 10 MSX2 + 2 MSX2+; C-BIOS has all 12 (RDRES / WRRES in its MSX2+
 build only). Sub-ROM: 88 addresses, all MSX2 (none added by the MSX2+) — 67 BIOS calls, 20 BASIC
 statement internals and 1 reserved entry. Of the 67 calls, 43 are in the handbook (36 in App. 1, 7 in
 App. 3) and 24 only in MAP. C-BIOS: 52 implemented, 10 stub, 5 missing (DELLNO,
-INSLNO, PUTVRM, KYKLOK, PUTCHR); the 20 BASIC internals and RESVI are missing too. Turbo R entries
+INSLNO, PUTVRM, KYKLOK, PUTCHR); of the 20 BASIC internals 11 are there in a build with a BASIC; the
+other 9 and RESVI are missing too. Turbo R entries
 (CHGCPU, GETCPU, PCMPLY, PCMREC): out of scope.
 
 | address | name | ROM | standard | C-BIOS | listed in | page | note |
@@ -106,16 +107,16 @@ INSLNO, PUTVRM, KYKLOK, PUTCHR); the 20 BASIC internals and RESVI are missing to
 | $0149 | GETPLT | sub | MSX2 | implemented | TH App. 1 | [sub/GETPLT.md](sub/GETPLT.md) |  |
 | $014D | SETPLT | sub | MSX2 | implemented | TH App. 1 | [sub/SETPLT.md](sub/SETPLT.md) |  |
 | $0151 | PUTSPRT | sub | MSX2 | missing | MAP only | — BASIC statement internal, not a BIOS call | HL = BASIC text pointer |
-| $0155 | COLOR | sub | MSX2 | missing | MAP only | — BASIC statement internal, not a BIOS call | HL = BASIC text pointer |
-| $0159 | SCREEN | sub | MSX2 | missing | MAP only | — BASIC statement internal, not a BIOS call | HL = BASIC text pointer |
-| $015D | WIDTHS | sub | MSX2 | missing | MAP only | — BASIC statement internal, not a BIOS call | HL = BASIC text pointer |
-| $0161 | VDP | sub | MSX2 | missing | MAP only | — BASIC statement internal, not a BIOS call | HL = BASIC text pointer |
-| $0165 | VDPF | sub | MSX2 | missing | MAP only | — BASIC statement internal, not a BIOS call | HL = BASIC text pointer |
-| $0169 | BASE | sub | MSX2 | missing | MAP only | — BASIC statement internal, not a BIOS call | HL = BASIC text pointer |
-| $016D | BASEF | sub | MSX2 | missing | MAP only | — BASIC statement internal, not a BIOS call | HL = BASIC text pointer |
-| $0171 | VPOKE | sub | MSX2 | missing | MAP only | — BASIC statement internal, not a BIOS call | HL = BASIC text pointer |
-| $0175 | VPEEK | sub | MSX2 | missing | MAP only | — BASIC statement internal, not a BIOS call | HL = BASIC text pointer |
-| $0179 | SETS | sub | MSX2 | missing | MAP only | — BASIC statement internal, not a BIOS call | HL = BASIC text pointer |
+| $0155 | COLOR | sub | MSX2 | with a BASIC | MAP only | — BASIC statement internal, not a BIOS call | HL = BASIC text pointer |
+| $0159 | SCREEN | sub | MSX2 | with a BASIC | MAP only | — BASIC statement internal, not a BIOS call | HL = BASIC text pointer |
+| $015D | WIDTHS | sub | MSX2 | with a BASIC | MAP only | — BASIC statement internal, not a BIOS call | HL = BASIC text pointer |
+| $0161 | VDP | sub | MSX2 | with a BASIC | MAP only | — BASIC statement internal, not a BIOS call | HL = BASIC text pointer |
+| $0165 | VDPF | sub | MSX2 | with a BASIC | MAP only | — BASIC statement internal, not a BIOS call | HL = BASIC text pointer |
+| $0169 | BASE | sub | MSX2 | with a BASIC | MAP only | — BASIC statement internal, not a BIOS call | HL = BASIC text pointer |
+| $016D | BASEF | sub | MSX2 | with a BASIC | MAP only | — BASIC statement internal, not a BIOS call | HL = BASIC text pointer |
+| $0171 | VPOKE | sub | MSX2 | with a BASIC | MAP only | — BASIC statement internal, not a BIOS call | HL = BASIC text pointer |
+| $0175 | VPEEK | sub | MSX2 | with a BASIC | MAP only | — BASIC statement internal, not a BIOS call | HL = BASIC text pointer |
+| $0179 | SETS | sub | MSX2 | with a BASIC | MAP only | — BASIC statement internal, not a BIOS call | HL = BASIC text pointer |
 | $017D | BEEP | sub | MSX2 | implemented | TH App. 1 | [sub/BEEP.md](sub/BEEP.md) | the main ROM's BEEP ($00C0) is marked "always calls the sub-ROM" (TH App. 1); that it calls this entry is unmeasured |
 | $0181 | PROMPT | sub | MSX2 | implemented | TH App. 1 | [sub/PROMPT.md](sub/PROMPT.md) |  |
 | $0185 | SDFSCR | sub | MSX2 | implemented | MAP only | [sub/SDFSCR.md](sub/SDFSCR.md) |  |
@@ -129,7 +130,7 @@ INSLNO, PUTVRM, KYKLOK, PUTCHR); the 20 BASIC internals and RESVI are missing to
 | $01A5 | BLTMD | sub | MSX2 | implemented | TH App. 3 | [sub/BLTMD.md](sub/BLTMD.md) |  |
 | $01A9 | BLTDM | sub | MSX2 | implemented | TH App. 3 | [sub/BLTDM.md](sub/BLTDM.md) |  |
 | $01AD | NEWPAD | sub | MSX2 | implemented | TH App. 1 | [sub/NEWPAD.md](sub/NEWPAD.md) |  |
-| $01B1 | GETPUT | sub | MSX2 | missing | MAP only | — BASIC statement internal, not a BIOS call | HL = BASIC text pointer |
+| $01B1 | GETPUT | sub | MSX2 | with a BASIC | MAP only | — BASIC statement internal, not a BIOS call | HL = BASIC text pointer |
 | $01B5 | CHGMDP | sub | MSX2 | implemented | TH App. 1 | [sub/CHGMDP.md](sub/CHGMDP.md) |  |
 | $01B9 | RESVI | sub | MSX2 | missing | MAP only | — reserved, no function | |
 | $01BD | KNJPRT | sub | MSX2 | implemented | TH App. 1 | [sub/KNJPRT.md](sub/KNJPRT.md) |  |

@@ -931,7 +931,20 @@ ev_ff_ckaddr:
                 call    fac_to_int_addr     ; DE = the address; Overflow outside -32768..65535
                 jr      ev_ff_ckpop
 ev_ff_ckvram:
+    IF DEFINED MSX2_BASIC
+                pop     bc
+                ld      a,(FACTYP)
+                cp      2
+                jr      nz,ev_ff_vpeek_sub
+                ld      (DAC+2),de          ; an integer goes in DAC as well
+ev_ff_vpeek_sub:
+                push    ix
+                ld      ix,$0175
+                call    $015F               ; EXTROM: the byte to DAC, VALTYP
+                jp      usr_ret
+    ELSE
                 call    get_vram_arg        ; DE = 0..16383, as VPOKE
+    ENDIF
 ev_ff_ckpop:
                 pop     bc                  ; C = the selector
 ev_ff_ckdone:
@@ -941,8 +954,10 @@ ev_ff_ckdone:
                 jp      z,ev_ff_varptrch    ; with this selector. First in the chain:
                                             ; LOF's `jr` below has no slack, so no
                                             ; byte may sit between it and its target
+    IF NOT DEFINED MSX2_BASIC
                 cp      VPEEK_TOKEN
                 jr      z,ev_ff_vpeek
+    ENDIF
                 cp      INP_TOKEN
                 jr      z,ev_ff_inp
                 cp      EOF_TOKEN
@@ -1016,10 +1031,12 @@ ev_ff_lpos:                                 ; LPOS(n): the PRINTER column, 0-bas
                 ; No `dec a`: LPTPOS is already 0-based, where CSRX is 1-based.
                 ld      a,(LPTPOS)
                 jr      ev_ret_e            ; DE = A (0..255)
+    IF NOT DEFINED MSX2_BASIC
 ev_ff_vpeek:                                ; VPEEK: read one byte of VRAM (DE = addr)
                 ex      de,hl               ; HL = VRAM address (RDVRM wants it here)
                 call    RDVRM               ; A = VRAM[HL]; makes no register guarantees
                 jr      ev_ret_e            ; DE = A (0..255)
+    ENDIF
     IF I1_RESIDENT
 ; --- STICK(n) / STRIG(n): input devices ------------------------------
 ; Evidence: docs/spec-basic-input-devices.md §5/§6; the behaviour matches the VG-8020 measurement.

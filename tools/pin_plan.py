@@ -153,6 +153,8 @@ PINS = [
     Pin(0x6EF4, 3, "jp", "ms_bload_end", "after a disk ROM's BLOAD: jp ms_bload_end"),
     Pin(0x6F0B, 3, "jp", "zb_frmqnt", "BLOAD's and BSAVE's addresses: jp zb_frmqnt"),
     Pin(0x739A, 2, bytes.fromhex("AFCD"), None, "after a disk ROM's LOAD ,R: file 0 closed, then $73AC"),
+    Pin(0x520F, 3, "call", "eval_int16_checked", "an integer (body): call eval_int16_checked"),
+    Pin(0x5439, 2, bytes.fromhex("ED5B"), None, "DAC as an address (body): ld de,(DAC+2)"),
     Pin(0x521C, 3, "jp", "ms_getbyt", "GETBYT: jp ms_getbyt"),
     Pin(0x5EA4, 3, "jp", "zb_ptrget", "PTRGET: jp zb_ptrget"),
 ]

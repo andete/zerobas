@@ -666,6 +666,8 @@ zb_chrgtr:
                 ret     z
                 cp      '0'
                 ccf                         ; C on '0'..'9' (F $23, the VG-8020's)
+                inc     a
+                dec     a                   ; NZ on '0' as well
                 ret
 ; zb_frestr -- FRESTR ($67D0) for code outside BASIC: VALTYP ($F663) must be 3 (else Type mismatch,
 ; as the reference); DAC+2 = a string descriptor; if it is the top temporary (TEMPPT - 3, the published

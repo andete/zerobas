@@ -2809,6 +2809,16 @@ filecells-acceptance: machines
 scrstmt2-acceptance: machines
 	python3 -u evidence/scrstmt2_probe.py --check zerobas_MSX2_EU
 
+# --- vdpstmt2-acceptance: VDP, BASE, VPOKE and VPEEK of the MSX2 test machine, in C-BIOS's sub-ROM as well: the value or the error, the
+# table of addresses, the registers and the bytes of VRAM after 339 lines, as the same three answer -------
+vdpstmt2-acceptance: machines
+	python3 -u evidence/vdpstmt2_probe.py --check zerobas_MSX2_EU
+
+# --- setstmt2-acceptance: SET, GET DATE and GET TIME of the MSX2 test machine, in C-BIOS's sub-ROM: the string or the error, the clock
+# chip's memory, the pages and the registers after 334 lines, as the NMS 8250, HB-F900, FS-A1WSX and FS-A1GT answer -------
+setstmt2-acceptance: machines
+	python3 -u evidence/setstmt2_probe.py --check zerobas_MSX2_EU
+
 # --- frames-acceptance: SAVSTK is the newest FOR or GOSUB frame, and the frames are the references': their token, the
 # trap's entry, the line and the place in the text, a zero word at the end -------
 frames-acceptance: machines

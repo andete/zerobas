@@ -13,5 +13,11 @@
       ✅ **STEP 2, `COLOR`, `SCREEN`, `WIDTH` 2026-12-24**: in C-BIOS's sub-ROM at the published entries on the MSX2 machine, with `SCREEN` 4 to 8,
         interlace, 80 columns and the palette. 227 lines as three real MSX2 and up answer (evidence/scrstmt2_probe.py and .out, `scrstmt2-acceptance`).
         `CLMLST` after a `WIDTH` below 14 is now the reference's on MSX1 too.
-      ➡️ Next in step 2: `VDP()`, `BASE()`, `VPOKE`, `VPEEK` the same way, then `SET`, `GET DATE` / `GET TIME`, `COPY` and drawing in `SCREEN` 5 to 8. MSX2+ and turbo R follow the MSX2 machine: on the MSX2+ slot 3 is
+      ✅ **STEP 2, `VDP()`, `BASE()`, `VPOKE`, `VPEEK` 2026-12-24**: the same way, 339 lines as the three answer (evidence/vdpstmt2_probe.py and .out,
+        `vdpstmt2-acceptance`). Main's `$520F` and `$5439` are new at their MS-BASIC places, on MSX1 too (evidence/mainentry_probe.py and .out).
+      ✅ **STEP 2, `SET`, `GET DATE`, `GET TIME` 2026-12-24**: 334 lines as four machines answer (evidence/setstmt2_probe.py and .out, `setstmt2-acceptance`).
+        Fixed on the way: `CHRGTR` ($4666) gave Z on the character `0`, on MSX1 too; C-BIOS's MSX2 start-up now writes `$D3` to the AV control port and
+        AVCSAV, as seven machines do. The prompt comes from the sub-ROM's PROMPT ($0181), so `SET PROMPT` shows.
+        ⚠️ Open: the title and the password are kept but not used at start-up.
+      ➡️ Next in step 2: `COLOR SPRITE`, `COPY` and drawing in `SCREEN` 5 to 8. MSX2+ and turbo R follow the MSX2 machine: on the MSX2+ slot 3 is
         full, and the turbo R's BIOS is about 700 bytes longer before BASIC and keeps `slot0_page1` in page 1.

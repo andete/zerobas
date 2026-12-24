@@ -383,12 +383,47 @@ MODEL_MSX:      equ     MODEL_SUBROM
                 jp      bas_width
         ENDIF
 ; $0161 VDP     (BASIC)
+        IF DEFINED MERGED_BASIC
+                ds      $0161 - $,$C9
+                ei
+                jp      bas_vdp
+        ENDIF
 ; $0165 VDPF    (BASIC)
+        IF DEFINED MERGED_BASIC
+                ds      $0165 - $,$C9
+                ei
+                jp      bas_vdpf
+        ENDIF
 ; $0169 BASE    (BASIC)
+        IF DEFINED MERGED_BASIC
+                ds      $0169 - $,$C9
+                ei
+                jp      bas_base
+        ENDIF
 ; $016D BASEF   (BASIC)
+        IF DEFINED MERGED_BASIC
+                ds      $016D - $,$C9
+                ei
+                jp      bas_basef
+        ENDIF
 ; $0171 VPOKE   (BASIC)
+        IF DEFINED MERGED_BASIC
+                ds      $0171 - $,$C9
+                ei
+                jp      bas_vpoke
+        ENDIF
 ; $0175 VPEEK   (BASIC)
+        IF DEFINED MERGED_BASIC
+                ds      $0175 - $,$C9
+                ei
+                jp      bas_vpeek
+        ENDIF
 ; $0179 SETS    (BASIC)
+        IF DEFINED MERGED_BASIC
+                ds      $0179 - $,$C9
+                ei
+                jp      bas_set
+        ENDIF
 
 ; $017D BEEP
                 ds      $017D - $,$C9
@@ -453,6 +488,11 @@ MODEL_MSX:      equ     MODEL_SUBROM
                 jp      newpad
 
 ; $01B1 GETPUT  (BASIC)
+        IF DEFINED MERGED_BASIC
+                ds      $01B1 - $,$C9
+                ei
+                jp      bas_get
+        ENDIF
 
 ; $01B5 CHGMDP Set screen mode, initialise palette.
                 ds      $01B5 - $,$C9
@@ -2606,6 +2646,8 @@ iniplt:
                 call    nsetwr
                 ld      bc,16
                 call    wrtvdp          ; set palette index
+                ld      a,15                    ; R#16's copy: the last colour
+                ld      (RG8SAV + 16 - 8),a
                 ld      b,32
                 ld      hl,palette_vram_init
 iniplt_loop:    ld      a,(hl)
@@ -2961,7 +3003,11 @@ print_line_chr:
                 call    chput_main
                 jr      print_line
 
+        IF DEFINED MERGED_BASIC
+prompt_ok:      db      "ZB"                    ; this BASIC's own prompt
+        ELSE
 prompt_ok:      db      "Ok"
+        ENDIF
 prompt_crlf:    db      $0D,$0A,0
 setscr_text:
                 include "../derived/asm/version.asm"

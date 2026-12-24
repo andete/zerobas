@@ -52,8 +52,13 @@ repl:
                 call    curlin_direct       ; back at the prompt is direct mode,
                                             ; CURLIN = $FFFF, as the reference shows
                                             ; (body: str-engine.asm)
+    IF DEFINED MSX2_BASIC
+                ld      ix,$0181            ; the sub-ROM's PROMPT: SET PROMPT's text, else "ZB"
+                call    $015F
+    ELSE
                 ld      hl,prompt_text
                 call    print_string
+    ENDIF
                 ld      a,(PRMWANT)
                 dec     a                   ; the prompt is up: R then M, but M alone
                 call    nz,H_READ           ; after a CLOAD, as on the reference
@@ -259,5 +264,7 @@ txt_mode:
 ; reference's -- `Ok` sits alone on its row and the typed line starts at column 0
 ; of the next, so a typed line wraps at the same column as on the reference.
 ; Pure data, read only by absolute `ld`.
+    IF NOT DEFINED MSX2_BASIC
 prompt_text:
                 db      "ZB",13,10,0
+    ENDIF

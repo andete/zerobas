@@ -22,6 +22,7 @@
 
 ; --- do_vpoke: VPOKE addr,value -------------------------------------------
 ; addr = VRAM address (full 16-bit, 0..&H3FFF used on TMS9918); value low byte.
+    IF NOT DEFINED MSX2_BASIC               ; (graphics.asm has the MSX2's)
 ex_vpoke:
                 inc     hl                  ; HL -> args (past the VPOKE token)
 do_vpoke:
@@ -35,6 +36,7 @@ do_vpoke:
                 ld      l,c                 ; HL = VRAM address (WRTVRM wants it here)
                 call    WRTVRM              ; write A to VRAM[HL]
                 jp      pop_exec            ; run the next statement
+    ENDIF
 
 ; --- do_out: OUT port,value -----------------------------------------------
 ; port = Z80 I/O port (BC = port for `out (c),a`), value low byte.

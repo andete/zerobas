@@ -103,6 +103,22 @@ usi_dflt:                                   ; shared: ev_usr_index's default arm
                 xor     a                   ; default USR0
                 ret
 
+; --- ev_usr_index: optional USR number 0..9 from the IX stream -------------
+; The default arm is usr_index's (usi_dflt), shared rather than copied. Safe because
+; that tail touches no index register (this routine walks IX, usr_index walks HL):
+; if usi_dflt ever grows past `xor a` / `ret`, it must stay index-register-free or
+; the two must split.
+; Evidence: evidence/contusr_run.out.
+ev_usr_index:
+                call    ev_sp
+                cp      INT_DIGIT_BASE      ; $11
+                jr      c,usi_dflt
+                cp      $1A+1
+                jr      nc,usi_dflt
+                sub     INT_DIGIT_BASE
+                inc     ix
+                ret
+
 ; usr_ret (the USR routine's return, ev_usr's continuation) sits here to fill the pad in front of the FRMQNT pin.
 usr_ret:
                 ; the result is DAC, typed by VALTYP
@@ -131,6 +147,13 @@ zb_frmqnt:
                 push    hl
                 call    fac_to_int_addr     ; DE = the address; outside the range: Overflow
                 pop     hl
+                ret
+; $5439: the value in DAC, of type VALTYP; out: HL = it as an address. Errors as FRMQNT's. The MSX2's sub-ROM calls it.
+; Evidence: evidence/mainentry_probe.out (the same on MSX1).
+                ds      $5439 - $, $00
+                ld      de,(DAC+2)          ; where an integer is
+                call    fac_to_int_addr
+                ex      de,hl
                 ret
     ENDIF
 
@@ -165,22 +188,6 @@ ev_usr_err:
                 pop     af                  ; discard saved index
                 jp      ev_f_empty          ; a bare `A=USR` / `USR1` / `USR+1` is Syntax
                                             ; error on the VG-8020
-
-; --- ev_usr_index: optional USR number 0..9 from the IX stream -------------
-; The default arm is usr_index's (usi_dflt), shared rather than copied. Safe because
-; that tail touches no index register (this routine walks IX, usr_index walks HL):
-; if usi_dflt ever grows past `xor a` / `ret`, it must stay index-register-free or
-; the two must split.
-; Evidence: evidence/contusr_run.out.
-ev_usr_index:
-                call    ev_sp
-                cp      INT_DIGIT_BASE      ; $11
-                jp      c,usi_dflt
-                cp      $1A+1
-                jp      nc,usi_dflt
-                sub     INT_DIGIT_BASE
-                inc     ix
-                ret
 
 ; --- usr_call: call USRTAB[A] with the argument in DAC; the result is DAC ---
 ; in:  A = index, DE = argument. out: DE = result. IX (the cursor) preserved.

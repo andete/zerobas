@@ -87,6 +87,18 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_screen.out`](../../evidence/kwdoc_screen.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## On MSX2 and up
+
+- The modes run from 0 to 8. The MSX2+ adds 10 to 12; zerobas has no build for that yet.
+- There is a sixth argument, the interlace mode, 0 to 3.
+- `SCREEN 0` has 80 columns after a `WIDTH` above 40.
+
+Measured line by line on the NMS 8250, the FS-A1WSX and
+the FS-A1GT; zerobas's MSX2 test machine gives
+the same answers ([`scrstmt2_probe.py`](../../evidence/scrstmt2_probe.py), [`scrstmt2_probe.out`](../../evidence/scrstmt2_probe.out); `make scrstmt2-acceptance`).
+The statement runs in the sub-ROM there ([basic_sub.asm](../../cbios/src/basic_sub.asm)).
+The rest of this page is about the MSX1.
+
 ## Differences from the reference
 
 None known.

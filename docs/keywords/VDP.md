@@ -80,6 +80,21 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_vdp.out`](../../evidence/kwdoc_vdp.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## On MSX2 and up
+
+- `VDP(0)` to `VDP(7)` are registers 0 to 7 and `VDP(8)` is status register 0, as on the MSX1.
+- `VDP(9)` to `VDP(24)` are registers 8 to 23: the number is one higher than the register's.
+- `VDP(33)` to `VDP(47)` are registers 32 to 46, for writing only.
+- `VDP(-1)` to `VDP(-9)` are status registers 1 to 9, for reading only.
+- `VDP(26)` to `VDP(28)` belong to the MSX2+; zerobas has no build for that yet.
+- Any other number is error 5, `Illegal function call`.
+
+Measured line by line on the NMS 8250, the FS-A1WSX and
+the FS-A1GT; zerobas's MSX2 test machine gives
+the same answers ([`vdpstmt2_probe.py`](../../evidence/vdpstmt2_probe.py), [`vdpstmt2_probe.out`](../../evidence/vdpstmt2_probe.out); `make vdpstmt2-acceptance`).
+The statement runs in the sub-ROM there ([basic_sub.asm](../../cbios/src/basic_sub.asm)).
+The rest of this page is about the MSX1.
+
 ## Differences from the reference
 
 None known.

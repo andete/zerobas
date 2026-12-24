@@ -87,6 +87,17 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_width.out`](../../evidence/kwdoc_width.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## On MSX2 and up
+
+- The width goes to 80 in `SCREEN 0`; above 40 the screen switches to the 80-column text mode.
+- The drawing modes keep their picture with a width up to 40; above it the screen becomes `SCREEN 0`.
+
+Measured line by line on the NMS 8250, the FS-A1WSX and
+the FS-A1GT; zerobas's MSX2 test machine gives
+the same answers ([`scrstmt2_probe.py`](../../evidence/scrstmt2_probe.py), [`scrstmt2_probe.out`](../../evidence/scrstmt2_probe.out); `make scrstmt2-acceptance`).
+The statement runs in the sub-ROM there ([basic_sub.asm](../../cbios/src/basic_sub.asm)).
+The rest of this page is about the MSX1.
+
 ## Differences from the reference
 
 None known.

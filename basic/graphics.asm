@@ -869,6 +869,18 @@ pspr_store:
 ; result is a byte from the register mirrors or a word from the table. Returns
 ; DE = value with FACTYP int, the ERR/ERL single-token pattern. The expression
 ; evaluator runs on HL, so this switches cursors the way ev_f_point does.
+    IF DEFINED MSX2_BASIC
+; The sub-ROM has both on MSX2: HL = the text on the function's word in, behind the ')' out; the value in DAC and VALTYP.
+ev_f_vdp:
+                ld      ix,$0165
+                jr      g8_fn
+ev_f_base:
+                ld      ix,$016D
+g8_fn:
+                call    $015F               ; EXTROM
+                push    hl
+                jp      usr_ret             ; the cursor to IX, and the value as USR's
+    ELSE
 ev_f_vdp:
                 ld      a,9                 ; VDP(n): n in 0..8
                 jr      g8_fn
@@ -911,6 +923,7 @@ g8_fn_byte:
 ; Entered by fallthrough from the code above, so this jp stays in place.
 g8_int_result:
                 jp      evsgn_settype
+    ENDIF
 
     ENDIF   ; G8_RESIDENT -- reopened after gfx_eval_int16 below
 
@@ -940,6 +953,22 @@ close_paren:
 ; A statement whose first token is VDP/BASE is the assignment (spec §2), so these
 ; hang off interp.asm's dispatch rather than ex_let. `LET VDP(0)=2` is ERR 2 on the
 ; reference and falls out for free: ex_letkw only accepts a variable name.
+    IF DEFINED MSX2_BASIC
+ex_vdp_assign:
+                ld      ix,$0161
+                jr      g8_assign
+ex_base_assign:
+                ld      ix,$0169
+                jr      g8_assign
+ex_set:
+                ld      ix,$0179
+                jr      g8_assign
+ex_vpoke:
+                ld      ix,$0171
+g8_assign:
+                rst     $10
+                jp      exc_sub
+    ELSE
 ex_vdp_assign:
                 ld      a,13                ; GFX_OP = 13 -> tenant VDP register write
                 jr      g8_assign
@@ -967,6 +996,7 @@ g8_assign:
                 push    hl                  ; keep the cursor across the tenant call
                 call    spr_tenant          ; GFX_OP := A, then the tenant
                 jp      pop_exec            ; pop hl + exec_stmt
+    ENDIF
 g8_missing:
                 ld      a,24                ; Missing operand
                 jp      raise_error

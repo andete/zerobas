@@ -1088,6 +1088,9 @@ chkram_done:
                 call    inifnk
         IF VDP != TMS99X8
                 call    init_clock
+                ld      a,$D3                   ; the AV control port and its copy, as MSX2 machines start with them
+                ld      (AVCSAV),a
+                out     ($F7),a
         ENDIF
 
         IF BANNER_IN_LOGO

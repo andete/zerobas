@@ -90,6 +90,24 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_get.out`](../../evidence/kwdoc_get.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## On MSX2 and up
+
+`GET` has two more forms, which read the clock chip:
+
+- `GET DATE v$` puts the date in `v$`, 8 characters, and `GET TIME v$` the time, as `12:34:50`.
+- With `,A` behind the variable it is the alarm. The alarm has a day, an hour and a minute; the other parts are `00`.
+- The order of the date is the machine's: the NMS 8250 measured gives month/day/year and the Japanese machines year/month/day.
+  C-BIOS's European build has day/month/year.
+- A variable that is not a string is error 13, `Type mismatch`.
+
+[`SET`](SET.md) sets them.
+
+Measured line by line on the NMS 8250, the HB-F900, the FS-A1WSX
+and the FS-A1GT; zerobas's MSX2 test machine gives
+the same answers ([`setstmt2_probe.py`](../../evidence/setstmt2_probe.py), [`setstmt2_probe.out`](../../evidence/setstmt2_probe.out); `make setstmt2-acceptance`).
+The statement runs in the sub-ROM there ([basic_sub.asm](../../cbios/src/basic_sub.asm)).
+The rest of this page is about the MSX1.
+
 ## Differences from the reference
 
 None known for `GET #` since 2026-11-04, when record numbers of 65536 and up
