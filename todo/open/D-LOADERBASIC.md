@@ -262,3 +262,5 @@
           which words).
       ➡️ **NEXT**: Joost decides whether step 1 is ready for C-BIOS. For step 2: he says which words
         come next.
+      For C-BIOS, with the BASIC itself and not before (Joost 2026-12-24: 0.36 comes without a BASIC): the switch `WITH_BASIC` in
+      cbios/src/main.asm, which leaves out the "Init ROM in slot" lines.

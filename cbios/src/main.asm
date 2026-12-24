@@ -52,6 +52,19 @@ BANNER_IN_LOGO: equ     VDP = TMS99X8
 BANNER_IN_LOGO: equ     0
         ENDIF
 
+; WITH_BASIC is defined by a build that puts a BASIC of its own at $4000 next to this
+; ROM. A machine with a BASIC does not name the slots of the ROMs it starts, as real
+; machines do not; a ROM without one does.
+        IF DEFINED MERGED_BASIC
+NAME_ROM_SLOTS: equ     NO
+        ELSE
+        IF DEFINED WITH_BASIC
+NAME_ROM_SLOTS: equ     NO
+        ELSE
+NAME_ROM_SLOTS: equ     YES
+        ENDIF
+        ENDIF
+
 ;---------------------
 ; Jump table
 ;---------------------
@@ -1312,7 +1325,7 @@ search_roms_check:
 
                 ; Initialize the ROM and set up the related system variables.
 search_roms_init:
-        IF NOT DEFINED MERGED_BASIC
+        IF NAME_ROM_SLOTS
                 ; Output a message to show that a ROM is found.
                 push    hl
                 push    af
@@ -3908,11 +3921,13 @@ str_proginfo:
 str_proginfo_length:    equ     $ - str_proginfo
         ENDIF
 
-        IF NOT DEFINED MERGED_BASIC
+        IF NAME_ROM_SLOTS
 str_slot:
                 ;       [01234567890123456789012345678]
                 db      "Init ROM in slot: ",$00
+        ENDIF
 
+        IF NOT DEFINED MERGED_BASIC
 str_basic:
                 ;       [01234567890123456789012345678]
                 db      "Cannot execute a BASIC ROM.",$0D,$0A,$00

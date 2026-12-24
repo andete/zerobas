@@ -37,11 +37,12 @@ PASMO = os.environ.get("PASMO", "pasmo")
 PASMOFLAGS = os.environ.get("PASMOFLAGS", "").split()
 BASE, END = 0x4000, 0x8000
 # C-BIOS without a BASIC. The routines used from it are at the same address in its four MSX1 variants.
-IMAGE = "cbios/derived/bin/cbios_main_msx1_eu.rom"
-IMAGE_LST = "cbios/derived/lst/cbios_main_msx1_eu.lst"
+# They are assembled here with WITH_BASIC set (cbios/src/main.asm): no line for each ROM that starts.
+IMAGE = "build/cbios_with_basic_eu.rom"
+IMAGE_LST = "build/cbios_with_basic_eu.lst"
 # The images the small BASIC with a prompt goes into, and the shortest run of zeros there that is worth using.
 VARIANTS = ("", "_br", "_eu", "_jp")
-VARIANT = "cbios/derived/bin/cbios_main_msx1%s.rom"
+VARIANT = "build/cbios_with_basic%s.rom"
 SHORTEST = 100
 IND = " " * 16
 
@@ -111,6 +112,22 @@ def fail(why):
 
 
 # --- reading the sources -------------------------------------------------------------------------------
+
+def c_bios():
+    """C-BIOS's four MSX1 variants, assembled for a machine with a BASIC."""
+    jobs = []
+    for v in VARIANTS:
+        stem = "build/cbios_with_basic" + v
+        with open(stem + ".asm", "w") as f:
+            f.write(f'WITH_BASIC: equ 1\n{IND}include "main_msx1{v}.asm"\n')
+        jobs.append((stem, subprocess.Popen([PASMO, *PASMOFLAGS, "-I", "cbios/src", "-I", "cbios/derived/asm", stem + ".asm",
+                                             stem + ".rom", stem + ".lst"], stdout=subprocess.PIPE,
+                                            stderr=subprocess.STDOUT, text=True)))
+    for stem, p in jobs:
+        out = p.communicate()[0]
+        if p.returncode or os.path.getsize(stem + ".rom") < BASE:
+            fail(f"{stem}.asm does not assemble\n{out[-500:]}")
+
 
 def symbols(path):
     out = {}
@@ -720,9 +737,10 @@ def main():
     prompt = sys.argv[1:] == ["--prompt"]
     if sys.argv[1:] and not prompt:
         fail("usage: loader_rom.py [--prompt]")
-    for need in (TOPS["m"][1], TOPS["s"][1], IMAGE, IMAGE_LST, *((VARIANT % v for v in VARIANTS) if prompt else ())):
+    for need in (TOPS["m"][1], TOPS["s"][1], "cbios/derived/asm/version.asm"):
         if not os.path.exists(need):
             fail(f"{need} is missing: `make machines` first")
+    c_bios()
     stem = "build/prompt" if prompt else "build/loader"
     rom, size, lost, job, below, room = build(stem, prompt)
     open(stem + ".rom", "wb").write(rom)         # only now: a build that fails leaves no ROM that looks new

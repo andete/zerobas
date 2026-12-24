@@ -382,10 +382,12 @@ def install(tmp, prompt=False):
             if len(main) != 1:
                 sys.exit(f"INSTRUMENT FAULT: {base} has no C-BIOS main ROM to replace")
             small = os.path.join(tmp, name + ".rom")
-            image = open(main[0], "rb").read()[:0x4000] + rom[0x4000:]
-            if prompt:
-                own = os.path.basename(main[0]).replace("cbios_main_msx1", "prompt-c-bios")
-                image = open(os.path.join(REPO, "build", own), "rb").read()
+            own = os.path.basename(main[0]).replace("cbios_main_msx1", "prompt-c-bios" if prompt else "cbios_with_basic")
+            image = open(os.path.join(REPO, "build", own), "rb").read()
+            if not prompt:
+                image = image[:0x4000] + rom[0x4000:]
+            if b"Init ROM in slot" in image:
+                sys.exit(f"{own} names the slots of the ROMs it starts: a machine with a BASIC does not")
             open(small, "wb").write(image)
             text = text.replace(main[0], small)
         open(os.path.join(share, name + ".xml"), "w").write(text)
