@@ -2120,8 +2120,8 @@ evidence/aliaswrite_probe.py	bbd68eb5995c				n/a
 evidence/aliaswrite_ref.out	d2849fabc0b3				unknown	
 evidence/allocres88_edgeonerr.out	de3a0e508ef6				unknown	
 evidence/ampb_after.out	3137a93e597c				unknown	
-evidence/ampb_blank.out		evidence/before_error_files.py	Philips_VG_8020 zerobas_MSX1_EU evidence/ampb_blank.rows		stated	file
-evidence/ampb_blank.rows		evidence/before_error_files.py	Philips_VG_8020 zerobas_MSX1_EU evidence/ampb_blank.rows		stated	file
+evidence/ampb_blank.out	5e1bce359b6b	evidence/before_error_files.py	Philips_VG_8020 zerobas_MSX1_EU evidence/ampb_blank.rows		stated	file
+evidence/ampb_blank.rows	5e1bce359b6b	evidence/before_error_files.py	Philips_VG_8020 zerobas_MSX1_EU evidence/ampb_blank.rows		stated	file
 evidence/ampb_run2.out	3137a93e597c				unknown	
 evidence/anchor_audit.py	8aa2e55c5b20				n/a	
 evidence/anchor_audit_all.py	4c2831fa67ea				n/a	
@@ -2226,8 +2226,8 @@ evidence/basent_ref1.out	f067c19c4b61				unknown
 evidence/basent_ref2.out	f067c19c4b61				unknown	
 evidence/basentrun_nowaste.out	f067c19c4b61				unknown	
 evidence/basfcbhid_probe.py	ea33ef396a2b				n/a	
-evidence/basic_random.out		evidence/basic_random.py	2000 1500		stated	file
-evidence/basic_random.py					n/a	
+evidence/basic_random.out	5e1bce359b6b	evidence/basic_random.py	2000 1500		stated	file
+evidence/basic_random.py	5e1bce359b6b				n/a	
 evidence/basicint_73e5.out	62b0459dea3f				unknown	
 evidence/basicint_73e5_len.out	62b0459dea3f				unknown	
 evidence/basicint_73e5_pinned.out	9f54906c853d				unknown	
@@ -4021,8 +4021,8 @@ evidence/namecase_knife.py	6931e9ee0a9b				n/a
 evidence/nameexist_probe.py	f91f72ea70d1				n/a	
 evidence/nameexist_run.out	f91f72ea70d1				unknown	
 evidence/namewp_probe.py	ede45bcda19b				n/a	
-evidence/narrow_exp_fields.out		evidence/before_error_files.py	Philips_VG_8020 zerobas_MSX1_EU evidence/narrow_exp_fields.rows		stated	file
-evidence/narrow_exp_fields.rows		evidence/before_error_files.py	Philips_VG_8020 zerobas_MSX1_EU evidence/narrow_exp_fields.rows		stated	file
+evidence/narrow_exp_fields.out	5e1bce359b6b	evidence/before_error_files.py	Philips_VG_8020 zerobas_MSX1_EU evidence/narrow_exp_fields.rows		stated	file
+evidence/narrow_exp_fields.rows	5e1bce359b6b	evidence/before_error_files.py	Philips_VG_8020 zerobas_MSX1_EU evidence/narrow_exp_fields.rows		stated	file
 evidence/nearspan_sweep.py	0b93cb4babc4				n/a	
 evidence/negscan.py	15b53bf90593				n/a	
 evidence/newarg_after.out	f0b3a7c3cadf				unknown	

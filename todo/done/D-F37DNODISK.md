@@ -1,8 +1,11 @@
-- [ ] **D-F37DNODISK — With no disk interface $F37D holds $C9 here, $00 on the VG-8020**
+- [x] **D-F37DNODISK — With no disk interface $F37D holds $C9 here, $00 on the VG-8020**
       🎚️ TIER 6 — a work-area cell nobody should call without checking H.PHYD first.
       🤖 **AUTONOMOUS** — pinned in biosl_run.py ALLOW (b8save $A002). Find what writes $C9
       there on the diskless target, and whether the VG-8020's $00 is worth matching (a CALL
       $F37D there runs into $00s; ours returns).
+
+      ✅ **DONE 2026-12-24**: the start-up filled $F300-$F37F with $C9. It leaves that RAM alone now, as real machines do, so $F37D holds what
+      the RAM held at power-on, on both. biosl_run.py's ALLOW says so.
 
       - [x] **SEQWRITE writes through: COPY by SEQREAD / SEQWRITE 153 s against 93** -- 🎚️ TIER 5 —
             on-par speed. Each record re-reads and writes its sector (the CF-3300 writes a

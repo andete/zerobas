@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (154)
+## Open (152)
 
 ### TIER 1 (12)
 
@@ -23,14 +23,13 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-TRSPEC — Elephant / goldfish spec pages for the MSX turbo R BIOS calls** -> [D-TRSPEC](todo/open/D-TRSPEC.md) <!-- item:open/D-TRSPEC -->
 - [ ] **D-KWSPEC — Elephant / goldfish spec pages for the BASIC keywords** -> [D-KWSPEC](todo/open/D-KWSPEC.md) <!-- item:open/D-KWSPEC -->
 
-### TIER 2 (6)
+### TIER 2 (5)
 
 - [ ] **D-TESTSTRATEGY — Formalise the test strategy at a high level, then optimise the whole test system** -> [D-TESTSTRATEGY](todo/open/D-TESTSTRATEGY.md) <!-- item:open/D-TESTSTRATEGY -->
 - [ ] **D-SPACETOOL — Z80 space tooling over pasmo: the placer, then one space scout over every image** -> [D-SPACETOOL](todo/open/D-SPACETOOL.md) <!-- item:open/D-SPACETOOL -->
 - [ ] **D-RTYCNTERR — Under MS-BASIC the disk ROM keeps its disk-error code in $FC9A (RTYCNT)** -> [D-RTYCNTERR](todo/open/D-RTYCNTERR.md) <!-- item:open/D-RTYCNTERR -->
 - [ ] **D-CBIOSTURBOR — A turbo R C-BIOS machine to stage the turbo R BIOS calls on** -> [D-CBIOSTURBOR](todo/open/D-CBIOSTURBOR.md) <!-- item:open/D-CBIOSTURBOR -->
 - [ ] **D-LOADERBASIC — Study: a small BASIC inside C-BIOS's own main ROM, grown in steps from there** -> [D-LOADERBASIC](todo/open/D-LOADERBASIC.md) <!-- item:open/D-LOADERBASIC -->
-- [ ] **D-CBIOSVIDEO — Split C-BIOS's video.asm into a main-ROM, a sub-ROM and a small shared file** -> [D-CBIOSVIDEO](todo/open/D-CBIOSVIDEO.md) <!-- item:open/D-CBIOSVIDEO -->
 
 ### TIER 3 (1)
 
@@ -57,7 +56,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **There is no single RAM map, and that makes every RAM question expensive** -> [X-THERE-IS-NO-SINGLE-RAM-MAP](todo/open/X-THERE-IS-NO-SINGLE-RAM-MAP.md) <!-- item:open/X-THERE-IS-NO-SINGLE-RAM-MAP -->
 - [ ] **Tokenised LOAD costs more per byte than the reference, and that is not the interpretation gap** -> [X-TOKENISED-LOAD-IS-5-8-THE](todo/open/X-TOKENISED-LOAD-IS-5-8-THE.md) <!-- item:open/X-TOKENISED-LOAD-IS-5-8-THE -->
 
-### TIER 6 (72)
+### TIER 6 (71)
 
 - [ ] **D-PLAYERRNEXT — After a PLAY that failed in its second voice, the VG-8020's next PLAY fails too** -> [D-PLAYERRNEXT](todo/open/D-PLAYERRNEXT.md) <!-- item:open/D-PLAYERRNEXT -->
 - [ ] **D-PAINTCOL255 — PAINT fills a pocket at column 255 that the VG-8020 leaves** -> [D-PAINTCOL255](todo/open/D-PAINTCOL255.md) <!-- item:open/D-PAINTCOL255 -->
@@ -116,7 +115,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **A BASIC output file and $F37D RDRND / WRRND in one program** -> [X-A-BASIC-OUTPUT-FILE-AND-F37D](todo/open/X-A-BASIC-OUTPUT-FILE-AND-F37D.md) <!-- item:open/X-A-BASIC-OUTPUT-FILE-AND-F37D -->
 - [ ] **The NMS 1200 disk ROM beeps at boot (R0 = $55 at a cartridge's INIT); zerobas's does not** -> [X-THE-NMS-1200-DISK-ROM-BEEPS](todo/open/X-THE-NMS-1200-DISK-ROM-BEEPS.md) <!-- item:open/X-THE-NMS-1200-DISK-ROM-BEEPS -->
 - [ ] **D-FMTERR — FORMAT's dialogue off the happy path is unmeasured** -> [D-FMTERR](todo/open/D-FMTERR.md) <!-- item:open/D-FMTERR -->
-- [ ] **D-F37DNODISK — With no disk interface $F37D holds $C9 here, $00 on the VG-8020** -> [D-F37DNODISK](todo/open/D-F37DNODISK.md) <!-- item:open/D-F37DNODISK -->
 - [ ] **D-DOSSTANDIN — A non-Microsoft MSXDOS.SYS is entered repeatedly; its first call resets the machine** -> [D-DOSSTANDIN](todo/open/D-DOSSTANDIN.md) <!-- item:open/D-DOSSTANDIN -->
 - [ ] **D-KWTIMESYMRACE — kwtime can die in 0 s on KeyError 'tokenise' when another unit rewrites .sym** -> [D-KWTIMESYMRACE](todo/open/D-KWTIMESYMRACE.md) <!-- item:open/D-KWTIMESYMRACE -->
 - [ ] **D-BADCLUSTER — A cluster chain past the volume loads empty, silently; the CF-3300 says Disk offline** -> [D-BADCLUSTER](todo/open/D-BADCLUSTER.md) <!-- item:open/D-BADCLUSTER -->
@@ -192,8 +190,10 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (302)
+## Done (304)
 
+- [x] **D-F37DNODISK — With no disk interface $F37D holds $C9 here, $00 on the VG-8020** -> [D-F37DNODISK](todo/done/D-F37DNODISK.md) <!-- item:done/D-F37DNODISK -->
+- [x] **D-CBIOSVIDEO — Split C-BIOS's video.asm into a main-ROM, a sub-ROM and a small shared file** -> [D-CBIOSVIDEO](todo/done/D-CBIOSVIDEO.md) <!-- item:done/D-CBIOSVIDEO -->
 - [x] **D-MUSICSYNC — Take over C-BIOS's shorter FM BIOS and its single ROM for the cartridge** -> [D-MUSICSYNC](todo/done/D-MUSICSYNC.md) <!-- item:done/D-MUSICSYNC -->
 - [x] **D-MERGERESUME — `RESUME NEXT` after a bad line in a merged file goes on with the program** -> [D-MERGERESUME](todo/done/D-MERGERESUME.md) <!-- item:done/D-MERGERESUME -->
 - [x] **D-MSX2INITROW — a cartridge's INIT finds the cursor on row 2 on our MSX2 and MSX2+, row 1 on the real ones** -> [D-MSX2INITROW](todo/done/D-MSX2INITROW.md) <!-- item:done/D-MSX2INITROW -->

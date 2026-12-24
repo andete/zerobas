@@ -156,8 +156,8 @@ ALLOW = {
                        "VG-8020's is not -- hardware, not the BIOS"),
     },
     "b8save": {
-        0xA002: (0xC9, "$F37D with no disk interface: ours RET, the VG-8020 $00 -- filed "
-                       "(D-F37DNODISK); a ROM checks H.PHYD first, as this one does"),
+        0xA002: (0xFF, "$F37D with no disk interface: RAM no BIOS fills, so each machine shows its "
+                       "power-on contents; a ROM checks H.PHYD first, as this one does"),
     },
     "b1text": {
         0xE002: (0x0A, "CSRY at INIT: where the boot banner left the cursor (VG-8020 "

@@ -1,4 +1,4 @@
-- [ ] **D-CBIOSVIDEO — Split C-BIOS's video.asm into a main-ROM, a sub-ROM and a small shared file**
+- [x] **D-CBIOSVIDEO — Split C-BIOS's video.asm into a main-ROM, a sub-ROM and a small shared file**
       🎚️ TIER 2 — structure only, but C-BIOS 0.36 waits for it (C-BIOS, 2026-12-24).
       🤖 **AUTONOMOUS** — zerobas's copy first (Joost 2026-12-23: "zerobas is staging for c-bios and c-bios follows, so we fix it here first").
       Asked by C-BIOS for Joost, 2026-12-23; we propose the layout and make the patches, on C-BIOS's branch as it is then.
@@ -17,4 +17,5 @@
       ✅ **DONE HERE**: the MSX2+ has its own sub-ROM, cbios_sub_msx2+.rom (Joost 2026-12-23: "having a few more tiny files doesn't matter to be more
         faithful"). It no longer asks the main ROM which machine it is, as the machines don't either. The MSX2+ machine files name it.
       ✅ **DONE HERE**: the MSX2's is cbios_sub_msx2.rom, C-BIOS's name (Joost 2026-12-23: "follow c-bios in this"), from sub_msx2.asm.
-      LEFT: the patches for C-BIOS. The sub-ROM of each machine is in C-BIOS already.
+      ✅ **DELIVERED 2026-12-24**: ten patches for C-BIOS: the two steps, one patch per call that moves, and a Makefile that compares contents, not dates.
+        On C-BIOS's own tree every call runs in the machines' ROM and leaves their screen, 825 cases a machine.

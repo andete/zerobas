@@ -25,10 +25,8 @@ PASMO=pasmo
 
 all: $(ROMS_FULLPATH)
 
-ifeq ($(Z80_ASSEMBLER),sjasm)
-# Workaround for SjASM producing output file even if assembly failed.
-.DELETE_ON_ERROR: $(ROMS_FULLPATH)
-endif
+# An assembler can leave an output file even if assembly failed.
+.DELETE_ON_ERROR:
 
 ifeq ($(Z80_ASSEMBLER),z80-as)
 # Z80-as can only place code into relocatable sections, we preprocess the sections and use
@@ -97,6 +95,17 @@ derived/bin/cbios_msxtr_jp.rom: derived/bin/cbios_main_msxtr_jp.rom derived/bin/
 		cat derived/bin/cbios_sub_msxtr.rom; head -c 49152 /dev/zero) > $@
 
 ifeq ($(filter clean,$(MAKECMDGOALS)),)
+
+# Make compares file times only. A file unpacked with an old date, or changed
+# in the same second as the build, looks unchanged. So compare the contents:
+# if anything differs from the last build, its output goes.
+SOURCES:=Makefile version.txt $(wildcard src/*.* src/*/*.* src/*/*/*.*)
+SOURCES_SUM:=derived/sources.sum
+$(shell mkdir -p derived; \
+	{ echo '$(Z80_ASSEMBLER) $(PASMO)'; cksum $(SOURCES); } > $(SOURCES_SUM).new; \
+	cmp -s $(SOURCES_SUM).new $(SOURCES_SUM) || \
+	rm -rf derived/bin derived/dep derived/asm derived/obj; \
+	mv $(SOURCES_SUM).new $(SOURCES_SUM))
 
 # Include main dependency files.
 -include $(ROMS:%=derived/dep/%.dep)
