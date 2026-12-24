@@ -26,7 +26,7 @@ The reverse of [MKD$](H.MKD.md). The string argument is freed with FRESTR, or a 
 
 ## Evidence
 
-[the CVD page, with its measurements](https://github.com/andete/zerobas/blob/a092f799a536/docs/keywords/CVD.md)
+[the CVD page, with its measurements](https://github.com/andete/zerobas/blob/cf4995d21b1d/docs/keywords/CVD.md)
 
 ## Not yet measured
 
