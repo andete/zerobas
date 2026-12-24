@@ -131,12 +131,8 @@
       [FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000
       A=00 BC=0004 DE=4A01 HL=DD6E DEVICE=02 PTRFIL=0000
       A=10 BC=3939 DE=0004 HL=DD6E DEVICE=02 PTRFIL=0000
-  zerobas differs, as known: 0 3
-      [FOO] A=FF BC=0130 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000
-      A=00 BC=0004 DE=4A01 HL=F277 DEVICE=02 PTRFIL=0000
-  zerobas disk differs, as known: 0 3
-      [FOO] A=FF BC=0130 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000
-      A=00 BC=0004 DE=4A01 HL=DD6E DEVICE=02 PTRFIL=0000
+  zerobas: the same
+  zerobas disk: the same
 == SAVE"FOO:X"
   VG-8020: 
       [FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000
@@ -674,6 +670,72 @@
       ... 23 calls
   zerobas: the same
   zerobas disk: the same
+== PRINT FPOS(0)
+  VG-8020: Internal error
+  CF-3300: Internal error
+  zerobas: the same
+  zerobas disk: the same
+== PRINT FPOS(1)
+  VG-8020: Internal error
+  CF-3300: Internal error
+  zerobas: the same
+  zerobas disk: the same
+== PRINT FPOS(2)
+  VG-8020: Bad file number
+  CF-3300: Bad file number
+  zerobas: the same
+  zerobas disk: the same
+== PRINT FPOS("A")
+  VG-8020: Type mismatch
+  CF-3300: Type mismatch
+  zerobas: the same
+  zerobas disk: the same
+== PRINT FPOS
+  VG-8020: Syntax error
+  CF-3300: Syntax error
+  zerobas: the same
+  zerobas disk: the same
+== PRINT FPOS(-1)
+  VG-8020: Illegal function call
+  CF-3300: Illegal function call
+  zerobas: the same
+  zerobas disk: the same
+== PRINT FPOS(300)
+  VG-8020: Illegal function call
+  CF-3300: Illegal function call
+  zerobas: the same
+  zerobas disk: the same
+== PRINT FPOS(#1)
+  VG-8020: Syntax error
+  CF-3300: Syntax error
+  zerobas: the same
+  zerobas disk: the same
+== OPEN"CRT:"FOR OUTPUT AS#1:PRINT FPOS(1)
+  VG-8020: Illegal function call
+  CF-3300: Illegal function call
+  zerobas: the same
+  zerobas disk: the same
+== OPEN"GRP:"FOR OUTPUT AS#1:PRINT FPOS(1)
+  VG-8020: Illegal function call
+  CF-3300: Illegal function call
+  zerobas: the same
+  zerobas disk: the same
+== OPEN"FOO:"FOR OUTPUT AS#1:CLOSE:PRINT FPOS(1)
+  VG-8020: Internal error
+      [FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000
+      A=00 BC=0004 DE=4A02 HL=F277 DEVICE=02 PTRFIL=0000
+      A=02 BC=6B24 DE=0004 HL=F277 DEVICE=02 PTRFIL=F277: 02 ff ff 00 4a ff ff 00 00
+  CF-3300: Internal error
+      [FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000
+      A=00 BC=0004 DE=4A02 HL=DD6E DEVICE=02 PTRFIL=0000
+      A=02 BC=6B24 DE=0004 HL=DD6E DEVICE=02 PTRFIL=DD6E: 02 ff ff ff 4a ff ff 00 ff
+  zerobas: the same
+  zerobas disk: the same
+== 10 A=FPOS(1):FPOSX=2|LIST
+  VG-8020: 10 A=FPOS(1):FPOSX=2 | LIST | 10 A=FPOS(1):FPOSX=2
+  CF-3300: 10 A=FPOS(1):FPOSX=2 | LIST | 10 A=FPOS(1):FPOSX=2
+  zerobas: the same
+  zerobas disk: the same
 == OPEN"FOO:"FOR INPUT AS#1:LINEINPUT#1,A$:PRINTA$:LINEINPUT#1,B$:PRINTB$
   VG-8020: AB | D | E,FGH
       [FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000
@@ -751,4 +813,4 @@
       A=00 BC=0004 DE=4A04 HL=DD6E DEVICE=02 PTRFIL=0000
   zerobas: the same
   zerobas disk: the same
-RESULT: 68 statements, 0 of 136 zerobas runs differ, 4 more as known
+RESULT: 80 statements, 0 of 160 zerobas runs differ, 2 more as known

@@ -393,6 +393,7 @@ RSET_TOKEN      equ     $B9     ; RSET v$ = s$ — right-justify s$ into fielded
 ; Evaluated in basic/expr.asm ev_f_ff. (VG-8020 crunch; MSX2 TH Table 2.20)
 EOF_TOKEN       equ     $AB     ; EOF(#n)  -> -1 at end of the input file, else 0
 LOF_TOKEN       equ     $AD     ; LOF(#n)  -> length of the open file in bytes
+FPOS_TOKEN      equ     $A7     ; FPOS(n)  -> only a cartridge's device has an answer (basic/extdev.asm)
 LOC_TOKEN       equ     $AC     ; LOC(#n)  -> record number of the last GET/PUT on a
                                 ; RANDOM channel; the file size on a sequential
                                 ; one. $FF $AC.

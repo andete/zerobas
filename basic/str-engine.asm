@@ -671,7 +671,7 @@ ev_optab:
                 dw      ev_ff_arg           ; $A4 PDL
                 dw      ev_ff_arg           ; $A5 PAD
                 dw      ev_ff_arg           ; $A6 DSKF
-                dw      ev_f_empty          ; $A7 no operand
+                dw      ev_ff_arg           ; $A7 FPOS
                 dw      ev_ff_cvi           ; $A8 CVI
                 dw      ev_ff_cvs           ; $A9 CVS
                 dw      ev_ff_cvd           ; $AA CVD

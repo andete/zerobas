@@ -412,6 +412,7 @@ kwtable:
                 db      3,"LOC",2,PEEK_PREFIX,LOC_TOKEN    ; $FF $AC
                                                     ; LOC goes after LOCATE, never before: match_kw takes the first prefix match, and
                                                     ; "LOC" ahead of "LOCATE" crunched LOCATE as LOC+ATE.
+                db      4,"FPOS",2,PEEK_PREFIX,FPOS_TOKEN  ; $FF $A7
     IF SWAP_RESIDENT
                 db      4,"SWAP",1,SWAP_TOKEN                    ; $A4
     ENDIF

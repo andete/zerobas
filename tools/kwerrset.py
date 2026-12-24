@@ -177,6 +177,7 @@ ERRSETS: dict[str, dict[str, frozenset[int]]] = {
     "RSET": {"right-justify": frozenset({2, 13})},
     "EOF": {"at-end": frozenset({13, 52, 59, 61})},
     "LOC": {"position": frozenset({13, 52, 59})},
+    "FPOS": {"ask-device": frozenset({5, 13, 51, 52})},
     "LOF": {"length": frozenset({13, 52, 59})},
     "MERGE": {"merge-file": frozenset({13, 24, 53})},
     "LOAD": {"plain": frozenset({13, 24, 53}), "run": frozenset({2, 53})},
@@ -234,7 +235,7 @@ _B6 = {"FOR", "IF", "CLEAR", "COLOR", "SCREEN", "LOCATE", "TIME", "DEFINT", "DEF
 _B7 = {"PSET", "PRESET", "LINE", "DRAW", "CIRCLE", "PAINT", "BASE", "VDP", "SPRITE", "ON GOTO", "ON GOSUB",
        "KEY", "STICK", "STRIG", "PDL", "PAD", "DEF USR", "DEF FN", "FN", "STOP", "PLAY",
        "SET"}
-_B8 = {"OPEN", "CLOSE", "KILL", "NAME", "FILES", "FIELD", "LSET", "RSET", "EOF", "LOC", "LOF", "MERGE", "LOAD", "SAVE", "BLOAD", "BSAVE", "COPY", "DSKI$", "DSKO$", "GET #", "PUT #", "INPUT #", "PRINT #", "MAX FILES", "INPUT$", "CALL"}
+_B8 = {"OPEN", "CLOSE", "KILL", "NAME", "FILES", "FIELD", "LSET", "RSET", "EOF", "LOC", "FPOS", "LOF", "MERGE", "LOAD", "SAVE", "BLOAD", "BSAVE", "COPY", "DSKI$", "DSKO$", "GET #", "PUT #", "INPUT #", "PRINT #", "MAX FILES", "INPUT$", "CALL"}
 _B5 = {"AND", "OR", "XOR", "EQV", "IMP", "NOT", "MOD", "BEEP", "CLS", "TRON", "TROFF",
        "END", "CSRLIN", "ERL", "ERR", "ERROR", "GOSUB", "INKEY$", "INP", "LET", "OUT",
        "POINT", "POS", "LPOS", "RND"}

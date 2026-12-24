@@ -906,6 +906,8 @@ ev_ff_ckdone:
                                             ; out of range)
                 cp      LOC_TOKEN
                 jp      z,ev_ff_loc         ; `jp`: ev_ff_loc's body sits past jr range
+                cp      FPOS_TOKEN
+                jp      z,ev_ff_fpos        ; (basic/extdev.asm)
                 cp      DSKF_TOKEN          ; DSKF(d): free clusters on the drive
                 jp      z,ev_dskf_body      ; (basic/files.asm)
     IF I1_RESIDENT

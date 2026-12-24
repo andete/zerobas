@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (156)
+## Open (155)
 
 ### TIER 1 (13)
 
@@ -57,9 +57,8 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **There is no single RAM map, and that makes every RAM question expensive** -> [X-THERE-IS-NO-SINGLE-RAM-MAP](todo/open/X-THERE-IS-NO-SINGLE-RAM-MAP.md) <!-- item:open/X-THERE-IS-NO-SINGLE-RAM-MAP -->
 - [ ] **Tokenised LOAD costs more per byte than the reference, and that is not the interpretation gap** -> [X-TOKENISED-LOAD-IS-5-8-THE](todo/open/X-TOKENISED-LOAD-IS-5-8-THE.md) <!-- item:open/X-TOKENISED-LOAD-IS-5-8-THE -->
 
-### TIER 6 (74)
+### TIER 6 (73)
 
-- [ ] **D-FPOS — `FPOS` is not a word here: `PRINT FPOS(1)` reads an array** -> [D-FPOS](todo/open/D-FPOS.md) <!-- item:open/D-FPOS -->
 - [ ] **D-MSX2INITROW — a cartridge's INIT finds the cursor on row 2 on our MSX2 and MSX2+, row 1 on the real ones** -> [D-MSX2INITROW](todo/open/D-MSX2INITROW.md) <!-- item:open/D-MSX2INITROW -->
 - [ ] **D-Z80FLOWADDR — `make z80flow-report` stops: its hand-written addresses are old** -> [D-Z80FLOWADDR](todo/open/D-Z80FLOWADDR.md) <!-- item:open/D-Z80FLOWADDR -->
 - [ ] **D-CLEARTOP — After `CLEAR n,address` the VG-8020 has one more byte of string space, until a collection** -> [D-CLEARTOP](todo/open/D-CLEARTOP.md) <!-- item:open/D-CLEARTOP -->
@@ -194,8 +193,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (292)
+## Done (293)
 
+- [x] **D-FPOS — `FPOS` is not a word here: `PRINT FPOS(1)` reads an array** -> [D-FPOS](todo/done/D-FPOS.md) <!-- item:done/D-FPOS -->
 - [x] **D-LOADCLOSE — A successful LOAD or MERGE closes every open file on the CF-3300; zerobas keeps them** -> [D-LOADCLOSE](todo/done/D-LOADCLOSE.md) <!-- item:done/D-LOADCLOSE -->
 - [x] **D-ENDCLOSE — END closes open files on the VG-8020; zerobas leaves them open** -> [D-ENDCLOSE](todo/done/D-ENDCLOSE.md) <!-- item:done/D-ENDCLOSE -->
 - [x] **D-CARTSCAN — A cartridge that starts at $8000 never starts, and SLTATR stays empty** -> [D-CARTSCAN](todo/done/D-CARTSCAN.md) <!-- item:done/D-CARTSCAN -->

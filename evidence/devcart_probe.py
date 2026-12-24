@@ -188,6 +188,18 @@ STATEMENTS = [
     'SAVE"BAR:X"',
     'LOAD"BAR:X"',
     '10 PRINT 1|20 A=2|SAVE"FOO:X"',
+    'PRINT FPOS(0)',
+    'PRINT FPOS(1)',
+    'PRINT FPOS(2)',
+    'PRINT FPOS("A")',
+    'PRINT FPOS',
+    'PRINT FPOS(-1)',
+    'PRINT FPOS(300)',
+    'PRINT FPOS(#1)',
+    'OPEN"CRT:"FOR OUTPUT AS#1:PRINT FPOS(1)',
+    'OPEN"GRP:"FOR OUTPUT AS#1:PRINT FPOS(1)',
+    'OPEN"FOO:"FOR OUTPUT AS#1:CLOSE:PRINT FPOS(1)',
+    '10 A=FPOS(1):FPOSX=2|LIST',
 ]
 # the same on a text with every kind of line end
 ENDS = [
@@ -197,8 +209,8 @@ ENDS = [
     'OPEN"FOO:"AS#1:PUT#1,3',
     'OPEN"FOO:"AS#1:FIELD#1,3 AS A$',
 ]
-# where zerobas is known to answer otherwise: it has no FPOS, and its disk ROM says Bad file name without asking
-KNOWN = ('OPEN"FOO:"FOR INPUT AS#1:PRINT FPOS(1)', 'KILL"FOO:Y"', 'FILES"FOO:Y"')
+# where zerobas is known to answer otherwise: its disk ROM says Bad file name without asking
+KNOWN = ('KILL"FOO:Y"', 'FILES"FOO:Y"')
 RECORD = os.path.join(ROOT, "tests", "recorded", "devcart_probe.json")
 
 

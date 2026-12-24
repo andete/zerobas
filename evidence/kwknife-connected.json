@@ -1,6 +1,6 @@
 {
- "measured_rev": "cbios-disk-rom-7-130-g05d6e9e69-dirty",
- "rom_fingerprint": "82d5ce3d 91c4bd53 135a21c4 44783d0d",
+ "measured_rev": "cbios-disk-rom-9-37-g39b43e9e3-dirty",
+ "rom_fingerprint": "60137b8d 01048dc7 d9e222be b2b3af88",
  "rows": {
   "ABS": {
    "connected": true,
@@ -64,7 +64,7 @@
    },
    "row": "basekw",
    "subject": "BASE",
-   "verdict": "MISSING",
+   "verdict": "SUPPORTED",
    "weak": false
   },
   "BEEP": {
@@ -1455,7 +1455,7 @@
    },
    "row": "time",
    "subject": "TIME",
-   "verdict": "MISSING",
+   "verdict": "SUPPORTED",
    "weak": true
   },
   "TROFF": {
@@ -1516,7 +1516,7 @@
    },
    "row": "vdpkw",
    "subject": "VDP",
-   "verdict": "MISSING",
+   "verdict": "SUPPORTED",
    "weak": false
   },
   "VPEEK": {
@@ -1570,7 +1570,7 @@
    "weak": false
   }
  },
- "scope_fingerprint": "0219cb80df67",
+ "scope_fingerprint": "ea9f01bef47d",
  "subjects": {
   "ABS": {
    "connected": true,
@@ -1604,9 +1604,9 @@
    }
   },
   "BASE": {
-   "connected": true,
+   "connected": false,
    "rows": {
-    "basekw": "MISSING"
+    "basekw": "SUPPORTED"
    }
   },
   "BEEP": {
@@ -2548,9 +2548,9 @@
    }
   },
   "TIME": {
-   "connected": true,
+   "connected": false,
    "rows": {
-    "time": "MISSING"
+    "time": "SUPPORTED"
    }
   },
   "TROFF": {
@@ -2585,9 +2585,9 @@
    }
   },
   "VDP": {
-   "connected": true,
+   "connected": false,
    "rows": {
-    "vdpkw": "MISSING"
+    "vdpkw": "SUPPORTED"
    }
   },
   "VPEEK": {
@@ -2621,5 +2621,5 @@
    }
   }
  },
- "written": "2026-12-23 03:29:56"
+ "written": "2026-12-24 02:29:50"
 }

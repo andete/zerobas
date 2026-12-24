@@ -121,7 +121,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "NEEDS-BLANKTAPE: " "NOFURN: " "FORM:save-to-tape 🔴 THE ROW READS THE "
      "TAPE, NOT THE SCREEN, "
      "and that is measured: every screen form of this row scored SUPPORTED on an "
-     "EMPTY capture (D-KWTAPE2) because CSAVE prints nothing and ends the program. "
+     "EMPTY capture (D-KWTAPE2) because CSAVE prints nothing. "
      "The reading is the recording DECODED BACK TO BYTES -- header id, name and "
      "the program image with its 7-byte terminator, the very thing D-CASTAIL2 "
      "fixed. `[Z9]` on the screen half additionally says the program ran at all."),

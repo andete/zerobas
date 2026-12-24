@@ -10,7 +10,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 Every keyword page, the region the spec loop takes it in, and how far its page has become a SPECIFICATION: measured rules, each checked against the reference machine's cases ([the plan](spec-plan.md), [the method](../spec-method.md)). A page that is not yet a spec is a "user page": it says what the keyword does and was checked by its example, but its sentences are not yet executable rules. The reference is the Philips VG-8020; disk statements, the National CF-3300.
 
-**75 of 150 keyword pages are specs; 0 are FINAL.**
+**75 of 151 keyword pages are specs; 0 are FINAL.**
 
 | keyword | region | harness | reference | page | open (not measured) | differences (TODO items, from the page) |
 |---|---|---|---|---|---|---|
@@ -161,6 +161,7 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `RSET` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [user page](RSET.md) | — | — |
 | `LOC` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [user page](LOC.md) | — | — |
 | `LOF` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [user page](LOF.md) | — | — |
+| `FPOS` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | — | [user page](FPOS.md) | — | — |
 | `IPL` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | VG-8020 | [user page](IPL.md) | — | — |
 | `CMD` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | VG-8020 | [user page](CMD.md) | — | — |
 | `SET` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | VG-8020 | [user page](SET.md) | — | — |

@@ -17,5 +17,5 @@
         ROM with a STATEMENT word. Gate: `init` and `call` in `make basicrom-acceptance`. The small BASIC won 152 bytes (189 free).
         On the collection 6 of the 18 disks that ended differently now do as MS-BASIC, both MemMan disks among them.
       ✅ **2026-12-24, built: `OPEN "name:"`** (basic/extdev.asm). A cartridge with a DEVICE word is asked for the name and then called for every
-        statement on the file as on both references: 68 statements, `evidence/devcart_probe.py`, gate `make devcart-acceptance`. Known
-        differences: `FPOS` (D-FPOS), and `KILL` / `FILES` on such a name say Bad file name where the CF-3300 says Bad drive name.
+        statement on the file as on both references: 80 statements, `evidence/devcart_probe.py`, gate `make devcart-acceptance`. One known
+        difference: `KILL` / `FILES` on such a name say Bad file name where the CF-3300 says Bad drive name.

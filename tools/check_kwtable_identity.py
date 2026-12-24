@@ -61,8 +61,8 @@ SUB_BASE = 0x0000
 # basic/kwtable.inc changes; the FAIL text below prints the replacements.
 # A bump must match the delta of the rows added (each row is
 # 1(klen)+chars+1(tlen)+tokens bytes), which shows nothing else changed.
-KWTABLE_SIZE = 1197
-KWTABLE_SHA = "dd7d7d08d3ec6de4babf3a90269166cd6b430fca57d40118e1b69f3fc96e085f"
+KWTABLE_SIZE = 1205
+KWTABLE_SHA = "1bfc89b8787c87dd2efa8ba7e7bc7d16f8b21b7083354bd041f7a6f16b397e5a"
 
 
 def load_syms(path):

@@ -7357,6 +7357,214 @@
 ]
 ]
 },
+"PRINT FPOS(0)": {
+"Philips_VG_8020": [
+"Internal error",
+[],
+[]
+],
+"National_CF-3300": [
+"Internal error",
+[],
+[]
+]
+},
+"PRINT FPOS(1)": {
+"Philips_VG_8020": [
+"Internal error",
+[],
+[]
+],
+"National_CF-3300": [
+"Internal error",
+[],
+[]
+]
+},
+"PRINT FPOS(2)": {
+"Philips_VG_8020": [
+"Bad file number",
+[],
+[]
+],
+"National_CF-3300": [
+"Bad file number",
+[],
+[]
+]
+},
+"PRINT FPOS(\"A\")": {
+"Philips_VG_8020": [
+"Type mismatch",
+[],
+[]
+],
+"National_CF-3300": [
+"Type mismatch",
+[],
+[]
+]
+},
+"PRINT FPOS": {
+"Philips_VG_8020": [
+"Syntax error",
+[],
+[]
+],
+"National_CF-3300": [
+"Syntax error",
+[],
+[]
+]
+},
+"PRINT FPOS(-1)": {
+"Philips_VG_8020": [
+"Illegal function call",
+[],
+[]
+],
+"National_CF-3300": [
+"Illegal function call",
+[],
+[]
+]
+},
+"PRINT FPOS(300)": {
+"Philips_VG_8020": [
+"Illegal function call",
+[],
+[]
+],
+"National_CF-3300": [
+"Illegal function call",
+[],
+[]
+]
+},
+"PRINT FPOS(#1)": {
+"Philips_VG_8020": [
+"Syntax error",
+[],
+[]
+],
+"National_CF-3300": [
+"Syntax error",
+[],
+[]
+]
+},
+"OPEN\"CRT:\"FOR OUTPUT AS#1:PRINT FPOS(1)": {
+"Philips_VG_8020": [
+"Illegal function call",
+[],
+[]
+],
+"National_CF-3300": [
+"Illegal function call",
+[],
+[]
+]
+},
+"OPEN\"GRP:\"FOR OUTPUT AS#1:PRINT FPOS(1)": {
+"Philips_VG_8020": [
+"Illegal function call",
+[],
+[]
+],
+"National_CF-3300": [
+"Illegal function call",
+[],
+[]
+]
+},
+"OPEN\"FOO:\"FOR OUTPUT AS#1:CLOSE:PRINT FPOS(1)": {
+"Philips_VG_8020": [
+"Internal error",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A02 HL=F277 DEVICE=02 PTRFIL=0000",
+"A=02 BC=6B24 DE=0004 HL=F277 DEVICE=02 PTRFIL=F277: 02 ff ff 00 4a ff ff 00 00"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+2
+],
+0
+],
+[
+2,
+2,
+0,
+0,
+[
+2,
+74
+]
+]
+]
+],
+"National_CF-3300": [
+"Internal error",
+[
+"[FOO] A=FF BC=0001 DE=8012 HL=8008 DEVICE=00 PTRFIL=0000",
+"A=00 BC=0004 DE=4A02 HL=DD6E DEVICE=02 PTRFIL=0000",
+"A=02 BC=6B24 DE=0004 HL=DD6E DEVICE=02 PTRFIL=DD6E: 02 ff ff ff 4a ff ff 00 ff"
+],
+[
+[
+255,
+"FOO",
+0,
+0,
+0
+],
+[
+0,
+2,
+0,
+[
+74,
+2
+],
+0
+],
+[
+2,
+2,
+0,
+0,
+[
+2,
+74
+]
+]
+]
+]
+},
+"10 A=FPOS(1):FPOSX=2|LIST": {
+"Philips_VG_8020": [
+"10 A=FPOS(1):FPOSX=2 | LIST | 10 A=FPOS(1):FPOSX=2",
+[],
+[]
+],
+"National_CF-3300": [
+"10 A=FPOS(1):FPOSX=2 | LIST | 10 A=FPOS(1):FPOSX=2",
+[],
+[]
+]
+},
 "OPEN\"FOO:\"FOR INPUT AS#1:LINEINPUT#1,A$:PRINTA$:LINEINPUT#1,B$:PRINTB$": {
 "Philips_VG_8020": [
 "AB | D | E,FGH",

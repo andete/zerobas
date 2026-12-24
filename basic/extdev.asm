@@ -265,7 +265,7 @@ exb_out:
                 pop     hl
                 ret
 
-; ext_fn -- EOF, LOF or LOC of file E (D = 0), C = din_call's op (4, 6, 8). A cartridge's file: its
+; ext_fn -- EOF, LOF, LOC or FPOS of file E (D = 0), C = din_call's op (4, 6, 8; 2 for FPOS). A cartridge's file: its
 ; answer is the function's value, and this does not return to its caller. Another one: HL = its block; AF, C, DE kept.
 ext_fn:
                 push    af
@@ -285,6 +285,33 @@ exf_go:
                 sub     c                   ; 14, 12, 10
                 call    ext_call
                 jp      usr_ret             ; the value in DAC, by VALTYP
+
+; ev_ff_fpos -- FPOS(n), DE = n. Only a cartridge's file has an answer: a built-in device is Illegal function call, and
+; a disk's file, a closed one and file 0 are Internal error, after the hook. Evidence: evidence/devcart_probe.py.
+ev_ff_fpos:
+                ld      a,d
+                or      e
+                call    nz,fch_check        ; 5 / 52
+                ld      a,e
+                call    ms_blk              ; HL = the block, Z = closed
+                jr      z,fps_hook
+                ld      c,2                 ; ext_fn asks 18 - C
+                call    ext_fn
+                push    hl
+                inc     hl
+                inc     hl
+                inc     hl
+                inc     hl
+                ld      a,(hl)
+                pop     hl
+                cp      $FC
+                jp      nc,ev_f_ifc
+fps_hook:
+                ld      (DAC+2),de          ; the number in DAC, as LOF and LOC have it
+                call    set_factyp2
+                call    H_FPOS
+                ld      a,51                ; Internal error
+                jp      raise_error
 
 ; rnd_ext -- the file FCH_ACTIVE is open for neither INPUT nor OUTPUT: Bad file mode for a disk's, but a cartridge
 ; reads and writes it. Out: A = 0, Z.

@@ -643,7 +643,9 @@ MACHINE_DISK   := zerobas_MSX1_EU_DISK
 MACHINE_NODISK := zerobas_MSX1_EU
 CBIOS_ROMS := $(addprefix cbios/derived/bin/,$(shell python3 -c "import sys; sys.path.insert(0, 'tools'); \
                 import install_machines as m; print(' '.join(m.CBIOS_ROMS))"))
-$(BUILD)/cbios-roms.stamp: $(CBIOS_SRC) | $(BUILD)
+# after the main ROM: its build makes a file with C-BIOS's Makefile too, and two of those at once in a fresh tree read each
+# other's half-written dependency files
+$(BUILD)/cbios-roms.stamp: $(CBIOS_SRC) | $(BUILD) $(MAIN_ROM)
 	python3 cbios/tools/kanji_font.py --selftest
 	$(MAKE) -C cbios PASMO="$(PASMO)" $(CBIOS_ROMS:cbios/%=%)
 	@touch $@

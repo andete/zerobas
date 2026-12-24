@@ -301,6 +301,10 @@ FORMS: dict[str, tuple[tuple[str, ...], str]] = {
         ("position",),
         "LOC(<channel>) -- one argument, one behaviour. The row consumes a known number of bytes first, so the position is a VALUE and not the 0 it starts at.",
     ),
+    "FPOS": (
+        ("ask-device",),
+        "FPOS(<channel>) -- one argument, one behaviour. Without a cartridge that has a device every answer is an error; the one with a value is in `make devcart-acceptance`.",
+    ),
     "KILL": (
         ("delete-file",),
         "KILL <file> -- one behaviour. The row reads DSKF BEFORE and AFTER and scores the DIFFERENCE, so it sees the space the file gave back rather than merely that the statement parsed.",
