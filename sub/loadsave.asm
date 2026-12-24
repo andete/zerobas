@@ -204,9 +204,6 @@ ls_bload:
                 call    ls_fname_cas        ; NZ = a disk name (HL kept)
                 jp      nz,lbl_disk
                 call    ls_pcr_bload        ; the whole tail, HERE
-                xor     a                   ; a tape BLOAD's search skips
-                ld      ix,p0_cas_bufp_set  ; other files through channel #0's
-                call    p1cb                ; buffer
                 ; The LOAD runs in main, not under this tenant's CALSLT: from here a tape BLOAD sat
                 ; ~26 B deeper than the VG-8020's, inside RAM a no-CLEAR loader fills, and the load
                 ; wrote over live return addresses. main's bload_cont makes the call and decides
@@ -324,19 +321,11 @@ lsv_cas_flag:
 ls_cas_ascii_save:
                 ld      hl,$FFFF
                 ld      (CURLIN),hl
-                xor     a                   ; through channel #0's buffer
-                ld      ix,p0_cas_bufp_set
-                call    p1cb
                 ld      ix,p0_cas_write_ea_header
                 call    p1cb                ; $EA header block (name in TSV_NAME)
                 jp      c,ls_dio            ; Ctrl-STOP -> 19, raised
-                xor     a
-                ld      ix,p0_ms_blkptr
-                call    p1cb                ; PTRFIL = file 0's block
-                ld      hl,(PTRFIL)
-                ld      de,FL_DEV
-                add     hl,de
-                ld      (hl),$FF            ; its device: the tape, where LIST writes
+                ld      ix,p0_cas_file0
+                call    p1cb                ; PTRFIL = file 0's block, on tape: LIST writes there
                 ld      ix,p0_list_all
                 call    p1cb
                 ld      ix,p0_cas_ascii_finish

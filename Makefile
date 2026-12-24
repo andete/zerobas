@@ -2807,6 +2807,11 @@ basicrom-acceptance: machines
 filecells-acceptance: machines
 	python3 -u evidence/filecells_probe.py --check $(MACHINE_DISK)
 
+# --- tapecells-acceptance: a file on tape keeps its position, its buffer and a byte given back where MS-BASIC does, and
+# reads LF, CR and zero bytes as the VG-8020, the CF-3300 and the NMS 8250 do -------
+tapecells-acceptance: machines
+	python3 -u evidence/tapecells_probe.py --check $(MACHINE_DISK)
+
 # --- devcart-acceptance: a cartridge's DEVICE handler is called as the VG-8020 and the CF-3300 call it, and the
 # statements that close open files close them (a cartridge's file shows it) ---
 devcart-acceptance: machines

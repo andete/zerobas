@@ -141,6 +141,10 @@ keyboard form.
   only when a blank followed it; the rule above is the one that fits all the
   readings, and zerobas follows it since 2026-11-28
   ([readings](../../evidence/AE_bfiles_inlf.out)).
+- **`LINE INPUT #` from tape dropped a line feed on its own, and a zero byte
+  counted as a character** (fixed 2026-12-24). The VG-8020, the CF-3300 and the
+  NMS 8250 keep the line feed and drop the zero, from tape and from disk alike
+  ([readings](../../evidence/tapecells_probe.out)).
 
 - **A number read from tape ran on past a blank** (fixed 2026-12-03,
   D-FOREIGNCHAN; found by comparing the tape with the disk). On the VG-8020 a

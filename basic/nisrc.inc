@@ -14,21 +14,18 @@ ni_take:
                 jp      nz,arl_getbyte
                 ld      a,1
                 jp      din_cur
-; ni_peek -- A = the next byte, NOT consumed; CF = none. A disk: din_cur op 2 (H.INDS, then H.BAKU). The tape's:
-; take it, then hold it in cal_getbyte's own put-back (CAL_SAVE + CAL_NEEDFILL bit 7); the next
-; arl_getbyte returns it. Clobbers BC, DE, HL.
+; ni_peek -- A = the next byte, NOT consumed; CF = none. A disk: din_cur op 2 (H.INDS, then H.BAKU). A tape: read, then
+; given back (cas_hold). Clobbers BC, DE, HL.
 ni_peek:
                 call    ni_isdisk
                 ld      a,2
                 jp      z,din_cur
                 call    arl_getbyte
-                ret     c
-                ld      (CAL_SAVE),a
-                ld      hl,CAL_NEEDFILL
-                set     7,(hl)              ; (ld / set leave CF clear)
-                ret
-; ni_put -- A = a data byte -> STRSCR (a full one is dropped, reading goes on).
+                jp      cas_hold            ; (at the end it is held already: A = the Ctrl-Z)
+; ni_put -- A = a data byte -> STRSCR (a full one is dropped, reading goes on; a zero is no data).
 ni_put:
+                or      a
+                ret     z
                 ld      c,a
                 ld      hl,STRSCR
                 ld      a,(hl)

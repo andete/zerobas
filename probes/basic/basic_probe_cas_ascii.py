@@ -7,7 +7,7 @@
 zerobas gained the ability to load an ASCII cassette program (header id $EA,
 line-numbered text terminated by Ctrl-Z, in fixed 256-byte data blocks) in
 addition to the tokenised ($D3) format, via a 256-byte block-buffered tape byte
-source behind ascii_read_lines (basic/cload.asm cas_ascii_load/cal_getbyte/
+source behind ascii_read_lines (basic/cload.asm cas_ascii_load/cas_get/
 cal_refill + the ARL_GETBYTE getbyte indirection in basic/files.asm).
 
 Three assertions:

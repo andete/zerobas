@@ -171,7 +171,7 @@ HL=`STR_EMPTY`, DE=0, BC unchanged).
 * `INPUT`'s `inp_val` (op 19, [`input.asm inp_val`](../basic/input.asm)).
 * `ctl_reset` (op 20, `ctl_reset`).
 * `fch_ctx_addr` for FIELD ([`basic/field.asm@cfd7a9c:598`](../basic/field.asm)), file I/O
-  ([`basic/files.asm@cfd7a9c:892`](../basic/files.asm)), CLOAD ([`cload.asm cas_bufp_set`](../basic/cload.asm)),
+  ([`basic/files.asm@cfd7a9c:892`](../basic/files.asm)), CLOAD ([`basic/cload.asm@cfd7a9c`](../basic/cload.asm)),
   boot ([`program.asm dl_lnok`](../basic/program.asm)) and disk.rom
   ([`disk/kernel.asm dop_z`](../disk/kernel.asm)).
 

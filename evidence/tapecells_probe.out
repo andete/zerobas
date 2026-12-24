@@ -1,0 +1,256 @@
+# command: python3 evidence/tapecells_probe.py Philips_VG_8020 National_CF-3300 Philips_NMS_8250
+# after each step: the block of file 1, +0..+8 | its buffer's first four and last three bytes | CASPRV | PTRFIL PRTFLG, then the last lines on the screen
+
+=== a file of two blocks
+  !new
+      Philips_VG_8020        00 ff ff 00 00 ff ff 00 00 | ff ff 00 00 00 ff ff | 00 | 0000 00	Copyright 1983 by Microsoft / 28815 Bytes free / Ok
+      National_CF-3300       00 ff ff ff ff ff ff 00 ff | ff ff ff ff ff ff ff | 00 | 0000 00	23430 Bytes free / Disk BASIC version 1.0 / Ok
+      Philips_NMS_8250       00 00 ff 00 ff 00 ff 00 ff | 00 ff 00 ff 00 ff 00 | 00 | 0000 00	Copyright 1986 by Microsoft / Disk BASIC version 1.0 / Ok
+  CLEAR 600
+      Philips_VG_8020        00 ff ff 00 00 ff ff 00 00 | ff ff 00 00 00 ff ff | 00 | 0000 00	Ok / CLEAR 600 / Ok
+      National_CF-3300       00 ff ff ff ff ff ff 00 ff | ff ff ff ff ff ff ff | 00 | 0000 00	Ok / CLEAR 600 / Ok
+      Philips_NMS_8250       00 00 ff 00 ff 00 ff 00 ff | 00 ff 00 ff 00 ff 00 | 00 | 0000 00	Ok / CLEAR 600 / Ok
+  OPEN"CAS:T"FOR OUTPUT AS#1
+      Philips_VG_8020        02 ff ff 00 ff ff 00 00 00 | ff ff 00 00 00 ff ff | 00 | 0000 00	Ok / OPEN"CAS:T"FOR OUTPUT AS#1 / Ok
+      National_CF-3300       02 ff ff ff ff ff 00 00 ff | ff ff ff ff ff ff ff | 00 | 0000 00	Ok / OPEN"CAS:T"FOR OUTPUT AS#1 / Ok
+      Philips_NMS_8250       02 00 ff 00 ff 00 00 00 ff | 00 ff 00 ff 00 ff 00 | 00 | 0000 00	Ok / OPEN"CAS:T"FOR OUTPUT AS#1 / Ok
+  PRINT#1,"abc";
+      Philips_VG_8020        02 ff ff 00 ff ff 03 00 00 | 61 62 63 00 00 ff ff | 00 | 0000 00	Ok / PRINT#1,"abc"; / Ok
+      National_CF-3300       02 ff ff ff ff ff 03 00 ff | 61 62 63 ff ff ff ff | 00 | 0000 00	Ok / PRINT#1,"abc"; / Ok
+      Philips_NMS_8250       02 00 ff 00 ff 00 03 00 ff | 61 62 63 ff 00 ff 00 | 00 | 0000 00	Ok / PRINT#1,"abc"; / Ok
+  PRINT#1,STRING$(250,"d");
+      Philips_VG_8020        02 ff ff 00 ff ff fd 00 00 | 61 62 63 64 00 ff ff | 00 | 0000 00	Ok / PRINT#1,STRING$(250,"d"); / Ok
+      National_CF-3300       02 ff ff ff ff ff fd 00 ff | 61 62 63 64 ff ff ff | 00 | 0000 00	Ok / PRINT#1,STRING$(250,"d"); / Ok
+      Philips_NMS_8250       02 00 ff 00 ff 00 fd 00 ff | 61 62 63 64 00 ff 00 | 00 | 0000 00	Ok / PRINT#1,STRING$(250,"d"); / Ok
+  PRINT#1,"ef";
+      Philips_VG_8020        02 ff ff 00 ff ff ff 00 00 | 61 62 63 64 65 66 ff | 00 | 0000 00	Ok / PRINT#1,"ef"; / Ok
+      National_CF-3300       02 ff ff ff ff ff ff 00 ff | 61 62 63 64 65 66 ff | 00 | 0000 00	Ok / PRINT#1,"ef"; / Ok
+      Philips_NMS_8250       02 00 ff 00 ff 00 ff 00 ff | 61 62 63 64 65 66 00 | 00 | 0000 00	Ok / PRINT#1,"ef"; / Ok
+  PRINT#1,"g";
+      Philips_VG_8020        02 ff ff 00 ff ff 00 00 00 | 61 62 63 64 65 66 67 | 00 | 0000 00	Ok / PRINT#1,"g"; / Ok
+      National_CF-3300       02 ff ff ff ff ff 00 00 ff | 61 62 63 64 65 66 67 | 00 | 0000 00	Ok / PRINT#1,"g"; / Ok
+      Philips_NMS_8250       02 00 ff 00 ff 00 00 00 ff | 61 62 63 64 65 66 67 | 00 | 0000 00	Ok / PRINT#1,"g"; / Ok
+  PRINT#1,"h"
+      Philips_VG_8020        02 ff ff 00 ff ff 03 00 00 | 68 0d 0a 64 65 66 67 | 00 | 0000 00	Ok / PRINT#1,"h" / Ok
+      National_CF-3300       02 ff ff ff ff ff 03 00 ff | 68 0d 0a 64 65 66 67 | 00 | 0000 00	Ok / PRINT#1,"h" / Ok
+      Philips_NMS_8250       02 00 ff 00 ff 00 03 00 ff | 68 0d 0a 64 65 66 67 | 00 | 0000 00	Ok / PRINT#1,"h" / Ok
+  PRINT#1,"ij,kl"
+      Philips_VG_8020        02 ff ff 00 ff ff 0a 00 00 | 68 0d 0a 69 65 66 67 | 00 | 0000 00	Ok / PRINT#1,"ij,kl" / Ok
+      National_CF-3300       02 ff ff ff ff ff 0a 00 ff | 68 0d 0a 69 65 66 67 | 00 | 0000 00	Ok / PRINT#1,"ij,kl" / Ok
+      Philips_NMS_8250       02 00 ff 00 ff 00 0a 00 ff | 68 0d 0a 69 65 66 67 | 00 | 0000 00	Ok / PRINT#1,"ij,kl" / Ok
+  CLOSE
+      Philips_VG_8020        00 ff ff 00 ff ff 00 00 00 | 00 00 00 00 00 00 00 | 00 | 0000 00	Ok / CLOSE / Ok
+      National_CF-3300       00 ff ff ff ff ff 00 00 ff | 00 00 00 00 00 00 00 | 00 | 0000 00	Ok / CLOSE / Ok
+      Philips_NMS_8250       00 00 ff 00 ff 00 00 00 ff | 00 00 00 00 00 00 00 | 00 | 0000 00	Ok / CLOSE / Ok
+  !rewind
+      Philips_VG_8020        00 ff ff 00 ff ff 00 00 00 | 00 00 00 00 00 00 00 | 00 | 0000 00	Ok / CLOSE / Ok
+      National_CF-3300       00 ff ff ff ff ff 00 00 ff | 00 00 00 00 00 00 00 | 00 | 0000 00	Ok / CLOSE / Ok
+      Philips_NMS_8250       00 00 ff 00 ff 00 00 00 ff | 00 00 00 00 00 00 00 | 00 | 0000 00	Ok / CLOSE / Ok
+  OPEN"CAS:T"FOR INPUT AS#1
+      Philips_VG_8020        01 ff ff 00 ff ff 00 00 00 | 00 00 00 00 00 00 00 | 00 | 0000 00	OPEN"CAS:T"FOR INPUT AS#1 / Found:T / Ok
+      National_CF-3300       01 ff ff ff ff ff 00 00 ff | 00 00 00 00 00 00 00 | 00 | 0000 00	OPEN"CAS:T"FOR INPUT AS#1 / Found:T / Ok
+      Philips_NMS_8250       01 00 ff 00 ff 00 00 00 ff | 00 00 00 00 00 00 00 | 00 | 0000 00	OPEN"CAS:T"FOR INPUT AS#1 / Found:T / Ok
+  PRINT EOF(1)
+      Philips_VG_8020        01 ff ff 00 ff ff 01 00 00 | 61 62 63 64 65 66 67 | 61 | 0000 00	PRINT EOF(1) / 0 / Ok
+      National_CF-3300       01 ff ff ff ff ff 01 00 ff | 61 62 63 64 65 66 67 | 61 | 0000 00	PRINT EOF(1) / 0 / Ok
+      Philips_NMS_8250       01 00 ff 00 ff 00 01 00 ff | 61 62 63 64 65 66 67 | 61 | 0000 00	PRINT EOF(1) / 0 / Ok
+  PRINT INPUT$(1,#1);EOF(1)
+      Philips_VG_8020        01 ff ff 00 ff ff 02 00 00 | 61 62 63 64 65 66 67 | 62 | 0000 00	PRINT INPUT$(1,#1);EOF(1) / a 0 / Ok
+      National_CF-3300       01 ff ff ff ff ff 02 00 ff | 61 62 63 64 65 66 67 | 62 | 0000 00	PRINT INPUT$(1,#1);EOF(1) / a 0 / Ok
+      Philips_NMS_8250       01 00 ff 00 ff 00 02 00 ff | 61 62 63 64 65 66 67 | 62 | 0000 00	PRINT INPUT$(1,#1);EOF(1) / a 0 / Ok
+  PRINT INPUT$(2,#1)
+      Philips_VG_8020        01 ff ff 00 ff ff 03 00 00 | 61 62 63 64 65 66 67 | 00 | 0000 00	PRINT INPUT$(2,#1) / bc / Ok
+      National_CF-3300       01 ff ff ff ff ff 03 00 ff | 61 62 63 64 65 66 67 | 00 | 0000 00	PRINT INPUT$(2,#1) / bc / Ok
+      Philips_NMS_8250       01 00 ff 00 ff 00 03 00 ff | 61 62 63 64 65 66 67 | 00 | 0000 00	PRINT INPUT$(2,#1) / bc / Ok
+  A$=INPUT$(250,#1):PRINT RIGHT$(A$,1);"."
+      Philips_VG_8020        01 ff ff 00 ff ff fd 00 00 | 61 62 63 64 65 66 67 | 00 | 0000 00	"." / d. / Ok
+      National_CF-3300       01 ff ff ff ff ff fd 00 ff | 61 62 63 64 65 66 67 | 00 | 0000 00	$(A$,1);"." / d. / Ok
+      Philips_NMS_8250       01 00 ff 00 ff 00 fd 00 ff | 61 62 63 64 65 66 67 | 00 | 0000 00	"." / d. / Ok
+  PRINT INPUT$(1,#1)
+      Philips_VG_8020        01 ff ff 00 ff ff fe 00 00 | 61 62 63 64 65 66 67 | 00 | 0000 00	PRINT INPUT$(1,#1) / e / Ok
+      National_CF-3300       01 ff ff ff ff ff fe 00 ff | 61 62 63 64 65 66 67 | 00 | 0000 00	PRINT INPUT$(1,#1) / e / Ok
+      Philips_NMS_8250       01 00 ff 00 ff 00 fe 00 ff | 61 62 63 64 65 66 67 | 00 | 0000 00	PRINT INPUT$(1,#1) / e / Ok
+  PRINT INPUT$(1,#1)
+      Philips_VG_8020        01 ff ff 00 ff ff ff 00 00 | 61 62 63 64 65 66 67 | 00 | 0000 00	PRINT INPUT$(1,#1) / f / Ok
+      National_CF-3300       01 ff ff ff ff ff ff 00 ff | 61 62 63 64 65 66 67 | 00 | 0000 00	PRINT INPUT$(1,#1) / f / Ok
+      Philips_NMS_8250       01 00 ff 00 ff 00 ff 00 ff | 61 62 63 64 65 66 67 | 00 | 0000 00	PRINT INPUT$(1,#1) / f / Ok
+  PRINT EOF(1)
+      Philips_VG_8020        01 ff ff 00 ff ff 00 00 00 | 61 62 63 64 65 66 67 | 67 | 0000 00	PRINT EOF(1) / 0 / Ok
+      National_CF-3300       01 ff ff ff ff ff 00 00 ff | 61 62 63 64 65 66 67 | 67 | 0000 00	PRINT EOF(1) / 0 / Ok
+      Philips_NMS_8250       01 00 ff 00 ff 00 00 00 ff | 61 62 63 64 65 66 67 | 67 | 0000 00	PRINT EOF(1) / 0 / Ok
+  PRINT INPUT$(1,#1)
+      Philips_VG_8020        01 ff ff 00 ff ff 00 00 00 | 61 62 63 64 65 66 67 | 00 | 0000 00	PRINT INPUT$(1,#1) / g / Ok
+      National_CF-3300       01 ff ff ff ff ff 00 00 ff | 61 62 63 64 65 66 67 | 00 | 0000 00	PRINT INPUT$(1,#1) / g / Ok
+      Philips_NMS_8250       01 00 ff 00 ff 00 00 00 ff | 61 62 63 64 65 66 67 | 00 | 0000 00	PRINT INPUT$(1,#1) / g / Ok
+  INPUT#1,A$:PRINT A$
+      Philips_VG_8020        01 ff ff 00 ff ff 03 00 00 | 68 0d 0a 69 1a 1a 1a | 00 | 0000 00	INPUT#1,A$:PRINT A$ / h / Ok
+      National_CF-3300       01 ff ff ff ff ff 03 00 ff | 68 0d 0a 69 1a 1a 1a | 00 | 0000 00	INPUT#1,A$:PRINT A$ / h / Ok
+      Philips_NMS_8250       01 00 ff 00 ff 00 03 00 ff | 68 0d 0a 69 1a 1a 1a | 00 | 0000 00	INPUT#1,A$:PRINT A$ / h / Ok
+  INPUT#1,A$:PRINT A$
+      Philips_VG_8020        01 ff ff 00 ff ff 06 00 00 | 68 0d 0a 69 1a 1a 1a | 00 | 0000 00	INPUT#1,A$:PRINT A$ / ij / Ok
+      National_CF-3300       01 ff ff ff ff ff 06 00 ff | 68 0d 0a 69 1a 1a 1a | 00 | 0000 00	INPUT#1,A$:PRINT A$ / ij / Ok
+      Philips_NMS_8250       01 00 ff 00 ff 00 06 00 ff | 68 0d 0a 69 1a 1a 1a | 00 | 0000 00	INPUT#1,A$:PRINT A$ / ij / Ok
+  PRINT EOF(1)
+      Philips_VG_8020        01 ff ff 00 ff ff 07 00 00 | 68 0d 0a 69 1a 1a 1a | 6B | 0000 00	PRINT EOF(1) / 0 / Ok
+      National_CF-3300       01 ff ff ff ff ff 07 00 ff | 68 0d 0a 69 1a 1a 1a | 6B | 0000 00	PRINT EOF(1) / 0 / Ok
+      Philips_NMS_8250       01 00 ff 00 ff 00 07 00 ff | 68 0d 0a 69 1a 1a 1a | 6B | 0000 00	PRINT EOF(1) / 0 / Ok
+  INPUT#1,A$:PRINT A$
+      Philips_VG_8020        01 ff ff 00 ff ff 0a 00 00 | 68 0d 0a 69 1a 1a 1a | 00 | 0000 00	INPUT#1,A$:PRINT A$ / kl / Ok
+      National_CF-3300       01 ff ff ff ff ff 0a 00 ff | 68 0d 0a 69 1a 1a 1a | 00 | 0000 00	INPUT#1,A$:PRINT A$ / kl / Ok
+      Philips_NMS_8250       01 00 ff 00 ff 00 0a 00 ff | 68 0d 0a 69 1a 1a 1a | 00 | 0000 00	INPUT#1,A$:PRINT A$ / kl / Ok
+  PRINT EOF(1)
+      Philips_VG_8020        01 ff ff 00 ff ff 0b 00 00 | 68 0d 0a 69 1a 1a 1a | 1A | 0000 00	PRINT EOF(1) / -1 / Ok
+      National_CF-3300       01 ff ff ff ff ff 0b 00 ff | 68 0d 0a 69 1a 1a 1a | 1A | 0000 00	PRINT EOF(1) / -1 / Ok
+      Philips_NMS_8250       01 00 ff 00 ff 00 0b 00 ff | 68 0d 0a 69 1a 1a 1a | 1A | 0000 00	PRINT EOF(1) / -1 / Ok
+  INPUT#1,A$:PRINT A$
+      Philips_VG_8020        01 ff ff 00 ff ff 0b 00 00 | 68 0d 0a 69 1a 1a 1a | 1A | 0000 00	INPUT#1,A$:PRINT A$ / Input past end / Ok
+      National_CF-3300       01 ff ff ff ff ff 0b 00 ff | 68 0d 0a 69 1a 1a 1a | 1A | 0000 00	INPUT#1,A$:PRINT A$ / Input past end / Ok
+      Philips_NMS_8250       01 00 ff 00 ff 00 0b 00 ff | 68 0d 0a 69 1a 1a 1a | 1A | 0000 00	INPUT#1,A$:PRINT A$ / Input past end / Ok
+  PRINT EOF(1)
+      Philips_VG_8020        01 ff ff 00 ff ff 0b 00 00 | 68 0d 0a 69 1a 1a 1a | 1A | 0000 00	PRINT EOF(1) / -1 / Ok
+      National_CF-3300       01 ff ff ff ff ff 0b 00 ff | 68 0d 0a 69 1a 1a 1a | 1A | 0000 00	PRINT EOF(1) / -1 / Ok
+      Philips_NMS_8250       01 00 ff 00 ff 00 0b 00 ff | 68 0d 0a 69 1a 1a 1a | 1A | 0000 00	PRINT EOF(1) / -1 / Ok
+  PRINT INPUT$(1,#1)
+      Philips_VG_8020        01 ff ff 00 ff ff 0b 00 00 | 68 0d 0a 69 1a 1a 1a | 1A | 0000 00	PRINT INPUT$(1,#1) / Input past end / Ok
+      National_CF-3300       01 ff ff ff ff ff 0b 00 ff | 68 0d 0a 69 1a 1a 1a | 1A | 0000 00	PRINT INPUT$(1,#1) / Input past end / Ok
+      Philips_NMS_8250       01 00 ff 00 ff 00 0b 00 ff | 68 0d 0a 69 1a 1a 1a | 1A | 0000 00	PRINT INPUT$(1,#1) / Input past end / Ok
+  INPUT#1,A$
+      Philips_VG_8020        01 ff ff 00 ff ff 0b 00 00 | 68 0d 0a 69 1a 1a 1a | 1A | 0000 00	INPUT#1,A$ / Input past end / Ok
+      National_CF-3300       01 ff ff ff ff ff 0b 00 ff | 68 0d 0a 69 1a 1a 1a | 1A | 0000 00	INPUT#1,A$ / Input past end / Ok
+      Philips_NMS_8250       01 00 ff 00 ff 00 0b 00 ff | 68 0d 0a 69 1a 1a 1a | 1A | 0000 00	INPUT#1,A$ / Input past end / Ok
+  CLOSE
+      Philips_VG_8020        00 ff ff 00 ff ff 0b 00 00 | 00 00 00 00 00 00 00 | 00 | 0000 00	Ok / CLOSE / Ok
+      National_CF-3300       00 ff ff ff ff ff 0b 00 ff | 00 00 00 00 00 00 00 | 00 | 0000 00	Ok / CLOSE / Ok
+      Philips_NMS_8250       00 00 ff 00 ff 00 0b 00 ff | 00 00 00 00 00 00 00 | 00 | 0000 00	Ok / CLOSE / Ok
+
+=== control characters
+  !new
+      Philips_VG_8020        00 ff ff 00 00 ff ff 00 00 | ff ff 00 00 00 ff ff | 00 | 0000 00	Copyright 1983 by Microsoft / 28815 Bytes free / Ok
+      National_CF-3300       00 ff ff ff ff ff ff 00 ff | ff ff ff ff ff ff ff | 00 | 0000 00	23430 Bytes free / Disk BASIC version 1.0 / Ok
+      Philips_NMS_8250       00 00 ff 00 ff 00 ff 00 ff | 00 ff 00 ff 00 ff 00 | 00 | 0000 00	Copyright 1986 by Microsoft / Disk BASIC version 1.0 / Ok
+  CLEAR 600
+      Philips_VG_8020        00 ff ff 00 00 ff ff 00 00 | ff ff 00 00 00 ff ff | 00 | 0000 00	Ok / CLEAR 600 / Ok
+      National_CF-3300       00 ff ff ff ff ff ff 00 ff | ff ff ff ff ff ff ff | 00 | 0000 00	Ok / CLEAR 600 / Ok
+      Philips_NMS_8250       00 00 ff 00 ff 00 ff 00 ff | 00 ff 00 ff 00 ff 00 | 00 | 0000 00	Ok / CLEAR 600 / Ok
+  OPEN"CAS:T"FOR OUTPUT AS#1
+      Philips_VG_8020        02 ff ff 00 ff ff 00 00 00 | ff ff 00 00 00 ff ff | 00 | 0000 00	Ok / OPEN"CAS:T"FOR OUTPUT AS#1 / Ok
+      National_CF-3300       02 ff ff ff ff ff 00 00 ff | ff ff ff ff ff ff ff | 00 | 0000 00	Ok / OPEN"CAS:T"FOR OUTPUT AS#1 / Ok
+      Philips_NMS_8250       02 00 ff 00 ff 00 00 00 ff | 00 ff 00 ff 00 ff 00 | 00 | 0000 00	Ok / OPEN"CAS:T"FOR OUTPUT AS#1 / Ok
+  PRINT#1,"A"+CHR$(10)+"B"
+      Philips_VG_8020        02 ff ff 00 ff ff 05 00 00 | 41 0a 42 0d 00 ff ff | 00 | 0000 00	Ok / PRINT#1,"A"+CHR$(10)+"B" / Ok
+      National_CF-3300       02 ff ff ff ff ff 05 00 ff | 41 0a 42 0d ff ff ff | 00 | 0000 00	Ok / PRINT#1,"A"+CHR$(10)+"B" / Ok
+      Philips_NMS_8250       02 00 ff 00 ff 00 05 00 ff | 41 0a 42 0d 00 ff 00 | 00 | 0000 00	Ok / PRINT#1,"A"+CHR$(10)+"B" / Ok
+  PRINT#1,"C"+CHR$(10)+"D"
+      Philips_VG_8020        02 ff ff 00 ff ff 0a 00 00 | 41 0a 42 0d 00 ff ff | 00 | 0000 00	Ok / PRINT#1,"C"+CHR$(10)+"D" / Ok
+      National_CF-3300       02 ff ff ff ff ff 0a 00 ff | 41 0a 42 0d ff ff ff | 00 | 0000 00	Ok / PRINT#1,"C"+CHR$(10)+"D" / Ok
+      Philips_NMS_8250       02 00 ff 00 ff 00 0a 00 ff | 41 0a 42 0d 00 ff 00 | 00 | 0000 00	Ok / PRINT#1,"C"+CHR$(10)+"D" / Ok
+  PRINT#1,CHR$(0)+"E"
+      Philips_VG_8020        02 ff ff 00 ff ff 0e 00 00 | 41 0a 42 0d 00 ff ff | 00 | 0000 00	Ok / PRINT#1,CHR$(0)+"E" / Ok
+      National_CF-3300       02 ff ff ff ff ff 0e 00 ff | 41 0a 42 0d ff ff ff | 00 | 0000 00	Ok / PRINT#1,CHR$(0)+"E" / Ok
+      Philips_NMS_8250       02 00 ff 00 ff 00 0e 00 ff | 41 0a 42 0d 00 ff 00 | 00 | 0000 00	Ok / PRINT#1,CHR$(0)+"E" / Ok
+  PRINT#1,"F"+CHR$(13)+"G"
+      Philips_VG_8020        02 ff ff 00 ff ff 13 00 00 | 41 0a 42 0d 00 ff ff | 00 | 0000 00	Ok / PRINT#1,"F"+CHR$(13)+"G" / Ok
+      National_CF-3300       02 ff ff ff ff ff 13 00 ff | 41 0a 42 0d ff ff ff | 00 | 0000 00	Ok / PRINT#1,"F"+CHR$(13)+"G" / Ok
+      Philips_NMS_8250       02 00 ff 00 ff 00 13 00 ff | 41 0a 42 0d 00 ff 00 | 00 | 0000 00	Ok / PRINT#1,"F"+CHR$(13)+"G" / Ok
+  PRINT#1,CHR$(10)+"H"
+      Philips_VG_8020        02 ff ff 00 ff ff 17 00 00 | 41 0a 42 0d 00 ff ff | 00 | 0000 00	Ok / PRINT#1,CHR$(10)+"H" / Ok
+      National_CF-3300       02 ff ff ff ff ff 17 00 ff | 41 0a 42 0d ff ff ff | 00 | 0000 00	Ok / PRINT#1,CHR$(10)+"H" / Ok
+      Philips_NMS_8250       02 00 ff 00 ff 00 17 00 ff | 41 0a 42 0d 00 ff 00 | 00 | 0000 00	Ok / PRINT#1,CHR$(10)+"H" / Ok
+  PRINT#1,CHR$(0)+"I"
+      Philips_VG_8020        02 ff ff 00 ff ff 1b 00 00 | 41 0a 42 0d 00 ff ff | 00 | 0000 00	Ok / PRINT#1,CHR$(0)+"I" / Ok
+      National_CF-3300       02 ff ff ff ff ff 1b 00 ff | 41 0a 42 0d ff ff ff | 00 | 0000 00	Ok / PRINT#1,CHR$(0)+"I" / Ok
+      Philips_NMS_8250       02 00 ff 00 ff 00 1b 00 ff | 41 0a 42 0d 00 ff 00 | 00 | 0000 00	Ok / PRINT#1,CHR$(0)+"I" / Ok
+  CLOSE
+      Philips_VG_8020        00 ff ff 00 ff ff 00 00 00 | 00 00 00 00 00 00 00 | 00 | 0000 00	Ok / CLOSE / Ok
+      National_CF-3300       00 ff ff ff ff ff 00 00 ff | 00 00 00 00 00 00 00 | 00 | 0000 00	Ok / CLOSE / Ok
+      Philips_NMS_8250       00 00 ff 00 ff 00 00 00 ff | 00 00 00 00 00 00 00 | 00 | 0000 00	Ok / CLOSE / Ok
+  !rewind
+      Philips_VG_8020        00 ff ff 00 ff ff 00 00 00 | 00 00 00 00 00 00 00 | 00 | 0000 00	Ok / CLOSE / Ok
+      National_CF-3300       00 ff ff ff ff ff 00 00 ff | 00 00 00 00 00 00 00 | 00 | 0000 00	Ok / CLOSE / Ok
+      Philips_NMS_8250       00 00 ff 00 ff 00 00 00 ff | 00 00 00 00 00 00 00 | 00 | 0000 00	Ok / CLOSE / Ok
+  OPEN"CAS:T"FOR INPUT AS#1
+      Philips_VG_8020        01 ff ff 00 ff ff 00 00 00 | 00 00 00 00 00 00 00 | 00 | 0000 00	OPEN"CAS:T"FOR INPUT AS#1 / Found:T / Ok
+      National_CF-3300       01 ff ff ff ff ff 00 00 ff | 00 00 00 00 00 00 00 | 00 | 0000 00	OPEN"CAS:T"FOR INPUT AS#1 / Found:T / Ok
+      Philips_NMS_8250       01 00 ff 00 ff 00 00 00 ff | 00 00 00 00 00 00 00 | 00 | 0000 00	OPEN"CAS:T"FOR INPUT AS#1 / Found:T / Ok
+  LINE INPUT#1,A$:PRINT LEN(A$)
+      Philips_VG_8020        01 ff ff 00 ff ff 05 00 00 | 41 0a 42 0d 1a 1a 1a | 00 | 0000 00	LINE INPUT#1,A$:PRINT LEN(A$) / 3 / Ok
+      National_CF-3300       01 ff ff ff ff ff 05 00 ff | 41 0a 42 0d 1a 1a 1a | 00 | 0000 00	LINE INPUT#1,A$:PRINT LEN(A$) / 3 / Ok
+      Philips_NMS_8250       01 00 ff 00 ff 00 05 00 ff | 41 0a 42 0d 1a 1a 1a | 00 | 0000 00	LINE INPUT#1,A$:PRINT LEN(A$) / 3 / Ok
+  INPUT#1,A$:PRINT LEN(A$)
+      Philips_VG_8020        01 ff ff 00 ff ff 0a 00 00 | 41 0a 42 0d 1a 1a 1a | 00 | 0000 00	INPUT#1,A$:PRINT LEN(A$) / 2 / Ok
+      National_CF-3300       01 ff ff ff ff ff 0a 00 ff | 41 0a 42 0d 1a 1a 1a | 00 | 0000 00	INPUT#1,A$:PRINT LEN(A$) / 2 / Ok
+      Philips_NMS_8250       01 00 ff 00 ff 00 0a 00 ff | 41 0a 42 0d 1a 1a 1a | 00 | 0000 00	INPUT#1,A$:PRINT LEN(A$) / 2 / Ok
+  PRINT EOF(1);ASC(INPUT$(1,#1))
+      Philips_VG_8020        01 ff ff 00 ff ff 0c 00 00 | 41 0a 42 0d 1a 1a 1a | 00 | 0000 00	PRINT EOF(1);ASC(INPUT$(1,#1)) / 0  69 / Ok
+      National_CF-3300       01 ff ff ff ff ff 0c 00 ff | 41 0a 42 0d 1a 1a 1a | 00 | 0000 00	) / 0  69 / Ok
+      Philips_NMS_8250       01 00 ff 00 ff 00 0c 00 ff | 41 0a 42 0d 1a 1a 1a | 00 | 0000 00	PRINT EOF(1);ASC(INPUT$(1,#1)) / 0  69 / Ok
+  INPUT#1,A$:PRINT A$
+      Philips_VG_8020        01 ff ff 00 ff ff 0e 00 00 | 41 0a 42 0d 1a 1a 1a | 00 | 0000 00	Ok / INPUT#1,A$:PRINT A$ / Ok
+      National_CF-3300       01 ff ff ff ff ff 0e 00 ff | 41 0a 42 0d 1a 1a 1a | 00 | 0000 00	Ok / INPUT#1,A$:PRINT A$ / Ok
+      Philips_NMS_8250       01 00 ff 00 ff 00 0e 00 ff | 41 0a 42 0d 1a 1a 1a | 00 | 0000 00	Ok / INPUT#1,A$:PRINT A$ / Ok
+  LINE INPUT#1,A$:PRINT A$
+      Philips_VG_8020        01 ff ff 00 ff ff 11 00 00 | 41 0a 42 0d 1a 1a 1a | 47 | 0000 00	LINE INPUT#1,A$:PRINT A$ / F / Ok
+      National_CF-3300       01 ff ff ff ff ff 11 00 ff | 41 0a 42 0d 1a 1a 1a | 47 | 0000 00	LINE INPUT#1,A$:PRINT A$ / F / Ok
+      Philips_NMS_8250       01 00 ff 00 ff 00 11 00 ff | 41 0a 42 0d 1a 1a 1a | 47 | 0000 00	LINE INPUT#1,A$:PRINT A$ / F / Ok
+  LINE INPUT#1,A$:PRINT A$
+      Philips_VG_8020        01 ff ff 00 ff ff 13 00 00 | 41 0a 42 0d 1a 1a 1a | 00 | 0000 00	LINE INPUT#1,A$:PRINT A$ / G / Ok
+      National_CF-3300       01 ff ff ff ff ff 13 00 ff | 41 0a 42 0d 1a 1a 1a | 00 | 0000 00	LINE INPUT#1,A$:PRINT A$ / G / Ok
+      Philips_NMS_8250       01 00 ff 00 ff 00 13 00 ff | 41 0a 42 0d 1a 1a 1a | 00 | 0000 00	LINE INPUT#1,A$:PRINT A$ / G / Ok
+  INPUT#1,A$:PRINT LEN(A$)
+      Philips_VG_8020        01 ff ff 00 ff ff 17 00 00 | 41 0a 42 0d 1a 1a 1a | 00 | 0000 00	INPUT#1,A$:PRINT LEN(A$) / 1 / Ok
+      National_CF-3300       01 ff ff ff ff ff 17 00 ff | 41 0a 42 0d 1a 1a 1a | 00 | 0000 00	INPUT#1,A$:PRINT LEN(A$) / 1 / Ok
+      Philips_NMS_8250       01 00 ff 00 ff 00 17 00 ff | 41 0a 42 0d 1a 1a 1a | 00 | 0000 00	INPUT#1,A$:PRINT LEN(A$) / 1 / Ok
+  LINE INPUT#1,A$:PRINT LEN(A$)
+      Philips_VG_8020        01 ff ff 00 ff ff 1b 00 00 | 41 0a 42 0d 1a 1a 1a | 00 | 0000 00	LINE INPUT#1,A$:PRINT LEN(A$) / 1 / Ok
+      National_CF-3300       01 ff ff ff ff ff 1b 00 ff | 41 0a 42 0d 1a 1a 1a | 00 | 0000 00	LINE INPUT#1,A$:PRINT LEN(A$) / 1 / Ok
+      Philips_NMS_8250       01 00 ff 00 ff 00 1b 00 ff | 41 0a 42 0d 1a 1a 1a | 00 | 0000 00	LINE INPUT#1,A$:PRINT LEN(A$) / 1 / Ok
+  PRINT EOF(1)
+      Philips_VG_8020        01 ff ff 00 ff ff 1c 00 00 | 41 0a 42 0d 1a 1a 1a | 1A | 0000 00	PRINT EOF(1) / -1 / Ok
+      National_CF-3300       01 ff ff ff ff ff 1c 00 ff | 41 0a 42 0d 1a 1a 1a | 1A | 0000 00	PRINT EOF(1) / -1 / Ok
+      Philips_NMS_8250       01 00 ff 00 ff 00 1c 00 ff | 41 0a 42 0d 1a 1a 1a | 1A | 0000 00	PRINT EOF(1) / -1 / Ok
+  CLOSE
+      Philips_VG_8020        00 ff ff 00 ff ff 1c 00 00 | 00 00 00 00 00 00 00 | 00 | 0000 00	Ok / CLOSE / Ok
+      National_CF-3300       00 ff ff ff ff ff 1c 00 ff | 00 00 00 00 00 00 00 | 00 | 0000 00	Ok / CLOSE / Ok
+      Philips_NMS_8250       00 00 ff 00 ff 00 1c 00 ff | 00 00 00 00 00 00 00 | 00 | 0000 00	Ok / CLOSE / Ok
+
+=== zero bytes
+  !new
+      Philips_VG_8020        00 ff ff 00 00 ff ff 00 00 | ff ff 00 00 00 ff ff | 00 | 0000 00	Copyright 1983 by Microsoft / 28815 Bytes free / Ok
+      National_CF-3300       00 ff ff ff ff ff ff 00 ff | ff ff ff ff ff ff ff | 00 | 0000 00	23430 Bytes free / Disk BASIC version 1.0 / Ok
+      Philips_NMS_8250       00 00 ff 00 ff 00 ff 00 ff | 00 ff 00 ff 00 ff 00 | 00 | 0000 00	Copyright 1986 by Microsoft / Disk BASIC version 1.0 / Ok
+  CLEAR 600
+      Philips_VG_8020        00 ff ff 00 00 ff ff 00 00 | ff ff 00 00 00 ff ff | 00 | 0000 00	Ok / CLEAR 600 / Ok
+      National_CF-3300       00 ff ff ff ff ff ff 00 ff | ff ff ff ff ff ff ff | 00 | 0000 00	Ok / CLEAR 600 / Ok
+      Philips_NMS_8250       00 00 ff 00 ff 00 ff 00 ff | 00 ff 00 ff 00 ff 00 | 00 | 0000 00	Ok / CLEAR 600 / Ok
+  OPEN"CAS:T"FOR OUTPUT AS#1
+      Philips_VG_8020        02 ff ff 00 ff ff 00 00 00 | ff ff 00 00 00 ff ff | 00 | 0000 00	Ok / OPEN"CAS:T"FOR OUTPUT AS#1 / Ok
+      National_CF-3300       02 ff ff ff ff ff 00 00 ff | ff ff ff ff ff ff ff | 00 | 0000 00	Ok / OPEN"CAS:T"FOR OUTPUT AS#1 / Ok
+      Philips_NMS_8250       02 00 ff 00 ff 00 00 00 ff | 00 ff 00 ff 00 ff 00 | 00 | 0000 00	Ok / OPEN"CAS:T"FOR OUTPUT AS#1 / Ok
+  FOR I=1 TO 2:PRINT#1,CHR$(0)+"I":PRINT#1,"A"+CHR$(0)+"B":PRINT#1,"C"+CHR$(0):NEXT
+      Philips_VG_8020        02 ff ff 00 ff ff 00 00 00 | ff ff 00 00 00 ff ff | 00 | 0000 00	Ok / FOR I=1 TO 2:PRINT#1,CHR$(0)+"I":PRIN / T#1,"A"+CHR$(0)+"B":
+      National_CF-3300       02 ff ff ff ff ff 00 00 ff | ff ff ff ff ff ff ff | 00 | 0000 00	FOR I=1 TO 2:PRINT#1,CHR$(0)+ / "I":PRINT#1,"A"+CHR$(0)+"B":P / R
+      Philips_NMS_8250       02 00 ff 00 ff 00 00 00 ff | 00 ff 00 ff 00 ff 00 | 00 | 0000 00	Ok / FOR I=1 TO 2:PRINT#1,CHR$(0)+"I":PRIN / T#1,"A"+CHR$(0)+"B":
+  PRINT#1,CHR$(34);"Q";CHR$(0);"R";CHR$(34)
+      Philips_VG_8020        02 ff ff 00 ff ff 1a 00 00 | 00 49 0d 0a 00 ff ff | 00 | 0000 00	0):NEXT / Ok / PRINT#1,CHR$(34);"Q";CHR$(0);"R";
+      National_CF-3300       02 ff ff ff ff ff 1a 00 ff | 00 49 0d 0a ff ff ff | 00 | 0000 00	Ok / PRINT#1,CHR$(34);"Q";CHR$(0); / "R";CHR$
+      Philips_NMS_8250       02 00 ff 00 ff 00 1a 00 ff | 00 49 0d 0a 00 ff 00 | 00 | 0000 00	0):NEXT / Ok / PRINT#1,CHR$(34);"Q";CHR$(0);"R";
+  CLOSE
+      Philips_VG_8020        00 ff ff 00 ff ff 00 00 00 | 00 00 00 00 00 00 00 | 00 | 0000 00	Ok / CLOSE / Ok
+      National_CF-3300       00 ff ff ff ff ff 00 00 ff | 00 00 00 00 00 00 00 | 00 | 0000 00	Ok / CLOSE / Ok
+      Philips_NMS_8250       00 00 ff 00 ff 00 00 00 ff | 00 00 00 00 00 00 00 | 00 | 0000 00	Ok / CLOSE / Ok
+  !rewind
+      Philips_VG_8020        00 ff ff 00 ff ff 00 00 00 | 00 00 00 00 00 00 00 | 00 | 0000 00	Ok / CLOSE / Ok
+      National_CF-3300       00 ff ff ff ff ff 00 00 ff | 00 00 00 00 00 00 00 | 00 | 0000 00	Ok / CLOSE / Ok
+      Philips_NMS_8250       00 00 ff 00 ff 00 00 00 ff | 00 00 00 00 00 00 00 | 00 | 0000 00	Ok / CLOSE / Ok
+  OPEN"CAS:T"FOR INPUT AS#1
+      Philips_VG_8020        01 ff ff 00 ff ff 00 00 00 | 00 00 00 00 00 00 00 | 00 | 0000 00	OPEN"CAS:T"FOR INPUT AS#1 / Found:T / Ok
+      National_CF-3300       01 ff ff ff ff ff 00 00 ff | 00 00 00 00 00 00 00 | 00 | 0000 00	OPEN"CAS:T"FOR INPUT AS#1 / Found:T / Ok
+      Philips_NMS_8250       01 00 ff 00 ff 00 00 00 ff | 00 00 00 00 00 00 00 | 00 | 0000 00	OPEN"CAS:T"FOR INPUT AS#1 / Found:T / Ok
+  FOR I=1 TO 3:LINE INPUT#1,A$:PRINT LEN(A$);:NEXT
+      Philips_VG_8020        01 ff ff 00 ff ff 0d 00 00 | 00 49 0d 0a 1a 1a 1a | 00 | 0000 00	N(A$);:NEXT / 1  2  1 / Ok
+      National_CF-3300       01 ff ff ff ff ff 0d 00 ff | 00 49 0d 0a 1a 1a 1a | 00 | 0000 00	PRINT LEN(A$);:NEXT / 1  2  1 / Ok
+      Philips_NMS_8250       01 00 ff 00 ff 00 0d 00 ff | 00 49 0d 0a 1a 1a 1a | 00 | 0000 00	N(A$);:NEXT / 1  2  1 / Ok
+  FOR I=1 TO 4:INPUT#1,A$:PRINT LEN(A$);:NEXT
+      Philips_VG_8020        01 ff ff 00 ff ff 21 00 00 | 00 49 0d 0a 1a 1a 1a | 00 | 0000 00	;:NEXT / 1  2  1  2 / Ok
+      National_CF-3300       01 ff ff ff ff ff 21 00 ff | 00 49 0d 0a 1a 1a 1a | 00 | 0000 00	LEN(A$);:NEXT / 1  2  1  2 / Ok
+      Philips_NMS_8250       01 00 ff 00 ff 00 21 00 ff | 00 49 0d 0a 1a 1a 1a | 00 | 0000 00	;:NEXT / 1  2  1  2 / Ok

@@ -383,13 +383,20 @@ which tokenises each line as if typed. A failed search goes to `dpl_dio`,
 which stops the motor and raises 19. Writes go through
 [basic/save.asm](../../basic/save.asm) and the sub-ROM save tenant; ASCII
 output is collected into 256-byte blocks and each block is sent in one go
-(`cas_flush_block`), because the tape cannot wait between bytes
+(`cas_wbyte`), because the tape cannot wait between bytes
 ([spec-cas-ascii-saveload.md](../../basic/docs/spec-cas-ascii-saveload.md)).
-Since 2026-10-13 that block is the channel's own 256-byte buffer, as on the
-VG-8020: channel 0's for `SAVE`, `LOAD`, `MERGE` and the search, the opened
-channel's for `OPEN "CAS:"` (`cas_bufp_set`, [basic/cload.asm](../../basic/cload.asm)).
-Reading refills that one buffer when it runs dry; the motor stops after
-every block, so the tape waits while a block's lines are crunched.
+That block is the file's own 256-byte buffer, as in MS-BASIC: file 0's for
+`SAVE`, `LOAD`, `MERGE` and the search, the opened file's for `OPEN "CAS:"`.
+Byte 6 of the file's block is the position in it. `OPEN ... FOR INPUT` reads
+only the header; a block is read when a byte is asked for and the position is
+0 (`cas_get`, [basic/cload.asm](../../basic/cload.asm)), and the motor stops
+after it, so the tape waits while the lines are crunched. A byte that was read
+and given back, by `EOF` or by the end of a field, is in `CASPRV` (`&HFCB1`,
+0 = none), so a zero byte given back is lost
+([tapecells_probe.out](../../evidence/tapecells_probe.out)).
+
+`INPUT #` and `LINE INPUT #` take the LF behind a CR; `LINE INPUT #` keeps an
+LF without a CR in the line, and both drop a zero byte.
 
 Two internal addresses of the reference's BASIC ROM are tape entries that
 machine code calls, and zerobas has them at the same addresses: `&H72E9`

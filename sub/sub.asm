@@ -422,8 +422,12 @@ sub_p1_table:
                 jp      readline_tenant         ; 25 (SUBROM_IDX_READLINE) screen editor's line reader (sub/readline.asm); page 1
                                                 ;   because it blocks in CHGET and reads VRAM via RDVRM under EI
                 jp      cursor_tenant           ; 26 (SUBROM_IDX_CURSOR) line editor's block cursor (sub/cursor.asm)
-                jp      casget_tenant           ; 27 (SUBROM_IDX_CASGET) cassette ASCII byte source (sub/casmatch.asm)
-                jp      seqio_tenant            ; 28 (SUBROM_IDX_SEQIO) EOF() on a TAPE channel (sub/bload.asm)
+                ret                             ; 27: retired (was the tape's byte source, now main's cas_get)
+                nop
+                nop
+                ret                             ; 28: retired (was EOF() on a tape, now main's cas_get)
+                nop
+                nop
                 jp      grpprt_tenant           ; 29 (SUBROM_IDX_GRPPRT) one byte of PRINT # to OPEN "GRP:" (sub/grpprt.asm)
                 jp      edctrl_tenant           ; 30 (SUBROM_IDX_EDCTRL) editor's CTRL-B/E/F/N/U (sub/edctrl.asm)
                 jp      frelive_tenant          ; 31 (SUBROM_IDX_FRELIVE) FRE(n)'s live-stack depth (sub/frelive.asm)

@@ -6,8 +6,8 @@
 ;
 ; CLOAD and LOAD themselves and the tape reader live in the sub-ROM
 ; (sub/loadsave.asm, sub/tapeprog.asm). This file keeps what they call back into:
-; do_run / run_prog_top, the cassette ASCII reader (cas_ascii_load, cal_getbyte,
-; cas_in_getbyte), the load commit (load_commit_prog, dpl_walk, disk_prog_load,
+; do_run / run_prog_top, the cassette ASCII reader (cas_ascii_load, cas_file0,
+; cas_in_getbyte, cas_get), the load commit (load_commit_prog, dpl_walk, disk_prog_load,
 ; ascii_load, autoexec_run), and ctl_reloc (tail jump from for_alloc in
 ; str-engine.asm; CLEAR calls it too). cascap-body.inc is included for cas_capture_name.
 ;
@@ -127,10 +127,6 @@ rpt_cold:
 ;   out: CF clear = matched, CAS_HDRID set; CF set = not found or tape error.
 ; Callers are sub-ROM tenants (sub/tapeprog.asm via p1cb, sub/filestmt.asm via p0cb).
 cas_open_match:
-                ; The search reads non-matching files' blocks into the tape buffer, so point it
-                ; at channel #0's first. OPEN for input re-points it once the file is found.
-                xor     a
-                call    cas_bufp_set
                 call    sc_inl1             ; tenant call + absent raise
                 db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_CASMATCH)
                 ld      a,(CM_STATUS)
@@ -139,18 +135,18 @@ cas_open_match:
                 scf
                 ret
 
-; --- cas_bufp_set: point the cassette buffer at channel A's record buffer -----
-; Tape I/O goes through the channel's 256-byte record buffer, as on the VG-8020: SAVE /
-; LOAD "CAS:" through #0's, OPEN "CAS:" AS #n through #n's. The buffer is
-; block + FCH_HDRSZ, so no buffer of our own is needed. Channel blocks only move on
-; MAXFILES / CLEAR, which close every file first.
-;   in: A = channel 0..MAXF. Clobbers A, DE, HL.
-; Evidence: evidence/casbuf_probe.out.
-cas_bufp_set:
-                call    ms_blk              ; HL = the channel's block
-                ld      de,FCH_HDRSZ
+; --- cas_file0: file 0 as a file on tape, for LOAD, MERGE and SAVE. PTRFIL = its block; nothing read or written yet.
+cas_file0:
+                xor     a
+                call    ms_blkptr           ; HL = the block
+                ld      de,FL_DEV
                 add     hl,de
-                ld      (CAS_BUFP),hl
+                ld      (hl),$FF            ; CAS:
+                inc     hl
+                inc     hl                  ; +6, the position
+                xor     a
+                ld      (hl),a
+                ld      (CASPRV),a          ; no byte held
                 ret
 
 ; --- load_commit_prog: commit a freshly loaded program -----------------------
@@ -181,34 +177,18 @@ err_prog_mem    equ     err_mem             ; shares sl_oom's "Out of memory"
 ; Reached through p1cb from the tape reader's header dispatch when the id byte is $EA
 ; instead of $D3. Mirrors disk ascii_load: new_prog, then the shared MERGE reader
 ; (ascii_read_lines, files.asm) tokenises and stores line by line; only the byte source
-; differs (cal_getbyte, a TAPIN wrapper, in ARL_GETBYTE). ,R/RUN is the caller's.
+; differs (cas_in_getbyte, in ARL_GETBYTE). ,R/RUN is the caller's.
 ; Entry: cas_open_match has consumed the 16-byte header and matched the name.
 ;
-; Block-buffered (docs/spec-cas-ascii-saveload.md §4): TAPIN is real-time, so
-; tokenising between two TAPINs desyncs the next byte. cal_getbyte serves from the
-; channel's one 256-byte buffer (CAS_BUFP), as the VG-8020; the byte that drains it
-; refills it with the next block by a tight TAPIN*256 loop. cal_refill stops the motor
-; after each block, so the tape waits while the block is tokenised and the next
-; TAPION relocks on that block's own leader.
-;
-; Requirements on cal_refill:
-;  (1) State lives in RAM, not on the stack, across TAPIN: it clobbers every register.
-;      The fill position is CAL_CNT and the buffer CAS_BUFP.
-;  (2) Every data-block TAPION must be prompt, or it misses the block leader and fails
-;      to relock. Block 1 is primed in cas_ascii_setup right after the header, later
-;      blocks by the drain in cal_getbyte.
-; cal_refill ends with TAPIOF, so the tape waits while a block is tokenised.
-; ascii_read_lines stops at the first Ctrl-Z ($1A), which every producer puts in the
-; last real block (§0.1), so a refill never asks for a block that does not exist.
+; A file on tape comes in blocks of 256 bytes, each with a leader of its own, so a block is read whole into the file's
+; buffer (cas_get) and the motor stops after it: the tape waits while a line is tokenised. ascii_read_lines stops at the
+; Ctrl-Z, which every writer puts in the last block, so no block is asked for that is not there.
 cas_ascii_load:
                 ; The program goes at `Found:`, before the data blocks are read. On the VG-8020 a
                 ; Ctrl-STOP after it is an untrapped `Device I/O error`; before it (the search), a
                 ; trapped `19 in 20`.
                 call    new_prog            ; LOAD replaces the current program
                 call    curlin_direct       ; ... so an error from here on is a direct-mode one
-                call    cas_ascii_setup     ; skip the rest of the header + prime block 1
-                jp      c,dpl_dio           ; header / block-1 unreadable -> 19
-                                            ; `jp`: out of `jr` range
                 call    cas_ascii_drive     ; read+tokenise+store via the tape source
                 jp      c,dpl_direct        ; non-numbered line -> 57
                 ret                         ; caller handles ,R / returns to the REPL; CF is clear here
@@ -235,91 +215,64 @@ nsg_dir:                                    ; a direct line (newstt_line): run, 
                 ds      $67D0 - $, $00
 frestr_ent:     jp      zb_frestr           ; $67D0
 
-; --- cas_ascii_setup: prime data block 1 of an $EA cassette file --------------
-; The header (id + name) is already consumed by cas_open_match. Primes block 1 into
-; the channel's buffer (CAS_BUFP). Shared by cas_ascii_load, merge_cas and oo_dev_cas.
-; Leaves CAL_CNT = 0 and CAL_NEEDFILL = 0 (more blocks may follow; a drain finds out).
-;   out: CF set = data block 1 read failed.
-cas_ascii_setup:
-                ; The body is the casget tenant's op 1 (sub/casmatch.asm). It answers
-                ; A = $FF when block 1 is unreadable; `rra` turns that into CF.
-                ld      l,1
-                call    casget_call
-                rra                         ; $FF -> CF set, 0 -> CF clear
-                ret
-
-; --- cas_ascii_drive: run ascii_read_lines off the tape byte source, stop the motor.
-; Shared by cas_ascii_load and merge_cas. ARL_GETBYTE is left pointing at cal_getbyte;
-; every reader sets it itself first.
+; --- cas_ascii_drive: the ASCII program on tape, its header read, into the program (LOAD, MERGE). A read that fails is
+; Device I/O error (cas_get).
 ;   out: CF from ascii_read_lines (set = a non-blank, non-numbered line).
 cas_ascii_drive:
-                ld      hl,cal_getbyte
+                call    cas_file0
+                ld      hl,cas_in_getbyte
                 ld      (ARL_GETBYTE),hl
-                call    ascii_read_lines    ; tokenise + store; CF set = bad line
-                push    af                  ; preserve the ascii_read_lines result CF
-                call    TAPIOF              ; motor off (file fully read)
+                call    ascii_read_lines    ; (the motor stops after every block)
+                push    af
+                call    out_scr             ; no file is in use any more
                 pop     af
-                ret     c
-                ; The source ran dry before the Ctrl-Z. A tape ASCII file always ends in $1A, so
-                ; cal_getbyte's mark 3 means a read cut by Ctrl-STOP: raise Device I/O error, as the
-                ; VG-8020. Raised here, never from inside the reader.
-                ; Evidence: evidence/casrbrk_diag.out.
-                ld      a,(CAL_NEEDFILL)
-                cp      3                   ; CF <=> not marked
-                ccf                         ; CF <=> marked
-                ret     nc                  ; not marked: a clean read
-                jr      dpl_dio
-
-; --- cal_getbyte: cassette ASCII-load byte source (ARL_GETBYTE target) ------------
-; Serves the byte at CAL_CNT (0..255) of the buffer at CAS_BUFP, with no tape I/O.
-; The byte that drains the buffer (position wraps) refills it with the next block
-; (requirement 2 in cas_ascii_load). That byte is parked in CAL_SAVE across the refill
-; (requirement 1).
-;   out: A = byte, CF clear; or CF set = no more data at all.
-cal_getbyte:
-                ; A put-back byte comes first: read_into_strscr returns the byte after a closing
-                ; quote on a tape field. It rides in cells this reader already owns: CAL_NEEDFILL
-                ; bit 7 = held (its own values are 0..2), CAL_SAVE = the byte (parked only inside a
-                ; drain). A tape open writes CAL_NEEDFILL := 0, dropping a stale one.
-                ld      hl,CAL_NEEDFILL
-                bit     7,(hl)
-                jr      z,cgb_tape
-                res     7,(hl)
-                ld      a,(CAL_SAVE)
-                or      a                   ; CF clear: a byte
-                ret
-cgb_tape:
-                ld      a,(hl)
-                cp      2
-                jp      nc,cal_gb_past      ; terminal EOF, latched by a prior drain (basic/files.asm)
-                ; The serve and, on a draining byte, the swap + read-ahead refill are the casget
-                ; tenant's op 0 (sub/casmatch.asm). A returns as the byte and CF is clear, so no
-                ; conversion. The refill runs back-to-back with the drain, as the timing needs.
-                ld      l,0
-casget_call:
-                call    sc_inl1             ; A = the tenant's answer, CF clear
-                db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_CASGET)
                 ret
 
-; --- cas_in_getbyte: OPEN"CAS:" FOR INPUT byte source (ARL_GETBYTE target) ----
-; Wraps cal_getbyte with the sequential-file EOF rule: a Ctrl-Z ($1A) in the data is
-; end of file (§0.1 / MSX2 TH), so INPUT#/LINE INPUT# stop on it instead of reading it
-; as data. read_into_strscr (via arl_getbyte) then ends the field/line as on a disk EOF.
-;   out: A = byte, CF clear; or CF set = end of file.
+; cas_get -- the next byte of the tape's file whose block is at HL: A, CF clear; CF set = the end, a Ctrl-Z, which
+; stays the next byte. As MS-BASIC keeps it: +6 = the position in the 256-byte buffer behind the header, 0 = the next
+; block has to be read first; CASPRV = a byte that was read and given back, 0 = none (so a zero byte given back is
+; lost). A failing read (Ctrl-STOP) is Device I/O error. cas_in_getbyte: the file PTRFIL names. Clobbers BC, DE, HL.
+; Evidence: evidence/tapecells_probe.out.
 cas_in_getbyte:
-                call    cal_getbyte
-                ; cal_getbyte's CF is the marked past-the-end: the data stopped before the file's
-                ; Ctrl-Z, i.e. a read cut by Ctrl-STOP. The VG-8020 raises 19 in the LINE INPUT #
-                ; line. arl_set_src re-installs this hook at every INPUT #, so raising strands
-                ; nothing.
+                ld      hl,(PTRFIL)
+cas_get:
+                ex      de,hl
+                ld      hl,CASPRV
+                ld      a,(hl)
+                ld      (hl),0
+                or      a
+                jr      nz,cg_got
+                ld      hl,6
+                add     hl,de               ; HL = the position's address
+                ld      a,(hl)
+                push    hl
+                inc     hl
+                inc     hl
+                inc     hl                  ; the buffer
+                or      a
+                call    z,cal_refill
+                pop     hl
                 jr      c,dpl_dio
+                ld      e,(hl)
+                inc     (hl)
+                inc     hl
+                inc     hl
+                inc     hl
+                ld      d,0
+                add     hl,de
+                ld      a,(hl)
+cg_got:
                 cp      $1A
-                jr      z,cig_eof           ; Ctrl-Z -> end of file
-                or      a                   ; CF clear = valid byte (A = the byte)
-                ret
-cig_eof:
                 scf
+                jr      z,cas_hold
+                or      a                   ; CF clear
                 ret
+; cas_hold -- A = the byte to read again. Flags and A kept.
+cas_hold:
+                ld      (CASPRV),a
+                ret
+
+                include "basic/cal-refill-body.inc"  ; cal_refill
 
 ; --- disk_prog_load: LOAD / RUN of a program from disk ------------------------
 ; DISK_FCB holds the drive and the 8.3 name (parse_disk_fcb). File 0 is opened with H.NULO as MS-BASIC opens

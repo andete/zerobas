@@ -4900,6 +4900,8 @@ evidence/tanbig_model.py	b1aa6a99b6ed				n/a
 evidence/tanbig_run.out	06c9da120848	tanbig_probe.py			inferred	cite:docs/TODO-done.md
 evidence/tanbig_signs.out	5d4f0867a454				unknown	
 evidence/tapdiff_break3.out	e3d4a1d9075e				unknown	
+evidence/tapecells_probe.out		evidence/tapecells_probe.py	Philips_VG_8020 National_CF-3300 Philips_NMS_8250		stated	file
+evidence/tapecells_probe.py					n/a	
 evidence/tapecorpus_20261224.out	8e1e05d107a1	probes/tape/tapecorpus_run.py	(zerobas of d27f8d264)		stated	file
 evidence/tapecorpus_bloadstk.out	24205b17f952				unknown	
 evidence/tapecorpus_clmlst.out	7fa701ffbb3b				unknown	

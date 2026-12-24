@@ -13,7 +13,7 @@ column does not move with our ROM, so only our side is run).
   K-CW3  cas_ascii_save's DIRECTF set cut (ERL 15, not 65535) -> psave
   K-CW4  sv_tenant's raise of SV_STAT 19 cut (back to disk_error -> `load
          error`, returned) -> dcsave pcsave pbsave phold (the tenant's verbs)
-  K-CW5  cas_flush_block's `jp c,dpl_dio` cut -> psave pprint (the data flush)
+  K-CW5  cas_wbyte's `jp c,dpl_dio` cut -> psave pprint (the data flush)
 
 🔴 RESTORE ON EVERY EXIT: originals in memory, put back by try/finally AND
 atexit; knife_guard proves the cut reached the installed ROM. A run with rows

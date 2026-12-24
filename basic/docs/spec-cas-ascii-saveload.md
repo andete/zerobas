@@ -5,6 +5,9 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # Spec (signed off): cassette ASCII program SAVE `,A` + ASCII CLOAD/LOAD
 
+This is the design as it was built first. Where the code is now, and where it keeps the position and the buffer:
+[docs/concepts/cassette.md](../../docs/concepts/cassette.md).
+
 **Status: COMPLETE 2026-07-08. M0 (format pinned), M1 (ASCII LOAD), M2 (ASCII SAVE)
 all DONE + gated (`probes/basic/basic_probe_cas_ascii.py` for load; the three
 `M2 oracle:` cells of `probes/basic/basic_probe_tape_save.py` for save — format,

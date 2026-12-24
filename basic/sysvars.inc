@@ -1012,8 +1012,8 @@ OO_DEVTYPE      equ     WSTX + 1   ; OPEN device-channel type being parsed (tran
                                 ; WSTX+1, past fname_expr's terminator at $F65E
 ; ascii_read_lines' byte-source vector: the address of the routine
 ; arl_getbyte (files.asm) jumps into for the next file byte: A=byte/CF clear, or CF set = no more data, the
-; contract fat_io_getbyte has. Defaults to fat_io_getbyte (init_filechan); cload.asm's cas_ascii_load re-points it
-; at cal_getbyte (a TAPIN wrapper) for a cassette ASCII load and restores the default before returning.
+; contract fat_io_getbyte has. Defaults to fat_io_getbyte (init_filechan); cload.asm's cas_ascii_drive points it
+; at cas_in_getbyte for a program on tape.
 ARL_GETBYTE     equ     $F72E   ; ascii_read_lines byte-source vector (2)
 ; --- string HEAP RAM (arrays slice-4a, spec-basic-arrays- -----
 ; The string heap occupies [FRETOP,C) and grows down from the ceiling C. FRETOP is its own literal cell and the
@@ -1274,11 +1274,8 @@ TXTMAX          equ     $E595   ; NOT-A-CELL: the text ceiling (= the workspace 
 ; never written on a diskless machine after boot.
 ; Evidence: probes/basic/basic_probe_wszero.py.
 TXTMAX_NODISK   equ     $F380  ; NOT-A-CELL: the diskless build's text ceiling
-; The cassette buffer is the CHANNEL's own record buffer (block + FCH_HDRSZ), as
-; on the VG-8020: #0's for SAVE / LOAD / MERGE / the file search, #n's for OPEN
-; "CAS:" AS #n. Set by cas_bufp_set (basic/cload.asm) when a tape transfer starts.
-; Evidence: evidence/casbuf_probe.out.
-CAS_BUFP        equ     $F730   ; base of the tape buffer in use (2 B)
+; A tape's file goes through its own block, as on the references: +6 the position in the buffer behind the header (cas_get,
+; cas_wbyte); the search for a file through file 0's. CASPRV holds a byte that was read and given back.
 ; The renderers write a one-page window instead of a full buffer. The sub-side
 ; pchar (sub/detok.asm) discards the first DB_SKIP rendered bytes, stores what
 ; fits, and sets DB_MORE for anything past the window; the resident detok_emit
@@ -1516,36 +1513,7 @@ DISKSLOT_OK     equ     $FB21   ; nonzero = DISKSLOT valid (1 B; the disk ROM's 
 ; BSAVE/BLOAD ",S" VRAM select; dead outside a BSAVE/BLOAD. 1 = ",S" was given: the
 ; data bytes stream to/from VRAM (RDVRM/WRTVRM) instead of RAM, and the $FE header
 ; start/end/exec are VRAM addresses. Cleared at the top of every BSAVE/BLOAD parse.
-; The cassette ASCII load cells below overlay it (never live at the same time).
 VRAM_FLAG       equ     $F664   ; 1 = ",S" VRAM save/load (1) -- published DORES, idle
-; Cassette ASCII load serves from one 256-byte buffer, the channel's (CAS_BUFP), as
-; the VG-8020: cas_ascii_setup primes block 1, and the byte that drains the buffer
-; refills it with the next block (cal_refill, cal-refill-body.inc), the motor off
-; between blocks. (docs/spec-cas-ascii-saveload.md)
-; Read position within the current 256-byte tape block, 0..255. Wrapping 255->0
-; means the buffer is empty -> refill it. Dead outside a cassette
-; ASCII LOAD/CLOAD, so it shares the gap with the BSAVE/BLOAD ",S" flag.
-CAL_CNT         equ     $F737   ; cassette ASCII load: read position in the
-                                ; current 256-byte tape block, 0..255 (1)
-CAL_NEEDFILL    equ     $F738   ; cassette ASCII load: the reader's end state (1 B)
-                                ; 0 = more blocks may follow (a drain refills).
-                                ; 2 = TERMINAL: the drain just done was the last byte on
-                                ; the tape; the byte itself is still returned, the NEXT
-                                ; cal_getbyte call reports CF with no further buffer
-                                ; access; 3+ = asked past it (cas_ascii_drive's mark).
-                                ; Bit 7 = a put-back byte waits in CAL_SAVE (1)
-; cal_getbyte parks the block's last byte here while cal_refill's 256-TAPIN slurp
-; refills the buffer; it cannot ride the stack across TAPIN. Overlays
-; CAS_WCNT (the cassette SAVE block counter, dead during a LOAD).
-CAL_SAVE        equ     $F739   ; cassette ASCII load: parked byte across a refill (1)
-; Cassette ASCII SAVE (save.asm cas_wbyte) block-fill counter, 0..255. Bytes are
-; buffered in the channel's buffer (CAS_BUFP) and a full 256-byte block is flushed (cas_flush_block) in one tight
-; TAPOUT*256 loop, because per-byte TAPOUT interleaved with list_walk's detokenise
-; work would insert non-uniform gaps that desync TAPIN on reload. Wrapping to 0
-; triggers the flush, and the same counter then drives the flush loop. Dead outside
-; a cassette ASCII SAVE, so it shares the gap with VRAM_FLAG and CAL_CNT.
-CAS_WCNT        equ     $F739   ; cassette ASCII save: bytes buffered in the
-                                ; current 256-byte tape data block, 0..255 (1)
 ; SAVE / BSAVE program-image source-walk pointers; dead outside a SAVE/BSAVE. They
 ; drive do_save's source walk and disk_putword's word-emit.
 DSV_PTR         equ     $EFE6   ; DISK-ONLY: SAVE: current source byte pointer (2)
@@ -2064,9 +2032,6 @@ CAS_HDRID       equ     $F877   ; file-type id byte read from the current header
 ; programs only.
 CASVFY      equ     $F878   ; 1 = CLOAD? compare-mode (no store) (1) -- FILNM2+7
 CAS_VMIS        equ     $F879   ; sticky: 1 = a verify mismatch was seen (1) -- FILNM2+8
-; --- Cassette ASCII load 256-byte block buffer (cload.asm cal_getbyte) -------
-; (The cassette ASCII block buffers are gone: tape I/O goes through the channel's own
-; buffer, CAS_BUFP.) (docs/spec-cas-ascii-saveload.md §4)
 ; The control stack is one descending pool; frames are GOSUB_FRAME and FOR_FRAME bytes.
 ; The pool runs DOWN from STKTOP and collides with the variable/array region at STREND, so the
 ; reachable depth responds to CLEAR and to HIMEM. (docs/control-stack.md §1)
@@ -2095,7 +2060,6 @@ FRM_STEP        equ     4       ; (8)
 FRM_LIMIT       equ     12      ; (8; offset 20 is not used)
 FRM_LINE        equ     21      ; CURLIN of the FOR (2)
 FRM_BODY        equ     23      ; the text behind it (2)
-SEQ_EOF         equ     $F707   ; seqio tenant -> main: 1 = the TAPE channel is at its end (1 B)
 FOR_CUR         equ     BUFTX   ; FOR builds its frame here (25)
 CSP             equ     $FC8A   ; the pool's allocation frontier, descending (2)
 ; --- CTL_STACK_MARGIN: what the pool leaves for the MACHINE STACK ------------
@@ -2157,7 +2121,7 @@ GOSUB_FRAME     equ     7       ; [CURLIN:2][resume:2][prevFSP:2][gdelta:1].
                                 ; (docs/reference-stack-frames.md).
 TRAP_FRAME      equ     3       ; [prevTSP:2][idx:1]
 SL_CEIL         equ     $F71A   ; store_line: the ceiling a store stays below (2 B)
-; $F71C..$F73F is the persistent diskless set -- ARL_GETBYTE, CAS_BUFP, RL_AUTO, CAL_*, FCH_MODE, PRMWANT:
+; $F71C..$F73F is the persistent diskless set -- ARL_GETBYTE, RL_AUTO, FCH_MODE, PRMWANT:
 ; the cells a loader's NEXT statements read after a load over $ECF8..$F37F. Rule: only
 ; state zerobas keeps between statements goes here.
 ; COPY "src" TO "dst" keeps the source's drive (disk/equates.inc COPY_SRCDRV, the byte before) and name while the
@@ -2580,7 +2544,7 @@ SUBROM_IDX_DEFTYPE   equ 10     ; deftype_tenant (sub/deftype.asm): DEFINT/DEFSN
                                 ; SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_DEFTYPE.
 SUBROM_IDX_CASMATCH  equ 16     ; casmatch_tenant (sub/casmatch.asm): the cassette name-match/data-skip
                                 ; engine (cas_open_match + cas_skip_data, basic/cload.asm). A pure RAM+BIOS leaf
-                                ; (TAPION/TAPIN + CAS_WANT*/CAS_HDRNAME/CAS_HDRID/CAS_BUFP/CAL_CNT): no register
+                                ; (TAPION/TAPIN + CAS_WANT*/CAS_HDRNAME/CAS_HDRID, file 0's buffer): no register
                                 ; marshalling, only the CM_STATUS byte (CF cannot ride back through
                                 ; subrom_call). Only basic/cload.asm `cas_open_match` computes IX =
                                 ; SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_CASMATCH.
@@ -2618,10 +2582,6 @@ SUBROM_IDX_ERRMSG    equ 22     ; errmsg_tenant (sub/errmsg.asm): the fourteen E
                                 ; SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_ERRMSG.
 SUBROM_IDX_PUNUM     equ 24     ; pu_num_tenant (sub/punum.asm): PRINT USING's numeric renderer. page 1,
                                 ; because it calls flt_fmt in the main low region.
-SUBROM_IDX_SEQIO     equ 28     ; seqio_tenant (sub/bload.asm): EOF() on a TAPE channel, H = its mode,
-                                ; the answer in SEQ_EOF. page 1: it calls cal_refill.
-SUBROM_IDX_CASGET    equ 27     ; casget_tenant (sub/casmatch.asm): the cassette ASCII byte source,
-                                ; L = 0 serve / 1 prime. page 1: it calls TAPION/TAPIN, beside casmatch's cal_refill.
 SUBROM_IDX_CURSOR    equ 26     ; cursor_tenant (sub/cursor.asm): the line editor's block cursor,
                                 ; E=1 show / E=0 remove. page 1: it calls RDVRM/WRTVRM.
 SUBROM_IDX_READLINE  equ 25     ; readline_tenant (sub/readline.asm): the screen editor's line reader;

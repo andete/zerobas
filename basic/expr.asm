@@ -1134,18 +1134,16 @@ ev_ff_varptrch:
                 ex      de,hl               ; DE = the address; FACTYP is already
                 ret                         ; int (ev_ff_ckdone's flt_int_result)
 eof_dev:                                    ; A = the mode, HL = the block, not a disk's
-                ; Only a tape open FOR INPUT has an end; the seqio tenant looks for it.
+                ; Only a tape open FOR INPUT has an end: its next byte is read and given back.
                 dec     a
                 jp      nz,ev_f_ifc
                 call    blk_dev
                 cp      3
                 jp      nz,ev_f_ifc
                 push    ix                  ; IX: the evaluator's token cursor
-                call    sc_inl1
-                db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_SEQIO)
+                call    cas_get
+                call    nc,cas_hold
                 pop     ix
-                ld      a,(SEQ_EOF)
-                rra                         ; CF = at the end (tape); 0 otherwise
                 jr      eof_answer
 ev_ff_cvs:      ld      c,4
                 jr      ev_ff_cv

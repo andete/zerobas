@@ -625,8 +625,8 @@ err_mem         equ     err_mem_arr
 
 ; --- arl_getbyte: ascii_read_lines' byte-source indirection --------------------
 ; Jumps through the ARL_GETBYTE RAM vector to the current byte-source routine
-; (fat_io_getbyte by default; cload.asm's cal_getbyte during a cassette ASCII
-; load). `call arl_getbyte` pushes our caller's return address, then `jp (hl)`
+; (fat_io_getbyte by default; cload.asm's cas_in_getbyte for a file on
+; tape). `call arl_getbyte` pushes our caller's return address, then `jp (hl)`
 ; jumps to the target without touching the stack, so the target's own `ret`
 ; returns straight to ascii_read_lines.
 ;   out: A = byte, CF clear; or CF set = no more data (source-defined "EOF").

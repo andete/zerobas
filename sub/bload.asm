@@ -21,11 +21,6 @@
 ; page 0, which stays mapped throughout a page-1 tenant, and the interrupt's
 ; work (music, traps, keyboard) is the BIOS's own, all in page 0.
 ;
-; The file also hosts a second, unrelated tenant, seqio_tenant
-; (SUBROM_IDX_SEQIO): the EOF() answer for a non-disk channel, which in
-; practice means the cassette (sq_deveof). It takes the channel's mode in H and
-; leaves the answer in the RAM cell SEQ_EOF.
-;
 ; MARSHALLING: BL_PTR in (the staged filename), BL_STAT out (0 = loaded, 1 =
 ; load_error, else an ERR code). subrom_call clobbers every register and forces CF=0 on return, so
 ; neither the cursor nor a carry can ride in registers. The cells are BL_PTR /
@@ -98,62 +93,6 @@ bl_tape_dio:
 ; dev_cas: the device name the body compares against.
 dev_cas:
                 db      "CAS:",0
-
-; --- seqio_tenant: EOF() on a NON-DISK channel (SUBROM_IDX_SEQIO) -----------------
-; main's eof_dev (basic/expr.asm) asks it about a tape open FOR INPUT only.
-;   out: SEQ_EOF = 1 at the end, else 0 (subrom_call returns only A, so the flag
-;        rides in RAM).
-; Evidence: evidence/ipe_probe.py.
-seqio_tenant:
-; Measured on the CF-3300: a tape opened FOR INPUT answers 0 while data remains
-; and -1 once the last line is read. The tape reader keeps (CAS_BUFP)+CAL_CNT
-; on the NEXT byte after every serve and latches CAL_NEEDFILL = 2 when there is
-; none, so the end is that latch, or a Ctrl-Z next (the soft end cas_in_getbyte
-; stops INPUT# on). A peek, nothing consumed.
-; Evidence: evidence/eofcas_run.out.
-                ld      a,(CAL_NEEDFILL)
-                cp      2
-                jr      z,sq_end            ; the tape's last byte was served
-                ld      hl,(CAS_BUFP)       ; the channel's own buffer
-                ld      a,(CAL_CNT)
-                ld      e,a
-                ld      d,0
-                add     hl,de
-                ld      a,(hl)              ; the next byte, not consumed
-                ; Look past one LF: the reference's INPUT# swallows the LF after its CR,
-                ; but our line reader (read_into_strscr) ignores an LF only when it
-                ; reaches it, so after the last line the LF is still next (a bare peek
-                ; read 0 where the CF-3300 reads -1). The byte
-                ; after it may be the next block's first (not read yet), or nothing (CAL_NEEDFILL 2).
-                cp      $0A
-                jr      nz,sq_dev1a
-                inc     hl
-                inc     e
-                jr      nz,sq_devnext       ; still inside this buffer
-                ; The LF is the buffer's last byte and the next block is not read yet:
-                ; consume the LF and read the next block; none means the end.
-                call    cal_refill          ; CAL_CNT 0 after; CF = no further block
-                ld      a,2
-                jr      c,sq_devlast
-                xor     a
-sq_devlast:
-                ld      (CAL_NEEDFILL),a
-                jr      c,sq_end
-                ld      hl,(CAS_BUFP)       ; the new block, offset 0
-sq_devnext:
-                ld      a,(hl)
-sq_dev1a:
-                cp      $1A
-                jr      z,sq_end            ; Ctrl-Z next: the soft end
-                jr      sq_byte
-sq_byte:                                    ; not at the end
-                ld      hl,SEQ_EOF
-                ld      (hl),0
-                ret
-sq_end:                                     ; at the end
-                ld      a,1
-                ld      (SEQ_EOF),a
-                ret
 
 ; The verb body itself, shared with the resident side.
                 include "basic/bload-body.inc"       ; do_bload .. is_disk

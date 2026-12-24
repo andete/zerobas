@@ -15,8 +15,8 @@ pure in-RAM logic and fully testable here — the genuinely new code the slice a
     -25536. Its replacement `inp_num` parses through the sub-ROM (strheap op 10, a
     CALSLT this host sim does not run), so its oracle is the emulator differential:
     evidence/inpnum_probe.py and kwsweep rows `input_flt` / `inputnum`.
-  * (D-CHANSWITCH) a NUMERIC INPUT # item is read in the seqio tenant (sub-ROM,
-    sq_numitem) because its rules need a PEEK -- `" 1  2 "` leaves "2 " for the next
+  * (D-CHANSWITCH) a NUMERIC INPUT # item is read by ni_numitem (basic/vars.asm)
+    because its rules need a PEEK -- `" 1  2 "` leaves "2 " for the next
     read. D-INPNUM's first cut, a numeric mode of read_into_strscr tested here for a
     day, left the trailing " \r\n" and read `1 0 2 0`; its oracle is now the emulator
     rows `inputnum` / `inputnum2` / `chanfor`.

@@ -21,7 +21,7 @@
 ;     CURPTR, TSV_END, EXECPTR). Only SV_OP in and SV_STAT out ride.
 ;   * The `,A` ASCII-listing path (cas_ascii_save). It drives list_walk/pchar,
 ;     the page-0 detokeniser tenant, which a page-1 tenant cannot reach.
-;   * cas_wbyte / cas_flush_block (pch_file's sink), tape_parse_name
+;   * cas_wbyte (pch_file's sink), tape_parse_name
 ;     (oo_dev_cas), cas_write_ea_header (oocas_do_out), cas_ascii_finish
 ;     (fdcc_cas_out), tape_name_emit (cas_write_ea_header's callee): all have
 ;     callers outside save.asm.

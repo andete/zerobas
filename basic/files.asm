@@ -237,7 +237,7 @@ bp_ret:
 arl_getbyte:
                 ld      hl,(ARL_GETBYTE)
                 ; every store to ARL_GETBYTE: the byte sources of ascii_read_lines
-                ; z80flow: targets dsk_agetbyte cal_getbyte linebuf_getbyte fat_io_seqbyte cas_in_getbyte chget_getbyte
+                ; z80flow: targets dsk_agetbyte linebuf_getbyte fat_io_seqbyte cas_in_getbyte chget_getbyte
                 jp      (hl)
 ; dev_cas -- the device name the "CAS:" tests compare against (dev_cmp's 0-terminated
 ; prefix: BLOAD, LOAD, RUN, SAVE, BSAVE, OPEN). Read by absolute address only
@@ -926,7 +926,9 @@ ris_lp:
                 ; (A file's field, tape or disk, is ni_stritem's below; this reader serves the
                 ; console's fields and every LINE INPUT.)
                 cp      $0A                 ; an LF -- ignored in a FIELD, but
-                jp      z,ris_lf            ; see ris_lf for LINE INPUT # from disk
+                jp      z,ris_lf            ; see ris_lf for LINE INPUT # 
+                or      a
+                jr      z,ris_lp            ; a zero byte is no data
 ris_notlf:
                 cp      $0D                 ; CR ends the line / field
                 jp     z,ris_cr
@@ -1005,23 +1007,16 @@ ris_qhit:
 ris_setq:
                 ld      (STRSCR),a
                 jp      ris_lp
-; LINE INPUT # from a DISK channel KEEPS a lone LF in the line, as the CF-3300 does (`A<LF>B` ->
-; 3 characters; `<LF>AB` -> 3; the LF of a CR LF pair is still swallowed by disk.rom's reader). A
-; FIELD drops it on both. Tape ignores it: its byte source has no CR LF pairing, and keeping the
-; LF there would start every line with one.
+; LINE INPUT # keeps a lone LF in the line, from disk and tape alike (`A<LF>B` -> 3 characters; ris_cr takes the LF of a
+; CR LF pair). A FIELD drops it.
 ; Sited after an unconditional jump: the quote arm's `jr z,ris_setq` must not fall into it.
-; Evidence: evidence/inplf_grid2.out.
+; Evidence: evidence/inplf_grid2.out, evidence/tapecells_probe.out.
 ris_lf:
                 ld      c,a                 ; C = $0A
                 ld      a,(FCH_RDMODE)
                 or      a
                 jp      z,ris_lp            ; a field: ignored
-                ld      hl,(ARL_GETBYTE)
-                ld      de,fat_io_seqbyte
-                or      a
-                sbc     hl,de
-                jp      nz,ris_lp           ; not the disk reader: ignored
-                jr      ris_keep            ; C = $0A, kept
+                jr      ris_keep            ; C = $0A, kept (the console's line holds none)
 
 ; --- le_call / le_call_op: the lineedit tenant's call sequence ----
 ; Sequence: ld ix,SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_LINEEDIT / call subrom_call /
@@ -1070,11 +1065,13 @@ ms_bsave_ret:
                 ld      a,56
                 jp      raise_error
 
-; ris_cr -- a CR from a disk file takes the LF after it, as MS-BASIC's reader does: the next byte is looked at
-; (din_call's H.INDS, then H.BAKU gives it back) and taken only when it is an LF.
+; ris_cr -- a CR from a file takes the LF after it, as MS-BASIC's reader does: the next byte is looked at and taken
+; only when it is an LF.
 ris_cr:
-                call    ni_isdisk           ; Z = the disk reader
-                jr      nz,ris_crd
+                ld      hl,(PTRFIL)
+                ld      a,h
+                or      l
+                jr      z,ris_crd           ; the console
                 call    ni_peek             ; A = the next byte, not taken; CF = the end
                 jr      c,ris_crd
                 cp      $0A

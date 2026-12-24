@@ -254,13 +254,17 @@ fo_dev_cas:
                 ld      a,(FCH_MODE)
                 dec     a
                 jr      nz,focas_do_out
-                ; FOR INPUT: find the (named) file, require $EA, prime block 1
+                ; FOR INPUT: find the (named) file, require $EA. No block is read yet
                 call    fs_casopen          ; Z iff a cassette data ($EA) file
                 jr      nz,focas_ioerr
-                ld      ix,p0_cas_ascii_setup ; prime data block 1
-                jr      focas_buf
+                xor     a
+                ld      (CASPRV),a          ; no byte held
+                ld      ix,TAPIOF           ; the tape waits for the first read
+                call    p0cb
+                or      a
+                jr      focas_opened
 focas_do_out:
-                ; FOR OUTPUT: the $EA header block now, through channel #n's buffer.
+                ; FOR OUTPUT: the $EA header block now.
                 ; TSV_NAME is CAS_WANT, so this copies onto itself; it leaves BC = 0.
                 ld      hl,CAS_WANT
                 ld      de,TSV_NAME
@@ -268,17 +272,8 @@ focas_do_out:
                 ldir
                 ld      ix,p0_cas_write_ea_header ; TAPOON + $EA*10 + TSV_NAME + TAPOOF
                                             ; (Ctrl-STOP -> 19)
-focas_buf:                                  ; IX = the arm's tape step
-                pop     hl                  ; channel #n's own buffer
-                pop     de
-                push    de
-                push    hl
-                ld      a,e
-                push    ix
-                ld      ix,p0_cas_bufp_set
-                call    p0cb
-                pop     ix
-                call    p0cb                ; the step; CF = tape error / Ctrl-STOP
+                call    p0cb                ; CF = tape error / Ctrl-STOP
+focas_opened:
                 jp      c,fs_dio            ; 19, raised
                 pop     hl                  ; the cursor
                 pop     de                  ; the channel
@@ -507,18 +502,11 @@ fm_cas:
                 push    hl
                 call    fs_casopen          ; MERGE requires an ASCII ($EA) file
                 jr      nz,fmc_ioerr
-                ld      ix,p0_cas_ascii_setup
-                call    p0cb                ; prime data block 1
-                jr      c,fmc_found_dio
+                ld      hl,$FFFF            ; after `Found:` it is a direct-mode statement: a read that fails
+                ld      (CURLIN),hl         ; is 19, trapped, with ERL 65535 (the VG-8020)
                 ld      ix,p0_cas_ascii_drive
                 call    p0cb                ; read + tokenise + store; CF = bad line
                 jr      fm_fin
 fmc_ioerr:
                 pop     hl
                 jp      fs_disk_error
-fmc_found_dio:
-                ; the first data block failed after `Found:`: the VG-8020 raises 19,
-                ; trapped, with ERL 65535
-                ld      hl,$FFFF
-                ld      (CURLIN),hl
-                jp      fs_dio

@@ -5,7 +5,7 @@
 ;
 ; The statement parsing for the three verbs is in sub/loadsave.asm and the disk
 ; writes are done by disk.rom. What stays here is what other verbs and the tenant
-; share: cas_write_ea_header, cas_ascii_finish, cas_wbyte and cas_flush_block (the
+; share: cas_write_ea_header, cas_ascii_finish and cas_wbyte (the
 ; ASCII tape writer, also used by OPEN "CAS:" and PRINT #), sv_tenant (the call
 ; into the sub-ROM save tenant, which carries the tape writers), and the
 ; oo_fail_bfn / err_badfnum_raise error exits. basic/sv-tne.inc is included for
@@ -87,14 +87,13 @@
 ; cas_ascii_save, do_csave and the tape name parsing. What stays here is what
 ; other verbs and the tenant share: the tape writers below (cas_write_ea_header
 ; also for OPEN "CAS:", cas_ascii_finish for its CLOSE, cas_wbyte as pchar's tape
-; sink, cas_flush_block), tape_name_emit, and sv_tenant (its sub-ROM call carries
+; sink), tape_name_emit, and sv_tenant (its sub-ROM call carries
 ; an INLINE byte, which a p0cb'd caller cannot hand over).
 
 
 ; cas_write_ea_header -- write the $EA cassette header block for the file named in
 ; TSV_NAME: TAPOON(long leader) + 10x $EA (ASCII id) + 6-char name (tape_name_emit)
-; + TAPOOF, then reset the data-block fill counter CAS_WCNT to 0. Shared by
-; cas_ascii_save (SAVE"CAS:") and oo_dev_cas (OPEN"CAS:" FOR OUTPUT). The loops are
+; + TAPOOF. Shared by cas_ascii_save (SAVE"CAS:") and oo_dev_cas (OPEN"CAS:" FOR OUTPUT). The loops are
 ; tight so the inter-byte gaps are uniform.
 ;   out: CF set = a TAPOON/TAPOUT error (caller aborts).
 ; Evidence: evidence/errkeep2_probe.py.
@@ -114,8 +113,7 @@ caw_id:
                 call    tape_name_emit
                 ret     c
                 call    TAPOOF              ; end of header block
-                xor     a
-                ld      (CAS_WCNT),a        ; first byte opens block 1
+                or      a
                 ret
 
 ; cas_ascii_finish -- end a cassette ASCII data stream: append the Ctrl-Z ($1A) EOF,
@@ -123,61 +121,49 @@ caw_id:
 ; when the 256th byte lands). Shared by cas_ascii_save and the OPEN"CAS:" OUTPUT
 ; CLOSE (fch_do_close_ch). Clobbers all (via cas_wbyte).
 cas_ascii_finish:
-                ld      a,$1A               ; Ctrl-Z soft-EOF
+                ld      a,$1A               ; Ctrl-Z, up to the block's end
                 call    cas_wbyte
-caf_pad:
-                ld      a,(CAS_WCNT)
-                or      a
-                ret     z                   ; count wrapped to 0 -> block flushed
-                ld      a,$1A
-                call    cas_wbyte
-                jr      caf_pad
+                jr      nz,cas_ascii_finish
+                ret
 
-; cas_wbyte -- buffer one program byte into the channel buffer for the current
-; 256-byte tape data block. It does not TAPOUT per byte: cassette signalling is
-; real-time, so emitting each byte as list_walk produces it would interleave
-; TAPOUT with the detokenise work and stamp non-uniform inter-byte gaps into the
-; tape, and TAPIN then loses sync on reload. Bytes accumulate in RAM and the 256th
-; triggers cas_flush_block, which emits the whole block in one tight TAPOUT loop.
-; Called from pchar for a file on CAS:, which has already saved every register; all
-; state is the RAM cell CAS_WCNT.
-;   in: A = byte to buffer.
+; cas_wbyte -- A into the tape's file PTRFIL names: into its 256-byte buffer behind the header, +6 the number of bytes
+; there. Nothing goes to the tape until the buffer is full, then all of it in one go: cassette signalling is real time,
+; and TAPIN loses its place when the gaps between the bytes differ. A break is Device I/O error. Out: Z = the block was
+; written. Clobbers all.
+; Evidence: evidence/tapecells_probe.out.
 cas_wbyte:
-                ld      c,a                 ; C = byte (survives the counter load)
-                ld      a,(CAS_WCNT)
-                ld      e,a
-                ld      d,0
-                ld      hl,(CAS_BUFP)       ; channel buffer
-                add     hl,de               ; HL = buffer + CAS_WCNT
-                ld      (hl),c              ; buffer the byte; no tape I/O
-                inc     a
-                ld      (CAS_WCNT),a        ; 255 -> 0 wraps (8-bit)
-                ret     nz                  ; block not yet full
-                ; wrapped 255->0: block full; fall into cas_flush_block
-
-; cas_flush_block -- write the full 256-byte block to tape: TAPOON(short leader) +
-; a tight TAPOUT*256 loop + TAPOOF. The loop position lives in CAS_WCNT (TAPOUT
-; clobbers every register); it is 0 on entry and the loop leaves it 0 for the next
-; block's fill. The body is a few fixed instructions, so the gaps between TAPOUTs
-; are uniform, which the reader's TAPIN needs. A TAPOON carry is ignored.
-cas_flush_block:
-                xor     a                   ; short leader -> mid-file data block
+                ld      c,a
+                ld      hl,(PTRFIL)
+                ld      de,6
+                add     hl,de
+                ld      e,(hl)
+                inc     (hl)                ; Z = full; nothing below touches it
+                inc     hl
+                inc     hl
+                inc     hl                  ; the buffer
+                push    hl
+                add     hl,de
+                ld      (hl),c
+                pop     hl
+                ret     nz
+                push    hl
+                xor     a                   ; a short leader
                 call    TAPOON
-                xor     a
-                ld      (CAS_WCNT),a        ; flush from position 0
+                pop     hl
+                ld      b,0                 ; 256
 cas_fb_lp:
-                ld      a,(CAS_WCNT)
-                ld      e,a
-                ld      d,0
-                ld      hl,(CAS_BUFP)       ; channel buffer; the same
-                add     hl,de               ;  instructions every byte, so the gaps
-                ld      a,(hl)              ;  between TAPOUTs stay uniform
-                call    TAPOUT              ; emit the byte
-                jp      c,dpl_dio           ; Ctrl-STOP: raise 19
-                ld      hl,CAS_WCNT
-                inc     (hl)
-                jr      nz,cas_fb_lp
-                jp      TAPOOF              ; block complete; CAS_WCNT = 0 for next fill
+                push    bc
+                push    hl
+                ld      a,(hl)
+                call    TAPOUT
+                pop     hl
+                pop     bc
+                jp      c,dpl_dio           ; Ctrl-STOP
+                inc     hl
+                djnz    cas_fb_lp
+                call    TAPOOF
+                xor     a                   ; Z
+                ret
 
 ; ===========================================================================
 ; (csav_speed, do_csave, tape_parse_name, bsave_opt4, bsave_opt4_cas and

@@ -21,5 +21,8 @@
       ✅ DONE 2026-12-24: the file state (FCH_MODES, FCH_ACTIVE, PRDEST, PRDEV, 19 bytes). The file's block holds its mode and device, PTRFIL names
       the block in use, PRTFLG is the printer (evidence/filecells_probe.out, filecells-acceptance). Repaired with it: PRINT#1,INPUT$(1,#2) (was
       error 61), and a TAB to the printer goes out as spaces.
-      ORDER, each with a measurement of the reference's cell first: (3) the tape's cells, CAS_BUFP and CAL_* CAS_WCNT; (4) CSP GSP FSP TSP TRAPSVC: the reference finds its
+      ✅ DONE 2026-12-24: the tape's state (CAS_BUFP, CAL_CNT, CAL_NEEDFILL, CAL_SAVE, CAS_WCNT, SEQ_EOF, 7 bytes). The position is byte 6 of the
+      file's block and the byte given back is in the published CASPRV; OPEN reads the header only, a block is read when it is asked for
+      (evidence/tapecells_probe.out, tapecells-acceptance). Repaired with it: LINE INPUT# from tape keeps a lone LF; zero bytes are dropped.
+      ORDER, each with a measurement of the reference's cell first: (4) CSP GSP FSP TSP TRAPSVC: the reference finds its
       frames on the stack; SUBSLOT_OK becomes a build constant; (5) LHS_FACTYP, which shares $F7F5 with VAL's token byte.

@@ -620,7 +620,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F6EA-$F6EA` | 1 |   |   |   |   |   |   | B:S | B:S | ARY_OP/TKNAME |
 | `$F6EB-$F731` | 71 |   |   |   |   |   |   |   |   | TKRADIX, TKRTOK, ARY_TYPE/CLPTR, ARY_NIDX, CLINK, GFX_OP/LST_LO/RN_TGT/SL_DELLO/SL_NUM,... |
 | `$F732-$F732` | 1 |   |   |   |   |   |   | B:M | B:M | RL_AUTO |
-| `$F733-$F73A` | 8 |   |   |   |   |   |   |   |   | GFX_DFN, CAL_CNT, CAL_NEEDFILL, CAL_SAVE/CAS_WCNT |
+| `$F733-$F73A` | 8 |   |   |   |   |   |   |   |   | GFX_DFN |
 | `$F73B-$F73B` | 1 |   |   |   |   |   |   | B:S | B:S | FCH_MODE |
 | `$F73C-$F73C` | 1 |   |   |   |   |   |   |   |   |  |
 | `$F73D-$F73D` | 1 |   |   |   |   |   |   | B:M | B:M | PRMWANT |

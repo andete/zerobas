@@ -6,8 +6,8 @@
 
 Companion to basic_probe_cas_ascii.py (LOAD) and the M2 cells of
 basic_probe_tape_save.py (SAVE). These verbs reuse the M1/M2 cassette-ASCII byte
-machinery — do_tape_prog's 3-way header dispatch, cas_ascii_setup/cas_ascii_drive,
-cal_getbyte/cal_refill, cas_wbyte/cas_flush_block — so the tests prove the *wiring*.
+machinery — do_tape_prog's 3-way header dispatch, cas_ascii_drive,
+cas_get/cal_refill, cas_wbyte — so the tests prove the *wiring*.
 
   RUN"CAS:"  — load a cassette program (tokenised $D3 OR ASCII $EA) then run it.
     Witnessed like the LOAD"CAS:",R option test (basic_probe_cas_options.py): the
