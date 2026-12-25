@@ -2521,8 +2521,8 @@ evidence/chanswitch_kwtime.out	59a5a1d22dc6	tools/install-repack-machine.py	--me
 evidence/chanswitch_walls.out	59a5a1d22dc6	tools/check_reloc.py	build/basic-reloc.rom build/basic-reloc.sym		stated	file
 evidence/chdir_knives.py	2cb9aba061ee				n/a	
 evidence/chdir_run.out	2cb9aba061ee	probes/basic/basic_probe_casprdir.py			inferred	cite:basic/print.asm
-evidence/chsnskey_probe.out		evidence/chsnskey_probe.py			stated	file
-evidence/chsnskey_probe.py					n/a	
+evidence/chsnskey_probe.out	a7f431bd5892	evidence/chsnskey_probe.py			stated	file
+evidence/chsnskey_probe.py	a7f431bd5892				n/a	
 evidence/chuckie_bisect.py	72ca6fe450d3				n/a	
 evidence/circdom_char.py	8c719bd7b9c5				n/a	
 evidence/circdom_char2.py	8c719bd7b9c5				n/a	
@@ -3050,8 +3050,8 @@ evidence/engrow0_run.out	639e3778cbb0				unknown
 evidence/eofcas_run.out	e4e46bbfa930				unknown	
 evidence/eofmode_run.out	e4e46bbfa930				unknown	
 evidence/eofprobe_caseb_ref.out	17576a9e0fb2				unknown	
-evidence/errbeep_probe.out		evidence/errbeep_probe.py			stated	file
-evidence/errbeep_probe.py					n/a	
+evidence/errbeep_probe.out	a7f431bd5892	evidence/errbeep_probe.py			stated	file
+evidence/errbeep_probe.py	a7f431bd5892				n/a	
 evidence/errkeep2_probe.py	5da5c0ae03cd				n/a	
 evidence/errkeep2_run3.out	5da5c0ae03cd	evidence/wptrace_probe.py			inferred	cite:disk/driver.asm
 evidence/errkeep3_probe.py	8074f22b2067				n/a	
@@ -3596,7 +3596,7 @@ evidence/keydef_probe.out	4c8cbe115e5d	evidence/keydef_probe.py			inferred	name
 evidence/keydef_probe.py	4c8cbe115e5d				n/a	
 evidence/keyidle_probe.out	65082ae110cf				unknown	
 evidence/keyline_probe.py	7407346830cd				n/a	
-evidence/keylist_probe.out		evidence/keylist_probe.py			stated	file
+evidence/keylist_probe.out	a7f431bd5892	evidence/keylist_probe.py			stated	file
 evidence/keylist_probe.py	dbee1273a65e				n/a	
 evidence/keylist_recheck.out	dffc389154f1				unknown	
 evidence/keyrep_after.out	2b3d419f66a0				unknown	
@@ -3606,8 +3606,8 @@ evidence/keyrepaint_measure.bas	84084f595fb3				n/a
 evidence/keyshift_probe.py	b2b5ad38cfd1				n/a	
 evidence/keyshift_run.out	b2b5ad38cfd1				unknown	
 evidence/keyshift_wait.out	a173e3ec2060				unknown	
-evidence/keystmt2_probe.out		evidence/keystmt2_probe.py			stated	file
-evidence/keystmt2_probe.py					n/a	
+evidence/keystmt2_probe.out	a7f431bd5892	evidence/keystmt2_probe.py			stated	file
+evidence/keystmt2_probe.py	a7f431bd5892				n/a	
 evidence/keystr_probe.py	789fd5ba98cd				n/a	
 evidence/keystr_recheck.out	dffc389154f1				unknown	
 evidence/keytrapref_vg2.out	368fc19db617				unknown	
@@ -4734,8 +4734,8 @@ evidence/snapdiff.py	4285884cd829				n/a
 evidence/sncap/emutotal.py	11a1722fb256				n/a	
 evidence/sncap/rowdiff.py	11a1722fb256				n/a	
 evidence/sndvar_probe.py	601a44c9fdc4				n/a	
-evidence/soundreset_probe.out		evidence/soundreset_probe.py			stated	file
-evidence/soundreset_probe.py					n/a	
+evidence/soundreset_probe.out	a7f431bd5892	evidence/soundreset_probe.py			stated	file
+evidence/soundreset_probe.py	a7f431bd5892				n/a	
 evidence/space_pack.py	31afa24e248f				n/a	
 evidence/space_place.py	98af2b723474				n/a	
 evidence/space_profile.py	ac788b8eceb5				n/a	
