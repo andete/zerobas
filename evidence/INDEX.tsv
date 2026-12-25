@@ -4258,16 +4258,16 @@ evidence/paintforms_probe.py	a22c1af2617a				n/a
 evidence/painthang_probe.py	a22c1af2617a				n/a	
 evidence/paintmc_knives.py	8e7562923ca2				n/a	
 evidence/paintmc_probe.py	8e7562923ca2				n/a	
-evidence/paintmem_probe.out		evidence/paintmem_probe.py			stated	file
-evidence/paintmem_probe.py					n/a	
+evidence/paintmem_probe.out	027f5f9361ec	evidence/paintmem_probe.py			stated	file
+evidence/paintmem_probe.py	027f5f9361ec				n/a	
 evidence/paintmiss_after.out	4db8010501e4				unknown	
 evidence/paintmiss_gates.out	4db8010501e4				unknown	
 evidence/paintmiss_knives.out	4db8010501e4	evidence/paintmiss_knives.py			inferred	name
 evidence/paintmiss_knives.py	4db8010501e4				n/a	
 evidence/paintmiss_predictions.md	4db8010501e4				n/a	
 evidence/paintmiss_todo_patch.py	4db8010501e4				n/a	
-evidence/paintorder_probe.out		evidence/paintorder_probe.py			stated	file
-evidence/paintorder_probe.py					n/a	
+evidence/paintorder_probe.out	027f5f9361ec	evidence/paintorder_probe.py			stated	file
+evidence/paintorder_probe.py	027f5f9361ec				n/a	
 evidence/paintprof_probe.py	8af1762d7000				n/a	
 evidence/paints2seed_knives.py	333b6ecff092				n/a	
 evidence/paintscan_ramclaim.py	988fdf8481f9				n/a	
