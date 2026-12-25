@@ -62,11 +62,6 @@ OVF_IDX_PING         equ     0
 ; (OVF_IDX_PU_TOFIELD: defined in basic/sysvars.inc)
 
 ; --- Page-1 tenant index kept in sync with basic/sysvars.inc (spec sync note) --
-; index 11 = scan_stmt_end (overflow/errtrap.asm), RESUME NEXT's statement-advance helper: a
-; pure-leaf tenant (docs/overflow-tenant-playbook.md §3A) that walks only tokenised program
-; RAM text and calls nothing in main. Args/result go through RAM (SSE_IN/SSE_OUT/SSE_EOL,
-; basic/sysvars.inc).
-; (OVF_IDX_SCANSTMT: defined in basic/sysvars.inc)
 ; index 15 = lineedit_tenant (overflow/lineedit.asm); the full comment is in
 ; basic/sysvars.inc.
 ; (OVF_IDX_LINEEDIT: defined in basic/sysvars.inc)

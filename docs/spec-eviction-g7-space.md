@@ -40,7 +40,8 @@ tenant-side re-split closed the last 23 B.
 ## 3. Carve 1 — the READ/DATA value engine (+234 B)
 
 `read_one_value` + `data_seek` + `data_parse_int` → **page-0 tenant
-`OVF_IDX_READVAL` = 10** ([overflow/readdata.asm](../overflow/readdata.asm)).
+`OVF_IDX_READVAL` = 10** (`overflow/readdata.asm`; `READ` finds its items in the main ROM again, `data_item` in
+[basic/program.asm](../basic/program.asm)).
 
 - **Why it qualifies:** it walks tokenised program RAM (`DATAPTR`/`DATALINE`/
   `RESTORE_LINE`/`DATASTATE`) and parses ASCII. No `eval`, no float pack, no
@@ -50,9 +51,9 @@ tenant-side re-split closed the last 23 B.
 - **Marshalling:** `read_one_value`'s `(CF, DE)` contract cannot ride back
   through `ovf_call`, so the tenant lands it in `RDV_ST`/`RDV_VAL` and a 17 B
   resident stub rebuilds it.
-- **Lean cart:** the body is `basic/readdata-body.inc` (now in `overflow/readdata.asm`),
+- **Lean cart:** the body is `basic/readdata-body.inc` (gone),
   included inline for `ROM_BASE >= $4000` — byte-identical, the casmatch pattern.
-- **`tok_skip` is now shared:** [basic/tokskip-body.inc](../basic/tokskip-body.inc),
+- **`tok_skip` is now shared:** `basic/tokskip-body.inc` (now `tok_skip` in [basic/interp.asm](../basic/interp.asm)),
   included by the resident and by page 0's copy, so a token stride can never be
   right in one page and stale in the other (a float literal's `$00` mantissa byte
   read as a terminator is exactly the bug a DATA scanner would hide).

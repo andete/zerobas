@@ -53,25 +53,12 @@ ex_for:
                 inc     hl                  ; past the FOR token
                 call    req_letter
                 call    var_name_key        ; BC = the name, (VARTYPE) = its type
-                ld      a,(VARTYPE)
+                call    ptg_scalar          ; DE = the variable's value, A = its type
                 cp      DEFTBL_STR
                 jp      z,type_mismatch_error
                 ld      (FOR_CUR+FRM_KIND),a
-                push    hl
-                call    var_alloc_or_find   ; HL = the variable's entry
-                inc     hl
-                inc     hl
-                inc     hl
-                ld      (FOR_CUR+FRM_VALUE),hl
-                pop     hl
-                call    skip_eq
-                jp      nz,stmt_error
-                call    inc_eval
-                push    hl
-                ld      hl,(FOR_CUR+FRM_VALUE)
-                ld      a,(FOR_CUR+FRM_KIND)
-                call    var_store_val       ; the start
-                pop     hl
+                ld      (FOR_CUR+FRM_VALUE),de
+                call    let_val             ; the start, as LET stores it: the references go through LET here too
                 call    skip_spaces
                 cp      TO_TOKEN
                 jp      nz,stmt_error

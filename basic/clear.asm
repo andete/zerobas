@@ -24,7 +24,7 @@
 ; variables (see sysvars.inc / PROVENANCE.md). No disassembly.
 ;
 ; Entry: ex_clear, HL -> the CLEAR token. On success continues the statement
-; loop (`jp exec_stmt`), so `CLEAR …:SCREEN n:BLOAD …` chains on one line.
+; loop (exec_stmt), so `CLEAR …:SCREEN n:BLOAD …` chains on one line.
 
 ; The arguments are evaluated first (they may still read variables), then
 ; everything (VARTAB / DEFtbl / strings) is wiped, as NEW does.
@@ -127,7 +127,8 @@ clr_wipe:                                   ; HL = the text behind the statement
                                             ; (a program may already exist)
                 call    fch_zero            ; the blocks may stand somewhere new: every mode 0, closed
                                             ; Evidence: evidence/clearmode_ref.out.
-                jp      pop_exec
+                pop     hl
+                jp      exec_stmt           ; the word a handler's `ret` uses went with the old stack
 
 clr_files:                                  ; close every file, HL kept
                 push    hl

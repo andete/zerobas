@@ -661,9 +661,7 @@ rlb_more:
                 jr      rlb_lp
 
 ; --- le_tok_skip: advance HL past one token, including its operand bytes ------
-; Sub-local duplicate of basic/interp.asm le_tok_skip (a pure leaf), with the
-; ,word/,byte prefix tests folded into one range test. It includes the SNG/DBL
-; float-literal cases.
+; The page-1 copy of basic/interp.asm tok_skip, a pure leaf.
 le_tok_skip:
                 ld      a,(hl)
                 inc     hl
@@ -671,7 +669,7 @@ le_tok_skip:
                 ; so one range test replaces five compares; no token tested
                 ; below sits under $0B, so a byte there is a plain byte. (The
                 ; flags on return are unspecified: every caller -- skip_to_eol,
-                ; lrn_scan, errtrap's sse_lp -- re-reads (HL).)
+                ; lrn_scan -- re-reads (HL).)
     IF OCT_TOKEN != $0B || HEX_TOKEN != $0C || LINEADDR_TOKEN != $0D || LINENO_TOKEN != $0E || INT1_TOKEN != $0F
                 db      LE_TOK_SKIP_NEEDS_0B_TO_0F_CONTIGUOUS
     ENDIF

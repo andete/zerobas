@@ -57,7 +57,8 @@ ex_preset:
                 call    $0111               ; MAPXYC
                 call    $0120               ; SETC
 ps_off:
-                jp      pop_exec
+                pop     hl
+                ret
 
     IF DEFINED MSX2_BASIC
 ; --- gfx_bitmap: in SCREEN 5 and up the statement is C-BIOS's sub-ROM's, at IX --------
@@ -304,7 +305,8 @@ spr_set:
                 jp      nz,gfx_syntax       ; bare SPRITE -> ERR 2
 spr_on:
 spr_off:
-                jp      ex_sep              ; accepted no-op (trap not built)
+                inc     hl
+                ret              ; accepted no-op (trap not built)
     ENDIF
 
 ; --- SPRITE$(n) = <string$> ------------------------------------------------
@@ -352,7 +354,8 @@ spa_copy:
                 ld      l,a
                 call    LDIRVM
 spa_done:
-                jp      pop_exec            ; pop hl + exec_stmt
+                pop     hl
+                ret
 
 ; --- ev_f_sprite: SPRITE$(n) as a string FACTOR -----------------------------
 ; Reached from ev_f_nonlet_far (basic/files.asm) with HL ON the SPRITE token. The
@@ -454,7 +457,7 @@ psp_put:
                 ex      (sp),hl
 psp_done:
                 pop     af
-                jp      exec_stmt           ; anything left on the line is a Syntax error there
+                ret                         ; anything left on the line is a Syntax error there
 
 ; The colour's byte at HL: the bits in C stay, those in B are set. Then the text's cursor comes from below the return address
 ; and the place goes there. Out: Z iff a comma follows, HL on it.
@@ -592,7 +595,7 @@ ex_vdp_assign:
                 ld      c,b
                 ld      b,a
                 call    WRTVDP
-                jp      exec_stmt           ; `VDP(7)=17,2` writes, then is a Syntax error
+                ret                         ; `VDP(7)=17,2` writes, then is a Syntax error
 
 ; BASE(n)=address, five a mode: names, colours, patterns, sprite attributes, sprite patterns. The address has to be one the table can
 ; be at. When the mode is on the screen, the VDP gets it at once.
@@ -632,7 +635,8 @@ bsa_mode:
                 ld      a,(SCRMOD)
                 cp      b
                 call    z,g8_set_mode
-                jp      pop_exec
+                pop     hl
+                ret
 ; SCREEN 1's table brings SCREEN 2's registers, and SCREEN 2's those of SCREEN 3: as the VG-8020 does it.
 g8_set_mode:
                 or      a

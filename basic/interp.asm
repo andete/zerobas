@@ -306,24 +306,6 @@ is_lref:
                 cp      LINEADDR_TOKEN
                 ret
 
-; --- str_target_parse: a string variable target, type-checked and parsed ----
-; Used by INPUT#'s variable list (files.asm), LINE INPUT (input.asm) and the MID$
-; statement (str-engine.asm): require the `$` suffix, raise ERR 13 without it,
-; parse the reference (array element included). A fault in the subscript is raised by
-; tgt_parse, so `LINE INPUT A$(0*(1/0))` fails before it waits on the keyboard, as on
-; both references.
-;   in:  HL = cursor on the variable name.
-;   out: BC = key, HL past the whole reference, (TGT_ADDR) = element address or 0.
-str_target_parse:
-                call    var_str_type        ; A = 1 iff the name has a `$` suffix
-                or      a
-                jp      z,type_mismatch_error   ; both references answer ERR 13 here
-                                                ; (`MID$(A,1,1)="X"`, `LINE INPUT A`
-                                                ; with a numeric A)
-                call    tgt_parse       ; BC = key, HL past the reference,
-                                            ; (TGT_ADDR) = element addr
-                ret
-
 ; --- req_operand: a value is required at the cursor -------------------------
 ; Shared by LOCATE's argument positions (missing.asm), PLAY's voice slot
 ; (play.asm), PRINT USING's format and value list (printusing.asm x2) and SCREEN's
@@ -398,18 +380,17 @@ is_direct:
 ; MS-BASIC's run-the-hand-over-line location, a disk ROM's H.RUNC handler's last jump (interp.asm boot_run).
                 ds      $4173 - $, $00
                 jp      boot_run            ; $4173
-; --- pop_exec: `pop hl` then exec_stmt, as one jump ------------------------
-; A handler releasing its guarded cursor and returning to the statement driver
-; `jp`s here. Entered by `jp`, never `call`: exec_stmt does not return to its
-; caller. It must sit above both `exec:` and `exec_stmt:`, which share an address:
-; between them, every `call exec` would pop a word nobody pushed. Nothing falls
-; into it from above (the instruction before is an unconditional `ret`).
+; --- pop_exec: the end of a statement whose cursor is on the stack. stmt_ret: the end of any other.
 pop_exec:
                 pop     hl
+stmt_ret:
+                ret
 
 ; --- exec: walk the line, dispatching each statement -----------------------
 ; in: HL = token buffer (0x00-terminated). Statements are separated by ':'.
 ; Returns to the REPL at end of line (or hands off via BLOAD,R, never to return).
+; A handler ends with a `ret`, HL on the `:` or the line's end: the word on the stack is exec_stmt. The references
+; have NEWSTT there (evidence/progflow_probe.out, H.GONE).
 exec:
 exec_stmt:
                 ; SAVTXT is not written here: a handler comes back with HL at the `:` (es_sep
@@ -446,6 +427,8 @@ es_skip:
                 call    skip_spaces         ; leading spaces are skipped (spec §5) --
                 or      a                   ; skipsp_test inline
                 ret     z                   ; end of line -> back to the prompt
+                ld      de,exec_stmt        ; where a handler's `ret` goes
+                push    de
                 ; The dispatch is a table search, 3 B per statement token. A handler
                 ; is entered with A = the statement token, HL = the cursor, Z set;
                 ; B and C are untouched. The token is compared against `(hl)` in
@@ -467,7 +450,7 @@ es_skip:
                 ; non-keyword statement bytes (':', '_' and the $FF function prefix)
                 ; land outside 0..87. They are tested on the token itself, re-read
                 ; from the cursor (1 B), because a handler's `in:` contract is
-                ; A = the token (a biased compare handed ex_sep A=$B9).
+                ; A = the token (not the biased one).
                 sub     END_TOKEN-'A'       ; A = token - $81 (mod 256)
                 cp      STMT_TABLE_ROWS     ; 0..87 -> a keyword statement row
                 jr      c,es_idx
@@ -485,10 +468,11 @@ es_noentry:                                 ; a letter never reaches here
 ; after it would change nothing. Past the `:` only SAVTXT (RESUME's statement start) is new; the
 ; dispatch goes on from there. es_trap fires at the `:` (its handler resumes
 ; there, and the `:` then dispatches the same statement), so no boundary loses its
-; trap test. ex_sep stays for the handlers that end on one.
+; trap test.
 es_sep:
                 ld      (SAVTXT),hl         ; the `:` before the statement, where MS-BASIC keeps it
                 inc     hl
+                pop     de
                 jr      es_skip
 es_bl:
                 call    es_latch            ; basic/keytrap.asm (A = INTFLG)
@@ -517,9 +501,6 @@ es_idx:
                 ret
 ; (stmt_table is in basic/field.asm.)
 
-ex_sep:
-                inc     hl
-                jp      exec_stmt
 ex_end:
                 ; END is a run stop, so it records a CONT resume point like every
                 ; other one. The position is the token right after END, i.e.
@@ -550,7 +531,7 @@ ex_rem:                                     ; REM and ': on to the line's end by
                 ld      c,a
                 cpir
                 dec     hl
-                jp      exec_stmt
+                ret
 ex_data:                                    ; DATA is a no-op at run time: skip its
                 inc     hl                  ; verbatim body up to ':' or EOL, then
                 ld      c,0                 ; continue with the next statement.
@@ -559,7 +540,7 @@ ex_data:                                    ; DATA is a no-op at run time: skip 
 exd_lp:
                 ld      a,(hl)
                 or      a
-                jp      z,exec_stmt         ; end of line
+                ret     z                   ; end of line
                 cp      '"'
                 jr      nz,exd_nq
                 ld      a,c
@@ -570,7 +551,7 @@ exd_nq:
                 cp      COLON
                 jr      nz,exd_step
                 bit     0,c
-                jp      z,exec_stmt         ; unquoted ':' -> next statement runs
+                ret     z                   ; unquoted ':' -> next statement runs
 exd_step:
                 inc     hl
                 jr      exd_lp
@@ -599,74 +580,39 @@ exd_step:
 ; target standing with its zero value, as on the reference.
 ; Evidence: evidence/letnew_probe.py, evidence/letnew_run.out.
 ex_let:
-                call    var_str_type        ; A=1 if the name carries a `$` suffix
-                or      a
-                jr      nz,ex_let_str       ; string variable -> string assignment
-                call    var_name_key        ; BC = key, HL past the name; (VARTYPE) =
-                                            ; the resolved type (F3)
-                ld      a,(hl)
-                cp      '('
-                ; Evidence: docs/archive/spec-basic-arrays.md §9.4, §10.
-                jp      z,ex_let_arr        ; array-element lvalue (basic/arrays.asm)
-                ld      a,(VARTYPE)         ; the LHS's resolved type, read before eval
-                push    hl                  ; [cursor]
-                call    var_alloc_or_find            ; HL = the target's entry, created
-                                            ; zero-valued if new (the one lookup);
-                                            ; its type byte is what the store reads
-                                            ; back. Out of memory raised inside.
-                ex      (sp),hl             ; HL = cursor, [entry] across '=' + eval
+                call    ptr_get
+; let_val: `=` and the value into the target at DE, of type A. HL = the cursor, in and out. FOR's start value too.
+let_val:
+                push    de                  ; [the target]
+                push    af                  ; [the target][its type]
                 call    skip_eq             ; '=' crunches to $EF
-                jr      nz,ex_let_err
-                call    inc_eval            ; DE = value, HL = cursor (BC clobbered)
-                ex      (sp),hl             ; HL = entry, [cursor] across the store
-                call    var_store_at        ; coerce DE/FAC into the ENTRY's own type and
-                                            ; write it (basic/program.asm); a coercion
-                                            ; Overflow is raised inside
-fp_stmt_done:
+                jr      nz,stmt_error
+                inc     hl
+                call    eval_any
+                pop     af
+                ex      (sp),hl             ; HL = the target, [cursor]
+                cp      DEFTBL_STR
+                jr      z,elt_str
+                ld      b,a
+                ld      a,(FACTYP)
+                cp      3
+                jr      z,type_mismatch_error
+                ld      a,b
+                call    var_store_val       ; in the target's own type; Overflow is raised with nothing written
                 pop     hl
-                jp      exec_stmt           ; continue the line
-ex_let_err:
-                pop     bc
-                jr      stmt_error
-
-; --- ex_let_str: string-variable assignment  A$ = <string operand> -----------
-; HL is on the name's first letter (var_str_type did not advance it). Parse the
-; name + `$`, create-or-find the target before the right side (as ex_let), the
-; '=' token, then evaluate the RHS string operand into STRPTR and store it through
-; the entry the lookup returned. A fresh entry's descriptor is zero-filled by
-; scv_alloc (length 0, the empty string), so a GC inside the right side always
-; sees a whole, valid descriptor.
-ex_let_str:
-                call    var_name_key        ; BC = dest key, HL past name + `$`
-                ld      a,(hl)
-                cp      '('
-                ; Evidence: docs/spec-basic-arrays-slice3-strings.md §5.2.
-                jp      z,ex_let_arr_str    ; string array-element lvalue
-                                            ; (basic/arrays.asm)
-                push    hl                  ; [cursor]
-                ld      a,DEFTBL_STR
-                call    var_alloc_or_find            ; HL = the entry (created empty if new),
-                                            ; the one lookup; Out of memory raised
-                                            ; inside
-                ex      (sp),hl             ; HL = cursor, [entry] across '=' + str_eval
-                call    skip_eq             ; '=' -> $EF
-                jr      nz,ex_let_err
-                call    str_eval_next       ; past '=', STRPTR -> RHS
-                                            ; descriptor, HL advanced, CF=ok
+                ret
+elt_str:
+                call    str_only            ; a number: Type mismatch
+                call    let_ref_at          ; by reference when the bytes are in the program, else a copy
+                pop     hl
+                ret
     IF BASICINT_PINS
-                jr      els_pin
 ; MS-BASIC's relink location: a disk ROM's BINL calls it (CALBAS) once the program is loaded and VARTAB (the
 ; program's end) set; every line's link is rebuilt.
                 ds      $4253 - $, $00
 ms_linker:                                  ; $4253
                 jp      relink
-els_pin:
     ENDIF
-                ex      (sp),hl             ; HL = entry, [cursor] across the store
-                call    let_ref             ; a RHS in the program text is stored by
-                                            ; reference, as on the VG-8020; anything
-                                            ; else is copied (str_set_at)
-                jp      fp_stmt_done
 
 ; --- inc_skip_paren: in basic/field.asm (for room) -------------------------
 ; --- skip_eq: skip_spaces, then "is it `=`?" -- Z iff EQ_TOKEN is next -----------
@@ -893,8 +839,6 @@ ee_raise:
 ; HL enters on the RESUME token. ONEFLG=0 (no active trap) -> "RESUME without error"
 ; (ERR 22) via raise_error_forced, not raise_error (see its header).
 ; Otherwise clears ONEFLG and goes on at go_stmt, or for RESUME <line> at go_line, as GOTO does.
-; RESUME NEXT's statement advance (scan_stmt_end) is an overflow ROM tenant
-; (OVF_IDX_SCANSTMT, overflow/errtrap.asm); see res_next.
 ; Clobbers A, BC, DE, HL.
 ; Evidence: docs/overflow-tenant-playbook.md §3A.
 ex_resume:
@@ -929,12 +873,21 @@ ex_resume:
                 xor     a
                 ld      (ONEFLG),a
                 jp      go_line
-; res_next: RESUME NEXT -> the end of the erroring statement. The tenant leaves the handler (ONEFLG, CURLIN)
-; and answers in SSE_OUT, since CALSLT clobbers all registers: a `:` or the line's end byte.
+; res_next: RESUME NEXT -> the end of the erroring statement: its `:` or the line's end byte, from where the
+; run loop goes on by itself, the program's end and a typed line included.
+; Evidence: evidence/resnextlast_measure.out, probes/basic/basic_probe_resnext.py.
 res_next:
-                call    sc_inl1
-                db      low (OVF_ENTRY_BASE_P1 + 3*OVF_IDX_SCANSTMT)
-                ld      hl,(SSE_OUT)        ; the resume point
+                call    res_ctx             ; HL = the separator before the statement: a `:`, or the end byte
+                ld      a,(hl)              ; before the line, with the link and the number behind it
+                inc     hl
+                or      a
+                jr      nz,rsn_scan
+                inc     hl
+                inc     hl
+                inc     hl
+                inc     hl
+rsn_scan:
+                call    skip_stmt_tail
                 jr      res_setptr
 ; --- res_ctx: leave the handler and restore the erroring statement's context -
 ; ONEFLG := 0, CURLIN := ERRLIN, HL := ERRTXT, the separator before the statement. Clobbers A, HL.
@@ -1075,6 +1028,7 @@ if_then:
 if_lineno:                                  ; shared tail: the ELSE arm
                 call    is_lref             ; jumps here with A = (HL)
                 jr      z,ex_goto_at        ; HL on $0E / $0D -> conditional GOTO
+                pop     de                  ; the IF's exec_stmt
                 jp      es_disp             ; a clause: the boundary was the IF's
 if_false:
                 call    if_skip_to_else     ; scan to ELSE token or end of line
@@ -1086,7 +1040,7 @@ ex_else:                                    ; an ELSE behind a THEN clause that 
                 ld      c,0
                 call    tok_skip_to
 ex_else_x:
-                jp      exec_stmt
+                ret
 
 ; --- if_skip_to_else: token-aware scan to the ELSE token or EOL -------------
 ; out: HL on the $A1 ELSE token (A = $A1) or on the 0 terminator (A = 0).
@@ -1151,7 +1105,77 @@ tok_skip_to:                                ; C = the terminator token
                 call    tok_skip
                 jr      tok_skip_to
 
-                include "basic/tokskip-body.inc"
+; --- tok_skip: advance HL past one token, including its operand bytes ------
+; Keeps BC and DE. The overflow ROM's line editor has a copy of its own (overflow/lineedit.asm le_tok_skip).
+tok_skip:
+                ld      a,(hl)
+                inc     hl
+                ; The four ,word prefixes $0B..$0E and INT1's $0F are contiguous,
+                ; so one range test replaces five compares; no token tested
+                ; below sits under $0B, so a byte there is a plain byte.
+    IF OCT_TOKEN != $0B || HEX_TOKEN != $0C || LINEADDR_TOKEN != $0D || LINENO_TOKEN != $0E || INT1_TOKEN != $0F
+                db      TOK_SKIP_NEEDS_0B_TO_0F_CONTIGUOUS
+    ENDIF
+                cp      OCT_TOKEN           ; < $0B: 0-operand / plain byte
+                ret     c
+                cp      INT1_TOKEN          ; $0B..$0E: OCT/HEX/LINEADDR/LINENO ,word
+                jr      c,tsk2
+                jr      z,tsk1              ; $0F: INT1 ,byte
+                cp      INT2_TOKEN          ; $1C ,word
+                jr      z,tsk2
+                cp      PEEK_PREFIX         ; $FF ,function-token byte
+                jr      z,tsk1
+                cp      SNG_TOKEN           ; $1D ,4 float value bytes. A mantissa
+                jr      z,tsk4              ; byte can be $00, so without this
+                cp      DBL_TOKEN           ; stride a scan would take it
+                jr      z,tsk8              ; for the line/stmt terminator
+                cp      '"'                 ; string literal
+                jr      z,tsk_str
+                cp      REM_TOKEN           ; REM -> rest of line
+                jr      z,tsk_rem
+                cp      DATA_TOKEN          ; DATA -> verbatim body to ':' / EOL
+                jr      z,tsk_data
+                ret                         ; 0-operand token / plain byte
+tsk1:
+                inc     hl
+                ret
+tsk2:
+                inc     hl
+                inc     hl
+                ret
+tsk8:                                       ; DBL_TOKEN: 8 value bytes (4 here + 4 in tsk4)
+                inc     hl
+                inc     hl
+                inc     hl
+                inc     hl
+tsk4:                                       ; SNG_TOKEN: 4 value bytes
+                inc     hl
+                inc     hl
+                inc     hl
+                inc     hl
+                ret
+tsk_str:
+                ld      a,(hl)
+                or      a
+                ret     z
+                inc     hl
+                cp      '"'
+                jr      nz,tsk_str
+                ret
+tsk_rem:
+                ld      a,(hl)
+                or      a
+                ret     z
+                inc     hl
+                jr      tsk_rem
+tsk_data:                                   ; DATA body: verbatim ASCII to ':' or EOL,
+                ld      a,(hl)              ; left un-consumed (the ':' / 00 is stepped
+                or      a                   ; by the caller's outer loop). Skipping the
+                ret     z                   ; body as a unit means a stray control byte
+                cp      COLON               ; in it can never be misread as an operand-
+                ret     z                   ; bearing token.
+                inc     hl
+                jr      tsk_data
 
 ; skip_to_eol / ste_done are not defined in this build; overflow/lineedit.asm has its own.
 

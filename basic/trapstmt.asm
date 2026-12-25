@@ -46,7 +46,7 @@ tt_eos_store:
                 inc     hl
                 ld      (hl),d
                 pop     hl                  ; HL = the cursor
-                jp      exec_stmt           ; continue the same line
+                ret                         ; continue the same line
 
 ; --- tt_line_link: an optional `$0E,lo,hi` line ref ------
 ; CF=1 + DE = the handler's LINK; CF=0 when no line ref follows; ERR 8 (undefined
@@ -117,7 +117,7 @@ tt_eostr_idx:                               ; A = the ZTRAP index
                 pop     hl                  ; HL = cursor
                 inc     c
                 call    skip_comma          ; another slot? Z iff `,`
-                jp      nz,exec_stmt        ; no -> statement done, continue the line
+                ret     nz                  ; no -> statement done, continue the line
                 inc     hl                  ; consume the comma
                 ld      a,c
                 cp      b                   ; slots 0..B-1 only
@@ -157,7 +157,8 @@ ex_key_stmt:
                 jr      nz,eks_flag
                 inc     (hl)
 eks_flag:
-                jp      pop_exec            
+                pop     hl
+                ret
     IF (high FNKFLG) != (high (FNKFLG+9))
                 db      EX_KEY_STMT_ASSUMES_FNKFLG_ON_ONE_PAGE
     ENDIF

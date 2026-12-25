@@ -96,14 +96,14 @@ cls_next:
 cls_done:
                 pop     hl
                 call    skip_comma
-                jp      nz,exec_stmt
+                ret     nz
                 inc     hl
                 jr      cls_next
 cls_all:
                 push    hl
                 call    fch_close_all
                 pop     hl
-                jp      exec_stmt
+                ret
 
 ; MAXFILES = n
 ex_maxfiles:
@@ -164,8 +164,6 @@ sav_list:
 ; BSAVE: the rest is at a fixed place (basic/files.asm).
 ex_bsave:
                 inc     hl
-                ld      bc,exec_stmt
-                push    bc
                 jp      bsv_name
 
 ; opt_letter -- the letter in A behind the comma at HL, and the end of the statement; anything else is a Syntax error. DE kept.

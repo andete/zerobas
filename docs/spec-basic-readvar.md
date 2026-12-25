@@ -341,8 +341,8 @@ Implemented 2026-08-07 on `main`, based on `6698e70`.
 |---|---|
 | [`basic/program.asm`](../basic/program.asm) `ex_read` | the target parse is now `ex_input`'s: `var_str_type` → `var_name_key` → (numeric: `FACTYP=2`, `VARTYPE`, `var_store_fac`) / (string: `strscr_desc` → `str_set_key` → `check_expr_errors`). The one-letter `is_letter`/`upcase`/`READVAR`/`var_set` head is gone |
 | [`basic/program.asm`](../basic/program.asm) `read_one_value` stub | rebuilds `A = status` instead of `CF`; **4 B smaller** than the carry version |
-| `basic/readdata-body.inc` (now in `overflow/readdata.asm`) | `RDV_MODE` branch; the new `rov_str` raw-span capture into `STRSCR`; the trailing-junk test that makes `c.strnum` an error |
-| [`overflow/readdata.asm`](../overflow/readdata.asm) | the tenant wrapper is 3 lines shorter — the status is now carried, not synthesised from a flag |
+| `basic/readdata-body.inc` (now `data_item` in `basic/program.asm`) | `RDV_MODE` branch; the new `rov_str` raw-span capture into `STRSCR`; the trailing-junk test that makes `c.strnum` an error |
+| `overflow/readdata.asm` (gone since) | the tenant wrapper is 3 lines shorter — the status is now carried, not synthesised from a flag |
 | [`basic/sysvars.inc`](../basic/sysvars.inc) | `RDV_MODE` ($E554) added, `RDV_ST` documented as three-valued, **`READVAR` ($E0BF) retired** — nothing latches a target name any more |
 | [`probes/basic/basic_probe_readvar.py`](../probes/basic/basic_probe_readvar.py) | `DEFERRED`: the two array rows print `....` with their reason and are excluded from the tally in both directions |
 | [`Makefile`](../Makefile) | `readvar-acceptance` (the `--gate` form), next to `readvar-characterize`, both `.PHONY` |

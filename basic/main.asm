@@ -354,9 +354,7 @@ __MEAS_LOW_END:
 ; Keyboard line editor + read/eval loop (defines `repl`, `print_string`).
                 include "basic/repl.asm"
 
-; Integer variable store (defines `var_get`, `var_set`, `clear_vars`) + the
-; minimal string-variable store (defines `str_find`, `str_get_key`,
-; `str_set_key`, `var_str_type`).
+; Variables: names, targets, stores and the resets.
                 include "basic/vars.asm"
 
 ; Minimal string-VALUE layer for PRINT/LET (defines `str_eval`, `print_strval`).

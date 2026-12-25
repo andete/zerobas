@@ -129,7 +129,7 @@ P0CB_HEADER = ("; --- page-0 call-back (p0cb) targets: zerobas-overflow's p0cb /
                "these through CLPRIM, never by absolute address ---")
 REQUIRED_SUB2_P0CB: list[str] = [
     # Every name is aliased `p0_`: the file is shared with zerobas-overflow, which has
-    # its own skip_spaces (overflow/readdata.asm), and the prefix says at each call
+    # its own copies of some, and the prefix says at each call
     # site that the address is for p0cb's IX, never for a `call`.
     "p0_chrgtr=chrgtr",         # sub2's RST 10h (s2_chrgtr)
     "p0_outdo=outdo",           # sub2's RST 18h (s2_outdo)
@@ -137,7 +137,7 @@ REQUIRED_SUB2_P0CB: list[str] = [
     "p0_skip_spaces=skip_spaces",  # a page-1 routine with a contract
     # The event-trap statements are in main's low region (basic/trapstmt.asm),
     # every crossing a direct call.
-    "p0_exec_stmt=exec_stmt",   # the continuation most arms return in DE
+    "p0_stmt_ret=stmt_ret",     # the continuation most arms return in DE
     "p0_gb_illegal=gb_illegal",  # ERR 5
     "p0_eval_addr=eval_addr",
     "p0_skip_comma=skip_comma",

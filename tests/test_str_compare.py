@@ -53,7 +53,7 @@ SYM = tp("zb_strcmp.sym")
 
 SRC = 0xC000       # ASCII expression / line-body source
 TOKBUF = 0xC100    # crunched-token buffer
-SETSRC = 0xC300    # str_set_key source descriptor scratch ([len][ptr])
+SETSRC = 0xC300    # set_str source descriptor scratch ([len][ptr])
 DESC_L = 0xC400    # scratch [len][ptr] descriptor (lhs, for direct str_cmp_bits)
 DESC_R = 0xC480    # scratch [len][ptr] descriptor (rhs, for direct str_cmp_bits)
 LBODY = 0xC500     # body the DESC_L descriptor points at (slice-4a heap format)
@@ -110,7 +110,7 @@ def run():
         m.poke(0x9002, b"\x00\x00")
 
     def set_var(name, value):
-        # str_set_key source = a STABLE [len][ptr] descriptor (slice-4a §10):
+        # set_str source = a STABLE [len][ptr] descriptor (slice-4a §10):
         # sh_var_store follows ptr to copy the body into a fresh heap alloc.
         m.poke(BODY, value)
         m.poke(SETSRC, bytes([len(value)]))
@@ -122,7 +122,7 @@ def run():
         # that deliberately ARMED it would otherwise leak into this store and
         # send it down the raise funnel (SAVSTK = 0 in this harness).
         m.raised = 0
-        m.call("str_set_key", b=ord(name), c=0, de=SETSRC)
+        m.set_str(b=ord(name), c=0, de=SETSRC)
 
     def tok(text):
         m.poke(SRC, text.encode("ascii") + b"\x00")

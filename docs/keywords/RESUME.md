@@ -289,8 +289,8 @@ been able to rate `RESUME`'s test programs.
 
 - `ex_resume` in [basic/interp.asm](../../basic/interp.asm); `RESUME without
   error` leaves through `ex_resume_noerr` / `raise_error_forced` in the same
-  file. `RESUME NEXT`'s search for the end of the failing statement is
-  `scan_stmt_end` in the overflow ROM, [overflow/errtrap.asm](../../overflow/errtrap.asm).
+  file. `RESUME NEXT` (`res_next`) finds the end of the failing statement with
+  `skip_stmt_tail`, as `GOSUB` does.
 - `No RESUME` is raised by `e21_no_resume` in
   [basic/arrays.asm](../../basic/arrays.asm).
 - `ON ERROR GOTO` is `ex_on_error` (disarm: `oe_disable`) in

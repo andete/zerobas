@@ -12,7 +12,8 @@ ex_beep:
                 inc     hl                  ; past the BEEP token
                 push    hl
                 call    BEEP
-                jp      pop_exec            ; pop hl + exec_stmt
+                pop     hl
+                ret
 
 ; sav_tokens -- SAVE to a disk: file 0 opened with mode $80, then H.BINS writes and closes it (it drops its return word and returns to
 ; the one under it). D = the device, HL = the text, which H.BINS gets as well.
@@ -27,7 +28,7 @@ sav_tokens:
 stk_back:
                 ei
                 pop     hl
-                jp      exec_stmt
+                ret
 ; (sav_tokens belongs with basic/filestmt.asm; it sits here for room.)
 
 ; ms_docnv -- MS-BASIC's $517A: DAC to the type in A (2, 4 or 8). A and HL kept. A string: Type mismatch.

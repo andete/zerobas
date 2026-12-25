@@ -81,7 +81,8 @@ ex_def:
                 pop     af                  ; A = index
                 push    hl                  ; guard cursor across the store
                 call    usr_setslot         ; USRTAB[index] = DE
-                jp      pop_exec            ; continue the line
+                pop     hl
+                ret                         ; continue the line
 ; Alias of ee_synerr_pop (byte-identical, position-independent), shared across the
 ; low <-> page-1 boundary.
 ; Evidence: evidence/crossreg_probe.py, tools/dupspan_indep.py.
@@ -229,7 +230,7 @@ uc_go:                                      ; VALTYP_PUB = FACTYP ($F663): A is 
 ; comma-list of `letter` or `letter-letter` range items, writing the type code into
 ; DEFTBL for every first-letter in each range (docs/keywords/DEFINT.md).
 ; On success continues the line; an empty or reversed range -> stmt_error. DEFTBL is
-; consulted at every later variable reference (var_name_key / var_str_type), so
+; consulted at every later variable reference (var_name_key), so
 ; redeclaring a letter orphans values held under its old type. Clobbers
 ; A,B,C,D,E,H,L.
 ;
@@ -249,4 +250,4 @@ ex_deftype:
                 or      a
                 jp      nz,stmt_error       ; malformed mnemonic / empty or reversed range
                 ld      hl,(DEFT_PTR)       ; the tenant advanced the cursor
-                jp      exec_stmt
+                ret

@@ -62,7 +62,7 @@ ex_time_assign:
                 di
                 ld      (JIFFY),de
                 ei
-                jp      exec_stmt
+                ret
 
 tm_err2:
                 ld      a,2                 ; Syntax error   (trappable, not stmt_error:

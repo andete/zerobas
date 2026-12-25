@@ -264,4 +264,4 @@ gp_ext:
 gpx_go:
                 ld      a,4
                 call    ext_call
-                jp      exec_stmt           ; HL = the text, as the handler leaves it
+                ret                         ; HL = the text, as the handler leaves it

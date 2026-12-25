@@ -155,7 +155,7 @@ cells of the documented work area while running it.
 At run time `REM` is `ex_rem` in [basic/interp.asm](../../basic/interp.asm): it
 simply ends the line. The tokeniser, [basic/tokenise.inc](../../basic/tokenise.inc),
 copies the comment text verbatim; the statement skipper used by `IF`,
-[basic/tokskip-body.inc](../../basic/tokskip-body.inc), knows that a `REM` runs
+`tok_skip` in the same file as `ex_rem`, knows that a `REM` runs
 to the end of the line; and `LIST` turns the stored form of `'` back into `'`
 ([basic/list.asm](../../basic/list.asm)).
 

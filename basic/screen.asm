@@ -36,7 +36,8 @@ ex_cls:
                 push    hl
                 xor     a                   ; CLS requires the zero flag set on entry
                 call    CLS
-                jp      pop_exec            ; pop hl + exec_stmt
+                pop     hl
+                ret
 
 ; --- key_list: KEY LIST -------------------------------------------------------
 ; Reached from the overflow ROM's scr_key (overflow/scrstmt.asm) through exs_tail, with HL = the
@@ -76,4 +77,5 @@ kl_next:
                 call    print_crlf
                 dec     c
                 jr      nz,kl_key
-                jp      pop_exec            ; pop hl + exec_stmt
+                pop     hl
+                ret

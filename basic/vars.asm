@@ -4,13 +4,10 @@
 ; vars.asm -- variable names, typed variable access, and variable reset.
 ;
 ; What is here: the variable-name scan (var_name_key reads a name and its type
-; suffix into a two-character key plus a type; var_str_type; is_ident_cont); the
-; assignment-target parse and stores (tgt_parse, tgt_store_num, tgt_store_fac,
-; tgt_store_str, tgt_desc); typed numeric variable access (var_store_fac,
-; deftbl_lookup); string scalar access (str_get_key,
-; str_set_key); the array-element offset helpers (ary_snapshot_offset,
-; ary_apply_offset); the numeric-item reader of INPUT # (ni_numitem);
-; parse_lineno; and the resets (rnd_reset, clear_vars).
+; suffix into a two-character key plus a type; is_ident_cont); a statement's target and
+; its stores (ptr_get, tgt_parse, str_target_parse, inp_store); deftbl_lookup; the
+; numeric-item reader of INPUT # (ni_numitem); parse_lineno; and the resets (rnd_reset,
+; clear_vars).
 ;
 ; The variable table's layout and its search are in basic/varfind.asm and basic/varwalk.inc.
 ;
@@ -126,9 +123,7 @@ vnk_suffix:
                 ; No suffix: the type is the DEFtbl default for name0 (B, kept through
                 ; the name walk). deftbl_lookup preserves BC/DE/HL.
                 call    deftbl_lookup       ; A = DEFtbl default for name0 (B)
-                ld      (VARTYPE),a         ; a DEFSTR letter yields 3 here, harmless:
-                                            ; the numeric path is never entered for a
-                                            ; name var_str_type routed to STRTAB
+                ld      (VARTYPE),a         ; a DEFSTR letter gives 3, a string
                 ret                         ; HL not advanced
 vnk_pct:
                 ld      a,2
@@ -152,128 +147,61 @@ vnk_eat:
                 inc     hl
                 ret
 
-; --- var_str_type: does the name at (HL) carry a `$` suffix? -----------------
-; in:  HL = cursor at the first name char (a letter). HL is NOT advanced.
-; out: A = 1 if the name is a string variable, else 0. CF = the A==1 condition
-; out: A = 1 if the name is a string variable, else 0; CF set iff string.
-;      Clobbers A, B, DE (callers follow with eval() or var_name_key, which reset
-;      BC/DE).
-; Walks the identifier (letters, digits, and any spaces inside it: `A B$` is a string)
-; to the first non-identifier char. A name is a string if it has a `$` suffix, or it is
-; unsuffixed and its first letter's DEFtbl default is DEFTBL_STR (DEFSTR). An explicit
-; `% ! #` suffix is always numeric. Used by LET / PRINT / the factor layer to choose
-; the string path before var_name_key does the advance.
-; rl_vst = req_letter, then falls into var_str_type (DIM, DEF FN formals, INPUT#,
-; READ). req_letter's Syntax error goes through stmt_error -> raise_error, which
-; resets SP, so raising one frame deeper is the same raise.
-rl_vst:
-                call    req_letter
-var_str_type:
-                ld      a,(hl)              ; name0 for the DEFtbl lookup below
-                call    upcase              ; (the walk preserves B)
-                ld      b,a
-                push    hl
-vst_walk:
-                call    is_ident_cont       ; spaces inside the name are skipped
-                jr      nc,vst_suffix       ; here too, so `A B$` is a STRING
-                inc     hl
-                jr      vst_walk
-vst_suffix:
-                cp      '$'
-                jr      vst_pct             ; jr leaves the flags; over CHRGTR's pinned entry
                 ; CHRGTR ($4666), MS-BASIC's published text walker (MSX2 Technical Handbook, ch.2),
                 ; for code outside BASIC. Body: basic/files.asm.
                 ds      $4666 - $, $00
 chrgtr_ent:     jp      zb_chrgtr           ; $4666
-vst_pct:
-                jr      z,vst_yes
-                cp      '%'                 ; an explicit numeric suffix is never a string,
-                jr      z,vst_no            ; whatever DEFSTR says for this letter
-                cp      '!'
-                jr      z,vst_no
-                cp      '#'
-                jr      z,vst_no
-                ld      a,b                 ; no suffix -> consult the DEFtbl default
-                call    is_letter           ; only for a real letter: MID$ literal
-                jr      nc,vst_no           ; targets (MID$("AB",1)=..) reach here
-                                            ; unguarded, and the guard keeps the
-                                            ; DEFtbl index in range
-                call    deftbl_lookup       ; A = DEFtbl default for name0 (B)
-                cp      DEFTBL_STR          ; DEFSTR makes an unsuffixed name a string
-                jr      z,vst_yes
-vst_no:
-                pop     hl
-                xor     a                   ; not a string (A=0, CF clear)
-                ret
-vst_yes:
-                pop     hl
-                ld      a,1
-                scf                          ; string (A=1, CF set)
-                ret
 
-; =============================================================================
-; The lvalue target layer for READ / INPUT / LINE INPUT (docs/spec-basic-arylv.md; measured
-; surface docs/arylv-msx1-scout.md, both references).
-;
-; A target is any variable reference, including an array element with a full
-; subscript list (any rank, any expression per subscript). var_name_key walks a
-; name and a type suffix, never a subscript, so tgt_parse adds the optional
-; subscripts.
-;
-; The sites share one head (tgt_parse) and two stores: the store forks by type
-; (numeric/string) and independently by target form (scalar key / element address),
-; so it is not folded into the parse.
+; ===========================================================================
+; The target of a statement: a variable or an array element, found or made once, before the value is worked out,
+; as the references do (evidence/progflow_probe.out: PTRGET comes first in LET, FOR, READ, SWAP, MID$). Its address stays
+; good until the store: working out a value makes no variable, and an array it makes goes behind the others.
 
-; --- tgt_parse: a variable reference -- name, type suffix, optional (subs) ---
-; in:  HL = cursor at the name's first letter (the caller has already checked
-;           is_letter);
-;      A  = the mode, as var_str_type returns it: 0 numeric / 1 string.
-; out: BC = the key (a scalar target's store argument);
-;      HL = cursor past the whole reference (past `)` for an array; on the scalar
-;           path, past any trailing spaces too);
-;      (TGT_ADDR) = the element address, or 0 for a scalar; (VARTYPE) = the target's type.
-; Clobbers A,BC,DE,HL (DE is not preserved; no caller has DE live across this call).
-; Callers: NEXT, READ, console INPUT (numeric and string), LINE INPUT, MID$()=,
-; INPUT #n, and FIELD..AS and LSET/RSET through tgt_parse. A rule changed here
-; changes what a target means at all of them.
-tgt_parse:
-                call    vnk_paren           ; BC=key, HL past name+suffix, (VARTYPE);
-                                            ; and skip_spaces + cp '('
-                ; The `(` may be separated from the name by spaces, as on both references
-                ; (docs/spec-basic-tgtspc.md; `NEXT A (1)`,
-                ; `READ A (1)`, `LSET A$ (1)=` all target the element). The skip and its
-                ; `cp '('` run inside vnk_paren (basic/arrays.asm, shared with DIM and
-                ; ERASE), right after var_name_key: one copy serves every caller. It also
-                ; consumes a trailing space on the scalar path, which ex_mid_stmt needs
-                ; (`MID$(A$ ,1,2)="XY"`, spec §4.3); the other callers skip spaces themselves.
-                ; It cannot move earlier: a space inside the name is is_ident_cont's job.
-                jr      z,tp_ary            ; Z = `(` follows the name: unambiguously
-                                            ; a subscript (ev_f_name and ev_f_svar
-                                            ; rely on the same disambiguation)
-                ld      de,0                ; 0 = "scalar; store through the key"
-                xor     a                   ; Z = ok
-                jr      tp_set
-tp_ary:
-                call    ary_op0_vt          ; makes the array on its first use
-                ld      a,(ARY_TYPE)        ; the subscript left its own type in VARTYPE
-                ld      (VARTYPE),a         ; (the loads keep Z)
-tp_set:
-                ld      (TGT_ADDR),de       ; (LD (nn),rr touches no flag, so the Z
-                ret                         ; from either path survives to the caller)
-
-; --- tgt_store_num: an int16 -> the resolved target -------------------------
-; in:  BC = key (scalar targets only), DE = the value, (TGT_ADDR) per tgt_parse.
-; Clobbers everything. Both arms coerce into the target's own resolved type.
-tgt_store_num:
-                call    set_factyp2
-tgt_store_fac:                              ; FAC + FACTYP already set (INPUT's float)
-                                            ; else DE is an int16, widened per target type
-                ld      hl,(TGT_ADDR)
-                ld      a,h
-                or      l
+; --- ptr_get: the variable or array element named at HL, made if it does not exist ---
+; in:  HL = the name's first letter.
+; out: DE = its value (a string: its descriptor), A = its type, HL past the reference and the blanks behind it.
+; Clobbers BC, IX.
+ptr_get:
+                call    vnk_paren           ; BC = the name, (VARTYPE) = its type; Z: `(` follows
+                jr      z,ptg_ary
+ptg_scalar:                                 ; FOR's, which takes no element: BC, (VARTYPE) as var_name_key leaves them
+                push    hl
                 ld      a,(VARTYPE)
-                jp      z,var_store_fac     ; scalar: var[key] := DE, coerced
-                jp      ary_store_write     ; array: element := DE, coerced
+                call    var_alloc_or_find
+                inc     hl
+                inc     hl
+                inc     hl
+                ex      de,hl
+                pop     hl
+                jr      ptg_type
+ptg_ary:
+                call    ary_op0_vt          ; makes the array on its first use
+ptg_type:
+                ld      a,(ARY_TYPE)
+                ret
+
+; --- tgt_parse: ptr_get for a target that is filled later: (TGT_ADDR) = its value, (VARTYPE) = its type.
+tgt_parse:
+                call    ptr_get
+                ld      (TGT_ADDR),de
+                ld      (VARTYPE),a         ; a subscript has left its own there
+                ret
+
+; --- str_target_parse: tgt_parse for a string target; any other is Type mismatch.
+str_target_parse:
+                call    tgt_parse
+                cp      DEFTBL_STR
+                ret     z
+                jp      type_mismatch_error
+
+; --- inp_store: a parsed number into (TGT_ADDR), a target of type (VARTYPE). A = 0: an integer in DE; else
+; FACTYP and FAC hold it.
+inp_store:
+                or      a
+                call    z,set_factyp2
+                ld      hl,(TGT_ADDR)
+                ld      a,(VARTYPE)
+                jp      var_store_val
 
 ; --- ni_numitem: one numeric INPUT # item into STRSCR = [len][bytes], any device ---
 ; Same rules as disk/fat.asm din_num (measured on the CF-3300); the VG-8020
@@ -407,75 +335,6 @@ ti_fill:
                 ldir
                 ret
 
-; --- tgt_store_str: the STRSCR field -> the resolved target -----------------
-; in:  BC = key (scalar targets only), STRSCR = [len][bytes], (TGT_ADDR).
-; Clobbers everything -- every caller already guards its text cursor on the
-; stack across the store it replaces.
-tgt_store_str:
-                call    strscr_desc         ; HL = RVDESC -> [len][ptr] over STRSCR
-                ld      de,(TGT_ADDR)
-                ld      a,d
-                or      e
-                jr      nz,tss_ary
-                ex      de,hl               ; DE = RVDESC (str_set_key's source arg)
-                jp      str_set_key         ; scalar: var$[key] = the bytes
-tss_ary:
-                ld      (STRPTR),hl         ; an array element: DE = its descriptor
-                jp      str_set_at          ; the copy; no room raises Out of string space
-; --- tgt_desc / tgt_desc_fix: a target held across an evaluation -------------
-; (docs/spec-basic-lvsites.md §4.1/§5.1.)
-; ex_mid_stmt stashes its target's descriptor address in MIDS_DEST, then parses n, m and
-; the whole RHS, and only then hands the address to the arrays tenant. Any of those
-; evaluations can run VARPTR(<new var>), the only eval-time scalar allocator, which
-; shifts the whole array region up by one scalar entry. An array-element target
-; therefore needs the ARYTAB delta correction; without it the write silently lands in
-; a neighbouring element.
-;
-; The offset is the snapshot: the stash cell holds an ARYTAB-relative offset instead
-; of an address, costing no stack word and no second RAM cell (ex_let_arr needs a
-; separate [OFFSET] word because it keeps the raw address too).
-;
-; The scalar arm is deliberately left uncorrected: a scalar-chain insert shifts only
-; the entries above the insertion point, so the ARYTAB delta is the wrong correction
-; for it.
-;
-; (TGT_ADDR) is the arm discriminator and must survive the whole argument parse, so
-; nothing between tgt_desc and tgt_desc_fix may call tgt_parse. That holds because every
-; tgt_parse caller is a statement head and none runs inside an eval; a future
-; expression-level caller would break it silently.
-
-; tgt_desc — in:  BC = key, (TGT_ADDR) = element address, or 0 for a scalar.
-;            out: HL = scalar: the STRTAB descriptor address, verbatim;
-;                      array : elem_addr - ARYTAB, an ARYTAB-relative offset.
-tgt_desc:
-                ld      hl,(TGT_ADDR)
-                ld      a,h
-                or      l
-                jp      z,str_get_key       ; scalar: the STRTAB descriptor as is
-                ld      de,(ARYTAB)
-                or      a
-                sbc     hl,de               ; offset = element - ARYTAB
-                ret
-
-; tgt_desc_fix — in:  (MIDS_DEST) as tgt_desc left it, (TGT_ADDR).
-;                out: HL = the descriptor address, corrected for any ARYTAB move
-;                     since. Keyed on the DELTA regardless of cause, so an
-;                     auto-DIM or a string GC inside the RHS is covered by the
-;                     same arithmetic.
-tgt_desc_fix:
-                ld      hl,(MIDS_DEST)
-                ld      de,(TGT_ADDR)
-                ld      a,d
-                or      e
-                ret     z                   ; scalar: unchanged
-                ld      de,(ARYTAB)
-                add     hl,de               ; offset + current ARYTAB
-                ret
-; =============================================================================
-
-; --- storing a value in a variable --------------------------------------------
-; The search and the making of an entry are in basic/varfind.asm.
-
 ; ary_erase: BC = the name, A = the type. The array goes and the ones after it move down; none by that name
 ; is Illegal function call. Clobbers A, BC, DE, HL.
 ary_erase:
@@ -502,62 +361,11 @@ arye_end:
                 ld      (STREND),de
                 ret
 
-; --- var_store_fac: BC=key, A=target type (2/4/8) -> coerce the live RHS -----
-; The RHS is DE if the current (FACTYP)==2, else FAC/FACTYP hold its float
-; value. It is coerced to type A (docs/concepts/variables.md), then
-; stored (allocate if new). On a coercion overflow (int outside -32768..32767;
-; a single/double whose dec_exp escapes -63..63 after rounding) it raises
-; Overflow and stores nothing.
-; Clobbers A, B, C, D, E, H, L.
-;   -> int:    truncate toward zero, strict int16 domain (fac_to_int_strict,
-;              the rule for \, MOD, AND, OR, XOR, NOT operands).
-;   -> single: round to 6 significant digits, half-up, carry renormalise
-;              (round_single_and_pack, float-arith.asm).
-;   -> double: exact (round_and_finalize on an exact widen; its guard digit is
-;              always 0 here, so it only bound-checks and BCD-packs).
-var_store_fac:
-                ld      (VS_TARGET_TYPE),a  ; stash the target type across coercion
-                push    bc                  ; guard the key (coercion clobbers BC)
-                cp      2
-                jr      z,vsf_int
-                call    vsf_float_coerce    ; single / double target (basic/pubent-ptrget.inc)
-                jr      vsf_coerced
-vsf_int:
-                call    fac_to_int_strict   ; -> DE (truncate, strict int16 domain);
-                                            ; past int16 raises Overflow
-                ld      (VS_INT_VAL),de     ; stash it: var_alloc_or_find (below) clobbers
-                                            ; DE, so the int write-back reloads from RAM
-vsf_coerced:
-                pop     bc                  ; BC = key restored
-                ld      a,(VS_TARGET_TYPE)
-                call    var_alloc_or_find   ; HL = the entry (name/type written + value
-                                            ; zeroed if freshly allocated); clobbers DE
-                inc     hl
-                inc     hl
-                inc     hl                  ; HL -> value field (entry+3)
-                ld      a,(VS_TARGET_TYPE)
-                cp      2
-                jp     z,vsf_wb_int
-; vsf_wb_copy is entered only by fall-through (single/double write-back).
-vsf_wb_copy:
-                ld      c,a                 ; C = byte count (4 single / 8 double)
-                ld      b,0
-                push    hl
-                pop     de
-                ld      hl,FAC
-                ldir                        ; FAC -> value field, verbatim (same [lead+
-                                            ; mantissa] bytes flt_out/var_load_fac read)
-                ret
-; The int write-back is an alias of asw_wb_int (byte-identical,
-; position-independent), checked by check_tenant_closure.py.
-; Evidence: evidence/crossreg_probe.py, tools/dupspan_indep.py.
-vsf_wb_int      equ     asw_wb_int
-
 ; --- deftbl_lookup: resolve a name's DEFtbl default type ---------------------
 ; in:  B = upcased name0 letter ('A'..'Z'). out: A = DEFTBL[B-'A'] (2 int / 4
 ; single / 8 double / DEFTBL_STR string). Preserves BC, DE, HL. The one home of
-; the unsuffixed-name -> default-type rule, shared by var_name_key's no-suffix
-; path and var_str_type. B must be a letter.
+; the unsuffixed-name -> default-type rule, for var_name_key's no-suffix
+; path. B must be a letter.
 ; DEFTBL's 26 bytes sit in one page (guard below), so only L is computed.
 deftbl_lookup:
                 push    hl
@@ -590,82 +398,10 @@ deftbl_lookup:
 ; address in DE.
 ; =============================================================================
 
-; --- ary_snapshot_offset: push [OFFSET]=ARYTAB-elem_addr; guard the cursor -
-; in:  HL = cursor (live, e.g. just past the array reference's ')'),
-;      DE = elem_addr (ary_op0_resolve's return).
-; out: HL = cursor, unchanged. Stack gains one word, [OFFSET] (signed 16-bit,
-;      ARYTAB_before - elem_addr), on top of what the caller already had.
-;      Clobbers BC only; A and DE are untouched (ex_let_arr reads (ARY_TYPE)
-;      right after this call).
-ary_snapshot_offset:
-                pop     bc              ; BC = our own return address
-                push    hl              ; stash the cursor (local temp)
-                ld      hl,(ARYTAB)     ; HL = ARYTAB_before
-                or      a
-                sbc     hl,de           ; HL = ARYTAB_before - elem_addr = OFFSET
-                ex      (sp),hl         ; TOS(cursor)<->HL(OFFSET): HL=cursor
-                                        ; restored, TOS=OFFSET (left for the
-                                        ; caller)
-                push    bc              ; restore the return address on top
-                ret
-
-; --- ary_apply_offset: pop [OFFSET] -> HL = the CORRECTED element address --
-; in:  stack top (below this call's return address) = [OFFSET], as pushed by
-;      ary_snapshot_offset.
-; out: HL = ARYTAB_now - OFFSET = the corrected element address. [OFFSET]
-;      popped (net stack effect -1 word). Clobbers BC only; A (TYPE) and DE
-;      (the RHS value) are untouched, so they reach ary_store_write intact.
-ary_apply_offset:
-                pop     hl              ; HL = our own return address
-                pop     bc              ; BC = OFFSET
-                push    hl              ; restore the return address on top
-                ld      hl,(ARYTAB)     ; HL = ARYTAB_now
-                or      a
-                sbc     hl,bc           ; HL = ARYTAB_now - OFFSET = corrected
-                ret
-
-; --- ary_apply_offset_hl_sub: pop [OFFSET] -> DE = corrected address; -------
-; as ary_apply_offset, but the text cursor in HL is preserved (ex_let_arr_str
-; has it live in HL, so this variant guards it like ary_snapshot_offset does).
-; in:  HL = cursor (live), stack top (below this call's return address)
-;      = [OFFSET].
-; out: HL = cursor, unchanged. DE = ARYTAB_now - OFFSET = the corrected
-;      element address. [OFFSET] popped. Clobbers BC only.
-ary_apply_offset_hl_sub:
-                pop     bc              ; BC = our own return address
-                ex      (sp),hl         ; TOS(OFFSET)<->HL(cursor): HL=OFFSET,
-                                        ; TOS=cursor (stashed)
-                push    bc              ; return address on top of the stash
-                push    hl              ; stash OFFSET too (need HL free below)
-                ld      hl,(ARYTAB)     ; HL = ARYTAB_now
-                pop     bc              ; BC = OFFSET restored
-                or      a
-                sbc     hl,bc           ; HL = ARYTAB_now - OFFSET = corrected
-                ex      de,hl           ; DE = corrected (output); HL = don't-care
-                pop     bc              ; BC = our own return address
-                pop     hl              ; HL = cursor restored
-                push    bc              ; return address back on top
-                ret
-
-; --- ela_err / elas_err: ex_let_arr / ex_let_arr_str error tails ------------
-; ela_err discards the two-word [TYPE],[OFFSET] frame (ary_snapshot_offset plus
-; the TYPE push) and raises; it is an alias of ems_err_pop2 (basic/str-engine.asm),
-; which does the same job in other registers. The words are discarded and
-; stmt_error opens with `xor a`, so the register difference does not matter.
-; Cross-region (page 1 -> low), gated by check_tenant_closure.py.
-; Evidence: evidence/elaerr_knife.py.
-ela_err         equ     ems_err_pop2
-; elas_err discards the one-word [OFFSET] frame; it is an alias of ems_err_pop1
-; (byte-identical, position-independent), checked by check_tenant_closure.py.
-elas_err        equ     ems_err_pop1
-
 ; --- string-variable store (own-design; see PROVENANCE.md) -----------------
 ; String scalars are entries in the same chain as numeric scalars and arrays
 ; (docs/spec-basic-arrays-slice4c-string-scalar-unification.md §3c).
-; str_get_key / str_set_key are thin glue over the arrays tenant's scalar ops
-; (ARY_OP 4/5, type=1), as var_find_typed / var_alloc_or_find are. The `$`
-; suffix (handled by the caller) selects type 1, so `A` and `A$` are
-; independent.
+; The type is part of the name, so `A` and `A$` are independent.
 
 ; --- str_get_key: BC = key -> HL = descriptor [len][ptr] ---------------------
 ; Read-only: op=4 (SCALAR_FIND) never inserts, so a read never creates an unset
@@ -683,41 +419,6 @@ sgk_empty:
                 ld      hl,STR_EMPTY        ; len-0 descriptor (uninitialised = "")
                 ret
 STR_EMPTY:      db      0                   ; a shared empty-string descriptor
-
-; --- str_set_key: BC = key, DE -> source descriptor [len][ptr] ---------------
-; var_alloc_or_find finds or makes the target's entry, then
-; str_store (basic/strmake.asm) gives it the string.
-;
-; (docs/spec-basic-arrays-slice4c-string-scalar-unification.md §6, Q1.)
-; Making the target can shift the arrays, so the source is held across it (str_hold): a
-; variable or an array element is not copied first, only stored. TEMPPT is restored
-; exactly, which releases a temp source.
-; Clobbers A, B, C, D, E, H, L; leaves (STRPTR) dangling (no caller reads it after a
-; store).
-str_set_key:
-                ld      hl,(TEMPPT)
-                push    hl                  ; [SAVED_TEMPPT]: right whether or not the
-                                            ; hold below adds a temp
-                push    bc                  ; [KEY]
-                ld      (STRPTR),de         ; STRPTR := source descriptor addr
-                call    str_hold            ; HL = the word that keeps the source
-                pop     bc                  ; BC = [KEY]              [SAVED_TEMPPT]
-                push    hl                  ; [SAVED_TEMPPT][the source]
-                ld      a,DEFTBL_STR
-                call    var_alloc_or_find   ; HL = the entry (found or newly inserted), or
-                                            ; raises Out of memory
-                inc     hl
-                inc     hl
-                inc     hl                  ; HL -> dest descriptor (entry+3)
-                ex      de,hl               ; DE = the dest descriptor (blk+4)
-                pop     hl                  ;                          [SAVED_TEMPPT]
-                call    str_resolve         ; HL = the source (blk+2), where it is now
-ssk_store:                                  ; str_set_at (str-engine.asm, LET's
-                                            ; lookup-free copy) joins here
-                call    str_store
-                pop     hl                  ; [SAVED_TEMPPT]
-                ld      (TEMPPT),hl         ; release the source
-                ret
 
 ; --- parse_lineno: the resident stub for the overflow ROM line-number scanner ------
 ; The scanner body is page-1 tenant OVF_IDX_PARSELN (overflow/lineno.asm).
@@ -774,8 +475,8 @@ clear_vars:
                 ld      b,26                ; to DOUBLE (8) -- DEFINT/SNG/DBL/STR are
                 ld      a,8                 ; re-established by re-running their statements
 cv_deftbl:                                  ; (RUN clears here first, then the program's
-                ld      (hl),a              ;  DEF lines run); consulted by var_name_key /
-                inc     hl                  ;  var_str_type at every variable reference
+                ld      (hl),a              ;  DEF lines run); consulted by var_name_key
+                inc     hl                  ;  at every variable reference
                 djnz    cv_deftbl
                 call    rnd_reset           ; RND state to S0 on NEW/CLEAR/RUN and cold boot
                 ; Reset the string heap and temp-descriptor stack (heap_reset, in

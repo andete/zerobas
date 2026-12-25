@@ -4405,6 +4405,8 @@ evidence/printfull_knife.py	45c012b76902				n/a
 evidence/printspeed_probe.py	a6afbfa802e4				n/a	
 evidence/printzone_probe.py	bae3df982644				n/a	
 evidence/prnumwrap_knife.py	8863d46c723a				n/a	
+evidence/progflow_probe.out		evidence/progflow_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
+evidence/progflow_probe.py					n/a	
 evidence/progladder_c8.out	f42892606672				unknown	
 evidence/progladder_chain.out	40ad03dce790				unknown	
 evidence/progladder_gaps.out	f0ca8bc6f839				unknown	
@@ -4587,7 +4589,7 @@ evidence/resnextdirect_measure.out	04fb1237b328				unknown
 evidence/resnexteol_measure.bas	9305055035b2				n/a	
 evidence/resnexteol_measure.out	9305055035b2				unknown	
 evidence/resnextlast_measure.bas	04fb1237b328				n/a	
-evidence/resnextlast_measure.out	04fb1237b328				unknown	
+evidence/resnextlast_measure.out	04fb1237b328	probes/basic/basic_probe_resnext.py			inferred	cite:basic/interp.asm
 evidence/resnexttron_measure.bas	04fb1237b328				n/a	
 evidence/resume_contxt.out	18628eadeec3	per row a program 10 ONERRORGOTO90 / 20 <first> / 25 ?"L25" / 30 ?"END":END / 90 ?ERR;:<handler>, RUN; the screen on Philips VG-8020 || zerobas_MSX1_EU			stated	file
 evidence/resume_leftover.out	ce3963c4d51f	per row a program 10 ONERRORGOTO90 / 20 <line>:?"SAME" / 30 ?"NEXT":END / 90 <handler>, RUN, the screen afterwards			stated	file

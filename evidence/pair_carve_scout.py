@@ -178,8 +178,8 @@ def selftest() -> int:
         fails.append(f"planted pair not counted twice: {c[('inc hl','call eval')]}")
     if c[("call eval", "lbl:")] != 0:
         fails.append("a LABEL was treated as an instruction")
-    if "tokskip-body.inc" not in sub_included():
-        fails.append("tokskip-body.inc is not detected as overflow-included -- the "
+    if "tokpay-body.inc" not in sub_included():
+        fails.append("tokpay-body.inc is not detected as overflow-included -- the "
                      "tenant-escape guard would let a helper call cross into overflow/")
     if isize("call skip_spaces") != 3 or isize("or a") != 1 or isize("ret") != 1:
         fails.append("the sizer disagrees with known encodings (call=3, or a=1, ret=1)")

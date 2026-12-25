@@ -18,7 +18,7 @@
 ; Technical Handbook (see sysvars.inc, PROVENANCE.md). No disassembly.
 ;
 ; Entry: do_vpoke / do_out, HL -> the bytes after the statement token. On success
-; continue the statement loop (jp exec_stmt) so the verbs chain on one line.
+; continue the statement loop (`ret`) so the verbs chain on one line.
 
 ; --- do_vpoke: VPOKE addr,value -------------------------------------------
 ; addr = VRAM address (full 16-bit, 0..&H3FFF used on TMS9918); value low byte.
@@ -35,7 +35,8 @@ do_vpoke:
                 ld      h,b
                 ld      l,c                 ; HL = VRAM address (WRTVRM wants it here)
                 call    WRTVRM              ; write A to VRAM[HL]
-                jp      pop_exec            ; run the next statement
+                pop     hl
+                ret                         ; run the next statement
     ENDIF
 
 ; --- do_out: OUT port,value -----------------------------------------------
@@ -53,7 +54,7 @@ do_out:
                                             ; guard around `out (c),a` (out preserves HL).
                 ld      a,e                 ; A = low byte of value
                 out     (c),a               ; raw Z80 port write
-                jp      exec_stmt           ; HL still the cursor (out preserves it)
+                ret                         ; HL still the cursor (out preserves it)
 
 ; --- vdp_comma_byte: `,<byte>` after a first argument -----
 ; in: DE = the first argument (already checked by the caller's own domain),

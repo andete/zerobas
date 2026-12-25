@@ -57,5 +57,5 @@ exn_next:
                 jp      stmt_error
 exn_taken:
                 pop     de                  ; [text]
-                jp      exec_stmt
+                ret
 

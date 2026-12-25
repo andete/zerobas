@@ -15,8 +15,7 @@ Oracle basis per case group:
   MSX-BASIC language reference)"; `SCORE`, `SC`, `SCX` all key to (S,C).
 - clear_vars: clears VARTAB region (zero VARSLOTS*VARENTSZ bytes) + STRTAB name0
   slots (STRSLOTS entries, STRENTSZ apart); asserted against code in clear_vars.
-- var_str_type: A=1/CF=1 iff `$` suffix follows the identifier; A=0/CF=0 otherwise
-  (vars.asm:var_str_type inline comment + vst_yes/pop-hl/xor-a branches).
+- ptr_get: the variable named, found or made: its type, its value's address, the cursor.
 """
 
 import os
@@ -50,7 +49,7 @@ def run():
     s = m.sym
 
     # Scalars live in the contiguous chain the ARY overflow ROM tenant manages (arrays
-    # slice-4b), reached through var_store_fac / var_load_fac keyed on
+    # slice-4b), reached through var_store_val / var_load_fac keyed on
     # (name0, name1, TYPE). The keying rules are what every case below asserts.
     TYPE_INT = 2                  # VARTYPE: 2/4/8 = int16/single/double, 1 = string
     DEFTBL_STR = s["DEFTBL_STR"]  # the DEFtbl's STRING code (namespace P), read
@@ -72,7 +71,7 @@ def run():
     def set_key(b, c, value):
         """Store `value` as an int16 scalar under key (b, c)."""
         m.poke(s["FACTYP"], 2)         # DE carries a plain int16
-        m.call("var_store_fac", b=b, c=c, a=TYPE_INT, de=value)
+        m.set_num(b=b, c=c, a=TYPE_INT, de=value)
 
     def get_key(b, c):
         """Read the int16 scalar under key (b, c); 0 if unset."""
@@ -180,31 +179,18 @@ def run():
           f"(X was {live_x:#06x}, now X={val_x}, Y={val_y})")
 
     # ==================================================================
-    # Case 7: var_str_type — '$'-suffixed name → A=1, CF=1.
-    # Plain name → A=0, CF=0. HL is NOT advanced by var_str_type.
-    # Oracle: var_str_type code comment "A = 1 if a `$` suffix follows …
-    # CF = the A==1 condition is also reflected".
+    # Case 7: ptr_get -- the target of a statement: its type, its value's address, the cursor behind it. It is made once.
     # ==================================================================
-    # String variable name "A$"
-    poke_name(m, NAMEBUF, "A$")
-    cpu_s = m.call("var_str_type", hl=NAMEBUF)
-    ok_str = (cpu_s.a == 1) and carry(cpu_s)
-    fails += not ok_str
-    print(f"{'PASS' if ok_str else 'FAIL'}  var_str_type 'A$' → A={cpu_s.a}, CF={int(carry(cpu_s))}")
-
-    # Integer variable name "A" (no $)
-    poke_name(m, NAMEBUF, "A")
-    cpu_i = m.call("var_str_type", hl=NAMEBUF)
-    ok_int = (cpu_i.a == 0) and not carry(cpu_i)
-    fails += not ok_int
-    print(f"{'PASS' if ok_int else 'FAIL'}  var_str_type 'A' → A={cpu_i.a}, CF={int(carry(cpu_i))}")
-
-    # Multi-char string variable "AB$"
-    poke_name(m, NAMEBUF, "AB$")
-    cpu_abs = m.call("var_str_type", hl=NAMEBUF)
-    ok_abs = (cpu_abs.a == 1) and carry(cpu_abs)
-    fails += not ok_abs
-    print(f"{'PASS' if ok_abs else 'FAIL'}  var_str_type 'AB$' → A={cpu_abs.a}, CF={int(carry(cpu_abs))}")
+    reset_tables()
+    for text, name, ty in (("A$=", ("A", 0), 3), ("A=", ("A", 0), 8), ("AB$ =", ("A", ord("B")), 3), ("A B$=", ("A", ord("B")), 3), ("AB%=", ("A", ord("B")), 2)):
+        m.poke(NAMEBUF, text.encode() + b"\0")
+        cpu = m.call("ptr_get", hl=NAMEBUF)
+        a, de, hl = cpu.a, cpu.de, cpu.hl
+        head = bytes(m.mem[de - 3:de])
+        again = m.call("ptr_get", hl=NAMEBUF).de
+        ok = a == ty and head == bytes([ty, ord(name[0]), name[1]]) and m.mem[hl] == ord("=") and again == de
+        fails += not ok
+        print(f"{'PASS' if ok else 'FAIL'}  ptr_get {text!r}: type {a}, header {head.hex()}, found again {again == de}")
 
     # ==================================================================
     # Case 8: a variable is its two letters AND its type: store three, read three.
@@ -213,7 +199,7 @@ def run():
     keys = [("A", "\0", 8, 0x2222), ("A", "B", 8, 0x1111), ("A", "\0", TYPE_INT, 0x0444)]
     for n0, n1, vtype, val in keys:
         m.poke(s["FACTYP"], 2)
-        m.call("var_store_fac", b=ord(n0), c=ord(n1), a=vtype, de=val)
+        m.set_num(b=ord(n0), c=ord(n1), a=vtype, de=val)
     got = [m.call("fac_to_int_strict", de=m.call("var_load_fac", b=ord(n0), c=ord(n1), a=vtype).de).de
            for n0, n1, vtype, _ in keys]
     ok_typed = got == [k[3] for k in keys]

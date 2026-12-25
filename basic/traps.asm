@@ -15,8 +15,7 @@
 ; statements' states), es_trap, ct_find, check_traps (fire the highest-priority
 ; pending trap that is ON) and trap_return_check (the RETURN re-enable).
 ; check_traps is called only when TRAPPEND is non-zero, so the per-statement cost
-; is one RAM load. trap_pend / trap_pend_late set that byte. The file also holds
-; tgt_store_ref and its neighbours (the string target stores).
+; is one RAM load. trap_pend / trap_pend_late set that byte.
 ;
 ; INTERVAL is an MSX1 statement (it works on the VG-8020); it is not a keyword
 ; but a reserved-word compound INT+"ER"+VAL (docs/spec-basic-interrupt-traps.md
@@ -44,48 +43,6 @@ tpd_set:
 trap_pend_late:
                 ld      a,2
                 jr      tpd_set
-
-; --- tgt_store_ref: a READ string, by reference ----------------------------
-; The string target stores (basic/vars.asm's) live here.
-; in:  BC = key (scalar targets only), DE = the item's first byte IN THE PROGRAM
-;      TEXT, STRSCR[0] = its length, (TGT_ADDR).
-; The descriptor [len][ptr] is written straight into the target: no heap body.
-; A READ string is charged nothing, as on the VG-8020 (9 x 40-char DATA rows READ
-; into A$() leave FRE("") at 200). The heap's GC leaves a descriptor that points
-; outside the string space alone; MID$ copies such a body out before writing
-; (overflow/strheap.asm sh_mid_store); an edit, NEW or LOAD clears the variables, so
-; none can dangle.
-; Evidence: probes/basic/basic_probe_readref.py.
-tgt_store_ref:
-                ld      hl,RVDESC
-                ld      a,(STRSCR)
-                ld      (hl),a
-                inc     hl
-                or      a
-                jr      nz,tsr_ptr
-                ld      d,a
-                ld      e,a                 ; length 0 -> ptr 0, the heap's convention
-tsr_ptr:
-                ld      (hl),e
-                inc     hl
-                ld      (hl),d
-tgt_store_desc:                             ; RVDESC already filled
-                ld      de,(TGT_ADDR)
-                ld      a,d
-                or      e
-                jr      nz,tsr_put          ; an array element: DE = its descriptor
-                ; The scalar's slot through var_alloc_or_find (type 1, the `$`
-                ; unifier): HL = the entry; no room raises Out of memory.
-                ld      a,DEFTBL_STR
-                call    var_alloc_or_find
-                ld      de,3
-                add     hl,de
-                ex      de,hl               ; DE -> the scalar's descriptor
-tsr_put:
-                ld      hl,RVDESC
-                ld      bc,3
-                ldir
-                ret
 
 ; es_trap: exec_stmt's statement-boundary trap test.
 ;   IN:  TRAPPEND != 0, HL = the statement about to run (spaces not yet skipped;

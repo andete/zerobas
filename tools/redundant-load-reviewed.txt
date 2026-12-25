@@ -61,7 +61,7 @@ inc_eval         CLOBBER  returns the value in DE; A is scratch, HL the advanced
 #   load did not skip spaces and `LEFT$("AB" ,1)` was a Syntax error here where
 #   both references accept it. The reload is still live -- skip_comma does it --
 #   but it is no longer a bare `ld a,(hl)` for this check to see.
-var_name_key     CLOBBER  returns A = the RESOLVED TYPE (VARTYPE), HL past the name
+res_ctx          POINTER  returns HL = the separator before the statement, A = 0 from ONEFLG
 # tape_parse_name -- RETIRED 2026-09-05 (D-CSAVEEXPR). It read:
 #   tape_parse_name  CLOBBER  exits through a djnz fill loop; A is loop
 #                             residue

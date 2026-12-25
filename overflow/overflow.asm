@@ -15,10 +15,10 @@
 ; at $4010 in page 1). Each tenant is its own source file, included in the page
 ; it runs in:
 ;   page 0: tkfloat, basic/tokenise.inc, detok, arrays, strheap, printusing,
-;           graphics, readdata, plus the
+;           graphics, plus the
 ;           sub-local keyword table the detokeniser reads;
 ;   page 1: the math functions (mathwrap and the fp_* files), deftype, lofu32,
-;           errtrap, mcl, lineedit, casmatch, title,
+;           mcl, lineedit, casmatch, title,
 ;           bload, save, errmsg, lineno, punum, readline, cursor,
 ;           grpprt, edctrl, frelive, loadsave, tapeprog, scrstmt, pgmedit, beep, paint.
 ; Besides the tenants this file holds the page-0 interrupt entry (ovf_isr), the
@@ -284,9 +284,6 @@ tokenise_ei:
 ; Index 8 (graphics_tenant): the SCREEN-2 geometry engine's page-0 island, the VDP
 ; direct-port I/O floor + its interrupt-under-draw self-test. Self-contained: touches
 ; only the VDP ports + page-3 RAM result cells (docs/spec-basic-graphics-g1.md).
-; --- READ's search for the next DATA item; it brings page 0 its own tok_skip copy
-; (basic/tokskip-body.inc).
-                include "readdata.asm"
 ; --- KEY n,"str" / KEY LIST / function-key defaults ----------------------------------
 
 ; --- p0cb: the call back into MAIN from this page ---------------------------------
@@ -378,8 +375,9 @@ ovf_p1_table:
                 jp      mw_tan                  ; 8 (OVF_IDX_TAN) TAN = SIN/COS
                 jp      mw_rnd                  ; 9 (OVF_IDX_RND) RND: 14-digit BCD LCG advance
                 jp      deftype_tenant          ; 10 (OVF_IDX_DEFTYPE) DEFINT / DEFSNG / DEFDBL / DEFSTR (overflow/deftype.asm)
-                jp      scan_stmt_end           ; 11 (OVF_IDX_SCANSTMT) RESUME NEXT's quote-aware statement advance; a pure leaf
-                                                ;   that walks only tokenised program RAM text
+                ret                             ; 11: free
+                nop
+                nop
                 ret                             ; 12: free
                 nop
                 nop
@@ -484,11 +482,6 @@ ovf_p1_ping:
 ; test inline (the page-0 is_letter / upcase are unmapped here).
                 include "deftype.asm"
 
-; scan_stmt_end (index 11, overflow/errtrap.asm; docs/spec-basic-error-handling-s2b-packet.md §5.5):
-; RESUME NEXT's statement advance. A
-; pure leaf (no resident-ABI import); arguments and result go through RAM
-; (SSE_IN/SSE_OUT/SSE_EOL).
-                include "errtrap.asm"
 
 ; lineedit_tenant (numbered-line editor TXTTAB-memmove engine, index 15,
 ; overflow/lineedit.asm; docs/spec-eviction-g4-space.md §4). Needs the resident-ABI

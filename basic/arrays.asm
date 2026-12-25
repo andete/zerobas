@@ -134,6 +134,11 @@ vars_empty:
 ; Stack between two subscripts: [count], the values with the last on top, [name], [type:op], [return].
 ; Clobbers A, BC, IX.
 ; Evidence: evidence/vartab_run.out.
+ary_op0_vt:                                 ; an element of the array BC of type (VARTYPE), HL on the `(`
+                ld      a,(VARTYPE)
+ary_op0_resolve:                            ; the same, A = the type
+                ld      d,a
+                ld      e,0                 ; not DIM: makes the array on its first use
 ary_parse_call:
                 push    de
                 push    bc
@@ -196,7 +201,7 @@ ed_next:                                    ; list continuation; also reached by
                 inc     hl
                 jr      ed_lp
 ed_done:
-                jp      exec_stmt
+                ret
 
 ; --- ex_erase: ERASE statement. HL enters on the ERASE token. --------------
 ; docs/spec-basic-arrays-slice2-erase.md §4.1.
@@ -233,56 +238,6 @@ ee_synerr_pop:                              ; ex_def_err (usr.asm) aliases this 
                 pop     af                  ; arrives with AF pushed
                 jp      stmt_error
 
-; asw_wb_int: reached only as vars.asm's `vsf_wb_int`; the array store itself
-; is ary_store_write in basic/program.asm.
-asw_wb_int:
-                ld      de,(VS_INT_VAL)     ; the coerced value
-                ld      (hl),e
-                inc     hl
-                ld      (hl),d
-                ret
-
-; --- ex_let_arr: array-element assignment  A(i[,j...]) = <expr> -----------
-; BC=key, (VARTYPE)=type, HL=cursor at '(' on entry (reached from ex_let,
-; interp.asm, right after var_name_key). Resolves the element address via
-; ary_op0_vt before evaluating the right side, so a right side that uses arrays
-; itself can reuse the ARY_ cells without disturbing the resolved target. Then
-; coerces+stores like the scalar path (var_store_fac's contract, mirrored by
-; ary_store_write).
-;
-; The RHS `eval` can allocate a scalar, and a scalar allocation shifts the
-; whole array region up by the entry's size, so the resolved element address
-; would go stale. Everything at or above ARYTAB shifts by exactly the amount
-; ARYTAB moves, so the address is corrected by the before/after ARYTAB delta:
-; ary_snapshot_offset / ary_apply_offset (basic/vars.asm, page 1) do the work.
-; No current expression allocates a scalar (VARPTR only finds, as the VG-8020; LET/FOR
-; create their target before the right side); the correction stays as a guard
-; (docs/spec-basic-arrays-slice4b-scalar-reloc.md §13a).
-ex_let_arr:
-                call    ary_op0_vt     ; HL=cursor, DE=elem_addr
-                ; z80flow: depth 0
-                call    ary_snapshot_offset ; push [OFFSET]=ARYTAB-ADDR
-                                            ; (page 1); HL=cursor preserved
-                ld      a,(ARY_TYPE)
-                push    af                  ; [TYPE]
-                call    skip_eq             ; skip_spaces + cp EQ_TOKEN
-                jp      nz,ela_err
-                call    inc_eval            ; DE=RHS value, HL=cursor advanced
-                                            ; [TYPE],[OFFSET] are not popped on an
-                                            ; error: raise_error re-bases SP
-                pop     af                  ; TYPE
-                ex      (sp),hl             ; [CURSOR] takes [OFFSET]'s slot; HL=OFFSET
-                push    hl                  ; [OFFSET] back on top for the apply
-                call    ary_apply_offset    ; pops [OFFSET]; HL = the CORRECTED element
-                                            ; address (DE holds the live RHS value/FAC,
-                                            ; untouched, which ary_store_write reads)
-                call    ary_store_write     ; HL=elem addr,A=type; DE/FAC=RHS -> writes
-                pop     hl                  ; [CURSOR] restored (it rode the stack)
-ela_done:                                   ; (ex_let_arr_str's exits join here by jr)
-                jp      exec_stmt
-; ela_err lives in basic/vars.asm (page 1), reached via the `jp` above (out of
-; `jr` range). It discards exactly two stack words, [TYPE] and [OFFSET].
-
 ; --- ev_f_arr: array-element rvalue  A(i[,j...])  --------------------------
 ; BC=key, (VARTYPE)=type, HL=cursor at '(' on entry (reached from ev_f_var,
 ; expr.asm, right after var_name_key; ev_f reaches ev_f_var only for a plain
@@ -307,59 +262,6 @@ ev_f_arr:
 ; ev_f_svar), both built on ary_op0_resolve.
 ; =============================================================================
 
-; --- ary_op0_resolve: BC=key, A=type, HL=cursor at '(' -> resolves an ------
-; array element address (op=0 RESOLVE, auto-dim on first touch). Shared by
-; every resolve-then-something site: ex_let_arr (TYPE=VARTYPE) and
-; ex_let_arr_str/str_eval_arr (a string).
-; Out: HL=cursor, DE=element address (== ARY_ADDR). An error raises.
-; Clobbers A,B,C,D,E,H,L,IX.
-; It must CALL ary_parse_call, not fall into it: one call frame less under
-; every array reference shifts the out-of-memory edge by 2 B (the VG-8020
-; refuses there). The `ary_op0_vt` entry (type = (VARTYPE)) falls into it and
-; keeps that depth.
-ary_op0_vt:                                 ; the same, type = (VARTYPE) (ex_let_arr, ev_f_arr)
-                ld      a,(VARTYPE)
-ary_op0_resolve:
-                ld      d,a                 ; TYPE
-                ld      e,0                 ; op = 0 (RESOLVE, auto-dim)
-                call    ary_parse_call
-                ret
-
-; --- ex_let_arr_str: string array-element assignment  S$(i[,j...])=<expr$> -
-; BC=key, HL=cursor at '(' on entry (reached from ex_let_str, interp.asm,
-; right after var_name_key; a `$` name followed by '(' is a subscript, the
-; string sibling of the ex_let_arr / ev_f_arr disambiguation). Resolves
-; elem_addr via ary_op0_resolve (type=1) BEFORE evaluating the RHS: the RHS's
-; str_eval may itself resolve a nested array element through str_eval_arr,
-; which clobbers the shared ARY_KEY/ARY_TYPE/ARY_NIDX/ARY_IDXP/ARY_ADDR param
-; block. So the LHS element address is kept on the stack, not in RAM, across
-; str_eval (the same hazard and fix as ex_let_arr). Once the RHS is stable
-; (STRPTR set, no further array engine calls to race), the LHS address is
-; re-published as ARY_ADDR and op=3 (COPY_STR) does the copy; it must run
-; strictly after the RHS is done, never fused with the resolve.
-;
-; Like ex_let_arr, a VARPTR sub-argument in the RHS (S$(0)=MID$(A$,VARPTR(B)))
-; can allocate a scalar during str_eval and shift the array region, so the
-; address is guarded by ary_snapshot_offset / ary_apply_offset (basic/vars.asm,
-; page 1): one [OFFSET] word on the stack.
-ex_let_arr_str:
-                ld      a,DEFTBL_STR
-                call    ary_op0_resolve     ; HL=cursor, DE=elem_addr
-                call    ary_snapshot_offset ; push [OFFSET] -- guarded across str_eval
-                call    skip_eq             ; skip_spaces + cp EQ_TOKEN
-                jp      nz,elas_err
-                call    str_eval_next       ; past '=', STRPTR -> RHS
-                                            ; descriptor, HL advanced
-                call    ary_apply_offset_hl_sub ; pops [OFFSET]; HL=cursor
-                                            ; PRESERVED (str_eval's own advance),
-                                            ; DE = the CORRECTED elem_addr
-                push    hl
-                ex      de,hl
-                call    let_ref_at          ; the scalar LET's store (basic/str-engine.asm)
-                pop     hl
-                jr      ela_done            ; ex_let_arr's exec_stmt tail
-; elas_err lives in basic/vars.asm (page 1), reached via `jp` above (out of `jr` range); it
-; discards exactly one stack word ([OFFSET]).
 
 ; --- str_eval_arr: a string array element as an operand ---------------------
 ; BC = key, HL = the cursor at `(` (from ev_f_svar, basic/strvar.asm). STRPTR := the element,

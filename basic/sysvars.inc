@@ -671,12 +671,6 @@ TKRTOK          equ     $F6EC   ; tokeniser: &H/&O constant token to emit, $0C/$
 ; prompt on. Every NUMBUF user formats a 16-bit integer and consumes it at once
 ; (printed, copied to a heap string or to LINEBUF); none runs while a float's FOUTBUF
 ; text or the math functions' scratch on FOUTBUF is live.
-; MID$-statement: the destination variable's descriptor address, stashed for one
-; MID$(A$,n,m)=B$ so the token cursor can stay in HL through the argument parse. It
-; must survive the RHS evaluation, so it does not alias NUMBUF (HEX$/OCT$ digit
-; building uses NUMBUF).
-MIDS_DEST       equ     WSTX    ; MID$ statement: the target descriptor's address (2 B)
-                                ; held across MID$'s / LSET's RHS: WSTX, which no expression reaches
 ; Console INPUT: the LINEBUF read cursor for linebuf_getbyte (2 B)
 ; (basic/input.asm). A 16-bit POINTER: LINEBUF ($F55E) crosses $F600, so a single low
 ; byte under `ld h,high LINEBUF` would not reach it.
@@ -828,14 +822,6 @@ FN_RESUME       equ     $F6BC   ; cursor past a filename expr (2 B) -- the refer
 ; live cursor, so an omitted axis is re-applied unchanged and needs no present-flag of its own.
 LOC_COL         equ     WSTX   ; 1 B: LOCATE's parsed column, pre-clamp (WSTX)
 LOC_ROW         equ     WSTX + 1   ; 1 B: LOCATE's parsed row, pre-clamp (WSTX+1)
-; --- SWAP (basic/missing.asm ex_swap) ---------------------------------------
-; SWAP writes two lvalues, so it holds the first operand's resolved address and type across the parse of the
-; second, which runs a nested eval() for any subscript list; nothing in a register survives that. The SW_* cells
-; overlay the reference's SWPTMP (SWAP's scratch; BLOAD's CURPTR.. share it, never live in one statement).
-SW_ADDR         equ     $F7BC   ; 2 B: the operand just resolved
-SW_TYPE         equ     $F7BE   ; 1 B: its type (1 = string, 2/4/8 numeric)
-SW_ADDR1        equ     $F7BF   ; 2 B: operand 1, held across operand 2's parse
-SW_TYPE1        equ     $F7C1   ; 1 B: operand 1's type
 SVT_SP          equ     $F7C2 ; 2 B: the overflow ROM SAVE tenant's SP at dispatch, so its
                                 ; sv_tape_err aborts. At SWPTMP+6, outside CURPTR..EXECPTR, which BSAVE uses while the SAVE
                                 ; tenant runs. Borrowed: SWAP is a statement and never runs inside a BSAVE/SAVE/CSAVE.
@@ -849,8 +835,7 @@ PLN_PTR         equ     $F7B2   ; 2 B: LINEBUF pointer at the body (HL)
 
 ; --- Phase 1: minimal string-variable store (own-design; see PROVENANCE.md) --
 ; String variables are keyed by the same 2-character name as numeric ones and live in the unified scalar chain
-; [VARTAB, ARYTAB) beside the numeric scalars (basic/vars.asm str_get_key/str_set_key over
-; basic/varfind.asm). STRMAX is a build-wide knob, consulted by string-heap body allocation.
+; [VARTAB, ARYTAB) beside the numeric scalars (basic/varfind.asm). STRMAX is a build-wide knob, consulted by string-heap body allocation.
 ; Evidence: docs/spec-basic-arrays-slice4c-string-scalar-unification.md §5.
 STRMAX          equ     255     ; string heap
 
@@ -926,16 +911,9 @@ DISKOP_STATUS   equ     $FCAE   ; tenant -> main: the disposition (1 B)
                                 ; 0 = ok (Cy=0 / Z set); nonzero = error (Cy=1)
                                 ; or no-match (NZ), per primitive
 DEFT_STATUS     equ     DISKOP_STATUS   ; tenant -> main: 0 ok / 1 = stmt_error
-; --- D-ARYLV: the resolved lvalue TARGET of a READ / INPUT / LINE INPUT -------
-; docs/spec-basic-arylv.md §4.3. tgt_parse (basic/vars.asm) writes it; the two
-; tgt_store_* helpers read it to pick their destination:
-;   0        -> a SCALAR: store through the key in BC (var_store_fac/str_set_key)
-;   nonzero  -> an ARRAY ELEMENT at that address (ary_store_write / ARY_OP=3)
-; A resolved element address is never 0, so the cell needs no separate flag byte.
-; ARY_ADDR is deliberately not reused: a stale address would
-; turn a scalar store into silent memory corruption, guarded only by a property
-; nothing enforces.
-TGT_ADDR        equ     $F667           ; $F667: element address, or 0 = scalar (2)
+; --- the target of LET / FOR / READ / INPUT / MID$: where its value stands, a variable's or an element's.
+; tgt_parse (basic/vars.asm) writes it, the stores read it. docs/spec-basic-arylv.md §4.3.
+TGT_ADDR        equ     $F667           ; $F667: the value's address (2)
 ; All four DEFtype verbs reach one handler (basic/usr.asm `ex_deftype`) and one
 ; tenant (overflow/deftype.asm `deftype_tenant`), with no extra ABI cell to say which.
 ; The tenant reads the byte one below the handed-over DEFT_PTR cursor: that byte is
@@ -1226,14 +1204,6 @@ CAS_WANT        equ     $F866   ; requested 6-char tape name, space-padded (6) -
                 db      FILNAM_MUST_BE_CAS_WANT
     ENDIF
 SCAN_K          equ     CAS_WANT+1 ; SCANR's last SCREEN 2 run (2), FILNAM+1 $F867 as the VG-8020 keeps it
-; scan_stmt_end (OVF_IDX_SCANSTMT, overflow/errtrap.asm) result, for RESUME NEXT
-; (docs/spec-basic-error-handling-s2b-packet.md §5.5). Aliased over the tape
-; CSAVE/BSAVE write scratch (RESUME NEXT and a tape CSAVE/BSAVE never run at the same instant). No input cell: the tenant reads ERRTXT
-; directly. $0000 doubles as the failure sentinel (a real statement/line pointer
-; is never $0000). RAM, so visible from main and the overflow ROM page-1 tenant.
-SSE_OUT         equ     TSV_PTR ; tenant -> main: next statement's start, or
-                                ; $0000 if the erroring line's own link was
-                                ; $0000 (degenerate -- nothing to resume to) (2)
 ; Disk BASIC FILES scratch; dead outside a FILES listing. The disk ROM's own cell, inside
 ; its claim: under MS-BASIC the selector must not sit in a system variable ($FCAC is
 ; KANAST under Microsoft's BIOS, and a Japanese MSX typed kana after FILES).
@@ -1949,17 +1919,11 @@ VARTYPE         equ     $F87C   ; var_name_key: the resolved type (2/4/8) of the
                                 ; ev_f_varptr/ex_let right after var_name_key. Over NLONLY (idle on zerobas and
                                 ; C-BIOS), not the DAC tail: READ resolves its target (this cell) before
                                 ; tk_float parses the DATA item over TKDCOUNT (1)
-VS_TARGET_TYPE  equ     $F800   ; var_store_fac/var_alloc_or_find (vars.asm): the target type parameter,
-                                ; stashed across the coercion calls that clobber A. DAC tail, over TKSTORED (1)
-VS_INT_VAL      equ     $F801   ; var_store_fac (vars.asm): the coerced int16 value (fac_to_int_strict's DE),
-                                ; stashed across the var_alloc_or_find call that clobbers DE, so the int
-                                ; write-back sees the value and not leftover VAREND. DAC tail, over
-                                ; TKFLAGS / TKPC (2)
 ; --- Math float pack, slice F3 S3b RAM ------------------
 ; docs/concepts/variables.md. The per-letter DEFTBL: a 26-byte map (index name0-'A', A..Z)
 ; holding the default type of an unsuffixed name starting with that letter: 2 int / 4 single / 8 double /
 ; 3 string (DEFTBL_STR). Written by DEFINT/DEFSNG/DEFDBL/DEFSTR ranges (ex_deftype, usr.asm); read by
-; var_name_key (numeric default type) and var_str_type (string vs numeric). Reset to all-8 (double) by
+; var_name_key. Reset to all-8 (double) by
 ; clear_vars at INIT/RUN.
 ; It sits at the published address and uses the references' encoding (a float type code), so
 ; PEEK($F6CA + letter) reads a variable's default type. (docs/spec-basic-deftbl-strcode.md)
@@ -1973,8 +1937,6 @@ VS_INT_VAL      equ     $F801   ; var_store_fac (vars.asm): the coerced int16 va
 ;                 references do (`DEFSTR A` / `FOR AB=1 TO 3` is ERR 13)
 ;   var_name_key's vnk_dollar writes DEFTBL_STR for an explicit `$` suffix, so
 ;                 `B=1+A$` is Type mismatch as on the references.
-; var_str_type (basic/vars.asm) reads this code raw and must keep doing so: it is used
-; symmetrically by overflow/deftype.asm's write.
 DEFTBL_STR      equ     3       ; an unsuffixed name of this letter is a string
                                 ; var. A namespace-P code: never hand it to the chain (ARY_TYPE) or to a `ldir` count.
 ; --- Math pack slice 1a RAM ------------------------------
@@ -2008,12 +1970,9 @@ OVF_IDX_INTTEST   equ 3      ; the interrupt self-test tenant (overflow/overflow
 ; The string tenant's operations, basic/str-engine.asm sh_go -> overflow/strheap.asm she_table.
 SHOP_GC         equ     0       ; collect garbage
 SHOP_MID        equ     1       ; the MID$ statement's store
-SHOP_VALSCR     equ     2       ; VAL's parse of the STRSCR field
-SHOP_VAL        equ     3       ; VAL's parse of a string
-SHOP_FRE        equ     4       ; FRE(""): collect, then the free string space
-SHOP_READ       equ     5       ; the next DATA item
-SHOP_FREVAR     equ     6       ; FRE(0)
-SHOP_FIN        equ     7       ; VAL's parse of the number that stands in the text
+SHOP_VAL        equ     2       ; the number in a text, as VAL reads it
+SHOP_FRE        equ     3       ; FRE(""): collect, then the free string space
+SHOP_FREVAR     equ     4       ; FRE(0)
 OVF_IDX_STRHEAP   equ 5      ; the string-heap engine (overflow/strheap.asm strheap_engine), a pure-RAM leaf.
                                 ; Main-ROM stubs: basic/str-engine.asm `call_strheap` + one SH_* wrapper per op.
                                 ; Op 0 (ALLOC) is not issued by main.
@@ -2038,9 +1997,6 @@ OVF_IDX_TAN       equ 8      ; fp_tan tenant (overflow/fp_sin.asm): SIN(x)/COS(x
                                 ; main-ROM stub basic/expr.asm `evmc_tan`
 OVF_IDX_RND       equ 9      ; fp_rnd tenant (overflow/fp_rnd.asm): the 14-digit BCD LCG advance;
                                 ; main-ROM stub basic/expr.asm `evmc_rnd`
-OVF_IDX_SCANSTMT  equ 11     ; scan_stmt_end tenant (overflow/errtrap.asm): RESUME NEXT's statement advance; a
-                                ; pure leaf that walks tokenised program RAM text and calls nothing in main.
-                                ; Main-ROM stub: basic/interp.asm `ex_resume`'s res_next arm.
 OVF_IDX_PUEMIT    equ 16     ; pu_emit_tenant (overflow/printusing.asm): PRINT USING's numeric PAD + EMIT,
                                 ; built into DETOKBUF for the resident stub to drain (it cannot call pchar
                                 ; itself, hence the buffer, as pu_to_field does). page-0 index space.
@@ -2176,7 +2132,7 @@ MSGESC_SUB      equ     6       ; body = this byte alone -> the overflow ROM ten
     IF MC_TYPE + 1 > TKVALEND
                 db      S14A_DAC_TAIL_GUESTS_OVERRAN_INTO_TKVALEND
     ENDIF
-    IF CVT_MODE != TKNZPOS || VS_TARGET_TYPE != TKSTORED || VS_TARGET_TYPE + 1 != VS_INT_VAL || VS_INT_VAL + 2 != MC_TYPE
+    IF CVT_MODE != TKNZPOS || TKSTORED + 3 != MC_TYPE
                 db      S14A_DAC_TAIL_GUESTS_MUST_NOT_SHARE_A_BYTE
     ENDIF
     IF RVDESC != TEMPBASE || TEMPBASE + 3 != FRETOP

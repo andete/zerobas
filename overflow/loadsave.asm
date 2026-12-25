@@ -78,7 +78,7 @@ ls_sv_tenant:
                 call    p1cb                ; an error is raised there
                 pop     hl
 ls_exec:
-                ld      de,p0_exec_stmt
+                ld      de,p0_stmt_ret
                 ret
 ls_pop_exec:
                 pop     hl

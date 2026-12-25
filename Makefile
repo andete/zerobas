@@ -93,7 +93,6 @@ DEPS  := basic/interp.asm basic/initext.asm basic/title.asm basic/repl.asm \
          basic/bload-body.inc \
          basic/sv-bsvcas.inc basic/sv-tsb.inc \
          basic/sv-tputw.inc basic/sv-tne.inc \
-         basic/tokskip-body.inc \
          basic/deffn.asm basic/keytrap.asm basic/ovfboot.asm \
          basic/title-body.inc \
          basic/kwtable.inc basic/pubent-frcsng.inc basic/pubent-math.inc basic/pubent-getbyt.inc basic/pubent-coord.inc basic/pubent-ptrget.inc basic/mschan.inc basic/fileopen.inc basic/filename.asm basic/filestmt.asm basic/mschan-in.inc basic/mschan-len.inc basic/nisrc.inc \
@@ -136,7 +135,6 @@ OVF_PARTS := overflow/equates.inc overflow/deftype.asm overflow/tkfloat.asm over
              overflow/fp_rnd.asm basic/varwalk.inc overflow/strheap.asm overflow/detok.asm \
              basic/kwtable.inc basic/kwidx.inc \
              overflow/printusing.asm basic/pu-render.inc overflow/punum.asm \
-             overflow/errtrap.asm \
              basic/fat-prim-body.inc \
              overflow/lineedit.asm \
              overflow/casmatch.asm basic/casmatch-body.inc basic/cal-refill-body.inc \
@@ -145,7 +143,6 @@ OVF_PARTS := overflow/equates.inc overflow/deftype.asm overflow/tkfloat.asm over
              overflow/save.asm basic/sv-bsvcas.inc \
              basic/sv-tsb.inc basic/sv-tputw.inc basic/sv-tne.inc \
              overflow/grstmt.asm overflow/errmsg.asm overflow/lineno.asm overflow/readline.asm overflow/cursor.asm \
-             overflow/readdata.asm basic/tokskip-body.inc \
              overflow/title.asm basic/title-body.inc \
              overflow/mcl.asm \
              overflow/math-coeffs.inc basic/sysvars.inc basic/switches.inc cbios/src/hardware.asm cbios/src/systemvars.asm cbios/src/hooks.asm basic/kwtable.inc \

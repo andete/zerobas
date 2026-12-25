@@ -14,7 +14,7 @@
 ; from the public MSX-BASIC language reference. No disassembly.
 ;
 ; Entry: do_poke, HL -> the bytes after the POKE token. On success continues the
-; statement loop (jp exec_stmt), so `poke ...:poke ...` chains on one line.
+; statement loop (`ret`), so `poke ...:poke ...` chains on one line.
 
 ex_poke:
                 inc     hl                  ; HL -> args (past the POKE token)
@@ -32,4 +32,4 @@ do_poke:
                 pop     bc                  ; BC = address
                 ld      a,e                 ; low byte of value
                 ld      (bc),a              ; the POKE
-                jp      exec_stmt           ; HL = cursor; run the next statement
+                ret                         ; HL = cursor; run the next statement

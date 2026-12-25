@@ -219,7 +219,7 @@ class Spans:
     # was handed that directive, `_is_terminator` said no, and the result was a
     # fallthrough edge that does not exist: it makes the next label reachable and
     # hides dead code (16 B, docs/spec-endifwalk.md: `skip_to_eol`/`ste_done`
-    # behind `include "basic/tokskip-body.inc"`, whose real last instruction is
+    # behind an `include` of tok_skip, whose real last instruction is
     # the unconditional `jr tsk_data`, and `fat_delete`).
     # Only `include` is resolved here, by scope decision. Over both builds 68
     # span pairs end on a directive (endif 32, if 22, include 13, else 1), but

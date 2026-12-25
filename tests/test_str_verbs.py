@@ -34,7 +34,7 @@ SYM = tp("zb_strverbs.sym")
 
 SRC = 0xC000     # ASCII expression source
 TOKBUF = 0xC100  # crunched-token buffer
-SETSRC = 0xC300  # str_set_key source descriptor scratch ([len][ptr])
+SETSRC = 0xC300  # set_str source descriptor scratch ([len][ptr])
 BODY = 0xC500    # scratch body the SETSRC descriptor points at (slice-4a heap)
 
 
@@ -101,13 +101,13 @@ def run():
         m.poke_w(TEMPPT, TEMPPOOL)
 
     def set_var(name, value):
-        # A str_set_key source is a STABLE [len][ptr] descriptor (slice-4a §10):
+        # A set_str source is a STABLE [len][ptr] descriptor (slice-4a §10):
         # sh_var_store reads len from (SETSRC) then follows ptr to copy the body
         # into a fresh heap allocation. Point ptr at a scratch body buffer.
         m.poke(BODY, value)
         m.poke(SETSRC, bytes([len(value)]))
         m.poke_w(SETSRC + 1, BODY)
-        m.call("str_set_key", b=ord(name), c=0, de=SETSRC)
+        m.set_str(b=ord(name), c=0, de=SETSRC)
 
     def tok(text):
         m.poke(SRC, text.encode("ascii") + b"\x00")

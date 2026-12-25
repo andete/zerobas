@@ -440,6 +440,17 @@ class Machine:
             a = end
         return out
 
+    def set_num(self, b, c, a, de):
+        """The variable of name BC and type A := the number in hand (FACTYP, DE or FAC), as LET stores it."""
+        at = self.call("var_alloc_or_find", b=b, c=c, a=a).hl + 3
+        return self.call("var_store_val", a=a, hl=at, de=de)
+
+    def set_str(self, b, c, de):
+        """The string variable of name BC := the string whose [length][address] is at DE, as LET stores it."""
+        at = self.call("var_alloc_or_find", b=b, c=c, a=3).hl + 3
+        self.poke_w(self.sym["STRPTR"], de)
+        return self.call("let_ref_at", hl=at)
+
     def empty_vars(self, at):
         """No variables and no arrays, the program ending just under `at` (as vars_reset leaves it)."""
         for c in ("VARTAB", "ARYTAB", "STREND"):

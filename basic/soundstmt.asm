@@ -42,6 +42,6 @@ snd_nomask:
                 ld      a,b
                 out     (PSG_DATW),a        ; write the data byte
                 ei
-                jp      exec_stmt           ; out preserves HL (still the cursor); next stmt
+                ret                         ; out preserves HL (still the cursor); next stmt
 ; snd_illegal is an alias of gb_illegal; its equ is in basic/aliases-early.inc.
 

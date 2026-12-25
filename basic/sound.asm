@@ -38,7 +38,7 @@
 ; disassembly.
 ;
 ; Entry: ex_sound (basic/soundstmt.asm), HL on the SOUND token. On success continue
-; the statement loop (jp exec_stmt) so verbs chain on one `:`-separated line.
+; the statement loop (`ret`) so verbs chain on one `:`-separated line.
 PSG_ADDR        equ     $A0                 ; PSG register-latch port (write reg number)
 PSG_DATW        equ     $A1                 ; PSG data-write port
 PSG_DATR        equ     $A2                 ; PSG data-read port

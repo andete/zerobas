@@ -782,40 +782,21 @@ def _line_tokens(raw):
     return b[4:].hex() if len(b) >= 5 else None
 
 
-# --- INPUT chain-OOM (arrays slice-4c §7.3). Console/LINE INPUT/INPUT# string
-# store surfaces a scalar-chain OOM (str_set_key's ARY_OP=5 path, like
-# ex_let_str's check; scalar.str.chain.oom in CASES) instead of swallowing it
-# (basic/input.asm inpc_vstr/inpc_line, basic/files.asm inp_readvar; reuses
-# check_expr_errors/check_expr_errors_popbc, interp.asm). zb-only (zberr-class):
-# the tight CLEAR ceiling is zb's own chain layout. LINE INPUT is used because
-# it needs no field-list bookkeeping and exercises the SP-clean-site helper
-# (check_expr_errors); console INPUT's extra-word-drop helper
-# (check_expr_errors_popbc) is exercised by every "multi"/"redo"/"extra" case in
-# basic_probe_input.py, just never at OOM. Each LINE INPUT statement needs its
-# own typed response line before the next statement can run, so this cannot fit
-# the (label, mode, lines, kind) CASES shape (whose "err"/"zberr" dispositions
-# anchor on lines[-1], here a response, not the command); it gets its own
-# battery + check function, anchoring screen_tail on the last LINE INPUT
-# statement's echo.
-#
-# Squeeze: a legal ceiling plus a room-filling DIM, as in scalar.str.chain.oom
-# (sizing in its header). The range check guarantees >=678 B of chain headroom,
-# so no legal ceiling squeezes the chain on its own; `CLEAR 200,&H8050` is
-# ERR 7 Out of memory on the VG-8020 and the CF-3300.
-# Non-vacuous (verified by hand): without the input.asm/files.asm fix the tail
-# after the last 'LINE INPUT Z$' echo is plain '1' (the response silently
-# accepted, no OOM text); with it it is '1|Out of memory'.
+# --- LINE INPUT with no room for its variable: Out of memory, before the line is asked for. The references make
+# the variable first as well (evidence/progflow_probe.out, `LINEINPUTA$`). Only zerobas is read here: how full the
+# memory is depends on its own layout. Each LINE INPUT needs its own typed answer, so this is not a row of CASES.
+# The room is used up as in scalar.str.chain.oom (sizing in its header).
 INPUT_OOM = [
     # Z sized as in scalar.str.chain.oom above.
     ("scalar.input.chain.oom",
      ['MAXFILES=0', 'CLEAR 200,47872', 'DIM Z(1798)'] +
      [ln for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ" for ln in (f'LINE INPUT {c}$', '1')],
-     "LINE INPUT Z$", "1|Out of memory"),
+     "LINE INPUT Z$", "Out of memory"),
 ]
 
 
 def input_oom_check():
-    """INPUT chain-OOM battery (see INPUT_OOM's header comment above).
+    """The rows of INPUT_OOM.
     Returns (npass, ntotal)."""
     specs = [("direct", lines) for _, lines, _cmd, _want in INPUT_OOM]
     out = R.run_cases(ZB, specs, batch=True, reset=("NEW", "CLS"),
@@ -919,7 +900,7 @@ def main():
     print("--- S6 GC-stress (zb-only; DETOKBUF sort / gc_slow / disk-cell intact) ---")
     gpass, gtotal = gc_stress_check()
     npass += gpass
-    print("--- INPUT chain-OOM (post-4c Fix 1; zb-only) ---")
+    print("--- LINE INPUT without room (zerobas only) ---")
     ipass, itotal = input_oom_check()
     npass += ipass
     total = len(CASES) + ctotal + atotal + gtotal + itotal

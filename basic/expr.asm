@@ -652,7 +652,8 @@ evnl_digits:
 evnl_fin:
                 push    ix
                 pop     hl
-                ld      a,SHOP_FIN
+                ld      b,255               ; it ends at a character that cannot be in it
+                ld      a,SHOP_VAL
                 call    sh_go_g             ; DE, the type, FAC as VAL; HL = behind it
                 push    hl
                 pop     ix

@@ -66,9 +66,8 @@
 ; An ARRAY ELEMENT as a FIELD / LSET / RSET target
 ; (docs/spec-basic-fldary.md §4.1/§4.2)
 ; ===========================================================================
-; Both parse sites call tgt_parse directly: BC = the name key and (TGT_ADDR) =
-; the element or 0, which is what tgt_store_desc (FIELD) and tgt_desc (LSET / RSET)
-; take. FIELD writes the element's own descriptor, so an element needs no identity
+; Both parse sites call tgt_parse directly: (TGT_ADDR) = the variable's or the
+; element's value, which is what tgt_store_desc (FIELD) and LSET / RSET take. FIELD writes the element's own descriptor, so an element needs no identity
 ; beyond its slot: an ARYTAB move carries the slot (and the pointer in it) along, an
 ; ERASE of a sibling slides it down with the rest (ary_erase), and
 ; a string GC leaves its out-of-heap pointer alone. A failed array resolve does not
@@ -133,7 +132,7 @@ ex_get:
                 rst     $10
                 ld      ix,$01B1            ; GET DATE and GET TIME; CF: it is neither, and HL is as it was
                 call    $015F
-                jp      nc,exec_stmt
+                ret     nc
                 dec     hl
     ENDIF
                 ld      a,GP_VERB_GET
@@ -413,24 +412,8 @@ zb_ptrget:
                 dec     a
                 jp      z,ptrget_array
                 call    req_letter
-                call    tgt_parse           ; BC = the key, (TGT_ADDR) = an element's address or 0
-                push    hl                  ; [past the reference]
-                ld      de,(TGT_ADDR)
-                ld      a,d
-                or      e
-                ld      a,(ARY_TYPE)        ; an element: DE is its address
-                jr      nz,zpg_set
-                ld      a,(VARTYPE)
-                push    af
-                call    var_alloc_or_find   ; HL = the entry
-                inc     hl
-                inc     hl
-                inc     hl
-                ex      de,hl               ; DE = its value
-                pop     af
-zpg_set:
+                call    ptr_get
                 ld      (FACTYP),a
-                pop     hl
                 ret
                 include "basic/mschan-in.inc"
                 ds      $739A - $, $00

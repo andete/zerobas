@@ -35,7 +35,7 @@ SYM = tp("zb_midstmt.sym")
 
 SRC = 0xC000     # ASCII statement source
 TOKBUF = 0xC100  # crunched-token buffer
-SETSRC = 0xC300  # str_set_key source descriptor scratch ([len][ptr])
+SETSRC = 0xC300  # set_str source descriptor scratch ([len][ptr])
 BODY = 0xC500    # scratch body the SETSRC descriptor points at (slice-4a heap)
 
 
@@ -62,7 +62,7 @@ def run():
     # Arrays slice-4a (docs/spec-basic-arrays-slice4a-string-heap.md §2/§5):
     # a string VALUE lives in the compacting heap; the STRTAB slot
     # holds a [len:1][ptr:2] descriptor. heap_reset seeds FRETOP (empty heap) +
-    # TEMPTOP (empty temp stack) as a real cold boot does, so str_set_key's
+    # TEMPTOP (empty temp stack) as a real cold boot does, so set_str's
     # heap_alloc has somewhere to put A$'s body.
     m.call("heap_reset")
 
@@ -81,12 +81,12 @@ def run():
         m.poke(0x9002, b"\x00\x00")
 
     def set_var(name, value):
-        # str_set_key source = a STABLE [len][ptr] descriptor (slice-4a §10):
+        # set_str source = a STABLE [len][ptr] descriptor (slice-4a §10):
         # sh_var_store follows ptr to copy the body into a fresh heap alloc.
         m.poke(BODY, value)
         m.poke(SETSRC, bytes([len(value)]))
         m.poke_w(SETSRC + 1, BODY)
-        m.call("str_set_key", b=ord(name), c=0, de=SETSRC)
+        m.set_str(b=ord(name), c=0, de=SETSRC)
 
     def get_var(name):
         # str_get_key returns HL -> the slot's [len][ptr] descriptor; follow

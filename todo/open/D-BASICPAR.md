@@ -53,6 +53,10 @@
         through the prompt, as the references do (evidence/fileflow_probe.py and .out). About 1,850 bytes less in all, seven source files gone. 93 names as three references read them
         (`filename-acceptance`), a `SAVE` that fails (`saveerr-acceptance`). Fixed on the way: a search for a line ends at a higher number (`basicrows-acceptance`); the disk ROM takes the drive
         from H.NULO and raises a failed read itself, so BASIC no longer looks at a disk cell of our own. Left: 4,037 bytes against a target of 2,500; H.GEND and a table of functions
-        per device, and `BSAVE` and `BLOAD` through H.NULO. ➡️ Next: the overflow ROM gets its name, then running a program.
+        per device, and `BSAVE` and `BLOAD` through H.NULO. The overflow ROM got its name after it.
+      ✅ **STEP 3, RUNNING A PROGRAM 2026-12-25**: a statement's target is found or made once, first, by one routine, and one store takes its address; a statement returns into the
+        run loop; `FOR` stores its start through `LET`, as the references do (evidence/progflow_probe.py and .out). `READ`'s and `RESUME NEXT`'s searches are in the main ROM beside the
+        routine they share, and the four ways into the number reader are one. About 930 bytes less in all. Fixed on the way: `LINE INPUT` with no memory left for its variable is refused
+        before the line is typed, as the references do. Left: 5,522 bytes in this part against a target of 3,100. ➡️ Next: strings.
       ➡️ Step 2 is done on the MSX2 machine but for `KEY(n)`'s traps, which work as on MSX1. MSX2+ and turbo R follow the MSX2 machine: on the MSX2+ slot 3 is
         full, and the turbo R's BIOS is about 700 bytes longer before BASIC and keeps `slot0_page1` in page 1.

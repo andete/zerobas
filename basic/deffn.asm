@@ -100,15 +100,7 @@ exdf_run:
 dfv_next:
                 inc     hl
                 call    req_letter          ; a formal is a NAME, or Syntax error
-                call    var_name_key        ; BC = key, HL past name + suffix
-                ld      a,(hl)
-                cp      '('
-                ld      a,(VARTYPE)
-                jr      z,dfv_ary           ; an array formal: resolved now
-                push    hl
-                call    var_alloc_or_find            ; created zero-valued if new; Out of
-                pop     hl                  ; memory raised inside (the raise resets SP)
-dfv_after:
+                call    ptr_get             ; made if new; an element's subscripts are worked out
                 call    skip_spaces         ; A = the character after the name
                 cp      ','
                 jr      z,dfv_next
@@ -129,10 +121,7 @@ dfv_done:
                 ; (basic/interp.asm) takes the terminator in C.
                 ld      c,COLON
                 call    tok_skip_to
-                jp      exec_stmt
-dfv_ary:
-                call    ary_op0_resolve     ; DIMs on first use, subscripts evaluated;
-                jr      dfv_after
+                ret
 
 ; ===========================================================================
 ; The call

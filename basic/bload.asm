@@ -15,7 +15,7 @@
 ; went ~26 B deeper than the VG-8020's (SP $F072 against $F08C) into RAM a
 ; no-CLEAR loader may fill. BL_STAT: 0 loaded, n: ERR n.
 bload_cont:
-                call    bload_sub           ; the overflow ROM BLOAD tenant
+                call    bload_sub           ; the overflow ROM BLOAD tenant 
                 ld      a,(BL_STAT)
                 or      a
                 jp      z,load_handoff      ; plain BLOAD returns; ,R calls EXECPTR

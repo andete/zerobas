@@ -126,7 +126,7 @@ exp_nl_stmt:
                 call    print_crlf
 exp_done:                                   ; HL on the ':' or the line's end
                 call    out_scr
-                jp      exec_stmt
+                ret
 exp_comma:
                 inc     hl
                 call    print_comma_zone    ; pad to the next 14-column zone

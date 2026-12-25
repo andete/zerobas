@@ -474,7 +474,8 @@ es_set:
                 ; caller; only the call-and-resume is shared.
 trap_state_done:
                 call    set_state
-                jp      pop_exec            ; continue the line (a bare `ret` would
+                pop     hl
+                ret                         ; continue the line (a bare `ret` would
                                             ; swallow the rest of the line)
 ; --- ex_cont: CONT statement -- resume a STOPped / broken program ------------
 ; If a CONT resume point is live (recorded by cont_record at the last run stop,
@@ -673,42 +674,17 @@ ret_found:
                 ld      l,c
                 jp      go_stmt
 
-; --- var_store_at: HL = a scalar's ENTRY -> coerce the live RHS into it ------
-; in:  HL = the entry (type, name, value), DE valid iff (FACTYP) == 2,
-;      else FAC/FACTYP hold the RHS's own float value -- var_store_fac's RHS
-;      contract exactly.
-; out: the value field holds the RHS coerced into the ENTRY's own type, by
-;      var_store_fac's rules (§11.2): int TRUNCATES in the strict int16 domain
-;      (fac_to_int_strict), single ROUNDS to 6 digits, a double already in FAC is
-;      written as it stands and anything else is widened and packed; a FAC with
-;      exponent byte 0 keeps its digit bytes (vsf_float_coerce).
-; A coercion Overflow is raised with nothing written. Clobbers A, B, C, D, E, H, L.
-; var_store_fac's store with its lookup taken out: LET and FOR find-or-create the
-; target before the right side and hand the entry here, so there is one lookup
-; and no key/type carried across the coercion. The type comes from the entry's
-; own type byte. var_store_fac stays for its keyed callers (NEXT, READ / INPUT
-; targets, an FN call's formals).
-var_store_at:
-                ld      a,(hl)              ; A = the entry's own type (2/4/8)
-                inc     hl
-                inc     hl
-                inc     hl
-var_store_val:                              ; HL = the value field, A = the type
+; --- var_store_val: the number in hand into the value field at HL, in type A (2, 4 or 8) ---
+; The number: FACTYP, with DE for an integer, else FAC. An integer target cuts toward zero, a single rounds to 6
+; digits; a number whose exponent byte is 0 keeps its digit bytes (vsf_float_coerce). Overflow is raised with nothing
+; written. Clobbers everything.
+var_store_val:
                 push    hl                  ; [value] across the coercion
                 cp      2
                 jr      z,vsa_int
                 push    af
-                call    vsf_float_coerce    ; var_store_fac's coercion (basic/pubent-ptrget.inc)
+                call    vsf_float_coerce    ; (basic/pubent-ptrget.inc)
                 pop     af                  ; A = 4 / 8: the byte count
-                jr      vsa_copy
-vsa_dwiden:                                 ; ary_store_write enters here
-                call    fac_to_dbl
-                ld      a,8                 ; the byte count
-                jr      vsa_copy
-vsa_single:
-                call    fac_to_sng
-                ld      a,4
-vsa_copy:
                 pop     de                  ; DE = the value field
                 ld      c,a                 ; C = the byte count
                 ld      b,0
@@ -723,19 +699,6 @@ vsa_int:
                 inc     hl
                 ld      (hl),d
                 ret
-; --- ary_store_write: an ARRAY element's store (ex_let_arr, and READ / INPUT /
-; INPUT # through tgt_store_fac). HL = the element's value field, A = its type
-; (2/4/8); DE / FAC = the RHS, var_store_fac's RHS contract. It is var_store_at
-; past its entry-type read -- the same frame ([value] pushed, A = type) -- and the
-; double arm enters at vsa_dwiden, below the FACTYP==8 skip, so an element is
-; always widened + repacked. An Overflow is raised with nothing written.
-ary_store_write:
-                push    hl
-                cp      2
-                jr      z,vsa_int
-                cp      4
-                jr      z,vsa_single
-                jr      vsa_dwiden
 
 ; --- ex_next: NEXT [<variable>[,<variable>]...] ----------------------------------
 ; A loop is found by the address of its variable, so an array element matches none, though
@@ -755,21 +718,8 @@ nx_comma:
                 ld      de,0                ; `NEXT B,`: matches none
                 jr      z,nx_find
 nx_item:
-                call    is_letter
-                jp      nc,stmt_error
-                call    tgt_parse           ; BC = the name, (TGT_ADDR) = an element or 0
-                ld      de,(TGT_ADDR)
-                ld      a,d
-                or      e
-                jr      nz,nx_find
-                push    hl
-                ld      a,(VARTYPE)
-                call    var_alloc_or_find
-                ex      de,hl
-                pop     hl
-                inc     de
-                inc     de
-                inc     de
+                call    req_letter
+                call    ptr_get             ; DE = the variable's value
 nx_find:                                    ; DE = the variable's value, HL = the cursor
                 push    hl
                 ld      hl,(SAVSTK)
@@ -883,74 +833,130 @@ err_stack       equ     err_mem             ; shares sl_oom's "out of memory" te
 ; reached only through err_msgtab.
 
 ; --- ex_read: READ <var> [, <var> ...] ---
-; Fill each variable from the next DATA item, which the overflow ROM finds (overflow/strheap.asm
-; sh_read) and which is read where it stands in the program, as typed.
+; Fill each variable from the next DATA item, read where it stands in the program, as typed.
 ;
-; A target is an ordinary variable reference (any name, any type suffix, the DEFtbl
-; default when there is none; docs/spec-basic-readvar.md) or an array element (any rank,
-; any expression per subscript; docs/spec-basic-arylv.md), exactly what LET and INPUT accept. The shape is
-; ex_input's
-; (basic/input.asm inpc_vloop/inpc_vstr/inpc_after), which already carries the
-; sub/main split this needs: STRSCR is filled where the bytes are and wrapped where
-; strscr_desc lives. The three tgt_* helpers (basic/vars.asm) are shared with
-; input.asm; this differs only in reading its value from a DATA item instead of a
-; console field.
-;
-; The target's type decides: a number is found and parsed in one overflow ROM call, a string is taken by reference.
+; A target is any variable or array element (docs/spec-basic-readvar.md, docs/spec-basic-arylv.md), as LET and
+; INPUT take it. Its type decides: a number goes through VAL's parse, a string is taken by reference.
 ex_read:
                 ld      de,(DATPTR)
 exr_lp:                                     ; HL = on READ or the comma, DE = where reading goes on
                 inc     hl
                 push    de
                 call    req_letter          ; READ needs a variable
-                call    tgt_parse           ; BC = key, HL past the whole reference, (TGT_ADDR) = the
-                                            ; element or 0
+                call    tgt_parse
                 ex      (sp),hl             ; [the text cursor]
-                push    bc
+                call    data_item
+                jr      nc,exr_bad          ; no item left
+                push    hl                  ; [the item's end]
+                ex      de,hl               ; HL = the item, B = its length
                 ld      a,(VARTYPE)
                 cp      DEFTBL_STR
-                ld      a,SHOP_READ
                 jr      z,exr_str
-                call    sh_go               ; VAL's parse of the item (`1.5`, `2E3`, `&H10`, 40000)
-                jr      nz,exr_nan          ; not a number, or no item
+                ld      a,SHOP_VAL          ; VAL's parse of the item (`1.5`, `2E3`, `&H10`, 40000)
+                call    sh_go
+                jr      nz,exr_nan
                 ld      a,c                 ; A = the type, for inp_store
-                pop     bc
                 push    hl                  ; [where the number ended]
-                ld      hl,(TKVALEND)       ; the item's end
-                push    hl
                 call    inp_store           ; coerced as LET does (`99999` into A% is Overflow)
-                pop     de
                 pop     hl
+                ld      de,(TKVALEND)       ; the item's end
                 call    inp_rest            ; `12X` stores 12, then is a Syntax error, as on the
                 jr      c,exr_syn           ; VG-8020 (evidence/readamp_run.out)
-                push    de
                 jr      exr_next
 exr_str:
-                call    sh_go               ; DE = the item, (STRSCR) = its length, HL = its end
-                jr      nz,exr_bad
-                pop     bc
-                push    hl
-                call    tgt_store_ref       ; the variable points into the program
+                ld      a,b
+                call    mk_rvdesc
+                call    tgt_store_desc      ; the variable points into the program
 exr_next:
                 pop     de
                 pop     hl
                 call    skip_comma          ; more variables to fill?
                 jr      z,exr_lp
                 ld      (DATPTR),de         ; only now: an error leaves the position where the
-                jp      exec_stmt           ; statement found it, as on the VG-8020
+                ret                         ; statement found it, as on the VG-8020
 exr_nan:
-                cp      4
-                jr      z,exr_bad
                 cp      6                   ; Overflow (`1E99`) is raised as it is
-                jp      z,raise_error
+                jr      z,exr_raise
 exr_syn:
                 ld      hl,(DATLIN)         ; `12X`, `"5"`, `HELLO`: a Syntax error in the DATA line. It is
                 ld      (CURLIN),hl         ; the current line from here on, as on the VG-8020
                 ld      a,2                 ; (evidence/data_error_line.out)
+                jr      exr_raise
+exr_bad:
+                ld      a,4                 ; Out of DATA
+exr_raise:                                  ; no `pop` -- raise_error resets SP
                 jp      raise_error
-exr_bad:                                    ; no `pop` -- raise_error resets SP
-                ld      a,4                 ; ERR 4: out of data
-                jp      raise_error
+
+; --- data_item: the next DATA item ---------------------------------------------
+; in:  HL = DATPTR: the end of the last item read, or the zero in front of the line where the
+;      search starts (RUN, RESTORE). (VARTYPE) = the target's type.
+; out: CF set: DE = the item's first byte, B = its length, HL = its end: a comma if another one
+;      follows. CF clear: no DATA is left. (DATLIN) = the number of the line it is in.
+; Clobbers A, C.
+;
+; The rule is measured and not symmetric (docs/spec-basic-readvar.md): leading spaces are
+; skipped, then the bytes up to the next comma or the end of the statement are the item, so
+; `DATA PAD  ,X` reads back as 'PAD  '. A leading '"' delimits instead, for a string target
+; only: `DATA "5"` into a number is refused with its quote.
+data_item:
+                ld      a,(hl)
+                cp      ','
+                jr      z,di_item
+                ld      c,DATA_TOKEN
+di_seek:
+                call    tok_skip_to
+                or      a
+                jr      nz,di_item
+                inc     hl                  ; the next line's link
+                ld      a,(hl)
+                inc     hl
+                or      (hl)
+                ret     z                   ; the program ends here (CF clear)
+                inc     hl
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)
+                inc     hl
+                ld      (DATLIN),de
+                jr      di_seek
+di_item:
+                rst     $10                 ; past the comma or DATA, and any spaces
+                ld      b,0
+                cp      '"'
+                jr      nz,di_plain
+                ld      a,(VARTYPE)
+                cp      DEFTBL_STR
+                jr      nz,di_plain
+                inc     hl
+                ld      d,h
+                ld      e,l
+di_quoted:
+                ld      a,(hl)
+                or      a
+                jr      z,di_end            ; the line's end closes it too
+                inc     hl
+                cp      '"'
+                jr      z,di_end
+                inc     b
+                jr      di_quoted
+di_plain:
+                ld      d,h
+                ld      e,l
+di_lp:
+                ld      a,(hl)
+                or      a
+                jr      z,di_end
+                cp      ','
+                jr      z,di_end
+                cp      COLON
+                jr      z,di_end
+                inc     hl
+                inc     b
+                jr      di_lp
+di_end:
+                call    skip_spaces         ; after a closing quote: `DATA "A" ,7`
+                scf
+                ret
 
 ; --- ex_restore: RESTORE [<line>] --------------------------------------------
 ; Set the DATA position to the program start, or to a given line. The optional
@@ -978,7 +984,8 @@ ers_bare:
 restore_done:
                 dec     hl                  ; the zero in front of the line: READ searches from there
                 ld      (DATPTR),hl
-                jp      pop_exec            ; pop hl + exec_stmt
+                pop     hl
+                ret
 ers_line:
                 call    lref_bc             ; BC = the target line ($0E only reaches here)
                 push    hl
@@ -1043,7 +1050,7 @@ eon_lp:
                 call    skip_comma
                 jr      z,eon_lp
 eon_none:
-                jp      exec_stmt
+                ret
 eon_jump:
                 bit     2,d                 ; GOTO is $89, GOSUB $8D
     IF (GOTO_TOKEN & 4) != 0 || (GOSUB_TOKEN & 4) = 0
@@ -1078,17 +1085,6 @@ dskf_hook:
 fat_io_eof:                                 ; EOF of the disk file whose block is at HL (basic/mschan-in.inc)
                 ld      a,4
                 jp      din_call
-; tgt_make -- the variable whose name is at HL is made if it does not exist (an array is left to its own parse).
-; MID$'s target: on the VG-8020 `SWAP S$,T$` finds the T$ of a MID$(T$,...) that failed. HL kept; clobbers A, BC, DE.
-tgt_make:
-                push    hl
-                call    var_name_key
-                call    skip_spaces
-                cp      '('
-                ld      a,(VARTYPE)
-                call    nz,var_alloc_or_find
-                pop     hl
-                ret
                 include "basic/filestmt.asm"
 
     IF BASICINT_PINS
@@ -1139,7 +1135,8 @@ ex_on_error:
                 call    goto_find
                 ld      (ONELIN),hl         ; ONELIN := the handler line's LINK address
                                             ; (as go_line takes it)
-                jp      pop_exec            ; pop hl = cursor again (ON ERROR GOTO does
+                pop     hl
+                ret
                                             ; not redirect flow -- continue the same line)
 oe_disable:
                 ld      de,0                ; (DE, not HL -- HL still holds the cursor
@@ -1154,7 +1151,7 @@ oe_disable:
                 or      a
                 jr      nz,oe_reraise
                 ; ONEFLG is already 0 on this arm, so no store is needed.
-                jp      exec_stmt
+                ret
 oe_reraise:
                 ; res_ctx (basic/interp.asm) is RESUME's leave-the-handler restore: ONEFLG:=0,
                 ; CURLIN := the erroring statement's line, HL := its place in the text. The re-raise wants
@@ -1221,7 +1218,7 @@ ex_color:
                 ld      ix,$0155
 exc_sub:                                    ; HL = the text, A and F as CHRGTR left them; HL back at the end
                 call    $015F               ; EXTROM
-                jp      exec_stmt
+                ret
 ex_width:
                 inc     hl
                 call    req_operand

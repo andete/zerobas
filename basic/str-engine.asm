@@ -109,37 +109,33 @@ dit_no:
                 or      1                   ; NZ
                 ret
 
-; --- let_ref: a scalar string LET's whole store ------------------------------
-; in:  HL = the target's ENTRY (ex_let_str created-or-found it before the right
-;      side), (STRPTR) = the RHS descriptor.
-; out: the target holds the RHS. No room for the copy raises Out of string space.
-; A RHS whose bytes lie in the program text is stored by reference (costs no string
-; space, as on the VG-8020; same mechanism as tgt_store_ref). Anything else is
-; copied by str_set_at below.
-; Evidence: probes/basic/basic_probe_litref.py.
-let_ref:
-                inc     hl
-                inc     hl
-                inc     hl                  ; HL = the target's descriptor (entry+3)
-let_ref_at:                                 ; HL = the target's descriptor (an array element's too)
-                push    hl                  ; [dest]
+; --- the string stores: STRSCR's bytes, or the string at HL, into (TGT_ADDR); the string in hand (STRPTR) into HL ---
+; Bytes that lie in the program text are stored by reference and cost no string space, as on the VG-8020 (a literal, a
+; DATA item); an edit, NEW or LOAD clears the variables, so no reference can dangle. Any other string is copied.
+; Evidence: probes/basic/basic_probe_litref.py, probes/basic/basic_probe_readref.py.
+tgt_store_str:
+                call    strscr_desc
+tgt_store_desc:
+                ld      (STRPTR),hl
+                ld      hl,(TGT_ADDR)
+let_ref_at:
+                push    hl                  ; [the target]
                 ld      hl,(STRPTR)
-                push    hl                  ; [dest][the RHS]
+                push    hl                  ; [the target][the string]
                 call    desc_in_text        ; Z: the bytes are in the program text
-                pop     hl                  ; HL = the RHS descriptor
-                pop     de                  ; DE = the target's descriptor
-                jr      nz,str_set_at       ; anywhere else -> a copy
+                pop     hl
+                pop     de
+                jr      nz,lra_copy
                 ld      bc,3
-                ldir                        ; the target := the RHS descriptor itself
+                ldir
                 ret
-; --- str_set_at: DE = a target descriptor, (STRPTR) = the source -> a copy ---
-; str_set_key's store (basic/vars.asm) without its lookup. The target exists, so nothing
-; moves before the copy and the source's descriptor is used where it is.
-str_set_at:
-                ld      hl,(TEMPPT)
-                push    hl                  ; [SAVED_TEMPPT]
-                ld      hl,(STRPTR)
-                jp      ssk_store
+lra_copy:
+                ld      bc,(TEMPPT)
+                push    bc
+                call    str_store
+                pop     hl
+                ld      (TEMPPT),hl         ; the string's temporary goes
+                ret
 
 ; ===========================================================================
 ; Shared low-region helpers. Page 1 reaches them by ordinary in-slot call (page 1 and
@@ -368,8 +364,10 @@ ev_ff_val:
                 call    ev_str_arg          ; STRPTR -> the string-arg descriptor;
                                             ; IX advanced past ')'
                 ; VAL's leading-number parse (floats included) runs in the overflow ROM
-                ; tenant: overflow/strheap.asm sh_val_parse, a pure-RAM parse of
-                ; (STRPTR)'s body.
+                ; tenant: overflow/strheap.asm sh_val_parse.
+                ld      hl,(STRPTR)
+                ld      b,(hl)              ; the length
+                call    pu_deref_body       ; HL = the string's bytes
                 ld      a,SHOP_VAL
                 push    ix                  ; the CALSLT in sh_go clobbers IX -- guard
                 call    sh_go_g             ; the token cursor ev_f needs back
@@ -672,7 +670,7 @@ wt_lp:
                 xor     e
                 and     d
                 jr      z,wt_lp             ; still masked off -> keep waiting
-                jp      exec_stmt           ; `in` preserves HL, so no guard is
+                ret                         ; `in` preserves HL, so no guard is
                                             ; needed (as in do_out below)
 
 ; --- ex_copy: COPY "src" TO "dst" ---------------------------------------------
@@ -686,7 +684,7 @@ ex_copy:
                 rst     $10
                 ld      ix,$018D            ; the sub-ROM's COPY: the screen, arrays, and those with a file
                 call    $015F               ; EXTROM
-                jp      nc,exec_stmt
+                ret     nc
                 dec     hl                  ; a file to a file: HL is on what follows the word again
     ENDIF
                 ld      de,H_COPY
@@ -744,19 +742,15 @@ makint:                                     ; $2F99
 ; The target is any string variable reference: a plain $-suffixed name or an array
 ; element with a full subscript list (docs/spec-basic-lvsites.md;
 ; both references, docs/lvsites-msx1-characterization.md m.ary). FIELDed lvalues
-; are not supported (spec §7). Uses var_str_type/tgt_parse (LHS), tgt_desc (the
-; in-place descriptor, or the element's ARYTAB-relative offset), eval (n/m) and
-; str_eval (RHS). Clean-room: original code; semantics from the public MSX-BASIC
+; are not supported (spec §7). Uses str_target_parse (LHS), eval (n/m)
+; and str_eval (RHS). Clean-room: original code; semantics from the public MSX-BASIC
 ; reference. No disassembly.
 ;
-; The dest descriptor address is stashed in MIDS_DEST so the token cursor stays in
-; HL through the whole arg parse. MIDS_DEST does not alias NUMBUF (HEX$/OCT$ build
-; their digits in NUMBUF).
 ; Entered with HL on the selector byte, past the $FF prefix: ex_ff_stmt
 ; (basic/program.asm) has already consumed it. Clobbers A, BC, DE, HL.
 ;
 ; A$ and B$ are [len:1][ptr:2] descriptors. The write target is A$'s current body
-; (dereferenced from MIDS_DEST, +n-1 for the 1-based position); the overwrite is in
+; (dereferenced from (TGT_ADDR), +n-1 for the 1-based position); the overwrite is in
 ; place inside A$'s own heap body, so no realloc is needed.
 ; Evidence: evidence/midextra_run.out.
 ex_mid_stmt:                                ; HL on the selector byte, from ex_ff_stmt
@@ -768,15 +762,7 @@ ex_mid_stmt:                                ; HL on the selector byte, from ex_f
                 inc     hl                  ; HL -> target var name
                 call    req_letter          ; a target that is not a name is Syntax error
                                             ; (`MID$(5,1)="X"` is 2 on the VG-8020)
-                call    tgt_make            ; it exists from here on, whatever fails below
-                call    str_target_parse    ; string-var target: type-check, parse, raise
-                push    hl                  ; [cursor] guard across the lookup
-                call    tgt_desc            ; HL -> dest descriptor (STRTAB / STR_EMPTY),
-                                            ; or the ARYTAB-relative offset of the
-                                            ; element (an array target must survive the
-                                            ; arg parse's VARPTR)
-                ld      (MIDS_DEST),hl      ; stash dest; cursor kept on the stack
-                pop     hl                  ; HL = cursor
+                call    str_target_parse    ; it exists from here on, whatever fails below
                 call    req_comma           ; ',' required and consumed; none -> ERR 2
                 call    eval_pos_arg        ; DE = n, 1..255 (or aborts)
                 push    de                  ; [n]
@@ -790,14 +776,14 @@ ems_close:
                 push    de                  ; [n][m]
                 ld      a,(hl)
                 cp      ')'
-                jr      nz,ems_err_pop2
+                jp      nz,stmt_error
                 ; skip_spaces is needed here: nothing ahead of this separator
                 ; skips spaces, and `MID$(A$,2) ="X"` must be accepted. The other
                 ; separators need no skip: str_target_parse and eval leave HL past
                 ; trailing spaces.
                 rst    $10                 ; past ')' and any spaces
                 cp      EQ_TOKEN            ; '=' crunches to $EF
-                jr      nz,ems_err_pop2
+                jp      nz,stmt_error
                 call    str_eval_next       ; past '=', STRPTR -> RHS
                                             ; B$; HL = post-B$ cursor, CF=ok
                 ; --- compute + copy. HL = the continue cursor (keep it). ---
@@ -812,9 +798,7 @@ ems_close:
                 push    de                  ; [cursor][n][m]
                 ld      hl,(STRPTR)
                 push    hl                  ; [cursor][n][m][B$]
-                call    tgt_desc_fix        ; HL = the stashed dest, corrected for any
-                                            ; ARYTAB move the arg parse caused;
-                                            ; a scalar target comes back verbatim
+                ld      hl,(TGT_ADDR)
                 push    hl                  ; [cursor][n][m][B$][A$]
                 call    mid_own             ; a body in the program text is copied into
                                             ; the heap first
@@ -889,7 +873,7 @@ ms_todbl_ent:                               ; $3042
                 jp      ms_todbl
     ENDIF
 ; mid_own -- A$'s body must be the heap's before MID$ writes into it. A READ
-; string points at the DATA text (basic/vars.asm tgt_store_ref), and on the VG-8020
+; string points at the DATA text (tgt_store_desc), and on the VG-8020
 ; a MID$ into one does not reach the program: a re-READ gives the old bytes and LIST
 ; shows them. Nothing else with a length points below VARTAB, so a body there is
 ; copied into a fresh heap body and A$ repointed; a heap body or a FIELD
@@ -924,11 +908,6 @@ mid_own:
                 ld      b,0
                 ldir
                 ret
-ems_err_pop2:
-                pop     de                  ; discard m
-ems_err_pop1:
-                pop     de                  ; discard n
-                jp      stmt_error
 
 ; ===========================================================================
 ; String functions: HEX$/OCT$/SPACE$ (Group A, $FF-

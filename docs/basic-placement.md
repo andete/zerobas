@@ -54,19 +54,19 @@ addresses of the file routines ($6A0E to $73E5) say about 2,500, so 1,000 bytes 
 
 | Part | Main | Our overflow ROM | Today | Target |
 |---|---|---|---|---|
-| Running a program: dispatch, `FOR`, `IF`, program store | 5,097 | 760 | 5,857 | 3,100 |
+| Running a program: dispatch, `FOR`, `IF`, program store | 4,909 | 613 | 5,522 | 3,100 |
 | Typing and listing: editor, tokeniser, `LIST`, keyword table | 243 | 5,321 | 5,564 | 2,800 |
-| Expressions, variables, arrays, `DEF FN` | 3,675 | 280 | 3,955 | 2,300 |
-| Strings and their storage | 1,773 | 2,212 | 3,985 | 1,600 |
-| Numbers: arithmetic, conversion, `SIN` to `RND` | 2,425 | 2,831 | 5,256 | 3,300 |
-| `PRINT`, `PRINT USING`, `INPUT`, `READ` | 1,435 | 1,771 | 3,206 | 1,500 |
-| Drawing and sprites | 692 | 1,547 | 2,239 | 2,500 |
-| Screen settings | 41 | 509 | 550 | 500 |
-| `PLAY`, `SOUND`, `BEEP`, and the strings of `DRAW` | 83 | 1,451 | 1,534 | 1,000 |
-| Files, tape and cartridge devices | 2,832 | 1,205 | 4,037 | 2,500 |
-| Traps, error messages | 379 | 673 | 1,052 | 900 |
-| Glue and the rest | 442 | 61 | 503 | 300 |
-| **Total** | **19,117** | **18,621** | **37,738** | **22,300** |
+| Expressions, variables, arrays, `DEF FN` | 3,374 | 280 | 3,654 | 2,300 |
+| Strings and their storage | 1,768 | 2,150 | 3,918 | 1,600 |
+| Numbers: arithmetic, conversion, `SIN` to `RND` | 2,423 | 2,831 | 5,254 | 3,300 |
+| `PRINT`, `PRINT USING`, `INPUT`, `READ` | 1,375 | 1,667 | 3,042 | 1,500 |
+| Drawing and sprites | 683 | 1,547 | 2,230 | 2,500 |
+| Screen settings | 38 | 509 | 547 | 500 |
+| `PLAY`, `SOUND`, `BEEP`, and the strings of `DRAW` | 81 | 1,451 | 1,532 | 1,000 |
+| Files, tape and cartridge devices | 2,839 | 1,205 | 4,044 | 2,500 |
+| Traps, error messages | 331 | 673 | 1,004 | 900 |
+| Glue and the rest | 438 | 61 | 499 | 300 |
+| **Total** | **18,502** | **18,308** | **36,810** | **22,300** |
 
 The disk statements' own work is in the disk ROM already; the main ROM has only their heads, which call the disk ROM's hooks. The disk ROM
 is full, so nothing more goes there.
@@ -103,6 +103,7 @@ Joost, 2026-12-24: the places before the shrinking.
 | `PAINT` | a stretch of a row at a time with the BIOS's `SCANR` and `SCANL`; what waits is on the stack, 6 bytes a stretch, the rest in published cells ([order](../evidence/paintorder_probe.out), [memory](../evidence/paintmem_probe.out)) | about 1,030 bytes less, with our own pixel routines |
 | Sprites, `VDP(n)`, `BASE(n)` | the BIOS's `CALATR`, `CALPAT` and `GSPSIZ`, a byte at a time as each part is read; `WRTVDP`, `SETTXT`, `SETGRP`, `SETMLT` ([calls](../evidence/spritecalls_probe.out), [420 cases](../evidence/spritereg_probe.out)) | about 620 bytes less, and `sub/graphics.asm` is gone |
 | Files, tape and devices | one name, one open, one reader of lines ([calls](../evidence/fileflow_probe.out)) | about 1,850 bytes less |
+| Running a program | the target of a statement is found or made once, first; a statement returns into the run loop; `FOR` stores its start as `LET` does ([calls](../evidence/progflow_probe.out)) | about 930 bytes less |
 
 ### Files, tape and devices
 
@@ -121,6 +122,21 @@ Ours does it the same way now: `file_name`, `file_open` and the prompt that take
 ([names](../evidence/filename_probe.out), 93 of them on three references; [a `SAVE` that fails](../evidence/saveerr_probe.out)). About 1,850 bytes less,
 and seven source files. Still our own: what each device does with a byte is chosen by the device's number in each routine, not by a table of functions, and H.GEND is
 not called.
+
+### Running a program
+
+Measured on the VG-8020 and the NMS 8250, 58 short programs ([probe](../evidence/progflow_probe.py), [results](../evidence/progflow_probe.out)):
+
+- A statement returns: the word on the stack is `$4601`, the run loop, for every one of them. `IF` goes on with the statement behind `THEN` without passing the
+  loop again.
+- `LET`, `FOR`, `READ`, `SWAP`, `MID$` and `LINE INPUT` find their variable first, and make it if it is new. `FOR` calls the variable routine and the evaluator from the same
+  places as `LET`: it stores its start value with `LET`'s code. `INPUT` makes its variables after the line is typed.
+- Working out a value never moves an array that exists, so the address found first is still right when the value is stored.
+
+Ours does the same now. `ptr_get` finds or makes a variable or an array element for every statement, and one store takes its address; before, a scalar was kept by name
+and an element by address, each with its own stores. `READ`'s search for the next item and `RESUME NEXT`'s search for the statement's end are in the main ROM, beside the routine
+they share with `GOSUB` and `IF`; the overflow ROM had a copy for each. `VAL`, `INPUT`, `READ` and a number in plain text enter one number reader with an address and a length.
+The part itself is at 5,522 bytes against a target of 3,100, so more has to go; `NEXT` (209), the error and prompt routines and `LOCATE` (86) are the largest that are left.
 
 ## Step 2: how main and sub-ROM meet
 

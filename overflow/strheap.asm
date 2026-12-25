@@ -77,17 +77,14 @@ she_dispatch:
                 ld      h,(hl)
                 ld      l,a
                 ; HL = she_table[op]
-                ; z80flow: table she_table 8
+                ; z80flow: table she_table 5
                 jp      (hl)
 she_table:
                 dw      she_gc              ; SHOP_GC
                 dw      sh_mid_store        ; SHOP_MID (sets SH_ERR: 0 ok / 3 range)
-                dw      sh_val_scr          ; SHOP_VALSCR
                 dw      sh_val_parse        ; SHOP_VAL
                 dw      sh_free_gap         ; SHOP_FRE
-                dw      sh_read             ; SHOP_READ
                 dw      sh_free_vars        ; SHOP_FREVAR
-                dw      sh_fin              ; SHOP_FIN
 ; --- the parameter block -----------------------------------------------------
 ; basic/str-engine.asm's `sh_go` pushes BC, DE, HL and then a word whose high
 ; byte is the op and low byte the caller's L, and passes the block's address in
@@ -97,7 +94,7 @@ she_table:
 ;   +2 SRC in / PTR out (HL)         +4 DEST (DE)
 ;   +6 NUM (BC)                  +8 sh_go's return address
 ;   +10 START, +11 COUNT (pushed by the caller before `call sh_go`: SHOP_MID)
-; VAL (SHOP_VAL, SHOP_VALSCR) puts its int result at +4 and its type at +6.
+; VAL (SHOP_VAL) puts its int result at +4 and its type at +6.
 ; IY is the block.
 SHB_OP          equ     1
 SHB_ERR         equ     1
@@ -755,61 +752,15 @@ smd_ser:
                 jp      she_seterr_ret
 
 ; --- sh_val_parse: SHOP_VAL -- VAL's number parser ----------------------
-; (reached from basic/str-engine.asm str_val_parse; pure RAM work on the string
-; at (STRPTR)). Parses the leading number of (STRPTR)'s body: an integer ->
-; SH_PTR (0 if no digits), anything else through tk_float, and `&H`/`&O`/`&B`
-; literals, which can set SH_ERR. Clobbers A,B,C,D,E,H,L.
-; --- sh_val_scr: SHOP_VALSCR -- the same parse over STRSCR's field ------------------
-; INPUT's numeric targets (console and INPUT #) read the typed / file field into
-; STRSCR = [len][bytes] and need VAL's reading of it. The field is not a string
-; descriptor, so this entry decodes [len][bytes] itself and joins the body below.
-; SH_SRC then says where the number ended, for the console's strictness test
-; (`1-2` and `&H1G` are ?Redo on the VG-8020).
+; in:  SRC = the text, NUM's high byte = its length (INPUT's field, a DATA item, VAL's string; 255 where the
+;      number ends at a character that cannot be in it).
+; out: an integer -> VINT (0 if no digits), anything else through tk_float -> FAC and its type; `&H`/`&O`/`&B`
+;      literals too, which can set ERR. PTR = where the number ended, for INPUT's strictness test (`1-2` and
+;      `&H1G` are ?Redo on the VG-8020). Clobbers A,B,C,D,E,H,L.
 ; Evidence: evidence/inpnum_run2.out.
-sh_val_scr:
-                ld      hl,STRSCR
-                ld      b,(hl)              ; B = the field's length
-                inc     hl                  ; HL = its first byte
-                jr      svp_body
-
-; --- sh_fin: SHOP_FIN -- the number at SRC in the text, a digit first. PTR = behind it ---
-sh_fin:
-                call    she_src
-                ld      b,255               ; it ends at a character that cannot be in it
-                jr      svp_body
-
-; --- sh_read: SHOP_READ -- the next DATA item ------------------------------------------
-; in:  SRC = where the last READ ended (DATPTR), (VARTYPE) = the target's type.
-; out: PTR = the item's end. A string: DEST = its first byte in the program, (STRSCR) = its
-;      length. A number: as VAL's parse, which reads it where it stands. ERR 4 = no item left.
-sh_read:
-                call    she_src
-                ei                          ; a long search must not hold up the clock and the keys
-                call    data_item
-                di
-                ld      a,4                 ; Out of DATA
-                jp      nc,she_seterr_ret
-                call    she_putp            ; the item's end
-                ld      (iy+SHB_DEST),e
-                ld      (iy+SHB_DEST+1),d
-                ld      a,b
-                ld      (STRSCR),a
-                ld      a,(VARTYPE)
-                cp      DEFTBL_STR
-                ld      a,0
-                jp      z,she_seterr_ret
-                ex      de,hl               ; a number: HL = its first byte, B = its length
-                jr      svp_body
-
 sh_val_parse:
-                ld      hl,(STRPTR)
-                ld      b,(hl)              ; B = byte count
-                inc     hl
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)              ; DE = ptr (body)
-                ex      de,hl               ; HL = body cursor
-svp_body:
+                call    she_src
+                ld      b,(iy+SHB_NUM+1)
                 xor     a
                 ld      (iy+SHB_VTYPE),a          ; 0 = "the answer is the integer in
                                             ; SH_PTR"; every early exit below

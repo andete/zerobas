@@ -38,7 +38,7 @@ SYM = tp("zb_strengine.sym")
 
 SRC     = 0xC000   # ASCII expression source
 TOKBUF  = 0xC100   # crunched-token buffer
-SETSRC  = 0xC300   # str_set_key source descriptor scratch ([len][ptr])
+SETSRC  = 0xC300   # set_str source descriptor scratch ([len][ptr])
 BODY    = 0xC500   # scratch body the SETSRC descriptor points at (slice-4a heap)
 
 
@@ -99,7 +99,7 @@ def run():
         m.poke(0x9002, b"\x00\x00")
 
     def set_var(name, value):
-        """Store value under key (name,0) via str_set_key. The source is a
+        """Store value under key (name,0) via set_str. The source is a
         STABLE [len][ptr] descriptor (slice-4a §10): sh_var_store follows ptr
         to copy the body into a fresh heap allocation."""
         m.poke(BODY, value)
@@ -112,7 +112,7 @@ def run():
         # that deliberately ARMED it would otherwise leak into this store and
         # send it down the raise funnel (SAVSTK = 0 in this harness).
         m.raised = 0
-        m.call("str_set_key", b=ord(name), c=0, de=SETSRC)
+        m.set_str(b=ord(name), c=0, de=SETSRC)
 
     def eval_expr(text):
         """Tokenise an ASCII string expression, call str_eval, return

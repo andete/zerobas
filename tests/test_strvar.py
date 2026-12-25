@@ -1,14 +1,14 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """Unit test: strvar.asm — string-value layer (str_eval, print_strval) +
-   the string-variable store from vars.asm (str_set_key, str_get_key).
+   the string-variable store from vars.asm (set_str, str_get_key).
 
-Tier-1 (str_set_key / str_get_key / str_eval): pure RAM — no BIOS, no I/O.
+Tier-1 (set_str / str_get_key / str_eval): pure RAM — no BIOS, no I/O.
 Tier-2 (print_strval): CHPUT is trapped; contract "output the char in A at the
 cursor" (MSX Assembly Page / MSX2 TH). We capture every emitted A value.
 
 Oracle basis per case group:
-- str_set_key / str_get_key round-trip: entry layout [name0][name1][len][bytes]
+- set_str / str_get_key round-trip: entry layout [name0][name1][len][bytes]
   at STRTAB; str_get_key returns HL -> len field; strvar.asm "str_get_key:
   returns HL pointing at the entry's len byte (a valid [len][bytes] descriptor)".
 - str_eval literal: strvar.asm str_eval_lit "copy the literal's bytes into STRSCR
@@ -86,16 +86,16 @@ def run():
         m.call("new_prog")
 
     # ==================================================================
-    # Case 1: str_set_key / str_get_key round-trip for key ('A','$'→0).
+    # Case 1: set_str / str_get_key round-trip for key ('A','$'→0).
     # The `$` suffix selects the string store (caller's job); the key
     # itself is (name0='A', name1=0) for a single-char name (same 2-char
     # rule as numeric variables). We build a [len][bytes] source descriptor
-    # in RAM and drive str_set_key with DE = ptr to that descriptor.
+    # in RAM and drive set_str with DE = ptr to that descriptor.
     # Oracle: vars.asm "str_get_key: BC = key -> HL = descriptor [len][ptr]".
     # ==================================================================
     reset_strtab()
     HELLO = b"HELLO"
-    m.call("str_set_key", b=ord("A"), c=0, de=src(HELLO))
+    m.set_str(b=ord("A"), c=0, de=src(HELLO))
     cpu = m.call("str_get_key", b=ord("A"), c=0)
     got_len, got_bytes = deref(cpu.hl)
     ok = (got_len == len(HELLO)) and (got_bytes == HELLO)
@@ -130,12 +130,12 @@ def run():
     # (out of string space) rather than truncating.
     reset_strtab(pool=512)
     LONG = b"X" * STRMAX
-    m.call("str_set_key", b=ord("B"), c=0, de=src(LONG))
+    m.set_str(b=ord("B"), c=0, de=src(LONG))
     cpu_c = m.call("str_get_key", b=ord("B"), c=0)
     long_len, long_bytes = deref(cpu_c.hl)
     ok_clamp = (long_len == STRMAX) and (long_bytes == LONG)
     fails += not ok_clamp
-    print(f"{'PASS' if ok_clamp else 'FAIL'}  str_set_key round-trips STRMAX={STRMAX}: "
+    print(f"{'PASS' if ok_clamp else 'FAIL'}  set_str round-trips STRMAX={STRMAX}: "
           f"stored len={long_len}, intact={long_bytes == LONG}")
 
     # ==================================================================
@@ -174,7 +174,7 @@ def run():
           f"len={desc_len}, bytes={desc_bytes!r}")
 
     # ==================================================================
-    # Case 5: str_eval of a string variable (A$) after str_set_key.
+    # Case 5: str_eval of a string variable (A$) after set_str.
     # We store "WORLD" under key ('A',0), then point str_eval at "A$\0".
     # str_eval detects is_letter+var_str_type → calls var_name_key (BC=key)
     # → str_get_key (HL→descriptor in STRTAB) → STRPTR = that addr.
@@ -182,7 +182,7 @@ def run():
     # ==================================================================
     reset_strtab()
     WORLD = b"WORLD"
-    m.call("str_set_key", b=ord("A"), c=0, de=src(WORLD))
+    m.set_str(b=ord("A"), c=0, de=src(WORLD))
 
     m.poke_w(STRPTR, 0)
     poke_name(m, NAMEBUF, "A$")
@@ -244,8 +244,8 @@ def run():
     # Same 2-char keying rule; (A,0) ≠ (B,0).
     # ==================================================================
     reset_strtab()
-    m.call("str_set_key", b=ord("A"), c=0, de=src(b"HELLO"))
-    m.call("str_set_key", b=ord("B"), c=0, de=src(b"WORLD"))
+    m.set_str(b=ord("A"), c=0, de=src(b"HELLO"))
+    m.set_str(b=ord("B"), c=0, de=src(b"WORLD"))
 
     # Note: m.call() returns the shared cpu object; capture .hl before the next call.
     hl_a9 = m.call("str_get_key", b=ord("A"), c=0).hl

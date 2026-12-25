@@ -55,7 +55,8 @@ mot_onoff:
 mot_go:
                 push    hl                  ; guard the cursor across the BIOS call
                 call    STMOTR
-                jp      pop_exec            ; continue the line (a bare `ret` would swallow
+                pop     hl
+                ret                         ; continue the line (a bare `ret` would swallow
                                             ; the rest of it)
 
 ; --- err_missing_operand / err_linebuf_overflow ---------------------------------
@@ -164,7 +165,7 @@ loc_col_set:
 loc_row_set:
                 inc     a                   ; CSRY is 1-BASED
                 ld      (CSRY),a
-                jp      exec_stmt           ; a fourth argument is its Syntax error, with the first
+                ret                         ; a fourth argument is its Syntax error, with the first
                                             ; three applied (`LOCATE 1,1,1,1` moves to (1,1))
 
 ; loc_next: parse ONE argument position.
@@ -240,46 +241,33 @@ loc_missing:
 ex_swap:
                 inc     hl                  ; past the SWAP token
                 call    req_letter          ; operand 1 not a name -> Syntax error
-                call    sw_operand
-                ld      de,(SW_ADDR)        ; park operand 1: operand 2's parse runs a
-                ld      (SW_ADDR1),de       ; nested eval() and keeps nothing in registers
-                ld      a,(SW_TYPE)
-                ld      (SW_TYPE1),a
+                call    ptr_get
+                push    de                  ; [value 1]
+                push    af                  ; [value 1][type 1]
                 call    req_comma
                 call    req_letter          ; operand 2 not a name -> Syntax error
                 ld      de,(ARYTAB)         ; the scalars' end, to see whether operand 2 is new
                 push    de
-                call    sw_operand
-                pop     de
-                ; No third-operand check here, deliberately. SWAP consumes exactly
-                ; `A,B`, exchanges them and `jp exec_stmt`s; a trailing token (`,C`,
-                ; a bare `,`) is rejected by exec_stmt's statement-boundary guard
-                ; (interp.asm es_noentry) as Syntax error, ERR 2. So `SWAP A,B,C` on
-                ; defined operands exchanges A<->B and then raises, as measured on
-                ; the VG-8020 and the CF-3300 (docs/spec-basic-swap3.md, rows s.ok3
-                ; `2 2` / s.ok3b `2 1`).
-sw_types:
-                ld      a,(SW_TYPE)
-                ld      b,a
-                ld      a,(SW_TYPE1)
+                call    ptr_get
+                pop     ix
+                pop     bc                  ; B = type 1
                 cp      b
-                jp      nz,type_mismatch_error  ; exact type equality
-                ; width: for 2/4/8 the width is the type; only a string differs
-                cp      1
-                jr      nz,sw_width
-                ld      a,3                 ; string: [len][ptr] descriptor
-sw_width:
-                ld      b,a
-                push    hl                  ; guard the cursor across the exchange
+                jp      nz,type_mismatch_error
+                ex      (sp),hl             ; HL = value 1, [cursor]
+                push    hl
                 ; A new operand 2 is Illegal function call, as on the VG-8020: it has been created
-                ; by then, holding 0 or "", so the same SWAP works the second time.
+                ; by then, holding 0 or "", so the same SWAP works the second time. The arrays moved for it.
                 ; Evidence: evidence/swapnew_probe.py.
-                ld      hl,(ARYTAB)
+                push    ix
+                pop     hl
+                ld      bc,(ARYTAB)
                 or      a
-                sbc     hl,de
+                sbc     hl,bc
                 jp      nz,gb_illegal
-                ld      hl,(SW_ADDR1)
-                ld      de,(SW_ADDR)
+                pop     hl
+                ld      b,a                 ; a type is also its size: 2, 3 (a string's descriptor), 4 or 8
+                ; What follows the two operands is the next statement's: `SWAP A,B,C` exchanges A and B, then is a Syntax
+                ; error, as on both references (docs/spec-basic-swap3.md).
 sw_xloop:
                 ld      a,(de)
                 ld      c,(hl)
@@ -289,42 +277,9 @@ sw_xloop:
                 inc     hl
                 inc     de
                 djnz    sw_xloop
-                jp      pop_exec            ; pop hl + exec_stmt
+                pop     hl
+                ret
 
-; sw_operand: resolve ONE operand at HL -> SW_ADDR (its value address) and
-; SW_TYPE. A scalar that does not exist is created.
-; An array element goes through ary_op0_resolve either way: it auto-dims, which is
-; the measured `SWAP A,Q(0)` acceptance on an undimensioned Q, and it raises a bad
-; subscript's own error (measured: `SWAP A,Q(9)` on `DIM Q(2)` is Subscript out of
-; range).
-sw_operand:
-                call    var_name_key        ; BC = key, HL past the name; (VARTYPE) = 2/4/8,
-                                            ; or DEFTBL_STR for a `$` name or a DEFSTR'd
-                                            ; bare one (req_letter already ran)
-                ld      a,(VARTYPE)
-                ld      (SW_TYPE),a
-                ld      e,a                 ; E = type across the '(' peek
-                ld      a,(hl)
-                cp      '('
-                jr      z,sw_array
-                ; --- scalar: the entry's value field is entry+3 --------------
-                push    hl
-                pop     ix                  ; IX = the cursor; it guards
-                                            ; IX across the array lookup
-                ld      a,e                 ; A = type
-                call    var_alloc_or_find            ; Out of memory is raised inside
-                inc     hl
-                inc     hl
-                inc     hl                  ; HL = the value field (entry+3)
-                ld      (SW_ADDR),hl
-                push    ix
-                pop     hl                  ; HL = the cursor again
-                ret
-sw_array:
-                ld      a,e                 ; ary_op0_resolve wants the type in A;
-                call    ary_op0_resolve     ; returns BC = key, HL = cursor at '('
-                ld      (SW_ADDR),de        ; Z: DE = element addr, HL past ')'
-                ret
     ENDIF
 
 ; --- ex_tron / ex_troff: TRON | TROFF ---------------------------------------
@@ -338,7 +293,8 @@ ex_troff:
                 xor     a
 tr_set:
                 ld      (TRACEFLAG),a
-                jp      ex_sep              ; past the TRON/TROFF token, then exec_stmt
+                inc     hl
+                ret              ; past the TRON/TROFF token
 
 ; --- trace_line: emit `[<lineno>]` for the line about to run ----------------
 ; Called from run_program's fresh-line entry (program.asm go_stmt) only, so a
@@ -429,7 +385,7 @@ lh_adopt:                                   ; HL = the statement cursor
                 rst     $20
                 call    c,vars_empty
                 pop     hl
-                jp      exec_stmt
+                ret
 
 ; --- sub_first ---------------------------------------------------------------
 ; The key scan on (SCNCNT := 1), then the test that the overflow ROM is there (it does not return if not). interp.asm calls it just before

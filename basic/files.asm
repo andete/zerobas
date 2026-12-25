@@ -82,8 +82,6 @@ ex_files:
 stmt_hook:
                 call    zb_chrgtr
 sth_call:
-                ld      bc,exec_stmt
-                push    bc
                 ld      bc,gb_illegal
                 push    bc
                 push    de
@@ -727,28 +725,26 @@ inp_opened:
                 pop     hl
 inp_readvar:
                 call    req_comma
-                call    rl_vst              ; a variable name must follow, then var_str_type
-                ; A NUMERIC target goes to input.asm's inp_numitem; LINE INPUT # comes straight
-                ; back to inp_str from there.
-                ; (rl_vst above: CF = the name is a string ('$'/DEFSTR))
-                ; Evidence: evidence/inpnum_run.out.
-                jp      nc,inp_numitem
+                call    req_letter
+                call    tgt_parse
+                push    hl                  ; [cursor]
+                cp      DEFTBL_STR
+                jr      z,inp_str
+                ld      a,(FCH_RDMODE)
+                or      a
+                jp      nz,type_mismatch_error ; LINE INPUT # takes a string
+                call    ni_numitem          ; STRSCR <- the item; CF = the end (any device)
+                call    c,seq_end           ; nothing read: 55
+                call    inp_val             ; `12X` in a file is 12, on the CF-3300
+                ld      a,c                 ; the number's type
+                call    inp_store
+                jr      inp_got
 inp_str:
-                call    str_target_parse    ; string-var target: type-check, parse,
-                                            ; raise
-                ; The target is any string variable reference, array element included
-                ; (docs/spec-basic-lvsites.md §4.2; docs/lvsites-msx1-characterization.md, f.ary).
-                ; read_into_strscr calls only arl_getbyte, which allocates no variable, so no
-                ; ARYTAB-delta correction is needed.
-                push    hl                  ; guard the BASIC text cursor
-                push    bc                  ; guard the variable key across the read
-                call    inp_strread         ; fill STRSCR [len][bytes] from the file
-                call    c,seq_end           ; the end: nothing read raises 55
+                call    inp_strread
+                call    c,seq_end
+                call    tgt_store_str
 inp_got:
-                pop     bc
-                call    tgt_store_str       ; scalar key OR element address
                 pop     hl
-inp_tail:                                   ; the numeric item rejoins here
                 call    ext_back
                 ; `INPUT #n` takes a LIST of targets (`INPUT#1,A$,B$`).
                 ; Evidence: docs/spec-basic-lvsites.md, row f.mixctl. inp_readvar opens by
@@ -915,7 +911,6 @@ bsv_name:                                   ; (from ex_bsave, basic/filestmt.asm
                 call    file_name
                 ld      c,BSAVE_TOKEN       ; $6E95
 bsv_tape:
-                pop     af
                 inc     d
                 jp      nz,pdf_badname      ; only the tape
                 jp      ex_ls
@@ -948,11 +943,9 @@ init_filechan:
                 ld      a,1
                 ld      (MAXF),a            ; default ceiling = 1 (#1 always usable)
                 ret
-                ds      $6EC6 - 5 - $, $00
+                ds      $6EC6 - 1 - $, $00
 ex_bload:
                 inc     hl
-                ld      bc,exec_stmt
-                push    bc
                 call    file_name
                 ld      c,BLOAD_TOKEN       ; $6EC9
                 jr      bsv_tape

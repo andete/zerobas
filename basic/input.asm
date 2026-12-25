@@ -17,9 +17,8 @@
 ;   read_line (repl.asm)              keyboard -> LINEBUF, 0-terminated ASCII
 ;   read_into_strscr + FCH_RDMODE     field/line splitter -> STRSCR (files.asm), which
 ;                                       reads `linebuf_getbyte` while no file is in use
-;   tgt_parse / tgt_store_num /       lvalue TARGET parse + store (vars.asm),
-;     tgt_store_str / var_str_type      shared with ex_read
-;                                       (docs/spec-basic-arylv.md)
+;   tgt_parse / inp_store /           the target and its store (vars.asm), shared
+;     tgt_store_str                     with ex_read (docs/spec-basic-arylv.md)
 ; New here: `linebuf_getbyte` (the LINEBUF byte source), the prompt/var-list driver,
 ; the strict numeric-field reader `inp_num` (integer, single or double), and the
 ; re-prompt loop (?Redo from start / ?Extra ignored).
@@ -81,40 +80,21 @@ inpc_reread:
                 pop     hl                  ; HL = varstart
                 push    hl                  ; keep it for a possible ?Redo re-read
 inpc_vloop:
-                call    skip_spaces
-                call    is_letter
-                jp      nc,inpc_synpop      ; not a variable -> syntax error
-                call    var_str_type        ; A = 1 if the name carries a '$'
-                or      a
-                jr      nz,inpc_vstr
-                ; --- numeric variable ---
-                call    tgt_parse      ; BC = key, HL past the reference, (TGT_ADDR) =
-                                            ; element address or 0, (VARTYPE) = resolved
-                                            ; type; A already holds the mode (0). A bad
-                                            ; subscript raises the array engine's error;
-                                            ; [varstart] left on the stack is fine, the
-                                            ; error path reloads SP from SAVSTK.
-                push    hl                  ; [stack: varstart, textcur]
-                push    bc                  ; [stack: varstart, textcur, key]
+                call    req_letter
+                call    tgt_parse           ; a bad subscript is raised here, before the field is read
+                push    hl                  ; [varstart][cursor]
                 call    read_into_strscr    ; STRSCR <- the next field (mode 0)
+                ld      a,(VARTYPE)
+                cp      DEFTBL_STR
+                jr      z,inpc_vstr
                 call    inp_num             ; STRSCR -> a number; CF = ?Redo
-                jr      c,inpc_redo3        ; bad numeric field -> ?Redo
-                pop     bc                  ; key; textcur stays guarded across the store
-                call    inp_store           ; var[key] := the number (or the resolved
-                                            ; element), coerced either way
-                pop     hl
-                jr      inpc_after
+                jr      c,inpc_redo3
+                call    inp_store
+                jr      inpc_vnext
 inpc_vstr:
-                ; --- string variable ---
-                call    tgt_parse      ; as the numeric arm; A already holds the mode (1)
-                push    hl                  ; guard textcur across the read AND the store
-                push    bc
-                call    read_into_strscr    ; STRSCR <- the next field (mode 0)
-                pop     bc
-                call    tgt_store_str       ; var$[key] = the field bytes, or the resolved
-                                            ; element (op=3 COPY_STR)
+                call    tgt_store_str
+inpc_vnext:
                 pop     hl
-inpc_after:
                 call    skip_comma
                 jr      z,inpc_morevars
                 ; end of the variable list: any leftover input -> ?Extra ignored.
@@ -124,7 +104,7 @@ inpc_after:
                 call    z,print_msg         ; "?Extra ignored" -- warn, keep what matched
                 pop     hl                  ; textcur
                 pop     bc                  ; drop varstart
-                jp      exec_stmt
+                ret
 inpc_morevars:
                 inc     hl                  ; past the ',' in the program text
                 push    hl                  ; guard textcur across inpc_more_input
@@ -136,33 +116,20 @@ inpc_morevars:
                 ; inpc_cont / inpc_redo_p1); this low region has no room for them.
                 jp      inpc_cont
 inpc_redo3:
-                pop     bc                  ; drop key
                 pop     hl                  ; drop textcur
                 jp      inpc_redo_p1        ; ?Redo, then the WHOLE statement again
-; An alias across the low <-> page-1 boundary: byte-identical to ex_let_err and
-; position-independent (tools/dupspan_indep.py).
-; (inpc_synpop = ex_let_err: its equ is in basic/aliases-early.inc)
 
 ; --- LINE INPUT: the whole typed line into one string variable -------------
 ; Evidence: evidence/crossreg_probe.py.
 inpc_line:
                 call    req_letter          ; an INPUT target must be a name
-                call    str_target_parse    ; string-var target: type-check, parse, raise;
-                                            ; BC = key, HL past the reference, (TGT_ADDR) =
-                                            ; element address or 0; A already holds the
-                                            ; mode (1). LINE INPUT re-parses its own target
-                                            ; rather than sharing the list driver above;
-                                            ; [varstart] is pushed only on the INPUT path,
-                                            ; after the branch to here.
+                call    str_target_parse
                 push    hl                  ; guard the text cursor across the read
-                push    bc                  ; save the key
                 call    inp_readline        ; LINEBUF+1 <- typed line; cursor + source set
                 call    read_into_strscr    ; STRSCR <- the whole line (mode 1)
-                pop     bc                  ; key
-                call    tgt_store_str       ; var$[key] = the line, or the resolved element
-                                            ; (op=3 COPY_STR)
+                call    tgt_store_str
                 pop     hl                  ; text cursor after the variable
-                jp      exec_stmt
+                ret
 
 ; --- inpc_print_q: emit the "? " input prompt to the screen ----------------
 inpc_print_q:
@@ -305,15 +272,14 @@ lgb_eof:
                 ret
 
 ; --- inp_num: the STRSCR field -> a NUMBER, strictly ---
-; Runs VAL's parse (overflow ROM op 10, over tk_float) on STRSCR's field; SH_SRC says
+; Runs VAL's parse on STRSCR's field, which says
 ; where the number ended. Only blanks may follow it (measured on the VG-8020): `1-2`
 ; and `&H1G` are ?Redo, while an empty field, `+`, `-` and `.` are 0 and `1 2` is 12.
 ; out: CF clear = a number: SH_LEN = 0 and DE = the int16, or SH_LEN = FACTYP
 ;      (4/8) with the value in FAC. CF set = ?Redo. Clobbers A,BC,DE,HL,IX.
 ; Evidence: evidence/inpnum_run.out, evidence/inpnum_run2.out.
 inp_num:
-                ld      a,SHOP_VALSCR
-                call    sh_go               ; A = ERR, HL = the end, DE = the int,
+                call    inp_val             ; A = ERR, HL = the end, DE = the int,
                 scf                         ; C = the type (0 = the int; 4/8 = FAC)
                 ret     nz                  ; a refused literal (`&`, `1E99`) -> ?Redo
                 push    de                  ; [the int]
@@ -341,36 +307,15 @@ inp_rest:
                 scf                         ; anything else after the number
                 ret
 
-; inp_val: VAL's parse over the STRSCR field (sub op 10). Shared by console
+; inp_val: VAL's parse over the STRSCR field. Shared by console
 ; INPUT (inp_num, strict) and INPUT # (inp_numitem, lenient: the CF-3300 reads
 ; `12X` in a file as 12).
 inp_val:
-                ld      a,SHOP_VALSCR
+                ld      hl,STRSCR
+                ld      b,(hl)              ; the field's length
+                inc     hl
+                ld      a,SHOP_VAL
                 jp      sh_go
-
-;   inp_numitem: INPUT #'s NUMERIC target. Reached by `jp` from files.asm's
-; inp_readvar with HL on the variable name and FCH_RDMODE as INPUT # or LINE INPUT #
-; set it. The item is read by read_into_strscr's numeric mode (a blank ends it),
-; parsed LENIENTLY (`12X` in a file reads 12 on the CF-3300 -- the console's
-; strictness is not the file's), stored as LET stores, and the statement goes on at
-; inp_tail exactly as a string item does.
-inp_numitem:
-                ld      a,(FCH_RDMODE)
-                or      a
-                jp      nz,inp_str          ; LINE INPUT #: a string target only --
-                                            ; str_target_parse raises its mismatch
-                call    tgt_parse       ; A = 0 (numeric): BC = key, HL past it
-                push    hl                  ; the text cursor
-                push    bc                  ; the key
-                call    ni_numitem          ; STRSCR <- the item; CF = the end (any device)
-                call    c,seq_end           ; nothing read, or the item
-inu_got:
-                call    inp_val             ; lenient: ERR is not a refusal here
-                ld      a,c                 ; A = the type, across the key's pop
-                pop     bc
-                call    inp_store
-                pop     hl
-                jp      inp_tail
 
 ; A numeric INPUT # item is ni_numitem (basic/vars.asm) for every device, with the
 ; peek done per device (files.asm ni_peek); a blank ends a number on tape too, as on
@@ -383,13 +328,6 @@ inp_strread:
                 or      a
                 jp      nz,read_into_strscr ; LINE INPUT #: a whole line
                 jp      ni_stritem          ; a field: one parser, every device
-
-; inp_store: the parsed number -> the resolved target (console INPUT and INPUT #).
-; in: BC = key, (TGT_ADDR) per tgt_parse, A (the type) / DE / FAC as inp_num leaves them.
-inp_store:                                  ; A = the type (inp_num / inu_got)
-                or      a
-                jp      z,tgt_store_num     ; an int16 in DE
-                jp      tgt_store_fac       ; a float in FAC, FACTYP already its type
 
 msg_extra:      db      "?Extra ignored",0
 

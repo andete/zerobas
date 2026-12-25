@@ -54,8 +54,7 @@ from msxtest import MAIN_BASE, Machine, assemble_main  # noqa: E402
 # Adding a statement means adding a row here: a new statement must not be able
 # to appear in the dispatch without the gate being told.
 EXPECTED = [
-    # exec_stmt's own `:` arm (es_sep: SAVTXT, then the dispatch again); ex_sep
-    # stays for the handlers that end on a `:`.
+    # exec_stmt's own `:` arm (es_sep: SAVTXT, then the dispatch again).
     ('COLON', 'es_sep'),
     # WAIT is not in the old chain: the statement did not exist then.
     ('WAIT_TOKEN', 'ex_wait'),
@@ -295,16 +294,17 @@ def check_build(tag, rom_base):
     # Rows and the code-dispatched specials; for the specials this is the only
     # assertion, since there is no table byte to compare.
     for tok, addr in dispatch:
-        arrived, regs = [], []
+        arrived, regs, back = [], [], []
         mm = Machine(rom, sym, rom_base=rom_base)
 
         def _at(_m, a=addr, _arr=arrived, _rg=regs):
             _arr.append(a)
             _rg.append({"a": _m.cpu.a, "hl": _m.cpu.hl, "f": _m.cpu.f})
+            back.append(_m.mem[_m.cpu.sp] + 256 * _m.mem[_m.cpu.sp + 1])
+            _m.cpu.hl = BUF + 1             # the handler leaves the cursor on the line's end
 
         mm.trap(addr, _at)
-        # A handler is entered by jump, never CALL, so its RET lands on the
-        # sentinel and ends the run, which is what the trap models.
+        # A handler's RET goes to exec_stmt, whose address the dispatch leaves on the stack; the line's end ends the run.
         mm.poke(BUF, bytes([tok, 0x00]))
         try:
             mm.call("exec_stmt", hl=BUF)
@@ -322,6 +322,8 @@ def check_build(tag, rom_base):
             # and Z set; a handler reading A on entry would break silently under
             # a dispatch that clobbers it, so the contract is asserted.
             r = regs[0]
+            if back[0] != mm.addr("exec_stmt"):
+                fails.append(f"token ${tok:02X}: the handler's RET would go to ${back[0]:04X}, not to exec_stmt")
             if r["a"] != tok:
                 fails.append(f"token ${tok:02X} -> {names.get(addr,['?'])[0]}: "
                              f"entered with A=${r['a']:02X}, but the chain "
@@ -346,7 +348,12 @@ def check_build(tag, rom_base):
             continue
         arrived = []
         mm = Machine(rom, sym, rom_base=rom_base)
-        mm.trap(mm.addr(want), lambda _m: arrived.append(1))
+
+        def _there(_m, _arr=arrived):
+            _arr.append(1)
+            _m.cpu.hl = BUF + 1
+
+        mm.trap(mm.addr(want), _there)
         mm.poke(BUF, bytes([byte_, 0x00]))
         mm.call("exec_stmt", hl=BUF)
         if not arrived:

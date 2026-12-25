@@ -60,8 +60,8 @@ ovf_call:
 ; The stubs sit low, beside ovf_call: disk.rom and the overflow ROM's page-1 tenants
 ; call main's LOW routines while page 1 is THEIR ROM, so a low routine that called a
 ; page-1 stub would jump into the wrong ROM.
-; About 130 cycles per tenant call, so the per-element / per-string-op paths
-; (call_strheap, str_set_key) keep an open-coded `ld ix`.
+; About 130 cycles per tenant call, so the per-element / per-string-op path
+; (sh_go) keeps an open-coded `ld ix`.
 STUBINL_P0H     equ     high OVF_ENTRY_BASE_P0
 STUBINL_P1H     equ     high OVF_ENTRY_BASE_P1
                 IF STUBINL_P0H

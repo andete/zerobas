@@ -136,8 +136,6 @@ relink:
 ; H.PARD takes BLOAD over: the disk ROM knows it by the return address $6EC9
 ex_bload:
                 inc     hl
-                ld      bc,exec_stmt
-                push    bc
                 ld      bc,$6EC9
                 push    bc
                 jp      file_name
