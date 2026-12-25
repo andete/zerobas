@@ -3356,8 +3356,8 @@ evidence/fnstrtemp_probe.py	03382cca8591				n/a
 evidence/fnstrtemp_run.out	03382cca8591				unknown	
 evidence/fontorder_probe.out	0e9920e3b478	evidence/fontorder_probe.py			stated	file
 evidence/fontorder_probe.py	0e9920e3b478				n/a	
-evidence/forbuild_probe.out		evidence/forbuild_probe.py			stated	file
-evidence/forbuild_probe.py					n/a	
+evidence/forbuild_probe.out	1d584107f841	evidence/forbuild_probe.py			stated	file
+evidence/forbuild_probe.py	1d584107f841				n/a	
 evidence/foreignbasic_baku_run.out	04052f35fcdf	tools/install-foreign-machines.py	--disk-rom build/disk.rom		stated	file
 evidence/foreignbasic_binio_run.out	e2cc6c17eda4				unknown	
 evidence/foreignbasic_openkill_run.out	5e62a3340703				unknown	

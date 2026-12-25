@@ -48,7 +48,7 @@ def answers(machines):
             for i, name in zip(ends, names):
                 row = {}
                 for m in machines:
-                    got = out[m, g].result()[-n:]
+                    got = [x for x in out[m, g].result() if "\t" in x][-n:]    # openMSX's own warnings are no answers
                     text = got[i].split("\t")[-1] if i < len(got) else "INCOMPLETE"
                     if g.startswith("file"):
                         text = text.split(T.GROUPS[g][-n + i][1])[-1]
