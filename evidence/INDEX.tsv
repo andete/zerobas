@@ -2703,8 +2703,8 @@ evidence/crossabi_probe.py	a3c58dff63ac				n/a
 evidence/crossreg_probe.py	0b93cb4babc4				n/a	
 evidence/crtbound_probe.py	a6c09b8314cc				n/a	
 evidence/crunch_knives.py	208bd922483d				n/a	
-evidence/crunchflow_probe.out		evidence/crunchflow_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
-evidence/crunchflow_probe.py					n/a	
+evidence/crunchflow_probe.out	4e4ff8e50587	evidence/crunchflow_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
+evidence/crunchflow_probe.py	4e4ff8e50587				n/a	
 evidence/csaveexpr_probe.py	5a9f8827d8af				n/a	
 evidence/csavetail_probe.out	ca76bbeb83af				unknown	
 evidence/csrlin_probe.py	c1427a7202c1				n/a	
@@ -3935,13 +3935,13 @@ evidence/linttbwrap_knife.py	207d829943d0				n/a
 evidence/linttbwrap_probe.py	207d829943d0				n/a	
 evidence/listflt_probe.out	c39c6e596717				unknown	
 evidence/listflt_probe2.out	6f720ca98900				unknown	
-evidence/listlong_probe.out		evidence/listlong_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
-evidence/listlong_probe.py					n/a	
+evidence/listlong_probe.out	4e4ff8e50587	evidence/listlong_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
+evidence/listlong_probe.py	4e4ff8e50587				n/a	
 evidence/listlptr_after.out	622a9cd4c99a				unknown	
 evidence/listlptr_knife.py	622a9cd4c99a				n/a	
 evidence/listlptr_probe.py	622a9cd4c99a				n/a	
-evidence/listspeed_probe.out		evidence/listspeed_probe.py	Philips_VG_8020 zerobas_MSX1_EU		stated	file
-evidence/listspeed_probe.py					n/a	
+evidence/listspeed_probe.out	4e4ff8e50587	evidence/listspeed_probe.py	Philips_VG_8020 zerobas_MSX1_EU		stated	file
+evidence/listspeed_probe.py	4e4ff8e50587				n/a	
 evidence/litref_before.out	3efc2f66e24b				unknown	
 evidence/litref_knives.py	3efc2f66e24b				n/a	
 evidence/lnblanksay_r84.out	50cc4868b7b0	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \		stated	file
