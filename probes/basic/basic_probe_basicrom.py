@@ -12,7 +12,7 @@ TEXT = $8010 -- around a program tokenised by our own crunch
 (probes/disk/bas_tokenise.py), linked for TXTTAB = TEXT + 1 (the VG-8020's value).
 
   boot     the program's first line records SCRMOD and LINLEN (the reference runs
-           a cartridge in SCREEN 1 at width 29), then prints TXTTAB and VARTAB
+           a cartridge in SCREEN 1 at width 29, and with a disk drive in SCREEN 0 at 37), then prints TXTTAB and VARTAB
            (TEXT + 1 and $C000), a variable and a string; after END, LIST and a
            probe line are typed.
   lptr     every line reference in the program is a `$0D` POINTER (the form the
@@ -46,6 +46,8 @@ import omsx_repl  # noqa: E402
 import bas_tokenise  # noqa: E402
 
 REF = "Philips_VG_8020"
+# With a disk ROM the program starts on the start-up screen instead: the VG-8020 with an NMS 1200 does it so.
+REF_DISK = "REF_VG_8020_NMS_1200"
 OURS = ("zerobas_MSX1_EU", "zerobas_MSX1_EU_DISK")
 TEXT = 0x8010
 
@@ -157,14 +159,15 @@ def main() -> int:
         jobs.append((name, [rom_image(os.path.join(tmp, f"{name}{i}.rom"), base, **kw)
                             for i, (base, kw) in enumerate(images)], typed))
     for name, rom, typed in jobs:
-        ref = run(REF, rom, typed)
-        if not ref:
-            print(f"{name:5s} INSTRUMENT FAULT: the VG-8020 gave no reading")
-            return 2
-        print(f"{name:5s} VG-8020 {ref}", flush=True)
+        ref = {m: run(m, rom, typed) for m in ((REF, REF_DISK) if name == "boot" else (REF,))}
+        for m, rows in ref.items():
+            if not rows:
+                print(f"{name:5s} INSTRUMENT FAULT: {m} gave no reading")
+                return 2
+            print(f"{name:5s} {m} {rows}", flush=True)
         for m in OURS:
             got = run(m, rom, typed)
-            same = got == ref
+            same = got == ref.get(REF_DISK if m.endswith("_DISK") else REF, ref[REF])
             bad += not same
             print(f"{name:5s} {m:30s} {'SAME' if same else 'DIVERGES ' + str(got)}",
                   flush=True)

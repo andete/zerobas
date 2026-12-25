@@ -38,6 +38,17 @@
      "  MSX BASIC version 1.0                   Copyright 1983 by Microsoft             28815 Bytes free                        Ok                                                                              CALL HELLO:PRINT \"N\"                    !N                                      Ok                                      CALL QQ(1,2):PRINT \"M\"                  !M                                      Ok                                      _HI                                     !                                       Ok                                      CALL ZZ                                 Syntax error                            Ok                                      FOR I=16 TO 47:P=PEEK(-823+I):PRINT M   ID$(STR$(I)+STR$(P)+\" \",1,-8*(P>0));:   NEXT                                     17 32  34 32                           Ok                                                                              color  auto   goto   list   run       "
     ]
    }
+  ],
+  "REF_VG_8020_NMS_1200":[
+   {
+    "cases":[
+     ["direct",["LIST","PRINT PEEK(&HF676)+256*PEEK(&HF677)"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":["carta {<TMP:f1ff74434849f296326534ec950f71656af238972d7ca15d23d27b60e1956392>}","reset"],"reset":[""],"run_gap":8.0,"sentinel":null,"sentinel_capture":false,"step":2.5,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "  ZBROM 0  37                              32785  49152                            5 X                                    Ok                                                                              LIST                                    5 M=PEEK(&HFCAF):W=PEEK(&HF3B0):SCREE   N 0                                     10 PRINT \"ZBROM\";M;W                    20 PRINT PEEK(&HF676)+256*PEEK(&HF677   );PEEK(&HF6C2)+256*PEEK(&HF6C3)         30 A=5:B$=\"X\":PRINT A;B$                40 END                                  Ok                                      PRINT PEEK(&HF676)+256*PEEK(&HF677)      32785                                  Ok                                                                                                                                                                                                                                                                                                                            "
+    ]
+   }
   ]
  }
 }
