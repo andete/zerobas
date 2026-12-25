@@ -169,14 +169,6 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
 
 ## Differences from the reference
 
-- **`OPEN ":"` without a disk** is the cassette on the VG-8020 and error 56 here.
-- **`VARPTR(#0)`** — channel 0, the one `LOAD` and `SAVE` use — is an address
-  on both references and `File not OPEN` (59) here, because zerobas reserves
-  no block for it. Joost ruled on 2026-10-09: *"build it"*; it will cost
-  every program 267 bytes of `FRE(0)`, as it does on the references.
-- **Where the blocks sit.** On the references `VARPTR(#1)` moves by 265 for
-  each step of `MAXFILES`; here by 267, because the two pointer bytes a
-  channel costs sit above the blocks instead of below them.
 - **The position byte of an input channel.** On the CF-3300, header +6 of a
   disk input channel counts the bytes read (modulo 256), and an `EOF` call
   moves it on by one; here it stays 0.
@@ -195,6 +187,12 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
 
 ## What we found, and how
 
+- **File names go through one routine** (2026-12-25). 93 names were typed on the VG-8020, the NMS 8250 and the VG-8020 with a disk
+  interface ([readings](../../evidence/filename_probe.out)): the same device, the same eleven characters and the same error in all but two,
+  `":A"` and `"::"`. `":A"` is error 56 on both sides and leaves another character in a work area; `"::"` is `Bad drive name` here with a
+  disk and `Bad file name` on the references.
+- **Reading from `GRP:`, `CRT:` or `LPT:` opened without a mode** is `Illegal function call`, as on the references
+  ([readings](../../evidence/basicrows_probe.out)).
 - **A name that is no name was accepted** (fixed 2026-12-24). BASIC looks at
   the file name before the disk ROM or the device does: a second point inside
   the eleven places (`"CAS:A.B.C"`), a control character, or a point in front
@@ -252,7 +250,6 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
   clashing colour cells and read every dot back: identical. So zerobas
   draws each lit dot with its own `PSET`, and the colour rule is `PSET`'s
   by construction ([`opengrp4_probe.out`](../../evidence/opengrp4_probe.out)).
-  The code lives in a second sub-ROM, made for it ([ROM layout](../concepts/rom-layout.md)).
   Building the gate turned up an unrelated fault: `INSTR` finds nothing in a
   string of 128 characters or more (D-INSTR128, [`INSTR`](INSTR.md)).
 - **A tape `OPEN` broken while it read the file's first block said `load error`**
@@ -302,25 +299,17 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
 
 ## Where it lives
 
-- `fs_open` in [sub/filestmt.asm](../../sub/filestmt.asm), in the
-  sub-ROM's page 0 since 2026-11-04 (the second sub-ROM's from 2026-10-21; main's `ex_open` hands it over): the name,
-  the device, the mode, the `AS` clause (`fo_parse_as_chan`) and the header
-  (`fo_hdr_tail`). `MAXFILES` (`fs_maxfiles`) is in
-  the same file. It calls back into main for what other verbs share:
-  `fname_expr`, `dev_cmp`, `oo_parse_reclen` (`LEN=`), the channel checks
-  (`fch_check`, `fch_check_nz`) in [basic/files.asm](../../basic/files.asm),
-  where `INPUT #` (`inp_readvar`) also is.
+- `ex_open` in [basic/filestmt.asm](../../basic/filestmt.asm) reads the whole statement: the name, the mode, `AS`; a disk ROM reads `LEN=` (H.NOFO).
+- The name: `file_name` in [basic/filename.asm](../../basic/filename.asm), one routine for every file statement and for the disk ROM (`$6A0E`).
+- The open: `file_open` in [basic/fileopen.inc](../../basic/fileopen.inc), for a file of any kind, `SAVE`'s and `LOAD`'s file 0 too. Every device's open goes past
+  H.NULO, as on the references; the disk ROM takes its own there.
+- `MAXFILES` is `ex_maxfiles` in [basic/filestmt.asm](../../basic/filestmt.asm); the checks of a file's number (`fch_check`, `fch_check_nz`) and `INPUT #` (`inp_readvar`)
+  are in [basic/files.asm](../../basic/files.asm).
 - `PRINT #` is `ex_print` in [basic/print.asm](../../basic/print.asm).
-- `GRP:`: the `OPEN` arm is `fo_dev_grp` in
-  [sub/filestmt.asm](../../sub/filestmt.asm), `pchar`'s sink is in
-  [basic/grpdev.asm](../../basic/grpdev.asm); the drawing is `grpprt_tenant` in
-  [sub/grpprt.asm](../../sub/grpprt.asm), in the sub-ROM's page 1 (the second
-  sub-ROM's until 2026-11-03).
-- A disk file open for input (`hk_finp`) and reading it — the Ctrl-Z end, the
-  line feed, a numeric item (`hk_chin`) — are the disk ROM's, in
-  [disk/fat.asm](../../disk/fat.asm), since S10.C (2026-10-15).
-- A disk file open for output, and the "is this file already open" check
-  (`hkk_open_check`), are the disk ROM's: [disk/kernel.asm](../../disk/kernel.asm).
+- `GRP:`: a character goes through `pch_grp` in [basic/grpdev.asm](../../basic/grpdev.asm); the drawing is `grpprt_tenant` in
+  [sub/grpprt.asm](../../sub/grpprt.asm), in our extra BASIC ROM.
+- A disk file is the disk ROM's: the open, the "is this file already open" check (`hkk_open_check`), reading and writing ([disk/kernel.asm](../../disk/kernel.asm),
+  [disk/fat.asm](../../disk/fat.asm)).
 - The block layout: [spec-fcbshape.md](../spec-fcbshape.md); the channel
   number rule: [spec-basic-badfnum-channel-class.md](../spec-basic-badfnum-channel-class.md).
 

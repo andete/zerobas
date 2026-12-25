@@ -7,7 +7,7 @@
 ; §9.5). The body is basic/title-body.inc, included only here; basic/title.asm
 ; keeps a bare stub that calls in through subrom_call.
 ;
-; Page 1 because the body's only outward edges are INITXT and CHPUT, which are
+; Page 1 because the body's only outward edge is CHPUT, which is
 ; page-0 BIOS: a page-1 tenant keeps page 0 mapped and can call them; a page-0
 ; tenant would have the BIOS switched out from under it.
 ;
@@ -15,7 +15,7 @@
 ; RAM state, so the resident side is a bare stub.
 ;
 ; CLEAN-ROOM: original code. The header text is zerobas's own; no reference-ROM
-; text is copied. INITXT/CHPUT are published BIOS entries. No reference-ROM
+; text is copied. CHPUT is a published BIOS entry. No reference-ROM
 ; disassembly. See sub/PROVENANCE.md.
 ; ===========================================================================
 

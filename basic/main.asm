@@ -38,9 +38,6 @@ BASIC_ORG:      equ     $2B5C
 BASIC_ORG:      equ     $2BD8
     ENDIF
 
-; SUB_BUILD distinguishes this main-ROM assembly from sub/sub.asm, which shares
-; several body .inc files with it (bload-body.inc's ,R handoff differs by side).
-SUB_BUILD       equ     0
                 include "basic/sysvars.inc"
                 include "basic/aliases-early.inc"   ; before any use
 
@@ -119,8 +116,6 @@ flt_neg:
                 ld      (FAC),a
                 ret
 
-; A '.' ends a `dev:name` tape name (basic/cascut-body.inc).
-                include "basic/cascut-body.inc"     ; cas_capture_cut, cas_name_cut
 ; (tape_parse_cut -- SAVE"CAS:" / BSAVE"CAS:"'s tape_parse_name + the cut: MOVED
 
 ; ===========================================================================
@@ -169,29 +164,6 @@ sh_go_g:
                 call    stk_room            ; keeps A (the op); no room: Out of memory is raised
                 jp      sh_go
 
-; nodisk_dev's tail (basic/str-engine.asm).
-                ; A `:` anywhere in the name is ERR 56, not just a drive's second-character
-                ; one, as the VG-8020 with no disk (a known device such as CAS:, LPT:, CRT:,
-                ; GRP: is matched before this). Only a colon-free name is the tape.
-                ; Evidence: evidence/nodev_measure.out.
-ndd_scan:
-                push    hl
-ndd_lp:
-                ld      a,(hl)
-                inc     hl
-                cp      ':'
-                jr      z,ndd_dev
-                cp      '"'                 ; the staged copy's terminator
-                jr      z,ndd_tape
-                or      a
-                jr      nz,ndd_lp
-ndd_tape:
-                pop     hl
-                jp      tape_name           ; Z: the cassette, or 56 (basic/files.asm)
-ndd_dev:                                    ; NZ: the disk arm, whose parse asks the cartridges
-                or      a
-                pop     hl
-                ret
 
 ; (The event-trap statements, basic/trapstmt.asm, are included in main page 1; the
 ; no-FN-call walk of var_find_typed and basic/varfind.asm are not low-region
@@ -453,22 +425,13 @@ __MEAS_LOW_END:
                 include "basic/input.asm"
                 include "basic/bload.asm"
 
-; The program loaders (do_tape_prog, disk_prog_load) and RUN's bare / <line> arms
-; (do_run); the CLOAD / LOAD statements are sub/loadsave.asm's. Reuses bload.asm's
-; `load_error` / `dev_cas` and program.asm's `relink` / `new_prog`, so it follows
-; bload.asm.
-; `relink` / `new_prog`, so it follows bload.asm in the include order.
+; RUN, and what CLOAD and CSAVE (sub/loadsave.asm) call back into.
                 include "basic/cload.asm"
 
-; The tape writers SAVE / BSAVE / CSAVE / OPEN "CAS:" share (cas_write_ea_header,
-; cas_wbyte, ...) and sv_tenant; the statements are sub/loadsave.asm's. Reuses
-; bload.asm's `load_error` / `dev_cas` / `parse_disk_fcb`, the fat.asm engine and
-; expr.asm's `eval`, so it follows them.
-; `parse_disk_fcb` and the fat.asm engine and expr.asm's `eval`, so it follows them.
+; The tape writers SAVE, BSAVE, CSAVE and OPEN share (cas_write_ea_header, cas_wbyte, ...) and sv_tenant.
                 include "basic/save.asm"
 
-; Disk BASIC file-channel verbs: FILES (defines `do_files`). Reuses the fat.asm
-; engine (`fat_mount` / `fat_find`) + bload.asm's `load_error`, so it follows them.
+; The statements of Disk BASIC, and the open files.
                 include "basic/files.asm"
                 include "basic/grpdev.asm"   ; OPEN "GRP:" + its pchar sink
                 include "basic/basicrom.asm" ; a BASIC-program cartridge at boot

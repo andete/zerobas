@@ -318,6 +318,7 @@ stmt_table:
     IF (low stmt_table) + 2 * STMT_TABLE_ROWS - 2 > 255
                 db      STMT_TABLE_ROWS_CROSS_A_PAGE__ES_IDX_WOULD_CARRY
     ENDIF
+                include "basic/filename.asm"
     IF BASICINT_PINS
 ; Pin $72D4: the reference's tape-byte read, CALLED by Demonia (HL is its own
 ; pointer). Black-box on the VG-8020: A = the next byte off the tape, across block
@@ -336,15 +337,6 @@ basicint_taprd:
                 jp      c,dpl_dio           ; motor off, ERR 19 (basic/cload.asm)
                 ret
     ENDIF
-; --- se_pending: the DSKIO failure code, disk machines only ---
-; DISKOP_ERR is a disk-machine cell: on a diskless machine it may hold a program's
-; own bytes, so the reader asks diskslot_test first.
-; se_pending: A = the DSKIO failure code pending, 0 without a disk ROM. Z/NZ unset.
-se_pending:
-                call    diskslot_test
-                ret     z                   ; A = 0: nothing pending
-                ld      a,(DISKOP_ERR)
-                ret
     IF BASICINT_PINS
 ; Pin $72E9: the reference's tape start -- motor on, lock onto the next block's
 ; leader, as TAPION. Demonia calls it with HL=$A000 and DE=$A600 and then steps HL

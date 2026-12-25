@@ -24,17 +24,10 @@
 ; TAPIN clobbers every register: the cursors live in RAM (CLPTR, CLINK), and a count
 ; is pushed across each TAPIN.
 do_tape_prog:
+                ld      c,BASIC_ID
                 ld      ix,p0_cas_open_match
                 call    p1cb                ; find the (named) file; header consumed
                 jp      c,ls_dio            ; tape error / Ctrl-STOP: 19
-                ; The search takes only the type its verb asked for (casmatch-body.inc): $D3 for CLOAD and
-                ; CLOAD?, $EA for LOAD and RUN, so the id is one of the two and CLOAD? never sees an $EA file.
-                ld      a,(CAS_HDRID)
-                cp      BASIC_ID            ; tokenised BASIC
-                jr      z,ctp_data_tokenised
-                ld      ix,p0_cas_ascii_load
-                jp      p1cb                ; tail: its CF is this routine's
-ctp_data_tokenised:
                 ; The program data is a separate tape block: its own TAPION.
                 call    TAPION
                 jp      c,ls_dio            ; -> 19

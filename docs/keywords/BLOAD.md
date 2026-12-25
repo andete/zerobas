@@ -241,25 +241,12 @@ saved binary to try it on).
 
 ## Where it lives
 
-- `ls_bload` and `ls_pcr_bload` in
-  [sub/loadsave.asm](../../sub/loadsave.asm), in the sub-ROM's page 1
-  since 2026-11-03 (the second sub-ROM's page 0 from 2026-10-21; main's `ex_bload` hands it over), evaluate the name and
-  parse the whole tail (`,R`, `,S`, offset), then call the sub-ROM through
-  main's `bload_sub`. For a disk file they then hand the load to the disk ROM
-  through the `$FE5D` hook, the one the CF-3300's BLOAD uses too.
-- Main ROM: `load_handoff` in [basic/bload.asm](../../basic/bload.asm) makes
-  the `,R` call into the loaded code, after either load, and runs the rest of
-  the line.
-- Sub-ROM: [basic/bload-body.inc](../../basic/bload-body.inc), run from the
-  BLOAD tenant in [sub/bload.asm](../../sub/bload.asm), decides between tape
-  and disk, reads the tape (with `bl_apply_ofs` for the offset), and for a disk
-  file builds its 8.3 name.
-- Disk ROM: `hk_dpbload` in [disk/kernel.asm](../../disk/kernel.asm) reads a
-  disk file (since 2026-10-19; the sub-ROM did this before): the `&HFE` header,
-  the offset, and the bytes into RAM, or into VRAM for `,S`.
-- The tape search: `cas_capture_name` in
-  [basic/cascap-body.inc](../../basic/cascap-body.inc) and the matcher in
-  [basic/casmatch-body.inc](../../basic/casmatch-body.inc).
+- `ex_bload` in [basic/files.asm](../../basic/files.asm): the name. A disk ROM takes the statement over there (H.PARD); it knows it by the return address `$6EC9`, as on
+  the references, and reads the file: `hk_dpbload` in [disk/kernel.asm](../../disk/kernel.asm), the `&HFE` header, the offset, and the bytes into RAM, or into
+  VRAM for `,S`.
+- Tape: `,R` and the offset are read in [sub/loadsave.asm](../../sub/loadsave.asm); [basic/bload-body.inc](../../basic/bload-body.inc) finds the file
+  ([basic/casmatch-body.inc](../../basic/casmatch-body.inc)) and reads it.
+- `load_handoff` in [basic/bload.asm](../../basic/bload.asm) makes the `,R` call into the loaded code, and runs the rest of the line.
 
 ## Related concepts
 

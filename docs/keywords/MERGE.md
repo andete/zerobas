@@ -151,15 +151,11 @@ The one rung not yet proven is **RAM usage**.
 
 ## Where it lives
 
-- `fs_merge` in [sub/filestmt.asm](../../sub/filestmt.asm), in the
-  sub-ROM's page 0 since 2026-11-04 (the second sub-ROM's from 2026-10-21; main's `ex_merge` hands it over): the
-  name, the device, and the end of the program. A disk file is opened by the disk ROM
-  (`dsk_aopen`) and its bytes are read through it one at a time
-  (`dsk_ascii_drive`); each line is tokenised and stored in main, as on the
-  CF-3300, where `MERGE` and an ASCII `LOAD` are one mechanism.
-- `fm_cas`, in the same file, is the cassette arm; the readers it calls back
-  (`cas_ascii_drive`, `dsk_ascii_drive`, `ascii_read_lines`) stay in main,
-  shared with `LOAD`.
+- `ex_merge` in [basic/filestmt.asm](../../basic/filestmt.asm): `LOAD` without the `NEW` in front of it. The prompt takes the lines from the file and stores them as if they
+  were typed (`file_line`).
+- The name: `file_name` in [basic/filename.asm](../../basic/filename.asm), one routine for every file statement and for the disk ROM (`$6A0E`).
+- A disk file's bytes come from the disk ROM one at a time (H.INDS), a tape's from `cas_get` in
+  [basic/cload.asm](../../basic/cload.asm).
 
 ## Related concepts
 

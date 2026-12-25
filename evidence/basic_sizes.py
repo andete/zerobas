@@ -43,13 +43,17 @@ G=[("Running a program: dispatch, GOTO/FOR/IF, program store, CLEAR","basic/(int
 ("Numbers: arithmetic, conversion, SIN..RND","basic/(float|float-arith|dacmath|format|nisrc).*|sub/(fp_|math|tkfloat).*"),
 ("PRINT, PRINT USING, INPUT, READ","basic/(print|printusing|pu-render|input).*|sub/(punum|printusing|readdata).asm"),
 ("Drawing and sprites","basic/(graphics|screen).asm|sub/(grstmt|paint|grpprt).asm"),
-("Screen settings: SCREEN, COLOR, WIDTH, KEY, VDP, BASE","sub/scrstmt.asm"),
-("DRAW's and PLAY's strings, SOUND, BEEP","basic/play.*|sub/(mcl|beep).asm"),
-("Files, tape and cartridge devices","basic/(files|cload|save|bload|casmatch|cascap|cascut|extdev|fcbname|cal-refill).*|sub/(fatprim|fcbname|loadsave|tapeprog|casmatch|save|bload|filestmt).asm"),
+("Screen settings: SCREEN, COLOR, WIDTH, KEY, VDP, BASE","sub/scrstmt.asm|basic/vdpio.asm"),
+("DRAW's and PLAY's strings, SOUND, BEEP","basic/(play|soundstmt).*|sub/(mcl|beep).asm"),
+("Files, tape and cartridge devices","basic/(files|cload|filename|fileopen|filestmt|save|bload|casmatch|extdev|cal-refill|grpdev).*|sub/(fatprim|loadsave|tapeprog|casmatch|save|bload|loadwalk).asm"),
 ("ON ... GOSUB traps, error messages","basic/(traps|trapstmt|title).*|sub/errmsg.asm")]
 a,b=[c for c in W.values()]; left=set(f for c in W.values() for f in c if not f.startswith("cbios/")); ta=tb=0
 print()
 for n,p in G:
     fs=[f for f in left if re.fullmatch(p,f)]; x=sum(a[f] for f in fs); y=sum(b[f] for f in fs); left-=set(fs); ta+=x; tb+=y
     print(f"{n:70} main {x:6} sub {y:6} total {x+y:6}")
-print("sum",ta,tb,ta+tb,"left:",[(f,a[f]+b[f]) for f in sorted(left)], "bios part",sum(n for f,n in a.items() if f.startswith("cbios/")))
+x=sum(a[f] for f in left); y=sum(b[f] for f in left); ta+=x; tb+=y
+print(f"{'Glue and the rest':70} main {x:6} sub {y:6} total {x+y:6}")
+assert (ta,tb)==tuple(sum(n for f,n in c.items() if not f.startswith("cbios/")) for c in (a,b))
+print(f"{'Total':70} main {ta:6} sub {tb:6} total {ta+tb:6}")
+print("the rest:",", ".join(f"{f} {a[f]+b[f]}" for f in sorted(left)),"| C-BIOS's own part of the main ROM",sum(n for f,n in a.items() if f.startswith("cbios/")))

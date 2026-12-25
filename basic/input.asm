@@ -363,7 +363,7 @@ inp_numitem:
                 push    hl                  ; the text cursor
                 push    bc                  ; the key
                 call    ni_numitem          ; STRSCR <- the item; CF = the end (any device)
-                call    c,seq_end           ; a failed read / nothing read / the item
+                call    c,seq_end           ; nothing read, or the item
 inu_got:
                 call    inp_val             ; lenient: ERR is not a refusal here
                 ld      a,c                 ; A = the type, across the key's pop

@@ -85,18 +85,10 @@ SUBROM_IDX_PING         equ     0
 ; (SUBROM_IDX_CASMATCH: defined in basic/sysvars.inc)
 
 ; index 17 = title_tenant: show_title + banner_text (basic/title.asm; see
-; docs/spec-basic-input-devices.md §9.5). Page 1 because its only edges are INITXT/CHPUT
+; docs/spec-basic-input-devices.md §9.5). Page 1 because its only edge is CHPUT
 ; (page-0 BIOS, invisible to a page-0 tenant). No marshalling. Main-ROM stub:
 ; basic/title.asm `show_title`.
 ; (SUBROM_IDX_TITLE: defined in basic/sysvars.inc)
-
-; index 18 = fcbname_tenant: build_83_name (basic/bload.asm; see
-; docs/spec-basic-interrupt-traps.md §10.4). Page 1 because a page-1 tenant cannot reach
-; the resident upcase, so sub/fcbname.asm inlines a clone. Marshals HL/CF via
-; BN_PTR/BN_STAT. Main-ROM stub: basic/bload.asm `build_83_name`. Reached
-; sub-side by label (sub_p1_table `jp fcbname_tenant`); only the stub computes
-; IX = SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_FCBNAME.
-; (SUBROM_IDX_FCBNAME: defined in basic/sysvars.inc)
 
 ; errmsg_tenant (sub/errmsg.asm; docs/spec-basic-msgsub.md): prints the fourteen ERR
 ; codes zerobas never raises -- 12/15/18/19 and 50/51/53/54/56/57/60/62/63/64 -- plus the

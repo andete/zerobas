@@ -61,6 +61,7 @@ import atexit
 import os
 import shutil
 import tempfile
+import threading
 
 # 🔴 ONE ROOT, AND IT IS A LITERAL PATH ON PURPOSE. `tempfile.gettempdir()` is
 # `$TMPDIR`, which on macOS is a per-user `/var/folders/…` path nobody can type
@@ -77,17 +78,19 @@ tempfile.tempdir = ROOT
 BASE = os.environ.get("ZB_TEST_TMP") or ROOT
 
 _dir: str | None = None
+_lock = threading.Lock()        # threads that ask at the same moment get the same directory
 
 
 def _own() -> str:
     global _dir
-    if _dir is None:
-        os.makedirs(BASE, exist_ok=True)
-        # the PID is in the NAME as well as in the uniqueness, so an operator
-        # looking at a leftover directory can tell whether its owner is alive.
-        _dir = tempfile.mkdtemp(prefix=f"zbprobe_{os.getpid()}_", dir=BASE)
-        atexit.register(shutil.rmtree, _dir, ignore_errors=True)
-    return _dir
+    with _lock:
+        if _dir is None:
+            os.makedirs(BASE, exist_ok=True)
+            # the PID is in the NAME as well as in the uniqueness, so an operator
+            # looking at a leftover directory can tell whether its owner is alive.
+            _dir = tempfile.mkdtemp(prefix=f"zbprobe_{os.getpid()}_", dir=BASE)
+            atexit.register(shutil.rmtree, _dir, ignore_errors=True)
+        return _dir
 
 
 def tmp(name: str) -> str:

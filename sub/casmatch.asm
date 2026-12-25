@@ -27,7 +27,9 @@
 ; ===========================================================================
 
 ; --- casmatch_tenant: the SUBROM_IDX_CASMATCH entry ------------------------
-casmatch_tenant:
+casmatch_tenant:                            ; C = the type asked for
+                ld      a,c
+                ld      (CM_STATUS),a
                 call    cas_open_match
                 jr      c,cmt_fail
                 xor     a

@@ -5,10 +5,7 @@
 ; Included at the one source point where the fixed address falls; the code in front of the entry fills its pad.
 ; CLEAN-ROOM: own code; the entry's address and contract are the MSX2 Technical Handbook's (App. 2).
 
-; ms_close0 -- CLOSE of file 0 (LOAD's, MERGE's): H.NTFL in BASIC's frame, as fdcc_disk calls it.
-; ms_close_a -- the same for file A ($6B24's routine). HL kept: NTFL hands back the word under the block.
-ms_close0:
-                xor     a
+; ms_close_a -- CLOSE of file A for a disk ROM ($6B24's routine): H.NTFL in BASIC's frame, as fdcc_disk calls it. HL kept: NTFL hands back the word under the block.
 ms_close_a:
                 push    hl
                 call    ms_blkptr
@@ -24,20 +21,7 @@ ms_close_a:
 msc0_back:
                 ei
                 ret
-; ms_bsave / ms_bload -- BSAVE's and BLOAD's continuations for a disk name (sub/loadsave.asm): the name parsed
-; through H.PARD as MS-BASIC parses it, returning to MS-BASIC's own word for the statement (ms_bsave_ret,
-; ms_bload_ret), which is what a disk ROM replaces to take the statement over.
-ms_bsave:
-                ld      de,ms_bsave_ret
-                jr      msb_go
-ms_bload:
-                ld      de,ms_bload_ret
-msb_go:
-                ld      bc,exec_stmt        ; the disk ROM leaves with a `ret`: the rest of the line
-                push    bc
-                push    de                  ; the parse's return word: H.PARD's stack word 3
-                jp      ms_fname
-; (ms_close0, ms_bsave and ms_bload belong with basic/mschan.inc; they sit here for room.)
+; (ms_close_a belongs with basic/mschan.inc; it sits here for room.)
 
 ; GETBYT ($521C), MS-BASIC's "evaluate a byte" (MSX2 Technical Handbook, App. 2), for code outside BASIC: HL =
 ; the text; out: A = E = the value 0..255, HL past the expression, Z at the statement's end (CHRGTR's flags for

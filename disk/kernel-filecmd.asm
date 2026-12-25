@@ -24,7 +24,7 @@ hk_kill:
                 ; The delete is the kernel's FDEL, as the CF-3300's KILL (evidence/AE_basdup.out). The mount
                 ; first keeps a disk-offline KILL answering `Disk offline`: FDEL answers a failed mount as no match.
                 call    fat_mount
-                jr      c,hkn_io            ; mount / DSKIO error -> disk_error
+                jr      c,hkn_io            ; mount / DSKIO error: main raises it
                 ; An open file is refused before anything is deleted: 64 `File still open`, for a file open for
 ; output or input, live or saved channel, and through a wildcard (CF-3300). Returned as DISKOP_ERR + status 2.
                 call    hkk_open_check      ; CF=1: an open file matches the pattern
@@ -117,7 +117,7 @@ hkn_open:                                   ; shared by KILL's and COPY's open a
                 db      $01                 ; ld bc,nn: skips the next load (BC is dead to hk_err_exit)
 hkn_exists:
                 ld      a,65                ; `File already exists`
-                ld      (DISKOP_ERR),a      ; reported by disk_error through status 2 (hkn_io)
+                ld      (DISKOP_ERR),a      ; main raises it on status 2 (hkn_io)
 hkn_io:
                 ld      a,2                 ; mount / I-O -> the mapped disk code
                 jr      hkn_done

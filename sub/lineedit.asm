@@ -96,6 +96,8 @@ le_dispatch:
                 dec     a
                 jp      z,le_auto               ; LE_OP_AUTO = 7: argument parse only;
                                                 ; the modal loop is main-resident
+                dec     a
+                jp      z,lines_to_numbers      ; LE_OP_LINES = 8
                 ld      a,2                     ; unreachable: an op with no arm
                 jr      le_st                   ; reports Syntax error
 

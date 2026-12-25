@@ -100,13 +100,6 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
 
 ## Differences from the reference
 
-Two items concern `LOAD`:
-
-- **One open internal item is filed against `LOAD`**: moving the disk channels
-  of `OPEN` into the disk ROM, as `LOAD` itself already was (2026-09-20). Joost
-  ruled on 2026-10-09: *"defer to later"*. It was tagged TIER 2 (reasonable
-  time); `LOAD` was measured inside that bar on 2026-10-10, so it is TIER 5 now
-  ([readings](../../evidence/loadclock_after.out)).
 - **A tokenised program on tape.** On 2026-09-27 Joost ruled to *"keep the
   feature"* that let `LOAD "CAS:"` read a tokenised tape program, where the
   VG-8020 skips it and searches on. Since D-CASTYPE (2026-10-08) zerobas's
@@ -129,6 +122,8 @@ Two items concern `LOAD`:
 
 ## What we found, and how
 
+- **The lines of a text come in through the prompt** (2026-12-25), as on the references: `LOAD`, `MERGE` and `RUN "name"` open file 0, and the
+  prompt reads from it until the end ([calls](../../evidence/fileflow_probe.out)).
 - **`LOAD` left open files open** (fixed 2026-12-24, D-LOADCLOSE). A `LOAD`
   that finds its file closes every open file, as on the CF-3300; one that fails
   before that leaves them open on both
@@ -216,24 +211,15 @@ Two items concern `LOAD`:
 
 ## Where it lives
 
-- `ls_load` and `ls_pcr_load` (the `,R` tail) in
-  [sub/loadsave.asm](../../sub/loadsave.asm), in the sub-ROM's page 1
-  since 2026-11-03 (the second sub-ROM's page 0 from 2026-10-21; main's `ex_load` hands it over): the name, the device, the
-  tail, and what happens after the load (back to the prompt, or `RUN`).
-- Main ROM, called back from there: `disk_prog_load` in
-  [basic/cload.asm](../../basic/cload.asm) hands a disk load to the disk ROM;
-  an ASCII file goes through `ascii_load`, which tokenises each line as if it
-  were typed; an ASCII tape goes through `cas_ascii_load`, whose tape reading
-  runs entirely in main. A tokenised tape is read by `do_tape_prog` in
-  [sub/tapeprog.asm](../../sub/tapeprog.asm), in the sub-ROM's page 1 since
-  2026-11-03 (the second sub-ROM's from 2026-10-24), calling main's `TAPIN` for each byte.
-- Disk ROM: `hk_dpload` in [disk/kernel.asm](../../disk/kernel.asm) mounts the
-  disk and finds the file; `hdl_direct` in
-  [disk/runtime.asm](../../disk/runtime.asm) reads it into place — the same split as on
-  the CF-3300, whose whole sector loop runs on the disk ROM's side. BASIC then checks its
-  lines there: `lw_tenant` in [sub/loadwalk.asm](../../sub/loadwalk.asm), called from main's
-  `dpl_walk` (in the disk ROM until 2026-12-04).
-- The tape search: [basic/casmatch-body.inc](../../basic/casmatch-body.inc).
+- `ex_load` in [basic/filestmt.asm](../../basic/filestmt.asm): the name, `,R`, and the open of file 0.
+- The name: `file_name` in [basic/filename.asm](../../basic/filename.asm), one routine for every file statement and for the disk ROM (`$6A0E`).
+- A program saved as text: BASIC goes to its prompt, which takes the lines from file 0 (`file_line`, in the same file) and stores them as
+  if they were typed. At the end it closes the file, and runs the program when `,R` asked for it. The references work this way too
+  ([calls](../../evidence/fileflow_probe.out)).
+- A disk file saved without `,A` is the disk ROM's (H.BINL): `hk_dpload` in [disk/kernel.asm](../../disk/kernel.asm) finds it and `hdl_direct` in
+  [disk/runtime.asm](../../disk/runtime.asm) reads it into place. BASIC then checks its lines: `lw_tenant` in
+  [sub/loadwalk.asm](../../sub/loadwalk.asm).
+- The search on the tape: [basic/casmatch-body.inc](../../basic/casmatch-body.inc).
 
 ## Related concepts
 

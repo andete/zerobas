@@ -13,7 +13,6 @@
 ;     this tenant's CALSLT it would leave main page 1 switched out, so the
 ;     tenant returns normally and the resident stub (basic/bload.asm) does the
 ;     handoff.
-;   * `load_error` / `print_string`: the reporter, with many external callers.
 ;
 ; INTERRUPTS. The cassette path holds the CPU for the length of a tape read.
 ; subrom_call enters DI, so this tenant re-enables interrupts at entry and
@@ -21,11 +20,7 @@
 ; page 0, which stays mapped throughout a page-1 tenant, and the interrupt's
 ; work (music, traps, keyboard) is the BIOS's own, all in page 0.
 ;
-; MARSHALLING: BL_PTR in (the staged filename), BL_STAT out (0 = loaded, 1 =
-; load_error, else an ERR code). subrom_call clobbers every register and forces CF=0 on return, so
-; neither the cursor nor a carry can ride in registers. The cells are BL_PTR /
-; BL_STAT rather than aliases of DISKOP_HL / DISKOP_STATUS because the status is
-; held across the whole load.
+; The name is in CAS_WANT; BL_STAT comes back: 0 = loaded, else an ERR code. subrom_call clobbers every register.
 ;
 ; CLEAN-ROOM: original code, extracted from our own basic/bload.asm and
 ; basic/fat.asm. Provenance for the BSAVE tape/disk formats, the DSKIO contract
@@ -36,9 +31,7 @@
 ; --- bload_tenant: the SUBROM_IDX_BLOAD entry ------------------------------
 bload_tenant:
                 xor     a
-                ld      (BL_STAT),a         ; assume success; load_error flips it
-                ld      (DISKOP_ERR),a      ; no DSKIO failure pending yet
-                ld      hl,(BL_PTR)         ; token cursor (from the resident stub)
+                ld      (BL_STAT),a         ; assume success
                 ei                          ; the tape path needs a live ISR
                 call    do_bload
                 di                          ; subrom_call's CALSLT returns under DI
@@ -46,29 +39,6 @@ bload_tenant:
 
 ; --- sub-local clones of the resident helpers the body calls ----------------
 ; Copies, not evictions: each also stays resident for callers outside bload.asm.
-
-; bl_upcase: upcase A. A clone of basic/interp.asm's `upcase`, kept here
-; because check_tenant_closure.py --page1 tells a sub-local routine from a
-; switched-out main one by name (a defined label vs an imported equ), so an
-; `equ` alias would read as a main-page-1 escape.
-bl_upcase:
-                cp      'a'
-                ret     c
-                cp      'z'+1
-                ret     nc
-                sub     $20
-                ret
-
-; bl_load_error: sub-local reporter. Mirrors the resident routine's shape
-; (TAPIOF, then `ret`) instead of aborting, because the body reaches it
-; by `jp` from several stack depths and the `ret` must return to the caller.
-; The message is not printed here: the resident stub sees BL_STAT and reports
-; once.
-bl_load_error:
-                call    TAPIOF
-                ld      a,1
-                ld      (BL_STAT),a
-                ret
 
 ; bl_tape_dio: the tape SEARCH failed (an I/O error or Ctrl-STOP, cas_open_match's
 ; CF): motor off, BL_STAT = 19, and the resident stub raises it, as main's
@@ -80,19 +50,5 @@ bl_tape_dio:
                 ld      (BL_STAT),a
                 ret
 
-                include "basic/cascap-body.inc"     ; cas_capture_name
-                include "basic/cascut-body.inc"     ; cas_capture_cut: a '.' ends the name
-; BL_STAT carries an ERR code, not an index: 0 = loaded, 1 = `load error` printed, anything else the MSX ERR
-; code the resident stub raises (`cp 1`, then `jp raise_error` with A already right), so BLOAD can never raise
-; ERR 1 through this cell.
-
-; Main parses the whole option tail (including the `,offset` expression, since
-; `eval` is main page 1 and switched out here) in basic/bload.asm pcr_bload
-; before calling in.
-
-; dev_cas: the device name the body compares against.
-dev_cas:
-                db      "CAS:",0
-
-; The verb body itself, shared with the resident side.
+; BL_STAT: 0 = loaded, else the ERR code main raises.
                 include "basic/bload-body.inc"       ; do_bload .. is_disk

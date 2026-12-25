@@ -96,8 +96,7 @@ sck_nparen:
                 jr      z,sck_off
                 cp      ON_TOKEN
                 jr      z,sck_on
-                ; KEY LIST, or KEY n,"str": n (1..10, else ERR 5, measured) `,` string, staged
-                ; into STRSCR by fname_expr.
+                ; KEY LIST, or KEY n,"str": n (1..10, else ERR 5, measured) `,` string.
                 cp      LIST_TOKEN
                 jr      nz,sck_store
                 inc     hl                  ; past LIST
@@ -112,10 +111,9 @@ sck_store:
                 push    af                  ; [n - 1] across the string's evaluation
                 ld      ix,p0_req_comma
                 call    p1cb                ; KEY n without `,`: ERR 2; CONSUMES it
-                ld      ix,p0_fname_expr
-                call    p1cb                ; STRSCR+1 := the bytes, HL there, DE behind them
+                ld      ix,p0_str_arg
+                call    p1cb                ; HL = the string's text, E = its length
                 ld      a,e
-                sub     l                   ; the length
                 cp      16
                 jr      c,sck_len
                 ld      a,15                ; at most 15 are kept
@@ -125,12 +123,13 @@ sck_len:        ld      b,a
                 add     a,a
                 add     a,a
                 add     a,a
+                push    hl
                 ld      l,a
                 ld      h,0
                 ld      de,FNKSTR
                 add     hl,de
                 ex      de,hl               ; DE -> the key's 16 cells
-                ld      hl,STRSCR + 1
+                pop     hl                  ; the text
                 ld      c,16
                 inc     b
                 jr      sck_next

@@ -501,36 +501,33 @@ ex_cont_no:
 
 ; --- find_line_bc: locate a stored line by number ----------------------------
 ; in: BC = line number. out: CF set + HL = the line's link-field address if
-; found; CF clear otherwise. Clobbers A, DE, HL.
+; found; CF clear otherwise. Clobbers A, DE, HL. A line with a higher number ends the search, as on the VG-8020.
 find_line_bc:
                 ld      hl,(TXTTAB)  ; the program start (a cartridge program sits at TEXT+1)
 flb_lp:
+                push    hl
                 ld      e,(hl)              ; DE = link
                 inc     hl
                 ld      d,(hl)
-                dec     hl
+                inc     hl
                 ld      a,d
-                or      e
+                or      e                   ; CF clear
                 jr      z,flb_no            ; $0000 -> not found
-                push    hl                  ; compare line number at HL+2,+3
-                inc     hl
-                inc     hl
                 ld      a,(hl)
-                cp      c
-                jr      nz,flb_next
                 inc     hl
-                ld      a,(hl)
-                cp      b
-                jr      nz,flb_next
-                pop     hl                  ; match: HL = link field
+                ld      h,(hl)
+                ld      l,a
+                sbc     hl,bc
+                pop     hl
+                jr      c,flb_next          ; a lower number
+                ret     nz                  ; a higher one: not there
                 scf
                 ret
 flb_next:
-                pop     hl                  ; HL = current slot; DE = its link
-                ex      de,hl               ; HL = next line
+                ex      de,hl
                 jr      flb_lp
 flb_no:
-                or      a                   ; CF clear
+                pop     hl
                 ret
 
 ; --- store_line / relink: resident marshalling shims -----------------------
@@ -1055,44 +1052,15 @@ eon_jump:
                 jp      nz,ex_gosub_at
                 jp      ex_goto_at
 
-; --- skipsp_test / diskslot_test: two parser/disk idioms ---
-; `call skip_spaces`+`or a` and `ld a,(DISKSLOT_OK)`+`or a`. Both are flag-transparent
-; by construction (the `or a` is the result and `ret` writes no flag), so every site
-; branches on exactly what the inline pair gave, with A unchanged too.
-; Sited after an unconditional `jp`: a helper spliced where the instruction above can
-; fall into it would run the helper and `ret` instead of continuing (errmark_expr once
-; sat before raise_error_hl, which rerr_msg falls through into, and every untrapped
-; error then returned instead of aborting).
-; 17 T per call, on parse and disk-entry paths only; none in expr.asm or
-; float-arith.asm.
-    IF BASICINT_PINS
-                                            ; (diskslot_test lives in basic/files.asm
-                                            ; in the shipping build)
-    ELSE
-diskslot_test:
-                ld      a,(DISKSLOT_OK)
-                or      a
-                ret
-    ENDIF
-
     IF BASICINT_PINS
 ; ms_open0 -- MS-BASIC's $6AFA, which a disk ROM calls (CALBAS) for BLOAD, BSAVE and COPY: file 0 opened by the name in
 ; FILNAM. in: D = the drive, E = NULO's mode (1 reads, 2 writes); PTRFIL = the block after it. HL and DE kept.
 ; Evidence: evidence/xdiskentries_regs.out.
 ms_open0:
                 push    de
-                ld      a,d
-                ld      (DISK_FCB_DRV),a
-                ld      d,0                 ; file 0
-                call    mo0_open
+                call    file_open0
                 pop     de
-                push    hl
-                call    mso_ptr
-                pop     hl
                 ret
-mo0_open:
-                push    hl                  ; the text
-                jp      msn_go
 ; ms_bload_end -- MS-BASIC's $6EF4, where a disk ROM goes on after a BLOAD in any form: A = 0, the text on the stack,
 ; RUNBNF and SAVENT set. File 0 is closed; `,R` calls the loaded code; the rest of the line runs.
 ms_bload_end:
@@ -1110,43 +1078,6 @@ dskf_hook:
 fat_io_eof:                                 ; EOF of the disk file whose block is at HL (basic/mschan-in.inc)
                 ld      a,4
                 jp      din_call
-; dev_lpt / dev_crt / dev_grp stay in main page 1: the sub ROM's fs_open hands their addresses to
-; dev_cmp through p0cb, and dev_cmp reads (DE) with main's page 0 mapped.
-
-dev_lpt:        db      "LPT:",0
-dev_crt:        db      "CRT:",0
-dev_grp:        db      "GRP:",0
-
-; dev_cmp -- case-insensitive compare of the string at (HL) against the
-; 0-terminated device name at (DE). Match: Z, HL advanced past the prefix.
-; Mismatch: NZ, HL unchanged. Clobbers A, BC, DE. A device whose file name is not a legal one (dev_name) is a
-; mismatch too: what follows then finds no such device or drive and raises Bad file name.
-dev_cmp:
-                push    hl                  ; save the start for the mismatch restore
-dcmp_lp:
-                ld      a,(de)
-                or      a
-                jr      z,dcmp_hit          ; hit the 0 term -> full prefix matched
-                ld      c,a                 ; expected (uppercase) char
-                ld      a,(hl)
-                call    upcase
-                cp      c
-                jr      nz,dcmp_miss
-                inc     hl
-                inc     de
-                jr      dcmp_lp
-dcmp_hit:
-                call    dev_name
-                jr      c,dcmp_miss
-                pop     bc                  ; discard the saved start (keep advanced HL)
-                xor     a                   ; Z set
-                ret
-dcmp_miss:
-                pop     hl                  ; restore HL to the string start
-                ld      a,1
-                or      a                   ; NZ
-                ret
-
 ; tgt_make -- the variable whose name is at HL is made if it does not exist (an array is left to its own parse).
 ; MID$'s target: on the VG-8020 `SWAP S$,T$` finds the T$ of a MID$(T$,...) that failed. HL kept; clobbers A, BC, DE.
 tgt_make:
@@ -1158,70 +1089,7 @@ tgt_make:
                 call    nz,var_alloc_or_find
                 pop     hl
                 ret
-; dev_name -- is the text at HL, up to the `"`, a file name to MS-BASIC's own parse? CF = no: it starts with a
-; `.` or $FF, or has a control character in the eight places of the name or the three behind the dots, or another `.`
-; there. An empty one is a name here. HL kept; clobbers A, B.
-; Evidence: evidence/before_error_files.out.
-dev_name:
-                push    hl
-                ld      a,(hl)
-                inc     a                   ; $FF
-                jr      z,dvn_bad
-                cp      '.'+1
-                jr      z,dvn_bad
-                ld      b,8
-dvn_name:
-                ld      a,(hl)
-                cp      '"'
-                jr      z,dvn_out           ; CF clear
-                cp      ' '
-                jr      c,dvn_out
-                cp      '.'
-                jr      z,dvn_dots
-                inc     hl
-                djnz    dvn_name
-dvn_dots:
-                ld      a,(hl)
-                inc     hl
-                cp      '.'
-                jr      z,dvn_dots          ; `A..B` is A.B
-                dec     hl
-                ld      b,3
-dvn_ext:
-                ld      a,(hl)
-                cp      '"'
-                jr      z,dvn_out
-                cp      ' '
-                jr      c,dvn_out
-                cp      '.'
-                jr      z,dvn_bad
-                inc     hl
-                djnz    dvn_ext
-                or      a
-                db      $3E                 ; ld a,n: steps over the scf
-dvn_bad:
-                scf
-dvn_out:
-                pop     hl
-                ret
-; tape_name -- the name at HL with no device in front, on a machine without a disk: Z, or Bad file name when it is
-; empty, starts with a blank or a `*`, or dev_name refuses it.
-tape_name:
-                ld      a,(hl)
-                cp      '"'
-                jr      z,tpn_bad
-                cp      ' '
-                jr      z,tpn_bad
-                cp      '*'
-                jr      z,tpn_bad
-                call    dev_name
-tpn_bad_c:
-                jp      c,pdf_badname
-                xor     a
-                ret
-tpn_bad:
-                scf
-                jr      tpn_bad_c
+                include "basic/filestmt.asm"
 
     IF BASICINT_PINS
 ; MS-BASIC's two boot locations an MSX1 disk ROM's H.RUNC handler uses (docs/archive/disk/disk-basic-hooks.md):
@@ -1304,24 +1172,9 @@ oe_reraise:
 ; ON|OFF|STOP and KEY(n) ON|OFF|STOP live in basic/trapstmt.asm, under the same labels
 ; (ex_on_stop .. ex_key_stmt), so ex_on / ex_ff_stmt reach them directly. The trap
 ; machinery (check_traps, set_state, the ISR side) is elsewhere.
-; --- OPEN / CLOSE / MERGE / MAXFILES: a sub-ROM page-0 tenant ---
-; The handlers are sub/filestmt.asm's (OPEN "GRP:"'s arm is basic/grpdev.asm). The
-; four stmt_table rows land on one byte: exec_stmt enters every handler with A = its
-; token (tests/test_stmt_dispatch.py asserts it), so `ld c,a` hands the token over and
-; file_tenant (zerobas-sub's page-0 tenant SUBROM_IDX_FILESTMT) dispatches on it; ex_file
-; is a plain subrom_call, and the tenant calls main back through p0cb. The
-; continuations it hands back in DE: exec_stmt, clr_wipe (MAXFILES), end_line_end
-; (MERGE), and disk_error / load_error, which print and return to the statement's
-; caller, which is why they are continuations, never p0cb calls.
-; --- SAVE / CSAVE / BSAVE / LOAD / CLOAD / BLOAD ---
-; Their parse and end-of-statement decisions are sub/loadsave.asm's, zerobas-sub's
-; page-1 tenant SUBROM_IDX_LOADSAVE (it calls main back through p1cb). The six rows
-; land on their own `ld c,a` in front of ex_ls (below), a subrom_call that shares
-; exs_tail. RUN <name> joins ex_ls from do_run (basic/cload.asm) with C = RUN_TOKEN;
-; bare RUN and RUN <line> stay there. The loaders and writers stay in main
-; (do_tape_prog, disk_prog_load, sv_tenant, bload_sub) and are called back through
-; p0cb; the continuations: run_prog, load_handoff and bp_ret (a handler's own
-; `ret`).
+; --- CSAVE / CLOAD, and the tape's part of BSAVE / BLOAD ---
+; They are sub/loadsave.asm's, a page-1 tenant (SUBROM_IDX_LOADSAVE) that calls main back through p1cb. C = the statement's token.
+; The other file statements are in basic/filestmt.asm.
 ; --- SCREEN / COLOR / WIDTH / KEY ---
 ; basic/screen.asm's four handlers (and SCREEN's sprite-size arms from
 ; graphics.asm, COLOR's helpers from main's low region) are sub/scrstmt.asm's.
@@ -1335,14 +1188,10 @@ oe_reraise:
 ; Their statement halves are sub/pgmedit.asm's (scr_tenant forwards the token); the
 ; engines are the sub ROM's lineedit tenant, through le_call_op. the
 ; number AUTO shows is auto_num's.
-ex_save:
 ex_csave:
-ex_bsave:
-ex_load:
 ex_cload:
-ex_bload:
                 ld      c,a                 ; C = the statement token
-ex_ls:                                      ; do_run's name arm: C = RUN_TOKEN
+ex_ls:                                      ; BSAVE and BLOAD, the name read (basic/files.asm)
                 ld      ix,SUBROM_ENTRY_BASE_P1+3*SUBROM_IDX_LOADSAVE
                 call    subrom_call         ; HL / C in; DE / HL out
                 jr      exs_tail            ; the same continuation
@@ -1380,21 +1229,12 @@ ex_width:
                 ld      ix,$015D
                 jr      exc_sub
     ENDIF
-ex_open:
-ex_close:
-ex_merge:
-ex_maxfiles:
-                ld      c,a                 ; C = the statement token
-ex_file:
-                ld      ix,SUBROM_ENTRY_BASE_P0+3*SUBROM_IDX_FILESTMT
-                call    subrom_call         ; HL / C in; DE / HL out
 exs_tail:
                 push    de
                 ; DE = the tenant's continuation: every `ld de,p0_X / ret` exit of
-                ; file_tenant (sub/filestmt.asm; sub.sym: p0_X = main's X), of ls_tenant
-                ; (sub/loadsave.asm) and of scr_tenant (sub/scrstmt.asm); ex_key_stmt is
+                ; ls_tenant (sub/loadsave.asm; sub.sym: p0_X = main's X) and of scr_tenant (sub/scrstmt.asm); ex_key_stmt is
                 ; scr_key's KEY(n) exit (basic/trapstmt.asm)
-                ; z80flow: targets exec_stmt run_prog end_line_end bp_ret bload_cont ms_bsave ms_bload key_list disk_error load_error clr_wipe ex_key_stmt
+                ; z80flow: targets exec_stmt run_prog end_line_end bp_ret bload_cont ms_bsave ms_bload key_list clr_wipe ex_key_stmt
                 ret                         ; -> the continuation, HL = its cursor
 
 ; (trap_syntax, the trappable ERR 2 of the trap statements, is an alias of pl_syntax

@@ -54,7 +54,7 @@ proc nxt {{}} {{ if {{$::i}} {{ set b [w [expr {{[w 0xF860]+2}}]]; set h ""; for
 after time 20 {{ type "\\r"; after time 4 nxt }}
 '''
     f = td + "/s.tcl"; open(f, "w").write(tcl)
-    env = dict(os.environ, OPENMSX_HOME=td, OPENMSX_USER_DATA=os.path.expanduser("~/.openMSX/share"))
+    env = dict(os.environ, OPENMSX_HOME=td); env.setdefault("OPENMSX_USER_DATA", os.path.expanduser("~/.openMSX/share"))
     p = subprocess.run(omsx_preflight.guarded([omsx_preflight.find_omsx(), "-machine", m, "-script", f]), env=env, capture_output=True, text=True)
     return (open(out).read().split("\n")[:-1] if os.path.exists(out) else []) + ([p.stderr[-300:]] if p.stderr else [])
 

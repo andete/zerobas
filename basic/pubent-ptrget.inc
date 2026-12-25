@@ -14,34 +14,22 @@ ex_beep:
                 call    BEEP
                 jp      pop_exec            ; pop hl + exec_stmt
 
-; ms_save_tok -- SAVE of the program tokenised: file 0 opened with mode $80, then H.BINS writes and closes it
-; (it drops its return word and returns to the one under it). HL kept.
-ms_save_tok:
+; sav_tokens -- SAVE to a disk: file 0 opened with mode $80, then H.BINS writes and closes it (it drops its return word and returns to
+; the one under it). D = the device, HL = the text, which H.BINS gets as well.
+sav_tokens:
+                ld      e,$80
+                call    file_open0
                 push    hl
-                ld      c,$80
-                call    ms_save_open
-                pop     hl                  ; HL = the text after the name, as BASIC enters H.BINS
-                push    hl                  ; (the NMS 1200's handler parses it)
-                ld      bc,mst_back
+                ld      bc,stk_back
                 push    bc
                 call    H_BINS
                 pop     bc                  ; unclaimed: the continuation is still stacked
-mst_back:
+stk_back:
                 ei
                 pop     hl
-                ret
-; (ms_save_tok belongs with basic/mschan.inc; it sits here for room.)
+                jp      exec_stmt
+; (sav_tokens belongs with basic/filestmt.asm; it sits here for room.)
 
-; ms_namfcb -- parse_disk_fcb for ms_namfil. A drive without a name (`FILES "A:"`) is no error here: the name stays
-; blank, as MS-BASIC's FILNAM, and a disk ROM takes that as every file. HL = the name, as parse_disk_fcb has it.
-; (It belongs with ms_namfil, basic/files.asm; it sits here for room.)
-ms_namfcb:
-                call    pdf_drive
-                jp      z,pdf_name
-                ld      a,(hl)
-                cp      '"'
-                jp      nz,pdf_name
-                jp      build_83_name       ; eleven blanks
 ; ms_docnv -- MS-BASIC's $517A: DAC to the type in A (2, 4 or 8). A and HL kept. A string: Type mismatch.
 ms_docnv:
                 push    hl

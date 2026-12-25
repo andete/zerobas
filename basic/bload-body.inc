@@ -10,9 +10,6 @@
 ; from tape only: a "CAS:" name, or any name when there is no disk ROM.
 ;
 ; Every name it calls resolves on the tenant's side:
-;   bl_upcase — a sub-local copy in sub/bload.asm.
-;   bl_load_error — sub-local in the tenant: TAPIOF, sets BL_STAT and
-;     rets; the resident stub does the reporting once on the way out.
 ;   bl_tape_dio — 19 for a failed tape search / read.
 ;   The ,R exec jump is main's (basic/bload.asm load_handoff): it CALLs into the
 ;     loaded program, so it must not run inside the tenant's CALSLT, which
@@ -27,47 +24,10 @@
 
 
 do_bload:
-                ; --- parse: <name expression> [ ,R ] -----------------------
-                ; HL arrives (via BL_PTR) pointing at a staged, '"'-terminated
-                ; copy of the evaluated filename: str_eval lives in main page 1
-                ; and cannot be called from a page-1 tenant, so the resident stub
-                ; in basic/bload.asm does it.
-                ; --- device dispatch: "CAS:" -> tape, else -> disk ----------
-                ; Match the literal "CAS:" prefix without side effects and take
-                ; the tape path only when all of it matched, so a name like
-                ; "CASE.BIN" falls through to the disk path.
-                push    hl                  ; remember filename start
-                ld      de,dev_cas          ; compare device name to "CAS:"
-parse_dev:
-                ld      a,(de)
-                or      a
-                jr      z,is_tape           ; matched all of "CAS:" -> tape
-                ld      c,a                 ; expected (uppercase) char
-                ld      a,(hl)              ; typed char
-                call    bl_upcase              ; case-insensitive (typed may be lower)
-                cp      c
-                jr      nz,is_disk          ; prefix mismatch -> disk path (out of jr range)
-                inc     hl
-                inc     de
-                jr      parse_dev
-is_tape:
-                pop     af                  ; discard saved filename start
-is_tape_named:                              ; (isd_tape: nothing pushed)
-                ; The `,R` / `,S` / `,offset` tail is already parsed by main's
-                ; pcr_bload (basic/bload.asm), which needs `eval` for the offset.
-                ; RUNFLAG / VRAM_FLAG / BL_OFS are set.
-                ld      a,(VRAM_FLAG)
-                or      a
-                jp      nz,bl_load_error       ; ,S VRAM-from-tape not supported here
-                ; The tape is searched by name and type, as every other tape verb
-                ; does (VG-8020: BLOAD"CAS:X" skips a binary Y and loads X). The
-                ; name goes into CAS_WANT (cascap-body.inc, shared with main), bit
-                ; 6 = binary, and the sub-local matcher leaves the tape at the
-                ; DATA block.
+                ; The name is in CAS_WANT (main's file_name); the search leaves the tape at the data block.
                 ; Evidence: probes/basic/basic_probe_casbin.py.
-                call    cas_capture_cut     ; a . ends the name; HL past "CAS:" (or the bare diskless name)
-                ld      hl,CAS_WANT_ON
-                set     6,(hl)              ; BLOAD wants $D0
+                ld      a,BINARY_ID
+                ld      (CM_STATUS),a       ; the type asked for
                 call    cas_open_match      ; Found:/Skip : rows, as the reference
                 jp      c,bl_tape_dio       ; I/O error / Ctrl-STOP: 19
 
@@ -131,15 +91,6 @@ bl_apply_ofs:
 
 ; The ,R hand-off is main's (basic/bload.asm load_handoff / lh_back); RUNFLAG
 ; and EXECPTR reach it in RAM.
-
-; ===========================================================================
-; is_disk -- a name without "CAS:". The tenant only sees one with no disk ROM: with one, sub/loadsave.asm
-; ls_bload hands it to the disk ROM's BLOAD (main's ms_bload), and main's nodisk_dev has already raised 56
-; for a drive name. With no disk the cassette is the default device (VG-8020), and the tape path never reads
-; the name (TAPION takes the next file). On entry the top of the stack holds the name's start.
-is_disk:
-                pop     hl                  ; HL = filename start (staged copy)
-                jr      is_tape_named       ; (past is_tape's drop of a pushed start)
 
 ; The disk load (mount, find, header, offset, data into RAM or through WRTVRM,
 ; errors 53 and 61) is disk.rom's hk_dpbload (disk/kernel.asm).

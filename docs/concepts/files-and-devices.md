@@ -231,10 +231,12 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
 
 ## How zerobas does it
 
-`do_open`, `ex_close` and `ex_maxfiles` are in
-[basic/files.asm](../../basic/files.asm), with one channel-number rule,
-`fch_check` (5, 59 or 52), for every channel statement. `do_open` tells the
-devices apart by name (`dev_cmp`); `PRINT #` to `LPT:` or `CRT:` goes to the
+`ex_open`, `ex_close`, `ex_maxfiles`, `ex_save`, `ex_load` and `ex_merge` are in
+[basic/filestmt.asm](../../basic/filestmt.asm). They share one routine for a file's name, `file_name`
+([basic/filename.asm](../../basic/filename.asm)), which gives the device as a number, and one that opens a file of any kind, `file_open`
+([basic/fileopen.inc](../../basic/fileopen.inc)). `SAVE`, `LOAD`, `MERGE` and `RUN "name"` use file 0: `SAVE` lists into it, and for the others the
+prompt takes its lines from it. Every statement checks a file's number the same way, `fch_check` (5, 59 or 52).
+`PRINT #` to `LPT:` or `CRT:` goes to the
 printer or the screen, `CAS:` to the tape, `GRP:` to the sub-ROM's
 `grpprt_tenant` ([sub/grpprt.asm](../../sub/grpprt.asm), in the sub-ROM's
 page 1 since 2026-11-03), anything else is
@@ -247,7 +249,7 @@ the CF-3300 fills it (since 2026-11-28; until then zerobas reserved it but left
 it stale). `ms_blk` finds a block, and `VARPTR(#n)`
 (`ev_ff_varptrch` in [basic/expr.asm](../../basic/expr.asm)) returns it.
 The block's first byte is the mode, 0 for a closed file, and the byte at +4 the
-device; `OPEN` writes them in [sub/filestmt.asm](../../sub/filestmt.asm), or the
+device; `file_open` writes them, or the
 disk ROM does. While a statement works with a file, `PTRFIL` (`$F864`) holds the
 address of its block, and `PRINT` writes there. A record length and last record
 sit in fixed per-channel tables (`FCH_RECLENS`, `FCH_RECNOS` in

@@ -66,7 +66,7 @@
 ; which are main page 1 and so switched out while a page-1 tenant runs. The parse
 ; therefore stays resident, and the tenant needs no cursor or argument marshalling:
 ; by the time it is called every value already sits in its RAM home (DISK_FCB_NAME,
-; TSV_NAME, CURPTR, DSV_END, TSV_END, EXECPTR, VRAM_FLAG). Only SV_OP and SV_STAT
+; CAS_WANT, CURPTR, DSV_END, TSV_END, EXECPTR, VRAM_FLAG). Only SV_OP and SV_STAT
 ; ride. The staged filename crosses in STRSCR, which is RAM mapped from both sides.
 ; The `,A` ASCII paths also stay: they drive list_walk/pchar, i.e. the page-0
 ; detokeniser tenant, which a page-1 tenant cannot reach.
@@ -74,12 +74,6 @@
 ; Each engine's main-ROM stub re-declares the same entry label the resident
 ; parse reaches by `jr`/fall-through.
 ;
-; Disk write errors raise through disk_error, not load_error: disk_error raises
-; the mapped DSKIO code when one is pending (a write-protected disk gives 68, as
-; on the CF-3300) and falls to load_error otherwise. SAVE ,A's create fails
-; through fopen_cross -> `jp nz,disk_error`. In the tenant and in disk.rom
-; sv_load_error is still each ROM's own reporter.
-
 ; ===========================================================================
 ; The parse is in sub/loadsave.asm (the sub ROM's page 0), which calls main back
 ; through p0cb: do_bsave, do_save and their arms, the disk and tape BSAVE
@@ -92,7 +86,7 @@
 
 
 ; cas_write_ea_header -- write the $EA cassette header block for the file named in
-; TSV_NAME: TAPOON(long leader) + 10x $EA (ASCII id) + 6-char name (tape_name_emit)
+; CAS_WANT: TAPOON(long leader) + 10x $EA (ASCII id) + 6-char name (tape_name_emit)
 ; + TAPOOF. Shared by cas_ascii_save (SAVE"CAS:") and oo_dev_cas (OPEN"CAS:" FOR OUTPUT). The loops are
 ; tight so the inter-byte gaps are uniform.
 ;   out: CF set = a TAPOON/TAPOUT error (caller aborts).

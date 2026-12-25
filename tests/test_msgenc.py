@@ -5,7 +5,7 @@
 docs/spec-basic-msgenc-carve.md §7. The messages are plain NUL-terminated text.
 The invariant: the bytes in the ROM image are the text the reference prints.
 The emulator differentials cover a handful of them end-to-end (error-trap's
-ERROR 23..26, fat-error's 'load error', arrays' 'Illegal function call'); this
+ERROR 23..26, arrays' 'Illegal function call'); this
 is the cheap layer that covers all of them, including ones no acceptance row
 prints.
 
@@ -43,7 +43,6 @@ LOW = int(re.search(r"^BASIC_ORG:\s+equ\s+\$([0-9A-Fa-f]+)",
 # sub-ROM image the same way. Moving a message between the two images means
 # moving its row between the dicts in the same edit, or the assertion is lost.
 EXPECT = {
-    "err_io":               "load error",
     "err_mem":              "Out of memory",
     # err_too_complex / err_out_of_str / err_subscript / err_redim are pinned in
     # tests/test_msgsub.py's EXPECT (codes 16/14/9/10).

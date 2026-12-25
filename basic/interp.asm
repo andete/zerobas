@@ -131,7 +131,6 @@ ie_go:
                 ; keeps BASIC below the disk ROM's cells when CLEAR raises HIMEM.
                 ; Evidence: evidence/himem_probe.py.
                 jp      boot_main           ; no disk ROM took the hand-over: main's own start
-                include "basic/pubent-readyr.inc"
                 ; READYR, MS-BASIC's published warm start: back to the prompt from
                 ; anywhere, the stack rebuilt. A disk ROM's ^C under Disk BASIC
                 ; leaves a program through it, and so does ours (disk/kernel.asm).

@@ -48,25 +48,25 @@ What follows from it:
 
 ## The size of each part
 
-Today's bytes are label spans ([basic_sizes.py](../evidence/basic_sizes.py), [output](../evidence/basic_sizes.out)). How the targets are divided
+The bytes are label spans, every file counted; when the shrinking began they were 46,596 ([basic_sizes.py](../evidence/basic_sizes.py), [output](../evidence/basic_sizes.out)). How the targets are divided
 is an estimate, as no reference ROM was read. The room on MSX1 is 21,300 bytes. Files and tape had 1,500 at first; the published
 addresses of the file routines ($6A0E to $73E5) say about 2,500, so 1,000 bytes are still to be found in the other parts.
 
 | Part | Main | Our sub-ROM | Today | Target |
 |---|---|---|---|---|
-| Running a program: dispatch, `FOR`, `IF`, program store | 5,406 | 760 | 6,166 | 3,100 |
-| Typing and listing: editor, tokeniser, `LIST`, keyword table | 243 | 5,310 | 5,553 | 2,800 |
+| Running a program: dispatch, `FOR`, `IF`, program store | 5,097 | 760 | 5,857 | 3,100 |
+| Typing and listing: editor, tokeniser, `LIST`, keyword table | 243 | 5,321 | 5,564 | 2,800 |
 | Expressions, variables, arrays, `DEF FN` | 3,675 | 280 | 3,955 | 2,300 |
-| Strings and their storage | 1,785 | 2,212 | 3,997 | 1,600 |
-| Numbers: arithmetic, conversion, `SIN` to `RND` | 2,432 | 2,831 | 5,263 | 3,300 |
+| Strings and their storage | 1,773 | 2,212 | 3,985 | 1,600 |
+| Numbers: arithmetic, conversion, `SIN` to `RND` | 2,425 | 2,831 | 5,256 | 3,300 |
 | `PRINT`, `PRINT USING`, `INPUT`, `READ` | 1,435 | 1,771 | 3,206 | 1,500 |
 | Drawing and sprites | 692 | 1,547 | 2,239 | 2,500 |
-| Screen settings | 0 | 511 | 511 | 500 |
-| `PLAY`, `SOUND`, `BEEP`, and the strings of `DRAW` | 42 | 1,451 | 1,493 | 1,000 |
-| Files, tape and cartridge devices | 2,455 | 3,048 | 5,503 | 2,500 |
+| Screen settings | 41 | 509 | 550 | 500 |
+| `PLAY`, `SOUND`, `BEEP`, and the strings of `DRAW` | 83 | 1,451 | 1,534 | 1,000 |
+| Files, tape and cartridge devices | 2,832 | 1,205 | 4,037 | 2,500 |
 | Traps, error messages | 379 | 673 | 1,052 | 900 |
-| Glue and the rest | | | about 850 | 300 |
-| **Total** | | | **about 38,900** | **22,300** |
+| Glue and the rest | 442 | 61 | 503 | 300 |
+| **Total** | **19,117** | **18,621** | **37,738** | **22,300** |
 
 The disk statements' own work is in the disk ROM already; the main ROM has only their heads, which call the disk ROM's hooks. The disk ROM
 is full, so nothing more goes there.
@@ -102,8 +102,9 @@ Joost, 2026-12-24: the places before the shrinking.
 | `DRAW`, `PLAY` | one way of reading for both strings, the state in published cells and voice blocks ([reading](../evidence/mclread_probe.out), [waiting](../evidence/playwait_probe.out), [cells](../evidence/vcbstate_probe.out)) | two readers became one: 2,290 bytes less |
 | `PAINT` | a stretch of a row at a time with the BIOS's `SCANR` and `SCANL`; what waits is on the stack, 6 bytes a stretch, the rest in published cells ([order](../evidence/paintorder_probe.out), [memory](../evidence/paintmem_probe.out)) | about 1,030 bytes less, with our own pixel routines |
 | Sprites, `VDP(n)`, `BASE(n)` | the BIOS's `CALATR`, `CALPAT` and `GSPSIZ`, a byte at a time as each part is read; `WRTVDP`, `SETTXT`, `SETGRP`, `SETMLT` ([calls](../evidence/spritecalls_probe.out), [420 cases](../evidence/spritereg_probe.out)) | about 620 bytes less, and `sub/graphics.asm` is gone |
+| Files, tape and devices | one name, one open, one reader of lines ([calls](../evidence/fileflow_probe.out)) | about 1,850 bytes less |
 
-### Files, tape and devices: the plan
+### Files, tape and devices
 
 Measured on the VG-8020 and the NMS 8250, 62 typed lines ([probe](../evidence/fileflow_probe.py), [results](../evidence/fileflow_probe.out)):
 
@@ -116,9 +117,10 @@ Measured on the VG-8020 and the NMS 8250, 62 typed lines ([probe](../evidence/fi
 - `SAVE` is open, `LIST`, close. `LOAD` and `MERGE` of a text open file 0 and go to the ordinary prompt, which takes its lines from the file until
   the end; there is no other reader. `RUN` does the same and leaves a mark in `FILNAM`'s first byte.
 
-Ours compares the name with each device again in every statement, has its own open and close per statement and device, and its own
-loop for the lines of a file. The order of the rebuild: the name, open and close, the functions by number, the prompt that reads from a file,
-and last the tape's own formats.
+Ours does it the same way now: `file_name`, `file_open` and the prompt that takes its lines from file 0 are one routine each, in the main ROM
+([names](../evidence/filename_probe.out), 93 of them on three references; [a `SAVE` that fails](../evidence/saveerr_probe.out)). About 1,850 bytes less,
+and seven source files. Still our own: what each device does with a byte is chosen by the device's number in each routine, not by a table of functions, and H.GEND is
+not called.
 
 ## Step 2: how main and sub-ROM meet
 

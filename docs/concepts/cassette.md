@@ -366,20 +366,17 @@ error` waits for the key to come up and drops a key repeat latched meanwhile
 (`set_errflg` / `brk_release`, [basic/catalias.asm](../../basic/catalias.asm)),
 so an `ON ERROR` handler is not broken at its first statement.
 
-The BASIC side shares one search. `cas_capture_name`
-([basic/cascap-body.inc](../../basic/cascap-body.inc)) puts the wanted name
-in `CAS_WANT` (the published `FILNAM`), and for the `dev:name` verbs
-`cas_capture_cut` ([basic/cascut-body.inc](../../basic/cascut-body.inc)) then
-blanks it from the first `.` on; a save builds its name in the same six
-bytes, and `CAS_WANT_ON` says what to look for: bit 0 a name was
-given, bit 7 tokenised (`CLOAD`), bit 6 binary (`BLOAD`), neither ASCII.
+The BASIC side shares one search. The wanted name is in `CAS_WANT` (the published `FILNAM`), six characters, all blank for the next file
+of the right kind: `file_name` ([basic/filename.asm](../../basic/filename.asm)) puts it there for a name with a device,
+`cas_name` ([basic/cload.asm](../../basic/cload.asm)) for `CLOAD` and `CSAVE`. The kind goes along as the header's own byte: `$D3` for
+`CLOAD`, `$D0` for `BLOAD`, `$EA` for a text.
 `cas_open_match` in [basic/casmatch-body.inc](../../basic/casmatch-body.inc),
 run as a sub-ROM tenant, reads each header, applies the three rules above
 and prints the rows; `cas_skip_data` steps over a file's data according to
-its type. `do_tape_prog` in [basic/cload.asm](../../basic/cload.asm) then
+its type. `do_tape_prog` in [sub/tapeprog.asm](../../sub/tapeprog.asm) then
 loads a tokenised program, relinking its lines because the saved links are
-the saving machine's addresses, or hands an ASCII one to `cas_ascii_load`,
-which tokenises each line as if typed. A failed search goes to `dpl_dio`,
+the saving machine's addresses. A text is opened as file 0, and the prompt
+takes its lines from there as if they were typed. A failed search goes to `dpl_dio`,
 which stops the motor and raises 19. Writes go through
 [basic/save.asm](../../basic/save.asm) and the sub-ROM save tenant; ASCII
 output is collected into 256-byte blocks and each block is sent in one go

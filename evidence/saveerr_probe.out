@@ -1,0 +1,12 @@
+# command: python3 evidence/saveerr_probe.py Philips_VG_8020 REF_VG_8020_NMS_1200 Philips_NMS_8250
+Philips_VG_8020        | SAVE"GRP:"   | NULO ERRO STKE GEND MAIN               | error  5 | file in use -, modes 00 00
+Philips_VG_8020        | SAVE"CRT:"   | NULO GEND MAIN                         | error  0 | file in use -, modes 00 00
+Philips_VG_8020        | SAVE"CRT:"   | NULO GEND MAIN                         | error  0 | file in use -, modes 00 00
+REF_VG_8020_NMS_1200   | SAVE"AC",A   | NULO NTFL NTFL ERRO STKE MAIN          | error 66 | file in use -, modes 00 00
+REF_VG_8020_NMS_1200   | SAVE"CRT:"   | NULO GEND MAIN                         | error  0 | file in use -, modes 00 00
+REF_VG_8020_NMS_1200   | SAVE"AD",A   | NULO NTFL NTFL ERRO STKE MAIN          | error 66 | file in use -, modes 00 00
+REF_VG_8020_NMS_1200   | SAVE"CRT:"   | NULO GEND MAIN                         | error  0 | file in use -, modes 00 00
+Philips_NMS_8250       | SAVE"AC",A   | NULO NTFL NTFL ERRO STKE MAIN          | error 66 | file in use -, modes 00 00
+Philips_NMS_8250       | SAVE"CRT:"   | NULO GEND MAIN                         | error  0 | file in use -, modes 00 00
+Philips_NMS_8250       | SAVE"AD",A   | NULO NTFL NTFL ERRO STKE MAIN          | error 66 | file in use -, modes 00 00
+Philips_NMS_8250       | SAVE"CRT:"   | NULO GEND MAIN                         | error  0 | file in use -, modes 00 00

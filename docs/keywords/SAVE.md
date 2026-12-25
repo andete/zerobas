@@ -111,6 +111,8 @@ sector with interrupts on (D-FDCDI).
 
 ## What we found, and how
 
+- **After a `SAVE` that fails its file is closed at the prompt** (2026-12-25). `SAVE` writes to file 0; a full or a protected disk leaves that
+  file open, and the next `SAVE` works again, as on the references ([readings](../../evidence/saveerr_probe.out)).
 - **A wildcard in a file name loaded the first match, or saved a file named
   with `?`** (fixed 2026-11-07, D-WILDSAVE, found by typed session S14_diskbin).
   On the CF-3300, `SAVE`, `SAVE ,A`, `BSAVE`, `LOAD`, `RUN`, `MERGE` and `BLOAD`
@@ -182,16 +184,11 @@ sector with interrupts on (D-FDCDI).
 
 ## Where it lives
 
-- `ls_save`, `ls_flag_a` (the `,A` parse, shared by disk and tape) and
-  `ls_cas_ascii_save` in [sub/loadsave.asm](../../sub/loadsave.asm), in the
-  sub-ROM's page 1 since 2026-11-03 (the second sub-ROM's page 0 from 2026-10-21; main's `ex_save` hands it over).
-  It calls back into main for what other verbs share: `fname_expr`, the disk
-  hook crossing (`fopen_cross`), the `LIST` walk (`list_all`) and the tape
-  writers (`cas_write_ea_header`, `cas_wbyte`, `cas_ascii_finish` in
-  [basic/save.asm](../../basic/save.asm)).
-- A tokenised disk save is `hk_dpsave` in
-  [disk/kernel.asm](../../disk/kernel.asm); since 2026-10-08 a disk text save
-  is written by the disk ROM too.
+- `ex_save` in [basic/filestmt.asm](../../basic/filestmt.asm): open file 0, `LIST` into it (`list_all`), close it.
+- The name: `file_name` in [basic/filename.asm](../../basic/filename.asm), one routine for every file statement and for the disk ROM (`$6A0E`).
+- Without `,A` a disk file is saved as it is in memory: `sav_tokens`, then the disk ROM through H.BINS (`hk_dpsave` in [disk/kernel.asm](../../disk/kernel.asm)).
+- The tape's header, its blocks and its end: `cas_write_ea_header`, `cas_wbyte` and `cas_ascii_finish` in
+  [basic/save.asm](../../basic/save.asm).
 
 ## Related concepts
 

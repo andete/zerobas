@@ -179,6 +179,10 @@ not yet proven is **RAM usage**.
 
 ## What we found, and how
 
+- **The search for a line went past a higher number** (fixed 2026-12-25). A program can write over a line's number while it runs. On the
+  VG-8020 and the NMS 8250 the search ends at the first line with a higher number than the one wanted, so `GOTO 40` behind such a line is
+  `Undefined line number`; here it went on, and could end up in memory that is no program
+  ([readings](../../evidence/basicrows_probe.out)).
 - **`GO TO` with one space was `Syntax error` here** (fixed 2026-11-25, D-GOTOSPACE):
   the spec probe's first run read `(2,2,0,0)` on zerobas where the VG-8020 jumped (KGS FX 7 and FX 28;
   the before-run is commit dc78e1990's `KGS_run1.out`). One keyword-table entry makes it the

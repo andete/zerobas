@@ -49,12 +49,12 @@ proc done {s} {global on log f; flush1; set on 0; set t [r16 0xF860]; set p [r16
 """
 
 
-def run(job):
+def run(job, head=HEAD):
     machine, (dev, lines) = job
     out = probe_tmp.tmp(f"fileflow-{machine}-{dev}")
     fast = machine.startswith("z")
     t = 8.0 if fast else 24.0
-    s = [HEAD % out] + ["debug set_bp %d {} {hit %s}" % (a, n) for n, a in AT.items()]
+    s = [head % out] + ["debug set_bp %d {} {hit %s}" % (a, n) for n, a in AT.items()]
     typed = ["NEW", "10 A=1"]
     if dev == "LPT":
         s.append("after time 2 {set printerlogfilename {%s.prn}; catch {plug printerport logger}}" % out)
@@ -76,7 +76,8 @@ def run(job):
     open(out + ".tcl", "w").write("\n".join(s) + "\n")
     cmd = ["openmsx", "-machine", machine, "-script", out + ".tcl"]
     if dev == "DSK":
-        os.makedirs(out + ".dsk", exist_ok=True)
+        if not os.path.exists(out + ".dsk"):
+            os.makedirs(out + ".dsk")
         cmd[3:3] = ["-diska", out + ".dsk"]
     r = subprocess.run(omsx_preflight.guarded(cmd), capture_output=True, text=True, timeout=400)
     try:

@@ -11,14 +11,14 @@
 ; CLEAN-ROOM: our own code, moved. See basic/PROVENANCE.md.
 ; ===========================================================================
 
-; tape_name_emit — emit the 6 bytes of TSV_NAME via TAPOUT.
-; in:  TSV_NAME[0..5] = the name to emit.
+; tape_name_emit — emit the 6 bytes of CAS_WANT via TAPOUT.
+; in:  CAS_WANT[0..5] = the name to emit.
 ; out: CF = set if TAPOUT reported an error; else CF = clear.
 ; TAPOUT clobbers every register; the loop counter is kept in TSV_CNT.
 tape_name_emit:
                 ld      a,6
                 ld      (TSV_CNT),a
-                ld      hl,TSV_NAME
+                ld      hl,CAS_WANT
                 ld      (TSV_PTR),hl        ; reuse TSV_PTR as walk pointer
 tne_loop:
                 ld      hl,(TSV_PTR)

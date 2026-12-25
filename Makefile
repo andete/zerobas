@@ -89,14 +89,14 @@ DEPS  := basic/interp.asm basic/initext.asm basic/title.asm basic/repl.asm \
          basic/missing.asm basic/trapstmt.asm basic/varfind.asm basic/varwalk.inc \
          basic/tokenise.inc basic/detok.inc basic/pu-render.inc \
          basic/fat-prim-body.inc basic/fat-delete-body.inc \
-         basic/casmatch-body.inc basic/cal-refill-body.inc basic/cascap-body.inc basic/cascut-body.inc \
-         basic/fcbname-body.inc basic/bload-body.inc \
+         basic/casmatch-body.inc basic/cal-refill-body.inc \
+         basic/bload-body.inc \
          basic/sv-bsvcas.inc basic/sv-tsb.inc \
          basic/sv-tputw.inc basic/sv-tne.inc \
          basic/tokskip-body.inc \
          basic/deffn.asm basic/keytrap.asm basic/subrom-boot.asm \
-         basic/pdfcb-body.inc basic/title-body.inc \
-         basic/kwtable.inc basic/pubent-frcsng.inc basic/pubent-math.inc basic/pubent-getbyt.inc basic/pubent-coord.inc basic/pubent-ptrget.inc basic/pubent-readyr.inc basic/mschan.inc basic/mschan-in.inc basic/mschan-len.inc basic/nisrc.inc \
+         basic/title-body.inc \
+         basic/kwtable.inc basic/pubent-frcsng.inc basic/pubent-math.inc basic/pubent-getbyt.inc basic/pubent-coord.inc basic/pubent-ptrget.inc basic/mschan.inc basic/fileopen.inc basic/filename.asm basic/filestmt.asm basic/mschan-in.inc basic/mschan-len.inc basic/nisrc.inc \
          basic/sysvars.inc basic/switches.inc cbios/src/hardware.asm cbios/src/systemvars.asm cbios/src/hooks.asm basic/aliases-early.inc
 
 # zerobas-disk: a standalone 16 KB disk-interface ROM (not an IPS patch). Lives
@@ -141,8 +141,7 @@ SUB_PARTS := sub/equates.inc sub/deftype.asm sub/tkfloat.asm sub/mathwrap.asm su
              sub/lineedit.asm \
              sub/casmatch.asm basic/casmatch-body.inc basic/cal-refill-body.inc \
              basic/tokpay-body.inc \
-             sub/fcbname.asm basic/fcbname-body.inc \
-             sub/bload.asm basic/bload-body.inc basic/pdfcb-body.inc basic/cascap-body.inc basic/cascut-body.inc \
+             sub/bload.asm basic/bload-body.inc \
              sub/save.asm basic/sv-bsvcas.inc \
              basic/sv-tsb.inc basic/sv-tputw.inc basic/sv-tne.inc \
              sub/grstmt.asm sub/errmsg.asm sub/lineno.asm sub/readline.asm sub/cursor.asm \
@@ -154,8 +153,7 @@ SUB_PARTS := sub/equates.inc sub/deftype.asm sub/tkfloat.asm sub/mathwrap.asm su
              sub/basic-resident-abi.inc \
              sub/grpprt.asm sub/edctrl.asm sub/frelive.asm \
              sub/loadsave.asm sub/tapeprog.asm \
-             sub/scrstmt.asm sub/pgmedit.asm sub/paint.asm \
-             sub/filestmt.asm
+             sub/scrstmt.asm sub/pgmedit.asm sub/paint.asm
 SUB_ROM   := $(BUILD)/sub.rom
 
 # Default goal: the three ROMs, built with pasmo + python3 from this tree alone.
@@ -2813,6 +2811,17 @@ startstate-acceptance: machines
 # the sprite's bytes in video memory, against the VG-8020's and the NMS 8250's recorded answers.
 spritereg-acceptance: machines
 	python3 -u evidence/spritereg_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU
+
+# --- basicrows-acceptance: short programs whose screen has to be the references'; rows that belong to no larger test.
+basicrows-acceptance: machines
+	python3 -u evidence/basicrows_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU
+
+# --- filename-, saveerr-acceptance: what a file's name becomes, and SAVE that fails (the file is closed again), against the references'
+# recorded answers.
+filename-acceptance: machines
+	python3 -u evidence/filename_probe.py --check zerobas_MSX1_EU zerobas_MSX1_EU_DISK zerobas_MSX2_EU zerobas_MSX2_EU_DISK
+saveerr-acceptance: machines
+	python3 -u evidence/saveerr_probe.py --check zerobas_MSX1_EU zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK
 
 # --- bootset-, bootorder-, hookorder-acceptance: what the start does with the title, the password and the screen the clock chip keeps; a
 # cartridge that holds a BASIC program, without and with a disk ROM; and which of H.RUNC and H.STKE a typed line calls. Against the

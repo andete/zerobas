@@ -2258,6 +2258,8 @@ evidence/basicint_tape_probe.py	93ad1e8e4255				n/a
 evidence/basicrom_gate.out	18f684639c78	make basicrom-acceptance			inferred	cite:docs/TODO-done.md
 evidence/basicrom_golf.out	fc16fb814cd0				unknown	
 evidence/basicrom_synth.out	18f684639c78				unknown	
+evidence/basicrows_probe.out		evidence/basicrows_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
+evidence/basicrows_probe.py					n/a	
 evidence/batchcheck.py	50d8ef148c85				n/a	
 evidence/bd2_probe.py	fa3a18fce72f				n/a	
 evidence/bd2_tapepos.out	6bbb351a1ff2				unknown	
@@ -3255,6 +3257,8 @@ evidence/filedrow_slice3.out	06f571a97999				unknown
 evidence/filedrow_slice4.out	06f571a97999				unknown	
 evidence/fileflow_probe.out	52c2a7b9c614	evidence/fileflow_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
 evidence/fileflow_probe.py	52c2a7b9c614				n/a	
+evidence/filename_probe.out		evidence/filename_probe.py	Philips_VG_8020 Philips_NMS_8250 REF_VG_8020_NMS_1200		stated	file
+evidence/filename_probe.py					n/a	
 evidence/filesbare_after.out	5e532aaf0213				unknown	
 evidence/filesdev_probe.py	0e4851c60f9e				n/a	
 evidence/filesei_probe.py	285b80e91a12				n/a	
@@ -4647,6 +4651,8 @@ evidence/savecas_len_probe.py	c38b7f94683d				n/a
 evidence/savecas_len_run2.out	c38b7f94683d	savecas_len_probe.py			inferred	cite:todo/open/D-SESSIONS.md
 evidence/savedate_run.out	6dab796d117d				unknown	
 evidence/savedev_gate.out	e11981b0782e				unknown	
+evidence/saveerr_probe.out		evidence/saveerr_probe.py	Philips_VG_8020 REF_VG_8020_NMS_1200 Philips_NMS_8250		stated	file
+evidence/saveerr_probe.py					n/a	
 evidence/savefull_probe.py	a10d2fbecfd3				n/a	
 evidence/savefull_run.out	a10d2fbecfd3				unknown	
 evidence/savespeed_probe.py	59b41eec9dc1				n/a	

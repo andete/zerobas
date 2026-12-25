@@ -15,12 +15,14 @@ Lets the disk ROM read the parts of an OPEN statement BASIC does not, such as `L
 |---|---|---|
 | C | the mode: 1 input, 2 output, 4 random, 8 append | — |
 | HL | the text after the OPEN clauses | past `LEN=n` for a random file |
+| stack | above the return address one word: the device (high byte), the mode (low) | — |
 
 **Returns:** plain.
 
 ## Behaviour
 
-For a random OPEN the handler reads `LEN=n` itself and moves HL past it.
+For a random OPEN the handler reads `LEN=n` itself and moves HL past it. A real disk ROM leaves the text alone, so that `LEN=` is a
+`Syntax error`, when that word on the stack does not name a drive.
 
 ## Errors
 

@@ -348,7 +348,7 @@ bld_end:
 ; "Booted into MSX-DOS" is the work-area cell $F346, as on the CF-3300: set_ramad
 ; clears it, MSXDOS.SYS's $50A9 call sets it to 255, and a program may POKE it.
 ;   in   HL = the text after the name (sys_stmt, from stmt_hdl)
-;   out  never returns: MSX-DOS, or an error raised in main (DISKOP_ERR, disk_error)
+;   out  never returns: MSX-DOS, or an error raised in main (DISKOP_ERR)
 ; Evidence: evidence/callsystem_gate_noseed.out, evidence/callsystem_run.out.
 hsy_end:
                 ld      a,(hl)              ; the name must END the statement

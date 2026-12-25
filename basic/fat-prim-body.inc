@@ -599,7 +599,7 @@ fac_claim:
                                             ; tail): Cy as fat_write_fat_entry's; HL = cluster
 fac_full:
                 ; Leave ERR 66 `Disk full` pending, the way dc_fail leaves a DSKIO
-                ; code, so `disk_error` raises it.
+                ; code, so the statement raises it.
                 ld      a,66
                 ld      (DISKOP_ERR),a
                 scf                         ; disk full

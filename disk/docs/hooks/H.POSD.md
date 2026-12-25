@@ -16,7 +16,7 @@ Lets a disk ROM take a file name that starts with `*`, which MS-BASIC would othe
 | HL | the name | — |
 
 **Returns:** not to the caller. The cell drops the return word and jumps to $6F1D in MS-BASIC, where the parse goes on
-to H.NODE as for any other name.
+as for any other name: a device's name up to a `:`, or none, and then H.NODE.
 
 ## Behaviour
 

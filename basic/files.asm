@@ -6,7 +6,7 @@
 ; The disk work itself is done by disk.rom and the sub-ROM tenants; what is here is
 ; the head of each verb and the plumbing around it:
 ;   * the crossings into the disk ROM: chan_gate / chan_gate_bare (the presence gate
-;     the channel verbs share), fopen_cross, hook_call, disk_error;
+;     the channel verbs share), hook_call;
 ;   * the channel table and its helpers: init_filechan, fch_use, fch_check,
 ;     fch_do_close_ch, fch_close_all;
 ;   * the statement heads ex_files / ex_lfiles, ex_kill, ex_name,
@@ -15,7 +15,7 @@
 ;   * the BASIC-service entries for code outside BASIC (zb_frmevl, zb_chrgtr,
 ;     zb_frestr, zb_error) and basicint_6cf3, at a fixed address;
 ;   * variable and array access shortcuts (ev_f_keyed, var_load_fac,
-;     ary_resolve_fast) and the ASCII-file line reader (ascii_read_lines).
+;     ary_resolve_fast).
 ;
 ; FILES / LFILES -- list the root-directory file names.
 ;
@@ -40,17 +40,9 @@
 ; and raises ERR 53 `File not found`, for FILES as well. An empty, mounted, writable
 ; volume takes the same arm.
 ;
-; The walk and the emit are not here: they are ops of the sub-ROM page-1
-; dirverb_tenant (sub/dirverb.asm, DISKOP_SEL_FILES / DISKOP_SEL_LFILES). A page-1
-; tenant keeps page 0 mapped, so CHPUT and LPTOUT are both reachable, and print_crlf
-; is pchar(13)+pchar(10), which is CHPUT: no file is in use there. What stays here is the head: the
-; DISKSLOT_OK test, the eval-side filespec parse, one subrom_call and the statement
-; tail.
+; The walk, the names on the screen and the errors are the disk ROM's (hk_files): here is only the call of its hook.
 ;
-; Divergences (own design, documented in basic/PROVENANCE.md §FILES):
-;   * the disk-name / "Ok" framing is the REPL's, not emitted here;
-;   * a missing disk slot is Illegal function call; the disk ROM raises the mount
-;     and I/O errors itself (hk_files).
+; Without a disk ROM FILES is Illegal function call.
 ;
 ; Clean-room: original code. FILES/LFILES *semantics* + the 8.3 field layout and
 ; the one-entry-per-line printer form from the MSX-BASIC language reference and
@@ -61,15 +53,10 @@
 ; §FILES.
 
 ; --- seq_end: INPUT # / LINE INPUT # reached "the end" (Cy from the read) ------
-; The end may also be a failed read (disk ejected mid-file): a failed DSKIO leaves
-; its code in DISKOP_ERR, so a pending code is raised; else nothing read is ERR 55;
-; else the item's bytes stand.
+; Nothing read is ERR 55; else the item's bytes stand. A read that failed never comes here: the device raises it.
 ; raise_error resets SP, so the callers' pushes need no unwinding.
 ; Evidence: evidence/ejectsweep_run.out.
 seq_end:
-                call    se_pending          ; 0 without a disk ROM
-                or      a
-                jp      nz,raise_error      ; a failed read: its own code
                 ld      a,(STRSCR)
                 or      a
                 jp      z,gp_past_eof       ; the end, and not one byte read -> 55
@@ -127,18 +114,10 @@ sth_call:
 ;     (evidence/fcbs12_chancost.out).
 ;   * a value longer than STRMAX is truncated (the string layer's own limit).
 
-; --- OPEN lives in sub/filestmt.asm --------------------------------------------
-; ex_open / do_open and every arm only OPEN reaches (the disk modes, LPT: / CRT: /
-; GRP:, CAS:, the AS clause, the header stamp) are fo_* in sub/filestmt.asm
-; (SUBROM_IDX_FILESTMT); main's ex_open is one shared byte in front of ex_file
-; (basic/program.asm). What stays here is what other verbs or disk.rom also reach:
-; fname_expr, pdfcb_resume, dev_cmp and the device names, fopen_cross, the fch_*
-; channel helpers -- and ms_open, the disk file's open on the hook cells, which only
-; main's page 0 can call.
 ; --- new_prog: clear the stored program (NEW) --------------------------------
 ; Empty program = a $0000 link word at the text base. Clobbers everything.
 ; Every open file is closed first, but not file 0, from which LOAD reads. NEW and LOAD each call H.STKE once; the cold boot's early reset enters at
-; new_prog_quiet, its H.STKE comes after the banner.
+; new_prog_quiet, where H.STKE is boot_main's.
 ; Evidence: tools/pin_plan.py.
 new_prog:
                 call    fch_close_all
@@ -247,12 +226,8 @@ arl_file:                                   ; HL = the block
                 call    blk_dev
                 cp      3
                 jp      z,cas_get
+                jp      c,gb_illegal        ; the screens and the printer have nothing to read
                 jp      fat_io_seqbyte
-; dev_cas -- the device name the "CAS:" tests compare against (dev_cmp's 0-terminated
-; prefix: BLOAD, LOAD, RUN, SAVE, BSAVE, OPEN). Read by absolute address only
-; (`ld de,dev_cas`). Evidence: spec-bload-r.md §5.
-dev_cas:
-                db      "CAS:",0
 ; MS-BASIC's file-name parse ($6A0E), which a disk ROM's FILES calls (CALBAS): the name is a string
 ; expression at HL; out as ms_fname (FILNAM, HL past the expression, A = D = the drive).
 ; Measured: evidence/AE_nmscalbas_ref.out.
@@ -260,9 +235,7 @@ dev_cas:
                 ds      $6A0E - $, $00
     ENDIF
 ms_namfil:                                  ; $6A0E
-                call    fname_expr
-                call    ms_namfcb           ; DISK_FCB_DRV / DISK_FCB_NAME, which ms_fname hands on
-                jp      ms_fname
+                jp      file_name
 ; A statement handler: page 1 is always BASIC's when it runs, and ex_on / ex_ff_stmt reach it by `jp`.
 ; --- STRIG(n) ON | OFF | STOP -----------------------------------------------------
 ex_strig_stmt:
@@ -700,134 +673,13 @@ zb_error:
                 jp      raise_error
 
 
-; ms_fname -- the parse of the name fname_expr staged at STRSCR+1 (`"`-terminated) as MS-BASIC's: H.PARD with
-; HL = the name and A = E = its length, two words over this routine's return word, the lower one where a
-; drive prefix returns (its handler drops its own return word); with no device in the name, H.NODE with
-; A = $FF. Then FILNAM := DISK_FCB_NAME, HL := the text past the name, A = D = the drive, E = 1 with an
-; extension and 0 without, Z = no drive in the name. For BSAVE and
-; BLOAD a disk ROM points this routine's return word at its own code.
-; ms_fname_merg / ms_fname_save (LOAD, RUN and MERGE; SAVE) push their hook cell under the frame, so the final
-; `ret` enters H.MERG / H.SAVE with those registers and the cell's own return comes back to the caller.
-; Evidence: evidence/AE_pardslot_ref.out (only BSAVE's and BLOAD's slot 3 changes at H.PARD),
-; evidence/AE_chanall_ref.out (NODE, MERG and SAVE's registers).
-ms_fname_merg:
-                ld      c,low H_MERG
-                db      $11                 ; ld de,nn: steps over the next 2-byte load
-ms_fname_save:
-                ld      c,low H_SAVE
-                ld      b,H_SAVE >> 8       ; H_MERG's too
-                push    bc
-ms_fname:
-                push    hl                  ; slot 2
-                ld      a,(DISK_FCB_DRV)
-                cp      EXT_DRV
-                jr      nc,msf_back         ; a cartridge's device is no matter for the disk ROM
-                ld      hl,msf_back
-                push    hl                  ; slot 1: a drive prefix returns here
-                ld      hl,STRSCR+1
-                ld      bc,0
-                ld      a,'"'
-                cpir                        ; C = -(the length + 1)
-                ld      a,c
-                cpl
-                ld      e,a                 ; A = E = the length
-                ld      hl,STRSCR+1
-                call    H_PARD
-                pop     bc                  ; slot 1
-                ld      a,(hl)              ; HL = the name: H.PARD hands it back
-                cp      '*'
-                call    z,H_POSD            ; a leading `*`: a disk ROM goes on at $6F1D (its return word
-                jp      z,pdf_badname       ; dropped), else Bad file name, as MS-BASIC's own parse
-msf_node:
-                ld      a,$FF               ; no device in the name
-                call    H_NODE
-msf_back:
-                pop     hl                  ; slot 2
-                call    ms_filnam
-                ld      a,(DISK_FCB_NAME+8)
-                cp      ' '+1
-                sbc     a,a
-                inc     a
-                ld      e,a
-                ld      hl,(FN_RESUME)
-                ld      a,(DISK_FCB_DRV)
-                ld      d,a
-                or      a
-                ret
-
-; (ms_fname belongs with basic/mschan.inc; it sits here for room.)
-
     IF BASICINT_PINS
                 ds      $6CF3 - $, $00
 basicint_6cf3:
                 jp      lh_back
     ENDIF
 
-; --- fname_expr: a filename ARGUMENT is a string EXPRESSION ------------------
-; Evidence: docs/spec-basic-fnexpr.md; the non-string face docs/spec-basic-fnexpr2.md §3.
-; Wherever a filename is accepted, any string expression is (`OPEN A$ AS #1`, `OPEN A$+".DAT"`,
-; `OPEN(A$)`), and a string literal is itself a string expression, so `str_eval` serves both.
-; `parse_disk_fcb` walks (HL) to a '"' and is source-agnostic; it is shared byte-identically with
-; the sub-ROM tenant, so it stays unchanged and takes the staged copy built here.
-;
-;   in:  HL -> the filename argument (leading spaces are skipped here)
-;   out: HL -> a staged, '"'-terminated copy of the name at STRSCR+1;
-;        (FN_RESUME) = the text cursor just past the expression.
-;        Does NOT return if the operand is not a string -> Type mismatch.
-;   Clobbers A, BC, DE.
-;
-; A non-string operand answers Type mismatch (OPEN 5 AS #1 / KILL 5 / SAVE 5 / LOAD 5 / BLOAD 5 /
-; FILES 5, on the CF-3300), but the operand is EVALUATED first and its own fault wins: `SAVE 1/0` and
-; `OPEN 1/0 AS #1` answer Division by zero. str_eval does both.
-;
-; A bare `SAVE` / `LOAD` / `BLOAD` with no argument answers `Missing operand in 10` on the CF-3300;
-; here it is a raised `Syntax error`, since `Missing operand` is not a message this path has.
-;
-; STRSCR is a single shared scratch. Its other tenant is `read_into_strscr` (INPUT# / LINE INPUT#,
-; below): a filename parse happens at a statement head and `read_into_strscr` runs inside an already
-; open INPUT#, so the two never nest. Every caller consumes the staged copy with `parse_disk_fcb`
-; (a pure walk into DISK_FCB_NAME) before it touches the drive; `do_name`'s second operand is the
-; exception and carries its own argument at the site.
-; The self-overlap is benign: `OPEN INPUT$(2,#1) AS #1` has str_eval fill STRSCR itself, so
-; RVDESC.ptr IS STRSCR+1 and the `ldir` below runs with HL == DE, copying each byte onto itself;
-; the terminator is appended past the end as usual.
-; Skipping leading spaces is this routine's job (`SAVE A$` hands str_eval a space otherwise, which
-; is not a string operand). do_files keeps its own skip: it READS the skipped byte to decide
-; whether there is an argument at all.
-; --- pdfcb_resume: parse_disk_fcb, then HL := FN_RESUME -------------------------
-; Resumes past the whole EXPRESSION rather than past a quote in the staging buffer.
-; Same contract as parse_disk_fcb (raises on a bad name; clobbers A,B,C,DE,HL).
-pdfcb_resume:
-                call    parse_disk_fcb
-                ld      hl,(FN_RESUME)
-                ret
-
-; --- pdf_baddrive: a drive past B: -> ERR 62 `Bad drive name` -----
-; The body lives in the low region beside pdf_badname (basic/str-engine.asm). A drive past B: raises
-; 62 (C: .. H: and Q: on the CF-3300) on OPEN, KILL, SAVE, FILES and RUN; A:, a: and B: (its phantom
-; drive, which waits for a disk) are not errors. Bound per build as pdf_badname is: sub/bload.asm
-; keeps bl_load_error for BLOAD.
-
-; Evidence: evidence/drvname_run.out.
-fname_expr:
-                call    skip_spaces         ; leading spaces are this routine's job
-                call    str_eval            ; STRPTR -> [len][ptr]; HL past the expr
-                ld      (FN_RESUME),hl      ; where the statement resumes
-                ld      hl,(STRPTR)
-                ld      a,(hl)              ; A = length
-                call    pu_deref_body       ; HL = body address (A preserved)
-                ld      de,STRSCR+1
-                ld      c,a
-                ld      b,0
-                or      a
-                jr      z,fnx_term          ; empty name: BC=0 would ldir 65536
-                ldir
-fnx_term:
-                ld      a,'"'
-                ld      (de),a              ; parse_disk_fcb terminates on '"'
-                ld      hl,STRSCR+1
-                ret
-
+                include "basic/fileopen.inc"
                 include "basic/mschan.inc"
 
 ; --- LINE: disambiguate LINE INPUT (file/console) from graphics LINE ------
@@ -891,8 +743,7 @@ inp_str:
                 push    hl                  ; guard the BASIC text cursor
                 push    bc                  ; guard the variable key across the read
                 call    inp_strread         ; fill STRSCR [len][bytes] from the file
-                call    c,seq_end           ; the end: a failed read raises its code,
-                                            ; nothing read raises 55
+                call    c,seq_end           ; the end: nothing read raises 55
 inp_got:
                 pop     bc
                 call    tgt_store_str       ; scalar key OR element address
@@ -1002,7 +853,7 @@ ris_quoted:
                 ; Evidence: evidence/inpquote_console.out.
                 ld      a,c
                 cp      ' '
-                jr      z,ris_lp
+                jp      z,ris_lp
                 ; Only the console reaches here.
                 pop     af                  ; our return: both console callers hold
                 jp      inpc_redo3          ; [varstart][textcur][key] -> ?Redo
@@ -1056,13 +907,18 @@ sid_byte:
                 or      a                   ; CF=0: never the end
                 ret
 
-; ms_bsave_ret -- $6E95, where MS-BASIC's BSAVE has its file-name parse return (H.PARD's stack word 3). A disk
-; ROM takes BSAVE over by replacing that word; when none does, the parse returns here: Bad file name.
+; BSAVE and BLOAD. MS-BASIC has the return of their name parse at $6E95 and $6EC9: a disk ROM knows the statement by that word (H.PARD's
+; stack word 3) and puts its own there. What comes back here is for the tape. Below it, where the disk ROM's `ret` goes: the rest of the line.
 ; Measured on MSX BASIC 1.0 and 2.x (evidence/AE_pardret_ref.out).
-                ds      $6E95 - $, $00
-ms_bsave_ret:
-                ld      a,56
-                jp      raise_error
+                ds      $6E92 - $, $00
+bsv_name:                                   ; (from ex_bsave, basic/filestmt.asm)
+                call    file_name
+                ld      c,BSAVE_TOKEN       ; $6E95
+bsv_tape:
+                pop     af
+                inc     d
+                jp      nz,pdf_badname      ; only the tape
+                jp      ex_ls
 
 ; ris_cr -- a CR from a file takes the LF after it, as MS-BASIC's reader does: the next byte is looked at and taken
 ; only when it is an LF.
@@ -1092,10 +948,14 @@ init_filechan:
                 ld      a,1
                 ld      (MAXF),a            ; default ceiling = 1 (#1 always usable)
                 ret
-                ds      $6EC9 - $, $00
-; ms_bload_ret -- $6EC9, the same for BLOAD.
-ms_bload_ret:
-                jr      ms_bsave_ret
+                ds      $6EC6 - 5 - $, $00
+ex_bload:
+                inc     hl
+                ld      bc,exec_stmt
+                push    bc
+                call    file_name
+                ld      c,BLOAD_TOKEN       ; $6EC9
+                jr      bsv_tape
 ; --- ni_stritem: one string INPUT # field into STRSCR = [len][bytes] -- every device's rules ----------------------
 ; Leading blanks and LFs are shed. An unquoted field ends at a comma (taken) or a CR (taken with its LF); an LF
 ; inside it is dropped. A `"` as the first byte opens a quoted field, inside which every byte is data, CR and LF
@@ -1139,9 +999,7 @@ nst_body:
                 call    nz,ni_put           ; an LF is dropped
                 jr      nst_body
 
-; --- CLOSE [#n] ---
-; ex_close is fs_close in sub/filestmt.asm. fch_check_nz / fch_do_close_ch /
-; fch_close_all stay here.
+; OPEN, CLOSE, MAXFILES, SAVE, LOAD and MERGE are in basic/filestmt.asm.
 
 ; ===========================================================================
 ; Channel manager (MAXFILES)
@@ -1161,7 +1019,7 @@ nst_skip:                                   ; ni_stritem's: here for room
     IF BASICINT_PINS
                 ds      $6F1D - $, $00
 basicint_6f1d:
-                jp      msf_node            ; $6F1D: where MS-BASIC's name parse goes on after H.POSD (the
+                jp      fdv_name            ; $6F1D: where MS-BASIC's name parse goes on after H.POSD (the
     ENDIF                                   ; NMS 1200 writes `inc sp / inc sp / jp $6F1D` there)
 
 ; --- onoff_decode: the shared ON | OFF | STOP sub-keyword decode -------------
@@ -1324,90 +1182,8 @@ ex_name:
                 ld      de,H_NAME
                 jp      stmt_hook
 
-; --- MAXFILES = n ---
-; ex_maxfiles is fs_maxfiles in sub/filestmt.asm; it hands clr_wipe back to main's
-; ex_file as its continuation. See basic/PROVENANCE.md §MAXFILES.
-
-; --- MERGE "name" / MERGE "CAS:name" ---
-; ex_merge and its helpers are fm_* in sub/filestmt.asm, which reaches dsk_aopen /
-; dsk_ascii_drive / cas_ascii_drive here through p0cb. The shared reader below
-; (ascii_read_lines, the disk and tape drives) stays: LOAD uses it too.
-
-; --- ascii_read_lines -- read a line-numbered ASCII (SAVE",A") program from the
-; ALREADY-OPEN byte stream, tokenising + storing each line via mrg_storeline ->
-; dispatch_line (the same path as a typed line). Shared by MERGE (which keeps the
-; current program) and ASCII LOAD (whose caller cleared it via new_prog first).
-; Lines end at CR ($0D); LF ($0A) is ignored; Ctrl-Z ($1A) or EOF ends the file.
-; dispatch_line uses LINEBUF/TOKBUF/SL_* + the program text area, NOT the file read
-; state, so the stream survives across it.
-; Sources: MSX-BASIC language reference (ASCII program = line text + CR/LF, Ctrl-Z
-; terminator); clean-room, no reference ROM read. See PROVENANCE §MERGE and
-; basic/docs/spec-ascii-saveload.md §4; the cassette re-point basic/docs/spec-cas-ascii-saveload.md §6 D2.
-; H.MAIN is called for each line read, blank ones and the one that finds the end included, as on both
-; references. Evidence: evidence/hread_hmain.out.
-;   out: CF clear = whole file stored OK; CF set = a non-blank, non-numbered line.
-;
-; Bytes come through arl_getbyte: PTRFIL names the file, on disk or on tape.
-ascii_read_lines:
-arl_newline:
-                call    H_MAIN              ; a line is about to be read, from a file too
-                ld      hl,LINEBUF          ; start a fresh line
-                ld      (MRG_PTR),hl
-arl_charloop:
-                call    arl_getbyte
-                jr      c,arl_eofline       ; EOF -> flush any partial line, then finish
-                cp      $1A
-                jr      z,arl_eofline       ; Ctrl-Z soft-EOF -> finish
-                cp      $0A
-                jr      z,arl_charloop      ; ignore LF
-                cp      $0D
-                jr      z,arl_endline       ; CR -> end of this line
-                ld      c,a                 ; C = the data char (survives the bounds math)
-                ld      hl,(MRG_PTR)
-                ld      a,l                 ; a line of a file is at most 255 characters, one more
-                cp      (LINEBUF+LINEMAX) & $FF  ; than a typed one. The low byte is unique in the
-                jr      z,arl_full          ;  256 B, so EQUALITY is exact
-arl_put:
-                ld      (hl),c
-                inc     hl
-                ld      (MRG_PTR),hl
-                jr      arl_charloop
-arl_full:                                   ; the 256th character begins the next line, as on the
-                push    bc                  ; CF-3300: without a number there it is `Direct
-                call    mrg_storeline       ; statement in file`
-                pop     bc
-                ret     c
-                ld      hl,LINEBUF
-                jr      arl_put
-arl_endline:
-                call    mrg_storeline       ; tokenise + store this line
-                ret     c                   ; non-numbered line -> CF set (caller errors)
-                jr      arl_newline
-arl_eofline:
-                ld      hl,(MRG_PTR)        ; flush a final line with no trailing CR
-                ld      a,l
-                cp      LINEBUF & $FF
-                jr      z,arl_ok            ; nothing accumulated -> done
-                call    mrg_storeline
-                ret     c
-                call    H_MAIN              ; the references ask for one more line here
-arl_ok:
-                or      a                   ; CF clear = success
-                ret
-
-; dsk_ascii_drive -- an ASCII program from file 0, which ms_load_open opened, into the program (LOAD, MERGE):
-; each line through the shared reader (PTRFIL = file 0's block, from ms_load_open), then file 0
-; closed. CF set = a line with no number (the reader's guard).
-dsk_ascii_drive:
-                call    ascii_read_lines
-                push    af
-                call    ms_close0
-                pop     af
-                ret
-
     IF BASICINT_PINS
-; ex_new with the end_line_end it falls into, and diskslot_test. The copies in
-; basic/program.asm are the ELSE arms.
+; ex_new with the end_line_end it falls into. The copy in basic/program.asm is the ELSE arm.
 ex_new:
                 ; NEW takes no argument: `20 NEW 1` is `Syntax error in 20` and the
                 ; program survives. The check comes FIRST, before anything is cleared.
@@ -1419,32 +1195,5 @@ ex_new:
                                             ; falls into end_line_end
 end_line_end:
                 jp      repl_done
-diskslot_test:
-                ld      a,(DISKSLOT_OK)
-                or      a
-                ret
     ENDIF
 
-; mrg_storeline -- 0-terminate LINEBUF at MRG_PTR and, if it is a numbered (or blank)
-; line, store it as a typed line is stored.
-;   out: CF set = a non-blank, non-numbered line (error); CF clear = stored/skipped.
-mrg_storeline:
-                ld      hl,(MRG_PTR)
-                ld      (hl),0              ; terminate the accumulated line
-                ld      hl,LINEBUF
-                call    skipsp_test
-                jr      z,msl_ok            ; blank line -> skip
-                cp      '0'
-                jr      c,msl_err
-                cp      '9'+1
-                jr      nc,msl_err          ; not a digit -> not a numbered line
-                call    dl_file             ; numbered -> crunch + store (insert/replace)
-msl_ok:
-                or      a                   ; CF clear = ok
-                ret
-msl_err:                                    ; a line without a number: the error is that line's, as if it had
-                call    dl_crunch           ; been typed, so RESUME NEXT goes on inside it (CF-3300)
-                ld      hl,TOKBUF-1
-                ld      (SAVTXT),hl
-                scf                         ; CF set = direct/garbage line
-                ret

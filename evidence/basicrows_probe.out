@@ -1,0 +1,11 @@
+# command: python3 evidence/basicrows_probe.py Philips_VG_8020 Philips_NMS_8250
+line: its own number raised   | Undefined line number in 2324 | Undefined line number in 2324
+line: one between raised      | Undefined line number in 20 | Undefined line number in 20
+line: one between lowered     | 777 | 777
+line: the first raised        | Undefined line number in 40 | Undefined line number in 40
+GRP: INPUT#                   | Illegal function call in 20 | Illegal function call in 20
+GRP: INPUT# a number          | Illegal function call in 20 | Illegal function call in 20
+GRP: LINE INPUT#              | Illegal function call in 20 | Illegal function call in 20
+CRT: INPUT#                   | Illegal function call in 20 | Illegal function call in 20
+CRT: INPUT$                   | Illegal function call in 20 | Illegal function call in 20
+CRT: EOF                      | Illegal function call in 20 | Illegal function call in 20

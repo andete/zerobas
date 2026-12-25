@@ -478,8 +478,8 @@ MSX-DOS from a system disk ([MSX-DOS](msx-dos.md));
 [disk/driver.asm](../../disk/driver.asm) drives the controller.
 
 The statements are parsed in the main ROM
-([basic/files.asm](../../basic/files.asm); names in
-[basic/fcbname-body.inc](../../basic/fcbname-body.inc)). The FAT12 engine
+([basic/filestmt.asm](../../basic/filestmt.asm) and [basic/files.asm](../../basic/files.asm); names in
+[basic/filename.asm](../../basic/filename.asm)). The FAT12 engine
 ([basic/fat-prim-body.inc](../../basic/fat-prim-body.inc)) runs as a sub-ROM
 tenant over `DSKIO`. `FILES`, `KILL`, `NAME`, `COPY` and `DSKF` cross to the
 disk ROM through hooks (`H_FILE` … `H_DSKF`) answered by `hk_files` …

@@ -16,6 +16,7 @@ ni_peek:
                 call    blk_dev
                 cp      3
                 ld      a,2
+                jp      c,gb_illegal        ; a screen or the printer
                 jp      nz,din_call
                 call    cas_get
                 jp      cas_hold            ; (at the end it is held already: A = the Ctrl-Z)

@@ -9,8 +9,7 @@
 ;
 ;   the place of the ROM in SLTATR * 4 + the number          $44 .. $FB
 ;
-; where a disk file has its drive (0 .. 8) and BASIC's own devices $FC and up. DISK_FCB_DRV holds the same value while
-; the name is parsed. A cartridge's file goes the way of a disk file, and blk_ext tells them apart where the disk ROM's
+; where a disk file has its drive (0 .. 8) and BASIC's own devices $FC and up. A cartridge's file goes the way of a disk file, and blk_ext tells them apart where the disk ROM's
 ; hook would be called. The handler is called with HL = the block, DEVICE = the number and A = what is asked:
 ;
 ;    0  OPEN: E = 1 INPUT, 2 OUTPUT, 4 neither, 8 APPEND; D = the value at +4. It sets PTRFIL and the block's mode
@@ -25,51 +24,6 @@
 
 
 ; In a block of a cartridge's file, +3 is a byte read and held for the next read when bit 0 of +5 is set.
-
-; ext_name -- is the name at HL (up to the `"`) one of a cartridge's device?
-; out: CF = 1: HL past its `:`, DISK_FCB_DRV = the device. CF = 0: HL kept; it is a file's name, with or without a drive.
-; One letter is a drive when there is a disk ROM. Any other name with a `:` is a device's or Bad file name.
-ext_name:
-                push    hl
-                ld      de,PROCNM
-                ld      b,15                ; a longer name is cut
-exm_lp:
-                ld      a,(hl)
-                cp      '"'
-                jr      z,exm_file
-                or      a
-                jr      z,exm_file
-                inc     hl
-                cp      ':'
-                jr      z,exm_colon
-                inc     b
-                dec     b
-                jr      z,exm_lp
-                call    upcase
-                ld      (de),a
-                inc     de
-                dec     b
-                jr      exm_lp
-exm_colon:
-                xor     a
-                ld      (de),a
-                ld      a,b
-                cp      14
-                jr      c,exm_ask
-                call    diskslot_test
-                jr      nz,exm_file         ; one letter, or none
-exm_ask:
-                push    hl
-                call    ext_ask
-                pop     hl
-                jp      nc,pdf_badname      ; raises
-                ld      (DISK_FCB_DRV),a
-                pop     de
-                ret
-exm_file:
-                pop     hl
-                or      a
-                ret
 
 ; ext_ask -- each ROM with a DEVICE word, in slot order: is the name in PROCNM yours? CF = 1: A = the block's value.
 ext_ask:
@@ -179,24 +133,6 @@ exc_ptr:
                 ret
 
 ; ext_open -- the file opened by its cartridge. HL = the block, D = the file number, E = the mode, [the text].
-ext_open:
-                ld      a,(DISK_FCB_DRV)
-                ld      d,a
-                push    hl
-                ld      bc,FL_DEV
-                add     hl,bc
-                ld      (hl),a
-                xor     a
-                inc     hl
-                ld      (hl),a              ; +5: no byte held
-                inc     hl
-                inc     hl
-                ld      (hl),a              ; +7: not a tokenised program
-                pop     hl
-                call    ext_call            ; A = 0
-                pop     hl
-                jp      ms_xora             ; PTRFIL := 0
-
 ; ext_in -- din_call for a cartridge's file: B = its op, HL = the block, [IX]. A byte that is only looked at stays in
 ; the block for the next read; ext_back gives it to the cartridge when the statement is done with the item.
 ext_in:
@@ -305,11 +241,15 @@ fps_hook:
                 ld      a,51                ; Internal error
                 jp      raise_error
 
-; rnd_ext -- the file whose block is at HL is open for neither INPUT nor OUTPUT: Bad file mode for a disk's, but a cartridge
-; reads and writes it. Out: A = 0, Z.
+; rnd_ext -- the file whose block is at HL is open for neither INPUT nor OUTPUT: Bad file mode for a disk's. A cartridge reads and
+; writes it, and so do the screens and the printer, as far as they can. Out: A = 0, Z.
+; Evidence: evidence/fileflow_probe.out, probes/basic/basic_probe_opengrp.py.
 rnd_ext:
+                call    blk_dev
+                jr      c,rnx_ok
                 call    blk_ext
                 jp      nc,sid_badmode
+rnx_ok:
                 xor     a
                 ret
 

@@ -117,14 +117,11 @@ sector with interrupts on (D-FDCDI).
 
 ## Where it lives
 
-- `fs_close` in [sub/filestmt.asm](../../sub/filestmt.asm), in the
-  sub-ROM's page 0 since 2026-11-04 (the second sub-ROM's from 2026-10-21; main's `ex_close` hands it over): the
-  list and the channel-0 rule. It calls back into
-  [basic/files.asm](../../basic/files.asm) for the channel checks,
-  `fch_do_close_ch` for one channel and `fch_close_all` for the bare form.
-- The flush of a disk output channel, the Ctrl-Z and the directory entry are
-  the disk ROM's ([disk/kernel.asm](../../disk/kernel.asm), `hk_chclose`),
-  which every disk channel's `CLOSE` enters, an input one too (since S10.C).
+- `ex_close` in [basic/filestmt.asm](../../basic/filestmt.asm): the list, and file 0, which it leaves alone.
+- `fch_do_close_ch` in [basic/files.asm](../../basic/files.asm) closes one file, `fch_close_all` all of them.
+- What is left of a disk file's output, its Ctrl-Z and the directory entry are the disk ROM's (H.NTFL, `hk_chclose` in [disk/kernel.asm](../../disk/kernel.asm)),
+  for a file that was read too.
+- `SAVE` and `LOAD` use file 0. When an error stops them the prompt closes it: `file_close0` in [basic/filestmt.asm](../../basic/filestmt.asm).
 
 ## Related concepts
 

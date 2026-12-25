@@ -144,71 +144,43 @@ REQUIRED_SUB2_P0CB: list[str] = [
     # CONTINUATION (returned in DE, never p0cb'd): KEY(n) ON|OFF|STOP, which
     # sub2's scr_key hands back to main's trap arm on the `(`.
     "p0_ex_key_stmt=ex_key_stmt",
-    # OPEN / CLOSE / MERGE / MAXFILES, sub/filestmt.asm. Raises (never return
-    # through p0cb):
+    # Raises (never return through p0cb):
     "p0_stmt_error=stmt_error",
     "p0_raise_error=raise_error",
     "p0_pdf_badname=pdf_badname",
     "p0_oo_fail_bfn=oo_fail_bfn",
     "p0_dpl_dio=dpl_dio",
-    "p0_dpl_direct=dpl_direct",
     "p0_loc_missing=loc_missing",
     "p0_maxf_set=maxf_set",
     # CONTINUATIONS, handed back in DE for main's ex_sub2 to `push de / ret` --
-    # never called through p0cb (disk_error / load_error print and return):
+    # never called through p0cb:
     "p0_clr_wipe=clr_wipe",
     "p0_end_line_end=end_line_end",
-    "p0_disk_error=disk_error",
-    "p0_load_error=load_error",
-    # DATA in main page 1, read by main's dev_cmp (called through p0cb):
-    "p0_dev_lpt=dev_lpt",
-    "p0_dev_crt=dev_crt",
-    "p0_dev_grp=dev_grp",
-    "p0_dev_cas=dev_cas",
     # ordinary returning routines:
-    "p0_fname_expr=fname_expr",
-    "p0_dev_cmp=dev_cmp",
-    "p0_nodisk_dev=nodisk_dev",
-    "p0_pdfcb_resume=pdfcb_resume",
+    "p0_str_arg=str_arg",
+    "p0_cas_name=cas_name",
     "p0_skipsp_test=skipsp_test",
     "p0_upcase=upcase",
     "p0_raise_now=raise_now",
     "p0_eval_byte_arg=eval_byte_arg",
     "p0_stmt_bare_end=stmt_bare_end",
     "p0_mxf_require_end=mxf_require_end",
-    "p0_ms_open=ms_open",
     "p0_fch_check_nz=fch_check_nz",
     "p0_ms_blk=ms_blk",
     "p0_fch_do_close_ch=fch_do_close_ch",
     "p0_fch_close_all=fch_close_all",
     "p0_hrunc_stke=hrunc_stke",
-    "p0_cas_capture_cut=cas_capture_cut",
     "p0_cas_open_match=cas_open_match",
-    "p0_cas_file0=cas_file0",
     "p0_cas_write_ea_header=cas_write_ea_header",
-    "p0_cas_ascii_drive=cas_ascii_drive",
-    "p0_ms_load_open=ms_load_open",   # MERGE's file 0 on H.NULO
-    "p0_ms_close0=ms_close0",
-    "p0_ms_save_open=ms_save_open",   # SAVE ,A's file 0 on H.NULO
-    "p0_ms_save_tok=ms_save_tok",     # SAVE's NULO $80 + H.BINS
-    "p0_ms_bsave=ms_bsave",           # BSAVE of a disk name: H.PARD
-    "p0_ms_fname=ms_fname",           # OPEN: H.PARD, H.NODE
-    "p0_ms_fname_merg=ms_fname_merg", # LOAD / RUN / MERGE: H.PARD, H.NODE, H.MERG
-    "p0_ms_fname_save=ms_fname_save", # SAVE: H.PARD, H.NODE, H.SAVE
-    "p0_ms_bload=ms_bload",           # BLOAD of a disk name: H.PARD
-    "p0_dsk_ascii_drive=dsk_ascii_drive",
     # SAVE / CSAVE / BSAVE / LOAD / CLOAD / BLOAD / RUN <name>, sub/loadsave.asm.
     # CONTINUATIONS (returned in DE, never p0cb'd):
     "p0_run_prog=run_prog",   # LOAD ,R / RUN <name>
     # (p0_bp_ret above doubles as the handler's own `ret`)
     # ordinary returning routines; the loaders and writers stay main's:
-    "p0_disk_prog_load=disk_prog_load",
     "p0_sv_tenant=sv_tenant",         # the sub-ROM tape writers (an inline-byte call)
     "p0_bload_cont=bload_cont",       # BLOAD: the load + its status, in main
     "p0_list_all=list_all",
     "p0_cas_ascii_finish=cas_ascii_finish",
-    "p0_cas_capture_name=cas_capture_name",
-    "p0_cas_name_cut=cas_name_cut",
     "p0_req_comma=req_comma",
     "p0_key_list=key_list",           # KEY LIST: the print loop, in main
     # ordinary returning routines (CHGMOD / CHGCLR / ERAFNK / DSPFNK are the
@@ -218,7 +190,6 @@ REQUIRED_SUB2_P0CB: list[str] = [
     # The tape program reader, sub/tapeprog.asm. Its TAPION / TAPIN / TAPIOF are
     # the BIOS's fixed jump-table addresses (sysvars.inc), not imports. All are
     # p0cb tails or returning calls; the read's per-byte path imports nothing:
-    "p0_cas_ascii_load=cas_ascii_load",       # an $EA program (the ASCII reader)
     "p0_load_commit_prog=load_commit_prog",   # the commit, shared with the disk LOAD
     "p0_dpl_oom=dpl_oom",             # a store overflow, shared with the disk LOAD
     # DELETE / AUTO / RENUM, sub/pgmedit.asm (end_line_end / raise_error are imported above):

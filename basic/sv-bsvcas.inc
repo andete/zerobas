@@ -3,20 +3,7 @@
 
 ; sv-bsvcas.inc -- BSAVE's TAPE write engine (bsv_cas_open .. bsv_cas_fin).
 ; ===========================================================================
-; One of the five SAVE-family WRITE ENGINES evicted from main page 1 into the
-; sub-ROM PAGE-1 tenant sub/save.asm (SUBROM_IDX_SAVE) to fund `TIME` and
-; interrupt-traps T5 together -- docs/decision-fund-time-and-t5.md, D-FUND-1.
-; BLOAD's mirror, and the same mechanism.
-;
-; The text is VERBATIM. It sits at its ORIGINAL POSITION — chosen so the (now
-; retired) lean 16 KB cart stayed byte-frozen when this was carved — and the
-; build leaves a tenant-call stub under the SAME entry label instead, which is
-; why the `jr`/fall-through reaching it from the resident PARSE needs no edit.
-;
-; `sv_load_error` is the one rebound name: resident it is a zero-byte EQU onto
-; `load_error` (which is what kept the then-lean bytes unchanged), in the tenant it is the
-; sub-local reporter that sets SV_STAT and lets the resident stub report ONCE.
-; Its `ret`-not-abort shape is preserved exactly: load_error returns to its caller.
+; Included by the tenant sub/save.asm, which ends a write that fails.
 ;
 ; CLEAN-ROOM: our own code, moved. Cassette/disk format provenance unchanged
 ; (basic/PROVENANCE.md).

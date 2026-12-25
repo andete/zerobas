@@ -119,12 +119,8 @@ that long does not break it here. A short press gives the same screen on both.
 
 ## Where it lives
 
-- `ls_csave` and `ls_csav_speed` in
-  [sub/loadsave.asm](../../sub/loadsave.asm), in the sub-ROM's page 1
-  since 2026-11-03 (the second sub-ROM's page 0 from 2026-10-21; main's `ex_csave` hands it over): the name, the speed and
-  the error faces. It then calls back into main's `sv_tenant`
-  ([basic/save.asm](../../basic/save.asm)), which hands the write to the
-  sub-ROM's save tenant ([sub/save.asm](../../sub/save.asm)).
+- `ls_csave` and `ls_csav_speed` in [sub/loadsave.asm](../../sub/loadsave.asm): the name (`cas_name` in [basic/cload.asm](../../basic/cload.asm)) and the speed.
+  [sub/save.asm](../../sub/save.asm) writes the file.
 - The tape signal: [tape/tape.asm@b9fe47e1a](https://github.com/andete/zerobas/blob/b9fe47e1a6c2/tape/tape.asm).
 - The format work: [cassave-msx1-characterization.md](../cassave-msx1-characterization.md).
 

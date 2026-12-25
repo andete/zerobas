@@ -15,10 +15,10 @@
 ; at $4010 in page 1). Each tenant is its own source file, included in the page
 ; it runs in:
 ;   page 0: tkfloat, basic/tokenise.inc, detok, arrays, strheap, printusing,
-;           graphics, readdata, filestmt, plus the
+;           graphics, readdata, plus the
 ;           sub-local keyword table the detokeniser reads;
 ;   page 1: the math functions (mathwrap and the fp_* files), deftype, lofu32,
-;           errtrap, mcl, lineedit, casmatch, title, fcbname,
+;           errtrap, mcl, lineedit, casmatch, title,
 ;           bload, save, errmsg, lineno, punum, readline, cursor,
 ;           grpprt, edctrl, frelive, loadsave, tapeprog, scrstmt, pgmedit, beep, paint.
 ; Besides the tenants this file holds the page-0 interrupt entry (sub_isr), the
@@ -47,9 +47,7 @@
 ; Shared RAM-cell addresses (TKPOS/TKDIG/TKPC/TKSRCSAVE/... used by tkfloat.asm)
 ; come from the same sysvars.inc as the main ROM, so a tenant's RAM scratch has
 ; the same addresses as the main ROM's and needs no marshalling. sysvars.inc is
-; pure equates (emits no bytes). SUB_BUILD gates shared body .inc files that
-; differ by side.
-SUB_BUILD       equ     1   ; shared body .inc files that differ by side test this
+; pure equates (emits no bytes).
 DISK_BUILD      equ     0   ; 1 only in disk.rom, where DSKIO is LOCAL
                 include "basic/sysvars.inc"
 
@@ -197,10 +195,9 @@ sub_p0_table:
                 ret                             ; index 18: free; 19.. stay put
                 nop
                 nop
-                jp      file_tenant             ; index 19 (SUBROM_IDX_FILESTMT): OPEN /
-                                                ;   CLOSE / MERGE / MAXFILES by token
-                                                ;   (sub/filestmt.asm), main's ex_file.
-                                                ;   Calls main back through p0cb (below).
+                ret                             ; index 19: free
+                nop
+                nop
 
 
 ; --- Page-0 PING (boot-gate tenant) -----------------------------------------------
@@ -316,7 +313,6 @@ p0cb:
                 and     $FC                 ; page 0 := slot 0, main
                 jp      CLPRIM              ; ...whose `ret` returns to OUR caller
 ; --- OPEN / CLOSE / MERGE / MAXFILES (index 19) -------------------------------------
-                include "sub/filestmt.asm"
 
 ; --- sub-local is_letter (byte-identical own-design clone) ------------------
 ; The resident copy stays in the main ROM (basic/interp.asm); a page-0 tenant can't
@@ -384,7 +380,7 @@ sub_p1_table:
                 jp      deftype_tenant          ; 10 (SUBROM_IDX_DEFTYPE) DEFINT / DEFSNG / DEFDBL / DEFSTR (sub/deftype.asm)
                 jp      scan_stmt_end           ; 11 (SUBROM_IDX_SCANSTMT) RESUME NEXT's quote-aware statement advance; a pure leaf
                                                 ;   that walks only tokenised program RAM text
-                ret                             ; 12: retired (was OPEN's FCB header, now in sub/filestmt.asm)
+                ret                             ; 12: free
                 nop
                 nop
                 ret                             ; 13: retired (was lofu32_tenant: the disk ROM's H.LOF / H.LOC
@@ -399,8 +395,9 @@ sub_p1_table:
                                                 ;   reports through CM_STATUS because subrom_call clears CF on return
                 jp      title_tenant            ; 17 (SUBROM_IDX_TITLE) startup header; page 1 because it calls CHPUT;
                                                 ;   no arguments, no result, no RAM state
-                jp      fcbname_tenant          ; 18 (SUBROM_IDX_FCBNAME) disk 8.3 FCB-name builder (build_83_name); pure RAM leaf,
-                                                ;   marshals HL/CF through BN_PTR/BN_STAT
+                ret                             ; 18: free; 19.. stay put
+                nop
+                nop
                 ret                             ; 19: free; 20.. stay put
                 nop
                 nop
@@ -461,19 +458,6 @@ sub_p1_ping:
 ; page-0-low shift cannot leave this ROM calling stale addresses;
 ; `make subrom-abi-check` re-diffs the shipped sub.rom against a fresh regen.
                 include "basic-resident-abi.inc"
-; sub/filestmt.asm (page 0, index 19) calls these main routines directly, not
-; through p0cb: main's page 1 is mapped under a page-0 tenant and each is a
-; page-1 leaf (dev_cmp -> upcase; ms_blk). They are checked here because
-; the p0_ names are forward references in page 0.
-    IF p0_dev_cmp < $4000
-                db      FILESTMT_DIRECT_DEV_CMP_LEFT_MAIN_PAGE_1__USE_P0CB
-    ENDIF
-    IF p0_upcase < $4000
-                db      FILESTMT_DIRECT_DEV_CMP_CALLS_UPCASE_BELOW_4000__USE_P0CB
-    ENDIF
-    IF p0_ms_blk < $4000
-                db      FILESTMT_DIRECT_MS_BLK_LEFT_MAIN_PAGE_1__USE_P0CB
-    ENDIF
 
                 include "mathwrap.asm"          ; the nine math entries, the moves they share, the polynomial
                 include "fp_sqrt.asm"
@@ -523,15 +507,8 @@ sub_p1_ping:
 title_tenant:   ret                             ; from MSX2 on C-BIOS's SETSCR prints it
     ENDIF
 
-; 8.3-FCB-name builder (index 18, sub/fcbname.asm; docs/spec-basic-interrupt-
-; traps.md §10.4). A pure RAM leaf with an inlined upcase clone, no resident-ABI
-; import; marshals HL/CF through BN_PTR/BN_STAT.
-                include "fcbname.asm"
-
 ; BLOAD verb body (index 20, sub/bload.asm; docs/keywords/BLOAD.md):
-; device dispatch, the cassette load loop and a disk file's 8.3 name. The disk
-; load is disk.rom's (hk_dpbload); build_83_name (fcbname.asm) is still a
-; page-1 callee.
+; the cassette load loop. A disk file is the disk ROM's.
                 include "bload.asm"
 
 ; SAVE-family tape write engines (index 21, sub/save.asm): BSAVE "CAS:" and the

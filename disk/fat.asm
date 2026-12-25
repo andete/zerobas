@@ -565,7 +565,7 @@ din_held:
 ; BASIC reads its buffer: the DTA := the record (block+9), DE := the channel's FCB (record size 1, so the random
 ; record is the byte offset), HL = 256. RDBLK delivers what the size leaves, moves the random record past it
 ; and walks the chain from the FCB's running cluster (+28 / +30). The position (+6) goes to 0. out: CF =
-; nothing read -- the end, or a failed read with its code pending (DISKOP_ERR). IX = the row (kept here: RDBLK
+; nothing read -- the end, or a failed read with its code pending (DISKOP_ERR; err_pend raises it). IX = the row (kept here: RDBLK
 ; leaves IX on the drive's DPB and IY on the FCB, as both references).
 ; Evidence: evidence/AE_basbdos_regs.out (RDBLK HL = 256, DTA = the buffer).
 din_fill:
@@ -886,9 +886,9 @@ wzg_pos:
 ; --- fb_fname: a statement's file-name argument, MS-BASIC style ---------------------------------------------------
 ; in   HL = the text at the expression (a statement hook's entry). FRMEVL ($4C64) evaluates it, FRESTR ($67D0)
 ;      frees the temporary and gives its descriptor [len][addr] (MSX2 TH); FRESTR raises 13 for a number.
-; out  DISK_FCB_DRV / DISK_FCB_NAME as parse_disk_fcb leaves them; HL = the text past the expression.
-;      56 / 62 raised. The string is copied to SECTOR_BUF and closed with a `"`, so the parser below follows
-;      basic/pdfcb-body.inc + fcbname-body.inc (a `"` inside the string ends the name there).
+; out  DISK_FCB_DRV / DISK_FCB_NAME; HL = the text past the expression.
+;      56 / 62 raised. The string is copied to SECTOR_BUF and closed with a `"`: one
+;      inside the string ends the name.
 ; Evidence: disk/docs/overview/basic-hooks.md.
 fb_fname:
                 call    fb_fstr             ; HL = the name, DE = the text past the expression
@@ -969,7 +969,7 @@ drv_pfx:
                 inc     hl
                 cp      a
                 ret
-; fb_parse -- parse_disk_fcb: an optional "X:" (A / B, case-insensitive; else 62), then fb_83 (falls into it).
+; fb_parse -- an optional "X:" (A / B, case-insensitive; else 62), then fb_83 (falls into it).
 ; out CF = a malformed name (fb_fname raises 56).
 fb_parse:
                 xor     a
@@ -980,9 +980,9 @@ fb_parse:
                 call    drv_pfx
                 jr      nz, fb_83           ; not "X:": a bare name
                 ld      (DISK_FCB_NAME - 1), a
-; fb_83 -- build_83_name (basic/fcbname-body.inc): HL = the name, `"`- or NUL-ended -> DISK_FCB_NAME,
-; 11 bytes, blank-padded, the typed case kept; `*` fills its field with `?`; an illegal character (bn_badchars in
-; fcbname-body.inc), a blank before another character of its field, or a second `.` is CF; a name full at 8 goes on into the extension; an extension full at 3
+; fb_83 -- an 8.3 name: HL = the name, `"`- or NUL-ended -> DISK_FCB_NAME,
+; 11 bytes, blank-padded, the typed case kept; `*` fills its field with `?`; an illegal character (bn_badchars),
+; a blank before another character of its field, or a second `.` is CF; a name full at 8 goes on into the extension; an extension full at 3
 ; swallows the rest; an empty name is CF.
 fb_83:
                 ld      de, DISK_FCB_NAME

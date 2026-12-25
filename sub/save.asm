@@ -17,7 +17,7 @@
 ;     is main page 1 (switched out while this tenant runs). The BSAVE / SAVE /
 ;     CSAVE statements and their argument parsers are in sub/loadsave.asm, which
 ;     reaches main's eval through p0cb. So this tenant needs no cursor and no
-;     argument marshalling: every value is already in its RAM home (TSV_NAME,
+;     argument marshalling: every value is already in its RAM home (CAS_WANT,
 ;     CURPTR, TSV_END, EXECPTR). Only SV_OP in and SV_STAT out ride.
 ;   * The `,A` ASCII-listing path (cas_ascii_save). It drives list_walk/pchar,
 ;     the page-0 detokeniser tenant, which a page-1 tenant cannot reach.
@@ -54,7 +54,6 @@
 ; Evidence: evidence/bsave_hook_run.out, evidence/bsvfull_probe.py.
 save_tenant:
                 xor     a
-                ld      (DISKOP_ERR),a      ; no DSKIO failure pending
                 ld      (SV_STAT),a         ; assume success; sv_tape_err flips it
                 ei                          ; the tape engines need a live ISR
                 call    svt_go              ; every engine, and sv_fail's
@@ -80,7 +79,7 @@ sv_fail:                                    ; A = the SV_STAT code
                 ret                         ; -> save_tenant, after `call svt_go`
 ; sv_tape_err -- a tape engine's TAPOON/TAPOUT failed (Ctrl-STOP in the write).
 ; SV_STAT 19, which the resident stub raises as `Device I/O error`, as the
-; VG-8020 does. Not through DISKOP_ERR: a stale 19 there would outlive this.
+; VG-8020 does.
 sv_tape_err:
                 ld      a,19
                 jr      sv_fail
@@ -106,7 +105,7 @@ svh_id:
                 dec     (hl)
                 jr      nz,svh_id
                 pop     af
-                call    tape_name_emit      ; the 6-char name from TSV_NAME
+                call    tape_name_emit      ; the 6-char name from CAS_WANT
                 jr      c,sv_tape_err
                 call    TAPOOF              ; end of header block
                 xor     a                   ; zero -> short header

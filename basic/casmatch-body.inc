@@ -14,8 +14,8 @@
 
 ; --- cas_open_match: open the next MATCHING cassette file's header ------------
 ; Loops over the tape's files: TAPION each header block, read the file-type id
-; (into CAS_HDRID) and the 6-char name (into CAS_HDRNAME). If CAS_WANT_ON = 0
-; the first file of the right type matches (bare CLOAD / load-next); else the
+; (into CAS_HDRID) and the 6-char name (into CAS_HDRNAME). If CAS_WANT is blank
+; the first file of the right type matches; else the
 ; name is compared byte-exact against CAS_WANT (case-sensitive, CF-3300, spec
 ; §A.5). A non-matching file's data is consumed (cas_skip_data) and the next
 ; header is tried. Out of tape: the read stalls on silence and TAPION/TAPIN
@@ -56,26 +56,17 @@ com_hdr_next:
                 djnz    com_hdr
                 ; The type is checked first, and silently: the VG-8020 skips a file
                 ; of the wrong type (CLOAD wants $D3, every other verb $EA) even
-                ; under the wanted name, and prints no row for it. Bit 7 of
-                ; CAS_WANT_ON = CLOAD ($D3), bit 6 = BLOAD ($D0), neither = the
-                ; ASCII verbs ($EA).
+                ; under the wanted name, and prints no row for it.
                 ; Evidence: probes/basic/basic_probe_castype.py.
-                ld      a,(CAS_WANT_ON)
-                add     a,a                 ; CF = bit 7, S = bit 6
-                ld      a,BASIC_ID
-                jr      c,com_type
-                ld      a,BINARY_ID
-                jp      m,com_type
-                ld      a,ASCII_ID
-com_type:
+                ld      a,(CM_STATUS)       ; the type asked for
                 ld      hl,CAS_HDRID
                 cp      (hl)
                 jr      nz,com_skip         ; wrong type: skip it, no row
-                ld      a,(CAS_WANT_ON)
-                and     1                   ; the name flag (bits 7/6 are the type)
-                jr      z,com_match         ; bare form -> this file matches
                 ld      hl,CAS_HDRNAME
                 ld      de,CAS_WANT
+                ld      a,(de)
+                cp      ' '
+                jr      z,com_match         ; no name: the next one
                 ld      b,6
 com_cmp:
                 ld      a,(de)

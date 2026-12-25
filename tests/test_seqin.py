@@ -361,13 +361,24 @@ def run():
     report("H.BAKU: the byte comes back at the next H.INDS, the return word is $6E41",
            again == b and new == 0x6E41, f"{again:#x} {new:#x}")
 
-    # --- a failed read is pending, not an end -------------------------------
+    # --- a failed read is its own error, not an end -------------------------
     data = bytes(b"z" * 700)
     r = Rig(data, fail_at=D.FIRSTDATA + 1)       # the second sector
-    got = r.read_all()
-    report("a failed read at byte 512: the bytes before it, then CF", got == data[:512], f"len {len(got)}")
-    report("... with its code pending in DISKOP_ERR (70)", r.m.mem[r.s["DISKOP_ERR"]] == 70,
-           f"DISKOP_ERR={r.m.mem[r.s['DISKOP_ERR']]}")
+
+    class Raised(Exception):
+        pass
+
+    def err_exit(mm):
+        raise Raised(mm.cpu.a)
+    r.m.trap("hk_err_exit", err_exit)
+    got, code = [], None
+    try:
+        while len(got) < 1000:
+            got.append(r.inds()[0])
+    except Raised as e:
+        code = e.args[0]
+    report("a failed read at byte 512: the bytes before it", bytes(got) == data[:512], f"len {len(got)}")
+    report("... then its error (70), raised", code == 70, f"code={code}")
 
     # --- H.LOF / H.LOC answer from the block's FCB row ----------------------
     # +16..18 (LOF) and +33..35 (LOC) as a double in DAC; the row is the block's own (two

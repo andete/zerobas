@@ -11,9 +11,9 @@
 ; ===========================================================================
 
 ; tape_save_basic -- shared cassette tokenised-BASIC save path.
-; Writes a two-block file: header block ($D3 x10 + 6-char name in TSV_NAME), then
+; Writes a two-block file: header block ($D3 x10 + 6-char name in CAS_WANT), then
 ; data block (program image TXTTAB..VARTAB-1 inclusive).
-; In: TSV_NAME filled, HL past the opening quote. Clobbers everything (TAPOUT does).
+; In: CAS_WANT filled, HL past the opening quote. Clobbers everything (TAPOUT does).
 ; Jumps to sv_tape_err (sub/save.asm) on TAPOON/TAPOUT failure, else returns.
 ; Format source: MSX2 TH cassette chapter; cas_encode.py build_cas_basic().
 tape_save_basic:

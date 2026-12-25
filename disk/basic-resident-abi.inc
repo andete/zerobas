@@ -20,7 +20,7 @@ FAC equ 0F7F6H   ; float accumulator = DAC: value bytes as tokenised (8)
 FACTYP equ 0F663H   ; 2=int / 4=single / 8=double (1)
 FSECTOR_BUF equ 0ED95H   ; DISK-ONLY: file data / read sector buffer ($ED95..$EF94; the CF-3300's)
 FWBUF equ 0EB95H   ; DISK-ONLY: FAT/dir metadata sector buffer ($EB95..$ED94; the CF-3300's)
-DISKOP_ERR equ 0FC9AH   ; tenant -> main: ERR code of the last DSKIO failure, 0 = none (1)
+DISKOP_ERR equ 0FC9AH   ; DISK-ONLY: ERR code of the last DSKIO failure, 0 = none (1)
 TXTTAB equ 0F676H   ; sysvar: pointer to the BASIC text base
 TXTMAX_NODISK equ 0F380H   ; NOT-A-CELL: the diskless build's text ceiling
 DISKSLOT_OK equ 0FB21H   ; nonzero = DISKSLOT valid (1 B; the disk ROM's drive count once INIT ran)

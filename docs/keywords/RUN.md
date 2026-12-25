@@ -208,13 +208,10 @@ And **RAM usage**.
 
 ## Where it lives
 
-`ex_run` in [basic/interp.asm](../../basic/interp.asm) hands over to `do_run`
-in [basic/cload.asm](../../basic/cload.asm), which tells the four forms apart.
-A file name goes on to `ls_run` in [sub/loadsave.asm](../../sub/loadsave.asm)
-(the sub-ROM's page 1 since 2026-11-03; the second sub-ROM's page 0 from 2026-10-21), which loads the file through
-main's loaders and hands back `run_prog_top`. `run_prog` and `run_prog_at` in
-[basic/program.asm](../../basic/program.asm) close the files, clear the
-variables and start the run loop.
+- `ex_run` in [basic/interp.asm](../../basic/interp.asm) hands over to `do_run`
+  in [basic/cload.asm](../../basic/cload.asm), which tells the forms apart.
+- `RUN "name"` is `LOAD "name",R`: `ex_run_file` in [basic/filestmt.asm](../../basic/filestmt.asm).
+- `run_prog` in [basic/program.asm](../../basic/program.asm) closes the files, clears the variables and starts the program.
 
 ## Related concepts
 

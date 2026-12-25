@@ -348,7 +348,7 @@ fcb_setrec:
                 rla
                 ld      (ix+12), a
                 ret
-; f83_chk -- CF = A is not allowed in a name: below $20, or one of bn_badchars (fcbname-body.inc).
+; f83_chk -- CF = A is not allowed in a name: below $20, or one of bn_badchars.
 ; k56_chk -- the same test with $5604's ten (k56_sep). Both keep A, BC, DE, HL; out: below $20 Cy, S, NZ;
 ; in the table Cy, Z; else NC, NZ.
 k56_chk:

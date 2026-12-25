@@ -48,7 +48,7 @@ autoexec_run:
                 ld      a,(hl)
                 cp      '"'
                 ret     nz
-                jp      ls_run
+                jp      ex_run_file
 
 ; --- errors: a number, no texts ------------------------------------------------
 rerr_msg:
@@ -133,44 +133,21 @@ relink:
                 jp      relink_body
 
 ; --- LOAD, RUN "name", BLOAD: disk only -------------------------------------------
-ex_ls:                                      ; C = the statement's token, HL = the cursor
-                ld      a,c
-                cp      LOAD_TOKEN
-                jr      z,ls_load
-                cp      BLOAD_TOKEN
-                jr      z,ls_bload
-ls_run:
-                call    ls_open
-                ld      a,1
-                ld      (RUNFLAG),a
-                call    disk_prog_load
-                jp      ls_run_top
-ls_load:
-                inc     hl                  ; past the LOAD token
-                call    ls_open
-                call    disk_prog_load
-                ld      a,(RUNFLAG)
-                or      a
-                jp      nz,ls_run_top       ; ,R
-                jp      end_line_end
-ls_open:                                    ; the name, the disk ROM's file block, ,R
-                call    fname_expr
-                call    nodisk_dev
-                call    ls_fcb_merg
-                jp      ls_pcr_load
-ls_bload:
-                inc     hl                  ; past the BLOAD token
-                call    fname_expr
-                ld      (BL_PTR),hl
-                call    nodisk_dev
-                call    ls_fcb
 ; H.PARD takes BLOAD over: the disk ROM knows it by the return address $6EC9
-ms_bload:
-                ld      de,$6EC9
-                jp      msb_go
-ext_name:                                   ; a cartridge has no device here: always a file's name
+ex_bload:
+                inc     hl
+                ld      bc,exec_stmt
+                push    bc
+                ld      bc,$6EC9
+                push    bc
+                jp      file_name
+
+ext_ask:                                    ; a cartridge has no device here
                 or      a
                 ret
+
+repl_file:                                  ; a program saved as text needs the tokeniser
+                jp      stmt_error
 
 rnd_ext:
                 jp      sid_badmode
@@ -178,33 +155,12 @@ rnd_ext:
 pcz_file:                                   ; HL is on the stack
                 jp      pcz_pop
 
-nodisk_dev:                                 ; without a disk ROM there is no file to load
-                call    diskslot_test
-                ret     nz
-                jp      stmt_error
-disk_prog_load:
-                call    ms_load_open
-                jp      z,stmt_error        ; a program saved as text needs the tokeniser
-                ld      a,(RUNFLAG)
-                neg                         ; 1 -> $FF
-                ld      (FILNAM),a
-                ld      a,56
-                or      a                   ; under H.BINL's return: an AF with Z clear, the sign of a LOAD
-                push    af
-                call    H_BINL
-                pop     af
-                jp      raise_error
-
 ; --- FRE ----------------------------------------------------------------------
 ; FRE(n) leaves out what the evaluator itself holds on the stack: a few bytes more than the full BASIC says
 fre_go:
                 jp      sh_go
 
-; --- CLOSE, MAXFILES, KEY -------------------------------------
-ex_close:
-                jp      fs_close
-ex_maxfiles:
-                jp      fs_maxfiles
+; --- KEY ------------------------------------------------------
 scr_key:                                    ; KEY ON and KEY OFF
                 call    stmt_bare_end
                 ld      ix,ERAFNK
@@ -214,16 +170,6 @@ scr_key:                                    ; KEY ON and KEY OFF
                 cp      ON_TOKEN
                 jp      nz,stmt_error
                 jp      sck_fnk
-
-; a disk ROM opens file 0 for BLOAD only, by the name its parse of the name just left: LOAD's own way does it
-ms_open0:
-                push    de
-                push    hl
-                ld      c,e
-                call    ms_save_open
-                pop     hl
-                pop     de
-                ret
 
 ; --- The start: C-BIOS's four MSX1 variants use this one ROM --------------------------
 ; Z-flag: a Japanese main ROM (the low half of $002B, the character set, is 0). Clobbers A.
@@ -253,14 +199,14 @@ at_4EF8:        ex      de,hl               ; a game returns to these four instr
                 ret
 at_542F:        jp      zb_frmqnt           ; FRMQNT
 at_67D0:        jp      zb_frestr           ; FRESTR
-at_6A0E:        jp      ms_namfil           ; the file name at HL
+at_6A0E:        jp      file_name           ; the file name at HL
 at_6AFA:        jp      ms_open0            ; file 0 opened
 at_6C1C:        jp      ms_clsall           ; the open files closed
 at_6CF3:        jp      lh_back             ; after the program of a BLOAD,R
-at_6EC9:        jp      ms_bload_ret        ; the word BLOAD's name parse returns to
+at_6EC9:        jp      stmt_error          ; BLOAD's name comes back: no disk ROM took it
 at_6EF4:        jp      ms_bload_end        ; after a disk ROM's BLOAD
 at_6F0B:        jp      zb_frmqnt           ; an address of BLOAD
-at_6F1D:        jp      msf_node            ; after H.POSD
+at_6F1D:        jp      fdv_name            ; after H.POSD
 at_72D4:        push    bc                  ; a byte from the tape in A
                 push    de
                 push    hl

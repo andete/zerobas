@@ -23,6 +23,9 @@ Opens the file on the disk and fills BASIC's file block for it.
 
 ## Behaviour
 
+BASIC calls it for every device. One that is no drive (`A` = `$FC` to `$FF`, or a cartridge's) goes back with a plain return, with `DE` and `HL` as they
+were, and BASIC opens it itself.
+
 Mode 1 serves OPEN FOR INPUT, LOAD and MERGE; mode 2 OPEN FOR OUTPUT and SAVE ,A; $80 a tokenised SAVE. Modes
 2 and $80 make the file, or truncate one that exists. The handler fills the [file block](../overview/file-channels.md#the-file-block). For an input file the first
 data byte is already read ahead into +3 ($FF for a tokenised file, its identifier byte), and +7 is $80 for a

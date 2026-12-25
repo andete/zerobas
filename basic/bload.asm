@@ -1,56 +1,25 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; bload.asm -- the resident (main page 1) half of the BLOAD statement.
-;
-; The argument parse lives in sub/loadsave.asm (ls_bload), and the cassette /
-; disk-name work in the sub-ROM BLOAD tenant (sub/bload.asm), built from
-; basic/bload-body.inc. Here: bload_sub (the wrapper that calls the tenant),
-; bload_cont (the continuation ls_bload returns: runs the tenant, crosses to
-; disk.rom for a disk file, and decides on BL_STAT), load_handoff (the `,R` call
-; into the loaded program, which must not run inside a CALSLT), build_83_name,
-; and load_error / err_io. parse_disk_fcb (pdfcb-body.inc) is included here as
-; the resident copy, because other statements call it.
+; bload.asm -- main's half of BLOAD from a tape: bload_cont, where the statement goes on once it is read (it runs the tape's loader,
+; sub/bload.asm, and raises its error), and load_handoff, the `,R` call into the loaded program, which must not run inside a CALSLT. A
+; disk's BLOAD is the disk ROM's, which takes it over while the name is read (basic/files.asm).
 ;
 ; Derived only from basic-spec/docs/spec-bload-r.md and spec-tokenise.md (this
 ; project's own black-box oracle observations) + the MSX2 Technical Handbook.
 ; No disassembly.
 ;
-; Entry: ls_bload (sub/loadsave.asm), HL -> the BLOAD token. spec-tokenise.md:
-; the arguments are kept verbatim as ASCII, i.e. `"CAS:",R` followed by 0x00.
-;
-; Device-string grammar:
-;   "CAS:"            -> tape path
-;   "A:name"/"B:name" -> disk path, explicit drive letter (case-insensitive)
-;   "name"            -> disk path, defaults to drive A
-; A disk filename needs no new token: the arguments stay verbatim ASCII in the
-; crunch stream, so the tokeniser is untouched.
-
-; The shared bodies (bload-body.inc, pdfcb-body.inc) call the interpreter's
-; helpers under bl_-prefixed names so each side can bind them: resident these are
-; zero-byte EQUs onto the real routines; in the tenant they bind to page-1-local
-; clones (sub/bload.asm).
-bl_load_error   equ     load_error
-
 ; bload_sub, the tenant wrapper bload_cont calls, sits at the end of basic/cload.asm.
 ; bload_cont -- ls_bload's continuation: the load and the decision on its status,
 ; run once the sub-ROM's frame is off the stack. Run from the tenant, a tape load
 ; went ~26 B deeper than the VG-8020's (SP $F072 against $F08C) into RAM a
-; no-CLEAR loader may fill. BL_STAT: 0 loaded -> load_handoff; 1 -> disk_error
-; (printed); n -> ERR n. A disk BLOAD never comes here: the disk ROM takes it over at H.PARD (ms_bsv).
+; no-CLEAR loader may fill. BL_STAT: 0 loaded, n: ERR n.
 bload_cont:
                 call    bload_sub           ; the sub-ROM BLOAD tenant 
                 ld      a,(BL_STAT)
                 or      a
                 jp      z,load_handoff      ; plain BLOAD returns; ,R calls EXECPTR
-                cp      1
-                jp      z,disk_error        ; a load error: printed (a continuation)
                 jp      raise_error         ; A = the tenant's ERR code
-
-; parse_disk_fcb stays resident: nine callers outside bload.asm use it (do_files,
-; do_kill, do_name, do_open, do_run, ex_merge, bsv_is_disk, sav_is_disk,
-; dl_is_disk). The tenant gets its own copy via bload-body.inc.
-                include "basic/pdfcb-body.inc"
 
 ; load_handoff -- shared ,R exec handoff.
 load_handoff:
@@ -84,31 +53,3 @@ lh_jphl:
                 ; z80flow: targets external reads=HL
                 jp      (hl)
 
-; --- build_83_name: resident marshalling shim -------------------------------
-; The body (build_83_name, basic/fcbname-body.inc) lives in the
-; sub-ROM page-1 tenant sub/fcbname.asm (SUBROM_IDX_FCBNAME); see
-; docs/spec-basic-interrupt-traps.md §10.4. Marshal the one register input
-; (HL = source ptr) and the two outputs (HL advanced -> closing quote, CF =
-; reject) through RAM: subrom_call clobbers every register and forces CF=0 on
-; return, so neither HL nor CF can ride back directly. BN_PTR carries the
-; pointer both ways; BN_STAT carries CF back.
-;   in:  HL -> first filename char.  out: HL -> closing '"', CF = reject.
-build_83_name:
-                ld      (BN_PTR),hl         ; source ptr -> tenant
-                call    sc_inl1             ; tenant call
-                db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_FCBNAME)
-                ld      hl,(BN_PTR)         ; tenant wrote back the advanced ptr
-                ld      a,(BN_STAT)
-                rra                         ; BN_STAT bit0 -> CF (1 = reject)
-                ret
-
-; --- error path: stop the tape, report, return to the prompt -
-; Reached when a cassette BIOS call fails (CF set), the file is not binary, or
-; the arguments do not parse. Under bare C-BIOS this fires immediately: its
-; TAPION/TAPIN are stubs that always set CF.
-load_error:
-                call    TAPIOF
-                ld      hl,err_io
-                jp      print_msg
-err_io:
-                db      "load error",0

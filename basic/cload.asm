@@ -1,19 +1,11 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; cload.asm -- resident (main page 1) support for the cassette and disk program
-; loaders, plus RUN.
+; cload.asm -- RUN, and the main ROM's side of CLOAD and CSAVE.
 ;
-; CLOAD and LOAD themselves and the tape reader live in the sub-ROM
-; (sub/loadsave.asm, sub/tapeprog.asm). This file keeps what they call back into:
-; do_run, the cassette ASCII reader (cas_ascii_load, cas_file0,
-; cas_get), the load commit (load_commit_prog, dpl_walk, disk_prog_load,
-; ascii_load, autoexec_run). cascap-body.inc is included for cas_capture_name.
-;
-; CLOAD and LOAD"CAS:" read a tokenised BASIC program off cassette into the
-; stored-program area and make it current, as if typed:
-;   CLOAD ["filename"]      -- device implicitly cassette; optional quoted tape name.
-;   LOAD "CAS:filename"     -- OPEN-style: "CAS:" explicit, then the optional name.
+; CLOAD, CSAVE and the tape's part of BSAVE and BLOAD are in sub/loadsave.asm and sub/tapeprog.asm. Here is what they call back
+; into: the name (cas_name), the search on the tape (cas_open_match), the end of a load (load_commit_prog); and the reader of
+; a text on tape (cas_get). LOAD, MERGE and RUN "name" are in basic/filestmt.asm.
 ;
 ; Cassette file format (MSX2 Technical Handbook, cassette file format): two tape
 ; blocks, one TAPION each, as for BSAVE. A header block (10x file-id $D3 + 6-char
@@ -30,7 +22,7 @@
 ; contract (sysvars.inc). See PROVENANCE.md. No disassembly.
 
 ; --- CLOAD / LOAD statements ---------------------------------------------------
-; ls_cload / ls_load (sub/loadsave.asm) and the tape reader (sub/tapeprog.asm) call
+; ls_cload (sub/loadsave.asm) and the tape reader (sub/tapeprog.asm) call
 ; back into the routines below through p1cb.
 
 ; --- do_run: RUN | RUN <lineno> | RUN <name expression> ---------------------
@@ -38,9 +30,7 @@
 ; Dispatch on the first non-space byte:
 ;   end / ':'      -> bare RUN
 ;   LINENO_TOKEN   -> RUN <lineno> ($0E + 16-bit value): dr_lineno
-;   anything else  -> RUN <name>: sub/loadsave.asm's ls_run loads as LOAD <name> does,
-;                     minus ,R, and runs at top level (it returns run_prog as the
-;                     continuation). It clears CASVFY.
+;   anything else  -> RUN <name>: ex_run_file (basic/filestmt.asm), LOAD <name>,R
 ; Bare RUN and RUN <lineno> load nothing and stay here.
 ;
 ; The name is a string expression (docs/spec-basic-fnrun.md). The stored bytes after
@@ -62,8 +52,7 @@ do_run:
                 jp      z,run_prog          ; `RUN : ...`      -> bare RUN
                 call    is_lref             ; RUN <lineno>
                 jr      z,dr_lineno         ; start at that line
-                ld      c,RUN_TOKEN         ; RUN <name>: sub-ROM tenant (ls_tenant)
-                jp      ex_ls               ; HL on the name
+                jp      ex_run_file         ; RUN <name> (basic/filestmt.asm)
 
 ; --- dr_lineno: RUN <lineno> -- restart, then begin at the named line --------
 ; in: HL -> the line reference (docs/spec-basic-runline.md).
@@ -77,7 +66,28 @@ dr_lineno:
                 call    jump_line
                 jp      go_line
 
-                include "basic/cascap-body.inc"     ; cas_capture_name, shared with the sub BLOAD tenant
+; cas_name -- CLOAD's and CSAVE's name, a string expression at HL, as typed: six characters in CAS_WANT. An empty one: Illegal function call.
+cas_name:
+                call    str_arg
+                or      a
+                jp      z,gb_illegal
+                ld      c,a
+                ld      de,CAS_WANT
+                ld      b,6
+cnm_char:
+                ld      a,c
+                or      a
+                ld      a,' '
+                jr      z,cnm_put
+                dec     c
+                ld      a,(hl)
+                inc     hl
+cnm_put:
+                ld      (de),a
+                inc     de
+                djnz    cnm_char
+                ld      hl,(FN_RESUME)
+                ret
 
 ; --- cas_open_match: resident marshalling shim ------------------------------
 ; docs/spec-eviction-g5-space.md. The name-match loop + cas_skip_data
@@ -85,7 +95,7 @@ dr_lineno:
 ; inputs: the body touches only RAM (CAS_WANT*/CAS_HDRNAME/CAS_HDRID) and BIOS
 ; (TAPION/TAPIN). This stub calls the tenant and converts CM_STATUS to CF.
 ;   out: CF clear = matched, CAS_HDRID set; CF set = not found or tape error.
-; Callers are sub-ROM tenants (sub/tapeprog.asm via p1cb, sub/filestmt.asm via p0cb).
+; Callers: sub/tapeprog.asm, and OPEN (basic/fileopen.inc).
 cas_open_match:
                 call    sc_inl1             ; tenant call
                 db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_CASMATCH)
@@ -93,20 +103,6 @@ cas_open_match:
                 or      a
                 ret     z                   ; matched -> CF clear
                 scf
-                ret
-
-; --- cas_file0: file 0 as a file on tape, for LOAD, MERGE and SAVE. PTRFIL = its block; nothing read or written yet.
-cas_file0:
-                xor     a
-                call    ms_blkptr           ; HL = the block
-                ld      de,FL_DEV
-                add     hl,de
-                ld      (hl),$FF            ; CAS:
-                inc     hl
-                inc     hl                  ; +6, the position
-                xor     a
-                ld      (hl),a
-                ld      (CASPRV),a          ; no byte held
                 ret
 
 ; --- load_commit_prog: commit a freshly loaded program -----------------------
@@ -133,26 +129,6 @@ load_commit_prog:
 err_prog_mem    equ     err_mem             ; shares sl_oom's "Out of memory"
                                             ; (program.asm): identical bytes.
 
-; --- cas_ascii_load: LOAD of an ASCII (SAVE"CAS:",A) cassette program --------
-; Reached through p1cb from the tape reader's header dispatch when the id byte is $EA
-; instead of $D3. Mirrors disk ascii_load: new_prog, then the shared MERGE reader
-; (ascii_read_lines, files.asm) tokenises and stores line by line; only the byte source
-; differs. ,R/RUN is the caller's.
-; Entry: cas_open_match has consumed the 16-byte header and matched the name.
-;
-; A file on tape comes in blocks of 256 bytes, each with a leader of its own, so a block is read whole into the file's
-; buffer (cas_get) and the motor stops after it: the tape waits while a line is tokenised. ascii_read_lines stops at the
-; Ctrl-Z, which every writer puts in the last block, so no block is asked for that is not there.
-cas_ascii_load:
-                ; The program goes at `Found:`, before the data blocks are read. On the VG-8020 a
-                ; Ctrl-STOP after it is an untrapped `Device I/O error`; before it (the search), a
-                ; trapped `19 in 20`.
-                call    new_prog            ; LOAD replaces the current program
-                call    curlin_direct       ; ... so an error from here on is a direct-mode one
-                call    cas_ascii_drive     ; read+tokenise+store via the tape source
-                jp      c,dpl_direct        ; non-numbered line -> 57
-                ret                         ; caller handles ,R / returns to the REPL; CF is clear here
-
 ; newstt_go -- NEWSTT ($4601) for code outside BASIC (basic/vars.asm). That code may have loaded a program first
 ; (a disk ROM's H.BINL sets VARTAB and has the lines relinked at $4253); newstt_line (basic/field.asm) follows
 ; CURLIN. Then the statement runs.
@@ -174,17 +150,6 @@ nsg_dir:                                    ; a direct line (newstt_line): run, 
 ; Technical Handbook ch.2). Body: zb_frestr (basic/files.asm).
                 ds      $67D0 - $, $00
 frestr_ent:     jp      zb_frestr           ; $67D0
-
-; --- cas_ascii_drive: the ASCII program on tape, its header read, into the program (LOAD, MERGE). A read that fails is
-; Device I/O error (cas_get).
-;   out: CF from ascii_read_lines (set = a non-blank, non-numbered line).
-cas_ascii_drive:
-                call    cas_file0
-                call    ascii_read_lines    ; (the motor stops after every block)
-                push    af
-                call    out_scr             ; no file is in use any more
-                pop     af
-                ret
 
 ; cas_get -- the next byte of the tape's file whose block is at HL: A, CF clear; CF set = the end, a Ctrl-Z, which
 ; stays the next byte. As MS-BASIC keeps it: +6 = the position in the 256-byte buffer behind the header, 0 = the next
@@ -230,37 +195,6 @@ cas_hold:
 
                 include "basic/cal-refill-body.inc"  ; cal_refill
 
-; --- disk_prog_load: LOAD / RUN of a program from disk ------------------------
-; DISK_FCB holds the drive and the 8.3 name (parse_disk_fcb). File 0 is opened with H.NULO as MS-BASIC opens
-; it (ms_load_open); a tokenised file goes to the disk ROM's H.BINL, which loads it and never returns here
-; (docs/archive/disk/disk-basic-hooks.md, "Hooks that never return"); an ASCII one is read here, line by line.
-; CF-out contract for the ASCII path (docs/spec-basic-runtail.md §3.2): CF clear = loaded, CF set = failed
-; and reported; the callers that run the program refuse on CF.
-disk_prog_load:
-                call    ms_load_open        ; NULO; its errors (53, 56, ...) raise there
-                jr      z,ascii_load        ; not tokenised
-                ; A tokenised program: H.BINL loads it in place and ends the statement through a direct-mode
-                ; `:RUN` (FILNAM+0 = $FF) or `:CLEAR` (0), which newstt (basic/vars.asm) adopts. Unclaimed:
-                ; Bad file name, as the reference.
-                ld      a,(RUNFLAG)
-                neg                         ; 1 -> $FF
-                ld      (FILNAM),a
-                ld      a,56
-                or      a                   ; the word under H.BINL's return is an AF, as MS-BASIC pushes it: a real
-                push    af                  ; disk ROM loads with Z clear and answers 61 (MERGE) with Z set
-                call    H_BINL              ; PTRFIL = file 0's block (ms_load_open)
-                pop     af
-                jp      raise_error
-
-; dpl_direct -- an ASCII program with a line that has no line number. Both references
-; print `Direct statement in file` (57) with no line, for LOAD and MERGE from tape and
-; disk, and for a BSAVE binary LOADed as a program. (A MERGE's `ON ERROR GOTO` gets it, ERL 65535.) The verb has
-; already left the run when its reader fails, so a plain raise is direct-mode and
-; untrapped.
-; Evidence: evidence/casdirect_diag.out, evidence/casdirect_knives_run1.out.
-dpl_direct:
-                ld      a,57                ; Direct statement in file
-                jp      raise_error
 ; dpl_dio -- a tape BIOS failure (TAPION / TAPIN / the header search returning CF: I/O
 ; error or Ctrl-STOP) raises 19, `Device I/O error`, as the VG-8020. Under ON ERROR a
 ; LOAD / CLOAD / RUN "CAS:" broken mid-search reads `19 in 20`. Motor off first. Content
@@ -279,19 +213,6 @@ dpl_oom:
                 call    print_msg
                 scf                         ; CF set: a failed load, so RUN"file" does not run the empty program
                 ret
-
-; --- ascii_load -- LOAD of an ASCII (SAVE",A") program ------------------------
-; Reached from disk_prog_load for a file NULO did not find tokenised. LOAD replaces the
-; current program (MERGE does not): new_prog, then tokenise + store each line through the
-; shared MERGE reader (dsk_ascii_drive, files.asm). A file with a non-numbered line (e.g. a BSAVE
-; binary) trips the reader's guard -> dpl_direct. The caller honours ,R (RUNFLAG) or the
-; implicit RUN"name". Clean-room: public ASCII format, no reference ROM read. See
-; basic/docs/spec-ascii-saveload.md §4.
-ascii_load:
-                call    new_prog            ; LOAD replaces the current program
-                call    dsk_ascii_drive     ; tokenise + store; CF set = bad line
-                jr      c,dpl_direct        ; non-numbered line / not ASCII -> 57, as on the CF-3300
-                ret                         ; caller handles ,R / returns to the REPL; CF is clear here
 
 ; --- autoexec_run: cold-start AUTOEXEC.BAS auto-run ---
 ; Called once from interp.asm's boot_run, before `jp repl`. A disk ROM's hand-over at the cold H.RUNC has written

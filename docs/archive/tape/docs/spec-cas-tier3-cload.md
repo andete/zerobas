@@ -64,10 +64,10 @@ compares the 6-byte field). If the named file is never found before the tape run
 is a load failure (the tape stalls on silence → our existing `load_error`, see §A.4).
 
 ### Current behaviour (the gap)
-`do_tape_prog` ([basic/cascap-body.inc `ccn_lp`](../../../../basic/cascap-body.inc)) reads header byte 0, then **skips
+`do_tape_prog` ([basic/cascap-body.inc `ccn_lp`](https://github.com/andete/zerobas/blob/d32f864fa/basic/cascap-body.inc)) reads header byte 0, then **skips
 the remaining 15 header bytes** (`ctp_skip_hdr`) — the 6-char name (header bytes 10–15) is
 discarded. The callers likewise discard the name: `do_cload`'s `skip_quoted`
-([basic/cascap-body.inc `cas_capture_name`](../../../../basic/cascap-body.inc)) and `do_load`'s `do_load_fn`
+([basic/cascap-body.inc `cas_capture_name`](https://github.com/andete/zerobas/blob/d32f864fa/basic/cascap-body.inc)) and `do_load`'s `do_load_fn`
 ([basic/cload.asm@4c2831f:112](../../../../basic/cload.asm)) both advance HL past the quoted string without
 capturing it. So every caller loads whatever file comes next.
 

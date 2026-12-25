@@ -48,6 +48,11 @@
       ✅ **STEP 3, SPRITES, `VDP(n)`, `BASE(n)` 2026-12-25**: through the BIOS's calls in the references' order (evidence/spritecalls_probe.py and .out); the self-made part in the
         sub-ROM's page 0 is gone, with 13 cells of our own, about 620 bytes. 420 cases as the VG-8020 and the NMS 8250 answer (`spritereg-acceptance`). Fixed on the way: `SCREEN ,size` clears
         the sprites, on MSX1 and MSX2; a wrong `VDP` or `BASE` number is refused before the value is read; the colour tables' step is &H40; the start-up logo no longer leaves its own
-        position in `GRPACX`. All faster than the references, about 0.7 of their time. The drawing part is done and under its target. ➡️ Next: files, tape and cartridge devices; how the references do it is measured (evidence/fileflow_probe.py and .out) and the plan is in docs/basic-placement.md.
+        position in `GRPACX`. All faster than the references, about 0.7 of their time. The drawing part is done and under its target.
+      ✅ **STEP 3, FILES, TAPE AND DEVICES 2026-12-25**: one routine reads a file's name, one opens a file of any kind, and `LOAD`, `MERGE` and `RUN "name"` take their lines
+        through the prompt, as the references do (evidence/fileflow_probe.py and .out). About 1,850 bytes less in all, seven source files gone. 93 names as three references read them
+        (`filename-acceptance`), a `SAVE` that fails (`saveerr-acceptance`). Fixed on the way: a search for a line ends at a higher number (`basicrows-acceptance`); the disk ROM takes the drive
+        from H.NULO and raises a failed read itself, so BASIC no longer looks at a disk cell of our own. Left: 4,037 bytes against a target of 2,500; H.GEND and a table of functions
+        per device. ➡️ Next: the overflow ROM gets its name, then running a program.
       ➡️ Step 2 is done on the MSX2 machine but for `KEY(n)`'s traps, which work as on MSX1. MSX2+ and turbo R follow the MSX2 machine: on the MSX2+ slot 3 is
         full, and the turbo R's BIOS is about 700 bytes longer before BASIC and keeps `slot0_page1` in page 1.

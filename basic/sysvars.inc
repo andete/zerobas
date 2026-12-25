@@ -684,13 +684,12 @@ INP_CURSOR      equ     $F956    ; console INPUT LINEBUF read pointer (2 B)
 ; --- The line buffers (D-LINEMAX, docs/spec-basic-linemax.md) ---------------
 ; LINEBUF is the reference's own BUF ($F55E, 258 B), where a typed line is read: up to 254 characters plus the 0 end
 ; at $F65C. A longer line has its tail dropped and is stored, with no error (as the VG-8020). A
-; line of a text file may have 255 (basic/files.asm ascii_read_lines). The readers compare
+; line of a text file may have 255 (file_line, basic/filestmt.asm). The readers compare
 ; only the low byte of the cap, for equality, and console INPUT's cursor is a 16-bit pointer, so no page alignment
 ; is needed. (docs/linemax-vg8020-characterization.md §1)
 ; WSTX is BUF's last two bytes ($F65E-$F65F): a cell held across ONE statement's own evaluation lives here (MID$'s /
 ; LSET's target, COLOR's pair, LOCATE's, LET's LHS type, OPEN's device type). No expression reaches them: STRSCR
-; staging ends at $F65D and the render window (DB_WINSZ 94) ends there too; fname_expr's `"` terminator can land
-; on $F65E, but only inside a file statement. Statements never run inside one another, so they share the slot.
+; staging ends at $F65D and the render window (DB_WINSZ 94) ends there too. Statements never run inside one another, so they share the slot.
 ; NOT-A-CELL: the slot's base; its tenants are the aliases.
 ; Evidence: evidence/refwork_probe.out.
 LINEMAX         equ     255     ; 254 chars + the 0 terminator (the reference's ceiling)
@@ -797,7 +796,6 @@ TRAPPEND        equ     $FBD8   ; 1 B = ONGSBF, the published "a trap is pending
 ; The BLOAD verb body is a sub-ROM page-1 tenant (sub/bload.asm). subrom_call clobbers every register and forces
 ; CF=0 on return, so the one input and the one output ride through RAM, in their own cells (not aliases of
 ; DISKOP_STATUS): the tenant holds its status across the whole load. The tenant loads from tape only: a disk file's BLOAD is the disk ROM's (H.PARD).
-BL_PTR          equ     $F6A7   ; 2 B: main -> tenant, the token cursor after BLOAD (the reference's TEMP)
 BL_STAT         equ     $F69D   ; 1 B: tenant -> main (the reference's TEMP3). 0 = loaded, 1 = `load
                                 ; error` printed, and any other value is the MSX ERR code the resident stub raises (19 from the tape).
                                 ; Carrying the code rather than a fourth index makes a new BLOAD error cheap. 1 is taken, so BLOAD can
@@ -806,14 +804,14 @@ BL_STAT         equ     $F69D   ; 1 B: tenant -> main (the reference's TEMP3). 0
 ; BLOAD's mirror: the sub-ROM page-1 tenant (sub/save.asm) runs the two tape write engines (BSAVE to tape,
 ; SAVE"CAS:" / CSAVE); the disk engines are the disk ROM's, reached through H.NULO / H.BINS and H.PARD.
 ; The parse stays resident (it calls `eval`, which is main page 1 and switched out while a page-1 tenant runs), so
-; the tenant needs no cursor: every argument is already in its RAM home (DISK_FCB_NAME / TSV_NAME / CURPTR / DSV_END
+; the tenant needs no cursor: every argument is already in its RAM home (DISK_FCB_NAME / CAS_WANT / CURPTR / DSV_END
 ; / TSV_END / EXECPTR / VRAM_FLAG). Only the op selector and the status ride, in their own cells (not
 ; DISKOP_STATUS), because the status is held across the whole write.
 ; BLOAD's `,offset`: parsed by main before the tenant runs, added by the tenant to the header's start / end / exec.
 ; An alias of SWAP's operand scratch, which only ex_swap touches, never live across a BLOAD.
 BL_OFS          equ     $F69F   ; 2 B: main -> tenant, BLOAD's offset (0 = none) -- the reference's TEMP8
 SV_OP           equ     $F7A7   ; 1 B: main -> tenant, SV_OP_* engine selector
-SV_STAT         equ     $F7A8   ; 1 B: tenant -> main, 0 = written, 1 = load_error
+SV_STAT         equ     $F7A8   ; 1 B: tenant -> main, 0 = written, 19 = the write broken
 ; Selector values 0 and 2 are unused: disk.rom writes both disk files.
 SV_OP_BSV_CAS   equ     1       ; BSAVE to tape   (bsv_cas_open .. bsv_cas_fin)
 SV_OP_SAV_CAS   equ     3       ; SAVE"CAS:" / CSAVE, tokenised (tape_save_basic ..)
@@ -824,10 +822,7 @@ SV_OP_SAV_CAS   equ     3       ; SAVE"CAS:" / CSAVE, tokenised (tape_save_basic
 ; its value: 175 under TRON (in every context), 0 under TROFF.
 TRACEFLAG       equ     $F7C4   ; = TRCFLG: TRON state, 175 = TRON / 0 = TROFF (1 B)
 ; --- $E227..$E228 (2 B): FN_RESUME. The cell `LOC_RET` freed -----------------
-; A filename argument is a string expression, so the statement cursor does not sit inside the name: fname_expr
-; (basic/files.asm) stages the evaluated name in STRSCR and parks the cursor that follows the expression here, for
-; OPEN / KILL / NAME to resume from. One writer, read once per filename operand. It is not a saved return address:
-; nothing `ret`s through it and no stack depth depends on it.
+; The text behind a string argument (str_arg, basic/filename.asm), for the statement to go on from.
 FN_RESUME       equ     $F6BC   ; cursor past a filename expr (2 B) -- the reference's TEMP2
 ; LOCATE parses all three arguments and applies them only when all three are valid. Both cells are seeded from the
 ; live cursor, so an omitted axis is re-applied unchanged and needs no present-flag of its own.
@@ -842,7 +837,7 @@ SW_TYPE         equ     $F7BE   ; 1 B: its type (1 = string, 2/4/8 numeric)
 SW_ADDR1        equ     $F7BF   ; 2 B: operand 1, held across operand 2's parse
 SW_TYPE1        equ     $F7C1   ; 1 B: operand 1's type
 SVT_SP          equ     $F7C2 ; 2 B: the sub-ROM SAVE tenant's SP at dispatch, so its
-                                ; sv_load_error aborts. At SWPTMP+6, outside CURPTR..EXECPTR, which BSAVE uses while the SAVE
+                                ; sv_tape_err aborts. At SWPTMP+6, outside CURPTR..EXECPTR, which BSAVE uses while the SAVE
                                 ; tenant runs. Borrowed: SWAP is a statement and never runs inside a BSAVE/SAVE/CSAVE.
 ; --- D-EVLNO: the line-number scanner's tenant result pair --------------------
 ; parse_lineno (basic/program.asm) is a sub-ROM page-1 tenant. Its two results cannot ride back in registers (CALSLT
@@ -868,8 +863,6 @@ STRPTR          equ     $FD0E   ; pointer to the [len][bytes] descriptor (2 byte
                                 ; at the current string result's descriptor from DAC+2, inside the numeric accumulator, not in the VG-8020's PAINT
                                 ; scratch ($F94A-$F955); zerobas's FAC is DAC with a different STRPTR lifetime, so that is not adopted.
 ; Where PRINT goes is PRTFLG (the printer) and PTRFIL (the block of the file in use), MS-BASIC's own cells: `pchar`.
-OO_DEVTYPE      equ     WSTX + 1   ; OPEN device-channel type being parsed (transient, 1 B)
-                                ; WSTX+1, past fname_expr's terminator at $F65E
 ; --- string HEAP RAM (arrays slice-4a, spec-basic-arrays- -----
 ; The string heap occupies [FRETOP,C) and grows down from the ceiling C. FRETOP is its own literal cell and the
 ; published FRETOP: an allocation pointer, which falls by the string's length on both references and zerobas (their
@@ -890,9 +883,7 @@ RVDESC          equ     $F698               ; [len:1][ptr:2] scratch descriptor 
 STRSCR          equ     LINEBUF             ; = BUF ($F55E): [len][bytes:STRMAX] staging (256 B)
 ; BUFTX, BUF $F567-$F59F (57 B): cells a statement holds across its own evaluation (FOR / NEXT's working frame, PRINT
 ; USING's format copy and field state, DRAW's command copy and X-frame stack). No expression writes BUF past
-; STRSCR+8 (MKI$/MKS$/MKD$ write STRSCR+0..8, DSKI$ STRSCR+0; the render window and WSTX are above), with one
-; exception: fname_expr stages a file name's whole string at STRSCR+1, up to 255 B, for every file statement, so a
-; cell a file statement holds while its staged name is still read must not live here. BUFTX (defined above the
+; STRSCR+8 (MKI$/MKS$/MKD$ write STRSCR+0..8, DSKI$ STRSCR+0; the render window and WSTX are above). BUFTX (defined above the
 ; graphics cells, which live in it) is not a heap root: fixed RAM outside [FRETOP,C), like a literal.
 ; Temp-descriptor stack: [len:1][ptr:2] entries. The cursor is the published TEMPPT and the pool grows up, as the
 ; reference's: TEMPPT points at the next free slot (TEMPPOOL when empty); a push takes the slot at TEMPPT and
@@ -1200,13 +1191,13 @@ SPC_TOKEN       equ     $DF     ; SPC(n) — PRINT item, RELATIVE n spaces
 ; CURLIN, SAVTXT, ERRLIN, ERRTXT, OLDLIN and OLDTXT are the published cells and hold what MS-BASIC keeps there:
 ; a line is its number ($FFFF = a typed line), a place in the text is the separator before the statement (a `:`,
 ; or the end byte of the line before). OLDTXT = 0 is "Can't CONTINUE". Evidence: evidence/runcells_probe.out.
-; Disk filename scratch, built by parse_disk_fcb. The FAT12 engine (basic/fat.asm)
+; Disk filename scratch. The FAT12 engine (basic/fat.asm)
 ; takes the 11-byte 8.3 NAME field directly (8 name + 3 ext, space-padded, upper
-; case); the +0 drive code is filled by the parser but ignored (single drive A).
+; case); the drive is in front of it.
 ; Evidence: basic/PROVENANCE.md §disk-BLOAD scratch FCB.
 DISK_FCB        equ     $EF9B   ; DISK-ONLY: scratch name block (12 bytes)
-DISK_FCB_DRV    equ     DISK_FCB        ; +0: drive code (0=default,1=A,2=B), or a cartridge's device; read only by the FCB header stamp
-EXT_DRV         equ     9               ; DISK_FCB_DRV from here on: a cartridge's device (basic/extdev.asm)
+DISK_FCB_DRV    equ     DISK_FCB        ; +0: the drive (0 = default, 1 = A, 2 = B)
+EXT_DRV         equ     9               ; a device's number from here on is no drive (basic/extdev.asm)
 DISK_FCB_NAME   equ     DISK_FCB + 1    ; DISK-ONLY: +1..+11: 8.3 name field (11 bytes)
 ; The disk ROM's slot id, which its INIT records, so the disk verbs can CALSLT the disk ROM's standard DSKIO ($4010)
 ; across slots (basic/fat.asm dskio_calslt). Unambiguous because the machine has
@@ -1235,17 +1226,6 @@ CAS_WANT        equ     $F866   ; requested 6-char tape name, space-padded (6) -
                 db      FILNAM_MUST_BE_CAS_WANT
     ENDIF
 SCAN_K          equ     CAS_WANT+1 ; SCANR's last SCREEN 2 run (2), FILNAM+1 $F867 as the VG-8020 keeps it
-TSV_NAME        equ     CAS_WANT ; tape save: 6-char filename buffer (space-padded), FILNAM $F866..$F86B
-                                ; Not in BUFTX: fname_expr stages the whole name string at
-                                ; STRSCR+1 ($F55F..) and BUFTX = STRSCR+9, so for
-                                ; SAVE"CAS:" / BSAVE"CAS:" with a name of 4+ characters
-                                ; tape_parse_name's first store would overwrite the staged
-                                ; closing quote and the copy would read its own output.
-                                ; FILNAM is where the reference keeps a file's name; a tape
-                                ; SAVE never uses the read side's request (CAS_WANT, the
-                                ; same 6 B), so OPEN FOR OUTPUT's CAS_WANT -> TSV_NAME copy
-                                ; is a copy onto itself.
-                                ; (declared (1 B) in the old map; tape_parse_name writes all 6)
 ; scan_stmt_end (SUBROM_IDX_SCANSTMT, sub/errtrap.asm) result, for RESUME NEXT
 ; (docs/spec-basic-error-handling-s2b-packet.md §5.5). Aliased over the tape
 ; CSAVE/BSAVE write scratch (RESUME NEXT and a tape CSAVE/BSAVE never run at the same instant). No input cell: the tenant reads ERRTXT
@@ -1272,7 +1252,7 @@ BSAVE_DISK_ID   equ     $FE     ; on-disk BSAVE binary-file marker
 ; non-",A") form is a single leading $FF followed by the in-memory program image
 ; (the line-link chain do_tape_prog reads: [link:2 LE][lineno:2 LE][tokens...][00]
 ; per line, ending in a $0000 link word). Distinct from BSAVE's $FE. LOAD"filename"
-; verifies it (mismatch -> load_error). (basic/PROVENANCE.md §disk LOAD)
+; looks at it. (basic/PROVENANCE.md §disk LOAD)
 BASIC_DISK_ID   equ     $FF     ; on-disk tokenised-BASIC program marker
 
 ; --- Phase 1.5: loader-side FAT12 engine over the STANDARD DSKIO ($4010) ----
@@ -1353,8 +1333,6 @@ DSK_STAMP       equ     $F31B   ; DISK-ONLY: JIFFY at the last sector command (f
 ; FAT12 working scratch (transient within a single call).
 ; Read and write byte-stream state (fat_io_*): nothing in main or sub uses the read
 ; side; BLOAD's disk load and INPUT channels are disk.rom's own.
-; DISKOP_ERR is not disk-only: OPEN clears it for every channel, including the
-; device channels' (OPEN"CRT:" / "GRP:" / "CAS:"), and so do BLOAD and SAVE on tape.
 
 ; --- Line-editor tenant ABI (SUBROM_IDX_LINEEDIT, docs/spec-eviction-g4-
 ; space.md §4, carve #2): shares the DISKOP_STATUS cell with the
@@ -1404,6 +1382,7 @@ LE_OP_RENUM_NEXT        equ 6   ; lineedit: resume the reference pass at RN_PTR
 ; AUTO parses its argument here and runs its modal loop in main (the mirror of
 ; LIST's split): the loop drives read_line/dispatch_line/CHPUT, all main page 1.
 LE_OP_AUTO              equ 7   ; lineedit: AUTO [<start>][,<inc>] -- PARSE ONLY
+LE_OP_LINES             equ 8   ; lineedit: every line address in the program back to its number
 ; DELETE's two range ends and its statement cursor ride the same three cells
 ; store_line marshals: a second use of the same cells.
 ; They do not overlap: every reader of SL_NUM / SL_SIZE / SL_TOK is on the
@@ -1470,17 +1449,6 @@ CM_STATUS       equ     DISKOP_STATUS   ; tenant -> main: 0 = matched (-> CF
                                         ; clear) / 1 = not found or tape error
                                         ; (-> CF set); converted back to CF by
                                         ; the resident cas_open_match shim.
-
-; --- 8.3-FCB-name builder tenant ABI (SUBROM_IDX_FCBNAME, docs/spec-basic-
-; interrupt-traps.md §10.4): the build_83_name tenant (sub/fcbname.asm).
-; build_83_name takes HL in and returns HL (advanced) + CF; subrom_call clobbers
-; every register and forces CF=0 on return, so both outputs ride through RAM.
-; BN_PTR carries the source pointer to the tenant AND the advanced pointer back;
-; BN_STAT carries the reject flag back (0 = ok / 1 = reject, `rra`'d to CF by the
-; resident shim). BN_STAT is the shared DISKOP_STATUS cell.
-BN_PTR          equ     $FB36           ; SAVSP, idle: main <-> tenant: filename ptr (in) /
-                                        ; advanced ptr = closing '"' (out) (2)
-BN_STAT         equ     DISKOP_STATUS   ; tenant -> main: 0 ok / 1 reject (-> CF) (1)
 
 ; PLAY (sub/mcl.asm) works in the published cells only: the voice blocks at VCBA and the cells in front of them.
 ; H.TIMI ($FD9F) timer-interrupt hook: BASIC never writes it (hooks are for extensions);
@@ -1633,7 +1601,6 @@ FILES_HIT       equ     $F09D   ; DISK-ONLY: FILES: 0 none matched / 1 some / 2 
 ; (CLOAD"ABC" does not match a tape file "abc"). The names live in the published
 ; FILNAM / FILNM2 ($F866 / $F871, 11 B each), as on the VG-8020.
 ; Evidence: evidence/refwork_bload_probe.out.
-CAS_WANT_ON     equ     $F86C   ; FILNAM+6; bit 0: 1 = match CAS_WANT, 0 = next file (bare form); bit 7: CLOAD = want $D3; bit 6: BLOAD = $D0; neither = $EA (1)
 CAS_HDRNAME     equ     $F871   ; 6-char name read from the current tape header (6) -- FILNM2+0
 CAS_HDRID       equ     $F877   ; file-type id byte read from the current header (1) -- FILNM2+6
 ; --- Tier-3 CLOAD? verify (Item B): compare a tokenised tape program against the
@@ -1733,8 +1700,8 @@ RL_LAST         equ     $F7AE   ; the logical line's last row at Enter (1)
 RL_KEY          equ     $F7AF   ; main -> tenant: the key CHGET returned (main waits in CHGET, as before) (1)
 ; The MSX ERR code of the LAST DSKIO failure, mapped by dskio_calslt (2 not ready -> 70,
 ; 0 write protected -> 68, else 69), cleared by every successful DSKIO and at every disk
-; tenant's entry; disk_error raises it. (docs/spec-basic-diskerr.md)
-DISKOP_ERR      equ     $FC9A   ; tenant -> main: ERR code of the last DSKIO failure, 0 = none (1)
+; statement; the disk ROM raises it. (docs/spec-basic-diskerr.md)
+DISKOP_ERR      equ     $FC9A   ; DISK-ONLY: ERR code of the last DSKIO failure, 0 = none (1)
 ; A nested FN call saves the running one's block on the stack (basic/deffn.asm):
 ;     [the next saved block:2][size:2][the block from FN_BASE: size]
 ; FNSP heads the chain. The string collector follows it, and an error clears it, so it must
@@ -2079,9 +2046,6 @@ SUBROM_IDX_FORMAT    equ 10     ; format_tenant (sub/format.asm): CALL FORMAT's 
 SUBROM_IDX_SCANSTMT  equ 11     ; scan_stmt_end tenant (sub/errtrap.asm): RESUME NEXT's statement advance; a
                                 ; pure leaf that walks tokenised program RAM text and calls nothing in main.
                                 ; Main-ROM stub: basic/interp.asm `ex_resume`'s res_next arm.
-SUBROM_IDX_FILESTMT  equ 19     ; file_tenant (sub/filestmt.asm): OPEN / CLOSE / MERGE / MAXFILES, C = the
-                                ; token, HL = the cursor; DE / HL out = the main continuation (main's ex_file).
-                                ; page 0, calling main back through the sub ROM's own p0cb.
 SUBROM_IDX_PUEMIT    equ 16     ; pu_emit_tenant (sub/printusing.asm): PRINT USING's numeric PAD + EMIT,
                                 ; built into DETOKBUF for the resident stub to drain (it cannot call pchar
                                 ; itself, hence the buffer, as pu_to_field does). page-0 index space.
@@ -2105,18 +2069,13 @@ SUBROM_IDX_CASMATCH  equ 16     ; casmatch_tenant (sub/casmatch.asm): the casset
                                 ; subrom_call). Only basic/cload.asm `cas_open_match` computes IX =
                                 ; SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_CASMATCH.
 SUBROM_IDX_TITLE     equ 17     ; title_tenant (sub/title.asm): the startup header (show_title + banner_text,
-                                ; basic/title.asm). page 1, because its only edges are INITXT/CHPUT, which are
+                                ; basic/title.asm). page 1, because its only edge is CHPUT, which is
                                 ; page-0 BIOS and so invisible to a page-0 tenant. No arguments, no result, no
                                 ; RAM state. Only basic/title.asm `show_title` computes IX =
                                 ; SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_TITLE.
-SUBROM_IDX_FCBNAME   equ 18     ; fcbname_tenant (sub/fcbname.asm): the disk 8.3-FCB-name builder
-                                ; build_83_name. page 1 (the page-0 table is full to the $0038 vector); a pure RAM
-                                ; leaf with an inlined upcase clone. Marshals HL/CF via BN_PTR/BN_STAT. Only
-                                ; basic/bload.asm `build_83_name` computes IX =
-                                ; SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_FCBNAME.
 SUBROM_IDX_BLOAD     equ 20     ; bload_tenant (sub/bload.asm): the BLOAD verb body -- device dispatch and the
                                 ; cassette load loop. page 1. A disk file's BLOAD is the disk ROM's (H.PARD).
-                                ; Input BL_PTR, output BL_STAT; IX =
+                                ; Output BL_STAT; IX =
                                 ; SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_BLOAD. The ,R handoff stays resident
                                 ; (basic/bload.asm load_handoff).
 SUBROM_IDX_SAVE      equ 21     ; save_tenant (sub/save.asm): the two tape write engines only

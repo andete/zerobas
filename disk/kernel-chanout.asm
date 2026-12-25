@@ -349,8 +349,11 @@ dta_chunk:
 
 ; ms_nulo -- H.NULO, an open. Contract: disk/docs/hooks/H.NULO.md. Mode 4 keeps the file, or makes it when
 ; missing, with H.NOFO's LEN= as its record length; the record (+9) is not touched, as the CF-3300 leaves it.
-; A mode other than 1, 2, 4, 8 and $80 is a plain return: BASIC's own code takes it.
+; A device that is no drive (the tape, the printer, a screen, a cartridge's), and a mode other than 1, 2, 4, 8 and $80,
+; is a plain return: BASIC's own code takes it.
 ms_nulo:
+                cp      9
+                ret     nc
                 ld      b,a
                 ld      a,e
                 dec     a
@@ -376,7 +379,10 @@ msn_open:
                 push    bc
                 push    de
                 ld      hl,FILNAM
-                ld      de,DISK_FCB_NAME
+                ld      de,DISK_FCB_NAME - 1
+                ld      a,b
+                ld      (de),a              ; the drive, for fat_mount
+                inc     de
                 call    ldir_11
                 call    msn_nowild          ; a wildcard or a malformed name is Bad file name, in every mode
                 ; A file open under another number is 54 in every mode, two INPUTs too (the VG-8020 + NMS 1200).
@@ -463,10 +469,8 @@ msn_in:
                 call    msn_fopen
                 jr      nz,msn_nf
                 call    din_open_fcb        ; +3 := the first byte (FOPEN filled the size and the chain)
-                ld      a,(DISKOP_ERR)      ; a failed read-ahead is the OPEN's error, as the CF-3300's
-                or      a                   ; (an empty file or a Ctrl-Z first also sets CF: no error)
-                jr      nz,msn_io
-                call    din_held
+                call    rd_chk              ; a failed read-ahead is the OPEN's error, as the CF-3300's
+                call    din_held            ; (an empty file or a Ctrl-Z first is none)
                 ld      b,(hl)
                 ld      a,b
                 inc     hl
@@ -519,6 +523,7 @@ ms_inds:
                 ld      (hl),0              ; consumed (din_take's work, without a second lookup)
                 jr      msi_out
 msi_z:
+                call    err_pend            ; no byte because the read failed: its own error, not the end
                 ld      a,$1A
                 scf
 msi_out:
@@ -586,6 +591,7 @@ msc_ent:
                 ; FCLOSE answers $FF also when the entry no longer carries the file's name (it was killed or
                 ; renamed while open): the CF-3300's CLOSE says nothing then. A disk error has left its code.
                 ; Evidence: probes/disk/disk_probe_namecase.py (kill_open, name_open).
+err_pend:                                   ; raise the disk's pending error, or come back with A = 0
                 ld      a,(DISKOP_ERR)
                 or      a
                 ret     z

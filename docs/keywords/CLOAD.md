@@ -134,15 +134,10 @@ None known.
 
 ## Where it lives
 
-- `ls_cload` in [sub/loadsave.asm](../../sub/loadsave.asm), in the
-  sub-ROM's page 1 since 2026-11-03 (the second sub-ROM's page 0 from 2026-10-21; main's `ex_cload` hands it over), takes
-  the name (or none) and the `?`, marks the search as "tokenised only", and
-  calls `do_tape_prog` in [sub/tapeprog.asm](../../sub/tapeprog.asm), the
-  tape loader `LOAD "CAS:"` and `RUN "CAS:"` share -- in the sub-ROM's page 1
-  too since 2026-11-03 (the second sub-ROM's from 2026-10-24), reading the tape through main's `TAPIN` byte by byte;
-  `cas_open_match` (main) runs the search.
+- `ls_cload` in [sub/loadsave.asm](../../sub/loadsave.asm): the name or none (`cas_name` in [basic/cload.asm](../../basic/cload.asm)), the `?`, and the load itself:
+  `do_tape_prog` in [sub/tapeprog.asm](../../sub/tapeprog.asm).
 - The name match, the type filter and the `Found:` / `Skip :` rows:
-  [basic/casmatch-body.inc](../../basic/casmatch-body.inc), a sub-ROM tenant;
+  [basic/casmatch-body.inc](../../basic/casmatch-body.inc);
   skipping a file's data is `cas_skip_data` there.
 - The tape signal itself: [tape/tape.asm@b9fe47e1a](https://github.com/andete/zerobas/blob/b9fe47e1a6c2/tape/tape.asm).
 

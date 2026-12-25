@@ -42,6 +42,7 @@ repl:
                 ; The order against the prompt is not measured (the printer log and
                 ; the screen are captured separately); flushing first is a choice.
                 call    lpt_flush
+                call    file_close0         ; an error in SAVE or LOAD has left its file open
                 call    out_scr             ; the prompt and any output go to the screen; A = 0
                 ld      a,(TTYPOS)          ; BASIC's print column decides, not the
                 or      a                   ; cursor: after `PRINT "X";` then
@@ -66,6 +67,10 @@ repl_read:
                 call    H_MAIN              ; a line is about to be read -- also
                                             ; after a stored line, which has no
                                             ; prompt (M alone)
+                ld      hl,(PTRFIL)
+                ld      a,h
+                or      l
+                jp      nz,file_line        ; LOAD, MERGE, RUN: the lines come from file 0
                 ld      a,(AUTFLG)
                 or      a
                 call    nz,auto_num         ; AUTO: the line's number comes first

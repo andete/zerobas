@@ -141,22 +141,6 @@ str_set_at:
                 ld      hl,(STRPTR)
                 jp      ssk_store
 
-; nodisk_dev -- on a diskless machine the cassette is the default device, and a
-; drive name is `Bad file name` (measured on the VG-8020 with no disk).
-;   in : HL = the staged name, past any device prefix the caller matched
-;   out: NZ -- a disk is present: the caller's disk arm (HL unchanged);
-;        Z  -- no disk, a device-less name: the caller's CASSETTE arm;
-;        a name with a `:` anywhere (no disk) RAISES 56 and does not return.
-; Evidence: probes/basic/basic_probe_nodiskverbs.py.
-nodisk_dev:
-                call    diskslot_test
-                ret     nz
-                jp      ndd_scan            ; scan lives in basic/main.asm
-; pdf_baddrive -- a drive past B: -> ERR 62 `Bad drive name`.
-pdf_baddrive:
-                ld      a,62
-                jp      raise_error
-
 ; ===========================================================================
 ; Shared low-region helpers. Page 1 reaches them by ordinary in-slot call (page 1 and
 ; the low region are the main ROM's co-mapped slot-0 pages). Not reachable from a

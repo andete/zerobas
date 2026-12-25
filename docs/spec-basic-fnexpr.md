@@ -85,7 +85,7 @@ an expression are the **quote gates**, and walking them found ~13 opening and
 🎯 **AND `parse_disk_fcb` NEEDS NO SECOND SOURCE.** It walks `(HL)` until a `"`
 and is already source-agnostic, so pointing it at a staged buffer instead of the
 token stream costs **zero bytes and zero edits**. That matters more than the
-byte count: [`basic/pdfcb-body.inc`](../basic/pdfcb-body.inc) is included in
+byte count: [`basic/pdfcb-body.inc`](https://github.com/andete/zerobas/blob/d32f864fa/basic/pdfcb-body.inc) is included in
 **three** places byte-identically, one of them the sub-ROM tenant, so a second
 source would have been the expensive part of the filed design and it was never
 needed.
