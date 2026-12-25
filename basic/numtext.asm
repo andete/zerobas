@@ -55,11 +55,12 @@ nf_strip:
                 jr      nz,nf_strip
 nf_stripped:
                 ld      a,(DAC)
-                and     $7F
+                or      a                       ; $80 is no zero: -.1E-64
                 jr      nz,nf_point
                 ld      e,a                     ; 0, whatever its digits say
                 ld      a,64
 nf_point:
+                and     $7F
                 sub     64
                 ld      d,a                     ; D = the digits in front of the point
                 pop     bc

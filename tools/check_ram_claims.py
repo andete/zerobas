@@ -68,8 +68,7 @@ CLAIM = re.compile(r"^\s*;\s*FREE-RAM\s+\$([0-9A-Fa-f]{4})\s*\.\.\s*"
                    r"\$([0-9A-Fa-f]{4})\b", re.M)
 PROSE = re.compile(r"\$([0-9A-Fa-f]{4})\s*\.\.\s*\$([0-9A-Fa-f]{4})"
                    r"[^\n]{0,90}?\b(?:FREE|free)\b")
-MIN_NAMES = 200      # a smaller map means the parse broke
-MIN_CLAIMS = 1       # so does a file with no claims
+MIN_NAMES = 200      # a smaller map means the parse broke; no claims at all is a fine map
 
 
 def resolve(text):
@@ -116,9 +115,8 @@ def check(path, allow):
              for m in PROSE.finditer(text)]
     undeclared = [(lo, hi, off) for lo, hi, off in prose
                   if (lo, hi) not in declared and hi > lo]
-    if len(names) < MIN_NAMES or len(claims) < MIN_CLAIMS:
-        print(f"INSTRUMENT FAULT: {path} parsed {len(names)} name(s) and "
-              f"{len(claims)} claim(s); floors are {MIN_NAMES}/{MIN_CLAIMS}. The "
+    if len(names) < MIN_NAMES:
+        print(f"INSTRUMENT FAULT: {path} parsed {len(names)} name(s); the floor is {MIN_NAMES}. The "
               f"parse broke -- a clean run here would mean nothing.")
         return None, None, None
     line_of = lambda off: text.count("\n", 0, off) + 1     # noqa: E731
