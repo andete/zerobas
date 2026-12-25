@@ -1,0 +1,4 @@
+# command: python3 evidence/pcmboot_probe.py Panasonic_FS-A1GT Panasonic_FS-A1ST zerobas_CBIOS_MSXTR_JP_DISK
+Panasonic_FS-A1GT in 25 s: $A4=$80 $A5=$03
+Panasonic_FS-A1ST in 25 s: $A4=$80 $A5=$03
+zerobas_CBIOS_MSXTR_JP_DISK in 25 s: $A4=$80 $A5=$03

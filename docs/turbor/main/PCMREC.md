@@ -85,7 +85,10 @@ $FE).
 - **Time per sample** (R800 DRAM, (48 − 16 samples) / 32, FS-A1GT / FS-A1ST): rate code 0 111.9 / 111.5 µs, 1 95.8 /
   95.5, 2 105.6 / 111.4, 3 58.2 / 58.5 [XR 0-7]; a first run (not kept) gave 69 µs for rate code 3. So with this idle
   input the rate code does NOT set the recording rate the way it sets PCMPLY's (63.6 × 1-4 µs), and the figures move
-  between runs [M]; why [A]. The control case of xpcmthr (R800 DRAM, rate code 0, 16) records like [XR 0]: 2682 / 2702
+  between runs [M]. That is openMSX, not the BIOS: up to at least December 2026, each of the eight comparisons a sample takes (a
+  write to $A4) also restarts the counter that sets the rate; a fix is proposed
+  ([openMSX pull request 2395](https://github.com/openMSX/openMSX/pull/2395)). C-BIOS paces a recording by the system timer
+  and gets 63.9, 127.6, 191.3 and 254.9 µs ([evidence/pcmrec_rate.out](../../../evidence/pcmrec_rate.out)). The control case of xpcmthr (R800 DRAM, rate code 0, 16) records like [XR 0]: 2682 / 2702
   µs, 16 × $80, the same OUTs [XT 0]. From the Z80 there is one length per rate code, so no per-sample figure: rate
   code 1, 16 bytes 3752 / 3881 µs [XR 16]; 2, 16 bytes 4470 / 4174 [XR 17]; 3, 48 bytes 10078 / 8873 [XR 11]. 16
   samples in R800 ROM mode: rate code 1 3437 / 3435 µs, 2 3850 / 3537, 3 4004 / 3499

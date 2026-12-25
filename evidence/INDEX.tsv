@@ -4323,6 +4323,8 @@ evidence/pasmosay_falsify.py	789fd5ba98cd				n/a
 evidence/patchfresh_falsify.py	11a1722fb256				n/a	
 evidence/pauselen_probe.py	efe6074eabbd				n/a	
 evidence/pauselen_run.out	efe6074eabbd				unknown	
+evidence/pcmboot_probe.out		evidence/pcmboot_probe.py	Panasonic_FS-A1GT Panasonic_FS-A1ST zerobas_CBIOS_MSXTR_JP_DISK		stated	file
+evidence/pcmboot_probe.py					n/a	
 evidence/pcmrec_rate.out	ac5b156fc4eb	evidence/pcmrec_rate.py			stated	file
 evidence/pcmrec_rate.py	ac5b156fc4eb				n/a	
 evidence/pctloop_prof.out	5d295b775647				unknown	

@@ -176,8 +176,10 @@ set o [open {@OUT@} w]
 proc scr {} { set b [expr {[debug read memory 0xF922]+256*[debug read memory 0xF923]}]; set s ""
  for {set i 0} {$i<960} {incr i} {set c [debug read VRAM [expr {$b+$i}]]; append s [expr {$c>31&&$c<127?[format %c $c]:" "}]}
  return [regsub -all { +} $s " "] }
+set pcm "no write"
+debug set_watchpoint write_io 0xA5 {} { set ::pcm $::wp_last_value }
 after time 14 { type_via_keybuf "\r" }
-after time 22 { puts $::o "[get_active_cpu] [debug read {S1990 regs} 6] [debug read memory 0xFCB1] [scr]"; close $::o; exit }
+after time 22 { puts $::o "[get_active_cpu] [debug read {S1990 regs} 6] [debug read memory 0xFCB1] [scr] A5=$::pcm"; close $::o; exit }
 '''
 
 
@@ -284,8 +286,9 @@ def check():
                 ("start-up with a 512 KB memory mapper in a cartridge", boots[3], "r800 0 128 ", "the same", "No cartridge found"),
                 ("zerobas-dos from a disk", boots[1], "z80 96 2 ", "Z80, $FCB1 $02", "A>")):
             got = job.result()
-            ok = got.startswith(cpu) and want in got
-            print(f"{'ok  ' if ok else 'FAIL'} {name}: {state}, {want!r}" + ("" if ok else f"\n     got {got[:300]!r}"))
+            # port $A5 is left at 3, sound on, as the FS-A1GT and FS-A1ST do (evidence/pcmboot_probe.out)
+            ok = got.startswith(cpu) and want in got and got.endswith(" A5=3")
+            print(f"{'ok  ' if ok else 'FAIL'} {name}: {state}, {want!r}, port $A5 at 3" + ("" if ok else f"\n     got {got[:300]!r}"))
             worst = max(worst, 0 if ok else 1)
     print(f"msxtr: {('PASS', 'FAIL', 'NO READING')[worst]}")
     return worst

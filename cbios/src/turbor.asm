@@ -77,6 +77,7 @@ cpu_init:
                 out     (PAUSE_LED),a
                 ld      a,$A0           ; soft boot; bit 5 stays 1 from here on
                 out     (SYSFLAGS),a
+                call    pcm_idle
                 ld      a,(EXPTBL)
                 ld      (MAINSLOT),a
                                         ; and on into dram_copy
@@ -327,10 +328,7 @@ pcm_stopped:
 ; The end of both calls, with their A and F, but bits 5 and 3 of F as at entry.
 pcm_end:
                 push    af
-                ld      a,$80
-                out     (PCM_DATA),a
-                ld      a,PCM_PLAYS
-                out     (PCM_CTRL),a
+                call    pcm_idle
                 xor     a               ; back to the first 16 KB of VRAM
                 out     (VDP_ADDR),a
                 ld      a,$8E
@@ -343,6 +341,16 @@ pcm_end:
                 ex      (sp),hl
                 pop     af
                 ei
+                ret
+
+; Silence, with the sound switched on: how the PCM is left at start-up and after
+; a call. PCM_CTRL's bit 1 is the switch; the FS-A1GT and FS-A1ST set it too.
+; Changes: AF
+pcm_idle:
+                ld      a,$80
+                out     (PCM_DATA),a
+                ld      a,PCM_PLAYS
+                out     (PCM_CTRL),a
                 ret
 
 ; Runs the rest of the call on the R800, and goes back to the Z80 after it if
