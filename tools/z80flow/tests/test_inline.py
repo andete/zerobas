@@ -126,7 +126,7 @@ class TestContexts(unittest.TestCase):
         inline.resolve("/src", [img], p, A, read=lambda root, rel: {"main.asm": src}.get(rel))
         self.assertEqual(A.errors, [])
         t, = by_kind(A, "targets")
-        self.assertEqual(t.where, "sub:g+3")
+        self.assertEqual(t.where, "overflow:g+3")
         self.assertEqual(t.addr, 1 << 16 | 0x1007)
         self.assertEqual(t.value, [1 << 16 | 0x1000, 0xF000])
 
