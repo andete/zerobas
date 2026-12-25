@@ -2162,8 +2162,8 @@ evidence/argspace_measure.bas	5f10c9f239b8				n/a
 evidence/argspace_run.out	5f10c9f239b8	evidence/argspace_sprite_probe.py			inferred	cite:probes/basic/basic_probe_argspace.py
 evidence/argspace_sprite_probe.py	5f10c9f239b8				n/a	
 evidence/arithnest_run.out	bd3fe40aba52				unknown	
-evidence/arrcells_probe.out		evidence/arrcells_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
-evidence/arrcells_probe.py					n/a	
+evidence/arrcells_probe.out	0d3915190e72	evidence/arrcells_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
+evidence/arrcells_probe.py	0d3915190e72				n/a	
 evidence/asave_1111.out	78a77e280b9c				unknown	
 evidence/asave_1114.out	a5604d1ffe1a				unknown	
 evidence/asave_end.out	17d81644121b				unknown	
@@ -3331,8 +3331,8 @@ evidence/fnalias_pin_nest.out	42cbbcf96eaa				unknown
 evidence/fnalias_today.out	de5fddf38d9e				unknown	
 evidence/fnamedev_knives.py	31f007322d69				n/a	
 evidence/fnamedev_probe.py	31f007322d69				n/a	
-evidence/fncall_probe.out		evidence/fncall_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
-evidence/fncall_probe.py					n/a	
+evidence/fncall_probe.out	0d3915190e72	evidence/fncall_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
+evidence/fncall_probe.py	0d3915190e72				n/a	
 evidence/fnkline_probe.py	e3cb7a8b6c78				n/a	
 evidence/fnksb_probe.py	6ae99402697d				n/a	
 evidence/fnksb_run.out	6ae99402697d	fnksb_probe.py			inferred	cite:todo/done/D-DSKIOCYL.md
