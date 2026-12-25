@@ -500,7 +500,7 @@ CASES = [
     # gate is not per-command.
     ("d.empty0",  "t", S0, 'DRAW""'),
     # One DRAW count, two domains. The literal path (`sub/graphics.asm
-    # gdrw_arg_try`) accumulates unsigned and refuses only past 65535; the
+    # mcl_digits`) accumulates unsigned and refuses only past 65535; the
     # substitution path leaves the tenant for the resident `gdw_want_int` ->
     # `gfx_eval_int16` -> `get_int16_checked`, whose domain is -32768..32767
     # (basic/interp.asm `get_int16_checked`). So `DRAW"BU40000"` and
@@ -537,12 +537,12 @@ CASES = [
     ("d.def8k",   "t", S2, 'DRAW"BU8192"'),
     ("d.s4.8k",   "t", S2, 'DRAW"S4BU8192"'),
     # ...and the same default state in the other axis sign and the other axis.
-    # `gdrw_axis` negates for U and does not for D; a sentinel that only worked
+    # `dr_up` negates and `dr_down` does not; a sentinel that only worked
     # through the negating path would be green on every row above.
     ("d.defd40k", "t", S2, 'DRAW"BD40000"'),
     ("d.defr40k", "t", S2, 'DRAW"BR40000"'),
     # === where the boot state lives: the fork the fix's shape depends on ===
-    # `GFX_DANGLE` is initialised at the same cold-boot hook and `A0` is writable
+    # `DRWANG` is initialised at the same cold-boot hook and `A0` is writable
     # explicitly. The angle cannot be asked directly (its domain is a checked
     # 0..3 and rotate-by-zero is the identity), so these rows borrow the scale's
     # wrap as the readout: if an `A0` (or a `C1`) reads 5 where `d.def32k` reads
@@ -571,7 +571,7 @@ CASES = [
     # ($8000 -> +8192, $FFFC -> -1, $7100 -> +7232) says the product is signed
     # ($FFFC reads as -4) but the sign boundary is at $8001: `$8000` is +32768 on
     # both references. It is the one 16-bit value that is its own two's-complement
-    # negation, and `gdrw_scale`'s `bit 7,h` puts it on the wrong side.
+    # negation, and `dr_scale`'s `bit 7,h` puts it on the wrong side.
     # A separate defect from the boot default, in the explicit-S arithmetic.
     # These four reach the same product from four different (n,S) pairs, so a
     # green run cannot be "8192 is special".
@@ -610,7 +610,7 @@ CASES = [
     ("d.avar2",   "t", S2, 'A$="R"+STR$(10):DRAW A$'),
     ("d.strv2",   "t", S2, 'A$=STR$(10):DRAW"R"+A$'),
     # === the two scale states through the other two argument paths ==========
-    # Every scale-state row above reaches `gdrw_scale` with a literal count.
+    # Every scale-state row above reaches `dr_scale` with a literal count.
     # `DRAW"XA$;"` and `DRAW"BU=V;"` do not.
     #
     # The `=V;` path cannot say 40000 (`d.sub2` above): the substitution path
@@ -674,7 +674,7 @@ CASES = [
     # reads, so the GRPAC row gets its GXPOS face here.
     ("w.draw0",   "t", S0, 'DRAW"U10"'),
     # The only shapes where the two halves disagree, so the rows worth spending.
-    # `sub/graphics.asm gdrw_gxpos` is an own-design match of a quirk recorded
+    # `sub/grstmt.asm gr_c_line` is an own-design match of a quirk recorded
     # only in a scratchpad notebook ("the pending-target cells end at whichever
     # endpoint has the greater y, ties going to the target"), and no gate has
     # asked a reference about it. An upward move is the only shape that separates
@@ -971,7 +971,7 @@ DENOMINATOR = (
     "on the three shapes where they DISAGREE -- the B prefix, the N prefix and "
     "an upward segment. The SCALE STATE is swept across all three of DRAW's "
     "argument paths, not just the literal one: a large count reaches "
-    "gdrw_scale as a literal (d.def*/d.s4.*), through `=V;` substitution "
+    "dr_scale as a literal (d.def*/d.s4.*), through `=V;` substitution "
     "(d.eq*, entered at 8193 so the count is positive and inside int16, and "
     "again at -25536 = 40000's int16 face) and through an `X` substring "
     "(d.xs*), with the S set OUTSIDE, INSIDE, and inside-then-spent-outside "

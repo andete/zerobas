@@ -18,7 +18,7 @@
 ;           graphics, readdata, filestmt, plus the
 ;           sub-local keyword table the detokeniser reads;
 ;   page 1: the math functions (mathwrap and the fp_* files), deftype, lofu32,
-;           errtrap, playparse, lineedit, casmatch, title, fcbname,
+;           errtrap, mcl, lineedit, casmatch, title, fcbname,
 ;           bload, save, errmsg, lineno, punum, readline, cursor,
 ;           grpprt, edctrl, frelive, loadsave, tapeprog, scrstmt, pgmedit, beep, paintbios.
 ; Besides the tenants this file holds the page-0 interrupt entry (sub_isr), the
@@ -393,8 +393,9 @@ sub_p1_table:
                 ret                             ; 13: retired (was lofu32_tenant: the disk ROM's H.LOF / H.LOC
                 nop                             ;   answer in DAC now). The row keeps its 3 B so 14.. stay put.
                 nop
-                jp      play_parse_tenant       ; 14 (SUBROM_IDX_PLAY_PARSE) PLAY's MML parser (sub/playparse.asm): up to three voice
-                                                ;   strings -> PLAY_OP_* packet queues (VOICxQ) + MUSICF
+                ret                             ; 14: not used
+                nop
+                nop
                 jp      lineedit_tenant         ; 15 (SUBROM_IDX_LINEEDIT) numbered-line editor's TXTTAB-memmove engine (sub/lineedit.asm);
                                                 ;   LE_OP selects 0 = store/delete via SL_NUM/SL_TOK, 1 = relink only
                 jp      casmatch_tenant         ; 16 (SUBROM_IDX_CASMATCH) cassette name-match / data-skip engine (sub/casmatch.asm);
@@ -506,12 +507,6 @@ sub_p1_ping:
 ; (SSE_IN/SSE_OUT/SSE_EOL).
                 include "errtrap.asm"
 
-; play_parse_tenant (docs/spec-basic-audio-play-slice2a.md). A pure RAM leaf: reads
-; the marshalled per-voice MML (ptr,len) from the VCBs + AUDIO_VMASK, parses each
-; string into its VOICxQ ring buffer, sets MUSICF last. No resident-ABI import;
-; its note->period table + tempo->frame math are self-contained page-1 data.
-                include "playparse.asm"
-
 ; lineedit_tenant (numbered-line editor TXTTAB-memmove engine, index 15,
 ; sub/lineedit.asm; docs/spec-eviction-g4-space.md §4). Needs the resident-ABI
 ; import: it calls vars_reset directly (page-0 low region, resident).
@@ -610,6 +605,7 @@ p1cb:
                 include "sub/scrstmt.asm"
                 include "sub/pgmedit.asm"
                 include "sub/grstmt.asm"
+                include "sub/mcl.asm"           ; DRAW and PLAY
                 include "paintbios.asm"         ; PNTINI / SCANR / SCANL
 
 ; --- pad page 1 to the 32 KB ($8000) end -----------------------------------

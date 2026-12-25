@@ -36,7 +36,8 @@ import ram_map  # noqa: E402
 
 # The resident-ABI surface the sub-ROM's page-1 tenants need: compute-only
 # leaves, all page-0-resident (docs/spec-basic-subrom-mathpack.md §4). The
-# CIRCLE (sub/grstmt.asm) needs flt_to_int16 for its dot counts; fp_atan/fp_exp/fp_log/fp_pow/fp_sin/fp_cos/fp_tan/fp_rnd reuse a
+# CIRCLE-parse tenant (sub/circleparse.asm) needs flt_to_int16 for its 8.8/brad
+# rounds; fp_atan/fp_exp/fp_log/fp_pow/fp_sin/fp_cos/fp_tan/fp_rnd reuse a
 # subset. vars_reset (docs/spec-eviction-g4-space.md §4) is sub/lineedit.asm's
 # relink-tail call (basic/arrays.asm). Never add a symbol here without updating
 # the spec and the calling tenant's own header comment that documents its exact
@@ -72,17 +73,9 @@ REQUIRED_SUB = [
     "rl_vpoke",
     "rl_vaddr",
     "rl_lastrow",
-    # PLAY's start is the BIOS's STRTMS body: the parser tenant calls its second
-    # entry (PLYCNT - 1, MUSICF := 7) when a window queued something while the
-    # music is idle (basic/biosfnk.asm).
-    "st_go",
     # The sub ROM's page-0 interrupt handler (sub/sub.asm sub_isr) reaches the
     # real ISR through CLPRIM at this main page-0 helper (basic/island-0b18.asm).
     "sub_isr_main",
-    # PLAY looks up the variables its strings name (`=A;`, `=A(1);`, `XA$;`) with the searches BASIC itself uses
-    # (basic/varfind.asm).
-    "var_find_typed",
-    "ary_find",
     # The paint tenant's border test, in main's low region.
     "scan_isbd",
     # The console's bottom row (CRTCNT + CNSDFG), read by the line editor.
@@ -243,6 +236,8 @@ REQUIRED_SUB2_P0CB: list[str] = [
     "p0_gfx_eval_int16=gfx_eval_int16",
     "p0_end_or_syntax=end_or_syntax",
     "p0_eval=eval",
+    "p0_str_eval_desc=str_eval_desc", # DRAW and PLAY (sub/mcl.asm): a string, and room on the stack for one more X
+    "p0_stk_room=stk_room",
 ]
 
 # out-path -> Profile(code symbols, ram symbols, what, p0cb symbols)

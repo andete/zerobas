@@ -17,7 +17,6 @@ logic that the VG-8020 differential (basic_probe_graphics.py) proves. Never ROM
 disassembly.
 """
 import os
-import random
 from _tmp import tp
 import subprocess
 import sys
@@ -100,68 +99,6 @@ RANGE_CASES = [
     (0, 0xFFFF, False),      # y = -1
     (100, 192, False),
 ]
-
-
-# --- gfx_draw_seg: the dots of a line, in order --------------------------------
-# Oracle: the VG-8020 captured bitmaps (evidence/g3_line_char.out). pybres() is the
-# rule that fits them and 96 random lines over a drawing (gate: hrun-acceptance): from
-# the upper end, at equal height from the second point; err = dmaj>>1, step at
-# err >= dmaj. It is asserted == the captures; the asm is then asserted == pybres.
-CAPTURED = {
-    (0, 0, 20, 7): {(x, y) for y, xs in {
-        0: [0, 1], 1: [2, 3, 4], 2: [5, 6, 7], 3: [8, 9], 4: [10, 11, 12],
-        5: [13, 14, 15], 6: [16, 17, 18], 7: [19, 20]}.items() for x in xs},
-    (0, 0, 7, 20): {(x, y) for x, ys in {
-        0: [0, 1], 1: [2, 3, 4], 2: [5, 6, 7], 3: [8, 9], 4: [10, 11, 12],
-        5: [13, 14, 15], 6: [16, 17, 18], 7: [19, 20]}.items() for y in ys},
-    (0, 0, 15, 15): {(i, i) for i in range(16)},
-    (0, 15, 15, 0): {(x, 15 - x) for x in range(16)},
-}
-# battery for asm == pybres (both directions -> direction independence; axis-aligned)
-BRES_LINES = list(CAPTURED) + [
-    (20, 7, 0, 0), (7, 20, 0, 0), (15, 15, 0, 0), (15, 0, 0, 15),  # reversed
-    (0, 2, 20, 2), (3, 0, 3, 20), (5, 5, 5, 5),                     # horiz/vert/degenerate
-    (0, 0, 200, 70), (200, 70, 0, 0), (10, 100, 100, 10),          # bigger, both dirs
-]
-
-
-def pybres(x0, y0, x1, y1):
-    if y0 >= y1:
-        x0, y0, x1, y1 = x1, y1, x0, y0
-    dx, dy, sx = abs(x1 - x0), y1 - y0, 1 if x1 >= x0 else -1
-    steep = dy > dx
-    major, minor = (dy, dx) if steep else (dx, dy)
-    x, y, err, pts = x0, y0, major >> 1, [(x0, y0)]
-    for _ in range(major):
-        err += minor
-        step = err >= major
-        if step:
-            err -= major
-        x += sx if step or not steep else 0
-        y += 1 if step or steep else 0
-        pts.append((x, y))
-    return pts
-
-
-def _rd16s(m, name):
-    b = m.peek(m.addr(name), 2)
-    v = b[0] | (b[1] << 8)
-    return v - 0x10000 if v >= 0x8000 else v
-
-
-def zbres(m, x0, y0, x1, y1, plotter="gfx_rmw_g2"):
-    """The dots gfx_draw_seg plots (SCREEN 3: with plotter gfx_rmw_at_mc), in order; the plot itself spoils every register it may."""
-    for name, val in (("GFX_X1", x0), ("GFX_Y1", y0), ("GFX_X2", x1), ("GFX_Y2", y1)):
-        m.poke_w(m.addr(name), val)
-    pts = []
-
-    def plot(mm):
-        pts.append((mm.cpu.e, mm.cpu.d))
-        mm.cpu.a = mm.cpu.bc = mm.cpu.de = mm.cpu.hl = 0x55
-    m.trap(plotter, plot)
-    m.call("gfx_draw_seg")
-    del m.traps[m.addr(plotter)]
-    return pts
 
 
 # --- PAINT (docs/keywords/PAINT.md) -----------------------------------------
@@ -336,62 +273,6 @@ def build_reloc():
 
 
 
-# --- G6 DRAW (docs/spec-basic-graphics-g6.md §3/§4) --------------------------
-# The two pure leaves of the DRAW tenant. Both are exactly measured rules, so
-# the fixtures below are the measurements (evidence/g6_draw_notes.md §3/§4),
-# not a re-derivation of the implementation.
-#
-#   gdrw_scale   distance = signed16((n * S) mod 65536) / 4, truncating toward
-#                zero. The wrap is load-bearing: it makes `U32767` move down one
-#                pixel on the reference.
-#   gdrw_rotate  one angle step is (dx,dy) -> (dy,-dx); A1 turns U into L.
-def zscale(m, n, s):
-    m.poke_w(m.addr("GFX_DARG"), n & 0xFFFF)
-    m.poke(m.addr("GFX_DSCALE"), [s & 0xFF])
-    m.call("gdrw_scale")
-    return _rd16s(m, "GFX_DARG")
-
-
-def py_scale(n, s):
-    p = (n * s) & 0xFFFF
-    if p >= 0x8000:
-        p -= 0x10000
-    return int(p / 4) if p < 0 else p // 4     # truncate toward zero
-
-
-def zrotate(m, dx, dy, angle):
-    m.poke_w(m.addr("GFX_DDX"), dx & 0xFFFF)
-    m.poke_w(m.addr("GFX_DDY"), dy & 0xFFFF)
-    m.poke(m.addr("GFX_DANGLE"), [angle])
-    m.call("gdrw_rotate")
-    return _rd16s(m, "GFX_DDX"), _rd16s(m, "GFX_DDY")
-
-
-# (n, S) pairs: the five large-count wraps measured on the reference, the
-# quarter-unit cases, and the negative-rounding cases that discriminate
-# truncate-toward-zero from floor (S3U-10 gives 7 on the reference, not 8).
-DRAW_SCALE_CASES = [(n, s) for n, s in [
-    (10, 4), (1, 4), (0, 4), (10, 1), (10, 2), (10, 3), (10, 5), (10, 7),
-    (2, 5), (100, 255), (1000, 9), (9000, 9), (20000, 5), (123, 4),
-    (32767, 4), (32768, 4), (33000, 4), (40000, 4), (65535, 4),
-    (-5, 4), (-10, 3), (-10, 5), (-2, 1), (-2, 3), (-1, 4),
-]]
-
-MEASURED_SCALE = {          # the reference's own answers, as dy for `U<n>`
-    (32767, 4): -1, (32768, 4): 0, (33000, 4): 232, (40000, 4): 7232,
-    (65535, 4): -1, (10, 3): 7, (10, 5): 12, (2, 5): 2, (-10, 3): -7,
-}
-
-ROTATE_CASES = [
-    # (dx, dy, angle, want) -- U is (0,-10), E is (+10,-10)
-    ((0, -10), 0, (0, -10)),
-    ((0, -10), 1, (-10, 0)),      # A1 turns U into L (measured)
-    ((0, -10), 2, (0, 10)),       # A2 turns U into D
-    ((0, -10), 3, (10, 0)),       # A3 turns U into R
-    ((10, -10), 1, (-10, -10)),   # A1 turns E into H (measured)
-    ((10, 0), 1, (0, -10)),       # A1 turns R into U
-]
-
 def run():
     fails = 0
 
@@ -422,55 +303,6 @@ def run():
         check(cpu.a == want,
               f"gfx_point_extract pat=${pat:02X} mask=${mask:02X} col=${col:02X} "
               f"-> {cpu.a} (want {want})")
-
-    # --- pybres == the VG-8020 captured bitmaps (locks the oracle generator) ---
-    for line, want in CAPTURED.items():
-        got = set(pybres(*line))
-        check(got == want, f"pybres{line} == captured VG-8020 bitmap "
-              f"({len(got)} pts)" + ("" if got == want else f"  DIFF {got ^ want}"))
-
-    # --- gfx_draw_seg == pybres, dot for dot in the same order --------------------
-    rnd = random.Random(7)
-    more = [tuple(rnd.randrange(n) for n in (256, 192, 256, 192)) for _ in range(60)]
-    more += [(0, 0, 255, 191), (255, 0, 0, 191), (255, 191, 0, 190), (0, 0, 255, 0), (255, 0, 0, 0), (9, 191, 9, 0)]
-    for line in BRES_LINES + more:
-        want = pybres(*line)
-        got = zbres(m, *line)
-        check(got == want, f"gfx_draw_seg {line} -> {len(got)} dots"
-              + ("" if got == want else f"  first difference {[p for p in zip(got, want) if p[0] != p[1]][:2]}"))
-
-    # SCREEN 3: the same line between the end points' 4x4 cells.
-    mode = m.peek(m.addr("SCRMOD"), 1)
-    m.poke(m.addr("SCRMOD"), b"\x03")
-    for line in BRES_LINES + more:
-        want = [(4 * x, 4 * y) for x, y in pybres(*(c // 4 for c in line))]
-        got = zbres(m, *line, plotter="gfx_rmw_at_mc")
-        check(got == want, f"gfx_draw_seg SCREEN 3 {line} -> {len(got)} cells")
-    m.poke(m.addr("SCRMOD"), mode)
-
-    # --- gfx_clamp_coords: every line endpoint clamps to the screen, X to 0..255,
-    # Y to 0..191 -- measured against the VG-8020 on 14 discriminating rows over
-    # all four edges (LINE, spokes, box outlines).
-    CLAMP_CASES = [
-        # (x1, y1, x2, y2) -> clamped
-        ((10, 20, 200, 150), (10, 20, 200, 150)),      # on-screen: unchanged
-        ((-40, 20, 100, 80), (0, 20, 100, 80)),        # x1 < 0
-        ((300, 20, 100, 80), (255, 20, 100, 80)),      # x1 > 255
-        ((50, 250, 120, 100), (50, 191, 120, 100)),    # y1 > 191
-        ((128, 96, 129, -304), (128, 96, 129, 0)),     # the arc_big_r400 spoke
-        ((300, 300, 400, 400), (255, 191, 255, 191)),  # fully off -> corner
-        ((-50, -50, 305, 241), (0, 0, 255, 191)),      # both endpoints off
-        ((0, 0, 255, 191), (0, 0, 255, 191)),          # exact bounds: unchanged
-        ((256, 192, -1, -32768), (255, 191, 0, 0)),    # one-off + extremes
-        ((32767, 0, 0, 32767), (255, 0, 0, 191)),      # int16 max both axes
-    ]
-    for coords, want in CLAMP_CASES:
-        for name, v in zip(("GFX_X1", "GFX_Y1", "GFX_X2", "GFX_Y2"), coords):
-            m.poke_w(m.addr(name), _w16(v))
-        m.call("gfx_clamp_coords")
-        got = tuple(_rd16s(m, n) for n in ("GFX_X1", "GFX_Y1", "GFX_X2",
-                                           "GFX_Y2"))
-        check(got == want, f"gfx_clamp_coords {coords} -> {got} (want {want})")
 
     # --- gbf_split: the per-scanline run split --------------------------------
     # fl = (xl+7)>>3, fr = ((xr+1)>>3)-1; B = fr-fl+1 whole bytes (0 = none),
@@ -685,21 +517,6 @@ def run():
         check(got == want,
               f"gfx_in_range x={x:>5} y={y:>5} -> {'in' if got else 'off':>3} "
               f"(want {'in' if want else 'off'})")
-
-    # --- G6 DRAW leaves (same sub-ROM machine) ---
-    for n, sc in DRAW_SCALE_CASES:
-        got, want = zscale(m, n, sc), py_scale(n, sc)
-        check(got == want, f"gdrw_scale n={n:>6} S={sc:>3} -> {got:>7} (want {want})")
-    for (n, sc), want in MEASURED_SCALE.items():
-        got = zscale(m, n, sc)
-        check(got == want, f"gdrw_scale MEASURED n={n} S={sc} -> {got} (want {want})")
-    # teeth: floor rounding instead of truncate-toward-zero would break exactly
-    # the negative cases, so assert the two disagree where they should
-    check(py_scale(-10, 3) == -7 and (-30 // 4) == -8,
-          "teeth: the negative-count rule is truncate-toward-zero, not floor")
-    for (dx, dy), ang, want in ROTATE_CASES:
-        got = zrotate(m, dx, dy, ang)
-        check(got == want, f"gdrw_rotate ({dx},{dy}) A{ang} -> {got} (want {want})")
 
     print("-------------------")
     print("test_graphics:", "PASS" if fails == 0 else f"FAIL ({fails})")

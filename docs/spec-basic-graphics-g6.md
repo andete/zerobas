@@ -3,7 +3,7 @@
 Slice G6 of the graphics arc ([spec-basic-graphics.md](spec-basic-graphics.md)),
 the last drawing statement before sprites (G7). `DRAW` interprets a *string* of
 one-letter movement/state commands — structurally the twin of the `PLAY` MML
-parser ([sub/playparse.asm](../sub/playparse.asm)) — and renders each movement
+parser (since 2026-12-25 both in [sub/mcl.asm](../sub/mcl.asm), with one reader) — and renders each movement
 through the **already-landed G3 line rasteriser**.
 
 Everything in §3–§6 is **measured** on the reference machine profile; the raw

@@ -73,12 +73,6 @@ SUBROM_IDX_PING         equ     0
 ; RAM text and calls nothing in main. Args/result go through RAM (SSE_IN/SSE_OUT/SSE_EOL,
 ; basic/sysvars.inc).
 ; (SUBROM_IDX_SCANSTMT: defined in basic/sysvars.inc)
-; index 14 = play_parse_tenant (sub/playparse.asm; docs/spec-basic-audio-play-slice2a.md):
-; a pure RAM leaf that reads each voice's MML (ptr,len) from the VCBs + AUDIO_VMASK,
-; parses it into the VOICxQ ring buffer (own-design PLAY_OP_* packets) and sets MUSICF
-; last. Reached sub-side by label (sub_p1_table `jp play_parse_tenant`); only ex_play
-; (basic/play.asm) computes IX = SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_PLAY_PARSE.
-; (SUBROM_IDX_PLAY_PARSE: defined in basic/sysvars.inc)
 ; index 15 = lineedit_tenant (sub/lineedit.asm); the full comment is in
 ; basic/sysvars.inc.
 ; (SUBROM_IDX_LINEEDIT: defined in basic/sysvars.inc)

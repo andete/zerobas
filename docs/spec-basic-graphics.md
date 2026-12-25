@@ -74,7 +74,7 @@ but SCREEN 2 carries ~all real programs and de-risks the engine first.
 | **G3** | `LINE` (+ `,B` / `,BF`) — Bresenham over the G2 primitive; first genuinely long op → first EI exercise | same tenant | high — validates §2 under load |
 | **G4** | `CIRCLE` (+ aspect ratio) | same tenant | med |
 | **G5** | `PAINT` — scanline flood fill (RAM stack/queue), boundary-color logic | same tenant | high — unbounded runtime; EI + Ctrl-STOP |
-| **G6** | `DRAW` — MML-style macro interpreter; structurally the twin of `IDX_PLAY_PARSE` ([sub/playparse.asm](../sub/playparse.asm)) — reuse that parser shape | same tenant | med |
+| **G6** | `DRAW` — MML-style macro interpreter; structurally the twin of `IDX_PLAY_PARSE` (since 2026-12-25 one reader, [sub/mcl.asm](../sub/mcl.asm)) — reuse that parser shape | same tenant | med |
 | **G7** | Sprites — `SPRITE$` / `PUT SPRITE` / attribute+pattern tables (NO graphics `GET`/`PUT` — §1) | **sub-decision** (§10 D6) — short writes, orthogonal to the pixel primitive | med |
 
 ---

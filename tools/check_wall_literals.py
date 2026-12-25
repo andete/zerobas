@@ -240,8 +240,7 @@ def selftest(root):
         return 1
 
     _anchor = next((ln for ln in open(os.path.join(root, "basic/sysvars.inc")).read().splitlines()
-                   if re.match(r"^GFX_DFSTK\s+equ\s+GFX_DFTOP \+ 1\s+; \$[0-9A-Fa-f]{4}:", ln)), None)
-    # (re-anchored from GFX_SPATN in D-WSZERO S11, which made that row a literal)
+                   if re.match(r"^GFX_DEXP\s+equ\s+BUFTX\s+; \$[0-9A-Fa-f]{4}:", ln)), None)
     plants = [
         ("A", "probes/basic/basic_probe_clear.py",
          "TXTTAB       = 0xF676", "TXTTAB       = 0xF670"),

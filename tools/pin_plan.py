@@ -129,7 +129,7 @@ PINS = [
     Pin(0x6E41, 3, "jp", "din_bk", "D-IFACEVALID past H.BAKU (the NMS 1200 jumps here): jp din_bk"),
     Pin(0x7323, 5, bytes.fromhex("3A61F6B7C8"), None, "D-IFACEVALID newline unless TTYPOS is 0"),
     Pin(0x7328, 3, "jp", "print_crlf", "D-IFACEVALID newline: jp print_crlf"),
-    Pin(0x73E5, 3, "jp", "basicint_play", "D-AVTAK PLAY body: jp basicint_play (call pl_args, return)"),
+    Pin(0x73E5, 3, "jp", "basicint_play", "D-AVTAK PLAY body: jp basicint_play (run PLAY, return)"),
     # $7D2F: the word MSX1 disk ROMs CALSLT from H.RUNC -- the start-up screen; EU:
     # INITXT $006C (basic/program.asm, skipped as the operand of a `ld de,nn`)
     Pin(0x7D2F, 2, bytes.fromhex("6C00"), None, "D-NMSHOST start-up screen word: dw INITXT (EU locale)"),

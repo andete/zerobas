@@ -77,7 +77,7 @@ she_dispatch:
                 ld      h,(hl)
                 ld      l,a
                 ; HL = she_table[op]
-                ; z80flow: table she_table 7
+                ; z80flow: table she_table 8
                 jp      (hl)
 she_table:
                 dw      she_gc              ; SHOP_GC
@@ -87,6 +87,7 @@ she_table:
                 dw      sh_free_gap         ; SHOP_FRE
                 dw      sh_read             ; SHOP_READ
                 dw      sh_free_vars        ; SHOP_FREVAR
+                dw      sh_fin              ; SHOP_FIN
 ; --- the parameter block -----------------------------------------------------
 ; basic/str-engine.asm's `sh_go` pushes BC, DE, HL and then a word whose high
 ; byte is the op and low byte the caller's L, and passes the block's address in
@@ -769,6 +770,12 @@ sh_val_scr:
                 ld      hl,STRSCR
                 ld      b,(hl)              ; B = the field's length
                 inc     hl                  ; HL = its first byte
+                jr      svp_body
+
+; --- sh_fin: SHOP_FIN -- the number at SRC in the text, a digit first. PTR = behind it ---
+sh_fin:
+                call    she_src
+                ld      b,255               ; it ends at a character that cannot be in it
                 jr      svp_body
 
 ; --- sh_read: SHOP_READ -- the next DATA item ------------------------------------------

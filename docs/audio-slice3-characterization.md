@@ -9,7 +9,10 @@
 > voice whose queue is empty at 0 is NOT retried next frame (its word wraps to $FFFF);
 > the tone is written LOW register first; the player runs from the BIOS's own timer
 > interrupt (`isr_music`), not from H.TIMI. The packet format below predates the switch
-> to the VG-8020's packets (2026-11-12, TODO D-STRTMS).
+> to the VG-8020's packets (2026-11-12, TODO D-STRTMS). The parser is now
+> [`sub/mcl.asm`](../sub/mcl.asm), and the tables and the length rule are checked by
+> [`tests/test_mcl.py`](../tests/test_mcl.py); `sub/playparse.asm`, `tests/mml_ref.py`, `tests/test_play_parse.py` and
+> `tests/test_play_frame_sim.py`, named below, are gone.
 
 Status: **IMPLEMENTED + GATED (2026-07-21).** Characterization was reviewed and signed
 off, then `play_service` was built to this contract. All gates green: `make
@@ -21,8 +24,8 @@ doc pins the black-box unknowns the [Slice-3 spec](spec-basic-audio-play.md) §3
 deferred to "the empirical differential"; the servicer implements them exactly.
 Implementation at the time: `basic/playsvc.asm` (`play_service` +
 `play_install`), seam in [`initext.asm`](../basic/initext.asm), corrected formula +
-measured period table in [`sub/playparse.asm`](../sub/playparse.asm) /
-[`tests/mml_ref.py`](../tests/mml_ref.py).
+measured period table in `sub/playparse.asm` /
+`tests/mml_ref.py`.
 
 Method: per-VBLANK PSG-register trace of the **Philips VG-8020** (PAL) draining live
 `PLAY` music. Harness = [`probes/lib/psgtrace.py`](../probes/lib/psgtrace.py): hooks the
@@ -50,7 +53,7 @@ Verified exact across 8 (tempo, length) points:
 |180|4|720|**16**|16|20|
 |240|4|960|**12**|12|15|
 
-Two corrections to [`tests/mml_ref.py`](../tests/mml_ref.py) (the single source of truth
+Two corrections to `tests/mml_ref.py` (the single source of truth
 that generates the asm table + the host decoder's expectations):
 
 1. `FRAME_BASE` **14400 → 12000**.
@@ -150,7 +153,7 @@ Boot-per-case, per-VBLANK **PSG register trace differential vs the VG-8020**, dr
   assert `R7` stays `0xB8`. Optional secondary: `MUSICF` at `$FB3F`.
 - Tune set already exercised (reusable as gate cases): tempo/length battery, dots,
   rests, volume, envelope (S/M), 3-voice interleave, MUSICF completion.
-- Emulator-free fast layer: extend [`tests/test_play_parse.py`](../tests/test_play_parse.py)'s
+- Emulator-free fast layer: extend `tests/test_play_parse.py`'s
   host decoder with a frame-by-frame drain simulator asserting the same per-frame
   register sequence (locks the model without booting openMSX).
 

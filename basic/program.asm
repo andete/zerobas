@@ -1343,6 +1343,8 @@ ex_ls:                                      ; do_run's name arm: C = RUN_TOKEN
                 call    subrom_call         ; HL / C in; DE / HL out
                 jr      exs_tail            ; the same continuation
 ex_circle:
+ex_draw:
+ex_play:
 ex_delete:
 ex_auto:
 ex_renum:

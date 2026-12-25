@@ -1,0 +1,17 @@
+# command: python3 evidence/playspeed_probe.py
+ms a PLAY              Philips_VG_8020   zerobas_MSX1_EU  Philips_NMS_8250   zerobas_MSX2_EU
+empty loop                        2.77              2.15              2.91              2.29
+one note                          8.97              5.13              9.66              5.18
+24 notes                        125.62             44.92            135.55             46.84
+24 with a length                163.75             48.92            177.35             51.17
+three voices                    112.67             41.89            122.18             42.95
+settings                         12.67             13.16             13.78             12.53
+variables                        20.33             12.16             21.78             11.73
+X                                68.66             29.07             74.09             30.33
+strings                          67.56             26.39             72.50             27.20
+PLAY(0) to PLAY(3) on the statement right behind, 1 = playing
+PLAY"L1CDEFGAB"                   1111              1111              1111              1111
+PLAY"","L1CDEFGAB"                1110              1111              1111              1111
+PLAY"","","L1C"                   1111              1111              1001              1001
+PLAY"",""                         0000              1111              1111              1111
+PLAY"L1C","","L1C"                1111              1101              1111              1111

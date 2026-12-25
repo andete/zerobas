@@ -424,10 +424,7 @@ err_msgtab:
 ERR_MSGTAB_N    equ     ($ - err_msgtab) / 2    ; codes 1..N are in the table
 
 ; --- the reference's PLAY body at $73E5, called by games --------------------
-; basicint_play (basic/field.asm) calls PLAY's body (pl_args, basic/play.asm),
-; whose success exit pl_exit returns to the game when the word under the line
-; cursor is bp_ret, and otherwise chains the next statement as usual. No flag in
-; RAM: an error raised mid-PLAY unwinds the stack and leaves nothing behind.
+; basicint_play (basic/files.asm) runs the PLAY statement and returns to the game.
 
 ; --- a ,R program that loads a BASIC program ---------------------------------
 ; Such a program is machine code that loads its BASIC program itself and sets the

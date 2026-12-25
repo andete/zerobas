@@ -602,9 +602,7 @@ STAR_TOKEN      equ     $F3     ; '*'
 ; --- RAM scratch (page-3 RAM; NOT part of the ROM image) -------------------
 ; zerobas's own choice of free RAM (see PROVENANCE.md).
 ; Graphics marshalling block (main -> page-0 graphics tenant, selected by GFX_OP).
-; It MUST NOT alias the audio param cell (AUDIO_VMASK):
-; graphics runs concurrently with a live PLAY drain, so a shared cell would race the
-; ISR. PAINT's start point travels through the published GXPOS/GYPOS, so the marshal and the
+; PAINT's start point travels through the published GXPOS/GYPOS, so the marshal and the
 ; contract are one write. Before reusing a pinned cell as a parameter, ask whether THIS op writes it
 ; as part of its contract, not whether the block does. All cells are dead outside a
 ; GFX call. GFX_OP=0 is the floor self-test.
@@ -956,7 +954,7 @@ GFX_PSTK        equ     $F5A9   ; $F5A9: PAINT's three cursors at +8..+13
 ; The 44 B window is time-shared by sprite
 ; staging GFX_VBUF (+0..+31) with the sprite parameter block (+32..+43), and
 ; PAINT's three 16-bit cursors (+8..+13); one graphics statement is in flight at
-; a time. DRAW's own state follows it (GFX_DPTR = GFX_SFLAGS + 1). The cursors sit
+; a time. The cursors sit
 ; at +8/+10/+12 because no other alias of the window declares those offsets (a
 ; shared offset reads as a DISPUTED width in `ram-map-check`).
 GFX_PSP         equ     GFX_PSTK + 8    ; the span stack's top (lowest used byte) (2)
@@ -973,50 +971,8 @@ GFX_PFLOOR      equ     GFX_PSTK + 12   ; the lowest byte it may use = STREND (2
 ; Evidence: evidence/paintsp_run.out.
 GFX_PAINT_MARGIN equ    128
 
-; --- G6 DRAW (docs/spec-basic-graphics-g6.md §7, D-G6-1b) -----------------
-; DRAW's parse state aliases the PAINT window above (one graphics tenant is in
-; flight at a time, as the disk/line-editor status cells already do).
-;
-; Co-routine split: the tenant parses; when it meets `=expr;` or `X expr$;` it
-; cannot resolve it itself (a page-0 tenant has the float pack switched out), so it
-; copies the text to GFX_DEXP, sets GFX_DREQ, rewinds to the command start and
-; returns. The resident resolves that one substitution into GFX_DVAL/GFX_DVLEN and
-; re-enters with GFX_DRESUME=1; the tenant banks the value in the next GFX_DSUB
-; slot and re-parses the same command, now finding the value ready. Re-parsing has
-; no side effects: nothing is drawn before a command's arguments are complete.
-GFX_DPTR        equ     $F712           ; $F712: parse cursor in the current frame (2)
-GFX_DEND        equ     $F714           ; $F714: one past the current frame's last byte (2)
-GFX_DFTOP       equ     BUFTX + 24           ; $F57F: X-frame stack depth, in BUFTX (statement-exclusive) (1)
-GFX_DFCAP       equ     8               ; max X nesting
-GFX_DFSTK       equ     GFX_DFTOP + 1   ; $F580: saved [ptr][end] per outer frame --
-                                ; 32 B total, 4 B each * GFX_DFCAP. The total must
-                                ; come first: ram_map takes the first width it finds.
-GFX_DCMD        equ     $F716                     ; $F716: current command's start cursor,
-                                        ; the rewind point for a substitution (2)
-GFX_DSUBN       equ     $F718           ; $F718: substitutions RESOLVED for this command (1)
-GFX_DSUBI       equ     $F719           ; $F719: substitutions SEEN so far this re-parse (1)
-GFX_DSUB        equ     $F703           ; $F703: the resolved values, 2 slots (M takes two) (4)
-GFX_DSUBLEN     equ     $F6E8           ; $F6E8: slot 0's string length (X only) (1)
-GFX_DREQ        equ     $F6E9           ; $F6E9: tenant->resident: 0 = done, 1 = resolve an
-                                        ; int, 2 = resolve a string (1)
-GFX_DRESUME     equ     $F6A5           ; $F6A5: resident->tenant: 2 = resuming (1); not 1: that is SUBFLG's for PTRGET
-GFX_DVAL        equ     $FB3C           ; $FB3C: MCLPTR, published: the string DRAW parses; or the resolved int16 (2)
-GFX_DVLEN       equ     $FB3B           ; $FB3B: MCLLEN, published: that string's length (1)
-GFX_DEXP        equ     BUFTX           ; $F567: NUL-terminated copy of the text between
-                                        ; `=`/`X` and its `;`, so the resident's eval runs
-                                        ; on a BOUNDED buffer and can never walk off the
-                                        ; end of a string body into the heap (24 B)
-GFX_DEXP_CAP    equ     24
-GFX_DFB         equ     $FCBB   ; $FCBB: 1 = B (blank move) prefix pending; the reference's DRWFLG (1)
-GFX_DFN         equ     $F735     ; $F735: 1 = N (no-update) prefix pending (1)
-GFX_DARG        equ     $F72C           ; $F72C: last parsed argument (int16 LE) (2)
-GFX_DDX         equ     $F66C           ; $F66C: this command's dx (int16) (2)
-GFX_DDY         equ     $F7BA           ; $F7BA: ...dy (2)
-GFX_DTMP        equ     $F7A9           ; $F7A9: mul/sign scratch (2)
-GFX_DSP         equ     $F7AC           ; $F7AC: tenant entry SP -- an error deep in the (2 B)
-                                        ; parse restores it and exits, so every helper can
-                                        ; just jump to the error tail instead of threading
-                                        ; a CF through the whole call chain (2)
+; --- DRAW (sub/mcl.asm) ------------------------------------------------------
+GFX_DEXP        equ     BUFTX           ; $F567: the variable behind `=` or X in a DRAW or PLAY string, for the evaluator (40 B)
 ; Sprites: PUT SPRITE's 4-byte attribute entry, and the 32 x bytes kept across a
 ; mode set. It aliases the PAINT window (one graphics statement in flight at a time).
 GFX_VBUF        equ     $F82A           ; $F82A: sprite attribute staging (32 B)
@@ -1042,7 +998,7 @@ GFX_SFLAGS      equ     $F958           ; $F958: which arguments were GIVEN -- (
                                         ; bit0 = coordinates, bit1 = colour, bit2 = pattern;
                                         ; an omitted one keeps the entry's own byte (1)
 ;
-; The persistent pair GFX_DSCALE / GFX_DANGLE (below): S and A survive RUN, NEW,
+; The persistent pair DRWSCL / DRWANG: S and A survive RUN, NEW,
 ; CLEAR, CLS, COLOR and SCREEN; only a power-on resets them. They therefore cannot
 ; live in the LINEBUF region G3/G4/G5 use for marshalling (the keyboard line
 ; editor overwrites it between statements) nor in any aliased window, and nothing
@@ -1082,14 +1038,6 @@ TGT_ADDR        equ     $F667           ; $F667: element address, or 0 = scalar 
 ; reached only from those four token rows. A preset flag byte instead was rejected
 ; as too expensive (~9 B of main-ROM code and a cold-boot reset).
 ;
-GFX_DSCALE      equ     $FCBC    ; $FCBC: persistent scale, quarter units; the reference's DRWSCL
-                                        ; 0 = NEVER SET: a distinct
-                                        ; state from S4, in which no scaling runs
-                                        ; at all. `gdo_s` maps S0 to 4, so no
-                                        ; explicit S can write the sentinel. (1)
-GFX_DANGLE      equ     $FCBD  ; $FCBD: persistent angle 0..3; the reference's DRWANG (1)
-                                        ; Boot 0 and an explicit `A0` are the SAME
-                                        ; state: no sentinel here.
 ; G8 marshalling (docs/spec-basic-graphics-g8.md §5): the index and the value of a
 ; `VDP(n)=v` / `BASE(n)=v` write, handed to the tenant, which owns the domain checks
 ; and the register programming. Dead outside such a statement.
@@ -1637,46 +1585,7 @@ BN_PTR          equ     $FB36           ; SAVSP, idle: main <-> tenant: filename
                                         ; advanced ptr = closing '"' (out) (2)
 BN_STAT         equ     DISKOP_STATUS   ; tenant -> main: 0 ok / 1 reject (-> CF) (1)
 
-; --- Audio: PLAY work area + queue packet format (audio Slice 2a) -----------
-; docs/spec-basic-audio-play-slice2a.md. The program-visible cells are the
-; standard MSX music work area at their MSX2-Technical-Handbook addresses (a
-; published-contract layout, also reserved by C-BIOS, which inits QUETAB at boot
-; but never drains it). A program that PEEKs MUSICF / QUETAB / a VCB sees
-; reference-compatible values. The queue packet bytes are own-design.
-VCB_STRIDE      equ     VCBB - VCBA         ; $25 = 37 B between voice blocks
-; QUETAB per-voice ring descriptor field offsets (base = QUETAB + 6*voice):
-QD_PUT          equ     0       ; put (write) position within the buffer
-QD_GET          equ     1       ; get (read) position
-QD_PUTBAK       equ     2       ; 1 = the voice is WAITING at an end
-                                ; marker for the other voices (PLAY(n) reads 0)
-QD_SIZE         equ     3       ; buffer size (128)
-QD_ADDR         equ     4       ; buffer base address (VOICxQ), 2 B
-QD_STRIDE       equ     6       ; bytes per descriptor
-; VCB field offsets (MSX2-TH layout; base = VCBA/VCBB/VCBC): the parse state
-; (persisted across PLAY statements) + the packet-source fields:
-VCX_VCXLEN      equ     2       ; MCLLEN for this voice (marshalled string length)
-VCX_VCXPTR      equ     3       ; MCLPTR for this voice (marshalled string ptr, 2 B)
-VCX_ENVPER      equ     13      ; ENVPRX: envelope period (M command), 2 B
-VCX_OCTAVE      equ     15      ; OCTAVX: current octave 1..8
-VCX_NOTEL       equ     16      ; NOTELX: default note length 1..64
-VCX_TEMPO       equ     17      ; TEMPOX: tempo 32..255
-VCX_VOLUME      equ     18      ; VOLUMX: volume 0..15
-VCX_ENVSH       equ     19      ; ENVLPX: envelope shape 0..15 ($10 bit = env mode on)
-; Bytes 20-21 are unused: the player counts in the block's first word (offset 0),
-; as the VG-8020 does (the word STRTMS sets to 1 counts down each frame).
-; Own-design fields in the VCB's unused tail (37 B a voice, the reference's size).
-; The parse is windowed: when a voice's ring is full the tenant stops, main waits a
-; frame, and the next call re-parses the string from its start with the state
-; restored from VCX_SNAP, skipping the VCX_DONE bytes already queued (X substrings
-; nest on the stack, so a parse cannot be suspended in the middle; re-parsing is
-; deterministic).
-; Evidence: probes/bios/play_trace.py.
-VCX_ENVDIRTY    equ     22      ; bit 0: an S or M since the last note; bit 1: an M
-VCX_DONE        equ     23      ; bytes of this PLAY's string already queued, 2 B
-VCX_SNAP        equ     25      ; +13..+19 and +22 at the PLAY's start, 8 B
-VCX_WPUT        equ     33      ; the window's write position (published to QD_PUT)
-VCX_CNT         equ     34      ; bytes this pass has generated so far, 2 B
-VCX_ROOM        equ     36      ; free ring bytes left in this window
+; PLAY (sub/mcl.asm) works in the published cells only: the voice blocks at VCBA and the cells in front of them.
 ; H.TIMI ($FD9F) timer-interrupt hook: BASIC never writes it (hooks are for extensions);
 ; the music and the traps are C-BIOS's own interrupt work.
 ; The two prompt hooks, as the VG-8020 calls them: H.READ once the prompt is
@@ -1716,45 +1625,6 @@ H_LOF           equ     $FE9E   ; LOF of the file at the block HL, into DAC
 ; INTFLG is a latch the keyboard interrupt sets, on both machines: 4 = STOP, 3 =
 ; CTRL-STOP, still set ten frames after the release.
 ; Evidence: evidence/intflg_isr_run6.out.
-; PLAY parse defaults (cold-boot seed; TEMPOX==0 is the "not seeded" sentinel,
-; reliable because C-BIOS zeroes $F380.. at boot):
-PLAY_DEF_OCTAVE equ     4
-PLAY_DEF_NOTEL  equ     4
-PLAY_DEF_TEMPO  equ     120
-PLAY_DEF_VOLUME equ     8
-; Marshalling: audio and disk are never in flight together (a PLAY does no disk
-; I/O, one subrom_call reaches one tenant), so audio shares the DISKOP_STATUS cell.
-AUDIO_VMASK     equ     $FB35       ; $FB35 main->tenant: voices-present bitmask
-                                ; PRSCNT, the reference's PLAY parse status -- the same statement's job
-AUDIO_STATUS    equ     DISKOP_STATUS   ; $FCAE tenant->main: 0 ok / nonzero ERR code
-; play_parse_tenant parse scratch -- transient, dead outside a PLAY parse. Reuses
-; the DISKOP result cells ($E9FD-FF, audio/disk never concurrent) + the unused
-; QUEBAK putback area ($F971-F974) in the music work area. The persistent per-voice
-; state (octave/length/tempo/...) lives in the VCBs; the source cursor rides HL and
-; the byte count B during a voice parse.
-PLY_NUMOVF      equ     $F82C        ; $F82C (1): pt_number 16-bit overflow latch
-; A wrapped number literal must reject, not alias into range.
-PLY_LASTDUR     equ     $F971           ; QUEBAK+0 (2): saved write pointer across pt_length
-PLY_PKMODE      equ     $F973           ; QUEBAK+2 (1): pt_put writes (1) or skips (0) the
-                                        ; current packet -- the windowed parse
-; Queue packets: the VG-8020's format, so a program that PUTQs the reference's
-; packets and calls STRTMS plays (read from the VG-8020's rings after a PLAY; work-area RAM, black-box). The
-; voice queue is a 128-byte RING (QUETAB put/get, QD_SIZE 127 as on the VG-8020).
-; Durations are interrupt ticks.
-;   NOTE  [n << 5 | dur 12..8] [dur 7..0] [vol] ([M hi] [M lo]) [tone hi] [tone lo]
-;         n = 3, or 5 with M; vol = $80 | $40 (the M bytes follow) | $10 (envelope
-;         mode, the low nibble the shape) | else the volume. M is sent on the first
-;         note after its VALUE changed.
-;   REST  [$20 | dur 12..8] [dur 7..0] [$80]
-;   END   [$FF]  -- one per PLAY per voice, where the voices sync
-; The servicer writes R13 = the whole vol byte on every envelope note (the envelope
-; restarts), before R11 / R12.
-; Evidence: evidence/psgenv_run.out.
-PK_REST         equ     $20             ; byte 0 of a rest (n = 1)
-PK_NOTE3        equ     $60             ; byte 0 of a note without M (n = 3)
-PK_END          equ     $FF
-PLAY_MORE       equ     $FE     ; AUDIO_STATUS: a voice's ring is full -- main waits a
-                                ; frame and calls the tenant again (the next window)
 
 ; --- Phase 2: MAXFILES per-channel context blocks --------------------------
 ; A channel's disk-engine state is an MSX-DOS FCB in disk.rom: OUTPUT / APPEND,
@@ -2089,10 +1959,6 @@ VALTYP_PUB      equ     $F663   ; published value type: 2 int / 4 single / 8 dou
 ; The math functions' scratch (MATH_T, MATH_A, MATH_X) is on it too, as the reference
 ; also uses FBUFFR as scratch during SIN. (docs/spec-basic-addr29.md)
 ; Evidence: evidence/fbuffr_probe.py, evidence/fbuffr_run.out.
-; PLAY X (docs/spec-basic-audio-play.md §7.12): the MML tenant's SP at the voice-parse
-; call, so an error exit from any X nesting depth drops the saved source cursors in one
-; `ld sp,(nn)`, and depth 0 is "SP is back here".
-PLY_XSP         equ     $F82A   ; PLAY X: saved SP at pt_voice's call (2)
 ; Does a prompt follow this typed line? The reference prints `Ok` after a direct command
 ; and after an error, and NOTHING after a stored/deleted line or an empty Enter.
 ; Protocol (PRMWANT):
@@ -2283,6 +2149,7 @@ SHOP_VAL        equ     3       ; VAL's parse of a string
 SHOP_FRE        equ     4       ; FRE(""): collect, then the free string space
 SHOP_READ       equ     5       ; the next DATA item
 SHOP_FREVAR     equ     6       ; FRE(0)
+SHOP_FIN        equ     7       ; VAL's parse of the number that stands in the text
 SUBROM_IDX_STRHEAP   equ 5      ; the string-heap engine (sub/strheap.asm strheap_engine), a pure-RAM leaf.
                                 ; Main-ROM stubs: basic/str-engine.asm `call_strheap` + one SH_* wrapper per op.
                                 ; Op 0 (ALLOC) is not issued by main.
@@ -2318,10 +2185,6 @@ SUBROM_IDX_FORMAT    equ 10     ; format_tenant (sub/format.asm): CALL FORMAT's 
 SUBROM_IDX_SCANSTMT  equ 11     ; scan_stmt_end tenant (sub/errtrap.asm): RESUME NEXT's statement advance; a
                                 ; pure leaf that walks tokenised program RAM text and calls nothing in main.
                                 ; Main-ROM stub: basic/interp.asm `ex_resume`'s res_next arm.
-SUBROM_IDX_PLAY_PARSE equ 14    ; play_parse_tenant (sub/playparse.asm): the PLAY MML parser, a pure RAM
-                                ; leaf: reads the per-voice (ptr,len) from the VCBs + AUDIO_VMASK, parses each
-                                ; MML string into its VOICxQ ring buffer, sets MUSICF last. Only ex_play
-                                ; (basic/play.asm) computes IX = SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_PLAY_PARSE.
 SUBROM_IDX_FILESTMT  equ 19     ; file_tenant (sub/filestmt.asm): OPEN / CLOSE / MERGE / MAXFILES, C = the
                                 ; token, HL = the cursor; DE / HL out = the main continuation (main's ex_file).
                                 ; page 0, calling main back through the sub ROM's own p0cb.
@@ -2421,8 +2284,8 @@ MSGESC_SUB      equ     6       ; body = this byte alone -> the sub-ROM tenant
 ; Transient cells moved into idle published bytes. Each guest's last byte must stay below its host's next
 ; neighbour; a widening that runs into the reference's next cell fails the build here.
 ; Evidence: evidence/s11_plan.md.
-    IF GFX_Y2 + 2 > GFX_DPTR
-                db      S11_LINE_ENDPOINTS_OVERRAN_INTO_GFX_DPTR
+    IF BUFTX < STRSCR + 9 || FOR_CUR + FOR_FRAME > GFX_POVF || PU_DEC + 1 > GFX_POVF || GFX_DEXP + 40 > GFX_POVF
+                db      S14D_BUFTX_GUESTS_OUTSIDE_THEIR_57_BYTES
     ENDIF
     IF GFX_SC + 2 > ATRBYT
                 db      S11_SPRITE_CELLS_OVERRAN_INTO_ATRBYT
@@ -2435,9 +2298,6 @@ MSGESC_SUB      equ     6       ; body = this byte alone -> the sub-ROM tenant
     ENDIF
     IF TKVALEND + 2 > HOLD8
                 db      S11_TOKENISER_CELLS_OVERRAN_INTO_HOLD8
-    ENDIF
-    IF GFX_DDY + 2 > SW_ADDR
-                db      S11_DRAW_DELTA_OVERRAN_INTO_SWAPS_CELLS
     ENDIF
 
 ; --- D-WSZERO S12: the overlay-fit guards --------------------------------------
@@ -2460,9 +2320,6 @@ MSGESC_SUB      equ     6       ; body = this byte alone -> the sub-ROM tenant
     ENDIF
     IF TKLNUM + 1 > FN_PAREA_END
                 db      S12_FN_GUESTS_OVERRAN_THE_SHADOW_SLOTS
-    ENDIF
-    IF GFX_DTMP < $F7A9
-                db      S12_FN_SLOT_GUESTS_INSIDE_DISKROM_BDOS_CONSOLE_SCRATCH
     ENDIF
     IF (high TKDIG) != (high (TKDIG + 23))
                 db      S12_TKDIG_CROSSES_A_PAGE__DETOK_CP_LOW_TKDIG
@@ -2513,11 +2370,5 @@ MSGESC_SUB      equ     6       ; body = this byte alone -> the sub-ROM tenant
     ENDIF
 
 ; --- D-WSZERO S14d (2026-10-16): the BUFTX guards --------------------------------
-    IF BUFTX < STRSCR + 9 || GFX_DFSTK + 4*GFX_DFCAP > GFX_POVF
-                db      S14D_BUFTX_GUESTS_OUTSIDE_THEIR_57_BYTES
-    ENDIF
-    IF FOR_CUR + FOR_FRAME > GFX_POVF || PU_DEC + 1 > GFX_POVF || GFX_DEXP + GFX_DEXP_CAP > GFX_DFTOP
-                db      S14D_BUFTX_GUEST_OVERRAN
-    ENDIF
 
 

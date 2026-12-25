@@ -7,23 +7,18 @@ Two halves:
 
   1. ERROR SURFACE (differential vs the Philips VG-8020) — give PLAY good and
      malformed MML and compare the trapped ERR between zerobas and the reference.
-     This exercises the FULL resident path the tests/test_play_parse.py host layer
-     cannot: tokenise PLAY -> ex_play -> str_eval each string arg -> marshal into
-     the VCBs -> subrom_call into the page-1 parser tenant -> error propagation ->
-     statement chaining. (That path is exactly where this arc's recurring lesson
-     bit: the host test was green while the missing kwtable entry AND an HL clobber
-     across the CALSLT were both broken -- only this differential caught them.)
+     This is the whole statement: the token, the strings, their commands, the error,
+     and the statement behind it.
 
   2. INTEGRATION SELF-CHECK (zerobas) — run PLAY on a fresh boot, then PEEK MUSICF
      ($FB3F, the reference work-area address, Q2 faithfulness) and confirm the
      expected voices are marked active and PLAY returned to the prompt (no hang).
-     MUSICF is a zerobas-only assertion, not a differential: with no Slice-2a live
-     drain our MUSICF stays set, whereas the reference's interrupt player clears it
+     MUSICF is a zerobas-only assertion, not a differential: the player clears it
      as the (short) music finishes -- a differential read would race.
 
 Heavy + oracle-dependent (boots openMSX per case; the error-surface half needs
 your VG-8020 reference ROM). Scope with `--only <substr>`. The emulator-free fast
-layer is tests/test_play_parse.py under `make unit-test`."""
+layer is tests/test_mcl.py under `make unit-test`."""
 from __future__ import annotations
 import argparse, os, re, sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "lib"))

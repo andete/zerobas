@@ -42,7 +42,7 @@ G=[("Running a program: dispatch, GOTO/FOR/IF, program store, CLEAR","basic/(int
 ("PRINT, PRINT USING, INPUT, READ","basic/(print|printusing|pu-render|input).*|sub/(punum|printusing|readdata).asm"),
 ("Drawing and sprites","basic/(graphics|screen).asm|sub/(graphics|grstmt|paintbios|grpprt).asm"),
 ("Screen settings: SCREEN, COLOR, WIDTH, KEY, VDP, BASE","sub/scrstmt.asm"),
-("PLAY, SOUND, BEEP","basic/play.*|sub/(playparse|beep).asm"),
+("DRAW's and PLAY's strings, SOUND, BEEP","basic/play.*|sub/(mcl|beep).asm"),
 ("Files, tape and cartridge devices","basic/(files|cload|save|bload|casmatch|cascap|cascut|extdev|fcbname|cal-refill).*|sub/(fatprim|fcbname|loadsave|tapeprog|casmatch|save|bload|filestmt).asm"),
 ("ON ... GOSUB traps, error messages","basic/(traps|trapstmt|title).*|sub/errmsg.asm")]
 a,b=[c for c in W.values()]; left=set(f for c in W.values() for f in c if not f.startswith("cbios/")); ta=tb=0

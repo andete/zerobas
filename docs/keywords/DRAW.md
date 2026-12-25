@@ -6,7 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `DRAW` — draw with a string of pen commands
 
-> **Status (2026-10-13):** level 3 — happy path ✓ · reasonable time ✓ · common
+> **Status (2026-12-25):** level 3 — happy path ✓ · reasonable time ✓ · common
 > errors ✓ · RAM usage not yet proven · every error ✓. No known divergence.
 > Speed is deliberately left out of these docs until on-par speed is
 > established for every keyword.
@@ -76,9 +76,13 @@ The commands, each a letter followed by an optional number:
 | `DRAW"XA;"`, `DRAW"U=A$;"` (wrong variable type) | error 13, `Type mismatch` |
 | `DRAW` alone, in SCREEN 2 | error 24, `Missing operand` |
 
-The errors measured for `DRAW` are {5, 13, 24}, the same on both machines.
-Not measured: how deep `X` sub-strings may nest, or what a string that runs
-itself (`A$="XA$;"`) does on the reference.
+| `DRAW"U=E;"` with `E` past 32767 | error 6, `Overflow` |
+| `DRAW"U=F(9);"`, outside the array | error 9, `Subscript out of range` |
+| a string that runs itself (`A$="XA$;"`) | error 7, `Out of memory` |
+
+`X` sub-strings may nest as deep as the memory allows; 60 deep draws on both machines. How the commands are read (spaces, signs, lower case,
+`=name;`, `X`) is measured with 373 strings for `DRAW` and `PLAY` ([`mclread_probe.py`](../../evidence/mclread_probe.py),
+[`mclread_probe.out`](../../evidence/mclread_probe.out); `make mclread-acceptance`).
 
 ## On MSX2 and up
 
@@ -121,6 +125,15 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 None known.
 
 The one rung not yet proven is **RAM usage**.
+
+## How the string is read
+
+`DRAW` and [`PLAY`](PLAY.md) read their strings the same way on the references, and zerobas has one reader for both:
+
+- A space is skipped anywhere, also inside a number: `R1 2` is `R12`. A tab is an error.
+- Signs toggle: `R--9` is `R9`.
+- A `;` ends the number in front of it, so a second `;` or one at the start is an error.
+- The name behind `=` or `X` goes up to the `;`; what stands behind the name there is not looked at.
 
 ## What we found, and how
 
@@ -196,10 +209,9 @@ The one rung not yet proven is **RAM usage**.
 
 ## Where it lives
 
-`ex_draw` in [basic/graphics.asm](../../basic/graphics.asm) checks the mode
-and evaluates the string; the command language runs in the graphics tenant,
-`gfx_draw_op` in [sub/graphics.asm](../../sub/graphics.asm), with the moves in
-`gdrw_move_rel` / `gdrw_move_abs` and the scale in `gdrw_scale`.
+[sub/mcl.asm](../../sub/mcl.asm): the reader shared with `PLAY` (`mcl_...`) and the commands of `DRAW` (`dr_...`). The lines are
+`LINE`'s, in [sub/grstmt.asm](../../sub/grstmt.asm). The scale, angle and the flags of `B` and `N` are the published cells `DRWSCL`, `DRWANG`
+and `DRWFLG`.
 
 ## Related concepts
 
@@ -207,6 +219,8 @@ and evaluates the string; the command language runs in the graphics tenant,
 
 ## Tests that cover it
 
+- `make mclread-acceptance` — how the strings are read, on MSX1 and MSX2.
+- `tests/test_mcl.py` — the scale and the angle, against the measured numbers.
 - `make graphics-acceptance` — pixels against the VG-8020 for the commands,
   the colour rule and off-screen moves.
 - `make lineerr-acceptance` — the error order and the scale state.

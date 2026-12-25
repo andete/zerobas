@@ -64,6 +64,10 @@ scr_tenant:                                 ; index 33: C = the token (main's ex
                 jp      z,gr_line           ; sub/grstmt.asm
                 cp      CIRCLE_TOKEN
                 jp      z,gr_circle
+                cp      DRAW_TOKEN
+                jp      z,dr_draw           ; sub/mcl.asm
+                cp      PLAY_TOKEN
+                jp      z,pl_play
                 cp      KEY_TOKEN
                 jp      nz,pe_tenant        ; any other token is DELETE / AUTO / RENUM
                                             ; (sub/pgmedit.asm)
@@ -108,13 +112,10 @@ sck_store:
                 ld      ix,p0_req_comma
                 call    p1cb                ; KEY n without `,`: ERR 2; CONSUMES it
                 ld      ix,p0_fname_expr
-                call    p1cb                ; STRSCR+1 := the bytes, `"`-terminated;
-                                            ; FN_RESUME set. It does not write the
-                                            ; length byte (parse_disk_fcb stops on
-                                            ; the quote), so stage the true length
-                ld      hl,(STRPTR)         ; the descriptor is [len][ptr], in RAM or
-                ld      a,(hl)              ; main page 1 (STR_EMPTY): both mapped
-                cp      16                  ; here (a CHR$(34) inside stays exact)
+                call    p1cb                ; STRSCR+1 := the bytes, HL there, DE behind them
+                ld      a,e
+                sub     l                   ; the length
+                cp      16
                 jr      c,sck_len
                 ld      a,15                ; at most 15 are kept
 sck_len:        ld      b,a

@@ -91,26 +91,6 @@ inl_go:
                 ex      (sp),hl             ; caller's HL back; return address fixed
                 jr      subrom_call
 
-; st_play: PLAY's start, after a window has published every voice (sub/playparse.asm,
-; through st_go): music playing, or every ring empty -> nothing; else st_start
-; (basic/biosfnk.asm). B, DE, HL clobbered; C kept.
-st_play:
-                ld      a,(MUSICF)
-                or      a
-                ret     nz
-                ld      hl,QUETAB
-                ld      b,3
-stp_lp:
-                ld      a,(hl)              ; PUT ...
-                inc     hl
-                cp      (hl)                ; ... against GET
-                jp      nz,st_start
-                ld      de,QD_STRIDE-1
-                add     hl,de
-                djnz    stp_lp
-                ret
-
-
 ; ===========================================================================
 ; The page-0 interrupt path (docs/spec-basic-subrom-trampoline.md): the sub ROM's own
 ; $0038 -> sub/sub.asm sub_isr -> the BIOS's CLPRIM ($F38C) -> basic/island-0b18.asm

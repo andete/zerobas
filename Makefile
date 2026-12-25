@@ -148,7 +148,7 @@ SUB_PARTS := sub/equates.inc sub/deftype.asm sub/tkfloat.asm sub/mathwrap.asm su
              sub/grstmt.asm sub/errmsg.asm sub/lineno.asm sub/readline.asm sub/cursor.asm \
              sub/readdata.asm basic/tokskip-body.inc \
              sub/title.asm basic/title-body.inc \
-             sub/playparse.asm sub/graphics.asm \
+             sub/mcl.asm sub/graphics.asm \
              sub/math-coeffs.inc basic/sysvars.inc basic/switches.inc cbios/src/hardware.asm cbios/src/systemvars.asm cbios/src/hooks.asm basic/kwtable.inc \
              basic/tokenise.inc basic/detok.inc \
              sub/basic-resident-abi.inc \
@@ -2830,6 +2830,17 @@ copystmt2-acceptance: machines disk/empty720.dsk
 	python3 -u evidence/copystmt2_probe.py --check zerobas_MSX2_EU
 	python3 -u evidence/copydisk2_probe.py --check zerobas_MSX2_EU_DISK
 
+# --- mclread-, playwait-, rawnum-acceptance: how DRAW and PLAY read their strings, what a full queue does to PLAY, and a number that
+# stands in a string or behind a word as plain text; against the recorded answers of the VG-8020 and the NMS 8250 -------
+mclread-acceptance: machines
+	python3 -u evidence/mclread_probe.py --check zerobas_MSX1_EU
+	python3 -u evidence/mclread_probe.py --check zerobas_MSX2_EU
+playwait-acceptance: machines
+	python3 -u evidence/playwait_probe.py --check zerobas_MSX1_EU
+	python3 -u evidence/playwait_probe.py --check zerobas_MSX2_EU
+rawnum-acceptance: machines
+	python3 -u evidence/rawnum_probe.py --check zerobas_MSX1_EU
+
 # --- circcount-acceptance: the eight published cells that CIRCLE counts its dots in, after 126 circles, as the VG-8020 has them -------
 circcount-acceptance: machines
 	python3 -u evidence/circcount_probe.py --check zerobas_MSX1_EU
@@ -4391,13 +4402,12 @@ sound-acceptance: $(DISK_ROM) machines
 
 # --- Standing PLAY acceptance gate (audio arc, Slice 2a) ----------------------
 # docs/spec-basic-audio-play-slice2a.md §8. Two halves: ERROR SURFACE (differential
-# vs the VG-8020 -- exercises the full ex_play -> str_eval -> marshal -> subrom_call
-# -> parser-tenant path the host layer cannot, and locked the '&'-unsupported /
+# vs the VG-8020 -- the whole statement, and the '&'-unsupported /
 # bare-comma-Syntax-error / numeric-Type-mismatch facts against the reference) plus a
 # zerobas MUSICF integration self-check (present voices marked active, PLAY returns).
 # HEAVY + oracle-dependent (boots openMSX per case; the differential half
 # needs your VG-8020 reference ROM). The emulator-free fast layer is
-# tests/test_play_parse.py under `unit-test`. Scope one case with `make play-acceptance
+# tests/test_mcl.py under `unit-test`. Scope one case with `make play-acceptance
 # ONLY=badcmd`; pass `--no-ref` (edit the recipe) for the zerobas-only self-check.
 play-acceptance: $(DISK_ROM) machines
 	python3 probes/basic/basic_probe_play.py $(if $(ONLY),--only '$(ONLY)',)
@@ -4410,7 +4420,7 @@ play-acceptance: $(DISK_ROM) machines
 # dots, envelope (R11/12/13 + amp $10|vol), 3-voice independent drain, R7 never
 # touched, and a DI-safety liveness case (PLAY then a tight SIN loop). 
 # HEAVY + oracle-dependent (boots openMSX twice per case; needs your VG-8020 ROM).
-# The emulator-free fast layer is tests/test_play_frame_sim.py under `unit-test`.
+# The arithmetic alone: tests/test_mcl.py under `unit-test`.
 # Scope one case with `make play-trace-acceptance ONLY=env`.
 play-trace-acceptance: $(DISK_ROM) machines
 	python3 probes/basic/basic_probe_playtrace.py $(if $(ONLY),--only '$(ONLY)',)

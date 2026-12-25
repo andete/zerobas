@@ -52,10 +52,10 @@ init:
                 ; hook is the one place to initialise them. ATRBYT is the shared
                 ; graphics attribute a colourless DRAW reads, so it starts at FORCLR.
                 ; Evidence: docs/spec-basic-graphics-g6.md §4.
-                ld      (GFX_DANGLE),a      ; A still 0: angle 0, the same state an
+                ld      (DRWANG),a      ; A still 0: angle 0, the same state an
                                             ; explicit `A0` leaves behind
                 ; Evidence: docs/spec-basic-lineerr.md §12.
-                ld      (GFX_DSCALE),a      ; A still 0: the never-set scale state,
+                ld      (DRWSCL),a      ; A still 0: the never-set scale state,
                                             ; which is not `S4`: from boot both
                                             ; references move the full count, `S4`
                                             ; wraps. 0 is a sentinel `gdo_s` cannot

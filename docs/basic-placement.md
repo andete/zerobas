@@ -53,19 +53,19 @@ room on MSX1; how they are divided is an estimate, as no reference ROM was read.
 
 | Part | Main | Our sub-ROM | Today | Target |
 |---|---|---|---|---|
-| Running a program: dispatch, `FOR`, `IF`, program store | 5,464 | 776 | 6,240 | 3,100 |
-| Typing and listing: editor, tokeniser, `LIST`, keyword table | 243 | 5,312 | 5,555 | 2,800 |
-| Expressions, variables, arrays, `DEF FN` | 3,672 | 318 | 3,990 | 2,300 |
-| Strings and their storage | 1,838 | 2,142 | 3,980 | 1,600 |
-| Numbers: arithmetic, conversion, `SIN` to `RND` | 2,432 | 2,828 | 5,260 | 3,300 |
-| `PRINT`, `PRINT USING`, `INPUT`, `READ` | 1,435 | 1,771 | 3,206 | 1,500 |
-| Drawing and sprites | 955 | 4,967 | 5,922 | 2,500 |
-| Screen settings | 0 | 509 | 509 | 500 |
-| `PLAY`, `SOUND`, `BEEP` | 139 | 2,269 | 2,408 | 1,000 |
-| Files, tape and cartridge devices | 2,452 | 3,052 | 5,504 | 1,500 |
+| Running a program: dispatch, `FOR`, `IF`, program store | 5,411 | 776 | 6,187 | 3,100 |
+| Typing and listing: editor, tokeniser, `LIST`, keyword table | 243 | 5,336 | 5,579 | 2,800 |
+| Expressions, variables, arrays, `DEF FN` | 3,675 | 280 | 3,955 | 2,300 |
+| Strings and their storage | 1,785 | 2,165 | 3,950 | 1,600 |
+| Numbers: arithmetic, conversion, `SIN` to `RND` | 2,432 | 2,831 | 5,263 | 3,300 |
+| `PRINT`, `PRINT USING`, `INPUT`, `READ` | 1,435 | 1,770 | 3,205 | 1,500 |
+| Drawing and sprites | 695 | 3,180 | 3,875 | 2,500 |
+| Screen settings | 0 | 527 | 527 | 500 |
+| `PLAY`, `SOUND`, `BEEP`, and the strings of `DRAW` | 42 | 1,451 | 1,493 | 1,000 |
+| Files, tape and cartridge devices | 2,455 | 3,048 | 5,503 | 1,500 |
 | Traps, error messages | 379 | 737 | 1,116 | 900 |
 | Glue and the rest | | | about 850 | 300 |
-| **Total** | | | **about 44,500** | **21,300** |
+| **Total** | | | **about 41,500** | **21,300** |
 
 The disk statements' own work is in the disk ROM already; the main ROM has only their heads, which call the disk ROM's hooks. The disk ROM
 is full, so nothing more goes there.
@@ -97,6 +97,7 @@ Joost, 2026-12-24: the places before the shrinking.
 | Part | What the reference does | Room |
 |---|---|---|
 | `PSET`, `PRESET`, `LINE`, `CIRCLE` | every dot through the BIOS's `SCALXY`, `MAPXYC`, `SETC` and cursor moves; `CIRCLE` numbers its dots, in published cells ([calls](../evidence/drawcalls_probe.out), [cells](../evidence/circcount_probe.out)) | about 1,700 bytes became 1,010, and 125 more by leaving `SETC` to C-BIOS |
+| `DRAW`, `PLAY` | one way of reading for both strings, the state in published cells and voice blocks ([reading](../evidence/mclread_probe.out), [waiting](../evidence/playwait_probe.out), [cells](../evidence/vcbstate_probe.out)) | two readers became one: 2,290 bytes less |
 
 ## Step 2: how main and sub-ROM meet
 

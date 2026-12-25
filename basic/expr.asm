@@ -76,6 +76,20 @@ eval_any:
                 pop     ix
                 ret
 
+; str_eval_desc: as str_eval, and A = the string's length, DE = its address. For our sub-ROM: the descriptor of an empty string is in
+; main's page 1, which it does not see.
+str_eval_desc:
+                call    str_eval
+                push    hl
+                ld      hl,(STRPTR)
+                ld      a,(hl)
+                inc     hl
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)
+                pop     hl
+                ret
+
 ; --- str_eval: a string expression at HL ------------------------------------
 ; out: STRPTR -> its descriptor, HL past it; a number is Type mismatch.
 ; str_eval_next (basic/interp.asm) steps past a delimiter first.
@@ -625,46 +639,32 @@ ev_f_tmm:
 ev_f_ifc:
                 ld      a,5
                 jp      raise_now
-; --- ev_f_nonlet: a factor that is not a letter -- an ASCII number, or missing ---
-; A number that follows a letter run and a space stays ASCII in the stored line (the
-; tokeniser takes digits after letters as part of a name: `OPEN"X"AS 1`), and the
-; CF-3300 reads it as a number: `AS 1` opens #1, `AS 1+1` opens #2. So an ASCII digit
-; run is a decimal integer factor: digits only, wrapping at 16 bits; an ASCII `1.5` or
-; `1E3` reads its leading digits and stops. Only an untokenised word leaves a factor
-; starting there (OPEN's `AS`).
-; Evidence: evidence/asnum_crunch.py.
+; --- ev_f_nonlet: a factor that is not a letter -- a number in plain text, or missing ---
+; A number is plain text where the tokeniser takes it for part of a name (`OPEN"X"AS 1`), as `&B101`, and in a DRAW or
+; PLAY string (`O=A(1.6);`). The references read it with the reader VAL has: a fraction, an exponent and a type character too.
+; Evidence: evidence/rawnum_probe.out.
 ev_f_nonlet:
                 jp      ev_f_nonlet_far     ; handles `&` and NOT (basic/files.asm)
 evnl_digits:
                 sub     '0'
                 cp      10
                 jr      nc,evnl_miss
-                ld      de,0
-evnl_lp:
-                ld      h,d
-                ld      l,e
-                add     hl,hl
-                add     hl,hl
-                add     hl,de
-                add     hl,hl               ; HL = DE * 10
-                ld      e,a
-                ld      d,0
-                add     hl,de
-                ex      de,hl               ; DE = DE * 10 + the digit
-                inc     ix
-                ld      a,(ix+0)
-                sub     '0'
-                cp      10
-                jr      c,evnl_lp
-                ret                         ; DE = the value, IX past the digits
+evnl_fin:
+                push    ix
+                pop     hl
+                ld      a,SHOP_FIN
+                call    sh_go_g             ; DE, the type, FAC as VAL; HL = behind it
+                push    hl
+                pop     ix
+                ret     z
+                jp      raise_now8          ; Overflow, or a bare `&`
 evnl_miss:
-                ld      a,(ix+0)            ; ev_f_missop reads the byte in A
-                ; falls into ev_f_missop
+                ld      a,(ix+0)            ; the test below reads the byte in A
                 ; Reached only from ev_f_var's is_letter failure, with A = the offending byte
                 ; (is_letter restores it). A factor was required and what is here cannot start
                 ; one.
 ; Evidence: docs/spec-basic-missop.md §5/§13 (Missing operand at every such slot, both references).
-ev_f_missop:
+
                 ; Missing operand (ERR 24) is for an empty slot: end of line or ':'. Anything
                 ; else sitting there is a syntax error (`X=*5`, `X=TO`, `X=PRINT`). `X=ELSE`
                 ; is the empty case: ELSE is tokenised as `:ELSE`, so the slot sees a colon.

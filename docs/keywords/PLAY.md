@@ -6,10 +6,9 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `PLAY` — play music in the background
 
-> **Status (2026-11-06):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. One recorded
-> difference: what `PLAY(n)` reads on the very statement after a `PLAY`
-> (below).
+> **Status (2026-12-25):** level 3 — happy path ✓ · reasonable time ✓ · common
+> errors ✓ · RAM usage not yet proven · every error ✓. Two recorded
+> differences, both small (below).
 > Speed is deliberately left out of these docs until on-par speed is
 > established for every keyword.
 
@@ -143,17 +142,21 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_play.out`](../../evidence/kwdoc_play.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
-## Differences from the reference
+## How `PLAY` waits for room
 
-**`PLAY(n)` on the very next statement after a `PLAY`.** At every `PLAY` the
-VG-8020 marks all three voices busy in its work area, and its interrupt then
-clears the idle ones within a tick; zerobas marks only the voices it was given.
-So a read on the very next statement can differ: with line 10
-`PLAY "L1CDEFGAB"` and line 20 `PRINT PLAY(0);PLAY(1);PLAY(2);PLAY(3)`, the
-VG-8020 prints `-1 -1 -1  0` and zerobas `-1 -1  0  0`. Any statement at all in
-between (`FOR I=1 TO 1:NEXT` is enough) and both machines agree, which is why
-the example has line 30. Joost ruled on 2026-09-27 to **decline** reproducing
-this window; it stays a stated difference.
+Measured on the VG-8020 and the NMS 8250 ([`playwait_probe.out`](../../evidence/playwait_probe.out),
+[`vcbstate_probe.out`](../../evidence/vcbstate_probe.out)); zerobas does the same, faults included.
+
+- A voice without a string is finished at once, before voice 1 is read. An empty string `""` is finished when its turn comes and there is room.
+- The voices take turns. A voice goes on until fewer than 8 bytes of its queue are free; then the next voice has its turn.
+- A voice that runs out of room looks one character further. If its string ends there, it is finished and does not wait.
+- **A voice that has to wait inside an `X` string does not come back to the string around it**: the rest of the outer string is not
+  played. Waiting inside `X` strings more than two deep is error 5. Both are faults of the reference that a program can hear.
+- Tempo, octave, length, volume and envelope are kept in the published voice blocks at `&HFB41`, in the reference's layout.
+
+The string itself is read as [`DRAW`](DRAW.md#how-the-string-is-read) reads its own.
+
+## Differences from the reference
 
 **Computed strings in more than one voice.** `PLAY "T120L16"+A$,"T120L16"+B$` does not play what it says on the
 VG-8020 and the CF-3300: the music lasts longer than the notes given (43 ticks instead of 22 in the shortest case,
@@ -162,14 +165,19 @@ zerobas plays all of them as written; copying the fault would help no program. T
 [`playtemp.out`](../../evidence/playtemp.out).
 
 **`PLAY` returns sooner.** Both machines read the whole string before the first note, as far as it fits in the
-queue. zerobas reads 24 notes in 2 ticks, the VG-8020 in 15, so the music starts and ends that much earlier; the
-notes last equally long.
+queue. zerobas reads 24 notes in 45 ms, the VG-8020 in 126, so the music starts and ends that much earlier; the
+notes last equally long ([times](../../evidence/playspeed_probe.out)).
 
 The one rung not yet proven is **RAM usage**: the work-area cells written
 differ between the machines, and in the last comparison (2026-10-01) three of
 the ten test programs also showed a different amount of free string space.
 
 ## What we found, and how
+
+- **What a full queue does inside an `X` string** (2026-12-25). When `DRAW` and `PLAY` got one reader, the waiting was measured first:
+  29 cases with a string just too long for the queue. zerobas used to read a string again from its start each time it waited, and so
+  finished strings that the references cut short; it also marked only the voices it was given as playing, so `PLAY(n)` on the very next
+  statement could differ. Both now follow the references.
 
 - **When the music starts — not a difference after all** (measured
   2026-11-06, D-PLAYSTART). It looked as if the VG-8020 started a song a few
@@ -270,11 +278,8 @@ the ten test programs also showed a different amount of free string space.
 
 ## Where it lives
 
-- `ex_play` and the `PLAY(n)` function `ev_f_play` in
-  [basic/play.asm](../../basic/play.asm).
-- The MML parser, `play_parse_tenant`, in
-  [sub/playparse.asm](../../sub/playparse.asm) (a sub-ROM routine), with
-  `pt_number` for the number checks and `pt_cmd_x` for `X`.
+- `PLAY` is in [sub/mcl.asm](../../sub/mcl.asm): the reader shared with `DRAW` (`mcl_...`) and the voices and commands of `PLAY` (`pl_...`).
+- The function `PLAY(n)`, `ev_f_play`, is in [basic/play.asm](../../basic/play.asm).
 - The background player is the BIOS's ([cbios/src/player.asm](../../cbios/src/player.asm)), run from the timer interrupt.
 - The BIOS's [`BEEP`](../bios/BEEP.md), and so also the beep of an error, `STOP` and a break, stops the music.
 - Design notes: [spec-basic-audio-play.md](../spec-basic-audio-play.md) and
@@ -290,6 +295,8 @@ the ten test programs also showed a different amount of free string space.
 - `make playqueue-acceptance` — the bytes each MML element takes in the queue,
   an `M` left over across `PLAY` and `BEEP`, a song queued bar by bar (when
   `PLAY` waits), the voices meeting, and `BEEP`'s reset (D-PLAYQUEUE).
+- `make mclread-acceptance`, `make playwait-acceptance` — how the strings are read and what a full queue does, on MSX1 and MSX2.
+- `tests/test_mcl.py` — the tones and lengths, against the measured numbers.
 - `make play-acceptance` — MML parsing and errors, and the `PLAY(n)` values,
   against the VG-8020.
 - `make playeq-acceptance` — `=name;` for every command that takes it, and the

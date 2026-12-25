@@ -1,138 +1,14 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; play.asm -- the PLAY statement's resident head (ex_play) and the PLAY(n) function
-; (ev_f_play, true while the asked-about voices are sounding).
+; play.asm -- the PLAY(n) function (ev_f_play, true while the voices asked about sound). The PLAY statement is in our
+; sub-ROM (sub/mcl.asm); its music is played by C-BIOS's player (cbios/src/player.asm).
 ;
-;   PLAY "mml"[,"mml"[,"mml"]]     parse up to three MML voice strings
-;
-; PLAY splits (spec docs/spec-basic-audio-play-slice2a.md §3/§4): the heavy MML
-; PARSER is a page-1 sub-ROM tenant (play_parse_tenant, SUBROM_IDX_PLAY_PARSE);
-; this resident stub only evaluates the up-to-three string arguments and marshals
-; each voice's (body pointer, length) into that voice's VCB, then hands off with a
-; single subrom_call. The tenant parses each string into its VOICxQ ring buffer and
-; sets MUSICF last. The queued music is played by C-BIOS's own player
-; from the timer interrupt.
-;
-; Each voice's MML (ptr,len) goes into the MSX VCB fields VCXPTR/VCXLEN
-; (basic/sysvars.inc); AUDIO_VMASK carries the voices-present mask. DE runs along the three VCBs'
-; [len][ptr] slots (VCBA/VCBB/VCBC, VCB_STRIDE apart, all in page $FB): a slot has a
-; descriptor's layout, so one 3-byte ldir fills it. AUDIO_VMASK takes 1/3/7 as voices
-; fill in order; the 3-voice cap is E passing VCBC's slot.
-;
-; Clean-room: original code. PLAY *syntax* (comma-separated per-voice MML strings)
-; is the public MSX-BASIC language reference; the work-area layout is the MSX2
-; Technical Handbook (also reserved by our target C-BIOS). No disassembly.
-;
-; Entry: ex_play, HL on the PLAY token. (The tenant it drives is page-1,
-; which only zerobas's build reaches).
-ex_play:
-                inc     hl                  ; past the PLAY token
-; pl_args -- PLAY's body, HL at the first argument. Also entered from the pinned
-; $73E5 (basicint_play, basic/missing.asm): games call $73E5 with HL at their own
-; arguments and expect it to return.
-; Evidence: evidence/basicint_73e5_probe.py.
-pl_args:
-                xor     a
-                ld      (AUDIO_VMASK),a     ; no voices present yet
-                ld      de,VCBA+VCX_VCXLEN  ; DE = this voice's [len][ptr] slot
-    IF (VCBA+VCX_VCXLEN)/256 != (VCBC+VCB_STRIDE+VCX_VCXLEN)/256
-                db      PL_VOICE_STEPS_E_ALONE_VCB_SLOTS_MUST_SHARE_A_PAGE
-    ENDIF
-    IF VCX_VCXPTR != VCX_VCXLEN+1
-                db      PL_VOICE_COPIES_LEN_PTR_WHOLE_VCXPTR_MUST_FOLLOW_VCXLEN
-    ENDIF
-                ; Each voice is a required string expression (empty "" is allowed),
-                ; commas separate voices. A numeric operand is a Type mismatch
-                ; (PLAY 5); PLAY"","E" is fine. A bare comma is a Syntax error, but a
-                ; missing operand is ERR 24 (`PLAY`, `PLAY:PRINT1`), measured on both
-                ; references (docs/spec-basic-playop.md): a required slot that ends
-                ; where a value was needed is 24, an empty operand terminated by ',' is
-                ; 2 (docs/spec-basic-missop.md §5). pl_voice is a loop (`jr pl_voice`
-                ; re-enters it after every comma), so each test has two entry
-                ; conditions, the first voice and a later one, and both answer the
-                ; same way: `PLAY"A",` and `PLAY"A",:PRINT1` are 24, `PLAY"A",,"C"` is 2.
-pl_voice:
-                ; The whole five-instruction missing-operand test is shared (req_operand);
-                ; loc_missing is `equ g8_missing` in the shipping build and a real body
-                ; in the !G8_RESIDENT arm, so both switch arms assemble.
-                call    req_operand         ; A = (HL); `PLAY` / `PLAY:` -> ERR 24
-                cp      ','
-                jr      z,pl_syntax         ; bare comma (PLAY ,"E") -> Syntax error,
-                                            ; measured 2 on both references at both
-                                            ; entry conditions
-                push    de                  ; str_eval clobbers DE (the VCB slot)
-                call    str_eval            ; STRPTR -> [len][ptr], HL past the operand
-                pop     de
-                push    hl                  ; save the line cursor
-                ld      hl,(STRPTR)         ; HL = descriptor [len][ptr]
-                ld      bc,3                ; VCXLEN/VCXPTR have the SAME layout:
-                ldir                        ;   copy it whole; DE -> slot + 3
-                ld      hl,AUDIO_VMASK
-                scf                         ; voices fill in order: mask 0->1->3->7
-                rl      (hl)
-                pop     hl                  ; restore the line cursor
-                ; after a string, an optional ',' introduces the next voice
-                call    skip_comma
-                jr      nz,pl_dispatch      ; no separator -> argument list done
-                inc     hl                  ; consume the ',' separator
-                ld      a,e                 ; all three VCBs sit in page $FB:
-                add     a,VCB_STRIDE-3      ;   step E alone to the next voice's slot
-                ld      e,a
-                cp      low (VCBC+VCB_STRIDE+VCX_VCXLEN)
-                jr      c,pl_voice          ; a 4th voice string falls into Syntax error
+; CLEAN-ROOM: own code, from black-box measurements (docs/spec-basic-playfn.md). No disassembly.
+
 pl_syntax:
-                ld      a,2                 ; Syntax error: an empty operand before a ','
-                                            ; (`PLAY,"E"`, `PLAY"A",,"C"`) or a 4th voice
-                                            ; string, measured 2 on both references; a
-                                            ; missing operand is ERR 24 at req_operand
-                jp      raise_error         ; via raise_error so ON ERROR can trap it (the
-                                            ; VG-8020 traps this; stmt_error would not)
-pl_dispatch:
-                call    end_or_syntax       ; `PLAY"A"X` queues nothing
-                xor     a
-                ld      (AUDIO_STATUS),a    ; a NEW PLAY (PLAY_MORE would continue one)
-pld_go:
-                ld      a,(JIFFY)
-                push    af                  ; the frame this window is tried in
-                push    hl                  ; save the statement cursor -- CALSLT clobbers HL
-                call    sc_inl1
-                db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_PLAY_PARSE)
-                pop     hl                  ; restore cursor so exec_stmt chains the next stmt
-                pop     bc                  ; B = that frame
-                ld      a,(AUDIO_STATUS)    ; the tenant's result
-                or      a
-                jr      z,pld_done
-                cp      PLAY_MORE
-                jp      nz,pl_parse_err     ; nonzero = the ERR code the tenant chose
-                ; A voice's ring is FULL. The VG-8020's PLAY waits here until the music has
-                ; played enough to take the rest: the first three bars return at once,
-                ; each later one about a bar later. The wait is here, not in the tenant
-                ; (a page-1 tenant must not wait): one frame, then the next window.
-                ; Ctrl-STOP leaves PLAY; the run loop's own check at the next statement
-                ; sees the key still down and breaks.
-                ; Not a bare `halt`: the tick that frees room can run during the window
-                ; call, after its room test, and a `halt` would then wait a whole frame
-                ; more. A frame that passed during the window means: try again now.
-                ; (Measured block points: 98 98 98 on the VG-8020, 99 97 98 here.)
-                ; Evidence: evidence/playqueue_measure.out, evidence/trapcost3_playqueue.out.
-                ld      a,(JIFFY)
-                cp      b
-                jr      nz,pld_brk
-                ei
-                halt
-pld_brk:
-                push    hl
-                call    BREAKX
-                pop     hl
-                jr      nc,pld_go
-pld_done:
-                jp      pl_exit             ; PLAY returns immediately: chain the next stmt,
-                                            ; or back to a $73E5 caller. Not a `ret` + a pushed
-                                            ; exec_stmt (2 B more here overruns the pinned region)
-; Alias of identical code elsewhere; the name and every call site survive.
-; Evidence: tools/dupspan_indep.py.
-pl_parse_err    equ     tm_raise
+                ld      a,2                 ; Syntax error, trappable
+                jp      raise_error
 
 ; --- ev_f_play: the PLAY(n) FUNCTION ---------------------------------------
 ; `PLAY(n)` reports the background-queue state; a different surface from the PLAY

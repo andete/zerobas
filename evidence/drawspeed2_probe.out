@@ -11,7 +11,7 @@ LINE BF                      3571              3450   0.97
 CIRCLE 80                    1928              1458   0.76
 CIRCLE arc                   1200               779   0.65
 CIRCLE radii                 1517              1056   0.70
-DRAW                         2038              1904   0.93
+DRAW                         2038              1764   0.87
 
 SCREEN 3          Philips_VG_8020   zerobas_MSX1_EU   ours / the reference
 empty loop                    311               210   0.68
@@ -26,20 +26,20 @@ PAINT screen                 2655              4109   1.55
 CIRCLE 80                    1717              1256   0.73
 CIRCLE arc                   1135               716   0.63
 CIRCLE radii                 1204               779   0.65
-DRAW                         1170              1227   1.05
+DRAW                         1170              1020   0.87
 
 SCREEN 5         Philips_NMS_8250   zerobas_MSX2_EU   ours / the reference
-empty loop                    336               219   0.65
-PSET                         1163               813   0.70
-PSET XOR                     1204               862   0.72
+empty loop                    337               219   0.65
+PSET                         1162               813   0.70
+PSET XOR                     1205               862   0.72
 POINT                        1311               889   0.68
 LINE short                   1277               878   0.69
-LINE long                     693               484   0.70
+LINE long                     694               484   0.70
 LINE B                       1921              1089   0.57
-LINE BF                      1191              1000   0.84
+LINE BF                      1194              1000   0.84
 PAINT box                    1865              1648   0.88
 PAINT screen                 1831              1849   1.01
 CIRCLE 80                    1638              1245   0.76
 CIRCLE arc                   1158               724   0.63
-CIRCLE radii                 1172               732   0.62
-DRAW                         1102              1004   0.91
+CIRCLE radii                 1173               732   0.62
+DRAW                         1101               836   0.76

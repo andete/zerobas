@@ -259,24 +259,6 @@ sidr_done:
                 ld      a,(IN_RDLEN)
                 ld      (STRSCR),a          ; descriptor length
                 ret
-; pl_exit: PLAY's success exit, entered only by play.asm's `jp pl_exit`. It compares
-; a label, so it works at any address.
-; pin: everything after this point in the segment keeps its address, so no `jr`
-; spanning the pin grows.
-; Evidence: tools/pin_plan.py.
-pl_exit:
-                ex      (sp),hl             ; HL = the word under the cursor, which
-                                            ; is parked in its place
-                ld      a,l
-                cp      low bp_ret
-                jr      nz,ple_stmt
-                ld      a,h
-                cp      high bp_ret
-ple_stmt:
-                ex      (sp),hl             ; the word back, HL = the cursor
-                ret     z                   ; called from basicint_play -> bp_ret
-                jp      exec_stmt           ; the PLAY statement: chain the next one
-
 ; print_strval (emit the descriptor at STRPTR via CHPUT) is in the low region
 ; (basic/str-engine.asm), as are strscr_desc and pu_deref_body; print.asm reaches
 ; it by in-slot call.

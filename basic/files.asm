@@ -229,7 +229,9 @@ store_line:
                 jp      z,fch_close_all     ; the variables are gone and the files closed
                 jp      out_of_memory
 basicint_play:                              ; the pinned $73E5's target (header:
-                call    pl_args             ; basic/missing.asm)
+                dec     hl                  ; basic/missing.asm)
+                ld      c,PLAY_TOKEN
+                call    scr_call
 bp_ret:
                 ret                         ; back to the game's `call $73E5`
 ; arl_getbyte -- the next byte of what is read: PTRFIL = 0, a typed line (INPUT); else the file whose block it is, on
@@ -510,12 +512,12 @@ rlb_mark:                                   ; A = row (1-24): LINTTB[A] := $AF
 ; Fixed address $6CF3: games drop BLOAD,R's return address and `jp $6CF3`, the reference's continuation,
 ; which then runs the rest of the statement as a `ret` would. Ours is load_handoff's tail (lh_back).
 ; --- ev_f_nonlet_far: a factor that is no letter, no literal token ---------------
-; ev_f_nonlet's head: `&` goes to evnl_amp; NOT is handled here; anything else returns to
+; ev_f_nonlet's head: `&` goes to evnl_fin; NOT is handled here; anything else returns to
 ; ev_f_nonlet's digit / missing-operand tail.
 ; Evidence: evidence/basicint_probe.out.
 ev_f_nonlet_far:
-                cp      '&'                 ; `&B` stays TEXT in the line
-                jp      z,evnl_amp
+                cp      '&'                 ; `&B101` stays text in the line
+                jp      z,evnl_fin
 ; The operand tokens that are not in ev_optab: HL on the token.
                 push    ix
                 pop     hl

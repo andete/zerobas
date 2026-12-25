@@ -33,7 +33,7 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **339** in the MSX standard work area at or above `$F380`.
+* **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **315** in the MSX standard work area at or above `$F380`.
 * **disk** — 108 declared addresses in this project's own workspace `$E000..$F37F` (103 with a machine-readable width), plus **81** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
@@ -247,7 +247,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$F459` | 255 B | `disk` | `ED_LINE` | BUFIN builds the line here (in KBUF, idle under MSX-DOS), as the CF-3300 (evidence/AE_buftmpl_watch.out); 255 B max, to BUF $F55E | `basic` TOKBUF |
 | `$F55E` |  | `basic` | `LINEBUF/STRSCR` | ASCII input line = the reference's BUF (LINEMAX B) (1 B) |  |
 | `$F55E` | 1 B | `disk` | `BD_LINE/BUF/LINEBUF` | ASCII input line = the reference's BUF (LINEMAX B) (1 B) |  |
-| `$F567` |  | `basic` | `FOR_CUR/GFX_DEXP/PU_FDESC` | [len][ptr] copy for a format that cannot move (3) |  |
+| `$F567` |  | `basic` | `FOR_CUR/GFX_DEXP/PU_FDESC` | $F567: the variable behind `=` or X in a DRAW or PLAY string, for the evaluator (40 B) |  |
 | `$F56A` | 1 B | `basic` | `PU_COMMAS/PU_WP` | pu_fmt_int scratch write pointer (2) -- ALIASED by |  |
 | `$F56B` | 1 B | `basic` | `PU_DEC` | PRINT USING `.`: decimal places requested (D-PUDOT) (1) |  |
 | `$F56C` | 1 B | `basic` | `PU_FMTLEN` | live format length (1) |  |
@@ -255,8 +255,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$F56E` | 1 B | `basic` | `PU_W` | current field width (1) |  |
 | `$F56F` | 1 B | `basic` | `PU_TYPE` | field type: 0 num #, 1 str &, 3 str ! or \..\ (1) |  |
 | `$F570` | 1 B | `basic` | `PU_FLAGS` | bit1 = wrapped, or no second pass wanted; the others belong to the field (1) |  |
-| `$F57F` | 1 B | `basic` | `GFX_DFTOP` | $F57F: X-frame stack depth, in BUFTX (statement-exclusive) (1) |  |
-| `$F580` | 32 B | `basic` | `GFX_DFSTK` | $F580: saved [ptr][end] per outer frame -- |  |
 | `$F5A0` | 1 B | `basic` | `GFX_POVF` | 1 = the stack overflowed; resident raises ERR 7 (1) |  |
 | `$F5A1` | 1 B | `basic` | `GFX_PTESTX` | gfx_paint_inside/gfx_paint_plot: pixel-under-test X (1) |  |
 | `$F5A2` | 1 B | `basic` | `GFX_PTESTY` | ...Y (1) |  |
@@ -299,7 +297,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$F667` | 2 B | `basic` | `TGT_ADDR` | $F667: element address, or 0 = scalar (2) |  |
 | `$F669` | 1 B | `basic` | `GFX_SSIZE` | $F669: SCREEN's sprite-size argument while a mode |  |
 | `$F66A` | 2 B | `basic` | `PU_FMTD` | -> the format's [len][ptr] descriptor (2) |  |
-| `$F66C` | 2 B | `basic` | `GFX_DDX` | $F66C: this command's dx (int16) (2) |  |
 | `$F672` | 2 B | `basic` | `MEMSIZ` | MS-BASIC: top of string space = HIMEM - ((MAXF+1)*267 + 2), set by mem_set (basic/main.asm) (2) |  |
 | `$F672` |  | `disk` | `MEMSIZ` | PUBLISHED: top of string space |  |
 | `$F674` | 2 B | `basic` | `STKTOP` | MS-BASIC: top of BASIC's stack = MEMSIZ - the string space, set by mem_set (2) |  |
@@ -315,7 +312,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$F69B` |  | `disk` | `FRETOP` | the string heap's low boundary -- the work area ends below it |  |
 | `$F69D` | 1 B | `basic` | `BL_STAT` | 1 B: tenant -> main (the reference's TEMP3). 0 = loaded, 1 = `load |  |
 | `$F69F` | 2 B | `basic` | `BL_OFS` | 2 B: main -> tenant, BLOAD's offset (0 = none) -- the reference's TEMP8 |  |
-| `$F6A5` |  | `basic` | `GFX_DRESUME` | $F6A5: resident->tenant: 2 = resuming (1); not 1: that is SUBFLG's for PTRGET |  |
 | `$F6A6` | 1 B | `basic` | `FCH_RDMODE` | current read: 0=INPUT# (stop at ','/CR), 1=LINE (1) |  |
 | `$F6A7` | 2 B | `basic` | `BL_PTR` | 2 B: main -> tenant, the token cursor after BLOAD (the reference's TEMP) |  |
 | `$F6AA` | 1 B | `basic` | `AUTFLG` | the standard AUTO-mode flag: with it set INLIN reads the line from column 1 ; AUTO: the character shown behind the number (1) |  |
@@ -337,8 +333,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$F6C6` |  | `disk` | `STREND` | PUBLISHED: the arrays' end -- CALL FORMAT's work area starts here |  |
 | `$F6CA` | 26 B | `basic` | `DEFTBL` | per-letter default-type map, A..Z (26) -- |  |
 | `$F6E4` | 2 B | `basic` | `FNSP` | the newest saved block, 0 = no FN call live (2) |  |
-| `$F6E8` | 1 B | `basic` | `GFX_DSUBLEN` | $F6E8: slot 0's string length (X only) (1) |  |
-| `$F6E9` | 1 B | `basic` | `GFX_DREQ` | $F6E9: tenant->resident: 0 = done, 1 = resolve an |  |
 | `$F6EA` | 1 B | `basic` | `ARY_OP/TKNAME` | an array reference: 0 = use an element, 1 = DIM (1) |  |
 | `$F6EB` |  | `basic` | `TKRADIX` | tokeniser: &H/&O accumulator radix (16 or 8) |  |
 | `$F6EC` | 1 B | `basic` | `TKRTOK` | tokeniser: &H/&O constant token to emit, $0C/$0B (1 B) |  |
@@ -350,20 +344,12 @@ extents the standard already fixes would be noise, not rigour.
 | `$F6F4` |  | `basic` | `GFX_RES/SL_SLOT` | tenant->main: a result or an error (1) |  |
 | `$F6F6` | 2 B | `basic` | `LST_HI/RN_LINE/SL_DELHI/SL_SIZE` | RENUM: the OLD number of the line it is in -- |  |
 | `$F6F8` | 2 B | `basic` | `LST_PTR/SL_DELPTR/SL_TOK` | DELETE: the statement cursor, on the token |  |
-| `$F703` | 4 B | `basic` | `GFX_DSUB` | $F703: the resolved values, 2 slots (M takes two) (4) |  |
 | `$F708` | 2 B | `basic` | `ARY_CUR` | the text cursor past the ')', from there to the end of the reference (2) |  |
 | `$F70A` | 2 B | `basic` | `GFX_X1` | endpoint 1 X (int16 LE) |  |
 | `$F70C` | 2 B | `basic` | `GFX_Y1` | LINE endpoint 1 Y (int16 LE) |  |
 | `$F70E` | 2 B | `basic` | `GFX_X2` | LINE endpoint 2 X (int16 LE) |  |
 | `$F710` | 2 B | `basic` | `GFX_Y2` | LINE endpoint 2 Y (int16 LE) |  |
-| `$F712` | 2 B | `basic` | `GFX_DPTR` | $F712: parse cursor in the current frame (2) |  |
-| `$F714` | 2 B | `basic` | `GFX_DEND` | $F714: one past the current frame's last byte (2) |  |
-| `$F716` | 2 B | `basic` | `GFX_DCMD` | $F716: current command's start cursor, |  |
-| `$F718` | 1 B | `basic` | `GFX_DSUBN` | $F718: substitutions RESOLVED for this command (1) |  |
-| `$F719` | 1 B | `basic` | `GFX_DSUBI` | $F719: substitutions SEEN so far this re-parse (1) |  |
 | `$F71A` | 2 B | `basic` | `SL_CEIL` | store_line: the ceiling a store stays below (2 B) |  |
-| `$F72C` | 2 B | `basic` | `GFX_DARG` | $F72C: last parsed argument (int16 LE) (2) |  |
-| `$F735` | 1 B | `basic` | `GFX_DFN` | $F735: 1 = N (no-update) prefix pending (1) |  |
 | `$F73D` | 1 B | `basic` | `PRMWANT` | nonzero = print the prompt (1) |  |
 | `$F74C` | 2 B | `basic` | `FN_BASE/FN_PTR/FOR_STK_END` | retired as a stack; kept only as FN_BASE's anchor below, which must not move. |  |
 | `$F74E` | 2 B | `basic` | `FN_DPTR` | 2 B: the cursor in the definition |  |
@@ -383,8 +369,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$F7A7` | 1 B | `basic` | `SV_OP` | 1 B: main -> tenant, SV_OP_* engine selector |  |
 | `$F7A7` | 1 B | `disk` | `ED_TLEN` | BUFIN: the template's length (1 B) |  |
 | `$F7A8` | 1 B | `basic` | `SV_STAT` | 1 B: tenant -> main, 0 = written, 1 = load_error |  |
-| `$F7A9` | 2 B | `basic` | `GFX_DTMP` | $F7A9: mul/sign scratch (2) |  |
-| `$F7AC` | 2 B | `basic` | `GFX_DSP` | $F7AC: tenant entry SP -- an error deep in the (2 B) |  |
 | `$F7AE` | 1 B | `basic` | `RL_LAST` | the logical line's last row at Enter (1) |  |
 | `$F7AF` | 1 B | `basic` | `RL_KEY` | main -> tenant: the key CHGET returned (main waits in CHGET, as before) (1) |  |
 | `$F7B0` | 2 B | `basic` | `PLN_NUM` | 2 B: the parsed line number (BC), $FFFF if the |  |
@@ -392,7 +376,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$F7B4` | 2 B | `basic` | `MRG_PTR` | MERGE: write cursor into LINEBUF for the current line (2) |  |
 | `$F7B6` | 1 B | `basic` | `TKLNUM` | tokeniser: 1 = line-number mode is armed (1) |  |
 | `$F7B9` |  | `basic` | `FN_PAREA_END` |  |  |
-| `$F7BA` | 2 B | `basic` | `GFX_DDY` | $F7BA: ...dy (2) |  |
 | `$F7BC` | 2 B | `basic` | `CURPTR/SW_ADDR` | current load pointer (2 bytes) -- SWPTMP+0 |  |
 | `$F7BE` |  | `basic` | `ENDPTR/SW_TYPE` | 1 B: its type (1 = string, 2/4/8 numeric) |  |
 | `$F7BF` |  | `basic` | `SW_ADDR1` | 2 B: operand 1, held across operand 2's parse |  |
@@ -421,8 +404,8 @@ extents the standard already fixes would be noise, not rigour.
 | `$F804` |  | `basic` | `FOSIGCOUNT/TKVALEND` | significant digit count = s, trailing zeros |  |
 | `$F806` | 14 B | `basic` | `FO_DIG/FPQ/MP_T` | fp_mul: DAC's digits times 1, 2, 4 and 8, packed (4 x 8) |  |
 | `$F826` |  | `basic` | `MP_ACC` | fp_mul: the 28-digit product, packed, MSD first (14, and one for the shift) |  |
-| `$F82A` | 24 B | `basic` | `GFX_VBUF/MULCAND/PLY_XSP/TKDIG` | tokeniser/formatter: significant-digit array, $F82A..$F841 |  |
-| `$F82C` | 2 B | `basic` | `MULTPLR/PLY_NUMOVF` | mul16x16_32: multiplier operand, shifted in place (2) |  |
+| `$F82A` | 24 B | `basic` | `GFX_VBUF/MULCAND/TKDIG` | tokeniser/formatter: significant-digit array, $F82A..$F841 |  |
+| `$F82C` | 2 B | `basic` | `MULTPLR` | mul16x16_32: multiplier operand, shifted in place (2) |  |
 | `$F82E` | 4 B | `basic` | `MUL32` | mul16x16_32: 32-bit unsigned product, LE |  |
 | `$F83E` |  | `basic` | `DIVPAD/SQR_Q` | fp_div: the divisor, packed BCD at nibbles 1..14 (8) |  |
 | `$F842` | 1 B | `basic` | `TKPOS` | running digit-position counter (1) |  |
@@ -467,8 +450,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$F956` | 2 B | `basic` | `INP_CURSOR` | console INPUT LINEBUF read pointer (2 B) |  |
 | `$F958` | 1 B | `basic` | `GFX_SFLAGS` | $F958: which arguments were GIVEN -- (1 B) |  |
 | `$F959` | 6 B | `basic` | `QUETAB` | 4 x 6-byte ring descriptors (3 voice + 1 RS232) |  |
-| `$F971` |  | `basic` | `PLY_LASTDUR` | QUEBAK+0 (2): saved write pointer across pt_length |  |
-| `$F973` |  | `basic` | `PLY_PKMODE` | QUEBAK+2 (1): pt_put writes (1) or skips (0) the |  |
 | `$F975` | 128 B | `basic` | `VOICAQ` | voice-0 packet buffer (128 B) |  |
 | `$F9F5` | 128 B | `basic` | `VOICBQ` | voice-1 packet buffer (128 B) |  |
 | `$FA75` | 128 B | `basic` | `VOICCQ` | voice-2 packet buffer (128 B) |  |
@@ -477,11 +458,9 @@ extents the standard already fixes would be noise, not rigour.
 | `$FB21` | 1 B | `basic` | `DISKSLOT_OK` | nonzero = DISKSLOT valid (1 B; the disk ROM's drive count once INIT ran) |  |
 | `$FB21` | 1 B | `disk` | `DISKSLOT_OK` | nonzero = DISKSLOT valid (1 B; the disk ROM's drive count once INIT ran) |  |
 | `$FB22` | 1 B | `basic` | `DISKSLOT` | disk ROM slot id for CALSLT (1) |  |
-| `$FB35` |  | `basic` | `AUDIO_VMASK` | $FB35 main->tenant: voices-present bitmask |  |
 | `$FB36` | 2 B | `basic` | `BN_PTR` | SAVSP, idle: main <-> tenant: filename ptr (in) / |  |
 | `$FB38` |  | `basic` | `VOICEN` | voice currently being parsed (0..2) |  |
-| `$FB3B` | 1 B | `basic` | `GFX_DVLEN` | $FB3B: MCLLEN, published: that string's length (1) |  |
-| `$FB3C` | 2 B | `basic` | `GFX_DVAL/MCLPTR` | $FB3C: MCLPTR, published: the string DRAW parses; or the resolved int16 (2) |  |
+| `$FB3C` |  | `basic` | `MCLPTR` | address of the MML string being parsed (source cursor) |  |
 | `$FB3E` |  | `basic` | `QUEUEN` | active queue # scratch (0..2) |  |
 | `$FB3F` |  | `basic` | `MUSICF` | bitmask: bit v = voice v queue active (SET LAST) |  |
 | `$FB40` |  | `basic` | `PLYCNT` | count of PLAY statements parsed, not yet executed |  |
@@ -509,16 +488,13 @@ extents the standard already fixes would be noise, not rigour.
 | `$FCA6` | 1 B | `basic` | `GRPHED/GRP_HDR` | 1 = a CHR$(1) header is pending on the GRP: channel (the next byte draws |  |
 | `$FCA8` | 1 B | `basic` | `INSFLG` | published insert-mode flag: $FF on, 0 off (1 B) |  |
 | `$FCA9` |  | `basic` | `CSRSW` | cursor display: 0 = off, 1 = on |  |
-| `$FCAE` | 1 B | `basic` | `AUDIO_STATUS/BN_STAT/CM_STATUS/DEFT_STATUS/DISKOP_STATUS/LE_STATUS` | $FCAE tenant->main: 0 ok / nonzero ERR code |  |
+| `$FCAE` | 1 B | `basic` | `BN_STAT/CM_STATUS/DEFT_STATUS/DISKOP_STATUS/LE_STATUS` | tenant -> main: 0 ok / 1 reject (-> CF) (1) |  |
 | `$FCAF` |  | `basic` | `SCRMOD` | current screen mode (0..3) |  |
 | `$FCB2` | 1 B | `basic` | `GFX_B` | PAINT's border colour (the reference's BRDATR), range-checked against the mode's |  |
 | `$FCB3` | 2 B | `basic` | `GXPOS` | pending plot X (int16 LE) |  |
 | `$FCB5` | 2 B | `basic` | `GYPOS` | pending plot Y (int16 LE) |  |
 | `$FCB7` | 2 B | `basic` | `GRPACX` | last-referenced point X (int16 LE) |  |
 | `$FCB9` | 2 B | `basic` | `GRPACY` | last-referenced point Y (int16 LE) |  |
-| `$FCBB` | 1 B | `basic` | `GFX_DFB` | $FCBB: 1 = B (blank move) prefix pending; the reference's DRWFLG (1) |  |
-| `$FCBC` | 1 B | `basic` | `GFX_DSCALE` | $FCBC: persistent scale, quarter units; the reference's DRWSCL |  |
-| `$FCBD` | 1 B | `basic` | `GFX_DANGLE` | $FCBD: persistent angle 0..3; the reference's DRWANG (1) |  |
 | `$FCBE` |  | `basic` | `RUNFLAG` | 1 = ,R handoff requested (set while parsing) (1) -- the published RUNBNF |  |
 | `$FCBF` |  | `disk` | `SAVENT` | PUBLISHED: BSAVE / BLOAD's execution address |  |
 | `$FCC1` | 1 B | `basic` | `EXPTBL` | expanded-slot flags, 1 byte/primary, bit7 = expanded |  |

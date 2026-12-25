@@ -435,10 +435,7 @@ __MEAS_LOW_END:
                 include "basic/screen.asm"
 
 
-; PLAY statement's resident stub (defines `ex_play`): evaluates up to three MML
-; string arguments, marshals each into its VCB, then hands off to the page-1
-; MML-parser tenant (sub/playparse.asm) with one subrom_call
-; (docs/spec-basic-audio-play-slice2a.md).
+; The PLAY(n) function; the statement is in our sub-ROM (sub/mcl.asm).
                 include "basic/play.asm"
 
 ; Interrupt traps (docs/spec-basic-interrupt-traps.md): the BASIC side. The events

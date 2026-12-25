@@ -145,32 +145,6 @@ iscntc:
 ; DE, HL and the interrupt state kept (docs/bios/PNTINI.md R-PI-BDR / R-PI-AF /
 ; R-PI-KEEP).
 
-; STRTMS ($0099): measured on the VG-8020. PLYCNT counts PLAY statements queued and
-; not yet started; STRTMS with MUSICF != 0 or PLYCNT = 0 does nothing, else st_go:
-; PLYCNT - 1 and MUSICF := 7 -- all three voices fetch on. The same code is PLAY's
-; start (st_go, from the parser tenant, sub/playparse.asm) and the servicer's sync,
-; where every voice has reached its end marker (basic/playsvc.asm). st_go sits in
-; island 1 (basic/island-0160.asm).
-; Registers as the VG-8020's (docs/bios/STRTMS.md R-ST-REGS): playing -- A = MUSICF,
-; F its OR flags, HL kept; nothing waiting -- A 0, F $44, HL = PLYCNT ($FB40); started
-; -- A 7, F the flags DEC leaves on PLYCNT (st_go's), HL 1, and each voice's first
-; word ($FB41, $FB66, $FB8B) := 1 (R-ST-PLAY; zerobas's PLAY keeps nothing in a
-; VCB's bytes 0-1).
-; st_start: the start itself, jumped to from st_go and by the player's next round.
-; PLYCNT - 1 (F as DEC leaves it), MUSICF := 7, A = 7, and each voice's first word
-; := 1: the player's counter, so every voice reads its first packet on the next
-; frame. HL = 1; B, C, D, E, IX, IY kept.
-st_start:
-                ld      hl,PLYCNT
-                dec     (hl)
-                ld      a,7
-                ld      (MUSICF),a
-                ld      hl,1
-                ld      (VCBA),hl
-                ld      (VCBB),hl
-                ld      (VCBC),hl
-                ret
-
 ; PUTQ ($00F9) -- A = the queue (0..2), E = the byte. The VG-8020's steps PUT first,
 ; then writes (three bytes land at VOICAQ+1..3, PUT 3), as its rings are read;
 ; C-BIOS's writes at PUT and then steps it. A full queue: Z, nothing written, B / C

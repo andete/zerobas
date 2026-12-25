@@ -78,12 +78,6 @@ zb_chget:
                 halt                        ; (CHSNS enabled interrupts)
                 jr      zb_chget
 
-; st_go -- PLAY's start, entered by the parser tenant through the resident ABI
-; (the address is pinned): st_play (basic/biosfnk.asm) starts the music when it
-; is idle and a ring holds something.
-st_go:
-                jp      st_play
-
     IF $ > $0200
                 db      ISLAND_BEFORE_JUMPTABLE_OVERRAN_0200__IT_WOULD_OVERWRITE_CBIOS
     ENDIF

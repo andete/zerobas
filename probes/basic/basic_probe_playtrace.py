@@ -20,7 +20,7 @@ drain, R7 never touched (stays $B8), MUSICF completion, and a DI-safety liveness
 page-1-resident servicer is always mapped when the ISR fires, §4a).
 
 Heavy + oracle-dependent (boots openMSX per case; needs your VG-8020 reference ROM).
-The emulator-free fast layer is tests/test_play_frame_sim.py under `unit-test`.
+The arithmetic alone is tests/test_mcl.py under `unit-test`.
 Scope one case with `make play-trace-acceptance ONLY=env`.
 """
 import argparse, os, sys

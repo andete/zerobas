@@ -380,35 +380,6 @@ asc_empty:
                 ld      a,5                 ; Illegal function call, VALTYP 3 (a string was the
                 ld      e,3                 ; last thing evaluated)
                 jp      raise_now_t
-; `&B` binary literal. Both references crunch `&B101` as typed characters (no
-; token; basic/PROVENANCE.md "&O / &B") and read them when the line runs: the number stops at the first byte
-; that is not 0/1 (`PRINT &B12` prints 1 and 2), a bare `&B` is 0, and a
-; seventeenth significant digit is Overflow. `&` + anything else takes the
-; existing path.
-; Evidence: evidence/ampb_run2.out.
-evnl_amp:
-                inc     ix
-                call    ev_sp               ; `& B101` too
-                cp      'B'                 ; (the crunch uppercases `&b`)
-                ld      a,'&'
-                jp      nz,ev_f_missop      ; not &B: Syntax error (expr.asm)
-                ld      de,0
-evnl_blp:
-                inc     ix
-                ld      a,(ix+0)
-                sub     '0'
-                cp      2
-                ret     nc                  ; DE = the value, IX past the digits
-                ex      de,hl
-                add     hl,hl               ; a 1 shifted out of bit 15 ->
-                ex      de,hl
-                jr      c,evnl_bovf         ; Overflow, as on the VG-8020
-                or      e
-                ld      e,a
-                jr      evnl_blp
-evnl_bovf:
-                ld      a,6                 ; Overflow at once, VALTYP 8 as on the
-                jp      raise_now8          ; VG-8020
 ev_ff_val:
                 call    ev_str_arg          ; STRPTR -> the string-arg descriptor;
                                             ; IX advanced past ')'

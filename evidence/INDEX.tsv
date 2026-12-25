@@ -1707,7 +1707,7 @@ evidence/PG0SVC_run.out	d2a2e7fc2587	evidence/pg0svc_run.py	<pg0svc disk> MACHIN
 evidence/PHYDIO_review1.md	bdc7b881c196				n/a	
 evidence/PHYDIO_review3.md	f5b62e04bbf1				n/a	
 evidence/PHYDIO_review4.md	6a5788ca2d95				n/a	
-evidence/PLAYLONG_run1.out	06b43d371893	probes/basic/basic_probe_strtms.py			inferred	cite:sub/playparse.asm
+evidence/PLAYLONG_run1.out	06b43d371893	evidence/playlong_probe.py			inferred	cite:todo/done/D-PLAYLONGTIME.md
 evidence/RDBLKB_cf.out	c78828a2d01d	probes/disk/build_devnx_disk.py	--asm rdblkb.asm --dos-disk <Microsoft MSX-DOS 1.03 + COMMAND 1.11 disk> --out <dsk>; then the CF-3300 boots <dsk> with a breakpoint at the published DSKIO entry $4010 logging its registers (scratch script), spaces typed every 1.5 s for the swap prompts		stated	file
 evidence/README.md	62bf6fe9a651				n/a	
 evidence/REFWRITES_union.out	06b43d371893				unknown	
@@ -4017,6 +4017,8 @@ evidence/mbtime_after.out	1192bf95f108	disk_probe_5e10.py			inferred	cite:todo/o
 evidence/mbtime_probe.py	1192bf95f108				n/a	
 evidence/mbtime_run.out	1192bf95f108	probes/disk/disk_probe_5e10.py			inferred	cite:disk/docs/fixed/5E10.md
 evidence/mc_layout_probe.py	4aaa085e8676				n/a	
+evidence/mclread_probe.out		evidence/mclread_probe.py			stated	file
+evidence/mclread_probe.py					n/a	
 evidence/mdr_probe.py	e7bc1cc26c52				n/a	
 evidence/media_sweep.py	2c833784b905				n/a	
 evidence/memboot_probe.py	f0dac4beebad				n/a	
@@ -4348,11 +4350,15 @@ evidence/playrate_dots2.out	89af5cdfdd1c				unknown
 evidence/playrate_grid_3way.out	c3555311736e				unknown	
 evidence/playrate_rdot.out	7fe97cae071d				unknown	
 evidence/playrate_rest_after.out	7fe97cae071d				unknown	
+evidence/playspeed_probe.out		evidence/playspeed_probe.py			stated	file
+evidence/playspeed_probe.py					n/a	
 evidence/playstart_grid.out	788b1f1021c7				unknown	
 evidence/playtemp.out	6492ace752a7	evidence/playtemp_probe.py			stated	file
 evidence/playtemp_probe.py	6492ace752a7				n/a	
 evidence/playtrace_run1.out	8eac343a65b6	probes/bios/play_trace.py			stated	file
 evidence/playtrace_run2.out	8eac343a65b6	probes/bios/play_trace.py			stated	file
+evidence/playwait_probe.out		evidence/playwait_probe.py			stated	file
+evidence/playwait_probe.py					n/a	
 evidence/playx2_probe.py	fc079d6c368e				n/a	
 evidence/playx_after.out	b7864309fba8				unknown	
 evidence/playx_probe.py	c768d0892351				n/a	
@@ -4364,7 +4370,7 @@ evidence/playxyz_20261104.out	81c990f010cf				unknown
 evidence/plotclip_knife.out	582e1e7c09ff	evidence/plotclip_knife.py			inferred	name
 evidence/plotclip_knife.py	582e1e7c09ff				n/a	
 evidence/plycnt_probe.py	ea2a3eadef76				n/a	
-evidence/plycnt_run.out	ea2a3eadef76	probes/bios/play_trace.py			inferred	cite:sub/playparse.asm
+evidence/plycnt_run.out	ea2a3eadef76				unknown	
 evidence/plycnt_run2.out	ea2a3eadef76				unknown	
 evidence/plycnt_run3.out	ea2a3eadef76				unknown	
 evidence/plycnt_run5.out	232a6e25544a				unknown	
@@ -4490,6 +4496,8 @@ evidence/ramshift_apply.out	0e48e6d3bcd8				unknown
 evidence/ramshift_disk.out	0e48e6d3bcd8				unknown	
 evidence/ramshift_ramfree.out	0e48e6d3bcd8	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \		stated	file
 evidence/ramshift_txtceil.out	0e48e6d3bcd8	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \		stated	file
+evidence/rawnum_probe.out		evidence/rawnum_probe.py			stated	file
+evidence/rawnum_probe.py					n/a	
 evidence/rawval_f22.out	a6b1f5602456	evidence/rawval_probe.py			inferred	cite:docs/spec-basic-df2-2-intarg-coercion.md
 evidence/rawval_probe.py	4948685264e7				n/a	
 evidence/rdrndfix_kwram.out	3ab541b364f0	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \		stated	file
@@ -5096,6 +5104,8 @@ evidence/varptrch_run.out	00ee880b353d	evidence/varptrch_probe.py			inferred	cit
 evidence/varptrn_probe.py	7e9742b28c80				n/a	
 evidence/vartab_knife.out	fb17b447a124				unknown	
 evidence/vartab_run.out	681ce39d2d6d	probes/basic/basic_probe_vartab.py	Philips_VG_8020		stated	file
+evidence/vcbstate_probe.out		evidence/vcbstate_probe.py			stated	file
+evidence/vcbstate_probe.py					n/a	
 evidence/vdpdom_run.out	28aeb7b32b07				unknown	
 evidence/vdpie_probe.py	fa90dd8c412b				n/a	
 evidence/vdpstmt2_probe.out	b7379d3fa0f1	evidence/vdpstmt2_probe.py			stated	file

@@ -70,6 +70,5 @@ tm_err2:
                                             ; ld bc,nn: steps over the next 2-byte load
 tm_err24:
                 ld      a,24                ; Missing operand
-tm_raise:
                 jp      raise_error
 

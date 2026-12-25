@@ -392,7 +392,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     #   * `>` and `<` are not MSX1 MML: both references answer Illegal function call to all
     #     three spellings tried, so tools/kwforms.py's PLAY bar has ten forms.
     # Every row sets its own `O`/`L`/`T`/`V` inside its own MML string. The VCB state
-    # persists across `PLAY` statements (tests/test_play_parse.py "state persists"), as
+    # persists across `PLAY` statements, as
     # DRAW's angle and scale do, so a row that relied on the defaults would read
     # whatever its neighbour left behind.
     # `AND 15` is not cosmetic. The VG-8020 reads R8 back as $80|value and R13 as

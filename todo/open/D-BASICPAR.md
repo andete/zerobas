@@ -32,6 +32,10 @@
         (evidence/chsnskey_probe.py and .out). `BEEP` sounds what `SET BEEP` chose.
       ✅ **STEP 3, `PSET`, `PRESET`, `LINE`, `CIRCLE` 2026-12-25**: drawn through the BIOS's pixel calls and counted in the published cells, as the VG-8020, NMS 8250
         and FS-A1WSX do (evidence/drawcalls_probe.py and .out, evidence/circcount_probe.py and .out, `circcount-acceptance`). In sub/grstmt.asm; about 1,700 bytes became 1,010, and our own copy of `SETC` (125) went.
-        None is slower than the reference in SCREEN 2, 3 or 5 (evidence/drawspeed2_probe.out). ➡️ Next: `DRAW` with `PLAY`'s reader, then `PAINT`.
+        None is slower than the reference in SCREEN 2, 3 or 5 (evidence/drawspeed2_probe.out). 
+      ✅ **STEP 3, `DRAW` AND `PLAY` 2026-12-25**: one reader for both strings, in sub/mcl.asm, 2,290 bytes less; 373 strings and 29 full queues as the VG-8020 and NMS 8250
+        answer (`mclread-acceptance`, `playwait-acceptance`), PLAY's state in the published voice blocks as they keep it (evidence/vcbstate_probe.py and .out). Fixed on the way: a number as plain
+        text in an expression is read whole, `1E1` and `&HA` too (`rawnum-acceptance`). `DRAW` takes 0.76 to 0.87 of the reference's time, `PLAY` about a third
+        (evidence/drawspeed2_probe.out, evidence/playspeed_probe.py and .out). ➡️ Next: `PAINT`.
       ➡️ Step 2 is done on the MSX2 machine but for `KEY(n)`'s traps, which work as on MSX1. MSX2+ and turbo R follow the MSX2 machine: on the MSX2+ slot 3 is
         full, and the turbo R's BIOS is about 700 bytes longer before BASIC and keeps `slot0_page1` in page 1.

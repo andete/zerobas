@@ -117,6 +117,8 @@ main basic/field.asm unused basicint_73e5
 main basic/field.asm unused binl_run
 main basic/field.asm unused basicint_taprd
 main basic/field.asm unused basicint_tapst
+main basic/expr.asm unused str_eval_desc
+main basic/files.asm unused bp_ret
 main basic/program.asm unused dev_lpt
 main basic/field.asm unused gp_raise
 main basic/field.asm unused ms_crdo
@@ -151,7 +153,6 @@ main basic/interp.asm unused es_noentry
 main basic/interp.asm unused raise_error_forced
 main basic/interp.asm unused readyr
 main basic/main.asm unused rn_undefined
-main basic/island-0160.asm unused st_go
 main basic/island-0b18.asm unused sub_isr_main
 main basic/list.asm unused list_all
 main basic/main.asm unused __MEAS_LOW_END
@@ -213,8 +214,6 @@ sub lineedit.asm unused lrn_valid
 sub lineedit.asm unused lrno_line
 sub paintbios.asm unused PB_READC
 sub paintbios.asm unused pb_scanr
-sub playparse.asm unused pep_done
-sub playparse.asm unused pt_emit_env
 sub readline.asm unused rl_first
 sub readline.asm unused rsr_marks
 sub strheap.asm unused gc_slow
