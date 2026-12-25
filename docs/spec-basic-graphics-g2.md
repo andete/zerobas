@@ -24,7 +24,7 @@
 > measured empirically ([[graphics-arc]] direct-port fragility). Implementation:
 > [sub/graphics.asm](../sub/graphics.asm), [basic/graphics.asm](../basic/graphics.asm),
 > [probes/basic/basic_probe_graphics.py](../probes/basic/basic_probe_graphics.py),
-> [tests/test_graphics.py](../tests/test_graphics.py).
+> and `tests/test_graphics.py`, gone with the pixel routines on 2026-12-25.
 
 The §9 decisions are approved and the three open measurements (G2-d/f/g) are RESOLVED
 on the Philips VG-8020 (folded into §4/§5/§6/§9 and arc §11.5/§11.8/§11.9).

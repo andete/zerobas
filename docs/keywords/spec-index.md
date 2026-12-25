@@ -121,7 +121,7 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `PRESET` | [graphics](../concepts/screen-modes.md) | VRAM + VDP registers | VG-8020 | [user page](PRESET.md) | — | — |
 | `LINE` | [graphics](../concepts/screen-modes.md) | VRAM + VDP registers | VG-8020 | [user page](LINE.md) | — | — |
 | `CIRCLE` | [graphics](../concepts/screen-modes.md) | VRAM + VDP registers | VG-8020 | [user page](CIRCLE.md) | — | — |
-| `PAINT` | [graphics](../concepts/screen-modes.md) | VRAM + VDP registers | VG-8020 | [user page](PAINT.md) | — | D-PAINTCOL255 |
+| `PAINT` | [graphics](../concepts/screen-modes.md) | VRAM + VDP registers | VG-8020 | [user page](PAINT.md) | — | — |
 | `DRAW` | [graphics](../concepts/screen-modes.md) | VRAM + VDP registers | VG-8020 | [user page](DRAW.md) | — | — |
 | `POINT` | [graphics](../concepts/screen-modes.md) | VRAM + VDP registers | VG-8020 | [user page](POINT.md) | — | — |
 | `SPRITE` | [graphics](../concepts/screen-modes.md) | VRAM + VDP registers | VG-8020 | [user page](SPRITE.md) | — | — |

@@ -1460,12 +1460,35 @@ nsetcx_last:
                 ld      a,$FF
                 jr      nsetcx_part
 
-; Other modes: a pixel at a time; only L counts, 0 as 256.
+; Other modes: a block at a time, or both blocks of a byte at once; only L
+; counts, 0 as 256.
 nsetcx_px:
                 push    hl
+                dec     l
+                jr      z,nsetcx_one    ; the last one
+                ld      a,(CMASK)
+                rla
+                jr      nc,nsetcx_one   ; the right one of a byte
+                ld      a,(ATRBYT)
+                ld      h,a
+                add     a,a
+                add     a,a
+                add     a,a
+                add     a,a
+                or      h
+                ld      hl,(CLOC)
+                call    wrtvrm
+                ld      de,8
+                add     hl,de
+                ld      (CLOC),hl       ; CMASK stays: the left one
+                pop     hl
+                dec     l
+                jr      nsetcx_less
+nsetcx_one:
                 call    setc
                 call    rightc
                 pop     hl
+nsetcx_less:
                 dec     l
                 jr      nz,nsetcx_px
                 ret
@@ -1510,12 +1533,14 @@ pntini_atrbyt:
 ;                 the run, or the row's last pixel
 ;            CSAVEA, CSAVEM - the run's first pixel
 ;            FILNAM+1 - SCREEN 2 and 4: the run's length, for SCANL
+;            C  - not 0 when a pixel of the run did not have the colour ATRBYT
 ; Registers: AF, BC, DE, HL
 ; Remark   : The run is painted as NSETCX sets pixels; in SCREEN 3 always.
 ;            Nothing is painted or saved when the skip ends the call.
 ;            Interrupts are on afterwards. SCREEN 5-8: the sub-ROM's.
 scanr:
                 ld      hl,0
+                ld      c,l
 scanr_skip:
                 call    scan_border
                 jr      nz,scanr_run
@@ -1552,6 +1577,7 @@ scanr_paint:
                 jr      z,scanr_end
 scanr_fill:
                 ex      de,hl           ; DE = the run's length
+                push    bc
                 push    hl
                 push    de
                 call    fetchc
@@ -1567,17 +1593,27 @@ scanr_fill:
                 call    storec
                 pop     hl
                 pop     de
+                pop     bc
 scanr_end:
                 ei
                 ret
 
-; Output   : Z if the pixel at the graphics cursor has the border colour
+; Output   : Z if the pixel at the graphics cursor has the border colour;
+;            C not 0 if it has neither that one nor ATRBYT, else as it was
 ; Registers: AF, C
 scan_border:
+                push    hl
                 call    readc
+                ld      hl,BRDATR
+                cp      (hl)
+                jr      z,scan_pop
+                ld      hl,ATRBYT
+                sub     (hl)
+                or      c
                 ld      c,a
-                ld      a,(BRDATR)
-                cp      c
+                or      h               ; NZ
+scan_pop:
+                pop     hl
                 ret
 
 ; Output   : C if the graphics cursor is on its row's last pixel (X 255,
@@ -1600,6 +1636,7 @@ scan_last:
 ;            paints them in ATRBYT
 ; Output   : HL - the number of pixels counted
 ;            CLOC, CMASK - the leftmost pixel counted, or the start
+;            C  - not 0 when a pixel counted did not have the colour ATRBYT
 ; Registers: AF, BC, DE, HL
 ; Remark   : SCREEN 2 and 4: paints HL + K pixels, as NSETCX sets them, with
 ;            K the run length of the last SCANR (FILNAM+1), so that one
@@ -1608,6 +1645,7 @@ scan_last:
 ;            SCREEN 5-8: the sub-ROM's.
 scanl:
                 ld      de,0
+                ld      c,e
 scanl_count:
                 call    leftc
                 call    scan_last       ; stepped off the row's start onto
@@ -1617,6 +1655,7 @@ scanl_count:
                 inc     de
                 jr      scanl_count
 scanl_back:
+                push    bc
                 call    rightc
                 call    fetchc
                 push    hl
@@ -1641,6 +1680,7 @@ scanl_end:
                 pop     hl
                 call    storec          ; SCREEN 3: NSETCX moved the cursor
                 ex      de,hl
+                pop     bc
                 ei
                 ret
 

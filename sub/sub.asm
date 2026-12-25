@@ -20,7 +20,7 @@
 ;   page 1: the math functions (mathwrap and the fp_* files), deftype, lofu32,
 ;           errtrap, mcl, lineedit, casmatch, title, fcbname,
 ;           bload, save, errmsg, lineno, punum, readline, cursor,
-;           grpprt, edctrl, frelive, loadsave, tapeprog, scrstmt, pgmedit, beep, paintbios.
+;           grpprt, edctrl, frelive, loadsave, tapeprog, scrstmt, pgmedit, beep, paint.
 ; Besides the tenants this file holds the page-0 interrupt entry (sub_isr), the
 ; two call-backs into the main ROM (p0cb, p1cb), a boot-gate PING in each page, an
 ; interrupt self-test tenant, and the pads that fill both pages to the 32 KB end.
@@ -437,7 +437,9 @@ sub_p1_table:
                 ret                             ; 34: free; 35.. stay put
                 nop
                 nop
-                jp      paint_tenant            ; 35 (SUBROM_IDX_PAINT) PNTINI / SCANR / SCANL (sub/paintbios.asm); C = the op
+                ret                             ; 35: free
+                nop
+                nop
                 ret                             ; 36: retired (was LOAD's line walk; the disk ROM's
                 nop                             ;   H.BINL loads the program now)
                 nop
@@ -606,7 +608,7 @@ p1cb:
                 include "sub/pgmedit.asm"
                 include "sub/grstmt.asm"
                 include "sub/mcl.asm"           ; DRAW and PLAY
-                include "paintbios.asm"         ; PNTINI / SCANR / SCANL
+                include "sub/paint.asm"
 
 ; --- pad page 1 to the 32 KB ($8000) end -----------------------------------
 ; Page-1 free space is $8000 - __MEAS_SUB_P1_END, read by tools/check_sub_walls.py

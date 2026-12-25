@@ -8,8 +8,6 @@ SPDX-License-Identifier: BSD-2-Clause
 
 > **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
 > errors ✓ · RAM usage not yet proven · every error ✓. No known divergence.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
 
 ## Summary
 
@@ -49,9 +47,17 @@ PAINT [STEP](<x>,<y>)[,[<colour>][,<border>]]
 - **The start point must be on the screen.** Unlike [`PSET`](PSET.md), an
   off-screen start is error 5; (255,191) is the last point accepted. The last
   point moves to the start point either way, before the error.
-- **A fill can run out of memory** (error 7, `Out of memory`) — on the
-  reference only when free memory is cut very low with `CLEAR`. Both machines
-  keep the fill's work list in the free memory below the stack.
+- **A fill can run out of memory** (error 7, `Out of memory`), when free memory
+  is cut very low with `CLEAR` or the picture has very many pockets. The
+  stretches that wait are kept on the machine stack, 6 bytes each. A comb of 90
+  teeth needs `FRE(0)` 671 on the VG-8020 and on zerobas, and 711 on the NMS 8250
+  ([`paintmem_probe.out`](../../evidence/paintmem_probe.out)).
+- **In SCREEN 3 a row that is wholly in the paint's colour already stops it**: what
+  lies behind it stays as it was.
+- **A pocket in the last column can stay unpainted.** Where a stretch reaches the
+  right edge of the screen and sticks out beyond the row it came from, the way back
+  starts one pixel too far to the left, so a dot at X 255 next to a line at X 254
+  may be left. The VG-8020 does this, and zerobas does too.
 - **SCREEN 0 or 1** is `Illegal function call`.
 
 | you write | you get |
@@ -108,9 +114,8 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 
 ## Differences from the reference
 
-In 2 of 448 random pictures the VG-8020 leaves a pocket one pixel wide at the
-right edge of the screen (column 255) unpainted, and zerobas paints it
-(D-PAINTCOL255).
+None known: 448 random pictures are the same, in what is seen and in the bytes of video
+memory ([`paint_random.out`](../../evidence/paint_random.out)).
 
 The one rung not yet proven is **RAM usage**.
 
@@ -142,29 +147,49 @@ The one rung not yet proven is **RAM usage**.
   fill colour when another border was given, and could stop at a line in another
   colour: it painted while it was still looking for the end of a row, which
   turned the next line's pixels into the fill colour. In 448 random pictures
-  about one in twelve looked different; now 2 do
-  ([`paint_random.out`](../../evidence/paint_random.out)).
+  about one in twelve looked different, after it 2.
 - **The fill's work list moved** (2026-09-27, D-PAINTSP). It was a fixed
   table; it now grows down below the stack, as on the reference. Joost ruled
   on 2026-09-27: *"re-architect: grow below SP"*. Its first version kept too
   large a safety margin and ran out of memory on a simple fill the VG-8020
   completes; the test caught that before it shipped.
 
+- **The same way through the picture** (2026-12-25). Both references go through a
+  picture in one order, which the calls to `SCANR`, `SCANL`, `TUPC` and `TDOWNC`
+  show: 44 pictures, on the VG-8020 and the NMS 8250, call by call the same
+  ([`paintorder_probe.out`](../../evidence/paintorder_probe.out)). zerobas had a way
+  of its own, which painted the last column's pockets and was half as slow again in
+  `SCREEN 3`. It now takes the references' way, and the last 2 of the 448 pictures
+  are the same too.
+
+## How it goes through a picture
+
+`PAINT` works in stretches: the pixels of one row between two border pixels.
+
+1. From the start, `SCANR` paints to the right and `SCANL` to the left. That stretch waits for
+   the way down, and the fill goes up.
+2. One row further it looks at the pixels next to the stretch, from its left end.
+   The run it finds may be longer than what it came from on either side.
+   - **It sticks out to the left** by two pixels or more: that part goes back the other
+     way, at once.
+   - **It sticks out to the right**: that part waits, to go back the other way too.
+   - **It ends early**: the run waits, and the rest of the pixels are looked at first.
+3. A stretch in which nothing changed is not followed. At the edge of the screen, or with
+   nothing left to do, it takes the stretch that waited last.
+
+How long it takes, next to the reference
+([`drawspeed2_probe.out`](../../evidence/drawspeed2_probe.out)): 0.94 of its time in `SCREEN 2`, 0.77 for a box and 0.69 for the whole screen
+in `SCREEN 3`, 0.88 and 1.01 in `SCREEN 5`.
+
 ## Where it lives
 
-`ex_paint` in [basic/graphics.asm](../../basic/graphics.asm) reads the
-arguments and checks the start point; the fill is `gfx_paint_op` and
-`gfx_paint_flood` in [sub/graphics.asm](../../sub/graphics.asm), with the
-border test in `gfx_paint_inside` / `gfx_paint_passable`.
+[sub/paint.asm](../../sub/paint.asm), for `SCREEN 2` to `4`; from `SCREEN 5` on it is the BIOS's sub-ROM's. It reads the
+arguments, sets the border with `PNTINI`, puts the cursor with `SCALXY` and `MAPXYC`, and does the rest with the calls above, in
+[cbios/src/video_msx1.asm](../../cbios/src/video_msx1.asm). These tell in C whether they met another colour than the paint.
 
-`ex_paint` hands the fill to the sub-ROM graphics tenant with `GFX_OP` = 5: the
-colour in `GFX_C`, the border in `GFX_B` (the reference's `BDRATR`, `&HFCB2`),
-the start point in the work-area cells `GXPOS`/`GYPOS`, which is why the last
-point moves before the fill. The tenant runs with interrupts on and turns them
-off only around each pixel's video-memory access. The work list is not a fixed
-table: it grows down from 128 bytes below the stack pointer toward the end of
-the arrays, three bytes per span (row, left, right); when it would cross them
-the tenant sets `GFX_POVF` and `ex_paint` raises error 7.
+It has no memory of its own. What it keeps is in the published cells `LOHMSK` (`&HF949`) to `RTPROG` (`&HF955`), with the
+reference's meaning: the way it goes (`PDIREC`), the stretch's length (`MOVCNT`), what is left to look at (`SKPCNT`), the
+part to the left (`LOHADR`, `LOHMSK`, `LOHCNT`, `LOHDIR`), and whether something was painted (`LFPROG`, `RTPROG`).
 
 ## Related concepts
 
@@ -175,6 +200,9 @@ the tenant sets `GFX_POVF` and `ex_paint` raises error 7.
 - `make graphics-acceptance` — fills in SCREEN 2 and SCREEN 3 read back
   against the VG-8020, including the whole-screen rule and the start-point
   rules.
+- `make paintorder-acceptance` — the order, call by call, in 44 pictures, and the free
+  memory it needs, on the MSX1 and the MSX2 machine.
+- `make paintbios-acceptance` — `SCANR` and `SCANL` by themselves.
 - `make lineerr-acceptance` — the off-screen start point and the work area.
 - `make kwsweep` — the fill, a non-default colour, a separate border
   (in SCREEN 3), and one error row per code.

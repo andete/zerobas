@@ -196,19 +196,6 @@ ndd_dev:                                    ; NZ: the disk arm, whose parse asks
 ; (The event-trap statements, basic/trapstmt.asm, are included in main page 1; the
 ; no-FN-call walk of var_find_typed and basic/varfind.asm are not low-region
 ; tenants.)
-; scan_isbd: the paint tenant's border test (sub/paintbios.asm). Z iff the pixel at
-; the cursor is the border colour (GFX_B); HL / DE / BC kept. In the low region
-; because it must be mapped while a page-1 tenant runs.
-; Evidence: evidence/CL_run3.out, evidence/GI_run1.out, evidence/GI_run2.out, evidence/OD_run1.out,
-;   evidence/initio_run4.out.
-scan_isbd:
-                call    $011D               ; READC
-                push    hl
-                ld      hl,GFX_B
-                cp      (hl)
-                pop     hl
-                ret
-
 ; outdo_dest: OUTDO's ($0018) destination, after its hook. With PRTFLG non-zero
 ; OUTDO prints through the printer arm (bios_outdlp, basic/biosfnk.asm), as the
 ; VG-8020 (TAB columns tracked in LPTPOS). PRTFLG 0 keeps pchar (the screen, or the

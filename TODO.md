@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (151)
+## Open (150)
 
 ### TIER 1 (12)
 
@@ -56,10 +56,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **There is no single RAM map, and that makes every RAM question expensive** -> [X-THERE-IS-NO-SINGLE-RAM-MAP](todo/open/X-THERE-IS-NO-SINGLE-RAM-MAP.md) <!-- item:open/X-THERE-IS-NO-SINGLE-RAM-MAP -->
 - [ ] **Tokenised LOAD costs more per byte than the reference, and that is not the interpretation gap** -> [X-TOKENISED-LOAD-IS-5-8-THE](todo/open/X-TOKENISED-LOAD-IS-5-8-THE.md) <!-- item:open/X-TOKENISED-LOAD-IS-5-8-THE -->
 
-### TIER 6 (70)
+### TIER 6 (69)
 
 - [ ] **D-PLAYERRNEXT — After a PLAY that failed in its second voice, the VG-8020's next PLAY fails too** -> [D-PLAYERRNEXT](todo/open/D-PLAYERRNEXT.md) <!-- item:open/D-PLAYERRNEXT -->
-- [ ] **D-PAINTCOL255 — PAINT fills a pocket at column 255 that the VG-8020 leaves** -> [D-PAINTCOL255](todo/open/D-PAINTCOL255.md) <!-- item:open/D-PAINTCOL255 -->
 - [ ] **D-FNAMEODD — two odd file names: `":"` without a disk, and `"A B"` with one** -> [D-FNAMEODD](todo/open/D-FNAMEODD.md) <!-- item:open/D-FNAMEODD -->
 - [ ] **D-AMPBBLANK — a blank behind a `&B` number ends the expression on the VG-8020** -> [D-AMPBBLANK](todo/open/D-AMPBBLANK.md) <!-- item:open/D-AMPBBLANK -->
 - [ ] **D-Z80FLOWADDR — `make z80flow-report` stops: its hand-written addresses are old** -> [D-Z80FLOWADDR](todo/open/D-Z80FLOWADDR.md) <!-- item:open/D-Z80FLOWADDR -->
@@ -189,8 +188,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (308)
+## Done (309)
 
+- [x] **D-PAINTCOL255 — PAINT fills a pocket at column 255 that the VG-8020 leaves** -> [D-PAINTCOL255](todo/done/D-PAINTCOL255.md) <!-- item:done/D-PAINTCOL255 -->
 - [x] **D-VCBLAYOUT — PLAY's voice-block bytes: zerobas's own layout, not the reference's** -> [D-VCBLAYOUT](todo/done/D-VCBLAYOUT.md) <!-- item:done/D-VCBLAYOUT -->
 - [x] **D-F37DTERMLINE — BDOS $00 through $F37D: the rest of the calling line still runs** -> [D-F37DTERMLINE](todo/done/D-F37DTERMLINE.md) <!-- item:done/D-F37DTERMLINE -->
 - [x] **D-LOADERBASIC — Study: a small BASIC inside C-BIOS's own main ROM, grown in steps from there** -> [D-LOADERBASIC](todo/done/D-LOADERBASIC.md) <!-- item:done/D-LOADERBASIC -->

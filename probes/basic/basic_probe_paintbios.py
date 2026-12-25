@@ -2,8 +2,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """D-BIOSRUNG (3), PNTINI / SCANR / SCANL ($0129 / $012C / $012F), PAINT's published BIOS
-helpers, called DIRECTLY -- VG-8020 against zerobas (sub/paintbios.asm behind the page-0
-stub in basic/biosfnk.asm).
+helpers, called DIRECTLY -- VG-8020 against zerobas (cbios/src/video_msx1.asm).
 
 Our own code: ATRBYT := the paint colour, MAPXYC (BC = x, DE = y) places the cursor, PNTINI
 with A = the border colour, then SCANR or SCANL with B = the fill switch and DE = the skip

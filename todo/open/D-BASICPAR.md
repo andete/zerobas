@@ -36,6 +36,11 @@
       ✅ **STEP 3, `DRAW` AND `PLAY` 2026-12-25**: one reader for both strings, in sub/mcl.asm, 2,290 bytes less; 373 strings and 29 full queues as the VG-8020 and NMS 8250
         answer (`mclread-acceptance`, `playwait-acceptance`), PLAY's state in the published voice blocks as they keep it (evidence/vcbstate_probe.py and .out). Fixed on the way: a number as plain
         text in an expression is read whole, `1E1` and `&HA` too (`rawnum-acceptance`). `DRAW` takes 0.76 to 0.87 of the reference's time, `PLAY` about a third
-        (evidence/drawspeed2_probe.out, evidence/playspeed_probe.py and .out). ➡️ Next: `PAINT`.
+        (evidence/drawspeed2_probe.out, evidence/playspeed_probe.py and .out).
+      ✅ **STEP 3, `PAINT` 2026-12-25**: through `SCANR` and `SCANL`, in the references' own order (`paintorder-acceptance`: 44 pictures, call by call), its state in the
+        published cells and its work list on the stack, with the VG-8020's memory limit (evidence/paintmem_probe.py and .out). 448 random pictures are the same, the last
+        column too. About 1,030 bytes less, and the pixel routines of our own went with it. 0.94 of the reference's time in SCREEN 2, 0.69 to 0.77 in SCREEN 3; there
+        `LINE ,,BF` takes a third now, as `NSETCX` sets two blocks at once (evidence/drawspeed2_probe.out). ➡️ Next: what is left in sub/graphics.asm (sprites,
+        `VDP(n)`, `BASE(n)`), which can go through the BIOS too.
       ➡️ Step 2 is done on the MSX2 machine but for `KEY(n)`'s traps, which work as on MSX1. MSX2+ and turbo R follow the MSX2 machine: on the MSX2+ slot 3 is
         full, and the turbo R's BIOS is about 700 bytes longer before BASIC and keeps `slot0_page1` in page 1.

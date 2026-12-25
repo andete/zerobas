@@ -142,7 +142,7 @@ main basic/float-arith.asm unused crt_cp
 main basic/float.asm unused basicint_3297
 main basic/float.asm unused flt_to_int16
 main basic/float.asm unused ms_smul_ent
-main basic/graphics.asm unused ep_overflow
+main basic/graphics.asm unused gfx_attr_fg
 main basic/graphics.asm unused gfx_store_colour_checked
 main basic/graphics.asm unused spr_set
 main basic/input.asm unused inpc_reread
@@ -158,7 +158,6 @@ main basic/list.asm unused list_all
 main basic/main.asm unused __MEAS_LOW_END
 main basic/main.asm unused __MEAS_PAGE1_END
 main basic/main.asm unused maxf_set
-main basic/main.asm unused scan_isbd
 main basic/missing.asm unused sw_types
 main basic/mschan.inc unused ms_open
 main basic/poke.asm unused do_poke
@@ -202,8 +201,6 @@ sub errmsg.asm unused em_offer
 sub errmsg.asm unused em_scan0
 sub fcbname.asm unused fcbn_store
 sub graphics.asm unused g8_reprogram
-sub graphics.asm unused gfx_paint_cell
-sub graphics.asm unused gpsr_columns
 sub graphics.asm unused graphics_selftest
 sub lineedit.asm unused ldr_check
 sub lineedit.asm unused ldr_line
@@ -212,8 +209,6 @@ sub lineedit.asm unused lrn_body0
 sub lineedit.asm unused lrn_p3line
 sub lineedit.asm unused lrn_valid
 sub lineedit.asm unused lrno_line
-sub paintbios.asm unused PB_READC
-sub paintbios.asm unused pb_scanr
 sub readline.asm unused rl_first
 sub readline.asm unused rsr_marks
 sub strheap.asm unused gc_slow

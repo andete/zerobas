@@ -565,10 +565,10 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F58E-$F597` | 10 |   | B:M | H:D B:M | B:M | H:D B:M |   | B:S | B:S |  |
 | `$F598-$F59D` | 6 |   | B:M | H:D B:M |   | H:D |   | B:S | B:S |  |
 | `$F59E-$F59F` | 2 |   | B:MD | B:MD | B:D | B:D |   | B:S | B:S |  |
-| `$F5A0-$F5A7` | 8 |   | B:M | B:M |   |   |   | B:S | B:S | GFX_POVF, GFX_PTESTX, GFX_PTESTY, GFX_PFY, GFX_PXL, GFX_PXR, GFX_PSCX, GFX_PSCY |
-| `$F5A8-$F5B1` | 10 |   |   |   |   |   |   |   |   | GFX_PSPA, GFX_PSTK, GFX_PSP |
-| `$F5B2-$F5B2` | 1 |   |   |   | B:D | B:D |   |   |   | (in GFX_PSP) |
-| `$F5B3-$F5BD` | 11 |   |   |   | B:R | B:R |   |   |   | GFX_PBASE, GFX_PFLOOR, GFX_PPITCH, GFX_TX1, GFX_TX2 |
+| `$F5A0-$F5A7` | 8 |   | B:M | B:M |   |   |   | B:S | B:S |  |
+| `$F5A8-$F5B1` | 10 |   |   |   |   |   |   |   |   |  |
+| `$F5B2-$F5B2` | 1 |   |   |   | B:D | B:D |   |   |   |  |
+| `$F5B3-$F5BD` | 11 |   |   |   | B:R | B:R |   |   |   |  |
 | `$F5BE-$F5BF` | 2 |   |   |   | B:DR | B:DR |   |   |   |  |
 | `$F5C0-$F5C1` | 2 |   |   | H:D | B:DR | H:D B:DR |   |   |   |  |
 | `$F5C2-$F5C2` | 1 |   |   | H:D | B:R | H:D B:R |   |   |   |  |
@@ -709,7 +709,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$FCAD-$FCAD` | 1 |   |   |   |   |   |   |   |   |  |
 | `$FCAE-$FCAE` | 1 |   | B:D | B:D | B:D | B:D |   | B:S | B:S | BN_STAT/CM_STATUS/DEFT_STATUS/DISKOP_STATUS/LE_STATUS |
 | `$FCAF-$FCB0` | 2 |   | H:M | H:M | H:M | H:M |   | H:M B:M | H:M B:M | SCRMOD |
-| `$FCB1-$FCBB` | 11 |   |   |   |   |   |   |   |   | GFX_B, GXPOS, GYPOS, GRPACX, GRPACY |
+| `$FCB1-$FCBB` | 11 |   |   |   |   |   |   |   |   | GXPOS, GYPOS, GRPACX, GRPACY |
 | `$FCBC-$FCBD` | 2 |   |   |   |   |   |   | B:M |   |  |
 | `$FCBE-$FCC7` | 10 |   |   |   |   |   |   |   |   | RUNFLAG, EXPTBL, SAVENT, SLTTBL |
 | `$FCC8-$FCC8` | 1 |   |   |   | I:M H:MDR D:MR B:MR | I:M H:MDR B:MR |   | I:M H:MDR D:MR B:MR | I:M H:MD B:M |  |

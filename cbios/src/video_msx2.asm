@@ -885,6 +885,7 @@ pntini_atrbyt:
 ;                 the run, or the row's last pixel
 ;            CSAVEA, CSAVEM - the run's first pixel
 ;            FILNAM+1 - the run's length, for SCANL
+;            C  - not 0 when a pixel of the run did not have the colour ATRBYT
 ; Registers: AF, BC, DE, HL
 ; Remark   : The run is painted as NSETCX sets pixels. Nothing is painted or
 ;            saved when the skip ends the call. Interrupts are on afterwards.
@@ -893,6 +894,7 @@ scanr:
                 call    gc_sub
                 ld      a,$C1
                 ld      hl,0
+                ld      c,l
 scanr_skip:
                 call    scan_border
                 jr      nz,scanr_run
@@ -925,6 +927,7 @@ scanr_paint:
                 dec     b
                 jr      z,scanr_end
                 ex      de,hl           ; DE = the run's length
+                push    bc
                 push    hl
                 push    de
                 call    fetchc
@@ -940,17 +943,27 @@ scanr_paint:
                 call    storec
                 pop     hl
                 pop     de
+                pop     bc
 scanr_end:
                 ei
                 ret
 
-; Output   : Z if the pixel at the graphics cursor has the border colour
+; Output   : Z if the pixel at the graphics cursor has the border colour;
+;            C not 0 if it has neither that one nor ATRBYT, else as it was
 ; Registers: AF, C
 scan_border:
+                push    hl
                 call    readc
+                ld      hl,BRDATR
+                cp      (hl)
+                jr      z,scan_pop
+                ld      hl,ATRBYT
+                sub     (hl)
+                or      c
                 ld      c,a
-                ld      a,(BRDATR)
-                cp      c
+                or      h               ; NZ
+scan_pop:
+                pop     hl
                 ret
 
 ; Output   : C if the graphics cursor is on its row's last pixel (X 255), as
@@ -971,6 +984,7 @@ scan_last:
 ;            (BRDATR) or the row's start, and paints them in ATRBYT
 ; Output   : HL - the number of pixels counted
 ;            CLOC, CMASK - the leftmost pixel counted, or the start
+;            C  - not 0 when a pixel counted did not have the colour ATRBYT
 ; Registers: AF, BC, DE, HL
 ; Remark   : Paints HL + K pixels, as NSETCX sets them, with K the run length
 ;            of the last SCANR (FILNAM+1), so that one painted run reaches from
@@ -980,6 +994,7 @@ scanl:
                 call    gc_sub
                 ld      a,$C5
                 ld      de,0
+                ld      c,e
 scanl_count:
                 call    leftc
                 call    scan_last       ; stepped off the row's start onto
@@ -990,11 +1005,13 @@ scanl_count:
                 jr      scanl_count
 scanl_back:
                 call    rightc
+                push    bc
                 push    de
                 ld      hl,(FILNAM+1)
                 add     hl,de           ; HL + K pixels
                 call    nsetcx          ; the cursor stays
                 pop     hl
+                pop     bc
                 ei
                 ret
 

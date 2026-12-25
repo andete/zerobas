@@ -64,6 +64,8 @@ scr_tenant:                                 ; index 33: C = the token (main's ex
                 jp      z,gr_line           ; sub/grstmt.asm
                 cp      CIRCLE_TOKEN
                 jp      z,gr_circle
+                cp      PAINT_TOKEN
+                jp      z,gr_paint          ; sub/paint.asm
                 cp      DRAW_TOKEN
                 jp      z,dr_draw           ; sub/mcl.asm
                 cp      PLAY_TOKEN

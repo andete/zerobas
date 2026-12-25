@@ -26,7 +26,7 @@ from _tmp import tp
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from msxtest import MAIN_BASE, Machine, _build_subrom, assemble_main  # noqa: E402
-from test_paintcell import _timing  # noqa: E402
+from z80timing import timing  # noqa: E402
 from z80 import Z80  # noqa: E402
 
 T = {"on": False, "t": 0}
@@ -38,7 +38,7 @@ def _counting(self):
         return _step(self)
     pc = self.pc
     _step(self)
-    T["t"] += sum(_timing(self.m, pc, self.pc))
+    T["t"] += sum(timing(self.m, pc, self.pc))
 
 
 Z80.step = _counting

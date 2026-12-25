@@ -305,7 +305,7 @@ Cost: **sub p0 +33 B** (3539→3506), **sub p1 −153 B** (1483→1636) — net
   own row), the two sweep rows, `lad190`, `card95` (the single-precision
   pin), `a137` (the aspect path), and the round-3 spoke.
   `graphics-floor-acceptance` PASS; `unit-test` 59/59 with the
-  [`test_graphics.py`](../tests/test_graphics.py) arc suite ported to the new
+  `test_graphics.py` (gone since) arc suite ported to the new
   pipeline (marshalling battery incl. the carry chain, M exactness incl.
   three corrected radii, keep normalization edges, spoke octant points, and
   the captured-arc integrations through the real prep + real keep).

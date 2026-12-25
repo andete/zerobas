@@ -77,7 +77,6 @@ REQUIRED_SUB = [
     # real ISR through CLPRIM at this main page-0 helper (basic/island-0b18.asm).
     "sub_isr_main",
     # The paint tenant's border test, in main's low region.
-    "scan_isbd",
     # The console's bottom row (CRTCNT + CNSDFG), read by the line editor.
     "crt_rows",
     "crt_cp",

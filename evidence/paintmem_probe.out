@@ -1,0 +1,5 @@
+# command: python3 evidence/paintmem_probe.py
+Philips_VG_8020: 20 teeth: errors [7] up to FRE 243, painted from FRE 251
+Philips_VG_8020: 90 teeth: errors [7] up to FRE 663, painted from FRE 671
+Philips_NMS_8250: 20 teeth: errors [7] up to FRE 283, painted from FRE 291
+Philips_NMS_8250: 90 teeth: errors [7] up to FRE 703, painted from FRE 711

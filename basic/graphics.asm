@@ -32,24 +32,10 @@
 ; and the tokens are black-box VG-8020 pins (spec §11.3/§11.4/§11.8/§11.9); the
 ; parser + marshalling are zerobas's own. No disassembly. See basic/PROVENANCE.md.
 
-; --- gfx_call: drive the page-0 graphics tenant -----------------------------
-; Shared by PSET/PRESET (GFX_OP=1), LINE/box (3) and PAINT (5): store the op,
-; guard the token cursor across CALSLT, call the tenant, restore HL.
-;   in:  A = the GFX_OP code, HL = the token cursor.
-;   out: HL restored, CF clear.
-; A change here serves all three verbs. PAINT alone reads GFX_POVF afterwards, and
-; that stays at its own site.
 ; --- gfx_tenant: IX := the graphics tenant, then cross into it --------------
 gfx_tenant:
                 call    sc_inl0
                 db      low (SUBROM_ENTRY_BASE_P0 + 3*SUBROM_IDX_GRAPHICS)
-                ret
-
-gfx_call:
-                ld      (GFX_OP),a
-                push    hl                  ; guard the token cursor -- CALSLT clobbers HL
-                call    gfx_tenant
-                pop     hl
                 ret
 
 ; --- ex_pset / ex_preset: the pixel-plot statements -------------------------
@@ -149,27 +135,6 @@ ex_line_gfx:
                 ld      a,LINE_TOKEN
                 jp      ex_circle           ; (basic/program.asm)
                 include "basic/pubent-ptrget.inc"
-
-; --- gfx_in_range: is (x,y) on the SCREEN-2 surface? -----------------------
-; in: BC = x (int16), DE = y (int16). out: CF = 1 iff 0<=x<=255 and 0<=y<=191,
-; else CF = 0 (off-screen -- silent no-op / POINT -1). A negative or >255 coord has
-; a non-zero high byte; a y in 0..255 must additionally be < 192. Pure leaf,
-; host-unit-tested (tests/test_graphics.py). Clobbers A.
-gfx_in_range:
-                ld      a,b
-                or      a                   ; x high byte -> x < 0 or x > 255
-                jr      nz,gir_off
-                ld      a,d
-                or      a                   ; y high byte -> y < 0 or y > 255
-                jr      nz,gir_off
-                ld      a,e
-                cp      192                 ; y <= 191 ?
-                jr      nc,gir_off          ; y >= 192 -> off-screen
-                scf                         ; on-screen
-                ret
-gir_off:
-                or      a                   ; CF = 0
-                ret
 
 ; --- shared error tails -----------------------------------------------------
 ; gfx_err5 is an alias of interp.asm's gb_illegal (basic/aliases-early.inc).
@@ -295,96 +260,13 @@ ga_set:
 
 
 ; =============================================================================
-; PAINT (SCREEN 2 and 3 flood fill; docs/keywords/PAINT.md). Entry: HL just past
-; the PAINT token. Grammar: PAINT [STEP](x,y)[,[C][,[B]]].
-;
-; The tenant (sub/graphics.asm, GFX_OP=5) owns the whole scanline span-fill
-; engine; this resident stub owns the grammar walk, the mode gate, the
-; off-screen-seed ERR 5 (distinct from PSET/LINE, which silently clip/no-op a
-; point), the C/B parses (incl. the MSX2 tile$ -> ERR 13 reject and the
-; 4th-argument -> ERR 2 reject), and the work-area writes. The tenant's own
-; span-stack overflow (GFX_POVF) is surfaced here as ERR 7 (Out of memory).
-;
-; PAINT calls gfx_mode_gate at the same site as the other four verbs; the only
-; thing that distinguishes it is the extra off-screen-seed reject underneath,
-; which no sibling has.
-; =============================================================================
+; PAINT: sub/paint.asm. A = the token, HL = on it.
 ex_paint:
     IF DEFINED MSX2_BASIC
                 ld      ix,$0069
                 call    gfx_bitmap
     ENDIF
-                inc     hl                  ; past the PAINT token
-                call    coord_first         ; BC = seed x, DE = seed y
-                ; --- work area := the seed, then the mode gate ---
-                ; Neither is first or last: `PAINT((Q$<5),21)` in SCREEN 0 is ERR 13 (the gate
-                ; does not open the routine), and `PAINT(20,21),0*(1/0)` leaves GRPAC/GXPOS on
-                ; (20,21) (the write does not wait for the last field), on both references.
-                ; PAINT shares the gate with its siblings, MULTICOLOUR included. The fill
-                ; stops at an already-C cell, as the references do, so the walk pitch is 4
-                ; in MC to land on the next cell (sub/graphics.asm gfx_pstep).
-                call    gfx_mode_gate       ; BC/DE/HL preserved
-                call    gfx_attr_fg         ; A = the byte after the colour
-                cp      ','
-                jr      z,ep_parse_b
-                call    end_or_syntax       ; `PAINT(50,60),15X` paints nothing
-                jr      ep_default_b
-ep_parse_b:
-                ; Reached both from the comma that ends a given C (`PAINT(x,y),15,`) and from
-                ; the `,,` route. A dangling comma is ERR 24 either way. A third comma
-                ; (the `cp ','` below) is a fourth argument: ERR 2.
-                rst     $10                 ; consume the comma before B; Z iff end
-                jp      z,loc_missing       ; dangling comma -> ERR 24
-                cp      ','
-                jp      z,ep_syntax         ; a 3rd comma => a 4th argument -> ERR 2
-                ; --- given B: eval, then range-check against the mode's domain ---
-                ; B is 0..255 in SCREEN 2 and 0..15 in MULTICOLOUR; outside that, ERR 5, as the
-                ; VG-8020 and the CF-3300 agree (docs/spec-basic-paintbord.md).
-                ; The check reads the full int16, not the stored byte: 256 is $0100 and
-                ; would pass a byte-only test. The domain is checked before the fill and
-                ; before any trailing 4th argument is looked at (`PAINT(10,10),9,16,` is
-                ; ERR 5 in SCREEN 3 but ERR 2 in SCREEN 2, where 16 is in the domain).
-                ; Evidence: evidence/paintmc_probe.py.
-                call    gfx_eval_int16      ; DE = value (silent int16); ERR 6 if > int16
-                ld      a,(SCRMOD)
-                cp      3                   ; MULTICOLOUR?
-                ld      a,$F0               ; ...then B is a nibble, 0..15
-                jr      z,ep_b_dom          ; (`ld a,n` does not touch the flags)
-                xor     a                   ; SCREEN 2: B is a whole byte, 0..255
-ep_b_dom:
-                call    gfx_chk_dom         ; A = E; ERR 5 outside the mode's domain
-                ld      a,(SCRMOD)          ; in SCREEN 2 the border is the paint colour,
-                cp      3                   ; whatever is given: a line in any other colour
-                ld      a,e                 ; is painted over
-                jr      z,ep_store_b
-                ; No trailing-token check here: a complete `PAINT(x,y),C,B` fills, then
-                ; exec_stmt's boundary guard rejects any leftover token (`,`, `,X`, `,:`) as
-                ; ERR 2, after the fill as the VG-8020 and the CF-3300 do (docs/spec-basic-paint4.md).
-                ; ep_draw guards HL across the
-                ; tenant and `jp exec_stmt`s, so the cursor lands on the leftover token.
-                ; ep_parse_b's third-comma site raises ERR 2 before B is complete (no fill).
-                ; The dangling-comma raiser is not a shared tail: ep_default_b below is also
-                ; reached by the legitimate omissions (`PAINT(x,y)`, `PAINT(x,y),15`), which
-                ; must keep painting. Only the two `jp z,loc_missing` sites raise 24.
-ep_default_b:
-                ld      a,(GFX_C)           ; B omitted -> B = C
-ep_store_b:
-                ld      (GFX_B),a           ; low byte only: GFX_B is 1 B
-                ; A seed off the screen is error 5, after every argument has been read
-                ; (`PAINT(300,60),15,` is Missing operand) and with the work area on it.
-                ld      bc,(GXPOS)
-                ld      de,(GYPOS)
-                call    gfx_in_range        ; CF = 1 iff 0<=x<=255 and 0<=y<=191
-                jp      nc,gfx_err5
-                ld      a,5                 ; GFX_OP = 5 -> tenant PAINT
-                call    gfx_call            ; op in A; HL restored
-                ld      a,(GFX_POVF)
-                or      a
-                jp      z,exec_stmt         ; chain the next statement; span-stack overflow -> ERR 7
-ep_overflow:
-                ld      a,7                 ; Out of memory
-                jp      raise_error
-                ; ep_syntax = pl_syntax (play.asm); its equ is in basic/aliases-early.inc.
+                jp      ex_circle           ; (basic/program.asm)
 
 ; ===========================================================================
 ; G7 -- SPRITES: SPRITE$(n)= / SPRITE$(n) / PUT SPRITE / SPRITE ON|OFF|STOP

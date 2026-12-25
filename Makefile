@@ -154,7 +154,7 @@ SUB_PARTS := sub/equates.inc sub/deftype.asm sub/tkfloat.asm sub/mathwrap.asm su
              sub/basic-resident-abi.inc \
              sub/grpprt.asm sub/edctrl.asm sub/frelive.asm \
              sub/loadsave.asm sub/tapeprog.asm \
-             sub/scrstmt.asm sub/pgmedit.asm sub/paintbios.asm \
+             sub/scrstmt.asm sub/pgmedit.asm sub/paint.asm \
              sub/filestmt.asm
 SUB_ROM   := $(BUILD)/sub.rom
 
@@ -1286,7 +1286,7 @@ outdlp-acceptance: machines
 
 # D-BIOSRUNG (2026-11-12): PNTINI / SCANR / SCANL (C-BIOS's were bare `ret`s) as the
 # VG-8020 -- the count, the skip count, the cursor, BDRATR and the painted VRAM, SCREEN 2
-# and 3 (sub/paintbios.asm behind the page-0 stub in basic/biosfnk.asm).
+# and 3 (cbios/src/video_msx1.asm).
 paintbios-acceptance: machines
 	python3 probes/basic/basic_probe_paintbios.py --gate
 
@@ -2829,6 +2829,12 @@ sprstmt2-acceptance: machines
 copystmt2-acceptance: machines disk/empty720.dsk
 	python3 -u evidence/copystmt2_probe.py --check zerobas_MSX2_EU
 	python3 -u evidence/copydisk2_probe.py --check zerobas_MSX2_EU_DISK
+
+# --- paintorder-acceptance: the order in which PAINT goes through a picture, call by call, and the free memory it needs, against the
+# VG-8020's recorded answers.
+paintorder-acceptance: machines
+	python3 -u evidence/paintorder_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU
+	python3 -u evidence/paintmem_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU
 
 # --- mclread-, playwait-, rawnum-acceptance: how DRAW and PLAY read their strings, what a full queue does to PLAY, and a number that
 # stands in a string or behind a word as plain text; against the recorded answers of the VG-8020 and the NMS 8250 -------

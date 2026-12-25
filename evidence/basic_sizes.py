@@ -21,11 +21,13 @@ def sym(p):
         m=re.match(r"(\w+)\s+EQU\s+0?([0-9A-Fa-f]+)H",l,re.I)
         if m: o[m[1]]=int(m[2],16)
     return o
+# the sub-ROM's own files, and the ones of basic/ that these include (a constant of another file can look like an address)
+IN_SUB={i for f in glob.glob("sub/*.asm") for i in re.findall(r'^\s+include\s+"(basic/[^"]+)"',open(f,errors="replace").read(),re.M)}
 T=collections.Counter(); W={}
 for rom,s,pref in (("build/zerobas-main-eu.rom","build/zerobas-main-eu.sym",("basic/","cbios/")),("build/sub.rom","build/sub.sym",("sub/","basic/"))):
     b=open(rom,"rb").read(); A={}
     for n,a in sym(s).items():
-        fs=[f for f in own.get(n,[]) if f.startswith(pref)]
+        fs=[f for f in own.get(n,[]) if f.startswith(pref) and (pref[0]!="sub/" or f.startswith("sub/") or f in IN_SUB)]
         if fs and a<len(b): A.setdefault(a,sorted(fs,key=lambda f:[f.startswith(q) for q in pref].index(True))[0])
     k=sorted(A); C=collections.Counter()
     for x,y in zip(k,k[1:]+[len(b)]):
@@ -40,7 +42,7 @@ G=[("Running a program: dispatch, GOTO/FOR/IF, program store, CLEAR","basic/(int
 ("Strings and their storage","basic/(str-engine|strvar|strmake).asm|sub/(strheap|frelive).asm"),
 ("Numbers: arithmetic, conversion, SIN..RND","basic/(float|float-arith|dacmath|format|nisrc).*|sub/(fp_|math|tkfloat).*"),
 ("PRINT, PRINT USING, INPUT, READ","basic/(print|printusing|pu-render|input).*|sub/(punum|printusing|readdata).asm"),
-("Drawing and sprites","basic/(graphics|screen).asm|sub/(graphics|grstmt|paintbios|grpprt).asm"),
+("Drawing and sprites","basic/(graphics|screen).asm|sub/(graphics|grstmt|paint|grpprt).asm"),
 ("Screen settings: SCREEN, COLOR, WIDTH, KEY, VDP, BASE","sub/scrstmt.asm"),
 ("DRAW's and PLAY's strings, SOUND, BEEP","basic/play.*|sub/(mcl|beep).asm"),
 ("Files, tape and cartridge devices","basic/(files|cload|save|bload|casmatch|cascap|cascut|extdev|fcbname|cal-refill).*|sub/(fatprim|fcbname|loadsave|tapeprog|casmatch|save|bload|filestmt).asm"),

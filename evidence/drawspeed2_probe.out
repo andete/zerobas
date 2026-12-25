@@ -8,6 +8,9 @@ LINE short                   1974              1654   0.84
 LINE long                   10756              9559   0.89
 LINE B                       8813              7235   0.82
 LINE BF                      3571              3450   0.97
+PAINT 1 box                  3189              2998   0.94
+PAINT 1 circle               6244              5852   0.94
+PAINT 1 screen              14741             13801   0.94
 CIRCLE 80                    1928              1458   0.76
 CIRCLE arc                   1200               779   0.65
 CIRCLE radii                 1517              1056   0.70
@@ -20,26 +23,26 @@ POINT                        1055               729   0.69
 LINE short                   1245              1018   0.82
 LINE long                    2573              2379   0.92
 LINE B                       3106              2297   0.74
-LINE BF                      2648              2382   0.90
-PAINT box                    1422              2084   1.47
-PAINT screen                 2655              4109   1.55
+LINE BF                      2648               836   0.32
+PAINT box                    1422              1088   0.77
+PAINT screen                 2655              1834   0.69
 CIRCLE 80                    1717              1256   0.73
 CIRCLE arc                   1135               716   0.63
 CIRCLE radii                 1204               779   0.65
-DRAW                         1170              1020   0.87
+DRAW                         1170              1021   0.87
 
 SCREEN 5         Philips_NMS_8250   zerobas_MSX2_EU   ours / the reference
-empty loop                    337               219   0.65
-PSET                         1162               813   0.70
-PSET XOR                     1205               862   0.72
+empty loop                    336               219   0.65
+PSET                         1163               813   0.70
+PSET XOR                     1204               862   0.72
 POINT                        1311               889   0.68
 LINE short                   1277               878   0.69
-LINE long                     694               484   0.70
+LINE long                     693               484   0.70
 LINE B                       1921              1089   0.57
-LINE BF                      1194              1000   0.84
+LINE BF                      1191              1000   0.84
 PAINT box                    1865              1648   0.88
 PAINT screen                 1831              1849   1.01
 CIRCLE 80                    1638              1245   0.76
 CIRCLE arc                   1158               724   0.63
-CIRCLE radii                 1173               732   0.62
-DRAW                         1101               836   0.76
+CIRCLE radii                 1172               732   0.62
+DRAW                         1102               836   0.76

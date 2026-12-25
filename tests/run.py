@@ -23,8 +23,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # child ON PURPOSE (a test reads another's ROM), so files that share an artifact name,
 # or take another test module's build (whose build() writes ITS artifacts: a whole-module
 # `import test_x`, or a `from test_x import` naming build*), are one GROUP -- importing a
-# pure helper (test_paintcell's _timing, test_forfast's Runner, which builds the paths
-# it is given) does not group, or the five slowest files would be one serial group:
+# pure helper (test_forfast's Runner, which builds the paths it is given) does not group, or the five slowest files would be one serial group:
 # a group runs in one worker, in sorted order, exactly as the serial run did.
 # ZB_UNIT_JOBS=1 runs everything serially.
 TP_NAME = re.compile(r"""\btp\(\s*f?["']([^"']+)["']""")

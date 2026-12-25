@@ -1,5 +1,8 @@
 # SPEC — D-PAINTMC: PAINT joins SCREEN 3, and the own-design stop turns out to be faithful
 
+> Since 2026-12-25 `PAINT` is [`sub/paint.asm`](../sub/paint.asm), which looks at the screen with the BIOS's `SCANR` and `SCANL`, in the references' order.
+> See [`PAINT`](keywords/PAINT.md). The measurements here still stand; the code they name is gone.
+
 Status: **✅ LANDED 2026-08-22.**
 Predecessors: [`spec-basic-screen3.md`](spec-basic-screen3.md) §5 (which excluded
 PAINT and named the reason) and [`screen3-scout-2026-08-22.md`](screen3-scout-2026-08-22.md)

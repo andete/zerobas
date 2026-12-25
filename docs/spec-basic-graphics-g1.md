@@ -17,7 +17,7 @@ DI-guarded address-latch design has a flaw, it must surface here, cheaply, not i
 > closure check confirms `graphics_selftest` is page-0-closed with no BIOS escape.
 > Implementation: [sub/graphics.asm](../sub/graphics.asm),
 > [probes/basic/basic_probe_graphics_floor.py](../probes/basic/basic_probe_graphics_floor.py),
-> [tests/test_graphics.py](../tests/test_graphics.py).
+> and `tests/test_graphics.py`, gone with `gfx_calc_addr` on 2026-12-25.
 
 Model precedent: the interrupt self-test tenant `SUBROM_IDX_INTTEST` +
 [`spec-basic-subrom-trampoline.md`](spec-basic-subrom-trampoline.md) — G1 is the

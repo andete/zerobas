@@ -1,4 +1,1 @@
-# command: python3 evidence/paint_random.py 448
-108 pixels 1 bytes 1 2 4 PSET(186,70),9:CIRCLE(248,20),46,3 PAINT(162,48),3
-266 pixels 70 bytes 70 2 4 LINE(188,49)-(195,106),8:CIRCLE(240,27),19,1:LINE(111,72)-(254,141),9,B:LINE(82,33)-(151,135),1,B PAINT(154,77),9,9
-448 cases: 2 look different, 2 have other bytes
+448 cases: 0 look different, 0 have other bytes

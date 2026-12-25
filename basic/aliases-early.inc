@@ -44,8 +44,6 @@ ex_set          equ     gb_illegal          ; SET does something from the MSX2 o
 ev_f_attr       equ     gb_illegal
                                 ; (from basic/interp.asm)
                                 ; (from basic/graphics.asm)
-ep_syntax       equ     pl_syntax   ; ERR 2 (a 4th PAINT argument)
-                                ; (from basic/graphics.asm)
 gfx_syntax      equ     pl_syntax   ; ERR 2 (malformed SPRITE statement)
                                 ; (from basic/graphics.asm)
 exp_pos_syn     equ     pl_syntax           ; ERR 2 syntax error

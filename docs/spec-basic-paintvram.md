@@ -4,6 +4,9 @@ SPDX-License-Identifier: BSD-2-Clause
 -->
 # D-PAINTVRAM — `PAINT` wrote the wrong VRAM, and every graphics gate was blind
 
+> Since 2026-12-25 `PAINT` is [`sub/paint.asm`](../sub/paint.asm), which looks at the screen with the BIOS's `SCANR` and `SCANL`, in the references' order.
+> See [`PAINT`](keywords/PAINT.md). The measurements here still stand; the code they name is gone.
+
 **2026-08-25.** Subject: `sub/graphics.asm` `gfx_paint_row` / `gfx_span_bytes`.
 Gate: `probes/basic/basic_probe_graphics.py` **PHASE H-V** (new) and PHASE H's
 new `paint_then_pset`. Scope instrument: `evidence/vram_fidelity.py`.

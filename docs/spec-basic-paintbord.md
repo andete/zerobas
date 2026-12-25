@@ -1,5 +1,8 @@
 # SPEC — D-PAINTBORD: PAINT's border argument has a domain, and it depends on the mode
 
+> Since 2026-12-25 `PAINT` is [`sub/paint.asm`](../sub/paint.asm), which looks at the screen with the BIOS's `SCANR` and `SCANL`, in the references' order.
+> See [`PAINT`](keywords/PAINT.md). The measurements here still stand; the code they name is gone.
+
 Status: **✅ LANDED 2026-08-22.**
 Filed by [`spec-basic-paintmc.md`](spec-basic-paintmc.md) §7 the same day, priced
 there at ~21 B of main page 1 against 10 B free and **declined pending a carve**.

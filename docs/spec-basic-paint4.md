@@ -1,5 +1,8 @@
 # D-PAINT4 — PAINT's 4th-argument error is the statement boundary; fill THEN raise
 
+> Since 2026-12-25 `PAINT` is [`sub/paint.asm`](../sub/paint.asm), which looks at the screen with the BIOS's `SCANR` and `SCANL`, in the references' order.
+> See [`PAINT`](keywords/PAINT.md). The measurements here still stand; the code they name is gone.
+
 **Date:** 2026-08-24. **Fix:** delete PAINT's trailing-token check in
 [`basic/graphics.asm`](../basic/graphics.asm) (site after border B) and let
 `exec_stmt`'s boundary guard reject the leftover. **Cost: −8 B — a MAIN page-1

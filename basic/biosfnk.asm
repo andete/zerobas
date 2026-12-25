@@ -136,15 +136,6 @@ iscntc:
                 ret     z                   ; nothing pending: A = 0
                 jp      isc_slow
 
-; PNTINI ($0129) / SCANL ($012F) / SCANR ($012C): SCANL / SCANR's body is the
-; sub-ROM's paint tenant (sub/paintbios.asm, which carries the VG-8020's measured
-; behaviour); here only the op in C. Each `db $21` is an `ld hl,nn` that swallows the
-; next entry's `ld c,n` -- HL is an input to none of the three. IX kept, as bios_beep.
-; PNTINI is answered here, not by the tenant: BDRATR (GFX_B) := ATRBYT in SCREEN 2 --
-; A := ATRBYT, F an AND's flags -- else := A, A kept, F as CP $10 + CCF leave it; BC,
-; DE, HL and the interrupt state kept (docs/bios/PNTINI.md R-PI-BDR / R-PI-AF /
-; R-PI-KEEP).
-
 ; PUTQ ($00F9) -- A = the queue (0..2), E = the byte. The VG-8020's steps PUT first,
 ; then writes (three bytes land at VOICAQ+1..3, PUT 3), as its rings are read;
 ; C-BIOS's writes at PUT and then steps it. A full queue: Z, nothing written, B / C

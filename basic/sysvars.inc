@@ -602,17 +602,13 @@ STAR_TOKEN      equ     $F3     ; '*'
 ; --- RAM scratch (page-3 RAM; NOT part of the ROM image) -------------------
 ; zerobas's own choice of free RAM (see PROVENANCE.md).
 ; Graphics marshalling block (main -> page-0 graphics tenant, selected by GFX_OP).
-; PAINT's start point travels through the published GXPOS/GYPOS, so the marshal and the
-; contract are one write. Before reusing a pinned cell as a parameter, ask whether THIS op writes it
-; as part of its contract, not whether the block does. All cells are dead outside a
-; GFX call. GFX_OP=0 is the floor self-test.
+; Before reusing a pinned cell as a parameter, ask whether THIS op writes it as part of its contract, not whether
+; the block does. All cells are dead outside a GFX call. GFX_OP=0 is the floor self-test.
 GFX_OP          equ     $F6F2   ; main->tenant op 0..14, listed in sub/graphics.asm's header (1)
-GFX_C           equ     $F6F3   ; main->tenant: resolved colour 0..15; PAINT's op stamps it into ATRBYT (1)
+GFX_C           equ     $F6F3   ; a drawing statement's colour, before it goes to ATRBYT (1)
 GFX_RES         equ     $F6F4   ; tenant->main: a result or an error (1)
-; A segment's two ends, for LINE, DRAW and CIRCLE's radius lines, and the way it goes. The box fill and PAINT keep their
-; cells over BUF (= LINEBUF / STRSCR) at $F5A0-$F5BD: they take no string argument, every STRSCR value is
-; consumed before they draw, and nothing the evaluator can reach (POINT, SPRITE$) touches them. DRAW reads an INPUT$
-; argument IN PLACE in STRSCR, so its cells are not there.
+; A segment's two ends, for LINE, DRAW and CIRCLE's radius lines, and the way it goes. PAINT's cells are the BIOS's
+; published ones, LOHMSK ($F949) to RTPROG ($F955).
 ; CIRCLE's own cells are the BIOS's published ones, ASPECT ($F931) to CSCLXY ($F941); its radius is in GXPOS.
 LINEBUF         equ     $F55E   ; ASCII input line = the reference's BUF (LINEMAX B) (1 B)
 BUFTX           equ     LINEBUF + 9         ; NOT-A-CELL: $F567, the statement-exclusive host (57 B)
@@ -623,15 +619,6 @@ GFX_X2          equ     $F70E   ; LINE endpoint 2 X (int16 LE)
 GFX_Y2          equ     $F710   ; LINE endpoint 2 Y (int16 LE)
 GFX_STEEP       equ     $F7A2   ; LINE: 0 = x moves with every dot, 1 = y does (1)
 GFX_SX          equ     $F7A3   ; LINE: x's step, 1 or $FF (1)
-GFX_TX1         equ     $F5B8   ; box: stashed corner 1 X (2)
-GFX_TX2         equ     $F5BC   ; box: stashed corner 2 X (2)
-; PAINT: GFX_OP=5, GFX_C the fill colour, GFX_B (below) the border, the start point in
-; GXPOS/GYPOS. The span stack is not a cell: it grows below SP (see GFX_POVF).
-GFX_B           equ     $FCB2   ; PAINT's border colour (the reference's BRDATR), range-checked against the mode's
-                                ; domain before it is stored: 0..255 in SCREEN 2,
-                                ; 0..15 in MULTICOLOUR, else ERR 5. 1 B, the LOW byte:
-                                ; a value with a non-zero HIGH byte never reaches the
-                                ; store. (1)
 ; G7 sprites (docs/spec-basic-graphics-g7.md §8). Table bases + the VDP register
 ; mirror the sprite size lives in; the parameter block itself is in the
 ; window next to GFX_VBUF.
@@ -935,42 +922,6 @@ STRENG_SPARE    equ     $ECFC               ; NOT-A-CELL: $ECFC: 1 B free
 ; Basic-core RAM (this window, DB_WIN, the graphics union, DRAW's state and the persistent cells) sits above
 ; disk.rom's cell block; its ceiling is basic's own FAT block, FAT_SECPERCLUS (below in this file).
 BASIC_WS_CEIL   equ     $EDFD  ; NOT-A-CELL: basic-core RAM stays below basic's FAT block
-; --- PAINT's span fill (docs/keywords/PAINT.md) --------------------------------
-; PAINT's working cells. The span stack itself is not here: it grows down from
-; SP - GFX_PAINT_MARGIN toward STREND (the free gap the string GC's sort buffer
-; also uses), so a fill runs out only when memory does. A span entry is
-; [y][xL][xR]; no parent-direction byte is kept, because the border test also
-; stops at "already == C", which makes re-scanning a filled span a safe no-op.
-GFX_POVF        equ     $F5A0   ; 1 = the stack overflowed; resident raises ERR 7 (1)
-GFX_PTESTX      equ     $F5A1   ; gfx_paint_inside/gfx_paint_plot: pixel-under-test X (1)
-GFX_PTESTY      equ     $F5A2   ; ...Y (1)
-GFX_PFY         equ     $F5A3   ; gfx_paint_flood/_process: current span's row (1)
-GFX_PXL         equ     $F5A4   ; ...current span's left column (1)
-GFX_PXR         equ     $F5A5   ; ...current span's right column (1)
-GFX_PSCX        equ     $F5A6   ; gfx_paint_process/_scan_row: scan cursor column (1)
-GFX_PSCY        equ     $F5A7   ; gfx_paint_scan_row: the neighbour row being scanned (1)
-GFX_PSPA        equ     $F5A8   ; gfx_paint_scan_row: pending sub-span's start column (1)
-GFX_PSTK        equ     $F5A9   ; $F5A9: PAINT's three cursors at +8..+13
-; The 44 B window is time-shared by sprite
-; staging GFX_VBUF (+0..+31) with the sprite parameter block (+32..+43), and
-; PAINT's three 16-bit cursors (+8..+13); one graphics statement is in flight at
-; a time. The cursors sit
-; at +8/+10/+12 because no other alias of the window declares those offsets (a
-; shared offset reads as a DISPUTED width in `ram-map-check`).
-GFX_PSP         equ     GFX_PSTK + 8    ; the span stack's top (lowest used byte) (2)
-GFX_PBASE       equ     GFX_PSTK + 10   ; its empty position = SP - GFX_PAINT_MARGIN (2)
-GFX_PFLOOR      equ     GFX_PSTK + 12   ; the lowest byte it may use = STREND (2)
-
-; How far below the SP at gfx_pstk_reset the entries start. Not the general
-; CTL_STACK_MARGIN (256, the pool's reserve for any statement; the edges use
-; STK_ALLOC_RESERVE), which made a simple fill with little memory free raise ERR 7
-; where the VG-8020 completes. The fill's deepest call sits 10 B below the reset
-; SP, the deepest interrupt entry 18 B below; the IM1 handler then saves every
-; register (20 B, the alternate set included) and calls the timer hook. 128 B
-; covers that twice over.
-; Evidence: evidence/paintsp_run.out.
-GFX_PAINT_MARGIN equ    128
-
 ; --- DRAW (sub/mcl.asm) ------------------------------------------------------
 GFX_DEXP        equ     BUFTX           ; $F567: the variable behind `=` or X in a DRAW or PLAY string, for the evaluator (40 B)
 ; Sprites: PUT SPRITE's 4-byte attribute entry, and the 32 x bytes kept across a
@@ -1043,15 +994,6 @@ TGT_ADDR        equ     $F667           ; $F667: element address, or 0 = scalar 
 ; and the register programming. Dead outside such a statement.
 GFX_G8N         equ     $F419  ; $F419: written index n (int16 LE) (2)
 GFX_G8V         equ     $F665           ; $F665: written value (int16 LE) (2)
-; --- D-PAINTMC: PAINT's COORDINATE PITCH, 1 (SCREEN 2) or 4 (MULTICOLOUR) -----
-; sub/graphics.asm gfx_paint_op writes it once per statement; the flood's seven
-; step sites read it. A 1-byte cell of its own, live only inside one PAINT (one
-; CALSLT call), so it needs no aliasing argument beyond the one-statement rule.
-; It is a cache of the pitch: calling a helper that asked SCRMOD at each of the
-; seven sites cost 35% more Z80 steps on every SCREEN-2 PAINT, and one byte turns
-; those calls into `ld hl,nn`.
-; Evidence: tests/test_graphics.py.
-GFX_PPITCH      equ     $F5B7           ; $F5B7: 1 or 4, live only inside a PAINT (1)
 ; (The host-fit guards are at the end of this file.)
 
 ; --- Step B: stored-program text area (numbered lines) ---------------------
@@ -2261,8 +2203,6 @@ SUBROM_IDX_LOADSAVE  equ 32     ; ls_tenant (sub/loadsave.asm + sub/tapeprog.asm
 SUBROM_IDX_SCRSTMT   equ 33     ; scr_tenant (sub/scrstmt.asm + sub/pgmedit.asm): SCREEN / COLOR / WIDTH / KEY
                                 ; and DELETE / AUTO / RENUM, C = the token, HL = the cursor; DE / HL out = the
                                 ; main continuation (main's ex_scr). page 1, calling main back through p1cb.
-SUBROM_IDX_PAINT     equ 35     ; paint_tenant (sub/paintbios.asm): the BIOS's PNTINI / SCANR / SCANL, C = the
-                                ; op (0 / 1 / 2), from the page-0 stub bios_scanr (basic/biosfnk.asm). page 1.
 ; EXBRSA ($FAF8): the published MSX2 work-area cell for the MSX2 SUB-ROM slot id. Not written: it belongs to the
 ; real MSX2 SUB-ROM, ours is its own (marker "ZB"), and both MSX1 references leave it 0. Our dispatch uses
 ; SUB_SLOT. Kept as a documented address (MSX2 TH work-area map).
@@ -2284,7 +2224,7 @@ MSGESC_SUB      equ     6       ; body = this byte alone -> the sub-ROM tenant
 ; Transient cells moved into idle published bytes. Each guest's last byte must stay below its host's next
 ; neighbour; a widening that runs into the reference's next cell fails the build here.
 ; Evidence: evidence/s11_plan.md.
-    IF BUFTX < STRSCR + 9 || FOR_CUR + FOR_FRAME > GFX_POVF || PU_DEC + 1 > GFX_POVF || GFX_DEXP + 40 > GFX_POVF
+    IF BUFTX < STRSCR + 9 || FOR_CUR + FOR_FRAME > BUFTX + 57 || PU_DEC + 1 > BUFTX + 57 || GFX_DEXP + 40 > BUFTX + 57
                 db      S14D_BUFTX_GUESTS_OUTSIDE_THEIR_57_BYTES
     ENDIF
     IF GFX_SC + 2 > ATRBYT
@@ -2306,14 +2246,8 @@ MSGESC_SUB      equ     6       ; body = this byte alone -> the sub-ROM tenant
 ; expression evaluation in their live range), the float operations' scratch (leaf routines that never nest),
 ; and FBUFFR's idle bytes. Each guard pins a layout fact one of those proofs relies on.
 ; Evidence: evidence/s12_plan.md.
-    IF GFX_POVF < LINEBUF
-                db      S12_BUF_GUESTS_BELOW_BUF
-    ENDIF
     IF RN_OLD + 2 > LINEBUF + 258
                 db      S12_BUF_GUESTS_OVERRAN_BUF
-    ENDIF
-    IF GFX_PFLOOR + 2 > GFX_PPITCH
-                db      S12_PAINT_UNION_OVERRAN_INTO_PPITCH
     ENDIF
     IF PU_NUM < FN_PAREA
                 db      S12_FN_GUESTS_BELOW_THE_SHADOW_SLOTS
