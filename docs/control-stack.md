@@ -77,7 +77,7 @@ Whatever the statement had on the stack is dropped: the frame goes right under t
 
 Step and limit are in the variable's type: integers in the first two bytes of their fields for a `%` loop, doubles for any other. `FOR` converts them once. The references have the same fields in the same places except for the values at 3 and 4 and where an integer loop keeps its step and limit ([reference-stack-frames.md](reference-stack-frames.md)).
 
-**A nested `DEF FN` call** is no frame of this kind. It saves the running call's parameter block on the machine stack, as `[the next saved block:2][size:2][the block]`, and `FNSP` (the published `PRMSTK`, "the previous definition block on the stack") heads the chain, so the string collector finds the strings in it. An error clears `FNSP`; the blocks go with the stack.
+**A nested `DEF FN` call** is no frame of this kind. It saves the running call's parameter block on the machine stack, as `[the next saved block:2][the block]` (the block's first byte says where it ends), and `FNSP` (the published `PRMSTK`, "the previous definition block on the stack") heads the chain, so the string collector finds the strings in it. An error clears `FNSP`; the blocks go with the stack.
 
 ## 3. How `NEXT`, `RETURN` and `RESUME` search the frames
 
@@ -127,7 +127,7 @@ Errors:
 - **`NEXT without FOR` (ERR 1)** and **`RETURN without GOSUB` (ERR 3)**: section 3.
 - No separate "stack overflow" error exists.
 
-`FRE(0)` counts the frames as they stand. On the references 10 nested `GOSUB`s lower it by 70 bytes (7 per level, 25 per `FOR`), measured with [evidence/ctlfre_probe.py](../evidence/ctlfre_probe.py). Here `FRE(0)` is `SAVSTK + 2 - STREND`, so each live frame lowers it by its size, and [overflow/frelive.asm](../overflow/frelive.asm) subtracts the evaluator's live depth on top.
+`FRE(0)` counts the frames as they stand. On the references 10 nested `GOSUB`s lower it by 70 bytes (7 per level, 25 per `FOR`), measured with [evidence/ctlfre_probe.py](../evidence/ctlfre_probe.py). Here `FRE(0)` is the stack pointer less `STREND`, as it is there, so each live frame lowers it by its size, and so does what an expression has waiting ([spec-basic-frelive.md](spec-basic-frelive.md)).
 
 Evaluator and `DEF FN` depth meet the frames only at the floor. Expression recursion runs on the same stack below them and is refused against `STREND + STK_EVAL_RESERVE` by `stk_guard`, as [spec-basic-deepexpr-guard.md](spec-basic-deepexpr-guard.md) describes. A nested `DEF FN` call saves its block below `SP` (`ev_fn` in basic/deffn.asm) under the same reserve, and refuses with ERR 7. No separate nesting cap exists; unbounded `DEF FNA(X)=FNA(X)` ends in Out of memory.
 

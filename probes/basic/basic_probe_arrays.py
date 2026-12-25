@@ -646,7 +646,7 @@ ABC_REGRESSION = [
     # regression guard: the valid forms still work (no over-eager error).
     ("bugC.left.ok",          ['PRINT LEFT$("ABCDE",3)'], "ABC"),
     ("bugC.strcmp.ok",        ['A$="XY":PRINT A$="XY"'],  "-1"),
-    # bug C: CVI without '(': ev_ff_cvi's missing-'(' exit must defer a syntax
+    # bug C: CVI without '(': fn_cvi's missing-'(' exit must defer a syntax
     # error (a bare ev_f_err sets no FPERR -> silent " 0").
     # ref (VG-8020) = "Syntax error", and zb the same.
     ("bugC.cvi.noparen",      ['PRINT CVI'],             "Syntax error"),

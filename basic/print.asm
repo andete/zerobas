@@ -296,10 +296,6 @@ srt_keep:
                 pop     de
                 pop     hl
                 ret
-; LEN/ASC/VAL's shared exit (ev_str_arg): release, then the int-result tail
-esa_release_int:
-                call    str_release_top
-                jp      flt_int_result
 ; a PRINT item (ems_print): print it, then release it
 print_strval_rel:
                 call    print_strval

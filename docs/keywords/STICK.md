@@ -99,8 +99,8 @@ because its rows need a key held or a joystick pressed.
 
 ## Where it lives
 
-`ev_ff_stick` in [basic/expr.asm](../../basic/expr.asm) checks the argument
-(`ev_ff_ckstick`) and calls the BIOS routine `GTSTCK`, with interrupts briefly
+`fn_stick` in [basic/expr.asm](../../basic/expr.asm) checks the argument
+and calls the BIOS routine `GTSTCK`, with interrupts briefly
 off, because the interrupt routine also reads the joystick port. Design notes:
 [spec-basic-input-devices.md](../spec-basic-input-devices.md).
 

@@ -107,8 +107,9 @@ along the way that zerobas does not.
 
 ## Where it lives
 
-The one-argument function path `ev_ff_arg_in` in
-[basic/expr.asm](../../basic/expr.asm); the address check is `ev_ff_ckaddr`,
+`fn_peek` in [basic/expr.asm](../../basic/expr.asm). The argument in its brackets is worked out by `ev_f_ff` in [basic/expr.asm](../../basic/expr.asm),
+as for every function of one argument.
+The address check is `fac_to_int_addr` in [basic/float-arith.asm](../../basic/float-arith.asm),
 shared with [`INP`](INP.md).
 
 ## Related concepts

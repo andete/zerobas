@@ -78,7 +78,7 @@ say_in_line:
                 rst     $18
     ENDIF
                 pop     hl
-                call    print_in_line       ; " in <line>" + CRLF, or CRLF
+                call    print_in_line       ; " in <line>"
                 jp      repl_done
 
 ; The reference's ERR 21 text. err_msgtab entry 21 (basic/missing.asm) points

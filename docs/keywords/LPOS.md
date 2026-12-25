@@ -108,7 +108,7 @@ for `LPOS` yet.
 
 ## Where it lives
 
-`ev_ff_lpos` in [basic/expr.asm](../../basic/expr.asm) reads the counter
+`fn_lpos` in [basic/expr.asm](../../basic/expr.asm) reads the counter
 `LPTPOS`. The counter is kept by the printer routine `odl_put` in
 [basic/biosfnk.asm](../../basic/biosfnk.asm), so every byte that reaches the
 printer moves it, padding included. The return-to-prompt flush is in

@@ -115,7 +115,7 @@ one with an input tape in the recorder.
 
 ## Where it lives
 
-- `ev_ff_eof` in [basic/expr.asm](../../basic/expr.asm): the channel checks,
+- `fn_eof` in [basic/expr.asm](../../basic/expr.asm): the channel checks,
   the mode check (61), and the call to `fat_io_eof` in
   [basic/input.asm](../../basic/input.asm).
 - The look-ahead itself is the disk ROM's for a disk file (`hk_chin` /

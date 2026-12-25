@@ -84,7 +84,7 @@ DEPS  := basic/interp.asm basic/initext.asm basic/title.asm basic/repl.asm \
          basic/clear.asm basic/usr.asm basic/time.asm basic/print.asm basic/screen.asm basic/list.asm \
          basic/fat.asm basic/bload.asm basic/cload.asm basic/save.asm basic/files.asm \
          basic/field.asm basic/format.asm basic/extdev.asm basic/printusing.asm basic/program.asm basic/float.asm \
-         basic/float-arith.asm basic/dacmath.asm basic/biosfnk.asm basic/ovfcall.asm basic/edscreen.asm basic/input.asm \
+         basic/float-arith.asm basic/dacmath.asm basic/biosfnk.asm basic/ovfcall.asm basic/input.asm \
          basic/arrays.asm basic/sound.asm basic/soundstmt.asm basic/play.asm basic/graphics.asm basic/traps.asm \
          basic/missing.asm basic/trapstmt.asm basic/varfind.asm basic/varwalk.inc \
          basic/tokenise.inc basic/detok.inc basic/pu-render.inc \
@@ -94,6 +94,7 @@ DEPS  := basic/interp.asm basic/initext.asm basic/title.asm basic/repl.asm \
          basic/sv-bsvcas.inc basic/sv-tsb.inc \
          basic/sv-tputw.inc basic/sv-tne.inc \
          basic/deffn.asm basic/keytrap.asm basic/ovfboot.asm \
+         basic/island-0160.asm basic/island-0b18.asm basic/island-font.asm \
          basic/title-body.inc \
          basic/kwtable.inc basic/pubent-frcsng.inc basic/pubent-math.inc basic/pubent-getbyt.inc basic/pubent-coord.inc basic/pubent-ptrget.inc basic/mschan.inc basic/fileopen.inc basic/filename.asm basic/filestmt.asm basic/mschan-in.inc basic/mschan-len.inc basic/nisrc.inc \
          basic/sysvars.inc basic/switches.inc cbios/src/hardware.asm cbios/src/systemvars.asm cbios/src/hooks.asm basic/aliases-early.inc
@@ -142,13 +143,13 @@ OVF_PARTS := overflow/equates.inc overflow/deftype.asm overflow/tkfloat.asm over
              overflow/bload.asm basic/bload-body.inc \
              overflow/save.asm basic/sv-bsvcas.inc \
              basic/sv-tsb.inc basic/sv-tputw.inc basic/sv-tne.inc \
-             overflow/grstmt.asm overflow/errmsg.asm overflow/lineno.asm overflow/readline.asm overflow/cursor.asm \
+             overflow/grstmt.asm overflow/errmsg.asm overflow/lineno.asm \
              overflow/title.asm basic/title-body.inc \
              overflow/mcl.asm \
              overflow/math-coeffs.inc basic/sysvars.inc basic/switches.inc cbios/src/hardware.asm cbios/src/systemvars.asm cbios/src/hooks.asm basic/kwtable.inc \
              basic/tokenise.inc basic/detok.inc \
              overflow/basic-resident-abi.inc \
-             overflow/grpprt.asm overflow/edctrl.asm overflow/frelive.asm \
+             overflow/grpprt.asm \
              overflow/loadsave.asm overflow/tapeprog.asm \
              overflow/scrstmt.asm overflow/pgmedit.asm overflow/paint.asm
 OVF_ROM   := $(BUILD)/overflow.rom
@@ -1185,8 +1186,7 @@ cursor-acceptance: machines
 # Measured 2026-11-04: POKE TXTNAM ($F3B3) to $1000 in SCREEN 0, or T32NAM ($F3BD)
 # to $1400 in SCREEN 1, without a SCREEN statement, and the VG-8020 and the CF-3300
 # both keep drawing the cursor (and PRINT) in the NAMBAS table -- the one on screen.
-# overflow/cursor.asm took the cell from TXTNAM/T32NAM until then (no visible cursor, a
-# stray $FF in an undisplayed table). Six rows x four sides (both references, the
+# Six rows x four sides (both references, the
 # DISK and NODISK zerobas); the CF-3300 needs a FAT12 disk in A, as lvfix's does.
 #   make curgeo-characterize ONLY=s0.poke SIDES=zb,vg8020
 curgeo-characterize: machines $(DISK_TEST_DSK)
@@ -2883,6 +2883,11 @@ soundreset-acceptance: machines
 frames-acceptance: machines
 	python3 -u evidence/frames_probe.py --check $(MACHINE_DISK)
 
+# --- frestack-acceptance: what an expression or a statement has on the stack when FRE(0) runs, against the VG-8020's; what still
+# differs is listed in the probe with its value -------
+frestack-acceptance: machines
+	python3 -u evidence/frestack_probe.py --check zerobas_MSX1_EU
+
 # --- tapecells-acceptance: a file on tape keeps its position, its buffer and a byte given back where MS-BASIC does, and
 # reads LF, CR and zero bytes as the VG-8020, the CF-3300 and the NMS 8250 do -------
 tapecells-acceptance: machines
@@ -4575,17 +4580,10 @@ tiers:
 
 # The same table as a FILE -- docs/tier-status.md, the page to open (or publish).
 # Generated; regenerate after any TODO.md edit, never hand-edit.
-# D-DEPS: the DEPS list above, proved rather than trusted -- every basic/ file
-# main.asm includes must be a prerequisite, or an edit to it rebuilds nothing.
+# Every source a ROM includes is a prerequisite of that ROM, or an edit to it rebuilds nothing.
 deps-check:
-	@python3 -c "import re,sys;\
-inc=set(re.findall(r'include\s+\"(basic/[^\"]+)\"', open('basic/main.asm').read()));\
-mk=open('Makefile').read();\
-dep=set(re.findall(r'(basic/[A-Za-z0-9_.-]+)', mk[mk.index('DEPS  :='):mk.index('DEPS  :=')+4000]));\
-miss=sorted(inc-dep-{'basic/main.asm'});\
-print('deps-check: %d include(s) in basic/main.asm, %d listed' % (len(inc), len(inc)-len(miss)));\
-print('\n'.join('  MISSING FROM DEPS: '+m for m in miss)) if miss else print('  every included source is a prerequisite');\
-sys.exit(1 if miss else 0)"
+	python3 tools/check_deps.py --selftest
+	python3 tools/check_deps.py
 
 tiers-md:
 # 🔴 WRITE TO A TEMP AND MOVE ON SUCCESS. `> docs/tier-status.md` truncates the

@@ -13,11 +13,10 @@ guard.md §5.3). This file pins what that must and must not change:
       against each other and have no row here);
   E2  every construct nested deep (each level PENDING while the next is parsed)
       still evaluates right -- the frames come back off the stack in order;
-  E3  the stack each pending construct holds, as built: `(` 6 B, `1+(` 12,
-      `1 AND (` 10, `1<(` 12, `-(` 12, `NOT` 6, `NOT(` 12, `ABS(` 10 (the
-      VG-8020's, spec-basic-frelive.md: 6, 16, 14, 18, 12, 6, 12, 16) -- and,
-      since the typed-frame step (push_lhs_frame sizes the pending lhs by its
-      type), `1.5+(` 14 and `1#+(` 18 (the VG-8020's 8 + width + `(`: 18, 22);
+  E3  the stack each pending construct holds, which is what the references
+      hold (evidence/frestack_probe.out): `(` 6 B, `NOT` 6, a function 10, a
+      whole-number operator 8, `+ - * / ^` 8 and a comparison 10, each with
+      the width of its left operand; the shapes here add the `(` they nest;
   E2f the typed frame at depth: every typed operator (+ - * / and the
       relationals) nested with an int, a single, a double and a MIXED lhs
       (int16 lhs over a double rhs and back, int overflow promoting at depth),
@@ -29,8 +28,8 @@ guard.md §5.3). This file pins what that must and must not change:
 Oracle basis: E1/E2's values are the language's (MSX-BASIC precedence, 16-bit
 two's-complement integers, MOD signed like the dividend, \\ truncating) -- the
 same answers the old layers gave (evidence/evalslope_probe.py diffs 132
-outcome rows between the builds, all identical). E3's numbers are this build's
-own measurement, pinned so a frame that grows is seen; E4/E5 check zerobas's
+outcome rows between the builds, all identical). E3's numbers are the
+VG-8020's, and FRE(0) shows them; E4/E5 check zerobas's
 own safety property, which no reference reading can show.
 """
 
@@ -248,17 +247,17 @@ def run():
     print("# --- E3 the stack per pending construct, as built ---")
     SHAPES = [
         ("(",       lambda n: "(" * n + "1" + ")" * n,                 6),
-        ("1+(",     lambda n: "1+(" * n + "1" + ")" * n,              12),
-        ("1*(",     lambda n: "1*(" * n + "1" + ")" * n,              12),
-        ("1.5+(",   lambda n: "1.5+(" * n + "1" + ")" * n,            14),
-        ("1#+(",    lambda n: "1#+(" * n + "1" + ")" * n,             18),
-        ("1.5*(",   lambda n: "1.5*(" * n + "1" + ")" * n,            14),
-        ("1#/(",    lambda n: "1#/(" * n + "1" + ")" * n,             18),
-        ("1AND(",   lambda n: "1AND(" * n + "1" + ")" * n,            10),
-        ("1MOD(",   mod_nest,                                         10),
-        ("1<(",     lambda n: "1<(" * n + "1" + ")" * n,              12),
-        ("1.5<(",   lambda n: "1.5<(" * n + "1" + ")" * n,            14),
-        ("1#<(",    lambda n: "1#<(" * n + "1" + ")" * n,             18),
+        ("1+(",     lambda n: "1+(" * n + "1" + ")" * n,              16),
+        ("1*(",     lambda n: "1*(" * n + "1" + ")" * n,              16),
+        ("1.5+(",   lambda n: "1.5+(" * n + "1" + ")" * n,            18),
+        ("1#+(",    lambda n: "1#+(" * n + "1" + ")" * n,             22),
+        ("1.5*(",   lambda n: "1.5*(" * n + "1" + ")" * n,            18),
+        ("1#/(",    lambda n: "1#/(" * n + "1" + ")" * n,             22),
+        ("1AND(",   lambda n: "1AND(" * n + "1" + ")" * n,            14),
+        ("1MOD(",   mod_nest,                                         14),
+        ("1<(",     lambda n: "1<(" * n + "1" + ")" * n,              18),
+        ("1.5<(",   lambda n: "1.5<(" * n + "1" + ")" * n,            20),
+        ("1#<(",    lambda n: "1#<(" * n + "1" + ")" * n,             24),
         ("-(",      lambda n: "-(" * n + "1" + ")" * n,               12),
         ("NOT",     lambda n: "NOT" * n + "0",                         6),
         ("NOT(",    lambda n: "NOT(" * n + "0" + ")" * n,             12),

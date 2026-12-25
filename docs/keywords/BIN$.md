@@ -184,8 +184,8 @@ program can observe through `FRE` differs. No keyword has this rung yet.
 
 ## Where it lives
 
-`str_fn_bin` in [basic/str-engine.asm](../../basic/str-engine.asm) is an
-entry into `str_fn_radix`, the body `HEX$` and `OCT$` share; it reads and
+`fn_bin` in [basic/str-engine.asm](../../basic/str-engine.asm) is an
+entry into `fn_radix`, the body `HEX$` and `OCT$` share; it reads and
 checks the argument and builds the digits, one bit at a time.
 
 ## Tests that cover it

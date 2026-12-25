@@ -38,6 +38,7 @@
       ✅ DONE 2026-12-24: RL_AUTO (1 byte). AUTO is a state of the prompt in AUTFLG / AUTLIN / AUTINC, as on three references
       (evidence/autocells_probe.out, all steps alike): `AUTO n,` keeps the last increment, a refused line does not end AUTO, every
       numbered line sets AUTLIN, RENUM leaves both cells alone. A typed RUN is crunched like any other line.
-      LEFT there: the prompt does not call H.PINL / H.INLI; that comes with BASIC reading its lines through the BIOS's line editor.
+      ✅ DONE 2026-12-25: RL_LAST, RL_KEY (2 bytes) and six cells of a `DEF FN` call. BASIC reads its lines through the BIOS (evidence/linein_probe.out), so
+      H.PINL, H.QINL and H.INLI are called; an argument of a call waits on the stack.
       ✅ DONE 2026-12-24: ARL_GETBYTE, FCH_MODE (3 bytes). The reader looks at the device in the block PTRFIL names (evidence/filecells_probe.out,
       evidence/tapecells_probe.out); OPEN's mode waits on the stack.

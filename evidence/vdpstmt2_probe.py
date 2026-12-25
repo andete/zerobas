@@ -59,11 +59,11 @@ LATER = None                                    # lines that start so need a sta
 SHOW = 3                                        # how many of the changed bytes of VRAM are named
 
 
-def run(machine, only, part, again=None):
+def run(machine, only, part, again=None, pause=""):
     idx = again or [i for i, s in enumerate(TESTS) if not only or only in s][part::PARTS]
     td = tempfile.mkdtemp(); out = os.path.join(td, "o")
     pre = PRE + "WIDTH 37:KEY OFF:COLOR 15,4,7:CLEAR:A=0:"
-    lines = " ".join((pre + (SETUP.fullmatch(TESTS[i])[1] or "").rstrip(":") + ":OUT 46,1:" + SETUP.fullmatch(TESTS[i])[2] + POST + ":OUT 46,0:SCREEN 0:WIDTH 37").encode().hex() for i in idx)
+    lines = " ".join((pre + (SETUP.fullmatch(TESTS[i])[1] or "").rstrip(":") + pause + ":OUT 46,1:" + SETUP.fullmatch(TESTS[i])[2] + POST + ":OUT 46,0:SCREEN 0:WIDTH 37").encode().hex() for i in idx)
     cells = " ".join(f"{{{n} {a} {k}}}" for n, a, k in CELLS)
     tcl = f'''set save_settings_on_exit false; set renderer none; set sound_driver null; set throttle off; after realtime 240 exit
 set L {{{lines}}}; set I {{{" ".join(map(str, idx))}}}; set o [open {{{out}}} w]; set i -1; set on 0; set vram {{}}; set buf {{}}
@@ -112,6 +112,12 @@ after time 30 {{ feed; next }}
     lost = [i for i in idx if i not in res]
     if lost and again: print("#", machine, "incomplete", len(res), "of", len(idx), r.stderr[-300:])
     elif lost: res.update(run(machine, only, part, lost))       # a typed line that got lost is asked once more, in a run of its own
+    # VDP(16)=5 leaves the VDP's interrupt unanswered, on a real machine too: when one falls before the OUT 46,0 the line takes
+    # seconds. Such a line is asked again at another moment of the frame, behind the same lines as before.
+    late = [i for i in res if res[i].startswith("none")]
+    if late and not pause:
+        more = run(machine, only, part, again, ":FORA=0TO6:NEXT:A=0")
+        res.update((i, more[i]) for i in late if i in more)
     return res
 
 

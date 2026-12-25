@@ -56,10 +56,10 @@ ex_get ex_input ex_interval ex_kill ex_lfiles ex_line ex_list ex_llist ex_lprint
 ex_ls ex_merge ex_motor ex_name ex_open ex_paint ex_play ex_preset ex_print_using ex_pset ex_put ex_renum ex_rset ex_bsave ex_save ex_sound
 ex_sprite ex_strig_stmt ex_time_assign ex_troff ex_tron
 ex_on_interval ex_on_key ex_on_sprite ex_on_strig exp_spc exp_tab
-op_pow op_power ev_dskf_body ev_f_base ev_f_csrlin ev_f_instr ev_f_play ev_f_point ev_f_sprite ev_f_varptr
-ev_ff_cvd ev_ff_cvi ev_ff_cvs ev_ff_eof ev_ff_fpos ev_ff_loc ev_ff_lof ev_ff_pad ev_ff_posany
-ev_ff_varptrch ev_fn evmc_cdbl evmc_cint evmc_csng evmc_exp evmc_fix evmc_log evmc_sqr evmc_total
-str_dski str_fn_bin str_fn_oct str_mkd str_mki str_mks
+op_pow op_power fn_dskf ev_f_base ev_f_csrlin ev_f_instr ev_f_play ev_f_point ev_f_sprite ev_f_varptr
+fn_cvd fn_cvi fn_cvs fn_eof fn_fpos fn_loc fn_lof fn_pad fn_pos fn_lpos
+ev_fn fn_exp fn_fix fn_log fn_sqr fn_atn fn_sin fn_cos fn_tan fn_rnd
+str_dski fn_bin fn_oct fn_mkd fn_mki fn_mks
 dr_draw fop_cart fop_cas gr_circle gr_line pch_grp pe_tenant pl_play pl_syntax
 sh_mid_store tk_loop
 """.split())

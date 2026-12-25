@@ -251,11 +251,12 @@ nnm_skip:
                 jr      nnm_lead
 ; MS-BASIC's "unsigned HL to single precision" location ($46FF): DAC := HL (0..65535) as a single,
 ; VALTYP 4. A disk ROM's LOF / LOC (the NMS 1200's) builds a file's size through it (CALBAS).
-; Measured on the reference: evidence/AE_nmscalbas_ref.out. Body: ms_uhl_sng (basic/print.asm).
+; Measured on the reference: evidence/AE_nmscalbas_ref.out. IX and ARG are kept, as there: the NMS 1200 calls it
+; twice with one IX (CALBAS's address), and its LOF keeps a product in ARG between the two.
     IF BASICINT_PINS
                 ds      $46FF - $, $00
 ms_uhl_ent:                                 ; $46FF
-                jp      ms_uhl_sng
+                jp      uhl_sng             ; (basic/float-arith.asm)
     ENDIF
 nnm_body:
                 call    ni_peek

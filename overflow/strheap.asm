@@ -77,14 +77,13 @@ she_dispatch:
                 ld      h,(hl)
                 ld      l,a
                 ; HL = she_table[op]
-                ; z80flow: table she_table 5
+                ; z80flow: table she_table 4
                 jp      (hl)
 she_table:
                 dw      she_gc              ; SHOP_GC
                 dw      sh_mid_store        ; SHOP_MID (sets SH_ERR: 0 ok / 3 range)
                 dw      sh_val_parse        ; SHOP_VAL
                 dw      sh_free_gap         ; SHOP_FRE
-                dw      sh_free_vars        ; SHOP_FREVAR
 ; --- the parameter block -----------------------------------------------------
 ; basic/str-engine.asm's `sh_go` pushes BC, DE, HL and then a word whose high
 ; byte is the op and low byte the caller's L, and passes the block's address in
@@ -341,7 +340,7 @@ sgw_tm_lp:
                 jr      sgw_tm_lp
 ; --- sg_walk_fnframe: the formals of the running FN call, then those of the calls it interrupted ---
 ; A string formal's body is otherwise reachable from nothing the collector walks. A saved block is
-; [the next saved block:2][size:2][a copy of FN_BASE.., FN_CELLS bytes and then its formals], on the stack.
+; [the next saved block:2][a copy of FN_BASE..: FN_FEND, the other cells and then its formals], on the stack.
 ; Evidence: docs/spec-deffn-gcroot.md.
 sg_walk_fnframe:
                 ld      hl,FN_PAREA
@@ -359,16 +358,14 @@ sgw_fnf_lp:
                 ld      d,(hl)
                 inc     hl
                 push    de                  ; [the next saved block]
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)
-                inc     hl
-                ex      de,hl
-                add     hl,de               ; HL = the block's end
-                push    hl
-                ld      hl,FN_CELLS
+                ld      a,(hl)              ; its FN_FEND
+                sub     low FN_PAREA
+                ld      de,FN_CELLS
                 add     hl,de               ; HL = its first formal
-                pop     de
+                ld      e,a
+                ex      de,hl
+                add     hl,de
+                ex      de,hl               ; DE = the block's end
                 call    sg_walk_vars
                 pop     hl
                 jr      sgw_fnf_lp
@@ -653,26 +650,11 @@ sh_free_gap:
                 or      a
                 sbc     hl,de               ; HL = FRETOP - STKTOP
                 jr      nc,sfg_have
-sfg_zero:
                 ld      hl,0                ; a full heap must read 0, never negative
 sfg_have:                                   ; common tail: SH_PTR = HL, SH_ERR = 0
                 call    she_putp
                 xor     a
                 jp      she_seterr_ret
-
-; --- sh_free_vars: SHOP_FREVAR -- FRE(n), free VARIABLE space --------------
-; -> SH_PTR = SAVSTK + 2 - STREND, the room between the arrays and the FOR / GOSUB frames;
-; SH_ERR = 0 always. No collection here: it moves neither. Calibrated to the VG-8020's
-; readings (28815 at boot), not to a byte count of this machine's own map.
-sh_free_vars:
-                ld      hl,(SAVSTK)
-                inc     hl
-                inc     hl
-                ld      de,(STREND)
-                or      a
-                sbc     hl,de
-                jr      nc,sfg_have         ; SH_PTR = the gap, SH_ERR = 0
-                jr      sfg_zero            ; region already at/over the floor -> 0
 
 ; --- sh_mid_store: SHOP_MID -- the MID$ statement's store ----------------
 ; (reached from basic/str-engine.asm ex_mid_stmt, after n/m are parsed).

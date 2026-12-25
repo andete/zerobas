@@ -63,7 +63,7 @@ GROUPS = [
     ("BASIC", [
         "test_tokenise", "test_expr", "test_vars", "test_strvar", "test_print",
         "test_list", "test_screen", "test_vdpio", "test_poke", "test_usr",
-        "test_program", "test_control_flow", "test_repl", "test_statements",
+        "test_program", "test_control_flow", "test_statements",
     ], MERGED, 0x0000),
     ("disk", ["test_getdpb", "test_gdate", "test_fat_next_cluster",
               "test_fat_write_fat_entry", "test_fat_find",

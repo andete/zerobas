@@ -147,6 +147,10 @@ Without a `STOP` trap, Ctrl-STOP ends the program at the next check with
 statement. The [`STOP`](../keywords/STOP.md) statement does the same on
 purpose; it also silences the music and, in a graphics mode, returns to the
 text screen first. In zerobas Ctrl-STOP takes the same path (`do_break`).
+
+A Ctrl-STOP that is taken, by a break or by a `STOP` trap, also empties the keyboard buffer: the `^C` the key itself puts
+there, and whatever was typed before it. Both references do it right after they clear `INTFLG`
+([measured](../../evidence/breakbuf_probe.out)).
 Typed at the prompt, `STOP` prints a bare `Break`.
 
 ### The frame counter and the music

@@ -37,7 +37,7 @@
 ;
 ; Home: the overflow ROM page-1 island (overflow/overflow.asm), dispatched from op_pow
 ; through ovf_call / OVF_ENTRY_BASE_P1+OVF_IDX_POW. Compute-only: an
-; Overflow, including the frac path's huge-t replica of evmc_exp's coarse check
+; Overflow, including the frac path's huge-t replica of fn_exp's coarse check
 ; (§12.6), is raised here, and every other exit is a plain `ret`. op_pow reads
 ; only CF (A is not preserved across CALSLT).
 ;
@@ -97,7 +97,7 @@ fp_pow_frac:
                 ld      a,(DAC)
                 and     $7F
                 cp      68
-                jr      nc,fpwf_huge        ; |t| >= 1000: evmc_exp's coarse check (§12.6)
+                jr      nc,fpwf_huge        ; |t| >= 1000: fn_exp's coarse check (§12.6)
                 call    fp_exp
                 ld      a,(DAC)             ; a zero e^t is 8 zero bytes for `^`: fp_exp's
                 or      a                   ; zero with e^t's digits is EXP's alone

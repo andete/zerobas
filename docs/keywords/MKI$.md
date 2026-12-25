@@ -204,8 +204,8 @@ cells while doing it.
 
 ## Where it lives
 
-- Main ROM: `str_mki` / `str_mkf` in [basic/strvar.asm](../../basic/strvar.asm)
-  parse the argument and offer it to the disk ROM through the `MKI$` hook; an
+- Main ROM: `fn_mki` / `fn_mk` in [basic/strvar.asm](../../basic/strvar.asm)
+  offer the argument to the disk ROM through the `MKI$` hook; an
   unclaimed hook is error 5.
 - Disk ROM: `hk_mki` in [disk/kernel.asm](../../disk/kernel.asm) truncates a
   fractional argument and checks the range.

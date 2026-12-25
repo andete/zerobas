@@ -247,7 +247,7 @@ each plus 2 bytes of table. That table is MS-BASIC's own: the word at `FILTAB`
 + 2 × n is block n's address, filled again at every `CLEAR` and `MAXFILES`, as
 the CF-3300 fills it (since 2026-11-28; until then zerobas reserved it but left
 it stale). `ms_blk` finds a block, and `VARPTR(#n)`
-(`ev_ff_varptrch` in [basic/expr.asm](../../basic/expr.asm)) returns it.
+(`varptr_chan` in [basic/expr.asm](../../basic/expr.asm)) returns it.
 The block's first byte is the mode, 0 for a closed file, and the byte at +4 the
 device; `file_open` writes them, or the
 disk ROM does. While a statement works with a file, `PTRFIL` (`$F864`) holds the

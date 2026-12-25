@@ -110,7 +110,7 @@ The one rung not yet proven is **RAM usage**.
 
 ## Where it lives
 
-`ev_ff_vpeek` in [basic/expr.asm](../../basic/expr.asm) reads the byte through
+`fn_vpeek` in [basic/expr.asm](../../basic/expr.asm) reads the byte through
 the BIOS; the address check is `get_vram_arg` in
 [basic/interp.asm](../../basic/interp.asm), shared with `VPOKE`.
 

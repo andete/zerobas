@@ -75,7 +75,8 @@ CASES = [
 
 
 def peek16(addr):
-    return f"PEEK(&H{addr:04X})+256*PEEK(&H{addr + 1:04X})"
+    """The two bytes one after the other: with memory full their sum is Out of memory, on the VG-8020 too."""
+    return f"PEEK(&H{addr:04X});PEEK(&H{addr + 1:04X})"
 
 
 def run(nlines, pool, gap):
@@ -95,8 +96,8 @@ def run(nlines, pool, gap):
         # 🔴 ONLY ROWS THAT *BEGIN* WITH THE FENCE. The echo of the PRINT line
         # contains `[T` too, and reading that reports the TYPED TEXT as a value.
         m = [mm for r in rows if r.startswith(f"[{key}")
-             for mm in re.findall(rf"^\[{key}\s*(-?\d+)\s*\]", r)]
-        out[key] = int(m[-1]) if m else None
+             for mm in re.findall(rf"^\[{key}\s*(\d+)\s+(\d+)\s*\]", r)]
+        out[key] = int(m[-1][0]) + 256 * int(m[-1][1]) if m else None
     if out["P"] is not None and out["S"] is not None:
         out["P"] -= out["S"]
     return out

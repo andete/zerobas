@@ -93,20 +93,17 @@ fits. The number of times it went is the next digit. Then the remainder moves on
 operation, nothing is rounded on the way, and 15 digits rounded once at the end give the correctly rounded root for every
 argument.
 
-**Main-ROM stubs** ([basic/expr.asm](../basic/expr.asm)). `evmc_prologue` parses `( expr )` through
-`ev_mc_arg_checked`: a missing parenthesis, an empty argument, a type mismatch or an error inside the argument is raised
-there and the tenant is not called, so `RND`'s seed is never touched by a rejected call. It then makes the argument a
-double in `DAC` (`dac_dbl`). `evmc_dispatch` guards `IX`, calls the tenant at `OVF_ENTRY_BASE_P1 + 3*index` through
+**In the main ROM** ([basic/expr.asm](../basic/expr.asm)). `ev_f_ff` works out `( argument )` for every function of one
+argument: a missing parenthesis, an empty argument or an error inside it is raised there and the overflow ROM is not
+called, so `RND`'s seed is never touched by a rejected call. `fn_math` then makes the argument a double in `DAC` (`dac_dbl`;
+a string is `Type mismatch`), and `fn_tenant` guards `IX`, calls the entry at `OVF_ENTRY_BASE_P1 + 3*index` through
 `cpow_tail`, and raises `ovf_absent_error` on `CF`.
 
-- `evmc_log`: a negative argument (sign tested first, so `-0` too) or zero is `Illegal function call` (`evmc_sqr_err`,
-  raised at once).
-- `evmc_exp`: a coarse magnitude test, `|x| >= 1000`. A positive argument is `Overflow` at once, a negative
+- `fn_log`: a negative argument (sign tested first, so `-0` too) or zero is `Illegal function call`, raised at once.
+- `fn_exp`: a coarse magnitude test, `|x| >= 1000`. A positive argument is `Overflow` at once, a negative
   one returns 0 with no error. Otherwise the tenant runs. This guarantees the tenant's `|x| < 1000` precondition.
-- `ATN`, `SIN`, `COS`, `TAN` and `RND` are total (no domain check) and have no stub of their own. `evmc_total_scan`
-  matches the selector in `evmc_total_tab` ([basic/island-0160.asm](../basic/island-0160.asm), rows of token and entry-low
-  byte, `EVMC_TOTAL_N` = 5) and dispatches. A build guard requires all five entries to share one 256-byte page.
-- `SQR`, `EXP` and `LOG` have their own arms in `ev_ff_mathconv`; the other five fall through to the table scan.
+- `ATN`, `SIN`, `COS`, `TAN` and `RND` are total (no domain check): each is one load of its entry's low byte. All
+  eight entries share one 256-byte page.
 
 **Tokens.** The functions are `$FF`-prefixed: `RND` $88, `SIN` $89, `LOG` $8A, `EXP` $8B, `COS` $8C, `TAN` $8D, `ATN`
 $8E (`SQR` $87). The equates are in [basic/sysvars.inc](../basic/sysvars.inc) and the crunch entries in
@@ -227,7 +224,7 @@ The `fp_mul` pre-check (exponent sum above 63 is `Overflow`, below -63 a silent 
 of the float core and gives the integer path its overflow surface.
 
 **Fractional path.** `EXP(y*LOG(x))`. `y` waits in `MATH_X` across the direct call to `fp_log`, and
-`MATH_J` is read once at entry. Then `t := ln(x)*y`. `|t| >= 1000` does as `evmc_exp` does: `t > 0` is `Overflow`,
+`MATH_J` is read once at entry. Then `t := ln(x)*y`. `|t| >= 1000` does as `fn_exp` does: `t > 0` is `Overflow`,
 `t < 0` returns 0. Otherwise `fp_exp`; a zero from it is made 8 zero bytes, as `^` returns on the VG-8020.
 
 Accuracy: the positive-`y` integer path is bit-identical to the reference on the gate's anchor rows; its error against

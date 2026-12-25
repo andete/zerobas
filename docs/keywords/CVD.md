@@ -190,8 +190,8 @@ cells while doing it.
 
 ## Where it lives
 
-- Main ROM: `ev_ff_cvd` / `ev_ff_cv` in [basic/expr.asm](../../basic/expr.asm)
-  parse the argument, check its length and type, and offer it to the disk ROM
+- Main ROM: `fn_cvd` / `fn_cv` in [basic/expr.asm](../../basic/expr.asm)
+  check the argument's length and type, and offer it to the disk ROM
   through the `CVD` hook; an unclaimed hook is error 5.
 - Disk ROM: `hk_cv` in [disk/kernel.asm](../../disk/kernel.asm), shared with
   `CVI` and `CVS`.

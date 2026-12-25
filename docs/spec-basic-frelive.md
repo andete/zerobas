@@ -5,19 +5,16 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # FRE(0) against the live stack, per expression shape (D-FREPLUS14)
 
-Status: **built 2026-10-17 (draft, build-only evidence: `make basic-reloc`, the
-unit test [`tests/test_frelive.py`](../tests/test_frelive.py)); not yet confirmed
-on the machines** — the witness is [`freshape_probe.py`](../evidence/freshape_probe.py)
-on both, which should now read SAME on every measured row.
+Status: **as built 2026-12-25**: the evaluator holds on the stack what the references' holds, and `FRE(0)` is the stack
+pointer less the end of the variables. [`freshape_probe.py`](../evidence/freshape_probe.py) reads the VG-8020's number in all
+54 shapes ([result](../evidence/freshape_live.out)).
 
 ## The ruling
 
 Joost, 2026-10-16: *"we have to match reference"* — `FRE(0)` must read what the
 VG-8020 reads **in every expression shape**, not only at the top of a statement.
 The reference counts `FRE(0)` down to the live Z80 stack pointer, so every
-construct its evaluator has open when `FRE` runs costs free memory. zerobas's
-`FRE(0)` is fixed against the control pool's frontier and reads the same in every
-shape.
+construct its evaluator has open when `FRE` runs costs free memory.
 
 ## What the reference spends (measured)
 
@@ -37,7 +34,7 @@ costs nothing (`FRE(0)+0` and `0+0+FRE(0)` read like one `+`).
 | an integer operator `MOD \ AND OR XOR EQV IMP` | 8 |
 | a string concatenation `+` | 2 |
 | an array subscript `R(` | 18 |
-| a `DEF FN` call | 14 (zerobas's frame: 14 since D-FNRAM, 2026-11-07) |
+| a `DEF FN` call | 14, and 11 for each argument of the call around it; while an argument is worked out 16, and 12 for each one before it |
 
 Width: integer 2, single 4, double 8 bytes — the left operand is kept at its own
 type. And the **statement** sets a base: against a `LET` (which holds its target
@@ -45,89 +42,40 @@ variable while the right side runs), a `PRINT` and an `IF` condition read 4 byte
 more free, a `FOR` start 2 bytes less. At the top of a `LET` the VG-8020 reads 18
 bytes below zerobas's fixed value, so 14 in a `PRINT`.
 
-Not measured yet: string relationals, multi-argument functions (`MID$`'s second and
-third argument, `INSTR`, `STRING$`), `ON … GOTO`, `PRINT #`, `INPUT`, `LOCATE` /
-graphics argument lists, a `FRE` inside a `DEF FN` body.
+Measured for 138 lines on the VG-8020 and the NMS 8250, which agree on 136 ([`frestack_probe.py`](../evidence/frestack_probe.py),
+[results](../evidence/frestack_probe.out)), in bytes more than in a plain `A=FRE(0)`:
 
-## How zerobas computes it
+| pending construct | bytes |
+|---|---|
+| a function of one argument, whichever it is | 10 |
+| a string comparison | 10 |
+| `LEFT$`, `RIGHT$`, `MID$`: in the string, the first number, `MID$`'s length | 8, 12, 14 |
+| `STRING$`: in the count, in the character | 8, 8 |
+| `INSTR`: in the position, the first string, the second | 6, 6, 10 |
+| an array subscript: the first, a later one | 18, 20 |
+| `POINT`: x, y | 24, 26 |
 
-The hot evaluator stays as it is: a running depth counter there would cost time on
-every expression, and only `FRE(0)` reads it. Instead `FRE(0)` computes the
-reference's depth **at the call**:
+## How zerobas does it
 
-1. `ev_ff_fre`'s shared tail ([basic/expr.asm](../basic/expr.asm) `ev_fre_close`)
-   calls `fre_go` ([basic/main.asm](../basic/main.asm), the image's last code, past every pin)
-   where it called `sh_go` — the same 3 bytes, so nothing ahead of the pins
-   moved. `fre_go` is `sh_go` untouched for `FRE("")` (op 15). For `FRE(n)`
-   (op 17) it calls the page-1 tenant `frelive_tenant`
-   ([overflow/frelive.asm](../overflow/frelive.asm)) with
-   **the mark** — the evaluator's cursor one past this `FRE`'s own `)` — and the
-   address of a result word on its stack, and subtracts what comes back (never
-   below 0; without the sub ROM the word stays 0). The tenant was zerobas-sub2's
-   page-1 index 3 (`SUB2_IDX_FRELIVE`) until D-SUB2RETIRE step 1 (2026-11-03) made
-   it zerobas-overflow's `OVF_IDX_FRELIVE` 31; zerobas-sub2 itself was retired on
-   2026-11-04 (step 2f), and the file kept its path.
-2. The tenant reads the statement's start from `SAVTXT` (`$F6AF`). In zerobas
-   `exec_stmt` writes it at **every** statement head — line start, after each
-   `:` (`ex_sep` re-enters `exec_stmt` past it), after `THEN` and after `ELSE`
-   — in a program and in direct mode (the line buffer) alike, and nothing on
-   the evaluator's path writes it. So it is the current statement's start in
-   every case the spec asked about.
-3. It identifies the statement by its first token and sets the base: a letter
-   or `LET` 18, `PRINT` / `?` and `IF` 14, `FOR` 20, anything else 18 (LET's,
-   unmeasured). For an assignment and `FOR` it skips the target to the first
-   `=` outside a subscript.
-4. It runs a shunting-yard over the **tokens**, exactly the one
-   [`frelive_model.py`](../evidence/frelive_model.py) validated: each pending
-   entry is two bytes on the Z80 stack (class and precedence, the left
-   operand's type), and a running sum of their costs is kept as they are
-   pushed and reduced. Operand types: a name's suffix, else `DEFTBL` (its codes
-   are the widths 2/3/4/8); a constant's token (`$0B`–`$1C` integer, `$1D`
-   single, `$1F` double); a function's result (integer, string, `CSNG` single,
-   `ABS`/`INT`/`FIX` the argument's own, others double); `FRE` itself a
-   **single** — measured: the VG-8020 reads `FRE(0)-FRE(0)` as 12 = 8 + 4
-   ([binfre-vg8020-characterization.md](binfre-vg8020-characterization.md) §3.1;
-   the model's double was never measured). `;`, a top-level `,`, `TO`, `STEP`,
-   `THEN`, `GOTO`, `GOSUB` and `USING` start a fresh expression.
-5. When the `)` at the mark closes a `FRE`, the sum still standing below it is
-   the depth; the tenant returns base + depth.
-6. `FRE(0)` = today's value − that. A plain `A=FRE(0)` reads today's − 18,
-   `PRINT FRE(0)` today's − 14 (freplus_probe's 28618 → 28604).
+The operators and functions of [basic/expr.asm](../basic/expr.asm) keep on the stack what the references keep, in our own order:
+
+- A waiting operator (`cl_shift`): the operand's return address, the left operand at its own width with its type, the
+  routine that reduces it, and the entry with its level. A comparison has one more word.
+- A bracket: the return address and the sentinel that ends the inner expression.
+- A function of one argument (`ev_f_ff`): the argument is worked out before the function is looked at, so all of them cost the same.
+- A `DEF FN` call ([basic/deffn.asm](../basic/deffn.asm)): the block of the call around it, the link to it, the string temporaries' mark and the evaluator's own words.
+- `LEFT$` and its kin, `STRING$` and `INSTR` hold their earlier arguments as words.
+
+So `fn_fre` subtracts `STREND` from `SP`, and nothing in it knows about expressions. The run loop has nothing on the stack
+either ([control-stack.md](control-stack.md)): `PRINT FRE(0)` on a fresh machine is 28815 on both.
 
 `FRE("")` (the string space) does not move: no stack there.
 
-**Degrades to the base alone** (depth 0) — never a hang, a crash or a read past
-the statement: a token the grammar does not allow where it stands (a juxtaposed
-`PRINT "A"(FRE(0))`), an assignment without its `=`, a scan that reaches the
-statement's end or the mark without meeting the mark's `)` (a `FRE` inside a
-`DEF FN` body, whose text is the `DEF` line: phase 2), and a scan that would
-stack within 48 bytes of `CTLLIM` (the machine stack descends from the pool).
-
-**Scanned by the model's rule, unmeasured:** a `FRE` in a multi-argument
-function's later argument (`MID$`, `INSTR`, `STRING$`: the function stays
-pending at 10), string relationals (10 + 3), `FN` calls (as a function), `TAB(`
-/ `SPC(` (as one), `PRINT #`'s `#` (skipped), the `TO` / `STEP` parts of `FOR`,
-and the base of every statement but `LET`, `PRINT`, `IF` and `FOR`.
-
-## Edge cases
-
-- Several statements on one line: `SAVTXT` is the current one's start (checked
-  in the source, step 2 above; unit row `A=1:PRINT 0+FRE(0)`).
-- Direct mode: `SAVTXT` points into the line buffer; the scan works the same.
-- A `FRE(0)` inside a `DEF FN` body: the depth is the call site's (in the calling
-  statement) plus the `FN` frame plus the depth inside the body, scanned from the
-  `DEF` line. Phase 2.
-- Allocation edges (`Out of memory` thresholds) keep zerobas's own reserves; this
-  page changes what `FRE(0)` *reports*, as the ruling asks, not where allocations
-  fail.
+**Still different**, each listed with its value in the probe: `POINT`'s two arguments (8 less), the subscripts of `VARPTR`, `SWAP`, `DIM` and an
+assignment's target (2 to 4 less), and the arguments of `FOR`'s `TO` and `STEP`, `TAB`, `SPC`, `PRINT USING`, `ON`, `POKE`, `OUT`, `ERROR` and `CLEAR`
+(2 to 10 bytes); `COLOR`, `WIDTH` and `KEY` (24 to 30 more) read theirs in the overflow ROM.
 
 ## Tests
 
-Built: [`tests/test_frelive.py`](../tests/test_frelive.py) runs the tenant over
-statements crunched by zerobas's own tokeniser — all 44 measured shapes, the
-statement bases, binfre's `FRE(0)-FRE(0)` rows and the degrade rows. Planned:
-
-A gate row per measured shape, the VG-8020 as the oracle, in a new
-`frelive-acceptance` built from `freshape_probe.py`'s rows; knives that cut one
-cost entry each (a paren, an operator class, a width) and must redden only the
-rows that use it.
+- `make frestack-acceptance`: the 138 lines.
+- [`tests/test_evalslope.py`](../tests/test_evalslope.py): the stack per nested construct, and that a deep expression is right or `Out of memory`.

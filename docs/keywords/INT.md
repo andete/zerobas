@@ -230,8 +230,7 @@ variables differs.
 
 ## Where it lives
 
-`evmc_int` in [basic/expr.asm](../../basic/expr.asm), reached from the math
-selector `ev_ff_mathconv`; it truncates with `fp_trunc` in
+`fn_int` in [basic/expr.asm](../../basic/expr.asm); it truncates with `fp_trunc` in
 [basic/float-arith.asm](../../basic/float-arith.asm) and subtracts 1 when a
 negative number lost a fraction. [`FIX`](FIX.md) is the same code without that
 last step. The design notes are in

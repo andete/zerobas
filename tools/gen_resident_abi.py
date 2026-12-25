@@ -66,20 +66,10 @@ REQUIRED_SUB = [
     # the main ROM's own float formatter, so `PRINT USING` and `PRINT` cannot
     # disagree about what a number looks like (basic/float.asm).
     "flt_fmt",
-    # The screen editor's cell helpers live in main's low region
-    # (basic/edscreen.asm), shared by main's CTRL-B/E/F/N/U handlers; the
-    # readline tenant imports them here.
-    "rl_vpeek",
-    "rl_vpoke",
-    "rl_vaddr",
-    "rl_lastrow",
     # The overflow ROM's page-0 interrupt handler (overflow/overflow.asm ovf_isr) reaches the
     # real ISR through CLPRIM at this main page-0 helper (basic/island-0b18.asm).
     "ovf_isr_main",
     # The paint tenant's border test, in main's low region.
-    # The console's bottom row (CRTCNT + CNSDFG), read by the line editor.
-    "crt_rows",
-    "crt_cp",
 ]
 
 # --- the DISK ROM's profile (docs/disk/disk-code-home.md §2, §4) ------------------

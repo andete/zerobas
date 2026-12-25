@@ -214,9 +214,11 @@ exf_go:
                 call    ext_call
                 jp      usr_ret             ; the value in DAC, by VALTYP
 
-; ev_ff_fpos -- FPOS(n), DE = n. Only a cartridge's file has an answer: a built-in device is Illegal function call, and
+; fn_fpos -- FPOS(n), DE = n. Only a cartridge's file has an answer: a built-in device is Illegal function call, and
 ; a disk's file, a closed one and file 0 are Internal error, after the hook. Evidence: evidence/devcart_probe.py.
-ev_ff_fpos:
+fn_fpos:
+                call    get_byte_arg
+                call    set_factyp2
                 ld      a,d
                 or      e
                 call    nz,fch_check        ; 5 / 52

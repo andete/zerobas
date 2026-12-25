@@ -267,8 +267,13 @@ rp_break:
                 ; leaves INTFLG 0 once it has handled the key, so a later ISCNTC does
                 ; not break on a press BASIC already handled.
                 ; Evidence: evidence/intflg_left_run.out.
+                ; The keyboard buffer goes too, the press's own ^C and what was typed before it.
+                ; Evidence: evidence/breakbuf_probe.out.
                 xor     a
                 ld      (INTFLG),a
+                push    hl
+                call    KILBUF
+                pop     hl
                 call    is_direct           ; direct mode: no trap machinery (see es_trap)
                 jr      z,rp_do_break       ; -> always the classic break, a bare "Break"
                 ; STOP trap (spec-traps-t1-stop-reslice.md §6/§12.3). `ON STOP GOSUB`
@@ -300,9 +305,6 @@ rp_break:
                 dec     hl                  ; HL back to the state byte
                 jr      z,rp_real_break     ; no handler -> the break happens normally
                 ; No edge test: the latch is one press (as the VG-8020 for the ^C).
-                push    hl
-                call    KILBUF
-                pop     hl
                 set     2,(hl)              ; the entry's PENDING (ZTS_PENDING)
                 call    trap_pend   ; wake the run-loop dispatcher
 rp_brk_run:
@@ -358,19 +360,21 @@ cont_record:
                 ret
     ENDIF
 
-; --- print_in_line: " in <HL>" + CRLF, or the CRLF alone if HL is $FFFF, a typed line --
+; --- print_in_line: " in <HL>", or nothing if HL is $FFFF, a typed line; the prompt opens the new line ---
 ; in: HL = CURLIN (a break) or ERRLIN (an error). Clobbers A, BC, DE, HL.
 print_in_line:
                 ld      a,h
                 and     l
                 inc     a
-                jp      z,print_crlf
-print_in_hl:                                ; " in <HL>" + CRLF
+                ret     z
+pil_say:
                 push    hl
                 ld      hl,in_msg
                 call    print_string        ; " in "
                 pop     hl
-                call    ln_div_entry
+                jp      ln_div_entry
+print_in_hl:                                ; " in <HL>" + CRLF: RENUM's report
+                call    pil_say
                 jp      print_crlf
 
 ; --- print_msg_stopcr / print_msg: the message decoder -------------------------

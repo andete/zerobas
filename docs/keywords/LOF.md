@@ -110,9 +110,9 @@ The one rung not yet proven is **RAM usage**.
 
 ## Where it lives
 
-- `ev_ff_lof` in [basic/expr.asm](../../basic/expr.asm): the channel checks
+- `fn_lof` in [basic/expr.asm](../../basic/expr.asm): the channel checks
   (`fch_check`), then the channel's size as a double. `LOC` on a sequential
-  channel joins it at `ev_ff_lof_checked`.
+  channel joins it at `ev_ff_field`.
 
 ## Related concepts
 

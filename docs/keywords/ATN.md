@@ -209,9 +209,8 @@ The one rung not yet proven is **RAM usage**: `ATN` uses the same amount of free
 
 ## Where it lives
 
-- Main ROM: dispatched by `evmc_total_scan` in
-  [basic/expr.asm](../../basic/expr.asm) through `evmc_total_tab` in
-  [basic/island-0160.asm](../../basic/island-0160.asm).
+- Main ROM: `fn_atn` in [basic/expr.asm](../../basic/expr.asm) has the argument made a
+  double and calls the overflow ROM.
 - Overflow ROM: `fp_atan` in [overflow/fp_atan.asm](../../overflow/fp_atan.asm), with this
   project's own polynomial, never the reference's.
 - The design notes are in

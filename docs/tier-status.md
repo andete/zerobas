@@ -301,7 +301,7 @@ The published MSX1 BIOS jump table (C-BIOS's on both targets, patched by cbios/)
 
 ### What has been PROVEN, per rung
 
-Knife connectedness was measured on an earlier build (cbios-disk-rom-9-112-g1fc1ee40f-dirty); the knife's scope (the rows, the cut rules, the keyword set, the dispatch tables) has not changed since.
+Knife connectedness was measured on an earlier build (cbios-disk-rom-9-112-g1e8512f95-dirty); the knife's scope (the rows, the cut rules, the keyword set, the dispatch tables) has not changed since.
 
 | rung | what a tick requires | keywords proving it |
 |---|---|---|

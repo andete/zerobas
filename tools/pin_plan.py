@@ -117,7 +117,7 @@ PINS = [
     Pin(0x4253, 3, "jp", "relink", "D-IFACEVALID relink: jp relink"),
     Pin(0x6B24, 3, "jp", "ms_close_a", "D-IFACEVALID close file A: jp ms_close_a"),
     Pin(0x6C1C, 3, "jp", "ms_clsall", "D-IFACEVALID close-all (every file written and closed, PTRFIL := 0, HL kept): jp ms_clsall"),
-    Pin(0x46FF, 3, "jp", "ms_uhl_sng", "D-IFACEVALID unsigned HL -> single: jp ms_uhl_sng"),
+    Pin(0x46FF, 3, "jp", "uhl_sng", "D-IFACEVALID unsigned HL -> single: jp uhl_sng"),
     Pin(0x4AFF, 4, bytes.fromhex("AF3264F8"), None, "the end of a disk ROM's FILES, COPY, BLOAD: xor a, PTRFIL := 0"),
     Pin(0x517A, 3, "jp", "ms_docnv", "DAC to the type in A (a disk ROM's MKI$, MKS$, MKD$): jp ms_docnv"),
     Pin(0x54F7, 1, bytes([0xC9]), None, "line addresses to numbers for a disk ROM's SAVE: ret, SAVE has done it"),

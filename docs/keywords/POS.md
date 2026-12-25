@@ -117,11 +117,9 @@ writes is not the same.
 
 ## Where it lives
 
-`ev_ff_pos` in [basic/expr.asm](../../basic/expr.asm). It reads BASIC's own
+`fn_pos` in [basic/expr.asm](../../basic/expr.asm). It reads BASIC's own
 print column, the published `TTYPOS` cell (`&HF661`), which the screen output
-keeps up to date and `LOCATE` and `WIDTH` set. `POS` is in the
-one-argument function table in [basic/island-0160.asm](../../basic/island-0160.asm)
-and deliberately left out of the range-check chain.
+keeps up to date and `LOCATE` and `WIDTH` set. The argument may be of any type and value: only an error inside it counts.
 
 ## Tests that cover it
 

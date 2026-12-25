@@ -198,9 +198,8 @@ integer).
 
 ## Where it lives
 
-`evmc_cdbl` in [basic/expr.asm](../../basic/expr.asm): the argument is widened
-and packed as a double by `round_and_finalize` in
-[basic/float-arith.asm](../../basic/float-arith.asm).
+`fac_to_dbl` in [basic/float-arith.asm](../../basic/float-arith.asm): the evaluator's
+function table (`ev_optab`) names it directly.
 
 ## Related concepts
 

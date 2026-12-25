@@ -54,19 +54,19 @@ addresses of the file routines ($6A0E to $73E5) say about 2,500, so 1,000 bytes 
 
 | Part | Main | Our overflow ROM | Today | Target |
 |---|---|---|---|---|
-| Running a program: dispatch, `FOR`, `IF`, program store | 4,896 | 613 | 5,509 | 3,100 |
-| Typing and listing: editor, tokeniser, `LIST`, keyword table | 243 | 5,321 | 5,564 | 2,800 |
-| Expressions, variables, arrays, `DEF FN` | 3,374 | 280 | 3,654 | 2,300 |
-| Strings and their storage | 1,768 | 2,150 | 3,918 | 1,600 |
-| Numbers: arithmetic, conversion, `SIN` to `RND` | 2,423 | 2,831 | 5,254 | 3,300 |
-| `PRINT`, `PRINT USING`, `INPUT`, `READ` | 1,375 | 1,667 | 3,042 | 1,500 |
-| Drawing and sprites | 683 | 1,547 | 2,230 | 2,500 |
+| Running a program: dispatch, `FOR`, `IF`, program store | 4,717 | 613 | 5,330 | 3,100 |
+| Typing and listing: editor, tokeniser, `LIST`, keyword table | 158 | 4,447 | 4,605 | 2,800 |
+| Expressions, variables, arrays, `DEF FN` | 3,161 | 280 | 3,441 | 2,300 |
+| Strings and their storage | 1,607 | 1,141 | 2,748 | 1,600 |
+| Numbers: arithmetic, conversion, `SIN` to `RND` | 2,375 | 2,831 | 5,206 | 3,300 |
+| `PRINT`, `PRINT USING`, `INPUT`, `READ` | 1,373 | 1,667 | 3,040 | 1,500 |
+| Drawing and sprites | 684 | 1,547 | 2,231 | 2,500 |
 | Screen settings | 38 | 509 | 547 | 500 |
 | `PLAY`, `SOUND`, `BEEP`, and the strings of `DRAW` | 81 | 1,451 | 1,532 | 1,000 |
-| Files, tape and cartridge devices | 2,827 | 1,205 | 4,032 | 2,500 |
+| Files, tape and cartridge devices | 2,802 | 1,205 | 4,007 | 2,500 |
 | Traps, error messages | 331 | 673 | 1,004 | 900 |
-| Glue and the rest | 438 | 61 | 499 | 300 |
-| **Total** | **18,477** | **18,308** | **36,785** | **22,300** |
+| Glue and the rest | 426 | 61 | 487 | 300 |
+| **Total** | **17,753** | **16,425** | **34,178** | **22,300** |
 
 The disk statements' own work is in the disk ROM already; the main ROM has only their heads, which call the disk ROM's hooks. The disk ROM
 is full, so nothing more goes there.
@@ -104,6 +104,8 @@ Joost, 2026-12-24: the places before the shrinking.
 | Sprites, `VDP(n)`, `BASE(n)` | the BIOS's `CALATR`, `CALPAT` and `GSPSIZ`, a byte at a time as each part is read; `WRTVDP`, `SETTXT`, `SETGRP`, `SETMLT` ([calls](../evidence/spritecalls_probe.out), [420 cases](../evidence/spritereg_probe.out)) | about 620 bytes less, and `sub/graphics.asm` is gone |
 | Files, tape and devices | one name, one open, one reader of lines ([calls](../evidence/fileflow_probe.out)) | about 1,850 bytes less |
 | Running a program | the target of a statement is found or made once, first; a statement returns into the run loop; `FOR` stores its start as `LET` does ([calls](../evidence/progflow_probe.out)) | about 930 bytes less |
+| Functions and `FRE(0)` | the argument of a function is worked out before the function is looked at; what an expression has open is on the stack, and `FRE(0)` is the stack pointer less the end of the variables ([138 lines](../evidence/frestack_probe.out)) | about 1,450 bytes less |
+| Typing a line | the BIOS reads it: `PINLIN` for the prompt, `QINLIN` for `INPUT`, `INLIN` for `LINE INPUT` ([calls](../evidence/linein_probe.out)) | about 1,150 bytes less |
 
 ### Files, tape and devices
 
@@ -137,6 +139,29 @@ Ours does the same now. `ptr_get` finds or makes a variable or an array element 
 and an element by address, each with its own stores. `READ`'s search for the next item and `RESUME NEXT`'s search for the statement's end are in the main ROM, beside the routine
 they share with `GOSUB` and `IF`; the overflow ROM had a copy for each. `VAL`, `INPUT`, `READ` and a number in plain text enter one number reader with an address and a length.
 A line's end is a jump to the next line, for a typed line too, so nothing of the run loop is on the stack. The part itself is at 5,509 bytes against a target of 3,100, so more has to go; `NEXT` (209), the error and prompt routines and `LOCATE` (86) are the largest that are left.
+
+### Functions and `FRE(0)`
+
+Measured on the VG-8020 and the NMS 8250, 138 expressions ([probe](../evidence/frestack_probe.py), [results](../evidence/frestack_probe.out)): every function of
+one argument costs the same 10 bytes of stack, whichever it is, so its argument is read before the function is chosen. `FRE(0)` is the distance between the stack
+pointer and the end of the variables.
+
+Ours reads the arguments of all functions in one place now and `FRE(0)` is one subtraction; before, a part of 990 bytes in the overflow ROM worked out from the
+program's text what the reference would have had on its stack. A `DEF FN` call takes the stack the reference's takes, to the byte
+(`fnram-acceptance`); its arguments wait on the stack and become its variables when the last one is there. What still differs is listed in
+[spec-basic-frelive.md](spec-basic-frelive.md).
+
+### Typing a line
+
+Measured on the VG-8020 and the NMS 8250 ([probe](../evidence/linein_probe.py), [results](../evidence/linein_probe.out)):
+
+- The prompt reads a line with the BIOS's `PINLIN`, `INPUT` with `QINLIN`, which prints the `? ` itself, and `LINE INPUT` with `INLIN`. `AUTO` uses `PINLIN` with
+  `AUTFLG` set, and that goes on as `INLIN`.
+- `INPUT` goes back to the text screen first (`TOTEXT`); `LINE INPUT` does not, so in `SCREEN 2` it reads an empty line.
+- A line holds 254 characters.
+
+Ours had an editor of its own beside the BIOS's. It is gone, with its four source files and two RAM cells; what the BIOS's editor in C-BIOS did differently (255
+characters, the hook of `INLIN`, `PINLIN` in `AUTO`, the column after Enter) is put right there.
 
 ## Step 2: how main and sub-ROM meet
 

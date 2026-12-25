@@ -33,6 +33,9 @@ Only the *type* of the argument matters.
 
 ## Details
 
+- **The answer is a single-precision number** in both forms
+  ([evidence/frestack_probe.out](../../evidence/frestack_probe.out)), so `A%=FRE(0)` rounds nothing but can be
+  `Overflow` above 32767.
 - **The numeric argument is ignored:** `FRE(0)`, `FRE(1)`, `FRE(-1)` and
   `FRE(255)` all give the same answer when asked at the same point.
 - **The string argument's content is ignored too:** `FRE("")`, `FRE("ABCDE")`
@@ -128,8 +131,9 @@ prints an absolute `FRE(0)`.
   from [`freshape_probe.py`](../../evidence/freshape_probe.py)), the costs
   add up over what is still open; a pending operator keeps its left operand
   at its own size (integer 2, single 4, double 8 bytes). Joost ruled that
-  `FRE(0)` must match the reference in every shape, so zerobas now works out
-  at each `FRE(0)` what the reference's evaluator would be holding there
+  `FRE(0)` must match the reference in every shape. Since 2026-12-25 the
+  evaluator keeps on the stack exactly what the references' keeps, and
+  `FRE(0)` reads the stack pointer
   ([spec-basic-frelive.md](../spec-basic-frelive.md)).
 - **An assignment to a new variable read the variable's size too much**
   (fixed 2026-10-19, D-LETNEWFIRST). With D-FREPLUS14 in place, `X=FRE(0)`
@@ -144,14 +148,10 @@ prints an absolute `FRE(0)`.
 
 ## Where it lives
 
-`ev_ff_fre` in [basic/expr.asm](../../basic/expr.asm) picks the form from the
-argument's type (`ev_fre_num` for a number); the string-heap code in
-[overflow/strheap.asm](../../overflow/strheap.asm) answers the two pools' sizes. For
-`FRE(0)`, `fre_go` in [basic/main.asm](../../basic/main.asm) takes off
-what [overflow/frelive.asm](../../overflow/frelive.asm) works out the reference would
-be holding at that point of the statement. That code runs in the overflow ROM's
-page 1 (it moved there from the second overflow ROM on 2026-11-03; the file kept
-its path).
+`fn_fre` in [basic/expr.asm](../../basic/expr.asm) picks the form from the argument's type. For
+`FRE(0)` it takes the end of the variables (`STREND`) from the stack pointer: the evaluator and
+the statements hold on the stack what the references' do. For `FRE("")` the string code in
+[overflow/strheap.asm](../../overflow/strheap.asm) collects garbage and counts.
 
 ## Related concepts
 
@@ -167,6 +167,5 @@ its path).
 - `make kwsweep` — the everyday row, a `DIM` cost row, a string cost row and
   the error rows for both forms.
 - `make kwram` — the RAM-usage comparison.
-- [`tests/test_frelive.py`](../../tests/test_frelive.py) (`make unit-test`) —
-  the amount taken off `FRE(0)` for each measured expression shape and
-  statement.
+- `make frestack-acceptance` — the stack in use at `FRE(0)` in 138
+  expressions and statements, against the VG-8020's.

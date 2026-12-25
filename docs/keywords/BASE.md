@@ -31,6 +31,8 @@ BASE(<n>) = <address>
 
 ## Details
 
+- **`BASE(n)` is a single-precision number**, `VDP(n)` an integer
+  ([evidence/frestack_probe.out](../../evidence/frestack_probe.out)).
 - **Twenty slots, five per screen mode:** `n \ 5` is the mode (0 to 3) and
   `n MOD 5` the table: 0 name, 1 colour, 2 pattern generator, 3 sprite
   attributes, 4 sprite patterns.

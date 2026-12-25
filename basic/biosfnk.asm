@@ -124,7 +124,7 @@ odl_tlp:
 ; in <line>`; 4 (STOP) -> wait for the key to be up and pressed AGAIN (a held key
 ; does not end it), then return A = 4, INTFLG 0 -- or a CTRL-STOP there breaks.
 ; BC / DE / HL kept. The rare two (a break, a wait) need BASIC and live in page 1
-; beside inp_break (basic/input.asm); this front is page 0.
+; beside the pause (basic/input.asm); this front is page 0.
 ; Evidence: evidence/BL_lptintflg.out, evidence/iscntc_probe.py.
 iscntc:
                 ld      a,(BASROM)
@@ -146,17 +146,6 @@ iscntc:
 ; the queues and MUSICF / PLYCNT -- and returns A 0, F $44, BC 0, E 7, D and HL kept
 ; (docs/bios/BEEP.md R-BP-PSG / R-BP-REGS).
 
-; PINLIN ($00AE) / INLIN ($00B1) / QINLIN ($00B4): C-BIOS's INLIN is a skeleton --
-; its Return handler is a bare `ret` back into the key loop, so a program calling
-; any of the three hung. The VG-8020 returns the line in BUF, 0-terminated,
-; HL = BUF - 1, A = $0D; QINLIN prints "? " first. BASIC's own line editor
-; (read_line, basic/repl.asm -- the prompt's and INPUT's: screen editing, Enter
-; reads the logical line) does the work; it is main page 1, so page 1 is mapped to
-; primary slot 0 for the call and the caller's layout put back after. CF = Ctrl-STOP as read_line reports it. PINLIN's AUTO handling is BASIC's
-; own (repl), not here.
-; INLIN / QINLIN hand read_line to the shared tail; PINLIN's entry (bios_pinlin,
-; basic/main.asm) hands read_line_col1 (docs/bios/PINLIN.md R-L-PIN).
-; Evidence: evidence/biossweep_b6.out, evidence/strtms_run4.out.
 BIOS_SETC       equ     $0120
 BIOS_UPC        equ     $0102
 BIOS_DOWNC      equ     $0108

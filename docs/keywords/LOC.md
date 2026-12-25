@@ -118,7 +118,7 @@ The one rung not yet proven is **RAM usage**.
 
 ## Where it lives
 
-- `ev_ff_loc` in [basic/expr.asm](../../basic/expr.asm): a random or an
+- `fn_loc` in [basic/expr.asm](../../basic/expr.asm): a random or an
   output channel asks the disk ROM for its file control block's record
   number (`din_lofloc` in [disk/fat.asm](../../disk/fat.asm)); any other open
   channel falls through to `LOF`'s code.

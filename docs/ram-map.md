@@ -33,7 +33,7 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **284** in the MSX standard work area at or above `$F380`.
+* **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **279** in the MSX standard work area at or above `$F380`.
 * **disk** — 108 declared addresses in this project's own workspace `$E000..$F37F` (103 with a machine-readable width), plus **82** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
@@ -327,16 +327,13 @@ extents the standard already fixes would be noise, not rigour.
 | `$F710` | 2 B | `basic` | `GFX_Y2` | LINE endpoint 2 Y (int16 LE) |  |
 | `$F71A` | 2 B | `basic` | `SL_CEIL` | store_line: the ceiling a store stays below (2 B) |  |
 | `$F73D` | 1 B | `basic` | `PRMWANT` | nonzero = print the prompt (1) |  |
-| `$F74C` | 2 B | `basic` | `FN_BASE/FN_PTR/FOR_STK_END` | retired as a stack; kept only as FN_BASE's anchor below, which must not move. |  |
-| `$F74E` | 2 B | `basic` | `FN_DPTR` | 2 B: the cursor in the definition |  |
-| `$F750` | 2 B | `basic` | `FN_KEY` | 2 B: the formal's name while its argument is worked out |  |
-| `$F752` | 1 B | `basic` | `FN_TYP` | 1 B: its type |  |
-| `$F753` | 1 B | `basic` | `FN_FEND` | 1 B: low byte of one-past the live frame. |  |
-| `$F754` | 1 B | `basic` | `FN_COUNT` | 1 B: the arguments read so far |  |
-| `$F755` | 1 B | `basic` | `FN_RTYPE` | 1 B: the FN's own resolved type (its result type) |  |
-| `$F756` | 32 B | `basic` | `FN_PAREA/PU_NUM` | PRINT USING numeric render buffer, 0-terminated (32 B) |  |
-| `$F771` | 1 B | `disk` | `CONOUT_CHAR` | CONOUT: saved char (1 B) | `basic` FN_PAREA/PU_NUM |
-| `$F772` | 1 B | `disk` | `PG_SV_A8` | shared: saved $A8 config (1 B) | `basic` FN_PAREA/PU_NUM |
+| `$F74C` | 1 B | `basic` | `FN_BASE/FN_FEND/FOR_STK_END` | retired as a stack; kept only as FN_BASE's anchor below, which must not move. |  |
+| `$F74D` | 1 B | `basic` | `FN_RTYPE` | 1 B: the FN's own resolved type (its result type) |  |
+| `$F74E` | 2 B | `basic` | `FN_PTR` | 2 B: the cursor in the definition while the arguments are read, then |  |
+| `$F750` |  | `basic` | `FN_PAREA` | the shadow-parameter slots themselves |  |
+| `$F756` | 32 B | `basic` | `PU_NUM` | PRINT USING numeric render buffer, 0-terminated (32 B) |  |
+| `$F771` | 1 B | `disk` | `CONOUT_CHAR` | CONOUT: saved char (1 B) | `basic` PU_NUM |
+| `$F772` | 1 B | `disk` | `PG_SV_A8` | shared: saved $A8 config (1 B) | `basic` PU_NUM |
 | `$F776` |  | `basic` | `DEFT_PTR/PU_DIG` | flt_fmt's significant digits, point removed (32 B) |  |
 | `$F7A2` | 1 B | `basic` | `GFX_STEEP` | LINE: 0 = x moves with every dot, 1 = y does (1) |  |
 | `$F7A3` | 1 B | `basic` | `GFX_SX` | LINE: x's step, 1 or $FF (1) |  |
@@ -345,13 +342,11 @@ extents the standard already fixes would be noise, not rigour.
 | `$F7A7` | 1 B | `basic` | `SV_OP` | 1 B: main -> tenant, SV_OP_* engine selector |  |
 | `$F7A7` | 1 B | `disk` | `ED_TLEN` | BUFIN: the template's length (1 B) |  |
 | `$F7A8` | 1 B | `basic` | `SV_STAT` | 1 B: tenant -> main, 0 = written, 19 = the write broken |  |
-| `$F7AE` | 1 B | `basic` | `RL_LAST` | the logical line's last row at Enter (1) |  |
-| `$F7AF` | 1 B | `basic` | `RL_KEY` | main -> tenant: the key CHGET returned (main waits in CHGET, as before) (1) |  |
 | `$F7B0` | 2 B | `basic` | `PLN_NUM` | 2 B: the parsed line number (BC), $FFFF if the |  |
-| `$F7B2` | 2 B | `basic` | `PLN_PTR` | 2 B: LINEBUF pointer at the body (HL) |  |
+| `$F7B2` |  | `basic` | `PLN_PTR` | 2 B: LINEBUF pointer at the body (HL) |  |
+| `$F7B3` |  | `basic` | `FN_PAREA_END` |  |  |
 | `$F7B4` | 2 B | `basic` | `MRG_PTR` | MERGE: write cursor into LINEBUF for the current line (2) |  |
 | `$F7B6` | 1 B | `basic` | `TKLNUM` | tokeniser: 1 = line-number mode is armed (1) |  |
-| `$F7B9` |  | `basic` | `FN_PAREA_END` |  |  |
 | `$F7BC` | 2 B | `basic` | `CURPTR` | current load pointer (2 bytes) -- SWPTMP+0 |  |
 | `$F7BE` | 2 B | `basic` | `ENDPTR` | final load address (2 bytes) -- SWPTMP+2 |  |
 | `$F7C0` | 2 B | `basic` | `EXECPTR` | execution address (2 bytes) -- SWPTMP+4 |  |

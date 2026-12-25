@@ -2,7 +2,7 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 
 ; input.asm -- console INPUT / LINE INPUT, plus a few unrelated routines that live in
-; this region: isc_slow, stop_pause and inp_break (the ISCNTC / CKCNTC slow path: a
+; this region: isc_slow, isc_brk and stop_pause (the ISCNTC / CKCNTC slow path: a
 ; CTRL-STOP break, or the STOP pause), fat_io_eof / fat_io_seqbyte / din_call (the
 ; byte-source crossing into the disk ROM, also used by LOF / LOC), ary_new and ary_size
 ; (making an array), and mul16x16_32.
@@ -14,7 +14,7 @@
 ; `jp nz,input_console`. Spec: docs/spec-basic-input.md.
 ;
 ; Mostly composition of existing routines:
-;   read_line (repl.asm)              keyboard -> LINEBUF, 0-terminated ASCII
+;   QINLIN / INLIN (the BIOS)         keyboard -> LINEBUF (BUF), 0-terminated ASCII
 ;   read_into_strscr + FCH_RDMODE     field/line splitter -> STRSCR (files.asm), which
 ;                                       reads `linebuf_getbyte` while no file is in use
 ;   tgt_parse / inp_store /           the target and its store (vars.asm), shared
@@ -35,6 +35,11 @@
 ; in: HL -> first token after INPUT (a '"' prompt or the first variable);
 ;     FCH_RDMODE = 0 (INPUT) / 1 (LINE INPUT).
 input_console:
+                ld      a,(FCH_RDMODE)
+                or      a
+                push    hl
+                call    z,txt_mode          ; INPUT leaves a graphics mode, LINE INPUT does not
+                pop     hl
                 ; --- optional prompt literal + separator ---
                 call    skip_spaces
                 cp      '"'
@@ -72,11 +77,10 @@ inpc_noprompt:
                 ld      a,(FCH_RDMODE)
                 or      a
                 jr      nz,inpc_line        ; LINE INPUT -> whole line into one $-var
-                call    inpc_print_q        ; INPUT: "? "
                 ; --- INPUT: comma-separated variable list ---
                 push    hl                  ; [stack: varstart] -- survives every ?Redo
 inpc_reread:
-                call    inp_readline        ; LINEBUF+1 <- typed line; cursor + source set
+                call    inp_question        ; LINEBUF+1 <- typed line; cursor + source set
                 pop     hl                  ; HL = varstart
                 push    hl                  ; keep it for a possible ?Redo re-read
 inpc_vloop:
@@ -131,24 +135,21 @@ inpc_line:
                 pop     hl                  ; text cursor after the variable
                 ret
 
-; --- inpc_print_q: emit the "? " input prompt to the screen ----------------
-inpc_print_q:
-                ld      a,'?'
-                call    CHPUT
-                ld      a,' '
-                jp      CHPUT
-
 ; --- inp_readline: read the console answer ONE BYTE UP in LINEBUF ----------
-; STRSCR is the same buffer the answer is typed into. read_line fills
+; STRSCR is the same buffer the answer is typed into. The BIOS fills
 ; LINEBUF..LINEBUF+255 (255 chars and the 0); the LDDR moves it to LINEBUF+1.. (the
 ; buffer is 258 B, so LINEBUF+256 is still inside it). That leaves byte 0 for the
 ; splitter's [len] / quote-state byte and puts every byte the splitter keeps at or
 ; behind the one it just read, so the field is parsed in place. (With the line at
 ; offset 0 the writer would overtake the reader by one byte on the first character,
 ; and the [len] byte is written before anything is read.)
-inp_readline:
-                call    read_line           ; LINEBUF <- typed line (clobbers HL,A,B)
-                jr      c,inp_break         ; Ctrl-C / Ctrl-STOP
+inp_question:                               ; INPUT: `? ` and the line
+                call    QINLIN
+                jr      inp_typed
+inp_readline:                               ; LINE INPUT: the line alone
+                call    INLIN
+inp_typed:
+                jr      c,isc_brk           ; Ctrl-C / Ctrl-STOP
                 ld      hl,LINEBUF+255
                 ld      de,LINEBUF+256
                 ld      bc,256
@@ -157,13 +158,13 @@ inp_readline:
                 ld      (INP_CURSOR),hl     ; the read cursor (16-bit)
                 ret
 
-; --- inp_break: Ctrl-C or Ctrl-STOP while INPUT waits ------------------------
+; --- isc_brk: Ctrl-C or Ctrl-STOP while INPUT waits ------------------------
 ; Answers `Break in <line>` as the VG-8020 does, and CONT asks the question again.
 ; The break is taken at the INPUT statement's own start (SAVTXT), and from any depth
 ; the way the error funnel leaves: SP back to the run loop's anchor (SAVSTK, set in
 ; program and direct mode), do_break's record and message, then the anchor's `ret`.
 ; isc_slow -- ISCNTC / CKCNTC with INTFLG != 0 (the page-0 front is iscntc,
-; basic/biosfnk.asm). 3 -> the break, through inp_break below (`Break in <line>` with
+; basic/biosfnk.asm). 3 -> the break, through isc_brk below (`Break in <line>` with
 ; SAVTXT, as the VG-8020 does at the USR line). 4 -> STOP's pause: first wait for the
 ; key UP (NEWKEY row 7, STOP = bit 4; INTFLG re-latches every frame it is down, and
 ; the VG-8020 does not return from one long press), then INTFLG is cleared and
@@ -206,7 +207,7 @@ sp_dn:
 isc_brk:
                 xor     a
                 ld      (INTFLG),a          ; consumed, as the VG-8020's interpreter does
-inp_break:
+                call    KILBUF
                 ld      hl,(SAVTXT)         ; CONT re-runs this INPUT
                 jp      do_break            ; record, `Break in <line>`, the run over
 

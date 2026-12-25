@@ -226,6 +226,11 @@ The editing keys cannot be typed by that checker; the gates below cover them.
   through the BIOS line reads ([PINLIN](../bios/PINLIN.md), rules R-L-BS1 and
   R-L-BSUP), which share this editor with the prompt.
 
+- **BASIC and the BIOS each had an editor** (until 2026-12-25). BASIC's was the older one; C-BIOS has had a complete
+  one since 0.36. With BASIC calling the BIOS's, as the references do, 1.1 KB went, and the two differences that came
+  up were in the BIOS's: it took 255 characters where both references stop at 254, and Enter left BASIC's print column
+  (`TTYPOS`) as it was instead of 0.
+
 - **zerobas used to have a line buffer, not a screen editor.** RETURN gave the
   characters typed since the prompt; the cursor keys were thrown away, so a
   typo fixed with ← came out wrong (`A=1`, ←, `2` gave `A=12` instead of `A=2`).
@@ -267,33 +272,28 @@ The editing keys cannot be typed by that checker; the gates below cover them.
 
 ## How zerobas does it
 
-The wait for a key stays in the main ROM: `read_line` in
-[basic/repl.asm](../../basic/repl.asm) records the row and column where input
-began, waits inside the BIOS `CHGET` with interrupts on (so `PLAY` and the
-`ON … GOSUB` traps keep running while you type), and hands each key to the
-editor. The CTRL editing keys go first to `ek_ctrl` in
-[overflow/edctrl.asm](../../overflow/edctrl.asm), in the overflow ROM's page 1 (it moved out
-of the main ROM on 2026-10-12 to make room there, into the second overflow ROM, and
-on to the first on 2026-11-03); every other key goes, one
-per call, to `readline_tenant` in [overflow/readline.asm](../../overflow/readline.asm),
-which lives in the first overflow ROM. It echoes ordinary characters and the cursor keys through the
-BIOS `CHPUT`, implements insert mode and DEL / BS by shifting the cells of the
-logical line, TAB as spaces typed through the same path, and on RETURN walks
-`LINTTB`, reads the cells back with `RDVRM` and leaves the text in the line
-buffer. The cell arithmetic both use is in
-[basic/edscreen.asm](../../basic/edscreen.asm); the cursor is drawn by
-[overflow/cursor.asm](../../overflow/cursor.asm).
+BASIC has no editor of its own: it calls the BIOS's three line reads, as both references do
+([`linein_probe.out`](../../evidence/linein_probe.out)).
 
-The tenant never waits, because an overflow ROM tenant that blocks while mapped in
-would starve the interrupt-driven features. The work-area cells involved are
-the published ones: `CSRY`/`CSRX` (`$F3DC`/`$F3DD`), `LINLEN` (`$F3B0`),
-`CRTCNT` (`$F3B1`), `LINTTB` (`$FBB2`), `INSFLG` (`$FCA8`) and `SCRMOD`
-(`$FCAF`).
+| who reads | the BIOS call | the line starts at |
+|---|---|---|
+| the prompt | `PINLIN` (`$00AE`) | column 1 |
+| `AUTO` | `PINLIN`, which goes on as `INLIN` while `AUTFLG` is set | column 1, so the number is part of the line |
+| `INPUT` | `QINLIN` (`$00B4`), which prints the `? ` | the column after it |
+| `LINE INPUT` | `INLIN` (`$00B1`) | the cursor's column |
 
-Four fixes live in C-BIOS rather than in zerobas's BASIC: the INS / DEL keys, HOME, the CTRL keys and the
-LINTTB scroll, all now C-BIOS's own code ([cbios/src](../../cbios/src)). The design notes
-are in [spec-basic-screditor.md](../spec-basic-screditor.md); where they
-disagree with this page, this page is current.
+The hooks `H.PINL`, `H.QINL` and `H.INLI` are called on the way, and the line comes back at `BUF` (`$F55E`), with the
+carry flag set when CTRL+C or CTRL+STOP ended it. The prompt is [basic/repl.asm](../../basic/repl.asm); `INPUT` and
+`LINE INPUT` are [basic/input.asm](../../basic/input.asm). `INPUT` calls `TOTEXT` first, so its text and the answer are
+on a text screen; `LINE INPUT` does not, and in `SCREEN 2` it reads an empty line, on the VG-8020 too.
+
+The editor is C-BIOS's [inlin.asm](../../cbios/src/inlin.asm). It waits for keys in `CHGET` with interrupts on, so `PLAY`
+and the `ON … GOSUB` traps keep running while you type. The work-area cells are the published ones: `CSRY`/`CSRX`
+(`$F3DC`/`$F3DD`), `LINLEN` (`$F3B0`), `CRTCNT` (`$F3B1`), `FSTPOS` (`$FBCA`), `LINTTB` (`$FBB2`), `INSFLG` (`$FCA8`) and
+`SCRMOD` (`$FCAF`).
+
+The design notes are in [spec-basic-screditor.md](../spec-basic-screditor.md); where they disagree with this page, this
+page is current.
 
 ## Related pages
 

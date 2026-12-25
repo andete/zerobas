@@ -175,9 +175,9 @@ observe through `FRE` differs. No keyword has this rung yet.
 
 ## Where it lives
 
-`ev_ff_asc` in [basic/str-engine.asm](../../basic/str-engine.asm); the
-string argument is read by `ev_str_arg` in the same file, which `LEN` and
-`VAL` share. The empty-string error is `ev_f_ifc` in
+`fn_asc` in [basic/str-engine.asm](../../basic/str-engine.asm). The argument in its brackets is worked out by `ev_f_ff` in [basic/expr.asm](../../basic/expr.asm),
+as for every function of one argument.
+`LEN`, `ASC` and `VAL` look at it through `fn_str`, which refuses a number. The empty-string error is `ev_f_ifc` in
 [basic/expr.asm](../../basic/expr.asm).
 
 ## Related concepts

@@ -993,14 +993,14 @@ EXP_BROAD_XS = [
     # (widen_uint_to reads the magnitude UNSIGNED and the sign is poked
     # separately, so $8000 -> 32768 -> -32768 round-trips). What had never been
     # established is whether n8 can BE $8000. It cannot, and the bound is the
-    # DOMAIN: evmc_exp disposes dexp>=4 (|x|>=1000) before fp_exp runs, and step
+    # DOMAIN: fn_exp disposes dexp>=4 (|x|>=1000) before fp_exp runs, and step
     # 2's own dexp>4 arm jumps to the tails WITHOUT negating -- so the largest
     # |n8| that can ever reach the negation site is round(999.9999999999 *
     # 8/ln10) = 3474, short of $8000 by 9.4x. This row is that maximum, and it
     # is the witness the filing lacked: it returns 0, which only fp_exp's own
     # step-3 underflow tail produces, so fp_exp DID run and DID negate an n8 of
     # ~3474. (`-1000` above sits AT the stub guard and may be disposed by
-    # evmc_exp instead, so it cannot witness the negation site at all.)
+    # fn_exp instead, so it cannot witness the negation site at all.)
     "-999.9",
 ]
 EXPRS = EXPRS + [f"exp({_x})" for _x in EXP_BROAD_XS]
@@ -1090,7 +1090,7 @@ _MATH_FACTYP_LEAK_ULP = 6
 # THREE overflow paths each exercise a DIFFERENT disposition point: EXP(146)
 # is round_and_finalize's own true-magnitude bound (the tenant's step-8
 # scale multiply); EXP(200) is the tenant's own internal n8-bound (n8>552,
-# §12.4 step 3); EXP(1000) is evmc_exp's own coarse stub pre-check
+# §12.4 step 3); EXP(1000) is fn_exp's own coarse stub pre-check
 # (dexp>=4). All three abort with NO printed value (SPAN_ONLY, same as the
 # CINT-Overflow precedent) -- contrast the underflow trio above, which DOES
 # print a value (0) and so flows through the ordinary truth assertion.

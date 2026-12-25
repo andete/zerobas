@@ -246,7 +246,7 @@ program can observe through `FRE` differs. No keyword has this rung yet.
 
 ## Where it lives
 
-`ev_ff_val` in [basic/str-engine.asm](../../basic/str-engine.asm) reads the
+`fn_val` in [basic/str-engine.asm](../../basic/str-engine.asm) reads the
 argument and turns the answer into a number or an error. The parse runs in
 the overflow ROM: `sh_val_parse` in [overflow/strheap.asm](../../overflow/strheap.asm)
 handles the `&` prefixes itself and hands everything else to `tk_float` in

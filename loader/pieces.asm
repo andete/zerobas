@@ -98,33 +98,6 @@ ovf_call:
                 or      a
                 ret
 
-; SIN, COS, TAN, ATN, RND: in A = the token
-evmc_total:
-                ld      hl,mt_table
-mt_next:
-                cp      (hl)
-                inc     hl
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)
-                inc     hl
-                jr      nz,mt_next
-                push    de
-                call    evmc_prologue
-                pop     hl
-                jp      evmc_dispatch
-mt_table:
-                db      ATN_TOKEN
-                dw      OVF_ENTRY_BASE_P1 + 3*OVF_IDX_ATN
-                db      SIN_TOKEN
-                dw      OVF_ENTRY_BASE_P1 + 3*OVF_IDX_SIN
-                db      COS_TOKEN
-                dw      OVF_ENTRY_BASE_P1 + 3*OVF_IDX_COS
-                db      TAN_TOKEN
-                dw      OVF_ENTRY_BASE_P1 + 3*OVF_IDX_TAN
-                db      RND_TOKEN
-                dw      OVF_ENTRY_BASE_P1 + 3*OVF_IDX_RND
-
 ; a call by the address in IX
 p1cb:
                 jp      (ix)
@@ -152,11 +125,6 @@ rnd_ext:
 
 pcz_file:                                   ; HL is on the stack
                 jp      pcz_pop
-
-; --- FRE ----------------------------------------------------------------------
-; FRE(n) leaves out what the evaluator itself holds on the stack: a few bytes more than the full BASIC says
-fre_go:
-                jp      sh_go
 
 ; --- KEY ------------------------------------------------------
 scr_key:                                    ; KEY ON and KEY OFF

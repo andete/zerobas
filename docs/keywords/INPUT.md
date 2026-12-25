@@ -249,6 +249,8 @@ keyboard form.
 - `input_console` in [basic/input.asm](../../basic/input.asm): the prompt, the
   variable list, `?Redo from start` / `?Extra ignored`, and `LINE INPUT`;
   `inp_num` there reads a number.
+- The BIOS reads the line: `QINLIN` for `INPUT`, which prints the `? `, and `INLIN` for `LINE INPUT`, as the references do
+  ([evidence/linein_probe.out](../../evidence/linein_probe.out)).
 - `ex_input` / `ex_line` in [basic/files.asm](../../basic/files.asm) pick the
   keyboard or the file form; `read_into_strscr` there splits a typed line
   into fields, and reads every `LINE INPUT`.

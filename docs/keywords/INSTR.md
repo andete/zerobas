@@ -208,7 +208,7 @@ None measured: every case agrees with the VG-8020 (D-CLOSESPACE and D-INSTREMPTY
 
 `ev_f_instr` in [basic/str-engine.asm](../../basic/str-engine.asm) reads the
 arguments, keeping a variable or a temporary where it is (`str_hold`, in the
-same file); the start position is checked by the shared `eval_pos_arg` in
+same file); the start position is checked by the shared `get_byte_arg` in
 [basic/interp.asm](../../basic/interp.asm), the same check `MID$` uses. The
 search itself is `instr_search`, in the same file.
 

@@ -134,8 +134,8 @@ The one rung not yet proven is **RAM usage**.
 
 ## Where it lives
 
-- Main ROM: `ev_ff_dskf` in [basic/expr.asm](../../basic/expr.asm) evaluates
-  the argument and hands it to the disk ROM through the `H_DSKF` hook.
+- Main ROM: `fn_dskf` in [basic/files.asm](../../basic/files.asm) hands the
+  argument to the disk ROM through the `H_DSKF` hook.
 - Disk ROM: `hk_dskf` in [disk/kernel.asm](../../disk/kernel.asm) checks the
   byte and the drive, then counts with `fat_count_free`
   ([basic/fat-prim-body.inc](../../basic/fat-prim-body.inc)).

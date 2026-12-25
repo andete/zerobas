@@ -143,7 +143,7 @@ EXPRS = [
     # operand unchanged where the true value is +32768. Three siblings already
     # promote that value to a double -- `-32768\-1` (spec §10.4), `-32768*-1`
     # (op_int's sign-dependent 32767/32768 bound) and `ABS(-32768%)`
-    # (evmc_abs) -- and unary minus has no such arm. R1/R2 are the two routes
+    # (fn_abs) -- and unary minus has no such arm. R1/R2 are the two routes
     # to an int16 $8000 operand; C1 is the control that indicts them (the SAME
     # value through op_int's `-`, whose `sbc hl,de` P/V test does promote).
     "-cint(-32768)",            # R1

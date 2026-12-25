@@ -129,23 +129,13 @@ def parse():
 # would have stamped ⛔ DECLINED on unrelated candidates and hidden real savings
 # behind a reason that does not apply to them. A false decline is worse than the
 # re-analysis it was meant to save. Selftest arm D3 is that near-miss.
-DECLINED = {
-    # GA-LHSTYP2 (2026-10-04, space plan B-2) RETIRED the key that stood here,
-    # `push de / call push_lhs_frame / call set_factyp_int_ret`: push_lhs_frame
-    # now ends in `jp set_factyp2` AFTER its FACTYP capture, so the reset is gone
-    # from all six sites and the run no longer exists. Only its FRAME half stays
-    # declined, below.
-    ("inc ix", "push de", "call push_lhs_frame"):
-        "D-NGRAM (2026-08-29): a FIXED-SIZE FRAME PROTOCOL -- a helper's return "
-        "address lands INSIDE the frame (basic/float-arith.asm, beside "
-        "push_lhs_frame). The FACTYP-reset half was carved by GA-LHSTYP2",
-}
+DECLINED = {}                               # no shape is declined at present
 
 
-def declined_reason(shape):
+def declined_reason(shape, declined=DECLINED):
     """-> the reason this shape is already declined, or None."""
     shape = tuple(shape or ())
-    for head, why in DECLINED.items():
+    for head, why in declined.items():
         if shape[:len(head)] == head:
             return why
     return None
@@ -159,16 +149,17 @@ def _selftest():
         print(f"{'PASS' if cond else 'FAIL'}  {name}")
         ok = ok and bool(cond)
 
-    frame = ("inc ix", "push de", "call push_lhs_frame")
-    arm("D1 a declined shape is recognised", declined_reason(frame) is not None)
+    frame = ("call an_example", "push de")
+    own = {frame: "the selftest's own row"}
+    arm("D1 a declined shape is recognised", declined_reason(frame, own) is not None)
     arm("D2 a longer shape with the declined PREFIX is recognised",
-        declined_reason(frame + ("call ev_mod",)) is not None)
+        declined_reason(frame + ("call ev_mod",), own) is not None)
     # 🔴 THE ARM THAT MATTERS: `push de` alone must NOT stamp a decline.
     arm("D3 a NEAR MISS sharing only the first instruction is NOT declined",
-        declined_reason(("push de", "call something_else", "ret")) is None)
+        declined_reason(("push de", "call something_else", "ret"), own) is None)
     arm("D4 an unrelated shape is not declined",
-        declined_reason(("inc hl", "call skip_spaces", "jp str_eval")) is None)
-    arm("D5 an empty shape does not crash", declined_reason(()) is None)
+        declined_reason(("inc hl", "call skip_spaces", "jp str_eval"), own) is None)
+    arm("D5 an empty shape does not crash", declined_reason((), own) is None)
     # positive control on the LIVE table: every declined key must still be a
     # real run in the tree, or the entry is stale and silently protects nothing.
     st = parse()

@@ -241,7 +241,7 @@ adopt a temporary's characters instead of copying them.
 
 The rest is in the overflow ROM, [overflow/strheap.asm](../../overflow/strheap.asm):
 `sh_ctl_reset` derives the floor from `HIMEM` and the size `CLEAR` recorded,
-`sh_free_gap` answers `FRE("")`, `sh_free_vars` answers `FRE(0)`, and the
+`sh_free_gap` answers `FRE("")`, and the
 collector lives there.
 
 The collector (`strheap_gc`) is zerobas's own design, not the reference's:

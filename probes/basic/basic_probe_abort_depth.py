@@ -25,7 +25,7 @@ this file would silently turn it into a second copy of that gate.
 
 ⚠️ EVERY VALUE ROW IS BRACKET-DELIMITED (`PRINT "[";...;"]"`). The junk an
 aborted statement leaves behind can be WHITESPACE -- `SPACE$(-1)` returned into
-`str_fn_space` with A=5 and built a five-space string -- and a right-stripped
+`fn_space` with A=5 and built a five-space string -- and a right-stripped
 screen scrape reads that as clean. The brackets are load-bearing, not cosmetic.
 
 READOUT. The comparison is the echo-anchored tail (the rows between the echoed

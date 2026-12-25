@@ -566,7 +566,7 @@ class Machine:
         # PRINT reads the cursor column and line length (pnum_fit) before a number.
         # On a machine they are never 0 (CSRX is 1-based, LINLEN the width), so
         # zeroed RAM would emit a CR LF before every number. Start from the cold
-        # prompt's state unless the test set its own (test_repl.py).
+        # prompt's state unless the test set its own.
         for cell, cold in (("CSRX", 1), ("LINLEN", 40)):
             if cell in self.sym and self.mem[self.sym[cell]] == 0:
                 self.mem[self.sym[cell]] = cold

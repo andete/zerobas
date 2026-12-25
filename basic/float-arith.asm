@@ -6,7 +6,7 @@
 ; operands as doubles (op_right, dac_dbl, opd_dbl, dbl_int, int_bcd), the store coercions (fac_to_sng, fac_to_dbl),
 ; conversion of the FAC to integers (domain_convert_core, fac_to_int_*), signed integer
 ; \ and MOD (signed_div_de_bc, signed_mod_de_bc), the cmp16_bits and div10 leaves that
-; must sit in the page-0 low region, and the console row-bound helpers crt_rows / crt_cp.
+; must sit in the page-0 low region, and the console row-bound helper crt_rows.
 ; The four operations themselves are basic/dacmath.asm. It also includes basic/biosfnk.asm.
 ; docs/concepts/numbers.md is the behavioural contract this file implements. No
 ; disassembly anywhere -- every algorithm below is own-design over the MSX2 TH
@@ -137,10 +137,9 @@ dcm_gt:
 ; basic/biosfnk.asm: CALBAS, OUTDLP and other BIOS entries.
 ; Evidence: evidence/basicint_pop.out, tools/pin_plan.py.
                 include "basic/biosfnk.asm"
-; --- crt_rows / crt_cp: the console's bottom row is CRTCNT + CNSDFG, where
+; --- crt_rows: the console's bottom row is CRTCNT + CNSDFG, where
 ; CNSDFG is 0, or $FF (-1) while the key line is shown (as the VG-8020 bounds
-; it). Computed from the two existing cells so no extra RAM is needed. BASIC
-; and the overflow ROM reach them through the generated resident ABI.
+; it). Computed from the two existing cells so no extra RAM is needed.
 ; Evidence: evidence/crtbound_probe.py.
 crt_rows:                                   ; A := CRTCNT + CNSDFG; flags; HL kept
                 push    hl
@@ -148,15 +147,6 @@ crt_rows:                                   ; A := CRTCNT + CNSDFG; flags; HL ke
                 ld      a,(CRTCNT)
                 add     a,(hl)
                 pop     hl
-                ret
-crt_cp:                                     ; flags := A - (CRTCNT + CNSDFG); A, BC kept
-                push    bc
-                ld      b,a
-                call    crt_rows
-                ld      c,a
-                ld      a,b
-                cp      c
-                pop     bc
                 ret
 ; --- fac_is_dbl: every double result's end: FACTYP := 8. --- fac_is_typ: FACTYP := A.
 ; DE is no part of a real number: who wants an integer converts it (fac_to_int_strict,
@@ -364,7 +354,7 @@ fac_to_int_strict:
                 xor     a
 fac_to_int_go:
                 ld      (CVT_MODE),a
-                call    factyp_is2
+                call    fn_num
                 ret     z
                 cp      3
                 jp      z,type_mismatch_set
@@ -410,6 +400,8 @@ dac_dbl:
                 ret     z
                 cp      2
                 jr      z,dbl_int
+                cp      3
+                jp      z,type_mismatch_set
                 jr      dbl_tail
 ; --- dbl_int: the 8 bytes at HL := DE (an int16) as a double. Clobbers A, B, C, DE, HL.
 dbl_int:
@@ -470,6 +462,7 @@ fac_to_dbl:
 ; FACTYP 2. DE := the signed integer. --- int_pos: the same for a positive one (ABS). A positive 32768
 ; fits no integer: --- sng_32768 (DE = $8000) makes it the single 32768, as the VG-8020 and the CF-3300
 ; do for ABS, unary minus, `*` and `\`; their `+` and `-` give a double.
+; --- uint_sng: DE = 0..65535 as a single, as FRE, TIME, ERL and BASE give it. uhl_sng: the same for HL.
 ; --- flt_ret_uint: DE = 0..65535 as a double.
 ; Evidence: evidence/int_edge_type.out.
 int_signed:
@@ -481,6 +474,7 @@ int_pos:
                 or      e
                 ret     nz
 sng_32768:
+uint_sng:
                 call    flt_ret_uint        ; its first four bytes are the single's
                 ld      a,4
                 jp      fac_is_typ
@@ -489,6 +483,9 @@ flt_ret_uint:
                 xor     a
                 call    dbl_uint
                 jp      fac_is_dbl
+uhl_sng:
+                ex      de,hl
+                jr      uint_sng
 ; --- fac_to_sng: DAC := the value in hand as a single: rounded half up to 6 digits.
 ; --- dac_sng: the same for a double that DAC holds. FACTYP := 4.
 ; Past the range is Overflow. Clobbers A, B, C, DE, HL.
@@ -656,61 +653,6 @@ npks_lp:
 ; LHS machine-stack frame + operand dispatch helpers
 ; =============================================================================
 
-; --- push_lhs_frame: DE = the lhs -> push the lhs frame, sized by its type ---
-; and set FACTYP := 2. The climber's cl_red_num (basic/expr.asm) takes it off again. Top first:
-;
-;     [FACTYP]  then  int16 (2): the lhs DE                       -> 4 B
-;                     single (4, or 3: < 5): FAC+0, FAC+2          -> 6 B
-;                     double (8: > 5): FAC+0, +2, +4, +6           -> 10 B
-;
-; Each type keeps only what its readers read, so a pending `1+(` costs what the VG-8020 holds
-; per level: 8 + the operand's width (spec-basic-deepexpr-guard.md §5.3). No type is 5 (FACTYP is
-; only ever 2 3 4 8).
-;
-; The return address is popped into HL first because the frame must stay on
-; the stack after this routine returns; pushes on top of our own return
-; address would bury it. The int path returns with `jp (hl)` (FACTYP is already
-; 2). The float path moves the return address to DE (the float lhs's DE is
-; dead), pushes the FAC words through HL, and resets FACTYP inline; a
-; `push de / jp set_factyp2` tail is 23 T slower, which the double path cannot
-; pay.
-; The call must stay open-coded (`call push_lhs_frame`) at the climber's two shifts
-; (basic/expr.asm): a helper wrapping it would put its own return address inside the frame.
-; Clobbers A, DE, HL; BC is kept (the climber's relational shift holds the
-; relation bits in C across this call). Returns A = 2. FACTYP is reset after
-; the capture.
-; returns ON TOP of a frame sized by FACTYP (int 4 B, single 6 B, double 10 B)
-; z80flow: stack-effect var
-; Evidence: evidence/arithnest_run.out.
-push_lhs_frame:
-                pop     hl                  ; HL = our own return address
-                ld      a,(FACTYP)
-                cp      2
-                jr      nz,plf_fac
-                push    de                  ; an int16 lhs: its value ...
-                push    af                  ; ... under [FACTYP]
-                jp      (hl)                ; FACTYP is already 2
-plf_fac:
-                cp      3
-                jp      z,cl_lhs_str        ; a string (basic/expr.asm); HL = the return address
-                ex      de,hl               ; DE = the return address
-                cp      5
-                jr      c,plf_sgl           ; single: FAC+0..3 only
-                ld      hl,(FAC+6)
-                push    hl
-                ld      hl,(FAC+4)
-                push    hl
-plf_sgl:
-                ld      hl,(FAC+2)
-                push    hl
-                ld      hl,(FAC+0)
-                push    hl
-                push    af                  ; [FACTYP] on top
-                ld      a,2
-                ld      (FACTYP),a          ; FACTYP := 2 after the capture
-                ex      de,hl
-                jp      (hl)
-
 ; =============================================================================
 ; abs16
 ; =============================================================================
@@ -800,8 +742,7 @@ opi_mulbig:
 opi_rest:
                 bit     4,c
                 jr      z,opi_dbl           ; `/` and `^` work on doubles
-                call    cmp16_bits
-                jr      op_rel
+                jp      cmp16_bits
 opi_dbl:                                    ; two integers as doubles
                 ld      (MATH_N),de         ; for `^`
                 push    bc
@@ -831,13 +772,13 @@ op_dbl:
                 push    bc
                 call    fp_cmp
                 pop     bc
-; --- op_rel2: FACTYP := 2, then --- op_rel: DE := -1 when the relation A (1 <, 2 =, 4 >) is one of those asked for in C,
-; else 0. Clobbers A, B.
+                ret
+; --- op_rel2: FACTYP := 2; DE := -1 when the relation A (1 <, 2 =, 4 >) is one of those asked for in C, else 0.
+; Clobbers A, B. A comparison's op_int, op_dbl or str_cmp_bits returns here.
 op_rel2:
                 ld      b,a
                 call    set_factyp2
                 ld      a,b
-op_rel:
                 ld      de,0
                 and     c
                 ret     z
@@ -942,7 +883,7 @@ cpow_dispatch:
                                             ; clobbers all registers, and IX
                                             ; is the token cursor here
                 ld      ix,OVF_ENTRY_BASE_P1 + 3*OVF_IDX_POW
-; cpow_tail is a zero-byte label shared with evmc_dispatch (basic/expr.asm),
+; cpow_tail is a label shared with fn_tenant (basic/expr.asm),
 ; which jumps here. Entry contract: IX = the tenant entry, the text cursor
 ; pushed once beneath the return address.
 cpow_tail:

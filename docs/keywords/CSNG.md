@@ -195,7 +195,8 @@ integer).
 
 ## Where it lives
 
-`evmc_csng` in [basic/expr.asm](../../basic/expr.asm); the rounding is
+`fac_to_sng` in [basic/float-arith.asm](../../basic/float-arith.asm): the evaluator's
+function table (`ev_optab`) names it directly. The rounding is
 `round_single_and_pack` in [basic/float-arith.asm](../../basic/float-arith.asm),
 the same routine a store into a single variable uses.
 

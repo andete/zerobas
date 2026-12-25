@@ -112,5 +112,3 @@ OVF_PING_P1             equ     $C1     ; written by the page-1 ping
 ; CRT_ROWS -- main ROM page 0 (basic/float-arith.asm, a fixed pin): A := CRTCNT +
 ; CNSDFG, the console's bottom row as the VG-8020 bounds it. Mapped while a page-1
 ; tenant (readline) runs.
-CRT_ROWS        equ     crt_rows        ; from the resident ABI (basic-resident-abi.inc)
-CRT_CP          equ     crt_cp          ; flags := A - (CRTCNT + CNSDFG); A, BC kept

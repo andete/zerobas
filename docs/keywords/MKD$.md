@@ -192,8 +192,8 @@ cells while doing it.
 
 ## Where it lives
 
-- Main ROM: `str_mkd` / `str_mkf` in [basic/strvar.asm](../../basic/strvar.asm)
-  parse the argument and offer it to the disk ROM through the `MKD$` hook; an
+- Main ROM: `fn_mkd` / `fn_mk` in [basic/strvar.asm](../../basic/strvar.asm)
+  offer the argument to the disk ROM through the `MKD$` hook; an
   unclaimed hook is error 5.
 - Disk ROM: `hk_mkfloat` in [disk/kernel.asm](../../disk/kernel.asm) widens the
   argument (since 2026-10-20) and packs it, shared with `MKS$`.

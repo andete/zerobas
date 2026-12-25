@@ -491,8 +491,7 @@ spr_index:
 
 ; --- ev_f_vdp / ev_f_base: the function forms (expr.asm dispatch, IX cursor) --
 ; One body for both: they differ only in the index limit and in whether the
-; result is a byte from the register mirrors or a word from the table. Returns
-; DE = value with FACTYP int, the ERR/ERL single-token pattern. The expression
+; result is a byte from the register mirrors, an integer, or a word from the table, a single. The expression
 ; evaluator runs on HL, so this switches cursors the way ev_f_point does.
     IF DEFINED MSX2_BASIC
 ; The sub-ROM has both on MSX2: HL = the text on the function's word in, behind the ')' out; the value in DAC and VALTYP.
@@ -532,14 +531,12 @@ g8_fn:
                 ld      e,(hl)
                 inc     hl
                 ld      d,(hl)
-                jr      g8_int_result
+                jp      uint_sng
 g8_fn_byte:
                 add     hl,de
                 ld      e,(hl)
                 ld      d,0
-; Entered by fallthrough from the code above, so this jp stays in place.
-g8_int_result:
-                jp      evsgn_settype
+                jp      set_factyp2
     ENDIF
 
     ENDIF   ; G8_RESIDENT -- reopened after gfx_eval_int16 below

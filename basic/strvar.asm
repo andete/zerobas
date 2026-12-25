@@ -2,7 +2,7 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 
 ; strvar.asm -- the evaluator's string operands: a literal, a string variable or element,
-; INPUT$ (str_inputd), MKI$ / MKS$ / MKD$ (str_mkf) and DSKI$ (str_dski); also the two small
+; INPUT$ (str_inputd), MKI$ / MKS$ / MKD$ (fn_mk) and DSKI$ (str_dski); also the two small
 ; routines relink and trace_line.
 ;
 ; A string value is a [length][pointer] descriptor: STRPTR points at it and FACTYP is 3.
@@ -73,27 +73,12 @@ str_eval_ok:
 ; `A!=1.5` on all three machines (docs/spec-basic-faczero.md §0). The coercion is the
 ; same pair `var_store_fac` uses (widen, then round/pack to the target precision).
 ; `MKS$(0)` is `0 0 0 0` on the reference.
-str_mki:        ld      c,2
-                jr      str_mkf
-str_mks:        ld      c,4
-                jr      str_mkf
-str_mkd:        ld      c,8
-str_mkf:
-                call    inc_skip_paren     ; past the name AND any spaces before '('
-                                            ; (both references accept `LEFT$ ("AB",1)`)
-                jp      nz,ev_f_empty
-                inc     hl
-                push    bc                  ; C (the width) across the argument eval
-                call    eval_any            ; DE = n if int; FAC/FACTYP otherwise
-                pop     bc
-                ld      a,(hl)
-                cp      ')'
-                ; Anything but `)` here is `Syntax error` on the CF-3300 (`MKI$(1,1)`
-                ; reads (2, 20) there); not a type error.
-                ; Evidence: evidence/t6enum_b3.out.
-                jp      nz,stmt_error
-                inc     hl                  ; HL past ')'
-                push    hl                  ; guard the cursor
+fn_mki:         ld      c,2
+                jr      fn_mk
+fn_mks:         ld      c,4
+                jr      fn_mk
+fn_mkd:         ld      c,8
+fn_mk:
                 ; The three verbs belong to the disk ROM (docs/disk/disk-code-home.md §3),
                 ; reached through a hook each as MS-BASIC reaches them: the argument as it
                 ; was evaluated, VALTYP 2 with the integer at DAC+2 or a float in DAC. The
@@ -143,7 +128,8 @@ mkf_back:
                 pop     iy
                 pop     ix
                 ld      hl,(FAC+2)          ; the descriptor, a temporary on TEMPST
-                jp      str_pub_ok
+                ld      (STRPTR),hl
+                jp      str_is
 str_eval_maybe_inputd:
                 inc     hl                  ; tentatively past the INPUT token
                 ld      a,(hl)

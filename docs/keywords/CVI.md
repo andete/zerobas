@@ -213,8 +213,8 @@ cells while doing it.
 
 ## Where it lives
 
-- Main ROM: `ev_ff_cvi` / `ev_ff_cv` in [basic/expr.asm](../../basic/expr.asm)
-  parse the argument, check its length and type, and offer it to the disk ROM
+- Main ROM: `fn_cvi` / `fn_cv` in [basic/expr.asm](../../basic/expr.asm)
+  check the argument's length and type, and offer it to the disk ROM
   through the `CVI` hook; an unclaimed hook is error 5.
 - Disk ROM: `hk_cv` in [disk/kernel.asm](../../disk/kernel.asm) does the
   conversion. [`CVS`](CVS.md) and [`CVD`](CVD.md) share both routines, with a

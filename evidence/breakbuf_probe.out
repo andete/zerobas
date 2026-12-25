@@ -1,0 +1,57 @@
+# command: python3 evidence/breakbuf_probe.py Philips_VG_8020 Philips_NMS_8250
+== a running program, Philips_VG_8020
+press
+  INTFLG 3
+  INTFLG 0
+  GETPNT-PUTPNT 0
+  text <07>Break<20>in<20>10<0D><0A>Ok<0D><0A>
+  INTFLG 0
+== a running program, Philips_NMS_8250
+press
+  INTFLG 3
+  INTFLG 0
+  GETPNT-PUTPNT 0
+  text Break<07><20>in<20>10<0D><0A>Ok<0D><0A>
+  INTFLG 0
+== keys typed before the press, Philips_VG_8020
+press
+  INTFLG 3
+  INTFLG 0
+  GETPNT-PUTPNT 0
+  text <07>Break<20>in<20>10<0D><0A>Ok<0D><0A>
+  INTFLG 0
+== keys typed before the press, Philips_NMS_8250
+press
+  INTFLG 3
+  INTFLG 0
+  GETPNT-PUTPNT 0
+  text Break<07><20>in<20>10<0D><0A>Ok<0D><0A>
+  INTFLG 0
+== ON STOP GOSUB, Philips_VG_8020
+press
+  INTFLG 3
+  INTFLG 0
+  GETPNT-PUTPNT 0
+  text <20>7<20><0D><0A>
+  INTFLG 0
+  text Ok<0D><0A>
+== ON STOP GOSUB, Philips_NMS_8250
+press
+  INTFLG 3
+  INTFLG 0
+  GETPNT-PUTPNT 0
+  text <20>7<20><0D><0A>
+  INTFLG 0
+  text Ok<0D><0A>
+== INPUT, Philips_VG_8020
+press
+  INTFLG 3
+  GETPNT-PUTPNT 0
+  text <1B>Y&<20><0A><07>Break<20>in<20>10<0D><0A>Ok<0D><0A>
+  INTFLG 0
+== INPUT, Philips_NMS_8250
+press
+  INTFLG 3
+  GETPNT-PUTPNT 0
+  text <1B>Y'<20><0A>Break<07><20>in<20>10<0D><0A>Ok<0D><0A>
+  INTFLG 0

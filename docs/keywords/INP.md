@@ -106,9 +106,10 @@ the way differ.
 
 ## Where it lives
 
-`ev_ff_inp` in [basic/expr.asm](../../basic/expr.asm), reached through the
-one-argument function path `ev_ff_arg_in`; the argument check is
-`ev_ff_ckaddr`, shared with [`PEEK`](PEEK.md).
+`fn_inp` in [basic/expr.asm](../../basic/expr.asm). The argument in its brackets is worked out by `ev_f_ff` in [basic/expr.asm](../../basic/expr.asm),
+as for every function of one argument.
+The address check is `fac_to_int_addr` in [basic/float-arith.asm](../../basic/float-arith.asm),
+shared with [`PEEK`](PEEK.md).
 
 ## Tests that cover it
 

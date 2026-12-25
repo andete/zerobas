@@ -209,9 +209,8 @@ were in the minus operators and were fixed on 2026-08-11 (D-NEG8K,
 
 ## Where it lives
 
-`evmc_cint` in [basic/expr.asm](../../basic/expr.asm); the conversion itself
-is `fac_to_int_strict_reset` in
-[basic/float-arith.asm](../../basic/float-arith.asm), shared with `\`, `MOD`
+`fac_to_int_strict_reset` in [basic/float-arith.asm](../../basic/float-arith.asm): the evaluator's
+function table (`ev_optab`) names it directly. It is shared with `\`, `MOD`
 and the logical operators.
 
 ## Related concepts

@@ -34,7 +34,7 @@
 ; with basic/expr.asm.
 ixsp_paren_req:
                 call    ixsp_paren
-ixsp_unwind:                                ; expr.asm's evsp_close jumps here after its `cp ')'`
+ixsp_unwind:
                 ret     z                   ; Z: `(` was present
                 jp      ev_f_empty          ; Syntax error
 
@@ -197,13 +197,11 @@ sel_close:
                 push    hl                  ; guard the advanced cursor
                 ex      de,hl               ; HL = literal start (mk_rvdesc's body)
                 call    mk_rvdesc           ; RVDESC := [len][ptr]; HL = RVDESC
-                ; The canonical "publish HL as the result descriptor" tail, shared by
-                ; `jp` from other sites. Every site arrives with HL = the descriptor and
-                ; exactly one saved cursor on top of the stack, which sfi_done's `pop hl`
-                ; takes; a site with a different depth would return to the wrong place.
-str_pub_ok:
                 ld      (STRPTR),hl
-                jp      sfi_done            ; pop hl (cursor past the operand), then str_eval_ok
+; the tail of a string operand read with the cursor in HL: it is on the stack
+sfi_done:
+                pop     hl
+                jp      str_eval_ok
 
 ; --- print_strval: emit the [len][ptr] descriptor at STRPTR via pchar.
 ; print.asm / printusing reach it by in-slot call.
@@ -323,165 +321,88 @@ str_resolve:
 
 ; --- helpers ---------------------------------------------------------------
 
-; ev_str_arg: parse "( <string-expr> )" from the IX token stream, leaving STRPTR ->
-; the argument's descriptor and IX past ')'. Mirrors ev_ff_cvi's IX<->HL bridge.
-; On a syntax/type error it does not return (deferred factor error). Entered with
-; IX on the selector byte.
-ev_str_arg:
-                call    ixsp_open
-                call    ev_logic
-                call    evsp_close
-                inc     ix
-                call    str_only            ; a number is Type mismatch
-                jp      esa_release_int     ; pop the consumed arg temp, then
-                                            ; flt_int_result: LEN/ASC/VAL return ints
-                                            ; even when a float is nested in the string
-                                            ; arg (clobbers A only, then ret to the
-                                            ; caller)
-ev_ff_len:
-                call    ev_str_arg          ; STRPTR -> desc
+; fn_str: a string is wanted: HL = its descriptor. A temporary is used up; its bytes stay until the next one is made.
+fn_str:
+                call    str_only
                 ld      hl,(STRPTR)
-                ld      e,(hl)              ; DE = descriptor length byte
-                ld      d,0
-                ret
-ev_ff_asc:
-                call    ev_str_arg
-                ld      hl,(STRPTR)
-                ld      a,(hl)              ; length
-                or      a
-                jr      z,asc_empty         ; ASC("") -> Illegal function call, at once
-                inc     hl
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)              ; DE = ptr (the body address)
-                ld      a,(de)              ; first byte of the body
-                jp      ev_ret_e            ; DE = A (0..255)
-asc_empty:
-                ld      a,5                 ; Illegal function call, VALTYP 3 (a string was the
-                ld      e,3                 ; last thing evaluated)
-                jp      raise_now_t
-ev_ff_val:
-                call    ev_str_arg          ; STRPTR -> the string-arg descriptor;
-                                            ; IX advanced past ')'
-                ; VAL's leading-number parse (floats included) runs in the overflow ROM
-                ; tenant: overflow/strheap.asm sh_val_parse.
-                ld      hl,(STRPTR)
-                ld      b,(hl)              ; the length
-                call    pu_deref_body       ; HL = the string's bytes
-                ld      a,SHOP_VAL
-                push    ix                  ; the CALSLT in sh_go clobbers IX -- guard
-                call    sh_go_g             ; the token cursor ev_f needs back
-                pop     ix                  ; DE = the int, C = the type
-                ; VAL never refuses, except a base literal: `VAL("&")` and `VAL("&17")` are
-                ; Syntax error, `VAL("&H1FFFF")` is Overflow, on both references.
-                jp      nz,raise_now        ; A = the error number (`pop ix` keeps flags)
-                ; Type 0: the answer is the integer in DE; otherwise the FACTYP (4/8)
-                ; of a value the tenant has already placed in FAC.
-                ret
-
-; --- str_arg_hold: LEFT$ / RIGHT$ / MID$'s source ---
-; HL = the cursor at the source -> BC = the word that keeps it (str_hold) while the
-; numbers are evaluated, HL past it. An argument that is not a string is a type mismatch,
-; or the fault it raises itself.
-str_arg_hold:
-                call    str_eval            ; STRPTR -> source; HL advanced
-                push    hl                  ; the cursor
-                call    str_hold            ; HL = the word that keeps it
-                ld      b,h
-                ld      c,l
-                pop     hl
-                ret
-
-; CHR$(n): a 1-byte string of the character code n, 0..255; eval_byte_arg raises
-; Illegal function call outside that (Overflow for 32768). The reference
-; truncates toward zero before checking, so CHR$(255.9) and CHR$(-0.5) are legal.
-str_fn_chr:
-                call    inc_skip_paren     ; past the name and any spaces before '(' (both references)
-                jr      nz,str_arg_empty
-                inc     hl
-                call    eval_byte_arg       ; DE = n, 0..255 (or aborts); HL advanced
+                jp      str_release_top     ; keeps HL
+fn_len:
+                call    fn_str
                 ld      a,(hl)
-                cp      ')'
-                jr      nz,str_arg_empty
-                inc     hl                  ; HL past ')'
-                push    hl                  ; guard cursor across the temp write
+                jp      ev_ret_e
+fn_asc:
+                call    fn_first
+                jp      ev_ret_e
+fn_first:                                   ; A = the string's first character; none is Illegal function call
+                call    fn_str
+                ld      a,(hl)
+                or      a
+                jp      z,gb_illegal
+                call    pu_deref_body
+                ld      a,(hl)
+                ret
+; VAL: the number at the string's start, read in the overflow ROM (overflow/strheap.asm). It never refuses, except a base
+; literal: `VAL("&")` and `VAL("&17")` are Syntax error, `VAL("&H1FFFF")` is Overflow, on both references.
+fn_val:
+                call    fn_str
+                call    set_factyp2
+                ld      b,(hl)              ; the length
+                call    pu_deref_body
+                ld      a,SHOP_VAL
+                call    sh_go_g             ; DE = the integer, or FAC and FACTYP
+                ret     z
+                jp      raise_now           ; A = the error number
+
+fn_chr:
+                call    get_byte_arg
                 ld      a,1
                 jp      shx_fill            ; E = the character
 
-; STR$(n): the decimal text of n, with a leading blank for non-negative n; the '-'
-; of a negative is emitted by pu_fmt_int (NUMBUF = "[-]digits",0, B = digit
-; count), reusing print.asm's div10.
-str_fn_str:
-                call    inc_skip_paren     ; past the name and any spaces before '('
-                jr      nz,str_arg_empty
-                call    inc_eval            ; DE = n
-                ld      a,(hl)
-                cp      ')'
-                jr      nz,str_arg_empty
-                inc     hl                  ; HL past ')'
-                push    hl                  ; guard cursor                       [CURSOR]
-                ; An integer argument is formatted with pu_fmt_int; a float takes
-                ; the flt_fmt arm below.
-                ; Evidence: evidence/strflt_probe.py.
-                call    factyp_is2         ; dispatch after eval, as print.asm's exp_num
-                jr      nz,sfs_float
-                ld      a,d                 ; C = leading-space count: CF = n's sign,
-                rlca                        ; sbc a,a = $FF (negative) / 0, and inc
-                sbc     a,a                 ; -> 0 (negative: no leading space) or
-                inc     a                   ; 1 (non-negative: one)
+; STR$(n): the decimal text of n as PRINT shows it, without the blank behind it.
+; Evidence: evidence/strflt_probe.py.
+fn_strd:
+                call    fn_num
+                jr      nz,fst_float
+                ld      a,d                 ; C = 1 for the blank in front of 0 and up
+                cpl
+                rlca
+                and     1
                 ld      c,a
-                call    pu_fmt_int          ; NUMBUF="[-]digits",0; B=digit count; C preserved;
-                                            ; DE = NUMBUF (its pfi_done): the source text
-                push    de                  ; guard the SOURCE               [CURSOR][SRC]
-                jr      sfs_build
-                ; --- the float arm: flt_fmt's text minus PRINT's trailing space.
-                ; That space is the whole difference between PRINT and STR$
-                ; (`LEN(STR$(1.5))` = 4, `LEN(STR$(0))` = 2). The leading
-                ; space/sign stays, because flt_fmt writes it and both references
-                ; keep it; hence C is 0 on this arm.
-sfs_float:
-                call    flt_fmt             ; HL = FOUTBUF, NUL-terminated
-                push    hl                  ; guard the SOURCE               [CURSOR][SRC]
-                ld      bc,$FF00            ; B = 255 -> length INCLUDING the trailing
-sfs_flen:                                   ;    space (first `inc b` makes it 0); C = 0:
-                inc     b                   ;    the text carries its own sign/space
+                call    pu_fmt_int          ; DE = the text, a `-` and the digits; B = its length; C kept
+                ex      de,hl
+                jr      fst_make
+fst_float:
+                call    flt_fmt             ; HL = the text with its blank or sign, ending in a blank and 0
+                push    hl
+                ld      bc,$FE00
+fst_len:
+                inc     b
                 ld      a,(hl)
                 inc     hl
                 or      a
-                jr      nz,sfs_flen
-                dec     b                   ; drop it
-sfs_build:                                  ; SOURCE pushed, B = length, C = leading spaces
-                ld      a,c
-                add     a,b                 ; total length
-                push    bc                  ; guard B(len),C(leadspace)  [CURSOR][SRC][BC]
-                call    str_temp_alloc      ; A=total -> HL=temp desc, DE=body (or 0)
-                pop     bc                  ; B=len, C=leadspace             [CURSOR][SRC]
-                ex      (sp),hl             ; HL = source; temp desc guarded [CURSOR][TDESC]
-                ld      a,d
-                or      e
-                jr      z,sfs_finish        ; failure -> DE=0, nothing to fill
+                jr      nz,fst_len
+                pop     hl
+fst_make:                                   ; HL = the text, B = its length, C = the blanks in front
+                push    hl
+                ld      a,b
+                add     a,c
+                push    bc
+                call    str_temp_alloc      ; HL = the temporary, DE = its bytes
+                pop     bc
+                ld      (STRPTR),hl
+                pop     hl
                 ld      a,c
                 or      a
-                jr      z,sfs_cp
+                jr      z,fst_copy
                 ld      a,' '
                 ld      (de),a
                 inc     de
-sfs_cp:
-                ld      a,(hl)
-                ld      (de),a
-                inc     hl
-                inc     de
-                djnz    sfs_cp              ; B = source length (>=1)
-sfs_finish:
-                pop     hl                  ; HL = temp desc addr                    [CURSOR]
-                                            ; restore cursor                            [ ]
-                jp      str_pub_ok
+fst_copy:
+                ld      c,b
+                ld      b,0
+                ldir
+                jp      str_is
 
-; str_arg_empty: an empty first argument of a string function (LEFT$(), or a leading
-; ','), or any other malformed call: Syntax error.
-str_arg_empty:
-                ld      a,2
-                jp      raise_now
 ; --- ev_optab: the evaluator's operand tokens ---------------------------------
 ; Read by ev_disp (basic/expr.asm): first the $FF functions by their second byte, then the
 ; tokens USR .. POINT. Pure data.
@@ -489,51 +410,55 @@ ev_optab:
                 dw      str_fn_left         ; $81 LEFT$
                 dw      str_fn_right        ; $82 RIGHT$
                 dw      str_fn_mid          ; $83 MID$
-                dw      evmc_sgn            ; $84 SGN
-                dw      evmc_int            ; $85 INT
-                dw      evmc_abs            ; $86 ABS
-                dw      evmc_sqr            ; $87 SQR
-                dw      evmc_total          ; $88 RND
-                dw      evmc_total          ; $89 SIN
-                dw      evmc_log            ; $8A LOG
-                dw      evmc_exp            ; $8B EXP
-                dw      evmc_total          ; $8C COS
-                dw      evmc_total          ; $8D TAN
-                dw      evmc_total          ; $8E ATN
-                dw      ev_ff_fre           ; $8F FRE
-                dw      ev_ff_arg           ; $90 INP
-                dw      ev_ff_posany        ; $91 POS
-                dw      ev_ff_len           ; $92 LEN
-                dw      str_fn_str          ; $93 STR$
-                dw      ev_ff_val           ; $94 VAL
-                dw      ev_ff_asc           ; $95 ASC
-                dw      str_fn_chr          ; $96 CHR$
-                dw      ev_ff_arg           ; $97 PEEK
-                dw      ev_ff_arg           ; $98 VPEEK
-                dw      str_fn_space        ; $99 SPACE$
-                dw      str_fn_oct          ; $9A OCT$
-                dw      str_fn_hex          ; $9B HEX$
-                dw      ev_ff_posany        ; $9C LPOS
-                dw      str_fn_bin          ; $9D BIN$
-                dw      evmc_cint           ; $9E CINT
-                dw      evmc_csng           ; $9F CSNG
-                dw      evmc_cdbl           ; $A0 CDBL
-                dw      evmc_fix            ; $A1 FIX
-                dw      ev_ff_arg           ; $A2 STICK
-                dw      ev_ff_arg           ; $A3 STRIG
-                dw      ev_ff_arg           ; $A4 PDL
-                dw      ev_ff_arg           ; $A5 PAD
-                dw      ev_ff_arg           ; $A6 DSKF
-                dw      ev_ff_arg           ; $A7 FPOS
-                dw      ev_ff_cvi           ; $A8 CVI
-                dw      ev_ff_cvs           ; $A9 CVS
-                dw      ev_ff_cvd           ; $AA CVD
-                dw      ev_ff_arg           ; $AB EOF
-                dw      ev_ff_arg           ; $AC LOC
-                dw      ev_ff_arg           ; $AD LOF
-                dw      str_mki             ; $AE MKI$
-                dw      str_mks             ; $AF MKS$
-                dw      str_mkd             ; $B0 MKD$
+                dw      fn_sgn              ; $84 SGN
+                dw      fn_int              ; $85 INT
+                dw      fn_abs              ; $86 ABS
+                dw      fn_sqr              ; $87 SQR
+                dw      fn_rnd              ; $88 RND
+                dw      fn_sin              ; $89 SIN
+                dw      fn_log              ; $8A LOG
+                dw      fn_exp              ; $8B EXP
+                dw      fn_cos              ; $8C COS
+                dw      fn_tan              ; $8D TAN
+                dw      fn_atn              ; $8E ATN
+                dw      fn_fre              ; $8F FRE
+                dw      fn_inp              ; $90 INP
+                dw      fn_pos              ; $91 POS
+                dw      fn_len              ; $92 LEN
+                dw      fn_strd             ; $93 STR$
+                dw      fn_val              ; $94 VAL
+                dw      fn_asc              ; $95 ASC
+                dw      fn_chr              ; $96 CHR$
+                dw      fn_peek             ; $97 PEEK
+                dw      fn_vpeek            ; $98 VPEEK
+                dw      fn_space            ; $99 SPACE$
+                dw      fn_oct              ; $9A OCT$
+                dw      fn_hex              ; $9B HEX$
+                dw      fn_lpos             ; $9C LPOS
+                dw      fn_bin              ; $9D BIN$
+                dw      fac_to_int_strict_reset ; $9E CINT
+                dw      fac_to_sng          ; $9F CSNG
+                dw      fac_to_dbl          ; $A0 CDBL
+                dw      fn_fix              ; $A1 FIX
+    IF I1_RESIDENT
+                dw      fn_stick            ; $A2 STICK
+                dw      fn_strig            ; $A3 STRIG
+    ELSE
+                dw      trap_syntax, trap_syntax
+    ENDIF
+                dw      fn_pdl              ; $A4 PDL
+                dw      fn_pad              ; $A5 PAD
+                dw      fn_dskf             ; $A6 DSKF
+                dw      fn_fpos             ; $A7 FPOS
+                dw      fn_cvi              ; $A8 CVI
+                dw      fn_cvs              ; $A9 CVS
+                dw      fn_cvd              ; $AA CVD
+                dw      fn_eof              ; $AB EOF
+                dw      fn_loc              ; $AC LOC
+                dw      fn_lof              ; $AD LOF
+                dw      fn_mki              ; $AE MKI$
+                dw      fn_mks              ; $AF MKS$
+                dw      fn_mkd              ; $B0 MKD$
 EV_FF_N         equ     48                  ; the $FF functions
                 dw      ev_usr              ; $DD USR
                 dw      ev_fn               ; $DE FN
@@ -702,16 +627,6 @@ ms_strini:
                 call    sst_put
                 pop     hl
                 ret
-    ENDIF
-    IF BASICINT_PINS
-; ms_uhl_sng -- $46FF's body (basic/vars.asm): ev_f_uword makes DAC the double of the unsigned HL, FRCSNG
-; rounds it to the single. IX is kept, as on the reference: ev_f_uword steps it, and the NMS 1200 calls
-; $46FF twice with one IX (CALBAS's address). ARG is kept too, as on the reference: the NMS 1200's LOF
-; puts a product in ARG before the second call and adds it after; nothing here writes it.
-ms_uhl_sng:
-                call    ev_f_uword
-                dec     ix
-                jp      zb_frcsng
     ENDIF
 ; MAKINT ($2F99), a published entry (MSX2 Technical Handbook): DAC := the integer HL. A disk ROM's EOF
 ; (the NMS 1200's, through CALLF) answers -1 through it. Measured on the reference: DAC+2 = HL,
@@ -922,33 +837,24 @@ mid_own:
 ; disassembly.
 ; ===========================================================================
 
-; --- str_fn_hex / str_fn_oct / str_fn_bin: the radix-text family -------------
+; --- fn_hex / fn_oct / fn_bin: the radix-text family -------------
 ; HEX$(n) / OCT$(n) / BIN$(n) -> text of n viewed as an unsigned 16-bit value,
 ; base 16 / 8 / 2, no leading zeros, always >=1 digit (HEX$(0)="0",
 ; HEX$(-1)="FFFF"). One body, three entries: the only parameter is the mask of a
 ; digit's bits, kept across `eval` on the stack.
-str_fn_hex:
+fn_hex:
                 ld      c,$0F
-                jr      str_fn_radix
-str_fn_oct:
+                jr      fn_radix
+fn_oct:
                 ld      c,$07
-                jr      str_fn_radix
-str_fn_bin:
+                jr      fn_radix
+fn_bin:
                 ld      c,$01
-str_fn_radix:                               ; C = the mask (rst $10 keeps it)
-                call    inc_skip_paren     ; past the name and any spaces before '('
-                jp      nz,str_arg_empty
-                inc     hl
-                push    bc                  ; [mask] across eval
-                call    eval_addr           ; DE = n: the address domain, checked
-                                            ; (a float n too)
-                ld      a,(hl)
-                cp      ')'
-                jp      nz,sfg_reject1      ; pops [mask], then str_arg_empty
-                inc     hl                  ; HL past ')'
-                ex      (sp),hl             ; [cursor]; L = the mask
-                ld      c,l
-                ex      de,hl               ; HL = n
+fn_radix:                                   ; C = the mask
+                push    bc
+                call    fac_to_int_addr     ; DE = n: the address domain
+                pop     bc
+                ex      de,hl
                 ld      de,FOUTBUF+16       ; the digits go in backwards from here (16 at most)
 sfr_digit:
                 ld      a,l
@@ -969,7 +875,7 @@ sfr_shift:
                 ld      a,h
                 or      l
                 jr      nz,sfr_digit
-                push    de                  ; [cursor][the digits]
+                push    de                  ; [the digits]
                 ld      a,low (FOUTBUF+16)
                 sub     e                   ; A = how many
                 call    str_temp_alloc
@@ -978,44 +884,29 @@ sfr_shift:
                 ld      c,a
                 ld      b,0
                 ldir
-                jr      sfi_done            ; pop hl (the cursor), then str_eval_ok
+                jr      str_is
 
-; --- shx_piece: LEFT$, RIGHT$ and MID$'s last step: HL = the source, D = the start, E = the
-; count, [cursor] on the stack. --- shx_fill: the last step of CHR$, SPACE$ and STRING$: A
-; times the character E, [cursor]. Both leave through str_eval_ok.
-shx_piece:
-                call    str_piece
-                jr      sfi_done
+; --- shx_fill: the last step of CHR$, SPACE$ and STRING$: A times the character E.
 shx_fill:
                 push    de
                 call    str_temp_alloc
                 ld      (STRPTR),hl
                 pop     bc                  ; C = the character
                 or      a
-                jr      z,sfi_done
+                jr      z,str_is
                 ld      b,a
 shf_lp:
                 ld      a,c
                 ld      (de),a
                 inc     de
                 djnz    shf_lp
-                jr      sfi_done
+str_is:                                     ; the operand is a string, at STRPTR
+                ld      a,3
+                ld      (FACTYP),a
+                ret
 
-; str_fn_space: SPACE$(n) -> n space ($20) bytes. n is a byte 0..255 (the STRMAX
-; ceiling); out of range is a function error. Length is known upfront, so it
-; allocates once and fills directly.
-str_fn_space:
-                call    inc_skip_paren     ; past the name and any spaces before '('
-                jp      nz,str_arg_empty
-                call    inc_eval            ; DE = n; HL advanced
-                ld      a,(hl)
-                cp      ')'
-                jp      nz,str_arg_empty
-                inc     hl                  ; HL past ')'
-                push    hl                  ; [cursor]
-                call    get_byte_arg        ; SPACE$ count is a byte 0..255
-                                            ; (>int16 ERR 6, 256.. ERR 5, negative ERR 5)
-                                            ; A = fill count.
+fn_space:
+                call    get_byte_arg        ; A = the count
                 ld      e,' '
                 jr      shx_fill
 
@@ -1023,145 +914,90 @@ str_fn_space:
 ; non-blocking: CHSNS ($009C) reports Z = buffer empty / NZ = a key waits; on a
 ; key, CHGET ($009F) consumes it (non-blocking because CHSNS just saw it). No
 ; arguments/parens: HL just steps past the INKEY_TOKEN. Control keys pass through
-; as their raw code. Entered with HL on the INKEY_TOKEN ($EC).
+; as their raw code. Entered with IX on the INKEY_TOKEN ($EC).
 str_fn_inkey:
-                inc     hl                  ; past the INKEY_TOKEN; no args to parse
-                push    hl                  ; guard cursor                            [CURSOR]
-                call    CHSNS               ; Z = keyboard buffer empty
-                jr      z,sfi_empty
-                call    CHGET               ; A = the waiting key
-                push    af                  ; guard key byte                            [CURSOR][KEY]
-                ld      a,1
-                call    str_temp_alloc      ; -> HL=temp desc, DE=body(1B, or 0 on fail)
-                ld      (STRPTR),hl
-                pop     af                  ; A = key byte                              [CURSOR]
-                ld      (de),a
-sfi_done:                                   ; shared tail: drop to the pushed cursor
-                pop     hl
-                jp      str_eval_ok
-sfi_empty:
+                inc     ix
                 ld      hl,STR_EMPTY        ; no key: the shared "", no temporary
                 ld      (STRPTR),hl
-                jr      sfi_done
+                call    CHSNS               ; Z = keyboard buffer empty
+                jr      z,str_is
+                call    CHGET               ; A = the waiting key
+                ld      e,a
+                ld      a,1
+                jr      shx_fill
 
-; str_fn_string: STRING$(n,c) / STRING$(n,x$) -> n copies of a single fill byte.
-; n is a byte 0..255. The 2nd argument is either type: a string x$
-; contributes its first byte (empty x$ is Illegal function call, after the `)` test), a
-; number its low byte. Entered with HL on the STRING_TOKEN byte ($E3).
-; Length is known upfront, so it allocates once and fills directly.
+; STRING$(n,c) / STRING$(n,x$) -> n copies of a character, given as its code or as a string's first character. An empty
+; string is Illegal function call, after the test for the `)`. Entered with IX on the token.
+; Evidence: evidence/stringempty_run.out.
 str_fn_string:
-                call    inc_skip_paren     ; past the name and any spaces before '('
-                jp      nz,str_arg_empty
-                inc     hl
-                call    eval_byte_arg       ; STRING$ count is a byte 0..255
-                                            ; (>int16 ERR 6, 256.. ERR 5, negative ERR 5)
-                                            ; A = fill count.
-                push    af                  ; guard the count                  [count]
-                call    skip_comma          ; Z iff ',' (skips spaces first)
-                jr      nz,sfg_reject1      ; unbalance-safe: pop [count] first
-                inc     hl
-                call    eval_any            ; past ',': either type
+                call    ixsp_open
+                call    ev_byte
+                push    af                  ; [the count]
+                call    ev_comma
+                call    ev_logic
                 ld      a,(FACTYP)
                 cp      3
-                jr      z,sfg_str2
-                call    get_byte_arg        ; A = E = char code 0..255 (256.. ERR 5, >int16
-                                            ; ERR 6); HL advanced past it
-sfg_close:                                  ; E = fill byte, HL = cursor       [count]
-                call    skip_spaces         ; `STRING$(2,a$ )` (a numeric fill skipped them already)
-                cp      ')'
-                jr      nz,sfg_reject1      ; unbalance-safe: pop [count] first
-                inc     hl                  ; HL = cursor, past ')'
-                ex      (sp),hl             ; [cursor]; H = the count (pushed as A)
-                ld      a,h
-                jr      shx_fill
-sfg_reject1:
-                pop     af                  ; discard [count] (or str_fn_radix's [mask])
-                jp      str_arg_empty       ; missing ',' or ')'
-sfg_str2:
-                push    hl                  ; guard the str_eval-advanced cursor across
-                                            ; the descriptor dereference (which uses HL)
-                ld      hl,(STRPTR)
-                ld      a,(hl)              ; length of the string operand
-                or      a
-                jr      z,sfg_str2_empty    ; empty x$ -> error (mirrors ASC "")
-                inc     hl
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)              ; DE = ptr (body address)
-                ld      a,(de)              ; fill byte (first byte of x$)
+                jr      z,sfg_str
+                call    get_byte_arg        ; E = the character
+                call    ev_close
+                jr      sfg_fill
+sfg_str:
+                call    ev_close
+                call    fn_first
                 ld      e,a
-                pop     hl                  ; HL = cursor (restored)
-                jr      sfg_close
-sfg_str2_empty:
-                ; An empty x$ is Illegal function call on the VG-8020, not Syntax
-                ; error, but a missing `)` still wins: `STRING$(2,""` is 2 there,
-                ; `STRING$(2,"")` and `STRING$(2,"")X` are 5. So the `)` is tested
-                ; first, as sfg_close does.
-                ; Evidence: evidence/stringempty_run.out.
-                pop     hl                  ; HL = cursor (restored)
-                call    skip_spaces         ; as sfg_close
-                cp      ')'
-                jr      nz,sfg_reject1      ; no `)`: Syntax error wins
-                pop     af                  ; discard [count]
-                jp      gb_illegal          ; Illegal function call
+sfg_fill:
+                pop     af
+                jr      shx_fill
 
-; ev_f_instr: INSTR([p,]a$,b$) -> 1-based position of b$ within a$, searching
-; from position p (default 1); 0 if not found. Entered from ev_f (basic/expr.asm)
-; with IX on the INSTR_TOKEN byte ($E5, single-byte reserved word -- Group C).
-; Bridges IX<->HL like ev_str_arg/ev_ff_cvi.
-;
-; The first argument's type tells the forms apart: a string is a$ (p = 1), a number is p.
-;
-; a$ is held (str_hold) while b$ is evaluated. p<1 is a function
-; error; the search itself (empty b$ / p past LEN(a$)) is instr_search's contract.
-;
-; The token cursor is in HL while this parses and goes back into IX right before the
-; return, so ev_f's "IX = cursor past the call" holds.
+; ev_comma: a `,` must follow; IX past it. ev_comma_byte: a `,` and a byte. ev_byte: a byte: A = E = it, 0..255.
+ev_comma_byte:
+                call    ev_comma
+ev_byte:
+                call    ev_logic
+                jp      get_byte_arg
+ev_comma:
+                call    ev_sp
+                cp      ','
+                jp      nz,ev_f_empty
+                inc     ix
+                jp      set_factyp2         ; as eval: a digit does not say it is an integer
+
+; INSTR([p,]a$,b$) -> the 1-based place of b$ in a$, from place p (1) on; 0 if it is not there. The first argument's
+; type tells the forms apart. a$ is held as one word (str_hold) while b$ is evaluated. Entered with IX on the token.
 ev_f_instr:
                 call    ixsp_open
-                                           ; INSTR without '(' -> deferred syntax error
-                push    ix
-                pop     hl
-                call    eval_any
+                call    ev_logic
                 ld      a,(FACTYP)
                 cp      3
-                jr      z,efi_have_a        ; a$: the 2-argument form
-                call    get_byte_arg        ; DE = p, 1..255 (or aborts)
+                jr      nz,efi_place
+                ld      de,1
+                push    de                  ; [p]
+                jr      efi_have_a
+efi_place:
+                call    get_byte_arg
                 or      a
                 jp      z,gb_illegal
-                push    de                  ; guard p                             [p]
-                call    skip_comma
-                jp      nz,ev_f_empty       ; no ',': raises, SP is reset with it
-                call    str_eval_next       ; past ',', STRPTR -> a$
-                jr      efi_dup_a
+                push    de                  ; [p]
+                call    ev_comma
+                call    ev_logic
+                call    str_only
 efi_have_a:
-                ld      de,1                ; default p = 1 (two-arg form)
-                push    de                  ; guard p                             [p]
-efi_dup_a:
-                push    hl                  ; guard cursor (past a$)              [p][cursor]
                 call    str_hold            ; HL = the word that keeps a$
-                pop     de                  ; DE = cursor                         [p]
-                ex      (sp),hl             ; HL = p; top := the word             [a]
-                push    hl                  ;                                     [a][p]
-                ex      de,hl               ; HL = cursor (restored)
-                call    skip_comma          ; Z iff ',' (skips spaces first)
-                jp      nz,ev_f_empty       ; malformed (raises; SP re-based, see above)
-                call    str_eval_next       ; past ',', STRPTR -> b$
+                push    hl                  ; [p][a$]
+                call    ev_comma
+                call    ev_logic
+                call    str_only
+                call    ev_close
                 ; Nothing is evaluated after b$, so its descriptor is used where it is.
-                call    skip_spaces         ; `INSTR(a$,b$ )` -- a space before ')'
-                cp      ')'
-                jp      nz,ev_f_empty       ; missing ')' (raises; SP re-based, see above)
-                inc     hl                  ; HL = cursor, past ')'
-                pop     bc                  ; BC = p                              [a]
-                ex      (sp),hl             ; HL = a$'s word                      [cursor]
-                call    str_resolve         ; HL = its descriptor, where it is now
+                pop     hl
+                call    str_resolve         ; HL = a$'s descriptor, where it is now
+                pop     bc                  ; C = p
                 ld      de,(STRPTR)         ; DE = b$'s
+                push    ix
                 call    instr_search        ; HL = the 1-based match, or 0
+                pop     ix
                 ex      de,hl
-                pop     ix                  ; IX = cursor (bridge back to ev_f's convention)
-                jp      flt_int_result      ; INSTR returns an int even when a float rode
-                                            ; in via p or a nested STR$ arg (float.asm;
-                                            ; clobbers A only, then ret to the caller)
+                jp      set_factyp2
 
 ; ===========================================================================
 ; String compare: the six relational operators on two string

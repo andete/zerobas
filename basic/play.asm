@@ -39,8 +39,8 @@ ev_f_play:
                 add     a,255               ; CF iff any of them is
                 sbc     a,a                 ; $FF (playing) / $00 (idle)
                 ld      e,a
-                ld      d,a                 ; DE = -1 / 0, evsgn_settype's convention
-                jp      evsgn_settype
+                ld      d,a                 ; DE = -1 / 0, set_factyp2's convention
+                jp      set_factyp2
 pl_fn_mask:
                 db      7                   ; n=0 -> ANY voice
                 db      1,2,4               ; n=1..3 -> voice A/B/C

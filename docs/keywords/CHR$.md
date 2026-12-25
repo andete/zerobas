@@ -194,8 +194,8 @@ difference, filed as a TIER 6 item in [TODO.md](../../TODO.md).
 
 ## Where it lives
 
-`str_fn_chr` in [basic/str-engine.asm](../../basic/str-engine.asm); the
-argument check is the shared `eval_byte_arg` in
+`fn_chr` in [basic/str-engine.asm](../../basic/str-engine.asm); the
+argument check is the shared `get_byte_arg` in
 [basic/interp.asm](../../basic/interp.asm), which `LEFT$`, `RIGHT$`, `MID$`,
 `STRING$` and `SPACE$` use too.
 

@@ -34,8 +34,9 @@ must be a statement of its own.
 - **It counts frames, not seconds**, and how fast depends on the machine's
   video interrupt, not on BASIC. It wraps from 65535 back to 0 with no error.
 - **The value is 0 to 65535, never negative.** `TIME=40000:PRINT TIME` prints
-  40000. It is therefore not an integer: `A%=TIME` is `Overflow` (error 6) once
-  the counter is above 32767.
+  40000. It is a single-precision number, not an integer
+  ([evidence/frestack_probe.out](../../evidence/frestack_probe.out)): `A%=TIME` is `Overflow` (error 6)
+  once the counter is above 32767.
 - **The counter is the published `JIFFY` cell** (`&HFC9E`, two bytes), so
   `PEEK` and `POKE` see and change the same value.
 - **Assigning truncates toward zero** after wrapping values of 32768 and up by

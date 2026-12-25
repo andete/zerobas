@@ -80,7 +80,7 @@ PROG4 = ["NEW", "10 A=0:B=0:K=0:C=0:Z=0", "20 A=FRE(0)",
          "31 IF K=0 THEN Z=B", "32 IF B<>Z AND C=0 THEN C=K",
          '33 NEXT:PRINT"[ifcond";C-26;"]"', "RUN"]
 KNOWN["ifcond"] = 6 + 18
-MACHINES = ("Philips_VG_8020", "C-BIOS_MSX1_EU_REPACK_NODISK")
+MACHINES = ("Philips_VG_8020", "zerobas_MSX1_EU")
 
 
 def readings(scr):

@@ -169,10 +169,9 @@ observe through `FRE` differs. No keyword has this rung yet.
 
 ## Where it lives
 
-`ev_ff_len` in [basic/str-engine.asm](../../basic/str-engine.asm); the
-string argument is read by `ev_str_arg` in the same file, shared with `ASC`
-and `VAL`. The deferred type mismatch is `ev_f_tmm` in
-[basic/expr.asm](../../basic/expr.asm).
+`fn_len` in [basic/str-engine.asm](../../basic/str-engine.asm). The argument in its brackets is worked out by `ev_f_ff` in [basic/expr.asm](../../basic/expr.asm),
+as for every function of one argument.
+`LEN`, `ASC` and `VAL` look at it through `fn_str`, which refuses a number. 
 
 ## Related concepts
 

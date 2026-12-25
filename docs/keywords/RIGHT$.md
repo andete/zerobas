@@ -212,8 +212,8 @@ applies here too; the [`LEFT$`](LEFT$.md) page has the details.
 ## Where it lives
 
 `str_fn_right` in [basic/island-font.asm](../../basic/island-font.asm). It
-shares its opening (`str_lr_open`) with `LEFT$` and its end (`str_cut`) with
-`LEFT$` and `MID$`; the count is checked by `eval_byte_arg` in
+shares its opening (`str_arg_open`) with `LEFT$` and its end (`str_cut`) with
+`LEFT$` and `MID$`; the count is checked by `get_byte_arg` in
 [basic/interp.asm](../../basic/interp.asm).
 
 ## Tests that cover it

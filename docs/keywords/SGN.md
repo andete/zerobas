@@ -192,9 +192,9 @@ along the way that zerobas does not. Nothing a program can observe through
 
 ## Where it lives
 
-`evmc_sgn` in [basic/expr.asm](../../basic/expr.asm), reached from the math
-selector `ev_ff_mathconv`; the argument is read by `ev_mc_arg`, which all the
-math functions share. Its sibling is [`ABS`](ABS.md). The design notes are in
+`fn_sgn` in [basic/expr.asm](../../basic/expr.asm).
+The argument in its brackets is worked out by `ev_f_ff` in [basic/expr.asm](../../basic/expr.asm),
+as for every function of one argument. Its sibling is [`ABS`](ABS.md). The design notes are in
 [spec-basic-math-pack.md](../spec-basic-math-pack.md) §9.
 
 ## Tests that cover it

@@ -2394,6 +2394,8 @@ evidence/bpbrule_media.out	8c938ad5d186				unknown
 evidence/bpbrule_p8f.out	d7dca9b4285a				unknown	
 evidence/bpbrule_probe.py	8c938ad5d186				n/a	
 evidence/bpbrule_run.out	8c938ad5d186	evidence/bpbrule_probe.py			inferred	cite:tests/test_mediaid.py
+evidence/breakbuf_probe.out		evidence/breakbuf_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
+evidence/breakbuf_probe.py					n/a	
 evidence/breakctx_probe.py	6880929ed34a				n/a	
 evidence/breakventry_probe.py	810dab128e10				n/a	
 evidence/brkconsume_probe.py	2c1d5c98529c				n/a	
@@ -3374,8 +3376,11 @@ evidence/fremem_s3.out	364e3fb4c51f	evidence/fremem_probe.py			inferred	cite:tod
 evidence/fremem_shift.out	0e48e6d3bcd8				unknown	
 evidence/fremops_probe.py	9d550bd409d2				n/a	
 evidence/fremops_run.out	9d550bd409d2	evidence/fremops_probe.py			inferred	cite:todo/open/X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE.md
+evidence/freshape_live.out		evidence/freshape_probe.py		Philips_VG_8020	stated	file
 evidence/freshape_probe.py	a31ca9ed4182				n/a	
 evidence/freshape_run3.out	7065ad549413				unknown	
+evidence/frestack_probe.out		evidence/frestack_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
+evidence/frestack_probe.py					n/a	
 evidence/fspec_knives.py	1e62f692de20				n/a	
 evidence/fspecchar_knives.py	688939d63aec				n/a	
 evidence/fspecchar_probe.py	e6d246aa670e				n/a	
@@ -3913,6 +3918,8 @@ evidence/letnew_probe.py	3f3ff9565ee1				n/a
 evidence/letnew_run.out	3f3ff9565ee1	evidence/letnew_probe.py			inferred	cite:basic/interp.asm
 evidence/linecells_probe.out	9f39cdefcbc2	evidence/linecells_probe.py			stated	file
 evidence/linecells_probe.py	9f39cdefcbc2				n/a	
+evidence/linein_probe.out		evidence/linein_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
+evidence/linein_probe.py					n/a	
 evidence/lineptr2_probe.out	2d8ff6cd421f	evidence/lineptr2_probe.py		Philips_VG_8020	stated	file
 evidence/lineptr2_probe.py	2d8ff6cd421f				n/a	
 evidence/lineptr3_ours.out	37e39237d146	evidence/lineptr3_probe.py	zerobas_MSX1_EU_DISK	zerobas_MSX1_EU_DISK	stated	file

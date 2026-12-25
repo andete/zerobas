@@ -276,8 +276,8 @@ differs ([`kwram_full.out`](../../evidence/kwram_full.out)).
 
 - The function: `str_fn_mid` in
   [basic/island-font.asm](../../basic/island-font.asm), sharing its end
-  (`str_cut`) with `LEFT$` and `RIGHT$`. The position is checked by
-  `eval_pos_arg` and the count by `eval_byte_arg`, both in
+  (`str_cut`) with `LEFT$` and `RIGHT$`. The position and the count are
+  checked by `get_byte_arg` in
   [basic/interp.asm](../../basic/interp.asm).
 - The statement: `ex_mid_stmt` in
   [basic/str-engine.asm](../../basic/str-engine.asm) reads the target and the

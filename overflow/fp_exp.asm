@@ -25,7 +25,7 @@
 ; Per-input never-worse-than-reference is not asserted (§12.1: the reference is
 ; 3-45 ulp off truth here).
 ;
-; Lives in the overflow ROM's page 1 (overflow/overflow.asm), reached from evmc_exp (basic/expr.asm)
+; Lives in the overflow ROM's page 1 (overflow/overflow.asm), reached from fn_exp (basic/expr.asm)
 ; through OVF_IDX_EXP, and from fp_pow. Total over |x| < 1000, which its callers see to:
 ; it leaves DAC correct (0 on underflow) or raises Overflow.
 ;
@@ -41,7 +41,7 @@
 ; =============================================================================
 
 ; --- fp_exp: DAC (a double, |x| < 1000) := e^x --------------------------------
-; Clobbers A, B, C, D, E, H, L, ARG. DE and FACTYP are evmc_dispatch's.
+; Clobbers A, B, C, D, E, H, L, ARG. DE and FACTYP are fn_tenant's.
 fp_exp:
                 call    dac_to_a
                 ld      hl,EXP_RC

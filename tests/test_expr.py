@@ -207,7 +207,7 @@ def run():
     # RDVRM BIOS contract (MSX2 Technical Handbook / MSX Assembly Page):
     #   IN: HL = VRAM address
     #   OUT: A = byte read from VRAM
-    # expr.asm ev_ff_vpeek: EX DE,HL; CALL RDVRM; E = A; D = 0.
+    # expr.asm fn_vpeek: EX DE,HL; CALL RDVRM; E = A; D = 0.
     # Token stream for VPEEK(&H1234):
     #   $FF $98 '(' $0C $34 $12 ')' $00
     # -------------------------------------------------------------------------
@@ -232,7 +232,7 @@ def run():
     # -------------------------------------------------------------------------
     # Group 8: INP (Tier-2) — stub the Z80 IN instruction via cpu.io_in
     # INP(port) contract (MSX-BASIC language reference): read one byte from
-    # Z80 I/O port. expr.asm ev_ff_inp: BC = DE (port), IN A,(C), E = A, D = 0.
+    # Z80 I/O port. expr.asm fn_inp: BC = DE (port), IN A,(C), E = A, D = 0.
     # The Z80 core uses cpu.io_in(port) -> byte for IN A,(C).
     # Oracle: INP yields 0..255; stub returns 0x5A; port = &HAB = 171.
     # Token stream for INP(&HAB):
@@ -248,7 +248,7 @@ def run():
     inp_toks = [FFPFX, INP, ord('('), HEX, 0xAB, 0x00, ord(')')]
     got, em = eval_tokens(m, inp_toks)
     cases.append(("INP(&HAB) result", got, 0x5A, em, 0))
-    # Verify the port number: ev_ff_inp does BC = DE, then IN A,(C).
+    # Verify the port number: fn_inp does BC = DE, then IN A,(C).
     # The Z80 core calls io_in(port) where port is the full 16-bit BC value.
     # BC = 0x00AB so port = 0x00AB = 171.
     inp_port_ok = (len(inp_calls) == 1 and inp_calls[0] == 0x00AB)

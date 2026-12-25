@@ -112,8 +112,8 @@ because its telling rows need a device plugged in.
 
 ## Where it lives
 
-- `ev_ff_pad` in [basic/expr.asm](../../basic/expr.asm) checks the argument
-  (`ev_ff_ckpad`), calls the BIOS entry `GTPAD`, and turns the yes/no answers
+- `fn_pad` in [basic/expr.asm](../../basic/expr.asm) checks the argument,
+  calls the BIOS entry `GTPAD`, and turns the yes/no answers
   into −1 and 0.
 - `gtpad` and `gtpad_frame` in [tape/tape.asm@b9fe47e1a](https://github.com/andete/zerobas/blob/b9fe47e1a6c2/tape/tape.asm) are
   zerobas's own version of that BIOS routine.

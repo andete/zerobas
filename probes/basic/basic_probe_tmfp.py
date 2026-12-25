@@ -292,7 +292,7 @@ LABEL_W = 10
 # alone reads correctly (` 13 ` / ` 11 `). The mechanism is two PRE-EXISTING
 # defects that TMISMATCH was masking, neither caused by this slice:
 #   1. after a string-compare mismatch the cursor does not land on the closing
-#      `)`, so `str_fn_radix`'s `cp ')'` fails and takes the str_arg_empty exit;
+#      `)`, so `fn_radix`'s `cp ')'` fails and takes the str_arg_empty exit;
 #   2. `str_arg_empty` (basic/str-engine.asm) then does `ld a,4 : ld (FPERR),a`
 #      -- OVERWRITING the pending Division-by-zero 11 with the deferred
 #      syntax-error 4. That is a first-error-wins violation of exactly the kind
@@ -318,7 +318,7 @@ LABEL_W = 10
 # deferred -> 50 scored, 50 agree.
 #
 # 🔴 AND DEFECT 1 IS STILL THERE. The cursor still does not land on the closing
-# `)`, `str_fn_radix` still takes the `str_arg_empty` exit, and HEX$ still does
+# `)`, `fn_radix` still takes the `str_arg_empty` exit, and HEX$ still does
 # not compute. What changed is that the exit no longer REWRITES the pending code,
 # so the Division-by-zero that happened first survives to the statement boundary
 # and is what gets reported. The row is green with the defect present: closing

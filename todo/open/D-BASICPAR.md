@@ -57,6 +57,12 @@
       ✅ **STEP 3, RUNNING A PROGRAM 2026-12-25**: a statement's target is found or made once, first, by one routine, and one store takes its address; a statement returns into the
         run loop; `FOR` stores its start through `LET`, as the references do (evidence/progflow_probe.py and .out). `READ`'s and `RESUME NEXT`'s searches are in the main ROM beside the
         routine they share, and the four ways into the number reader are one. About 930 bytes less in all. Fixed on the way: `LINE INPUT` with no memory left for its variable is refused
-        before the line is typed, as the references do. Left: 5,509 bytes in this part against a target of 3,100. ➡️ Next: strings.
+        before the line is typed, as the references do. Left: 5,509 bytes in this part against a target of 3,100.
+      ✅ **STEP 3, FUNCTIONS AND `FRE(0)` 2026-12-25**: one reader for the arguments of all functions, and `FRE(0)` is the stack pointer less the end of the variables, as on the
+        references (evidence/frestack_probe.py and .out, 138 lines, 19 still different and listed; `fnram-acceptance`). A `DEF FN` call takes the reference's stack to the byte. About
+        1,450 bytes less.
+      ✅ **STEP 3, TYPING A LINE 2026-12-25**: the BIOS's `PINLIN`, `QINLIN` and `INLIN` read every line, in the references' order (evidence/linein_probe.py and .out); BASIC's own editor
+        and its two RAM cells are gone, about 1,150 bytes. Fixed on the way in C-BIOS's editor: 254 characters, H.INLI, `AUTO`, the column after Enter. Left in typing and listing: 4,605 bytes
+        against a target of 2,800. ➡️ Next: the keyword table, the tokeniser, the program store and `RENUM`.
       ➡️ Step 2 is done on the MSX2 machine but for `KEY(n)`'s traps, which work as on MSX1. MSX2+ and turbo R follow the MSX2 machine: on the MSX2+ slot 3 is
         full, and the turbo R's BIOS is about 700 bytes longer before BASIC and keeps `slot0_page1` in page 1.

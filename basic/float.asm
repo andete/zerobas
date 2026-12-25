@@ -7,7 +7,7 @@
 ;   * flt_fmt: the PRINT formatter (FAC/FACTYP -> FOUTBUF), resident because every float
 ;     PRINT uses it;
 ;   * neg_de: per-factor glue (flt_neg is at the end of the low region in
-;     basic/main.asm; flt_int_result is an alias set in basic/aliases-early.inc)
+;     basic/main.asm)
 ;
 ; Own-design algorithms; number FORMAT is MSX2 TH; token bytes oracle-pinned. No disassembly.
 
@@ -232,15 +232,3 @@ flt_to_int16:
                 jp      domain_convert_core
 
 ; flt_neg is at the end of the low region, in basic/main.asm.
-
-; --- flt_int_result: FACTYP := 2 (int). Clobbers A only. -------------------
-; Called at the tail of every FUNCTION factor that returns an int after its argument eval
-; may have set FACTYP (PEEK/VPEEK/INP/EOF/LOF/DSKF via ev_ff_arg, USR, BASE, CVI, INSTR,
-; LEN/ASC/VAL via ev_str_arg, and the string-relational result); without it
-; `PRINT PEEK(40000.)` would print the sticky FAC (40000). Parens and unary minus
-; deliberately do NOT reset: `PRINT (1.5)` stays a float.
-; An alias for evsgn_settype across the low <-> page-1 boundary (equ in
-; basic/aliases-early.inc): byte-identical and position-independent
-; (tools/dupspan_indep.py); check_tenant_closure.py gates reaching it from a tenant whose
-; mapping switches the target page out.
-; Evidence: evidence/crossreg_probe.py.

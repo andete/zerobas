@@ -211,8 +211,7 @@ variables differs.
 
 ## Where it lives
 
-`evmc_fix` in [basic/expr.asm](../../basic/expr.asm), reached from the math
-selector `ev_ff_mathconv`; the work is `fp_trunc` in
+`fn_fix` in [basic/expr.asm](../../basic/expr.asm); the work is `fp_trunc` in
 [basic/float-arith.asm](../../basic/float-arith.asm), which [`INT`](INT.md)
 also uses. The design notes are in
 [spec-basic-math-pack.md](../spec-basic-math-pack.md) §9.

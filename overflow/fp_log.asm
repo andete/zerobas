@@ -24,7 +24,7 @@
 ; division deviation (§10.3.1) and the SQR floor (§10.4). A documented bounded
 ; deviation, not a never-worse-than-reference invariant (§12.1).
 ;
-; Home: the overflow ROM's page 1 (overflow/overflow.asm), reached from evmc_log (basic/expr.asm)
+; Home: the overflow ROM's page 1 (overflow/overflow.asm), reached from fn_log (basic/expr.asm)
 ; through OVF_IDX_LOG, and from fp_pow. Total over x > 0, which its callers see to.
 ;
 ; Algorithm (§12.5):
@@ -38,7 +38,7 @@
 ; =============================================================================
 
 ; --- fp_log: DAC (a double, x > 0) := LOG(x) ------------------------------------
-; Clobbers A, B, C, D, E, H, L, ARG. DE and FACTYP are evmc_dispatch's.
+; Clobbers A, B, C, D, E, H, L, ARG. DE and FACTYP are fn_tenant's.
 fp_log:
                 ld      hl,DAC
                 ld      a,(hl)

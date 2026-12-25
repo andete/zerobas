@@ -24,9 +24,7 @@ ovf_isr_main:
                 ret
 
 
-; Two self-contained page-0 files, each entered by `call` only and ending in a
-; transfer, so nothing falls into or out of them.
-                include "basic/edscreen.asm"
+; A self-contained page-0 file, entered by `call` only and ending in a transfer.
                 include "basic/varfind.asm"
     IF $ > $0D01
                 db      ISLAND3_OVERRAN_0D01__IT_WOULD_OVERWRITE_CBIOS

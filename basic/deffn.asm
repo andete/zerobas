@@ -133,12 +133,16 @@ dfv_done:
 ;
 ; FN_BASE.. holds the running call: its cells, then its formals laid out as variables, up to
 ; FN_FEND. A call saves that block on the stack, under a link: (FNSP) -> [the next saved
-; block:2][size:2][the block]. The string collector follows the links (overflow/strheap.asm), and
-; an error drops them all (raise_error).
+; block:2][the block], whose size follows from its own FN_FEND. The string collector follows the
+; links (overflow/strheap.asm), and an error drops them all (raise_error).
 ;
-; The arguments are worked out in the caller's scope, so each waits on the stack as an 11-byte
-; entry [type][name:2][value:8] until the last one is there. A string waits as the address of
-; its temporary, which the collector knows.
+; The arguments are worked out in the caller's scope, so each waits on the stack as a 12-byte
+; entry [type][name:2][value:8][its number] until the last one is there. A string waits as the
+; address of its temporary, which the collector knows.
+;
+; The stack a call takes is the references' to the byte, as FRE(0) shows it: 14 bytes and the
+; caller's formals while the definition runs, 16 and 12 for each waiting argument while one is
+; worked out (evidence/frestack_probe.out, probes/basic/basic_probe_fnram.py).
 ;
 ; The first fault wins: an undefined name, then per argument its own faults, its type, a tenth
 ; argument, and the punctuation of the two lists.
@@ -162,7 +166,6 @@ ev_fn:
                 ex      de,hl
                 ld      sp,hl
                 ex      de,hl
-                push    bc                  ; [size]
                 ld      hl,FN_BASE
                 ldir
                 ld      hl,(FNSP)
@@ -176,7 +179,8 @@ ev_fn:
                 inc     hl                  ; past the FN token
                 call    skip_spaces
                 call    var_name_key
-                ld      (FN_PTR),hl
+                push    hl
+                pop     ix                  ; IX = the call, past the name
                 set     7,b                 ; the name as DEF FN stored it
                 ld      a,(VARTYPE)
                 ld      (FN_RTYPE),a
@@ -190,52 +194,68 @@ ev_fn:
                 inc     hl
                 ld      d,(hl)
                 ex      de,hl               ; HL = the definition, past its name
-                xor     a
-                ld      (FN_COUNT),a
+                ld      b,0                 ; B = the arguments read so far
                 ld      a,(hl)
                 cp      '('
                 jp      nz,fn_body          ; no formals: the call has no list either
                 inc     hl
-                ld      (FN_DPTR),hl
-                ld      hl,(FN_PTR)
-                call    skip_spaces
+                ld      (FN_PTR),hl
+                call    ev_sp
                 cp      '('
                 jp      nz,stmt_error
-                inc     hl
-                ld      (FN_PTR),hl
-fn_formal:
-                ld      hl,(FN_DPTR)
-                call    req_letter
-                call    var_name_key
-                ld      (FN_DPTR),hl
-                ld      (FN_KEY),bc
-                ld      a,(VARTYPE)
-                ld      (FN_TYP),a
-                ld      hl,(FN_PTR)
+                inc     ix
+                jr      fn_formal
+
+; the call's end: the caller's block and temporaries come back
+fn_result_as_is:
+                pop     hl
+                ld      (TEMPPT),hl
+fn_leave:                                   ; DE may be the result
+                ld      ix,(FN_PTR)
+                pop     hl
+                ld      (FNSP),hl
+                ld      hl,0
+                add     hl,sp               ; HL = the saved block
+                ld      a,(hl)              ; its FN_FEND
+                sub     low FN_BASE
+                ld      c,a
+                ld      b,0
+                push    de
+                ld      de,FN_BASE
+                ldir
+                pop     de
+                ld      sp,hl
+                ret
+
     IF BASICINT_PINS
-                jr      fnf_arg
 ; $5597, MS-BASIC's GETYPR: the type in VALTYP as flags (a disk ROM's FIELD, LSET, RSET and MKI$ family)
                 ds      $5597 - $, $00
                 rst     $28
                 ret
-fnf_arg:
     ENDIF
-                call    eval_any            ; a call in the argument puts the cells back
+fn_formal:
+                push    bc                  ; [the number read so far]: becomes the entry's last two bytes
+                call    set_factyp2
+                call    ev_logic            ; a call in the argument puts the cells back
+                push    de                  ; an integer
+                ld      hl,(FN_PTR)
+                call    req_letter
+                call    var_name_key
                 ld      (FN_PTR),hl
-                ld      hl,-FN_SLOTSZ
+                pop     de
+                ld      hl,2-FN_ENTRY
                 add     hl,sp
                 ld      sp,hl               ; HL = the entry
-                ld      a,(FN_TYP)
+                ld      a,(VARTYPE)
                 ld      (hl),a
                 inc     hl
-                ld      bc,(FN_KEY)
                 ld      (hl),b
                 inc     hl
                 ld      (hl),c
                 inc     hl
                 call    fn_match
                 jr      z,fn_arg_str
-                ld      a,(FN_TYP)
+                ld      a,(VARTYPE)
                 call    var_store_val
                 jr      fn_arg_done
 fn_arg_str:
@@ -247,28 +267,27 @@ fn_arg_str:
                 inc     hl
                 ld      (hl),d
 fn_arg_done:
-                ld      hl,FN_COUNT
-                inc     (hl)
+                ld      hl,FN_ENTRY-1
+                add     hl,sp
+                ld      b,(hl)
+                inc     b
                 ld      a,FN_MAXP
-                cp      (hl)
+                cp      b
                 ld      a,5                 ; Illegal function call
                 jp      c,raise_error
-                ld      hl,(FN_DPTR)
-                call    skip_spaces
-                inc     hl
-                ld      (FN_DPTR),hl
-                ld      c,a
                 ld      hl,(FN_PTR)
                 call    skip_spaces
                 inc     hl
                 ld      (FN_PTR),hl
+                ld      c,a
+                call    ev_sp
+                inc     ix
                 cp      c
                 jp      nz,stmt_error
                 cp      ','
-                jp      z,fn_formal
+                jr      z,fn_formal
                 cp      ')'
                 jp      nz,stmt_error
-                ld      hl,(FN_DPTR)
 
 ; The entries become the block's formals, the last one first: of two formals with one name the
 ; later one is found, as on the VG-8020.
@@ -278,10 +297,8 @@ fn_body:
                 jr      nz,fn_noeq          ; a definition without `=` works
                 inc     hl
 fn_noeq:
-                ld      (FN_DPTR),hl
+                ld      (FN_PTR),hl
                 ld      de,FN_PAREA
-                ld      a,(FN_COUNT)
-                ld      b,a
                 inc     b
                 jr      fn_bind_next
 fn_bind:
@@ -311,18 +328,24 @@ fn_bind_num:
                 ldir
 fn_bind_drop:
                 pop     bc
-                ld      hl,FN_SLOTSZ
+                ld      hl,FN_ENTRY
                 add     hl,sp
                 ld      sp,hl
 fn_bind_next:
                 djnz    fn_bind
                 ld      a,e
                 ld      (FN_FEND),a
-                ld      hl,(FN_DPTR)
-                call    eval_any
-                call    skip_spaces         ; text left after the definition's expression is a
-                call    end_or_syntax       ; Syntax error in the call
-
+                ld      hl,(FN_PTR)
+                ld      (FN_PTR),ix         ; from here on: where the call ends
+                push    hl
+                pop     ix
+                call    set_factyp2
+                call    ev_logic
+                call    ev_sp
+                push    ix
+                pop     hl
+                call    end_or_syntax       ; text left after the definition's expression is a
+                                            ; Syntax error in the call
                 ld      a,(FN_RTYPE)
                 call    fn_match
                 jr      nz,fn_result_num
@@ -334,11 +357,11 @@ fn_bind_next:
                 pop     hl
                 ld      (STRPTR),hl
                 ld      (TEMPPT),de
-                jr      fn_leave
+                jp      fn_leave
 fn_result_num:                              ; A = the result's own type
                 ld      hl,FN_RTYPE
                 cp      (hl)
-                jr      z,fn_result_as_is
+                jp      z,fn_result_as_is
                 ld      a,(hl)
                 ld      hl,FN_PAREA+3       ; free from here on
                 push    hl
@@ -347,22 +370,7 @@ fn_result_num:                              ; A = the result's own type
                 pop     af
                 pop     hl
                 call    vlf_value
-fn_result_as_is:
-                pop     hl
-                ld      (TEMPPT),hl
-fn_leave:                                   ; DE may be the result
-                ld      ix,(FN_PTR)
-                pop     hl
-                ld      (FNSP),hl
-                pop     bc
-                ld      hl,0
-                add     hl,sp               ; HL = the saved block
-                push    de
-                ld      de,FN_BASE
-                ldir
-                pop     de
-                ld      sp,hl
-                ret
+                jp      fn_result_as_is
 
 ; --- fn_match: a number for a numeric type A, a string for type 3, or Type mismatch --
 ; out: Z for a string, NZ for a number and A = (FACTYP). Keeps BC, DE, HL.

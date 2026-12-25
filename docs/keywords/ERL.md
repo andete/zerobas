@@ -37,6 +37,8 @@ No argument and no parentheses, like `ERR`.
 - **It is the line that was running when the error happened** — the same
   number an untrapped error's message shows after `in`. It survives the stop:
   `PRINT ERL` typed at the prompt afterwards still shows it.
+- **It is a single-precision number**, as a line number can be above 32767
+  ([evidence/frestack_probe.out](../../evidence/frestack_probe.out)); `ERR` is an integer.
 - **[`RESUME`](RESUME.md) does not change it.** `ERR` goes back to 0, `ERL`
   keeps the failing line until the next error.
 - **An error typed at the prompt has no line**: `ERL` is then 65535. The same

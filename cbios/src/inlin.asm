@@ -23,27 +23,16 @@
 ; THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ;
 ;--------------------------------
-; $00AE PINLIN
-; Function : Reads a line typed with the screen editor, from column 1
-; Output   : BUF - the line, ended by a 0; HL - BUF - 1
-;            C-flag set when it ends with the STOP key
-; Registers: All
-pinlin:
-                call    H_PINL
-                ld      a,1             ; the whole line, from column 1
-                jr      inlin_start
-
-;--------------------------------
 ; $00B4 QINLIN
 ; Function : Prints "? " and reads a line, as INLIN
 ; Output   : See PINLIN
 ; Registers: All
-qinlin_prompt:
-                db      "? ",0
 qinlin:
                 call    H_QINL
-                ld      hl,qinlin_prompt
-                call    prn_text
+                ld      a,'?'
+                call    chput
+                ld      a,' '
+                call    chput
                 ; continue with inlin
 
 ;--------------------------------
@@ -53,6 +42,7 @@ qinlin:
 ; Output   : See PINLIN
 ; Registers: All
 inlin:
+                call    H_INLI
                 ld      a,(CSRY)
                 dec     a
                 jr      z,inlin_top
@@ -147,7 +137,7 @@ inlin_loop:
                 cp      5
                 jr      z,inlin_clreol  ; CTRL+E
                 cp      $0E
-                jr      z,inlin_eol     ; CTRL+N
+                jp      z,inlin_eol     ; CTRL+N
                 cp      $15
                 jr      z,inlin_clrln   ; CTRL+U
 inlin_put:
@@ -158,6 +148,20 @@ inlin_put:
                 merged_basic_dadd
         ENDIF
         ENDIF
+;--------------------------------
+; $00AE PINLIN
+; Function : Reads a line typed with the screen editor, from column 1
+; Output   : BUF - the line, ended by a 0; HL - BUF - 1
+;            C-flag set when it ends with the STOP key
+; Registers: All
+pinlin:
+                call    H_PINL
+                ld      a,(AUTFLG)
+                or      a
+                jp      nz,inlin        ; AUTO's number is part of the line
+                inc     a               ; the whole line, from column 1
+                jp      inlin_start
+
 inlin_char:
                 inc     (hl)
                 dec     (hl)
@@ -193,11 +197,7 @@ inlin_tab_lp:
                 dec     a
                 and     7
                 jr      nz,inlin_tab_lp
-        IF DEFINED MERGED_BASIC
-                jp      inlin_loop      ; too far for a JR with the BASIC's entry between
-        ELSE
-                jr      inlin_loop
-        ENDIF
+                jp      inlin_loop
 
 ; CTRL+U: to where the line is read from, then clear it as CTRL+E.
 inlin_clrln:
@@ -222,6 +222,43 @@ inlin_clreol_lp:
                 ld      h,1
                 ld      (CSRY),hl
                 jr      inlin_clreol_lp
+
+; CTRL+F: to the start of the next word, over the whole screen. Words are
+; runs of letters and digits.
+inlin_wordr:
+                call    text_bottom
+                ld      e,a             ; the screen's last row
+inlin_wordr_in:
+                call    inlin_wordc
+                jr      c,inlin_wordr_out
+                call    inlin_next
+                jr      nz,inlin_wordr_in
+inlin_wordr_out:
+                call    inlin_wordc
+                jr      nc,inlin_cursor
+                call    inlin_next
+                jr      nz,inlin_wordr_out
+                jr      inlin_cursor
+
+; D = a line's first row -> CSRY, CSRX := where the line is read from:
+; FSTPOS's column if input started on that row, else column 1.
+; Changes: AF, HL
+inlin_startpos:
+                ld      hl,(FSTPOS)
+                ld      a,l
+                cp      d
+                ld      l,d
+                jr      z,inlin_startpos_col
+                ld      h,1
+inlin_startpos_col:
+                ld      (CSRY),hl
+                ret
+
+        IF DEFINED MERGED_BASIC
+        IF VDP = TMS99X8
+                merged_basic_dadd
+        ENDIF
+        ENDIF
 
 ; CTRL+N: to the cell after the logical line's last character.
 inlin_eol:
@@ -257,29 +294,6 @@ inlin_eol_next:
                 ld      (CSRY),bc
                 jr      inlin_cursor
 
-        IF DEFINED MERGED_BASIC
-        IF VDP = TMS99X8
-                merged_basic_dadd
-        ENDIF
-        ENDIF
-
-; CTRL+F: to the start of the next word, over the whole screen. Words are
-; runs of letters and digits.
-inlin_wordr:
-                call    text_bottom
-                ld      e,a             ; the screen's last row
-inlin_wordr_in:
-                call    inlin_wordc
-                jr      c,inlin_wordr_out
-                call    inlin_next
-                jr      nz,inlin_wordr_in
-inlin_wordr_out:
-                call    inlin_wordc
-                jr      nc,inlin_cursor
-                call    inlin_next
-                jr      nz,inlin_wordr_out
-                jr      inlin_cursor
-
 ; CTRL+B: to the start of the previous word, over the whole screen.
 inlin_wordl:
                 call    text_bottom
@@ -306,7 +320,7 @@ inlin_enter:
                 call    inlin_firstrow  ; D := its first row
                 call    inlin_startpos
                 ld      bc,BUF
-                ld      d,255           ; at most 255 characters
+                ld      d,254           ; at most 254 characters
 inlin_cell:
                 call    curs2hl
                 call    rdvrm
@@ -334,6 +348,8 @@ inlin_end:
                 ld      h,1
                 ld      (CSRY),hl
                 call    chput_ctrl_lf   ; to the next row; on row 24 it scrolls
+                xor     a
+                ld      (TTYPOS),a
                 call    chput_restore_cursor
                 ld      hl,BUF-1
                 pop     af
@@ -434,20 +450,6 @@ inlin_firstrow:
                 call    inlin_linttb
                 ld      a,c
                 jr      z,inlin_firstrow ; the row above continues on this one
-                ret
-
-; D = a line's first row -> CSRY, CSRX := where the line is read from:
-; FSTPOS's column if input started on that row, else column 1.
-; Changes: AF, HL
-inlin_startpos:
-                ld      hl,(FSTPOS)
-                ld      a,l
-                cp      d
-                ld      l,d
-                jr      z,inlin_startpos_col
-                ld      h,1
-inlin_startpos_col:
-                ld      (CSRY),hl
                 ret
 
 ; The cursor one cell back, over the whole screen.

@@ -143,7 +143,7 @@ The rung not yet proven is **RAM usage**.
 ## Where it lives
 
 `ev_f_varptr` in [basic/expr.asm](../../basic/expr.asm) for variables;
-`ev_ff_varptrch` in the same file for `#n`, using the channel check the file
+`varptr_chan` in the same file for `#n`, using the channel check the file
 functions share.
 
 ## Related concepts

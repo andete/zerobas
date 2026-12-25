@@ -132,7 +132,7 @@ usr_ret:
                 cp      8                   ; FACTYP := A, DE = the rounded int
                 jp      z,fac_is_typ
                 ld      de,(DAC+2)          ; an integer result
-                jp      flt_int_result      ; FACTYP := 2
+                jp      set_factyp2      ; FACTYP := 2
 ur_str:                                     ; a string result: DAC+2 = its descriptor
                 ld      hl,(DAC+2)
                 ld      (STRPTR),hl
@@ -166,13 +166,8 @@ ev_usr:
                 push    af                  ; save index
                 call    ev_sp
                 cp      '('
-                jr      nz,ev_usr_err
-                inc     ix
-                call    ev_logic            ; the argument, of either type
-                call    ev_sp
-                cp      ')'
-                jr      nz,ev_usr_err
-                inc     ix
+                jp      nz,ev_f_empty       ; a bare `A=USR` / `USR1` / `USR+1` is Syntax error
+                call    ev_f_paren          ; the argument, of either type
                 ; The argument's type travels to the routine; usr_ret decides the result's
                 ; type from VALTYP. A string goes as DAC+2 = its [len][ptr] descriptor (for a
                 ; variable its own one), as on the VG-8020.
@@ -185,10 +180,6 @@ ev_usr:
 evu_go:
                 pop     af                  ; A = index
                 jr      usr_call            ; perform the call (preserves IX) -> DE
-ev_usr_err:
-                pop     af                  ; discard saved index
-                jp      ev_f_empty          ; a bare `A=USR` / `USR1` / `USR+1` is Syntax
-                                            ; error on the VG-8020
 
 ; --- usr_call: call USRTAB[A] with the argument in DAC; the result is DAC ---
 ; in:  A = index, DE = argument. out: DE = result. IX (the cursor) preserved.

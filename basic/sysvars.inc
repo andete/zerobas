@@ -235,6 +235,9 @@ TOTEXT          equ     $00D2   ; to the last text mode (OLDSCR) if SCRMOD >= 2,
 CHSNS           equ     $009C   ; test the keyboard buffer -> Z if empty, NZ if a key waits
 CHGET           equ     $009F   ; wait for a character from the keyboard -> A
 CHPUT           equ     $00A2   ; output the character in A at the cursor
+PINLIN          equ     $00AE   ; the screen editor: a line from column 1 -> BUF; CF = Ctrl-C, Ctrl-STOP
+INLIN           equ     $00B1   ; the same from the cursor's column (AUTFLG set: from column 1)
+QINLIN          equ     $00B4   ; `? `, then INLIN
 LPTOUT          equ     $00A5   ; print the character in A to the printer (Centronics);
 CLS             equ     $00C3   ; clear the screen; zero flag must be set on entry
 CNVCHR          equ     $00AB   ; a character code behind its graphic header -> A, C and Z
@@ -857,7 +860,7 @@ STRPTR          equ     $FD0E   ; pointer to the [len][bytes] descriptor (2 byte
 RVDESC          equ     $F698               ; [len:1][ptr:2] scratch descriptor (3 B)
                                             ; the reference's DSCTMP; TEMPBASE is the temp pool's exclusive top, never a slot. For a value whose body is not
                                             ; in the heap (a token-stream literal / STRSCR): excluded from GC roots by construction (ptr never lands in
-                                            ; [FRETOP,C)); reused by str_eval_lit/str_mki/str_inputd/the INPUT#/LINE INPUT#/MERGE STRSCR-store sites. Safe as a
+                                            ; [FRETOP,C)); reused by str_eval_lit/fn_mki/str_inputd/the INPUT#/LINE INPUT#/MERGE STRSCR-store sites. Safe as a
                                             ; single shared cell because each producer's content is consumed (copied into a heap temp or a variable's heap
                                             ; body) before the next string sub-expression can reuse it.
 ; STRSCR is the reference's BUF: staging for INPUT / LINE INPUT / INPUT$, READ, file names and KEY (the string
@@ -1661,19 +1664,12 @@ SL_CEIL         equ     $F71A   ; store_line: the ceiling a store stays below (2
 ; COPY "src" TO "dst" keeps the source's drive (disk/equates.inc COPY_SRCDRV, the byte before) and name while the
 ; destination's take DISK_FCB: the head of the FCB its search reads.
 COPY_SRC        equ     $EFD6   ; DISK-ONLY: the source's 11-byte 8.3 name field
-; read_line's marshalling to the readline tenant: the write cursor in HL, the answer in A.
-; Where the input began is in FSTPOS and the character under the cursor in CURSAV, as on
-; the references. RL_LAST and RL_KEY are read or written only within one tenant
-; activation. (docs/spec-basic-screditor.md)
-; Evidence: evidence/linecells_probe.out.
-RL_LAST         equ     $F7AE   ; the logical line's last row at Enter (1)
-RL_KEY          equ     $F7AF   ; main -> tenant: the key CHGET returned (main waits in CHGET, as before) (1)
 ; The MSX ERR code of the LAST DSKIO failure, mapped by dskio_calslt (2 not ready -> 70,
 ; 0 write protected -> 68, else 69), cleared by every successful DSKIO and at every disk
 ; statement; the disk ROM raises it. (docs/spec-basic-diskerr.md)
 DISKOP_ERR      equ     $FC9A   ; DISK-ONLY: ERR code of the last DSKIO failure, 0 = none (1)
 ; A nested FN call saves the running one's block on the stack (basic/deffn.asm):
-;     [the next saved block:2][size:2][the block from FN_BASE: size]
+;     [the next saved block:2][the block from FN_BASE up to its own FN_FEND]
 ; FNSP heads the chain. The string collector follows it, and an error clears it, so it must
 ; survive a program load: it is the reference's own PRMSTK (the previous definition block on
 ; the stack).
@@ -1713,19 +1709,17 @@ FOR_STK_END     equ     $F74C   ; retired as a stack; kept only as FN_BASE's anc
 ; so the cells and the formals behind them have to be contiguous from a fixed base.
 ; Evidence: evidence/ramfree_probe.py.
 FN_BASE         equ     FOR_STK_END     ; $F74C: base of the whole DEF FN frame
-FN_PTR          equ     FN_BASE         ; 2 B: the cursor in the call
-FN_DPTR         equ     FN_BASE + 2     ; 2 B: the cursor in the definition
-FN_KEY          equ     FN_BASE + 4     ; 2 B: the formal's name while its argument is worked out
-FN_TYP          equ     FN_BASE + 6     ; 1 B: its type
-FN_FEND         equ     FN_BASE + 7     ; 1 B: low byte of one-past the live frame.
+FN_FEND         equ     FN_BASE         ; 1 B: low byte of one-past the live frame.
                                         ; == low FN_PAREA means "no FN call in
                                         ; progress" -- the fast miss every ordinary
-                                        ; variable reference takes.
-FN_COUNT        equ     FN_BASE + 8     ; 1 B: the arguments read so far
-FN_RTYPE        equ     FN_BASE + 9     ; 1 B: the FN's own resolved type (its result type)
-FN_CELLS        equ     10              ; ...the ten above, saved with the live prefix
+                                        ; variable reference takes. First, so that a saved block says its own size.
+FN_RTYPE        equ     FN_BASE + 1     ; 1 B: the FN's own resolved type (its result type)
+FN_PTR          equ     FN_BASE + 2     ; 2 B: the cursor in the definition while the arguments are read, then
+                                        ; where the call ends
+FN_CELLS        equ     4               ; ...the four above, saved with the live prefix
 FN_PAREA        equ     FN_BASE + FN_CELLS  ; the shadow-parameter slots themselves
 FN_SLOTSZ       equ     11              ; [name0][name1][type][value:8] -- a scalar entry
+FN_ENTRY        equ     FN_SLOTSZ + 1   ; ...and an argument waiting on the stack: its number behind it
 FN_PAREA_CEIL   equ     $F7BA           ; NOT-A-CELL: the parameter area's fixed top
 FN_AREA         equ     ((FN_PAREA_CEIL - FN_PAREA)/FN_SLOTSZ)*FN_SLOTSZ
 FN_MAXP         equ     FN_AREA/FN_SLOTSZ   ; the ceiling is this division (9)
@@ -1767,7 +1761,7 @@ FACTYP          equ     $F663   ; 2=int / 4=single / 8=double (1)
 TKOVF           equ     $F7C5   ; tokeniser reject code, 0 = ok (1 B)
 ; FAC is the published DAC: the 8 bytes are the same MSX BCD layout as the tokenised
 ; literal and as DAC. Every FAC user is offset-internal (FAC+0..+6) and FACTYP is
-; addressed on its own (push_lhs_frame, dac_dbl), so nothing depends on FAC
+; addressed on its own (cl_shift, dac_dbl), so nothing depends on FAC
 ; sitting after FACTYP/TKOVF.
 FAC             equ     $F7F6   ; float accumulator = DAC: value bytes as tokenised (8)
     IF DAC != FAC
@@ -1838,7 +1832,7 @@ TKLEAD          equ     $F803   ; computed lead byte (sign+excess-64 exponent) (
 ;   * flt_out/flt_fmt calls only flo_* and print_string. It never reaches VAL, so no scan can start
 ;     inside a format.
 ; So every use is a completed call, and the cells are dead across the boundary in both
-; directions. str_fn_str calling flt_fmt directly is still strictly sequential: VAL
+; directions. fn_strd calling flt_fmt directly is still strictly sequential: VAL
 ; finishes, then the formatter runs.
 ; The VAL-mode SOURCE BOUND for tk_float is aliased onto the formatter's FOSIGCOUNT,
 ; which is written only by flt_out and does not appear in `overflow/tkfloat.asm`, so it is dead
@@ -1972,7 +1966,6 @@ SHOP_GC         equ     0       ; collect garbage
 SHOP_MID        equ     1       ; the MID$ statement's store
 SHOP_VAL        equ     2       ; the number in a text, as VAL reads it
 SHOP_FRE        equ     3       ; FRE(""): collect, then the free string space
-SHOP_FREVAR     equ     4       ; FRE(0)
 OVF_IDX_STRHEAP   equ 5      ; the string-heap engine (overflow/strheap.asm strheap_engine), a pure-RAM leaf.
                                 ; Main-ROM stubs: basic/str-engine.asm `call_strheap` + one SH_* wrapper per op.
                                 ; Op 0 (ALLOC) is not issued by main.
@@ -1982,21 +1975,21 @@ OVF_IDX_PU_TOFIELD equ 6     ; PRINT USING format scanner: emits leading literal
 ; Page-1 dispatch. Index 0 (not listed here) is the page-1 ping (overflow/overflow.asm ovf_p1_ping).
 ; Evidence: docs/spec-basic-overflow-rom-mathpack.md §2.
 OVF_ENTRY_BASE_P1 equ $4010  ; overflow ROM page-1 jp-table base (the disk $4010 DSKIO convention)
-OVF_IDX_SQR       equ 1      ; fp_sqrt tenant (overflow/overflow.asm); main-ROM stub basic/expr.asm `evmc_sqr`
-OVF_IDX_ATN       equ 2      ; fp_atan tenant (overflow/fp_atan.asm); main-ROM stub basic/expr.asm `evmc_atn`
-OVF_IDX_EXP       equ 3      ; fp_exp tenant (overflow/fp_exp.asm); main-ROM stub basic/expr.asm `evmc_exp`
-OVF_IDX_LOG       equ 4      ; fp_log tenant (overflow/fp_log.asm); main-ROM stub basic/expr.asm `evmc_log`
+OVF_IDX_SQR       equ 1      ; fp_sqrt tenant (overflow/overflow.asm); main-ROM stub basic/expr.asm `fn_sqr`
+OVF_IDX_ATN       equ 2      ; fp_atan tenant (overflow/fp_atan.asm); main-ROM stub basic/expr.asm `fn_atn`
+OVF_IDX_EXP       equ 3      ; fp_exp tenant (overflow/fp_exp.asm); main-ROM stub basic/expr.asm `fn_exp`
+OVF_IDX_LOG       equ 4      ; fp_log tenant (overflow/fp_log.asm); main-ROM stub basic/expr.asm `fn_log`
 OVF_IDX_POW       equ 5      ; fp_pow tenant (overflow/fp_pow.asm): the `^` operator's int-path
                                 ; square-and-multiply / frac-path EXP(y*LOG(x)) body. Main-ROM stub is basic/
                                 ; float-arith.asm `op_pow`.
 OVF_IDX_SIN       equ 6      ; fp_sin tenant (overflow/fp_sin.asm): the shared sn_kernel + SIN's own
-                                ; quadrant select. Main-ROM stub basic/expr.asm `evmc_sin`
+                                ; quadrant select. Main-ROM stub basic/expr.asm `fn_sin`
 OVF_IDX_COS       equ 7      ; fp_cos tenant (overflow/fp_sin.asm, same sn_kernel); main-ROM stub
-                                ; basic/expr.asm `evmc_cos`
+                                ; basic/expr.asm `fn_cos`
 OVF_IDX_TAN       equ 8      ; fp_tan tenant (overflow/fp_sin.asm): SIN(x)/COS(x) over the same sn_kernel;
-                                ; main-ROM stub basic/expr.asm `evmc_tan`
+                                ; main-ROM stub basic/expr.asm `fn_tan`
 OVF_IDX_RND       equ 9      ; fp_rnd tenant (overflow/fp_rnd.asm): the 14-digit BCD LCG advance;
-                                ; main-ROM stub basic/expr.asm `evmc_rnd`
+                                ; main-ROM stub basic/expr.asm `fn_rnd`
 OVF_IDX_PUEMIT    equ 16     ; pu_emit_tenant (overflow/printusing.asm): PRINT USING's numeric PAD + EMIT,
                                 ; built into DETOKBUF for the resident stub to drain (it cannot call pchar
                                 ; itself, hence the buffer, as pu_to_field does). page-0 index space.
@@ -2042,10 +2035,6 @@ OVF_IDX_ERRMSG    equ 22     ; errmsg_tenant (overflow/errmsg.asm): the fourteen
                                 ; OVF_ENTRY_BASE_P1 + 3*OVF_IDX_ERRMSG.
 OVF_IDX_PUNUM     equ 24     ; pu_num_tenant (overflow/punum.asm): PRINT USING's numeric renderer. page 1,
                                 ; because it calls flt_fmt in the main low region.
-OVF_IDX_CURSOR    equ 26     ; cursor_tenant (overflow/cursor.asm): the line editor's block cursor,
-                                ; E=1 show / E=0 remove. page 1: it calls RDVRM/WRTVRM.
-OVF_IDX_READLINE  equ 25     ; readline_tenant (overflow/readline.asm): the screen editor's line reader;
-                                ; main's read_line is a stub for it.
 OVF_IDX_PARSELN   equ 23     ; parseln_tenant (overflow/lineno.asm): the ASCII line-number scanner `dl_store`
                                 ; runs once per typed/loaded numbered line. page 1: the body calls nothing at
                                 ; all, so it needs neither island's privilege, and the page-0 table is full to
@@ -2054,10 +2043,6 @@ OVF_IDX_PARSELN   equ 23     ; parseln_tenant (overflow/lineno.asm): the ASCII l
 OVF_IDX_GRPPRT    equ 29     ; grpprt_tenant (overflow/grpprt.asm): one byte of PRINT # to OPEN "GRP:",
                                 ; E = the byte. page 1: it CALSLTs the graphics tenant's plot on this ROM's
                                 ; page 0 (BIOS is page 0).
-OVF_IDX_EDCTRL    equ 30     ; edctrl_tenant (overflow/edctrl.asm): the editor's CTRL-B/E/F/N/U, key in
-                                ; RL_KEY, A = 0 handled. page 1: RDVRM/WRTVRM through main-low rl_vpeek / rl_vpoke.
-OVF_IDX_FRELIVE   equ 31     ; frelive_tenant (overflow/frelive.asm): FRE(n)'s live-stack depth, HL = the
-                                ; result word's address, DE = the mark.
 OVF_IDX_LOADSAVE  equ 32     ; ls_tenant (overflow/loadsave.asm + overflow/tapeprog.asm): SAVE / CSAVE / BSAVE /
                                 ; LOAD / CLOAD / BLOAD / RUN <name>, C = the token, HL = the cursor; DE / HL out
                                 ; = the main continuation (main's ex_ls). page 1, calling main back through
@@ -2105,7 +2090,7 @@ MSGESC_SUB      equ     6       ; body = this byte alone -> the overflow ROM ten
     IF PU_NUM < FN_PAREA
                 db      S12_FN_GUESTS_BELOW_THE_SHADOW_SLOTS
     ENDIF
-    IF TKLNUM + 1 > FN_PAREA_END
+    IF TKLNUM + 1 > FN_PAREA_CEIL
                 db      S12_FN_GUESTS_OVERRAN_THE_SHADOW_SLOTS
     ENDIF
     IF (high TKDIG) != (high (TKDIG + 23))

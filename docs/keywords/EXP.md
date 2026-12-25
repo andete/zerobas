@@ -232,9 +232,8 @@ The one rung not yet proven is **RAM usage**: `EXP` uses the same amount of free
 
 ## Where it lives
 
-- Main ROM: `evmc_exp` in [basic/expr.asm](../../basic/expr.asm) reads the
-  argument and handles the far ends itself (`evmc_exp_huge`,
-  `evmc_exp_overflow`).
+- Main ROM: `fn_exp` in [basic/expr.asm](../../basic/expr.asm) reads the
+  argument and handles the far ends itself.
 - Overflow ROM: `fp_exp` in [overflow/fp_exp.asm](../../overflow/fp_exp.asm) does the
   calculation with this project's own polynomial, never the reference's.
 - The design notes are in

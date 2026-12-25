@@ -35,7 +35,7 @@
     IF VDP = TMS99X8
 BASIC_ORG:      equ     $2B5C
     ELSE
-BASIC_ORG:      equ     $2BD8
+BASIC_ORG:      equ     $2BEC
     ENDIF
 
                 include "basic/sysvars.inc"
@@ -122,7 +122,7 @@ flt_neg:
 ; Stack room inside an expression, per site (docs/spec-basic-deepexpr-guard.md).
 ; A deep expression near the memory edge must refuse with Out of memory (as the VG-8020) instead of
 ; overwriting the arrays or crashing. These three routines are the low-region half
-; (the page-1 half is beside fre_go, at the end of this file). They sit last in the
+; (the page-1 half is at the end of this file). They sit last in the
 ; region so no earlier label moves. Low region, not page 1: str_temp_alloc and
 ; friends are low-region code a sub page-1 tenant may reach, and sh_go_g must be
 ; mapped wherever they are.
@@ -162,7 +162,10 @@ out_of_memory:
 ; and the tenant is not entered.
 sh_go_g:
                 call    stk_room            ; keeps A (the op); no room: Out of memory is raised
-                jp      sh_go
+                push    ix                  ; the evaluator's cursor
+                call    sh_go
+                pop     ix                  ; (the flags stay)
+                ret
 
 
 ; (The event-trap statements, basic/trapstmt.asm, are included in main page 1; the
@@ -468,49 +471,11 @@ __MEAS_LOW_END:
 ; oo_fail_bfn / err_badfnum_raise are in basic/save.asm, err_notopen_raise in
 ; basic/list.asm.
 
-; --- fre_go: FRE's free-space op, with the reference's live depth --------------
-; The VG-8020 counts FRE(0) down to the live Z80 stack, so whatever its evaluator
-; holds open when FRE runs (a `(`, a pending operator with its left operand, a
-; function, a subscript) is missing from it. FRE(n) therefore asks the overflow ROM's
-; page-1 frelive_tenant (overflow/frelive.asm) what the reference holds here: it
-; re-scans the current statement (SAVTXT) up to this FRE's own `)` and sums the
-; measured costs (docs/spec-basic-frelive.md), plus the statement's base: 18 B
-; below the fixed value in a LET, 14 in a PRINT or an IF condition, 20 in a FOR.
-;   in:  A = the op (15 = FRE(s$), the string pool; 17 = FRE(n), the variable
-;        space), IX = one past FRE's `)` -- the mark the tenant stops at.
-;   out: HL = the free bytes (never below 0). Clobbers as sh_go.
-; FRE(s$) is sh_go untouched: the string pool has no stack in it. Without the
-; overflow ROM the result word stays 0 and FRE(n) reads the fixed value.
-; Both ops go through the guarded gateway, which raises Out of memory when the stack
-; has no room for the tenant.
-; Evidence: evidence/freshape_run3.out.
-fre_go:
-                cp      SHOP_FREVAR
-                jr      nz,frg_pool         ; FRE(s$)
-                push    ix                  ; the mark (sh_go clobbers IX)
-                call    sh_go_g             ; HL = the free variable space
-                pop     de                  ; DE = the mark (pop keeps the flags)
-                push    hl
-                ld      hl,0
-                push    hl                  ; the tenant's result word, 0 = none
-                add     hl,sp               ; HL = its address (CALSLT passes HL, DE)
-                ld      ix,OVF_ENTRY_BASE_P1 + 3*OVF_IDX_FRELIVE
-                call    ovf_call         ; writes the bytes the reference holds
-                pop     de                  ; DE = them
-                pop     hl                  ; HL = the free space
-                or      a
-                sbc     hl,de
-                ret     nc
-                ld      hl,0                ; (a near-full machine: never negative)
-                ret
-frg_pool:
-                jp      sh_go_g             ; FRE(s$): the string pool, no stack in it
-
 ; ===========================================================================
 ; Page-1 half of the per-site stack tests (docs/spec-basic-deepexpr-guard.md; the low
 ; half -- stk_room, sh_go_g, the str_eval_plus loop -- is above __MEAS_LOW_END). Each
 ; site below is reached by a call that replaces a call of the same size, so the
-; bodies live here, past the last pin, beside fre_go.
+; bodies live here, past the last pin.
 ; ===========================================================================
 
 
@@ -526,16 +491,17 @@ frg_pool:
 ; Evidence: evidence/AE_sliceB_hooks2.out.
 str_dski:
                 push    ix
+                pop     hl
+                push    ix
                 push    iy
                 call    dski_hook           ; HL = the text past `)`
                 ei                          ; a CALLF returns with interrupts OFF
                 pop     iy
                 pop     ix
-                push    hl                  ; the cursor past the operand, for str_pub_ok
-                xor     a
-                ld      (STRSCR),a          ; length 0: the empty string
-                call    strscr_desc         ; RVDESC -> [len][ptr] wrapping STRSCR
-                jp      str_pub_ok
+                push    hl                  ; the cursor past the operand
+                ld      hl,STR_EMPTY
+                ld      (STRPTR),hl
+                jp      sfi_done
 dski_hook:
                 ld      a,DSKI_TOKEN        ; A = the token, as MS-BASIC's
                 call    H_DSKI              ; a disk ROM leaves past our `call`; unclaimed (RETs) it returns:

@@ -74,7 +74,7 @@ fatz_lp:
                 ret
 
 ; --- fp_atan: DAC (a double; FACTYP the argument's own type) := its arctangent ------
-; Does not set FACTYP or DE: evmc_dispatch does. Clobbers A, B, C, D, E, H, L, ARG.
+; Does not set FACTYP or DE: fn_tenant does. Clobbers A, B, C, D, E, H, L, ARG.
 fp_atan:
                 ld      hl,DAC
                 ld      a,(hl)

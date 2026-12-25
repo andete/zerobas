@@ -6,7 +6,7 @@
 does afterwards, including finishing.
 
 WHERE THIS CAME FROM. D-TMFP filed "defect 1": after a string-compare mismatch
-the token cursor does not land on the closing `)`, so `str_fn_radix` bails
+the token cursor does not land on the closing `)`, so `fn_radix` bails
 through `str_arg_empty`. D-PENDERR then fixed the OTHER defect and made the
 symptom disappear -- `r.hex` and its family went green on three sides -- while
 leaving defect 1 untouched. This probe is the denominator that was supposed to
