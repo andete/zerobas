@@ -3449,8 +3449,8 @@ evidence/gcstress_probe.out	60ca96f38609	evidence/gcstress_probe.py		Philips_VG_
 evidence/gcstress_probe.py	60ca96f38609				n/a	
 evidence/gctime_probe.py	6ad7daba112c				n/a	
 evidence/gctime_run.out	6ad7daba112c	evidence/gctime_probe.py		Philips_VG_8020	stated	file
-evidence/gcwalk_probe.out		evidence/gcwalk_probe.py	Philips_VG_8020 zerobas_MSX1_EU		stated	file
-evidence/gcwalk_probe.py					n/a	
+evidence/gcwalk_probe.out	8c14a41b288d	evidence/gcwalk_probe.py	Philips_VG_8020 zerobas_MSX1_EU		stated	file
+evidence/gcwalk_probe.py	8c14a41b288d				n/a	
 evidence/gdpstamp_edit.py	34fb3e91a140				n/a	
 evidence/georegions_probe.py	407b798022b8				n/a	
 evidence/getdpb_entry.out	bacde488f9f3				unknown	
