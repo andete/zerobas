@@ -18,7 +18,7 @@
       FULL-gated, and D-FNSTR9 is to be re-measured after it (its `"1"+""` actuals are
       literals too).
       ⚠️ **READ BEFORE BUILDING (2026-11-05): A TEMP ENTRY IS ASSUMED TO OWN A HEAP BODY.**
-      sub/strheap.asm says so outright (sh_src_is_temp: "UNIQUELY OWNED ... FIXED-ADDRESS"),
+      overflow/strheap.asm says so outright (sh_src_is_temp: "UNIQUELY OWNED ... FIXED-ADDRESS"),
       and two users act on it: sh_append (op 2) extends a temp's body IN PLACE
       (D-CONCATPEAK), and she_snap_keep (op 16) hands a temp to str_set_key as-is. A temp
       whose ptr is the PROGRAM TEXT would let the first `"AB"+X$` append into the program

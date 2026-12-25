@@ -40,7 +40,7 @@ import omsx_repl  # noqa: E402
 import probe_signal  # noqa: E402
 
 REF = os.environ.get("ZEROBAS_REF_MACHINE", "Philips_VG_8020")
-ZB = os.environ.get("ZEROBAS_SUBROM_INTTEST_MACHINE", "zerobas_MSX1_EU_DISK")
+ZB = os.environ.get("ZEROBAS_OVF_INTTEST_MACHINE", "zerobas_MSX1_EU_DISK")
 
 INIT = "COLOR15,4,7:SCREEN2"          # §11.3 state: colour plane = $04 (fg0|bg4)
 
@@ -429,7 +429,7 @@ CIRCLE_CASES = [
     #
     # No other row drew a radius above 20, so the "r<=255 domain" cited in four $8000 verdicts
     # and five headers was never tested near its claimed edge; the radius is in fact 0..32767
-    # (sub/grstmt.asm). These read the whole
+    # (overflow/grstmt.asm). These read the whole
     # plane (h=128 at the screen centre, clamped by band_segs) because the figures are wider
     # than the screen. docs/circdom-msx1-characterization.md.
     #

@@ -15,7 +15,7 @@
 ;   * READ / RESTORE, ON ... GOTO / GOSUB, and ON ERROR GOTO;
 ;   * the statement heads for the disk, screen and file verbs (ex_save, ex_load,
 ;     ex_screen, ex_open, ex_close, ...), most of which only forward to code in the
-;     sub-ROM or the disk ROM, and ex_ff_stmt, the dispatch for statements that
+;     overflow ROM or the disk ROM, and ex_ff_stmt, the dispatch for statements that
 ;     start with the $FF prefix.
 ;
 ; Line-link format (one line):
@@ -121,7 +121,7 @@ dl_put:
                 call    store_line          ; OOM raises and never returns here
                 ; A stored or deleted line discards the FOR / GOSUB stack (as the VG-8020): their
                 ; resume pointers point into text the edit moved. Done here, in main
-                ; after the tenant returned, because ctl_reset crosses into the sub ROM
+                ; after the tenant returned, because ctl_reset crosses into the overflow ROM
                 ; and the store runs inside the lineedit tenant. (DELETE / RENUM /
                 ; MERGE are not this path.)
                 call    ctl_reset
@@ -377,7 +377,7 @@ print_in_hl:                                ; " in <HL>" + CRLF
 
 ; --- print_msg_stopcr / print_msg: the message decoder -------------------------
 ; docs/spec-basic-msgenc-carve.md §4.3. Everything >= $20 is a literal, MSGESC_SUB
-; is the one escape (a sub-ROM-hosted message), and the CRLF is emitted here
+; is the one escape (an overflow ROM-hosted message), and the CRLF is emitted here
 ; instead of being baked into every message.
 ;
 ; This cannot go into print_string: print_string also carries user data
@@ -394,18 +394,18 @@ pm_lp:          ld      a,(hl)
                 inc     hl
                 or      a
                 ret     z
-                cp      MSGESC_SUB          ; the sub-ROM-hosted marker -- the only
+                cp      MSGESC_SUB          ; the overflow ROM-hosted marker -- the only
                 jr      z,pm_sub            ; escape; every other byte is a literal >= $20
                 rst     $18                 ; the screen
                 jr      pm_lp
 
-; --- pm_sub: the body lives in the sub-ROM (docs/spec-basic-msgsub.md §3.1) ----
-; Sub-hosted ERR messages are emitted in sub-ROM PAGE 1 (SUBROM_IDX_ERRMSG) through
+; --- pm_sub: the body lives in the overflow ROM (docs/spec-basic-msgsub.md §3.1) ----
+; Sub-hosted ERR messages are emitted in overflow ROM PAGE 1 (OVF_IDX_ERRMSG) through
 ; BIOS CHPUT. The tenant reads ERRFLG itself, so nothing marshals.
 ;
 ; Why a copy here: print_string and print_msg
 ; are in main page 1, which a page-1 CALSLT switches out, and check_tenant_closure
-; --page1 enforces "no main-page-1 escape". So the sub-ROM cannot call back into this routine, and
+; --page1 enforces "no main-page-1 escape". So the overflow ROM cannot call back into this routine, and
 ; duplicating a nine-instruction CHPUT loop sub-side is contract-forced.
 ;
 ; Nothing rides back: the tenant cannot say "not my code" and must answer every code,
@@ -420,7 +420,7 @@ pm_sub:         push    bc                  ; the fence: BC/DE/IX survive
                 push    ix
                 push    hl
                 call    sc_inl1
-                db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_ERRMSG)
+                db      low (OVF_ENTRY_BASE_P1 + 3*OVF_IDX_ERRMSG)
                 pop     hl
                 pop     ix
                 pop     de
@@ -531,9 +531,9 @@ flb_no:
                 ret
 
 ; --- store_line / relink: resident marshalling shims -----------------------
-; prog_find_del/delete_at/open_gap and the relink loop live in sub/lineedit.asm
+; prog_find_del/delete_at/open_gap and the relink loop live in overflow/lineedit.asm
 ; (docs/spec-eviction-g4-space.md §4).
-; store_line marshals {SL_NUM,SL_TOK} (RAM cells) then subrom_calls that tenant,
+; store_line marshals {SL_NUM,SL_TOK} (RAM cells) then ovf_calls that tenant,
 ; which does the store/delete + relink + vars_reset and reports back only an OOM
 ; status byte; the err_mem raise stays here (raise_error is main page-1
 ; resident, unreachable from a page-1 tenant). `relink` is a thin shim too,
@@ -544,13 +544,13 @@ flb_no:
 ; `equ err_mem`.
 err_mem         equ     err_mem_arr
 
-; --- DELETE / RENUM / AUTO: the sub ROM's page 0 ---------------------------------
+; --- DELETE / RENUM / AUTO: the overflow ROM's page 0 ---------------------------------
 ; The three editor verbs' statement halves -- ex_delete's marshalling head,
 ; ex_renum whole (its report loop included) and ex_auto's argument head -- are
-; sub/pgmedit.asm's, reached through the shared `ld c,a` byte in front of
+; overflow/pgmedit.asm's, reached through the shared `ld c,a` byte in front of
 ; ex_sub2 (their stmt_table labels sit on it); docs/spec-basic-delete.md and
-; spec-basic-editverb.md are the specs. The engines are the sub ROM's
-; (sub/lineedit.asm: le_delrange, le_renum, le_auto), reached through
+; spec-basic-editverb.md are the specs. The engines are the overflow ROM's
+; (overflow/lineedit.asm: le_delrange, le_renum, le_auto), reached through
 ; le_call_op, a p0cb call. RENUM's report texts (rn_undefined / in_msg) stay in
 ; main, where print_string reads them through p0cb.
 ; What stays here is the number AUTO puts in front of a line, below. AUTO is a state of the prompt, AUTFLG,
@@ -879,11 +879,11 @@ nx_arg:
                 ret
 
 err_stack       equ     err_mem             ; shares sl_oom's "out of memory" text
-; err_noret / err_nofor are sub-ROM-hosted (em_noret, em_nofor; ERRFLG 3 / 1) and
+; err_noret / err_nofor are overflow ROM-hosted (em_noret, em_nofor; ERRFLG 3 / 1) and
 ; reached only through err_msgtab.
 
 ; --- ex_read: READ <var> [, <var> ...] ---
-; Fill each variable from the next DATA item, which the sub-ROM finds (sub/strheap.asm
+; Fill each variable from the next DATA item, which the overflow ROM finds (overflow/strheap.asm
 ; sh_read) and which is read where it stands in the program, as typed.
 ;
 ; A target is an ordinary variable reference (any name, any type suffix, the DEFtbl
@@ -896,7 +896,7 @@ err_stack       equ     err_mem             ; shares sl_oom's "out of memory" te
 ; input.asm; this differs only in reading its value from a DATA item instead of a
 ; console field.
 ;
-; The target's type decides: a number is found and parsed in one sub-ROM call, a string is taken by reference.
+; The target's type decides: a number is found and parsed in one overflow ROM call, a string is taken by reference.
 ex_read:
                 ld      de,(DATPTR)
 exr_lp:                                     ; HL = on READ or the comma, DE = where reading goes on
@@ -1173,27 +1173,27 @@ oe_reraise:
 ; (ex_on_stop .. ex_key_stmt), so ex_on / ex_ff_stmt reach them directly. The trap
 ; machinery (check_traps, set_state, the ISR side) is elsewhere.
 ; --- CSAVE / CLOAD, and the tape's part of BSAVE / BLOAD ---
-; They are sub/loadsave.asm's, a page-1 tenant (SUBROM_IDX_LOADSAVE) that calls main back through p1cb. C = the statement's token.
+; They are overflow/loadsave.asm's, a page-1 tenant (OVF_IDX_LOADSAVE) that calls main back through p1cb. C = the statement's token.
 ; The other file statements are in basic/filestmt.asm.
 ; --- SCREEN / COLOR / WIDTH / KEY ---
 ; basic/screen.asm's four handlers (and SCREEN's sprite-size arms from
-; graphics.asm, COLOR's helpers from main's low region) are sub/scrstmt.asm's.
-; That file (with pgmedit.asm behind it) is zerobas-sub's
-; page-1 tenant SUBROM_IDX_SCRSTMT, calling main back through p1cb. Their seven rows
-; land on their own `ld c,a` in front of a subrom_call that shares exs_tail.
+; graphics.asm, COLOR's helpers from main's low region) are overflow/scrstmt.asm's.
+; That file (with pgmedit.asm behind it) is zerobas-overflow's
+; page-1 tenant OVF_IDX_SCRSTMT, calling main back through p1cb. Their seven rows
+; land on their own `ld c,a` in front of a ovf_call that shares exs_tail.
 ; KEY(n) ON|OFF|STOP comes as KEY_TOKEN and goes back out as the continuation
 ; ex_key_stmt. What stays in main: CLS and the continuation key_list
 ; (KEY LIST's print loop).
 ; --- DELETE / AUTO / RENUM ---
-; Their statement halves are sub/pgmedit.asm's (scr_tenant forwards the token); the
-; engines are the sub ROM's lineedit tenant, through le_call_op. the
+; Their statement halves are overflow/pgmedit.asm's (scr_tenant forwards the token); the
+; engines are the overflow ROM's lineedit tenant, through le_call_op. the
 ; number AUTO shows is auto_num's.
 ex_csave:
 ex_cload:
                 ld      c,a                 ; C = the statement token
 ex_ls:                                      ; BSAVE and BLOAD, the name read (basic/files.asm)
-                ld      ix,SUBROM_ENTRY_BASE_P1+3*SUBROM_IDX_LOADSAVE
-                call    subrom_call         ; HL / C in; DE / HL out
+                ld      ix,OVF_ENTRY_BASE_P1+3*OVF_IDX_LOADSAVE
+                call    ovf_call         ; HL / C in; DE / HL out
                 jr      exs_tail            ; the same continuation
 ex_circle:
 ex_draw:
@@ -1232,7 +1232,7 @@ ex_width:
 exs_tail:
                 push    de
                 ; DE = the tenant's continuation: every `ld de,p0_X / ret` exit of
-                ; ls_tenant (sub/loadsave.asm; sub.sym: p0_X = main's X) and of scr_tenant (sub/scrstmt.asm); ex_key_stmt is
+                ; ls_tenant (overflow/loadsave.asm; overflow.sym: p0_X = main's X) and of scr_tenant (overflow/scrstmt.asm); ex_key_stmt is
                 ; scr_key's KEY(n) exit (basic/trapstmt.asm)
                 ; z80flow: targets exec_stmt run_prog end_line_end bp_ret bload_cont ms_bsave ms_bload key_list clr_wipe ex_key_stmt
                 ret                         ; -> the continuation, HL = its cursor

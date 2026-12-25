@@ -6,11 +6,11 @@
 ; routines relink and trace_line.
 ;
 ; A string value is a [length][pointer] descriptor: STRPTR points at it and FACTYP is 3.
-; The variables are in basic/vars.asm, the string space in sub/strheap.asm.
+; The variables are in basic/vars.asm, the string space in overflow/strheap.asm.
 ;
 ; Clean-room: original code. String *semantics* are from the public MSX-BASIC
 ; language reference; the descriptor + store layout are zerobas' own design (the
-; reference's heap layout is not reproduced -- ours is in sub/strheap.asm and is
+; reference's heap layout is not reproduced -- ours is in overflow/strheap.asm and is
 ; not a copy of it). No disassembly.
 
 ; --- the string operands of ev_f (basic/expr.asm) -----------------------------
@@ -268,7 +268,7 @@ sidr_done:
 relink:
                 ld      c,LE_OP_RELINK      ; in C, as le_call_op passes it
                 call    sc_inl1             ; tenant call
-                db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_LINEEDIT)
+                db      low (OVF_ENTRY_BASE_P1 + 3*OVF_IDX_LINEEDIT)
                 ret
 trace_line:
                 push    hl                  ; guard the token cursor

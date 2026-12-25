@@ -517,7 +517,7 @@ column-major offset arithmetic, the bound / negative / wrong-`ndim` checks, and 
 only RAM reads/writes over the array area (`ARYTAB..ARYEND`, derived from
 `PRGEND`+ceiling) and the param block. One op-dispatched entry (op byte in the
 param block) added to the sub-ROM page-0 entry table, per the math-pack tenant
-pattern ([spec-basic-subrom-mathpack.md](../spec-basic-subrom-mathpack.md)); subject to
+pattern ([spec-basic-overflow-rom-mathpack.md](../spec-basic-overflow-rom-mathpack.md)); subject to
 `check_tenant_closure.py` (its whole callee set must be co-resident/RAM).
 
 ### 10.2 Param / return block (new RAM, ~24 B, page-2/3)

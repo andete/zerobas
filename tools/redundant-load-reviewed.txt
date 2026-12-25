@@ -26,11 +26,11 @@
 
 parse_lineno     POINTER  returns HL = the line's body, A undefined; the load looks for a digit left behind the number (2026-12-23)
 blk_dev          CLOBBER  returns the device in A; HL stays the file's block, and the load reads its mode
-pnt_digstart     POINTER  returns HL = PU_NUM, or PU_NUM+1 past a `-` (sub/punum.asm); the load reads the first digit (2026-10-29, D-PUNEGLEAD)
+pnt_digstart     POINTER  returns HL = PU_NUM, or PU_NUM+1 past a `-` (overflow/punum.asm); the load reads the first digit (2026-10-29, D-PUNEGLEAD)
 ldi2             POINTER  returns HL (and DE) advanced past the two bytes it copied (`ldi / ldi`, disk/kernel.asm, D-FOREIGNBASIC step 1a 2026-12-04); dpb_geo's load reads the next DPB field at HL
-pu_fmtc          POINTER  returns HL = the PRINT USING format's body + C (sub/printusing.asm, D-PULONG); A is kept, so the load reads the format char (2026-11-03, sub D-REREAD)
+pu_fmtc          POINTER  returns HL = the PRINT USING format's body + C (overflow/printusing.asm, D-PULONG); A is kept, so the load reads the format char (2026-11-03, sub D-REREAD)
 pu_fmte          POINTER  returns HL = the PRINT USING format's body + E (pu_fmtc's second entry); the load reads the format char (2026-11-03, sub D-REREAD)
-she_src          POINTER  returns HL = the source descriptor's address from the S16 stack block (sub/strheap.asm); the load reads its length (2026-10-16)
+she_src          POINTER  returns HL = the source descriptor's address from the S16 stack block (overflow/strheap.asm); the load reads its length (2026-10-16)
 str_is_temp      POINTER  keeps HL = the string's descriptor address and answers CF = it is a temp; the load reads its length (2026-12-23)
 str_resolve      POINTER  returns HL = the held string's descriptor address, A untouched; the load reads its length (2026-12-22)
 she_dest         POINTER  returns HL = the destination descriptor's address from the S16 stack block; the load reads its length (2026-10-16)
@@ -53,7 +53,7 @@ inc_eval         CLOBBER  returns the value in DE; A is scratch, HL the advanced
 #   candidate. The entry above carries the same reading under the new name.
 # str_arg_snap -- RETIRED 2026-09-09 (D-FNSPACE). It read:
 #     str_arg_snap  CLOBBER  returns HL = the cursor it PUSHED before the
-#         snapshot (pop hl / ret); A is the sub-ROM snapshot op's residue, NOT
+#         snapshot (pop hl / ret); A is the overflow ROM snapshot op's residue, NOT
 #         the byte at (HL). All three callers -- LEFT$, RIGHT$, MID$ -- reload
 #         with `ld a,(hl)`, and that load is LIVE. Read 2026-08-28, D-NGRAM8.
 #   The verdict was RIGHT and its candidate site is GONE: D-FNSPACE replaced the
@@ -109,9 +109,9 @@ hkd_num          CLOBBER  returns DE = the number (FRMEVL through CALBAS, then f
 dout_pos         POINTER  returns HL = the channel block's +6 (disk/kernel.asm, S10.B); the load reads the record position (2026-10-06)
 din_held         POINTER  returns HL = the channel block's +3, the read-ahead byte (disk/fat.asm, D-COPYSLOW step 1a slice 4); din_peek's load reads it (2026-11-28)
 fat_entaddr      POINTER  returns HL = the FAT entry's low byte in the image (FAT_IMG + cluster * 3/2; basic/fat-prim-body.inc, D-COPYSLOW step 3 S1), A = the cluster's low byte rotated right (rra), not the entry; fat_next_cluster's load reads the entry (2026-12-01, found red at S1 by step 3 S2)
-ek_hladd         POINTER  returns HL += A (sub/edctrl.asm, now in the sub ROM page 1); A = the new L, so the load reads the LINTTB byte HL points at (2026-11-03, sub D-REREAD batch 3)
+ek_hladd         POINTER  returns HL += A (overflow/edctrl.asm, now in the overflow ROM page 1); A = the new L, so the load reads the LINTTB byte HL points at (2026-11-03, sub D-REREAD batch 3)
 ft_blk           POINTER  returns HL = file A's block (FILTAB; disk/kernel-chanout.asm); A is the block's low byte, never (HL): the load reads its mode byte
 ms_blk           POINTER  returns HL = file A's block (FILTAB); the load reads its mode byte
-fsq_digit        CLOBBER  returns HL kept (the digit byte in SQR_Q) and A = the last byte of the remainder it compared (sub/fp_sqrt.asm); the load reads the digit just counted up (2026-12-23)
-MCL_GETVC2       POINTER  returns HL = byte L of the voice block of voice VOICEN (the BIOS's GETVC2, $0153); A is its loop count, never the byte: the loads read the block (sub/mcl.asm, 2026-12-25)
+fsq_digit        CLOBBER  returns HL kept (the digit byte in SQR_Q) and A = the last byte of the remainder it compared (overflow/fp_sqrt.asm); the load reads the digit just counted up (2026-12-23)
+MCL_GETVC2       POINTER  returns HL = byte L of the voice block of voice VOICEN (the BIOS's GETVC2, $0153); A is its loop count, never the byte: the loads read the block (overflow/mcl.asm, 2026-12-25)
 H_PARD           POINTER  a hook: HL = the name in and out; A is its length, never the byte the load reads (2026-12-25)

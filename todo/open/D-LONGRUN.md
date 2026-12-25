@@ -23,9 +23,9 @@
       floor (`evidence/longrun_scout.py`, `--selftest`, reuses the parent's
       normaliser and sizer so the two agree on every shared judgement) gives
       478 rows at 3+ sites. **Live candidates, overlap NOT deduped:**
-      ~~`ld ix,SUBROM_ENTRY_BASE_P0+3*SUBROM_IDX_DEFFN`+`call subrom_call`~~
+      ~~`ld ix,OVF_ENTRY_BASE_P0+3*OVF_IDX_DEFFN`+`call ovf_call`~~
       **TAKEN 2026-09-17 (D-DEFFNSUB), +12 B not the 8 the scout priced**: the
-      helper FALLS THROUGH into `subrom_call`, so it costs the `ld` alone (4 B,
+      helper FALLS THROUGH into `ovf_call`, so it costs the `ld` alone (4 B,
       not 7). Page 1 was 22 → 38 B and low 36 → 32 B on 2026-09-17, predicted
       before building and measured exactly. 🎯 **THE SCOUT CANNOT SEE A
       FALL-THROUGH** — `net` assumes a helper that cannot have one, so a row
@@ -34,8 +34,8 @@
       net 8 — the D-SKIPCOMMA family, which has already paid four times);
       `ld hl,0`+`or a`+`sbc hl,de` (5 sites, 6 B, net 8); `ld
       hl,(CURLINE)`+`inc hl`+`inc hl`+`ld e,(hl)`+`inc hl`+`ld d,(hl)`+`ex
-      de,hl` (3 sites, 9 B, net 8); `call subrom_call`+`pop ix`+`jp
-      c,subrom_absent_error` (3 sites, 8 B, net 6). ⚠️ **`net` IS A CEILING**
+      de,hl` (3 sites, 9 B, net 8); `call ovf_call`+`pop ix`+`jp
+      c,ovf_absent_error` (3 sites, 8 B, net 6). ⚠️ **`net` IS A CEILING**
       (it assumes a helper that cannot fall through), rows OVERLAP so the
       savings are NOT additive, and `sites` counts SOURCE lines — D-EVSPCLOSE
       lost one to `IF !G8_RESIDENT`. 🎯 **AND THE TOP ROW OF THE NEW SCAN IS

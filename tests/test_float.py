@@ -41,12 +41,12 @@ from msxtest import MAIN_BASE, Machine, assemble_main  # noqa: E402
 ROM = tp("zb_float.rom")
 SYM = tp("zb_float.sym")
 
-# The float PRINT formatter (flt_out) was evicted to the sub-ROM (subrom S2b):
-# it now lives in build/sub.rom's page 0 and ends in `ret` (writing FOUTBUF in
+# The float PRINT formatter (flt_out) was evicted to the overflow ROM (subrom S2b):
+# it now lives in build/overflow.rom's page 0 and ends in `ret` (writing FOUTBUF in
 # RAM) rather than tail-calling print_string. The format matrix therefore runs
-# against a second Machine loaded from sub.rom and reads FOUTBUF directly.
-SUB_ROM = tp("zb_sub.rom")
-SUB_SYM = tp("zb_sub.sym")
+# against a second Machine loaded from overflow.rom and reads FOUTBUF directly.
+OVF_ROM = tp("zb_sub.rom")
+OVF_SYM = tp("zb_sub.sym")
 
 SRC = 0xC000       # ASCII literal source
 TOKBUF = 0xC100    # crunch destination
@@ -54,8 +54,8 @@ TOKBUF = 0xC100    # crunch destination
 
 def build():
     assemble_main(ROM, SYM)
-    # sub.rom (formatter tenant); -I sub for its includes, cwd=ROOT for basic/sysvars.inc
-    subprocess.run(["pasmo", "-I", "sub", "--bin", "sub/sub.asm", SUB_ROM, SUB_SYM],
+    # overflow.rom (formatter tenant); -I overflow for its includes, cwd=ROOT for basic/sysvars.inc
+    subprocess.run(["pasmo", "-I", "overflow", "--bin", "overflow/overflow.asm", OVF_ROM, OVF_SYM],
                    check=True, capture_output=True, cwd=ROOT)
 
 
@@ -525,10 +525,10 @@ def run():
     FACTYP = s["FACTYP"]
     TKOVF = s["TKOVF"]
 
-    # Second machine for the evicted literal CRUNCH (sub.rom, page-0 tenant,
+    # Second machine for the evicted literal CRUNCH (overflow.rom, page-0 tenant,
     # subrom S2b). Same RAM cell addresses (shared sysvars.inc), so SRC/TOKBUF/
     # TKOVF poke/peek align. The formatter (flt_out) stays in the main ROM.
-    ms = Machine(SUB_ROM, SUB_SYM, rom_base=0x0000)
+    ms = Machine(OVF_ROM, OVF_SYM, rom_base=0x0000)
 
     fails = 0
 
@@ -538,8 +538,8 @@ def run():
         fails += not ok
         print(f"{'PASS' if ok else 'FAIL'}  {label}: got {got!r} want {want!r}")
 
-    print("# --- encode matrix: tokenise(literal;) -> crunched bytes (sub-ROM crunch) ---")
-    # WAVE 2: the WHOLE tokeniser is the sub-ROM tenant now, and tk_float is an
+    print("# --- encode matrix: tokenise(literal;) -> crunched bytes (overflow ROM crunch) ---")
+    # WAVE 2: the WHOLE tokeniser is the overflow ROM tenant now, and tk_float is an
     # internal `jp tk_loop`/`jp tk_end` callee again (the wave-1 disposition-return
     # protocol was reverted, spec §5), so we drive the whole body by calling
     # `tokenise` directly in the sub machine. A bare literal line "<lit>;" crunches

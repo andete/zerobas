@@ -24,7 +24,7 @@ DIRECTIVE = re.compile(
     r"^(endif|else|endm|end|if|ifdef|ifndef|macro|local|proc|endp|public|"
     r"module|endmodule|align|org|include|incbin|rept|endr|\.\w+)\b", re.I)
 
-for top, build in (("basic/main.asm", "main"), ("sub/sub.asm", "sub")):
+for top, build in (("basic/main.asm", "main"), ("overflow/overflow.asm", "sub")):
     sp = cdc.Spans(top, build)
     tot = ends_directive = 0
     rows = []

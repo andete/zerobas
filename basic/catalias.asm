@@ -25,7 +25,7 @@ set_errflg:
                 ; returns at the press with the key down, and the run loop polls the key's
                 ; level, so an ON ERROR handler entered with it down would break at its first
                 ; statement, where the VG-8020 runs it. Done here, not in raise_error: deferred
-                ; raises (a sub-ROM tenant's 19 at the statement boundary) record through this
+                ; raises (an overflow ROM tenant's 19 at the statement boundary) record through this
                 ; routine without passing raise_error's entry. F is preserved.
                 ; Evidence: probes/tape/bios_probe_tapdiff.py, evidence/caswbrk_hold_tap.out.
                 push    af
@@ -100,12 +100,12 @@ bw_cas:         db      $53, $5C, $26, $2D, $0F         ; CS120: LOW, HIGH, HEAD
 ; through COLOR / KEY). In: C = the token. Out: DE / HL, the tenant's.
 scr_call:
                 push    bc
-                ld      ix,SUBROM_ENTRY_BASE_P1+3*SUBROM_IDX_SCRSTMT
+                ld      ix,OVF_ENTRY_BASE_P1+3*OVF_IDX_SCRSTMT
     IF DEFINED MSX2_BASIC
                 pop     bc
-                jp      subrom_call
+                jp      ovf_call
     ELSE
-                call    subrom_call         ; HL / C in; DE / HL out
+                call    ovf_call         ; HL / C in; DE / HL out
                 pop     bc
                 push    af
                 ld      a,c

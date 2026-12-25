@@ -42,10 +42,10 @@ basic-reloc`, `e9843c4`):
 |---|---|---|
 | main page-1 `$4000–$7FFF` | **8 B** → **375 B** after `6f8ac0f` | no longer |
 | main low region `$2812–$3FFF` | **5 B** | **yes** |
-| **sub.rom page-0** (`$0000–$2E63` used) | **4509 B** | no |
-| **sub.rom page-1** (`$4000–$7257` used) | **3497 B** | no |
+| **overflow.rom page-0** (`$0000–$2E63` used) | **4509 B** | no |
+| **overflow.rom page-1** (`$4000–$7257` used) | **3497 B** | no |
 
-`sub.rom` has **≈8 KB free**. Main has **13 B**. The keyword gaps are therefore
+`overflow.rom` has **≈8 KB free**. Main has **13 B**. The keyword gaps are therefore
 a **placement** problem, not a space problem — and two of the three cost
 components already live where the space is:
 
@@ -53,7 +53,7 @@ components already live where the space is:
   resident copy is *dropped* and the sub-ROM copy is the sole source (913 B,
   gated by `check_kwtable_identity.py`). All 14 entries ≈ 130 B of sub-ROM.
 * **Leaf compute is nearly free** — a sub-ROM tenant, per the
-  [tenant playbook](subrom-tenant-playbook.md). `BIN$`'s digit loop sits beside
+  [tenant playbook](overflow-tenant-playbook.md). `BIN$`'s digit loop sits beside
   `sh_oct_build` (23 B) at zero main cost.
 * **Dispatch glue is NOT free.** It is main-ROM, it is unavoidable, and it is
   the entire budget.
@@ -266,7 +266,7 @@ Recommended handling:
   ~1 min) as bytes the reference *emitted*. That is a stronger provenance than a
   table lookup and it cost nothing to obtain.
 * **Ask where the bytes are, not how many are left.** The TODO framed this item
-  as blocked on funding. It is blocked on *placement*: 8 KB is free in `sub.rom`
+  as blocked on funding. It is blocked on *placement*: 8 KB is free in `overflow.rom`
   and 13 B in main, so the only number that matters per keyword is its
   **main-ROM dispatch glue**.
 * ⚠️ **A byte census cannot tell ENGINE from BOILERPLATE, and a ZERO frontier can
@@ -274,7 +274,7 @@ Recommended handling:
   `basic/fat.asm` as **811 B of page-1 content with a zero frontier** — which reads
   like an 811 B carve waiting to happen. It was the opposite: the carve had already
   happened years of commits ago, and the frontier was zero *precisely because* what
-  remained was glue. Glue calls `subrom_call`; it never calls main page 1. The real
+  remained was glue. Glue calls `ovf_call`; it never calls main page 1. The real
   find was that thirteen copies of that glue were byte-identical. **Read the code
   before believing the scout** — the scout answers a legality question, not a value
   question.

@@ -4,7 +4,7 @@
 ; sv-tne.inc -- tape_name_emit, the 6-byte cassette filename emitter.
 ; ===========================================================================
 ; Shared byte-identically by the resident main ROM (basic/save.asm) and the
-; sub-ROM page-1 SAVE tenant (sub/save.asm), which needs its own copy because
+; overflow ROM page-1 SAVE tenant (overflow/save.asm), which needs its own copy because
 ; the resident one is switched out while a page-1 tenant runs. Its resident
 ; caller cas_write_ea_header is reached from files.asm's OPEN"CAS:".
 ;
@@ -31,7 +31,7 @@ tne_loop:
                 ; HL is dead here (stored to TSV_PTR above, reloaded at the loop
                 ; top), so the count uses `ld hl,nn / dec (hl)`, 4 B against 7 for
                 ; `ld a,(nn) / dec a / ld (nn),a`. The 7-byte sites in
-                ; basic/screen.asm, sub/scrstmt.asm and basic/traps.asm have HL live.
+                ; basic/screen.asm, overflow/scrstmt.asm and basic/traps.asm have HL live.
                 ; A and Z on return are whatever the last TAPOUT left; the callers
                 ; (basic/save.asm caw_id, basic/sv-tsb.inc, basic/sv-bsvcas.inc) test CF
                 ; alone, and `or a` below clears it.

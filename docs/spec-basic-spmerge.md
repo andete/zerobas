@@ -376,7 +376,7 @@ move the stack at all**:
 | [`basic/program.asm ex_ret_under`](../basic/program.asm), [`basic/program.asm@55450e2:1653`](../basic/program.asm) | `RETURN`, the GOSUB frame |
 | [`basic/program.asm nx_miss`](../basic/program.asm), [`nx_end`](../basic/program.asm) | `NEXT` closing inner frames |
 | `sub/deffn.asm fnf_save`, `fnf_restore`, `fnf_uw_lp` | the `DEF FN` frame |
-| [`sub/strheap.asm sh_ctl_reset`](../sub/strheap.asm) | the string-heap frame |
+| [`overflow/strheap.asm sh_ctl_reset`](../overflow/strheap.asm) | the string-heap frame |
 
 So every alloc/free CYCLE lowers `SP` by the frame's size and never raises it
 back. The gap `CSP - SP` grows monotonically for the life of the program, and

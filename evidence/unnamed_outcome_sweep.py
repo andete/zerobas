@@ -9,7 +9,7 @@ one?* It records the empirical answer once (naming `UNTRAPPED <msg>` fixed a row
 and within the hour `Division by zero` was missing from the new alternation).
 This measures the whole tree instead of one anecdote.
 
-DENOMINATOR: the ROM's OWN message table, `sub/errmsg.asm` -- every
+DENOMINATOR: the ROM's OWN message table, `overflow/errmsg.asm` -- every
 `db "...",0  ; ERR n`. Not a hand-list, so it cannot drift from what the machine
 can actually print.
 
@@ -32,7 +32,7 @@ import subprocess
 import sys
 import tokenize
 
-CANON_SRC = "sub/errmsg.asm"
+CANON_SRC = "overflow/errmsg.asm"
 
 
 def canon() -> set[str]:

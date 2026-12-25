@@ -139,7 +139,7 @@ PINNED = {
     # `name.exok` IS NO LONGER PINNED. It was ("65", "0"): the CF-3300 refuses a
     # rename onto an existing name with 65 `File already exists` and zerobas
     # performed it. D-NAMEEXIST (2026-09-28) added the check in hk_name and the
-    # message in sub/errmsg.asm -- the two halves this pin's own note said a fix
+    # message in overflow/errmsg.asm -- the two halves this pin's own note said a fix
     # would need -- and the row now agrees at 65. It still proves what it was
     # added for: 65 is raised only after the SECOND fname_expr site has parsed.
     # The same mechanism as name.ex5, at two more operand shapes. Pinned together

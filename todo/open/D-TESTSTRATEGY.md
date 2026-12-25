@@ -9,7 +9,7 @@
         units (todo marker / citation / items, ram-map, disk-mount, wall-assertion, temp-root, switch-build,
         redundant-load, dead-alias, rom-parts, battery-membership, probe-reach, the citation audit), parallel, ~8 s,
         refuses on a red (bypass ZB_SKIP_BOOKKEEPING=1); chosen from the `RED:` tally of 738 gate logs. (b) pick_gates:
-        a Makefile change that only edits DISK_PARTS / SUB_PARTS membership is a ROM change (those files), not
+        a Makefile change that only edits DISK_PARTS / OVF_PARTS membership is a ROM change (those files), not
         "the gate harness" (FULL). (c) disk-mount-check: a script that starts no machine is not a hit -- 20 ALLOW
         entries, all edit scripts, went with it.
       📏 **STARTING DATA:** the red tally over evidence/gate_wt/*.log (2026-12-05): tiers-md 28, ramatlas 19, todo-marker

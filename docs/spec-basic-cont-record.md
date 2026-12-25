@@ -521,7 +521,7 @@ green row that had agreed for the wrong reason for its whole life, and it took a
 | **AS-BUILT** (clean `rm -rf build && make basic-reloc`) | **80 B free** | **30 B free** |
 
 No carve, no promotion, no eviction needed. The low region — the harder wall,
-co-mapped with page 1 — is untouched, and `build/sub.rom` is **byte-identical**
+co-mapped with page 1 — is untouched, and `build/overflow.rom` is **byte-identical**
 to the baseline (`01ab5dc2…`), as a main-only slice requires.
 
 ---

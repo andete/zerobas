@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-r"""shared-body-check: every `.inc` under basic/, sub/ and disk/ must be assembled.
+r"""shared-body-check: every `.inc` under basic/, overflow/ and disk/ must be assembled.
 
 A shared body that nothing includes is worse than dead code: it reads as a
 live routine while free to drift from the real one. `deadcode-check` cannot
@@ -10,7 +10,7 @@ unassembled file contributes none.
 
 The match is by basename, because sources include each other across
 directories with relative paths (`include "../basic/title-body.inc"` from
-`sub/title.asm`). Comparing against repo-relative paths reports every
+`overflow/title.asm`). Comparing against repo-relative paths reports every
 cross-directory include as dead.
 
 The tool refuses on a degenerate scan: if the include regex matches almost
@@ -36,7 +36,7 @@ import probe_tmp                  # noqa: E402,F401 -- sets tempfile.tempdir
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # `disk` must be listed: a shared body included only by disk.rom would
 # otherwise read as included by nothing.
-DIRS = ("basic", "sub", "disk")
+DIRS = ("basic", "overflow", "disk")
 INCLUDE = re.compile(r'^\s*include\s+"([^"]+)"', re.I | re.M)
 ALLOW = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                      "shared-body-allow.txt")
@@ -96,7 +96,7 @@ NEUTRAL = {"FSECTOR_BUF": "FAT_DBUF", "FWBUF": "FAT_MBUF"}
 # or write through the name.
 EQU_DEF = re.compile(r"^\s*\w+\s+equ\b", re.IGNORECASE)
 PERROM_EXEMPT_FILES = ("basic/sysvars.inc", "disk/equates.inc",
-                       "disk/basic-resident-abi.inc", "sub/equates.inc")
+                       "disk/basic-resident-abi.inc", "overflow/equates.inc")
 
 
 def perrom_hits(rel):

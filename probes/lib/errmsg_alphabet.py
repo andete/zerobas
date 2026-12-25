@@ -22,7 +22,7 @@ error is latent until the day it matters.
 
 The ROM's own source, so the alphabet cannot drift from the machine:
 
-  * `sub/errmsg.asm` — the sub-ROM tenant. Plain `db "...",0` bodies.
+  * `overflow/errmsg.asm` — the overflow ROM tenant. Plain `db "...",0` bodies.
   * the main ROM's message strings. These WERE escape-encoded (D-MSGENC:
     `db "Subscript o",MSGESC_UTOF,"range",0`); DT-6 (space plan B-9, 2026-10-05) retired the phrase
     table, and every main string is plain `db "...",0` again. The phrase parser
@@ -122,7 +122,7 @@ def _strings(path, phrases):
 def _derive():
     ph = _phrases()
     seen, out = set(), []
-    for rel in ("sub/errmsg.asm", "basic/arrays.asm", "basic/str-engine.asm",
+    for rel in ("overflow/errmsg.asm", "basic/arrays.asm", "basic/str-engine.asm",
                 "basic/interp.asm", "basic/cload.asm", "basic/program.asm",
                 "basic/missing.asm"):
         p = os.path.join(ROOT, rel)

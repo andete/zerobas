@@ -1,6 +1,6 @@
 # D-PCTTRUNC / D-VALUNDER — three defects in the float crunch, found by asking VAL's questions of the LITERAL
 
-*2026-08-30. `sub/tkfloat.asm`. Probe `evidence/val_probe.py`; knives K-PT1 /
+*2026-08-30. `overflow/tkfloat.asm`. Probe `evidence/val_probe.py`; knives K-PT1 /
 K-PT2 / K-VU1 in `evidence/crunch_knives.py`.*
 
 ## 0. How they were found, which is the transferable part

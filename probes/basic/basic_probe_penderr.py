@@ -21,7 +21,7 @@ While the type fault lived in a cell of its own it was STRUCTURALLY IMMUNE to
 the twenty other bare `ld (FPERR),a` clobbers in the tree -- every reader tested
 its cell first. In one cell it is not immune, and `WIDTH (A$<5)+0*(1/0)` would
 lose its ERR 13 to fp_div's `ld a,2`. The merge is only sound if EVERY writer is
-set-if-empty, so all twenty-one main-ROM writers plus the three in the sub-ROM
+set-if-empty, so all twenty-one main-ROM writers plus the three in the overflow ROM
 now go through `penderr_set` (basic/str-engine.asm) -- 3 bytes for the 3 the
 bare store cost.
 
@@ -32,7 +32,7 @@ WHAT IS NEW HERE, AND IS NOT IN `make tmfp-acceptance`:
            both ways must report the FIRST one, and the three codes (11 from
            `1/0`, 5 from `SQR(-1)`, 6 from an overflow) make that a statement
            about ORDER rather than about any rank between fault kinds.
-  o.sub.*  The two SUB-ROM tenants (`EXP`, `^`) raise into the same cell from
+  o.sub.*  The two overflow ROM tenants (`EXP`, `^`) raise into the same cell from
            page-1 tenant code. They reach `penderr_set` through the resident
            ABI (tools/gen_resident_abi.py), so these rows are the only thing
            that can tell a working merge from one that holds everywhere EXCEPT
@@ -105,8 +105,8 @@ UNTRAP_PROG = [
 #   FP   division by zero          -> 11
 #   FP5  SQR of a negative         ->  5   (illegal function call)
 #   FPOV a float overflow          ->  6
-#   FPEX an overflow raised INSIDE the sub-ROM EXP tenant        ->  6
-#   FPPW an overflow raised INSIDE the sub-ROM pow tenant        ->  6
+#   FPEX an overflow raised INSIDE the overflow ROM EXP tenant        ->  6
+#   FPPW an overflow raised INSIDE the overflow ROM pow tenant        ->  6
 #   TM   a string compared to a number: the TYPE fault           -> 13
 FP = "0*(1/0)"
 FP5 = "0*SQR(-1)"
@@ -159,9 +159,9 @@ CASES = [
     ("o.nn.pr",    "t", CLS + f"PRINT {FP}+{FP5}"),
     ("o.nn.rp",    "t", CLS + f"PRINT {FP5}+{FP}"),
 
-    # === o.sub.* THE SUB-ROM TENANTS raise into the SAME cell ================
+    # === o.sub.* THE overflow ROM TENANTS raise into the SAME cell ================
     # 🔴 These are the only rows that can see the resident-ABI half of the fix.
-    # EXP's and pow's overflow stores live in sub/fp_exp.asm and sub/fp_pow.asm,
+    # EXP's and pow's overflow stores live in overflow/fp_exp.asm and overflow/fp_pow.asm,
     # page-1 tenant code that reaches penderr_set by absolute address through
     # tools/gen_resident_abi.py. A merge that converted only the main-ROM
     # writers would answer every OTHER row in this probe correctly.
@@ -259,8 +259,8 @@ NEGATIVE = {
     "n.dz.w":    "NEGATIVE CONTROL — one numeric fault, no order to get right",
     "n.5.w":     "NEGATIVE CONTROL — the SQR code alone",
     "n.ov.w":    "NEGATIVE CONTROL — the overflow code alone",
-    "n.ex.w":    "NEGATIVE CONTROL — the sub-ROM EXP tenant's code alone",
-    "n.pw.w":    "NEGATIVE CONTROL — the sub-ROM pow tenant's code alone",
+    "n.ex.w":    "NEGATIVE CONTROL — the overflow ROM EXP tenant's code alone",
+    "n.pw.w":    "NEGATIVE CONTROL — the overflow ROM pow tenant's code alone",
     "n.tm.w":    "NEGATIVE CONTROL — a type fault alone is still 13",
     "n.tm.pdl":  "NEGATIVE CONTROL — ev_ff_ckpdl, widened but single-fault",
     "n.tm.rnd":  "NEGATIVE CONTROL — ev_mc_arg_checked's collapsed test",
@@ -383,7 +383,7 @@ def run_side(side: str, only: list[str]) -> dict:
 
 
 DENOMINATOR = (
-    "(pairs of faults that fit in one statement: div0, SQR's domain, overflow, the two overflows raised in the sub ROM, "
+    "(pairs of faults that fit in one statement: div0, SQR's domain, overflow, the two overflows raised in the overflow ROM, "
     "a syntax error found while parsing, and the type fault) x (the ORDER the two occur in: the same pair both ways round) "
     "x (WHERE the value goes: WIDTH, LET, an array element, PRINT, a channel number, MKI$ and the numeric functions) x "
     "(TRAPPED or not, the second reading the message, its line, and whether it printed once). The type/numeric pair is held "

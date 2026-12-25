@@ -2,7 +2,7 @@
 
 Sign-off input for the `ERASE` statement (arrays arc slice 2). Companion to
 [docs/archive/spec-basic-arrays.md](archive/spec-basic-arrays.md) (the arc spec) and
-[docs/subrom-tenant-playbook.md](subrom-tenant-playbook.md). Slice 1 (numeric
+[docs/overflow-tenant-playbook.md](overflow-tenant-playbook.md). Slice 1 (numeric
 arrays) shipped 2026-07-15; this slice adds array *freeing* + clean re-`DIM`.
 Repack build only; must stay lean byte-identical.
 
@@ -288,7 +288,7 @@ page-1 cost is the `ERASE_TOKEN` dispatch (`cp`/`jp z` ≈ 5 B) + the kwtable en
 offload the playbook prescribes (move a page-1 byte down, not grow page 1).
 Measure via `make build/basic-reloc.rom` then read
 `__MEAS_LOW_END`/`__MEAS_PAGE1_END` from `build/basic-reloc.sym`; sub free =
-trailing-`$FF` run per 16 KB page of `build/sub.rom`.
+trailing-`$FF` run per 16 KB page of `build/overflow.rom`.
 
 ## 7. Deltas from slice 1 (checklist)
 

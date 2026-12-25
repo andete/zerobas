@@ -269,7 +269,7 @@ cadence):
 
 1. **S1 — sub-ROM arc spec** (naming, slot choice, entry-table ABI,
    presence/absence semantics, real-hardware stance) → sign-off.
-   **→ DONE + SIGNED OFF 2026-07-11:** [`spec-basic-subrom.md`](../spec-basic-subrom.md).
+   **→ DONE + SIGNED OFF 2026-07-11:** [`spec-basic-overflow-rom.md`](../spec-basic-overflow-rom.md).
    Component `zerobas-sub`; **32 KB, both pages** of slot 3-0 (page-1 island
    reserved up front); dual entry tables `$0010`/`$4010`; `CD`/EXBRSA discovery
    via `init_ext_roms`; absence → "Illegal function call". S2 (skeleton +
@@ -357,7 +357,7 @@ slot 3 laid out as: **3-0 = sub-ROM, 3-1 = disk ROM (unchanged), 3-3 = RAM
 > 3-0-vs-3-3 was only faithfulness-vs-risk, and keeping RAM put eliminates the
 > §8c RAM-move cost (R1) at the price of the sub-ROM-in-3-0 convention below.
 > §8a's survey stands as the precedent record; the *choice* it fed is
-> superseded. See `spec-basic-subrom.md` top-of-file AMENDMENT.
+> superseded. See `spec-basic-overflow-rom.md` top-of-file AMENDMENT.
 
 | Machine | Sub-ROM | Disk | RAM |
 |---|---|---|---|

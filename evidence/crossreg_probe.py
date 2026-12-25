@@ -67,9 +67,9 @@ def main() -> int:
     main_graph = build_callgraph(sorted(glob.glob("basic/*.asm")))
 
     # WHO CAN REACH MAIN CODE, and from which side.
-    # (a) page-1 tenants enter main through sub/basic-resident-abi.inc's symbols
+    # (a) page-1 tenants enter main through overflow/basic-resident-abi.inc's symbols
     #     and may then only stay BELOW $4000.
-    p1_seeds = [s for s in seeds_from_inc("sub/basic-resident-abi.inc")]
+    p1_seeds = [s for s in seeds_from_inc("overflow/basic-resident-abi.inc")]
     reach_from_p1 = closure(main_graph, p1_seeds)
 
     # (b) Can a page-0 tenant reach main PAGE 1 at all? 🔴 THE FIRST DRAFT OF

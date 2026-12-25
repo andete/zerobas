@@ -21,8 +21,8 @@ asks how many more guards are in that state.
 | `basic/str-engine.asm` | 8 |
 | `basic/float-arith.asm` | 6 |
 | `basic/expr.asm` | 3 |
-| `sub/fp_pow.asm` | 2 |
-| `sub/fp_exp.asm` | 1 |
+| `overflow/fp_pow.asm` | 2 |
+| `overflow/fp_exp.asm` | 1 |
 | `basic/arrays.asm` | 1 |
 
 **Exactly ONE of the 21 raises on the spot** — `str_heap_oom_error`

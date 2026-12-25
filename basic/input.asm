@@ -305,7 +305,7 @@ lgb_eof:
                 ret
 
 ; --- inp_num: the STRSCR field -> a NUMBER, strictly ---
-; Runs VAL's parse (sub-ROM op 10, over tk_float) on STRSCR's field; SH_SRC says
+; Runs VAL's parse (overflow ROM op 10, over tk_float) on STRSCR's field; SH_SRC says
 ; where the number ended. Only blanks may follow it (measured on the VG-8020): `1-2`
 ; and `&H1G` are ?Redo, while an empty field, `+`, `-` and `.` are 0 and `1 2` is 12.
 ; out: CF clear = a number: SH_LEN = 0 and DE = the int16, or SH_LEN = FACTYP

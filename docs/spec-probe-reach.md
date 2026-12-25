@@ -184,7 +184,7 @@ disk, not to edit the constant into agreement.
 **`disk_probe_bload_fcb` — its SUBJECT MOVED.** It reports *"landmark 0x5355 not
 hit? refresh do_disk_bload addr"*, which reads like a stale number. It is not:
 `do_disk_bload` is **absent from `build/basic-reloc.sym`** and lives only in
-`build/sub.sym` at `$73FB` — the routine was **evicted to the sub-ROM**. The
+`build/overflow.sym` at `$73FB` — the routine was **evicted to the sub-ROM**. The
 probe breaks at a main-ROM address on a diskless machine, which cannot work at
 all any more. Re-siting the breakpoint into a sub-ROM tenant is a design job, not
 a refresh.

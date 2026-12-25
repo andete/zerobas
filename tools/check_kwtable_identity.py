@@ -6,7 +6,7 @@
 
 The keyword crunch table has exactly two code readers: `match_kw` (the tokeniser)
 and `detok_kw`/`detok_kw2` (the LIST/ASCII-SAVE detokeniser). Both are sub-side, so
-the resident copy is dropped and the sub-ROM copy is the sole source of truth.
+the resident copy is dropped and the overflow ROM copy is the sole source of truth.
 
     python3 tools/check_kwtable_identity.py RELOC.rom RELOC.sym SUB.rom SUB.sym
 
@@ -22,16 +22,16 @@ Four gates. The SUB image is based at $0000; the table is walked by its own
                    in-run positive control for the byte search 1a' depends on: if
                    the search stops finding things, this goes red in the same run.
 
-This is the only gate in `make basic-reloc` that reads sub.rom's content, so it
+This is the only gate in `make basic-reloc` that reads overflow.rom's content, so it
 must judge it, not just print it (docs/spec-rom-gate-judge.md). Measured, seven
 corrupted images through the whole chain; five passed at rc 0 when the gate only
 reported a size:
 
-    all-$00 sub.rom           reported "1 B"     -> OK, rc 0
+    all-$00 overflow.rom           reported "1 B"     -> OK, rc 0
     table terminated early    reported "9 B"     -> OK, rc 0
     one byte flipped in it    reported "6140 B"  -> OK, rc 0
     truncated to 50% / 99%    reported "1041 B"  -> OK, rc 0
-    all-$FF sub.rom           IndexError traceback, not a judgement
+    all-$FF overflow.rom           IndexError traceback, not a judgement
 
 The match is exact, not a floor: a lower bound would catch the 1 B and 9 B rows
 and pass the 6140 B one, since a single flipped byte moves the size up.
@@ -55,7 +55,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from basic_org import BASIC_ORG  # noqa: E402  (D-CBIOS032: one definition)
 
 RELOC_BASE = BASIC_ORG
-SUB_BASE = 0x0000
+OVF_BASE = 0x0000
 
 # Measured from `rm -rf build && make basic-reloc`. Bump both when
 # basic/kwtable.inc changes; the FAIL text below prints the replacements.
@@ -81,9 +81,9 @@ def kwtable_bytes(rom, base, sym):
 
     Bounded: an image that does not hold a valid table walks off the end, and that
     must give a message, not an IndexError traceback (measured on an all-$FF
-    sub.rom, which is what an unassembled or unmapped image looks like)."""
+    overflow.rom, which is what an unassembled or unmapped image looks like)."""
     if "kwtable" not in sym:
-        raise SystemExit("FAIL: no `kwtable` symbol in the sub-ROM — the sole copy is missing")
+        raise SystemExit("FAIL: no `kwtable` symbol in the overflow ROM — the sole copy is missing")
     start = sym["kwtable"] - base
     if not 0 <= start < len(rom):
         raise SystemExit(f"FAIL: `kwtable` resolves to offset {start:#x}, outside "
@@ -118,7 +118,7 @@ def main() -> int:
     reloc = open(sys.argv[1], "rb").read()
     reloc_sym = load_syms(sys.argv[2])
     sub = open(sys.argv[3], "rb").read()
-    sub_sym = load_syms(sys.argv[4])
+    ovf_sym = load_syms(sys.argv[4])
 
     # Gate 1a: the resident copy must be gone.
     if "kwtable" in reloc_sym:
@@ -126,17 +126,17 @@ def main() -> int:
               "should have dropped it (both readers are sub-side now)", file=sys.stderr)
         return 1
 
-    # Gate 1b: the sub-ROM holds the sole, structurally valid copy, and it is the
+    # Gate 1b: the overflow ROM holds the sole, structurally valid copy, and it is the
     # pinned table.
-    b = kwtable_bytes(sub, SUB_BASE, sub_sym)
+    b = kwtable_bytes(sub, OVF_BASE, ovf_sym)
     got_sha = hashlib.sha256(b).hexdigest()
     if len(b) != KWTABLE_SIZE or got_sha != KWTABLE_SHA:
-        print(f"FAIL: the sub-ROM `kwtable` is not the pinned table.\n"
+        print(f"FAIL: the overflow ROM `kwtable` is not the pinned table.\n"
               f"       pinned : {KWTABLE_SIZE} B  sha256 {KWTABLE_SHA}\n"
               f"       walked : {len(b)} B  sha256 {got_sha}\n"
               f"       If you edited basic/kwtable.inc, this is expected — re-read the\n"
               f"       diff, then update KWTABLE_SIZE/KWTABLE_SHA in this file to the\n"
-              f"       walked values above. If you did NOT, build/sub.rom does not hold\n"
+              f"       walked values above. If you did NOT, build/overflow.rom does not hold\n"
               f"       what the assembler produced: check tools/pad_rom.py's report and\n"
               f"       rebuild from clean.", file=sys.stderr)
         return 1
@@ -150,7 +150,7 @@ def main() -> int:
                "either a real duplicate is back, or the walked table is degenerate "
                "and gate 1b above should have caught it first")
         print(f"FAIL: the {len(b)}-byte `kwtable` occurs {n_sub} times in the "
-              f"{len(sub)}-byte sub-ROM, expected exactly 1 — {why}", file=sys.stderr)
+              f"{len(sub)}-byte overflow ROM, expected exactly 1 — {why}", file=sys.stderr)
         return 1
 
     # Gate 1a': the resident copy is gone in bytes, not merely in symbols.
@@ -162,7 +162,7 @@ def main() -> int:
         return 1
 
     print(f"OK: kwtable single-copy — resident dropped (wave 3) in symbols AND in bytes "
-          f"(0 occurrences in the {len(reloc)} B main image), sub-ROM copy is the sole "
+          f"(0 occurrences in the {len(reloc)} B main image), overflow ROM copy is the sole "
           f"source, 1 occurrence, {len(b)} B matching the pinned sha256")
     return 0
 

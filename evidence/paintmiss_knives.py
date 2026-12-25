@@ -8,7 +8,7 @@ at all), it is preceded by `rm -rf build`, it RESTORES BY WRITING THE BYTES
 
 ⚠️ THE SIGNATURE HERE IS THE OPPOSITE OF D-CIRCMISS'S. This is a `basic/*.asm`
 edit: `basic-reloc.rom` AND the merged `zerobas-main-eu.rom` must move, and
-`sub.rom` must NOT.
+`overflow.rom` must NOT.
 
 THE POINT OF THE SLICE IS K-PM1 / K-PM2 / K-PM5, not K-PM3 / K-PM4 / K-PM6.
 `ep_default_b` is a SHARED TAIL and two of its six jumps are the LEGITIMATE
@@ -99,7 +99,7 @@ KNIVES = [
                                    'p.cc', 'p.kcc')}),
 ]
 
-IMAGES = ["build/basic-reloc.rom", "build/sub.rom", "build/zerobas-main-eu.rom"]
+IMAGES = ["build/basic-reloc.rom", "build/overflow.rom", "build/zerobas-main-eu.rom"]
 
 
 def sh(cmd, log):
@@ -133,7 +133,7 @@ def main():
     # 🔴 RESTORE ON EVERY EXIT PATH, NOT JUST THE HAPPY ONE (D-MIDOP §5.2,
     # 2026-08-26). The restore below sits at the END of the loop body, AFTER the
     # asserts -- so an assertion that fires mid-run leaves the SOURCE CUT. That
-    # happened: midop_knives.py exited on a sub.rom assertion and the next
+    # happened: midop_knives.py exited on a overflow.rom assertion and the next
     # invocation reported "anchor appears 0 times", which reads as a bad anchor
     # and is really a dirty tree. A knife runner that can exit between the write
     # and the restore can silently corrupt whatever is measured next, and the
@@ -160,10 +160,10 @@ def main():
         open(SRC, "w").write(original.replace(k["old"], k["new"]))
         assert build(name) == 0, f"{name}: build failed -- see the log"
         h = hashes()
-        # a basic/*.asm cut moves basic-reloc.rom AND the merged image, NOT sub.rom
+        # a basic/*.asm cut moves basic-reloc.rom AND the merged image, NOT overflow.rom
         assert h[0] != base_h[0], f"{name}: basic-reloc.rom did NOT move -- the cut did not land"
         assert h[2] != base_h[2], f"{name}: merged image did NOT move"
-        assert h[1] == base_h[1], f"{name}: sub.rom moved -- wrong image"
+        assert h[1] == base_h[1], f"{name}: overflow.rom moved -- wrong image"
         print(f"\n{name}  roms={' / '.join(h)}", flush=True)
         print(f"  cut: {k['what']}", flush=True)
         rc, faces = zb_faces(name)

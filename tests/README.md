@@ -126,7 +126,7 @@ Makefile to edit. Each file assembles its own ROM to `/tmp` and exits 0 on pass.
 1. Build to a scratch path and load it: `Machine("/tmp/x.rom", "/tmp/x.sym", rom_base=...)`.
    (Tests assemble to `/tmp` so they never touch committed ROMs.) `rom_base` has no
    default: it is where the image's first byte goes -- $4000 for the disk ROM, $0000
-   for the sub ROM, the BASIC image base for BASIC (an image carrying islands is
+   for the overflow ROM, the BASIC image base for BASIC (an image carrying islands is
    placed so it ends at $7FFF), and a page-0 patch such as `tape/tape.asm@b9fe47e1a` its lowest
    `org`, e.g. `rom_base=0x00E1`. The pasmo symbols are absolute, so they line up.
 2. `m.trap("some_bios_or_dependency", callback)` for anything that does I/O.

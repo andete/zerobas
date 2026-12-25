@@ -50,7 +50,7 @@ def run(name, lines, lo, hi):
 
 def main():
     tab = {"main": syms(os.path.join(_R, "build", "basic-reloc.sym")),
-           "sub": syms(os.path.join(_R, "build", "sub.sym"))}
+           "sub": syms(os.path.join(_R, "build", "overflow.sym"))}
     lo = next(a for a, n in tab["main"] if n == "STRSCR")
     hi = lo + 0xFF
     print(f"STRSCR ${lo:04X}..${hi:04X}")

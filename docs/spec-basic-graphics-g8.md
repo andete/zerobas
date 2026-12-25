@@ -1,7 +1,7 @@
 # zerobas BASIC — graphics slice G8: `VDP(n)` and `BASE(n)`
 
 > Since 2026-12-25 `sub/graphics.asm` is gone, with its self-test: the drawing statements and the sprites use the BIOS's published calls
-> ([basic/graphics.asm](../basic/graphics.asm), [sub/grstmt.asm](../sub/grstmt.asm), [sub/paint.asm](../sub/paint.asm)). The measurements still stand.
+> ([basic/graphics.asm](../basic/graphics.asm), [overflow/grstmt.asm](../overflow/grstmt.asm), [overflow/paint.asm](../overflow/paint.asm)). The measurements still stand.
 
 Status: **LANDED 2026-07-22.** Signed off the same day (D8-1 reproduce the quirk;
 D8-2..D8-5 as recommended); §6 and §7 are as-built. Arc spec:
@@ -206,7 +206,7 @@ page-0 graphics tenant, the resident half stays thin.**
   table itself is needed.
 * **Resident** ([`basic/graphics.asm`](../basic/graphics.asm)): parse `(n)`,
   optionally `= v`, truncate-coerce both, marshal through the existing
-  `GFX_*` block, one `subrom_call`. Plus the `exec` dispatch arm for a statement
+  `GFX_*` block, one `ovf_call`. Plus the `exec` dispatch arm for a statement
   beginning with `$C8`/`$C9`, and the `ev_f_vdp` / rewritten `ev_f_base` arms in
   `ev_f`'s function-token chain.
 
@@ -224,13 +224,13 @@ paid for the rest.
 The deficit was NOT funded by evicting an unrelated feature. The carve scout's
 shortlist did not survive a human read -- its top single-entry candidate,
 `psv_fetch` (130 B), is the PLAY servicer that runs from the frame ISR, and a
-`subrom_call` per VBLANK is exactly the wrong thing to add there. So the bytes
+`ovf_call` per VBLANK is exactly the wrong thing to add there. So the bytes
 came from inside the graphics arc instead, by moving two pieces of PURE
 MARSHALLING out of page 1 and into the tenant that was already doing the work:
 
 | moved | freed |
 |---|---|
-| `circ_draw`'s tail -- the deferred start/end spokes and the work-area writes. Each spoke was a resident `subrom_call` back into the SAME island; inside the tenant it is a plain `call gfx_line_op`. | ~120 B |
+| `circ_draw`'s tail -- the deferred start/end spokes and the work-area writes. Each spoke was a resident `ovf_call` back into the SAME island; inside the tenant it is a plain `call gfx_line_op`. | ~120 B |
 | `elg_draw`'s work-area writes (`GXPOS`/`GYPOS`/`GRPACX`/`GRPACY` = p2) -- the tenant already holds those coordinates in `GFX_X2`/`GFX_Y2`. | 24 B |
 
 Final: `__MEAS_PAGE1_END = $7FEE`, i.e. **18 B of page-1 tail still free**, with

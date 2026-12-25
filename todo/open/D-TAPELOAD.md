@@ -226,7 +226,7 @@
       ary_engine_call (D-BASICINT's), and the machine resets at t=68.46. ⚠️ It
       also needs zerobas's stack at that `ret` where the reference's is -- not yet
       compared. (Corrections on the way: "page 1 mapped to RAM" was zerobas's
-      own sub-ROM BLOAD tenant in slot 3-2 -- A8=$FC with slot 3 expanded -- and
+      own overflow ROM BLOAD tenant in slot 3-2 -- A8=$FC with slot 3 expanded -- and
       the EXPTBL hypothesis was refuted: nothing reads EXPTBL / SLTTBL from t=8 to
       30 s. Two harness logs that held game bytes -- stack words after the load,
       and AF in the load loop -- were deleted unread past the first lines; the
@@ -308,7 +308,7 @@
       📏 **THAT NEXT DIVERGENCE IS D-WSZERO, NOT TAPE (2026-10-15).** A per-caller
       count of TAPION / TAPIN calls between the second and third file (the stack
       word at entry and SP -- never A) shows the second file's data block read in
-      full on both machines (6 + 337 bytes, the sub-ROM BLOAD loop), and then, on
+      full on both machines (6 + 337 bytes, the overflow ROM BLOAD loop), and then, on
       zerobas only, a TAPION + TAPIN called from RAM at $E9DD with SP = $E9DC --
       while zerobas's own stack sat at SP $EA02-$EA04 during that BLOAD. The
       game's file loads over zerobas's STACK (the reference's is near $F0xx and
@@ -318,7 +318,7 @@
       -> Punch & Judy joins D-WSZERO's RESET class (its window, its ceiling);
       no tape fix applies. B2 (Harry Fox) is NOT this: its stacks are normal
       (SP ~$8CA5 after its CLEAR on both) and no RAM code calls the tape; zerobas
-      just runs four more header + program loads (sub-ROM loaders) than the
+      just runs four more header + program loads (overflow ROM loaders) than the
       VG-8020 -- its BASIC takes another path; locate it with a line trace.
       📏 **B2 NARROWED (2026-10-15): HARRY FOX ASKS FOR A DIFFERENT FILE NAME.**
       A CURLIN sample every 0.25 s (a line NUMBER, never the program): the

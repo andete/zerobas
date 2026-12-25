@@ -5,7 +5,7 @@ interpreter, the cassette layer, and the disk interface — derived only from pu
 interfaces and this project's own black-box observation of real machines, never from
 disassembly of the original ROMs. The components mirror the hardware they replace:
 [`basic/`](basic/) (the interpreter, built into a C-BIOS main-ROM image) with its
-sub-ROM [`sub/`](sub/), [`tape/`](https://github.com/andete/zerobas/blob/b9fe47e1a6c2/tape) (the cassette BIOS layer), and
+overflow ROM [`overflow/`](overflow/), [`tape/`](https://github.com/andete/zerobas/blob/b9fe47e1a6c2/tape) (the cassette BIOS layer), and
 [`disk/`](disk/) (a disk-interface ROM with its own Disk BASIC and file layer).
 
 It has **two co-equal goals**: producing the clean-room *implementations*, and —
@@ -207,7 +207,7 @@ Prerequisites:
 | **Windows** | `python3` from python.org, plus `pasmo` + `make` (via [MSYS2](https://www.msys2.org/), Git Bash, or WSL — the build needs a Unix-style `make`) |
 
 ```sh
-make            # build/disk.rom, build/sub.rom
+make            # build/disk.rom, build/overflow.rom
 make release    # + the main ROM, build/zerobas-main-eu.rom, and the disk extension
 make unit-test  # emulator-free Z80 unit tests (no openMSX, no reference ROMs)
 make install-openmsx  # build the openMSX package and copy it into openMSX (see below)
@@ -224,8 +224,8 @@ On a real machine BASIC sits in **slot 0 page 1 (`$4000-$7FFF`), right next to t
 BIOS in page 0**, as one ROM. C-BIOS has no BASIC, so it leaves that space free —
 which is exactly the space zerobas is built for, and then some: zerobas also
 reclaims the end of C-BIOS's page 0 (from `BASIC_ORG` in basic/main.asm), so the
-image spans from there to `$7FFF`. Code that does not fit there lives in a **sub-ROM** in slot 3-2
-([`sub/`](sub/)), and Disk BASIC in its own **disk ROM** in slot 3-1
+image spans from there to `$7FFF`. Code that does not fit there lives in an **overflow ROM** in slot 3-2
+([`overflow/`](overflow/)), and Disk BASIC in its own **disk ROM** in slot 3-1
 ([`disk/`](disk/)) — the same places a real MSX keeps them.
 
 The main ROM, `build/zerobas-main-eu.rom`, is zerobas's C-BIOS with BASIC merged in above
@@ -245,7 +245,7 @@ nothing points back into this checkout. See [QUICKSTART.md](QUICKSTART.md).
 
 `make machines` installs the older configs, openMSX's own C-BIOS machines with the
 main ROM and its logo ROM replaced by the built ones — a `zerobas_MSX1_EU` (no disk) and a
-`zerobas_MSX1_EU_DISK` (+ zerobas-disk in slot 3-1), each with zerobas-sub in
+`zerobas_MSX1_EU_DISK` (+ zerobas-disk in slot 3-1), each with zerobas-overflow in
 slot 3-2:
 
 ```sh
@@ -349,8 +349,8 @@ zerobas/
 │   ├── expr.asm, float*.asm, str-engine.asm, vars.asm, arrays.asm, ...
 │   ├── docs/               # behavioural specs
 │   └── PROVENANCE.md
-├── sub/                    # the sub-ROM (slot 3-2): heap, graphics, PLAY, ... tenants
-├── loader/                 # the small BASIC's own routines; `make loader` takes the rest from basic/ and sub/
+├── overflow/               # the overflow ROM (slot 3-2): heap, graphics, PLAY, ... tenants
+├── loader/                 # the small BASIC's own routines; `make loader` takes the rest from basic/ and overflow/
 ├── disk/                   # the disk-interface ROM (slot 3-1): Disk BASIC, FAT12, BDOS
 ├── cbios/                  # zerobas's copy of the C-BIOS source (BSD-2), edited in place
 ├── probes/                 # the black-box oracle harness (openMSX) and its probes

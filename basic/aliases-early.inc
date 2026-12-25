@@ -23,7 +23,7 @@ inpc_synpop     equ     ex_let_err
                                 ; (from basic/input.asm)
 vlf_unset_int   equ     ret_de0
                                 ; (from basic/vars.asm)
-; (rn_in, `equ in_msg`, is not here: RENUM's report loop in sub/pgmedit.asm
+; (rn_in, `equ in_msg`, is not here: RENUM's report loop in overflow/pgmedit.asm
 ; imports in_msg itself, as p0_rn_in.)
 ; (eoi_err5, ON INTERVAL=0's ERR 5, is not here either: basic/trapstmt.asm
 ; jumps to gb_illegal itself.)

@@ -103,7 +103,7 @@ sweep would be a regression.
 
 `fat_io_append` itself has ONE caller, `oo_append` ([`basic/files.asm@4c2831f:304`](../basic/files.asm)).
 The body edit is in `fat.asm`'s own text, not in `fatiocreate-body.inc` (which has
-two homes, `basic/fat.asm` + `sub/save.asm`), so this lands in the resident main
+two homes, `basic/fat.asm` + `overflow/save.asm`), so this lands in the resident main
 ROM only.
 
 ## 4. The change

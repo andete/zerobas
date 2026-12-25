@@ -19,7 +19,7 @@ what the label's own source text DOES:
             `raise_error`, `FN_RESUME`, `chan_gate` (which BECOMES the
             call-through and therefore stays by construction).
   MOVE      disk work with no interpreter contact -- a candidate to relocate.
-  TENANT    it only marshals into `dirverb_op` / `subrom_call`: the real work is
+  TENANT    it only marshals into `dirverb_op` / `ovf_call`: the real work is
             ALREADY in the sub ROM, so moving the marshalling buys the bytes of
             the marshalling and nothing else.
 
@@ -65,7 +65,7 @@ for raw in SRC.splitlines():
 STAY = ("fname_expr", "fname_fcb", "skip_spaces", "upcase", "eval", "stmt_error",
         "FN_RESUME", "chan_gate", "inc_skip",
         "skip_comma", "eval_byte_arg", "read_into_strscr", "pdfcb_resume")
-TENANT = ("dirverb_op", "subrom_call", "DISKOP_OP", "DISKOP_SEL")
+TENANT = ("dirverb_op", "ovf_call", "DISKOP_OP", "DISKOP_SEL")
 
 VERBS = ["ex_copy", "ex_files", "ex_kill", "ex_name"]
 # \U0001f534 THE CUT POINTS ARE **ALL** OF `verbpartition.py`'s REGION HEADS, not just

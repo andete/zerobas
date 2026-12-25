@@ -51,7 +51,7 @@ sys.path.insert(0, os.path.join(ROOT, "probes", "lib"))
 import probe_tmp                                                  # noqa: E402,F401
 
 SRC = os.path.join(ROOT, "basic", "graphics.asm")
-ROMS = ("build/zerobas-main-eu.rom", "build/sub.rom")
+ROMS = ("build/zerobas-main-eu.rom", "build/overflow.rom")
 PROBE = "probes/basic/basic_probe_graphics.py"
 FIND = ("                jp      nc,exec_stmt        "
         "; off-screen -> no plot (work area already moved)\n")

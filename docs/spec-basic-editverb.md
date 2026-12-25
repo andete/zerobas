@@ -70,7 +70,7 @@ still holds.
   `SWEEP_EXTS`. **+1: 701 → 702.**
 * Everything else is an edit to a swept file.
 * Nothing lands in `scratchpad/` (not swept) and nothing in `tools/` or `sub/`
-  **prose** that the dead-code sweep roots on — but `sub/lineedit.asm` gains
+  **prose** that the dead-code sweep roots on — but `overflow/lineedit.asm` gains
   ~170 lines of comment, and `check_dead_code.py` reads comments for its
   `external_names`. Predicted seeds unchanged at main **285** / sub **102**;
   movement there is a finding about this slice's own prose, not about the tree.
@@ -183,7 +183,7 @@ place: no gap, no memmove, **no relink and no `vars_reset`** — which is also
 what R-RN17 measured (variables and the `CONT` point both survive, where
 `DELETE` clears them). That is what makes the whole verb affordable.
 
-`LE_OP_RENUM = 5` in `sub/lineedit.asm`:
+`LE_OP_RENUM = 5` in `overflow/lineedit.asm`:
 
 * **parse** → `RN_NEW` / `RN_OLD` / `RN_INC`, reusing `ldr_num` (so `.` works
   for free — R-RN21);
@@ -223,7 +223,7 @@ line is read from column 1, so the number is part of it and can be edited, and `
 
 * **Every numbered line sets `AUTLIN` to its number plus `AUTINC`**, with or without `AUTO`. Past 65529 `AUTFLG` becomes 0,
   and a sum past 65535 is not stored.
-* **`AUTO`'s own `*`, right behind the number, is dropped**, and after it one blank as always (`pln_scan`, sub/lineno.asm).
+* **`AUTO`'s own `*`, right behind the number, is dropped**, and after it one blank as always (`pln_scan`, overflow/lineno.asm).
 * **A line without text is not stored** while `AUTFLG` is set; without `AUTO` it deletes the line.
 * **A line that is refused** (`Overflow`, a number past 65529) prints its error and `Ok`, and the same number comes again.
 * **A command ends `AUTO`**, and so does CTRL+STOP.
@@ -285,7 +285,7 @@ The runner reads the **probe's** exit code, not `make`'s.
 |---|---|---|
 | 4.1 | low 23 B unchanged; page 1 356 → 60..130 B | **23 B**; **356 → 94 B** ✅ (262 B for three verbs) |
 | 4.2 | sub p0 3869 unchanged; sub p1 → ~1800 | **3869**; **2324 → 1824** ✅ |
-| — | 🔴 **CORRECTED 2026-08-07 (D-SUBWALL).** The `3869` is right. **`1824` is wrong: this commit measures `2324 → 1821`, a carve of −503, not −500.** `1824` occurs at 0 of the 424 buildable commits in the sub ROM's history — it is not a reading of any tree that has ever existed. Left in place rather than edited, because it is the evidence. [`spec-subwall-readout.md`](spec-subwall-readout.md) §3.2/§3.4 | |
+| — | 🔴 **CORRECTED 2026-08-07 (D-SUBWALL).** The `3869` is right. **`1824` is wrong: this commit measures `2324 → 1821`, a carve of −503, not −500.** `1824` occurs at 0 of the 424 buildable commits in the sub ROM's history — it is not a reading of any tree that has ever existed. Left in place rather than edited, because it is the evidence. [`spec-ovfwall-readout.md`](spec-ovfwall-readout.md) §3.2/§3.4 | |
 | 4.3 | **702** files swept | **702** ✅ |
 | 4.4 | `deadcode` main **285** seeds → 0 | **286** → 0 🔴 **the prediction is off by one** — §6.7.1 |
 | 4.5 | `injector-check` **326** files, 4 exempt, 3 RECORDs, 0 offenders | **326 / 4 / 3 / 0** ✅ |
@@ -378,7 +378,7 @@ time, every log captured whole (never tailed):
 
 `basic-reloc` low **23 B** / page 1 **94 B** / sub p0 **3869** / sub p1 **1824** ·
 🔴 *the sub p1 figure is wrong — measured **1821** on rebuild; see §4.2's correction
-row and [`spec-subwall-readout.md`](spec-subwall-readout.md) §3.4* ·
+row and [`spec-ovfwall-readout.md`](spec-ovfwall-readout.md) §3.4* ·
 `machines` OK ·
 **`unit-test` ALL 58 test files PASSED**, `test_stmt_dispatch.py` **78 table
 entries, 78 dispatch OK** ·
@@ -401,8 +401,8 @@ sides with **0 allowlisted as `KNOWN_DIVERGE`**, i.e. the allowlist is **EMPTY**
 re-ran 23 suspect rows boot-per-case ·
 `lnblank-say-acceptance` **204/204** gating rows, 4 allowlisted — the 4 that
 predate this slice, `kwgd-renum` having been **deleted** rather than updated ·
-`subrom-acceptance` **PASS** (page-0 `$C0`, page-1 `$C1`) ·
-`subrom-inttest` **PASS** (JIFFY delta 28, serviced via the sub-ROM `$0038`
+`ovf-acceptance` **PASS** (page-0 `$C0`, page-1 `$C1`) ·
+`ovf-inttest` **PASS** (JIFFY delta 28, serviced via the sub-ROM `$0038`
 trampoline) ·
 `graphics-floor-acceptance` **PASS** (JIFFY delta 40, **0** VDP latch read-back
 mismatches) ·
@@ -426,7 +426,7 @@ slices. **Sighting 3 has still not occurred.**
 about the tree"* — and then §4.4 predicted no movement anyway. The prose moved it.
 
 The gained seed is **exactly one label, `list_num`**, and it is a seed because
-`sub/lineedit.asm`'s new report-loop comment *names* it (§3.2: rendering
+`overflow/lineedit.asm`'s new report-loop comment *names* it (§3.2: rendering
 `Undefined line <n> in <m>` needs main page-1 `print_string`/`list_num`, which a
 page-1 tenant cannot reach). `external_names(['sub','tools'])` is deliberately
 coarse — every identifier under those roots, comments included — so naming a main
@@ -447,7 +447,7 @@ Measured against the `0b31baa` baseline:
 | image | baseline | after | |
 |---|---|---|---|
 | `build/disk.rom` | `2c630d3d…e33c27` | `2c630d3d…e33c27` | **IDENTICAL** |
-| `build/sub.rom` | `b2935188…97e5e` | `7e23076dd47fe1cfc01ef6967292d7c67ab71dae303bc4506c0720f5c2feffa4` | changed |
+| `build/overflow.rom` | `b2935188…97e5e` | `7e23076dd47fe1cfc01ef6967292d7c67ab71dae303bc4506c0720f5c2feffa4` | changed |
 | `build/basic-reloc.rom` | `3f1cd586…594af` | `75a0dffb2de0b80ef77f61d9115aaab4e9c372a89b9a1e80a0d6e7d566f6defc` | changed |
 | `build/zerobas-main-eu.rom` | `d061cd58…d9e28e` | `4cee1f0d4c81d3f916feafb371fe3b10ad91a728c2d696ab38e1cda85e3efaaf` | changed |
 

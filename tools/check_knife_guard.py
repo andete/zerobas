@@ -37,7 +37,7 @@ import probe_tmp                       # noqa: E402,F401 -- sets tempfile.tempdi
 # a `make machines` call (in a shell line or an argv list), or the target's name in older records
 BUILDS = re.compile(r"repack-machine|\bmake\b[^\n]{0,40}\bmachines\b|[\"']machines[\"']")
 SHARED = re.compile(r"^\s*import\s+knife_guard\b", re.M)
-# 🔴 WHAT A KNIFE CUTS IS THE SIGNATURE -- a path under basic/ or sub/.
+# 🔴 WHAT A KNIFE CUTS IS THE SIGNATURE -- a path under basic/ or overflow/.
 # The first rule policed anything that rebuilt, and reddened a race REPRODUCER
 # that cuts nothing. The SECOND rule keyed on the write-back shape and silently
 # excused FOURTEEN real runners, because they restore in four different ways

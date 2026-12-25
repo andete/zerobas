@@ -9,7 +9,7 @@
       CURSAV) approved for BASIC on every generation.
       ✅ DONE 2026-12-24: 11 cells gone from $F7AB and $FAF5-$FB02. The line editor starts at the published FSTPOS and the cursor saves its
       character in the published CURSAV, as measured on the references (evidence/linecells_probe.out); the write cursor is on the stack; our
-      sub-ROM's slot is the build constant SUB_SLOT; the text ceiling is worked out from H.PHYD.
+      overflow ROM's slot is the build constant OVF_SLOT; the text ceiling is worked out from H.PHYD.
       ✅ LISTED 2026-12-24: evidence/owncells.md, every cell read in the source: 12 cells (18 bytes) in addresses MSX1 leaves undefined, 62 (207
       bytes) in published cells of something else where the value stays visible, 223 in scratch areas used in our own way, 136 as published.
       Two were bugs, repaired: DRAW set the disk error code, and OPEN"CRT:" wrote in the key buffer (idioms-acceptance w44, w45).
@@ -27,7 +27,7 @@
       references' tokens, SAVSTK is the newest, a trap's GOSUB frame names its entry (evidence/frames_probe.out, frames-acceptance: 35 points
       of seven programs equal to three references). A finished loop's frame goes at once, also in the middle of a line, and CLEAR empties the
       stack at once; before, both waited for the next line.
-      ✅ DONE 2026-12-24: SUBSLOT_OK. The start-up looks once for our sub-ROM and stops with "zerobas-sub ROM missing" without it; a call
+      ✅ DONE 2026-12-24: SUBSLOT_OK. The start-up looks once for our overflow ROM and stops with "Overflow ROM missing" without it; a call
       into it no longer tests anything (main ROM +103 bytes).
       ✅ DONE 2026-12-24: the left operand's cells (LHS_FACTYP, LHS_FAC, FP_LHSVAL, FP_OPMODE, PLF_RA, 14 bytes). The left operand waits on
       the machine stack under its type and goes from there to DAC, the right one to ARG, as on three references, which agree in 19 expressions

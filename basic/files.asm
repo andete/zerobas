@@ -3,7 +3,7 @@
 
 ; files.asm -- the main-ROM side of the Disk BASIC file-channel verbs, plus a number of
 ; other main page 1 routines.
-; The disk work itself is done by disk.rom and the sub-ROM tenants; what is here is
+; The disk work itself is done by disk.rom and the overflow ROM tenants; what is here is
 ; the head of each verb and the plumbing around it:
 ;   * the crossings into the disk ROM: chan_gate / chan_gate_bare (the presence gate
 ;     the channel verbs share), hook_call;
@@ -877,7 +877,7 @@ ris_lf:
 
 ; --- le_call / le_call_op: the lineedit tenant's call sequence ----
 ; The tenant, then its LE_STATUS. Used by LIST (list.asm) and the
-; line STORE here; DELETE / RENUM / AUTO call it from sub/pgmedit.asm as p0_le_call_op.
+; line STORE here; DELETE / RENUM / AUTO call it from overflow/pgmedit.asm as p0_le_call_op.
 ; Four of the callers set the op immediately before, so `le_call_op` is a second ENTRY
 ; that takes it in A.
 ;   in:  A = the LE_OP_* code (passed on to the tenant in C).
@@ -887,10 +887,10 @@ ris_lf:
 ; returns WITHOUT reading LE_STATUS, so this would change the A and flags its callers
 ; see (cload.asm has two plain `call relink` sites).
 le_call_op:
-                ld      c,a                 ; the op rides in C (sc_inl1, subrom_call
+                ld      c,a                 ; the op rides in C (sc_inl1, ovf_call
                                             ; and CALSLT pass BC)
                 call    sc_inl1             ; tenant call
-                db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_LINEEDIT)
+                db      low (OVF_ENTRY_BASE_P1 + 3*OVF_IDX_LINEEDIT)
                 ld      a,(LE_STATUS)
                 or      a
                 ret
@@ -1034,7 +1034,7 @@ basicint_6f1d:
 ;        CF=0 -> not one of the three; A = the original token, so a caller can
 ;                still test it (ex_stop's bare-`STOP` path needs exactly that).
 ;   Clobbers A, B, F. Preserves HL and DE: HL is the token cursor at every site,
-;   and the shared middle of STRIG(n) / KEY(n) (tt_entry_paren, sub/trapstmt.asm,
+;   and the shared middle of STRIG(n) / KEY(n) (tt_entry_paren, basic/trapstmt.asm,
 ;   through p0cb) holds the ZTRAP entry pointer in DE across this call.
 ;
 ; It returns "which one", NOT "is this allowed": acceptance stays with the

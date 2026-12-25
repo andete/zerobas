@@ -1,7 +1,7 @@
 # Spec — graphics Slice G7: sprites (`SPRITE$`, `PUT SPRITE`, `SCREEN`'s size arg)
 
 > Since 2026-12-25 `sub/graphics.asm` is gone, with its self-test: the drawing statements and the sprites use the BIOS's published calls
-> ([basic/graphics.asm](../basic/graphics.asm), [sub/grstmt.asm](../sub/grstmt.asm), [sub/paint.asm](../sub/paint.asm)). The measurements still stand.
+> ([basic/graphics.asm](../basic/graphics.asm), [overflow/grstmt.asm](../overflow/grstmt.asm), [overflow/paint.asm](../overflow/paint.asm)). The measurements still stand.
 
 **Status: LANDED (2026-07-22)** — commits `444b24b` (both halves, resident gated
 off), `f6a578a` + `8cc45d2` (the eviction, then switch-on). Gates green:
@@ -52,7 +52,7 @@ musician would hear, so the EI-between-pixels discipline that forced G3–G6 int
 the page-0 tenant is not needed here for *timing*.
 
 > **Recommended D-G7-1: join the existing page-0 graphics tenant**
-> (`SUBROM_IDX_GRAPHICS`) as `GFX_OP = 7` (attribute write) and `GFX_OP = 8`
+> (`OVF_IDX_GRAPHICS`) as `GFX_OP = 7` (attribute write) and `GFX_OP = 8`
 > (pattern write/read), reusing `gfx_vram_wr` / `gfx_rd_raw` verbatim.
 
 Why not the alternatives:

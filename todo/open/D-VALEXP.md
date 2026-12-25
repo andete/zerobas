@@ -13,5 +13,5 @@
       with 64 zeros and a 1 are 0 on both, stored `00 10 00 00 ...` there and eight zero bytes here (KNM VL 103,
       178-180) -- `"1D-65"` already agrees, and `READ` shows the same split (KNM SN S 1E-65's argument).
       ➡️ When picked up: decide with Joost whether a byte image nothing but `PEEK` sees is worth matching; if so the
-      edge is in `tk_float`'s exponent handling (sub/tkfloat.asm), the E path only. The controls in
+      edge is in `tk_float`'s exponent handling (overflow/tkfloat.asm), the E path only. The controls in
       [`knum_controls.py`](../../probes/basic/spec/knum_controls.py) are zerobas's two rules (FALSE on 4 and 6).

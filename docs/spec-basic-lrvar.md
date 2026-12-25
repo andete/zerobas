@@ -361,7 +361,7 @@ is the only kind that can catch this slice pushing the abort out of reach.
 All spans off `build/basic-reloc.sym` from a clean `rm -rf build && make
 basic-reloc` at `76685e9`; walls printed by that build (low **6 B**, page 1
 **35 B**, sub p0 **3696 B**, sub p1 **1483 B**; `basic-reloc.rom a494c9de…`,
-`sub.rom f4c16277…`, `disk.rom 2c630d3d…`, `zerobas-main-eu.rom 7dbdf411…`).
+`overflow.rom f4c16277…`, `disk.rom 2c630d3d…`, `zerobas-main-eu.rom 7dbdf411…`).
 
 ### 6.1 Which region each file lives in — asked before anything is priced
 
@@ -448,8 +448,8 @@ number comes from a build ([[filed-justification-is-a-claim]]).
 
 ⚠️ **Predicted ROM hashes**, all four, including which should HOLD
 ([[a-wall-is-a-size-a-hash-is-an-identity]]):
-`basic-reloc.rom` **MOVES**; `sub.rom` **MOVES** (both because `sub/arrays.asm`
-and `sub/lrsetst.asm` gain bytes *and* because `sub/basic-resident-abi.inc` is
+`basic-reloc.rom` **MOVES**; `overflow.rom` **MOVES** (both because `sub/arrays.asm`
+and `sub/lrsetst.asm` gain bytes *and* because `overflow/basic-resident-abi.inc` is
 generated from main's `.sym`); `zerobas-main-eu.rom` **MOVES**; `disk.rom`
 **HOLDS at `2c630d3d…`** — no disk-side byte is written, and a moved `disk.rom`
 would mean this slice reached a component it has no business in.
@@ -655,7 +655,7 @@ calibrating first turned a bound into a prediction.
 | ROM | at `76685e9` | §6.4 predicted | as built |
 |---|---|---|---|
 | `basic-reloc.rom` | `a494c9de…` | MOVES | **`60419f46…`** ✅ |
-| `sub.rom` | `f4c16277…` | MOVES | **`accce5a1…`** ✅ |
+| `overflow.rom` | `f4c16277…` | MOVES | **`accce5a1…`** ✅ |
 | `disk.rom` | `2c630d3d…` | **HOLDS** | **`2c630d3d…`** ✅ |
 | `zerobas-main-eu.rom` | `7dbdf411…` | MOVES | **`963246fa…`** ✅ |
 

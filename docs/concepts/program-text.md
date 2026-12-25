@@ -252,18 +252,18 @@ the `$0D` form above.
 line is: `parse_lineno` reads the number (blanks inside it included) and the
 65529 ceiling is checked there; then the line is crunched into `TOKBUF`. The
 crunch itself, [basic/tokenise.inc](../../basic/tokenise.inc), runs in the
-sub-ROM, once per line; its keyword list is
+overflow ROM, once per line; its keyword list is
 [basic/kwtable.inc](../../basic/kwtable.inc) and fractional and large numbers
-go through [sub/tkfloat.asm](../../sub/tkfloat.asm); the 314-byte limit is
+go through [overflow/tkfloat.asm](../../overflow/tkfloat.asm); the 314-byte limit is
 tested once, at the end of the line. The store is `le_store` in
-[sub/lineedit.asm](../../sub/lineedit.asm): find the slot (deleting a line with
+[overflow/lineedit.asm](../../overflow/lineedit.asm): find the slot (deleting a line with
 the same number), open a gap, copy the line in, recompute every "next line"
 address, and clear the variables.
 
 `LIST` is `ex_list` and `list_walk` in [basic/list.asm](../../basic/list.asm);
 the text of each line is rebuilt by the shared detokeniser body
-[basic/detok.inc](../../basic/detok.inc), run in the sub-ROM by
-[sub/detok.asm](../../sub/detok.asm). It renders into a 96-byte window and
+[basic/detok.inc](../../basic/detok.inc), run in the overflow ROM by
+[overflow/detok.asm](../../overflow/detok.asm). It renders into a 96-byte window and
 renders a longer line again for each further piece, so no large buffer is
 taken out of program memory. The same table serves both directions, so a
 keyword cannot crunch one way and list another.

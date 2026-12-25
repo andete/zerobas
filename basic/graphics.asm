@@ -2,8 +2,8 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 
 ; graphics.asm -- the graphics statements and functions in the main ROM: PSET, PRESET, POINT, SPRITE (statement and function), PUT
-; SPRITE, VDP(n) and BASE(n) with their assignments, and the way to LINE, CIRCLE and PAINT, which are in the sub-ROM (sub/grstmt.asm,
-; sub/paint.asm; DRAW is in sub/mcl.asm). Everything on the screen goes through the BIOS's published calls.
+; SPRITE, VDP(n) and BASE(n) with their assignments, and the way to LINE, CIRCLE and PAINT, which are in the overflow ROM (overflow/grstmt.asm,
+; overflow/paint.asm; DRAW is in overflow/mcl.asm). Everything on the screen goes through the BIOS's published calls.
 ;
 ;   PSET (x,y)[,c]      plot one pixel
 ;   PRESET (x,y)[,c]    = PSET whose default colour is BAKCLR (not FORCLR)
@@ -108,7 +108,7 @@ pt_return:
 iv_seq:
                 db      INT_TOKEN,"ER",PEEK_PREFIX,VAL_TOKEN
 
-; --- ex_line_gfx: LINE's drawing form. HL = behind the token. The statement is sub/grstmt.asm's, as CIRCLE is. ---
+; --- ex_line_gfx: LINE's drawing form. HL = behind the token. The statement is overflow/grstmt.asm's, as CIRCLE is. ---
 ex_line_gfx:
     IF DEFINED MSX2_BASIC
                 dec     hl
@@ -243,7 +243,7 @@ ga_set:
 
 
 ; =============================================================================
-; PAINT: sub/paint.asm. A = the token, HL = on it.
+; PAINT: overflow/paint.asm. A = the token, HL = on it.
 ex_paint:
     IF DEFINED MSX2_BASIC
                 ld      ix,$0069

@@ -1,6 +1,6 @@
 # D-GENFRESH — a generated file that is also tracked, and how many there are
 
-**2026-09-01.** `sub/basic-resident-abi.inc` had been **stale in HEAD across 11
+**2026-09-01.** `overflow/basic-resident-abi.inc` had been **stale in HEAD across 11
 main-ROM commits**. Nothing broke, nothing went red, and the file that catches
 exactly this failure had been running green beside it the whole time — it covered
 **2 of the 6** members of the class.
@@ -15,13 +15,13 @@ STALE   build/zerobas-main-eu.rom
 FIX: make machines
 ```
 
-`make clean && make machines` then reproduced `sub/basic-resident-abi.inc`
+`make clean && make machines` then reproduced `overflow/basic-resident-abi.inc`
 **byte for byte identical to the dirty working copy** — which is the whole
 finding in one step: the working tree was right and **HEAD was wrong**.
 
 ```
-$ git show HEAD:sub/basic-resident-abi.inc | cmp - sub/basic-resident-abi.inc
-stdin sub/basic-resident-abi.inc differ: char 567, line 13
+$ git show HEAD:overflow/basic-resident-abi.inc | cmp - overflow/basic-resident-abi.inc
+stdin overflow/basic-resident-abi.inc differ: char 567, line 13
 ```
 
 Eleven commits have touched `basic/` since the file was last committed. Every one
@@ -54,8 +54,8 @@ than of a hand-written list:
 |---|---|
 | `dist/zerobas-main-eu.ips` / `.bps` | covered (deliverable `main`) |
 | `tape/zerobas-tape-msx1.ips@b9fe47e1a` / `.bps` | covered (deliverable `tape`) |
-| `sub/basic-resident-abi.inc` | **not covered — and stale in HEAD** |
-| `sub/math-coeffs.inc` | not covered (fresh, as it happened) |
+| `overflow/basic-resident-abi.inc` | **not covered — and stale in HEAD** |
+| `overflow/math-coeffs.inc` | not covered (fresh, as it happened) |
 
 **Six members, two covered.** `check_patch_freshness.py`'s own header already had
 the right instinct — *"TWO shipped patch deliverables, not one"* — it just never
@@ -74,7 +74,7 @@ so that is what gets asked.
 
 **The shipped branch, not the convenient one.** `gen_math_coeffs.py` prints its
 output on a dry run and writes it only under `--emit`, to the *relative* path
-`sub/math-coeffs.inc`. Comparing against the dry run was the easy route; it would
+`overflow/math-coeffs.inc`. Comparing against the dry run was the easy route; it would
 have left the only branch that ever writes the tracked file unmeasured — and it
 differs by a trailing newline the comparison would then have had to forgive.
 Running the generator with `cwd=<tempdir>` redirects `--emit` into the temp tree,
@@ -92,8 +92,8 @@ No synthetic plant was needed: the stale file *was* the red state.
 [main]   dist/zerobas-main-eu.bps        fresh in the tree and at HEAD (6c214dae, 23539 B)
 [tape]   tape/zerobas-tape-msx1.ips@b9fe47e1a fresh in the tree and at HEAD (8e5e8140, 719 B)
 [tape]   tape/zerobas-tape-msx1.bps@b9fe47e1a fresh in the tree and at HEAD (e01bdde6, 744 B)
-[abi]    FAIL sub/basic-resident-abi.inc: STALE IN THE LAST COMMIT.
-[coeffs] sub/math-coeffs.inc        fresh in the tree and at HEAD (ee9cc853, 22417 B)
+[abi]    FAIL overflow/basic-resident-abi.inc: STALE IN THE LAST COMMIT.
+[coeffs] overflow/math-coeffs.inc        fresh in the tree and at HEAD (ee9cc853, 22417 B)
 rc=1
 ```
 

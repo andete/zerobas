@@ -265,7 +265,7 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ## How zerobas does it
 
 A literal is converted once, when the line is typed: `tk_float` in
-[sub/tkfloat.asm](../../sub/tkfloat.asm) applies the digit-count rules and
+[overflow/tkfloat.asm](../../overflow/tkfloat.asm) applies the digit-count rules and
 emits token `$1D` + 4 value bytes or `$1F` + 8; `&H`/`&O` become `$0C`/`$0B` +
 16 bits ([basic/tokenise.inc](../../basic/tokenise.inc)). At run time integers
 stay on a 16-bit path; floats use the accumulator, which is the published `DAC`
@@ -277,8 +277,8 @@ published `ARG` (`&HF847`) as they stand, with one more digit behind each to rou
 the two integer conversions `fac_to_int_strict` / `fac_to_int_addr`, and `dac_sng`,
 the rounding to a single. The
 formatter is `flt_fmt` in [basic/float.asm](../../basic/float.asm), writing
-into the published `FBUFFR`. The maths functions and `^` run in the sub-ROM
-(`sub/fp_*.asm`) with the project's own constants, never the reference's.
+into the published `FBUFFR`. The maths functions and `^` run in the overflow ROM
+(`overflow/fp_*.asm`) with the project's own constants, never the reference's.
 The design record is [spec-basic-float-core.md](../archive/spec-basic-float-core.md),
 [spec-basic-math-pack.md](../spec-basic-math-pack.md) and
 [mathpack.md](../mathpack.md); where an

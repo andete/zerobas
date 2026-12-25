@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""Unit test: + - * / and compare on DAC and ARG (basic/dacmath.asm) and SQR (sub/fp_sqrt.asm), on the
+"""Unit test: + - * / and compare on DAC and ARG (basic/dacmath.asm) and SQR (overflow/fp_sqrt.asm), on the
 host Z80.
 
 CLEAN-ROOM: runs our own image only. The expected values are Python's integers.
@@ -25,7 +25,7 @@ from _tmp import tp
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from msxtest import MAIN_BASE, Machine, _build_subrom, assemble_main  # noqa: E402
+from msxtest import MAIN_BASE, Machine, _build_ovf, assemble_main  # noqa: E402
 from z80timing import timing  # noqa: E402
 from z80 import Z80  # noqa: E402
 
@@ -202,8 +202,8 @@ def main():
         group(op, "shapes", lens + nines + near + same + tie)
         group(op, "scales", scale + ends + zeros)
         group(op, "random", [(rnd(r.choice((2, 9, 30))), rnd(r.choice((2, 9, 30)))) for _ in range(n)])
-    sub_rom, sub_sym = _build_subrom()
-    m.mem[0x4000:0x8000] = sub_rom[0x4000:0x8000]     # SQR runs with the sub-ROM in page 1
+    ovf_rom, ovf_sym = _build_ovf()
+    m.mem[0x4000:0x8000] = ovf_rom[0x4000:0x8000]     # SQR runs with the overflow ROM in page 1
 
     def w_sqr(a):
         e, d = a[0] - 64, int(a[1:].hex())
@@ -216,7 +216,7 @@ def main():
         m.poke(dac, a)
         m.poke(s["FACTYP"], 8)
         T.update(on=timed, t=0)
-        m.call(sub_sym["fp_sqrt"])
+        m.call(ovf_sym["fp_sqrt"])
         T["on"] = False
         return bytes(m.mem[dac:dac + 8])
 

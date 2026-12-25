@@ -304,7 +304,7 @@ of its own.
   [basic/island-0160.asm](../../basic/island-0160.asm). `clear_vars` in
   [basic/vars.asm](../../basic/vars.asm) resets the state on `RUN`, `NEW` and
   `CLEAR`.
-- Sub-ROM: `fp_rnd` in [sub/fp_rnd.asm](../../sub/fp_rnd.asm) steps,
+- Overflow ROM: `fp_rnd` in [overflow/fp_rnd.asm](../../overflow/fp_rnd.asm) steps,
   restarts or repeats the sequence.
 
 ## Tests that cover it

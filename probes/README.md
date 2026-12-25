@@ -31,7 +31,7 @@ to its own path, so it runs from anywhere with no `PYTHONPATH` set-up.
 ## Prerequisites
 
 1. **openMSX** on your `PATH` (or `$OPENMSX`, or `--omsx <path>`).
-2. **Build artifacts** — `make all` (produces `build/disk.rom`, `build/sub.rom`)
+2. **Build artifacts** — `make all` (produces `build/disk.rom`, `build/overflow.rom`)
    and `make test-dsk` (produces `disk/test720.dsk`, a reproducible FAT12 image).
 3. **openMSX machines** — `make machines` installs the zerobas machines
    (`zerobas_MSX1_EU`, `…_BASIC_DISK`, and a region-universal `…_TAPE`) plus the

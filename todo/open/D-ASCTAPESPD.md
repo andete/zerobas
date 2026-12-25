@@ -19,14 +19,14 @@
       there, ~44.5 s here (~30x)** ([`asctok_time.out`](../../evidence/asctok_time.out)). The FDC
       log of that SAVE ([`asave_fdc.out`](../../evidence/asave_fdc.out)) holds only 100 commands;
       1 ms PC samples ([`asave_pc.out`](../../evidence/asave_pc.out)) put ~65 % of it in the
-      detokeniser's keyword search (dk_entry / dk_next, sub ROM): every token walks the
+      detokeniser's keyword search (dk_entry / dk_next, overflow ROM): every token walks the
       whole kwtable, ~150 entries at ~260 T.
       ✅ **(a) THE WALK, 2026-11-06 (D-ASAVESPD):** detok_kw (basic/detok.inc) walks in HL, not
       IX / IY (~140 T an entry, no larger); LIST gets it too. The 150-line run 218.4 -> 203.5 s
       (🔮 ~-16 -> -14.9 HIT; [`asavespd_after.out`](../../evidence/asavespd_after.out)), the
       SAVE ,A ~44.5 -> ~29.6 s. tests/test_list.py (the round trip) green. ➡️ NEXT: the search
       is still ~half of it ([`asave_pc2.out`](../../evidence/asave_pc2.out)) -- a token -> entry
-      index (~256 B of sub ROM: page 0 had 170 B free and page 1 ~90 B on 2026-11-06, so a carve first); then the tape
+      index (~256 B of overflow ROM: page 0 had 170 B free and page 1 ~90 B on 2026-11-06, so a carve first); then the tape
       load's own 1.5x (the tokeniser between blocks).
       ✅ **(b) THE TAPE LOAD, 2026-11-06:** PC samples over the load ([`asctape_pc.out`](../../evidence/asctape_pc.out),
       direct mode) found two costs besides the BIOS's tape reading: the tokeniser's match_kw
@@ -34,7 +34,7 @@
       kwtable entry on its FIRST char before any setup (C = the source's first char, upcased
       once; the table is in longest-match order, so the walk cannot stop early): 173.9 ->
       162.8 s (🔮 ~-14 -> -11.1, a near miss; [`tokfast_after.out`](../../evidence/tokfast_after.out)).
-      (2) le_store (sub/lineedit.asm) relinks FROM SL_SLOT, not from TXTTAB: nothing before the
+      (2) le_store (overflow/lineedit.asm) relinks FROM SL_SLOT, not from TXTTAB: nothing before the
       slot moved and the line before it already points at the slot, so every earlier link is
       valid -- the token-aware relink per stored line made a load QUADRATIC: 162.8 -> 138.8 s
       (🔮 ~-22 -> -24 HIT; [`relinkslot_after.out`](../../evidence/relinkslot_after.out)). Out-of-order
@@ -51,32 +51,32 @@
       [`asctape_pc3.out`](../../evidence/asctape_pc3.out)); what is left is the BIOS reading the
       tape. tests/test_tokenise.py / test_list.py / test_program.py / test_statements.py
       green. ➡️ What stays open here: SAVE ,A's detokeniser search (the token -> entry index,
-      a sub-ROM carve first).
+      an overflow ROM carve first).
       🔴 **RE-MEASURED 2026-11-11 ([`asave_1111.out`](../../evidence/asave_1111.out)) -- SAVE ,A IS STILL ~19.5x:** the 150-line
       program with and without `SAVE "T.BAS",A`: CF-3300 114.1 / 115.6 s (the SAVE 1.5 s),
       zerobas 119.3 / 148.6 s (the SAVE **29.3 s**). That is past T2's 10x -- a TIER 2 gap
       ("reasonable time") filed inside this TIER 5 item; the tape load itself is 1.05x.
-      💰 **WHERE THE INDEX CAN GO:** detok_kw runs in the sub-ROM's PAGE-0 tenant, which reaches
+      💰 **WHERE THE INDEX CAN GO:** detok_kw runs in the overflow ROM's PAGE-0 tenant, which reaches
       sub page 0 (69 B free on 2026-11-11), main page 1 and RAM -- NOT sub page 1 (354 B free on
       2026-11-11, since the quick format retired). So the ~256 B token -> entry index belongs in
       MAIN page 1's pin pads (1099 B free in front of $6CF3 on 2026-11-11, which the tenant can read), generated with
       kwtable.inc so it cannot drift; detok_kw's change is a few bytes in sub page 0. LIST
       gets it too. 🔮 to score: SAVE ,A ~29 -> under ~15 s (the search was ~half, asave_pc2.out).
       🔴 **CORRECTED THE SAME DAY: THE PLACEMENT ABOVE IS WRONG.** kwtable's ONLY copy is in the
-      sub-ROM's page 0 (sub/sub.asm includes it, check_kwtable_identity.py), measured
+      overflow ROM's page 0 (overflow/overflow.asm includes it, check_kwtable_identity.py), measured
       2026-11-11: 161 entries, 113 of them single-byte tokens, 1189 B at $3B16. An index in
-      MAIN page 1 would hold SUB-ROM addresses -- a cross-ROM link the build does not have
-      (main would need sub.sym). And re-sorting kwtable by token is out: match_kw takes the
+      MAIN page 1 would hold overflow ROM addresses -- a cross-ROM link the build does not have
+      (main would need overflow.sym). And re-sorting kwtable by token is out: match_kw takes the
       FIRST full match, so its order is load-bearing for the tokeniser. ➡️ Candidates, to
       price before choosing: (a) a 1-byte ORDINAL index in sub page 0 (128 B: token -> entry
       number, then skip that many entries at ~40 T instead of comparing at ~140 -- ~6x), needs
       ~60 B carved beside sub page 0's 69 B free (2026-11-11); (b) a generated kwidx.inc for
-      main page 1 from sub.sym, built after the sub-ROM (a build-order change); (c) a
+      main page 1 from overflow.sym, built after the overflow ROM (a build-order change); (c) a
       per-SAVE index in an existing scratch buffer SAVE ,A does not use (no new RAM -- needs
       that buffer audit). 1-byte OFFSETS do not work: 1189 B > 255 x 4, entries unaligned.
-      📏 **NARROWED (2026-11-11):** (b) is a BUILD CYCLE -- the sub-ROM already imports main's
-      resident ABI (sub/basic-resident-abi.inc from main's symbols), so main cannot also
-      depend on sub.sym. (c) has no buffer: LINEBUF ($F55E, 258 B) is the only idle-sized one
+      📏 **NARROWED (2026-11-11):** (b) is a BUILD CYCLE -- the overflow ROM already imports main's
+      resident ABI (overflow/basic-resident-abi.inc from main's symbols), so main cannot also
+      depend on overflow.sym. (c) has no buffer: LINEBUF ($F55E, 258 B) is the only idle-sized one
       and a direct-mode `LIST` / `SAVE ,A` RUNS from it (`LIST:PRINT 1` would lose its own
       line); FSECTOR_BUF (512 B) is busy writing the file during SAVE ,A and absent on the
       diskless build. Left: (a), after a ~60 B carve in sub page 0. 🔴 **AND THE CEILING:** the
@@ -93,13 +93,13 @@
       step 2, a write cache); only both together can approach T2's 10x.
       ✂️ **D-KWIDXCARVE 1 (2026-11-11, +20 B sub page 0: 69 -> 89 free):** the aspect's minor-axis
       scaling stood twice in sub/graphics.asm (gsv_ypos, gfx_circ_emit_point; 26 B each, a
-      sub-ROM n-gram scan) -> gfx_asp_scale. test_graphics, graphics- and graphics-floor-
+      overflow ROM n-gram scan) -> gfx_asp_scale. test_graphics, graphics- and graphics-floor-
       acceptance green. ~50 B more to carve for the 128 B index + its lookup. ⚠️ The scan's
       names at $280A / $2827 are main-ABI equates sharing sub addresses -- read sub.lst
-      there, not sub.sym.
+      there, not overflow.sym.
       ✂️ **D-KWIDXCARVE 2 (2026-11-11, +107 B sub page 0: 89 -> 196 free; page 1 354 -> 244):** the
       DEFtype tenant moved to sub PAGE 1 -- page-0 row 9 retired, page-1 row 10 (the quick
-      format's retired slot) is `jp deftype_tenant`, SUBROM_IDX_DEFTYPE = 10 and usr.asm
+      format's retired slot) is `jp deftype_tenant`, OVF_IDX_DEFTYPE = 10 and usr.asm
       dispatches with sc_inl1; its letter test inline (the page-0 is_letter / upcase are
       unmapped in page 1), and an assemble-time check that edt_codes stays inside one 256 B
       page. The tenant-closure checks pass; unit tests, forvar / deffn / array acceptance

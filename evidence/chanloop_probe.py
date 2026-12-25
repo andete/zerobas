@@ -1,7 +1,7 @@
 """Is a channel SWITCH inside a FOR/GOSUB safe? (found reading sh_chan_addr,
 2026-09-29, while pricing D-FCBSHAPE S1)
 
-sh_chan_addr (sub/strheap.asm, op 18) derives a channel block's address from
+sh_chan_addr (overflow/strheap.asm, op 18) derives a channel block's address from
 strheap_varceil(), and strheap_varceil returns min(ceiling, CSP) -- the control
 pool's live FRONTIER. With a FOR or GOSUB frame standing, CSP is below the
 ceiling, so the block address would move with the frames -- and a save

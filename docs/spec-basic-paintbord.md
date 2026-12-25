@@ -1,6 +1,6 @@
 # SPEC — D-PAINTBORD: PAINT's border argument has a domain, and it depends on the mode
 
-> Since 2026-12-25 `PAINT` is [`sub/paint.asm`](../sub/paint.asm), which looks at the screen with the BIOS's `SCANR` and `SCANL`, in the references' order.
+> Since 2026-12-25 `PAINT` is [`overflow/paint.asm`](../overflow/paint.asm), which looks at the screen with the BIOS's `SCANR` and `SCANL`, in the references' order.
 > See [`PAINT`](keywords/PAINT.md). The measurements here still stand; the code they name is gone.
 
 Status: **✅ LANDED 2026-08-22.**
@@ -106,7 +106,7 @@ grammar. Without them an ERR 2 would agree with *"the check is missing"* and wit
 | sub page 0 | 3075 B | 3075 B | 0 |
 | sub page 1 | 1624 B | 1624 B | 0 |
 
-`build/sub.rom` is **byte-identical** — a `basic/*.asm` edit moves only the main
+`build/overflow.rom` is **byte-identical** — a `basic/*.asm` edit moves only the main
 image, exactly as the two-ROM rule predicts.
 
 🔴 **THE FILED PRICE WAS ~21 B AND A DECLINE; THE MEASURED PRICE IS 6 B.** The
@@ -162,7 +162,7 @@ had the room.
 
 ### 5.2 The carve
 
-`gfx_absent` — the defensive *"`subrom_call` reported the tenant missing"* tail,
+`gfx_absent` — the defensive *"`ovf_call` reported the tenant missing"* tail,
 which cannot fire on the merged build — was `ld a,5 / jp raise_error`, i.e.
 **byte-identical to `gfx_err5` directly above it**. It is now `gfx_absent equ
 gfx_err5`, on the precedent `interp.asm` sets for `err_illegal_fn` (*"they were

@@ -4,9 +4,9 @@
 """test_kwidx -- D-KWIDX: detok_kw found through basic/kwidx.inc says exactly what the
 kwtable walk it replaced said, for EVERY token byte.
 
-The reference answer is computed here from the ASSEMBLED sub-ROM's own kwtable (the
+The reference answer is computed here from the ASSEMBLED overflow ROM's own kwtable (the
 same rule the walk had: the first entry with tlen == 1 carrying the token; nothing for
-a byte no entry carries). detok_kw runs on the host Z80 over the sub-ROM's page 0, its
+a byte no entry carries). detok_kw runs on the host Z80 over the overflow ROM's page 0, its
 pchar trapped to collect what it prints. Every byte $00..$FF is asked: below $80 and
 the unassigned tokens must print nothing and answer CF = 0.
 """
@@ -15,19 +15,19 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from msxtest import _build_subrom  # noqa: E402
+from msxtest import _build_ovf  # noqa: E402
 from z80 import Z80  # noqa: E402
 
 SENTINEL = 0xFFF0
 
 
 def main() -> int:
-    sub, sym = _build_subrom()
+    sub, sym = _build_ovf()
     if not isinstance(sym, dict):
         sym = {k: v for k, v in sym}
     for need in ("detok_kw", "detok_kw2", "pchar", "kwtable", "kw_ord", "kw_ord2", "kw_bkt"):
         if need not in sym:
-            print(f"FAIL  symbol {need} missing from the sub-ROM build -- nothing measured")
+            print(f"FAIL  symbol {need} missing from the overflow ROM build -- nothing measured")
             return 1
     mem = bytearray(0x10000)
     mem[0:0x4000] = sub[0:0x4000]

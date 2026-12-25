@@ -291,7 +291,7 @@ reference ROM ([[no-reference-rom-disasm]] is untouched).
 ## 3. Where the poll lives — page 1, and why the T3 argument does NOT carry over
 
 `event_poll` is main **page-1** resident (`$5ADA`), reached through `htimi_guard`
-([`subromcall.asm htimi_guard`](../basic/subromcall.asm)), which **skips the frame entirely**
+([`ovfcall.asm htimi_guard`](../basic/ovfcall.asm)), which **skips the frame entirely**
 when a sub-ROM page-1 tenant owns page 1. T3 could not accept that and put
 `keytrap.asm` in the low region, because a skipped frame **leaks an undiverted
 keystroke into `KEYBUF`** — a correctness divergence, not a deferral.
@@ -448,7 +448,7 @@ the promotion had to cover:
 - **dropped `ld a,1` before `ld (TRAPPEND),a`** — 2 B. `A` still holds the `$20` the
   collision mask left, and every reader of `TRAPPEND` tests it with `or a` / `jr nz`.
 
-**Funded by promoting `zkey_install` (12 B) to `basic/subrom-boot.asm`** — T3's own
+**Funded by promoting `zkey_install` (12 B) to `basic/ovfboot.asm`** — T3's own
 boot-time-half file, on identical grounds: it runs once, from `init_ext_roms`, under
 the boot DI, before any tenant exists, so neither pinning caller can reach it *by
 construction*. It writes only RAM and touches no `$A8`/`CALSLT`, so
@@ -494,7 +494,7 @@ byte — unlike T1's stillborn `INTERVAL` (MSX2, out of charter,
 3. **Measure** against **both** walls with the tripwire lifted, per §5. The
    low-region half is expected ~9 B short ⇒ fund it by **promotion**
    (`tools/promote_scout.py`), remembering that tool's known blind spot: it calls
-   `subrom_call` promotable because a call-graph walk cannot see that the pin is on
+   `ovf_call` promotable because a call-graph walk cannot see that the pin is on
    the code *performing* the slot switch. Never promote anything touching
    `$A8`/`CALSLT` on a bare verdict.
 4. Low-region poll stanza + the `htimi_guard` insertion (§4.1); `set_state` wiring;

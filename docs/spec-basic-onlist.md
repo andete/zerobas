@@ -109,7 +109,7 @@ eon_notfound:
 ```
 
 **Main page 1: 99 → 85 B**, read from clean, and `basic-reloc.rom`
-`fa720d6a` → `24d8e393` with `sub.rom` unmoved.
+`fa720d6a` → `24d8e393` with `overflow.rom` unmoved.
 
 ⚠️ **THE RAISE IS AT THE CALLER, NOT INSIDE `eon_seek_nth`, AND THAT IS LOAD-
 BEARING.** The abort chain prints and `ret`s **without resetting SP**, so it is

@@ -129,7 +129,7 @@ and consumed at the two call sites with `ret c` (+1 each).
 | main low region free | 3 B | **3 B** (no low-region code) |
 | main page 1 free | 186 B | **172 B** (186 − 14) |
 | sub p0 / p1 free | 3843 / 1540 | **unchanged** |
-| `disk.rom` / `sub.rom` hash | `2c630d3d…` / `6ea374de…` | **unchanged** — no disk-ROM or sub-ROM source moves |
+| `disk.rom` / `overflow.rom` hash | `2c630d3d…` / `6ea374de…` | **unchanged** — no disk-ROM or sub-ROM source moves |
 | `basic-reloc.rom` / `zerobas-main-eu.rom` hash | `849d661e…` / `4952fb9e…` | **both change** |
 | closure | `122+4 / 718+15 / 582+41` | **unchanged** |
 | `preflight-check` | 181/86/95/95/0 | **unchanged** |
@@ -179,7 +179,7 @@ clean (`rm -rf build && make basic-reloc`):
 | sub page 0 | 3843 B | **3843 B** |
 | sub page 1 | 1540 B | **1540 B** |
 
-ROM hashes: `disk.rom 2c630d3d…` and `sub.rom 6ea374de…` **unchanged** as
+ROM hashes: `disk.rom 2c630d3d…` and `overflow.rom 6ea374de…` **unchanged** as
 predicted (no disk-ROM or sub-ROM source moves); `basic-reloc.rom`
 `849d661e… → 9af44b5a…` and `zerobas-main-eu.rom` `4952fb9e… → e60a4248…`.
 The ROM moves, so the emulator gates are meaningful and were run in full.
@@ -191,7 +191,7 @@ The ROM moves, so the emulator gates are meaningful and were run in full.
 | `runtail-acceptance` 9/9, exit 0 | ✅ **9/9 scored readings agree**, 8 cases, 3 positive controls, exit 0 |
 | page 1 186 → 172 B | ✅ exact |
 | low / sub p0 / sub p1 unmoved | ✅ 3 / 3843 / 1540 |
-| `disk.rom` + `sub.rom` hashes unchanged | ✅ |
+| `disk.rom` + `overflow.rom` hashes unchanged | ✅ |
 | `fat-error-acceptance` unchanged, and `run-missing` reads `'load error'` | ✅ 8/8 + 5 dir checks, 8 of 8 verb controls; the row now reads **`'load error'`** — one message |
 | `audit-citations` 713 → 716 files swept | ✅ exact |
 | `deadcode` main **seeds** 287 | ✅ exact |

@@ -86,8 +86,8 @@ The answer is not a bigger buffer. `sh_temp_push_alloc` already takes the digit
 count in `A` and hands back the body pointer, so `sh_bin_build` can **count the
 significant bits first** (shift until zero, minimum 1), allocate, then fill the
 body MSB-first from the known top bit — **no intermediate buffer at all**. It
-lives in `sub/strheap.asm` beside `sh_oct_build` as **op = 14** (op 8 is
-already `sh_fill`); sub.rom has ~3.5 KB
+lives in `overflow/strheap.asm` beside `sh_oct_build` as **op = 14** (op 8 is
+already `sh_fill`); overflow.rom has ~3.5 KB
 free on page 1 and ~4.5 KB on page 0, so the leaf compute is free.
 
 `kwtable.inc` gains one entry (`db 4,"BIN$",2,PEEK_PREFIX,BIND_TOKEN`) — also
@@ -123,7 +123,7 @@ zerobas          TXTTAB ..program.. PRGEND
                  [FRETOP, C)          string heap, grows DOWN, C = min(HIMEM,TXTMAX)
 ```
 
-`heap_alloc` ([`sub/strheap.asm svc_under`](../sub/strheap.asm)) is a bump
+`heap_alloc` ([`overflow/strheap.asm svc_under`](../overflow/strheap.asm)) is a bump
 allocator on the downward frontier `FRETOP` whose only floor is `ARYEND+2`.
 There is **no string pool**: variables and strings compete for one gap. And
 `CLEAR <string-space>` **evaluates its argument and discards it**
@@ -265,8 +265,8 @@ and confirm each moves the gate by more than one row.
 | `BIN$` stub + `str_func_ff` arm | low region | +11 B |
 | D-BF-1 type check + D-BF-2 domain check (shared) | low region | +10 B |
 | `FRE` — dispatch arm + the one-gap subtraction | page 1 | +35…45 B |
-| `sh_bin_build` (op 8) | sub.rom | free |
-| `kwtable.inc` entry | sub.rom | free |
+| `sh_bin_build` (op 8) | overflow.rom | free |
+| `kwtable.inc` entry | overflow.rom | free |
 
 Net: **low region ≈ +1 B against 7 B free** — uncomfortably tight — and **page 1
 ≈ +40 B against 389 B free**, comfortable.
@@ -286,7 +286,7 @@ the playbook already covers.
 |---|---|---|---|
 | low region | 7 B free | **11 B free** | the collapse returned 9 B; `BIN$`'s `str_func_ff` arm spent 5 |
 | page 1 | 389 B free | **311 B free** | `FRE` cost **78 B** against an estimated 35–45 |
-| sub.rom | — | +`sh_bin_build`, +`sh_free_gap` | ops 14 and 15; free space, as predicted |
+| overflow.rom | — | +`sh_bin_build`, +`sh_free_gap` | ops 14 and 15; free space, as predicted |
 | lean cart | frozen | **byte-identical** | the whole family is repack-only |
 
 **The estimate ran optimistic for the third slice running** — 78 B where 35–45

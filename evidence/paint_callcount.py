@@ -27,7 +27,7 @@ os.chdir(ROOT)
 from _tmp import tp                                                # noqa: E402
 from msxtest import Machine                                        # noqa: E402
 
-SUB_ROM, SUB_SYM = tp("zb_graphics_sub.rom"), tp("zb_graphics_sub.sym")
+OVF_ROM, OVF_SYM = tp("zb_graphics_sub.rom"), tp("zb_graphics_sub.sym")
 
 
 def ring(x0, y0, x1, y1):
@@ -79,7 +79,7 @@ def run(m, x0, y0, x1, y1):
 
 
 def main():
-    m = Machine(SUB_ROM, SUB_SYM, rom_base=0)
+    m = Machine(OVF_ROM, OVF_SYM, rom_base=0)
     print(f"{'box interior':<16} {'px':>7} {'reads':>8} {'plots':>7} "
           f"{'cells':>7} | {'VDP rd':>9} {'VDP wr':>8}  scan share")
     for (x0, y0, x1, y1) in [(4, 4, 36, 28), (4, 4, 68, 52), (4, 4, 132, 100)]:

@@ -1,10 +1,9 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ; --- tok_payload: how many constant bytes follow a program-text byte ----------
-; tok_payload, for the three tokenised loaders: CLOAD / LOAD (sub/tapeprog.asm
-; ctp_scan), the tape file skip (basic/casmatch-body.inc) and the disk LOAD's walk
-; (sub/loadwalk.asm). Included once, by sub/casmatch.asm; the other two call that
-; copy.
+; tok_payload, for the tokenised loaders: CLOAD / LOAD (overflow/tapeprog.asm ctp_scan)
+; and the tape file skip (basic/casmatch-body.inc). Included once, by
+; overflow/casmatch.asm; the other calls that copy.
 ; A loader scans the FIRST line of a file for its $00 terminator, because the
 ; first line's length cannot come from the link words without the SAVING
 ; machine's text base (the CF-3300 LOADs a program SAVEd with TXTTAB at $C001

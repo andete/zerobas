@@ -40,7 +40,7 @@ Two rules this apparatus learned the hard way:
   reachable: `check_dead_code.py` fails `make basic-reloc` on an unreachable
   span, and a tree that does not build scores nothing (K-DC3).
 * 🔴 THE HASH GUARD MUST WATCH THE ROM THAT ACTUALLY MOVES. A `basic/` edit does
-  not move `sub.rom` and a `sub/` edit does not move `basic-reloc.rom`; a guard
+  not move `overflow.rom` and a `sub/` edit does not move `basic-reloc.rom`; a guard
   pointed at the wrong one reports a perfect cut as "the mutation did not take".
   Every entry therefore names its own file AND its own ROM.
 
@@ -64,7 +64,7 @@ OUT = os.path.join(HERE, "gate_blindness.json")
 SUB = os.path.join(REPO, "sub", "graphics.asm")
 CIRC = os.path.join(REPO, "sub", "circleparse.asm")
 MAIN = os.path.join(REPO, "basic", "graphics.asm")
-ROM = {"sub": os.path.join(REPO, "build", "sub.rom"),
+ROM = {"sub": os.path.join(REPO, "build", "overflow.rom"),
        "main": os.path.join(REPO, "build", "basic-reloc.rom")}
 
 # label: (what it breaks, source file, ROM that must move, old, new)

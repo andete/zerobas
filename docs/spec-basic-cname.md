@@ -92,7 +92,7 @@ tcn_skip:
 **31 bytes, replacing 25.** Four properties that have to hold:
 
 1. **`upcase` is safe on every stored character.** It touches `$61`..`$7A` only
-   (`sub/tkfloat.asm upcase`), so `` ` `` (`$60`) and `~` (`$7E`) pass through
+   (`overflow/tkfloat.asm upcase`), so `` ` `` (`$60`) and `~` (`$7E`) pass through
    unchanged — which is what `cnm-bq` and `cnm-tilde` measured.
 2. **EOL must be tested first.** `$00` is below `'0'`, so without the `or a` it
    would take the R-C2 skip path and `inc hl` would run **past the terminator**.
@@ -108,9 +108,9 @@ tcn_skip:
 ### 3.1 🔴 The change DELETES a sub-ROM routine, and the dead-code gate forces it
 
 The new loop no longer calls `is_ident_cont`. **`basic/vars.asm` is not included
-by `sub/sub.asm`**, so [`basic/tokenise.inc tk_call_name`](../basic/tokenise.inc) is
+by `overflow/overflow.asm`**, so [`basic/tokenise.inc tk_call_name`](../basic/tokenise.inc) is
 the *only* caller of the sub-local clone at
-[`sub/sub.asm sis_spin`](../sub/sub.asm) — removing the call orphans it, and
+[`overflow/overflow.asm sis_spin`](../overflow/overflow.asm) — removing the call orphans it, and
 `make basic-reloc`'s hard dead-code gate (0 dead, **both** builds) fails the
 build rather than shipping it. The clone and its `siic_no` tail are **deleted**:
 16 bytes.
@@ -124,8 +124,8 @@ three of its callers and is **not touched**.
 
 ### 3.2 Scope — sub-ROM only, asserted by hash
 
-`basic/tokenise.inc` is included by [`sub/sub.asm sis_spin`](../sub/sub.asm) and
-nothing else, and the second edit is inside `sub/sub.asm` itself. So both main
+`basic/tokenise.inc` is included by [`overflow/overflow.asm sis_spin`](../overflow/overflow.asm) and
+nothing else, and the second edit is inside `overflow/overflow.asm` itself. So both main
 ROMs must come out **byte-identical** to HEAD:
 
 * `build/basic-reloc.rom` = `1d270536f1bd26acbe947f2da7af93fce51d6c6f2d69d36391d1c9e59c51d9c7`
@@ -133,8 +133,8 @@ ROMs must come out **byte-identical** to HEAD:
 
 (both verified against HEAD `2055d7e` before any edit). The main ROM's 23 B low /
 8 B page-1 walls are not in play. The byte delta is read from the **uniform
-address shift of the symbols downstream of the tokeniser in `build/sub.sym`** —
-the `$FF`-tail scan of `sub.rom` is insensitive and did not move at all across
+address shift of the symbols downstream of the tokeniser in `build/overflow.sym`** —
+the `$FF`-tail scan of `overflow.rom` is insensitive and did not move at all across
 D-LNLIST's +26 B.
 
 ---
@@ -244,7 +244,7 @@ references agree on every row in this probe.
 | **K3** | `cp '('` → `cp '{'` (R-C1 narrowed; `(` falls into R-C2 and is discarded) | 6, exactly as predicted: `cnm-par` `cnm-plpar` `cnm-mix` `cnm-upar` **`lnl-callpar` `lnl-underpar`** | `cnm-colon` `cnm-colstmt` and the whole drop/keep walk |
 | **K4** | `cp COLON` → `cp $7F` | 4, as predicted: `cnm-colon` `cnm-colstmt` `cnm-ucolon` `cnm-ucolstmt` | `cnm-par` `cnm-plpar` `cnm-mix` and the walk |
 | **K5** | `call upcase` → three `nop`s | 4, exactly as predicted: `cnm-lower` `cnm-lowmix` `cnm-lowplus` `cnm-ulow` | all 52 rows typed in upper case |
-| **K6** | 🔴 **aimed at my own justification** — restore `is_ident_cont` to `sub/sub.asm` with the new loop in place, i.e. with no caller | **the BUILD.** `check_dead_code.py` names `is_ident_cont` (~14 B) and `siic_no` dead; `make basic-reloc` exits 1 | — no row half; §3.1's deletion is **forced by the gate**, not argued |
+| **K6** | 🔴 **aimed at my own justification** — restore `is_ident_cont` to `overflow/overflow.asm` with the new loop in place, i.e. with no caller | **the BUILD.** `check_dead_code.py` names `is_ident_cont` (~14 B) and `siic_no` dead; `make basic-reloc` exits 1 | — no row half; §3.1's deletion is **forced by the gate**, not argued |
 | **K7** | `or a` → `cp 1` (the EOL test defeated) | **the MACHINE.** `20 CALL X` is `NOCAPTURE` — the scan runs past the `$00` and never stops | `20 CALL X(5)` reads correctly, alone |
 
 ### 7.1 🔴 K2's first prediction was wrong by a factor of seven — corrected before it ran

@@ -29,7 +29,7 @@ G8_RESIDENT     equ     1
 ; --- TRAPS_T3: the KEY-trap build gate --------------------------------------
 ; A gate rather than a bare `equ`: with the switch off (tools/check_switch_builds.py) the parse
 ; surface (ex_on_key/ex_key_stmt, in basic/trapstmt.asm) is left out, while its two call sites
-; (ex_on's peek in program.asm, ex_key's peek in sub/scrstmt.asm scr_key) are always-assembled
+; (ex_on's peek in program.asm, ex_key's peek in overflow/scrstmt.asm scr_key) are always-assembled
 ; page-1 code, so a bare `IF TRAPS_T3` there would reference symbols the switched-off
 ; build never assembles. The flag gates that peek and main's ex_on_key stub
 ; (program.asm).

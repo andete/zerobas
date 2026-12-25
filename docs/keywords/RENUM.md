@@ -192,10 +192,10 @@ The one rung not yet proven is **RAM usage**.
 
 ## Where it lives
 
-- `pe_renum` in [sub/pgmedit.asm](../../sub/pgmedit.asm) (the sub-ROM's page 1 since 2026-11-04; the second sub-ROM's from 2026-10-24) calls the
-  line-editor code in the sub ROM and prints each `Undefined line … in …`
+- `pe_renum` in [overflow/pgmedit.asm](../../overflow/pgmedit.asm) (the overflow ROM's page 1 since 2026-11-04; the second overflow ROM's from 2026-10-24) calls the
+  line-editor code in the overflow ROM and prints each `Undefined line … in …`
   report it hands back.
-- `le_renum` and `le_renum_next` in [sub/lineedit.asm](../../sub/lineedit.asm)
+- `le_renum` and `le_renum_next` in [overflow/lineedit.asm](../../overflow/lineedit.asm)
   check the arguments and rewrite the line numbers and references in place.
 - The design notes are in [spec-basic-editverb.md](../spec-basic-editverb.md).
 

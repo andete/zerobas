@@ -3,7 +3,7 @@
 
 ; cload.asm -- RUN, and the main ROM's side of CLOAD and CSAVE.
 ;
-; CLOAD, CSAVE and the tape's part of BSAVE and BLOAD are in sub/loadsave.asm and sub/tapeprog.asm. Here is what they call back
+; CLOAD, CSAVE and the tape's part of BSAVE and BLOAD are in overflow/loadsave.asm and overflow/tapeprog.asm. Here is what they call back
 ; into: the name (cas_name), the search on the tape (cas_open_match), the end of a load (load_commit_prog); and the reader of
 ; a text on tape (cas_get). LOAD, MERGE and RUN "name" are in basic/filestmt.asm.
 ;
@@ -22,7 +22,7 @@
 ; contract (sysvars.inc). See PROVENANCE.md. No disassembly.
 
 ; --- CLOAD / LOAD statements ---------------------------------------------------
-; ls_cload (sub/loadsave.asm) and the tape reader (sub/tapeprog.asm) call
+; ls_cload (overflow/loadsave.asm) and the tape reader (overflow/tapeprog.asm) call
 ; back into the routines below through p1cb.
 
 ; --- do_run: RUN | RUN <lineno> | RUN <name expression> ---------------------
@@ -91,14 +91,14 @@ cnm_put:
 
 ; --- cas_open_match: resident marshalling shim ------------------------------
 ; docs/spec-eviction-g5-space.md. The name-match loop + cas_skip_data
-; (basic/casmatch-body.inc) live in sub/casmatch.asm (SUBROM_IDX_CASMATCH). No register
+; (basic/casmatch-body.inc) live in overflow/casmatch.asm (OVF_IDX_CASMATCH). No register
 ; inputs: the body touches only RAM (CAS_WANT*/CAS_HDRNAME/CAS_HDRID) and BIOS
 ; (TAPION/TAPIN). This stub calls the tenant and converts CM_STATUS to CF.
 ;   out: CF clear = matched, CAS_HDRID set; CF set = not found or tape error.
-; Callers: sub/tapeprog.asm, and OPEN (basic/fileopen.inc).
+; Callers: overflow/tapeprog.asm, and OPEN (basic/fileopen.inc).
 cas_open_match:
                 call    sc_inl1             ; tenant call
-                db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_CASMATCH)
+                db      low (OVF_ENTRY_BASE_P1 + 3*OVF_IDX_CASMATCH)
                 ld      a,(CM_STATUS)
                 or      a
                 ret     z                   ; matched -> CF clear
@@ -233,15 +233,15 @@ autoexec_run:
 
 
 ; --- bload_sub: tenant wrapper ---------------------------------------------
-; The parse and the decision on the tenant's BL_STAT run in sub/loadsave.asm,
+; The parse and the decision on the tenant's BL_STAT run in overflow/loadsave.asm,
 ; which calls back through p0cb. The wrapper stays here because the tenant is
 ; reached through an INLINE byte that a p0cb'd caller cannot hand over (IX is
 ; p0cb's target). bload_cont is the continuation ls_bload returns in DE: the
-; load and the status decision run here, off the sub-ROM's CALSLT; load_handoff is
+; load and the status decision run here, off the overflow ROM's CALSLT; load_handoff is
 ; where bload_cont goes on, for the same reason, and the pinned $6CF3 lands on
 ; its lh_back.
 ;   out: BL_STAT (0 loaded / 1 load error / n ERR n)
 bload_sub:
                 call    sc_inl1             ; tenant call
-                db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_BLOAD)
+                db      low (OVF_ENTRY_BASE_P1 + 3*OVF_IDX_BLOAD)
                 ret

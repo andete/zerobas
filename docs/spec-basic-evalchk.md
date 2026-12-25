@@ -238,7 +238,7 @@ Every byte is main page 1. `basic/screen.asm` (15 labels), `basic/clear.asm` (3)
 
 Off `build/basic-reloc.sym` from a clean build at `65171d6` (`rm -rf build &&
 make basic-reloc`): low **11 B**, page 1 **3 B**, sub p0 **3604 B**, sub p1
-**1483 B**; `basic-reloc.rom f9d427e0…`, `sub.rom accce5a1…`, `disk.rom
+**1483 B**; `basic-reloc.rom f9d427e0…`, `overflow.rom accce5a1…`, `disk.rom
 2c630d3d…`, `zerobas-main-eu.rom 19e0ee37…`.
 
 ### 6.1 Region — asked before anything is priced
@@ -422,15 +422,15 @@ fault and an int16 overflow in one expression. ⚠️ **The count is stated as
 |---|---|---|
 | `basic-reloc.rom` | `f9d427e0…` | **MOVES** |
 | `zerobas-main-eu.rom` | `19e0ee37…` | **MOVES** (it embeds the relocated image) |
-| `sub.rom` | `accce5a1…` | **HOLDS** |
+| `overflow.rom` | `accce5a1…` | **HOLDS** |
 | `disk.rom` | `2c630d3d…` | **HOLDS** |
 
 ⚠️ **The hold was worked out, not assumed.** The sub build's ONLY dependency on
-main addresses is [`sub/basic-resident-abi.inc`](../sub/basic-resident-abi.inc),
+main addresses is [`overflow/basic-resident-abi.inc`](../overflow/basic-resident-abi.inc),
 generated from `$(RELOC_SYM)` by `tools/gen_resident_abi.py`. It contains
 **11 equates and every one is below `$4000`** (`fp_add $34B7` … `vars_reset
 $3DAD`) — the low region, which this slice does not touch. A page-1-only change
-therefore regenerates the identical `.inc` and the identical `sub.rom`. Had any
+therefore regenerates the identical `.inc` and the identical `overflow.rom`. Had any
 byte landed in the low region, or had the ABI exported a page-1 symbol, the
 prediction would invert.
 
@@ -560,13 +560,13 @@ of range and the assembler was never given the chance to find one.
 | ROM | at `65171d6` | predicted | as built |
 |---|---|---|---|
 | `basic-reloc.rom` | `f9d427e0…` | MOVES | **`06a235e1…`** ✅ |
-| `sub.rom` | `accce5a1…` | **HOLDS** | **`accce5a1…`** ✅ |
+| `overflow.rom` | `accce5a1…` | **HOLDS** | **`accce5a1…`** ✅ |
 | `disk.rom` | `2c630d3d…` | **HOLDS** | **`2c630d3d…`** ✅ |
 | `zerobas-main-eu.rom` | `19e0ee37…` | MOVES | **`a7ede5ed…`** ✅ |
 
 The two holds were derived rather than hoped for (§7.1): the sub build's only
 dependency on main addresses is the generated
-`sub/basic-resident-abi.inc`, whose 11 equates are **all below `$4000`**.
+`overflow/basic-resident-abi.inc`, whose 11 equates are **all below `$4000`**.
 
 ### 10.4 The gates
 

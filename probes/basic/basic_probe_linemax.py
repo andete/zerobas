@@ -120,7 +120,7 @@ CASES = [_rem_case(n) for n in
 
 # --- the `tok` battery: DOES THE *CRUNCHED* LINE HAVE A LIMIT OF ITS OWN? -----
 # ⚠️ THE CRUNCH EXPANDS. A double literal is DBL_TOKEN + 8 value bytes
-# (basic/sysvars.inc `DBL_TOKEN`, sub/tkfloat.asm tkf_double), so the two characters `0#`
+# (basic/sysvars.inc `DBL_TOKEN`, overflow/tkfloat.asm tkf_double), so the two characters `0#`
 # become NINE bytes -- 4.5x. zerobas's TOKBUF is 96 bytes ($E160..$E1BF, with
 # ARYTAB/the error-trap block/ZTRAP/POOLSIZE/STRTAB directly above it) and the
 # crunch writes there with NO bound anywhere in tokenise.inc, so eleven `0#`
@@ -315,10 +315,10 @@ ISOLATED = {lbl for lbl, bat, _ in CASES if bat in ("tok", "tokx", "corrupt", "l
 # --- the `list` battery: THE THIRD BUFFER LINEMAX SIZES ----------------------
 # ⚠️ FOUND WHILE IMPLEMENTING R-1, NOT WHILE SPECIFYING IT, AND THE SPEC COUNTED
 # TWO BUFFERS WHERE THERE ARE THREE. DETOKBUF (LIST/ASCII-SAVE's render target) is
-# sized FROM LINEMAX: docs/spec-basic-subrom-wave3-detok.md §0.2 derives its 512
+# sized FROM LINEMAX: docs/spec-basic-overflow-rom-wave3-detok.md §0.2 derives its 512
 # bytes as "every char a `?`->PRINT (5x per char) = 95x5 = 475", and that spec's §5
 # considered the 255-character case explicitly and dismissed it because "the source
-# line is capped at 96 bytes, not 255". R-1 REMOVES THAT PREMISE, and sub/detok.asm's
+# line is capped at 96 bytes, not 255". R-1 REMOVES THAT PREMISE, and overflow/detok.asm's
 # pchar says in as many words "No overflow check (the buffer is sized for the worst
 # case)". So raising LINEMAX turned a second, previously-safe unbounded buffer into
 # a 1270-byte write into 512 -- the same defect class this slice exists to fix,

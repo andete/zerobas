@@ -244,7 +244,7 @@ saved binary to try it on).
 - `ex_bload` in [basic/files.asm](../../basic/files.asm): the name. A disk ROM takes the statement over there (H.PARD); it knows it by the return address `$6EC9`, as on
   the references, and reads the file: `hk_dpbload` in [disk/kernel.asm](../../disk/kernel.asm), the `&HFE` header, the offset, and the bytes into RAM, or into
   VRAM for `,S`.
-- Tape: `,R` and the offset are read in [sub/loadsave.asm](../../sub/loadsave.asm); [basic/bload-body.inc](../../basic/bload-body.inc) finds the file
+- Tape: `,R` and the offset are read in [overflow/loadsave.asm](../../overflow/loadsave.asm); [basic/bload-body.inc](../../basic/bload-body.inc) finds the file
   ([basic/casmatch-body.inc](../../basic/casmatch-body.inc)) and reads it.
 - `load_handoff` in [basic/bload.asm](../../basic/bload.asm) makes the `,R` call into the loaded code, and runs the rest of the line.
 

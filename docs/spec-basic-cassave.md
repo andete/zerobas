@@ -104,7 +104,7 @@ behavioural twin [spec-basic-casopen.md](spec-basic-casopen.md) §7.4.
 | all four walls | 3 / 158 / 3843 / 1483 | **unchanged — 0 B** |
 | `basic-reloc.rom` hash | `8b352603…` | **`2acb25db…`** — the scout build's hash, since the shipped code differs from it only in comments |
 | `zerobas-main-eu.rom` hash | `37d0f328…` | **CHANGES** |
-| `sub.rom` / `disk.rom` | `b3761022…` / `2c630d3d…` | **BOTH UNCHANGED** |
+| `overflow.rom` / `disk.rom` | `b3761022…` / `2c630d3d…` | **BOTH UNCHANGED** |
 | `lnblank-acceptance` `csv-tok` | pinned `' 5  0 '` | 🔴 **ROTS BY DESIGN → `' 40  0 '`**, §4.1 |
 | `deadcode` main / sub | 1566/287 · 1517/102 | **unchanged** — no label defined or deleted; `tape_save_basic` keeps its two `CSAVE` callers |
 | closure `--page1` | 585 + 43 | **unchanged** — a main-ROM edit is not in a sub-ROM tenant's closure |
@@ -200,7 +200,7 @@ would be invented rather than found.
 | sub page 1 | 1483 B | **1483 B** |
 
 ROM hashes: `basic-reloc.rom` `8b352603… → 2acb25db…` and `zerobas-main-eu.rom`
-`37d0f328… → fd0bfa21…`; `sub.rom b3761022…` and `disk.rom 2c630d3d…` **both
+`37d0f328… → fd0bfa21…`; `overflow.rom b3761022…` and `disk.rom 2c630d3d…` **both
 unchanged**. The six knife builds re-confirm it: every one moved those two and
 only those two, and the tree hashed back to all four baselines after the restore.
 
@@ -220,7 +220,7 @@ to declare DID-NOT-HAPPEN.
 | `sav-cas-a:*` unchanged | ✅ exact |
 | all four walls unchanged at **0 B** | ✅ 3 / 158 / 3843 / 1483 |
 | `basic-reloc.rom` = **`2acb25db…`**, the scout build's hash | ✅ exact — the shipped code differs from the scout only in comments |
-| `zerobas-main-eu.rom` moves; `sub.rom` + `disk.rom` hold | ✅ exact |
+| `zerobas-main-eu.rom` moves; `overflow.rom` + `disk.rom` hold | ✅ exact |
 | `lnblank` `csv-tok` rots → ` 40  0 `, de-pinned into the scored set | ✅ §6.5 |
 | `deadcode`, closure, `injector-check`, `audit-citations`, `preflight-check` counts | ✅ §6.5 |
 | **K-CS2's `castail` red set** | ❌ **under-counted: predicted 2, measured 4 — §6.4** |
@@ -291,7 +291,7 @@ main **1566 spans / 287 seeds** → 0 dead, sub **1517 / 102** → 0 dead
 `runtail` **9/9** · `castail` **31/31 + 1 pin** · `cassave` **20/20**.
 
 Hashes at the end of the corpus run, identical to §6.1 and to the six knife
-restores: `basic-reloc.rom 2acb25db…`, `sub.rom b3761022…`,
+restores: `basic-reloc.rom 2acb25db…`, `overflow.rom b3761022…`,
 `disk.rom 2c630d3d…`, `zerobas-main-eu.rom fd0bfa21…`.
 
 🎯 **`audit-citations` basic 186 → 187 IS THE PREDICTION THAT MATTERS HERE.**

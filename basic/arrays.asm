@@ -90,7 +90,7 @@ err_no_resume:  db      "No RESUME",0
 ; The variables begin right after the program, so whenever VARTAB moves (every
 ; program edit) they are gone. Like stock MSX-BASIC, a program edit clears them all.
 ; Callers: new_prog and new_prog_quiet (basic/files.asm), run_prog, clr_done,
-; relink (here and in the sub-ROM lineedit tenant).
+; relink (here and in the overflow ROM lineedit tenant).
 ; Also resets the string heap (heap_reset, basic/str-engine.asm): the whole
 ; chain (scalars, string scalars, arrays) is wiped, so nothing live can hold a
 ; reference into the heap and it is reclaimed at once. clear_vars (vars.asm)

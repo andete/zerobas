@@ -327,7 +327,7 @@ doc debt, not a gate. The design, the constraints, the knives and the gate live 
 [`spec-basic-arylv.md`](spec-basic-arylv.md).
 
 **All four ROMs hash identically to `112f569`** (`basic-reloc.rom 38d79ffd…`,
-`sub.rom 33af21eb…`, `disk.rom 2c630d3d…`, `zerobas-main-eu.rom 87afd9ea…`) and
+`overflow.rom 33af21eb…`, `disk.rom 2c630d3d…`, `zerobas-main-eu.rom 87afd9ea…`) and
 all four walls are unmoved (low **3 B**, page 1 **126 B**, sub p0 **3769 B**, sub
 p1 **1483 B**), which is the whole claim a measurement-only change has to
 support. `unit-test` **59/59**, `deadcode` main **1567/289 → 0** and sub

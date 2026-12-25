@@ -29,7 +29,7 @@ free 3→**12 B** (+9, NET SAVINGS — the relocated `ela_err`/`ela_abort_tm`/
 `ela_abort_fp`/`elas_err`/`elas_abort_fp` tails freed more than the two new
 `call`s + `jr`→`jp` conversions cost), `__MEAS_PAGE1_END` free 73→**13 B** (-60,
 the delta-correction arithmetic + the five relocated error tails); `make
-subrom-abi-check`/`subrom-closure-check` clean (118 routines, no page-1
+ovf-abi-check`/`ovf-closure-check` clean (118 routines, no page-1
 escape); `make unit-test` — `tests/test_arrays.py` **ALL PASS**; the SAME 5
 PRE-EXISTING unrelated host-test failures (`test_mid_stmt.py`/
 `test_str_compare.py`/`test_str_engine.py`/`test_str_fn.py`/
@@ -46,7 +46,7 @@ Builds on: [`archive/spec-basic-arrays.md`](archive/spec-basic-arrays.md) (arc +
 [`spec-basic-arrays-slice4a-string-heap.md`](spec-basic-arrays-slice4a-string-heap.md)
 (the heap 4b coexists with), [`decision-arrays-slice4-space.md`](decision-arrays-slice4-space.md)
 (shape-C space plan), and the sub-ROM tenant playbook
-([`subrom-tenant-playbook.md`](subrom-tenant-playbook.md)).
+([`overflow-tenant-playbook.md`](overflow-tenant-playbook.md)).
 
 Every address / routine below is cited to the current tree (working-tree-clean,
 11 commits ahead of origin, HEAD `cd8803c`). The whole slice is **repack-only**
@@ -139,11 +139,11 @@ $8001            PRGEND+2         (ARYEND=$0000)   FRETOP            C = min(HIM
 
 - Array base is computed **four times** as `(PRGEND)+2`:
   `sub/arrays.asm scv_find, scvf_go` (`ary_alloc`), `ary_find`,
-  [`sub/strheap.asm strheap_aryend`](../sub/strheap.asm) (`strheap_aryend`), and
+  [`overflow/strheap.asm strheap_aryend`](../overflow/strheap.asm) (`strheap_aryend`), and
   [`basic/arrays.asm ary_reset`](../basic/arrays.asm) (`ary_reset`).
 - Collision invariant `ARYEND ≤ FRETOP`; on a bump collision the allocator GCs the
   heap **once** and retries before OOM
-  (`sub/arrays.asm aal_tail`, [`sub/strheap.asm ha_attempt`](../sub/strheap.asm)).
+  (`sub/arrays.asm aal_tail`, [`overflow/strheap.asm ha_attempt`](../overflow/strheap.asm)).
 - The heap treats everything below `FRETOP` as opaque array region; **GC never
   touches array data** — it only needs a correct "top of the region below me"
   (`ARYEND`), re-derived each alloc.
@@ -246,13 +246,13 @@ playbook, 4b is a **shape-C** feature: pure-RAM pointer/memory bulk → a page-0
 sub-ROM tenant; thin `FAC`-adjacent glue stays main-side. This is exactly how arrays
 split.
 
-**Q4 locked — fold into the existing ARY tenant** (`SUBROM_IDX_ARY`,
+**Q4 locked — fold into the existing ARY tenant** (`OVF_IDX_ARY`,
 `sub/arrays.asm`) as **new `ARY_OP` op-codes**, not a new leaf.
 Rationale: scalars and arrays share one region `[PRGEND+2, FRETOP)` and the same
 `strheap_gc` collision retry; one tenant owning the whole region keeps the invariant
 in a single place, and the scalar ops' args/results fit the **existing `ARY_*` param
 block** (key + type in, addr + err out — identical to array resolve), so no new param
-block and no new `SUBROM_IDX` are needed.
+block and no new `OVF_IDX` are needed.
 
 | Piece | Home | Notes |
 |---|---|---|
@@ -262,9 +262,9 @@ block and no new `SUBROM_IDX` are needed.
 | `var_alloc_or_find` / `var_find_typed` | **become thin main glue** → set `ARY_OP` = scalar-find/alloc, `ary_engine_call`, read `ARY_ADDR` | reuses `ary_engine_call` + `ary_errmap` ([`basic/input.asm ary_engine_call`](../basic/input.asm)) verbatim |
 | `ARYTAB` derivation at the 4 array-anchor sites | **in place** (`(PRGEND)+2` → `(ARYTAB)`) | 2 tenant sites + `strheap_aryend` + `ary_reset` |
 
-**ABI** (reuse wholesale, [`basic/subromcall.asm subrom_call, subrom_absent_error`](../basic/subromcall.asm),
-[`basic/input.asm ary_engine_call`](../basic/input.asm)): `IX = SUBROM_ENTRY_BASE_P0 +
-3*SUBROM_IDX_ARY`; the **existing `ARY_*` param block** ([`sysvars.inc `ARY_OP``](../basic/sysvars.inc))
+**ABI** (reuse wholesale, [`basic/ovfcall.asm ovf_call, ovf_absent_error`](../basic/ovfcall.asm),
+[`basic/input.asm ary_engine_call`](../basic/input.asm)): `IX = OVF_ENTRY_BASE_P0 +
+3*OVF_IDX_ARY`; the **existing `ARY_*` param block** ([`sysvars.inc `ARY_OP``](../basic/sysvars.inc))
 carries op / `ARY_KEY` / `ARY_TYPE` in and `ARY_ADDR` / `ARY_ERR` out; new op-codes
 appended to the `ARY_OP` dispatch (append-only, after the current resolve/alloc/erase/
 copy-str set). `A`=result, `CF`=absent, DI. New tenant-err codes extend `ary_errmap`
@@ -287,7 +287,7 @@ in-page `strheap_gc`/`ary_stride` siblings — so the tenant still passes
 - `sub/arrays.asm` — **gains the scalar ops** (walk / insert-shift /
   collision-retry / reset, ~130–180 B est., new `ARY_OP` dispatch entries); and
   `ary_alloc` (524), `ary_find` (455) re-anchor base `(PRGEND)+2` → `(ARYTAB)`.
-- [`sub/strheap.asm`](../sub/strheap.asm) — `strheap_aryend` (331-341): base
+- [`overflow/strheap.asm`](../overflow/strheap.asm) — `strheap_aryend` (331-341): base
   `(PRGEND)+2` → `(ARYTAB)`.
 - [`basic/arrays.asm`](../basic/arrays.asm) — `ary_reset` (111-119) re-anchors on
   `ARYTAB`; add `vars_reset`/chain so scalar+array reset stay one call.
@@ -400,9 +400,9 @@ not whether to unify.
 matrix-invisible bug; 4a took 4 Fable passes): LDDR shift direction/overlap, the
 collision-before-move ordering (never move on OOM), `ARYTAB` consistency across all
 4 anchor sites + the heap's `strheap_aryend`, the edit/relink reset of *both*
-regions, register/`IX` clobber across the new `subrom_call`, and zero-fill width.
+regions, register/`IX` clobber across the new `ovf_call`, and zero-fill width.
 
-**Standing gates:** `check_tenant_closure` (ARY tenant + its new ops), `subrom-abi-check`,
+**Standing gates:** `check_tenant_closure` (ARY tenant + its new ops), `ovf-abi-check`,
 `__MEAS_LOW_END`/`__MEAS_PAGE1_END` re-measure (prove ≥0 main delta), lean
 byte-identity SHA, full `make array-acceptance` (119) + `make string-acceptance` (6),
 and the disk-interleaved heavy-churn case (a scalar-shift GC must not corrupt disk
@@ -445,8 +445,8 @@ pool; 4c retires it, reaching the faithful unified endpoint.
 - **Q3 — `ARYTAB` pointer:** ✅ **STORED live cell.** The scalar region has no
   self-describing terminator; a stored end pointer is cleaner, 2 B trivial against the
   128 B freed.
-- **Q4 — tenant boundary:** ✅ **FOLD into the ARY tenant** (`SUBROM_IDX_ARY`) as new
-  `ARY_OP` ops reusing the `ARY_*` param block — no new leaf, no new `SUBROM_IDX`
+- **Q4 — tenant boundary:** ✅ **FOLD into the ARY tenant** (`OVF_IDX_ARY`) as new
+  `ARY_OP` ops reusing the `ARY_*` param block — no new leaf, no new `OVF_IDX`
   (§4). One tenant owns the whole `[PRGEND+2, FRETOP)` region and the shared
   `strheap_gc` retry.
 
@@ -462,7 +462,7 @@ Recorded per the arc's standing discipline (every slice logs what the plan
 didn't anticipate, not just what passed):
 
 1. **A fifth `(PRGEND)+2` array-anchor site**, beyond the four §5 named
-   (`ary_alloc`, `ary_find`, `strheap_aryend`, `ary_reset`): `sub/strheap.asm`
+   (`ary_alloc`, `ary_find`, `strheap_aryend`, `ary_reset`): `overflow/strheap.asm`
    `sg_walk_arrays` (the GC root-walker's own array-region traversal) derived
    `ARYBASE` the identical way and needed the SAME `(ARYTAB)` re-anchor. Found
    by `grep -rn "(PRGEND)"` across `sub/` + `basic/` before touching any code,
@@ -597,7 +597,7 @@ all (see "Space accounting" below).
 `deftbl_lookup`, inside the existing `IF ROM_BASE < $4000` block) — reached from
 `basic/arrays.asm` (low region) by an ordinary same-bank `call`/`jp` (low region
 and page 1 are the main ROM's co-mapped slot-0 pages, NOT a sub-ROM bank switch
-— no `subrom_call`/CALSLT needed, unlike the `SUBROM_IDX_ARY` tenant). Two apply
+— no `ovf_call`/CALSLT needed, unlike the `OVF_IDX_ARY` tenant). Two apply
 variants because the two call sites have different live registers at the
 correction point: `ex_let_arr` already has the cursor parked in IX (so
 `ary_apply_offset` clobbers HL freely, returning the corrected address IN HL,
@@ -696,7 +696,7 @@ OFFSET arithmetic wraparound-proof) and ran an 18-case empirical battery (two
 at the gap boundary) — all clean. Confirmed SOUND: the anchor-site audit (all 5
 array-base sites read `(ARYTAB)`; the 2 remaining `(PRGEND)+2` derivations are the
 correct *scalar*-region base), register/flag clobber (IX **and** the newly-relevant
-IY across `subrom_call` — no main-side IY holder spans a scalar-var call; FAC/ARGA/
+IY across `ovf_call` — no main-side IY holder spans a scalar-var call; FAC/ARGA/
 `VS_INT_VAL` untouched by tenant+GC), `scv_alloc` (`dec sp`/`inc sp` 19/19/19, LDDR
 high→low correct for the growing overlap, collision-checked before any move, zero-fill
 width 2/4/8), reset completeness (every `PRGEND` writer funnels through `relink`/

@@ -40,7 +40,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "probes", "lib"))
 import probe_tmp                                                  # noqa: E402
 
-ROMS = ("build/zerobas-main-eu.rom", "build/sub.rom")
+ROMS = ("build/zerobas-main-eu.rom", "build/overflow.rom")
 
 # Every row carrying a RECOGNISED `$$`, which is the widest any arm can move.
 DOLLAR_ROWS = {"s.wide", "s.full", "s.neg", "s.dec", "s.ovf", "s.comma",
@@ -55,12 +55,12 @@ ARMS = {
               DOLLAR_ROWS - {"s.full", "s.ovf"}),
     # Claim 2, minimally: the character still occupies its column, so this is
     # the EMISSION alone and not the length accounting.
-    "K-PD2": ("sub/printusing.asm",
+    "K-PD2": ("overflow/printusing.asm",
               "pet_dol:\n                ld      a,'$'",
               "pet_dol:\n                ld      a,' '",
               DOLLAR_ROWS),
     # Claim 3: skip the sign hand-off, so the `$` lands in front of the sign.
-    "K-PD3": ("sub/printusing.asm",
+    "K-PD3": ("overflow/printusing.asm",
               "                cp      '-'\n                jr      z,pet_dol_sign\n"
               "                cp      '+'\n                jr      nz,pet_dol",
               "                jr      pet_dol",

@@ -10,8 +10,8 @@ one; restore in `finally`; calibrate the parser on a clean log, a planted one an
 a row-deleted one BEFORE the baseline runs.
 
 ⚠️ THIS SLICE CUTS `basic/graphics.asm`, so `build/basic-reloc.rom` is the image
-that must move and `build/sub.rom` must NOT -- the mirror of D-PAINTS2SEED, which
-cut sub/graphics.asm and moved only sub.rom. The runner prints both and names
+that must move and `build/overflow.rom` must NOT -- the mirror of D-PAINTS2SEED, which
+cut sub/graphics.asm and moved only overflow.rom. The runner prints both and names
 which one moved, because a guard watching the wrong image halts with the right
 verdict and the wrong reason.
 
@@ -44,7 +44,7 @@ import hashlib, os, pathlib, re, subprocess, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC  = ROOT / "basic/graphics.asm"
-ROMS = [ROOT / "build/basic-reloc.rom", ROOT / "build/sub.rom"]
+ROMS = [ROOT / "build/basic-reloc.rom", ROOT / "build/overflow.rom"]
 
 # label -> the value BOTH references printed (2026-08-22), which is also what the
 # fixed build prints. Kept lean on the SLOW rows: bd2.* run at step=90 (a
@@ -140,7 +140,7 @@ def hashes():
 
 
 def moved(base, now):
-    names = ["basic-reloc.rom", "sub.rom"]
+    names = ["basic-reloc.rom", "overflow.rom"]
     return [n for n, b, c in zip(names, base, now) if b != c]
 
 

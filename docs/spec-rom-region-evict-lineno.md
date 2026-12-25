@@ -18,8 +18,8 @@ by BUILDING it** — because every eviction in the arc's history was dominated b
 **Three results.** (1) 🔴 The **sub page-0 entry table is FULL** — 13 rows,
 `$0010..$0036`, **one spare byte** before the fixed `$0038` vector. No new page-0
 tenant fits, so the review's "prefer page 0" costing rule is not merely a
-preference today, it is *unavailable* without relocating `SUBROM_ENTRY_BASE_P0`.
-The fact is recorded in `sub/sub.asm` and `sub/equates.inc` (and re-measured here,
+preference today, it is *unavailable* without relocating `OVF_ENTRY_BASE_P0`.
+The fact is recorded in `overflow/overflow.asm` and `overflow/equates.inc` (and re-measured here,
 because filed claims are claims); **what is new is that the review's own rank-4
 recommendation contradicts it**, and nothing connected the two. (2) 🔴 `carve_scout.py` — the third sibling of the
 two tools D-PINDATA fixed — had the **same data-reference blind spot**, and it
@@ -50,7 +50,7 @@ Baseline, cold, at `a191119`:
 | main low `$2812-$3FFF` free | **23 B** |
 | main page 1 `$4000-$7FFF` free | **301 B** (`__MEAS_PAGE1_END` `$7ED3`) |
 | `build/basic-reloc.rom` | `057d6a4f5363…` |
-| `build/sub.rom` | `5aef318139a8…` |
+| `build/overflow.rom` | `5aef318139a8…` |
 | sub page 0 / page 1 trailing `$FF` | **3913 B** / **2411 B** |
 | closure walks | abi **122**+4 · `--page0` **718**+15 · `--page1` **515**+41 |
 | dead-code sweep | main **1556** spans / **284** seeds → 0 · sub **1443** / **100** → 0 (+1 allowlisted) |
@@ -85,9 +85,9 @@ time in this tool** ([[carve-scout-before-proposing]] point 5).
 
 ### 2.2 🔴 The page-0 entry table has ONE SPARE BYTE
 
-[`sub/sub.asm sub_p0_table`](../sub/sub.asm)'s own comment says so; **filed claims are
+[`overflow/overflow.asm ovf_p0_table`](../overflow/overflow.asm)'s own comment says so; **filed claims are
 claims** ([[filed-justification-is-a-claim]] — five slices, five wrong), so it was
-re-measured from `build/sub.rom` and `build/sub.sym`:
+re-measured from `build/overflow.rom` and `build/overflow.sym`:
 
 | | measured |
 |---|---|
@@ -99,8 +99,8 @@ re-measured from `build/sub.rom` and `build/sub.sym`:
 
 **The comment is right.** So rank 4's "prefer page 0" is, today, not a preference
 between two open options — page 0 is closed. Opening it means relocating
-`SUBROM_ENTRY_BASE_P0` past `$0038` (both `equ` sites, `basic/sysvars.inc` and
-`sub/equates.inc`, plus the `IF $ - SUBROM_ENTRY_BASE_P0` header assert). That is
+`OVF_ENTRY_BASE_P0` past `$0038` (both `equ` sites, `basic/sysvars.inc` and
+`overflow/equates.inc`, plus the `IF $ - OVF_ENTRY_BASE_P0` header assert). That is
 cheap and mechanical, but it is an **ABI move** and it is not this slice's scope.
 Filed in `TODO.md`.
 
@@ -125,7 +125,7 @@ Clusters ≥ 50 B whose whole closure is page-0/page-1 legal:
 | 78 B | 2 (`trap_return_check`, `ztrap_entry` 9 callers) | `traps.asm` | rejected: T4/T5 measure handler cost in **jiffies**, and `ztrap_entry` costs 9 stubs |
 | 74 B / 66 B / 64 B / … | 5–7 each | mixed | rejected on stub count |
 
-⚠️ **My exploratory sweep treated `subrom_call` as non-propagating** (the scout's
+⚠️ **My exploratory sweep treated `ovf_call` as non-propagating** (the scout's
 own depth-1 "plumbing is re-expressible" rule, applied transitively). That rule is
 **unsound when the plumbing call targets a tenant on the OTHER island**, which is
 exactly what hid `fat.asm`'s `fatprim_bounce`. The shipped tool does **not** do
@@ -191,7 +191,7 @@ future rank-4 candidate that genuinely needs main page 1 will be blocked by.
 
 ### 3.1 What changes
 
-1. **`sub/lineno.asm` (new)** — `parseln_tenant`, page-1 index 23. The scanner
+1. **`overflow/lineno.asm` (new)** — `parseln_tenant`, page-1 index 23. The scanner
    body moves **VERBATIM**, internal labels and all (`pl_lp`, `pl_sat`,
    `pl_blank`, `pl_bl_lp`, `pl_bl_end`), so the diff against
    `git show a191119:basic/program.asm` is a pure move. The single renamed label
@@ -205,16 +205,16 @@ future rank-4 candidate that genuinely needs main page 1 will be blocked by.
                    ret
    ```
 
-   Marshalling via RAM is the ABI, not caution: `subrom_call` passes `HL`/`DE`
+   Marshalling via RAM is the ABI, not caution: `ovf_call` passes `HL`/`DE`
    **in**, and results ride in RAM — `fatprim_bounce` reloads
    `ld hl,(DISKOP_HL)` / `ld a,(DISKOP_A)` for exactly this reason.
 
 2. **`basic/program.asm`** — the 73 B body becomes an 18 B stub:
 
    ```
-   parse_lineno:   ld ix,SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_PARSELN
-                   call subrom_call
-                   jp c,subrom_absent_error
+   parse_lineno:   ld ix,OVF_ENTRY_BASE_P1 + 3*OVF_IDX_PARSELN
+                   call ovf_call
+                   jp c,ovf_absent_error
                    ld bc,(PLN_NUM)
                    ld hl,(PLN_PTR)
                    ret
@@ -224,12 +224,12 @@ future rank-4 candidate that genuinely needs main page 1 will be blocked by.
 
 3. **`basic/sysvars.inc`** — `PLN_NUM` `$E234`, `PLN_PTR` `$E236`, inside the
    free `$E234..$E23F` window (§4 of the review); leaves `$E238..$E23F`.
-4. **`sub/equates.inc` + `basic/sysvars.inc`** — `SUBROM_IDX_PARSELN equ 23`,
+4. **`overflow/equates.inc` + `basic/sysvars.inc`** — `OVF_IDX_PARSELN equ 23`,
    the IFNDEF-guarded mirror pair.
-5. **`sub/sub.asm`** — one `jp parseln_tenant` table row + one `include`.
-6. **`Makefile`** — `sub/lineno.asm` added to `SUB_PARTS`
+5. **`overflow/overflow.asm`** — one `jp parseln_tenant` table row + one `include`.
+6. **`Makefile`** — `overflow/lineno.asm` added to `OVF_PARTS`
    ([[makefile-subparts-stale-tenant]]: a missing prerequisite silently ships a
-   stale `sub.rom`).
+   stale `overflow.rom`).
 
 ### 3.2 What does NOT change
 
@@ -239,7 +239,7 @@ contract, the `pl_bl_end` zero-separator rule — none of it is touched. This is
 
 ### 3.3 Stated coverage limit, before running
 
-The stub's absent-sub-ROM arm (`jp c,subrom_absent_error`) is **not reachable on
+The stub's absent-sub-ROM arm (`jp c,ovf_absent_error`) is **not reachable on
 the merged machine**, which always ships the sub-ROM — the same limit every other
 tenant stub carries. It is not gated here and this slice does not claim it is.
 
@@ -301,10 +301,10 @@ carries a row set instead of a boot failure.
 
 ## 5bis. What landed, and what it measured
 
-Shipped: [`sub/lineno.asm`](../sub/lineno.asm) (new page-1 tenant, index 23),
+Shipped: [`overflow/lineno.asm`](../overflow/lineno.asm) (new page-1 tenant, index 23),
 [`basic/program.asm`](../basic/program.asm) (the 18 B stub),
-`SUBROM_IDX_PARSELN` + `PLN_NUM`/`PLN_PTR`, one `sub_p1_table` row, one
-`SUB_PARTS` prerequisite, and the data pass in
+`OVF_IDX_PARSELN` + `PLN_NUM`/`PLN_PTR`, one `ovf_p1_table` row, one
+`OVF_PARTS` prerequisite, and the data pass in
 [`tools/carve_scout.py`](../tools/carve_scout.py).
 
 ### 5bis.1 GREEN, scored
@@ -318,7 +318,7 @@ Shipped: [`sub/lineno.asm`](../sub/lineno.asm) (new page-1 tenant, index 23),
 | G5 | 🔴 **3 of 6 numbers wrong** — see below |
 | G6 | ✅ `parse_lineno` grades `page-0-tenant CLEAN` **before and after** the tool fix |
 | G7 | ✅ `lnblank-acceptance REPEAT=2` **536/536** (2:34) · `lnblank-say-acceptance` **204/204** (4:36) · `linemax` **60/60** · unit **58/58** |
-| **G8** | ✅ **added after the fact, and it is the strongest row here:** the 73 B body at its new address `$76A3..$76EC` in `sub.rom` is **byte-identical** to `$750F..$7558` in `a191119`'s `basic-reloc.rom`. The move is provably verbatim, not verbatim-by-assertion |
+| **G8** | ✅ **added after the fact, and it is the strongest row here:** the 73 B body at its new address `$76A3..$76EC` in `overflow.rom` is **byte-identical** to `$750F..$7558` in `a191119`'s `basic-reloc.rom`. The move is provably verbatim, not verbatim-by-assertion |
 
 🔴 **G5 was wrong three ways, and my own predictions were the claim being
 tested** ([[filed-justification-is-a-claim]] — this time with me as the author,
@@ -330,10 +330,10 @@ for the second slice running). Measured: main **1551** spans ✅ / **285** seeds
   that `check_dead_code` gives every *file* a `@prologue:` span, which is also a
   seed. A new file costs one of each before it contains anything.
 * 🔴 **main +1 seed because of my own prose.** `external_names` scans `sub/` and
-  `tools/` for identifiers *anywhere*, comments included. `sub/lineno.asm`'s
+  `tools/` for identifiers *anywhere*, comments included. `overflow/lineno.asm`'s
   header names `fatprim_bounce` and `trap_return_check` while explaining why
   those candidates were **rejected**, which seeds both; `pl_bl_end` (named in
-  `sub/tkfloat.asm`) left the main build. 284 − 1 + 2 = 285, exactly. This is the
+  `overflow/tkfloat.asm`) left the main build. 284 − 1 + 2 = 285, exactly. This is the
   hazard D-PINDATA filed against `tools/*.py` comments, and it is **wider than
   filed**: `sub/` counts too, and the trigger here was *documenting a rejection*.
   Nothing is masked (0 dead before and after) — see §7.
@@ -356,7 +356,7 @@ down.** `call new_prog` from `parseln_tenant` — a call straight into main page
 switched OUT while a page-1 tenant runs — and
 `check_tenant_closure --page1` printed `OK … No main-page-1 escape`, **rc 0**.
 The closure grew **522 → 523**, so the edge *was* walked; it was dropped at the
-classification step, because the gate resolves addresses from `build/sub.sym` and
+classification step, because the gate resolves addresses from `build/overflow.sym` and
 `new_prog` is a **main** label that does not exist there (`syms.get(n) is None →
 continue`).
 
@@ -404,7 +404,7 @@ tree.
 
 `unit-test` **58/58** · `basic-reloc` (carries `deadcode` + all three closure
 walks) · `preflight-check` **0 unguarded** · `injector-check` **ALL PASS** ·
-`latch-check` **16/16** · `subrom-acceptance` PASS ·
+`latch-check` **16/16** · `ovf-acceptance` PASS ·
 `lnblank-acceptance REPEAT=2` **536/536** · `lnblank-say-acceptance` **204/204** ·
 `linemax-acceptance` **60/60** · `dexp5-pin` **16/16** · `probe` OK ·
 `diskbasic-acceptance` **34/34** · `error-trap-acceptance` ALL PASS ·
@@ -417,7 +417,7 @@ walks) · `preflight-check` **0 unguarded** · `injector-check` **ALL PASS** ·
 time, per [[capture-a-flaky-gate-in-full]]).
 
 **Blast radius, and why it is this wide.** Unlike D-PINDATA, this slice moves ROM
-bytes: every main page-1 label above `$750F` shifts down 55 B and `sub.rom`
+bytes: every main page-1 label above `$750F` shifts down 55 B and `overflow.rom`
 changes. Nothing in the sub image moves (`lineno.asm` is included last, before
 the pad), the low region is untouched, and the 11 resident-ABI addresses are
 unchanged — which is why the disk/float/graphics half of the corpus is a
@@ -429,8 +429,8 @@ regression check rather than a targeted one.
 
 * 🔴 **The sub page-0 entry table is FULL** — 13 rows, one spare byte before the
   fixed `$0038` vector. **The review's rank-4 rule "prefer page 0" cannot be
-  applied to any future candidate** without relocating `SUBROM_ENTRY_BASE_P0`
-  past the vector (two `equ` sites + the `IF $ - SUBROM_ENTRY_BASE_P0` header
+  applied to any future candidate** without relocating `OVF_ENTRY_BASE_P0`
+  past the vector (two `equ` sites + the `IF $ - OVF_ENTRY_BASE_P0` header
   assert; every call site is symbolic, so the move is mechanical). Cheap, but an
   ABI move, and not costed here. **The next rank-4 candidate that genuinely needs
   to call main page 1 is blocked until it is done.**

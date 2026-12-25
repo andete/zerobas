@@ -79,7 +79,7 @@ def main():
     for lo, hi in cand:
         print(f"   ${lo:04X}..${hi:04X} {hi - lo + 1:4d} B")
     tabs = {"main": syms(os.path.join(REPO, "build", "basic-reloc.sym")),
-            "sub": syms(os.path.join(REPO, "build", "sub.sym"))}
+            "sub": syms(os.path.join(REPO, "build", "overflow.sym"))}
     for machine in MACHINES:
         hits = {}
         for name, lines in CASES.items():

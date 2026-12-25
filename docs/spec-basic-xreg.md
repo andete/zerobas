@@ -55,7 +55,7 @@ anything else can judge it.
 
 🟢 **DRAFT 2, with the caller widened, is decisive:**
 
-    python3 tools/check_tenant_closure.py build/basic-reloc.sym sub/basic-resident-abi.inc
+    python3 tools/check_tenant_closure.py build/basic-reloc.sym overflow/basic-resident-abi.inc
     FAIL: page-1 escapes in the tenant's resident closure — these routines/bytes
     are switched OUT while the page-1 tenant runs, so calling or reading them
     affn_found = 6739  <- called
@@ -201,7 +201,7 @@ their filed estimate:
 * **The servicer's answer in `E`: 5 B, not ~9.** Three sites lose their
   `ld (FN_REQ),a` (3 B each), but two of them must set the register AFTER the
   `call` that would clobber it, which costs the saving back in branch
-  restructuring. And it leans on `subrom_call`'s DE pass-through, which is
+  restructuring. And it leans on `ovf_call`'s DE pass-through, which is
   documented (*"a tenant may take DE as an arg"*) but unexercised while the
   tenant is a stub.
 

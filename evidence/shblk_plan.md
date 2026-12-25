@@ -26,7 +26,7 @@ segment of every main routine below is read from that sym). Raw instruments, bes
 * **The design (Variant B, recommended): `sh_go`** — one 21 B main helper. The caller loads the op
   in A and up to three argument words in HL / DE / BC (a 4th, MID$'s `m`, is pushed by the caller
   before the `call`). `sh_go` pushes BC, DE, HL, AF — that IS the block, 8 B on the Z80 stack —
-  passes its address in HL through `subrom_call` (HL/DE pass through: [basic/subromcall.asm](basic/subromcall.asm):75),
+  passes its address in HL through `subrom_call` (HL/DE pass through: [basic/subromcall.asm](basic/ovfcall.asm):75),
   and on return pops AF, HL, DE, BC: **A = ERR (flags set), HL/DE/BC = the slots the tenant
   overwrote with results, or the caller's own values where it did not.** The tenant does
   `push hl / pop iy` once and addresses the block as `(iy+d)`. Results live in RAM (the block), so
@@ -273,7 +273,7 @@ ERR; ⚠️ sh_oct_build / sh_bin_build's OOM exits were not traced line by line
 Results never ride back in registers through CALSLT: the tree's lore disagrees with itself —
 "CALSLT does NOT preserve A" ([basic/expr.asm](basic/expr.asm):2202, [sub/errtrap.asm](sub/errtrap.asm):27,
 [tests/test_msgsub.py](tests/test_msgsub.py):112) against "A = tenant's result"
-([basic/subromcall.asm](basic/subromcall.asm):80, [basic/PROVENANCE.md](basic/PROVENANCE.md):1205). `sh_go`
+([basic/subromcall.asm](basic/ovfcall.asm):80, [basic/PROVENANCE.md](basic/PROVENANCE.md):1205). `sh_go`
 pops its results from RAM, so either reading is fine. (Disclosure: while checking this I opened
 C-BIOS's own `src/slot.asm` calslt source in the sibling checkout — source text, not a ROM image —
 before the session's permission check stopped further reading; nothing in this design depends on

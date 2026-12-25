@@ -123,7 +123,7 @@ load, which is precisely why the routine uses the `STRCAT_R` global).
 (`$2812–$3FFF`) is **0 bytes free** — `__MEAS_LOW_END == $4000`. Slice 3 consumed
 the last of it (65-B string elements + the D1 `is_letter` guard + the
 `ary_op0_resolve` dedup). So the +6 fix **overflows the hard `$4000` guard**
-([main.asm `SUB_BUILD`](../basic/main.asm), the
+([main.asm `OVF_BUILD`](../basic/main.asm), the
 `STRING_ENGINE_OVERRAN_4000...LOW_REGION_FULL` tripwire — confirmed 2026-07-16 by
 applying the fix and building). The old "77 bytes free at HEAD" note above was the
 PRE-slice-3 baseline and no longer holds.

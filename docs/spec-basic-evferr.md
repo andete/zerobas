@@ -130,7 +130,7 @@ page-0 low region free = 45 B    page-1 free = 107 B
 sub page 0 free = 2464 B         sub page 1 free = 1622 B
 ```
 
-and `basic-reloc.rom` **moved** (`41b8c4ed` → `6db7c1f0`) with `sub.rom`
+and `basic-reloc.rom` **moved** (`41b8c4ed` → `6db7c1f0`) with `overflow.rom`
 unchanged (`ae796ccb`), which is the pair of checks a 0 B claim needs: the wall
 says it cost nothing, the hash says it happened
 ([[apparatus-is-part-of-the-measurement]] — *"a 5 B edit that costs 0 B has not
@@ -250,7 +250,7 @@ the tail and re-supplied by the second — and that is precisely the accident
 | K-EV5 | EOF `ev_f_ifc` → `ev_f_empty` | `e.eofcrt` → 2 only | 1 | ✅ EXACT |
 | K-EV6 | delete `vptr_unset`'s close check | `v.noclose` + `d.strunset` → 5 | 2 | ✅ EXACT |
 
-**5 of 6 EXACT**, restore byte-exact (`fa720d6a`), `sub.rom` unmoved throughout.
+**5 of 6 EXACT**, restore byte-exact (`fa720d6a`), `overflow.rom` unmoved throughout.
 
 🎯 **K-EV3 AND K-EV4 ARE WHAT THIS ITEM EXISTS FOR.** Each moved exactly ONE
 row, and neither moved `v.nopar` or `v.badarg` — the rows the filing cited as

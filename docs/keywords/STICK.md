@@ -86,7 +86,7 @@ because its rows need a key held or a joystick pressed.
   measured first ([i1_input_notes.md](../../evidence/i1_input_notes.md)).
   The C-BIOS routine it calls already matched the reference's direction table
   exactly, so `STICK` is a thin wrapper. The room for it was made by moving
-  `BEEP`'s body into the sub-ROM.
+  `BEEP`'s body into the overflow ROM.
 - **Building its tests found a bug in its neighbours.** `PRINT PEEK` with no
   parentheses read 0 on zerobas instead of `Syntax error`, and the same held
   for `VPEEK`, `INP`, `EOF` and `LOF`. Fixed the same day.

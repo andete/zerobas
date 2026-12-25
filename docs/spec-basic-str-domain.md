@@ -197,7 +197,7 @@ calls it, so the direction is proven, not new.
 ### 4.2 Registers — why no guard bytes are needed
 
 `get_int16_checked` **guards HL** across the conversion (its own header says so,
-`sub/lineedit.asm ste_done`) and `get_byte_arg` returns `D=0, E=byte` with only `A`
+`overflow/lineedit.asm ste_done`) and `get_byte_arg` returns `D=0, E=byte` with only `A`
 clobbered. Every site keeps its token cursor in `HL` and either has `BC` on the
 stack or dead. `IX` is not an issue: `str_fn_space` already does exactly
 `eval` + `get_byte_arg` inside the same `$FF` dispatch context, and `SPACE$`

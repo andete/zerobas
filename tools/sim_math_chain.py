@@ -28,7 +28,7 @@ hardware oracle. The on-hardware gate (basic_probe_math_conv.py) is the
 final per-input arbiter; its truth-bound tolerances carry that 1-ulp
 margin. (Promoting the review's faithful-core model here is a 2e follow-up.)
 
-Constants/coefficients are PARSED FROM sub/math-coeffs.inc -- the sim
+Constants/coefficients are PARSED FROM overflow/math-coeffs.inc -- the sim
 validates the artifact that actually ships, not a recomputation.
 
 Run: python3 tools/sim_math_chain.py            (report + assert bounds)
@@ -40,7 +40,7 @@ from decimal import Decimal as D
 
 decimal.getcontext().prec = 60
 
-INC = os.path.join(os.path.dirname(__file__), "..", "sub", "math-coeffs.inc")
+INC = os.path.join(os.path.dirname(__file__), "..", "overflow", "math-coeffs.inc")
 
 # Bounds asserted by this sim (and mirrored by the gate probe): measured on
 # the batteries below, they are the DOCUMENTED bounded-deviation envelopes
@@ -100,7 +100,7 @@ MAXV = D("9.9999999999999E+62")     # FPNUM magnitude ceiling (dexp +63)
 MINV = D("1E-64")                   # smallest positive normal (dexp -63)
 
 
-# ---- parse sub/math-coeffs.inc ----------------------------------------------
+# ---- parse overflow/math-coeffs.inc ----------------------------------------------
 def parse_inc(path=INC):
     """Return {label: Decimal | [Decimal, ...]} from the generated include.
     Count-prefixed coefficient tables come back as ASCENDING c[0..deg]."""

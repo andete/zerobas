@@ -230,7 +230,7 @@ refuses to make one.
 
 > ✅ **OBSTACLE (3) IS CLOSED — 2026-08-22, LATER THE SAME DAY.**
 > [D-DUPSPAN](spec-basic-dupspan.md) spent the §8 survey: main page 1 went
-> **4 B → 54 B (+50 B)**, `sub.rom` byte-identical. §8's own estimate for the
+> **4 B → 54 B (+50 B)**, `overflow.rom` byte-identical. §8's own estimate for the
 > two error-tail families was *"~45–55 B net"* and the measurement is **50**.
 > **The reading below is left standing as the reading that was true when it was
 > taken** — the conclusion it supports (*"even the statement side alone does not
@@ -248,7 +248,7 @@ refuses to make one.
 | sub page 1 | 1624 B |
 
 ⚠️ **It is resident wherever it lands.** `FN` evaluation calls `eval`, which is
-main page 1, and no sub-ROM tenant can reach main page 1 — `check_sub_walls`'
+main page 1, and no sub-ROM tenant can reach main page 1 — `check_ovf_walls`'
 own closure gate proves it both ways. The `DEF FN` **statement** could be a
 page-0 tenant sharing `ex_deftype`'s existing glue (it needs no `eval` at all);
 the **call** cannot.
@@ -455,7 +455,7 @@ restored to a byte-identical source and those same hashes afterwards.
 
 **10 of 10, no knife going blind, no predicted set moving.** 🎯 And the two-ROM
 guard earned its place in passing: `paintmc`'s K-PM1 reports
-`roms=('815bb553','ef386d67')`, i.e. **only `sub.rom` moved** — a runner watching
+`roms=('815bb553','ef386d67')`, i.e. **only `overflow.rom` moved** — a runner watching
 the main image alone would have aborted with *"make skipped the build"* when make
 had done nothing wrong.
 

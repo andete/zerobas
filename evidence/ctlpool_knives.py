@@ -50,7 +50,7 @@ import knife_guard                                                # noqa: E402
 
 TMP = "scratchpad/ctlpool_knives"
 PROG = "basic/program.asm"
-SUBSH = "sub/strheap.asm"
+SUBSH = "overflow/strheap.asm"
 STRENG = "basic/str-engine.asm"
 
 GATES = {

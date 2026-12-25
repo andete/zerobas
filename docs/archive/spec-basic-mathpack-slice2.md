@@ -1,4 +1,4 @@
-<!-- Provenance: own-design spec over our own decimal float core + the ratified sub-ROM page-1 tenant ABI (spec-basic-subrom-mathpack.md). Per-function behaviour is characterized black-box from the Philips VG-8020 oracle (PRINT output only) and coefficient sets are OWN decimal-minimax derivations or published approximation tables (Cody & Waite, Hart, Abramowitz & Stegun) — NEVER MSX ROM disassembly (see PROVENANCE.md). -->
+<!-- Provenance: own-design spec over our own decimal float core + the ratified sub-ROM page-1 tenant ABI (spec-basic-overflow-rom-mathpack.md). Per-function behaviour is characterized black-box from the Philips VG-8020 oracle (PRINT output only) and coefficient sets are OWN decimal-minimax derivations or published approximation tables (Cody & Waite, Hart, Abramowitz & Stegun) — NEVER MSX ROM disassembly (see PROVENANCE.md). -->
 # Spec — BASIC math pack **slice 2: transcendentals** (DRAFT, awaiting sign-off)
 
 > Archived: the history of how the pack was built. The current design is [docs/mathpack.md](../mathpack.md).
@@ -14,7 +14,7 @@ campaign** (§1, run this session, the same method [spec-basic-math-pack.md](../
 
 Builds on the float core ([spec-basic-float-core.md](spec-basic-float-core.md), F1+F2+F3
 concluded) and the **proven** sub-ROM page-1 tenant mechanism
-([spec-basic-subrom-mathpack.md](../spec-basic-subrom-mathpack.md) — `fp_sqrt` is the first
+([spec-basic-overflow-rom-mathpack.md](../spec-basic-overflow-rom-mathpack.md) — `fp_sqrt` is the first
 tenant; resident-ABI import + `check_tenant_closure.py` closure gate already exist).
 
 ---
@@ -136,7 +136,7 @@ reference's bits exists. **This is the same documented-deviation boundary as div
 ## 3. Placement — sub-ROM slot 3-2, **PAGE 1 tenant** (mechanism already proven)
 
 Each function is a page-1 tenant of `zerobas-sub`, exactly like the migrated `fp_sqrt`
-(spec-basic-subrom-mathpack §2–§4). Rationale is settled there: a page-1 tenant keeps
+(spec-basic-overflow-rom-mathpack §2–§4). Rationale is settled there: a page-1 tenant keeps
 slot-0 **page 0 = BIOS + BCD float core** mapped (so the body calls resident `fp_*`
 directly) and **may EI** for long iteration.
 
@@ -282,7 +282,7 @@ on this contract, Fable review after.
   entry to [basic/kwtable.inc](../../basic/kwtable.inc) (repack-only, the "math pack slice 2a"
   block). Gate confirms the byte vs the real crunch.
 - **Tenant index:** `SUBROM_IDX_ATN equ 2` (append after `SUBROM_IDX_SQR`=1; never renumber).
-  Append `jp fp_atan` at index 2 of `sub_p1_table` ([sub/sub.asm](../../sub/sub.asm)).
+  Append `jp fp_atan` at index 2 of `sub_p1_table` ([sub/sub.asm](../../overflow/overflow.asm)).
 
 ### 11.2 Algorithm — Cody-Waite ATAN (decimal, OWN minimax), NOT halving+series
 
@@ -346,7 +346,7 @@ operand — never the raw post-op ARGA guard bytes.
 
 `fp_atan`'s direct resident callees: `fp_add · fp_sub · fp_mul · fp_div · fp_cmp ·
 dig15_iszero · widen_fac_to · widen_uint_to · arga_pack_fac` — **all already in**
-[sub/basic-resident-abi.inc](../../sub/basic-resident-abi.inc) (the SQR import set). No new
+[sub/basic-resident-abi.inc](../../overflow/basic-resident-abi.inc) (the SQR import set). No new
 page-0 relocation needed. `fp_poly_horner` + the constants are tenant-local (page-1).
 `check_tenant_closure.py` re-audits the full transitive closure automatically and must stay
 green (the `cmp16_bits`/`div10` escape class is already fenced).
@@ -497,8 +497,8 @@ overwhelming (see table).*
 
 ### 12.2 Home + tokens + dispatch
 
-- **Homes:** bodies `fp_exp` ([sub/fp_exp.asm](../../sub/fp_exp.asm)) + `fp_log`
-  ([sub/fp_log.asm](../../sub/fp_log.asm)), page-1 tenants after `fp_atan`, both REUSING
+- **Homes:** bodies `fp_exp` ([sub/fp_exp.asm](../../overflow/fp_exp.asm)) + `fp_log`
+  ([sub/fp_log.asm](../../overflow/fp_log.asm)), page-1 tenants after `fp_atan`, both REUSING
   `fp_poly_horner` + `fat_copy18` (same assembly unit — direct call). Main-ROM stubs
   `evmc_exp`/`evmc_log` (repack-only, `IF ROM_BASE < $4000`). Lean 16 KB `basic.rom`
   **byte-identical**.
@@ -1142,7 +1142,7 @@ precondition at generation time):
 
 ### 14.4 Home + tokens + dispatch
 
-- **Home:** one body file [sub/fp_sin.asm](../../sub/fp_sin.asm) holding the **shared
+- **Home:** one body file [sub/fp_sin.asm](../../overflow/fp_sin.asm) holding the **shared
   `sincos_kernel`** plus three thin tenant entries `fp_sin`/`fp_cos`/`fp_tan`, page-1
   tenants after `fp_pow`. REUSES `fp_poly_horner` + `fat_copy18` directly (same assembly
   unit; sub.asm includes fp_atan.asm…fp_pow.asm before this file). Main-ROM stubs

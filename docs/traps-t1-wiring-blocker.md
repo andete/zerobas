@@ -10,7 +10,7 @@
 ## ✅✅ RESOLVED (2026-07-24, commit c355c1d) — H.TIMI page-1-safety guard landed
 
 The blocker is **fixed and committed**. `play_install` now routes H.TIMI through a PAGE-0-resident
-`htimi_guard` (basic/subromcall.asm, 13 B) that only falls through to `play_service` when main-ROM
+`htimi_guard` (basic/ovfcall.asm, 13 B) that only falls through to `play_service` when main-ROM
 owns page 1, and skips PLAY one frame when a sub-ROM page-1 tenant owns it. Spec (signed off):
 [spec-traps-t1-htimi-page1-safety.md](spec-traps-t1-htimi-page1-safety.md). Verified: the whole
 crash band (repack-only shift N=0..135) now PASSES; diskbasic 34/34 + string PASS at N=0 and mid-band
@@ -31,7 +31,7 @@ vs the page-1 sub-ROM tenant model. It has nothing to do with traps and nothing 
 a byte-alignment-sensitive construct. Chain:
 
 1. Boot: `init` → `show_title` → **`autoexec_run`** (cload.asm) probes for AUTOEXEC.BAS.
-2. `autoexec_run` → `fat_mount`/`fat_find` → `subrom_call` **FATPRIM** (`SUBROM_IDX_FATPRIM=12`,
+2. `autoexec_run` → `fat_mount`/`fat_find` → `ovf_call` **FATPRIM** (`OVF_IDX_FATPRIM=12`,
    a **page-1** sub-ROM tenant). While it runs, CALSLT has switched page-1 to the **sub-ROM**;
    main-ROM page-1 is **paged out**.
 3. Inside the FATPRIM tenant, `dskio_calslt` (fat-prim-body.inc) does `call CALSLT` to the disk
@@ -83,7 +83,7 @@ Instrument with a **repack-only** page-1 shift and a bas_tokenise-free oracle:
 `play_service` must be reachable **whenever the ISR can fire**, including while page-1 is a
 sub-ROM tenant. The only home that is *always mapped* is **RAM** (page-0 low region is paged
 out during page-0 tenants; page-1 during page-1 tenants). Mirror the existing `sub_int_template`
-RAM trampoline (subromcall.asm): make `play_install` point H.TIMI at a **RAM-resident stub** that
+RAM trampoline (ovfcall.asm): make `play_install` point H.TIMI at a **RAM-resident stub** that
 either (a) **guards** — read the page-1 primary-slot field, and if it is *not* main-ROM, `ret`
 without draining PLAY (a one-frame music skip during a rare tenant window is inaudible); or
 (b) **swaps** — map main-ROM page-1 in, `call play_service`, restore the tenant's page-1 mapping,
@@ -149,8 +149,8 @@ runtime is completely harmless** — yet the full wiring crashes at boot.
   prompt is harmless (proven). So the ZTRAP placement is **not** the cause.
 - **NOT the seam / event_poll** (Config C passes; event_poll is register-transparent).
 - **NOT the pure page-1 shift** (clean + 3 nops passes).
-- **NOT staleness** (clean `make clean` rebuild still fails; sub.rom + disk.rom are
-  byte-identical to HEAD — `git diff sub/basic-resident-abi.inc` empty).
+- **NOT staleness** (clean `make clean` rebuild still fails; overflow.rom + disk.rom are
+  byte-identical to HEAD — `git diff overflow/basic-resident-abi.inc` empty).
 - **NOT the merge tool** (build_mainrom splices BASIC over $2812-$7FFF wholesale; no
   hardcoded BASIC page-1 address).
 
@@ -253,7 +253,7 @@ Traced the actual boot crash of the failing merged machine:
 - Machine ends **stuck looping at PC `$4C9D`, inside `ev_f`** (the expression factor
   evaluator, `ev_f`=$4C63). Deterministic (same PC at 11 s and as a breakpoint).
 - At the crash: **`IX = $4010`** — the eval token pointer is corrupted to a ROM address
-  (`$4010` = the cartridge `init` / `SUBROM_ENTRY_BASE_P1`). `ev_f` does `ld a,(ix+0)` =
+  (`$4010` = the cartridge `init` / `OVF_ENTRY_BASE_P1`). `ev_f` does `ld a,(ix+0)` =
   **`$C3`** (a JP opcode read as a bogus "token") → wild dispatch → loop. `HL=DE=$004E`,
   `BC=$00F9`. Return address on the stack is **`$4273`** (inside the `ex_let` region, the
   `ex_*` `inc hl`/`jp do_*` trampolines at $4200+) → call chain is
@@ -266,39 +266,39 @@ Traced the actual boot crash of the failing merged machine:
 1. **The disk/AUTOEXEC LOAD is broken by the shift** → a garbage program is loaded, so
    running it feeds `ev_f` a wild IX. Check whether AUTOEXEC.BAS's program text is valid
    in RAM under the shifted build. This would implicate the FAT/`fat_io` load path or the
-   subrom_call stubs (incl. the new `fcbname`/`fatprim` marshalling shims) — look for a
+   ovf_call stubs (incl. the new `fcbname`/`fatprim` marshalling shims) — look for a
    page-boundary-sensitive construct there.
 2. **The eval/run path itself corrupts IX** under the shift. Find where `eval`/`ex_let`
    loads `IX` from the token pointer (`HL`) and why it becomes `$4010`; check `ev_not`
    ($4AFF→$4B00) and `rp_lp` ($7AFF→$7B00), the two hot-path boundary-crossers.
 
-The `$4010` value is the strongest clue — it is exactly `SUBROM_ENTRY_BASE_P1` (a
-subrom_call stub's `ld ix,SUBROM_ENTRY_BASE_P1+3*idx` with idx=0), OR the merged ROM's
+The `$4010` value is the strongest clue — it is exactly `OVF_ENTRY_BASE_P1` (a
+ovf_call stub's `ld ix,OVF_ENTRY_BASE_P1+3*idx` with idx=0), OR the merged ROM's
 `init`. Tracing what sets `IX=$4010` should pinpoint the construct.
 
 ## Lead #1 tested — DISPROVEN; crash is EARLIER (2026-07-24)
 
 Re-traced on a fresh +1 build: `show_title` ($4653) is **entered but never returns**, and
 **`autoexec_run` ($6B16) is never reached**. So it is NOT the AUTOEXEC load — the crash is
-**in `show_title`, which is a subrom_call stub to the page-1 `title_tenant`** (the boot
-banner, the FIRST tenant subrom_call at cold start). Execution then wanders into
+**in `show_title`, which is a ovf_call stub to the page-1 `title_tenant`** (the boot
+banner, the FIRST tenant ovf_call at cold start). Execution then wanders into
 error-handling code (`res_setptr`/`check_expr_errors` ~$444C) and hangs.
 
 **The crash LANDING POINT varies by build** (one +1 build hangs in `ev_f`, another right
 after `show_title`) — classic downstream chaos from a **wild jump / corrupted return**.
 Chasing the landing PC is futile; the root is a **page-boundary-sensitive construct that
-produces a wild jump early in boot, around the first tenant subrom_call**.
+produces a wild jump early in boot, around the first tenant ovf_call**.
 
 **Sharper next step (for a dedicated session): divergence analysis.** Boot the passing
 (+74) and failing (+75) merged machines to the same point (bp at `show_title` $4653) and
 single-step BOTH in lockstep, comparing PC/regs until they first differ — that first
-divergence IS the buggy construct. Note: `subrom_call` itself is in the low region ($<4000$,
+divergence IS the buggy construct. Note: `ovf_call` itself is in the low region ($<4000$,
 UNSHIFTED) so it is byte-identical between the two; the divergence must be in the shifted
 page-1 caller (`show_title` stub) or a page-1 routine it reaches. Also worth checking: does
-`show_title`'s stub compute `IX = SUBROM_ENTRY_BASE_P1 + 3*17` correctly in the +75 build,
+`show_title`'s stub compute `IX = OVF_ENTRY_BASE_P1 + 3*17` correctly in the +75 build,
 and does the CALSLT to `title_tenant` return? (Watch the `$4010`=idx-0 vs `$4043`=idx-17
 distinction — a wrong index would call the wrong tenant.)
 
 **Net:** neither ZTRAP re-home nor the AUTOEXEC path is the fix. This is a latent page-1
-layout fragility around the boot / subrom_call path, exposed by ~75 B of page-1 growth. It
+layout fragility around the boot / ovf_call path, exposed by ~75 B of page-1 growth. It
 needs the divergence analysis above, not more landing-point forensics.

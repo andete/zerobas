@@ -17,9 +17,9 @@ live span, or is entered by fallthrough from a live span whose last code line is
 not an unconditional terminator. Iterate to a fixed point; what is still dead is
 unreachable ROM.
 
-    python3 tools/check_dead_code.py build/basic-reloc.sym build/sub.sym
-    python3 tools/check_dead_code.py --report build/basic-reloc.sym build/sub.sym
-    python3 tools/check_dead_code.py --why NAME build/basic-reloc.sym build/sub.sym build/disk.sym
+    python3 tools/check_dead_code.py build/basic-reloc.sym build/overflow.sym
+    python3 tools/check_dead_code.py --report build/basic-reloc.sym build/overflow.sym
+    python3 tools/check_dead_code.py --why NAME build/basic-reloc.sym build/overflow.sym build/disk.sym
 
 `--why NAME` prints, for each build that has the label, the chain that holds it
 live: the seed and where the seed came from, then each span with the kind of
@@ -46,12 +46,12 @@ part. Each corresponds to a confidently wrong row the sweep produced.
 
   (4) "Dead" is per build. Each build is walked separately with its own include
       closure and seeds. A routine defined in a shared body and
-      called only from a file that only sub/save.asm included was dead in main
+      called only from a file that only overflow/save.asm included was dead in main
       and live in sub, so deleting it broke the build. The fix for that shape is
-      `IF SUB_BUILD`, not deletion.
+      `IF OVF_BUILD`, not deletion.
 
   (5) A comment is not a reference, so it may not be a seed. The main seed set
-      is scraped out of sub/ and tools/ by their code column only: a scrape that
+      is scraped out of overflow/ and tools/ by their code column only: a scrape that
       reads prose makes a main span invisible to this gate whenever its label's
       name appears in a comment over there (a comment documenting the removal of
       `parse_close_run`'s head from the sub copy hid the same dead head in
@@ -63,18 +63,18 @@ part. Each corresponds to a confidently wrong row the sweep produced.
       on every invocation because a stripper that silently stops stripping
       restores the blindness.
 
-  (6) A name is not a route: sub/ code may not seed the main build. A name
-      referenced in sub/ code usually resolves sub-locally (a shared body included
+  (6) A name is not a route: overflow/ code may not seed the main build. A name
+      referenced in overflow/ code usually resolves sub-locally (a shared body included
       in both ROMs has a copy in each), so seeding the main label of
       that name keeps dead main spans alive. The shape that creates these is an
-      eviction: moving a caller into the sub-ROM leaves its main-side shim
+      eviction: moving a caller into the overflow ROM leaves its main-side shim
       standing, and the moved body's own `call` reads as the reason to keep it.
       The fix is the real surface, not a narrower scrape:
-      sub/basic-resident-abi.inc, generated from build/basic-reloc.sym, is the
+      overflow/basic-resident-abi.inc, generated from build/basic-reloc.sym, is the
       only file in the tree that imports a main address; anything else a sub
       file names resolves sub-locally or the sub build does not assemble.
       _assert_sub_resolves_locally() is the standing control on that claim.
-      Measured: 60 main labels named in sub/ code, 60 resolvable, 0 escapes.
+      Measured: 60 main labels named in overflow/ code, 60 resolvable, 0 escapes.
       Fix (5) still matters, for tools/, which still seeds.
 
   (7) An empty prologue cannot fall through. Fix (2)'s always-live prologue span
@@ -104,7 +104,7 @@ Seeds: the choice matters more than the algorithm.
   main: `init` (the cartridge header's entry point), the resident-ABI import
   (fix 6), and every label named in the code column of tools/ (a tool naming a
   symbol it looks up in the .sym file is an external reference; prose does not
-  seed, fix 5). Not sub/ (fix 6), and not tests/ or probes/: a test naming a
+  seed, fix 5). Not overflow/ (fix 6), and not tests/ or probes/: a test naming a
   routine is not a reason to keep ROM bytes, and seeding on them hides the whole
   vars.asm block because the ported tests still name it. That one choice is the
   difference between 16 dead spans and 4.
@@ -116,7 +116,7 @@ Seeds: the choice matters more than the algorithm.
 
   sub: the page-0 and page-1 entry-table tenants, plus all prologues. This set
   is closed and complete: the main ROM reaches sub code only through
-  SUBROM_ENTRY_BASE_P0/_P1 + 3*index, so the two tables are the whole external
+  OVF_ENTRY_BASE_P0/_P1 + 3*index, so the two tables are the whole external
   surface.
 
 `init`, the sub entry-table tenants and both resident-ABI imports are each
@@ -151,7 +151,7 @@ _spec.loader.exec_module(ctc)
 
 ALLOWFILE = os.path.join("tools", "deadcode-allow.txt")
 # the generated resident-ABI import is the main build's external surface (fix 6)
-RESIDENT_ABI = os.path.join("sub", "basic-resident-abi.inc")
+RESIDENT_ABI = os.path.join("overflow", "basic-resident-abi.inc")
 DISK_ABI = os.path.join("disk", "basic-resident-abi.inc")
 ABI_EQU = re.compile(r'^\s*([A-Za-z_]\w*)\s+equ\b', re.IGNORECASE)
 ABI_FLOOR = 8            # REQUIRED is 12; a floor an edit cannot quietly cross
@@ -162,11 +162,11 @@ PAGE1 = 0x4000
 
 
 def _resolve(arg, build):
-    """Mirror each build's include search: the sub build assembles with `-I sub`,
-    so a bare name resolves under sub/; an explicit path is repo-root relative."""
+    """Mirror each build's include search: the sub build assembles with `-I overflow`,
+    so a bare name resolves under overflow/; an explicit path is repo-root relative."""
     if '/' in arg:
         return arg
-    return os.path.join('sub', arg) if build == 'sub' else arg
+    return os.path.join('overflow', arg) if build == 'overflow' else arg
 
 
 MAIN_TOP = "cbios/src/main_msx1_eu_basic.asm"
@@ -242,7 +242,7 @@ class Spans:
     # precedes the `IF` when it does not (or in the `ELSE` arm), and the sweep
     # does not evaluate conditions, so the span falls through if ANY of those
     # paths does. Read as an instruction, `endif` always fell through: a span
-    # whose last include is a body wrapped in `IF SUB_BUILD ... ENDIF` kept the
+    # whose last include is a body wrapped in `IF OVF_BUILD ... ENDIF` kept the
     # next label live in a build where the body is absent.
     # An include is expanded in place first, so the `IF` it opens is seen
     # together with the lines before it. An `IF` that opens in an earlier span
@@ -294,7 +294,7 @@ class Spans:
             m = Spans._INC.match(t)
             if m and _depth < 6:
                 for cand in (m.group(1), os.path.join('basic', m.group(1)),
-                             os.path.join('sub', m.group(1))):
+                             os.path.join('overflow', m.group(1))):
                     if os.path.exists(cand):
                         inner = [ln.split(';', 1)[0] for ln in open(cand)]
                         if Spans._last_code(inner, _depth + 1):
@@ -306,8 +306,8 @@ class Spans:
         return pad
 
     # (9) A padding span emits no instructions, so it cannot be unreachable code.
-    # Region markers (`__MEAS_SUB_P1_END:` then `ds $8000 - $, $FF`) are read from
-    # the sym file by check_sub_walls.py; nothing jumps to them, by design. They
+    # Region markers (`__MEAS_OVF_P1_END:` then `ds $8000 - $, $FF`) are read from
+    # the sym file by check_ovf_walls.py; nothing jumps to them, by design. They
     # stayed out of the dead set only through an incoming fallthrough edge, which
     # fix (8) removed. Deliberately narrow: the span's only code line must be a
     # `ds`. A `db` table is data a reference can go missing from, and stays
@@ -566,7 +566,7 @@ def _selftest_code_column():
 def resident_abi_seeds(spans):
     """The main labels the SUB build may legitimately reach (fix 6).
 
-    sub/basic-resident-abi.inc is generated (tools/gen_resident_abi.py) from
+    overflow/basic-resident-abi.inc is generated (tools/gen_resident_abi.py) from
     build/basic-reloc.sym and is the only file in the tree that imports a main
     address. Everything else a sub file names resolves sub-locally or the sub
     build does not assemble, so this list is the whole surface, not a proxy for
@@ -581,7 +581,7 @@ def resident_abi_seeds(spans):
         sys.exit(f"FAIL: {RESIDENT_ABI} is missing -- it is GENERATED into the "
                  f"build (tools/gen_resident_abi.py) and is the main build's "
                  f"external seed surface; without it this sweep cannot say what "
-                 f"the sub-ROM may reach")
+                 f"the overflow ROM may reach")
     names = []
     for ln in open(RESIDENT_ABI):
         m = ABI_EQU.match(ln.split(';', 1)[0])
@@ -715,16 +715,16 @@ def _assert_disk_resolves_locally(m):
 
 
 def _assert_sub_resolves_locally(m, s, abi):
-    """The standing control on fix (6), and the reason dropping sub/ is safe.
+    """The standing control on fix (6), and the reason dropping overflow/ is safe.
 
-    Fix (6) rests on one claim: a main label named in sub/ code that is not in
+    Fix (6) rests on one claim: a main label named in overflow/ code that is not in
     the resident ABI resolves to something sub-local, so it is not a reason to
     keep main bytes. The assembler enforces it (an unresolved symbol does not
     build), but "the assembler owns it" rots when nobody re-runs it, and this
     sweep would go quiet rather than loud if it stopped holding. Measured: 60
-    main labels named in sub/ code, 60 resolvable, 0 escapes.
+    main labels named in overflow/ code, 60 resolvable, 0 escapes.
     """
-    named = set(m.nodes) & external_names(['sub'])
+    named = set(m.nodes) & external_names(['overflow'])
     local = set(s.nodes)
     for f in s.files:
         for ln in open(f, errors='ignore'):
@@ -733,13 +733,13 @@ def _assert_sub_resolves_locally(m, s, abi):
                 local.add(e.group(1))
     escapes = sorted(n for n in named if n not in abi and n not in local)
     if escapes:
-        sys.exit(f"FAIL: {escapes} name main label(s) in sub/ CODE and resolve "
+        sys.exit(f"FAIL: {escapes} name main label(s) in overflow/ CODE and resolve "
                  f"to neither the resident ABI ({RESIDENT_ABI}) nor a sub-local "
                  f"definition. Either the sub build reaches main by a route this "
                  f"sweep does not model -- add it to the ABI import and to "
                  f"tools/gen_resident_abi.py's REQUIRED -- or the name is a "
                  f"leftover. Fix (6) assumes this list is EMPTY; it is the one "
-                 f"assumption that lets sub/ stop seeding the main build")
+                 f"assumption that lets overflow/ stop seeding the main build")
 
 
 def _selftest_last_code():
@@ -756,7 +756,7 @@ def _selftest_last_code():
 def _selftest_conditional_tail():
     """Fix 21 (the tail of an `IF ... ENDIF`), the pinned entry under a guarded
     pad, and --why, on a synthetic tree: `a` ends in an include whose whole body
-    is `IF SUB_BUILD ... ENDIF`, so in a build without it `a`'s tail is its own
+    is `IF OVF_BUILD ... ENDIF`, so in a build without it `a`'s tail is its own
     `ret` and `dead_one`, the label under it, has no entry."""
     import tempfile
     for lines, falls in ((["  ret", "  IF X", "  ld a,1", "  ENDIF"], True),
@@ -774,7 +774,7 @@ def _selftest_conditional_tail():
         try:
             os.mkdir('basic')
             open('basic/body.inc', 'w').write(
-                "  IF SUB_BUILD\nbody_fn:\n  ld a,1\n  ret\n  ENDIF\n")
+                "  IF OVF_BUILD\nbody_fn:\n  ld a,1\n  ret\n  ENDIF\n")
             open('basic/t.asm', 'w').write(
                 "init:\n  call a\n  ret\n"
                 "a:\n  ret\n  include \"basic/body.inc\"\n"
@@ -843,7 +843,7 @@ def load_allow():
             sys.exit(f"FAIL: {ALLOWFILE}:{lineno}: need `<build> <label> <reason>`, "
                      f"got {raw.strip()!r} -- a reason is MANDATORY")
         build, label, reason = parts[0], parts[1], parts[2].strip()
-        if build not in ('main', 'sub', 'disk'):
+        if build not in ('main', 'overflow', 'disk'):
             sys.exit(f"FAIL: {ALLOWFILE}:{lineno}: build must be main|sub|disk, "
                      f"got {build!r}")
         allow[(build, label)] = reason
@@ -856,7 +856,7 @@ def main(argv):
     if '--why' in argv:
         i = argv.index('--why')
         if i + 1 >= len(argv):
-            sys.exit("usage: check_dead_code.py --why NAME <main.sym> <sub.sym> <disk.sym>")
+            sys.exit("usage: check_dead_code.py --why NAME <main.sym> <overflow.sym> <disk.sym>")
         why = argv[i + 1]
         argv = argv[:i] + argv[i + 2:]
     args = [a for a in argv if not a.startswith('--')]
@@ -868,20 +868,20 @@ def main(argv):
     if len(args) != 4:
         sys.exit(__doc__.strip().splitlines()[0] +
                  "\nusage: check_dead_code.py [--report] [--why NAME] "
-                 "build/basic-reloc.sym build/sub.sym build/disk.sym")
-    main_sym, sub_sym = ctc.load_syms(args[1]), ctc.load_syms(args[2])
+                 "build/basic-reloc.sym build/overflow.sym build/disk.sym")
+    main_sym, ovf_sym = ctc.load_syms(args[1]), ctc.load_syms(args[2])
     disk_sym = ctc.load_syms(args[3])
 
     builds = {}
     # the merged main ROM's own top, BASIC's files only (C-BIOS's are not this check's subject)
     m = Spans(MAIN_TOP, 'main', only='basic/')
-    s = Spans('sub/sub.asm', 'sub')
+    s = Spans('overflow/overflow.asm', 'overflow')
     d = Spans('disk/disk.asm', 'disk')
     if 'init' not in m.nodes:
         sys.exit("FAIL: seed `init` is not a label in the main build -- renamed?")
     # fix (6): the main build's external surface is the generated resident-ABI
     # import plus whatever tools/ looks up by name, not every identifier under
-    # sub/. The sub build is walked first because the standing control below
+    # overflow/. The sub build is walked first because the standing control below
     # needs it.
     abi = resident_abi_seeds(m)
     _assert_sub_resolves_locally(m, s, abi)
@@ -947,7 +947,7 @@ def main(argv):
     builds['main'] = (m, m_seeds, main_sym)
     srcs = {'main': m_src}
 
-    tenants = ctc.page0_seeds('sub/sub.asm') + ctc.page1_seeds('sub/sub.asm')
+    tenants = ctc.page0_seeds('overflow/overflow.asm') + ctc.page1_seeds('overflow/overflow.asm')
     missing = [t for t in tenants if t not in s.nodes]
     if missing:
         sys.exit(f"FAIL: sub entry-table seeds do not resolve to labels: {missing}")
@@ -956,23 +956,23 @@ def main(argv):
                  f"tables -- the table scrape broke, seeds would be vacuous")
     # (10) The entry tables themselves are reached by address arithmetic.
     # `page0_seeds`/`page1_seeds` parse these tables to seed their tenants, but
-    # the main ROM dispatches into the tables as `SUBROM_ENTRY_BASE_P1 + 3*index`,
-    # which no name-following model can see. Fix (11) makes `sub_p1_table` (72 B)
+    # the main ROM dispatches into the tables as `OVF_ENTRY_BASE_P1 + 3*index`,
+    # which no name-following model can see. Fix (11) makes `ovf_p1_table` (72 B)
     # reportable, and it is live. Seeded rather than allowlisted: an allowlist
     # entry claims "dead and kept on purpose", which would be false.
     s_seeds = (set(tenants) | pad_pinned(s) | {n for n in s.nodes if n.startswith(PROLOGUE)}
-               | {n for n in ('sub_p0_table', 'sub_p1_table') if n in s.nodes})
-    builds['sub'] = (s, s_seeds, sub_sym)
+               | {n for n in ('ovf_p0_table', 'ovf_p1_table') if n in s.nodes})
+    builds['overflow'] = (s, s_seeds, ovf_sym)
     s_src = {}
     for _kind, _set in (('sub entry-table tenant', set(tenants)),
                         ('pad_pinned: a pinned entry', pad_pinned(s)),
                         ('prologue: always live', {n for n in s.nodes
                                                    if n.startswith(PROLOGUE)}),
                         ('entry table (address arithmetic)',
-                         {n for n in ('sub_p0_table', 'sub_p1_table')})):
+                         {n for n in ('ovf_p0_table', 'ovf_p1_table')})):
         for _n in _set:
             s_src.setdefault(_n, _kind)
-    srcs['sub'] = s_src
+    srcs['overflow'] = s_src
 
     # --- (13) The third build. `disk.rom` is swept as well as main and sub.
     #
@@ -1023,11 +1023,11 @@ def main(argv):
                   f"(fix 9): {', '.join(sorted(pad))}")
             dead = [d for d in dead if d not in set(pad)]
         # (14) A label the build never assembled cannot be dead code in it. The
-        # span model does not parse `IF DISK_BUILD` / `IF SUB_BUILD`, so a routine
+        # span model does not parse `IF DISK_BUILD` / `IF OVF_BUILD`, so a routine
         # excluded by a conditional still has a span and looks unreachable. The
         # symbol table settles it: if the assembler emitted the label it is in
         # the build's `.sym`, otherwise those bytes are not in this ROM
-        # (`fat_detach_channel`/`fdet_maybe` are in sub.sym and absent from
+        # (`fat_detach_channel`/`fdet_maybe` are in overflow.sym and absent from
         # disk.sym, because the channel-restage block is gated out of the disk
         # build).
         # Never silent: a stale or truncated `.sym` would filter real findings
@@ -1079,7 +1079,7 @@ def main(argv):
         ok = False
         print(f"\n{tag}: {len(findings)} unreachable span(s) -- delete them, or if a "
               f"SHARED body .inc makes one live in the OTHER build, gate it with "
-              f"`IF SUB_BUILD` (see this file's header, fix 4):")
+              f"`IF OVF_BUILD` (see this file's header, fix 4):")
         tot = collections.Counter()
         for b, lbl, f, addr, sz, _ in sorted(findings,
                                              key=lambda r: (r[0], r[3] or 0)):

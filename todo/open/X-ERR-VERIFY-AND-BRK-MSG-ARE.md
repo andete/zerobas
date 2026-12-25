@@ -17,7 +17,7 @@
       🤖 AUTONOMOUS — 🏗️ **RULED BY JOOST 2026-10-27**: *"Measure first, then decide"* -- take the CLOAD? reading (ERR after a Verify error) on the VG-8020; move `Verify error` only if it matches; `Break` stays.
       📏 **MEASURED 2026-10-28** ([`cloadverr_probe.py`](../../evidence/cloadverr_probe.py) -> [`cloadverr_run.out`](../../evidence/cloadverr_run.out)): after a CLOAD? mismatch the
       VG-8020 prints `Verify error` and `PRINT ERR` reads **20**; zerobas read 0. 🔮 Both HIT. So
-      it IS an error there, and raising it matches: sub/tapeprog.asm's ctp_verify_error is now
+      it IS an error there, and raising it matches: overflow/tapeprog.asm's ctp_verify_error is now
       `ld a,20 / jp p0_raise_error` -- the same text (err_msgtab[20] = err_verify), ERR / ERL set
       ([`cloadverr_after.out`](../../evidence/cloadverr_after.out)). Gate: cloadverr-acceptance ([`basic_probe_cloadverr.py`](../../probes/basic/basic_probe_cloadverr.py): our own program and
       tape, both machines, `Verify error | E 20`; [`cloadverr_gate.out`](../../evidence/cloadverr_gate.out)) -- NOT
@@ -26,7 +26,7 @@
       ([`cloadverr_knife.out`](../../evidence/cloadverr_knife.out)). Docs: CLOAD.md. ➡️ What remains of the item: the 8 B `err_verify` TEXT
       is still in main -- now ONLY as err_msgtab[20]'s target, the shape the other sub-hosted
       messages already have (D-MSGSUB), so it can move to the sub-hosted table with them.
-      ✅ **err_verify MOVED 2026-12-15.** `Verify error` is sub-hosted (sub/errmsg.asm `em_verify`, em_table row 20;
-        err_msgtab[20] = err_subhosted), its main copy and three dead sub-ROM imports (p0_err_verify, p0_print_msg,
+      ✅ **err_verify MOVED 2026-12-15.** `Verify error` is sub-hosted (overflow/errmsg.asm `em_verify`, em_table row 20;
+        err_msgtab[20] = err_subhosted), its main copy and three dead overflow ROM imports (p0_err_verify, p0_print_msg,
         p0_dpl_err) are gone. The pin moved from tests/test_msgenc.py to tests/test_msgsub.py in the same edit.
         cloadverr-acceptance: `[Verify error | E 20]` SAME. ➡️ Left: brk_msg (needs the printer change above).

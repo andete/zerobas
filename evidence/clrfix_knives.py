@@ -35,7 +35,7 @@ corrected; `scratchpad/clrfix_knives_round1.out` is kept as the record.
 
 Rules obeyed: cut a VALUE not a call, `rm -rf build` before EVERY knife build,
 RESTORE BY WRITING THE BYTES, and assert WHICH image moved -- a `basic/*.asm`
-edit moves basic-reloc.rom AND the merged image and NOT sub.rom.
+edit moves basic-reloc.rom AND the merged image and NOT overflow.rom.
 """
 from __future__ import annotations
 
@@ -133,7 +133,7 @@ KNIVES = [
                 'z.neg': '2 0', 'h.neg': 'SAME'}),
 ]
 
-IMAGES = ["build/basic-reloc.rom", "build/sub.rom", "build/zerobas-main-eu.rom"]
+IMAGES = ["build/basic-reloc.rom", "build/overflow.rom", "build/zerobas-main-eu.rom"]
 
 
 def sh(cmd, log):
@@ -190,7 +190,7 @@ def main():
         h = hashes()
         assert h[0] != base_h[0], f"{name}: basic-reloc.rom did NOT move -- the cut did not land"
         assert h[2] != base_h[2], f"{name}: merged image did NOT move"
-        assert h[1] == base_h[1], f"{name}: sub.rom moved -- wrong image"
+        assert h[1] == base_h[1], f"{name}: overflow.rom moved -- wrong image"
         print(f"\n{name}  roms={' / '.join(h)}", flush=True)
         print(f"  cut: {k['what']}", flush=True)
         faces = zb_faces(name)

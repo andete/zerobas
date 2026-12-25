@@ -125,8 +125,8 @@ window is still clear post-arrays-arc).
 
 `ERROR`, `RESUME`, `ERR`, `ERL` are **not yet tokenised** (grep: only `ON` exists). Add
 them to the keyword table — which now lives sub-side (basic/kwtable.inc is resident-thin;
-the crunch/decrunch readers are the wave-2/wave-3 sub-ROM tenant, sub/sub.asm). So this
-touches the **sub kwtable** and needs a sub.rom rebuild (mind `SUB_PARTS` staleness,
+the crunch/decrunch readers are the wave-2/wave-3 sub-ROM tenant, overflow/overflow.asm). So this
+touches the **sub kwtable** and needs a overflow.rom rebuild (mind `OVF_PARTS` staleness,
 [makefile-subparts-stale-tenant]). Token bytes are **oracle-locked**: crunch each keyword
 on the VG-8020 black-box and read the tokenised bytes (the method every existing token
 used), cross-checked against the published MSX-BASIC token table (allowed-source L110,
@@ -210,7 +210,7 @@ fit** the 5 B/3 B main-ROM headroom. Levers, in order:
 1. **Site-funnelling reclaim** (§2 choice B): rewriting the direct-print sites to
    `ld a,n`+`jp raise_error` is roughly byte-neutral-to-positive vs today's `jp
    fre_abort_low`; the FPERR sites already funnel. Measure the net first.
-2. **Sub-ROM tenant** ([subrom-tenant-playbook]): the `raise_error` body, the FPERR→ERR
+2. **Sub-ROM tenant** ([overflow-tenant-playbook]): the `raise_error` body, the FPERR→ERR
    map, and the `RESUME`/`ON ERROR` leaves are natural page-1/page-0 tenants — the glue
    (`ld a,n` + `jp`/`call`) stays in main. The tokens are *already* sub-side.
 

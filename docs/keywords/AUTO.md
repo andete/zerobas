@@ -117,11 +117,11 @@ the `AUTO` session).
 
 ## Where it lives
 
-- `pe_auto` in [sub/pgmedit.asm](../../sub/pgmedit.asm) (the sub-ROM's page 1 since 2026-11-04; the second sub-ROM's from 2026-10-24) parses the
+- `pe_auto` in [overflow/pgmedit.asm](../../overflow/pgmedit.asm) (the overflow ROM's page 1 since 2026-11-04; the second overflow ROM's from 2026-10-24) parses the
   statement and sets `AUTFLG` ($F6AA), `AUTLIN` ($F6AB) and `AUTINC` ($F6AD), as
   MS-BASIC does. While `AUTFLG` is set the prompt shows a number before it reads
   a line: `auto_num` in [basic/program.asm](../../basic/program.asm).
-- `le_auto` in [sub/lineedit.asm](../../sub/lineedit.asm) parses the start and
+- `le_auto` in [overflow/lineedit.asm](../../overflow/lineedit.asm) parses the start and
   the increment.
 - The design notes are in [spec-basic-editverb.md](../spec-basic-editverb.md).
 

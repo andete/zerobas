@@ -15,7 +15,7 @@ the resident test is cutting the whole clip. `cp 192` -> `cp 193`, two bytes for
 two bytes, and y=192 becomes on-screen while every other row's y stays below the
 old bound.
 
-⚠️ The hash guard watches `basic-reloc.rom`, NOT `sub.rom`.
+⚠️ The hash guard watches `basic-reloc.rom`, NOT `overflow.rom`.
 
     python3 -u scratchpad/y192_knife.py
 """

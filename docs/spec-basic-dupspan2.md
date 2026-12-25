@@ -108,8 +108,8 @@ tool's disagreements in §1 worth believing.**
 
 **Total +122 B of main ROM.**
 
-⚠️ **`build/sub.rom` MOVED, AND THAT IS CORRECT HERE** — unlike D-DUPSPAN, whose
-carve was page-1 only. `sub/basic-resident-abi.inc` is GENERATED from
+⚠️ **`build/overflow.rom` MOVED, AND THAT IS CORRECT HERE** — unlike D-DUPSPAN, whose
+carve was page-1 only. `overflow/basic-resident-abi.inc` is GENERATED from
 `build/basic-reloc.sym`; this carve moves the low region (`__MEAS_LOW_END`
 `$3FD2` → `$3FA4`), so the addresses the sub-ROM imports change. Both images are
 re-hashed in §5.
@@ -170,7 +170,7 @@ pipe and no `&&` chain, because `make` exits 2 for any failed recipe.
 | `dskmsg` / `diskbasic` / `fat-error` | green |
 
 **ROM identities after the carve:** `basic-reloc.rom` **`c2f7bba6`**,
-`sub.rom` **`e7ca18e8`** (from `834c45b5` / `b91622a9`). 🔴 **The four knife
+`overflow.rom` **`e7ca18e8`** (from `834c45b5` / `b91622a9`). 🔴 **The four knife
 suites' pinned baselines move with them** — `evidence/dupspan_knives.py`,
 `paintbord_knives.py`, `paintmc_knives.py`, `paints2seed_knives.py` are pinned
 against `('834c45b5','b91622a9')` and must be re-baselined deliberately, not

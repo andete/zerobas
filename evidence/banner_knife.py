@@ -63,7 +63,7 @@ def main() -> int:
     # [[a-knife-can-be-inert-because-the-build-did-not-happen]]
     def rom_hashes():
         out = []
-        for name in ("basic-reloc.rom", "sub.rom", "zerobas-main-eu.rom"):
+        for name in ("basic-reloc.rom", "overflow.rom", "zerobas-main-eu.rom"):
             p = ROOT / "build" / name
             out.append(hashlib.sha256(p.read_bytes()).hexdigest()[:8]
                        if p.exists() else "<absent>")

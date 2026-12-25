@@ -101,7 +101,7 @@ fixture can print at all. Both stay DEFERRED and the divergence is filed.
 | sub page 0 | 3299 B | 3299 B | 0 |
 | sub page 1 | 1624 B | 1624 B | 0 |
 
-`sub.rom` is byte-identical (`cf712906`) — a page-1 main edit leaves the
+`overflow.rom` is byte-identical (`cf712906`) — a page-1 main edit leaves the
 generated resident ABI alone.
 
 The conversion itself is **+17 B**, which is *exactly* the price D-FNEXPR2 filed

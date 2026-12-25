@@ -22,7 +22,7 @@ the pair would be one gate wearing two names.
 """
 import atexit, hashlib, os, signal, subprocess, sys
 
-ROMS = ("build/zerobas-main-eu.rom", "build/sub.rom")
+ROMS = ("build/zerobas-main-eu.rom", "build/overflow.rom")
 S = "basic/str-engine.asm"
 BAK = ".knifebak"
 MUT = {

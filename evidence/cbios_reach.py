@@ -93,7 +93,7 @@ def zb_syms() -> set[int]:
     an address match by number is not a reference. A literal `call $XXXX` into C-BIOS
     would be missed by this -- checked absent (grep) when D-CBIOSDEAD was written."""
     vals = set()
-    for d in ("basic", "sub", "disk", "tape"):
+    for d in ("basic", "overflow", "disk", "tape"):
         for dp, _, fs in os.walk(os.path.join(ROOT, d)):
             for f in fs:
                 if f.endswith((".asm", ".inc")):

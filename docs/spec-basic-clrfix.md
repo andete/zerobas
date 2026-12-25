@@ -6,7 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 Status: **✅ SHIPPED. −4 B of main page 1** (free **1 → 5 B**), on `7b87126`.
 `basic-reloc.rom` `59f0a082 → f1e743c2`, merged `5ea13c71 → 5293b7c7`,
-`sub.rom` unchanged `490ffc49`.
+`overflow.rom` unchanged `490ffc49`.
 
 Two open `TODO.md` items went in. **Four defects came out, plus three vacuous
 rows in a characterization document and two false claims in the source** — and

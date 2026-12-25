@@ -143,7 +143,7 @@ that is a prediction, and the allowlist is what tests it.
 ### 4.1 The site — sub-ROM only
 
 `tk_loop` in [`basic/tokenise.inc tk_loop`](../basic/tokenise.inc). That file is
-`include`d by [`sub/sub.asm sis_spin`](../sub/sub.asm) **and nothing else**, so
+`include`d by [`overflow/overflow.asm sis_spin`](../overflow/overflow.asm) **and nothing else**, so
 this slice cannot touch the main ROM. Sub page 0 has ~4026 B free.
 
 `TKNAME` ([`basic/sysvars.inc TKNAME`](../basic/sysvars.inc)) has no reader

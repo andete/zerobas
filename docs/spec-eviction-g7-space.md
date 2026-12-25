@@ -25,7 +25,7 @@ anywhere near 388 B. The largest single-entry, page-0-CLEAN carves are
 `read_one_value` 168 B, `fia_walked` 146 B, `ds_lp` 125 B, `do_kill` 124 B. The
 big ones that exist (`if_then` 157 B, `var_name_key` 138 B) are on hot paths — a
 CALSLT per `IF` or per variable reference is not a trade worth making — and
-everything above ~200 B either straddles (`reaches subrom_call`) or explodes its
+everything above ~200 B either straddles (`reaches ovf_call`) or explodes its
 closure through `eval`.
 
 ⚠️ **Scout caveat learned here:** run it on a build whose image actually FITS.
@@ -40,7 +40,7 @@ tenant-side re-split closed the last 23 B.
 ## 3. Carve 1 — the READ/DATA value engine (+234 B)
 
 `read_one_value` + `data_seek` + `data_parse_int` → **page-0 tenant
-`SUBROM_IDX_READVAL` = 10** ([sub/readdata.asm](../sub/readdata.asm)).
+`OVF_IDX_READVAL` = 10** ([overflow/readdata.asm](../overflow/readdata.asm)).
 
 - **Why it qualifies:** it walks tokenised program RAM (`DATAPTR`/`DATALINE`/
   `RESTORE_LINE`/`DATASTATE`) and parses ASCII. No `eval`, no float pack, no
@@ -48,15 +48,15 @@ tenant-side re-split closed the last 23 B.
 - **Warm, not hot:** one CALSLT per READ item, dominated by the variable store
   around it.
 - **Marshalling:** `read_one_value`'s `(CF, DE)` contract cannot ride back
-  through `subrom_call`, so the tenant lands it in `RDV_ST`/`RDV_VAL` and a 17 B
+  through `ovf_call`, so the tenant lands it in `RDV_ST`/`RDV_VAL` and a 17 B
   resident stub rebuilds it.
-- **Lean cart:** the body is `basic/readdata-body.inc` (now in `sub/readdata.asm`),
+- **Lean cart:** the body is `basic/readdata-body.inc` (now in `overflow/readdata.asm`),
   included inline for `ROM_BASE >= $4000` — byte-identical, the casmatch pattern.
 - **`tok_skip` is now shared:** [basic/tokskip-body.inc](../basic/tokskip-body.inc),
   included by the resident and by page 0's copy, so a token stride can never be
   right in one page and stale in the other (a float literal's `$00` mantissa byte
   read as a terminator is exactly the bug a DATA scanner would hide).
-  `sub/lineedit.asm` keeps its page-1 copy under `le_` labels — page 0 and page 1
+  `overflow/lineedit.asm` keeps its page-1 copy under `le_` labels — page 0 and page 1
   are never mapped together, so each page needs one.
 - Measured `__MEAS_PAGE1_END` $7FD3 → **$7EE9**.
 
@@ -111,4 +111,4 @@ resumed.
 2. **`make graphics-floor-teeth` never actually ran unguarded.** It exported
    `ZB_GFX_UNGUARDED=1`, which nothing read, so it tested the ordinary guarded
    ROM and could only ever report FAIL. It now builds and installs an unguarded
-   `sub.rom`, runs the probe, and restores the real machine — and passes.
+   `overflow.rom`, runs the probe, and restores the real machine — and passes.

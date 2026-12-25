@@ -15,13 +15,13 @@ shipped code pops anyway, because popping is correct under BOTH readings and
 costs 2 B -- but a knife can turn the disagreement into a reading, and that is
 worth more than the 2 bytes.
 
-⚠️ sub.rom IS REPORTED, NOT ASSERTED, AND TWO WRONG RULES GOT ME THERE. The
-operating rules' "only sub.rom moves on a sub-tenant edit" invites asserting it
+⚠️ overflow.rom IS REPORTED, NOT ASSERTED, AND TWO WRONG RULES GOT ME THERE. The
+operating rules' "only overflow.rom moves on a sub-tenant edit" invites asserting it
 UNMOVED -- but the fix itself moved it, because str-engine.asm is in the MAIN LOW
 REGION and growing it shifted 11 of the 12 addresses in the GENERATED
-sub/basic-resident-abi.inc. So I asserted it MUST move, and K-MD1 failed: that
+overflow/basic-resident-abi.inc. So I asserted it MUST move, and K-MD1 failed: that
 cut is size-neutral and shifts nothing.
-🎯 A main low-region edit moves sub.rom IFF IT CHANGES SIZE. A runner cannot know
+🎯 A main low-region edit moves overflow.rom IFF IT CHANGES SIZE. A runner cannot know
 that a priori, so it reports the fact and asserts only what must hold.
 """
 from __future__ import annotations
@@ -73,7 +73,7 @@ KNIVES = [
          moves={'m.noeq': '13 69'}),
 ]
 
-IMAGES = ["build/basic-reloc.rom", "build/sub.rom", "build/zerobas-main-eu.rom"]
+IMAGES = ["build/basic-reloc.rom", "build/overflow.rom", "build/zerobas-main-eu.rom"]
 
 
 def sh(cmd, log):
@@ -106,7 +106,7 @@ def main():
     original = open(SRC).read()
     # 🔴 RESTORE ON EVERY EXIT PATH, AND A FAILURE IS WHY THIS EXISTS. The only
     # restore used to be at the END of the loop body, AFTER the asserts -- so
-    # when the sub.rom assertion fired mid-run it left basic/str-engine.asm
+    # when the overflow.rom assertion fired mid-run it left basic/str-engine.asm
     # HOLDING THE K-MD1 CUT. The next invocation reported "anchor appears 0
     # times", which reads as a bad anchor and is really a DIRTY TREE. A knife
     # runner that can exit between the write and the restore is one that can
@@ -136,16 +136,16 @@ def main():
         assert build(name) == 0, f"{name}: build failed -- see the log"
         h = hashes()
         assert h[0] != base_h[0], f"{name}: basic-reloc.rom did NOT move -- no cut"
-        # 🔴 sub.rom IS REPORTED, NOT ASSERTED, AND BOTH OF MY FIRST TWO RULES
-        # WERE WRONG. The operating rules say "only sub.rom moves on a sub-tenant
+        # 🔴 overflow.rom IS REPORTED, NOT ASSERTED, AND BOTH OF MY FIRST TWO RULES
+        # WERE WRONG. The operating rules say "only overflow.rom moves on a sub-tenant
         # edit", which invited asserting it UNMOVED here -- but the D-MIDOP fix
         # itself moved it, because str-engine.asm is in the MAIN LOW REGION and
         # growing it shifted 11 of the 12 addresses in the GENERATED
-        # sub/basic-resident-abi.inc. So I asserted it MUST move, and K-MD1
+        # overflow/basic-resident-abi.inc. So I asserted it MUST move, and K-MD1
         # failed: that cut is a `jp`->`jp` RETARGET, size-neutral, so it shifts
         # no addresses and the ABI does not move.
         # 🎯 THE TRUE RULE IS NARROWER THAN EITHER: a main low-region edit moves
-        # sub.rom IFF IT CHANGES SIZE, because the coupling is the generated
+        # overflow.rom IFF IT CHANGES SIZE, because the coupling is the generated
         # ABI's ADDRESSES and nothing else. A runner cannot know a cut's size a
         # priori, so this REPORTS the fact and asserts only what must hold --
         # that the main image moved at all.

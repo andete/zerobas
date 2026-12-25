@@ -224,7 +224,7 @@ Round set A predicted K-O3 would fail `c.resume`. It came back `rc=0`, no
 control failed, in **both** rounds.
 
 🎯 **`RESUME NEXT` DOES NOT USE `res_ctx`.** `res_next` marshals to a sub-ROM
-tenant (`SUBROM_IDX_SCANSTMT`) that does the identical prep *sub-side*, reading
+tenant (`OVF_IDX_SCANSTMT`) that does the identical prep *sub-side*, reading
 `ERRRESUME` itself. So `c.resume` — the battery's only `RESUME` row — never
 touched the routine this slice re-extracts, and **a shared engine was being
 refactored with no row over its other caller**
@@ -274,7 +274,7 @@ all 24.
 
 ### 10.3 ROM hashes
 
-`sub.rom` **unchanged** at `accce5a1` (no sub-side byte moved), `disk.rom`
+`overflow.rom` **unchanged** at `accce5a1` (no sub-side byte moved), `disk.rom`
 `2c630d3d`, `basic-reloc` `06a235e1` → `d11dfd4a`.
 
 ### 10.4 Gates

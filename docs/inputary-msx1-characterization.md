@@ -93,7 +93,7 @@ measurement changes it in three ways, and none of them were assumed:
 `make inputary-characterize` is a characterization target and deliberately not an
 acceptance gate, because 4 of its 7 rows can only be red until the work lands.
 **All four ROMs hash identically to `c7323b9`** (`basic-reloc.rom 38d79ffd…`,
-`sub.rom 33af21eb…`, `disk.rom 2c630d3d…`, `zerobas-main-eu.rom 87afd9ea…`), which
+`overflow.rom 33af21eb…`, `disk.rom 2c630d3d…`, `zerobas-main-eu.rom 87afd9ea…`), which
 is the whole claim a measurement-only change has to support.
 
 ---

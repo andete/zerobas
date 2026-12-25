@@ -75,7 +75,7 @@ to the file:
 difficult: a BASIC verb that can PRINT, or that can RAISE AN ERROR, reaches the
 BIOS transitively.** `pchar` ends at `CHPUT`; `raise_error` ends at `BREAKX` /
 `CHGET`. Every verb does at least one of those — `list.asm`'s only DIRECT
-escapes are re-expressible plumbing (`subrom_call`, `subrom_absent_error`) and
+escapes are re-expressible plumbing (`ovf_call`, `ovf_absent_error`) and
 it is still refused, on **313** escapes reached *through* page 1.
 
 ⚠️ **This is what the existing tenants already tell you, read backwards.** The

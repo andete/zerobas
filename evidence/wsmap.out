@@ -341,7 +341,7 @@ $F194    1  MATH_BREAK/MATH_J/SQRT_POW10              4950 fp_atan's reduction-2
    79 B  13 cells  PRINT USING formatted-output scratch (Phase 2) -------
    76 B  42 cells  RAM scratch (page-3 RAM; NOT part of the ROM image) --
    76 B  22 cells  Math float pack, slice F2 RAM (repack build only) ----
-   69 B   1 cells  sub-ROM dispatch (subrom S2b, docs/spec-basic-subrom.m
+   69 B   1 cells  sub-ROM dispatch (subrom S2b, docs/spec-basic-overflow-rom.m
    68 B   5 cells  Phase 2c: random-record LEN= (OPEN..AS #n LEN=r) -----
    59 B  30 cells  Phase 1.5: loader-side FAT12 engine over the STANDARD 
    49 B  22 cells  Math float pack, slice F1 RAM (repack build only) ----

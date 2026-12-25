@@ -181,7 +181,7 @@ documented work area.
 ## Where it lives
 
 The same code as `DEFINT`: `ex_deftype` in [basic/usr.asm](../../basic/usr.asm)
-and `deftype_tenant` in [sub/deftype.asm](../../sub/deftype.asm). The check
+and `deftype_tenant` in [overflow/deftype.asm](../../overflow/deftype.asm). The check
 that a string-typed name is not read as a number is `check_vartype_num` in
 [basic/arrays.asm](../../basic/arrays.asm).
 

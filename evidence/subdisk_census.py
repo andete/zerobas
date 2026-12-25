@@ -30,7 +30,7 @@ replaces.
 ⚠️ AND A TRAP IN THE SIZE MODEL, FOUND BY A SANITY CHECK. `Spans.size()` is
 label-to-NEXT-LABEL, which includes PADDING. Summed over all of sub.rom it gives
 62611 B for a 32768 B ROM -- 1.91x -- because a few spans in sub/sub.asm sit
-before the page-boundary pads (`sub_p1_ping` alone measures 16203 B). Those spans
+before the page-boundary pads (`ovf_p1_ping` alone measures 16203 B). Those spans
 are excluded by name and the exclusion is REPORTED, never silent.
 
 Closed: the disk-only tenants it counts have left the ROM since (the last on 2026-12-25). Its figures stand for the revision
@@ -45,19 +45,19 @@ import check_tenant_closure as ctc                              # noqa: E402
 
 # Spans that precede a page-boundary pad: their label-to-next-label size is the
 # PAD, not the routine. Excluded by name, and the exclusion is printed.
-PAD_SPANS = {"sub_p1_ping", "sis_spin", "sil_no", "__MEAS_SUB_P0_END"}
+PAD_SPANS = {"ovf_p1_ping", "sis_spin", "sil_no", "__MEAS_OVF_P0_END"}
 
 DISK_ONLY = ("fatprim_tenant", "dirverb_tenant", "fcbname_tenant")
 MIXED = ("bload_tenant", "save_tenant")          # tape AND disk
 EXTRA_SEEDS = ("tokenise", "scan_stmt_end", "fp_sqrt", "fp_atan", "fp_exp",
                "fp_log", "fp_pow", "fp_sin", "fp_cos", "fp_tan", "fp_rnd",
-               "ary_engine", "strheap_engine", "sub_p0_ping", "sub_p1_ping",
-               "sub_int_selftest")
+               "ary_engine", "strheap_engine", "ovf_p0_ping", "ovf_p1_ping",
+               "ovf_int_selftest")
 
 
 def build():
-    s = cdc.Spans(os.path.join(REPO, "sub/sub.asm"), "sub")
-    syms = ctc.load_syms(os.path.join(REPO, "build/sub.sym"))
+    s = cdc.Spans(os.path.join(REPO, "overflow/overflow.asm"), "overflow")
+    syms = ctc.load_syms(os.path.join(REPO, "build/overflow.sym"))
     return s, syms
 
 

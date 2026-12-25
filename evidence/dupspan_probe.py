@@ -18,7 +18,7 @@ mechanism would abort the RUN and read `<NO OUTPUT>` here. The trappability is
 part of what each tail claims (see pl_syntax's and gfx_syntax's own headers).
 
 ⚠️ `pl_absent` HAS NO ROW AND CANNOT HAVE ONE. It is the defensive
-"subrom_call reported the tenant missing" tail, unreachable on the merged build
+"ovf_call reported the tenant missing" tail, unreachable on the merged build
 -- exactly like `gfx_absent`, the D-PAINTBORD carve's own subject. Its collapse
 is unfalsifiable by a probe and is claimed on the assembler alone. 8 sites, 7
 rows.

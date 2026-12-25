@@ -119,8 +119,8 @@ that long does not break it here. A short press gives the same screen on both.
 
 ## Where it lives
 
-- `ls_csave` and `ls_csav_speed` in [sub/loadsave.asm](../../sub/loadsave.asm): the name (`cas_name` in [basic/cload.asm](../../basic/cload.asm)) and the speed.
-  [sub/save.asm](../../sub/save.asm) writes the file.
+- `ls_csave` and `ls_csav_speed` in [overflow/loadsave.asm](../../overflow/loadsave.asm): the name (`cas_name` in [basic/cload.asm](../../basic/cload.asm)) and the speed.
+  [overflow/save.asm](../../overflow/save.asm) writes the file.
 - The tape signal: [tape/tape.asm@b9fe47e1a](https://github.com/andete/zerobas/blob/b9fe47e1a6c2/tape/tape.asm).
 - The format work: [cassave-msx1-characterization.md](../cassave-msx1-characterization.md).
 

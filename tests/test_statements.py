@@ -7,10 +7,10 @@ bypass by calling internals directly:
   - PRINT  (ex_print + exp_* + print_number): captured CHPUT stream
   - GOTO   (ex_goto, the bare statement form)
   - CLEAR  (ex_clear / clr_himem: records HIMEM)
-  - WIDTH  (ex_width -> scr_width, sub/scrstmt.asm, zerobas-sub page 1:
+  - WIDTH  (ex_width -> scr_width, overflow/scrstmt.asm, zerobas-overflow page 1:
              sets LINLEN, re-inits via CHGMOD)
-  - DELETE / RENUM / AUTO  (statement heads in sub/pgmedit.asm, zerobas-sub
-             page 1, calling the sub ROM's lineedit tenant back through p1cb;
+  - DELETE / RENUM / AUTO  (statement heads in overflow/pgmedit.asm, zerobas-overflow
+             page 1, calling the overflow ROM's lineedit tenant back through p1cb;
              AUTO ends as a state of the prompt: AUTFLG, AUTLIN, AUTINC)
 
 Method: store a small program, run it through run_prog (each statement goes
@@ -146,8 +146,8 @@ def run():
     run_prog_cap(m, [(10, "WIDTH 32")])
     check("WIDTH 32 sets LINLEN", m.mem[m.sym["LINLEN"]], 32)
 
-    # --- DELETE / RENUM / AUTO: their heads run in a sub-ROM tenant ----------
-    # sub/pgmedit.asm (zerobas-sub page 1), reached through ex_scr, calling
+    # --- DELETE / RENUM / AUTO: their heads run in an overflow ROM tenant ----------
+    # overflow/pgmedit.asm (zerobas-overflow page 1), reached through ex_scr, calling
     # main's le_call_op back through p1cb, which reaches the lineedit tenant
     # through the ROM-1 bridge again (nested).
     # The oracle is the measured rules the code encodes (docs/spec-basic-delete.md

@@ -209,8 +209,8 @@ The one rung not yet proven is **RAM usage**.
 
 ## Where it lives
 
-[sub/mcl.asm](../../sub/mcl.asm): the reader shared with `PLAY` (`mcl_...`) and the commands of `DRAW` (`dr_...`). The lines are
-`LINE`'s, in [sub/grstmt.asm](../../sub/grstmt.asm). The scale, angle and the flags of `B` and `N` are the published cells `DRWSCL`, `DRWANG`
+[overflow/mcl.asm](../../overflow/mcl.asm): the reader shared with `PLAY` (`mcl_...`) and the commands of `DRAW` (`dr_...`). The lines are
+`LINE`'s, in [overflow/grstmt.asm](../../overflow/grstmt.asm). The scale, angle and the flags of `B` and `N` are the published cells `DRWSCL`, `DRWANG`
 and `DRWFLG`.
 
 ## Related concepts

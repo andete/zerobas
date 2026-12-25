@@ -118,10 +118,10 @@ the alphabet cannot name reads `<NO OUTPUT>`, which routes to *"without a
 reference"* — a sentence about the MACHINE, for a fault in the PROBE.
 
 The same list was **already wrong for a message it did name**: `Field overflow`,
-where `sub/errmsg.asm` says `FIELD overflow`. Nothing had ever provoked that row,
+where `overflow/errmsg.asm` says `FIELD overflow`. Nothing had ever provoked that row,
 so the fault had never shown.
 
-Both fixed: the alphabet is re-derived from `sub/errmsg.asm` + main's
+Both fixed: the alphabet is re-derived from `overflow/errmsg.asm` + main's
 `err_msgtab` (15 → 37 strings), and — the part that matters — an unclassifiable
 **non-empty** screen now returns `<UNREADABLE: …first 48 chars…>`, which is
 deliberately **not** a sentinel, so the gate scores it RED and carries the text

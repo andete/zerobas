@@ -10,7 +10,7 @@
 > the tone is written LOW register first; the player runs from the BIOS's own timer
 > interrupt (`isr_music`), not from H.TIMI. The packet format below predates the switch
 > to the VG-8020's packets (2026-11-12, TODO D-STRTMS). The parser is now
-> [`sub/mcl.asm`](../sub/mcl.asm), and the tables and the length rule are checked by
+> [`overflow/mcl.asm`](../overflow/mcl.asm), and the tables and the length rule are checked by
 > [`tests/test_mcl.py`](../tests/test_mcl.py); `sub/playparse.asm`, `tests/mml_ref.py`, `tests/test_play_parse.py` and
 > `tests/test_play_frame_sim.py`, named below, are gone.
 
@@ -168,8 +168,8 @@ Measured free space (from `build/basic-reloc.sym`): **page-0 low region = 19 B**
 The spec (§3.B) required page-0 residence to avoid the §4.3 hazard: "a VBLANK fires
 while the CPU is inside a page-1 tenant CALSLT (e.g. `SIN(x)`) — main page 1 is
 switched out, so a page-1-resident servicer would be unmapped when the ISR reaches
-it." **That scenario is impossible here:** `subrom_call` wraps every page-1 tenant
-CALSLT in `di … call CALSLT … ei` ([subromcall.asm `subrom_call`, `subrom_absent_error`](../basic/subromcall.asm)) —
+it." **That scenario is impossible here:** `ovf_call` wraps every page-1 tenant
+CALSLT in `di … call CALSLT … ei` ([ovfcall.asm `ovf_call`, `ovf_absent_error`](../basic/ovfcall.asm)) —
 tenants run **fully under DI**, and a grep confirms **no page-1 tenant opts into EI**.
 So a VBLANK never fires while main page 1 is switched out. In every case where the
 ISR's `H.TIMI` actually runs:

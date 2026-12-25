@@ -4,7 +4,7 @@
 r"""D-ROMSIZE step 2, measure first (Joost 2026-10-14: "measure first how the
 VG-8020 stores and reclaims strings"): HOW DOES THE STRING COLLECTOR'S TIME GROW?
 
-zerobas's strheap_gc (sub/strheap.asm) finds every descriptor that points into the
+zerobas's strheap_gc (overflow/strheap.asm) finds every descriptor that points into the
 string space, SORTS them by address and moves each string once -- 959 B of the sub
 ROM, 282 of them the sort (the 2026-10-20 size measurement). The question that
 decides whether a smaller collector is allowed: is the VG-8020's compaction the

@@ -543,18 +543,18 @@ def image(parts, size):
     return bytes(b)
 
 
-def two_slot(main, sub, roots, sub_roots, ann=None):
+def two_slot(main, sub, roots, ovf_roots, ann=None):
     """Context 0: `main` at $0000 (pages 0-1). Context 1 ("sub0"): page 0 is
     `sub`, page 1 is main's (shared) -- a page-0 tenant's view. A far entry
     at $001C takes IX and IYH (the slot) and resolves into context 1."""
     p = Program("t2")
     p.add_image(0x0000, main, "main")
-    p.add_context(1, "sub0", {0: (sub, 0, "sub"), 1: "shared"})
+    p.add_context(1, "sub0", {0: (sub, 0, "overflow"), 1: "shared"})
     p.code_ranges = [(0x0040, 0x7FFF), (0x1_0040, 0x1_3FFF), (0x1_4000, 0x1_7FFF)]
     for a, n in roots.items():
         p.roots[a] = n
         p.add_label(a, n)
-    for a, n in sub_roots.items():
+    for a, n in ovf_roots.items():
         p.roots[0x1_0000 | a] = n
         p.add_label(0x1_0000 | a, n)
     p.opaque[0x001C] = Opaque("CALSLT", "inter-slot")

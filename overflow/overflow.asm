@@ -1,0 +1,595 @@
+; Copyright (c) 2026 Joost Yervante Damad
+; SPDX-License-Identifier: BSD-2-Clause
+
+; overflow.asm — BASIC's overflow ROM
+; ===========================================================================
+; The overflow ROM: a standalone 32 KB ROM spanning BOTH pages of
+; an internal expanded subslot (slot 3-2 on the merged machine; RAM stays 3-0,
+; disk stays 3-1). It ships as a plain `.rom` like disk.rom, with no C-BIOS
+; interaction, no IPS splice and no relocation of stock code.
+; See docs/spec-basic-overflow-rom.md and overflow/PROVENANCE.md.
+;
+; The ROM is a container of "tenants": routines moved out of the main ROM, each
+; reached through ovf_call (basic/ovfcall.asm) by an index into an
+; append-only table of `jp` rows (ovf_p0_table at $0040 in page 0, ovf_p1_table
+; at $4010 in page 1). Each tenant is its own source file, included in the page
+; it runs in:
+;   page 0: tkfloat, basic/tokenise.inc, detok, arrays, strheap, printusing,
+;           graphics, readdata, plus the
+;           sub-local keyword table the detokeniser reads;
+;   page 1: the math functions (mathwrap and the fp_* files), deftype, lofu32,
+;           errtrap, mcl, lineedit, casmatch, title,
+;           bload, save, errmsg, lineno, punum, readline, cursor,
+;           grpprt, edctrl, frelive, loadsave, tapeprog, scrstmt, pgmedit, beep, paint.
+; Besides the tenants this file holds the page-0 interrupt entry (ovf_isr), the
+; two call-backs into the main ROM (p0cb, p1cb), a boot-gate PING in each page, an
+; interrupt self-test tenant, and the pads that fill both pages to the 32 KB end.
+;
+; Two opposite islands (spec §3b). CALSLT switches only the called page, so:
+;   * PAGE 0 ($0000-$3FFF): while a page-0 tenant runs, slot-0 page 1 (main
+;     BASIC) stays visible but the BIOS/low-region/ISR are switched out; run
+;     under DI. The "ZB" signature lives here at $0000.
+;   * PAGE 1 ($4000-$7FFF): while a page-1 tenant runs, the BIOS is visible but
+;     main BASIC is switched out; may EI. Deliberately NOT an "AB" header at
+;     $4000: the cartridge/disk boot scan checks $4000 for 'A'/'B', and a passive
+;     overflow ROM must not be CALSLTed as a cartridge.
+; Pages 2/3 (program RAM, sysvars) stay visible from either page, so the PINGs
+; can write their page tag to OVF_PING in RAM from both sides.
+;
+; CLEAN-ROOM: every byte here is own-design. The slot conventions it relies on
+; (cartridges carry `AB`, CALSLT) are from the MSX2 Technical Handbook / MSX
+; Assembly Page (allowed). Nothing is derived from
+; any stock ROM's code. See overflow/PROVENANCE.md.
+; ===========================================================================
+
+                include "equates.inc"
+
+; Shared RAM-cell addresses (TKPOS/TKDIG/TKPC/TKSRCSAVE/... used by tkfloat.asm)
+; come from the same sysvars.inc as the main ROM, so a tenant's RAM scratch has
+; the same addresses as the main ROM's and needs no marshalling. sysvars.inc is
+; pure equates (emits no bytes).
+DISK_BUILD      equ     0   ; 1 only in disk.rom, where DSKIO is LOCAL
+                include "basic/sysvars.inc"
+
+; ===========================================================================
+; PAGE 0 — $0000-$3FFF (the callable-from-main region; `ZB` signature)
+; ===========================================================================
+                org     $0000
+
+; --- Overflow ROM signature ---------------------------------------------------------
+; `ZB` at $0000: zerobas's own marker. Not the MSX2 sub-ROM's `CD`, which a
+; C-BIOS finds by scanning every subslot and takes first, so ours in a lower
+; subslot would capture EXBRSA and break EXTROM. Not `AB` either (the BIOS would
+; run it as a cartridge). try_ovf_slot looks for it in slot 3-2.
+; Evidence: evidence/subrom_arch_report.md.
+                db      "ZB"                    ; $0000: zerobas overflow ROM marker
+                dw      0                        ; $0002: INIT entry — none (passive
+                                                 ;        callee, no boot CALSLT)
+                dw      0                        ; $0004: reserved
+                dw      0                        ; $0006: reserved
+                dw      0,0,0,0                  ; $0008-$000F: reserved (RST area,
+                                                 ;   unused — tenants run under DI)
+
+; --- the page-0 interrupt entry: $0038 -> ovf_isr ----------------------------------
+; While a page-0 tenant runs EI, an IRQ lands on THIS ROM's $0038. ovf_isr maps main's
+; page 0 back through the BIOS's RAM inter-slot primitive CLPRIM ($F38C, via p0cb
+; below), runs the real ISR there (ovf_isr_main, basic/island-0b18.asm: `call $0038 / di /
+; ret`; the DI makes CLPRIM switch this ROM back with interrupts OFF;
+; docs/spec-basic-overflow-rom-trampoline.md §1.4a), puts slot 3's
+; secondary register back as the interrupt found it (CLPRIM restores only the primary;
+; a hook that ENASLTs without undoing it would leave the tenant in the wrong subslot),
+; and RETIs. AF' is saved: p0cb / CLPRIM carry values in it, and p0cb's own caller can
+; hold live AF' with interrupts on.
+; Enters CLPRIM by `jp` (p0cb) and keeps the $FFFF restore. Host assumptions: main is
+; primary slot 0, unexpanded; page 3 is slot 3 (so $FFFF is slot 3's).
+; The RST addresses $10 / $18 / $20 / $28 / $30 land inside this handler. Tenants run
+; under DI and call no RST. ovf_isr_main's address comes from the generated resident ABI
+; (tools/gen_resident_abi.py).
+ovf_isr:                                ; entered from $0038, interrupts off (the CPU's)
+                push    af
+                push    bc
+                ld      a,($FFFF)           ; slot 3's secondary register (reads inverted)
+                cpl
+                ld      b,a                 ; B: put back below (the ISR keeps BC)
+                ex      af,af'
+                push    af                  ; the interrupted code's AF'
+                push    ix
+                ld      ix,ovf_isr_main     ; main page 0: the real ISR, then DI
+                call    p0cb                ; CLPRIM: page 0 := main, back to the live $A8 after
+                pop     ix
+                pop     af
+                ex      af,af'
+                ld      a,b
+                ld      ($FFFF),a           ; slot 3's page-0 subslot, as the interrupt found it
+                pop     bc
+                pop     af
+                ei
+                reti
+                ds      $0038 - $, $FF
+                jp      ovf_isr                 ; $0038
+
+; --- Page-0 entry table (append-only jp table; base $0040) -----------------------
+; IX = OVF_ENTRY_BASE_P0 + 3*index dispatches here. Future page-0 tenants append
+; below and never move an existing entry, so a main-ROM stub hard-codes only its
+; index. $003B..$003F is dead pad; $0010..$0037 holds ovf_isr.
+;
+; Two asserts guard different things:
+;  * the BASE assert stops the base being set back below the $0038 vector, which
+;    would let the table collide with it.
+;  * the DRIFT assert stops the header above pushing the table off its published
+;    base: every main-ROM stub computes the entry address from that base and
+;    nothing cross-checks the two `equ` mirrors (overflow/equates.inc and
+;    basic/sysvars.inc).
+; The DRIFT assert must stay `>`, not `-`: the `ds` pad in front forces `$` to the
+; base, so an equality test would be true by construction and vacuous. `>` still
+; trips when the header grows past $0040, before the `ds` gets a negative count
+; (docs/spec-rom-region-p0base.md §5.2 K2).
+    IF OVF_ENTRY_BASE_P0 <= $003A
+                db      OVF_P0_BASE_BELOW_0038_VECTOR__TABLE_WOULD_CLOBBER_IT
+    ENDIF
+                ds      OVF_ENTRY_BASE_P0 - $, $FF   ; $003B..$003F: dead pad
+ovf_p0_table:
+                jp      ovf_p0_ping             ; index 0 (OVF_IDX_PING)
+                jp      tokenise_ei             ; index 1 (OVF_IDX_TOKENISE): the whole
+                                                ;   tokeniser
+                jp      dtk_tenant              ; index 2 (OVF_IDX_DETOK): the LIST /
+                                                ;   ASCII-SAVE detokeniser core; fills
+                                                ;   DETOKBUF, resident side drains it.
+                jp      ovf_int_selftest        ; index 3 (OVF_IDX_INTTEST): the interrupt
+                                                ;   self-test (runs EI, checks JIFFY++).
+                ret                             ; index 4: retired (the arrays are main's work,
+                nop                             ;   basic/files.asm)
+                nop
+                jp      strheap_engine          ; index 5 (OVF_IDX_STRHEAP): the string
+                                                ;   heap engine (docs/spec-basic-arrays-slice4a-
+                                                ;   string-heap.md §9; GC compaction, INSTR, VAL),
+                                                ;   a pure-RAM leaf. Main stubs: basic/str-
+                                                ;   engine.asm `call_strheap` + one SH_*
+                                                ;   wrapper per op.
+                jp      pu_tofield_tenant       ; index 6 (OVF_IDX_PU_TOFIELD): PRINT USING
+                                                ;   format scanner: emit leading literals +
+                                                ;   identify the next field (docs/spec-evict-
+                                                ;   printusing.md). Main stub basic/printusing.asm.
+                ret                             ; index 7: not used
+                nop
+                nop
+                ret                             ; index 8: not used
+                nop
+                nop
+                ret                             ; index 9: retired (was deftype_tenant, now
+                nop                             ;   page-1 index 10, OVF_IDX_DEFTYPE).
+                nop                             ;   The row keeps its 3 B so 10.. stay put.
+                ret                             ; index 10: retired (READ finds its item through
+                nop                             ;   index 5, overflow/strheap.asm sh_read).
+                nop                             ;   The row keeps its 3 B so 11.. stay put.
+                ret                             ; index 11: retired (was BEEP's body, now in
+                nop                             ;   the overflow ROM's page 1). The row keeps
+                nop                             ;   its 3 B so 12.. stay put.
+                ret                             ; index 12: retired (was the FIELDed-
+                nop                             ;   variable READ hook; a FIELDed variable's
+                nop                             ;   descriptor points at its record, so a
+                                                ;   read is an ordinary variable read).
+                                                ;   The row keeps its 3 B so 13.. stay put.
+                ret                             ; index 13: retired (was the LSET/RSET
+                nop                             ;   record-field store; the disk ROM's
+                nop                             ;   H.LSET handler does it now).
+                                                ;   The table spans $0040..$0069 here, past
+                                                ;   the $0038 vector.
+
+                ret                             ; index 14: retired (was DEF FN's parse, now in
+                nop                             ;   basic/deffn.asm). The row keeps its 3 B
+                nop                             ;   so 15.. stay put.
+
+                jp      pu_sign_tenant          ; index 15 (OVF_IDX_PUSIGN): PRINT
+                                                ;   USING's `+`/`-` sign placement
+                                                ;   (docs/spec-basic-pufloat.md). Pure
+                                                ;   RAM: NUMBUF in, NUMBUF out, the new
+                                                ;   length in A.
+                jp      pu_emit_tenant          ; index 16 (OVF_IDX_PUEMIT): PRINT
+                                                ;   USING's numeric pad+emit, built
+                                                ;   into DETOKBUF for the resident
+                                                ;   stub to drain.
+                ret                             ; index 17: retired (was lofu32_tenant, now
+                nop                             ;   page-1 index 13, OVF_IDX_LOFU32).
+                nop                             ;   The row keeps its 3 B so 18.. stay put.
+                ret                             ; index 18: free; 19.. stay put
+                nop
+                nop
+                ret                             ; index 19: free
+                nop
+                nop
+
+
+; --- Page-0 PING (boot-gate tenant) -----------------------------------------------
+; Proves a CALSLT to OVF_ENTRY_BASE_P0 mapped slot 3-2 into PAGE 0 and that
+; page-3 RAM is reachable from there: stamp OVF_PING with the page-0 tag and
+; return. The distinct tag ($C0 vs the page-1 $C1) proves page-correct mapping,
+; since the two pings live in different pages of the same subslot. It is reached
+; only through its `jp` row above.
+ovf_p0_ping:
+                ld      a,OVF_PING_P0
+                ld      (OVF_PING),a
+                ret
+
+
+; --- Interrupt self-test tenant (index 3) ------------------------------------------
+; Checks that this page-0 island is interrupt-live. Entered under DI by CALSLT
+; (opt-in = EI after entry, DI before ret): read JIFFY, EI, spin well past one
+; 50/60 Hz frame, DI, store the JIFFY delta in OVF_INT_DELTA. With the trampoline
+; installed the timer ISR runs through the overflow ROM $0038, so the delta is >= 1; with
+; it absent (or if the tenant stayed DI) it is 0. A byte delta suffices.
+ovf_int_selftest:
+                ld      a,(JIFFY)               ; JIFFY low byte before
+                ld      b,a
+                ei
+                ld      hl,0
+sis_spin:
+                dec     hl                      ; 0 -> 65536 iters (~1.7 M cycles) >> one frame
+                ld      a,h
+                or      l
+                jr      nz,sis_spin
+                di
+                ld      a,(JIFFY)               ; JIFFY low byte after
+                sub     b                       ; delta (mod 256; >= 1 if the timer ticked)
+                ld      (OVF_INT_DELTA),a
+                ret
+
+; --- Page-0 tenants -------------------------------------------------------
+; Index 1 (tokenise): the whole tokeniser body plus the tk_float literal crunch.
+; It is pure buffer computation over page-2/3 RAM (no BIOS / low-region / ISR
+; touch), so it is a valid page-0 tenant run under DI. Its only non-RAM callees are
+; pure leaves co-resident in this page:
+;   * upcase / cmp16_bits / neg_de  — clones in tkfloat.asm (below).
+;   * is_letter                     — clone right below (the identifier path).
+;   * tk_float                      — the literal crunch, reached by an in-slot
+;                                     `jp tk_float` from tk_loop.
+;   * kwtable                       — a byte-identical duplicate of the resident
+;                                     copy (which stays for LIST/detok, being
+;                                     I/O-bound); a page-0 tenant cannot see the
+;                                     main-ROM low region, so it needs its own.
+;                                     Same kwtable.inc, so the images can't drift.
+                include "tkfloat.asm"
+; --- tokenise_ei: the tokeniser with interrupts live -------------------------------
+; ovf_call runs every page-0 tenant under DI, and tokenising a typed line is long
+; enough (~0.25 s for 38 characters) that keys pressed meanwhile were lost because the
+; keyboard was not scanned. The overflow ROM owns its page-0 $0038 trampoline (ovf_isr,
+; through CLPRIM), so the tokeniser can run with `ei`: it uses no alternate registers
+; and no SP tricks, and the real ISR saves what it touches. It RETURNS under DI, as
+; every tenant does: the CALSLT slot restore that follows must stay atomic. (As the VG-8020,
+; which tokenises with interrupts on, loses no keys.) `di` sets
+; no flags, so the tokeniser's results reach the caller unchanged.
+; Evidence: evidence/typeblind_probe.py.
+tokenise_ei:
+                ei
+                call    tokenise
+                di
+                ret
+                include "basic/tokenise.inc"
+
+; Index 2 (detok): the LIST / ASCII-SAVE detokeniser core. Re-binds
+; pchar/print_string/div10 to DETOKBUF appends and shares the co-located kwtable
+; with the tokeniser above. Its resident stub is basic/list.asm `detok`.
+                include "detok.asm"
+
+
+; Index 5 (strheap_engine): the string heap engine, a pure-RAM leaf
+; (docs/spec-basic-arrays-slice4a-string-heap.md).
+                include "strheap.asm"
+
+; PRINT USING format scanner (index 6 = pu_tofield_tenant):
+; a pure PU_*-RAM+pchar leaf (docs/spec-evict-printusing.md). It reuses detok.asm's sub-local pchar (DETOKBUF
+; append), so this must follow it.
+                include "printusing.asm"
+
+; Index 8 (graphics_tenant): the SCREEN-2 geometry engine's page-0 island, the VDP
+; direct-port I/O floor + its interrupt-under-draw self-test. Self-contained: touches
+; only the VDP ports + page-3 RAM result cells (docs/spec-basic-graphics-g1.md).
+; --- READ's search for the next DATA item; it brings page 0 its own tok_skip copy
+; (basic/tokskip-body.inc).
+                include "readdata.asm"
+; --- KEY n,"str" / KEY LIST / function-key defaults ----------------------------------
+
+; --- p0cb: the call back into MAIN from this page ---------------------------------
+; Evidence: docs/spec-sub2-p0cb.md §2.
+; While a page-0 tenant runs, main's page 0 (the BIOS, the low region, $0038) is
+; switched out and only main's page 1 stays mapped. p0cb maps main's page 0 back for
+; one call, through the BIOS's RAM primitive CLPRIM ($F38C):
+;   in   IX = a main address (either page); A, F, BC, DE, HL = the callee's inputs
+;   out  the callee's A, F, BC, DE, HL; IX = whatever the callee left; AF'
+;        clobbered; IY and the alternates untouched. A callee that RAISES never
+;        returns (raise_error resets SP and runs main's error path with main's
+;        page 0 already mapped; slot 3's page-0 secondary field is left on this
+;        ROM, harmless while the primary register says slot 0).
+;   interrupts: unchanged both ways (CLPRIM has no di / ei). One while the callee
+;        runs takes main's $0038; one back in THIS page takes this ROM's $0038
+;        -> ovf_isr, which restores the interrupted tenant's live slot.
+;   stack: 6 B (its call, the old $A8, CLPRIM's call).
+; Main is slot 0, unexpanded, so "page 0 := main" is clearing bits 0-1 of the
+; primary register. p1cb is the page-1 twin (below, in page 1).
+p0cb:
+                ex      af,af'              ; the caller's AF -> AF' (the callee gets it)
+                in      a,($A8)
+                push    af                  ; the live primary slots: CLPRIM restores them
+                and     $FC                 ; page 0 := slot 0, main
+                jp      CLPRIM              ; ...whose `ret` returns to OUR caller
+; --- OPEN / CLOSE / MERGE / MAXFILES (index 19) -------------------------------------
+
+; --- sub-local is_letter (byte-identical own-design clone) ------------------
+; The resident copy stays in the main ROM (basic/interp.asm); a page-0 tenant can't
+; reach it, so the tokeniser's identifier path uses this co-located clone. It has a
+; caller in basic/tokenise.inc (tk_notkw). A clone with no sub-side caller would be
+; dead code, which the reloc build's dead-code gate rejects (docs/spec-basic-cname.md §3.1).
+is_letter:
+                push    af
+                and     $DF                 ; upcase's verdict (main's is_letter)
+                sub     'A'
+                cp      26
+                jr      nc,sil_no
+                pop     af
+                scf
+                ret
+sil_no:
+                pop     af
+                or      a                   ; CF clear
+                ret
+
+; --- sub-local keyword table (duplicate of the resident copy) ---------
+; Assembled from the same basic/kwtable.inc as the resident copy, so the two are
+; byte-identical by construction; tools/check_reloc.py asserts it.
+                include "basic/kwtable.inc"
+                include "basic/kwidx.inc"   ; detok_kw's reverse index, generated (tools/gen_kwidx.py)
+
+; --- pad page 0 to the $4000 boundary --------------------------------------
+; __MEAS_OVF_P0_END is a zero-byte measurement label: page-0 free space is
+; $4000 - __MEAS_OVF_P0_END, read out of build/overflow.sym by tools/check_ovf_walls.py
+; (docs/spec-ovfwall-readout.md).
+; The label, not a trailing-$FF scan, is the measurement: this page pads with $FF,
+; so a byte scan cannot tell pad from content that ends in $FF and can only
+; over-report.
+__MEAS_OVF_P0_END:
+                ds      $4000 - $, $FF
+; ===========================================================================
+; PAGE 1 — $4000-$7FFF
+; ===========================================================================
+; $4000 deliberately holds a non-"AB" marker: the boot scan looks at $4000
+; for "AB" in every expanded secondary (including 3-2), and a passive overflow ROM
+; must not be picked up as a bootable cartridge. "S1" = overflow ROM page 1.
+                db      "S1"                    ; $4000: page-1 marker (NOT 'A','B')
+                dw      0                        ; $4002: reserved
+                dw      0                        ; $4004: reserved
+                dw      0                        ; $4006: reserved
+                dw      0,0,0,0                  ; $4008-$400F: reserved
+
+; --- Page-1 entry table ---------------------------------------------------
+; Append-only jp table at $4010, the same offset as the disk-DSKIO entry, so a
+; page-1 CALSLT looks like the disk case. Each row's index is its OVF_IDX_*.
+    IF $ - OVF_ENTRY_BASE_P1
+                db      OVF_P1_TABLE_NOT_AT_4010__HEADER_SIZE_DRIFT
+    ENDIF
+ovf_p1_table:
+                jp      ovf_p1_ping             ; 0: round-trip ping
+                jp      mw_sqrt                 ; 1 (OVF_IDX_SQR) SQR: Heron/Newton body
+                jp      mw_atan                 ; 2 (OVF_IDX_ATN) ATN: reduction + minimax polynomial
+                jp      mw_exp                  ; 3 (OVF_IDX_EXP) EXP: table-assisted reduction + polynomial
+                jp      mw_log                  ; 4 (OVF_IDX_LOG) LOG: split + breakpoint-table reduction + polynomial
+                jp      mw_pow                  ; 5 (OVF_IDX_POW) `^`: integer square-and-multiply / EXP(y*LOG(x))
+                jp      mw_sin                  ; 6 (OVF_IDX_SIN) SIN: sn_kernel + quadrant select
+                jp      mw_cos                  ; 7 (OVF_IDX_COS) COS: same kernel
+                jp      mw_tan                  ; 8 (OVF_IDX_TAN) TAN = SIN/COS
+                jp      mw_rnd                  ; 9 (OVF_IDX_RND) RND: 14-digit BCD LCG advance
+                jp      deftype_tenant          ; 10 (OVF_IDX_DEFTYPE) DEFINT / DEFSNG / DEFDBL / DEFSTR (overflow/deftype.asm)
+                jp      scan_stmt_end           ; 11 (OVF_IDX_SCANSTMT) RESUME NEXT's quote-aware statement advance; a pure leaf
+                                                ;   that walks only tokenised program RAM text
+                ret                             ; 12: free
+                nop
+                nop
+                ret                             ; 13: retired (was lofu32_tenant: the disk ROM's H.LOF / H.LOC
+                nop                             ;   answer in DAC now). The row keeps its 3 B so 14.. stay put.
+                nop
+                ret                             ; 14: not used
+                nop
+                nop
+                jp      lineedit_tenant         ; 15 (OVF_IDX_LINEEDIT) numbered-line editor's TXTTAB-memmove engine (overflow/lineedit.asm);
+                                                ;   LE_OP selects 0 = store/delete via SL_NUM/SL_TOK, 1 = relink only
+                jp      casmatch_tenant         ; 16 (OVF_IDX_CASMATCH) cassette name-match / data-skip engine (overflow/casmatch.asm);
+                                                ;   reports through CM_STATUS because ovf_call clears CF on return
+                jp      title_tenant            ; 17 (OVF_IDX_TITLE) startup header; page 1 because it calls CHPUT;
+                                                ;   no arguments, no result, no RAM state
+                ret                             ; 18: free; 19.. stay put
+                nop
+                nop
+                ret                             ; 19: free; 20.. stay put
+                nop
+                nop
+                jp      bload_tenant            ; 20 (OVF_IDX_BLOAD) BLOAD body (overflow/bload.asm): device dispatch, cassette load loop,
+                                                ;   a disk file's 8.3 name; the disk load itself is disk.rom's
+                jp      save_tenant             ; 21 (OVF_IDX_SAVE) the two tape write engines (BSAVE "CAS:", SAVE"CAS:" /
+                                                ;   CSAVE's tokenised writer); only SV_OP and SV_STAT ride
+                jp      errmsg_tenant           ; 22 (OVF_IDX_ERRMSG) prints the ERR codes that are never raised, plus the
+                                                ;   `Unprintable error` fallback; sole input is ERRFLG
+                jp      parseln_tenant          ; 23 (OVF_IDX_PARSELN) ASCII line-number scanner; calls nothing; BC/HL come back
+                                                ;   through PLN_NUM/PLN_PTR
+                jp      pu_num_tenant           ; 24 (OVF_IDX_PUNUM) PRINT USING's numeric renderer (overflow/punum.asm);
+                                                ;   page 1 because it calls flt_fmt in the main low region
+
+                jp      readline_tenant         ; 25 (OVF_IDX_READLINE) screen editor's line reader (overflow/readline.asm); page 1
+                                                ;   because it blocks in CHGET and reads VRAM via RDVRM under EI
+                jp      cursor_tenant           ; 26 (OVF_IDX_CURSOR) line editor's block cursor (overflow/cursor.asm)
+                ret                             ; 27: retired (was the tape's byte source, now main's cas_get)
+                nop
+                nop
+                ret                             ; 28: retired (was EOF() on a tape, now main's cas_get)
+                nop
+                nop
+                jp      grpprt_tenant           ; 29 (OVF_IDX_GRPPRT) one byte of PRINT # to OPEN "GRP:" (overflow/grpprt.asm)
+                jp      edctrl_tenant           ; 30 (OVF_IDX_EDCTRL) editor's CTRL-B/E/F/N/U (overflow/edctrl.asm)
+                jp      frelive_tenant          ; 31 (OVF_IDX_FRELIVE) FRE(n)'s live-stack depth (overflow/frelive.asm)
+                jp      ls_tenant               ; 32 (OVF_IDX_LOADSAVE) SAVE / CSAVE / BSAVE / LOAD / CLOAD / BLOAD / RUN <name>
+                                                ;   (overflow/loadsave.asm + tapeprog.asm); C = the token
+                jp      scr_tenant              ; 33 (OVF_IDX_SCRSTMT) SCREEN / COLOR / WIDTH / KEY (overflow/scrstmt.asm) and
+                                                ;   DELETE / AUTO / RENUM (overflow/pgmedit.asm); C = the token
+                ret                             ; 34: free; 35.. stay put
+                nop
+                nop
+                ret                             ; 35: free
+                nop
+                nop
+                ret                             ; 36: retired (was LOAD's line walk; the disk ROM's
+                nop                             ;   H.BINL loads the program now)
+                nop
+
+
+; --- Page-1 PING -----------------------------------------------------------
+; Proves a CALSLT to $4010 mapped slot 3-2 into PAGE 1 (main BASIC switched out,
+; BIOS in) and that page-3 RAM is still reachable: stamp OVF_PING with the
+; page-1 tag and return.
+ovf_p1_ping:
+                ld      a,OVF_PING_P1
+                ld      (OVF_PING),a
+                ret
+
+; --- Page-1 tenants ---------------------------------------------------------
+; fp_sqrt is the first non-leaf tenant: it calls back into main-ROM-resident
+; code across the CALSLT through the resident ABI imported below. The caller,
+; evmc_sqr, does the FACTYP/DE finalization. See docs/spec-basic-overflow-rom-mathpack.md.
+;
+; Resident-ABI import: the addresses below are generated by
+; tools/gen_resident_abi.py from build/basic-reloc.sym on every build, so a
+; page-0-low shift cannot leave this ROM calling stale addresses;
+; `make ovf-abi-check` re-diffs the shipped overflow.rom against a fresh regen.
+                include "basic-resident-abi.inc"
+
+                include "mathwrap.asm"          ; the nine math entries, the moves they share, the polynomial
+                include "fp_sqrt.asm"
+
+; The generated constants.
+; Evidence: tools/gen_math_coeffs.py.
+                include "math-coeffs.inc"
+                include "fp_atan.asm"
+
+; fp_exp and fp_log (docs/mathpack.md §4).
+                include "fp_exp.asm"
+                include "fp_log.asm"
+
+; fp_pow (docs/mathpack.md §5): its fractional path calls fp_exp and fp_log directly.
+                include "fp_pow.asm"
+
+; fp_sin / fp_cos / fp_tan (docs/mathpack.md §6): one body file sharing sn_kernel.
+                include "fp_sin.asm"
+
+; fp_rnd (docs/mathpack.md §7): its A/C constants are local data.
+                include "fp_rnd.asm"
+
+; DEFtype (index 10, overflow/deftype.asm): a pure parse + DEFTBL fill, its letter
+; test inline (the page-0 is_letter / upcase are unmapped here).
+                include "deftype.asm"
+
+; scan_stmt_end (index 11, overflow/errtrap.asm; docs/spec-basic-error-handling-s2b-packet.md §5.5):
+; RESUME NEXT's statement advance. A
+; pure leaf (no resident-ABI import); arguments and result go through RAM
+; (SSE_IN/SSE_OUT/SSE_EOL).
+                include "errtrap.asm"
+
+; lineedit_tenant (numbered-line editor TXTTAB-memmove engine, index 15,
+; overflow/lineedit.asm; docs/spec-eviction-g4-space.md §4). Needs the resident-ABI
+; import: it calls vars_reset directly (page-0 low region, resident).
+                include "lineedit.asm"
+
+; casmatch_tenant (cassette name-match/data-skip engine, index 16,
+; overflow/casmatch.asm; docs/spec-eviction-g5-space.md). A pure RAM+BIOS leaf, no
+; resident-ABI import.
+                include "casmatch.asm"
+; Startup header (index 17, overflow/title.asm): a pure BIOS leaf (CHPUT), no
+; resident-ABI import, no marshalling.
+    IF NOT DEFINED MSX2_BASIC
+                include "title.asm"
+    ELSE
+title_tenant:   ret                             ; from MSX2 on C-BIOS's SETSCR prints it
+    ENDIF
+
+; BLOAD verb body (index 20, overflow/bload.asm; docs/keywords/BLOAD.md):
+; the cassette load loop. A disk file is the disk ROM's.
+                include "bload.asm"
+
+; SAVE-family tape write engines (index 21, overflow/save.asm): BSAVE "CAS:" and the
+; shared cassette tokenised writer (docs/decision-fund-time-and-t5.md). The
+; disk engines are disk.rom's. The PARSE stays resident (it uses `eval`), so only
+; SV_OP/SV_STAT ride.
+                include "save.asm"
+
+; Error-message host (index 22, overflow/errmsg.asm; docs/spec-basic-msgsub.md): the
+; ERR codes that are never raised but must still print, plus the out-of-table
+; fallback for every other code main routes here. Page 1 because CHPUT is
+; page-0 BIOS and main's own printer (print_string/print_msg, main page 1) is
+; unreachable from either island. A pure RAM+BIOS leaf with no sub-local
+; callees, so its position here is free.
+                include "errmsg.asm"
+
+; ASCII line-number scanner (index 23, overflow/lineno.asm;
+; docs/spec-rom-region-evict-lineno.md). Calls nothing at all, so it would be
+; legal on page 0 too. Marshals BC/HL through PLN_NUM/PLN_PTR.
+                include "lineno.asm"
+                include "punum.asm"
+; readline_tenant (index 25, overflow/readline.asm): the screen editor's line reader.
+; The keyboard loop, the cursor keys and the VRAM read of the logical line under
+; the cursor live here.
+                include "readline.asm"
+; cursor_tenant (index 26, overflow/cursor.asm): the block cursor while the line
+; editor waits in CHGET.
+                include "cursor.asm"
+; Indexes 29-31 (grpprt, edctrl, frelive). Their callees are main-LOW (rl_vpeek /
+; rl_vpoke / rl_lastrow, basic-resident-abi.inc above), work-area RAM and BIOS,
+; all visible from this island.
+                include "overflow/grpprt.asm"
+                include "overflow/edctrl.asm"
+                include "overflow/frelive.asm"
+
+; --- p1cb: the call back into MAIN from this page ---------------------------
+; Twin of page 0's p0cb, for a PAGE-1 tenant. While one runs, main's page 0 (the
+; BIOS, the low region, $0038) is mapped and main's PAGE 1 is not -- this ROM is
+; there. The p0_* targets (basic-resident-abi.inc's p0cb class) sit in BOTH main
+; pages, so a call back must map main's page 1 for its duration.
+; Not CALSLT (as disk.rom's calbak uses): C-BIOS's CALSLT switches only the page
+; the TARGET address is in. A low-region target (stmt_error, chrgtr, ... < $4000)
+; would map page 0 -- already main's -- and run with THIS ROM still in page 1, so
+; whatever it calls in main page 1 would execute overflow ROM bytes. p1cb maps page 1
+; whatever the target, through the BIOS's RAM primitive CLPRIM ($F38C, the one
+; CALSLT jumps to and p0cb uses), so the contract is p0cb's:
+;   in   IX = a main address, either page; A, F, BC, DE, HL = the callee's inputs
+;        (AF crosses through AF': ex af,af' here, ex af,af' in CLPRIM)
+;   out  the callee's A, F, BC, DE, HL; IX = whatever the callee left; AF'
+;        clobbered; IY and BC' / DE' / HL' untouched. A callee that RAISES never
+;        returns (raise_error resets SP and runs main's error path with main's
+;        page 1 -- and page 0 -- already mapped; slot 3's secondary register is
+;        left with this ROM in page 1, harmless while the primary says slot 0).
+;   interrupts: unchanged both ways (CLPRIM has no di / ei). An interrupt while
+;        the callee runs takes main's $0038 with main in both pages; one while
+;        THIS page runs takes main's $0038 too, whose work is all in page 0.
+;   stack: 6 B for the call (its call, the old $A8, clprim's call).
+; Main is slot 0, unexpanded on both zerobas machines, so "page 1 := main" is
+; clearing bits 2-3 of the primary register.
+p1cb:
+                ex      af,af'              ; the caller's AF -> AF' (the callee gets it)
+                in      a,($A8)
+                push    af                  ; the live primary slots: CLPRIM restores them
+                and     $F3                 ; page 1 := slot 0, main (page 0 already is)
+                jp      CLPRIM              ; ...whose `ret` returns to OUR caller
+; ls_tenant (index 32): SAVE / CSAVE / BSAVE / LOAD / CLOAD / BLOAD / RUN <name>,
+; and do_tape_prog, the tape program reader they call. Every call back into main
+; is p1cb's (above).
+                include "overflow/loadsave.asm"
+                include "overflow/tapeprog.asm"
+; scr_tenant (index 33): SCREEN / COLOR / WIDTH / KEY, with DELETE / AUTO / RENUM and
+; LINE / CIRCLE (grstmt.asm) behind it. Calls back into main are
+; p1cb's; the shared statement tails are loadsave.asm's ls_*.
+                include "overflow/scrstmt.asm"
+                include "overflow/pgmedit.asm"
+                include "overflow/grstmt.asm"
+                include "overflow/mcl.asm"           ; DRAW and PLAY
+                include "overflow/paint.asm"
+
+; --- pad page 1 to the 32 KB ($8000) end -----------------------------------
+; Page-1 free space is $8000 - __MEAS_OVF_P1_END, read by tools/check_ovf_walls.py
+; as a step of `make basic-reloc`.
+__MEAS_OVF_P1_END:
+                ds      $8000 - $, $FF

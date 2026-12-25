@@ -15,7 +15,7 @@ argument is falsified and the sharing is not what it claims.
 
 ⚠️ `basic_probe_sprite_trap.py` still says `ON SPRITE GOSUB` is unimplemented on
 the zerobas side (D-G7-4 left `SPRITE ON/OFF/STOP` a no-op). That comment is
-STALE by reading -- `basic/sprtrap-body.inc` is included via `subromcall.asm`
+STALE by reading -- `basic/sprtrap-body.inc` is included via `ovfcall.asm`
 and `ZTI_SPRITE` is a live index -- and this run is what settles it either way.
 
 🔴 THE SPRITES MUST BE SEPARATED AND RE-COLLIDED. A permanent overlap fires once

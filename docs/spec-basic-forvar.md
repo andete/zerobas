@@ -367,7 +367,7 @@ written down is a **docstring** in
 All spans off `build/basic-reloc.sym` from a clean `rm -rf build && make
 basic-reloc` at `79f6bdb`; walls printed by that build (low **6 B**, page 1
 **6 B**, sub p0 **3604 B**, sub p1 **1483 B**; `basic-reloc.rom 60419f46…`,
-`sub.rom accce5a1…`).
+`overflow.rom accce5a1…`).
 
 ### 6.1 Which region each file lives in — asked before anything is priced
 
@@ -466,9 +466,9 @@ real number comes from a build ([[filed-justification-is-a-claim]]).
 ⚠️ **Predicted ROM hashes**, all four, including which should HOLD
 ([[a-wall-is-a-size-a-hash-is-an-identity]]):
 `basic-reloc.rom` **MOVES**; `zerobas-main-eu.rom` **MOVES**; `disk.rom`
-**HOLDS at `2c630d3d…`** — no disk-side byte is written; and 🎯 **`sub.rom`
-HOLDS at `accce5a1…`**, which is the interesting one. `sub/basic-resident-abi.inc`
-is generated from main's `.sym` and D-ARYLV recorded `sub.rom` moving while its
+**HOLDS at `2c630d3d…`** — no disk-side byte is written; and 🎯 **`overflow.rom`
+HOLDS at `accce5a1…`**, which is the interesting one. `overflow/basic-resident-abi.inc`
+is generated from main's `.sym` and D-ARYLV recorded `overflow.rom` moving while its
 walls held — but every one of the 11 exported addresses (`$3279`…`$3DAD`) lies
 **below** the only low-region edit, `deftbl_num_type` at **`$3FEC`, the last code
 in the low region**. Nothing the sub-ROM can see moves.
@@ -656,13 +656,13 @@ not exist ([[calibrate-a-hand-counter-before-quoting-it]]). Third slice running.
 | ROM | at `79f6bdb` | §6.4 predicted | as built |
 |---|---|---|---|
 | `basic-reloc.rom` | `60419f46…` | MOVES | **`cc7e3cbf…`** ✅ |
-| `sub.rom` | `accce5a1…` | 🎯 **HOLDS** | **`accce5a1…`** ✅ |
+| `overflow.rom` | `accce5a1…` | 🎯 **HOLDS** | **`accce5a1…`** ✅ |
 | `disk.rom` | `2c630d3d…` | **HOLDS** | **`2c630d3d…`** ✅ |
 | `zerobas-main-eu.rom` | `963246fa…` | MOVES | **`0de562e4…`** ✅ |
 
-🎯 **`sub.rom` HOLDING IS THE ONE THAT WAS WORTH PREDICTING.**
-`sub/basic-resident-abi.inc` is regenerated from main's `.sym` on every build and
-D-ARYLV recorded `sub.rom` moving while its walls held — so "a low-region edit
+🎯 **`overflow.rom` HOLDING IS THE ONE THAT WAS WORTH PREDICTING.**
+`overflow/basic-resident-abi.inc` is regenerated from main's `.sym` on every build and
+D-ARYLV recorded `overflow.rom` moving while its walls held — so "a low-region edit
 leaves the sub-ROM alone" is not the default. It holds here because
 `deftbl_num_type` at `$3FEC` is the **last code in the low region** and all 11
 exported addresses (`$3279`…`$3DAD`) lie below it

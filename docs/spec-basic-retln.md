@@ -97,7 +97,7 @@ claim in this repo before 2026-08-02 was measured against a wall with 143 B of
 slack in it**, including D-KWGAP4's "four rows are 12 B against 6 B and do not
 fit". Whether a gate should exist for the *shape* is filed in `TODO.md`.
 
-⚠️ `sub.rom` **moves** because of this carve (shared and sub-side bodies are among
+⚠️ `overflow.rom` **moves** because of this carve (shared and sub-side bodies are among
 the 22 files). That is the carve's doing, not `ex_return`'s — §4 is main-ROM only.
 Hashes are recorded, not asserted equal.
 
@@ -161,7 +161,7 @@ than open-coding the `$0E` read is what makes R-T4 free: its own
 
 Expected cost **+25 B**, all main-ROM page 1, against the 31 B the carve bought.
 `basic-reloc.rom` and `zerobas-main-eu.rom` both move (recorded as hashes, not
-asserted equal); `sub.rom` must be **byte-identical** — nothing here is sub-side.
+asserted equal); `overflow.rom` must be **byte-identical** — nothing here is sub-side.
 
 ## 5. Rows and pins
 
@@ -295,7 +295,7 @@ against the bytes that actually ship. A clean rebuild reproduces them exactly:
 |---|---|
 | `build/basic-reloc.rom` | `555ecbb6efa966d6…` |
 | `build/zerobas-main-eu.rom` | `5d65784c0f3ad5d6…` |
-| `build/sub.rom` | `7808021121263b1a…` |
+| `build/overflow.rom` | `7808021121263b1a…` |
 
 Walls: low **23 B** free (was 9), main page 1 **124 B** free (was 6).
 

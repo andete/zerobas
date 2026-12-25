@@ -50,7 +50,7 @@ hand-listed.
 The 79 files the scan walked and found nothing in include every large one it is
 tempting to assume was skipped: `basic/program.asm` (2705), `basic/str-engine.asm`
 (1754), `basic/interp.asm` (1728), `basic/files.asm` (1637), `sub/arrays.asm`
-(1501), `basic/graphics.asm` (1213), `sub/lineedit.asm` (1174),
+(1501), `basic/graphics.asm` (1213), `overflow/lineedit.asm` (1174),
 `basic/arrays.asm` (1107), `basic/vars.asm` (1095), `basic/cload.asm` (1017).
 They are in the denominator as **measured zeroes**, not as omissions.
 
@@ -98,7 +98,7 @@ negation. Every shift in the tree was read; the subject of each is named below.
 |---|---|---|---|
 | `sub/graphics.asm g8_wrshifted` | `g8_wrshifted`: VRAM base address `>> B` for a VDP register | no — VRAM addresses are `$0000..$3FFF` | not a candidate; no negate feeds it |
 | `sub/playparse.asm pgf_dot` | `PLAY` dotted-note addend, seeded from `12000/tl` (always positive) | no | not a candidate |
-| `sub/tkfloat.asm tkf_emit_mantissa` | `srl b` — digit count `PC/2`, 8-bit | n/a | not a 16-bit shift |
+| `overflow/tkfloat.asm tkf_emit_mantissa` | `srl b` — digit count `PC/2`, 8-bit | n/a | not a 16-bit shift |
 | `tape/tape.asm@b9fe47e1a tapion_avg` | tape amplitude `7*sum/16`, sum of unsigned samples | no | not a candidate |
 | `basic/fat-prim-body.inc fat_next_cluster, 362` | `cluster >> 1` (FAT12 `cluster*3/2`) | no — cluster numbers are unsigned | not a candidate |
 | `disk/fat.asm@15b53bf:1165` | `ceil(filesize/128)` record count | no | not a candidate |
@@ -121,7 +121,7 @@ quantity and none of them is preceded by a negate.** That is the answer to
 | `sub/graphics.asm gdrw_sc_pos, gdo_c` | `gdrw_sc_pos` | `gdrw_negate_hl` (the `$8000` arm added by D-DSCALE) | **fixed, 2026-08-11** |
 | `sub/graphics.asm gdrw_sc_neg, gdo_s` | `gdrw_sc_neg` | `gdrw_negate_hl` | **fixed, 2026-08-11** |
 | `sub/graphics.asm gbi_fin` | `gfx_bres_init` | `gfx_abs16` | §4.1 — reachable, **correct** (unsigned consumer) |
-| `sub/fp_pow.asm fpw_no_mul` | `fpw_lp` | *nothing* — `MATH_N` is built from decimal digits | §4.4 — reachable, **correct by construction** |
+| `overflow/fp_pow.asm fpw_no_mul` | `fpw_lp` | *nothing* — `MATH_N` is built from decimal digits | §4.4 — reachable, **correct by construction** |
 
 ### 3.3 The only `sra` in the tree
 
@@ -238,8 +238,8 @@ the **same** escape verbatim for `ABS(-32768%)` → `32768`.
 | site | routine | `$8000` reachable? | verdict |
 |---|---|---|---|
 | `sub/fp_exp.asm@15b53bf:299` | `DE := \|n8\|`, then `widen_uint_to`, then the sign poked to `$80` | if `n8 = $8000` | **correct**: `$8000` widens **unsigned** to 32768, sign negative → −32768, the original value |
-| `sub/fp_log.asm flog_not_negone` | `DE := \|e'\|`, identical shape | if `e' = $8000` | **correct**, same reason |
-| `sub/fp_pow.asm fpw_no_mul` | `MATH_N` halved by a **logical** shift | **yes** — `combine_pow` sets `n := \|y\|` as a **uint16, 32768 representable**, built by `dig_to_word` from decimal digits with **no negation at all** | **correct by construction**; `(-1)^-32768` = 1 is pinned in the `combine_pow` header, `(-1)^32768` is Illegal function call |
+| `overflow/fp_log.asm flog_not_negone` | `DE := \|e'\|`, identical shape | if `e' = $8000` | **correct**, same reason |
+| `overflow/fp_pow.asm fpw_no_mul` | `MATH_N` halved by a **logical** shift | **yes** — `combine_pow` sets `n := \|y\|` as a **uint16, 32768 representable**, built by `dig_to_word` from decimal digits with **no negation at all** | **correct by construction**; `(-1)^-32768` = 1 is pinned in the `combine_pow` header, `(-1)^32768` is Illegal function call |
 
 `combine_pow`'s asymmetric bound (32767 if `y>=0`, **32768** if `y<0`) is the
 fourth place in the tree that knows about `$8000`.
@@ -251,7 +251,7 @@ fourth place in the tree that knows about `$8000`.
 | `basic/print.asm pn_neg` | `print_number`: `HL = -value = magnitude`, then `div10` | **yes**, `PRINT` of any int16 | **correct**: `div10` is unsigned, `$8000` → "32768" behind a `'-'` → `-32768` |
 | `basic/printusing.asm pu_fmt_int` | `pu_fmt_int`, same shape, same `div10` | yes | **correct**, same reason |
 | `basic/input.asm@15b53bf:373` | `INPUT` numeric-field parse: `DE = 0 - DE` | only if the field's digits reached 32768 | **correct**: negating an unsigned 32768 gives exactly `$8000` = −32768 |
-| `sub/strheap.asm svp_fin` | `VAL`-family int parse: `HL = -DE` | same | **correct**, same reason |
+| `overflow/strheap.asm svp_fin` | `VAL`-family int parse: `HL = -DE` | same | **correct**, same reason |
 
 These four are the reverse direction: a *positive* 32768 magnitude negated
 *into* `$8000`, which is the one place the fixed point is the right answer.
@@ -440,16 +440,16 @@ load and the check touches `A`), so the operation-mode test costs 3 B, not 6.
 | sub page 0 | 3604 B | 3604 B | **3604 B** | ✔ |
 | sub page 1 | 1483 B | 1483 B | **1483 B** | ✔ |
 | `disk.rom` | `2c630d3d` | unchanged | **`2c630d3d`** | ✔ |
-| `sub.rom` | `3740108c` | unchanged | **`c2292117`** | ✘ |
+| `overflow.rom` | `3740108c` | unchanged | **`c2292117`** | ✘ |
 
-🔴 **The `sub.rom` prediction MISSED, and the reason is structural.** The sub
+🔴 **The `overflow.rom` prediction MISSED, and the reason is structural.** The sub
 ROM's tenants link against resident main-ROM routines *by address*; Fix B
 inserted 9 B into the page-0 **low region**, which moves every resident symbol
 after it, so the sub ROM's ABI references move with them. **A low-region
 insertion is never sub-ROM-neutral** — only a page-1-only edit (Fix A alone)
 would have been.
 
-The mechanism is visible in the regenerated `sub/basic-resident-abi.inc`, and
+The mechanism is visible in the regenerated `overflow/basic-resident-abi.inc`, and
 it is exactly two symbols, each by exactly the 9 B Fix B inserted:
 
 ```
@@ -458,7 +458,7 @@ it is exactly two symbols, each by exactly the 9 B Fix B inserted:
 ```
 
 K-N4 confirms it from the other side: reverting the insertion restores
-`sub.rom` to `3740108c` byte for byte.
+`overflow.rom` to `3740108c` byte for byte.
 
 ---
 
@@ -504,7 +504,7 @@ dead weight and Fix B should be 6 B, not 9 B.
 * 🎯 **K-N4 rebuilt the pre-slice ROMs byte for byte** — `basic-reloc 04100bfe`,
   `sub 3740108c`, `zerobas-main-eu 6addbc28`, walls back to 14 / 73. The
   cheapest proof available that the slice is exactly these two edits and
-  nothing else, and it independently confirms the `sub.rom` finding above:
+  nothing else, and it independently confirms the `overflow.rom` finding above:
   reverting the low-region insertion restores the sub ROM's hash exactly,
   because the only thing that moved it was the resident-symbol shift.
 
@@ -540,7 +540,7 @@ existing `test_graphics.py`).
 ## §6 Explicitly out of scope, named rather than omitted
 
 * **8-bit `neg`, 3 sites** — `basic/float-arith.asm fp_add` (`fp_add`'s alignment
-  shift amount, range 1..126), `sub/fp_rnd.asm frnd_zpad`, `disk/driver.asm bsr_partial`.
+  shift amount, range 1..126), `overflow/fp_rnd.asm frnd_zpad`, `disk/driver.asm bsr_partial`.
   The 8-bit fixed point is `$80` = −128, a different value; none of the three
   subjects can reach it (the first is bounded by the ±63 dexp range). Listed so
   the next reader does not have to re-derive that they were considered.

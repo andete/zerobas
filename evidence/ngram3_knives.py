@@ -84,8 +84,8 @@ def main():
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import ngram_sweep as NS
     st = NS.parse()
-    PAT = ["ld ix,subrom_entry_base_p1+3*subrom_idx_lineedit", "call subrom_call",
-           "jp c,subrom_absent_error", "ld a,(le_status)", "or a"]
+    PAT = ["ld ix,ovf_entry_base_p1+3*ovf_idx_lineedit", "call ovf_call",
+           "jp c,ovf_absent_error", "ld a,(le_status)", "or a"]
     ins = [e for e in st if e[0] == "I"]
     open_coded = sum(1 for k in range(len(ins) - 4)
                      if [e[3] for e in ins[k:k + 5]] == PAT)

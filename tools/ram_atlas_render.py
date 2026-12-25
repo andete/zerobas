@@ -90,7 +90,7 @@ def render(json_path, doc_path):
             "> Generated (D-RAMATLAS). Every row is a run of addresses with the same writers at the same moments on "
             "every machine below. **Moments:** b boot, I INIT (a cartridge's HIMEM claim), H H.RUNC (after the "
             "cartridge scan), D MSX-DOS running, B (Disk) BASIC running. **Writers:** M main ROM, D disk ROM, S "
-            "zerobas's sub ROM, R code running from RAM (MSX-DOS, a BASIC program's machine code, RAM-resident "
+            "zerobas's overflow ROM, R code running from RAM (MSX-DOS, a BASIC program's machine code, RAM-resident "
             "routines). An empty cell: nothing wrote the range in that run. **zerobas** names the cells zerobas "
             "declares there (basic/, disk/; `(in X)`: inside a declared buffer).", "",
             "> **Clean room:** the runs record the address written, the moment and the writing code's page@slot -- "

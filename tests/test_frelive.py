@@ -1,12 +1,12 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""Unit test: the sub ROM's frelive_tenant (D-FREPLUS14; in zerobas-sub2 until
+"""Unit test: the overflow ROM's frelive_tenant (D-FREPLUS14; in zerobas-sub2 until
 D-SUB2RETIRE, 2026-11-03), no emulator.
 
 FRE(n) reads what the VG-8020 reads in every expression shape (Joost,
 2026-10-16): the reference counts FRE(0) down to its LIVE stack, so whatever its
 evaluator holds open at the FRE costs free memory. main's fre_go
-(basic/main.asm) asks sub/frelive.asm how much: it re-scans the current
+(basic/main.asm) asks overflow/frelive.asm how much: it re-scans the current
 statement (from SAVTXT, MS-BASIC's: the `:` before it, or the line before's end) up to the FRE's own `)` (the mark) and returns the statement's
 base (18 B in a LET, 14 in a PRINT or an IF condition, 20 in a FOR) plus the
 reference's depth there. This test runs the tenant itself over statements
@@ -16,7 +16,7 @@ MEASURED on the VG-8020 (evidence/freshape_probe.py -> freshape_run3.out; the
 the degrade-to-the-base rows the tenant's header promises.
 
 What it does NOT cover: the main side (fre_go's subtraction and the CALSLT --
-the tenant is zerobas-sub's page 1 since D-SUB2RETIRE step 1; zerobas-sub2 and
+the tenant is zerobas-overflow's page 1 since D-SUB2RETIRE step 1; zerobas-sub2 and
 msxtest's bridge to it are retired, step 2f) and the VG-8020 itself -- that is
 evidence/freshape_probe.py on both machines.
 """
@@ -132,8 +132,8 @@ def mark_of(t, nth):
 
 def build():
     assemble_main(MAIN_ROM, MAIN_SYM)
-    # D-SUB2RETIRE (2026-11-03): frelive_tenant moved to sub page 1 (SUBROM_IDX_FRELIVE)
-    subprocess.run(["pasmo", "-I", "sub", "--bin", "sub/sub.asm", SUB2_ROM, SUB2_SYM],
+    # D-SUB2RETIRE (2026-11-03): frelive_tenant moved to sub page 1 (OVF_IDX_FRELIVE)
+    subprocess.run(["pasmo", "-I", "overflow", "--bin", "overflow/overflow.asm", SUB2_ROM, SUB2_SYM],
                    check=True, capture_output=True, cwd=ROOT)
 
 

@@ -8,7 +8,7 @@
       -32768, `"-32769%"` and `"32768%"` error 6, `"32767.9%"` 32767, `"-1.5%"` -1 (KNM VL 187-193). zerobas agrees on
       all of them except the two at -32768, which are error 6 here (KNM VL 189, 192): it overflows from a MAGNITUDE
       of 32768, as if the sign were applied after the test.
-      ➡️ When picked up: the `%` path of `tk_float` (sub/tkfloat.asm), which `VAL` calls; `READ` of a `DATA` item
+      ➡️ When picked up: the `%` path of `tk_float` (overflow/tkfloat.asm), which `VAL` calls; `READ` of a `DATA` item
       `-32768%` goes through the same scanner -- a row for it against the reference before changing anything (a
       typed `-32768%` in a program line is a unary minus on 32768%, a different path). The acceptance is rule
       R-VAL-SUFFIX and its control "% an overflow from a magnitude of 32768 -- zerobas's rule" in

@@ -95,7 +95,7 @@ That is the one part of the filed price the measurement **confirms**.
 `Undefined user function` on both references and reads **`0`** on zerobas —
 parsed as an ordinary subscripted reference. This project ranks a silent wrong
 answer worse than the refusal beside it, and `ERR 18` **already ships**:
-`interp.asm`'s `err_msgtab` entry 18 and `sub/errmsg.asm`'s `em_undef_fn`
+`interp.asm`'s `err_msgtab` entry 18 and `overflow/errmsg.asm`'s `em_undef_fn`
 (`"Undefined user function"`) are both present and reachable today.
 
 ---
@@ -117,7 +117,7 @@ that the surface to be gated is ten rows wide before any error-ordering work.
 
 ⚠️ **It still needs a carve wherever it lands.** `FN` evaluation must call `eval`,
 which is main page 1 — and a sub-ROM tenant, page-0 or page-1, cannot reach main
-page 1 (`check_sub_walls`' own closure gate). So this is resident code, in page 1
+page 1 (`check_ovf_walls`' own closure gate). So this is resident code, in page 1
 or the co-mapped low region, and **both walls must be read from `make
 basic-reloc` at the time, never quoted from here.**
 

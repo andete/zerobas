@@ -23,7 +23,7 @@ Every exit in the run is an **outward** jump: `str_arg_empty` ends
 `jp str_eval_no`, which declines out of the *verb* by returning to the verb's
 caller. Behind a `call`, that `ret` lands back inside the helper instead
 ([[factoring-a-run-into-a-helper]] — the same fault as `tcr_ovf`, fixed hours
-earlier in `sub/tkfloat.asm`).
+earlier in `overflow/tkfloat.asm`).
 
 The obvious repair is the one already standing 200 lines above in `sas_decline`:
 `pop af` to discard the helper's own return address, so the bail runs at the
@@ -61,7 +61,7 @@ count is one** — arm S1 pins it.
 🔴 **S1's first version counted its own documentation.** `src.count("nc,str_arg_empty")` returned
 4; the fourth was the comment explaining the guard. It now matches an
 instruction, anchored to line start. **Second time in one session** — the grep
-that cleared `FOUTBUF` for D-STRFLT listed `sub/strheap.asm` as a writer for a
+that cleared `FOUTBUF` for D-STRFLT listed `overflow/strheap.asm` as a writer for a
 comment written an hour earlier.
 [[an-instrument-can-fail-the-way-the-thing-it-replaced-failed]]
 

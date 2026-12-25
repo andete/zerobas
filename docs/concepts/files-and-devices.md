@@ -237,8 +237,8 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
 ([basic/fileopen.inc](../../basic/fileopen.inc)). `SAVE`, `LOAD`, `MERGE` and `RUN "name"` use file 0: `SAVE` lists into it, and for the others the
 prompt takes its lines from it. Every statement checks a file's number the same way, `fch_check` (5, 59 or 52).
 `PRINT #` to `LPT:` or `CRT:` goes to the
-printer or the screen, `CAS:` to the tape, `GRP:` to the sub-ROM's
-`grpprt_tenant` ([sub/grpprt.asm](../../sub/grpprt.asm), in the sub-ROM's
+printer or the screen, `CAS:` to the tape, `GRP:` to the overflow ROM's
+`grpprt_tenant` ([overflow/grpprt.asm](../../overflow/grpprt.asm), in the overflow ROM's
 page 1 since 2026-11-03), anything else is
 a disk name.
 

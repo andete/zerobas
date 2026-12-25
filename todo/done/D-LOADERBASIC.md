@@ -57,7 +57,7 @@
           word, a descriptor's address or an array element's distance from ARYTAB. Only a literal takes a temporary slot, pointing at the
           program text.
         - *Make*: one cut (`LEFT$`, `RIGHT$`, `MID$`), one join (`+`), one store, all allocating through `sh_body` in
-          [`sub/strheap.asm`](../../sub/strheap.asm). In-place growing and cutting, and three of the four ways to append, are gone.
+          [`sub/strheap.asm`](../../overflow/strheap.asm). In-place growing and cutting, and three of the four ways to append, are gone.
         - Result: all 53 rows EQUAL to the VG-8020; `LEFT$(5,2)` and its kin are Type mismatch at once; `FOR I%=1 TO "A"` with no string
           space is Type mismatch, as there. Sub-ROM page 0 free 185 -> 726 B; main page 1's pads 483 -> 632 B.
         - Left: `LEFT$(A$=A$,1)` is Syntax error here and Type mismatch there; nested literals take one level more than there (D-TEMPD10).
@@ -202,7 +202,7 @@
         frame, and the jump after it threw that stack away. Now the frame is pushed where the new stack starts; an event trap does the
         same. `NEXT I%` and `READ` read the variable's name once instead of twice. Ticks, VG-8020 / before / now: `NEXT I%` 82/91/79,
         nested loops 80/84/75, `GOSUB` 29/33/28, `ON GOSUB` 34/32/28 ([`flowspeed_run.out`](../../evidence/flowspeed_run.out)). `READ` follows below.
-      ✅ **`READ`, built 2026-12-23** ([`sub/readdata.asm`](../../sub/readdata.asm)): it searched for the next `DATA` right after each item. Now it searches when the
+      ✅ **`READ`, built 2026-12-23** ([`sub/readdata.asm`](../../overflow/readdata.asm)): it searched for the next `DATA` right after each item. Now it searches when the
         next item is wanted, and `DATPTR` and `DATLIN` are its whole state, with the VG-8020's contents in all 18 rows read
         ([`datlin_run.out`](../../evidence/datlin_run.out)). Two private cells are free. `READ` with `RESTORE` takes 82 ticks (VG-8020 89, before 103): no row of
         program flow is behind the VG-8020 any more ([`flowspeed_run.out`](../../evidence/flowspeed_run.out)). 60 integers in a row are 37 against 35

@@ -674,7 +674,7 @@ CASES = [
     # reads, so the GRPAC row gets its GXPOS face here.
     ("w.draw0",   "t", S0, 'DRAW"U10"'),
     # The only shapes where the two halves disagree, so the rows worth spending.
-    # `sub/grstmt.asm gr_c_line` is an own-design match of a quirk recorded
+    # `overflow/grstmt.asm gr_c_line` is an own-design match of a quirk recorded
     # only in a scratchpad notebook ("the pending-target cells end at whichever
     # endpoint has the greater y, ties going to the target"), and no gate has
     # asked a reference about it. An upward move is the only shape that separates

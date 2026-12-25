@@ -31,7 +31,7 @@ sys.path.insert(0, HERE)
 import omsx_repl                                        # noqa: E402
 
 REF = os.environ.get("ZEROBAS_REF_MACHINE", "Philips_VG_8020")
-ZB = os.environ.get("ZEROBAS_SUBROM_INTTEST_MACHINE",
+ZB = os.environ.get("ZEROBAS_OVF_INTTEST_MACHINE",
                     "C-BIOS_MSX1_EU_REPACK_DISK")
 
 N = 5

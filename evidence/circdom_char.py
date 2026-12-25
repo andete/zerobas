@@ -33,7 +33,7 @@ sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
 import omsx_repl  # noqa: E402
 
 REF = os.environ.get("ZEROBAS_REF_MACHINE", "Philips_VG_8020")
-ZB = os.environ.get("ZEROBAS_SUBROM_INTTEST_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK")
+ZB = os.environ.get("ZEROBAS_OVF_INTTEST_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK")
 
 LINIT = "COLOR15,4,7:SCREEN2"
 PLANE = [(0, 6144)]            # the ENTIRE SCREEN-2 pattern plane

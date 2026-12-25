@@ -282,8 +282,8 @@ differs ([`kwram_full.out`](../../evidence/kwram_full.out)).
 - The statement: `ex_mid_stmt` in
   [basic/str-engine.asm](../../basic/str-engine.asm) reads the target and the
   numbers; `mid_own` copies a `READ` string out first; the bytes are written
-  by `sh_mid_store` in [sub/strheap.asm](../../sub/strheap.asm), in the
-  sub-ROM.
+  by `sh_mid_store` in [overflow/strheap.asm](../../overflow/strheap.asm), in the
+  overflow ROM.
 
 ## Related concepts
 

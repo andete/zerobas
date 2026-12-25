@@ -8,7 +8,7 @@ sites** — the padding shape whose overrun D-P0BASE proved is silent. Predecess
 
 Baseline for every figure here: `rm -rf build && make all && make machines`
 at `fd58b3a`. `sha256(build/disk.rom) = 2c630d3d…33c27`,
-`sha256(build/sub.rom) = b2935188…97e5e`,
+`sha256(build/overflow.rom) = b2935188…97e5e`,
 `sha256(build/basic-reloc.rom) = 3f1cd586…594af`.
 
 **VERDICT: the gate is DECLINED, measured.** Every one of six corrupted
@@ -65,7 +65,7 @@ and `tests/`, classified by what it actually opens.
 claim is correct as stated. One reader consumes 100 % of the image and only
 reports (`kwsweep`, and `make kwsweep` is a coverage report, not a gate).
 
-That is a *larger* hole than sub.rom's on paper — sub.rom had exactly one judging
+That is a *larger* hole than overflow.rom's on paper — overflow.rom had exactly one judging
 content reader at 3.2 % — and §2 is where it stops mattering.
 
 ### 1.2 The instrument that does exist: the emulator
@@ -133,7 +133,7 @@ the rest is `$00`*). C5/C6 flip one byte **at** a pinned canonical entry.
 | **C6** 1 byte flipped at `$5006` SNEXT | PASS | 🔴 **PASS 8/8** | **FAIL** | (see §6) |
 
 **Six of six corruptions are caught, every one by at least two gates.** That is
-the inverse of D-ROMJUDGE's sub.rom result (five of six passed at rc 0), and it
+the inverse of D-ROMJUDGE's overflow.rom result (five of six passed at rc 0), and it
 is the whole case for the decline.
 
 The rows also prove the matrix is measuring `disk.rom` and not something else:
@@ -188,7 +188,7 @@ failures.
 
 ### 2.3 The producer half, re-measured on the DISK rule (not inherited)
 
-D-ROMJUDGE's findings were measured on `build/sub.rom`. All three re-run against
+D-ROMJUDGE's findings were measured on `build/overflow.rom`. All three re-run against
 `$(DISK_ROM)`:
 
 * **exactness** — `python3 tools/pad_rom.py build/disk.rom 16384` on a clean tree
@@ -203,7 +203,7 @@ D-ROMJUDGE's findings were measured on `build/sub.rom`. All three re-run against
 
 ### 2.4 The blind window, computed
 
-D-ROMJUDGE computed sub.rom's invisible-truncation window as its trailing pad,
+D-ROMJUDGE computed overflow.rom's invisible-truncation window as its trailing pad,
 **2324 B**. The same measurement on `disk.rom`:
 
 ```
@@ -213,7 +213,7 @@ total $00 in image: 9543 B (58.2 %), in 252 runs, largest 3464 B ($681D-$75A4)
 
 **The blind window for a short `disk.rom` is 2 bytes.** The image is effectively
 full to its ceiling, so a truncation of any consequence lands on live content —
-unlike sub.rom, where 2324 bytes could vanish semantically unobserved. This is the
+unlike overflow.rom, where 2324 bytes could vanish semantically unobserved. This is the
 second independent reason the disk build is in a better position than the sub
 build, and neither had been written down.
 
@@ -311,7 +311,7 @@ Exact values, from the `fd58b3a` clean baseline above.
 | reading | predicted |
 |---|---|
 | `sha256(build/disk.rom)` | `2c630d3dfeec727b5ec87c3c3140cfa5fdedc6b6a144d346467e6142b6e33c27` — **unchanged** |
-| `sha256(build/sub.rom)` | `b2935188…97e5e` — unchanged |
+| `sha256(build/overflow.rom)` | `b2935188…97e5e` — unchanged |
 | `sha256(build/basic-reloc.rom)` | `3f1cd586…594af` — unchanged |
 | low region free | **23 B** |
 | page 1 free | **356 B** |
@@ -381,7 +381,7 @@ Three changes, none of them the gate the residual asked for:
 
 ```
 2c630d3dfeec727b5ec87c3c3140cfa5fdedc6b6a144d346467e6142b6e33c27  build/disk.rom
-b2935188963eda429d61fc6ded6350a8067f1ccc09b5d4a9edc4713da2697e5e  build/sub.rom
+b2935188963eda429d61fc6ded6350a8067f1ccc09b5d4a9edc4713da2697e5e  build/overflow.rom
 3f1cd5866314270e3ae325b56f8707e62f26b7d65210f1c1d64510b7c48594af  build/basic-reloc.rom
 d061cd58ad4cede795221fef1c0b0c9ae2c0d0c7a090f6a2b8fcef1154d9e28e  build/zerobas-main-eu.rom
 ```
@@ -428,7 +428,7 @@ It is not a bug in any of the eight rows, and no amount of hardening them moves
 it: **a battery whose expected answer is an error cannot distinguish a correct
 refusal from a dead subject.** What separates the two is a boolean the harness
 never asked for — *did the FAT layer ever reach a SUCCESS disposition on this
-machine?* — which is the same shape as `subrom-inttest`'s capture-path fix one
+machine?* — which is the same shape as `ovf-inttest`'s capture-path fix one
 slice earlier ([[a-band-is-one-sample-of-one-failure-mode]],
 [[precondition-is-the-instrument]]). Two consecutive slices, two gates, same
 remedy: **assert the precondition instead of calibrating the reading.**
@@ -460,7 +460,7 @@ the claim was false, here it was true and equally useless.
 |---|---|
 | `basic-reloc` (deadcode + 3 closure walks + kwtable) | rc 0, every §4 number exact |
 | `unit-test` | **58/58** test files |
-| `subrom-acceptance` · `subrom-inttest` | PASS · PASS (`capture path = bp`, `delta = 28`) |
+| `ovf-acceptance` · `ovf-inttest` | PASS · PASS (`capture path = bp`, `delta = 28`) |
 | `graphics-floor-acceptance` · `graphics-acceptance` | PASS · PASS |
 | `preflight-check` · `injector-check` | ALL PASS · ALL PASS |
 | `latch-check` · `dexp5-pin` | **16/16** · ALL PASS |

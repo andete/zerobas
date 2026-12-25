@@ -138,7 +138,7 @@ This is not claimed as more than it is ([[a-rule-can-claim-more-than-its-evidenc
 | main low region free | 3 B | **3 B** (no low-region code) |
 | main page 1 free | 172 B | **165 B** (172 − 7) |
 | sub p0 / p1 free | 3843 / 1540 | **unchanged** |
-| `disk.rom` / `sub.rom` hash | `2c630d3d…` / `6ea374de…` | **unchanged** — no disk-ROM or sub-ROM source moves |
+| `disk.rom` / `overflow.rom` hash | `2c630d3d…` / `6ea374de…` | **unchanged** — no disk-ROM or sub-ROM source moves |
 | `basic-reloc.rom` / `zerobas-main-eu.rom` hash | `9af44b5a…` / `e60a4248…` | **both change** |
 | closure | `718+15 / 582+41` | **unchanged** |
 | `preflight-check` | 181/86/95/95/0 | **unchanged** |
@@ -207,7 +207,7 @@ clean (`rm -rf build && make basic-reloc`):
 | sub page 0 | 3843 B | **3843 B** |
 | sub page 1 | 1540 B | **1540 B** |
 
-ROM hashes: `disk.rom 2c630d3d…` and `sub.rom 6ea374de…` **unchanged** as
+ROM hashes: `disk.rom 2c630d3d…` and `overflow.rom 6ea374de…` **unchanged** as
 predicted (no disk-ROM or sub-ROM source moves); `basic-reloc.rom`
 `9af44b5a… → 86ccd666…` and `zerobas-main-eu.rom` `e60a4248… → 7dfedd72…`.
 The ROM moves, so the emulator gates are meaningful and were run in full.
@@ -225,7 +225,7 @@ here scores** (§3.2's completeness half).
 | `castail-acceptance` 9/9, exit 0 | ✅ **9/9 scored readings agree**, 8 cases, 3 positive controls, 1 pinned divergence row, exit 0, stable at `--repeat 2` on all three sides |
 | page 1 172 → 165 B | ✅ exact |
 | low / sub p0 / sub p1 unmoved | ✅ 3 / 3843 / 1540 |
-| `disk.rom` + `sub.rom` hashes unchanged | ✅ |
+| `disk.rom` + `overflow.rom` hashes unchanged | ✅ |
 | `runtail-acceptance` 9/9 unchanged | ✅ |
 | `fat-error-acceptance` unchanged | ✅ 8/8 + 5 dir checks, 8 of 8 verb controls |
 | `audit-citations` 716 → **719** files swept | ✅ exact |

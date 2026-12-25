@@ -6,7 +6,7 @@
 Every knife runner writes a cut into a real source file and writes the pristine
 bytes back at the END of the loop body -- after the asserts. An assertion that
 fires in between leaves the SOURCE CUT, and the next thing measured is a knifed
-machine. It happened: midop_knives.py exited on a sub.rom assertion and the next
+machine. It happened: midop_knives.py exited on a overflow.rom assertion and the next
 invocation reported "anchor appears 0 times", which reads as a bad anchor and is
 really a dirty tree. 🔴 THE ROM-HASH GUARD CANNOT SEE THIS -- the hash
 legitimately differs from the baseline it was handed.

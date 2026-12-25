@@ -25,7 +25,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import knife_guard
 
 TMP = "/tmp/zerobas"
-SUB, MAIN = "sub/strheap.asm", "basic/str-engine.asm"
+SUB, MAIN = "overflow/strheap.asm", "basic/str-engine.asm"
 ROW = re.compile(r"^(?:p|j|b|e|s|g|c|ctl)\.")
 
 KNIVES = [

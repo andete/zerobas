@@ -8,7 +8,7 @@
       ✅ **STEP 1, PREPARED 2026-12-24**: cbios/ follows C-BIOS 0.36; the BASIC assembles into its MSX2 and MSX2+ main ROMs, every fixed address in
         place (BASIC_ORG per generation).
       ✅ **STEP 1, THE MSX2 MACHINE 2026-12-24**: `zerobas_MSX2_EU` and `zerobas_MSX2_EU_DISK` run this BASIC on C-BIOS's MSX2 BIOS (not shipped);
-        our own sub-ROM sits in slot 3-3, the disk ROM is the same file on every generation. 986 of 995 keyword rows equal the VG-8020; two differ
+        our overflow ROM sits in slot 3-3, the disk ROM is the same file on every generation. 986 of 995 keyword rows equal the VG-8020; two differ
         as a real MSX2 does, 5 cannot be judged there, 2 are a fault in the row's own program (they fail the same way on MSX1).
       ✅ **STEP 2, `COLOR`, `SCREEN`, `WIDTH` 2026-12-24**: in C-BIOS's sub-ROM at the published entries on the MSX2 machine, with `SCREEN` 4 to 8,
         interlace, 80 columns and the palette. 227 lines as three real MSX2 and up answer (evidence/scrstmt2_probe.py and .out, `scrstmt2-acceptance`).
@@ -31,13 +31,13 @@
         machine; `CIRCLE` and `DRAW` by the VDP. Fixed on the way, on MSX1 too: a radius line comes instead of the arc's last dot, `CIRCLE` and `DRAW` leave `GXPOS` as the
         reference does and `CIRCLE` reads its default shape from `ASPCT1` and `ASPCT2` (`circgrp1-acceptance`). No slower than the NMS 8250 but for a whole-screen `PAINT`, 1 % (evidence/drawspeed2_probe.out).
       ✅ `CLS`, `KEY` and `BEEP` (`keystmt2-acceptance`, 199 lines): the key line, the ten texts, `BEEP` and the sound reset are the BIOS's on every
-        machine, and our sub-ROM's key and beep parts are gone. Fixed on the way, on MSX1 too: an error, `STOP` and a break beep
+        machine, and our overflow ROM's key and beep parts are gone. Fixed on the way, on MSX1 too: an error, `STOP` and a break beep
         (`errbeep-acceptance`, `soundreset-acceptance`), `KEY LIST` prints 16 cells a key (`keylist-acceptance`), and C-BIOS's `CHSNS` follows SHIFT
         (evidence/chsnskey_probe.py and .out). `BEEP` sounds what `SET BEEP` chose.
       ✅ **STEP 3, `PSET`, `PRESET`, `LINE`, `CIRCLE` 2026-12-25**: drawn through the BIOS's pixel calls and counted in the published cells, as the VG-8020, NMS 8250
-        and FS-A1WSX do (evidence/drawcalls_probe.py and .out, evidence/circcount_probe.py and .out, `circcount-acceptance`). In sub/grstmt.asm; about 1,700 bytes became 1,010, and our own copy of `SETC` (125) went.
+        and FS-A1WSX do (evidence/drawcalls_probe.py and .out, evidence/circcount_probe.py and .out, `circcount-acceptance`). In overflow/grstmt.asm; about 1,700 bytes became 1,010, and our own copy of `SETC` (125) went.
         None is slower than the reference in SCREEN 2, 3 or 5 (evidence/drawspeed2_probe.out). 
-      ✅ **STEP 3, `DRAW` AND `PLAY` 2026-12-25**: one reader for both strings, in sub/mcl.asm, 2,290 bytes less; 373 strings and 29 full queues as the VG-8020 and NMS 8250
+      ✅ **STEP 3, `DRAW` AND `PLAY` 2026-12-25**: one reader for both strings, in overflow/mcl.asm, 2,290 bytes less; 373 strings and 29 full queues as the VG-8020 and NMS 8250
         answer (`mclread-acceptance`, `playwait-acceptance`), PLAY's state in the published voice blocks as they keep it (evidence/vcbstate_probe.py and .out). Fixed on the way: a number as plain
         text in an expression is read whole, `1E1` and `&HA` too (`rawnum-acceptance`). `DRAW` takes 0.76 to 0.87 of the reference's time, `PLAY` about a third
         (evidence/drawspeed2_probe.out, evidence/playspeed_probe.py and .out).
@@ -46,7 +46,7 @@
         column too. About 1,030 bytes less, and the pixel routines of our own went with it. 0.94 of the reference's time in SCREEN 2, 0.69 to 0.77 in SCREEN 3; there
         `LINE ,,BF` takes a third now, as `NSETCX` sets two blocks at once (evidence/drawspeed2_probe.out).
       ✅ **STEP 3, SPRITES, `VDP(n)`, `BASE(n)` 2026-12-25**: through the BIOS's calls in the references' order (evidence/spritecalls_probe.py and .out); the self-made part in the
-        sub-ROM's page 0 is gone, with 13 cells of our own, about 620 bytes. 420 cases as the VG-8020 and the NMS 8250 answer (`spritereg-acceptance`). Fixed on the way: `SCREEN ,size` clears
+        overflow ROM's page 0 is gone, with 13 cells of our own, about 620 bytes. 420 cases as the VG-8020 and the NMS 8250 answer (`spritereg-acceptance`). Fixed on the way: `SCREEN ,size` clears
         the sprites, on MSX1 and MSX2; a wrong `VDP` or `BASE` number is refused before the value is read; the colour tables' step is &H40; the start-up logo no longer leaves its own
         position in `GRPACX`. All faster than the references, about 0.7 of their time. The drawing part is done and under its target.
       ✅ **STEP 3, FILES, TAPE AND DEVICES 2026-12-25**: one routine reads a file's name, one opens a file of any kind, and `LOAD`, `MERGE` and `RUN "name"` take their lines

@@ -5,13 +5,13 @@
 ;
 ;   CLS                                     clear the screen
 ;
-; SCREEN, COLOR, WIDTH and KEY (OFF / ON / LIST / n,"text") live in the sub ROM
-; (sub/scrstmt.asm, page 0): one CALSLT per statement, entered through ex_open's
+; SCREEN, COLOR, WIDTH and KEY (OFF / ON / LIST / n,"text") live in the overflow ROM
+; (overflow/scrstmt.asm, page 0): one CALSLT per statement, entered through ex_open's
 ; shared `ld c,a` byte in front of ex_sub2 (basic/program.asm), calling main back
 ; through p0cb (docs/spec-sub2-p0cb.md). What stays here is what is shared or
 ; cannot be reached any other way:
 ;   ex_cls                 CLS.
-;   key_list               KEY LIST's print loop, sub/scrstmt.asm's continuation.
+;   key_list               KEY LIST's print loop, overflow/scrstmt.asm's continuation.
 ;
 ; CLS is a thin wrapper over the documented C-BIOS screen entry point; this file
 ; programs no VDP registers itself:
@@ -39,7 +39,7 @@ ex_cls:
                 jp      pop_exec            ; pop hl + exec_stmt
 
 ; --- key_list: KEY LIST -------------------------------------------------------
-; Reached from the sub ROM's scr_key (sub/scrstmt.asm) through exs_tail, with HL = the
+; Reached from the overflow ROM's scr_key (overflow/scrstmt.asm) through exs_tail, with HL = the
 ; cursor. Each of the ten keys is a line of its 16 cells through CNVCHR, as on the
 ; references: a $01 with $40-$5F after it is printed as it is, any other $01 is
 ; dropped, and a control code, a NUL or $7F prints as a space.

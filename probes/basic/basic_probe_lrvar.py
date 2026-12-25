@@ -215,9 +215,9 @@ SENTINELS = ("<NO CAPTURE>", "<NO OUTPUT>", "<NO DISK ON THIS SIDE>")
 # and all three read `<NO OUTPUT>` and were reported as "without a reference"
 # while BOTH machines had printed a perfectly good message. The old list was
 # ALSO wrong for a message it did name: it said `Field overflow` where the ROM
-# says `FIELD overflow` (sub/errmsg.asm), so that row would have dropped the
+# says `FIELD overflow` (overflow/errmsg.asm), so that row would have dropped the
 # same way had anything ever provoked it. Both faults are the same fault --
-# a hand-maintained alphabet drifting from sub/errmsg.asm + main's err_msgtab.
+# a hand-maintained alphabet drifting from overflow/errmsg.asm + main's err_msgtab.
 # Re-derived from those tables 2026-09-02. The `bracket()` fallback below is
 # what stops the NEXT omission from being silent.
 #

@@ -4,7 +4,7 @@ written BEFORE any of this ran.
 
 Discipline ([[zerobas-gate-operating-rules]]): `rm -rf build` before EVERY build
 (a source write landing in the same mtime tick as the last restore's artifacts
-has made `make` skip a knife before), assert the sub.rom hash MOVED on the cut
+has made `make` skip a knife before), assert the overflow.rom hash MOVED on the cut
 and RETURNED on the restore, and restore by WRITING THE BYTES, never copy2.
 
     python3 -u scratchpad/paintvram_knife_run.py [K-PV1 ...]
@@ -15,7 +15,7 @@ import hashlib, os, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 ASM = os.path.join(REPO, "sub", "graphics.asm")
-SUBROM = os.path.join(REPO, "build", "sub.rom")
+SUBROM = os.path.join(REPO, "build", "overflow.rom")
 MAINROM = os.path.join(REPO, "build", "zerobas-main-eu.rom")
 
 PAT0 = """                ld      c,0
@@ -68,7 +68,7 @@ def main() -> int:
     want = [k for k in sys.argv[1:] if k in KNIVES] or list(KNIVES)
     orig = open(ASM).read()
     bs, bm = build("base")
-    print(f"unknifed  sub.rom={bs}  main={bm}\n")
+    print(f"unknifed  overflow.rom={bs}  main={bm}\n")
     fails = 0
     try:
         for name in want:
@@ -85,10 +85,10 @@ def main() -> int:
                 fails += 1
                 open(ASM, "w").write(orig); build(f"{name}_restore"); continue
             if ks == bs:
-                print(f"  🔴 sub.rom HASH UNCHANGED ({ks}) -- THE KNIFE DID NOT TAKE")
+                print(f"  🔴 overflow.rom HASH UNCHANGED ({ks}) -- THE KNIFE DID NOT TAKE")
                 fails += 1
             else:
-                print(f"  sub.rom {bs} -> {ks} (cut took); main {bm} -> {km}"
+                print(f"  overflow.rom {bs} -> {ks} (cut took); main {bm} -> {km}"
                       f" {'(unmoved, as expected for a sub/ edit)' if km == bm else '🔴 MAIN MOVED'}")
             sh("python3 -u scratchpad/paintvram_rows.py", f"/tmp/pvk_{name}_rows.log")
             sh("python3 -u scratchpad/vram_fidelity.py linebf paint flood",
@@ -105,7 +105,7 @@ def main() -> int:
         open(ASM, "w").write(orig)
         rs, rm = build("restore")
         ok = rs == bs and rm == bm
-        print(f"restored sub.rom={rs} main={rm}  "
+        print(f"restored overflow.rom={rs} main={rm}  "
               f"{'OK' if ok else '🔴 RESTORE DID NOT RETURN THE BASELINE'}")
         fails += not ok
     return 1 if fails else 0

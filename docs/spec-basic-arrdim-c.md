@@ -151,10 +151,10 @@ longer, because auto-dim past four subscripts is always the size error —
 > auto-dim (`ary_find` miss) with `(ARY_NIDX) > 4` ⇒ `ARY_ERR = 1` (`Subscript out
 > of range`), without consulting the table.
 
-### 4.4 Lifetime across `subrom_call`
+### 4.4 Lifetime across `ovf_call`
 
 The block must stay live from the close paren until the tenant returns.
-`subrom_call`/`CALSLT` push strictly **below** `SP`, and the block sits **above**
+`ovf_call`/`CALSLT` push strictly **below** `SP`, and the block sits **above**
 it, so it survives untouched; the caller must not release it before the tenant
 returns, which the fused routine guarantees by construction (the release is in its
 own tail). `ary_engine_call`'s pushes are balanced, so `SP` at the tail equals `SP`
@@ -261,7 +261,7 @@ deleted:
    re-confirmed to fail when `aal_soor` is broken deliberately, not merely observed
    still green ([[gate-can-be-green-while-measuring-nothing]]);
 5. **the block survives `CALSLT`** — `use-32` again: 32 words on the stack across a
-   `subrom_call`. A lifetime bug corrupts the readback rather than erroring.
+   `ovf_call`. A lifetime bug corrupts the readback rather than erroring.
 
 ## 9. Out of scope
 

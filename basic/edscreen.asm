@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ; basic/edscreen.asm -- the screen editor's cell helpers, in MAIN's LOW region
-; The readline tenant (sub/readline.asm, sub page 1) calls them through the
+; The readline tenant (overflow/readline.asm, sub page 1) calls them through the
 ; resident ABI (tools/gen_resident_abi.py REQUIRED_SUB): page 0 stays mapped while a page-1
 ; tenant runs, so a low-region routine is callable from both sides. Main's own
 ; editing keys use them too.

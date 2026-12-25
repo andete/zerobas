@@ -213,7 +213,7 @@ Measured from clean, never counted:
 | sub page 0 | 3299 B | 3299 B | 0 |
 | sub page 1 | 1615 B | 1615 B | 0 |
 
-`sub.rom` is byte-identical (`d4427e18`) — a page-1 main edit leaves the
+`overflow.rom` is byte-identical (`d4427e18`) — a page-1 main edit leaves the
 generated resident ABI alone. The hand count was 34 B of helper less 8 B
 recovered at the sites, i.e. +26 B: **exact**, and checked against the wall
 rather than believed.

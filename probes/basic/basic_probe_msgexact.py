@@ -173,7 +173,7 @@ EXTRA = [
 # --- the abort-path battery: shapes a direct-mode code walk cannot see ---
 # (docs/spec-basic-msgsub.md §5)
 #
-# The 14 unimplemented codes' text lives in a sub-ROM page-1 tenant that emits
+# The 14 unimplemented codes' text lives in an overflow ROM page-1 tenant that emits
 # through BIOS `CHPUT`, while main keeps the CRLF / " in <line>" tail and the
 # PRDEST discipline. Every row in the main walk is direct mode, so it exercises
 # one of the two arms of `fre_abort_low` and never the suffix. These rows
@@ -199,7 +199,7 @@ EXTRA = [
 # (`ASC("")` -> ERR 5) while the channel is still the print destination. K3
 # measured both directions on it: with the PRDEST zero the message is on the
 # screen, without it the screen is empty and the message went into the file. It
-# holds down the mechanism the sub-ROM path depends on.
+# holds down the mechanism the overflow ROM path depends on.
 #
 # There is no mid-HOLE row: the fourteen sub-hosted codes are reachable only
 # through the `ERROR n` statement, which cannot appear inside a `PRINT#` argument
@@ -250,7 +250,7 @@ SUBX_TEXT = {
     "mid-ifc":  "Illegal function call in 20",
     # The only row asserted on its whole tail, not its head, and both rows of it
     # carry a claim. `T 12` says the handler ran and ERR is right, so `ERROR 12`
-    # trapped and the sub-ROM was never called (a printed `Illegal direct` would
+    # trapped and the overflow ROM was never called (a printed `Illegal direct` would
     # mean dispatch was wired at message-resolve time, not print time). `No RESUME
     # in 40` is the run falling off the end still owing a RESUME, which every side
     # does identically.
@@ -315,7 +315,7 @@ VERIFY_TEXT = "Verify error"
 #
 # Empty (docs/spec-basic-msgsub.md). The fourteen
 #    12 15 18 19 50 51 53 54 56 57 60 62 63 64
-# are hosted in the sub-ROM page-1 tenant SUBROM_IDX_ERRMSG and print the
+# are hosted in the overflow ROM page-1 tenant OVF_IDX_ERRMSG and print the
 # reference's own text, so every row in this walk is in scope and the gate has no
 # expected-failure list.
 #
@@ -360,7 +360,7 @@ PREDICT_GREEN = frozenset({5, 9, 10, 16, 25})
 # Derived from the edit list, not the scope list: a predicted red set must not
 # inherit scope. The edit list is one new escape byte in the decoder, a 1 B marker
 # string, four err_msgtab entries, one `ld hl` operand in rerr_unprintable, and a
-# new sub-ROM tenant. That can move only the fourteen holes and the two SUBX hole
+# new overflow ROM tenant. That can move only the fourteen holes and the two SUBX hole
 # rows, because the escape byte is a value no existing message contains and both
 # repoints have a target whose text equals the tenant's fallback.
 MSGSUB_PREDICT_RED = frozenset(

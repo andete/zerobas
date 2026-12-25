@@ -11,7 +11,7 @@ The second of the three mechanisms
 reached*, so D-MISSOPFIX's evaluator fix could not touch it and correctly
 predicted that it would not move.
 
-**`sub.rom` moves and the two main images do not** — the right signature for a
+**`overflow.rom` moves and the two main images do not** — the right signature for a
 `sub/*.asm` edit, and the opposite of D-MISSOPFIX's.
 
 ---
@@ -138,7 +138,7 @@ label and eight retargeted jumps, and that is the point.**
 `evidence/circmiss_knives.py` → `circmiss_knives.out`. Each cut is
 size-neutral, cuts a VALUE (never a call — a deleted call fails `make deadcode`
 and builds no ROM), is preceded by `rm -rf build`, restores by WRITING THE
-BYTES, and **asserts `sub.rom` moved while `basic-reloc.rom` and the merged
+BYTES, and **asserts `overflow.rom` moved while `basic-reloc.rom` and the merged
 image did not**. All four score the whole 17-row set, because a knife that only
 sees the rows the fix was aimed at cannot speak for the rows it was aimed past.
 

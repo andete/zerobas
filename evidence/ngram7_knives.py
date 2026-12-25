@@ -56,13 +56,13 @@ def main():
     import ngram_sweep as NS
     st = NS.parse()
     # 🔴 THE SWEEP'S KEYS KEEP THE SPACING AROUND `+`/`*`. My first pattern
-    # wrote `..._p0+3*subrom_idx_graphics` with none, matched NOTHING, and
+    # wrote `..._p0+3*ovf_idx_graphics` with none, matched NOTHING, and
     # reported "0 open-coded runs left" -- which reads exactly like success.
     # 🎯 AN S1 ARM WHOSE EXPECTED COUNT IS ZERO CANNOT TELL A CLEAN TREE FROM A
     # TYPO'D PATTERN. That is why `body_seen` below asserts the pattern matches
     # the body itself: a positive control on the matcher, not just on the tree.
     PAT = ["ld (gfx_op),a", "push hl",
-           "ld ix,subrom_entry_base_p0+3*subrom_idx_graphics", "call subrom_call",
+           "ld ix,ovf_entry_base_p0+3*ovf_idx_graphics", "call ovf_call",
            "pop hl", "jp c,gfx_absent"]
     ins = [e for e in st if e[0] == "I"]
     open_coded = sum(1 for k in range(len(ins) - 5)

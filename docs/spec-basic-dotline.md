@@ -92,8 +92,8 @@ the `$E234..$E23F` free window is **not** touched.
 
 | # | file | what | region | est. |
 |---|---|---|---|---:|
-| 1 | [`sub/lineedit.asm`](../sub/lineedit.asm) `ldr_num` | **the resolver** — a `cp '.'` arm returning `DE=(DOT)`, CF set | sub p1 | 11 B |
-| 2 | [`sub/lineedit.asm`](../sub/lineedit.asm) `le_ok` | **writer (a)** — `ld hl,(SL_NUM) / ld (DOT),hl` | sub p1 | 6 B |
+| 1 | [`overflow/lineedit.asm`](../overflow/lineedit.asm) `ldr_num` | **the resolver** — a `cp '.'` arm returning `DE=(DOT)`, CF set | sub p1 | 11 B |
+| 2 | [`overflow/lineedit.asm`](../overflow/lineedit.asm) `le_ok` | **writer (a)** — `ld hl,(SL_NUM) / ld (DOT),hl` | sub p1 | 6 B |
 | 3 | [`basic/list.asm`](../basic/list.asm) `list_walk` | **writer (b)** — `ld (DOT),de` at the emit site | main p1 | 4 B |
 | 4 | [`basic/interp.asm`](../basic/interp.asm) `record_errline` | **writer (c)** — `ld (DOT),hl` on the **run-mode arm only** | main p1 | 3 B |
 | ~~5~~ | ~~`ex_resume`~~ | ~~writer (d)~~ — **REMOVED, §9.1**: the rule does not exist | — | **−14 B** |
@@ -113,7 +113,7 @@ at all. The sub-side estimate was exact.
 report *presence* in CF precisely because the two verbs' defaults differ. Adding
 `.` there serves **both implemented verbs at one site**, and `AUTO`/`RENUM` get it
 for free the day they are dispatched. No new `sub/*.asm` file, so **no
-`SUB_PARTS` entry is needed** — the trap that silently ships a stale `sub.rom`
+`OVF_PARTS` entry is needed** — the trap that silently ships a stale `overflow.rom`
 does not apply here, and that is checked rather than assumed.
 
 🎯 **WRITER (b) IS 4 BYTES *BECAUSE* THE MEASUREMENT INVERTED THE DESIGN.**
@@ -316,11 +316,11 @@ the pre-cut baseline before concluding anything** — "the cut did nothing" and
 **A `make` that skipped a rebuilt sub-ROM because the source and the ROM shared
 an mtime — to the second.**
 
-Knife K2 deleted 6 bytes from [`sub/lineedit.asm`](../sub/lineedit.asm) and
+Knife K2 deleted 6 bytes from [`overflow/lineedit.asm`](../overflow/lineedit.asm) and
 `make basic-reloc && make machines` produced **byte-identical ROMs**.
-`sub/lineedit.asm` **is** in the Makefile's `SUB_PARTS` (line 183) — the
+`overflow/lineedit.asm` **is** in the Makefile's `OVF_PARTS` (line 183) — the
 dependency is declared and correct. It was skipped anyway: the file and
-`build/sub.rom` both carried mtime `21:53:19`, and `make` treats an equal
+`build/overflow.rom` both carried mtime `21:53:19`, and `make` treats an equal
 timestamp as *not newer*. A knife runner that writes a cut and rebuilds inside
 the same one-second tick hits this every time.
 
@@ -333,12 +333,12 @@ against the pre-cut baseline before concluding anything") is what turned a silen
 wrong answer into a loud abort.
 
 ⚠️ **This is [[makefile-subparts-stale-tenant]] arriving by a different road.**
-That entry warns that a sub include *missing* from `SUB_PARTS` silently ships a
-stale `sub.rom`. Here the entry is present and correct and the rebuild is skipped
+That entry warns that a sub include *missing* from `OVF_PARTS` silently ships a
+stale `overflow.rom`. Here the entry is present and correct and the rebuild is skipped
 regardless, so the existing guard — "check the include is listed" — does not
 detect it. Clean builds hide it completely, which is why it had never surfaced.
 
-⚠️ **Deleting only `build/sub.rom` is NOT a fix**: the `.sym` then looks up to
+⚠️ **Deleting only `build/overflow.rom` is NOT a fix**: the `.sym` then looks up to
 date, the ROM rule does not re-run in the right order and the build fails
 outright (`FileNotFoundError: build/basic-reloc.rom`). The repo's own standing
 rule is the whole fix — **always `rm -rf build` first** — and the knife runner
@@ -358,7 +358,7 @@ never a reason to choose. See [`dev-workflow.md`](dev-workflow.md) §Knives and
 [`spec-fat-error-verb-control.md`](spec-fat-error-verb-control.md) §6.2.
 
 **Worth filing:** any fast edit-then-build in this tree can silently reuse a
-stale `sub.rom`. A `.PHONY` force, an order-only rebuild stamp, or a
+stale `overflow.rom`. A `.PHONY` force, an order-only rebuild stamp, or a
 content-hash dependency would close it for good; this slice records the shape and
 fixes its own runner rather than widening into the Makefile.
 

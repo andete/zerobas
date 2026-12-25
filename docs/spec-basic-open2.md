@@ -213,7 +213,7 @@ that `PEEK`s them gets 0 where a reference gives a real pointer. That is its own
 question and does not belong to this item.
 
 ⚠️ **NEXT STEP NEEDS A DEBUGGER, NOT ANOTHER READING.** The handler
-(`sub/strheap.asm sh_chan_addr`) and its callee chain read correctly for both
+(`overflow/strheap.asm sh_chan_addr`) and its callee chain read correctly for both
 channel 1 and channel 2, and BASIC-level bisection has bottomed out. What is
 wanted is a breakpoint on the second `fch_ctx_addr` with a register/RAM dump —
 guessing further is what produced the six refutations above.

@@ -4,7 +4,7 @@ r"""D-STRLONG K-SL1..K-SL4 — four claims, four cuts, three source files.
 The fix is small and spread across the main/sub boundary, so each part is
 separately checkable and NONE of them is allowed to be inert:
 
-  K-SL1  put the CLAMP back (sub/strheap.asm). The over-STRMAX rows must go
+  K-SL1  put the CLAMP back (overflow/strheap.asm). The over-STRMAX rows must go
          back to 255 / "AAA". Proves the raise is what moves them.
   K-SL2  `ld a,FPERR_STRLONG` -> `ld a,FPERR_STROOM` (basic/str-engine.asm).
          The rows must report ERR 14 again. Proves main's 3-way SH_ERR map is
@@ -32,7 +32,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import knife_guard                  # D-KNIFEROM: prove the cut reached the ROM
 
 TMP = "/tmp/zerobas"
-STRHEAP, STRENG, INTERP = "sub/strheap.asm", "basic/str-engine.asm", "basic/interp.asm"
+STRHEAP, STRENG, INTERP = "overflow/strheap.asm", "basic/str-engine.asm", "basic/interp.asm"
 
 SL1_CUT = (STRHEAP,
     "                jr      c,sap_toolong       ; D-STRLONG: over STRMAX -> ERR 15, and",

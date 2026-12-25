@@ -95,7 +95,7 @@ plain entry.
   room, even for a 4-byte split of `fat_read_fat_sector`; the build assembled
   EMPTY twice. So the hot entry carries its own copy of the sector arithmetic,
   in disk/fat.asm's `$47C1` fill for disk.rom, and in the body for the sub-ROM
-  (`IF SUB_BUILD`, 62 B of sub page 1).
+  (`IF OVF_BUILD`, 62 B of sub page 1).
 - **Knife:** K-WC2 (the hot entry always reads) moves only `zb-reads`.
 
 **W3a — one FAT write per chain extension. ✅ BUILT 2026-10-11.** The narrow

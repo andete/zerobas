@@ -33,7 +33,7 @@ sys.path.insert(0, os.path.join(ROOT, "probes", "lib"))
 import probe_tmp                                                  # noqa: E402,F401
 
 SRC = os.path.join(ROOT, "basic", "program.asm")
-ROMS = ("build/zerobas-main-eu.rom", "build/sub.rom")
+ROMS = ("build/zerobas-main-eu.rom", "build/overflow.rom")
 FIND = "dl_bare:\n                push    hl"
 REPL = "dl_bare:\n                scf\n                ret\n                push    hl"
 WANT_MOVED = {"r.20", "r.30", "r.colon"}

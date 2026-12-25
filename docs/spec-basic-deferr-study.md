@@ -40,7 +40,7 @@ Read from the source; nothing was run. Verdict if the site raised at once: SAME 
 DIFFERENT 2, UNSAFE 10, UNSURE 14, n/a 5. Two of its load-bearing claims were
 checked by hand before this was written: CLEAR's ordering (below) and that the sub
 ROM calls main's `fp_add` / `fp_mul` / `fp_div` by address
-([`sub/basic-resident-abi.inc`](../sub/basic-resident-abi.inc)), so a raise inside them
+([`overflow/basic-resident-abi.inc`](../overflow/basic-resident-abi.inc)), so a raise inside them
 would fire in tenant context.
 
 * **UNSAFE** sites run inside a sub-ROM or disk-ROM tenant, or in main code those

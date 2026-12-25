@@ -49,8 +49,8 @@ def _restore_all(verbose=True):
                 print(f"🔴 LEFTOVER PLANT in {f} -- restored from sidecar")
     return n
 
-ROMS = ("build/zerobas-main-eu.rom", "build/sub.rom")
-P, R = "sub/punum.asm", "basic/pu-render.inc"
+ROMS = ("build/zerobas-main-eu.rom", "build/overflow.rom")
+P, R = "overflow/punum.asm", "basic/pu-render.inc"
 ARMS = {
     "K-PX1": (P, "                jp      m,pnt_exp",
               "                                    ; KNIFE: exponent unreachable",

@@ -47,8 +47,8 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROBE = os.path.join(REPO, "probes", "basic", "basic_probe_graphics.py")
 GRAPHICS = os.path.join(REPO, "sub", "graphics.asm")
 
-PRE_SLICE_SUB_SHA = "8161c1a2"     # sub.rom at b602eac, before this slice
-POST_SLICE_SUB_SHA = "bc7573df"    # sub.rom with the slice applied
+PRE_SLICE_SUB_SHA = "8161c1a2"     # overflow.rom at b602eac, before this slice
+POST_SLICE_SUB_SHA = "bc7573df"    # overflow.rom with the slice applied
 
 ROW = re.compile(r"^\s*(PASS|FAIL)\s+(\S+)")
 PHASE = re.compile(r"^===\s*PHASE\s+(\S+)")
@@ -210,7 +210,7 @@ def sh(cmd):
 
 
 def sub_sha():
-    p = os.path.join(REPO, "build", "sub.rom")
+    p = os.path.join(REPO, "build", "overflow.rom")
     if not os.path.exists(p):
         return "MISSING"
     return hashlib.sha256(open(p, "rb").read()).hexdigest()[:8]
@@ -256,9 +256,9 @@ def main():
         if not ok:
             print("ABORT: baseline build failed")
             return 2
-        print(f"  sub.rom {sha}  (expected post-slice {POST_SLICE_SUB_SHA})")
+        print(f"  overflow.rom {sha}  (expected post-slice {POST_SLICE_SUB_SHA})")
         if sha != POST_SLICE_SUB_SHA:
-            print("ABORT: baseline sub.rom is not the post-slice image")
+            print("ABORT: baseline overflow.rom is not the post-slice image")
             return 2
 
         rc, base_rows, base_footer, _ = run_probe()
@@ -298,7 +298,7 @@ def main():
                         print(f"  {name}: build FAILED under the cut")
                         results.append((name, k, "BUILD-FAIL", set()))
                         continue
-                    print(f"  sub.rom under cut: {ksha}")
+                    print(f"  overflow.rom under cut: {ksha}")
                     if ksha == POST_SLICE_SUB_SHA:
                         print(f"  🔴 {name}: the cut did NOT change the ROM -- "
                               f"it is not reaching the shipped image")
@@ -362,7 +362,7 @@ def main():
             shutil.copy2(os.path.join(snap, os.path.basename(p)), p)
         print(f"\nrestored both files from {snap}")
         ok, sha = build()
-        print(f"rebuilt after restore: sub.rom {sha} "
+        print(f"rebuilt after restore: overflow.rom {sha} "
               f"({'OK' if sha == POST_SLICE_SUB_SHA else 'MISMATCH -- DIRTY'})")
 
 

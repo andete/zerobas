@@ -6,7 +6,7 @@ r"""D-MISSOPMSG — the entry's premise is falsified; this reads what actually p
 The `SAVE`/`LOAD`/`BLOAD`-with-no-argument item says *"zerobas has no `Missing
 operand` message at all"* and therefore that only the WORDING is outstanding.
 That sentence was true when it was filed (2026-08-21) and is **not true today**:
-[`sub/errmsg.asm`](sub/errmsg.asm):231 carries
+[`overflow/errmsg.asm`](overflow/errmsg.asm):231 carries
 
     em_missing_operand: db  "Missing operand",0             ; ERR 24
 

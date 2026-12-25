@@ -23,16 +23,16 @@ assembled and compared against the shipped ROMs:
 | image | result |
 |---|---|
 | `basic-reloc.rom` (22510 B) | **byte-identical** |
-| `sub.rom` (32768 B) | **byte-identical** |
+| `overflow.rom` (32768 B) | **byte-identical** |
 
 so the labels demonstrably emit nothing and the extents are the real ones. This is
 the same discipline S3 used: a measurement whose apparatus is not itself gated is
 not a measurement.
 
 ⚠️ **The sub-ROM pads with `$FF`, not `$00`** (`ds $4000-$,$FF` / `ds $8000-$,$FF`
-in [`sub/sub.asm`](../sub/sub.asm)). A trailing-zero scan reports 0 B free and is
-wrong. Its free space here is read from injected `__MEAS_SUB_P0_END` /
-`__MEAS_SUB_P1_END` labels — the same mechanism `check_reloc.py` already uses for
+in [`overflow/overflow.asm`](../overflow/overflow.asm)). A trailing-zero scan reports 0 B free and is
+wrong. Its free space here is read from injected `__MEAS_OVF_P0_END` /
+`__MEAS_OVF_P1_END` labels — the same mechanism `check_reloc.py` already uses for
 the main ROM's two walls, not a byte scan.
 
 ### 0.1 Three apparatus errors found and fixed *during* the review
@@ -57,7 +57,7 @@ one of those rows would have steered a crashing change.
    was actively dangerous.** `zkey_hook` — the C-BIOS function-key hook, the one
    thing [`basic/keytrap.asm`](../basic/keytrap.asm) says "genuinely cannot leave"
    the low region — is installed by `ld hl,zkey_hook`
-   ([`basic/subrom-boot.asm@2aee774:118`](../basic/subrom-boot.asm)), not by a
+   ([`basic/subrom-boot.asm@2aee774:118`](../basic/ovfboot.asm)), not by a
    `call`/`jp`. Walking only call/jp/jr/djnz therefore never reached it, and
    `keytrap.asm` came out **"PRESSURE-PLACED (whole)"** — i.e. the review would
    have nominated the `$0038` keyboard hook for promotion into page 1, where a
@@ -73,10 +73,10 @@ one of those rows would have steered a crashing change.
    `basic/main.asm`'s include closure — 49 files. `disk_putword` is defined in
    [`basic/sv-diskwr.inc`](../basic/sv-diskwr.inc), which **both** ROMs assemble,
    and its only caller is in [`basic/sv-bsvdisk.inc`](../basic/sv-bsvdisk.inc),
-   which **only `sub/save.asm` includes** (the whole BSAVE/SAVE write engine is a
+   which **only `overflow/save.asm` includes** (the whole BSAVE/SAVE write engine is a
    page-1 tenant). So the caller sat outside the walked closure and was invisible:
    the routine is genuinely dead in main and genuinely live in sub. Correct fix is
-   `IF SUB_BUILD`, not deletion — same 16 B off main page 1, `sub.rom` byte-identical.
+   `IF OVF_BUILD`, not deletion — same 16 B off main page 1, `overflow.rom` byte-identical.
    **For any future sweep over a shared body `.inc`, "is this dead?" has two
    answers and you must ask both.**
 
@@ -120,7 +120,7 @@ main page 1 is switched out. Two ways that happens, and they are the two the
 closure gates already encode:
 
 * **(a)** it is in the closure of the resident-ABI exports
-  ([`sub/basic-resident-abi.inc`](../sub/basic-resident-abi.inc)) — a page-1
+  ([`overflow/basic-resident-abi.inc`](../overflow/basic-resident-abi.inc)) — a page-1
   sub-ROM tenant calls back into it;
 * **(b)** it is on the `$0038` ISR path (`htimi_guard`, `zkey_hook`,
   `sub_int_template`) — an IRQ can land inside a page-1 tenant.
@@ -134,7 +134,7 @@ labels** of 424 in the region.
 | [`basic/sprtrap-body.inc`](../basic/sprtrap-body.inc) | 1 | 0 | **CONTRACT-FORCED (whole)** |
 | [`basic/float.asm`](../basic/float.asm) | 35 | 2 | MIXED (effectively forced) |
 | [`basic/float-arith.asm`](../basic/float-arith.asm) | 116 | 75 | MIXED |
-| [`basic/subromcall.asm`](../basic/subromcall.asm) | 4 | 2 | MIXED |
+| [`basic/ovfcall.asm`](../basic/ovfcall.asm) | 4 | 2 | MIXED |
 | [`basic/arrays.asm`](../basic/arrays.asm) (low half) | 2 | 37 | MIXED |
 | [`basic/str-engine.asm`](../basic/str-engine.asm) | 3 | 99 | MIXED |
 | [`basic/input.asm`](../basic/input.asm) | 0 | 33 | **PRESSURE-PLACED (whole)** |
@@ -225,7 +225,7 @@ Eight body `.inc` files are assembled into **both** ROMs. Main-ROM cost:
 | 37 | `basic/sv-tne.inc` | `save.asm` |
 | 35 | `basic/fatiocreate-body.inc` | `fat.asm` |
 | 30 | `basic/cal-refill-body.inc` | `cload.asm` |
-| **473** | **total, all PAGE 1, all also present in `sub.rom`** | |
+| **473** | **total, all PAGE 1, all also present in `overflow.rom`** | |
 
 Tempting, and **not reclaimable**: a page-1 tenant cannot call main page 1, so each
 sub-local twin is contract-forced. The transitive sweep in §4 confirms the main-side
@@ -265,7 +265,7 @@ one live caller is not reported):
 |---|---|---|---|---|
 | C1 | `var_find` + `var_get_key` + `var_set_key` (12 labels) | PAGE 1 `$4760-$47B0` | **80** | the retired lean build's int-only fixed-pool store. [`basic/vars.asm vft_notfound`](../basic/vars.asm) **already calls it "the dead int-only `var_find` walk above"** |
 | C2 | `div_de_bc` + `mod_de_bc` + `div_zero` | PAGE 1 `$523C-$5256` | **26** | the integer `/`/MOD helpers, superseded by the float pack. `udiv16` below them stays (live). **Not visible to pasmo for `div_zero`** — it is referenced, only from C2 |
-| C3 | `disk_putword` | PAGE 1 `$6B63-$6B73` | **16** | [`basic/sv-diskwr.inc`](../basic/sv-diskwr.inc); **NOT dead code — see §4.1.** Dead in the MAIN build, live in the SUB build. Gated `IF SUB_BUILD`, not deleted. The one reclaimable byte of §3.1's 473 |
+| C3 | `disk_putword` | PAGE 1 `$6B63-$6B73` | **16** | [`basic/sv-diskwr.inc`](../basic/sv-diskwr.inc); **NOT dead code — see §4.1.** Dead in the MAIN build, live in the SUB build. Gated `IF OVF_BUILD`, not deleted. The one reclaimable byte of §3.1's 473 |
 | | **total** | **all PAGE 1** | **122** | **0 B of it in the low region** |
 
 ⚠️ **RAM: ZERO bytes freed, and the TODO said 128.** `VARTAB`/`VARENTSZ`/`VARSLOTS`/
@@ -338,7 +338,7 @@ Interrogated, and the recommendation is **leave them alone**. Measured reasons:
   call edges, 172 including data refs). It is already minimal in the sense that
   matters: every one of the 11 is a shared FAC operation with multiple resident
   callers, so none could be evicted anyway.
-* `SUBROM_ENTRY_BASE_P0`/`_P1` index space: **13 page-0 + 22 page-1 tenants**, and
+* `OVF_ENTRY_BASE_P0`/`_P1` index space: **13 page-0 + 22 page-1 tenants**, and
   the sub image has room for far more. **Tenant count is not a constraint.**
 * The one real asymmetry: sub page 0 has 4054 B free vs page 1's 3357 B, and page 0
   is the *cheaper* island to be a tenant on (a page-0 tenant may call main page 1,
@@ -349,9 +349,9 @@ Interrogated, and the recommendation is **leave them alone**. Measured reasons:
   2026-08-05). Free *bytes* were the wrong measure: the page-0 **entry table** is
   full — 13 rows `$0010..$0036`, **one spare byte** before the fixed `$0038` IM1
   vector (`$0037` reads `FF`, `$0038` reads `C3 0A F1`; measured, and
-  `sub/sub.asm` + `sub/equates.inc` both already said so). A 14th row would
+  `overflow/overflow.asm` + `overflow/equates.inc` both already said so). A 14th row would
   overwrite the vector. So a rank-4 candidate that genuinely needs to call main
-  page 1 was **blocked** until `SUBROM_ENTRY_BASE_P0` was relocated past `$0038`,
+  page 1 was **blocked** until `OVF_ENTRY_BASE_P0` was relocated past `$0038`,
   and nobody had connected that to the rule above. ✅ **Done —
   [D-P0BASE](spec-rom-region-p0base.md), base `$0040`, index 13 free, no cap.**
   ⚠️ With one correction it had to make: "every call site is symbolic" is true of
@@ -434,7 +434,7 @@ Implemented per [`spec-rom-region-rebalance-r1.md`](spec-rom-region-rebalance-r1
 |---|---|---|---|
 | main low `$2812-$3FFF` free | 0 B | **80 B** | 80 B ✅ |
 | main page 1 `$4000-$7FFF` free | 7 B | **49 B** | 49 B ✅ |
-| `build/sub.rom` | — | **byte-identical** (`1dbbfe2f…`) | required ✅ |
+| `build/overflow.rom` | — | **byte-identical** (`1dbbfe2f…`) | required ✅ |
 
 The `jr`-may-return byte (spec §1.2) **did not** come back: page 1 reads 49 B, not 50.
 

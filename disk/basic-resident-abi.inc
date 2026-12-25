@@ -4,7 +4,7 @@
 ; GENERATED FILE -- do not hand-edit. Produced by
 ; tools/gen_resident_abi.py from build/basic-reloc.sym (Makefile rule);
 ; regenerated on every build so a page-0-low shift can never leave this
-; disk ROM calling stale addresses. docs/spec-basic-subrom-mathpack.md §4.
+; disk ROM calling stale addresses. docs/spec-basic-overflow-rom-mathpack.md §4.
 ;
 ; Clean-room: every value below is an address inside THIS project's own
 ; main ROM, read out of our own build's symbol file. Nothing here is derived

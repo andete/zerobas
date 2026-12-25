@@ -10,8 +10,8 @@ this definition, not the other way round.
 |---|---|---|
 | Generation | MSX1, MSX2, MSX2+, turbo R (JP only, zerobas's addition to C-BIOS) | [`cbios/`](../cbios/) |
 | Region | international, EU, JP, BR (C-BIOS's four) | `cbios/src/main_<gen>[_<region>].asm` |
-| BASIC | zerobas's, or none (C-BIOS alone) | [`basic/`](../basic/) merged into the main ROM; [`sub/`](../sub/) |
-| Small BASIC (a test build, not shipped) | what a loader program uses, in one 16 KB ROM at $4000 (`make loader`) | [`loader/`](../loader/), [`basic/`](../basic/), [`sub/`](../sub/) |
+| BASIC | zerobas's, or none (C-BIOS alone) | [`basic/`](../basic/) merged into the main ROM; [`overflow/`](../overflow/) |
+| Small BASIC (a test build, not shipped) | what a loader program uses, in one 16 KB ROM at $4000 (`make loader`) | [`loader/`](../loader/), [`basic/`](../basic/), [`overflow/`](../overflow/) |
 | Disk | none, or zerobas's disk ROM | [`disk/`](../disk/) |
 
 The sub-ROM is not a free dimension: it follows from generation and BASIC (below). C-BIOS's own is one per generation:
@@ -24,8 +24,8 @@ The sub-ROM is not a free dimension: it follows from generation and BASIC (below
 | 0 | main ROM (C-BIOS + BASIC), logo ROM | main ROM (C-BIOS + BASIC), logo ROM | main ROM, logo ROM | main ROM, logo ROM | main ROM, logo ROM | 0-0: main ROM, logo ROM; 0-2: MSX-MUSIC |
 | 3-0 | RAM | C-BIOS sub-ROM | RAM | C-BIOS sub-ROM (extended BIOS) | C-BIOS sub-ROM | RAM (memory mapper) |
 | 3-1 | zerobas disk ROM (`_DISK`) | zerobas disk ROM (`_DISK`) | zerobas disk ROM (`_DISK`) | zerobas disk ROM (`_DISK`) | MSX-MUSIC | C-BIOS sub-ROM |
-| 3-2 | zerobas sub-ROM (BASIC's tenants) | RAM (memory mapper) | -- | RAM (memory mapper) | RAM (memory mapper) | zerobas disk ROM (`_DISK`) |
-| 3-3 | -- | zerobas sub-ROM | -- | -- | zerobas disk ROM (`_DISK`) | -- |
+| 3-2 | zerobas overflow ROM (BASIC's tenants) | RAM (memory mapper) | -- | RAM (memory mapper) | RAM (memory mapper) | zerobas disk ROM (`_DISK`) |
+| 3-3 | -- | zerobas overflow ROM | -- | -- | zerobas disk ROM (`_DISK`) | -- |
 
 The turbo R's slots are those of both turbo R models (FS-A1ST, FS-A1GT): Fray and Illusion City do not start with the
 MSX2+ slots. The disk ROM takes the first subslot of slot 3 the C-BIOS config leaves free. The machine without a disk keeps
@@ -39,7 +39,7 @@ from `cbios/`) and installs every row. Probes and gates run these machines only:
 | Machine(s) | Content | Shipped | Used by |
 |---|---|---|---|
 | `zerobas_MSX1_EU`, `zerobas_MSX1_EU_DISK` | the product: MSX1 EU + zerobas BASIC, without / with disk | yes ([make_dist.py](../tools/make_dist.py), README) | every BASIC and Disk BASIC gate |
-| `zerobas_MSX2_EU`, `zerobas_MSX2_EU_DISK` | a test machine: the same BASIC on C-BIOS's MSX2, with its own build of the sub-ROM (it calls BASIC by address) and the same disk ROM. No MSX2 statements yet | no | D-BASICPAR |
+| `zerobas_MSX2_EU`, `zerobas_MSX2_EU_DISK` | a test machine: the same BASIC on C-BIOS's MSX2, with its own build of the overflow ROM (it calls BASIC by address) and the same disk ROM. No MSX2 statements yet | no | D-BASICPAR |
 | `zerobas_CBIOS_<GEN>[_<REGION>]`, `..._DISK` (24) | C-BIOS staging: C-BIOS alone, each of its 12 main ROMs, without / with zerobas's disk ROM | no | the BIOS-call rows (D-MSX2STAGE, D-MSX2SPEC), the disk ROM on a host without zerobas's BASIC (`nobasic-*-acceptance`, `bdos-nobasic-acceptance`) |
 | `zerobas_CBIOS_MSXTR_JP`, `..._DISK` | C-BIOS staging for the turbo R: the MSX2+ JP machine with the S1990 and its R800, the turbo R's memory (in DRAM mode the last 64 KB of RAM take the place of the main ROM and sub-ROM), the E6 timer, the pause port, the PCM and the FS-A1GT's MSX-MIDI (the FS-A1ST has none). It and the MSX2+ JP machine have the auto-fire slider (Ren-Sha Turbo; openMSX: `set renshaturbo 0` to `100`). Its disk interface stays the WD2793 our disk ROM drives, where a real turbo R has a TC8566AF; no MSX-DOS 2 | no | `make msxtr-acceptance` |
 | `National_CF-3300_ZEROBASDISK` | a rig: the CF-3300 reference with its disk ROM swapped for zerobas's | no | disk differentials |
@@ -69,4 +69,4 @@ The FS-A1GT is the reference of the turbo R staging machine.
    `zerobas_CBIOS_<GEN>[_<REGION>][_DISK]` for C-BIOS staging (`zerobas_CBIOS_MSX2+_JP_DISK`). The `zerobas_`
    prefix keeps them apart from openMSX's bundled `C-BIOS_*` machines.
 3. **Every staging variant is installed**: C-BIOS's 12 main ROMs, each without and with the disk ROM.
-4. **BASIC on MSX2** (2026-12-24): a test machine first, zerobas's own sub-ROM in 3-3 until it is empty. The plan for BASIC on every generation is in [basic-placement.md](basic-placement.md).
+4. **BASIC on MSX2** (2026-12-24): a test machine first, zerobas's own overflow ROM in 3-3 until it is empty. The plan for BASIC on every generation is in [basic-placement.md](basic-placement.md).

@@ -51,7 +51,7 @@ import knife_guard                                                # noqa: E402
 
 TMP = "scratchpad/ctllim_knives"
 ARR = "sub/arrays.asm"
-SUBSH = "sub/strheap.asm"
+SUBSH = "overflow/strheap.asm"
 GATE = "probes/basic/basic_probe_ctllim.py"
 
 _SCAL = """                ; D-CTLPOOL: the region's end just moved -- refresh the control

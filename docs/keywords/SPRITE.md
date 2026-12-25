@@ -138,7 +138,7 @@ The one rung not yet proven is **RAM usage**.
 ## What we found, and how
 
 - **The BIOS calls** (2026-12-25). `PUT SPRITE` makes the same calls in the same order as the VG-8020 and the NMS 8250
-  ([`spritecalls_probe.out`](../../evidence/spritecalls_probe.out)); before that it had code of its own in the sub-ROM. It takes
+  ([`spritecalls_probe.out`](../../evidence/spritecalls_probe.out)); before that it had code of its own in the overflow ROM. It takes
   about 0.7 of the reference's time ([`drawspeed2_probe.out`](../../evidence/drawspeed2_probe.out)).
 - **`PRINT SPRITE$(1)` was a `Type mismatch`** (fixed 2026-10-30, D-PRSTRFN),
   while `S$=SPRITE$(1)` and `PRINT LEFT$(SPRITE$(1),3)` worked. `PRINT` kept
@@ -175,7 +175,7 @@ All in [basic/graphics.asm](../../basic/graphics.asm). Everything in video memor
   `GSPSIZ` before the pattern.
 - `ON SPRITE GOSUB` is parsed by `ex_on_sprite` in
   [basic/trapstmt.asm](../../basic/trapstmt.asm) (the main ROM's low region since
-  2026-11-04; the second sub-ROM's from 2026-10-21), which arms the handler; the once-per-frame collision check is
+  2026-11-04; the second overflow ROM's from 2026-10-21), which arms the handler; the once-per-frame collision check is
   the BIOS interrupt's, as on the reference ([interrupts-and-traps.md](../concepts/interrupts-and-traps.md)).
 
 ## Related concepts

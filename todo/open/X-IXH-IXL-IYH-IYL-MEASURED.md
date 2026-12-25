@@ -18,7 +18,7 @@
       (`basic/initext.asm@fcf3d54`, `basic/subromcall.asm@fcf3d54:49`, `sub/format.asm:76`), so IY is
       spoken for on any path reaching a BIOS or sub-ROM call.
       ➡️ **THE PERF AXIS IS THE LIVE ONE AND HAS NO MEASUREMENT.** The 24
-      sub-ROM pairs are in the inner loops (**9 in `sub/graphics.asm`**, 11 in
+      overflow ROM pairs are in the inner loops (**9 in `sub/graphics.asm`**, 11 in
       `fp_rnd`/`fp_log`/`fp_sqrt`) where sub bytes are ~free. Round trip:
       memory 26 T-states, `push`/`pop` 21, **half-index 16**. Same territory as
       the PAINT perf work. A CANDIDATE, not a finding — nothing is claimed until

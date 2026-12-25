@@ -25,7 +25,7 @@ import hashlib, pathlib, re, subprocess, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SUB  = ROOT / "sub/graphics.asm"
-ROMS = [ROOT / "build/basic-reloc.rom", ROOT / "build/sub.rom"]
+ROMS = [ROOT / "build/basic-reloc.rom", ROOT / "build/overflow.rom"]
 
 # label -> the value BOTH references printed (rounds r3/r4/r5, 2026-08-22)
 WANT = {

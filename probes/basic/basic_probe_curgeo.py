@@ -4,7 +4,7 @@
 
 """D-CURGEO — which name table the line editor's block cursor is drawn in.
 
-sub/cursor.asm draws the cursor as character 255 in the cell at CSRY/CSRX. The
+overflow/cursor.asm draws the cursor as character 255 in the cell at CSRY/CSRX. The
 question this probe answers is WHICH name table that cell is in when the
 published table-base cell (TXTNAM in SCREEN 0, T32NAM in SCREEN 1) has been
 POKEd without a SCREEN statement, so that it no longer names the table on

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""PAINT's way through a picture (sub/paint.asm) without an emulator: random screens of 64 by 48 blocks against a plain flood fill.
+"""PAINT's way through a picture (overflow/paint.asm) without an emulator: random screens of 64 by 48 blocks against a plain flood fill.
 
 The BIOS's pixel calls are played by Python, with junk in every register they do not promise to keep. The order of the calls is
 evidence/paintorder_probe.py's subject.
@@ -155,7 +155,7 @@ class Bios:
 
 def run():
     pasmo = os.environ.get("PASMO", "pasmo")
-    subprocess.run([pasmo, *os.environ.get("PASMOFLAGS", "").split(), "-I", "sub", "--bin", "sub/sub.asm", ROM, SYM], cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
+    subprocess.run([pasmo, *os.environ.get("PASMOFLAGS", "").split(), "-I", "overflow", "--bin", "overflow/overflow.asm", ROM, SYM], cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
     painted = edge = 0
     for seed in range(200):
         r, wall = random.Random(seed), seed % 2

@@ -224,7 +224,7 @@ the call adds no region hop and no new escape class for either tenant closure.
 
 Off `build/basic-reloc.sym` from a clean build at `030f068` (`rm -rf build &&
 make basic-reloc`): low **11 B**, page 1 **5 B**, sub p0 **3604 B**, sub p1
-**1483 B**; `basic-reloc.rom 62a461c1…`, `sub.rom accce5a1…`, `disk.rom
+**1483 B**; `basic-reloc.rom 62a461c1…`, `overflow.rom accce5a1…`, `disk.rom
 2c630d3d…`, `zerobas-main-eu.rom 80a57733…`.
 
 ### 6.1 Region — asked before anything is priced
@@ -287,8 +287,8 @@ must carve-scout before assuming a budget
 ([[which-wall-binds-is-a-history-question]]).
 
 ⚠️ **Predicted ROM hashes:** `basic-reloc.rom` **MOVES**; `zerobas-main-eu.rom`
-**MOVES**; 🎯 **`sub.rom` HOLDS at `accce5a1…`** and **`disk.rom` HOLDS at
-`2c630d3d…`** — `basic/vars.asm` is page 1, and `sub/basic-resident-abi.inc`
+**MOVES**; 🎯 **`overflow.rom` HOLDS at `accce5a1…`** and **`disk.rom` HOLDS at
+`2c630d3d…`** — `basic/vars.asm` is page 1, and `overflow/basic-resident-abi.inc`
 (generated from `basic-reloc.sym`) contains **zero** addresses ≥ `$4000`
 (checked, not assumed), so no page-1 shift can reach either image.
 
@@ -427,7 +427,7 @@ absent here* — no new label, no new branch, no assumed fallthrough — held.
 | ROM | at `030f068` | predicted | as built |
 |---|---|---|---|
 | `basic-reloc.rom` | `62a461c1…` | MOVES | **`38022d44…`** ✅ |
-| `sub.rom` | `accce5a1…` | **HOLDS** | **`accce5a1…`** ✅ |
+| `overflow.rom` | `accce5a1…` | **HOLDS** | **`accce5a1…`** ✅ |
 | `disk.rom` | `2c630d3d…` | **HOLDS** | **`2c630d3d…`** ✅ |
 | `zerobas-main-eu.rom` | `80a57733…` | MOVES | **`d6d36c7e…`** ✅ |
 

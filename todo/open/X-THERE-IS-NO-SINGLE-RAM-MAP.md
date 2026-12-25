@@ -252,7 +252,7 @@
       not the same question — an aliased neighbour with no width can outvote a
       name that has one. Unexamined; filed here, not fixed.
       🟡 **12 `SAVE`** — not blocked, but not a carve: `do_save` ends
-      `jp sv_tenant` (`SUBROM_IDX_SAVE`), so the body is ALREADY in the sub-ROM.
+      `jp sv_tenant` (`OVF_IDX_SAVE`), so the body is ALREADY in the overflow ROM.
       The move is sub → disk and its value is faithfulness — today a foreign disk
       ROM is bypassed entirely, because `do_save` reaches no hook at all.
       🟢 **✅ `SAVE` IS DONE 2026-09-20 (§6.6ao). IT RUNS IN `disk.rom`.**
@@ -282,7 +282,7 @@
       **exactly the first line's link word and line number are zero**, every
       byte from offset 4 on correct. So nothing is shifted, the `$FF` marker was
       written, and the failure is the first four `disk_putbyte` calls reading
-      `$8001..$8004`. **`BSAVE` passes on the same build** (sub-ROM tenant) and
+      `$8001..$8004`. **`BSAVE` passes on the same build** (overflow ROM tenant) and
       every LOAD/BLOAD/RUN row passes through step 9's hook, so both the FAT
       write path and the crossing work.
       ➡️ The port is on branch **`wip/saveport` (`d2bd7903`)** — iterate there.

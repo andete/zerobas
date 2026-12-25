@@ -28,7 +28,7 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BUILDS = (("basic/main.asm", ()), ("sub/sub.asm", ("sub",)), ("disk/disk.asm", ("disk",)))
+BUILDS = (("basic/main.asm", ()), ("overflow/overflow.asm", ("overflow",)), ("disk/disk.asm", ("disk",)))
 INCLUDE = re.compile(r'^\s+include\s+"([^"]+)"', re.I)
 LABEL = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*):")
 EQU = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)\s+equ\s+(.+)$", re.I)

@@ -5673,7 +5673,7 @@ scratchpad/strtms_run3.out  <- todo/done/D-DSKIOCYL.md
 scratchpad/strtms_run4.out  <- basic/biosfnk.asm
 scratchpad/strtms_run5.out  <- probes/basic/basic_probe_strtms.py
 scratchpad/sub2a_knife.out  <- docs/TODO-done.md
-scratchpad/sub2a_knife.py  <- docs/spec-basic-subrom-trampoline.md
+scratchpad/sub2a_knife.py  <- docs/spec-basic-overflow-rom-trampoline.md
 scratchpad/sub2b_knife.out  <- docs/TODO-done.md
 scratchpad/sub2b_knife.py  <- tools/check_knife_rom_guard.py
 scratchpad/sub2b_ping.out  <- docs/TODO-done.md

@@ -79,7 +79,7 @@ keeps `nx_miss`'s walk (`add hl,FOR_FRAME`) unchanged. The ruled frame economy
   hot path — `kwtime nextkw` is already 1.6× the VG-8020). FOR runs ONCE per loop,
   so its body moves to a **sub page 1 tenant** (266 B free), calling
   `inc_eval`/`for_set`/`ctl_alloc` through the generated ABI
-  (`sub/basic-resident-abi.inc`, as `pu_num_tenant` calls `flt_fmt`); the main
+  (`overflow/basic-resident-abi.inc`, as `pu_num_tenant` calls `flt_fmt`); the main
   bytes it frees fund NEXT.
 * **`FOR_CUR`** (the frame's working copy, `$E045`, 11 B, abutting `CSP` at
   `$E050`) must become 25 B. `tools/ram_map.py` lists unattributed runs

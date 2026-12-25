@@ -170,7 +170,7 @@ carve session BEFORE it, not alongside it.
 
 ### 2d. THE FUNDING CARVE — 63 B, all page 1, all in the same engine
 
-⚠️ Not a sub-ROM eviction. `sub.rom` has room (page 0 **4078 B**, page 1 3339 B
+⚠️ Not a sub-ROM eviction. `overflow.rom` has room (page 0 **4078 B**, page 1 3339 B
 of trailing `$FF`, measured — capacity was never the constraint), but an eviction
 costs a resident stub and three tenant gates. Both carves below are pure
 de-duplication inside `basic/files.asm`, found the same way this whole slice was:

@@ -18,7 +18,7 @@ The graphics arc has **exhausted the page-1 tail**: resident `ex_circle` = 883 B
 ~110 B was free → the working tree **overruns `$8000` by 808 B** (measured
 `__MEAS_PAGE1_END=$8328`). G5 PAINT and G6 DRAW will hit the same wall. The sanctioned
 lever (user, 2026-07-21) is to **evict a self-contained resident feature into the
-sub-ROM's page-1 region** (~7.3 KB free, DI tenants via `subrom_call`), freeing the tail.
+sub-ROM's page-1 region** (~7.3 KB free, DI tenants via `ovf_call`), freeing the tail.
 
 ## 1. Target selection (surveyed + verified)
 
@@ -35,7 +35,7 @@ the best target — VERIFIED, correcting the survey:**
   to the fatprim **body labels that already exist sub-locally** (the shared
   `fat-prim-body.inc`, included in the sub-ROM), so co-located after fatprim they become
   **sub-local calls with no rewiring** — the exact mechanism the landed **`dirverb`**
-  eviction already uses ([sub/sub.asm `sub_p1_ping`](../sub/sub.asm): "a RAM+BIOS leaf whose bodies
+  eviction already uses ([overflow/overflow.asm `ovf_p1_ping`](../overflow/overflow.asm): "a RAM+BIOS leaf whose bodies
   call the Phase-1 fatprim primitives sub-locally, placed AFTER fatprim").
 - `fch_select` (the one true straddle the survey flagged) is called by the **resident
   driver** (`gp_common`/`ex_field`), which **stays resident** — it is on the resident side
@@ -74,20 +74,20 @@ G4 tightly at +530 — riskier, relies on the full DRY; **not recommended**.)
 
 ## 3. Design — #1 rand-io tenant (the `dirverb` clone)
 
-- **Placement:** a new sub page-1 body `sub/randio.asm`, `include`d in [sub/sub.asm](../sub/sub.asm)
+- **Placement:** a new sub page-1 body `sub/randio.asm`, `include`d in [overflow/overflow.asm](../overflow/overflow.asm)
   **after `fatprim.asm`** (so `call read_sector` etc. resolve to the sub-local bodies) and
-  after `dirverb`. Add to Makefile `SUB_PARTS` (the [[makefile-subparts-stale-tenant]]
+  after `dirverb`. Add to Makefile `OVF_PARTS` (the [[makefile-subparts-stale-tenant]]
   trap) + `DEPS`.
 - **ABI (cheapest, survey-endorsed):** extend fatprim's existing selector `fp_table`
   (`sub/fatprim.asm@d3885b3:79`) with three new rows
   (`DISKOP_SEL_RAND_OPEN`/`_GET`/`_PUT` = 15/16/17) → `t_fat_rand_open`/`get`/`put`
   wrappers that `call` the moved bodies and stash `{HL,A,STATUS}` via the existing
-  `fp_stash_ok`/`fp_stash_err` tails. Reuses `SUBROM_IDX_FATPRIM` (no new index), the
-  `DISKOP_OP`/`DISKOP_*` RAM block, and the `subrom_call IX=SUBROM_ENTRY_BASE_P1+3*12`
-  path. (Alternative: a fresh `SUBROM_IDX_RANDIO=14` + own tenant — more boilerplate;
+  `fp_stash_ok`/`fp_stash_err` tails. Reuses `OVF_IDX_FATPRIM` (no new index), the
+  `DISKOP_OP`/`DISKOP_*` RAM block, and the `ovf_call IX=OVF_ENTRY_BASE_P1+3*12`
+  path. (Alternative: a fresh `OVF_IDX_RANDIO=14` + own tenant — more boilerplate;
   prefer the fp_table extension unless op-count or clobber rules forbid.)
 - **Resident stubs** replace the 582 B with ~3 thin shims at the same labels
-  (`fat_rand_open`/`get`/`put` → set `DISKOP_OP`, `subrom_call`, translate `DISKOP_STATUS`
+  (`fat_rand_open`/`get`/`put` → set `DISKOP_OP`, `ovf_call`, translate `DISKOP_STATUS`
   → CF), so `gp_common`/`ex_field` call sites and `jp c,load_error` dispositions stay
   **byte-unchanged**. `fch_select`/`eval`/`raise_error` remain resident.
 - **Lean byte-identity:** the moved bodies are wrapped `IF ROM_BASE < $4000` on the
@@ -96,9 +96,9 @@ G4 tightly at +530 — riskier, relies on the full DRY; **not recommended**.)
 
 ## 4. Design — #2 line-editor tenant
 
-New `SUBROM_IDX` (14) + `sub/lineedit.asm` tenant. Resident `dispatch_line`/`store_line`
+New `OVF_IDX` (14) + `overflow/lineedit.asm` tenant. Resident `dispatch_line`/`store_line`
 head marshals {tokenised-line buffer ptr, line number} into RAM (they're in registers
-today), `subrom_call`, tenant runs `prog_find_del`/`delete_at`/`open_gap`/copy/`relink`
+today), `ovf_call`, tenant runs `prog_find_del`/`delete_at`/`open_gap`/copy/`relink`
 over TXTTAB RAM, returns an OOM status byte → resident head does the existing `err_mem`
 raise. Duplicate `skip_to_eol` sub-locally; keep a resident `relink` shim for cload.
 
@@ -115,8 +115,8 @@ raise. Duplicate `skip_to_eol` sub-locally; keep a resident `relink` shim for cl
 - **Lean build byte-identical** (`build/basic.rom` sha unchanged) — every moved body is
   `IF ROM_BASE < $4000`; the lean cart keeps the inline bodies. This is the hard gate the
   whole eviction rides on.
-- **Build wiring:** `sub/randio.asm` (+`lineedit.asm`) in `SUB_PARTS` **and** `DEPS`,
-  force-rebuild sub.rom, rebuild+reinstall the IPS ([[ips-rebuild-after-basic-change]]).
+- **Build wiring:** `sub/randio.asm` (+`lineedit.asm`) in `OVF_PARTS` **and** `DEPS`,
+  force-rebuild overflow.rom, rebuild+reinstall the IPS ([[ips-rebuild-after-basic-change]]).
 - **Measured reclaim:** `__MEAS_PAGE1_END` drops by ≥780 B; confirm the **G4 working tree
   then assembles** (the real acceptance test of this slice).
 - **`tools/check_tenant_closure.py`** passes for the new tenants (no un-imported straddle).
@@ -132,7 +132,7 @@ commit). Each carve is its own commit; the eviction lands before G4 resumes.
 | # | Decision | Recommendation |
 |---|---|---|
 | **E-a** | Evict `fat_rand_*` (582 B) to a sub page-1 body co-located after fatprim, via 3 new `fp_table` rows | **Yes** — the proven `dirverb` pattern; bodies resolve sub-local; the one `fch_select` straddle stays resident |
-| **E-b** | Also evict the line editor (~305 B) to a new `SUBROM_IDX=14` tenant to reach +780 B | **Yes** — needed to fund full G4 without a heavy/risky `ex_circle` DRY; builds G5/G6 runway |
+| **E-b** | Also evict the line editor (~305 B) to a new `OVF_IDX=14` tenant to reach +780 B | **Yes** — needed to fund full G4 without a heavy/risky `ex_circle` DRY; builds G5/G6 runway |
 | **E-c** | Close the last ~30 B with a light `ex_circle` DRY pass (headroom already identified) | **Yes** — cheap; keeps full G4 scope |
 | **E-d** | Reserve the tape carve (+300 B) for G5/G6, not now | **Yes** — needs the real-time tape gate; not required for G4 |
 | **E-alt** | Minimal variant: #1 only + a ~250 B `ex_circle` DRY | **No** — marginal fit, relies on the full DRY; #1+#2 is safer |

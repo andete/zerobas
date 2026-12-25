@@ -250,14 +250,14 @@ Mode changes go through the published BIOS calls: `SCREEN` and `WIDTH` call
 for a message or the prompt calls `TOTEXT`
 ([basic/screen.asm](../../basic/screen.asm), `txt_mode` in
 [basic/repl.asm](../../basic/repl.asm)). C-BIOS's `DSPFNK` leaves the bottom
-row blank, so zerobas draws the function-key line itself, from a sub-ROM
+row blank, so zerobas draws the function-key line itself, from an overflow ROM
 tenant (D-FNKLINE, Joost 2026-09-17). The `BASE` table is the published work
 area at `&HF3B3`, two bytes per slot.
 
 Drawing goes through the BIOS as well, as on the references: a statement moves the pixel cursor with calls such as `MAPXYC` and
 `RIGHTC`, and paints with `SETC`, `NSETCX`, `SCANR` and `SCANL`. `PSET`, `POINT` and the sprites are in
-[basic/graphics.asm](../../basic/graphics.asm); `LINE`, `CIRCLE`, `PAINT` and `DRAW` in the sub-ROM's page 1
-([grstmt.asm](../../sub/grstmt.asm), [paint.asm](../../sub/paint.asm), [mcl.asm](../../sub/mcl.asm);
+[basic/graphics.asm](../../basic/graphics.asm); `LINE`, `CIRCLE`, `PAINT` and `DRAW` in the overflow ROM's page 1
+([grstmt.asm](../../overflow/grstmt.asm), [paint.asm](../../overflow/paint.asm), [mcl.asm](../../overflow/mcl.asm);
 [rom-layout.md](rom-layout.md)), with the BIOS in page 0. Interrupts stay on, so `PLAY` keeps playing through a long `CIRCLE`. The
 sprite collision check runs every frame in the BIOS interrupt
 ([interrupts-and-traps.md](interrupts-and-traps.md)).

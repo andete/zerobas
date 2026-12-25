@@ -192,10 +192,10 @@ The one rung not yet proven is **RAM usage**.
 
 ## Where it lives
 
-- `pe_delete` in [sub/pgmedit.asm](../../sub/pgmedit.asm) (the sub-ROM's page 1 since 2026-11-04; the second sub-ROM's from 2026-10-24) hands the
-  statement to the line-editor code in the sub ROM and turns its answer into a
+- `pe_delete` in [overflow/pgmedit.asm](../../overflow/pgmedit.asm) (the overflow ROM's page 1 since 2026-11-04; the second overflow ROM's from 2026-10-24) hands the
+  statement to the line-editor code in the overflow ROM and turns its answer into a
   BASIC error.
-- `le_delrange` in [sub/lineedit.asm](../../sub/lineedit.asm) parses the range,
+- `le_delrange` in [overflow/lineedit.asm](../../overflow/lineedit.asm) parses the range,
   makes both checks and deletes.
 - The design notes are in [spec-basic-delete.md](../spec-basic-delete.md).
 

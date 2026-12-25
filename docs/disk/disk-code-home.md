@@ -11,7 +11,7 @@ Related pages, not repeated here: the hook convention this ROM answers (entry re
 
 ## 1. The rule
 
-`main.rom` plus `sub.rom` together are zerobas's BASIC ROM; `disk.rom` is its disk ROM. Nothing about where a byte lives may depend on whether it landed in main or in sub.
+`main.rom` plus `overflow.rom` together are zerobas's BASIC ROM; `disk.rom` is its disk ROM. Nothing about where a byte lives may depend on whether it landed in main or in sub.
 
 **Lives in `disk.rom`:** everything that touches the volume. That is mount, root-directory search, the FAT12 chain walk, allocation, the sector loop, the byte loop that sits on the sector cursor, the per-channel FCB state of every open disk file, and the `NAME`, `KILL`, `COPY` and `FILES` bodies. Where the reference does the loop inside its disk ROM, so does zerobas.
 
@@ -23,7 +23,7 @@ Related pages, not repeated here: the hook convention this ROM answers (entry re
 
 **Why the byte loop is in `disk.rom` and not in BASIC:** a crossing per byte costs far more than the work it carries. Measured on the tokenised `LOAD` (`evidence/loadrun_probe.py`), leaving the cursor behind and crossing per byte costs 1.72 times the whole load. So a loop moves to its cursor and the cursor never moves to the loop: `BINL`, `BINS`, `BSAVE` and `BLOAD` move a whole file in one crossing. The per-byte crossings that remain (`FILO`, `INDS`) are BASIC's own, as on the reference.
 
-**Why a diskless machine needs no second build:** the diskless machine is the same `main.rom` and `sub.rom` with slot 3-1 empty. Every disk hook cell is then a bare `RET`, and BASIC's own code gives the reference's answer for an unclaimed cell.
+**Why a diskless machine needs no second build:** the diskless machine is the same `main.rom` and `overflow.rom` with slot 3-1 empty. Every disk hook cell is then a bare `RET`, and BASIC's own code gives the reference's answer for an unclaimed cell.
 
 **zerobas's own BASIC.** The disk ROM has one set of handlers, in MS-BASIC's convention, and no private entry for zerobas BASIC (Joost, 2026-12-08: "we cannot have private crossings"). zerobas BASIC is being changed to call the hooks as MS-BASIC does ([spec-main-mschain.md](../spec-main-mschain.md)); until it does, its disk `OPEN`, `SAVE`, `LOAD`, `MERGE`, `BSAVE` and `BLOAD` stop with "Illegal function call". A foreign MS-BASIC (the VG-8020's) runs every disk statement on this ROM: `make foreignbasic-acceptance`.
 

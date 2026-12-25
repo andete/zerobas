@@ -7,7 +7,7 @@ The tokeniser accumulates an exponent's digits as DE = DE*10 + digit and clamps
 at 9999 (which then reads as Overflow, or 0 for a negative exponent beyond the
 range). The multiply is 16-bit, so until 2026-11-04 a running 6554..9999 WRAPPED
 below the clamp: `1E65540` crunched as 1E4, `1E65536` as 1E0 and `1E-65540` as
-1E-4 (sub/tkfloat.asm tke_dloop).
+1E-4 (overflow/tkfloat.asm tke_dloop).
 
 MEASURED 2026-11-04 on the Philips VG-8020: every one of those is `Overflow`,
 like any exponent past the range (`1E64`, `1E99999`, `1E-99`); `1E-65` is 0.

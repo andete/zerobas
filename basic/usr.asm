@@ -233,18 +233,18 @@ uc_go:                                      ; VALTYP_PUB = FACTYP ($F663): A is 
 ; redeclaring a letter orphans values held under its old type. Clobbers
 ; A,B,C,D,E,H,L.
 ;
-; Which verb it was: deftype_tenant (sub/deftype.asm) reads the byte one below the
+; Which verb it was: deftype_tenant (overflow/deftype.asm) reads the byte one below the
 ; cursor it is handed, (DEFT_PTR-1). That is always this statement's token, since
 ; this routine only steps over it before handing HL over; so the type survives the
 ; CALSLT (which clobbers every register) without a flag cell.
 ex_deftype:
-                ; The body is a sub-ROM tenant (docs/spec-eviction-g6-space.md): a pure
+                ; The body is an overflow ROM tenant (docs/spec-eviction-g6-space.md): a pure
                 ; parse + DEFTBL fill with no BIOS and no float work, on a cold path, so
                 ; the CALSLT round trip is cheap. HL (the token cursor) goes in and
                 ; comes back through DEFT_PTR, since CALSLT clobbers the registers.
                 ld      (DEFT_PTR),hl
                 call    sc_inl1             ; tenant call
-                db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_DEFTYPE) ; page 1
+                db      low (OVF_ENTRY_BASE_P1 + 3*OVF_IDX_DEFTYPE) ; page 1
                 ld      a,(DEFT_STATUS)
                 or      a
                 jp      nz,stmt_error       ; malformed mnemonic / empty or reversed range

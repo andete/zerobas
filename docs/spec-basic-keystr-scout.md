@@ -172,7 +172,7 @@ sidesteps the question entirely.
 sub page 0 had 1416 B.
 
 * **main page 1: ~7 B net** — the `jp stmt_error` at `basic/screen.asm@5f5bf00:294` (3 B)
-  becomes a tenant dispatch (`ld ix` / `call subrom_call` / `jp c,…`, ~10 B). A
+  becomes a tenant dispatch (`ld ix` / `call ovf_call` / `jp c,…`, ~10 B). A
   page-0 tenant may call main page 1, so the tenant can reach the expression
   evaluator, which is the D-PUSIGN / D-PUEMIT pattern.
 * **sub page 0: ~160 B of data + ~120 B of code** — a straight `FNKSTR` image

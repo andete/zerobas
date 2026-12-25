@@ -48,7 +48,7 @@ text = open(_pp if os.path.exists(_pp) else os.path.join(REPO, "scratchpad", nam
 res = r.run(r.DISK_ZB[0], "asavedi", text, gaps=True)
 print(res[0])
 syms = []
-for f in ("build/basic-reloc.sym", "build/sub.sym", "build/disk.sym"):
+for f in ("build/basic-reloc.sym", "build/overflow.sym", "build/disk.sym"):
     tag = os.path.basename(f).split(".")[0]
     for line in open(os.path.join(REPO, f)):
         p = line.split()

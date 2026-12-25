@@ -31,7 +31,7 @@ because they are one pickup list, not because they are one subject.
 
 `rm -rf build && make basic-reloc` ([[measure-the-wall-from-clean]]). All four
 walls now PRINT on every run — `tools/check_reloc.py` +
-`tools/check_sub_walls.py`, D-SUBWALL — so this table is a **transcript**, not a
+`tools/check_ovf_walls.py`, D-SUBWALL — so this table is a **transcript**, not a
 figure copied out of a document
 ([[a-prediction-copied-into-the-result-column]]):
 
@@ -50,7 +50,7 @@ Other gate figures at the baseline, for the as-built diff: closure
 `122+4 / 718+15 / 582+41`; `preflight-check` 181 sites / 86 exempt / 95 require /
 95 guarded / 0 UNGUARDED; `audit-citations` **708** files swept; `injector-check`
 **328**; `deadcode` main 1564 spans / 286 seeds, sub 1512 / 102, 0 dead
-(+1 allowlisted). ROM hashes: `disk.rom 2c630d3d…`, `sub.rom 01805491…`,
+(+1 allowlisted). ROM hashes: `disk.rom 2c630d3d…`, `overflow.rom 01805491…`,
 `basic-reloc.rom 29032918…`, `zerobas-main-eu.rom 50a1eaf6…`.
 
 ### 1.1 Files this slice ADDS, against the sweep filters
@@ -351,7 +351,7 @@ an arm split of ≈5 B, not a target swap.
 | 5.9 | deadcode 1564/286, 1512/102, 0 dead | 1564/**287**, 1512/102, 0 dead | 🔴 §6.2 |
 | 5.10 | preflight 181/86/95/95/0, injector **329**, citations **711** | exactly those | ✅ |
 | 5.11 | the untouched language gates | `unit-test` 58 files, `latch-check` 16/16, `lnblank` 539/539 at `REPEAT=2`, `lnblank-say` 204/204, `logicops` 193/193, `float` ALL PASS, `linemax` 60/60, `dexp5` 16 ALL PASS, `editverb` 61/61 | ✅ |
-| 5.12 | all four hashes move **except `disk.rom`** | `disk.rom 2c630d3d…` **unchanged**; `sub.rom 6ea374de…`, `basic-reloc.rom 48d04294…`, `zerobas-main-eu.rom 857d1d51…` | ✅ |
+| 5.12 | all four hashes move **except `disk.rom`** | `disk.rom 2c630d3d…` **unchanged**; `overflow.rom 6ea374de…`, `basic-reloc.rom 48d04294…`, `zerobas-main-eu.rom 857d1d51…` | ✅ |
 
 ### 6.2 🔴 The seed prediction was wrong, and the cause is a COMMENT this slice wrote
 
@@ -415,7 +415,7 @@ guards paying for themselves:
   the relocation.
 * **An out-of-band `cp` restore was caught by `omsx_preflight`.** Restoring the
   three cut files by hand updated their mtimes, so `make -q` called
-  `zerobas-main-eu.rom` and `sub.rom` stale and the probe printed
+  `zerobas-main-eu.rom` and `overflow.rom` stale and the probe printed
   `APPARATUS FAILURE — NOTHING WAS MEASURED` instead of a column of readings. The
   runner now builds before it takes its baseline.
 

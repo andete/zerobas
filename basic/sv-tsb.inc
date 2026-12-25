@@ -14,11 +14,11 @@
 ; Writes a two-block file: header block ($D3 x10 + 6-char name in CAS_WANT), then
 ; data block (program image TXTTAB..VARTAB-1 inclusive).
 ; In: CAS_WANT filled, HL past the opening quote. Clobbers everything (TAPOUT does).
-; Jumps to sv_tape_err (sub/save.asm) on TAPOON/TAPOUT failure, else returns.
+; Jumps to sv_tape_err (overflow/save.asm) on TAPOON/TAPOUT failure, else returns.
 ; Format source: MSX2 TH cassette chapter; cas_encode.py build_cas_basic().
 tape_save_basic:
                 ; --- header block: TAPOON(long) + 10x$D3 + 6-char name + TAPOOF,
-                ; then the data block's TAPOON(short): sub/save.asm sv_hdr ---
+                ; then the data block's TAPOON(short): overflow/save.asm sv_hdr ---
                 ld      a,BASIC_ID          ; $D3
                 call    sv_hdr
                 ; --- data block: program image + TAPOOF ------

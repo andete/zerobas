@@ -340,7 +340,7 @@ _ERRORS = ("Type mismatch", "Syntax error", "Illegal function call",
            "Redimensioned array", "Out of memory", "Out of string space",
            "String too long", "Missing operand", "Device I/O error",
            "NEXT without FOR", "Undefined line number", "Unprintable error",
-           # Message strings from sub/errmsg.asm and basic/. `Input past end` has
+           # Message strings from overflow/errmsg.asm and basic/. `Input past end` has
            # to be spelled: a `GET` past EOF on a freshly created empty file
            # raises it, and an unreadable answer on the reference side reads as
            # "the reference is broken".

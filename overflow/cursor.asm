@@ -1,0 +1,102 @@
+; Copyright (c) 2026 Joost Yervante Damad
+; SPDX-License-Identifier: BSD-2-Clause
+;
+; cursor_tenant -- the line editor's block cursor.
+;
+; Measured on the VG-8020 (evidence/cursorblock_probe.py), VRAM and RAM only:
+; while it waits for a key in its line editor (prompt, mid-line, INPUT,
+; SCREEN 1) the name-table cell at CSRY/CSRX holds character 255, and character
+; 255's pattern is the glyph under it with all 8 bytes inverted (`B` = F0 48 48
+; 70 48 48 F0 00 gives 0F B7 B7 8F B7 B7 0F FF; a space gives FF x8). C-BIOS's
+; CHGET draws no cursor, so this tenant does. CSRSW reads 0 on both machines at
+; the prompt: the reference editor draws the cursor itself and leaves the
+; published cell alone -- so does this.
+;
+; E = 1: show the cursor at CSRY/CSRX; E = 0: remove it. In insert mode
+; (INSFLG set) the cursor is the bottom three rows only. The character it covers
+; is in CURSAV, as on the references. The cell itself tells whether the cursor is
+; shown (255), so a path that removes twice, or never showed it, writes nothing.
+; CSRY / CSRX do not move while it is shown.
+; SCREEN 0 and 1 only: the line reader switches a graphics mode to text first
+; (txt_mode), so any other mode draws nothing.
+; Page 1: it calls the BIOS VRAM entries, which live in page 0.
+;
+; The cell is NAMBAS-based, not TXTNAM/T32NAM (measured,
+; probes/basic/basic_probe_curgeo.py, `make curgeo-acceptance`). After POKEing
+; TXTNAM to $1000 (SCREEN 0) or T32NAM to $1400 (SCREEN 1) without a SCREEN
+; statement, both references (VG-8020 and CF-3300) go on drawing the cursor
+; (and PRINT) in the table NAMBAS names, the one on screen; the POKEd table
+; stays clean. So the cell comes from rl_vaddr (basic/edscreen.asm, the same
+; arithmetic every line-editor read uses). The pattern base is TXTCGP/T32CGP;
+; the probe does not measure that half.
+;
+; Clean room (PROVENANCE.md): the behaviour was measured on the reference's VRAM
+; and work-area RAM only -- no reference ROM byte was read or disassembled. The
+; table-base cells (NAMBAS/TXTCGP/T32CGP) are the published MSX work area; the
+; border rule is C-BIOS's own (a BSD peer this project patches).
+cursor_tenant:
+                ld      a,(SCRMOD)
+                cp      2
+                ret     nc                  ; not a text mode: no cursor
+                push    de                  ; [E]
+                call    ek_getcsr           ; B = CSRY, C = CSRX (overflow/edctrl.asm)
+                call    rl_vaddr            ; HL = NAMBAS + (row-1)*pitch + border +
+                                            ; (col-1), the cell the line editor
+                                            ; reads (basic/edscreen.asm; clobbers
+                                            ; A, B, DE)
+                call    RDVRM               ; A = the character there
+                pop     de                  ; [ ]
+                dec     e
+                jr      nz,ct_off
+                ld      (CURSAV),a
+                push    hl                  ; [cell]
+                ld      l,a                 ; L = the character
+                ld      a,(SCRMOD)
+                ; pattern base for the mode; the cell is NAMBAS-based (see header)
+                ld      de,(TXTCGP)
+                or      a
+                jr      z,ct_geom
+                ld      de,(T32CGP)
+ct_geom:
+                ; source = cgp + char*8, destination = cgp + 255*8
+                ld      h,0
+                add     hl,hl
+                add     hl,hl
+                add     hl,hl
+                add     hl,de               ; HL = the glyph under the cursor
+                push    hl
+                ld      hl,255*8
+                add     hl,de
+                ex      de,hl               ; DE = character 255's pattern
+                pop     hl
+                ; Insert mode inverts only pattern rows 5..7; rows 0..4 keep the
+                ; glyph (the VG-8020, INSFLG 255: `rows=====iii`).
+                ; C = rows still to copy as-is: 5 in insert mode ($FF and 5), else 0.
+                ld      a,(INSFLG)
+                and     5
+                ld      c,a
+                ld      b,8
+ct_copy:
+                call    RDVRM
+                inc     c
+                dec     c                   ; Z iff no as-is rows are left (A kept)
+                jr      z,ct_inv
+                dec     c
+                jr      ct_put
+ct_inv:
+                cpl                         ; inverted, as measured
+ct_put:
+                ex      de,hl
+                call    WRTVRM
+                ex      de,hl
+                inc     hl
+                inc     de
+                djnz    ct_copy
+                pop     hl                  ; the cell [ ]
+                ld      a,255
+                jp      WRTVRM              ; it shows character 255
+ct_off:                                     ; A = the character in the cell HL
+                inc     a
+                ret     nz                  ; nothing shown
+                ld      a,(CURSAV)
+                jp      WRTVRM              ; the character comes back

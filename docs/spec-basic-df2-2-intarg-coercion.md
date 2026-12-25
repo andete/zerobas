@@ -243,7 +243,7 @@ gba_illegal:
 Each of `str_fn_string` (×2 args), `str_fn_space`, `ex_on`, `ex_width` routes its arg
 through `get_byte_arg` instead of the silent low-byte read. **OPEN QUESTION Q2 (page
 visibility):** `fac_to_int_strict`/`raise_error` are page-0/page-1 **main**; STRING$/SPACE$
-live partly in **sub-ROM string tenants** (`str-engine.asm` SUBROM_IDX_STRHEAP family).
+live partly in **sub-ROM string tenants** (`str-engine.asm` OVF_IDX_STRHEAP family).
 `get_byte_arg` must sit where each caller can reach it — likely **main-resident**, with the
 sub-side callers marshalling the arg out to main (the shape-C pattern already used for the
 string tenants). Confirm each Group-B caller's page before siting the leaf.

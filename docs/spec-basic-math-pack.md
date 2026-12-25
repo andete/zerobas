@@ -14,10 +14,10 @@ repeated-multiply; fractional exponent = bit-exact `EXP(y·LOG(x))`) → **stays
 - **Slice 1b**: `SQR` — algebraic, but needs bit-exact fitting to the oracle's
   rounding (a distinct effort); its own sub-slice after 1a.
 
-Slice spec for the sub-ROM arc ([spec-basic-subrom.md](spec-basic-subrom.md)); the
-first **page-1** tenant of `zerobas-sub`. Builds on the float core
+Slice spec for the sub-ROM arc ([spec-basic-overflow-rom.md](spec-basic-overflow-rom.md)); the
+first **page-1** tenant of `zerobas-overflow`. Builds on the float core
 ([spec-basic-float-core.md](archive/spec-basic-float-core.md), F1+F2+F3 concluded) and the
-sub-ROM ABI ([spec-basic-subrom-wave2-tokeniser.md](spec-basic-subrom-wave2-tokeniser.md)).
+sub-ROM ABI ([spec-basic-overflow-rom-wave2-tokeniser.md](spec-basic-overflow-rom-wave2-tokeniser.md)).
 
 ---
 
@@ -35,7 +35,7 @@ coefficient-heavy transcendentals) gets its own spec once slice 1 lands.
 
 ---
 
-## 2. Placement — final: **slot 3-2 (zerobas-sub), PAGE 1**
+## 2. Placement — final: **slot 3-2 (zerobas-overflow), PAGE 1**
 
 The slot map is fixed (`3-0 RAM / 3-1 disk / 3-2 sub / 3-3 empty`), so "which slot"
 is not open: the pack is a tenant of the existing sub-ROM in **3-2**. The decision is
@@ -67,13 +67,13 @@ EI-capable, but EI-capability was never the blocker — BCD-core visibility is.)
 Transcendentals iterate many BCD mul/add steps. A page-1 tenant sees the BIOS and
 `$0038` natively and **may EI** (S1 spec reserved page 1 for exactly "BIOS-heavy
 bodies that may EI") — no long DI span, and no dependence on the page-0 interrupt
-trampoline. The page-1 island is currently empty ([sub/sub.asm](../sub/sub.asm)
+trampoline. The page-1 island is currently empty ([overflow/overflow.asm](../overflow/overflow.asm)
 `$4010` table holds only the ping), so the pack is the **first real page-1 tenant**,
 appended at index 1+.
 
 ### 2.3 Physical home
 
-The pack's bodies live in the sub-ROM **page-1 island** ($4000–$7FFF of `sub.rom`),
+The pack's bodies live in the sub-ROM **page-1 island** ($4000–$7FFF of `overflow.rom`),
 which is empty within the 32 KB image — 16 KB of headroom for a 2.5–4 KB pack.
 Main-side keyword-dispatch stubs live in main BASIC and are `IF ROM_BASE < $4000`
 (repack-only), so the lean 16 KB cart stays byte-identical.
@@ -82,13 +82,13 @@ Main-side keyword-dispatch stubs live in main BASIC and are `IF ROM_BASE < $4000
 
 ## 3. ABI — page-1 tenant contract
 
-Inherits the sub-ROM dispatch mechanism (append-only `$4010` jp-table, `subrom_call`
-in page-0-resident [basic/subromcall.asm](../basic/subromcall.asm) — issuing a page-1
+Inherits the sub-ROM dispatch mechanism (append-only `$4010` jp-table, `ovf_call`
+in page-0-resident [basic/ovfcall.asm](../basic/ovfcall.asm) — issuing a page-1
 CALSLT is self-paging-safe because the caller is in page 0).
 
 1. **Entry.** Each function = one `$4010`-table index (append after the ping). The
    main-side stub parses its argument(s), leaves the operand in **FAC** (RAM,
-   always mapped through any page switch), sets up any int/aux arg, then `subrom_call`.
+   always mapped through any page switch), sets up any int/aux arg, then `ovf_call`.
 2. **Compute.** The tenant runs with page 0 = BIOS + BCD core, page 1 = itself. It may
    `EI`. It calls the page-0 `fp_*` / widen / convert routines directly (same absolute
    addresses — page 0 is mapped).
@@ -230,7 +230,7 @@ operator `^` = `$F5`. These interleave cleanly with the already-pinned block
 - Token capture probe (crunch byte-identity for each new keyword).
 - Leaf-audit (§3.5) as a named pre-gate each slice.
 - Standing gates stay green: `unit-test`, `float-acceptance`, `string-acceptance`,
-  `input-acceptance`, `subrom-acceptance`, `subrom-inttest`, `diskbasic-repack`,
+  `input-acceptance`, `ovf-acceptance`, `ovf-inttest`, `diskbasic-repack`,
   kwtable single-copy, lean byte-identical, reloc.
 - Fable review of every slice (the float pack's standing lesson: every slice hid ≥1
   matrix-invisible bug; the differential + review together, not the passing matrix).

@@ -4,7 +4,7 @@
 
 """boot-check: the product machine boots and runs a statement.
 
-Boots zerobas_MSX1_EU (the merged main ROM, its logo ROM and the sub-ROM, installed by `make machines`) with no
+Boots zerobas_MSX1_EU (the merged main ROM, its logo ROM and the overflow ROM, installed by `make machines`) with no
 cartridge inserted, and asserts:
 
   1. cold boot reaches the zerobas title and the `ZB` prompt (BASIC is found and initialised through C-BIOS's

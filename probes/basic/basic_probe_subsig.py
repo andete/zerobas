@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-r"""D-SUBSIG: zerobas's sub ROM carries its own "ZB" marker (Joost, 2026-10-11),
+r"""D-SUBSIG: zerobas's overflow ROM carries its own "ZB" marker (Joost, 2026-10-11),
 not the MSX2 SUB-ROM's "CD", and boot no longer writes EXBRSA ($FAF8).
 
   faf8   PEEK(&HFAF8) after boot -- both MSX1 references leave it 0
-         (evidence/subsig_probe.out); ours wrote the sub-ROM slot, 139.
+         (evidence/subsig_probe.out); ours wrote the overflow ROM slot, 139.
          $FAF9 is no longer read (D-BOOTCELLS step 3, Joost 2026-11-25): zerobas
          now keeps POOLSIZE in $FAF9-$FAFA, bytes MSX1 leaves undefined (MSX2's
          CHRCNT / ROMA; the head of the RS-232C queue on an MSX1), so it reads 200
          where both references read 0 -- a RULED, known difference, filed to be
          removed later (D-OWNCELLS). EXBRSA itself is this probe's subject.
-  p1     SQR(16): a PAGE-1 sub-ROM tenant (fp_sqrt) -- found and callable
+  p1     SQR(16): a PAGE-1 overflow ROM tenant (fp_sqrt) -- found and callable
   p0     a string join: the PAGE-0 string engine (strheap_engine)
 
 p1 / p0 are the controls that make faf8 mean something: a boot scan that no
@@ -60,7 +60,7 @@ def main():
     if fault:
         print("\nINSTRUMENT FAULT: a reference gave no reading")
         return 2
-    print(f"\n{'PASS' if not bad else 'FAIL'}: the sub-ROM marker and EXBRSA "
+    print(f"\n{'PASS' if not bad else 'FAIL'}: the overflow ROM marker and EXBRSA "
           f"({2 * len(CASES) - len(bad)}/{2 * len(CASES)})" + (f" -- {bad}" if bad else ""))
     return 1 if bad else 0
 

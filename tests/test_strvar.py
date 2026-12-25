@@ -52,7 +52,7 @@ def run():
     m = Machine(ROM, SYM, rom_base=MAIN_BASE)
     s = m.sym
 
-    # String scalars are ordinary entries in the unified chain the ARY sub-ROM tenant
+    # String scalars are ordinary entries in the unified chain the ARY overflow ROM tenant
     # manages (arrays slice-4c), and a value is a 3-byte [len][ptr] descriptor
     # pointing at a heap body -- NOT [len][bytes] inline.
     STRMAX   = s["STRMAX"]     # 255

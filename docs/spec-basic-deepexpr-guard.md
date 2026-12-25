@@ -142,7 +142,7 @@ the value a caller reads after a failure.
 | R6 | `sct_loop`'s operand [`basic/str-engine.asm sct_loop`](../basic/str-engine.asm) | iteration only | recursion goes only through R1–R5 | — | SAFE once R1–R3 are |
 | R7 | `ev_f` / `ev_not_do` [`basic/expr.asm ev_f`](../basic/expr.asm), `basic/expr.asm@cfd7a9c:189` | numeric recursion | `stk_guard`: defers `FPERR_OOM`, DE=0, drops its own frame | 0 | SAFE (the existing guard) |
 
-### 3.2 Class H: string-heap tenant calls (`sh_go` → `sc_call` → `subrom_call` → CALSLT, DI)
+### 3.2 Class H: string-heap tenant calls (`sh_go` → `sc_call` → `ovf_call` → CALSLT, DI)
 
 Today each of these runs below a guard that may sit several frames up. The guard's
 128 covers them (65/71 B measured), which is exactly why the 128 cannot come down.
@@ -184,7 +184,7 @@ HL=`STR_EMPTY`, DE=0, BC unchanged).
 | S3 | DEF FN dispatch `deffn_subcall` ([`basic/deffn.asm fn_call`](../basic/deffn.asm), `fn_lp`, `fn_leave`) | 12 B (leafdepth `fn`) | SAFE |
 | S4 | disk.rom hooks reached from an expression: MKI$/MKS$/MKD$ ([`strvar.asm mkf_hook`](../basic/strvar.asm)), CVI/CVS/CVD, EOF/LOC/LOF/DSKF, `INPUT$(n,#f)`'s `arl_getbyte`, DSKI$ (`strvar.asm str_dski`) | **unmeasured below a test.** `stackhwdisk_run.out` reads statement totals of 143–147 against `A=1`'s 145 | Q7 |
 | S5 | USR (`ev_usr`, [`usr.asm ev_usr`](../basic/usr.asm)) | the user's machine code: unbounded | out of scope; the program owns its own code's stack, on the reference too |
-| S6 | the interrupt overlay: `htimi_guard` ([`subromcall.asm htimi_guard`](../basic/subromcall.asm)) → traps + PLAY | about 24 B where interrupts are on ([`stackattr_run.out`](../evidence/stackattr_run.out)). Tenants run DI (`subromcall.asm sr_slot`) | added to R |
+| S6 | the interrupt overlay: `htimi_guard` ([`ovfcall.asm htimi_guard`](../basic/ovfcall.asm)) → traps + PLAY | about 24 B where interrupts are on ([`stackattr_run.out`](../evidence/stackattr_run.out)). Tenants run DI (`ovfcall.asm sr_slot`) | added to R |
 | S7 | FRE(n)'s sub2 tenant | its scan stops 48 B above CTLLIM ([spec-basic-frelive.md](spec-basic-frelive.md)) | SAFE once H9 skips it after a failed test |
 
 ### 3.4 Class A: the variable region growing during an expression
@@ -213,7 +213,7 @@ H10 moves to its own test. The statement-time exempt list is 6 sites.
 
 This is `stk_guard`'s arithmetic, against the same pointer: **CTLLIM** =
 ARYEND+2 = STREND+2. Its single writer is `strheap_ctllim`
-([`sub/strheap.asm strheap_ctllim`](../sub/strheap.asm)). `stk_room` differs from `stk_guard`
+([`overflow/strheap.asm strheap_ctllim`](../overflow/strheap.asm)). `stk_room` differs from `stk_guard`
 in two ways: it does **not** drop its caller's frame, and it preserves HL. It is
 **not** a call added to `stk_guard`, which runs on every factor (TIER 5).
 

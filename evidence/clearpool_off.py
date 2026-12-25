@@ -10,7 +10,7 @@ byte and reports some other error.
 
 `make switch-build-check` cannot cover it -- its scope claim is *"no switch is
 read outside `basic/`"* and CLEARPOOL is read from `sub/arrays.asm` and
-`sub/strheap.asm`, so adding it to SWITCHES trips the tool's own
+`overflow/strheap.asm`, so adding it to SWITCHES trips the tool's own
 `scope_holds()`. So this assembles BOTH ROMs, which is what that scope needs.
 
 🎯 AND ASSEMBLING IS ONLY HALF. The failure mode is an off-by-one that still
@@ -39,7 +39,7 @@ SYSVARS = ROOT / "basic" / "sysvars.inc"
 OUT = Path(probe_tmp.tmp("clearpool-off"))
 PASMO = os.environ.get("PASMO", "pasmo")
 BUILDS = [("main", ROOT / "basic" / "main.asm", []),
-          ("sub", ROOT / "sub" / "sub.asm", ["-I", "sub"])]
+          ("sub", ROOT / "overflow" / "overflow.asm", ["-I", "overflow"])]
 
 
 def assemble(tag, src, extra):

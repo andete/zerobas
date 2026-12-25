@@ -1,11 +1,11 @@
 # spec — CIRCLE → co-routine eviction (page-1 space reclamation for interrupt-traps)
 
 > **The design here was replaced on 2026-12-25**: `LINE` and `CIRCLE` draw through the BIOS's pixel calls, and `CIRCLE` counts its dots, in
-> [`sub/grstmt.asm`](../sub/grstmt.asm). See [`LINE`](keywords/LINE.md) and [`CIRCLE`](keywords/CIRCLE.md). The measurements still stand.
+> [`overflow/grstmt.asm`](../overflow/grstmt.asm). See [`LINE`](keywords/LINE.md) and [`CIRCLE`](keywords/CIRCLE.md). The measurements still stand.
 
 Status: **✅ LANDED 2026-07-24.** Full re-host complete and gated: `ex_circle` is now a
 thin eval-bounce servicer; the whole grammar walk + angle/aspect float math live in the
-page-1 tenant `sub/circleparse.asm` (`SUBROM_IDX_CIRCLEPARSE=19`). **Build-confirmed reclaim
+page-1 tenant `sub/circleparse.asm` (`OVF_IDX_CIRCLEPARSE=19`). **Build-confirmed reclaim
 = 542 B** (page-1 free 80 → 622 B). Gates green: `basic-reloc` (lean byte-identity +
 `--page1` closure with 20 tenants), `graphics-acceptance` **0 FAILs** (circ_r4..r20, arc_*,
 ell_*, spoke_*, aspect_neg_err, and the whole PSET/LINE/PAINT/DRAW/sprite/VDP corpus),
@@ -22,7 +22,7 @@ FPNUM constants 336 B) moves to a page-1 tenant, leaving only a ~150 B servicer 
 page-1 has **5441 B free** — ample. Space risk RETIRED.
 
 **Finalized protocol (this build):** `GFX_OP=15` → page-1 tenant `gfx_circle_parse`
-(`SUBROM_IDX_CIRCLEPARSE`, sub_p1_table). Shared cursor `GFX_DPTR` = the token cursor (RAM).
+(`OVF_IDX_CIRCLEPARSE`, ovf_p1_table). Shared cursor `GFX_DPTR` = the token cursor (RAM).
 The tenant inlines `skip_spaces` + separator checks (it can't call main-page-1), walks the
 grammar, and on each field sets `GFX_DREQ`: **1**=parse centre `(x,y)` (resident `parse_coord`
 → GFX_CXC/CYC), **2**=eval int16 (resident `gfx_eval_int16` → GFX_DVAL; tenant does the r-sign
@@ -30,7 +30,7 @@ grammar, and on each field sets `GFX_DREQ`: **1**=parse centre `(x,y)` (resident
 then does the boundary/aspect float math writing GFX_SBRAD/EBRAD/ASPS…), **0**=done. Resident
 services each request from `GFX_DPTR`, stores the value, advances `GFX_DPTR`, re-enters
 `GFX_DRESUME=1`. On `GFX_DREQ=0`: check `GFX_RES` (tenant error → `raise_error`), else do the
-resident `GFX_OP=4` geometry subrom_call (page-0). Two tenants (page-1 parse, page-0 geometry),
+resident `GFX_OP=4` geometry ovf_call (page-0). Two tenants (page-1 parse, page-0 geometry),
 resident orchestrates both — the page-1 tenant reaches the low-region float pack (fp_mul/div/
 cmp/add all confirmed <$4000), never main page-1.
 
@@ -98,7 +98,7 @@ Model on `ex_draw`/`gdw_call` (`basic/graphics.asm g8_fn`), reusing `GFX_DREQ`/`
   pack reachable) and writes the `GFX_SBRAD/…/GFX_ASPS` records the geometry op reads. So the
   ~200 B of angle/aspect float code **moves into the tenant**.
 
-Round trips: one `subrom_call` per *present* arg (≤6). CIRCLE is never per-frame — fine
+Round trips: one `ovf_call` per *present* arg (≤6). CIRCLE is never per-frame — fine
 (same trade as DRAW/PAINT).
 
 ## 4. What moves vs stays
@@ -119,7 +119,7 @@ declaring the trap wall funded. If the measured reclaim is < ~160 B, STOP-and-co
 
 ## 5. Implementation plan
 
-1. **Measure-first skeleton:** add `SUBROM_IDX_CIRCLEPARSE` (page-1 sub table), a
+1. **Measure-first skeleton:** add `OVF_IDX_CIRCLEPARSE` (page-1 sub table), a
    `gfx_circle_parse` tenant shell in `sub/graphics.asm`, the resident servicer loop, and the
    `GFX_DREQ` arg-type protocol. Move the grammar walk + float math into the tenant. Build
    `basic-reloc`; **measure `__MEAS_PAGE1_END`** — confirm the reclaim ≥ what T1 needs.

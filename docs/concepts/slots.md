@@ -89,7 +89,7 @@ Measured on the calls' pages, on all three rows below [M]:
 | National CF-3300 (row `C`) | 0 | 3-0 | 1 | slot 3 |
 | zerobas | 0 | 3-0 | 1 | slot 3 |
 
-zerobas's own ROMs sit in slot 3 too (the sub-ROM in 3-2, the disk ROM in 3-1; see
+zerobas's own ROMs sit in slot 3 too (the overflow ROM in 3-2, the disk ROM in 3-1; see
 [ROM layout](rom-layout.md)), so its RAM is the expanded 3-0. The VG-8020's is plain slot 3, so on
 rows `N` and `D` the two machines are handed different IDs for the same RAM, and the values that
 come from the expanded path (B and C, the secondary selection, the stack depth in a target) are

@@ -109,7 +109,7 @@ written, reachable, and has never fired because the crunch never produced its
 ### 3.1 `basic/tokenise.inc` — sub-ROM only
 
 `basic/tokenise.inc` is `include`d by
-[`sub/sub.asm sis_spin`](../sub/sub.asm) and nothing else, so both tokeniser
+[`overflow/overflow.asm sis_spin`](../overflow/overflow.asm) and nothing else, so both tokeniser
 changes are **sub-ROM page-0** changes. Measured on a clean build of HEAD that
 region had **3986 B** free (⚠️ *not* the ~4008 B the project notes carry — that
 figure predates a later slice, and it was re-measured here rather than quoted);
@@ -340,7 +340,7 @@ so both main images move on purpose:
 | image | HEAD | after |
 |---|---|---|
 | `build/basic-reloc.rom` | `e045379a…` | `cdefd69f…` |
-| `build/sub.rom` | — | `e55db76d…` |
+| `build/overflow.rom` | — | `e55db76d…` |
 | `build/zerobas-main-eu.rom` | — | `2a752347…` |
 
 **Walls: low region 9 B free → 9 B (untouched); main page 1 5 B → 6 B (NET −1 B,

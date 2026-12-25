@@ -102,7 +102,7 @@ independent, deterministic, and VG-8020-byte-faithful.
 
 Add `ex_beep` as a sibling of `ex_sound` in [`basic/sound.asm`](../basic/sound.asm)
 (shares the `PSG_ADDR`/`PSG_DATW`/`PSG_DATR` equates; no new file, no Makefile
-`SUB_PARTS`/include churn). Wire the dispatch in
+`OVF_PARTS`/include churn). Wire the dispatch in
 [`interp.asm`](../basic/interp.asm) next to `SOUND_TOKEN`/`PLAY_TOKEN`
 (`cp BEEP_TOKEN : jp z,ex_beep`, inside the existing `IF ROM_BASE < $4000`).
 Define `BEEP_TOKEN equ $C0` in [`sysvars.inc`](../basic/sysvars.inc). Add

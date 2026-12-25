@@ -11,7 +11,7 @@ import os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
 import omsx_repl
-ZB = os.environ.get("ZEROBAS_SUBROM_INTTEST_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK")
+ZB = os.environ.get("ZEROBAS_OVF_INTTEST_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK")
 
 def rd(tag):
     return (f'PRINT"Q{tag}Q";PEEK(&HFCB7)+256*PEEK(&HFCB8);PEEK(&HFCB9)+256*PEEK(&HFCBA)')

@@ -157,7 +157,7 @@ rebuild** — identical before and after:
 | image | md5 |
 |---|---|
 | `build/basic-reloc.rom` | `5d208678fae73fc3a85af5eccffbe8e7` |
-| `build/sub.rom` | `129aced38fb33cec8feb8d03ad8d007f` |
+| `build/overflow.rom` | `129aced38fb33cec8feb8d03ad8d007f` |
 | `build/zerobas-main-eu.rom` | `f6349c204f00ffaf2c3c9900d43c0b5c` |
 
 ## 4. Exemptions are mechanical, not a convenience list
@@ -166,7 +166,7 @@ Rule A's five remaining disagreements are all shapes where **both values are
 correct**. Three are decided by the tool with no list at all:
 
 * **PER-BUILD** — the two sym tables disagree, so there is no single value to
-  check (`SUB_BUILD` is 1 in `sub`, 0 in `basic`).
+  check (`OVF_BUILD` is 1 in `sub`, 0 in `basic`).
 * **CONDITIONAL** — the asm source defines the name more than once under an
   assembler `IF`; the text carries both arms and one is live (`FPERR_STROOM`,
   `FPERR_MISSOP` under `IF CLEARPOOL`). 32 names qualify.

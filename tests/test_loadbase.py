@@ -16,13 +16,13 @@ only where the saved links point, and the bytes must arrive unchanged.
 
 Rows, each on images SAVEd from $8001 and from $C001:
   * tok_payload against the format table, all 256 byte values (the tape
-    reader's copy: zerobas-sub's page 1, shared with the tape file skip);
-  * CLOAD / LOAD's tape loop (sub/tapeprog.asm ctp_line, assembled into the sub
+    reader's copy: zerobas-overflow's page 1, shared with the tape file skip);
+  * CLOAD / LOAD's tape loop (overflow/tapeprog.asm ctp_line, assembled into the sub
     ROM's page 1), TAPIN served by the test;
   * the disk LOAD (disk/kernel-hooks.asm ms_binl after msn_open), on test_hk_dpbload's FAT12
     model: the image lands byte for byte at TXTTAB, whatever base it was SAVEd from, with
     VARTAB at its end;
-  * the tape file skip (basic/casmatch-body.inc csd_tok, zerobas-sub): it must
+  * the tape file skip (basic/casmatch-body.inc csd_tok, zerobas-overflow): it must
     consume exactly the image, or the search loses its place on the tape.
 """
 
@@ -36,11 +36,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
-from msxtest import MAIN_BASE, Machine, _build_subrom, assemble_main  # noqa: E402
+from msxtest import MAIN_BASE, Machine, _build_ovf, assemble_main  # noqa: E402
 import test_hk_dpbload as D  # noqa: E402  (the FAT12 model and the disk build)
 
 MAIN_ROM, MAIN_SYM = tp("zb_loadbase_main.rom"), tp("zb_loadbase_main.sym")
-SUB_ROM, SUB_SYM = tp("zb_loadbase_sub.rom"), tp("zb_loadbase_sub.sym")
+OVF_ROM, OVF_SYM = tp("zb_loadbase_sub.rom"), tp("zb_loadbase_sub.sym")
 TXTBASE = 0x8001
 TAPIN, TAPION, TAPIOF = 0x00E4, 0x00E1, 0x00E7
 
@@ -75,7 +75,7 @@ def stored(base):
 
 def build():
     assemble_main(MAIN_ROM, MAIN_SYM)
-    subprocess.run(["pasmo", "-I", "sub", "--bin", "sub/sub.asm", SUB_ROM, SUB_SYM],
+    subprocess.run(["pasmo", "-I", "overflow", "--bin", "overflow/overflow.asm", OVF_ROM, OVF_SYM],
                    check=True, capture_output=True, cwd=ROOT)
     D.build()
 
@@ -98,17 +98,17 @@ def feeder(m, data):
 
 
 def sub_call(m, label, **regs):
-    """Run a zerobas-sub PAGE-1 routine from main machine `m`, as main reaches it:
-    through subrom_call, which msxtest bridges into the sub ROM's page 1 over main's
+    """Run a zerobas-overflow PAGE-1 routine from main machine `m`, as main reaches it:
+    through ovf_call, which msxtest bridges into the overflow ROM's page 1 over main's
     own low region -- so main's TAPIN / TAPIOF traps serve the tape the reader
     `call`s directly -- with p1cb back into main."""
-    return m.call("subrom_call", ix=SUB_SYMS[label], **regs)
+    return m.call("ovf_call", ix=OVF_SYMS[label], **regs)
 
 
 def run():
     build()
-    global SUB_SYMS
-    SUB_SYMS = _build_subrom()[1]
+    global OVF_SYMS
+    OVF_SYMS = _build_ovf()[1]
     fails = 0
 
     def check(ok, msg):
@@ -127,7 +127,7 @@ def run():
             return False
 
     # --- tok_payload, all 256 values (the tape reader's copy, sub page 1) ------
-    sm = Machine(SUB_ROM, SUB_SYM, rom_base=0x0000)
+    sm = Machine(OVF_ROM, OVF_SYM, rom_base=0x0000)
     bad = [b for b in range(256) if sm.call("tok_payload", a=b).a != PAYLOAD.get(b, 0)]
     check(not bad, f"tok_payload matches the format table for all 256 bytes (wrong: {bad[:8]})")
 
@@ -137,7 +137,7 @@ def run():
         want = stored(base)
         tag = f"SAVEd from ${base:04X}" + (f", TXTTAB moved to ${at:04X}" if at != TXTBASE else "")
 
-        # --- CLOAD / LOAD: ctp_line (sub/tapeprog.asm) -----------------------
+        # --- CLOAD / LOAD: ctp_line (overflow/tapeprog.asm) -----------------------
         # The read ends at ctp_done, whose tail is main's load_commit_prog
         # through p1cb: trapped there, so CLPTR is what the loop left.
         m = Machine(MAIN_ROM, MAIN_SYM, rom_base=MAIN_BASE)
@@ -167,8 +167,8 @@ def run():
             check(dm.relinked == [at],
                   f"disk LOAD {tag}: relink asked from {[hex(x) for x in dm.relinked]} (want [${at:04X}])")
 
-        # --- the tape file skip: csd_tok (zerobas-sub) ----------------------------
-        sm = Machine(SUB_ROM, SUB_SYM, rom_base=0x0000)
+        # --- the tape file skip: csd_tok (zerobas-overflow) ----------------------------
+        sm = Machine(OVF_ROM, OVF_SYM, rom_base=0x0000)
         tail = b"\x99" * 4                  # the next file's bytes: must stay unread
         used = feeder(sm, image(base) + tail)
         res = []

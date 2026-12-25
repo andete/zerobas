@@ -18,7 +18,7 @@ import hashlib, pathlib, re, subprocess, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SUB  = ROOT / "sub/graphics.asm"
-ROMS = [ROOT / "build/basic-reloc.rom", ROOT / "build/sub.rom"]
+ROMS = [ROOT / "build/basic-reloc.rom", ROOT / "build/overflow.rom"]
 ROWS = ("ctl.s2", "pset3", "s3.same", "s3.next", "s3.aliashi", "ctl.s3rd",
         "s3.rowsep", "s3.blksep", "s3.colsep")
 PROBE = ["python3", "scratchpad/s3_scout_probe.py", *ROWS]

@@ -67,7 +67,7 @@ choice from a guess into a fact. Three of them changed the design.
    value, different namespace; this is the existing `ASC_TOKEN $95` /
    `ON_TOKEN $95` situation, and it has a gate consequence (§7.5).
 4. **The crunch-table entries are free, and the lean cart need not move.** In
-   the repack build `kwtable` is **not resident** — it lives in `sub.rom`
+   the repack build `kwtable` is **not resident** — it lives in `overflow.rom`
    (subrom arc wave 3), where ~8 KB is free, so the ~39 B of new entries cost
    nothing in either tight region. The lean 16 KB cart includes `kwtable`
    inline in page 1 and is byte-full, which is why **this slice is proposed as
@@ -105,7 +105,7 @@ code:
 
 All five are **single-byte statement tokens**. Crunch-table entry cost:
 `LOCATE` 9 B, `TROFF` 8 B, `MOTOR` 8 B, `SWAP` 7 B, `TRON` 7 B = **39 B**, all
-into `sub.rom`.
+into `overflow.rom`.
 
 ### 3.2 `LOCATE [col][,[row][,cursor]]`
 
@@ -525,7 +525,7 @@ state, not the relay.
 | `MOTOR` | 25–40 B | page 1 |
 | `stmt_table` glue, 5 × 3 B | 15 B | page 1 |
 | D-MISS-1 | 10–25 B | page 1 |
-| `kwtable` entries | 39 B | **`sub.rom`** (~8 KB free) |
+| `kwtable` entries | 39 B | **`overflow.rom`** (~8 KB free) |
 | **page-1 total** | **300–420 B** | **against 420 B free** |
 
 Measured from clean (`rm -rf build && make basic-reloc`): **page-1 420 B, low

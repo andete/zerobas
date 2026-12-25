@@ -114,13 +114,13 @@ def region_of(lines, i, syms):
         if m and m.group(1) in syms:
             a = syms[m.group(1)]
             if a >= 0x8000:
-                return "sub", a
+                return "overflow", a
             return ("LOW" if a < LOW_TOP else "page1"), a
     return "?", None
 
 
 def scan_files():
-    pats = ['basic/*.asm', 'basic/*.inc', 'sub/*.asm', 'sub/*.inc',
+    pats = ['basic/*.asm', 'basic/*.inc', 'overflow/*.asm', 'overflow/*.inc',
             'disk/*.asm', 'disk/*.inc', 'tape/*.asm', 'tape/*.inc']
     out = []
     for p in pats:

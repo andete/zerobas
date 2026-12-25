@@ -181,12 +181,12 @@ been able to rate `ERROR`'s test programs.
   error` for every code from 60 to 71; with one, all twelve print
   ([readings](../../evidence/AE_errtexts_vg.out)) -- so the texts are the
   disk interface's, not BASIC's. zerobas's disk ROM printed only 66 and 68
-  to 70, its sub-ROM held 60 to 65, and 67 / 71 printed `Unprintable error`.
+  to 70, its overflow ROM held 60 to 65, and 67 / 71 printed `Unprintable error`.
   All twelve are the disk ROM's now, so they also print under a foreign BASIC
   ([readings](../../evidence/AE_errtexts_zb.out)).
 - **The diskless build printed disk texts** (fixed 2026-11-04, D-NODISKERRTXT).
   `ERROR 60` to `65` printed `Bad FAT` .. `File already exists` on the diskless
-  build, because the sub-ROM keeps those six texts for both builds. The VG-8020
+  build, because the overflow ROM keeps those six texts for both builds. The VG-8020
   prints `Unprintable error` for every code from 60 up. zerobas now uses those
   texts only when a disk ROM is present (it has claimed the error-print hook);
   66 and up already came from the disk ROM itself. The disk build is unchanged:
@@ -238,7 +238,7 @@ been able to rate `ERROR`'s test programs.
 hands the code to `raise_error` in the same file, which records `ERR`/`ERL`
 and either jumps to the handler or stops the program. The common messages are
 `err_msgtab` in [basic/missing.asm](../../basic/missing.asm); the rarer ones
-live in the sub-ROM, [sub/errmsg.asm](../../sub/errmsg.asm).
+live in the overflow ROM, [overflow/errmsg.asm](../../overflow/errmsg.asm).
 
 ## Related concepts
 

@@ -285,7 +285,7 @@ funding and must still be settled before any of S-FCH-2 lands:
 
 * **Q4 — does the encoding belong in the sub-ROM instead?** No. The decoder runs
   on the abort path, which must work when the sub-ROM is absent
-  (`subrom_absent_error` prints `err_subrom_absent`, itself an alias of
+  (`ovf_absent_error` prints `err_subrom_absent`, itself an alias of
   `err_illegal_fn`). A sub-ROM phrase table would make the "sub-ROM is missing"
   message depend on the missing sub-ROM. **Resolved: main ROM.**
 

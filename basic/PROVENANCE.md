@@ -310,7 +310,7 @@ ARY tenant (sub/arrays.asm) — no new op-code, no new param block — with the
 stride substituted through the existing `elsize_from_type` map (already used by
 `ary_stride`/`ary_alloc`) so a type=1 entry strides 6 (3 header + the 3-byte
 heap descriptor) instead of the raw `type+3`. `sg_walk_scalars`
-(sub/strheap.asm) replaces `sg_walk_strtab` as the GC root-enumeration pass
+(overflow/strheap.asm) replaces `sg_walk_strtab` as the GC root-enumeration pass
 over the chain, visiting a type=1 entry's descriptor at `entry+3` (one byte
 past the `STRTAB`-slot convention, since a chain entry carries an explicit type
 byte a dedicated pool omitted).
@@ -844,10 +844,10 @@ verbs print the identical rows** on both references. Had any one been silent,
 this siting would have closed one divergence by opening two.
 
 🔴 **`print_msg` is unreachable from the emit and that is structural.** The
-match/skip loop is a sub-ROM **page-1 tenant** (`SUBROM_IDX_CASMATCH`);
+match/skip loop is a sub-ROM **page-1 tenant** (`OVF_IDX_CASMATCH`);
 `print_msg` is at `$7687`, main page 1, which `check_tenant_closure.py --page1`
 forbids a page-1 tenant to call. `CHPUT` (`$00A2`, page-0 BIOS) is legal for one
-— the same reason `sub/title.asm` is a page-1 tenant — so the two prefixes are
+— the same reason `overflow/title.asm` is a page-1 tenant — so the two prefixes are
 the tenant's own bytes and the sink is BIOS.
 
 ✅ **A SECOND divergence was found by these rows and is now CLOSED by D-CASOPEN,
@@ -2132,7 +2132,7 @@ for `FILES`, so the message lives in the shared walk.
 `tnt_files` in the sub-ROM page-1 `dirverb_tenant` (`sub/dirverb.asm`,
 `DISKOP_SEL_FILES`/`DISKOP_SEL_LFILES`), the eviction Phase 2 listed and dropped.
 What stays in `basic/files.asm` is the head the head/body split forces: the
-`DISKSLOT_OK` test, the eval-side `parse_disk_fcb`, one `subrom_call`, and the
+`DISKSLOT_OK` test, the eval-side `parse_disk_fcb`, one `ovf_call`, and the
 statement tail. The move is behaviour-preserving for `FILES` because `print_crlf`
 is `pchar(13)+pchar(10)` and `pchar` with `PRDEST=0` — which `exec_stmt` guarantees
 at the top of every statement — *is* `call CHPUT`.
@@ -2444,7 +2444,7 @@ it via `jr c,nm_fail` — so re-pointing it would have moved a disk-offline `NAM
 to a trappable ERR 53 on no reading at all, the same conflation D-DSKMSG found in
 `do_kill`. The miss got its own exit (`nm_notfound`), the mount kept
 `load_error`. **+4 B of main page 1, 0 B of sub-ROM** — `NAME`'s tenant is the
-stamp only, so `sub.rom` is byte-identical across the change.
+stamp only, so `overflow.rom` is byte-identical across the change.
 
 ⚠️ **And the conflation went one level deeper than the residual said.**
 `fat_find`'s own contract is `Cy = 1 not found / error` — it does `ret c` on a
@@ -2461,7 +2461,7 @@ K-NAME2 is the written-down predicted miss that proves it). Only the
 🔴 **THIS PARAGRAPH USED TO OPEN WITH TWO MORE DIVERGENCES, BOTH NOW CLOSED
 (2026-09-28).** D-NAMEEXIST: `hk_name` looks the new name up with `fat_find`
 before stamping (saving and restoring the `FWR_DIRSEC`/`FWR_DIROFF` cells that
-lookup overwrites) and raises 65 `File already exists`, which `sub/errmsg.asm`
+lookup overwrites) and raises 65 `File already exists`, which `overflow/errmsg.asm`
 now prints. D-DRVNAME: `pdfcb` refuses a drive letter past `B:` with 62 `Bad
 drive name`, as the CF-3300 does for every letter from `C:` on. Both were
 measured, not asserted: `evidence/nameexist_probe.py` and
@@ -2641,7 +2641,7 @@ both are gone. `docs/spec-basic-filechan-alloc.md`:
 * **§3.2** made the table **dynamic**: it is carved out of the pool at
   `MAXFILES` time, immediately below the string-pool floor, at
   `min(HIMEM,TXTMAX) − POOLSIZE − MAXF×FCH_CTXSZ` — derived, never stored
-  (`strheap_varceil`, `sub/strheap.asm`; `fch_ctx_addr` asks for a block through
+  (`strheap_varceil`, `overflow/strheap.asm`; `fch_ctx_addr` asks for a block through
   op 18). So `MAXFILES=n` costs **50 B per channel out of `FRE(0)`** and nothing
   is charged for channels a program never asks for, which is the mechanism the
   **reference** uses (measured: it charges 267 B/channel out of its own `FRE(0)`
@@ -2729,7 +2729,7 @@ check rather than a wrong code. ERR **55**/**58**/**61** are new to zerobas and 
 served by `rerr_sparse2` (basic/missing.asm tail), a second sparse arm sited in
 page 1 so the page-0 low region paid **zero** bytes for them.
 ⚠️ **`rerr_sparse2` NO LONGER EXISTS** — D-MSGMIGRATE (2026-08-02) moved all three
-messages into the sub-ROM tenant (`sub/errmsg.asm`, keyed on ERRFLG), at which
+messages into the sub-ROM tenant (`overflow/errmsg.asm`, keyed on ERRFLG), at which
 point every arm of that routine read `ld hl,err_subhosted / jp raise_error_hl`,
 which is what `rerr_unprintable` already was, and both sparse arms were deleted.
 **The measurements in this table are unchanged and still binding** — they are what
@@ -3727,7 +3727,7 @@ byte-identical (pinned sha256 unchanged).
 | Classification ([numbers.md](../docs/concepts/numbers.md)): `%`→int (consumed; >32767 = crunch error); `#`/`D`-exp→double; `!`→single; else D≤5 & ≤32767→int, D≤6→single, D≥7→double (D counts typed chars incl. trailing zeros) | — | oracle-locked black-box (`basic_probe_floatlit.py`, 60+ literal matrix incl. boundary/tie cases) | sourced |
 | Rounding half-up at both precisions; carry-out-of-all-digits does NOT renormalise the exponent on the single path (`9999995!` → `1D 47 10 00 00` = 1000000) but DOES on the double path (16 nines → `1F 51 10 …` = 1E16) | — | oracle-locked (tie-breaker + carry captures, §9.2 rule 5) | sourced |
 | Exponent walls: dec_exp ≤ 63 else crunch-time rejection; dec_exp < −63 → lead byte 0, mantissa retained (value 0) | — | oracle-locked (`1e62`/`1e63`/`1e-64`/`1e-65` captures; BLOAD-leads proves the rejection precedes execution) | sourced |
-| Suffix-after-exponent is left unconsumed (`1e10#` leaves a raw `#`) | — | oracle-locked (extra S2 capture; `sub/tkfloat.asm` `tkf_try_exponent` header — the routine moved there in the sub-ROM wave-1 eviction, and D-EXPBAD measured that a DIGITLESS marker skips the suffix scan the same way) | sourced |
+| Suffix-after-exponent is left unconsumed (`1e10#` leaves a raw `#`) | — | oracle-locked (extra S2 capture; `overflow/tkfloat.asm` `tkf_try_exponent` header — the routine moved there in the sub-ROM wave-1 eviction, and D-EXPBAD measured that a DIGITLESS marker skips the suffix scan the same way) | sourced |
 | All algorithms: digit scan, big-decimal round, BCD pack/unpack, `flt_out` layout | — | own-design (spec §9 distils the observed contract; no disassembly anywhere) | sourced |
 
 ### PRINT formatter (`flt_out`)
@@ -3895,7 +3895,7 @@ Post-F2 space: page-0 content to `$3FFD` (2 B slack), page-1 tail 29 B —
 the window is essentially FULL; see the spec's D-G addendum for the F3
 space levers.
 
-## FAT12 primitive/sector-layer eviction, Phase 1 (basic/fat.asm, basic/fat-prim-body.inc, basic/fat-delete-body.inc, sub/fatprim.asm, basic/sysvars.inc, sub/equates.inc, sub/sub.asm)
+## FAT12 primitive/sector-layer eviction, Phase 1 (basic/fat.asm, basic/fat-prim-body.inc, basic/fat-delete-body.inc, sub/fatprim.asm, basic/sysvars.inc, overflow/equates.inc, overflow/overflow.asm)
 
 **Gone since.** The FAT engine is the disk ROM's now, and the tenant with its selector was removed: the one
 routine left in it, OPEN's file header, is `fo_hdr_tail` in `sub/filestmt.asm`. The rest of this section is history.
@@ -3906,7 +3906,7 @@ FAT12 **primitive/sector layer** of `basic/fat.asm` (`dskio_calslt`,
 `read_sector`/`write_sector`, `fat_mount`, `fat_find`/`name_cmp`, the
 cluster-chain walk, free-cluster allocation + FAT12 write-back, directory
 create/update, and `fat_delete`) moves to a NEW sub-ROM PAGE-1 tenant
-(`sub/fatprim.asm` `fatprim_tenant`, `SUBROM_IDX_FATPRIM=12`). The
+(`sub/fatprim.asm` `fatprim_tenant`, `OVF_IDX_FATPRIM=12`). The
 byte-granular `fat_io_*` cursor (`fat_io_open`..`fat_io_close`) stays
 main-ROM-resident in BOTH builds — it is reached via the `ARL_GETBYTE`
 polymorphic RAM vector, valid only while the owning code is mapped in, so it
@@ -3915,7 +3915,7 @@ cannot move yet (spec §11's empirical rationale, measured 2026-07-19).
 **Shape.** One selector-dispatched tenant entry (not 15 separate indices):
 `fatprim_tenant` reads a `DISKOP_OP` byte (RAM) and jumps to the requested
 primitive via a table indexed by `BC*3` (not `HL`/`DE` — those carry the
-primitive's real inputs, passed through `subrom_call`/`CALSLT` untouched).
+primitive's real inputs, passed through `ovf_call`/`CALSLT` untouched).
 The shared bodies are `basic/fat-prim-body.inc` (`dskio_calslt`..
 `fat_dir_update`) and `basic/fat-delete-body.inc` (`fat_delete` — kept in a
 SEPARATE file only because it sits AFTER the resident `fat_io_*` cursor in
@@ -3929,7 +3929,7 @@ every existing call site across the codebase (`field.asm`/`files.asm`/
 `cload.asm`/`expr.asm`, plus the resident `fat_io_*` cursor's OWN calls into
 the primitive layer) is unchanged.
 
-**Marshalling.** Cy cannot ride back through `subrom_call`/`CALSLT` (its own
+**Marshalling.** Cy cannot ride back through `ovf_call`/`CALSLT` (its own
 `or a` always clears it — the `sub/format.asm` rule). Every primitive's exit
 funnels through a uniform tenant-side stash of `{HL, A, a 0/nonzero STATUS
 byte}` into a small `DISKOP` result block (`basic/sysvars.inc`); every
@@ -3952,7 +3952,7 @@ primitive call clobber the caller's own live loop variables mid-walk.
 
 **A same-assembly naming collision, found and fixed.** `sub/format.asm`
 already defines its own private `write_sector` (FORMAT's sub-local CALSLT
-write path, with its own `FMT_RESULT` stash) in the same `sub.rom` image —
+write path, with its own `FMT_RESULT` stash) in the same `overflow.rom` image —
 pasmo has one flat global namespace, so `fat-prim-body.inc`'s copy could not
 also be named `write_sector` once both tenants shared one assembly. Fixed by
 naming the shared body's copy `fatprim_write_sector` and adding a zero-byte
@@ -3965,7 +3965,7 @@ path, no collision).
 **Gates (2026-07-19).** `make unit-test` 46/46 files. `make basic-reloc`:
 lean `basic.rom` byte-identical (SHA256 matches `LEAN_SHA256` unchanged);
 `check_kwtable_identity` OK; `check_resident_abi` OK; `check_tenant_closure`
-(`--page1`, seeded from `sub_p1_table` incl. `fatprim_tenant`) OK — 168
+(`--page1`, seeded from `ovf_p1_table` incl. `fatprim_tenant`) OK — 168
 routines closed, no main-page-1 escape (a pure RAM+BIOS(CALSLT) leaf, same
 shape as `format_tenant`/`scan_stmt_end`, no resident-ABI import needed).
 Page-1 free: **6 B before → 1185 B after** (`__MEAS_PAGE1_END`), i.e. **+1179
@@ -3982,17 +3982,17 @@ bodies are copied verbatim from our own `basic/fat.asm` (see that file's
 header, and `§disk DSKIO host engine` above, for the full FAT12/DSKIO
 provenance / oracle citations). No reference-ROM disassembly.
 
-## Directory-verb I/O eviction, Phase 2 — KILL + NAME (basic/files.asm, sub/dirverb.asm, basic/sysvars.inc, sub/equates.inc, sub/sub.asm)
+## Directory-verb I/O eviction, Phase 2 — KILL + NAME (basic/files.asm, sub/dirverb.asm, basic/sysvars.inc, overflow/equates.inc, overflow/overflow.asm)
 
 **What changed and why.** `docs/spec-evict-diskfile-cluster.md` §12. Phase 2
 of the disk/file command cluster eviction: the disk **I/O bodies** of the two
 directory-write verbs `KILL` and `NAME` move to a NEW sub-ROM PAGE-1 tenant
-(`sub/dirverb.asm` `dirverb_tenant`, `SUBROM_IDX_DIRVERB=13`). Their `eval`/
+(`sub/dirverb.asm` `dirverb_tenant`, `OVF_IDX_DIRVERB=13`). Their `eval`/
 parse HEADS stay main-resident (a page-1 tenant cannot reach `eval`/the
 parser): `parse_disk_fcb`, the verbatim-ASCII `"AS"` scan, and the
 `DISKSLOT_OK` check run resident and marshal their result into page-3 RAM
 (`DISK_FCB_NAME`, plus `FWR_DIRSEC`/`FWR_DIROFF` set by the resident
-`fat_mount`+`fat_find` shims for NAME) before a single `subrom_call` hands the
+`fat_mount`+`fat_find` shims for NAME) before a single `ovf_call` hands the
 CALSLT-side sector work to the tenant.
 
 **Why Phase 2 is small (measured).** Phase 1 already relocated the heavy
@@ -4011,12 +4011,12 @@ main-resident `print_crlf`, a head/body fork not worth Phase 2's risk.
 `tnt_kill` (the `fat_delete` loop), `DISKOP_SEL_NAME_STAMP=1` →
 `tnt_name_stamp` (read dir sector, overwrite the 11-byte 8.3 name in place,
 write it back). These two values are a SEPARATE namespace on the same
-`DISKOP_OP` cell as fatprim's `SEL_*` (only one `subrom_call` reaches one
+`DISKOP_OP` cell as fatprim's `SEL_*` (only one `ovf_call` reaches one
 tenant at a time, so 0/1 here do not alias fatprim's `READ_SECTOR`/
 `WRITE_SECTOR`). Lean 16 KB cart (`ROM_BASE >= $4000`): the verb bodies stay
 inline in `basic/files.asm`, BYTE-IDENTICAL to the pre-eviction build. Repack
 (`ROM_BASE < $4000`): the `ELSE` branches of `do_kill`/`do_name` emit the
-`subrom_call` head instead.
+`ovf_call` head instead.
 
 **NAME is a "stamp-only" split (no new RAM).** The resident head keeps
 `fat_mount`+`fat_find` as the existing shims (OLD name in `DISK_FCB_NAME`),
@@ -4031,7 +4031,7 @@ the find, but since `parse_disk_fcb` errors and old-not-found BOTH route to
 identical — recorded here as the reason the stamp-only choice costs no
 behaviour.
 
-**Marshalling.** Cy cannot ride back through `subrom_call`/`CALSLT`, so each
+**Marshalling.** Cy cannot ride back through `ovf_call`/`CALSLT`, so each
 body returns disposition in `DISKOP_STATUS`. The two bodies use DIFFERENT
 polarity, each read only by its OWN head: NAME_STAMP → 0 ok / 1 error
 (standard); KILL → the deleted-any flag (0 = nothing matched → the head
@@ -4042,7 +4042,7 @@ success is reported iff ≥1 entry was freed before the error.
 
 **Gates (2026-07-20).** Lean `basic.rom` byte-identical; `check_tenant_
 closure --page1` OK (14 page-1 tenants incl. `dirverb_tenant`, no main-page-1
-escape); `check_resident_abi`/`subrom-abi-check` OK (sub.rom not stale);
+escape); `check_resident_abi`/`ovf-abi-check` OK (overflow.rom not stale);
 `make unit-test` 46/46. `make diskbasic-acceptance` (lean **34/34**) +
 `diskbasic-acceptance` (**34/34**) — boot-per-probe differential vs the
 real National CF-3300, incl. `disk_probe_kill.py` (real file delete → disk
@@ -4058,7 +4058,7 @@ sector work reuses our own `basic/fat.asm` primitives sub-locally; KILL/NAME
 *semantics* trace to `§KILL`/`§NAME` above (public MSX-BASIC language reference
 + black-box CF-3300). No reference-ROM disassembly.
 
-## Phase 3: graphics G6 — `DRAW` (basic/graphics.asm, basic/usr.asm, basic/interp.asm, basic/kwtable.inc, basic/sysvars.inc, sub/graphics.asm, sub/deftype.asm, sub/sub.asm)
+## Phase 3: graphics G6 — `DRAW` (basic/graphics.asm, basic/usr.asm, basic/interp.asm, basic/kwtable.inc, basic/sysvars.inc, sub/graphics.asm, overflow/deftype.asm, overflow/overflow.asm)
 
 `DRAW <string>` — the MML-style macro language: `U D L R E F G H`, absolute and
 relative `M`, the `B` (blank) and `N` (no-update) prefixes, `C` colour, `S`
@@ -4103,7 +4103,7 @@ reference machine profile reading pattern **and** colour through `POINT`, the
 test can see. Plus `make unit-test` (`gdrw_scale`/`gdrw_rotate`, whose fixtures
 are the measurements themselves).
 
-## Space: `DEFtype` → page-0 sub tenant (basic/usr.asm, sub/deftype.asm, sub/sub.asm, basic/sysvars.inc)
+## Space: `DEFtype` → page-0 sub tenant (basic/usr.asm, overflow/deftype.asm, overflow/overflow.asm, basic/sysvars.inc)
 
 `DEFINT`/`DEFSNG`/`DEFDBL`/`DEFSTR`'s body moved to the sub-ROM to fund G6's
 resident half — see [docs/spec-eviction-g6-space.md](../docs/spec-eviction-g6-space.md).
@@ -4233,7 +4233,7 @@ RUN — the only phase that can distinguish a real read from a constant 0, since
 with nothing plugged the idle value *is* 0. Plus the crunch corpus (new
 `STICK`/`STRIG` rows and `STEP`/`STOP`/`STR$` anti-collision rows).
 
-## Space: `BEEP` → page-0 sub tenant (basic/sound.asm, sub/beep.asm, sub/sub.asm, sub/equates.inc, basic/sysvars.inc)
+## Space: `BEEP` → page-0 sub tenant (basic/sound.asm, sub/beep.asm, overflow/overflow.asm, overflow/equates.inc, basic/sysvars.inc)
 
 `BEEP`'s body moved to the sub-ROM to fund input-devices slice I1 — see
 [docs/spec-basic-input-devices.md](../docs/spec-basic-input-devices.md) §7. Our
@@ -4250,7 +4250,7 @@ Clean-room status: **unchanged, and nothing here is restated by this entry.**
 Until this date the interpreter assembled two ways, selected by a `ROM_BASE`
 symbol: `$2812` for the relocated slot-0 image that ships, and `$4000` for a
 16 KB page-1-only "lean" cartridge that excluded seven source files. 284
-`IF ROM_BASE` directives across `basic/` and `sub/` chose between them.
+`IF ROM_BASE` directives across `basic/` and `overflow/` chose between them.
 
 Step 3 of RETIRE THE LEAN 16 KB CART
 ([`docs/archive/spec-lean-retire-s3-gates.md`](../docs/archive/spec-lean-retire-s3-gates.md))
@@ -4258,7 +4258,7 @@ constant-folded every one of those gates at `ROM_BASE = $2812`, deleted the
 symbol and the `basic/main-reloc.asm` wrapper, and renamed the surviving org
 constant to `BASIC_ORG`. `basic/main.asm` is now the sole entry point.
 
-**No byte moved.** `build/basic-reloc.rom`, `build/sub.rom`, `build/disk.rom` and
+**No byte moved.** `build/basic-reloc.rom`, `build/overflow.rom`, `build/disk.rom` and
 `build/zerobas-main-eu.rom` are byte-identical across the change; that identity
 was the gate the edit was made under.
 
@@ -4364,7 +4364,7 @@ spec [`docs/spec-basic-decblank.md`](../docs/spec-basic-decblank.md) §2):
 
 Implemented as one blank-skipping fetch (`tkf_fetch`) used at five sites: the
 mantissa digit runs, the decimal point, the exponent (marker/sign/digits) and the
-type suffix in [`sub/tkfloat.asm`](../sub/tkfloat.asm), plus the `'.'`-led entry
+type suffix in [`overflow/tkfloat.asm`](../overflow/tkfloat.asm), plus the `'.'`-led entry
 in [`basic/tokenise.inc`](tokenise.inc). Each caller pushes the cursor first and
 either discards it (accept) or restores it (reject) — the accept/reject split
 *is* the contract above. **39 B, all sub-ROM page 0**; the main ROM came out
@@ -4430,7 +4430,7 @@ spec [`docs/spec-basic-expbad.md`](../docs/spec-basic-expbad.md) §2):
   `EX` on both references) or a `DATA` body.
 
 Implemented by **deleting** the rollback in `tkf_try_exponent`
-([`sub/tkfloat.asm`](../sub/tkfloat.asm)): `tke_fail` and the two digit-range
+([`overflow/tkfloat.asm`](../overflow/tkfloat.asm)): `tke_fail` and the two digit-range
 tests are gone and the commit is unconditional. The sign lookahead gained the
 same push/accept/reject shape D-DECBLANK gave every other fetch, and the
 exponent's digit fetch is left to `tke_dloop`, which already push/pops
@@ -4561,7 +4561,7 @@ read, so **both classes are denominators, not samples**. The three rows that
 filed this defect each agree with two different wrong rules.
 
 🔴 **THE FIX DELETES A SUB-ROM ROUTINE, AND THE DEAD-CODE GATE FORCED IT.**
-[`vars.asm`](vars.asm) is **not** included by `sub/sub.asm`, so `tcn_name`'s
+[`vars.asm`](vars.asm) is **not** included by `overflow/overflow.asm`, so `tcn_name`'s
 `call is_ident_cont` was the only caller of the sub-local clone anywhere
 sub-side. Replacing it with the range test orphaned 16 bytes and
 `make basic-reloc`'s hard dead-code gate failed the build rather than shipping
@@ -5217,7 +5217,7 @@ better guess.
 ## D-EXPBAND (2026-09-05) — the reference's EXP underflow deviation is a BAND, and two of its three witness rows agreed
 
 Behaviour UNCHANGED; this row is a characterization correction plus five gate
-rows. `sub/fp_exp.asm`'s `fexp_underflow` note and
+rows. `overflow/fp_exp.asm`'s `fexp_underflow` note and
 [`docs/archive/spec-basic-mathpack-slice2.md`](../docs/archive/spec-basic-mathpack-slice2.md)
 §12.9 both said *"both references throw `Overflow` instead"* of underflowing to
 0. Swept on the VG-8020 and the CF-3300, all edges bracketed to <0.02 in `x`:
@@ -5351,7 +5351,7 @@ space, and at which size it is refused, are the rows of
 VG-8020; the cells are the published `FRETOP`, `STKTOP` and `TEMPPT`. No reference ROM byte
 was read, hashed or disassembled.
 
-**Code: own design.** The operations the string tenant (sub/strheap.asm) did, rewritten to
+**Code: own design.** The operations the string tenant (overflow/strheap.asm) did, rewritten to
 raise their errors at once; the tenant keeps the collector, the searches and the parses.
 
 ## `FOR` and `NEXT` rewritten (2026-12-23) — basic/fat.asm, basic/program.asm

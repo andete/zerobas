@@ -1228,7 +1228,7 @@ point into it are checked by `make todo-citation-check`.
       by D-DSKMSG** — see the `- [x]` entry below and
       [`docs/spec-basic-dskmsg.md`](spec-basic-dskmsg.md).
 - [x] ✅ **THE SUB-ROM WALLS HAVE NO GATED READOUT — CLOSED 2026-08-07 by
-      D-SUBWALL**, [`docs/spec-subwall-readout.md`](spec-subwall-readout.md).
+      D-SUBWALL**, [`docs/spec-ovfwall-readout.md`](spec-ovfwall-readout.md).
       `sub/sub.asm` carries `__MEAS_SUB_P0_END`/`__MEAS_SUB_P1_END` and
       `tools/check_sub_walls.py` runs from `make basic-reloc` beside
       `check_reloc.py`, so **all four walls print on every build**. The labels emit
@@ -4738,7 +4738,7 @@ stub this supports: `CLEAR …,&Hxxxx : SCREEN n : BLOAD"…",R` or
       array`/`Out of memory`). Dynamic-allocator model (real MSX `ARYTAB`→ceiling
       bounded by HIMEM); the array engine is a **sub-ROM page-0 tenant** (the first
       non-leaf feature to be split glue-in-main + pure-RAM-leaf-tenant — see
-      [`docs/subrom-tenant-playbook.md`](subrom-tenant-playbook.md)). Gate `make
+      [`docs/overflow-tenant-playbook.md`](overflow-tenant-playbook.md)). Gate `make
       array-acceptance` (23 cases + adversarial regression); spec
       [`docs/archive/spec-basic-arrays.md`](archive/spec-basic-arrays.md). `OPTION BASE` dropped
       (unsupported on MSX1). **Slice 2 = `ERASE` DONE 2026-07-15** (`ERASE
@@ -5025,7 +5025,7 @@ stub this supports: `CLEAR …,&Hxxxx : SCREEN n : BLOAD"…",R` or
       **Funding:** the BLOAD carve (page 1 9 B → 271 B) paid the page-1 half; the
       low-region half was paid by **promotion** — 74 B of boot-time-only sub-ROM
       plumbing moved up into the freed page 1
-      ([`basic/subrom-boot.asm`](../basic/subrom-boot.asm)), gated by the new
+      ([`basic/subrom-boot.asm`](../basic/ovfboot.asm)), gated by the new
       [`tools/promote_scout.py`](../tools/promote_scout.py). Walls now: low region 14 B
       free, page 1 62 B free.
       **The gate found a real, older, SHARED bug:** the ON…GOTO/GOSUB crunch in
@@ -5943,7 +5943,7 @@ stub this supports: `CLEAR …,&Hxxxx : SCREEN n : BLOAD"…",R` or
       | sub-ROM page 0 `$0000-$3FFF` | **4054 B** |
       | sub-ROM page 1 `$4000-$7FFF` | **3357 B** |
       (⚠️ the sub-ROM pads with **`$FF`**, not `$00` — `ds $4000-$,$FF` /
-      `ds $8000-$,$FF` in [`sub/sub.asm`](../sub/sub.asm); a trailing-**zero** scan
+      `ds $8000-$,$FF` in [`sub/sub.asm`](../overflow/overflow.asm); a trailing-**zero** scan
       reports 0 B free and is WRONG.) **The structure is not full, it is
       UNBALANCED** — 22.6% of the sub image is unused while every main-ROM slice
       is costed against a 0 B wall.
@@ -10233,7 +10233,7 @@ headings they were written beneath, byte-identical as before.
       **operand 1 ONLY** — operand 2 is passed straight through as `SH_SRC`.
       Acting on the filed cause would have edited the wrong verb.
       🎯 **THE REAL MECHANISM IS IN THE SUB-ROM, AND IT PREDICTS THE THRESHOLD.**
-      `sh_append` ([`sub/strheap.asm:1309`](../sub/strheap.asm:1309)) never appends
+      `sh_append` ([`sub/strheap.asm:1309`](../overflow/strheap.asm:1309)) never appends
       in place: it `heap_alloc`s a body of the COMBINED length, copies BOTH
       operands into it, repoints R and lets R's old body become garbage. So for
       `LEFT$(X$+X$,0)` with X$ of length L and A$ holding 4 B:
@@ -19573,7 +19573,7 @@ the section headings they were written beneath.
       [`:1653`](../basic/program.asm:1653)), `NEXT`
       ([`:1949`](../basic/program.asm:1949), [`:2034`](../basic/program.asm:2034)), the
       `DEF FN` frame (`sub/deffn.asm:512`, `:551`, `:574`) and
-      the string-heap frame ([`sub/strheap.asm:1844`](../sub/strheap.asm:1844)). Every
+      the string-heap frame ([`sub/strheap.asm:1844`](../overflow/strheap.asm:1844)). Every
       alloc/free CYCLE drains the frame's size out of the machine stack for good,
       and the 256 B reserve cannot see it because the reserve is measured at the
       frontier, which returns to the same address every time.

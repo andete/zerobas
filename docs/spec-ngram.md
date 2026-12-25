@@ -31,7 +31,7 @@ so a mis-estimate cannot manufacture a candidate.
 ## 2. 🔴 Two instrument faults, both caught before a number was quoted
 
 * **The raw table was all `sub/`.** Hundreds of bytes of repeated mathpack calls
-  in `sub/fp_atan.asm` and friends — and sub p0/p1 had 2444 + 1622 B free. Those
+  in `overflow/fp_atan.asm` and friends — and sub p0/p1 had 2444 + 1622 B free. Those
   bytes buy nothing. `--main` rescores each candidate on its **main-region sites
   only**, which is what surfaced the real ones. Third time in one day that region
   turned a nominal price into a real one ([[grep-the-idiom-beats-the-clone-ranking]]).
@@ -84,7 +84,7 @@ itself** — docs are a co-equal deliverable here
 | B | shape | sites |
 |---|---|---|
 | 41 | `call skip_spaces / or a / jp z,loc_missing / cp COLON / jp z,loc_missing` | 6 |
-| 40 | the `subrom_call` + `LE_STATUS` sequence | 5 |
+| 40 | the `ovf_call` + `LE_STATUS` sequence | 5 |
 | 31 | `inc hl` + the `req_letter` shape | 6 — **overlaps §3, re-measure** |
 
 The first two are genuine and unclaimed. The third overlapped what shipped and

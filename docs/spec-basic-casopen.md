@@ -139,7 +139,7 @@ directions, one slice apart, from the same habit).
 | main low / sub p0 / sub p1 free | 3 / 3843 / 1483 B | **unchanged** — `basic/files.asm` is a main-ROM source |
 | `basic-reloc.rom` hash | `86ccd666…` | **`8b352603…`** — the exact hash the scout build produced, since the final code differs from it only in comments |
 | `zerobas-main-eu.rom` hash | `7dfedd72…` | **CHANGES** — it embeds `basic-reloc.rom` |
-| `sub.rom` / `disk.rom` hashes | `b3761022…` / `2c630d3d…` | 🔴 **BOTH UNCHANGED** — the opposite pattern from D-CASSEARCH, and stated as a claim |
+| `overflow.rom` / `disk.rom` hashes | `b3761022…` / `2c630d3d…` | 🔴 **BOTH UNCHANGED** — the opposite pattern from D-CASSEARCH, and stated as a claim |
 | `deadcode` main spans / seeds | 1566 / 287 | **1566 / 287** — this slice defines and deletes **no label**; `tape_parse_name` keeps its three `save.asm` callers, so nothing is orphaned |
 | `deadcode` sub spans / seeds | 1517 / 102 | **1517 / 102** — nothing under `sub/` is edited |
 | closure `--page1` | 585 + 43 | **585 + 43** — the closure is over the sub-ROM page-1 tenants; a main-ROM edit is not in it |
@@ -271,7 +271,7 @@ from clean (`rm -rf build && make basic-reloc`):
 | sub page 1 | 1483 B | **1483 B** |
 
 ROM hashes: `basic-reloc.rom` `86ccd666… → 8b352603…` and `zerobas-main-eu.rom`
-`7dfedd72… → 37d0f328…`; `sub.rom b3761022…` and `disk.rom 2c630d3d…` **both
+`7dfedd72… → 37d0f328…`; `overflow.rom b3761022…` and `disk.rom 2c630d3d…` **both
 unchanged** — the exact mirror image of D-CASSEARCH, and stated as a prediction
 rather than noticed afterwards. The eight independent knife builds re-confirm it:
 every one moved those two ROMs and **only** those two, and the tree hashed back to
@@ -293,7 +293,7 @@ the scout would have been a number for a fix that does not exist.
 | main page 1 165 → **158 B** | ✅ exact |
 | main low / sub p0 / sub p1 unmoved | ✅ 3 / 3843 / 1483 |
 | `basic-reloc.rom` = **`8b352603…`**, the scout build's hash | ✅ exact — the shipped code differs from the scout only in comments, and the claim that this makes them byte-identical is now measured |
-| `zerobas-main-eu.rom` moves; `sub.rom` and `disk.rom` hold | ✅ exact — and re-confirmed by 8 knife builds |
+| `zerobas-main-eu.rom` moves; `overflow.rom` and `disk.rom` hold | ✅ exact — and re-confirmed by 8 knife builds |
 | `deadcode` main **1566 spans / 287 seeds**, sub **1517 / 102** | ✅ exact — all four halves; the slice defines and deletes no label |
 | closure `--page1` **585 + 43** | ✅ exact — a main-ROM edit is not in a sub-ROM tenant's closure |
 | `audit-citations` 722 → **724** files swept | ✅ exact — two new `.md` |
@@ -427,7 +427,7 @@ four images change; the two that hold make the unchanged gates a stronger
 statement, not a reason to skip them.
 
 Build hashes at the end of the corpus run, identical to §7.1 and to the eight
-knife restores: `basic-reloc.rom 8b352603…`, `sub.rom b3761022…`,
+knife restores: `basic-reloc.rom 8b352603…`, `overflow.rom b3761022…`,
 `disk.rom 2c630d3d…`, `zerobas-main-eu.rom 37d0f328…`.
 
 ## 8. Out of scope, said explicitly

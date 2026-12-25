@@ -8,7 +8,7 @@ rebuild CLEAN; all five images must hash as before (knife_guard).
 only, restored with a plain `make repack-machine`, and printed BYTE-IDENTICAL -- while
 sub2.rom was still the CUT build's: make 3.81 compares whole seconds, a source written
 in the same second as a build output reads as up to date, and $(RELOC_SYM) (hence
-sub/basic-resident-abi.inc, hence sub2) was skipped while the main ROM's own rule
+overflow/basic-resident-abi.inc, hence sub2) was skipped while the main ROM's own rule
 still rebuilt. kwknife then pinned that half-restored machine, and tiers-md-check
 refused the pin. Five hashes catch it; `rm -rf build` prevents it.
 

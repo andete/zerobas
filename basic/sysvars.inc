@@ -3,9 +3,9 @@
 
 ; sysvars.inc -- the shared equates for every ROM in the tree: BIOS entry points,
 ; the MSX work-area cells, zerobas's own RAM cells and their layout, token and error
-; codes, sub-ROM tenant indices, and build switches (SWAP_RESIDENT and
+; codes, overflow ROM tenant indices, and build switches (SWAP_RESIDENT and
 ; others). It contains almost no code; the few `db` lines are assembly-time checks.
-; For the sub-ROM it also includes BASIC's switches and C-BIOS's hardware.asm / systemvars.asm /
+; For the overflow ROM it also includes BASIC's switches and C-BIOS's hardware.asm / systemvars.asm /
 ; hooks.asm, which the merged main ROM has already included.
 ;
 ; CLEAN-ROOM: every address below is traced to an allowed source (see
@@ -13,9 +13,9 @@
 ; or from a reference ROM disassembly.
 
 ; The standard MSX names (work area, hooks, I/O ports) are C-BIOS's definitions. Inside the
-; merged build C-BIOS has already included them; the sub-ROM includes the same files here.
+; merged build C-BIOS has already included them; the overflow ROM includes the same files here.
 ; BASIC's build switches; the merged build includes them before C-BIOS (its islands test them), the
-; sub-ROM here.
+; overflow ROM here.
         IF NOT DEFINED MERGED_BASIC
                 include "basic/switches.inc"
         ENDIF
@@ -565,12 +565,12 @@ COLON           equ     $3A     ; ':' statement separator
 QUOTE_REM       equ     $27     ; "'" — apostrophe comment, treated as REM
 APOS_MARK       equ     $E6     ; "remark-quote" marker emitted after `'`'s REM token
 
-; SUB_SLOT: where BASIC's own sub-ROM is. On an MSX2 C-BIOS's sub-ROM, a disk ROM and the RAM are in the other
+; OVF_SLOT: where our overflow ROM is. On an MSX2 C-BIOS's sub-ROM, a disk ROM and the RAM are in the other
 ; subslots.
     IF NOT DEFINED MSX2_BASIC
-SUB_SLOT        equ     $8B     ; 3-2
+OVF_SLOT        equ     $8B     ; 3-2
     ELSE
-SUB_SLOT        equ     $8F     ; 3-3
+OVF_SLOT        equ     $8F     ; 3-3
     ENDIF
 
 ; STARTUP_SCREEN: the routine BASIC's start-up screen comes from, a locale choice.
@@ -793,7 +793,7 @@ TRAPPEND        equ     $FBD8   ; 1 B = ONGSBF, the published "a trap is pending
                                 ; is ON (the BIOS sets it, or BASIC for STOP and at ON / RETURN). Gates the run-loop check_traps;
                                 ; cleared once nothing is firable.
 ; --- BLOAD tenant marshalling (docs/keywords/BLOAD.md "Where it lives") -------
-; The BLOAD verb body is a sub-ROM page-1 tenant (sub/bload.asm). subrom_call clobbers every register and forces
+; The BLOAD verb body is an overflow ROM page-1 tenant (overflow/bload.asm). ovf_call clobbers every register and forces
 ; CF=0 on return, so the one input and the one output ride through RAM, in their own cells (not aliases of
 ; DISKOP_STATUS): the tenant holds its status across the whole load. The tenant loads from tape only: a disk file's BLOAD is the disk ROM's (H.PARD).
 BL_STAT         equ     $F69D   ; 1 B: tenant -> main (the reference's TEMP3). 0 = loaded, 1 = `load
@@ -801,7 +801,7 @@ BL_STAT         equ     $F69D   ; 1 B: tenant -> main (the reference's TEMP3). 0
                                 ; Carrying the code rather than a fourth index makes a new BLOAD error cheap. 1 is taken, so BLOAD can
                                 ; never raise ERR 1 through this cell.
 ; --- SAVE-family tenant marshalling (docs/decision-fund-time-and-t5.md) ------
-; BLOAD's mirror: the sub-ROM page-1 tenant (sub/save.asm) runs the two tape write engines (BSAVE to tape,
+; BLOAD's mirror: the overflow ROM page-1 tenant (overflow/save.asm) runs the two tape write engines (BSAVE to tape,
 ; SAVE"CAS:" / CSAVE); the disk engines are the disk ROM's, reached through H.NULO / H.BINS and H.PARD.
 ; The parse stays resident (it calls `eval`, which is main page 1 and switched out while a page-1 tenant runs), so
 ; the tenant needs no cursor: every argument is already in its RAM home (DISK_FCB_NAME / CAS_WANT / CURPTR / DSV_END
@@ -836,11 +836,11 @@ SW_ADDR         equ     $F7BC   ; 2 B: the operand just resolved
 SW_TYPE         equ     $F7BE   ; 1 B: its type (1 = string, 2/4/8 numeric)
 SW_ADDR1        equ     $F7BF   ; 2 B: operand 1, held across operand 2's parse
 SW_TYPE1        equ     $F7C1   ; 1 B: operand 1's type
-SVT_SP          equ     $F7C2 ; 2 B: the sub-ROM SAVE tenant's SP at dispatch, so its
+SVT_SP          equ     $F7C2 ; 2 B: the overflow ROM SAVE tenant's SP at dispatch, so its
                                 ; sv_tape_err aborts. At SWPTMP+6, outside CURPTR..EXECPTR, which BSAVE uses while the SAVE
                                 ; tenant runs. Borrowed: SWAP is a statement and never runs inside a BSAVE/SAVE/CSAVE.
 ; --- D-EVLNO: the line-number scanner's tenant result pair --------------------
-; parse_lineno (basic/program.asm) is a sub-ROM page-1 tenant. Its two results cannot ride back in registers (CALSLT
+; parse_lineno (basic/program.asm) is an overflow ROM page-1 tenant. Its two results cannot ride back in registers (CALSLT
 ; owns everything on the way out), so the tenant writes them here and the resident stub reads them straight back.
 PLN_NUM         equ     $F7B0   ; 2 B: the parsed line number (BC), $FFFF if the
                                 ; BC*10+digit chain carried (pl_sat's saturation --
@@ -901,7 +901,7 @@ STRENG_SPARE    equ     $ECFC               ; NOT-A-CELL: $ECFC: 1 B free
 ; Basic-core RAM (this window, DB_WIN, the graphics union, DRAW's state and the persistent cells) sits above
 ; disk.rom's cell block; its ceiling is basic's own FAT block, FAT_SECPERCLUS (below in this file).
 BASIC_WS_CEIL   equ     $EDFD  ; NOT-A-CELL: basic-core RAM stays below basic's FAT block
-; --- DRAW (sub/mcl.asm) ------------------------------------------------------
+; --- DRAW (overflow/mcl.asm) ------------------------------------------------------
 GFX_DEXP        equ     BUFTX           ; $F567: the variable behind `=` or X in a DRAW or PLAY string, for the evaluator (40 B)
 GFX_SARGN       equ     $F662           ; $F662: how many extra SCREEN arguments have been
                                         ; seen -- only the FIRST is the sprite size (1)
@@ -912,13 +912,13 @@ GFX_SARGN       equ     $F662           ; $F662: how many extra SCREEN arguments
 ; editor overwrites it between statements) nor in any aliased window, and nothing
 ; else may write them, including disk.rom's FAT cells. Cold-boot init only
 ; (interp.asm `init`).
-; --- DEFtype tenant ABI (SUBROM_IDX_DEFTYPE, docs/spec-eviction-g6-space.md) --
+; --- DEFtype tenant ABI (OVF_IDX_DEFTYPE, docs/spec-eviction-g6-space.md) --
 ; The token cursor travels through RAM because CALSLT clobbers the registers.
 ; DEFT_PTR aliases the graphics window: a DEFtype statement and a graphics
 ; statement are never in flight at once, the same one-tenant-at-a-time aliasing
 ; LE_*/CM_* use against DISKOP_*. Defined here rather than beside
-; SUBROM_IDX_DEFTYPE because that block sits inside `IFNDEF
-; SUBROM_ENTRY_BASE_P0`, which the sub-ROM build skips, and the tenant needs these
+; OVF_IDX_DEFTYPE because that block sits inside `IFNDEF
+; OVF_ENTRY_BASE_P0`, which the overflow ROM build skips, and the tenant needs these
 ; addresses.
 ; Evidence: evidence/diskalias_probe.out.
 DEFT_PTR        equ     $F776           ; $F776: token cursor in AND out (2)
@@ -937,7 +937,7 @@ DEFT_STATUS     equ     DISKOP_STATUS   ; tenant -> main: 0 ok / 1 = stmt_error
 ; nothing enforces.
 TGT_ADDR        equ     $F667           ; $F667: element address, or 0 = scalar (2)
 ; All four DEFtype verbs reach one handler (basic/usr.asm `ex_deftype`) and one
-; tenant (sub/deftype.asm `deftype_tenant`), with no extra ABI cell to say which.
+; tenant (overflow/deftype.asm `deftype_tenant`), with no extra ABI cell to say which.
 ; The tenant reads the byte one below the handed-over DEFT_PTR cursor: that byte is
 ; the statement token, because `ex_deftype` only does `inc hl` past it.
 ; DEFSTR/DEFINT/DEFSNG/DEFDBL are $AB..$AE and contiguous by construction (see the
@@ -980,7 +980,7 @@ TXTMAX_NODISK   equ     $F380  ; NOT-A-CELL: the diskless build's text ceiling
 ; A tape's file goes through its own block, as on the references: +6 the position in the buffer behind the header (cas_get,
 ; cas_wbyte); the search for a file through file 0's. CASPRV holds a byte that was read and given back.
 ; The renderers write a one-page window instead of a full buffer. The sub-side
-; pchar (sub/detok.asm) discards the first DB_SKIP rendered bytes, stores what
+; pchar (overflow/detok.asm) discards the first DB_SKIP rendered bytes, stores what
 ; fits, and sets DB_MORE for anything past the window; the resident detok
 ; (basic/list.asm) runs LIST's renderer again from there until DB_MORE stays clear. An ordinary line renders once. The DB_* and
 ; DT_* cells live in BUF and are valid only within one statement.
@@ -1121,7 +1121,7 @@ FN_TOKEN        equ     $DE     ; FN (function token, single byte; DEF FN target
 ; DEFINT has its own single-byte statement token (`20 DEFINT 10` -> <AC> <0F><0A>,
 ; docs/lnref-msx1-characterization.md §4), not DEF_TOKEN + "INT".
 DEFINT_TOKEN    equ     $AC     ; DEFINT (statement, single byte -- NOT DEF_TOKEN+"INT")
-; DEFINT's siblings. sub/deftype.asm's type-code lookup indexes off their being
+; DEFINT's siblings. overflow/deftype.asm's type-code lookup indexes off their being
 ; contiguous with DEFINT_TOKEN ($AB..$AE -> 0..3): do not reorder or space them.
 DEFSTR_TOKEN    equ     $AB     ; DEFSTR  (= DEFINT_TOKEN-1; keep adjacent)
 DEFSNG_TOKEN    equ     $AD     ; DEFSNG  (= DEFINT_TOKEN+1; keep adjacent)
@@ -1130,7 +1130,7 @@ LIST_TOKEN      equ     $93     ; LIST
 ; The four editor verbs (docs/spec-basic-kwgap4.md §2). All four arm line-number
 ; mode, so branch_lineno needs a test for each; without it `DELETE 10` crunches to
 ; `<A8> <0F><0A>`. All are dispatched (stmt_table rows; ex_llist shares ex_list's
-; body; the statement halves of DELETE/AUTO/RENUM live in sub/pgmedit.asm).
+; body; the statement halves of DELETE/AUTO/RENUM live in overflow/pgmedit.asm).
 ; Evidence: docs/spec-basic-delete.md, docs/spec-basic-editverb.md.
 ; None of these bytes is equated in either namespace, so there is no
 ; same-value-different-alphabet hazard here (unlike TRON/STICK).
@@ -1226,11 +1226,11 @@ CAS_WANT        equ     $F866   ; requested 6-char tape name, space-padded (6) -
                 db      FILNAM_MUST_BE_CAS_WANT
     ENDIF
 SCAN_K          equ     CAS_WANT+1 ; SCANR's last SCREEN 2 run (2), FILNAM+1 $F867 as the VG-8020 keeps it
-; scan_stmt_end (SUBROM_IDX_SCANSTMT, sub/errtrap.asm) result, for RESUME NEXT
+; scan_stmt_end (OVF_IDX_SCANSTMT, overflow/errtrap.asm) result, for RESUME NEXT
 ; (docs/spec-basic-error-handling-s2b-packet.md §5.5). Aliased over the tape
 ; CSAVE/BSAVE write scratch (RESUME NEXT and a tape CSAVE/BSAVE never run at the same instant). No input cell: the tenant reads ERRTXT
 ; directly. $0000 doubles as the failure sentinel (a real statement/line pointer
-; is never $0000). RAM, so visible from main and the sub-ROM page-1 tenant.
+; is never $0000). RAM, so visible from main and the overflow ROM page-1 tenant.
 SSE_OUT         equ     TSV_PTR ; tenant -> main: next statement's start, or
                                 ; $0000 if the erroring line's own link was
                                 ; $0000 (degenerate -- nothing to resume to) (2)
@@ -1322,7 +1322,7 @@ FSECTOR_BUF     equ     $ED95   ; DISK-ONLY: file data / read sector buffer ($ED
 DSKBUF_PTR      equ     $F351   ; DISK-ONLY: word -> the DSKI$/DSKO$ sector buffer (2)
 FWBUF           equ     $EB95   ; DISK-ONLY: FAT/dir metadata sector buffer ($EB95..$ED94; the CF-3300's)
 
-; The shared FAT body (basic/fat-prim-body.inc) is assembled into sub.rom AND
+; The shared FAT body (basic/fat-prim-body.inc) is assembled into overflow.rom AND
 ; disk.rom and must not spell either ROM's private names, so it says FAT_DBUF /
 ; FAT_MBUF and each ROM binds them. Zero bytes (EQU).
 FAT_DBUF        equ     FSECTOR_BUF     ; the body's data/sector buffer
@@ -1334,9 +1334,9 @@ DSK_STAMP       equ     $F31B   ; DISK-ONLY: JIFFY at the last sector command (f
 ; Read and write byte-stream state (fat_io_*): nothing in main or sub uses the read
 ; side; BLOAD's disk load and INPUT channels are disk.rom's own.
 
-; --- Line-editor tenant ABI (SUBROM_IDX_LINEEDIT, docs/spec-eviction-g4-
+; --- Line-editor tenant ABI (OVF_IDX_LINEEDIT, docs/spec-eviction-g4-
 ; space.md §4, carve #2): shares the DISKOP_STATUS cell with the
-; other tenants (one subrom_call reaches exactly one tenant), aliased
+; other tenants (one ovf_call reaches exactly one tenant), aliased
 ; under line-editor-local names for readability at the call sites.
 ; LE_OP (the LE_OP_* selector) rides in register C: le_call_op / relink load it,
 ; the tenant's le_dispatch reads it.
@@ -1388,7 +1388,7 @@ LE_OP_LINES             equ 8   ; lineedit: every line address in the program ba
 ; They do not overlap: every reader of SL_NUM / SL_SIZE / SL_TOK is on the
 ; LE_OP_STORE path (le_store itself, prog_find_del (SL_NUM) and open_gap
 ; (SL_SIZE)); delete_at reads only SL_SLOT + VARTAB; relink_body reads neither.
-; One subrom_call reaches exactly one LE_OP, so a store and a delrange are never
+; One ovf_call reaches exactly one LE_OP, so a store and a delrange are never
 ; in flight together. SL_SLOT is not aliased: le_delrange's walk hands it to
 ; delete_at for its real store_line meaning.
 SL_DELLO        equ     SL_NUM          ; DELETE: low end of the range (2)
@@ -1396,17 +1396,17 @@ SL_DELHI        equ     SL_SIZE         ; DELETE: high end of the range (2)
 SL_DELPTR       equ     SL_TOK          ; DELETE: the statement cursor, on the token
 
 ; LIST <range> is a third namespace on the same three cells. DELETE's range dies
-; inside one subrom_call; LIST's must survive the whole list_walk, which CALSLTs
+; inside one ovf_call; LIST's must survive the whole list_walk, which CALSLTs
 ; the page-0 detokeniser per line and, reached from ascii_save / cas_ascii_save,
 ; runs the FAT12 disk writer or the cassette block writer. So the question is
 ; whether anything on any of those paths touches these cells:
 ;
-;   grep -rn 'SL_NUM\|SL_SIZE\|SL_TOK\|SL_SLOT\|SL_DEL' basic/*.asm sub/*.asm
+;   grep -rn 'SL_NUM\|SL_SIZE\|SL_TOK\|SL_SLOT\|SL_DEL' basic/*.asm overflow/*.asm
 ;
-; finds readers only in basic/program.asm (store_line, ex_delete), sub/lineedit.asm
-; (le_store, le_delrange, prog_find_del, delete_at, open_gap) and sub/pgmedit.asm
+; finds readers only in basic/program.asm (store_line, ex_delete), overflow/lineedit.asm
+; (le_store, le_delrange, prog_find_del, delete_at, open_gap) and overflow/pgmedit.asm
 ; (pe_delete writes SL_DELPTR). No detok, save, FAT or cassette path appears, and
-; one subrom_call reaches exactly one LE_OP, so a store, a delrange and a listrange
+; one ovf_call reaches exactly one LE_OP, so a store, a delrange and a listrange
 ; are never in flight together.
 LST_LO          equ     SL_NUM          ; LIST: low end of the range (2)
 LST_HI          equ     SL_SIZE         ; LIST: high end of the range (2)
@@ -1441,16 +1441,16 @@ TKDCOUNT        equ     $F7FF   ; classification digit count = D, saturating (1)
 ; advance here (zero-on-CR-only and zero-on-CR-or-LF agree after CR/LF).
 ; LPTPOS is the reference's cell (C-BIOS's LPTOUT zeroes it on an abort, as the reference).
 
-; --- Cassette name-match/skip tenant ABI (SUBROM_IDX_CASMATCH, docs/spec-
+; --- Cassette name-match/skip tenant ABI (OVF_IDX_CASMATCH, docs/spec-
 ; eviction-g5-space.md): shares the DISKOP_STATUS cell with the
-; other tenants (one subrom_call reaches exactly one tenant). No selector
+; other tenants (one ovf_call reaches exactly one tenant). No selector
 ; cell: casmatch_tenant has exactly one entry point (cas_open_match).
 CM_STATUS       equ     DISKOP_STATUS   ; tenant -> main: 0 = matched (-> CF
                                         ; clear) / 1 = not found or tape error
                                         ; (-> CF set); converted back to CF by
                                         ; the resident cas_open_match shim.
 
-; PLAY (sub/mcl.asm) works in the published cells only: the voice blocks at VCBA and the cells in front of them.
+; PLAY (overflow/mcl.asm) works in the published cells only: the voice blocks at VCBA and the cells in front of them.
 ; H.TIMI ($FD9F) timer-interrupt hook: BASIC never writes it (hooks are for extensions);
 ; the music and the traps are C-BIOS's own interrupt work.
 ; The two prompt hooks, as the VG-8020 calls them: H.READ once the prompt is
@@ -1665,7 +1665,7 @@ FOR_ROOM        equ     148
 GOSUB_ROOM      equ     132
 CTL_STACK_MARGIN equ    256    ; ctllim-acceptance is green at this size; a larger one costs GOSUB depth for nothing.
                                ; Its one user is the GC's sort-buffer headroom
-                               ; (sub/strheap.asm); the three edges below use
+                               ; (overflow/strheap.asm); the three edges below use
                                ; STK_ALLOC_RESERVE.
 ; --- STK_ALLOC_RESERVE: what a new variable or array leaves under the live stack ----
 ; var_room (basic/varfind.asm) refuses a table that would end less than this below SP. It has to hold what
@@ -1717,7 +1717,7 @@ GP_LEFT         equ     $EFC9   ; DISK-ONLY: record bytes still to move (2 B)
 ; --- D-PARTIAL: COLOR's shadow colour pair (2026-09-08) ----------------------
 ; `COLOR 7,99` must leave the foreground UNCHANGED: both references reject the statement
 ; atomically. COLOR writes the fg/bg here and its commit copies them out
-; (sub/scrstmt.asm scr_color / scc_apply), so nothing reaches the real sysvars until the
+; (overflow/scrstmt.asm scr_color / scc_apply), so nothing reaches the real sysvars until the
 ; statement has committed, which makes every failure path atomic.
 ; FORCLR ($F3E9) and BAKCLR ($F3EA) are adjacent, so both ride one 16-bit load. BDRCLR is
 ; not shadowed: the border is stored last and nothing between that store and the commit
@@ -1844,7 +1844,7 @@ NUMBUF          equ     FOUTBUF ; PRINT / STR$ / LIST / HEX$: integer-format scr
 TKDIG           equ     $F82A   ; tokeniser/formatter: significant-digit array, $F82A..$F841
                                 ; one decimal digit value (0-9) per byte (24)
 ; tk_float single-literal scan state; transient, dead between literals. See
-; sub/tkfloat.asm tk_float for field semantics.
+; overflow/tkfloat.asm tk_float for field semantics.
 TKPOS           equ     $F842   ; running digit-position counter (1)
 TKINTLEN        equ     $F843   ; integer-part digit count = P (1)
 TKHAVESIG       equ     $F844   ; 1 once the first nonzero digit is seen (1)
@@ -1871,7 +1871,7 @@ TKLEAD          equ     $F803   ; computed lead byte (sign+excess-64 exponent) (
 ; directions. str_fn_str calling flt_fmt directly is still strictly sequential: VAL
 ; finishes, then the formatter runs.
 ; The VAL-mode SOURCE BOUND for tk_float is aliased onto the formatter's FOSIGCOUNT,
-; which is written only by flt_out and does not appear in `sub/tkfloat.asm`, so it is dead
+; which is written only by flt_out and does not appear in `overflow/tkfloat.asm`, so it is dead
 ; for the whole of a tk_float scan. 0 = no bound (ordinary tokenising); otherwise the
 ; first address PAST the source. `tokenise` clears it on entry, so only VAL can set it.
 TKVALEND        equ     $F804   ; VAL-mode source bound, 0 = unbounded (2)
@@ -1912,28 +1912,28 @@ MUL32           equ     $F82E   ; mul16x16_32: 32-bit unsigned product, LE
 CVT_MODE        equ     $F7FE   ; domain_convert_core: 0 = the strict signed domain,
                                 ; 1=address domain; aliases tk_float's TKNZPOS
                                 ; (tk_float calls nothing) (1)
-; --- sub-ROM dispatch (subrom S2b, docs/spec-basic-subrom.md §3c/§3g) ---------
-; The slot is the build constant SUB_SLOT; no cell says that the sub-ROM is there, the start-up looks once.
+; --- overflow ROM dispatch (subrom S2b, docs/spec-basic-overflow-rom.md §3c/§3g) ---------
+; The slot is the build constant OVF_SLOT; no cell says that the overflow ROM is there, the start-up looks once.
 DB_CUR          equ     $F5F4   ; detok: the DETOKBUF write cursor, held across (2 B)
                                 ; the whole sub-side walk (the core clobbers DE/HL, so
                                 ; the cursor cannot live in a register); lives in BUF, so
                                 ; idle outside a LIST/ASCII-SAVE. (2)
-; --- interrupt trampoline (subrom trampoline slice, docs/spec-basic-subrom-trampoline.md) ----
-; The sub ROM's $0038 interrupt vector goes through CLPRIM (sub/sub.asm sub_isr); no RAM stub is involved.
+; --- interrupt trampoline (subrom trampoline slice, docs/spec-basic-overflow-rom-trampoline.md) ----
+; The overflow ROM's $0038 interrupt vector goes through CLPRIM (overflow/overflow.asm ovf_isr); no RAM stub is involved.
 ; Evidence: evidence/wszero_s7_rich_bisect3.out.
 ZB_HOST         equ     $FD09   ; (2 B) ZB_HOST_SIG while zerobas BASIC hosts the disk ROM: slot 0's own SLTWRK
                                 ; page-0 entry (MSX2 TH ch.5 sec.7: a ROM's own work cell), written by boot_wa before the cartridge scan
 ZB_HOST_SIG     equ     $425A   ; NOT-A-CELL: "ZB", little-endian
-SUBSLOT2        equ     $FD0B   ; unused: formerly the retired second sub ROM's slot id; no code reads or writes it (1 B)
+SUBSLOT2        equ     $FD0B   ; unused: no code reads or writes it (1 B)
 GRP_HDR         equ     GRPHED  ; 1 = a CHR$(1) header is pending on the GRP: channel (the next byte draws
                                 ; glyph byte-64), or held back by OUTDLP for a non-MSX printer. Cleared by OPEN
-                                ; "GRP:"; sub/grpprt.asm and bios_outdlp keep it. One flag, shared with CHPUT's
+                                ; "GRP:"; overflow/grpprt.asm and bios_outdlp keep it. One flag, shared with CHPUT's
                                 ; CNVCHR, as on the VG-8020 and CF-3300 (1 B)
                                 ; Evidence: evidence/GRPHDR_run1.out.
 CLPRIM          equ     $F38C   ; MSX work area: the BIOS's RAM inter-slot call primitive, copied there at boot;
-                                ; page-0 call-backs from the sub ROM into main go through it (14)
-SUB_INT_DELTA   equ     $FD0D   ; self-test tenant result: JIFFY ticks observed under EI (1)
-                                ; Own cell in slot 0's SLTWRK beside SUB_PING ($FD0C); the reference never writes
+                                ; page-0 call-backs from the overflow ROM into main go through it (14)
+OVF_INT_DELTA   equ     $FD0D   ; self-test tenant result: JIFFY ticks observed under EI (1)
+                                ; Own cell in slot 0's SLTWRK beside OVF_PING ($FD0C); the reference never writes
                                 ; $FCC9-$FFFE
 ; --- Math pack slice 2e RND_SEED (docs/spec-basic- -------
 ; mathpack-slice2.md §15.3. The RND generator's persistent 14-digit LCG state, packed BCD (2 digits/byte,
@@ -1974,7 +1974,7 @@ VS_INT_VAL      equ     $F801   ; var_store_fac (vars.asm): the coerced int16 va
 ;   var_name_key's vnk_dollar writes DEFTBL_STR for an explicit `$` suffix, so
 ;                 `B=1+A$` is Type mismatch as on the references.
 ; var_str_type (basic/vars.asm) reads this code raw and must keep doing so: it is used
-; symmetrically by sub/deftype.asm's write.
+; symmetrically by overflow/deftype.asm's write.
 DEFTBL_STR      equ     3       ; an unsuffixed name of this letter is a string
                                 ; var. A namespace-P code: never hand it to the chain (ARY_TYPE) or to a `ldir` count.
 ; --- Math pack slice 1a RAM ------------------------------
@@ -1996,16 +1996,16 @@ MATH_J          equ     DIVREM+14       ; EXP's and LOG's table index, SIN's qua
                                         ; reductions (1)
 SQR_R           equ     DIVREM          ; fp_sqrt: the remainder, 17 digits packed (9)
 SQR_Q           equ     DIVPAD          ; fp_sqrt: the root's digits and the 5 behind them (9)
-; Sub-ROM dispatch ABI.
-; IX = SUBROM_ENTRY_BASE_P0 + 3*index selects a tenant; never renumber an index. This file holds the one
-; definition of the sub-ROM ABI; both builds include it.
-SUBROM_ENTRY_BASE_P0 equ $0040  ; sub-ROM page-0 jp-table base, above the fixed $0038 IM1 vector
-                                ; (the one definition; sub/equates.inc uses it)
-SUBROM_IDX_TOKENISE  equ 1      ; the whole tokeniser tenant (sub/tokenise.inc + sub/tkfloat.asm)
-SUBROM_IDX_DETOK     equ 2      ; the detokeniser core (sub/detok.asm); main-ROM stub basic/list.asm `detok`
-SUBROM_IDX_INTTEST   equ 3      ; the interrupt self-test tenant (sub/sub.asm sub_int_selftest): runs EI, spins
-                                ; > 1 frame, returns the JIFFY delta in SUB_INT_DELTA (a gate asserts it is >= 1)
-; The string tenant's operations, basic/str-engine.asm sh_go -> sub/strheap.asm she_table.
+; Overflow ROM dispatch ABI.
+; IX = OVF_ENTRY_BASE_P0 + 3*index selects a tenant; never renumber an index. This file holds the one
+; definition of the overflow ROM ABI; both builds include it.
+OVF_ENTRY_BASE_P0 equ $0040  ; overflow ROM page-0 jp-table base, above the fixed $0038 IM1 vector
+                                ; (the one definition; overflow/equates.inc uses it)
+OVF_IDX_TOKENISE  equ 1      ; the whole tokeniser tenant (basic/tokenise.inc + overflow/tkfloat.asm)
+OVF_IDX_DETOK     equ 2      ; the detokeniser core (overflow/detok.asm); main-ROM stub basic/list.asm `detok`
+OVF_IDX_INTTEST   equ 3      ; the interrupt self-test tenant (overflow/overflow.asm ovf_int_selftest): runs EI, spins
+                                ; > 1 frame, returns the JIFFY delta in OVF_INT_DELTA (a gate asserts it is >= 1)
+; The string tenant's operations, basic/str-engine.asm sh_go -> overflow/strheap.asm she_table.
 SHOP_GC         equ     0       ; collect garbage
 SHOP_MID        equ     1       ; the MID$ statement's store
 SHOP_VALSCR     equ     2       ; VAL's parse of the STRSCR field
@@ -2014,122 +2014,117 @@ SHOP_FRE        equ     4       ; FRE(""): collect, then the free string space
 SHOP_READ       equ     5       ; the next DATA item
 SHOP_FREVAR     equ     6       ; FRE(0)
 SHOP_FIN        equ     7       ; VAL's parse of the number that stands in the text
-SUBROM_IDX_STRHEAP   equ 5      ; the string-heap engine (sub/strheap.asm strheap_engine), a pure-RAM leaf.
+OVF_IDX_STRHEAP   equ 5      ; the string-heap engine (overflow/strheap.asm strheap_engine), a pure-RAM leaf.
                                 ; Main-ROM stubs: basic/str-engine.asm `call_strheap` + one SH_* wrapper per op.
                                 ; Op 0 (ALLOC) is not issued by main.
-SUBROM_IDX_PU_TOFIELD equ 6     ; PRINT USING format scanner: emits leading literals and identifies the next
-                                ; field (sub/printusing.asm pu_tofield_tenant), a pure PU_*-RAM leaf; main-ROM stub
+OVF_IDX_PU_TOFIELD equ 6     ; PRINT USING format scanner: emits leading literals and identifies the next
+                                ; field (overflow/printusing.asm pu_tofield_tenant), a pure PU_*-RAM leaf; main-ROM stub
                                 ; basic/printusing.asm `pu_to_field`
-; Page-1 dispatch. Index 0 (not listed here) is the page-1 ping (sub/sub.asm sub_p1_ping).
-; Evidence: docs/spec-basic-subrom-mathpack.md §2.
-SUBROM_ENTRY_BASE_P1 equ $4010  ; sub-ROM page-1 jp-table base (the disk $4010 DSKIO convention)
-SUBROM_IDX_SQR       equ 1      ; fp_sqrt tenant (sub/sub.asm); main-ROM stub basic/expr.asm `evmc_sqr`
-SUBROM_IDX_ATN       equ 2      ; fp_atan tenant (sub/fp_atan.asm); main-ROM stub basic/expr.asm `evmc_atn`
-SUBROM_IDX_EXP       equ 3      ; fp_exp tenant (sub/fp_exp.asm); main-ROM stub basic/expr.asm `evmc_exp`
-SUBROM_IDX_LOG       equ 4      ; fp_log tenant (sub/fp_log.asm); main-ROM stub basic/expr.asm `evmc_log`
-SUBROM_IDX_POW       equ 5      ; fp_pow tenant (sub/fp_pow.asm): the `^` operator's int-path
+; Page-1 dispatch. Index 0 (not listed here) is the page-1 ping (overflow/overflow.asm ovf_p1_ping).
+; Evidence: docs/spec-basic-overflow-rom-mathpack.md §2.
+OVF_ENTRY_BASE_P1 equ $4010  ; overflow ROM page-1 jp-table base (the disk $4010 DSKIO convention)
+OVF_IDX_SQR       equ 1      ; fp_sqrt tenant (overflow/overflow.asm); main-ROM stub basic/expr.asm `evmc_sqr`
+OVF_IDX_ATN       equ 2      ; fp_atan tenant (overflow/fp_atan.asm); main-ROM stub basic/expr.asm `evmc_atn`
+OVF_IDX_EXP       equ 3      ; fp_exp tenant (overflow/fp_exp.asm); main-ROM stub basic/expr.asm `evmc_exp`
+OVF_IDX_LOG       equ 4      ; fp_log tenant (overflow/fp_log.asm); main-ROM stub basic/expr.asm `evmc_log`
+OVF_IDX_POW       equ 5      ; fp_pow tenant (overflow/fp_pow.asm): the `^` operator's int-path
                                 ; square-and-multiply / frac-path EXP(y*LOG(x)) body. Main-ROM stub is basic/
                                 ; float-arith.asm `op_pow`.
-SUBROM_IDX_SIN       equ 6      ; fp_sin tenant (sub/fp_sin.asm): the shared sn_kernel + SIN's own
+OVF_IDX_SIN       equ 6      ; fp_sin tenant (overflow/fp_sin.asm): the shared sn_kernel + SIN's own
                                 ; quadrant select. Main-ROM stub basic/expr.asm `evmc_sin`
-SUBROM_IDX_COS       equ 7      ; fp_cos tenant (sub/fp_sin.asm, same sn_kernel); main-ROM stub
+OVF_IDX_COS       equ 7      ; fp_cos tenant (overflow/fp_sin.asm, same sn_kernel); main-ROM stub
                                 ; basic/expr.asm `evmc_cos`
-SUBROM_IDX_TAN       equ 8      ; fp_tan tenant (sub/fp_sin.asm): SIN(x)/COS(x) over the same sn_kernel;
+OVF_IDX_TAN       equ 8      ; fp_tan tenant (overflow/fp_sin.asm): SIN(x)/COS(x) over the same sn_kernel;
                                 ; main-ROM stub basic/expr.asm `evmc_tan`
-SUBROM_IDX_RND       equ 9      ; fp_rnd tenant (sub/fp_rnd.asm): the 14-digit BCD LCG advance;
+OVF_IDX_RND       equ 9      ; fp_rnd tenant (overflow/fp_rnd.asm): the 14-digit BCD LCG advance;
                                 ; main-ROM stub basic/expr.asm `evmc_rnd`
-SUBROM_IDX_FORMAT    equ 10     ; format_tenant (sub/format.asm): CALL FORMAT's sector-build/write bulk
-                                ; (shared basic/format-body.inc), reached via its own sub-local CALSLT write path
-                                ; (main's write_sector/dskio_calslt are page-1 main-resident, invisible to a
-                                ; page-1 tenant). Main-ROM stub: basic/format.asm `do_format`'s fmt_dispatch;
-                                ; the interactive 360k/720k menu stays main-side (console I/O).
-SUBROM_IDX_SCANSTMT  equ 11     ; scan_stmt_end tenant (sub/errtrap.asm): RESUME NEXT's statement advance; a
+OVF_IDX_SCANSTMT  equ 11     ; scan_stmt_end tenant (overflow/errtrap.asm): RESUME NEXT's statement advance; a
                                 ; pure leaf that walks tokenised program RAM text and calls nothing in main.
                                 ; Main-ROM stub: basic/interp.asm `ex_resume`'s res_next arm.
-SUBROM_IDX_PUEMIT    equ 16     ; pu_emit_tenant (sub/printusing.asm): PRINT USING's numeric PAD + EMIT,
+OVF_IDX_PUEMIT    equ 16     ; pu_emit_tenant (overflow/printusing.asm): PRINT USING's numeric PAD + EMIT,
                                 ; built into DETOKBUF for the resident stub to drain (it cannot call pchar
                                 ; itself, hence the buffer, as pu_to_field does). page-0 index space.
-SUBROM_IDX_PUSIGN    equ 15     ; pu_sign_tenant (sub/printusing.asm): PRINT USING's `+` / `-` sign
+OVF_IDX_PUSIGN    equ 15     ; pu_sign_tenant (overflow/printusing.asm): PRINT USING's `+` / `-` sign
                                 ; placement. page-0 index space; pure RAM work over NUMBUF + PU_FLAGS, no
                                 ; main-ROM call, so it satisfies the page-0 closure rule.
-SUBROM_IDX_LINEEDIT  equ 15     ; lineedit_tenant (sub/lineedit.asm): the numbered-line editor's TXTTAB
+OVF_IDX_LINEEDIT  equ 15     ; lineedit_tenant (overflow/lineedit.asm): the numbered-line editor's TXTTAB
                                 ; memmove engine: store_line's insert/delete body (prog_find_del/delete_at/
                                 ; open_gap/copy) + the relink loop, dispatched on LE_OP (0 = process
                                 ; store/delete via SL_NUM/SL_TOK, 1 = relink only, for cload.asm's `call relink`
                                 ; sites). Calls vars_reset directly (page-0 low-region resident, in the
                                 ; resident-ABI import list). Main-ROM stubs: basic/program.asm
                                 ; `store_line`/`relink`.
-SUBROM_IDX_DEFTYPE   equ 10     ; deftype_tenant (sub/deftype.asm): DEFINT/DEFSNG/DEFDBL/DEFSTR. page-1
+OVF_IDX_DEFTYPE   equ 10     ; deftype_tenant (overflow/deftype.asm): DEFINT/DEFSNG/DEFDBL/DEFSTR. page-1
                                 ; table index 10 (the P0 and P1 tables number independently) -- IX =
-                                ; SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_DEFTYPE.
-SUBROM_IDX_CASMATCH  equ 16     ; casmatch_tenant (sub/casmatch.asm): the cassette name-match/data-skip
+                                ; OVF_ENTRY_BASE_P1 + 3*OVF_IDX_DEFTYPE.
+OVF_IDX_CASMATCH  equ 16     ; casmatch_tenant (overflow/casmatch.asm): the cassette name-match/data-skip
                                 ; engine (cas_open_match + cas_skip_data, basic/cload.asm). A pure RAM+BIOS leaf
                                 ; (TAPION/TAPIN + CAS_WANT*/CAS_HDRNAME/CAS_HDRID, file 0's buffer): no register
                                 ; marshalling, only the CM_STATUS byte (CF cannot ride back through
-                                ; subrom_call). Only basic/cload.asm `cas_open_match` computes IX =
-                                ; SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_CASMATCH.
-SUBROM_IDX_TITLE     equ 17     ; title_tenant (sub/title.asm): the startup header (show_title + banner_text,
+                                ; ovf_call). Only basic/cload.asm `cas_open_match` computes IX =
+                                ; OVF_ENTRY_BASE_P1 + 3*OVF_IDX_CASMATCH.
+OVF_IDX_TITLE     equ 17     ; title_tenant (overflow/title.asm): the startup header (show_title + banner_text,
                                 ; basic/title.asm). page 1, because its only edge is CHPUT, which is
                                 ; page-0 BIOS and so invisible to a page-0 tenant. No arguments, no result, no
                                 ; RAM state. Only basic/title.asm `show_title` computes IX =
-                                ; SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_TITLE.
-SUBROM_IDX_BLOAD     equ 20     ; bload_tenant (sub/bload.asm): the BLOAD verb body -- device dispatch and the
+                                ; OVF_ENTRY_BASE_P1 + 3*OVF_IDX_TITLE.
+OVF_IDX_BLOAD     equ 20     ; bload_tenant (overflow/bload.asm): the BLOAD verb body -- device dispatch and the
                                 ; cassette load loop. page 1. A disk file's BLOAD is the disk ROM's (H.PARD).
                                 ; Output BL_STAT; IX =
-                                ; SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_BLOAD. The ,R handoff stays resident
+                                ; OVF_ENTRY_BASE_P1 + 3*OVF_IDX_BLOAD. The ,R handoff stays resident
                                 ; (basic/bload.asm load_handoff).
-SUBROM_IDX_SAVE      equ 21     ; save_tenant (sub/save.asm): the two tape write engines only
+OVF_IDX_SAVE      equ 21     ; save_tenant (overflow/save.asm): the two tape write engines only
                                 ; (SV_OP_BSV_CAS / SV_OP_SAV_CAS); BSAVE / SAVE to disk are disk.rom's. page 1.
                                 ; The parse stays resident (it calls `eval`), so nothing but SV_OP/SV_STAT rides;
-                                ; IX = SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_SAVE.
-SUBROM_IDX_ERRMSG    equ 22     ; errmsg_tenant (sub/errmsg.asm): the fourteen ERR codes zerobas never raises
+                                ; IX = OVF_ENTRY_BASE_P1 + 3*OVF_IDX_SAVE.
+OVF_IDX_ERRMSG    equ 22     ; errmsg_tenant (overflow/errmsg.asm): the fourteen ERR codes zerobas never raises
                                 ; but must still print. page 1: its only outward edge is CHPUT, page-0 BIOS,
                                 ; invisible to a page-0 tenant, and main's own printer (print_string / print_msg,
                                 ; main page 1) is unreachable from a page-1 CALSLT. Nothing marshals: the sole
                                 ; input is ERRFLG. Reached from print_msg_stopcr's MSGESC_SUB arm (basic/
                                 ; program.asm `pm_sub`), the only site that computes IX =
-                                ; SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_ERRMSG.
-SUBROM_IDX_PUNUM     equ 24     ; pu_num_tenant (sub/punum.asm): PRINT USING's numeric renderer. page 1,
+                                ; OVF_ENTRY_BASE_P1 + 3*OVF_IDX_ERRMSG.
+OVF_IDX_PUNUM     equ 24     ; pu_num_tenant (overflow/punum.asm): PRINT USING's numeric renderer. page 1,
                                 ; because it calls flt_fmt in the main low region.
-SUBROM_IDX_CURSOR    equ 26     ; cursor_tenant (sub/cursor.asm): the line editor's block cursor,
+OVF_IDX_CURSOR    equ 26     ; cursor_tenant (overflow/cursor.asm): the line editor's block cursor,
                                 ; E=1 show / E=0 remove. page 1: it calls RDVRM/WRTVRM.
-SUBROM_IDX_READLINE  equ 25     ; readline_tenant (sub/readline.asm): the screen editor's line reader;
+OVF_IDX_READLINE  equ 25     ; readline_tenant (overflow/readline.asm): the screen editor's line reader;
                                 ; main's read_line is a stub for it.
-SUBROM_IDX_PARSELN   equ 23     ; parseln_tenant (sub/lineno.asm): the ASCII line-number scanner `dl_store`
+OVF_IDX_PARSELN   equ 23     ; parseln_tenant (overflow/lineno.asm): the ASCII line-number scanner `dl_store`
                                 ; runs once per typed/loaded numbered line. page 1: the body calls nothing at
                                 ; all, so it needs neither island's privilege, and the page-0 table is full to
-                                ; the $0038 vector (sub/sub.asm). Marshals BC/HL back through PLN_NUM/PLN_PTR;
-                                ; HL rides in through subrom_call. Sole caller basic/program.asm `parse_lineno`.
-SUBROM_IDX_GRPPRT    equ 29     ; grpprt_tenant (sub/grpprt.asm): one byte of PRINT # to OPEN "GRP:",
+                                ; the $0038 vector (overflow/overflow.asm). Marshals BC/HL back through PLN_NUM/PLN_PTR;
+                                ; HL rides in through ovf_call. Sole caller basic/program.asm `parse_lineno`.
+OVF_IDX_GRPPRT    equ 29     ; grpprt_tenant (overflow/grpprt.asm): one byte of PRINT # to OPEN "GRP:",
                                 ; E = the byte. page 1: it CALSLTs the graphics tenant's plot on this ROM's
                                 ; page 0 (BIOS is page 0).
-SUBROM_IDX_EDCTRL    equ 30     ; edctrl_tenant (sub/edctrl.asm): the editor's CTRL-B/E/F/N/U, key in
+OVF_IDX_EDCTRL    equ 30     ; edctrl_tenant (overflow/edctrl.asm): the editor's CTRL-B/E/F/N/U, key in
                                 ; RL_KEY, A = 0 handled. page 1: RDVRM/WRTVRM through main-low rl_vpeek / rl_vpoke.
-SUBROM_IDX_FRELIVE   equ 31     ; frelive_tenant (sub/frelive.asm): FRE(n)'s live-stack depth, HL = the
+OVF_IDX_FRELIVE   equ 31     ; frelive_tenant (overflow/frelive.asm): FRE(n)'s live-stack depth, HL = the
                                 ; result word's address, DE = the mark.
-SUBROM_IDX_LOADSAVE  equ 32     ; ls_tenant (sub/loadsave.asm + sub/tapeprog.asm): SAVE / CSAVE / BSAVE /
+OVF_IDX_LOADSAVE  equ 32     ; ls_tenant (overflow/loadsave.asm + overflow/tapeprog.asm): SAVE / CSAVE / BSAVE /
                                 ; LOAD / CLOAD / BLOAD / RUN <name>, C = the token, HL = the cursor; DE / HL out
                                 ; = the main continuation (main's ex_ls). page 1, calling main back through
-                                ; p1cb (sub/sub.asm).
-SUBROM_IDX_SCRSTMT   equ 33     ; scr_tenant (sub/scrstmt.asm + sub/pgmedit.asm): SCREEN / COLOR / WIDTH / KEY
+                                ; p1cb (overflow/overflow.asm).
+OVF_IDX_SCRSTMT   equ 33     ; scr_tenant (overflow/scrstmt.asm + overflow/pgmedit.asm): SCREEN / COLOR / WIDTH / KEY
                                 ; and DELETE / AUTO / RENUM, C = the token, HL = the cursor; DE / HL out = the
                                 ; main continuation (main's ex_scr). page 1, calling main back through p1cb.
 ; EXBRSA ($FAF8): the published MSX2 work-area cell for the MSX2 SUB-ROM slot id. Not written: it belongs to the
 ; real MSX2 SUB-ROM, ours is its own (marker "ZB"), and both MSX1 references leave it 0. Our dispatch uses
-; SUB_SLOT. Kept as a documented address (MSX2 TH work-area map).
+; OVF_SLOT. Kept as a documented address (MSX2 TH work-area map).
 ; Evidence: evidence/subsig_probe.out.
 
 ; --- D-MSGENC: error-message phrase escapes -- RETIRED BY DT-6 ----------------
 ; The error-message phrase escapes no longer exist: every message is plain text, and only MSGESC_SUB (below)
 ; is a special byte.
 
-; --- D-MSGSUB: the SUB-ROM-HOSTED marker (docs/spec-basic-msgsub.md §3.1) -----
-; A message body that is just this byte means "the text lives in the sub-ROM page-1 tenant SUBROM_IDX_ERRMSG,
+; --- D-MSGSUB: the overflow ROM-HOSTED marker (docs/spec-basic-msgsub.md §3.1) -----
+; A message body that is just this byte means "the text lives in the overflow ROM page-1 tenant OVF_IDX_ERRMSG,
 ; keyed on ERRFLG"; print_msg_stopcr's pm_sub arm dispatches and the tenant emits through BIOS CHPUT. Main keeps
 ; the CRLF and the run-mode " in <line>" suffix.
 ; It is the only byte below $20 a message body may contain (tests/test_msgenc.py refuses any other control
 ; byte); the decoder tests it and pchars everything else.
-MSGESC_SUB      equ     6       ; body = this byte alone -> the sub-ROM tenant
+MSGESC_SUB      equ     6       ; body = this byte alone -> the overflow ROM tenant
 
 ; --- D-WSZERO S11 (2026-10-15): the host-fit guards ---------------------------
 ; Transient cells moved into idle published bytes. Each guest's last byte must stay below its host's next

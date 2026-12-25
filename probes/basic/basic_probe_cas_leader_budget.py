@@ -30,9 +30,9 @@ WHAT IT MEASURES, AND WHY IT IS TRUSTWORTHY
   * A run can reuse a cached WAV (--wav), so the read path is the only variable
     between runs.
 
-  ⚠️ openMSX breakpoints are ADDRESS-ONLY. The sub-ROM shares page-1 addresses
+  ⚠️ openMSX breakpoints are ADDRESS-ONLY. The overflow ROM shares page-1 addresses
   with resident BASIC, so a bp on a page-1 address MUST carry `[pc_in_slot 0]`
-  or sub-ROM code trips it -- the first cut of this instrument had `le_tok_skip`
+  or overflow ROM code trips it -- the first cut of this instrument had `le_tok_skip`
   (sub $68E6) masquerading as `cal_fill_fail` (resident $68E6) and produced a
   confident, entirely fictional "TAPIN short read" trace. The BIOS entries used
   here are page-0 and unambiguous; `--symbols` adds the page-1 attribution
@@ -149,10 +149,10 @@ def trace_load(machine: str, wav: str, want_len: int,
 
     events = [(emulated_t, tag)]. With `symbols`, the page-1 attribution points
     (dispatch_line / tokenise trampoline / store_line / cal_refill) are added,
-    qualified to primary slot `main_slot` -- on a merged machine the sub-ROM
+    qualified to primary slot `main_slot` -- on a merged machine the overflow ROM
     lives at the SAME page-1 addresses, so an unqualified bp measures the wrong
     ROM. `main_slot="any"` drops the qualifier, which is correct ONLY on a
-    machine with no sub-ROM."""
+    machine with no overflow ROM."""
     log_fd, log_path = tempfile.mkstemp(suffix=".log", prefix="casbudget_")
     os.close(log_fd)
     out_fd, out_path = tempfile.mkstemp(suffix=".txt", prefix="casbudget_")
@@ -169,7 +169,7 @@ def trace_load(machine: str, wav: str, want_len: int,
                                "cal_refill") if k not in sym]
         if missing:
             raise SystemExit(f"{symbols}: missing symbols {missing}")
-        # MS = the slot qualifier. Without it the sub-ROM trips these. See the
+        # MS = the slot qualifier. Without it the overflow ROM trips these. See the
         # module docstring -- this exact mistake produced a fictional trace.
         qual = "{}" if main_slot == "any" else "{[pc_in_slot %s]}" % main_slot
         extra = "\n".join([
@@ -353,7 +353,7 @@ def main() -> int:
     ap.add_argument("--main-slot", default=None,
                     help="primary slot holding zerobas BASIC, for the --symbols "
                          "breakpoints (default 0; 'any' drops the slot qualifier, "
-                         "correct only on a machine with no sub-ROM)")
+                         "correct only on a machine with no overflow ROM)")
     ap.add_argument("--wav", help="reuse a previously recorded WAV (skips SAVE)")
     ap.add_argument("--keep-wav", help="write the recorded WAV here and keep it")
     args = ap.parse_args()
@@ -361,7 +361,7 @@ def main() -> int:
     machine = (args.machine or os.environ.get("ZEROBAS_BASIC_MACHINE")
                or "zerobas_MSX1_EU_DISK")
     TS.ZB_MACHINE = machine
-    # Slot 0 keeps the sub-ROM, which shares page-1 addresses, out of the
+    # Slot 0 keeps the overflow ROM, which shares page-1 addresses, out of the
     # page-1 breakpoints.
     main_slot = args.main_slot or "0"
     print(f"cassette leader-budget probe: {args.lines} lines on {machine}"

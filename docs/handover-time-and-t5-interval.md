@@ -118,7 +118,7 @@ Measured on the current tree by `make basic-reloc`.
 * `TIME` ≈ 52–75 B · T5 ≈ 48 B+ ⇒ together **~100–125 B+**, all page 1.
 * **Promotion cannot help.** It moves low → page 1, and low is the *emptier* wall
   ([[promotion-funds-low-region]] — the walls are coupled and low is at 5 B).
-* ⇒ the lever is a **carve** ([[subrom-tenant-playbook]]): a page-1 cluster moved
+* ⇒ the lever is a **carve** ([[overflow-tenant-playbook]]): a page-1 cluster moved
   into the sub-ROM as a tenant.
 
 **Recommendation: size ONE carve against BOTH needs, not two carves.** Funding them

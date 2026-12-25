@@ -5,7 +5,7 @@
       *"without a reference"* — **a sentence about the MACHINE, for a fault in
       the PROBE.** Three new rows whose answer is `Missing operand` (ERR 24, not
       in the list) were reported as unscored while BOTH machines had printed it.
-      ✅ **FIXED IN `lrvar` ONLY**: alphabet re-derived from `sub/errmsg.asm` +
+      ✅ **FIXED IN `lrvar` ONLY**: alphabet re-derived from `overflow/errmsg.asm` +
       main's `err_msgtab` (15 → 37), and an unclassifiable NON-EMPTY screen now
       returns `<UNREADABLE: …>`, deliberately **not** a sentinel, so the gate
       scores it RED and carries the text. K-LT3 plants the omission back and the
@@ -40,7 +40,7 @@
       unreadable.
       ➡️ **ONE SHARED, DERIVED ALPHABET EXISTS**:
       [`probes/lib/errmsg_alphabet.py`](../../probes/lib/errmsg_alphabet.py) reads the
-      messages out of `sub/errmsg.asm` **and** the escape-encoded main-ROM
+      messages out of `overflow/errmsg.asm` **and** the escape-encoded main-ROM
       strings, expanding `MSGESC_*` from the `equ` comments in
       [`basic/sysvars.inc`](../../basic/sysvars.inc) rather than restating them — 39
       messages, with known-answer arms including a NEGATIVE one for the

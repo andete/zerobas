@@ -33,13 +33,13 @@
       uses for its own state, one group at a time, out to its own RAM (the RAM map); (4) the FCBs themselves: whether
       zerobas's file engine should keep its state in them is a design question -- ask Joost before.
       THE ORDER (read from zerobas's own source, 2026-11-24): zerobas's file blocks are 267 B a channel, MAXFILES+1 of
-      them (sub/strheap.asm strheap_chantab, FCH_CTXSZ) -- the reference's 265-byte FCB + its 2-byte table entry -- but
+      them (overflow/strheap.asm strheap_chantab, FCH_CTXSZ) -- the reference's 265-byte FCB + its 2-byte table entry -- but
       they sit BELOW the string pool, and the pool sits under HIMEM: [blocks][strings]HIMEM, where the reference has
       STKTOP[strings]MEMSIZ[FILTAB table + FCBs]HIMEM. Same pieces, same total (so FRE agrees), other order. So steps
       (1) + (2) of the plan are ONE unit: swap the order (blocks between MEMSIZ and HIMEM, strings between STKTOP and
       MEMSIZ: strheap_chantab / strheap_floor / strheap_ceiling, the file engine's block lookup, CLEAR / MAXFILES), then
       write the cells and FILTAB's table by the measured rule. FRE and every file / string suite are the regression check.
-      THE DESIGN (2026-11-24, from sub/strheap.asm): the whole map is DERIVED from HIMEM (C = min(HIMEM, TXTCEIL)),
+      THE DESIGN (2026-11-24, from overflow/strheap.asm): the whole map is DERIVED from HIMEM (C = min(HIMEM, TXTCEIL)),
       POOLSIZE and MAXF in three routines -- strheap_floor (C - POOLSIZE), strheap_chantab (floor - (MAXF+1) * 267),
       strheap_varceil (= chantab, clamped to CSP) -- plus main ROM heap_reset (FRETOP := C) and layout_from_himem (the
       cells, boot only). THE SWAP = new derivations: MEMSIZ = C - (MAXF+1) * 267 - 2; chantab = MEMSIZ + 2 (the blocks
@@ -54,7 +54,7 @@
       how zerobas reordered its memory with FRE unchanged, and the measured numbers as acceptance (C-BIOS's own BASIC
       cartridge has CLEAR / MAXFILES too).
 
-      ✅ STEPS (1)+(2) DONE 2026-11-24: the order is MS-BASIC's. sub/strheap.asm strheap_memsiz = min(HIMEM,TXTCEIL)
+      ✅ STEPS (1)+(2) DONE 2026-11-24: the order is MS-BASIC's. overflow/strheap.asm strheap_memsiz = min(HIMEM,TXTCEIL)
       - (MAXF+1)*267 - 2; the pool is [MEMSIZ - POOLSIZE, MEMSIZ) and the GC compacts against MEMSIZ; the channel
       blocks sit at FILTAB = MEMSIZ + 2 (table 2*(MAXF+1) B, then FCB #0..); varceil = STKTOP. sh_ctl_reset publishes
       STKTOP, main's heap_cells (basic/main.asm, past the low region's pins) MEMSIZ / FRETOP / FILTAB / NULBUF from it at
@@ -101,7 +101,7 @@
       frees only one host byte for the two it needs. KEYARG is TRANSIENT (written right before each keystr tenant
       call), so what differs is a leftover, not live state. It needs 1 byte, or a store of 0 after the call (a
       code change). Also still in SLTWRK, all 0 after boot so not in the diff: SUBSLOT2 $FD0B (an unused equate),
-      SUB_PING $FD0C and SUB_INT_DELTA $FD0D (self-test cells), STRPTR $FD0E-$FD0F (transient, in the disk ABI) --
+      OVF_PING $FD0C and OVF_INT_DELTA $FD0D (self-test cells), STRPTR $FD0E-$FD0F (transient, in the disk ABI) --
       5 B more if SLTWRK is to be empty.
       ⚠️ THE HOSTS' OWN RISK: an RS-232 cartridge (RS2IQ is its queue on an MSX1) or an MSX1 kanji / ROMA-KANA
       extension (CHRCNT / ROMA / MODE) would write $FAF5-$FB02; nothing on the VG-8020 does.

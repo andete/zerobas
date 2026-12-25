@@ -1,7 +1,7 @@
 import os, re, subprocess, json, sys
 
 TARGETS = ['basic/interp.asm','basic/kwtable.inc','basic/sysvars.inc',
-           'basic/usr.asm','sub/deftype.asm']
+           'basic/usr.asm','overflow/deftype.asm']
 BASE = '7aadd36^'
 
 def run(*a):

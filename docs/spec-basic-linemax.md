@@ -106,9 +106,9 @@ move already made once for `DETOKBUF`:
 | `DETOKBUF` | `$BE00` | unchanged |
 
 **Page 2 is safe during the crunch.** The tokeniser runs as a page-0 sub-ROM
-tenant via `subrom_call`, whose contract is args "marshalled in **page-2/3 RAM**
-by the caller" ([`basic/subromcall.asm@d0e9692:34`](../basic/subromcall.asm)); `CALSLT`
-switches page 0 only, and `sub/detok.asm` already fills `DETOKBUF` at `$BE00`
+tenant via `ovf_call`, whose contract is args "marshalled in **page-2/3 RAM**
+by the caller" ([`basic/subromcall.asm@d0e9692:34`](../basic/ovfcall.asm)); `CALSLT`
+switches page 0 only, and `overflow/detok.asm` already fills `DETOKBUF` at `$BE00`
 from a tenant. This was the item's stated risk and it does not hold.
 
 **Cost: 768 bytes of BASIC program space** (`TXTBASE $8001..TXTMAX`: 15871 →
@@ -261,11 +261,11 @@ reusable part.
 ### 6.1 🔴 §3 counted TWO buffers. There are THREE.
 
 `DETOKBUF` — LIST / ASCII-SAVE's render target — **is sized from `LINEMAX`**, and
-this spec never mentioned it. [`spec-basic-subrom-wave3-detok.md`](spec-basic-subrom-wave3-detok.md)
+this spec never mentioned it. [`spec-basic-overflow-rom-wave3-detok.md`](spec-basic-overflow-rom-wave3-detok.md)
 §0.2 derives its 512 bytes as *"every char a `?`→PRINT (5× per char) = 95×5 = 475"*,
 and that spec's §5 **considered the 255-character case explicitly and dismissed it**
 because "the source line is capped at 96 bytes, not 255". R-1 removes that premise.
-[`sub/detok.asm pchar`](../sub/detok.asm)'s `pchar` says in as many words: *"No
+[`overflow/detok.asm pchar`](../overflow/detok.asm)'s `pchar` says in as many words: *"No
 overflow check (the buffer is sized for the worst case)"*.
 
 So R-1 would have turned a second, previously-safe unbounded buffer into a

@@ -136,7 +136,7 @@ same kind of object.
 LOW BYTE against a fixed page (`ld h,high FN_PAREA`, `FN_SLOTP` is one byte); a
 pool frame is at an arbitrary 16-bit address, so the slot walk becomes 16-bit
 through `sub/deffn.asm`, the formal lookup in `sub/arrays.asm`, the GC root walk
-`sg_walk_fnframe` in `sub/strheap.asm`, and `basic/usr.asm`'s in-progress test.
+`sg_walk_fnframe` in `overflow/strheap.asm`, and `basic/usr.asm`'s in-progress test.
 That is a slice, not an edit — and it is why this went back to Joost rather than
 being built under the authorisation he had already given for a different shape.
 

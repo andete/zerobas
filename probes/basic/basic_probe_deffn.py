@@ -42,7 +42,7 @@ Two subject rows are a silent wrong answer today, which is why they are here.
 `Undefined user function` on both references and read `0` on zerobas, parsed as
 an ordinary subscripted array reference. This project ranks a silent wrong
 answer worse than the refusal beside it, and ERR 18 already ships
-(`err_msgtab` entry 18, `sub/errmsg.asm` `em_undef_fn`).
+(`err_msgtab` entry 18, `overflow/errmsg.asm` `em_undef_fn`).
 """
 from __future__ import annotations
 

@@ -1,7 +1,7 @@
 # D-NGRAM14 / D-EXPNEG — one `fac_dbl_int16`, and the EXP special case its rows refuted
 
 *2026-08-30. `basic/float-arith.asm` (the body), `basic/expr.asm` (two reachers
-+ the EXP fix), `sub/fp_exp.asm` (the underflow alias). Probe
++ the EXP fix), `overflow/fp_exp.asm` (the underflow alias). Probe
 `evidence/ngram14_probe.py`, arms `evidence/ngram14_knives.py`.*
 
 **Cost: −15 B** — page-0 low 107 → **112**, main page 1 351 → **361**. Sub page 1
@@ -29,7 +29,7 @@ publish it as an int16 in DE and return to my caller*:
 Two reachers are in `expr.asm` (page 1, 351 B free) and two in
 `float-arith.asm` (page-0 low, 107 B free). Siting the body in **page 1** puts
 the saving where the bytes are least scarce and costs the low region nothing —
-so that is what I built first. It assembles cleanly, and `subrom-closure-check`
+so that is what I built first. It assembles cleanly, and `ovf-closure-check`
 refuses it:
 
 ```
@@ -62,7 +62,7 @@ on the pre-carve tree first, so the two DIFFs below are **not** this slice's:
 `evmc_exp_huge` answers **0** for `EXP(-huge)` where both references answer
 `Overflow`, and its comment says *"not an error"*. I measured the references,
 found them unanimous, mapped the domain, and removed the special case — and did
-the matching thing in `sub/fp_exp.asm`, where `fexp_underflow` zeroed FAC
+the matching thing in `overflow/fp_exp.asm`, where `fexp_underflow` zeroed FAC
 silently while `fexp_overflow` two lines above called `penderr_set`.
 
 The rows all moved the way I predicted. Both knives scored exact. And
@@ -163,4 +163,4 @@ row set of tidy round answers would have scored this knife as inert.
 | the collapse saves 15 B | `make basic-reloc` | +5 low, +10 page 1 |
 | every site is rewired | S1 counts them in the source | 1 run (the body), 2 `jp` reachers, 1 fallthrough |
 | `EXP(-huge)` should raise | the project's own adjudication | **refuted** — §12.9 calls the reference's Overflow a bug; reverted |
-| the page-1 siting is cheaper | `subrom-closure-check` | refused: two reachers run with page 1 switched out |
+| the page-1 siting is cheaper | `ovf-closure-check` | refused: two reachers run with page 1 switched out |

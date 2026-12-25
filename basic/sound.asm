@@ -7,7 +7,7 @@
 ;   SOUND register, value    write one byte to a PSG register
 ;
 ; SOUND is a synchronous single register write: no interrupt, no queue, no
-; sub-ROM tenant (spec-basic-audio-play.md §3.D). C-BIOS's boot GICINI leaves the
+; overflow ROM tenant (spec-basic-audio-play.md §3.D). C-BIOS's boot GICINI leaves the
 ; PSG quiet (amplitudes 0), so a fresh SOUND needs no init of ours. Stopping the
 ; music on an error or a break is the BIOS's GICINI.
 ;

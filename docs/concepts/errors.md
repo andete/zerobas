@@ -256,8 +256,8 @@ in [basic/arrays.asm](../../basic/arrays.asm) prints the message and
 
 Messages are looked up by code: `err_msgtab` in
 [basic/missing.asm](../../basic/missing.asm) covers 1–25, and most of its
-entries defer to the sub-ROM's table, `errmsg_tenant` in
-[sub/errmsg.asm](../../sub/errmsg.asm), which also holds 50–59. A code it does
+entries defer to the overflow ROM's table, `errmsg_tenant` in
+[overflow/errmsg.asm](../../overflow/errmsg.asm), which also holds 50–59. A code it does
 not hold is offered to the documented error-print hook `H.ERRP` (`&HFEFD`) in
 MS-BASIC's convention: the code in E, the text to print in HL, preset to
 `Unprintable error`. zerobas's disk ROM claims the hook and prints 60–71
@@ -295,4 +295,4 @@ visible side effect, so such a statement checks its argument before acting:
 - `make nodiskerr-acceptance` — `Disk offline` on an empty drive.
 - `make missing-acceptance` — `H.ERRO` is called once per error and can change
   the code (rows `he-count`, `he-rewrite`).
-- `make unit-test` — includes the sub-ROM message-table bound check.
+- `make unit-test` — includes the overflow ROM message-table bound check.

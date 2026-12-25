@@ -40,7 +40,7 @@ LOW = int(re.search(r"^BASIC_ORG:\s+equ\s+\$([0-9A-Fa-f]+)",
 # strings are lowercase.
 # Messages that are not main-resident are not decoded here: they are pinned,
 # with their exact text, in tests/test_msgsub.py's EXPECT dict, which reads the
-# sub-ROM image the same way. Moving a message between the two images means
+# overflow ROM image the same way. Moving a message between the two images means
 # moving its row between the dicts in the same edit, or the assertion is lost.
 EXPECT = {
     "err_mem":              "Out of memory",
@@ -136,7 +136,7 @@ def main():
 
     # The byte err_subhosted holds must still be the one escape the decoder
     # dispatches on; a plain-text "tidy-up" would print a raw control character
-    # instead of reaching the sub-ROM tenant.
+    # instead of reaching the overflow ROM tenant.
     if rom[syms["err_subhosted"] - LOW] != syms["MSGESC_SUB"]:
         fails.append(f"err_subhosted no longer holds MSGESC_SUB "
                      f"({rom[syms['err_subhosted'] - LOW]} vs {syms['MSGESC_SUB']})")
@@ -144,7 +144,7 @@ def main():
         print("PASS  escape   err_subhosted is exactly MSGESC_SUB")
 
     # The independence check for err_overflow / err_linebuf_overflow lives in
-    # tests/test_msgsub.py: both strings are sub-ROM em_table rows there, each
+    # tests/test_msgsub.py: both strings are overflow ROM em_table rows there, each
     # compared exactly, so a re-shared blob (ERR 25 as `Line buffer Overflow`)
     # fails there. The reason for the control is unchanged: the 9 B saving is
     # tempting and nothing else notices.

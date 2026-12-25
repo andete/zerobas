@@ -23,7 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import knife_guard
 
 TMP = "/tmp/zerobas"
-EXPR, FARITH, FEXP = "basic/expr.asm", "basic/float-arith.asm", "sub/fp_exp.asm"
+EXPR, FARITH, FEXP = "basic/expr.asm", "basic/float-arith.asm", "overflow/fp_exp.asm"
 ROW = re.compile(r"^([rxc]\w*\.\S+)\s+(.*?)\s+(SAME|DIFF)\s*$")
 PROBE = "python3 scratchpad/ngram14_probe.py zb"
 

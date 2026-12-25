@@ -26,7 +26,7 @@ def load_syms(path):
     return syms
 
 SYMS = {}
-for p in ("build/basic-reloc.sym", "build/sub.sym"):
+for p in ("build/basic-reloc.sym", "build/overflow.sym"):
     for k, v in load_syms(p).items():
         SYMS.setdefault(k, v)
 

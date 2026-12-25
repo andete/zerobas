@@ -4,11 +4,11 @@ SPDX-License-Identifier: BSD-2-Clause
 -->
 # D-PAINTSCAN — the scan cache was built, measured, and DECLINED
 
-> Since 2026-12-25 `PAINT` is [`sub/paint.asm`](../sub/paint.asm), which looks at the screen with the BIOS's `SCANR` and `SCANL`, in the references' order.
+> Since 2026-12-25 `PAINT` is [`overflow/paint.asm`](../overflow/paint.asm), which looks at the screen with the BIOS's `SCANR` and `SCANL`, in the references' order.
 > See [`PAINT`](keywords/PAINT.md). The measurements here still stand; the code they name is gone.
 
 **2026-08-25**, on [`spec-basic-paintvram.md`](spec-basic-paintvram.md) §7's filed
-residual. **No ROM change shipped.** `sub.rom` is `ae796ccb` before and after,
+residual. **No ROM change shipped.** `overflow.rom` is `ae796ccb` before and after,
 sub page 0 free 2464 B both sides.
 
 Instruments (all committed): `evidence/paintscan_scout.py` (hit-rate pricing),

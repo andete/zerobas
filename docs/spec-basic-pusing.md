@@ -113,7 +113,7 @@ ex_print_using:  or  a / cp COLON  ->  loc_missing        +9 B   (24)
 ```
 
 **Main page 1: 83 → 89 B**, read from clean — the arithmetic exactly. ROM
-`24d8e393` → `71f79f1e`, `sub.rom` unmoved.
+`24d8e393` → `71f79f1e`, `overflow.rom` unmoved.
 
 🎯 **THE EOL TEST IS WHAT SPLITS THE OLD SHARED TAIL.** `str_eval` declines both
 for *"nothing is here"* and for *"this is not a string"*, and the references
@@ -129,7 +129,7 @@ suppresses the newline. The new check sits before `pu_main`'s first entry only.
 ## 6. 🔬 Knives — 4 of 5 EXACT, one cut per rule
 
 `evidence/pusing_knives.py` / `pusing_knives.out`. Five cuts, one per rule the
-slice introduced. Restore byte-exact (`71f79f1e`), `sub.rom` unmoved throughout.
+slice introduced. Restore byte-exact (`71f79f1e`), `overflow.rom` unmoved throughout.
 
 | knife | re-merges | predicted | moved | |
 |---|---|---|---|---|

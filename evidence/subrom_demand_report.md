@@ -62,8 +62,8 @@ reading.
 
 ### A.2 What lives where, in plain terms
 
-Sources: `docs/concepts/rom-layout.md` (whole), `docs/subrom-tenant-playbook.md`
-§1–§3, `docs/spec-basic-subrom.md` WAVE-1 amendments, `basic/main.asm:54-526`
+Sources: `docs/concepts/rom-layout.md` (whole), `docs/overflow-tenant-playbook.md`
+§1–§3, `docs/spec-basic-overflow-rom.md` WAVE-1 amendments, `basic/main.asm:54-526`
 (include order), `basic/subromcall.asm` header comments.
 
 * **Main ROM, slot 0, `$2765-$7FFF`** is ONE contiguous assembly

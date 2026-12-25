@@ -3,8 +3,8 @@
 # SPDX-License-Identifier: BSD-2-Clause
 
 """Carve scout — size a candidate page-1 cluster AND test whether it can legally
-become a page-0 sub-ROM tenant. Run this BEFORE writing any eviction code
-(subrom-tenant-playbook: "measure + classify BEFORE implementing").
+become a page-0 overflow ROM tenant. Run this BEFORE writing any eviction code
+(overflow-tenant-playbook: "measure + classify BEFORE implementing").
 
 TWO INDEPENDENT QUESTIONS, and conflating them is how a carve gets mis-sized:
 
@@ -32,14 +32,14 @@ Usage:
     # legality: can these entry points run as a page-0 tenant?
     python3 tools/carve_scout.py build/basic-reloc.sym --entries do_cload,do_tape_prog
 
-    python3 tools/carve_scout.py build/basic-reloc.sym --entries do_cload --why subrom_call
+    python3 tools/carve_scout.py build/basic-reloc.sym --entries do_cload --why ovf_call
 
 Escapes named by `--plumbing` are reported separately as re-expressible: they are
-the tenant ABI itself (`subrom_call`, `vars_reset`), which
-a tenant does not need because it IS the sub-ROM. Everything else is a BLOCKER.
+the tenant ABI itself (`ovf_call`, `vars_reset`), which
+a tenant does not need because it IS the overflow ROM. Everything else is a BLOCKER.
 NOTE the distinction that matters: plumbing reached DIRECTLY from cluster code is
 re-expressible; plumbing reached THROUGH a main page-1 routine you are NOT moving
-is NOT -- you cannot rewrite `tokenise`'s call to `subrom_call` from the sub side.
+is NOT -- you cannot rewrite `tokenise`'s call to `ovf_call` from the sub side.
 The report separates these.
 
 DATA REFERENCES COUNT AS ESCAPES (D-EVLNO, 2026-08-05). Question 2 used to walk
@@ -83,7 +83,7 @@ from basic_org import BASIC_ORG  # noqa: E402  (D-CBIOS032: one definition)
 
 PAGE1 = 0x4000
 LOWREGION = BASIC_ORG
-DEFAULT_PLUMBING = ("subrom_call", "vars_reset")
+DEFAULT_PLUMBING = ("ovf_call", "vars_reset")
 _LBL = re.compile(r'^([A-Za-z_]\w*):')
 
 

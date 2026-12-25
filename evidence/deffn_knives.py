@@ -20,7 +20,7 @@ House rules, each of which has cost this project a measurement:
   * `rm -rf build` before EVERY build, because a write landing in the same mtime
     tick as the previous restore can still leave make deciding nothing changed;
   * hash ALL THREE artefacts and assert the RIGHT ONE moved. This is a two-ROM
-    tree: a `sub/*.asm` cut moves `build/sub.rom` and leaves `basic-reloc.rom`
+    tree: a `sub/*.asm` cut moves `build/overflow.rom` and leaves `basic-reloc.rom`
     byte-identical; a `basic/*.asm` cut does the mirror (and also moves the
     merged `zerobas-main-eu.rom`). Getting that expectation the wrong way round
     is how a perfect cut reads as "the knife did not take";
@@ -119,14 +119,14 @@ import probe_report                                               # noqa: E402
 
 SRCS = [ROOT / p for p in ("basic/deffn.asm", "basic/print.asm",
                            "basic/interp.asm", "sub/deffn.asm")]
-ROMS = [ROOT / "build/basic-reloc.rom", ROOT / "build/sub.rom",
+ROMS = [ROOT / "build/basic-reloc.rom", ROOT / "build/overflow.rom",
         ROOT / "build/zerobas-main-eu.rom"]
-RNAMES = ["basic-reloc.rom", "sub.rom", "zerobas-main-eu.rom"]
+RNAMES = ["basic-reloc.rom", "overflow.rom", "zerobas-main-eu.rom"]
 ORIG = {p: p.read_text() for p in SRCS}
 PROBE = ["python3", "probes/basic/basic_probe_deffn.py", "--gate", "--strict"]
 
 MAIN_MOVES = {"basic-reloc.rom", "zerobas-main-eu.rom"}
-SUB_MOVES = {"sub.rom"}
+SUB_MOVES = {"overflow.rom"}
 
 # (name, file, old, new, predicted DIFF labels, predicted BLANK labels, moves)
 KNIVES = [

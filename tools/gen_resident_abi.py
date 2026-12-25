@@ -2,16 +2,16 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 
-"""Generate the sub-ROM's resident-ABI import (docs/spec-basic-subrom-mathpack.md §4).
+"""Generate the overflow ROM's resident-ABI import (docs/spec-basic-overflow-rom-mathpack.md §4).
 
-Sub-ROM page-1 tenants call back into a fixed set of main-ROM page-0-resident
-routines (docs/spec-basic-subrom-mathpack.md §4; sub/lineedit.asm's vars_reset
+Overflow ROM page-1 tenants call back into a fixed set of main-ROM page-0-resident
+routines (docs/spec-basic-overflow-rom-mathpack.md §4; overflow/lineedit.asm's vars_reset
 call, docs/spec-eviction-g4-space.md §4). Their absolute addresses live in
 build/basic-reloc.sym and shift whenever the page-0 low region changes (any
 edit to basic/float-arith.asm / basic/str-engine.asm / basic/input.asm /
-basic/subromcall.asm / basic/arrays.asm, all assembled below $4000). This tool re-extracts exactly the routines the sub-ROM needs
-from a fresh build/basic-reloc.sym and emits pasmo equates the sub-ROM build
-includes, so a page-0-low shift cannot leave a stale sub.rom calling wrong
+basic/ovfcall.asm / basic/arrays.asm, all assembled below $4000). This tool re-extracts exactly the routines the overflow ROM needs
+from a fresh build/basic-reloc.sym and emits pasmo equates the overflow ROM build
+includes, so a page-0-low shift cannot leave a stale overflow.rom calling wrong
 addresses.
 
 Fails loudly (nonzero exit) if:
@@ -21,7 +21,7 @@ Fails loudly (nonzero exit) if:
     by absolute address (page 0 is switched out while the page-1 tenant
     runs, spec §2).
 
-    python3 tools/gen_resident_abi.py build/basic-reloc.sym sub/basic-resident-abi.inc
+    python3 tools/gen_resident_abi.py build/basic-reloc.sym overflow/basic-resident-abi.inc
 """
 from __future__ import annotations
 
@@ -34,11 +34,11 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ram_map  # noqa: E402
 
-# The resident-ABI surface the sub-ROM's page-1 tenants need: compute-only
-# leaves, all page-0-resident (docs/spec-basic-subrom-mathpack.md §4). The
+# The resident-ABI surface the overflow ROM's page-1 tenants need: compute-only
+# leaves, all page-0-resident (docs/spec-basic-overflow-rom-mathpack.md §4). The
 # CIRCLE-parse tenant (sub/circleparse.asm) needs flt_to_int16 for its 8.8/brad
 # rounds; fp_atan/fp_exp/fp_log/fp_pow/fp_sin/fp_cos/fp_tan/fp_rnd reuse a
-# subset. vars_reset (docs/spec-eviction-g4-space.md §4) is sub/lineedit.asm's
+# subset. vars_reset (docs/spec-eviction-g4-space.md §4) is overflow/lineedit.asm's
 # relink-tail call (basic/arrays.asm). Never add a symbol here without updating
 # the spec and the calling tenant's own header comment that documents its exact
 # resident-ABI list.
@@ -62,7 +62,7 @@ REQUIRED_SUB = [
     "flt_to_int16",
     "vars_reset",
     "raise_now",
-    # PRINT USING's numeric renderer (sub/punum.asm) formats the live value with
+    # PRINT USING's numeric renderer (overflow/punum.asm) formats the live value with
     # the main ROM's own float formatter, so `PRINT USING` and `PRINT` cannot
     # disagree about what a number looks like (basic/float.asm).
     "flt_fmt",
@@ -73,9 +73,9 @@ REQUIRED_SUB = [
     "rl_vpoke",
     "rl_vaddr",
     "rl_lastrow",
-    # The sub ROM's page-0 interrupt handler (sub/sub.asm sub_isr) reaches the
+    # The overflow ROM's page-0 interrupt handler (overflow/overflow.asm ovf_isr) reaches the
     # real ISR through CLPRIM at this main page-0 helper (basic/island-0b18.asm).
-    "sub_isr_main",
+    "ovf_isr_main",
     # The paint tenant's border test, in main's low region.
     # The console's bottom row (CRTCNT + CNSDFG), read by the line editor.
     "crt_rows",
@@ -125,11 +125,11 @@ Profile = collections.namedtuple("Profile", "code ram what p0cb",
 # mistaken for a CODE import: a page-1 tenant calling one of these by absolute
 # address would find its page 0 switched out. So it is emitted under its own
 # header, and check_tenant_closure.py's seed scan stops there.
-P0CB_HEADER = ("; --- page-0 call-back (p0cb) targets: zerobas-sub's p0cb / p1cb reach "
+P0CB_HEADER = ("; --- page-0 call-back (p0cb) targets: zerobas-overflow's p0cb / p1cb reach "
                "these through CLPRIM, never by absolute address ---")
 REQUIRED_SUB2_P0CB: list[str] = [
-    # Every name is aliased `p0_`: the file is shared with zerobas-sub, which has
-    # its own skip_spaces (sub/readdata.asm), and the prefix says at each call
+    # Every name is aliased `p0_`: the file is shared with zerobas-overflow, which has
+    # its own skip_spaces (overflow/readdata.asm), and the prefix says at each call
     # site that the address is for p0cb's IX, never for a `call`.
     "p0_chrgtr=chrgtr",         # sub2's RST 10h (s2_chrgtr)
     "p0_outdo=outdo",           # sub2's RST 18h (s2_outdo)
@@ -172,12 +172,12 @@ REQUIRED_SUB2_P0CB: list[str] = [
     "p0_hrunc_stke=hrunc_stke",
     "p0_cas_open_match=cas_open_match",
     "p0_cas_write_ea_header=cas_write_ea_header",
-    # SAVE / CSAVE / BSAVE / LOAD / CLOAD / BLOAD / RUN <name>, sub/loadsave.asm.
+    # SAVE / CSAVE / BSAVE / LOAD / CLOAD / BLOAD / RUN <name>, overflow/loadsave.asm.
     # CONTINUATIONS (returned in DE, never p0cb'd):
     "p0_run_prog=run_prog",   # LOAD ,R / RUN <name>
     # (p0_bp_ret above doubles as the handler's own `ret`)
     # ordinary returning routines; the loaders and writers stay main's:
-    "p0_sv_tenant=sv_tenant",         # the sub-ROM tape writers (an inline-byte call)
+    "p0_sv_tenant=sv_tenant",         # the overflow ROM tape writers (an inline-byte call)
     "p0_bload_cont=bload_cont",       # BLOAD: the load + its status, in main
     "p0_list_all=list_all",
     "p0_cas_ascii_finish=cas_ascii_finish",
@@ -187,32 +187,32 @@ REQUIRED_SUB2_P0CB: list[str] = [
     # BIOS's fixed jump-table addresses, from sysvars.inc -- not imports):
     "p0_req_operand=req_operand",
     "p0_eval_byte_checked=eval_byte_checked",
-    # The tape program reader, sub/tapeprog.asm. Its TAPION / TAPIN / TAPIOF are
+    # The tape program reader, overflow/tapeprog.asm. Its TAPION / TAPIN / TAPIOF are
     # the BIOS's fixed jump-table addresses (sysvars.inc), not imports. All are
     # p0cb tails or returning calls; the read's per-byte path imports nothing:
     "p0_load_commit_prog=load_commit_prog",   # the commit, shared with the disk LOAD
     "p0_dpl_oom=dpl_oom",             # a store overflow, shared with the disk LOAD
-    # DELETE / AUTO / RENUM, sub/pgmedit.asm (end_line_end / raise_error are imported above):
+    # DELETE / AUTO / RENUM, overflow/pgmedit.asm (end_line_end / raise_error are imported above):
     "p0_le_call_op=le_call_op",       # the lineedit tenant (LIST and the line store too)
     "p0_print_string=print_string",
     "p0_list_num=list_num",
     "p0_print_in_hl=print_in_hl",     # " in <HL>" + CRLF: RENUM's report tail
     # DATA in main's page-0 islands, read by main's print_string (through p0cb):
     "p0_rn_undefined=rn_undefined",   # "Undefined line "
-    "p0_coord_first=coord_first",     # LINE and CIRCLE (sub/grstmt.asm): the points, the colour, a number
+    "p0_coord_first=coord_first",     # LINE and CIRCLE (overflow/grstmt.asm): the points, the colour, a number
     "p0_parse_coord=parse_coord",
     "p0_gfx_mode_gate=gfx_mode_gate",
     "p0_gfx_attr_fg=gfx_attr_fg",
     "p0_gfx_eval_int16=gfx_eval_int16",
     "p0_end_or_syntax=end_or_syntax",
     "p0_eval=eval",
-    "p0_str_eval_desc=str_eval_desc", # DRAW and PLAY (sub/mcl.asm): a string, and room on the stack for one more X
+    "p0_str_eval_desc=str_eval_desc", # DRAW and PLAY (overflow/mcl.asm): a string, and room on the stack for one more X
     "p0_stk_room=stk_room",
 ]
 
 # out-path -> Profile(code symbols, ram symbols, what, p0cb symbols)
 PROFILES = {
-    "sub/basic-resident-abi.inc":  Profile(REQUIRED_SUB, [], "sub-ROM",
+    "overflow/basic-resident-abi.inc":  Profile(REQUIRED_SUB, [], "overflow ROM",
                                            REQUIRED_SUB2_P0CB),
     "disk/basic-resident-abi.inc": Profile([], REQUIRED_DISK_RAM, "disk ROM"),
 }
@@ -223,7 +223,7 @@ def profile_for(out_path: str, name: str | None = None):
 
     The explicit name exists because the path is not always the real one:
     `check_patch_freshness.py` regenerates into a temp directory to diff
-    against the tracked copy, and that path carries no `sub/` or `disk/` hint."""
+    against the tracked copy, and that path carries no `overflow/` or `disk/` hint."""
     if name is not None:
         for key, prof in PROFILES.items():
             if key.startswith(name + "/"):
@@ -242,7 +242,7 @@ def profile_for(out_path: str, name: str | None = None):
 
 # Page-0-resident ceiling. Any resident-ABI address must be strictly below the
 # end of the low region, or a page-1 CALSLT (which switches page 0 out to the
-# sub-ROM) could never call it by absolute address. The build measures
+# overflow ROM) could never call it by absolute address. The build measures
 # __MEAS_LOW_END on every run and this tool already loads the sym file it lives
 # in, so the ceiling is read from there rather than hardcoded: a hardcoded
 # constant drifts above the real label and the guard silently weakens.
@@ -298,7 +298,7 @@ def generate(sym_path: str, out_path: str, write: bool = True,
         raise SystemExit(
             "FAIL: gen_resident_abi.py: missing resident symbol(s) in "
             f"{sym_path}: {', '.join(missing)} — the resident-ABI surface "
-            "(docs/spec-basic-subrom-mathpack.md §4) could not be resolved"
+            "(docs/spec-basic-overflow-rom-mathpack.md §4) could not be resolved"
         )
 
     ceiling = low_ceiling(syms)
@@ -323,7 +323,7 @@ def generate(sym_path: str, out_path: str, write: bool = True,
         "; GENERATED FILE -- do not hand-edit. Produced by",
         "; tools/gen_resident_abi.py from build/basic-reloc.sym (Makefile rule);",
         "; regenerated on every build so a page-0-low shift can never leave this",
-        f"; {what} calling stale addresses. docs/spec-basic-subrom-mathpack.md §4.",
+        f"; {what} calling stale addresses. docs/spec-basic-overflow-rom-mathpack.md §4.",
         ";",
         "; Clean-room: every value below is an address inside THIS project's own",
         "; main ROM, read out of our own build's symbol file. Nothing here is derived",
@@ -359,7 +359,7 @@ def generate(sym_path: str, out_path: str, write: bool = True,
 # Where the names are declared, for the comment carry-over above. Sorted globs
 # keep the generator deterministic: check_resident_abi.py re-runs it in memory
 # and diffs byte-for-byte.
-ORIGIN_TREES = ("basic/*.inc", "basic/*.asm", "sub/*.inc", "sub/*.asm")
+ORIGIN_TREES = ("basic/*.inc", "basic/*.asm", "overflow/*.inc", "overflow/*.asm")
 _ORIGIN_EQU = re.compile(r"^([A-Za-z_]\w*)\s+equ\s+[^;]*;\s*(.+?)\s*$",
                          re.IGNORECASE)
 

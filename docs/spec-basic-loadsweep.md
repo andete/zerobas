@@ -51,7 +51,7 @@ tree has **36**. Six more sites sat in `basic/str-engine.asm` and three in
 of the tree**, and the header is the first place anyone will look.
 
 Two proven routines came back with **zero** dead loads — `skip_spaces`
-(`sub/readdata.asm`) and `ldr_skipsp` (`sub/lineedit.asm`) — which is D-RETLN's
+(`overflow/readdata.asm`) and `ldr_skipsp` (`overflow/lineedit.asm`) — which is D-RETLN's
 160 B carve still holding, measured rather than assumed.
 
 ---

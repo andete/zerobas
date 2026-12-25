@@ -39,7 +39,7 @@ def _restore_all(verbose=True):
                 print(f"🔴 LEFTOVER PLANT in {f} -- restored from sidecar")
     return n
 
-ROMS = ("build/zerobas-main-eu.rom", "build/sub.rom")
+ROMS = ("build/zerobas-main-eu.rom", "build/overflow.rom")
 S = "basic/sysvars.inc"
 ARMS = {
     "K-PB1": (S, "PU_NUM          equ     DETOKBUF + 256      ; PRINT USING numeric render buffer,",

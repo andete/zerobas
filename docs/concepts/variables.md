@@ -240,7 +240,7 @@ multiplication per dimension, last dimension first.
 after `RUN`, `NEW`, `CLEAR`, `MAXFILES` and a program edit and writes `VARTAB`;
 `STREND` is written wherever the array block's end moves; `clear_vars` resets
 the type table, which `ex_deftype` ([basic/usr.asm](../../basic/usr.asm)) and
-[sub/deftype.asm](../../sub/deftype.asm) fill.
+[overflow/deftype.asm](../../overflow/deftype.asm) fill.
 
 ## Related pages
 

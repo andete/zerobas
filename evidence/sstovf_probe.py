@@ -8,7 +8,7 @@ tier and found FOUR that no behavioural gate reaches. `sst_overflow`
 (`basic/str-engine.asm`, aliased by `shxf_overflow`) is the cheapest of them to
 attack because it needs no fixture: it fires when a SNAPSHOT into the
 temp-descriptor stack finds the stack full (`SH_ERR=2` from
-`sh_temp_push_alloc`, `sub/strheap.asm`), and the stack is `TEMPD = 32` slots
+`sh_temp_push_alloc`, `overflow/strheap.asm`), and the stack is `TEMPD = 32` slots
 deep (`basic/sysvars.inc`).
 
 \U0001f3af THE LEVER IS `DEF FN` WITH A STRING ARGUMENT, because it is the

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 r"""D-NGRAM3 — one `le_call` for five lineedit sub-ROM call sites, per SITE.
 
-The identical 14 B run drove SUBROM_IDX_LINEEDIT at five sites: LIST, the line
+The identical 14 B run drove OVF_IDX_LINEEDIT at five sites: LIST, the line
 STORE, DELETE, RENUM and AUTO. One 15 B body plus five 3 B calls, and a 3 B
 second entry (`le_call_op`) for the four that set LE_OP immediately before:
 -49 B of page 1 (226 -> 275 B free).

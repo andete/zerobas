@@ -273,7 +273,7 @@ no new escape class for any tenant closure.
 
 Off `build/basic-reloc.sym` from a clean build at `f0b688d` (`rm -rf build &&
 make basic-reloc`): low **11 B**, page 1 **6 B**, sub p0 **3604 B**, sub p1
-**1483 B**; `basic-reloc.rom f04e402d…`, `sub.rom accce5a1…`, `disk.rom
+**1483 B**; `basic-reloc.rom f04e402d…`, `overflow.rom accce5a1…`, `disk.rom
 2c630d3d…`, `zerobas-main-eu.rom c66ab7e0…`.
 
 ### 6.1 Region — asked before anything is priced
@@ -627,7 +627,7 @@ inserted, one 3-byte call deleted — the deleted one being a `skip_spaces` that
 | ROM | at `f0b688d` | predicted | as built |
 |---|---|---|---|
 | `basic-reloc.rom` | `f04e402d…` | MOVES | **`f9d427e0…`** ✅ |
-| `sub.rom` | `accce5a1…` | **HOLDS** | **`accce5a1…`** ✅ |
+| `overflow.rom` | `accce5a1…` | **HOLDS** | **`accce5a1…`** ✅ |
 | `disk.rom` | `2c630d3d…` | **HOLDS** | **`2c630d3d…`** ✅ |
 | `zerobas-main-eu.rom` | `c66ab7e0…` | MOVES | **`19e0ee37…`** ✅ |
 

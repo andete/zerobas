@@ -27,7 +27,7 @@ KNIVES = [
        "                ld      d,c                 ; KNIFE: D = x\n"
        "                nop                         ; KNIFE: E stays y\n")],
      ["ctl", "s14gd", "ovpt"], ["ovpt", "s14gd"]),
-    ("K-WS86", "sub/lineedit.asm",
+    ("K-WS86", "overflow/lineedit.asm",
      [("le_dispatch:\n                ld      a,c ", "le_dispatch:\n                ld      a,b ")],
      ["ctl", "s14ga"], ["ctl", "s14ga"]),
 ]

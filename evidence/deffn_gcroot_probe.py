@@ -2,11 +2,11 @@
 """D-FNGCROOT scout: is a STRING formal's shadow slot a GC root?
 
 TODO.md (D-DEFFN, docs/deffn-impl-2026-08-22.md §8): the slot holds a [len][ptr]
-descriptor, and `sg_walk` (sub/strheap.asm:750) visits scalars, arrays and temps
+descriptor, and `sg_walk` (overflow/strheap.asm:750) visits scalars, arrays and temps
 -- NOT the FN shadow area. Re-verified on the SHIPPED code, not the draft it was
 filed against. "The ROW that would catch it does not exist yet." This builds it.
 
-THE TRIGGER: `FRE("")` compacts before reporting (sub/strheap.asm:1446, measured
+THE TRIGGER: `FRE("")` compacts before reporting (overflow/strheap.asm:1446, measured
 against the reference). Put it FIRST in the body so the collection happens BEFORE
 the formal is read:
 

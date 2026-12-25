@@ -65,13 +65,13 @@ differential is load-bearing here.
 - **No audio anywhere:** no `PLAY`/`SOUND` token in [`basic/kwtable.inc`](../basic/kwtable.inc),
   no handler, no PSG/`WRTPSG`/`GICINI` access, no queue, no audio doc.
 - **The mechanism this rides already exists:**
-  - The EI-capable page-0 `$0038` trampoline — [`basic/subromcall.asm subrom_absent_error`](../basic/subromcall.asm)
+  - The EI-capable page-0 `$0038` trampoline — [`basic/ovfcall.asm ovf_absent_error`](../basic/ovfcall.asm)
     (relevant only to §4's reentrancy discussion; the audio tenants are page-1).
-  - The append-only sub-ROM tenant ABI — dispatcher [`subrom_call`](../basic/subromcall.asm),
-    index tables [`basic/sysvars.inc SUBROM_ENTRY_BASE_P0`](../basic/sysvars.inc) + main mirror
+  - The append-only sub-ROM tenant ABI — dispatcher [`ovf_call`](../basic/ovfcall.asm),
+    index tables [`basic/sysvars.inc OVF_ENTRY_BASE_P0`](../basic/sysvars.inc) + main mirror
     [`basic/sysvars.inc JIFFY`](../basic/sysvars.inc). Highest index today = **13**
     (`IDX_DIRVERB`). Audio takes **14+**.
-  - Page-1 entry base `SUBROM_ENTRY_BASE_P1 = $4010`; page-1 tenants keep page 0
+  - Page-1 entry base `OVF_ENTRY_BASE_P1 = $4010`; page-1 tenants keep page 0
     (BIOS + real `$0038` ISR) resident — the property that makes an ISR-time
     CALSLT into them safe without the trampoline.
 
@@ -123,7 +123,7 @@ differential is load-bearing here.
     references run `A$="O7L1C":PLAY"XA$;"` and sound O7 C (tone period 53), in all
     three spellings tried (`XA$;`, `X A$;`, a two-letter name). zerobas raises
     ERR 5: **not implemented**, and that is the one remaining MML gap.
-  > **Later (shipped):** `X var;` is implemented (`pt_cmd_x` in `sub/playparse.asm`, since 2026-12-25 [`sub/mcl.asm`](../sub/mcl.asm), §7.12),
+  > **Later (shipped):** `X var;` is implemented (`pt_cmd_x` in `sub/playparse.asm`, since 2026-12-25 [`overflow/mcl.asm`](../overflow/mcl.asm), §7.12),
   > and so is the `PLAY(n)` function (commit `84c0a49b7`); see [`PLAY`](keywords/PLAY.md).
 - **Live/asynchronous semantics (the crux):** each string is parsed by the
   interpreter into a queue of data packets terminated by an end byte; the *drain*
@@ -209,7 +209,7 @@ accounting — matched to a real machine on the harness. **Sizing is the load-
 bearing assumption:** this must fit the page-0 window as a small routine.
 
 **C. `H.TIMI` seam (RESIDENT, tiny).** Installed at boot next to
-[`sub_int_install`](../basic/subromcall.asm) (from
+[`sub_int_install`](../basic/ovfcall.asm) (from
 [`initext.asm`](../basic/initext.asm)): point `H.TIMI` (`FD9FH`) at `JP
 play_service`. `play_service` itself does the `MUSICF==0 → ret` fast-out, so the
 seam is a bare jump. (If another `H.TIMI` client must chain, preserve the prior
@@ -256,7 +256,7 @@ the reconciliation.
 Across the whole `$F800–$FBFF` range zerobas allocates exactly one cell, `EXBRSA`
 `$FAF8` (`< $FB35`), and its own scratch lives in pages `$E0–$E3` (nowhere near
 `F959`); it installs **no** `H.TIMI` hook (C-BIOS owns `$0038` and services
-`H.TIMI` itself — see [`subromcall.asm`](../basic/subromcall.asm)). Therefore
+`H.TIMI` itself — see [`ovfcall.asm`](../basic/ovfcall.asm)). Therefore
 `FB35–FB41` (PLAY work area), `F959+` (QUETAB), and `FD9F` (H.TIMI) are all free
 for the reference-faithful layout, and the Slice-3 servicer seam. (Slice 1 uses
 none of these — `SOUND` is a stateless direct write.)
@@ -407,7 +407,7 @@ measured shut:
 * ❌ **Resolve in the tenant via an inter-slot call**, the way `disk.rom` now
   calls main page 1 (D-XSLOTPRICE, 7 B a site). Shut: `sub/deffn.asm`'s header
   records it MEASURED — no sub tenant in this tree calls main page 1, and there
-  is no import mechanism (`sub/basic-resident-abi.inc` is generated for page-1
+  is no import mechanism (`overflow/basic-resident-abi.inc` is generated for page-1
   tenants calling main's LOW region). The disk ROM's mechanism is the disk ROM's.
 * ❌ **Flatten the string main-side before handing it over** — expand every
   `X<var>;` into a scratch buffer so the tenant never sees an `X`. Semantically
@@ -603,7 +603,7 @@ contexts.*
 🔬 **THE EXCLUSION IS CHECKED, NOT ASSUMED**, and it rests on three facts:
 
 1. **Every `RENUM` cell is WRITTEN BEFORE IT IS READ, on every entry.**
-   `sub/lineedit.asm` `le_renum` stores the `10`/`10`/`0` defaults into `RN_NEW`,
+   `overflow/lineedit.asm` `le_renum` stores the `10`/`10`/`0` defaults into `RN_NEW`,
    `RN_INC` and `RN_OLD` before parsing a single argument, and `RN_PTR` is
    written by `basic/program.asm` before the tenant is called. Nothing carries
    over between statements, so a `PLAY` that clobbers them cannot corrupt a LATER
@@ -642,7 +642,7 @@ left, so the feature is roughly **30 B short of shipping**.
 
 * ⚠️ **THE SERVICER BOUNCE BREAKS AN ATOMICITY THE PARSER SILENTLY RELIED ON.**
   Until `X`, the whole parse ran inside ONE CALSLT under DI, so `pt_buf`'s ring
-  reset and the parse that filled it were atomic. The bounce makes `subrom_call`
+  reset and the parse that filled it were atomic. The bounce makes `ovf_call`
   do `ei` **with main page 1 mapped, so `htimi_guard` does NOT skip** — and a
   voice still marked playing from a PREVIOUS `PLAY` would be drained from a ring
   that was just zeroed. The fix is to drop the claimed voices from `MUSICF`

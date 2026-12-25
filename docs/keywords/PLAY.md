@@ -278,7 +278,7 @@ the ten test programs also showed a different amount of free string space.
 
 ## Where it lives
 
-- `PLAY` is in [sub/mcl.asm](../../sub/mcl.asm): the reader shared with `DRAW` (`mcl_...`) and the voices and commands of `PLAY` (`pl_...`).
+- `PLAY` is in [overflow/mcl.asm](../../overflow/mcl.asm): the reader shared with `DRAW` (`mcl_...`) and the voices and commands of `PLAY` (`pl_...`).
 - The function `PLAY(n)`, `ev_f_play`, is in [basic/play.asm](../../basic/play.asm).
 - The background player is the BIOS's ([cbios/src/player.asm](../../cbios/src/player.asm)), run from the timer interrupt.
 - The BIOS's [`BEEP`](../bios/BEEP.md), and so also the beep of an error, `STOP` and a break, stops the music.

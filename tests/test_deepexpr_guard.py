@@ -41,8 +41,8 @@ from msxtest import MAIN_BASE, Machine, assemble_main, carry, zero  # noqa: E402
 
 ROM = tp("zb_deepexpr.rom")
 SYM = tp("zb_deepexpr.sym")
-SUB_ROM = tp("zb_deepexpr_sub.rom")
-SUB_SYM = tp("zb_deepexpr_sub.sym")
+OVF_ROM = tp("zb_deepexpr_sub.rom")
+OVF_SYM = tp("zb_deepexpr_sub.sym")
 
 SRC = 0xC000       # ASCII expression source
 TOKBUF = 0xC100    # crunched-token buffer (256 B cleared per case)
@@ -54,8 +54,8 @@ SP_SITE = 0xF380   # Machine.call's SP before it pushes the return sentinel
 
 def build():
     assemble_main(ROM, SYM)
-    subprocess.run(["pasmo", "-I", os.path.join(ROOT, "sub"), "--bin",
-                    os.path.join(ROOT, "sub", "sub.asm"), SUB_ROM, SUB_SYM],
+    subprocess.run(["pasmo", "-I", os.path.join(ROOT, "overflow"), "--bin",
+                    os.path.join(ROOT, "overflow", "overflow.asm"), OVF_ROM, OVF_SYM],
                    check=True, capture_output=True, cwd=ROOT)
 
 
@@ -173,9 +173,9 @@ def run():
     # ------------------------------------------------------------------
     print("# --- U2 sh_go_g: the skip contract ---")
     entered = [0]
-    sc = s["subrom_call"]
+    sc = s["ovf_call"]
     saved = m.traps.get(sc)
-    m.trap("subrom_call", lambda mm: entered.__setitem__(0, entered[0] + 1))
+    m.trap("ovf_call", lambda mm: entered.__setitem__(0, entered[0] + 1))
     fresh(SP_SITE)                     # nothing fits
     cpu = m.call("sh_go_g", a=3, bc=0x9ABC, de=0x5678, hl=0x1234)
     check("refused: tenant not entered, Out of memory raised",
@@ -190,7 +190,7 @@ def run():
 
     # ------------------------------------------------------------------
     print("# --- U3 the callers' publish rules (P1-P3) ---")
-    # Making a string needs the sub-ROM, and room for the call, only to collect garbage.
+    # Making a string needs the overflow ROM, and room for the call, only to collect garbage.
     m.poke(BODY, b"ABC")
     m.poke(SETSRC, bytes([3]))
     m.poke_w(SETSRC + 1, BODY)

@@ -14,7 +14,7 @@ import os, subprocess, sys
 TOOL = 'tools/check_dead_code.py'
 POKE = 'basic/poke.asm'
 BEEP = 'sub/beep.asm'
-SYMS = ['build/basic-reloc.sym', 'build/sub.sym']
+SYMS = ['build/basic-reloc.sym', 'build/overflow.sym']
 
 PLANT = """
 ; --- zz_seedprose_plant: D-SEEDPROSE falsification plant, never shipped -----

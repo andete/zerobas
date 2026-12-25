@@ -23,7 +23,7 @@ Method, and its limits said out loud:
     are counted once per file, under the file that defines them.
 
 It reports, not decides: a span being disk-only does not mean it can move (the
-`diskrom-abi-check` / `subrom-closure-check` contracts decide that), and this
+`diskrom-abi-check` / `ovf-closure-check` contracts decide that), and this
 says nothing about callers in the other direction.
 """
 import io

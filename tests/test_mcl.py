@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""The arithmetic of DRAW and PLAY (sub/mcl.asm) without an emulator: S and A of DRAW, PLAY's tones and its lengths.
+"""The arithmetic of DRAW and PLAY (overflow/mcl.asm) without an emulator: S and A of DRAW, PLAY's tones and its lengths.
 
 The numbers are measurements: DRAW's in evidence/g6_draw_notes.md and evidence/mclread_probe.out, the tones and lengths in
 docs/audio-slice3-characterization.md and evidence/playrate_grid_3way.out. How the strings are read is
@@ -61,7 +61,7 @@ def ticks(tempo, length, dots):
 
 
 def run():
-    subprocess.run(["pasmo", "-I", "sub", "--bin", "sub/sub.asm", ROM, SYM], cwd=ROOT, check=True, capture_output=True)
+    subprocess.run(["pasmo", "-I", "overflow", "--bin", "overflow/overflow.asm", ROM, SYM], cwd=ROOT, check=True, capture_output=True)
     m = Machine(ROM, SYM, rom_base=0)
     bad = n = 0
 

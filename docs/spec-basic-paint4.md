@@ -1,6 +1,6 @@
 # D-PAINT4 — PAINT's 4th-argument error is the statement boundary; fill THEN raise
 
-> Since 2026-12-25 `PAINT` is [`sub/paint.asm`](../sub/paint.asm), which looks at the screen with the BIOS's `SCANR` and `SCANL`, in the references' order.
+> Since 2026-12-25 `PAINT` is [`overflow/paint.asm`](../overflow/paint.asm), which looks at the screen with the BIOS's `SCANR` and `SCANL`, in the references' order.
 > See [`PAINT`](keywords/PAINT.md). The measurements here still stand; the code they name is gone.
 
 **Date:** 2026-08-24. **Fix:** delete PAINT's trailing-token check in

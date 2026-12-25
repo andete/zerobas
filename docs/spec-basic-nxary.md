@@ -181,7 +181,7 @@ bound at all, and it fails the moment the bound is one frame tight (**K-NA4**).
 
 Off `build/basic-reloc.sym` from a clean build at `5a50a04`: low **11 B**, page 1
 **15 B**, sub p0 **3604 B**, sub p1 **1483 B**; `basic-reloc.rom 2cce96c3…`,
-`sub.rom accce5a1…`, `disk.rom 2c630d3d…`, `zerobas-main-eu.rom 38668085…`.
+`overflow.rom accce5a1…`, `disk.rom 2c630d3d…`, `zerobas-main-eu.rom 38668085…`.
 
 ### 6.1 Region — asked before anything is priced
 
@@ -234,7 +234,7 @@ still paying to destroy a register it then reloaded. **The next slice needs a
 carve scout again** ([[which-wall-binds-is-a-history-question]]).
 
 ⚠️ **Predicted ROM hashes:** `basic-reloc.rom` **MOVES**; `zerobas-main-eu.rom`
-**MOVES**; `disk.rom` **HOLDS at `2c630d3d…`**; 🎯 **`sub.rom` HOLDS at
+**MOVES**; `disk.rom` **HOLDS at `2c630d3d…`**; 🎯 **`overflow.rom` HOLDS at
 `accce5a1…`** — no low-region byte is written and only low addresses are
 exported to the sub-ROM.
 
@@ -355,7 +355,7 @@ loop row takes the default.
 | ROM | at `5a50a04` | predicted | as built |
 |---|---|---|---|
 | `basic-reloc.rom` | `2cce96c3…` | MOVES | **`62a461c1…`** ✅ |
-| `sub.rom` | `accce5a1…` | **HOLDS** | **`accce5a1…`** ✅ |
+| `overflow.rom` | `accce5a1…` | **HOLDS** | **`accce5a1…`** ✅ |
 | `disk.rom` | `2c630d3d…` | **HOLDS** | **`2c630d3d…`** ✅ |
 | `zerobas-main-eu.rom` | `38668085…` | MOVES | **`80a57733…`** ✅ |
 

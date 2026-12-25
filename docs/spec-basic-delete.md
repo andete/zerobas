@@ -122,7 +122,7 @@ own reasons (§1) are.
 
 ### 3.1 The split, and why the parse goes sub-side
 
-`SUBROM_IDX_LINEEDIT` (`sub/lineedit.asm`) is already the home of the whole
+`OVF_IDX_LINEEDIT` (`overflow/lineedit.asm`) is already the home of the whole
 TXTTAB memmove engine — `prog_find_del`, `delete_at`, `open_gap` and the
 `relink` loop, with its `vars_reset` tail. `DELETE` is that engine driven over a
 range, so the **entire verb** goes there as a third `LE_OP`, and main pays only
@@ -131,11 +131,11 @@ a marshalling head:
 | where | what | cost |
 |---|---|---|
 | main page 1 | one `stmt_table` row | **3 B** |
-| main page 1 | `ex_delete`: marshal the cursor, `subrom_call`, raise / stop | **~34 B** |
+| main page 1 | `ex_delete`: marshal the cursor, `ovf_call`, raise / stop | **~34 B** |
 | sub page 1 | `le_delrange`: parse + validate + the delete walk + `skip_spaces`/`find_line_bc` clones | **194 B** |
 
 🎯 **THREE DESIGNS WERE ON THE TABLE AND K6 MEASURED ALL THREE FROM THE SYMBOL
-TABLE, NOT FROM AN ESTIMATE** (`build/sub.sym`: `le_delrange` body 137 B,
+TABLE, NOT FROM AN ESTIMATE** (`build/overflow.sym`: `le_delrange` body 137 B,
 `ldr_skipsp` 7 B, `ldr_num` 15 B, `ldr_find` 29 B = 188 B, against a measured
 ROM delta of 194 B including the selector arm):
 
@@ -172,7 +172,7 @@ VALUE NAMESPACE, exactly like `LE_OP` on `DISKOP_OP`.
 grep and not by assertion.** Every reader of the three cells is on the
 `LE_OP_STORE` path: `le_store` itself, `prog_find_del` (`SL_NUM`) and `open_gap`
 (`SL_SIZE`). `delete_at` reads only `SL_SLOT`+`PRGEND`; `relink_body` reads
-neither. One `subrom_call` reaches exactly one `LE_OP`, so a store and a
+neither. One `ovf_call` reaches exactly one `LE_OP`, so a store and a
 delrange are never in flight together.
 
 ## 4. The change
@@ -186,8 +186,8 @@ delrange are never in flight together.
    search with no ordering contract beyond "hot statements near the front");
    it goes at the end, beside the other editor-adjacent verbs.
 3. **[`basic/program.asm`](../basic/program.asm)** — `ex_delete`, next to
-   `store_line`/`relink`, the other two `SUBROM_IDX_LINEEDIT` shims.
-4. **[`sub/lineedit.asm`](../sub/lineedit.asm)** — `le_delrange` + the
+   `store_line`/`relink`, the other two `OVF_IDX_LINEEDIT` shims.
+4. **[`overflow/lineedit.asm`](../overflow/lineedit.asm)** — `le_delrange` + the
    blank-skipper and `find_line_bc` clones; one new arm in `lineedit_tenant`'s
    selector.
 
@@ -337,7 +337,7 @@ skips the rebuild, and the check hashes the stale knifed ROM.
 
 ## 8. Gates — measured on the shipped bytes
 
-Run against the final ROM (`basic-reloc.rom` md5 `6222a4fd…`, `sub.rom`
+Run against the final ROM (`basic-reloc.rom` md5 `6222a4fd…`, `overflow.rom`
 `4fcc98bb…`), rebuilt from clean after the last knife was reverted and
 hash-verified against the pre-knife build.
 

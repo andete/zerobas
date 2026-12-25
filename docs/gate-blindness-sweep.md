@@ -119,8 +119,8 @@ first**:
 | `clip_noop_xneg` | pattern `01` at `$00F8` | `01`/`f4` — **FAIL** |
 | the 8 on-screen PSET/PRESET rows | unmoved | all **PASS** |
 
-⚠️ The hash guard had to watch `basic-reloc.rom`, not `sub.rom`: this is a
-main-ROM edit and `sub.rom` does not move. A guard pointed at the wrong ROM
+⚠️ The hash guard had to watch `basic-reloc.rom`, not `overflow.rom`: this is a
+main-ROM edit and `overflow.rom` does not move. A guard pointed at the wrong ROM
 would have reported "the knife did not take" for a knife that took perfectly.
 
 And the old row would have stayed green under this very cut: both writes land
@@ -160,8 +160,8 @@ the VDP register write path, and `VDP()`/`BASE()` argument handling.
 ## §7 The apparatus had to change first, twice
 
 **Per-mutation file AND ROM.** Round 1 could only mutate `sub/graphics.asm` and
-only hash-guarded `sub.rom`. Half the sprite/VDP surface is resident
-(`basic/graphics.asm`), and 🔴 **a `basic/` edit does not move `sub.rom`** — a
+only hash-guarded `overflow.rom`. Half the sprite/VDP surface is resident
+(`basic/graphics.asm`), and 🔴 **a `basic/` edit does not move `overflow.rom`** — a
 guard on the wrong ROM reports a perfect cut as "the mutation did not take",
 which is exactly how §4.2's K-CN1 wasted a build. Every entry now carries its own
 file and its own ROM, so the hazard is structural rather than remembered.
@@ -429,7 +429,7 @@ row cannot go quietly blind again.
 | `M-XRCOUNT` | `gfx_spr_xrest`: plane 0's x restored, not 32 | 1 |
 
 **Battery of 28: 307 of 358 rows reddened, 51 never** (round 1: 232 never; round
-2: 93). `M-XRCOUNT` rebuilt `sub.rom` to `10342311`, byte-identical to K-XR1 —
+2: 93). `M-XRCOUNT` rebuilt `overflow.rom` to `10342311`, byte-identical to K-XR1 —
 the knife and the battery member are the same cut, and it still reddens exactly
 `init_p31_x`.
 

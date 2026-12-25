@@ -271,13 +271,13 @@ Unchanged and required to be:
 | | value |
 |---|---|
 | sub p0 / sub p1 free | 3843 / 1483 B |
-| `sub.rom`, `disk.rom`, `zerobas-main-eu.rom` hashes | unchanged **iff** no sub-side byte moves |
+| `overflow.rom`, `disk.rom`, `zerobas-main-eu.rom` hashes | unchanged **iff** no sub-side byte moves |
 | `preflight-check` | 181/86/95/95/0 |
 | `rowshape-check` | 176→177 walked, contract **6**, 6 conform, 0 violations |
 | every other acceptance gate in the corpus | its current tally |
 
 Changed by construction: **main page 1 158 B → ≈113…123 B** (§5's bound). ⚠️ If
-the sub-ROM item-span capture lands, `sub.rom` moves and **sub p0 drops from
+the sub-ROM item-span capture lands, `overflow.rom` moves and **sub p0 drops from
 3843**; the exact figure is a build output, not a prediction.
 
 ---
@@ -341,8 +341,8 @@ Implemented 2026-08-07 on `main`, based on `6698e70`.
 |---|---|
 | [`basic/program.asm`](../basic/program.asm) `ex_read` | the target parse is now `ex_input`'s: `var_str_type` → `var_name_key` → (numeric: `FACTYP=2`, `VARTYPE`, `var_store_fac`) / (string: `strscr_desc` → `str_set_key` → `check_expr_errors`). The one-letter `is_letter`/`upcase`/`READVAR`/`var_set` head is gone |
 | [`basic/program.asm`](../basic/program.asm) `read_one_value` stub | rebuilds `A = status` instead of `CF`; **4 B smaller** than the carry version |
-| `basic/readdata-body.inc` (now in `sub/readdata.asm`) | `RDV_MODE` branch; the new `rov_str` raw-span capture into `STRSCR`; the trailing-junk test that makes `c.strnum` an error |
-| [`sub/readdata.asm`](../sub/readdata.asm) | the tenant wrapper is 3 lines shorter — the status is now carried, not synthesised from a flag |
+| `basic/readdata-body.inc` (now in `overflow/readdata.asm`) | `RDV_MODE` branch; the new `rov_str` raw-span capture into `STRSCR`; the trailing-junk test that makes `c.strnum` an error |
+| [`overflow/readdata.asm`](../overflow/readdata.asm) | the tenant wrapper is 3 lines shorter — the status is now carried, not synthesised from a flag |
 | [`basic/sysvars.inc`](../basic/sysvars.inc) | `RDV_MODE` ($E554) added, `RDV_ST` documented as three-valued, **`READVAR` ($E0BF) retired** — nothing latches a target name any more |
 | [`probes/basic/basic_probe_readvar.py`](../probes/basic/basic_probe_readvar.py) | `DEFERRED`: the two array rows print `....` with their reason and are excluded from the tally in both directions |
 | [`Makefile`](../Makefile) | `readvar-acceptance` (the `--gate` form), next to `readvar-characterize`, both `.PHONY` |
@@ -385,11 +385,11 @@ against and to every knife restore:
 | ROM | at `6698e70` | as built |
 |---|---|---|
 | `basic-reloc.rom` | `2acb25db…` | **`38d79ffd…`** |
-| `sub.rom` | `b3761022…` | **`33af21eb…`** |
+| `overflow.rom` | `b3761022…` | **`33af21eb…`** |
 | `disk.rom` | `2c630d3d…` | `2c630d3d…` (unmoved) |
 | `zerobas-main-eu.rom` | `fd0bfa21…` | **`87afd9ea…`** |
 
-⚠️ §7 predicted `sub.rom` unchanged *"iff no sub-side byte moves"*. Sub-side bytes
+⚠️ §7 predicted `overflow.rom` unchanged *"iff no sub-side byte moves"*. Sub-side bytes
 moved — the item capture is a sub-ROM tenant — so it moved, exactly as that
 conditional said it would.
 
@@ -493,9 +493,9 @@ filed set had been copied from
 **585+43** matched the filed values exactly.
 
 ⚠️ **THE FIRST CORPUS RUN WAS THROWN AWAY, AND THE REASON IS A RULE.** Two
-**comment-only** edits to `sub/sub.asm` and `sub/equates.inc` landed *while* the
+**comment-only** edits to `overflow/overflow.asm` and `overflow/equates.inc` landed *while* the
 run was in flight; `omsx_preflight` correctly refused the next gate as
-`STALE build/sub.rom`, and every reading after that point was worthless. The
+`STALE build/overflow.rom`, and every reading after that point was worthless. The
 standing rule is *"never rebuild while a differential runs"* — this widens it to
 **never EDIT, of any kind**, because mtime does not care whether the bytes moved.
 (They did not: the ROMs after those two edits hash identically to the ones the

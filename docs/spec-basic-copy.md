@@ -3,7 +3,7 @@
 > ⚠️ **Historical (2026-09-11).** For how `COPY` behaves today, read
 > [keywords/COPY.md](keywords/COPY.md). Since this page was written, wildcards
 > gained their single-match and no-match behaviour (D-COPYWILD), open files
-> are refused with 64, and the body moved from sub.rom's `tnt_copy` into
+> are refused with 64, and the body moved from overflow.rom's `tnt_copy` into
 > `disk.rom` (D-COPYLOCAL).
 
 Characterised 2026-09-07 (D-COPYVERB, `evidence/copyverb_probe.py`: works;

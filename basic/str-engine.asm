@@ -10,8 +10,8 @@
 ; HEX$, OCT$, BIN$, SPACE$, INKEY$, STRING$), heap_reset, frame_room, and several error-raising helpers.
 ; See docs/spec-basic-arrays-slice4a-string-heap.md and basic/PROVENANCE.md.
 ; Every string descriptor is a uniform 3-byte [len:1][ptr:2] triple; `ptr` points at a
-; body in the string heap (a compacting allocator in the sub-ROM tenant,
-; sub/strheap.asm) or somewhere stable outside it (a token-stream literal, STRSCR,
+; body in the string heap (a compacting allocator in the overflow ROM tenant,
+; overflow/strheap.asm) or somewhere stable outside it (a token-stream literal, STRSCR,
 ; STR_EMPTY, a channel's record for a FIELDed variable). Temporaries live on a
 ; temp-descriptor stack (§6). An operand that has to survive another evaluation is held
 ; by one word (str_hold) and never copied for it; each operation makes one new string
@@ -19,13 +19,13 @@
 ;
 ; Clean-room: original code. Concatenation SEMANTICS are from the public MSX-BASIC language
 ; reference; the temp-descriptor stack, the heap descriptor layout, and the
-; GC are zerobas's own design (sub/strheap.asm's own header has the full
+; GC are zerobas's own design (overflow/strheap.asm's own header has the full
 ; provenance/deviation notes). No disassembly.
 ; ===========================================================================
 
 ; ===========================================================================
 ; String-heap glue (main-ROM side, spec §9/§10): a thin wrapper around the
-; SUBROM_IDX_STRHEAP tenant (the collector lives in sub/strheap.asm) plus the
+; OVF_IDX_STRHEAP tenant (the collector lives in overflow/strheap.asm) plus the
 ; temp-descriptor stack (§6). Every string-producing routine below ends in
 ; basic/strmake.asm.
 ; ===========================================================================
@@ -40,10 +40,10 @@ ixsp_unwind:                                ; expr.asm's evsp_close jumps here a
 
 ; --- sh_go: run string-heap op A on a Z80-stack parameter block ---------------
 ; The tenant's arguments and results ride in a block pushed here for the length of
-; one op; its address goes to the tenant in HL (subrom_call and CALSLT pass HL) and
+; one op; its address goes to the tenant in HL (ovf_call and CALSLT pass HL) and
 ; the tenant addresses it through IY.
 ;   in : A = the op; HL / DE / BC = the three argument words (layout per op: the
-;        SHB_* equates in sub/strheap.asm); L = the length for the ops that take one.
+;        SHB_* equates in overflow/strheap.asm); L = the length for the ops that take one.
 ;        Op 9 also takes a 4th word (START / COUNT) pushed right before
 ;        `call sh_go`.
 ;   out: A = the ERR slot (or CMP's bits), Z iff 0, CF = 0; HL / DE / BC = the three
@@ -62,8 +62,8 @@ sh_go:
                 push    hl                  ; blk+0 = L, blk+1 = the op
                 ld      hl,0
                 add     hl,sp               ; HL = the block
-                ld      ix,SUBROM_ENTRY_BASE_P0 + 3*SUBROM_IDX_STRHEAP
-                call    subrom_call
+                ld      ix,OVF_ENTRY_BASE_P0 + 3*OVF_IDX_STRHEAP
+                call    ovf_call
                 pop     af                  ; A = blk+1: ERR (the tenant overwrote the op)
                 pop     hl
                 pop     de
@@ -82,7 +82,7 @@ frame_room:
                 ret
 ; --- pdf_badname: a structurally malformed 8.3 filename -> ERR 56 ----------
 ; Raises `Bad file name` and stops (KILL/LOAD/SAVE/OPEN/FILES). The message is
-; sub/errmsg.asm em_bad_filename; err_msgtab[56] is the err_subhosted marker.
+; overflow/errmsg.asm em_bad_filename; err_msgtab[56] is the err_subhosted marker.
 pdf_badname:
                 ld      a,56
                 jp      raise_error
@@ -144,7 +144,7 @@ str_set_at:
 ; ===========================================================================
 ; Shared low-region helpers. Page 1 reaches them by ordinary in-slot call (page 1 and
 ; the low region are the main ROM's co-mapped slot-0 pages). Not reachable from a
-; page-0 sub-ROM tenant; every caller is main-ROM code.
+; page-0 overflow ROM tenant; every caller is main-ROM code.
 ; ===========================================================================
 
 ; --- mk_rvdesc: A = len, HL = body address -> RVDESC := [len][ptr(=body)]; out: HL =
@@ -367,8 +367,8 @@ asc_empty:
 ev_ff_val:
                 call    ev_str_arg          ; STRPTR -> the string-arg descriptor;
                                             ; IX advanced past ')'
-                ; VAL's leading-number parse (floats included) runs in the sub-ROM
-                ; tenant: sub/strheap.asm sh_val_parse, a pure-RAM parse of
+                ; VAL's leading-number parse (floats included) runs in the overflow ROM
+                ; tenant: overflow/strheap.asm sh_val_parse, a pure-RAM parse of
                 ; (STRPTR)'s body.
                 ld      a,SHOP_VAL
                 push    ix                  ; the CALSLT in sh_go clobbers IX -- guard
@@ -802,7 +802,7 @@ ems_close:
                                             ; B$; HL = post-B$ cursor, CF=ok
                 ; --- compute + copy. HL = the continue cursor (keep it). ---
                 ; The range checks, the avail/cap derivation, k=min(cap,Lb) and the
-                ; byte overwrite are done by the sub-ROM tenant (sub/strheap.asm
+                ; byte overwrite are done by the overflow ROM tenant (overflow/strheap.asm
                 ; sh_mid_store, op 9; an ERR is its range error).
                 pop     de                  ; DE = m           stack: [n]
                 ex      (sp),hl             ; HL = n, stack: [cursor] (guarded

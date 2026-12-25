@@ -1,6 +1,6 @@
 # SPEC — D-PAINTMC: PAINT joins SCREEN 3, and the own-design stop turns out to be faithful
 
-> Since 2026-12-25 `PAINT` is [`sub/paint.asm`](../sub/paint.asm), which looks at the screen with the BIOS's `SCANR` and `SCANL`, in the references' order.
+> Since 2026-12-25 `PAINT` is [`overflow/paint.asm`](../overflow/paint.asm), which looks at the screen with the BIOS's `SCANR` and `SCANL`, in the references' order.
 > See [`PAINT`](keywords/PAINT.md). The measurements here still stand; the code they name is gone.
 
 Status: **✅ LANDED 2026-08-22.**
@@ -222,7 +222,7 @@ survivors re-ran EXACT against the new build.
 byte-identical and both ROMs back to the baseline pair. ⚠️ **Five first-time
 exacts is the shape this project distrusts** — so what carries it is not the
 tally: the parser was calibrated on a planted log before the baseline ran, the
-baseline read 0 divergent across all 15 rows, every knife's `sub.rom` hash is
+baseline read 0 divergent across all 15 rows, every knife's `overflow.rom` hash is
 distinct from the baseline's and from each other's, and the five predicted sets
 are five DIFFERENT sets, each with the other mode's rows standing as green
 controls. A knife that reddened everything would have proved nothing.

@@ -24,7 +24,7 @@ Two independent parts, deliberately coupled so the second is paid for by the fir
 | A4 | `VARTAB`, `VARENTSZ`, `VARSLOTS` equates | [`basic/sysvars.inc`](../basic/sysvars.inc) | RAM `$E1C0-$E240` | 0 ROM, **128 B RAM** |
 
 🔴 **A3 AND A4 AS WRITTEN ABOVE ARE BOTH WRONG — see §7.1 and §7.2.** Left here
-unedited because the deviations are the finding. A3 is a `IF SUB_BUILD` **gate**, not
+unedited because the deviations are the finding. A3 is a `IF OVF_BUILD` **gate**, not
 a deletion (`disk_putword` is live in the sub build). A4 frees **0 B of RAM**, not
 128 — the span was already spent by three later slices.
 
@@ -120,7 +120,7 @@ Run from clean (`rm -rf build` first — a warm `build/` has misreported a wall 
 | `make probe` | OK |
 | `make machines` | OK |
 | the three closure walks + `check_resident_abi` + `check_kwtable_identity` | OK (run by `basic-reloc`) |
-| `build/sub.rom` | **byte-identical** — R1 touches no `sub/` source, and the resident-ABI addresses A1–A3 shift are not in the import list. If `sub.rom` changes, something crossed the ABI and must be explained. |
+| `build/overflow.rom` | **byte-identical** — R1 touches no `sub/` source, and the resident-ABI addresses A1–A3 shift are not in the import list. If `overflow.rom` changes, something crossed the ABI and must be explained. |
 
 ### 4.1 Gates with teeth for THIS change
 
@@ -180,12 +180,12 @@ would put unrelated risk inside it.
 |---|---|---|---|
 | main low `$2812-$3FFF` free | 0 B | **80 B** | 80 B ✅ |
 | main page 1 `$4000-$7FFF` free | 7 B | **49 B** | 49 B ✅ |
-| `build/sub.rom` | `1dbbfe2f…` | **`1dbbfe2f…` byte-identical** | required ✅ |
+| `build/overflow.rom` | `1dbbfe2f…` | **`1dbbfe2f…` byte-identical** | required ✅ |
 
 §1.2's "one byte may come back" **did not** happen — page 1 reads 49 B, not 50, so
 `raise_error`'s range test still pays its `jp`. Reported as the build says it.
 
-`sub.rom` was checked against a build of `HEAD` in a throwaway worktree, not merely
+`overflow.rom` was checked against a build of `HEAD` in a throwaway worktree, not merely
 assumed from the ABI-regen check passing. Both hashes `1dbbfe2f87b8ca81…`.
 
 ### 7.1 Deviation 1 — A3 became a GATE, not a deletion 🔴
@@ -195,15 +195,15 @@ assumed from the ABI-regen check passing. Both hashes `1dbbfe2f87b8ca81…`.
 
 Cause: [`basic/sv-diskwr.inc`](https://github.com/andete/zerobas/blob/c6811e5ce769/basic/sv-diskwr.inc) is assembled into **both**
 ROMs, and `disk_putword`'s only caller lives in
-[`basic/sv-bsvdisk.inc`](https://github.com/andete/zerobas/blob/c6811e5ce769/basic/sv-bsvdisk.inc), which **only `sub/save.asm`
+[`basic/sv-bsvdisk.inc`](https://github.com/andete/zerobas/blob/c6811e5ce769/basic/sv-bsvdisk.inc), which **only `overflow/save.asm`
 includes** — the BSAVE/SAVE write engine is a page-1 tenant. The review's transitive
 sweep walked `basic/main.asm`'s include closure, which does not contain that file, so
 the caller was outside the analysed set entirely. The routine is genuinely dead in the
 main build and genuinely live in the sub build.
 
-Fix: `IF SUB_BUILD` around the body — the **second** such gate in the tree, and
-exactly the use `sub/sub.asm` sanctions for "body .inc files that genuinely differ by
-side". Same 16 B off main page 1; `sub.rom` unchanged.
+Fix: `IF OVF_BUILD` around the body — the **second** such gate in the tree, and
+exactly the use `overflow/overflow.asm` sanctions for "body .inc files that genuinely differ by
+side". Same 16 B off main page 1; `overflow.rom` unchanged.
 
 ⚠️ **This is the one error in the whole review that the review's own apparatus could
 not have caught.** Controls and asserts caught the other three (review §0.1); this

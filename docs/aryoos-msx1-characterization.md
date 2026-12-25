@@ -189,7 +189,7 @@ against `make clearpool-acceptance ONLY=oos` (14 rows) unless noted.
 
 Baseline 14/14; ROM ids `05902dc7` (main) / `5553fa61` (sub), and the restored
 tree rebuilds to both, which is the guard that no knife outlived its run. Each
-knife names which ROM it moved: K-AO1 and K-AO5 move `sub.rom` only, K-AO2–4
+knife names which ROM it moved: K-AO1 and K-AO5 move `overflow.rom` only, K-AO2–4
 `zerobas-main-eu.rom` only, exactly as their file placement predicts.
 
 🔴 **K-AO5 MISSED, AND THE MISS IS A FINDING.** It was predicted to redden the

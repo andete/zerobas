@@ -263,7 +263,7 @@ traceback. Kept, on that narrower ground.
   [`tests/msxtest.py`](../tests/msxtest.py),
   [`tests/test_harness_guard.py`](../tests/test_harness_guard.py). Nothing was
   rebuilt (the unit layer assembles to `/tmp`), so `build/basic.rom` and
-  `build/sub.rom` are untouched and **no ROM gate is due**: the acceptance set
+  `build/overflow.rom` are untouched and **no ROM gate is due**: the acceptance set
   (error-trap 126/126, abort 49/49, diskbasic 34/34, …) measures nothing that can
   have moved. **0 ROM bytes; the 23 B / 26 B walls are unmoved.**
 

@@ -53,7 +53,7 @@ symbol*.
 
 ## 3. The change — `basic/tokenise.inc` only, sub-ROM only
 
-`basic/tokenise.inc` is `include`d by [`sub/sub.asm sis_spin`](../sub/sub.asm) and
+`basic/tokenise.inc` is `include`d by [`overflow/overflow.asm sis_spin`](../overflow/overflow.asm) and
 nothing else, so this is a **sub-ROM-only** change: sub page 0 has 4024 B free.
 Main-ROM walls (low 23 B, page 1 8 B) are not touched, and §6 asserts that by
 hash.
@@ -192,7 +192,7 @@ than merely green-looking.
 `1d270536f1bd26acbe947f2da7af93fce51d6c6f2d69d36391d1c9e59c51d9c7` and
 `build/zerobas-main-eu.rom` still
 `90403dbb1022c5caa241c2b965f0abe2327788279150b8c5a299f7420142a91e` —
-byte-identical to HEAD. Only `build/sub.rom` moved: **net +26 B**, measured as
+byte-identical to HEAD. Only `build/overflow.rom` moved: **net +26 B**, measured as
 the uniform shift of the 607 symbols downstream of the tokeniser (`bl_list`
 removed, `TKLNUM` added). Dead-code gate **0 dead in both builds**.
 

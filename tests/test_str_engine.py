@@ -59,7 +59,7 @@ def run():
     # lands). heap_reset seeds FRETOP (empty heap) + TEMPTOP (empty temp stack) as
     # a real cold boot does; VARTAB/ARYTAB seed the array-region ceiling every
     # heap op derives (an unpoked ARYTAB=0 would send the stride-walk into the
-    # sub-ROM's own code bytes and spin -- matching tests/test_arrays.py).
+    # overflow ROM's own code bytes and spin -- matching tests/test_arrays.py).
     m.poke(0x9000, b"\x00\x00")
     m.empty_vars(0x9002)
     m.poke(0x9002, b"\x00\x00")

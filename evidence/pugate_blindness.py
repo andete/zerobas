@@ -19,8 +19,8 @@ all four "successes" would mean nothing.
 """
 import atexit, hashlib, os, signal, subprocess, sys
 
-ROMS = ("build/zerobas-main-eu.rom", "build/sub.rom")
-P, R = "sub/punum.asm", "basic/pu-render.inc"
+ROMS = ("build/zerobas-main-eu.rom", "build/overflow.rom")
+P, R = "overflow/punum.asm", "basic/pu-render.inc"
 BAK = ".knifebak"
 MUT = {
     "M1": (P, "                jr      c,pnt_comma         ; below half -> plain truncation",

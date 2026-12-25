@@ -29,7 +29,7 @@ arc, in the order the roadmap already set.
 
 The roadmap costed this class on the assumption that the only per-keyword price
 is main-ROM dispatch glue (5 B/token), because `kwtable.inc` entries and leaf
-compute live in `sub.rom` where there is ≈8 KB free. **That is right about the
+compute live in `overflow.rom` where there is ≈8 KB free. **That is right about the
 glue and wrong about the bodies.** These five are not leaf compute — four of
 them touch interpreter-core state (the cursor, the variable table, the line
 executor), and the characterization turned each into a real surface:
@@ -213,7 +213,7 @@ that share is now slightly more attractive than when it was deferred.
   `TROFF` (~75–115 B) fit today. `LOCATE` alone (~110–135 B) fits today. `SWAP`
   would then be the one that blocks, and D-KW-2 happens anyway — later, under
   pressure, which is the situation the standing preference exists to avoid.
-- **(c) Evict bodies to `sub.rom` instead.** `LOCATE` calls `eval`, so it is
+- **(c) Evict bodies to `overflow.rom` instead.** `LOCATE` calls `eval`, so it is
   page-1-evictable only ([`page0-tenant-eval-eviction-constraint`]). This trades
   the dispatch-table work for tenant work and does not reduce total effort.
 

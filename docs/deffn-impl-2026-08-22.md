@@ -220,7 +220,7 @@ byte.
 
 ### 4.5 And a fifth, in a file this work only pushed sideways
 
-`sub/deftype.asm`'s `edt_codes` is a 4-byte table indexed with an 8-bit
+`overflow/deftype.asm`'s `edt_codes` is a 4-byte table indexed with an 8-bit
 `add a,l`, guarded by `IF (high edt_codes) != (high (edt_codes+3))`. Adding
 `fn_shadow_find` to `sub/arrays.asm` — included AHEAD of it — shifted those four
 bytes onto a page boundary and **the build stopped**, which is the guard working
@@ -230,7 +230,7 @@ rule anyone can keep. So the alignment is now ENFORCED rather than asserted: at
 most 3 bytes of page-0 pad (which has 3 KB), and the assert stays below it as a
 proof that can no longer fire. **That fix is on `main` as well as on the
 branch** — it is correct on its own, costs the main ROM nothing, and on today's
-tree the pad emits no bytes at all, so `sub.rom` is byte-identical across it.
+tree the pad emits no bytes at all, so `overflow.rom` is byte-identical across it.
 
 ---
 

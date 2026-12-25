@@ -22,7 +22,7 @@ TWO ASSERTIONS, AND THE SECOND IS WHAT KEEPS THE FIRST HONEST:
 So: marker present + banner present -> PASS. Marker present + banner absent ->
 RED, the real finding. Marker ABSENT -> rc 2, instrument fault, never a verdict.
 
-⚠️ SUBJECT-ONLY BY CONSTRUCTION. The header text is zerobas's own (`sub/title.asm`
+⚠️ SUBJECT-ONLY BY CONSTRUCTION. The header text is zerobas's own (`overflow/title.asm`
 via `basic/title-body.inc`); the references print their own different banner, so
 there is nothing to differentiate against. This gate asserts that OUR text is
 present, not that it matches anyone.

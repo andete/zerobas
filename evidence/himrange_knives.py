@@ -22,7 +22,7 @@ reddens the rows it guards.
 Rules obeyed: size-neutral value cuts (jr-cond / ld-hl-immediate, 2/3 bytes both
 ways), `rm -rf build` before EVERY build, RESTORE BY WRITING THE BYTES, assert
 WHICH image moved (a basic/clear.asm edit moves basic-reloc.rom AND the merged
-image, NOT sub.rom), and invoke the SUBJECT (repack-machine), not a gate target.
+image, NOT overflow.rom), and invoke the SUBJECT (repack-machine), not a gate target.
 """
 from __future__ import annotations
 
@@ -86,7 +86,7 @@ KNIVES = [
                 'b.7fff': '7 SAME', 'd.32767': '7 SAME'}),
 ]
 
-IMAGES = ["build/basic-reloc.rom", "build/sub.rom", "build/zerobas-main-eu.rom"]
+IMAGES = ["build/basic-reloc.rom", "build/overflow.rom", "build/zerobas-main-eu.rom"]
 
 
 def sh(cmd, log):
@@ -120,7 +120,7 @@ def main():
     # 🔴 RESTORE ON EVERY EXIT PATH, NOT JUST THE HAPPY ONE (D-MIDOP §5.2,
     # 2026-08-26). The restore below sits at the END of the loop body, AFTER the
     # asserts -- so an assertion that fires mid-run leaves the SOURCE CUT. That
-    # happened: midop_knives.py exited on a sub.rom assertion and the next
+    # happened: midop_knives.py exited on a overflow.rom assertion and the next
     # invocation reported "anchor appears 0 times", which reads as a bad anchor
     # and is really a dirty tree. A knife runner that can exit between the write
     # and the restore can silently corrupt whatever is measured next, and the
@@ -148,7 +148,7 @@ def main():
         h = hashes()
         assert h[0] != base_h[0], f"{name}: basic-reloc.rom did NOT move"
         assert h[2] != base_h[2], f"{name}: merged image did NOT move"
-        assert h[1] == base_h[1], f"{name}: sub.rom moved -- wrong image"
+        assert h[1] == base_h[1], f"{name}: overflow.rom moved -- wrong image"
         print(f"\n{name}  roms={' / '.join(h)}", flush=True)
         print(f"  cut: {k['what']}", flush=True)
         faces = zb_faces(name)

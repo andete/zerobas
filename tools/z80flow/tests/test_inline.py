@@ -114,14 +114,14 @@ class TestContexts(unittest.TestCase):
         arguments get its context, a RAM name does not."""
         p = Program("t")
         p.add_image(0x1000, bytes.fromhex(CODE), "t")
-        p.add_context(1, "sub", {0: (bytes.fromhex(CODE), -0x1000, "sub")})
+        p.add_context(1, "overflow", {0: (bytes.fromhex(CODE), -0x1000, "overflow")})
         for n, v in SYMS.items():
             if v < 0x8000:
                 p.add_label(1 << 16 | v, n)
         p.byname = {"HOOK": 0xF000, "CELL": 0xF000}
         syms = dict(SYMS, HOOK=0xF000)
         src = MAIN.replace("targets external reads=HL", "targets f HOOK")
-        img = inline.Image("sub", "main.asm", [], syms, lambda v: 1 if v < 0x8000 else None, lambda c: "sub")
+        img = inline.Image("overflow", "main.asm", [], syms, lambda v: 1 if v < 0x8000 else None, lambda c: "overflow")
         A = annotate.Annotations()
         inline.resolve("/src", [img], p, A, read=lambda root, rel: {"main.asm": src}.get(rel))
         self.assertEqual(A.errors, [])

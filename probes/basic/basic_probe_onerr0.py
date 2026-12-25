@@ -146,7 +146,7 @@ CASES = [
     # share RESUME's leave-the-handler restore. K-O3 breaks that restore and
     # predicted `c.resume` would fail -- and it reddened NOTHING, twice.
     # 🎯 BECAUSE `RESUME NEXT` DOES NOT USE `res_ctx`. `res_next` marshals to a
-    # sub-ROM tenant that does the identical prep sub-side, so `c.resume` was
+    # overflow ROM tenant that does the identical prep sub-side, so `c.resume` was
     # never a control for the routine this slice touched, and the shared engine
     # was being refactored with NO row over its other caller.
     # Bare `RESUME` re-executes the FAILING statement, so the handler has to fix

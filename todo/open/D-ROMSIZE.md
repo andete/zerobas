@@ -32,7 +32,7 @@
       disk-side hook is a presence test only), the step-14 gate. Still outside
       disk.rom (label spans, approximate): main page 1 files.asm 1728 B (about
       half device-generic), field.asm 622 B, fatio-body 111 B, fat.asm stubs
-      41 B, fch_* ~90 B, autoexec 43 B (spans on 2026-10-14); main low dsk_core 68 B; sub ROM a second
+      41 B, fch_* ~90 B, autoexec 43 B (spans on 2026-10-14); main low dsk_core 68 B; overflow ROM a second
       FAT engine copy (fat-prim-body 1839 B; disk.rom has its own 1719 B),
       randio-body 765 B, fatprim 456 B, the BLOAD / SEQIO / BSAVE / fcbname /
       dirverb chains ~1.2 KB. The spec's own estimate for step 10: ~800 B of main.
@@ -66,7 +66,7 @@
           handler does `ld hl,(DSKBUF_PTR)` + read_sector / fatprim_write_sector
           (both already in disk.rom) -> ~8 B of main (dirverb_op + the
           FWR_DIRSEC poke).
-      Both delete the sub-ROM dirverb tenant (~55 B of sub page 1 on 2026-10-14; its p1 table
+      Both delete the overflow ROM dirverb tenant (~55 B of sub page 1 on 2026-10-14; its p1 table
       slot must stay -- the table is append-only, point it at a stub) and end
       D-ALIASWCELL's FWR_DIRSEC hazard by construction. ⚠️ Neither is the 40-60 B
       the brief estimated; the step-10 work (S10.D first) is where main's bytes
@@ -79,7 +79,7 @@
       Shape (b): main's dsk_core keeps the parse, crosses the hook with A = 0
       before it (the diskless ERR 5) and AGAIN after it with A = the selector and
       BC = the sector; disk.rom's new `hk_dsk` moves the sector with its own
-      read_sector / fatprim_write_sector. Deleted: main's dirverb_op, the sub-ROM
+      read_sector / fatprim_write_sector. Deleted: main's dirverb_op, the overflow ROM
       dirverb tenant (sub/dirverb.asm; table row 13 now `ret/nop/nop` so 14..
       stay put), disk.rom's now-unused `hk_present` spike, dirverb_op from the
       call-back ABI; the status comes back in A from chan_restore_st (-3 B).
@@ -148,7 +148,7 @@
       state is disk-side from OPEN. Witnesses: geteject, putdir, loc, recauto,
       dout, the diskless 59, tests/test_rand_straddle.py re-pointed at disk.rom,
       and a knife. Estimated (unmeasured): main page 1 frees ~105-120 B plus the
-      record parse; the sub-ROM randio tenant (~790 B) goes; disk.rom pays
+      record parse; the overflow ROM randio tenant (~790 B) goes; disk.rom pays
       ~450-650 B across its interior holes (the largest is ~843 B, `make basic-reloc`
       2026-10-15 -- READ IT, never this number).
       ✅ **S10.D BUILT (2026-10-15): RANDOM OPEN / GET / PUT / CLOSE RUN IN
@@ -298,22 +298,22 @@
           ~4x per doubling -- the classic rescan-for-the-highest-live-string shape --
           and the SAME with no garbage at all, so the reference's cost is the scan,
           not the moves: 400 strings is ~15 s per compaction there. zerobas's sorted
-          single pass (strheap_gc, 959 B of the sub ROM, 282 of them the sort) does
+          single pass (strheap_gc, 959 B of the overflow ROM, 282 of them the sort) does
           it inside one 20 ms tick at every N; `FRE("")` answers 6400 on both.
           🔮 "VG-8020 g.400 / g.100 ~16" HIT (14.6); "zerobas grows 4-5x" UNSCORED
           (below the tick). ➡️ So a quadratic collector -- far smaller -- would still
           be ON PAR (TIER 5's bar); the sort is bytes spent beating the reference by
-          ~400x at N=400. The bytes are SUB-ROM bytes (sub page 1 has ~3.9 KB free),
+          ~400x at N=400. The bytes are overflow ROM bytes (sub page 1 has ~3.9 KB free),
           not the binding main budget.
           🏗️ **JOOST, 2026-10-21:** *"I think eventually we may want to consider wether
-          we can do without sub rom, and then we may have to start compromising things
-          like the collector, but as long as we have the sub rom, there is no point?"*
-          -> the fast collector STAYS. Bytes saved inside the sub ROM buy nothing while
+          we can do without sub-ROM, and then we may have to start compromising things
+          like the collector, but as long as we have the sub-ROM, there is no point?"*
+          -> the fast collector STAYS. Bytes saved inside the overflow ROM buy nothing while
           it has room; a reference-shaped collector (and packed floats) is a question
-          for a future "no sub ROM" goal -- everything in main + disk.rom, 32 KB
+          for a future "no sub-ROM" goal -- everything in main + disk.rom, 32 KB
           diskless / 48 KB with disk against ~67 KB of content (2026-10-20) -- which is
           not ruled. So steps (2)-(4) of this item wait for that goal wherever their
-          bytes are sub-ROM bytes; what pays NOW is MAIN (page 1 + the low region).
+          bytes are overflow ROM bytes; what pays NOW is MAIN (page 1 + the low region).
       (3) **graphics** -- the same: measure, then design.
       (4) **the float core** -- 14 digits at one per byte (18 B per number) where
           the reference packs 8 B; the largest and riskiest (every numeric
@@ -325,5 +325,5 @@
           First step when picked up: list which routine does each job (number formatting and conversion, the
           parser's blank-skip / name-read loops, the deliberate cross-area copies from romsize_report.md) and
           how the VG-8020 splits them; price each merge before carving.
-      The cheap sub-ROM table wins in the report (packed constants -600..-700 B,
+      The cheap overflow ROM table wins in the report (packed constants -600..-700 B,
       keyword table -160..-320 B, KEY defaults -90 B) Joost "cares about less".

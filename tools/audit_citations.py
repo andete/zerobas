@@ -101,10 +101,10 @@ TARGETS = {
     # scan all of them.
     "disk": _glob(("disk", "*.asm"), ("disk", "*.inc")),
     # "basic" is the whole shipped BASIC deliverable: the main ROM, the shared
-    # bodies assembled into both images, and the sub-ROM (which is the BASIC
-    # sub-ROM, so it belongs to this target rather than one of its own).
+    # bodies assembled into both images, and the overflow ROM (which is the BASIC
+    # overflow ROM, so it belongs to this target rather than one of its own).
     "basic": _glob(("basic", "*.asm"), ("basic", "*.inc"),
-                   ("sub", "*.asm"), ("sub", "*.inc")),
+                   ("overflow", "*.asm"), ("overflow", "*.inc")),
 }
 # Components whose section headers carry inline citations (advisory check 3).
 INLINE_CITE_TARGETS = {"disk"}

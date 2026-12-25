@@ -21,7 +21,7 @@ rm -rf build && make basic-reloc
 python3 probes/basic/basic_probe_msgexact.py --gate
 ```
 
-`make basic-reloc` builds `build/basic-reloc.rom` and `build/sub.rom`; it does
+`make basic-reloc` builds `build/basic-reloc.rom` and `build/overflow.rom`; it does
 **not** build `build/zerobas-main-eu.rom`, the merged repack main ROM. The
 installed machine XML
 (`~/.openMSX/share/machines/zerobas_MSX1_EU_DISK.xml`) carries **absolute
@@ -59,7 +59,7 @@ slice.
 
 ## 2. What already worked, and is left alone
 
-* `machines: $(MAIN_ROM) $(DISK_ROM) $(SUB_ROM)`
+* `machines: $(MAIN_ROM) $(DISK_ROM) $(OVF_ROM)`
   ([`Makefile machines`](../Makefile)) is correct.
 * `$(MAIN_ROM)` has a real file rule on `$(SRC) $(DEPS) tape/tape.asm@b9fe47e1a`
   ([`Makefile $(MAIN_ROM)`](../Makefile)) — a `basic/*.asm` edit does retrigger the
@@ -129,8 +129,8 @@ missing cartridge or disk image is the same failure wearing different clothes.
 
 The brief proposed "no ROM older than the newest file under `basic/ sub/ disk/
 tape/`". That rule is **wrong**, and measurably so: `build/disk.rom` depends on
-`disk/` only ([`Makefile $(DISK_ROM)`](../Makefile)), and `build/sub.rom` on `sub/`
-only ([`Makefile $(SUB_ROM)`](../Makefile)). Edit `basic/list.asm`, run
+`disk/` only ([`Makefile $(DISK_ROM)`](../Makefile)), and `build/overflow.rom` on `sub/`
+only ([`Makefile $(OVF_ROM)`](../Makefile)). Edit `basic/list.asm`, run
 `make machines` — the correct, complete build for a BASIC slice — and both
 are now older than the newest source under those four directories. The guard
 would refuse **every ordinary slice**, and the first thing anyone would do is
@@ -173,7 +173,7 @@ this gate.
 ## 4. Predicted RED and GREEN sets — fixed before the change
 
 Baseline, measured on a clean fresh tree before any edit:
-`make -q` exit **0** for `build/disk.rom`, `build/sub.rom`,
+`make -q` exit **0** for `build/disk.rom`, `build/overflow.rom`,
 `build/zerobas-main-eu.rom`, `build/basic-reloc.rom`.
 Static survey: **177** subprocess spawn sites in `probes/ tools/ tests/` —
 83 list-literal-without-`-machine`, 27 list-literal-with-`-machine`, 64 name,
@@ -197,7 +197,7 @@ Every row exits **non-zero with zero rows measured** — *not* with red rows.
 |---|---|---|
 | **K1** | `rm build/zerobas-main-eu.rom`, then `msgexact --gate` | `APPARATUS FAILURE`, names `build/zerobas-main-eu.rom`, reason `MISSING`, fix `make machines`; exit 2; **0 rows**, not 55 red |
 | **K2** | `touch -t 202001010000 build/disk.rom` | reason `STALE` naming `build/disk.rom` (`make -q` exit 1) |
-| **K3** | tie `build/sub.rom`'s mtime to a `sub/` source | reason `MTIME-TIED` naming both. ⚠️ `make -q build/sub.rom` still exits **0** here — this row is what proves check 3 is not a duplicate of check 2 |
+| **K3** | tie `build/overflow.rom`'s mtime to a `sub/` source | reason `MTIME-TIED` naming both. ⚠️ `make -q build/overflow.rom` still exits **0** here — this row is what proves check 3 is not a duplicate of check 2 |
 | **K4** | move `zerobas_MSX1_EU_DISK.xml` aside | `APPARATUS FAILURE: machine not found`, exit 2 |
 | **K5** | with K1 in force, run the **reference-only** side | **GREEN** — the paired control that says the guard is scoped, not blanket |
 | **K6** | knife the guard itself: make `guard_cmd` ignore `-machine` | K1 goes **GREEN again** (55 red rows return) while `check_probe_preflight` still reports 0 unguarded — proves K1's redness comes from the guard and that the coverage gate alone cannot see a gutted guard |
@@ -279,7 +279,7 @@ valid either way.
 |---|---|---|
 | **K1** | `rm build/zerobas-main-eu.rom`, then `msgexact --gate` | ✅ exact — `APPARATUS FAILURE`, `MISSING build/zerobas-main-eu.rom`, `FIX: make machines`, **exit 2, zero rows** |
 | **K2** | `touch -t 202001010000 build/disk.rom` | ✅ exact — `STALE build/disk.rom`, `make -q` exit 1 |
-| **K3** | tie `build/sub.rom` to a `sub/` source | 🔴 **REFUTED — the check it tested cannot exist. §8.2** |
+| **K3** | tie `build/overflow.rom` to a `sub/` source | 🔴 **REFUTED — the check it tested cannot exist. §8.2** |
 | **K4** | machine XML moved aside | ✅ exact — `NO-MACHINE`, exit 2 |
 | **K5** | reference side under K1 | ✅ **GREEN on every one of the 8 dynamic entry points** — the guard is scoped, not blanket |
 | **K6** | gut `guard_cmd` so it ignores `-machine` | ✅ exact — the incident returns **verbatim (55 red, every row `<none>`)** while `preflight-check` still reports **0 unguarded** |
@@ -325,7 +325,7 @@ processes: exit 2, banner present, `build/zerobas-main-eu.rom` named.
 | `linemax` · `arrdim` · `clearpool` · `float` | **60/60** · ALL PASS · ALL PASS · ALL PASS | same |
 | `diskbasic-acceptance` | **34/34 verbs** | 34/34 |
 | `bdos-acceptance` · `fat-error-acceptance` | 12/12 · ALL PASS | same |
-| `subrom-acceptance` · `subrom-inttest` | green · green | same |
+| `ovf-acceptance` · `ovf-inttest` | green · green | same |
 | `sound` · `play` · `beep` · `math` · `input` · `time` · `intarg` | ALL PASS ×7 | same |
 | `graphics-acceptance` | 🔴 **FAIL (2)** — `put_pat64_16`, `rd_base_s0`. **PRE-EXISTING, §8.5** | not in the standing list |
 
@@ -367,10 +367,10 @@ Check 3 shipped in the first version: fail if a build artifact shares an exact
 `st_mtime_ns` with a source, the `copy2`/equal-mtime signature
 [[make-mtime-race-skips-subrom]]. The K3 knife refuted it three times over.
 
-1. **The predicted value was wrong.** K3 predicted `make -q build/sub.rom` would
+1. **The predicted value was wrong.** K3 predicted `make -q build/overflow.rom` would
    exit **0** (make reads an equal mtime as "not newer"). It exited **1**.
-2. **The knife had not made the cut it claimed.** `touch -r` had tied `sub.rom`
-   to `sub/lineedit.asm` exactly — verified, `delta = 0 ns` — but `lineedit.asm`
+2. **The knife had not made the cut it claimed.** `touch -r` had tied `overflow.rom`
+   to `overflow/lineedit.asm` exactly — verified, `delta = 0 ns` — but `lineedit.asm`
    is not the *newest* prerequisite, so the artifact became genuinely older than
    the others and `make -q` was right. Check the cut before believing the verdict.
 3. **The mechanism is not what the memory records.** Measured on a two-file
@@ -379,9 +379,9 @@ Check 3 shipped in the first version: fail if a build artifact shares an exact
    The hazard is not *equal* mtimes, it is *any pair inside the same whole
    second*.
 4. **And the corrected check fires on a correct, just-built tree.**
-   `sub/basic-resident-abi.inc` is **generated by the build**
-   ([`Makefile sub/basic-resident-abi.inc`](../Makefile), `tools/gen_resident_abi.py`) 68 ms before
-   `build/sub.rom` consumes it, so **every clean build** produces the signature.
+   `overflow/basic-resident-abi.inc` is **generated by the build**
+   ([`Makefile overflow/basic-resident-abi.inc`](../Makefile), `tools/gen_resident_abi.py`) 68 ms before
+   `build/overflow.rom` consumes it, so **every clean build** produces the signature.
    The guard refused the clean tree before the knife ever cut it.
 
 Narrowing the predicate to "source newer by a whole second" makes it identical to

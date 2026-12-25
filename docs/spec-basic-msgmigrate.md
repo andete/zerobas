@@ -119,7 +119,7 @@ way would have been wrong in both directions, which is the same shape as
 
 Read out of the ROM through the phrase decoder, **not** transcribed from the `db`
 lines and not from any published reference. These become plain (un-encoded)
-strings sub-side, so this is what `sub/errmsg.asm` must spell:
+strings sub-side, so this is what `overflow/errmsg.asm` must spell:
 
 | code | text | main B (encoded) | sub B (plain) |
 |---:|---|---:|---:|
@@ -257,8 +257,8 @@ pm_sub:         push    bc                  ; +1  NEW
                 push    de                  ; +1  NEW
                 push    ix                  ; +2  NEW
                 push    hl
-                ld      ix,SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_ERRMSG
-                call    subrom_call
+                ld      ix,OVF_ENTRY_BASE_P1 + 3*OVF_IDX_ERRMSG
+                call    ovf_call
                 pop     hl
                 pop     ix                  ; +2  NEW  (POP does not touch flags)
                 pop     de                  ; +1  NEW
@@ -268,7 +268,7 @@ pm_sub:         push    bc                  ; +1  NEW
 ```
 
 ⚠️ **The `pop`s must sit between `pop hl` and `ret nc`, and `pop` does not affect
-flags** — the `CF` tested by `ret nc` is still `subrom_call`'s. That is the same
+flags** — the `CF` tested by `ret nc` is still `ovf_call`'s. That is the same
 property the existing `pop hl` already relies on.
 
 **Recommended: pay it.** Against a 273 B carve, 8 B buys a structural guarantee
@@ -276,11 +276,11 @@ instead of a four-caller audit that has to be redone on every future edit
 ([[refactor-inherits-clobber-contracts]]). §8's K5 is aimed at this decision and
 **predicts it reddens nothing** — see §8.
 
-### 4.6 The tenant — `sub/errmsg.asm`
+### 4.6 The tenant — `overflow/errmsg.asm`
 
 `em_table` grows 14 → **29** rows; fifteen plain strings are appended. Nothing
-else changes: no marshalling, no new index, no new file (so the `SUB_PARTS`
-trap ([[makefile-subparts-stale-tenant]]) does not recur — `sub/errmsg.asm` is
+else changes: no marshalling, no new index, no new file (so the `OVF_PARTS`
+trap ([[makefile-subparts-stale-tenant]]) does not recur — `overflow/errmsg.asm` is
 already tracked at [`Makefile@40647bd:191`](../Makefile); **re-verified, not assumed**).
 
 ⚠️ Two tenant comments become false and must be corrected in the same edit: the
@@ -372,7 +372,7 @@ adjacency **is** the absent-sub-ROM degradation, and
 
 Its companion constraint also holds unchanged: **`err_illegal_fn_arr` stays
 main-resident** because `err_subrom_absent` aliases it
-([`basic/subromcall.asm subrom_absent_error`](../basic/subromcall.asm)) — the one message that
+([`basic/ovfcall.asm ovf_absent_error`](../basic/ovfcall.asm)) — the one message that
 must survive an absent sub-ROM cannot be hosted in it. It is low-region and out of
 this slice's scope anyway, but the alias is re-verified, not assumed.
 
@@ -428,7 +428,7 @@ arm's reading is carried by `fovf-len` and by `linemax-acceptance`.
 reason IS the ERR code"* — [`basic/tokenise.inc`](../basic/tokenise.inc)'s
 `tke_fits` says so in those words and stores **25**. The float arm was the one
 arm not honouring it. Storing **6** there instead of a bare flag
-([`sub/tkfloat.asm`](../sub/tkfloat.asm) `tkf_overflow`) makes both arms
+([`overflow/tkfloat.asm`](../overflow/tkfloat.asm) `tkf_overflow`) makes both arms
 symmetric, so `dl_overflow`'s whole branch collapses:
 
 ```
@@ -534,7 +534,7 @@ Scored by a runner that **fails loud, never toward "nothing to see"**
 ([[knife-runner-false-negatives]]): every cut must change the source *and* change
 at least one built ROM before the gate's verdict counts as a reading at all. A cut
 leaving both ROMs byte-identical is reported **DID-NOT-HAPPEN**, not "reddened
-nothing" — the distinction that caught D-MSGSUB's missing `SUB_PARTS` entry. Every
+nothing" — the distinction that caught D-MSGSUB's missing `OVF_PARTS` entry. Every
 revert is against the file the runner cut, and both ROMs are re-hashed against the
 pre-cut baseline afterwards (all five: **CLEAN**).
 
@@ -542,7 +542,7 @@ pre-cut baseline afterwards (all five: **CLEAN**).
 |---|---|---|---|---|
 | **K1** | `POKE &HF107,0` (no rebuild) | claim 4: degradation, not silence | all migrated codes → `Unprintable error`; resident ones unchanged | ✅ **9/9 — after being RE-AIMED, see below** |
 | **K2** | `ex_cont_no`'s `ld a,17` → `ld a,99` | claim 1: `ERRFLG` is right at every DIRECT site | `cont-bare` RED, code 17 GREEN | ✅ **exact** — `cont-bare` the only red row |
-| **K3** | drop `em_table`'s row for 61 | the tenant answers each sparse code individually | 61 RED, 52/55/58/59 GREEN | ✅ **exact**; and `build/sub.rom` moved, so `SUB_PARTS` is live |
+| **K3** | drop `em_table`'s row for 61 | the tenant answers each sparse code individually | 61 RED, 52/55/58/59 GREEN | ✅ **exact**; and `build/overflow.rom` moved, so `OVF_PARTS` is live |
 | **K4** | `rerr_unprintable` → `jp ra_abort` (skip the trap check) | claim 3: the selector deletion preserves the TRAP decision | `sparse-trap` **and** `hole-trap` RED | 🔴 **HALF REFUTED — `hole-trap` stayed GREEN** |
 | **K5** | build **without** the `pm_sub` fence | **the payment**, not the code | **nothing reddens** | ✅ ROM moved (−8 B), gate **54/54 ALL PASS** |
 
@@ -617,7 +617,7 @@ The full list, unabridged: `make unit-test` 56/56 · `deadcode` 0/0 both builds 
 `string-acceptance` · `str-domain-acceptance` · `math-acceptance` ·
 `input-acceptance` · `direct-ctrl-acceptance` · `kwsweep` · `stop`/`strig`/`key`-trap ·
 `fat-error-acceptance` · `diskbasic-acceptance` · `bdos-acceptance` ·
-`subrom-acceptance`.
+`ovf-acceptance`.
 
 Standing and NOT caused by this work: `tools/audit_citations.py`'s 2 gating
 findings (`basic/fat.asm`, `basic/missing.asm`); `lnblank-echo`'s `dec-eol`/
@@ -672,7 +672,7 @@ ovf-line  | Line buffer overflow         sparse-trap | T 52|No RESUME in 40
 ### 12.3 Two defects found in apparatus, neither in the migration
 
 🔴 **The host unit-test harness's page-1 island borrowed the caller's MEMORY but
-not its TRAPS.** `tests/msxtest.py`'s `subrom_call` bridge built the page-1
+not its TRAPS.** `tests/msxtest.py`'s `ovf_call` bridge built the page-1
 sub-ROM image over a copy of the caller's low region and BIOS, then set
 `sub1.traps = {}` — so a tenant's `call CHPUT` executed whatever bytes sat at
 $00A2 instead of the test's capture hook. It surfaced as a 2-million-step runaway

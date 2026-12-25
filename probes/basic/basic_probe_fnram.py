@@ -14,7 +14,7 @@ read with FRE(0), against the VG-8020 (TIER 4: RAM usage, VG-8020). BASIC only.
               built-in function and the parked actuals nothing)
 Measured: evidence/fnram_run.out, evidence/fnram_peak.out (before),
 evidence/fnram_after2.out (after). Fixed by a 14-byte FN frame (sub/deffn.asm)
-and the FN classes of the FRE model (sub/frelive.asm).
+and the FN classes of the FRE model (overflow/frelive.asm).
 
 --gate: every row's differences (the cost) equal the VG-8020's.
 """

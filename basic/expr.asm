@@ -76,7 +76,7 @@ eval_any:
                 pop     ix
                 ret
 
-; str_eval_desc: as str_eval, and A = the string's length, DE = its address. For our sub-ROM: the descriptor of an empty string is in
+; str_eval_desc: as str_eval, and A = the string's length, DE = its address. For our overflow ROM: the descriptor of an empty string is in
 ; main's page 1, which it does not see.
 str_eval_desc:
                 call    str_eval
@@ -701,7 +701,7 @@ ev_f_empty:
 ;
 ; The reserve (STK_EVAL_RESERVE, basic/sysvars.inc) need hold
 ; only what runs below a factor that passed, the deepest leaf (a transcendental, a
-; sub-ROM tenant's CALSLT frames) plus an interrupt.
+; overflow ROM tenant's CALSLT frames) plus an interrupt.
 ; Evidence: evidence/stackcorrupt_run.out, evidence/stackhw_run.out.
 stk_guard:
                 ld      hl,(STREND)
@@ -1352,11 +1352,11 @@ ev_ff_pad:                                  ; PAD(n): touch panel read
 ; basic/dacmath.asm.
 ; =============================================================================
 
-; --- evmc_total: ATN/SIN/COS/TAN/RND, the five total sub-ROM math calls ---
+; --- evmc_total: ATN/SIN/COS/TAN/RND, the five total overflow ROM math calls ---
 ; Each is total over all x (no domain check, no error tail), so they share one
-; body that differs only in the sub-ROM entry address. evmc_total_tab (db token,
+; body that differs only in the overflow ROM entry address. evmc_total_tab (db token,
 ; entry-low rows) stores only the entry's low byte; the high byte is the constant
-; SUBROM_ENTRY_BASE_P1 >> 8, checked by the guard below.
+; OVF_ENTRY_BASE_P1 >> 8, checked by the guard below.
 ; in: A = the token, one of the five.
 evmc_total:
                 ld      hl,evmc_total_tab
@@ -1367,8 +1367,8 @@ evmc_ts_lp:
                 inc     hl                  ; HL -> the next row's token
                 jr      evmc_ts_lp
 evmc_ts_hit:
-                ld      l,(hl)              ; HL = SUBROM_ENTRY_BASE_P1 + 3*idx
-                ld      h,SUBROM_ENTRY_BASE_P1 >> 8
+                ld      l,(hl)              ; HL = OVF_ENTRY_BASE_P1 + 3*idx
+                ld      h,OVF_ENTRY_BASE_P1 >> 8
                 ; The prologue runs the whole expression evaluator, so no register
                 ; survives it: guard the entry on the stack.
                 ; HL = entry-low byte of the evmc_total_tab row the search stopped on
@@ -1378,24 +1378,24 @@ evmc_ts_hit:
                 pop     hl
                 jp      evmc_dispatch
 
-; --- evmc_total_tab: <selector token>, <low byte of the sub-ROM entry> ------
+; --- evmc_total_tab: <selector token>, <low byte of the overflow ROM entry> ------
 ; All five are compute-only tenants (they leave FAC correct but touch neither
 ; FACTYP nor DE), so evmc_dispatch does the shared FACTYP:=8 + flt_to_int16
 ; refresh for all of them.
 evmc_total_tab:
-                db      ATN_TOKEN, (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_ATN) & $FF
-                db      SIN_TOKEN, (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_SIN) & $FF
-                db      COS_TOKEN, (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_COS) & $FF
-                db      TAN_TOKEN, (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_TAN) & $FF
+                db      ATN_TOKEN, (OVF_ENTRY_BASE_P1 + 3*OVF_IDX_ATN) & $FF
+                db      SIN_TOKEN, (OVF_ENTRY_BASE_P1 + 3*OVF_IDX_SIN) & $FF
+                db      COS_TOKEN, (OVF_ENTRY_BASE_P1 + 3*OVF_IDX_COS) & $FF
+                db      TAN_TOKEN, (OVF_ENTRY_BASE_P1 + 3*OVF_IDX_TAN) & $FF
                 ; RND's argument value is read by fp_rnd itself (ignored when positive,
                 ; consumed as mant14 when negative), so RND shares the row format.
-                db      RND_TOKEN, (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_RND) & $FF
+                db      RND_TOKEN, (OVF_ENTRY_BASE_P1 + 3*OVF_IDX_RND) & $FF
 
 ; Guard: the table stores one byte per entry, so all five entries must share
-; SUBROM_ENTRY_BASE_P1's 256-byte page. RND has the largest index, so checking it
+; OVF_ENTRY_BASE_P1's 256-byte page. RND has the largest index, so checking it
 ; bounds the rest. On violation the db references an undefined symbol, forcing a
 ; named assembly error instead of a wrong dispatch address; emits nothing otherwise.
-    IF ((SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_RND) >> 8) - (SUBROM_ENTRY_BASE_P1 >> 8)
+    IF ((OVF_ENTRY_BASE_P1 + 3*OVF_IDX_RND) >> 8) - (OVF_ENTRY_BASE_P1 >> 8)
                 db      EVMC_TOTAL_TAB_ENTRIES_CROSS_A_256B_PAGE__STORE_FULL_ADDRESSES
     ENDIF
 
@@ -1612,11 +1612,11 @@ evmc_cdbl:
 
 ; --- evmc_sqr: SQR(x) -> non-negative square root, double ---
 ; Same arg-parse + widen shape as evmc_int/evmc_fix, then dispatches to fp_sqrt
-; in the sub-ROM page-1 island via SUBROM_ENTRY_BASE_P1 + SUBROM_IDX_SQR. fp_sqrt
+; in the overflow ROM page-1 island via OVF_ENTRY_BASE_P1 + OVF_IDX_SQR. fp_sqrt
 ; is compute-only: it leaves FAC correct but does not set FACTYP; the
 ; evmc_dispatch tail does. A domain
 ; error (x<0) raises Illegal function call through raise_now8.
-; Evidence: docs/spec-basic-math-pack.md §10.5; docs/spec-basic-subrom-mathpack.md §2/§3.
+; Evidence: docs/spec-basic-math-pack.md §10.5; docs/spec-basic-overflow-rom-mathpack.md §2/§3.
 evmc_sqr:
                 call    evmc_prologue
                 ; The domain check is done here, not in the tenant: CALSLT does not
@@ -1626,7 +1626,7 @@ evmc_sqr:
                 ld      a,(DAC)
                 or      a
                 jp      m,evmc_sqr_err
-                ld      hl,SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_SQR
+                ld      hl,OVF_ENTRY_BASE_P1 + 3*OVF_IDX_SQR
                 jp      evmc_dispatch
 evmc_sqr_err:
                 ld      a,5
@@ -1651,8 +1651,8 @@ evmc_prologue:
                 jp      ms_docnv
     ENDIF
 
-; evmc_dispatch -- the closing. in: HL = SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_x.
-; IX is the parser's text cursor and subrom_call/CALSLT clobbers all registers, so
+; evmc_dispatch -- the closing. in: HL = OVF_ENTRY_BASE_P1 + 3*OVF_IDX_x.
+; IX is the parser's text cursor and ovf_call/CALSLT clobbers all registers, so
 ; it is guarded across the call. The entry reaches IX via the stack (no ld ix,hl) and
 ; must be loaded after the guard push, or the guard would save the entry address
 ; instead of the cursor.
@@ -1660,21 +1660,21 @@ evmc_dispatch:
                 push    ix                  ; guard the text cursor
                 push    hl
                 pop     ix                  ; IX = tenant entry
-                jp      cpow_tail           ; tail in basic/float-arith.asm: subrom_call,
+                jp      cpow_tail           ; tail in basic/float-arith.asm: ovf_call,
                                             ; pop ix, then FACTYP=8
 
 ; --- evmc_log: LOG(x) -> natural logarithm, double ---
 ; Evidence: docs/mathpack.md §2.
 ; Same shape as evmc_sqr, with the domain check widened to x>0 (0 and a sign bit go
 ; to evmc_sqr_err). Dispatches to fp_log via
-; SUBROM_IDX_LOG; fp_log is compute-only, so evmc_dispatch sets FACTYP:=8.
+; OVF_IDX_LOG; fp_log is compute-only, so evmc_dispatch sets FACTYP:=8.
 evmc_log:
                 call    evmc_prologue
                 ld      a,(DAC)
                 or      a
                 jp      z,evmc_log_err
                 jp      m,evmc_log_err
-                ld      hl,SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_LOG
+                ld      hl,OVF_ENTRY_BASE_P1 + 3*OVF_IDX_LOG
                 jr      evmc_dispatch
 ; Alias of evmc_sqr_err (byte-identical).
 ; Evidence: tools/dupspan_indep.py.
@@ -1686,14 +1686,14 @@ evmc_log_err    equ     evmc_sqr_err
 ; magnitude test stands in for a domain error. The exponent byte
 ; without its sign is 64 + the digits in front of the point: 68 or more <=> |x|>=1000. Positive x that large -> Overflow. Negative x that large ->
 ; 0 without an error, since the true answer underflows. Otherwise dispatch to
-; fp_exp (SUBROM_IDX_EXP).
+; fp_exp (OVF_IDX_EXP).
 evmc_exp:
                 call    evmc_prologue
                 ld      a,(DAC)
                 and     $7F
                 cp      68
                 jr      nc,evmc_exp_huge
-                ld      hl,SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_EXP
+                ld      hl,OVF_ENTRY_BASE_P1 + 3*OVF_IDX_EXP
                 jr      evmc_dispatch
                 ; Deliberate divergence, do not "fix": EXP(-huge) answers 0 where the
                 ; references answer Overflow, because the references' EXP(-200)

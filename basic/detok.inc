@@ -4,10 +4,10 @@
 ; detok.inc — the LIST / ASCII-SAVE detokeniser body (token stream -> source text).
 ; ===========================================================================
 ; Shared body of basic/list.asm's detokeniser, kept separate so its placement can be
-; chosen per build (docs/spec-basic-subrom-wave3-detok.md). In zerobas's build it
-; lives in sub-ROM page 0 (sub/detok.asm), where `pchar`/`print_string` append to
+; chosen per build (docs/spec-basic-overflow-rom-wave3-detok.md). In zerobas's build it
+; lives in overflow ROM page 0 (overflow/detok.asm), where `pchar`/`print_string` append to
 ; DETOKBUF, `div10` is a sub-local clone and `kwtable` is the co-located sub copy.
-; The resident `detok` is a subrom_call stub that drains DETOKBUF through the real
+; The resident `detok` is a ovf_call stub that drains DETOKBUF through the real
 ; pchar.
 ;
 ; The body only issues `call pchar` / `jp print_string` / `call div10` /

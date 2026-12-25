@@ -10,7 +10,7 @@
 ;
 ; Every operation makes one new string from its operands where they are; then the operands
 ; leave the temporaries, the newer first, and the result goes on. Only a full string space
-; calls the sub-ROM, to collect garbage. A descriptor stays put during that, a body does
+; calls the overflow ROM, to collect garbage. A descriptor stays put during that, a body does
 ; not: a body's address is read after str_room, never before.
 
 ; --- str_room: A = a length -> DE = that many bytes of string space (0 for length 0).

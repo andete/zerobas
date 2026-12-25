@@ -13,19 +13,19 @@ line-editor). Scout report + verification: this session's transcript;
 Move the **Tier-3 cassette name-match / data-skip engine** — the contiguous block
 `cas_open_match` … `cas_skip_data` in [basic/cload.asm `cas_open_match`](../basic/cload.asm),
 **161 B measured** (`$67E8–$6889`, i.e. up to `do_tape_prog`) — into a **new sub
-page-1 DI tenant, `SUBROM_IDX 16`** (15/LINEEDIT is last taken; watch the
+page-1 DI tenant, `OVF_IDX 16`** (15/LINEEDIT is last taken; watch the
 spec-vs-impl index-drift lesson, commit 136aee8). Body shared via a new
 `casmatch-body.inc` so the **lean 16 KB cart keeps inline bytes** (sha-identical —
 the hard gate).
 
 ## Why it's clean (non-straddle) — VERIFIED
 - **Single entry** `cas_open_match`. `cas_skip_data` (the block's other label) is
-  called only from *inside* the block (`com_miss` skip branch, sub/tapeprog.asm `ctp_data_tokenised`). No
+  called only from *inside* the block (`com_miss` skip branch, overflow/tapeprog.asm `ctp_data_tokenised`). No
   external ref into any `com_*`/`csd_*` internal label (grep-confirmed).
-- **3 call sites, all resident & unchanged:** `do_tape_prog` (sub/tapeprog.asm `ctp_body`),
+- **3 call sites, all resident & unchanged:** `do_tape_prog` (overflow/tapeprog.asm `ctp_body`),
   `merge_cas` (basic/files.asm@4c2831f:496), `oo_dev_cas` (basic/files.asm@4c2831f:1530). They call a **resident
   stub** at the same `cas_open_match` label (~17–20 B, modeled on the landed
-  `relink` shim): `ld ix,ENTRY / call subrom_call / jp c,<absent> / ld a,(STATUS) /
+  `relink` shim): `ld ix,ENTRY / call ovf_call / jp c,<absent> / ld a,(STATUS) /
   or a / ret z / scf / ret`.
 - Inside the carve: only **BIOS** (`TAPION`/`TAPIN`, page 0) + **`cal_refill`**
   (~30 B pure BIOS+RAM leaf) — `cal_refill` is **duplicated sub-locally** (resident
@@ -36,7 +36,7 @@ the hard gate).
   inputs, returns only CF** → one status byte (reuse the `DISKOP_STATUS`/`LE_STATUS`
   alias cell, one-tenant-at-a-time). **Nothing new to marshal.**
 - **DI-fine:** the whole tape window already runs DI (TAPION…TAPIOF); the
-  subrom_call boundary is microseconds against a ~1 s leader tone. The fragile
+  ovf_call boundary is microseconds against a ~1 s leader tone. The fragile
   ASCII prompt-prime (`cas_ascii_setup`→`cal_refill`) stays **resident**, regime
   unchanged.
 
@@ -52,7 +52,7 @@ deficit → fits with margin. **No DRY retrofit** (G2–G4 code untouched).
   mechanism) pointing at `zerobas_MSX1_EU_DISK` so it hits the tenant (the
   constant is shared in `probes/basic/basic_probe_cas_verbs.py@4c2831f:67`).
 - Lean-cart **sha byte-identity** + `check_reloc.py`; `check_tenant_closure.py
-  --page1`; `make unit-test`; Makefile **`SUB_PARTS`+`DEPS`** wiring (the
+  --page1`; `make unit-test`; Makefile **`OVF_PARTS`+`DEPS`** wiring (the
   stale-tenant trap, [[makefile-subparts-stale-tenant]]).
 
 ## Landing

@@ -31,8 +31,8 @@ S2a the same way).
 
 Implemented exactly as designed (§2/§3/§4): dispatch + interactive 360k/720k menu
 stay main-resident (`basic/format.asm`); the sector-build/write bulk moved to a NEW
-sub-ROM page-1 tenant `format_tenant` (`sub/format.asm`, `SUBROM_IDX_FORMAT = 10`,
-the next free page-1 index after `SUBROM_IDX_RND = 9`), carrying its own ~20 B
+sub-ROM page-1 tenant `format_tenant` (`sub/format.asm`, `OVF_IDX_FORMAT = 10`,
+the next free page-1 index after `OVF_IDX_RND = 9`), carrying its own ~20 B
 sub-local `write_sector`/`CALSLT` write path (spec §3's "one duplication"). The bulk's
 code is shared verbatim via a new `basic/format-body.inc`, included inline by the lean
 cart (byte-identical) and by `sub/format.asm` (repack tenant) — the c3fc2d8 pattern.
@@ -48,13 +48,13 @@ no format visibly hung; the trampoline was not needed.
 
 **Tooling addition (beyond the spec's literal ask):** `tools/check_tenant_closure.py`
 had a page-1 mode already, but it only audited the resident-ABI IMPORT LIST
-(`sub/basic-resident-abi.inc`) — it never walked a tenant's own call graph, so it
+(`overflow/basic-resident-abi.inc`) — it never walked a tenant's own call graph, so it
 would have passed trivially without ever examining `format_tenant` (a pure RAM+BIOS
 leaf that imports nothing from that list). Added `--page1`, the mirror of `--page0`
 (the fix commit 2838ea5 made for the equivalent page-0 gap): walks the SUB call graph
-from `sub_p1_table`'s tenants and fails on a main-BASIC-page-1 escape or a sub-page-0
+from `ovf_p1_table`'s tenants and fails on a main-BASIC-page-1 escape or a sub-page-0
 escape. Verified: 158 routines across all 11 page-1 tenants, no escapes. Wired into
-`subrom-closure-check` and `basic-reloc` as a third standing step.
+`ovf-closure-check` and `basic-reloc` as a third standing step.
 
 **Gates (all green):** `unit-test` 46/46; `diskbasic-acceptance` 34/34 lean **and**
 34/34 repack (CALL FORMAT case converged both times, both builds); a direct
@@ -139,7 +139,7 @@ tenant call glue. Console I/O (`print_string`, `read_line`, `upcase`) is page-1 
 trivially resident; keeping the menu main-side removes the "need main page-1 from the
 tenant" half of the straddle.
 
-**Tenant goes sub page-1** (`SUBROM_ENTRY_BASE_P1 = $4010` island — a page-1 tenant, so
+**Tenant goes sub page-1** (`OVF_ENTRY_BASE_P1 = $4010` island — a page-1 tenant, so
 **BIOS/`CALSLT` is visible**, mirroring the 163× DSKIO pattern the playbook §3A cites):
 the pure sector-build + write loop. It reads the chosen geometry, zeroes/fills
 `FSECTOR_BUF` from the `GEOM_*` tables (RAM only), and writes each sector to the disk via
@@ -157,12 +157,12 @@ ex_call/exc_go (resident):
     call read_line               ; LINEBUF <- choice (page-1 console, resident)
     <parse choice -> A = 0 (360k) / 1 (720k); default/invalid -> reprompt or 360k>
     ld   (FMT_GEOMSEL),a          ; RAM param cell (page-2/3, visible to the tenant)
-    <guard HL; ld ix, SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_FORMAT; call subrom_call>
-    ; subrom_call returns CF=1 WITHOUT calling if the sub-ROM is absent (reduced build)
+    <guard HL; ld ix, OVF_ENTRY_BASE_P1 + 3*OVF_IDX_FORMAT; call ovf_call>
+    ; ovf_call returns CF=1 WITHOUT calling if the sub-ROM is absent (reduced build)
     jp   c,load_error             ; absent OR the tenant reported an I/O error (see §4)
     jp   exec_stmt
 
-format_tenant (sub page-1, SUBROM_IDX_FORMAT):
+format_tenant (sub page-1, OVF_IDX_FORMAT):
     ld   a,(FMT_GEOMSEL)
     <select GEOM_360K / GEOM_720K (both tables live sub-side now)>
     <build+write boot, FATs (×numFATs), root — fmt_zero_buf/geom_byte/word over RAM,
@@ -183,17 +183,17 @@ the large part.
 Per the playbook §4 recipe:
 
 1. **Entry:** append `jp format_tenant` to the **page-1** entry table
-   (`SUBROM_ENTRY_BASE_P1 = $4010`); new index `SUBROM_IDX_FORMAT` (next free, synced in
-   BOTH `sub/equates.inc` and `basic/sysvars.inc`). Never reorder existing entries.
+   (`OVF_ENTRY_BASE_P1 = $4010`); new index `OVF_IDX_FORMAT` (next free, synced in
+   BOTH `overflow/equates.inc` and `basic/sysvars.inc`). Never reorder existing entries.
 2. **Args → RAM:** `FMT_GEOMSEL` (1 B, new cell in a `SUB_*` scratch region, page-2/3).
    All parsing/console stays main-side (recipe: "parsing/`eval` always stays main-side").
-3. **Main stub:** guard `HL`/live pointers (CALSLT clobbers all regs), `call subrom_call`
+3. **Main stub:** guard `HL`/live pointers (CALSLT clobbers all regs), `call ovf_call`
    with `IX` = entry. `CF=1` + no call if sub-ROM absent → `load_error` (absence path,
    same as the disk verbs' own reduced-build behaviour).
 4. **Result ← RAM/CF:** §4.
 5. **DI/EI:** `write_sector` today runs under the normal interpreter (interrupts on);
    the tenant issues several DSKIO CALSLTs. **Open (Q3):** does formatting take long
-   enough to need the interrupt trampoline (spec-basic-subrom-trampoline.md), or does the
+   enough to need the interrupt trampoline (spec-basic-overflow-rom-trampoline.md), or does the
    existing per-sector DSKIO tolerate a DI window? Resolve by measuring format wall-time;
    default to the trampoline only if a bare-DI format visibly hangs (unlikely per the
    163× DSKIO precedent, which runs DI per call).
@@ -212,7 +212,7 @@ sub-side, negligible against the page-1 reclaim.
 
 Today: `do_format` returns `CF` (write_sector's DSKIO CY); `exc_go` does `jp c,load_error`.
 Preserve exactly: the tenant returns its DSKIO error disposition in **RAM** (a 1-B
-`FMT_RESULT` flag, since `subrom_call` uses `CF` for the absence signal). Main stub:
+`FMT_RESULT` flag, since `ovf_call` uses `CF` for the absence signal). Main stub:
 `ld a,(FMT_RESULT)` / `or a` / `jp nz,load_error`, folded with the absence `jp c,load_error`.
 `load_error` (ERR 19 family) is unchanged — this eviction does NOT touch the error arc's
 `load_error` semantics ([[load-error-is-not-abort]]).
@@ -238,9 +238,9 @@ byte-identical (hard gate).
 
 * New sub file `sub/format.asm` (or a shared `basic/format-body.inc` included inline by
   the lean cart AND by `sub/format.asm` under `ROM_BASE<$4000`, c3fc2d8 style). **ADD IT
-  TO `SUB_PARTS`** ([[makefile-subparts-stale-tenant]] — a sub include missing from
-  `SUB_PARTS` silently ships a STALE sub.rom) and to `DEPS`. Force-rebuild the sub.
-* `SUBROM_IDX_FORMAT` synced in `sub/equates.inc` + `basic/sysvars.inc`.
+  TO `OVF_PARTS`** ([[makefile-subparts-stale-tenant]] — a sub include missing from
+  `OVF_PARTS` silently ships a STALE overflow.rom) and to `DEPS`. Force-rebuild the sub.
+* `OVF_IDX_FORMAT` synced in `overflow/equates.inc` + `basic/sysvars.inc`.
 * Rebuild + reinstall the IPS before machine probes ([[ips-rebuild-after-basic-change]]).
 * Tenant closure: `tools/check_tenant_closure.py` (page-1 mode) must confirm
   `format_tenant` reaches only sub-local page-1 code, the BIOS (`CALSLT`/DSKIO), or RAM —

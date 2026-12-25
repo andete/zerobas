@@ -312,7 +312,7 @@ CASES = [
     # === arrays slice-4c: string-scalar unification (docs/spec-basic-arrays-slice4c-string-scalar-unification.md
     # §9). String scalars are ordinary chain entries sharing [VARTAB, ARYTAB)
     # with numeric scalars/arrays; their descriptors are GC roots walked by
-    # sg_walk_scalars (sub/strheap.asm).
+    # sg_walk_scalars (overflow/strheap.asm).
     #
     # H1 battery (§6, load-bearing): A$=<source> with A$ fresh and RAM churned
     # near FRETOP, so the target alloc (A$'s own insert) can collide and trigger

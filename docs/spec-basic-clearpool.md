@@ -79,7 +79,7 @@ sub-ROM can compute for itself (S-CLP-2, reversed). §2.8 still falls out for
 free: `,himem` moves the ceiling and never touches `POOLSIZE`, so a boundary
 re-derived at each use picks the change up automatically.
 
-**`sub/strheap.asm`** — ✅ built.
+**`overflow/strheap.asm`** — ✅ built.
 - `strheap_floor` yields `min(HIMEM,TXTMAX) − POOLSIZE`, from two published
   sysvars plus the recorded size, clamped at 0 (a user-set `HIMEM` can express
   a ceiling below the requested pool; letting the subtraction wrap would put the

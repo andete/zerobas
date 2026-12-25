@@ -46,17 +46,17 @@ def data_only(lines):
     return True
 
 
-ABI = set(re.findall(r'^(\w+)\s+equ', open('sub/basic-resident-abi.inc').read(), re.M))
+ABI = set(re.findall(r'^(\w+)\s+equ', open('overflow/basic-resident-abi.inc').read(), re.M))
 syms = {'main': cdc.ctc.load_syms('build/basic-reloc.sym'),
-        'sub': cdc.ctc.load_syms('build/sub.sym')}
+        'sub': cdc.ctc.load_syms('build/overflow.sym')}
 
-for top, build in [('basic/main.asm', 'main'), ('sub/sub.asm', 'sub')]:
+for top, build in [('basic/main.asm', 'main'), ('overflow/overflow.asm', 'sub')]:
     m = cdc.Spans(top, build)
     pro = {n for n in m.nodes if n.startswith(cdc.PROLOGUE)}
     if build == 'main':
         seeds = {'init'} | ABI | (set(m.nodes) & cdc.external_names(['tools'])) | pro
     else:
-        t = cdc.ctc.page0_seeds('sub/sub.asm') + cdc.ctc.page1_seeds('sub/sub.asm')
+        t = cdc.ctc.page0_seeds('overflow/overflow.asm') + cdc.ctc.page1_seeds('overflow/overflow.asm')
         seeds = set(t) | pro
 
     base_dead, _ = m.dead(seeds)

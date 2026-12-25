@@ -373,7 +373,7 @@ there because a knife or a measurement put it there.
 | G7 | self-tests | **10/10, 11/11, 12/12, 14/14** |
 | G8 | files swept | **697**, 2 listing-allowlisted, 1 dump-allowlisted |
 | G9 | `sha256 build/disk.rom` | `2c630d3dfeec727b5ec87c3c3140cfa5fdedc6b6a144d346467e6142b6e33c27` |
-| G10 | `sha256 build/sub.rom` | `b2935188963eda429d61fc6ded6350a8067f1ccc09b5d4a9edc4713da2697e5e` |
+| G10 | `sha256 build/overflow.rom` | `b2935188963eda429d61fc6ded6350a8067f1ccc09b5d4a9edc4713da2697e5e` |
 | G11 | `sha256 build/basic-reloc.rom` | `3f1cd5866314270e3ae325b56f8707e62f26b7d65210f1c1d64510b7c48594af` |
 | G12 | `sha256 build/zerobas-main-eu.rom` | `d061cd58ad4cede795221fef1c0b0c9ae2c0d0c7a090f6a2b8fcef1154d9e28e` |
 | G13 | walls, from CLEAN | low **23 B**, page 1 **356 B**, sub p0 **3869 B**, sub p1 **2324 B** |
@@ -424,7 +424,7 @@ twice because its plant contained the word `PROVENANCE` and exempted itself
 ### 6.1 Predictions, scored
 
 **17 of 17 GREEN predictions hit, first try.** ROM-neutral, proved by hash: all
-four images byte-identical to `d1cf70c` (`disk.rom` `2c630d3d…`, `sub.rom`
+four images byte-identical to `d1cf70c` (`disk.rom` `2c630d3d…`, `overflow.rom`
 `b2935188…`, `basic-reloc.rom` `3f1cd586…`, `zerobas-main-eu.rom` `d061cd58…`).
 Walls from clean **23 / 356 / 3869 / 2324**; closure **122+4 / 718+15 / 522+41**;
 dead code main **1551**/**285** → 0, sub **1451**/**102** → 0 (+1 allowlisted);
@@ -475,7 +475,7 @@ its subject is green.
 `> file 2>&1`, from `rm -rf build`. `basic-reloc` · `machines` ·
 `unit-test` · `audit-citations` · `preflight-check` · `injector-check` ·
 `latch-check` · `dexp5-pin` · `linemax-acceptance` · `lnblank-acceptance
-REPEAT=2` · `subrom-acceptance` · `subrom-inttest` · `graphics-floor-acceptance`
+REPEAT=2` · `ovf-acceptance` · `ovf-inttest` · `graphics-floor-acceptance`
 · `graphics-acceptance` · `probe` · `fat-error-acceptance` ·
 `diskbasic-acceptance` · `bdos-acceptance` · `lof-acceptance`.
 

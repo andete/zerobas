@@ -5,7 +5,7 @@
 `BSAVE` to a disk file ENTER, and what do the claimed ones RECEIVE?
 
 WHY. Today zerobas's BSAVE-to-disk crosses NO hook: basic/save.asm do_bsave
-parses, then `sv_tenant` runs the sub-ROM save tenant (sub/save.asm,
+parses, then `sv_tenant` runs the sub-ROM save tenant (overflow/save.asm,
 basic/sv-bsvdisk.inc). The move to disk.rom needs the reference's crossing
 first. What is ALREADY measured (spec-diskcode-eviction.md §6.6ab / §6.6ad,
 expansion-protocol.md §8.2): BSAVE enters $FE5D (H.NULO) with DE = $0002

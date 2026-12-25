@@ -142,14 +142,14 @@ None of this was in the fix; all of it was in the instrument.
    carried a phantom member and **all four arms reported FAIL** on a fix that was
    already correct.
 2. **The ROM guard watched the wrong artefact.** `basic/kwtable.inc` is included
-   by `sub/sub.asm` *only* — the table has a single copy and it lives in the
+   by `overflow/overflow.asm` *only* — the table has a single copy and it lives in the
    sub-ROM — so hashing just the main ROM made K-MK3 look INERT. The guard
    refused to believe that arm, which is right, but for the wrong reason. It now
    hashes both ROMs.
 3. 🔴 **The guard's own fast path contaminated the next arm.** Because `INERT`
    skips the probe run, that whole arm finished inside `make`'s **1-second mtime
    resolution**: the restored `kwtable.inc` was not strictly *newer* than the
-   `sub.rom` built from the knifed copy, so the following arm built against a
+   `overflow.rom` built from the knifed copy, so the following arm built against a
    **stale sub-ROM and measured the previous plant**. K-MK4 duly reported
    K-MK3's four rows. The restore now stamps the file forward in time.
 

@@ -78,11 +78,11 @@ ems_typecheck:  pop de / pop de / jp els_tc_common      +5 B
 `str-engine.asm` lives in the low region, so this slice does not touch the wall
 everything else has been competing for.
 
-⚠️ **`sub.rom` MOVES, AND THAT IS CORRECT.** A main **low-region** edit shifts the
-addresses in the GENERATED `sub/basic-resident-abi.inc` — 11 of its 12 entries
+⚠️ **`overflow.rom` MOVES, AND THAT IS CORRECT.** A main **low-region** edit shifts the
+addresses in the GENERATED `overflow/basic-resident-abi.inc` — 11 of its 12 entries
 moved by 6 B — so the sub image is rebuilt against new constants with its walls
 unchanged (2464 / 1622). The operating rules record only the converse, *"only
-`sub.rom` moves on a sub-tenant edit"*; asserting it unmoved here would have
+`overflow.rom` moves on a sub-tenant edit"*; asserting it unmoved here would have
 failed every knife for the wrong reason.
 
 ---
@@ -125,16 +125,16 @@ row set is 9 rows that all reach the tail.**
 | K-MD2 | **DELETE the two pops** | turns §4's documentation disagreement into a reading |
 | K-MD3 | the missing-`=` check pointed at the delegation | the site that must STAY 2 |
 
-### 5.1 🔴 I ASSERTED THE WRONG THING ABOUT `sub.rom`, TWICE
+### 5.1 🔴 I ASSERTED THE WRONG THING ABOUT `overflow.rom`, TWICE
 
-The operating rules say *"only `sub.rom` moves on a sub-tenant edit"*, which
+The operating rules say *"only `overflow.rom` moves on a sub-tenant edit"*, which
 invites asserting it **unmoved** for a `basic/` cut. But the fix itself moved it
 (§3). So I asserted it **must move** — and K-MD1 failed: that cut is a
 `jp`→`jp` retarget, **size-neutral**, so it shifts no addresses and the
 generated ABI does not move.
 
 🎯 **THE TRUE RULE IS NARROWER THAN EITHER: a main low-region edit moves
-`sub.rom` IFF IT CHANGES SIZE**, because the coupling is the generated ABI's
+`overflow.rom` IFF IT CHANGES SIZE**, because the coupling is the generated ABI's
 *addresses* and nothing else. A runner cannot know a cut's size a priori, so it
 now **reports** the fact and asserts only what must hold — that the main image
 moved at all. ⚠️ **An assertion that is right for the FIX can be wrong for the

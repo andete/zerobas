@@ -76,7 +76,7 @@ def build(logo: str | None = None) -> str:
     if not os.path.isfile(merged):
         sys.exit("missing build/zerobas-main-eu.rom -- run `make` first")
     shutil.copyfile(merged, os.path.join(rom_dir, "zerobas-main-eu.rom"))
-    for n in ("sub.rom", "disk.rom"):
+    for n in ("overflow.rom", "disk.rom"):
         src = os.path.join(BUILD, n)
         if not os.path.isfile(src):
             sys.exit(f"missing build/{n} -- run `make` first")
@@ -95,7 +95,7 @@ def build(logo: str | None = None) -> str:
     rel = lambda n: "zerobas/" + n
     for name, disk in MACHINES:
         cfg = install_machines.product(disk, rel("zerobas-main-eu.rom"), rel("cbios_logo_msx1.rom"),
-                                       rel("sub.rom"), rel("disk.rom"))
+                                       rel("overflow.rom"), rel("disk.rom"))
         open(os.path.join(DIST, "share", "machines", name + ".xml"), "w").write(cfg)
     if os.path.exists(ZIP):
         os.unlink(ZIP)

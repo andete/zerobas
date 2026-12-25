@@ -1,9 +1,9 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""Unit test: D-MSGSUB's sub-ROM-hosted error messages say what the MACHINES say.
+"""Unit test: D-MSGSUB's overflow ROM-hosted error messages say what the MACHINES say.
 
 docs/spec-basic-msgsub.md §7. Fourteen ERR codes that zerobas never RAISES but
-must still be able to PRINT live in sub-ROM page 1 (SUBROM_IDX_ERRMSG), keyed on
+must still be able to PRINT live in overflow ROM page 1 (OVF_IDX_ERRMSG), keyed on
 ERRFLG. `basic_probe_msgexact.py --gate` covers them end-to-end -- but that costs
 an openMSX boot; this is the cheap layer, and it covers three things the gate
 structurally cannot see:
@@ -22,7 +22,7 @@ the two reference machines, never transcribed from a published MSX-BASIC
 reference, which D-MSGEXACT proved unreliable about exactly this (that reference
 says ERR 17 is `Can't continue`; the machines say `Can't CONTINUE`).
 
-FALSIFIED, 2026-08-02: change one letter of any string in sub/errmsg.asm and that
+FALSIFIED, 2026-08-02: change one letter of any string in overflow/errmsg.asm and that
 row fails; drop a table row without touching EM_ROWS and the count check fails;
 add a fifteenth code and the exact-set check fails. All three verified by doing
 them.
@@ -40,7 +40,7 @@ ROOT = os.path.dirname(HERE)
 ROM = tp("zb_msgsub_sub.rom")
 SYM = tp("zb_msgsub_sub.sym")
 
-# The sub-ROM is a flat $0000-based 32 KB image spanning BOTH pages, so a symbol
+# The overflow ROM is a flat $0000-based 32 KB image spanning BOTH pages, so a symbol
 # address IS its file offset -- no relocation base, unlike test_msgenc's LOW.
 
 # ERR code -> the text BOTH references print, except 60..64 which are CF-3300
@@ -70,7 +70,7 @@ EXPECT = {
     # a readout losing its subject without going red. Typed out here
     # independently, exactly as the rule above requires: these are the verbatim
     # readings in docs/msgexact-msx1-characterization.md §1/§2, not a re-derivation
-    # of the `db` lines in sub/errmsg.asm.
+    # of the `db` lines in overflow/errmsg.asm.
     1:  "NEXT without FOR",
     3:  "RETURN without GOSUB",
     4:  "Out of DATA",
@@ -93,7 +93,7 @@ EXPECT = {
     # --- C5-LOW (2026-10-12): four from main's LOW region ------------------
     # Each was deleted from tests/test_msgenc.py's EXPECT in the edit that
     # deleted its string from main. Typed from the reference's text
-    # (evidence/c5low_probe.out, the VG-8020 column), not from sub/errmsg.asm.
+    # (evidence/c5low_probe.out, the VG-8020 column), not from overflow/errmsg.asm.
     9:  "Subscript out of range",
     10: "Redimensioned array",
     14: "Out of string space",
@@ -111,7 +111,7 @@ EXPECT_FALLBACK = "Unprintable error"
 
 
 def build():
-    r = subprocess.run(["pasmo", "-I", "sub", "--bin", "sub/sub.asm", ROM, SYM],
+    r = subprocess.run(["pasmo", "-I", "overflow", "--bin", "overflow/overflow.asm", ROM, SYM],
                        cwd=ROOT, capture_output=True, text=True)
     if r.returncode != 0:
         sys.stderr.write(r.stdout + r.stderr)

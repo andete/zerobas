@@ -62,7 +62,7 @@ green-build-hides-bugs lesson is load-bearing. Funds D-F2-2 A2+VPEEK ([[df2-2-in
 impl parked in an a2-vpeek-impl.patch that was never committed — not in the
   repo) once Phase 1 frees page-1.
 
-Related: [[subrom-tenant-playbook]] (the reusable how-to), [[math-pack-subrom-tenant]] (A-not-
+Related: [[overflow-tenant-playbook]] (the reusable how-to), [[math-pack-subrom-tenant]] (A-not-
 preserved-across-CALSLT, page-0/1 visibility), [[load-error-is-not-abort]] (the shared error
 handler's return contract — load-bearing here), [[makefile-subparts-stale-tenant]] +
 [[ips-rebuild-after-basic-change]] (the build-staleness traps).
@@ -116,7 +116,7 @@ Page-1 footprint (attributed by `tools`-free symbol-gap analysis over `build/bas
 ## 2. The architectural constraint (the crux — precedent-backed)
 
 A sub-ROM tenant call maps the sub-ROM into **either page 0 or page 1, never both** (verified
-in `basic/subromcall.asm` + `sub/format.asm`; addresses from `build/basic-reloc.sym`):
+in `basic/ovfcall.asm` + `sub/format.asm`; addresses from `build/basic-reloc.sym`):
 
 | Tenant page | Page 0 = | Page 1 = | Tenant CAN | Tenant CANNOT |
 |---|---|---|---|---|
@@ -169,8 +169,8 @@ For each evicted verb:
   ex_<verb>:                                    tnt_<verb>:
     <eval/parse args>            marshal          <bulk disk logic>
     -> fill DISKOP param block   ----------->     read DISKOP block
-       in page-3 RAM             subrom_call      call fat_io_* (SUB-LOCAL copy)
-    call subrom_call(idx)                         -> its own CALSLT to disk ROM
+       in page-3 RAM             ovf_call      call fat_io_* (SUB-LOCAL copy)
+    call ovf_call(idx)                         -> its own CALSLT to disk ROM
     <- read results from block   <-----------     write results to DISKOP block, ret
     surface load_error on CF
 ```
@@ -204,7 +204,7 @@ Ordered to de-risk the pattern before scaling, and to minimise interim resident�
 1. **Phase 1 — `fat.asm` → sub page-1 tenant (the anchor).** It is the cleanest big move:
    `out=0`, already CALSLT-based, matches the page-1-tenant model exactly. Its ~13 public
    entries become the marshalled ABI (§5). **Interim cost:** its ~49 inbound call sites (across
-   the 5 verb files, still resident this phase) convert to `subrom_call`s — a real but bounded,
+   the 5 verb files, still resident this phase) convert to `ovf_call`s — a real but bounded,
    mechanical change. **OPEN Q-A (§9):** this interim marshalling is partly *undone* when the
    verbs later move into the same tenant page (verb→fat becomes sub-local again). Alternative:
    make Phase 1 a **cohesive sub-cluster** (fat + the heaviest, most self-contained fat users,
@@ -232,7 +232,7 @@ Land + gate + adversarial-pin each phase; never batch two.
   widest verb: filename (8.3 / raw), channel #, load/exec addresses, length, record #, mode,
   drive, and a **result field** (status byte — the carry surrogate, `sub/format.asm@83ccbca:30`). Shape
   mirrors the `ARY_*` block (`sub/arrays.asm`) and format's block. Exact layout: TBD in Phase 1.
-* **`subrom_call` contract** (`basic/subromcall.asm`): `IX = SUBROM_ENTRY_BASE_P0 + 3*index`;
+* **`ovf_call` contract** (`basic/ovfcall.asm`): `IX = OVF_ENTRY_BASE_P0 + 3*index`;
   CF=1 without calling if the sub-ROM is absent (reduced builds) → resident head errors; runs
   under DI with page-0 (or the tenant's non-mapped page) switched out; **CALSLT clobbers all
   registers** — the head guards anything live and reads all results from `DISKOP`, never regs.
@@ -262,13 +262,13 @@ each phase (the sub has spare after the tokeniser/detok/format tenants — measu
 
 ## 7. Build wiring (the staleness traps — do not skip)
 
-* Every new `sub/*.asm` include MUST be added to the Makefile `SUB_PARTS` or a **stale sub.rom
+* Every new `sub/*.asm` include MUST be added to the Makefile `OVF_PARTS` or a **stale overflow.rom
   ships silently** and green suites validate old code ([[makefile-subparts-stale-tenant]]).
   Force-rebuild the sub after a sub-only edit.
 * Machine-based probes run the installed `zerobas-msx1.ips`, NOT `build/basic.rom` — **rebuild +
   reinstall the IPS** after any basic/ or sub/ edit or the disk gates test STALE code
   ([[ips-rebuild-after-basic-change]]).
-* Update both `SUBROM_IDX_*` copies (resident + sub) when adding tenant indices.
+* Update both `OVF_IDX_*` copies (resident + sub) when adding tenant indices.
 
 ---
 
@@ -324,15 +324,15 @@ vector installs). `ARL_GETBYTE` (RAM) is pointed at *many* byte-sources (disk ge
 reader, console LINEBUF splitter, `CAS:` reader) and invoked indirectly from the resident
 `ascii_read_lines` loop. If `fat_io_getbyte` moved into a page-1 tenant its address is only
 valid while the sub is paged in → `call (ARL_GETBYTE)` lands on a random main byte. Fat-alone
-would force a resident trampoline **plus** a page-switching `subrom_call` on a per-byte hot path,
+would force a resident trampoline **plus** a page-switching `ovf_call` on a per-byte hot path,
 undone later anyway. The cursor moves in Phase 3/4 with its consuming loops (getbyte then
 sub-local again). This phase leaves the entire per-byte/vector surface resident and untouched.
 
 **Tenant = the primitive engine (sub page-1), one index, selector-dispatched.** Rather than
-burn ~13 P1 indices, use a **single** new `SUBROM_IDX_FATPRIM` (next free P1 index = **12**;
-`SUBROM_ENTRY_BASE_P1=$4010`, indices 1–11 taken through `SCANSTMT`) whose tenant entry reads a
+burn ~13 P1 indices, use a **single** new `OVF_IDX_FATPRIM` (next free P1 index = **12**;
+`OVF_ENTRY_BASE_P1=$4010`, indices 1–11 taken through `SCANSTMT`) whose tenant entry reads a
 `DISKOP_OP` selector byte and internally `jp`s to the requested primitive with **HL/DE intact**
-(`subrom_call` passes HL/DE through CALSLT, `basic/subromcall.asm subrom_call, subrom_absent_error`). Selector table uses
+(`ovf_call` passes HL/DE through CALSLT, `basic/ovfcall.asm ovf_call, ovf_absent_error`). Selector table uses
 BC for indexing so HL/DE survive to the primitive.
 
 **Uniform shim convention (robust against the register-bug trap — the load-bearing lesson).**
@@ -360,7 +360,7 @@ its own sub-local `dskio_calslt`/read/write CALSLT copy (the sanctioned duplicat
 `sub/format.asm` duplicates `write_sector`, because main's is invisible to a page-1 tenant).
 
 **Build wiring (§7 traps):** add `sub/fatprim.asm` (+`fat-prim-body.inc` dep) to Makefile
-`SUB_PARTS`; add `SUBROM_IDX_FATPRIM equ 12` to **both** index copies; force-rebuild sub +
+`OVF_PARTS`; add `OVF_IDX_FATPRIM equ 12` to **both** index copies; force-rebuild sub +
 rebuild/reinstall the IPS before any machine gate.
 
 **Q-C/Q-D confirmed for Phase 1:** `parse_disk_fcb`/`load_error` untouched (not primitives);
@@ -375,19 +375,19 @@ scratch without colliding with FCB/channel buffers.
 primitive/sector engine, so the directory verbs were left as thin orchestration over sub-ROM
 shims. Measured freeable page-1 for the three §4 directory verbs: FILES ~150 B (but its emit
 loop interleaves `CHPUT` + main-resident `print_crlf` — a head/body fork §4 didn't anticipate),
-NAME ~44 B, KILL ~0 (its `dk_loop` ≈ the `subrom_call` boilerplate that replaces it). Given the
+NAME ~44 B, KILL ~0 (its `dk_loop` ≈ the `ovf_call` boilerplate that replaces it). Given the
 yield/risk had shifted from §4's assumptions and page-1 free was a healthy 1117 B with no pending
 funder, the user chose **KILL + NAME only** (leave FILES resident, avoiding the CHPUT fork). The
 value of the phase is proving the **selector-dispatched verb-body tenant** that Phase 3 scales up,
 not the bytes.
 
-**Tenant = one selector-dispatched entry (like fatprim), `SUBROM_IDX_DIRVERB=13`.**
+**Tenant = one selector-dispatched entry (like fatprim), `OVF_IDX_DIRVERB=13`.**
 `dirverb_tenant` reads `DISKOP_OP` and branches: `DISKOP_SEL_KILL=0` → `tnt_kill`,
 `DISKOP_SEL_NAME_STAMP=1` → `tnt_name_stamp`. A separate value namespace on the same `DISKOP_OP`
-cell as fatprim (only one `subrom_call` is in flight at a time). Both bodies call the Phase-1
+cell as fatprim (only one `ovf_call` is in flight at a time). Both bodies call the Phase-1
 primitives (`fat_delete` / `read_sector` / `fatprim_write_sector`) **sub-locally** — they are
 co-resident in the same sub page-1, so no nested marshalling. `sub/dirverb.asm` is included after
-`sub/fatprim.asm` in `sub/sub.asm`; it is a pure RAM+BIOS(CALSLT) leaf (no resident-ABI import).
+`sub/fatprim.asm` in `overflow/overflow.asm`; it is a pure RAM+BIOS(CALSLT) leaf (no resident-ABI import).
 
 **NAME is stamp-only (no new RAM).** The `$E0ED+` gap is fully claimed (DSV/TSV/FILES/FCH), so a
 second 11-byte name buffer isn't free. The resident head keeps `fat_mount`+`fat_find` as the
@@ -401,11 +401,11 @@ errors and old-not-found both route to `load_error`, but stamp-only avoids the q
 deleted-any flag (0 = nothing matched → head raises "File not found" via `load_error`; nonzero =
 ok). KILL mirrors the original `do_kill` bug-for-bug (a mid-loop I/O error is treated as "no
 further match"). Lean cart keeps both verb bodies inline (byte-identical); repack emits the
-`subrom_call` heads via the `ELSE` branches of `do_kill`/`do_name`.
+`ovf_call` heads via the `ELSE` branches of `do_kill`/`do_name`.
 
 **Outcome + gates (2026-07-20).** Page-1 free **1117 → 1134 B (+17 B)**; lean `basic.rom`
 byte-identical. `check_tenant_closure --page1` OK (14 tenants incl. `dirverb_tenant`, no
-main-page-1 escape); `subrom-abi-check` OK; `unit-test` 46/46. `diskbasic-acceptance` lean
+main-page-1 escape); `ovf-abi-check` OK; `unit-test` 46/46. `diskbasic-acceptance` lean
 **34/34** + repack **34/34** — boot-per-probe differential vs real CF-3300, incl.
 `disk_probe_kill.py`/`disk_probe_name.py` (byte-identical disk images). Adversarial boot-per-case
 (the paths the corpus skips): no-match `KILL"NOSUCH.FIL"` → "load error"; absent-old NAME → "load

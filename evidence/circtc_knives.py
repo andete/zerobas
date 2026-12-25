@@ -18,7 +18,7 @@ left cpt_at_aspect's cpt_err2 in place.
 Rules obeyed (zerobas-gate-operating-rules): cut a VALUE via a jp-retarget to a
 label that keeps other incoming edges (deadcode-safe, size-neutral), `rm -rf
 build` before every build, RESTORE BY WRITING THE BYTES, and assert WHICH image
-moved -- a sub/*.asm cut moves sub.rom ONLY (basic-reloc.rom + merged UNCHANGED),
+moved -- a sub/*.asm cut moves overflow.rom ONLY (basic-reloc.rom + merged UNCHANGED),
 the opposite of the resident-side seam fixes.
 """
 from __future__ import annotations
@@ -64,7 +64,7 @@ KNIVES = [
          moves={'x.extra': '2 5'}),
 ]
 
-IMAGES = ["build/basic-reloc.rom", "build/sub.rom", "build/zerobas-main-eu.rom"]
+IMAGES = ["build/basic-reloc.rom", "build/overflow.rom", "build/zerobas-main-eu.rom"]
 
 
 def sh(cmd, log):
@@ -101,7 +101,7 @@ def main():
     # 🔴 RESTORE ON EVERY EXIT PATH, NOT JUST THE HAPPY ONE (D-MIDOP §5.2,
     # 2026-08-26). The restore below sits at the END of the loop body, AFTER the
     # asserts -- so an assertion that fires mid-run leaves the SOURCE CUT. That
-    # happened: midop_knives.py exited on a sub.rom assertion and the next
+    # happened: midop_knives.py exited on a overflow.rom assertion and the next
     # invocation reported "anchor appears 0 times", which reads as a bad anchor
     # and is really a dirty tree. A knife runner that can exit between the write
     # and the restore can silently corrupt whatever is measured next, and the
@@ -126,7 +126,7 @@ def main():
         open(SRC, "w").write(original.replace(k["old"], k["new"]))
         assert build(name) == 0, f"{name}: build failed -- see the log"
         h = hashes()
-        assert h[1] != base_h[1], f"{name}: sub.rom did NOT move -- cut did not land"
+        assert h[1] != base_h[1], f"{name}: overflow.rom did NOT move -- cut did not land"
         assert h[0] == base_h[0], f"{name}: basic-reloc.rom moved -- wrong image"
         assert h[2] == base_h[2], f"{name}: merged image moved -- wrong image"
         print(f"\n{name}  roms={' / '.join(h)}", flush=True)

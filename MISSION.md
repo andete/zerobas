@@ -79,7 +79,7 @@ cleanly documented negative result is still a contribution.
 ## Scope and boundaries
 
 - **MSX1 today.** The components mirror the hardware they replace: `basic/` (BASIC, merged
-  into the main ROM above zerobas's C-BIOS, with its sub-ROM in `sub/`) and `disk/` (a
+  into the main ROM above zerobas's C-BIOS, with its sub-ROM in `overflow/`) and `disk/` (a
   disk-interface ROM). The cassette BIOS is C-BIOS's own.
 - **BASIC targets faithful, full MSX1 BASIC** — a clean-room reimplementation of the
   real MSX1 MSX-BASIC language, reference-compatible where clean-room-achievable.

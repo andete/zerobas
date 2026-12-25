@@ -58,7 +58,7 @@ Clause 5's truncation is **not new work**: it is the existing
 
 Per the [decision doc](decision-kwgaps-slicing.md) §2, the only scarce resource
 is **main-ROM dispatch glue**; leaf compute is a sub-ROM tenant and kwtable rows
-are sub-ROM. Current headroom: **page-1 498 B**, low region 7 B, `sub.rom` ~4 KB.
+are sub-ROM. Current headroom: **page-1 498 B**, low region 7 B, `overflow.rom` ~4 KB.
 
 `TAB(` and `SPC(` are **`PRINT`-item dispatch**, not expression factors — they
 hang off `exp_loop`, alongside the existing `cp '"'` / `cp PEEK_PREFIX` arms,
@@ -70,7 +70,7 @@ Estimated main-ROM cost (decision doc): `CSRLIN` ~13 B, `POS` ~18 B, `SPC(`
 
 ⚠️ **Measured: 109 B.** The estimate was optimistic by 38%, which is exactly why
 the decision doc requires a spike. Page-1 free **498 B → 389 B** from clean; low
-region unchanged at 7 B; sub.rom kwtable 925 → 955 B; lean cart byte-identical.
+region unchanged at 7 B; overflow.rom kwtable 925 → 955 B; lean cart byte-identical.
 Still comfortable — this remains the first slice in the arc that needed no
 funding — but the estimate was not the number.
 

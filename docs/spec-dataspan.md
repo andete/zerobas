@@ -49,17 +49,17 @@ reference is real however the fallthrough is judged.
 
 ## 3. The triage — all three survivors were the arithmetic class
 
-* **`sub_p1_table`** (72 B) — the page-1 entry table, dispatched into by the main
-  ROM as `SUBROM_ENTRY_BASE_P1 + 3*index`. `page0_seeds`/`page1_seeds` already
+* **`ovf_p1_table`** (72 B) — the page-1 entry table, dispatched into by the main
+  ROM as `OVF_ENTRY_BASE_P1 + 3*index`. `page0_seeds`/`page1_seeds` already
   parse these tables to seed their *tenants*; the tables themselves were seeded by
   nothing. **Seeded, not allowlisted** — an allowlist entry claims "dead and kept
-  on purpose", which would be false. `sub_p0_table` joins it.
+  on purpose", which would be false. `ovf_p0_table` joins it.
 * **`tkf_ref65535` / `tkf_ref32768`** (5 B each) — genuinely dead, **deleted**.
   They are `flt_to_int16`'s sign-dependent bounds, and `flt_to_int16` lives in
-  `basic/float-arith.asm`, which is **not in `sub/sub.asm`'s closure**. All three
+  `basic/float-arith.asm`, which is **not in `overflow/overflow.asm`'s closure**. All three
   loads (`dcc_bound_pick`) are main-side and **by name**, with no arithmetic over
   the table — checked, because arithmetic is exactly what this class is about.
-  ⚠️ `tkf_ref32767` stays: `sub/tkfloat.asm tkf_cmp32767` loads it. That file's header says
+  ⚠️ `tkf_ref32767` stays: `overflow/tkfloat.asm tkf_cmp32767` loads it. That file's header says
   *"the tkf_ref\* bound tables live INSIDE this body (used by tkf_cmp32767)"* —
   true of **one** of the three, and that plural is how two dead tables kept their
   place. **sub page 0: 2434 B → 2444 B free.**

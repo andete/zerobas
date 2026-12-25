@@ -6,7 +6,7 @@
 60.. are the disk ROM's error codes. MEASURED 2026-11-04: the Philips VG-8020
 (no disk ROM) prints `Unprintable error` for every one of 60..73; the National
 CF-3300 prints its disk texts (Bad FAT, Bad file mode, ...). zerobas's DISKLESS
-build printed the CF-3300's 60..65 texts, because the sub ROM holds them for
+build printed the CF-3300's 60..65 texts, because the overflow ROM holds them for
 both builds; 66.. already went through the disk ROM's H_ERRP hook.
 
 Two PAIRS, each scored against its own reference:

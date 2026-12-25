@@ -63,7 +63,7 @@ rather than emitting it from the pad loop: counted that way, the ordinary
 
 Recognition and width live in `basic/pu-render.inc` (`ptf_dollar`,
 `ptf_num_fill`), which is a **sub-ROM page-0 tenant**; the emit lives in
-`sub/printusing.asm`'s `pu_emit_tenant`, which D-PUEMIT had already moved
+`overflow/printusing.asm`'s `pu_emit_tenant`, which D-PUEMIT had already moved
 sub-side. So the whole specifier is a sub-ROM change with one resident byte.
 
 **The flag has no home in `PU_FLAGS`, which is FULL** — bit0 trailing separator,

@@ -394,10 +394,10 @@ general dispatcher + service stack + RETURN hook runs **~145–185 B**, not ~90 
 dispatcher (`check_traps`), the service-stack push, and the RETURN re-enable all run in
 the **EI run loop**, touch only **RAM** (`ZTRAP`, `GSP`, `TRAPSTK`, `GOTOTGT`/`GOTOFLAG`/
 `CURLINE` — all always-mapped), and can therefore live in a **page-1 sub-ROM tenant**
-(sub.rom has its own budget, off the 37 B). They are invoked by `subrom_call` **only when
+(overflow.rom has its own budget, off the 37 B). They are invoked by `ovf_call` **only when
 a resident `TRAPPEND` byte is set** — `event_poll` (resident) raises `TRAPPEND` when it
 latches a PENDING, so the per-statement run-loop cost is just `ld a,(TRAPPEND) / or a /
-jr z` (a RAM load), and the expensive `subrom_call` fires ~once per trap *event* (e.g.
+jr z` (a RAM load), and the expensive `ovf_call` fires ~once per trap *event* (e.g.
 once/second for `INTERVAL=60`), never per statement — no perf regression even for a
 trap-armed tight loop. `gosub_push` (main page-1) is unreachable from the tenant (page 1
 is switched out), so the tenant **inlines** its own frame-push — that's fine, it's the
@@ -405,8 +405,8 @@ one place that doesn't reuse the golfed helper.
 
 **Split the T1 resident need (measured, refined):**
 - **Resident page-1 (unavoidable):** `event_poll` INTERVAL tick + `TRAPPEND` raise
-  (~47 B, DI); the run-loop `TRAPPEND` gate + `subrom_call` (~15 B); the `ex_return`
-  `TRAPSVC` gate + `subrom_call` (~12 B); `trap_install` htimi seam (~6 B, extends
+  (~47 B, DI); the run-loop `TRAPPEND` gate + `ovf_call` (~15 B); the `ex_return`
+  `TRAPSVC` gate + `ovf_call` (~12 B); `trap_install` htimi seam (~6 B, extends
   `play_install`). ≈ **80 B**.
 - **Sub-ROM page-1 tenant (off the 37 B budget):** `check_traps` dispatch + service-push
   + RETURN re-enable + `trap_init` (zero `ZTRAP` at boot).
@@ -423,7 +423,7 @@ So resident T1 ≈ **80 B** against **37 B** free (post-golf) → a **~43 B carv
 2. **Move dispatch + parsers to tenants** (D-T-2a above) — keeps ~100 B of the machinery
    *off* the 37 B page-1 budget entirely.
 3. A cold-cluster eviction — see §10.2 for the **measured** requirement (~80 B; the
-   D-T-2a ~43 B projection under-counted the per-site `subrom_call` stub boilerplate).
+   D-T-2a ~43 B projection under-counted the per-site `ovf_call` stub boilerplate).
 
 ### 10.2 T1 resident — MEASURED (2026-07-24, `basic/traps.asm` written + wired, then backed out)
 
@@ -436,12 +436,12 @@ building `basic-reloc` overran the `$8000` page-1 ceiling by **34 B** (`__MEAS_P
 | `event_poll` (INTERVAL tick, DI) | **48** | resident page-1 (hard) |
 | `htimi_service` trampoline | 6 | resident page-1 |
 | `trap_init` (ZTRAP zero-fill) | 14 | movable → dispatch tenant |
-| run-loop gate + dispatch `subrom_call` stub (est.) | ~34 | resident page-1 (in `rp_exec`) |
-| `ex_return` gate + reenable `subrom_call` stub (est.) | ~30 | resident page-1 (in `ex_return`) |
+| run-loop gate + dispatch `ovf_call` stub (est.) | ~34 | resident page-1 (in `rp_exec`) |
+| `ex_return` gate + reenable `ovf_call` stub (est.) | ~30 | resident page-1 (in `ex_return`) |
 
 So resident T1 ≈ **48 + 6 + 34 + 30 = ~118 B** (with `trap_init` in the tenant) against
 **37 B** free → **a ~80 B eviction is required** — bigger than §10.1's ~43 B, because
-each `subrom_call` site carries ~15–20 B of IX-setup/marshalling boilerplate that the
+each `ovf_call` site carries ~15–20 B of IX-setup/marshalling boilerplate that the
 D-T-2a estimate omitted. Tenant-dispatch is still the right call (a *resident* dispatcher
 would need ~132 B eviction, per §10.1's 145–185 B), but the eviction is real and
 moderate, not negligible.
@@ -463,7 +463,7 @@ CIRCLE's ~218 B grammar walk as such a co-routine is a substantial, risky sub-ar
 of proportion to T1.
 
 **Revised floor (D-T-8a).** Even a *maximally* tenant-ised T1 (dispatch + reenable +
-`trap_init` all behind one selector-dispatched sub-ROM entry, one shared `subrom_call`
+`trap_init` all behind one selector-dispatched sub-ROM entry, one shared `ovf_call`
 stub) still needs **~80 B resident** and cannot go below **~45 B**: `event_poll` ~48 B is
 DI-pinned to page 1, plus the run-loop `TRAPPEND` gate + `ex_return` `TRAPSVC` gate + the
 shared stub (~30 B, must live in the resident routines they hook). Against **37 B** free,
@@ -512,7 +512,7 @@ finds ~45–80 B; fall back to option 2 (or 5) only if the scout comes up dry.*
 ### 10.4 Space RESOLVED (2026-07-24) — evict `build_83_name` (D-T-8c)
 
 **✅ LANDED 2026-07-24.** The carve is implemented and gated green: `build_83_name`
-now lives in the page-1 tenant `fcbname_tenant` (`SUBROM_IDX_FCBNAME=18`,
+now lives in the page-1 tenant `fcbname_tenant` (`OVF_IDX_FCBNAME=18`,
 `sub/fcbname.asm`), body shared byte-identically via `basic/fcbname-body.inc`, the
 resident stub is `basic/bload.asm`'s repack branch. **Measured page-1 free rose
 37 B → 155 B** (~118 B net freed, matching the projection) — enough to keep the trap
@@ -529,38 +529,38 @@ The option-1 scout found the cheap path exists. **Chosen: evict `build_83_name`*
 disk 8.3-FCB-name builder, `basic/bload.asm@4c2831f`, ~139 B) to a new **page-0 sub-ROM
 tenant** — substituted for the non-viable PAINT+CIRCLE. Why it's the pick:
 - **Closure is clean:** its only external callee is `upcase`, **already sub-resident**
-  (`sub/tkfloat.asm upcase`); everything else (`bn_*`) is private. No `eval`/`fp_*`, no
+  (`overflow/tkfloat.asm upcase`); everything else (`bn_*`) is private. No `eval`/`fp_*`, no
   page-0-low escape, no BIOS — passes `--page0`.
 - **Cold:** one caller (`parse_disk_fcb:200`), on the disk LOAD/SAVE/FILES/NAME path;
   never per-statement/per-loop.
 - **Over-delivers:** ~139 B freed (net ~122 B after the ~17 B resident marshal stub) —
   well past T1's ~45 B floor, enough headroom to keep the trap **dispatch RESIDENT**
   (`check_traps` + `ex_return` reenable call `gosub_push` directly) — **no dispatch
-  tenant, no `subrom_call` stubs** — materially simpler than D-T-2a assumed. T2–T4 get
+  tenant, no `ovf_call` stubs** — materially simpler than D-T-2a assumed. T2–T4 get
   headroom too.
 - **Lower-risk than PAINT/CIRCLE:** a self-contained RAM name-builder, not a flood-fill.
 
 **PAGE-1 tenant, not page-0 (D-T-8d — sub-obstacle resolved).** The page-0 dispatch
 table is **FULL**: 12 entry rows (indices 0–11) fill `$0010..$0037` right up to the
-`$0038` interrupt vector (`sub/sub.asm` `sub_p0_ping` comment — the ping already had to
+`$0038` interrupt vector (`overflow/overflow.asm` `ovf_p0_ping` comment — the ping already had to
 move *below* the vector to fit index 11). No room for a 13th page-0 entry. So `build_83_
-name` becomes a **page-1** tenant at **`SUBROM_IDX_FCBNAME = 18`** (P1 space; base `$4010`
+name` becomes a **page-1** tenant at **`OVF_IDX_FCBNAME = 18`** (P1 space; base `$4010`
 + 3·18 = `$4046`, table has room; page-1 tenants have no `$0038` cap). A page-1 tenant
 can't reach the sub `upcase` (it's page-0), so **inline `upcase`** into the moved body
 (~8 B, trivial) — then the tenant is a pure RAM leaf (reads the filename via `HL` from
 `BN_PTR`, writes `DISK_FCB_NAME`, all RAM/always-mapped), passing `--page1`.
 
 **Marshalling (SPLIT, cf. `fatprim_tenant`/`casmatch`):** resident stub at
-`parse_disk_fcb:200` stores `HL`→`BN_PTR` (new sysvar), computes `IX = SUBROM_ENTRY_
-BASE_P1 + 3*SUBROM_IDX_FCBNAME`, `subrom_call`; the tenant reads `BN_PTR`, runs the moved
+`parse_disk_fcb:200` stores `HL`→`BN_PTR` (new sysvar), computes `IX = OVF_ENTRY_
+BASE_P1 + 3*OVF_IDX_FCBNAME`, `ovf_call`; the tenant reads `BN_PTR`, runs the moved
 body (inlined `upcase`, writes `DISK_FCB_NAME`), writes back `BN_PTR`=advanced ptr and
 `BN_STAT`=CF; the stub reloads `HL`←`BN_PTR`, `rra` `BN_STAT`→CF, `jp c,load_error`.
 Verify: `make diskbasic-acceptance` + disk LOAD/SAVE/FILES/NAME probes + reloc/lean
 byte-identity + `check_tenant_closure.py --page1`. Files: new `sub/fcbname.asm` (+
-`Makefile` `SUB_PARTS` — the stale-tenant landmine), `sub/equates.inc` idx 18 (P1),
-`sub/sub.asm` `sub_p1_table` `jp fcbname_tenant`, `basic/bload.asm` (remove body 290-411
+`Makefile` `OVF_PARTS` — the stale-tenant landmine), `overflow/equates.inc` idx 18 (P1),
+`overflow/overflow.asm` `ovf_p1_table` `jp fcbname_tenant`, `basic/bload.asm` (remove body 290-411
 + stub the call at 200), `basic/sysvars.inc` (`BN_PTR`/`BN_STAT` + tenant ABI note +
-`SUBROM_IDX_FCBNAME` sync). **This is pure, well-scoped implementation — the next span.**
+`OVF_IDX_FCBNAME` sync). **This is pure, well-scoped implementation — the next span.**
 
 ---
 

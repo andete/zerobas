@@ -186,7 +186,7 @@ Confirmed facts this pins:
 > to mean two things at once — "zerobas has no message for this code" *and*
 > "no zerobas site raises it". The first is no longer true of
 > **12, 15, 18, 19, 50, 51, 53, 54, 56, 57, 60, 62, 63, 64**: they all print the
-> reference's text now, hosted in the sub-ROM tenant `SUBROM_IDX_ERRMSG`. The
+> reference's text now, hosted in the sub-ROM tenant `OVF_IDX_ERRMSG`. The
 > second is still true of every one of them — `ERROR n` remains the only way to
 > reach them. **Read `*(none yet)*` in the "Raised at" sense only.**
 
@@ -202,7 +202,7 @@ numbering, with the zerobas string + site each code funnels from today:
 | 2 | Syntax error | `syntax error` | `stmt_error` / FPERR=4 |
 | 3 | RETURN without GOSUB | `return without gosub` | `program.asm` `err_noret` |
 | 4 | Out of DATA | `out of data` | `program.asm` `err_data` |
-| 5 | Illegal function call | `illegal function call` | FPERR=3/8, `subromcall.asm` |
+| 5 | Illegal function call | `illegal function call` | FPERR=3/8, `ovfcall.asm` |
 | 6 | Overflow | `overflow` | FPERR=1 (`err_overflow`) |
 | 7 | Out of memory | `out of memory` / `Out of memory` | FPERR=6, `err_mem`/`err_stack` |
 | 8 | Undefined line number | `undefined line` | GOTO/GOSUB target resolve |
@@ -217,7 +217,7 @@ numbering, with the zerobas string + site each code funnels from today:
 | 17 | Can't CONTINUE | `Can't CONTINUE` | `program.asm` `err_cont` |
 | 18 | Undefined user function | *(none yet)* | — |
 | 19 | Device I/O error | (`load error` family) | tape/disk load |
-| 20 | Verify error | `Verify error` | a CLOAD? mismatch (sub/tapeprog.asm `ctp_verify_error`); the text is `sub/errmsg.asm` `em_verify` |
+| 20 | Verify error | `Verify error` | a CLOAD? mismatch (overflow/tapeprog.asm `ctp_verify_error`); the text is `overflow/errmsg.asm` `em_verify` |
 | 21 | No RESUME | `no resume` | ✅ D-ERR21 — the run loop's `$0000`-link exit while `ONEFLG` is set (`e21_no_resume`, arrays.asm) **and** `ERROR 21` |
 | 22 | RESUME without error | — | S2 (RESUME machinery) |
 | 23 | Unprintable error | — | S2 (`ERROR n` with n outside the table) |
@@ -441,7 +441,7 @@ like the arrays/float/string engines — see §8).
   `msgtab_bound` rows, which gate **both** directions (25 in-table, 26 out).
   *Still divergent:* the disk codes **50..69** (`ERROR 52` → ref `Bad file number`,
   zb `unprintable error`) — S-FCH-2's open item, not a bound problem.
-  > **Later (shipped):** closed by D-MSGSUB (commit `902d14d3f`): codes 12 15 18 19 50 51 53 54 56 57 60 62 63 64 print the reference's text from the sub-ROM tenant [`sub/errmsg.asm`](../sub/errmsg.asm) ([spec](spec-basic-msgsub.md)).
+  > **Later (shipped):** closed by D-MSGSUB (commit `902d14d3f`): codes 12 15 18 19 50 51 53 54 56 57 60 62 63 64 print the reference's text from the sub-ROM tenant [`overflow/errmsg.asm`](../overflow/errmsg.asm) ([spec](spec-basic-msgsub.md)).
 
 S2 oracle = §3's `ON ERROR` transcript, extended per statement.
 
@@ -456,7 +456,7 @@ dispatcher + ~15 rewritten sites + a map table). The rewritten sites mostly *shr
 `jp raise_error`, ~4 B — a ~3 B/site saving × ~15 ≈ 45 B reclaimed), which may fund
 the dispatcher body. **Measure first** (the standing discipline; estimates run ~1.4×).
 If it doesn't self-fund, the signed-off strategy applies: this is repack-only, and the
-dispatcher body can live as a **sub-ROM page-0/1 tenant** (subrom-tenant-playbook.md),
+dispatcher body can live as a **sub-ROM page-0/1 tenant** (overflow-tenant-playbook.md),
 exactly like the arrays/math engines — the glue (`ld a,n` + `jp`/`call`) stays in main,
 the leaf goes to the tenant. The lean 16 KB build stays byte-identical (error handling
 is repack-only Phase-3 surface, like every Phase-3 feature since the string engine).

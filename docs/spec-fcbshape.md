@@ -25,7 +25,7 @@ All readings are work-area RAM (PEEK), clean-room legal; probes in `scratchpad/`
 
 A channel block is `[state: FCH_STATESZ 50][record: FCH_RECMAX 256]` = **306 B**,
 carved out of the pool below the string floor at `MAXFILES` time (D-FCH §3.2).
-Its address is derived in ONE place: sub op 18 (`sub/strheap.asm`), reached
+Its address is derived in ONE place: sub op 18 (`overflow/strheap.asm`), reached
 through `fch_ctx_addr` (`basic/files.asm`). The 50-byte state is **all disk
 engine state**: the FAT cluster iterator (`FAT_CURCLUS`/`FAT_CLUSSEC`), file
 meta (`FAT_FIRSTCLUS`/`FAT_FILESIZE`), the read stream (`FREAD_*`) and the

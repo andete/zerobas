@@ -4,7 +4,7 @@ D-ARCMASK, 2026-08-17. Picks up the D-CIRCOVF residual *"THE ARC MASK DIVERGES
 AT LARGE RADII, AND IT IS NOT THE PRODUCT BOUND"*
 ([`TODO.md`](../TODO.md), [`docs/circovf-msx1-oracle.md`](circovf-msx1-oracle.md) §6.1).
 
-Baseline: `d404240`, `sub.rom` `bc7573df`, tree green.
+Baseline: `d404240`, `overflow.rom` `bc7573df`, tree green.
 
 **This slice went measurement → retraction → solved rule → shipped rewrite,
 in three passes on one day.** The rule the arc boundary rested on is measured
@@ -271,7 +271,7 @@ in the next slice, not this one.
 
 ## §5.6 The implementation — landed the same day
 
-The pipeline of §5.5 shipped as `sub.rom` `e4fbf667` (main/disk/merged ROMs
+The pipeline of §5.5 shipped as `overflow.rom` `e4fbf667` (main/disk/merged ROMs
 byte-identical — a sub-tenant edit). What changed:
 
 * `sub/circleparse.asm` `cpt_boundary_prep` — the
@@ -329,7 +329,7 @@ Cost: **sub p0 +33 B** (3539→3506), **sub p1 −153 B** (1483→1636) — net
 * The **cross-product widening's untestability** (D-CIRCOVF §5.2): dissolved
   — `gfx_cross_ge0` no longer exists, so there is no untested 32-bit compare
   left to have a missing row. K-CO3's target is deleted; the D-CIRCOVF knife
-  runner's ROM-hash guard refuses the new `sub.rom` by design.
+  runner's ROM-hash guard refuses the new `overflow.rom` by design.
 
 ### The one row still open, sharpened again
 
@@ -370,7 +370,7 @@ The mask dominates: `gfx_circ_keep` runs two `gfx_cross_ge0` per emitted point,
 and D-CIRCOVF widened each to two 16×16→32 multiplies plus a 32-bit compare —
 eight times per octant step, plotted or not.
 
-**Re-measured after the §5.6 rewrite** (`sub.rom e4fbf667`): r=95 arc
+**Re-measured after the §5.6 rewrite** (`overflow.rom e4fbf667`): r=95 arc
 **1272 → 204 ms** (0.91× the reference), r=200 arc **2600 → 368 ms** (0.84×),
 arc+aspect **1384 → 236 ms**, with the full-circle control rows unchanged
 (292 / 340 ms) — the win is the mask, and arcs now beat the reference like

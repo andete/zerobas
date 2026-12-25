@@ -16,7 +16,7 @@ So the loop's COUNT should be pinnable to 1 with nothing going red. `ld b,32` ->
 would prove nothing about the other 19 phases, and the claim here is about all of
 them.
 
-⚠️ This is a sub-tenant edit: the hash guard watches `sub.rom`.
+⚠️ This is a sub-tenant edit: the hash guard watches `overflow.rom`.
 
     python3 -u scratchpad/xrest_knife.py
 """
@@ -31,7 +31,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 ASM = os.path.join(REPO, "sub", "graphics.asm")
-SUBROM = os.path.join(REPO, "build", "sub.rom")
+SUBROM = os.path.join(REPO, "build", "overflow.rom")
 
 OLD = "                ld      b,32\ngsxr_lp:\n"
 NEW = "                ld      b,1                 ; KNIFED: plane 0 only\ngsxr_lp:\n"
@@ -53,7 +53,7 @@ def main() -> int:
         print(f"🔴 cut site matches {orig.count(OLD)} times")
         return 2
     base = h()
-    print(f"unknifed sub.rom = {base}")
+    print(f"unknifed overflow.rom = {base}")
     print("PREDICTION, written before the run: the NEW row init_p31_x goes FAIL")
     print("  (plane 31's x = 77 is not restored, so zerobas reads 0 where the")
     print("  reference reads 77) and EVERY OTHER ROW IN THE GATE STAYS PASS --")
@@ -66,9 +66,9 @@ def main() -> int:
             return 1
         cut = h()
         if cut == base:
-            print(f"🔴 sub.rom UNCHANGED ({cut}) -- the cut did not take")
+            print(f"🔴 overflow.rom UNCHANGED ({cut}) -- the cut did not take")
             return 1
-        print(f"sub.rom {base} -> {cut}  (the cut took)\n")
+        print(f"overflow.rom {base} -> {cut}  (the cut took)\n")
         sh("make graphics-acceptance", "/tmp/xr1_gate.log")
         rows = red = 0
         for line in open("/tmp/xr1_gate.log", errors="replace"):
@@ -84,7 +84,7 @@ def main() -> int:
         open(ASM, "w").write(orig)
         sh("make basic-reloc", "/tmp/xr1_restore.log")
         sh("make repack-machine", "/tmp/xr1_restore2.log")
-        print(f"\nrestored sub.rom = {h()}  "
+        print(f"\nrestored overflow.rom = {h()}  "
               f"{'OK' if h() == base else '🔴 RESTORE FAILED'}")
     return 0
 

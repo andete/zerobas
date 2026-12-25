@@ -9,7 +9,7 @@ hash BOTH images and refuse a knife whose cut did not move one; restore in
 one BEFORE the baseline runs.
 
 ⚠️ EVERY CUT IS IN basic/*.asm, so `build/basic-reloc.rom` is the image that
-must move and `build/sub.rom` must NOT. The runner prints both and names which.
+must move and `build/overflow.rom` must NOT. The runner prints both and names which.
 
 THE CLAIM: thirteen `ld a,N / jp raise_error` tails were byte-identical to two
 canonical ones and are now `equ` aliases of them. Collapsing them changed no
@@ -57,7 +57,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRCS = [ROOT / p for p in ("basic/interp.asm", "basic/play.asm",
                            "basic/missing.asm", "basic/graphics.asm",
                            "basic/program.asm")]
-ROMS = [ROOT / "build/basic-reloc.rom", ROOT / "build/sub.rom"]
+ROMS = [ROOT / "build/basic-reloc.rom", ROOT / "build/overflow.rom"]
 ORIG = {p: p.read_text() for p in SRCS}
 
 # label -> the face BOTH references printed, which is also what this build
@@ -124,7 +124,7 @@ def hashes():
 
 
 def moved(base, now):
-    names = ["basic-reloc.rom", "sub.rom"]
+    names = ["basic-reloc.rom", "overflow.rom"]
     return [n for n, b, c in zip(names, base, now) if b != c]
 
 

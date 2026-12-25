@@ -490,7 +490,7 @@ byte-identical to `0e66408`:**
 | image | sha256 |
 |---|---|
 | `build/disk.rom` | `2c630d3dfeec727b5ec87c3c3140cfa5fdedc6b6a144d346467e6142b6e33c27` |
-| `build/sub.rom` | `b2935188963eda429d61fc6ded6350a8067f1ccc09b5d4a9edc4713da2697e5e` |
+| `build/overflow.rom` | `b2935188963eda429d61fc6ded6350a8067f1ccc09b5d4a9edc4713da2697e5e` |
 | `build/basic-reloc.rom` | `3f1cd5866314270e3ae325b56f8707e62f26b7d65210f1c1d64510b7c48594af` |
 | `build/zerobas-main-eu.rom` | `d061cd58ad4cede795221fef1c0b0c9ae2c0d0c7a090f6a2b8fcef1154d9e28e` |
 
@@ -557,7 +557,7 @@ Every §4 value hit:
 | all four ROM sha256 | unchanged from `0e66408` | **unchanged** |
 
 **ROM-neutral, proved by hash.** This slice touches no `.asm`; `disk.rom`,
-`sub.rom`, `basic-reloc.rom` and `zerobas-main-eu.rom` are byte-identical to
+`overflow.rom`, `basic-reloc.rom` and `zerobas-main-eu.rom` are byte-identical to
 `0e66408`.
 
 **Dead-code seeds did not move (285 / 102)** despite ~150 lines of new prose in
@@ -599,8 +599,8 @@ false green into §2.6's measurement and a filed residual.
 
 `basic-reloc` · `machines` · `unit-test` (**58** files) · `audit-citations`
 (rc 0) · `preflight-check` · `injector-check` · `latch-check` · `dexp5-pin` ·
-`linemax-acceptance` · `lnblank-acceptance REPEAT=2` · `subrom-acceptance` ·
-`subrom-inttest` · `graphics-floor-acceptance` · `graphics-acceptance` · `probe` ·
+`linemax-acceptance` · `lnblank-acceptance REPEAT=2` · `ovf-acceptance` ·
+`ovf-inttest` · `graphics-floor-acceptance` · `graphics-acceptance` · `probe` ·
 `fat-error-acceptance` · `diskbasic-acceptance` (**34/34** verbs converged) ·
 `bdos-acceptance` (**12/12** gated differentials, 1 screen skipped) ·
 `lof-acceptance` (**45 cases, 0 unfiled divergence, 0 oracle drift, 0 mangled**).

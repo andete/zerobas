@@ -42,7 +42,7 @@ def spans_over(flat):
     return spans
 
 
-for top, build in [('basic/main.asm', 'main'), ('sub/sub.asm', 'sub')]:
+for top, build in [('basic/main.asm', 'main'), ('overflow/overflow.asm', 'sub')]:
     m = cdc.Spans(top, build)
     flat = flatten(top, build)
     fs = spans_over(flat)

@@ -27,7 +27,7 @@ import hashlib, pathlib, re, subprocess, sys
 ROOT  = pathlib.Path(__file__).resolve().parent.parent
 CLOAD = ROOT / "basic/cload.asm"
 PROG  = ROOT / "basic/program.asm"
-ROMS  = [ROOT / "build/basic-reloc.rom", ROOT / "build/sub.rom"]
+ROMS  = [ROOT / "build/basic-reloc.rom", ROOT / "build/overflow.rom"]
 ROWS  = ("n.runline", "n.runundef", "n.rundata", "n.runlinectl")
 PROBE = ["python3", "probes/basic/basic_probe_namspc.py", "--gate",
          "--sides", "vg8020,cf3300,zb", "--only", ",".join(ROWS)]

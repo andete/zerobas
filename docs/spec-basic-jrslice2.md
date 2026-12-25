@@ -10,7 +10,7 @@ on `501bc26`. Completes [D-JRSLICE](spec-basic-jrslice.md): that slice banked th
 address precision.
 
 `basic-reloc.rom` `f213a97d → d10033de`, merged `f9eeae8f → 4373ab53`,
-`sub.rom` `490ffc49 → dd8f417b` (this pass touched shared/both-side files, so
+`overflow.rom` `490ffc49 → dd8f417b` (this pass touched shared/both-side files, so
 unlike D-JRSLICE the sub image moved too — see §3).
 
 ---
@@ -56,9 +56,9 @@ off-limits to a main-address-only mapper.** It has now failed twice for one
 reason — a shared body has two addresses and this mapper measures one. A future
 pass wanting those 2 B must range-check the SUB build too.
 
-⚠️ **`sub.rom` moved this time** (`490ffc49 → dd8f417b`) because conversions
+⚠️ **`overflow.rom` moved this time** (`490ffc49 → dd8f417b`) because conversions
 landed in files compiled into both images (`str-engine.asm`, `float*.asm`,
-`arrays.asm`, …). That makes `subrom-abi-check` / `subrom-closure-check` the
+`arrays.asm`, …). That makes `ovf-abi-check` / `ovf-closure-check` the
 load-bearing gates, not any functional one: both images re-addressed, and the
 sub calls into main by address while main calls into sub by fixed tenant index.
 Both green — the ABI regenerates from the main `.sym`, the 24-tenant closure is

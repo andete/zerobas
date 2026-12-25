@@ -13,7 +13,7 @@
       free, the switch-off floor 36 B, at 13c67168):
       - ERAFNK's A = LINLEN: 3 B, but its F (BB / B3 / 9B) still differs, so R-K-AF stays red.
       - PINLIN / INLIN / QINLIN's F = $18: a constant F via push / pop past the full $3283 pin pad, ~6-8 B.
-      - INIFNK: IFF kept across subrom_call's `ei`, A kept, F, and the BC / DE / HL leftovers: ~15+ B.
+      - INIFNK: IFF kept across ovf_call's `ei`, A kept, F, and the BC / DE / HL leftovers: ~15+ B.
       - CLS / POSIT / DSPFNK: per-path literal A / F pairs (00/54, 00/44, 66/24, 24/30, 22/30, 48/18 ...), tens of B.
       - CNVCHR's F (41 OR (A AND $28), 42, A3 per path): a C-BIOS patch, ~8-10 B.
       These are the reference's register leftovers, and the low region's remaining bytes are worth more to the next

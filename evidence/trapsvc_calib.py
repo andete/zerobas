@@ -33,9 +33,9 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "basic/traps.asm"
-ROMS = [ROOT / "build/basic-reloc.rom", ROOT / "build/sub.rom",
+ROMS = [ROOT / "build/basic-reloc.rom", ROOT / "build/overflow.rom",
         ROOT / "build/zerobas-main-eu.rom"]
-RNAMES = ["basic-reloc.rom", "sub.rom", "zerobas-main-eu.rom"]
+RNAMES = ["basic-reloc.rom", "overflow.rom", "zerobas-main-eu.rom"]
 MAIN_MOVES = {"basic-reloc.rom", "zerobas-main-eu.rom"}
 PROBE = ["python3", "scratchpad/trapsvc_probe.py", "--sides=zb"]
 

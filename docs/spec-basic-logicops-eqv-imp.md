@@ -79,7 +79,7 @@ measurement this repo trusts:
 |---|---|---|---|
 | main page-1 | 518 B free | **523 B free** | **+5 B** |
 | main low region | 5 B free | 5 B free | 0 |
-| `sub.rom` kwtable | 913 B | 925 B | −12 B of ~4 KB spare |
+| `overflow.rom` kwtable | 913 B | 925 B | −12 B of ~4 KB spare |
 | lean `basic.rom` | — | — | **byte-identical** ✅ |
 
 **Six operator levels cost 5 bytes less than the three they replace.** The

@@ -2,7 +2,7 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 
 ; play.asm -- the PLAY(n) function (ev_f_play, true while the voices asked about sound). The PLAY statement is in our
-; sub-ROM (sub/mcl.asm); its music is played by C-BIOS's player (cbios/src/player.asm).
+; overflow ROM (overflow/mcl.asm); its music is played by C-BIOS's player (cbios/src/player.asm).
 ;
 ; CLEAN-ROOM: own code, from black-box measurements (docs/spec-basic-playfn.md). No disassembly.
 

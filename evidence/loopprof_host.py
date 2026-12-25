@@ -29,9 +29,9 @@ statement dispatch, and the NEXT). Passes [skip, skip+N) are averaged; the
 first passes (FOR's widen/demote, first-touch of the variable) are skipped.
 
 What the host does NOT model (each is listed per pass in the output):
-  * `subrom_call` is TRAPPED: its own body (slot load, IY, DI/EI) and the BIOS
+  * `ovf_call` is TRAPPED: its own body (slot load, IY, DI/EI) and the BIOS
     CALSLT round trip are not executed; the tenant's own steps ARE counted.
-    Each crossing is printed with a modelled cost (SUBROM_BODY_T below), and
+    Each crossing is printed with a modelled cost (OVF_BODY_T below), and
     a MACHINE MODEL line adds it (+ BREAKX) back; with ~63k usable T per 50 Hz
     tick it reproduces the measured zerobas ticks to +-3% (a 137, c 39, d 32).
   * every other trapped address (BREAKX, CHPUT, ...) costs 0 here.
@@ -52,7 +52,7 @@ sys.path.insert(0, os.path.join(ROOT, "tests"))
 
 from _tmp import tp  # noqa: E402
 import msxtest  # noqa: E402
-from msxtest import Machine, _build_subrom  # noqa: E402
+from msxtest import Machine, _build_ovf  # noqa: E402
 from z80 import Z80  # noqa: E402
 from test_paintcell import _timing  # noqa: E402
 
@@ -62,12 +62,12 @@ SRC, TOKB = 0xC000, 0xC100
 POOL_TOP, POOL_FLOOR = 0xD000, 0x9000
 
 # Modelled cost (T incl. the MSX M1 wait) of what the host trap SKIPS per crossing:
-#  * subrom_call's own body (basic/subromcall.asm, slot present): 152 T
+#  * ovf_call's own body (basic/ovfcall.asm, slot present): 152 T
 #  * C-BIOS CALSLT into an EXPANDED slot (the sub ROM is 3-2), page-0 target,
 #    hand-counted from the C-BIOS source the repack builds from (src/slot.asm:
 #    calslt + select_subslot + clprim/cl_jp in page 3 + calslt_restore +
 #    restore_subslot; no repack patch touches it): 911 T
-SUBROM_BODY_T = 152 + 911
+OVF_BODY_T = 152 + 911
 # BREAKX ($00B7, C-BIOS main.asm), STOP not pressed: jp + 2 ports + ret nz = ~85 T
 BREAKX_T = 85
 # Usable T per 50 Hz TIME tick after the ISR, FITTED from (c)/(d)/(a)'s measured
@@ -140,11 +140,11 @@ class Prof:
         s = self.s = m.sym
         main_syms = load_code_syms(SYM, 0x0000)
         self.main_names = label_map(main_syms, 0x0000, 0x8000)
-        sub_bytes, sub_sym = _build_subrom()
-        sub_syms = sorted((v, n) for n, v in sub_sym.items()
+        ovf_bytes, ovf_sym = _build_ovf()
+        sub_syms = sorted((v, n) for n, v in ovf_sym.items()
                           if n in LABELS and v < 0x8000)
         self.sub_names = label_map(sub_syms, 0x0000, 0x8000)
-        self.sub_bytes = sub_bytes
+        self.ovf_bytes = ovf_bytes
         self.out = []
         m.trap("BREAKX", lambda mm: setattr(mm.cpu, "f", mm.cpu.f & ~0x01))
         m.trap("CHPUT", lambda mm: self.out.append(mm.cpu.a))
@@ -152,8 +152,8 @@ class Prof:
         for cell, cold in (("CSRX", 1), ("LINLEN", 40)):
             if cell in s:
                 m.poke(s[cell], cold)
-        self.trap_names = {s[n]: n for n in ("BREAKX", "CHPUT", "ctl_reset", "subrom_call")}
-        # wrap every trap to count it (and for subrom_call: push a sub context)
+        self.trap_names = {s[n]: n for n in ("BREAKX", "CHPUT", "ctl_reset", "ovf_call")}
+        # wrap every trap to count it (and for ovf_call: push a sub context)
         self.on = False
         self.span_at = {}
         self.trap_count = collections.Counter()
@@ -188,7 +188,7 @@ class Prof:
         Z80.step = step
 
     def _wrap_trap(self, a, fn):
-        is_sub = a == self.s["subrom_call"]
+        is_sub = a == self.s["ovf_call"]
 
         def w(mm):
             if self.on:
@@ -196,7 +196,7 @@ class Prof:
             if is_sub:
                 ix = mm.cpu.ix
                 kind = "p0" if ix < 0x4000 else "p1"
-                b = self.sub_bytes
+                b = self.ovf_bytes
                 tgt = b[ix + 1] | b[ix + 2] << 8 if b[ix] == 0xC3 else ix
                 tname = self.sub_names[tgt] if tgt < 0x8000 else f"${tgt:04X}"
                 if self.on:
@@ -362,10 +362,10 @@ def report(p, key, label, text, n, top, trace=False):
     print(f"  by region: {reg}")
     sc = sum(p.sub_calls.values()) / n
     print(f"  sub-ROM crossings per pass: {sc:g}"
-          + (f"  -> + {sc * SUBROM_BODY_T:.0f} T subrom_call body + CALSLT round trip(s) not executed"
+          + (f"  -> + {sc * OVF_BODY_T:.0f} T ovf_call body + CALSLT round trip(s) not executed"
              if sc else ""))
     br = p.trap_count.get(p.s["BREAKX"], 0) / n
-    mach = tot + sc * SUBROM_BODY_T + br * BREAKX_T
+    mach = tot + sc * OVF_BODY_T + br * BREAKX_T
     p.machine_t = mach
     print(f"  MACHINE MODEL per pass: {mach:.0f} T (host {tot:.0f} + crossings + BREAKX); "
           f"-> {300 * mach / USABLE_T_PER_TICK:.0f} TIME ticks per 300 passes at "

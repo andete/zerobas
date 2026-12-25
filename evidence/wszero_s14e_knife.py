@@ -23,7 +23,7 @@ KNIVES = [
                 "SQRT_POW10": "$F194"}, ["ctl", "s14math"], ["s14math"]),
     ("K-WS72", {}, ["ctl", "ovmath"], ["ovmath"]),
 ]
-MWSRC = "sub/mathwrap.asm"
+MWSRC = "overflow/mathwrap.asm"
 RESTORE = "                ldir                        ; stack -> host: put back what was live\n"
 NO_RESTORE = "                nop                         ; KNIFE K-WS72\n                nop\n"
 

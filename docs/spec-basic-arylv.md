@@ -187,7 +187,7 @@ the reason is the callee list between the resolve and the store:
 
 | site | what runs between resolve and store | allocates a variable? |
 |---|---|---|
-| `exr_lp` | `read_one_value` — `subrom_call` + RAM reads only | no |
+| `exr_lp` | `read_one_value` — `ovf_call` + RAM reads only | no |
 | `inpc_vloop` | `read_into_strscr` (calls only `arl_getbyte`), `input_num_field` | no |
 | `inpc_vstr` | `read_into_strscr` | no |
 | `inpc_line` | `read_line`, `read_into_strscr` | no |
@@ -410,21 +410,21 @@ written out in §4.1 as the assembly that was later assembled. A hand count of
 code drafted to the instruction, checked against a counter proven on the
 surrounding code, is a different object from a hand count of code imagined.
 
-### 11.3 🔴 `sub.rom` MOVED WHILE ITS WALLS DID NOT, AND THE SPEC NEVER SAID EITHER WAY
+### 11.3 🔴 `overflow.rom` MOVED WHILE ITS WALLS DID NOT, AND THE SPEC NEVER SAID EITHER WAY
 
 | ROM | at `09fbe3b` | as built |
 |---|---|---|
 | `basic-reloc.rom` | `38d79ffd…` | **`7d78c4b6…`** |
-| `sub.rom` | `33af21eb…` | **`de1ad5d0…`** |
+| `overflow.rom` | `33af21eb…` | **`de1ad5d0…`** |
 | `disk.rom` | `2c630d3d…` | `2c630d3d…` (unmoved) |
 | `zerobas-main-eu.rom` | `87afd9ea…` | **`85da929d…`** |
 
 **No sub-side byte was written by this slice** — sub page 0 and page 1 are free
-to the byte — and `sub.rom` still moved. `sub/basic-resident-abi.inc` is
+to the byte — and `overflow.rom` still moved. `overflow/basic-resident-abi.inc` is
 generated from main's `.sym`, so shifting main page 1 rewrites the addresses the
 sub ROM calls back through: same size, different bytes.
 
-⚠️ **"The sub walls did not move, so `sub.rom` did not move" is a wrong
+⚠️ **"The sub walls did not move, so `overflow.rom` did not move" is a wrong
 inference, and this slice is the row that shows it.** §7 predicted the gate
 tallies and §6 the walls; **neither predicted the ROM hashes at all**, so this is
 a gap in the prediction rather than a missed one — recorded as such. D-READVAR

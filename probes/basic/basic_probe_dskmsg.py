@@ -234,8 +234,8 @@ ANCHOR = {
 #
 # ✅ AND `dsk-bloadnone` GRADUATED THE NEXT DAY (D-BLNF, 2026-08-21), leaving
 # ONE. The stated reason it could not use df_or_loaderr's DISKOP_OP test still
-# holds and always will: BLOAD's loader is the sub-ROM PAGE-1 tenant
-# (sub/bload.asm), where the shared fatio-body.inc binds to the REAL sub-side
+# holds and always will: BLOAD's loader is the overflow ROM PAGE-1 tenant
+# (overflow/bload.asm), where the shared fatio-body.inc binds to the REAL sub-side
 # primitives and `DISKOP_OP` is never written. What changed is that the tenant
 # does not need that cell -- it can read the SAME distinction off fat_io_open's
 # own mount/find boundary (the new zero-byte `fat_io_find` label) and file it in
@@ -250,7 +250,7 @@ ANCHOR = {
 # ✅ AND `dsk-bloadmode` GRADUATED THE DAY AFTER THAT (D-BLMODE, 2026-08-21),
 # emptying the set. The tenant files an ERR CODE in BL_STAT instead of an index,
 # so `bl_badmode` costs ONE byte of main page 1 -- and the message and the ERR
-# code it needed both already shipped (sub/errmsg.asm `em_bad_filemode`, ERR 61,
+# code it needed both already shipped (overflow/errmsg.asm `em_bad_filemode`, ERR 61,
 # already raised at three FIELD/GET sites). 🔴 THE FILED ITEM SAID ZEROBAS HAD
 # "NEITHER THE MESSAGE NOR AN ERR CODE FOR IT", AND THAT WAS FALSE IN BOTH
 # HALVES; it also called the code 54, which in this tree is `File already open`.

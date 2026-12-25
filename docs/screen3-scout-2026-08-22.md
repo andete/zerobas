@@ -57,7 +57,7 @@ on every row:
 
 ## 3. Measured sizes — the anchor for the price
 
-From `build/sub.sym`, by **address range** (span sums undercount: the model splits
+From `build/overflow.sym`, by **address range** (span sums undercount: the model splits
 at every internal label).
 
 | region | bytes | reusable in SCREEN 3? |

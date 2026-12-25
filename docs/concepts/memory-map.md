@@ -350,7 +350,7 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ## How zerobas does it
 
 Every RAM cell is declared in [basic/sysvars.inc](../../basic/sysvars.inc)
-(and `disk/equates.inc`, `sub/`); [tools/ram_map.py](../../tools/ram_map.py)
+(and `disk/equates.inc`, `overflow/`); [tools/ram_map.py](../../tools/ram_map.py)
 generates [docs/ram-map.md](../ram-map.md) from them.
 
 `MEMSIZ` and `STKTOP` are worked out by `mem_layout` in

@@ -5,7 +5,7 @@
 VG-8020 against both builds. Promoted from evidence/instr128_probe.py, whose
 before/after outputs are the fix's evidence.
 
-sh_instr_search (sub/strheap.asm) computed max_start = len_a - len_b + 1 in a
+sh_instr_search (overflow/strheap.asm) computed max_start = len_a - len_b + 1 in a
 byte and tested it with `jp m`, so every value from 128 up read as negative:
 "no room", 0. Each row prints INSTR's answer; the VG-8020 is the reference.
 Clean room: typed BASIC and the screen.

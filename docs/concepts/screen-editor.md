@@ -272,19 +272,19 @@ The wait for a key stays in the main ROM: `read_line` in
 began, waits inside the BIOS `CHGET` with interrupts on (so `PLAY` and the
 `ON … GOSUB` traps keep running while you type), and hands each key to the
 editor. The CTRL editing keys go first to `ek_ctrl` in
-[sub/edctrl.asm](../../sub/edctrl.asm), in the sub-ROM's page 1 (it moved out
-of the main ROM on 2026-10-12 to make room there, into the second sub-ROM, and
+[overflow/edctrl.asm](../../overflow/edctrl.asm), in the overflow ROM's page 1 (it moved out
+of the main ROM on 2026-10-12 to make room there, into the second overflow ROM, and
 on to the first on 2026-11-03); every other key goes, one
-per call, to `readline_tenant` in [sub/readline.asm](../../sub/readline.asm),
-which lives in the first sub-ROM. It echoes ordinary characters and the cursor keys through the
+per call, to `readline_tenant` in [overflow/readline.asm](../../overflow/readline.asm),
+which lives in the first overflow ROM. It echoes ordinary characters and the cursor keys through the
 BIOS `CHPUT`, implements insert mode and DEL / BS by shifting the cells of the
 logical line, TAB as spaces typed through the same path, and on RETURN walks
 `LINTTB`, reads the cells back with `RDVRM` and leaves the text in the line
 buffer. The cell arithmetic both use is in
 [basic/edscreen.asm](../../basic/edscreen.asm); the cursor is drawn by
-[sub/cursor.asm](../../sub/cursor.asm).
+[overflow/cursor.asm](../../overflow/cursor.asm).
 
-The tenant never waits, because a sub-ROM tenant that blocks while mapped in
+The tenant never waits, because an overflow ROM tenant that blocks while mapped in
 would starve the interrupt-driven features. The work-area cells involved are
 the published ones: `CSRY`/`CSRX` (`$F3DC`/`$F3DD`), `LINLEN` (`$F3B0`),
 `CRTCNT` (`$F3B1`), `LINTTB` (`$FBB2`), `INSFLG` (`$FCA8`) and `SCRMOD`

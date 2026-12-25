@@ -75,7 +75,7 @@ records it as a known-unobservable case, not a pass/fail assertion.
 
 **The pixel RMW lives in the page-0 tenant** (sub/graphics.asm),
 extended from G1's single self-test into a **selector-dispatched** entry (arc D5, the
-`fatprim`/`dirverb` pattern — [basic/sysvars.inc `SUBROM_IDX_SCANSTMT`](../basic/sysvars.inc)). `SUBROM_IDX_
+`fatprim`/`dirverb` pattern — [basic/sysvars.inc `OVF_IDX_SCANSTMT`](../basic/sysvars.inc)). `OVF_IDX_
 GRAPHICS = 8` is unchanged; `graphics_selftest` becomes `graphics_tenant`, which
 reads `GFX_OP` and dispatches:
 
@@ -100,7 +100,7 @@ primitive) needs exactly this home.
 coordinate/color **expression evaluation** (`eval`/`get_int16_checked` are resident,
 [basic/interp.asm `get_int16_checked`](../basic/interp.asm)), the `STEP`/`(`/`,`/`)` syntax walk, the
 `SCREEN 2`-mode precheck, and the error raises (`raise_error` is resident). The
-resident stub marshals a small param block and issues one `subrom_call`.
+resident stub marshals a small param block and issues one `ovf_call`.
 
 **BIOS-agnostic (inherited from G1 §2).** G2 still touches only the VRAM
 address/data ports `$98`/`$99` — never a VDP mode register — so the BIOS register
@@ -201,7 +201,7 @@ parse_coord:            ; HL = cursor after the verb token; on return DE=x, ...=
 - **Off-screen but within int16 → silent no-op (no plot), NOT clipped** (§11.4:
   `(256,0)`/`(0,192)`/`(−1,0)`/`(300,100)`/`(32767,0)` all light no pixel, and are
   **not** drawn at the edge). The range test `0 ≤ x ≤ 255 ∧ 0 ≤ y ≤ 191` decides
-  plot-vs-no-op — **resident** (G2-c): skip the plot `subrom_call` on a no-op, which
+  plot-vs-no-op — **resident** (G2-c): skip the plot `ovf_call` on a no-op, which
   also guarantees the tenant only ever sees in-range pixels, so `gfx_calc_addr`'s
   "no carry into H" preconditions (y≤191, x≤255 — sub/graphics.asm@7f72aa5:176)
   hold by construction.
@@ -245,7 +245,7 @@ caution:** the expression evaluator walks with **IX** (`ev_f_var` uses `ix+0`,
 [basic/expr.asm `ev_f_var`](../basic/expr.asm)), not the statement `HL` — the POINT stub must
 parse its `(x,y)` on the evaluator's cursor and return a numeric FAC. This is the
 one structural difference from the PSET/PRESET stubs and a real bug-surface (guard
-the cursor across the `subrom_call`, the `ex_play` `push/pop hl` lesson but for IX).
+the cursor across the `ovf_call`, the `ex_play` `push/pop hl` lesson but for IX).
 
 Pinned behavior (§11.8):
 - returns the pixel's **color** (a `c=13` pixel → 13; its bg neighbor → the group's
@@ -373,7 +373,7 @@ wrong guess used, so **re-verify** rather than trust the arc-spec table.
   case (the clash case) where a pattern-only check would pass but a color-plane check
   fails, and confirm during bring-up that corrupting the nibble logic makes the gate
   fail (the G1 `GFX_UNGUARDED` teeth-check discipline, applied to the color rule).
-- **Build wiring:** no new `SUB_PARTS` file (graphics.asm already listed), but the
+- **Build wiring:** no new `OVF_PARTS` file (graphics.asm already listed), but the
   page-0 dispatch is now selector-based — force-rebuild the sub-ROM; the new resident
   `basic/graphics.asm` needs its `include` + repack-only guard; **rebuild+reinstall
   the IPS** before the machine probe.
@@ -391,7 +391,7 @@ wrong guess used, so **re-verify** rather than trust the arc-spec table.
 |---|---|---|
 | **G2-a** | Extend the G1 tenant to a `GFX_OP` selector (0=self-test, 1=plot, 2=point); `graphics_selftest`→`graphics_tenant` dispatch | Yes — arc D5 (one selector-dispatched page-0 tenant for G2–G6); reuses G1's `gfx_calc_addr`/`gfx_vram_rd/wr` verbatim |
 | **G2-b** | The color-clash **RMW runs in the tenant** (page-0, direct ports); the resident stub does eval + `SCREEN`/clip policy + marshalling only | Yes — arc D2 forbids a second VRAM-access method; keeps `LINE` (G3) reusing the same in-page primitive |
-| **G2-c** | The **range/no-op** test (0..255 × 0..191) is **resident** — skip the `subrom_call` on an off-screen no-op | Yes — keeps ERR/clip policy in one resident place and guarantees `gfx_calc_addr`'s in-range preconditions |
+| **G2-c** | The **range/no-op** test (0..255 × 0..191) is **resident** — skip the `ovf_call` on an off-screen no-op | Yes — keeps ERR/clip policy in one resident place and guarantees `gfx_calc_addr`'s in-range preconditions |
 | **G2-d** | Does an **off-screen (no-op) `PSET` still move `GRPACX/GRPACY`?** | **RESOLVED (measured):** YES — a no-op moves the last point to the raw unclipped coord; work-area write is unconditional, only the plot is gated (§4/§6) |
 | **G2-e** | `POINT` in SCREEN 0/1: **no error**, value content-dependent (§11.8) → gate asserts "no error", not a value; no SCREEN-mode precheck for POINT | Yes — matches the only pinned fact |
 | **G2-f** | Re-capture `PSET`/`PRESET`/`POINT` **tokens** black-box (`$C2` is the known-wrong `SOUND` guess value) | **RESOLVED (measured):** `PSET=$C2 PRESET=$C3 POINT=$ED` confirmed on VG-8020 |

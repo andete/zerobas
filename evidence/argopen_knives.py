@@ -122,7 +122,7 @@ def main():
     # instrument that counts the prose written to explain it is the same fault
     # as one that hands back a plausible table from an input it misread, and it
     # is the SECOND time in one session (the FOUTBUF writer grep listed
-    # sub/strheap.asm for a comment).
+    # overflow/strheap.asm for a comment).
     # [[an-instrument-can-fail-the-way-the-thing-it-replaced-failed]]
     guards = len(re.findall(r"^\s+(?:jr|jp)\s+nc,str_arg_empty", src, re.M))
     ok = (snap == 1 and opens == 3 and run == 0 and guards == 3)

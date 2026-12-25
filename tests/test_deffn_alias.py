@@ -4,7 +4,7 @@
 (D-FNALIAS, docs/spec-deffn-alias.md §7), no emulator.
 
 Programs run through run_prog (each statement via exec -> exec_stmt -> the
-handler), the DEF FN tenant reached through the harness's sub-ROM bridge, CHPUT
+handler), the DEF FN tenant reached through the harness's overflow ROM bridge, CHPUT
 captured. The expected faces are the VG-8020 / CF-3300 readings banked in
 probes/basic/basic_probe_deffn.py (both references agree on every row here):
 

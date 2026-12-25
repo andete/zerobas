@@ -25,10 +25,10 @@
       real edge, a guessed False only keeps a phantom one).
       ✅ **AND IT WAS HIDING AN 11 B DEAD ROUTINE, NOW REMOVED.**
       `skip_to_eol`/`ste_done` (`basic/interp.asm`) survived the G4 line-editor
-      eviction as a SECOND COPY: `sub/lineedit.asm rlb_more` defines its own and holds
+      eviction as a SECOND COPY: `overflow/lineedit.asm rlb_more` defines its own and holds
       all EIGHT callers, while main's whole 50-file closure contained exactly one
       mention — `jr skip_to_eol` INSIDE THE ROUTINE'S OWN BODY. ⚠️ NOT the
-      `IF SUB_BUILD` shape (fix 4, `disk_putword`, where deletion broke the build):
+      `IF OVF_BUILD` shape (fix 4, `disk_putword`, where deletion broke the build):
       that is ONE definition in a shared `.inc`; this was TWO definitions and the
       sub build does not include `basic/interp.asm` at all. Main page 1 was
       **94 B → 105 B free on 2026-08-28**; battery 43/43, `deadcode` clean.
@@ -40,11 +40,11 @@
       is main-only, the body `.inc` and BOTH callers are sub-only, and main's copy
       was the thirteenth uniform resident shim with **no caller** — the twelve
       above it are called by name from `files.asm`, but KILL does not use the
-      primitive layer at all (`ld a,DISKOP_SEL_KILL / call subrom_call`, its own
+      primitive layer at all (`ld a,DISKOP_SEL_KILL / call ovf_call`, its own
       comment saying the tenant calls `fat_delete` sub-locally). ⚠️ Checked, not
       assumed, that no resident-ABI list or dispatch table reaches it by ADDRESS.
-      **+5 B.** `__MEAS_SUB_P1_END` is `ds`-padding read from the SYM file by
-      `check_sub_walls.py` — true and useless as a finding; fix (9) skips a span
+      **+5 B.** `__MEAS_OVF_P1_END` is `ds`-padding read from the SYM file by
+      `check_ovf_walls.py` — true and useless as a finding; fix (9) skips a span
       whose only code line is a `ds`, PROVES it narrow (a `db` table stays
       reportable), and PRINTS what it skipped.
       📏 **TOTAL 16 B of main page 1 from code no gate could see: 94 B → 110 B free

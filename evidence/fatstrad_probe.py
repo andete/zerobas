@@ -6,7 +6,7 @@
 🔴 THE TEST THAT SHOULD HAVE EXISTED. `tests/test_fat_write_fat_entry.py` found
 this defect on 2026-07-04, documented it, and the fix landed the same day --
 **in `disk/fat.asm` only**. `basic/fat-prim-body.inc`, which is what BASIC
-actually runs (sub.rom's fatprim tenant), never received it, and that test drives
+actually runs (overflow.rom's fatprim tenant), never received it, and that test drives
 the DISK build, so for two months it proved the fixed half while the other half
 shipped the defect to every BASIC disk write. D-FATDIFF's engine differential
 (scratchpad/fateng_diff.py) found it only because Option 2's swap forced a

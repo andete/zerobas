@@ -51,7 +51,7 @@ Per-file low-region extents, injected-label measured:
 | **`basic/input.asm`** | **`$2ED5-$309F`** | **458** |
 | `basic/float.asm` | `$309F-$3282` | 483 |
 | `basic/float-arith.asm` | `$3282-$3C5C` | 2522 |
-| `basic/subromcall.asm` | `$3C5C-$3CCF` | 115 |
+| `basic/ovfcall.asm` | `$3C5C-$3CCF` | 115 |
 | `basic/keytrap.asm` | `$3CCF-$3D05` | 54 |
 | `basic/arrays.asm` | `$3D05-$3FE9` | 740 |
 | | total | 6103 |
@@ -154,7 +154,7 @@ The reference is `ld de,tkf_ref32768` at
 [`cpow_dexp5`](../basic/float-arith.asm) — an **address load**,
 never a call. `dcc_dexp5` is reached from `domain_convert_core`, reached from
 `flt_to_int16`, which is a **resident-ABI export**
-([`sub/basic-resident-abi.inc`](../sub/basic-resident-abi.inc)) that the page-1
+([`overflow/basic-resident-abi.inc`](../overflow/basic-resident-abi.inc)) that the page-1
 tenant `circleparse_tenant` calls at
 `sub/circleparse.asm@a191119:407` (`cpt_round`).
 
@@ -223,7 +223,7 @@ Both obvious repairs were measured and both are false-positive machines:
 **No ROM source ships in this slice.** The re-pricing in §2.1/§2.2 is a decision
 not to promote, and `tkf_ref*` is already in the right region — the change is that
 the tree can now *prove* it rather than accidentally satisfy it. `build/basic-reloc.rom`
-and `build/sub.rom` must come out byte-identical.
+and `build/overflow.rom` must come out byte-identical.
 
 The `input.asm` promotion is **not attempted, and is re-filed as declined** rather
 than blocked — §2.2 is a reason not to want it, which outlives the 157 B.
@@ -232,7 +232,7 @@ than blocked — §2.2 is a reason not to want it, which outlives the 157 B.
 
 **A data reference to a symbol imported by `equ` is not classified.** Main
 routines enter the sub build as `equ` addresses
-(`sub/basic-resident-abi.inc`), and the `label:`-only rule excludes them. That is
+(`overflow/basic-resident-abi.inc`), and the `label:`-only rule excludes them. That is
 a real hole, so it is checked rather than assumed: **measured, none of the 11
 resident-ABI names is mentioned non-transfer anywhere in either sub closure — the
 hole is empty today.** It is an [[exemption-as-a-checked-claim]], and the check
@@ -245,7 +245,7 @@ ships with the gate.
 | id | prediction, exact |
 |---|---|
 | G1 | `make basic-reloc` exit 0; abi walk **122** control + **4** data-referenced, 0 escapes; `--page0` **718** + **15**, 0 escapes; `--page1` **515** + **41**, 0 escapes |
-| G2 | `build/basic-reloc.rom` sha256 `057d6a4f5363…`, `build/sub.rom` `5aef3181…` — **byte-identical**, the change is tooling only |
+| G2 | `build/basic-reloc.rom` sha256 `057d6a4f5363…`, `build/overflow.rom` `5aef3181…` — **byte-identical**, the change is tooling only |
 | G3 | `promote_scout` inventory: `basic/input.asm` **458 / 0** unchanged; `basic/float.asm` **467 / 16 → 452 / 31**; totals **4460 / 1643 → 4445 / 1658** |
 | G4 | the 4 data-referenced labels in the abi walk are exactly `ary_reset`, `tkf_ref32767`, `tkf_ref65535`, `tkf_ref32768` |
 | G5 | `basic_probe_dexp5_pin.py --expect` → **13/13 SAME** against the recorded baseline |

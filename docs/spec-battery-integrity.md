@@ -72,7 +72,7 @@ that plants exactly the mechanism above — a background thread rewriting
 
 ```
 ERROR: Symbol 'CLEARPOOL' is undefined  on line 107 of file basic/str-engine.asm
-ERROR: Symbol 'RND_SEED' is undefined   on line 201 of file basic/subromcall.asm
+ERROR: Symbol 'RND_SEED' is undefined   on line 201 of file basic/ovfcall.asm
 ```
 
 Different messages from the battery's `Unexpected 'EQ'` — a torn read loses a

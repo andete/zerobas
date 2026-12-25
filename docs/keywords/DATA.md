@@ -203,7 +203,7 @@ The rung not yet proven is **RAM usage**.
   statement at run time; `tk_data_rest` in
   [basic/tokenise.inc](../../basic/tokenise.inc) stores the items as typed when
   the line is entered. Both track quotes.
-- `data_item` in [sub/readdata.asm](../../sub/readdata.asm), in the sub-ROM, finds
+- `data_item` in [overflow/readdata.asm](../../overflow/readdata.asm), in the overflow ROM, finds
   the next item. The position is one published word, `DATPTR` (`$F6C8`): the end
   of the last item, or the zero in front of a line after `RUN` and `RESTORE`.
   `DATLIN` (`$F6A3`) is the number of the item's line.

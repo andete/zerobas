@@ -1,7 +1,7 @@
 # Spec — graphics Slice G3: `LINE` (+ `,B` / `,BF`) — the first long, EI-during-draw op
 
 > **The design here was replaced on 2026-12-25**: `LINE` and `CIRCLE` draw through the BIOS's pixel calls, and `CIRCLE` counts its dots, in
-> [`sub/grstmt.asm`](../sub/grstmt.asm). See [`LINE`](keywords/LINE.md) and [`CIRCLE`](keywords/CIRCLE.md). The measurements still stand.
+> [`overflow/grstmt.asm`](../overflow/grstmt.asm). See [`LINE`](keywords/LINE.md) and [`CIRCLE`](keywords/CIRCLE.md). The measurements still stand.
 
 **Status: DRAFT — SIGN-OFF NEEDED (2026-07-21).** Slice-design addendum to the arc
 spec [`spec-basic-graphics.md`](spec-basic-graphics.md) (crux D1/D2/D3/D4 approved)
@@ -85,7 +85,7 @@ mid-`CIRCLE`); **music must keep playing while a line draws.**
 **What stays resident** (like G2): token dispatch + the `LINE INPUT` disambiguation
 (§7), the coordinate/color **eval**, the `STEP`/`(`/`,`/`)`/`-`/`,B`/`,BF` syntax walk,
 the `SCREEN 2` precheck and the ERR raises, the work-area writes (§6 GRPAC=p2), and
-marshalling one param block + one `subrom_call`. The tenant owns only the rasteriser
+marshalling one param block + one `ovf_call`. The tenant owns only the rasteriser
 and the per-pixel VDP RMW.
 
 **BIOS-agnostic (inherited):** touches only `$98`/`$99`, never a VDP mode register.
@@ -208,7 +208,7 @@ verbatim), resolves `p2` (STEP rel `p1`), then draws and sets `GRPAC=p2`.
 live-map check, the G2 discipline): `GFX_X1/GFX_Y1/GFX_X2/GFX_Y2` (2 B each, int16 LE),
 `GFX_C` (reuse, resolved color 0..15), `GFX_MODE` (0=line, 1=box outline, 2=box fill).
 The resident stub sets these, `push hl` (guard the token cursor — the `ex_play`
-lesson), `subrom_call IX=SUBROM_ENTRY_BASE_P0+3*8`, `pop hl`. The reference-faithful
+lesson), `ovf_call IX=OVF_ENTRY_BASE_P0+3*8`, `pop hl`. The reference-faithful
 `GXPOS/GYPOS/GRPAC` cells are written **resident** (the stub holds the coords); the
 tenant reads its own `GFX_*` block for the geometry.
 
@@ -264,7 +264,7 @@ coordinate parens is the ordinary minus token `$F2`, so the resident walk consum
   Heisenbug's home) — the discipline.
 - **G1 floor + G2 gates still green** (`graphics-floor-acceptance`, the G2 phases,
   `unit-test`): `GFX_OP=0/1/2` unchanged; the new selector arm must not regress them.
-- **Build wiring:** `sub/graphics.asm` already in `SUB_PARTS` — force-rebuild the
+- **Build wiring:** `sub/graphics.asm` already in `OVF_PARTS` — force-rebuild the
   sub-ROM (selector grows an arm), add the resident `ex_line_gfx` under the repack
   guard, **rebuild+reinstall the IPS** before the machine probe.
 - **Lean build byte-identical** — G3 is repack-only (runtime disambiguation keeps the

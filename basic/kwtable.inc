@@ -17,7 +17,7 @@
 ; detok_kw / detok_kw2 (LIST detokeniser). All scan it linearly, so both directions are
 ; driven by one table.
 ;
-; sub/sub.asm sil_no is the sole include site: the table is a sub-ROM page-0 tenant, so
+; overflow/overflow.asm sil_no is the sole include site: the table is an overflow ROM page-0 tenant, so
 ; an entry added here costs nothing in the main ROM. tools/check_kwtable_identity.py
 ; asserts a single copy on every build.
 ;
@@ -141,7 +141,7 @@ kwtable:
                 ; DEFINT has its own single-byte token, $AC (DEFINT_TOKEN, basic/sysvars.inc), as the
                 ; VG-8020: `20 DEFINT 10` crunches to `<AC> <0F><0A>` (docs/lnref-msx1-characterization.md
                 ; §4). ex_deftype (basic/usr.asm) serves all four DEF<type> rows and hands the cursor to
-                ; the range-list parser (sub/deftype.asm deftype_tenant), which recovers the type from the
+                ; the range-list parser (overflow/deftype.asm deftype_tenant), which recovers the type from the
                 ; statement token one byte below the cursor; $AB..$AE are contiguous, so it indexes a
                 ; 4-byte type-code table directly.
                 ;
@@ -220,7 +220,7 @@ kwtable:
                 ; EQV/IMP: tokens measured from the VG-8020's own crunch emission. Neither shares a
                 ; prefix with an existing keyword, so order is free. EQV does collide with the float
                 ; exponent marker: an `E` in front of `Q` (or `L`, for ELSE) is not a marker
-                ; (sub/tkfloat.asm tke_mark_e, docs/spec-basic-expkw.md).
+                ; (overflow/tkfloat.asm tke_mark_e, docs/spec-basic-expkw.md).
                 db      3,"EQV",1,EQV_TOKEN
                 db      3,"IMP",1,IMP_TOKEN
                 ; Cursor / PRINT cluster. "TAB(" and "SPC(" carry the '(' inside the keyword, as the

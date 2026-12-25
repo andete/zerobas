@@ -5,7 +5,7 @@ wired as `make shared-body-check` (static tier). No ROM change.*
 
 ## 1. How it was found: a fix that had a twin
 
-D-TRUNCLOAD bounded `relink`'s walk in `sub/lineedit.asm` — `HL == PRGEND`
+D-TRUNCLOAD bounded `relink`'s walk in `overflow/lineedit.asm` — `HL == PRGEND`
 became `>=`, because an equality test never fires again once `skip_to_eol`
 overshoots on a truncated store, and relink then walks RAM forever.
 
@@ -15,10 +15,10 @@ limit, byte-wise, guarding a walk — found **four** sites. One of them was a
 
 | site | walks | verdict |
 |---|---|---|
-| `sub/lineedit.asm open_gap` `rl_lp` | the program, to `PRGEND` | 🔴 **a copy of the fixed loop, in a file nothing assembles** |
-| `sub/lineedit.asm lrnm_lp` `lrnm_lp` | the program, to `PRGEND` (RENUM's find) | judged: walks a **well-formed** store — every line it steps over was written by `store_line`, which terminates |
+| `overflow/lineedit.asm open_gap` `rl_lp` | the program, to `PRGEND` | 🔴 **a copy of the fixed loop, in a file nothing assembles** |
+| `overflow/lineedit.asm lrnm_lp` `lrnm_lp` | the program, to `PRGEND` (RENUM's find) | judged: walks a **well-formed** store — every line it steps over was written by `store_line`, which terminates |
 | `sub/arrays.asm scvf_lp` `scvf_notfound` | the variable region, to `ARYTAB` | judged: entry lengths are structural, not read from a file |
-| `sub/strheap.asm sgw_sc_lp` `sgw_sc_lp` | the scalar region, to `ARYTAB` | judged: same, and it runs *after* `vars_reset` has made the regions consistent |
+| `overflow/strheap.asm sgw_sc_lp` `sgw_sc_lp` | the scalar region, to `ARYTAB` | judged: same, and it runs *after* `vars_reset` has made the regions consistent |
 
 **Only the first is reachable from a malformed input**, which is what separates
 it from the other three: `relink` is the one walk a *file* can hand a store to.
@@ -30,7 +30,7 @@ overshoot buys nothing, and the sweep is the standing measure.
 `basic/lineedit-body.inc` is **the only `.inc` under `basic/` or `sub/` that no
 source includes**. Its own header says why: the body was extracted verbatim from
 `basic/program.asm` so the *same source* could feed two homes, and the main-ROM
-home is marked `(retired)`. The live copy is `sub/lineedit.asm`'s page-1 tenant.
+home is marked `(retired)`. The live copy is `overflow/lineedit.asm`'s page-1 tenant.
 It is still a Makefile dependency of the sub ROM, which can never affect the
 build.
 
@@ -49,8 +49,8 @@ or be allowlisted **with a reason**.
 
 🔴 **The match is by BASENAME, and that is forced.** Sources include each other
 across the directory boundary with relative paths — `include
-"../basic/title-body.inc"` from `sub/title.asm`, `include "equates.inc"` from
-`sub/sub.asm`. **The first cut compared include text against repo-relative paths
+"../basic/title-body.inc"` from `overflow/title.asm`, `include "equates.inc"` from
+`overflow/overflow.asm`. **The first cut compared include text against repo-relative paths
 and reported FIVE dead files, four of them false**: every cross-directory
 include missed. A checker whose failure mode is *"everything looks dead"* would
 have been believed exactly once. `S1` is the control for it, on a file included

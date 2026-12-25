@@ -371,14 +371,14 @@ of the right kind: `file_name` ([basic/filename.asm](../../basic/filename.asm)) 
 `cas_name` ([basic/cload.asm](../../basic/cload.asm)) for `CLOAD` and `CSAVE`. The kind goes along as the header's own byte: `$D3` for
 `CLOAD`, `$D0` for `BLOAD`, `$EA` for a text.
 `cas_open_match` in [basic/casmatch-body.inc](../../basic/casmatch-body.inc),
-run as a sub-ROM tenant, reads each header, applies the three rules above
+run as an overflow ROM tenant, reads each header, applies the three rules above
 and prints the rows; `cas_skip_data` steps over a file's data according to
-its type. `do_tape_prog` in [sub/tapeprog.asm](../../sub/tapeprog.asm) then
+its type. `do_tape_prog` in [overflow/tapeprog.asm](../../overflow/tapeprog.asm) then
 loads a tokenised program, relinking its lines because the saved links are
 the saving machine's addresses. A text is opened as file 0, and the prompt
 takes its lines from there as if they were typed. A failed search goes to `dpl_dio`,
 which stops the motor and raises 19. Writes go through
-[basic/save.asm](../../basic/save.asm) and the sub-ROM save tenant; ASCII
+[basic/save.asm](../../basic/save.asm) and the overflow ROM save tenant; ASCII
 output is collected into 256-byte blocks and each block is sent in one go
 (`cas_wbyte`), because the tape cannot wait between bytes
 ([spec-cas-ascii-saveload.md](../../basic/docs/spec-cas-ascii-saveload.md)).

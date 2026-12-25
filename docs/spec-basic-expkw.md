@@ -30,7 +30,7 @@ came from five rows — `1E`, `1E+`, `1D`, `1E#`, `12345EX` — **none of which 
 reserved word behind the marker.** The rollback it removed was doing real work.
 
 ⚠️ D-DEFSTR's A/B falsification could not have found this: it stashed **`basic/`**
-and rebuilt, but `tkf_try_exponent` lives in **`sub/tkfloat.asm`**. The A/B
+and rebuilt, but `tkf_try_exponent` lives in **`overflow/tkfloat.asm`**. The A/B
 answered "not mine" correctly and the conclusion drawn from it — "standing state,
 pin it" — did not follow.
 
@@ -56,7 +56,7 @@ although all are keywords. A `match_kw` implementation would diverge on `EQ`/`EL
 
 ## 3. The change
 
-One site, `sub/tkfloat.asm`, in the `E` arm of the marker fetch — **sub-ROM page
+One site, `overflow/tkfloat.asm`, in the `E` arm of the marker fetch — **sub-ROM page
 0**, which has ~4008 B free. ⚠️ **No `basic/` byte is touched**, so the low
 region (9 B) and main page 1 (5 B) are not disturbed and `input.asm` promotion
 stays exactly as blocked as it was.
@@ -111,7 +111,7 @@ each one can move its own subject):
 `make logicops-acceptance` must go **49 FAIL → 0**, and `float-acceptance`'s
 `reg.C.if_skip_over_float` must pass, *without* either suite being edited. Both
 were red before the change and neither knows this slice exists. Reverting the
-`sub/tkfloat.asm` hunk must take them back to exactly 49 and 1.
+`overflow/tkfloat.asm` hunk must take them back to exactly 49 and 1.
 
 **Full corpus** after the change, per `TODO.md`: `unit-test` 55/55 · dead-code
 gate 0/0 both builds · `lnblank-acceptance` **251+76 = 327/327** at `--repeat 2`

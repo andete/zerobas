@@ -31,7 +31,7 @@
       point into text the edit MOVED -- `GOTO 50` to a NEXT resumed INSIDE the inserted line 25
       ([`sessions_s2c.out`](../../evidence/sessions_s2c.out)). dl_store (basic/program.asm) now
       calls ctl_reset after store_line (in main: the store runs in the lineedit tenant and
-      ctl_reset crosses to the sub ROM). And a bare number naming NO line is ERR 8 there
+      ctl_reset crosses to the overflow ROM). And a bare number naming NO line is ERR 8 there
       (trapped by a still-armed ON ERROR) and touches nothing; zerobas relinked, cleared the
       variables and said nothing ([`editclear_a.out`](../../evidence/editclear_a.out)): prog_find_del
       returns CF = deleted, le_delete reports LE_STATUS 8, store_line raises it. After:
@@ -284,9 +284,9 @@
             🎚️ TIER 3 — on both references `SCREEN ,,,2` copies CS240 (5 B) into the active
             LOW / HIGH / HEADER slots ($F406) and ,,,1 copies CS120 ([`cstables.out`](../../evidence/cstables.out)); on zerobas
             SCREEN's fourth argument leaves the slots untouched, so a program that SCREEN ,,,2s
-            and CSAVEs writes 1200 baud. CSAVE ,n sets the LOW word only (sub/loadsave.asm
-            ls_csav_speed; HIGH / HEADER stay). The sub ROM has ~2 B free.
-            ✅ **D-CASBAUD (2026-11-14):** cas_sel (sub/loadsave.asm) copies the selected 5-byte set
+            and CSAVEs writes 1200 baud. CSAVE ,n sets the LOW word only (overflow/loadsave.asm
+            ls_csav_speed; HIGH / HEADER stay). The overflow ROM has ~2 B free.
+            ✅ **D-CASBAUD (2026-11-14):** cas_sel (overflow/loadsave.asm) copies the selected 5-byte set
             (CS120 / CS240, seeded at boot since D-CASSEED) into $F406; SCREEN's slot 3 (sub/
             scrstmt.asm) and CSAVE ,n call it. Room: `ld ix,p0_skipsp_test / call p1cb` stood six
             times in loadsave.asm -> ls_skipsp (a `jp p1cb` tail returns to the caller's site, as
@@ -299,7 +299,7 @@
             "[D]"` prints [C] and [D] on the VG-8020, only [D] here (found 2026-11-14 writing
             casbaud-acceptance; present on HEAD before D-CASBAUD). 🤖 AUTONOMOUS.
             ✅ **FIXED 2026-11-14:** BSAVE "CAS:" had it too, SAVE "CAS:" did not -- it ENDS the run
-            on both machines ([`CR_run1.out`](../../evidence/CR_run1.out)). ls_sv_tenant (sub/loadsave.asm, CSAVE's and BSAVE
+            on both machines ([`CR_run1.out`](../../evidence/CR_run1.out)). ls_sv_tenant (overflow/loadsave.asm, CSAVE's and BSAVE
             "CAS:"'s only exit) continued with ls_ret, a handler `ret` that ends the LINE; it
             keeps the cursor across the save engine now and continues at exec_stmt (+3 B; sub
             page 1 6 B free, 2026-11-14). casbaud-acceptance gained the three mid-line rows: 7 / 7

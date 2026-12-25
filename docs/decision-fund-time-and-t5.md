@@ -134,7 +134,7 @@ DIRECT main-page-1 deps to dissolve: 4
 
 | dep | dissolution | precedent |
 |---|---|---|
-| `fat_io_create` / `fat_io_putbyte` / `fat_io_close` | sub-local **copies**. They call `fat_mount`/`fat_find`/`fat_open`/`fat_dir_create`/`fat_flush_data_sector`/`fat_dir_update`, **all already fatprim-tenant selectors** (`DISKOP_SEL_*` 2,3,5,11,12,13) — so in the tenant they are ordinary in-page calls, not `subrom_call` round trips | `sub/bload.asm` did this for the **read** cursor |
+| `fat_io_create` / `fat_io_putbyte` / `fat_io_close` | sub-local **copies**. They call `fat_mount`/`fat_find`/`fat_open`/`fat_dir_create`/`fat_flush_data_sector`/`fat_dir_update`, **all already fatprim-tenant selectors** (`DISKOP_SEL_*` 2,3,5,11,12,13) — so in the tenant they are ordinary in-page calls, not `ovf_call` round trips | `overflow/bload.asm` did this for the **read** cursor |
 | `load_error` (62 external callers) | leaf returns an error **code**; the resident stub raises the disposition | the playbook's leaf-returns-a-code shape, used by BLOAD |
 
 `basic/fat.asm` was independently frontier-scanned: **0 main-page-1 escapes**,
@@ -145,14 +145,14 @@ by taste.
 
 * **Cold by construction.** `SAVE` / `BSAVE` / `CSAVE` are user- or
   program-initiated, once per invocation. One CALSLT per *file written*.
-* **The tape path is already DI.** `subrom_call` enters DI; the cassette writer
+* **The tape path is already DI.** `ovf_call` enters DI; the cassette writer
   wants that anyway. Where BLOAD's tape *read* had to re-enable interrupts and
   rely on `htimi_guard`, the write path has the same escape hatch already
-  documented in `sub/bload.asm`'s header.
+  documented in `overflow/bload.asm`'s header.
 * **No `jp (hl)` hazard.** BLOAD had to keep `load_handoff` resident because
   `,R` jumps into the loaded program and never returns. The save family has no
   such tail — every path returns.
-* **Room exists.** `build/sub.rom` page 1 has **4097 B** of trailing `$FF`.
+* **Room exists.** `build/overflow.rom` page 1 has **4097 B** of trailing `$FF`.
 
 ### 3.4 What stays resident (the residue, and why it is honest to name it)
 

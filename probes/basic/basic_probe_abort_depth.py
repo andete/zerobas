@@ -85,8 +85,8 @@ CASES = [
     ("peek_ovf",     ['CLS', 'PRINT "[";PEEK(99999);"]"']),
     ("inp_ovf",      ['CLS', 'PRINT "[";INP(99999);"]"']),
     ("vpoke_ill",    ['CLS', 'VPOKE 16384,0']),
-    # --- S-AD-3: raised from inside a PAGE-0 SUB-ROM TENANT ------------------
-    # The string engine (sub/strheap.asm) refuses when the string space is full;
+    # --- S-AD-3: raised from inside a PAGE-0 overflow ROM TENANT ------------------
+    # The string engine (overflow/strheap.asm) refuses when the string space is full;
     # `tenant_str` pins the message and `tenant_after` that the machine is still
     # usable. The array rows raise from main, two levels inside an expression.
     ("tenant_str",   ['CLS', 'CLEAR 10:PRINT "[";STRING$(50,"A");"]"']),

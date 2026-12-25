@@ -9,7 +9,7 @@ mathematical truth (Python `Decimal` series). Cross-checked in METHOD against
 the published Cody & Waite / Hart approximation structure (admissible sources);
 NEVER derived from the MSX ROM (which is a binary-format black box anyway).
 The fit spec (function, domain, degree, target)
-below IS the provenance trail; the emitted sub/math-coeffs.inc is a generated
+below IS the provenance trail; the emitted overflow/math-coeffs.inc is a generated
 artifact, regenerated deterministically by this tool.
 
 Method: Chebyshev-node interpolation on the reduced domain (near-minimax for an
@@ -413,7 +413,7 @@ HEADER = ("; Copyright (c) 2026 Joost Yervante Damad\n"
 
 def emit_coef_table(out, name, deg, coeffs, comment):
     """Count-prefixed Horner table, HIGH-to-LOW (c[deg]..c[0]) -- the
-    fp_poly_horner input format (sub/fp_atan.asm)."""
+    fp_poly_horner input format (overflow/fp_atan.asm)."""
     out.append(f"{name}_DEG{' ' * max(1, 12 - len(name))}equ {deg}\n")
     out.append(f"{name}:{' ' * (15 - len(name))}db {deg+1}                ; term count (c[{deg}]..c[0]){comment}\n")
     for i in range(deg, -1, -1):
@@ -524,12 +524,12 @@ if __name__ == "__main__":
         out.append(rec)
 
     text = "".join(out)
-    path = "sub/math-coeffs.inc"
+    path = "overflow/math-coeffs.inc"
     if "--emit" in sys.argv:
         with open(path, "w") as f:
             f.write(text)
         print(f"\nwrote {path} ({deg+1} ATAN + {deg_e+1} EXP + {deg_l+1} LOG "
               f"coeffs + constants/tables), all round-trips < 1e-13")
     else:
-        print("\n(dry run; pass --emit to write sub/math-coeffs.inc)\n")
+        print("\n(dry run; pass --emit to write overflow/math-coeffs.inc)\n")
         print(text)

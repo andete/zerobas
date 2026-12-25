@@ -103,7 +103,7 @@ def terminates(lines, depth=0):
 
 changed = same = undecided = 0
 rows = []
-for top, build in (("basic/main.asm", "main"), ("sub/sub.asm", "sub")):
+for top, build in (("basic/main.asm", "main"), ("overflow/overflow.asm", "sub")):
     sp = cdc.Spans(top, build)
     for order in sp.seq.values():
         for a, b in zip(order, order[1:]):

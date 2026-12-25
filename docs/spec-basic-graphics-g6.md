@@ -3,7 +3,7 @@
 Slice G6 of the graphics arc ([spec-basic-graphics.md](spec-basic-graphics.md)),
 the last drawing statement before sprites (G7). `DRAW` interprets a *string* of
 one-letter movement/state commands — structurally the twin of the `PLAY` MML
-parser (since 2026-12-25 both in [sub/mcl.asm](../sub/mcl.asm), with one reader) — and renders each movement
+parser (since 2026-12-25 both in [overflow/mcl.asm](../overflow/mcl.asm), with one reader) — and renders each movement
 through the **already-landed G3 line rasteriser**.
 
 Everything in §3–§6 is **measured** on the reference machine profile; the raw
@@ -26,7 +26,7 @@ SCREEN 2 here — stay out of charter with the rest of the MSX2 surface.)
 ## 2. Placement + interrupt discipline (inherited)
 
 Unchanged from G3–G5: the interpreter is a **page-0 sub-ROM tenant** under the
-EI-trampoline (`SUBROM_IDX_GRAPHICS`, selector `GFX_OP = 6`), drawing through the
+EI-trampoline (`OVF_IDX_GRAPHICS`, selector `GFX_OP = 6`), drawing through the
 existing `GFX_OP = 3` segment primitive — **EI between pixels, DI per-pixel RMW**,
 reads through `gfx_rd_raw` with its load-bearing fetch-window settle. Music keeps
 playing through a long `DRAW`, as it does through `LINE`/`CIRCLE`/`PAINT`.
@@ -214,7 +214,7 @@ sub-ROM. Page 1 stays mapped (CALSLT switches only page 0), so a direct call is
 the float pack, which lives in the page-0 low region and is **not** reachable from
 a page-0 tenant. So a direct callback is a hazard, not a shortcut.
 
-**Recommended (D-G6-1a): a resident pre-pass.** Before the `subrom_call`, the
+**Recommended (D-G6-1a): a resident pre-pass.** Before the `ovf_call`, the
 resident walks the evaluated string into a scratch buffer, copying bytes verbatim
 except:
 

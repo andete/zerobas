@@ -8,7 +8,7 @@ make rebuild nothing and the next gate reads the knifed ROM), and it asserts
 WHICH image moved.
 
 ⚠️ THE SIGNATURE HERE IS THE OPPOSITE OF D-MISSOPFIX'S. This is a `sub/*.asm`
-edit, so `sub.rom` must MOVE and `basic-reloc.rom` + the merged image must NOT.
+edit, so `overflow.rom` must MOVE and `basic-reloc.rom` + the merged image must NOT.
 D-FNEXPR2's K-F2-4 halted with the right verdict and the wrong reason for
 exactly this confusion, so the assertion names the expectation per knife.
 
@@ -75,7 +75,7 @@ KNIVES = [
          moves={'o.none': '24 4'}),
 ]
 
-IMAGES = ["build/basic-reloc.rom", "build/sub.rom", "build/zerobas-main-eu.rom"]
+IMAGES = ["build/basic-reloc.rom", "build/overflow.rom", "build/zerobas-main-eu.rom"]
 
 
 def sh(cmd, log):
@@ -113,7 +113,7 @@ def main():
     # 🔴 RESTORE ON EVERY EXIT PATH, NOT JUST THE HAPPY ONE (D-MIDOP §5.2,
     # 2026-08-26). The restore below sits at the END of the loop body, AFTER the
     # asserts -- so an assertion that fires mid-run leaves the SOURCE CUT. That
-    # happened: midop_knives.py exited on a sub.rom assertion and the next
+    # happened: midop_knives.py exited on a overflow.rom assertion and the next
     # invocation reported "anchor appears 0 times", which reads as a bad anchor
     # and is really a dirty tree. A knife runner that can exit between the write
     # and the restore can silently corrupt whatever is measured next, and the
@@ -139,8 +139,8 @@ def main():
         open(SRC, "w").write(original.replace(k["old"], k["new"]))
         assert build(name) == 0, f"{name}: build failed -- see the log"
         h = hashes()
-        # a sub/*.asm cut moves sub.rom ONLY.
-        assert h[1] != base_h[1], f"{name}: sub.rom did NOT move -- the cut did not land"
+        # a sub/*.asm cut moves overflow.rom ONLY.
+        assert h[1] != base_h[1], f"{name}: overflow.rom did NOT move -- the cut did not land"
         assert h[0] == base_h[0], f"{name}: basic-reloc.rom moved -- wrong image"
         assert h[2] == base_h[2], f"{name}: merged image moved -- wrong image"
         print(f"\n{name}  roms={' / '.join(h)}", flush=True)

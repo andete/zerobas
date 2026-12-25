@@ -74,7 +74,7 @@ but SCREEN 2 carries ~all real programs and de-risks the engine first.
 | **G3** | `LINE` (+ `,B` / `,BF`) — Bresenham over the G2 primitive; first genuinely long op → first EI exercise | same tenant | high — validates §2 under load |
 | **G4** | `CIRCLE` (+ aspect ratio) | same tenant | med |
 | **G5** | `PAINT` — scanline flood fill (RAM stack/queue), boundary-color logic | same tenant | high — unbounded runtime; EI + Ctrl-STOP |
-| **G6** | `DRAW` — MML-style macro interpreter; structurally the twin of `IDX_PLAY_PARSE` (since 2026-12-25 one reader, [sub/mcl.asm](../sub/mcl.asm)) — reuse that parser shape | same tenant | med |
+| **G6** | `DRAW` — MML-style macro interpreter; structurally the twin of `IDX_PLAY_PARSE` (since 2026-12-25 one reader, [overflow/mcl.asm](../overflow/mcl.asm)) — reuse that parser shape | same tenant | med |
 | **G7** | Sprites — `SPRITE$` / `PUT SPRITE` / attribute+pattern tables (NO graphics `GET`/`PUT` — §1) | **sub-decision** (§10 D6) — short writes, orthogonal to the pixel primitive | med |
 
 ---
@@ -85,21 +85,21 @@ Two hard constraints collide:
 
 1. **New code must live in the sub-ROM.** Resident page 1 has 0–3 B free; the
    geometry engine (est. 1.5–3 KB) has nowhere else to go. Sub-ROM has the room.
-2. **A long op must NOT hold DI.** `subrom_call` wraps the whole tenant in
-   `di … call CALSLT … ei` ([basic/subromcall.asm `subrom_call`](../basic/subromcall.asm)). A
+2. **A long op must NOT hold DI.** `ovf_call` wraps the whole tenant in
+   `di … call CALSLT … ei` ([basic/ovfcall.asm `ovf_call`](../basic/ovfcall.asm)). A
    full-screen `PAINT` run that way starves H.TIMI (the `PLAY` servicer) and JIFFY
    for its entire duration. And faithfulness demands it: **on a real MSX, music
    keeps playing while graphics draw**, precisely because graphics run interrupts-on.
 
 The only mechanism that lets a tenant run `EI` is the **page-0 interrupt
-trampoline** ([basic/subromcall.asm `subrom_absent_error`](../basic/subromcall.asm)) — already built and
-proven (the interrupt self-test tenant `SUBROM_IDX_INTTEST`, and the math pack's
+trampoline** ([basic/ovfcall.asm `ovf_absent_error`](../basic/ovfcall.asm)) — already built and
+proven (the interrupt self-test tenant `OVF_IDX_INTTEST`, and the math pack's
 `RND_SEED` even lives in its RAM reservation tail). A page-0 tenant carries its own
 `$0038` that maps the BIOS back for the real ISR, so it may `EI` after entry / `DI`
 before `ret`.
 
 But page-0 residence has a consequence the recon surfaced
-([sub/equates.inc@4c2831f:17](../sub/equates.inc)): **a page-0 tenant has the BIOS switched
+([sub/equates.inc@4c2831f:17](../overflow/equates.inc)): **a page-0 tenant has the BIOS switched
 out** — it *cannot* `CALSLT WRTVRM`. That is not a problem; it is the forcing
 function toward the correct design (§3): a pixel engine must not pay CALSLT-per-byte
 anyway.
@@ -117,7 +117,7 @@ for G3–G6 because it holds DI for the whole op. Viable *only* if every op is p
 short, which `PAINT`/big `CIRCLE` are not. Keeping a split (short verbs page-1/BIOS,
 long verbs page-0/ports) was rejected as two VRAM-access methods in one arc.
 
-**[PIN] D1 empirical floor (G1 gate):** extend the `subrom-inttest` pattern — a
+**[PIN] D1 empirical floor (G1 gate):** extend the `ovf-inttest` pattern — a
 graphics-shaped tenant that EI-spins ~N frames while direct-writing VRAM, asserting
 JIFFY advanced (interrupts serviced) AND the VRAM writes are intact (no latch
 corruption). This proves §2+§3 before any real geometry rides on it.
@@ -197,13 +197,13 @@ always mapped from both the tenant and main BASIC — the same visibility the
 
 ## 6. Tenant / marshalling ABI
 
-New page-0 index appended (never renumber): `SUBROM_IDX_GRAPHICS` (next free after
+New page-0 index appended (never renumber): `OVF_IDX_GRAPHICS` (next free after
 7; page-0 indices currently top out at PU_TAIL=7). A **selector-dispatched** single
-entry (the `fatprim`/`dirverb` pattern — [basic/sysvars.inc `SUBROM_IDX_SCANSTMT`](../basic/sysvars.inc)):
+entry (the `fatprim`/`dirverb` pattern — [basic/sysvars.inc `OVF_IDX_SCANSTMT`](../basic/sysvars.inc)):
 resident stubs set a `GFX_OP` selector + args in a RAM param block, then
-`subrom_call IX = SUBROM_ENTRY_BASE_P0 + 3*SUBROM_IDX_GRAPHICS`. Args/results
+`ovf_call IX = OVF_ENTRY_BASE_P0 + 3*OVF_IDX_GRAPHICS`. Args/results
 marshalled in RAM (coords are >8-bit; CALSLT clobbers all registers and CF cannot
-ride back — [basic/subromcall.asm `subrom_call`](../basic/subromcall.asm)). Resident stubs
+ride back — [basic/ovfcall.asm `ovf_call`](../basic/ovfcall.asm)). Resident stubs
 (repack-only, one per verb in a new `basic/graphics.asm`) do the eval of the
 coordinate/color expressions (eval stays resident) and the token-cursor guard
 (`push`/`pop hl` around the CALSLT — the exact bug that bit `ex_play`).
@@ -244,8 +244,8 @@ None collide with existing statement tokens ([basic/sysvars.inc](../basic/sysvar
 - Host unit tests (`make unit-test`) for the pure
   math: pixel-address+mask, Bresenham point sets, circle octant points, fill spans —
   locks the logic the probe proves.
-- G1's `subrom-inttest`-style interrupt-under-draw gate (§2 [PIN]).
-- Build wiring: add the new `sub/graphics.asm` to Makefile `SUB_PARTS` and
+- G1's `ovf-inttest`-style interrupt-under-draw gate (§2 [PIN]).
+- Build wiring: add the new `sub/graphics.asm` to Makefile `OVF_PARTS` and
   force-rebuild — the stale-tenant trap.
   Rebuild+reinstall the IPS for machine probes.
 
@@ -253,7 +253,7 @@ None collide with existing statement tokens ([basic/sysvars.inc](../basic/sysvar
 
 Own code throughout; VDP/port/work-area/token contracts are called or captured,
 never disassembled. Log the direct-port-I/O and
-own-design-rasteriser decisions in `sub/PROVENANCE.md`, mirroring the audio arc's
+own-design-rasteriser decisions in `overflow/PROVENANCE.md`, mirroring the audio arc's
 own-design-packet note.
 
 ## 10. Open decisions — SIGN-OFF NEEDED

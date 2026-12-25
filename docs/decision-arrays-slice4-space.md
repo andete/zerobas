@@ -21,9 +21,9 @@ until signed off.
 
 Builds on [`decision-phase3-space-strategy.md`](archive/decision-phase3-space-strategy.md)
 (the ext-/sub-ROM strategy of record) and
-[`subrom-tenant-playbook.md`](subrom-tenant-playbook.md) (the tenant recipe).
+[`overflow-tenant-playbook.md`](overflow-tenant-playbook.md) (the tenant recipe).
 Every number is **measured** on the current tree (commit `8b4f2ee`,
-`build/basic-reloc.sym` + `build/sub.rom`, 2026-07-16).
+`build/basic-reloc.sym` + `build/overflow.rom`, 2026-07-16).
 
 ## 1. The question
 
@@ -45,8 +45,8 @@ that in-window tag** — see §3.
 |---|---|---|
 | Main **low** (slot-0 pg0, `$2812–$3FFF`) | **0 B** (`__MEAS_LOW_END = $4000`) | `basic-reloc.sym` |
 | Main **page-1** (slot-0 pg1, `$4000–$7FFF`) | **8 B** (`__MEAS_PAGE1_END = $7FF8`) | `basic-reloc.sym` |
-| Sub-ROM **page-0** (slot 3-2, `$0000–$3FFF`) | **~12.1 KB** (12 407 B tail) | `sub.rom` zero-run |
-| Sub-ROM **page-1** (slot 3-2, `$4000–$7FFF`) | **~10.4 KB** (10 676 B tail) | `sub.rom` zero-run |
+| Sub-ROM **page-0** (slot 3-2, `$0000–$3FFF`) | **~12.1 KB** (12 407 B tail) | `overflow.rom` zero-run |
+| Sub-ROM **page-1** (slot 3-2, `$4000–$7FFF`) | **~10.4 KB** (10 676 B tail) | `overflow.rom` zero-run |
 
 The landing zone is wide open; the main ROM is the entire constraint. This is the
 exact situation the tenant playbook exists for.
@@ -71,13 +71,13 @@ exact situation the tenant playbook exists for.
 The old doc's "in-window" tag assumed the heap/relocation logic is interpreter-woven
 and must sit in the contiguous main image. **Slices 1–3 falsified that for the
 sibling feature.** Arrays is every bit as "woven" (the var store, called from
-eval/LET), yet it shipped as playbook **shape C** ([`subrom-tenant-playbook.md`](subrom-tenant-playbook.md) §3C):
+eval/LET), yet it shipped as playbook **shape C** ([`overflow-tenant-playbook.md`](overflow-tenant-playbook.md) §3C):
 
 - **Main glue (page-1, small):** parse, `eval` subscripts, coerce `FAC`↔element.
 - **Pure-RAM leaf resolver (the bulk, sub-ROM pg0 tenant):** descriptor walk,
   column-major offset, auto-dim alloc, bound/neg/ndim checks — **pointer/memory work
-  over RAM only, calls neither main page** → drops straight onto the `subrom_call`
-  ABI (`ary_engine_call $3E17`, `SUBROM_IDX_ARY`, `ARY_*` param block `$E028`).
+  over RAM only, calls neither main page** → drops straight onto the `ovf_call`
+  ABI (`ary_engine_call $3E17`, `OVF_IDX_ARY`, `ARY_*` param block `$E028`).
 
 **Slice 4 is the same shape, more so.** Its new work — heap alloc, GC compaction
 (walk descriptors, mark live, compact, fix back-pointers), var-table growth/shift,
@@ -94,7 +94,7 @@ net main-ROM delta."
 
 | Piece | Home | Notes |
 |---|---|---|
-| String heap allocator + GC/compaction | **sub-ROM pg0 tenant** (new leaf; new `SUBROM_IDX_*`) | pure-RAM; the bulk of slice 4 |
+| String heap allocator + GC/compaction | **sub-ROM pg0 tenant** (new leaf; new `OVF_IDX_*`) | pure-RAM; the bulk of slice 4 |
 | Scalar/string table relocation + growth/shift | **sub-ROM pg0 tenant** (same or sibling leaf) | pure-RAM pointer walk |
 | Offset/keyed-slot math for the contiguous model | **sub-ROM pg0 tenant** | pure-RAM |
 | Alloc-request glue, `FAC`↔descriptor coerce | **main, page-1** | thin; eval-adjacent |
@@ -102,7 +102,7 @@ net main-ROM delta."
 | STRMAX→255 constant + clamp widening | **main** (constant) + RAM | ROM cost ≈ nil; see §6 Q-c |
 
 Every sub-ROM piece is a §3C pure-RAM leaf → reuses the arrays ABI wholesale (append
-an entry, marshal a `SUB_*` param block, `subrom_call`, read result from RAM), and
+an entry, marshal a `SUB_*` param block, `ovf_call`, read result from RAM), and
 passes `check_tenant_closure.py` by construction (touches no main page).
 
 ## 5. Reclamation — the direct answer to "what gets offloaded"
@@ -166,7 +166,7 @@ after this sign-off writes the **slice-4 implementation contract**, which:
 1. classifies each new routine's region + callers per phase-3 §8d placement
    discipline (part of the design, not an assembler accident);
 2. defines the sub-ROM heap/relocation tenant(s), their `SUB_*` param block, and
-   `SUBROM_IDX_*` entries (arrays ABI as the template);
+   `OVF_IDX_*` entries (arrays ABI as the template);
 3. specifies the STRMAX→255 clamp/scratch changes and the heap policy chosen in Q-b;
 4. folds in the STRCAT_R fix as a heap consequence (retiring
    [`spec-basic-string-concat-nesting-fix.md`](spec-basic-string-concat-nesting-fix.md)),

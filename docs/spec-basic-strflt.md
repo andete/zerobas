@@ -58,7 +58,7 @@ buffer looked free and was not (`TOKBUF`, `DETOKBUF`, and `FOUTBUF` itself in
 D-VALFLT). Its only writers are `basic/float.asm` and the math pack via the
 `SQRT_R` / `MATH_R` aliases, and neither is on `str_temp_alloc`'s path.
 
-🔴 **The grep that found the writers listed `sub/strheap.asm` — because of a
+🔴 **The grep that found the writers listed `overflow/strheap.asm` — because of a
 comment I had written there an hour earlier.** An instrument that reports a file
 for its prose is the same class as one that reports a table from an input it
 misread. The hit was read, not counted.

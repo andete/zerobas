@@ -21,7 +21,7 @@
       `hk_kill`, `hk_files` (`FILES`+`LFILES`), `hk_copy`, `hk_errp` — and ten
       cells are gate-only with the body main-side (`disk/kernel-date.asm hkm_end`).
       The cluster to move: **`MKI$` `DSKF` `CVI` `CVS` `CVD` `LSET` `RSET`
-      `FIELD`** (`DSKI$`/`DSKO$` bodies are already a sub-ROM tenant).
+      `FIELD`** (`DSKI$`/`DSKO$` bodies are already an overflow ROM tenant).
       🔴 **CORRECTION 2026-09-17, SAME DAY: "THE PRICE IS NOT ON THE CRITICAL
       PATH" AND "ALL SIX MOVED BODIES DID IT WITH NO DISK→BASIC CALL" ARE BOTH
       FALSE, AND I WROTE THEM HERE.** `calbak` (`disk/kernel-chanout.asm dout_pos`) is
@@ -90,7 +90,7 @@
       argument crosses in RAM because `chan_gate` clobbers `DE`, and the `IY`
       guard moved from the count to the GATE, because the count now runs inside
       the handler. ⚠️ The COUNT is still a call-back: `fat_count_free` is a 13 B
-      stub onto the SUB ROM's `fatprim` tenant, so the walk is in neither ROM
+      stub onto the overflow ROM's `fatprim` tenant, so the walk is in neither ROM
       the call crosses between — that is the eviction spec's step 5, not this
       verb's business.
       📋 **AND THE WHOLE DIRECTION NOW HAS A SPEC, RULED BY JOOST 2026-09-17**
@@ -108,7 +108,7 @@
       🏗️ **RE-FRAMED BY JOOST 2026-09-18 — READ spec §0.0 BEFORE ANY OF THE
       ORDER BELOW.** *"Lets consider main + sub our replacement of reference
       main; the end result should be similar to the reference both for with disk
-      and without disk."* Three consequences: (1) `sub.rom`'s ~4.8 KB of
+      and without disk."* Three consequences: (1) `overflow.rom`'s ~4.8 KB of
       disk-only tenants are IN SCOPE — sub is ours, so disk implementation there
       is as misplaced as in main; (2) **there must be NO diskless build** — the
       reference ships ONE BASIC ROM for both machines, so the same-ROM

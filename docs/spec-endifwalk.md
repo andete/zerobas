@@ -54,11 +54,11 @@ class — the sweep reports 4 spans it previously could not:
 | `skip_to_eol` `basic/interp.asm` | 9 B page 1 | **genuinely dead in main** |
 | `ste_done` `basic/interp.asm` | 2 B page 1 | **genuinely dead in main** |
 | `fat_delete` `basic/fat.asm` | ? | not yet adjudicated |
-| `__MEAS_SUB_P1_END` `sub/sub.asm` | — | a measurement label, reached by construction |
+| `__MEAS_OVF_P1_END` `overflow/overflow.asm` | — | a measurement label, reached by construction |
 
 ### 3.1 `skip_to_eol` / `ste_done` — verified, and deleted
 
-It survived the **G4 line-editor eviction as a second copy**. `sub/lineedit.asm skip_to_eol`
+It survived the **G4 line-editor eviction as a second copy**. `overflow/lineedit.asm skip_to_eol`
 defines its own `skip_to_eol`/`ste_done` and holds **all eight** real callers
 (`le_store ldr_skip delete_at rlb_more skip_to_eol lrn_p3next lrnm_step lrno_next`). Walking `basic/main.asm`'s entire
 50-file closure finds **exactly one** mention of the name:
@@ -69,7 +69,7 @@ basic/interp.asm `tok_skip_to`: jr      skip_to_eol
 
 — which was **inside the routine's own body**. A self-loop is not a caller.
 
-⚠️ **This is NOT the `IF SUB_BUILD` shape** that `check_dead_code`'s header warns
+⚠️ **This is NOT the `IF OVF_BUILD` shape** that `check_dead_code`'s header warns
 about (fix 4, `disk_putword`): that is *one* definition in a shared body `.inc`,
 live in the other build, where "deleting it broke the build". This is *two*
 definitions in two files, and the sub build **does not include `basic/interp.asm`
@@ -95,7 +95,7 @@ closure only. Main's copy is the thirteenth *uniform resident shim*
 The twelve shims above it are called by name from `basic/files.asm`
 (`call fat_io_open`, `call fat_rand_open`, …). This one is not, because **main's
 KILL does not use the primitive layer at all**: `files.asm` goes
-`ld a,DISKOP_SEL_KILL / call subrom_call`, and its own comment says the tenant is
+`ld a,DISKOP_SEL_KILL / call ovf_call`, and its own comment says the tenant is
 *"calling `fat_delete` sub-locally"*. The shim outlived that eviction.
 
 ⚠️ **Checked rather than assumed, because a resident shim is exactly the shape
@@ -105,10 +105,10 @@ mention of the name — the definition itself.
 
 **Main page-1 free 105 B → 110 B.**
 
-### 4.2 `__MEAS_SUB_P1_END` — true and useless
+### 4.2 `__MEAS_OVF_P1_END` — true and useless
 
-`__MEAS_SUB_P1_END:` is followed by `ds $8000 - $, $FF`. It exists to be **read
-from the sym file** by `check_sub_walls.py`; nothing jumps to it, by design. It
+`__MEAS_OVF_P1_END:` is followed by `ds $8000 - $, $FF`. It exists to be **read
+from the sym file** by `check_ovf_walls.py`; nothing jumps to it, by design. It
 was only ever kept out of the dead set by an incoming fallthrough edge, so
 correcting the walk made it reportable — as a finding that is true and useless.
 

@@ -3,7 +3,7 @@
 
 ; bload-body.inc — the BLOAD verb body (dispatch + tape load).
 ; ===========================================================================
-; Home: the sub-ROM page-1 tenant (sub/bload.asm, SUBROM_IDX_BLOAD;
+; Home: the overflow ROM page-1 tenant (overflow/bload.asm, OVF_IDX_BLOAD;
 ; docs/keywords/BLOAD.md "Where it lives"). No other ROM includes this file.
 ;
 ; A disk file's BLOAD is the disk ROM's, which takes it over at H.PARD (main's ms_bload); this body loads

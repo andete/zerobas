@@ -4,7 +4,7 @@
 
 """Promotion scout — which low-region routines may move UP into main page 1.
 
-The mirror image of carve_scout.py. A carve moves page-1 code OUT to the sub-ROM;
+The mirror image of carve_scout.py. A carve moves page-1 code OUT to the overflow ROM;
 a PROMOTION moves main low-region code ($2781-$3FFF) UP into main page 1
 ($4000-$7FFF), inside the same assembly. It is the only way a page-1 carve can
 fund a LOW-REGION need: free page 1 first, then promote low-region content into
@@ -15,16 +15,16 @@ interpreter is 100% label-based -- but it is not
 unconditional. Two callers CANNOT see main page 1, so anything they reach is
 PINNED to the low region:
 
-  * PAGE-1 SUB-ROM TENANTS. A page-1 tenant runs with main page 1 switched OUT,
+  * PAGE-1 overflow ROM TENANTS. A page-1 tenant runs with main page 1 switched OUT,
     so every main routine it calls back into must stay < $4000. Seeds: the
-    resident ABI, sub/basic-resident-abi.inc -- the same seeds
+    resident ABI, overflow/basic-resident-abi.inc -- the same seeds
     check_tenant_closure.py's default mode gates on. Promote one of these and
     that gate fails; this tool is what tells you BEFORE you move it.
 
   * THE $0038 ISR PATH. The interrupt handler can land while a page-1 tenant owns
     page 1, so any main code the ISR reaches must also stay < $4000. The interrupt
     work itself (music, traps, keyboard) is C-BIOS's; BASIC's only code on the path
-    is sub_isr_main (basic/island-0b18.asm), the sub ROM's $0038 forwarding to it, so
+    is ovf_isr_main (basic/island-0b18.asm), the overflow ROM's $0038 forwarding to it, so
     that is the seed and its closure is pinned.
 
 Everything else in the low region is promotable, and promotion is monotonically
@@ -58,8 +58,8 @@ from basic_org import BASIC_ORG  # noqa: E402  (D-CBIOS032: one definition)
 
 PAGE1 = 0x4000
 LOWREGION = BASIC_ORG
-# The ISR-side pin: the sub ROM's $0038 forwarding into the BIOS interrupt, with its closure.
-DEFAULT_ISR_SEEDS = ("sub_isr_main",)
+# The ISR-side pin: the overflow ROM's $0038 forwarding into the BIOS interrupt, with its closure.
+DEFAULT_ISR_SEEDS = ("ovf_isr_main",)
 _LBL = re.compile(r'^([A-Za-z_]\w*):')
 
 
@@ -80,7 +80,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('sym', help='build/basic-reloc.sym')
-    ap.add_argument('--abi', default='sub/basic-resident-abi.inc',
+    ap.add_argument('--abi', default='overflow/basic-resident-abi.inc',
                     help='page-1-tenant resident ABI (the pinning seeds)')
     ap.add_argument('--sources', default='basic/*.asm',
                     help='main call-graph glob')

@@ -4,7 +4,7 @@
 """D-SINDIGITS: which sine kernel stays within the reference's error bound (docs/keywords/SIN.md, R-SIN-NEAR; the
 VG-8020's measured worst is 1.86 units of the 14th digit of sin(2 pi f), f the 14-digit fraction of the turns).
 
-A host model of sub/fp_sin.asm's kernel in zerobas's own arithmetic (basic/float-arith.asm): a multiply rounds half
+A host model of overflow/fp_sin.asm's kernel in zerobas's own arithmetic (basic/float-arith.asm): a multiply rounds half
 up on the 15th digit; an add aligns into a 15-digit window, truncating what falls off, then rounds half up -- an
 effective subtraction's exact tie toward zero; the Horner loop as fp_poly_horner. Before the change the model
 reproduced zerobas's printed SIN on every measured KTR_run1 case below 0.7 except the 1E-64 underflows.
@@ -14,7 +14,7 @@ reproduced zerobas's printed SIN on every measured KTR_run1 case below 0.7 excep
   E  sine in turns, d*S'(d^2); cosine as A          <- built
 
 Samples: the measured special values, 300 per decade 1E-8..1E-1 just past the decade (where r and sin(r) part), and
-6000 uniform / log-uniform angles. Coefficients: today's sub/math-coeffs.inc (S' = SIN_COEF after the change) and,
+6000 uniform / log-uniform angles. Coefficients: today's overflow/math-coeffs.inc (S' = SIN_COEF after the change) and,
 for D's cosine, a fit of cos(2 pi sqrt w) from tools/gen_math_coeffs.py's fitter."""
 import io
 import contextlib
@@ -64,9 +64,9 @@ def horner(u, cs):                       # cs high to low
 
 
 def table(name):
-    """a 7-term table from sub/math-coeffs.inc, high to low"""
+    """a 7-term table from overflow/math-coeffs.inc, high to low"""
     import re
-    s = open(os.path.join(ROOT, "sub", "math-coeffs.inc")).read()
+    s = open(os.path.join(ROOT, "overflow", "math-coeffs.inc")).read()
     blk = s[s.index(name + ":"):]
     out = []
     for sg, dx, dg in re.findall(r"db (0[08]0h).*?\n\s*dw (\d+).*?\n\s*db ([\d, ]+?)\s*;", blk, re.S)[:7]:

@@ -33,7 +33,7 @@ edits at call sites are `jr` → `jp` widenings forced by distance.
 | sub page 0 | 3075 B | 3075 B | 0 |
 | sub page 1 | 1624 B | 1624 B | 0 |
 
-`build/sub.rom` is **byte-identical** across the whole slice (`b91622a9`), which
+`build/overflow.rom` is **byte-identical** across the whole slice (`b91622a9`), which
 is the right answer: every edit is main-only and none of these files is shared
 into a tenant.
 
@@ -170,7 +170,7 @@ site (18 rows, 13 named sites), read through `ON ERROR GOTO 900` +
 abort the RUN and read `<NO OUTPUT>` rather than agreeing.
 
 ⚠️ **`pl_absent` has no row and cannot have one.** It is the defensive
-"`subrom_call` reported the tenant missing" tail, unreachable on the merged
+"`ovf_call` reported the tenant missing" tail, unreachable on the merged
 build — the same class as `gfx_absent`, D-PAINTBORD's own subject. Its collapse
 is claimed on the assembler alone. **8 ERR-5 sites, 7 of them reachable.**
 
@@ -206,7 +206,7 @@ checked non-empty.
 ## 5. The knives — 5/5 EXACT
 
 Baseline `('834c45b5','b91622a9')`. Every knife moved `basic-reloc.rom` and left
-`sub.rom` at `b91622a9`, which is the right answer for a main-only edit; the
+`overflow.rom` at `b91622a9`, which is the right answer for a main-only edit; the
 runner prints WHICH image moved, because a guard watching the wrong one halts
 with the right verdict and the wrong reason. Restored to `834c45b5` with all
 five sources byte-identical.
@@ -264,8 +264,8 @@ byte-identical:
 | `paints2seed_knives.py` | `sub/graphics.asm` | **2/2 EXACT** |
 
 ⚠️ **And the two-image guard earned its keep in both directions.** `paintbord`'s
-knives move `basic-reloc.rom` and leave `sub.rom` at `b91622a9`; `paintmc`'s and
-`paints2seed`'s move `sub.rom` and leave `basic-reloc.rom` at `834c45b5`. A
+knives move `basic-reloc.rom` and leave `overflow.rom` at `b91622a9`; `paintmc`'s and
+`paints2seed`'s move `overflow.rom` and leave `basic-reloc.rom` at `834c45b5`. A
 runner watching only one image would halt on half of these with the right
 verdict and the wrong reason.
 

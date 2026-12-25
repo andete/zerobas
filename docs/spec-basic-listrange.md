@@ -145,11 +145,11 @@ Counted by hand from the actual opcodes each design would emit.
 
 **Measured, not estimated (knife K7).** (b) is the shipped build: page 1 went
 82 B → **14 B** free, so the slice cost **68 B** against a hand-counted 65 B —
-the estimate was honest to within 3 B. (c) is computed from `build/sub.sym` the
+the estimate was honest to within 3 B. (c) is computed from `build/overflow.sym` the
 way D-DELETE's K6 computed its three: `le_lstrange` **70 B** + `ldr_num` **19 B**,
 less the ~4 B of `LE_STATUS` plumbing a resident version would not need, plus
 the 68 B already spent, less the **25 B** marshalling head (`ld (LST_PTR),hl` /
-`ld a,LE_OP` / `ld ix` / `call subrom_call` / `jp c` / `ld a,(LE_STATUS)` /
+`ld a,LE_OP` / `ld ix` / `call ovf_call` / `jp c` / `ld a,(LE_STATUS)` /
 `or a` / `jp nz,raise_error`) it would delete → **~128 B**.
 
 ⚠️ **THE (c) ESTIMATE IN THE SIGNED-OFF DRAFT WAS 21 B OPTIMISTIC** (107 vs 128).
@@ -159,7 +159,7 @@ corrected here rather than quietly left standing.
 
 🔴 **(a) IS NOT MERELY EXPENSIVE, IT CANNOT BE BUILT.** `list_walk` prints
 through `pchar` (main page 1) and reaches the detokeniser by CALSLT to a sub-ROM
-**page-0** tenant (`SUBROM_IDX_DETOK`). A sub page-1 tenant has main page 1
+**page-0** tenant (`OVF_IDX_DETOK`). A sub page-1 tenant has main page 1
 switched out and cannot call either. The trick that made `DELETE` cost only 37 B
 of page 1 is unavailable to `LIST`, and the reason is structural, not budgetary.
 
@@ -172,7 +172,7 @@ The "simple, obvious" design is off the table for the second slice running.
 
 | where | what | cost |
 |---|---|---|
-| `basic/list.asm` | `ex_list`: marshal the cursor, `subrom_call`, raise / walk / stop | 35 B − 11 B existing = **+24 B** |
+| `basic/list.asm` | `ex_list`: marshal the cursor, `ovf_call`, raise / walk / stop | 35 B − 11 B existing = **+24 B** |
 | `basic/list.asm` | the `lst_lp` range filter (two 16-bit compares + two exits) | **+25 B** |
 | `basic/list.asm` | `lst_setall` + the `list_all` entry (§3.3) | **+16 B** |
 | | **total main page 1** | **~65 B of 82** |
@@ -221,9 +221,9 @@ writer or the cassette block writer. So the question is not just "is a store in
 flight" but "does anything on any of those three paths touch these cells".
 `grep -rn 'SL_NUM\|SL_SIZE\|SL_TOK\|SL_SLOT\|SL_DEL' basic/*.asm sub/*.asm`
 returns readers in exactly two places: `basic/program.asm`
-(`store_line`, `ex_delete`) and `sub/lineedit.asm` (`le_store`, `le_delrange`,
+(`store_line`, `ex_delete`) and `overflow/lineedit.asm` (`le_store`, `le_delrange`,
 `prog_find_del`, `delete_at`, `open_gap`). **No detok, save, FAT or cassette path
-appears.** One `subrom_call` reaches one `LE_OP`, so a store, a delrange and a
+appears.** One `ovf_call` reaches one `LE_OP`, so a store, a delrange and a
 listrange are never in flight together.
 
 ## 4. The change
@@ -235,7 +235,7 @@ listrange are never in flight together.
    "Phase-2 divergence" paragraph is replaced by the measured rules.
 3. **[`basic/save.asm`](../basic/save.asm)** — two call sites `list_walk` →
    `list_all`.
-4. **[`sub/lineedit.asm`](../sub/lineedit.asm)** — `le_lstrange`; `ldr_num`
+4. **[`overflow/lineedit.asm`](../overflow/lineedit.asm)** — `le_lstrange`; `ldr_num`
    gains a CF "was a number present" result (DELETE ignores CF, so its behaviour
    is unchanged — and K3 is scored partly on `dlt-` rows to prove it); one new
    arm in `lineedit_tenant`'s selector.

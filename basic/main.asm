@@ -7,7 +7,7 @@
 ; BASIC_ORG in the reclaimed page-0 low region and runs through page 1 (to $7FFF).
 ; `pasmo basic/main.asm` is the whole interpreter build, and the merged main ROM
 ; (dist/zerobas-main-eu.ips/.bps) is this image spliced into C-BIOS. This file
-; holds BASIC_ORG, the SUB_BUILD switch, a few small routines in the
+; holds BASIC_ORG, the OVF_BUILD switch, a few small routines in the
 ; low region, and the include list that fixes the order of every other file in
 ; basic/. See README.md and PROVENANCE.md.
 ;
@@ -50,7 +50,7 @@ BASIC_ORG:      equ     $2BD8
 ; Tenants here are reached from page 1 by ordinary in-slot calls/jumps. Space left
 ; below the header is padded $00. The keyword table is not resident: its only
 ; readers (match_kw, detok_kw/detok_kw2) are sub-side, so the sole copy is in
-; sub/sub.asm.
+; overflow/overflow.asm.
                 include "basic/pubent-math.inc"
                 include "basic/str-engine.asm"
 ; basic/input.asm is in main page 1, not here: the low region is needed for BIOS
@@ -59,9 +59,9 @@ BASIC_ORG:      equ     $2BD8
                 include "basic/float-arith.asm"
                 include "basic/dacmath.asm"
                 include "basic/strmake.asm"
-; zerobas-sub discovery recorder + dispatch helper.
-                include "basic/subromcall.asm"
-; The screen editor's cell helpers: low, because the sub-ROM readline tenant calls
+; zerobas-overflow discovery recorder + dispatch helper.
+                include "basic/ovfcall.asm"
+; The screen editor's cell helpers: low, because the overflow ROM readline tenant calls
 ; them from page 1 and main's own editing keys call them too.
 ; The KEY trap's BASIC half (es_latch); its event source is C-BIOS's keyboard scan.
 ; See basic/keytrap.asm.
@@ -81,7 +81,7 @@ BASIC_ORG:      equ     $2BD8
 ; tenant needs) is the hazard.
 ; Evidence: evidence/deffn_measure_over.py.
                 include "basic/sound.asm"
-; `show_title` is a two-instruction stub (`ld ix,<tenant slot>` + `jp subrom_call`)
+; `show_title` is a two-instruction stub (`ld ix,<tenant slot>` + `jp ovf_call`)
 ; whose only callee is already in the low region and whose only caller is `init`.
                 include "basic/title.asm"
 
@@ -104,7 +104,7 @@ mxf_require_end:
 ; msg_redo: data, read by `ld hl,msg_redo` only (basic/input.asm).
 ; Evidence: tools/pin_plan.py.
 msg_redo:       db      "?Redo from start",0
-; rn_undefined -- RENUM's report text; read through p0cb from sub/pgmedit.asm.
+; rn_undefined -- RENUM's report text; read through p0cb from overflow/pgmedit.asm.
 rn_undefined:   db      "Undefined line ",0
 
 ; --- flt_neg: flip FAC's sign bit (a value-0 lead byte is exempt) ----------------
@@ -348,8 +348,8 @@ __MEAS_LOW_END:
 ; the tokeniser, and the executor.
                 include "basic/interp.asm"
 
-; Boot-time half of the zerobas-sub plumbing (defines `try_sub_slot`).
-                include "basic/subrom-boot.asm"
+; Boot-time half of the zerobas-overflow plumbing (defines `try_ovf_slot`).
+                include "basic/ovfboot.asm"
 
 ; Keyboard line editor + read/eval loop (defines `repl`, `print_string`).
                 include "basic/repl.asm"
@@ -390,11 +390,11 @@ __MEAS_LOW_END:
                 include "basic/printusing.asm"
 
 ; CLS and the end of KEY LIST (ex_cls, key_list).
-; SCREEN / COLOR / WIDTH / KEY are sub-ROM statements (sub/scrstmt.asm).
+; SCREEN / COLOR / WIDTH / KEY are overflow ROM statements (overflow/scrstmt.asm).
                 include "basic/screen.asm"
 
 
-; The PLAY(n) function; the statement is in our sub-ROM (sub/mcl.asm).
+; The PLAY(n) function; the statement is in our overflow ROM (overflow/mcl.asm).
                 include "basic/play.asm"
 
 ; Interrupt traps (docs/spec-basic-interrupt-traps.md): the BASIC side. The events
@@ -419,13 +419,13 @@ __MEAS_LOW_END:
                 include "basic/soundstmt.asm"  ; SOUND
                 include "basic/catalias.asm"    ; V$=V$+X's variable slot
 
-; BLOAD's main half: the ,R handoff (load_handoff) and the sub-ROM call
-; (bload_sub); the statement's parse is sub/loadsave.asm's.
+; BLOAD's main half: the ,R handoff (load_handoff) and the overflow ROM call
+; (bload_sub); the statement's parse is overflow/loadsave.asm's.
 ; INPUT.
                 include "basic/input.asm"
                 include "basic/bload.asm"
 
-; RUN, and what CLOAD and CSAVE (sub/loadsave.asm) call back into.
+; RUN, and what CLOAD and CSAVE (overflow/loadsave.asm) call back into.
                 include "basic/cload.asm"
 
 ; The tape writers SAVE, BSAVE, CSAVE and OPEN share (cas_write_ea_header, cas_wbyte, ...) and sv_tenant.
@@ -445,7 +445,7 @@ __MEAS_LOW_END:
                 include "basic/field.asm"
 
 ; CALL FORMAT (defines `ex_call`/`ex_call_us`; the menu is resident, the sector
-; build/write bulk is a sub-ROM tenant with its own write path, see basic/format.asm).
+; build/write bulk is an overflow ROM tenant with its own write path, see basic/format.asm).
 ; It reuses fat.asm's resident layer, so it follows fat.asm + files.asm.
                 include "basic/format.asm"
                 include "basic/extdev.asm"
@@ -459,7 +459,7 @@ __MEAS_LOW_END:
 
 ; Message data and raisers
 ; ===========================================================================
-; The ERR 6 / ERR 25 message strings are in sub/errmsg.asm (em_overflow,
+; The ERR 6 / ERR 25 message strings are in overflow/errmsg.asm (em_overflow,
 ; em_linebuf_overflow), keyed on ERRFLG, and err_bad_filenum / err_file_notopen are
 ; em_bad_filenum / em_file_notopen there too. The out-of-table error codes
 ; (52/55/58/59/61) all go through `rerr_unprintable` (basic/interp.asm), which
@@ -473,8 +473,8 @@ __MEAS_LOW_END:
 ; --- fre_go: FRE's free-space op, with the reference's live depth --------------
 ; The VG-8020 counts FRE(0) down to the live Z80 stack, so whatever its evaluator
 ; holds open when FRE runs (a `(`, a pending operator with its left operand, a
-; function, a subscript) is missing from it. FRE(n) therefore asks the sub-ROM's
-; page-1 frelive_tenant (sub/frelive.asm) what the reference holds here: it
+; function, a subscript) is missing from it. FRE(n) therefore asks the overflow ROM's
+; page-1 frelive_tenant (overflow/frelive.asm) what the reference holds here: it
 ; re-scans the current statement (SAVTXT) up to this FRE's own `)` and sums the
 ; measured costs (docs/spec-basic-frelive.md), plus the statement's base: 18 B
 ; below the fixed value in a LET, 14 in a PRINT or an IF condition, 20 in a FOR.
@@ -482,7 +482,7 @@ __MEAS_LOW_END:
 ;        space), IX = one past FRE's `)` -- the mark the tenant stops at.
 ;   out: HL = the free bytes (never below 0). Clobbers as sh_go.
 ; FRE(s$) is sh_go untouched: the string pool has no stack in it. Without the
-; sub-ROM the result word stays 0 and FRE(n) reads the fixed value.
+; overflow ROM the result word stays 0 and FRE(n) reads the fixed value.
 ; Both ops go through the guarded gateway, which raises Out of memory when the stack
 ; has no room for the tenant.
 ; Evidence: evidence/freshape_run3.out.
@@ -496,8 +496,8 @@ fre_go:
                 ld      hl,0
                 push    hl                  ; the tenant's result word, 0 = none
                 add     hl,sp               ; HL = its address (CALSLT passes HL, DE)
-                ld      ix,SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_FRELIVE
-                call    subrom_call         ; writes the bytes the reference holds
+                ld      ix,OVF_ENTRY_BASE_P1 + 3*OVF_IDX_FRELIVE
+                call    ovf_call         ; writes the bytes the reference holds
                 pop     de                  ; DE = them
                 pop     hl                  ; HL = the free space
                 or      a
@@ -549,7 +549,7 @@ dski_hook:
 ; which pasmo assembles as a warning with exit 0 (a truncated ROM). So assert
 ; first: on overflow this references an undefined symbol, forcing a clean ERROR
 ; whose name is the diagnostic. The remedies are to trim the code or evict it to a
-; sub-ROM tenant (docs/subrom-tenant-playbook.md). Two checks: a moderate overrun
+; overflow ROM tenant (docs/overflow-tenant-playbook.md). Two checks: a moderate overrun
 ; leaves $ in $8001-$FFFF (first); a catastrophic one wraps $ past 64 KB back below
 ; the org (second).
     IF $ > $8000

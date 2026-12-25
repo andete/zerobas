@@ -2,10 +2,10 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 
-"""Standing closure gates for sub-ROM tenants, both page directions.
+"""Standing closure gates for overflow ROM tenants, both page directions.
 
 CALSLT switches only the called page, so the two tenant flavours have opposite
-visibility (docs/archive/decision-phase3-space-strategy.md §8d, subrom-tenant-playbook §2):
+visibility (docs/archive/decision-phase3-space-strategy.md §8d, overflow-tenant-playbook §2):
 
   * Page-1 tenant (e.g. fp_sqrt) runs with main-ROM page 1 switched out, so every
     main routine it (transitively) calls must live in the page-0 low region
@@ -15,46 +15,46 @@ visibility (docs/archive/decision-phase3-space-strategy.md §8d, subrom-tenant-p
   * Page-0 tenant (e.g. dtk_tenant, ary_engine, pu_tofield_tenant) runs with
     slot-0 page 0 (BIOS + the low region $2781-$3FFF + the $0038 ISR) switched
     out, while main page 1 stays mapped. Every callee must be sub-local (the
-    sub-ROM's own page-0 code / RAM) or a main page-1 routine ($4000-$7FFF); a
+    overflow ROM's own page-0 code / RAM) or a main page-1 routine ($4000-$7FFF); a
     call into the main low region ($2781-$3FFF) or the BIOS (< $2781) hits code
-    that is paged out -> crash. It must also not reach the sub-ROM's own page 1
+    that is paged out -> crash. It must also not reach the overflow ROM's own page 1
     (>= $4000 sub-local), which is unmapped during a page-0 call.
     A main page-1 callee is refused as well (lever A): main code uses `rst $10`
-    (CHRGTR), and under a page-0 tenant page 0 is the sub ROM, so its $0010 is
+    (CHRGTR), and under a page-0 tenant page 0 is the overflow ROM, so its $0010 is
     not CHRGTR. Any `rst` in the sub build's own sources is refused (rst_sites).
 
 Three modes:
 
   page-1 ABI-import (default) — seed = the symbols imported in
-  sub/basic-resident-abi.inc; walk the main call graph (basic/*.asm); fail on
+  overflow/basic-resident-abi.inc; walk the main call graph (basic/*.asm); fail on
   any callee >= $4000. This audits the resident routines a page-1 tenant calls
   back into (fp_sqrt/fp_atan/.../fp_rnd's shared FAC ops). It does not walk a
   tenant's own sub-side call graph, so a tenant that imports nothing from
-  sub/basic-resident-abi.inc (a pure RAM+BIOS leaf, e.g. format_tenant) passes
+  overflow/basic-resident-abi.inc (a pure RAM+BIOS leaf, e.g. format_tenant) passes
   without being walked. Use --page1 for that.
 
-    python3 tools/check_tenant_closure.py build/basic-reloc.sym sub/basic-resident-abi.inc
+    python3 tools/check_tenant_closure.py build/basic-reloc.sym overflow/basic-resident-abi.inc
 
-  page-0 (--page0) — seed = the page-0 entry-table tenants (sub/sub.asm
-  sub_p0_table); walk the sub call graph (sub/*.asm + its includes); fail on any
+  page-0 (--page0) — seed = the page-0 entry-table tenants (overflow/overflow.asm
+  ovf_p0_table); walk the sub call graph (overflow/*.asm + its includes); fail on any
   callee that is a main routine < $4000 (low region / BIOS) or a sub-local label
   >= $4000 (the sub's own page 1). Sub-local page-0 code + RAM are fine, and main
   page 1 as a data target; a main page-1 callee is refused (lever A, above).
   A sub-local $2900 (ok) is told from a main low-region $2900 (escape) by name
   (sub-defined label vs external equ import), not address.
 
-    python3 tools/check_tenant_closure.py --page0 build/sub.sym sub/sub.asm
+    python3 tools/check_tenant_closure.py --page0 build/overflow.sym overflow/overflow.asm
 
   page-1 tenant walk (--page1) — the mirror of --page0 (docs/spec-evict-call-format.md
-  §6): seed = the page-1 entry-table tenants (sub/sub.asm sub_p1_table); walk
+  §6): seed = the page-1 entry-table tenants (overflow/overflow.asm ovf_p1_table); walk
   the sub call graph; fail on any callee that is a main routine >= $4000
   (main-BASIC page 1, switched out while a page-1 tenant runs) or a sub-local
   label < $4000 (the sub's own page-0 island, also unmapped). Sub-local page-1
   code, any main routine < $4000 (BIOS + the reclaimed low region, both stay
-  visible; sub/basic-resident-abi.inc's ceiling check relies on the same fact)
+  visible; overflow/basic-resident-abi.inc's ceiling check relies on the same fact)
   and RAM are fine.
 
-    python3 tools/check_tenant_closure.py --page1 build/sub.sym sub/sub.asm
+    python3 tools/check_tenant_closure.py --page1 build/overflow.sym overflow/overflow.asm
 
   Both tenant walks read each entry table to its end, retired `ret / nop / nop`
   rows included (table_rows; a malformed row is a failure, and the row count
@@ -133,7 +133,7 @@ def sub_local_aliases(files, sub_local):
     and PSG ports read as addresses and 63 spurious escapes appear). An alias
     of a sub-local routine is not a label, so without this it falls through to
     the external branch and is reported as a main-ROM escape at its own correct
-    address (`fexp_underflow equ fexp_overflow` in sub/fp_exp.asm, both $4F5C).
+    address (`fexp_underflow equ fexp_overflow` in overflow/fp_exp.asm, both $4F5C).
 
     Deliberately narrow: only an `equ` whose right-hand side is a bare
     identifier already known sub-local counts. `X equ 12`, `X equ Y+3` and
@@ -260,7 +260,7 @@ def data_targets(seen, data, universe):
     return out - set(seen)
 
 
-_ABI_INC = os.path.join("sub", "basic-resident-abi.inc")
+_ABI_INC = os.path.join("overflow", "basic-resident-abi.inc")
 
 # ---------------------------------------------------------------------------
 # The named allowances the whole-table walk needs. Each is narrow and has a
@@ -274,14 +274,14 @@ RAMBASE = 0xC000
 # mapped under every tenant of either page. Keyed by name with its documented
 # address, so an `equ` that drifts (or a different name at $F38C) is not
 # covered. CLPRIM: the BIOS's RAM inter-slot call primitive, the tail of p0cb /
-# p1cb (sub/sub.asm): `jp CLPRIM` with A = the new primary slot register.
+# p1cb (overflow/overflow.asm): `jp CLPRIM` with A = the new primary slot register.
 BIOS_RAM_ROUTINES = {"CLPRIM": 0xF38C}
 
 # (a') MSX hooks a page-1 tenant may call, by name and documented address. A
 # hook is 5 bytes of page-3 RAM, a bare `ret` or a CALLF (`rst $30`) into the
 # slot that claimed it, which needs BIOS page 0: mapped under a page-1 tenant
-# and not under a page-0 one (there `rst $30` lands in the sub ROM), so this
-# list is page 1 only. H_ERRP: sub/errmsg.asm (errmsg_tenant, index 22)
+# and not under a page-0 one (there `rst $30` lands in the overflow ROM), so this
+# list is page 1 only. H_ERRP: overflow/errmsg.asm (errmsg_tenant, index 22)
 # offers a code it does not host to the disk ROM.
 PAGE1_HOOKS = {"H_ERRP": 0xFEFD}
 
@@ -537,7 +537,7 @@ def _resolve_include(arg, incdir):
 
     `incdir` comes from the caller: the disk ROM is built with `-I disk`
     (Makefile) and has its own equates.inc, so a fixed `sub` would return sub's
-    equates.inc and silently drop every disk part sub/ does not also carry.
+    equates.inc and silently drop every disk part overflow/ does not also carry.
     """
     return arg if '/' in arg else os.path.join(incdir, arg)
 
@@ -548,7 +548,7 @@ def collect_sources(top, seen=None, incdir=None):
     (its own .asm + basic/pu-render.inc, basic/detok.inc, ...).
 
     `incdir` is the assembler's `-I` directory; it defaults to the top file's
-    own directory, which is what every build passes (`-I sub` for sub/sub.asm,
+    own directory, which is what every build passes (`-I overflow` for overflow/overflow.asm,
     `-I disk` for disk/disk.asm) and is a no-op for basic/main.asm, whose
     includes are all repo-root paths.
     """
@@ -574,15 +574,15 @@ class TableError(Exception):
 _RETIRED = ("ret", "nop", "nop")
 
 
-def table_rows(sub_asm, table_label):
+def table_rows(ovf_asm, table_label):
     """Every row of the entry table at `table_label`, to its declared end.
 
     Both tables carry retired rows (`ret / nop / nop`, kept so later indexes
     stay put); stopping at the first non-`jp` line would leave every tenant
     appended after a retirement unchecked while the gate printed OK.
 
-    The table's end is the next `label:` in the file (sub_p0_ping /
-    sub_p1_ping today): the table is a run of 3-byte rows with no label of its
+    The table's end is the next `label:` in the file (ovf_p0_ping /
+    ovf_p1_ping today): the table is a run of 3-byte rows with no label of its
     own inside it, and check_page0 / check_page1_tenant cross-check the row
     count against the assembled symbols (end label - table label == 3 * rows),
     so a row this scrape mis-counts is a failure too.
@@ -592,7 +592,7 @@ def table_rows(sub_asm, table_label):
     different `index N` than its position, and on a table with no end label."""
     pat = re.compile(r'^\s*' + re.escape(table_label) + r':')
     rows, in_table, retired, end = [], False, [], None
-    for ln, line in enumerate(open(sub_asm), 1):
+    for ln, line in enumerate(open(ovf_asm), 1):
         code, _, comment = line.partition(';')
         if not in_table:
             if pat.match(code):
@@ -609,7 +609,7 @@ def table_rows(sub_asm, table_label):
         if retired:
             want = _RETIRED[len(retired)]
             if s.lower() != want:
-                raise TableError(f"{sub_asm}:{ln}: {table_label} row {idx} "
+                raise TableError(f"{ovf_asm}:{ln}: {table_label} row {idx} "
                                  f"starts the retired shape `ret / nop / nop` "
                                  f"but has `{s}` where `{want}` belongs")
             retired.append(ln)
@@ -618,7 +618,7 @@ def table_rows(sub_asm, table_label):
                 retired = []
             continue
         if named and int(named.group(1)) != idx:
-            raise TableError(f"{sub_asm}:{ln}: {table_label} row {idx} is "
+            raise TableError(f"{ovf_asm}:{ln}: {table_label} row {idx} is "
                              f"commented `index {named.group(1)}` -- the scrape "
                              f"and the table disagree on where it is")
         m = re.match(r'jp\s+([A-Za-z_]\w*)$', s)
@@ -627,14 +627,14 @@ def table_rows(sub_asm, table_label):
         elif s.lower() == "ret":
             retired = [ln]
         else:
-            raise TableError(f"{sub_asm}:{ln}: {table_label} row {idx} is "
+            raise TableError(f"{ovf_asm}:{ln}: {table_label} row {idx} is "
                              f"`{s}` -- neither `jp <tenant>` nor a retired "
                              f"`ret / nop / nop`")
     if retired:
-        raise TableError(f"{sub_asm}:{retired[0]}: {table_label} ends inside a "
+        raise TableError(f"{ovf_asm}:{retired[0]}: {table_label} ends inside a "
                          f"retired row ({len(retired)} of 3 lines)")
     if not in_table or end is None:
-        raise TableError(f"{sub_asm}: {table_label} not found, or no label "
+        raise TableError(f"{ovf_asm}: {table_label} not found, or no label "
                          f"after it to end the table")
     return rows, end
 
@@ -652,19 +652,19 @@ def check_table_extent(syms, table_label, end_label, rows):
     return None
 
 
-def _table_seeds(sub_asm, table_label):
+def _table_seeds(ovf_asm, table_label):
     """The live tenants of an entry table, every row to its end (retired rows
     skipped; see table_rows)."""
-    rows, _ = table_rows(sub_asm, table_label)
+    rows, _ = table_rows(ovf_asm, table_label)
     return [t for _, t, _ in rows if t]
 
 
-def page0_seeds(sub_asm):
-    return _table_seeds(sub_asm, 'sub_p0_table')
+def page0_seeds(ovf_asm):
+    return _table_seeds(ovf_asm, 'ovf_p0_table')
 
 
-def page1_seeds(sub_asm):
-    return _table_seeds(sub_asm, 'sub_p1_table')
+def page1_seeds(ovf_asm):
+    return _table_seeds(ovf_asm, 'ovf_p1_table')
 
 
 def check_page1(argv) -> int:
@@ -746,7 +746,7 @@ def rst_sites(files):
     Lever A: main's `rst $10` is CHRGTR, and it lands in basic/island-0160.asm
     through the $0010 vector of slot-0 page 0. The call-graph walk never sees
     an `rst` (its target is a number, not a label), so a tenant that used one
-    would pass silently, and a page-0 tenant's `rst $10` reaches the sub-ROM's
+    would pass silently, and a page-0 tenant's `rst $10` reaches the overflow ROM's
     own $0010, not CHRGTR. A shared `*-body.inc` converted by a carve sweep is
     how one could arrive. The list is measured empty; this keeps it so."""
     out = []
@@ -759,7 +759,7 @@ def rst_sites(files):
     return out
 
 
-def tenant_closure(page, sub_sym, sub_asm, abi_path=_ABI_INC,
+def tenant_closure(page, ovf_sym, ovf_asm, abi_path=_ABI_INC,
                    main_sym=None, main_files=None):
     """The shared walk behind --page0 and --page1. Returns
     (seeds, rows, seen, dref, escapes, allowed); raises TableError on a
@@ -769,7 +769,7 @@ def tenant_closure(page, sub_sym, sub_asm, abi_path=_ABI_INC,
     ISR) switched out and main page 1 mapped. Fine: sub-local page-0 code,
     RAM, main page 1 as data. Escapes: a main routine < $4000, a sub-local
     label >= $4000, and (lever A: main code may `rst $10`, which under a
-    page-0 tenant lands in the sub ROM's $0010) any main page-1 callee, except
+    page-0 tenant lands in the overflow ROM's $0010) any main page-1 callee, except
     (c) below.
 
     page 1 -- the mirror: main page 1 is switched out, main page 0 (BIOS + low
@@ -782,19 +782,19 @@ def tenant_closure(page, sub_sym, sub_asm, abi_path=_ABI_INC,
     asserts and whose main body is walked; (d) page 1: a direct call to a
     p0cb-section main routine whose main body closes below $4000. A BIOS /
     low-region callee is always fine on page 1."""
-    syms = load_syms(sub_sym)
+    syms = load_syms(ovf_sym)
     if main_sym is None:
-        cand = os.path.join(os.path.dirname(sub_sym), "basic-reloc.sym")
+        cand = os.path.join(os.path.dirname(ovf_sym), "basic-reloc.sym")
         main_sym = cand if os.path.exists(cand) else None
     main_syms = load_syms(main_sym) if main_sym else None
     main_graph = build_callgraph(main_files if main_files is not None
                                  else sorted(glob.glob("basic/*.asm") + glob.glob("basic/*.inc")))
-    sources = collect_sources(sub_asm)
+    sources = collect_sources(ovf_asm)
     graph = build_callgraph(sources)
     sub_local = set(graph)                        # every label defined in the sub image
     sub_local |= sub_local_aliases(sources, sub_local)   # ...and aliases of those
-    table = 'sub_p0_table' if page == 0 else 'sub_p1_table'
-    rows, end = table_rows(sub_asm, table)
+    table = 'ovf_p0_table' if page == 0 else 'ovf_p1_table'
+    rows, end = table_rows(ovf_asm, table)
     escapes = []
     ext = check_table_extent(syms, table, end, rows)
     if ext:
@@ -863,7 +863,7 @@ def tenant_closure(page, sub_sym, sub_asm, abi_path=_ABI_INC,
                     escapes.append((n, addr, "main page-1 routine CALLED from a "
                                              "page-0 tenant -- main code may "
                                              "`rst $10`, which would land in the "
-                                             "sub ROM's own $0010 (" + why + ")"))
+                                             "overflow ROM's own $0010 (" + why + ")"))
         else:
             if addr >= PAGE1:
                 escapes.append((n, addr, f"main-BASIC page-1 (switched out under "
@@ -894,22 +894,22 @@ def _row_summary(rows):
 
 
 def _run_page(argv, page) -> int:
-    sub_sym, sub_asm = argv[0], argv[1]
-    rst = rst_sites(collect_sources(sub_asm)) if page == 0 else []
+    ovf_sym, ovf_asm = argv[0], argv[1]
+    rst = rst_sites(collect_sources(ovf_asm)) if page == 0 else []
     if rst:
         print("FAIL: `rst` in the sub build -- a page-0 tenant's rst lands in the "
-              "SUB-ROM's own vector, not main's (main `rst $10` is CHRGTR, "
+              "overflow ROM's own vector, not main's (main `rst $10` is CHRGTR, "
               "basic/island-0160.asm). Use a `call`:", file=sys.stderr)
         for f, i, arg in rst:
             print(f"  {f}:{i}  rst {arg}", file=sys.stderr)
         return 1
     try:
-        seeds, rows, seen, dref, escapes, allowed = tenant_closure(page, sub_sym, sub_asm)
+        seeds, rows, seen, dref, escapes, allowed = tenant_closure(page, ovf_sym, ovf_asm)
     except TableError as e:
         print(f"FAIL: malformed entry table -- {e}", file=sys.stderr)
         return 1
     if not seeds:
-        print(f"FAIL: no page-{page} seeds found in {sub_asm}", file=sys.stderr)
+        print(f"FAIL: no page-{page} seeds found in {ovf_asm}", file=sys.stderr)
         return 1
     if escapes:
         if page == 0:
@@ -979,7 +979,7 @@ def selftest() -> int:
     got = sub_local_aliases([tmp], {"real_body"})
 
     arm("A1 `the_alias equ real_body` is sub-local "
-        "(the exact shape subrom-closure-check refused in D-NGRAM14)",
+        "(the exact shape ovf-closure-check refused in D-NGRAM14)",
         "the_alias" in got)
     arm("A2 an alias OF an alias resolves too (fixed point)",
         "alias_of_alias" in got)
@@ -1013,7 +1013,7 @@ def selftest() -> int:
         rst_target("18h") == rst_target("$18") == rst_target("24") == "outdo"
         and rst_target("$38") == "__rst_38")
     # the live tree: the rule must be neither vacuous nor sweeping
-    live = collect_sources("sub/sub.asm") if os.path.exists("sub/sub.asm") else []
+    live = collect_sources("overflow/overflow.asm") if os.path.exists("overflow/overflow.asm") else []
     if live:
         base = set(build_callgraph(live))
         found = sub_local_aliases(live, base)
@@ -1029,7 +1029,7 @@ def selftest() -> int:
 
 def _selftest_tables(arm, probe_tmp):
     """Arms for the whole-table walk and each named allowance, every one with
-    its negative. A planted mini sub ROM (table + tenants + ABI include +
+    its negative. A planted mini overflow ROM (table + tenants + ABI include +
     symbols) and a planted mini main (basic/*.asm stand-in + its symbols)."""
     d = probe_tmp.tmp("closure_tables")
     os.makedirs(d, exist_ok=True)
@@ -1060,11 +1060,11 @@ def _selftest_tables(arm, probe_tmp):
     def scenario(page, rows, body, syms, asserts=""):
         """rows: table lines; body: tenant code. Returns the closure result, or
         the TableError text."""
-        tab = "sub_p0_table" if page == 0 else "sub_p1_table"
+        tab = "ovf_p0_table" if page == 0 else "ovf_p1_table"
         asm = os.path.join(d, "sub.asm")
         with open(asm, "w") as fh:
             fh.write(asserts + tab + ":\n" + rows + "tab_end:\n" + body)
-        sym = os.path.join(d, "sub.sym")
+        sym = os.path.join(d, "overflow.sym")
         base = 0x0040 if page == 0 else 0x4010
         nrows = sum(1 for ln in rows.splitlines()
                     if ln.split(";")[0].strip()
@@ -1115,7 +1115,7 @@ def _selftest_tables(arm, probe_tmp):
     r = scenario(1, " jp ta\n jp tb\n", "ta:\n ret\ntb:\n ret\n",
                  {"ta": P1, "tb": P1 + 1, "tab_end": 0x4010 + 9})
     arm("W7 a table whose assembled size disagrees with the scrape is RED",
-        "sub_p1_table" in names(r))
+        "ovf_p1_table" in names(r))
 
     # --- (a) CLPRIM ---------------------------------------------------------
     r = scenario(1, " jp ta\n", "ta:\n jp CLPRIM\n", {"ta": P1, "CLPRIM": 0xF38C})
@@ -1131,7 +1131,7 @@ def _selftest_tables(arm, probe_tmp):
     arm("A4 page 1 may call H_ERRP ($FEFD)", names(r) == set())
     r = scenario(0, " jp ta\n", "ta:\n call H_ERRP\n ret\n",
                  {"ta": P0, "H_ERRP": 0xFEFD})
-    arm("A5 NEG: page 0 may NOT (its CALLF `rst $30` lands in the sub ROM)",
+    arm("A5 NEG: page 0 may NOT (its CALLF `rst $30` lands in the overflow ROM)",
         "H_ERRP" in names(r))
 
     # --- (b) p0cb / p1cb IX targets, continuations, arguments ---------------
@@ -1220,11 +1220,11 @@ def _selftest_tables(arm, probe_tmp):
     arm("D4 NEG: page 1 calling main page 1 directly is RED", "p0_hifn" in names(r))
 
     # --- the live tree: the scrape reaches each table's end -----------------
-    if os.path.exists("sub/sub.asm") and os.path.exists("build/sub.sym"):
-        ls = load_syms("build/sub.sym")
+    if os.path.exists("overflow/overflow.asm") and os.path.exists("build/overflow.sym"):
+        ls = load_syms("build/overflow.sym")
         retired = 0
-        for tab in ("sub_p0_table", "sub_p1_table"):
-            rows, end = table_rows("sub/sub.asm", tab)
+        for tab in ("ovf_p0_table", "ovf_p1_table"):
+            rows, end = table_rows("overflow/overflow.asm", tab)
             ret = sum(1 for _, t, _ in rows if t is None)
             retired += ret
             arm(f"L2 live {tab}: {len(rows)} rows ({ret} retired) to {end}, "

@@ -1,6 +1,6 @@
 # D-VALBASE — `VAL("&HFF")` is 255, and the rule was measured before a line was written
 
-*2026-08-30. `sub/strheap.asm` (`sh_val_parse`), `basic/str-engine.asm`
+*2026-08-30. `overflow/strheap.asm` (`sh_val_parse`), `basic/str-engine.asm`
 (`ev_ff_val` glue). Probe `evidence/val_probe.py`, arms
 `evidence/valbase_knives.py`.*
 

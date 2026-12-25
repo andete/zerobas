@@ -10,7 +10,7 @@ Baseline for every figure here: `rm -rf build && make basic-reloc` at `9bfcfb9`.
 Low **23 B**, page 1 **356 B**, sub p0 **3869 B**, sub p1 **2324 B**; closure
 walks abi 122+4, `--page0` 718+15, `--page1` 522+41; dead code main 1551
 spans/285 seeds → 0, sub 1451/102 → 0 (+1 allowlisted).
-`sha256(build/sub.rom) = b2935188…97e5e`,
+`sha256(build/overflow.rom) = b2935188…97e5e`,
 `sha256(build/basic-reloc.rom) = 3f1cd586…594af`.
 
 ---
@@ -44,14 +44,14 @@ Every step of `make basic-reloc`, classified by what it actually opens.
 | step | reads `.sym` | reads `*.asm` / `.inc` | reads ROM **BYTES** |
 |---|---|---|---|
 | `pasmo` (main) | writes | yes | writes |
-| `pasmo -I sub` + `pad_rom.py` | writes | yes | **`build/sub.rom` — size only** |
+| `pasmo -I sub` + `pad_rom.py` | writes | yes | **`build/overflow.rom` — size only** |
 | `check_reloc.py` | yes | — | **`basic-reloc.rom`: size, `"AB"` @ `$4000`, low region not all-`$00`** |
-| `check_kwtable_identity.py` | yes ×2 | — | **`sub.rom`: walk from `kwtable`.** Also opens `basic-reloc.rom` and **never uses it** |
+| `check_kwtable_identity.py` | yes ×2 | — | **`overflow.rom`: walk from `kwtable`.** Also opens `basic-reloc.rom` and **never uses it** |
 | `check_resident_abi.py` | yes | `.inc` | — |
 | `check_tenant_closure.py` ×3 | yes | `sub.asm` | — |
 | `check_dead_code.py` | yes ×2 | `tools/`, `sub/` (for `external_names`) | — |
 
-**Content-readers of `build/sub.rom` inside `make basic-reloc`: exactly one**
+**Content-readers of `build/overflow.rom` inside `make basic-reloc`: exactly one**
 (`check_kwtable_identity`), and it reads **1041 of 32768 bytes = 3.2 %** of the
 image. D-P0BASE's "~1" is confirmed, and now has a percentage attached.
 
@@ -61,12 +61,12 @@ Two further facts fell out of the same sweep:
   and **the name `reloc` is never referenced again** — a *required* ROM argument
   that is dead. The gate that exists to prove the resident copy is gone proves it
   **only from the symbol table**.
-* `make unit-test` is structurally blind to `build/sub.rom` by design: every
+* `make unit-test` is structurally blind to `build/overflow.rom` by design: every
   `tests/test_*.py` that needs a sub-ROM **re-assembles its own** into `/tmp`
-  (`tests/msxtest.py _build_subrom`, `test_float.py build`, `test_graphics.py build_sub`, …). It is a
+  (`tests/msxtest.py _build_ovf`, `test_float.py build`, `test_graphics.py build_sub`, …). It is a
   SOURCE reader, correctly classified, and cannot score a build artifact.
 
-Outside `basic-reloc`, `build/sub.rom` reaches the emulator corpus verbatim:
+Outside `basic-reloc`, `build/overflow.rom` reaches the emulator corpus verbatim:
 `tools/install_machines.py` writes its **absolute path** into
 `~/.openMSX/share/machines/zerobas_MSX1_EU_DISK.xml`, so every
 `machines` gate executes the exact bytes on disk. Those gates read content
@@ -79,12 +79,12 @@ measured in §2.2.
 
 ### 2.1 The corruption × gate matrix
 
-Seven states of `build/sub.rom`, each written from the golden copy, each run
+Seven states of `build/overflow.rom`, each written from the golden copy, each run
 through the whole chain. X0 is the **green control** and was re-run interleaved.
 X3/X4 are shaped like the real laundering artifact: *pasmo wrote N bytes, then
 `pad_rom` filled the rest with `$00`*.
 
-| | `make basic-reloc` | kwtable **reported** | `subrom-acceptance` | `subrom-inttest` | `graphics-floor` |
+| | `make basic-reloc` | kwtable **reported** | `ovf-acceptance` | `ovf-inttest` | `graphics-floor` |
 |---|---|---|---|---|---|
 | **X0** golden | rc 0 | **1041 B** ✅ | PASS | PASS | PASS |
 | **X1** all-`$00` | 🔴 **rc 0** | 1 B | FAIL | FAIL | FAIL |
@@ -109,15 +109,15 @@ Three readings that decide the design:
    32 KB image. (a) and (b) are genuinely different instruments.
 3. **X4 is invisible to everything.** Bytes 32440–32767 are inside sub page 1's
    2324-byte `$FF` pad, so zeroing them changes no behaviour at all. The blind
-   window for a short `sub.rom` is **exactly the trailing pad length, 2324 B** —
+   window for a short `overflow.rom` is **exactly the trailing pad length, 2324 B** —
    below that, no gate anywhere in the corpus can see it, by construction.
 
 ### 2.2 What the emulator corpus does and does not catch
 
 The emulator column is the strong half: X1 turns **all three** sub-ROM gates red,
 which is what the static chain could not do. But it is not uniform —
-`subrom-inttest` and `graphics-floor` are **page-0** tenants, so X3 (page 1
-entirely `$00`) leaves them green; only `subrom-acceptance`'s page-1 CALSLT
+`ovf-inttest` and `graphics-floor` are **page-0** tenants, so X3 (page 1
+entirely `$00`) leaves them green; only `ovf-acceptance`'s page-1 CALSLT
 `$4010 -> $C1` sees it. And X5/X6, which damage only the tokeniser's data table,
 are invisible to all three, because every one of them CALSLTs a tenant directly
 and never tokenises a line.
@@ -135,14 +135,14 @@ a good 256-byte segment FIRST, then the bad pad               -> 0 B
 
 So the filed route for (a) was already closed by D-P0BASE's empty-input refusal.
 **The reachable route is a short assembly, and it is trivially reachable.**
-Knife A-pre — comment out `sub/sub.asm`'s final `ds $8000 - $, $FF`, which is one
+Knife A-pre — comment out `overflow/overflow.asm`'s final `ds $8000 - $, $FF`, which is one
 line and exactly the shape of an ordinary source edit:
 
 ```
-pasmo -I sub --bin sub/sub.asm      -> 30444 B  (short by exactly 2324)
-python3 tools/pad_rom.py … 32768    -> "build/sub.rom: 32768 bytes"   ← rc 0
+pasmo -I sub --bin overflow/overflow.asm      -> 30444 B  (short by exactly 2324)
+python3 tools/pad_rom.py … 32768    -> "build/overflow.rom: 32768 bytes"   ← rc 0
 make basic-reloc                    -> rc 0, every gate OK
-make subrom-acceptance              -> PASS
+make ovf-acceptance              -> PASS
 ```
 
 `pad_rom.py` printed a line **indistinguishable from a healthy build** while
@@ -153,7 +153,7 @@ And the invariant is already written down, unenforced. `Makefile $(BUILD)`:
 
 > *"the source spans `$0000-$7FFF` so pad_rom just asserts the 32 KB size"*
 
-Measured pre-pad sizes of **every live caller**: `sub.rom` **32768/32768**,
+Measured pre-pad sizes of **every live caller**: `overflow.rom` **32768/32768**,
 `disk.rom` **16384/16384**, `sub-unguarded.rom` **32768/32768**. **All three pad
 exactly zero bytes today**, so an exact-by-default rule has *zero* slack to
 absorb — it is falsifiable on the first byte. (A fourth call site,
@@ -163,7 +163,7 @@ it and nothing calls that; `build_page1()` `sys.exit`s. Filed, not touched.)
 ### 2.4 🔴 And the measurement found a live false negative in D-P0BASE's own fix
 
 X2 — an **entirely `$FF`** sub-ROM, i.e. no zerobas code at all — is reported by
-`subrom-inttest` as `JIFFY delta = 57 ticks (expect 1..64) … PASS`, **rc 0**.
+`ovf-inttest` as `JIFFY delta = 57 ticks (expect 1..64) … PASS`, **rc 0**.
 
 D-P0BASE closed exactly this class **yesterday** with `DELTA_MAX = 64`, sized at
 "a bit over 2×" the measured healthy 28 and "nowhere near the 255 a runaway
@@ -197,7 +197,7 @@ for a caller that genuinely needs it — **no live caller does** (§2.3), so the
 flag exists to keep the *decision* explicit rather than to serve anyone.
 
 The readout says what was judged, not what was written:
-`build/sub.rom: 32768 bytes (exact — the assembler wrote the whole image)`.
+`build/overflow.rom: 32768 bytes (exact — the assembler wrote the whole image)`.
 
 No Makefile call site changes.
 
@@ -213,7 +213,7 @@ real content reader:
 * **1b** (hardened, **BYTES**): the walk is **bounded** — running past the end of
   the image is a FAIL with a message, not an `IndexError` — and the result is
   matched **EXACTLY**, both size and `sha256`, against a pinned baseline.
-* **1c** (new, **BYTES**): the table occurs **exactly once** in `sub.rom`. This
+* **1c** (new, **BYTES**): the table occurs **exactly once** in `overflow.rom`. This
   is the gate's own name ("single-copy") finally measured, and it doubles as the
   **in-run positive control** for the byte-search primitive that 1a′ depends on:
   if the search stops finding things, 1c goes red in the same run.
@@ -231,7 +231,7 @@ Pinned values, measured from `rm -rf build && make basic-reloc` at `9bfcfb9`:
 kwtable @ $2CD2   size 1041 B   sha256 8f120510b13498746029962b833146a37d6d1ed88a812212b662fa649d28f397
 ```
 
-### 3.3 `probes/basic/basic_probe_subrom_inttest.py` — assert the precondition
+### 3.3 `probes/basic/basic_probe_ovf_inttest.py` — assert the precondition
 
 The Tcl capture records which path fired (`bp` / `net`); the gate FAILs on `net`
 whatever the delta says, and the failure text names the cause. Host-side only, no
@@ -242,7 +242,7 @@ one probe has been the false negative.
 
 ### 3.4 What does NOT change
 
-**No ROM byte.** `build/sub.rom` and `build/basic-reloc.rom` must be byte-identical
+**No ROM byte.** `build/overflow.rom` and `build/basic-reloc.rom` must be byte-identical
 to `9bfcfb9`. Nothing in `basic/`, `sub/`, `disk/` or `tape/` is touched; the
 whole change is `tools/` + one probe + docs.
 
@@ -252,14 +252,14 @@ whole change is `tools/` + one probe + docs.
 
 From `rm -rf build && make basic-reloc`:
 
-* `sha256(build/sub.rom)` = `b2935188963eda429d61fc6ded6350a8067f1ccc09b5d4a9edc4713da2697e5e`
+* `sha256(build/overflow.rom)` = `b2935188963eda429d61fc6ded6350a8067f1ccc09b5d4a9edc4713da2697e5e`
 * `sha256(build/basic-reloc.rom)` = `3f1cd5866314270e3ae325b56f8707e62f26b7d65210f1c1d64510b7c48594af`
 * low **23 B**, page 1 **356 B**; sub p0 **3869 B**, sub p1 **2324 B**
 * closure: **122**+4 · **718**+15 (13 tenants) · **522**+41 (24 tenants)
 * dead code: main **1551** spans / **285** seeds → 0; sub **1451** / **102** → 0 (+1 allowlisted)
-* `pad_rom`: `build/sub.rom: 32768 bytes`, `build/disk.rom: 16384 bytes`
+* `pad_rom`: `build/overflow.rom: 32768 bytes`, `build/disk.rom: 16384 bytes`
 * `check_kwtable_identity`: **1041 B**
-* `subrom-inttest`: delta **28**, path **bp**
+* `ovf-inttest`: delta **28**, path **bp**
 
 ⚠️ The dead-code seed counts are a prediction about **my own prose**: `check_dead_code`'s
 `external_names` scans `tools/*.py` and `sub/` **including comments**, so a new asm
@@ -279,19 +279,19 @@ Every row paired with the X0 green control, and each knife checked for having
 | **K1e** | resident-copy bytes spliced into a scratch `basic-reloc.rom`, sym untouched | 1a′ FAILs where 1a (sym) still passes — proves the dead argument is now load-bearing |
 | **K1f** | X0 golden | **PASS** (green control) |
 | **K2** | 🔪 **K2-shaped**: keep the walk, the digest and the print; delete only the comparison | X1 goes **green again** — proves the comparison is what refuses, not the walk |
-| **K3a** | knife A-pre (`sub/sub.asm` final pad commented out) on the FIXED `pad_rom` | rc ≠ 0 at `pad_rom`, naming 30444 ≠ 32768 and the cause |
+| **K3a** | knife A-pre (`overflow/overflow.asm` final pad commented out) on the FIXED `pad_rom` | rc ≠ 0 at `pad_rom`, naming 30444 ≠ 32768 and the cause |
 | **K3b** | knife A-pre on the fixed tree, `--pad` passed | pads, prints that it padded — the escape valve works and is loud |
 | **K3c** | unmodified tree | `pad_rom` PASSes, 0 bytes padded (green control) |
-| **K4a** | X2 → `subrom-inttest` on the fixed probe | **FAIL**, `path=net` |
-| **K4b** | X0 → `subrom-inttest` on the fixed probe | **PASS**, `path=bp`, delta 28 (green control) |
+| **K4a** | X2 → `ovf-inttest` on the fixed probe | **FAIL**, `path=net` |
+| **K4b** | X0 → `ovf-inttest` on the fixed probe | **PASS**, `path=bp`, delta 28 (green control) |
 
 ### 5.1 Stated coverage limit, before running
 
-This slice does **not** make `build/sub.rom` fully certified. After it lands:
+This slice does **not** make `build/overflow.rom` fully certified. After it lands:
 
 * a short assembler output is caught **exactly** (§3.1) — the 2324 B blind window
   of §2.1 reading 3 closes at the build step, where it is a length question;
-* a corrupted `sub.rom` is caught only where a gate reads or executes the damaged
+* a corrupted `overflow.rom` is caught only where a gate reads or executes the damaged
   bytes. **X4-shaped damage confined to pad remains invisible, deliberately** — it
   is semantically nothing, and the instrument that would see it is a whole-image
   digest, which pins the ROM against every legitimate change too.
@@ -310,7 +310,7 @@ or `tape/` source touched.**
 
 `rm -rf build && make basic-reloc` reproduced **every** §4 prediction:
 
-* `sha256(build/sub.rom)` = `b2935188…97e5e` and
+* `sha256(build/overflow.rom)` = `b2935188…97e5e` and
   `sha256(build/basic-reloc.rom)` = `3f1cd586…594af` — **byte-identical to
   `9bfcfb9`.** The slice is ROM-neutral, proved by hash, not argued.
 * low **23 B** · page 1 **356 B** · sub p0 **3869** · sub p1 **2324**
@@ -326,8 +326,8 @@ Corpus, sequential, all from the clean tree:
 | `basic-reloc` | all OK, figures above |
 | `unit-test` | **58/58** files |
 | `preflight-check` · `injector-check` | ALL PASS · ALL PASS |
-| `subrom-acceptance` | PASS |
-| `subrom-inttest` | PASS — path **bp**, delta **28** |
+| `ovf-acceptance` | PASS |
+| `ovf-inttest` | PASS — path **bp**, delta **28** |
 | `graphics-floor-acceptance` · `graphics-acceptance` | PASS · PASS |
 | `graphics-floor-teeth` | PASS (the third `pad_rom` caller: **exact**, 0 padded) |
 | `latch-check` · `dexp5-pin` | **16/16** · **16/16** |
@@ -354,8 +354,8 @@ Corpus, sequential, all from the clean tree:
 | **K3a** short assembly, fixed `pad_rom` | RED at `pad_rom`, naming **30444 ≠ 32768** and the cause |
 | **K3b** same tree, `--pad` | pads and **says so**: *"2324 bytes of `$00` INVENTED here, only 30444 came from the assembler"* |
 | **K3c** unmodified tree | PASS, *"exact — the assembler wrote the whole image"* (green control) |
-| **K4a** X2 → `subrom-inttest` | **RED** on the new precondition (`path = net`) while the delta row **still printed PASS** at 57 — exactly the reading the band alone cannot refuse |
-| **K4b** X0 → `subrom-inttest` | PASS, `path = bp`, delta **28** (green control) |
+| **K4a** X2 → `ovf-inttest` | **RED** on the new precondition (`path = net`) while the delta row **still printed PASS** at 57 — exactly the reading the band alone cannot refuse |
+| **K4b** X0 → `ovf-inttest` | PASS, `path = bp`, delta **28** (green control) |
 | **K4c** precondition comparison gutted | X2 **green again** — the capture still recorded and printed `net`; only the comparison refuses |
 
 ### 6.3 🔴 K3 found the biggest defect in the slice, and it defeats D-P0BASE's fix too
@@ -363,8 +363,8 @@ Corpus, sequential, all from the clean tree:
 Running K3a a second time exposed something neither residual had named:
 
 ```
-make build/sub.rom     -> rc 2, pad_rom REFUSES … and leaves a 30444-byte build/sub.rom
-make build/sub.rom     -> "build/sub.rom is up to date"          ← the refusal is GONE
+make build/overflow.rom     -> rc 2, pad_rom REFUSES … and leaves a 30444-byte build/overflow.rom
+make build/overflow.rom     -> "build/overflow.rom is up to date"          ← the refusal is GONE
 make basic-reloc       -> rc 0, EVERY GATE OK, on a 30444-byte image
 ```
 
@@ -372,7 +372,7 @@ make basic-reloc       -> rc 0, EVERY GATE OK, on a 30444-byte image
 twice.** GNU make had already stamped the target file, so the second invocation
 never re-ran the step that refused. And this is not a defect in the new guard —
 the same thing happens to **D-P0BASE's one-day-old empty-input refusal**, measured
-directly: first `make` refuses, leaves a **0-byte** `build/sub.rom`, second `make`
+directly: first `make` refuses, leaves a **0-byte** `build/overflow.rom`, second `make`
 calls it up to date. (On that tree the chain now dies at the new bounded walk —
 *"`kwtable` resolves to offset `0x2cd2`, outside the 0-byte sub image"* — where
 before D-ROMJUDGE it was an `IndexError` and before D-P0BASE it was laundered to
@@ -388,7 +388,7 @@ observable. **Ask of any new refusal: what does the SECOND `make` do?**
 
 ### 6.4 🔴 And the seventh filed justification, this time one day old
 
-`subrom-inttest` on an entirely-`$FF` sub-ROM read `delta = 57` and **PASSED** —
+`ovf-inttest` on an entirely-`$FF` sub-ROM read `delta = 57` and **PASSED** —
 inside the `1..64` band D-P0BASE had just installed to close this exact class.
 Detail in §2.4. Two lessons, both general:
 

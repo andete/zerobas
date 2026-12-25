@@ -41,7 +41,7 @@ also the one edit that changes the byte count, so it must never be silent.
     fingerprinted; a layout pass that moves a jump table must argue that
     separately.
   * A main<->sub move is NOT a placement change. Crossing that boundary turns a
-    `call` into `subrom_call` marshalling, with its own clobber rules -- a real
+    `call` into `ovf_call` marshalling, with its own clobber rules -- a real
     semantic change. Such moves are reported as NON-MECHANICAL and refused, so
     they have to be taken deliberately and one at a time.
   * Identical instructions can still break: D-PUBTAIL's tail was byte-identical
@@ -97,7 +97,7 @@ def routines() -> dict:
             if form:
                 out[cur]["forms"].append(form)
     for lab, d in out.items():
-        d["region"] = "sub" if d["file"].startswith("sub/") else "main"
+        d["region"] = "overflow" if d["file"].startswith("overflow/") else "main"
         d["fp"] = hashlib.sha1("\n".join(d["seq"]).encode()).hexdigest()[:12]
         d["n"] = len(d["seq"])
         del d["seq"]
@@ -149,7 +149,7 @@ def main(argv) -> int:
     if crossed:
         bad += len(crossed)
         print(f"\n🔴 {len(crossed)} routine(s) CROSSED THE main/sub BOUNDARY — that "
-              f"is not a placement change: it turns a `call` into subrom_call "
+              f"is not a placement change: it turns a `call` into ovf_call "
               f"marshalling, with its own clobber rules.")
         for lab, a, b in crossed:
             print(f"      {lab:28s} {a} -> {b}")
@@ -189,7 +189,7 @@ def selftest() -> int:
               "forms": ["jr"]},                       # moved + form change
         "b": {"file": "basic/x.asm", "region": "main", "fp": "XXX", "n": 4,
               "forms": []},                           # CHANGED
-        "d": {"file": "sub/y.asm", "region": "sub", "fp": "ddd", "n": 1,
+        "d": {"file": "overflow/y.asm", "region": "overflow", "fp": "ddd", "n": 1,
               "forms": []},                           # crossed
         "e": {"file": "basic/x.asm", "region": "main", "fp": "eee", "n": 1,
               "forms": []},                           # added

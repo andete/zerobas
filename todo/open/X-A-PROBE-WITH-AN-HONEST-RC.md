@@ -76,8 +76,8 @@
       of nothing that would have frozen as the new reference.
       • ✅ `disk_probe_bload_fcb` — RE-SITED 2026-09-01 (D-FCBSITE),
       breakpoint-FREE: both the frozen address AND the frozen machine choice
-      were obsolete (build_83_name is a sub-ROM tenant too, and the old
-      diskless machine has no zerobas sub-ROM, so the parse could not even run
+      were obsolete (build_83_name is an overflow ROM tenant too, and the old
+      diskless machine has no zerobas overflow ROM, so the parse could not even run
       there). Now: repack machine, echo-paced delivery, mem_abs capture of the
       12 FCB bytes after the statement — the subject was never the address.
       3/3 PASS, refcache off.

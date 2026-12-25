@@ -294,7 +294,7 @@ for it.
 All spans off `build/basic-reloc.sym` from a clean `rm -rf build && make
 basic-reloc` at `8c284ad`; walls printed by that build (low **7 B**, page 1
 **18 B**, sub p0 **3769 B**, sub p1 **1483 B**; `basic-reloc.rom 96c7ec8a…`,
-`sub.rom 20b14735…`).
+`overflow.rom 20b14735…`).
 
 ### 6.1 Which region each file lives in — asked before anything is priced
 
@@ -373,7 +373,7 @@ measured reasons rather than because it is biggest:
 2. 🎯 **ZERO register marshalling.** Every input is a RAM cell — `LRSET_OFF`,
    `LRSET_W`, `LRSET_JUST`, `STRPTR`, `FSECTOR_BUF` (`$E5C0`, page 3) — and it
    returns nothing. Unlike `fld_find` (CF + HL out, which collides with
-   `subrom_call`'s own CF meaning *"sub-ROM absent"*) there is nothing to smuggle
+   `ovf_call`'s own CF meaning *"sub-ROM absent"*) there is nothing to smuggle
    past the ABI, so the resident stub is the minimum 11 B shape and no cell is
    invented for it.
 3. **Its one blocker is 8 bytes.** `pu_deref_body` is `push af / inc hl /
@@ -388,7 +388,7 @@ measured reasons rather than because it is biggest:
 | | bytes |
 |---|---|
 | `lrset_store` body removed from page 1 | **−68** |
-| resident stub (`ld ix,…` 4 + `call subrom_call` 3 + `jp c,subrom_absent_error` 3 + `ret` 1) | **+11** |
+| resident stub (`ld ix,…` 4 + `call ovf_call` 3 + `jp c,ovf_absent_error` 3 + `ret` 1) | **+11** |
 | **net page 1** | **−57** |
 | sub page 0 (68 − 3 `call` + 5 inline) | **+70** |
 
@@ -408,8 +408,8 @@ the real number comes from a build ([[filed-justification-is-a-claim]]).
 
 ⚠️ **Predicted ROM hashes**, because D-LVFIX predicted its walls and its gate
 tally and forgot these ([[a-wall-is-a-size-a-hash-is-an-identity]]):
-`basic-reloc.rom` **MOVES**, `sub.rom` **MOVES** (both because it gains a tenant
-*and* because `sub/basic-resident-abi.inc` is generated from main's `.sym`),
+`basic-reloc.rom` **MOVES**, `overflow.rom` **MOVES** (both because it gains a tenant
+*and* because `overflow/basic-resident-abi.inc` is generated from main's `.sym`),
 `zerobas-main-eu.rom` **MOVES**, `disk.rom` **HOLDS at `2c630d3d…`** (no disk-side
 byte is written).
 
@@ -490,7 +490,7 @@ invocation the runner actually makes**.
 | **K-FA3** | `ex_field`: `call tgt_parse_fld` → `call var_name_key` | every `d.*` array row **and** every `s.*` array row (nothing was recorded to find) | `d.ctl`, `s.fld` |
 | **K-FA4** | `lrset_common`: `call tgt_parse_fld` → `call var_name_key` | every `s.*`/`r.*` array row | 🎯 **`d.ary`/`d.aryvar`/`d.ary2d`** — the mirror of K-FA3, and what proves the two parse sites are independently wired |
 | **K-FA5** | `tgt_parse_fld`: `jp nz,fp_runtime_error` → 3 × `nop` | 🎯 **`d.aryoor` and `s.fldaryoor` ONLY** | the other 11 rows |
-| **K-FA6** | the `lrset_store` stub: `3*SUBROM_IDX_LRSETST` → `3*SUBROM_IDX_PING` | every `s.*`/`r.*` row, **`s.fld` included** | every `d.*` row — proves the tenant IS the store |
+| **K-FA6** | the `lrset_store` stub: `3*OVF_IDX_LRSETST` → `3*OVF_IDX_PING` | every `s.*`/`r.*` row, **`s.fld` included** | every `d.*` row — proves the tenant IS the store |
 | **K-FA7** | the §4.2 assert: `> $7FFF` → `> $0100` | **the BUILD is refused**, 0 rows scored | — (proves the assert is not vacuous) |
 | **K-FA8** | delete `d.ctl`'s `OPEN` fixture line | exit **2**, 0 scored, `NOT MEASURED` | — (proves the probe fails closed) |
 
@@ -546,7 +546,7 @@ Implemented 2026-08-08 on `main`, based on `8c284ad`.
 |---|---|
 | [`basic/field.asm`](../basic/field.asm) | `tgt_parse_fld` + `fld_key_de` + the §4.2 assert; both parse sites' `call var_name_key` → `call tgt_parse_fld`; `lrset_store`'s 68-byte body replaced by an 11-byte tenant stub |
 | [`sub/lrsetst.asm`](https://github.com/andete/zerobas/blob/eeb4c68dd8da/sub/lrsetst.asm) | **new** — `lrset_store_tenant`, the body verbatim with `pu_deref_body` inlined |
-| [`sub/sub.asm`](../sub/sub.asm) / [`sub/equates.inc`](../sub/equates.inc) / [`basic/sysvars.inc`](../basic/sysvars.inc) | page-0 table row 13, `SUBROM_IDX_LRSETST`, and the stale *"LAST index that fits before the $0038 vector"* note corrected |
+| [`overflow/overflow.asm`](../overflow/overflow.asm) / [`overflow/equates.inc`](../overflow/equates.inc) / [`basic/sysvars.inc`](../basic/sysvars.inc) | page-0 table row 13, `OVF_IDX_LRSETST`, and the stale *"LAST index that fits before the $0038 vector"* note corrected |
 | [`basic/strvar.asm`](../basic/strvar.asm) | `sea_fld`, sited between `str_eval_no` and `str_eval_ok` so its tail falls through |
 | [`basic/arrays.asm`](../basic/arrays.asm) | `str_eval_arr`'s success arm jumps to page 1; the two arms stop sharing a tail |
 | [`probes/basic/basic_probe_fldary.py`](../probes/basic/basic_probe_fldary.py) | **new**, 13 rows, 2 positive controls — one per arm |
@@ -587,7 +587,7 @@ per-arm split in the row set rather than by re-reading the source.
 
 ⚠️ **(b) The sub-ROM's JUMP-TABLE ROW is 3 bytes and §6.4's table did not have a
 line for it.** The carve was priced as *body − `call` + inline* = 70; a tenant
-also costs one `jp` row in `sub_p0_table`, so it is **73**. A page-0 tenant is
+also costs one `jp` row in `ovf_p0_table`, so it is **73**. A page-0 tenant is
 never only its body, and this is the first index past the old `$0038` ceiling —
 the row that D-P0BASE made room for is exactly the row that was forgotten.
 
@@ -596,7 +596,7 @@ the row that D-P0BASE made room for is exactly the row that was forgotten.
 | ROM | at `8c284ad` | §6.5 predicted | as built |
 |---|---|---|---|
 | `basic-reloc.rom` | `96c7ec8a…` | MOVES | **`a494c9de…`** ✅ |
-| `sub.rom` | `20b14735…` | MOVES | **`f4c16277…`** ✅ |
+| `overflow.rom` | `20b14735…` | MOVES | **`f4c16277…`** ✅ |
 | `disk.rom` | `2c630d3d…` | **HOLDS** | **`2c630d3d…`** ✅ |
 | `zerobas-main-eu.rom` | `dfeea0a6…` | MOVES | **`7dbdf411…`** ✅ |
 
@@ -683,12 +683,12 @@ element field coexisting in one table, and a green reading there is what makes
 ([[rule-gated-structurally-has-no-knife]]).
 
 ⚠️ **K-FA6's first siting was unbuildable, and the reason generalises.** The cut
-re-pointed the stub at `SUBROM_IDX_PING` — which is defined in
-[`sub/equates.inc`](../sub/equates.inc) and **is not visible to the main-ROM
+re-pointed the stub at `OVF_IDX_PING` — which is defined in
+[`overflow/equates.inc`](../overflow/equates.inc) and **is not visible to the main-ROM
 assembly at all**; only the indices mirrored into
 [`basic/sysvars.inc`](../basic/sysvars.inc) are. `pasmo` refused with *"Symbol
-'SUBROM_IDX_PING' is undefined"* and the runner correctly scored `ABORT(build)`
-rather than a miss. Re-sited to `SUBROM_IDX_FLDLOOK` (mirrored, hence visible) it
+'OVF_IDX_PING' is undefined"* and the runner correctly scored `ABORT(build)`
+rather than a miss. Re-sited to `OVF_IDX_FLDLOOK` (mirrored, hence visible) it
 is exact ×2. 🎯 **The two `equ` mirrors are the ABI's known weak seam** — index
 12's own comment says nothing cross-checks them — and a knife is one more way to
 walk into it. Add it to the list beside *"cut a label's BODY, not its

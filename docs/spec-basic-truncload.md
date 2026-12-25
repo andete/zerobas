@@ -1,6 +1,6 @@
 # D-TRUNCLOAD — a truncated tokenised BASIC file: the rule is mapped, the repair is not
 
-*2026-08-30. `basic/cload.asm` (the EOF policy) + `sub/lineedit.asm` (the
+*2026-08-30. `basic/cload.asm` (the EOF policy) + `overflow/lineedit.asm` (the
 bounded relink). Probe `evidence/truncload_probe.py`, 24 rows, two references.*
 
 **Rows: 18 scored, 18 agree, 0 diverge, 6 NO-ORACLE.** All five message
@@ -92,7 +92,7 @@ hung zerobas and not the reference for a reason in a completely different file.
 
 ## 5. 🔴 The hang was `relink`, and it was an equality test
 
-`sub/lineedit.asm`, `rlb_lp`, stopped **only when `HL == PRGEND` exactly**:
+`overflow/lineedit.asm`, `rlb_lp`, stopped **only when `HL == PRGEND` exactly**:
 
 ```
                 ld      a,(PRGEND+1)

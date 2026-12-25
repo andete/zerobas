@@ -186,7 +186,7 @@ consequence of this rule.
 Hand count: `ld de,0` (3) + `ld a,(FPERR)` (3) + `or a` (1) + `ret nz` (1) = 8 B
 inserted; `ld de,0` (3) deleted from the tail. **Net +5 B, exact.**
 
-⚠️ **`sub.rom`'s HASH MOVES ON A MAIN-ONLY CHANGE, AND ITS WALLS DO NOT.**
+⚠️ **`overflow.rom`'s HASH MOVES ON A MAIN-ONLY CHANGE, AND ITS WALLS DO NOT.**
 `tools/gen_resident_abi.py` regenerates sub's view of main's resident ABI from
 `build/basic-reloc.sym` on every build, so a low-region shift rewrites sub's
 call-target immediates without changing its size. A knife runner that hashes all
@@ -251,7 +251,7 @@ zerobas; the references are constants).
 | K-TF3 | the `ERRMARK` store dropped | **which** of the two stores the readers consult |
 
 All three cuts are byte-neutral (`ret nz` → `nop` / `ret z`; `ld (ERRMARK),a` →
-three `nop`s), which is confirmed by `sub.rom`'s hash staying at `071347df`
+three `nop`s), which is confirmed by `overflow.rom`'s hash staying at `071347df`
 across every cut — no main symbol moved, so the regenerated resident ABI did not
 either (contrast §6's warning about a non-neutral change).
 

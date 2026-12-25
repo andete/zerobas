@@ -174,7 +174,7 @@ def build_rev(zerobas_dir, rev, cbios):
     # ROM builds only (no emulator): the argv is a literal list (tools/check_probe_preflight.py)
     # build/sub2.rom only for a REV that still has zerobas-sub2 (retired by
     # D-SUB2RETIRE step 2f, 2026-11-04): a later rev has no rule for it.
-    r = subprocess.run(["make", "-C", d, "build/zerobas-main-eu.rom", "build/basic-reloc.sym", "build/sub.rom",
+    r = subprocess.run(["make", "-C", d, "build/zerobas-main-eu.rom", "build/basic-reloc.sym", "build/overflow.rom",
                         "build/disk.rom", "CBIOS=" + cbios], capture_output=True, text=True)
     if not r.returncode and os.path.exists(os.path.join(d, "sub2", "sub2.asm")):
         r = subprocess.run(["make", "-C", d, "build/sub2.rom"], capture_output=True, text=True)

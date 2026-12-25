@@ -68,7 +68,7 @@ MACHINE_REF  = "Philips_VG_8020"
 
 # The zerobas side runs on a machine whose BUILT-IN ROM is zerobas: by default
 # zerobas_MSX1_EU_DISK, which carries the merged main ROM in slot 0 and the
-# sub-ROM in 3-2, and whose <CassettePort/> is in the generated XML.
+# overflow ROM in 3-2, and whose <CassettePort/> is in the generated XML.
 # `--machine <name>` (or $ZEROBAS_BASIC_MACHINE) picks another such machine.
 ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE") or "zerobas_MSX1_EU_DISK"
 

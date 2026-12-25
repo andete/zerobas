@@ -16,12 +16,12 @@ are **worth**.
 | site | what it is |
 |---|---|
 | [`basic/island-font.asm try_init_slot`](../basic/island-font.asm) | `IYh` = slot id for `CALSLT` |
-| [`basic/subromcall.asm subrom_call`](../basic/subromcall.asm) | `IYh` = sub-ROM slot id (`CALSLT` ABI) |
+| [`basic/ovfcall.asm ovf_call`](../basic/ovfcall.asm) | `IYh` = sub-ROM slot id (`CALSLT` ABI) |
 | [`disk/driver.asm write_sector`](../disk/driver.asm) | `IYh` = disk-ROM slot id |
 
 All three are the **MSX inter-slot call ABI**, not register allocation. So `IY`
 is already spoken for on any path that reaches a BIOS or sub-ROM call, and `IX`
-is a working pointer in the busiest files (167 refs in `sub/strheap.asm`, 136 in
+is a working pointer in the busiest files (167 refs in `overflow/strheap.asm`, 136 in
 `sub/arrays.asm`, 99 in `basic/expr.asm`).
 
 ## 3. 🎯 The prefix byte decides the whole size axis

@@ -1,6 +1,6 @@
 # D-STRLONG — the STRMAX clamp raises instead of truncating, and the error tail rejoins the fold
 
-*2026-08-28. Subject: `sh_append` (`sub/strheap.asm`) and `str_concat_tail`
+*2026-08-28. Subject: `sh_append` (`overflow/strheap.asm`) and `str_concat_tail`
 (`basic/str-engine.asm`). Filed by D-CONCATPEAK
 ([`docs/spec-concatpeak.md`](spec-concatpeak.md) §8) as a pre-existing
 divergence found while testing a path its own rows never reach.*
@@ -134,7 +134,7 @@ touched via `try/finally` AND `atexit` (D-KNIFEGUARD).
 
 | knife | cut | must move |
 |---|---|---|
-| K-SL1 | put the clamp back (`sub/strheap.asm`) | the over-STRMAX rows → 255 / `AAA` |
+| K-SL1 | put the clamp back (`overflow/strheap.asm`) | the over-STRMAX rows → 255 / `AAA` |
 | K-SL2 | `FPERR_STRLONG` → `FPERR_STROOM` (`str-engine.asm`) | those rows → ERR 14 |
 | K-SL3 | `db 15` → `db 14` (`interp.asm`) | the same, via a DIFFERENT site — proves the dense slot is the one indexed |
 | K-SL5 | put the old `ret` back in the error tail | exactly the 4 pending-term rows → `Type mismatch`; the 3 with nothing pending must NOT move |

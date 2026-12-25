@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """D-INSTR128 knife on `make instr128-acceptance`.
 
-K-I2  sub/strheap.asm sis_next: the wrap guard (`jr z,sis_zero` after
+K-I2  overflow/strheap.asm sis_next: the wrap guard (`jr z,sis_zero` after
       start++) dropped. Predicted: the 255-long no-match row never returns on
       zerobas (start wraps 255 -> 0 and the search restarts below the body),
       reads None, and the gate goes RED on `none255` only.
@@ -24,7 +24,7 @@ sys.path.insert(0, os.path.join(REPO, "scratchpad"))
 import knife_guard                                 # noqa: E402
 
 TMP = os.path.join(tempfile.gettempdir(), "zerobas", "instr128_knife")
-SRC = os.path.join(REPO, "sub/strheap.asm")
+SRC = os.path.join(REPO, "overflow/strheap.asm")
 OLD = "                jr      z,sis_zero          ; D-INSTR128: past 255 -- the last start\n"
 NEW = "                                            ; D-INSTR128: past 255 -- the last start\n"
 

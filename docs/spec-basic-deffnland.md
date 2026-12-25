@@ -126,7 +126,7 @@ D-DEFFNEV precisely because the tenant was a stub.
 FAC/FACTYP hold the RHS's own float value)"*, and `fac_to_int_strict` is
 literally `cp 2 / ret z` — it does not re-derive from FAC. The servicer's
 request 1 (`call eval`) and request 2 (`call var_store_fac`) are separated by a
-whole tenant bounce, and `subrom_call`'s own header says CALSLT clobbers all
+whole tenant bounce, and `ovf_call`'s own header says CALSLT clobbers all
 registers on the way back.
 
 So **every INT-typed actual and every `DEFINT`/`%` function would have been
@@ -140,7 +140,7 @@ resident half, whose stack is the one thing a tenant re-entry cannot disturb.
 
 🔬 **K-DE1 CUTS, AND IT CUTS WIDER THAN PREDICTED.**
 `evidence/deffn_de_knife.py` deletes the two bytes (main `031184d9` →
-`0b2a239f`, `sub.rom` unchanged as a page-1 edit should leave it) and
+`0b2a239f`, `overflow.rom` unchanged as a page-1 edit should leave it) and
 `deffn-strict` goes from 0 to **31 of 69 rows divergent**; restoring by writing
 the bytes back returns main to `031184d9` exactly. **The prediction was "the
 DEFINT rows" and that was too narrow** — an integer LITERAL actual is FACTYP=2
@@ -154,7 +154,7 @@ one bounce further out.
 ON THIS MACHINE AND BEEN WRONG.** C-BIOS's own `calslt` is `ex af,af' / exx` at
 entry and the mirrored pair on the way out, so it *does* hand the callee's DE
 back; a tenant-side `push de`/`pop de` would have passed the battery for a
-reason that is a property of one BIOS. `subrom_call` documents the opposite,
+reason that is a property of one BIOS. `ovf_call` documents the opposite,
 and every other tenant in this tree marshals through RAM. **2 B in main is a
 claim about the protocol; 2 B in the tenant would have been a claim about
 C-BIOS.**
@@ -421,7 +421,7 @@ and uses it only to assert that a knife MOVED the image.
 
 ⚠️ **TWO ARTEFACTS, TWO HASHES, ONE BUILD — do not read them as a
 contradiction.** These suites hash `build/basic-reloc.rom` (the relocated BASIC,
-22510 B) and `build/sub.rom`; the rest of this document quotes
+22510 B) and `build/overflow.rom`; the rest of this document quotes
 `build/zerobas-main-eu.rom` (the merged 32 KB cartridge image). For this build
 they are `7942cc20` / `34bb8554` and `031184d9` / `34bb8554` respectively. It is
 the same trap as §7's pinned-baseline claim in miniature: **a hexadecimal

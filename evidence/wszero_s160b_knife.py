@@ -10,7 +10,7 @@ K-WS88 table entries 6 and 7 swapped (HEX$ runs OCT$'s builder and back) ->
 import os, subprocess, sys
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(REPO)
-F = "sub/strheap.asm"
+F = "overflow/strheap.asm"
 OLD = ("                dw      sh_hex_build        ; 6  HEX$\n"
        "                dw      sh_oct_build        ; 7  OCT$\n")
 NEW = ("                dw      sh_oct_build        ; 6  KNIFE\n"

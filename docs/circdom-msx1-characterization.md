@@ -330,7 +330,7 @@ proved rather than claimed.
 | `basic-reloc.rom` | unchanged | **`8e5391b3`** unchanged |
 | `disk.rom` | unchanged | **`2c630d3d`** unchanged |
 | `zerobas-main-eu.rom` | unchanged | **`01ab88f1`** unchanged |
-| `sub.rom` | **moves** (page-1 tenant edit) | `c2292117` → **`8161c1a2`** |
+| `overflow.rom` | **moves** (page-1 tenant edit) | `c2292117` → **`8161c1a2`** |
 
 4/4 hash predictions exact. A page-1 sub-tenant edit leaves every main-ROM image
 alone — the converse of D-NEG8K's "a low-region edit is never sub-ROM-neutral".
@@ -343,14 +343,14 @@ Runner: [`evidence/circdom_knives.py`](../evidence/circdom_knives.py). Subject
 is the probe invoked directly (never `make`); snapshot restore in a `finally`;
 build before the baseline; each cut site asserted to occur **exactly once**; the
 probe's footer required on every run so a crashed prefix cannot read as a cut;
-baseline refused unless it is green with ≥250 rows and `sub.rom` is the
+baseline refused unless it is green with ≥250 rows and `overflow.rom` is the
 post-slice image. All four cuts are **byte-neutral opcode swaps**.
 
 ### Predictions, written before the run
 
 | knife | cut | predicted |
 |---|---|---|
-| **K-CD1** | `call flt_to_int16` → `call cpt_round` in `cpt_asp_scale256` — the exact inverse of the slice's only functional edit | **3 rows**: `ell_a03r128`, `ell_a055r128`, `ell_a01r255`. The two controls and `ell_r700a0137` (aspect .137 → 35.07, floor == round) must **stay green**. And `sub.rom` must rebuild to the **pre-slice `c2292117`, byte for byte** |
+| **K-CD1** | `call flt_to_int16` → `call cpt_round` in `cpt_asp_scale256` — the exact inverse of the slice's only functional edit | **3 rows**: `ell_a03r128`, `ell_a055r128`, `ell_a01r255`. The two controls and `ell_r700a0137` (aspect .137 → 35.07, floor == round) must **stay green**. And `overflow.rom` must rebuild to the **pre-slice `c2292117`, byte for byte** |
 | **K-CD2** | `call flt_to_int16` → `ld de,256` — pin ASPS, no scaling at all | **11 rows**: all six new rows plus the five pre-existing aspect rows `ell_a025`, `ell_a05`, `ell_a2`, `ell_a3`, `ell_a05r15`. Falsifies that these rows read `GFX_ASPS` at all |
 | **K-CD3** | `ld de,128` → `ld de,0` in `gfx_circ_scale` — round down instead of half-up | **exactly 5 rows**: `ell_a3`, `ell_a05r15`, `ell_a01r255`, `ell_a07r128`, `ell_r700a0137`. Hand-computed per row from `(v*ASPS)>>8` vs `(v*ASPS+128)>>8`, so this predicts **which** rows move, not just how many — `ell_a03r128`, `ell_a055r128`, `ell_a025r128`, `ell_a025`, `ell_a05`, `ell_a2` must **not** move |
 | **K-CD4** | band clamp `min(23,…)` → `min(5,…)` | **no rows at all**: `_assert_band_clamp_is_noop` must fire and abort the probe with an `AssertionError` and **no footer**. The subject is the gate's own guard — a knife that reddens nothing here would mean the guard is decorative |
@@ -380,12 +380,12 @@ all; a runner without one would never have printed the number to notice.
 | **K-CD3** | **5 named rows** | **11 rows** — all 5 predicted moved (`missing = []`), plus 6 more | 🔴 **MISS** |
 | **K-CD4** | abort in the guard, no footer | `AssertionError`, no footer, rc 1 | **EXACT** |
 
-**K-CD1 also rebuilt `sub.rom` to `c2292117` — the pre-slice hash, byte for
+**K-CD1 also rebuilt `overflow.rom` to `c2292117` — the pre-slice hash, byte for
 byte.** The slice's only functional edit is one call target, and reverting it
 reproduces the previous ROM exactly; that is the cheapest correctness proof
 available and it cost one hash comparison.
 
-Tree restored from the snapshot and rebuilt: `sub.rom 8161c1a2` (OK).
+Tree restored from the snapshot and rebuilt: `overflow.rom 8161c1a2` (OK).
 
 ### 🔴 Why K-CD3 missed — I predicted against my own summary, not against the row
 
@@ -426,7 +426,7 @@ Baseline 301 PASS / 0 FAIL (294 keys after the label collapse noted above).
 | **K-CD3** | the round-2 measured set (11), round-3 rows deliberately excluded | 16 — the round-2 half reproduced **exactly**, and all five round-3 rows moved | **not a prediction** — see below |
 | **K-CD4** | abort in the guard, no footer | `AssertionError`, no footer, rc 1 | **EXACT** |
 
-**K-CD1 again rebuilt `sub.rom` to `c2292117`, the pre-slice hash, byte for
+**K-CD1 again rebuilt `overflow.rom` to `c2292117`, the pre-slice hash, byte for
 byte** — and this time it carries the round-3 finding: the three `aspect >= 1`
 rows go red under the reverted fix, so **the pre-fix tree was wrong on that
 branch too**. That was an inference in §5.1 and is a measurement here.

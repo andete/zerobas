@@ -40,13 +40,13 @@ one. They are the tool's actual content — the fixed-point loop is the easy par
 | 3 | closure follows **every identifier a span mentions**, not just `call`/`jp`/`jr`/`djnz` | misses DATA references — `ld hl,zkey_hook` is how `keytrap.asm`'s `$0038` hook read as promotable |
 | 4 | **each build walked separately, with its own include closure and seeds** | "dead" is per-build: `disk_putword` is dead in main, live in sub, and its caller sits outside `main.asm`'s closure entirely |
 | 5 🔴 | the main seed scrape reads the **CODE COLUMN** of `tools/`, not whole files | a comment is not a reference: prose kept **24 B** of dead main code invisible to this gate, and the prose that hid it was the note explaining that span's removal from the other build — §10 |
-| 6 🔴 | the main build is seeded from the **generated `sub/basic-resident-abi.inc`**, never from a scrape of `sub/` | a name is not a route: a `call` in `sub/` code seeded the MAIN label of that name even when it resolved sub-locally, which is the normal case. **20 B on main page 1**, orphaned and hidden by the same eviction commits — §11 |
+| 6 🔴 | the main build is seeded from the **generated `overflow/basic-resident-abi.inc`**, never from a scrape of `sub/` | a name is not a route: a `call` in `sub/` code seeded the MAIN label of that name even when it resolved sub-locally, which is the normal case. **20 B on main page 1**, orphaned and hidden by the same eviction commits — §11 |
 | 7 🔴 | a **prologue that emits nothing** confers no fallthrough on its file's first label | fix (2)'s always-live prologue also carried a fallthrough edge, and 42 of 49 main prologues are comments only — so 42 first labels were live **by construction**, unreportable by any seed set. §12 |
 
 ### 2.2 Seeds — and why the choice matters more than the algorithm
 
 * **main build**: `init` (the cartridge header's entry) + the **generated
-  resident-ABI import** `sub/basic-resident-abi.inc` (fix 6, §11) + every label named
+  resident-ABI import** `overflow/basic-resident-abi.inc` (fix 6, §11) + every label named
   in the **code column** of `tools/` — prose does not seed, see fix 5 and §10.
   ⚠️ **NOT `sub/`** — fix 6: the sub build reaches main only through that import, so
   scraping `sub/` seeded 53 names that resolve sub-locally.
@@ -56,7 +56,7 @@ one. They are the tool's actual content — the fixed-point loop is the easy par
   16 dead spans and 4.**
 * **sub build**: the page-0 and page-1 **entry-table** tenants (via `ctc.page0_seeds`
   / `page1_seeds`) + all prologues. This set is *closed and provably complete*: the
-  main ROM can only reach sub code through `SUBROM_ENTRY_BASE_P0/_P1 + 3*index`, so
+  main ROM can only reach sub code through `OVF_ENTRY_BASE_P0/_P1 + 3*index`, so
   the two tables are the entire external surface.
 
 `init`, the sub entry-table tenants and the resident-ABI import are each **asserted
@@ -74,7 +74,7 @@ old sentence was true of it.
 | build | dead spans | bytes | detail |
 |---|---|---|---|
 | main (`basic/main.asm`) | **0** | 0 | R1 cleared it |
-| sub (`sub/sub.asm`) | **2** | **40** | below |
+| sub (`overflow/overflow.asm`) | **2** | **40** | below |
 
 | span | file | bytes | verdict |
 |---|---|---|---|
@@ -122,23 +122,23 @@ resolve.
 Also expose `make deadcode` to print the report without failing, for use while
 developing a routine ahead of its caller.
 
-⚠️ **`build/sub.sym` ordering.** `$(SUB_ROM)` already depends on `$(RELOC_SYM)`
-through `sub/basic-resident-abi.inc`, and `$(RELOC_SYM)` must never depend back on
-`$(SUB_ROM)` — that is the documented build-graph cycle the Makefile is shaped to
+⚠️ **`build/overflow.sym` ordering.** `$(OVF_ROM)` already depends on `$(RELOC_SYM)`
+through `overflow/basic-resident-abi.inc`, and `$(RELOC_SYM)` must never depend back on
+`$(OVF_ROM)` — that is the documented build-graph cycle the Makefile is shaped to
 avoid. The gate therefore hangs off the **`basic-reloc` PHONY target** (which already
-depends on `$(SUB_ROM)`), never off the `$(RELOC_SYM)` file rule.
+depends on `$(OVF_ROM)`), never off the `$(RELOC_SYM)` file rule.
 
 ---
 
 ## 6. Gates for this slice
 
-It adds a gate and deletes 24 B of `sub.rom`, so:
+It adds a gate and deletes 24 B of `overflow.rom`, so:
 
 | gate | expected |
 |---|---|
 | `rm -rf build && make basic-reloc` | **low 80 B free, page 1 49 B free — UNCHANGED.** R1's walls are the standing measurement; this slice must not move them. |
 | `build/basic-reloc.rom` | **byte-identical** — nothing in `basic/` changes |
-| `build/sub.rom` | **changes by exactly −24 B of content** (`gfx_border_read`); the image stays 32768 B padded, so compare the pre-pad content boundary, not the file size |
+| `build/overflow.rom` | **changes by exactly −24 B of content** (`gfx_border_read`); the image stays 32768 B padded, so compare the pre-pad content boundary, not the file size |
 | `make unit-test` | 54/54 |
 | `make deadcode` | main 0 dead, sub 0 non-allowlisted dead |
 | full suite | diskbasic 34/34 · bdos 12/12 · fat-error 7/7 · abort 31/31 · error-trap ALL PASS · chancost 39/1 · probe · machines |
@@ -173,7 +173,7 @@ still fails its job if it can go quietly blind.
 stale comments. It is orphaned by a bug fix, not deliberately kept, and leaving
 superseded code in place beside comments that call it live is exactly the doc debt this
 project treats as a co-equal deliverable. **Recommendation: delete.** The counter-case
-is that `sub.rom` has 7411 B free so the bytes do not matter — true, but the confusion
+is that `overflow.rom` has 7411 B free so the bytes do not matter — true, but the confusion
 does.
 
 **Q2 — hard gate in `make basic-reloc`, or `make deadcode` only?**
@@ -204,7 +204,7 @@ non-allowlisted** (1375 spans, 98 seeds, 1 allowlisted).
 |---|---|
 | walls (clean build) | **low 80 B / page 1 49 B — UNCHANGED** ✅ |
 | `build/basic-reloc.rom` | **byte-identical** to `2aee774` ✅ (nothing in `basic/` changed) |
-| `build/sub.rom` page-0 content | `$302A → $3012` = **−24 B exactly** ✅; page 1 unchanged; file still 32768 B padded |
+| `build/overflow.rom` page-0 content | `$302A → $3012` = **−24 B exactly** ✅; page 1 unchanged; file still 32768 B padded |
 | sub page-0 free | 4054 B → **4078 B** |
 
 Q1 taken as recommended: `gfx_border_read` **deleted**, and the three comments that
@@ -291,7 +291,7 @@ diff between two different logical points** — so it failed loudly instead of
 fabricating a converged reading.
 
 Why it is not this slice: the side that failed is the **stock oracle**, and this slice
-changes 24 B of zerobas's own `sub.rom`, which cannot influence it. `GET(RDBLK)`
+changes 24 B of zerobas's own `overflow.rom`, which cannot influence it. `GET(RDBLK)`
 then **converged standalone AND in a full re-run of the byte-identical build**
 (34/34).
 
@@ -322,7 +322,7 @@ seed. So:
 
 🎯 **The prose that hid the first one was the comment explaining that span's
 removal from the OTHER build.** D-FNRUN killed `parse_close_run`'s 6 B head and
-noticed the gate had never asked for it; D-FNEXPR2's note in `sub/bload.asm`,
+noticed the gate had never asked for it; D-FNEXPR2's note in `overflow/bload.asm`,
 written one commit earlier to record that the head was dead on the sub side, was
 what kept the main label alive. **Documenting a removal is what stopped the gate
 asking for the same removal in the other build** — see
@@ -416,7 +416,7 @@ main label of that name is a 4 B `DISKOP_SEL_*` bounce in
 
 **Measured 2026-08-21: dropping those four names from the seed set reports 4 spans,
 16 B, all PAGE 1** — where the wall reads 11 B. Not shipped: the true main-external
-surface is the generated [`sub/basic-resident-abi.inc`](../sub/basic-resident-abi.inc)
+surface is the generated [`overflow/basic-resident-abi.inc`](../overflow/basic-resident-abi.inc)
 (**12** symbols, none of them these four) plus whatever `tools/` looks up by name, and
 re-seeding from that is a redesign, not a strip. Each of the four also needs the same
 per-span triage the 24 B got — they are 4 of ~15 sibling bounces, and deleting part of
@@ -480,7 +480,7 @@ build loudly on an undefined symbol.
 ⚠️ **The counter-example §10.4 flagged, settled per body.** `basic/format-body.inc`
 and `basic/randio-body.inc` both `call write_sector`, and `basic/fat-prim-body.inc`
 calls the other three *and defines three of the names*. All three bodies are in
-`sub/sub.asm`'s include closure and **none** is in `basic/main.asm`'s — checked per
+`overflow/overflow.asm`'s include closure and **none** is in `basic/main.asm`'s — checked per
 file, not inferred from the sweep's own answer. `disk/` is a third build entirely,
 with its own `disk/fat.asm` defining its own `read_sector`; it includes nothing from
 `basic/`.
@@ -493,7 +493,7 @@ went callerless.
 
 ### 11.3 The fix — the real surface, not a narrower proxy
 
-`sub/basic-resident-abi.inc` is **GENERATED** (`tools/gen_resident_abi.py`) and is
+`overflow/basic-resident-abi.inc` is **GENERATED** (`tools/gen_resident_abi.py`) and is
 the **only file in the tree that imports a main address**. Anything else a sub file
 names resolves sub-locally, or the sub build does not assemble. So that import list
 **is** the sub→main surface rather than a proxy for it — a strictly stronger claim
@@ -638,7 +638,7 @@ never at `fat_io_open` — D-BLNF's whole point is telling NOT FOUND from a moun
 fault *without* the mount. So `fat_io_open`'s 4 B (`call fat_mount` + `ret c`) are
 dead in sub and load-bearing in main: fix (4)'s shape exactly.
 
-Fix (4)'s remedy is `IF SUB_BUILD`, and it is **declined here, with a reason**:
+Fix (4)'s remedy is `IF OVF_BUILD`, and it is **declined here, with a reason**:
 byte-identical sharing is this file's *stated design property* — "the identical
 source text becomes a cross-slot round trip on one side and four plain in-page
 calls on the other" — and **4 B of a page with 1624 B free (2026-08-22) does not
@@ -682,11 +682,11 @@ and nothing ever runs off the end of a string.
 | build | edges cut | new findings | bytes |
 |---|---|---|---|
 | main | 43 | 1 — `ex_sep` | 4 B |
-| sub | 77 | 4 — `tkf_ref65535`, `tkf_ref32768`, `sub_p1_table`, `em_ill_direct` | 97 B |
+| sub | 77 | 4 — `tkf_ref65535`, `tkf_ref32768`, `ovf_p1_table`, `em_ill_direct` | 97 B |
 
-⚠️ **NOT shipped, and the sub column says why: `sub_p1_table` (72 B) is the page-1
+⚠️ **NOT shipped, and the sub column says why: `ovf_p1_table` (72 B) is the page-1
 ENTRY TABLE.** It is unmistakably live — the main ROM reaches it by *address
-arithmetic* (`SUBROM_ENTRY_BASE_P1 + 3*index`), which no name-following model can
+arithmetic* (`OVF_ENTRY_BASE_P1 + 3*index`), which no name-following model can
 see. So this change does not just find dead code, it surfaces a whole class of
 **labels reached by arithmetic rather than by name**, and each needs a seed or an
 allowlist entry with a reason before the gate could be believed. That is its own

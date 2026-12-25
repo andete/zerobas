@@ -78,7 +78,7 @@ def main() -> int:
           "     1  REAL DEFECT   sound.asm's GICINI deferral -> D-GICINI, 6 rows\n"
           "     4  STALE PROSE   strvar.asm 'NO string functions', traps.asm\n"
           "                      'KEY/SPRITE arrive with T3/T4', save.asm's future\n"
-          "                      tense, sub/sub.asm 'no real tenants yet'\n"
+          "                      tense, overflow/overflow.asm 'no real tenants yet'\n"
           "     4  ALREADY FIXED the sysvars.inc rows this sweep itself found\n"
           "    21  DESCRIPTIVE   'the Phase-1.5 HOST side', 'arrives with FPERR\n"
           "                      clean' -- a phase NAME or a runtime event, not a\n"

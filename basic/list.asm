@@ -6,8 +6,8 @@
 ;
 ; LIST walks the stored numbered-line program and prints each line as source text:
 ; the decimal line number, a space, the de-tokenised body, then CR/LF. The
-; detokeniser body is basic/detok.inc, which runs as a sub-ROM page-0 tenant
-; (sub/detok.asm); `detok` here is the stub that calls it and prints the result.
+; detokeniser body is basic/detok.inc, which runs as an overflow ROM page-0 tenant
+; (overflow/detok.asm); `detok` here is the stub that calls it and prints the result.
 ; It renders every token the tokeniser can emit, so it covers the same token set
 ; as `tok_skip` (interp.asm).
 ;
@@ -34,7 +34,7 @@
 
 ; --- ex_list: LIST [<lo>][-[<hi>]] ------------------------------------------
 ; HL enters on the LIST token (the es_hit contract). This is the marshalling head;
-; the argument parse is sub/lineedit.asm's le_lstrange.
+; the argument parse is overflow/lineedit.asm's le_lstrange.
 ;
 ; Only the parse goes sub-side: list_walk prints through pchar (main page 1) and
 ; reaches the detokeniser by CALSLT to a page-0 tenant, and a page-1 tenant has
@@ -92,7 +92,7 @@ err_notopen_raise:                          ; EOF()/LOF() on a closed channel (E
 
 ; --- lst_setall / list_all: the WHOLE program ------------------------------
 ; list_walk has three callers and a LIST range must not leak into two of them
-; (spec §3.3): SAVE ,A and SAVE "CAS:" (sub/loadsave.asm, through p0cb) drive the
+; (spec §3.3): SAVE ,A and SAVE "CAS:" (overflow/loadsave.asm, through p0cb) drive the
 ; same walk to disk and tape, and a leftover `LIST 20-30` would make `SAVE"F",A`
 ; write two lines. They call list_all, which resets the range to 0..65535.
 lst_setall:
@@ -107,7 +107,7 @@ list_all:
 
 ; --- list_walk: walk the stored program, emitting each line as "number space
 ; detokenised-body CRLF" through pchar. It writes to the screen for LIST, to the
-; printer for LLIST (PRTFLG) and to file 0 for SAVE ,A (PTRFIL, sub/loadsave.asm), so the one detokeniser feeds both. Returns after
+; printer for LLIST (PRTFLG) and to file 0 for SAVE ,A (PTRFIL, overflow/loadsave.asm), so the one detokeniser feeds both. Returns after
 ; the $0000 end-of-program link. Clean-room: our own detokeniser; the ASCII listing
 ; format is the public MSX-BASIC language reference.
 list_walk:
@@ -171,8 +171,8 @@ list_num:
                 jr      ln_div_entry        ; print HL as bare unsigned decimal
 
 ; --- detok: render the crunched token body at (HL) -------------------------
-; The detokeniser body (basic/detok.inc) lives in sub-ROM page 0 (sub/detok.asm;
-; docs/spec-basic-subrom-wave3-detok.md),
+; The detokeniser body (basic/detok.inc) lives in overflow ROM page 0 (overflow/detok.asm;
+; docs/spec-basic-overflow-rom-wave3-detok.md),
 ; where pchar/print_string are re-bound to DETOKBUF appends. `detok` here is a
 ; dispatch stub that CALSLTs the core once per line to fill DETOKBUF, then drains it
 ; through the real pchar, so the one core feeds both
@@ -185,8 +185,8 @@ detok:
                 ld      bc,0
 de_win:
                 ld      (DB_SKIP),bc
-                ld      ix,SUBROM_ENTRY_BASE_P0 + 3*SUBROM_IDX_DETOK
-                call    subrom_call         ; HL=token body in; the core fills DB_WIN
+                ld      ix,OVF_ENTRY_BASE_P0 + 3*OVF_IDX_DETOK
+                call    ovf_call         ; HL=token body in; the core fills DB_WIN
                                             ; (0-terminated)
                 call    print_dbwin         ; drain the window -> pchar (PRINT's output)
                 ld      a,(DB_MORE)

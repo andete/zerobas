@@ -77,7 +77,7 @@ def main():
     r = re.findall(r"\[[^\]\"]*\]", raw)
     print("reading:", " ".join(r[-1].split()) if r else "NO READING")
     tabs = {n: syms(os.path.join(REPO, "build", f)) for n, f in
-            (("main", "basic-reloc.sym"), ("sub", "sub.sym"), ("disk", "disk.sym"))}
+            (("main", "basic-reloc.sym"), ("sub", "overflow.sym"), ("disk", "disk.sym"))}
     for l in open(log):
         if l.startswith("b "):
             print("  bp", l.split()[1], "A8=" + l.split()[2])

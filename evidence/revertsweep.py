@@ -43,7 +43,7 @@ TREES = ("basic", "sub", "disk", "tape")
 #   `had to put`  matched basic/sysvars.inc's *"D-LINEMAX had to put it
 #                 somewhere, and it cost 1792 B of TXTMAX"* -- a PLACEMENT COST,
 #                 not a reversal. Too generic to keep.
-#   the DRAFT exclusion below kills sub/punum.asm's *"The first attempt at this
+#   the DRAFT exclusion below kills overflow/punum.asm's *"The first attempt at this
 #                 (D-PUDOT, reverted) juggled it through push/pop"* -- a
 #                 discarded DRAFT inside a slice that then shipped a better
 #                 design. Its ✅ is correct; what was reverted is not its subject.
@@ -102,7 +102,7 @@ def main() -> int:
                     continue
                 window = "\n".join(lines[max(0, i - NEAR):i + NEAR + 1])
                 # 🔴 THE DRAFT TEST READS THE WINDOW, NOT THE LINE, AND THE FIRST
-                # CUT READ THE LINE. sub/punum.asm wraps mid-sentence: "The first
+                # CUT READ THE LINE. overflow/punum.asm wraps mid-sentence: "The first
                 # attempt at this (D-PUDOT," ends one line and "reverted) juggled
                 # it through push/pop" begins the next, so a line-scoped
                 # exclusion saw `reverted` with no `attempt` beside it and kept a

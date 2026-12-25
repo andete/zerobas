@@ -12,7 +12,7 @@ are facts; **the targets are proposals, to be decided before code changes**.
 | Free for BASIC beside C-BIOS's BIOS | about 21.7 KB | about 21 KB (turbo R 20.5) |
 | Sub-ROM | none | 16 KB, about 8 KB free beside C-BIOS's part |
 
-Ours today is about 38.0 KB: 18.1 in the main ROM and 19.9 in a sub-ROM of our own, which no real MSX1 has.
+Ours today is about 38.0 KB: 18.1 in the main ROM and 19.9 in an overflow ROM of our own, which no real MSX1 has.
 
 ## Where the references run each statement
 
@@ -44,7 +44,7 @@ What follows from it:
 - **The MSX2 difference is small and clear**: the statements with a sub-ROM entry. On MSX1 their code is in the main ROM; on the
   others the main ROM calls the entry, and the MSX2 statements come with it.
 - **The MSX2+ and turbo R add no place of their own** in these rows. `CALL PAUSE`, `CALL PCMPLY` and the kanji statements are not measured.
-- Our own sub-ROM has no counterpart on a real machine. It goes when the main ROM holds everything.
+- Our overflow ROM has no counterpart on a real machine. It goes when the main ROM holds everything.
 
 ## The size of each part
 
@@ -52,7 +52,7 @@ The bytes are label spans, every file counted; when the shrinking began they wer
 is an estimate, as no reference ROM was read. The room on MSX1 is 21,300 bytes. Files and tape had 1,500 at first; the published
 addresses of the file routines ($6A0E to $73E5) say about 2,500, so 1,000 bytes are still to be found in the other parts.
 
-| Part | Main | Our sub-ROM | Today | Target |
+| Part | Main | Our overflow ROM | Today | Target |
 |---|---|---|---|---|
 | Running a program: dispatch, `FOR`, `IF`, program store | 5,097 | 760 | 5,857 | 3,100 |
 | Typing and listing: editor, tokeniser, `LIST`, keyword table | 243 | 5,321 | 5,564 | 2,800 |
@@ -87,12 +87,12 @@ Slower than the VG-8020 when this began, by more than 5% (cycles, VG-8020 and ou
 
 Joost, 2026-12-24: the places before the shrinking.
 
-1. **BASIC on an MSX2 machine**, still with our own sub-ROM next to C-BIOS's, so that every later choice is tested on both. A test
+1. **BASIC on an MSX2 machine**, still with our overflow ROM next to C-BIOS's, so that every later choice is tested on both. A test
    machine; not shipped.
 2. **The sub-ROM statements** to C-BIOS's sub-ROM on MSX2 and up, at the published entries, and the MSX2 statements with them.
 3. **Smaller designs, one part at a time**, those furthest over target first: drawing, files and tape, running a program, strings,
    typing and listing.
-4. Our own sub-ROM goes when it is empty.
+4. Our overflow ROM goes when it is empty.
 
 ## Step 3: smaller designs
 
@@ -190,4 +190,4 @@ statements; the published entries keep their addresses, and `msx2stage-acceptanc
 ## Open
 
 - The aim on MSX1 is 32 KB. Whether a part that cannot reach its target may stay in a second ROM is decided when one gets stuck.
-- The slot of our sub-ROM on MSX2 and up meanwhile: 3-0 holds C-BIOS's there.
+- The slot of our overflow ROM on MSX2 and up meanwhile: 3-0 holds C-BIOS's there.

@@ -45,7 +45,7 @@ Hazards checked per split point: a 1-byte `db <opcode>` skip trick just before
 the transfer that would swallow it (then execution falls through after all);
 `jr`/`djnz` whose span crosses P and would overflow +/-128 once P grows by
 gap+len; labels inside [b, PIN+len) (they move: harmless for `jp`/`call`, the
-jr check covers the rest); a file that sub/ or disk/ also include (a pad there
+jr check covers the rest); a file that overflow/ or disk/ also include (a pad there
 would be assembled into that ROM too). Not checked: the tree's own
 `if ... db ERROR_NAME endif` layout assertions; a re-assembly runs them.
 
@@ -86,7 +86,7 @@ class Pin:
 PINS = [
     # Every pin the source places as a `ds` pad is listed here, so each is checked
     # and the wall readout counts the pad in front of it. $3283 crt_rows is not
-    # pinned: the sub ROM takes it from the resident ABI.
+    # pinned: the overflow ROM takes it from the resident ABI.
     Pin(0x2EF3, 3, bytes.fromhex("3A63F6"), None, "D-IFACEVALID (DE) to (HL) by VALTYP (MKI$ on the NMS 1200): ld a,(VALTYP) ..."),
     Pin(0x2F08, 1, bytes.fromhex("EB"), None, "D-IFACEVALID (HL) into DAC by VALTYP (CVI on the NMS 1200): ex de,hl / call mvm_dac ..."),
     Pin(0x2F10, 1, bytes.fromhex("EB"), None, "D-IFACEVALID DAC to (HL) by VALTYP (MKI$ on the NMS 1200): ex de,hl / call mvm_dac ..."),
@@ -184,7 +184,7 @@ INCS = ("-I", "cbios/src", "-I", "cbios/derived/asm")
 BASE, TOP = BASIC_ORG, 0x8000
 REGIONS = (("low", BASIC_ORG, 0x4000, "__MEAS_LOW_END"),
            ("page1", 0x4000, 0x8000, "__MEAS_PAGE1_END"))
-SHARING_TREES = ("sub", "disk")
+SHARING_TREES = ("overflow", "disk")
 
 # ---------------------------------------------------------------------------
 # Z80 helpers (only for our own bytes: transfer opcodes and the db-skip check)
@@ -488,7 +488,7 @@ def load_image() -> Image:
         # data inherits: a table after a transfer is never executed; inline data
         # after a call/db-skip is
         im.falls_out.append(prev)
-    for f in ("sub/basic-resident-abi.inc", "disk/basic-resident-abi.inc"):
+    for f in ("overflow/basic-resident-abi.inc", "disk/basic-resident-abi.inc"):
         try:
             txt = open(os.path.join(ROOT, f), encoding="utf-8").read()
         except OSError:
@@ -777,7 +777,7 @@ def plan(im: Image, pins: list[Pin], top: int) -> int:
                       f"{', '.join(c.names[0] for c in combo)}")
             mv = ("PROMOTION (low->page 1): check `promote_scout.py --labels`"
                   if r[0] == "page1" else
-                  "DEMOTION (page 1->low): page-0 sub-ROM tenants see main page 1 but NOT the low "
+                  "DEMOTION (page 1->low): page-0 overflow ROM tenants see main page 1 but NOT the low "
                   "region -- check every caller")
             print(f"  cross-region refill ({mv}):")
             for c in other[:top]:

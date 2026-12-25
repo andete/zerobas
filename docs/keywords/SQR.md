@@ -232,7 +232,7 @@ scratch cells of its own for the calculation.
 
 - Main ROM: `evmc_sqr` in [basic/expr.asm](../../basic/expr.asm) reads the
   argument, rejects a negative one (`evmc_sqr_err`) and hands the rest on.
-- Sub-ROM: `fp_sqrt` in [sub/fp_sqrt.asm](../../sub/fp_sqrt.asm) computes the
+- Overflow ROM: `fp_sqrt` in [overflow/fp_sqrt.asm](../../overflow/fp_sqrt.asm) computes the
   root.
 - The design notes are in [spec-basic-math-pack.md](../spec-basic-math-pack.md)
   §10.

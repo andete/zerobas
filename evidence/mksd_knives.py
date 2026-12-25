@@ -38,11 +38,11 @@ legitimately-empty arm look like alike.
 import hashlib, os, subprocess, sys, time
 
 # 🔴 BOTH ROMS, BECAUSE THE KEYWORD TABLE IS NOT IN THE MAIN ONE. K-MK3 edits
-# basic/kwtable.inc, which `sub/sub.asm` is the SOLE includer of -- so hashing
+# basic/kwtable.inc, which `overflow/overflow.asm` is the SOLE includer of -- so hashing
 # only the main ROM reported that arm INERT (correctly refusing to believe it,
 # but for the wrong reason). A guard that watches the wrong artefact is the same
 # blindness it exists to prevent.
-ROMS = ("build/zerobas-main-eu.rom", "build/sub.rom")
+ROMS = ("build/zerobas-main-eu.rom", "build/overflow.rom")
 ARMS = {
     "K-MK1": ("basic/expr.asm",
               "                cp      c                   ; fewer bytes than the width -> deferred",
@@ -120,7 +120,7 @@ def main():
             # K-MK4 report K-MK3'S ROW SET, because the INERT fast-path skipped
             # the probe and that whole arm finished inside make's 1-SECOND mtime
             # resolution: the restored kwtable.inc was not strictly newer than
-            # the sub.rom built from the knifed copy, so the next arm built
+            # the overflow.rom built from the knifed copy, so the next arm built
             # against a STALE sub-ROM and measured the previous plant. The
             # guard's own fast path is what created the contamination.
             os.utime(f, (time.time() + 1, time.time() + 1))

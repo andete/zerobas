@@ -3,7 +3,7 @@
 Types `SCREEN 2:LINE(20,20)-(230,170),15,B:PAINT(100,100),15` into the diskless
 zerobas machine, samples the Z80 PC and the slot register every 2 ms of
 emulated time, and maps each sample to the nearest symbol of OUR OWN ROMs
-(build/basic-reloc.sym, build/sub.sym; C-BIOS code is reported as `cbios`).
+(build/basic-reloc.sym, build/overflow.sym; C-BIOS code is reported as `cbios`).
 Found gfx_calc_addr's mask loop (2026-09-26). The tail of the window also
 catches the prompt after the fill -- read the graphics routines, not `cbios`.
 Clean room: registers and slot state of our own ROM only.

@@ -22,7 +22,7 @@ optional sym is precisely the shape in which a wall readout silently stops
 printing while the gate still exits 0.
 
 ⚠️ THIS TOOL READS THE MAIN IMAGE ONLY -- it is TWO of the project's FOUR walls.
-The sub ROM's pair is tools/check_sub_walls.py (docs/spec-subwall-readout.md),
+The overflow ROM's pair is tools/check_ovf_walls.py (docs/spec-ovfwall-readout.md),
 added 2026-08-07 after two recorded sub figures turned out not to reproduce; it
 runs from the same `make basic-reloc` recipe, immediately after this one, so all
 four walls print together.

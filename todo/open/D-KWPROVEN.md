@@ -55,7 +55,7 @@
       - **(b) FAILS on all 246 rated rows** — predicted. Always the same cells:
         the reference writes `$F678–$F67A` / `$F698–$F69A` / `$F416` / `$F864–$F865`
         on every statement (and `$F7FE`, `$F7D4–$F7D5` on most); zerobas writes
-        `$F7F8–$F7F9` and `$FCC8` (SLTTBL, its sub-ROM slot switching) on ~155.
+        `$F7F8–$F7F9` and `$FCC8` (SLTTBL, its overflow ROM slot switching) on ~155.
         This is the D-ADDR29 arc's work list, ranked by reach.
       - **(a) PASSES on 219 of 237** (predicted ~85%). The 18 FAILs are real
         free-memory findings: DEF FN / FN (22 B there, 11 here), OPEN / FIELD

@@ -215,7 +215,7 @@ The one rung not yet proven is **RAM usage**: `COS` uses the same amount of free
 - Main ROM: dispatched by `evmc_total_scan` in
   [basic/expr.asm](../../basic/expr.asm) through `evmc_total_tab` in
   [basic/island-0160.asm](../../basic/island-0160.asm).
-- Sub-ROM: `fp_cos` in [sub/fp_sin.asm](../../sub/fp_sin.asm), which picks
+- Overflow ROM: `fp_cos` in [overflow/fp_sin.asm](../../overflow/fp_sin.asm), which picks
   its answer from the shared `sn_kernel`.
 
 ## Related concepts

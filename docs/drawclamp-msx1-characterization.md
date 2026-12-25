@@ -5,7 +5,7 @@ D-DRAWCLAMP, 2026-08-17. Closes both residuals D-SPOKELINE filed
 *"`DRAW` with off-screen coordinates is unmeasured"* and *"the work area after
 an off-screen LINE is unmeasured"*.
 
-Baseline: `7310089`, `sub.rom` `d85a67dc`, `graphics-acceptance` 323/0.
+Baseline: `7310089`, `overflow.rom` `d85a67dc`, `graphics-acceptance` 323/0.
 
 ---
 
@@ -120,7 +120,7 @@ direct `GRPAC` readout, which is raw.
   intact; `GFX_Y1` by then holds the last row drawn, which is exactly the value
   the rule is not.
 
-Sub p0 3454 → 3416. `sub.rom` `d85a67dc` → `81b952f6`; no other ROM moved.
+Sub p0 3454 → 3416. `overflow.rom` `d85a67dc` → `81b952f6`; no other ROM moved.
 
 ## §6 Verified
 

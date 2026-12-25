@@ -30,9 +30,9 @@ much lower regression risk on the paths that have bitten us ~12×, at a smaller 
 for S2a's ~85 B page-1 need directly, and its other content homes in the freed page-1 (the
 `wip/s2a-mechanism` "~143 B low" figure was pre-string-dedup). If S2b overruns, `format.asm`
 is the recorded second-tier reserve (§1). Files: `basic/pu-render.inc` (shared body),
-`sub/printusing.asm` (tenant, indices 6/7, reuses `sub/detok.asm`'s `pchar`),
-`basic/printusing.asm` (repack stubs / lean include), `sub/sub.asm` + both `SUBROM_IDX_*`
-copies + Makefile `SUB_PARTS`.
+`overflow/printusing.asm` (tenant, indices 6/7, reuses `overflow/detok.asm`'s `pchar`),
+`basic/printusing.asm` (repack stubs / lean include), `overflow/overflow.asm` + both `OVF_IDX_*`
+copies + Makefile `OVF_PARTS`.
 
 **Gates (all green except a pre-existing, non-eviction failure):** lean `basic.rom`
 byte-identical; `check_reloc`/`check_kwtable_identity`/`check_resident_abi`/
@@ -45,7 +45,7 @@ PRE-EXISTING** — it fails identically on clean `main` (cold-boot title passes;
 and every other BASIC gate runs PRINT fine); a matrix-typing timing issue in that gate on
 this host, unrelated to the eviction. Follow-up DONE (commit 2838ea5):
 `check_tenant_closure.py --page0` now mechanically audits page-0 tenants (no
-low-region/BIOS/sub-page-1 escape), wired into `subrom-closure-check` +
+low-region/BIOS/sub-page-1 escape), wired into `ovf-closure-check` +
 `basic-reloc` — the tenant's manual audit is now gated (§7 note resolved).
 
 ## 1. Why PRINT USING (the audit result)
@@ -68,12 +68,12 @@ already fits.
 
 ## 2. Visibility contract (the §8d rule this obeys)
 
-The tenant lands on **sub page-0** (`SUBROM_ENTRY_BASE_P0`). A page-0 tenant sees main
+The tenant lands on **sub page-0** (`OVF_ENTRY_BASE_P0`). A page-0 tenant sees main
 **page-1** + RAM, but NOT the low region (`$2812–$3FFF`) and NOT the BIOS/ISR. So every
 routine the tenant calls must be sub-local, RAM, or a page-1 main routine whose *transitive*
 closure never dips below `$4000`. The render leaves qualify because their only external needs
 are `pchar`→(becomes a buffer append) and `div10`@$32CA (LOW) → the **sub-local div10 clone**
-already in [sub/detok.asm `div10`](../sub/detok.asm).
+already in [overflow/detok.asm `div10`](../overflow/detok.asm).
 
 ## 3. The cut (measured spans from build/basic-reloc.sym)
 
@@ -99,14 +99,14 @@ render half (~34) + `pu_emit_str0` (9) + `pu_do_string` render half (~81) + a su
 code becomes a sub-local DETOKBUF append (size-neutral).
 
 ### New main-side glue (~65 B est.)
-One shared `pu_call` stub (marshal op + args to RAM, `call subrom_call`, `jp c,
-subrom_absent_error`, drain DETOKBUF via `print_string`) + 5-byte per-op call sites.
+One shared `pu_call` stub (marshal op + args to RAM, `call ovf_call`, `jp c,
+ovf_absent_error`, drain DETOKBUF via `print_string`) + 5-byte per-op call sites.
 
 ## 4. ABI
 
-- **Entry:** append `jp pu_engine` as **`SUBROM_IDX_PU` = 6** on `SUBROM_ENTRY_BASE_P0`
+- **Entry:** append `jp pu_engine` as **`OVF_IDX_PU` = 6** on `OVF_ENTRY_BASE_P0`
   (indices 0–5 taken: PING/TOKENISE/DETOK/INTTEST/ARY/STRHEAP — append-only, never reorder).
-- **Dispatch:** `IX = SUBROM_ENTRY_BASE_P0 + 3*6`; one entry, **op selector in RAM** (`PU_OP`,
+- **Dispatch:** `IX = OVF_ENTRY_BASE_P0 + 3*6`; one entry, **op selector in RAM** (`PU_OP`,
   a new 1-byte sysvar — A is not CALSLT-safe, the math-pack lesson). Args/results in RAM
   (existing PU_* sysvars: PU_TYPE/PU_W/PU_POS/PU_FLAGS; the value for INT2DEC in a 2-byte RAM
   arg; string body ptr+len in RAM — main derefs STRPTR *before* the call so the tenant needs
@@ -116,7 +116,7 @@ subrom_absent_error`, drain DETOKBUF via `print_string`) + 5-byte per-op call si
   `STRFIELD` (body ptr/len→DETOKBUF), `TAIL`.
 - **Render buffer:** reuse **DETOKBUF** (`$BE00`, 512 B) — LIST and PRINT USING never nest
   within one statement; max render (a 255-B `&` field) fits. Its cursor is a RAM sysvar.
-- **Absence:** `jp c, subrom_absent_error` (as detok) — reduced builds without the sub-ROM
+- **Absence:** `jp c, ovf_absent_error` (as detok) — reduced builds without the sub-ROM
   get the proper error.
 - **DI:** short spans, no interrupt trampoline needed.
 
@@ -136,8 +136,8 @@ assumed).
 
 ## 7. Definition of Done (gates)
 
-- Add `sub/printusing.asm` to Makefile **`SUB_PARTS`** (the stale-tenant landmine
-  [makefile-subparts-stale-tenant]); force-rebuild sub.rom.
+- Add `overflow/printusing.asm` to Makefile **`OVF_PARTS`** (the stale-tenant landmine
+  [makefile-subparts-stale-tenant]); force-rebuild overflow.rom.
 - `make build/basic-reloc.rom` + `check_reloc.py` — re-measure both regions, record the yield.
 - lean `build/basic.rom` shasum byte-identical.
 - `check_tenant_closure.py` + `check_resident_abi.py`. **NOTE:** the closure tool today only

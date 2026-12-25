@@ -16,7 +16,7 @@ K-PL2  basic/pu-render.inc: the 24-wide check made unreachable (cp 25 -> cp 255)
        Predicted: w25 w30e d24 d25 s25 m25 c25 p25 DIVERGE. Run 1: those AND
        x25 -- MISS in the prediction, not the gate: x25's 25 `#` are over 24
        before its trailing `-` is even counted (pulong_knife_run1.out).
-K-PL3  sub/printusing.asm pu_pchar: never stops (the window bound never met).
+K-PL3  overflow/printusing.asm pu_pchar: never stops (the window bound never met).
        Predicted: big, big2 DIVERGE.
 Each cut: explicit file + anchor (count must be 1), built through knife_guard
 (ROM must MOVE), the suite run, the file restored. Then a CLEAN build and the
@@ -38,7 +38,7 @@ CUTS = [
      "                cp      25\n                jr      nc,ptf_wide\n",
      "                cp      255                 ; KNIFE K-PL2\n                jr      nc,ptf_wide\n",
      ["w25", "w30e", "d24", "d25", "s25", "m25", "c25", "p25"]),
-    ("K-PL3", "sub/printusing.asm",
+    ("K-PL3", "overflow/printusing.asm",
      "                cp      low(DB_WIN + DB_WINSZ - 1)\n                jr      nc,ppc_full         ; pchar would only flag it now\n",
      "                cp      255                 ; KNIFE K-PL3\n                jr      nc,ppc_full         ; pchar would only flag it now\n",
      ["big", "big2"]),

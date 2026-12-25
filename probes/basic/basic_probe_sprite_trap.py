@@ -21,7 +21,7 @@ different ways, and both were found by reading rather than by anything running.
 🔴 THE REASON RECORDED HERE FOR THAT IS FALSIFIED (2026-08-26). It read:
 `ON SPRITE GOSUB` is unimplemented on the zerobas side (D-G7-4 left
 `SPRITE ON/OFF/STOP` a no-op)". IT FIRES. `basic/sprtrap-body.inc` is included
-via `basic/subromcall.asm`, `ZTI_SPRITE` is a live ZTRAP index, and
+via `basic/ovfcall.asm`, `ZTI_SPRITE` is a live ZTRAP index, and
 `evidence/clrtrapstk_sprite_probe.py` measured ONE fire on the VG-8020 and one on
 zerobas across three control cases -- plus a divergence in the fourth, which is
 a statement about `trap_return_check` and not about SPRITE being absent.
@@ -478,7 +478,7 @@ CASES = {
 
     # --- §3, the D-T4-2 argument, MEASURED ----------------------------------
     # T_tenant is the case that exists because §3 REASONS rather than measures.
-    # SIN runs the fp_sin sub-ROM PAGE-1 tenant, so on zerobas nearly every frame of
+    # SIN runs the fp_sin overflow ROM PAGE-1 tenant, so on zerobas nearly every frame of
     # this window lands inside a page-1 tenant. The collision is raised by the BIOS's
     # interrupt, in page 0, so the trap must still fire. It asserts cnt>0 and NOT a ratio,
     # which is why the JIFFY-polled window is still fine here: the main program's

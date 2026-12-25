@@ -25,7 +25,7 @@
       80 * 24 above 40). Witness: INITXT.md's rules on the fixed build ([`XINIT_fix1.out`](../../evidence/XINIT_fix1.out),
       [`XINIT3_fix1.out`](../../evidence/XINIT3_fix1.out), [`XINIT4_fix2.out`](../../evidence/XINIT4_fix2.out)): R-I-R0 120 -> 0
       cases failing, R-I-TAIL-TXT 8 -> 0 (and R-I-LT 128 -> 0 from D-LINTTBVAL's clear). **STILL OPEN:** the key line's
-      row / CRTCNT and the margins (sub/keystr.asm `ks_geom` takes row 24 and the whole row; the sub ROM's page 0 has
+      row / CRTCNT and the margins (sub/keystr.asm `ks_geom` takes row 24 and the whole row; the overflow ROM's page 0 has
       3 B free) and TOTEXT's OLDSCR dispatch.
       🟡 **PART 2 LANDED 2026-11-18: TOTEXT's OLDSCR dispatch** (cbios-repack/totext-dispatch.patch, 26 bytes differ, nothing
       else moves). TOTEXT runs CHGMOD's table: 0..3 that screen, 4..$80 SCREEN 3, $81..$FF SCREEN 0 (INITXT makes OLDSCR 0).

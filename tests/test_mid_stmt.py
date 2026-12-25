@@ -50,9 +50,9 @@ def run():
     # Arrays slice-4b (docs/spec-basic-arrays-slice4b-scalar-reloc.md §2/Q3):
     # every string-heap op derives its array-region ceiling via ARYTAB (was
     # VARTAB). A fresh Machine zero-inits ALL RAM, so an unpoked VARTAB/
-    # ARYTAB=0 makes that derivation land inside the SUB-ROM'S OWN CODE BYTES
+    # ARYTAB=0 makes that derivation land inside the overflow ROM'S OWN CODE BYTES
     # (shuttled 0x8000+ RAM aside, ARYBASE=0 sits at the very start of the
-    # bridged sub-ROM image) -- a stride-walk over $FF padding can spin
+    # bridged overflow ROM image) -- a stride-walk over $FF padding can spin
     # (near-)forever. Seed both to a safe placeholder RAM address (matching
     # tests/test_arrays.py's own convention) so any heap_alloc/strheap_gc
     # this statement triggers walks harmless (empty) RAM instead.

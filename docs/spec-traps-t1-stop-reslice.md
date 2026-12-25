@@ -303,12 +303,12 @@ A closure scout of the $7000–$7800 cold disk/file/cassette cluster (`lrset_com
 `bsv_cas_id`, `exf_item`, …) found **zero page-0-evictable bytes.** Every candidate is
 either an **eval-bound executor** (`eval`$4A89/`str_eval`$4976 whose closure dips into the
 low-region float pack — `fp_sub`$3570, `fac_to_int_strict_reset`$3874, `pu_deref_body`$2877)
-or an **I/O driver** (FAT via `subrom_call`$3C94; cassette via `TAPIN`/`TAPION`/`TAPOUT` BIOS;
+or an **I/O driver** (FAT via `ovf_call`$3C94; cassette via `TAPIN`/`TAPION`/`TAPOUT` BIOS;
 BLOAD via `WRTVRM`$004D) — all callees <$4000, disqualifying a page-0 tenant. The genuinely
 pure, cold, page-1+RAM helpers that once lived here were **already evicted** (`build_83_name`,
 tokeniser/detokeniser, `dirverb_tenant`). The only clean leaves left (`fld_add`, `fld_find`,
 `cas_put`, `fch_select`, ~30–60 B) are called *by* resident executors, so evicting them
-inverts the call direction (resident caller must `subrom_call` out) at a cost exceeding the
+inverts the call direction (resident caller must `ovf_call` out) at a cost exceeding the
 saving. **Conclusion: page-1 is byte-starved with no cheap carve** — funding T1 needs either
 the page-1 CIRCLE→co-routine reclamation (§10.3 opt 2, ~150 B, high effort/risk, funds T1–T4)
 or an aggressive tenant-everything split, and even a *minimal* STOP trap (~150–220 B resident:

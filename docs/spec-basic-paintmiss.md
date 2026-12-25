@@ -7,7 +7,7 @@ SPDX-License-Identifier: BSD-2-Clause
 Status: **✅ SHIPPED. 3 B of main page 1** (free **4 → 1 B**, both read from a
 clean `make basic-reloc` on 2026-08-23), on `5fe49d3`.
 `basic-reloc.rom` `abfefa7f → 59f0a082`, merged `a8173c25 → 5ea13c71`,
-`sub.rom` **unchanged** `490ffc49` — the right signature for a `basic/*.asm`
+`overflow.rom` **unchanged** `490ffc49` — the right signature for a `basic/*.asm`
 edit and the exact opposite of [D-CIRCMISS](spec-basic-circmiss.md)'s.
 
 The second half of the pair [D-CLRTRAP](spec-basic-clrtrap.md) §2 measured and
@@ -111,7 +111,7 @@ box. See [D-CLRTRAP](spec-basic-clrtrap.md) §1.
 `evidence/paintmiss_knives.py`, `evidence/paintmiss_knives.out`. Six
 size-neutral cuts, each with a row set predicted before the run
 (`evidence/paintmiss_predictions.md`). Every knife re-checks that
-`basic-reloc.rom` **and** the merged image moved and that `sub.rom` did **not**.
+`basic-reloc.rom` **and** the merged image moved and that `overflow.rom` did **not**.
 
 | knife | cut | predicted | moved |
 |---|---|---|---|
@@ -175,7 +175,7 @@ is, at `evidence/paintmiss_gates.out`), from
 `build/`, which makes `make` exit 2.
 
     GATES: 35 green, 0 red -- 35 run
-    build/basic-reloc.rom 59f0a082 / build/sub.rom 490ffc49
+    build/basic-reloc.rom 59f0a082 / build/overflow.rom 490ffc49
     build/zerobas-main-eu.rom 5ea13c71
 
 The denominators were read, not assumed: `lineerr-acceptance` **210 printed,

@@ -164,7 +164,7 @@ directly with the cursor reloaded from `FN_RESUME`.
 ### 3.3 🎯 BLOAD's filename must be evaluated in the RESIDENT half, and that is forced
 
 `do_bload`'s whole body lives in a sub-ROM **page-1 tenant**
-([`sub/bload.asm`](../sub/bload.asm)), and `str_eval` is main page 1 — switched
+([`overflow/bload.asm`](../overflow/bload.asm)), and `str_eval` is main page 1 — switched
 OUT while that tenant runs. This is the constraint
 [`basic/save.asm`](../basic/save.asm)'s header already states for the rest of the
 family (*"every one of these verbs PARSES with `eval`, which is main page 1 and
@@ -187,7 +187,7 @@ live on one side and unreachable on the other, exactly as that gate documents.
 
 `do_files` wrote `DISKOP_OP` at the **head** of the statement — the one verb in
 the family that did; `do_kill` and `do_name` write theirs immediately before
-their `subrom_call`. The note beside it justified the head placement by checking
+their `ovf_call`. The note beside it justified the head placement by checking
 that `parse_disk_fcb`'s fcbname tenant *"touches `DISKOP_OP` nowhere"*.
 
 **That claim is still true and stopped being sufficient the moment the filespec
@@ -233,7 +233,7 @@ Measured from clean, never counted:
 | sub page 1 | 1615 B | **1624 B** | **+9 B recovered** |
 
 ROM ids after: `build/basic-reloc.rom` sha256[:8] = **`f3c2a739`**,
-`build/sub.rom` = **`cf712906`** (was `257af791` / `d4427e18`). Both moved, and
+`build/overflow.rom` = **`cf712906`** (was `257af791` / `d4427e18`). Both moved, and
 both are the images the knives of §6 were scored against.
 
 🎯 **THE FIX IS A CARVE.** Nine literal-quote gates cost more than the calls that
@@ -326,7 +326,7 @@ per-row `step` override, not a guess.
 
 K-F2-4's first run aborted with *"ROM IDENTICAL TO BASELINE — make skipped the
 build"*. It had not: `basic/bload-body.inc` is included **only** into
-`sub/bload.asm`, so the cut moves `sub.rom` and leaves `basic-reloc.rom`
+`overflow/bload.asm`, so the cut moves `overflow.rom` and leaves `basic-reloc.rom`
 byte-identical. The guard [`spec-basic-fnexpr.md`](spec-basic-fnexpr.md) §6.3
 added one day earlier — after a knife really was scored on a stale machine — was
 **watching one ROM in a two-ROM tree**.
@@ -506,7 +506,7 @@ With the tests the other way round the leftover `.BAS` reads as a second dot and
 the name is rejected, which is what the code did before.
 
 **3. `parse_disk_fcb` RAISES `Bad file name` (ERR 56)** instead of
-`jp bl_load_error`. The message already ships (`sub/errmsg.asm`
+`jp bl_load_error`. The message already ships (`overflow/errmsg.asm`
 `em_bad_filename`), so this is five bytes and no new string. ⚠️ `pdf_badname`
 binds per build like `bl_load_error` does: the resident copy raises, the tenant
 copy (reached only by `do_bload`) keeps the old file-and-return, because BLOAD's
@@ -532,7 +532,7 @@ separable, and that the rows can tell them apart.
 ### 🔴 WITHDRAWN: "the assembler took an undefined symbol"
 
 This section originally reported a near-miss — that `jp pdf_badname`, with the
-label defined **only** in `sub/bload.asm`, assembled into the resident image
+label defined **only** in `overflow/bload.asm`, assembled into the resident image
 anyway and `make basic-reloc` returned 0 with the symbol absent from
 `build/basic-reloc.sym`. **That claim does not reproduce and is withdrawn.**
 

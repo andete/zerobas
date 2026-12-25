@@ -26,7 +26,7 @@ STATEMENT half. Tokens are byte-exact (D-KWGAP4); **nothing executes them**."*
 `DELETE` has executed since 2026-08-02. It has a `stmt_table` row
 ([`basic/interp.asm`](../basic/interp.asm)), a resident marshalling head
 (`ex_delete`, [`basic/program.asm`](../basic/program.asm)), a whole-verb
-sub-ROM implementation (`le_delrange`, [`sub/lineedit.asm`](../sub/lineedit.asm))
+sub-ROM implementation (`le_delrange`, [`overflow/lineedit.asm`](../overflow/lineedit.asm))
 and 33 gated rows. The tree already said so in two places the index did not
 follow — [`basic/sysvars.inc LIST_TOKEN`](../basic/sysvars.inc) (*"THREE OF THE FOUR
 are still not dispatched"*) and `delete-range-slice`. The index line is stale,

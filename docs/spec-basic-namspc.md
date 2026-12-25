@@ -90,7 +90,7 @@ space, and every variable reference in the interpreter is lexically contiguous.
 points the rule needs.** That is not a coincidence to be relied on quietly — it
 is the reason §4.1's fix is one instruction rather than three: `is_ident_cont`
 has no caller that wants the old, cursor-preserving contract. D-CNAME already
-deleted the only other copy (a sub-local clone, `sub/PROVENANCE.md`), so the walk
+deleted the only other copy (a sub-local clone, `overflow/PROVENANCE.md`), so the walk
 is complete and small.
 
 ⚠️ **AND THE LAST TIME A DOCUMENT PRESCRIBED A CHANGE TO `is_ident_cont`, THE
@@ -292,7 +292,7 @@ so the call adds no region hop and no new escape class for any tenant closure.
 
 Off `build/basic-reloc.sym` from a clean build at `36a107e` (`rm -rf build &&
 make basic-reloc`): low **11 B**, page 1 **3 B**, sub p0 **3604 B**, sub p1
-**1483 B**; `basic-reloc.rom 38022d44…`, `sub.rom accce5a1…`, `disk.rom
+**1483 B**; `basic-reloc.rom 38022d44…`, `overflow.rom accce5a1…`, `disk.rom
 2c630d3d…`, `zerobas-main-eu.rom d6d36c7e…`.
 
 ### 6.1 Region — asked before anything is priced
@@ -364,7 +364,7 @@ the next slice must carve-scout before assuming a budget
 ([[which-wall-binds-is-a-history-question]]).
 
 ⚠️ **Predicted ROM hashes:** `basic-reloc.rom` **MOVES**; `zerobas-main-eu.rom`
-**MOVES**; 🎯 **`sub.rom` HOLDS at `accce5a1…`** and **`disk.rom` HOLDS at
+**MOVES**; 🎯 **`overflow.rom` HOLDS at `accce5a1…`** and **`disk.rom` HOLDS at
 `2c630d3d…`** — `basic/vars.asm` is page 1, and `make basic-reloc`'s own
 resident-closure gate states it: *"122 routines in the resident closure of 11 ABI
 seeds, + 4 data-referenced label(s), **all page-0 (< $4000). No page-1
@@ -540,7 +540,7 @@ already loading the byte the callee now loads — and the `vnk_dig2` carve gives
 | ROM | at `36a107e` | predicted | as built |
 |---|---|---|---|
 | `basic-reloc.rom` | `38022d44…` | MOVES | **`f04e402d…`** ✅ |
-| `sub.rom` | `accce5a1…` | **HOLDS** | **`accce5a1…`** ✅ |
+| `overflow.rom` | `accce5a1…` | **HOLDS** | **`accce5a1…`** ✅ |
 | `disk.rom` | `2c630d3d…` | **HOLDS** | **`2c630d3d…`** ✅ |
 | `zerobas-main-eu.rom` | `d6d36c7e…` | MOVES | **`c66ab7e0…`** ✅ |
 

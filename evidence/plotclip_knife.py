@@ -50,7 +50,7 @@ sys.path.insert(0, os.path.join(ROOT, "probes", "lib"))
 import probe_tmp                                                  # noqa: E402,F401
 
 SRC = os.path.join(ROOT, "sub", "graphics.asm")
-ROMS = ("build/zerobas-main-eu.rom", "build/sub.rom")
+ROMS = ("build/zerobas-main-eu.rom", "build/overflow.rom")
 PROBE = "probes/basic/basic_probe_graphics.py"
 
 # The three bare `ret`s ARE the clip. Each carries its own comment, which is what

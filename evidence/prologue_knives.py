@@ -16,7 +16,7 @@ import os, subprocess, sys
 TOOL = 'tools/check_dead_code.py'
 POKE = 'basic/poke.asm'
 TOOLPY = 'tools/gen_math_coeffs.py'
-SYMS = ['build/basic-reloc.sym', 'build/sub.sym']
+SYMS = ['build/basic-reloc.sym', 'build/overflow.sym']
 
 # a plant that FALLS THROUGH (no terminator), so the file's real first label
 # keeps its liveness and only the plant itself is at issue

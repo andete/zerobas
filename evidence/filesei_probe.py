@@ -7,7 +7,7 @@ r"""D-FILESLOCAL -- does moving FILES into disk.rom stop the clock?
 header records D-XSLOTPRICE 0c's finding -- a hook handler is entered with
 interrupts OFF, and ~1 s of disk-ROM work advanced TIME by 3 frames -- and then
 says out loud that KILL's own `ei` measured to zero effect BECAUSE the verb is
-~33 ms and because `subrom_call` does `di / call CALSLT / ei` unconditionally,
+~33 ms and because `ovf_call` does `di / call CALSLT / ei` unconditionally,
 so the moment the tenant ran, interrupts came back on regardless.
 
 ⚠️ THE SAME HEADER NAMES THE CASE THAT RE-OPENS IT: *"A phase-3 body that does

@@ -11,7 +11,7 @@ Found 2026-09-26: zerobas ran its page-0 tenants -- the tokeniser among them --
 under DI, and tokenising a 38-character line took ~0.25 s with no keyboard
 scan; keys pressed in that window never reached the buffer (`PRINT 5` arrived
 as `NT 5`, `RUN` as `RRUN`). The fix runs the tokeniser with interrupts live
-(sub/sub.asm tokenise_ei).
+(overflow/overflow.asm tokenise_ei).
 
 Cases (fresh boot each, headless, both machines; the screen is read at the end):
   wrap+N   a 38-char stored line (it wraps), then `PRINT 5` N s after it

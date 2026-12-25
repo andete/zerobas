@@ -4,7 +4,7 @@ D-SPOKELINE, 2026-08-17. Closes the D-ARCMASK residual *"the reference's spoke
 line advances its minor axis before the midpoint"* — which turned out to be a
 corner of something much larger.
 
-Baseline: `8c46bc9`, `sub.rom` `e4fbf667`, `graphics-acceptance` 317/0.
+Baseline: `8c46bc9`, `overflow.rom` `e4fbf667`, `graphics-acceptance` 317/0.
 
 ---
 
@@ -85,7 +85,7 @@ off-screen-centre oracle rests on that and stays byte-identical.
 (X→0..255, Y→0..191), called from `gfx_line_op` after the work-area writes
 (which keep the RAW p2 — the measured-on-screen behaviour) and before any
 drawing, covering segments, spokes and boxes in one site. Sub p0 3506→3454;
-nothing else moved. `sub.rom` `e4fbf667` → `d85a67dc`.
+nothing else moved. `overflow.rom` `e4fbf667` → `d85a67dc`.
 
 ## §5 Verified
 

@@ -20,7 +20,7 @@ there a number may be one off in its last place (COS(1E13) is .951056516295153..
   q*/c*  quantised huge angles    t*  TAN Overflow    o*  ordinary angles
 
 Sides: vg8020 (the reference), zbnd (zerobas NODISK; the tenants are the
-same sub-ROM on the disk build). Clean-room: the screen is read back only.
+same overflow ROM on the disk build). Clean-room: the screen is read back only.
 """
 from __future__ import annotations
 

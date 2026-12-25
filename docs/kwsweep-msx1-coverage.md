@@ -9,7 +9,7 @@ SPDX-License-Identifier: BSD-2-Clause
 [`probes/basic/basic_probe_kwsweep.py`](../probes/basic/basic_probe_kwsweep.py) ·
 gate `make kwsweep` · reference Philips VG-8020 · zerobas
 `zerobas_MSX1_EU_DISK` at `zerobas-main-eu.rom=4ea7a29918df`
-(`sub.rom=77c6ac54b405`, `disk.rom=2c630d3dfeec`), `git=e9843c4`
+(`overflow.rom=77c6ac54b405`, `disk.rom=2c630d3dfeec`), `git=e9843c4`
 
 > **The ROM hash is the pin, not the git rev** — and the previous pin is the
 > reason that sentence is in this document. The 2026-07-26 sweep ran at

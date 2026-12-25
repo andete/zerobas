@@ -4,7 +4,7 @@ D-CIRCOVF, 2026-08-16. Closes the D-CIRCDOM residual *"THE PRODUCT BOUND IS REAL
 AND REACHABLE: `CIRCLE` WITH r ≥ 256 DRAWS PIXELS THE REFERENCE DOES NOT"*
 ([`TODO.md`](../TODO.md), [`docs/circdom-msx1-characterization.md`](circdom-msx1-characterization.md) §4.1).
 
-Baseline: `b602eac`, `sub.rom` `8161c1a2`, `graphics-acceptance` **300** PASS / 0 FAIL.
+Baseline: `b602eac`, `overflow.rom` `8161c1a2`, `graphics-acceptance` **300** PASS / 0 FAIL.
 
 📏 **That 300 is measured, and the figure carried forward was 301.** The slice
 adds ten rows and the gate reported 310, which against a baseline of 301 is one
@@ -207,7 +207,7 @@ not and do not overlap.
 
 ## §6 After the fix
 
-`evidence/circovf_char.py`, re-run against `sub.rom` `bc7573df`:
+`evidence/circovf_char.py`, re-run against `overflow.rom` `bc7573df`:
 
     divergences: 0 / 8
 
@@ -236,7 +236,7 @@ the identity on both, so nothing in this slice can reach it. It came back red.
 
 That is the row that scopes the finding: the divergence is **angular, not
 arithmetic**, and it is pre-existing. [`circovf_prefix.py`](../evidence/circovf_prefix.py)
-reverts the slice's source edits, rebuilds the pre-slice `sub.rom` **`8161c1a2`
+reverts the slice's source edits, rebuilds the pre-slice `overflow.rom` **`8161c1a2`
 byte for byte**, and re-asks every row:
 
     arcctl_r200    pre 7956e005   post 7956e005   -> byte-identical, red on both
@@ -270,11 +270,11 @@ finding.
 
 ⚠️ **The residual priced this against sub page 1 (1483 B free). It lands in sub
 page 0.** `graphics_tenant` is a **page-0** tenant — it is in the page-0 closure
-list `subrom-closure-check` prints on every build. The budget was never wrong by
+list `ovf-closure-check` prints on every build. The budget was never wrong by
 enough to matter (3604 B available against 65 B spent), but the wall that was
 quoted is not the wall that moved.
 
-ROM identity: `sub.rom` `8161c1a2` → `bc7573df`. `basic-reloc.rom` `8e5391b3`,
+ROM identity: `overflow.rom` `8161c1a2` → `bc7573df`. `basic-reloc.rom` `8e5391b3`,
 `disk.rom` `2c630d3d`, `zerobas-main-eu.rom` `01ab88f1` — **all three byte-identical**,
 as predicted for a sub-tenant edit.
 
@@ -290,7 +290,7 @@ prediction set is derived from the probe's own `CIRCLE_CASES` at run time, from
 each row's `ops` string — nothing hand-typed, which is what cost D-CIRCDOM's
 K-CD2 a miss with no modelling content in it.
 
-Baseline: `sub.rom` `bc7573df`, **310 rows, footer `PASS`, no fails**.
+Baseline: `overflow.rom` `bc7573df`, **310 rows, footer `PASS`, no fails**.
 Gates re-run this slice, all rc=0: `graphics-acceptance` **310 PASS / 0 FAIL**,
 `graphics-floor-acceptance` PASS, `unit-test` 59, `rowshape-check` 26,
 `injector-check` 372, `preflight-check` 95 guarded / 0 unguarded,
@@ -308,7 +308,7 @@ and piping it through `tail` hides that behind rc 0. The target is
 | K-CO5 | band clamp `min(23,…)` → `min(5,…)` | abort, no footer | abort, `AssertionError` | **EXACT** |
 
 Each cut is a **byte-neutral opcode swap**, so a knifed build differs from the
-shipped one only in the bytes under test; each produced a distinct `sub.rom`
+shipped one only in the bytes under test; each produced a distinct `overflow.rom`
 hash, and the restore rebuilt `bc7573df` exactly.
 
 🔴 **K-CO4 MISSED, and the miss is the useful part.** It over-excluded

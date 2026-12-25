@@ -327,11 +327,11 @@ no `jr` span broke — `rp_goto`'s backward branch is already a `jp` (that slice
 paid for it), and the 4 B added here did not push anything else past −128.
 No carve, no promotion, no overrun; the §5 relocation policy was not needed.
 
-**⚠️ `build/sub.rom` DOES change, and legitimately.** No `sub/` source was
+**⚠️ `build/overflow.rom` DOES change, and legitimately.** No `sub/` source was
 touched, but the 57 B added to the low region shifts `vars_reset`
 (`$3D6B → $3DA4`), which is a **resident-ABI address the sub-ROM links against**.
-`sub/basic-resident-abi.inc` regenerates and `check_resident_abi.py` /
-`check_tenant_closure.py` both pass. The "`sub.rom` must stay
+`overflow/basic-resident-abi.inc` regenerates and `check_resident_abi.py` /
+`check_tenant_closure.py` both pass. The "`overflow.rom` must stay
 `01ab5dc2…`" pin holds only for a change that touches **no** ROM source.
 
 **Overrun policy (sign-off Q2).** Low is the harder wall historically but page 1
@@ -365,7 +365,7 @@ page 1, so a mistake there would show up as a dead span rather than silently).
 diskbasic 34/34 · bdos 12/12 · fat-error 7/7 · linemax 60/60 · arrdim 73/73 ·
 clearpool 52/52 · array 149/151 (the two standing rows above) · chancost 39/1.
 
-See §5.1 on why `build/sub.rom` legitimately changes despite no `sub/` edit.
+See §5.1 on why `build/overflow.rom` legitimately changes despite no `sub/` edit.
 
 ---
 

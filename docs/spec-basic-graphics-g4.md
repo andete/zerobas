@@ -1,7 +1,7 @@
 # Spec — graphics Slice G4: `CIRCLE` (+ aspect ratio + start/end-angle arcs)
 
 > **The design here was replaced on 2026-12-25**: `LINE` and `CIRCLE` draw through the BIOS's pixel calls, and `CIRCLE` counts its dots, in
-> [`sub/grstmt.asm`](../sub/grstmt.asm). See [`LINE`](keywords/LINE.md) and [`CIRCLE`](keywords/CIRCLE.md). The measurements still stand.
+> [`overflow/grstmt.asm`](../overflow/grstmt.asm). See [`LINE`](keywords/LINE.md) and [`CIRCLE`](keywords/CIRCLE.md). The measurements still stand.
 
 **Status: SIGNED OFF (2026-07-21).** All §9 decisions approved — G4-a…f + arcbnd on
 the measured recommendations; **G4-rneg → ERR 5** (documented deviation) and **G4-work
@@ -229,7 +229,7 @@ boundary re-captures MATCH).
 > (`CIRCLE(128,96),95,15,0,1.5707963` — ref 135 px, zerobas 134). **Placement:** the sine table + boundary math live in the
 **sub-ROM tenant** (room for the table; also shrinks the tight resident); the resident
 only evaluates each angle → `brad` + sign and marshals it. This drops the
-`SUBROM_IDX_SIN`/`COS` dependency from the arc path entirely.
+`OVF_IDX_SIN`/`COS` dependency from the arc path entirely.
 
 **5.3 Negative-angle radius spokes (measured §11.4).** A **negative** `start` and/or
 `end` additionally draws a **radius line** from the centre to that endpoint (the classic
@@ -280,7 +280,7 @@ LINEBUF, dead during any graphics statement, [g3 spec §8]):
 | plot scratch | … | octant `x,y,d`; reuse G3 `GFX_CX/CY` for the plotted pixel |
 
 The stub sets these, `push hl` (guard the token cursor — the `ex_play` lesson),
-`subrom_call IX = SUBROM_ENTRY_BASE_P0 + 3·SUBROM_IDX_GRAPHICS`, `pop hl`; then, for
+`ovf_call IX = OVF_ENTRY_BASE_P0 + 3·OVF_IDX_GRAPHICS`, `pop hl`; then, for
 negative angles, marshals `GFX_OP=3` spoke line(s) the same way. `GRPAC`/`GXPOS`/`GYPOS`
 are written **resident** (the stub holds centre/r).
 
@@ -321,7 +321,7 @@ is **no runtime disambiguation** — `CIRCLE` is unambiguous.
   regresses (the G2 Heisenbug's home, per pixel); (c) force `S` wrong → ellipses fail.
 - **G1/G2/G3 gates still green** (`graphics-floor-acceptance`, G2/G3 phases,
   `unit-test`): the new `GFX_OP=4` arm must not regress `GFX_OP=0/1/2/3`.
-- **Build wiring:** `sub/graphics.asm` already in `SUB_PARTS` — force-rebuild the
+- **Build wiring:** `sub/graphics.asm` already in `OVF_PARTS` — force-rebuild the
   sub-ROM (selector grows an arm); add the resident `ex_circle` + kwtable row + dispatch
   under the repack guard; **rebuild+reinstall the IPS** before the machine probe.
 - **Lean build byte-identical** — kwtable row + dispatch + `ex_circle` are repack-only.

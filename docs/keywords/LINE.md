@@ -182,7 +182,7 @@ The one rung not yet proven is **RAM usage**.
 `ex_line` in [basic/files.asm](../../basic/files.asm) looks at the token after
 `LINE`: `INPUT` goes to `LINE INPUT`, anything else to `ex_line_gfx` in
 [basic/graphics.asm](../../basic/graphics.asm). The statement itself is `gr_line` in
-[sub/grstmt.asm](../../sub/grstmt.asm). It draws with the BIOS's own pixel calls, as the
+[overflow/grstmt.asm](../../overflow/grstmt.asm). It draws with the BIOS's own pixel calls, as the
 VG-8020, NMS 8250 and FS-A1WSX do
 ([`drawcalls_probe.out`](../../evidence/drawcalls_probe.out)): `SCALXY` for both ends,
 `MAPXYC` for the first dot, then `SETC` and a cursor move (`RIGHTC`, `LEFTC`, `DOWNC`) per dot. A box

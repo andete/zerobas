@@ -50,18 +50,18 @@ ROWS = {
              '30 END\n'
              + "".join(f"{100 + i} REM {'FILLER TEXT ' * 3}\n" for i in range(60))
              + '900 DATA 42,FOUND\n'),
-    # CIRCLE's arc arithmetic (sub/grstmt.asm): ~41 ms in DI
+    # CIRCLE's arc arithmetic (overflow/grstmt.asm): ~41 ms in DI
     "circle": ('1 REM @ANSWERS SPHINX OF BLACK QUARTZ JUDGE MY VOW\n'
                '10 SCREEN 2:FOR K=1 TO 30:CIRCLE (128,96),20+K,15,K/10,K/5:NEXT:SCREEN 0\n'
                '20 LINE INPUT A$:LPRINT "CP 1 [";A$;"]";LEN(A$)\n'),
-    # PLAY's strings (sub/mcl.asm): three voices of 20
+    # PLAY's strings (overflow/mcl.asm): three voices of 20
     # notes; L4_sprite's two short voices held DI ~40 ms
     "play": ('1 REM @ANSWERS WALTZ BAD NYMPH FOR QUICK JIGS VEX\n'
              '10 A$="T255L64O4CDEFGABO5CDEFGABO4CDEFGA":B$="T255L64O3"+MID$(A$,10)\n'
              '20 FOR K=1 TO 4:PLAY A$,B$,A$:NEXT\n'
              '30 LINE INPUT C$:LPRINT "CP 1 [";C$;"]";LEN(C$)\n'),
     # the math tenants (math_wrap, D-GCDI2): `^` by a negative power and RND, each
-    # one long sub-ROM call -- a single `^` held DI for 165 ms in L1_loan
+    # one long overflow ROM call -- a single `^` held DI for 165 ms in L1_loan
     "math": ('1 REM @ANSWERS PACK MY BOX WITH JUGS\n'
              '10 FOR K=1 TO 40:X=1.00625^-K:Y=RND(1)*K:NEXT\n'
              '20 LINE INPUT A$:LPRINT "CP 1 [";A$;"]";LEN(A$)\n'),
@@ -72,7 +72,7 @@ ROWS = {
                  '10 DIM B(600),D(600):Q0=1:Q1=1:Q2=1:Q3=1:Q4=1:Q5=1:Q6=1:Q7=1:Q8=1:Q9=1\n'
                  '20 FOR K=1 TO 4:DIM A(700),C(600):ERASE A:ERASE C:NEXT\n'
                  '30 LINE INPUT A$:LPRINT "CP 1 [";A$;"]";LEN(A$);Q9;FRE(0)>0\n'),
-    # an error raised through sub2's p0cb abandons its CALSLT, so subrom_call's `ei`
+    # an error raised through sub2's p0cb abandons its CALSLT, so ovf_call's `ei`
     # never ran and the ON ERROR handler went on under DI until its first variable
     # (D-LATEINT, the ladder's L4_errors). `OPEN "NUL:"` is 56 in sub2 on the
     # diskless target only (on DISK the disk path raises it, and was always clean);

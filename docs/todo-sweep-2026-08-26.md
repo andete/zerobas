@@ -1113,7 +1113,7 @@ affected."*
 
 Of the 59: **43 under `probes/disk/`** and `basic_probe_printusing.py` — exactly
 what the item names — **plus fifteen further `probes/basic/` scripts it does
-not** (`graphics_floor`, `subrom_inttest`, `key_trap`, `strig_trap`, `usr`,
+not** (`graphics_floor`, `ovf_inttest`, `key_trap`, `strig_trap`, `usr`,
 `cas_verify`, `cas_leader_budget`, `cas_verbs`, …).
 
 🔴 **THE ITEM UNDERSTATES ITS OWN SCOPE.** Nearly half the probes that do either
@@ -1179,7 +1179,7 @@ Drift magnitudes:
 | cited | for | actually at | drift |
 |---|---|---|---|
 | `basic/vars.asm clear_vars` | `clear_vars` | `clear_vars` | 14 |
-| `sub/tapeprog.asm ctp_done` | `err_verify` | `err_verify` | 84 |
+| `overflow/tapeprog.asm ctp_done` | `err_verify` | `err_verify` | 84 |
 | `basic/interp.asm ex_data` | `skip_spaces` | `skip_spaces` | 138 |
 | `basic/cload.asm@dcb2f14:840` | `dpl_nf` | `basic/cload.asm@dcb2f14:1113` | **273** |
 
@@ -1295,10 +1295,10 @@ because nothing re-read it after the tool landed.
 
 ## 2ao. Tranche 43 — the same pattern, a third time
 
-**Hardcoded page-0 entries — LIVE, exact.** `subrom_inttest.py`:19 `ld ix,$0049`; <!-- NOT-A-CITATION: both files since removed -->
+**Hardcoded page-0 entries — LIVE, exact.** `ovf_inttest.py`:19 `ld ix,$0049`; <!-- NOT-A-CITATION: both files since removed -->
 `graphics_floor.py`:16 `ld ix,$0058` **and** `:76` the same address as **raw <!-- NOT-A-CITATION -->
 opcode bytes** `0xDD, 0x21, 0x58, 0x00`. 🎯 The raw-byte copy is the worse half:
-a change to `SUBROM_IDX_GRAPHICS` would be caught by nothing and would not even
+a change to `OVF_IDX_GRAPHICS` would be caught by nothing and would not even
 **look** like an address to a reader scanning for one.
 
 **Identical `SCAN_DIRS` — LIVE, exact.** `check_probe_preflight.py SCAN_DIRS` still
@@ -1415,7 +1415,7 @@ battery never ran it. That generalises.
 | **…with no documented exclusion at all** | **22** |
 
 The 22: `diskdep-selftest`, `bdos-acceptance`, `diskbasic-acceptance`,
-**`fat-error-acceptance`**, `subrom-acceptance`, `graphics-floor-acceptance`,
+**`fat-error-acceptance`**, `ovf-acceptance`, `graphics-floor-acceptance`,
 **`input-acceptance`**, `input-devices-acceptance`, **`stop-trap-`/`strig-trap-`/
 `key-trap-acceptance`**, **`time-acceptance`**, `lnblank-say-acceptance`,
 `editverb-acceptance`, `lptverb-acceptance`, `readvar-acceptance`,
@@ -1512,7 +1512,7 @@ same shape as unfinished work.
 **`err_verify` / `brk_msg` — LIVE.** Both still in `basic/`: `cload.asm err_verify` and
 `basic/program.asm@975f6b7:658`. 🎯 The **ninth** not-a-task item — D-MSGMIGRATE *"measured both
 and declined both"*, so the state is unchanged because a **decision** was taken,
-not because work is outstanding. (Its citation of `sub/tapeprog.asm ctp_done` for `err_verify`
+not because work is outstanding. (Its citation of `overflow/tapeprog.asm ctp_done` for `err_verify`
 is one of the drifts tranche 38 counted; the label is at `err_verify`.)
 
 **An indirect reacher cannot be enumerated by naming the callee — LIVE.** Today's
@@ -1760,7 +1760,7 @@ residuals** — and the three fail in three *different* ways:
 
 | block | what the screen matched | what it actually was |
 |---|---|---|
-| sub-ROM walls | *"HAVE NO GATED READOUT"* | the **headline describing the original problem**, now closed — `check_sub_walls.py` runs at `Makefile@3cd0afc:328` inside `basic-reloc`, which ran green today |
+| sub-ROM walls | *"HAVE NO GATED READOUT"* | the **headline describing the original problem**, now closed — `check_ovf_walls.py` runs at `Makefile@3cd0afc:328` inside `basic-reloc`, which ran green today |
 | `fat-error` NAME control | *"THAT case prints NOT MEASURED"* | the **fix's own behaviour** |
 | `CLEAR 200,` | *"UNMEASURED… an APPARATUS gap"* | a claim **quoted inside a rebuttal** (*"It is not."*) |
 
@@ -1868,7 +1868,7 @@ as *"what preserves the error ORDER … `NAME"x.dat"AS 5` is still `Syntax
 error`, not `File not found`"*. `File not found` is exactly what the reference
 says there, and the face the comment named is not the one this tree produces.
 Corrected in place — **conclusion inverted, analysis kept**. The correction is
-provably byte-neutral: rebuilding `basic-reloc.rom`, `sub.rom` and
+provably byte-neutral: rebuilding `basic-reloc.rom`, `overflow.rom` and
 `zerobas-main-eu.rom` afterwards reproduced the same three `sha256[:8]` values
 the battery had printed, image for image.
 

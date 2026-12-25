@@ -40,7 +40,7 @@ past blanks and keeps them unless it actually consumes what it finds.
 ## 1. The sites
 
 All four are in the **sub-ROM**, page 0. `basic/tokenise.inc` is `include`d by
-[`sub/sub.asm sis_spin`](../sub/sub.asm) **and by nothing else** — the whole
+[`overflow/overflow.asm sis_spin`](../overflow/overflow.asm) **and by nothing else** — the whole
 tokeniser body was evicted there in subrom wave 2 — so this slice does not touch
 the main ROM at all. See §6.1 for the assertion that makes that checkable rather
 than asserted.
@@ -48,10 +48,10 @@ than asserted.
 | # | site | file |
 |---|---|---|
 | S1 | the `'.'`-led entry (`.5`), which looks exactly one char past the dot | [`basic/tokenise.inc tk_namedig`](../basic/tokenise.inc) |
-| S2 | `tkf_scan_digits` — the mantissa digit runs, integer and fractional | [`sub/tkfloat.asm tkf_overflow`](../sub/tkfloat.asm) |
-| S3 | the `'.'` test between the two digit runs | [`sub/tkfloat.asm tk_float`](../sub/tkfloat.asm) |
-| S4 | `tkf_try_exponent` — the marker, the sign, and the exponent's own digits | [`sub/tkfloat.asm tksd_stop`](../sub/tkfloat.asm) |
-| S5 | `tkf_try_suffix` — `!` / `#` / `%` | [`sub/tkfloat.asm tke_go`](../sub/tkfloat.asm) |
+| S2 | `tkf_scan_digits` — the mantissa digit runs, integer and fractional | [`overflow/tkfloat.asm tkf_overflow`](../overflow/tkfloat.asm) |
+| S3 | the `'.'` test between the two digit runs | [`overflow/tkfloat.asm tk_float`](../overflow/tkfloat.asm) |
+| S4 | `tkf_try_exponent` — the marker, the sign, and the exponent's own digits | [`overflow/tkfloat.asm tksd_stop`](../overflow/tkfloat.asm) |
+| S5 | `tkf_try_suffix` — `!` / `#` / `%` | [`overflow/tkfloat.asm tke_go`](../overflow/tkfloat.asm) |
 
 ⚠️ **S1 is in the other file and a fix aimed at `tk_float` cannot reach it.**
 `20 A=. 5` is 0.5 on both references; zerobas stores `.` verbatim, then a blank,
@@ -202,7 +202,7 @@ argument of §4.1 checked rather than asserted. Part of the saving is §4's suff
 tail, which is *smaller* than the three it replaced.
 
 **Estimate was ≈ 55 B, all in sub-ROM page 0, which had 4057 B free** (measured from
-`build/sub.rom`'s `$FF` tail — the sub-ROM pads with `$FF`, so a trailing-zero
+`build/overflow.rom`'s `$FF` tail — the sub-ROM pads with `$FF`, so a trailing-zero
 scan reports 0 and is wrong, [`docs/rom-region-structure-review.md "0. The instrument, and its own control"`](rom-region-structure-review.md)).
 
 ⚠️ **The space warning in the handoff does not apply to this slice, and the check
@@ -229,7 +229,7 @@ The reference **consumes** a marker and sign that turn out not to introduce an
 exponent, and the mere presence of the marker forces the literal to single
 precision. zerobas rolls back and leaves the `E` for the ordinary tokeniser —
 own-design, and its header
-([`sub/tkfloat.asm tksd_advance`](../sub/tkfloat.asm)) says in as many words that it is
+([`overflow/tkfloat.asm tksd_advance`](../overflow/tkfloat.asm)) says in as many words that it is
 own-design rather than oracle-pinned. **Both rows carry no blank at all**, which
 is what makes this a separate defect and not this one; attributing it here would
 be the D-MFDOM trap of closing an item on a measurement belonging to another.

@@ -92,7 +92,7 @@
       to be named from the MSX2 TH work-area table and cross-checked against
       `make sysvarsweep` (which scores documented cells) before any is filed.
       ➕ **zerobas also writes `SLTTBL3` (`$FCC8`) and the secondary-slot
-      register `$FFFF` on most ops** — its sub-ROM tenant calls; the reference
+      register `$FFFF` on most ops** — its overflow ROM tenant calls; the reference
       writes neither for any of the 16.
       🏷 **NAMED (`evidence/ramfoot_names.py` → `evidence/ramfoot_names.out`,
       offline, names from C-BIOS's `systemvars.asm` — sysvarsweep's own
@@ -192,7 +192,7 @@
       any temporary. Matching it means changing the string engine's
       temporary policy (reference-like reclaim of the newest released
       temporary; point at a literal instead of copying it) — goal (c)
-      economy at the temporary level, a sub-ROM string-engine slice, priced
+      economy at the temporary level, an overflow ROM string-engine slice, priced
       when picked up.
       ~~➡️ **NEXT: S3 `CNSDFG`/`ATRBYT` writes** (spec §5); S2b is the temporary
       policy above.~~
@@ -250,7 +250,7 @@
       `RNDX`+0 is already 0 at boot. **After: all 8 bytes SAME, 7/7.**
       📏 `make sysvarsweep`: boot BASE-DIFF **157 → 150 B** (the seven seed
       bytes); the knife pin moved only its fingerprint.
-      🔴 **AND THE MOVE WOULD HAVE DISARMED A GUARD:** `basic/subromcall.asm`'s
+      🔴 **AND THE MOVE WOULD HAVE DISARMED A GUARD:** `basic/ovfcall.asm`'s
       build-time assert bounded the interrupt trampoline by `RND_SEED −
       SUB_INT_RAM`; with the seed at `$F858` that bound grows to ~1.8 KB and
       guards nothing. It is now bounded by `INT_MAIN_PRIM`, the next CLAIMED
@@ -600,7 +600,7 @@
       recommended) — render LIST/ASCII-SAVE a token at a time; +1280 B on both
       builds. **Spec: [`docs/spec-detokbuf-drop.md`](../../docs/spec-detokbuf-drop.md)**
       — the buffer has FIVE users (LIST, KEY LIST, two PRINT USING tenants, the
-      GC's sort array), because a sub-ROM tenant cannot print directly.
+      GC's sort array), because an overflow ROM tenant cannot print directly.
       🟢 **S1 SHIPPED (2026-09-25): every renderer writes a 96 B WINDOW
       (`DB_WIN`, the `$E381` the temp pool left) instead of `DETOKBUF`.** The
       sub-side `pchar` discards `DB_SKIP` bytes, stores what fits, and sets
@@ -661,7 +661,7 @@
       The table below is kept as the priced record:
       | lever | gain | both builds? | what it takes |
       |---|---|---|---|
-      | (1) **drop `DETOKBUF`** — render LIST/ASCII-SAVE a token at a time, as the reference's layout implies | **+1280 B** (disk build goes 635 B AHEAD of the CF-3300) | yes | sub-ROM detok rework (sub page 0 434 B / page 1 423 B free); a speed check on LIST |
+      | (1) **drop `DETOKBUF`** — render LIST/ASCII-SAVE a token at a time, as the reference's layout implies | **+1280 B** (disk build goes 635 B AHEAD of the CF-3300) | yes | overflow ROM detok rework (sub page 0 434 B / page 1 423 B free); a speed check on LIST |
       | (2) **a NODISK-only layout** — pack the 942 B disk share out of the diskless workspace and raise its `TXTMAX` | up to ~942 B + verified holes | diskless only | the workspace interleaves basic and disk cells; only the LOW end can be ceded (text grows up), so it is a re-layout, not a switch |
       | (3) **shrink `basic` tenants** — `TEMPPOOL` → 30 (ruled), the 256 B buffers, verified holes | tens to hundreds of B | yes | per tenant; each needs its ceiling proved |
       | (4) **accept** the diskless gap as a stated divergence | 0 | — | a doc line |
@@ -748,7 +748,7 @@
       the −4978. So closing the gap FULLY (goal a, ruled) means emptying that
       workspace: its tenants into the reference's own buffers where the job is
       the same (LINEBUF / TOKBUF -> BUF / KBUF, measured), into cells the
-      reference leaves unused, into the sub ROMs' reach where a tenant can own
+      reference leaves unused, into the overflow ROMs' reach where a tenant can own
       it, or not at all (the 942 B disk share, on NODISK). Each B moved raises
       TXTMAX / HIMEM 1:1 only once the space below it is packed.
       💰 **TOKBUF -> KBUF PRICED, 2026-10-12, and the price was a bug: D-TOKOVF.**
@@ -1023,12 +1023,12 @@
       method, addresses only); (3) per cell: (a) same job, an official cell
       exists -> move there, same address; (b) no reference equivalent ->
       keep, the reason in its own comment; (c) a zerobas mechanism (the
-      sub-ROM bridge) -> keep, minimise; (4) one table, one TODO item per (a)
+      overflow ROM bridge) -> keep, minimise; (4) one table, one TODO item per (a)
       group.
       📏 **(1) DONE, 2026-10-13** ([`officialram_inventory.py`](../../evidence/officialram_inventory.py)
       -> [`officialram_inventory.out`](../../evidence/officialram_inventory.out)):
       3283 B of declared cells in $E26A..$F37F -- files / channels / disk
-      1857, cassette 542, graphics 472, string engine 300, sub-ROM bridge /
+      1857, cassette 542, graphics 472, string engine 300, overflow ROM bridge /
       boot 209, PRINT USING 154, traps 70, math 64, control pool 54,
       tokeniser / editor 49, DEF FN 18, arrays 13, PLAY 2, unclassified 72
       (grouped by name prefix: ROUGH -- step (2) corrects it by measurement).

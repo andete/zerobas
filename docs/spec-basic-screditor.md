@@ -81,7 +81,7 @@ turned out to be.
 * **`read_line` is a main stub that WAITS inside `CHGET`** (interrupts live,
   so PLAY and the traps keep being served, and the harness's injector latch —
   `latch-check` — still sees the wait it models) and hands the readline tenant
-  (sub page 1, `SUBROM_IDX_READLINE`) **one key per call** in `RL_KEY`; the
+  (sub page 1, `OVF_IDX_READLINE`) **one key per call** in `RL_KEY`; the
   tenant never blocks and needs no `EI`. A first cut polled `CHSNS` in main
   instead and `latch-check` went red: the injector's race window is inside
   `CHGET`'s wait, and a machine that never waits there cannot be judged by it. Main records where input began (the published `FSTPOS`, `$FBCA`) at
@@ -158,7 +158,7 @@ alone, without the first program's `S8A1`. `txt_mode` (`INITXT` when `SCRMOD`
   (`CHSNS` polling with interrupts live) and the tenant is called once per
   key, never blocking and needing no `EI`. A CALSLT per keystroke is nothing
   against typing speed — the scout's refuted worry, re-refuted.
-* **`sub/readline.asm` was not in `SUB_PARTS`**, so the second and third
+* **`overflow/readline.asm` was not in `OVF_PARTS`**, so the second and third
   builds shipped the FIRST tenant unchanged (sub page 1 read 144 B both times
   — the size that could not have stayed the same). D-PUDOT's own note
   predicted this; the size line is the tell.

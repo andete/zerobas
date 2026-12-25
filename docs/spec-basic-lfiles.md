@@ -50,7 +50,7 @@ number in this spec that treats them separately is wrong the same way.
 
 D-LPTVERB §3.4 priced `LFILES` at ≈42 B including **9 B of `kwtable.inc`**. The
 crunch table has not been main-resident since the sub-ROM arc's wave 3 —
-`sub/sub.asm` is its sole include site and `basic/kwtable.inc`'s own header says
+`overflow/overflow.asm` is its sole include site and `basic/kwtable.inc`'s own header says
 so — so a keyword entry costs **zero main bytes**. The honest main-side estimate
 for a naive `LFILES` is therefore ≈33 B, plus the ≈12 B R-LF6 turned out to cost
 (§2.2), against **10 B**. Still does not fit, and by enough that the conclusion
@@ -77,7 +77,7 @@ does not depend on the estimate.
 ### 2.1 🎯 The FILES directory walk becomes a fourth `dirverb_tenant` op
 
 The disk/file cluster eviction ([[diskfile-cluster-eviction]]) landed KILL and
-NAME as `dirverb_tenant` (`SUBROM_IDX_DIRVERB = 13`, sub page 1) in Phase 2 and
+NAME as `dirverb_tenant` (`OVF_IDX_DIRVERB = 13`, sub page 1) in Phase 2 and
 **dropped FILES**, for a reason recorded at the time:
 
 > its emit loop interleaves `CHPUT` + main-resident `print_crlf`, a head/body fork
@@ -115,14 +115,14 @@ and every label in it is private to the verb:
 | `df_emit` / `de_sep` / `de_field` / `de_name` / `de_ext` | 21 / 7 / 2 / 20 / 12 | moves |
 
 The new resident head — the `DISKSLOT_OK` test, the filespec parse, one
-`subrom_call`, and the status dispatch — counts to **≈68 B** by instruction, plus
+`ovf_call`, and the status dispatch — counts to **≈68 B** by instruction, plus
 **3 B** for `LFILES`'s `stmt_table` row. §4.1 predicts the measured result and §6
 replaces the estimate with `build/basic-reloc.sym`, because a size from arithmetic
 is not a measurement ([[linemax-slice]]).
 
 ### 2.1.2 The carve's control is a set of GREEN gates, not a knife
 
-A knife that removes the `subrom_call` reddens the whole `lfl-` battery *and*
+A knife that removes the `ovf_call` reddens the whole `lfl-` battery *and*
 every `FILES` row, which localises nothing. The carve's falsification is the
 other direction and it already exists: **`FILES`'s screen output must not
 change by one byte.** `disk_probe_files.py`, `disk_probe_files_wildcard.py`,
@@ -159,7 +159,7 @@ prints for every input. It agreed for the wrong reason
 ### 2.3 What the message costs: **5 B**, because ERR 53 already prints
 
 zerobas has no `File not found` string and does not need one. D-MSGSUB hosts the
-fourteen never-raised MSX codes in `sub/errmsg.asm`, and **53 is one of them**
+fourteen never-raised MSX codes in `overflow/errmsg.asm`, and **53 is one of them**
 (`em_file_notfound`). `err_msgtab[53]` is `err_subhosted`, a single `MSGESC_SUB`
 byte. So the whole main-side cost of the message is:
 
@@ -214,8 +214,8 @@ df_head:        inc     hl                      ; past the token
                 <DISKSLOT_OK or a / jp z,load_error>
                 <optional "filespec" -> parse_disk_fcb, FILES_HASPAT>
 df_nofilespec:  push    hl                      ; guard the text cursor
-                ld      ix,SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_DIRVERB
-                call    subrom_call
+                ld      ix,OVF_ENTRY_BASE_P1 + 3*OVF_IDX_DIRVERB
+                call    ovf_call
                 pop     hl
                 jp      c,load_error            ; sub-ROM absent
                 ld      a,(DISKOP_STATUS)
@@ -231,7 +231,7 @@ df_notfound:    ld      a,53
 ⚠️ `DISKOP_OP` is written **before** `parse_disk_fcb`, and that is checked, not
 assumed: `parse_disk_fcb`'s tenant (`fcbname`) aliases `DISKOP_HL`/`DISKOP_STATUS`
 as `BN_PTR`/`BN_STAT` and touches `DISKOP_OP` nowhere. Our own `DISKOP_STATUS`
-read happens strictly after our own `subrom_call`, so the alias is dead by then —
+read happens strictly after our own `ovf_call`, so the alias is dead by then —
 the same "never in flight at once" argument `sysvars.inc` already records for
 `CM_STATUS`/`LE_STATUS`.
 
@@ -241,7 +241,7 @@ cannot leak a stack slot.
 ### 3.2 The tenant — `DISKOP_SEL_FILES` / `DISKOP_SEL_LFILES`
 
 A fourth and fifth op on the existing `dirverb_tenant`: no new index, no new
-`SUB_PARTS` entry, no new entry-table row. The body is the moved walk with three
+`OVF_PARTS` entry, no new entry-table row. The body is the moved walk with three
 mode branches, all of which cost **sub-ROM** bytes:
 
 * **the sink.** One `tf_out` helper reads `DISKOP_OP` and calls `CHPUT` or
@@ -293,7 +293,7 @@ mode branches, all of which cost **sub-ROM** bytes:
   and leave the head parked, so R-LP16 must still fire; an unconditional store
   would have fixed one arm and broken that one. `DISKOP_STATUS` already carries
   the condition.
-* **The tenant emits under DI.** `subrom_call` wraps the call, so `CHPUT` for a
+* **The tenant emits under DI.** `ovf_call` wraps the call, so `CHPUT` for a
   whole directory listing now runs with interrupts off where it previously ran
   with them on. `errmsg_tenant` and `title_tenant` already do exactly this, and
   `read_sector`'s `dskio_calslt` EIs mid-walk anyway — the `htimi_guard` seam
@@ -337,7 +337,7 @@ mode branches, all of which cost **sub-ROM** bytes:
 12. All four ROM hashes change **except `build/disk.rom`**, which
     [`spec-basic-editverb.md`](spec-basic-editverb.md) §6.7.2 established cannot
     move for a slice that touches only `basic/` and `sub/`. Baselines at
-    `b5f4135`: `disk.rom 2c630d3d…`, `sub.rom 1ddd0fe8…`,
+    `b5f4135`: `disk.rom 2c630d3d…`, `overflow.rom 1ddd0fe8…`,
     `basic-reloc.rom fdb88aaa…`, `zerobas-main-eu.rom 3f8f9361…`.
 
 ## 5. Predicted RED, with knives
@@ -399,7 +399,7 @@ nothing".
 | 4.9 | `diskbasic-acceptance` **34/34**, `fat-error-acceptance` **8/8** | **34/34**, **8/8 + directory check** ✅ — the carve's control set |
 | 4.10 | `lnrx-lfiles` fires and graduates | fired, `<BB> <0F><0A>` on all three sides, graduated ✅ — and §6.5 is what it found on the way |
 | 4.11 | every other corpus gate at its recorded value | `unit-test` **58** (after §6.6), `latch` 16/16, `lnblank` **536 → 539** (§6.5), `lnblank-say` 204/204, `logicops` 193/193, `float` ALL PASS, `linemax` 60/60, `dexp5` 16, `editverb` 61/61 ✅ |
-| 4.12 | all four ROM hashes change **except `disk.rom`** | `disk.rom` **2c630d3d… unchanged** ✅; `sub.rom` 1ddd0fe8 → **01805491**, `basic-reloc.rom` fdb88aaa → **29032918**, `zerobas-main-eu.rom` 3f8f9361 → **50a1eaf6** |
+| 4.12 | all four ROM hashes change **except `disk.rom`** | `disk.rom` **2c630d3d… unchanged** ✅; `overflow.rom` 1ddd0fe8 → **01805491**, `basic-reloc.rom` fdb88aaa → **29032918**, `zerobas-main-eu.rom` 3f8f9361 → **50a1eaf6** |
 
 The head measured **69 B** against §2.1.1's 68 B estimate (`ex_files` 4 +
 `ex_lfiles` 2 + `do_files` 33 + `df_nofilespec` 25 + `df_notfound` 5), and the
@@ -413,7 +413,7 @@ the figures below and recorded neither, so the last documents that mention them 
 [`spec-basic-editverb.md`](spec-basic-editverb.md) §6.7 and the six JUDGE-arc specs —
 became the newest *recorded* values while no longer being the *current* ones. That gap
 is what sent D-SUBWALL's own baseline table two and four commits stale
-([`spec-subwall-readout.md`](spec-subwall-readout.md) §6.5), so it is filled here
+([`spec-ovfwall-readout.md`](spec-ovfwall-readout.md) §6.5), so it is filled here
 rather than left for the next slice to trip over.
 
 **Measured at `0cbf495` from a removed `build/` on 2026-08-07, by D-SUBWALL, not by
@@ -430,7 +430,7 @@ Both moves are this slice's own, and neither gate's verdict changed (0 escapes,
 0 UNGUARDED):
 
 * **the closure +18** is the evicted `FILES` walk entering the page-1 closure. An
-  independent re-walk of `sub_p1_table` names **17** of them and no removals —
+  independent re-walk of `ovf_p1_table` names **17** of them and no removals —
   `tnt_files`, `df_secloop`, `df_entloop`, `df_do_emit`, `df_nextent`, `df_end`,
   `df_entptr`, `df_crlf`, `df_emit`, `df_out`, `dfo_lpt`, `dfo_done`, `de_sep`,
   `de_field`, `de_name`, `de_ext`, `tf_ioerr`. ⚠️ That re-walk is not
@@ -501,7 +501,7 @@ them.
 🔴 **And the baseline the prediction was written against does not reproduce.**
 `3869` / `1824` are the figures D-LPTVERB and D-EDITVERB recorded. Rebuilt at
 `b5f4135` the sub ROM measures **3852 / 1821**, by **two independent instruments
-that agree exactly**: an `$FF` tail scan of the image, and zero-byte `__MEAS_SUB_*`
+that agree exactly**: an `$FF` tail scan of the image, and zero-byte `__MEAS_OVF_*`
 labels injected in front of each `ds $4000-$,$FF` / `ds $8000-$,$FF` — the pad-label
 method [`rom-region-structure-review.md`](rom-region-structure-review.md) prescribes
 precisely because an `$FF` scan can lie. Here they do not disagree; the *record*
@@ -517,15 +517,15 @@ the historical series, rather than in one that would leave two conflicting numbe
 in the record with no account of which past figures were affected.
 
 ✅ **ANSWERED 2026-08-07 by D-SUBWALL**
-([`spec-subwall-readout.md`](spec-subwall-readout.md)). The two labels landed,
+([`spec-ovfwall-readout.md`](spec-ovfwall-readout.md)). The two labels landed,
 `make basic-reloc` now prints all four walls, and the series was re-derived by
-building all 436 commits since `sub/sub.asm` existed (424 built):
+building all 436 commits since `overflow/overflow.asm` existed (424 built):
 
 * the **17** is D-LPTVERB's own `LPRINT`+`LPOS` `kwtable` entries — which that
   slice measured, in the row below the one where it wrote "sub sides unchanged";
 * the **3** is not a mis-measurement of anything: `p1 = 1824` occurs at **0 of 424**
   commits, and a different page end, a different pad convention, a stale
-  `sub/basic-resident-abi.inc`, a stale `build/` and 2324−500 arithmetic are each
+  `overflow/basic-resident-abi.inc`, a stale `build/` and 2324−500 arithmetic are each
   tested and refuted. The true D-EDITVERB carve is **−503**;
 * **the drift does not go back** — 104 of the 112 recorded sub-wall sites in this
   repo reproduce to the byte, including every figure from D-P0BASE backwards.
@@ -584,7 +584,7 @@ inside the *grep pattern* rather than the file list. `make unit-test` found it
 than the gates a slice believes it touched.
 
 Fixed by pointing the test at the image where the body now lives — a `$0000`-based
-`sub.rom`, the `test_msgsub.py` pattern — so it exercises the code every real caller
+`overflow.rom`, the `test_msgsub.py` pattern — so it exercises the code every real caller
 reaches instead of a marshalling layer that no longer exists. ⚠️ **And the re-pointed
 test was falsified**: breaking `'?'` in `basic/fat-prim-body.inc` reddens 4 of its 8
 match rows while all four negative rows correctly hold, so the fix reached the tool
@@ -614,7 +614,7 @@ would have re-pointed all three).
 
 * ~~**R-LS4 is still UNKNIFED**~~ (D-LPTVERB §6.7.3) — untouched here.
 * ~~**The sub-ROM walls have no gated readout** (§6.3).~~ ✅ **CLOSED 2026-08-07 by
-  D-SUBWALL**, [`spec-subwall-readout.md`](spec-subwall-readout.md).
+  D-SUBWALL**, [`spec-ovfwall-readout.md`](spec-ovfwall-readout.md).
 * ~~**`do_kill`'s no-match still prints `load error`**~~ where its own comment says
   `File not found` (§2.3), and `fat-error-acceptance` pins it. Unmeasured for
   `KILL`; ~~the fix is 0 B~~ once someone takes the reading.

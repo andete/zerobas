@@ -45,7 +45,7 @@ def run():
     with contextlib.redirect_stdout(buf):
         try:
             rc = cdc.main(["check_dead_code.py",
-                           "build/basic-reloc.sym", "build/sub.sym", "--report"])
+                           "build/basic-reloc.sym", "build/overflow.sym", "--report"])
         except SystemExit as e:
             rc = e.code if isinstance(e.code, int) else 1
     return rc, buf.getvalue()

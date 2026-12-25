@@ -96,7 +96,7 @@ def build_main(out_dir=None):
 
 def build_msx2():
     """The MSX2 test machine's ROMs: build/msx2/main.rom, logo.rom, cbios-sub.rom (C-BIOS's sub-ROM
-    with BASIC's statements for it) and sub.rom. BASIC's own sub-ROM calls BASIC by
+    with BASIC's statements for it) and overflow.rom. BASIC's overflow ROM calls BASIC by
     address, so each generation has one. The disk ROM does not: the build stops if its import would differ."""
     out = os.path.join("build", "msx2")
     os.makedirs(os.path.join(REPO, out), exist_ok=True)
@@ -109,11 +109,11 @@ def build_msx2():
             os.path.join(REPO, "disk", "basic-resident-abi.inc")).read():
         sys.exit("build_main: the disk ROM's import differs on the MSX2; it must be one disk ROM for every generation")
     with tempfile.TemporaryDirectory() as work:     # pasmo looks beside sub.asm first, where the MSX1's import is
-        for d in ("sub", "basic", os.path.join("cbios", "src")):
+        for d in ("overflow", "basic", os.path.join("cbios", "src")):
             shutil.copytree(os.path.join(REPO, d), os.path.join(work, d))
-        gen_resident_abi.generate(os.path.join(REPO, sym), os.path.join(work, "sub", "basic-resident-abi.inc"))
-        rom = os.path.join(REPO, out, "sub.rom")
-        assemble("sub/sub.asm", rom, rom[:-3] + "sym", ["-E", "MSX2_BASIC=1", "-I", "sub", "--bin"], work)
+        gen_resident_abi.generate(os.path.join(REPO, sym), os.path.join(work, "overflow", "basic-resident-abi.inc"))
+        rom = os.path.join(REPO, out, "overflow.rom")
+        assemble("overflow/overflow.asm", rom, rom[:-3] + "sym", ["-E", "MSX2_BASIC=1", "-I", "overflow", "--bin"], work)
     run([sys.executable, "tools/pad_rom.py", rom, "32768"], cwd=REPO)
 
 

@@ -4,16 +4,16 @@
 
 ## 1. The bug, and how it was found by being obeyed
 
-D-NGRAM14 wrote `fexp_underflow equ fexp_overflow` in `sub/fp_exp.asm` — the
+D-NGRAM14 wrote `fexp_underflow equ fexp_overflow` in `overflow/fp_exp.asm` — the
 D-DUPSPAN2 shape, which keeps the name and every call site while collapsing two
-identical tails. `subrom-closure-check` refused it:
+identical tails. `ovf-closure-check` refused it:
 
 ```
 FAIL: page-1 escapes ...
   fexp_underflow = 4F5C  <- main-BASIC page-1 (switched out under a page-1 call)
 ```
 
-Both names resolve to **the same address** in `build/sub.sym`. The routine is
+Both names resolve to **the same address** in `build/overflow.sym`. The routine is
 sub-local page-1 and always was.
 
 The cause is one line, and it is *deliberate*:

@@ -310,7 +310,7 @@ source and drives both crunch and `LIST`.
   ([decision-fund-time-and-t5.md](decision-fund-time-and-t5.md), +310 B). The need is **pure page 1**, so a
   promotion cannot help (it moves low → page 1, and low is the emptier wall at
   5 B). The established answer is a **carve**: move a page-1 cluster into the
-  sub-ROM as a tenant ([[subrom-tenant-playbook]]). This is the smallest funding
+  sub-ROM as a tenant ([[overflow-tenant-playbook]]). This is the smallest funding
   need the arc has had. *Open — I have not yet chosen or measured a candidate,
   and per [[traps-t3-key-slice]] the unit must be picked by an
   **external-caller census**, not by file size.*

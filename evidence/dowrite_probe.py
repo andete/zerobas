@@ -124,7 +124,7 @@ def main():
           + ", ".join(f"${lo:04X}..${hi:04X}" for lo, hi in watch[:12])
           + (" ..." if len(watch) > 12 else ""))
     tabs = {"main": syms(os.path.join(REPO, "build", "basic-reloc.sym")),
-            "sub": syms(os.path.join(REPO, "build", "sub.sym"))}
+            "sub": syms(os.path.join(REPO, "build", "overflow.sym"))}
     writers = {}
     for name, lines in CASES.items():
         got = run(lines, watch)

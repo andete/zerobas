@@ -281,7 +281,7 @@ jobs:
           prnumwrap-acceptance officialcell-acceptance catusr-acceptance lpterrnl-acceptance filesnl-acceptance \
           dskmsg-acceptance forvar-acceptance nxlist-acceptance casprdir-acceptance banner-acceptance \
           txtceil-acceptance keystr-acceptance dskio-acceptance screditor-acceptance parennest-acceptance \
-          boot-check subrom-acceptance cas-ascii-acceptance seqmix-acceptance synchr-acceptance slotregs-acceptance \
+          boot-check ovf-acceptance cas-ascii-acceptance seqmix-acceptance synchr-acceptance slotregs-acceptance \
           fnram-acceptance fcb0-acceptance asavedev-acceptance rg7-acceptance ampb-acceptance \
           bloadrtail-acceptance resnext-acceptance casbrk-acceptance castype-acceptance dimedge-acceptance \
           nodiskverbs-acceptance tapionlead-acceptance casbin-acceptance locarg-acceptance dskib-acceptance \
@@ -440,7 +440,7 @@ jobs:
       - name: Build the ROMs with a bare `make`, as QUICKSTART says
         run: |
           make
-          ls -l build/basic-reloc.rom build/disk.rom build/sub.rom
+          ls -l build/basic-reloc.rom build/disk.rom build/overflow.rom
 
       - name: The openMSX package, end to end
         run: |

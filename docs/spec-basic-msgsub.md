@@ -114,8 +114,8 @@ D-MSGEXACT's K5 control pins the `err_overflow` split.
 
 ```
 pm_sub:         push    hl                  ; +1  CALSLT clobbers everything
-                ld      ix,SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_ERRMSG  ; +4
-                call    subrom_call         ; +3
+                ld      ix,OVF_ENTRY_BASE_P1 + 3*OVF_IDX_ERRMSG  ; +4
+                call    ovf_call         ; +3
                 pop     hl                  ; +1  (POP does not touch flags)
                 ret     nc                  ; +1  tenant printed it -> done
                 jr      pm_lp               ; +2  ABSENT -> "Unprintable error"
@@ -123,11 +123,11 @@ pm_sub:         push    hl                  ; +1  CALSLT clobbers everything
 
 ⚠️ **`A` cannot carry a status and neither can `CF` from the tenant.** A is not
 preserved across CALSLT ([`basic/float-arith.asm combine_div_float`](../basic/float-arith.asm),
-the SQR/ATN/EXP/LOG lesson) and `subrom_call`'s own `CF` means "absent", never
+the SQR/ATN/EXP/LOG lesson) and `ovf_call`'s own `CF` means "absent", never
 "found" ([`basic/field.asm lrset_store`](../basic/field.asm)). So the tenant cannot
 say *"not my code"* — it must print **something** for every input, and it
 carries its own `Unprintable error` for codes outside its table. The only signal
-main reads back is `subrom_call`'s absent-CF.
+main reads back is `ovf_call`'s absent-CF.
 
 ### 3.2 Routing: four dense entries and one pointer, all zero bytes
 
@@ -159,7 +159,7 @@ stand for two different claims ([[one-row-cannot-separate-two-rules]]).
 
 ### 3.3 The tenant — page 1, index 22, no marshalling
 
-`sub/errmsg.asm`, entry `errmsg_tenant`, `SUBROM_IDX_ERRMSG equ 22` (the next
+`overflow/errmsg.asm`, entry `errmsg_tenant`, `OVF_IDX_ERRMSG equ 22` (the next
 free page-1 index; the page-0 table is full to the `$0038` vector). Its only
 input is `ERRFLG` `$F414`, already in RAM and already set by `raise_error`
 before any message resolves — **so nothing marshals at all**, the
@@ -215,7 +215,7 @@ basic-reloc` and nothing else ([[measure-the-wall-from-clean]]).
 | `err_msgtab` 12/15/18/19 + `rerr_unprintable` repoints | 0 |
 | **total** | **+17** |
 
-Main low region: **0**. `MSGESC_SUB`, `SUBROM_IDX_ERRMSG` are equates.
+Main low region: **0**. `MSGESC_SUB`, `OVF_IDX_ERRMSG` are equates.
 
 Predicted: page 1 **39 B → 22 B free**; low **23 B → 23 B**.
 
@@ -227,7 +227,7 @@ last byte)
 |---|---:|
 | 14 strings + the `Unprintable error` fallback, plain + NUL | 249 |
 | `em_table` 14 rows × 3 | 42 |
-| tenant code + `sub_p1_table` row | ~31 |
+| tenant code + `ovf_p1_table` row | ~31 |
 | **total** | **≈322** |
 
 Predicted: sub page 1 **3067 B → ≈2745 B free**.
@@ -401,7 +401,7 @@ Edits outside `basic/`/`sub/`:
      into the phrase range cannot silently make `read_phrases` overrun.
    * `err_unprintable == err_subhosted + 1`, the absent-sub-ROM fall-through
      adjacency (§3.1) — the same shape as the existing `err_overflow` gap check.
-3. `tests/test_msgsub.py` — **new**. Decodes `em_table` out of `build/sub.rom`
+3. `tests/test_msgsub.py` — **new**. Decodes `em_table` out of `build/overflow.rom`
    and asserts each of the fourteen codes maps to the reference text, typed
    independently of the `db` lines that produce it (`test_msgenc`'s own rule);
    asserts the table's code set is **exactly** the fourteen (the denominator, so
@@ -409,8 +409,8 @@ Edits outside `basic/`/`sub/`:
    `EM_ROWS` equals the row count.
 4. `docs/msgexact-msx1-characterization.md` — the zerobas column for the
    fourteen, plus §6 (the SUBX readings).
-5. `Makefile` — 🔴 **`SUB_PARTS` += `sub/errmsg.asm`. NOT optional and NOT
-   cosmetic**: without it `make` never rebuilds `sub.rom` when the tenant
+5. `Makefile` — 🔴 **`OVF_PARTS` += `overflow/errmsg.asm`. NOT optional and NOT
+   cosmetic**: without it `make` never rebuilds `overflow.rom` when the tenant
    changes. Clean builds hid it completely; knife K2 is what found it, by
    predicting RED and getting green ([[makefile-subparts-stale-tenant]]).
    **Any new `sub/*.asm` needs this line, every time.**
@@ -419,8 +419,8 @@ Edits outside `basic/`/`sub/`:
    attestation**: zerobas reproduces the reference's text verbatim. Replaced with
    the actual provenance — every string is a **black-box reading of a running
    machine's screen**, not a ROM read and not a transcription from a published
-   reference (which is measurably wrong about ERR 17). `sub/PROVENANCE.md` gets
-   the matching entry, since `sub/errmsg.asm` is nothing but such strings.
+   reference (which is measurably wrong about ERR 17). `overflow/PROVENANCE.md` gets
+   the matching entry, since `overflow/errmsg.asm` is nothing but such strings.
 7. `TODO.md` — close the item; file §8 as **D-MSGMIGRATE**.
 
 ## 8. The prize, sized — a follow-on, NOT this slice
@@ -501,12 +501,12 @@ not counted in the "before".)
 
 🔴 **K2 FOUND A REAL DEFECT IN THIS SLICE, AND THE WAY IT SURFACED IS THE
 LESSON.** Its first run reddened nothing. Before recording that as a finding
-about code 26, the cut itself was checked — and `build/sub.rom` was **byte-
-identical to the baseline**. `sub/errmsg.asm` was missing from the Makefile's
-`SUB_PARTS`, so `make` never rebuilt the sub-ROM. The clean-build results were
+about code 26, the cut itself was checked — and `build/overflow.rom` was **byte-
+identical to the baseline**. `overflow/errmsg.asm` was missing from the Makefile's
+`OVF_PARTS`, so `make` never rebuilt the sub-ROM. The clean-build results were
 all valid (`rm -rf build` forces a full rebuild), so nothing shipped wrong — but
 the *next* incremental edit to the tenant would have silently shipped a stale
-`sub.rom` with no gate able to see it. That is exactly
+`overflow.rom` with no gate able to see it. That is exactly
 [[makefile-subparts-stale-tenant]], met again by adding a new sub-ROM file, and
 it was caught only because a knife predicted RED and got green
 ([[knife-that-reddens-nothing-is-the-finding]], [[knife-found-defect-in-own-fix]]).

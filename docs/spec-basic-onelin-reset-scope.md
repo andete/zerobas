@@ -143,7 +143,7 @@ was reset". Its call sites are, in full:
 | `new_prog` ([`basic/files.asm new_prog`](../basic/files.asm)) | `NEW`, cold `init`, `LOAD` |
 | `run_prog` ([`basic/program.asm run_prog`](../basic/program.asm)) | `RUN` |
 | `clr_done` ([`basic/clear.asm clr_done`](../basic/clear.asm)) | `CLEAR` — and `MAXFILES`, via `jp clr_done` |
-| `relink` (`basic/lineedit-body.inc:217` (deleted by b58f34b7), and the sub-ROM tenant [`sub/lineedit.asm open_gap`](../sub/lineedit.asm)) | every program EDIT, `MERGE`, `CLOAD`/`LOAD` |
+| `relink` (`basic/lineedit-body.inc:217` (deleted by b58f34b7), and the sub-ROM tenant [`overflow/lineedit.asm open_gap`](../overflow/lineedit.asm)) | every program EDIT, `MERGE`, `CLOAD`/`LOAD` |
 
 That set is the measured set, 1:1. So the fix is not an addition — it is a
 **MOVE**: `run_prog`'s existing `ONELIN:=0` goes down into `vars_reset`, where
@@ -162,10 +162,10 @@ now-redundant `ld hl,0 / ld (ONELIN),hl` (6 B), since it calls `vars_reset` a fe
 instructions earlier.
 
 * **Gating:** none needed. `basic/arrays.asm` is repack-only wholesale (every
-  byte inside `IF ROM_BASE < $4000` — [`basic/main.asm SUB_BUILD`](../basic/main.asm)),
+  byte inside `IF ROM_BASE < $4000` — [`basic/main.asm OVF_BUILD`](../basic/main.asm)),
   and the lean 16 KB build has no `ON ERROR` at all. `tools/check_reloc.py`'s
   byte-identity check is the gate on that claim, not this paragraph.
-* **The sub-ROM tenant gets it for free.** `sub/lineedit.asm` calls `vars_reset`
+* **The sub-ROM tenant gets it for free.** `overflow/lineedit.asm` calls `vars_reset`
   in-slot (it is low-region resident, page 0 is always mapped), so a repack-build
   program edit — which runs the *tenant's* relink — disarms without a marshalling
   change. No sub-ROM byte moves.

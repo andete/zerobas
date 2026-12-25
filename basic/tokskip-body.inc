@@ -2,10 +2,10 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 
 ; tokskip-body.inc -- tok_skip, shared by the resident (basic/interp.asm) and the
-; page-0 sub-ROM tenant that needs it (sub/readdata.asm's data_item); see
+; page-0 overflow ROM tenant that needs it (overflow/readdata.asm's data_item); see
 ; docs/spec-eviction-g7-space.md. One source keeps the token strides identical in
 ; both: a stale stride would let a float literal's $00 mantissa byte be read as a
-; line terminator. sub/lineedit.asm keeps its own page-1 copy under `le_` labels
+; line terminator. overflow/lineedit.asm keeps its own page-1 copy under `le_` labels
 ; (page 0 and page 1 are never mapped together).
 ;
 ; Clean-room: zerobas's own code. Token strides follow this project's own token

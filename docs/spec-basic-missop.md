@@ -269,7 +269,7 @@ both the wide and the narrowed build → `evidence/missop_blast_wide.out` and
 
 ## 10. ✅ AS BUILT — 5 B at its own label, funded by a 7 B promotion
 
-Landed 2026-08-23 on `4dd24f6`. **`sub.rom` does not move**, which is the right
+Landed 2026-08-23 on `4dd24f6`. **`overflow.rom` does not move**, which is the right
 signature for a `basic/*.asm` edit.
 
     ev_f_missop:                             ; basic/expr.asm, beside ev_f_tmm/ev_f_ifc
@@ -292,7 +292,7 @@ neighbouring byte and report some other error.
 ### 10.1 The funding: a PROMOTION, not a carve
 
 `basic/title.asm` moved from page 1 into the low region — a **7 B** stub
-(`ld ix,<tenant slot>` + `jp subrom_call`) whose only callee, `subrom_call`, is
+(`ld ix,<tenant slot>` + `jp ovf_call`) whose only callee, `ovf_call`, is
 **already low-region**, and whose only caller is `init`, once, before the REPL.
 `basic/main.asm`'s own header already argues the direction is the safe one:
 *promoting DOWN cannot break reachability, because low-region code is visible
@@ -385,7 +385,7 @@ jumps *over* `ev_f_empty` to `ev_f_defer`, so the two codes never meet.
 
 `evidence/missop_knives.py`. Each knife is size-neutral, is preceded by
 `rm -rf build`, restores by WRITING THE BYTES, and asserts that
-`basic-reloc.rom` + the merged image moved and **`sub.rom` did not**. All three
+`basic-reloc.rom` + the merged image moved and **`overflow.rom` did not**. All three
 score the **union of both probes — 37 rows** (26 verb matrix + 11 blast
 radius), because a knife that only sees the rows the fix was aimed at cannot say
 anything about the rows it was aimed *past*.
@@ -553,7 +553,7 @@ are independent of this slice — §12 reports what the knives actually said.
 ## 15. Gates — 34 of 34 green, on the shipping tree
 
 `evidence/missop_final.out`, from a clean build, ROMs `abfefa7f` /
-`34bb8554` / `a8173c25` throughout (**`sub.rom` unmoved**):
+`34bb8554` / `a8173c25` throughout (**`overflow.rom` unmoved**):
 
 `basic-reloc`, `unit-test`, `deadcode`, `wall-assertion-check`,
 `redundant-load-check`, `rowshape-check`, `injector-check`, `preflight-check`,
@@ -572,7 +572,7 @@ free index moves with the switch — 12 with, 11 without — and an off-by-one i
 **silent**: it reads a neighbouring byte and reports some other error. The
 `ELSE` arm has never been assembled. `tools/check_switch_builds.py` cannot cover
 it: its scope claim is *"no switch is read outside `basic/`"*, and CLEARPOOL is
-read from `sub/arrays.asm` and `sub/strheap.asm`, so adding it trips the tool's
+read from `sub/arrays.asm` and `overflow/strheap.asm`, so adding it trips the tool's
 own `scope_holds()`. Filed.
 
 ### 15.1 ✅ The boot banner, checked by hand because no gate reads it

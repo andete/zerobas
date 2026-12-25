@@ -251,8 +251,8 @@ the set of documented work-area cells each machine writes is not the same.
 - `PRINT USING`: `ex_print_using` in
   [basic/printusing.asm](../../basic/printusing.asm), with the rendering in
   [basic/pu-render.inc](../../basic/pu-render.inc),
-  [sub/printusing.asm](../../sub/printusing.asm) and
-  [sub/punum.asm](../../sub/punum.asm).
+  [overflow/printusing.asm](../../overflow/printusing.asm) and
+  [overflow/punum.asm](../../overflow/punum.asm).
 
 ## Related concepts
 

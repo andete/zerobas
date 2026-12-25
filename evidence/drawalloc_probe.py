@@ -64,7 +64,7 @@ def window(got):
 
 def main():
     tabs = {"main": syms(os.path.join(REPO, "build", "basic-reloc.sym")),
-            "sub": syms(os.path.join(REPO, "build", "sub.sym"))}
+            "sub": syms(os.path.join(REPO, "build", "overflow.sym"))}
     seen = {}
     for name, lines in PROGS.items():
         w = window(run(lines))

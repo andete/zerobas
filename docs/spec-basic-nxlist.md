@@ -300,7 +300,7 @@ entry at all**: every mismatching row there has one frame, so it errors from
 All spans off `build/basic-reloc.sym` from a clean `rm -rf build && make
 basic-reloc` at `e966c0b`; walls printed by that build (low **11 B**, page 1
 **5 B**, sub p0 **3604 B**, sub p1 **1483 B**; `basic-reloc.rom cc7e3cbf…`,
-`sub.rom accce5a1…`, `disk.rom 2c630d3d…`, `zerobas-main-eu.rom 0de562e4…`).
+`overflow.rom accce5a1…`, `disk.rom 2c630d3d…`, `zerobas-main-eu.rom 0de562e4…`).
 
 ### 6.1 Which region each file lives in — asked before anything is priced
 
@@ -394,9 +394,9 @@ real number comes from a build ([[filed-justification-is-a-claim]]).
 ⚠️ **Predicted ROM hashes**, all four, including which should HOLD
 ([[a-wall-is-a-size-a-hash-is-an-identity]]):
 `basic-reloc.rom` **MOVES**; `zerobas-main-eu.rom` **MOVES**; `disk.rom`
-**HOLDS at `2c630d3d…`** — no disk-side byte is written; and 🎯 **`sub.rom`
-HOLDS at `accce5a1…`**. `sub/basic-resident-abi.inc` is generated from main's
-`.sym` on every build and D-ARYLV recorded `sub.rom` moving while its walls
+**HOLDS at `2c630d3d…`** — no disk-side byte is written; and 🎯 **`overflow.rom`
+HOLDS at `accce5a1…`**. `overflow/basic-resident-abi.inc` is generated from main's
+`.sym` on every build and D-ARYLV recorded `overflow.rom` moving while its walls
 held — but all **11** exported addresses (`fp_add $34B7` … `vars_reset $3DAD`)
 are in the **LOW** region, and this slice writes **no low-region byte at all**.
 Page-1 addresses are not exported, so nothing the sub-ROM can see moves.
@@ -581,11 +581,11 @@ quoted for code that did not exist
 | ROM | at `e966c0b` | §6.4 predicted | as built |
 |---|---|---|---|
 | `basic-reloc.rom` | `cc7e3cbf…` | MOVES | **`2cce96c3…`** ✅ |
-| `sub.rom` | `accce5a1…` | 🎯 **HOLDS** | **`accce5a1…`** ✅ |
+| `overflow.rom` | `accce5a1…` | 🎯 **HOLDS** | **`accce5a1…`** ✅ |
 | `disk.rom` | `2c630d3d…` | **HOLDS** | **`2c630d3d…`** ✅ |
 | `zerobas-main-eu.rom` | `0de562e4…` | MOVES | **`38668085…`** ✅ |
 
-`sub.rom` holds because all 11 resident-ABI addresses are LOW-region and this
+`overflow.rom` holds because all 11 resident-ABI addresses are LOW-region and this
 slice writes no low-region byte — a stronger claim than D-FORVAR's, which
 depended on *where* in the low region its one edit sat
 ([[a-wall-is-a-size-a-hash-is-an-identity]]).

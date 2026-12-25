@@ -5,8 +5,8 @@
 ; cassette name-match / data-skip engine).
 ;
 ; docs/spec-eviction-g5-space.md. Included by basic/cload.asm and by the
-; sub-ROM page-1 tenant sub/casmatch.asm, where cas_open_match is a
-; resident marshalling shim that `subrom_call`s casmatch_tenant, which runs
+; overflow ROM page-1 tenant overflow/casmatch.asm, where cas_open_match is a
+; resident marshalling shim that `ovf_call`s casmatch_tenant, which runs
 ; this body unchanged and converts CF to CM_STATUS.
 ;
 ; Clean-room: our own code, no disassembly (see basic/cload.asm's header for

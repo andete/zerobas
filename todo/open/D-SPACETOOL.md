@@ -224,16 +224,16 @@
       [`evidence/jr_mapper.py`](../../evidence/jr_mapper.py)), which **RENEWS ON EVERY
       INSERTION** and has had bytes added to `files.asm` and `sub/playparse.asm` since
       it last ran; then the INSTRUCTION-PAIR ngram sweep, worth 113 B the one time it
-      ran because it sees what a label-BLOCK scan cannot; then ruling 5's sub-ROM carve (the PLACEMENT ruling at the end of this item)
+      ran because it sees what a label-BLOCK scan cannot; then ruling 5's overflow ROM carve (the PLACEMENT ruling at the end of this item)
       for tape LAST (`cload.asm` is 864 B against sub p0's 505 B and p1's 87 B on
-      2026-09-15, so it fits neither island until the sub ROM itself is carved — which
+      2026-09-15, so it fits neither island until the overflow ROM itself is carved — which
       is the order Joost already set). ⛔ **PROMOTION IS MEASURED SHUT**: the low region
       had **0 B** free on 2026-09-15 and page 1 and low share ONE budget.
       📍 **PLACEMENT (Joost 2026-09-15, ruling 5 of five; moved here from TODO.md 2026-12-05).** Its disk half follows
       from the disk-ROM goal (reference-compatible within 16 KB; docs/roadmap.md, Charter); its TAPE half -- tape code
-      a sub-ROM candidate -- is a placement consideration for this item. Verbatim:
+      an overflow ROM candidate -- is a placement consideration for this item. Verbatim:
       5. 📍 **PLACEMENT (Joost, same message): DISK CODE BELONGS IN THE DISK ROM as
-         much as possible, and TAPE CODE IS A GOOD CANDIDATE FOR THE SUB ROM.** That is
+         much as possible, and TAPE CODE IS A GOOD CANDIDATE FOR THE SUB-ROM.** That is
          the lever the carve should pull first: `make basic-reloc` on 2026-09-15 reads
          **8 B free in main page 1 and 0 in the low region**, against **~8820 B free in
          `disk.rom` across 32 runs, largest usable hole 3182 B**, and 505 B in sub

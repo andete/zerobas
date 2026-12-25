@@ -53,7 +53,7 @@ after `try_init_slot` (the `"AB"` scan).
 **Nothing in the tree reads EXBRSA**: the only code reference is the write
 (`grep EXBRSA basic sub disk tools tape tests probes` → `subrom-boot.asm:60`,
 the equate `sysvars.inc:5166`, prose in two PROVENANCE files). `R4` of
-`docs/spec-basic-subrom.md:535-537` already states dispatch never reads it.
+`docs/spec-basic-overflow-rom.md:535-537` already states dispatch never reads it.
 
 **C-BIOS and EXBRSA/"CD"** (C-BIOS source, allowed): `~/projects/cbios/src/main.asm:1315-1387`
 is `chkslz`/`chksubpos` — the MSX2 BIOS's "Detect position of subrom": it walks
@@ -210,7 +210,7 @@ grows two pings (tags $C2/$C3); `tests/msxtest.py` bridge gains "IX came from
 which ROM" (the bridge decides by IX page only, :239-282 — with two ROMs sharing
 the address space it must know the ROM from the stub that was called, e.g. by
 trapping `subrom2_call` separately: small); `docs/concepts/rom-layout.md:40-50`
-table, `docs/spec-basic-subrom.md` amendment, the playbook §1.
+table, `docs/spec-basic-overflow-rom.md` amendment, the playbook §1.
 
 **MSX2 future [I].** C-BIOS MSX2 lays slot 3 as 3-0 = C-BIOS sub ROM (16 KB,
 page 0, `"CD"`), 3-2 = 512 KB MemoryMapper (`share/machines/C-BIOS_MSX2.xml`).
@@ -270,7 +270,7 @@ mapper ROM in 3-3 with a **fixed window at $4000-$5FFF** (marker, jp-table,
 bank dispatcher, shared helpers, resident-ABI import) and a **swapped window at
 $6000-$7FFF** (one cold tenant cluster per 8 KB bank). Never map the slot in
 page 2 (it would hide program text and DETOKBUF at $BE00 —
-`docs/spec-basic-subrom.md` page-2 rule and memory `basic-rom-space-and-growth`).
+`docs/spec-basic-overflow-rom.md` page-2 rule and memory `basic-rom-space-and-growth`).
 Konami is the natural fit (bank 0 at $4000 is fixed by the hardware; one
 register at $6000-$7FFF); ASCII8 works too if the dispatcher simply never writes
 $6000-$67FF (bank 0 stays at $4000 from reset — **[M]** verify the reset value,
@@ -422,8 +422,8 @@ rename to `"Z1"` for symmetry); `basic/subrom-boot.asm:51,55` compare the new
 bytes; delete `subrom-boot.asm:60` (−3 B page 1); `tools/check_sub_walls.py:67`
 anchors; `probes/basic/basic_probe_subrom_boot.py:31` (reads the markers);
 prose in `sub/sub.asm:28-39,64-67`, `basic/subromcall.asm:18-25`,
-`docs/spec-basic-subrom.md` (D-3, D-6, §3c, §3g, R4), `docs/concepts/rom-
-layout.md:74-76,177-179`, `docs/subrom-tenant-playbook.md`, both PROVENANCE
+`docs/spec-basic-overflow-rom.md` (D-3, D-6, §3c, §3g, R4), `docs/concepts/rom-
+layout.md:74-76,177-179`, `docs/overflow-tenant-playbook.md`, both PROVENANCE
 files, `sysvars.inc:4466-4470`. Main-ROM delta: ≤ 0 B. Behaviour delta: none
 on MSX1 except $FAF8 (Stage 0 says what the reference holds; if the VG-8020
 shows a value other than "untouched", match it — that is the faithful answer).

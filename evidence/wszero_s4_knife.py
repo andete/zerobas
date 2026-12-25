@@ -3,8 +3,8 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """D-WSZERO slice 4 knife: does wszero-acceptance SEE FPERR's and the slot cells' moves?
 
-K-WS5  basic/sysvars.inc + sub/equates.inc: FPERR back at $F069; SUBSLOT / SUBSLOT_OK
-       / SUBSLOT2 back at $F106 / $F107 / $F14B; SUB_PING back at $F105.
+K-WS5  basic/sysvars.inc + overflow/equates.inc: FPERR back at $F069; SUBSLOT / SUBSLOT_OK
+       / SUBSLOT2 back at $F106 / $F107 / $F14B; OVF_PING back at $F105.
        Predicted: `fperr`, `slot` and `all` DIVERGE.
 Built through knife_guard (ROM must MOVE), restored, rebuilt CLEAN, re-run green.
 """

@@ -221,7 +221,7 @@ The one rung not yet proven is **RAM usage**.
   `list_walk` prints the selected lines; `ex_llist` (for
   [`LLIST`](LLIST.md)) shares all of it and only changes where the text goes.
 - The argument parse is `le_lstrange` in
-  [sub/lineedit.asm](../../sub/lineedit.asm), beside `DELETE`'s parse that it
+  [overflow/lineedit.asm](../../overflow/lineedit.asm), beside `DELETE`'s parse that it
   deliberately does not resemble.
 - The design notes are in [spec-basic-listrange.md](../spec-basic-listrange.md).
 

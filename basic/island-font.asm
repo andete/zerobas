@@ -125,7 +125,7 @@ ctl_reset:
                 ret
 
 ; --- raise_now: A = an ERR number -> raise it, from main or from a math routine of the
-; sub ROM. Errors are raised where they are found, so of two faults in a statement the
+; overflow ROM. Errors are raised where they are found, so of two faults in a statement the
 ; first is the one reported (docs/spec-basic-penderr.md).
 ; VALTYP ($F663) is what machine code in H.ERRO reads at the error: the type of
 ; whatever the reference last evaluated (8 after `/`, SQR / LOG and (-x)^frac; 3 after
@@ -174,7 +174,7 @@ pu_deref_body:
 
 ; --- pure-data blocks in the font island ---------------
 ; Read only by absolute `ld` sites. `rn_in` is an equ alias of in_msg in
-; basic/program.asm (sub/pgmedit.asm imports it as p0_rn_in).
+; basic/program.asm (overflow/pgmedit.asm imports it as p0_rn_in).
 in_msg:         db      " in ",0
 brk_msg:        db      "Break",0
 

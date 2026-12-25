@@ -157,7 +157,7 @@ Delegating costs the same 3 bytes and would have made both exits identical, whic
 is a change nobody measured. Left alone deliberately.
 
 ### 4.2 The sub-ROM tenants reach the same writer
-`sub/fp_pow.asm` (×2) and `sub/fp_exp.asm` raise into the cell from **page-1
+`overflow/fp_pow.asm` (×2) and `overflow/fp_exp.asm` raise into the cell from **page-1
 tenant code**. Page-1 tenants may call main **low-region** routines by absolute
 address, which is exactly what `tools/gen_resident_abi.py` exists to keep
 current, so `penderr_set` was added to `REQUIRED` (12 symbols now). Without it,
@@ -218,7 +218,7 @@ Page 1: `exec_stmt`'s second clear **−3**, `check_expr_errors` **−10**,
 **Net −48 B.** 🟢 The low region — the tight wall since D-TMFP — more than
 doubles, 6 → 14 B.
 
-⚠️ `sub.rom`'s hash moves (`071347df` → `5d7c837a`) on what is nearly a main-only
+⚠️ `overflow.rom`'s hash moves (`071347df` → `5d7c837a`) on what is nearly a main-only
 change, and its walls do not: `gen_resident_abi.py` rewrites sub's call-target
 immediates on every low-region shift. Here there is also one real sub change (the
 three writers), but the hash would have moved regardless.
@@ -310,7 +310,7 @@ That is the measurement that corrected the justification. Its twenty predicted
 greens all held, including `o.nn.dz5` and `o.tm.fptm`, whose answers happen to be
 the last write anyway.
 
-**K-PE3 reddened nothing, as predicted and for the stated reason.** `sub.rom`'s
+**K-PE3 reddened nothing, as predicted and for the stated reason.** `overflow.rom`'s
 hash moved (`1857b9bc` vs `5d7c837a`) while the three main ROMs stayed identical,
 so the cut reached the artifact: this is a genuine "reddened nothing", not a
 DID-NOT-HAPPEN. 🎯 **THE FINDING IS THAT THE SUB-SIDE CONVERSION IS DEFENSIVE,

@@ -6,7 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 Status: **✅ SHIPPED. +51 B of main page 1** (free **2 → 53 B**), on `469a820`.
 `basic-reloc.rom` `0d04f8b7 -> f213a97d`, merged `dd90f859 -> f9eeae8f`,
-`sub.rom` unchanged `490ffc49`. Route D of [`spec-carve-scout-2026-08.md`](spec-carve-scout-2026-08.md) §3b,
+`overflow.rom` unchanged `490ffc49`. Route D of [`spec-carve-scout-2026-08.md`](spec-carve-scout-2026-08.md) §3b,
 turned from a measurement into bytes.
 
 ---
@@ -46,11 +46,11 @@ build they appear in.
 
 Converting 51 page-1 instructions moves every label after each one, which
 re-addresses most of page 1. The load-bearing check is therefore not any
-functional gate but **`subrom-abi-check` / `subrom-closure-check`**: the sub-ROM
+functional gate but **`ovf-abi-check` / `ovf-closure-check`**: the sub-ROM
 calls into main by address, and those addresses all moved.
 
-    OK: sub/basic-resident-abi.inc matches a fresh regen from build/basic-reloc.sym
-        (12 resident-ABI addresses, sub.rom is not stale)
+    OK: overflow/basic-resident-abi.inc matches a fresh regen from build/basic-reloc.sym
+        (12 resident-ABI addresses, overflow.rom is not stale)
     OK: 586 routines in the closure of 24 page-1 tenants ... No main-page-1 escape.
 
 Both green: the ABI regenerates from the main `.sym`, so the sub→main surface

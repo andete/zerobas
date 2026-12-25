@@ -9,11 +9,11 @@ Facts taken from zerobas's source comments / build tool, not inferred:
   * page-0 "islands" of zerobas code inside C-BIOS's padding (basic/island-*.asm):
     pad_font..$1BBE, $0160..$01FF, $0B18..$0D00;
   * sc_inl0/sc_inl1 take ONE inline byte after their call
-    (basic/subromcall.asm, D-STUBINL) -- used only to CROSS-CHECK the inference;
-  * subrom_call and the two inline stubs are the
-    sub-ROM tenant call wrappers (far calls by IX);
-  * p0cb (sub2/p0cb.asm, and sub/sub.asm's copy since D-SUB2RETIRE 2e) is a
-    sub ROM's page-0 call back into main, through CLPRIM.
+    (basic/ovfcall.asm, D-STUBINL) -- used only to CROSS-CHECK the inference;
+  * ovf_call and the two inline stubs are the
+    overflow ROM tenant call wrappers (far calls by IX);
+  * p0cb (sub2/p0cb.asm, and overflow/overflow.asm's copy since D-SUB2RETIRE 2e) is a
+    overflow ROM's page-0 call back into main, through CLPRIM.
 """
 import os
 
@@ -26,7 +26,7 @@ HEADER = (0x4000, 0x400F)
 PAD_FONT = 0x1A55                                 # C-BIOS's pad_font: build() refuses if it moved
 ISLAND_RANGES = ((0x0160, 0x0200), (PAD_FONT, 0x1BBF), (0x0B18, 0x0D01))   # basic/island-*.asm
 INLINE_STUBS = {"sc_inl0": 1, "sc_inl1": 1}
-SUBROM_WRAPPERS = ["subrom_call", "sc_inl0", "sc_inl1"]
+OVF_WRAPPERS = ["ovf_call", "sc_inl0", "sc_inl1"]
 FAR_CONVENTIONS_LATER = {"p0cb": "sub2 page 0: IX = main address, via CLPRIM ($F38C); sub2 image, not analysed in v0"}
 
 
@@ -34,20 +34,20 @@ def in_island(a):
     return any(lo <= a < hi for lo, hi in ISLAND_RANGES)
 
 
-# The sub-ROM contexts (see Program.add_context): a tenant runs with ONLY its
-# own page switched in (docs/subrom-tenant-playbook.md section 2): a page-0
+# The overflow ROM contexts (see Program.add_context): a tenant runs with ONLY its
+# own page switched in (docs/overflow-tenant-playbook.md section 2): a page-0
 # tenant sees main page 1, a page-1 tenant sees main page 0 (BIOS + low region).
-SUBROM_CTX = {"sub": (1, 2), "sub2": (3, 4)}      # image -> (page-0 ctx, page-1 ctx)
-SUBROM_CODE = {"sub": (0x0040, 0x4010), "sub2": (0x0010, 0x4010)}   # first code byte per page
+OVF_CTX = {"overflow": (1, 2), "sub2": (3, 4)}      # image -> (page-0 ctx, page-1 ctx)
+OVF_CODE = {"overflow": (0x0040, 0x4010), "sub2": (0x0010, 0x4010)}   # first code byte per page
 # zerobas-sub2 is RETIRED (D-SUB2RETIRE step 2f, 2026-11-04). It is still mapped
 # for a tree that has its source -- a `contract-diff BASE=` rev from before the
 # retirement -- so a base and a head can be compared across it; a later tree
-# (or a stale build/sub2.rom left in build/) maps zerobas-sub alone.
-SUBROM_TOP = {"sub": "sub/sub.asm", "sub2": "sub2/sub2.asm"}
+# (or a stale build/sub2.rom left in build/) maps zerobas-overflow alone.
+OVF_TOP = {"overflow": "overflow/overflow.asm", "sub2": "sub2/sub2.asm"}
 
 
 def subroms(zerobas_dir):
-    return [k for k in ("sub", "sub2") if os.path.exists(os.path.join(zerobas_dir, SUBROM_TOP[k]))]
+    return [k for k in ("overflow", "sub2") if os.path.exists(os.path.join(zerobas_dir, OVF_TOP[k]))]
 DISK_CTX = 5    # build/disk.rom: page 1 of slot 3-1 ($4000-$7FFF), main page 0 shared
 
 
@@ -88,9 +88,9 @@ def build(zerobas_dir, whole_image=False, hooks="practice", with_subroms=True, m
     for n, k in INLINE_STUBS.items():
         if n in byname:
             p.declared_inline[byname[n]] = k
-    for n in SUBROM_WRAPPERS:
+    for n in OVF_WRAPPERS:
         if n in byname:
-            p.far_call_groups[byname[n]] = "sub-ROM tenant call"
+            p.far_call_groups[byname[n]] = "overflow ROM tenant call"
 
     def cls(a):
         if in_island(a):
@@ -116,19 +116,19 @@ def build(zerobas_dir, whole_image=False, hooks="practice", with_subroms=True, m
 
 
 def add_subroms(p, zerobas_dir, byname, whole_image):
-    """Map build/sub.rom and build/sub2.rom as contexts of their own, seed
+    """Map build/overflow.rom and build/sub2.rom as contexts of their own, seed
     their sym labels as roots, and resolve CALSLT (slot constant
-    SUB_SLOT + IX) and the page-0 p0cb call-back (IX = a main address)."""
+    OVF_SLOT + IX) and the page-0 p0cb call-back (IX = a main address)."""
     from .decode import m
     imgs = {}
     present = subroms(zerobas_dir)
     for k in present:
         data = open(os.path.join(zerobas_dir, "build", k + ".rom"), "rb").read()
         imgs[k] = data
-        c0, c1 = SUBROM_CTX[k]
+        c0, c1 = OVF_CTX[k]
         p.add_context(c0, f"{k}p0", {0: (data, 0, k + ".rom"), 1: "shared"})
         p.add_context(c1, f"{k}p1", {0: "shared", 1: (data, 0x4000, k + ".rom")})
-        lo0, lo1 = SUBROM_CODE[k]
+        lo0, lo1 = OVF_CODE[k]
         p.code_ranges += [(c0 << 16 | lo0, c0 << 16 | 0x3FFF), (c1 << 16 | lo1, c1 << 16 | 0x7FFF)]
         # the main pages each tenant context shares: page 1 for a page-0
         # tenant, page 0 for a page-1 tenant (only the part analysed in ctx 0)
@@ -147,7 +147,7 @@ def add_subroms(p, zerobas_dir, byname, whole_image):
             p.boundaries.add(g)
             if v >= (lo0 if page == 0 else lo1) and imgs[k][v] != 0xFF:
                 p.roots.setdefault(g, name)
-    slot_of = {byname["SUB_SLOT"]: "sub", ("m", byname["DISKSLOT"]): "disk"}
+    slot_of = {byname["OVF_SLOT"]: "overflow", ("m", byname["DISKSLOT"]): "disk"}
 
     def resolve(iyh, ixs):
         k = slot_of.get(iyh)
@@ -162,14 +162,14 @@ def add_subroms(p, zerobas_dir, byname, whole_image):
                 continue
             if v >> 14 > 1:
                 return None
-            out.append(SUBROM_CTX[k][v >> 14] << 16 | v)
+            out.append(OVF_CTX[k][v >> 14] << 16 | v)
         return out
     p.far_calls[0x001C] = platform_msx.calslt_far(resolve)
     # sub2's call-back into main (sub2/p0cb.asm, docs/spec-sub2-p0cb.md:
     # "HL / DE / BC / A / F cross in BOTH directions; IX is consumed"; it
     # parks the caller's AF in AF', so AF' does not survive)
-    # D-SUB2RETIRE step 2e (2026-11-04): zerobas-sub's page 0 has the same p0cb
-    # (sub/sub.asm, for sub/filestmt.asm), with the same contract.
+    # D-SUB2RETIRE step 2e (2026-11-04): zerobas-overflow's page 0 has the same p0cb
+    # (overflow/overflow.asm, for sub/filestmt.asm), with the same contract.
     def back(vals, site):
         ix, = vals
         return list(ix) if ix else None          # main code, or a hook cell called through
@@ -179,9 +179,9 @@ def add_subroms(p, zerobas_dir, byname, whole_image):
         cb = p.resolve(where)
         if cb is not None:
             p.far_calls[cb] = FarCall("p0cb", ("IX",), back, kill=af_alt, gen=m("IXH", "IXL"))
-    p.notes.append("build/sub.rom and build/sub2.rom are mapped as contexts sub/sub2 p0/p1 (each tenant "
+    p.notes.append("build/overflow.rom and build/sub2.rom are mapped as contexts sub/sub2 p0/p1 (each tenant "
                    "page with the main page it sees); their .sym labels are roots; CALSLT with a constant "
-                   "IX and IYH = SUB_SLOT, and either ROM's page-0 p0cb with a constant IX, are followed into "
+                   "IX and IYH = OVF_SLOT, and either ROM's page-0 p0cb with a constant IX, are followed into "
                    "the routine they reach.")
 
 
@@ -353,16 +353,16 @@ def source_images(zerobas_dir, p, with_subroms=True):
     if not with_subroms:
         return out
     for k in subroms(zerobas_dir):
-        top = SUBROM_TOP[k]
+        top = OVF_TOP[k]
         s = syms(k + ".sym")
         if s is None:
             continue
-        c0, c1 = SUBROM_CTX[k]
+        c0, c1 = OVF_CTX[k]
 
         def own(n, v):
             # not one of main's names (the resident ABI equates, sub2's p0_*)
             return main.get(n) != v and not (n.startswith("p0_") and main.get(n[3:]) == v)
-        out.append(inline.Image(k, top, ["sub"], s,
+        out.append(inline.Image(k, top, ["overflow"], s,
                                 lambda v, c0=c0, c1=c1: c0 if v < 0x4000 else c1 if v <= 0x7FFF else None,
                                 lambda c: p.contexts[c], own))
     d = syms("disk.sym")

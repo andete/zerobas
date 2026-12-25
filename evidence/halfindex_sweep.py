@@ -24,7 +24,7 @@ readers is not a spill, it is state, and the value has to stay in memory.
 Excluded conservatively: pointer derefs ((hl)/(de)/(bc)/(ix)/(iy)/(sp)) are not
 memory temporaries; and any window containing a `call`/`rst`, because a call can
 clobber IX/IY — CALSLT certainly does, and IYh is already the slot-id parameter
-of that very ABI (basic/subromcall.asm, basic/initext.asm, sub/format.asm are
+of that very ABI (basic/ovfcall.asm, basic/initext.asm, sub/format.asm are
 this tree's ONLY three half-index references today, all of them ABI, none an
 optimisation).
 

@@ -134,8 +134,8 @@ None known.
 
 ## Where it lives
 
-- `ls_cload` in [sub/loadsave.asm](../../sub/loadsave.asm): the name or none (`cas_name` in [basic/cload.asm](../../basic/cload.asm)), the `?`, and the load itself:
-  `do_tape_prog` in [sub/tapeprog.asm](../../sub/tapeprog.asm).
+- `ls_cload` in [overflow/loadsave.asm](../../overflow/loadsave.asm): the name or none (`cas_name` in [basic/cload.asm](../../basic/cload.asm)), the `?`, and the load itself:
+  `do_tape_prog` in [overflow/tapeprog.asm](../../overflow/tapeprog.asm).
 - The name match, the type filter and the `Found:` / `Skip :` rows:
   [basic/casmatch-body.inc](../../basic/casmatch-body.inc);
   skipping a file's data is `cas_skip_data` there.

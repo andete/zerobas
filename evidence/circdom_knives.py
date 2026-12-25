@@ -14,7 +14,7 @@ Discipline per docs/dev-workflow.md §Knives:
 
 All four cuts are BYTE-NEUTRAL opcode swaps, so they reinstate the defect
 without moving any code -- and K-CD1, which is the exact inverse of the slice's
-only functional edit, must rebuild the PRE-SLICE sub.rom byte for byte.
+only functional edit, must rebuild the PRE-SLICE overflow.rom byte for byte.
 
     python3 -u scratchpad/circdom_knives.py
 """
@@ -34,8 +34,8 @@ PROBE = os.path.join(REPO, "probes", "basic", "basic_probe_graphics.py")
 CIRCLEPARSE = os.path.join(REPO, "sub", "circleparse.asm")
 GRAPHICS = os.path.join(REPO, "sub", "graphics.asm")
 
-PRE_SLICE_SUB_SHA = "c2292117"     # sub.rom at 15b53bf, before this slice
-POST_SLICE_SUB_SHA = "8161c1a2"    # sub.rom with the slice applied
+PRE_SLICE_SUB_SHA = "c2292117"     # overflow.rom at 15b53bf, before this slice
+POST_SLICE_SUB_SHA = "8161c1a2"    # overflow.rom with the slice applied
 
 ROW = re.compile(r"^\s*(PASS|FAIL)\s+(\S+)")
 FOOTER = re.compile(r"^graphics-acceptance:\s+(PASS|FAIL \((\d+)\))\s*$", re.M)
@@ -63,7 +63,7 @@ KNIVES = {
         {"ell_a03r128", "ell_a055r128", "ell_a01r255",
          "ell_a17r128", "ell_a13r128", "ell_a11r128"},
         "the exact inverse of the slice's only functional edit: ASPS rounds "
-        "half-up again. Must also rebuild sub.rom to the PRE-SLICE hash. "
+        "half-up again. Must also rebuild overflow.rom to the PRE-SLICE hash. "
         "ROUND 3: now predicts SIX rows, three per branch of cpt_asp_scale256 "
         "-- and the three aspect>=1 rows going red is the MEASUREMENT that the "
         "pre-fix tree was wrong on that branch too, not an inference from it. "
@@ -126,7 +126,7 @@ def sh(cmd, **kw):
 
 
 def sub_sha() -> str:
-    p = os.path.join(REPO, "build", "sub.rom")
+    p = os.path.join(REPO, "build", "overflow.rom")
     if not os.path.exists(p):
         return "MISSING"
     return hashlib.sha256(open(p, "rb").read()).hexdigest()[:8]
@@ -161,9 +161,9 @@ def main() -> int:
         if not ok:
             print("ABORT: baseline build failed")
             return 2
-        print(f"  sub.rom {sha}  (expected post-slice {POST_SLICE_SUB_SHA})")
+        print(f"  overflow.rom {sha}  (expected post-slice {POST_SLICE_SUB_SHA})")
         if sha != POST_SLICE_SUB_SHA:
-            print("ABORT: baseline sub.rom is not the post-slice image")
+            print("ABORT: baseline overflow.rom is not the post-slice image")
             return 2
 
         rc, base_rows, base_footer, _ = run_probe()
@@ -198,7 +198,7 @@ def main() -> int:
                         print(f"  {name}: build FAILED under the cut")
                         results.append((name, "BUILD-FAIL", set(), predicted))
                         continue
-                    print(f"  sub.rom under cut: {ksha}")
+                    print(f"  overflow.rom under cut: {ksha}")
                     if name == "K-CD1":
                         exact = ksha == PRE_SLICE_SUB_SHA
                         print(f"  K-CD1 full-revert hash check: {ksha} vs "
@@ -247,7 +247,7 @@ def main() -> int:
             shutil.copy2(os.path.join(snap, os.path.basename(p)), p)
         print(f"\nrestored all three files from {snap}")
         ok, sha = build()
-        print(f"rebuilt after restore: sub.rom {sha} "
+        print(f"rebuilt after restore: overflow.rom {sha} "
               f"({'OK' if sha == POST_SLICE_SUB_SHA else 'MISMATCH -- TREE IS DIRTY'})")
 
 

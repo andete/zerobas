@@ -1,6 +1,6 @@
 # D-VALFLOAT — the plumbing for a float-capable VAL, and a night lost to sleep throttling
 
-*2026-08-30. `sub/tkfloat.asm`, `basic/tokenise.inc`, `basic/sysvars.inc`.*
+*2026-08-30. `overflow/tkfloat.asm`, `basic/tokenise.inc`, `basic/sysvars.inc`.*
 
 🟢 **SHIPPED — but held for an hour first, and the reason it was held turned out
 to be the wrong diagnosis.**

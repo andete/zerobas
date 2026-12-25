@@ -247,7 +247,7 @@ DEC = [
     # `1 EX` stores a single 1 followed by `X`, with the blank and the marker
     # both gone. That is two claims, and only one is about blanks. zerobas'
     # tkf_try_exponent rolls a malformed exponent back and leaves the `E` for
-    # the ordinary tokeniser (sub/tkfloat.asm:~215; its header says this is
+    # the ordinary tokeniser (overflow/tkfloat.asm:~215; its header says this is
     # own design, not oracle-pinned). If the reference eats the marker with no
     # blank present too, that is a separate divergence under this one, and
     # attributing it to the blank rule would close an item on a measurement
@@ -295,7 +295,7 @@ DEC = [
 #     (`dec-dmark`, `dec-dbad`);
 #   * whether a malformed marker sets has_exp, which makes tk_float skip the
 #     type-suffix scan (an oracle-pinned quirk: `1e10#` leaves the `#`,
-#     sub/tkfloat.asm header), so `1E#` would leave its `#`;
+#     overflow/tkfloat.asm header), so `1E#` would leave its `#`;
 #   * the token type when the literal is int-eligible: every filed row has
 #     D=1, where int vs single is decided by the marker alone, while `12345EX`
 #     (D=5, <=32767) differs in type.

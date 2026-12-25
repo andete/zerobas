@@ -18,7 +18,7 @@ work-area cells land at their reference addresses (§2.4 of the arc spec).
 > real integration bugs AND the differential overturned two spec assumptions:
 > 1. **`PLAY` was never added to the keyword table** — the tokeniser never emitted
 >    `$C1`, so `ex_play` never ran. Host test missed it (it pokes tokens directly).
-> 2. **`ex_play` clobbered `HL` across the `subrom_call` CALSLT** — the statement
+> 2. **`ex_play` clobbered `HL` across the `ovf_call` CALSLT** — the statement
 >    cursor was garbage, so the next statement (`:`/next line) Syntax-errored. Host
 >    test missed it (no CALSLT, no statement chaining). Fixed: `push`/`pop hl`.
 > 3. **`&` (tie) is NOT MSX1 PLAY MML** — the VG-8020 raises Illegal function call
@@ -161,8 +161,8 @@ pl_comma:
         jr   pl_arg
 pl_go:  call check_expr_errors       ; FPERR at stmt boundary (str_eval defers errors)
         ; one CALSLT into the tenant (all voices marshalled)
-        ld   ix,SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_PLAY_PARSE
-        call subrom_call
+        ld   ix,OVF_ENTRY_BASE_P1 + 3*OVF_IDX_PLAY_PARSE
+        call ovf_call
         jp   c,<subrom-absent error> ; defensive; merged ROM always ships it
         ld   a,(AUDIO_STATUS)        ; tenant result via RAM (CF is the absence signal)
         or   a
@@ -177,9 +177,9 @@ Key ABI facts (from the tenant survey):
   `DISKOP_*` idiom, [`disk/equates.inc FWR_DIROFF`](../disk/equates.inc)). String bodies live
   in RAM (program text ≥ `TXTTAB`, or the string heap) — always visible to a page-1
   tenant, which keeps RAM pages 2–3 mapped.
-- **`subrom_call` ABI:** `IX = $4010 + 3*14`; CF=1 means *sub-ROM absent, no call
+- **`ovf_call` ABI:** `IX = $4010 + 3*14`; CF=1 means *sub-ROM absent, no call
   made*; the tenant's real success/error rides back in `AUDIO_STATUS`
-  ([`subromcall.asm subrom_call`](../basic/subromcall.asm), [`basic/format.asm@4c2831f:131`](../basic/format.asm)).
+  ([`ovfcall.asm ovf_call`](../basic/ovfcall.asm), [`basic/format.asm@4c2831f:131`](../basic/format.asm)).
 - **`str_eval`** ([`basic/strvar.asm@68ea437:22`](../basic/strvar.asm)): `HL` at operand → sets
   `STRPTR`→`[len][ptr]` descriptor (repack build), `VALTYP=1`, `CF=1` on success,
   advances `HL`; deref the body with `pu_deref_body`

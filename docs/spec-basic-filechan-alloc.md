@@ -160,7 +160,7 @@ stays byte-identical):
                                        C = min(HIMEM,TXTMAX), floor = C - POOLSIZE
 ```
 
-* **`strheap_varceil`** ([`sub/strheap.asm`](../sub/strheap.asm)) — the new
+* **`strheap_varceil`** ([`overflow/strheap.asm`](../overflow/strheap.asm)) — the new
   boundary, `strheap_floor() - MAXF*FCH_CTXSZ`, clamped at 0. **Derived, never
   stored**, exactly as S-CLP-2 derives the pool floor and for the same reason:
   the inputs (`MAXF`, `POOLSIZE`, `HIMEM`) are all RAM cells, so `CLEAR n`,
@@ -420,9 +420,9 @@ page-0 tenants reach 0 MAIN page-1 entry points
 ```
 
 Every one of the 709 routines a page-0 tenant reaches is **sub-local**. The
-tenants rebind their own `pchar`/`print_string`/`div10` (`sub/detok.asm`), and
+tenants rebind their own `pchar`/`print_string`/`div10` (`overflow/detok.asm`), and
 the only main-side import list in the whole sub-ROM is
-`sub/basic-resident-abi.inc` — eleven page-1-*tenant* seeds, all already below
+`overflow/basic-resident-abi.inc` — eleven page-1-*tenant* seeds, all already below
 `$4000`. So **nothing in main page 1 is pinned there by tenancy at all**, and the
 21 B could have come from anywhere.
 

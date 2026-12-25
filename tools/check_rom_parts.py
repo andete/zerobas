@@ -3,9 +3,9 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """Every file a ROM INCLUDES must be a prerequisite of that ROM.
 
-🔴 WRITTEN BECAUSE IT HAPPENED (2026-09-03, D-PUDOT). `sub/punum.asm` was added
-as a new sub-ROM tenant and never put in `SUB_PARTS`, so `make sub` answered
-"nothing to be done" after a FULL REWRITE of that tenant and `build/sub.rom`
+🔴 WRITTEN BECAUSE IT HAPPENED (2026-09-03, D-PUDOT). `overflow/punum.asm` was added
+as a new overflow ROM tenant and never put in `OVF_PARTS`, so `make sub` answered
+"nothing to be done" after a FULL REWRITE of that tenant and `build/overflow.rom`
 silently kept the old body. The Makefile already carried a memory link for this
 exact shape -- ``, from a previous occurrence
 -- and there was still no check. A lesson with no gate is a lesson that gets
@@ -32,7 +32,7 @@ import sys
 
 ROMS = [
     # label,           top source,      Makefile target line prefix
-    ("sub.rom",  "sub/sub.asm",   "$(SUB_ROM):"),
+    ("overflow.rom",  "overflow/overflow.asm",   "$(OVF_ROM):"),
     ("disk.rom", "disk/disk.asm", "$(DISK_ROM):"),
 ]
 INC = re.compile(r'^\s*include\s+"([^"]+)"', re.M)
@@ -41,7 +41,7 @@ INC = re.compile(r'^\s*include\s+"([^"]+)"', re.M)
 def makefile_text() -> str:
     """The Makefile with line continuations JOINED.
 
-    🔴 WITHOUT THIS THE GATE LIES CONFIDENTLY. `SUB_PARTS` spans a dozen
+    🔴 WITHOUT THIS THE GATE LIES CONFIDENTLY. `OVF_PARTS` spans a dozen
     backslash-continued lines; parsing line-at-a-time saw only the first, so the
     first run reported 63 files "missing" that are listed right there. An
     instrument that reads its input wrong produces a plausible table, which is

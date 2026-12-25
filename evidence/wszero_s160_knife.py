@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""D-WSZERO S16.0(a) knife: does tests/test_subrom_bridge_stack.py see the bridge's
+"""D-WSZERO S16.0(a) knife: does tests/test_ovf_bridge_stack.py see the bridge's
 private stack? Test-harness only -- no ROM is built or changed.
 
 K-WS87 the page-0 bridge runs the island on a PRIVATE stack again (SP = $F380, the
@@ -24,7 +24,7 @@ EDITS = [
 
 
 def test():
-    r = subprocess.run([sys.executable, "tests/test_subrom_bridge_stack.py"],
+    r = subprocess.run([sys.executable, "tests/test_ovf_bridge_stack.py"],
                        capture_output=True, text=True)
     return r.returncode, (r.stdout.strip().splitlines() or [""])[-2]
 

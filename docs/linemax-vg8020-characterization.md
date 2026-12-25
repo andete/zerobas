@@ -69,7 +69,7 @@ plateau above it as its own evidence.
 
 The tokeniser **expands**. A double literal is `DBL_TOKEN` + 8 value bytes
 ([`basic/sysvars.inc DBL_TOKEN`](../basic/sysvars.inc),
-[`sub/tkfloat.asm`](../sub/tkfloat.asm) `tkf_double`), so the two characters `0#`
+[`overflow/tkfloat.asm`](../overflow/tkfloat.asm) `tkf_double`), so the two characters `0#`
 become **nine bytes** — 4.5×. zerobas's `TOKBUF` is **96 bytes** (`$E160..$E1BF`)
 and [`basic/tokenise.inc`](../basic/tokenise.inc) bounds its writes **nowhere**.
 

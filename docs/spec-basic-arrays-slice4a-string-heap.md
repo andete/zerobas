@@ -286,20 +286,20 @@ separate concern — **out of scope for 4a**, noted in the spec's deviations.
 ## 9. The sub-ROM tenant cut (shape C, page-0 pure-RAM leaf)
 
 Per the space plan, the mechanism (pointer/memory work) is a **new page-0 pure-RAM
-sub-ROM tenant** (`SUBROM_IDX_STRHEAP = 5`, append-only); the eval-adjacent glue stays
+sub-ROM tenant** (`OVF_IDX_STRHEAP = 5`, append-only); the eval-adjacent glue stays
 main-side (§10). The tenant handles **`heap_alloc` + GC (enumerate/sort/compact)** —
 all pure-RAM (reads `FRETOP`/`ARYEND`/`ARYBASE`/`STRTAB`/temp-stack in RAM pages 2/3,
 always mapped; `call`s nothing outside its own file → passes the §3f leaf-audit by
 construction, like `sub/arrays.asm`).
 
-- **Entry:** append `jp strheap_engine` at page-0 table index 5 (`sub/sub.asm`);
-  `SUBROM_IDX_STRHEAP equ 5` (`sub/equates.inc`, never renumber existing).
+- **Entry:** append `jp strheap_engine` at page-0 table index 5 (`overflow/overflow.asm`);
+  `OVF_IDX_STRHEAP equ 5` (`overflow/equates.inc`, never renumber existing).
 - **Param block:** a new `SH_*` block (op / len / result-ptr / err). RAM is scarce —
   **claim it from the ~500 B the shrunken `STRTAB` frees** (§12), not the full
   `$E028`/`$E2xx` windows. Ops: `SH_OP_ALLOC` (len→ptr or OOM), `SH_OP_GC`
   (compact; returns new FRETOP). Root enumeration reads the tables directly.
 - **Glue wrapper** mirrors `ary_engine_call`: set `IX = $0010 + 3*5`, `call
-  subrom_call`, `jp c,subrom_absent_error`, read `SH_ERR` → map to `Out of memory`.
+  ovf_call`, `jp c,ovf_absent_error`, read `SH_ERR` → map to `Out of memory`.
 - **Closure:** self-contained (no resident-ABI seed needed for a page-0 leaf).
 
 Open sub-decision (§17 Q-2): whether the concat/temp-stack *bookkeeping* also moves

@@ -1,6 +1,6 @@
 # D-VALFLT — `VAL` stops being its own number parser and calls the tokeniser's
 
-*2026-08-30. `sub/strheap.asm` (`sh_val_parse`), `basic/str-engine.asm`
+*2026-08-30. `overflow/strheap.asm` (`sh_val_parse`), `basic/str-engine.asm`
 (`ev_ff_val`). Probe `evidence/val_probe.py`; knives
 `evidence/valflt_knives.py`. Builds on
 [`docs/spec-basic-valfloat.md`](spec-basic-valfloat.md) (the plumbing) and

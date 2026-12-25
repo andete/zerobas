@@ -7,7 +7,7 @@ Why this exists
 ===============
 zerobas has one free gap where the reference has two pools. Strings allocate
 down from a ceiling into `[FRETOP, C)` and variables/arrays grow up to `ARYEND`;
-`heap_alloc` fails only when the two meet (sub/strheap.asm `ha_ok`). So the
+`heap_alloc` fails only when the two meet (overflow/strheap.asm `ha_ok`). So the
 string area and the variable area are the same memory, and `CLEAR`'s
 `<string-space>` argument is evaluated and **discarded**
 ([`basic/clear.asm ex_clear`](../basic/clear.asm)).

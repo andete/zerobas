@@ -272,9 +272,9 @@ oracle drift** · `diskbasic-acceptance` **34/34 verbs** · `lnblank-acceptance`
 `cassave` **20/20** · `dexp5-pin` **16 rows**, plus the remaining gates.
 
 The **adjacent sweep**, all PASS: `graphics-floor-acceptance` ·
-`subrom-abi-check` (12 resident-ABI addresses, `sub.rom` not stale) ·
-`subrom-closure-check` (**733** page-0 and **586** page-1 tenant routines, no
-escape) · `subrom-acceptance` · `error-acceptance` · `error-trap-acceptance` ·
+`ovf-abi-check` (12 resident-ABI addresses, `overflow.rom` not stale) ·
+`ovf-closure-check` (**733** page-0 and **586** page-1 tenant routines, no
+escape) · `ovf-acceptance` · `error-acceptance` · `error-trap-acceptance` ·
 `intarg-acceptance`. Seven targets for **56 s** between them — the sweep is
 cheap, which is the argument for widening it rather than reasoning about which
 gates a diff "could" reach.
@@ -533,7 +533,7 @@ row.
 
 Two instructions moved down. No byte changed anywhere: low **14 B**, page 1
 **74 B**, sub p0 **3604**, sub p1 **1483**, all four identical to `c0fc46b`.
-`sub.rom` and `disk.rom` hash unchanged (`5d7c837a` / `2c630d3d`), as a
+`overflow.rom` and `disk.rom` hash unchanged (`5d7c837a` / `2c630d3d`), as a
 resident-only reorder must.
 
 🔴 **`ex_paint`'s header comment still described the code from before
@@ -713,7 +713,7 @@ identical: 14 / 74 / 3604 / 1483.** `GFX_OP=1` keeps `GXPOS/GYPOS`, because
 `PSET`/`PRESET` write them as their contract anyway — there the free ride is
 earned.
 
-⚠️ This is the first change in the arc that moves `sub.rom`. ROMs after:
+⚠️ This is the first change in the arc that moves `overflow.rom`. ROMs after:
 `basic-reloc 0cb6ed7a`, `sub 10045c3d`, `disk 2c630d3d`,
 `zerobas-main-eu 4b6c931c` (§9's were `8ac6f1ee / 5d7c837a / 2c630d3d /
 f2313ae7`); `disk.rom` is untouched, as expected.
@@ -730,7 +730,7 @@ belongs), `graphics-acceptance`, and the error-surface neighbourhood.
 | **K-GD2** | the marshal write **deleted** (4 × `nop`) — the tenant reads stale RAM | 2/2 | 0/23 | EXACT | EXACT |
 | **K-GD3** | the DOMAIN cut at the shared leaf: `cp 192` → `cp 193` | 2/2 | 0/23 | EXACT | EXACT |
 
-**K-GD1 rebuilds `basic-reloc` AND `sub.rom` to `8ac6f1ee / 5d7c837a` — the
+**K-GD1 rebuilds `basic-reloc` AND `overflow.rom` to `8ac6f1ee / 5d7c837a` — the
 D-PAINTSEED pair, byte for byte**, which is what proves the swap is byte-neutral
 across the slot boundary and not merely on one side of it.
 
@@ -899,7 +899,7 @@ p1 **1483 B** untouched. Both hand counts EXACT. ROMs after: `basic-reloc
 b37e5055`, `sub c7d61d6d`, `disk 2c630d3d` (untouched, as expected),
 `zerobas-main-eu a122f666`.
 
-🔴 **`make subrom-closure-check` REFUSED THE FIRST SHAPE OF FIX B, AND WAS RIGHT
+🔴 **`make ovf-closure-check` REFUSED THE FIRST SHAPE OF FIX B, AND WAS RIGHT
 TO.** The tenant half first shipped as `gdrw_skipws equ gdrw_peek`, keeping the
 old name for its four callers. That checker classifies a callee by whether it is
 a **LABEL defined in the sub sources**; an `equ` carries no section, so the alias
@@ -980,8 +980,8 @@ strongest single fact here: the diff is exactly these two fixes and nothing
 else, across the slot boundary.
 
 🎯 **And K-DR1 and K-DR2 prove the two fixes are ORTHOGONAL, from the hashes
-alone.** K-DR1 moves `basic-reloc` (`3b552500`) and leaves `sub.rom` at
-`c7d61d6d`; K-DR2 moves `sub.rom` (`ac3a4e4f`) and leaves `basic-reloc` at
+alone.** K-DR1 moves `basic-reloc` (`3b552500`) and leaves `overflow.rom` at
+`c7d61d6d`; K-DR2 moves `overflow.rom` (`ac3a4e4f`) and leaves `basic-reloc` at
 `b37e5055`. Neither touches `disk.rom`. Two defects, two sides of the slot
 boundary, one row set.
 
@@ -1041,12 +1041,12 @@ fixed and 2 are deferred with their reason and their rows.
 every one rc=0, 927 s.** `unit-test` **59** · `audit-citations` CLEAN (**790**
 files) · `preflight-check` **95 guarded / 0 unguarded** · `injector-check`
 **355** files · `rowshape-check` **26** probes · `deadcode` **0/0 main, 0/0 sub
-(+1 allowlisted)** · `latch-check` **16/16** · `subrom-abi-check` · **`subrom-
+(+1 allowlisted)** · `latch-check` **16/16** · `ovf-abi-check` · **`subrom-
 closure-check` — the one that caught §11.5's `equ`** · `lineerr-acceptance`
 **185/185 + 4 deferred (315 s)** · `stmtpend` **58/58** · `screenerr` **61/61** ·
 `penderr` **61/61** · `tmfp` **50/50** · `missing` **214/214** ·
 `graphics-acceptance` PASS (177 s — the gate that owns what DRAW *draws*) ·
-`graphics-floor` · `subrom-acceptance` · `error` · `error-trap` · `intarg`.
+`graphics-floor` · `ovf-acceptance` · `error` · `error-trap` · `intarg`.
 
 ⚠️ Every counter above was **read from this run's logs**, not carried forward:
 `rowshape-check`, `injector-check` and `audit-citations` all grow with the
@@ -1219,10 +1219,10 @@ Predictions written before the runner was executed.
 | **K-DS3** | both files restored to their `7693787` content | 15/15 | 0/22 | EXACT | EXACT |
 
 🎯 **K-DS1 rebuilds `basic-reloc b37e5055` and `zerobas-main-eu a122f666` — the
-shipped HEAD hashes, byte for byte, while `sub.rom` stays at the fixed
+shipped HEAD hashes, byte for byte, while `overflow.rom` stays at the fixed
 `3740108c`.** That is the strongest single fact about the main-side change: the
 whole page-1 diff of this slice is those two bytes and nothing else. K-DS2 is
-the mirror image — `sub.rom` moves to `6e61509d` and `basic-reloc` stays at the
+the mirror image — `overflow.rom` moves to `6e61509d` and `basic-reloc` stays at the
 fixed `04100bfe`. Neither touches `disk.rom`. **Two defects, two sides of the
 slot boundary, one row set.**
 
@@ -1319,12 +1319,12 @@ every one rc=0, 945 s.** ROMs `04100bfe / 3740108c / 2c630d3d / 6addbc28`.
 **181 spawn sites, 95 require a guard, 95 guarded / 0 unguarded** ·
 `injector-check` **355** files · `rowshape-check` **26** probes · `deadcode`
 **main 1588 spans / 295 seeds → 0 dead (+0 allowlisted), sub 1532 / 104 → 0 dead
-(+1 allowlisted)** · `latch-check` **16/16** · `subrom-abi-check` ·
-`subrom-closure-check` · `lineerr-acceptance` **208/208 + 2 deferred (347 s)** ·
+(+1 allowlisted)** · `latch-check` **16/16** · `ovf-abi-check` ·
+`ovf-closure-check` · `lineerr-acceptance` **208/208 + 2 deferred (347 s)** ·
 `stmtpend` **58/58** · `screenerr` **61/61** · `penderr` **61/61** · `tmfp`
 **50/50** · `missing` **214/214** · **`graphics-acceptance` PASS (179 s — the
 gate that owns what DRAW *draws*, and the one this slice could not skip, since
-it moves exactly that surface)** · `graphics-floor` · `subrom-acceptance` ·
+it moves exactly that surface)** · `graphics-floor` · `ovf-acceptance` ·
 `error` · `error-trap` · `intarg`.
 
 ⚠️ Every counter above was **read from this run's logs**, not carried forward,

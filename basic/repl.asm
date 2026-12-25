@@ -4,7 +4,7 @@
 ; repl.asm -- the prompt loop, the keyboard line reader, and print_string.
 ;
 ; `repl` prints the prompt, then `read_line` reads a line from the keyboard into
-; LINEBUF: it gets each key from the BIOS and passes it to the sub-ROM's key-handling
+; LINEBUF: it gets each key from the BIOS and passes it to the overflow ROM's key-handling
 ; and line-editing tenants (the screen editor), and returns when Enter, Ctrl-C or
 ; Ctrl-STOP ends the line. On Enter the line goes to `dispatch_line` (store a
 ; numbered line, RUN, NEW, or tokenise and execute a direct line), and the loop
@@ -136,13 +136,13 @@ rl_entry:
                 ; reference reacts to a press (its interrupt queues one ^C per
                 ; press), so wait for the key to be up before a press can count.
                 call    rl_release_kil      ; and empty its ^C
-                ; The line reader is the readline tenant (sub/readline.asm, page 1;
+                ; The line reader is the readline tenant (overflow/readline.asm, page 1;
                 ; docs/spec-basic-screditor.md) -- cursor keys reach CHPUT, Enter
                 ; reads the logical line under the cursor out of VRAM.
                 ; The wait stays here, in main, inside CHGET with interrupts live;
                 ; the tenant is handed one key per call in RL_KEY and never waits.
                 ; HL goes in and comes back; CF (set = Ctrl-STOP / Ctrl-C) comes
-                ; back in A, since a carry cannot cross subrom_call.
+                ; back in A, since a carry cannot cross ovf_call.
                 call    txt_mode            ; INPUT inside SCREEN 2 reads its line in a text mode too
                 ld      a,(CSRY)
                 ld      (FSTPOS),a          ; where input begins: the row, and below the column
@@ -162,7 +162,7 @@ rl_col0:
                 ; Evidence: evidence/XLIN5_run3.out.
 rl_wait:
                 ; The block cursor is up while the editor waits for a key and down
-                ; while the tenant edits (sub/cursor.asm).
+                ; while the tenant edits (overflow/cursor.asm).
                 ld      e,1
                 call    rl_cursor
                 ; Every line read polls Ctrl-STOP, not only AUTO's. On the VG-8020
@@ -186,18 +186,18 @@ rl_get:
                 ld      (RL_KEY),a          ; interrupts live (PLAY, the traps), and the
                                             ; harness's injector latch (latch-check)
                                             ; sees the same wait
-                ; CTRL-B/E/F/N/U go to the sub-ROM page-1 edctrl_tenant
-                ; (sub/edctrl.asm). All five are below 22, so every other key --
+                ; CTRL-B/E/F/N/U go to the overflow ROM page-1 edctrl_tenant
+                ; (overflow/edctrl.asm). All five are below 22, so every other key --
                 ; every printable one -- skips the crossing.
                 cp      22
                 jr      nc,rl_tenant
-                ld      ix,SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_EDCTRL
-                call    subrom_call         ; A = 0: handled (its `or a` sets Z)
+                ld      ix,OVF_ENTRY_BASE_P1 + 3*OVF_IDX_EDCTRL
+                call    ovf_call         ; A = 0: handled (its `or a` sets Z)
                 jr      z,rl_wait           ; Z = handled
 rl_tenant:
                 pop     hl                  ; the write cursor [ ]
                 call    sc_inl1             ; one key, in RL_KEY
-                db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_READLINE)
+                db      low (OVF_ENTRY_BASE_P1 + 3*OVF_IDX_READLINE)
                 push    hl                  ; (the flags are those of A)
                 jr      z,rl_wait           ; 0: more keys, the same HL
                 pop     hl                  ; HL = the end of the text (AUTO's empty test)
@@ -209,7 +209,7 @@ rl_break:                                   ; Ctrl-STOP while a line is read:
                 call    rl_release          ; the press is consumed first
                 call    KILBUF              ; and its ^C with it
                 ld      e,0                 ; then the cursor comes down, CF rides through
-                call    rl_cursor           ; (subrom_call returns CF clear, so
+                call    rl_cursor           ; (ovf_call returns CF clear, so
                 pop     hl                  ; the write cursor [ ]
                 scf                         ; set it again)
                 ret
@@ -241,7 +241,7 @@ rl_release:
 ; rl_cursor: E = 1 show / 0 remove the line editor's block cursor.
 rl_cursor:
                 call    sc_inl1
-                db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_CURSOR)
+                db      low (OVF_ENTRY_BASE_P1 + 3*OVF_IDX_CURSOR)
                 ret
 
 ; --- txt_mode: back to the last text mode if a graphics mode is up ------------

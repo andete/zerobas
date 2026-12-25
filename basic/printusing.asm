@@ -11,7 +11,7 @@
 ;            a value that does not fit is printed in full preceded by '%'. The
 ;            field can also carry a decimal point, a thousands comma, a leading or
 ;            trailing sign, `**` fill, `$$` and a `^^^^` exponent, which pu_to_field
-;            (basic/pu-render.inc, a sub-ROM tenant) recognises.
+;            (basic/pu-render.inc, an overflow ROM tenant) recognises.
 ;   \...\    fixed-width string field, width = 2 + the characters between the
 ;            backslashes. The string is left-justified and space-padded (truncated
 ;            if longer than the field).
@@ -25,8 +25,8 @@
 ; What is in this file: ex_print_using (the head, with its error cases for a missing
 ; or non-string format, a bad separator, and a format with no field), pu_main (one
 ; value per field, cycling the format), pu_hold_fmt, pu_do_number (an integer takes
-; pu_fmt_int; anything else goes to the sub-ROM number renderer), and pu_do_string.
-; Padding and emission of the finished field are done by sub-ROM tenants whose
+; pu_fmt_int; anything else goes to the overflow ROM number renderer), and pu_do_string.
+; Padding and emission of the finished field are done by overflow ROM tenants whose
 ; output is drained through print_string, so the output sink is honoured.
 ;
 ; PRINT# USING (the file form) is supported: ex_print (basic/print.asm) dispatches a
@@ -160,7 +160,7 @@ phf_set:
                 ret
 
 ; --- pu_to_field / pu_lits: the PRINT USING format scanner --------------------
-; docs/spec-evict-printusing.md. The scanner lives in sub-ROM page 0 (sub/printusing.asm).
+; docs/spec-evict-printusing.md. The scanner lives in overflow ROM page 0 (overflow/printusing.asm).
 ; It emits the format's literals into DETOKBUF up to the next field; the stub here drains
 ; that through print_string, wherever PRINT goes (PRINT# USING's file form).
 ; pu_to_field starts the format again at its end; pu_lits stops there: the text before the
@@ -174,7 +174,7 @@ pu_to_field:
                 ld      (PU_FLAGS),a
 ptf_go:
                 call    sc_inl0             ; tenant: emit leading literals -> DETOKBUF,
-                db      low (SUBROM_ENTRY_BASE_P0 + 3*SUBROM_IDX_PU_TOFIELD)
+                db      low (OVF_ENTRY_BASE_P0 + 3*OVF_IDX_PU_TOFIELD)
                                             ; set PU_TYPE/PU_W/PU_POS, A = no-field flag
                 push    af                  ; guard the tenant's answer across the drain
                 call    print_dbwin         ; drain literals -> pchar (PRINT's output)
@@ -194,7 +194,7 @@ pu_do_number:
                 ; --- route by type ---------------------------------------------
                 ; An integer (FACTYP=2) takes the cheaper resident path. Anything
                 ; else -- a fraction, or a magnitude past int16 -- goes to the
-                ; sub-ROM renderer, which formats with the main ROM's flt_fmt and
+                ; overflow ROM renderer, which formats with the main ROM's flt_fmt and
                 ; rounds half-up. docs/spec-basic-pufloat.md §5.
                 ld      a,(FACTYP)
                 cp      2
@@ -208,7 +208,7 @@ pu_do_number:
                 call    fac_to_dbl
 pu_num_flt:
                 call    sc_inl1             ; tenant call
-                db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_PUNUM)
+                db      low (OVF_ENTRY_BASE_P1 + 3*OVF_IDX_PUNUM)
                 ld      b,a                 ; the rendered length
                 jr      pu_num_typed
 pu_num_int:
@@ -230,15 +230,15 @@ pu_num_typed:
                 bit     3,a
                 jr      z,pu_num_nosign
                 call    sc_inl0             ; tenant call
-                db      low (SUBROM_ENTRY_BASE_P0 + 3*SUBROM_IDX_PUSIGN)
+                db      low (OVF_ENTRY_BASE_P0 + 3*OVF_IDX_PUSIGN)
                 ld      b,a                 ; the rewritten length
 pu_num_nosign:
-                ; the pad + emit is a sub-ROM tenant: it builds the finished field
+                ; the pad + emit is an overflow ROM tenant: it builds the finished field
                 ; into DETOKBUF and this stub drains it through print_string,
                 ; wherever PRINT goes (a tenant cannot call `pchar`: one of BIOS page 0
                 ; and main page 1 is always switched out under a tenant)
                 call    sc_inl0             ; tenant call
-                db      low (SUBROM_ENTRY_BASE_P0 + 3*SUBROM_IDX_PUEMIT)
+                db      low (OVF_ENTRY_BASE_P0 + 3*OVF_IDX_PUEMIT)
                 call    print_dbwin
                 pop     hl
                 ret

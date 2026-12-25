@@ -60,7 +60,7 @@ PAGE1 = range(0x4000, 0x8000)
 # analysis reports "STRADDLE" for essentially every statement.
 CUT = {"exec_stmt", "exec", "raise_error", "stmt_error", "err_mem",
        "gfx_err5", "gfx_absent", "gfx_typeerr", "load_error", "verify_error",
-       "subrom_absent_error"}
+       "ovf_absent_error"}
 
 
 def load_syms() -> dict[str, int]:

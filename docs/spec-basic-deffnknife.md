@@ -2,7 +2,7 @@
 
 Status: **LANDED.** 2026-08-23, on top of D-DEFFNLAND (`0f18221`).
 **No ROM byte changed**: `build/basic-reloc.rom` `7942cc20`,
-`build/sub.rom` `34bb8554`, `build/zerobas-main-eu.rom` `031184d9`, before and
+`build/overflow.rom` `34bb8554`, `build/zerobas-main-eu.rom` `031184d9`, before and
 after, from clean.
 
 Two jobs, and each found something the other could not have.
@@ -76,8 +76,8 @@ number*. A tree with green suites and no differential ships every one of them.
 
 Every knife's baseline was a clean
 build scoring 0 DIFF / 0 control FAIL / 0 blank / 0 claim FAIL, every knife
-asserted the RIGHT image moved (a `sub/*.asm` cut moves `sub.rom` only; a
-`basic/*.asm` cut moves `basic-reloc.rom` + the merged image and NOT `sub.rom`),
+asserted the RIGHT image moved (a `sub/*.asm` cut moves `overflow.rom` only; a
+`basic/*.asm` cut moves `basic-reloc.rom` + the merged image and NOT `overflow.rom`),
 and the restore put all four sources back byte-identical.
 
 ---

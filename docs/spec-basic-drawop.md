@@ -75,10 +75,10 @@ re-checkable from this slice's own row set rather than from a doc two arcs back.
 ```
 
 Both walls unchanged (**low 39 B, page 1 89 B**); `basic-reloc.rom`
-`a19e1637` → `350db281`; **`sub.rom` UNMOVED** at `33ba143a`.
+`a19e1637` → `350db281`; **`overflow.rom` UNMOVED** at `33ba143a`.
 
 🎯 **THAT IS THE FIRST INDEPENDENT CONFIRMATION OF D-MIDOP §5.1's RULE** — *a
-main low-region edit moves `sub.rom` iff it changes SIZE*. This edit is
+main low-region edit moves `overflow.rom` iff it changes SIZE*. This edit is
 size-neutral and the generated resident ABI did not move.
 
 ⚠️ **AN EOL/`:` PEEK WOULD HAVE BEEN WRONG HERE, EXACTLY AS AT MID$.**

@@ -6,7 +6,7 @@
 (docs/spec-basic-math-pack.md §9.4/§10.6).
 
 SQR (slice 1b, §10.3.1/§10.6 FINAL, REVISED 2026-07-13): correctly-rounded
-digit by digit (sub/fp_sqrt.asm) -- intentionally NOT a bit-exact fit of the reference. A time-boxed
+digit by digit (overflow/fp_sqrt.asm) -- intentionally NOT a bit-exact fit of the reference. A time-boxed
 black-box campaign proved the reference's own division is low-biased by 1
 ulp in a way that is not clean-room recoverable (the distinguishing rule
 lives in the 15th digit of an intermediate remainder, which 14-digit PRINT
@@ -389,7 +389,7 @@ def truth_tan14(x):
     truth_cos14(x) -- the SAME two-step 'round sin/cos to 14 digits THEN
     divide' model tools/sim_math_chain.py's own tan_truth uses (not a raw
     high-precision tan/(x)) -- TAN_MAX_ULP below is calibrated against that
-    model, the same 14-digit sinv/cosv-then-fp_div chain sub/fp_sin.asm's
+    model, the same 14-digit sinv/cosv-then-fp_div chain overflow/fp_sin.asm's
     own fp_tan computes. Returns the 'Overflow' sentinel (mirrors
     truth_exp14's own non-Decimal sentinel convention) if cos rounds to
     exactly 0 at 14 digits."""
@@ -965,7 +965,7 @@ EXP_BROAD_XS = [
     # --- deep underflow-to-0 (truth_exp14's own MINV floor gives 0) --------
     # 🔴 THE REFERENCE'S OWN DEVIATION HERE IS A **BAND**, NOT A HALF-LINE, AND
     # UNTIL 2026-09-05 EVERY WRITE-UP OF IT SAID OTHERWISE (spec §12.9 "the
-    # reference's own EXP(-200) throws Overflow"; sub/fp_exp.asm's own
+    # reference's own EXP(-200) throws Overflow"; overflow/fp_exp.asm's own
     # fexp_underflow note "both references throw Overflow instead"). Measured
     # on BOTH references, all four edges bracketed to <0.02 in x:
     #
@@ -1934,7 +1934,7 @@ def main() -> int:
     # the broad battery whose negative mirror is ALSO present -- verified
     # from the already-collected zb values (no extra machine round-trip).
     # By construction fp_atan computes a positive magnitude and applies the
-    # sign last (sub/fp_atan.asm step 5), so this should hold EXACTLY (zero
+    # sign last (overflow/fp_atan.asm step 5), so this should hold EXACTLY (zero
     # rounding slack -- a+(-a) is exact cancellation, not a rounding event).
     odd_checked = 0
     for x, zb_val in list(atn_zb_by_x.items()):
@@ -2102,7 +2102,7 @@ def main() -> int:
     # is ALSO present -- verified from the already-collected zb values (no
     # extra machine round-trip), same shape as ATN's own oddness check above.
     # By construction sincos_kernel computes on a=|x| and the wrappers apply
-    # the sign last (sub/fp_sin.asm §14.5/§14.6), so this should hold EXACTLY.
+    # the sign last (overflow/fp_sin.asm §14.5/§14.6), so this should hold EXACTLY.
     sin_odd_checked = 0
     for x, zb_val in list(sin_zb_by_x.items()):
         if -x in sin_zb_by_x:

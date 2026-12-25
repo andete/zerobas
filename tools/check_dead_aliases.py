@@ -37,7 +37,7 @@ sys.path.insert(0, os.path.join(
     "probes", "lib"))
 import probe_tmp                                                  # noqa: E402,F401
 
-TREES = ("basic/*.inc", "basic/*.asm", "sub/*.inc", "sub/*.asm",
+TREES = ("basic/*.inc", "basic/*.asm", "overflow/*.inc", "overflow/*.asm",
          "disk/*.inc", "disk/*.asm")
 
 # `NAME equ EXPR`, EXPR captured up to a comment

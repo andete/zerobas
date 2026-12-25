@@ -2,7 +2,7 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 
 ; bload.asm -- main's half of BLOAD from a tape: bload_cont, where the statement goes on once it is read (it runs the tape's loader,
-; sub/bload.asm, and raises its error), and load_handoff, the `,R` call into the loaded program, which must not run inside a CALSLT. A
+; overflow/bload.asm, and raises its error), and load_handoff, the `,R` call into the loaded program, which must not run inside a CALSLT. A
 ; disk's BLOAD is the disk ROM's, which takes it over while the name is read (basic/files.asm).
 ;
 ; Derived only from basic-spec/docs/spec-bload-r.md and spec-tokenise.md (this
@@ -11,11 +11,11 @@
 ;
 ; bload_sub, the tenant wrapper bload_cont calls, sits at the end of basic/cload.asm.
 ; bload_cont -- ls_bload's continuation: the load and the decision on its status,
-; run once the sub-ROM's frame is off the stack. Run from the tenant, a tape load
+; run once the overflow ROM's frame is off the stack. Run from the tenant, a tape load
 ; went ~26 B deeper than the VG-8020's (SP $F072 against $F08C) into RAM a
 ; no-CLEAR loader may fill. BL_STAT: 0 loaded, n: ERR n.
 bload_cont:
-                call    bload_sub           ; the sub-ROM BLOAD tenant 
+                call    bload_sub           ; the overflow ROM BLOAD tenant
                 ld      a,(BL_STAT)
                 or      a
                 jp      z,load_handoff      ; plain BLOAD returns; ,R calls EXECPTR

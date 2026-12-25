@@ -88,7 +88,7 @@ def run():
         # 🔴 THE STUB MUST SET FACTYP TOO, and until D-PUNUM nothing noticed.
         # Real `eval` leaves the RESULT TYPE in FACTYP alongside DE; this stub set
         # only DE, which was invisible while pu_do_number read DE unconditionally.
-        # It now routes FACTYP != 2 to the sub-ROM float renderer, and a stub that
+        # It now routes FACTYP != 2 to the overflow ROM float renderer, and a stub that
         # leaves FACTYP at whatever RAM held sent every integer down a path this
         # emulator-free harness cannot follow -- four cases printed 0.
         # A stub that models a routine has to model the part the caller reads.

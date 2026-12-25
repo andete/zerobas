@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """Build the small BASIC: one ROM at $4000 with what a loader program uses, build/loader.rom.
 
-It is made from the sources of the full BASIC (basic/ and sub/, with their build switches applied) and has
+It is made from the sources of the full BASIC (basic/ and overflow/, with their build switches applied) and has
 no source of its own except loader/pieces.asm. Starting at `init`, every routine that is called, jumped to,
 named in a table or fallen into is taken along, except the entry points in LEFT_OUT: those give error 2.
 
@@ -47,7 +47,7 @@ SHORTEST = 100
 IND = " " * 16
 
 TOPS = {"m": ("cbios/src/main_msx1_eu_basic.asm", "build/zerobas-main-eu.sym"),
-        "s": ("sub/sub.asm", "build/sub.sym")}
+        "s": ("overflow/overflow.asm", "build/overflow.sym")}
 
 # Statements, functions and clauses that are not in the small BASIC: error 2.
 LEFT_OUT = set("""
@@ -72,7 +72,7 @@ PROMPT_OUT = set("le_renum le_auto ".split())
 ONE_JOB = {"pchar", "print_string", "div10", "ln_div_entry", "is_letter"}
 
 # Work the small BASIC does not do: a call to one of these is left out.
-NO_CALL = set("show_title lpt_flush try_sub_slot ".split())
+NO_CALL = set("show_title lpt_flush try_ovf_slot ".split())
 
 # Lines taken out of a routine, as a run of lines.
 CUT = {
@@ -86,7 +86,7 @@ CUT_ANYWHERE = [
     ("ld b,a", "call blk_ext", "jp c,ext_in"),
 ]
 # `ld de,X / ret` tells the main ROM to go on at X; here the routine goes there itself.
-CONTINUES = {"sub/loadsave.asm"}
+CONTINUES = {"overflow/loadsave.asm"}
 CONTINUES_NOT = {"ls_exec", "ls_pop_exec"}       # also reached through a real call
 # A table that must not cross a 256-byte page, and where it goes.
 TABLES = {"stmt_table": 0x4300}
@@ -189,7 +189,7 @@ class Rom:
             fail(f"{top}: the routines read are not those of {symfile}; build again")
 
     def find(self, name, src):
-        for d in (os.path.dirname(src), ".", "basic", "sub", "cbios/src", "cbios/derived/asm"):
+        for d in (os.path.dirname(src), ".", "basic", "overflow", "cbios/src", "cbios/derived/asm"):
             p = os.path.normpath(os.path.join(d, name))
             if os.path.exists(p):
                 return p
@@ -277,8 +277,8 @@ class Loader:
             self.own_names.update((n, i + len(self.own)) for n, i in names.items())
             self.own += more
         self.tenant = {}
-        for ln in open("sub/sub.asm"):
-            m = re.match(r"\s+jp\s+(\w+)\s*;.*?SUBROM_IDX_(\w+)", ln)
+        for ln in open("overflow/overflow.asm"):
+            m = re.match(r"\s+jp\s+(\w+)\s*;.*?OVF_IDX_(\w+)", ln)
             if m:
                 self.tenant[m[2]] = m[1]
         self.todo, self.done, self.left, self.consts = [], {}, set(), {}
@@ -320,7 +320,7 @@ class Loader:
         if k == "s" and x in ONE_JOB:
             k = "m"
         m, s = self.rom["m"].body, self.rom["s"].body
-        if k == "m" and x in m and x in s and any("SUBROM_IDX_" in ln for ln in m[x]):
+        if k == "m" and x in m and x in s and any("OVF_IDX_" in ln for ln in m[x]):
             k = "s"                         # main's is the crossing to the routine itself
         elif x not in self.rom[k].body or (k == "s" and self.same(x)):
             k = "m" if k == "s" else "s"
@@ -330,7 +330,7 @@ class Loader:
         return self.label(k, x)
 
     def label(self, k, x):
-        if k == "s" and x in self.rom["m"].body and not any("SUBROM_IDX_" in ln for ln in self.rom["m"].body[x]):
+        if k == "s" and x in self.rom["m"].body and not any("OVF_IDX_" in ln for ln in self.rom["m"].body[x]):
             return "s_" + x
         return x
 
@@ -345,7 +345,7 @@ class Loader:
         r = self.rom[k]
         if x in self.own_names or x in self.left_out or x in r.body:
             return self.want(k, x)
-        if k == "s" and x.startswith("p0_"):        # a main-ROM routine, as the sub-ROM names it
+        if k == "s" and x.startswith("p0_"):        # a main-ROM routine, as the overflow ROM names it
             return self.name("m", x[3:])
         if x in r.equ:
             n = x
@@ -364,7 +364,7 @@ class Loader:
         fail(f"unknown name {x}")
 
     def names(self, k, text):
-        text = re.sub(r"SUBROM_ENTRY_BASE_P\d ?\+ ?3\*SUBROM_IDX_(\w+)", lambda m: self.tenant[m[1]], text)
+        text = re.sub(r"OVF_ENTRY_BASE_P\d ?\+ ?3\*OVF_IDX_(\w+)", lambda m: self.tenant[m[1]], text)
         parts = re.split(r"(\"[^\"]*\"|(?<![fF])'[^']*')", text)
         return "".join(p if i % 2 else IDENT.sub(
             lambda m: m[0] if m[1].lower() in NOT_NAMES else self.name(k, m[1]), p) for i, p in enumerate(parts))
@@ -387,10 +387,10 @@ class Loader:
         while i < len(src):
             ln, nx = src[i], src[i + 1] if i + 1 < len(src) else ""
             how = target = None
-            if (re.match(r"call sc_inl[01]$", ln) and (m := re.match(r"db low ?\(.*SUBROM_IDX_(\w+)\)", nx))):
+            if (re.match(r"call sc_inl[01]$", ln) and (m := re.match(r"db low ?\(.*OVF_IDX_(\w+)\)", nx))):
                 how, target, flag = "call", ("s", self.tenant[m[1]]), tested(src, i + 2)
-            elif ((m := re.match(r"ld ix,SUBROM_ENTRY_BASE_P\d ?\+ ?3\*SUBROM_IDX_(\w+)$", ln)) and
-                  (n := re.match(r"(call|jp|jr) subrom_call$", nx))):
+            elif ((m := re.match(r"ld ix,OVF_ENTRY_BASE_P\d ?\+ ?3\*OVF_IDX_(\w+)$", ln)) and
+                  (n := re.match(r"(call|jp|jr) ovf_call$", nx))):
                 how, target, flag = n[1], ("s", self.tenant[m[1]]), tested(src, i + 2)
             elif (m := re.match(r"ld ix,p0_(\w+)$", ln)) and (n := re.match(r"(call|jp|jr) p[01]cb$", nx)):
                 how, target, flag = n[1], ("m", m[1]), False
@@ -410,7 +410,7 @@ class Loader:
                     out += [] if how == "call" else ["ret"]
                     continue
                 call = self.name(*target)
-                # subrom_call gives Z iff the tenant's A is 0
+                # ovf_call gives Z iff the tenant's A is 0
                 out += [f"{how} {call}"] if not flag else [f"call {call}", "or a"] + (["ret"] if how != "call" else [])
                 continue
             out.append(self.names(k, ln))
@@ -765,7 +765,7 @@ def main():
     count = collections.Counter(k for k, _ in job.done)
     free, low = END - BASE - size + lost, sum(map(len, below.values()))
     print(f"loader_rom: {END - BASE - free} bytes, {free} free" + (f"; below $4000 {low}, {room - low} free" if prompt else "") +
-          f" ({count['m']} routines of the main ROM, {count['s']} of the sub-ROM)")
+          f" ({count['m']} routines of the main ROM, {count['s']} of the overflow ROM)")
     return 0
 
 

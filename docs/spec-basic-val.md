@@ -68,9 +68,9 @@ the `VAL("&")` silent-zero. A deferral note is a description of what was skipped
 
 ## 5. The route — investigated 2026-08-29, and it changed under investigation
 
-`sh_val_parse` (VAL's integer parse) lives in **`sub/strheap.asm`**, a sub-ROM
+`sh_val_parse` (VAL's integer parse) lives in **`overflow/strheap.asm`**, a sub-ROM
 tenant. The tokeniser's own full numeric scanner — `tk_float`, reached from
-`basic/tokenise.inc` — lives in **`sub/tkfloat.asm`**, in the same sub-ROM, and
+`basic/tokenise.inc` — lives in **`overflow/tkfloat.asm`**, in the same sub-ROM, and
 it already handles every shape above. It takes `HL` as its source cursor and
 `DE` as a token-buffer destination.
 
@@ -91,8 +91,8 @@ tokeniser does not stop at junk; it crunches the whole line. VAL reads only the
 
 **Q3 — can the two tenants call each other? THE QUESTION DISSOLVES.** VAL's glue
 (`ev_ff_val`) is in the **main** ROM and already reaches the sub-ROM by
-`subrom_call` — that is how it invokes `sh_val_parse` today. It would call
-`SUBROM_IDX_TOKENISE` the same way and decode the result locally with
+`ovf_call` — that is how it invokes `sh_val_parse` today. It would call
+`OVF_IDX_TOKENISE` the same way and decode the result locally with
 `ev_f_float`, which already turns a `SNG_TOKEN`/`DBL_TOKEN` at IX into
 FAC/FACTYP + DE. No tenant needs to call another.
 

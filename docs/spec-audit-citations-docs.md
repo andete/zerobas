@@ -404,7 +404,7 @@ left overstating itself.
 | G8 | `[LISTING]` findings | **0** unallowlisted, **1** allowlisted (`probes/lib/omsx_repl.py`) |
 | G9 | check 5 over `da93f0c`'s tree, before §3.5 | **2** runs — the control proving G8's 0 is a remediation, not a blind sweep |
 | G10 | `sha256 build/disk.rom` | `2c630d3dfeec727b5ec87c3c3140cfa5fdedc6b6a144d346467e6142b6e33c27` |
-| G11 | `sha256 build/sub.rom` | `b2935188963eda429d61fc6ded6350a8067f1ccc09b5d4a9edc4713da2697e5e` |
+| G11 | `sha256 build/overflow.rom` | `b2935188963eda429d61fc6ded6350a8067f1ccc09b5d4a9edc4713da2697e5e` |
 | G12 | `sha256 build/basic-reloc.rom` | `3f1cd5866314270e3ae325b56f8707e62f26b7d65210f1c1d64510b7c48594af` |
 | G13 | `sha256 build/zerobas-main-eu.rom` | `d061cd58ad4cede795221fef1c0b0c9ae2c0d0c7a090f6a2b8fcef1154d9e28e` |
 | G14 | walls, from CLEAN | low **23 B**, page 1 **356 B**, sub p0 **3869 B**, sub p1 **2324 B** |
@@ -467,7 +467,7 @@ knives:
 
 ```
 2c630d3dfeec727b5ec87c3c3140cfa5fdedc6b6a144d346467e6142b6e33c27  build/disk.rom
-b2935188963eda429d61fc6ded6350a8067f1ccc09b5d4a9edc4713da2697e5e  build/sub.rom
+b2935188963eda429d61fc6ded6350a8067f1ccc09b5d4a9edc4713da2697e5e  build/overflow.rom
 3f1cd5866314270e3ae325b56f8707e62f26b7d65210f1c1d64510b7c48594af  build/basic-reloc.rom
 d061cd58ad4cede795221fef1c0b0c9ae2c0d0c7a090f6a2b8fcef1154d9e28e  build/zerobas-main-eu.rom
 ```
@@ -587,7 +587,7 @@ three right.**
 `audit-citations` (8/107/1, self-tests 10/10 + 11/11, 692 swept, 2 allowlisted,
 7 advisory) · `preflight-check` · `injector-check` · `latch-check` 16/16 ·
 `dexp5-pin` 16/16 · `linemax-acceptance` 60/60 · `lnblank-acceptance REPEAT=2`
-**536/536, allowlist empty** · `subrom-acceptance` · `subrom-inttest` ·
+**536/536, allowlist empty** · `ovf-acceptance` · `ovf-inttest` ·
 `graphics-floor-acceptance` · `graphics-acceptance` · `probe` (disk + basic +
 tape) · `fat-error-acceptance` 8/8 + directory check over a LIVE FAT layer ·
 `diskbasic-acceptance` 34/34 · `bdos-acceptance` 12/12 · `lof-acceptance`

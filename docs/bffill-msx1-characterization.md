@@ -6,8 +6,8 @@ outruns a 20 s emulated step where the reference completes"* — which said
 **"not priced, measure it first"**. Measured, and it was not a performance
 residual: it is a fidelity defect whose faithful fix is also the fast one.
 
-Baseline: `5d9f1d8`, `sub.rom` `81b952f6`, `graphics-acceptance` 344/0.
-Shipped: `sub.rom` `aeed6276`, **355/0**, sub p0 3416 → 3263 (**153 B**).
+Baseline: `5d9f1d8`, `overflow.rom` `81b952f6`, `graphics-acceptance` 344/0.
+Shipped: `overflow.rom` `aeed6276`, **355/0**, sub p0 3416 → 3263 (**153 B**).
 
 ---
 

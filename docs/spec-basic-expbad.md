@@ -49,9 +49,9 @@ filed row green. See §4.1.
 
 ## 1. The site
 
-`tkf_try_exponent` in [`sub/tkfloat.asm`](../sub/tkfloat.asm) — sub-ROM page 0,
+`tkf_try_exponent` in [`overflow/tkfloat.asm`](../overflow/tkfloat.asm) — sub-ROM page 0,
 and the **only** copy: `basic/tokenise.inc` is `include`d by
-[`sub/sub.asm sis_spin`](../sub/sub.asm) and nothing else, and `basic/float.asm`
+[`overflow/overflow.asm sis_spin`](../overflow/overflow.asm) and nothing else, and `basic/float.asm`
 keeps no crunch. So this slice does not touch the main ROM at all (§4.2).
 
 `tke_fail` is today's rollback; its header says in as many words that the
@@ -236,7 +236,7 @@ missing `$0E` verbs, `CAS:` 7/8, the README, the `PROVENANCE.md` policy.
 One stale pointer found in passing and worth correcting with this slice, since it
 names this very routine: `basic/PROVENANCE.md "Representation + tokens"` cites the suffix-after-exponent
 quirk as living in `basic/float.asm`'s `tkf_try_exponent` header — it moved to
-`sub/tkfloat.asm` in the sub-ROM wave-1 eviction.
+`overflow/tkfloat.asm` in the sub-ROM wave-1 eviction.
 
 ---
 

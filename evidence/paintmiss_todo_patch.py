@@ -40,7 +40,7 @@ NEW = """- [x] ✅ **CLOSED 2026-08-23 — PAINT'S DANGLING COMMA RAISES ERR 24 
       2026-08-23 by D-CIRCMISS §7, measured in full by D-CLRTRAP §2, fixed here.
       💰 **3 B of MAIN page 1 — free 4 B → 1 B**, both read from a clean
       `make basic-reloc` on 2026-08-23. `basic-reloc.rom` `abfefa7f → 59f0a082`
-      and the merged image `a8173c25 → 5ea13c71`; **`sub.rom` unchanged at
+      and the merged image `a8173c25 → 5ea13c71`; **`overflow.rom` unchanged at
       `490ffc49`** — the right signature for a `basic/*.asm` edit and the exact
       OPPOSITE of D-CIRCMISS's.
       🎯 **THE FIX IS ONE NEW LABEL AND FOUR RETARGETED `jr`s.**

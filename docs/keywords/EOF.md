@@ -121,7 +121,7 @@ one with an input tape in the recorder.
 - The look-ahead itself is the disk ROM's for a disk file (`hk_chin` /
   `din_peek` in [disk/fat.asm](../../disk/fat.asm), since S10.C, 2026-10-15)
   and the SEQIO tenant's for the cassette (`sq_deveof` in
-  [sub/bload.asm](../../sub/bload.asm)).
+  [overflow/bload.asm](../../overflow/bload.asm)).
 
 ## Related concepts
 

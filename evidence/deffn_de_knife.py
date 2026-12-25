@@ -17,7 +17,7 @@ House rules this obeys, each of which has cost this project a measurement:
   * `rm -rf build` before EVERY build, because a write landing in the same mtime
     tick as the previous restore can still leave make deciding nothing changed;
   * ASSERT THE ROM MOVED before scoring, on the image the cut belongs to. A
-    page-1-only edit does NOT move sub.rom (the resident ABI lives below $4000
+    page-1-only edit does NOT move overflow.rom (the resident ABI lives below $4000
     and is unchanged), so this asserts main MOVED and sub did NOT -- getting
     that expectation the wrong way round is how a green knife reads as a knife
     that could not cut.
@@ -30,11 +30,11 @@ import sys
 
 SRC = "basic/deffn.asm"
 GUARD_IN = """                push    de
-                ld      ix,SUBROM_ENTRY_BASE_P0 + 3*SUBROM_IDX_DEFFN
-                call    subrom_call         ; A = the tenant's request
+                ld      ix,OVF_ENTRY_BASE_P0 + 3*OVF_IDX_DEFFN
+                call    ovf_call         ; A = the tenant's request
                 pop     de                  ; (a `pop` does not touch CF)"""
-GUARD_OUT = """                ld      ix,SUBROM_ENTRY_BASE_P0 + 3*SUBROM_IDX_DEFFN
-                call    subrom_call         ; A = the tenant's request"""
+GUARD_OUT = """                ld      ix,OVF_ENTRY_BASE_P0 + 3*OVF_IDX_DEFFN
+                call    ovf_call         ; A = the tenant's request"""
 
 
 def swap(frm: str, to: str) -> None:
@@ -51,7 +51,7 @@ def build() -> tuple[str, str]:
         raise SystemExit("FAIL: build\n" + r.stdout[-3000:] + r.stderr[-3000:])
     return tuple(
         hashlib.sha256(open(f, "rb").read()).hexdigest()[:8]
-        for f in ("build/zerobas-main-eu.rom", "build/sub.rom"))
+        for f in ("build/zerobas-main-eu.rom", "build/overflow.rom"))
 
 
 def strict(tag: str) -> tuple[int, str]:
@@ -73,7 +73,7 @@ def main() -> int:
         cut = build()
         print(f"  KNIFE main={cut[0]} sub={cut[1]}", flush=True)
         assert cut[0] != base[0], "the MAIN rom did not move -- the knife did not cut"
-        assert cut[1] == base[1], "sub.rom moved; a page-1 edit should not touch it"
+        assert cut[1] == base[1], "overflow.rom moved; a page-1 edit should not touch it"
         rc1, rows1 = strict("cut")
         print(f"  KNIFE rc={rc1}  {rows1}", flush=True)
         red = [l.strip() for l in open("scratchpad/de_knife_cut.out")

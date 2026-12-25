@@ -3,7 +3,7 @@
 
 ; sv-bsvcas.inc -- BSAVE's TAPE write engine (bsv_cas_open .. bsv_cas_fin).
 ; ===========================================================================
-; Included by the tenant sub/save.asm, which ends a write that fails.
+; Included by the tenant overflow/save.asm, which ends a write that fails.
 ;
 ; CLEAN-ROOM: our own code, moved. Cassette/disk format provenance unchanged
 ; (basic/PROVENANCE.md).
@@ -11,7 +11,7 @@
 
 bsv_cas_open:
                 ; --- tape header block: TAPOON(long) + 10x$D0 + 6-char name + TAPOOF,
-                ; then the data block's TAPOON(short): sub/save.asm sv_hdr ---
+                ; then the data block's TAPOON(short): overflow/save.asm sv_hdr ---
                 ld      a,BINARY_ID         ; $D0
                 call    sv_hdr
                 ; --- tape data block: start/end/exec + data + TAPOOF ---

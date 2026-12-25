@@ -34,7 +34,7 @@ claim about the call graph).
 ## 1. The wall, measured from clean at `0238de5`
 
 `rm -rf build && make basic-reloc` ([[measure-the-wall-from-clean]]). All four
-walls print on every run (`tools/check_reloc.py` + `tools/check_sub_walls.py`,
+walls print on every run (`tools/check_reloc.py` + `tools/check_ovf_walls.py`,
 D-SUBWALL), so this table is a **transcript**, not a figure copied out of a
 document ([[a-prediction-copied-into-the-result-column]]):
 
@@ -54,7 +54,7 @@ Other gate figures at the baseline, run rather than grepped: closure
 `122+4 / 718+15 / 582+41`; `preflight-check` 181 sites / 86 exempt / 95 require /
 95 guarded / 0 UNGUARDED; `audit-citations` **711** files swept; `injector-check`
 **329**; `deadcode` main 1564 spans / **287** seeds, sub 1512 / 102, 0 dead
-(+1 allowlisted). ROM hashes: `disk.rom 2c630d3d…`, `sub.rom 6ea374de…`,
+(+1 allowlisted). ROM hashes: `disk.rom 2c630d3d…`, `overflow.rom 6ea374de…`,
 `basic-reloc.rom 48d04294…`, `zerobas-main-eu.rom 857d1d51…`.
 
 ### 1.1 Files this slice ADDS, against the sweep filters
@@ -156,7 +156,7 @@ dispositions** (the mount failure and the tenant's I-O error), not one.
 
 **+4 B of main page 1** (190 → 186; the co-mapped budget 193 → 189).
 **0 B of sub-ROM**, and `basic/files.asm` is not in the sub build
-(`sub/sub.asm`'s include list), so `sub.rom` should not move either — a sharper
+(`overflow/overflow.asm`'s include list), so `overflow.rom` should not move either — a sharper
 hash prediction than D-DSKMSG could make.
 
 ---
@@ -275,8 +275,8 @@ in `TODO.md` rather than done here.
    `lptverb-acceptance` (**44/44**) all unchanged.
 9. **Two of the four ROM hashes move, and two do NOT.** `basic-reloc.rom` and
    `zerobas-main-eu.rom` change; **`disk.rom` stays `2c630d3d…`** (built from
-   `basic/`-independent sources) and **`sub.rom` stays `6ea374de…`** (this slice
-   touches no file in the sub build's include list). If `sub.rom` moves, §2.3's
+   `basic/`-independent sources) and **`overflow.rom` stays `6ea374de…`** (this slice
+   touches no file in the sub build's include list). If `overflow.rom` moves, §2.3's
    reading of the include list is wrong and the as-built says so.
 
 ---
@@ -335,7 +335,7 @@ would take to change that.
 | 4.6 | `deadcode` main **1565** / **287**, sub 1512 / 102, 0 dead | exactly those | ✅ |
 | 4.7 | preflight 181/86/95/95/0, injector **329**, citations **712** | exactly those | ✅ |
 | 4.8 | the untouched gates | `unit-test` 58 files, `latch-check` 16/16, `lnblank` **539/539** at `REPEAT=2`, `lnblank-say` 204/204, `logicops` 193/193, `float` ALL PASS, `linemax` 60/60, `dexp5` 16 ALL PASS, `editverb` 61/61, `lptverb` **44/44** | ✅ |
-| 4.9 | `basic-reloc.rom` + `zerobas-main-eu.rom` move; **`disk.rom` AND `sub.rom` do not** | `disk.rom 2c630d3d…` and **`sub.rom 6ea374de…` both byte-identical**; `basic-reloc.rom 48d04294… → 849d661e…`, `zerobas-main-eu.rom 857d1d51… → 4952fb9e…` | ✅ |
+| 4.9 | `basic-reloc.rom` + `zerobas-main-eu.rom` move; **`disk.rom` AND `overflow.rom` do not** | `disk.rom 2c630d3d…` and **`overflow.rom 6ea374de…` both byte-identical**; `basic-reloc.rom 48d04294… → 849d661e…`, `zerobas-main-eu.rom 857d1d51… → 4952fb9e…` | ✅ |
 
 🎯 **The seed prediction held, and for the reason §1.1 gave.** Main seeds stayed
 **287** because this slice touches no file under `sub/` or `tools/` — the
@@ -351,8 +351,8 @@ sub-ROM. `basic/files.asm` is included after `__MEAS_LOW_END` in
 `basic/main.asm`, so the 3 B low region was never a constraint — checked before
 the edit rather than discovered after it.
 
-The `sub.rom` half of prediction 4.9 is the one worth keeping: `basic/files.asm`
-is not in `sub/sub.asm`'s include list, so a `NAME` fix that would have needed a
+The `overflow.rom` half of prediction 4.9 is the one worth keeping: `basic/files.asm`
+is not in `overflow/overflow.asm`'s include list, so a `NAME` fix that would have needed a
 tenant change (as `KILL`'s did) is distinguishable from one that does not **by a
 hash**, not by an argument.
 

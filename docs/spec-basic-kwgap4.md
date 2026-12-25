@@ -99,7 +99,7 @@ db      5,"LLIST",1,LLIST_TOKEN       ; 8 B
 ```
 
 ⚠️ **This is a SUB-ROM change and the main ROM must not move a byte.**
-`kwtable.inc` is `include`d by [`sub/sub.asm sil_no`](../sub/sub.asm) **and
+`kwtable.inc` is `include`d by [`overflow/overflow.asm sil_no`](../overflow/overflow.asm) **and
 nothing else** — the resident copy was dropped in the sub-ROM arc's wave 3, and
 `tools/check_kwtable_identity.py` asserts single-copy on every build. Both
 directions are data-driven off that one table (`match_kw` crunches, `detok_kw`
@@ -283,7 +283,7 @@ held on a clean `rm -rf build` rebuild:
 |---|---|---|---|
 | `build/basic-reloc.rom` | `23068e7a…` | `23068e7a…` | ✅ **IDENTICAL** |
 | `build/zerobas-main-eu.rom` | `1866a835…` | `1866a835…` | ✅ **IDENTICAL** |
-| `build/sub.rom` | `cc67d0e4…` | `8199b931…` | moves, **+48 B** |
+| `build/overflow.rom` | `cc67d0e4…` | `8199b931…` | moves, **+48 B** |
 
 **Walls: low 9 B → 9 B; main page 1 6 B → 6 B; sub page 0 3958 B → 3910 B.**
 `kwtable` grew 1009 → 1041 B and `tools/check_kwtable_identity.py` still reports
@@ -307,16 +307,16 @@ worth recording because each one *looked like* a result:
 
 * **Every restore reported `RESTORE FAILED`, and every restore was fine.**
   `shutil.copy2` **preserves mtime**, so a restored source looked *older* than
-  `build/sub.rom`, `make` skipped the rebuild, and the check compared the stale
+  `build/overflow.rom`, `make` skipped the rebuild, and the check compared the stale
   **knifed** ROM against the pre-knife hash. Six false alarms in a row. The cuts
   themselves were unaffected — writing a knife touches the file, so those builds
   were real — but a verification that cannot see its own subject verifies
   nothing. Fixed (`copy` + `os.utime`), and the tree was then rebuilt from clean
-  to the exact pre-knife `sub.rom` (`8199b931…`) with both main ROMs
+  to the exact pre-knife `overflow.rom` (`8199b931…`) with both main ROMs
   byte-identical to HEAD, which is what actually says the restores were sound.
 * **K5's landing check watched the wrong ROM.** K5 cuts `basic/interp.asm`, a
-  **main-ROM** file, so `sub.rom` is unchanged *by design* — and the runner's
-  "did the cut land?" guard hashes `sub.rom` only. It reported
+  **main-ROM** file, so `overflow.rom` is unchanged *by design* — and the runner's
+  "did the cut land?" guard hashes `overflow.rom` only. It reported
   `APPARATUS FAILURE: the knifed ROM is IDENTICAL`. K5 was re-run with the
   landing check on `basic-reloc.rom`, where the cut is visible.
 
@@ -335,7 +335,7 @@ it is the 12-row say gate.
 | **K2** ✅ | drop the `LLIST` `kwtable` entry, keep its arm | `lnrx-llist` only | **matched, 12/13** — and it falls back to *exactly* the pre-slice mangle `L<93> <0E><0A><00>`, the value the pin carried | `lnrx-lprint` stays divergent in its current way (`L<91> <0F><0A>`, unchanged), `lnrx-delete`/`-auto`/`-renum` stay green. Isolates entry from arm in the one row whose argument is already accidentally right |
 | **K3** ✅ | place the `LLIST` entry **before** `LIST` instead of after | *neither* — predicted **no RED at all** | **matched, 13/13** | every row, both ways. ⚠️ A predicted-GREEN knife is worth running only because the DEFINT/DEF note proves order is *sometimes* load-bearing; this is where the two cases are told apart, and R-K1's "order is free" is a measurement rather than a reading of `match_kw` |
 | **K4** ✅ | `RENUM_TOKEN` `$AA` → `$AB` (`DEFSTR`'s byte) | `lnrx-renum` `ref-renum` `lna-renum3` | **matched exactly, 10/13**, all three emitting `<AB>` | `lnr-defint` **did not move** (`<97>INT <0F><0A>`) — `DEFINT` emits `DEF_TOKEN`+`"INT"` and never `$AB`, so the `DEF`-family collision this knife aims at is a *detokeniser* hazard, not a crunch one. Brackets R-K1's value from a neighbour that is spoken for |
-| **K5** ✅ | add a `stmt_table` row for `DELETE_TOKEN` → `stmt_error` | *nothing* — R-K3 says the fall-through already lands there | **matched: 12/12 say gate, 3 pinned, and `kwgz` unchanged** — identical to the unknifed build | ⚠️ **This knife aims at the JUSTIFICATION, not the code.** Had anything moved, R-K3's account of `es_noentry` would be wrong and "ERR 2 before and after" would have been luck. ⚠️ It is a MAIN-ROM cut, so `sub.rom` is unchanged *by design* — the landing check is `basic-reloc.rom` changing, and the first run's sub-only guard fired a false alarm on exactly that |
+| **K5** ✅ | add a `stmt_table` row for `DELETE_TOKEN` → `stmt_error` | *nothing* — R-K3 says the fall-through already lands there | **matched: 12/12 say gate, 3 pinned, and `kwgz` unchanged** — identical to the unknifed build | ⚠️ **This knife aims at the JUSTIFICATION, not the code.** Had anything moved, R-K3's account of `es_noentry` would be wrong and "ERR 2 before and after" would have been luck. ⚠️ It is a MAIN-ROM cut, so `overflow.rom` is unchanged *by design* — the landing check is `basic-reloc.rom` changing, and the first run's sub-only guard fired a false alarm on exactly that |
 | **K6** ✅ | collapse `$A7..$AA` into the range test R-K2 refuses | *nothing in this corpus* | **matched, 13/13** | ⚠️ **The green result is the finding.** This corpus cannot tell a list from a range here, so the chain is kept on the 162-word WALK's evidence and not on a red row — and a range would silently arm any byte later added inside the span |
 
 ---

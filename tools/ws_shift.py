@@ -10,7 +10,7 @@ blocks moved.
                               form: one move and a new TXTMAX)
 
 Every `NAME equ $XXXX` whose literal value lies in a move's [LO, HI), in the
-basic component's sources (basic/, sub/) and the disk component's (disk/),
+basic component's sources (basic/, overflow/) and the disk component's (disk/),
 gets that move's DELTA (negative allowed: `-C96`). --txtmax sets TXTMAX (the
 disk build's text ceiling, a not-a-cell constant); --nodisk sets TXTMAX_NODISK
 (the diskless ceiling). Generated files (*basic-resident-abi.inc) are skipped:
@@ -46,7 +46,7 @@ import ram_map                                      # noqa: E402
 
 EQU_LIT = re.compile(r"^(\s*([A-Za-z_][A-Za-z0-9_]*)\s+equ\s+)\$([0-9A-Fa-f]{4})\b(.*)$",
                      re.IGNORECASE)
-CODE_GLOBS = ("basic/*.asm", "basic/*.inc", "sub/*.asm", "disk/*.asm", "disk/*.inc")
+CODE_GLOBS = ("basic/*.asm", "basic/*.inc", "overflow/*.asm", "disk/*.asm", "disk/*.inc")
 
 
 def resolve_all():

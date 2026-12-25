@@ -3,14 +3,14 @@
 
 ; tokenise.inc — the tokeniser body (crunch ASCII line -> token stream).
 ; ===========================================================================
-; Lives in sub-ROM page 0 (sub/sub.asm), beside the tk_float literal crunch
-; (sub/tkfloat.asm). The main ROM keeps only a `tokenise` dispatch stub
+; Lives in overflow ROM page 0 (overflow/overflow.asm), beside the tk_float literal crunch
+; (overflow/tkfloat.asm). The main ROM keeps only a `tokenise` dispatch stub
 ; (interp.asm) that CALSLTs this body once per line.
 ;
 ; Cold path: runs only at line entry / program load, never during RUN. It is
 ; pure buffer computation over page-2/3 RAM: no BIOS, low-region or ISR use.
 ; The only non-RAM callees are pure leaves cloned sub-side: upcase
-; (sub/tkfloat.asm), is_letter (sub/sub.asm) and tk_float (an in-slot jump to
+; (overflow/tkfloat.asm), is_letter (overflow/overflow.asm) and tk_float (an in-slot jump to
 ; the co-located crunch).
 ;
 ; Derived only from this project's own black-box oracle observations
@@ -68,7 +68,7 @@ tk_loop:
                 jp      z,tk_string
                 cp      QUOTE_REM           ; "'" comment -> treat as REM
                 jp      z,tk_apos
-                call    is_digit_cf         ; a digit? (A kept; sub/tkfloat.asm)
+                call    is_digit_cf         ; a digit? (A kept; overflow/tkfloat.asm)
                 jr      nc,tk_nondigit
                 ; A digit continues a name (verbatim) only if we were in one;
                 ; otherwise it begins a numeric constant. This is why `A1` keeps
@@ -117,7 +117,7 @@ tk_nondigit:
                 ld      a,(TKLNUM)
                 or      a
                 jr      nz,tk_copy
-                jp      tk_float            ; no digit required (sub/tkfloat.asm)
+                jp      tk_float            ; no digit required (overflow/tkfloat.asm)
 tk_nondot:
                 cp      '&'                 ; "&H" hex constant
                 jp      z,tk_hex
@@ -341,7 +341,7 @@ tk_end:
                 add     hl,de               ; CF <=> DE >= TOKBUF+315, i.e. body > 314
                 pop     hl                  ; (pop preserves flags)
                 ret     nc                  ; it fits
-                ld      a,(TKOVF)           ; first reject wins: sub/tkfloat.asm sets =6
+                ld      a,(TKOVF)           ; first reject wins: overflow/tkfloat.asm sets =6
                 or      a                   ; mid-line and jumps straight here, and that
                 ret     nz                  ; overflow happened before the body ran long
                 ld      a,25                ; the reject reason is the ERR code (=25), so
@@ -456,13 +456,13 @@ tk_hex_dbl:
                 jr      tk_hex_lp
 tk_hex_ovf:
                 pop     hl
-                jp      tkf_overflow        ; sub/tkfloat.asm
+                jp      tkf_overflow        ; overflow/tkfloat.asm
 tk_hex_done:
                 ld      b,d
                 ld      c,e                 ; BC = value
                 pop     de                  ; restore destination cursor
                 ld      a,(TKRTOK)          ; HEX_TOKEN ($0C) or OCT_TOKEN ($0B)
-                jp      tk_emit3            ; token, value LE (sub/tkfloat.asm); it
+                jp      tk_emit3            ; token, value LE (overflow/tkfloat.asm); it
                                             ; ends in tkf_done = tk_loop here, since
                                             ; tokenise zeroes TKVALEND at entry
 
@@ -681,7 +681,7 @@ bl_ac_char:
                 sub     '0'
                 ld      c,a
                 push    hl
-                call    tkf_mul10           ; DE = DE*10 + C (sub/tkfloat.asm)
+                call    tkf_mul10           ; DE = DE*10 + C (overflow/tkfloat.asm)
                 pop     hl
                 inc     hl
                 jr      bl_acc
@@ -713,5 +713,5 @@ bl_done:
                 ld      c,e                 ; BC = line number
                 pop     de                  ; restore dest cursor
                 ld      a,LINENO_TOKEN      ; $0E
-                jp      tk_emit3            ; $0E, value LE (sub/tkfloat.asm), then
+                jp      tk_emit3            ; $0E, value LE (overflow/tkfloat.asm), then
                                             ; tkf_done = tk_loop (TKVALEND is 0 here)

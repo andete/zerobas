@@ -377,7 +377,7 @@ CASES = [
     # A reject that prints and returns (`jp bl_load_error`, from inside
     # parse_disk_fcb) lands the `ret` in the caller, so `do_files` would walk
     # the directory anyway with a half-built pattern: the nested-reject hazard
-    # sub/bload.asm names in prose. `listface` can see it because it reports
+    # overflow/bload.asm names in prose. `listface` can see it because it reports
     # the entry COUNT beside the face.
     # `N entries + <face>` is the point of the readout here. "Printed an error"
     # and "listed anyway" are independent facts and either alone is satisfied
@@ -791,7 +791,7 @@ DEFERRED: dict[str, "probe_report.Deferral"] = {
 #     d.err24  Missing operand   Missing operand   Missing operand  <- the TABLE
 #     d.err2   Syntax error      Syntax error      Syntax error     <- CONTROL
 #
-# `d.err24` separates the two explanations: sub/errmsg.asm `em_missing_operand`
+# `d.err24` separates the two explanations: overflow/errmsg.asm `em_missing_operand`
 # is wired and reachable, so the old face was about which code the verb raised,
 # not about a missing message. They are scored.
 # They gained a second reference. They were kind `dskerr`, which is skipped on
@@ -870,7 +870,7 @@ ERRORS = ("Syntax error", "Type mismatch", "Subscript out of range",
           # `Missing operand`: `SAVE` / `LOAD` / `BLOAD` with no argument
           # answer `Missing operand in 10` on the CF-3300 (raised, with a line
           # number), which read as `<NO OUTPUT>` until the name was here.
-          # sub/errmsg.asm `em_missing_operand` carries it, and all three
+          # overflow/errmsg.asm `em_missing_operand` carries it, and all three
           # machines print it for these verbs, so the rows are scored.
           "Missing operand",
           # Not an MSX error name: `load error` is zerobas's own lowercase

@@ -28,7 +28,7 @@ task per [[opus-vs-sonnet-model-split]] once signed off. Its Definition of Done
 
 S2b shipped (main tip): ON ERROR GOTO/GOTO 0, the trap branch, SAVSTK, SAVTXT capture,
 the full RESUME family (RESUME/0/NEXT/<line>), scan_stmt_end as a page-1 sub-ROM leaf
-tenant (SUBROM_IDX_SCANSTMT=11, quote-aware). Funded by the CALL FORMAT eviction
+tenant (OVF_IDX_SCANSTMT=11, quote-aware). Funded by the CALL FORMAT eviction
 (spec-evict-call-format.md; page-1 17->262B). Space consumed to **1B free**, lean
 byte-identical. Gates ALL GREEN: unit 46, error/error-trap/input/string/float/math
 acceptance, array 150, diskbasic 34 lean+34 repack, tenant-closure (--page0 393 /
@@ -107,7 +107,7 @@ Verified in-tree this session:
   `ex_error`), `ERR`=$E2, `ERL`=$E1 (basic/kwtable.inc `kwtable`; equs
   sysvars.inc `ERROR_TOKEN`, `ERL_TOKEN`). The kwtable is **resident in main** (basic/kwtable.inc), NOT
   sub-side — the S2 spec §5.1's "kwtable is sub-side" note is **stale** (it moved back);
-  so adding `RESUME` needs **no sub.rom rebuild**, no `SUB_PARTS` concern.
+  so adding `RESUME` needs **no overflow.rom rebuild**, no `OVF_PARTS` concern.
 * **Run-loop resume vehicle** (basic/program.asm): `RESUMEFLAG`/`RESUMEPTR`
   (program.asm `run_prog`, `rp_resume`). `rp_lp` (line 223) checks `RESUMEFLAG`; if set, `rp_resume`
   (239) clears it and jumps to `(RESUMEPTR)` = an exact mid-line statement pointer,
@@ -467,7 +467,7 @@ So S2b **does not self-fund** — as the S2 spec §7 predicted. Levers, in order
 3. **Sub-ROM tenant for the S2b leaves.** `scan_stmt_end`, the `ex_resume` body, and
    `ex_on_error` are natural page-0/1 tenants — the glue (`ld a,n`+`jp`/`call`,
    statement-switch dispatch) stays in main, the leaves go sub-side
-   ([[subrom-tenant-playbook]]). The tokens are main-resident (§2), so no kwtable move.
+   ([[overflow-tenant-playbook]]). The tokens are main-resident (§2), so no kwtable move.
    Caveat from [[math-pack-subrom-tenant]]: **A is not preserved across CALSLT**; the
    RESUME leaves pass/return via RAM cells (`ERRRESUME`/`RESUMEPTR`), which suits a
    tenant well. The trap branch itself should stay **main-resident** (it's on the proven

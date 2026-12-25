@@ -33,7 +33,7 @@ def table(fn):
     return out
 
 
-TABLES = {"main": table("basic-reloc.sym"), "sub": table("sub.sym")}
+TABLES = {"main": table("basic-reloc.sym"), "sub": table("overflow.sym")}
 
 
 def name(v):

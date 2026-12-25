@@ -22,8 +22,8 @@ until it finishes.
 The entry carried a **cost line that had already been withdrawn unmeasured**
 (`bc5d3f5`): *"a print in `cas_open_match`'s match/skip arms, costing main
 page-1 bytes"*. `cas_open_match` is a marshalling shim; the match/skip loop is a
-**sub-ROM page-1 tenant** (`sub/casmatch.asm` + `basic/casmatch-body.inc`,
-`SUBROM_IDX_CASMATCH`). The entry then named the thing to scout: `print_msg` is
+**sub-ROM page-1 tenant** (`overflow/casmatch.asm` + `basic/casmatch-body.inc`,
+`OVF_IDX_CASMATCH`). The entry then named the thing to scout: `print_msg` is
 at `$7687` — **main page 1** — which
 [`tools/check_tenant_closure.py`](../tools/check_tenant_closure.py) `--page1`
 forbids a page-1 tenant to call.
@@ -32,7 +32,7 @@ forbids a page-1 tenant to call.
 
 * 🟢 **The tenant can print, and there is a landed precedent for exactly this.**
   `CHPUT` is at `$00A2` — page-0 BIOS, `< $4000`, legal for a page-1 tenant, and
-  `title_tenant` (`sub/title.asm`, `SUBROM_IDX_TITLE`) is a page-1 tenant whose
+  `title_tenant` (`overflow/title.asm`, `OVF_IDX_TITLE`) is a page-1 tenant whose
   *entire* reason for being page-1 rather than page-0 is that it calls
   `INITXT`/`CHPUT`. The body already calls page-0 BIOS (`TAPION`/`TAPIN`), so
   the tenancy question was settled before this slice existed.
@@ -109,8 +109,8 @@ contract `cas_open_match` publishes is unchanged; `com_miss` prints **before**
 |---|---|---|
 | `castail-acceptance` | 9/9 + 1 pin | **17/17 scored readings agree**, 13 cases, 7 positive controls, **3** pinned divergence rows, exit 0 |
 | sub page 1 free | 1540 B | **1483 B** (1540 − 57) |
-| main low / main page 1 / sub p0 free | 3 / 165 / 3843 B | **unchanged** — the body is included ONLY by `sub/casmatch.asm` |
-| `sub.rom` hash | `6ea374de…` | **CHANGES** |
+| main low / main page 1 / sub p0 free | 3 / 165 / 3843 B | **unchanged** — the body is included ONLY by `overflow/casmatch.asm` |
+| `overflow.rom` hash | `6ea374de…` | **CHANGES** |
 | `disk.rom` / `basic-reloc.rom` / `zerobas-main-eu.rom` hashes | `2c630d3d…` / `86ccd666…` / `7dfedd72…` | 🔴 **ALL THREE UNCHANGED** — see below |
 | closure `--page1` | 582+41 | **unchanged** — `CHPUT` is `< $4000`, an already-legal edge |
 | `deadcode` main spans / seeds | 1566 / 287 | **1566 / 287** — the main seed set is `external_names(['sub','tools'])`, and this slice writes no words under either |
@@ -124,7 +124,7 @@ contract `cas_open_match` publishes is unchanged; `com_miss` prints **before**
 
 ⚠️ **THREE OF THE FOUR ROM HASHES ARE PREDICTED TO HOLD, AND THAT IS A CLAIM,
 NOT AN OMISSION.** `basic/casmatch-body.inc` is `include`d by **one** file —
-`sub/casmatch.asm` (grep-verified over `*.asm`/`*.inc`; the lean cart that was
+`overflow/casmatch.asm` (grep-verified over `*.asm`/`*.inc`; the lean cart that was
 its second home is retired). The merged `zerobas-main-eu.rom` is repacked C-BIOS
 + `basic-reloc.rom` + tape, and the sub ROM is a **separate** slot-3-2 image, so
 a sub-only change cannot move it. Editing the file *does* retrigger the
@@ -132,7 +132,7 @@ a sub-only change cannot move it. Editing the file *does* retrigger the
 byte-identical rebuild is the correct outcome and not a skipped one.
 
 ⚠️ **The ROM still moves, so every emulator gate stays meaningful and is run in
-full.** The tenant lives in `sub.rom`, which the repack machine loads in slot
+full.** The tenant lives in `overflow.rom`, which the repack machine loads in slot
 3-2; nothing here is a doc-only change.
 
 ## 5. The knives — predicted RED **and** predicted GREEN survivors
@@ -233,10 +233,10 @@ basic-reloc`):
 | sub page 0 | 3843 B | **3843 B** |
 | sub page 1 | 1540 B | **1483 B** |
 
-ROM hashes: `sub.rom` `6ea374de… → b3761022…`; `disk.rom 2c630d3d…`,
+ROM hashes: `overflow.rom` `6ea374de… → b3761022…`; `disk.rom 2c630d3d…`,
 `basic-reloc.rom 86ccd666…` and `zerobas-main-eu.rom 7dfedd72…` **all three
 unchanged**, as §4 predicted and for the reason it gave. The eight independent
-knife builds re-confirm it: every one moved `sub.rom` and **only** `sub.rom`.
+knife builds re-confirm it: every one moved `overflow.rom` and **only** `overflow.rom`.
 
 🎯 **THE WITHDRAWN COST LINE WAS WRONG ABOUT THE WALL, AND THE SCOUT IS WHY THAT
 IS NOW A MEASUREMENT.** The residual first said *"costing main page-1 bytes"* —
@@ -253,7 +253,7 @@ affordable.
 | every pinned `zb` value, written down BEFORE the change | ✅ all three exact — `Found:RT`, `Found:SK`, `10 PRINT"ZQ8"` |
 | sub page 1 1540 → **1483 B** | ✅ exact |
 | main low / main p1 / sub p0 unmoved | ✅ 3 / 165 / 3843 |
-| `sub.rom` moves; the other **three** hashes hold | ✅ exact — and re-confirmed by 8 knife builds |
+| `overflow.rom` moves; the other **three** hashes hold | ✅ exact — and re-confirmed by 8 knife builds |
 | `deadcode` main **1566 spans / 287 seeds** | ✅ exact — both halves |
 | `deadcode` sub **1517 spans / 102 seeds**, 0 dead | ✅ exact — the five new labels, all live |
 | `audit-citations` 720 → **722** files swept | ✅ exact |
@@ -272,7 +272,7 @@ affordable.
 | **K-NAME** | `cm_say`'s `ld hl,CAS_HDRNAME` → `ld hl,cm_s_skip` | 1 | 13 rows: all 4 `cas2-*` subjects, **all seven filtered rows**, 2 pins ROT | `bare-run`, all 5 `:listing` controls, **`cas2-open:echo`** |
 | **K-ORDER** | `com_miss`: the print moves **after** `cas_skip_data` | 0 | **nothing — the declared predicted miss** | every row |
 
-All four reached the artifact — `sub.rom` moved on every cut build, so the
+All four reached the artifact — `overflow.rom` moved on every cut build, so the
 runner's guard never had to declare DID-NOT-HAPPEN, **including K-ORDER**, which
 is the whole reason that knife is run. The tree hashed back to baseline after
 the restore (`b3761022`, other three unchanged).
@@ -394,7 +394,7 @@ verb controls** · `runtail-acceptance` **9/9** · `castail-acceptance`
 **17/17 + 3 pins**.
 
 ⚠️ **The ROM moved, so no emulator gate is skipped or waved through.** The
-tenant lives in `sub.rom`, which the repack machine loads in slot 3-2; the fact
+tenant lives in `overflow.rom`, which the repack machine loads in slot 3-2; the fact
 that three of the four hashes hold makes the *unchanged* gates a stronger
 statement, not a reason to skip them.
 

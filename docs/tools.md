@@ -8,7 +8,7 @@
 
 Run by a gate unit (a make target in the static tier, in ci.yml or in tests/morning-local.txt) or by the pre-commit hook.
 
-- [asm_warnings.py](../tools/asm_warnings.py) -- A build prints only the assembler warnings nobody has accepted, and a gate keeps it so. *make `$(DISK_ROM)`, `$(RELOC_SYM)`, `$(SUB_ROM)`, `asm-warn-check`*
+- [asm_warnings.py](../tools/asm_warnings.py) -- A build prints only the assembler warnings nobody has accepted, and a gate keeps it so. *make `$(DISK_ROM)`, `$(OVF_ROM)`, `$(RELOC_SYM)`, `asm-warn-check`*
 - [audit_citations.py](../tools/audit_citations.py) -- The mechanical half of the clean-room paper-trail audit. *make `audit-citations`, `basic-reloc`; called by `tools/precommit_bookkeeping.py`*
 - [bios_spec_index.py](../tools/bios_spec_index.py) -- Generate docs/bios/index.md: every MSX1 BIOS entry, its region, contract level and spec state. *make `bios-spec-index`, `bios-spec-index-check`; called by `tools/precommit_generated.py`*
 - [check_alias_order.py](../tools/check_alias_order.py) -- No `equ` whose value pasmo 0.5.3 cannot know yet is USED above its own line. *make `alias-order-check`*
@@ -37,6 +37,7 @@ Run by a gate unit (a make target in the static tier, in ci.yml or in tests/morn
 - [check_needle_case.py](../tools/check_needle_case.py) -- Needle-case-check -- a capitalised needle in a case-folded table can never match. *make `needle-case-check`*
 - [check_new_evidence_header.py](../tools/check_new_evidence_header.py) -- A newly added evidence output must say how it was made. *called by `tools/precommit_bookkeeping.py`*
 - [check_no_hostkill.py](../tools/check_no_hostkill.py) -- No unit a run executes may kill what it did not start. *make `hostkill-check`*
+- [check_ovf_walls.py](../tools/check_ovf_walls.py) -- The overflow ROM wall readout, gated (docs/spec-ovfwall-readout.md). *make `basic-reloc`*
 - [check_perf_pins.py](../tools/check_perf_pins.py) -- Standing asymmetric performance check. *make `perf-pin-check`*
 - [check_probe_injectors.py](../tools/check_probe_injectors.py) -- There is ONE type-ahead injector in this tree. *make `injector-check`*
 - [check_probe_preflight.py](../tools/check_probe_preflight.py) -- Every openMSX launch in this tree goes through the preflight. *make `preflight-check`*
@@ -44,16 +45,15 @@ Run by a gate unit (a make target in the static tier, in ci.yml or in tests/morn
 - [check_ram_claims.py](../tools/check_ram_claims.py) -- Ram-claim-check: a RAM "this window is FREE" claim may not contain a name. *make `ram-claim-check`*
 - [check_reloc.py](../tools/check_reloc.py) -- Verify BASIC's part of the merged main ROM (build/basic-reloc.rom, cut from the merged build). *make `basic-reloc`*
 - [check_report_shape.py](../tools/check_report_shape.py) -- One report-row grammar on every exit path of a probe. *make `rowshape-check`*
-- [check_resident_abi.py](../tools/check_resident_abi.py) -- STRONG consistency gate for the sub-ROM resident-ABI import (subrom-mathpack arc, spec §4/§8 sign-off). *make `basic-reloc`, `diskrom-abi-check`, `subrom-abi-check`*
+- [check_resident_abi.py](../tools/check_resident_abi.py) -- STRONG consistency gate for the overflow ROM resident-ABI import (subrom-mathpack arc, spec §4/§8 sign-off). *make `basic-reloc`, `diskrom-abi-check`, `ovf-abi-check`*
 - [check_rom_parts.py](../tools/check_rom_parts.py) -- Every file a ROM INCLUDES must be a prerequisite of that ROM. *make `rom-parts-check`*
 - [check_selftests.py](../tools/check_selftests.py) -- Selftest gate: every script that advertises a `--selftest` must pass it. *make `selftest-check`*
 - [check_session_paths.py](../tools/check_session_paths.py) -- No tracked file carries a path into an assistant session's private space. *make `session-path-check`*
-- [check_shared_bodies.py](../tools/check_shared_bodies.py) -- Shared-body-check: every `.inc` under basic/, sub/ and disk/ must be assembled. *make `shared-body-check`*
+- [check_shared_bodies.py](../tools/check_shared_bodies.py) -- Shared-body-check: every `.inc` under basic/, overflow/ and disk/ must be assembled. *make `shared-body-check`*
 - [check_stub_inline.py](../tools/check_stub_inline.py) -- Stubinl-check -- every inline-index tenant call is well formed (D-STUBINL). *make `stubinl-check`*
-- [check_sub_walls.py](../tools/check_sub_walls.py) -- The sub-ROM wall readout, gated (docs/spec-subwall-readout.md). *make `basic-reloc`*
 - [check_switch_builds.py](../tools/check_switch_builds.py) -- Flip every conditional-compilation switch and ASSEMBLE. *make `switch-build-check`*
 - [check_temp_root.py](../tools/check_temp_root.py) -- Every temp file this project writes lands under ONE root. *make `temp-root-check`*
-- [check_tenant_closure.py](../tools/check_tenant_closure.py) -- Standing closure gates for sub-ROM tenants, both page directions. *make `basic-reloc`, `subrom-closure-check`; called by `tools/carve_scout.py`, `tools/check_dead_code.py`, `tools/clone_scout.py`, `tools/p1scout.py` +1 more*
+- [check_tenant_closure.py](../tools/check_tenant_closure.py) -- Standing closure gates for overflow ROM tenants, both page directions. *make `basic-reloc`, `ovf-closure-check`; called by `tools/carve_scout.py`, `tools/check_dead_code.py`, `tools/clone_scout.py`, `tools/p1scout.py` +1 more*
 - [check_todo_markers.py](../tools/check_todo_markers.py) -- Gate: every open roadmap item carries exactly one pick-up marker. *make `todo-marker-check`; called by `tools/tier_table.py`*
 - [check_tracked_inputs.py](../tools/check_tracked_inputs.py) -- Every file the BUILD reads is tracked by git. *make `tracked-inputs-check`*
 - [check_wall_literals.py](../tools/check_wall_literals.py) -- A wall figure hardcoded OUTSIDE the roadmap is unpoliced by design. *make `wall-literal-check`; called by `tools/check_selftests.py`*
@@ -82,12 +82,12 @@ Run by a gate unit (a make target in the static tier, in ci.yml or in tests/morn
 
 Run by a make target that is not a gate unit.
 
-- [build_main.py](../tools/build_main.py) -- Build the merged main ROM, build/zerobas-main-eu.rom — portable, no shell required. *make `$(BUILD)/msx2/sub.rom`, `$(MAIN_ROM)`, `$(RELOC_ROM)`*
+- [build_main.py](../tools/build_main.py) -- Build the merged main ROM, build/zerobas-main-eu.rom — portable, no shell required. *make `$(BUILD)/msx2/overflow.rom`, `$(MAIN_ROM)`, `$(RELOC_ROM)`*
 - [check_layout_invariant.py](../tools/check_layout_invariant.py) -- The invariant a LAYOUT PASS is allowed to preserve. *make `layout-invariant`, `layout-invariant-record`, `layout-invariant-selftest`*
 - [disk_rom_map.py](../tools/disk_rom_map.py) -- Where the disk ROM's free space actually is. *make `diskmap`*
 - [fetch_zerobas_dos.py](../tools/fetch_zerobas_dos.py) -- Fetch the pinned zerobas-dos boot disk (tools/zerobas-dos.pin) to build/zerobas-dos-720k.dsk. *make `$(ZEROBAS_DOS_DSK)`*
-- [gen_math_coeffs.py](../tools/gen_math_coeffs.py) -- Generate own-derived decimal minimax coefficients + constants for the math pack slice-2 transcendentals (docs/archive/spec-basic-mathpack-slice2.md §11.3). *make `sub/math-coeffs.inc`*
-- [gen_resident_abi.py](../tools/gen_resident_abi.py) -- Generate the sub-ROM's resident-ABI import (docs/spec-basic-subrom-mathpack.md §4). *make `$(BUILD)/msx2/sub.rom`, `disk/basic-resident-abi.inc`, `sub/basic-resident-abi.inc`; called by `tools/build_main.py`, `tools/check_dead_code.py`, `tools/check_resident_abi.py`*
+- [gen_math_coeffs.py](../tools/gen_math_coeffs.py) -- Generate own-derived decimal minimax coefficients + constants for the math pack slice-2 transcendentals (docs/archive/spec-basic-mathpack-slice2.md §11.3). *make `overflow/math-coeffs.inc`*
+- [gen_resident_abi.py](../tools/gen_resident_abi.py) -- Generate the overflow ROM's resident-ABI import (docs/spec-basic-overflow-rom-mathpack.md §4). *make `$(BUILD)/msx2/overflow.rom`, `disk/basic-resident-abi.inc`, `overflow/basic-resident-abi.inc`; called by `tools/build_main.py`, `tools/check_dead_code.py`, `tools/check_resident_abi.py`*
 - [install_machines.py](../tools/install_machines.py) -- Write every zerobas variant (docs/variants.md) as an openMSX machine. *make `$(BUILD)/machines.stamp`; called by `probes/basic/kwknife.py`, `probes/disk/disk_probe_nobasichosts.py`, `tools/make_dist.py`*
 - [kwcover.py](../tools/kwcover.py) -- Which of the 159 keywords do the morning run's suites actually type? *make `kwcover`, `kwcover-report`*
 - [loader_rom.py](../tools/loader_rom.py) -- Build the small BASIC: one ROM at $4000 with what a loader program uses, build/loader.rom. *make `$(LOADER_ROM)`, `$(PROMPT_ROM)`*
@@ -95,7 +95,7 @@ Run by a make target that is not a gate unit.
 - [make_dist.py](../tools/make_dist.py) -- Zerobas for openMSX: the download (`make dist`) and the install (`make install-openmsx`). *make `dist`, `install-openmsx`*
 - [make_test_dsk.py](../tools/make_test_dsk.py) -- Generate a minimal 720 KB FAT12 .dsk for zerobas-disk integration testing. *make `$(DISK_EMPTY_DSK)`, `$(DISK_TEST_DSK)`; called by `probes/basic/basic_probe_cas_match_cf3300.py`, `probes/basic/basic_probe_casdirect.py`, `probes/basic/basic_probe_eofcas.py`, `probes/basic/basic_probe_listflt.py` +13 more; tested by `tests/test_save_fathold.py`*
 - [openmsx_paths.py](../tools/openmsx_paths.py) -- Cross-platform discovery of openMSX locations and the stock C-BIOS ROM. *make `$(BUILD)/machines.stamp`; called by `probes/bios/biosl_run.py`, `probes/bios/clock_acceptance.py`, `probes/bios/msxtr_acceptance.py`, `probes/bios/play_trace.py` +11 more*
-- [pad_rom.py](../tools/pad_rom.py) -- Verify a raw ROM image is exactly <size> bytes (or, with --pad, fill it to that size with $00). *make `$(DISK_ROM)`, `$(SUB_ROM)`; called by `tools/build_main.py`*
+- [pad_rom.py](../tools/pad_rom.py) -- Verify a raw ROM image is exactly <size> bytes (or, with --pad, fill it to that size with $00). *make `$(DISK_ROM)`, `$(OVF_ROM)`; called by `tools/build_main.py`*
 - [pasmo_fork.py](../tools/pasmo_fork.py) -- Build zerobas's pinned pasmo fork into a per-commit cache directory (`make pasmo-fork`). *make `pasmo-fork`*
 - [ram_atlas.py](../tools/ram_atlas.py) -- A measured atlas of high RAM ($D000-$FFFF): who writes each range, when, and on which machine. *make `ram-atlas`; called by `tools/ram_atlas_render.py`*
 
@@ -105,7 +105,7 @@ Imported or run only by other tools, probes or tests.
 
 - [basic_org.py](../tools/basic_org.py) -- The relocated BASIC image's base address, read from basic/main.asm's BASIC_ORG. *called by `tools/carve_scout.py`, `tools/check_kwtable_identity.py`, `tools/check_reloc.py`, `tools/check_tenant_closure.py` +3 more*
 - [bios_levels.py](../tools/bios_levels.py) -- The main BIOS calls' CONTRACT LEVEL (Joost 2026-11-14: "yes add the level column"). *called by `tools/bios_spec_index.py`, `tools/entry_table.py`; tested by `tests/test_entry_table.py`*
-- [carve_scout.py](../tools/carve_scout.py) -- Carve scout — size a candidate page-1 cluster AND test whether it can legally become a page-0 sub-ROM tenant. *called by `tools/promote_scout.py`*
+- [carve_scout.py](../tools/carve_scout.py) -- Carve scout — size a candidate page-1 cluster AND test whether it can legally become a page-0 overflow ROM tenant. *called by `tools/promote_scout.py`*
 - [docs_tier.py](../tools/docs_tier.py) -- The DOCS gate tier (D-GATEKNIFESKIP part 2): which units it runs, and the proof a change may use it. *called by `tools/run_gates.py`; tested by `tests/test_docs_tier.py`*
 - [entry_table.py](../tools/entry_table.py) -- One row per entry point in the tier sheet, BDOS functions first. *called by `tools/bios_levels.py`, `tools/bios_spec_index.py`, `tools/stub_scan.py`, `tools/tier_table.py`; tested by `tests/test_entry_table.py`, `tests/test_stub_scan.py`*
 - [gate_wt.py](../tools/gate_wt.py) -- A private openMSX share for a worktree, and the key that says when the knives must run again. *called by `tools/agent_wt.py`, `tools/morning.py`; tested by `tests/test_docs_tier.py`, `tests/test_gate_wt_knife_key.py`*
@@ -153,6 +153,7 @@ The shared modules in `probes/lib/`. A new probe or knife imports these instead 
 - [omsx_preflight.py](../probes/lib/omsx_preflight.py) -- Refuse to measure a machine whose ROMs are missing or stale. *imported by 137 files: probes/disk 71, probes/basic 38, tools 10, probes/bios 7 +3 more directories*
 - [omsx_repl.py](../probes/lib/omsx_repl.py) -- Typing-free REPL driver for the differential acceptance probes. *imported by 236 files: probes/basic 171, probes/disk 41, probes/basic/spec 7, tests 5 +4 more directories*
 - [omsx_run.py](../probes/lib/omsx_run.py) -- Drive openMSX headlessly and capture machine state to a file. *imported by 27 files: probes/basic 18, probes/lib 4, probes/tape 3, probes/programs 2*
+- [ovf_entry.py](../probes/lib/ovf_entry.py) -- A page-0 tenant entry address DERIVED from overflow/equates.inc. *imported by 2 files: probes/basic 2*
 - [probe_awake.py](../probes/lib/probe_awake.py) -- Hold off macOS idle and system sleep for the life of this process. *imported by 2 files: probes/lib 1, tools 1*
 - [probe_cart.py](../probes/lib/probe_cart.py) -- Mint a tiny, self-authored MSX cartridge for the openMSX harness. *imported by nothing*
 - [probe_refcache.py](../probes/lib/probe_refcache.py) -- Cache of the raw capture of a `run_cases` call, so a repeat is served from disk. *make `refcache-check`; imported by 64 files: probes/disk 32, probes/basic 23, probes/lib 4, probes/bios 2 +2 more directories*
@@ -164,5 +165,4 @@ The shared modules in `probes/lib/`. A new probe or knife imports these instead 
 - [psgtrace.py](../probes/lib/psgtrace.py) -- Per-frame PSG register trace: the 14 PSG registers sampled at every VBLANK while a PLAY drains. *imported by 3 files: probes/basic 3*
 - [recorded.py](../probes/lib/recorded.py) -- Reference answers recorded into the repository and replayed from there. *imported by 5 files: probes/disk 2, probes/lib 2, probes/basic 1*
 - [rigfw.py](../probes/lib/rigfw.py) -- Drive the RP2040-Zero input rig (tools/rigfw/rigfw.ino) from a probe. *imported by 1 file: probes/basic 1*
-- [subrom_entry.py](../probes/lib/subrom_entry.py) -- A page-0 tenant entry address DERIVED from sub/equates.inc. *imported by 2 files: probes/basic 2*
 - [z80probe.py](../probes/lib/z80probe.py) -- Tiny Z80 cartridge builder for openMSX BIOS probes. *imported by 13 files: probes/tape 12, probes/basic 1*

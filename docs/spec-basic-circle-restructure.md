@@ -5,7 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 # D-CIRCTC — CIRCLE's trailing comma was NOT a restructure; it is the same delete-and-delegate
 
 > **The design here was replaced on 2026-12-25**: `LINE` and `CIRCLE` draw through the BIOS's pixel calls, and `CIRCLE` counts its dots, in
-> [`sub/grstmt.asm`](../sub/grstmt.asm). See [`LINE`](keywords/LINE.md) and [`CIRCLE`](keywords/CIRCLE.md). The measurements still stand.
+> [`overflow/grstmt.asm`](../overflow/grstmt.asm). See [`LINE`](keywords/LINE.md) and [`CIRCLE`](keywords/CIRCLE.md). The measurements still stand.
 
 **Date:** 2026-08-24, from `14fd9a5`. **Fix:** delete CIRCLE's bespoke
 trailing-comma check at `cpt_asp_done` in
@@ -36,7 +36,7 @@ draw:
                 jp      nz,raise_error      ; a real parse error -> raise, no draw
                 ld      a,4                 ; else GFX_OP=4 -> draw the circle
                 ...
-                call    subrom_call
+                call    ovf_call
                 ld      hl,(GFX_DPTR)       ; <-- the cursor, preserved across the draw
                 jp      exec_stmt           ; <-- ALREADY delegates the leftover
 
@@ -88,7 +88,7 @@ The reference draws at the moment its argument list is SATISFIED and checks the
 terminator afterwards; when a slot is itself empty it errors first. One rule,
 both rows.
 
-## 3. As built — −5 B, sub.rom only
+## 3. As built — −5 B, overflow.rom only
 
     cpt_asp_done:
                 call    cpt_skipsp
@@ -99,10 +99,10 @@ both rows.
 Two instructions deleted (`cp ','` 2 B + `jp z,cpt_err2` 3 B) = **−5 B of sub
 page 1**. `cpt_err2` keeps its other two edges (`cpt_after_center`,
 `cpt_at_aspect`), so nothing is orphaned and `deadcode` is satisfied. A
-`sub/*.asm` edit moves **`sub.rom` only**:
+`sub/*.asm` edit moves **`overflow.rom` only**:
 
-    before  sub.rom dd8f417b  basic-reloc.rom 41b8c4ed  merged 53124034
-    after   sub.rom 1922eaa0  basic-reloc.rom 41b8c4ed  merged 53124034
+    before  overflow.rom dd8f417b  basic-reloc.rom 41b8c4ed  merged 53124034
+    after   overflow.rom 1922eaa0  basic-reloc.rom 41b8c4ed  merged 53124034
 
 — the OPPOSITE signature of the three resident-side seam fixes, and the same as
 D-CIRCMISS.
@@ -111,7 +111,7 @@ D-CIRCMISS.
 
 `evidence/circtc_knives.py`. Each cut is a size-neutral jp-retarget to a label
 that keeps other incoming edges, preceded by `rm -rf build`, restored by writing
-the bytes, and asserts `sub.rom` moved while `basic-reloc.rom` + merged did not.
+the bytes, and asserts `overflow.rom` moved while `basic-reloc.rom` + merged did not.
 
 | knife | the cut | predicted | moved | |
 |---|---|---|---|---|

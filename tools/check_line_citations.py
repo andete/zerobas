@@ -30,7 +30,7 @@ differently:
 
 PIN RULE: a pin must name the FULL repo-relative path, that path must exist at that commit, and the
 line (or the end of the range) must not be past the end of the file there; RED otherwise. A bare
-`arrays.asm@sha:n` is ambiguous (basic/ and sub/ both hold one) and a pin whose line is past the end was
+`arrays.asm@sha:n` is ambiguous (basic/ and overflow/ both hold one) and a pin whose line is past the end was
 bound to the wrong file.
 
 EXEMPT: `evidence/` and `todo/history/` (records: what was true when written),

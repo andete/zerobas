@@ -7,7 +7,7 @@
 ; #/!/&/\..\ field) and identifies the next field's type and width. It is a leaf over the PU_* RAM sysvars and `pchar`: no
 ; eval, no pu_deref_body, no div10 (docs/spec-evict-printusing.md).
 ;
-; Included from sub-ROM page 0 (sub/printusing.asm): `pchar` is re-bound to a
+; Included from overflow ROM page 0 (overflow/printusing.asm): `pchar` is re-bound to a
 ; DETOKBUF append, and the resident stubs drain DETOKBUF through the real
 ; print_string (so PRINT# USING still reaches the file).
 ; The includer defines BACKSLASH.
@@ -328,7 +328,7 @@ ptf_star_lit:
 ; --- ptf_dollar: `$$` starts a number field with the floating dollar --------
 ; docs/spec-basic-pudollar.md. Same construct as `**`: a two-character prefix
 ; that reserves its own two columns. Both characters are consumed and both count
-; toward the width; the emitter (sub/printusing.asm pu_emit_tenant) puts a `$`
+; toward the width; the emitter (overflow/printusing.asm pu_emit_tenant) puts a `$`
 ; immediately before the digits, floating against the number rather than fixed at
 ; the field's left edge (`  $42` versus `$$ 42`).
 ; The CF-3300 does not implement this specifier (it renders `**###`;42 as `***42`,

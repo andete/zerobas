@@ -23,7 +23,7 @@ Hashes both ROMs; refuses a probe run with no verdict line.
 """
 import hashlib, os, re, subprocess, sys
 
-ROMS = ("build/zerobas-main-eu.rom", "build/sub.rom")
+ROMS = ("build/zerobas-main-eu.rom", "build/overflow.rom")
 ARMS = {
     "K-PS1": ("basic/pu-render.inc",
               "                inc     b\n                inc     b\nptf_num_w:",

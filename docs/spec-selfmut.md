@@ -15,7 +15,7 @@ Not a stochastic emulator hiccup. The log shows the probe never booted:
 ```
 APPARATUS FAILURE -- openMSX preflight: NOTHING WAS MEASURED
   STALE  build/zerobas-main-eu.rom
-  STALE  build/sub.rom
+  STALE  build/overflow.rom
 ```
 
 Both ROMs had gone stale **in the middle of the battery**. A refusal, correctly
@@ -32,7 +32,7 @@ on every state change together with which watched mtime had moved.
 
 ```
 [   7.4s] STALE=none                    <- warm-up finishes, tree fresh
-[  53.5s] STALE=[main-eu.rom, sub.rom]  <- and it never recovered
+[  53.5s] STALE=[main-eu.rom, overflow.rom]  <- and it never recovered
           mtimes moved: basic/sysvars.inc, Makefile
 ```
 

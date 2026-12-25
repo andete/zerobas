@@ -342,7 +342,7 @@ Measured from clean at `fca8799` on 2026-08-07, immediately before this spec:
 | sub page 0 free | **3843 B** |
 | sub page 1 free | **1483 B** |
 | `basic-reloc.rom` | `2acb25db3b0402cc…` |
-| `sub.rom` | `b3761022363fc270…` |
+| `overflow.rom` | `b3761022363fc270…` |
 | `disk.rom` | `2c630d3dfeec727b…` |
 | `zerobas-main-eu.rom` | `fd0bfa213fcdf0e2…` |
 | `preflight-check` | **181 / 86 / 95 / 95 / 0** |
@@ -520,7 +520,7 @@ its own length.
 |---|---|---|
 | main low / page 1 / sub p0 / sub p1 | 3 / 158 / 3843 / 1483 | ✅ **identical** |
 | `basic-reloc.rom` | `2acb25db3b0402cc` | ✅ |
-| `sub.rom` | `b3761022363fc270` | ✅ |
+| `overflow.rom` | `b3761022363fc270` | ✅ |
 | `disk.rom` | `2c630d3dfeec727b` | ✅ |
 | `zerobas-main-eu.rom` | `fd0bfa213fcdf0e2` | ✅ |
 | `unit-test` | 58 → **59** | ✅ 59 |

@@ -38,7 +38,7 @@ ROOTS = ("gfx_paint_op",)
 
 
 def static_check():
-    files = ctc.collect_sources("sub/sub.asm")
+    files = ctc.collect_sources("overflow/overflow.asm")
     graph = ctc.build_callgraph(files)
     data = ctc.build_datagraph(files)
     seen, stack, unresolved = set(), list(ROOTS), set()

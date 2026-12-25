@@ -355,7 +355,7 @@ Exact values. Anything else is a finding.
 
 | # | prediction |
 |---|---|
-| G1 | `sha256(build/disk.rom)` = `2c630d3d…e33c27`, `sub.rom` = `b2935188…97e5e`, `basic-reloc.rom` = `3f1cd586…594af`, `zerobas-main-eu.rom` = `d061cd58…9e28e` — all four **unchanged** |
+| G1 | `sha256(build/disk.rom)` = `2c630d3d…e33c27`, `overflow.rom` = `b2935188…97e5e`, `basic-reloc.rom` = `3f1cd586…594af`, `zerobas-main-eu.rom` = `d061cd58…9e28e` — all four **unchanged** |
 | G2 | walls from clean: low **23 B**, page 1 **356 B**, sub p0 **3869 B**, sub p1 **2324 B** |
 | G3 | closure walks: abi **122+4**, `--page0` **718+15**, `--page1` **522+41** |
 | G4 | dead code: main **1551** spans / **285** seeds → 0; sub **1451** / **102** → 0 (+1 allowlisted). ⚠️ this slice writes prose into `tools/`, an `external_names` root that is read *including comments*; any movement is a finding about my own prose |
@@ -496,8 +496,8 @@ five right** ([[filed-justification-is-a-claim]]).
 
 `basic-reloc` · `machines` · `unit-test` · `audit-citations` ·
 `preflight-check` · `injector-check` · `latch-check` · `dexp5-pin` ·
-`linemax-acceptance` · `lnblank-acceptance REPEAT=2` · `subrom-acceptance` ·
-`subrom-inttest` · `graphics-floor-acceptance` · `graphics-acceptance` · `probe` ·
+`linemax-acceptance` · `lnblank-acceptance REPEAT=2` · `ovf-acceptance` ·
+`ovf-inttest` · `graphics-floor-acceptance` · `graphics-acceptance` · `probe` ·
 `fat-error-acceptance` · `diskbasic-acceptance` · `bdos-acceptance` ·
 `lof-acceptance`.
 

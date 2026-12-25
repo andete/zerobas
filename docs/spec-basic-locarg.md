@@ -573,7 +573,7 @@ control set) · `abort-acceptance` **49/49** · `stmtpend-acceptance` **60/60** 
 · `wall-assertion-check` · `redundant-load-check` · `rowshape-check`.
 
 ROMs: `basic-reloc` `becf1e98` → **`d66b47be`**, main-eu `670b8d4a` →
-**`9c726e88`**, `sub.rom` **`6a493e36` unchanged** — `missing.asm` is page 1, and
+**`9c726e88`**, `overflow.rom` **`6a493e36` unchanged** — `missing.asm` is page 1, and
 §11.5 is why that last word is not decoration.
 
 ### 11.4 🔴 Knives — 3 cuts × 2 rounds, byte-identical both rounds, and **all three misses are the interesting part**
@@ -656,17 +656,17 @@ different argument position, because the mangled omit swallowed the first comma
 and the `256` was parsed at the SECOND site instead of the third. Same face,
 different mechanism. Two rows apart from a row (`t.om.r256`) that does move.
 
-### 11.5 🎯 A LOW-REGION MAIN EDIT MOVES `sub.rom`, AND K-LP1/K-LP2 ARE THE PAIR THAT SHOWS IT
+### 11.5 🎯 A LOW-REGION MAIN EDIT MOVES `overflow.rom`, AND K-LP1/K-LP2 ARE THE PAIR THAT SHOWS IT
 
 K-LP1 cuts three bytes out of `basic/arrays.asm` — main, **page-0 low** — and
-`sub.rom` moved, `6a493e36` → `16f7eae7`. K-LP2 and K-LP3 cut `basic/missing.asm`
-— main, **page 1** — and `sub.rom` did **not** move. The mechanism is
-[`sub/basic-resident-abi.inc`](../sub/basic-resident-abi.inc), a GENERATED file:
+`overflow.rom` moved, `6a493e36` → `16f7eae7`. K-LP2 and K-LP3 cut `basic/missing.asm`
+— main, **page 1** — and `overflow.rom` did **not** move. The mechanism is
+[`overflow/basic-resident-abi.inc`](../overflow/basic-resident-abi.inc), a GENERATED file:
 `tools/gen_resident_abi.py` rebuilds it from `build/basic-reloc.sym` on every
 build, and its twelve `equ`s are low-region main addresses. Shift the low region
 and the sub-ROM's imports shift with it.
 
-⚠️ So *"only `sub.rom` moves on a sub-tenant edit"* is right, and its converse is
-**not**: a main-side LOW edit moves `sub.rom` too, by design. A slice that reads
+⚠️ So *"only `overflow.rom` moves on a sub-tenant edit"* is right, and its converse is
+**not**: a main-side LOW edit moves `overflow.rom` too, by design. A slice that reads
 an unexpected sub-ROM id as a build fault would be wrong; a slice that reads an
 unchanged one as proof it touched nothing sub-side is only right for page 1.

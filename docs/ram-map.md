@@ -6,7 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 # The RAM map — every declared address, and what it is for
 
 🔴 **GENERATED. Do not edit.** `make ram-map-doc` rewrites it from
-`basic/sysvars.inc`, `sub/`, `disk/equates.inc` and `disk/*.asm`;
+`basic/sysvars.inc`, `overflow/`, `disk/equates.inc` and `disk/*.asm`;
 `make ram-map-check` fails if it has drifted. Change a cell's
 comment, not this file.
 
@@ -357,7 +357,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$F7BF` |  | `basic` | `SW_ADDR1` | 2 B: operand 1, held across operand 2's parse |  |
 | `$F7C0` |  | `basic` | `EXECPTR` | execution address (2 bytes) -- SWPTMP+4 |  |
 | `$F7C1` | 1 B | `basic` | `SW_TYPE1` | 1 B: operand 1's type |  |
-| `$F7C2` | 2 B | `basic` | `SVT_SP` | 2 B: the sub-ROM SAVE tenant's SP at dispatch, so its |  |
+| `$F7C2` | 2 B | `basic` | `SVT_SP` | 2 B: the overflow ROM SAVE tenant's SP at dispatch, so its |  |
 | `$F7C4` | 1 B | `basic` | `TRACEFLAG` | = TRCFLG: TRON state, 175 = TRON / 0 = TROFF (1 B) |  |
 | `$F7C5` |  | `basic` | `FBUFFR/TKOVF` | published: number-conversion buffer (43 B) |  |
 | `$F7C6` |  | `basic` | `FOUTBUF/MATH_T/NUMBUF` | PRINT / STR$ / LIST / HEX$: integer-format scratch (8 of its 24 B, 0-term) |  |
@@ -474,9 +474,9 @@ extents the standard already fixes would be noise, not rigour.
 | `$FCC9` |  | `disk` | `SLTATR` | MSX2 TH work area: a byte for each page of each slot |  |
 | `$FD09` | 2 B | `basic` | `ZB_HOST` | (2 B) ZB_HOST_SIG while zerobas BASIC hosts the disk ROM: slot 0's own SLTWRK |  |
 | `$FD09` | 2 B | `disk` | `SLTWRK/ZB_HOST` | PUBLISHED: 2 B per slot x page, a ROM's work-area pointer (MSX2 TH work area) |  |
-| `$FD0B` | 1 B | `basic` | `SUBSLOT2` | unused: formerly the retired second sub ROM's slot id; no code reads or writes it (1 B) |  |
-| `$FD0C` | 1 B | `basic` | `SUB_PING` | PING page tag: $C0 (page 0) / $C1 (page 1) (1 B) |  |
-| `$FD0D` | 1 B | `basic` | `SUB_INT_DELTA` | self-test tenant result: JIFFY ticks observed under EI (1) |  |
+| `$FD0B` | 1 B | `basic` | `SUBSLOT2` | unused: no code reads or writes it (1 B) |  |
+| `$FD0C` | 1 B | `basic` | `OVF_PING` | PING page tag: $C0 (page 0) / $C1 (page 1) (1 B) |  |
+| `$FD0D` | 1 B | `basic` | `OVF_INT_DELTA` | self-test tenant result: JIFFY ticks observed under EI (1) |  |
 | `$FD0E` | 2 B | `basic` | `STRPTR` | pointer to the [len][bytes] descriptor (2 bytes) |  |
 | `$FD89` | 16 B | `basic` | `PROCNM` | PUBLISHED: a CALL statement's name, 0-terminated, for an expansion ROM (16) |  |
 | `$FD89` |  | `disk` | `PROCNM` | PUBLISHED: a CALL statement's name, 0-terminated (expansion-ROM STATEMENT handler) |  |

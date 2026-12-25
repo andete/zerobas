@@ -270,7 +270,7 @@ Funding, in the order §7 predicted:
    repack-only: the first cut changed the **lean** `basic.rom`, which is
    byte-frozen, and `check_reloc.py` caught that immediately.
 2. **A scouted carve closed the rest** — `ex_beep` + `beep_delay` (71 B) →
-   `sub/beep.asm`, a new page-0 tenant (`SUBROM_IDX_BEEP` = 11), stub cost ~12 B.
+   `sub/beep.asm`, a new page-0 tenant (`OVF_IDX_BEEP` = 11), stub cost ~12 B.
    Taken over the two 130 B candidates (`psv_fetch`/`psv_env`) exactly as §7
    argued: those are PLAY-servicer halves running from `H.TIMI`, and a CALSLT
    inside the VBLANK handler is not a trade worth making for a 50 B need.
@@ -280,7 +280,7 @@ Funding, in the order §7 predicted:
    safe *because* the sub-ROM owns its own page-0 `$0038` trampoline.
 
 One structural consequence: with index 11 the page-0 entry table reached the
-`$0038` interrupt vector, so `sub_p0_ping`'s body moved below it (it is reached
+`$0038` interrupt vector, so `ovf_p0_ping`'s body moved below it (it is reached
 only through its own `jp` row, so its address is immaterial). **The page-0 table
 is now within 4 bytes of that ceiling — the next page-0 tenant will have to
 restructure the $0010..$0037 window, and that is a real constraint on the next
@@ -506,13 +506,13 @@ this is now a known cost to plan against, not a surprise to hit mid-slice.
 #### The carve — LANDED (cdb6130)
 
 `show_title` + `banner_text` evicted whole to a sub-ROM **page-1** tenant
-(`SUBROM_IDX_TITLE`, `sub/title.asm`), body shared through
+(`OVF_IDX_TITLE`, `overflow/title.asm`), body shared through
 `basic/title-body.inc` so the lean cart keeps it inline and byte-identical.
 
 **Measured: page-1 free 17 B → 88 B, i.e. +71 B against the 55 B need** (33 B
 spare after I2). Verified by booting the merged machine — both banner lines still
 print and the interpreter answers — not merely by building. Gates green:
-`unit-test` 51/51, `subrom-acceptance`, `input-devices-acceptance` 31/31,
+`unit-test` 51/51, `ovf-acceptance`, `input-devices-acceptance` 31/31,
 `string-acceptance`, `error-acceptance`.
 
 Why this one, over the alternatives the scout ranked:
@@ -532,7 +532,7 @@ Three properties made it the right pick, and two of them are firsts:
   data, which is a judgement the tool cannot make.)
 * **No marshalling at all** — no arguments, no return value, no RAM state. The
   simplest tenant in the tree; the resident side is a bare stub.
-* **No absent-sub-ROM error path, deliberately** — a first. `subrom_call` returns
+* **No absent-sub-ROM error path, deliberately** — a first. `ovf_call` returns
   CF=1 when the sub-ROM is missing, and printing no header is a fine degradation.
   Every other tenant guards a statement whose silent failure would be a bug.
 

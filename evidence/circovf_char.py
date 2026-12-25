@@ -50,7 +50,7 @@ import omsx_repl                                            # noqa: E402
 from circovf_calib import mirrors, octant, plane, reduce_plane  # noqa: E402
 
 REF = os.environ.get("ZEROBAS_REF_MACHINE", "Philips_VG_8020")
-ZB = os.environ.get("ZEROBAS_SUBROM_INTTEST_MACHINE",
+ZB = os.environ.get("ZEROBAS_OVF_INTTEST_MACHINE",
                     "C-BIOS_MSX1_EU_REPACK_DISK")
 
 LINIT = "COLOR15,4,7:SCREEN2"

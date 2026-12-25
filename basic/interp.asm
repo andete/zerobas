@@ -5,7 +5,7 @@
 ; loop, and error handling.
 ;
 ; The main pieces are: `init` (the cartridge's INIT entry); `tokenise` (a stub that
-; calls the tokeniser in the sub-ROM); exec / exec_stmt (walk a line statement by
+; calls the tokeniser in the overflow ROM); exec / exec_stmt (walk a line statement by
 ; statement, separated by ':', dispatching each through the statement table in
 ; basic/field.asm on its leading token); the error path (raise_error, error_ent,
 ; ex_error, ex_resume and the ON ERROR bookkeeping); and the
@@ -79,7 +79,7 @@ init:
                 ; Evidence: probes/bios/biosl/b1text.asm, evidence/autorun_tokdiag_h2.out,
                 ;   evidence/bootkey_run.out.
                 call    boot_wa             ; LINL40 := 37, CLIKSW := 1, CLMLST := 14
-                call    sub_first           ; SCNCNT := 1; our sub-ROM must be there
+                call    sub_first           ; SCNCNT := 1; our overflow ROM must be there
                 ; MS-BASIC's layout below HIMEM is in place when a cartridge's INIT
                 ; runs, and the scan runs on a stack at STKTOP, below the RAM a disk
                 ; ROM claims. `init` never returns, so dropping the boot stack loses
@@ -182,15 +182,15 @@ boot_run:
                 jp      repl                ; read/eval loop (never returns)
 
 ; --- tokenise: ASCII line -> token stream ----------------------------------
-; A two-line dispatch stub that CALSLTs the tokeniser body in sub-ROM page 0 once
+; A two-line dispatch stub that CALSLTs the tokeniser body in overflow ROM page 0 once
 ; per line. It is a cold path (line entry and program LOAD only), so a whole-line
 ; DI span is cosmetic (drifts JIFFY/TIME only). Both program.asm call sites and
 ; the ASCII LOAD/MERGE/CLOAD funnel reach it through this one label.
 ;   in:  HL = source line, DE = destination (page-3 RAM); the body 0-terminates.
-; Evidence: docs/spec-basic-subrom-wave2-tokeniser.md.
+; Evidence: docs/spec-basic-overflow-rom-wave2-tokeniser.md.
 tokenise:
                 call    sc_inl0
-                db      low (SUBROM_ENTRY_BASE_P0 + 3*SUBROM_IDX_TOKENISE)
+                db      low (OVF_ENTRY_BASE_P0 + 3*OVF_IDX_TOKENISE)
                 ret
 
 ; The keyword -> token table is assembled in the reclaimed low region
@@ -327,7 +327,7 @@ str_target_parse:
 ; --- req_operand: a value is required at the cursor -------------------------
 ; Shared by LOCATE's argument positions (missing.asm), PLAY's voice slot
 ; (play.asm), PRINT USING's format and value list (printusing.asm x2) and SCREEN's
-; mode and trailing arguments (sub/scrstmt.asm, reached through p0cb as
+; mode and trailing arguments (overflow/scrstmt.asm, reached through p0cb as
 ; p0_req_operand).
 ;   in:  HL = cursor.
 ;   out: A = the token, HL on it, so every caller's following `cp ','` reads the
@@ -347,8 +347,8 @@ STMT_TABLE_ROWS equ     LOCATE_TOKEN - END_TOKEN + 1   ; the dense keyword-token
 ; Flags are the whole contract, and `ret` does not touch them: callers branch on Z
 ; from the `cp`. A is the byte, HL is advanced past the spaces. skip_spaces
 ; touches nothing but A/HL and its own return address.
-; Files that sub/ or disk/ also include must not use it: a `call skip_comma`
-; inside a sub-ROM tenant would be a main-ROM escape.
+; Files that overflow/ or disk/ also include must not use it: a `call skip_comma`
+; inside an overflow ROM tenant would be a main-ROM escape.
 ; The body must not itself be written as `call skip_spaces` / `cp ','` through
 ; this helper's own label, or it recurses forever.
 skip_comma:
@@ -575,7 +575,7 @@ exd_step:
                 inc     hl
                 jr      exd_lp
 ; (ex_bload / ex_cload / ex_load / ex_bsave / ex_save / ex_csave and ex_screen /
-; ex_color / ex_width / ex_key are in sub/loadsave.asm and sub/scrstmt.asm.)
+; ex_color / ex_width / ex_key are in overflow/loadsave.asm and overflow/scrstmt.asm.)
 ; --- ex_let: variable assignment  <var> = <expr> --------------------------
 ; The name may be multi-character (significant to 2 chars; see vars.asm). A
 ; `$`-suffixed name (A$) is a string variable: the RHS is a string operand (a
@@ -728,7 +728,7 @@ stmt_error:
 type_mismatch_error:
                 ld      a,13                ; ERR 13: type mismatch
                 jr      raise_error
-; The message text is hosted in the sub-ROM tenant (sub/errmsg.asm, keyed on
+; The message text is hosted in the overflow ROM tenant (overflow/errmsg.asm, keyed on
 ; ERRFLG=13); err_msgtab entry 13 is err_subhosted.
 
 
@@ -799,8 +799,8 @@ rerr_msg:                                  ; a label, zero bytes: `ON ERROR GOTO
 ; we are not already inside one (ONEFLG==0); otherwise fall to ra_abort with HL.
 raise_error_hl:
                 ei                           ; a raise through p0cb (a statement in
-                                             ; the sub ROM, OPEN / SAVE) abandons its
-                                             ; CALSLT, so subrom_call's `ei` never ran;
+                                             ; the overflow ROM, OPEN / SAVE) abandons its
+                                             ; CALSLT, so ovf_call's `ei` never ran;
                                              ; BASIC runs with interrupts enabled
                 ld      de,(ONELIN)          ; DE = handler line LINK addr (kept to the end)
                 ld      a,d
@@ -849,16 +849,16 @@ ex_resume_noerr:                    ; ERR 22 entry, falls through into raise_err
                 ld      a,22
 raise_error_forced:                          ; reached only via ex_resume_noerr, A=22
                 call    seterr_rec          ; set ERR and record ERL
-                ld      hl,err_subhosted     ; ERR 22's message text, sub-ROM hosted
+                ld      hl,err_subhosted     ; ERR 22's message text, overflow ROM hosted
                 jr      ra_abort             ; always abort, never trap; via ra_abort (not
                                              ; fre_abort_low) so the forced abort records a
                                              ; resume point too: `10 RESUME`, RUN, CONT
                                              ; re-raises `RESUME without error in 10`
 
 
-; --- err_subhosted: one-byte message body for sub-ROM hosted error texts ------
+; --- err_subhosted: one-byte message body for overflow ROM hosted error texts ------
 ; A body of just MSGESC_SUB tells print_msg_stopcr's pm_sub arm (basic/program.asm)
-; to dispatch to the sub-ROM page-1 tenant, which reads ERRFLG and emits the text.
+; to dispatch to the overflow ROM page-1 tenant, which reads ERRFLG and emits the text.
 ; err_msgtab's dense holes (12/15/18/19) and rerr_unprintable (the fall-through for
 ; every out-of-dense code) point here.
 ;
@@ -868,7 +868,7 @@ err_subhosted:  db      MSGESC_SUB
 ; The argument's domain is 1..255 (as the VG-8020): 0, >255 and negative values all
 ; raise ERR 5, so the full evaluated value is tested, not just its low byte:
 ; D<>0 (>= 256 or negative) OR E==0 -> A=5. In range -> A=E. A code outside
-; err_msgtab goes to the sub-ROM message tenant (sub/errmsg.asm): it prints the
+; err_msgtab goes to the overflow ROM message tenant (overflow/errmsg.asm): it prints the
 ; code's text, offers 60..71 to the disk ROM, and answers any other code with
 ; `Unprintable error`.
 ; HL enters on the ERROR token. Clobbers A, DE, HL.
@@ -893,10 +893,10 @@ ee_raise:
 ; HL enters on the RESUME token. ONEFLG=0 (no active trap) -> "RESUME without error"
 ; (ERR 22) via raise_error_forced, not raise_error (see its header).
 ; Otherwise clears ONEFLG and goes on at go_stmt, or for RESUME <line> at go_line, as GOTO does.
-; RESUME NEXT's statement advance (scan_stmt_end) is a sub-ROM tenant
-; (SUBROM_IDX_SCANSTMT, sub/errtrap.asm); see res_next.
+; RESUME NEXT's statement advance (scan_stmt_end) is an overflow ROM tenant
+; (OVF_IDX_SCANSTMT, overflow/errtrap.asm); see res_next.
 ; Clobbers A, BC, DE, HL.
-; Evidence: docs/subrom-tenant-playbook.md §3A.
+; Evidence: docs/overflow-tenant-playbook.md §3A.
 ex_resume:
                 ld      a,(ONEFLG)
                 or      a
@@ -933,7 +933,7 @@ ex_resume:
 ; and answers in SSE_OUT, since CALSLT clobbers all registers: a `:` or the line's end byte.
 res_next:
                 call    sc_inl1
-                db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_SCANSTMT)
+                db      low (OVF_ENTRY_BASE_P1 + 3*OVF_IDX_SCANSTMT)
                 ld      hl,(SSE_OUT)        ; the resume point
                 jr      res_setptr
 ; --- res_ctx: leave the handler and restore the erroring statement's context -
@@ -999,7 +999,7 @@ ex_goto_at:
 ; The first time, the number in the program becomes the address of the byte before the
 ; line, so that the jump needs no search from then on; PTRFLG says that there are such
 ; addresses. The line editor turns them all back before it moves a line, RENUM before
-; it starts and a tokenised SAVE before it writes (lines_to_numbers, sub/lineedit.asm). Only a jump that is
+; it starts and a tokenised SAVE before it writes (lines_to_numbers, overflow/lineedit.asm). Only a jump that is
 ; taken does this: RESTORE and the ON ... GOSUB of a trap look their line up.
 ; Evidence: evidence/lineptr2_probe.out.
 jump_line:
@@ -1037,7 +1037,7 @@ goto_find:
                 ld      a,8                 ; ERR 8: undefined line number
                 jp      raise_error
 
-; err_line's text is sub-ROM hosted (ERRFLG = 8); goto_find reaches it through
+; err_line's text is overflow ROM hosted (ERRFLG = 8); goto_find reaches it through
 ; raise_error, which sets ERRFLG.
 
 ; --- ex_if: IF <expr> THEN <clause> [ELSE <clause>] ------------------------
@@ -1153,7 +1153,7 @@ tok_skip_to:                                ; C = the terminator token
 
                 include "basic/tokskip-body.inc"
 
-; skip_to_eol / ste_done are not defined in this build; sub/lineedit.asm has its own.
+; skip_to_eol / ste_done are not defined in this build; overflow/lineedit.asm has its own.
 
 ; --- the shared Group-B checked-coercion leaves ------------------------------
 ; The int-argument statements/functions (STRING$/SPACE$/ON/WIDTH byte 0..255;

@@ -4,7 +4,7 @@ on the reference -- and still return the right bytes?
 Found 2026-09-26: `CLEAR 60:A$=STRING$(50,"A"):B$=MID$(A$,2,3)` raised `Out of
 string space` on zerobas and left FRE("") 7 on the VG-8020 -- zerobas copied
 the WHOLE source before slicing it. The fix keeps a SCALAR source as-is and
-allocates only the result (sub/strheap.asm op 21 + she_slice_new).
+allocates only the result (overflow/strheap.asm op 21 + she_slice_new).
 
 Cases: the tight-pool shapes; exact VALUES of each verb; a collection forced
 DURING the argument evaluation (the kept source's body moves before the copy);

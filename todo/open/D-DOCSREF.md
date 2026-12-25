@@ -69,7 +69,7 @@
         in sub/graphics.asm, test_graphics' dead routine name; the two open items that still called the span
         stack a fixed 360 B table carry a closing note.
       📝 Slice 9 (2026-12-08): docs/spec-basic-arrays.md archived whole; no new page. Its 61 citing sites include
-        19 bare "spec §N" in basic/arrays.asm, sub/arrays.asm, sub/equates.inc and tests/test_arrays.py; current
+        19 bare "spec §N" in basic/arrays.asm, sub/arrays.asm, overflow/equates.inc and tests/test_arrays.py; current
         facts now point at DIM.md, variables.md, errors.md and the engine headers, measurement records at the
         archive. The spec had parted from the code in six places (descriptor stride, no dimension cap, the
         ceiling, no stored ARYEND, arrays that move, string arrays); the code won. Fixed on the way: sub/arrays.asm's

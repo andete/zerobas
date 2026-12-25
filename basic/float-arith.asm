@@ -21,7 +21,7 @@
 ; it leaves a double in DAC and FACTYP=8.
 ;
 ; Runtime errors (Overflow, Division by zero) are raised at once through raise_now
-; (basic/str-engine.asm), which does not return, also from a sub-ROM tenant.
+; (basic/str-engine.asm), which does not return, also from an overflow ROM tenant.
 ; =============================================================================
 ; cmp16_bits (page-0 low region)
 ; =============================================================================
@@ -29,11 +29,11 @@
 ; 4 (lhs>rhs). Leaf (no calls); clobbers A, HL, flags; DE preserved.
 ;
 ; It lives in page 0 beside bcd_cmp, whose answers it shares: the float core runs
-; under the page-1 sub-ROM tenants too (sub/fp_sin.asm). While a page-1 tenant runs,
+; under the page-1 overflow ROM tenants too (overflow/fp_sin.asm). While a page-1 tenant runs,
 ; main-ROM page 1 is switched out, so a `call` to a page-1 address would
-; execute sub-ROM bytes. Page 0 is mapped for both the page-1 interpreter
+; execute overflow ROM bytes. Page 0 is mapped for both the page-1 interpreter
 ; callers (ev_rel etc.) and the tenant's page-0 float routines. It is the transitive page-1
-; dependency the leaf audit missed (docs/spec-basic-subrom-mathpack.md §4).
+; dependency the leaf audit missed (docs/spec-basic-overflow-rom-mathpack.md §4).
 cmp16_bits:
                 ld      a,h
                 cp      d
@@ -140,7 +140,7 @@ dcm_gt:
 ; --- crt_rows / crt_cp: the console's bottom row is CRTCNT + CNSDFG, where
 ; CNSDFG is 0, or $FF (-1) while the key line is shown (as the VG-8020 bounds
 ; it). Computed from the two existing cells so no extra RAM is needed. BASIC
-; and the sub ROM reach them through the generated resident ABI.
+; and the overflow ROM reach them through the generated resident ABI.
 ; Evidence: evidence/crtbound_probe.py.
 crt_rows:                                   ; A := CRTCNT + CNSDFG; flags; HL kept
                 push    hl
@@ -885,7 +885,7 @@ opw_int:
 ; --- op_pow: DAC := DAC ^ ARG, MATH_N = ARG as an int16 (op_right, op_int), FACTYP := 8 (docs/mathpack.md §5). Every
 ; decision is made here, never in the tenant: `A` is not preserved across
 ; CALSLT, so a domain/error status byte can't ride back from fp_pow in a
-; register; only CF (subrom_call's "sub-ROM absent" signal) is reliable.
+; register; only CF (ovf_call's "overflow ROM absent" signal) is reliable.
 ;
 ; In this order:
 ;   1) y = 0            -> 1 (a double), 0^0 included.
@@ -894,7 +894,7 @@ opw_int:
 ;      Past that range y goes to 4 (`(-1)^32768` is Illegal function call, `(-1)^-32768` 1).
 ;   4) else x < 0       -> Illegal function call; x > 0 -> EXP(y*LOG(x)), j := $80.
 ;
-; The tenant (sub/fp_pow.asm, SUBROM_IDX_POW) receives x in DAC, y in ARG, n in DE and j in L.
+; The tenant (overflow/fp_pow.asm, OVF_IDX_POW) receives x in DAC, y in ARG, n in DE and j in L.
 ; It leaves the result in DAC; cpow_tail sets FACTYP and DE.
 op_pow:
                 ld      de,(MATH_N)
@@ -938,15 +938,15 @@ cpow_frac:
 cpow_dispatch:
                 ld      l,a                 ; j rides to the tenant in L
                 push    ix                  ; save the parser's text-position
-                                            ; pointer: subrom_call/CALSLT
+                                            ; pointer: ovf_call/CALSLT
                                             ; clobbers all registers, and IX
                                             ; is the token cursor here
-                ld      ix,SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_POW
+                ld      ix,OVF_ENTRY_BASE_P1 + 3*OVF_IDX_POW
 ; cpow_tail is a zero-byte label shared with evmc_dispatch (basic/expr.asm),
 ; which jumps here. Entry contract: IX = the tenant entry, the text cursor
 ; pushed once beneath the return address.
 cpow_tail:
-                call    subrom_call         ; the result in FAC (compute-only tenant)
+                call    ovf_call         ; the result in FAC (compute-only tenant)
                 pop     ix
                 jp      fac_is_dbl
 
@@ -1018,8 +1018,8 @@ signed_mod_de_bc:
 ; --- neg_de_hl: HL = 0 - DE, with `sbc hl,de`'s flags (P/V = int16 overflow,
 ; the one ev_f_neg reads). Unlike float.asm's neg_de, which negates DE in place
 ; and keeps HL, this leaves the result in HL. Must stay last in this file:
-; subromcall.asm's header rests on this file ending in `ret` (nothing may fall
-; forward into subrom_call). A untouched.
+; ovfcall.asm's header rests on this file ending in `ret` (nothing may fall
+; forward into ovf_call). A untouched.
 neg_de_hl:
                 ld      hl,0
                 or      a

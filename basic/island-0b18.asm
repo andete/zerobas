@@ -14,11 +14,11 @@
 ; instruction there"): with the island filled, only a stray jump into the bytes
 ; after the table still slides to the RET at $0D01. No published contract names those addresses.
 
-; sub_isr_main -- the sub ROM's page-0 interrupt target (sub_isr in sub/sub.asm),
+; ovf_isr_main -- the overflow ROM's page-0 interrupt target (ovf_isr in overflow/overflow.asm),
 ; reached through CLPRIM with main's page 0 mapped: the real ISR, then DI, so
-; CLPRIM's switch back to the sub ROM runs with interrupts off (the ISR ends
+; CLPRIM's switch back to the overflow ROM runs with interrupts off (the ISR ends
 ; EI / RET).
-sub_isr_main:
+ovf_isr_main:
                 call    $0038
                 di
                 ret

@@ -12,7 +12,7 @@ pure in-RAM logic and fully testable here — the genuinely new code the slice a
     contract this file used as its oracle: `1 2`, `3.5`, empty, `+`, `-` and blanks
     all "invalid". The references MEASURED every one of those as accepted (12, 3.5,
     0, 0, 0, 0 -- evidence/inpnum_run.out, inpnum_run2.out), and 40000 wrapped to
-    -25536. Its replacement `inp_num` parses through the sub-ROM (strheap op 10, a
+    -25536. Its replacement `inp_num` parses through the overflow ROM (strheap op 10, a
     CALSLT this host sim does not run), so its oracle is the emulator differential:
     evidence/inpnum_probe.py and kwsweep rows `input_flt` / `inputnum`.
   * (D-CHANSWITCH) a NUMERIC INPUT # item is read by ni_numitem (basic/vars.asm)

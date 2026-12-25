@@ -146,7 +146,7 @@ a himdom_gates.sh battery wrapper (gitignored, not in the repo — its RESULT is
 at `evidence/himdom_gates.out`), from `rm -rf build`.
 
     GATES: 36 green, 0 red -- 36 run
-    build/basic-reloc.rom 0d04f8b7 / build/sub.rom 490ffc49
+    build/basic-reloc.rom 0d04f8b7 / build/overflow.rom 490ffc49
     build/zerobas-main-eu.rom dd90f859
 
 `lineerr-acceptance` 210/210, `unit-test` 59/59, `array-acceptance` 146/146,

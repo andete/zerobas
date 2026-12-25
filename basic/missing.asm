@@ -5,7 +5,7 @@
 ; ex_swap, ex_tron, ex_troff, ex_motor), plus unrelated routines that share this
 ; region of main page 1: the string-assignment type-check exits (els_typecheck,
 ; elas_typecheck), err_msgtab (ERR code -> message text), lh_adopt (the
-; VARTAB hand-over around BLOAD ,R) and sub_first (the early sub-ROM scan and a
+; VARTAB hand-over around BLOAD ,R) and sub_first (the early overflow ROM scan and a
 ; few work-area cells set before the cartridge INITs run).
 ; ===========================================================================
 ; Clean-room: own design. The behaviour of all five words -- including the MOTOR
@@ -60,7 +60,7 @@ mot_go:
 
 ; --- err_missing_operand / err_linebuf_overflow ---------------------------------
 ; `Missing operand` (ERR 24) and `Line buffer overflow` (ERR 25) are
-; em_missing_operand / em_linebuf_overflow in sub/errmsg.asm, keyed on ERRFLG. The
+; em_missing_operand / em_linebuf_overflow in overflow/errmsg.asm, keyed on ERRFLG. The
 ; ERR 25 wording was read verbatim off the reference's screen and the gate
 ; compares screens row for row, so the measured string is the spec. ERR 24 is
 ; raised from graphics.asm loc_missing, time.asm tm_err24 and ex_locate below, all
@@ -355,7 +355,7 @@ tr_set:
 
 
 ; --- ERR 55 / 58 / 61 messages ------------------------------------------------
-; Input past end / Sequential I/O only / Bad file mode are sub-ROM-hosted
+; Input past end / Sequential I/O only / Bad file mode are overflow ROM-hosted
 ; (em_input_pastend, em_seq_only, em_bad_filemode, keyed on ERRFLG); raise_error
 ; jumps straight to rerr_unprintable for them (basic/interp.asm). Measured on the
 ; CF-3300 (docs/spec-basic-gpfi-notopen-err59.md §2a):
@@ -367,8 +367,8 @@ tr_set:
 
 ; err_msgtab: MSX ERR code (1..N) -> message string (docs/spec-basic-
 ; error-handling-s2a-packet.md §2/(a)). Each message is stored once. Most
-; entries point at err_subhosted, whose text lives in the sub-ROM
-; (sub/errmsg.asm); a code past the table takes the same path. The
+; entries point at err_subhosted, whose text lives in the overflow ROM
+; (overflow/errmsg.asm); a code past the table takes the same path. The
 ; arrays strings err_mem_arr and err_illegal_fn_arr (docs/concepts/errors.md) are
 ; reached at entries 7 and 5.
 ; Placed last in page 1 so code added ahead of the basic/interp.asm pins cannot
@@ -432,8 +432,8 @@ lh_adopt:                                   ; HL = the statement cursor
                 jp      exec_stmt
 
 ; --- sub_first ---------------------------------------------------------------
-; The key scan on (SCNCNT := 1), then the test that the sub-ROM is there (it does not return if not). interp.asm calls it just before
-; the boot scan runs the cartridges' INITs. No trampoline is installed: the sub ROM's $0038 goes
+; The key scan on (SCNCNT := 1), then the test that the overflow ROM is there (it does not return if not). interp.asm calls it just before
+; the boot scan runs the cartridges' INITs. No trampoline is installed: the overflow ROM's $0038 goes
 ; through the BIOS's own CLPRIM.
 ; Evidence: probes/bios/biosl/b5sound.asm.
 sub_first:
@@ -448,7 +448,7 @@ sub_first:
                 out     ($A1),a             ; R11, so it is set once, at boot. Register
                                             ; and value are both 11. No PSG writer runs
                                             ; from the interrupt yet.
-                jp      try_sub_slot
+                jp      try_ovf_slot
 
 ; inpc_redo_p1: ?Redo from start, then the WHOLE statement again, its prompt
 ; included (the VG-8020 shows `P1? ` after the ?Redo). SAVTXT is this statement's

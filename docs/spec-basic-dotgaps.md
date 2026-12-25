@@ -20,7 +20,7 @@ written and before any `basic/`/`sub/` edit.
 ## 1. Why now
 
 All three were named in D-DOTLINE's own sign-off text, and one of them
-(`sub/lineedit.asm le_store`) carries the word UNMEASURED in the shipped source. Gap 3
+(`overflow/lineedit.asm le_store`) carries the word UNMEASURED in the shipped source. Gap 3
 turned out to be a real divergence, and gaps 1 and 2 turned out to be correct —
 which is exactly the distribution that makes "we reasoned about it" an unsafe
 place to leave three items: **the reasoning was 2-for-3, and nothing in the tree
@@ -52,7 +52,7 @@ Restated from the characterization §5, which supersedes
 
 | # | file | change | cost |
 |---|---|---|---|
-| **E1** | [`sub/lineedit.asm`](../sub/lineedit.asm) | move the 6-byte `ld hl,(SL_NUM) / ld (DOT),hl` from `le_ok` to the **head of `le_store`**, before the `TXTMAX` bounds check | **0 B** (relocation; both the store and the bare-delete arm still pass through it) |
+| **E1** | [`overflow/lineedit.asm`](../overflow/lineedit.asm) | move the 6-byte `ld hl,(SL_NUM) / ld (DOT),hl` from `le_ok` to the **head of `le_store`**, before the `TXTMAX` bounds check | **0 B** (relocation; both the store and the bare-delete arm still pass through it) |
 | **E2** | [`tests/test_program.py`](../tests/test_program.py) | `store_line` OOM test + its success control: with `PRGEND` set near `TXTMAX`, the store is refused **and** `DOT` holds the typed line number | +2 unit rows |
 | **E3** | [`probes/basic/basic_probe_lnblank.py`](../probes/basic/basic_probe_lnblank.py) | the 23 rows (`cld` `csv` `dsk` `crf`), the cassette/disk device seam, the per-row capability lock, the variable-free readout, the `0/0 is not a pass` guard | probe only |
 | **E3b** | [`probes/lib/omsx_repl.py`](../probes/lib/omsx_repl.py) | `@WAIT<seconds>` pseudo-lines (advance the emulated timeline, type nothing) — a tape row must wait out a 10–30 s cassette operation, and doing it with pad lines cost screen rows the 24-row display did not have (characterization §1.4b) | shared, additive and inert unless the sentinel appears |
@@ -261,7 +261,7 @@ it cut, both ROMs re-hashed to baseline afterwards.
 `crf-huge` (`99999 REM B`) was predicted ` 159  134 ` — 34463, the wrapped value
 `basic/program.asm dl_store` records — and read ` 255  255 `. The prediction was read
 off a comment describing the **pre-fix** behaviour: D-LNBLANK added `pl_sat`
-([`sub/lineno.asm pl_sat`](../sub/lineno.asm)) precisely because *a bound
+([`overflow/lineno.asm pl_sat`](../overflow/lineno.asm)) precisely because *a bound
 tested after a lossy step tests the wrong number*, so `parse_lineno` **saturates
 at 65535** and 34463 has not been reachable since. The row still went red, and the
 direction of the finding (the write must sit AFTER the ceiling check) is

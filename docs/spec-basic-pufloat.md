@@ -28,7 +28,7 @@ the pair is a specifier.
 
 Page 1 had **61 B** free when this started. It was affordable because
 `basic/pu-render.inc` — the field scanner — is included **only** by
-`sub/printusing.asm`: it is a sub-ROM page-0 tenant, where 1962 B were free. So
+`overflow/printusing.asm`: it is a sub-ROM page-0 tenant, where 1962 B were free. So
 recognition and width accounting cost sub-ROM bytes, and only the pad-character
 choice touches page 1.
 
@@ -136,17 +136,17 @@ slices established works here too, one level up:
   to text and then place the point, group, or exponentiate it;
 * MSX floats are **BCD**, so rounding the rendered *text* half-up is exact — no
   binary tie-breaking to reproduce. `c.round`/`c.round2` pin the direction.
-* `flt_fmt` would need adding to `sub/basic-resident-abi.inc`'s REQUIRED list —
+* `flt_fmt` would need adding to `overflow/basic-resident-abi.inc`'s REQUIRED list —
   one entry, already ceiling-legal.
 
 Main side then pays only a flag test and a CALSLT, as `D-PUSIGN` does.
 
 ## 6. ✅ D-PUNUM — the float renderer, and the `#` field is right now
 
-`pu_num_tenant` (`sub/punum.asm`), a sub-ROM **page-1** tenant — the first
+`pu_num_tenant` (`overflow/punum.asm`), a sub-ROM **page-1** tenant — the first
 `PRINT USING` tenant that is not pure RAM. It calls the main ROM's **own**
 `flt_fmt` ($305E, low region) through the generated
-`sub/basic-resident-abi.inc`, so `PRINT USING` and `PRINT` cannot disagree about
+`overflow/basic-resident-abi.inc`, so `PRINT USING` and `PRINT` cannot disagree about
 what a number looks like, and a low-region shift cannot leave it calling a stale
 address.
 
@@ -240,17 +240,17 @@ real bug the attempt exposed (§9.2).
   renderer at all: `ptf_num` only starts a numeric field on a `#`. That is a
   separate scanner entry point.
 
-### 9.2 The bug the attempt exposed — `sub/punum.asm` was not a build prerequisite
+### 9.2 The bug the attempt exposed — `overflow/punum.asm` was not a build prerequisite
 
 `make sub` reported *"nothing to be done"* after a full rewrite of the tenant,
-and the sub-ROM wall did not move. **`sub/punum.asm` was never added to
-`SUB_PARTS`**, so `D-PUNUM` shipped with a latent staleness bug: an edit to that
-file would not have triggered a rebuild, and `build/sub.rom` would have gone
+and the sub-ROM wall did not move. **`overflow/punum.asm` was never added to
+`OVF_PARTS`**, so `D-PUNUM` shipped with a latent staleness bug: an edit to that
+file would not have triggered a rebuild, and `build/overflow.rom` would have gone
 quietly stale.
 
 The Makefile carries a memory link for exactly this shape —
 `[[makefile-subparts-stale-tenant]]` — and **there is no gate for it**: nothing
-in `tools/` cross-checks `SUB_PARTS` against the files `sub/sub.asm` actually
+in `tools/` cross-checks `OVF_PARTS` against the files `overflow/overflow.asm` actually
 includes. That check is worth writing; it would have caught this at the moment
 the file was added rather than one slice later.
 
@@ -258,7 +258,7 @@ the file was added rather than one slice later.
 **second time today**: a `str.index('pu_num_tenant:')` matched the name inside
 that routine's own comment header and cut the file there. Anchor on the label.
 
-## 10. ✅ The `SUB_PARTS` gate — and it found three more
+## 10. ✅ The `OVF_PARTS` gate — and it found three more
 
 `make rom-parts-check` (`tools/check_rom_parts.py`), in the battery. It compares
 each ROM's **transitive include closure** against the prerequisites its Makefile
@@ -270,21 +270,21 @@ not happen*.
 
 | file | included by |
 |---|---|
-| `sub/lrsetst.asm` | `sub/sub.asm` |
-| `sub/deffn.asm` | `sub/sub.asm` |
-| `basic/pdfcb-body.inc` | `sub/bload.asm` |
+| `sub/lrsetst.asm` | `overflow/overflow.asm` |
+| `sub/deffn.asm` | `overflow/overflow.asm` |
+| `basic/pdfcb-body.inc` | `overflow/bload.asm` |
 
 Each is a tenant whose edits would not have triggered a rebuild. All three are
 now prerequisites; `disk.rom` was already clean.
 
 🔴 **AND THE GATE'S OWN FIRST RUN WAS WRONG, CONFIDENTLY.** It reported **63**
-missing files — because it parsed the Makefile line-at-a-time and `SUB_PARTS`
+missing files — because it parsed the Makefile line-at-a-time and `OVF_PARTS`
 spans a dozen backslash-continued lines, so it saw only the first. A plausible
 table from a misread input, in the very tool whose docstring is about that
 failure. Continuations are joined before anything is parsed.
 
 Both behaviours are tested, not assumed: a degenerate parse (zero includes) exits
-**2** with nothing checked, and removing two entries from `SUB_PARTS` is caught
+**2** with nothing checked, and removing two entries from `OVF_PARTS` is caught
 and exits **1**.
 
 ## 11. ✅ D-PUEMIT — the pad/emit tail evicted, and `.` is unblocked
@@ -626,7 +626,7 @@ print destination.
 already the established PRINT USING scratch — D-PUEMIT builds the finished field
 at `DETOKBUF + 0` — so the two are live at once and cannot collide: a field is
 bounded by `PU_FMTMAX` (32), far below the 256-byte offset. 30 references across
-`basic/printusing.asm`, `sub/printusing.asm` and `sub/punum.asm` were retargeted.
+`basic/printusing.asm`, `overflow/printusing.asm` and `overflow/punum.asm` were retargeted.
 
 ### 15.3 Knife — 1/1, and the plant reproduces the shipped ROM exactly
 

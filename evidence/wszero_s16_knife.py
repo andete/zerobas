@@ -29,7 +29,7 @@ import knife_guard                                 # noqa: E402
 TMP = os.path.join(tempfile.gettempdir(), "zerobas", "wszero_s16_knife")
 ROWS = ["ctl", "s16sh", "ovcat", "ovslice", "ovgc", "ovcmp", "ovval", "ovread"]
 KNIVES = [
-    ("K-WS89", "sub/strheap.asm",
+    ("K-WS89", "overflow/strheap.asm",
      [("                push    hl\n                pop     iy                  ; IY = the parameter block (sh_go's HL),\n",
        "                push    hl\n                ld      de,$EFCA            ; KNIFE: the old home\n"
        "                ld      bc,8\n                ldir\n                pop     hl\n"
@@ -39,14 +39,14 @@ KNIVES = [
      [("                or      a                   ; Z iff ERR = 0, CF = 0\n",
        "                xor     a                   ; KNIFE: A = 0, Z always\n")],
      ["ovcat", "ovval", "ovread", "ovcmp"], "among"),
-    ("K-WS91", "sub/strheap.asm",
+    ("K-WS91", "overflow/strheap.asm",
      [("SHB_VINT        equ     4\n", "SHB_VINT        equ     6\n")],
      ["ovval", "ovread"], "among"),
-    ("K-WS92", "sub/strheap.asm",
+    ("K-WS92", "overflow/strheap.asm",
      [("                inc     sp                  ; deallocate the 4-byte frame\n                pop     iy\n                scf",
        "                inc     sp                  ; deallocate the 4-byte frame\n                inc     sp                  ; KNIFE: IY not restored\n                inc     sp\n                scf")],
      ["ovgc"], "among"),
-    ("K-WS93", "sub/strheap.asm",
+    ("K-WS93", "overflow/strheap.asm",
      [("                ld      c,(iy+SHB_SRC)      ; SRC FIRST: PTR shares its slot (S16)\n"
        "                ld      b,(iy+SHB_SRC+1)\n                call    she_putp\n",
        "                call    she_putp            ; KNIFE: PTR first\n"

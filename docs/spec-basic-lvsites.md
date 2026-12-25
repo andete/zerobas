@@ -268,7 +268,7 @@ notably does not ([`spec-basic-arylv.md`](spec-basic-arylv.md) §10).
 All spans off `build/basic-reloc.sym` from a clean `rm -rf build && make
 basic-reloc` at `e797df6`; walls printed by that build (low **10 B**, page 1
 **49 B**, sub p0 **3769 B**, sub p1 **1483 B**; `basic-reloc.rom 7d78c4b6…`,
-`sub.rom de1ad5d0…`).
+`overflow.rom de1ad5d0…`).
 
 ### 6.1 🔴 WHICH REGION EACH SITE LIVES IN — asked before anything is priced
 
@@ -522,12 +522,12 @@ routines first (§6.2, 13/13), **and the calibration caught a real error** —
 | ROM | at `e797df6` | as built |
 |---|---|---|
 | `basic-reloc.rom` | `7d78c4b6…` | **`96c7ec8a…`** |
-| `sub.rom` | `de1ad5d0…` | **`20b14735…`** |
+| `overflow.rom` | `de1ad5d0…` | **`20b14735…`** |
 | `disk.rom` | `2c630d3d…` | `2c630d3d…` (unmoved) |
 | `zerobas-main-eu.rom` | `85da929d…` | **`dfeea0a6…`** |
 
-No sub-side byte was written and both sub walls held to the byte; `sub.rom` moved
-anyway, because `sub/basic-resident-abi.inc` is generated from main's `.sym`.
+No sub-side byte was written and both sub walls held to the byte; `overflow.rom` moved
+anyway, because `overflow/basic-resident-abi.inc` is generated from main's `.sym`.
 That is D-ARYLV §11.3's lesson, and this slice applied it **to the knife runner's
 hash guard but not to its own prediction** — §6 predicted the walls and §8 the
 gate tally, and neither predicted these four hashes. Recorded as a gap, not a hit

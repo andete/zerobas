@@ -290,7 +290,7 @@ def abi_width_audit():
     """Published ABI cells whose width lives BELOW their `equ` line.
 
     🔴 WHY THIS EXISTS. `tools/gen_resident_abi.py` copies each published cell's
-    comment so the width travels to disk.rom and sub.rom -- but `_scrape_origin`
+    comment so the width travels to disk.rom and overflow.rom -- but `_scrape_origin`
     reads the `equ` LINE ONLY. A width spelled one line down (the `SH_SRC` shape,
     which this tree uses constantly) is therefore DROPPED, and the imported cell
     arrives width-less. Measured 2026-09-21: that is the entire reason
@@ -310,7 +310,7 @@ def abi_width_audit():
     across too, TXTBASE's 2304 with it.
     """
     pub = set()
-    for f in ("disk/basic-resident-abi.inc", "sub/basic-resident-abi.inc"):
+    for f in ("disk/basic-resident-abi.inc", "overflow/basic-resident-abi.inc"):
         try:
             src = open(os.path.join(ROOT, f)).read()
         except OSError:

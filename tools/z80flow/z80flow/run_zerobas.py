@@ -154,14 +154,14 @@ def main():
                                "outputs any caller reads", "inline skip"])
 
     show = ["skip_spaces", "inc_skip", "skip_comma", "abs16", "neg_de", "mul16", "sc_inl0", "sc_inl1",
-            "subrom_call", "chrgtr", "raise_error", "print_string", "eval", "fp_add"]
+            "ovf_call", "chrgtr", "raise_error", "print_string", "eval", "fp_add"]
     x3 = [contract_sample(A1, show)]
 
     def common(A, scope):
         br = boundary_ranking(A, scope)
         return [("Annotations", annotation_section(A)),
                 ("Stack conventions in the contracts", stack_conventions_section(A, scope)),
-                ("Far calls followed into the sub-ROMs (and back)", far_call_section(A, scope)),
+                ("Far calls followed into the overflow ROMs (and back)", far_call_section(A, scope)),
                 ("What keeps routines `conservative-boundary`",
                  "Boundaries whose effect is ASSUMED (reads all, clobbers all), by how many in-scope "
                  "`conservative-boundary` routines reach them, and for how many each is the only one "
@@ -224,10 +224,10 @@ def main():
     A2.hook_sensitive = {e for e in A2.frec if e in A3.frec and ckey(A2, e) != ckey(A3, e)}
     hk = Counter()
     for e in A2.frec:
-        ctx = "main" if not e >> 16 else "sub-ROMs"
+        ctx = "main" if not e >> 16 else "overflow ROMs"
         hk[(ctx, A2.status[e], e in A2.hook_sensitive)] += 1
     hook_rows = []
-    for ctx in ("main", "sub-ROMs"):
+    for ctx in ("main", "overflow ROMs"):
         for st in ("inferred", "conservative-boundary"):
             hook_rows.append([ctx, st, hk.get((ctx, st, False), 0), hk.get((ctx, st, True), 0)])
     open_st = Counter(A3.status[e] for e in A3.frec if not e >> 16)
@@ -288,19 +288,19 @@ def main():
                             [st.get(k, 0) for k in ["inferred", "conservative-boundary", "unknown",
                                                     "unknown-via-callee", "inlined"]])
     inputs = {}
-    for k in ("sub.rom", "sub.sym", "disk.rom", "disk.sym"):   # sub2: retired (D-SUB2RETIRE 2f)
+    for k in ("overflow.rom", "overflow.sym", "disk.rom", "disk.sym"):   # sub2: retired (D-SUB2RETIRE 2f)
         fp = os.path.join(args.zerobas, "build", k)
         if os.path.exists(fp):
             inputs[k] = hashlib.sha1(open(fp, "rb").read()).hexdigest()
     head = [
-        "# z80flow v3 measurement: zerobas main ROM, sub-ROMs and disk ROM", "",
+        "# z80flow v3 measurement: zerobas main ROM, overflow ROMs and disk ROM", "",
         f"- ROM: `{rom['rom']}` ({rom['rom_len']} bytes, sha1 {sha})",
         f"- symbols: `{rom['sym']}` (sha1 {symsha})",
         "- other ROMs: " + ", ".join(f"`build/{k}` (sha1 {v})" for k, v in inputs.items()),
         f"- generated in {time.time() - t0:.1f} s by `python3 -m z80flow.run_zerobas`", "",
         "- annotations: the `; z80flow:` markers in the zerobas sources (both passes), annotations/cbios-in-zerobas.ann (pass 2 "
         f"only) -- {len(p1.annotations.entries)} / {len(p2.annotations.entries)} entries in pass 1 / 2", "",
-        "Routine status per run. v0 and v1 analysed the main ROM alone; v2 added build/sub.rom and "
+        "Routine status per run. v0 and v1 analysed the main ROM alone; v2 added build/overflow.rom and "
         "build/sub2.rom as contexts of their own and the hook policy; v3 adds build/disk.rom (and "
         "the hooks it claims). `main` counts the main-ROM context only (comparable across all runs), "
         "`all` every context. The ROMs changed between runs (sha1s above and in each report), so "

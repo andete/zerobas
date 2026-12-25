@@ -42,7 +42,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import check_dead_code as dc                                       # noqa: E402
 
-TOPS = {"main": "basic/main.asm", "sub": "sub/sub.asm"}
+TOPS = {"main": "basic/main.asm", "overflow": "overflow/overflow.asm"}
 
 
 def graph(build: str):

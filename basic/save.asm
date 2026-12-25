@@ -3,11 +3,11 @@
 
 ; save.asm -- the resident (main page 1) side of BSAVE / SAVE / CSAVE.
 ;
-; The statement parsing for the three verbs is in sub/loadsave.asm and the disk
+; The statement parsing for the three verbs is in overflow/loadsave.asm and the disk
 ; writes are done by disk.rom. What stays here is what other verbs and the tenant
 ; share: cas_write_ea_header, cas_ascii_finish and cas_wbyte (the
 ; ASCII tape writer, also used by OPEN "CAS:" and PRINT #), sv_tenant (the call
-; into the sub-ROM save tenant, which carries the tape writers), and the
+; into the overflow ROM save tenant, which carries the tape writers), and the
 ; oo_fail_bfn / err_badfnum_raise error exits. basic/sv-tne.inc is included for
 ; the tape name writer.
 ;
@@ -57,10 +57,10 @@
 ; C-BIOS's cassette BIOS (cbios/src/tape.asm, routines zerobas wrote). No disassembly. See basic/PROVENANCE.md.
 
 ; ===========================================================================
-; Only the two tape engines are the sub-ROM's: tokenised SAVE and BSAVE to disk
+; Only the two tape engines are the overflow ROM's: tokenised SAVE and BSAVE to disk
 ; are the disk ROM's (H.NULO + H.BINS, and H.PARD). The four write engines (BSAVE disk, BSAVE tape, SAVE disk, the
-; shared cassette tokenised writer) live in a sub-ROM page-1 tenant (sub/save.asm,
-; SUBROM_IDX_SAVE) in zerobas's build, which frees main page 1.
+; shared cassette tokenised writer) live in an overflow ROM page-1 tenant (overflow/save.asm,
+; OVF_IDX_SAVE) in zerobas's build, which frees main page 1.
 ;
 ; What does not move: every one of these verbs parses with `eval` and `str_eval`,
 ; which are main page 1 and so switched out while a page-1 tenant runs. The parse
@@ -75,13 +75,13 @@
 ; parse reaches by `jr`/fall-through.
 ;
 ; ===========================================================================
-; The parse is in sub/loadsave.asm (the sub ROM's page 0), which calls main back
+; The parse is in overflow/loadsave.asm (the overflow ROM's page 0), which calls main back
 ; through p0cb: do_bsave, do_save and their arms, the disk and tape BSAVE
 ; arguments, SAVE's `,A` (sav_flag_a), the sv_cross tail, ascii_save,
 ; cas_ascii_save, do_csave and the tape name parsing. What stays here is what
 ; other verbs and the tenant share: the tape writers below (cas_write_ea_header
 ; also for OPEN "CAS:", cas_ascii_finish for its CLOSE, cas_wbyte as pchar's tape
-; sink), tape_name_emit, and sv_tenant (its sub-ROM call carries
+; sink), tape_name_emit, and sv_tenant (its overflow ROM call carries
 ; an INLINE byte, which a p0cb'd caller cannot hand over).
 
 
@@ -161,16 +161,16 @@ cas_fb_lp:
 
 ; ===========================================================================
 ; (csav_speed, do_csave, tape_parse_name, bsave_opt4, bsave_opt4_cas and
-; expect_comma_eval are in sub/loadsave.asm.)
+; expect_comma_eval are in overflow/loadsave.asm.)
 ; ===========================================================================
                 include "basic/sv-tne.inc"          ; tape_name_emit (copied into the tenant)
 
 ; ===========================================================================
 ; (tape_putword has no resident caller; the tenant's copy is basic/sv-tputw.inc,
-; included by sub/save.asm.)
+; included by overflow/save.asm.)
 ; ===========================================================================
 ; sv_tenant -- the one marshalling stub the tape engines are reached through
-;. Reached through p0cb from sub/loadsave.asm's ls_sv_tenant (CSAVE and
+;. Reached through p0cb from overflow/loadsave.asm's ls_sv_tenant (CSAVE and
 ; the tape BSAVE); it returns on success, and the tenant then hands main's bp_ret
 ; back as the continuation.
 ;   in: A = SV_OP_* engine selector. Everything else is already in RAM.
@@ -179,7 +179,7 @@ cas_fb_lp:
 sv_tenant:
                 ld      (SV_OP),a
                 call    sc_inl1             ; tenant call
-                db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_SAVE)
+                db      low (OVF_ENTRY_BASE_P1 + 3*OVF_IDX_SAVE)
                 ld      a,(SV_STAT)         ; 0 = written; 19 = a tape write broken
                 or      a                   ; with Ctrl-STOP
                 ret     z

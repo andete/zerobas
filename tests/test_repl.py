@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""Unit test: the keyboard line editor `read_line` (repl.asm + sub/readline.asm), no emulator.
+"""Unit test: the keyboard line editor `read_line` (repl.asm + overflow/readline.asm), no emulator.
 
 Tier-2: CHGET is trapped to feed a scripted key sequence, CHPUT is captured to
 check the echo AND applied to a fake 40x24 screen at the cursor cells (CSRY/CSRX,
@@ -92,7 +92,7 @@ def feed(m, keys):
     m.trap("CHSNS", chsns)
     m.trap("CHPUT", chput)
     m.trap("RDVRM", rdvrm)
-    # The cursor tenant (sub/cursor.asm ct_put) writes its glyph into the pattern table through
+    # The cursor tenant (overflow/cursor.asm ct_put) writes its glyph into the pattern table through
     # WRTVRM ($004D). These tests never load the BIOS: untrapped, the call slid through the
     # image's zero bytes until something returned -- until CLRSPR's vector at $0069 became a
     # `jp bios_clrspr` (2026-11-19) and the slide ran into it. The glyph is not part of the

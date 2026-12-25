@@ -3,7 +3,7 @@
       `CLEAR 300,TXTTAB+1000` both references have **148** free bytes and refuse
       a 32-byte line with `Out of memory`; zerobas has **646**, stores it, and
       prints nothing — `CLEAR`'s HIMEM argument does not reach the store check
-      at [`sub/lineedit.asm le_store`](../../sub/lineedit.asm), which compares
+      at [`sub/lineedit.asm le_store`](../../overflow/lineedit.asm), which compares
       `PRGEND + size` against a fixed `$BB00`.
       💰 **SCOUTED 2026-08-20 (not priced, not opened).** The right ceiling
       already exists and is already reachable — the obstacle is neither the
@@ -11,7 +11,7 @@
       tenants.
       * The bound wanted is the VARIABLE-region ceiling, `min(HIMEM,TXTMAX) −
         POOLSIZE − MAXF×FCH_CTXSZ`, which is exactly
-        [`strheap_varceil`](../../sub/strheap.asm) — derived, never stored, so it is
+        [`strheap_varceil`](../../overflow/strheap.asm) — derived, never stored, so it is
         current by construction and `CLEAR ,himem` falls out for free.
       * 🎯 **NO NEW SUB-ROM OP IS NEEDED.** `sh_chan_addr` (op 18) answers
         `strheap_varceil() + (ch−1)×FCH_CTXSZ`, so **channel 1 IS the varceil**;
@@ -92,7 +92,7 @@
         `min(HIMEM,TXTMAX) − POOLSIZE − MAXF×FCH_CTXSZ` (HIMEM read 33769,
         TXTMAX is `$DB00`). And the sub-side arm IS assembled — K-ARM planted a
         bogus token inside the `IF CLEARPOOL` branch of
-        [`sub/lineedit.asm`](../../sub/lineedit.asm) and the assembler saw it on line
+        [`sub/lineedit.asm`](../../overflow/lineedit.asm) and the assembler saw it on line
         170 — so this is not a branch that was compiled out.
         🟢 **READ THEM — AND THE ANSWER IS THAT `SL_CEIL equ $E038` ALIASES
         `CURLINE`.** Two readings on the **UNMODIFIED** ROM settle it, no build
@@ -235,7 +235,7 @@
         says **SHIPPED** in its middle and **"Nothing is shipped"** at its
         bottom; a reader who scrolls to the end concludes the opposite of the
         truth [[two-sections-of-one-doc-disagreed]]. The ROM settles it, not the
-        prose: [`sub/lineedit.asm le_store`](../../sub/lineedit.asm) reads
+        prose: [`sub/lineedit.asm le_store`](../../overflow/lineedit.asm) reads
         `ld de,(SL_CEIL)`, [`basic/program.asm dl_lnok`](../../basic/program.asm)
         publishes it, commit `0731a3e0` is titled *D-TXTCEIL SHIPS*, and
         `make txtceil-acceptance` is collected in the emulator tier and ran green

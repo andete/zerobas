@@ -4,7 +4,7 @@
 ; CLEAN-ROOM: own design; see docs/clean-room-policy.md.
 ;
 ; loader/pieces.asm -- the routines the small BASIC has instead of the full one's.
-; tools/loader_rom.py takes every other routine from basic/ and sub/. A label here
+; tools/loader_rom.py takes every other routine from basic/ and overflow/. A label here
 ; replaces the routine of that name. A piece goes into the ROM when something uses it; an empty
 ; line ends a piece.
 
@@ -93,7 +93,7 @@ sh_go:
                 ret
 
 ; a routine of the second ROM, its address in IX. Out: Z iff its A is 0, CF=0
-subrom_call:
+ovf_call:
                 call    p1cb
                 or      a
                 ret
@@ -115,15 +115,15 @@ mt_next:
                 jp      evmc_dispatch
 mt_table:
                 db      ATN_TOKEN
-                dw      SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_ATN
+                dw      OVF_ENTRY_BASE_P1 + 3*OVF_IDX_ATN
                 db      SIN_TOKEN
-                dw      SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_SIN
+                dw      OVF_ENTRY_BASE_P1 + 3*OVF_IDX_SIN
                 db      COS_TOKEN
-                dw      SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_COS
+                dw      OVF_ENTRY_BASE_P1 + 3*OVF_IDX_COS
                 db      TAN_TOKEN
-                dw      SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_TAN
+                dw      OVF_ENTRY_BASE_P1 + 3*OVF_IDX_TAN
                 db      RND_TOKEN
-                dw      SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_RND
+                dw      OVF_ENTRY_BASE_P1 + 3*OVF_IDX_RND
 
 ; a call by the address in IX
 p1cb:

@@ -69,18 +69,18 @@ number needs re-reading against 2.5–3.1×, not against 1.
 happened when it was run.*
 
 The hypothesis was that the repack's sub-ROM eviction — code reached by
-`subrom_call`/CALSLT, bought to free MAIN PAGE 1 — puts a cross-slot call on a
+`ovf_call`/CALSLT, bought to free MAIN PAGE 1 — puts a cross-slot call on a
 per-statement path and so costs a broad constant factor.
 
 **Step 1 — is there such a call? YES, and on a hotter path than expected.** A
 bounded call-graph walk over `basic/` finds:
 
 ```
-exec_stmt  -> subrom_call: NOT REACHABLE
-ex_next    -> subrom_call: NOT REACHABLE
-ex_if      -> subrom_call: NOT REACHABLE
+exec_stmt  -> ovf_call: NOT REACHABLE
+ex_next    -> ovf_call: NOT REACHABLE
+ex_if      -> ovf_call: NOT REACHABLE
 ex_for     -> ex_for -> for_set -> var_store_fac -> vsf_coerced
-                     -> var_alloc_or_find -> ary_engine_call -> subrom_call
+                     -> var_alloc_or_find -> ary_engine_call -> ovf_call
 ```
 
 and `var_alloc_or_find` is **not** the array path despite the name of its callee:
@@ -119,7 +119,7 @@ still a cost.
 ## 5b. The hypothesis as originally filed
 
 The repack build evicts a great deal of code into **sub-ROM tenants** (page-0 and
-page-1 islands reached by `subrom_call`/CALSLT), and it does so to buy MAIN PAGE
+page-1 islands reached by `ovf_call`/CALSLT), and it does so to buy MAIN PAGE
 1 SPACE — the constraint nearly every slice in `TODO.md` is fighting. Cross-slot
 calls are expensive. **If any per-statement or per-iteration path crosses a slot,
 that would produce a broad constant-factor slowdown of exactly this shape.**

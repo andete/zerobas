@@ -4,7 +4,7 @@
 """D-EDCTRL: the screen editor's CTRL editing keys -- what does each one DO on
 the VG-8020, and on ours?
 
-sub/readline.asm's dispatch handles Ctrl-C, BS, Enter, HOME, CLS, INS, the
+overflow/readline.asm's dispatch handles Ctrl-C, BS, Enter, HOME, CLS, INS, the
 cursor keys and DEL; every other control byte below $20 is dropped. The manuals
 document CTRL-B/E/F/N/U and TAB as editing keys. This MEASURES each one rather
 than trusting the manual's table (the item's own instruction).

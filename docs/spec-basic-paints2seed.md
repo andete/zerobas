@@ -1,6 +1,6 @@
 # SPEC — D-PAINTS2SEED: the other half of PAINT's seed rule
 
-> Since 2026-12-25 `PAINT` is [`sub/paint.asm`](../sub/paint.asm), which looks at the screen with the BIOS's `SCANR` and `SCANL`, in the references' order.
+> Since 2026-12-25 `PAINT` is [`overflow/paint.asm`](../overflow/paint.asm), which looks at the screen with the BIOS's `SCANR` and `SCANL`, in the references' order.
 > See [`PAINT`](keywords/PAINT.md). The measurements here still stand; the code they name is gone.
 
 Status: **✅ LANDED 2026-08-22.**
@@ -98,7 +98,7 @@ and K-S2S2 below, which swap the two arms, redden *different* row sets.
 story of §5.1: draft 1 wrote the seed into `GFX_PTESTX/Y` (two `ld (nn),a`, 6 B)
 when what `gfx_paint_read` actually wants is D and E (two `ld r,a`, 2 B). The
 correct version is both smaller and the one that works. `basic-reloc.rom` is
-**byte-identical** — this is a tenant-only edit, and only `sub.rom` moves,
+**byte-identical** — this is a tenant-only edit, and only `overflow.rom` moves,
 exactly as the two-ROM rule says.
 
 ## 5. The implementation

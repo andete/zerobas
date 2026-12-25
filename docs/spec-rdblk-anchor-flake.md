@@ -27,7 +27,7 @@ Subjects: [`probes/disk/omsx_session.py`](../probes/disk/omsx_session.py),
 [`probes/disk/disk_probe_rdblk_roundtrip.py`](../probes/disk/disk_probe_rdblk_roundtrip.py),
 [`probes/disk/diskbasic_acceptance.py`](../probes/disk/diskbasic_acceptance.py).
 
-**No ROM source changes.** `build/basic-reloc.rom` and `build/sub.rom` must stay
+**No ROM source changes.** `build/basic-reloc.rom` and `build/overflow.rom` must stay
 byte-identical (`52a0b9bc…` / `01ab5dc2…`, recorded 2026-07-30 at `d30ce03`).
 
 ---
@@ -368,7 +368,7 @@ falsification row going red for the wrong reason. F8 without G4 proves nothing.
 
 **Standing gates, RUN not assumed:** `make diskbasic-acceptance` 34/34 ·
 `make unit-test` 54/54 · `make bdos-acceptance` 12/12 · `make fat-error-acceptance` 7/7.
-**ROM byte-identity:** `build/basic-reloc.rom` `52a0b9bc…`, `build/sub.rom` `01ab5dc2…`.
+**ROM byte-identity:** `build/basic-reloc.rom` `52a0b9bc…`, `build/overflow.rom` `01ab5dc2…`.
 
 ⚠️ Never two emulator gates concurrently; never rebuild during a differential.
 
@@ -465,7 +465,7 @@ construction**, and the report now prints the beat number to make that visible.
 `make unit-test` **54/54** · `make diskbasic-acceptance` **34/34** (0 apparatus
 retries) · `make bdos-acceptance` **12/12** · `make fat-error-acceptance` **7/7**.
 Repeatability `ONLY='GET(RDBLK)'` **10/10, 0 retries** (make's own exit code, not a
-pipeline's). From clean: `basic-reloc.rom` `52a0b9bc…`, `sub.rom` `01ab5dc2…` —
+pipeline's). From clean: `basic-reloc.rom` `52a0b9bc…`, `overflow.rom` `01ab5dc2…` —
 byte-identical; low **80 B**, page 1 **49 B**; dead-code sweep **0 dead both builds**.
 
 ### 9.5 What is NOT proven

@@ -24,7 +24,7 @@ and the REFERENCES can print messages zerobas has no string for at all
 ## The advisory half, and why it is not red
 
 `probes/lib/errmsg_alphabet.py` derives what this ROM can print, from
-`sub/errmsg.asm` plus the escape-encoded main-ROM strings. Comparing each
+`overflow/errmsg.asm` plus the escape-encoded main-ROM strings. Comparing each
 probe's literals against it finds the OTHER half of the class: four probes once
 said `Field overflow` where the ROM says **`FIELD overflow`** — a message they
 DID name, spelled so it could never match.

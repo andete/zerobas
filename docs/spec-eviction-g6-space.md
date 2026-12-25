@@ -39,8 +39,8 @@ been carried across two slices without being checked.
 ## 3. Target (verified)
 
 **`ex_deftype`** — `DEFINT` / `DEFSNG` / `DEFDBL` / `DEFSTR`
-([basic/usr.asm](../basic/usr.asm) → [sub/deftype.asm](../sub/deftype.asm)),
-tenant index `SUBROM_IDX_DEFTYPE = 9` in the **page-0** table.
+([basic/usr.asm](../basic/usr.asm) → [overflow/deftype.asm](../overflow/deftype.asm)),
+tenant index `OVF_IDX_DEFTYPE = 9` in the **page-0** table.
 
 Why it is clean:
 
@@ -84,8 +84,8 @@ The token cursor travels in RAM (`CALSLT` clobbers the registers):
 `DEFtype` statement and a graphics statement can never be in flight at once, the
 same one-statement-at-a-time aliasing `LE_*`/`CM_*` already use against
 `DISKOP_*`. It is defined **beside the graphics cells** rather than beside its
-`SUBROM_IDX_*` equate, because that block sits inside `IFNDEF
-SUBROM_ENTRY_BASE_P0` — which the sub-ROM build skips, and the tenant needs the
+`OVF_IDX_*` equate, because that block sits inside `IFNDEF
+OVF_ENTRY_BASE_P0` — which the sub-ROM build skips, and the tenant needs the
 address. (That cost one build failure to discover.)
 
 The body moved **verbatim** bar three edits: the cursor arrives/leaves through
@@ -108,7 +108,7 @@ started, which matters because G7 (sprites) is next.
 - `make unit-test` 51/51, including the new `gdrw_scale`/`gdrw_rotate` leaves.
 - `make diskbasic-acceptance` 34/34, `make bdos-acceptance`.
 - Lean cart **byte-identical** to its frozen baseline; `check_reloc.py` clean.
-- Makefile `SUB_PARTS` updated — the stale-tenant trap that has bitten before.
+- Makefile `OVF_PARTS` updated — the stale-tenant trap that has bitten before.
 - The carve's own behaviour is covered by the smoke fixture in
   `evidence/g6_smoke.py` (`DEFSTR`/`DEFINT` still take effect) and by every
   existing suite that declares typed variables.

@@ -103,7 +103,7 @@ CASES = [
     # construction.
     #
     # 🔴 AND THE DENOMINATOR IN THE FILED ITEM NAMED A CALLER THAT IS NOT ONE.
-    # `tgt_store_str` has FOUR call sites, by grep over basic/ and sub/:
+    # `tgt_store_str` has FOUR call sites, by grep over basic/ and overflow/:
     #   basic/program.asm `exr_str`  READ           -- measured, and NO TEST: a stored
     #                                             DATA literal's descriptor points
     #                                             AT THE PROGRAM TEXT, so the store

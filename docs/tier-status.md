@@ -95,7 +95,7 @@ The six published entries, then every PINNED address in `disk/*.asm` -- the refe
 
 | address | entry | status | vs reference | exercised by |
 |---|---|---|---|---|
-| $4010 | DSKIO | exercised | yes | `dskfmt-acceptance`, `p1multi-acceptance`, `subrom-acceptance`, `zerobas-dos-acceptance` |
+| $4010 | DSKIO | exercised | yes | `dskfmt-acceptance`, `ovf-acceptance`, `p1multi-acceptance`, `zerobas-dos-acceptance` |
 | $4013 | DSKCHG | exercised | yes | `bdos-acceptance`, `bdos-cfhost-acceptance`, `bdos-nobasic-acceptance`, `zerobas-dos-acceptance` |
 | $4016 | GETDPB | exercised | yes | `bdos-acceptance`, `bdos-cfhost-acceptance`, `bdos-nobasic-acceptance`, `zerobas-dos-acceptance` |
 | $4019 | CHOICE | exercised | yes | `command111-acceptance`, `diskbasic-acceptance`, `diskbasic-dos-acceptance`, `dskfmt-acceptance`, `fmtdos-acceptance`, `hrun-acceptance`, `zerobas-dos-acceptance` |
@@ -300,8 +300,6 @@ The published MSX1 BIOS jump table (C-BIOS's on both targets, patched by cbios/)
 | ⚫ N/A | not a statement of its own — a syntax particle, a composite-only word, or one both references refuse | 13 | `ATTR$` `CALL` `DEF` `ELSE` `GET` `MAX` `OFF` `ON` `PUT` `STEP` `THEN` `TO` `USING` |
 
 ### What has been PROVEN, per rung
-
-Knife connectedness was measured on an earlier build (cbios-disk-rom-9-89-g319d3bbb7-dirty); the knife's scope (the rows, the cut rules, the keyword set, the dispatch tables) has not changed since.
 
 | rung | what a tick requires | keywords proving it |
 |---|---|---|

@@ -2,7 +2,7 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 
 ; cal-refill-body.inc -- cal_refill, the reader of one 256-byte block of a file on tape. Included in main
-; (basic/cload.asm, for cas_get) and in the sub-ROM (sub/casmatch.asm, which steps over other files).
+; (basic/cload.asm, for cas_get) and in the overflow ROM (overflow/casmatch.asm, which steps over other files).
 ;
 ; Clean-room: our own code (see basic/cload.asm's header for the cassette file format's provenance).
 

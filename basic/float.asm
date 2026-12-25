@@ -1,8 +1,8 @@
 ; float.asm — math float pack: resident half (included inside
 ; basic/main.asm). See docs/concepts/numbers.md.
 ;
-; The float literal crunch (tk_float) lives in the sub-ROM (sub/tkfloat.asm), reached by an
-; in-slot `jp tk_float` from tk_loop; `tokenise` in basic/interp.asm is the sole sub-ROM
+; The float literal crunch (tk_float) lives in the overflow ROM (overflow/tkfloat.asm), reached by an
+; in-slot `jp tk_float` from tk_loop; `tokenise` in basic/interp.asm is the sole overflow ROM
 ; entry. What stays here is runtime-hot float code that must not pay a per-call CALSLT:
 ;   * flt_fmt: the PRINT formatter (FAC/FACTYP -> FOUTBUF), resident because every float
 ;     PRINT uses it;
@@ -222,7 +222,7 @@ neg_de:
 ; flt_to_int16 (spec §9.4, §10.3)
 ; =============================================================================
 
-; --- flt_to_int16: the real number in FAC -> DE, truncated toward zero, for the sub-ROM's
+; --- flt_to_int16: the real number in FAC -> DE, truncated toward zero, for the overflow ROM's
 ; maths, which knows its value is small. No error: DE = 0 outside -32769 < x < 65536.
 ; Statements and functions convert with fac_to_int_strict / fac_to_int_addr, which raise.
 ; Evidence: tests/test_float.py.

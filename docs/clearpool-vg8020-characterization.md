@@ -266,7 +266,7 @@ cannot see a transient that a garbage collector erases before the readout.
 |---|---|---|---|
 | record `CLEAR`'s size argument + its domain check | [`basic/clear.asm`](../basic/clear.asm) | main page 1 | **3 B** ⚠️ |
 | `heap_reset` — derive the pool base from the size | [`basic/str-engine.asm`](../basic/str-engine.asm) | main low region | 30 B |
-| `heap_alloc` floor, `sh_free_gap` | [`sub/strheap.asm`](../sub/strheap.asm) | **sub-ROM** | ~3.4 KB |
+| `heap_alloc` floor, `sh_free_gap` | [`overflow/strheap.asm`](../overflow/strheap.asm) | **sub-ROM** | ~3.4 KB |
 | array-allocation ceiling | `sub/arrays.asm` | **sub-ROM** | ~3.4 KB |
 | ERR 14 message + table entry | [`basic/interp.asm`](../basic/interp.asm) | main page 1 | **3 B** ⚠️ |
 

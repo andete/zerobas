@@ -174,7 +174,7 @@ value.
 ## Where it lives
 
 The same code as `DEFINT`: `ex_deftype` in [basic/usr.asm](../../basic/usr.asm)
-and `deftype_tenant` in [sub/deftype.asm](../../sub/deftype.asm).
+and `deftype_tenant` in [overflow/deftype.asm](../../overflow/deftype.asm).
 
 ## Related concepts
 

@@ -104,7 +104,7 @@ vr_zero:
                 ret
 
 ; ary_find: BC = the name, A = the type -> CF and HL = the array, or no carry: there is none.
-; (ARY_TYPE) = the type. Keeps BC, IX. Clobbers A, DE, HL. PLAY's `=A(i);` uses it from the sub ROM too.
+; (ARY_TYPE) = the type. Keeps BC, IX. Clobbers A, DE, HL. PLAY's `=A(i);` uses it from the overflow ROM too.
 ary_find:
                 ld      (ARY_TYPE),a
                 ld      hl,(ARYTAB)

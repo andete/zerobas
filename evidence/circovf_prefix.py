@@ -41,14 +41,14 @@ import omsx_repl                                    # noqa: E402
 from circovf_calib import reduce_plane              # noqa: E402
 
 REF = os.environ.get("ZEROBAS_REF_MACHINE", "Philips_VG_8020")
-ZB = os.environ.get("ZEROBAS_SUBROM_INTTEST_MACHINE",
+ZB = os.environ.get("ZEROBAS_OVF_INTTEST_MACHINE",
                     "C-BIOS_MSX1_EU_REPACK_DISK")
 LINIT = "COLOR15,4,7:SCREEN2"
 PLANE = [(0, 6144)]
 
 EDITED = ["sub/graphics.asm", "basic/sysvars.inc"]
-PRE_SHA = "8161c1a2"        # sub.rom at b602eac, before this slice
-POST_SHA = "bc7573df"       # sub.rom with the slice applied
+PRE_SHA = "8161c1a2"        # overflow.rom at b602eac, before this slice
+POST_SHA = "bc7573df"       # overflow.rom with the slice applied
 
 ROWS = [
     # round 2: the arc2 rows. arcctl_r200 was written as a GREEN CONTROL and
@@ -82,7 +82,7 @@ def sh(cmd):
 
 
 def sub_sha():
-    p = os.path.join(REPO, "build", "sub.rom")
+    p = os.path.join(REPO, "build", "overflow.rom")
     if not os.path.exists(p):
         return "MISSING"
     return hashlib.sha256(open(p, "rb").read()).hexdigest()[:8]
@@ -116,10 +116,10 @@ def main():
         print("=== POST-slice build ===")
         ok, sha = build()
         if not ok or sha != POST_SHA:
-            print(f"ABORT: post-slice build ok={ok} sub.rom={sha} "
+            print(f"ABORT: post-slice build ok={ok} overflow.rom={sha} "
                   f"(expected {POST_SHA})")
             return 2
-        print(f"  sub.rom {sha}")
+        print(f"  overflow.rom {sha}")
         post = measure()
 
         print("\n=== reverting the slice's source edits ===")
@@ -129,11 +129,11 @@ def main():
             return 2
         ok, sha = build()
         if not ok or sha != PRE_SHA:
-            print(f"ABORT: pre-slice build ok={ok} sub.rom={sha} "
+            print(f"ABORT: pre-slice build ok={ok} overflow.rom={sha} "
                   f"(expected {PRE_SHA}) -- a full revert MUST rebuild the "
                   f"pre-slice image byte for byte")
             return 2
-        print(f"  sub.rom {sha}  <- rebuilt the pre-slice image EXACTLY")
+        print(f"  overflow.rom {sha}  <- rebuilt the pre-slice image EXACTLY")
         pre = measure()
 
         print("\n" + "=" * 72)
@@ -165,7 +165,7 @@ def main():
                          os.path.join(REPO, rel))
         print(f"\nrestored {EDITED} from {snap}")
         ok, sha = build()
-        print(f"rebuilt after restore: sub.rom {sha} "
+        print(f"rebuilt after restore: overflow.rom {sha} "
               f"({'OK' if sha == POST_SHA else 'MISMATCH -- TREE IS DIRTY'})")
 
 

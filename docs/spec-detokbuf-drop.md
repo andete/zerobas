@@ -24,7 +24,7 @@ Five users write it, all from SUB-ROM tenants, and the resident side drains it:
 
 | user | tenant | worst-case bytes | re-runnable? |
 |---|---|---|---|
-| `LIST` / ASCII `SAVE` | `dtk_tenant` (sub/detok.asm) renders ONE line | 1271 (254 × `?` → `PRINT`, spec-basic-linemax) | yes — pure over the line + `NUMBUF` |
+| `LIST` / ASCII `SAVE` | `dtk_tenant` (overflow/detok.asm) renders ONE line | 1271 (254 × `?` → `PRINT`, spec-basic-linemax) | yes — pure over the line + `NUMBUF` |
 | `PRINT USING` literals | `pu_tofield_tenant`, `pu_tail_tenant` | 32 (`PU_FMTMAX`) | **NO** — `pu_to_field` advances `PU_POS` |
 | `PRINT USING` numeric field | `pu_emit_tenant` | field width + sign/`$`/`%`, < 40 | no |
 | the string collector's sort array | `strheap_gc` phase C | 2N ≤ 512 (N ≤ 256 roots) | n/a (scratch) |
@@ -37,7 +37,7 @@ buffer is the only sink a tenant has — but it need not be 1280 B.
 
 ### 2.1 One 96 B window (`DB_WIN`), rendered windowed
 
-The shared sub-side `pchar` (sub/detok.asm, used by all four renderers) gains a
+The shared sub-side `pchar` (overflow/detok.asm, used by all four renderers) gains a
 **skip count** and a **more flag**:
 
 * it counts rendered bytes; bytes before `DB_SKIP` are discarded, bytes that

@@ -9,7 +9,7 @@ for line in open(CB+'/systemvars.asm'):
         if 0xF380<=v<=0xFFFF: names.append((v,m.group(1)))
 names.sort()
 syms={}
-for f in ['basic-reloc.sym','sub.sym','sub2.sym','disk.sym']:
+for f in ['basic-reloc.sym','overflow.sym','sub2.sym','disk.sym']:
     for line in open(ZB+'/build/'+f):
         m=re.match(r'(\S+)\s+EQU\s+0*([0-9A-F]+)H',line)
         if m:

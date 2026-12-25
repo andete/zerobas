@@ -21,7 +21,7 @@ helper can be placed so it FALLS THROUGH into the second instruction's target, i
 costs only the first instruction's bytes; otherwise it costs C + a terminator.
 
 🔴 THREE HAZARDS, EACH OF WHICH BIT ONCE:
-  1. A file that `sub/` or `disk/` ALSO includes cannot use a main-ROM helper —
+  1. A file that `overflow/` or `disk/` ALSO includes cannot use a main-ROM helper —
      that is a tenant escape. Excluded here by construction.
   2. 🔴 **WRITE THE HELPER *AFTER* CONVERTING, NOT BEFORE.** This is an
      INSTRUCTION, not a caution: the sweep must not eat the helper it just
@@ -44,7 +44,7 @@ reconciliation of D-POPEXEC said 18/22/22 because the pattern anchored to
 end-of-line and four sites carry trailing comments.
 
 FALSIFICATION: `--selftest` plants a pair in a synthetic file and asserts it is
-counted, and asserts a file named as sub-included is skipped.
+counted, and asserts a file named as overflow-included is skipped.
 """
 from __future__ import annotations
 
@@ -59,7 +59,7 @@ os.chdir(ROOT)
 
 def sub_included() -> set[str]:
     out = set()
-    for d in ("sub", "disk"):
+    for d in ("overflow", "disk"):
         if not os.path.isdir(d):
             continue
         for f in os.listdir(d):
@@ -179,12 +179,12 @@ def selftest() -> int:
     if c[("call eval", "lbl:")] != 0:
         fails.append("a LABEL was treated as an instruction")
     if "tokskip-body.inc" not in sub_included():
-        fails.append("tokskip-body.inc is not detected as sub-included -- the "
-                     "tenant-escape guard would let a helper call cross into sub/")
+        fails.append("tokskip-body.inc is not detected as overflow-included -- the "
+                     "tenant-escape guard would let a helper call cross into overflow/")
     if isize("call skip_spaces") != 3 or isize("or a") != 1 or isize("ret") != 1:
         fails.append("the sizer disagrees with known encodings (call=3, or a=1, ret=1)")
     for form, want in (("inc ix", 2), ("push ix", 2), ("pop iy", 2),
-                       ("ld ix,subrom_entry", 4), ("ld a,(ix+0)", 3),
+                       ("ld ix,ovf_entry", 4), ("ld a,(ix+0)", 3),
                        ("ld (iy+3),a", 3)):
         if isize(form) != want:
             fails.append(f"IX/IY sizing wrong: {form!r} -> {isize(form)}, want "
@@ -212,7 +212,7 @@ def selftest() -> int:
             print("   ", x)
         return 2
     print("selftest: a planted pair is counted, a label is not an instruction, and "
-          "the sub-included guard sees a real tenant body ✅")
+          "the overflow-included guard sees a real tenant body ✅")
     return 0
 
 
@@ -239,7 +239,7 @@ def main() -> int:
         net = n * (cost - 3) - (cost + 1)
         scored.append((net, n, cost, run))
     scored.sort(reverse=True)
-    print(f"basic/ files swept: {len(files)}   (excluded as sub-included: {len(SUB)})")
+    print(f"basic/ files swept: {len(files)}   (excluded as overflow-included: {len(SUB)})")
     print(f"runs of 2..{upto} instructions, 8+ sites: {len(scored)}")
     print(f"\n{'net':>5} {'sites':>5} {'B':>3} {'k':>2}  run")
     live = 0

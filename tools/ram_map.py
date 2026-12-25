@@ -103,7 +103,7 @@ STD_LO = 0xF380
 # BDOS scratch). So a hole that exists only in BASIC's own map is a real
 # candidate for BASIC-resident state, and merging the two components hides it.
 COMPONENTS = {
-    "basic": ("basic/*.inc", "sub/*.inc", "basic/*.asm", "sub/*.asm"),
+    "basic": ("basic/*.inc", "overflow/*.inc", "basic/*.asm", "overflow/*.asm"),
     "disk":  ("disk/*.inc", "disk/*.asm"),
 }
 
@@ -111,7 +111,7 @@ COMPONENTS = {
 # are skipped and reported; the tool must run in a tree that has never been
 # built.
 SYMS = {
-    "basic": ("build/basic-reloc.sym", "build/sub.sym"),
+    "basic": ("build/basic-reloc.sym", "build/overflow.sym"),
     "disk":  ("build/disk.sym",),
 }
 SYMLINE = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)\s+EQU\s+([0-9A-Fa-f]+)H\s*$")
@@ -743,7 +743,7 @@ def write_doc(maps: dict, path: str | None = None) -> str:
     L.append("# The RAM map — every declared address, and what it is for")
     L.append("")
     L.append("🔴 **GENERATED. Do not edit.** `make ram-map-doc` rewrites it from")
-    L.append("`basic/sysvars.inc`, `sub/`, `disk/equates.inc` and `disk/*.asm`;")
+    L.append("`basic/sysvars.inc`, `overflow/`, `disk/equates.inc` and `disk/*.asm`;")
     L.append("`make ram-map-check` fails if it has drifted. Change a cell's")
     L.append("comment, not this file.")
     L.append("")

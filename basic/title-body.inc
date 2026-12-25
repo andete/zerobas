@@ -4,8 +4,8 @@
 ; title-body.inc — the startup-header body, shared by both builds.
 ; ===========================================================================
 ; Shared by two builds: the retired lean 16 KB cart (included from
-; basic/title.asm) and zerobas's build (included by sub/title.asm as the
-; sub-ROM page-1 tenant SUBROM_IDX_TITLE; docs/spec-basic-input-devices.md §9.5).
+; basic/title.asm) and zerobas's build (included by overflow/title.asm as the
+; overflow ROM page-1 tenant OVF_IDX_TITLE; docs/spec-basic-input-devices.md §9.5).
 ; Same shape as casmatch-body.inc and cal-refill-body.inc.
 ;
 ; A page-1 tenant fits: the only outward edge is CHPUT, which is

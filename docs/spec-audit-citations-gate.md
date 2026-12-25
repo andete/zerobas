@@ -68,7 +68,7 @@ outside it completely.
 |---|---|---|
 | tool added | `2e59542` | 2026-06-24 |
 | tool last changed | `4c14006` | 2026-07-04 |
-| `sub/sub.asm` created | `c224252` | **2026-07-11** |
+| `overflow/overflow.asm` created | `c224252` | **2026-07-11** |
 
 The sub-ROM did not exist when the tool was last touched. `basic/sysvars.inc` is
 in the list because the 2026-06-24 run found a stale citation *in it* — a single
@@ -113,7 +113,7 @@ Every transition:
 | 185 | `4c14006` | 07-04 | green (22 commits red) |
 | 289 | `f242fa1` | 07-10 | `NO-ATTEST basic/main-reloc.asm` |
 | 301 | `15618da` | 07-10 | green (12 commits red) |
-| 339 | `836bfa9` | 07-11 | `NO-ATTEST basic/subromcall.asm` |
+| 339 | `836bfa9` | 07-11 | `NO-ATTEST basic/ovfcall.asm` |
 | 429 | `3aa26d1` | 07-17 | green (**90 commits red**) |
 | **617** | **`6f8ac0f`** | **07-27** | `FORBIDDEN basic/fat.asm@da93f0c:92` |
 | 639 | `668aed6` | 07-27 | `+ NO-ATTEST basic/missing.asm@da93f0c:1` |
@@ -128,7 +128,7 @@ green corpus, because `audit-citations` was not in that corpus. `668aed6`, the
 same day, added the second finding.
 
 Note the shape: **five reds, every single one ended by a human noticing.** The
-90-commit `subromcall.asm` red is the record.
+90-commit `ovfcall.asm` red is the record.
 
 ### 2.2 🔴 Check 1's precision over its whole life: 0 of 4
 
@@ -139,7 +139,7 @@ Every `[FORBIDDEN]` finding the gate has ever produced, read in context:
 | `a435292` | `disk/driver.asm bsr_have` | "a 65536-**byte copy** that sprayed the whole RAM map" | size qualifier |
 | `a435292` | `disk/kernel-wrblk.asm wroe_incluster` | "record/**byte copy** loop (unchanged since M21b)" | granularity qualifier |
 | `6f8ac0f` | `basic/fat.asm@da93f0c:92→81` | "an independent 34-**byte copy** of the same body" | size qualifier |
-| *(unscanned)* | `sub/fp_sin.asm scs_copy` | "target := source (18-**byte copy**)" | size qualifier |
+| *(unscanned)* | `overflow/fp_sin.asm scs_copy` | "target := source (18-**byte copy**)" | size qualifier |
 
 **Four findings in 761 commits. Four false positives. Zero true positives.** All
 four are the same token, `byte[- ]?cop`, matching across the boundary of a
@@ -158,7 +158,7 @@ window is load-bearing and works.
 > reworded ("copy" → "block move" for LDIR/memcpy in our own driver.asm/kernel.asm)"*
 
 That is the "just reword the sentence" fix, applied 2026-07-04. **The class
-recurred twice more** — `basic/fat.asm` three weeks later, and `sub/fp_sin.asm`
+recurred twice more** — `basic/fat.asm` three weeks later, and `overflow/fp_sin.asm`
 which is sitting unflagged only because it is outside the denominator. In a
 project whose native vocabulary is byte budgets, *"an N-byte copy"* is a phrase
 that will keep being written.
@@ -192,7 +192,7 @@ lean cart's 284 gates*) mangled the header block. The 2026-07-27 text read
 ```
 
 and today reads *"The whole file is behind one"* followed by a different sentence,
-plus *"was inline in page 1, where the / kwtable is a sub.rom tenant"*. Two
+plus *"was inline in page 1, where the / kwtable is a overflow.rom tenant"*. Two
 sentences were truncated mid-clause by a text edit that nothing checked.
 
 ### 2.4b 🔴 A SECOND rule defect of the same shape — found by writing the fix
@@ -208,14 +208,14 @@ longest of the nine has a 153-line header.
 
 | file | attests at line |
 |---|---|
-| `basic/randio-body.inc`, `sub/lineno.asm` | 46 |
-| `sub/bload.asm` | 51 |
+| `basic/randio-body.inc`, `overflow/lineno.asm` | 46 |
+| `overflow/bload.asm` | 51 |
 | `sub/fatprim.asm` | 56 |
-| `sub/save.asm` | 58 |
+| `overflow/save.asm` | 58 |
 | `basic/sprtrap-body.inc` | 59 |
-| `sub/errtrap.asm` | 63 |
-| `sub/lineedit.asm` | 64 |
-| `sub/fp_rnd.asm` | 78 |
+| `overflow/errtrap.asm` | 63 |
+| `overflow/lineedit.asm` | 64 |
+| `overflow/fp_rnd.asm` | 78 |
 
 Same shape as §2.2, one check over: **an arbitrary mechanical approximation
 firing on honest source.** The docstring has always said the attestation must be
@@ -305,7 +305,7 @@ Measured against the whole tree (130 files):
 
 | | token hits | affirmative (RED) |
 |---|---|---|
-| old pattern | 99 | **2** (`basic/fat.asm@da93f0c:81`, `sub/fp_sin.asm scs_copy`) |
+| old pattern | 99 | **2** (`basic/fat.asm@da93f0c:81`, `overflow/fp_sin.asm scs_copy`) |
 | new pattern | 96 | **0** |
 
 The three lost hits are exactly the three size-qualified forms present today; the
@@ -346,7 +346,7 @@ falsely reddened this gate are now permanent test vectors.
   matching currently reads as a cleaner tree; with the floor it is **rc 2**.
 
 Measured cost of closing it: **23 `[NO-ATTEST]` + 1 `[FORBIDDEN]`**. The
-`[FORBIDDEN]` is `sub/fp_sin.asm scs_copy`, cleared by §3.1. The 23 attestations are
+`[FORBIDDEN]` is `overflow/fp_sin.asm scs_copy`, cleared by §3.1. The 23 attestations are
 written in §3.4.
 
 ### 3.3b Check 2: measure the header block, do not approximate it
@@ -362,7 +362,7 @@ check 2 still fires with the wider window.
 
 `basic/missing.asm` (the filed gap) plus the 14 that survive §2.4b's window fix:
 8 under `sub/`, 6 under `basic/*.inc`. **Two of the 15 are in GENERATED files**
-(`sub/basic-resident-abi.inc`, `sub/math-coeffs.inc`) and are therefore written
+(`overflow/basic-resident-abi.inc`, `overflow/math-coeffs.inc`) and are therefore written
 into their generators, `tools/gen_resident_abi.py` and `tools/gen_math_coeffs.py`
 — editing the `.inc` would be undone by the next `make`
 ([[a-generated-input-needs-its-own-pin]]).
@@ -428,7 +428,7 @@ repaired. Comment-only.
 | G6 | `[REVIEW]` advisory | **7**, the same 7 files/names as §2.5 |
 | G7 | rule self-test | 10 of 10 |
 | G8 | `sha256 build/disk.rom` | `2c630d3dfeec727b5ec87c3c3140cfa5fdedc6b6a144d346467e6142b6e33c27` |
-| G9 | `sha256 build/sub.rom` | `b2935188963eda429d61fc6ded6350a8067f1ccc09b5d4a9edc4713da2697e5e` |
+| G9 | `sha256 build/overflow.rom` | `b2935188963eda429d61fc6ded6350a8067f1ccc09b5d4a9edc4713da2697e5e` |
 | G10 | `sha256 build/basic-reloc.rom` | `3f1cd5866314270e3ae325b56f8707e62f26b7d65210f1c1d64510b7c48594af` |
 | G11 | `sha256 build/zerobas-main-eu.rom` | `d061cd58ad4cede795221fef1c0b0c9ae2c0d0c7a090f6a2b8fcef1154d9e28e` |
 | G12 | walls, from CLEAN | low **23 B**, page 1 **356 B**, sub p0 **3869 B**, sub p1 **2324 B** |
@@ -473,7 +473,7 @@ this gate spent 90 commits in.
 
 ```
 2c630d3dfeec727b5ec87c3c3140cfa5fdedc6b6a144d346467e6142b6e33c27  build/disk.rom
-b2935188963eda429d61fc6ded6350a8067f1ccc09b5d4a9edc4713da2697e5e  build/sub.rom
+b2935188963eda429d61fc6ded6350a8067f1ccc09b5d4a9edc4713da2697e5e  build/overflow.rom
 3f1cd5866314270e3ae325b56f8707e62f26b7d65210f1c1d64510b7c48594af  build/basic-reloc.rom
 d061cd58ad4cede795221fef1c0b0c9ae2c0d0c7a090f6a2b8fcef1154d9e28e  build/zerobas-main-eu.rom
 ```
@@ -574,8 +574,8 @@ justifications checked, seven wrong, one right-but-misdirected, one right.**
 inside it**) · `unit-test` · `audit-citations` (8/107/1, self-test 10/10, 7
 advisory) · `preflight-check` (UNGUARDED 0) · `injector-check` · `latch-check`
 16/16 · `dexp5-pin` 16/16 · `linemax-acceptance` 60/60 ·
-`lnblank-acceptance REPEAT=2` **536/536, allowlist empty** · `subrom-acceptance` ·
-`subrom-inttest` (JIFFY delta 28, in 1..64) · `graphics-floor-acceptance`
+`lnblank-acceptance REPEAT=2` **536/536, allowlist empty** · `ovf-acceptance` ·
+`ovf-inttest` (JIFFY delta 28, in 1..64) · `graphics-floor-acceptance`
 (read-back mismatches 0) · `graphics-acceptance` · `probe` (disk + basic + tape) ·
 `fat-error-acceptance` 8/8 + directory check, **over a LIVE FAT layer** (D-DSKJUDGE's
 precondition) · `diskbasic-acceptance` 34/34 · `bdos-acceptance` 12/12 ·

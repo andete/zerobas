@@ -30,8 +30,8 @@ WHAT THIS ASKS, AND WHAT IT DELIBERATELY DOES NOT
     have nothing to do with the switch.
   * It assembles the MAIN image only, and that is measured, not assumed: all
     six switches are referenced from `basic/` alone (`grep -rn` over
-    `basic/`+`sub/`: 14 sites in sysvars.inc, the rest in basic/*.asm and
-    kwtable.inc, ZERO under sub/). If a switch is ever read from a `sub/` file,
+    `basic/`+`overflow/`: 14 sites in sysvars.inc, the rest in basic/*.asm and
+    kwtable.inc, ZERO under overflow/). If a switch is ever read from a `overflow/` file,
     this tool must grow a sub arm — SWITCH_HOMES below is the assertion that
     keeps that honest, and it FAILS if a switch turns up outside `basic/`.
   * One switch at a time. Combinations are 2^6 and the failure this exists to
@@ -55,7 +55,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "probes" / "lib"))
 import probe_tmp  # noqa: E402,F401  (puts temporary folders under the project's own root)
 WORK = ROOT                               # main() sets it to the temporary copy
-COPIED = ("basic", "sub", "cbios/src", "cbios/derived")
+COPIED = ("basic", "overflow", "cbios/src", "cbios/derived")
 OUT = ROOT / "build/switchcheck"
 PASMO = "pasmo"
 
@@ -65,15 +65,15 @@ PASMO = "pasmo"
 # per-switch rather than global.
 SWITCHES = {
     "G6_RESIDENT": ("basic",),
-    "G7_RESIDENT": ("basic", "sub"),
+    "G7_RESIDENT": ("basic", "overflow"),
     "G8_RESIDENT": ("basic",),
     "I1_RESIDENT": ("basic",),
-    "TRAPS_T3": ("basic", "sub"),
+    "TRAPS_T3": ("basic", "overflow"),
     "TRAPS_T4": ("basic",),
 }
 
 SRC = {"basic": ("cbios/src/main_msx1_eu_basic.asm", ["-I", "cbios/src", "-I", "cbios/derived/asm"]),
-       "sub": ("sub/sub.asm", ["-I", "sub"])}
+       "overflow": ("overflow/overflow.asm", ["-I", "overflow"])}
 
 
 def scope_holds() -> bool:
@@ -82,7 +82,7 @@ def scope_holds() -> bool:
     Per switch now: a switch read from a tree it does not DECLARE is a switch
     whose flip this tool does not actually cover."""
     bad = []
-    for d in ("basic", "sub"):
+    for d in ("basic", "overflow"):
         for p in sorted((ROOT / d).rglob("*")):
             if p.suffix not in (".asm", ".inc") or not p.is_file():
                 continue
@@ -113,7 +113,7 @@ def swap(name: str, frm: str, to: str) -> None:
 
 
 def assemble(tag: str, trees=("basic",)) -> tuple[int, str]:
-    """Assemble every tree the switch declares. A `sub/`-read switch that only
+    """Assemble every tree the switch declares. A `overflow/`-read switch that only
     ever built `basic/` was a PASS about the half that could not break."""
     OUT.mkdir(parents=True, exist_ok=True)
     for tree in trees:
@@ -145,7 +145,7 @@ def check() -> int:
     switches = WORK / "basic/switches.inc"
     orig = switches.read_text()
     results = []
-    rc, err = assemble("baseline", ("basic", "sub"))
+    rc, err = assemble("baseline", ("basic", "overflow"))
     if rc:
         print(f"REFUSING: the UNMODIFIED tree does not assemble — "
               f"{err}\nNothing below would mean anything.")

@@ -1,4 +1,4 @@
-# shared-body-check allowlist: a `.inc` under basic/ or sub/ that NO source
+# shared-body-check allowlist: a `.inc` under basic/ or overflow/ that NO source
 # includes, kept deliberately, with the reason. One entry per line:
 #     <basename> <reason>
 #
@@ -8,6 +8,6 @@
 
 # 🗄️ `lineedit-body.inc` was DELETED 2026-08-31 (Joost's call). It was the only
 # .inc nothing assembled, and its copy of the relink loop had DIVERGED from the
-# live one in sub/lineedit.asm after D-TRUNCLOAD bounded that walk to `>=`.
+# live one in overflow/lineedit.asm after D-TRUNCLOAD bounded that walk to `>=`.
 # The eviction commit 136aee8 keeps the historical content. This file is now
 # EMPTY of entries, which is the state the gate wants: every .inc is assembled.

@@ -161,7 +161,7 @@ alive.
 ## Build
 
 ```sh
-make            # build/disk.rom + build/sub.rom
+make            # build/disk.rom + build/overflow.rom
 make disk       # just build/disk.rom
 make build/zerobas-main-eu.rom  # the main ROM, build/zerobas-main-eu.rom (C-BIOS from cbios/ + BASIC)
 make release    # make + the main ROM + the disk extension
@@ -526,7 +526,7 @@ preserved or the crunch probe regresses:
   verb (`basic/clear.asm`, `basic/usr.asm`, `basic/print.asm`, …) added to both
   `basic/main.asm` (include) and the `Makefile` `DEPS`.
 - **Out of ROM space?** The repack main ROM is near-full; overflow goes to a
-  zerobas-sub tenant. See the [sub-ROM tenant playbook](subrom-tenant-playbook.md)
+  zerobas-overflow tenant. See the [sub-ROM tenant playbook](overflow-tenant-playbook.md)
   for the decision tree (leaf → whole tenant; non-leaf touching `eval`/`float-arith`
   → glue-in-main + pure-RAM-leaf split), the ABI recipe, and the gates. Measure the
   wall + classify *before* implementing (the arrays lesson).

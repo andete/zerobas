@@ -30,8 +30,8 @@ next to ON_TOKEN).
 **Kwtable ordering hazard (hard):** "ERR" is a prefix of "ERROR"; `match_kw` returns the
 FIRST matching entry, so the kwtable entry for **`ERROR` MUST precede `ERR`** (else "ERROR"
 crunches to ERR+"OR"). `ERL` has no prefix conflict. Add all three to the kwtable
-(basic/kwtable.inc — the sub-side crunch/decrunch table; **mind SUB_PARTS staleness**
-[makefile-subparts-stale-tenant], force-rebuild sub.rom). `ERR`/`ERL` are value tokens →
+(basic/kwtable.inc — the sub-side crunch/decrunch table; **mind OVF_PARTS staleness**
+[makefile-subparts-stale-tenant], force-rebuild overflow.rom). `ERR`/`ERL` are value tokens →
 also need detokeniser entries; `ERROR` is a statement token.
 
 ---
@@ -152,7 +152,7 @@ lesson: measure per-region byte budgets empirically]). Procedure:
 1. Implement (a)–(g) main-side, `make build/basic-reloc.rom`, read `__MEAS_LOW_END` /
    `__MEAS_PAGE1_END`.
 2. If page-1 or low overruns: move the pure-RAM leaves to the sub-ROM per
-   [subrom-tenant-playbook] shape A/C — **`record_errline`** (pure RAM) and the **ERR/ERL**
+   [overflow-tenant-playbook] shape A/C — **`record_errline`** (pure RAM) and the **ERR/ERL**
    FAC-return evaluators are the natural cuts; keep `raise_error` + the sites + `err_msgtab`
    main-side (they are `jp`-reached / main-data). Sub-ROM has ~10 KB free per page.
 3. Re-measure; prove main fits and by how much; run `check_tenant_closure`/`check_resident_abi`

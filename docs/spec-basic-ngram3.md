@@ -8,11 +8,11 @@
 
 ## 1. The shape
 
-Five sites drove `SUBROM_IDX_LINEEDIT` with the identical 14 B run — LIST
+Five sites drove `OVF_IDX_LINEEDIT` with the identical 14 B run — LIST
 (`list.asm`), and the line STORE, DELETE, RENUM and AUTO (`program.asm`):
 
-    ld ix,SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_LINEEDIT
-    call subrom_call / jp c,subrom_absent_error / ld a,(LE_STATUS) / or a
+    ld ix,OVF_ENTRY_BASE_P1 + 3*OVF_IDX_LINEEDIT
+    call ovf_call / jp c,ovf_absent_error / ld a,(LE_STATUS) / or a
 
 70 B in all; a 15 B body plus five 3 B calls is 30 B. 🎯 **And four of the five
 set `LE_OP` immediately before it**, so `le_call_op` is a 3 B second *entry*

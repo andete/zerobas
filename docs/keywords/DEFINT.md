@@ -258,8 +258,8 @@ value.
 ## Where it lives
 
 `ex_deftype` in [basic/usr.asm](../../basic/usr.asm) serves all four
-statements; it hands the line to the sub-ROM routine `deftype_tenant` in
-[sub/deftype.asm](../../sub/deftype.asm), which reads which statement it was
+statements; it hands the line to the overflow ROM routine `deftype_tenant` in
+[overflow/deftype.asm](../../overflow/deftype.asm), which reads which statement it was
 from the token, checks the letters and fills the 26-entry type table. Each
 variable reference consults that table (`deftbl_lookup` in
 [basic/vars.asm](../../basic/vars.asm)).

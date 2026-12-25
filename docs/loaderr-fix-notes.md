@@ -241,7 +241,7 @@ knife outlived its run. Every cut is a **VALUE**, and every discriminator is the
 | K-BN3 | the body's mount-arm `jp c,bl_load_error` → `jp c,bl_notfound` | **`bload-nodisk` alone**; the other two stay green | **EXACT** |
 | K-BN4 | the stub's `dec a` → `inc a` (both statuses raise) | `bload-nodisk` alone | **EXACT** |
 
-Each knife moved exactly the ROM its file predicts — K-BN1/2/3 `sub.rom` only,
+Each knife moved exactly the ROM its file predicts — K-BN1/2/3 `overflow.rom` only,
 K-BN4 the main ROM only.
 
 ⚠️ **K-BN1 AND K-BN2 EXIT 2, NOT 1, ON `fat-error-acceptance`, AND THAT IS THE
@@ -307,7 +307,7 @@ The item said the shape is *"a fourth `BL_STAT` value plus a new error face,
 i.e. a message-table entry"*, that **"zerobas has neither the message nor an ERR
 code for it"**, and that the code is **54**.
 
-* The **message ships**: [`sub/errmsg.asm`](../sub/errmsg.asm) `em_bad_filemode`,
+* The **message ships**: [`overflow/errmsg.asm`](../overflow/errmsg.asm) `em_bad_filemode`,
   `db "Bad file mode",0`, migrated by D-MSGMIGRATE.
 * The **ERR code ships and is already raised** — `ld a,61` at
   `basic/strvar.asm` and twice in `basic/field.asm`, and `raise_error`'s sparse
@@ -339,7 +339,7 @@ were free.
 
 ⚠️ **THE HAZARD IS NAMED, NOT DISCOVERED LATER: BLOAD CAN NEVER RAISE ERR 1**
 through this cell, because 1 means "printed". Written down at the cell
-(`basic/sysvars.inc`), at both arms (`sub/bload.asm`) and at the stub.
+(`basic/sysvars.inc`), at both arms (`overflow/bload.asm`) and at the stub.
 
 ⚠️ **AND ONLY ONE ARM MOVED.** `bload-body.inc`'s `jp nz,bl_badmode` is the `$FE`
 mismatch alone; the `jp c,bl_load_error` two lines above is an I/O failure on the
@@ -363,7 +363,7 @@ failures**:
 
 | knife | cut | predicted | measured |
 |---|---|---|---|
-| **K-BM1** | `bl_badmode`'s `ld a,61` → `ld a,53` (a VALUE; the discriminator is the MESSAGE) | the three wrong-kind rows read `File not found`; `dsk-bloadnone` GREEN | ✅ **EXACT**, rc 1, 12/15 — and **`sub.rom` only** moved |
+| **K-BM1** | `bl_badmode`'s `ld a,61` → `ld a,53` (a VALUE; the discriminator is the MESSAGE) | the three wrong-kind rows read `File not found`; `dsk-bloadnone` GREEN | ✅ **EXACT**, rc 1, 12/15 — and **`overflow.rom` only** moved |
 | **K-BM2** | the stub's `jp raise_error` → `jp load_error` | **four** rows: the three plus `dsk-bloadnone`, and `dsk-bloadmoderun` reads `load error / [RANON]` | ✅ **EXACT**, rc 1, 11/15 — **the pre-fix reading reproduced verbatim**; main ROM only |
 | **K-BM3** | probe-side: `ANCHOR = {}` | rc **2** on the must-NOT-contain `PRINT` | ✅ **EXACT**, rc 2, and the reading is `20 PRINT"[RAN";"ON]" / RUN / [RANON]` |
 

@@ -51,7 +51,7 @@ def load_syms():
     """label -> address, per image. A byte in sub/ is worth far less than a byte
     in main's low region, so a bare hit count is not a price."""
     out = {}
-    for tag, path in (("main", "build/basic-reloc.sym"), ("sub", "build/sub.sym")):
+    for tag, path in (("main", "build/basic-reloc.sym"), ("sub", "build/overflow.sym")):
         d = {}
         f = ROOT / path
         if f.exists():
@@ -304,7 +304,7 @@ def main(argv):
     print(f"  TOTAL ceiling: {sum(grand.values())} B "
           f"(a CEILING; FLAGS/REGS rows need each site read)")
     print()
-    print("🔴 THE REGION OF AN `.inc` IS ITS INCLUDE SITE, AND A BODY CAN HAVE TWO.\nbasic/sv-tne.inc is included into sub/save.asm AND basic/save.asm, so its\nbytes are in MAIN PAGE 1 as well -- this table filed it under sub and D-PEEPINC\nfound 3 B of main page 1 there that the by-region reading said was not available.\nSame shared-*-body.inc blindness D-JRSLICE hit from the other side.\nBY REGION -- what the bytes are actually WORTH. Main's low region had"
+    print("🔴 THE REGION OF AN `.inc` IS ITS INCLUDE SITE, AND A BODY CAN HAVE TWO.\nbasic/sv-tne.inc is included into overflow/save.asm AND basic/save.asm, so its\nbytes are in MAIN PAGE 1 as well -- this table filed it under sub and D-PEEPINC\nfound 3 B of main page 1 there that the by-region reading said was not available.\nSame shared-*-body.inc blindness D-JRSLICE hit from the other side.\nBY REGION -- what the bytes are actually WORTH. Main's low region had"
           "\n38 B free and page 1 124 B on 2026-08-28; sub had 2444 + 1622 B, so a"
           "\nsub-ROM byte is not a carve, it is a rounding error.")
     perreg = collections.Counter()

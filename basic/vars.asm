@@ -719,15 +719,15 @@ ssk_store:                                  ; str_set_at (str-engine.asm, LET's
                 ld      (TEMPPT),hl         ; release the source
                 ret
 
-; --- parse_lineno: the resident stub for the sub-ROM line-number scanner ------
-; The scanner body is page-1 tenant SUBROM_IDX_PARSELN (sub/lineno.asm).
+; --- parse_lineno: the resident stub for the overflow ROM line-number scanner ------
+; The scanner body is page-1 tenant OVF_IDX_PARSELN (overflow/lineno.asm).
 ; in:  HL -> the first digit. out: BC = the number, HL = LINEBUF pointer at the
-; body; A clobbered. HL rides in through subrom_call/CALSLT; the two results
+; body; A clobbered. HL rides in through ovf_call/CALSLT; the two results
 ; ride back in PLN_NUM/PLN_PTR, because CALSLT owns the registers on the way out.
 ; Evidence: tools/pin_plan.py.
 parse_lineno:
-                call    sc_inl1             ; reduced build w/o sub-ROM (never on
-                db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_PARSELN)
+                call    sc_inl1             ; reduced build w/o overflow ROM (never on
+                db      low (OVF_ENTRY_BASE_P1 + 3*OVF_IDX_PARSELN)
                                             ; the merged machine, which always ships it)
                 ld      bc,(PLN_NUM)        ; the parsed number
                 ld      hl,(PLN_PTR)        ; LINEBUF pointer at the body

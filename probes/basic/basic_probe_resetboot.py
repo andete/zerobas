@@ -5,13 +5,13 @@
 the machine boots back into BASIC, and BASIC works.
 
 zerobas stayed on C-BIOS's boot screen after a reset: RAM survives it, and
-a cell from the session before made ctl_reset call the sub ROM before
+a cell from the session before made ctl_reset call the overflow ROM before
 INIT had scanned for it (evidence/resetboot_trace.out).
 
 openMSX driven directly (the basic_probe_bootkey.py shape): boot to the
 prompt, optionally store `10 PRINT 9`, issue openMSX's `reset`, wait for the
 prompt again, then type LIST (the program must be gone, as on the VG-8020)
-and a line through the string heap and the float formatter -- both sub-ROM
+and a line through the string heap and the float formatter -- both overflow ROM
 paths, which is where the defect lived. Rows: idle / prog x VG-8020 (the
 control) and both builds. Clean room: typed BASIC and the screen.
 """

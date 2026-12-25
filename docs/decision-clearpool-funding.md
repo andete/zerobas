@@ -89,7 +89,7 @@ all: [`basic/interp.asm`](../basic/interp.asm) `init` calls it at line 65, but
 `init_ext_roms` — which discovers the sub-ROM slot and installs the trampoline —
 runs at line 67. **`init_filechan` runs before the sub-ROM is callable.**
 Promoting it needs a boot reorder, which is far more than 27 B is worth. Same
-class of hazard already flagged for `sub_int_install`/`try_sub_slot`; it was
+class of hazard already flagged for `sub_int_install`/`try_ovf_slot`; it was
 simply not applied to `init_filechan`.
 
 ### Still excluded on purpose
@@ -98,7 +98,7 @@ simply not applied to `init_filechan`.
   one: on the `RETURN`-from-trap path, and the T4/T5 gates measure handler cost
   in *jiffies* ([[traps-t4-sprite-slice]]). Same for `event_poll` / `ep_live`.
 - **`psv_*`** (`playsvc.asm`, 48+35+28 B) — serviced from the ISR.
-- **`sub_int_install` / `try_sub_slot`** — they are what make sub-ROM calls work.
+- **`sub_int_install` / `try_ovf_slot`** — they are what make sub-ROM calls work.
 - **`gosub_push`** (40 B, 3 callers) — hot control flow.
 - **`parse_disk_fcb`** (28 B, 10 callers) — the stubs cost more than the move.
 
@@ -114,7 +114,7 @@ BIOS-blind tool talking, and it is wrong.** With BIOS counted `do_save` has
 | `TAPOON` / `TAPOUT` / `TAPOOF` | `SAVE"CAS:"` writes tape **in real time** through the BIOS |
 | `CHPUT` / `LPTOUT` / `CALSLT` | console + printer output |
 | `div10` / `d10_lp` / `d10_skip` | via `list_walk`→`list_num`, ASCII SAVE detokenising a line number |
-| `subrom_call` / `subrom_absent_error` | cluster-local plumbing, re-expressible |
+| `ovf_call` / `ovf_absent_error` | cluster-local plumbing, re-expressible |
 
 The tape entries are the core of what `SAVE` *is*, and tape I/O is timing-
 critical ([[tape-realtime-read-buffering]]) — reaching them through `CALSLT`
@@ -183,7 +183,7 @@ means "no unrewritable escape", **not** "move it and it works": `mk_rvdesc` is
 main LOW REGION and is switched out under a page-0 CALSLT, and the other two
 callees (`fld_find`, `fch_select`) are main PAGE 1 — legal in principle, but
 the sub-ROM has **no import mechanism for main page-1 addresses**.
-[`sub/basic-resident-abi.inc`](../sub/basic-resident-abi.inc) is generated with
+[`overflow/basic-resident-abi.inc`](../overflow/basic-resident-abi.inc) is generated with
 a `< $3FE5` ceiling check because it exists for the opposite direction (page-1
 tenants calling the low region). No page-0 tenant has ever called main page 1.
 
@@ -195,8 +195,8 @@ So the carve was **split at the table lookup, not at the routine boundary**:
 | slice copy + descriptor build | tenant (`sub/fldlook.asm`, index 12) | a pure RAM leaf |
 | `mk_rvdesc` | inlined sub-side (10 B) | cheaper and less fragile than a second generated address-import file |
 
-The located entry pointer rides in **HL**, which `subrom_call` passes straight
-through CALSLT — nothing marshals through a param block. `subrom_call`'s CF
+The located entry pointer rides in **HL**, which `ovf_call` passes straight
+through CALSLT — nothing marshals through a param block. `ovf_call`'s CF
 means "sub-ROM absent" and never "found", so the stub asserts the found-CF
 itself; it is the side that ran `fld_find`.
 

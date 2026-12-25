@@ -499,7 +499,7 @@
       are NOT free — the 102 B run at `$E15A` holds five undeclared `basic`
       cells.
       🛑 **11 `MERGE`** — SHAPE. It must TOKENISE each line (main's job, via the
-      sub-ROM), so a disk-side loop needs per-line call-backs that `FOPEN_SEL`'s
+      overflow ROM), so a disk-side loop needs per-line call-backs that `FOPEN_SEL`'s
       aliasing forbids. §8.9 already lists the reference's shape here as NOT
       MEASURED.
       🟡 **✅ THE *SHAPE* BLOCKER IS DISSOLVED 2026-09-21 (§6.6ap, D-MERGESHAPE,
@@ -569,7 +569,7 @@
       `DISKOP_OP` — and `FOPEN_SEL` ALIASES it, so every missing file would have
       reported a disk error (*a shared tail is a label, not a decision*). And
       the selector must be re-asserted on EVERY crossing, because main runs the
-      sub-ROM tokeniser between byte reads.
+      overflow ROM tokeniser between byte reads.
       🔬 `disk_probe_merge` 123, `disk_probe_load_ascii` 35,
       `disk_probe_save_ascii` 42 — all differential against the CF-3300 and
       identical; `mergewin_probe.py` CLEAN on both fixtures with its control
@@ -586,8 +586,8 @@
       TIER 2 now. Do not re-ask; do not pick it up until that work starts.
       ~~🙋 **TIER QUESTION FOR JOOST (2026-10-08)**~~ -- and S10.C IS BIGGER THAN ITS
       PLAN SAID. Mapped before building: a disk channel's INPUT text rules (the
-      Ctrl-Z end, the numeric item's PEEK, EOF) live in the sub-ROM SEQIO tenant
-      (basic/input.asm `seq_call`, SUBROM_IDX_SEQIO). That tenant runs in PAGE 1,
+      Ctrl-Z end, the numeric item's PEEK, EOF) live in the overflow ROM SEQIO tenant
+      (basic/input.asm `seq_call`, OVF_IDX_SEQIO). That tenant runs in PAGE 1,
       and `$FE8A` is a CALLF into disk.rom, ALSO page 1 -- a page-1 tenant cannot
       call it without switching itself out. So S10.C is not "point the byte
       source at a hook": the text rules would have to be rebuilt INSIDE disk.rom
@@ -629,7 +629,7 @@
       A full 256 B record is written AT ONCE by main's own engine as disk.rom
       assembles it (`fat_flush_data_sector`), with the write cursor -- first
       cluster, cluster, sector, directory position -- kept in the row's spare
-      bytes. The sub-ROM's t_fch_save/t_fch_load leave a mode-3 row alone and
+      bytes. The overflow ROM's t_fch_save/t_fch_load leave a mode-3 row alone and
       re-cache its block address; LOF reads the FCB's size;
       hkk_open_check matches a mode-3 channel by its FCB name. D-CLEARCLOSE
       (9b8c0291) settled the one design risk first: no channel survives the
@@ -660,7 +660,7 @@
       day: both `ei`s DID ship** (c6d03ec8's message and this line said they
       did not -- the squash carried them). They are kept, as interrupt hygiene
       and nothing more: a CALLF's return leaves interrupts off where every older
-      path ran on through subrom_call's `ei`, and a long handler should not
+      path ran on through ovf_call's `ei`, and a long handler should not
       starve the keyboard between sector ops. No row witnesses either.
       🔴 **AND A STOPWATCH WAS WRONG TWICE ON THE WAY:** keyed on the cursor ROW
       settling, it read the parked build at "27.1 s vs 13.4" -- a silent loop
@@ -757,7 +757,7 @@
       🔴 **AND D-ASAVEFULLSTAMP'S RULE HAD TO MOVE WITH IT.** The first build
       turned diskfull-acceptance's `astamp` red: the CF-3300 stamps SA.BAS
       with the 1024 B that fit on a full disk, ours left 0/0. The rule was
-      `ffds_full`, in the SUB-ROM's flush, which main's old path reached
+      `ffds_full`, in the overflow ROM's flush, which main's old path reached
       through its stub; disk.rom's flush does not carry it (it serves the
       BDOS too). It is in `hco_asav` now, for 66 only.
       📍 **NO SELECTOR OF ITS OWN BECAUSE THERE WAS NO BYTE FOR ONE:** a first
@@ -773,6 +773,6 @@
       [`asavedout_knives.out`](../../evidence/asavedout_knives.out)): K-AD1 (no
       `PRDEV` store) -> crt, K-AD2 (no partial stamp) -> astamp, K-AD3 (no
       `fat_io_close` at the end) -> plain/big/crt -- each moved EXACTLY those rows (3/3 predicted).
-      ➡️ **Still left:** BSAVE to disk runs the SUB-ROM tenant's copy of the
+      ➡️ **Still left:** BSAVE to disk runs the overflow ROM tenant's copy of the
       engine (no hook -- a foreign disk ROM would still get ours, the reason
       D-SAVEPORT moved tokenised SAVE), the input side (S10.C), the speed.

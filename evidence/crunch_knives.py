@@ -23,7 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import knife_guard
 
 TMP = "/tmp/zerobas"
-TKF, PRG = "sub/tkfloat.asm", "basic/program.asm"
+TKF, PRG = "overflow/tkfloat.asm", "basic/program.asm"
 ROW = re.compile(r"^[a-z]+\.")
 
 KNIVES = [

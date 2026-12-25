@@ -104,7 +104,7 @@ last time). It is filed rather than skipped, with a price:
 `dispatch_line` runs `is_cmd` against the **raw `LINEBUF`, before `tokenise`**,
 so direct mode never sees `$0E` — the number is still ASCII. The parse is
 therefore a different mechanism: `parse_lineno` (itself a **sub-ROM tenant**,
-`SUBROM_IDX_PARSELN`), not GOTO's token grammar. **One rule, two mechanisms** —
+`OVF_IDX_PARSELN`), not GOTO's token grammar. **One rule, two mechanisms** —
 the same shape D-FNARG2 found for filenames.
 
 Estimated ~15–17 B against **8 B** remaining, so R2 needs a carve. Its row is

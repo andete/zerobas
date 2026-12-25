@@ -146,11 +146,11 @@ prints an absolute `FRE(0)`.
 
 `ev_ff_fre` in [basic/expr.asm](../../basic/expr.asm) picks the form from the
 argument's type (`ev_fre_num` for a number); the string-heap code in
-[sub/strheap.asm](../../sub/strheap.asm) answers the two pools' sizes. For
+[overflow/strheap.asm](../../overflow/strheap.asm) answers the two pools' sizes. For
 `FRE(0)`, `fre_go` in [basic/main.asm](../../basic/main.asm) takes off
-what [sub/frelive.asm](../../sub/frelive.asm) works out the reference would
-be holding at that point of the statement. That code runs in the sub-ROM's
-page 1 (it moved there from the second sub-ROM on 2026-11-03; the file kept
+what [overflow/frelive.asm](../../overflow/frelive.asm) works out the reference would
+be holding at that point of the statement. That code runs in the overflow ROM's
+page 1 (it moved there from the second overflow ROM on 2026-11-03; the file kept
 its path).
 
 ## Related concepts

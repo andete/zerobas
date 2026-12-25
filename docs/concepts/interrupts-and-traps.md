@@ -258,7 +258,7 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 - **An error handler ran with the interrupt off** (fixed 2026-10-29,
   D-LATEINT, found by a test program). Without a disk, `OPEN "NUL:"` is
   `Bad file name`, raised from inside a statement zerobas keeps in its second
-  sub-ROM. The error left that code without switching the interrupt back on,
+  overflow ROM. The error left that code without switching the interrupt back on,
   so the `ON ERROR` handler ran with it off until the handler first used a
   variable, and a frame interrupt came about 10 ms late. Three array moves held
   it off as well: `DIM` clearing a new array, a new variable moving the arrays
@@ -324,7 +324,7 @@ commit fff98e8). The others came from zerobas's `traps-bios.patch`, now C-BIOS's
 ([cbios/src](../../cbios/src)), measured on the
 VG-8020 ([AE_trapref.out](../../evidence/AE_trapref.out) ..
 [AE_trapref3.out](../../evidence/AE_trapref3.out)) and written as a C-BIOS
-change. None of it touches page 1, so a sub-ROM routine holding that part of
+change. None of it touches page 1, so an overflow ROM routine holding that part of
 memory never costs a frame.
 Ctrl-STOP is read with the BIOS `BREAKX` by the run loop (`rp_exec` and
 `rp_break` in [basic/program.asm](../../basic/program.asm)).

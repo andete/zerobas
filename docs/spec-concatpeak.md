@@ -32,7 +32,7 @@ keeps moving is a claim with a shelf life.
 
 ## 2. The real mechanism
 
-`sh_append` ([sub/strheap.asm `sh_append`](../sub/strheap.asm)) — op 2, the concat
+`sh_append` ([overflow/strheap.asm `sh_append`](../overflow/strheap.asm)) — op 2, the concat
 accumulator step — **never appends in place.** For any non-empty total it:
 
 ```
@@ -134,7 +134,7 @@ open half on every run: **65/65 gated rows agree, 7 reported.**
 
 ## 7. What shipped, and what it cost
 
-`sap_try_extend` in [sub/strheap.asm](../sub/strheap.asm). The heap grows
+`sap_try_extend` in [overflow/strheap.asm](../overflow/strheap.asm). The heap grows
 **downward from `FRETOP`** (`heap_alloc`: `candidate = FRETOP - LEN`, then
 `ld (FRETOP),hl`), so the most recent body sits exactly **at** `FRETOP` — and in
 `A$ + B$` that body is the operand-1 snapshot `str_concat_tail` made one step
@@ -144,7 +144,7 @@ It also leaves **no garbage**: the new body `[F-ext, F+lenR)` covers the old one
 exactly, where the realloc path abandoned `lenR` bytes.
 
 **109 B of sub page 0 (2444 → 2335), zero bytes of main.** The main ROM hashes
-are byte-identical across the change; only `build/sub.rom` moved.
+are byte-identical across the change; only `build/overflow.rom` moved.
 
 ### The model moved, which is the actual claim
 

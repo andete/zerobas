@@ -31,7 +31,7 @@ the statements are joined with `:` instead.
 
 S1 failed first time. The cause was not the code: the sweep's instruction keys
 **keep the spacing** around `+`/`*`
-(`ld ix,subrom_entry_base_p0 + 3*subrom_idx_graphics`), and my pattern had none.
+(`ld ix,ovf_entry_base_p0 + 3*ovf_idx_graphics`), and my pattern had none.
 It matched **nothing** — and reported *"0 open-coded runs left"*.
 
 Here that was caught because the arm also expects the *body* to still match

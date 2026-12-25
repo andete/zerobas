@@ -15,7 +15,7 @@ def load(path):
         if m: syms.setdefault(m.group(1), int(m.group(2), 16))
     return syms
 
-TABLES = {"basic": load("build/basic-reloc.sym"), "sub": load("build/sub.sym")}
+TABLES = {"basic": load("build/basic-reloc.sym"), "sub": load("build/overflow.sym")}
 
 # NAME equ <anything>   ; ... $XXXX ...
 ROW = re.compile(r"^\s*([A-Za-z_.][A-Za-z0-9_.]*)\s*:?\s+equ\s+([^;]+?)\s*;(.*)$", re.I)

@@ -199,7 +199,7 @@ The one rung not yet proven is **RAM usage**: `LOG` uses the same amount of free
 
 - Main ROM: `evmc_log` in [basic/expr.asm](../../basic/expr.asm) reads the
   argument and rejects zero and negative values before anything is computed.
-- Sub-ROM: `fp_log` in [sub/fp_log.asm](../../sub/fp_log.asm) does the
+- Overflow ROM: `fp_log` in [overflow/fp_log.asm](../../overflow/fp_log.asm) does the
   calculation, with this project's own polynomial.
 - The design notes are in
   [mathpack.md](../mathpack.md) §4.

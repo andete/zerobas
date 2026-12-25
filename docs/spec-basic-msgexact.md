@@ -153,7 +153,7 @@ prior objection does not apply.
 [`spec-basic-msgenc-carve.md "9. Sign-off questions"`](spec-basic-msgenc-carve.md) Q4 resolved
 "does the encoding belong in the sub-ROM?" with **no**, because the decoder runs
 on the abort path, *"which must work when the sub-ROM is absent"* —
-`subrom_absent_error` prints `err_subrom_absent`, an alias of `err_illegal_fn`.
+`ovf_absent_error` prints `err_subrom_absent`, an alias of `err_illegal_fn`.
 
 That argument is about the **decoder** and about **one** message. For the 14
 holes it is void, and the build output says why: **`tokenise` is itself a sub-ROM

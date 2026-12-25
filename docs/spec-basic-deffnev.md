@@ -84,9 +84,9 @@ and `IF FN_MAXP < 9` shipping underneath it.
 
 **MEASURED this session:** *no* page-0 tenant in this tree calls main page 1 by
 absolute address, and there is no mechanism for it.
-`sub/basic-resident-abi.inc` is generated for **page-1** tenants calling main's
+`overflow/basic-resident-abi.inc` is generated for **page-1** tenants calling main's
 **low** region and asserts every symbol is below the low ceiling;
-`sub/deftype.asm` clones `skip_spaces` sub-locally for exactly this reason.
+`overflow/deftype.asm` clones `skip_spaces` sub-locally for exactly this reason.
 
 `tools/carve_scout.py --entries skip_spaces,is_letter,var_name_key,var_str_type,if_skip_to_else`
 says **page-0-tenant CLEAN**, so the closure is legal — but legality is not
@@ -95,7 +95,7 @@ reachability. `var_name_key` and `deftbl_lookup` need sub-side clones. That is
 the *"~46 B of new tenant glue"* estimate did not carry.
 
 ⚠️ Conversely `var_find_typed` / `var_alloc_or_find` are **not** a problem and
-the scout says why: they reach `subrom_call`, which a tenant may not re-enter —
+the scout says why: they reach `ovf_call`, which a tenant may not re-enter —
 but the tenant *is* the sub-ROM, and `scv_find` / `scv_alloc` sit in
 `sub/arrays.asm`, one page-local `call` away.
 
@@ -126,7 +126,7 @@ nothing. Two dispatch arms and a tail: **−8 B, predicted 11, measured 8.**
   the scaffold in [`deffn-impl-2026-08-22.md`](deffn-impl-2026-08-22.md) §3, and
   a strictly weaker reading than that one, which at least RAN.
 * **The servicer has never executed.** Its register discipline, its use of `A` as
-  `subrom_call`'s documented result, and the claim that `str_eval` may be offered
+  `ovf_call`'s documented result, and the claim that `str_eval` may be offered
   the body as well as the actuals are all UNMEASURED.
 * **`ex_deffn` was not evicted.** Sketched at 52 → ~35 B, but the honest version
   needs an out-of-memory disposition the tenant cannot set (`penderr_set` is
@@ -147,7 +147,7 @@ nothing. Two dispatch arms and a tail: **−8 B, predicted 11, measured 8.**
 | cross-region dup-span carve | 43 | **measured available, not proved safe** — [`spec-basic-dupspan2.md`](spec-basic-dupspan2.md) §6; test `check_tenant_closure.py`'s blindness to `equ` FIRST |
 | `ex_deffn` eviction | ~10–17 | sketched, §5 |
 | `tools/clone_scout.py` near-clone refactors | ~96 est | a DIFFERENT class from dup-span: shared helpers, not `equ` aliases. 10 groups, unspent |
-| passing the servicer's answer in `E` | ~9 | `subrom_call`'s own comment documents DE as a tenant argument; unverified while the tenant is a stub |
+| passing the servicer's answer in `E` | ~9 | `ovf_call`'s own comment documents DE as a tenant argument; unverified while the tenant is a stub |
 
 🔴 **`FN_WANT0` is NOT on this list any more.** §5.
 
@@ -155,5 +155,5 @@ nothing. Two dispatch arms and a tail: **−8 B, predicted 11, measured 8.**
 `carve_scout.py --entries` over `missing.asm`, `printusing.asm`, `list.asm`,
 `usr.asm`, `repl.asm` and `field.asm` — 417 to 606 B each if they moved — all
 return **NOT page-0-evictable**, with 310+ absent-region callees reached THROUGH
-main page 1 apiece. `sub/deftype.asm`'s own header said so in 2026: *most
+main page 1 apiece. `overflow/deftype.asm`'s own header said so in 2026: *most
 statements reach `eval`, and eval bottoms out in the float pack.*

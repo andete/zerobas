@@ -239,7 +239,7 @@ not fit does it call the collector, once, and then give error 14. On it stand
 checked against 255 before it takes room) and `str_store`, which lets a variable
 adopt a temporary's characters instead of copying them.
 
-The rest is in the sub ROM, [sub/strheap.asm](../../sub/strheap.asm):
+The rest is in the overflow ROM, [overflow/strheap.asm](../../overflow/strheap.asm):
 `sh_ctl_reset` derives the floor from `HIMEM` and the size `CLEAR` recorded,
 `sh_free_gap` answers `FRE("")`, `sh_free_vars` answers `FRE(0)`, and the
 collector lives there.

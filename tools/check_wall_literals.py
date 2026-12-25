@@ -52,7 +52,7 @@ believe and one they learn to ignore.
 values are BOTH correct, and each is decided mechanically, not by name:
 
   PER-BUILD   the two sym tables disagree about the name, so there is no single
-              value to check against (`SUB_BUILD` is 1 in sub, 0 in basic).
+              value to check against (`OVF_BUILD` is 1 in sub, 0 in basic).
   CONDITIONAL the asm source defines the name more than once, under an assembler
               IF -- only one arm is live and the text carries both
               (`ERRNO_STROOM`).
@@ -66,7 +66,7 @@ values are BOTH correct, and each is decided mechanically, not by name:
 import os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SYM = {"basic": "build/basic-reloc.sym", "sub": "build/sub.sym"}
+SYM = {"basic": "build/basic-reloc.sym", "overflow": "build/overflow.sym"}
 ALLOW = "tools/wall-literal-allow.txt"
 
 
@@ -82,7 +82,7 @@ def load_syms(path):
 
 def asm_files(root):
     out = []
-    for d in ("basic", "sub"):
+    for d in ("basic", "overflow"):
         p = os.path.join(root, d)
         if not os.path.isdir(p):
             continue

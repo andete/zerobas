@@ -319,7 +319,7 @@ rule has not been walked. Filed in `TODO.md`, not fixed here.
 | # | gate | predicted |
 |---|---|---|
 | G1 | `sha256 build/disk.rom` | `2c630d3d…` (unchanged) |
-| G2 | `sha256 build/sub.rom` | `b2935188…` (unchanged) |
+| G2 | `sha256 build/overflow.rom` | `b2935188…` (unchanged) |
 | G3 | `sha256 build/basic-reloc.rom` | `3f1cd586…` (unchanged) |
 | G4 | `sha256 build/zerobas-main-eu.rom` | `d061cd58…` (unchanged) |
 | G5 | walls | low **23**, page 1 **356**, sub p0 **3869**, sub p1 **2324** |
@@ -451,8 +451,8 @@ after the `TODO.md` edit) · `preflight-check` **95 guarded / 0 unguarded** ·
 `injector-check` **325 files, 3 records, 0 offenders, self-test 4/4** ·
 `latch-check` **16/16** · `dexp5-pin` **16 rows vs Philips_VG_8020** ·
 `linemax-acceptance` **60/60** · `lnblank-acceptance REPEAT=2` **536/536 gating
-rows across vg8020/cf3300/zb, 0 allowlisted** · `subrom-acceptance` ·
-`subrom-inttest` · `graphics-floor-acceptance` · `graphics-acceptance` · `probe`
+rows across vg8020/cf3300/zb, 0 allowlisted** · `ovf-acceptance` ·
+`ovf-inttest` · `graphics-floor-acceptance` · `graphics-acceptance` · `probe`
 · `fat-error-acceptance` · `diskbasic-acceptance` **ALL CONVERGED** ·
 `bdos-acceptance` **ALL CONVERGED byte-for-byte** · `lof-acceptance` **45 cases,
 0 unfiled divergences, 0 oracle drift, 0 mangled**, whole log captured (59

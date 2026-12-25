@@ -604,7 +604,7 @@ din_fill:
 ; Rejected as measured: a field 0 or past its range, an empty field (`1--90`),
 ; junk (`XYZ`), a leading blank. Trailing junk after the year is rejected (own choice).
 ; Own code over the published BIOS calls (MSX2 TH: CHGET, CHPUT, INITXT): it runs
-; in disk INIT, inside main's slot scan, before the sub ROM is found, so the
+; in disk INIT, inside main's slot scan, before the overflow ROM is found, so the
 ; zerobas line editor is not available.
 BIOS_INITXT     equ     $006C   ; MSX2 TH BIOS: SCREEN 0 (TEXT1), cleared, cursor home
 BD_LINL40       equ     $F3AE   ; MSX2 TH work area: LINL40, SCREEN 0's width (1 B)

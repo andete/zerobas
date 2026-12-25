@@ -183,7 +183,7 @@ in `SCREEN 3`, 0.88 and 1.01 in `SCREEN 5`.
 
 ## Where it lives
 
-[sub/paint.asm](../../sub/paint.asm), for `SCREEN 2` to `4`; from `SCREEN 5` on it is the BIOS's sub-ROM's. It reads the
+[overflow/paint.asm](../../overflow/paint.asm), for `SCREEN 2` to `4`; from `SCREEN 5` on it is the BIOS's sub-ROM's. It reads the
 arguments, sets the border with `PNTINI`, puts the cursor with `SCALXY` and `MAPXYC`, and does the rest with the calls above, in
 [cbios/src/video_msx1.asm](../../cbios/src/video_msx1.asm). These tell in C whether they met another colour than the paint.
 

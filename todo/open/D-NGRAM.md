@@ -24,7 +24,7 @@
       without being ENTERED the same way.
       ✅ **ALSO SHIPPED 2026-08-28: `le_call` / `le_call_op`** (D-NGRAM3,
       [`docs/spec-basic-ngram3.md`](../../docs/spec-basic-ngram3.md)) — the
-      `subrom_call` + LE_STATUS sequence at LIST / line-STORE / DELETE / RENUM /
+      `ovf_call` + LE_STATUS sequence at LIST / line-STORE / DELETE / RENUM /
       AUTO. Filed at 40 B; **it is 49 B**, because four of the five set `LE_OP`
       immediately before, so a 3 B second ENTRY drops four `ld (LE_OP),a`.
       **Page 1 read 226 -> 275 B free on 2026-08-28** (a READING; run
@@ -39,7 +39,7 @@
       callers see, and `cload.asm` has two plain `call relink` sites whose flag
       dependence is unverified.
       ✅ **ALSO SHIPPED 2026-08-28: `shx_tail` / `shx_op_tail`** (D-NGRAM4,
-      [`docs/spec-basic-ngram4.md`](../../docs/spec-basic-ngram4.md)) — the sub-ROM
+      [`docs/spec-basic-ngram4.md`](../../docs/spec-basic-ngram4.md)) — the overflow ROM
       string-op RESULT tail at CHR$ / HEX$-OCT$-BIN$ / SPACE$ / STRING$. **Low
       region read 70 -> 94 B free on 2026-08-28** (a READING; run
       `make basic-reloc`). 13 rows, DIFF 0/13.

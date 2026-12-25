@@ -418,7 +418,7 @@ UP FRONT** — ~906 + ~253 = **~1159 B** reclaimed, before any T3 code is writte
 deliberately ~9× the T3 need; the surplus is headroom for T4/T5. The recommendation had
 been the narrower "build first, carve to fit"; sign-off widened the *scope* and reversed
 the *sequencing*. The playbook's **"measure + classify BEFORE implementing"** rule still
-governs *how* each lift is done ([`subrom-tenant-playbook`](../subrom-tenant-playbook.md))
+governs *how* each lift is done ([`overflow-tenant-playbook`](../overflow-tenant-playbook.md))
 — what was overridden is only the order relative to T3, not the discipline.
 
 ### 7.1 🔴 THE TABLE ABOVE IS WRONG — the carve does not exist as scoped (2026-07-25)
@@ -778,8 +778,8 @@ page 1 136 B free.** So the promoted cluster had to be **60–136 B** — the tw
 walls are coupled, because page 1 pays exactly what the low region is relieved of.
 
 **Promoted: `try_sub_slot` (33 B) + `sub_int_install` (41 B) = 74 B**, out of the
-low-region [`basic/subromcall.asm`](../../basic/subromcall.asm) into a new page-1
-[`basic/subrom-boot.asm`](../../basic/subrom-boot.asm). This is the best-justified
+low-region [`basic/subromcall.asm`](../../basic/ovfcall.asm) into a new page-1
+[`basic/subrom-boot.asm`](../../basic/ovfboot.asm). This is the best-justified
 74 B in the region because `subromcall.asm`'s own header already recorded why they
 were low — *"init_ext_roms is in page 1, whose tail is nearly full; these ~90 B of
 bodies would overrun the $8000 ceiling there"* — a **space** reason, never a
@@ -981,7 +981,7 @@ for the matrix→key-number fold and the repeat counter.
 > **Consequence of the wider D-T3-5:** the carve is now a *prerequisite* task, not a
 > fit-up afterthought, and it is sized well beyond T3 — the surplus is deliberate
 > headroom for T4/T5. The playbook's "measure + classify before implementing" rule
-> still governs *how* the lift is done ([`subrom-tenant-playbook`](../subrom-tenant-playbook.md));
+> still governs *how* the lift is done ([`overflow-tenant-playbook`](../overflow-tenant-playbook.md));
 > what the sign-off overrode is only the *sequencing*.
 >
 > **Consequence of the stricter D-T3-4:** high-to-low is now a hard requirement of the

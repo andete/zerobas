@@ -12,7 +12,7 @@ TODO.md (filed 2026-08-27, D-FNGCROOT / D-POOLCAP) says the remaining half of th
 Concatenation is `str_concat_tail` (basic/str-engine.asm:426) and it snapshots
 **operand 1 only**; operand 2 is passed straight through as SH_SRC.
 
-THE REAL MECHANISM. `sh_append` (sub/strheap.asm:1309) never appends in place: it
+THE REAL MECHANISM. `sh_append` (overflow/strheap.asm:1309) never appends in place: it
 `heap_alloc`s a body of the COMBINED length and copies BOTH operands into it, then
 repoints R and lets R's old body become garbage. So the peak is
 

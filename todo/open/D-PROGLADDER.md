@@ -293,12 +293,12 @@
       interrupt gaps on all five programs). The address book found D-GCDI: its
       4th `CHOICE?` read `AMAES` -- a typed RETURN lost.
       🔧 **D-GCDI, FIXED 2026-10-28 (TIER 1: typed keys were lost) -- the GC half.**
-      Sub-ROM tenants run under `sr_slot`'s DI. Two of them reach a whole string GC:
+      Overflow ROM tenants run under `sr_slot`'s DI. Two of them reach a whole string GC:
       the string-heap engine and the arrays engine's string-element store. zerobas
       missed frames for up to 107 ms; `TIME` ran 72% of the clock through a
       `STRING$` loop; keys typed meanwhile were lost. The VG-8020: 0 gaps. Fix:
       `strheap_engine` and `aeng_copy_str` are now `ei / call body / di / ret`
-      (the trampoline contract, spec-basic-subrom-trampoline.md §2.2, as `bload`
+      (the trampoline contract, spec-basic-overflow-rom-trampoline.md §2.2, as `bload`
       does), page-0 tenants whose IRQ takes the $0038 trampoline; page 1 stays
       main, so `htimi_guard` keeps serving PLAY. Not at `ary_engine`'s entry:
       scalar lookups share it and are the hot path (+10 T a NEXT, test_forint I3).

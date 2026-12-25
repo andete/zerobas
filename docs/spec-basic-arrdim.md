@@ -125,7 +125,7 @@ Three details that make this safe rather than merely short:
 ## 4. Cost and funding
 
 **Measured +4 bytes** — estimated +4, and confirmed from a clean build by
-diffing `build/sub.sym` across the change: `ary_resolve` `$0D44 → $0D48`, with
+diffing `build/overflow.sym` across the change: `ary_resolve` `$0D44 → $0D48`, with
 `ary_count_elems` and `elsize_from_type` (everything ahead of `ary_alloc`)
 unmoved at `$0BDE`/`$0BFD`. Entirely inside the `sub/arrays.asm` page-0 tenant:
 **no carve, no promotion, no main-ROM byte**, and the walls read **4 B low region
@@ -273,7 +273,7 @@ routine decides where every array element physically lives; a mistake in it is
 **silent memory corruption, not an error message**, and it is exactly the shape of
 change [[refactor-inherits-clobber-contracts]] records going green statically and
 crashing on every operand. It also needs an explicit lifetime argument: the block
-must stay live across `subrom_call`'s `DI` + `CALSLT` (which pushes *below* `SP`,
+must stay live across `ovf_call`'s `DI` + `CALSLT` (which pushes *below* `SP`,
 so data above it survives — but the caller must not pop it before the tenant
 returns).
 

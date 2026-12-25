@@ -4,7 +4,7 @@
 statement after the one that failed, whatever constants that statement holds.
 Found 2026-10-09 by the numbers concept page: after a trapped Overflow in
 `PRINT 1E62*9:PRINT "A"` the VG-8020 printed A and zerobas skipped it. The
-statement scan RESUME NEXT uses (sub/errtrap.asm scan_stmt_end) read a numeric
+statement scan RESUME NEXT uses (overflow/errtrap.asm scan_stmt_end) read a numeric
 constant's value bytes as text, so a $00 in them ended the "line" early.
 
 Each row: 10 ON ERROR GOTO 100 / 20 <stmt>:PRINT "A" / 30 PRINT "B":END /

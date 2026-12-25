@@ -119,7 +119,7 @@ about a different run.
    * a printed line naming the denominator: **1 of 8** rows has a verb-success
      control.
 2. **All four ROM hashes UNCHANGED** — `disk.rom 2c630d3d…`,
-   `sub.rom 6ea374de…`, `basic-reloc.rom 849d661e…`,
+   `overflow.rom 6ea374de…`, `basic-reloc.rom 849d661e…`,
    `zerobas-main-eu.rom 4952fb9e…`. This slice touches one probe and two
    documents; it assembles nothing.
 3. Walls unchanged: low **3 B**, page 1 **186 B**, sub p0 **3843 B**,
@@ -217,7 +217,7 @@ licenses skipping the emulator gates in §3; it is checked, not assumed.
 |---|---|---|---|
 | 3.1 | `8/8 + 2 directory checks`, exit 0, denominator printed | `8/8 scored (8 rows, 0 NOT MEASURED) + 2 directory checks`, `ALL PASS`, rc 0, and `VERB-SUCCESS CONTROLS: 1 of 8 rows` with the seven named | ✅ |
 | 3.1 | `name-alive` → `REN2` + `BAS` on screen; directory `REN2    BAS` present / `PROG2   BAS` absent | `-> 'REN2    .BAS'   [VERB CONTROL for name-missing]` and `'REN2    BAS' present, 'PROG2   BAS' gone` | ✅ |
-| 3.2 | **all four ROM hashes UNCHANGED** | `disk.rom 2c630d3d…`, `sub.rom 6ea374de…`, `basic-reloc.rom 849d661e…`, `zerobas-main-eu.rom 4952fb9e…` — byte-identical to D-DKNAME, from clean | ✅ |
+| 3.2 | **all four ROM hashes UNCHANGED** | `disk.rom 2c630d3d…`, `overflow.rom 6ea374de…`, `basic-reloc.rom 849d661e…`, `zerobas-main-eu.rom 4952fb9e…` — byte-identical to D-DKNAME, from clean | ✅ |
 | 3.3 | walls + deadcode unchanged | low **3 B**, page 1 **186 B**, sub p0 **3843 B**, sub p1 **1540 B**; main 1565/287, sub 1512/102, 0 dead | ✅ |
 | 3.4 | citations **713**, injector **329**, preflight 181/86/95/95/0 | exactly those | ✅ |
 | 3.5 | `unit-test` 58 files | 58 | ✅ |
@@ -241,7 +241,7 @@ The cause is `[[make-mtime-race-skips-subrom]]`: **GNU make 3.81 compares mtimes
 at one-second granularity**, so an edit-then-build completing inside one tick is
 silently skipped. Round 2's `sub/dirverb.asm` write landed in the same second as
 the previous build's output, `make machines` **exited 0 having rebuilt
-nothing**, and the probe scored against the **pre-cut** `sub.rom`.
+nothing**, and the probe scored against the **pre-cut** `overflow.rom`.
 
 🔴 **The runner's "a failed build ABORTS" guard is the wrong guard.** The build
 did not fail. It succeeded and did nothing, and the only visible symptom is a
@@ -368,7 +368,7 @@ own subject moving.
 |---|---|---|
 | `8/8 scored + 3 directory checks`, exit 0, `VERB-SUCCESS CONTROLS: 2 of 8` | exactly that, with the six named and the derived reference-exact clause | ✅ |
 | `kill-alive` → `TEST    .BIN`; directory `TEST    BIN` present / `PROG    BIN` gone | exactly that | ✅ |
-| all four ROM hashes unchanged | `disk.rom 2c630d3d…`, `sub.rom 6ea374de…`, `basic-reloc.rom 849d661e…`, `zerobas-main-eu.rom 4952fb9e…` | ✅ |
+| all four ROM hashes unchanged | `disk.rom 2c630d3d…`, `overflow.rom 6ea374de…`, `basic-reloc.rom 849d661e…`, `zerobas-main-eu.rom 4952fb9e…` | ✅ |
 
 ### 7.4 🎯 The knives — 3 run, each twice, both rounds identical
 
@@ -494,7 +494,7 @@ the baseline. Both are now in [`dev-workflow.md`](dev-workflow.md) §Knives.
 
 `8/8 scored + 5 directory checks`, exit 0, `VERB-SUCCESS CONTROLS: 8 of 8 rows`
 with the four screen-only controls named. All four ROM hashes unchanged
-(`disk.rom 2c630d3d…`, `sub.rom 6ea374de…`, `basic-reloc.rom 849d661e…`,
+(`disk.rom 2c630d3d…`, `overflow.rom 6ea374de…`, `basic-reloc.rom 849d661e…`,
 `zerobas-main-eu.rom 4952fb9e…`) — probe and doc only. `unit-test` 58,
 `audit-citations` 713, `preflight-check` ALL PASS, `injector-check` 329, walls
 and `deadcode` unmoved. The emulator gates that can only re-drive the same

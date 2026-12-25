@@ -45,7 +45,7 @@ def probe(tag):
 def install(with_sub2):
     extra = ["--sub2-rom", "build/sub2.rom"] if with_sub2 else []
     base = ["python3", "tools/install-repack-machine.py", "--merged",
-            "build/zerobas-main-eu.rom", "--sub-rom", "build/sub.rom"] + extra
+            "build/zerobas-main-eu.rom", "--sub-rom", "build/overflow.rom"] + extra
     subprocess.check_call(base + ["--disk-rom", "build/disk.rom"], cwd=REPO,
                           stdout=subprocess.DEVNULL)
     subprocess.check_call(base + ["--no-disk"], cwd=REPO, stdout=subprocess.DEVNULL)

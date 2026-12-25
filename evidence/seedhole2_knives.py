@@ -18,9 +18,9 @@ import os, subprocess, sys
 TOOL = 'tools/check_dead_code.py'
 POKE = 'basic/poke.asm'
 BEEP = 'sub/beep.asm'
-ABI  = 'sub/basic-resident-abi.inc'
+ABI  = 'overflow/basic-resident-abi.inc'
 TOOLPY = 'tools/gen_math_coeffs.py'
-SYMS = ['build/basic-reloc.sym', 'build/sub.sym']
+SYMS = ['build/basic-reloc.sym', 'build/overflow.sym']
 
 PLANT = """
 ; --- zz_seedhole_plant: D-SEEDHOLE2 falsification plant, never shipped ------

@@ -36,7 +36,7 @@ with a *string* code:
   identity `elsize == type` holds and no map is needed.)
 
 **The two namespaces are distinct, and they happen to agree on the value `1`.**
-`DEFTBL_STR` is used symmetrically for the write ([`sub/deftype.asm deftype_tenant`](../sub/deftype.asm))
+`DEFTBL_STR` is used symmetrically for the write ([`overflow/deftype.asm deftype_tenant`](../overflow/deftype.asm))
 and the test ([`basic/vars.asm vnk_dollar`](../basic/vars.asm)), so namespace P is
 internally consistent whatever its value. But **three sites feed a namespace-P
 code straight into namespace C**, and today that is invisible because `1 == 1`:
@@ -260,7 +260,7 @@ is a finding, not a rounding error.
     reintroduces a writer there. ✅
   * The `s11-defstr` **evidence guard** (`[]` on screen) is the one to watch:
     it survives only because `DEFTBL_STR` is used symmetrically by
-    `sub/deftype.asm`'s write and `var_str_type`'s test. Asserted by running it,
+    `overflow/deftype.asm`'s write and `var_str_type`'s test. Asserted by running it,
     not by this argument.
 * **Full corpus** after the `basic/`/`sub/` change: `unit-test` 55/55 ·
   `lnblank-acceptance` **251/251** `--repeat 2`, allowlist **EMPTY** ·

@@ -6,12 +6,12 @@
 
 RE-SITED 2026-09-01 (D-FCBSITE). The original broke at a FROZEN main-ROM
 address for do_disk_bload -- and the D-PROBEREACH5 audit found BOTH of that
-design's legs gone: do_disk_bload was evicted to the sub-ROM (build/sub.sym,
+design's legs gone: do_disk_bload was evicted to the sub-ROM (build/overflow.sym,
 a page-1 tenant), and so was the 8.3 name build itself (build_83_name ->
-SUBROM_IDX_FCBNAME). Worse, the probe's chosen machine (plain
+OVF_IDX_FCBNAME). Worse, the probe's chosen machine (plain
 C-BIOS_MSX1_BASIC, "no disk slot") has NO ZEROBAS SUB-ROM AT ALL, so on
 today's tree the parse it wanted to observe cannot even RUN there --
-subrom_call answers absent. A frozen address rots; a frozen MACHINE CHOICE
+ovf_call answers absent. A frozen address rots; a frozen MACHINE CHOICE
 rots too.
 
 The re-site drops the breakpoint entirely. The subject was never the address
