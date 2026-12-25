@@ -54,7 +54,7 @@ edt_item:
                 ld      b,a                 ; B = range-start letter
                 inc     hl
                 ld      d,b                 ; D = range-end (default = start, single letter)
-                call    ldr_skipsp
+                call    ovf_skipsp
                 cp      MINUS_TOKEN         ; "X-Y" range? ('-' crunched to $F2)
                 jr      nz,edt_fill
                 inc     hl                  ; past '-'
@@ -77,7 +77,7 @@ edt_fill_lp:
                 inc     hl
                 djnz    edt_fill_lp
                 pop     hl                  ; restore the token cursor
-                call    ldr_skipsp
+                call    ovf_skipsp
                 cp      ','                 ; more items?
                 jr      z,edt_comma
                 ; An item may end only at ',', ':' or EOL; anything else
@@ -99,7 +99,7 @@ edt_ok:
 ; edt_letter: skip blanks; the letter at HL, upper-cased -> A (HL stays on it).
 ; Not a letter: drop the caller's return and fail the statement.
 edt_letter:
-                call    ldr_skipsp
+                call    ovf_skipsp
                 ; `and $DF` folds a..z onto A..Z (is_letter's own test) and
                 ; leaves A upper-cased
                 and     $DF
@@ -114,3 +114,15 @@ edt_fail:
                 ld      (DEFT_STATUS),a     ; -> the stub raises stmt_error
                 ret
 
+; ovf_skipsp: HL past blanks, tabs and line feeds; A = what stands there. Keeps the rest.
+ovf_skipsp_inc:
+                inc     hl
+ovf_skipsp:
+                ld      a,(hl)
+                cp      ' '
+                jr      z,ovf_skipsp_inc
+                cp      9
+                jr      z,ovf_skipsp_inc
+                cp      10
+                jr      z,ovf_skipsp_inc
+                ret

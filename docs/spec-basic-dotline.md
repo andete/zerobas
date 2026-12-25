@@ -92,8 +92,8 @@ the `$E234..$E23F` free window is **not** touched.
 
 | # | file | what | region | est. |
 |---|---|---|---|---:|
-| 1 | [`overflow/lineedit.asm`](../overflow/lineedit.asm) `ldr_num` | **the resolver** — a `cp '.'` arm returning `DE=(DOT)`, CF set | sub p1 | 11 B |
-| 2 | [`overflow/lineedit.asm`](../overflow/lineedit.asm) `le_ok` | **writer (a)** — `ld hl,(SL_NUM) / ld (DOT),hl` | sub p1 | 6 B |
+| 1 | `overflow/lineedit.asm` `ldr_num` | **the resolver** — a `cp '.'` arm returning `DE=(DOT)`, CF set | sub p1 | 11 B |
+| 2 | `overflow/lineedit.asm` `le_ok` | **writer (a)** — `ld hl,(SL_NUM) / ld (DOT),hl` | sub p1 | 6 B |
 | 3 | [`basic/list.asm`](../basic/list.asm) `list_walk` | **writer (b)** — `ld (DOT),de` at the emit site | main p1 | 4 B |
 | 4 | [`basic/interp.asm`](../basic/interp.asm) `record_errline` | **writer (c)** — `ld (DOT),hl` on the **run-mode arm only** | main p1 | 3 B |
 | ~~5~~ | ~~`ex_resume`~~ | ~~writer (d)~~ — **REMOVED, §9.1**: the rule does not exist | — | **−14 B** |
@@ -316,7 +316,7 @@ the pre-cut baseline before concluding anything** — "the cut did nothing" and
 **A `make` that skipped a rebuilt sub-ROM because the source and the ROM shared
 an mtime — to the second.**
 
-Knife K2 deleted 6 bytes from [`overflow/lineedit.asm`](../overflow/lineedit.asm) and
+Knife K2 deleted 6 bytes from `overflow/lineedit.asm` and
 `make basic-reloc && make machines` produced **byte-identical ROMs**.
 `overflow/lineedit.asm` **is** in the Makefile's `OVF_PARTS` (line 183) — the
 dependency is declared and correct. It was skipped anyway: the file and

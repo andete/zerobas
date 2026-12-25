@@ -110,7 +110,6 @@ lcl_load:
                 call    do_tape_prog
                 ld      a,1
                 ld      (PRMWANT),a         ; a prompt without H.READ, as on the reference
-ls_end_line:
                 ld      de,p0_end_line_end
                 ret
 
@@ -127,7 +126,8 @@ ls_csave:
                 or      a
                 jp      z,ls_illegal        ; an empty one
                 call    ls_csav_speed
-                call    lines_to_numbers    ; a file holds line numbers, no addresses
+                ld      ix,p0_lines_to_numbers ; a file holds line numbers, no addresses
+                call    p1cb
                 ld      a,SV_OP_SAV_CAS
                 jr      ls_sv_tenant
 

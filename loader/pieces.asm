@@ -102,9 +102,6 @@ ovf_call:
 p1cb:
                 jp      (ix)
 
-relink:
-                jp      relink_body
-
 ; --- LOAD, RUN "name", BLOAD: disk only -------------------------------------------
 ; H.PARD takes BLOAD over: the disk ROM knows it by the return address $6EC9
 ex_bload:

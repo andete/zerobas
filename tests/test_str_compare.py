@@ -52,7 +52,7 @@ ROM = tp("zb_strcmp.rom")
 SYM = tp("zb_strcmp.sym")
 
 SRC = 0xC000       # ASCII expression / line-body source
-TOKBUF = 0xC100    # crunched-token buffer
+TOKBUF = 0xF41F    # KBUF: crunched tokens
 SETSRC = 0xC300    # set_str source descriptor scratch ([len][ptr])
 DESC_L = 0xC400    # scratch [len][ptr] descriptor (lhs, for direct str_cmp_bits)
 DESC_R = 0xC480    # scratch [len][ptr] descriptor (rhs, for direct str_cmp_bits)
@@ -273,16 +273,7 @@ def run():
             mm.poke(SRC, body.encode("ascii") + b"\x00")
             mm.mem[TOKBUF:TOKBUF + 192] = b"\x00" * 192
             mm.call("tk_state0", hl=SRC, de=TOKBUF)
-    # 🔴 D-TXTCEIL: `store_line` now bounds the store against `SL_CEIL`, a RAM
-    # cell that `dl_store` publishes on the real machine (from
-    # STKTOP). These tests call `store_line` DIRECTLY, so they must
-    # supply it too -- without it the cell is 0 in this harness's zeroed RAM,
-    # every store is refused as OOM, and the abort funnel does `ld sp,(SAVSTK)`
-    # with SAVSTK=0 and runs away (msxtest.StackLost). The value is TXTMAX, which
-    # is exactly the CONSTANT the code compared against before, so these rows go
-    # on testing what they tested.
-            mm.poke_w(mm.sym["SL_CEIL"], mm.sym["TXTMAX"])
-            mm.call("store_line", bc=lineno, hl=TOKBUF)
+            mm.store_line(lineno)
         mm.call("run_prog")
         return mm, bytes(out)
 

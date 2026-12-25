@@ -187,7 +187,7 @@ delrange are never in flight together.
    it goes at the end, beside the other editor-adjacent verbs.
 3. **[`basic/program.asm`](../basic/program.asm)** — `ex_delete`, next to
    `store_line`/`relink`, the other two `OVF_IDX_LINEEDIT` shims.
-4. **[`overflow/lineedit.asm`](../overflow/lineedit.asm)** — `le_delrange` + the
+4. **`overflow/lineedit.asm`** — `le_delrange` + the
    blank-skipper and `find_line_bc` clones; one new arm in `lineedit_tenant`'s
    selector.
 

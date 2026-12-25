@@ -607,7 +607,7 @@ mxf_require_end:
 ; msg_redo: data, read by `ld hl,msg_redo` only (basic/input.asm).
 ; Evidence: tools/pin_plan.py.
 msg_redo:       db      "?Redo from start",0
-; rn_undefined -- RENUM's report text; read through p0cb from overflow/pgmedit.asm.
+; rn_undefined -- RENUM's report text.
 rn_undefined:   db      "Undefined line ",0
 
 ; --- flt_neg: flip FAC's sign bit (a value-0 lead byte is exempt) ----------------

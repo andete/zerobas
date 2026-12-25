@@ -98,7 +98,7 @@ Not measured: what happens when no printer is connected.
 ## Where it lives
 
 `ex_llist` in [basic/list.asm](../../basic/list.asm) — it shares `ex_list`'s
-parse (`le_lstrange` in [overflow/lineedit.asm](../../overflow/lineedit.asm)) and walk
+range (`prg_range` in [basic/linerange.asm](../../basic/linerange.asm)) and walk
 (`list_walk`), and only selects the printer as the destination, after the parse
 so that a refused `LLIST` never leaves the printer selected.
 

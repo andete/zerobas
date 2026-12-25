@@ -1,0 +1,13 @@
+# command: python3 evidence/storespeed_probe.py Philips_VG_8020 zerobas_MSX1_EU
+# milliseconds, a column per machine: Philips_VG_8020 zerobas_MSX1_EU
+  1305.4    861.4  100 lines typed
+   137.0     85.4  5 REM first
+    75.1     45.4  505 REM middle
+     9.3      6.7  9999 REM last
+   101.9     54.4  505 REM the middle again
+    70.1     46.4  505
+   602.4    414.6  RENUM
+   605.7    414.5  RENUM 100,,5
+   123.6     84.4  DELETE 200-300
+   132.5    109.1  0
+   141.1     96.7  DELETE -110

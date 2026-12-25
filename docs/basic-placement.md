@@ -54,19 +54,19 @@ addresses of the file routines ($6A0E to $73E5) say about 2,500, so 1,000 bytes 
 
 | Part | Main | Our overflow ROM | Today | Target |
 |---|---|---|---|---|
-| Running a program: dispatch, `FOR`, `IF`, program store | 4,566 | 506 | 5,072 | 3,100 |
-| Typing and listing: editor, tokeniser, `LIST`, keyword table | 1,752 | 1,325 | 3,077 | 2,800 |
-| Expressions, variables, arrays, `DEF FN` | 3,184 | 280 | 3,464 | 2,300 |
-| Strings and their storage | 1,758 | 835 | 2,593 | 1,600 |
+| Running a program: dispatch, `FOR`, `IF`, program store | 4,541 | 506 | 5,047 | 3,100 |
+| Typing and listing: editor, tokeniser, `LIST`, keyword table | 2,269 | 0 | 2,269 | 2,800 |
+| Expressions, variables, arrays, `DEF FN` | 3,184 | 295 | 3,479 | 2,300 |
+| Strings and their storage | 1,782 | 835 | 2,617 | 1,600 |
 | Numbers: arithmetic, conversion, `SIN` to `RND` | 2,867 | 2,044 | 4,911 | 3,300 |
 | `PRINT`, `PRINT USING`, `INPUT`, `READ` | 1,342 | 1,691 | 3,033 | 1,500 |
 | Drawing and sprites | 684 | 1,547 | 2,231 | 2,500 |
-| Screen settings | 38 | 509 | 547 | 500 |
+| Screen settings | 38 | 504 | 542 | 500 |
 | `PLAY`, `SOUND`, `BEEP`, and the strings of `DRAW` | 81 | 1,451 | 1,532 | 1,000 |
-| Files, tape and cartridge devices | 2,796 | 1,205 | 4,001 | 2,500 |
+| Files, tape and cartridge devices | 2,743 | 1,209 | 3,952 | 2,500 |
 | Traps, error messages | 331 | 673 | 1,004 | 900 |
 | Glue and the rest | 426 | 61 | 487 | 300 |
-| **Total** | **19,825** | **12,127** | **31,952** | **22,300** |
+| **Total** | **20,288** | **10,816** | **31,104** | **22,300** |
 
 The disk statements' own work is in the disk ROM already; the main ROM has only their heads, which call the disk ROM's hooks. The disk ROM
 is full, so nothing more goes there.
@@ -106,7 +106,8 @@ Joost, 2026-12-24: the places before the shrinking.
 | Running a program | the target of a statement is found or made once, first; a statement returns into the run loop; `FOR` stores its start as `LET` does ([calls](../evidence/progflow_probe.out)) | about 930 bytes less |
 | Functions and `FRE(0)` | the argument of a function is worked out before the function is looked at; what an expression has open is on the stack, and `FRE(0)` is the stack pointer less the end of the variables ([138 lines](../evidence/frestack_probe.out)) | about 1,450 bytes less |
 | Typing a line | the BIOS reads it: `PINLIN` for the prompt, `QINLIN` for `INPUT`, `INLIN` for `LINE INPUT` ([calls](../evidence/linein_probe.out)) | about 1,150 bytes less |
-| Keywords, numbers and `LIST` | a line is crunched from left to right into `KBUF` and listed through `BUF`, a whole line at a time; the state is one published byte ([calls](../evidence/crunchflow_probe.out), [long lines](../evidence/listlong_probe.out)) | about 2,200 bytes less, and up to a third faster than the VG-8020, but for 0.7% on a line of long names ([times](../evidence/listspeed_probe.out)) |
+| Keywords, numbers and `LIST` | a line is crunched from left to right into `KBUF` and listed through `BUF`, a whole line at a time; the state is one published byte ([calls](../evidence/crunchflow_probe.out), [long lines](../evidence/listlong_probe.out)) | about 2,200 bytes less, and up to a third faster than the VG-8020 ([times](../evidence/listspeed_probe.out)) |
+| Storing, `DELETE`, `RENUM`, `AUTO` | the old line goes, room is made, the links are remade from there on; `RENUM` turns the numbers behind `GOTO` into addresses and back ([writes](../evidence/linestore_probe.out)) | about 850 bytes less, no work cells, and a third faster than the VG-8020 ([times](../evidence/storespeed_probe.out)) |
 
 ### Keywords, numbers and `LIST`
 
@@ -121,6 +122,20 @@ Measured on the VG-8020 and the NMS 8250, 12 typed lines and 11 listed ones ([pr
 Ours does it the same way now, in the main ROM, but for `DORES`, which it does not write. The keyword table is packed: 718 bytes for 163 words, grouped by first letter, and it serves both
 directions. One routine reads every number, for a typed line, `VAL`, `INPUT` and `READ`; there were three. The second ROM's copies of these routines, the
 window that `LIST` went through and 27 cells of our own are gone.
+
+### Storing lines, `DELETE`, `RENUM` and `AUTO`
+
+Measured on the VG-8020 and the NMS 8250, 26 typed lines, by their writes to the program and the work area ([probe](../evidence/linestore_probe.py), [results](../evidence/linestore_probe.out)):
+
+- A stored line first takes the line of the same number out, then moves up what comes behind it and is written. The links are remade from that line on, not from the
+  start. Then everything `CLEAR` does is done, `DEFINT` and its like included. `H.FINI` comes before the links and `H.FINE` at the end. `DELETE` is one
+  move and then the same steps.
+- `RENUM` makes the line numbers behind `GOTO` and its like into addresses, as a jump does while the program runs. Then it renumbers the lines, and makes the addresses into numbers
+  again. No list of old and new numbers is needed.
+- `LIST` and `DELETE` read their range in the same way: a last line that is left out is 65535.
+
+Ours does the same now, in the main ROM. The finder of a line and the reader of tokens were there already and are no longer doubled in the overflow ROM. Two faults went with it: `DELETE` without
+numbers removed line 0, and a stored line kept `DEFINT` and its like.
 
 ### Files, tape and devices
 

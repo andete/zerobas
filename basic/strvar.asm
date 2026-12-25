@@ -249,13 +249,32 @@ sidr_done:
 ; (basic/str-engine.asm), as are strscr_desc and pu_deref_body; print.asm reaches
 ; it by in-slot call.
 
-; relink and trace_line are described where they are used: basic/program.asm and
-; basic/missing.asm.
+; relink: every line's link anew, then the variables start behind the program (MS-BASIC's $4253 too). A line's end is found by its tokens, for
+; a constant may hold a 0. relink_from: only from the line at HL on.
 relink:
-                ld      c,LE_OP_RELINK      ; in C, as le_call_op passes it
-                call    sc_inl1             ; tenant call
-                db      low (OVF_ENTRY_BASE_P1 + 3*OVF_IDX_LINEEDIT)
-                ret
+                ld      hl,(TXTTAB)
+                call    relink_from
+                jp      vars_reset
+relink_from:
+                ld      e,l
+                ld      d,h                 ; DE = the line
+                ld      a,(hl)
+                inc     hl
+                or      (hl)
+                ret     z                   ; the program's end
+                inc     hl
+                inc     hl
+                inc     hl
+                ld      c,0
+                call    tok_skip_to
+                inc     hl
+                ex      de,hl
+                ld      (hl),e
+                inc     hl
+                ld      (hl),d
+                ex      de,hl
+                jr      relink_from
+; trace_line is described where it is used: basic/program.asm.
 trace_line:
                 push    hl                  ; guard the token cursor
                 ld      a,'['

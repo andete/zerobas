@@ -235,7 +235,7 @@ listrange are never in flight together.
    "Phase-2 divergence" paragraph is replaced by the measured rules.
 3. **[`basic/save.asm`](../basic/save.asm)** — two call sites `list_walk` →
    `list_all`.
-4. **[`overflow/lineedit.asm`](../overflow/lineedit.asm)** — `le_lstrange`; `ldr_num`
+4. **`overflow/lineedit.asm`** — `le_lstrange`; `ldr_num`
    gains a CF "was a number present" result (DELETE ignores CF, so its behaviour
    is unchanged — and K3 is scored partly on `dlt-` rows to prove it); one new
    arm in `lineedit_tenant`'s selector.

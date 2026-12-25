@@ -5,7 +5,7 @@
 """Generate the overflow ROM's resident-ABI import (docs/spec-basic-overflow-rom-mathpack.md §4).
 
 Overflow ROM page-1 tenants call back into a fixed set of main-ROM page-0-resident
-routines (docs/spec-basic-overflow-rom-mathpack.md §4; overflow/lineedit.asm's vars_reset
+routines (docs/spec-basic-overflow-rom-mathpack.md §4
 call, docs/spec-eviction-g4-space.md §4). Their absolute addresses live in
 build/basic-reloc.sym and shift whenever the page-0 low region changes (any
 edit to basic/float-arith.asm / basic/str-engine.asm / basic/input.asm /
@@ -38,8 +38,7 @@ import ram_map  # noqa: E402
 # leaves, all page-0-resident (docs/spec-basic-overflow-rom-mathpack.md §4). The
 # CIRCLE-parse tenant (sub/circleparse.asm) needs flt_to_int16 for its 8.8/brad
 # rounds; fp_atan/fp_exp/fp_log/fp_pow/fp_sin/fp_cos/fp_tan/fp_rnd reuse a
-# subset. vars_reset (docs/spec-eviction-g4-space.md §4) is overflow/lineedit.asm's
-# relink-tail call (basic/arrays.asm). Never add a symbol here without updating
+# subset. Never add a symbol here without updating
 # the spec and the calling tenant's own header comment that documents its exact
 # resident-ABI list.
 # raise_now raises an error from inside a tenant: it maps main's page 1 back and never returns.
@@ -60,7 +59,6 @@ REQUIRED_SUB = [
     "dac_dbl",
     "dac_sng",
     "flt_to_int16",
-    "vars_reset",
     "raise_now",
     # PRINT USING's numeric renderer (overflow/punum.asm) formats the live value with
     # the main ROM's own float formatter, so `PRINT USING` and `PRINT` cannot
@@ -158,8 +156,6 @@ REQUIRED_SUB2_P0CB: list[str] = [
     "p0_fch_check_nz=fch_check_nz",
     "p0_ms_blk=ms_blk",
     "p0_fch_do_close_ch=fch_do_close_ch",
-    "p0_fch_close_all=fch_close_all",
-    "p0_hrunc_stke=hrunc_stke",
     "p0_cas_open_match=cas_open_match",
     "p0_cas_write_ea_header=cas_write_ea_header",
     # SAVE / CSAVE / BSAVE / LOAD / CLOAD / BLOAD / RUN <name>, overflow/loadsave.asm.
@@ -182,13 +178,8 @@ REQUIRED_SUB2_P0CB: list[str] = [
     # p0cb tails or returning calls; the read's per-byte path imports nothing:
     "p0_load_commit_prog=load_commit_prog",   # the commit, shared with the disk LOAD
     "p0_dpl_oom=dpl_oom",             # a store overflow, shared with the disk LOAD
-    # DELETE / AUTO / RENUM, overflow/pgmedit.asm (end_line_end / raise_error are imported above):
-    "p0_le_call_op=le_call_op",       # the lineedit tenant (LIST and the line store too)
-    "p0_print_string=print_string",
-    "p0_list_num=list_num",
-    "p0_print_in_hl=print_in_hl",     # " in <HL>" + CRLF: RENUM's report tail
+    "p0_lines_to_numbers=lines_to_numbers",   # CSAVE
     # DATA in main's page-0 islands, read by main's print_string (through p0cb):
-    "p0_rn_undefined=rn_undefined",   # "Undefined line "
     "p0_coord_first=coord_first",     # LINE and CIRCLE (overflow/grstmt.asm): the points, the colour, a number
     "p0_parse_coord=parse_coord",
     "p0_gfx_mode_gate=gfx_mode_gate",

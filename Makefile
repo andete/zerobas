@@ -78,7 +78,8 @@ DEPS  := basic/interp.asm basic/initext.asm basic/title.asm basic/repl.asm \
          basic/float-arith.asm basic/dacmath.asm basic/biosfnk.asm basic/ovfcall.asm basic/input.asm \
          basic/arrays.asm basic/sound.asm basic/soundstmt.asm basic/play.asm basic/graphics.asm basic/traps.asm \
          basic/missing.asm basic/trapstmt.asm basic/varfind.asm basic/varwalk.inc \
-         basic/tokenise.asm basic/keyword.asm basic/number.asm basic/kwpack.inc basic/pu-render.inc \
+         basic/tokenise.asm basic/keyword.asm basic/number.asm basic/kwpack.inc basic/linestore.asm basic/linerange.asm \
+         basic/linerefs.asm basic/renum.asm basic/auto.asm basic/pu-render.inc \
          basic/fat-prim-body.inc basic/fat-delete-body.inc \
          basic/casmatch-body.inc basic/cal-refill-body.inc \
          basic/bload-body.inc \
@@ -127,7 +128,6 @@ OVF_PARTS := overflow/equates.inc overflow/deftype.asm overflow/mathwrap.asm ove
              overflow/fp_rnd.asm basic/varwalk.inc overflow/strheap.asm \
              overflow/printusing.asm basic/pu-render.inc overflow/punum.asm \
              basic/fat-prim-body.inc \
-             overflow/lineedit.asm \
              overflow/casmatch.asm basic/casmatch-body.inc basic/cal-refill-body.inc \
              basic/tokpay-body.inc \
              overflow/bload.asm basic/bload-body.inc \
@@ -140,7 +140,7 @@ OVF_PARTS := overflow/equates.inc overflow/deftype.asm overflow/mathwrap.asm ove
              overflow/basic-resident-abi.inc \
              overflow/grpprt.asm \
              overflow/loadsave.asm overflow/tapeprog.asm \
-             overflow/scrstmt.asm overflow/pgmedit.asm overflow/paint.asm
+             overflow/scrstmt.asm overflow/paint.asm
 OVF_ROM   := $(BUILD)/overflow.rom
 
 # Default goal: the three ROMs, built with pasmo + python3 from this tree alone.
@@ -533,9 +533,7 @@ needle-case-check:
 # --- D-TXTCEIL: a line store may not grow past the string-pool floor ----------
 # The store used to compare against the CONSTANT TXTMAX ($$DB00), so
 # `CLEAR n,himem` never reached it and the program grew PAST HIMEM into the
-# string and variable area, silently. dl_store now publishes the live ceiling in
-# SL_CEIL and the lineedit tenant bounds against it; this row went -225 B -> +71 B
-# across the fix.
+# string and variable area, silently. store_line (basic/linestore.asm) bounds it by STKTOP.
 # 🎯 ZEROBAS-ONLY ON PURPOSE. `PRGEND <= HIMEM - POOLSIZE` is a claim about this
 # machine's own map and needs no oracle. lnblank's crf-oom* rows compare FRE(0)
 # against references that reserve 293 + 267*MAXFILES below HIMEM; zerobas reserves

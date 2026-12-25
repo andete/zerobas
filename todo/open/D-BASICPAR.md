@@ -66,7 +66,9 @@
         against a target of 2,800.
       ✅ **STEP 3, KEYWORDS, NUMBERS AND `LIST` 2026-12-25**: the tokeniser, the keyword search, the one reader of numbers and `LIST` are in the main ROM, with the references' `DONUM` and
         their hooks (evidence/crunchflow_probe.py and .out); the keyword table is packed, and 27 cells of our own are gone. About 2,200 bytes less, and storing or listing a line is
-        faster than on the VG-8020, but for 0.7% on a line of long names (evidence/listspeed_probe.py and .out). Fixed on the way: a long line is listed up to 255 characters, as the references do. Total 31,952 bytes.
-        ➡️ Next: the program store and `RENUM` (overflow/lineedit.asm, 1,176 bytes), then strings and `PRINT USING`.
+        faster than on the VG-8020 (evidence/listspeed_probe.py and .out). Fixed on the way: a long line is listed up to 255 characters, as the references do. Total 31,952 bytes.
+      ✅ **STEP 3, STORING LINES, `DELETE`, `RENUM` AND `AUTO` 2026-12-25**: in the main ROM, in the references' order (evidence/linestore_probe.py and .out), without a work cell of our own. About
+        850 bytes less. Fixed on the way: `DELETE` without numbers removed line 0, and a stored line kept `DEFINT` and its like. Total 31,104 bytes.
+        ➡️ Next: strings and `PRINT USING`.
       ➡️ Step 2 is done on the MSX2 machine but for `KEY(n)`'s traps, which work as on MSX1. MSX2+ and turbo R follow the MSX2 machine: on the MSX2+ slot 3 is
         full, and the turbo R's BIOS is about 700 bytes longer before BASIC and keeps `slot0_page1` in page 1.

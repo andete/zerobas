@@ -38,7 +38,7 @@ for rom,s,pref in (("build/zerobas-main-eu.rom","build/zerobas-main-eu.sym",("ba
     for f,n in C.most_common(60): print(f"{n:6} {f}",end=" | ")
     print()
 G=[("Running a program: dispatch, GOTO/FOR/IF, program store, CLEAR","basic/(interp|main|program|clear|missing|field|fat|catalias|tokskip-body|tokpay-body|repl|basicrom|usr|mschan|biosfnk).*|overflow/(overflow|lineno|errtrap|mathwrap).asm|basic/(ovfcall|pubent.*)"),
-("Typing and listing: line editor, tokeniser, LIST, keyword table, RENUM","overflow/(lineedit|edctrl|cursor|pgmedit|keystr|readline).asm|basic/(list|tokenise|keyword|kwpack|edscreen).*"),
+("Typing and listing: line editor, tokeniser, LIST, keyword table, RENUM","overflow/(lineedit|edctrl|cursor|pgmedit|keystr|readline).asm|basic/(list|tokenise|keyword|kwpack|edscreen|linestore|linerange|linerefs|renum|auto).*"),
 ("Expressions, variables, arrays, DEF FN","basic/(expr|vars|varfind|arrays|deffn).asm|overflow/(deftype).asm|basic/sv-.*"),
 ("Strings and their storage","basic/(str-engine|strvar|strmake).asm|overflow/strheap.asm"),
 ("Numbers: arithmetic, conversion, SIN..RND","basic/(float|float-arith|dacmath|format|nisrc|number).*|overflow/(fp_|math).*"),

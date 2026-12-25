@@ -16,9 +16,9 @@
 ; it runs in:
 ;   page 0: strheap, printusing;
 ;   page 1: the math functions (mathwrap and the fp_* files), deftype, lofu32,
-;           mcl, lineedit, casmatch, title,
+;           mcl, casmatch, title,
 ;           bload, save, errmsg, punum, readline, cursor,
-;           grpprt, edctrl, loadsave, tapeprog, scrstmt, pgmedit, beep, paint.
+;           grpprt, edctrl, loadsave, tapeprog, scrstmt, beep, paint.
 ; Besides the tenants this file holds the page-0 interrupt entry (ovf_isr), the
 ; two call-backs into the main ROM (p0cb, p1cb), a boot-gate PING in each page, an
 ; interrupt self-test tenant, and the pads that fill both pages to the 32 KB end.
@@ -325,8 +325,9 @@ ovf_p1_table:
                 ret                             ; 14: not used
                 nop
                 nop
-                jp      lineedit_tenant         ; 15 (OVF_IDX_LINEEDIT) numbered-line editor's TXTTAB-memmove engine (overflow/lineedit.asm);
-                                                ;   LE_OP selects 0 = store/delete via SL_NUM/SL_TOK, 1 = relink only
+                ret                             ; 15: not used
+                nop
+                nop
                 jp      casmatch_tenant         ; 16 (OVF_IDX_CASMATCH) cassette name-match / data-skip engine (overflow/casmatch.asm);
                                                 ;   reports through CM_STATUS because ovf_call clears CF on return
                 jp      title_tenant            ; 17 (OVF_IDX_TITLE) startup header; page 1 because it calls CHPUT;
@@ -370,8 +371,8 @@ ovf_p1_table:
                 nop
                 jp      ls_tenant               ; 32 (OVF_IDX_LOADSAVE) SAVE / CSAVE / BSAVE / LOAD / CLOAD / BLOAD / RUN <name>
                                                 ;   (overflow/loadsave.asm + tapeprog.asm); C = the token
-                jp      scr_tenant              ; 33 (OVF_IDX_SCRSTMT) SCREEN / COLOR / WIDTH / KEY (overflow/scrstmt.asm) and
-                                                ;   DELETE / AUTO / RENUM (overflow/pgmedit.asm); C = the token
+                jp      scr_tenant              ; 33 (OVF_IDX_SCRSTMT) SCREEN / COLOR / WIDTH / KEY (overflow/scrstmt.asm);
+                                                ;   C = the token
                 ret                             ; 34: free; 35.. stay put
                 nop
                 nop
@@ -428,11 +429,6 @@ ovf_p1_ping:
 ; test inline (the page-0 is_letter / upcase are unmapped here).
                 include "deftype.asm"
 
-
-; lineedit_tenant (numbered-line editor TXTTAB-memmove engine, index 15,
-; overflow/lineedit.asm; docs/spec-eviction-g4-space.md §4). Needs the resident-ABI
-; import: it calls vars_reset directly (page-0 low region, resident).
-                include "lineedit.asm"
 
 ; casmatch_tenant (cassette name-match/data-skip engine, index 16,
 ; overflow/casmatch.asm; docs/spec-eviction-g5-space.md). A pure RAM+BIOS leaf, no
@@ -502,11 +498,9 @@ p1cb:
 ; is p1cb's (above).
                 include "overflow/loadsave.asm"
                 include "overflow/tapeprog.asm"
-; scr_tenant (index 33): SCREEN / COLOR / WIDTH / KEY, with DELETE / AUTO / RENUM and
-; LINE / CIRCLE (grstmt.asm) behind it. Calls back into main are
+; scr_tenant (index 33): SCREEN / COLOR / WIDTH / KEY, with LINE / CIRCLE (grstmt.asm) behind it. Calls back into main are
 ; p1cb's; the shared statement tails are loadsave.asm's ls_*.
                 include "overflow/scrstmt.asm"
-                include "overflow/pgmedit.asm"
                 include "overflow/grstmt.asm"
                 include "overflow/mcl.asm"           ; DRAW and PLAY
                 include "overflow/paint.asm"

@@ -60,13 +60,12 @@ op_pow op_power fn_dskf ev_f_base ev_f_csrlin ev_f_instr ev_f_play ev_f_point ev
 fn_cvd fn_cvi fn_cvs fn_eof fn_fpos fn_loc fn_lof fn_pad fn_pos fn_lpos
 ev_fn fn_exp fn_fix fn_log fn_sqr fn_atn fn_sin fn_cos fn_tan fn_rnd
 str_dski fn_bin fn_oct fn_mkd fn_mki fn_mks
-dr_draw fop_cart fop_cas gr_circle gr_line pch_grp pe_tenant pl_play pl_syntax
+dr_draw fop_cart fop_cas gr_circle gr_line pch_grp pl_play pl_syntax
 sh_mid_store
 """.split())
 
-# With a prompt these are in it, and the parts of the line store that only RENUM and AUTO use are not.
+# With a prompt these are in it.
 PROMPT_IN = set("ex_list ex_cont ex_delete ".split())
-PROMPT_OUT = set("le_renum le_auto ".split())
 
 # Both ROMs have a routine of this name, for the same job here: the main ROM's is taken.
 ONE_JOB = {"pchar"}
@@ -267,7 +266,7 @@ class Loader:
         self.own, self.fixed, self.own_names = pieces("loader/pieces.asm")
         self.left_out = LEFT_OUT
         if prompt:
-            self.left_out = LEFT_OUT - PROMPT_IN | PROMPT_OUT
+            self.left_out = LEFT_OUT - PROMPT_IN
             del self.own_names["repl"], self.own_names["repl_done"]
             more, _, names = pieces("loader/prompt.asm")
             self.own_names.update((n, i + len(self.own)) for n, i in names.items())

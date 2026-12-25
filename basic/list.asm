@@ -22,109 +22,53 @@
 ; nothing) with ERR 0, where DELETE raises ERR 5. An absent high end is 65535, so
 ; `LIST 20-` lists to the end of the program (`DELETE 20-` means 20-0 and raises).
 ;
-; Entry: ex_list, HL -> the LIST token.
-
-; --- ex_list: LIST [<lo>][-[<hi>]] ------------------------------------------
-; HL enters on the LIST token (the es_hit contract). This is the marshalling head;
-; the argument parse is overflow/lineedit.asm's le_lstrange.
-;
-; The parse is a page-1 tenant of the overflow ROM and gets one pointer (grammar `[$0E lo] [$F2 [$0E hi]]`, no expression
-; evaluation).
-;
-; Nothing comes back but a status: LIST ends the line and the program (`LIST 20:B=9`
-; leaves B at 0 with ERR 0; `20 LIST 40` inside a RUN stops the program), as
-; measured on the references. The advanced cursor has no reader and is not
-; marshalled back.
-; --- ex_llist: LLIST [<lo>][-[<hi>]] ---------------------------------------
-; LLIST is LIST with a different sink (the twenty range shapes were re-measured on
-; the printer, on both references, and all agree, docs/editverb-msx1-characterization.md
-; §4). It shares the parse, the validation, the walk and the tail that ends the run; only the
-; sink pchar feeds differs.
-;
-; The verb rides the Z80 stack across the call, so the head knows its sink without
-; a RAM flag (see basic/sysvars.inc at LE_OP_LLSTRANGE).
+; ex_list, ex_llist: HL on the token. The range is prg_range's (basic/linerange.asm). A Syntax error there comes before the printer is
+; chosen, or the message of an `LLIST 10,20` in a program would go to it. LIST ends the line and the program, but CONT still goes on.
 ex_llist:
-                ld      a,LE_OP_LLSTRANGE
+                ld      a,1
                 jr      exl_entry
 ex_list:
-                ld      a,LE_OP_LSTRANGE
+                xor     a
 exl_entry:
-                push    af                  ; [the verb], for the sink below
+                push    af                  ; [0 = the screen, 1 = the printer]
                 call    H_LIST
-                ld      (LST_PTR),hl        ; the statement cursor, on the token
-                call    le_call_op          ; A = LE_STATUS, Z = ok
-                                            ; LIST has no range error: a high end
-                                            ; naming no stored line, a reversed range
-                                            ; and a range past the program all list
-                                            ; nothing with ERR 0 (DELETE raises 5)
-                jp      nz,raise_error      ; error code in A (only ever 2)
-                                            ; (raise_error resets SP: [verb] goes)
-                ; The sink is chosen after the parse: set before it, an `LLIST 10,20`
-                ; (Syntax error) raised inside a program with a live `ON ERROR` would
-                ; leave a line on the printer first.
-                pop     af                  ; A = the verb
-                sub     LE_OP_LSTRANGE      ; LIST -> 0 = the screen sink;
-                ld      (PRTFLG),a          ; LLIST -> 1 = the printer
-                call    list_walk           ; walk + emit [LST_LO, LST_HI]
-                ; The screen sink is restored by `repl`, which opens with its own
-                ; `call out_scr`, not here: every exit from this verb reaches the
-                ; REPL (the jump below stops the run, and the raise above happens
-                ; before the sink is set). If LLIST ever stops ending the run, the
-                ; sink leaks into the next statement (`llt-sink` would catch it).
-                ;
-                ; The run stops (as with END and DELETE). Unlike DELETE, OLDTXT is not cleared: LIST
-                ; is not a program edit, so CONT still resumes (lse-cont gates it).
+                call    prg_range           ; HL = the first line, BC = the last number
+                pop     af
+                ld      (PRTFLG),a          ; (the prompt puts the screen back)
+                call    list_walk
                 jp      end_line_end
 ; reached by `jp z` from files.asm and expr.asm
 err_notopen_raise:                          ; EOF()/LOF() on a closed channel (ERR 59)
                 ld      a,59
                 jp      raise_error
 
-; --- lst_setall / list_all: the WHOLE program ------------------------------
-; list_walk has three callers and a LIST range must not leak into two of them
-; (spec §3.3): SAVE ,A and SAVE "CAS:" (overflow/loadsave.asm, through p0cb) drive the
-; same walk to disk and tape, and a leftover `LIST 20-30` would make `SAVE"F",A`
-; write two lines. They call list_all, which resets the range to 0..65535.
-lst_setall:
-                ld      de,0
-                ld      (LST_LO),de
-                dec     de                  ; DE = $FFFF
-                ld      (LST_HI),de
-                ret
+; list_all: the whole program, for SAVE ,A.
 list_all:
-                call    lst_setall
-                ; fall into list_walk
-
-; --- list_walk: every stored line in the range as its number, a blank, its text and CR LF, through pchar: on the screen for
+                ld      hl,(TXTTAB)         ; the program's start (a cartridge's is TEXT+1)
+                ld      bc,$FFFF
+; --- list_walk: the lines from HL on up to number BC, each as its number, a blank, its text and CR LF, through pchar: on the screen for
 ; LIST, on the printer for LLIST (PRTFLG), into file 0 for SAVE ,A (PTRFIL).
 list_walk:
-                ld      hl,(TXTTAB)         ; the program's start (a cartridge's is TEXT+1)
-lst_lp:
-                ld      e,(hl)              ; DE = the link to the next line
+                ld      e,(hl)
                 inc     hl
                 ld      d,(hl)
                 inc     hl
                 ld      a,d
-                or      e                   ; (CF clear for the sbc below)
+                or      e
                 ret     z                   ; the program's end
-                push    de                  ; [the link]
-                ld      c,(hl)
+                push    de                  ; [the next line]
+                push    bc                  ; [the last number]
+                ld      e,(hl)
                 inc     hl
-                ld      b,(hl)              ; BC = its number
+                ld      d,(hl)
                 inc     hl
-                ; The lines stand in order, so past the high end nothing more comes. Neither end has to be a stored line
-                ; (`LIST 25-30`).
+                ld      a,c
+                sub     e
+                ld      a,b
+                sbc     a,d
+                jr      c,lst_stop          ; the lines stand in order
+                push    hl                  ; [its text]
                 ex      de,hl
-                ld      hl,(LST_HI)
-                sbc     hl,bc
-                jr      c,lst_stop
-                ld      hl,(LST_LO)
-                scf
-                sbc     hl,bc
-                jr      nc,lst_skip
-                push    de                  ; [its text]
-                ld      h,b
-                ld      l,c
                 ; `.` is the last line listed, by LIST and by SAVE ,A (docs/spec-basic-dotline.md, 2; measured on the CF-3300).
                 ld      (DOT),hl
                 call    pn_uint             ; the number between two blanks
@@ -134,10 +78,11 @@ lst_lp:
                 call    list_body
                 call    print_string
                 call    print_crlf
-lst_skip:
-                pop     hl                  ; the next line
-                jr      lst_lp
+                pop     bc
+                pop     hl
+                jr      list_walk
 lst_stop:
+                pop     bc
                 pop     de
                 ret
 

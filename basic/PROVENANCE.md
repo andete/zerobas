@@ -5387,3 +5387,12 @@ byte was read, hashed or disassembled.
 **Code: own design.** The packed keyword table (basic/kwpack.inc) is made by
 `tools/gen_kwtable.py` from basic/kwtable.inc, and is laid out in this project's own way: a group per
 first letter, the last letter marked, the token behind it.
+
+## Storing a line, `DELETE`, `RENUM` and `AUTO` rewritten (2026-12-25) — basic/linestore.asm, basic/linerange.asm, basic/linerefs.asm, basic/renum.asm, basic/auto.asm
+
+**Behaviour source: black-box measurement only.** The order of the steps was read from the writes to the program text and the
+published work area, and from the hooks called, with [`linestore_probe.py`](../evidence/linestore_probe.py) on the VG-8020 and
+the NMS 8250; what is refused, and with which error, from docs/editverb-msx1-characterization.md and
+docs/listrange-msx1-characterization.md. No reference ROM byte was read, hashed or disassembled.
+
+**Code: own design**, on the line finder of basic/program.asm and the token reader of basic/interp.asm.

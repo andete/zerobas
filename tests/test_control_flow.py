@@ -33,7 +33,7 @@ from msxtest import MAIN_BASE, Machine, assemble_main  # noqa: E402
 ROM = tp("zb_cflow.rom")
 SYM = tp("zb_cflow.sym")
 SRC = 0xC000          # ASCII line body for tokenise
-TOKB = 0xC100         # tokenised body buffer
+TOKB = 0xF41F         # KBUF, where store_line takes the line from
 
 
 def build():
@@ -49,16 +49,7 @@ def setup(m, lines):
         m.poke(SRC, body.encode("ascii") + b"\x00")
         m.mem[TOKB:TOKB + 192] = b"\x00" * 192
         m.call("tk_state0", hl=SRC, de=TOKB)
-    # 🔴 D-TXTCEIL: `store_line` now bounds the store against `SL_CEIL`, a RAM
-    # cell that `dl_store` publishes on the real machine (from
-    # STKTOP). These tests call `store_line` DIRECTLY, so they must
-    # supply it too -- without it the cell is 0 in this harness's zeroed RAM,
-    # every store is refused as OOM, and the abort funnel does `ld sp,(SAVSTK)`
-    # with SAVSTK=0 and runs away (msxtest.StackLost). The value is TXTMAX, which
-    # is exactly the CONSTANT the code compared against before, so these rows go
-    # on testing what they tested.
-        m.poke_w(m.sym["SL_CEIL"], m.sym["TXTMAX"])
-        m.call("store_line", bc=lineno, hl=TOKB)
+        m.store_line(lineno)
 
 
 def run_program(m, lines):

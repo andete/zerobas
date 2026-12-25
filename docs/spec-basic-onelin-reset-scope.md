@@ -143,7 +143,7 @@ was reset". Its call sites are, in full:
 | `new_prog` ([`basic/files.asm new_prog`](../basic/files.asm)) | `NEW`, cold `init`, `LOAD` |
 | `run_prog` ([`basic/program.asm run_prog`](../basic/program.asm)) | `RUN` |
 | `clr_done` ([`basic/clear.asm clr_done`](../basic/clear.asm)) | `CLEAR` — and `MAXFILES`, via `jp clr_done` |
-| `relink` (`basic/lineedit-body.inc:217` (deleted by b58f34b7), and the sub-ROM tenant [`overflow/lineedit.asm open_gap`](../overflow/lineedit.asm)) | every program EDIT, `MERGE`, `CLOAD`/`LOAD` |
+| `relink` (`basic/lineedit-body.inc:217` (deleted by b58f34b7), and the sub-ROM tenant `overflow/lineedit.asm open_gap`) | every program EDIT, `MERGE`, `CLOAD`/`LOAD` |
 
 That set is the measured set, 1:1. So the fix is not an addition — it is a
 **MOVE**: `run_prog`'s existing `ONELIN:=0` goes down into `vars_reset`, where

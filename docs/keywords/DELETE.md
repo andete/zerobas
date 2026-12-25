@@ -192,11 +192,11 @@ The one rung not yet proven is **RAM usage**.
 
 ## Where it lives
 
-- `pe_delete` in [overflow/pgmedit.asm](../../overflow/pgmedit.asm) (the overflow ROM's page 1 since 2026-11-04; the second overflow ROM's from 2026-10-24) hands the
-  statement to the line-editor code in the overflow ROM and turns its answer into a
-  BASIC error.
-- `le_delrange` in [overflow/lineedit.asm](../../overflow/lineedit.asm) parses the range,
-  makes both checks and deletes.
+- `ex_delete` in [basic/linerange.asm](../../basic/linerange.asm). The range is read by `prg_range`, the routine `LIST` uses: a last
+  line that is left out is 65535, which is never there, so `DELETE`, `DELETE -` and `DELETE 20-` are refused by the one check
+  that the last line exists.
+- The lines go in one move, `prg_cut` in [basic/linestore.asm](../../basic/linestore.asm). What follows is the same as after
+  typing a line (`prg_changed`): the links from there on, files closed, variables, `DEFINT` and its like, and `CONT` gone.
 - The design notes are in [spec-basic-delete.md](../spec-basic-delete.md).
 
 ## Related concepts

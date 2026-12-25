@@ -28,7 +28,7 @@ gr_line:
                 call    p1cb
                 ld      (GFX_X1),bc
                 ld      (GFX_Y1),de
-                call    ldr_skipsp
+                call    ovf_skipsp
                 cp      MINUS_TOKEN
                 jp      nz,ls_trsyntax
                 inc     hl
@@ -268,7 +268,7 @@ gr_circle:
                 inc     hl
                 ld      ix,p0_coord_first
                 call    p1cb
-                call    ldr_skipsp
+                call    ovf_skipsp
                 cp      ','
                 jp      nz,ls_trsyntax
                 inc     hl
@@ -569,7 +569,7 @@ gr_c_setasp:
 
 ; The next argument. At the end of the statement: straight on to the drawing. C-flag: left out. Else DAC = its value, a double.
 gr_c_arg:
-                call    ldr_skipsp
+                call    ovf_skipsp
                 or      a
                 jr      z,gr_c_last
                 cp      COLON
@@ -577,7 +577,7 @@ gr_c_arg:
                 cp      ','
                 jp      nz,ls_trsyntax
                 inc     hl
-                call    ldr_skipsp
+                call    ovf_skipsp
                 cp      ','
                 scf
                 ret     z

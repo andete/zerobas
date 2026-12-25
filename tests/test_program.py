@@ -90,27 +90,12 @@ def call_new_prog(m):
 
 
 def call_store_line(m, lineno, token_bytes):
-    """Store a line. BC=lineno, HL=TOKBUF_SCRATCH (pointing at token body)."""
-    ptr = place_body(m, token_bytes)
-    # 🔴 D-TXTCEIL: `store_line` now bounds the store against `SL_CEIL`, a RAM
-    # cell that `dl_store` publishes on the real machine (from
-    # STKTOP). These tests call `store_line` DIRECTLY, so they must
-    # supply it too -- without it the cell is 0 in this harness's zeroed RAM,
-    # every store is refused as OOM, and the abort funnel does `ld sp,(SAVSTK)`
-    # with SAVSTK=0 and runs away (msxtest.StackLost). The value is TXTMAX, which
-    # is exactly the CONSTANT the code compared against before, so these rows go
-    # on testing what they tested.
-    m.poke_w(m.sym["SL_CEIL"], m.sym["TXTMAX"])
-    m.call("store_line", bc=lineno, hl=ptr)
+    """Store a line; an empty body deletes it."""
+    m.store_line(lineno, token_bytes)
 
 
 def call_delete_line(m, lineno):
-    """Delete a line: store_line with empty body (first byte = 0x00)."""
-    # An empty body is just the $00 terminator; store_line detects (hl)==0
-    # and jumps to sl_delete (basic/files.asm `store_line` "empty body -> delete only").
-    ptr = place_body(m, [])  # places [0x00] at TOKBUF_SCRATCH
-    m.poke_w(m.sym["SL_CEIL"], m.sym["TXTMAX"])   # see call_store_line above
-    m.call("store_line", bc=lineno, hl=ptr)
+    m.store_line(lineno, [])
 
 
 # ---------------------------------------------------------------------------
@@ -462,7 +447,7 @@ def test_relink_standalone(m, fails):
     """relink recomputes every link word from scratch.
 
     Strategy: manually write a two-line program with WRONG link words (e.g.
-    $0000 for both), then call relink and assert the link words are corrected
+    $8000 for both), then call relink and assert the link words are corrected
     to the oracle values (next line's link_addr for all but the last; VARTAB-2
     for the last).
 
@@ -474,8 +459,8 @@ def test_relink_standalone(m, fails):
     base = s["TXTBASE"]  # 0x8001
 
     # Manually construct a 2-line program with BODY_1 and BODY_2:
-    #   Line 10 at base: link=0000(placeholder), lineno=10, body=BODY_1+$00
-    #   Line 20 follows: link=0000(placeholder), lineno=20, body=BODY_2+$00
+    #   Line 10 at base: link=8000(placeholder), lineno=10, body=BODY_1+$00
+    #   Line 20 follows: link=8000(placeholder), lineno=20, body=BODY_2+$00
     #   End marker $0000 after line 20
     line10_body = bytes(BODY_1) + b"\x00"
     line20_body = bytes(BODY_2) + b"\x00"
@@ -486,17 +471,17 @@ def test_relink_standalone(m, fails):
     line20_addr = line10_addr + line10_size
     prgend_addr = line20_addr + line20_size
 
-    # Write line 10 with deliberate wrong link ($0000)
+    # Write line 10 with deliberate wrong link ($8000)
     m.mem[line10_addr + 0] = 0x00   # link lo (wrong)
-    m.mem[line10_addr + 1] = 0x00   # link hi (wrong)
+    m.mem[line10_addr + 1] = 0x80   # link hi (wrong; a line's is never 0)
     m.mem[line10_addr + 2] = 10     # lineno lo
     m.mem[line10_addr + 3] = 0      # lineno hi
     for i, b in enumerate(line10_body):
         m.mem[line10_addr + 4 + i] = b
 
-    # Write line 20 with deliberate wrong link ($0000)
+    # Write line 20 with deliberate wrong link ($8000)
     m.mem[line20_addr + 0] = 0x00   # link lo (wrong)
-    m.mem[line20_addr + 1] = 0x00   # link hi (wrong)
+    m.mem[line20_addr + 1] = 0x80   # link hi (wrong; a line's is never 0)
     m.mem[line20_addr + 2] = 20     # lineno lo
     m.mem[line20_addr + 3] = 0      # lineno hi
     for i, b in enumerate(line20_body):

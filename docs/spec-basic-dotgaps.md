@@ -52,7 +52,7 @@ Restated from the characterization §5, which supersedes
 
 | # | file | change | cost |
 |---|---|---|---|
-| **E1** | [`overflow/lineedit.asm`](../overflow/lineedit.asm) | move the 6-byte `ld hl,(SL_NUM) / ld (DOT),hl` from `le_ok` to the **head of `le_store`**, before the `TXTMAX` bounds check | **0 B** (relocation; both the store and the bare-delete arm still pass through it) |
+| **E1** | `overflow/lineedit.asm` | move the 6-byte `ld hl,(SL_NUM) / ld (DOT),hl` from `le_ok` to the **head of `le_store`**, before the `TXTMAX` bounds check | **0 B** (relocation; both the store and the bare-delete arm still pass through it) |
 | **E2** | [`tests/test_program.py`](../tests/test_program.py) | `store_line` OOM test + its success control: with `PRGEND` set near `TXTMAX`, the store is refused **and** `DOT` holds the typed line number | +2 unit rows |
 | **E3** | [`probes/basic/basic_probe_lnblank.py`](../probes/basic/basic_probe_lnblank.py) | the 23 rows (`cld` `csv` `dsk` `crf`), the cassette/disk device seam, the per-row capability lock, the variable-free readout, the `0/0 is not a pass` guard | probe only |
 | **E3b** | [`probes/lib/omsx_repl.py`](../probes/lib/omsx_repl.py) | `@WAIT<seconds>` pseudo-lines (advance the emulated timeline, type nothing) — a tape row must wait out a 10–30 s cassette operation, and doing it with pad lines cost screen rows the 24-row display did not have (characterization §1.4b) | shared, additive and inert unless the sentinel appears |

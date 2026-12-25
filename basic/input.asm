@@ -394,6 +394,7 @@ ary_size:
                 inc     ix
                 ret
 
+                include "basic/renum.asm"
     IF BASICINT_PINS
                 ds      $6627 - $, $00
 ms_strini_ent:                              ; $6627: STRINI

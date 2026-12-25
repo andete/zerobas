@@ -192,11 +192,11 @@ The one rung not yet proven is **RAM usage**.
 
 ## Where it lives
 
-- `pe_renum` in [overflow/pgmedit.asm](../../overflow/pgmedit.asm) (the overflow ROM's page 1 since 2026-11-04; the second overflow ROM's from 2026-10-24) calls the
-  line-editor code in the overflow ROM and prints each `Undefined line … in …`
-  report it hands back.
-- `le_renum` and `le_renum_next` in [overflow/lineedit.asm](../../overflow/lineedit.asm)
-  check the arguments and rewrite the line numbers and references in place.
+- `ex_renum` in [basic/renum.asm](../../basic/renum.asm), in the references' own order
+  ([writes to the program](../../evidence/linestore_probe.out)). First the checks. Then every line number behind `GOTO` and its like
+  becomes the address of its line, the form a jump leaves behind anyway; one that is not there is reported and stays. Then the lines get their
+  new numbers, and last the addresses become numbers again, which are now the new ones.
+- `prg_refs` in [basic/linerefs.asm](../../basic/linerefs.asm) makes both changes of the references, and also serves `SAVE` and every edit.
 - The design notes are in [spec-basic-editverb.md](../spec-basic-editverb.md).
 
 ## Related concepts

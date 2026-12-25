@@ -9,8 +9,7 @@ bypass by calling internals directly:
   - CLEAR  (ex_clear / clr_himem: records HIMEM)
   - WIDTH  (ex_width -> scr_width, overflow/scrstmt.asm, zerobas-overflow page 1:
              sets LINLEN, re-inits via CHGMOD)
-  - DELETE / RENUM / AUTO  (statement heads in overflow/pgmedit.asm, zerobas-overflow
-             page 1, calling the overflow ROM's lineedit tenant back through p1cb;
+  - DELETE / RENUM / AUTO  (basic/linerange.asm, basic/renum.asm, basic/auto.asm;
              AUTO ends as a state of the prompt: AUTFLG, AUTLIN, AUTINC)
 
 Method: store a small program, run it through run_prog (each statement goes
@@ -37,7 +36,7 @@ from msxtest import MAIN_BASE, Machine, assemble_main  # noqa: E402
 ROM = tp("zb_stmt.rom")
 SYM = tp("zb_stmt.sym")
 SRC = 0xC000
-TOKB = 0xC100
+TOKB = 0xF41F         # KBUF, where store_line takes the line from
 
 
 def build():
@@ -55,13 +54,7 @@ def run_prog_cap(m, lines):
         m.poke(SRC, body.encode("ascii") + b"\x00")
         m.mem[TOKB:TOKB + 192] = b"\x00" * 192
         m.call("tk_state0", hl=SRC, de=TOKB)
-    # `store_line` bounds the store against `SL_CEIL`, which `dl_store`
-    # publishes on the real machine. These tests call `store_line` directly, so
-    # they supply it: left 0, every store is refused as OOM and the abort
-    # funnel runs `ld sp,(SAVSTK)` with SAVSTK=0 (msxtest.StackLost). TXTMAX is
-    # the value the code compares against.
-        m.poke_w(m.sym["SL_CEIL"], m.sym["TXTMAX"])
-        m.call("store_line", bc=lineno, hl=TOKB)
+        m.store_line(lineno)
     m.call("run_prog")
     return bytes(out)
 
@@ -146,10 +139,7 @@ def run():
     run_prog_cap(m, [(10, "WIDTH 32")])
     check("WIDTH 32 sets LINLEN", m.mem[m.sym["LINLEN"]], 32)
 
-    # --- DELETE / RENUM / AUTO: their heads run in an overflow ROM tenant ----------
-    # overflow/pgmedit.asm (zerobas-overflow page 1), reached through ex_scr, calling
-    # main's le_call_op back through p1cb, which reaches the lineedit tenant
-    # through the ROM-1 bridge again (nested).
+    # --- DELETE / RENUM / AUTO -------------------------------------------------------
     # The oracle is the measured rules the code encodes (docs/spec-basic-delete.md
     # R-D2 / R-D8, docs/spec-basic-editverb.md R-RN8 / R-RN9 / R-AU6 / R-AU8),
     # not the ROM's own output. A raise inside p1cb would leave the nested

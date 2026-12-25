@@ -220,9 +220,8 @@ The one rung not yet proven is **RAM usage**.
 - [basic/list.asm](../../basic/list.asm): `ex_list` is the statement;
   `list_walk` prints the selected lines, each made by `list_body` in `BUF` first; `ex_llist` (for
   [`LLIST`](LLIST.md)) shares all of it and only changes where the text goes.
-- The argument parse is `le_lstrange` in
-  [overflow/lineedit.asm](../../overflow/lineedit.asm), beside `DELETE`'s parse that it
-  deliberately does not resemble.
+- The range is read by `prg_range` in [basic/linerange.asm](../../basic/linerange.asm), which `DELETE` uses too. It finds the first
+  line, and the listing starts there.
 - The design notes are in [spec-basic-listrange.md](../spec-basic-listrange.md).
 
 ## Related concepts

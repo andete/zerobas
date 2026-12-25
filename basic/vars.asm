@@ -123,6 +123,8 @@ pl_blank:
                 inc     hl
                 ret
 
+                include "basic/linerefs.asm"
+
 ; --- newstt ($4601): the next statement, for code outside BASIC -------------------
 ; A Disk BASIC handler leaves a statement by SP := (SAVSTK), HL := past the statement
 ; (its ':' or the line's end), `jp $4601`
@@ -431,6 +433,7 @@ deftbl_lookup:
                 ld      a,(hl)
                 pop     hl
                 ret
+                include "basic/linestore.asm"
     IF (high DEFTBL) != (high (DEFTBL+25))
                 db      DEFTBL_LOOKUP_ASSUMES_DEFTBL_IN_ONE_PAGE
     ENDIF

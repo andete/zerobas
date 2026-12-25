@@ -52,9 +52,6 @@ OVF_IDX_PING         equ     0
 ; (OVF_IDX_PU_TOFIELD: defined in basic/sysvars.inc)
 
 ; --- Page-1 tenant index kept in sync with basic/sysvars.inc (spec sync note) --
-; index 15 = lineedit_tenant (overflow/lineedit.asm); the full comment is in
-; basic/sysvars.inc.
-; (OVF_IDX_LINEEDIT: defined in basic/sysvars.inc)
 ; index 16 = casmatch_tenant (overflow/casmatch.asm): the cassette name-match / data-skip
 ; engine (docs/spec-eviction-g5-space.md), i.e. cas_open_match + cas_skip_data
 ; (basic/cload.asm). A pure RAM+BIOS leaf (TAPION/TAPIN + CAS_WANT*/CAS_HDRNAME/

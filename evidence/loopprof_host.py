@@ -334,8 +334,7 @@ class Prof:
             m.poke(SRC, body.encode("ascii") + b"\x00")
             m.mem[TOKB:TOKB + 192] = b"\x00" * 192
             m.call("tk_state0", hl=SRC, de=TOKB)
-            m.poke_w(s["SL_CEIL"], s["TXTMAX"])
-            m.call("store_line", bc=lineno, hl=TOKB)
+            m.store_line(lineno)
         self.reset_acc()
         self.trace_pass = skip + 2
         self.pass_no = -1

@@ -143,10 +143,7 @@ ex_save:
                 ld      a,d
                 cp      EXT_DRV
                 jr      nc,sav_list
-                push    de
-                ld      a,LE_OP_LINES       ; the numbers behind GOTO are numbers again, not addresses
-                call    le_call_op
-                pop     de
+                call    lines_to_numbers    ; the numbers behind GOTO are numbers again, not addresses
                 jp      sav_tokens
 sav_text:
                 ld      a,'A'

@@ -266,10 +266,11 @@ The list of keywords is [basic/kwtable.inc](../../basic/kwtable.inc);
 behind each word. The same packed list gives `LIST` its words, so a keyword cannot
 crunch one way and list another.
 
-The store is `le_store` in
-[overflow/lineedit.asm](../../overflow/lineedit.asm): find the slot (deleting a line with
-the same number), open a gap, copy the line in, recompute every "next line"
-address, and clear the variables.
+The store is `store_line` in [basic/linestore.asm](../../basic/linestore.asm), in the references' order
+([writes to the program](../../evidence/linestore_probe.out)): a line with the same number goes first, then the lines behind the new one move
+up, and it is written. Then the links from that line on are made anew, and `CLEAR`'s work is done: files closed, variables, `DEFINT` and
+its like, `FOR`, `GOSUB`, `CONT` and traps gone. `H.FINI` is called before that and `H.FINE` after it. When there is no room the old line is
+gone and the new one is not there, as on the references. `DELETE` ends in the same steps.
 
 `LIST` is `ex_list` and `list_walk` in [basic/list.asm](../../basic/list.asm).
 `list_body` writes a whole line's text into `BUF` (`$F55E`) and it is printed from there, as on

@@ -5,9 +5,8 @@ r"""D-TXTCEIL acceptance — a line store may not grow past the string-pool floo
 
 The line store used to compare `VARTAB + size` against the CONSTANT `TXTMAX`
 (`$DB00`), so `CLEAR n,himem` never reached the check and the program grew PAST
-HIMEM into the string and variable area, silently. `dl_store` now publishes the
-live variable-region ceiling in `SL_CEIL` and the lineedit tenant bounds against
-it. This is the row that pins that, and it went **−225 B → +71 B** across the fix.
+HIMEM into the string and variable area, silently. `store_line`
+(basic/linestore.asm) bounds it by STKTOP. This is the row that pins that, and it went **−225 B → +71 B** across the fix.
 
 🎯 THE INVARIANT NEEDS NO ORACLE, AND THAT IS THE WHOLE REASON THIS PROBE EXISTS
 SEPARATELY:

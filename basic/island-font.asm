@@ -134,8 +134,7 @@ pu_deref_body:
                 include "basic/initext.asm"
 
 ; --- pure-data blocks in the font island ---------------
-; Read only by absolute `ld` sites. `rn_in` is an equ alias of in_msg in
-; basic/program.asm (overflow/pgmedit.asm imports it as p0_rn_in).
+; Read only by absolute `ld` sites.
 in_msg:         db      " in ",0
 brk_msg:        db      "Break",0
 

@@ -935,7 +935,7 @@ ex_goto_at:
 ; The first time, the number in the program becomes the address of the byte before the
 ; line, so that the jump needs no search from then on; PTRFLG says that there are such
 ; addresses. The line editor turns them all back before it moves a line, RENUM before
-; it starts and a tokenised SAVE before it writes (lines_to_numbers, overflow/lineedit.asm). Only a jump that is
+; it starts and a tokenised SAVE before it writes (lines_to_numbers, basic/linerefs.asm). Only a jump that is
 ; taken does this: RESTORE and the ON ... GOSUB of a trap look their line up.
 ; Evidence: evidence/lineptr2_probe.out.
 jump_line:
@@ -1089,7 +1089,7 @@ tok_skip_to:                                ; C = the terminator token
                 jr      tok_skip_to
 
 ; --- tok_skip: advance HL past one token, including its operand bytes ------
-; Keeps BC and DE. The overflow ROM's line editor has a copy of its own (overflow/lineedit.asm le_tok_skip).
+; Keeps BC and DE.
 tok_skip:
                 ld      a,(hl)
                 inc     hl
@@ -1160,7 +1160,6 @@ tsk_data:                                   ; DATA body: verbatim ASCII to ':' o
                 inc     hl
                 jr      tsk_data
 
-; skip_to_eol / ste_done are not defined in this build; overflow/lineedit.asm has its own.
 
 ; --- the shared Group-B checked-coercion leaves ------------------------------
 ; The int-argument statements/functions (STRING$/SPACE$/ON/WIDTH byte 0..255;

@@ -26,6 +26,7 @@ msc0_back:
 ; GETBYT ($521C), MS-BASIC's "evaluate a byte" (MSX2 Technical Handbook, App. 2), for code outside BASIC: HL =
 ; the text; out: A = E = the value 0..255, HL past the expression, Z at the statement's end (CHRGTR's flags for
 ; the character at HL). Out of range: Illegal function call.
+                include "basic/linerange.asm"
     IF BASICINT_PINS
 ; $520F, "evaluate an integer": HL = the text; out: DE = the value, -32768..32767, HL past it, A and F as CHRGTR's there.
 ; The MSX2's sub-ROM calls it. Evidence: evidence/mainentry_probe.out (the same on MSX1).

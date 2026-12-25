@@ -61,7 +61,7 @@ def _build_ovf():
     """Assemble overflow/overflow.asm once per process -> (full 32 KB bytes, symbols). The
     overflow ROM's file layout already matches its two-page CALSLT contract: page-0
     tenants (dispatch table, evicted tokeniser and its keyword table, ...) sit at
-    $0000-$3FFF, page-1 tenants (fp_sqrt, lineedit_tenant, ...) at
+    $0000-$3FFF, page-1 tenants (fp_sqrt, ls_tenant, ...) at
     $4000-$7FFF, where a real CALSLT maps them. Callers slice the piece they need
     (see _install_ovf_bridge)."""
     if "bytes" not in _SUB_CACHE:
@@ -254,8 +254,7 @@ class Machine:
           * PAGE 1 (IX >= $4000): the tenants sit at $4000-$7FFF and may call back
             into the caller's low region / BIOS (< $4000, which stays mapped while
             only page 1 switches; docs/spec-eviction-g4-space.md §4,
-            tools/check_tenant_closure.py --page1; e.g. overflow/lineedit.asm's
-            `call vars_reset`). So it starts from a copy of the caller's entire
+            tools/check_tenant_closure.py --page1). So it starts from a copy of the caller's entire
             image and overlays only $4000-$7FFF with the overflow ROM's page-1 bytes.
 
         Both shuttle only RAM ($8000+): the tenant reads its args and writes its
@@ -406,6 +405,13 @@ class Machine:
         top = self.mem[0xF674] + 256 * self.mem[0xF675] + size
         self.poke_w(0xF672, top)
         self.poke_w(0xF69B, top)
+
+    def store_line(self, number, tokens=None):
+        """Store a line as the prompt does: `tokens`, or without them what tokenise just left in TOKBUF (DE behind it)."""
+        if tokens is not None:
+            self.poke(self.sym["TOKBUF"], bytes(tokens) + b"\x00\x00\x00")
+            self.cpu.de = self.sym["TOKBUF"] + len(tokens) + 3
+        self.call("store_line", bc=number, de=self.cpu.de)
 
     def poke_w(self, a, v):
         self.mem[a] = v & 0xFF

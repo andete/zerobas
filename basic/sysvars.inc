@@ -731,7 +731,7 @@ TOKMAX_BODY     equ     314     ; logical ceiling: a longer body is refused (ERR
 ; Evidence: docs/spec-basic-error-handling.md §5.5.
 ; --- `.`, the current-line pseudo-line-number --------------------------------
 ; The line `.` names in LIST / DELETE (and AUTO / RENUM / EDIT). `.` is not crunched: it reaches every statement as
-; the literal $2E, so it is resolved sub-side in ldr_num, where le_delrange and le_lstrange both read a line number.
+; the literal $2E, and prg_num (basic/linerange.asm) reads it.
 ; PEEK shows its cold value and NEW's non-reset; `LIST .` cannot (the program is empty).
 ; Evidence: docs/spec-basic-dotline.md; docs/dotline-msx1-characterization.md.
 ;
@@ -950,7 +950,7 @@ DB_MORE         equ     $F5F6   ; 1 = there is more than the window holds (1 B)
 ; --- Variables and arrays (basic/varfind.asm, basic/files.asm; docs/concepts/variables.md)
 ; Work cells of the search and of an array reference. They share bytes with scratch that is never live while
 ; a statement evaluates: CLOAD's and BLOAD's (CLPTR / CLINK /
-; RUNFLAG) and store_line's (SL_NUM / SL_SLOT / SL_SIZE / SL_TOK).
+; RUNFLAG).
 ; The number of subscripts is not limited: they are collected on the stack, as the reference does (ERR=0 at 120
 ; subscripts). Evidence: docs/spec-basic-arrdim-c.md; docs/arrdim-c-vg8020-characterization.md §1.
 ARY_OP          equ     $F6EA   ; an array reference: 0 = use an element, 1 = DIM (1)
@@ -983,10 +983,6 @@ MAXF_ROOM       equ     139
 ; USRTAB: the 10 DEF USR vectors (USR0..USR9), 2 bytes each, $F39A..$F3AD.
 ; Source: C-BIOS system variables (BSD 2-clause). On C-BIOS (no BASIC) this is
 ; unused work-area RAM, so DEF USR writing it is safe and observable.
-SL_NUM          equ     $F6F2   ; store_line: target line number (2)
-SL_SLOT         equ     $F6F4   ; store_line: insertion slot address (2)
-SL_SIZE         equ     $F6F6   ; store_line: new line size in bytes (2)
-SL_TOK          equ     $F6F8   ; store_line: saved token-body pointer (2)
 
 ; --- Step B control flow: keyword tokens + line-number references ----------
 ; Keyword tokens from MSX2 Technical Handbook Table 2.20; the line-number
@@ -1075,7 +1071,7 @@ LIST_TOKEN      equ     $93     ; LIST
 ; The four editor verbs (docs/spec-basic-kwgap4.md §2). All four arm line-number
 ; mode, so branch_lineno needs a test for each; without it `DELETE 10` crunches to
 ; `<A8> <0F><0A>`. All are dispatched (stmt_table rows; ex_llist shares ex_list's
-; body; the statement halves of DELETE/AUTO/RENUM live in overflow/pgmedit.asm).
+; body).
 ; Evidence: docs/spec-basic-delete.md, docs/spec-basic-editverb.md.
 ; None of these bytes is equated in either namespace, so there is no
 ; same-value-different-alphabet hazard here (unlike TRON/STICK).
@@ -1271,96 +1267,6 @@ DSK_STAMP       equ     $F31B   ; DISK-ONLY: JIFFY at the last sector command (f
 ; Read and write byte-stream state (fat_io_*): nothing in main or sub uses the read
 ; side; BLOAD's disk load and INPUT channels are disk.rom's own.
 
-; --- Line-editor tenant ABI (OVF_IDX_LINEEDIT, docs/spec-eviction-g4-
-; space.md §4, carve #2): shares the DISKOP_STATUS cell with the
-; other tenants (one ovf_call reaches exactly one tenant), aliased
-; under line-editor-local names for readability at the call sites.
-; LE_OP (the LE_OP_* selector) rides in register C: le_call_op / relink load it,
-; the tenant's le_dispatch reads it.
-; LE_STATUS: tenant -> main. An ERR CODE; the ops read it differently because 1
-; was never a BASIC error number: (docs/spec-basic-delete.md §4)
-;   LE_OP_STORE    0 = ok, 1 = out of memory -> the resident head's own `ld a,7`
-;   LE_OP_DELRANGE 0 = ok, else the ERR CODE ITSELF (2 = R-D6 trailing junk,
-;                  5 = R-D2/R-D4 illegal function call) -> `jp raise_error`
-;   LE_OP_LSTRANGE 0 = ok, else the ERR CODE ITSELF -- only ever 2 (R-LS6). LIST
-;                  has no range error: a high end naming no stored line, a reversed
-;                  range and a range past the program all list nothing
-;                  (docs/listrange-msx1-characterization.md §5.1), where DELETE
-;                  raises 5.
-; The delrange head can therefore raise without a second table or compare.
-; LE_OP_RELINK never fails and does not touch the cell.
-LE_STATUS       equ     DISKOP_STATUS
-LE_OP_STORE             equ 0   ; lineedit: process SL_NUM/SL_TOK (store or delete)
-LE_OP_RELINK            equ 1   ; lineedit: relink-only (cload.asm's own call sites)
-LE_OP_DELRANGE          equ 2   ; lineedit: DELETE <lo>-<hi> -- parse SL_TOK, then
-                                ; unlink every line in [SL_DELLO, SL_DELHI]
-LE_OP_LSTRANGE          equ 3   ; lineedit: LIST <lo>-<hi> -- parse only.
-                                ; Fills LST_LO/LST_HI from LST_PTR and returns; the
-                                ; walk is main's list_walk.
-                                ; Status: 0 = ok, 2 = R-LS6 trailing junk.
-; --- D-EDITVERB (docs/spec-basic-editverb.md) -------------------------------
-; LLIST shares LIST's parse: all twenty range shapes answer identically under
-; LLIST (R-LL2/R-LL3), so op 4 routes to the same tenant body; it exists only so
-; the resident head knows which verb it ran and can choose the sink (the head
-; pushes the verb across the call, so the sink costs no cells).
-LE_OP_LLSTRANGE         equ 4   ; lineedit: LLIST <lo>-<hi> -- le_lstrange verbatim
-; RENUM. Op 5 parses, validates and runs the reference pass; it returns
-; LE_STATUS = 1 with RN_TGT/RN_LINE set for each dangling reference (R-RN9: one
-; message per reference, and `1 ON 1 GOTO 77,88` emits two from one line), because
-; the message must be printed by the head: `Undefined line` renders through main
-; page-1 print_msg/list_num, which a page-1 tenant cannot reach.
-; Op 6 resumes that walk at RN_PTR. Status: 0 = done, 1 = report and re-enter,
-; else the ERR CODE ITSELF (2 = R-RN14/R-RN15, 5 = R-RN11/R-RN12/R-RN13).
-LE_OP_RENUM             equ 5   ; lineedit: RENUM [<new>][,[<old>][,<inc>]]
-LE_OP_RENUM_NEXT        equ 6   ; lineedit: resume the reference pass at RN_PTR
-; AUTO parses its argument here and runs its modal loop in main (the mirror of
-; LIST's split): the loop drives read_line/dispatch_line/CHPUT, all main page 1.
-LE_OP_AUTO              equ 7   ; lineedit: AUTO [<start>][,<inc>] -- PARSE ONLY
-LE_OP_LINES             equ 8   ; lineedit: every line address in the program back to its number
-; DELETE's two range ends and its statement cursor ride the same three cells
-; store_line marshals: a second use of the same cells.
-; They do not overlap: every reader of SL_NUM / SL_SIZE / SL_TOK is on the
-; LE_OP_STORE path (le_store itself, prog_find_del (SL_NUM) and open_gap
-; (SL_SIZE)); delete_at reads only SL_SLOT + VARTAB; relink_body reads neither.
-; One ovf_call reaches exactly one LE_OP, so a store and a delrange are never
-; in flight together. SL_SLOT is not aliased: le_delrange's walk hands it to
-; delete_at for its real store_line meaning.
-SL_DELLO        equ     SL_NUM          ; DELETE: low end of the range (2)
-SL_DELHI        equ     SL_SIZE         ; DELETE: high end of the range (2)
-SL_DELPTR       equ     SL_TOK          ; DELETE: the statement cursor, on the token
-
-; LIST <range> is a third namespace on the same three cells. DELETE's range dies
-; inside one ovf_call; LIST's must survive the whole list_walk, which,
-; reached from ascii_save / cas_ascii_save,
-; runs the FAT12 disk writer or the cassette block writer. So the question is
-; whether anything on any of those paths touches these cells:
-;
-;   grep -rn 'SL_NUM\|SL_SIZE\|SL_TOK\|SL_SLOT\|SL_DEL' basic/*.asm overflow/*.asm
-;
-; finds readers only in basic/program.asm (store_line, ex_delete), overflow/lineedit.asm
-; (le_store, le_delrange, prog_find_del, delete_at, open_gap) and overflow/pgmedit.asm
-; (pe_delete writes SL_DELPTR). No LIST, save, FAT or cassette path appears, and
-; one ovf_call reaches exactly one LE_OP, so a store, a delrange and a listrange
-; are never in flight together.
-LST_LO          equ     SL_NUM          ; LIST: low end of the range (2)
-LST_HI          equ     SL_SIZE         ; LIST: high end of the range (2)
-LST_PTR         equ     SL_TOK          ; LIST: the statement cursor, on the token
-
-; --- D-EDITVERB: RENUM's namespace ------------------------------------------
-; The two report cells are a fourth value namespace on SL_NUM/SL_SIZE, on the same
-; argument as DELETE and LIST above.
-RN_TGT          equ     SL_NUM          ; RENUM: the UNDEFINED target being reported (2)
-RN_LINE         equ     SL_SIZE         ; RENUM: the OLD number of the line it is in --
-                                        ; the message says `in 1`, not `in 10` (2)
-; The other four may not be aliases: they are live across the report/re-enter round
-; trip (LE_OP_RENUM -> the head prints `Undefined line N in M` -> LE_OP_RENUM_NEXT),
-; and the head runs print_msg + list_num in between (list_num formats into NUMBUF
-; via ln_div_entry; print_msg walks the message pool). The DELETE and LIST heads
-; make no such call, because those verbs report nothing and re-enter nothing.
-RN_PTR          equ     $F5E4           ; RENUM: the reference-pass cursor (2)
-RN_NEW          equ     AUTLIN          ; RENUM: first new line number (2); its head puts AUTO's back
-RN_OLD          equ     $F5E6           ; RENUM: old line to start renumbering at (2)
-RN_INC          equ     AUTINC          ; RENUM: increment (2); as RN_NEW
 ; --- D-LPTVERB: the printer column ------------------------------------------
 ; LPOS(n)'s source, and LPRINT's flush condition. 0-based: 0 = the printer head
 ; is at the start of a line.
@@ -1612,12 +1518,11 @@ STK_ALLOC_RESERVE equ   110
 ; --- STK_STORE_RESERVE: what the LINE STORE leaves (D-DIMRESERVE S3) ----------
 ; Measured to the reference's own edge, which is safe because it is above
 ; STK_ALLOC_RESERVE: after lnblank's crf shrink (`CLEAR 300,TXTTAB+1000`, then
-; `99 REM Z`) the VG-8020 stores `20 REM` + 13 B and refuses + 14. SL_CEIL is STKTOP
-; less this reserve.
+; `99 REM Z`) the VG-8020 stores `20 REM` + 13 B and refuses + 14.
 ; Evidence: evidence/storeedge_after.out, evidence/storeedge_probe.py.
 STK_STORE_RESERVE equ   135
 GOSUB_FRAME     equ     7       ; [GOSUB token][the trap's entry in ZTRAP, or 0:2][CURLIN:2][where to go on:2]
-SL_CEIL         equ     $F71A   ; store_line: the ceiling a store stays below (2 B)
+SL_CEIL         equ     $F71A   ; a program from tape: the ceiling it stays below (2)
 ; $F71C..$F73F is the persistent diskless set -- PRMWANT:
 ; the cells a loader's NEXT statements read after a load over $ECF8..$F37F. Rule: only
 ; state zerobas keeps between statements goes here.
@@ -1901,13 +1806,6 @@ OVF_IDX_PUEMIT    equ 16     ; pu_emit_tenant (overflow/printusing.asm): PRINT U
 OVF_IDX_PUSIGN    equ 15     ; pu_sign_tenant (overflow/printusing.asm): PRINT USING's `+` / `-` sign
                                 ; placement. page-0 index space; pure RAM work over NUMBUF + PU_FLAGS, no
                                 ; main-ROM call, so it satisfies the page-0 closure rule.
-OVF_IDX_LINEEDIT  equ 15     ; lineedit_tenant (overflow/lineedit.asm): the numbered-line editor's TXTTAB
-                                ; memmove engine: store_line's insert/delete body (prog_find_del/delete_at/
-                                ; open_gap/copy) + the relink loop, dispatched on LE_OP (0 = process
-                                ; store/delete via SL_NUM/SL_TOK, 1 = relink only, for cload.asm's `call relink`
-                                ; sites). Calls vars_reset directly (page-0 low-region resident, in the
-                                ; resident-ABI import list). Main-ROM stubs: basic/program.asm
-                                ; `store_line`/`relink`.
 OVF_IDX_DEFTYPE   equ 10     ; deftype_tenant (overflow/deftype.asm): DEFINT/DEFSNG/DEFDBL/DEFSTR. page-1
                                 ; table index 10 (the P0 and P1 tables number independently) -- IX =
                                 ; OVF_ENTRY_BASE_P1 + 3*OVF_IDX_DEFTYPE.
@@ -1947,8 +1845,7 @@ OVF_IDX_LOADSAVE  equ 32     ; ls_tenant (overflow/loadsave.asm + overflow/tapep
                                 ; LOAD / CLOAD / BLOAD / RUN <name>, C = the token, HL = the cursor; DE / HL out
                                 ; = the main continuation (main's ex_ls). page 1, calling main back through
                                 ; p1cb (overflow/overflow.asm).
-OVF_IDX_SCRSTMT   equ 33     ; scr_tenant (overflow/scrstmt.asm + overflow/pgmedit.asm): SCREEN / COLOR / WIDTH / KEY
-                                ; and DELETE / AUTO / RENUM, C = the token, HL = the cursor; DE / HL out = the
+OVF_IDX_SCRSTMT   equ 33     ; scr_tenant (overflow/scrstmt.asm): SCREEN / COLOR / WIDTH / KEY, C = the token, HL = the cursor; DE / HL out = the
                                 ; main continuation (main's ex_scr). page 1, calling main back through p1cb.
 ; EXBRSA ($FAF8): the published MSX2 work-area cell for the MSX2 SUB-ROM slot id. Not written: it belongs to the
 ; real MSX2 SUB-ROM, ours is its own (marker "ZB"), and both MSX1 references leave it 0. Our dispatch uses
@@ -1976,13 +1873,10 @@ MSGESC_SUB      equ     6       ; body = this byte alone -> the overflow ROM ten
     ENDIF
 ; --- D-WSZERO S12: the overlay-fit guards --------------------------------------
 ; Transient cells overlay four hosts whose own users provably never run while they are live: BUF (the graphics
-; draw-phase cells DRAW never touches, + RENUM), the DEF FN shadow slots (statement-only cells with no
+; draw-phase cells DRAW never touches), the DEF FN shadow slots (statement-only cells with no
 ; expression evaluation in their live range), the float operations' scratch (leaf routines that never nest),
 ; and FBUFFR's idle bytes. Each guard pins a layout fact one of those proofs relies on.
 ; Evidence: evidence/s12_plan.md.
-    IF RN_OLD + 2 > LINEBUF + 258
-                db      S12_BUF_GUESTS_OVERRAN_BUF
-    ENDIF
     IF PU_NUM < FN_PAREA
                 db      S12_FN_GUESTS_BELOW_THE_SHADOW_SLOTS
     ENDIF
@@ -2009,7 +1903,7 @@ MSGESC_SUB      equ     6       ; body = this byte alone -> the overflow ROM ten
     IF DB_WIN + DB_WINSZ > LINEBUF + 256
                 db      S14B_RENDER_WINDOW_OVERRAN_BUFS_FIRST_256_BYTES
     ENDIF
-    IF DB_CUR < RN_OLD + 2 || DB_CUR + 2 > DB_MORE || DB_MORE + 1 > DB_WIN
+    IF DB_CUR + 2 > DB_MORE || DB_MORE + 1 > DB_WIN
                 db      S14B_WINDOW_CELLS_OVERLAP_THE_WINDOW_OR_S12S_BUF_GUESTS
     ENDIF
 

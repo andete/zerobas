@@ -33,7 +33,7 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **256** in the MSX standard work area at or above `$F380`.
+* **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **248** in the MSX standard work area at or above `$F380`.
 * **disk** — 108 declared addresses in this project's own workspace `$E000..$F37F` (103 with a machine-readable width), plus **82** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
@@ -252,8 +252,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$F56E` | 1 B | `basic` | `PU_W` | current field width (1) |  |
 | `$F56F` | 1 B | `basic` | `PU_TYPE` | field type: 0 num #, 1 str &, 3 str ! or \..\ (1) |  |
 | `$F570` | 1 B | `basic` | `PU_FLAGS` | bit1 = wrapped, or no second pass wanted; the others belong to the field (1) |  |
-| `$F5E4` | 2 B | `basic` | `RN_PTR` | RENUM: the reference-pass cursor (2) |  |
-| `$F5E6` | 2 B | `basic` | `RN_OLD` | RENUM: old line to start renumbering at (2) |  |
 | `$F5F4` | 2 B | `basic` | `DB_CUR` | where the next character goes in DB_WIN (2 B) |  |
 | `$F5F6` | 1 B | `basic` | `DB_MORE` | 1 = there is more than the window holds (1 B) |  |
 | `$F5FA` | 2 B | `basic` | `TSV_PTR` | tape save: current source-byte pointer (2) |  |
@@ -285,8 +283,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$F69F` | 2 B | `basic` | `BL_OFS` | 2 B: main -> tenant, BLOAD's offset (0 = none) -- the reference's TEMP8 |  |
 | `$F6A6` | 1 B | `basic` | `FCH_RDMODE` | current read: 0=INPUT# (stop at ','/CR), 1=LINE (1) |  |
 | `$F6AA` | 1 B | `basic` | `AUTFLG` | the standard AUTO-mode flag: with it set INLIN reads the line from column 1 ; AUTO: the character shown behind the number (1) |  |
-| `$F6AB` |  | `basic` | `RN_NEW` | RENUM: first new line number (2); its head puts AUTO's back |  |
-| `$F6AD` |  | `basic` | `RN_INC` | RENUM: increment (2); as RN_NEW |  |
 | `$F6AF` | 2 B | `basic` | `SAVTXT` | 2 B: the current statement, as MS-BASIC keeps it: the `:` before it (es_sep), or |  |
 | `$F6B1` | 2 B | `basic` | `SAVSTK` | 2 B: SP anchor for the trap unwind (the reference's SAVSTK) |  |
 | `$F6B1` |  | `disk` | `SAVSTK` | PUBLISHED: BASIC's saved stack pointer |  |
@@ -307,17 +303,13 @@ extents the standard already fixes would be noise, not rigour.
 | `$F6ED` |  | `basic` | `ARY_TYPE/CLPTR` | the type the last search was for: 2 / 3 / 4 / 8 (1). After an array |  |
 | `$F6EE` | 1 B | `basic` | `ARY_NIDX` | the number of subscripts of the current reference (1) |  |
 | `$F6EF` | 2 B | `basic` | `CLINK` | CLOAD/LOAD: saved link word of the current line |  |
-| `$F6F2` |  | `basic` | `LST_LO/RN_TGT/SL_DELLO/SL_NUM` | RENUM: the UNDEFINED target being reported (2) |  |
 | `$F6F3` | 1 B | `basic` | `GFX_C` | a drawing statement's colour, before it goes to ATRBYT (1) |  |
-| `$F6F4` | 2 B | `basic` | `SL_SLOT` | store_line: insertion slot address (2) |  |
-| `$F6F6` | 2 B | `basic` | `LST_HI/RN_LINE/SL_DELHI/SL_SIZE` | RENUM: the OLD number of the line it is in -- |  |
-| `$F6F8` | 2 B | `basic` | `LST_PTR/SL_DELPTR/SL_TOK` | DELETE: the statement cursor, on the token |  |
 | `$F708` | 2 B | `basic` | `ARY_CUR` | the text cursor past the ')', from there to the end of the reference (2) |  |
 | `$F70A` | 2 B | `basic` | `GFX_X1` | endpoint 1 X (int16 LE) |  |
 | `$F70C` | 2 B | `basic` | `GFX_Y1` | LINE endpoint 1 Y (int16 LE) |  |
 | `$F70E` | 2 B | `basic` | `GFX_X2` | LINE endpoint 2 X (int16 LE) |  |
 | `$F710` | 2 B | `basic` | `GFX_Y2` | LINE endpoint 2 Y (int16 LE) |  |
-| `$F71A` | 2 B | `basic` | `SL_CEIL` | store_line: the ceiling a store stays below (2 B) |  |
+| `$F71A` | 2 B | `basic` | `SL_CEIL` | a program from tape: the ceiling it stays below (2) |  |
 | `$F73D` | 1 B | `basic` | `PRMWANT` | nonzero = print the prompt (1) |  |
 | `$F74C` | 1 B | `basic` | `FN_BASE/FN_FEND/FOR_STK_END` | retired as a stack; kept only as FN_BASE's anchor below, which must not move. |  |
 | `$F74D` | 1 B | `basic` | `FN_RTYPE` | 1 B: the FN's own resolved type (its result type) |  |
@@ -430,7 +422,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$FCA6` | 1 B | `basic` | `GRPHED/GRP_HDR` | 1 = a CHR$(1) header is pending on the GRP: channel (the next byte draws |  |
 | `$FCA8` | 1 B | `basic` | `INSFLG` | published insert-mode flag: $FF on, 0 off (1 B) |  |
 | `$FCA9` |  | `basic` | `CSRSW` | cursor display: 0 = off, 1 = on |  |
-| `$FCAE` | 1 B | `basic` | `CM_STATUS/DEFT_STATUS/DISKOP_STATUS/LE_STATUS` | tenant -> main: 0 ok / 1 = stmt_error |  |
+| `$FCAE` | 1 B | `basic` | `CM_STATUS/DEFT_STATUS/DISKOP_STATUS` | tenant -> main: 0 ok / 1 = stmt_error |  |
 | `$FCAF` |  | `basic` | `SCRMOD` | current screen mode (0..3) |  |
 | `$FCB3` | 2 B | `basic` | `GXPOS` | pending plot X (int16 LE) |  |
 | `$FCB5` | 2 B | `basic` | `GYPOS` | pending plot Y (int16 LE) |  |

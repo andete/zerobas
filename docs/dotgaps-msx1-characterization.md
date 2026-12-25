@@ -25,7 +25,7 @@ cassette), `dsk-` (the same two rules over disk), `crf-` (refused stores).
 |---|---|---|
 | **1** | *"whether an ASCII LOAD/MERGE … writes `.` per line. zerobas's `cload.asm` reaches `store_line`, so it will inherit writer (a) whether or not the reference does. **Unmeasured, and the implementation is therefore a choice, not a reading.**"* (characterization §5.1) | shipped behaviour on every ASCII load path |
 | **2** | *"§4 is **one reference**. `SAVE"CAS:",A` would give a second, and needs cassette support this probe does not have."* (§5.1) | a **12 B** design point — the `DOT` write lives *in* the shared `list_walk` rather than in `ex_list` (§4) |
-| **3** | *"⚠️ Here rather than at `le_store`'s head, so an OOM store — which did not store anything — leaves `.` alone. UNMEASURED (no row fills TXTMAX and then reads `.`); the reasoning is 'the line the editor last touched', and a refused line was not touched."* ([`overflow/lineedit.asm le_store`](../overflow/lineedit.asm)) | where the write instruction sits |
+| **3** | *"⚠️ Here rather than at `le_store`'s head, so an OOM store — which did not store anything — leaves `.` alone. UNMEASURED (no row fills TXTMAX and then reads `.`); the reasoning is 'the line the editor last touched', and a refused line was not touched."* (`overflow/lineedit.asm le_store`) | where the write instruction sits |
 
 ---
 
@@ -301,7 +301,7 @@ records a line that no longer exists): **the number typed, not the line stored.*
 
 ⚠️ **THE `zb` COLUMN OF `crf-oom` IS NOT A READING OF THE SAME EVENT** (§1.5).
 zerobas bounds a line store against **`TXTMAX`, an assembly-time constant**
-([`overflow/lineedit.asm le_store`](../overflow/lineedit.asm)) rather than against HIMEM,
+(`overflow/lineedit.asm le_store`) rather than against HIMEM,
 so no `CLEAR` and no typed row can reach its OOM path at all: `crf-oomlst` shows
 the line stored. The refusal is **bounded away, not measured**
 ([[gate-row-setup-can-expire]]), and gap 3's fix therefore cannot be gated by
@@ -339,10 +339,10 @@ Amending [`dotline-msx1-characterization.md`](dotline-msx1-characterization.md)
 
 | | what | where | evidence |
 |---|---|---|---|
-| **D1** | a **refused (OOM) store does not write `.`** on zerobas; both references write the typed number | [`overflow/lineedit.asm le_store`](../overflow/lineedit.asm) (`le_ok`, the success path) | `crf-oom` + `crf-oomctl` + `crf-oomlst` on both references |
+| **D1** | a **refused (OOM) store does not write `.`** on zerobas; both references write the typed number | `overflow/lineedit.asm le_store` (`le_ok`, the success path) | `crf-oom` + `crf-oomctl` + `crf-oomlst` on both references |
 | **D2** | **`SAVE"CAS:name"` writes a TOKENISED tape**; both references write ASCII | [`basic/save.asm`](../basic/save.asm) `sav_is_cas` | the decoded tapes, §3.2 |
 | **D3** | **`LOAD"CAS:"` accepts a tokenised tape** on zerobas; the reference searches past it and never returns | [`basic/cload.asm`](../basic/cload.asm) header dispatch | §1.2 |
-| **D4** | a line store is bounded by the **constant `TXTMAX`**, not by HIMEM/`CLEAR`, so zerobas accepts lines both references refuse | [`overflow/lineedit.asm le_store`](../overflow/lineedit.asm) | §4.2, `crf-oomlst` |
+| **D4** | a line store is bounded by the **constant `TXTMAX`**, not by HIMEM/`CLEAR`, so zerobas accepts lines both references refuse | `overflow/lineedit.asm le_store` | §4.2, `crf-oomlst` |
 
 D1 is this slice's subject. D2 explains one row of it and is a **save-format**
 question with its own probe consequences

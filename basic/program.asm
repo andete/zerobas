@@ -73,28 +73,14 @@ dl_file:                                    ; a line of a text file, HL on its n
                 call    parse_lineno        ; of a number past 65529 begins the body
 dl_lnok:
                 push    bc                  ; [the line's number]
-                ; Publish the variable-region ceiling for the lineedit tenant, which
-                ; bounds the store: below STKTOP. Without it a program could grow
-                ; past HIMEM into the string and variable area.
-                ;
-                ; `push hl` is required: HL is tokenise's source cursor.
-                ; Evidence: evidence/prgend_overrun.py.
-                push    hl                  ; tokenise's source cursor
-                call    curlin_direct           ; an error in storing the line is a typed line's
-                ld      hl,(STKTOP)
-                ; The store must also leave the stack its reserve: the machine stack
-                ; descends from the pool's top, and growing the program pushes the
-                ; variable area up behind it, so a store bounded only by STKTOP
-                ; would walk the variables into the live stack.
-                ; STK_STORE_RESERVE: the VG-8020's store edge, sysvars.inc.
-                ld      de,2-STK_STORE_RESERVE  ; (the store compares VARTAB, 2 above the end marker)
-                add     hl,de               ; -= STK_STORE_RESERVE
-                ld      (SL_CEIL),hl
+                push    hl
+                call    curlin_direct       ; an error in storing the line is a typed line's
                 pop     hl
                 ld      d,b
                 ld      e,c
-                call    tokenise            ; the rest of the line
+                call    tokenise            ; the rest of the line; DE = behind it
                 pop     bc
+                push    de
                 ; AUTLIN is the number of the next line, with or without an AUTO, as on the references. An AUTO
                 ; ends where there is none, past LINENO_CEIL, and does not store a line without text.
                 ; Evidence: evidence/autocells_probe.out.
@@ -110,20 +96,14 @@ dl_last:
                 jr      nc,dl_next
                 ld      (hl),0
 dl_next:
-                ld      hl,TOKBUF
+                pop     de
                 or      a
                 jr      z,dl_put            ; no AUTO: a number alone deletes the line
-                ld      a,(hl)
+                ld      a,(TOKBUF)
                 or      a
                 jr      z,dl_quiet
 dl_put:
-                call    store_line          ; OOM raises and never returns here
-                ; A stored or deleted line discards the FOR / GOSUB stack (as the VG-8020): their
-                ; resume pointers point into text the edit moved. Done here, in main
-                ; after the tenant returned, because ctl_reset crosses into the overflow ROM
-                ; and the store runs inside the lineedit tenant. (DELETE / RENUM /
-                ; MERGE are not this path.)
-                call    ctl_reset
+                call    store_line          ; (basic/linestore.asm)
 ; The two silent exits: a stored/deleted line, an empty Enter. `res 1` silences only
 ; repl's own 2; a direct command's character keeps its prompt.
 dl_quiet:
@@ -523,31 +503,13 @@ flb_no:
                 pop     hl
                 ret
 
-; --- store_line / relink: resident marshalling shims -----------------------
-; prog_find_del/delete_at/open_gap and the relink loop live in overflow/lineedit.asm
-; (docs/spec-eviction-g4-space.md §4).
-; store_line marshals {SL_NUM,SL_TOK} (RAM cells) then ovf_calls that tenant,
-; which does the store/delete + relink + vars_reset and reports back only an OOM
-; status byte; the err_mem raise stays here (raise_error is main page-1
-; resident, unreachable from a page-1 tenant). `relink` is a thin shim too,
-; for cload.asm's plain `call relink` sites.
 ; err_mem is an alias of arrays.asm's err_mem_arr (same "Out of memory" text).
 ; The string must stay main-resident because interp.asm's err_msgtab takes its
 ; address directly (`dw err_mem`). err_stack and cload.asm's err_prog_mem both
 ; `equ err_mem`.
 err_mem         equ     err_mem_arr
 
-; --- DELETE / RENUM / AUTO: the overflow ROM's page 0 ---------------------------------
-; The three editor verbs' statement halves -- ex_delete's marshalling head,
-; ex_renum whole (its report loop included) and ex_auto's argument head -- are
-; overflow/pgmedit.asm's, reached through the shared `ld c,a` byte in front of
-; ex_sub2 (their stmt_table labels sit on it); docs/spec-basic-delete.md and
-; spec-basic-editverb.md are the specs. The engines are the overflow ROM's
-; (overflow/lineedit.asm: le_delrange, le_renum, le_auto), reached through
-; le_call_op, a p0cb call. RENUM's report texts (rn_undefined / in_msg) stay in
-; main, where print_string reads them through p0cb.
-; What stays here is the number AUTO puts in front of a line, below. AUTO is a state of the prompt, AUTFLG,
-; as on the references: a line is typed, stored or refused with an error as any other.
+; AUTO is a state of the prompt, AUTFLG, as on the references: a line is typed, stored or refused with an error as any other.
 
 ; --- auto_num: the number of the next line, for AUTO --------------------------
 ; docs/spec-basic-editverb.md §3.3. AUTFLG becomes the character behind the number: a space, or `*` when
@@ -954,6 +916,7 @@ fat_io_eof:                                 ; EOF of the disk file whose block i
                 include "basic/filestmt.asm"
                 include "basic/tokenise.asm"
 
+                include "basic/auto.asm"
     IF BASICINT_PINS
 ; MS-BASIC's two boot locations an MSX1 disk ROM's H.RUNC handler uses (docs/archive/disk/disk-basic-hooks.md):
 ; the word at $7D2F, the start-up screen's routine (STARTUP_SCREEN, basic/sysvars.inc), and $7D31, the version line.
@@ -1169,16 +1132,12 @@ oe_reraise:
 ; --- SCREEN / COLOR / WIDTH / KEY ---
 ; basic/screen.asm's four handlers (and SCREEN's sprite-size arms from
 ; graphics.asm, COLOR's helpers from main's low region) are overflow/scrstmt.asm's.
-; That file (with pgmedit.asm behind it) is zerobas-overflow's
+; That file is zerobas-overflow's
 ; page-1 tenant OVF_IDX_SCRSTMT, calling main back through p1cb. Their seven rows
 ; land on their own `ld c,a` in front of a ovf_call that shares exs_tail.
 ; KEY(n) ON|OFF|STOP comes as KEY_TOKEN and goes back out as the continuation
 ; ex_key_stmt. What stays in main: CLS and the continuation key_list
 ; (KEY LIST's print loop).
-; --- DELETE / AUTO / RENUM ---
-; Their statement halves are overflow/pgmedit.asm's (scr_tenant forwards the token); the
-; engines are the overflow ROM's lineedit tenant, through le_call_op. the
-; number AUTO shows is auto_num's.
 ex_csave:
 ex_cload:
                 ld      c,a                 ; C = the statement token
@@ -1189,9 +1148,6 @@ ex_ls:                                      ; BSAVE and BLOAD, the name read (ba
 ex_circle:
 ex_draw:
 ex_play:
-ex_delete:
-ex_auto:
-ex_renum:
     IF NOT DEFINED MSX2_BASIC
 ex_screen:
 ex_color:

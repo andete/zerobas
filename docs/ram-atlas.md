@@ -568,7 +568,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F5C2-$F5C2` | 1 |   |   | H:D | B:R | H:D B:R |   |   |   |  |
 | `$F5C3-$F5C4` | 2 |   |   | B:D | B:R | B:DR |   |   |   |  |
 | `$F5C5-$F5D2` | 14 |   |   |   | B:R | B:R |   |   |   |  |
-| `$F5D3-$F660` | 142 |   |   |   |   |   |   |   |   | RN_PTR, RN_OLD, DB_CUR, DB_MORE, TSV_PTR, TSV_CNT, DB_WIN, CLR_SAVE/LOC_COL, IN_RDLEN/L... |
+| `$F5D3-$F660` | 142 |   |   |   |   |   |   |   |   | DB_CUR, DB_MORE, TSV_PTR, TSV_CNT, DB_WIN, CLR_SAVE/LOC_COL, IN_RDLEN/LOC_ROW |
 | `$F661-$F661` | 1 |   | I:M D:M B:M | I:M H:M B:M | I:M D:M B:M | I:M H:M B:M |   | D:M B:M | H:M B:M | TTYPOS |
 | `$F662-$F662` | 1 |   |   |   |   |   |   |   |   | GFX_SARGN |
 | `$F663-$F663` | 1 |   | B:M | B:M | B:M | B:M |   | B:M | B:M | FACTYP/VALTYP_PUB, FACTYP |
@@ -590,8 +590,8 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F6A7-$F6A8` | 2 |   | B:M | B:M | B:M | B:M |   |   |   |  |
 | `$F6A9-$F6A9` | 1 |   | I:M | I:M | I:M | I:M |   | I:M B:M | I:M |  |
 | `$F6AA-$F6AA` | 1 |   | I:M B:M | I:M B:M | I:M B:M | I:M B:M |   | B:M | B:M | AUTFLG |
-| `$F6AB-$F6AC` | 2 |   | I:D | I:D | I:D | I:D |   |   |   | RN_NEW |
-| `$F6AD-$F6AE` | 2 |   |   |   |   |   |   |   |   | RN_INC |
+| `$F6AB-$F6AC` | 2 |   | I:D | I:D | I:D | I:D |   |   |   |  |
+| `$F6AD-$F6AE` | 2 |   |   |   |   |   |   |   |   |  |
 | `$F6AF-$F6B0` | 2 |   | B:M | B:M | B:M | B:M |   | B:M | B:M | SAVTXT |
 | `$F6B1-$F6B2` | 2 |   | I:D H:D B:MD | I:D H:D B:MD | I:D H:D B:MD | I:D H:D B:MD |   | I:D H:D B:MD | I:D H:D B:MD | SAVSTK |
 | `$F6B3-$F6B6` | 4 |   |   |   |   |   |   | B:M |   | ERRLIN, DOT |
@@ -606,7 +606,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F6CA-$F6E3` | 26 |   | B:M | B:M | B:M | B:M |   | B:M |   | DEFTBL |
 | `$F6E4-$F6E5` | 2 |   | B:M | B:M | B:M | B:M |   | B:M | B:M | FNSP |
 | `$F6E6-$F6E7` | 2 |   | B:M | B:M | B:M | B:M |   |   |   |  |
-| `$F6E8-$F73C` | 85 |   |   |   |   |   |   |   |   | ARY_OP, ARY_TYPE/CLPTR, ARY_NIDX, CLINK, LST_LO/RN_TGT/SL_DELLO/SL_NUM, GFX_C, SL_SLOT,... |
+| `$F6E8-$F73C` | 85 |   |   |   |   |   |   |   |   | ARY_OP, ARY_TYPE/CLPTR, ARY_NIDX, CLINK, GFX_C, ARY_CUR, GFX_X1, GFX_Y1, GFX_X2, GFX_Y2... |
 | `$F73D-$F73D` | 1 |   |   |   |   |   |   | B:M | B:M | PRMWANT |
 | `$F73E-$F74B` | 14 |   |   |   |   |   |   |   |   |  |
 | `$F74C-$F74C` | 1 |   |   |   |   |   |   | B:M |   | FN_BASE/FN_FEND/FOR_STK_END |
@@ -684,7 +684,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$FCAA-$FCAA` | 1 |   | B:M | B:M | B:M | B:M |   | B:M | B:M |  |
 | `$FCAB-$FCAC` | 2 |   | D:M B:M | B:M |   |   |   |   |   |  |
 | `$FCAD-$FCAD` | 1 |   |   |   |   |   |   |   |   |  |
-| `$FCAE-$FCAE` | 1 |   | B:D | B:D | B:D | B:D |   |   |   | CM_STATUS/DEFT_STATUS/DISKOP_STATUS/LE_STATUS |
+| `$FCAE-$FCAE` | 1 |   | B:D | B:D | B:D | B:D |   |   |   | CM_STATUS/DEFT_STATUS/DISKOP_STATUS |
 | `$FCAF-$FCB0` | 2 |   | H:M | H:M | H:M | H:M |   | H:M B:M | H:M | SCRMOD |
 | `$FCB1-$FCBB` | 11 |   |   |   |   |   |   |   |   | GXPOS, GYPOS, GRPACX, GRPACY |
 | `$FCBC-$FCBD` | 2 |   |   |   |   |   |   | B:M |   |  |

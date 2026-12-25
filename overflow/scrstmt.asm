@@ -3,8 +3,8 @@
 ; CLEAN-ROOM: own code, moved out of basic/graphics.asm; the provenance stated there applies.
 ; No disassembly.
 ; scrstmt.asm -- zerobas-overflow PAGE 1: the screen-setup statements SCREEN, COLOR,
-; WIDTH and KEY (docs/spec-sub2-p0cb.md §5). This file, with overflow/pgmedit.asm as
-; its tail, is zerobas-overflow's page-1 tenant OVF_IDX_SCRSTMT (overflow/overflow.asm); it
+; WIDTH and KEY (docs/spec-sub2-p0cb.md §5). This file
+; is zerobas-overflow's page-1 tenant OVF_IDX_SCRSTMT (overflow/overflow.asm); it
 ; calls main back through p1cb (docs/spec-sub2-p0cb.md §6) as loadsave does.
 ; KEY(n) ON|OFF|STOP, the trap form, is main's ex_key_stmt (basic/trapstmt.asm),
 ; returned as a continuation.
@@ -19,9 +19,8 @@
 ;   key_list         KEY LIST's print loop, in main, off this tenant's CALSLT frame.
 ;
 ; Entered as page-1 index OVF_IDX_SCRSTMT from main's ex_scr (basic/program.asm);
-; main's seven entry labels (these four and DELETE / AUTO / RENUM) share one byte,
-; `ld c,a` in front of it, so exec_stmt's A = the token reaches here in C. A token
-; that is none of these four goes on to pe_tenant (overflow/pgmedit.asm).
+; main's entry labels share one byte,
+; `ld c,a` in front of it, so exec_stmt's A = the token reaches here in C.
 ;   in   HL = the cursor ON the statement token (exec_stmt's contract)
 ;        C = the token (A = the slot id, ovf_call's)
 ;   out  DE = the main address to continue at, HL = what it expects:
@@ -69,9 +68,6 @@ scr_tenant:                                 ; index 33: C = the token (main's ex
                 jp      z,dr_draw           ; overflow/mcl.asm
                 cp      PLAY_TOKEN
                 jp      z,pl_play
-                cp      KEY_TOKEN
-                jp      nz,pe_tenant        ; any other token is DELETE / AUTO / RENUM
-                                            ; (overflow/pgmedit.asm)
                 ; FALL THROUGH: KEY_TOKEN
 
 ; ===========================================================================
@@ -171,10 +167,10 @@ scr_missing:                                ; loc_missing: ERR 24
                 jp      p1cb                ; raises; never returns
 
 ; scr_skip_comma -- a local copy of main's skip_comma: Z iff `,` is next, HL past
-; blanks, A = (HL); BC, DE, IX kept. The blank skip is lineedit's ldr_skipsp
-; (overflow/lineedit.asm).
+; blanks, A = (HL); BC, DE, IX kept. The blank skip is ovf_skipsp
+; (overflow/deftype.asm).
 scr_skip_comma:
-                call    ldr_skipsp
+                call    ovf_skipsp
                 cp      ','
                 ret
 

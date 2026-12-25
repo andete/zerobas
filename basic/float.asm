@@ -123,13 +123,12 @@ flo_finish:
 ; The variables begin right after the program, so whenever VARTAB moves (every
 ; program edit) they are gone. Like stock MSX-BASIC, a program edit clears them all.
 ; Callers: new_prog and new_prog_quiet (basic/files.asm), run_prog, clr_done,
-; relink (here and in the overflow ROM lineedit tenant).
+; relink (basic/strvar.asm).
 ; Also resets the string heap (heap_reset, basic/str-engine.asm): the whole
 ; chain (scalars, string scalars, arrays) is wiped, so nothing live can hold a
 ; reference into the heap and it is reclaimed at once. clear_vars (vars.asm)
 ; makes the same call, so run_prog/ex_clear see it twice (idempotent);
-; relink and a standalone new_prog (LOAD) call vars_reset without clear_vars. In the low region, where the overflow ROM's
-; page-1 tenants reach it.
+; relink and a standalone new_prog (LOAD) call vars_reset without clear_vars.
 ; Clobbers A, B, C, H, L.
 vars_reset:
                 ; Clearing the variable world disarms `ON ERROR` (VG-8020, 14

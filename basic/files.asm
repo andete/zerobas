@@ -187,26 +187,6 @@ hook_call:
                 pop     hl
                 ret
 hook_jp:        jp      (hl)
-; --- store_line: the line STORE's resident marshalling shim (the lineedit tenant
-; does the store / delete, relink and vars_reset; basic/program.asm's header) ---
-store_line:
-                call    hrunc_stke          ; a typed line, once
-                ld      (SL_NUM),bc
-                ld      (SL_TOK),hl
-                xor     a                   ; LE_OP_STORE = 0
-                call    le_call_op          ; A = LE_STATUS
-                cp      8                   ; a bare number naming no line is ERR 8,
-                jp      z,raise_error       ; trappable, and CONT still works (as the VG-8020)
-                push    af
-                call    rnd_reset           ; editing the program restarts RND, as CLEAR does,
-                xor     a
-                ld      h,a                 ; A = 0
-                ld      l,a
-                ld      (OLDTXT),hl         ; and invalidates CONT
-                pop     af
-                or      a                   ; ok (tenant already relinked + vars_reset):
-                jp      z,fch_close_all     ; the variables are gone and the files closed
-                jp      out_of_memory
 basicint_play:                              ; the pinned $73E5's target (header:
                 dec     hl                  ; basic/missing.asm)
                 ld      c,PLAY_TOKEN
@@ -838,26 +818,6 @@ ris_lf:
                 or      a
                 jp      z,ris_lp            ; a field: ignored
                 jr      ris_keep            ; C = $0A, kept (the console's line holds none)
-
-; --- le_call / le_call_op: the lineedit tenant's call sequence ----
-; The tenant, then its LE_STATUS. Used by LIST (list.asm) and the
-; line STORE here; DELETE / RENUM / AUTO call it from overflow/pgmedit.asm as p0_le_call_op.
-; Four of the callers set the op immediately before, so `le_call_op` is a second ENTRY
-; that takes it in A.
-;   in:  A = the LE_OP_* code (passed on to the tenant in C).
-;   out: A = LE_STATUS, Z set when it is 0 (ok). Every caller branches on exactly
-;        that, and `ret` preserves both.
-; `relink` below has the same prefix but is deliberately not routed through here: it
-; returns WITHOUT reading LE_STATUS, so this would change the A and flags its callers
-; see (cload.asm has two plain `call relink` sites).
-le_call_op:
-                ld      c,a                 ; the op rides in C (sc_inl1, ovf_call
-                                            ; and CALSLT pass BC)
-                call    sc_inl1             ; tenant call
-                db      low (OVF_ENTRY_BASE_P1 + 3*OVF_IDX_LINEEDIT)
-                ld      a,(LE_STATUS)
-                or      a
-                ret
 
 ; --- sid_byte: INPUT$'s next byte: a file's, or without a file the next key ---------
 ; Source: CHGET $009F, the BIOS "wait for a character" entry (MSX2 Technical Handbook BIOS list); page 0,
