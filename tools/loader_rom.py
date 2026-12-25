@@ -420,6 +420,8 @@ class Loader:
             i += 1
         if not ends:
             n = self.following(k, x)
+            if n in self.left_out and not src:
+                fail(f"{x} is a second name of {n}, which is left out: in the source, put {n} above it")
             if n in self.own_names or n in self.left_out:
                 out.append("jp " + self.want(k, n))
             elif n in NO_CALL:

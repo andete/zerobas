@@ -22,9 +22,9 @@ ATRBYT into the nibble CMASK selects -- for the low nibble ORed in whole, so ATR
 into the high one. A is the byte written last (F its flags, below); BC, DE, HL, IX, IY, the cells and
 the VDP registers are kept, and interrupts are **on** after.
 
-zerobas does the same (D-SETCLAST, D-SETCCOL, D-SETCATR and D-SETCF, 2026-11-19), with C-BIOS's `setc`: one shared cell
-step reads the pattern byte at CLOC and the colour byte at CLOC XOR $2000, as [READC](READC.md) does,
-and [NSETCX](NSETCX.md) takes its pixels through this call.
+zerobas does the same, except for two undocumented flag bits (below), with C-BIOS's `setc`: one shared cell step reads
+the pattern byte at CLOC and the colour byte at CLOC XOR $2000, as [READC](READC.md) does, and [NSETCX](NSETCX.md)
+sets the first and last byte of its row with it.
 
 ## The specification
 
@@ -84,7 +84,7 @@ References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 120
 | rule | cases | reference | zerobas |
 |---|---|---|---|
 | **R-SC-VRAM** VRAM, SCREEN 2: the pattern byte at CLOC and its colour byte at CLOC XOR $2000 (GRPCOL and GRPCGP are not used), by the first that applies -- ATRBYT equal to the colour byte's background nibble: CMASK's bit cleared; ATRBYT's low nibble equal to the foreground nibble: the bit set; the pattern byte OR CMASK = $FF (no other bit of the byte clear): the bit cleared and colour byte := (colour AND $F0) OR ATRBYT -- ATRBYT ORed in whole, so $1A over $E_ gives $FA; otherwise the bit set and (ATRBYT x 16) AND $F0 into the foreground nibble ($1A gives $A0). The background test takes the whole ATRBYT ($1A is not $A), the foreground test its low nibble ($1A is $A). SCREEN 3: CMASK $0F -- byte := (byte AND $F0) OR ATRBYT (whole: $1A over $A4 gives $BA); CMASK $F0 -- byte := (byte AND $0F) OR ((ATRBYT x 16) AND $F0). Nothing else changes. | 64 | ✓ | ✓ |
-| **R-SC-AF** A := the byte written last, whatever A and F were on entry: in SCREEN 2 the colour byte when it is written, F its flags as an OR leaves them; when only the pattern byte is written, the pattern byte, F its S, Z and P/V flags with H, N, C and bits 3 / 5 clear ($FF gives $84, $00 $44). In SCREEN 3 the pixel byte, F its OR flags. | 64 | ✓ | ✓ |
+| **R-SC-AF** A := the byte written last, whatever A and F were on entry: in SCREEN 2 the colour byte when it is written, F its flags as an OR leaves them; when only the pattern byte is written, the pattern byte, F its S, Z and P/V flags with H, N, C and bits 3 / 5 clear ($FF gives $84, $00 $44). In SCREEN 3 the pixel byte, F its OR flags. | 64 | ✓ | ✗ 16: XP N31, XP N48, XP N49, XP N50, XP N66, XP N74 … (+10) |
 | **R-SC-KEEP** BC, DE, HL, IX and IY are kept; CLOC, CMASK and ATRBYT are kept. | 64 | ✓ | ✓ |
 | **R-SC-REGS** RG0SAV-RG7SAV ($A5 preset), SCRMOD and the VDP registers R#0-R#7 are kept: the call writes no VDP register. (FORCLR / BAKCLR / BDRCLR, recorded too, are not preset by the probe: not compared.) | 64 | ✓ | ✓ |
 | **R-SC-EI** Interrupts are on after the call, whether they were on or off before it. | 64 | ✓ | ✓ |
@@ -93,7 +93,11 @@ References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 120
 
 ## Differences from the reference
 
-None measured: every rule holds on zerobas.
+| difference | rules zerobas fails |
+|---|---|
+| After a call that writes only the pattern byte, bits 3 and 5 of F follow A; on the reference they are 0. Those two flag bits are undocumented. The rest of F, and A, are the same. C-BIOS's `setc` leaves it so to stay small. | R-SC-AF |
+
+Everything else measured is the same.
 
 ## On later generations (MSX2, MSX2+)
 

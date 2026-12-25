@@ -1342,6 +1342,7 @@ ex_ls:                                      ; do_run's name arm: C = RUN_TOKEN
                 ld      ix,SUBROM_ENTRY_BASE_P1+3*SUBROM_IDX_LOADSAVE
                 call    subrom_call         ; HL / C in; DE / HL out
                 jr      exs_tail            ; the same continuation
+ex_circle:
 ex_delete:
 ex_auto:
 ex_renum:
@@ -1350,7 +1351,6 @@ ex_screen:
 ex_color:
 ex_width:
     ENDIF
-ex_circle:
 ex_key:
                 ld      c,a                 ; C = the statement token
                 call    scr_call            ; the SCRSTMT tenant (+ CLMLST, basic/catalias.asm)
