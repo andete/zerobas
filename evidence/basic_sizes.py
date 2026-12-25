@@ -42,7 +42,7 @@ G=[("Running a program: dispatch, GOTO/FOR/IF, program store, CLEAR","basic/(int
 ("Strings and their storage","basic/(str-engine|strvar|strmake).asm|sub/(strheap|frelive).asm"),
 ("Numbers: arithmetic, conversion, SIN..RND","basic/(float|float-arith|dacmath|format|nisrc).*|sub/(fp_|math|tkfloat).*"),
 ("PRINT, PRINT USING, INPUT, READ","basic/(print|printusing|pu-render|input).*|sub/(punum|printusing|readdata).asm"),
-("Drawing and sprites","basic/(graphics|screen).asm|sub/(graphics|grstmt|paint|grpprt).asm"),
+("Drawing and sprites","basic/(graphics|screen).asm|sub/(grstmt|paint|grpprt).asm"),
 ("Screen settings: SCREEN, COLOR, WIDTH, KEY, VDP, BASE","sub/scrstmt.asm"),
 ("DRAW's and PLAY's strings, SOUND, BEEP","basic/play.*|sub/(mcl|beep).asm"),
 ("Files, tape and cartridge devices","basic/(files|cload|save|bload|casmatch|cascap|cascut|extdev|fcbname|cal-refill).*|sub/(fatprim|fcbname|loadsave|tapeprog|casmatch|save|bload|filestmt).asm"),

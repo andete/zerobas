@@ -69,7 +69,7 @@ unreachable on lean, and `ex_circle` compiles only under the repack guard.
 
 ## 2. Placement + the EI-during-draw discipline (inherited from G3)
 
-`CIRCLE` runs in the **page-0 graphics tenant** ([sub/graphics.asm](../sub/graphics.asm))
+`CIRCLE` runs in the **page-0 graphics tenant** (sub/graphics.asm)
 as a new selector op **`GFX_OP=4`**, beside G1 self-test (0), G2 plot/point (1/2), and
 G3 line/box (3). The interrupt discipline is **identical to G3** (arc §2, measured
 JIFFY advancing mid-`CIRCLE` at §11.6/arc §11.6): **`ei` between pixels, a brief `di`
@@ -79,7 +79,7 @@ settle in `gfx_rd_raw`. A large circle
 
 **Reuse, not re-derive.** The per-pixel primitive is G3's **`gfx_plot_cur`** verbatim
 (clip-by-mask + DI-guarded clash RMW reusing `gfx_calc_addr`/`gfx_color_rmw`/
-`gfx_rd_raw`, [sub/graphics.asm@6d147f2:438](../sub/graphics.asm)). The only new tenant code is the
+`gfx_rd_raw`, sub/graphics.asm@6d147f2:438). The only new tenant code is the
 octant generator, the per-point minor scale, and the arc mask — each emitting pixels
 through `gfx_plot_cur`. Spokes (§5) reuse the **landed G3 `GFX_OP=3` line op**, not new
 code.

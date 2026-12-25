@@ -106,16 +106,16 @@ geometry cannot reach the case.**
 
 Priced at 120–180 B before it was written; **spent 153 B**, sub p0 3416 → 3263.
 
-* [`gbf_split`](../sub/graphics.asm) — the per-scanline split, `fl = (xl+7)>>3`
+* `gbf_split` — the per-scanline split, `fl = (xl+7)>>3`
   and `fr = ((xr+1)>>3)-1`, returning the whole-byte count in `B` and the first
   whole cell's x in `D`. **Pure**, so it is host-driven in
   `tests/test_graphics.py`.
-* [`gbf_row`](../sub/graphics.asm) — whole bytes first (two blind writes each,
+* `gbf_row` — whole bytes first (two blind writes each,
   no reads, `di` once per byte rather than once per bit), then the two partial
   ends through the landed per-pixel rasteriser. The fast pass runs first
   because the split is a pure function of `TX1/TX2` but `gfx_draw_seg` clobbers
   every register, so running it last would mean computing it twice.
-* [`gfx_box_fill`](../sub/graphics.asm) — sorts the corners (`gfx_box_stash`
+* `gfx_box_fill` — sorts the corners (`gfx_box_stash`
   does not, and the old code did not care because `gfx_draw_seg` sorts
   internally) and no longer preloads `GFX_X1/X2`, which `gbf_row` now rewrites
   per partial.

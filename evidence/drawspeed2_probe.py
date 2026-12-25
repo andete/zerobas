@@ -22,7 +22,9 @@ CASES = [("empty loop", 200, "", ""), ("PSET", 200, "PSET(I,9),5", ""), ("PSET X
          ("LINE long", 100, "LINE(0,I)-(255,99)", ""), ("LINE B", 100, "LINE(9,9)-(60,50),I/9,B", ""), ("LINE BF", 50, "LINE(9,9)-(60,50),I/5,BF", ""), ("PAINT box", 5, "PAINT(20,20),I+6,5", "LINE(9,9)-(110,110),5,B"),
          ("PAINT screen", 2, "PAINT(20,20),I+6", ""), ("PAINT 1 box", 1, "PAINT(20,20),5", "LINE(9,9)-(110,110),5,B"), ("PAINT 1 circle", 1, "PAINT(128,106),5", "CIRCLE(128,106),80,5"),
          ("PAINT 1 screen", 1, "PAINT(20,20),6", ""), ("CIRCLE 80", 5, "CIRCLE(128,106),80", ""), ("CIRCLE arc", 5, "CIRCLE(128,106),80,5,1,3", ""), ("CIRCLE radii", 5, "CIRCLE(128,106),80,5,-1,-3", ""),
-         ("DRAW", 50, 'DRAW"BM99,99R9D9L9U9E5F5G5H5"', "")]
+         ("DRAW", 50, 'DRAW"BM99,99R9D9L9U9E5F5G5H5"', ""),
+         ("PUT SPRITE", 200, "PUT SPRITE 3,(I,I),7,5", ""), ("SPRITE$=", 200, "SPRITE$(1)=A$", 'A$="abcdefgh"'), ("=SPRITE$", 200, "A$=SPRITE$(1)", ""), ("SPRITE$= 32", 200, "SPRITE$(1)=A$", 'SCREEN,2:A$=STRING$(32,"a")'),
+         ("VDP(7)=", 200, "VDP(7)=4", ""), ("=VDP(7)", 200, "A=VDP(7)", ""), ("BASE(12)=", 200, "BASE(12)=0", ""), ("=BASE(12)", 200, "A=BASE(12)", "")]
 PAIRS = [(2, "Philips_VG_8020", "zerobas_MSX1_EU"), (3, "Philips_VG_8020", "zerobas_MSX1_EU"), (5, "Philips_NMS_8250", "zerobas_MSX2_EU")]
 ONCE = ("PAINT 1 box", "PAINT 1 circle", "PAINT 1 screen")
 SKIP = {2: ("PSET XOR", "PAINT box", "PAINT screen"), 3: ("PSET XOR",) + ONCE, 5: ONCE}      # no operation on MSX1; SCREEN 2 fills up to one colour only

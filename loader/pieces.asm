@@ -195,21 +195,12 @@ disk_prog_load:
                 pop     af
                 jp      raise_error
 
-; --- FRE, VDP(n)= -----------------------------------------------------------------
+; --- FRE ----------------------------------------------------------------------
 ; FRE(n) leaves out what the evaluator itself holds on the stack: a few bytes more than the full BASIC says
 fre_go:
                 jp      sh_go
-; VDP(n)= is the one drawing operation here: straight to the register write
-spr_tenant:
-                xor     a
-                ld      (GFX_RES),a
-                call    gfx_vdp_wr
-                ld      a,(GFX_RES)
-                or      a
-                ret     z
-                jp      raise_error
 
-; --- CLOSE, MAXFILES, KEY, SCREEN's sprite size -------------------------------------
+; --- CLOSE, MAXFILES, KEY -------------------------------------
 ex_close:
                 jp      fs_close
 ex_maxfiles:
@@ -223,14 +214,6 @@ scr_key:                                    ; KEY ON and KEY OFF
                 cp      ON_TOKEN
                 jp      nz,stmt_error
                 jp      sck_fnk
-scs_mode_save:
-                ld      a,(RG1SAV)
-                and     $03
-                ld      (GFX_SSIZE),a
-                ret
-scs_mode_restore:
-scs_spr:
-                jp      gfx_spr_size_apply
 
 ; a disk ROM opens file 0 for BLOAD only, by the name its parse of the name just left: LOAD's own way does it
 ms_open0:

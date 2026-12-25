@@ -10,7 +10,6 @@
 ; returned as a continuation.
 ;
 ; Reached from main through p1cb:
-;   spr_tenant       shared with the sprite statements (basic/graphics.asm).
 ;   CHGMOD / CHGCLR / ERAFNK / DSPFNK   BIOS jump-table entries, called through
 ;                    p1cb so they run with main's page 1 mapped (a hook the BIOS
 ;                    calls may point there).
@@ -206,17 +205,8 @@ scr_screen:
                 jp      nc,ls_illegal       ; an MSX1 has modes 0..3 -> ERR 5 (`4` is
                                             ; a valid BYTE: its own test)
                 push    hl                  ; A = mode -> switch the VDP mode
-    IF G7_RESIDENT
-                push    af
-                call    scs_mode_save       ; keep the sprite size + the attribute x
-                pop     af                  ; bytes across CHGMOD
-                ld      ix,CHGMOD
+                ld      ix,CHGMOD           ; the sprites' size stays, in RG1SAV
                 call    p1cb
-                call    scs_mode_restore
-    ELSE
-                ld      ix,CHGMOD
-                call    p1cb
-    ENDIF
                 pop     hl
 scs_extra:                                  ; the trailing arguments
                 call    scr_skip_comma
@@ -256,26 +246,6 @@ scs_extra:                                  ; the trailing arguments
                 jr      scs_extra
 
     IF G7_RESIDENT
-; --- SCREEN's sprite-size argument (main's spr_mode_save / _restore) ----------
-; `SCREEN <mode>,<size>` selects 8x8 vs 16x16 (bit 1) and magnification (bit 0),
-; and the setting persists across later SCREEN statements that omit it (both
-; measured on the VG-8020). RG1SAV bits 1..0 are that state, so persistence is
-; "re-apply them after CHGMOD"; the attribute-x snapshot goes there too. The ops
-; are main's spr_tenant's, through p1cb.
-scs_mode_save:
-                ld      a,(RG1SAV)
-                and     $03                 ; remember the size across CHGMOD, which
-                ld      (GFX_SSIZE),a       ; re-writes VDP register 1 from its own table
-                ld      a,10                ; tenant: snapshot the 32 attribute x bytes
-                jr      scs_spr
-scs_mode_restore:
-                ld      a,11                ; tenant: put the x bytes back (CHGMOD zeroes
-                                            ; them; the reference leaves them alone) and
-                                            ; re-apply the size bits to VDP register 1
-scs_spr:                                    ; A = the op
-                ld      ix,p0_spr_tenant
-                jp      p1cb                ; raises the tenant's ERR code, else returns
-
 ; scs_extra_arg: one evaluated trailing SCREEN argument (DE = its value; main's
 ; spr_extra_arg). GFX_SARGN = the slot, maintained at each comma above.
 ;   slot 1  the sprite size, 0..3 (`SCREEN 1,99` is ERR 5 on both references)
@@ -302,9 +272,13 @@ scs_bound:
                 dec     c
                 dec     c                   ; 4 -> 2 (size), 2 -> 0 (baud)
                 jp      z,cas_sel           ; baud 0 / 1 -> the cassette set
-                ld      (GFX_SSIZE),a       ; A = E, checked against C above
-                ld      a,12                ; tenant: apply the size bits to register 1
-                jr      scs_spr
+                ld      hl,RG1SAV           ; A = the size: bit 1 is 16 x 16, bit 0 twice as big
+                xor     (hl)
+                and     $03
+                xor     (hl)
+                ld      (hl),a
+                ld      ix,CLRSPR           ; which writes the register, and clears the sprites
+                jp      p1cb
 scs_click:                                  ; E = the argument, stored raw (no `and 1`)
                 ld      a,e
                 ld      (CLIKSW),a

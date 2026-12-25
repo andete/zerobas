@@ -1,5 +1,8 @@
 # zerobas BASIC — graphics slice G8: `VDP(n)` and `BASE(n)`
 
+> Since 2026-12-25 `sub/graphics.asm` is gone, with its self-test: the drawing statements and the sprites use the BIOS's published calls
+> ([basic/graphics.asm](../basic/graphics.asm), [sub/grstmt.asm](../sub/grstmt.asm), [sub/paint.asm](../sub/paint.asm)). The measurements still stand.
+
 Status: **LANDED 2026-07-22.** Signed off the same day (D8-1 reproduce the quirk;
 D8-2..D8-5 as recommended); §6 and §7 are as-built. Arc spec:
 [`spec-basic-graphics.md`](spec-basic-graphics.md). Predecessor slices G1–G7 all
@@ -195,7 +198,7 @@ BASE(15..19)  0800 0000 0000 1B00 3800     group 3 -> SCREEN 3
 Follow the arc's established split (arc-spec D1/D5): **the engine joins the
 page-0 graphics tenant, the resident half stays thin.**
 
-* **Tenant** ([`sub/graphics.asm`](../sub/graphics.asm)), two new selectors —
+* **Tenant** (`sub/graphics.asm`), two new selectors —
   `GFX_OP=13` (VDP read/write) and `GFX_OP=14` (BASE read/write): the grain
   table, the validation, the work-area store, and the register programming
   (direct VDP port I/O, which the tenant already owns and the resident does not).

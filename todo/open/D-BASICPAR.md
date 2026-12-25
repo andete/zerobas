@@ -40,7 +40,10 @@
       ✅ **STEP 3, `PAINT` 2026-12-25**: through `SCANR` and `SCANL`, in the references' own order (`paintorder-acceptance`: 44 pictures, call by call), its state in the
         published cells and its work list on the stack, with the VG-8020's memory limit (evidence/paintmem_probe.py and .out). 448 random pictures are the same, the last
         column too. About 1,030 bytes less, and the pixel routines of our own went with it. 0.94 of the reference's time in SCREEN 2, 0.69 to 0.77 in SCREEN 3; there
-        `LINE ,,BF` takes a third now, as `NSETCX` sets two blocks at once (evidence/drawspeed2_probe.out). ➡️ Next: what is left in sub/graphics.asm (sprites,
-        `VDP(n)`, `BASE(n)`), which can go through the BIOS too.
+        `LINE ,,BF` takes a third now, as `NSETCX` sets two blocks at once (evidence/drawspeed2_probe.out).
+      ✅ **STEP 3, SPRITES, `VDP(n)`, `BASE(n)` 2026-12-25**: through the BIOS's calls in the references' order (evidence/spritecalls_probe.py and .out); the self-made part in the
+        sub-ROM's page 0 is gone, with 13 cells of our own, about 620 bytes. 420 cases as the VG-8020 and the NMS 8250 answer (`spritereg-acceptance`). Fixed on the way: `SCREEN ,size` clears
+        the sprites, on MSX1 and MSX2; a wrong `VDP` or `BASE` number is refused before the value is read; the colour tables' step is &H40; the start-up logo no longer leaves its own
+        position in `GRPACX`. All faster than the references, about 0.7 of their time. The drawing part is done and under its target. ➡️ Next: files, tape and cartridge devices.
       ➡️ Step 2 is done on the MSX2 machine but for `KEY(n)`'s traps, which work as on MSX1. MSX2+ and turbo R follow the MSX2 machine: on the MSX2+ slot 3 is
         full, and the turbo R's BIOS is about 700 bytes longer before BASIC and keeps `slot0_page1` in page 1.

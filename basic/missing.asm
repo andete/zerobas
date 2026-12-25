@@ -63,7 +63,7 @@ mot_go:
 ; em_missing_operand / em_linebuf_overflow in sub/errmsg.asm, keyed on ERRFLG. The
 ; ERR 25 wording was read verbatim off the reference's screen and the gate
 ; compares screens row for row, so the measured string is the spec. ERR 24 is
-; raised from graphics.asm g8_missing, time.asm tm_err24 and ex_locate below, all
+; raised from graphics.asm loc_missing, time.asm tm_err24 and ex_locate below, all
 ; through raise_error.
 ; Constraint: bytes inserted next to err_msgtab in basic/interp.asm push page 1's
 ; dense forward `jr`s out of range and the build fails.
@@ -199,19 +199,9 @@ end_or_syntax:
                 cp      COLON
                 ret     z
                 jp      gfx_syntax
-; Alias of g8_missing (byte-identical, position-independent per
-; tools/dupspan_indep.py). g8_missing is assembled only under IF G8_RESIDENT, while
-; this site is always assembled, so a bare `equ` would make G8_RESIDENT 0 fail with
-; an undefined symbol; the ELSE arm is the standalone copy and costs the shipping
-; build nothing.
-; Evidence: evidence/alias_gate_sweep.py, evidence/deffn_scaffold.py.
-    IF G8_RESIDENT
-loc_missing     equ     g8_missing
-    ELSE
 loc_missing:
                 ld      a,24                ; Missing operand (measured, spec §3)
                 jp      raise_error
-    ENDIF
 
 
     IF SWAP_RESIDENT

@@ -29,7 +29,7 @@ the 4-connected region with colour `C`, bounded by pixels of colour `B`.
 ## 2. Placement + EI-during-draw discipline (inherited from G3/G4)
 
 Same as LINE/CIRCLE: the fill runs in the **page-0 EI-trampoline graphics
-tenant** ([sub/graphics.asm](../../sub/graphics.asm)), a new arm `GFX_OP=5`. It uses
+tenant** (sub/graphics.asm), a new arm `GFX_OP=5`. It uses
 **direct VDP port I/O** and reuses the landed pixel primitives verbatim:
 - `gfx_plot_cur` — the G2/G3 colour-clash read-modify-write (paints one pixel).
 - `gfx_point` (effective-colour read) — the border test (reads the *current*,

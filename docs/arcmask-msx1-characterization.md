@@ -61,7 +61,7 @@ matched, the finding would have been the opposite one.
 ## §3 🔴 The premise the arc boundary rests on is measured FALSE
 
 [`spec-basic-graphics-g4.md`](spec-basic-graphics-g4.md) §5.2.1 and
-[`sub/graphics.asm`](../sub/graphics.asm) both state the boundary vector as
+`sub/graphics.asm` both state the boundary vector as
 `Sx = sign_c·round(r·|cos|)`, `Sy = −sign_s·round(r·|sin|)` — the *exact* ray —
 and both cite **"host-fit reproduces every captured arc + boundary re-capture
 EXACTLY"** as the evidence.
@@ -278,7 +278,7 @@ byte-identical — a sub-tenant edit). What changed:
   single-precision `(oct_raw, u14)` marshal (P1–P5). **Deleted**: the three
   quadrant `fp_cmp` compares and their three 18-byte constants, `cpt_round`,
   `cpt_build_half`. `GFX_K_4PI` is the one new constant.
-* [`sub/graphics.asm`](../sub/graphics.asm) — `gfx_circ_wedge_prep` (M with
+* `sub/graphics.asm` — `gfx_circ_wedge_prep` (M with
   the floor correction, both boundaries, WRAPF/FULLW, octant-point spoke
   vectors) and the new `gfx_circ_keep` (normalized pair compare, at most
   three 16-bit compares per point). **Deleted**: QTAB + fold + lookup, the

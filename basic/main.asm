@@ -430,11 +430,7 @@ __MEAS_LOW_END:
 ; `call trap_init` runs in ier_done + run_prog.
                 include "basic/traps.asm"
 
-; Resident PSET/PRESET/POINT stubs (defines `ex_pset`, `ex_preset`, `ev_f_point`,
-; `parse_coord`, `gfx_in_range`; docs/spec-basic-graphics-g2.md). They evaluate the
-; coordinate/colour expressions + STEP/clip/SCREEN policy, marshal a small param
-; block, and hand off the pixel RMW to the page-0 tenant (sub/graphics.asm) via one
-; subrom_call.
+; PSET, PRESET, POINT, the sprites, VDP(n) and BASE(n).
                 include "basic/graphics.asm"
 
 ; The LIST statement + the detokeniser (defines `ex_list`, `detok`).

@@ -155,11 +155,9 @@ sub_p0_table:
                 ret                             ; index 7: not used
                 nop
                 nop
-                jp      graphics_tenant         ; index 8 (SUBROM_IDX_GRAPHICS): the SCREEN-2
-                                                ;   geometry engine's page-0 island,
-                                                ;   GFX_OP-selector dispatched:
-                                                ;   0=floor self-test 1=PSET/PRESET plot
-                                                ;   2=POINT read (docs/spec-basic-graphics-g2.md).
+                ret                             ; index 8: not used
+                nop
+                nop
                 ret                             ; index 9: retired (was deftype_tenant, now
                 nop                             ;   page-1 index 10, SUBROM_IDX_DEFTYPE).
                 nop                             ;   The row keeps its 3 B so 10.. stay put.
@@ -289,7 +287,6 @@ tokenise_ei:
 ; Index 8 (graphics_tenant): the SCREEN-2 geometry engine's page-0 island, the VDP
 ; direct-port I/O floor + its interrupt-under-draw self-test. Self-contained: touches
 ; only the VDP ports + page-3 RAM result cells (docs/spec-basic-graphics-g1.md).
-                include "graphics.asm"
 ; --- READ's search for the next DATA item; it brings page 0 its own tok_skip copy
 ; (basic/tokskip-body.inc).
                 include "readdata.asm"

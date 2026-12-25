@@ -148,7 +148,7 @@ SUB_PARTS := sub/equates.inc sub/deftype.asm sub/tkfloat.asm sub/mathwrap.asm su
              sub/grstmt.asm sub/errmsg.asm sub/lineno.asm sub/readline.asm sub/cursor.asm \
              sub/readdata.asm basic/tokskip-body.inc \
              sub/title.asm basic/title-body.inc \
-             sub/mcl.asm sub/graphics.asm \
+             sub/mcl.asm \
              sub/math-coeffs.inc basic/sysvars.inc basic/switches.inc cbios/src/hardware.asm cbios/src/systemvars.asm cbios/src/hooks.asm basic/kwtable.inc \
              basic/tokenise.inc basic/detok.inc \
              sub/basic-resident-abi.inc \
@@ -912,22 +912,6 @@ subrom-acceptance: machines
 subrom-inttest: machines
 	python3 probes/basic/basic_probe_subrom_inttest.py
 
-# --- Graphics G1 floor gate (graphics arc, docs/spec-basic-graphics-g1.md) -----
-# Proves the SCREEN-2 geometry engine's architectural floor on the shipped merged
-# machine: the probe CALSLTs the page-0 graphics self-test (index 8), which writes
-# an 8 KB VRAM block via the di-guarded direct-port primitives while running EI,
-# reads it all back, and reports the JIFFY delta + mismatch count. Asserts delta>=1
-# (interrupts serviced mid-draw) AND mismatch=0 (the address-latch race is closed).
-# The teeth check `make graphics-floor-teeth` rebuilds the sub-ROM with the guard
-# stripped (GFX_UNGUARDED = 1, an edited equates.inc -- D-PASMO053) and asserts the gate then FAILs.
-graphics-floor-acceptance: machines
-	python3 probes/basic/basic_probe_graphics_floor.py
-
-# WIRING FIX (G7, 2026-07-22): this rule used to export ZB_GFX_UNGUARDED=1 and
-# run the probe -- but NOTHING read that variable, so it ran the ordinary GUARDED
-# sub-ROM and could only ever report FAIL. The teeth check now actually builds an
-# unguarded sub.rom, installs it, runs the probe, and puts the real machine back
-# whatever the outcome.
 # --- One temp root, statically enforced --------------------------------------
 # `probes/lib/probe_tmp.py` owns `/tmp/zerobas` and points `tempfile.tempdir` at
 # it, so every bare `tempfile.*` in the tree lands under ONE directory and
@@ -1059,21 +1043,6 @@ selftest-check:
 # be named DIFFERENTLY. ~40 s, needs a quiet host.
 omsx-diag-teeth: machines
 	python3 probes/lib/omsx_missing_teeth.py
-
-graphics-floor-teeth: $(MAIN_ROM) $(DISK_ROM) $(SUB_ROM)
-	@# D-PASMO053: no `--equ` (pasmo 0.5.3 has none) -- an edited equates.inc in a
-	@# directory searched BEFORE sub/, and the build refuses if the edit did not
-	@# land or the image came out identical to the shipped sub.rom.
-	rm -rf $(BUILD)/unguarded-inc && mkdir -p $(BUILD)/unguarded-inc
-	sed -e 's/^GFX_UNGUARDED\(  *\)equ\(  *\)0$$/GFX_UNGUARDED\1equ\21/' sub/equates.inc \
-	  > $(BUILD)/unguarded-inc/equates.inc
-	grep -q '^GFX_UNGUARDED  *equ  *1$$' $(BUILD)/unguarded-inc/equates.inc
-	$(PASMO) -I $(BUILD)/unguarded-inc -I sub --bin $(SUB_SRC) $(BUILD)/sub-unguarded.rom
-	python3 tools/pad_rom.py $(BUILD)/sub-unguarded.rom 32768
-	! cmp -s $(BUILD)/sub-unguarded.rom $(SUB_ROM)
-	python3 tools/install_machines.py --only $(MACHINE_DISK) --sub-rom $(BUILD)/sub-unguarded.rom
-	python3 probes/basic/basic_probe_graphics_floor.py --expect-fail; st=$$?; \
-	  python3 tools/install_machines.py --only $(MACHINE_DISK) >/dev/null; exit $$st
 
 # --- Graphics G2 acceptance (PSET/PRESET/POINT VG-8020 differential) ----------
 # The load-bearing gate for the pixel op (docs/spec-basic-graphics-g2.md §8): draws
@@ -2835,6 +2804,11 @@ copystmt2-acceptance: machines disk/empty720.dsk
 paintorder-acceptance: machines
 	python3 -u evidence/paintorder_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU
 	python3 -u evidence/paintmem_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU
+
+# --- spritereg-acceptance: PUT SPRITE, VDP(n)=, BASE(n)= and SCREEN's sprite size: the error, the registers, the table of addresses and
+# the sprite's bytes in video memory, against the VG-8020's and the NMS 8250's recorded answers.
+spritereg-acceptance: machines
+	python3 -u evidence/spritereg_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU
 
 # --- mclread-, playwait-, rawnum-acceptance: how DRAW and PLAY read their strings, what a full queue does to PLAY, and a number that
 # stands in a string or behind a word as plain text; against the recorded answers of the VG-8020 and the NMS 8250 -------
@@ -4842,7 +4816,7 @@ clean:
         biosregs-acceptance txtceil-acceptance \
         input-acceptance error-acceptance tabs-acceptance idioms-acceptance prompt-acceptance drawings-acceptance error-trap-acceptance stop-trap-acceptance strig-trap-acceptance key-trap-acceptance sprite-trap-acceptance intarg-acceptance abort-acceptance direct-ctrl-acceptance sound-acceptance play-acceptance play-trace-acceptance beep-acceptance float-acceptance math-acceptance subrom-acceptance \
         subrom-inttest subrom-abi-check subrom-closure-check \
-        graphics-floor-acceptance graphics-floor-teeth graphics-acceptance kwsweep kwtime kwram sysvarsweep fat-error-acceptance \
+        graphics-acceptance kwsweep kwtime kwram sysvarsweep fat-error-acceptance \
         logicops-characterize cursor-characterize cursor-acceptance \
         curgeo-characterize curgeo-acceptance expwrap-acceptance posdummy-acceptance errtxt60-acceptance \
         binfre-characterize binfre-acceptance \

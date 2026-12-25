@@ -214,7 +214,6 @@ REQUIRED_SUB2_P0CB: list[str] = [
     # BIOS's fixed jump-table addresses, from sysvars.inc -- not imports):
     "p0_req_operand=req_operand",
     "p0_eval_byte_checked=eval_byte_checked",
-    "p0_spr_tenant=spr_tenant",       # SCREEN's sprite-size ops (shared with SPRITE)
     # The tape program reader, sub/tapeprog.asm. Its TAPION / TAPIN / TAPIOF are
     # the BIOS's fixed jump-table addresses (sysvars.inc), not imports. All are
     # p0cb tails or returning calls; the read's per-byte path imports nothing:

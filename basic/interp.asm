@@ -1238,6 +1238,14 @@ ms_byt_end:
                 rst     $10                 ; Z = the statement ends here
                 ld      a,e
                 ret
+    ELSE
+                jr      get_byte_arg
+ms_getbyt:
+                call    eval_byte_checked
+                dec     hl
+                rst     $10
+                ld      a,e
+                ret
     ENDIF
 ; get_byte_arg: FAC -> A = E = a byte 0..255, else abort (ERR 6 if >int16, ERR 5
 ; if in-int16 but >255 or negative -- high byte non-zero). Serves STRING$ (count

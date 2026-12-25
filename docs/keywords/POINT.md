@@ -115,10 +115,8 @@ The one rung not yet proven is **RAM usage**.
 
 ## Where it lives
 
-`ev_f_point` in [basic/graphics.asm](../../basic/graphics.asm) parses the
-point and answers −1 off screen; `gfx_point` in
-[sub/graphics.asm](../../sub/graphics.asm) reads the pattern and colour bytes
-(`gfx_point_mc` in SCREEN 3).
+`ev_f_point` in [basic/graphics.asm](../../basic/graphics.asm) parses the point and answers −1 off screen; the BIOS's `MAPXYC` and
+`READC` find the pixel and its colour.
 
 ## Related concepts
 

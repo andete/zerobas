@@ -200,8 +200,6 @@ sub equates.inc 3pass -
 sub errmsg.asm unused em_offer
 sub errmsg.asm unused em_scan0
 sub fcbname.asm unused fcbn_store
-sub graphics.asm unused g8_reprogram
-sub graphics.asm unused graphics_selftest
 sub lineedit.asm unused ldr_check
 sub lineedit.asm unused ldr_line
 sub lineedit.asm unused llr_ok

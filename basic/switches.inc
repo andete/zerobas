@@ -8,8 +8,7 @@
 ; CLEAN-ROOM: original definitions, no reference bytes.
 
 ; G6_RESIDENT gates DRAW's resident half (ex_draw + the pre-pass, with the kwtable row
-; and the interp dispatch arm). The tenant half (sub/graphics.asm GFX_OP=6) is
-; unconditional. See docs/spec-basic-graphics-g6.md §8.
+; and the interp dispatch arm). See docs/spec-basic-graphics-g6.md §8.
 G6_RESIDENT     equ     1
 
 ; SPRITE is a single-byte reserved word ($C7) shared by the whole sprite surface:

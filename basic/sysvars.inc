@@ -263,14 +263,16 @@ GTPDL           equ     $00DE   ; A = paddle 1..12 -> A = 0..255 dial
 ; Source: MSX Assembly Page BIOS call list / MSX2 Technical Handbook, VDP I/O.
 WRTVRM          equ     $004D   ; write A to VRAM address HL (VPOKE)
 LDIRMV          equ     $0059   ; copy BC bytes of VRAM at HL to DE
+LDIRVM          equ     $005C   ; copy BC bytes at HL to VRAM at DE
 CALPAT          equ     $0084   ; HL := sprite pattern A's place in VRAM, A := its size (8 / 32)
 RDVRM           equ     $004A   ; read VRAM address HL -> A (VPEEK)
+CALATR          equ     $0087   ; HL := the place of sprite A's four bytes: y, x, pattern, colour
+CLRSPR          equ     $0069   ; the sprites cleared, VDP register 1 from RG1SAV
+SETTXT          equ     $0078   ; the VDP to SCREEN 0, with its addresses from BASETAB
+SETGRP          equ     $007E   ; to SCREEN 2
+SETMLT          equ     $0081   ; to SCREEN 3
 
 ; --- Graphics arc (SCREEN 2 geometry engine; docs/spec-basic-graphics.md) ----
-; The graphics tenant (sub/graphics.asm, page-0) does direct VDP port I/O: it runs
-; with the BIOS paged out so it cannot CALSLT WRTVRM, and a pixel engine must not
-; pay a CALSLT per byte anyway. The ports are the fixed MSX VDP hardware contract
-; (TMS9918A datasheet).
 ; SCREEN 2 (GRAPHIC-2) VRAM base tables (black-box, as BASE(10..14) reads them): pattern
 ; generator @ $0000, color @ $2000. (docs/spec-basic-graphics.md §11.2)
 ; Pixel byte addr = (y>>3)*256 + (x>>3)*8 + (y&7); color byte = pattern + $2000.
@@ -281,12 +283,6 @@ RDVRM           equ     $004A   ; read VRAM address HL -> A (VPEEK)
 ; statement given an explicit colour stamps it, every colourless one stamps FORCLR,
 ; and DRAW reads it (writing only on `C n`). So `LINE ..,4 : DRAW"BM..R8"` draws in 4
 ; while `DRAW"C6.." : LINE ..` (colourless) draws in FORCLR. (docs/spec-basic-graphics-g6.md §6)
-; Graphics floor self-test results (probe-only; docs/spec-basic-graphics-g1.md §5): the self-test tenant
-; (SUBROM_IDX_GRAPHICS, GFX_OP=0) is never invoked by BASIC, only by a probe that
-; reads these two bytes after the CALSLT. They live in BUF (statement-only), so a
-; draw can never write into the BASIC text area.
-GFX_DJ          equ     $F5F8   ; JIFFY delta observed while drawing under EI (1)
-GFX_BAD         equ     $F5F9   ; VRAM read-back mismatch count (1)
 
 ; --- Slot access BIOS entry points + work area (extension-ROM INIT scan) ----
 ; Source: MSX Assembly Page BIOS call list / MSX2 Technical Handbook. The
@@ -601,12 +597,7 @@ STAR_TOKEN      equ     $F3     ; '*'
 
 ; --- RAM scratch (page-3 RAM; NOT part of the ROM image) -------------------
 ; zerobas's own choice of free RAM (see PROVENANCE.md).
-; Graphics marshalling block (main -> page-0 graphics tenant, selected by GFX_OP).
-; Before reusing a pinned cell as a parameter, ask whether THIS op writes it as part of its contract, not whether
-; the block does. All cells are dead outside a GFX call. GFX_OP=0 is the floor self-test.
-GFX_OP          equ     $F6F2   ; main->tenant op 0..14, listed in sub/graphics.asm's header (1)
 GFX_C           equ     $F6F3   ; a drawing statement's colour, before it goes to ATRBYT (1)
-GFX_RES         equ     $F6F4   ; tenant->main: a result or an error (1)
 ; A segment's two ends, for LINE, DRAW and CIRCLE's radius lines, and the way it goes. PAINT's cells are the BIOS's
 ; published ones, LOHMSK ($F949) to RTPROG ($F955).
 ; CIRCLE's own cells are the BIOS's published ones, ASPECT ($F931) to CSCLXY ($F941); its radius is in GXPOS.
@@ -619,10 +610,6 @@ GFX_X2          equ     $F70E   ; LINE endpoint 2 X (int16 LE)
 GFX_Y2          equ     $F710   ; LINE endpoint 2 Y (int16 LE)
 GFX_STEEP       equ     $F7A2   ; LINE: 0 = x moves with every dot, 1 = y does (1)
 GFX_SX          equ     $F7A3   ; LINE: x's step, 1 or $FF (1)
-; G7 sprites (docs/spec-basic-graphics-g7.md §8). Table bases + the VDP register
-; mirror the sprite size lives in; the parameter block itself is in the
-; window next to GFX_VBUF.
-GFX_SATR_BASE   equ     $1B00   ; SCREEN 1/2 sprite ATTRIBUTE table base (4 B per plane)
 ; VDP(n) / BASE(n) (docs/spec-basic-graphics-g8.md). The TMS9918's registers are
 ; write-only, so every MSX reads them back through RAM mirrors: RG0SAV..RG7SAV are
 ; what `VDP(0..7)` returns, and STATFL (the frame ISR's status copy) is what `VDP(8)`
@@ -924,30 +911,8 @@ STRENG_SPARE    equ     $ECFC               ; NOT-A-CELL: $ECFC: 1 B free
 BASIC_WS_CEIL   equ     $EDFD  ; NOT-A-CELL: basic-core RAM stays below basic's FAT block
 ; --- DRAW (sub/mcl.asm) ------------------------------------------------------
 GFX_DEXP        equ     BUFTX           ; $F567: the variable behind `=` or X in a DRAW or PLAY string, for the evaluator (40 B)
-; Sprites: PUT SPRITE's 4-byte attribute entry, and the 32 x bytes kept across a
-; mode set. It aliases the PAINT window (one graphics statement in flight at a time).
-GFX_VBUF        equ     $F82A           ; $F82A: sprite attribute staging (32 B)
-; PUT SPRITE's parameter block. The resident evaluates (`eval` and the token cursor
-; are page-1 resident); the tenant decides: the entry's address, the domain checks, the early-clock rule, the x4 pattern scaling and the
-; merge with the bytes already in the entry.
-GFX_SN          equ     $F3EC           ; $F3EC: PUT SPRITE plane (2)
-GFX_SC          equ     $F3F0           ; $F3F0: PUT SPRITE colour (2). x/y need no cells -- (2 B)
-                                        ; they ride the published GXPOS/GYPOS pair, which
-                                        ; PUT SPRITE writes anyway (the work area keeps the
-                                        ; raw, unwrapped coordinate)
-GFX_SPATN       equ     $FC18           ; PUT SPRITE's pattern number (2)
-                                        ; It sits in LINWRK ($FC18, 40 B), which the
-                                        ; VG-8020's PUT SPRITE also uses as scratch. C-BIOS
-                                        ; uses LINWRK only inside CHPUT (ESC L / M, a glyph
-                                        ; copy), which does not run between the parse and
-                                        ; the tenant.
-GFX_SSIZE       equ     $F669           ; $F669: SCREEN's sprite-size argument while a mode
-                                        ; set is in flight (RG1SAV bits 1..0 hold it after) (1)
 GFX_SARGN       equ     $F662           ; $F662: how many extra SCREEN arguments have been
                                         ; seen -- only the FIRST is the sprite size (1)
-GFX_SFLAGS      equ     $F958           ; $F958: which arguments were GIVEN -- (1 B)
-                                        ; bit0 = coordinates, bit1 = colour, bit2 = pattern;
-                                        ; an omitted one keeps the entry's own byte (1)
 ;
 ; The persistent pair DRWSCL / DRWANG: S and A survive RUN, NEW,
 ; CLEAR, CLS, COLOR and SCREEN; only a power-on resets them. They therefore cannot
@@ -989,11 +954,6 @@ TGT_ADDR        equ     $F667           ; $F667: element address, or 0 = scalar 
 ; reached only from those four token rows. A preset flag byte instead was rejected
 ; as too expensive (~9 B of main-ROM code and a cold-boot reset).
 ;
-; G8 marshalling (docs/spec-basic-graphics-g8.md §5): the index and the value of a
-; `VDP(n)=v` / `BASE(n)=v` write, handed to the tenant, which owns the domain checks
-; and the register programming. Dead outside such a statement.
-GFX_G8N         equ     $F419  ; $F419: written index n (int16 LE) (2)
-GFX_G8V         equ     $F665           ; $F665: written value (int16 LE) (2)
 ; (The host-fit guards are at the end of this file.)
 
 ; --- Step B: stored-program text area (numbered lines) ---------------------
@@ -1060,12 +1020,6 @@ ARY_OP          equ     $F6EA   ; an array reference: 0 = use an element, 1 = DI
 ARY_TYPE        equ     $F6ED   ; the type the last search was for: 2 / 3 / 4 / 8 (1). After an array
                                 ; reference it is the element's.
 ARY_NIDX        equ     $F6EE   ; the number of subscripts of the current reference (1)
-; ARY_CUR must not share a byte with GFX_OP: a graphics statement keeps GFX_OP live
-; while it evaluates (DRAW's co-routine sets it once and re-enters after every
-; `=...;` / `X...;`; VDP(n)= / BASE(n)= park it before parsing n and v), and an
-; array element there parks the text cursor in ARY_CUR, so an overlap makes the
-; tenant loop forever (`DRAW "R=B(1);"`).
-; Evidence: evidence/drawarr_mark.out.
 ARY_CUR         equ     $F708   ; the text cursor past the ')', from there to the end of the reference (2)
 
 ; --- Phase 1: CLEAR memory-top sysvar --------------------------------------
@@ -2098,9 +2052,6 @@ SUBROM_IDX_STRHEAP   equ 5      ; the string-heap engine (sub/strheap.asm strhea
 SUBROM_IDX_PU_TOFIELD equ 6     ; PRINT USING format scanner: emits leading literals and identifies the next
                                 ; field (sub/printusing.asm pu_tofield_tenant), a pure PU_*-RAM leaf; main-ROM stub
                                 ; basic/printusing.asm `pu_to_field`
-SUBROM_IDX_GRAPHICS  equ 8      ; the SCREEN-2 geometry engine (sub/graphics.asm graphics_tenant), dispatched on
-                                ; GFX_OP (0 = floor self-test, 1 = PSET/PRESET plot, 2 = POINT read). Main-ROM stubs:
-                                ; basic/graphics.asm ex_pset/ex_preset/ev_f_point; IX = SUBROM_ENTRY_BASE_P0 + 3*8 = $0028
 ; Page-1 dispatch. Index 0 (not listed here) is the page-1 ping (sub/sub.asm sub_p1_ping).
 ; Evidence: docs/spec-basic-subrom-mathpack.md §2.
 SUBROM_ENTRY_BASE_P1 equ $4010  ; sub-ROM page-1 jp-table base (the disk $4010 DSKIO convention)
@@ -2227,15 +2178,6 @@ MSGESC_SUB      equ     6       ; body = this byte alone -> the sub-ROM tenant
     IF BUFTX < STRSCR + 9 || FOR_CUR + FOR_FRAME > BUFTX + 57 || PU_DEC + 1 > BUFTX + 57 || GFX_DEXP + 40 > BUFTX + 57
                 db      S14D_BUFTX_GUESTS_OUTSIDE_THEIR_57_BYTES
     ENDIF
-    IF GFX_SC + 2 > ATRBYT
-                db      S11_SPRITE_CELLS_OVERRAN_INTO_ATRBYT
-    ENDIF
-    IF GFX_SSIZE + 1 > PU_FMTD
-                db      S11_SPRITE_SIZE_OVERRAN_INTO_PU_FMTD
-    ENDIF
-    IF GFX_SFLAGS + 1 > $F959
-                db      S11_SPRITE_FLAGS_OVERRAN_INTO_QUETAB
-    ENDIF
     IF TKVALEND + 2 > HOLD8
                 db      S11_TOKENISER_CELLS_OVERRAN_INTO_HOLD8
     ENDIF
@@ -2291,7 +2233,7 @@ MSGESC_SUB      equ     6       ; body = this byte alone -> the sub-ROM tenant
     IF DB_WIN + DB_WINSZ > LINEBUF + 256
                 db      S14B_RENDER_WINDOW_OVERRAN_BUFS_FIRST_256_BYTES
     ENDIF
-    IF GFX_BAD + 1 > DB_WIN || DB_SKIP < RN_OLD + 2
+    IF DB_SKIP < RN_OLD + 2
                 db      S14B_DETOK_CELLS_OVERLAP_THE_WINDOW_OR_S12S_BUF_GUESTS
     ENDIF
 

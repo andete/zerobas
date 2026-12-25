@@ -1,5 +1,8 @@
 # Spec — graphics Slice G1: the VDP floor + interrupt-under-draw proof
 
+> Since 2026-12-25 `sub/graphics.asm` is gone, with its self-test: the drawing statements and the sprites use the BIOS's published calls
+> ([basic/graphics.asm](../basic/graphics.asm), [sub/grstmt.asm](../sub/grstmt.asm), [sub/paint.asm](../sub/paint.asm)). The measurements still stand.
+
 **Status: LANDED (2026-07-21).** Signed off, implemented, and gated. Slice-design
 addendum to the arc spec [`spec-basic-graphics.md`](spec-basic-graphics.md) (crux
 D1/D2/D4 approved; §11 characterization complete). G1 writes **no user-visible
@@ -15,8 +18,8 @@ DI-guarded address-latch design has a flaw, it must surface here, cheaply, not i
 > genuinely fails without the guard, so the 0-mismatch pass is real. `gfx_calc_addr`
 > host unit test (11 cases) PASS; `subrom-inttest` still PASS (dispatch table intact);
 > closure check confirms `graphics_selftest` is page-0-closed with no BIOS escape.
-> Implementation: [sub/graphics.asm](../sub/graphics.asm),
-> [probes/basic/basic_probe_graphics_floor.py](../probes/basic/basic_probe_graphics_floor.py),
+> Implementation: sub/graphics.asm,
+> probes/basic/basic_probe_graphics_floor.py,
 > and `tests/test_graphics.py`, gone with `gfx_calc_addr` on 2026-12-25.
 
 Model precedent: the interrupt self-test tenant `SUBROM_IDX_INTTEST` +

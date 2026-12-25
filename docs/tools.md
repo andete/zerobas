@@ -88,14 +88,14 @@ Run by a make target that is not a gate unit.
 - [fetch_zerobas_dos.py](../tools/fetch_zerobas_dos.py) -- Fetch the pinned zerobas-dos boot disk (tools/zerobas-dos.pin) to build/zerobas-dos-720k.dsk. *make `$(ZEROBAS_DOS_DSK)`*
 - [gen_math_coeffs.py](../tools/gen_math_coeffs.py) -- Generate own-derived decimal minimax coefficients + constants for the math pack slice-2 transcendentals (docs/archive/spec-basic-mathpack-slice2.md §11.3). *make `sub/math-coeffs.inc`*
 - [gen_resident_abi.py](../tools/gen_resident_abi.py) -- Generate the sub-ROM's resident-ABI import (docs/spec-basic-subrom-mathpack.md §4). *make `$(BUILD)/msx2/sub.rom`, `disk/basic-resident-abi.inc`, `sub/basic-resident-abi.inc`; called by `tools/build_main.py`, `tools/check_dead_code.py`, `tools/check_resident_abi.py`*
-- [install_machines.py](../tools/install_machines.py) -- Write every zerobas variant (docs/variants.md) as an openMSX machine. *make `$(BUILD)/machines.stamp`, `graphics-floor-teeth`; called by `probes/basic/kwknife.py`, `probes/disk/disk_probe_nobasichosts.py`, `tools/make_dist.py`*
+- [install_machines.py](../tools/install_machines.py) -- Write every zerobas variant (docs/variants.md) as an openMSX machine. *make `$(BUILD)/machines.stamp`; called by `probes/basic/kwknife.py`, `probes/disk/disk_probe_nobasichosts.py`, `tools/make_dist.py`*
 - [kwcover.py](../tools/kwcover.py) -- Which of the 159 keywords do the morning run's suites actually type? *make `kwcover`, `kwcover-report`*
 - [loader_rom.py](../tools/loader_rom.py) -- Build the small BASIC: one ROM at $4000 with what a loader program uses, build/loader.rom. *make `$(LOADER_ROM)`, `$(PROMPT_ROM)`*
 - [make_disk_extension.py](../tools/make_disk_extension.py) -- The disk ROM as an openMSX extension cartridge, for any MSX1 BIOS (C-BIOS included). *make `disk-ext`*
 - [make_dist.py](../tools/make_dist.py) -- Zerobas for openMSX: the download (`make dist`) and the install (`make install-openmsx`). *make `dist`, `install-openmsx`*
 - [make_test_dsk.py](../tools/make_test_dsk.py) -- Generate a minimal 720 KB FAT12 .dsk for zerobas-disk integration testing. *make `$(DISK_EMPTY_DSK)`, `$(DISK_TEST_DSK)`; called by `probes/basic/basic_probe_cas_match_cf3300.py`, `probes/basic/basic_probe_casdirect.py`, `probes/basic/basic_probe_eofcas.py`, `probes/basic/basic_probe_listflt.py` +13 more; tested by `tests/test_save_fathold.py`*
 - [openmsx_paths.py](../tools/openmsx_paths.py) -- Cross-platform discovery of openMSX locations and the stock C-BIOS ROM. *make `$(BUILD)/machines.stamp`; called by `probes/bios/biosl_run.py`, `probes/bios/clock_acceptance.py`, `probes/bios/msxtr_acceptance.py`, `probes/bios/play_trace.py` +11 more*
-- [pad_rom.py](../tools/pad_rom.py) -- Verify a raw ROM image is exactly <size> bytes (or, with --pad, fill it to that size with $00). *make `$(DISK_ROM)`, `$(SUB_ROM)`, `graphics-floor-teeth`; called by `tools/build_main.py`*
+- [pad_rom.py](../tools/pad_rom.py) -- Verify a raw ROM image is exactly <size> bytes (or, with --pad, fill it to that size with $00). *make `$(DISK_ROM)`, `$(SUB_ROM)`; called by `tools/build_main.py`*
 - [pasmo_fork.py](../tools/pasmo_fork.py) -- Build zerobas's pinned pasmo fork into a per-commit cache directory (`make pasmo-fork`). *make `pasmo-fork`*
 - [ram_atlas.py](../tools/ram_atlas.py) -- A measured atlas of high RAM ($D000-$FFFF): who writes each range, when, and on which machine. *make `ram-atlas`; called by `tools/ram_atlas_render.py`*
 
@@ -150,7 +150,7 @@ The shared modules in `probes/lib/`. A new probe or knife imports these instead 
 - [knife_guard.py](../probes/lib/knife_guard.py) -- Guard for knife runners: a knife that did not reach the ROM must say so, not report "0 rows". *imported by 3 files: tools 2, probes/basic 1*
 - [latch_check.py](../probes/lib/latch_check.py) -- Force the delivery race onto its own trigger and score it. *make `latch-check`; imported by 2 files: tests 1, tools 1*
 - [omsx_missing_teeth.py](../probes/lib/omsx_missing_teeth.py) -- The falsification for `omsx_repl._why_missing`. *make `omsx-diag-teeth`; imported by nothing*
-- [omsx_preflight.py](../probes/lib/omsx_preflight.py) -- Refuse to measure a machine whose ROMs are missing or stale. *imported by 137 files: probes/disk 71, probes/basic 38, tools 10, probes/bios 7 +3 more directories*
+- [omsx_preflight.py](../probes/lib/omsx_preflight.py) -- Refuse to measure a machine whose ROMs are missing or stale. *imported by 136 files: probes/disk 71, probes/basic 37, tools 10, probes/bios 7 +3 more directories*
 - [omsx_repl.py](../probes/lib/omsx_repl.py) -- Typing-free REPL driver for the differential acceptance probes. *imported by 236 files: probes/basic 171, probes/disk 41, probes/basic/spec 7, tests 5 +4 more directories*
 - [omsx_run.py](../probes/lib/omsx_run.py) -- Drive openMSX headlessly and capture machine state to a file. *imported by 27 files: probes/basic 18, probes/lib 4, probes/tape 3, probes/programs 2*
 - [probe_awake.py](../probes/lib/probe_awake.py) -- Hold off macOS idle and system sleep for the life of this process. *imported by 2 files: probes/lib 1, tools 1*
@@ -164,5 +164,5 @@ The shared modules in `probes/lib/`. A new probe or knife imports these instead 
 - [psgtrace.py](../probes/lib/psgtrace.py) -- Per-frame PSG register trace: the 14 PSG registers sampled at every VBLANK while a PLAY drains. *imported by 3 files: probes/basic 3*
 - [recorded.py](../probes/lib/recorded.py) -- Reference answers recorded into the repository and replayed from there. *imported by 5 files: probes/disk 2, probes/lib 2, probes/basic 1*
 - [rigfw.py](../probes/lib/rigfw.py) -- Drive the RP2040-Zero input rig (tools/rigfw/rigfw.ino) from a probe. *imported by 1 file: probes/basic 1*
-- [subrom_entry.py](../probes/lib/subrom_entry.py) -- A page-0 tenant entry address DERIVED from sub/equates.inc. *imported by 3 files: probes/basic 3*
+- [subrom_entry.py](../probes/lib/subrom_entry.py) -- A page-0 tenant entry address DERIVED from sub/equates.inc. *imported by 2 files: probes/basic 2*
 - [z80probe.py](../probes/lib/z80probe.py) -- Tiny Z80 cartridge builder for openMSX BIOS probes. *imported by 13 files: probes/tape 12, probes/basic 1*

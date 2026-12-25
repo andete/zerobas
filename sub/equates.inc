@@ -128,14 +128,6 @@ SUB_PING                equ     $FD0C   ; PING page tag: $C0 (page 0) / $C1 (pag
 SUB_PING_P0             equ     $C0     ; written by the page-0 ping
 SUB_PING_P1             equ     $C1     ; written by the page-1 ping
 
-; --- Graphics tenant (page 0; docs/spec-basic-graphics-g1.md) ----
-; index 8 = graphics_selftest / the SCREEN-2 geometry engine's page-0 island
-; (sub/graphics.asm). Page 0 (EI-capable via the RAM interrupt trampoline) so a long draw
-; keeps interrupts live and music keeps playing. Reached by
-; IX = SUBROM_ENTRY_BASE_P0 + 3*8 = $0058; it ships only the VDP port I/O primitives and
-; the interrupt-under-draw self-test.
-; (SUBROM_IDX_GRAPHICS: defined in basic/sysvars.inc)
-
 ; --- Evicted page-0 tenants (docs/spec-eviction-g7-space.md) ------------
 ; index 9 = deftype_tenant (full comment in basic/sysvars.inc).
 ; index 10 = retired.
@@ -154,13 +146,6 @@ SUB_PING_P1             equ     $C1     ; written by the page-1 ping
 ; (LRSET_DEST/W/JUST, STRPTR) and there is no return value. pu_deref_body, the one
 ; low-region callee of the original body, is inlined sub-side.
 ; (SUBROM_IDX_LRSETST: defined in basic/sysvars.inc)
-
-; GFX_UNGUARDED: the graphics teeth-check toggle (spec §4). 0 (shipped) keeps the DI
-; guard around the 2-byte VDP address latch. Building the sub-ROM with 1 strips it, so
-; the floor gate must then FAIL (latch race observed), proving a guarded pass is real.
-; Never shipped as 1. The teeth build edits this line in a copy of sub/; the Makefile
-; refuses if the edit did not land.
-GFX_UNGUARDED           equ     0
 
 ; CRT_ROWS -- main ROM page 0 (basic/float-arith.asm, a fixed pin): A := CRTCNT +
 ; CNSDFG, the console's bottom row as the VG-8020 bounds it. Mapped while a page-1

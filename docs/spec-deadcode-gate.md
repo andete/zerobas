@@ -78,7 +78,7 @@ old sentence was true of it.
 
 | span | file | bytes | verdict |
 |---|---|---|---|
-| `gfx_border_read` | [`sub/graphics.asm@4c2831f:2084`](../sub/graphics.asm) | 24 | **orphaned by a bug fix** — superseded by `gfx_paint_read` (the VG-8020 fix; `tests/test_graphics.py run_asm_paint` names the swap). **DELETE.** |
+| `gfx_border_read` | `sub/graphics.asm@4c2831f:2084` | 24 | **orphaned by a bug fix** — superseded by `gfx_paint_read` (the VG-8020 fix; `tests/test_graphics.py run_asm_paint` names the swap). **DELETE.** |
 | `fmt_menu_text` | [`basic/format-body.inc@d30ce03:118`](https://github.com/andete/zerobas/blob/58b32d1ea5d9/basic/format-body.inc) | 16 | **DELIBERATE KEEP** — its own comment: "at its ORIGINAL position (do_format's era) … preserving the pre-eviction byte layout. Unused sub-side … but harmless — sub-ROM space is not tight". **ALLOWLIST.** |
 
 ⚠️ `gfx_border_read`'s removal has **doc debt attached**: three comments in
@@ -209,7 +209,7 @@ non-allowlisted** (1375 spans, 98 seeds, 1 allowlisted).
 
 Q1 taken as recommended: `gfx_border_read` **deleted**, and the three comments that
 still described it as the live border reader
-([`sub/graphics.asm`](../sub/graphics.asm) lines 1592, 1724, 1842) corrected to name
+(`sub/graphics.asm` lines 1592, 1724, 1842) corrected to name
 `gfx_paint_read`. Q2 taken as recommended: **hard gate**.
 
 ### 9.1 Falsification — all three rows, and the guards

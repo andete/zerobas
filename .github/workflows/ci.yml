@@ -211,7 +211,7 @@ jobs:
           direct-ctrl-acceptance onerr0-acceptance nohash-acceptance loadtail-acceptance drvinf-acceptance \
           clmlst-acceptance f37dterm-acceptance runtail-acceptance p1multi-acceptance endclose-acceptance nobasicstart-acceptance cartclaim-acceptance \
           initio-acceptance blds-acceptance readvar-acceptance loader-acceptance loaderprompt-acceptance casbaud-acceptance runline-acceptance \
-          loc-acceptance copy-acceptance nodiskerr-acceptance graphics-floor-acceptance fdcdi-acceptance \
+          loc-acceptance copy-acceptance nodiskerr-acceptance fdcdi-acceptance \
           fdcmasked-acceptance diskfre-acceptance subsig-acceptance bootkeys-acceptance litref-acceptance \
           asavechan-acceptance deepexpr-acceptance bsavevar-acceptance fcbhdr-acceptance inpredo-acceptance \
           closefail-acceptance namecase-acceptance nameord-acceptance readerl-acceptance readref-acceptance jumpaddr-acceptance trapstmt-acceptance \
@@ -275,7 +275,7 @@ jobs:
       - name: recorded and zerobas-only suites, 4 at a time
         run: |
           ZEROBAS_RECORDED=replay make -j4 -k --output-sync=target \
-          kwsweep strparen-acceptance strpeak-acceptance vartab-acceptance evalmix-acceptance logicops-acceptance error-acceptance basicrom-acceptance devcart-acceptance filecells-acceptance tapecells-acceptance frames-acceptance scrstmt2-acceptance vdpstmt2-acceptance setstmt2-acceptance sprstmt2-acceptance copystmt2-acceptance drawstmt2-acceptance keystmt2-acceptance keylist-acceptance soundreset-acceptance errbeep-acceptance circcount-acceptance mclread-acceptance paintorder-acceptance playwait-acceptance rawnum-acceptance circgrp1-acceptance hreadmain-acceptance \
+          kwsweep strparen-acceptance strpeak-acceptance vartab-acceptance evalmix-acceptance logicops-acceptance error-acceptance basicrom-acceptance devcart-acceptance filecells-acceptance tapecells-acceptance frames-acceptance scrstmt2-acceptance vdpstmt2-acceptance setstmt2-acceptance sprstmt2-acceptance copystmt2-acceptance drawstmt2-acceptance keystmt2-acceptance keylist-acceptance soundreset-acceptance errbeep-acceptance circcount-acceptance mclread-acceptance paintorder-acceptance spritereg-acceptance playwait-acceptance rawnum-acceptance circgrp1-acceptance hreadmain-acceptance \
           arrdim-acceptance curgeo-acceptance diskfull-acceptance savetail-acceptance tapetail-acceptance \
           savedate-acceptance putdir-acceptance listflt-acceptance namegate-acceptance nxary-acceptance \
           prnumwrap-acceptance officialcell-acceptance catusr-acceptance lpterrnl-acceptance filesnl-acceptance \

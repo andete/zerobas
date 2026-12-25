@@ -204,9 +204,11 @@ class Spans:
             for k, i in enumerate(idx):
                 end = idx[k + 1] if k + 1 < len(idx) else len(code)
                 name = ctc._LBL.match(code[i]).group(1)
-                if name not in self.nodes:       # first definition wins
+                if name not in self.nodes:
                     self.nodes[name] = code[i:end]
                     self.owner[name] = f
+                elif self.owner[name] == f:      # the other arm of an IF: what either one names is used
+                    self.nodes[name] = self.nodes[name] + code[i:end]
                 order.append(name)
             self.seq[f] = order
         self.edge_kind = {}      # (from, to) -> kind of the first edge recorded

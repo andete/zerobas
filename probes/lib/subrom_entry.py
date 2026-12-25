@@ -3,9 +3,8 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """subrom_entry — a page-0 tenant entry address DERIVED from sub/equates.inc.
 
-Three probes inject a raw `ld ix,$00XX` into a bare machine and CALSLT it —
-subrom_boot ($0040, PING), subrom_inttest ($0049, INTTEST) and graphics_floor
-($0058, GRAPHICS). Each carried the address as literal opcode bytes, correct on
+Two probes inject a raw `ld ix,$00XX` into a bare machine and CALSLT it —
+subrom_boot ($0040, PING) and subrom_inttest ($0049, INTTEST). Each carried the address as literal opcode bytes, correct on
 the day it was written and then correct only by luck: `sub/equates.inc` is the
 one place that decides `SUBROM_ENTRY_BASE_P0 + 3*index`, and nothing joined the
 two (TODO, filed 2026-08-06 by D-PADRPT: "deriving them from sub/equates.inc

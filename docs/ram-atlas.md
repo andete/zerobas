@@ -516,7 +516,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F3E7-$F3E8` | 2 | B:M | I:M H:M D:M B:M | I:M H:M B:M | I:M H:M D:M B:M | I:M H:M B:M | B:M | H:M D:M B:M | H:M B:M | STATFL |
 | `$F3E9-$F3E9` | 1 |   |   |   |   |   |   |   |   | FORCLR |
 | `$F3EA-$F3EB` | 2 |   |   |   |   |   | b:R | b:R | b:R | BAKCLR, BDRCLR |
-| `$F3EC-$F3F1` | 6 |   |   |   |   |   |   |   |   | GFX_SN, GFX_SC |
+| `$F3EC-$F3F1` | 6 |   |   |   |   |   |   |   |   |  |
 | `$F3F2-$F3F2` | 1 |   |   |   |   |   |   | B:M |   | ATRBYT |
 | `$F3F3-$F3F5` | 3 |   |   |   |   |   |   |   |   | QUEUES |
 | `$F3F6-$F3F6` | 1 | B:M | I:M H:M D:M B:M | I:M H:M B:M | I:M H:M D:M B:M | I:M H:M B:M | B:M | H:M D:M B:M | H:MD B:M | SCNCNT, BD_SCNCNT |
@@ -526,7 +526,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F410-$F413` | 4 |   |   |   |   |   |   |   |   |  |
 | `$F414-$F415` | 2 |   |   |   |   |   |   | B:M |   | ERRFLG, LPTPOS |
 | `$F416-$F416` | 1 |   | B:M | B:M | B:M | B:M |   | B:M | B:M | PRTFLG |
-| `$F417-$F41B` | 5 |   |   |   |   |   |   |   |   | NTMSXP, GFX_G8N |
+| `$F417-$F41B` | 5 |   |   |   |   |   |   |   |   | NTMSXP |
 | `$F41C-$F41D` | 2 |   | B:MD | B:MD | B:MD | B:MD |   | B:MD | B:MD | CURLIN |
 | `$F41E-$F41E` | 1 |   |   |   |   |   |   | B:M |   | KBFMIN |
 | `$F41F-$F43C` | 30 |   | B:M | B:M | B:M | B:M |   | B:S | B:S | TOKBUF |
@@ -578,7 +578,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F661-$F661` | 1 |   | I:M D:M B:M | I:M H:M B:M | I:M D:M B:M | I:M H:M B:M |   | D:M B:M | H:M B:M | TTYPOS |
 | `$F662-$F662` | 1 |   |   |   |   |   |   |   |   | GFX_SARGN |
 | `$F663-$F663` | 1 |   | B:M | B:M | B:M | B:M |   | B:M | B:M | FACTYP/VALTYP_PUB, FACTYP |
-| `$F664-$F66B` | 8 |   | B:M | B:M | B:M | B:M |   |   |   | VRAM_FLAG, GFX_G8V, TGT_ADDR, GFX_SSIZE, PU_FMTD |
+| `$F664-$F66B` | 8 |   | B:M | B:M | B:M | B:M |   |   |   | VRAM_FLAG, TGT_ADDR, PU_FMTD |
 | `$F66C-$F671` | 6 |   |   |   |   |   |   |   |   |  |
 | `$F672-$F675` | 4 |   | I:D H:D B:D | I:D H:D B:D | I:D H:D B:D | I:D H:D B:D |   | I:D H:D B:MD | I:D H:D B:MD | MEMSIZ, STKTOP |
 | `$F676-$F677` | 2 |   | I:M B:D | I:M B:D | I:M B:D | I:M B:D |   | I:M B:M | I:M | TXTTAB |
@@ -612,7 +612,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F6E6-$F6E7` | 2 |   | B:M | B:M | B:M | B:M |   |   |   |  |
 | `$F6E8-$F6E9` | 2 |   |   |   |   |   |   |   |   |  |
 | `$F6EA-$F6EA` | 1 |   |   |   |   |   |   | B:S | B:S | ARY_OP/TKNAME |
-| `$F6EB-$F73C` | 82 |   |   |   |   |   |   |   |   | TKRADIX, TKRTOK, ARY_TYPE/CLPTR, ARY_NIDX, CLINK, GFX_OP/LST_LO/RN_TGT/SL_DELLO/SL_NUM,... |
+| `$F6EB-$F73C` | 82 |   |   |   |   |   |   |   |   | TKRADIX, TKRTOK, ARY_TYPE/CLPTR, ARY_NIDX, CLINK, LST_LO/RN_TGT/SL_DELLO/SL_NUM, GFX_C,... |
 | `$F73D-$F73D` | 1 |   |   |   |   |   |   | B:M | B:M | PRMWANT |
 | `$F73E-$F74D` | 16 |   |   |   |   |   |   |   |   | FN_BASE/FN_PTR/FOR_STK_END |
 | `$F74E-$F74F` | 2 |   | B:M | B:M | B:M | B:M |   |   |   | FN_DPTR |
@@ -646,7 +646,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F802-$F803` | 2 |   |   |   |   |   |   |   |   | TKPC, MC_TYPE/TKLEAD |
 | `$F804-$F805` | 2 |   |   |   |   |   |   | B:S | B:S | FOSIGCOUNT/TKVALEND |
 | `$F806-$F829` | 36 |   |   |   |   |   |   |   |   | FO_DIG/FPQ/MP_T, MP_ACC |
-| `$F82A-$F82A` | 1 |   |   |   |   |   |   | B:S | B:S | GFX_VBUF/MULCAND/TKDIG |
+| `$F82A-$F82A` | 1 |   |   |   |   |   |   | B:S | B:S | MULCAND/TKDIG |
 | `$F82B-$F841` | 23 |   |   |   |   |   |   |   |   | MULTPLR, MUL32, DIVPAD/SQR_Q |
 | `$F842-$F846` | 5 |   |   |   |   |   |   | B:S | B:S | TKPOS, TKINTLEN, TKHAVESIG, TKEXP |
 | `$F847-$F84A` | 4 |   |   |   |   |   |   |   |   | TKEXPD, TKEXPSIGN, TKDEXP, ARG |
@@ -663,7 +663,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F87D-$F921` | 165 |   |   |   |   |   |   |   |   | TSV_END, CGPNT, SAVEND |
 | `$F922-$F925` | 4 |   | H:M | H:M | H:M | H:M |   | H:M B:M | H:M B:M | NAMBAS |
 | `$F926-$F929` | 4 |   |   |   | H:M | H:M |   |   |   | PATBAS, ATRBAS |
-| `$F92A-$F958` | 47 |   |   |   |   |   |   |   |   | CLOC, CMASK, CSAVEA, CSAVEM, INP_CURSOR, GFX_SFLAGS |
+| `$F92A-$F958` | 47 |   |   |   |   |   |   |   |   | CLOC, CMASK, CSAVEA, CSAVEM, INP_CURSOR |
 | `$F959-$F96A` | 18 |   | I:M | I:M | I:M | I:M |   |   |   | QUETAB |
 | `$F96B-$FB1F` | 437 |   |   |   |   |   |   |   |   | VOICAQ, VOICBQ, VOICCQ, EXBRSA |
 | `$FB20-$FB20` | 1 |   | b:D | b:D | b:D | b:D |   | b:D H:D B:D | b:D H:D | HOKVLD |
@@ -686,7 +686,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$FBE5-$FBEF` | 11 | B:M | I:M H:M D:M B:M | I:M H:M B:M | I:M H:M D:M B:M | I:M H:M B:M | B:M | H:M D:M B:M | H:M B:M | NEWKEY |
 | `$FBF0-$FC15` | 38 |   | D:M B:M | B:M | D:M B:M | B:M |   | D:M B:M | B:M |  |
 | `$FC16-$FC17` | 2 |   | B:M | B:M | B:M | B:M |   | B:M | B:M |  |
-| `$FC18-$FC1F` | 8 |   | D:M B:M | H:M B:M | D:M B:M | H:M B:M |   | D:M B:M | H:M | GFX_SPATN |
+| `$FC18-$FC1F` | 8 |   | D:M B:M | H:M B:M | D:M B:M | H:M B:M |   | D:M B:M | H:M |  |
 | `$FC20-$FC3C` | 29 |   | B:M | B:M | B:M | B:M |   | B:M |   |  |
 | `$FC3D-$FC3F` | 3 |   | B:M | B:M | B:M | B:M |   |   |   |  |
 | `$FC40-$FC49` | 10 |   |   |   |   |   |   |   |   |  |

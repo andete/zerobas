@@ -33,7 +33,8 @@ least one must be present.
 - **The work-area cell `SCRMOD` (`&HFCAF`) holds the mode in use.** Switching
   back to text with `SCREEN 0` clears the screen.
 - **Sprite size**, 0 to 3: it becomes the two low bits of the VDP register
-  copy `RG1SAV` (`&HF3E0`), and the rest of that register is left alone.
+  copy `RG1SAV` (`&HF3E0`), and the rest of that register is left alone. **It clears all the sprites** (`CLRSPR`): the patterns are 0,
+  every sprite is off the screen in the text's colour, and only its x stays.
 - **Key click**, 0 to 255, stored as given in `CLIKSW` (`&HF3DB`):
   `SCREEN ,,2` stores 2, not 1.
 - **Baud**, 1 or 2 (the cassette speed): 0 and 3 are refused on both machines.
@@ -109,6 +110,9 @@ writes is not the same.
 
 ## What we found, and how
 
+- **The sprites stayed when a size was given** (fixed 2026-12-25). The references clear them, on MSX1 and on MSX2
+  ([`spritecalls_probe.out`](../../evidence/spritecalls_probe.out), [`spritereg_probe.out`](../../evidence/spritereg_probe.out)).
+
 - **The mode was not checked like a number** (fixed 2026-08-10, D-SCRERR).
   `SCREEN 4` and `SCREEN -1` were `Syntax error` instead of
   `Illegal function call`, `SCREEN 70000` quietly switched to mode 0, and a
@@ -146,6 +150,7 @@ to text is `txt_mode` in [basic/repl.asm](../../basic/repl.asm).
 
 ## Tests that cover it
 
+- `make spritereg-acceptance` — 57 lines with a sprite size: the register and the sprites left in video memory.
 - `make screenerr-acceptance` — the mode domain, the argument list and the
   order in which errors and mode changes happen, read through `SCRMOD`.
 - `make kwsweep` — one row per form (mode, sprite size, key click) and the

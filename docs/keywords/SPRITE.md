@@ -137,6 +137,9 @@ The one rung not yet proven is **RAM usage**.
 
 ## What we found, and how
 
+- **The BIOS calls** (2026-12-25). `PUT SPRITE` makes the same calls in the same order as the VG-8020 and the NMS 8250
+  ([`spritecalls_probe.out`](../../evidence/spritecalls_probe.out)); before that it had code of its own in the sub-ROM. It takes
+  about 0.7 of the reference's time ([`drawspeed2_probe.out`](../../evidence/drawspeed2_probe.out)).
 - **`PRINT SPRITE$(1)` was a `Type mismatch`** (fixed 2026-10-30, D-PRSTRFN),
   while `S$=SPRITE$(1)` and `PRINT LEFT$(SPRITE$(1),3)` worked. `PRINT` kept
   its own list of which items are strings, and `SPRITE$` was not on it; it now
@@ -164,14 +167,12 @@ The one rung not yet proven is **RAM usage**.
 
 ## Where it lives
 
-All in [basic/graphics.asm](../../basic/graphics.asm) and the graphics tenant
-in [sub/graphics.asm](../../sub/graphics.asm):
+All in [basic/graphics.asm](../../basic/graphics.asm). Everything in video memory goes through the BIOS:
 
-- `ex_sprite` handles `SPRITE$(n)=` and `SPRITE ON/OFF/STOP`; `ev_f_sprite`
-  reads `SPRITE$(n)`; the tenant's `gfx_spr_wpat` / `gfx_spr_rpat` move the
-  bytes.
-- `ex_put_sprite` parses `PUT SPRITE`; `gfx_spr_attr` writes the plane's
-  attribute entry.
+- `ex_sprite` handles `SPRITE$(n)=` and `SPRITE ON/OFF/STOP`, `ev_f_sprite` reads `SPRITE$(n)`: `CALPAT` for the place, then
+  `FILVRM` and `LDIRVM`, or `LDIRMV`.
+- `ex_put_sprite` is `PUT SPRITE`: `CALATR` for the place of the four bytes, `RDVRM` and `WRTVRM` for each part as it is read, and
+  `GSPSIZ` before the pattern.
 - `ON SPRITE GOSUB` is parsed by `ex_on_sprite` in
   [basic/trapstmt.asm](../../basic/trapstmt.asm) (the main ROM's low region since
   2026-11-04; the second sub-ROM's from 2026-10-21), which arms the handler; the once-per-frame collision check is
@@ -184,6 +185,8 @@ in [sub/graphics.asm](../../sub/graphics.asm):
 
 ## Tests that cover it
 
+- `make spritereg-acceptance` — 126 lines of `PUT SPRITE` in the four screens: the error and the sprite's bytes in video memory, against
+  the VG-8020 and, on the MSX2 machine, the NMS 8250.
 - `make prstrfn-acceptance` — `SPRITE$(n)` printed bare, inside `LEFT$` and
   `MID$`, and through `LEN` (D-PRSTRFN).
 - `make graphics-acceptance` — the pattern and attribute tables read back

@@ -1,0 +1,466 @@
+# command: python3 evidence/spritecalls_probe.py
+# ms of emulated time for the statement, and the published calls it made, in order
+
+SCREEN 1: all
+   Philips_VG_8020       5.00 ms  CALATR A=3, WRTVRM HL=1B0C A=32, WRTVRM HL=1B0D A=64, RDVRM HL=1B0F, WRTVRM HL=1B0F A=F, RDVRM HL=1B0F, WRTVRM HL=1B0F A=7, GSPSIZ, WRTVRM HL=1B0E A=5
+   Philips_NMS_8250      5.08 ms  CALATR A=3, WRTVRM HL=1B0C A=32, WRTVRM HL=1B0D A=64, RDVRM HL=1B0F, WRTVRM HL=1B0F A=F, RDVRM HL=1B0F, WRTVRM HL=1B0F A=7, GSPSIZ, WRTVRM HL=1B0E A=5
+
+SCREEN 1: point only
+   Philips_VG_8020       3.60 ms  CALATR A=3, WRTVRM HL=1B0C A=32, WRTVRM HL=1B0D A=64, RDVRM HL=1B0F, WRTVRM HL=1B0F A=F
+   Philips_NMS_8250      3.65 ms  CALATR A=3, WRTVRM HL=1B0C A=32, WRTVRM HL=1B0D A=64, RDVRM HL=1B0F, WRTVRM HL=1B0F A=F
+
+SCREEN 1: point, pattern
+   Philips_VG_8020       4.32 ms  CALATR A=3, WRTVRM HL=1B0C A=32, WRTVRM HL=1B0D A=64, RDVRM HL=1B0F, WRTVRM HL=1B0F A=F, GSPSIZ, WRTVRM HL=1B0E A=5
+   Philips_NMS_8250      4.39 ms  CALATR A=3, WRTVRM HL=1B0C A=32, WRTVRM HL=1B0D A=64, RDVRM HL=1B0F, WRTVRM HL=1B0F A=F, GSPSIZ, WRTVRM HL=1B0E A=5
+
+SCREEN 1: colour only
+   Philips_VG_8020       2.86 ms  CALATR A=3, RDVRM HL=1B0F, WRTVRM HL=1B0F A=7
+   Philips_NMS_8250      2.89 ms  CALATR A=3, RDVRM HL=1B0F, WRTVRM HL=1B0F A=7
+
+SCREEN 1: pattern only
+   Philips_VG_8020       2.85 ms  CALATR A=3, GSPSIZ, WRTVRM HL=1B0E A=5
+   Philips_NMS_8250      2.87 ms  CALATR A=3, GSPSIZ, WRTVRM HL=1B0E A=5
+
+SCREEN 1: colour, pattern
+   Philips_VG_8020       3.52 ms  CALATR A=3, RDVRM HL=1B0F, WRTVRM HL=1B0F A=7, GSPSIZ, WRTVRM HL=1B0E A=5
+   Philips_NMS_8250      3.57 ms  CALATR A=3, RDVRM HL=1B0F, WRTVRM HL=1B0F A=7, GSPSIZ, WRTVRM HL=1B0E A=5
+
+SCREEN 1: left of the screen
+   Philips_VG_8020       5.25 ms  CALATR A=3, WRTVRM HL=1B0C A=32, WRTVRM HL=1B0D A=1B, RDVRM HL=1B0F, WRTVRM HL=1B0F A=8F, RDVRM HL=1B0F, WRTVRM HL=1B0F A=87, GSPSIZ, WRTVRM HL=1B0E A=5
+   Philips_NMS_8250      5.33 ms  CALATR A=3, WRTVRM HL=1B0C A=32, WRTVRM HL=1B0D A=1B, RDVRM HL=1B0F, WRTVRM HL=1B0F A=8F, RDVRM HL=1B0F, WRTVRM HL=1B0F A=87, GSPSIZ, WRTVRM HL=1B0E A=5
+
+SCREEN 1: Y 208
+   Philips_VG_8020       5.00 ms  CALATR A=3, WRTVRM HL=1B0C A=D0, WRTVRM HL=1B0D A=9, RDVRM HL=1B0F, WRTVRM HL=1B0F A=F, RDVRM HL=1B0F, WRTVRM HL=1B0F A=7, GSPSIZ, WRTVRM HL=1B0E A=5
+   Philips_NMS_8250      5.08 ms  CALATR A=3, WRTVRM HL=1B0C A=D0, WRTVRM HL=1B0D A=9, RDVRM HL=1B0F, WRTVRM HL=1B0F A=F, RDVRM HL=1B0F, WRTVRM HL=1B0F A=7, GSPSIZ, WRTVRM HL=1B0E A=5
+
+SCREEN 1: Y -20
+   Philips_VG_8020       5.24 ms  CALATR A=3, WRTVRM HL=1B0C A=EC, WRTVRM HL=1B0D A=9, RDVRM HL=1B0F, WRTVRM HL=1B0F A=F, RDVRM HL=1B0F, WRTVRM HL=1B0F A=7, GSPSIZ, WRTVRM HL=1B0E A=5
+   Philips_NMS_8250      5.33 ms  CALATR A=3, WRTVRM HL=1B0C A=EC, WRTVRM HL=1B0D A=9, RDVRM HL=1B0F, WRTVRM HL=1B0F A=F, RDVRM HL=1B0F, WRTVRM HL=1B0F A=7, GSPSIZ, WRTVRM HL=1B0E A=5
+
+SCREEN 1: X 300
+   Philips_VG_8020       5.07 ms  CALATR A=3, WRTVRM HL=1B0C A=2C, WRTVRM HL=1B0D A=2C, RDVRM HL=1B0F, WRTVRM HL=1B0F A=F, RDVRM HL=1B0F, WRTVRM HL=1B0F A=7, GSPSIZ, WRTVRM HL=1B0E A=5
+   Philips_NMS_8250      5.15 ms  CALATR A=3, WRTVRM HL=1B0C A=2C, WRTVRM HL=1B0D A=2C, RDVRM HL=1B0F, WRTVRM HL=1B0F A=F, RDVRM HL=1B0F, WRTVRM HL=1B0F A=7, GSPSIZ, WRTVRM HL=1B0E A=5
+
+SCREEN 1: STEP
+   Philips_VG_8020       5.01 ms  CALATR A=3, WRTVRM HL=1B0C A=4, WRTVRM HL=1B0D A=4, RDVRM HL=1B0F, WRTVRM HL=1B0F A=F, RDVRM HL=1B0F, WRTVRM HL=1B0F A=7, GSPSIZ, WRTVRM HL=1B0E A=5
+   Philips_NMS_8250      5.09 ms  CALATR A=3, WRTVRM HL=1B0C A=4, WRTVRM HL=1B0D A=4, RDVRM HL=1B0F, WRTVRM HL=1B0F A=F, RDVRM HL=1B0F, WRTVRM HL=1B0F A=7, GSPSIZ, WRTVRM HL=1B0E A=5
+
+SCREEN 1: plane 32
+   Philips_VG_8020       2.21 ms  none
+   Philips_NMS_8250      2.24 ms  none
+
+SCREEN 1: colour 16
+   Philips_VG_8020       4.35 ms  CALATR A=3, WRTVRM HL=1B0C A=9, WRTVRM HL=1B0D A=9, RDVRM HL=1B0F, WRTVRM HL=1B0F A=F
+   Philips_NMS_8250      4.42 ms  CALATR A=3, WRTVRM HL=1B0C A=9, WRTVRM HL=1B0D A=9, RDVRM HL=1B0F, WRTVRM HL=1B0F A=F
+
+SCREEN 1: pattern 256
+   Philips_VG_8020       5.06 ms  CALATR A=3, WRTVRM HL=1B0C A=9, WRTVRM HL=1B0D A=9, RDVRM HL=1B0F, WRTVRM HL=1B0F A=F, RDVRM HL=1B0F, WRTVRM HL=1B0F A=7
+   Philips_NMS_8250      5.15 ms  CALATR A=3, WRTVRM HL=1B0C A=9, WRTVRM HL=1B0D A=9, RDVRM HL=1B0F, WRTVRM HL=1B0F A=F, RDVRM HL=1B0F, WRTVRM HL=1B0F A=7
+
+SCREEN 1: point, then nothing
+   Philips_VG_8020       3.96 ms  CALATR A=3, WRTVRM HL=1B0C A=9, WRTVRM HL=1B0D A=9, RDVRM HL=1B0F, WRTVRM HL=1B0F A=F
+   Philips_NMS_8250      4.04 ms  CALATR A=3, WRTVRM HL=1B0C A=9, WRTVRM HL=1B0D A=9, RDVRM HL=1B0F, WRTVRM HL=1B0F A=F
+
+SCREEN 1: SPRITE$=
+   Philips_VG_8020       3.24 ms  CALPAT A=2, GSPSIZ, FILVRM HL=3810 BC=8 A=0, LDIRVM HL=802C DE=3810 BC=3
+   Philips_NMS_8250      3.25 ms  CALPAT A=2, GSPSIZ, LDIRVM HL=802C DE=3810 BC=3
+
+SCREEN 1: =SPRITE$
+   Philips_VG_8020       3.78 ms  CALPAT A=2, GSPSIZ, LDIRMV HL=3810 DE=F161 BC=8
+   Philips_NMS_8250      3.80 ms  CALPAT A=2, GSPSIZ, LDIRMV HL=3810 DE=DC5A BC=8
+
+SCREEN 1: VDP(1)=
+   Philips_VG_8020       2.68 ms  WRTVDP B=E0 C=1
+   Philips_NMS_8250      3.38 ms  none
+
+SCREEN 1: VDP(7)=
+   Philips_VG_8020       2.68 ms  WRTVDP B=12 C=7
+   Philips_NMS_8250      3.38 ms  none
+
+SCREEN 1: VDP(8)=
+   Philips_VG_8020       2.19 ms  none
+   Philips_NMS_8250      2.81 ms  none
+
+SCREEN 1: =VDP(1)
+   Philips_VG_8020       3.99 ms  none
+   Philips_NMS_8250      4.63 ms  none
+
+SCREEN 1: =VDP(8)
+   Philips_VG_8020       4.07 ms  none
+   Philips_NMS_8250      4.67 ms  none
+
+SCREEN 1: =BASE(5)
+   Philips_VG_8020       4.08 ms  none
+   Philips_NMS_8250      4.75 ms  none
+
+SCREEN 1: BASE(0)=
+   Philips_VG_8020       3.33 ms  none
+   Philips_NMS_8250      4.65 ms  none
+
+SCREEN 1: BASE(2)=
+   Philips_VG_8020       4.23 ms  none
+   Philips_NMS_8250      5.56 ms  none
+
+SCREEN 1: BASE(5)=
+   Philips_VG_8020       5.09 ms  SETGRP
+   Philips_NMS_8250     13.43 ms  none
+
+SCREEN 1: BASE(6)=
+   Philips_VG_8020       5.14 ms  SETGRP
+   Philips_NMS_8250     13.43 ms  none
+
+SCREEN 1: BASE(7)=
+   Philips_VG_8020       4.18 ms  SETGRP
+   Philips_NMS_8250     13.42 ms  none
+
+SCREEN 1: BASE(8)=
+   Philips_VG_8020       5.12 ms  SETGRP
+   Philips_NMS_8250     13.46 ms  none
+
+SCREEN 1: BASE(9)=
+   Philips_VG_8020       5.21 ms  SETGRP
+   Philips_NMS_8250     13.45 ms  none
+
+SCREEN 1: BASE(10)=
+   Philips_VG_8020       4.27 ms  none
+   Philips_NMS_8250      5.59 ms  none
+
+SCREEN 1: BASE(11)=
+   Philips_VG_8020       4.33 ms  none
+   Philips_NMS_8250      5.65 ms  none
+
+SCREEN 1: BASE(12)=
+   Philips_VG_8020       3.36 ms  none
+   Philips_NMS_8250      4.68 ms  none
+
+SCREEN 1: BASE(13)=
+   Philips_VG_8020       4.30 ms  none
+   Philips_NMS_8250      5.62 ms  none
+
+SCREEN 1: BASE(14)=
+   Philips_VG_8020       4.39 ms  none
+   Philips_NMS_8250      5.71 ms  none
+
+SCREEN 1: BASE(15)=
+   Philips_VG_8020       4.27 ms  none
+   Philips_NMS_8250      5.59 ms  none
+
+SCREEN 1: BASE(17)=
+   Philips_VG_8020       3.37 ms  none
+   Philips_NMS_8250      4.69 ms  none
+
+SCREEN 1: SCREEN,0
+   Philips_VG_8020      45.95 ms  CLRSPR
+   Philips_NMS_8250     36.33 ms  none
+
+SCREEN 1: SCREEN,1
+   Philips_VG_8020      45.95 ms  CLRSPR
+   Philips_NMS_8250     36.33 ms  none
+
+SCREEN 1: SCREEN,2
+   Philips_VG_8020      46.04 ms  CLRSPR
+   Philips_NMS_8250     36.42 ms  none
+
+SCREEN 1: SCREEN,3
+   Philips_VG_8020      46.04 ms  CLRSPR
+   Philips_NMS_8250     36.42 ms  none
+
+SCREEN 1: SCREEN1,2
+   Philips_VG_8020     355.19 ms  CHGMOD A=1, CLRSPR
+   Philips_NMS_8250    572.00 ms  none
+
+SCREEN 1: SCREEN2,2
+   Philips_VG_8020     291.33 ms  CHGMOD A=2, CLRSPR
+   Philips_NMS_8250    213.14 ms  none
+
+SCREEN 1: SCREEN2
+   Philips_VG_8020     246.73 ms  CHGMOD A=2
+   Philips_NMS_8250    178.69 ms  none
+
+SCREEN 1: SCREEN0
+   Philips_VG_8020     306.29 ms  CHGMOD A=0
+   Philips_NMS_8250    517.39 ms  none
+
+SCREEN 2: all
+   Philips_VG_8020       5.00 ms  CALATR A=3, WRTVRM HL=1B0C A=32, WRTVRM HL=1B0D A=64, RDVRM HL=1B0F, WRTVRM HL=1B0F A=F, RDVRM HL=1B0F, WRTVRM HL=1B0F A=7, GSPSIZ, WRTVRM HL=1B0E A=5
+   Philips_NMS_8250      5.09 ms  CALATR A=3, WRTVRM HL=1B0C A=32, WRTVRM HL=1B0D A=64, RDVRM HL=1B0F, WRTVRM HL=1B0F A=F, RDVRM HL=1B0F, WRTVRM HL=1B0F A=7, GSPSIZ, WRTVRM HL=1B0E A=5
+
+SCREEN 2: point only
+   Philips_VG_8020       3.61 ms  CALATR A=3, WRTVRM HL=1B0C A=32, WRTVRM HL=1B0D A=64, RDVRM HL=1B0F, WRTVRM HL=1B0F A=F
+   Philips_NMS_8250      3.66 ms  CALATR A=3, WRTVRM HL=1B0C A=32, WRTVRM HL=1B0D A=64, RDVRM HL=1B0F, WRTVRM HL=1B0F A=F
+
+SCREEN 2: point, pattern
+   Philips_VG_8020       4.33 ms  CALATR A=3, WRTVRM HL=1B0C A=32, WRTVRM HL=1B0D A=64, RDVRM HL=1B0F, WRTVRM HL=1B0F A=F, GSPSIZ, WRTVRM HL=1B0E A=5
+   Philips_NMS_8250      4.39 ms  CALATR A=3, WRTVRM HL=1B0C A=32, WRTVRM HL=1B0D A=64, RDVRM HL=1B0F, WRTVRM HL=1B0F A=F, GSPSIZ, WRTVRM HL=1B0E A=5
+
+SCREEN 2: colour only
+   Philips_VG_8020       2.87 ms  CALATR A=3, RDVRM HL=1B0F, WRTVRM HL=1B0F A=7
+   Philips_NMS_8250      2.90 ms  CALATR A=3, RDVRM HL=1B0F, WRTVRM HL=1B0F A=7
+
+SCREEN 2: SPRITE$=
+   Philips_VG_8020       3.24 ms  CALPAT A=2, GSPSIZ, FILVRM HL=3810 BC=8 A=0, LDIRVM HL=8035 DE=3810 BC=3
+   Philips_NMS_8250      3.25 ms  CALPAT A=2, GSPSIZ, LDIRVM HL=8035 DE=3810 BC=3
+
+SCREEN 2: =SPRITE$
+   Philips_VG_8020       3.78 ms  CALPAT A=2, GSPSIZ, LDIRMV HL=3810 DE=F161 BC=8
+   Philips_NMS_8250      3.80 ms  CALPAT A=2, GSPSIZ, LDIRMV HL=3810 DE=DC5A BC=8
+
+SCREEN 2: VDP(1)=
+   Philips_VG_8020       2.68 ms  WRTVDP B=E0 C=1
+   Philips_NMS_8250      3.38 ms  none
+
+SCREEN 2: VDP(7)=
+   Philips_VG_8020       2.68 ms  WRTVDP B=12 C=7
+   Philips_NMS_8250      3.38 ms  none
+
+SCREEN 2: VDP(8)=
+   Philips_VG_8020       2.19 ms  none
+   Philips_NMS_8250      2.81 ms  none
+
+SCREEN 2: =VDP(1)
+   Philips_VG_8020       3.99 ms  none
+   Philips_NMS_8250      4.63 ms  none
+
+SCREEN 2: =VDP(8)
+   Philips_VG_8020       4.07 ms  none
+   Philips_NMS_8250      4.67 ms  none
+
+SCREEN 2: =BASE(5)
+   Philips_VG_8020       4.08 ms  none
+   Philips_NMS_8250      4.75 ms  none
+
+SCREEN 2: BASE(0)=
+   Philips_VG_8020       3.33 ms  none
+   Philips_NMS_8250      4.65 ms  none
+
+SCREEN 2: BASE(2)=
+   Philips_VG_8020       4.23 ms  none
+   Philips_NMS_8250      5.56 ms  none
+
+SCREEN 2: BASE(5)=
+   Philips_VG_8020       4.25 ms  none
+   Philips_NMS_8250      5.57 ms  none
+
+SCREEN 2: BASE(6)=
+   Philips_VG_8020       4.30 ms  none
+   Philips_NMS_8250      5.62 ms  none
+
+SCREEN 2: BASE(7)=
+   Philips_VG_8020       3.34 ms  none
+   Philips_NMS_8250      4.66 ms  none
+
+SCREEN 2: BASE(8)=
+   Philips_VG_8020       4.28 ms  none
+   Philips_NMS_8250      5.60 ms  none
+
+SCREEN 2: BASE(9)=
+   Philips_VG_8020       4.37 ms  none
+   Philips_NMS_8250      5.69 ms  none
+
+SCREEN 2: BASE(10)=
+   Philips_VG_8020       5.11 ms  SETMLT
+   Philips_NMS_8250     11.95 ms  none
+
+SCREEN 2: BASE(11)=
+   Philips_VG_8020       5.17 ms  SETMLT
+   Philips_NMS_8250     12.01 ms  none
+
+SCREEN 2: BASE(12)=
+   Philips_VG_8020       4.20 ms  SETMLT
+   Philips_NMS_8250     12.00 ms  none
+
+SCREEN 2: BASE(13)=
+   Philips_VG_8020       5.15 ms  SETMLT
+   Philips_NMS_8250     11.99 ms  none
+
+SCREEN 2: BASE(14)=
+   Philips_VG_8020       5.23 ms  SETMLT
+   Philips_NMS_8250     12.02 ms  none
+
+SCREEN 2: BASE(15)=
+   Philips_VG_8020       4.27 ms  none
+   Philips_NMS_8250      5.59 ms  none
+
+SCREEN 2: BASE(17)=
+   Philips_VG_8020       3.37 ms  none
+   Philips_NMS_8250      4.69 ms  none
+
+SCREEN 3: all
+   Philips_VG_8020       5.00 ms  CALATR A=3, WRTVRM HL=1B0C A=32, WRTVRM HL=1B0D A=64, RDVRM HL=1B0F, WRTVRM HL=1B0F A=F, RDVRM HL=1B0F, WRTVRM HL=1B0F A=7, GSPSIZ, WRTVRM HL=1B0E A=5
+   Philips_NMS_8250      5.09 ms  CALATR A=3, WRTVRM HL=1B0C A=32, WRTVRM HL=1B0D A=64, RDVRM HL=1B0F, WRTVRM HL=1B0F A=F, RDVRM HL=1B0F, WRTVRM HL=1B0F A=7, GSPSIZ, WRTVRM HL=1B0E A=5
+
+SCREEN 3: BASE(0)=
+   Philips_VG_8020       3.33 ms  none
+   Philips_NMS_8250      4.65 ms  none
+
+SCREEN 3: BASE(2)=
+   Philips_VG_8020       4.23 ms  none
+   Philips_NMS_8250      5.56 ms  none
+
+SCREEN 3: BASE(5)=
+   Philips_VG_8020       4.25 ms  none
+   Philips_NMS_8250      5.57 ms  none
+
+SCREEN 3: BASE(6)=
+   Philips_VG_8020       4.30 ms  none
+   Philips_NMS_8250      5.62 ms  none
+
+SCREEN 3: BASE(7)=
+   Philips_VG_8020       3.34 ms  none
+   Philips_NMS_8250      4.66 ms  none
+
+SCREEN 3: BASE(8)=
+   Philips_VG_8020       4.28 ms  none
+   Philips_NMS_8250      5.60 ms  none
+
+SCREEN 3: BASE(9)=
+   Philips_VG_8020       4.37 ms  none
+   Philips_NMS_8250      5.69 ms  none
+
+SCREEN 3: BASE(10)=
+   Philips_VG_8020       4.27 ms  none
+   Philips_NMS_8250      5.59 ms  none
+
+SCREEN 3: BASE(11)=
+   Philips_VG_8020       4.33 ms  none
+   Philips_NMS_8250      5.65 ms  none
+
+SCREEN 3: BASE(12)=
+   Philips_VG_8020       3.36 ms  none
+   Philips_NMS_8250      4.68 ms  none
+
+SCREEN 3: BASE(13)=
+   Philips_VG_8020       4.30 ms  none
+   Philips_NMS_8250      5.62 ms  none
+
+SCREEN 3: BASE(14)=
+   Philips_VG_8020       4.39 ms  none
+   Philips_NMS_8250      5.71 ms  none
+
+SCREEN 3: BASE(15)=
+   Philips_VG_8020       5.11 ms  SETMLT
+   Philips_NMS_8250     10.28 ms  none
+
+SCREEN 3: BASE(17)=
+   Philips_VG_8020       4.21 ms  SETMLT
+   Philips_NMS_8250     10.23 ms  none
+
+SCREEN 0: VDP(1)=
+   Philips_VG_8020       2.68 ms  WRTVDP B=E0 C=1
+   Philips_NMS_8250      3.38 ms  none
+
+SCREEN 0: VDP(7)=
+   Philips_VG_8020       2.68 ms  WRTVDP B=12 C=7
+   Philips_NMS_8250      3.38 ms  none
+
+SCREEN 0: VDP(8)=
+   Philips_VG_8020       2.19 ms  none
+   Philips_NMS_8250      2.81 ms  none
+
+SCREEN 0: =VDP(1)
+   Philips_VG_8020       3.87 ms  none
+   Philips_NMS_8250      4.54 ms  none
+
+SCREEN 0: =VDP(8)
+   Philips_VG_8020       4.07 ms  none
+   Philips_NMS_8250      4.67 ms  none
+
+SCREEN 0: =BASE(5)
+   Philips_VG_8020       4.08 ms  none
+   Philips_NMS_8250      4.75 ms  none
+
+SCREEN 0: BASE(0)=
+   Philips_VG_8020       4.17 ms  SETTXT
+   Philips_NMS_8250     14.00 ms  none
+
+SCREEN 0: BASE(2)=
+   Philips_VG_8020       5.07 ms  SETTXT
+   Philips_NMS_8250     13.95 ms  none
+
+SCREEN 0: BASE(5)=
+   Philips_VG_8020       4.25 ms  none
+   Philips_NMS_8250      5.57 ms  none
+
+SCREEN 0: BASE(6)=
+   Philips_VG_8020       4.30 ms  none
+   Philips_NMS_8250      5.62 ms  none
+
+SCREEN 0: BASE(7)=
+   Philips_VG_8020       3.34 ms  none
+   Philips_NMS_8250      4.66 ms  none
+
+SCREEN 0: BASE(8)=
+   Philips_VG_8020       4.28 ms  none
+   Philips_NMS_8250      5.60 ms  none
+
+SCREEN 0: BASE(9)=
+   Philips_VG_8020       4.37 ms  none
+   Philips_NMS_8250      5.69 ms  none
+
+SCREEN 0: BASE(10)=
+   Philips_VG_8020       4.27 ms  none
+   Philips_NMS_8250      5.59 ms  none
+
+SCREEN 0: BASE(11)=
+   Philips_VG_8020       4.33 ms  none
+   Philips_NMS_8250      5.65 ms  none
+
+SCREEN 0: BASE(12)=
+   Philips_VG_8020       3.36 ms  none
+   Philips_NMS_8250      4.68 ms  none
+
+SCREEN 0: BASE(13)=
+   Philips_VG_8020       4.30 ms  none
+   Philips_NMS_8250      5.62 ms  none
+
+SCREEN 0: BASE(14)=
+   Philips_VG_8020       4.39 ms  none
+   Philips_NMS_8250      5.71 ms  none
+
+SCREEN 0: BASE(15)=
+   Philips_VG_8020       4.27 ms  none
+   Philips_NMS_8250      5.59 ms  none
+
+SCREEN 0: BASE(17)=
+   Philips_VG_8020       3.37 ms  none
+   Philips_NMS_8250      4.69 ms  none
+
+SCREEN 1,2: all
+   Philips_VG_8020       5.01 ms  CALATR A=3, WRTVRM HL=1B0C A=32, WRTVRM HL=1B0D A=64, RDVRM HL=1B0F, WRTVRM HL=1B0F A=F, RDVRM HL=1B0F, WRTVRM HL=1B0F A=7, GSPSIZ, WRTVRM HL=1B0E A=14
+   Philips_NMS_8250      5.10 ms  CALATR A=3, WRTVRM HL=1B0C A=32, WRTVRM HL=1B0D A=64, RDVRM HL=1B0F, WRTVRM HL=1B0F A=F, RDVRM HL=1B0F, WRTVRM HL=1B0F A=7, GSPSIZ, WRTVRM HL=1B0E A=14
+
+SCREEN 1,2: pattern 63
+   Philips_VG_8020       5.01 ms  CALATR A=3, WRTVRM HL=1B0C A=9, WRTVRM HL=1B0D A=9, RDVRM HL=1B0F, WRTVRM HL=1B0F A=F, RDVRM HL=1B0F, WRTVRM HL=1B0F A=7, GSPSIZ, WRTVRM HL=1B0E A=FC
+   Philips_NMS_8250      5.09 ms  CALATR A=3, WRTVRM HL=1B0C A=9, WRTVRM HL=1B0D A=9, RDVRM HL=1B0F, WRTVRM HL=1B0F A=F, RDVRM HL=1B0F, WRTVRM HL=1B0F A=7, GSPSIZ, WRTVRM HL=1B0E A=FC
+
+SCREEN 1,2: pattern 64
+   Philips_VG_8020       5.11 ms  CALATR A=3, WRTVRM HL=1B0C A=9, WRTVRM HL=1B0D A=9, RDVRM HL=1B0F, WRTVRM HL=1B0F A=F, RDVRM HL=1B0F, WRTVRM HL=1B0F A=7, GSPSIZ
+   Philips_NMS_8250      5.20 ms  CALATR A=3, WRTVRM HL=1B0C A=9, WRTVRM HL=1B0D A=9, RDVRM HL=1B0F, WRTVRM HL=1B0F A=F, RDVRM HL=1B0F, WRTVRM HL=1B0F A=7, GSPSIZ
+
+SCREEN 1,2: SPRITE$=
+   Philips_VG_8020       3.69 ms  CALPAT A=2, GSPSIZ, FILVRM HL=3840 BC=20 A=0, LDIRVM HL=802E DE=3840 BC=3
+   Philips_NMS_8250      3.45 ms  CALPAT A=2, GSPSIZ, LDIRVM HL=802E DE=3840 BC=3
+
+SCREEN 1,2: =SPRITE$
+   Philips_VG_8020       4.17 ms  CALPAT A=2, GSPSIZ, LDIRMV HL=3840 DE=F149 BC=20
+   Philips_NMS_8250      4.20 ms  CALPAT A=2, GSPSIZ, LDIRMV HL=3840 DE=DC42 BC=20
+
+SCREEN 2,3: all
+   Philips_VG_8020       5.01 ms  CALATR A=3, WRTVRM HL=1B0C A=32, WRTVRM HL=1B0D A=64, RDVRM HL=1B0F, WRTVRM HL=1B0F A=F, RDVRM HL=1B0F, WRTVRM HL=1B0F A=7, GSPSIZ, WRTVRM HL=1B0E A=14
+   Philips_NMS_8250      5.10 ms  CALATR A=3, WRTVRM HL=1B0C A=32, WRTVRM HL=1B0D A=64, RDVRM HL=1B0F, WRTVRM HL=1B0F A=F, RDVRM HL=1B0F, WRTVRM HL=1B0F A=7, GSPSIZ, WRTVRM HL=1B0E A=14
+
+SCREEN 2,3: pattern 63
+   Philips_VG_8020       5.01 ms  CALATR A=3, WRTVRM HL=1B0C A=9, WRTVRM HL=1B0D A=9, RDVRM HL=1B0F, WRTVRM HL=1B0F A=F, RDVRM HL=1B0F, WRTVRM HL=1B0F A=7, GSPSIZ, WRTVRM HL=1B0E A=FC
+   Philips_NMS_8250      5.09 ms  CALATR A=3, WRTVRM HL=1B0C A=9, WRTVRM HL=1B0D A=9, RDVRM HL=1B0F, WRTVRM HL=1B0F A=F, RDVRM HL=1B0F, WRTVRM HL=1B0F A=7, GSPSIZ, WRTVRM HL=1B0E A=FC
+
+SCREEN 2,3: pattern 64
+   Philips_VG_8020       5.11 ms  CALATR A=3, WRTVRM HL=1B0C A=9, WRTVRM HL=1B0D A=9, RDVRM HL=1B0F, WRTVRM HL=1B0F A=F, RDVRM HL=1B0F, WRTVRM HL=1B0F A=7, GSPSIZ
+   Philips_NMS_8250      5.20 ms  CALATR A=3, WRTVRM HL=1B0C A=9, WRTVRM HL=1B0D A=9, RDVRM HL=1B0F, WRTVRM HL=1B0F A=F, RDVRM HL=1B0F, WRTVRM HL=1B0F A=7, GSPSIZ
+
+SCREEN 2,3: SPRITE$=
+   Philips_VG_8020       3.69 ms  CALPAT A=2, GSPSIZ, FILVRM HL=3840 BC=20 A=0, LDIRVM HL=8037 DE=3840 BC=3
+   Philips_NMS_8250      3.45 ms  CALPAT A=2, GSPSIZ, LDIRVM HL=8037 DE=3840 BC=3
+
+SCREEN 2,3: =SPRITE$
+   Philips_VG_8020       4.17 ms  CALPAT A=2, GSPSIZ, LDIRMV HL=3840 DE=F149 BC=20
+   Philips_NMS_8250      4.20 ms  CALPAT A=2, GSPSIZ, LDIRMV HL=3840 DE=DC42 BC=20

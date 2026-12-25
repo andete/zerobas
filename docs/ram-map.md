@@ -33,7 +33,7 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **298** in the MSX standard work area at or above `$F380`.
+* **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **289** in the MSX standard work area at or above `$F380`.
 * **disk** — 108 declared addresses in this project's own workspace `$E000..$F37F` (103 with a machine-readable width), plus **81** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
@@ -220,8 +220,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$F3E9` |  | `basic` | `FORCLR` | foreground colour |  |
 | `$F3EA` |  | `basic` | `BAKCLR` | background colour |  |
 | `$F3EB` |  | `basic` | `BDRCLR` | border colour |  |
-| `$F3EC` | 2 B | `basic` | `GFX_SN` | $F3EC: PUT SPRITE plane (2) |  |
-| `$F3F0` | 2 B | `basic` | `GFX_SC` | $F3F0: PUT SPRITE colour (2). x/y need no cells -- (2 B) |  |
 | `$F3F2` | 1 B | `basic` | `ATRBYT` | current graphics attribute / plot colour (1) |  |
 | `$F3F3` |  | `basic` | `QUEUES` | (2) the queue table's address: QUETAB as the boot leaves it |  |
 | `$F3F6` |  | `basic` | `SCNCNT` | key-scan countdown: the interrupt scans the keyboard when it reaches 0 (MSX work area) |  |
@@ -239,7 +237,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$F415` | 1 B | `disk` | `LPTPOS` | printer head column, 0-based (1) |  |
 | `$F416` | 1 B | `basic` | `PRTFLG` | PUBLISHED: 1 while LPRINT or LLIST writes to the printer, else 0 (1) |  |
 | `$F417` |  | `basic` | `NTMSXP` |  |  |
-| `$F419` | 2 B | `basic` | `GFX_G8N` | $F419: written index n (int16 LE) (2) |  |
 | `$F41C` |  | `basic` | `CURLIN` | the number of the line that runs, $FFFF for a typed one and at the prompt |  |
 | `$F41C` |  | `disk` | `CURLIN` | PUBLISHED (MSX2 TH): the line being run, $FFFF in direct mode |  |
 | `$F41E` | 1 B | `basic` | `KBFMIN` | TOKBUF-1; a `:`, the byte before the direct-mode statement that SAVTXT names (1) |  |
@@ -265,21 +262,17 @@ extents the standard already fixes would be noise, not rigour.
 | `$F5F2` | 2 B | `basic` | `DB_RESPTR` | resume: the token to restart at (2 B) |  |
 | `$F5F4` | 2 B | `basic` | `DB_CUR` | detok: the DETOKBUF write cursor, held across (2 B) |  |
 | `$F5F6` | 1 B | `basic` | `DB_MORE` | 1 = the render ran past the window (1 B) |  |
-| `$F5F8` | 1 B | `basic` | `GFX_DJ` | JIFFY delta observed while drawing under EI (1) |  |
-| `$F5F9` | 1 B | `basic` | `GFX_BAD` | VRAM read-back mismatch count (1) |  |
 | `$F5FA` | 2 B | `basic` | `SSE_OUT/TSV_PTR` | tenant -> main: next statement's start, or |  |
 | `$F5FC` | 1 B | `basic` | `TSV_CNT` | tape save: loop counter (1) |  |
 | `$F600` | 94 B | `basic` | `DB_WIN` | the render window, one page (94 B) |  |
 | `$F65E` |  | `basic` | `CLR_SAVE/LOC_COL/MIDS_DEST` | MID$ statement: the target descriptor's address (2 B) |  |
 | `$F65F` | 1 B | `basic` | `IN_RDLEN/LOC_ROW/OO_DEVTYPE` | OPEN device-channel type being parsed (transient, 1 B) |  |
 | `$F661` | 1 B | `basic` | `TTYPOS` | BASIC's 0-based print column (1) |  |
-| `$F662` | 1 B | `basic` | `GFX_SARGN` | $F662: how many extra SCREEN arguments have been |  |
+| `$F662` |  | `basic` | `GFX_SARGN` | $F662: how many extra SCREEN arguments have been |  |
 | `$F663` | 1 B | `basic` | `FACTYP/VALTYP_PUB` | published value type: 2 int / 4 single / 8 double (1) |  |
 | `$F663` | 1 B | `disk` | `FACTYP` | 2=int / 4=single / 8=double (1) |  |
-| `$F664` |  | `basic` | `VRAM_FLAG` | 1 = ",S" VRAM save/load (1) -- published DORES, idle |  |
-| `$F665` | 2 B | `basic` | `GFX_G8V` | $F665: written value (int16 LE) (2) |  |
+| `$F664` | 2 B | `basic` | `VRAM_FLAG` | 1 = ",S" VRAM save/load (1) -- published DORES, idle |  |
 | `$F667` | 2 B | `basic` | `TGT_ADDR` | $F667: element address, or 0 = scalar (2) |  |
-| `$F669` | 1 B | `basic` | `GFX_SSIZE` | $F669: SCREEN's sprite-size argument while a mode |  |
 | `$F66A` | 2 B | `basic` | `PU_FMTD` | -> the format's [len][ptr] descriptor (2) |  |
 | `$F672` | 2 B | `basic` | `MEMSIZ` | MS-BASIC: top of string space = HIMEM - ((MAXF+1)*267 + 2), set by mem_set (basic/main.asm) (2) |  |
 | `$F672` |  | `disk` | `MEMSIZ` | PUBLISHED: top of string space |  |
@@ -323,9 +316,9 @@ extents the standard already fixes would be noise, not rigour.
 | `$F6ED` |  | `basic` | `ARY_TYPE/CLPTR` | the type the last search was for: 2 / 3 / 4 / 8 (1). After an array |  |
 | `$F6EE` | 1 B | `basic` | `ARY_NIDX` | the number of subscripts of the current reference (1) |  |
 | `$F6EF` | 2 B | `basic` | `CLINK` | CLOAD/LOAD: saved link word of the current line |  |
-| `$F6F2` |  | `basic` | `GFX_OP/LST_LO/RN_TGT/SL_DELLO/SL_NUM` | main->tenant op 0..14, listed in sub/graphics.asm's header (1) |  |
+| `$F6F2` |  | `basic` | `LST_LO/RN_TGT/SL_DELLO/SL_NUM` | RENUM: the UNDEFINED target being reported (2) |  |
 | `$F6F3` | 1 B | `basic` | `GFX_C` | a drawing statement's colour, before it goes to ATRBYT (1) |  |
-| `$F6F4` |  | `basic` | `GFX_RES/SL_SLOT` | tenant->main: a result or an error (1) |  |
+| `$F6F4` | 2 B | `basic` | `SL_SLOT` | store_line: insertion slot address (2) |  |
 | `$F6F6` | 2 B | `basic` | `LST_HI/RN_LINE/SL_DELHI/SL_SIZE` | RENUM: the OLD number of the line it is in -- |  |
 | `$F6F8` | 2 B | `basic` | `LST_PTR/SL_DELPTR/SL_TOK` | DELETE: the statement cursor, on the token |  |
 | `$F708` | 2 B | `basic` | `ARY_CUR` | the text cursor past the ')', from there to the end of the reference (2) |  |
@@ -388,7 +381,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$F804` |  | `basic` | `FOSIGCOUNT/TKVALEND` | significant digit count = s, trailing zeros |  |
 | `$F806` | 14 B | `basic` | `FO_DIG/FPQ/MP_T` | fp_mul: DAC's digits times 1, 2, 4 and 8, packed (4 x 8) |  |
 | `$F826` |  | `basic` | `MP_ACC` | fp_mul: the 28-digit product, packed, MSD first (14, and one for the shift) |  |
-| `$F82A` | 24 B | `basic` | `GFX_VBUF/MULCAND/TKDIG` | tokeniser/formatter: significant-digit array, $F82A..$F841 |  |
+| `$F82A` | 24 B | `basic` | `MULCAND/TKDIG` | tokeniser/formatter: significant-digit array, $F82A..$F841 |  |
 | `$F82C` | 2 B | `basic` | `MULTPLR` | mul16x16_32: multiplier operand, shifted in place (2) |  |
 | `$F82E` | 4 B | `basic` | `MUL32` | mul16x16_32: 32-bit unsigned product, LE |  |
 | `$F83E` |  | `basic` | `DIVPAD/SQR_Q` | fp_div: the divisor, packed BCD at nibbles 1..14 (8) |  |
@@ -432,7 +425,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$F942` | 2 B | `basic` | `CSAVEA` | published: SCANR's run start, the CLOC of its first pixel (2 B) |  |
 | `$F944` | 1 B | `basic` | `CSAVEM` | published: SCANR's run start, its CMASK (1 B) |  |
 | `$F956` | 2 B | `basic` | `INP_CURSOR` | console INPUT LINEBUF read pointer (2 B) |  |
-| `$F958` | 1 B | `basic` | `GFX_SFLAGS` | $F958: which arguments were GIVEN -- (1 B) |  |
 | `$F959` | 6 B | `basic` | `QUETAB` | 4 x 6-byte ring descriptors (3 voice + 1 RS232) |  |
 | `$F975` | 128 B | `basic` | `VOICAQ` | voice-0 packet buffer (128 B) |  |
 | `$F9F5` | 128 B | `basic` | `VOICBQ` | voice-1 packet buffer (128 B) |  |
@@ -458,7 +450,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$FBD8` | 1 B | `basic` | `TRAPPEND` | 1 B = ONGSBF, the published "a trap is pending" cell: 1 = an event came in on an entry that |  |
 | `$FBDA` | 11 B | `basic` | `OLDKEY` | the key matrix as of the last scan, 11 B, active low (1) |  |
 | `$FBE5` | 11 B | `basic` | `NEWKEY` | key matrix snapshot, 11 B (row 6 bit 0 = SHIFT) |  |
-| `$FC18` | 2 B | `basic` | `GFX_SPATN` | PUT SPRITE's pattern number (2) |  |
 | `$FC4A` | 2 B | `basic` | `HIMEM` | highest RAM address BASIC may use (2 bytes) |  |
 | `$FC4A` |  | `disk` | `HIMEM` | the published BASIC ceiling (MSX2 Technical Handbook work area); lowered at init |  |
 | `$FC4C` | 54 B | `basic` | `ZTRAP` | 18 entries * 3 B = 54 B ($FC4C..$FC81). Each entry = |  |

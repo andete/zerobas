@@ -41,6 +41,7 @@ VDP(<register>) = <value>        -- as a statement
   before the program ends.
 - **Index and value are truncated toward zero, then checked**: `VDP(3.9)`
   reads register 3, `VDP(-0.4)` register 0, and `VDP(0)=255.6` writes 255.
+- **A wrong register is refused before the value is read**: `VDP(8)="A"` and `VDP(8)=` are error 5.
 - **It is not a variable.** `LET VDP(0)=2`, `FOR VDP(0)=…` and
   `SWAP VDP(0),A` are syntax errors; `VDP(0)=` with nothing after is
   `Missing operand`.
@@ -103,6 +104,9 @@ The one rung not yet proven is **RAM usage**.
 
 ## What we found, and how
 
+- **The order of the checks** (fixed 2026-12-25). `VDP(8)="A"` was a `Type mismatch` and `VDP(8)=` a `Missing operand`; the VG-8020 refuses
+  the register first ([`spritereg_probe.out`](../../evidence/spritereg_probe.out)).
+
 - **`POINT` inside `VDP(...)=` ran `POINT` instead of the write** (fixed
   2026-11-01, D-G8OPCLOB). `VDP(7)=POINT(0,0)` and `VDP(POINT(0,0)+2)=4`
   ended in `Out of DATA` on zerobas and wrote the register on both
@@ -138,8 +142,7 @@ The one rung not yet proven is **RAM usage**.
 
 In [basic/graphics.asm](../../basic/graphics.asm): `ev_f_vdp` and `g8_fn` read
 a register; `ex_vdp_assign` handles `VDP(n)=v`, reached from the statement
-dispatch because there is no separate statement token. The write itself is
-`gfx_vdp_wr` in [sub/graphics.asm](../../sub/graphics.asm).
+dispatch because there is no separate statement token. The write itself is the BIOS's `WRTVDP`, as on the VG-8020.
 
 ## Related concepts
 
@@ -147,6 +150,7 @@ dispatch because there is no separate statement token. The write itself is
 
 ## Tests that cover it
 
+- `make spritereg-acceptance` — 42 assignments: the error and all the registers.
 - `make graphics-acceptance` — reads, writes and the error surface against
   the VG-8020, including the frame-interrupt check.
 - `make kwsweep` — the value of `VDP(1)`, a write read back with two

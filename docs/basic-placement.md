@@ -12,7 +12,7 @@ are facts; **the targets are proposals, to be decided before code changes**.
 | Free for BASIC beside C-BIOS's BIOS | about 21.7 KB | about 21 KB (turbo R 20.5) |
 | Sub-ROM | none | 16 KB, about 8 KB free beside C-BIOS's part |
 
-Ours today is about 40.4 KB: 19 in the main ROM and 21.5 in a sub-ROM of our own, which no real MSX1 has.
+Ours today is about 38.0 KB: 18.1 in the main ROM and 19.9 in a sub-ROM of our own, which no real MSX1 has.
 
 ## Where the references run each statement
 
@@ -53,19 +53,19 @@ room on MSX1; how they are divided is an estimate, as no reference ROM was read.
 
 | Part | Main | Our sub-ROM | Today | Target |
 |---|---|---|---|---|
-| Running a program: dispatch, `FOR`, `IF`, program store | 5,401 | 760 | 6,161 | 3,100 |
+| Running a program: dispatch, `FOR`, `IF`, program store | 5,406 | 760 | 6,166 | 3,100 |
 | Typing and listing: editor, tokeniser, `LIST`, keyword table | 243 | 5,310 | 5,553 | 2,800 |
 | Expressions, variables, arrays, `DEF FN` | 3,675 | 280 | 3,955 | 2,300 |
 | Strings and their storage | 1,785 | 2,212 | 3,997 | 1,600 |
 | Numbers: arithmetic, conversion, `SIN` to `RND` | 2,432 | 2,831 | 5,263 | 3,300 |
 | `PRINT`, `PRINT USING`, `INPUT`, `READ` | 1,435 | 1,771 | 3,206 | 1,500 |
-| Drawing and sprites | 583 | 2,258 | 2,841 | 2,500 |
-| Screen settings | 0 | 532 | 532 | 500 |
+| Drawing and sprites | 692 | 1,547 | 2,239 | 2,500 |
+| Screen settings | 0 | 511 | 511 | 500 |
 | `PLAY`, `SOUND`, `BEEP`, and the strings of `DRAW` | 42 | 1,451 | 1,493 | 1,000 |
 | Files, tape and cartridge devices | 2,455 | 3,048 | 5,503 | 1,500 |
 | Traps, error messages | 379 | 673 | 1,052 | 900 |
 | Glue and the rest | | | about 850 | 300 |
-| **Total** | | | **about 40,400** | **21,300** |
+| **Total** | | | **about 38,900** | **21,300** |
 
 The disk statements' own work is in the disk ROM already; the main ROM has only their heads, which call the disk ROM's hooks. The disk ROM
 is full, so nothing more goes there.
@@ -78,8 +78,9 @@ as they are. The rest has to come from simpler designs per part, so each part st
 Joost, 2026-12-24: where ours is faster than the reference the lead may go if that saves room; it never becomes slower. The probe's cycle
 counts are the reference's times, one run each and with the interrupts in them.
 
-Slower than the VG-8020 already, by more than 5% (cycles, VG-8020 and ours): `PUT SPRITE`,
-`FRE(0)`, `CLOSE`, `ON INTERVAL`, `SPRITE$` in SCREEN 3, `MAXFILES`, `VDP(n)`.
+Slower than the VG-8020 when this began, by more than 5% (cycles, VG-8020 and ours): `PUT SPRITE`,
+`FRE(0)`, `CLOSE`, `ON INTERVAL`, `SPRITE$` in SCREEN 3, `MAXFILES`, `VDP(n)`. The sprites and `VDP(n)` now take about 0.7 of its time
+([times](../evidence/drawspeed2_probe.out)).
 
 ## Order
 
@@ -99,6 +100,7 @@ Joost, 2026-12-24: the places before the shrinking.
 | `PSET`, `PRESET`, `LINE`, `CIRCLE` | every dot through the BIOS's `SCALXY`, `MAPXYC`, `SETC` and cursor moves; `CIRCLE` numbers its dots, in published cells ([calls](../evidence/drawcalls_probe.out), [cells](../evidence/circcount_probe.out)) | about 1,700 bytes became 1,010, and 125 more by leaving `SETC` to C-BIOS |
 | `DRAW`, `PLAY` | one way of reading for both strings, the state in published cells and voice blocks ([reading](../evidence/mclread_probe.out), [waiting](../evidence/playwait_probe.out), [cells](../evidence/vcbstate_probe.out)) | two readers became one: 2,290 bytes less |
 | `PAINT` | a stretch of a row at a time with the BIOS's `SCANR` and `SCANL`; what waits is on the stack, 6 bytes a stretch, the rest in published cells ([order](../evidence/paintorder_probe.out), [memory](../evidence/paintmem_probe.out)) | about 1,030 bytes less, with our own pixel routines |
+| Sprites, `VDP(n)`, `BASE(n)` | the BIOS's `CALATR`, `CALPAT` and `GSPSIZ`, a byte at a time as each part is read; `WRTVDP`, `SETTXT`, `SETGRP`, `SETMLT` ([calls](../evidence/spritecalls_probe.out), [420 cases](../evidence/spritereg_probe.out)) | about 620 bytes less, and `sub/graphics.asm` is gone |
 
 ## Step 2: how main and sub-ROM meet
 

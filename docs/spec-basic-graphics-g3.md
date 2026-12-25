@@ -58,7 +58,7 @@ repack-only (the page-0 tenant op), so the lean cart is byte-identical.
 
 ## 2. Placement + the EI-during-draw discipline (the D1 exercise) — crux 2
 
-`LINE` runs in the **page-0 graphics tenant** ([sub/graphics.asm](../sub/graphics.asm)),
+`LINE` runs in the **page-0 graphics tenant** (sub/graphics.asm),
 a new selector op **`GFX_OP=3`** beside G1's self-test (0) and G2's plot/point (1/2).
 This is the first op long enough that holding DI for its duration would starve
 H.TIMI/JIFFY — a full-width line is ~7 ms (≈0.4 frame) and a large `,BF` fill is many
@@ -68,7 +68,7 @@ mid-`CIRCLE`); **music must keep playing while a line draws.**
 **The loop discipline (own-design, mirrors `graphics_selftest`):**
 - The tenant is entered under DI by `CALSLT`. The `LINE` op does **`ei`** at the top,
   runs the Bresenham/box loop with interrupts live, and **`di`** before `ret` — the
-  exact bracket G1's self-test already proved ([sub/graphics.asm `graphics_selftest`](../sub/graphics.asm)).
+  exact bracket G1's self-test already proved (sub/graphics.asm `graphics_selftest`).
 - **Each pixel's read-modify-write is one brief DI unit.** Between pixels the loop is
   interruptible; around a pixel we `di`, do calc-addr → read pattern → read color →
   clash → write pattern → write color, then `ei`. This is arc §2/§3 to the letter:
@@ -131,7 +131,7 @@ error; a fully-off-screen segment draws nothing (still no error):
   the rasteriser over the true (possibly off-screen, int16) endpoints and plot only
   the pixels with `0≤x≤255 ∧ 0≤y≤191`. See §4.4 and the §9 G3-clip residual.
 
-> **Later (measured):** the reference does not mask: it **clamps both endpoints** of every line to the screen (X 0..255, Y 0..191) and rasterises the clamped segment; a fully off-screen `LINE` lights exactly (255,191). zerobas does the same (`gfx_clamp_coords`, [`sub/graphics.asm`](../sub/graphics.asm); D-SPOKELINE, [characterization](spokeline-msx1-characterization.md)). The masking model below fitted the cases measured then; G3-clip's "indistinguishable" was a corner of that rule.
+> **Later (measured):** the reference does not mask: it **clamps both endpoints** of every line to the screen (X 0..255, Y 0..191) and rasterises the clamped segment; a fully off-screen `LINE` lights exactly (255,191). zerobas does the same (`gfx_clamp_coords`, `sub/graphics.asm`; D-SPOKELINE, [characterization](spokeline-msx1-characterization.md)). The masking model below fitted the cases measured then; G3-clip's "indistinguishable" was a corner of that rule.
 
 ---
 
@@ -159,7 +159,7 @@ sets become the host-unit-test oracle (§8).
 rasteriser runs over the **true int16 endpoints** and range-tests each pixel; deltas
 are up to 16-bit. The per-pixel in-range gate (`0≤x≤255 ∧ 0≤y≤191`) is what implements
 the clip and also guarantees `gfx_calc_addr`'s `x≤255,y≤191` preconditions
-([sub/graphics.asm `gfx_vram_rd`](../sub/graphics.asm)) for every pixel actually plotted.
+(sub/graphics.asm `gfx_vram_rd`) for every pixel actually plotted.
 
 **4.3 Per-pixel color.** Each plotted pixel takes the **same clash RMW as `PSET`**
 (§11.3: `LINE(0,0)-(15,0),6` → color bytes `$61` = fg 6 | bg 1). The tenant reuses

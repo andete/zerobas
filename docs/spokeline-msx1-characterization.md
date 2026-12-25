@@ -28,7 +28,7 @@ all (its crossover is at y=−104).
 * 🔴 **My python line model's direction convention was wrong about BOTH
   machines.** Round 1 flagged two on-screen rows "ZEROBAS != MODEL"; the
   machines agreed with each other, on the seam my model called "reversed".
-  [`gfx_bres_init`](../sub/graphics.asm) *sorts so the major axis ascends* —
+  `gfx_bres_init` *sorts so the major axis ascends* —
   direction was never a divergence.
 * 🔴 **My first zline transcription guessed the stepping rule and was refuted
   8/16** against the banked planes. The real `gfx_bres_next` is
@@ -81,7 +81,7 @@ off-screen-centre oracle rests on that and stays byte-identical.
 
 ## §4 The fix: 52 bytes, one routine, one call
 
-[`gfx_clamp_coords`](../sub/graphics.asm) — clamp `GFX_X1/Y1/X2/Y2` in place
+`gfx_clamp_coords` — clamp `GFX_X1/Y1/X2/Y2` in place
 (X→0..255, Y→0..191), called from `gfx_line_op` after the work-area writes
 (which keep the RAW p2 — the measured-on-screen behaviour) and before any
 drawing, covering segments, spokes and boxes in one site. Sub p0 3506→3454;

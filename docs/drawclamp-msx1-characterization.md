@@ -108,14 +108,14 @@ direct `GRPAC` readout, which is raw.
 
 ## §5 The fix: 38 bytes, three sites
 
-* [`gdrw_move_abs`](../sub/graphics.asm) — one `call gfx_clamp_coords` before
+* `gdrw_move_abs` — one `call gfx_clamp_coords` before
   the rasteriser (**3 B**). The cursor write below it still reads the raw
   `GFX_DTX/GFX_DTY`, so `GRPAC` stays raw.
-* [`gdrw_gxpos`](../sub/graphics.asm) — reads `GFX_X2/GFX_Y2` (the *clamped*
+* `gdrw_gxpos` — reads `GFX_X2/GFX_Y2` (the *clamped*
   endpoint cells, which `gfx_bres_init` only reads) instead of the raw
   `GFX_DTX/GFX_DTY`. **0 B.** Clamping is monotonic, so "clamp then pick the
   greater y" and "pick the greater y then clamp" agree, ties included.
-* [`gfx_bf_gxpos`](../sub/graphics.asm) — new, called from `gfx_line_op`'s
+* `gfx_bf_gxpos` — new, called from `gfx_line_op`'s
   mode-2 arm only (**35 B**). Reads the corner *stash*, which the fill leaves
   intact; `GFX_Y1` by then holds the last row drawn, which is exactly the value
   the rule is not.

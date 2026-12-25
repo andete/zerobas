@@ -348,20 +348,31 @@ bas_sprite_colour:
                 jp      bas_next
 
 ; The 16 colour bytes of the sprite on plane E: each AND B OR C
-; Changes: AF
+; Changes: AF, BC, LINWRK
 bas_sprite_lines:
                 push    hl
                 push    de
                 call    bas_plane_colours
+                push    bc
+                ld      de,LINWRK
+                ld      bc,16
+                call    ldirmv_new              ; keeps HL
+                pop     bc
+                push    hl
+                ld      hl,LINWRK
                 ld      e,16
 bas_sprite_line:
-                call    nrdvrm
+                ld      a,(hl)
                 and     b
                 or      c
-                call    nwrvrm
+                ld      (hl),a
                 inc     hl
                 dec     e
                 jr      nz,bas_sprite_line
+                pop     hl
+                ld      de,LINWRK
+                ld      bc,16
+                call    ldirvm_new
                 pop     de
                 pop     hl
                 ret
@@ -490,9 +501,10 @@ bas_screen_sprite:
                 xor     b
                 and     3
                 xor     b
-                ld      b,a
-                ld      c,1
-                call    wrtvdp
+                ld      (RG1SAV),a
+                push    hl
+                call    clrspr                  ; writes the register as well
+                pop     hl
                 call    bas_more
 bas_screen_click:
                 call    bas_argument

@@ -46,10 +46,12 @@ BASE(<n>) = <address>
 - **Reading never depends on the current mode**; every slot can be read from
   any screen.
 - **An assigned address must be below 16384 and a multiple of the table's
-  step**: &H400 for a name table, &H80 for colour and sprite attributes,
-  &H800 for pattern tables — except SCREEN 2's colour and pattern tables,
-  which only take multiples of &H2000. Anything else is `Illegal function
-  call` (error 5).
+  step**: &H400 for a name table, &H40 for a colour table, &H80 for sprite
+  attributes, &H800 for pattern tables — except SCREEN 2's colour and pattern
+  tables, which only take multiples of &H2000. Anything else is `Illegal
+  function call` (error 5).
+- **A wrong number is refused before the address is read**: `BASE(20)="A"` and
+  `BASE(20)=` are error 5.
 - **Assigning to a slot of another mode only stores the value.** Assigning
   to the current mode's slot also reprograms the video chip — and in SCREEN 1
   and SCREEN 2 the VG-8020 programs it from the *next* mode's slots, while
@@ -119,6 +121,11 @@ cells on each side.
 
 ## What we found, and how
 
+- **Three calls instead of our own register code** (2026-12-25). The odd behaviour in SCREEN 1 and 2 is simple once the calls are seen:
+  after `BASE(5)=` in SCREEN 1 the VG-8020 calls `SETGRP`, the one for SCREEN 2, and in SCREEN 2 `SETMLT`
+  ([`spritecalls_probe.out`](../../evidence/spritecalls_probe.out)). zerobas does the same now. Checked on the way, line by line
+  ([`spritereg_probe.out`](../../evidence/spritereg_probe.out)): `BASE(6)=&H2040` was refused, and `BASE(20)=` was a `Missing operand`.
+
 - **`SPRITE$` inside `BASE(...)=` ran the wrong operation** (fixed
   2026-11-01, D-G8OPCLOB). `BASE(5)=2048+ASC(SPRITE$(0))` and
   `BASE(5+ASC(SPRITE$(0)))=2048` stored 6144 on zerobas and 2048 on both
@@ -145,9 +152,9 @@ cells on each side.
 `ev_f_base` and `ex_base_assign` (`g8_assign`) in
 [basic/graphics.asm](../../basic/graphics.asm), dispatched from
 [basic/expr.asm](../../basic/expr.asm) and
-[basic/interp.asm](../../basic/interp.asm); the table work and the checks are
-in the graphics tenant, [sub/graphics.asm](../../sub/graphics.asm). The table
-is the published work-area cells at `&HF3B3`, two bytes per slot.
+[basic/interp.asm](../../basic/interp.asm). The table
+is the published work-area cells at `&HF3B3`, two bytes per slot; the video chip gets it from the BIOS's `SETTXT`, `SETGRP` or
+`SETMLT`.
 
 ## Related concepts
 
@@ -155,6 +162,7 @@ is the published work-area cells at `&HF3B3`, two bytes per slot.
 
 ## Tests that cover it
 
+- `make spritereg-acceptance` — 195 assignments in the four screens: the error, the registers and the whole table.
 - `make graphics-acceptance` — the table, the assignment rules and the
   reprogramming quirk.
 - `make kwsweep` — a read row (`BASE(2)`), an assignment read back

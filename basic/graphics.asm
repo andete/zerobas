@@ -1,23 +1,13 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; graphics.asm -- the resident (main ROM) heads of the graphics statements and
-; functions: PSET, PRESET, POINT, LINE (and boxes), CIRCLE, PAINT, DRAW, SPRITE
-; (statement and function forms), PUT SPRITE, and the VDP(n) and BASE(n) function
-; and assignment forms. Each head parses and evaluates its arguments here and hands
-; the drawing to the sub-ROM graphics tenant (gfx_call, gfx_tenant, spr_tenant).
-; The pixel statements are the first group in the file
-; (docs/spec-basic-graphics-g2.md):
+; graphics.asm -- the graphics statements and functions in the main ROM: PSET, PRESET, POINT, SPRITE (statement and function), PUT
+; SPRITE, VDP(n) and BASE(n) with their assignments, and the way to LINE, CIRCLE and PAINT, which are in the sub-ROM (sub/grstmt.asm,
+; sub/paint.asm; DRAW is in sub/mcl.asm). Everything on the screen goes through the BIOS's published calls.
 ;
-;   PSET (x,y)[,c]      plot one pixel (colour-clash read-modify-write)
+;   PSET (x,y)[,c]      plot one pixel
 ;   PRESET (x,y)[,c]    = PSET whose default colour is BAKCLR (not FORCLR)
 ;   POINT(x,y)          function -> the pixel's colour (off-screen -> -1)
-;
-; The pixel read-modify-write itself is a page-0 sub-ROM tenant (sub/graphics.asm,
-; GFX_OP=1/2) because it needs direct VDP port I/O with the BIOS paged out. These
-; resident stubs evaluate the coordinate/colour expressions, do the SCREEN-2 mode
-; precheck, the STEP/clip policy and the work-area updates, then marshal a small
-; param block and hand off with one subrom_call.
 ;
 ; Coordinates are int16. An off-screen coordinate (300, -1) is a silent no-op, not
 ; clipped; only a coordinate outside int16 raises (Overflow, ERR 6, inside
@@ -32,15 +22,9 @@
 ; and the tokens are black-box VG-8020 pins (spec §11.3/§11.4/§11.8/§11.9); the
 ; parser + marshalling are zerobas's own. No disassembly. See basic/PROVENANCE.md.
 
-; --- gfx_tenant: IX := the graphics tenant, then cross into it --------------
-gfx_tenant:
-                call    sc_inl0
-                db      low (SUBROM_ENTRY_BASE_P0 + 3*SUBROM_IDX_GRAPHICS)
-                ret
-
 ; --- ex_pset / ex_preset: the pixel-plot statements -------------------------
 ; Entry: HL on the PSET/PRESET token. The two differ only in the default colour
-; used when `,c` is omitted (FORCLR vs BAKCLR); both marshal GFX_OP=1.
+; used when `,c` is omitted (FORCLR vs BAKCLR).
     IF (BAKCLR - FORCLR) != (PRESET_TOKEN - PSET_TOKEN) || (high FORCLR) != (high BAKCLR)
                 db      PSET_DEFAULT_COLOUR_LOOKUP_NEEDS_BAKCLR_AT_FORCLR_PLUS_TOKEN_DELTA
     ENDIF
@@ -202,8 +186,7 @@ gfx_chk_dom:
 ; --- gfx_store_colour_checked: range-check + store the colour -------------------
 ; in: DE = an already-eval'd + get_int16_checked'd colour value. Range-checks
 ; 0..15 (ERR 5 if outside) and stores to GFX_C. Used by the PSET / LINE / PAINT
-; colour parses. CIRCLE does not check its colour in the resident: the tenant
-; does, and reports through GFX_RES. Clobbers A.
+; colour parses. Clobbers A.
 gfx_eval_colour:                            ; eval + strict int16 + 0..15 + GFX_C, the
                 ; Evidence: docs/archive/spec-basic-graphics-g5.md §8.
                 call    eval                ; three colour sites' pair
@@ -270,11 +253,7 @@ ex_paint:
 
 ; ===========================================================================
 ; G7 -- SPRITES: SPRITE$(n)= / SPRITE$(n) / PUT SPRITE / SPRITE ON|OFF|STOP
-; docs/spec-basic-graphics-g7.md. The resident half only evaluates (eval, the
-; string heap and the token cursor are page-1 resident). Every decision after
-; the values -- entry size and address, domain checks, early-clock rule, x4
-; pattern scaling, the merge that keeps the byte already in the entry for an
-; omitted argument -- is the page-0 tenant's (sub/graphics.asm, GFX_OP = 7/8/9).
+; docs/spec-basic-graphics-g7.md. The places in video memory come from the BIOS's CALPAT, CALATR and GSPSIZ.
 ;
 ; Every rule is a black-box measurement (evidence/g7_sprite_notes.md), never a
 ; disassembly.
@@ -346,31 +325,33 @@ spr_assign:
                 push    hl                  ; [the text]
                 ld      a,e
                 call    CALPAT              ; HL = its place in VRAM, A = its size
-                ld      b,a
-                ex      de,hl
+                ld      c,a
+                ld      b,0
+                push    bc                  ; [the size]
+                push    hl                  ; [the place]
+                xor     a
+    IF DEFINED MSX2_BASIC
+                call    $016B               ; BIGFIL: past the first 16K and in the active page
+    ELSE
+                call    FILVRM
+    ENDIF
+                pop     de
+                pop     bc
                 ld      hl,(STRPTR)
-                ld      c,(hl)              ; C = the string's length
+                ld      a,(hl)              ; the string's length: a longer one is cut
+                or      a
+                jr      z,spa_done
+                cp      c
+                jr      nc,spa_copy
+                ld      c,a
+spa_copy:
                 inc     hl
                 ld      a,(hl)
                 inc     hl
                 ld      h,(hl)
                 ld      l,a
-                ex      de,hl               ; DE = its bytes
-spa_next:
-                ld      a,c
-                or      a
-                jr      z,spa_put           ; behind the string's end: 0
-                dec     c
-                ld      a,(de)
-                inc     de
-spa_put:
-    IF DEFINED MSX2_BASIC
-                call    $0177               ; NWRVRM: past the first 16K and in the active page
-    ELSE
-                call    WRTVRM
-    ENDIF
-                inc     hl
-                djnz    spa_next
+                call    LDIRVM
+spa_done:
                 jp      pop_exec            ; pop hl + exec_stmt
 
 ; --- ev_f_sprite: SPRITE$(n) as a string FACTOR -----------------------------
@@ -396,6 +377,101 @@ ev_f_sprite:
                 call    LDIRMV
                 jp      sfi_done            ; pop hl, then str_eval_ok
 
+; --- ex_put_sprite: PUT SPRITE plane[,(x,y)|STEP(dx,dy)][,colour][,pattern] ---
+; Reached from ex_put (basic/field.asm) with HL on the word SPRITE. Each part is in video memory before the next one is read, so an
+; error in that leaves it there, as on the references (evidence/spritecalls_probe.out, evidence/spritereg_probe.out). The point is
+; given modulo 256; GXPOS and GYPOS keep it whole.
+ex_put_sprite:
+                ld      a,(SCRMOD)
+    IF DEFINED MSX2_BASIC
+                ld      ix,$0151            ; SCREEN 4 and up: the sub-ROM's PUTSPRT
+                cp      4
+                jp      nc,exc_sub
+    ENDIF
+                inc     hl                  ; past the word SPRITE
+                or      a
+                jp      z,gfx_err5          ; SCREEN 0 has no sprites
+                call    ms_getbyt           ; A = the plane
+                cp      32
+                jp      nc,gfx_err5
+                push    hl
+                call    CALATR              ; its four bytes: y, x, pattern, colour
+                inc     hl
+                inc     hl
+                inc     hl
+                ex      (sp),hl             ; [the colour's place]
+                call    skip_comma
+                jp      nz,gfx_syntax
+                rst     $10
+                cp      ','
+                jr      z,psp_colour        ; `PUT SPRITE 3,,7`: the place stays
+                call    coord_first         ; BC = x, DE = y
+                ex      (sp),hl
+                dec     hl
+                dec     hl
+                dec     hl
+                ld      a,e
+                call    WRTVRM
+                inc     hl
+                ld      a,c
+                rl      b                   ; left of the screen: 32 to the right, and bit 7 of the colour
+                ld      bc,$007F
+                jr      nc,psp_x
+                add     a,32
+                ld      b,$80
+psp_x:
+                call    WRTVRM
+                inc     hl
+                inc     hl
+                call    psp_merge
+                jr      nz,psp_done
+psp_colour:
+                rst     $10
+                cp      ','
+                jr      z,psp_pattern
+                call    ms_getbyt           ; A = the colour
+                cp      16
+                jp      nc,gfx_err5
+                ld      b,a
+                ld      c,$80
+                ex      (sp),hl
+                call    psp_merge
+                jr      nz,psp_done
+psp_pattern:
+                rst     $10
+                call    ms_getbyt           ; E = the pattern
+                call    GSPSIZ
+                ld      a,e
+                jr      nc,psp_put
+                cp      64
+                jp      nc,gfx_err5
+                add     a,a                 ; 16 x 16: four patterns each
+                add     a,a
+psp_put:
+                ex      (sp),hl
+                dec     hl
+                call    WRTVRM
+                ex      (sp),hl
+psp_done:
+                pop     af
+                jp      exec_stmt           ; anything left on the line is a Syntax error there
+
+; The colour's byte at HL: the bits in C stay, those in B are set. Then the text's cursor comes from below the return address
+; and the place goes there. Out: Z iff a comma follows, HL on it.
+psp_merge:
+                call    RDVRM
+                and     c
+                or      b
+                call    WRTVRM
+                ex      de,hl
+                pop     bc
+                pop     hl
+                push    de
+                push    bc
+                jp      skip_comma
+
+    ENDIF
+
 ; --- spr_index: "(n)" -> DE = n, 0..255, else ERR 5; HL past ')' ------------
 spr_index:
                 call    g8_open_paren       ; DE = n, HL past ')' (same grammar as VDP(n)/BASE(n))
@@ -404,99 +480,11 @@ spr_index:
                 ret     z
                 jp      gfx_err5
 
-    ENDIF   ; G7_RESIDENT -- reopened after spr_tenant below
-
-; --- spr_tenant: run one sprite tenant op (A = GFX_OP) and raise its error --
-; The sprite ops carry no colour, so this leaves GFX_C alone (sprites do not touch
-; the shared graphics attribute; the tenant's ATRBYT stamp skips ops 7/8/9).
-; Clobbers A, IX. Also called by the G8 block (g8_run), so it is assembled outside
-; IF G7_RESIDENT; nothing falls into or out of this label.
-spr_tenant:
-                ld      (GFX_OP),a
-                xor     a
-                ld      (GFX_RES),a         ; 0 = no error; the tenant sets 5 on a domain miss
-                call    gfx_tenant          ; clobbers all
-                                            ; (every caller guards its own cursor)
-                ld      a,(GFX_RES)
-                or      a
-                ret     z
-                jp      raise_error         ; the tenant's ERR code
-
-    IF G7_RESIDENT
-
-; --- ex_put_sprite: PUT SPRITE p[,(x,y)|STEP(dx,dy)][,c][,n] ---------------
-; Reached from ex_put (basic/field.asm) with HL ON the SPRITE token. Parses into
-; the parameter block with a "given" flag per optional argument, then ONE tenant
-; call does the merge. Coordinates go over raw (unwrapped, possibly negative): the
-; tenant applies the mod-256 store and the early-clock rule, and the work area
-; keeps the raw value.
-ex_put_sprite:
-                ld      a,(SCRMOD)
-    IF DEFINED MSX2_BASIC
-                ld      ix,$0151            ; SCREEN 4 and up: the sub-ROM's PUTSPRT
-                cp      4
-                jp      nc,exc_sub
-    ENDIF
-                inc     hl                  ; past the SPRITE token
-                or      a
-                jp      z,gfx_err5          ; PUT SPRITE in SCREEN 0 -> ERR 5
-                call    gfx_eval_int16      ; DE = plane
-                ld      (GFX_SN),de
-                xor     a                   ; no part yet, only the plane's range: a plane
-                call    pspr_store          ; above 31 is error 5 before anything after it
-                jp      nz,gfx_syntax       ; `PUT SPRITE 0` -> ERR 2
-                rst    $10     
-                cp      ','
-                jr      z,pspr_optional     ; `PUT SPRITE p,,c,n` keeps BOTH coordinates
-                call    coord_first         ; the raw coordinate; the tenant reads it from the work area
-                ld      a,1                 ; bit 0 = coordinates given
-                call    pspr_store
-                jr      nz,pspr_done
-pspr_optional:
-                rst    $10                ; past the ',' before the colour
-                cp      ','
-                jr      z,pspr_pattern      ; colour omitted -> keep the entry's colour
-                call    gfx_eval_int16      ; DE = colour (domain checked by the tenant)
-                ld      (GFX_SC),de
-                ld      a,2                 ; bit 1 = colour given
-                call    pspr_store
-                jr      nz,pspr_done
-pspr_pattern:
-                inc     hl                  ; past the ',' before the pattern number
-                call    gfx_eval_int16      ; DE = pattern number
-                ld      (GFX_SPATN),de
-                ld      a,4                 ; bit 2 = pattern given
-                call    pspr_store
-                ; No trailing-token check here: a complete `PUT SPRITE p,(x,y),c,n` places the
-                ; sprite, then exec_stmt's boundary guard rejects any leftover token (`,`,
-                ; `,X`, `,:`) as ERR 2, after the placement as the references do. pspr_go
-                ; guards HL across the tenant and `jp exec_stmt`s, so the cursor lands on the
-                ; leftover token. The incomplete-argument sites in ex_put_sprite
-                ; (`PUT SPRITE 0`, `0,`) raise before the placement (docs/spec-basic-sprite5.md).
-pspr_done:
-                jp      exec_stmt
-
-; Store one part of the sprite's entry, A = its bit in GFX_SFLAGS: each part is in VRAM before the next argument is
-; read, so an error in that one leaves it there. Out: Z iff a comma follows, HL on it.
-pspr_store:
-                ld      (GFX_SFLAGS),a
-                push    hl
-                ld      a,9                 ; GFX_OP = 9 -> tenant attribute merge
-                call    spr_tenant
-                pop     hl
-                jp      skip_comma
-
-    ENDIF
-
-
     IF G8_RESIDENT
 ; =============================================================================
 ; G8 -- VDP(n) / BASE(n): the VDP-register and table-base pseudo-arrays.
-; docs/spec-basic-graphics-g8.md. The reads are wholly resident: both are plain
-; work-area fetches (RG0SAV.. and BASETAB), so marshalling them into the tenant
-; would cost more than it saves. The writes marshal to the tenant (GFX_OP 13/14),
-; which owns the ports, the domain checks and the register programming.
-; BASETAB is maintained per mode by the C-BIOS runtime, so BASE(n) just reads it.
+; docs/spec-basic-graphics-g8.md. The reads are work-area fetches (RG0SAV and BASETAB); the writes go through the BIOS's WRTVDP and
+; its SETTXT, SETGRP and SETMLT (evidence/spritecalls_probe.out).
 
 ; --- ev_f_vdp / ev_f_base: the function forms (expr.asm dispatch, IX cursor) --
 ; One body for both: they differ only in the index limit and in whether the
@@ -516,30 +504,22 @@ g8_fn:
                 jp      usr_ret             ; the cursor to IX, and the value as USR's
     ELSE
 ev_f_vdp:
-                ld      a,9                 ; VDP(n): n in 0..8
+                ld      a,8                 ; VDP(n): n in 0..8
                 jr      g8_fn
 ev_f_base:
-                ld      a,20                ; BASE(n): n in 0..19
+                ld      a,19                ; BASE(n): n in 0..19
 g8_fn:
-                ld      (GFX_G8V),a         ; park the limit in RAM, not a register:
-                                            ; eval clobbers BC on its float path (a
-                                            ; fractional index like VDP(1.7) would give a bogus ERR 5)
-                inc     ix                  ; past the VDP / BASE token
+                push    af                  ; [the highest n]
                 push    ix
                 pop     hl
-                call    g8_open_paren       ; DE = n, HL past ')'
+                inc     hl                  ; past the word
+                call    spr_index           ; DE = n, HL past ')'
                 push    hl
                 pop     ix
-                ; The "index must be a byte" test is gfx_chk_dom with an empty mask (`and 0 /
-                ; or d`); the value comes back in A. The limit stays addressed because
-                ; GFX_G8V is read twice: as the ceiling, then to tell BASE from VDP.
-                xor     a                   ; the 0..255 domain: only D must be 0
-                call    gfx_chk_dom         ; A = E; ERR 5 if the index is not a byte
-                ld      hl,GFX_G8V
-                cp      (hl)
-                jp      nc,gfx_err5         ; index outside its domain -> ERR 5
-                ld      a,(hl)
-                cp      20
+                pop     af
+                cp      e
+                jp      c,gfx_err5
+                cp      19
                 ld      hl,RG0SAV           ; RG0SAV..+7 = register mirrors, +8 = STATFL (VDP(8))
                 jr      nz,g8_fn_byte
                 ex      de,hl
@@ -603,35 +583,83 @@ g8_assign:
                 rst     $10
                 jp      exc_sub
     ELSE
+; The number is refused before the value is read.
 ex_vdp_assign:
-                ld      a,13                ; GFX_OP = 13 -> tenant VDP register write
-                jr      g8_assign
+                ld      b,8
+                call    g8_number           ; [the register], HL on the value
+                call    ms_getbyt
+                pop     bc
+                ld      c,b
+                ld      b,a
+                call    WRTVDP
+                jp      exec_stmt           ; `VDP(7)=17,2` writes, then is a Syntax error
+
+; BASE(n)=address, five a mode: names, colours, patterns, sprite attributes, sprite patterns. The address has to be one the table can
+; be at. When the mode is on the screen, the VDP gets it at once.
 ex_base_assign:
-                ld      a,14                ; GFX_OP = 14 -> tenant BASE write + reprogram
-g8_assign:
-                push    af                  ; [OP] on the STACK, not in GFX_OP: the index and value
-                                            ; are full expressions, and POINT (op 2) / SPRITE$ (op 8) write
-                                            ; GFX_OP while they evaluate (`VDP(7)=POINT(0,0)` would run
-                                            ; POINT again). An error below exits through raise_error, which
-                                            ; unwinds SP, so the push is never stranded.
-                                            ; Evidence: evidence/g8opclob_probe.out.
-                inc     hl                  ; past the VDP / BASE token
-                call    g8_open_paren       ; DE = n, HL past ')'
-                ld      (GFX_G8N),de
-                call    skip_eq             ; skip_spaces + cp EQ_TOKEN
-                jp      nz,gfx_syntax       ; `VDP(0)` alone / `VDP(0),1` -> ERR 2
-                rst    $10                  ; past '='; Z iff end of line or ':'
-                jr      z,g8_missing        ; `VDP(0)=` / `VDP(0)=:` -> ERR 24
-                call    gfx_eval_int16      ; DE = value (ERR 13 on a string)
-                ld      (GFX_G8V),de
-                                            ; (`VDP(7)=17,2` writes, then is a Syntax error in
-                                            ; exec_stmt, as on the VG-8020)
-                pop     af                  ; A = OP, now that nothing else can write GFX_OP
-                push    hl                  ; keep the cursor across the tenant call
-                call    spr_tenant          ; GFX_OP := A, then the tenant
-                jp      pop_exec            ; pop hl + exec_stmt
+                ld      b,20
+                call    g8_number
+                call    gfx_eval_int16      ; DE = the address
+                pop     bc
+                ld      c,b                 ; C = n
+                push    hl                  ; [the text]
+                push    de                  ; [the address]
+                ld      b,0
+                ld      hl,g8_steps
+                add     hl,bc
+                ex      de,hl
+                add     hl,hl               ; H = the address / 64, L what is below that
+                jp      c,gfx_err5
+                add     hl,hl
+                jp      c,gfx_err5          ; past the 16 KB
+                ld      a,(de)
+                and     h
+                or      l
+                jp      nz,gfx_err5
+                pop     de
+                ld      hl,BASETAB
+                add     hl,bc
+                add     hl,bc
+                ld      (hl),e
+                inc     hl
+                ld      (hl),d
+                ld      a,c
+                dec     b
+bsa_mode:
+                inc     b
+                sub     5
+                jr      nc,bsa_mode
+                ld      a,(SCRMOD)
+                cp      b
+                call    z,g8_set_mode
+                jp      pop_exec
+; SCREEN 1's table brings SCREEN 2's registers, and SCREEN 2's those of SCREEN 3: as the VG-8020 does it.
+g8_set_mode:
+                or      a
+                jp      z,SETTXT
+                dec     a
+                jp      z,SETGRP
+                jp      SETMLT
+; the step of each address / 64, less 1
+g8_steps:
+                db      $0F,0,$1F,1,$1F, $0F,0,$1F,1,$1F, $0F,$7F,$7F,1,$1F, $0F,0,$1F,1,$1F
+
+; "(n)=" behind the statement's word at HL, for n below B: n goes on the stack, as the high byte. HL is on the value.
+g8_number:
+                push    bc
+                inc     hl
+                call    spr_index           ; DE = n
+                pop     bc
+                ld      a,e
+                cp      b
+                jp      nc,gfx_err5
+                pop     bc
+                push    af                  ; [n]
+                push    bc
+                call    skip_eq
+                jp      nz,gfx_syntax       ; `VDP(0)` alone / `VDP(0),1`
+                rst     $10
+                ret     nz
+                jp      loc_missing         ; `VDP(0)=`
     ENDIF
-g8_missing:
-                ld      a,24                ; Missing operand
-                jp      raise_error
     ENDIF

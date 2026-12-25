@@ -22,7 +22,7 @@
 > window in `gfx_rd_raw` (matching RDVRM's gap); the gate regresses without it.
 > Interrupts were NOT the cause (a whole-op `di` changed nothing). Every step was
 > measured empirically ([[graphics-arc]] direct-port fragility). Implementation:
-> [sub/graphics.asm](../sub/graphics.asm), [basic/graphics.asm](../basic/graphics.asm),
+> sub/graphics.asm, [basic/graphics.asm](../basic/graphics.asm),
 > [probes/basic/basic_probe_graphics.py](../probes/basic/basic_probe_graphics.py),
 > and `tests/test_graphics.py`, gone with the pixel routines on 2026-12-25.
 
@@ -73,7 +73,7 @@ records it as a known-unobservable case, not a pass/fail assertion.
 
 ## 2. Placement + invocation (inherits arc D1/D2/D5)
 
-**The pixel RMW lives in the page-0 tenant** ([sub/graphics.asm](../sub/graphics.asm)),
+**The pixel RMW lives in the page-0 tenant** (sub/graphics.asm),
 extended from G1's single self-test into a **selector-dispatched** entry (arc D5, the
 `fatprim`/`dirverb` pattern — [basic/sysvars.inc `SUBROM_IDX_SCANSTMT`](../basic/sysvars.inc)). `SUBROM_IDX_
 GRAPHICS = 8` is unchanged; `graphics_selftest` becomes `graphics_tenant`, which
@@ -203,7 +203,7 @@ parse_coord:            ; HL = cursor after the verb token; on return DE=x, ...=
   **not** drawn at the edge). The range test `0 ≤ x ≤ 255 ∧ 0 ≤ y ≤ 191` decides
   plot-vs-no-op — **resident** (G2-c): skip the plot `subrom_call` on a no-op, which
   also guarantees the tenant only ever sees in-range pixels, so `gfx_calc_addr`'s
-  "no carry into H" preconditions (y≤191, x≤255 — [sub/graphics.asm@7f72aa5:176](../sub/graphics.asm))
+  "no carry into H" preconditions (y≤191, x≤255 — sub/graphics.asm@7f72aa5:176)
   hold by construction.
 - **BUT the last-referenced point still moves on a no-op — MEASURED (G2-d,
   RESOLVED).** VG-8020 capture: `PSET(10,20):PSET(300,100)` leaves `GRPACX/GRPACY =
