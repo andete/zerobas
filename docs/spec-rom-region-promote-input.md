@@ -156,7 +156,7 @@ never a call. `dcc_dexp5` is reached from `domain_convert_core`, reached from
 `flt_to_int16`, which is a **resident-ABI export**
 ([`sub/basic-resident-abi.inc`](../sub/basic-resident-abi.inc)) that the page-1
 tenant `circleparse_tenant` calls at
-[`sub/circleparse.asm@a191119:407`](../sub/circleparse.asm) (`cpt_round`).
+`sub/circleparse.asm@a191119:407` (`cpt_round`).
 
 So those 15 bytes are in the **closure of a page-1 tenant's entry point**, reached
 by a reference kind no gate walks. They are contract-forced low by the same
@@ -356,10 +356,10 @@ The K1/K1e **pair** then localises the reader, which neither does alone:
   sees main page 1 ⇒ **the reader is main-side, not a tenant.**
 
 And the last link, read out of the source once the measurement pointed at it:
-`cpt_asp_scale256` ([`sub/circleparse.asm cpt_asp_scale256`](../sub/circleparse.asm)) is
+`cpt_asp_scale256` (`sub/circleparse.asm cpt_asp_scale256`) is
 the tenant's only `cpt_round` caller, and it converts `minor_ratio*256` where the
 ratio is whichever of `aspect` / `1/aspect` is ≤ 1
-([`cpt_at_aspect`](../sub/circleparse.asm)). So the tenant's argument is ≤ 256.5,
+(`cpt_at_aspect`). So the tenant's argument is ≤ 256.5,
 **dexp ≤ 3, and the dexp==5 arm is unreachable from the only tenant caller.**
 
 ⇒ **The blind spot is real and demonstrated; the runtime consequence for THIS

@@ -33,7 +33,7 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **373** in the MSX standard work area at or above `$F380`.
+* **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **339** in the MSX standard work area at or above `$F380`.
 * **disk** — 108 declared addresses in this project's own workspace `$E000..$F37F` (103 with a machine-readable width), plus **81** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
@@ -224,7 +224,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$F3F0` | 2 B | `basic` | `GFX_SC` | $F3F0: PUT SPRITE colour (2). x/y need no cells -- (2 B) |  |
 | `$F3F2` | 1 B | `basic` | `ATRBYT` | current graphics attribute / plot colour (1) |  |
 | `$F3F3` |  | `basic` | `QUEUES` | (2) the queue table's address: QUETAB as the boot leaves it |  |
-| `$F3F5` |  | `basic` | `GFX_CPHASE` | CIRCLE-parse co-routine phase (sub/circleparse.asm): |  |
 | `$F3F6` |  | `basic` | `SCNCNT` | key-scan countdown: the interrupt scans the keyboard when it reaches 0 (MSX work area) |  |
 | `$F3F6` | 1 B | `disk` | `BD_SCNCNT` | MSX work area: SCNCNT, the key-scan countdown (1 B) |  |
 | `$F3F8` | 2 B | `basic` | `PUTPNT` | the key buffer's put pointer (2) |  |
@@ -256,11 +255,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$F56E` | 1 B | `basic` | `PU_W` | current field width (1) |  |
 | `$F56F` | 1 B | `basic` | `PU_TYPE` | field type: 0 num #, 1 str &, 3 str ! or \..\ (1) |  |
 | `$F570` | 1 B | `basic` | `PU_FLAGS` | bit1 = wrapped, or no second pass wanted; the others belong to the field (1) |  |
-| `$F571` | 1 B | `basic` | `GFX_MODE` | GFX_OP=3 sub-mode: 0=segment 1=box outline 2=box fill (1) |  |
-| `$F572` | 1 B | `basic` | `GFX_ASPMAJ` | 0 = x-major (aspect<=1), 1 = y-major (aspect>1) (1) |  |
-| `$F573` | 1 B | `basic` | `GFX_ARCF` | 0 = full circle (ignore S/E), 1 = arc (apply the mask) (1) |  |
-| `$F574` | 1 B | `basic` | `GFX_SNEG` | resident: start angle was negative -> spoke pending (1) |  |
-| `$F575` | 1 B | `basic` | `GFX_ENEG` | resident: end angle was negative -> spoke pending (1) |  |
 | `$F57F` | 1 B | `basic` | `GFX_DFTOP` | $F57F: X-frame stack depth, in BUFTX (statement-exclusive) (1) |  |
 | `$F580` | 32 B | `basic` | `GFX_DFSTK` | $F580: saved [ptr][end] per outer frame -- |  |
 | `$F5A0` | 1 B | `basic` | `GFX_POVF` | 1 = the stack overflowed; resident raises ERR 7 (1) |  |
@@ -272,30 +266,13 @@ extents the standard already fixes would be noise, not rigour.
 | `$F5A6` | 1 B | `basic` | `GFX_PSCX` | gfx_paint_process/_scan_row: scan cursor column (1) |  |
 | `$F5A7` | 1 B | `basic` | `GFX_PSCY` | gfx_paint_scan_row: the neighbour row being scanned (1) |  |
 | `$F5A8` | 1 B | `basic` | `GFX_PSPA` | gfx_paint_scan_row: pending sub-span's start column (1) |  |
-| `$F5A9` | 14 B | `basic` | `GFX_CS_M1/GFX_PSTK` | $F5A9: the PAINT/arc union's base ($F5A9..$F5B6): CS_M1/M2 +0..+7, PSP/PBASE/PFLOOR +8..+13 |  |
-| `$F5AD` | 4 B | `basic` | `GFX_CS_M2` | $F5AD: r*r for the same compare (4) |  |
+| `$F5A9` |  | `basic` | `GFX_PSTK` | $F5A9: PAINT's three cursors at +8..+13 |  |
 | `$F5B1` | 2 B | `basic` | `GFX_PSP` | the span stack's top (lowest used byte) (2) |  |
 | `$F5B3` | 2 B | `basic` | `GFX_PBASE` | its empty position = SP - GFX_PAINT_MARGIN (2) |  |
 | `$F5B5` | 2 B | `basic` | `GFX_PFLOOR` | the lowest byte it may use = STREND (2) |  |
 | `$F5B7` | 1 B | `basic` | `GFX_PPITCH` | $F5B7: 1 or 4, live only inside a PAINT (1) |  |
 | `$F5B8` | 2 B | `basic` | `GFX_TX1` | box: stashed corner 1 X (2) |  |
-| `$F5BA` | 2 B | `basic` | `GFX_TY1` | box: stashed corner 1 Y (2) |  |
 | `$F5BC` | 2 B | `basic` | `GFX_TX2` | box: stashed corner 2 X (2) |  |
-| `$F5BE` | 2 B | `basic` | `GFX_TY2` | box: stashed corner 2 Y (2) |  |
-| `$F5CC` | 1 B | `basic` | `GFX_FULLW` | full-wrap flag (0/1): the two boundaries land in the |  |
-| `$F5CD` | 2 B | `basic` | `GFX_QX` | midpoint-circle octant state: x (2) |  |
-| `$F5CF` | 2 B | `basic` | `GFX_QY` | midpoint-circle octant state: y (2) |  |
-| `$F5D1` | 2 B | `basic` | `GFX_QD` | midpoint-circle octant state: d (signed) (2) |  |
-| `$F5D3` | 2 B | `basic` | `GFX_PX` | tenant scratch: current (mirrored+scaled) offset X, |  |
-| `$F5D5` | 2 B | `basic` | `GFX_PY` | tenant scratch: current offset Y (2) |  |
-| `$F5D7` | 2 B | `basic` | `GFX_CS_AX` | circleparse scratch: cpt_angle_from_arga's neg-flag |  |
-| `$F5D9` | 2 B | `basic` | `GFX_CS_AY` | circleparse scratch: cpt_angle_from_arga / |  |
-| `$F5DB` | 2 B | `basic` | `GFX_M` | M = floor(r/sqrt(2)), the octant's top step index; |  |
-| `$F5DD` | 2 B | `basic` | `GFX_WS_P` | wedge START boundary: in-octant position, 0..M-1 (2) |  |
-| `$F5DF` | 1 B | `basic` | `GFX_WS_O` | wedge START boundary: octant 0..7 (1) |  |
-| `$F5E0` | 2 B | `basic` | `GFX_WE_P` | wedge END boundary: in-octant position, 0..M-1 (2) |  |
-| `$F5E2` | 1 B | `basic` | `GFX_WE_O` | wedge END boundary: octant 0..7 (1) |  |
-| `$F5E3` | 1 B | `basic` | `GFX_WRAPF` | wedge wraps 0: pair S > pair E lexicographically (1) |  |
 | `$F5E4` | 2 B | `basic` | `RN_PTR` | RENUM: the reference-pass cursor (2) |  |
 | `$F5E6` | 2 B | `basic` | `RN_OLD` | RENUM: old line to start renumbering at (2) |  |
 | `$F5E8` | 2 B | `basic` | `DB_SKIP` | rendered bytes still to discard (2 B) |  |
@@ -323,8 +300,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$F669` | 1 B | `basic` | `GFX_SSIZE` | $F669: SCREEN's sprite-size argument while a mode |  |
 | `$F66A` | 2 B | `basic` | `PU_FMTD` | -> the format's [len][ptr] descriptor (2) |  |
 | `$F66C` | 2 B | `basic` | `GFX_DDX` | $F66C: this command's dx (int16) (2) |  |
-| `$F66E` | 2 B | `basic` | `GFX_R` | radius (int16, >=0 -- resident guards G4-rneg) (2) |  |
-| `$F670` | 2 B | `basic` | `GFX_ASPS` | 8.8 minor scale S, round(minor_ratio*256); 256=no scale (2) |  |
 | `$F672` | 2 B | `basic` | `MEMSIZ` | MS-BASIC: top of string space = HIMEM - ((MAXF+1)*267 + 2), set by mem_set (basic/main.asm) (2) |  |
 | `$F672` |  | `disk` | `MEMSIZ` | PUBLISHED: top of string space |  |
 | `$F674` | 2 B | `basic` | `STKTOP` | MS-BASIC: top of BASIC's stack = MEMSIZ - the string space, set by mem_set (2) |  |
@@ -371,14 +346,13 @@ extents the standard already fixes would be noise, not rigour.
 | `$F6EE` | 1 B | `basic` | `ARY_NIDX` | the number of subscripts of the current reference (1) |  |
 | `$F6EF` | 2 B | `basic` | `CLINK` | CLOAD/LOAD: saved link word of the current line |  |
 | `$F6F2` |  | `basic` | `GFX_OP/LST_LO/RN_TGT/SL_DELLO/SL_NUM` | main->tenant op 0..14, listed in sub/graphics.asm's header (1) |  |
-| `$F6F3` | 1 B | `basic` | `GFX_C` | main->tenant: resolved colour 0..15; ops 1-6 stamp it into ATRBYT (1) |  |
-| `$F6F4` |  | `basic` | `GFX_RES/SL_SLOT` | tenant->main: POINT result colour 0..15 (1) |  |
-| `$F6F5` | 1 B | `basic` | `GFX_REL` | parse_coord: 1 = STEP (relative) coordinate, 0 = absolute (1) |  |
+| `$F6F3` | 1 B | `basic` | `GFX_C` | main->tenant: resolved colour 0..15; PAINT's op stamps it into ATRBYT (1) |  |
+| `$F6F4` |  | `basic` | `GFX_RES/SL_SLOT` | tenant->main: a result or an error (1) |  |
 | `$F6F6` | 2 B | `basic` | `LST_HI/RN_LINE/SL_DELHI/SL_SIZE` | RENUM: the OLD number of the line it is in -- |  |
 | `$F6F8` | 2 B | `basic` | `LST_PTR/SL_DELPTR/SL_TOK` | DELETE: the statement cursor, on the token |  |
 | `$F703` | 4 B | `basic` | `GFX_DSUB` | $F703: the resolved values, 2 slots (M takes two) (4) |  |
 | `$F708` | 2 B | `basic` | `ARY_CUR` | the text cursor past the ')', from there to the end of the reference (2) |  |
-| `$F70A` | 2 B | `basic` | `GFX_X1` | LINE endpoint 1 X (int16 LE) -- resident marshals, tenant reads |  |
+| `$F70A` | 2 B | `basic` | `GFX_X1` | endpoint 1 X (int16 LE) |  |
 | `$F70C` | 2 B | `basic` | `GFX_Y1` | LINE endpoint 1 Y (int16 LE) |  |
 | `$F70E` | 2 B | `basic` | `GFX_X2` | LINE endpoint 2 X (int16 LE) |  |
 | `$F710` | 2 B | `basic` | `GFX_Y2` | LINE endpoint 2 Y (int16 LE) |  |
@@ -391,12 +365,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$F72C` | 2 B | `basic` | `GFX_DARG` | $F72C: last parsed argument (int16 LE) (2) |  |
 | `$F735` | 1 B | `basic` | `GFX_DFN` | $F735: 1 = N (no-update) prefix pending (1) |  |
 | `$F73D` | 1 B | `basic` | `PRMWANT` | nonzero = print the prompt (1) |  |
-| `$F740` | 2 B | `basic` | `GFX_SOCT` | start: trunc(\|a0\|*4/pi), RAW/unmasked int16 (the |  |
-| `$F742` | 2 B | `basic` | `GFX_SU14` | start: trunc(frac * 16384), 0..16383 (2) |  |
-| `$F744` | 2 B | `basic` | `GFX_EOCT` | end: trunc(\|a1\|*4/pi), RAW/unmasked (2) |  |
-| `$F746` | 2 B | `basic` | `GFX_EU14` | end: trunc(frac * 16384) (2) |  |
-| `$F748` | 2 B | `basic` | `GFX_CXC` | centre X (int16 LE) (2) |  |
-| `$F74A` | 2 B | `basic` | `GFX_CYC` | centre Y (int16 LE) (2) |  |
 | `$F74C` | 2 B | `basic` | `FN_BASE/FN_PTR/FOR_STK_END` | retired as a stack; kept only as FN_BASE's anchor below, which must not move. |  |
 | `$F74E` | 2 B | `basic` | `FN_DPTR` | 2 B: the cursor in the definition |  |
 | `$F750` | 2 B | `basic` | `FN_KEY` | 2 B: the formal's name while its argument is worked out |  |
@@ -408,8 +376,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$F771` | 1 B | `disk` | `CONOUT_CHAR` | CONOUT: saved char (1 B) | `basic` FN_PAREA/PU_NUM |
 | `$F772` | 1 B | `disk` | `PG_SV_A8` | shared: saved $A8 config (1 B) | `basic` FN_PAREA/PU_NUM |
 | `$F776` |  | `basic` | `DEFT_PTR/PU_DIG` | flt_fmt's significant digits, point removed (32 B) |  |
-| `$F796` | 2 B | `basic` | `GFX_CX` | Bresenham: current pixel X (int16, may be off-screen) (2) |  |
-| `$F798` | 2 B | `basic` | `GFX_CY` | Bresenham: current pixel Y (int16) (2) |  |
 | `$F7A2` | 1 B | `basic` | `GFX_STEEP` | LINE: 0 = x moves with every dot, 1 = y does (1) |  |
 | `$F7A3` | 1 B | `basic` | `GFX_SX` | LINE: x's step, 1 or $FF (1) |  |
 | `$F7A3` | 2 B | `disk` | `INT_SP_SAVE` | caller SP during the handler (word) |  |

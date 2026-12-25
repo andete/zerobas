@@ -43,7 +43,6 @@ ex_set          equ     gb_illegal          ; SET does something from the MSX2 o
                                 ; (from basic/interp.asm)
 ev_f_attr       equ     gb_illegal
                                 ; (from basic/interp.asm)
-elg_syntax      equ     pl_syntax   ; ERR 2 (bad LINE form)
                                 ; (from basic/graphics.asm)
 ep_syntax       equ     pl_syntax   ; ERR 2 (a 4th PAINT argument)
                                 ; (from basic/graphics.asm)

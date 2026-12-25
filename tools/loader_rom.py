@@ -60,7 +60,7 @@ op_pow op_power ev_dskf_body ev_f_base ev_f_csrlin ev_f_instr ev_f_play ev_f_poi
 ev_ff_cvd ev_ff_cvi ev_ff_cvs ev_ff_eof ev_ff_fpos ev_ff_loc ev_ff_lof ev_ff_pad ev_ff_posany
 ev_ff_varptrch ev_fn evmc_cdbl evmc_cint evmc_csng evmc_exp evmc_fix evmc_log evmc_sqr evmc_total
 str_dski str_fn_bin str_fn_oct str_mkd str_mki str_mks
-pch_grp pe_tenant pl_syntax
+gr_circle gr_line pch_grp pe_tenant pl_syntax
 sh_mid_store tk_loop
 """.split())
 

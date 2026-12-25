@@ -89,7 +89,7 @@ machines.
 
 Measured line by line on the NMS 8250, the FS-A1WSX and the FS-A1GT; zerobas's MSX2 test machine gives the same answers, to the byte in video memory
 ([`drawstmt2_probe.py`](../../evidence/drawstmt2_probe.py), [`drawstmt2_probe.out`](../../evidence/drawstmt2_probe.out), 440 lines for all the
-drawing statements; `make drawstmt2-acceptance`). The code is the one of `SCREEN 2`, with the dots and lines by the VDP.
+drawing statements; `make drawstmt2-acceptance`). The code is the one of `SCREEN 2`: the BIOS's `SETC` sets the dots, and `DOGRPH` (`$0085`) in the sub-ROM draws the radius lines.
 
 ## Example
 
@@ -124,6 +124,9 @@ proven is **RAM usage**.
 
 ## What we found, and how
 
+- **An arc's ends are counted, not computed** (2026-12-25). zerobas compared each dot with two boundaries it had worked out in 14 bits, in thirty
+  work cells of its own. The references number the dots and keep two of those numbers in published cells. zerobas does the same now. `LINE` and
+  `CIRCLE` together went from about 1,700 bytes to 1,010, and `CIRCLE` takes two thirds to four fifths of the VG-8020's time ([`drawspeed2_probe.out`](../../evidence/drawspeed2_probe.out)).
 - **The details of a radius line** (fixed 2026-12-24). It comes instead of the arc's last dot, and it leaves the VDP's last point (`GXPOS`, `GYPOS`) at
   the line's lower end, in SCREEN 3 in blocks of 4 by 4. zerobas drew the dot as well and left the centre there. The default shape now comes from
   `ASPCT1` and `ASPCT2`, as on the VG-8020 ([`circgrp1_probe.out`](../../evidence/circgrp1_probe.out)).
@@ -162,11 +165,17 @@ proven is **RAM usage**.
 
 ## Where it lives
 
-`ex_circle` in [basic/graphics.asm](../../basic/graphics.asm) is the entry; the
-arguments are read by `circleparse_tenant` in
-[sub/circleparse.asm](../../sub/circleparse.asm) (the angle check is
-`cpt_angle_from_arga`), and the drawing is `gfx_circle_op` in
-[sub/graphics.asm](../../sub/graphics.asm).
+`gr_circle` in [sub/grstmt.asm](../../sub/grstmt.asm) reads the arguments and draws, with the BIOS's `SCALXY`, `MAPXYC` and `SETC` for each
+dot. It works in the published cells, `ASPECT` (`$F931`) to `CSCLXY` (`$F941`):
+
+- `CNPNTS` is the number of dots in an eighth of the circle, the radius times .707107. The dots are numbered from the right,
+  counterclockwise, so 8 × `CNPNTS` go round.
+- `CSTCNT` and `CENCNT` are the numbers of the arc's two ends: the angle times .159155 times 8 × `CNPNTS`. A dot is drawn when its number is between them. If the end
+  comes before the start they change places and `CPLOTF` is 255: then the dots outside are drawn.
+- `CLINEF` says which of the two is a radius line, `ASPECT` is the shorter axis in 256ths, and `CSCLXY` which of the two axes that is.
+
+After each statement these cells hold what the VG-8020 and the NMS 8250 have there
+([`circcount_probe.out`](../../evidence/circcount_probe.out), 126 circles; [`circcells_probe.out`](../../evidence/circcells_probe.out)).
 
 ## Related concepts
 
@@ -174,6 +183,7 @@ arguments are read by `circleparse_tenant` in
 
 ## Tests that cover it
 
+- `make circcount-acceptance` — what `CIRCLE` leaves in its published cells, 126 circles against the VG-8020.
 - `make circgrp1-acceptance` — radius lines, the last point and the default shape, against the VG-8020.
 - `make graphics-acceptance` — whole bitmaps against the VG-8020: circles,
   ellipses, arcs, radius lines, large radii and off-screen centres.

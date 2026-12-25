@@ -78,7 +78,7 @@ as they are. The rest has to come from simpler designs per part, so each part st
 Joost, 2026-12-24: where ours is faster than the reference the lead may go if that saves room; it never becomes slower. The probe's cycle
 counts are the reference's times, one run each and with the interrupts in them.
 
-Slower than the VG-8020 already, by more than 5% (cycles, VG-8020 and ours): a filled `LINE` in SCREEN 3 (342,000 and 1,117,000), `PUT SPRITE`,
+Slower than the VG-8020 already, by more than 5% (cycles, VG-8020 and ours): `PUT SPRITE`,
 `FRE(0)`, `CLOSE`, `PAINT` in SCREEN 3, `ON INTERVAL`, `SPRITE$` in SCREEN 3, `MAXFILES`, `VDP(n)`.
 
 ## Order
@@ -91,6 +91,12 @@ Joost, 2026-12-24: the places before the shrinking.
 3. **Smaller designs, one part at a time**, those furthest over target first: drawing, files and tape, running a program, strings,
    typing and listing.
 4. Our own sub-ROM goes when it is empty.
+
+## Step 3: smaller designs
+
+| Part | What the reference does | Room |
+|---|---|---|
+| `PSET`, `PRESET`, `LINE`, `CIRCLE` | every dot through the BIOS's `SCALXY`, `MAPXYC`, `SETC` and cursor moves; `CIRCLE` numbers its dots, in published cells ([calls](../evidence/drawcalls_probe.out), [cells](../evidence/circcount_probe.out)) | about 1,700 bytes became 1,010, and 125 more by leaving `SETC` to C-BIOS |
 
 ## Step 2: how main and sub-ROM meet
 
@@ -150,8 +156,7 @@ Done so far, in `cbios/src/basic_sub.asm`, assembled only into a build with BASI
 | `COPY` between the screen, arrays and files | `$018D` | 627 | `copystmt2-acceptance`: 398 lines, the first three |
 | `PSET`, `PRESET`, `LINE` and `PAINT` in SCREEN 5 to 8 | `$006D`, `$0075`, `$0069` | about 410 | `drawstmt2-acceptance`: 440 lines, the first three |
 
-`POINT` reads through the BIOS on every machine now, MSX1 included. `CIRCLE` and `DRAW` keep their own code, with the dots and lines by the VDP in SCREEN 5 and
-up. How long they take in SCREEN 5 next to the NMS 8250: [drawspeed2_probe.out](../evidence/drawspeed2_probe.out).
+`POINT` reads through the BIOS on every machine now, MSX1 included. How long they take in SCREEN 5 next to the NMS 8250: [drawspeed2_probe.out](../evidence/drawspeed2_probe.out).
 
 `SCREEN 9` to `12` and `VDP(26)` to `VDP(28)` belong to the MSX2+ and wait for its machine. The MSX1 build keeps its own three statements and has none of this.
 

@@ -115,10 +115,7 @@ The one rung not yet proven is **RAM usage**.
 ## Where it lives
 
 `ex_preset` in [basic/graphics.asm](../../basic/graphics.asm), which differs
-from `ex_pset` only in where the default colour comes from; the shared
-`gfx_point_gate` and the graphics tenant in
-[sub/graphics.asm](../../sub/graphics.asm) (`gfx_plot`, `gfx_color_rmw`) do
-the rest.
+from `ex_pset` only in where the default colour comes from; the rest is on the [`PSET`](PSET.md#where-it-lives) page.
 
 ## Related concepts
 

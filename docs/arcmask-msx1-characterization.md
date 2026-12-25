@@ -274,7 +274,7 @@ in the next slice, not this one.
 The pipeline of §5.5 shipped as `sub.rom` `e4fbf667` (main/disk/merged ROMs
 byte-identical — a sub-tenant edit). What changed:
 
-* [`sub/circleparse.asm`](../sub/circleparse.asm) `cpt_boundary_prep` — the
+* `sub/circleparse.asm` `cpt_boundary_prep` — the
   single-precision `(oct_raw, u14)` marshal (P1–P5). **Deleted**: the three
   quadrant `fp_cmp` compares and their three 18-byte constants, `cpt_round`,
   `cpt_build_half`. `GFX_K_4PI` is the one new constant.

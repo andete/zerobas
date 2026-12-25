@@ -274,8 +274,6 @@ RDVRM           equ     $004A   ; read VRAM address HL -> A (VPEEK)
 ; SCREEN 2 (GRAPHIC-2) VRAM base tables (black-box, as BASE(10..14) reads them): pattern
 ; generator @ $0000, color @ $2000. (docs/spec-basic-graphics.md §11.2)
 ; Pixel byte addr = (y>>3)*256 + (x>>3)*8 + (y&7); color byte = pattern + $2000.
-GFX_PGEN_BASE   equ     $0000   ; SCREEN 2 pattern generator (the pixel/pattern plane)
-GFX_COLOR_OFST  equ     $2000   ; color-plane offset from the pattern byte (fg|bg per 8x1 group)
 ; Graphics work-area cells, at the published MSX2-TH work-area addresses.
 ; GXPOS/GYPOS = pending pixel target; GRPACX/GRPACY = the last-referenced point for
 ; LINE -(x,y)/STEP; CLOC/CMASK = computed VRAM addr+mask.
@@ -606,94 +604,29 @@ STAR_TOKEN      equ     $F3     ; '*'
 ; Graphics marshalling block (main -> page-0 graphics tenant, selected by GFX_OP).
 ; It MUST NOT alias the audio param cell (AUDIO_VMASK):
 ; graphics runs concurrently with a live PLAY drain, so a shared cell would race the
-; ISR. For the statements that move the work area (PSET/PRESET, LINE, PAINT: GFX_OP
-; 1/3/5) coordinates travel through the published GXPOS/GYPOS, so the marshal and the
-; contract are one write. POINT (GFX_OP=2) is a read-only function that leaves the
-; work area untouched in both references, so it passes its target in registers E / D
-; instead. Before reusing a pinned cell as a parameter, ask whether THIS op writes it
+; ISR. PAINT's start point travels through the published GXPOS/GYPOS, so the marshal and the
+; contract are one write. Before reusing a pinned cell as a parameter, ask whether THIS op writes it
 ; as part of its contract, not whether the block does. All cells are dead outside a
 ; GFX call. GFX_OP=0 is the floor self-test.
 GFX_OP          equ     $F6F2   ; main->tenant op 0..14, listed in sub/graphics.asm's header (1)
-GFX_C           equ     $F6F3   ; main->tenant: resolved colour 0..15; ops 1-6 stamp it into ATRBYT (1)
-GFX_RES         equ     $F6F4   ; tenant->main: POINT result colour 0..15 (1)
-GFX_REL         equ     $F6F5   ; parse_coord: 1 = STEP (relative) coordinate, 0 = absolute (1)
-; LINE marshalling + Bresenham state. It needs ~40 B that persist for the WHOLE draw
-; (the tenant loops while EI), and the main interpreter is frozen mid-`LINE`, not dead:
-; CURLIN / the FOR/GOSUB stacks must be preserved across the subrom_call,
-; so the $E034+ gap is not usable. The window is $E100..$E157, below the PLAY ISR
-; region ($F959+) so a live PLAY drain can't race it. All dead outside a GFX_OP=3 call.
-; GFX_OP/GFX_C are shared with G1/G2.
-;
-; The box / CIRCLE / PAINT draw-phase cells overlay BUF (= LINEBUF / STRSCR) at
-; $F5A0-$F5E7: LINE / CIRCLE / PAINT take no string argument, every STRSCR value is
-; consumed before the tenant runs, and nothing the evaluator can reach (POINT,
-; SPRITE$) touches them. The Bresenham cells are not there: DRAW reads an INPUT$
-; argument IN PLACE in STRSCR. So "BUF is dead during the statement" is load-bearing
-; for the BUF-overlaid cells; the guards at the end of this file pin the layout half.
+GFX_C           equ     $F6F3   ; main->tenant: resolved colour 0..15; PAINT's op stamps it into ATRBYT (1)
+GFX_RES         equ     $F6F4   ; tenant->main: a result or an error (1)
+; A segment's two ends, for LINE, DRAW and CIRCLE's radius lines, and the way it goes. The box fill and PAINT keep their
+; cells over BUF (= LINEBUF / STRSCR) at $F5A0-$F5BD: they take no string argument, every STRSCR value is
+; consumed before they draw, and nothing the evaluator can reach (POINT, SPRITE$) touches them. DRAW reads an INPUT$
+; argument IN PLACE in STRSCR, so its cells are not there.
+; CIRCLE's own cells are the BIOS's published ones, ASPECT ($F931) to CSCLXY ($F941); its radius is in GXPOS.
 LINEBUF         equ     $F55E   ; ASCII input line = the reference's BUF (LINEMAX B) (1 B)
 BUFTX           equ     LINEBUF + 9         ; NOT-A-CELL: $F567, the statement-exclusive host (57 B)
 WSTX            equ     LINEBUF + 256   ; NOT-A-CELL: $F65E, the statement-exclusive slot (2 B)
-GFX_X1          equ     $F70A   ; LINE endpoint 1 X (int16 LE) -- resident marshals, tenant reads
+GFX_X1          equ     $F70A   ; endpoint 1 X (int16 LE)
 GFX_Y1          equ     $F70C   ; LINE endpoint 1 Y (int16 LE)
 GFX_X2          equ     $F70E   ; LINE endpoint 2 X (int16 LE)
 GFX_Y2          equ     $F710   ; LINE endpoint 2 Y (int16 LE)
-GFX_MODE        equ     BUFTX + 10   ; GFX_OP=3 sub-mode: 0=segment 1=box outline 2=box fill (1)
-                                ; in BUFTX: LINE / CIRCLE hold it across their own evaluation; DRAW never reads it
-GFX_CX          equ     $F796   ; Bresenham: current pixel X (int16, may be off-screen) (2)
-GFX_CY          equ     $F798   ; Bresenham: current pixel Y (int16) (2)
 GFX_STEEP       equ     $F7A2   ; LINE: 0 = x moves with every dot, 1 = y does (1)
 GFX_SX          equ     $F7A3   ; LINE: x's step, 1 or $FF (1)
 GFX_TX1         equ     $F5B8   ; box: stashed corner 1 X (2)
-GFX_TY1         equ     $F5BA   ; box: stashed corner 1 Y (2)
 GFX_TX2         equ     $F5BC   ; box: stashed corner 2 X (2)
-GFX_TY2         equ     $F5BE   ; box: stashed corner 2 Y (2)
-; CIRCLE (docs/spec-basic-graphics-g4.md §6). The same discipline: dead during any
-; graphics statement, below the PLAY ISR region. GFX_OP=4 selects the tenant arm;
-; GFX_OP/GFX_C are shared with the other graphics ops. Spoke lines are marshalled
-; through the existing GFX_X1/Y1/X2/Y2/GFX_MODE cells with GFX_OP=3.
-GFX_CXC         equ     $F748   ; centre X (int16 LE) (2)
-GFX_CYC         equ     $F74A   ; centre Y (int16 LE) (2)
-GFX_R           equ     $F66E   ; radius (int16, >=0 -- resident guards G4-rneg) (2)
-GFX_ASPMAJ      equ     BUFTX + 11   ; 0 = x-major (aspect<=1), 1 = y-major (aspect>1) (1)
-                                ; in BUFTX (CIRCLE)
-GFX_ASPS        equ     $F670   ; 8.8 minor scale S, round(minor_ratio*256); 256=no scale (2)
-GFX_ARCF        equ     BUFTX + 12   ; 0 = full circle (ignore S/E), 1 = arc (apply the mask) (1)
-                                ; in BUFTX (CIRCLE)
-GFX_FULLW       equ     $F5CC   ; full-wrap flag (0/1): the two boundaries land in the
-                                ; SAME (octant,pos) cell but their RAW (oct,u14) records
-                                ; differ -- a near-2*pi sweep, keep everything. (1)
-GFX_QX          equ     $F5CD   ; midpoint-circle octant state: x (2)
-GFX_QY          equ     $F5CF   ; midpoint-circle octant state: y (2)
-GFX_QD          equ     $F5D1   ; midpoint-circle octant state: d (signed) (2)
-GFX_PX          equ     $F5D3   ; tenant scratch: current (mirrored+scaled) offset X,
-                                ; used as the arc cross-product test point P (2)
-GFX_PY          equ     $F5D5   ; tenant scratch: current offset Y (2)
-GFX_CS_AX       equ     $F5D7   ; circleparse scratch: cpt_angle_from_arga's neg-flag
-                                ; cell address stash (2)
-GFX_CS_AY       equ     $F5D9   ; circleparse scratch: cpt_angle_from_arga /
-                                ; cpt_boundary_prep's dest-record-base stash (2)
-GFX_M           equ     $F5DB   ; M = floor(r/sqrt(2)), the octant's top step index;
-                                ; gfx_circ_wedge_prep, once per CIRCLE (2)
-GFX_WS_P        equ     $F5DD   ; wedge START boundary: in-octant position, 0..M-1 (2)
-GFX_WS_O        equ     $F5DF   ; wedge START boundary: octant 0..7 (1)
-; --- D-ARCMASK (2026-08-17, docs/arcmask-msx1-characterization.md §5.5): the arc
-; boundary records are (oct_raw, u14) pairs: the angle's octant count and its 14-bit
-; fraction into the octant, both trunc'd, from a single-precision-rounded angle. The
-; boundary is the octant loop's step index distributed linearly over the in-octant
-; angle. Each record is 4 bytes per boundary.
-GFX_SOCT        equ     $F740   ; start: trunc(|a0|*4/pi), RAW/unmasked int16 (the
-                                ; full word feeds the full-wrap detector; only the
-                                ; low 3 bits are the octant) (2)
-GFX_SU14        equ     $F742   ; start: trunc(frac * 16384), 0..16383 (2)
-GFX_EOCT        equ     $F744   ; end: trunc(|a1|*4/pi), RAW/unmasked (2)
-GFX_EU14        equ     $F746   ; end: trunc(frac * 16384) (2)
-GFX_SNEG        equ     BUFTX + 13   ; resident: start angle was negative -> spoke pending (1)
-                                ; in BUFTX (CIRCLE)
-GFX_ENEG        equ     BUFTX + 14   ; resident: end angle was negative -> spoke pending (1)
-                                ; in BUFTX (CIRCLE)
-GFX_WE_P        equ     $F5E0   ; wedge END boundary: in-octant position, 0..M-1 (2)
-GFX_WE_O        equ     $F5E2   ; wedge END boundary: octant 0..7 (1)
-GFX_WRAPF       equ     $F5E3   ; wedge wraps 0: pair S > pair E lexicographically (1)
 ; PAINT: GFX_OP=5, GFX_C the fill colour, GFX_B (below) the border, the start point in
 ; GXPOS/GYPOS. The span stack is not a cell: it grows below SP (see GFX_POVF).
 GFX_B           equ     $FCB2   ; PAINT's border colour (the reference's BRDATR), range-checked against the mode's
@@ -701,15 +634,6 @@ GFX_B           equ     $FCB2   ; PAINT's border colour (the reference's BRDATR)
                                 ; 0..15 in MULTICOLOUR, else ERR 5. 1 B, the LOW byte:
                                 ; a value with a non-zero HIGH byte never reaches the
                                 ; store. (1)
-; POINT's own marshal cells would be BASIC-visible if it used GXPOS/GYPOS: both
-; references leave GXPOS/GYPOS untouched by a POINT, on-screen or off. POINT's target
-; (GFX_PTX / GFX_PTY) travels in registers E / D, as the reference's POINT passes it;
-; the resident only gets there after gfx_in_range passed, so both coordinates are
-; 0..255.
-GFX_CPHASE      equ     $F3F5   ; CIRCLE-parse co-routine phase (sub/circleparse.asm):
-                                ; which arg the tenant last requested, so it resumes at
-                                ; the right point after each resident eval-bounce
-                                ; (0=centre 1=r 2=c 3=start 4=end 5=aspect). (1)
 ; G7 sprites (docs/spec-basic-graphics-g7.md §8). Table bases + the VDP register
 ; mirror the sprite size lives in; the parameter block itself is in the
 ; window next to GFX_VBUF.
@@ -1028,8 +952,8 @@ GFX_PXR         equ     $F5A5   ; ...current span's right column (1)
 GFX_PSCX        equ     $F5A6   ; gfx_paint_process/_scan_row: scan cursor column (1)
 GFX_PSCY        equ     $F5A7   ; gfx_paint_scan_row: the neighbour row being scanned (1)
 GFX_PSPA        equ     $F5A8   ; gfx_paint_scan_row: pending sub-span's start column (1)
-GFX_PSTK        equ     $F5A9   ; $F5A9: the PAINT/arc union's base ($F5A9..$F5B6): CS_M1/M2 +0..+7, PSP/PBASE/PFLOOR +8..+13
-; The 44 B window is time-shared by the arc mask GFX_CS_M1/M2 (+0..+7), sprite
+GFX_PSTK        equ     $F5A9   ; $F5A9: PAINT's three cursors at +8..+13
+; The 44 B window is time-shared by sprite
 ; staging GFX_VBUF (+0..+31) with the sprite parameter block (+32..+43), and
 ; PAINT's three 16-bit cursors (+8..+13); one graphics statement is in flight at
 ; a time. DRAW's own state follows it (GFX_DPTR = GFX_SFLAGS + 1). The cursors sit
@@ -1060,18 +984,6 @@ GFX_PAINT_MARGIN equ    128
 ; re-enters with GFX_DRESUME=1; the tenant banks the value in the next GFX_DSUB
 ; slot and re-parses the same command, now finding the value ready. Re-parsing has
 ; no side effects: nothing is drawn before a command's arguments are complete.
-;
-; CIRCLE's arc cross-product magnitudes are 32-bit (sub/graphics.asm
-; gfx_cross_ge0 / gfx_mul16u32) and alias the same window: PAINT's stack and
-; DRAW's parse state are both dead for the whole of a CIRCLE. They are live only
-; inside gfx_cross_ge0, in the octant loop, long after CIRCLE's parse co-routine
-; is done. That co-routine borrows GFX_DPTR, which basic/graphics.asm reads again
-; after the draw, so GFX_DPTR must stay clear of these 8 bytes.
-GFX_CS_M1       equ     GFX_PSTK        ; $F5A9: 2*M*M during the M
-                                        ; floor-correction (4)
-GFX_CS_M2       equ     GFX_CS_M1 + 4   ; $F5AD: r*r for the same compare (4)
-                                        ; Contiguous with M1: gcx_zlp tests both as one
-                                        ; 8-byte run.
 GFX_DPTR        equ     $F712           ; $F712: parse cursor in the current frame (2)
 GFX_DEND        equ     $F714           ; $F714: one past the current frame's last byte (2)
 GFX_DFTOP       equ     BUFTX + 24           ; $F57F: X-frame stack depth, in BUFTX (statement-exclusive) (1)
@@ -1105,7 +1017,6 @@ GFX_DSP         equ     $F7AC           ; $F7AC: tenant entry SP -- an error dee
                                         ; parse restores it and exits, so every helper can
                                         ; just jump to the error tail instead of threading
                                         ; a CF through the whole call chain (2)
-GFX_DESC        equ     $01             ; (unused; kept out of the buffer grammar)
 ; Sprites: PUT SPRITE's 4-byte attribute entry, and the 32 x bytes kept across a
 ; mode set. It aliases the PAINT window (one graphics statement in flight at a time).
 GFX_VBUF        equ     $F82A           ; $F82A: sprite attribute staging (32 B)
@@ -1114,7 +1025,7 @@ GFX_VBUF        equ     $F82A           ; $F82A: sprite attribute staging (32 B)
 ; merge with the bytes already in the entry.
 GFX_SN          equ     $F3EC           ; $F3EC: PUT SPRITE plane (2)
 GFX_SC          equ     $F3F0           ; $F3F0: PUT SPRITE colour (2). x/y need no cells -- (2 B)
-                                        ; they ride the arc's pinned GXPOS/GYPOS pair, which
+                                        ; they ride the published GXPOS/GYPOS pair, which
                                         ; PUT SPRITE writes anyway (the work area keeps the
                                         ; raw, unwrapped coordinate)
 GFX_SPATN       equ     $FC18           ; PUT SPRITE's pattern number (2)
@@ -2446,11 +2357,6 @@ SUBROM_IDX_FCBNAME   equ 18     ; fcbname_tenant (sub/fcbname.asm): the disk 8.3
                                 ; leaf with an inlined upcase clone. Marshals HL/CF via BN_PTR/BN_STAT. Only
                                 ; basic/bload.asm `build_83_name` computes IX =
                                 ; SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_FCBNAME.
-SUBROM_IDX_CIRCLEPARSE equ 19  ; circleparse_tenant (sub/circleparse.asm): CIRCLE's whole grammar walk +
-                                ; angle/aspect float math, as an eval-bounce co-routine. page 1 (reaches the
-                                ; low-region float pack, the fp_sqrt pattern); bounces eval/parse_coord back to
-                                ; the resident ex_circle servicer via GFX_DREQ/GFX_DPTR. IX =
-                                ; SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_CIRCLEPARSE.
 SUBROM_IDX_BLOAD     equ 20     ; bload_tenant (sub/bload.asm): the BLOAD verb body -- device dispatch and the
                                 ; cassette load loop. page 1. A disk file's BLOAD is the disk ROM's (H.PARD).
                                 ; Input BL_PTR, output BL_STAT; IX =
@@ -2517,12 +2423,6 @@ MSGESC_SUB      equ     6       ; body = this byte alone -> the sub-ROM tenant
 ; Evidence: evidence/s11_plan.md.
     IF GFX_Y2 + 2 > GFX_DPTR
                 db      S11_LINE_ENDPOINTS_OVERRAN_INTO_GFX_DPTR
-    ENDIF
-    IF GFX_CYC + 2 > FN_BASE
-                db      S11_CIRCLE_CELLS_OVERRAN_INTO_THE_FN_FRAME
-    ENDIF
-    IF GFX_ASPS + 2 > $F672
-                db      S11_CIRCLE_ASPECT_OVERRAN_INTO_MEMSIZ
     ENDIF
     IF GFX_SC + 2 > ATRBYT
                 db      S11_SPRITE_CELLS_OVERRAN_INTO_ATRBYT
@@ -2621,7 +2521,3 @@ MSGESC_SUB      equ     6       ; body = this byte alone -> the sub-ROM tenant
     ENDIF
 
 
-; --- D-WSZERO S14g-a (2026-10-16): the CIRCLE / LINE cells inside BUFTX ----------
-    IF GFX_ENEG + 1 > BUFTX + 57 || GFX_MODE < BUFTX + 10
-                db      S14GA_CIRCLE_CELLS_OUTSIDE_BUFTX
-    ENDIF

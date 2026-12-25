@@ -23,14 +23,7 @@
 ;     glyph byte-64 (`CHR$(1);"A"` is the smiley, glyph 1); any other byte acts
 ;     as if no header came: a control code acts (CR is a new line), 32..63 and
 ;     96..255 draw themselves (round 6: "0", "?", "`" and 255 measured).
-; Each 1 bit is one call of the graphics tenant's plot (sub-ROM page 0, GFX_OP 1,
-; the routine PSET uses), by a nested CALSLT straight from here (the BIOS is
-; page 0 while a page-1 tenant runs), under DI as subrom_call makes it. It does
-; not go through main's sc_inl0: that would pull its whole static call graph
-; into the resident closure. The colour-clash rule is thus PSET's own.
-; The clip is the plot's precondition (gfx_in_range's: x 0..255, y 0..191,
-; checked on the 16-bit value): the plot must never be handed an off-screen
-; GXPOS (basic/graphics.asm).
+; Each 1 bit is one dot through the BIOS's SCALXY, MAPXYC and SETC, as PSET draws it; one off the screen is left out.
 ; CLEAN-ROOM: own design; the behaviour is measured, the font is read through
 ; the published CGPNT pointer. No reference code read.
 ; ===========================================================================
@@ -72,10 +65,8 @@ gp_glyph:
                 add     hl,hl               ; the glyph's offset, 8 bytes each
                 ld      de,(CGPNT+1)        ; the font (main ROM, page 0)
                 add     hl,de               
-                ld      a,1
-                ld      (GFX_OP),a          ; the plot (PSET's op)
                 ld      a,(FORCLR)
-                ld      (GFX_C),a           ; in the foreground colour
+                ld      (ATRBYT),a          ; in the foreground colour
                 ld      de,(GRPACY)         ; DE = the row's y
                 ld      b,8
 gp_row:
@@ -91,18 +82,12 @@ gp_bit:
                 push    bc
                 push    de
                 push    hl
-                ld      a,h
-                or      d
-                jr      nz,gp_clip          ; x or y outside 0..255 (or negative)
-                ld      a,e
-                cp      192
-                jr      nc,gp_clip          ; below the screen
-                ld      (GXPOS),hl
-                ld      (GYPOS),de
-                ld      iy,SUB_SLOT*256     ; IYh = this ROM's slot (the CALSLT ABI)
-                ld      ix,SUBROM_ENTRY_BASE_P0 + 3*SUBROM_IDX_GRAPHICS
-                di                          ; as subrom_call: the plot's lean VDP
-                call    CALSLT              ; access must not race the ISR
+                ld      b,h
+                ld      c,l
+                call    GR_SCALXY           ; C-flag set iff it is on the screen
+                jr      nc,gp_clip
+                call    GR_MAPXYC
+                call    GR_SETC
 gp_clip:
                 pop     hl
                 pop     de

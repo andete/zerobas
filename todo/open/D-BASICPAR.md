@@ -30,5 +30,8 @@
         machine, and our sub-ROM's key and beep parts are gone. Fixed on the way, on MSX1 too: an error, `STOP` and a break beep
         (`errbeep-acceptance`, `soundreset-acceptance`), `KEY LIST` prints 16 cells a key (`keylist-acceptance`), and C-BIOS's `CHSNS` follows SHIFT
         (evidence/chsnskey_probe.py and .out). `BEEP` sounds what `SET BEEP` chose.
+      ✅ **STEP 3, `PSET`, `PRESET`, `LINE`, `CIRCLE` 2026-12-25**: drawn through the BIOS's pixel calls and counted in the published cells, as the VG-8020, NMS 8250
+        and FS-A1WSX do (evidence/drawcalls_probe.py and .out, evidence/circcount_probe.py and .out, `circcount-acceptance`). In sub/grstmt.asm; about 1,700 bytes became 1,010, and our own copy of `SETC` (125) went.
+        None is slower than the reference in SCREEN 2, 3 or 5 (evidence/drawspeed2_probe.out). ➡️ Next: `DRAW` with `PLAY`'s reader, then `PAINT`.
       ➡️ Step 2 is done on the MSX2 machine but for `KEY(n)`'s traps, which work as on MSX1. MSX2+ and turbo R follow the MSX2 machine: on the MSX2+ slot 3 is
         full, and the turbo R's BIOS is about 700 bytes longer before BASIC and keeps `slot0_page1` in page 1.

@@ -2524,6 +2524,10 @@ evidence/chdir_run.out	2cb9aba061ee	probes/basic/basic_probe_casprdir.py			infer
 evidence/chsnskey_probe.out	a7f431bd5892	evidence/chsnskey_probe.py			stated	file
 evidence/chsnskey_probe.py	a7f431bd5892				n/a	
 evidence/chuckie_bisect.py	72ca6fe450d3				n/a	
+evidence/circcells_probe.out		evidence/circcells_probe.py			stated	file
+evidence/circcells_probe.py					n/a	
+evidence/circcount_probe.out		evidence/circcount_probe.py			stated	file
+evidence/circcount_probe.py					n/a	
 evidence/circdom_char.py	8c719bd7b9c5				n/a	
 evidence/circdom_char2.py	8c719bd7b9c5				n/a	
 evidence/circdom_char3.py	4552ea053003				n/a	
@@ -2947,6 +2951,8 @@ evidence/drawarr_mark.out	f042072de52b				unknown
 evidence/drawarr_mark_after.out	f042072de52b				unknown	
 evidence/drawbuf_probe.out	c06f500d2331	evidence/drawbuf_probe.py			inferred	name
 evidence/drawbuf_probe.py	c06f500d2331				n/a	
+evidence/drawcalls_probe.out		evidence/drawcalls_probe.py			stated	file
+evidence/drawcalls_probe.py					n/a	
 evidence/drawcells_probe.out	2c5b9676ddf0	evidence/drawcells_probe.py			stated	file
 evidence/drawcells_probe.py	2c5b9676ddf0				n/a	
 evidence/drawclamp_bands.py	5d9f1d81d9f8				n/a	
@@ -2969,7 +2975,7 @@ evidence/drawleak_probe.py	e5140722389e				n/a
 evidence/drawop_knives.py	789fd5ba98cd				n/a	
 evidence/drawop_probe.py	789fd5ba98cd				n/a	
 evidence/drawrest_probe.out	e9be56e863e8				unknown	
-evidence/drawspeed2_probe.out	854283db86fd	evidence/drawspeed2_probe.py	Philips_NMS_8250 zerobas_MSX2_EU		stated	file
+evidence/drawspeed2_probe.out	854283db86fd	evidence/drawspeed2_probe.py			stated	file
 evidence/drawspeed2_probe.py	854283db86fd				n/a	
 evidence/drawstmt2_probe.out	854283db86fd	evidence/drawstmt2_probe.py	Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
 evidence/drawstmt2_probe.py	854283db86fd				n/a	
@@ -4294,6 +4300,8 @@ evidence/phydrv_probe.py	e8fc197b0be7				n/a
 evidence/pinguard.py	e09be74d0812				n/a	
 evidence/pinstale_fast1.out	874942675319	tools/run_gates.py	--static		stated	file
 evidence/pinstale_fast2.out	874942675319	tools/run_gates.py	--static		stated	file
+evidence/pixcalltime_probe.out		evidence/pixcalltime_probe.py			stated	file
+evidence/pixcalltime_probe.py					n/a	
 evidence/playarr_measure.bas	8b2f527d407a				n/a	
 evidence/playarr_measure.out	8b2f527d407a				unknown	
 evidence/playbeepstate_measure.bas	fad8757d358b				n/a	

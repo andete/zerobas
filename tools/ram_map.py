@@ -1205,11 +1205,11 @@ def selftest(lo, hi) -> int:
     ok["A10 NEGATIVE: and the control reproduces the OLD coverage exactly, "
        "so the gain is the continuations and nothing else"] = \
         len(b_flat.width) == len(Map("basic", lo, hi, joint=False).width)
-    # (GFX_M is the anchor cell, on a full-range map as above)
+    # (GFX_DCMD is the anchor cell, on a full-range map as above)
     bj_full = Map("basic", 0, 0x10000, joint=True)
     bf_full = Map("basic", 0, 0x10000, joint=False)
-    a_shsrc = bj_full.vals["GFX_M"]
-    ok[f"A10 GFX_M ${a_shsrc:04X} reads 2 B with joining and nothing "
+    a_shsrc = bj_full.vals["GFX_DCMD"]
+    ok[f"A10 GFX_DCMD ${a_shsrc:04X} reads 2 B with joining and nothing "
        "without it (the address is read from the symbol, not typed here)"] = \
         bj_full.width.get(a_shsrc) == 2 and bf_full.width.get(a_shsrc) is None
 

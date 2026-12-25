@@ -782,14 +782,17 @@ gc_cell:
 nsetcx:
                 call    gc_mode
                 jr      nz,nsetcx_px
-                ; Per byte: C = its pixels from the row's start rightward, B =
-                ; the same shifted right once per pixel counted off DE; then
-                ; C - B are the pixels in the row (B = 0: all of C).
                 ex      de,hl           ; DE = the count
                 call    fetchc          ; HL = the byte's address
                 add     a,a
                 dec     a               ; the cursor's bit and all right of it
-nsetcx_byte:
+                cp      $FF
+                jr      z,nsetcx_whole
+                ; A byte with only some of its pixels in the row. C = its
+                ; pixels from the row's start rightward, B = the same shifted
+                ; right once per pixel counted off DE; then C - B are the
+                ; pixels in the row (B = 0: all of C).
+nsetcx_part:
                 ld      c,a
                 ld      b,a
 nsetcx_count:
@@ -804,10 +807,21 @@ nsetcx_mask:
                 sub     b               ; A = the byte's pixels in the row
                 inc     b
                 ret     z               ; none left at a byte's left edge: done
-                inc     a
-                jr      nz,nsetcx_setc  ; not all 8
-                ; All 8: make the colour byte ATRBYT; then ATRBYT is its
-                ; background, and SETC with mask $FF clears the pattern byte.
+                call    setc_hl
+nsetcx_next:
+                ld      bc,8
+                add     hl,bc           ; the next byte
+nsetcx_whole:
+                ld      a,e
+                sub     8
+                ld      c,a
+                ld      a,d
+                sbc     a,0
+                jr      c,nsetcx_last   ; less than 8 left
+                ld      d,a
+                ld      e,c
+                ; All 8: ATRBYT the colour byte, so the background, and the
+                ; pattern byte 0.
                 push    hl
                 ld      a,h
                 xor     $20
@@ -816,13 +830,11 @@ nsetcx_mask:
                 call    wrtvrm
                 pop     hl
                 xor     a
-nsetcx_setc:
-                dec     a
-                call    setc_hl
-                ld      bc,8
-                add     hl,bc           ; the next byte
+                call    wrtvrm
+                jr      nsetcx_next
+nsetcx_last:
                 ld      a,$FF
-                jr      nsetcx_byte
+                jr      nsetcx_part
 
 ; Other modes: a pixel at a time; only L counts, 0 as 256.
 nsetcx_px:

@@ -22,7 +22,7 @@ ATRBYT into the nibble CMASK selects -- for the low nibble ORed in whole, so ATR
 into the high one. A is the byte written last (F its flags, below); BC, DE, HL, IX, IY, the cells and
 the VDP registers are kept, and interrupts are **on** after.
 
-zerobas does the same (D-SETCLAST, D-SETCCOL, D-SETCATR and D-SETCF, 2026-11-19): one shared cell
+zerobas does the same (D-SETCLAST, D-SETCCOL, D-SETCATR and D-SETCF, 2026-11-19), with C-BIOS's `setc`: one shared cell
 step reads the pattern byte at CLOC and the colour byte at CLOC XOR $2000, as [READC](READC.md) does,
 and [NSETCX](NSETCX.md) takes its pixels through this call.
 

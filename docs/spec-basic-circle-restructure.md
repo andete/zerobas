@@ -4,9 +4,12 @@ SPDX-License-Identifier: BSD-2-Clause
 -->
 # D-CIRCTC — CIRCLE's trailing comma was NOT a restructure; it is the same delete-and-delegate
 
+> **The design here was replaced on 2026-12-25**: `LINE` and `CIRCLE` draw through the BIOS's pixel calls, and `CIRCLE` counts its dots, in
+> [`sub/grstmt.asm`](../sub/grstmt.asm). See [`LINE`](keywords/LINE.md) and [`CIRCLE`](keywords/CIRCLE.md). The measurements still stand.
+
 **Date:** 2026-08-24, from `14fd9a5`. **Fix:** delete CIRCLE's bespoke
 trailing-comma check at `cpt_asp_done` in
-[`sub/circleparse.asm`](../sub/circleparse.asm) and let the resident's `cp_done`
+`sub/circleparse.asm` and let the resident's `cp_done`
 draw and `jp exec_stmt` reject the leftover comma. **Cost: −5 B of sub page 1 —
 a carve.** References: Philips VG-8020, National CF-3300. The **fourth and last**
 member of the generic error-layer seam (after D-SWAP3, D-PAINT4, D-SPRITE5).

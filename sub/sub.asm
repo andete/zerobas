@@ -19,7 +19,7 @@
 ;           sub-local keyword table the detokeniser reads;
 ;   page 1: the math functions (mathwrap and the fp_* files), deftype, lofu32,
 ;           errtrap, playparse, lineedit, casmatch, title, fcbname,
-;           circleparse, bload, save, errmsg, lineno, punum, readline, cursor,
+;           bload, save, errmsg, lineno, punum, readline, cursor,
 ;           grpprt, edctrl, frelive, loadsave, tapeprog, scrstmt, pgmedit, beep, paintbios.
 ; Besides the tenants this file holds the page-0 interrupt entry (sub_isr), the
 ; two call-backs into the main ROM (p0cb, p1cb), a boot-gate PING in each page, an
@@ -403,8 +403,9 @@ sub_p1_table:
                                                 ;   no arguments, no result, no RAM state
                 jp      fcbname_tenant          ; 18 (SUBROM_IDX_FCBNAME) disk 8.3 FCB-name builder (build_83_name); pure RAM leaf,
                                                 ;   marshals HL/CF through BN_PTR/BN_STAT
-                jp      circleparse_tenant      ; 19 (SUBROM_IDX_CIRCLEPARSE) CIRCLE's grammar walk + angle/aspect float math; reaches the
-                                                ;   low-region float pack and bounces eval/parse_coord to ex_circle
+                ret                             ; 19: free; 20.. stay put
+                nop
+                nop
                 jp      bload_tenant            ; 20 (SUBROM_IDX_BLOAD) BLOAD body (sub/bload.asm): device dispatch, cassette load loop,
                                                 ;   a disk file's 8.3 name; the disk load itself is disk.rom's
                 jp      save_tenant             ; 21 (SUBROM_IDX_SAVE) the two tape write engines (BSAVE "CAS:", SAVE"CAS:" /
@@ -529,11 +530,6 @@ sub_p1_ping:
 ; import; marshals HL/CF through BN_PTR/BN_STAT.
                 include "fcbname.asm"
 
-; CIRCLE-parse co-routine (index 19, sub/circleparse.asm;
-; docs/spec-circle-coroutine-space.md). Needs the resident-ABI float imports
-; (all low-region). Bounces eval/parse_coord back to ex_circle.
-                include "circleparse.asm"
-
 ; BLOAD verb body (index 20, sub/bload.asm; docs/keywords/BLOAD.md):
 ; device dispatch, the cassette load loop and a disk file's 8.3 name. The disk
 ; load is disk.rom's (hk_dpbload); build_83_name (fcbname.asm) is still a
@@ -608,11 +604,12 @@ p1cb:
 ; is p1cb's (above).
                 include "sub/loadsave.asm"
                 include "sub/tapeprog.asm"
-; scr_tenant (index 33): SCREEN / COLOR / WIDTH / KEY, with DELETE / AUTO / RENUM
-; behind it. Calls back into main are
+; scr_tenant (index 33): SCREEN / COLOR / WIDTH / KEY, with DELETE / AUTO / RENUM and
+; LINE / CIRCLE (grstmt.asm) behind it. Calls back into main are
 ; p1cb's; the shared statement tails are loadsave.asm's ls_*.
                 include "sub/scrstmt.asm"
                 include "sub/pgmedit.asm"
+                include "sub/grstmt.asm"
                 include "paintbios.asm"         ; PNTINI / SCANR / SCANL
 
 ; --- pad page 1 to the 32 KB ($8000) end -----------------------------------

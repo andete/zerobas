@@ -1,0 +1,16 @@
+# command: python3 evidence/pixcalltime_probe.py
+microseconds a call                   Philips_VG_8020 S2      Philips_VG_8020 S3     Philips_NMS_8250 S2     Philips_NMS_8250 S3
+the loop alone                                      31.2                    29.9                    29.9                    29.9
+SCALXY                                             105.4                   122.6                   138.8                   148.6
+MAPXYC                                              78.5                    83.6                    84.5                   711.1
+FETCHC                                              11.7                    19.1                    11.7                    11.7
+SETATR                                              12.3                    19.6                    49.3                    51.0
+READC                                              165.2                   123.1                   246.2                   880.6
+SETC                                               265.2                   183.5                   306.5                   965.6
+RIGHTC and LEFTC                                   123.3                   120.5                   145.8                  1366.2
+DOWNC and UPC                                      130.7                   125.8                   154.5                  1392.2
+TDOWNC and TUPC                                    202.3                   208.1                   236.2                  1535.0
+NSETCX 1                                           292.4                   289.7                   359.4                  1700.2
+NSETCX 8                                           607.5                  2182.5                   737.6                 13405.3
+NSETCX 100                                        2054.7                 27069.5                  2519.1                166972.5
+NSETCX 40 (SCREEN 3: blocks)                      1145.3                 10849.5                  1465.0                 66960.2

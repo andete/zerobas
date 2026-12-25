@@ -76,7 +76,7 @@ in two files**, and neither mentions 255:
 | bound | site | test | result |
 |---|---|---|---|
 | upper | [`basic/graphics.asm`](../basic/graphics.asm) `cp_req_int` | `call gfx_eval_int16` | **ERR 6** (Overflow) for `\|r\| >= 32768` |
-| lower | [`sub/circleparse.asm`](../sub/circleparse.asm) `cpt_after_r` | `ld a,h / or a / jp m,cpt_err5` | **ERR 5** for `r < 0` |
+| lower | `sub/circleparse.asm` `cpt_after_r` | `ld a,h / or a / jp m,cpt_err5` | **ERR 5** for `r < 0` |
 
 **`GFX_R` is therefore any value in `0..32767`.** There is no `r <= 255` rule in
 the tree, and there never was. `ASPS` is `0..256` by construction

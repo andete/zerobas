@@ -1350,6 +1350,7 @@ ex_screen:
 ex_color:
 ex_width:
     ENDIF
+ex_circle:
 ex_key:
                 ld      c,a                 ; C = the statement token
                 call    scr_call            ; the SCRSTMT tenant (+ CLMLST, basic/catalias.asm)

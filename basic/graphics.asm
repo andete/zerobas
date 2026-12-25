@@ -81,22 +81,13 @@ ex_preset:
                 ; (spec-basic-lineerr.md §2).
                 call    gfx_mode_gate       ; BC/DE/HL preserved
                 call    gfx_attr            ; the colour; BC/DE preserved
-                ; --- range test decides plot vs silent no-op ---
-                ; INVARIANT: this `jp nc` is what makes GFX_OP=1's aliased marshalling
-                ; safe. The tenant's op-1 arm reads the low byte of GXPOS/GYPOS and
-                ; assumes 0..255 / in range; parse_coord stores BC/DE verbatim
-                ; (16-bit), and gfx_in_range returns CF=1 only when B==0 and E<192, so
-                ; on the only path that reaches the tenant the work-area cells are the
-                ; plot target. Do not move the tenant call above this test, and do not
-                ; add a second op-1 entry that skips it: the tenant would get an
-                ; out-of-range GXPOS while the work area legitimately keeps the raw
-                ; value (as ex_put_sprite does on purpose, passing its coordinates raw).
-                call    gfx_in_range        ; CF = 1 iff 0<=x<=255 and 0<=y<=191
-                jp      nc,exec_stmt        ; off-screen -> no plot (work area already moved)
-                ld      a,1                 ; GFX_OP = 1 -> tenant plot (PSET/PRESET)
-gfx_call_exec:                              ; LINE shares `call gfx_call / jp exec_stmt`
-                call    gfx_call            ; op in A; HL restored
-                jp      exec_stmt           ; chain the next ':'-separated statement
+                push    hl
+                call    $010E               ; SCALXY: C-flag set iff it is on the screen
+                jr      nc,ps_off
+                call    $0111               ; MAPXYC
+                call    $0120               ; SETC
+ps_off:
+                jp      pop_exec
 
     IF DEFINED MSX2_BASIC
 ; --- gfx_bitmap: in SCREEN 5 and up the statement is C-BIOS's sub-ROM's, at IX --------
@@ -147,16 +138,7 @@ pt_return:
 iv_seq:
                 db      INT_TOKEN,"ER",PEEK_PREFIX,VAL_TOKEN
 
-; --- ex_line_gfx: graphics LINE (+ ,B / ,BF box) ----------------------------
-; Entry (from ex_line, files.asm): HL at the first non-space char after the LINE
-; token -- one of '(' / STEP / '-'. docs/spec-basic-graphics-g3.md.
-;   LINE [[STEP](x1,y1)] - [STEP](x2,y2) [, [c] [, B|BF]]
-; The first coordinate is optional ('-' -> continue from the last point GRPAC); the
-; '-' and second coordinate are mandatory. STEP chains: the 2nd coordinate's STEP is
-; relative to the first resolved endpoint, so GRPACX/GRPACY = p1 is staged before p2
-; is parsed (parse_coord resolves STEP against GRPAC). Off-screen endpoints are legal
-; (the tenant clips per pixel); only |coord| > int16 (in parse_coord) or SCREEN 0/1
-; raises.
+; --- ex_line_gfx: LINE's drawing form. HL = behind the token. The statement is sub/grstmt.asm's, as CIRCLE is. ---
 ex_line_gfx:
     IF DEFINED MSX2_BASIC
                 dec     hl
@@ -164,56 +146,8 @@ ex_line_gfx:
                 call    gfx_bitmap
                 inc     hl
     ENDIF
-                call    coord_first         ; BC = x1, DE = y1; at a '-' the last point
-                call    skip_spaces
-                cp      MINUS_TOKEN         ; '-' between the two coordinates is mandatory
-                jp      nz,elg_syntax
-                inc     hl                  ; consume '-'
-                ld      (GFX_X1),bc
-                ld      (GFX_Y1),de         ; GRPAC = p1 -> p2's STEP resolves vs it
-elg_second:
-                call    parse_coord         ; BC = x2, DE = y2 (STEP rel GRPAC = p1)
-                ld      (GFX_X2),bc
-                ld      (GFX_Y2),de
-                ; The work area is p2 now; THEN the SCREEN-2 gate, so every fault the two
-                ; endpoints can raise is reported before ERR 5 and before the
-                ; colour/box fields are touched.
-                ; The tenant also writes the work area from GFX_X2/GFX_Y2
-                ; (sub/graphics.asm gfx_line_op). On this path parse_coord
-                ; has already written p2, and the CIRCLE spokes' own write is
-                ; superseded by gco_done, so the duplicate is unobservable; it is
-                ; kept because removing it buys nothing and risks a path no row
-                ; watches.
-                call    gfx_mode_gate       ; BC/DE/HL preserved
-                ; --- optional ",[c][,B|BF]" ---
-                xor     a
-                ld      (GFX_MODE),a        ; default: segment
-                call    gfx_attr_fg         ; A = the byte after the colour
-                cp      ','
-                jr      z,elg_box
-                call    end_or_syntax       ; `LINE(5,6)-(50,60),8X` draws nothing
-                jr      elg_draw
-elg_box:
-                rst     $10
-                cp      'B'
-                jp      nz,elg_syntax
-                rst     $10                 ; Z: the statement ends after the B
-                ld      b,1                 ; ,B: the outline
-                jr      z,elg_box_set
-                cp      'F'
-                jp      nz,elg_syntax       ; `,BX` draws nothing; `,BFX` does, then errs
-                inc     hl
-                inc     b                   ; ,BF: filled
-elg_box_set:
-                ld      a,b
-                ld      (GFX_MODE),a
-elg_draw:
-                ; The work-area writes (GXPOS/GYPOS + GRPACX/GRPACY = p2) happen in
-                ; the tenant, which already has GFX_X2/GFX_Y2 in RAM (docs/spec-basic-graphics-g8.md §6).
-                ld      a,3                 ; GFX_OP = 3 -> tenant LINE/box
-                jp      gfx_call_exec       ; `call gfx_call / jp exec_stmt`, PSET's tail
-; (elg_syntax = pl_syntax: its equ is in basic/aliases-early.inc)
-
+                ld      a,LINE_TOKEN
+                jp      ex_circle           ; (basic/program.asm)
                 include "basic/pubent-ptrget.inc"
 
 ; --- gfx_in_range: is (x,y) on the SCREEN-2 surface? -----------------------
@@ -359,98 +293,6 @@ ga_set:
                 pop     bc
                 jp      skip_spaces
 
-; =============================================================================
-; CIRCLE (+ ellipse aspect + start/end-angle arcs + negative-angle spokes).
-; docs/spec-basic-graphics-g4.md. Entry: HL just past the CIRCLE token.
-; Grammar (§3): CIRCLE [STEP](x,y),r[,[c][,[start][,[end][,aspect]]]].
-;
-; The tenant (sub/graphics.asm, GFX_OP=4) owns only the midpoint-circle octant
-; generator, the 8.8 minor scale and the integer cross-product arc mask; this
-; resident stub owns the grammar walk, the SCREEN-2 precheck, every ERR raise,
-; the math-pack SIN/COS calls (the tenant has no float) and the work-area writes.
-;
-; Defaults (not pinned by a captured case, own choice, following the public
-; MSX-BASIC language reference): an omitted start is 0 radians, an omitted end a
-; full turn (2*pi, the same boundary vector as 0 by periodicity, so no separate
-; math-pack call is needed for it).
-;
-; Both boundary vectors are computed eagerly the moment the "start,end,..." zone is
-; entered (circ_start_intro), so every exit path has a valid GFX_SVX/SVY/EVX/EVY;
-; the given-value paths overwrite the default afterward. GFX_ARCF is set to 1 only
-; by an actually given start or end (never by entering the zone alone), so
-; "CIRCLE(x,y),r,c,,,aspect" (both omitted) still yields the full ellipse (ARCF=0).
-;
-; Spokes (§5.3) are drawn after the arc/circle op, via the GFX_OP=3 line op reusing
-; GFX_SVX/SVY or GFX_EVX/EVY directly as the endpoint offset -- the same r-scaled
-; (+ minor-scaled) vector used for the arc mask boundary test.
-; =============================================================================
-ex_circle:
-                ; CIRCLE is an eval-bounce co-routine (docs/spec-circle-coroutine-space.md).
-                ; The grammar walk and the angle/aspect float math live in the page-1
-                ; tenant gfx_circle_parse (sub/circleparse.asm). The tenant can't call
-                ; eval/parse_coord (main page-1, switched out under it), so it walks the
-                ; grammar over the RAM token stream and requests each value via
-                ; GFX_DREQ; this resident servicer resolves the request (parse_coord /
-                ; gfx_eval_int16 / eval), advances the shared cursor GFX_DPTR, and
-                ; re-enters. On "done" it makes the GFX_OP=4 geometry call (the parse
-                ; tenant can't nest-call the page-0 tenant). HL enters just past the
-                ; CIRCLE token.
-                inc     hl                  ; past the CIRCLE token
-                ; The SCREEN-2 gate is not here: CIRCLE has two mandatory arguments and
-                ; the gate belongs after the second, so it is in cp_req_int below:
-                ; `CIRCLE(20,21),(Q$<5)` in SCREEN 0 is ERR 13 (the radius fault wins)
-                ; while `CIRCLE(20,21),5,0*(1/0)` is ERR 5 (the colour fault does not).
-                ld      (GFX_DPTR),hl       ; seed the shared token cursor
-                xor     a
-                ld      (GFX_DRESUME),a     ; first entry is a fresh parse
-                ld      (GFX_RES),a         ; clear the tenant error slot
-cp_loop:
-                call    sc_inl1             ; run the page-1 parse tenant
-                db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_CIRCLEPARSE)
-                ld      a,(GFX_DREQ)
-                ld      hl,(GFX_DPTR)       ; the cursor (ld sets no flags): the request's
-                                            ; resolution point AND cp_done's continuation
-                or      a
-                jr      z,cp_done           ; 0 = the tenant finished parsing
-                dec     a
-                jr      z,cp_req_coord      ; DREQ=1: parse centre (x,y)
-                dec     a
-                jr      z,cp_req_int        ; DREQ=2: eval int16 (the radius)
-                dec     a
-                jr      z,cp_req_attr       ; DREQ=3: the optional colour
-                ; DREQ=4: eval a float expression (angle / aspect) -> DAC, a double
-                call    eval                ; HL advanced; value in FAC
-                push    hl                  ; dac_dbl clobbers HL; it
-                call    dac_dbl             ; cannot raise, so GFX_DPTR is
-                pop     hl                  ; stored after it with nothing observable lost
-                jr      cp_store
-cp_req_coord:
-                call    coord_first         ; BC=cx, DE=cy, HL advanced; the work area is the
-                ld      (GFX_CXC),bc        ; centre before the radius is even requested
-                ld      (GFX_CYC),de
-                jr      cp_store
-cp_req_int:
-                call    gfx_eval_int16      ; DE=value, HL advanced (ERR 6 if > int16)
-                call    gfx_mode_gate       ; the gate, after the radius
-                ld      (GFX_DVAL),de
-                jr      cp_store
-cp_req_attr:
-                call    gfx_attr_fg
-cp_store:                                   ; one store for all the requests
-                ld      (GFX_DPTR),hl       ; the advanced cursor
-                ld      a,2
-                ld      (GFX_DRESUME),a
-                jr      cp_loop
-cp_done:
-                ld      a,(GFX_RES)
-                or      a
-                jp      nz,raise_error      ; the tenant's ERR code (ERR 2/5/6 sites)
-                ld      a,4                 ; GFX_OP = 4 -> tenant CIRCLE geometry
-                call    gfx_call            ; GFX_OP := A, gfx_tenant.
-                                            ; Its push/pop of HL keeps HL = GFX_DPTR,
-                                            ; loaded at the top of cp_loop's dispatch (the
-                                            ; geometry op never writes GFX_DPTR)
-                jp      exec_stmt           ; continue the statement stream after CIRCLE
 
 ; =============================================================================
 ; PAINT (SCREEN 2 and 3 flood fill; docs/keywords/PAINT.md). Entry: HL just past

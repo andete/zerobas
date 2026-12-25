@@ -1,5 +1,8 @@
 # Spec — graphics Slice G4: `CIRCLE` (+ aspect ratio + start/end-angle arcs)
 
+> **The design here was replaced on 2026-12-25**: `LINE` and `CIRCLE` draw through the BIOS's pixel calls, and `CIRCLE` counts its dots, in
+> [`sub/grstmt.asm`](../sub/grstmt.asm). See [`LINE`](keywords/LINE.md) and [`CIRCLE`](keywords/CIRCLE.md). The measurements still stand.
+
 **Status: SIGNED OFF (2026-07-21).** All §9 decisions approved — G4-a…f + arcbnd on
 the measured recommendations; **G4-rneg → ERR 5** (documented deviation) and **G4-work
 → match the `GXPOS=r,GYPOS=cy` quirk** confirmed by the user. Implementation may

@@ -145,7 +145,7 @@ SUB_PARTS := sub/equates.inc sub/deftype.asm sub/tkfloat.asm sub/mathwrap.asm su
              sub/bload.asm basic/bload-body.inc basic/pdfcb-body.inc basic/cascap-body.inc basic/cascut-body.inc \
              sub/save.asm basic/sv-bsvcas.inc \
              basic/sv-tsb.inc basic/sv-tputw.inc basic/sv-tne.inc \
-             sub/circleparse.asm sub/errmsg.asm sub/lineno.asm sub/readline.asm sub/cursor.asm \
+             sub/grstmt.asm sub/errmsg.asm sub/lineno.asm sub/readline.asm sub/cursor.asm \
              sub/readdata.asm basic/tokskip-body.inc \
              sub/title.asm basic/title-body.inc \
              sub/playparse.asm sub/graphics.asm \
@@ -2829,6 +2829,10 @@ sprstmt2-acceptance: machines
 copystmt2-acceptance: machines disk/empty720.dsk
 	python3 -u evidence/copystmt2_probe.py --check zerobas_MSX2_EU
 	python3 -u evidence/copydisk2_probe.py --check zerobas_MSX2_EU_DISK
+
+# --- circcount-acceptance: the eight published cells that CIRCLE counts its dots in, after 126 circles, as the VG-8020 has them -------
+circcount-acceptance: machines
+	python3 -u evidence/circcount_probe.py --check zerobas_MSX1_EU
 
 # --- circgrp1-acceptance: CIRCLE's radius lines, the last point LINE, DRAW, CIRCLE, PSET and PAINT leave, the default shape, and POINT in every
 # mode, on MSX1: 79 lines as the VG-8020 answers -------

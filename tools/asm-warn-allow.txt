@@ -140,7 +140,6 @@ main basic/float-arith.asm unused crt_cp
 main basic/float.asm unused basicint_3297
 main basic/float.asm unused flt_to_int16
 main basic/float.asm unused ms_smul_ent
-main basic/graphics.asm unused elg_second
 main basic/graphics.asm unused ep_overflow
 main basic/graphics.asm unused gfx_store_colour_checked
 main basic/graphics.asm unused spr_set
@@ -151,9 +150,6 @@ main basic/interp.asm unused error_ent
 main basic/interp.asm unused es_noentry
 main basic/interp.asm unused raise_error_forced
 main basic/interp.asm unused readyr
-main basic/island-0b18.asm unused BGP_MAPXYC
-main basic/island-0b18.asm unused BGP_RIGHTC
-main basic/island-0b18.asm unused BGP_TDOWNC
 main basic/main.asm unused rn_undefined
 main basic/island-0160.asm unused st_go
 main basic/island-0b18.asm unused sub_isr_main
@@ -161,7 +157,6 @@ main basic/list.asm unused list_all
 main basic/main.asm unused __MEAS_LOW_END
 main basic/main.asm unused __MEAS_PAGE1_END
 main basic/main.asm unused maxf_set
-main basic/main.asm unused sc_cellhl
 main basic/main.asm unused scan_isbd
 main basic/missing.asm unused sw_types
 main basic/mschan.inc unused ms_open
@@ -200,9 +195,6 @@ main basic/vdpio.asm unused do_out
 main basic/vdpio.asm unused do_vpoke
 sub ../basic/title-body.inc unused show_title
 sub basic/cascut-body.inc unused cas_name_cut
-sub circleparse.asm unused cpt_at_aspect
-sub circleparse.asm unused cpt_at_end
-sub circleparse.asm unused cpt_at_start
 sub deftype.asm unused edt_list
 sub equates.inc 3pass -
 sub errmsg.asm unused em_offer
@@ -246,4 +238,3 @@ disk pageenv.asm unused bdd_call
 disk basic/fat-prim-body.inc unused fat_dir_create
 disk runtime.asm unused conout_not_dispatch
 disk kernel-errtext.asm unused srd_tag
-sub circleparse.asm unused cpt_asp_done

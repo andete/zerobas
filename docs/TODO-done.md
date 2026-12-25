@@ -3014,7 +3014,7 @@ point into it are checked by `make todo-citation-check`.
       **THERE IS NO `r <= 255` DOMAIN AND THERE NEVER WAS.** The radius is
       enforced at exactly two sites and it is **0..32767**:
       [`basic/graphics.asm`](../basic/graphics.asm) `cp_req_int` → `gfx_eval_int16`
-      (ERR 6 at `|r|>=32768`) and [`sub/circleparse.asm`](../sub/circleparse.asm)
+      (ERR 6 at `|r|>=32768`) and `sub/circleparse.asm`
       `cpt_after_r` `jp m,cpt_err5` (ERR 5 at `r<0`). `CIRCLE(128,96),1000` is
       **K on both references**, measured. All five (six, with `gfx_cross_ge0`)
       verdicts **HOLD — and not one of them for the stated reason**: three are
@@ -5662,7 +5662,7 @@ stub this supports: `CLEAR …,&Hxxxx : SCREEN n : BLOAD"…",R` or
       NOT propagate control flow (dropping that = **482 B / 35 labels** over-pinned).
       🔴 **K1d PREDICTED RED AND MEASURED GREEN, and the green was the finding.** The
       tenant does NOT read those bytes at runtime: `cpt_round`
-      ([`sub/circleparse.asm:345`](../sub/circleparse.asm:345)) only ever converts
+      (`sub/circleparse.asm:345`) only ever converts
       `ratio*256` with `ratio <= 1`, so dexp <= 3 and the dexp==5 arm is **unreachable
       from the only tenant caller**. The pin is a CLOSURE-CONTRACT pin, not a live
       fault, and the spec says so. Separated by the K1/K1e knife PAIR, which also
@@ -9968,7 +9968,7 @@ headings they were written beneath, byte-identical as before.
         [`docs/spec-basic-circmiss.md`](spec-basic-circmiss.md). A verb's
         own grammar swallowed the dangling comma before `eval` was ever reached,
         so `CIRCLE(50,50),20,` **drew the circle and reported nothing**. One
-        `cpt_err24` raiser in [`sub/circleparse.asm`](../sub/circleparse.asm) and
+        `cpt_err24` raiser in `sub/circleparse.asm` and
         **eight `jp z,cpt_finish` retargeted to it (0 B, same instruction)**;
         sub page 1 free **1624 → 1617 B**, the arithmetic estimate EXACT.
         **17 rows x 3 machines, 9 DIFF → 1; 4/4 knives EXACT; 34/34 gates.**

@@ -62,7 +62,19 @@ wrtvdp_r1:                              ; VDP R#1 := A
 ; Registers: AF
 wrtvrm:
                 push    af
+        IF VDP = TMS99X8
+                di                      ; SETWRT in line: every dot writes a byte or two
+                ld      a,l
+                out     (VDP_ADDR),a
+                ld      a,h
+                and     $3F
+                or      $40
+                out     (VDP_ADDR),a
+                ei
+                nop                     ; 29 t-states between VRAM accesses
+        ELSE
                 call    setwrt
+        ENDIF
                 pop     af
                 out     (VDP_DATA),a
                 ret

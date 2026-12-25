@@ -134,6 +134,9 @@ The one rung not yet proven is **RAM usage**.
 
 ## What we found, and how
 
+- **`LINE` had its own way into video memory** (until 2026-12-25). Counting the BIOS calls on three references showed that they draw
+  every dot through the published pixel calls. zerobas does so too now, and stays faster than the VG-8020
+  ([`drawspeed2_probe.out`](../../evidence/drawspeed2_probe.out)). For that, C-BIOS's `NSETCX` became more than twice as fast on whole bytes.
 - **A slanted line in SCREEN 3 was too thick** (fixed 2026-12-23). zerobas stepped dot by dot and coloured each
   block it touched, so the line had extra blocks at its corners. The VG-8020 turns the end points into blocks first.
   Evidence: [`drawings.out`](../../evidence/drawings.out).
@@ -178,10 +181,13 @@ The one rung not yet proven is **RAM usage**.
 
 `ex_line` in [basic/files.asm](../../basic/files.asm) looks at the token after
 `LINE`: `INPUT` goes to `LINE INPUT`, anything else to `ex_line_gfx` in
-[basic/graphics.asm](../../basic/graphics.asm), which parses the points,
-colour and box suffix. The drawing is in [sub/graphics.asm](../../sub/graphics.asm):
-`gfx_line_op`, the line itself `gfx_draw_seg`, the end-point
-clamp `gfx_clamp_coords`, and `gfx_box_outline` / `gfx_box_fill`.
+[basic/graphics.asm](../../basic/graphics.asm). The statement itself is `gr_line` in
+[sub/grstmt.asm](../../sub/grstmt.asm). It draws with the BIOS's own pixel calls, as the
+VG-8020, NMS 8250 and FS-A1WSX do
+([`drawcalls_probe.out`](../../evidence/drawcalls_probe.out)): `SCALXY` for both ends,
+`MAPXYC` for the first dot, then `SETC` and a cursor move (`RIGHTC`, `LEFTC`, `DOWNC`) per dot. A box
+is four such lines; a filled one takes `NSETCX` once per row. In `SCREEN 5` and up C-BIOS's sub-ROM
+does the whole statement.
 
 ## Related concepts
 

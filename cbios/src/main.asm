@@ -484,11 +484,7 @@ romid:
 
 ; $0120 SETC
                 ds      $0120 - $
-        IF DEFINED MERGED_BASIC
-                jp      bios_setc       ; the merged BASIC's: SETC as the VG-8020
-        ELSE
                 jp      setc
-        ENDIF
 
 ; $0123 NSETCX
                 ds      $0123 - $

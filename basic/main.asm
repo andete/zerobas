@@ -239,33 +239,6 @@ odd_chan:
                 pop     af
                 jp      pchar
 
-; sc_cell: B := the byte at CLOC, C := the byte at CLOC XOR $2000, HL := CLOC XOR $2000.
-; Evidence: evidence/XLIN3_run3.out.
-sc_cell:
-                ld      hl,(CLOC)
-sc_cellhl:                                  ; HL = the pattern byte's address
-                call    RDVRM
-                ld      b,a
-                call    sc_flip
-                call    RDVRM
-                ld      c,a
-                ret
-; sc_wpat: A written at HL XOR $2000 (the byte at CLOC); AF / HL kept.
-sc_wpat:
-                push    hl
-                call    sc_flip
-                call    WRTVRM
-                pop     hl
-                ret
-; sc_flip: HL := HL XOR $2000; AF kept.
-sc_flip:
-                push    af
-                ld      a,h
-                xor     $20
-                ld      h,a
-                pop     af
-                ret
-
 ; --- the memory layout ---------------------------------------------------------
 ; Downward from the ceiling, as on the VG-8020: the file blocks with FILTAB's table, two
 ; bytes, MEMSIZ (the last byte of the string space), the string space, STKTOP (the stack

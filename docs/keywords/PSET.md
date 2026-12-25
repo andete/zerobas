@@ -165,10 +165,8 @@ The one rung not yet proven is **RAM usage**.
 ## Where it lives
 
 `ex_pset` in [basic/graphics.asm](../../basic/graphics.asm) parses the point
-and colour; `gfx_point_gate` (shared with `PRESET`, `LINE`, `CIRCLE` and
-`PAINT`) moves the last point and checks the screen mode. The pixel itself is
-written by the graphics tenant in [sub/graphics.asm](../../sub/graphics.asm):
-`gfx_plot` and `gfx_color_rmw` for SCREEN 2, `gfx_rmw_at_mc` for SCREEN 3.
+and colour, moves the last point and checks the screen mode. The BIOS sets the dot, as on the references: `SCALXY`, `MAPXYC` and
+[`SETC`](../bios/SETC.md). In `SCREEN 5` and up C-BIOS's sub-ROM does the whole statement.
 
 ## Related concepts
 

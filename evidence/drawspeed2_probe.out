@@ -1,17 +1,45 @@
-# command: python3 evidence/drawspeed2_probe.py Philips_NMS_8250 zerobas_MSX2_EU
-# ms of emulated time for the number of rounds in the script, SCREEN 5; the loop itself is in the first row
-statement           Philips_NMS_8250       zerobas_MSX2_EU
-empty loop                       337                   219
-PSET                            1162                   813
-PSET XOR                        1205                   863
-POINT                           1311                   891
-LINE short                      1277                   878
-LINE long                        694                   484
-LINE B                          1921                  1089
-LINE BF                         1194                  1000
-PAINT box                       1865                  1648
-PAINT screen                    1831                  1849
-CIRCLE 80                       1638                  1085
-CIRCLE arc                      1158                  1064
-CIRCLE radii                    1173                  1068
-DRAW                            1101                  1005
+# command: python3 evidence/drawspeed2_probe.py
+
+SCREEN 2          Philips_VG_8020   zerobas_MSX1_EU   ours / the reference
+empty loop                    311               212   0.68
+PSET                          928               641   0.69
+POINT                        1063               742   0.70
+LINE short                   1974              1654   0.84
+LINE long                   10756              9559   0.89
+LINE B                       8813              7235   0.82
+LINE BF                      3571              3450   0.97
+CIRCLE 80                    1928              1458   0.76
+CIRCLE arc                   1200               779   0.65
+CIRCLE radii                 1517              1056   0.70
+DRAW                         2038              1904   0.93
+
+SCREEN 3          Philips_VG_8020   zerobas_MSX1_EU   ours / the reference
+empty loop                    311               210   0.68
+PSET                          911               622   0.68
+POINT                        1055               729   0.69
+LINE short                   1245              1018   0.82
+LINE long                    2573              2379   0.92
+LINE B                       3106              2297   0.74
+LINE BF                      2648              2382   0.90
+PAINT box                    1422              2084   1.47
+PAINT screen                 2655              4109   1.55
+CIRCLE 80                    1717              1256   0.73
+CIRCLE arc                   1135               716   0.63
+CIRCLE radii                 1204               779   0.65
+DRAW                         1170              1227   1.05
+
+SCREEN 5         Philips_NMS_8250   zerobas_MSX2_EU   ours / the reference
+empty loop                    336               219   0.65
+PSET                         1163               813   0.70
+PSET XOR                     1204               862   0.72
+POINT                        1311               889   0.68
+LINE short                   1277               878   0.69
+LINE long                     693               484   0.70
+LINE B                       1921              1089   0.57
+LINE BF                      1191              1000   0.84
+PAINT box                    1865              1648   0.88
+PAINT screen                 1831              1849   1.01
+CIRCLE 80                    1638              1245   0.76
+CIRCLE arc                   1158               724   0.63
+CIRCLE radii                 1172               732   0.62
+DRAW                         1102              1004   0.91

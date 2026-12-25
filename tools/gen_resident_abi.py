@@ -36,8 +36,7 @@ import ram_map  # noqa: E402
 
 # The resident-ABI surface the sub-ROM's page-1 tenants need: compute-only
 # leaves, all page-0-resident (docs/spec-basic-subrom-mathpack.md §4). The
-# CIRCLE-parse tenant (sub/circleparse.asm) needs flt_to_int16 for its 8.8/brad
-# rounds; fp_atan/fp_exp/fp_log/fp_pow/fp_sin/fp_cos/fp_tan/fp_rnd reuse a
+# CIRCLE (sub/grstmt.asm) needs flt_to_int16 for its dot counts; fp_atan/fp_exp/fp_log/fp_pow/fp_sin/fp_cos/fp_tan/fp_rnd reuse a
 # subset. vars_reset (docs/spec-eviction-g4-space.md §4) is sub/lineedit.asm's
 # relink-tail call (basic/arrays.asm). Never add a symbol here without updating
 # the spec and the calling tenant's own header comment that documents its exact
@@ -237,6 +236,13 @@ REQUIRED_SUB2_P0CB: list[str] = [
     "p0_print_in_hl=print_in_hl",     # " in <HL>" + CRLF: RENUM's report tail
     # DATA in main's page-0 islands, read by main's print_string (through p0cb):
     "p0_rn_undefined=rn_undefined",   # "Undefined line "
+    "p0_coord_first=coord_first",     # LINE and CIRCLE (sub/grstmt.asm): the points, the colour, a number
+    "p0_parse_coord=parse_coord",
+    "p0_gfx_mode_gate=gfx_mode_gate",
+    "p0_gfx_attr_fg=gfx_attr_fg",
+    "p0_gfx_eval_int16=gfx_eval_int16",
+    "p0_end_or_syntax=end_or_syntax",
+    "p0_eval=eval",
 ]
 
 # out-path -> Profile(code symbols, ram symbols, what, p0cb symbols)

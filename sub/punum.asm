@@ -8,7 +8,7 @@
 ; references, instead of truncating.
 ;
 ; Page 1 of the sub-ROM: a page-1 tenant runs with page 0 still holding slot 0, so
-; main's low region is callable by absolute address (as sub/circleparse.asm does).
+; main's low region is callable by absolute address (as sub/grstmt.asm does).
 ; `flt_fmt` ($305E, basic/float.asm) is low-region and arrives through the generated
 ; sub/basic-resident-abi.inc, so a low-region shift cannot leave a stale address.
 ;

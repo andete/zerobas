@@ -60,6 +60,10 @@ scr_tenant:                                 ; index 33: C = the token (main's ex
                 cp      WIDTH_TOKEN
                 jp      z,scr_width
     ENDIF
+                cp      LINE_TOKEN
+                jp      z,gr_line           ; sub/grstmt.asm
+                cp      CIRCLE_TOKEN
+                jp      z,gr_circle
                 cp      KEY_TOKEN
                 jp      nz,pe_tenant        ; any other token is DELETE / AUTO / RENUM
                                             ; (sub/pgmedit.asm)
