@@ -38,6 +38,8 @@ switch the `ON STOP GOSUB` trap for the Ctrl-STOP key.
 
 ## Details
 
+- **It beeps**, as an error does, which also stops the music and resets the
+  sound chip ([Errors](../concepts/errors.md)).
 - **The message is `Break in <line>`** in a program. Typed at the prompt,
   `STOP` prints a bare `Break`.
 - **`CONT` resumes at the statement after the `STOP`**, mid-line if there is

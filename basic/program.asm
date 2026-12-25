@@ -333,22 +333,11 @@ do_break:
                 ld      sp,(SAVSTK)
                 call    cont_record         ; the shared record (below); a DIRECT-mode
                                             ; break records and invalidates nothing
-                ; A break destroys the PLAY queue on both references (docs/spec-basic-gicini.md), and `CONT`
-                ; does not
-                ; bring it back. `psg_silence` lives in the low region (basic/sound.asm)
-                ; and is reached from page 1 by an ordinary in-slot call. cont_record
-                ; above has already consumed HL.
-                call    psg_silence
                 call    txt_mode            ; `Break in 10` on the TEXT screen (as the VG-8020),
                                             ; as ra_abort does for an error, not into the bitmap
-                ld      a,(CSRX)            ; a fresh line first when the cursor is
-                cp      2                   ; mid-row (CSRX is 1-based), as an error
-                call    nc,print_crlf       ; message does (as both references)
                 ld      hl,brk_msg
-                call    print_string
-                ld      hl,(CURLIN)
-                call    print_in_line
-                jp      repl_done
+                ld      de,(CURLIN)
+                jp      say_in_line
 
 ; --- cont_record: record a CONT resume point ---------------------------------
 ; in: HL = where CONT goes on, a `:` or a line's end byte; CURLIN = the line. Clobbers A, DE.
@@ -1336,8 +1325,8 @@ oe_reraise:
 ; page-1 tenant SUBROM_IDX_SCRSTMT, calling main back through p1cb. Their seven rows
 ; land on their own `ld c,a` in front of a subrom_call that shares exs_tail.
 ; KEY(n) ON|OFF|STOP comes as KEY_TOKEN and goes back out as the continuation
-; ex_key_stmt. What stays in main: CLS, key_repaint, key_op (the keystr tenant's
-; inline-byte call) and the continuation key_drain (KEY LIST's print loop).
+; ex_key_stmt. What stays in main: CLS and the continuation key_list
+; (KEY LIST's print loop).
 ; --- DELETE / AUTO / RENUM ---
 ; Their statement halves are sub/pgmedit.asm's (scr_tenant forwards the token); the
 ; engines are the sub ROM's lineedit tenant, through le_call_op. the
@@ -1398,7 +1387,7 @@ exs_tail:
                 ; file_tenant (sub/filestmt.asm; sub.sym: p0_X = main's X), of ls_tenant
                 ; (sub/loadsave.asm) and of scr_tenant (sub/scrstmt.asm); ex_key_stmt is
                 ; scr_key's KEY(n) exit (basic/trapstmt.asm)
-                ; z80flow: targets exec_stmt run_prog end_line_end bp_ret bload_cont ms_bsave ms_bload key_drain disk_error load_error clr_wipe ex_key_stmt
+                ; z80flow: targets exec_stmt run_prog end_line_end bp_ret bload_cont ms_bsave ms_bload key_list disk_error load_error clr_wipe ex_key_stmt
                 ret                         ; -> the continuation, HL = its cursor
 
 ; (trap_syntax, the trappable ERR 2 of the trap statements, is an alias of pl_syntax

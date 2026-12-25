@@ -32,4 +32,6 @@
       It is 7 B longer, paid from POSIT's pad, and TOTEXT starts 7 B earlier ($00D2 follows the label). WITNESS: XTOT / XTOT2
       re-run ([`XTOT_fix2.out`](../../evidence/XTOT_fix2.out), [`XTOT2_fix1.out`](../../evidence/XTOT2_fix1.out)): R-T-OLDX,
       R-T-DISPATCH and R-T-REGS2 hold on zerobas, R-T-THRU 4 -> 2 cases failing, R-T-VRAM2 16 -> 11 (the ruled font, and the two
-      CRTCNT 13 cases). **What is left of D-INITEDGES is the key row / CRTCNT and the margins: PARKED** (Joost, 2026-11-18).
+      CRTCNT 13 cases).
+      🟡 **2026-12-25: the key line is C-BIOS's own now** (`dspfnk` / `erafnk`), so its row, CRTCNT and margins follow the VG-8020 and the parked sub-ROM
+      part is gone. **Left:** the odd widths and CRTCNT 30 (docs/bios/INITXT.md R-I-KEYS, R-I-KEYEDGE, R-I-EDGE4, R-I-W0), in C-BIOS's code.

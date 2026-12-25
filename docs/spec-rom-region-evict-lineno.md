@@ -76,7 +76,7 @@ $ python3 tools/carve_scout.py build/basic-reloc.sym --entries play_install,play
     VERDICT: page-0-tenant CLEAN
 ```
 
-[`basic/playsvc.asm play_install`](../basic/playsvc.asm) is `ld hl,htimi_guard`, and
+`basic/playsvc.asm`'s `play_install` is `ld hl,htimi_guard`, and
 `htimi_guard` is at **`$3C7E`** — the main low region, switched out under a page-0
 call. Same *shape* as the `ld hl,zkey_hook` reference that made the review build
 a data-aware closure in the first place (§0.1 error 3), a different instance, in
@@ -119,7 +119,7 @@ Clusters ≥ 50 B whose whole closure is page-0/page-1 legal:
 
 | body | entries | where | verdict |
 |---|---|---|---|
-| **217 B** | 1 (`play_service`) | `playsvc.asm` | 🔴 **REJECTED — H.TIMI.** The per-VBLANK PLAY servicer. A CALSLT inside the VBLANK handler, and circular besides: a page-0 tenant runs with the `$0038` ISR paged out. Already filed: [`sub/beep.asm`](../sub/beep.asm)'s header rejected `psv_fetch`/`psv_env` for this exact reason. My rejection is a **confirmation**, not a finding. |
+| **217 B** | 1 (`play_service`) | `playsvc.asm` | 🔴 **REJECTED — H.TIMI.** The per-VBLANK PLAY servicer. A CALSLT inside the VBLANK handler, and circular besides: a page-0 tenant runs with the `$0038` ISR paged out. Already filed: [`sub/beep.asm`](https://github.com/andete/zerobas/blob/7cb3c208e/sub/beep.asm)'s header rejected `psv_fetch`/`psv_env` for this exact reason. My rejection is a **confirmation**, not a finding. |
 | **193 B** | 9 | `fat.asm`+`field.asm` | rejected: 9 stubs, and its closure reaches `fatprim_bounce` → a **page-1** tenant. A page-0 tenant cannot call sub page 1. |
 | **81 B** | 1 (`parse_lineno`) | `program.asm` | ✅ **the candidate** |
 | 78 B | 2 (`trap_return_check`, `ztrap_entry` 9 callers) | `traps.asm` | rejected: T4/T5 measure handler cost in **jiffies**, and `ztrap_entry` costs 9 stubs |

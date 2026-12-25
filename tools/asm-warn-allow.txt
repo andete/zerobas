@@ -181,9 +181,7 @@ main basic/repl.asm unused rl_entry
 main basic/repl.asm unused rl_get
 main basic/save.asm unused cas_write_ea_header
 main basic/save.asm unused sv_tenant
-main basic/screen.asm unused cls_keyline
-main basic/screen.asm unused key_drain
-main basic/screen.asm unused key_op
+main basic/screen.asm unused key_list
 main basic/str-engine.asm unused ems_range
 main basic/str-engine.asm unused makint
 main basic/str-engine.asm unused ms_movfm

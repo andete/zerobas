@@ -84,7 +84,23 @@ The one rung not yet proven is **RAM usage**: `BEEP` leaves the same amount of
 free memory on both machines, but each machine writes some work-area cells the
 other does not. Nothing a program can observe through `FRE` differs.
 
+## On MSX2 and up
+
+`BEEP` sounds what [`SET BEEP`](SET.md) chose: one of four sounds at one of four
+volumes. The machine's main ROM hands it to its sub-ROM (`$017D`). The screen
+does not change ([`keystmt2_probe.out`](../../evidence/keystmt2_probe.out)).
+
 ## What we found, and how
+
+- **`BEEP` is the BIOS's** (2026-12-25). zerobas made the tone itself, from the
+  time that C-BIOS's own was silent, and so did not hear `SET BEEP` on MSX2. It now
+  calls [`BEEP`](../bios/BEEP.md), which ends in [`GICINI`](../bios/GICINI.md).
+- **An error, `STOP` and a break beep** (fixed 2026-12-25; zerobas was silent). The
+  beep is a `CHR$(7)` in the message: in front of it on the VG-8020, behind it
+  (`Syntax error`, beep, ` in 10`) on three MSX2 and later machines
+  ([`errbeep_probe.out`](../../evidence/errbeep_probe.out)). It ends in `GICINI`, so it is also
+  what stops the music and resets the mixer and all of `PLAY`'s settings there
+  ([`soundreset_probe.out`](../../evidence/soundreset_probe.out)).
 
 - **`BEEP` kept `PLAY`'s settings** (fixed 2026-10-31). On the VG-8020 a
   `BEEP` also puts `PLAY`'s tempo, octave, length, volume and envelope back to
@@ -111,13 +127,9 @@ other does not. Nothing a program can observe through `FRE` differs.
 
 ## Where it lives
 
-`ex_beep` in [basic/sound.asm](../../basic/sound.asm) stops any music
-(`psg_silence`, same file) and then calls the body, `beep_tenant` in
-[sub/beep.asm](../../sub/beep.asm). It moved from the main ROM to the first
-sub-ROM on 2026-07-23 to make room for `STICK` and `STRIG`, and from there to
-the second sub-ROM on 2026-10-12 to make room for the line-length check in the
-crunch (D-TOKOVF), and back to the first sub-ROM's page 1 on 2026-11-04, when
-the second sub-ROM was retired.
+`ex_beep` in [basic/pubent-ptrget.inc](../../basic/pubent-ptrget.inc) calls the BIOS's
+[`BEEP`](../bios/BEEP.md); C-BIOS has it in [cbios/src/main.asm](../../cbios/src/main.asm) for MSX1 and in
+[cbios/src/sub.asm](../../cbios/src/sub.asm) for the others.
 
 ## Related concepts
 
@@ -128,6 +140,8 @@ the second sub-ROM was retired.
 - `make playqueue-acceptance` — `PLAY`'s settings after `BEEP` (D-PLAYQUEUE).
 - `make beep-acceptance` — the register trace against the VG-8020, including
   `BEEP:BEEP` and mixer and volume values set by `SOUND` before the beep.
+- `make soundreset-acceptance` — what `BEEP`, an error, `STOP`, a break and seven other events
+  leave in the sound chip and in `PLAY`'s settings.
 - `make gicini-acceptance` — `BEEP` stops background music.
 - `make kwsweep` — the everyday row, the tone-period row, and the error row
   for {2}.

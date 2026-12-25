@@ -33,8 +33,10 @@ the National CF-3300's.
 
 The message starts on a fresh line and, in a program, ends with ` in <line>`,
 the line of the failing statement. A graphics screen is left for the text
-screen first, as `STOP` does; music still playing is silenced (a *trapped*
-error leaves it playing); [`CONT`](../keywords/CONT.md) retries the failing
+screen first, as `STOP` does. The machine beeps: a `CHR$(7)` is part of the message, in
+front of it on the VG-8020 and behind it, before ` in <line>`, on three MSX2 and
+later machines ([`errbeep_probe.out`](../../evidence/errbeep_probe.out)). The beep also silences music still playing (a
+*trapped* error does not beep and leaves it playing); [`CONT`](../keywords/CONT.md) retries the failing
 statement; and `LIST .` lists the failing line.
 
 ### The codes

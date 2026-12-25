@@ -3,8 +3,9 @@
 > **Superseded in part (2026-11-21).** The player was rebuilt from a black-box trace of
 > PUTQ'd packets + STRTMS on the VG-8020 and NMS 8250 (`probes/bios/play_trace.py`,
 > [`playtrace_run1.out`](../evidence/playtrace_run1.out)); the model is in
-> [`basic/playsvc.asm`](../basic/playsvc.asm)'s header. Where this page differs, that
-> header wins: the counter is the voice block's FIRST word (not an own-design byte); a
+> ["The model of the player"](#the-model-of-the-player) at the end, and the player is C-BIOS's
+> ([`cbios/src/player.asm`](../cbios/src/player.asm)). Where the rest of this page differs, the
+> model wins: the counter is the voice block's FIRST word (not an own-design byte); a
 > voice whose queue is empty at 0 is NOT retried next frame (its word wraps to $FFFF);
 > the tone is written LOW register first; the player runs from the BIOS's own timer
 > interrupt (`isr_music`), not from H.TIMI. The packet format below predates the switch
@@ -18,7 +19,7 @@ sound-acceptance` + `make play-acceptance` regression-clean, 49/49 `unit-test` (
 new `tests/test_play_frame_sim.py` host drain simulator), lean ROM byte-identical. This
 doc pins the black-box unknowns the [Slice-3 spec](spec-basic-audio-play.md) §3.B/§4
 deferred to "the empirical differential"; the servicer implements them exactly.
-Implementation: [`basic/playsvc.asm`](../basic/playsvc.asm) (`play_service` +
+Implementation at the time: `basic/playsvc.asm` (`play_service` +
 `play_install`), seam in [`initext.asm`](../basic/initext.asm), corrected formula +
 measured period table in [`sub/playparse.asm`](../sub/playparse.asm) /
 [`tests/mml_ref.py`](../tests/mml_ref.py).
@@ -191,3 +192,20 @@ assert the music keeps draining and the machine never derails.
 | **`play_service` (NEW, resident page-0)** | per-voice down-counter drain per §2; `period==0`⇒rest (amp-only); env R11/12/13; **never touch R7**; clear `MUSICF` bit at `OP_END` |
 | **`H.TIMI` seam (NEW)** | install `JP play_service` at `$FD9F` at boot; `MUSICF==0 → ret` fast-out |
 | gate | `make play-trace-acceptance` (new) using `psgtrace.py`; host frame-sim in `test_play_parse.py` |
+
+## The model of the player
+
+On the VG-8020 and the NMS 8250, the same in all 12 scenarios of `probes/bios/play_trace.py`.
+Per frame, for the voices A, B and C whose bit in `MUSICF` is set, the first word of the voice's block
+(`$FB41`, `$FB66`, `$FB8B`; `STRTMS` sets it to 1) counts down by one. When it reaches 0 the next packet is read:
+
+- **The queue is empty:** nothing happens. The word stays 0, so the next frame takes it to `$FFFF`: a voice whose queue
+  runs dry is silent for 65536 frames.
+- **`$FF`, the end:** the volume register of the voice goes to 0 and its `MUSICF` bit is cleared.
+- **Otherwise** `[n << 5 | duration 12..8] [duration 7..0] [volume] ...`: the word becomes the duration (0 counts as 65536) and the volume
+  register the volume. With `n` = 1, a rest, that is all. Else register 13 becomes the volume byte when its bit 4, the envelope, is set; then,
+  when its bit 6 is set, the two bytes of `M` follow (high, low in the queue) as register 11 := low and 12 := high; then the tone (high,
+  low), written low register first.
+
+After the three voices, when `MUSICF` is 0, the next round starts as `STRTMS` does: with `PLYCNT` not 0, `PLYCNT` - 1, `MUSICF` := 7 and the words := 1.
+A frame with `MUSICF` 0 does nothing, whatever `PLYCNT` says. Register 7 is never written.

@@ -74,6 +74,7 @@ statement: they control the function-key interrupt used by `ON KEY GOSUB`
 | you write | you get |
 |---|---|
 | `KEY 0,"A"`, `KEY 11,"A"`, `KEY -1,"X"` | error 5, `Illegal function call` |
+| `KEY 1,"AB"+CHR$(0)+"CD"` | error 5, `Illegal function call`; the `AB` is stored |
 | `KEY 1,5`, `KEY "A","B"` | error 13, `Type mismatch` |
 | `KEY 1` (no text) | error 2, `Syntax error` |
 | `KEY LIST 1`, `KEY ON 1`, `KEY OFF 1` | error 2, `Syntax error` |
@@ -110,19 +111,32 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 
 ## Differences from the reference
 
-**`PEEK(&HF3B1)` reads 23 while the function-key line is on, where the
-VG-8020 reads 24.** That cell, `CRTCNT`, is the number of text rows. The
-VG-8020 keeps it at 24 and takes the key row off inside its own BIOS print
-routine; zerobas runs on a different BIOS and reserves the row by lowering the
-cell instead. Every visible effect — scrolling, `LOCATE`, the screen editor —
-matches; only a program that `PEEK`s the cell sees the difference. It is
-recorded as a deliberate price in [basic/sysvars.inc](../../basic/sysvars.inc).
+None known.
 
-The one rung not yet proven is **RAM usage**, partly for that reason: the set
+The one rung not yet proven is **RAM usage**: the set
 of documented work-area cells each machine writes is not the same.
+
+## On MSX2 and up
+
+The same statement, on three machines and on zerobas's MSX2 test machine
+([`keystmt2_probe.out`](../../evidence/keystmt2_probe.out)):
+
+- Above `WIDTH 40` the line is laid out over the whole width: at `WIDTH 80`
+  the labels are 15 characters on a 16-column pitch.
+- In `SCREEN 2` and up nothing is drawn, but `KEY ON` and `KEY OFF` still
+  count: the line appears, or stays away, at the next text screen.
+- `KEY ON` draws the line through the sub-ROM's own entry (`$011D`).
 
 ## What we found, and how
 
+- **`KEY LIST` prints all 16 cells of a key** (fixed 2026-12-25). zerobas
+  stopped at the end of the text, which looks the same until the screen is 16
+  columns wide or less: there every key takes a second row on the references.
+  A code from 1 to 31 is a space, but `CHR$(1)` with a letter from `@` to `_`
+  after it is the graphic character it stands for
+  ([`keylist_probe.out`](../../evidence/keylist_probe.out)).
+- **`CHR$(0)` in a key's text** (fixed 2026-12-25) is error 5 on the
+  references, and what stood before it is stored. zerobas took it.
 - **`KEY n,text` left the old text on the line** (fixed 2026-10-30,
   D-KEYREPAINT; found by a test program that sets its own keys). The new text
   was stored but the bottom row kept showing `color auto ...` until the next
@@ -163,10 +177,10 @@ of documented work-area cells each machine writes is not the same.
 
 ## Where it lives
 
-`scr_key`, `sck_on` and `sck_off` in [sub/scrstmt.asm](../../sub/scrstmt.asm) (the sub-ROM's page 1 since
-2026-11-04; the second sub-ROM's from 2026-10-24) parse the statement; `key_repaint` in
-[basic/screen.asm](../../basic/screen.asm) keeps the key row reserved. The texts, `KEY LIST` and the drawing of the line are the
-key-string tenant in [sub/keystr.asm](../../sub/keystr.asm).
+`scr_key`, `sck_on` and `sck_off` in [sub/scrstmt.asm](../../sub/scrstmt.asm) (the sub-ROM's page 1) parse the
+statement and store the text; `key_list` in [basic/screen.asm](../../basic/screen.asm) prints `KEY LIST`. The ten default texts and
+the line itself are the BIOS's: [`INIFNK`](../bios/INIFNK.md), [`DSPFNK`](../bios/DSPFNK.md), [`ERAFNK`](../bios/ERAFNK.md) and
+[`FNKSB`](../bios/FNKSB.md). SHIFT is followed by [`CHSNS`](../bios/CHSNS.md), as on the references.
 
 ## Related concepts
 
@@ -183,6 +197,9 @@ key-string tenant in [sub/keystr.asm](../../sub/keystr.asm).
   `KEY 1,...` (the text it types comes back through `INKEY$`), `KEY ON` and
   `KEY OFF` read through where `LOCATE 0,23` lands, and the error rows for
   {2, 5, 13}.
+- `make keylist-acceptance` — every character `KEY LIST` prints, at six widths and with
+  control codes in a text, against the VG-8020.
+- `make keystmt2-acceptance` — 199 lines with `KEY`, `CLS` and `BEEP` on MSX2, in every screen.
 - `make keyshift-acceptance` — SHIFT held at the prompt, in `INPUT`,
   `LINE INPUT`, `INPUT$`, an `INKEY$` loop, a busy loop and under `KEY OFF`,
   read while held and after release, against the VG-8020.

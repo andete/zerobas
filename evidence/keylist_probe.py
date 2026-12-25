@@ -1,139 +1,67 @@
 #!/usr/bin/env python3
-r"""D-KEYSCOUT2 — the three things the `KEY n,"str"` residual still calls unmeasured.
+# Copyright (c) 2026 Joost Yervante Damad
+# SPDX-License-Identifier: BSD-2-Clause
+"""Which characters KEY LIST prints, and where the cursor ends, by width.
 
-The filed item (TODO.md, `KEY n,"str"` AND `KEY LIST` ARE UNIMPLEMENTED) is
-marked SCOUT-THEN-ASK and says so explicitly: *"the decision is yours; the
-measuring and pricing in front of it are not"*. It then names what is missing:
+CLEAN-ROOM: black box. The characters are A at the published entry OUTDO ($0018), logged between two POKEs of our own; the cursor and TTYPOS
+are work-area cells read afterwards.
 
-  * the `n` domain          -- `KEY 0,` / `KEY 11,`
-  * the truncation length   -- "15 is read off the STRIDE, not off a machine"
-  * `KEY LIST` entirely
-
-🎯 `KEY LIST` IS ALSO THE CHEAPEST WAY TO READ THE DEFAULTS. The item prices the
-default strings as "~160 B of DATA ... the larger half", and on a reference
-`KEY LIST` prints all ten of them as text. One row measures the verb AND hands
-over the exact bytes a fix would have to ship -- instead of ten PEEK loops over
-FNKSTR, which is the shape that cost the first scout three runs.
-
-⚠️ THE LENGTH IS READ FROM A MACHINE HERE, NOT FROM THE STRIDE. `d.trunc` plants
-twenty distinctive characters and lists them back; whatever survives is the
-answer. A stride of 16 with a NUL terminator SUGGESTS 15, but a suggestion from a
-memory map is not a measurement of a verb.
+usage: keylist_probe.py [MACHINE ...]
+       keylist_probe.py --check MACHINE     that machine against the VG-8020's answers in keylist_probe.out; exit 1 on a difference
 """
-import os, re, sys
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "probes", "lib"))
-import omsx_repl                                                  # noqa: E402
+import os
+import sys
 
-SIDES = {
-    "vg8020": ("Philips_VG_8020", 8.0, ("NEW",)),
-    "cf3300": ("National_CF-3300", 14.0, ("", "SCREEN 0", "NEW")),
-    "zb": (os.environ.get("ZEROBAS_BASIC_MACHINE",
-                          "C-BIOS_MSX1_EU_REPACK_DISK"), 8.0, ("NEW",)),
-}
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(os.path.dirname(HERE), "probes", "lib"))
+os.environ["ZEROBAS_REFCACHE"] = "0"                     # the answers are in a log of our own
+import omsx_repl, probe_tmp                              # noqa: E402
 
-# --- rows that print ONE value: an error code, or nothing ---------------------
-ERRCASES = [
-    # the `n` domain. `KEY 1,` is the control: it must be silent everywhere the
-    # verb exists, so a row that errors on ALL THREE says "my program is wrong",
-    # not "the domain is narrow".
-    ("d.n1",   'KEY 1,"X"'),
-    ("d.n0",   'KEY 0,"X"'),
-    ("d.n10",  'KEY 10,"X"'),
-    ("d.n11",  'KEY 11,"X"'),
-    ("d.nneg", 'KEY -1,"X"'),
-    ("d.empty", 'KEY 1,""'),
-    ("d.ctl",  'A=1'),                      # control: no KEY at all -> 0
-]
-
-# --- rows that print the LIST ------------------------------------------------
-LISTCASES = [
-    ("l.cold",  []),                                    # the ten defaults
-    ("l.plant", ['KEY 1,"ZQX"']),                       # one slot replaced
-    ("l.trunc", ['KEY 1,"ABCDEFGHIJKLMNOPQRST"']),      # 20 chars in
-    ("l.empty", ['KEY 1,""']),
-]
+CHECK = sys.argv[1:2] == ["--check"]
+MACHINES = sys.argv[1 + CHECK:] or ["Philips_VG_8020", "Philips_NMS_8250"]
+FULL = 'KEY 1,"ABCDEFGHIJKLMNO"'
+CASES = [("width 36", "SCREEN 0:WIDTH 36"), ("width 36, the cursor at column 5", 'SCREEN 0:WIDTH 36:PRINT"QQQQQ";'), ("width 17", "WIDTH 17"), ("width 16", "WIDTH 16"), ("width 9", "WIDTH 9"), ("width 5", "WIDTH 5"),
+         ("KEY 1 of 15 characters", 'SCREEN 0:WIDTH 36:KEY 1,"ABCDEFGHIJKLMNO"'), ("KEY 1 of 17 characters", 'SCREEN 0:WIDTH 36:KEY 1,"ABCDEFGHIJKLMNOPQ"'),
+         ("control codes in KEY 1", 'SCREEN 0:WIDTH 36:KEY 1,CHR$(1)+"A"+CHR$(9)+CHR$(127)+CHR$(200)+CHR$(27)+"E"'), ("KEY 1 empty", 'SCREEN 0:WIDTH 36:KEY 1,""'), ("SCREEN 2", "SCREEN 2")]
+CASES += [("KEY 1 is " + " ".join(f"{b:02X}" for b in t), "SCREEN 0:WIDTH 36:KEY 1," + "+".join(f"CHR$({b})" for b in t)) for t in ([1, 32, 66], [1, 1, 65], [1, 13, 65], [1, 0x60, 65], [1, 0x5F, 65], [1, 0x40, 1, 0x41], [1], [65, 1], [255, 160], [1, 200, 65])]
+CASES += [("KEY 1 is 1 + a letter at the 15th place", 'SCREEN 0:WIDTH 36:KEY 1,STRING$(14,"Q")+CHR$(1)+"A"')]
 
 
-def run_err(side, stmt):
-    machine, boot, reset = SIDES[side]
-    prog = ["10 ONERRORGOTO90", f"20 {stmt}", "30 E=0:GOTO 60",
-            "60 SCREEN0:CLS:" + 'PRINT"<";E;">":END', "90 E=ERR:RESUME 60"]
-    raw = omsx_repl.run_cases(machine, [("direct", list(reset) + prog + ["RUN"])],
-                              batch=False, reset=(), boot=boot, step=5.0,
-                              cap_gap=10.0, timeout=300.0)[0] or ""
-    m = re.findall(r"<([^<>]*)>", "".join(raw))
-    return " ".join(m[-1].split()) if m else "<NO OUTPUT>"
+def run(m):
+    log = probe_tmp.tmp(f"keylist-{m}.log"); open(log, "w").close()
+    pro = (f'set ::ck [open "{log}" a]; fconfigure $::ck -buffering line; set ::on 0; set ::s ""\n'
+           'debug set_watchpoint write_mem 0xE000 {} { set ::on [expr {$::wp_last_value==77}]; set ::s "" }\n'
+           'debug set_bp 0x0018 {$::on} { append ::s [format "%02X " [reg A]] }\n'
+           'debug set_watchpoint write_mem 0xE001 {$::on} { set ::on 0; puts $::ck "$::wp_last_value $::s| CSRY=[debug read memory 0xF3DC] CSRX=[debug read memory 0xF3DD] TTYPOS=[debug read memory 0xF661]" }\n')
+    progs = [("stored", [pre, "POKE&HE000,77:KEY LIST:POKE&HE001," + str(i + 1), 'SCREEN0:WIDTH 40:PRINT"T=1":END']) for i, (_n, pre) in enumerate(CASES)]
+    omsx_repl.run_cases(m, progs, batch=False, step=14.0, prologue=(pro,))
+    return {int(x.split()[0]): x.strip().split(" ", 1)[1] for x in open(log) if x.strip()}
 
 
-def run_list(side, setup):
-    machine, boot, reset = SIDES[side]
-    lines = list(reset) + list(setup) + ["SCREEN0:CLS:KEY LIST"]
-    raw = omsx_repl.run_cases(machine, [("direct", lines)], batch=False,
-                              reset=(), boot=boot, step=5.0, cap_gap=12.0,
-                              timeout=300.0)[0] or ""
-    txt = "".join(raw)
-    # the ten strings come back one per line; keep them as a compact record
-    ls = [l.rstrip() for l in txt.splitlines()]
-    ls = [l for l in ls if l and not l.startswith("KEY LIST") and l != "Ok"]
-    return " | ".join(ls) if ls else "<NO OUTPUT>"
+def lines(got):                                          # the line feed after a return is not compared: zerobas sends it past the entry
+    s, _, t = got.partition("|")
+    return " ".join(s.replace("0A", "").split()), t.strip()
 
 
-# --- D-FACEPIN: the FACE, not just the row label ----------------------------
-# 🔴 A FILED FACE ROTS WITHOUT THE ROW CEASING TO DIVERGE, AND NOTHING DETECTS
-# THAT. `filed_row_sweep` calls a row that still diverges -- but now to a
-# DIFFERENT face -- `known`, and it reads green. TODO.md records five instances.
-# 🎯 Same shape as `basic_probe_nodisk.PINNED` and D-DEFERPIN: pin the VALUES,
-# RED on drift in EITHER direction. ⚠️ Keyed by SIDE NAME, never by position --
-# `sides` is argv here, so a positional pin would compare the wrong machine.
-PINNED = {
-    # measured 2026-09-10; the filing is "zerobas answers ERR 2 to every form
-    # while the references accept 1..10 and raise ERR 5 outside it". 0 = accepted.
-    "d.n1":    {"vg8020": "0", "cf3300": "0", "zb": "2"},
-    "d.n0":    {"vg8020": "5", "cf3300": "5", "zb": "2"},
-    "d.n10":   {"vg8020": "0", "cf3300": "0", "zb": "2"},
-    "d.n11":   {"vg8020": "5", "cf3300": "5", "zb": "2"},
-    "d.nneg":  {"vg8020": "5", "cf3300": "5", "zb": "2"},
-    "d.empty": {"vg8020": "0", "cf3300": "0", "zb": "2"},
-}
-
-
-def main():
-    sides = (sys.argv[1] if len(sys.argv) > 1 else "vg8020,cf3300,zb").split(",")
-    w = 9
-    print(f"\n--- the `n` domain and the empty string (printed value = ERR, 0 = accepted)")
-    print(f"{'row':<{w}}  " + "  ".join(f"{s:>10}" for s in sides))
-    seen = {}
-    for lab, stmt in ERRCASES:
-        vals = [run_err(s, stmt) for s in sides]
-        seen[lab] = dict(zip(sides, vals))
-        tag = "refs agree" if vals[0] == vals[1] else "🔴 REFS DISAGREE"
-        print(f"{lab:<{w}}  " + "  ".join(f"{v:>10}" for v in vals) + f"   {tag}"
-              + ("" if vals[1] == vals[2] else "   zb DIFF"))
-    print(f"\n--- KEY LIST")
-    for lab, setup in LISTCASES:
-        for s in sides:
-            print(f"{lab:<{w}}  {s:<8}  {run_list(s, setup)}")
-        print()
-    drift = []
-    for lbl, want in PINNED.items():
-        for side, want_face in want.items():
-            if lbl not in seen or side not in seen[lbl]:
-                continue                  # row or side not run; not a drift
-            got = str(seen[lbl][side])
-            if got != want_face:
-                drift.append(f"{lbl}[{side}]: pinned {want_face!r}, "
-                             f"measured {got!r}")
-    if drift:
-        print("\n\U0001f534 PINNED FACE DRIFT -- the row may still diverge, but "
-              "NOT to the face this tree has filed:")
-        for d in drift:
-            print(f"     {d}")
-        print("  Re-read the owning entry: either the behaviour moved, or the "
-              "filing was wrong when it was written.")
-        return 2
-    print("done")
-
-
-if __name__ == "__main__":
-    sys.exit(main())
+R = {m: run(m) for m in MACHINES}
+if CHECK:
+    want, case = {}, None
+    for x in open(os.path.join(HERE, "keylist_probe.out")).read().split("\n")[2:]:
+        if x[:1].strip(): case = x; take = False
+        elif x.startswith("   ") and x[3] != " ":
+            take = x.strip().startswith("Philips_VG_8020:")
+            if take: want[case] = ["", x.split(":", 1)[1].strip()]
+        elif x.strip() and take: want[case][0] += " " + x.strip()
+    bad = 0
+    for i, c in enumerate(CASES):
+        ref, got = lines("|".join(want[c[0]])), lines(R[MACHINES[0]].get(i + 1, "no answer"))
+        if ref != got: bad += 1; print(f"DIFFERS: {c[0]}\n  VG-8020 {ref}\n  {MACHINES[0]} {got}")
+    print(f"RESULT: {len(CASES)} cases on {MACHINES[0]}, {bad} differ from the VG-8020")
+    sys.exit(bad > 0)
+print("# command: python3 evidence/keylist_probe.py " + " ".join(MACHINES))
+print("# the character codes at OUTDO, in lines of one key each")
+for i, c in enumerate(CASES):
+    print("\n" + c[0])
+    for m in MACHINES:
+        s, _, t = R[m].get(i + 1, "no answer").partition("|")
+        print(f"   {m}: {t.strip()}\n      " + s.strip().replace(" 0A ", " 0A\n      "))

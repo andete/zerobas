@@ -15,7 +15,7 @@
 ; at $4010 in page 1). Each tenant is its own source file, included in the page
 ; it runs in:
 ;   page 0: tkfloat, basic/tokenise.inc, detok, arrays, strheap, printusing,
-;           graphics, readdata, keystr, filestmt, plus the
+;           graphics, readdata, filestmt, plus the
 ;           sub-local keyword table the detokeniser reads;
 ;   page 1: the math functions (mathwrap and the fp_* files), deftype, lofu32,
 ;           errtrap, playparse, lineedit, casmatch, title, fcbname,
@@ -196,11 +196,9 @@ sub_p0_table:
                 ret                             ; index 17: retired (was lofu32_tenant, now
                 nop                             ;   page-1 index 13, SUBROM_IDX_LOFU32).
                 nop                             ;   The row keeps its 3 B so 18.. stay put.
-                jp      keystr_tenant           ; index 18 (SUBROM_IDX_KEYSTR): KEY
-                                                ;   n,"str" / KEY LIST / the ten
-                                                ;   function-key defaults at cold boot.
-                                                ;   RAM in, RAM out;
-                                                ;   pchar/print_crlf are page 1.
+                ret                             ; index 18: free; 19.. stay put
+                nop
+                nop
                 jp      file_tenant             ; index 19 (SUBROM_IDX_FILESTMT): OPEN /
                                                 ;   CLOSE / MERGE / MAXFILES by token
                                                 ;   (sub/filestmt.asm), main's ex_file.
@@ -296,7 +294,6 @@ tokenise_ei:
 ; (basic/tokskip-body.inc).
                 include "readdata.asm"
 ; --- KEY n,"str" / KEY LIST / function-key defaults ----------------------------------
-                include "keystr.asm"
 
 ; --- p0cb: the call back into MAIN from this page ---------------------------------
 ; Evidence: docs/spec-sub2-p0cb.md §2.
@@ -435,7 +432,9 @@ sub_p1_table:
                                                 ;   (sub/loadsave.asm + tapeprog.asm); C = the token
                 jp      scr_tenant              ; 33 (SUBROM_IDX_SCRSTMT) SCREEN / COLOR / WIDTH / KEY (sub/scrstmt.asm) and
                                                 ;   DELETE / AUTO / RENUM (sub/pgmedit.asm); C = the token
-                jp      beep_tenant             ; 34 (SUBROM_IDX_BEEP) BEEP body (sub/beep.asm)
+                ret                             ; 34: free; 35.. stay put
+                nop
+                nop
                 jp      paint_tenant            ; 35 (SUBROM_IDX_PAINT) PNTINI / SCANR / SCANL (sub/paintbios.asm); C = the op
                 ret                             ; 36: retired (was LOAD's line walk; the disk ROM's
                 nop                             ;   H.BINL loads the program now)
@@ -610,11 +609,10 @@ p1cb:
                 include "sub/loadsave.asm"
                 include "sub/tapeprog.asm"
 ; scr_tenant (index 33): SCREEN / COLOR / WIDTH / KEY, with DELETE / AUTO / RENUM
-; behind it, and beep_tenant (index 34): BEEP's body. Calls back into main are
+; behind it. Calls back into main are
 ; p1cb's; the shared statement tails are loadsave.asm's ls_*.
                 include "sub/scrstmt.asm"
                 include "sub/pgmedit.asm"
-                include "beep.asm"
                 include "paintbios.asm"         ; PNTINI / SCANR / SCANL
 
 ; --- pad page 1 to the 32 KB ($8000) end -----------------------------------

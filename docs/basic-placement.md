@@ -12,7 +12,7 @@ are facts; **the targets are proposals, to be decided before code changes**.
 | Free for BASIC beside C-BIOS's BIOS | about 21.7 KB | about 21 KB (turbo R 20.5) |
 | Sub-ROM | none | 16 KB, about 8 KB free beside C-BIOS's part |
 
-Ours today is about 46 KB: 20.5 in the main ROM and 26 in a sub-ROM of our own, which no real MSX1 has.
+Ours today is about 43.5 KB: 19.5 in the main ROM and 24 in a sub-ROM of our own, which no real MSX1 has.
 
 ## Where the references run each statement
 
@@ -53,19 +53,19 @@ room on MSX1; how they are divided is an estimate, as no reference ROM was read.
 
 | Part | Main | Our sub-ROM | Today | Target |
 |---|---|---|---|---|
-| Running a program: dispatch, `FOR`, `IF`, program store | 5,807 | 757 | 6,564 | 3,100 |
-| Typing and listing: editor, tokeniser, `LIST`, keyword table | 272 | 5,053 | 5,325 | 2,800 |
-| Expressions, variables, arrays, `DEF FN` | 3,557 | 303 | 3,860 | 2,300 |
-| Strings and their storage | 2,040 | 2,807 | 4,847 | 1,600 |
-| Numbers: arithmetic, conversion, `SIN` to `RND` | 2,407 | 2,826 | 5,233 | 3,300 |
-| `PRINT`, `PRINT USING`, `INPUT`, `READ` | 1,577 | 1,771 | 3,348 | 1,500 |
-| Drawing and sprites | 1,062 | 5,306 | 6,368 | 2,500 |
-| Screen settings | 0 | 484 | 484 | 500 |
-| `PLAY`, `SOUND`, `BEEP` | 147 | 2,395 | 2,542 | 1,000 |
-| Files, tape and cartridge devices | 2,627 | 3,355 | 5,982 | 1,500 |
-| Traps, error messages | 454 | 737 | 1,191 | 900 |
+| Running a program: dispatch, `FOR`, `IF`, program store | 5,464 | 776 | 6,240 | 3,100 |
+| Typing and listing: editor, tokeniser, `LIST`, keyword table | 243 | 5,312 | 5,555 | 2,800 |
+| Expressions, variables, arrays, `DEF FN` | 3,672 | 318 | 3,990 | 2,300 |
+| Strings and their storage | 1,838 | 2,142 | 3,980 | 1,600 |
+| Numbers: arithmetic, conversion, `SIN` to `RND` | 2,432 | 2,828 | 5,260 | 3,300 |
+| `PRINT`, `PRINT USING`, `INPUT`, `READ` | 1,435 | 1,771 | 3,206 | 1,500 |
+| Drawing and sprites | 955 | 4,967 | 5,922 | 2,500 |
+| Screen settings | 0 | 509 | 509 | 500 |
+| `PLAY`, `SOUND`, `BEEP` | 139 | 2,269 | 2,408 | 1,000 |
+| Files, tape and cartridge devices | 2,452 | 3,052 | 5,504 | 1,500 |
+| Traps, error messages | 379 | 737 | 1,116 | 900 |
 | Glue and the rest | | | about 850 | 300 |
-| **Total** | | | **about 46,600** | **21,300** |
+| **Total** | | | **about 44,500** | **21,300** |
 
 The disk statements' own work is in the disk ROM already; the main ROM has only their heads, which call the disk ROM's hooks. The disk ROM
 is full, so nothing more goes there.

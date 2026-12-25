@@ -457,7 +457,7 @@ __MEAS_LOW_END:
 ; + pchar + the string layer), so it follows print.asm in the include order.
                 include "basic/printusing.asm"
 
-; CLS and the function-key-line helpers (ex_cls, key_repaint, key_op, key_drain).
+; CLS and the end of KEY LIST (ex_cls, key_list).
 ; SCREEN / COLOR / WIDTH / KEY are sub-ROM statements (sub/scrstmt.asm).
                 include "basic/screen.asm"
 
@@ -467,10 +467,6 @@ __MEAS_LOW_END:
 ; MML-parser tenant (sub/playparse.asm) with one subrom_call
 ; (docs/spec-basic-audio-play-slice2a.md).
                 include "basic/play.asm"
-
-; The music player's model and psv_flush; the per-frame player is C-BIOS's own,
-; in its timer interrupt.
-                include "basic/playsvc.asm"
 
 ; Interrupt traps (docs/spec-basic-interrupt-traps.md): the BASIC side. The events
 ; come from C-BIOS's timer interrupt and keyboard scan (and STOP from rp_break);
@@ -495,7 +491,7 @@ __MEAS_LOW_END:
 
 ; Evidence: tools/promote_scout.py.
                 include "basic/poke.asm"
-                include "basic/soundstmt.asm"  ; SOUND / BEEP (basic/sound.asm keeps psg_silence)
+                include "basic/soundstmt.asm"  ; SOUND
                 include "basic/catalias.asm"    ; V$=V$+X's variable slot
 
 ; BLOAD's main half: the ,R handoff (load_handoff) and the sub-ROM call

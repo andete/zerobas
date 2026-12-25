@@ -30,7 +30,7 @@ to straddle.
 Graphics is the largest remaining Phase-3 charter item ([TODO-done.md *"`^`"*](TODO-done.md))
 and the first arc whose runtime is **compute-heavy and long-running** (a full-screen
 `PAINT` is milliseconds-to-seconds of work), which collides directly with the live
-`PLAY` servicer we just landed ([basic/playsvc.asm@4c2831f:67](../basic/playsvc.asm)). The
+`PLAY` servicer we just landed (basic/playsvc.asm@4c2831f:67). The
 interrupt-discipline decision (§2) is unlike any prior tenant and must be pinned
 before code.
 

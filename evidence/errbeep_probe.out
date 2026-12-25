@@ -1,0 +1,194 @@
+# command: python3 evidence/errbeep_probe.py
+# the characters at OUTDO, codes outside $20-$7E as <hex>, the beep's tone as [beep]
+
+an error
+   Philips_VG_8020      <07>[beep]Illegal function call in 30<0D><0A>Ok<0D><0A> | SCR=0 CSRY=4
+   Philips_NMS_8250     Illegal function call<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=4
+   Panasonic_FS-A1WSX   Illegal function call<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=4
+   Panasonic_FS-A1GT    Illegal function call<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=4
+
+a syntax error
+   Philips_VG_8020      <07>[beep]Syntax error in 30<0D><0A>Ok<0D><0A> | SCR=0 CSRY=4
+   Philips_NMS_8250     Syntax error<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=4
+   Panasonic_FS-A1WSX   Syntax error<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=4
+   Panasonic_FS-A1GT    Syntax error<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=4
+
+an unprintable error
+   Philips_VG_8020      <07>[beep]Unprintable error in 30<0D><0A>Ok<0D><0A> | SCR=0 CSRY=4
+   Philips_NMS_8250     Bad FAT<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=4
+   Panasonic_FS-A1WSX   Bad FAT<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=4
+   Panasonic_FS-A1GT    Bad FAT<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=4
+
+STOP
+   Philips_VG_8020      <07>[beep]Break in 30<0D><0A>Ok<0D><0A> | SCR=0 CSRY=4
+   Philips_NMS_8250     Break<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=4
+   Panasonic_FS-A1WSX   Break<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=4
+   Panasonic_FS-A1GT    Break<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=4
+
+END
+   Philips_VG_8020      Ok<0D><0A> | SCR=0 CSRY=3
+   Philips_NMS_8250     OOkk<0D><0A> | SCR=0 CSRY=3
+   Panasonic_FS-A1WSX   OOkk<0D><0A> | SCR=0 CSRY=3
+   Panasonic_FS-A1GT    OOkk<0D><0A> | SCR=0 CSRY=3
+
+a break
+   Philips_VG_8020      <07>[beep]Break in 30<0D><0A>Ok<0D><0A> | SCR=0 CSRY=4
+   Philips_NMS_8250     Break<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=4
+   Panasonic_FS-A1WSX   Break<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=4
+   Panasonic_FS-A1GT    Break<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=4
+
+a trapped error
+   Philips_VG_8020       | SCR=0 CSRY=2
+   Philips_NMS_8250      | SCR=0 CSRY=2
+   Panasonic_FS-A1WSX    | SCR=0 CSRY=2
+   Panasonic_FS-A1GT     | SCR=0 CSRY=2
+
+ON ERROR GOTO 0 in a handler
+   Philips_VG_8020      <07>[beep]Illegal function call in 30<0D><0A>Ok<0D><0A> | SCR=0 CSRY=4
+   Philips_NMS_8250     Illegal function call<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=4
+   Panasonic_FS-A1WSX   Illegal function call<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=4
+   Panasonic_FS-A1GT    Illegal function call<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=4
+
+an error, the cursor at column 3
+   Philips_VG_8020      <0D><0A><07>[beep]Illegal function call in 30<0D><0A>Ok<0D><0A> | SCR=0 CSRY=4
+   Philips_NMS_8250     <0D><0A>Illegal function call<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=4
+   Panasonic_FS-A1WSX   <0D><0A>Illegal function call<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=4
+   Panasonic_FS-A1GT    <0D><0A>Illegal function call<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=4
+
+a syntax error, the cursor at column 3
+   Philips_VG_8020      <0D><0A><07>[beep]Syntax error in 30<0D><0A>Ok<0D><0A> | SCR=0 CSRY=4
+   Philips_NMS_8250     <0D><0A>Syntax error<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=4
+   Panasonic_FS-A1WSX   <0D><0A>Syntax error<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=4
+   Panasonic_FS-A1GT    <0D><0A>Syntax error<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=4
+
+an unprintable error, the cursor at column 3
+   Philips_VG_8020      <0D><0A><07>[beep]Unprintable error in 30<0D><0A>Ok<0D><0A> | SCR=0 CSRY=4
+   Philips_NMS_8250     <0D><0A>Bad FAT<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=4
+   Panasonic_FS-A1WSX   <0D><0A>Bad FAT<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=4
+   Panasonic_FS-A1GT    <0D><0A>Bad FAT<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=4
+
+STOP, the cursor at column 3
+   Philips_VG_8020      <0D><0A><07>[beep]Break in 30<0D><0A>Ok<0D><0A> | SCR=0 CSRY=4
+   Philips_NMS_8250     <0D><0A>Break<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=4
+   Panasonic_FS-A1WSX   <0D><0A>Break<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=4
+   Panasonic_FS-A1GT    <0D><0A>Break<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=4
+
+END, the cursor at column 3
+   Philips_VG_8020      <0D><0A>Ok<0D><0A> | SCR=0 CSRY=3
+   Philips_NMS_8250     <0D><0A>OOkk<0D><0A> | SCR=0 CSRY=3
+   Panasonic_FS-A1WSX   <0D><0A>OOkk<0D><0A> | SCR=0 CSRY=3
+   Panasonic_FS-A1GT    <0D><0A>OOkk<0D><0A> | SCR=0 CSRY=3
+
+a break, the cursor at column 3
+   Philips_VG_8020      <0D><0A><07>[beep]Break in 30<0D><0A>Ok<0D><0A> | SCR=0 CSRY=4
+   Philips_NMS_8250     <0D><0A>Break<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=4
+   Panasonic_FS-A1WSX   <0D><0A>Break<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=4
+   Panasonic_FS-A1GT    <0D><0A>Break<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=4
+
+a trapped error, the cursor at column 3
+   Philips_VG_8020       | SCR=0 CSRY=1
+   Philips_NMS_8250      | SCR=0 CSRY=1
+   Panasonic_FS-A1WSX    | SCR=0 CSRY=1
+   Panasonic_FS-A1GT     | SCR=0 CSRY=1
+
+ON ERROR GOTO 0 in a handler, the cursor at column 3
+   Philips_VG_8020      <0D><0A><07>[beep]Illegal function call in 30<0D><0A>Ok<0D><0A> | SCR=0 CSRY=4
+   Philips_NMS_8250     <0D><0A>Illegal function call<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=4
+   Panasonic_FS-A1WSX   <0D><0A>Illegal function call<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=4
+   Panasonic_FS-A1GT    <0D><0A>Illegal function call<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=4
+
+an error, in SCREEN 2
+   Philips_VG_8020      <07>[beep]Illegal function call in 30<0D><0A>Ok<0D><0A> | SCR=0 CSRY=3
+   Philips_NMS_8250     Illegal function call<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=3
+   Panasonic_FS-A1WSX   Illegal function call<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=3
+   Panasonic_FS-A1GT    Illegal function call<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=3
+
+a syntax error, in SCREEN 2
+   Philips_VG_8020      <07>[beep]Syntax error in 30<0D><0A>Ok<0D><0A> | SCR=0 CSRY=3
+   Philips_NMS_8250     Syntax error<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=3
+   Panasonic_FS-A1WSX   Syntax error<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=3
+   Panasonic_FS-A1GT    Syntax error<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=3
+
+an unprintable error, in SCREEN 2
+   Philips_VG_8020      <07>[beep]Unprintable error in 30<0D><0A>Ok<0D><0A> | SCR=0 CSRY=3
+   Philips_NMS_8250     Bad FAT<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=3
+   Panasonic_FS-A1WSX   Bad FAT<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=3
+   Panasonic_FS-A1GT    Bad FAT<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=3
+
+STOP, in SCREEN 2
+   Philips_VG_8020      <07>[beep]Break in 30<0D><0A>Ok<0D><0A> | SCR=0 CSRY=3
+   Philips_NMS_8250     Break<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=3
+   Panasonic_FS-A1WSX   Break<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=3
+   Panasonic_FS-A1GT    Break<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=3
+
+END, in SCREEN 2
+   Philips_VG_8020      Ok<0D><0A> | SCR=0 CSRY=2
+   Philips_NMS_8250     OOkk<0D><0A> | SCR=0 CSRY=2
+   Panasonic_FS-A1WSX   OOkk<0D><0A> | SCR=0 CSRY=2
+   Panasonic_FS-A1GT    OOkk<0D><0A> | SCR=0 CSRY=2
+
+a break, in SCREEN 2
+   Philips_VG_8020      <07>[beep]Break in 30<0D><0A>Ok<0D><0A> | SCR=0 CSRY=3
+   Philips_NMS_8250     Break<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=3
+   Panasonic_FS-A1WSX   Break<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=3
+   Panasonic_FS-A1GT    Break<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=3
+
+a trapped error, in SCREEN 2
+   Philips_VG_8020       | SCR=2 CSRY=1
+   Philips_NMS_8250      | SCR=2 CSRY=1
+   Panasonic_FS-A1WSX    | SCR=2 CSRY=1
+   Panasonic_FS-A1GT     | SCR=2 CSRY=1
+
+ON ERROR GOTO 0 in a handler, in SCREEN 2
+   Philips_VG_8020      <07>[beep]Illegal function call in 30<0D><0A>Ok<0D><0A> | SCR=0 CSRY=3
+   Philips_NMS_8250     Illegal function call<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=3
+   Panasonic_FS-A1WSX   Illegal function call<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=3
+   Panasonic_FS-A1GT    Illegal function call<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=3
+
+an error, PRINT to a file
+   Philips_VG_8020      <07>[beep]Illegal function call in 30<0D><0A>Ok<0D><0A> | SCR=0 CSRY=3
+   Philips_NMS_8250     Illegal function call<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=3
+   Panasonic_FS-A1WSX   Illegal function call<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=3
+   Panasonic_FS-A1GT    Illegal function call<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=3
+
+a syntax error, PRINT to a file
+   Philips_VG_8020      <07>[beep]Syntax error in 30<0D><0A>Ok<0D><0A> | SCR=0 CSRY=3
+   Philips_NMS_8250     Syntax error<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=3
+   Panasonic_FS-A1WSX   Syntax error<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=3
+   Panasonic_FS-A1GT    Syntax error<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=3
+
+an unprintable error, PRINT to a file
+   Philips_VG_8020      <07>[beep]Unprintable error in 30<0D><0A>Ok<0D><0A> | SCR=0 CSRY=3
+   Philips_NMS_8250     Bad FAT<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=3
+   Panasonic_FS-A1WSX   Bad FAT<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=3
+   Panasonic_FS-A1GT    Bad FAT<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=3
+
+STOP, PRINT to a file
+   Philips_VG_8020      <07>[beep]Break in 30<0D><0A>Ok<0D><0A> | SCR=0 CSRY=3
+   Philips_NMS_8250     Break<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=3
+   Panasonic_FS-A1WSX   Break<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=3
+   Panasonic_FS-A1GT    Break<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=3
+
+END, PRINT to a file
+   Philips_VG_8020      Ok<0D><0A> | SCR=0 CSRY=2
+   Philips_NMS_8250     OOkk<0D><0A> | SCR=0 CSRY=2
+   Panasonic_FS-A1WSX   OOkk<0D><0A> | SCR=0 CSRY=2
+   Panasonic_FS-A1GT    OOkk<0D><0A> | SCR=0 CSRY=2
+
+a break, PRINT to a file
+   Philips_VG_8020      <07>[beep]Break in 30<0D><0A>Ok<0D><0A> | SCR=0 CSRY=3
+   Philips_NMS_8250     Break<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=3
+   Panasonic_FS-A1WSX   Break<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=3
+   Panasonic_FS-A1GT    Break<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=3
+
+a trapped error, PRINT to a file
+   Philips_VG_8020       | SCR=0 CSRY=1
+   Philips_NMS_8250      | SCR=0 CSRY=1
+   Panasonic_FS-A1WSX    | SCR=0 CSRY=1
+   Panasonic_FS-A1GT     | SCR=0 CSRY=1
+
+ON ERROR GOTO 0 in a handler, PRINT to a file
+   Philips_VG_8020      <07>[beep]Illegal function call in 30<0D><0A>Ok<0D><0A> | SCR=0 CSRY=3
+   Philips_NMS_8250     Illegal function call<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=3
+   Panasonic_FS-A1WSX   Illegal function call<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=3
+   Panasonic_FS-A1GT    Illegal function call<07>[beep] in 30<0D><0A>OOkk<0D><0A> | SCR=0 CSRY=3

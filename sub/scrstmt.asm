@@ -10,10 +10,6 @@
 ; returned as a continuation.
 ;
 ; Reached from main through p1cb:
-;   key_repaint      repaints the key line; SCREEN and WIDTH call it.
-;   key_op           key_repaint's tail given a name (A = the KEYOP_* op); the
-;                    keystr tenant takes an inline-byte call, which a p1cb'd
-;                    caller cannot hand over (IX is p1cb's target).
 ;   spr_tenant       shared with the sprite statements (basic/graphics.asm).
 ;   CHGMOD / CHGCLR / ERAFNK / DSPFNK   BIOS jump-table entries, called through
 ;                    p1cb so they run with main's page 1 mapped (a hook the BIOS
@@ -21,10 +17,7 @@
 ;   chrgtr           main's low-region CHRGTR, called directly (`call p0_chrgtr`):
 ;                    `rst $10` is refused in the sub build (check_tenant_closure.py).
 ; Returned as a continuation in DE, never p1cb'd:
-;   key_drain        KEY LIST / KEY n,"str": the keystr tenant's render, drained
-;                    in main through detok_emit's windowed print loop, off this
-;                    tenant's CALSLT frame (nothing long runs nested under this
-;                    ROM's frame). KEYARG is set here and HL = the cursor.
+;   key_list         KEY LIST's print loop, in main, off this tenant's CALSLT frame.
 ;
 ; Entered as page-1 index SUBROM_IDX_SCRSTMT from main's ex_scr (basic/program.asm);
 ; main's seven entry labels (these four and DELETE / AUTO / RENUM) share one byte,
@@ -34,7 +27,7 @@
 ;        C = the token (A = the slot id, subrom_call's)
 ;   out  DE = the main address to continue at, HL = what it expects:
 ;          exec_stmt    HL = the cursor (main's `jp exec_stmt` / `jp pop_exec`)
-;          key_drain    HL = the cursor, KEYARG = the op
+;          key_list     HL = the cursor
 ;          ex_key_stmt  HL on KEY(n)'s `(` (main's trap arm, basic/trapstmt.asm)
 ; ex_scr then does `push de / ret` with the stack as the statement was entered.
 ;
@@ -94,23 +87,20 @@ sck_nparen:
                 jr      z,sck_off
                 cp      ON_TOKEN
                 jr      z,sck_on
-                ; KEY LIST and KEY n,"str". The body is the SUBROM_IDX_KEYSTR
-                ; tenant; the parse is here: LIST, or n (1..10, else ERR 5, measured) `,`
-                ; string, staged into STRSCR by fname_expr ([len][bytes], the
-                ; contract NAME and OPEN use).
+                ; KEY LIST, or KEY n,"str": n (1..10, else ERR 5, measured) `,` string, staged
+                ; into STRSCR by fname_expr.
                 cp      LIST_TOKEN
                 jr      nz,sck_store
                 inc     hl                  ; past LIST
-                ld      a,255               ; KEY LIST
-                jr      sck_drain
+                ld      de,p0_key_list      ; a continuation, off this CALSLT
+                ret
 sck_store:
                 ld      ix,p0_eval_byte_arg
                 call    p1cb                ; A = n, 0..255 (ERR 6 / ERR 5 outside)
                 dec     a                   ; 1..10 -> 0..9; KEY 0, wraps to 255
                 cp      10
                 jp      nc,ls_illegal       ; KEY 0, / KEY 11, -> ERR 5 (measured)
-                inc     a                   ; A = n again (the flags are not read)
-                push    af                  ; [n] across the string's evaluation
+                push    af                  ; [n - 1] across the string's evaluation
                 ld      ix,p0_req_comma
                 call    p1cb                ; KEY n without `,`: ERR 2; CONSUMES it
                 ld      ix,p0_fname_expr
@@ -120,17 +110,43 @@ sck_store:
                                             ; the quote), so stage the true length
                 ld      hl,(STRPTR)         ; the descriptor is [len][ptr], in RAM or
                 ld      a,(hl)              ; main page 1 (STR_EMPTY): both mapped
-                ld      (STRSCR),a          ; here (a CHR$(34) inside stays exact)
+                cp      16                  ; here (a CHR$(34) inside stays exact)
+                jr      c,sck_len
+                ld      a,15                ; at most 15 are kept
+sck_len:        ld      b,a
+                pop     af                  ; A = n - 1
+                add     a,a
+                add     a,a
+                add     a,a
+                add     a,a
+                ld      l,a
+                ld      h,0
+                ld      de,FNKSTR
+                add     hl,de
+                ex      de,hl               ; DE -> the key's 16 cells
+                ld      hl,STRSCR + 1
+                ld      c,16
+                inc     b
+                jr      sck_next
+sck_copy:       ld      a,(hl)
+                or      a
+                jp      z,ls_illegal        ; a CHR$(0): ERR 5, with what is before it stored
+                ld      (de),a
+                inc     hl
+                inc     de
+                dec     c
+sck_next:       djnz    sck_copy
+                xor     a
+sck_pad:        ld      (de),a              ; NULs to the end
+                inc     de
+                dec     c
+                jr      nz,sck_pad
                 ld      hl,(FN_RESUME)
-                pop     af                  ; A = n
-sck_drain:                                  ; A = the op, HL = the cursor
-                ld      (KEYARG),a
-                ld      de,p0_key_drain     ; a continuation: main drains the render,
-                ret                         ; off this CALSLT
+                ld      ix,FNKSB            ; the line, if it is on, shows the new text
+                jr      sck_call
 
-; KEY OFF / KEY ON: the BIOS call does the whole job. ERAFNK / DSPFNK
-; (basic/biosfnk.asm) set CNSDFG and CRTCNT and have the keystr tenant erase /
-; paint row 23, as the VG-8020's do; setting them here too would paint twice.
+; KEY OFF / KEY ON: the BIOS call does the whole job. ERAFNK / DSPFNK set CNSDFG and
+; erase / draw the key line.
 ; Evidence: evidence/biossweep_fnk.out.
 sck_off:
                 ld      ix,ERAFNK
@@ -139,6 +155,7 @@ sck_on:
                 ld      ix,DSPFNK
 sck_fnk:                                    ; IX = the BIOS call
                 inc     hl                  ; past OFF / ON
+sck_call:
                 push    hl
                 call    p1cb                ; ERAFNK / DSPFNK
                 jp      ls_pop_exec         ; main's `jp pop_exec`
@@ -193,8 +210,6 @@ scr_screen:
                 ld      ix,CHGMOD
                 call    p1cb
     ENDIF
-                ld      ix,p0_key_repaint
-                call    p1cb                ; a text mode gets its key line
                 pop     hl
 scs_extra:                                  ; the trailing arguments
                 call    scr_skip_comma
@@ -411,7 +426,5 @@ scw_bound:
                 ld      (TTYPOS),a          ; (POS(0) is 0 after WIDTH on the VG-8020,
                                             ; where CLS and SCREEN leave it alone)
                                             ; Evidence: evidence/screencsr_measure.out.
-                ld      ix,p0_key_repaint
-                call    p1cb                ; the re-init cleared row 23
                 jp      ls_pop_exec         ; main's `jp pop_exec`
     ENDIF   ; the MSX1's SCREEN, COLOR and WIDTH

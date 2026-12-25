@@ -1,15 +1,11 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; soundstmt.asm -- the SOUND and BEEP statement handlers, promoted from basic/sound.asm
-; (the low region) into main page 1. Both are statement-level only, reached through the
-; statement table, ending in `jp`s, with no fallthrough or `jr` across the move.
-; psg_silence, the PSG_* equates and the contract notes stay in basic/sound.asm, whose
-; header documents both statements.
+; soundstmt.asm -- the SOUND statement's handler. The PSG_* equates and the contract notes are in basic/sound.asm.
 ;
-; Clean-room: original code, moved unchanged from basic/sound.asm. SOUND / BEEP semantics are
+; Clean-room: original code. SOUND's semantics are
 ; from the public MSX-BASIC language reference and the black-box VG-8020 captures cited in
-; sound.asm's header and docs/spec-basic-audio-beep.md (see basic/PROVENANCE.md). No
+; sound.asm's header (see basic/PROVENANCE.md). No
 ; disassembly.
 
 ; Evidence: tools/promote_scout.py.

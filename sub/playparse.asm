@@ -45,19 +45,14 @@
 
 ; --- play_parse_tenant: the SUBROM_IDX_PLAY_PARSE entry --------------------
 play_parse_tenant:
-                ; C-BIOS's GICINI / INITIO write the reference's voice-block defaults (offset 18
-                ; $88, offset 19 $FF, tempo $78, the VG-8020's) where this parser keeps its own
-                ; layout (VCX_*: 18 = volume 0..15, 19 = $80 | shape). $FF at VCX_ENVSH never
-                ; occurs in that layout, so it marks "GICINI ran since": re-seed, as the VG-8020
-                ; resets PLAY's state there. Tempo 0 stays the cold-boot / abort mark.
+                ; GICINI (at the start, after BEEP, an error or a break) leaves the reference's
+                ; voice-block defaults: offset 18 $88, offset 19 $FF, tempo $78. This parser has its
+                ; own layout there (VCX_*: 18 = volume 0..15, 19 = $80 | shape), in which 19 is never
+                ; $FF, so $FF means that GICINI ran since: put the defaults in this layout.
                 ; Evidence: evidence/AE_d23_vcb.out.
                 ld      a,(VCBA + VCX_ENVSH)
                 inc     a
-                jr      z,ppt_seed
-                ld      a,(VCBA + VCX_TEMPO)
-                or      a
-ppt_seed:
-                call    z,pt_init           ; seed the PLAY work area
+                call    z,pt_init
                 ; PLAY appends: each voice's packets go into its 128-byte ring after what is
                 ; queued, and nothing is paused (the drain only reads up to QD_PUT, which is
                 ; published once a window is written). A full ring returns PLAY_MORE: main
@@ -178,9 +173,7 @@ pt_publish:
                 ld      (iy+QD_PUT),a
                 ret
 
-; --- pt_init: seed the PLAY defaults into all three VCBs and empty the rings --
-; At cold boot, and again after BEEP / a break / an abort (psv_flush zeroes the
-; tempo, basic/playsvc.asm).
+; --- pt_init: PLAY's defaults into all three VCBs, after GICINI --
 pt_init:
                 ld      ix,VCBA
                 ld      b,3
@@ -197,26 +190,6 @@ pi_lp:
                 ld      de,VCB_STRIDE
                 add     ix,de
                 djnz    pi_lp
-                xor     a
-                ld      (MUSICF),a
-                ld      (PLYCNT),a
-                ; the three ring descriptors, seeded once (BEEP / a break empty them through
-                ; psg_silence, basic/sound.asm)
-                ld      iy,QUETAB
-                ld      hl,VOICAQ
-                ld      b,3
-pi_q:
-                ld      (iy+QD_PUT),a
-                ld      (iy+QD_GET),a
-                ld      (iy+QD_PUTBAK),a ; BAKFLG 0
-                ld      (iy+QD_SIZE),127 ; a mask
-                ld      (iy+QD_ADDR),l
-                ld      (iy+QD_ADDR+1),h
-                ld      de,128
-                add     hl,de
-                ld      de,QD_STRIDE
-                add     iy,de
-                djnz    pi_q
                 ret
 
 ; --- pt_voice: parse voice B's MML string into its ring buffer --------------

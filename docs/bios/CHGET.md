@@ -125,7 +125,8 @@ Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+):
   runs after the probe's own VRAM reads (an interrupt can hide a write). XCHG's cells 166 / 167 are
   not the cursor's either (the boot width 37); the whole-VRAM sum is the witness there.
 - **[A]** The hook H.CHGE; the other registers on return.
-- **[A]** CHSNS's update of the function-key line when SHIFT changes (the key line's shifted set).
+- CHSNS updates the function-key line when SHIFT changed since it was drawn: with CNSDFG not 0 and SCRMOD 0 or 1 only, and FNKSWI follows.
+  Measured on four machines ([`chsnskey_probe.out`](../../evidence/chsnskey_probe.out)); zerobas does the same.
 - **[A]** GETPNT / PUTPNT outside the buffer (garbage pointers).
 
 ## Tests that cover it

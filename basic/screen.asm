@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; screen.asm — CLS and the shared function-key-line helpers.
+; screen.asm — CLS and the end of KEY LIST.
 ;
 ;   CLS                                     clear the screen
 ;
@@ -10,15 +10,8 @@
 ; shared `ld c,a` byte in front of ex_sub2 (basic/program.asm), calling main back
 ; through p0cb (docs/spec-sub2-p0cb.md). What stays here is what is shared or
 ; cannot be reached any other way:
-;   ex_cls / cls_keyline   CLS.
-;   key_repaint            CLS, the prompt's txt_mode (basic/repl.asm) and, through
-;                          p0cb, SCREEN and WIDTH.
-;   key_op                 key_repaint's tail by name: KEY ON / OFF's paint and
-;                          blank. The keystr tenant takes an INLINE byte (sc_inl0),
-;                          which a p0cb'd caller cannot hand over.
-;   key_drain              KEY LIST / KEY n,"text"'s continuation: the render
-;                          drained by detok_emit's print loop, in main, off the sub ROM's
-;                          CALSLT frame.
+;   ex_cls                 CLS.
+;   key_list               KEY LIST's print loop, sub/scrstmt.asm's continuation.
 ;
 ; CLS is a thin wrapper over the documented C-BIOS screen entry point; this file
 ; programs no VDP registers itself:
@@ -43,55 +36,44 @@ ex_cls:
                 push    hl
                 xor     a                   ; CLS requires the zero flag set on entry
                 call    CLS
-cls_keyline:                                ; CLS's tail
-                call    key_repaint         ; the key line survives CLS
                 jp      pop_exec            ; pop hl + exec_stmt
 
-; --- key_repaint: put the function-key line back ------
-; The VG-8020 keeps its key labels on row 23 across CLS, SCREEN 0, a SCREEN
-; round trip and a WIDTH change. C-BIOS's CLS/INITXT wipe the whole screen, its
-; DSPFNK paints nothing, and a re-init resets CRTCNT so the scroll bound moves
-; back onto the key row. When the line is ON and the mode is a text mode, this
-; repaints it through the keystr tenant (the KEY ON path) and re-reserves the
-; row. Preserves HL (every caller holds the parse cursor).
-; Evidence: evidence/keycls_probe.py.
-key_repaint:
-                ld      a,(CNSDFG)
-                or      a
-                ret     z                   ; KEY OFF: nothing to put back
-                ld      a,(SCRMOD)
-                cp      2
-                ret     nc                  ; graphics modes have no key line
-                                            ; (SCREEN 1 has one: ks_geom lays
-                                            ; out its 32-column row)
-                ld      a,CON_ROWS          ; 24: the key row is reserved by CNSDFG
-                ld      (CRTCNT),a          ; (crt_rows), as on the VG-8020
-                ld      a,KEYOP_FNKPAINT
-; key_op: the keystr tenant (sub/keystr.asm) with A = the op (KEYOP_*), KEYARG
-; set here; preserves HL and IX. The sub ROM's KEY ON / KEY OFF (sub/scrstmt.asm) call
-; it through p0cb to paint / blank the line once they have set CNSDFG and CRTCNT.
-; It is key_repaint's tail by name.
-key_op:
-                ld      (KEYARG),a
+; --- key_list: KEY LIST -------------------------------------------------------
+; Reached from the sub ROM's scr_key (sub/scrstmt.asm) through exs_tail, with HL = the
+; cursor. Each of the ten keys is a line of its 16 cells through CNVCHR, as on the
+; references: a $01 with $40-$5F after it is printed as it is, any other $01 is
+; dropped, and a control code, a NUL or $7F prints as a space.
+; Evidence: evidence/keylist_probe.out.
+key_list:
                 push    hl
-                push    ix
-                call    sc_inl0             ; tenant call
-                db      low (SUBROM_ENTRY_BASE_P0 + 3*SUBROM_IDX_KEYSTR)
-                pop     ix
-                pop     hl
-                ret
-
-; --- key_drain: KEY LIST / KEY n,"text"'s continuation ---------
-; The sub ROM's scr_key (sub/scrstmt.asm) parses and sets KEYARG (255 = LIST, else the
-; key number, with the text staged in STRSCR), then returns this address in DE;
-; exs_tail jumps here with HL = the cursor and the stack as the statement entered.
-; The keystr tenant leaves its render window printable after EVERY op -- KEY
-; LIST's ten lines, or a lone NUL for a store -- so the drain is unconditional,
-; through detok_emit's windowed loop (KEY LIST's ~200 B do not fit one buffer).
-; It runs here, not through p0cb, so the print loop is not nested under the sub ROM's
-; CALSLT frame. No IX guard: ex_scr's CALSLT has already spent it.
-key_drain:
-                push    hl
-                ld      ix,SUBROM_ENTRY_BASE_P0 + 3*SUBROM_IDX_KEYSTR
-                call    detok_emit
+                ld      hl,FNKSTR
+                ld      c,10
+kl_key:
+                ld      b,16
+kl_char:
+                ld      a,(hl)
+                inc     hl
+                call    CNVCHR
+                jr      nc,kl_next          ; a graphic header: the next one tells
+                jr      z,kl_plain
+                push    af
+                ld      a,1                 ; a graphic character, header first
+                rst     $18
+                pop     af
+                add     a,$40
+                jr      kl_out
+kl_plain:
+                cp      $7F
+                jr      z,kl_space
+                cp      ' '
+                jr      nc,kl_out
+kl_space:
+                ld      a,' '
+kl_out:
+                rst     $18
+kl_next:
+                djnz    kl_char
+                call    print_crlf
+                dec     c
+                jr      nz,kl_key
                 jp      pop_exec            ; pop hl + exec_stmt

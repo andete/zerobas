@@ -68,6 +68,14 @@ None recorded. The rung not yet proven is **RAM usage**: `CLS` moves free memory
 same way on both machines, but the set of documented work-area cells each
 one writes is not the same.
 
+## On MSX2 and up
+
+`CLS` clears the screen that is being drawn to: in `SCREEN 5` to `8` that is
+the active page of `SET PAGE`, not the one shown. It fills with the background
+colour of the last `COLOR`, and in `SCREEN 4` the sprites go too. Three
+machines and zerobas's MSX2 test machine agree, in every screen
+([`keystmt2_probe.out`](../../evidence/keystmt2_probe.out)).
+
 ## What we found, and how
 
 - **`CLS 1` cleared the screen before its error** (fixed 2026-10-24,
@@ -90,8 +98,7 @@ one writes is not the same.
 ## Where it lives
 
 `ex_cls` in [basic/screen.asm](../../basic/screen.asm) calls the BIOS screen
-clear, then `key_repaint` in the same file puts the function-key line back
-through the key-string tenant in [sub/keystr.asm](../../sub/keystr.asm).
+clear, which also draws the function-key line again when it is on.
 
 ## Related concepts
 
@@ -100,4 +107,5 @@ through the key-string tenant in [sub/keystr.asm](../../sub/keystr.asm).
 ## Tests that cover it
 
 - `make kwsweep` — the everyday row: `CLS`, then `CSRLIN` must read 0.
+- `make keystmt2-acceptance` — `CLS` on MSX2, in every screen and on both pages.
 - `make kwram` — the RAM-usage comparison.

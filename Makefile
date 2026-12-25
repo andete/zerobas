@@ -94,7 +94,7 @@ DEPS  := basic/interp.asm basic/initext.asm basic/title.asm basic/repl.asm \
          basic/sv-bsvcas.inc basic/sv-tsb.inc \
          basic/sv-tputw.inc basic/sv-tne.inc \
          basic/tokskip-body.inc \
-         basic/deffn.asm basic/keytrap.asm basic/playsvc.asm basic/subrom-boot.asm \
+         basic/deffn.asm basic/keytrap.asm basic/subrom-boot.asm \
          basic/pdfcb-body.inc basic/title-body.inc \
          basic/kwtable.inc basic/pubent-frcsng.inc basic/pubent-math.inc basic/pubent-getbyt.inc basic/pubent-coord.inc basic/pubent-ptrget.inc basic/pubent-readyr.inc basic/mschan.inc basic/mschan-in.inc basic/mschan-len.inc basic/nisrc.inc \
          basic/sysvars.inc basic/switches.inc cbios/src/hardware.asm cbios/src/systemvars.asm cbios/src/hooks.asm basic/aliases-early.inc
@@ -147,14 +147,14 @@ SUB_PARTS := sub/equates.inc sub/deftype.asm sub/tkfloat.asm sub/mathwrap.asm su
              basic/sv-tsb.inc basic/sv-tputw.inc basic/sv-tne.inc \
              sub/circleparse.asm sub/errmsg.asm sub/lineno.asm sub/readline.asm sub/cursor.asm \
              sub/readdata.asm basic/tokskip-body.inc \
-             sub/keystr.asm sub/title.asm basic/title-body.inc \
+             sub/title.asm basic/title-body.inc \
              sub/playparse.asm sub/graphics.asm \
              sub/math-coeffs.inc basic/sysvars.inc basic/switches.inc cbios/src/hardware.asm cbios/src/systemvars.asm cbios/src/hooks.asm basic/kwtable.inc \
              basic/tokenise.inc basic/detok.inc \
              sub/basic-resident-abi.inc \
              sub/grpprt.asm sub/edctrl.asm sub/frelive.asm \
              sub/loadsave.asm sub/tapeprog.asm \
-             sub/scrstmt.asm sub/pgmedit.asm sub/beep.asm sub/paintbios.asm \
+             sub/scrstmt.asm sub/pgmedit.asm sub/paintbios.asm \
              sub/filestmt.asm
 SUB_ROM   := $(BUILD)/sub.rom
 
@@ -2840,6 +2840,27 @@ circgrp1-acceptance: machines
 drawstmt2-acceptance: machines
 	python3 -u evidence/drawstmt2_probe.py --check zerobas_MSX2_EU
 
+# --- keystmt2-acceptance: CLS, KEY and BEEP of the MSX2 test machine in every screen: the error, every changed byte of video
+# memory and the cells after 199 lines, as the NMS 8250, FS-A1WSX and FS-A1GT answer -------
+keystmt2-acceptance: machines
+	python3 -u evidence/keystmt2_probe.py --check zerobas_MSX2_EU
+
+# --- keylist-acceptance: the characters KEY LIST prints and where the cursor ends, at six widths and with control codes in a
+# key's text, as the VG-8020 -------
+keylist-acceptance: machines
+	python3 -u evidence/keylist_probe.py --check zerobas_MSX1_EU
+
+# --- errbeep-acceptance: an error, STOP and a break beep, in front of the message on MSX1 and behind it on MSX2 -------
+errbeep-acceptance: machines
+	python3 -u evidence/errbeep_probe.py --check zerobas_MSX1_EU
+	python3 -u evidence/errbeep_probe.py --check zerobas_MSX2_EU
+
+# --- soundreset-acceptance: BEEP, an error, STOP and a break reset the PSG and PLAY's settings; a trapped error, END, NEW, RUN and
+# CLEAR do not, as the VG-8020 -------
+soundreset-acceptance: machines
+	python3 -u evidence/soundreset_probe.py --check zerobas_MSX1_EU
+	python3 -u evidence/soundreset_probe.py --check zerobas_MSX2_EU
+
 # --- frames-acceptance: SAVSTK is the newest FOR or GOSUB frame, and the frames are the references': their token, the
 # trap's entry, the line and the place in the text, a zero word at the end -------
 frames-acceptance: machines
@@ -4397,8 +4418,7 @@ play-trace-acceptance: $(DISK_ROM) machines
 # amp 0 / mixer wiped to the default $b8. The `sound 7,190:beep` / `sound 8,10:beep`
 # cases prove the restore is dynamic (not a hardcoded $b8) and R8 is zeroed not
 # restored. HEAVY + oracle-dependent (boots openMSX per case; needs your
-# VG-8020 reference ROM). The emulator-free fast layer is tests/test_beep.py under
-# `unit-test`. Scope one case with `make beep-acceptance ONLY=r7dyn`.
+# VG-8020 reference ROM). Scope one case with `make beep-acceptance ONLY=r7dyn`.
 beep-acceptance: $(DISK_ROM) machines
 	python3 probes/basic/basic_probe_beep.py $(if $(ONLY),--only '$(ONLY)',)
 

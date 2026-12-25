@@ -50,8 +50,6 @@ dtk_tenant:
 dtk_body:
                 call    db_begin            ; cursor -> DB_WIN, DB_MORE = 0
                                             ; (DB_SKIP is the resident loop's)
-                ld      a,1
-                ld      (DB_RESUME),a       ; LIST may abort + resume at a token
                 ld      (DB_SP),sp          ; the SP pchar aborts back to
                 call    detok               ; render the line through the window
 dtk_end:
@@ -92,10 +90,7 @@ pc_skip:
                 ld      (DB_SKIP),hl
                 jr      pc_out
 pc_full:
-                ld      a,(DB_RESUME)
-                or      a
-                jr      z,pc_more           ; KEY LIST: just flag (skip-from-start)
-                ld      hl,(DT_TOK)         ; LIST: resume at this token, skipping
+                ld      hl,(DT_TOK)         ; resume at this token, skipping
                 ld      (DB_RESPTR),hl      ; the bytes of it already drained;
                 ld      hl,(DT_TOKN)        ; DT_TOKN counted THIS byte, which was
                 dec     hl                  ; not stored
@@ -104,9 +99,6 @@ pc_full:
                 ld      (DB_MORE),a
                 ld      sp,(DB_SP)          ; abort the render: the rest of the
                 jr      dtk_end             ; line is the next window's
-pc_more:
-                ld      a,1
-                ld      (DB_MORE),a
 pc_out:
                 pop     af
                 pop     hl
@@ -123,7 +115,6 @@ db_begin0:
 db_begin:
                 xor     a
                 ld      (DB_MORE),a
-                ld      (DB_RESUME),a       ; not resumable unless the tenant says so
                 ld      de,DB_WIN
                 ld      (DB_CUR),de
                 ret

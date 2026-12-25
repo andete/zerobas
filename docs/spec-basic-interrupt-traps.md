@@ -132,7 +132,7 @@ frame shape from [`ex_gosub`](../basic/program.asm) `504-561` / `eon_gosub` `939
 (`[CURLINE:2][resume-ptr:2]` at `(GSP)`, bounds-checked vs `GOSUB_STK_END`).
 
 ### 2.2 The H.TIMI PLAY servicer = the per-frame poll seam
-[`basic/playsvc.asm@4c2831f:56-93`](../basic/playsvc.asm). `play_install` writes a bare `JP
+`basic/playsvc.asm@4c2831f:56-93`. `play_install` writes a bare `JP
 play_service` into `H_TIMI` ($FD9F). `play_service` is **main page-1 resident, reached
 by a near JP** (never a sub-ROM tenant: every page-1 tenant runs under DI so a VBLANK
 never fires mid-tenant), entered DI, register-transparent, touches only PSG + its

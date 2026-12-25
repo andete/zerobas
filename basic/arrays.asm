@@ -33,29 +33,13 @@ err_mem_arr:
 err_syntax:
                 db      "Syntax error",0
 
-; --- fre_abort_low: the back-to-the-screen + fresh-line + print tail of ------------
-; raise_error (interp.asm page 1 jumps here). The
-; reference starts every runtime error message at column 0: if the aborted
-; statement left the cursor mid-line (e.g. `PRINT"[";B(-1)` printed the `[`),
-; it emits a CRLF first; at column 0 it prints no blank line (as the
-; VG-8020 does; basic_probe_arrays.py). CSRX is the 1-based cursor column.
-; In: HL = message string.  pchar preserves all registers.
+; --- fre_abort_low: the end of raise_error (interp.asm page 1 jumps here): an error's
+; message, on a fresh line. In: HL = the message.
+; The abort is depth-independent, like the trap branch in raise_error_hl
+; (docs/spec-basic-abort-depth.md §4): an error raised one `call` deeper than the
+; statement handler must not `ret` into the helper's caller, so SP goes back to SAVSTK.
 fre_abort_low:
-                ; The abort is depth-independent, like the trap branch in
-                ; raise_error_hl (docs/spec-basic-abort-depth.md §4). Errors
-                ; raised one `call` deeper than the statement handler
-                ; (get_byte_arg, get_vram_arg, fac_to_int_addr, the ev_ff_arg
-                ; leaves) must not `ret` into the helper's caller, so SP is
-                ; reset to SAVSTK here.
-                ;
                 ld      sp,(SAVSTK)
-                ; An untrapped abort stops the music (run and direct mode alike,
-                ; hence here in the funnel); a trapped error does not, and that
-                ; branch left at raise_error_hl already. HL (the message) is
-                ; preserved by the call. Both references
-                ; (docs/spec-basic-gicini.md).
-                call    psg_silence
-                xor     a
                 ; An abort ends the handler context; otherwise ONEFLG would stay
                 ; 1 back to the prompt and the next error would force-abort
                 ; instead of trapping (measured against the VG-8020;
@@ -65,23 +49,36 @@ fre_abort_low:
                 ; reference then reports "RESUME without error in <line>" from
                 ; inside the CONTinued handler). Raisers that never set the flag
                 ; store an already-0 value, a no-op.
+                xor     a
                 ld      (ONEFLG),a
-                call    out_scr             ; error text always goes to the screen
-                ld      a,(CSRX)
-                cp      2                   ; CSRX is 1-based: 1 = column 0; carry is
-                                            ; also set for 0, which never occurs on
-                                            ; hardware but does in the host test
-                                            ; harness (zeroed RAM, no screen) and
-                                            ; must not add a leading CRLF there
-                                            ; Evidence: tests/msxtest.py.
-                call    nc,print_crlf       ; mid-line (CSRX>=2) -> fresh line first
                 ; The line named is ERRLIN, not the current one: a bad DATA item is reported in the DATA
                 ; line, and a re-raise (`ON ERROR GOTO 0`) names the original one. $FFFF = a typed line,
-                ; which is not named. The body is printed without the CRLF print_msg would add.
+                ; which is not named.
                 ; Evidence: evidence/readerl_run.out.
+                ld      de,(ERRLIN)
+; --- say_in_line: HL = a message, DE = a line ($FFFF: none) -> " in <line>" behind it, and back to the prompt ---
+; do_break (basic/program.asm) ends here too. The screen starts a fresh line when the cursor is not
+; in column 0 (CSRX is 1-based). The beep is part of the message, a CHR$(7): in front of it on the MSX1
+; references and behind it on the MSX2 ones. It ends in GICINI, so it also stops the music and resets
+; PLAY's settings.
+; Evidence: evidence/errbeep_probe.out.
+say_in_line:
+                push    de
+                call    out_scr             ; always on the screen
+                ld      a,(CSRX)
+                cp      2                   ; carry also for 0, the host tests' zeroed RAM
+                call    nc,print_crlf
+    IF NOT DEFINED MSX2_BASIC
+                ld      a,7
+                rst     $18
                 call    print_msg_stopcr
-                ld      hl,(ERRLIN)
-                call    print_in_line       ; " in <ERRLIN>" + CRLF, or CRLF
+    ELSE
+                call    print_msg_stopcr
+                ld      a,7
+                rst     $18
+    ENDIF
+                pop     hl
+                call    print_in_line       ; " in <line>" + CRLF, or CRLF
                 jp      repl_done
 
 ; The reference's ERR 21 text. err_msgtab entry 21 (basic/missing.asm) points

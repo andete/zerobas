@@ -1,6 +1,8 @@
 # D-GICINI — the abort seam does not stop the music
 
-**Status:** measured, defect confirmed on six rows; fix pending.
+**Status:** fixed; since 2026-12-25 through the beep that an error, `STOP` and a break
+make on the references ([`errbeep_probe.out`](../evidence/errbeep_probe.out)): C-BIOS's `BEEP` ends in `GICINI`.
+The rest of this page is the investigation before that.
 **Probes:** `evidence/gicini_probe.py` (BASIC-visible), `evidence/gicini_psg.py`
 (PSG register trace).
 **Found by:** `evidence/deferral_sweep.py` — the instrument built by D-DEFERSWEEP

@@ -122,14 +122,22 @@ def machine():
     return m
 
 
+def gicini(m):
+    """The work area as the BIOS's GICINI leaves it (cbios/src/main.asm), which is where PLAY starts from."""
+    for a in range(0xF800, 0xFC00):
+        m.mem[a] = 0
+    for v in range(3):
+        m.poke(VCBA + v * VCB_STRIDE + 15, bytes([4, 4, 120, 0x88, 0xFF]))
+        q, buf = QUETAB + v * QD_STRIDE, VOICAQ + v * 128
+        m.poke(q, bytes([0, 0, 0, 127, buf & 255, buf >> 8]))
+
+
 def parse(voices, seed=True):
     """Run the tenant on `voices` (list of up-to-3 MML byte strings; None = absent).
-    Returns (machine, status). seed=True zeroes the work area so pt_init seeds the
-    cold-boot defaults (TEMPOX==0 sentinel)."""
+    Returns (machine, status). seed=True: the work area is GICINI's."""
     m = machine()
     if seed:
-        for a in range(0xF800, 0xFC00):
-            m.mem[a] = 0
+        gicini(m)
     mask = 0
     off = SRC
     for v, s in enumerate(voices):
@@ -306,8 +314,7 @@ def run():
 
     # --- persistence across PLAY statements (D4-B) -----------------------------
     m = machine()
-    for a in range(0xF800, 0xFC00):
-        m.mem[a] = 0
+    gicini(m)
 
     def play_on(mach, s, voice=0):
         mach.poke(SRC, s)

@@ -86,7 +86,7 @@
       The ten defaults are a MEASUREMENT ([`evidence/keydef_probe.py`](../../evidence/keydef_probe.py),
       all 160 bytes on both references; they differ only at F6, and the VG-8020
       value ships on both targets by the standing style ruling). Shape: a page-0
-      tenant, `SUBROM_IDX_KEYSTR` = 18 ([`sub/keystr.asm`](../../sub/keystr.asm)) —
+      tenant, `SUBROM_IDX_KEYSTR` = 18 ([`sub/keystr.asm`](https://github.com/andete/zerobas/blob/7cb3c208e/sub/keystr.asm)) —
       the image, the store (cleared slot, truncated to the measured 15) and LIST
       rendered into `DETOKBUF` for the resident drain (the D-PUEMIT shape); the
       resident half is the parse. Cost from a clean tree: **main page 1 89 → 13 B

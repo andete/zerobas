@@ -72,12 +72,10 @@ PROMPT_OUT = set("le_renum le_auto ".split())
 ONE_JOB = {"pchar", "print_string", "div10", "ln_div_entry", "is_letter"}
 
 # Work the small BASIC does not do: a call to one of these is left out.
-NO_CALL = set("keystr_tenant show_title lpt_flush key_repaint try_sub_slot ".split())
+NO_CALL = set("show_title lpt_flush try_sub_slot ".split())
 
 # Lines taken out of a routine, as a run of lines.
 CUT = {
-    "init": [("ld (KEYARG),a",)],
-    "bh_himem": [("ld a,KEYOP_FNKPAINT", "ld (KEYARG),a")],
     "tk_end": [("inc de", "ld (de),a", "inc de", "ld (de),a", "dec de", "dec de")],     # for a typed line
     "dt_lp": [("ld (DT_TOK),hl", "xor a", "ld (DT_TOKN),a", "ld (DT_TOKN+1),a")],   # the window of the second ROM
 }

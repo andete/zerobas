@@ -214,10 +214,9 @@ The tails the LIST scout could not see: `run` and `cont` end in a CR (which is
 what makes them execute), F9 carries two `$1E` (cursor-up) after its CR, F10
 starts with a form feed. zerobas read `0` at all 160 bytes on the same boot.
 
-**Shipped as D-KEYSTR**: this image is data in [`sub/keystr.asm`](../sub/keystr.asm)
-(the VG-8020 bytes on both targets — the standing style ruling), copied to
-`$F87F` once from `init` (cold boot only); `KEY n,"str"` stores the staged
-string into slot n (cleared first, truncated to 15); `KEY LIST` prints the ten
-slots up to their NUL. Gate: `make keystr-acceptance`. Cost, read from a clean
+**Shipped as D-KEYSTR**: the BIOS's [`INIFNK`](bios/INIFNK.md) holds this image (the VG-8020
+bytes on both targets, the standing style ruling) and copies it to `$F87F` at the
+cold boot; `KEY n,"str"` stores the string into slot n (truncated to 15, NULs
+behind it); `KEY LIST` prints the 16 cells of each slot. Gate: `make keystr-acceptance`. Cost, read from a clean
 tree: main page 1 89 → 13 B, sub page 0 1100 → 820 B — never quote these,
 run `make basic-reloc`.

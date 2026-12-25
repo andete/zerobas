@@ -275,10 +275,8 @@ the ten test programs also showed a different amount of free string space.
 - The MML parser, `play_parse_tenant`, in
   [sub/playparse.asm](../../sub/playparse.asm) (a sub-ROM routine), with
   `pt_number` for the number checks and `pt_cmd_x` for `X`.
-- The background player, `play_service`, in
-  [basic/playsvc.asm](../../basic/playsvc.asm), run from the timer interrupt.
-- `psg_silence` in [basic/sound.asm](../../basic/sound.asm) stops the music
-  on an abort and on `BEEP`.
+- The background player is the BIOS's ([cbios/src/player.asm](../../cbios/src/player.asm)), run from the timer interrupt.
+- The BIOS's [`BEEP`](../bios/BEEP.md), and so also the beep of an error, `STOP` and a break, stops the music.
 - Design notes: [spec-basic-audio-play.md](../spec-basic-audio-play.md) and
   [spec-basic-playfn.md](../spec-basic-playfn.md); where they disagree with
   this page, this page is current.

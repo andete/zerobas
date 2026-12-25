@@ -71,43 +71,12 @@ outdo:
                 pop     af
                 jp      outdo_dest
 
-; --- the key line follows SHIFT ---------------
-; Measured on the VG-8020: while SHIFT is held the bottom row shows F6..F10 and
-; FNKSWI reads 0, back on release -- at the prompt and in INPUT, LINE INPUT,
-; INPUT$ and an INKEY$ loop, but not in a loop that never asks the keyboard; with
-; KEY OFF nothing is drawn and FNKSWI stays 1. So it rides the BIOS key calls:
-; zerobas's own call sites reach CHSNS / CHGET through these two wrappers
-; (C-BIOS's own chget waits on a HALT and is left untouched). The paint is the
-; keystr tenant's, which picks the set from FNKSWI; its register saves run in
-; zks_paint (here) and zks_p2 (basic/subromcall.asm) -- CALSLT clobbers all but
-; IY, which subrom_call keeps.
-; Evidence: evidence/keyidle_probe.out.
+; zb_chget -- waits for a key without a cursor of CHGET's own, and takes it. CHSNS keeps the key line as SHIFT is.
 zb_chget:
-                call    zb_chsns
+                call    CHSNS
                 jp      nz,CHGET            ; a key is waiting: CHGET takes it
                 halt                        ; (CHSNS enabled interrupts)
                 jr      zb_chget
-zb_chsns:
-                ld      a,(CNSDFG)
-                inc     a                   ; $FF (shown) -> 0
-                jr      nz,zks_go
-                ld      a,(SCRMOD)
-                cp      2
-                jr      nc,zks_go           ; no key line in a graphics mode
-                ld      a,(NEWKEY+6)
-                and     1                   ; SHIFT, active low: 0 = held
-                ld      hl,FNKSWI           ; A = the FNKSWI value for it. HL is
-                cp      (hl)                ; not preserved: all four call sites
-                ld      (hl),a              ; guard it (read_line has none live)
-                call    nz,zks_paint        ; it changed: repaint
-zks_go:
-                jp      CHSNS
-zks_paint:
-                push    bc
-                push    de
-                push    hl
-                push    ix
-                jp      zks_p2
 
 ; st_go -- PLAY's start, entered by the parser tenant through the resident ABI
 ; (the address is pinned): st_play (basic/biosfnk.asm) starts the music when it

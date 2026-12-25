@@ -146,12 +146,6 @@ SUB_PING_P1             equ     $C1     ; written by the page-1 ping
 ; index 9 = deftype_tenant (full comment in basic/sysvars.inc).
 ; index 10 = retired.
 
-; --- BEEP tenant (page 0; docs/spec-basic-input-devices.md §7) ---
-; index 11 = beep_tenant (sub/beep.asm): the BEEP body (direct PSG blip + the busy-wait).
-; Page-0 clean: port I/O and a counted delay only -- no BIOS, no low region. Its `ei`
-; across the delay relies on the sub-ROM's own page-0 $0038 trampoline.
-; (SUBROM_IDX_BEEP: defined in basic/sysvars.inc)
-
 ; --- Retired page-0 row (docs/decision-clearpool-funding.md) --
 ; index 12 was fld_lookup_tenant (sub/fldlook.asm); it is retired and the row is
 ; `ret / nop / nop`, since FIELD now writes each variable's own descriptor into its

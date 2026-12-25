@@ -6,7 +6,7 @@
 The openMSX gate (probes/basic/basic_probe_playtrace.py) proves play_service on real
 hardware; this locks the same drain ALGORITHM without an emulator. It runs the parser
 tenant on the host Z80 harness (reusing test_play_parse), then a Python model of
-play_service -- the exact counter/fetch/rest/env/END logic of basic/playsvc.asm --
+play_service -- the exact counter/fetch/rest/env/END logic of C-BIOS's player (cbios/src/player.asm) --
 drains the resulting queues one frame at a time. We assert the per-frame PSG timeline
 collapses to the note sequence mml_ref predicts, and that the servicer invariants hold:
 a note occupies exactly `dur` VBLANKs with no gap, a rest keeps the prior tone period

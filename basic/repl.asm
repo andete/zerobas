@@ -169,8 +169,7 @@ rl_wait:
 rl_poll:
                 call    BREAKX              ; CF set = Ctrl-STOP is down
                 jr      c,rl_break
-                call    zb_chsns            ; ZF set = nothing waiting yet (CHSNS, the
-                                            ; key line following SHIFT)
+                call    CHSNS               ; ZF set = nothing waiting yet
                 jr      z,rl_poll
 rl_get:
                 call    zb_chget            ; the wait is here, in main, inside CHGET
@@ -249,16 +248,9 @@ rl_cursor:
 ; prompt, and after `SCREEN 1` then a SCREEN 2 program it comes back to SCREEN 1.
 ; The rule is the published TOTEXT's ($00D2): nothing in SCREEN 0/1, else the
 ; mode OLDSCR names -- which C-BIOS's INITXT/INIT32 maintain.
-; The mode switch clears the screen, and the VG-8020 comes back with its
-; function-key line, so the switch is followed by key_repaint -- only when there
-; was a switch: in SCREEN 0/1 nothing is touched.
+; The BIOS puts the function-key line back.
 ; Evidence: evidence/scr1prompt_probe.py.
-txt_mode:
-                ld      a,(SCRMOD)
-                cp      2
-                ret     c                   ; a text mode already: leave it alone
-                call    TOTEXT
-                jp      key_repaint
+txt_mode        equ     TOTEXT
 
 ; The prompt text stays `ZB` (the identity marker); the layout is the
 ; reference's -- `Ok` sits alone on its row and the typed line starts at column 0

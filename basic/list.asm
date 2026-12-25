@@ -179,43 +179,21 @@ list_num:
 ; LIST->screen and ASCII-SAVE->disk. Cold path, so the whole-line DI span is
 ; harmless. ln_div_entry stays resident: list_num and program.asm's error
 ; line-number printing reach it by in-slot call and must not page out.
+; The tenant renders through a window (DB_WIN). When it is full the tenant stops and sets
+; DB_MORE; it is run again from the token it stopped in, skipping what was drained.
 detok:
-                ld      ix,SUBROM_ENTRY_BASE_P0 + 3*SUBROM_IDX_DETOK
-                ; basic/printusing.asm's number path jumps to detok_emit below.
-; The tenant renders through a window (DB_WIN); while it reports DB_MORE, it is run
-; again with DB_SKIP advanced past what was already drained. Only LIST and KEY LIST
-; can set DB_MORE (re-runnable, pure over the line / the key table); PRINT USING's
-; tenants cannot, and sub/printusing.asm asserts they fit one window.
-; its callers pick the tenant in IX (key_drain, LIST):
-; analysed inside each, the CALSLT in its subrom_call sees that caller's constant
-; z80flow: inline
-detok_emit:
-                ld      bc,-(DB_WINSZ-1)    ; the add below brings this to 0 (skip total)
-de_fromstart:
-                ld      a,c                 ; KEY LIST: re-run from the start
-                add     a,DB_WINSZ-1        ; skip past what was just drained
-                ld      c,a
-                jr      nc,de_win
-                inc     b
+                ld      bc,0
 de_win:
                 ld      (DB_SKIP),bc
-                push    bc
-                push    hl                  ; the tenant's argument, for a re-run
-                push    ix
+                ld      ix,SUBROM_ENTRY_BASE_P0 + 3*SUBROM_IDX_DETOK
                 call    subrom_call         ; HL=token body in; the core fills DB_WIN
                                             ; (0-terminated)
                 call    print_dbwin         ; drain the window -> pchar (PRINT's output)
-                pop     ix
-                pop     hl
-                pop     bc
                 ld      a,(DB_MORE)
                 or      a
                 ret     z                   ; the whole render fit -> back to list_walk
-                ld      a,(DB_RESUME)
-                or      a
-                jr      z,de_fromstart
-                ld      hl,(DB_RESPTR)      ; LIST: resume AT the token the window
-                ld      bc,(DB_RESSKIP)     ; stopped in, skipping what was drained
+                ld      hl,(DB_RESPTR)
+                ld      bc,(DB_RESSKIP)
                 jr      de_win
 
 ; ln_div_entry (resident copy): print HL as bare unsigned decimal. list_num and

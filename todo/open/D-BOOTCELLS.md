@@ -95,6 +95,7 @@
       VG-8020's values after boot. Equates only (plus trap_init's fill length, the same instruction): the five walls
       of `make basic-reloc` read the same before and after. The RUN entry pinned at $73AC stores PRGEND, so
       tools/pin_plan.py expects the new operand there.
+      ✅ KEYARG IS GONE (2026-12-25): the BIOS holds the key texts and draws the key line, so nothing passes an op. What was written about it:
       🔴 LEFT: **KEYARG** ($F856, ARG's last byte, FE after boot, 1 B). The bytes do not add up: 30 B of state against
       29 reserved bytes, because DRAW's GFX_DVAL ($FC99) keeps its overlap with DISKOP_ERR (RTYCNT $FC9A) and so
       frees only one host byte for the two it needs. KEYARG is TRANSIENT (written right before each keystr tenant

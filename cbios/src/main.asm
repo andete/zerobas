@@ -2089,13 +2089,36 @@ inifnk_texts:
 
 ;--------------------------------
 ; $009C CHSNS
-; Function : Tests the status of the keyboard buffer
+; Function : Tests the status of the keyboard buffer. With the function key
+;            line on in SCREEN 0 or 1, it draws keys 6-10 when SHIFT went down
+;            since it was drawn, and 1-5 when it came up
 ; Output   : A = PUTPNT - GETPNT (low bytes), with the flags of that
 ;            subtraction: Z-flag set if the buffer is empty
 ; Registers: AF
 chsns:
                 ei
                 push    hl
+                ld      a,(CNSDFG)
+                or      a
+                jr      z,chsns_buffer
+                ld      a,(SCRMOD)
+                cp      2
+                jr      nc,chsns_buffer
+                ld      a,(NEWKEY+6)
+                ld      hl,FNKSWI
+                xor     (hl)
+                rra
+                jr      nc,chsns_buffer ; SHIFT is as the line shows
+                push    de
+                push    bc
+                push    ix
+                push    iy
+                call    dspfnk
+                pop     iy
+                pop     ix
+                pop     bc
+                pop     de
+chsns_buffer:
                 ld      hl,GETPNT
                 ld      a,(PUTPNT)
                 sub     (hl)

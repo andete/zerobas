@@ -161,7 +161,7 @@ rules as loadsave: every `ld ix,p0_X / call p0cb` is `call p1cb`, the one `rst $
 is `call p0_chrgtr`, the error / continuation tails are loadsave.asm's `ls_*`
 (`ls_pop_exec`, `ls_trsyntax` and `ls_raise` were added for them) and the comma
 skip is a local `scr_skip_comma` over lineedit's `ldr_skipsp`. The DE
-continuations -- `exec_stmt`, `key_drain`, `end_line_end` and KEY(n)'s
+continuations -- `exec_stmt`, `key_list`, `end_line_end` and KEY(n)'s
 `ex_key_stmt` -- leave through subrom_call's CALSLT unchanged and land in ex_sub2's
 shared tail (`exs_tail`: `push de / ret`), as ls_tenant's do. BEEP's `ei` across
 its delay now lands on main's $0038 (page 0 is main's under a page-1 tenant), where

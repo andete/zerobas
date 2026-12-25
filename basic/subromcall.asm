@@ -5,7 +5,7 @@
 ; by basic/main.asm). docs/spec-basic-subrom.md §3c/§3g.
 ;
 ; Contents: subrom_call (the dispatcher into a sub-ROM tenant), its inline-byte call stubs
-; sc_inl0 / sc_inl1, st_play (the music start) and zks_p2 (tail of the function-key repaint).
+; sc_inl0 / sc_inl1 and st_play (the music start).
 ; The boot-time test that the sub-ROM is there is try_sub_slot, basic/subrom-boot.asm.
 ;
 ; Why page 0: these bodies must stay below $4000. They are reached from contexts where
@@ -68,19 +68,6 @@ STUBINL_P1H     equ     high SUBROM_ENTRY_BASE_P1
                 IF STUBINL_P0H
                 db      STUBINL_P0_HIGH_BYTE_NOT_ZERO__sc_inl0_HARDCODES_IT
                 ENDIF
-
-; zks_p2 -- the low-region tail of the function-key repaint (basic/island-0160.asm
-; zks_paint pushed BC DE HL IX): the keystr tenant's paint, then restore.
-zks_p2:
-                ld      a,KEYOP_FNKPAINT
-                ld      (KEYARG),a
-                call    sc_inl0
-                db      low (SUBROM_ENTRY_BASE_P0 + 3*SUBROM_IDX_KEYSTR)
-                pop     ix
-                pop     hl
-                pop     de
-                pop     bc
-                ret
 
 ; the sub-ROM call wrappers: analysed inside each caller, the tenant (IX or the inline byte) is a
 ; constant at the CALSLT

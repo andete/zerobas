@@ -6,27 +6,11 @@
 ; pin, so everything here is main page 0 and must fit that pad. Real code here:
 ; calbas (CALBAS), bios_outdlp and its odl_* helpers (OUTDLP), iscntc
 ; (ISCNTC / CKCNTC), st_start (STRTMS's body) and the nsx_* loop of NSETCX,
-; isflio (ISFLIO). The comment blocks for INIFNK, ERAFNK, DSPFNK, BEEP, BREAKX,
+; isflio (ISFLIO). The comment blocks for BREAKX,
 ; PNTINI, SCANL / SCANR, PUTQ, PINLIN / INLIN / QINLIN, CLRSPR, MAPXYC, SCALXY and
 ; NSETCX record what each entry must do; their code is not in this file (C-BIOS
 ; supplies most of those bodies, cbios/src).
-; ERAFNK / DSPFNK: measured on the Philips VG-8020, called directly: ERAFNK sets
-; CNSDFG ($F3DE) to 0 and blanks the function-key row; DSPFNK sets it to $FF and
-; paints the row; in a graphics mode only the cells change (VRAM untouched). HL / BC
-; kept. BASIC's KEY OFF / KEY ON (sub/scrstmt.asm) just calls these; CRTCNT = 24 + A,
-; so 24 / 23.
-; The VG-8020 leaves CRTCNT 24 after DSPFNK too, protecting the key row through
-; CNSDFG; zerobas's console bounds its scroll by CRTCNT, so DSPFNK writes 23 until
-; that changes. Page 0: a caller's page 1 may be RAM.
 ; Clean-room: own code; the published entry names and work-area cells.
-
-; INIFNK ($003E): rewrites the ten default key strings into FNKSTR, as
-; the VG-8020 does. The keystr tenant's op 0 (what the cold boot runs, basic/interp.asm)
-; does it through bios_fnk's call.
-
-; FNKSB ($00C9): measured on the VG-8020 with CNSDFG changed behind BASIC's back.
-; CNSDFG != 0 -> DSPFNK, with DSPFNK's registers (HL kept, DE $FC40, BC 0, A 0);
-; CNSDFG = 0 -> nothing, A = 0 (CNSDFG's value, not the caller's).
 
 ; CALBAS ($0159): call the BASIC interpreter at IX from any slot. As the VG-8020,
 ; measured with IX = WRTVRM: HL / DE / BC / A come back, IY 0 -- an inter-slot call
@@ -134,10 +118,6 @@ odl_tlp:
 ; the press the same way. CF / A as C-BIOS's body leaves them.
 
 
-; BEEP ($00C0): the sub-ROM's BEEP tenant (sub/beep.asm, the body BASIC's BEEP
-; runs) through subrom_call; the VG-8020's tone is pinned by beep-acceptance's `bios`
-; case (a USR to $00C0). HL / IX kept (CALSLT spends the rest; the VG-8020
-; changes DE / BC too).
 ; ISCNTC ($00BA) / CKCNTC ($00BD): measured on the VG-8020, called directly with
 ; the state set by the caller's own code, both entries alike: BASROM != 0 -> return,
 ; A = BASROM, INTFLG untouched; INTFLG 0 -> return, A = 0; 3 (CTRL-STOP) -> `Break

@@ -134,7 +134,7 @@ dcm_gt:
                 ld      a,4
                 ret
 
-; basic/biosfnk.asm: ERAFNK / DSPFNK.
+; basic/biosfnk.asm: CALBAS, OUTDLP and other BIOS entries.
 ; Evidence: evidence/basicint_pop.out, tools/pin_plan.py.
                 include "basic/biosfnk.asm"
 ; --- crt_rows / crt_cp: the console's bottom row is CRTCNT + CNSDFG, where

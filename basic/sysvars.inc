@@ -237,6 +237,9 @@ CHGET           equ     $009F   ; wait for a character from the keyboard -> A
 CHPUT           equ     $00A2   ; output the character in A at the cursor
 LPTOUT          equ     $00A5   ; print the character in A to the printer (Centronics);
 CLS             equ     $00C3   ; clear the screen; zero flag must be set on entry
+CNVCHR          equ     $00AB   ; a character code behind its graphic header -> A, C and Z
+BEEP            equ     $00C0   ; the beep, then GICINI
+FNKSB           equ     $00C9   ; draw the function-key line if it is on
 ERAFNK          equ     $00CC   ; erase the function-key display line (KEY OFF)
 DSPFNK          equ     $00CF   ; display the function-key line (KEY ON)
 ; BREAKX tests Ctrl-STOP by scanning keyboard matrix row 6 directly (no side effects,
@@ -923,36 +926,6 @@ SV_OP_SAV_CAS   equ     3       ; SAVE"CAS:" / CSAVE, tokenised (tape_save_basic
 ; clears it, so new_prog is the single writer besides the two statements. It is TRCFLG, the published cell, with
 ; its value: 175 under TRON (in every context), 0 under TROFF.
 TRACEFLAG       equ     $F7C4   ; = TRCFLG: TRON state, 175 = TRON / 0 = TROFF (1 B)
-; --- CON_LASTROW: the console's last usable text row (LOCATE's row clamp) ----
-; A named constant because what it names is not obvious: LOCATE's row does not error out of range, it clamps to the
-; console's own bottom row, which is not a language constant. On the reference that row moves with `KEY`: 22 with
-; the function-key row painted (KEY ON, the boot default), 23 with it off. `CRTCNT` ($F3B1) is the sysvar that looks
-; like the answer and is not: it reads 24 on both machines, under every WIDTH and both KEY states.
-; If a function-key row is ever added to this console, this is the definition that has to move with it.
-CON_LASTROW     equ     23      ; 0-based; CSRY is 1-based, so CSRY max = 24
-; The row above moves with KEY, and the flag it moves with is a documented MSX cell: CNSDFG, the function-key
-; display flag, which the reference sets $FF under `KEY ON` and 0 under `KEY OFF`. C-BIOS does not maintain it (0 in
-; both states), so KEY ON / KEY OFF write it (sck_on / sck_off, sub/scrstmt.asm) rather than read it; a program
-; PEEKing $F3DE sees the MSX-correct value. It is a reserved work-area cell, not a new RAM byte.
-; Evidence: evidence/cnsdfg_probe.py.
-; The two bounds the clamp picks between: 22 with the function-key line painted, 23 without. `LOCATE 0,23` then
-; `CSRLIN` reads 22 under `KEY ON` and 23 under `KEY OFF`; it clamps rather than raising, the column survives the
-; clamp, and scrolling honours the same bound. `CON_LASTROW - 1` is the KEY ON value, written out rather than named
-; so the pair cannot drift apart.
-KEYOP_FNKPAINT  equ     254     ; keystr_tenant: draw the function-key line
-KEYOP_FNKBLANK  equ     253     ; keystr_tenant: erase it
-; How the row is reserved: `CRTCNT` is the console scroll bound on both machines, and the reference subtracts one
-; more under `KEY ON` inside its BIOS CHPUT while CRTCNT itself still reads 24. C-BIOS has no such adjustment but
-; does honour CRTCNT, and screen output goes through CHPUT (pchar), so KEY ON decrements CRTCNT and
-; KEY OFF gives it back. Scrolling and LOCATE then both stop at 22 under KEY ON, and every other consumer of CRTCNT
-; (the screen editor in sub/readline.asm, basic/repl.asm) inherits the bound. The price: PEEK(&HF3B1) reads 23 under
-; KEY ON where the reference reads 24.
-; The adjustment is idempotent, gated on CNSDFG (`KEY ON:KEY ON` reserves one row; `KEY OFF` at boot gives back
-; none), and written absolutely, not inc/dec'd: `WIDTH 40:CLS:KEY OFF` resets CRTCNT to 24 while CNSDFG still says
-; the row is reserved, and a decrement-and-give-back pair would reach 25 and let `LOCATE 5,23` set a cursor row that
-; does not exist. Every MSX1 text mode has 24 rows, so the two states are constants.
-CON_ROWS        equ     24      ; text rows in every MSX1 text mode
-CON_ROWS_KEYON  equ     CON_ROWS - 1        ; `KEY ON` keeps the bottom one
 ; --- $E227..$E228 (2 B): FN_RESUME. The cell `LOC_RET` freed -----------------
 ; A filename argument is a string expression, so the statement cursor does not sit inside the name: fname_expr
 ; (basic/files.asm) stages the evaluated name in STRSCR and parks the cursor that follows the expression here, for
@@ -1255,9 +1228,8 @@ TXTMAX_NODISK   equ     $F380  ; NOT-A-CELL: the diskless build's text ceiling
 ; cas_wbyte); the search for a file through file 0's. CASPRV holds a byte that was read and given back.
 ; The renderers write a one-page window instead of a full buffer. The sub-side
 ; pchar (sub/detok.asm) discards the first DB_SKIP rendered bytes, stores what
-; fits, and sets DB_MORE for anything past the window; the resident detok_emit
-; (basic/list.asm) re-runs a re-runnable renderer (LIST, KEY LIST) with DB_SKIP
-; advanced until DB_MORE stays clear. An ordinary line renders once. The DB_* and
+; fits, and sets DB_MORE for anything past the window; the resident detok
+; (basic/list.asm) runs LIST's renderer again from there until DB_MORE stays clear. An ordinary line renders once. The DB_* and
 ; DT_* cells live in BUF and are valid only within one statement.
 DB_WIN          equ     $F600   ; the render window, one page (94 B)
 DB_WINSZ        equ     94      ; window size; one byte is kept for the terminator
@@ -1270,7 +1242,6 @@ DB_MORE         equ     $F5F6   ; 1 = the render ran past the window (1 B)
 ; back to DB_SP); the next window starts at that token, skipping only its
 ; already-drained bytes. Linear.
 DB_RESSKIP      equ     $F5EA   ; resume: bytes of the resume token already drained (2 B)
-DB_RESUME       equ     $F5F7   ; 1 = this render may abort + resume (detok only) (1 B)
 DB_SP           equ     $F5EC   ; the render's SP to abort to (2 B)
 DT_TOK          equ     $F5EE   ; detok: the current token's start in the line (2 B)
 DT_TOKN         equ     $F5F0   ; detok: bytes the current token has emitted (2 B)
@@ -2293,8 +2264,6 @@ FPD_SLOT        equ     DIVREM+11 ; fp_div: low byte of the next quotient digit'
 ; Small general scratch cells, grouped so each use is documented once (float-arith.asm
 ; headers name which routine owns which cell).
 FP_RSIGN        equ     $F853   ; signed_div_de_bc/signed_mod_de_bc: result sign (1)
-KEYARG          equ     $F856   ; main -> keystr_tenant op/slot (0 =
-                                ; defaults, 1..10 = store, 255 = LIST) (1)
 MULCAND         equ     $F82A   ; mul16x16_32: multiplicand operand (2)
 MULTPLR         equ     $F82C   ; mul16x16_32: multiplier operand, shifted in place (2)
 MUL32           equ     $F82E   ; mul16x16_32: 32-bit unsigned product, LE
@@ -2442,9 +2411,6 @@ SUBROM_IDX_PLAY_PARSE equ 14    ; play_parse_tenant (sub/playparse.asm): the PLA
                                 ; leaf: reads the per-voice (ptr,len) from the VCBs + AUDIO_VMASK, parses each
                                 ; MML string into its VOICxQ ring buffer, sets MUSICF last. Only ex_play
                                 ; (basic/play.asm) computes IX = SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_PLAY_PARSE.
-SUBROM_IDX_KEYSTR    equ 18     ; keystr_tenant (sub/keystr.asm): KEY n,"str", KEY LIST, and the ten
-                                ; function-key defaults at cold boot. page 0: RAM in, RAM out; its only calls,
-                                ; pchar and print_crlf, are main page 1. Op in KEYARG.
 SUBROM_IDX_FILESTMT  equ 19     ; file_tenant (sub/filestmt.asm): OPEN / CLOSE / MERGE / MAXFILES, C = the
                                 ; token, HL = the cursor; DE / HL out = the main continuation (main's ex_file).
                                 ; page 0, calling main back through the sub ROM's own p0cb.
@@ -2526,8 +2492,6 @@ SUBROM_IDX_LOADSAVE  equ 32     ; ls_tenant (sub/loadsave.asm + sub/tapeprog.asm
 SUBROM_IDX_SCRSTMT   equ 33     ; scr_tenant (sub/scrstmt.asm + sub/pgmedit.asm): SCREEN / COLOR / WIDTH / KEY
                                 ; and DELETE / AUTO / RENUM, C = the token, HL = the cursor; DE / HL out = the
                                 ; main continuation (main's ex_scr). page 1, calling main back through p1cb.
-SUBROM_IDX_BEEP      equ 34     ; beep_tenant (sub/beep.asm): BEEP's body, direct PSG I/O and a counted
-                                ; delay; nothing in, nothing out (main's ex_beep, basic/sound.asm). page 1.
 SUBROM_IDX_PAINT     equ 35     ; paint_tenant (sub/paintbios.asm): the BIOS's PNTINI / SCANR / SCANL, C = the
                                 ; op (0 / 1 / 2), from the page-0 stub bios_scanr (basic/biosfnk.asm). page 1.
 ; EXBRSA ($FAF8): the published MSX2 work-area cell for the MSX2 SUB-ROM slot id. Not written: it belongs to the
@@ -2568,9 +2532,6 @@ MSGESC_SUB      equ     6       ; body = this byte alone -> the sub-ROM tenant
     ENDIF
     IF GFX_SFLAGS + 1 > $F959
                 db      S11_SPRITE_FLAGS_OVERRAN_INTO_QUETAB
-    ENDIF
-    IF KEYARG + 1 > RNDX
-                db      S11_KEYARG_OVERRAN_INTO_RNDX
     ENDIF
     IF TKVALEND + 2 > HOLD8
                 db      S11_TOKENISER_CELLS_OVERRAN_INTO_HOLD8
@@ -2647,7 +2608,7 @@ MSGESC_SUB      equ     6       ; body = this byte alone -> the sub-ROM tenant
     IF LINEBUF + 1 + STRMAX != WSTX || DB_WIN + DB_WINSZ != WSTX
                 db      S14C_SOMETHING_AN_EXPRESSION_RUNS_NOW_REACHES_WSTX
     ENDIF
-    IF TSV_CNT + 1 > DB_WIN || TSV_PTR < DB_RESUME + 1
+    IF TSV_CNT + 1 > DB_WIN || TSV_PTR < DB_MORE + 1
                 db      S14C_TAPE_SAVE_CELLS_OVERLAP_THE_RENDER_WINDOW
     ENDIF
 

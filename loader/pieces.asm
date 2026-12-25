@@ -129,9 +129,6 @@ mt_table:
 p1cb:
                 jp      (ix)
 
-zb_chsns:
-                jp      CHSNS
-
 relink:
                 jp      relink_body
 

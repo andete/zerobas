@@ -26,5 +26,9 @@
       ✅ Drawing in `SCREEN` 4 to 8 (`drawstmt2-acceptance`, 440 lines): `PSET`, `PRESET`, `LINE`, `PAINT` in the sub-ROM; `POINT` through the BIOS on every
         machine; `CIRCLE` and `DRAW` by the VDP. Fixed on the way, on MSX1 too: a radius line comes instead of the arc's last dot, `CIRCLE` and `DRAW` leave `GXPOS` as the
         reference does and `CIRCLE` reads its default shape from `ASPCT1` and `ASPCT2` (`circgrp1-acceptance`). No slower than the NMS 8250 but for a whole-screen `PAINT`, 1 % (evidence/drawspeed2_probe.out).
-      ➡️ Next in step 2: `CLS`, `BEEP` and `KEY ON` through the sub-ROM's BIOS calls. MSX2+ and turbo R follow the MSX2 machine: on the MSX2+ slot 3 is
+      ✅ `CLS`, `KEY` and `BEEP` (`keystmt2-acceptance`, 199 lines): the key line, the ten texts, `BEEP` and the sound reset are the BIOS's on every
+        machine, and our sub-ROM's key and beep parts are gone. Fixed on the way, on MSX1 too: an error, `STOP` and a break beep
+        (`errbeep-acceptance`, `soundreset-acceptance`), `KEY LIST` prints 16 cells a key (`keylist-acceptance`), and C-BIOS's `CHSNS` follows SHIFT
+        (evidence/chsnskey_probe.py and .out). `BEEP` sounds what `SET BEEP` chose.
+      ➡️ Step 2 is done on the MSX2 machine but for `KEY(n)`'s traps, which work as on MSX1. MSX2+ and turbo R follow the MSX2 machine: on the MSX2+ slot 3 is
         full, and the turbo R's BIOS is about 700 bytes longer before BASIC and keeps `slot0_page1` in page 1.

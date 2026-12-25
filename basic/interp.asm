@@ -80,14 +80,6 @@ init:
                 ;   evidence/bootkey_run.out.
                 call    boot_wa             ; LINL40 := 37, CLIKSW := 1, CLMLST := 14
                 call    sub_first           ; SCNCNT := 1; our sub-ROM must be there
-                ; The ten function-key defaults, cold boot only (the references keep
-                ; a KEY n,"str" across NEW/RUN/CLEAR). This runs before the cartridge scan, as the VG-8020 holds the defaults
-                ; in FNKSTR by then.
-                ; Evidence: probes/bios/spec/xfnk.asm.
-                xor     a
-                ld      (KEYARG),a
-                call    sc_inl0
-                db      low (SUBROM_ENTRY_BASE_P0 + 3*SUBROM_IDX_KEYSTR)
                 ; MS-BASIC's layout below HIMEM is in place when a cartridge's INIT
                 ; runs, and the scan runs on a stack at STKTOP, below the RAM a disk
                 ; ROM claims. `init` never returns, so dropping the boot stack loses
@@ -154,23 +146,9 @@ bh_himem:
                 call    brom_screen         ; a TEXT cartridge boots in SCREEN 1 /
                                             ; WIDTH 29 with no header (NZ)
                 call    z,show_title        ; startup header lines
-                ; Boot with the function-key line shown, as the VG-8020 does
-                ; (`color  auto   goto   list   run` on row 23, CNSDFG 255, the
-                ; scroll bound at row 22). This is KEY ON's work minus its
-                ; statement frame: after show_title, whose INITXT clears the
-                ; screen.
-                ld      a,CON_ROWS          ; 24, as the VG-8020: the key row is kept
-                ld      (CRTCNT),a          ; out by CNSDFG (crt_rows), not by CRTCNT
-                ld      a,$FF
-                ld      (CNSDFG),a          ; the documented "shown" flag
-                ld      a,1                 ; FNKSWI, the set shown: the reference's
-                ld      (FNKSWI),a          ; steady 1 (F1..F5); its interrupt flips it
-                                            ; while SHIFT is held, which zerobas does not
-                ld      a,KEYOP_FNKPAINT
-                ld      (KEYARG),a
-                call    sc_inl0             ; paint row 23
-                db      low (SUBROM_ENTRY_BASE_P0 + 3*SUBROM_IDX_KEYSTR)
-                ret
+                ; The function-key line is on at the start, as on the VG-8020. After
+                ; show_title, whose INITXT clears the screen.
+                jp      DSPFNK
 ; boot_main -- the start-up when H.RUNC returned (no disk ROM, or one that leaves the hand-over to BASIC):
 ; the title through init_ceil, no hand-over line at BUF+10, then boot_run.
 boot_main:

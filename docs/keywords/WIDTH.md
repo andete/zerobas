@@ -146,8 +146,7 @@ not the same.
 
 `scr_width` in [sub/scrstmt.asm](../../sub/scrstmt.asm) (the sub-ROM's page 1 since 2026-11-04; the second sub-ROM's from 2026-10-24): the range check
 per mode, the no-op test against `LINLEN`, then the BIOS mode switch to apply
-the new width and `key_repaint` ([basic/screen.asm](../../basic/screen.asm))
-for the function-key line.
+the new width, which also draws the function-key line again.
 
 ## Related concepts
 
