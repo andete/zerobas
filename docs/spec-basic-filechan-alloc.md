@@ -160,7 +160,7 @@ stays byte-identical):
                                        C = min(HIMEM,TXTMAX), floor = C - POOLSIZE
 ```
 
-* **`strheap_varceil`** ([`overflow/strheap.asm`](../overflow/strheap.asm)) — the new
+* **`strheap_varceil`** (`overflow/strheap.asm`) — the new
   boundary, `strheap_floor() - MAXF*FCH_CTXSZ`, clamped at 0. **Derived, never
   stored**, exactly as S-CLP-2 derives the pool floor and for the same reason:
   the inputs (`MAXF`, `POOLSIZE`, `HIMEM`) are all RAM cells, so `CLEAR n`,

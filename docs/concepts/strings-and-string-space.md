@@ -232,24 +232,24 @@ without copying. `READ` stores its descriptor through `tgt_store_ref` in
 `POOLSIZE` ([basic/clear.asm](../../basic/clear.asm)).
 
 **Making a string** happens in the main ROM,
-[basic/strmake.asm](../../basic/strmake.asm). `str_room` takes bytes from the
+[basic/strmake.asm](../../basic/strmake.asm),
+[basic/strjoin.asm](../../basic/strjoin.asm) and
+[basic/strstore.asm](../../basic/strstore.asm). `str_room` takes bytes from the
 downward-moving edge `FRETOP`, down to the floor in `STKTOP`; only when they do
 not fit does it call the collector, once, and then give error 14. On it stand
 `str_piece` (a part of a string), `str_join` (a concatenation, whose length is
 checked against 255 before it takes room) and `str_store`, which lets a variable
 adopt a temporary's characters instead of copying them.
 
-The rest is in the overflow ROM, [overflow/strheap.asm](../../overflow/strheap.asm):
-`sh_ctl_reset` derives the floor from `HIMEM` and the size `CLEAR` recorded,
-`sh_free_gap` answers `FRE("")`, and the
-collector lives there.
-
-The collector (`strheap_gc`) is zerobas's own design, not the reference's:
-it finds every descriptor that points into the string space (simple
+The collector is `str_gc` in
+[basic/strspace.asm](../../basic/strspace.asm); `FRE("")` calls it too and
+answers `FRETOP` less `STKTOP`. It looks through every descriptor (simple
 variables, array elements, the temporaries and the arguments of active
-`DEF FN` calls), sorts them by address and moves each string up once. The
-sort borrows scratch memory from the free space between the arrays and the
-stack, and falls back to a method that needs none when that is too small.
+`DEF FN` calls) for the highest string that has not moved yet, moves that one up,
+and starts again. It takes no memory. The time grows with the number of strings
+times the number of descriptors, as on the VG-8020: 400 strings take 15.3 seconds
+there and 11.7 here
+([times](../../evidence/gcwalk_probe.out)).
 Earlier designs are in
 [spec-basic-arrays-slice4a-string-heap.md](../spec-basic-arrays-slice4a-string-heap.md)
 and [spec-basic-clearpool.md](../spec-basic-clearpool.md); where they

@@ -150,8 +150,8 @@ prints an absolute `FRE(0)`.
 
 `fn_fre` in [basic/expr.asm](../../basic/expr.asm) picks the form from the argument's type. For
 `FRE(0)` it takes the end of the variables (`STREND`) from the stack pointer: the evaluator and
-the statements hold on the stack what the references' do. For `FRE("")` the string code in
-[overflow/strheap.asm](../../overflow/strheap.asm) collects garbage and counts.
+the statements hold on the stack what the references' do. For `FRE("")` `str_gc` in
+[basic/strspace.asm](../../basic/strspace.asm) collects garbage first.
 
 ## Related concepts
 

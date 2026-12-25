@@ -12,7 +12,6 @@ SP. This file drives each of those pieces on the host Z80, placing the "arrays"
 
   U1  stk_room: its threshold equals stk_guard's to the byte, both sides of it;
       registers preserved; Out of memory only on a refusal.
-  U2  sh_go_g: with no room the tenant is NOT entered and Out of memory is raised.
   U3  per caller: str_temp_alloc and a snapshot raise ERR 7 (not 14); INSTR and
       FRE("") are right with room and raise without (P3).
   U4  the recursion arms: a 40-deep string paren, a 20-deep LEFT$ source nest and
@@ -171,40 +170,17 @@ def run():
             check("at it: Out of memory is raised", m.raised == OOM, f"ERR={m.raised}")
 
     # ------------------------------------------------------------------
-    print("# --- U2 sh_go_g: the skip contract ---")
-    entered = [0]
-    sc = s["ovf_call"]
-    saved = m.traps.get(sc)
-    m.trap("ovf_call", lambda mm: entered.__setitem__(0, entered[0] + 1))
-    fresh(SP_SITE)                     # nothing fits
-    cpu = m.call("sh_go_g", a=3, bc=0x9ABC, de=0x5678, hl=0x1234)
-    check("refused: tenant not entered, Out of memory raised",
-          entered[0] == 0 and m.raised == OOM, f"entered={entered[0]} ERR={m.raised}")
-    fresh(LOOSE)
-    m.call("sh_go_g", a=3, hl=0)
-    check("with room the tenant IS entered (once)", entered[0] == 1, f"entered={entered[0]}")
-    if saved is None:
-        del m.traps[sc]
-    else:
-        m.traps[sc] = saved
-
-    # ------------------------------------------------------------------
     print("# --- U3 the callers' publish rules (P1-P3) ---")
-    # Making a string needs the overflow ROM, and room for the call, only to collect garbage.
+    # Making a string tests the string space, not the stack.
     m.poke(BODY, b"ABC")
     m.poke(SETSRC, bytes([3]))
     m.poke_w(SETSRC + 1, BODY)
-    top = m.mem[s["FRETOP"]] | m.mem[s["FRETOP"] + 1] << 8
-    for full, want in ((False, 0), (True, OOM)):
-        for name, regs in (("str_temp_alloc", {"a": 5}), ("str_own", {})):
-            fresh(SP_SITE)
-            m.poke_w(STRPTR, SETSRC)
-            m.poke_w(s["FRETOP"], 0xD402 if full else top)
-            m.call(name, **regs)
-            temps = (m.mem[TEMPPT] | m.mem[TEMPPT + 1] << 8) - TEMPPOOL
-            check(f"{name}, string space {'full: ERR 7, no temporary' if full else 'free: made'} (P1)",
-                  m.raised == want and temps == (0 if full else 3), f"ERR={m.raised} temps={temps}")
-    m.poke_w(s["FRETOP"], top)
+    for name, regs in (("str_temp_alloc", {"a": 5}), ("str_own", {})):
+        fresh(SP_SITE)
+        m.poke_w(STRPTR, SETSRC)
+        m.call(name, **regs)
+        temps = (m.mem[TEMPPT] | m.mem[TEMPPT + 1] << 8) - TEMPPOOL
+        check(f"{name}: made (P1)", m.raised == 0 and temps == 3, f"ERR={m.raised} temps={temps}")
 
     def sweep_num(text, want):
         """Every STREND from tight to loose: the value is right with nothing

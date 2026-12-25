@@ -28,10 +28,8 @@ parse_lineno     POINTER  returns HL = the line's body, A undefined; the load lo
 blk_dev          CLOBBER  returns the device in A; HL stays the file's block, and the load reads its mode
 ldi2             POINTER  returns HL (and DE) advanced past the two bytes it copied (`ldi / ldi`, disk/kernel.asm, D-FOREIGNBASIC step 1a 2026-12-04); dpb_geo's load reads the next DPB field at HL
 nf_digit         POINTER  keeps HL = the packed byte and returns A = one digit of it; the load reads the byte again for the other digit
-she_src          POINTER  returns HL = the source descriptor's address from the S16 stack block (overflow/strheap.asm); the load reads its length (2026-10-16)
 str_is_temp      POINTER  keeps HL = the string's descriptor address and answers CF = it is a temp; the load reads its length (2026-12-23)
 str_resolve      POINTER  returns HL = the held string's descriptor address, A untouched; the load reads its length (2026-12-22)
-she_dest         POINTER  returns HL = the destination descriptor's address from the S16 stack block; the load reads its length (2026-10-16)
 
 # eval -- RETIRED 2026-09-09 (D-INCEVAL). It read:
 #     eval  CLOBBER  returns the value in DE; A is scratch, HL the advanced cursor

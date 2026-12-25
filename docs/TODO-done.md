@@ -10233,7 +10233,7 @@ headings they were written beneath, byte-identical as before.
       **operand 1 ONLY** — operand 2 is passed straight through as `SH_SRC`.
       Acting on the filed cause would have edited the wrong verb.
       🎯 **THE REAL MECHANISM IS IN THE SUB-ROM, AND IT PREDICTS THE THRESHOLD.**
-      `sh_append` ([`sub/strheap.asm:1309`](../overflow/strheap.asm:1309)) never appends
+      `sh_append` (`sub/strheap.asm:1309`) never appends
       in place: it `heap_alloc`s a body of the COMBINED length, copies BOTH
       operands into it, repoints R and lets R's old body become garbage. So for
       `LEFT$(X$+X$,0)` with X$ of length L and A$ holding 4 B:
@@ -19573,7 +19573,7 @@ the section headings they were written beneath.
       [`:1653`](../basic/program.asm:1653)), `NEXT`
       ([`:1949`](../basic/program.asm:1949), [`:2034`](../basic/program.asm:2034)), the
       `DEF FN` frame (`sub/deffn.asm:512`, `:551`, `:574`) and
-      the string-heap frame ([`sub/strheap.asm:1844`](../overflow/strheap.asm:1844)). Every
+      the string-heap frame (`sub/strheap.asm:1844`). Every
       alloc/free CYCLE drains the frame's size out of the machine stack for good,
       and the 256 B reserve cannot see it because the reserve is measured at the
       frontier, which returns to the same address every time.

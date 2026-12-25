@@ -10,8 +10,7 @@
 ; HEX$, OCT$, BIN$, SPACE$, INKEY$, STRING$), heap_reset, frame_room, and several error-raising helpers.
 ; See docs/spec-basic-arrays-slice4a-string-heap.md and basic/PROVENANCE.md.
 ; Every string descriptor is a uniform 3-byte [len:1][ptr:2] triple; `ptr` points at a
-; body in the string heap (a compacting allocator in the overflow ROM tenant,
-; overflow/strheap.asm) or somewhere stable outside it (a token-stream literal, STRSCR,
+; body in the string space (basic/strmake.asm, collected by basic/strspace.asm) or somewhere stable outside it (a token-stream literal, STRSCR,
 ; STR_EMPTY, a channel's record for a FIELDed variable). Temporaries live on a
 ; temp-descriptor stack (§6). An operand that has to survive another evaluation is held
 ; by one word (str_hold) and never copied for it; each operation makes one new string
@@ -19,15 +18,7 @@
 ;
 ; Clean-room: original code. Concatenation SEMANTICS are from the public MSX-BASIC language
 ; reference; the temp-descriptor stack, the heap descriptor layout, and the
-; GC are zerobas's own design (overflow/strheap.asm's own header has the full
-; provenance/deviation notes). No disassembly.
-; ===========================================================================
-
-; ===========================================================================
-; String-heap glue (main-ROM side, spec §9/§10): a thin wrapper around the
-; OVF_IDX_STRHEAP tenant (the collector lives in overflow/strheap.asm) plus the
-; temp-descriptor stack (§6). Every string-producing routine below ends in
-; basic/strmake.asm.
+; collector are zerobas's own design. No disassembly.
 ; ===========================================================================
 
 ; ixsp_paren_req -- `(` is required: anything else is a Syntax error, raised. Shared
@@ -37,39 +28,6 @@ ixsp_paren_req:
 ixsp_unwind:
                 ret     z                   ; Z: `(` was present
                 jp      ev_f_empty          ; Syntax error
-
-; --- sh_go: run string-heap op A on a Z80-stack parameter block ---------------
-; The tenant's arguments and results ride in a block pushed here for the length of
-; one op; its address goes to the tenant in HL (ovf_call and CALSLT pass HL) and
-; the tenant addresses it through IY.
-;   in : A = the op; HL / DE / BC = the three argument words (layout per op: the
-;        SHB_* equates in overflow/strheap.asm); L = the length for the ops that take one.
-;        Op 9 also takes a 4th word (START / COUNT) pushed right before
-;        `call sh_go`.
-;   out: A = the ERR slot (or CMP's bits), Z iff 0, CF = 0; HL / DE / BC = the three
-;        words as the tenant left them -- its results, or the caller's own values
-;        where the op writes none (an op that writes no BC keeps it).
-; Clobbers IX, IY.
-; Expression-time ops enter through `sh_go_g` (basic/main.asm), which tests the stack
-; first. This raw entry serves the statement-time users: MID$()= and mid_own, INPUT's
-; inp_val, ctl_reset, ms_blk's statement callers.
-; Evidence: tools/pin_plan.py.
-sh_go:
-                push    bc                  ; blk+6
-                push    de                  ; blk+4
-                push    hl                  ; blk+2
-                ld      h,a
-                push    hl                  ; blk+0 = L, blk+1 = the op
-                ld      hl,0
-                add     hl,sp               ; HL = the block
-                ld      ix,OVF_ENTRY_BASE_P0 + 3*OVF_IDX_STRHEAP
-                call    ovf_call
-                pop     af                  ; A = blk+1: ERR (the tenant overwrote the op)
-                pop     hl
-                pop     de
-                pop     bc
-                or      a                   ; Z iff ERR = 0, CF = 0
-                ret
 
 ; --- frame_room -- are DE bytes free between the variables and the newest frame? CF=1: no. -
 ; Out: HL = (SAVSTK). Clobbers A, DE. No wrap: STREND < $FF00.
@@ -701,6 +659,38 @@ ms_strini:
                 pop     hl
                 ret
     ENDIF
+; filtab_fill: fills MS-BASIC's FILE TABLE as the CF-3300's BASIC fills it (observed after
+; MAXFILES=2): the word at (FILTAB) + 2*i is FCB #i's block, i = 0..MAXF, FCH_BLKSZ apart
+; from FCB #0 = (FILTAB) + 2*(MAXF+1). The disk ROM (disk/kernel-chanout.asm dout_blk) and ms_blk
+; find a channel's block here.
+; Tail of heap_cells (main.asm), so every clear_vars (boot, CLEAR, MAXFILES) runs it. It
+; must be in page 0: heap_cells is in the page-1 tenant's resident closure, and page 1 is
+; switched out while a tenant runs. Split across the low region's two holes: ftf_a, the
+; loop and the exit are here, the entry is at the low region's end (main.asm).
+; Keeps heap_cells' contract: clobbers A, B, C, H, L.
+; Evidence: evidence/AE_bfiles_tab.out.
+ftf_a:                                      ; (filtab_fill's entry is at the low region's tail, main.asm)
+                ld      b,a                 ; B = MAXF + 1 entries (#0 included)
+                add     a,a
+                ld      e,a
+                ld      d,0
+                push    hl
+                add     hl,de
+                ex      de,hl               ; DE = FCB #0
+                pop     hl
+ftf_lp:
+                ld      (hl),e
+                inc     hl
+                ld      (hl),d
+                inc     hl
+                push    hl
+                ld      hl,FCH_BLKSZ
+                add     hl,de
+                ex      de,hl               ; DE = the next block
+                pop     hl
+                djnz    ftf_lp
+                pop     de
+                ret
 ; MAKINT ($2F99), a published entry (MSX2 Technical Handbook): DAC := the integer HL. A disk ROM's EOF
 ; (the NMS 1200's, through CALLF) answers -1 through it. Measured on the reference: DAC+2 = HL,
 ; VALTYP = 2, A = 2, flags and BC / DE / HL kept (evidence/AE_nmscalbas_ref.out); ours the same.
@@ -774,37 +764,44 @@ ems_close:
                 jp      nz,stmt_error
                 call    str_eval_next       ; past '=', STRPTR -> RHS
                                             ; B$; HL = post-B$ cursor, CF=ok
-                ; --- compute + copy. HL = the continue cursor (keep it). ---
-                ; The range checks, the avail/cap derivation, k=min(cap,Lb) and the
-                ; byte overwrite are done by the overflow ROM tenant (overflow/strheap.asm
-                ; sh_mid_store, op 9; an ERR is its range error).
-                pop     de                  ; DE = m           stack: [n]
-                ex      (sp),hl             ; HL = n, stack: [cursor] (guarded
-                                            ; across the call)
-                push    hl                  ; [cursor][n]: n (full 16-bit; sub-side range-
-                                            ; checks 1..255 itself)
-                push    de                  ; [cursor][n][m]
-                ld      hl,(STRPTR)
-                push    hl                  ; [cursor][n][m][B$]
+                ; n characters in, as many as m, the rest of A$ and B$ allow are written over A$'s bytes; its length stays.
+                pop     bc                  ; C = m
+                pop     de                  ; E = n
+                push    hl                  ; [the cursor]
                 ld      hl,(TGT_ADDR)
-                push    hl                  ; [cursor][n][m][B$][A$]
-                call    mid_own             ; a body in the program text is copied into
-                                            ; the heap first
-                pop     de                  ; DE = A$ (blk+4)
-                pop     hl                  ; HL = B$ (blk+2)
-                pop     bc                  ; BC = m (blk+6)         [cursor][n]
-                ld      a,SHOP_MID
-                call    sh_go               ; n is blk+10
-                pop     bc                  ; drop n                 [cursor]
-                jp      z,pop_exec          ; ERR 0: HL = continue cursor; op 9 writes
-                                            ; only 0 / 3 (sh_go: Z iff 0), so the range
-                                            ; error falls into
-ems_range:
-                ; The only range error the tenant still reports is n > LEN(A$)
-                ; (eval_pos_arg already rejected n<1 / n>255). The reference raises
-                ; Illegal function call for it (MID$(A$,4)="X" on a 3-char A$).
-                pop     hl                  ; discard the guarded cursor -> stack balanced
-                jp      gb_illegal          ; Illegal function call
+                ld      a,(hl)
+                sub     e
+                jp      c,gb_illegal        ; n is behind A$'s end
+                inc     a                   ; the characters from n on
+                cp      c
+                jr      nc,ems_cap
+                ld      c,a
+ems_cap:
+                ld      hl,(STRPTR)
+                ld      a,(hl)
+                cp      c
+                jr      nc,ems_count
+                ld      c,a
+ems_count:                                  ; C = how many
+                push    hl                  ; [B$]
+                push    bc
+                dec     e
+                push    de                  ; [B$][how many][n-1]
+                ld      hl,(TGT_ADDR)
+                call    mid_own             ; bytes in the program text are copied into the string space first
+                ld      hl,(TGT_ADDR)
+                call    pu_deref_body
+                pop     de
+                ld      d,0
+                add     hl,de
+                ex      de,hl               ; DE = where to write
+                pop     bc
+                pop     hl
+                ld      a,c
+                or      a
+                call    nz,str_copy_n
+                jp      pop_exec
+
 ; --- req_comma: the argument separator this statement requires ---------------
 ; Replaces `call skip_spaces / cp ',' / jp nz,stmt_error / inc hl` at the sites
 ; that raise it as a Syntax error: FIELD (exf_havech), INPUT# (inp_readvar),
@@ -821,41 +818,9 @@ req_comma:
                 inc     hl                  ; consume it
                 ret
 
-; filtab_fill: fills MS-BASIC's FILE TABLE as the CF-3300's BASIC fills it (observed after
-; MAXFILES=2): the word at (FILTAB) + 2*i is FCB #i's block, i = 0..MAXF, FCH_BLKSZ apart
-; from FCB #0 = (FILTAB) + 2*(MAXF+1). The disk ROM (disk/kernel-chanout.asm dout_blk) and ms_blk
-; find a channel's block here.
-; Tail of heap_cells (main.asm), so every clear_vars (boot, CLEAR, MAXFILES) runs it. It
-; must be in page 0: heap_cells is in the page-1 tenant's resident closure, and page 1 is
-; switched out while a tenant runs. Split across the low region's two holes: ftf_a, the
-; loop and the exit are here, the entry is at the low region's end (main.asm).
-; Keeps heap_cells' contract: clobbers A, B, C, H, L.
-; Evidence: evidence/AE_bfiles_tab.out.
-ftf_a:                                      ; (filtab_fill's entry is at the low region's tail, main.asm)
-                ld      b,a                 ; B = MAXF + 1 entries (#0 included)
-                add     a,a
-                ld      e,a
-                ld      d,0
-                push    hl
-                add     hl,de
-                ex      de,hl               ; DE = FCB #0
-                pop     hl
-ftf_lp:
-                ld      (hl),e
-                inc     hl
-                ld      (hl),d
-                inc     hl
-                push    hl
-                ld      hl,FCH_BLKSZ
-                add     hl,de
-                ex      de,hl               ; DE = the next block
-                pop     hl
-                djnz    ftf_lp
-                pop     de
-                ret
     IF BASICINT_PINS
 ; $3042, a math-pack entry a disk ROM calls directly (the NMS 1200's LOF / LOC): DAC to a double.
-; The body is basic/pubent-math.inc's; req_comma and ftf_a above fill the pad.
+; The body is basic/pubent-math.inc's; req_comma above fills the pad.
                 ds      $3042 - $, $00
 ms_todbl_ent:                               ; $3042
                 jp      ms_todbl
@@ -866,7 +831,7 @@ ms_todbl_ent:                               ; $3042
 ; shows them. Nothing else with a length points below VARTAB, so a body there is
 ; copied into a fresh heap body and A$ repointed; a heap body or a FIELD
 ; buffer is written in place. No room is error 14 (Out of string space).
-;   in: HL = A$'s descriptor. Clobbers A, BC, DE, HL, IX, IY.
+;   in: HL = A$'s descriptor. Clobbers A, BC, DE, HL.
 mid_own:
                 ld      c,(hl)              ; C = La
                 inc     hl

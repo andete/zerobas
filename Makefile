@@ -71,7 +71,7 @@ SRC   := basic/main.asm
 # Same class as the overflow ROM's OVF_PARTS, third occurrence.
 DEPS  := basic/interp.asm basic/initext.asm basic/title.asm basic/repl.asm \
          basic/grpdev.asm basic/basicrom.asm \
-         basic/vars.asm basic/strvar.asm basic/str-engine.asm basic/strmake.asm basic/expr.asm basic/poke.asm basic/catalias.asm basic/vdpio.asm \
+         basic/vars.asm basic/strvar.asm basic/str-engine.asm basic/strmake.asm basic/strjoin.asm basic/strstore.asm basic/strspace.asm basic/expr.asm basic/poke.asm basic/catalias.asm basic/vdpio.asm \
          basic/clear.asm basic/usr.asm basic/time.asm basic/print.asm basic/screen.asm basic/list.asm \
          basic/fat.asm basic/bload.asm basic/cload.asm basic/save.asm basic/files.asm \
          basic/field.asm basic/format.asm basic/extdev.asm basic/printusing.asm basic/program.asm basic/float.asm \
@@ -125,7 +125,7 @@ DISK_SYM := $(BUILD)/disk.sym
 OVF_SRC   := overflow/overflow.asm
 OVF_PARTS := overflow/equates.inc overflow/deftype.asm overflow/mathwrap.asm overflow/fp_sqrt.asm overflow/fp_atan.asm \
              overflow/fp_exp.asm overflow/fp_log.asm overflow/fp_pow.asm overflow/fp_sin.asm \
-             overflow/fp_rnd.asm basic/varwalk.inc overflow/strheap.asm \
+             overflow/fp_rnd.asm basic/varwalk.inc \
              basic/fat-prim-body.inc \
              overflow/casmatch.asm basic/casmatch-body.inc basic/cal-refill-body.inc \
              basic/tokpay-body.inc \
@@ -254,7 +254,7 @@ ovf-abi-check: overflow/basic-resident-abi.inc $(RELOC_SYM)
 # visibility. PAGE-1: a page-1 tenant runs with main page 1 switched OUT, so the
 # transitive closure of the resident-ABI surface it calls must be page-0-resident
 # (< $4000) -- two escapes (cmp16_bits, div10) hung the tenant before this gate.
-# PAGE-0 (--page0): a page-0 tenant (strheap/printusing) runs with
+# PAGE-0 (--page0): a page-0 tenant runs with
 # slot-0 page 0 (BIOS + low region + ISR) switched OUT, so it must reach only
 # sub-local page-0 code / main page-1 / RAM -- never the main low region
 # ($2781-$3FFF), the BIOS, or the sub's own page 1. PAGE-1 TENANT WALK

@@ -134,7 +134,7 @@ dfv_done:
 ; FN_BASE.. holds the running call: its cells, then its formals laid out as variables, up to
 ; FN_FEND. A call saves that block on the stack, under a link: (FNSP) -> [the next saved
 ; block:2][the block], whose size follows from its own FN_FEND. The string collector follows the
-; links (overflow/strheap.asm), and an error drops them all (raise_error).
+; links (basic/strspace.asm), and an error drops them all (raise_error).
 ;
 ; The arguments are worked out in the caller's scope, so each waits on the stack as a 12-byte
 ; entry [type][name:2][value:8][its number] until the last one is there. A string waits as the

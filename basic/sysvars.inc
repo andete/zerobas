@@ -1446,10 +1446,6 @@ STK_EVAL_RESERVE equ   117    ; see stk_guard; checked by stackcorrupt's leaf ro
 ; Evidence: probes/basic/basic_probe_memedge.py.
 FOR_ROOM        equ     148
 GOSUB_ROOM      equ     132
-CTL_STACK_MARGIN equ    256    ; ctllim-acceptance is green at this size; a larger one costs GOSUB depth for nothing.
-                               ; Its one user is the GC's sort-buffer headroom
-                               ; (overflow/strheap.asm); the three edges below use
-                               ; STK_ALLOC_RESERVE.
 ; --- STK_ALLOC_RESERVE: what a new variable or array leaves under the live stack ----
 ; var_room (basic/varfind.asm) refuses a table that would end less than this below SP. It has to hold what
 ; runs without a passing stk_guard; the deepest such path is the line editor in direct mode, 92 B below the
@@ -1707,13 +1703,6 @@ OVF_ENTRY_BASE_P0 equ $0040  ; overflow ROM page-0 jp-table base, above the fixe
                                 ; (the one definition; overflow/equates.inc uses it)
 OVF_IDX_INTTEST   equ 3      ; the interrupt self-test tenant (overflow/overflow.asm ovf_int_selftest): runs EI, spins
                                 ; > 1 frame, returns the JIFFY delta in OVF_INT_DELTA (a gate asserts it is >= 1)
-; The string tenant's operations, basic/str-engine.asm sh_go -> overflow/strheap.asm she_table.
-SHOP_GC         equ     0       ; collect garbage
-SHOP_MID        equ     1       ; the MID$ statement's store
-SHOP_FRE        equ     2       ; FRE(""): collect, then the free string space
-OVF_IDX_STRHEAP   equ 5      ; the string-heap engine (overflow/strheap.asm strheap_engine), a pure-RAM leaf.
-                                ; Main-ROM stubs: basic/str-engine.asm `call_strheap` + one SH_* wrapper per op.
-                                ; Op 0 (ALLOC) is not issued by main.
 ; Page-1 dispatch. Index 0 (not listed here) is the page-1 ping (overflow/overflow.asm ovf_p1_ping).
 ; Evidence: docs/spec-basic-overflow-rom-mathpack.md §2.
 OVF_ENTRY_BASE_P1 equ $4010  ; overflow ROM page-1 jp-table base (the disk $4010 DSKIO convention)

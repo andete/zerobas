@@ -123,7 +123,7 @@ zerobas          TXTTAB ..program.. PRGEND
                  [FRETOP, C)          string heap, grows DOWN, C = min(HIMEM,TXTMAX)
 ```
 
-`heap_alloc` ([`overflow/strheap.asm svc_under`](../overflow/strheap.asm)) is a bump
+`heap_alloc` (`overflow/strheap.asm svc_under`) is a bump
 allocator on the downward frontier `FRETOP` whose only floor is `ARYEND+2`.
 There is **no string pool**: variables and strings compete for one gap. And
 `CLEAR <string-space>` **evaluates its argument and discards it**

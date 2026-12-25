@@ -57,7 +57,7 @@
           word, a descriptor's address or an array element's distance from ARYTAB. Only a literal takes a temporary slot, pointing at the
           program text.
         - *Make*: one cut (`LEFT$`, `RIGHT$`, `MID$`), one join (`+`), one store, all allocating through `sh_body` in
-          [`sub/strheap.asm`](../../overflow/strheap.asm). In-place growing and cutting, and three of the four ways to append, are gone.
+          `sub/strheap.asm`. In-place growing and cutting, and three of the four ways to append, are gone.
         - Result: all 53 rows EQUAL to the VG-8020; `LEFT$(5,2)` and its kin are Type mismatch at once; `FOR I%=1 TO "A"` with no string
           space is Type mismatch, as there. Sub-ROM page 0 free 185 -> 726 B; main page 1's pads 483 -> 632 B.
         - Left: `LEFT$(A$=A$,1)` is Syntax error here and Type mismatch there; nested literals take one level more than there (D-TEMPD10).

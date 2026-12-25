@@ -11,7 +11,7 @@
       tenants.
       * The bound wanted is the VARIABLE-region ceiling, `min(HIMEM,TXTMAX) −
         POOLSIZE − MAXF×FCH_CTXSZ`, which is exactly
-        [`strheap_varceil`](../../overflow/strheap.asm) — derived, never stored, so it is
+        `strheap_varceil` — derived, never stored, so it is
         current by construction and `CLEAR ,himem` falls out for free.
       * 🎯 **NO NEW SUB-ROM OP IS NEEDED.** `sh_chan_addr` (op 18) answers
         `strheap_varceil() + (ch−1)×FCH_CTXSZ`, so **channel 1 IS the varceil**;

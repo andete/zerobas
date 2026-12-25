@@ -143,6 +143,7 @@ main basic/interp.asm unused stmt_ret
 main basic/island-0b18.asm unused ovf_isr_main
 main basic/main.asm unused __MEAS_LOW_END
 main basic/main.asm unused __MEAS_PAGE1_END
+main basic/main.asm unused stk_room
 main basic/poke.asm unused do_poke
 main basic/program.asm unused err_stack
 main basic/program.asm unused rp_brk_run
@@ -152,7 +153,6 @@ main basic/pubent-getbyt.inc unused getbyt_ent
 main basic/pubent-ptrget.inc unused ptrget_ent
 main basic/save.asm unused sv_tenant
 main basic/screen.asm unused key_list
-main basic/str-engine.asm unused ems_range
 main basic/str-engine.asm unused makint
 main basic/str-engine.asm unused ms_movfm
 main basic/str-engine.asm unused ms_movmf
@@ -176,5 +176,3 @@ overflow overflow/overflow.asm unused ovf_p0_table
 overflow overflow/overflow.asm unused ovf_p1_table
 overflow overflow/scrstmt.asm unused scr_key
 overflow overflow/tapeprog.asm unused ctp_begin
-overflow strheap.asm unused gc_slow
-overflow strheap.asm unused sg_walk_temps

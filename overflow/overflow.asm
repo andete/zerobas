@@ -14,7 +14,6 @@
 ; append-only table of `jp` rows (ovf_p0_table at $0040 in page 0, ovf_p1_table
 ; at $4010 in page 1). Each tenant is its own source file, included in the page
 ; it runs in:
-;   page 0: strheap;
 ;   page 1: the math functions (mathwrap and the fp_* files), deftype, lofu32,
 ;           mcl, casmatch, title,
 ;           bload, save, errmsg, readline, cursor,
@@ -139,12 +138,9 @@ ovf_p0_table:
                 ret                             ; index 4: retired (the arrays are main's work,
                 nop                             ;   basic/files.asm)
                 nop
-                jp      strheap_engine          ; index 5 (OVF_IDX_STRHEAP): the string
-                                                ;   heap engine (docs/spec-basic-arrays-slice4a-
-                                                ;   string-heap.md §9; GC compaction, INSTR, VAL),
-                                                ;   a pure-RAM leaf. Main stubs: basic/str-
-                                                ;   engine.asm `call_strheap` + one SH_*
-                                                ;   wrapper per op.
+                ret                             ; index 5: free
+                nop
+                nop
                 ret                             ; index 6: free
                 nop
                 nop
@@ -157,8 +153,8 @@ ovf_p0_table:
                 ret                             ; index 9: retired (was deftype_tenant, now
                 nop                             ;   page-1 index 10, OVF_IDX_DEFTYPE).
                 nop                             ;   The row keeps its 3 B so 10.. stay put.
-                ret                             ; index 10: retired (READ finds its item through
-                nop                             ;   index 5, overflow/strheap.asm sh_read).
+                ret                             ; index 10: free
+                nop
                 nop                             ;   The row keeps its 3 B so 11.. stay put.
                 ret                             ; index 11: retired (was BEEP's body, now in
                 nop                             ;   the overflow ROM's page 1). The row keeps
@@ -230,9 +226,6 @@ sis_spin:
                 ret
 
 ; --- Page-0 tenants -------------------------------------------------------
-; Index 5 (strheap_engine): the string heap engine, a pure-RAM leaf
-; (docs/spec-basic-arrays-slice4a-string-heap.md).
-                include "strheap.asm"
 
 ; Index 8 (graphics_tenant): the SCREEN-2 geometry engine's page-0 island, the VDP
 ; direct-port I/O floor + its interrupt-under-draw self-test. Self-contained: touches

@@ -216,7 +216,7 @@ H10 moves to its own test. The statement-time exempt list is 6 sites.
 
 This is `stk_guard`'s arithmetic, against the same pointer: **CTLLIM** =
 ARYEND+2 = STREND+2. Its single writer is `strheap_ctllim`
-([`overflow/strheap.asm strheap_ctllim`](../overflow/strheap.asm)). `stk_room` differs from `stk_guard`
+(`overflow/strheap.asm strheap_ctllim`). `stk_room` differs from `stk_guard`
 in two ways: it does **not** drop its caller's frame, and it preserves HL. It is
 **not** a call added to `stk_guard`, which runs on every factor (TIER 5).
 

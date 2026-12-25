@@ -51,7 +51,7 @@ A string scalar becomes an ordinary chain entry `[name0][name1][type=1][len:1][p
 — identical framing to a numeric entry, differing only in the value field's *size*
 (3-byte heap descriptor vs 2/4/8-byte number). The `[len][ptr]` value **is already the
 post-4a descriptor form** (4a made every string descriptor a uniform 3-byte
-`[len:1][ptr:2]` — [`sub/strheap.asm@edcae81:13`](../overflow/strheap.asm)), so no data reshaping is
+`[len:1][ptr:2]` — `sub/strheap.asm@edcae81:13`), so no data reshaping is
 needed; only the *location* and the *root enumeration* change.
 
 **What it delivers (the faithful endpoint):**
@@ -95,18 +95,18 @@ Two facts define the starting line:
   ([`sysvars.inc FRETOP`](../basic/sysvars.inc)). Only three routines touch `STRTAB` as a
   live address: `str_find` ([`basic/vars.asm@edcae81:707-739`](../basic/vars.asm)), the `cv_str` wipe
   ([`basic/vars.asm@edcae81:903-910`](../basic/vars.asm)), and `sg_walk_strtab`
-  ([`sub/strheap.asm@edcae81:606-628`](../overflow/strheap.asm)).
+  (`sub/strheap.asm@edcae81:606-628`).
 
 ### 1b. The descriptor + GC machinery 4c reuses (all shipped by 4a)
 
 - **Uniform 3-byte descriptor** `[len:1][ptr:2]` everywhere
-  ([`sub/strheap.asm@edcae81:13,19`](../overflow/strheap.asm)); `len==0` ⇒ never a root
-  ([`sub/strheap.asm@edcae81:25`](../overflow/strheap.asm), `sg_inrange`).
+  (`sub/strheap.asm@edcae81:13,19`); `len==0` ⇒ never a root
+  (`sub/strheap.asm@edcae81:25`, `sg_inrange`).
 - **`elsize_from_type`** (`sub/arrays.asm elsize_from_type`) already maps
   **type 1 → 3** (the heap descriptor size), identity for numeric 2/4/8, and
   **preserves BC,D,E,H,L, clobbers A only** — the exact primitive 4c needs for a
   variable-stride scalar walk.
-- **GC root set today** ([`overflow/strheap.asm smo_fixup`](../overflow/strheap.asm), `sg_walk`):
+- **GC root set today** (`overflow/strheap.asm smo_fixup`, `sg_walk`):
   `sg_walk_strtab` (STRTAB slots) → `sg_walk_arrays` (type==1 array elements, already
   `(ARYTAB)`-anchored) → `sg_walk_temps` (temp-descriptor stack `[TEMPTOP,TEMPBASE)`).
 - **Temp-descriptor stack** ([`basic/sysvars.inc@4c2831f:1529-623`](../basic/sysvars.inc)): downward
@@ -163,9 +163,9 @@ now called with type=1).
 
 ### 3b. Replace `sg_walk_strtab` with a scalar-chain string walk (the GC crux)
 
-`sg_walk` ([`overflow/strheap.asm sg_walk`](../overflow/strheap.asm)) changes its first pass from
+`sg_walk` (`overflow/strheap.asm sg_walk`) changes its first pass from
 `sg_walk_strtab` (fixed `STRTAB`) to **`sg_walk_scalars`**, modelled directly on the
-sibling `sg_walk_arrays` ([`overflow/strheap.asm sg_walk_arrays`](../overflow/strheap.asm)) which already
+sibling `sg_walk_arrays` (`overflow/strheap.asm sg_walk_arrays`) which already
 walks a `(ARYTAB)`-anchored, type-filtered, `elsize_from_type`-strided region:
 
 ```
@@ -208,7 +208,7 @@ exactly as 4b did for the numeric `var_find_typed`/`var_alloc_or_find`:
   else `HL = ARY_ADDR + 3` (descriptor). Stays **find-only** (read never allocates).
 - **`str_set_key`** ([`vars.asm str_set_key`](../basic/vars.asm)) — `ARY_OP`=5 (alloc),
   type=1 → `ARY_ADDR` (new-or-existing entry); dest descriptor = `ARY_ADDR+3`; then the
-  **unchanged** sub-side `sh_var_store` (op=12, [`overflow/strheap.asm sh_var_store`](../overflow/strheap.asm))
+  **unchanged** sub-side `sh_var_store` (op=12, `overflow/strheap.asm sh_var_store`)
   heap-allocs the body copy and writes `[len][ptr]`. `ssk_new`'s manual name-write +
   the BUG-B len-zeroing ([`basic/vars.asm@edcae81:781-800`](../basic/vars.asm)) are **subsumed** by
   `scv_alloc` (it writes the name and zero-fills the value → `[len=0][ptr=0]`, an inert
@@ -242,7 +242,7 @@ sub-ROM tenants; thin marshalling glue main-side.
 | Piece | Home | Notes |
 |---|---|---|
 | `elsize_from_type` stride substitution in `scv_find`/`scv_alloc` | **ARY tenant** (`sub/arrays.asm`) | in-page `call`, no ABI change; numeric identity preserved |
-| `sg_walk_scalars` (replaces `sg_walk_strtab`) | **string-heap tenant** ([`overflow/strheap.asm`](../overflow/strheap.asm)) | in-page `call elsize_from_type` sibling (co-resident, like `sg_walk_arrays`→`ary_stride`) |
+| `sg_walk_scalars` (replaces `sg_walk_strtab`) | **string-heap tenant** (`overflow/strheap.asm`) | in-page `call elsize_from_type` sibling (co-resident, like `sg_walk_arrays`→`ary_stride`) |
 | `str_get_key`/`str_set_key` → `ARY_OP` 4/5 glue; source-protect (H1) | **main** ([`vars.asm`](../basic/vars.asm)) | reuses `ary_engine_call`/`ary_errmap` verbatim |
 | `sh_var_store` body copy | **string-heap tenant** (unchanged) | op=12 already exists |
 | `cv_str` deletion; `str_find` deletion | **main** | reclaim |
@@ -267,7 +267,7 @@ sysvars (`PRGEND`, `ARYTAB`), the scalar RAM region, and the in-page `elsize_fro
   (subsumed). Lean bodies unchanged.
 - `sub/arrays.asm` — `scv_find` (414-429 stride advance) + `scv_alloc`
   (487 `STRIDE=type+3`) route through `elsize_from_type`. No dispatch change.
-- [`overflow/strheap.asm`](../overflow/strheap.asm) — replace `sg_walk_strtab` (606-628) with
+- `overflow/strheap.asm` — replace `sg_walk_strtab` (606-628) with
   `sg_walk_scalars` (§3b); `sg_walk`'s first `call` retargeted. Verify `FRETOP` reset (H3).
 - [`basic/arrays.asm`](../basic/arrays.asm) — no change expected (`vars_reset` already
   clears the whole scalar region); confirm only.

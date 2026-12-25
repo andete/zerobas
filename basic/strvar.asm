@@ -6,12 +6,10 @@
 ; routines relink and trace_line.
 ;
 ; A string value is a [length][pointer] descriptor: STRPTR points at it and FACTYP is 3.
-; The variables are in basic/vars.asm, the string space in overflow/strheap.asm.
+; The variables are in basic/vars.asm, the string space in basic/strmake.asm and strspace.asm.
 ;
 ; Clean-room: original code. String *semantics* are from the public MSX-BASIC
-; language reference; the descriptor + store layout are zerobas' own design (the
-; reference's heap layout is not reproduced -- ours is in overflow/strheap.asm and is
-; not a copy of it). No disassembly.
+; language reference; the store is zerobas' own design. No disassembly.
 
 ; --- the string operands of ev_f (basic/expr.asm) -----------------------------
 ; Each arm is entered with HL (and IX) on its token and leaves through str_eval_ok with

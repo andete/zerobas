@@ -35,14 +35,7 @@ OVF_IDX_PING         equ     0
 ; trampoline is absent or the tenant left interrupts off).
 ; docs/spec-basic-overflow-rom-trampoline.md.
 ; (OVF_IDX_INTTEST: defined in basic/sysvars.inc)
-; index 4 is free.
-; index 5 = the string heap tenant (overflow/strheap.asm strheap_engine;
-; docs/spec-basic-arrays-slice4a-string-heap.md §9): a pure-RAM leaf doing heap_alloc
-; (bump allocator on the downward frontier FRETOP) and GC (root enumeration over
-; STRTAB/array elements/the temp-descriptor stack, then compaction) over the SH_OP..SH_ERR
-; param block (basic/sysvars.inc). Main-ROM stubs: basic/str-engine.asm `call_strheap`
-; plus one SH_* wrapper per op (op 0, ALLOC, has none).
-; (OVF_IDX_STRHEAP: defined in basic/sysvars.inc)
+; index 4 and up are free.
 
 ; --- Page-1 tenant index kept in sync with basic/sysvars.inc (spec sync note) --
 ; index 16 = casmatch_tenant (overflow/casmatch.asm): the cassette name-match / data-skip

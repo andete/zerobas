@@ -71,6 +71,9 @@
         850 bytes less. Fixed on the way: `DELETE` without numbers removed line 0, and a stored line kept `DEFINT` and its like. Total 31,104 bytes.
       ✅ **STEP 3, THE TEXT OF A NUMBER AND `PRINT USING` 2026-12-25**: one routine for `PRINT`, `STR$` and `PRINT USING`, in the main ROM, with the references' format byte (evidence/pufout_probe.py
         and .out); 983 cases agree with the VG-8020 (evidence/usingmany_probe.py and .out). About 1,550 bytes less. Total 29,557 bytes.
-        ➡️ Next: strings, then the rest of `PRINT` and `INPUT`.
+      ✅ **STEP 3, STRINGS 2026-12-25**: the string space is collected in the main ROM by a plain search, as the VG-8020's times show it does (evidence/gcwalk_probe.py and .out). 400 strings take
+        11.7 seconds, 15.3 there, 0.65 with the sort that is gone. `FRE("")` and `MID$(...)=` no longer go to the overflow ROM; its page 0 is empty but for its own tests. About 600 bytes less. Total
+        28,961 bytes.
+        ➡️ Next: `INPUT` and `READ`; numbers; running a program.
       ➡️ Step 2 is done on the MSX2 machine but for `KEY(n)`'s traps, which work as on MSX1. MSX2+ and turbo R follow the MSX2 machine: on the MSX2+ slot 3 is
         full, and the turbo R's BIOS is about 700 bytes longer before BASIC and keeps `slot0_page1` in page 1.

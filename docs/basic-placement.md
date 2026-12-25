@@ -54,10 +54,10 @@ addresses of the file routines ($6A0E to $73E5) say about 2,500, so 1,000 bytes 
 
 | Part | Main | Our overflow ROM | Today | Target |
 |---|---|---|---|---|
-| Running a program: dispatch, `FOR`, `IF`, program store | 4,541 | 506 | 5,047 | 3,100 |
+| Running a program: dispatch, `FOR`, `IF`, program store | 4,530 | 506 | 5,036 | 3,100 |
 | Typing and listing: editor, tokeniser, `LIST`, keyword table | 2,251 | 0 | 2,251 | 2,800 |
-| Expressions, variables, arrays, `DEF FN` | 3,184 | 295 | 3,479 | 2,300 |
-| Strings and their storage | 1,752 | 835 | 2,587 | 1,600 |
+| Expressions, variables, arrays, `DEF FN` | 3,194 | 295 | 3,489 | 2,300 |
+| Strings and their storage | 1,992 | 0 | 1,992 | 1,600 |
 | Numbers: arithmetic, conversion, text, `SIN` to `RND` | 3,089 | 2,044 | 5,133 | 3,300 |
 | `PRINT`, `PRINT USING`, `INPUT`, `READ` | 1,230 | 0 | 1,230 | 1,500 |
 | Drawing and sprites | 684 | 1,547 | 2,231 | 2,500 |
@@ -66,7 +66,7 @@ addresses of the file routines ($6A0E to $73E5) say about 2,500, so 1,000 bytes 
 | Files, tape and cartridge devices | 2,829 | 1,209 | 4,038 | 2,500 |
 | Traps, error messages | 331 | 673 | 1,004 | 900 |
 | Glue and the rest | 422 | 61 | 483 | 300 |
-| **Total** | **20,432** | **9,125** | **29,557** | **22,300** |
+| **Total** | **20,671** | **8,290** | **28,961** | **22,300** |
 
 The disk statements' own work is in the disk ROM already; the main ROM has only their heads, which call the disk ROM's hooks. The disk ROM
 is full, so nothing more goes there.
@@ -109,6 +109,7 @@ Joost, 2026-12-24: the places before the shrinking.
 | Keywords, numbers and `LIST` | a line is crunched from left to right into `KBUF` and listed through `BUF`, a whole line at a time; the state is one published byte ([calls](../evidence/crunchflow_probe.out), [long lines](../evidence/listlong_probe.out)) | about 2,200 bytes less, and up to a third faster than the VG-8020 ([times](../evidence/listspeed_probe.out)) |
 | Storing, `DELETE`, `RENUM`, `AUTO` | the old line goes, room is made, the links are remade from there on; `RENUM` turns the numbers behind `GOTO` into addresses and back ([writes](../evidence/linestore_probe.out)) | about 850 bytes less, no work cells, and a third faster than the VG-8020 ([times](../evidence/storespeed_probe.out)) |
 | The text of a number, `PRINT USING` | one routine for `PRINT`, `STR$` and `PRINT USING`, told by a format byte, the columns and the places ([entry](../evidence/pufout_probe.out), [983 cases](../evidence/usingmany_probe.out)) | about 1,550 bytes less, no work cells, and 14 to 41% faster than the VG-8020 ([times](../evidence/printspeed_probe.out)) |
+| Strings | the collector looks through all descriptors for each string it moves ([times](../evidence/gcwalk_probe.out)) | about 600 bytes less; no sort list, and a quarter faster than the VG-8020, but far slower than ours was |
 
 ### Keywords, numbers and `LIST`
 

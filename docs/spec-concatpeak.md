@@ -32,7 +32,7 @@ keeps moving is a claim with a shelf life.
 
 ## 2. The real mechanism
 
-`sh_append` ([overflow/strheap.asm `sh_append`](../overflow/strheap.asm)) — op 2, the concat
+`sh_append` (overflow/strheap.asm `sh_append`) — op 2, the concat
 accumulator step — **never appends in place.** For any non-empty total it:
 
 ```
@@ -134,7 +134,7 @@ open half on every run: **65/65 gated rows agree, 7 reported.**
 
 ## 7. What shipped, and what it cost
 
-`sap_try_extend` in [overflow/strheap.asm](../overflow/strheap.asm). The heap grows
+`sap_try_extend` in overflow/strheap.asm. The heap grows
 **downward from `FRETOP`** (`heap_alloc`: `candidate = FRETOP - LEN`, then
 `ld (FRETOP),hl`), so the most recent body sits exactly **at** `FRETOP` — and in
 `A$ + B$` that body is the operand-1 snapshot `str_concat_tail` made one step

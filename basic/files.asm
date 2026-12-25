@@ -293,6 +293,7 @@ pnf_len:
 ; MS-BASIC's file-name parse ($6A0E), which a disk ROM's FILES calls (CALBAS): the name is a string
 ; expression at HL; out as ms_fname (FILNAM, HL past the expression, A = D = the drive).
 ; Measured: evidence/AE_nmscalbas_ref.out.
+                include "basic/strjoin.asm"
     IF BASICINT_PINS
                 ds      $6A0E - $, $00
     ENDIF
@@ -704,6 +705,7 @@ zb_error:
                 jp      raise_error
 
 
+                include "basic/strstore.asm"
     IF BASICINT_PINS
                 ds      $6CF3 - $, $00
 basicint_6cf3:

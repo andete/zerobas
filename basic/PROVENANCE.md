@@ -5323,7 +5323,11 @@ VG-8020; the cells are the published `FRETOP`, `STKTOP` and `TEMPPT`. No referen
 was read, hashed or disassembled.
 
 **Code: own design.** The operations the string tenant (overflow/strheap.asm) did, rewritten to
-raise their errors at once; the tenant keeps the collector, the searches and the parses.
+raise their errors at once.
+
+**The collector (2026-12-25), basic/strspace.asm.** Own code. That the reference looks for the highest string again for each one it
+moves is concluded from its times: they grow with the number of strings times the number of descriptors, and a collection without
+garbage costs the same ([`gcwalk_probe.py`](../evidence/gcwalk_probe.py)). `TEMP9` is the MSX2 Technical Handbook's cell for this work.
 
 ## `FOR` and `NEXT` rewritten (2026-12-23) — basic/fat.asm, basic/program.asm
 

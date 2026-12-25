@@ -15,7 +15,7 @@ segment of every main routine below is read from that sym). Raw instruments, bes
 ## 0. Verdict in one screen
 
 * **189 code references** (comment lines excluded): main 62 (seg A 52, seg C 7, seg D 2, seg F 1),
-  tenant 127 (all in [sub/strheap.asm](sub/strheap.asm), sub page 0). No other tenant, no disk.rom
+  tenant 127 (all in sub/strheap.asm, sub page 0). No other tenant, no disk.rom
   code and no sub2 code touches an SH_* cell; no `equ SH_*` alias exists. **Nobody borrows the
   block as scratch.** Non-code mentions: [sub/equates.inc](sub/equates.inc):69 (comment),
   [tools/ram-width-allow.txt](tools/ram-width-allow.txt):26 (`basic SH_BASE/SH_OP disputed` — a
@@ -85,7 +85,7 @@ Appendix A lists all 189 lines (file:line, routine, op, side, region). Summary:
 | 20 | CTL_RESET | `ctl_reset` :273 (op; raw `sr_inl0`) | — | :2121 PTR, :2124 ERR | none (both results unread) |
 
 (`:n` without a file = [basic/str-engine.asm](basic/str-engine.asm) for main rows,
-[sub/strheap.asm](sub/strheap.asm) for tenant rows.)
+sub/strheap.asm for tenant rows.)
 
 ### 1.2 By region (main segments per s9_plan §0, re-read from today's sym)
 
@@ -514,50 +514,50 @@ tenant writes of SH_LEN/SH_SRC under ops 13/19 are VAL's RESULTS.)
 
 | op | side | file:line | routine | region | cell | instruction |
 |---|---|---|---|---|---|---|
-| 0 | tenant reads arg | [sub/strheap.asm:194](sub/strheap.asm:194) | she_alloc | sub p0 | SH_LEN | `ld a,(SH_LEN)` |
-| 0 | tenant writes result | [sub/strheap.asm:197](sub/strheap.asm:197) | she_alloc | sub p0 | SH_PTR | `ld (SH_PTR),hl` |
-| 0 | tenant writes result | [sub/strheap.asm:199](sub/strheap.asm:199) | she_alloc | sub p0 | SH_ERR | `ld (SH_ERR),a` |
-| 0 | tenant writes result | [sub/strheap.asm:203](sub/strheap.asm:203) | she_oom | sub p0 | SH_ERR | `ld (SH_ERR),a` |
+| 0 | tenant reads arg | sub/strheap.asm:194 | she_alloc | sub p0 | SH_LEN | `ld a,(SH_LEN)` |
+| 0 | tenant writes result | sub/strheap.asm:197 | she_alloc | sub p0 | SH_PTR | `ld (SH_PTR),hl` |
+| 0 | tenant writes result | sub/strheap.asm:199 | she_alloc | sub p0 | SH_ERR | `ld (SH_ERR),a` |
+| 0 | tenant writes result | sub/strheap.asm:203 | she_oom | sub p0 | SH_ERR | `ld (SH_ERR),a` |
 | 0 (nested inside 9) | main writes arg | [basic/str-engine.asm:1710](basic/str-engine.asm:1710) | mid_own | main seg A | SH_LEN | `ld (SH_LEN),a` |
 | 0 (nested inside 9) | main reads result | [basic/str-engine.asm:1713](basic/str-engine.asm:1713) | mid_own | main seg A | SH_ERR | `ld a,(SH_ERR)` |
 | 0 (nested inside 9) | main reads result | [basic/str-engine.asm:1716](basic/str-engine.asm:1716) | mid_own | main seg A | SH_DEST | `ld hl,(SH_DEST)` |
 | 0 (nested inside 9) | main reads result | [basic/str-engine.asm:1725](basic/str-engine.asm:1725) | mid_own | main seg A | SH_PTR | `ld de,(SH_PTR)` |
-| 1 | tenant writes result | [sub/strheap.asm:189](sub/strheap.asm:189) | she_gc | sub p0 | SH_PTR | `ld (SH_PTR),hl` |
-| 1 | tenant writes result | [sub/strheap.asm:191](sub/strheap.asm:191) | she_gc | sub p0 | SH_ERR | `ld (SH_ERR),a` |
+| 1 | tenant writes result | sub/strheap.asm:189 | she_gc | sub p0 | SH_PTR | `ld (SH_PTR),hl` |
+| 1 | tenant writes result | sub/strheap.asm:191 | she_gc | sub p0 | SH_ERR | `ld (SH_ERR),a` |
 | 2 | main writes arg | [basic/str-engine.asm:774](basic/str-engine.asm:774) | sct_loop | main seg A | SH_SRC | `ld (SH_SRC),hl` |
 | 2 | main writes arg | [basic/str-engine.asm:777](basic/str-engine.asm:777) | sct_loop | main seg A | SH_DEST | `ld (SH_DEST),hl` |
 | 2 | main reads result | [basic/str-engine.asm:782](basic/str-engine.asm:782) | sct_loop | main seg A | SH_ERR | `ld a,(SH_ERR)` |
 | 2 | main reads result | [basic/str-engine.asm:862](basic/str-engine.asm:862) | sct_append_err | main seg A | SH_ERR | `ld a,(SH_ERR)` |
-| 2 | tenant reads arg | [sub/strheap.asm:1668](sub/strheap.asm:1668) | sh_append | sub p0 | SH_DEST | `ld hl,(SH_DEST)` |
-| 2 | tenant reads arg | [sub/strheap.asm:1671](sub/strheap.asm:1671) | sh_append | sub p0 | SH_SRC | `ld hl,(SH_SRC)` |
-| 2 | tenant reads arg | [sub/strheap.asm:1692](sub/strheap.asm:1692) | sap_ok | sub p0 | SH_DEST | `ld hl,(SH_DEST)` |
-| 2 | tenant reads arg | [sub/strheap.asm:1694](sub/strheap.asm:1694) | sap_ok | sub p0 | SH_SRC | `ld hl,(SH_SRC)` |
-| 2 | tenant reads arg | [sub/strheap.asm:1698](sub/strheap.asm:1698) | sap_ok | sub p0 | SH_DEST | `ld hl,(SH_DEST)` |
-| 2 | tenant writes result | [sub/strheap.asm:1705](sub/strheap.asm:1705) | sap_ok | sub p0 | SH_ERR | `ld (SH_ERR),a` |
-| 2 | tenant reads arg | [sub/strheap.asm:1708](sub/strheap.asm:1708) | sap_empty | sub p0 | SH_DEST | `ld hl,(SH_DEST)` |
-| 2 | tenant writes result | [sub/strheap.asm:1715](sub/strheap.asm:1715) | sap_empty | sub p0 | SH_ERR | `ld (SH_ERR),a` |
-| 2 | tenant reads arg | [sub/strheap.asm:1726](sub/strheap.asm:1726) | sap_release | sub p0 | SH_SRC | `ld hl,(SH_SRC)` |
-| 2 | tenant writes result | [sub/strheap.asm:1745](sub/strheap.asm:1745) | sap_oom | sub p0 | SH_ERR | `ld (SH_ERR),a` |
-| 2 | tenant writes result | [sub/strheap.asm:1749](sub/strheap.asm:1749) | sap_toolong | sub p0 | SH_ERR | `ld (SH_ERR),a` |
-| 2 | tenant reads arg | [sub/strheap.asm:1791](sub/strheap.asm:1791) | sap_try_extend | sub p0 | SH_DEST | `ld hl,(SH_DEST)` |
-| 2 | tenant reads arg | [sub/strheap.asm:1841](sub/strheap.asm:1841) | sate_fits | sub p0 | SH_DEST | `ld hl,(SH_DEST)` |
-| 2 | tenant reads arg | [sub/strheap.asm:1855](sub/strheap.asm:1855) | sate_fits | sub p0 | SH_SRC | `ld hl,(SH_SRC)` |
-| 2 | tenant reads arg | [sub/strheap.asm:1864](sub/strheap.asm:1864) | sate_write | sub p0 | SH_DEST | `ld hl,(SH_DEST)` |
-| 2 | tenant writes result | [sub/strheap.asm:1872](sub/strheap.asm:1872) | sate_write | sub p0 | SH_ERR | `ld (SH_ERR),a` |
+| 2 | tenant reads arg | sub/strheap.asm:1668 | sh_append | sub p0 | SH_DEST | `ld hl,(SH_DEST)` |
+| 2 | tenant reads arg | sub/strheap.asm:1671 | sh_append | sub p0 | SH_SRC | `ld hl,(SH_SRC)` |
+| 2 | tenant reads arg | sub/strheap.asm:1692 | sap_ok | sub p0 | SH_DEST | `ld hl,(SH_DEST)` |
+| 2 | tenant reads arg | sub/strheap.asm:1694 | sap_ok | sub p0 | SH_SRC | `ld hl,(SH_SRC)` |
+| 2 | tenant reads arg | sub/strheap.asm:1698 | sap_ok | sub p0 | SH_DEST | `ld hl,(SH_DEST)` |
+| 2 | tenant writes result | sub/strheap.asm:1705 | sap_ok | sub p0 | SH_ERR | `ld (SH_ERR),a` |
+| 2 | tenant reads arg | sub/strheap.asm:1708 | sap_empty | sub p0 | SH_DEST | `ld hl,(SH_DEST)` |
+| 2 | tenant writes result | sub/strheap.asm:1715 | sap_empty | sub p0 | SH_ERR | `ld (SH_ERR),a` |
+| 2 | tenant reads arg | sub/strheap.asm:1726 | sap_release | sub p0 | SH_SRC | `ld hl,(SH_SRC)` |
+| 2 | tenant writes result | sub/strheap.asm:1745 | sap_oom | sub p0 | SH_ERR | `ld (SH_ERR),a` |
+| 2 | tenant writes result | sub/strheap.asm:1749 | sap_toolong | sub p0 | SH_ERR | `ld (SH_ERR),a` |
+| 2 | tenant reads arg | sub/strheap.asm:1791 | sap_try_extend | sub p0 | SH_DEST | `ld hl,(SH_DEST)` |
+| 2 | tenant reads arg | sub/strheap.asm:1841 | sate_fits | sub p0 | SH_DEST | `ld hl,(SH_DEST)` |
+| 2 | tenant reads arg | sub/strheap.asm:1855 | sate_fits | sub p0 | SH_SRC | `ld hl,(SH_SRC)` |
+| 2 | tenant reads arg | sub/strheap.asm:1864 | sate_write | sub p0 | SH_DEST | `ld hl,(SH_DEST)` |
+| 2 | tenant writes result | sub/strheap.asm:1872 | sate_write | sub p0 | SH_ERR | `ld (SH_ERR),a` |
 | 3 | main writes arg | [basic/str-engine.asm:607](basic/str-engine.asm:607) | str_temp_alloc | main seg A | SH_LEN | `ld (SH_LEN),a` |
 | 3 | main reads result | [basic/str-engine.asm:610](basic/str-engine.asm:610) | str_temp_alloc | main seg A | SH_ERR | `ld a,(SH_ERR)` |
 | 3 | main reads result | [basic/str-engine.asm:620](basic/str-engine.asm:620) | str_temp_alloc | main seg A | SH_PTR | `ld hl,(SH_PTR)` |
 | 3 | main reads result | [basic/str-engine.asm:623](basic/str-engine.asm:623) | sta_ok | main seg A | SH_PTR | `ld hl,(SH_PTR)` |
 | 3 | main reads result | [basic/str-engine.asm:624](basic/str-engine.asm:624) | sta_ok | main seg A | SH_PTR2 | `ld de,(SH_PTR2)` |
-| 3 | tenant reads arg | [sub/strheap.asm:212](sub/strheap.asm:212) | she_temp_alloc | sub p0 | SH_LEN | `ld a,(SH_LEN)` |
-| 3 | tenant writes result | [sub/strheap.asm:215](sub/strheap.asm:215) | she_temp_alloc | sub p0 | SH_PTR | `ld (SH_PTR),hl` |
-| 3 | tenant writes result | [sub/strheap.asm:216](sub/strheap.asm:216) | she_temp_alloc | sub p0 | SH_PTR2 | `ld (SH_PTR2),de` |
-| 3 | tenant writes result | [sub/strheap.asm:218](sub/strheap.asm:218) | she_temp_alloc | sub p0 | SH_ERR | `ld (SH_ERR),a` |
-| 3 | tenant writes result | [sub/strheap.asm:222](sub/strheap.asm:222) | she_ta_full | sub p0 | SH_ERR | `ld (SH_ERR),a` |
-| 4 | tenant writes result | [sub/strheap.asm:355](sub/strheap.asm:355) | she_sn_full | sub p0 | SH_ERR | `ld (SH_ERR),a` |
-| 4 (+16/21 fallthrough) | tenant reads arg | [sub/strheap.asm:335](sub/strheap.asm:335) | she_snapshot | sub p0 | SH_SRC | `ld hl,(SH_SRC)` |
-| 4 (+16/21 fallthrough) | tenant writes result | [sub/strheap.asm:340](sub/strheap.asm:340) | she_snapshot | sub p0 | SH_PTR | `ld (SH_PTR),hl` |
-| 4 (+16/21 fallthrough) | tenant writes result | [sub/strheap.asm:342](sub/strheap.asm:342) | she_snapshot | sub p0 | SH_ERR | `ld (SH_ERR),a` |
+| 3 | tenant reads arg | sub/strheap.asm:212 | she_temp_alloc | sub p0 | SH_LEN | `ld a,(SH_LEN)` |
+| 3 | tenant writes result | sub/strheap.asm:215 | she_temp_alloc | sub p0 | SH_PTR | `ld (SH_PTR),hl` |
+| 3 | tenant writes result | sub/strheap.asm:216 | she_temp_alloc | sub p0 | SH_PTR2 | `ld (SH_PTR2),de` |
+| 3 | tenant writes result | sub/strheap.asm:218 | she_temp_alloc | sub p0 | SH_ERR | `ld (SH_ERR),a` |
+| 3 | tenant writes result | sub/strheap.asm:222 | she_ta_full | sub p0 | SH_ERR | `ld (SH_ERR),a` |
+| 4 | tenant writes result | sub/strheap.asm:355 | she_sn_full | sub p0 | SH_ERR | `ld (SH_ERR),a` |
+| 4 (+16/21 fallthrough) | tenant reads arg | sub/strheap.asm:335 | she_snapshot | sub p0 | SH_SRC | `ld hl,(SH_SRC)` |
+| 4 (+16/21 fallthrough) | tenant writes result | sub/strheap.asm:340 | she_snapshot | sub p0 | SH_PTR | `ld (SH_PTR),hl` |
+| 4 (+16/21 fallthrough) | tenant writes result | sub/strheap.asm:342 | she_snapshot | sub p0 | SH_ERR | `ld (SH_ERR),a` |
 | 4/16/21 | main writes arg | [basic/str-engine.asm:693](basic/str-engine.asm:693) | sst_op | main seg A | SH_OP | `ld (SH_OP),a` |
 | 4/16/21 | main writes arg | [basic/str-engine.asm:695](basic/str-engine.asm:695) | sst_op | main seg A | SH_SRC | `ld (SH_SRC),hl` |
 | 4/16/21 | main reads result | [basic/str-engine.asm:697](basic/str-engine.asm:697) | sst_op | main seg A | SH_ERR | `ld a,(SH_ERR)` |
@@ -566,30 +566,30 @@ tenant writes of SH_LEN/SH_SRC under ops 13/19 are VAL's RESULTS.)
 | 5 | main writes arg | [basic/str-engine.asm:918](basic/str-engine.asm:918) | str_temp_slice | main seg A | SH_START | `ld (SH_START),a` |
 | 5 | main writes arg | [basic/str-engine.asm:920](basic/str-engine.asm:920) | str_temp_slice | main seg A | SH_COUNT | `ld (SH_COUNT),a` |
 | 5 | main writes arg | [basic/str-engine.asm:922](basic/str-engine.asm:922) | str_temp_slice | main seg A | SH_OP | `ld (SH_OP),a` |
-| 5 | tenant writes result | [sub/strheap.asm:184](sub/strheap.asm:184) | she_slice_op | sub p0 | SH_ERR | `ld (SH_ERR),a` |
-| 5 | tenant reads arg | [sub/strheap.asm:379](sub/strheap.asm:379) | she_slice | sub p0 | SH_SRC | `ld hl,(SH_SRC)` |
-| 5 | tenant reads arg | [sub/strheap.asm:380](sub/strheap.asm:380) | she_slice | sub p0 | SH_START | `ld bc,(SH_START)` |
-| 5 | tenant reads arg | [sub/strheap.asm:432](sub/strheap.asm:432) | she_slice_new | sub p0 | SH_COUNT | `ld a,(SH_COUNT)` |
-| 5 | tenant reads arg | [sub/strheap.asm:444](sub/strheap.asm:444) | she_slice_new | sub p0 | SH_SRC | `ld hl,(SH_SRC)` |
-| 5 | tenant reads arg | [sub/strheap.asm:449](sub/strheap.asm:449) | she_slice_new | sub p0 | SH_START | `ld a,(SH_START)` |
-| 5 | tenant reads arg | [sub/strheap.asm:454](sub/strheap.asm:454) | she_slice_new | sub p0 | SH_COUNT | `ld a,(SH_COUNT)` |
-| 5 | tenant reads arg | [sub/strheap.asm:466](sub/strheap.asm:466) | she_slice_ofs | sub p0 | SH_COUNT | `ld a,(SH_COUNT)` |
-| 5 | tenant reads arg | [sub/strheap.asm:472](sub/strheap.asm:472) | she_slice_ofs | sub p0 | SH_SRC | `ld hl,(SH_SRC)` |
-| 5 | tenant reads arg | [sub/strheap.asm:484](sub/strheap.asm:484) | she_slice_ofs | sub p0 | SH_START | `ld a,(SH_START)` |
-| 5 | tenant reads arg | [sub/strheap.asm:489](sub/strheap.asm:489) | she_slice_ofs | sub p0 | SH_COUNT | `ld a,(SH_COUNT)` |
-| 5 | tenant reads arg | [sub/strheap.asm:493](sub/strheap.asm:493) | she_slice_ofs | sub p0 | SH_SRC | `ld hl,(SH_SRC)` |
-| 5 | tenant reads arg | [sub/strheap.asm:504](sub/strheap.asm:504) | sso_empty | sub p0 | SH_SRC | `ld hl,(SH_SRC)` |
-| 6 | tenant reads arg | [sub/strheap.asm:1924](sub/strheap.asm:1924) | sh_hex_build | sub p0 | SH_NUM | `ld de,(SH_NUM)` |
-| 6 | tenant writes result | [sub/strheap.asm:1944](sub/strheap.asm:1944) | sh_hex_build | sub p0 | SH_PTR | `ld (SH_PTR),hl` |
-| 6 | tenant writes result | [sub/strheap.asm:1946](sub/strheap.asm:1946) | sh_hex_build | sub p0 | SH_ERR | `ld (SH_ERR),a` |
-| 6 | tenant writes result | [sub/strheap.asm:1966](sub/strheap.asm:1966) | shb_hex_full | sub p0 | SH_ERR | `ld (SH_ERR),a` |
+| 5 | tenant writes result | sub/strheap.asm:184 | she_slice_op | sub p0 | SH_ERR | `ld (SH_ERR),a` |
+| 5 | tenant reads arg | sub/strheap.asm:379 | she_slice | sub p0 | SH_SRC | `ld hl,(SH_SRC)` |
+| 5 | tenant reads arg | sub/strheap.asm:380 | she_slice | sub p0 | SH_START | `ld bc,(SH_START)` |
+| 5 | tenant reads arg | sub/strheap.asm:432 | she_slice_new | sub p0 | SH_COUNT | `ld a,(SH_COUNT)` |
+| 5 | tenant reads arg | sub/strheap.asm:444 | she_slice_new | sub p0 | SH_SRC | `ld hl,(SH_SRC)` |
+| 5 | tenant reads arg | sub/strheap.asm:449 | she_slice_new | sub p0 | SH_START | `ld a,(SH_START)` |
+| 5 | tenant reads arg | sub/strheap.asm:454 | she_slice_new | sub p0 | SH_COUNT | `ld a,(SH_COUNT)` |
+| 5 | tenant reads arg | sub/strheap.asm:466 | she_slice_ofs | sub p0 | SH_COUNT | `ld a,(SH_COUNT)` |
+| 5 | tenant reads arg | sub/strheap.asm:472 | she_slice_ofs | sub p0 | SH_SRC | `ld hl,(SH_SRC)` |
+| 5 | tenant reads arg | sub/strheap.asm:484 | she_slice_ofs | sub p0 | SH_START | `ld a,(SH_START)` |
+| 5 | tenant reads arg | sub/strheap.asm:489 | she_slice_ofs | sub p0 | SH_COUNT | `ld a,(SH_COUNT)` |
+| 5 | tenant reads arg | sub/strheap.asm:493 | she_slice_ofs | sub p0 | SH_SRC | `ld hl,(SH_SRC)` |
+| 5 | tenant reads arg | sub/strheap.asm:504 | sso_empty | sub p0 | SH_SRC | `ld hl,(SH_SRC)` |
+| 6 | tenant reads arg | sub/strheap.asm:1924 | sh_hex_build | sub p0 | SH_NUM | `ld de,(SH_NUM)` |
+| 6 | tenant writes result | sub/strheap.asm:1944 | sh_hex_build | sub p0 | SH_PTR | `ld (SH_PTR),hl` |
+| 6 | tenant writes result | sub/strheap.asm:1946 | sh_hex_build | sub p0 | SH_ERR | `ld (SH_ERR),a` |
+| 6 | tenant writes result | sub/strheap.asm:1966 | shb_hex_full | sub p0 | SH_ERR | `ld (SH_ERR),a` |
 | 6/7/14 | main writes arg | [basic/str-engine.asm:1831](basic/str-engine.asm:1831) | str_fn_radix | main seg A | SH_NUM | `ld (SH_NUM),de` |
 | 6/7/8/14 | main writes arg | [basic/str-engine.asm:1857](basic/str-engine.asm:1857) | shx_op_tail | main seg A | SH_OP | `ld (SH_OP),a` |
 | 6/7/8/14 | main reads result | [basic/str-engine.asm:1870](basic/str-engine.asm:1870) | shx_finish | main seg A | SH_ERR | `ld a,(SH_ERR)` |
-| 7 | tenant reads arg | [sub/strheap.asm:2237](sub/strheap.asm:2237) | sh_oct_build | sub p0 | SH_NUM | `ld de,(SH_NUM)` |
-| 7 | tenant writes result | [sub/strheap.asm:2265](sub/strheap.asm:2265) | sho_last | sub p0 | SH_PTR | `ld (SH_PTR),hl` |
-| 7 | tenant writes result | [sub/strheap.asm:2267](sub/strheap.asm:2267) | sho_last | sub p0 | SH_ERR | `ld (SH_ERR),a` |
-| 7 | tenant writes result | [sub/strheap.asm:2287](sub/strheap.asm:2287) | shb_oct_full | sub p0 | SH_ERR | `ld (SH_ERR),a` |
+| 7 | tenant reads arg | sub/strheap.asm:2237 | sh_oct_build | sub p0 | SH_NUM | `ld de,(SH_NUM)` |
+| 7 | tenant writes result | sub/strheap.asm:2265 | sho_last | sub p0 | SH_PTR | `ld (SH_PTR),hl` |
+| 7 | tenant writes result | sub/strheap.asm:2267 | sho_last | sub p0 | SH_ERR | `ld (SH_ERR),a` |
+| 7 | tenant writes result | sub/strheap.asm:2287 | shb_oct_full | sub p0 | SH_ERR | `ld (SH_ERR),a` |
 | 8 | main writes arg | [basic/str-engine.asm:1227](basic/str-engine.asm:1227) | str_fn_chr | main seg A | SH_LEN | `ld (SH_LEN),a` |
 | 8 | main writes arg | [basic/str-engine.asm:1229](basic/str-engine.asm:1229) | str_fn_chr | main seg A | SH_FILLBYTE | `ld (SH_FILLBYTE),a` |
 | 8 | main writes arg | [basic/str-engine.asm:1909](basic/str-engine.asm:1909) | str_fn_space | main seg A | SH_LEN | `ld (SH_LEN),a` |
@@ -597,109 +597,109 @@ tenant writes of SH_LEN/SH_SRC under ops 13/19 are VAL's RESULTS.)
 | 8 | main writes arg | [basic/str-engine.asm:2014](basic/str-engine.asm:2014) | sfg_close | main seg A | SH_FILLBYTE | `ld (SH_FILLBYTE),a` |
 | 8 | main writes arg | [basic/str-engine.asm:2016](basic/str-engine.asm:2016) | sfg_close | main seg A | SH_LEN | `ld (SH_LEN),a` |
 | 8 | main writes arg | [basic/str-engine.asm:2018](basic/str-engine.asm:2018) | sfg_close | main seg A | SH_OP | `ld (SH_OP),a` |
-| 8 | tenant reads arg | [sub/strheap.asm:2327](sub/strheap.asm:2327) | sh_fill | sub p0 | SH_LEN | `ld a,(SH_LEN)` |
-| 8 | tenant writes result | [sub/strheap.asm:2330](sub/strheap.asm:2330) | sh_fill | sub p0 | SH_PTR | `ld (SH_PTR),hl` |
-| 8 | tenant writes result | [sub/strheap.asm:2332](sub/strheap.asm:2332) | sh_fill | sub p0 | SH_ERR | `ld (SH_ERR),a` |
-| 8 | tenant reads arg | [sub/strheap.asm:2339](sub/strheap.asm:2339) | shf_fill | sub p0 | SH_LEN | `ld a,(SH_LEN)` |
-| 8 | tenant reads arg | [sub/strheap.asm:2341](sub/strheap.asm:2341) | shf_fill | sub p0 | SH_FILLBYTE | `ld a,(SH_FILLBYTE)` |
-| 8 | tenant writes result | [sub/strheap.asm:2349](sub/strheap.asm:2349) | shf_full | sub p0 | SH_ERR | `ld (SH_ERR),a` |
+| 8 | tenant reads arg | sub/strheap.asm:2327 | sh_fill | sub p0 | SH_LEN | `ld a,(SH_LEN)` |
+| 8 | tenant writes result | sub/strheap.asm:2330 | sh_fill | sub p0 | SH_PTR | `ld (SH_PTR),hl` |
+| 8 | tenant writes result | sub/strheap.asm:2332 | sh_fill | sub p0 | SH_ERR | `ld (SH_ERR),a` |
+| 8 | tenant reads arg | sub/strheap.asm:2339 | shf_fill | sub p0 | SH_LEN | `ld a,(SH_LEN)` |
+| 8 | tenant reads arg | sub/strheap.asm:2341 | shf_fill | sub p0 | SH_FILLBYTE | `ld a,(SH_FILLBYTE)` |
+| 8 | tenant writes result | sub/strheap.asm:2349 | shf_full | sub p0 | SH_ERR | `ld (SH_ERR),a` |
 | 9 | main writes arg | [basic/str-engine.asm:1661](basic/str-engine.asm:1661) | ems_close | main seg A | SH_NUM | `ld (SH_NUM),de` |
 | 9 | main writes arg | [basic/str-engine.asm:1662](basic/str-engine.asm:1662) | ems_close | main seg A | SH_START | `ld (SH_START),bc` |
 | 9 | main writes arg | [basic/str-engine.asm:1665](basic/str-engine.asm:1665) | ems_close | main seg A | SH_SRC | `ld (SH_SRC),hl` |
 | 9 | main writes arg | [basic/str-engine.asm:1669](basic/str-engine.asm:1669) | ems_close | main seg A | SH_DEST | `ld (SH_DEST),hl` |
 | 9 | main reads result | [basic/str-engine.asm:1674](basic/str-engine.asm:1674) | ems_close | main seg A | SH_ERR | `ld a,(SH_ERR)` |
-| 9 | tenant reads arg | [sub/strheap.asm:2365](sub/strheap.asm:2365) | sh_mid_store | sub p0 | SH_START | `ld bc,(SH_START)` |
-| 9 | tenant reads arg | [sub/strheap.asm:2373](sub/strheap.asm:2373) | sh_mid_store | sub p0 | SH_DEST | `ld hl,(SH_DEST)` |
-| 9 | tenant reads arg | [sub/strheap.asm:2380](sub/strheap.asm:2380) | sh_mid_store | sub p0 | SH_NUM | `ld de,(SH_NUM)` |
-| 9 | tenant reads arg | [sub/strheap.asm:2394](sub/strheap.asm:2394) | smd_have_cap | sub p0 | SH_SRC | `ld hl,(SH_SRC)` |
-| 9 | tenant reads arg | [sub/strheap.asm:2409](sub/strheap.asm:2409) | smd_k | sub p0 | SH_DEST | `ld hl,(SH_DEST)` |
-| 9 | tenant reads arg | [sub/strheap.asm:2415](sub/strheap.asm:2415) | smd_k | sub p0 | SH_START | `ld hl,(SH_START)` |
-| 9 | tenant writes result | [sub/strheap.asm:2433](sub/strheap.asm:2433) | smd_done | sub p0 | SH_ERR | `ld (SH_ERR),a` |
-| 9 | tenant writes result | [sub/strheap.asm:2437](sub/strheap.asm:2437) | smd_range | sub p0 | SH_ERR | `ld (SH_ERR),a` |
+| 9 | tenant reads arg | sub/strheap.asm:2365 | sh_mid_store | sub p0 | SH_START | `ld bc,(SH_START)` |
+| 9 | tenant reads arg | sub/strheap.asm:2373 | sh_mid_store | sub p0 | SH_DEST | `ld hl,(SH_DEST)` |
+| 9 | tenant reads arg | sub/strheap.asm:2380 | sh_mid_store | sub p0 | SH_NUM | `ld de,(SH_NUM)` |
+| 9 | tenant reads arg | sub/strheap.asm:2394 | smd_have_cap | sub p0 | SH_SRC | `ld hl,(SH_SRC)` |
+| 9 | tenant reads arg | sub/strheap.asm:2409 | smd_k | sub p0 | SH_DEST | `ld hl,(SH_DEST)` |
+| 9 | tenant reads arg | sub/strheap.asm:2415 | smd_k | sub p0 | SH_START | `ld hl,(SH_START)` |
+| 9 | tenant writes result | sub/strheap.asm:2433 | smd_done | sub p0 | SH_ERR | `ld (SH_ERR),a` |
+| 9 | tenant writes result | sub/strheap.asm:2437 | smd_range | sub p0 | SH_ERR | `ld (SH_ERR),a` |
 | 10 | main writes arg | [basic/str-engine.asm:2254](basic/str-engine.asm:2254) | str_cmp_bits | main seg A | SH_SRC | `ld (SH_SRC),hl` |
 | 10 | main writes arg | [basic/str-engine.asm:2255](basic/str-engine.asm:2255) | str_cmp_bits | main seg A | SH_DEST | `ld (SH_DEST),de` |
 | 10 | main reads result | [basic/str-engine.asm:2258](basic/str-engine.asm:2258) | str_cmp_bits | main seg A | SH_LEN | `ld a,(SH_LEN)` |
-| 10 | tenant reads arg | [sub/strheap.asm:164](sub/strheap.asm:164) | she_cmp_op | sub p0 | SH_SRC | `ld hl,(SH_SRC)` |
-| 10 | tenant reads arg | [sub/strheap.asm:165](sub/strheap.asm:165) | she_cmp_op | sub p0 | SH_DEST | `ld de,(SH_DEST)` |
-| 10 | tenant writes result | [sub/strheap.asm:167](sub/strheap.asm:167) | she_cmp_op | sub p0 | SH_LEN | `ld (SH_LEN),a` |
-| 10 | tenant writes result | [sub/strheap.asm:170](sub/strheap.asm:170) | she_cmp_op | sub p0 | SH_ERR | `ld (SH_ERR),a` |
-| 10 | tenant reads arg | [sub/strheap.asm:175](sub/strheap.asm:175) | she_cmp_op | sub p0 | SH_DEST | `ld hl,(SH_DEST)` |
-| 10 | tenant reads arg | [sub/strheap.asm:177](sub/strheap.asm:177) | she_cmp_op | sub p0 | SH_SRC | `ld hl,(SH_SRC)` |
+| 10 | tenant reads arg | sub/strheap.asm:164 | she_cmp_op | sub p0 | SH_SRC | `ld hl,(SH_SRC)` |
+| 10 | tenant reads arg | sub/strheap.asm:165 | she_cmp_op | sub p0 | SH_DEST | `ld de,(SH_DEST)` |
+| 10 | tenant writes result | sub/strheap.asm:167 | she_cmp_op | sub p0 | SH_LEN | `ld (SH_LEN),a` |
+| 10 | tenant writes result | sub/strheap.asm:170 | she_cmp_op | sub p0 | SH_ERR | `ld (SH_ERR),a` |
+| 10 | tenant reads arg | sub/strheap.asm:175 | she_cmp_op | sub p0 | SH_DEST | `ld hl,(SH_DEST)` |
+| 10 | tenant reads arg | sub/strheap.asm:177 | she_cmp_op | sub p0 | SH_SRC | `ld hl,(SH_SRC)` |
 | 11 | main writes arg | [basic/str-engine.asm:2141](basic/str-engine.asm:2141) | efi_p_ok | main seg A | SH_SRC | `ld (SH_SRC),hl` |
 | 11 | main writes arg | [basic/str-engine.asm:2144](basic/str-engine.asm:2144) | efi_p_ok | main seg A | SH_DEST | `ld (SH_DEST),hl` |
 | 11 | main writes arg | [basic/str-engine.asm:2145](basic/str-engine.asm:2145) | efi_p_ok | main seg A | SH_P | `ld (SH_P),bc` |
 | 11 | main reads result | [basic/str-engine.asm:2148](basic/str-engine.asm:2148) | efi_p_ok | main seg A | SH_PTR | `ld de,(SH_PTR)` |
-| 11 | tenant writes result | [sub/strheap.asm:161](sub/strheap.asm:161) | she_instr_op | sub p0 | SH_ERR | `ld (SH_ERR),a` |
-| 11 | tenant reads arg | [sub/strheap.asm:2533](sub/strheap.asm:2533) | sh_instr_search | sub p0 | SH_SRC | `ld ix,(SH_SRC)` |
-| 11 | tenant reads arg | [sub/strheap.asm:2534](sub/strheap.asm:2534) | sh_instr_search | sub p0 | SH_DEST | `ld iy,(SH_DEST)` |
-| 11 | tenant reads arg | [sub/strheap.asm:2535](sub/strheap.asm:2535) | sh_instr_search | sub p0 | SH_P | `ld bc,(SH_P)` |
-| 11 | tenant writes result | [sub/strheap.asm:2564](sub/strheap.asm:2564) | sis_empty_result | sub p0 | SH_PTR | `ld (SH_PTR),hl` |
-| 11 | tenant writes result | [sub/strheap.asm:2606](sub/strheap.asm:2606) | sis_cmp | sub p0 | SH_PTR | `ld (SH_PTR),hl` |
-| 11 | tenant writes result | [sub/strheap.asm:2631](sub/strheap.asm:2631) | sis_zero | sub p0 | SH_PTR | `ld (SH_PTR),hl` |
+| 11 | tenant writes result | sub/strheap.asm:161 | she_instr_op | sub p0 | SH_ERR | `ld (SH_ERR),a` |
+| 11 | tenant reads arg | sub/strheap.asm:2533 | sh_instr_search | sub p0 | SH_SRC | `ld ix,(SH_SRC)` |
+| 11 | tenant reads arg | sub/strheap.asm:2534 | sh_instr_search | sub p0 | SH_DEST | `ld iy,(SH_DEST)` |
+| 11 | tenant reads arg | sub/strheap.asm:2535 | sh_instr_search | sub p0 | SH_P | `ld bc,(SH_P)` |
+| 11 | tenant writes result | sub/strheap.asm:2564 | sis_empty_result | sub p0 | SH_PTR | `ld (SH_PTR),hl` |
+| 11 | tenant writes result | sub/strheap.asm:2606 | sis_cmp | sub p0 | SH_PTR | `ld (SH_PTR),hl` |
+| 11 | tenant writes result | sub/strheap.asm:2631 | sis_zero | sub p0 | SH_PTR | `ld (SH_PTR),hl` |
 | 12 | main writes arg | [basic/vars.asm:1093](basic/vars.asm:1093) | str_set_key | main seg C | SH_SRC | `ld (SH_SRC),hl` |
 | 12 | main writes arg | [basic/vars.asm:1110](basic/vars.asm:1110) | str_set_key | main seg C | SH_DEST | `ld (SH_DEST),hl` |
 | 12 | main writes arg | [basic/vars.asm:1112](basic/vars.asm:1112) | str_set_key | main seg C | SH_OP | `ld (SH_OP),a` |
 | 12 | main reads result | [basic/vars.asm:1118](basic/vars.asm:1118) | str_set_key | main seg C | SH_ERR | `ld a,(SH_ERR)` |
-| 12 | tenant reads arg | [sub/strheap.asm:2661](sub/strheap.asm:2661) | sh_var_store | sub p0 | SH_SRC | `ld hl,(SH_SRC)` |
-| 12 | tenant reads arg | [sub/strheap.asm:2662](sub/strheap.asm:2662) | sh_var_store | sub p0 | SH_DEST | `ld de,(SH_DEST)` |
-| 12 | tenant reads arg | [sub/strheap.asm:2665](sub/strheap.asm:2665) | sh_var_store | sub p0 | SH_SRC | `ld hl,(SH_SRC)` |
-| 12 | tenant writes result | [sub/strheap.asm:2672](sub/strheap.asm:2672) | sh_var_store | sub p0 | SH_ERR | `ld (SH_ERR),a` |
-| 12 | tenant reads arg | [sub/strheap.asm:2676](sub/strheap.asm:2676) | svs_copy | sub p0 | SH_SRC | `ld hl,(SH_SRC)` |
-| 12 | tenant reads arg | [sub/strheap.asm:2681](sub/strheap.asm:2681) | svs_copy | sub p0 | SH_SRC | `ld hl,(SH_SRC)` |
-| 12 | tenant reads arg | [sub/strheap.asm:2686](sub/strheap.asm:2686) | svs_copy | sub p0 | SH_SRC | `ld hl,(SH_SRC)` |
-| 12 | tenant reads arg | [sub/strheap.asm:2688](sub/strheap.asm:2688) | svs_copy | sub p0 | SH_DEST | `ld hl,(SH_DEST)` |
-| 12 | tenant writes result | [sub/strheap.asm:2696](sub/strheap.asm:2696) | svs_copy | sub p0 | SH_ERR | `ld (SH_ERR),a` |
-| 12 | tenant writes result | [sub/strheap.asm:2700](sub/strheap.asm:2700) | svs_oom | sub p0 | SH_ERR | `ld (SH_ERR),a` |
+| 12 | tenant reads arg | sub/strheap.asm:2661 | sh_var_store | sub p0 | SH_SRC | `ld hl,(SH_SRC)` |
+| 12 | tenant reads arg | sub/strheap.asm:2662 | sh_var_store | sub p0 | SH_DEST | `ld de,(SH_DEST)` |
+| 12 | tenant reads arg | sub/strheap.asm:2665 | sh_var_store | sub p0 | SH_SRC | `ld hl,(SH_SRC)` |
+| 12 | tenant writes result | sub/strheap.asm:2672 | sh_var_store | sub p0 | SH_ERR | `ld (SH_ERR),a` |
+| 12 | tenant reads arg | sub/strheap.asm:2676 | svs_copy | sub p0 | SH_SRC | `ld hl,(SH_SRC)` |
+| 12 | tenant reads arg | sub/strheap.asm:2681 | svs_copy | sub p0 | SH_SRC | `ld hl,(SH_SRC)` |
+| 12 | tenant reads arg | sub/strheap.asm:2686 | svs_copy | sub p0 | SH_SRC | `ld hl,(SH_SRC)` |
+| 12 | tenant reads arg | sub/strheap.asm:2688 | svs_copy | sub p0 | SH_DEST | `ld hl,(SH_DEST)` |
+| 12 | tenant writes result | sub/strheap.asm:2696 | svs_copy | sub p0 | SH_ERR | `ld (SH_ERR),a` |
+| 12 | tenant writes result | sub/strheap.asm:2700 | svs_oom | sub p0 | SH_ERR | `ld (SH_ERR),a` |
 | 13 | main writes arg | [basic/str-engine.asm:1084](basic/str-engine.asm:1084) | ev_ff_val | main seg A | SH_OP | `ld (SH_OP),a` |
 | 13 | main reads result | [basic/str-engine.asm:1096](basic/str-engine.asm:1096) | ev_ff_val | main seg A | SH_ERR | `ld a,(SH_ERR)` |
 | 13 | main reads result | [basic/str-engine.asm:1104](basic/str-engine.asm:1104) | ev_ff_val | main seg A | SH_LEN | `ld a,(SH_LEN)` |
-| 13 | tenant writes result | [sub/strheap.asm:2728](sub/strheap.asm:2728) | sh_val_parse | sub p0 | SH_LEN | `ld (SH_LEN),a` |
+| 13 | tenant writes result | sub/strheap.asm:2728 | sh_val_parse | sub p0 | SH_LEN | `ld (SH_LEN),a` |
 | 13/15/17/19 (shared reader) | main reads result | [basic/input.asm:399](basic/input.asm:399) | inm_ok | main seg A | SH_PTR | `ld de,(SH_PTR)` |
-| 13/19 | tenant writes result (VAL end) | [sub/strheap.asm:2752](sub/strheap.asm:2752) | svp_body | sub p0 | SH_SRC | `ld (SH_SRC),hl` |
-| 13/19 | tenant writes result (VAL end) | [sub/strheap.asm:2833](sub/strheap.asm:2833) | svp_flt | sub p0 | SH_SRC | `ld (SH_SRC),hl` |
-| 13/19 | tenant reads arg | [sub/strheap.asm:2854](sub/strheap.asm:2854) | svp_frel | sub p0 | SH_LEN | `ld a,(SH_LEN)` |
-| 13/19 | tenant writes result | [sub/strheap.asm:2869](sub/strheap.asm:2869) | svp_fok | sub p0 | SH_ERR | `ld (SH_ERR),a` |
-| 13/19 | tenant writes result | [sub/strheap.asm:2907](sub/strheap.asm:2907) | svp_t_f | sub p0 | SH_LEN | `ld (SH_LEN),a` |
-| 13/19 | tenant writes result | [sub/strheap.asm:2922](sub/strheap.asm:2922) | svp_done | sub p0 | SH_PTR | `ld (SH_PTR),de` |
-| 13/19 | tenant writes result | [sub/strheap.asm:2924](sub/strheap.asm:2924) | svp_done | sub p0 | SH_ERR | `ld (SH_ERR),a` |
-| 13/19 | tenant writes result | [sub/strheap.asm:2966](sub/strheap.asm:2966) | svp_berr | sub p0 | SH_ERR | `ld (SH_ERR),a` |
-| 13/19 | tenant writes result | [sub/strheap.asm:2968](sub/strheap.asm:2968) | svp_berr | sub p0 | SH_PTR | `ld (SH_PTR),de` |
-| 13/19 | tenant writes result (VAL end) | [sub/strheap.asm:3032](sub/strheap.asm:3032) | svp_bfin | sub p0 | SH_SRC | `ld (SH_SRC),de` |
-| 13/19 | tenant writes result | [sub/strheap.asm:3035](sub/strheap.asm:3035) | svp_bfin | sub p0 | SH_PTR | `ld (SH_PTR),de` |
-| 13/19 | tenant writes result | [sub/strheap.asm:3037](sub/strheap.asm:3037) | svp_bfin | sub p0 | SH_ERR | `ld (SH_ERR),a` |
-| 14 | tenant reads arg | [sub/strheap.asm:2188](sub/strheap.asm:2188) | sh_bin_build | sub p0 | SH_NUM | `ld hl,(SH_NUM)` |
-| 14 | tenant writes result | [sub/strheap.asm:2206](sub/strheap.asm:2206) | sbb_have | sub p0 | SH_PTR | `ld (SH_PTR),hl` |
-| 14 | tenant writes result | [sub/strheap.asm:2208](sub/strheap.asm:2208) | sbb_have | sub p0 | SH_ERR | `ld (SH_ERR),a` |
-| 14 | tenant writes result | [sub/strheap.asm:2233](sub/strheap.asm:2233) | sbb_full | sub p0 | SH_ERR | `ld (SH_ERR),a` |
+| 13/19 | tenant writes result (VAL end) | sub/strheap.asm:2752 | svp_body | sub p0 | SH_SRC | `ld (SH_SRC),hl` |
+| 13/19 | tenant writes result (VAL end) | sub/strheap.asm:2833 | svp_flt | sub p0 | SH_SRC | `ld (SH_SRC),hl` |
+| 13/19 | tenant reads arg | sub/strheap.asm:2854 | svp_frel | sub p0 | SH_LEN | `ld a,(SH_LEN)` |
+| 13/19 | tenant writes result | sub/strheap.asm:2869 | svp_fok | sub p0 | SH_ERR | `ld (SH_ERR),a` |
+| 13/19 | tenant writes result | sub/strheap.asm:2907 | svp_t_f | sub p0 | SH_LEN | `ld (SH_LEN),a` |
+| 13/19 | tenant writes result | sub/strheap.asm:2922 | svp_done | sub p0 | SH_PTR | `ld (SH_PTR),de` |
+| 13/19 | tenant writes result | sub/strheap.asm:2924 | svp_done | sub p0 | SH_ERR | `ld (SH_ERR),a` |
+| 13/19 | tenant writes result | sub/strheap.asm:2966 | svp_berr | sub p0 | SH_ERR | `ld (SH_ERR),a` |
+| 13/19 | tenant writes result | sub/strheap.asm:2968 | svp_berr | sub p0 | SH_PTR | `ld (SH_PTR),de` |
+| 13/19 | tenant writes result (VAL end) | sub/strheap.asm:3032 | svp_bfin | sub p0 | SH_SRC | `ld (SH_SRC),de` |
+| 13/19 | tenant writes result | sub/strheap.asm:3035 | svp_bfin | sub p0 | SH_PTR | `ld (SH_PTR),de` |
+| 13/19 | tenant writes result | sub/strheap.asm:3037 | svp_bfin | sub p0 | SH_ERR | `ld (SH_ERR),a` |
+| 14 | tenant reads arg | sub/strheap.asm:2188 | sh_bin_build | sub p0 | SH_NUM | `ld hl,(SH_NUM)` |
+| 14 | tenant writes result | sub/strheap.asm:2206 | sbb_have | sub p0 | SH_PTR | `ld (SH_PTR),hl` |
+| 14 | tenant writes result | sub/strheap.asm:2208 | sbb_have | sub p0 | SH_ERR | `ld (SH_ERR),a` |
+| 14 | tenant writes result | sub/strheap.asm:2233 | sbb_full | sub p0 | SH_ERR | `ld (SH_ERR),a` |
 | 15 | main writes arg | [basic/expr.asm:1751](basic/expr.asm:1751) | ev_ff_fre | main seg C | SH_OP | `ld (SH_OP),a` |
-| 15 | tenant writes result | [sub/strheap.asm:2037](sub/strheap.asm:2037) | sfg_have | sub p0 | SH_PTR | `ld (SH_PTR),hl` |
-| 15 | tenant writes result | [sub/strheap.asm:2039](sub/strheap.asm:2039) | sfg_have | sub p0 | SH_ERR | `ld (SH_ERR),a` |
+| 15 | tenant writes result | sub/strheap.asm:2037 | sfg_have | sub p0 | SH_PTR | `ld (SH_PTR),hl` |
+| 15 | tenant writes result | sub/strheap.asm:2039 | sfg_have | sub p0 | SH_ERR | `ld (SH_ERR),a` |
 | 15/17 | main writes arg | [basic/expr.asm:1782](basic/expr.asm:1782) | ev_fre_close | main seg C | SH_OP | `ld (SH_OP),a` |
-| 16/21 | tenant reads arg | [sub/strheap.asm:274](sub/strheap.asm:274) | she_snap_asis | sub p0 | SH_SRC | `ld hl,(SH_SRC)` |
-| 16/21 | tenant writes result | [sub/strheap.asm:275](sub/strheap.asm:275) | she_snap_asis | sub p0 | SH_PTR | `ld (SH_PTR),hl` |
-| 16/21 | tenant writes result | [sub/strheap.asm:277](sub/strheap.asm:277) | she_snap_asis | sub p0 | SH_ERR | `ld (SH_ERR),a` |
-| 16/21 (helper) | tenant reads arg | [sub/strheap.asm:232](sub/strheap.asm:232) | sh_src_is_temp | sub p0 | SH_SRC | `ld hl,(SH_SRC)` |
+| 16/21 | tenant reads arg | sub/strheap.asm:274 | she_snap_asis | sub p0 | SH_SRC | `ld hl,(SH_SRC)` |
+| 16/21 | tenant writes result | sub/strheap.asm:275 | she_snap_asis | sub p0 | SH_PTR | `ld (SH_PTR),hl` |
+| 16/21 | tenant writes result | sub/strheap.asm:277 | she_snap_asis | sub p0 | SH_ERR | `ld (SH_ERR),a` |
+| 16/21 (helper) | tenant reads arg | sub/strheap.asm:232 | sh_src_is_temp | sub p0 | SH_SRC | `ld hl,(SH_SRC)` |
 | 17 | main writes arg | [basic/expr.asm:1770](basic/expr.asm:1770) | ev_fre_num | main seg C | SH_OP | `ld (SH_OP),a` |
-| 17 | tenant writes result | [sub/strheap.asm:2078](sub/strheap.asm:2078) | sfv_have | sub p0 | SH_PTR | `ld (SH_PTR),hl` |
-| 17 | tenant writes result | [sub/strheap.asm:2080](sub/strheap.asm:2080) | sfv_have | sub p0 | SH_ERR | `ld (SH_ERR),a` |
+| 17 | tenant writes result | sub/strheap.asm:2078 | sfv_have | sub p0 | SH_PTR | `ld (SH_PTR),hl` |
+| 17 | tenant writes result | sub/strheap.asm:2080 | sfv_have | sub p0 | SH_ERR | `ld (SH_ERR),a` |
 | 18 | main writes arg | [basic/files.asm:1637](basic/files.asm:1637) | fch_ctx_addr | main seg D | SH_LEN | `ld (SH_LEN),a` |
 | 18 | main reads result | [basic/files.asm:1640](basic/files.asm:1640) | fch_ctx_addr | main seg D | SH_PTR | `ld hl,(SH_PTR)` |
-| 18 | tenant reads arg | [sub/strheap.asm:2154](sub/strheap.asm:2154) | sh_chan_addr | sub p0 | SH_LEN | `ld a,(SH_LEN)` |
-| 18 | tenant writes result | [sub/strheap.asm:2164](sub/strheap.asm:2164) | sca_have | sub p0 | SH_PTR | `ld (SH_PTR),hl` |
-| 18 | tenant writes result | [sub/strheap.asm:2166](sub/strheap.asm:2166) | sca_have | sub p0 | SH_ERR | `ld (SH_ERR),a` |
-| 19 | tenant writes result | [sub/strheap.asm:2720](sub/strheap.asm:2720) | sh_val_scr | sub p0 | SH_LEN | `ld (SH_LEN),a` |
+| 18 | tenant reads arg | sub/strheap.asm:2154 | sh_chan_addr | sub p0 | SH_LEN | `ld a,(SH_LEN)` |
+| 18 | tenant writes result | sub/strheap.asm:2164 | sca_have | sub p0 | SH_PTR | `ld (SH_PTR),hl` |
+| 18 | tenant writes result | sub/strheap.asm:2166 | sca_have | sub p0 | SH_ERR | `ld (SH_ERR),a` |
+| 19 | tenant writes result | sub/strheap.asm:2720 | sh_val_scr | sub p0 | SH_LEN | `ld (SH_LEN),a` |
 | 19 (reader) | main reads result | [basic/input.asm:380](basic/input.asm:380) | inp_num | main seg A | SH_ERR | `ld a,(SH_ERR)` |
 | 19 (reader) | main reads result | [basic/input.asm:384](basic/input.asm:384) | inp_num | main seg A | SH_SRC | `ld hl,(SH_SRC)` |
 | 19 (reader, 1 level up) | main reads result | [basic/input.asm:451](basic/input.asm:451) | inp_store | main seg A | SH_LEN | `ld a,(SH_LEN)` |
 | 19 (reader, 2 levels up: READ) | main reads result | [basic/program.asm:2392](basic/program.asm:2392) | exr_nan | main seg F | SH_ERR | `ld a,(SH_ERR)` |
 | 20 | main writes arg | [basic/str-engine.asm:273](basic/str-engine.asm:273) | ctl_reset | main seg A | SH_OP | `ld (SH_OP),a` |
-| 20 | tenant writes result | [sub/strheap.asm:2121](sub/strheap.asm:2121) | sh_ctl_reset | sub p0 | SH_PTR | `ld (SH_PTR),hl` |
-| 20 | tenant writes result | [sub/strheap.asm:2124](sub/strheap.asm:2124) | sh_ctl_reset | sub p0 | SH_ERR | `ld (SH_ERR),a` |
-| 21 | tenant reads arg | [sub/strheap.asm:299](sub/strheap.asm:299) | she_snap_slice | sub p0 | SH_SRC | `ld hl,(SH_SRC)` |
-| 21 | tenant reads arg | [sub/strheap.asm:304](sub/strheap.asm:304) | she_snap_slice | sub p0 | SH_SRC | `ld hl,(SH_SRC)` |
-| 21 | tenant reads arg | [sub/strheap.asm:310](sub/strheap.asm:310) | she_snap_slice | sub p0 | SH_SRC | `ld hl,(SH_SRC)` |
-| 21 | tenant writes result | [sub/strheap.asm:320](sub/strheap.asm:320) | she_snap_slice | sub p0 | SH_PTR | `ld (SH_PTR),hl` |
-| 21 | tenant reads arg | [sub/strheap.asm:321](sub/strheap.asm:321) | she_snap_slice | sub p0 | SH_SRC | `ld bc,(SH_SRC)` |
-| 21 | tenant writes result | [sub/strheap.asm:330](sub/strheap.asm:330) | sss_full | sub p0 | SH_ERR | `ld (SH_ERR),a` |
+| 20 | tenant writes result | sub/strheap.asm:2121 | sh_ctl_reset | sub p0 | SH_PTR | `ld (SH_PTR),hl` |
+| 20 | tenant writes result | sub/strheap.asm:2124 | sh_ctl_reset | sub p0 | SH_ERR | `ld (SH_ERR),a` |
+| 21 | tenant reads arg | sub/strheap.asm:299 | she_snap_slice | sub p0 | SH_SRC | `ld hl,(SH_SRC)` |
+| 21 | tenant reads arg | sub/strheap.asm:304 | she_snap_slice | sub p0 | SH_SRC | `ld hl,(SH_SRC)` |
+| 21 | tenant reads arg | sub/strheap.asm:310 | she_snap_slice | sub p0 | SH_SRC | `ld hl,(SH_SRC)` |
+| 21 | tenant writes result | sub/strheap.asm:320 | she_snap_slice | sub p0 | SH_PTR | `ld (SH_PTR),hl` |
+| 21 | tenant reads arg | sub/strheap.asm:321 | she_snap_slice | sub p0 | SH_SRC | `ld bc,(SH_SRC)` |
+| 21 | tenant writes result | sub/strheap.asm:330 | sss_full | sub p0 | SH_ERR | `ld (SH_ERR),a` |
 | all (writer of OP) | main writes arg | [basic/str-engine.asm:62](basic/str-engine.asm:62) | sh_call_op | main seg A | SH_OP | `ld (SH_OP),a` |
-| dispatch | tenant reads op | [sub/strheap.asm:111](sub/strheap.asm:111) | strheap_engine | sub p0 | SH_OP | `ld a,(SH_OP)` |
+| dispatch | tenant reads op | sub/strheap.asm:111 | strheap_engine | sub p0 | SH_OP | `ld a,(SH_OP)` |

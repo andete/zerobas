@@ -1,0 +1,23 @@
+# command: python3 evidence/gcwalk_probe.py Philips_VG_8020 zerobas_MSX1_EU
+# milliseconds, a column per machine: Philips_VG_8020 zerobas_MSX1_EU
+    44.0     20.9  (the first lines)
+    61.2     28.0  X=FRE("")
+   229.3    184.0  FORI=0TO49:A$(I)="A"+"B":NEXT
+  1154.6    880.8  X=FRE("")
+   194.8    176.3  FORI=50TO99:A$(I)="A"+"B":NEXT
+  2498.2   1911.9  X=FRE("")
+   375.5    341.9  FORI=100TO199:A$(I)="A"+"B":NEXT
+  5899.7   4481.9  X=FRE("")
+   737.7    676.3  FORI=200TO399:A$(I)="A"+"B":NEXT
+ 15304.7  11653.6  X=FRE("")
+  1142.7    877.5  FORI=0TO399:A$(I)="":NEXT
+    61.7     46.8  X=FRE("")
+   288.3    222.7  DIMB(300):FORI=0TO49:A$(I)="A"+"B":NEXT
+  1193.4    910.5  X=FRE("")
+   569.4    457.6  CLEAR3000:DIMA$(99):FORI=0TO99:A$(I)="A"+"B":NEXT
+  1076.3    807.6  X=FRE("")
+  1690.7   1222.4  FORI=0TO99:A$(I)=STRING$(29,65):NEXT
+  1123.8    811.7  X=FRE("")
+  1122.4    811.7  X=FRE("")
+   107.4     74.8  CLEAR3000:B$="A"+"B":C$=B$+B$:D$=C$+B$:E$=D$+B$:F$=E$+B$:G$=F$+B$:H$=G$+B$:J$=H$+B$:K$=J$+B$
+    60.7     43.4  X=FRE("")

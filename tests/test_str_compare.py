@@ -75,7 +75,7 @@ def run():
     # ARYTAB=0 makes that derivation land inside the overflow ROM'S OWN CODE
     # BYTES -- a stride-walk over $FF padding can spin (near-)forever.
     # Placeholder-seed both (matching tests/test_arrays.py's own
-    # convention) so any heap_alloc/strheap_gc this file triggers walks
+    # convention) so any collection this file triggers walks
     # harmless (empty) RAM instead. (The OTHER Machine this file builds,
     # run_prog_cap's `mm`, calls new_prog for real and needs no such seed.)
     m.poke(0x9000, b"\x00\x00")

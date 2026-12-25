@@ -312,7 +312,7 @@
           it has room; a reference-shaped collector (and packed floats) is a question
           for a future "no sub-ROM" goal -- everything in main + disk.rom, 32 KB
           diskless / 48 KB with disk against ~67 KB of content (2026-10-20) -- which is
-          not ruled. So steps (2)-(4) of this item wait for that goal wherever their
+          not ruled. (✅ That goal is the direction since 2026-12-24, D-BASICPAR; the collector is the plain one since 2026-12-25.) So steps (2)-(4) of this item wait for that goal wherever their
           bytes are overflow ROM bytes; what pays NOW is MAIN (page 1 + the low region).
       (3) **graphics** -- the same: measure, then design.
       (4) **the float core** -- 14 digits at one per byte (18 B per number) where

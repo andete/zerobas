@@ -230,7 +230,7 @@ def main(argv):
         # slice shipped and stayed red, because nothing collects the honest rc=1
         # of a script outside the battery -- exactly the D-WALLIT shape.
         # `make selftest-check` now does. [[wallit-slice]]
-        want = {"ems_range", "ee_synerr_pop"}
+        want = {"ee_synerr_pop"}
         got = set()
         for t in tails:
             for _, ns in t["pops"]:

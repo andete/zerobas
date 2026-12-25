@@ -3449,6 +3449,8 @@ evidence/gcstress_probe.out	60ca96f38609	evidence/gcstress_probe.py		Philips_VG_
 evidence/gcstress_probe.py	60ca96f38609				n/a	
 evidence/gctime_probe.py	6ad7daba112c				n/a	
 evidence/gctime_run.out	6ad7daba112c	evidence/gctime_probe.py		Philips_VG_8020	stated	file
+evidence/gcwalk_probe.out		evidence/gcwalk_probe.py	Philips_VG_8020 zerobas_MSX1_EU		stated	file
+evidence/gcwalk_probe.py					n/a	
 evidence/gdpstamp_edit.py	34fb3e91a140				n/a	
 evidence/georegions_probe.py	407b798022b8				n/a	
 evidence/getdpb_entry.out	bacde488f9f3				unknown	
@@ -4417,7 +4419,7 @@ evidence/powneg_measure.out	f70fbb30c769	probes/programs/run_programs.py			state
 evidence/preflight_widen.py	c3e107ce9bb2				n/a	
 evidence/prgend_overrun.py	0731a3e02f2d				n/a	
 evidence/printfull_knife.py	45c012b76902				n/a	
-evidence/printspeed_probe.out		evidence/printspeed_probe.py	Philips_VG_8020 zerobas_MSX1_EU		stated	file
+evidence/printspeed_probe.out	ad0de9fb0079	evidence/printspeed_probe.py	Philips_VG_8020 zerobas_MSX1_EU		stated	file
 evidence/printspeed_probe.py	a6afbfa802e4				n/a	
 evidence/printzone_probe.py	bae3df982644				n/a	
 evidence/prnumwrap_knife.py	8863d46c723a				n/a	
@@ -4468,8 +4470,8 @@ evidence/pudollar_knives.out	262f33f08351	evidence/pudollar_knives.py			inferred
 evidence/pudollar_knives.py	236b20012ef0				n/a	
 evidence/pudot_knives.py	169aa9db7d53				n/a	
 evidence/puexp_knives.py	991af8d9462b				n/a	
-evidence/pufout_probe.out		evidence/pufout_probe.py			stated	file
-evidence/pufout_probe.py					n/a	
+evidence/pufout_probe.out	ad0de9fb0079	evidence/pufout_probe.py			stated	file
+evidence/pufout_probe.py	ad0de9fb0079				n/a	
 evidence/pugate_blindness.py	4360b63046f7				n/a	
 evidence/puifc_probe.py	a881a00f761d				n/a	
 evidence/pulead_knives.py	41b2727897b2				n/a	
@@ -4889,8 +4891,8 @@ evidence/stoptrap_wp_draft.out	a7ff13895359				unknown
 evidence/storeedge_after.out	062d35f0884a	evidence/storeedge_probe.py			inferred	cite:basic/sysvars.inc
 evidence/storeedge_probe.py	062d35f0884a				n/a	
 evidence/storeedge_s3.out	062d35f0884a				unknown	
-evidence/storekeep_probe.out		evidence/storekeep_probe.py	Philips_VG_8020 zerobas_MSX1_EU		stated	file
-evidence/storekeep_probe.py					n/a	
+evidence/storekeep_probe.out	ad0de9fb0079	evidence/storekeep_probe.py	Philips_VG_8020 zerobas_MSX1_EU		stated	file
+evidence/storekeep_probe.py	ad0de9fb0079				n/a	
 evidence/storespeed_probe.out	08887f8a2d8c	evidence/storespeed_probe.py	Philips_VG_8020 zerobas_MSX1_EU		stated	file
 evidence/storespeed_probe.py	08887f8a2d8c				n/a	
 evidence/strflt_knives.py	f4b2ab8365a4				n/a	
@@ -5132,8 +5134,8 @@ evidence/ur1_trans_zb.out	b77e1f642f31				unknown
 evidence/using_err.out	1dfbfe2fa3a7				unknown	
 evidence/using_probe.py	1dfbfe2fa3a7				n/a	
 evidence/using_run.out	1dfbfe2fa3a7				unknown	
-evidence/usingmany_probe.out		evidence/usingmany_probe.py	Philips_VG_8020 zerobas_MSX1_EU		stated	file
-evidence/usingmany_probe.py					n/a	
+evidence/usingmany_probe.out	ad0de9fb0079	evidence/usingmany_probe.py	Philips_VG_8020 zerobas_MSX1_EU		stated	file
+evidence/usingmany_probe.py	ad0de9fb0079				n/a	
 evidence/usrdac_after.out	30a03764a805				unknown	
 evidence/usrdac_fac.out	6824edd84dbb				unknown	
 evidence/usrdac_probe.py	30a03764a805				n/a	

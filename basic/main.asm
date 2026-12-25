@@ -57,6 +57,7 @@ BASIC_ORG:      equ     $2BEC
                 include "basic/float-arith.asm"
                 include "basic/dacmath.asm"
                 include "basic/strmake.asm"
+                include "basic/strspace.asm"
                 include "basic/kwpack.inc"
 ; zerobas-overflow discovery recorder + dispatch helper.
                 include "basic/ovfcall.asm"
@@ -65,18 +66,6 @@ BASIC_ORG:      equ     $2BEC
 ; The KEY trap's BASIC half (es_latch); its event source is C-BIOS's keyboard scan.
 ; See basic/keytrap.asm.
                 include "basic/keytrap.asm"
-; --- two page-1 leaves promoted into the low region ---------------------------
-; Page 1 and the low region are co-mapped slot-0 pages, so a leaf can move between
-; them. sound.asm and poke.asm need neither the resident ABI nor the $0038 ISR.
-; Promoting down cannot break reachability: low-region code is visible whenever
-; page 0 is mapped, which is always except inside a page-0 CALSLT (where no main
-; code runs). The opposite direction (leaving something in page 1 that a page-1
-; tenant needs) is the hazard.
-; Evidence: evidence/deffn_measure_over.py.
-                include "basic/sound.asm"
-; `show_title` is a two-instruction stub (`ld ix,<tenant slot>` + `jp ovf_call`)
-; whose only callee is already in the low region and whose only caller is `init`.
-                include "basic/title.asm"
 
 
 
@@ -85,11 +74,8 @@ BASIC_ORG:      equ     $2BEC
 ; ===========================================================================
 ; Stack room inside an expression, per site (docs/spec-basic-deepexpr-guard.md).
 ; A deep expression near the memory edge must refuse with Out of memory (as the VG-8020) instead of
-; overwriting the arrays or crashing. These three routines are the low-region half
-; (the page-1 half is at the end of this file). They sit last in the
-; region so no earlier label moves. Low region, not page 1: str_temp_alloc and
-; friends are low-region code a sub page-1 tenant may reach, and sh_go_g must be
-; mapped wherever they are.
+; overwriting the arrays or crashing. This is the low-region half (the page-1 half is
+; at the end of this file): DRAW's X, in the overflow ROM's page 1, calls it.
 ; ===========================================================================
 
 ; --- stk_room: raise Out of memory unless there is room to recurse ------------
@@ -119,18 +105,6 @@ out_of_memory:
                 and     $F3                 ; as raise_now does
                 out     ($A8),a
                 jp      oom_main            ; basic/program.asm
-
-; --- sh_go_g: sh_go behind stk_room ---------------------------------------------
-; The guarded entry of the string-heap gateway, for every op reached from an
-; expression. In and out as sh_go; with no room for the call Out of memory is raised
-; and the tenant is not entered.
-sh_go_g:
-                call    stk_room            ; keeps A (the op); no room: Out of memory is raised
-                push    ix                  ; the evaluator's cursor
-                call    sh_go
-                pop     ix                  ; (the flags stay)
-                ret
-
 
 ; (The event-trap statements, basic/trapstmt.asm, are included in main page 1; the
 ; no-FN-call walk of var_find_typed and basic/varfind.asm are not low-region
@@ -220,12 +194,6 @@ mem_fit:
                 ret     nc
 mft_no:
                 jp      out_of_memory
-
-; mem_set: DE = MEMSIZ, HL = STKTOP. Keeps both.
-mem_set:
-                ld      (STKTOP),hl
-                ld      (MEMSIZ),de
-                ret
 
 ; --- ms_todbl (basic/pubent-math.inc's; it sits here for room) -------------------
     IF BASICINT_PINS
@@ -331,6 +299,13 @@ __MEAS_LOW_END:
                 include "basic/fat.asm"
 
 ; Evidence: tools/promote_scout.py.
+                include "basic/sound.asm"
+                include "basic/title.asm"
+; mem_set: DE = MEMSIZ, HL = STKTOP. Keeps both.
+mem_set:
+                ld      (STKTOP),hl
+                ld      (MEMSIZ),de
+                ret
                 include "basic/poke.asm"
                 include "basic/soundstmt.asm"  ; SOUND
                 include "basic/catalias.asm"    ; V$=V$+X's variable slot
@@ -388,7 +363,7 @@ __MEAS_LOW_END:
 
 ; ===========================================================================
 ; Page-1 half of the per-site stack tests (docs/spec-basic-deepexpr-guard.md; the low
-; half -- stk_room, sh_go_g, the str_eval_plus loop -- is above __MEAS_LOW_END). Each
+; half, stk_room, is above __MEAS_LOW_END). Each
 ; site below is reached by a call that replaces a call of the same size, so the
 ; bodies live here, past the last pin.
 ; ===========================================================================

@@ -54,7 +54,7 @@ def run():
     # (shuttled 0x8000+ RAM aside, ARYBASE=0 sits at the very start of the
     # bridged overflow ROM image) -- a stride-walk over $FF padding can spin
     # (near-)forever. Seed both to a safe placeholder RAM address (matching
-    # tests/test_arrays.py's own convention) so any heap_alloc/strheap_gc
+    # tests/test_arrays.py's own convention) so any collection
     # this statement triggers walks harmless (empty) RAM instead.
     m.poke(0x9000, b"\x00\x00")
     m.empty_vars(0x9002)

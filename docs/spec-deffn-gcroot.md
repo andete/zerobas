@@ -9,7 +9,7 @@ and the fix is **30 B of sub page 0**. One residual is refiled 🙋.
 
 Filed against the **draft**; DEF FN shipped 2026-08-23. Both halves still hold:
 
-* `sg_walk` ([`overflow/strheap.asm sg_walk`](../overflow/strheap.asm)) called
+* `sg_walk` (`overflow/strheap.asm sg_walk`) called
   `sg_walk_scalars`, `sg_walk_arrays`, `sg_walk_temps` — **and nothing else**.
 * A string formal's slot really is a `[len][ptr]` descriptor at `entry+3`,
   because `str_set_key` ([`basic/vars.asm str_set_key`](../basic/vars.asm)) snapshots
@@ -79,7 +79,7 @@ every side; the capacity finding is filed separately (green from `CLEAR 150`).
 
 ## 4. The fix
 
-`sg_walk_fnframe` in [`overflow/strheap.asm`](../overflow/strheap.asm) — walk
+`sg_walk_fnframe` in `overflow/strheap.asm` — walk
 `[FN_PAREA, FN_FEND)`, stride `FN_SLOTSZ`, visit `entry+3` where `entry+2 == 1`.
 Same shape as `sg_walk_scalars`; the end test is byte-wise against `FN_FEND`,
 mirroring `fn_shadow_find`'s own loop. `FN_FEND == low FN_PAREA` means "no FN

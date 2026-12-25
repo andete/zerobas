@@ -1139,12 +1139,16 @@ fn_fre:
                 ld      hl,0
                 add     hl,sp
                 ld      de,(STREND)
-                sbc     hl,de               ; CF = 0; the stack stays above STREND (stk_guard)
 fre_done:
+                or      a
+                sbc     hl,de
                 jp      uhl_sng
 fre_pool:
-                ld      a,SHOP_FRE
-                call    sh_go_g             ; HL = the string space's free bytes
+                push    ix
+                call    str_gc
+                pop     ix
+                ld      hl,(FRETOP)
+                ld      de,(STKTOP)
                 jr      fre_done
 
     IF I2_RESIDENT

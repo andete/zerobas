@@ -20,7 +20,7 @@
 ; (an array element slot has the identical 3-byte shape). FIELD writes each
 ; variable's own descriptor, [w][block+9+offset]: the channel's record lives at its
 ; block's +9 (FCH_HDRSZ), where disk.rom's record engine addresses it. The string GC
-; leaves a descriptor whose pointer is outside the heap alone (overflow/strheap.asm
+; leaves a descriptor whose pointer is outside the heap alone (basic/strspace.asm
 ; sg_inrange). The CF-3300 does the same (measured): after
 ; `FIELD #1,2 AS A$,3 AS B$`, A$ is [2][VARPTR(#1)+9] and B$ [3][VARPTR(#1)+11],
 ; 0 B of FRE spent. So:

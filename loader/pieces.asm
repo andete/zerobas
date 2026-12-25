@@ -71,27 +71,6 @@ pm_sub:
 pm_error:
                 db      "Error ",0
 
-; --- the string engine, called directly -----------------------------------------
-; The parameter block is built on the stack as the full BASIC's sh_go does.
-; Out: HL, DE, BC from the block, Z = no error. IY is kept.
-sh_go:
-                push    iy
-                push    bc                  ; blk+6
-                push    de                  ; blk+4
-                push    hl                  ; blk+2
-                ld      h,a
-                push    hl                  ; blk+0 = L, blk+1 = the op
-                ld      hl,0
-                add     hl,sp
-                call    she_dispatch
-                pop     af                  ; A = blk+1: ERR
-                pop     hl
-                pop     de
-                pop     bc
-                pop     iy
-                or      a
-                ret
-
 ; a routine of the second ROM, its address in IX. Out: Z iff its A is 0, CF=0
 ovf_call:
                 call    p1cb

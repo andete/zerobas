@@ -139,11 +139,11 @@ $8001            PRGEND+2         (ARYEND=$0000)   FRETOP            C = min(HIM
 
 - Array base is computed **four times** as `(PRGEND)+2`:
   `sub/arrays.asm scv_find, scvf_go` (`ary_alloc`), `ary_find`,
-  [`overflow/strheap.asm strheap_aryend`](../overflow/strheap.asm) (`strheap_aryend`), and
+  `overflow/strheap.asm strheap_aryend` (`strheap_aryend`), and
   [`basic/arrays.asm ary_reset`](../basic/arrays.asm) (`ary_reset`).
 - Collision invariant `ARYEND ≤ FRETOP`; on a bump collision the allocator GCs the
   heap **once** and retries before OOM
-  (`sub/arrays.asm aal_tail`, [`overflow/strheap.asm ha_attempt`](../overflow/strheap.asm)).
+  (`sub/arrays.asm aal_tail`, `overflow/strheap.asm ha_attempt`).
 - The heap treats everything below `FRETOP` as opaque array region; **GC never
   touches array data** — it only needs a correct "top of the region below me"
   (`ARYEND`), re-derived each alloc.
@@ -287,7 +287,7 @@ in-page `strheap_gc`/`ary_stride` siblings — so the tenant still passes
 - `sub/arrays.asm` — **gains the scalar ops** (walk / insert-shift /
   collision-retry / reset, ~130–180 B est., new `ARY_OP` dispatch entries); and
   `ary_alloc` (524), `ary_find` (455) re-anchor base `(PRGEND)+2` → `(ARYTAB)`.
-- [`overflow/strheap.asm`](../overflow/strheap.asm) — `strheap_aryend` (331-341): base
+- `overflow/strheap.asm` — `strheap_aryend` (331-341): base
   `(PRGEND)+2` → `(ARYTAB)`.
 - [`basic/arrays.asm`](../basic/arrays.asm) — `ary_reset` (111-119) re-anchors on
   `ARYTAB`; add `vars_reset`/chain so scalar+array reset stay one call.
