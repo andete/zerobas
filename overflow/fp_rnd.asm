@@ -70,23 +70,9 @@ frnd_add:
 ; --- frnd_output: RND_SEED -> FAC, normalised --------------------------------
 frnd_output:
                 call    rnd_seed_fac
-frnd_norm:
-                ld      a,(FAC+1)
-                cp      $10
-                ret     nc                  ; the first digit is not 0
-                ld      hl,FAC
-                dec     (hl)
-                ld      a,(hl)
-                cp      64-14
-                jp      z,raf_zero_ok       ; all 14 digits are 0
-                ld      hl,FAC+7
-                ld      b,7
                 xor     a
-frnd_up:
-                rld                         ; one digit up
-                dec     hl
-                djnz    frnd_up
-                jr      frnd_norm
+                ld      (DAC+8),a           ; no guard digits
+                jp      dad_norm
 
 ; rnd_seed_fac: FAC := the state * 1e-14 as a double, leading zeros and all.
 ; Clobbers A, BC, DE, HL.

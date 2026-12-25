@@ -125,7 +125,6 @@ fac_is_dbl:
 fac_is_typ:
                 ld      (FACTYP),a
                 ret
-; raf_zero_ok is an alias for cpow_x0_pos (its equ is in basic/aliases-early.inc).
 
 ; --- fac_zero_mantissa: zero the FAC mantissa so a zero FAC is canonical ----
 ; (docs/spec-basic-faczero.md). in: A = 0. Clears FAC+1..FAC+7. Clobbers HL and
@@ -153,175 +152,107 @@ raf_zero_ok:
                 ld      (FACTYP),a
                 ret
 
-; --- domain_convert_core: the shared body of both converters. CVT_MODE selects the
-; domain: 0 = strict int16 (\, MOD, AND, OR, XOR, NOT; -32769<x<32768, no wrap), 1 = address
-; (POKE, VPOKE, HEX$, flt_to_int16; -32769<x<65536, a value >=32768 wraps).
-; out: CF clear + DE = result, or CF set + DE = 0 (out of domain; the caller decides between
+; --- domain_convert_core: the whole part of the number in DAC as an integer. C says which ones are allowed: 0 = the int16
+; (\, MOD, AND, OR, XOR, NOT; -32769<x<32768), 1 = an address (POKE, VPOKE, HEX$, flt_to_int16; -32769<x<65536: one from
+; 32768 on wraps, and a fraction takes it to the next).
+; out: CF clear + DE = result, or CF set + DE = 0 (outside; the caller decides between
 ; an error and silence). Does not check FACTYP==2 (every caller does). Clobbers A, B, C, D, E, H, L.
 domain_convert_core:
-                ; Fast path: a 1..4-digit integer part is read straight from the packed bytes. dexp 1..4
-                ; is <= 9999, in every domain and never a wrap, so the answer is the first dexp digits
-                ; (truncated, as dig_to_word) with the sign. Zero, |x| < 1 and dexp >= 5 fall through to
-                ; dcc_full. CVT_MODE is read there alone.
-                ; Evidence: evidence/trapcost_trace.out.
                 ld      a,(FAC)
                 and     $7F
-                sub     65                  ; dexp - 1 (zero / |x|<1 wrap high)
-                cp      4
-                jr      nc,dcc_full
-                inc     a
-                ld      b,a                 ; B = dexp 1..4
-                ld      a,(FAC+1)
-                ld      h,a
-                ; dexp 1 or 2 (a subscript, a small counter) is the packed byte itself: no x10 loop.
-                ld      d,0
-                ld      a,b
-                cp      3
-                jr      nc,dcc_fast_gen
-                ld      a,h
-                rrca
-                rrca
-                rrca
-                rrca
-                and     $0F                 ; A = digit 0
-                djnz    dcc_two             ; dexp 2: x10 + digit 1
-                ld      e,a
-                jr      dcc_fast_end
-dcc_two:
-                ld      e,a
-                add     a,a
-                add     a,a
-                add     a,e
-                add     a,a                 ; A = digit 0 x 10
-                ld      e,a
-                ld      a,h
-                and     $0F
-                add     a,e
-                ld      e,a                 ; DE = the value (D = 0)
-                jr      dcc_fast_end
-dcc_fast_gen:
-                call    dcc_digits
-dcc_fast_end:
-                ld      a,(FAC)
-                or      a                   ; CF = 0
-                ret     p
-                jr      dcc_neg
-dcc_full:                                   ; A = the digits in front of the point, less 1
-                jr      z,dcc_five
-                add     a,a                 ; |x| < 1 (and 0) has bit 7 set: 0, in the domain
-                ccf                         ; six digits or more: out of it
-dcc_zero:
                 ld      de,0
-                ret
-dcc_five:                                   ; five digits: the first four, then times 10 plus one
-                ld      b,4
-                call    dcc_digits
-                ld      h,d
-                ld      l,e
-                add     hl,hl
-                add     hl,hl
-                add     hl,de
-                add     hl,hl
-                jr      c,dcc_overflow
-                ld      a,(FAC+3)
+                sub     64                  ; the digits in front of the point
+                jr      z,dcc_none
+                jr      c,dcc_none
+                cp      6
+                jr      nc,dcc_over
+                ld      b,a
+                ld      hl,FAC+1
+dcc_digit:
+                ld      a,c
+                xor     $80                 ; bit 7: a byte's high digit
+                ld      c,a
+                ld      a,(hl)
+                jp      m,dcc_high
+                inc     hl
+                jr      dcc_low
+dcc_high:
                 rrca
                 rrca
                 rrca
                 rrca
+dcc_low:
                 and     $0F
-                ld      e,a
-                ld      d,0
-                add     hl,de
-                jr      c,dcc_overflow      ; above 65535
-                ex      de,hl
+                call    de_x10
+                jr      c,dcc_over
+                djnz    dcc_digit
                 ld      a,(FAC)
                 or      a
-                ld      a,d
                 jp      p,dcc_pos
-                cp      $80                 ; -32768 is the least in either domain
-                jr      c,dcc_neg
-                or      e
-                cp      $80
-                jr      z,dcc_neg
-dcc_overflow:
+                ld      hl,$8000            ; -32768 is the least in either domain
+                sbc     hl,de               ; (CF = 0)
+                jr      c,dcc_over
+                call    neg_de
+dcc_none:
+                or      a
+                ret
+dcc_over:
+                ld      de,0
                 scf
-                jr      dcc_zero
+                ret
 dcc_pos:
+                ld      a,d
                 or      a
                 ret     p
-                ld      a,(CVT_MODE)        ; 32768..65535: an address only, and a fraction
-                or      a                   ; takes it to the next one
-                jr      z,dcc_overflow
-                ld      a,(FAC+3)
+                bit     0,c
+                jr      z,dcc_over
+                ld      a,(FACTYP)          ; five digits: HL = the byte the fraction starts in
+                sub     3
+                ld      b,a                 ; a single has 1 byte of it, a double 5
+                ld      a,(hl)
                 and     $0F
-                jr      nz,dcc_frac_yes
-                ld      a,(FACTYP)
-                cp      8
-                jr      nz,dcc_whole        ; a single ends here
-                ld      hl,(FAC+4)
-                ld      a,h
-                or      l
-                ld      hl,(FAC+6)
-                or      h
-                or      l
-                jr      nz,dcc_frac_yes
-dcc_whole:
-                xor     a
-                ret
-dcc_frac_yes:
-                inc     de
+dcc_frac:
+                jr      nz,dcc_up
+                inc     hl
+                ld      a,(hl)
                 or      a
+                djnz    dcc_frac
                 ret
-dcc_neg:
-                call    neg_de              ; DE = -DE
-                or      a                   ; CF clear
+dcc_up:
+                inc     de
                 ret
-; dcc_digits: DE = DAC's first B digits (1..4) as a number.
-dcc_digits:
-                ld      hl,(FAC+1)
-                ld      a,l
-                ld      l,h
-                ld      h,a                 ; HL = digits 0|1|2|3, digit 0 on top
-                ld      de,0
-dcc_fast_lp:
+
+; --- de_x10: DE := DE * 10 + A, A a digit. CF: past 65535, DE no number then. Keeps BC, HL.
+de_x10:
                 push    hl
                 ld      h,d
                 ld      l,e
                 add     hl,hl
+                jr      c,dx_over
                 add     hl,hl
+                jr      c,dx_over
                 add     hl,de
+                jr      c,dx_over
                 add     hl,hl
-                ex      de,hl               ; DE *= 10
-                pop     hl
-                ld      a,h
-                rrca
-                rrca
-                rrca
-                rrca
-                and     $0F                 ; A = the top digit
-                add     a,e
+                jr      c,dx_over
                 ld      e,a
-                adc     a,d
-                sub     e
-                ld      d,a                 ; DE += it
-                add     hl,hl
-                add     hl,hl
-                add     hl,hl
-                add     hl,hl               ; next digit to the top
-                djnz    dcc_fast_lp
+                ld      d,0
+                add     hl,de
+dx_over:
+                ex      de,hl
+                pop     hl
                 ret
 
 ; --- fac_to_int_addr (POKE, VPOKE, HEX$ int arguments) / fac_to_int_strict (\, MOD, AND, OR,
-; XOR, NOT operands): two entry points (CVT_MODE=1/0) sharing one body. FACTYP=2 ->
+; XOR, NOT operands): two entry points (C = 1 / 0) sharing one body. FACTYP=2 ->
 ; pass-through (DE unchanged); else domain_convert_core in the caller's domain, out of
 ; domain -> Overflow raised. Clobbers A, B, C, D, E, H, L.
 fac_to_int_addr:
-                ld      a,1
+                ld      c,1
                 jr      fac_to_int_go
 fac_to_int_strict:
-                xor     a
+                ld      c,0
 fac_to_int_go:
-                ld      (CVT_MODE),a
                 call    fn_num
                 ret     z
                 cp      3
@@ -392,15 +323,11 @@ dbl_uint:
                 jr      dbl_tail
 
 ; --- op_right: ARG := a binary operator's right operand (FACTYP, and DE or DAC) as a double. In: C = the
-; operator's id; for `^` MATH_N := it as an int16, 0 when it is outside. Clobbers A, B, C, DE, HL.
+; operator's id. Clobbers A, B, C, DE, HL.
 op_right:
                 ld      a,(FACTYP)
                 cp      3
                 jp      z,type_mismatch_set
-                ld      a,c
-                cp      POW_TOKEN-GT_TOKEN
-                call    z,op_power
-                ld      a,(FACTYP)
                 ld      hl,DAC
                 ld      bc,ARG
 ; --- opd_dbl: the 8 bytes at BC := a number as a double: A = its type, DE = an integer, HL -> a real one's bytes.
@@ -478,144 +405,85 @@ sng_round:
 ; five digits; the caller clears a double's last four bytes).
 ; Clobbers A, BC, DE, HL.
 int_bcd:
-                ld      a,h
-                or      l
-                jp      z,npk_zero
                 push    de                  ; [dest]
                 ld      a,h
                 and     $80
                 push    af                  ; [sign]
-                jr      z,npk_pos
+                jr      z,npk_go
                 ex      de,hl
                 call    neg_de_hl           ; HL = |value| (32768 stays 32768)
-npk_pos:
-                ; under 100 (a loop counter) is one pair: tens by subtracting 10, then
-                ; [$41|$42][pair][0][0].
+npk_go:
+                ld      de,0
+                ld      bc,16*256+0         ; C, D, E = the packed digits so far
                 ld      a,h
                 or      a
-                jr      nz,npk_big
-                ld      a,l
-                cp      100
-                jr      nc,npk_big
-                ld      c,h                 ; C = tens (H = 0)
-npk_t:
-                cp      10
-                jr      c,npk_t1
-                sub     10
-                inc     c
-                jr      npk_t
-npk_t1:
-                ld      b,a                 ; B = ones
-                ld      e,$41
+                jr      nz,npk_skip
+                ld      h,l                 ; below 256: its low byte alone
+                ld      b,8
+                or      h
+                jr      z,npk_none
+npk_skip:
+                add     hl,hl
+                jr      c,npk_add
+                djnz    npk_skip            ; (never to its end: HL is not 0)
+npk_bit:                                    ; the digits times 2, plus the next bit of HL
+                add     hl,hl
+npk_add:
+                ld      a,e
+                adc     a,a
+                daa
+                ld      e,a
+                ld      a,d
+                adc     a,a
+                daa
+                ld      d,a
+                rl      c
+                djnz    npk_bit
+                ex      de,hl               ; C, H, L
+                ld      b,$46               ; $40 + six digits: 0 d4 d3 d2 d1 d0
+npk_first:                                  ; up until the first one is not 0
                 ld      a,c
                 or      a
-                jr      z,npk_one
-                inc     e                   ; two digits: $42
-                add     a,a
-                add     a,a
-                add     a,a
-                add     a,a
-                or      b                   ; A = tens | ones
-                jr      npk_small
-npk_one:
-                ld      a,b
-                add     a,a
-                add     a,a
-                add     a,a
-                add     a,a                 ; A = ones | 0
-npk_small:
-                ld      c,a                 ; C = the first pair
-                xor     a
-                ld      b,a                 ; B = 0, and A = 0 for the third (npk_put)
-                jr      npk_put
-npk_big:
-                ld      de,-10000
-                call    npk_sub
-                ld      c,a                 ; C = d4
-                ld      de,-1000
-                call    npk_sub
-                add     a,a
-                add     a,a
-                add     a,a
-                add     a,a
-                ld      b,a
-                ld      de,-100
-                call    npk_sub
-                or      b
-                ld      b,a                 ; B = d3 d2
-                ld      de,-10
-                call    npk_sub
-                add     a,a
-                add     a,a
-                add     a,a
-                add     a,a
-                or      l                   ; A = d1 d0
-                ld      e,$46               ; $40 + six nibbles: 0 d4 d3 d2 d1 d0
-npk_byte:
-                inc     c
-                dec     c
-                jr      nz,npk_nib
-                ld      c,b                 ; a zero byte in front: shift by a byte
-                ld      b,a
-                xor     a
-                dec     e
-                dec     e
-                jr      npk_byte
-npk_nib:
-                ld      d,a
-                ld      a,c
+                jr      nz,npk_half
+                ld      c,h
+                ld      h,l
+                ld      l,a
+                dec     b
+                dec     b
+                jr      npk_first
+npk_half:
                 cp      $10
-                ld      a,d
-                jr      nc,npk_put          ; the leading digit is in the high nibble
-                ld      d,4                 ; else shift by a nibble
-npk_shl:
-                add     a,a
-                rl      b
+                jr      nc,npk_lead
+                dec     b
+                ld      a,4
+npk_up:
+                add     hl,hl
                 rl      c
-                dec     d
-                jr      nz,npk_shl
-                dec     e
-npk_put:
-                ld      d,a                 ; D = the third pair
+                dec     a
+                jr      nz,npk_up
+npk_lead:
                 pop     af                  ; A = the sign
-                or      e                   ; the lead byte
+                or      b                   ; the lead byte
+                ex      de,hl
+npk_put:
                 pop     hl                  ; HL = dest
                 ld      (hl),a
                 inc     hl
                 ld      (hl),c
                 inc     hl
-                ld      (hl),b
-                inc     hl
                 ld      (hl),d
+                inc     hl
+                ld      (hl),e
                 ret
+npk_none:                                   ; the number 0: no sign, and four zero bytes
+                pop     hl                  ; (A, C, D and E are 0)
+                jr      npk_put
 ; npk_uint: the same for DE = 0..65535, A = the sign, HL -> the value field.
 npk_uint:
+                push    hl
+                push    af
                 ex      de,hl
-                ld      c,a
-                ld      a,h
-                or      l
-                jr      z,npk_zero
-                push    de                  ; [dest]
-                ld      a,c
-                push    af                  ; [sign]
-                jp      npk_pos
-npk_zero:
-                ex      de,hl               ; A = 0: the canonical zero, all four bytes
-                ld      b,4
-npkz_lp:
-                ld      (hl),a
-                inc     hl
-                djnz    npkz_lp
-                ret
-; A = how many times -DE fits in HL (one decimal digit); HL reduced. Keeps BC.
-npk_sub:
-                ld      a,-1
-npks_lp:
-                inc     a
-                add     hl,de
-                jr      c,npks_lp
-                sbc     hl,de               ; CF = 0 here: undo the last add
-                ret
+                jr      npk_go
 
 ; =============================================================================
 ; LHS machine-stack frame + operand dispatch helpers
@@ -712,7 +580,6 @@ opi_rest:
                 jr      z,opi_dbl           ; `/` and `^` work on doubles
                 jp      cmp16_bits
 opi_dbl:                                    ; two integers as doubles
-                ld      (MATH_N),de         ; for `^`
                 push    bc
                 push    hl
                 ld      hl,ARG
@@ -781,148 +648,49 @@ opd_zleft:
                 xor     a
                 ld      (DAC),a
                 jp      fac_is_dbl
-op_power:                                   ; `^`: MATH_N := the right operand as an int16
-                call    factyp_is2
-                jr      z,opw_int
-                xor     a
-                ld      (CVT_MODE),a
-                call    domain_convert_core
-opw_int:
-                ld      (MATH_N),de
-                ret
-
-; --- op_pow: DAC := DAC ^ ARG, MATH_N = ARG as an int16 (op_right, op_int), FACTYP := 8 (docs/mathpack.md §5). Every
-; decision is made here, never in the tenant: `A` is not preserved across
-; CALSLT, so a domain/error status byte can't ride back from fp_pow in a
-; register; only CF (ovf_call's "overflow ROM absent" signal) is reliable.
-;
-; In this order:
-;   1) y = 0            -> 1 (a double), 0^0 included.
-;   2) x = 0            -> y > 0: 0; y < 0: Division by zero.
-;   3) y an integer in -32768..32767 -> repeated multiplication: n := |y| in DE, j := (y < 0).
-;      Past that range y goes to 4 (`(-1)^32768` is Illegal function call, `(-1)^-32768` 1).
-;   4) else x < 0       -> Illegal function call; x > 0 -> EXP(y*LOG(x)), j := $80.
-;
-; The tenant (fp_pow, overflow/mathfn.asm, OVF_IDX_POW) receives x in DAC, y in ARG, n in DE and j in L.
-; It leaves the result in DAC; cpow_tail sets FACTYP and DE.
+; --- op_pow: DAC := DAC ^ ARG, FACTYP := 8: fp_pow (overflow/mathfn.asm) decides everything.
 op_pow:
-                ld      de,(MATH_N)
-                ld      a,(ARG)
-                or      a
-                jr      nz,cpow_y_nonzero
-                ld      de,1                ; y = 0: 1, for x = 0 too
-                jp      flt_ret_uint
-cpow_y_nonzero:
-                ld      c,a
-                ld      a,(DAC)
-                or      a
-                jr      nz,cpow_x_nonzero
-                or      c
-                jp      p,raf_zero_ok       ; x = 0, y > 0: 0
-                ld      a,11
-                jp      raise_now           ; Division by zero, at once
-cpow_x_nonzero:
-                push    de                  ; y is an integer iff its int16 value is all of it
-                ld      hl,HOLD8
-                push    hl
-                call    dbl_int
-                pop     hl
-                ld      de,ARG
-                ld      b,8
-                call    bcd_cmp
-                pop     hl
-                cp      2
-                jr      nz,cpow_frac
-                call    abs16
-                ex      de,hl               ; DE := n = |y| (1..32768), rides to the tenant
-                rlca                        ; A = j: bit 0 = y is negative, bit 7 = 0
-                jr      cpow_dispatch
-cpow_frac:
-                ld      a,(DAC)
-                cpl
-                and     $80                 ; x > 0: A = j = $80
-                jr      nz,cpow_dispatch
-                ld      a,5
-                jp      raise_now8          ; (-x)^frac: at once, VALTYP 8
-cpow_dispatch:
-                ld      l,a                 ; j rides to the tenant in L
-                push    ix                  ; save the parser's text-position
-                                            ; pointer: ovf_call/CALSLT
-                                            ; clobbers all registers, and IX
-                                            ; is the token cursor here
-                ld      ix,OVF_ENTRY_BASE_P1 + 3*OVF_IDX_POW
-; cpow_tail is a label shared with fn_tenant (basic/expr.asm),
-; which jumps here. Entry contract: IX = the tenant entry, the text cursor
-; pushed once beneath the return address.
-cpow_tail:
-                call    ovf_call         ; the result in FAC (compute-only tenant)
-                pop     ix
-                jp      fac_is_dbl
+                ld      c,low (OVF_ENTRY_BASE_P1 + 3*OVF_IDX_POW)
+                jp      fn_tenant
 
 ; =============================================================================
 ; Signed \ and MOD
 ; =============================================================================
 
-; --- sdivmod_zerocheck: DE=dividend, BC=divisor -> divisor-0 shared gate. --
-; Both signed_div_de_bc and signed_mod_de_bc start here: divisor 0 raises
-; Division by zero. Otherwise falls
-; into sdivmod_mag below. Clobbers A.
-sdivmod_zerocheck:
+; --- signed_div_de_bc: DE = dividend, BC = divisor, both int16 -> DE = the quotient, cut toward 0.
+; -32768\-1 is +32768, which fits no int16: a single, no error (int_signed).
+; --- signed_mod_de_bc: the same -> DE = the remainder, with the dividend's sign.
+; Divisor 0: Division by zero. Clobber A, B, C, D, E, H, L.
+signed_div_de_bc:
+                ld      a,b
+                xor     d
+                call    sdivmod
+                jp      int_signed
+signed_mod_de_bc:
+                ld      a,d
+                call    sdivmod
+                ex      de,hl
+                jp      int_signed
+; sdivmod: DE, HL = the magnitudes of the quotient and the remainder; A = the sign in A's bit 7, as int_signed takes it.
+sdivmod:
+                and     $80
+                push    af
                 ld      a,b
                 or      c
-                ret     nz
                 ld      a,11
-                jp      raise_now           ; `\` / MOD by 0, at once
-
-; --- sdivmod_mag: DE=dividend, BC=divisor (both SIGNED int16, divisor -----
-; already confirmed nonzero) -> DE=quotient magnitude, HL=remainder
-; magnitude, (FP_RSIGN)=the dividend's sign (0/$80): what signed_mod_de_bc
-; needs as its result sign, and half of what signed_div_de_bc needs (XORed
-; with the divisor's sign, computed inline where it's used). Clobbers A, B, C,
-; D, E, H, L.
-sdivmod_mag:
-                ex      de,hl               ; HL = dividend
-                call    abs16               ; HL=|dividend|, A=dividend's sign
-                ld      (FP_RSIGN),a
-                push    hl                  ; guard |dividend| (abs16 clobbers DE)
+                jp      z,raise_now         ; by 0, at once
+                push    de
                 ld      h,b
-                ld      l,c                 ; HL = divisor
-                call    abs16               ; HL=|divisor|, A=divisor's sign (unused)
+                ld      l,c
+                call    abs16
                 ld      b,h
-                ld      c,l                 ; BC = |divisor|
-                pop     de                  ; DE = |dividend|
-                jp      udiv16              ; tail call: DE=quotient(mag), HL=
-                                            ; remainder(mag) (expr.asm)
-
-; --- signed_div_de_bc: DE=dividend, BC=divisor (both SIGNED int16) -------
-; -> DE = truncating signed quotient. Divisor 0 -> Division by zero. Quirk:
-; -32768\-1 -> +32768, which fits no int16: a single, no error (int_signed). Clobbers A, B, C, D, E, H, L.
-signed_div_de_bc:
-                call    sdivmod_zerocheck
-                ld      a,b                 ; B/D still hold the original signed
-                                            ; values (sdivmod_mag hasn't run), so
-                                            ; their sign bits are live
-                xor     d
-                and     $80
-                push    af                  ; stash the quotient's intended sign
-                                            ; across sdivmod_mag, which overwrites
-                                            ; B/D with magnitudes
-                call    sdivmod_mag         ; DE=quot(mag)
-                pop     af                  ; A = the quotient's own sign
-                jp      int_signed
-
-; --- signed_mod_de_bc: DE=dividend, BC=divisor (both SIGNED int16) -------
-; -> DE = truncating signed remainder (sign = the dividend's sign). Divisor 0
-; -> Division by zero. Never escapes int16 (remainder magnitude < divisor magnitude <= 32768).
-; Clobbers A, B, C, D, E, H, L.
-signed_mod_de_bc:
-                call    sdivmod_zerocheck
-                call    sdivmod_mag         ; HL=remainder(mag), (FP_RSIGN)=dividend sign
-                ex      de,hl               ; DE = remainder magnitude
-                ld      a,(FP_RSIGN)
-                or      a
-                ret     z
-                jp      neg_de              ; DE = -DE (float.asm)
+                ld      c,l
+                pop     hl
+                call    abs16
+                ex      de,hl
+                call    udiv16
+                pop     af
+                ret
 
 ; --- neg_de_hl: HL = 0 - DE, with `sbc hl,de`'s flags (P/V = int16 overflow,
 ; the one ev_f_neg reads). Unlike float.asm's neg_de, which negates DE in place

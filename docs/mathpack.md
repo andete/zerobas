@@ -86,14 +86,13 @@ saved around a function: its scratch lies in cells that hold nothing while an ex
 call or a PRINT USING in progress is safe.
 
 **Results and errors.** A tenant leaves the result in `DAC`; `Overflow` is raised where it is found (`raise_now`).
-`cpow_tail` in [basic/float-arith.asm](../basic/float-arith.asm) calls the tenant, and sets `FACTYP` to 8 and `DE` from
-the result (`fac_is_dbl`). Every result is a double. `CF` back from the call means "no overflow ROM".
+`fn_tenant` in [basic/expr.asm](../basic/expr.asm) calls the tenant and sets `FACTYP` to 8 (`fac_is_dbl`). Every result is a double. `CF` back from the call means "no overflow ROM".
 
 **In the main ROM** ([basic/expr.asm](../basic/expr.asm)). `ev_f_ff` works out `( argument )` for every function of one
 argument: a missing parenthesis, an empty argument or an error inside it is raised there and the overflow ROM is not
 called, so `RND`'s seed is never touched by a rejected call. `fn_math` then makes the argument a double in `DAC` (`dac_dbl`;
-a string is `Type mismatch`), and `fn_tenant` guards `IX`, calls the entry at `OVF_ENTRY_BASE_P1 + 3*index` through
-`cpow_tail`, and raises `ovf_absent_error` on `CF`.
+a string is `Type mismatch`), and `fn_tenant` guards `IX` and calls the entry at `OVF_ENTRY_BASE_P1 + 3*index`.
+`^` goes the same way (`op_pow`).
 
 - `fn_log`: a negative argument (sign tested first, so `-0` too) or zero is `Illegal function call`, raised at once.
 - `fn_exp`: a coarse magnitude test, `|x| >= 1000`. A positive argument is `Overflow` at once, a negative
@@ -109,11 +108,11 @@ $8E (`SQR` $87). The equates are in [basic/sysvars.inc](../basic/sysvars.inc) an
 **How `^` is parsed.** There is one precedence climber in `expr.asm`. `^` is its tightest level (`CL_POW`) and every binary
 level is left-associative, so `2^3^2` is 64. Unary minus is the next level down: `ev_f_neg` parses its operand through
 `ev_pw`, an entry that admits only `^`. That gives `-2^2` = -4 and `2^-3^2` = `2^-(3^2)`. The `cl_leaf` entry for `^` is
-`op_pow` ([basic/float-arith.asm](../basic/float-arith.asm)), always float; it classifies the exponent and
-dispatches (§5).
+`op_pow` ([basic/float-arith.asm](../basic/float-arith.asm)), always float; the tenant decides
+everything (§5).
 
 **RAM.** The pack claims no cells of its own except `RND_SEED`. Its scratch ([basic/sysvars.inc](../basic/sysvars.inc)) is
-the number formatter's output buffer and the spare bytes behind the divide's remainder. The nine functions never run at the
+the number formatter's output buffer and a few bytes behind it. The nine functions never run at the
 same time, except that `^` calls LOG and EXP, and it keeps its own value in `MATH_X`, which they leave alone.
 
 | cell | where | bytes | role |
@@ -121,8 +120,8 @@ same time, except that `^` calls LOG and EXP, and it keeps its own value in `MAT
 | `MATH_T` | `FOUTBUF` | 8 | a passing double; the polynomial's argument |
 | `MATH_A` | `FOUTBUF+8` | 8 | the reduced argument |
 | `MATH_X` | `FOUTBUF+16` | 8 | TAN's other half; `^`'s `y` while LOG runs |
-| `MATH_N` | `DIVREM+12` | 2 | `^`'s `n`; the argument's sign in ATN |
-| `MATH_J` | `DIVREM+14` | 1 | half of SQR's scale; `^`'s mode; the coefficients left in a polynomial |
+| `MATH_N` | `FPD_N+12` | 2 | `^`'s `n`; the argument's sign in ATN |
+| `MATH_J` | `FPD_N+14` | 1 | half of SQR's scale; the sign of `^`'s `y`; the coefficients left in a polynomial |
 
 ## 3. SQR and ATN
 
@@ -192,17 +191,14 @@ the worst 3.1; the VG-8020's are 1.7 and 5.0.
 
 ## 5. `^`
 
-`op_pow` classifies and every error is raised main-side. Evaluation order:
+`fp_pow` receives `x` in `DAC` and `y` in `ARG`, and keeps them in `MATH_T` and `MATH_X`. Evaluation order:
 
 1. `y = 0`: result 1.0, including `0^0`.
 2. `x = 0`: `y > 0` gives 0 (also for fractional `y`); `y < 0` is `Division by zero`, raised at once.
-3. `y` integer-valued and `-32768 <= y <= 32767`: the integer path. `y` is converted to an int16 and compared with itself;
-   equal digits mean it was one. `n := |y|` rides to the
-   tenant in `DE`, `j` in `L` (bit 0 = `y` negative, bit 7 clear).
+3. `y` integer-valued and `-32768 <= y <= 32767`: the integer path. `fp_trunc` says whether `y` has a fraction,
+   `domain_convert_core` whether it fits. `n := |y|` goes to `MATH_N`, the sign to `MATH_J`.
 4. Otherwise (fractional `y`, or integer-valued outside int16): `x < 0` is `Illegal function call` (raised at once),
-   `x > 0` runs the fractional path (`j = $80`).
-
-The tenant receives `x` in `DAC`, `y` in `ARG`, and stores `n` and `j` in `MATH_N` and `MATH_J`.
+   `x > 0` runs the fractional path.
 
 **Integer path** (`fp_pow`). LSB-first square-and-multiply with a real 1.0 accumulator: `acc := 1; s := x`; while `n <> 0`,
 if `n` is odd `acc := acc*s`; `n >>= 1`; if `n <> 0` `s := s*s`. `s` lives in `MATH_T`; `acc`

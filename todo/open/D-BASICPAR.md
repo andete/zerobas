@@ -88,6 +88,10 @@
       ✅ **STEP 3, `DEF FN`, ARRAYS, `LINE` AND THE PROMPT 2026-12-25**: a call of a function keeps its formals in `PARM1` and the caller's block on the stack, as on the
         references (evidence/fncall_probe.py and .out), so `VARPTR` of a formal and `FRE(0)` in an argument read what they read there; an array reference, `LINE`, `PSET` and
         the prompt have no RAM cells of their own any more (evidence/arrcells_probe.py and .out). About 180 bytes less. Total 25,893 bytes.
-        ➡️ Next: numbers; expressions; running a program, second pass; files, the devices.
+      ✅ **STEP 3, NUMBERS AND ARITHMETIC 2026-12-25**: a division works in `DAC` and `ARG`, as the other three do, one loop reads the digits of an integer, and the
+        choices `^` makes are in the overflow ROM with its power series. No private cell for a conversion's kind, for the divisor's shifts or for the sign of `\` and
+        `MOD`. Division, roots and small conversions gave up part of their lead in speed; every expression measured is still
+        faster than on the VG-8020 (evidence/mathspeed_probe.py and .out) but one: `I^3`, 36,600 clocks a pass to its 31,500, and 38,100 before. About 440 bytes less. Total 25,453 bytes.
+        ➡️ Next: expressions; running a program, second pass; files, the devices; `I^3`.
       ➡️ Step 2 is done on the MSX2 machine but for `KEY(n)`'s traps, which work as on MSX1. MSX2+ and turbo R follow the MSX2 machine: on the MSX2+ slot 3 is
         full, and the turbo R's BIOS is about 700 bytes longer before BASIC and keeps `slot0_page1` in page 1.

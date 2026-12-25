@@ -95,10 +95,10 @@ nb_end:
 ; behind it are not. DE = where the point stands: the value is 0.<digits> times 10^DE; B = how many digits, from the
 ; first that is not 0; C = what was seen:
 NRF_POINT       equ     0                   ; a `.`
-NRF_EXP         equ     1                   ; an exponent
+NRF_INTEGER     equ     1                   ; `%`: bits 1 to 3 are the type's own number, 2, 4 or 8
 NRF_SINGLE      equ     2                   ; `!`
 NRF_DOUBLE      equ     3                   ; `#` or a D exponent
-NRF_INTEGER     equ     4                   ; `%`
+NRF_EXP         equ     4                   ; an exponent
 NRF_MINUS       equ     7                   ; the exponent's sign
 num_read:
                 push    hl
@@ -198,26 +198,11 @@ nr_expdigit:
                 cp      10
                 jr      nc,nr_expdone
                 inc     hl
-                push    hl
-                ld      h,d
-                ld      l,e
-                ld      e,a
-                ld      a,h
+                call    de_x10
+                ld      a,d
                 cp      4                   ; past 1023 it is out of range anyhow
-                jr      nc,nr_expbig
-                push    de
-                ld      d,h
-                ld      e,l
-                add     hl,hl
-                add     hl,hl
-                add     hl,de
-                add     hl,hl
-                pop     de
-                ld      d,0
-                add     hl,de
-nr_expbig:
-                ex      de,hl
-                pop     hl
+                jr      c,nr_expdigit
+                ld      d,4
                 jr      nr_expdigit
 nr_expdone:
                 bit     NRF_MINUS,c
@@ -228,16 +213,18 @@ nr_expdone:
                 pop     hl
                 jr      nr_end              ; no type character behind an exponent
 nr_type:
-                set     NRF_SINGLE,c
-                cp      '!'
-                jr      z,nr_typed
-                res     NRF_SINGLE,c
-                set     NRF_DOUBLE,c
-                cp      '#'
-                jr      z,nr_typed
-                res     NRF_DOUBLE,c
                 cp      '%'
+                jr      z,nr_int
+                cp      '!'
+                jr      z,nr_sng
+                cp      '#'
                 jr      nz,nr_end
+                set     NRF_DOUBLE,c
+                jr      nr_typed
+nr_sng:
+                set     NRF_SINGLE,c
+                jr      nr_typed
+nr_int:
                 set     NRF_INTEGER,c
 nr_typed:
                 inc     hl
@@ -250,38 +237,38 @@ nr_end:
                 push    hl                  ; [the end]
 ; Its type: as the character behind it says, else a whole number up to 32767 is an integer, seven digits or more are
 ; a double, and the rest is a single.
-                bit     NRF_INTEGER,c
-                jr      nz,nr_exact
-                bit     NRF_SINGLE,c
-                jr      nz,nr_single
-                bit     NRF_DOUBLE,c
-                jr      nz,nr_double
+                ld      a,c
+                and     2+4+8
+                jr      nz,nr_go
                 ld      a,b
                 cp      7
-                jr      nc,nr_double
-                cp      6
-                jr      nc,nr_single
+                ld      a,8
+                jr      nc,nr_go
                 ld      a,c
                 or      a
-                jr      nz,nr_single
-nr_exact:
+                jr      nz,nr_real
+                ld      a,b
+                cp      6
                 ld      a,2
-                jr      nr_scale
-nr_double:
+                jr      c,nr_go
+nr_real:
+                ld      a,4
+nr_go:
+                ld      (FACTYP),a
+                cp      4
+                jr      c,nr_scale
+                jr      z,nr_single
                 ld      a,(DACG)
                 cp      $50
                 ld      hl,DACG-1
                 ld      b,7
                 call    nc,bcd_up
-                ld      a,8
                 jr      nr_scale
 nr_single:
                 call    sng_round
                 xor     a                   ; 999999.5 is 100000, a carry the VG-8020 loses
                 ld      (DAC),a
-                ld      a,4
 nr_scale:
-                ld      (FACTYP),a
                 ld      a,(DAC+1)
                 or      a
                 jr      z,nr_value          ; the number 0
@@ -302,8 +289,7 @@ nr_value:
                 ret     nz                  ; CF clear: 4 or 8
                 push    hl
                 push    bc
-                xor     a
-                ld      (CVT_MODE),a
+                ld      c,0
                 call    domain_convert_core
                 pop     bc
                 pop     hl

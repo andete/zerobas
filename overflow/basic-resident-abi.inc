@@ -10,22 +10,27 @@
 ; main ROM, read out of our own build's symbol file. Nothing here is derived
 ; from a disassembly or byte-copy of any reference ROM.
 
-fp_add equ 037A3H
-fp_sub equ 03798H
-fp_mul equ 038FEH
-mul_digits equ 03954H
-fp_div equ 039F4H
-fp_cmp equ 03AE9H
-fp_trunc equ 03B0DH
-dop_round equ 037F7H
-raf_zero_ok equ 033EEH
-zero_fill equ 032E6H
-dbl_int equ 034F6H
-dbl_uint equ 03505H
-dac_dbl equ 034E2H
-dac_sng equ 03560H
+fp_add equ 03683H
+fp_sub equ 03678H
+fp_mul equ 037BFH
+mul_digits equ 037FEH
+fp_div equ 03899H
+de_x10 equ 0345AH
+fp_cmp equ 03939H
+fp_trunc equ 0395DH
+dad_norm equ 03725H
+domain_convert_core equ 033FAH
+neg_de equ 032B3H
+dop_round equ 036D5H
+raf_zero_ok equ 033EBH
+zero_fill equ 032E3H
+dbl_int equ 034A2H
+dbl_uint equ 034B1H
+dac_dbl equ 0348EH
+dac_sng equ 03503H
 flt_to_int16 equ 032BBH
 raise_now equ 01A56H
+raise_now8 equ 01A50H
 ovf_isr_main equ 00B18H
 
 ; --- page-0 call-back (p0cb) targets: zerobas-overflow's p0cb / p1cb reach these through CLPRIM, never by absolute address ---
@@ -49,4 +54,4 @@ p0_gfx_eval_int16 equ 05EB0H   ; main's gfx_eval_int16
 p0_stmt_must_end equ 051B5H   ; main's stmt_must_end
 p0_eval equ 04989H   ; main's eval
 p0_str_eval_desc equ 049B3H   ; main's str_eval_desc
-p0_stk_room equ 03F6EH   ; main's stk_room
+p0_stk_room equ 03DBEH   ; main's stk_room

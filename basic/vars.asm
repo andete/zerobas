@@ -81,17 +81,13 @@ lnr_next:
                 jr      nc,lnr_end
                 inc     hl
                 ex      (sp),hl
-                ld      h,b
-                ld      l,c
-                add     hl,hl
-                add     hl,hl
-                add     hl,bc
-                add     hl,hl
-                ld      c,a
-                ld      b,0
-                add     hl,bc
-                ld      b,h
-                ld      c,l
+                push    de
+                ld      d,b
+                ld      e,c
+                call    de_x10
+                ld      b,d
+                ld      c,e
+                pop     de
                 pop     hl
                 jr      lnr_next
 lnr_end:

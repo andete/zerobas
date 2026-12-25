@@ -1423,26 +1423,17 @@ FOUTBUF         equ     FBUFFR+1 ; HEX$, OCT$ and BIN$ make their digits here; t
 ; docs/mathpack.md. The operands are DAC and ARG, packed doubles with a guard digit behind
 ; each (basic/dacmath.asm).
 ; HOLD8 (cbios/src/systemvars.asm): fp_mul's multiples (32) and product (15), fp_div's quotient
-; digits (16), op_pow's compare (8).
+; (8, where the product is).
 MP_T            equ     HOLD8   ; fp_mul: DAC's digits times 1, 2, 4 and 8, packed (4 x 8)
 MP_ACC          equ     MP_T+32 ; fp_mul: the 28-digit product, packed, MSD first (14, and one for the shift)
 FO_DIG          equ     HOLD8   ; basic/numtext.asm: the digits, one a byte (14), the format byte and the exponent
-DIVPAD          equ     $F83E   ; fp_div: the divisor, packed BCD at nibbles 1..14 (8)
-                                ; (the old 15-byte block keeps its overlay guests, below)
-DIVREM          equ     $F7DE   ; fp_div: the running remainder, packed BCD (8)
-                                ; (the old 15-byte block also hosts FPD_*)
-FPD_PB          equ     DIVREM+8 ; fp_div: address of the packed divisor's last nonzero byte (2)
-FPD_SH          equ     DIVREM+10 ; fp_div: low byte of the remainder's last byte that can be nonzero (1)
-FPD_SLOT        equ     DIVREM+11 ; fp_div: low byte of the next quotient digit's place (1)
+FPD_N           equ     $F7DE   ; fp_div: how many of the eight bytes take part (1)
 ; Small general scratch cells, grouped so each use is documented once (float-arith.asm
 ; headers name which routine owns which cell).
-FP_RSIGN        equ     $F853   ; signed_div_de_bc/signed_mod_de_bc: result sign (1)
 MULCAND         equ     $F82A   ; mul16x16_32: multiplicand operand (2)
 MULTPLR         equ     $F82C   ; mul16x16_32: multiplier operand, shifted in place (2)
 MUL32           equ     $F82E   ; mul16x16_32: 32-bit unsigned product, LE
                                 ; (low16 then high16) (4)
-CVT_MODE        equ     $F7FE   ; domain_convert_core: 0 = the strict signed domain,
-                                ; 1=address domain (1)
 ; --- overflow ROM dispatch (subrom S2b, docs/spec-basic-overflow-rom.md §3c/§3g) ---------
 ; The slot is the build constant OVF_SLOT; no cell says that the overflow ROM is there, the start-up looks once.
 ; --- interrupt trampoline (subrom trampoline slice, docs/spec-basic-overflow-rom-trampoline.md) ----
@@ -1503,13 +1494,12 @@ MC_TYPE         equ     $F803   ; evmc_sub1 (expr.asm): the operand's FACTYP (4/
                                 ; argument was single. DAC tail, over TKLEAD (1)
 ; --- The math functions' scratch (docs/mathpack.md §2) -----------------------------
 ; SQR ATN EXP LOG ^ SIN COS TAN never run at the same time, and nothing evaluates or formats while one
-; does, so three doubles share the formatter's output buffer. The small cells are the spare bytes behind
-; fp_div's remainder.
+; does, so three doubles share the formatter's output buffer. The small cells are behind it, with fp_div's.
 MATH_T          equ     FOUTBUF         ; a passing double; the polynomials' variable (8)
 MATH_A          equ     FOUTBUF+8       ; the reduced argument (8)
 MATH_X          equ     FOUTBUF+16      ; SQR's argument, TAN's other half, ^'s y while LOG runs (8)
-MATH_N          equ     DIVREM+12       ; ^'s exponent (int16); the sign of ATN's argument (2)
-MATH_J          equ     DIVREM+14       ; a polynomial's coefficients left, ^'s mode (1)
+MATH_N          equ     FPD_N+12        ; ^'s exponent (int16); the sign of ATN's argument (2)
+MATH_J          equ     FPD_N+14        ; a polynomial's coefficients left, ^'s mode (1)
 ; Overflow ROM dispatch ABI.
 ; IX = OVF_ENTRY_BASE_P0 + 3*index selects a tenant; never renumber an index. This file holds the one
 ; definition of the overflow ROM ABI; both builds include it.
@@ -1558,14 +1548,8 @@ OVF_IDX_SCRSTMT   equ 33     ; scr_tenant (overflow/scrstmt.asm): SCREEN / COLOR
 ; and FBUFFR's idle bytes. Each guard pins a layout fact one of those proofs relies on.
 ; Evidence: evidence/s12_plan.md.
 ; co-live pairs (one routine holds both): they may NOT share a byte
-    IF MATH_X + 8 > FOUTBUF + 24 || MATH_N < FPD_SLOT + 1 || MATH_J + 1 > DAC
+    IF MATH_X + 8 > FOUTBUF + 24 || FPD_N < FOUTBUF + 24 || MATH_N < FPD_N + 1 || MATH_J + 1 > DAC
                 db      THE_MATH_SCRATCH_OUTSIDE_ITS_HOSTS
-    ENDIF
-    IF DIVREM < FOUTBUF + 24
-                db      S12_DIVREM_INSIDE_FOUTBUF
-    ENDIF
-    IF FPD_PB < DIVREM + 8 || FPD_SLOT + 1 > DIVREM + 15
-                db      DIVPACK_FPD_CELLS_OUTSIDE_DIVREMS_SPARE_BYTES
     ENDIF
 ; --- D-WSZERO S14a (2026-10-16): the overlay-fit guards ------------------------
     IF RVDESC != TEMPBASE || TEMPBASE + 3 != FRETOP

@@ -13,11 +13,10 @@
 ; FACTYP := 8. DE is no part of the result. ARG is not kept.
 ;
 ; The byte behind each operand is its guard: the 15th and the 16th digit.
-; Scratch: HOLD8 (the multiples, then the product), DIVREM / DIVPAD / FPD_*.
+; Scratch: HOLD8 (the multiples, then the product or the quotient) and FPD_N.
 ; Overflow is raised at once; a result too small is 0.
 DACG            equ     DAC+8               ; the guard digits of each
 ARGG            equ     ARG+8
-FPQ             equ     HOLD8               ; fp_div: 15 quotient digits, one a byte, and a 0
 
 ; --- fp_sub: DAC := DAC - ARG ----------------------------------------------------
 fp_sub:
@@ -81,10 +80,7 @@ dad_plus:
                 ld      hl,DAC+1            ; one digit more: a 1 in front
                 ld      a,1
                 ld      b,8
-dad_right:
-                rrd
-                inc     l
-                djnz    dad_right
+                call    nib_right
                 call    dac_expinc
 dop_round:
                 ld      a,(DACG)
@@ -109,12 +105,8 @@ dop_done:
                 ld      a,(DAC+1)
                 or      a
                 jp      nz,fac_is_dbl
-                ld      hl,DAC+2
-                ld      b,6
-dop_any:
-                or      (hl)
-                inc     l
-                djnz    dop_any
+                ld      b,7
+                call    dig_any
                 jp      nz,fac_is_dbl
                 jp      raf_zero_ok
 
@@ -144,33 +136,14 @@ dad_neg:
                 ld      a,(hl)              ; HL = DAC
                 xor     $80
                 ld      (hl),a
-dad_norm:                                   ; leading zeros out: whole bytes first
-                ld      hl,DAC+1
-                ld      b,8
-dad_first:
-                ld      a,(hl)
+dad_norm:
+                ld      a,(DAC+1)
                 or      a
-                jr      nz,dad_found
-                inc     l
-                djnz    dad_first
-                jp      raf_zero_ok         ; nothing left: 0
-dad_found:
-                ld      a,l
-                sub     0 + (low (DAC+1))
-                jr      z,dad_nibble
-                add     a,a
-                push    af                  ; [the digits they are]
-                ld      de,DAC+1
-                ld      c,b
-                ld      b,0
-                ldir
-                ld      a,l                 ; HL = DAC+9
-                sub     e
-                ld      b,a
-                ex      de,hl
-                call    zero_fill
-                pop     af
-                call    dac_expsub
+                jr      nz,dad_nibble
+                ld      b,8
+                call    dig_any
+                jp      z,raf_zero_ok       ; nothing left: 0
+; --- dad_nibble: the 16 digits behind DAC's lead byte, not all 0, up until the first one is not, and rounded.
 dad_nibble:
                 ld      hl,DAC+1
                 ld      a,(hl)
@@ -178,30 +151,38 @@ dad_nibble:
                 jp      nc,dop_round
                 ld      l,low DACG
                 ld      b,8
+                call    nib_left
+                call    dac_expdec
+                jr      dad_nibble
+
+; --- dig_any: Z = the B bytes behind DAC's lead byte are 0.
+dig_any:
+                ld      hl,DAC+1
                 xor     a
-dad_left:
+dga_lp:
+                or      (hl)
+                inc     l
+                djnz    dga_lp
+                ret
+
+; --- nib_left: the B bytes that end at HL one digit up, a 0 behind them.
+nib_left:
+                xor     a
+nbl_lp:
                 rld
                 dec     l
-                djnz    dad_left
-                ld      a,1
-                call    dac_expsub
-                jp      dop_round
+                djnz    nbl_lp
+                ret
 
-; --- dac_expsub: DAC's exponent less A; below the range the result is 0 and the
+; --- dac_expdec: DAC's exponent one less; below the range the result is 0 and the
 ; operation's caller gets it. --- dac_expinc: one more; past the range is Overflow.
-; Both are called at the operation's own stack level. Clobber A, C, HL.
-dac_expsub:
-                ld      c,a
+; Both are called at the operation's own stack level. Clobber A, HL.
+dac_expdec:
                 ld      hl,DAC
+                dec     (hl)
                 ld      a,(hl)
                 and     $7F
-                sub     c
-                jr      c,des_zero
-                jr      z,des_zero
-                ld      a,(hl)
-                sub     c
-                ld      (hl),a
-                ret
+                ret     nz
 des_zero:
                 pop     hl                  ; not back to the operation
                 jp      raf_zero_ok
@@ -276,10 +257,11 @@ ash_odd:
                 ld      hl,ARG+1
                 ld      b,8
                 xor     a
-ash_nib:
+; --- nib_right: B bytes from HL one digit down, A's low digit in front.
+nib_right:
                 rrd
                 inc     l
-                djnz    ash_nib
+                djnz    nib_right
                 ret
 
 ; --- fp_mul: DAC := DAC * ARG ----------------------------------------------------
@@ -302,25 +284,12 @@ fp_mul:
                 sub     64
                 call    dop_lead
                 call    mul_digits
+fpm_take:                                   ; 16 of its digits; the first one may be 0
                 ld      hl,MP_ACC
-                ld      a,(hl)
-                cp      $10
-                jr      nc,fpm_take
-                ld      l,low (MP_ACC+8)    ; below .1: one digit up, one scale down
-                ld      b,9
-                xor     a
-fpm_left:
-                rld
-                dec     l
-                djnz    fpm_left
-                ld      a,1
-                call    dac_expsub
-                ld      hl,MP_ACC
-fpm_take:
                 ld      de,DAC+1
                 ld      bc,8
                 ldir
-                jp      dop_round
+                jp      dad_nibble
 
 ; dop_lead: the result's lead byte, for * and /. A = its exponent byte (may be past the range),
 ; CF = it went below 0, C = ARG's lead byte. Out of range: Overflow, or 0 to the operation's caller.
@@ -365,13 +334,13 @@ mdg_last:                                   ; C = the bytes that count, 2..8
                 jr      nz,mdg_last
                 ret                         ; no digits: 0
 mdg_multiples:
-                push    bc
-                ld      e,low (MP_T+7)
-                ld      c,3
+                ld      a,0 + (low MP_T) - 1 ; each row from the one above it, its C bytes from the last one on
+                add     a,c
 mdg_double:
+                ld      e,a
                 ld      hl,8
                 add     hl,de
-                ld      b,8
+                ld      b,c
                 or      a
 mdg_dbl_lp:
                 ld      a,(de)
@@ -382,20 +351,15 @@ mdg_dbl_lp:
                 dec     l
                 djnz    mdg_dbl_lp
                 ld      a,e
-                add     a,16
-                ld      e,a
-                dec     c
-                jr      nz,mdg_double
-                pop     bc
+                add     a,c
+                add     a,8
+                cp      0 + (low MP_T) + 24
+                jr      c,mdg_double
                 set     7,c                 ; the high digits
                 call    mdg_pass
                 ld      hl,MP_ACC+13
                 ld      b,14
-                xor     a
-mdg_up:
-                rld
-                dec     l
-                djnz    mdg_up
+                call    nib_left
                 res     7,c
 ; mdg_pass: one digit of each of ARG's bytes, last byte first. C = the bytes that count, bit 7
 ; set for the high digits. C is kept.
@@ -469,11 +433,10 @@ mdg_next:
 
 ; --- fp_div: DAC := DAC / ARG ----------------------------------------------------
 ; Divisor 0: Division by zero. The difference of the exponents, + 1, is checked first, as in
-; fp_mul. Long division: 15 digits, then half up. Per digit, R *= 10 and the divisor comes
-; off until it no longer goes in. R (DIVREM) and the divisor (DIVPAD) hold their digits one
-; place down, so R has room for a tenth of the divisor more. A subtraction runs over the
-; divisor's own bytes (LB = its last nonzero one), *10 over those of either.
-; A one-digit divisor (LB = 0) takes fpd_one: the digit is R's first byte divided in binary.
+; fp_mul. Long division on the digits where they are: DAC is the rest and ARG the divisor, eight bytes each with a 0
+; in place of the lead byte, so the rest has room for ten times the divisor. A digit is how often the divisor comes off;
+; then the rest moves one digit up. 16 digits go to MP_ACC, less when nothing is left, and fp_mul's end makes the
+; result of them. Only the bytes up to the last one that is not 0 in either take part (FPD_N).
 ; Clobbers A, B, C, D, E, H, L.
 ; Evidence: tests/test_dacmath.py.
 fp_div:
@@ -491,159 +454,96 @@ fp_div:
                 res     7,b
                 sub     b                   ; 65 + a - b
                 call    dop_lead
-                ld      hl,ARG+1
-                ld      de,DIVPAD
-                call    fpd_load            ; A = low of its last nonzero byte
-                ld      e,a
-                ld      d,high DIVPAD
-                ld      (FPD_PB),de
-                add     a,0 + (low DIVREM) - (low DIVPAD)
-                push    af
-                ld      hl,DAC+1
-                ld      de,DIVREM
-                call    fpd_load
-                pop     bc                  ; B = the divisor's, in R's terms
-                cp      b
-                jr      nc,fpd_shok
-                ld      a,b
-fpd_shok:
-    IF FPD_SLOT != FPD_SH+1
-                db      FPD_GO_STORES_FPD_SH_AND_FPD_SLOT_AS_ONE_WORD
-    ENDIF
-                ld      l,a                 ; FPD_SH = R's last byte that can be nonzero
-                ld      h,low FPQ           ; FPD_SLOT = the first quotient digit's place
-                ld      (FPD_SH),hl
-                ld      hl,DIVREM
-                ld      de,DIVPAD
-                ld      b,8
-                call    bcd_cmp           ; A = 1: the dividend's digits are the smaller
-                dec     a
-                jr      nz,fpd_trial
-                inc     a                   ; the quotient is below 1: one scale less
-                call    dac_expsub
-fpd_digit:
-                ld      a,(FPD_SH)
-                ld      l,a
-                ld      h,high DIVREM
-                sub     (low DIVREM) - 1
-                ld      b,a
+                ld      hl,DAC
+                ld      de,ARG
+                ld      a,(hl)
+                push    af                  ; [the result's lead byte]
                 xor     a
-fps_lp:
-                rld
-                dec     l
-                djnz    fps_lp
-fpd_trial:
-                ld      h,high DIVPAD
-                ld      a,(FPD_PB)
-                cp      low DIVPAD
-                jr      z,fpd_one
-                ld      d,high DIVREM
-                ld      c,0
-ftr_lp:
-                ld      l,low DIVPAD
-                ld      e,low DIVREM
+                ld      (hl),a
+                ld      (de),a
+                ld      l,low (DAC+8)
+                ld      e,low (ARG+8)
                 ld      b,8
-ftr_cmp:
+fpd_len:
+                dec     l
+                dec     e
+                ld      a,(de)
+                or      (hl)
+                jr      nz,fpd_len1
+                djnz    fpd_len
+fpd_len1:
+                ld      a,b
+                ld      (FPD_N),a
+                ld      hl,MP_ACC
+                ld      b,8
+                push    hl
+                call    zero_fill
+                pop     hl
+fpd_byte:
+                call    fpd_digit
+                call    fpd_digit
+                inc     l
+                ld      a,l
+                cp      low (MP_ACC+8)
+                jr      z,fpd_end
+                ld      de,DAC
+                ld      b,8
+fpd_rest:
+                ld      a,(de)
+                or      a
+                jr      nz,fpd_byte
+                inc     e
+                djnz    fpd_rest
+fpd_end:
+                pop     af
+                ld      (DAC),a
+                jp      fpm_take
+
+; fpd_digit: the next digit to the byte at HL, behind the one it holds. HL is kept.
+fpd_digit:
+                push    hl
+                ld      c,0
+fpd_trial:
+                ld      de,DAC
+                ld      hl,ARG
+                ld      a,(FPD_N)
+                ld      b,a
+fpd_cmp:
                 ld      a,(de)
                 cp      (hl)
-                jr      c,ftr_done
-                jr      nz,ftr_sub
+                jr      c,fpd_done
+                jr      nz,fpd_sub
                 inc     l
                 inc     e
-                djnz    ftr_cmp             ; all equal: it goes in once more
-ftr_sub:
-                ld      hl,(FPD_PB)
-                ld      a,l
-                add     a,0 + (low DIVREM) - (low DIVPAD)
-                ld      e,a
-                sub     (low DIVREM) - 1    ; B = LB+1; no borrow, CF = 0
+                djnz    fpd_cmp             ; all equal: it goes in once more
+fpd_sub:
+                ld      a,(FPD_N)
                 ld      b,a
-ftr_slp:
+                add     a,(low ARG)-1
+                ld      l,a
+                ld      a,b
+                add     a,(low DAC)-1       ; CF = 0
+                ld      e,a
+fpd_slp:
                 ld      a,(de)
                 sbc     a,(hl)
                 daa
                 ld      (de),a
                 dec     l
                 dec     e
-                djnz    ftr_slp
+                djnz    fpd_slp
                 inc     c
-                jr      ftr_lp
-fpd_one:
-                ; The divisor is one digit b0, and R < 10 * b0: the digit is R's first byte, read
-                ; as 0..99, over b0. The bytes past it are a fraction below 1. The remainder
-                ; is below b0, so it is its own packed form.
-                ld      l,a                 ; (HL) = b0
-                ld      a,(DIVREM)
-                ld      c,a
-                and     $F0
-                rrca
+                jr      fpd_trial
+fpd_done:
+                ld      a,(FPD_N)
                 ld      b,a
-                rrca
-                rrca
-                sub     b
-                add     a,c                 ; the byte in binary
-                ld      c,$FF
-fpo_lp:
-                inc     c
-                sub     (hl)
-                jr      nc,fpo_lp
-                add     a,(hl)
-                ld      (DIVREM),a
-ftr_done:
-                ld      a,(FPD_SLOT)
+                add     a,(low DAC)-1
                 ld      l,a
-                ld      h,high FPQ
-                ld      (hl),c
-                inc     a
-                ld      (FPD_SLOT),a
-                cp      low (FPQ+15)
-                jr      nz,fpd_digit
-                inc     l
-                ld      (hl),0
-                ld      hl,FPQ              ; 16 digits, two a byte
-                ld      de,DAC+1
-                ld      b,8
-fpd_pack:
-                ld      a,(hl)
-                add     a,a
-                add     a,a
-                add     a,a
-                add     a,a
-                inc     l
-                or      (hl)
-                inc     l
-                ld      (de),a
-                inc     e
-                djnz    fpd_pack
-                jp      dop_round
-
-; fpd_load: the 7 digit bytes at (HL) to the 8 at (DE), one digit further down. A = the low byte of
-; the address of the last nonzero one (the first's if none is). Clobbers B, C, DE, HL.
-fpd_load:
-                push    de
-                ld      bc,7
-                ldir
-                ex      de,hl
-                ld      (hl),b
+                ld      h,high DAC
+                call    nib_left
                 pop     hl
-                push    hl
-                ld      b,8
-                xor     a
-fpl_lp:
-                rrd
-                inc     l
-                djnz    fpl_lp
-                pop     de                  ; E = the first
-                ld      b,7
-fpl_last:
-                dec     l
-                ld      a,(hl)
-                or      a
-                jr      nz,fpl_found
-                djnz    fpl_last
-                dec     l
-fpl_found:
-                ld      a,l
+                ld      a,c
+                rld
                 ret
 
 ; --- fp_cmp: DAC against ARG -> A = 1 (<) / 2 (=) / 4 (>), cmp16_bits' relation bits. DAC and
@@ -717,7 +617,4 @@ fpt_done:
                 ret
     IF (high DAC) != (high DACG) || (high ARG) != (high ARGG) || (high MP_T) != (high (MP_ACC+14))
                 db      DACMATH_AN_ARRAY_CROSSES_A_PAGE
-    ENDIF
-    IF (high DIVPAD) != (high (DIVPAD+7)) || (high DIVREM) != (high (DIVREM+7))
-                db      DACMATH_FPD_ARRAY_CROSSES_A_PAGE
     ENDIF

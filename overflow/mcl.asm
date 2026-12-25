@@ -205,30 +205,8 @@ mcl_digit:
                 jp      c,mcl_unget
                 cp      10
                 jr      nc,mcl_unget
-                push    bc
-                ld      c,a
-                ld      b,0
-                ld      hl,6552             ; 65535 at most
-                or      a
-                sbc     hl,de
-                jr      nc,mcl_fits
-                inc     hl                  ; 0 for 6553: 65530 and 5 more
-                ld      a,h
-                or      l
-                jp      nz,ls_illegal
-                ld      a,c
-                cp      6
-                jp      nc,ls_illegal
-mcl_fits:
-                ld      h,d
-                ld      l,e
-                add     hl,hl
-                add     hl,hl
-                add     hl,de
-                add     hl,hl
-                add     hl,bc
-                ex      de,hl
-                pop     bc
+                call    de_x10
+                jp      c,ls_illegal        ; 65535 at most
                 call    mcl_getc
                 jr      nz,mcl_digit
                 ret

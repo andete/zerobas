@@ -49,8 +49,12 @@ REQUIRED_SUB = [
     "fp_mul",
     "mul_digits",               # RND: the low 14 digits of a product
     "fp_div",
+    "de_x10",                   # PLAY's and DRAW's numbers
     "fp_cmp",
     "fp_trunc",
+    "dad_norm",                 # RND: the state's leading zeros
+    "domain_convert_core",      # ^: is the exponent a whole number
+    "neg_de",
     "dop_round",                # SQR: DAC and its guard digit, rounded, as an operation's result
     "raf_zero_ok",              # DAC := 0, a double
     "zero_fill",
@@ -60,6 +64,7 @@ REQUIRED_SUB = [
     "dac_sng",
     "flt_to_int16",
     "raise_now",
+    "raise_now8",
     # The overflow ROM's page-0 interrupt handler (overflow/overflow.asm ovf_isr) reaches the
     # real ISR through CLPRIM at this main page-0 helper (basic/island-0b18.asm).
     "ovf_isr_main",

@@ -4047,6 +4047,8 @@ evidence/mathacc_probe.py	3ba0ce5817ab				n/a
 evidence/mathcalls_probe.out	71dfcc67fba9	evidence/mathcalls_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
 evidence/mathcalls_probe.py	71dfcc67fba9				n/a	
 evidence/mathpack_bb.py	16dea5817115				n/a	
+evidence/mathspeed_probe.out		evidence/mathspeed_probe.py	Philips_VG_8020 zerobas_MSX1_EU		stated	file
+evidence/mathspeed_probe.py					n/a	
 evidence/mathulp_probe.out	71dfcc67fba9	evidence/mathulp_probe.py		Philips_VG_8020	stated	file
 evidence/mathulp_probe.py	71dfcc67fba9				n/a	
 evidence/maxfiles_probe.py	f9f367c6aca8				n/a	

@@ -1220,7 +1220,9 @@ fn_tenant:
                 ld      b,(OVF_ENTRY_BASE_P1) >> 8
                 push    bc
                 pop     ix
-                jp      cpow_tail           ; basic/float-arith.asm: ovf_call, pop ix, FACTYP 8
+                call    ovf_call            ; the result in DAC
+                pop     ix
+                jp      fac_is_dbl
 fn_sqr:
                 call    dac_dbl
                 ld      c,low (OVF_ENTRY_BASE_P1 + 3*OVF_IDX_SQR)

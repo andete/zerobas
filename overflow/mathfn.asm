@@ -401,7 +401,7 @@ fexp_scale:
                 jp      nz,raf_zero_ok
                 ld      a,h
                 or      a
-                jr      nz,math_overflow
+                jp      nz,math_overflow
                 or      l
                 jp      m,math_overflow
                 ld      (DAC),a             ; 0, one scale too low: a zero with the digits behind it, as the reference's
@@ -410,13 +410,35 @@ fexp_scale:
 ; --- ^: x in DAC, y in ARG, DE = |y| and L = 1 for a negative y; or bit 7 of L: y has a fraction, or is beyond an integer, and x > 0.
 ; A whole y squares and multiplies from the lowest bit on, as the reference does, and takes 1/x last ---------------------
 fp_pow:
-                ld      (MATH_N),de
-                ld      a,l
+                ld      hl,ARG
+                ld      de,MATH_X
+                call    cpy8
+                call    math_steps
+                db      M_ST+M_T,M_LD+M_X,0 ; x to T, y in hand
+                ld      a,(DAC)
+                or      a
+                jr      z,fpw_whole         ; y = 0: 1, for x = 0 too
+                ld      c,a
+                ld      a,(MATH_T)
+                or      a
+                jr      nz,fpw_whole
+                or      c
+                jp      p,raf_zero_ok       ; x = 0, y > 0: 0
+                ld      a,11
+                jp      raise_now           ; Division by zero
+fpw_whole:
+                call    fp_trunc
+                jr      c,fpw_frac
+                ld      c,0
+                call    domain_convert_core
+                jr      c,fpw_frac
+                ld      a,d
                 ld      (MATH_J),a
                 rla
-                jr      c,fpw_frac
+                call    c,neg_de
+                ld      (MATH_N),de
                 call    math_steps
-                db      M_ST+M_T,M_LD+K_ONE,0 ; a real 1: 1D62^1 is 1*x
+                db      M_LD+K_ONE,0        ; a real 1: 1D62^1 is 1*x
 fpw_lp:
                 ld      hl,MATH_N+1
                 srl     (hl)
@@ -435,8 +457,8 @@ fpw_no_mul:
                 jr      fpw_lp
 fpw_done:
                 ld      a,(MATH_J)
-                or      a
-                ret     z
+                rla
+                ret     nc
                 ld      a,(DAC)             ; y < 0: 1/x
                 or      a
                 jr      z,math_overflow     ; of an underflowed 0 (.5^-2000)
@@ -444,9 +466,12 @@ fpw_done:
                 db      M_ST+M_T,M_LD+K_ONE,M_DIV+M_T,0
                 ret
 fpw_frac:
-                ld      hl,ARG
-                ld      de,MATH_X
-                call    cpy8
+                ld      a,(MATH_T)
+                rla
+                ld      a,5
+                jp      c,raise_now8        ; (-x)^frac
+                call    math_steps
+                db      M_LD+M_T,0
                 call    fp_log
                 call    math_steps
                 db      M_MUL+M_X,0

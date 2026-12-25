@@ -115,8 +115,7 @@ neg_de:
 ; Statements and functions convert with fac_to_int_strict / fac_to_int_addr, which raise.
 ; Evidence: tests/test_float.py.
 flt_to_int16:
-                ld      a,1
-                ld      (CVT_MODE),a
+                ld      c,1
                 jp      domain_convert_core
 
 ; flt_neg is at the end of the low region, in basic/main.asm.
