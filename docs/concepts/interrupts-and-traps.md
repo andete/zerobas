@@ -326,8 +326,8 @@ VG-8020 ([AE_trapref.out](../../evidence/AE_trapref.out) ..
 [AE_trapref3.out](../../evidence/AE_trapref3.out)) and written as a C-BIOS
 change. None of it touches page 1, so an overflow ROM routine holding that part of
 memory never costs a frame.
-Ctrl-STOP is read with the BIOS `BREAKX` by the run loop (`rp_exec` and
-`rp_break` in [basic/program.asm](../../basic/program.asm)).
+Ctrl-STOP is taken from `INTFLG`, where the BIOS leaves it, before every statement (`exec_stmt` in
+[basic/interp.asm](../../basic/interp.asm), `rp_break` in [basic/program.asm](../../basic/program.asm)).
 
 The trap table is the reference's `TRPTBL` order: `ZTRAP`
 in [basic/sysvars.inc](../../basic/sysvars.inc), 18 entries (`KEY` 1–10, `STOP`,

@@ -380,16 +380,6 @@ ms_crdonz:                                  ; $7323
                 ret     z
 ms_crdo:                                    ; $7328
                 jp      print_crlf
-; newstt_line -- for newstt_go (basic/cload.asm): CURLIN = $FFFF, which code outside BASIC writes for direct
-; mode (a disk ROM's LOAD in a program ends in direct mode), makes it direct mode here too, and the line (the
-; text newstt_go stacked, e.g. a disk ROM's `:CLEAR` after LOAD) runs in nsg_dir and ends at the prompt.
-; HL, A clobbered.
-newstt_line:
-                call    is_direct
-                ret     nz
-                pop     hl                  ; newstt_go's return: not taken
-                pop     hl                  ; the text
-                jp      nsg_dir
     IF BASICINT_PINS
 ; Pin $73AC: the reference's RUN-without-argument, which tape games (Loopy
 ; Laundry, Punch & Judy) jump to after loading a BASIC program and setting VARTAB

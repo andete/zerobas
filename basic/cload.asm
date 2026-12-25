@@ -106,7 +106,7 @@ cas_open_match:
                 ret
 
 ; --- load_commit_prog: commit a freshly loaded program -----------------------
-; The tape reader's (via p1cb); a disk ROM's LOAD is adopted at NEWSTT (newstt_adopt).
+; The tape reader's (via p1cb); a disk ROM's LOAD is adopted at NEWSTT (newstt_go).
 ;   in:  CLPTR = the store cursor just past the last line.
 ;   out: CF clear = loaded, run it. `relink`'s carry is not a result, hence the `or a`.
 load_commit_prog:
@@ -130,21 +130,16 @@ err_prog_mem    equ     err_mem             ; shares sl_oom's "Out of memory"
                                             ; (program.asm): identical bytes.
 
 ; newstt_go -- NEWSTT ($4601) for code outside BASIC (basic/vars.asm). That code may have loaded a program first
-; (a disk ROM's H.BINL sets VARTAB and has the lines relinked at $4253); newstt_line (basic/field.asm) follows
-; CURLIN. Then the statement runs.
+; (a disk ROM's H.BINL sets VARTAB and has the lines relinked at $4253). Then the statement runs, and what follows
+; it in memory, a typed line's too.
 newstt_go:
                 push    hl
                 ld      hl,(ARYTAB)
                 ld      de,(VARTAB)
                 rst     $20
                 call    c,relink            ; one that left that out: the variables still begin inside its text
-                call    newstt_line
                 pop     hl
-                call    exec_stmt           ; HL on ':' -> the next statement; on the end -> back here
-                jp      rp_ran              ; as after rp_exec's own `call exec`
-nsg_dir:                                    ; a direct line (newstt_line): run, then the prompt
-                call    exec_stmt
-                jp      repl
+                jp      exec_stmt
 
 ; A Disk BASIC handler frees its string argument's temporary through it (MSX2
 ; Technical Handbook ch.2). Body: zb_frestr (basic/files.asm).

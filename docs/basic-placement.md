@@ -54,7 +54,7 @@ addresses of the file routines ($6A0E to $73E5) say about 2,500, so 1,000 bytes 
 
 | Part | Main | Our overflow ROM | Today | Target |
 |---|---|---|---|---|
-| Running a program: dispatch, `FOR`, `IF`, program store | 4,909 | 613 | 5,522 | 3,100 |
+| Running a program: dispatch, `FOR`, `IF`, program store | 4,896 | 613 | 5,509 | 3,100 |
 | Typing and listing: editor, tokeniser, `LIST`, keyword table | 243 | 5,321 | 5,564 | 2,800 |
 | Expressions, variables, arrays, `DEF FN` | 3,374 | 280 | 3,654 | 2,300 |
 | Strings and their storage | 1,768 | 2,150 | 3,918 | 1,600 |
@@ -63,10 +63,10 @@ addresses of the file routines ($6A0E to $73E5) say about 2,500, so 1,000 bytes 
 | Drawing and sprites | 683 | 1,547 | 2,230 | 2,500 |
 | Screen settings | 38 | 509 | 547 | 500 |
 | `PLAY`, `SOUND`, `BEEP`, and the strings of `DRAW` | 81 | 1,451 | 1,532 | 1,000 |
-| Files, tape and cartridge devices | 2,839 | 1,205 | 4,044 | 2,500 |
+| Files, tape and cartridge devices | 2,827 | 1,205 | 4,032 | 2,500 |
 | Traps, error messages | 331 | 673 | 1,004 | 900 |
 | Glue and the rest | 438 | 61 | 499 | 300 |
-| **Total** | **18,502** | **18,308** | **36,810** | **22,300** |
+| **Total** | **18,477** | **18,308** | **36,785** | **22,300** |
 
 The disk statements' own work is in the disk ROM already; the main ROM has only their heads, which call the disk ROM's hooks. The disk ROM
 is full, so nothing more goes there.
@@ -136,7 +136,7 @@ Measured on the VG-8020 and the NMS 8250, 58 short programs ([probe](../evidence
 Ours does the same now. `ptr_get` finds or makes a variable or an array element for every statement, and one store takes its address; before, a scalar was kept by name
 and an element by address, each with its own stores. `READ`'s search for the next item and `RESUME NEXT`'s search for the statement's end are in the main ROM, beside the routine
 they share with `GOSUB` and `IF`; the overflow ROM had a copy for each. `VAL`, `INPUT`, `READ` and a number in plain text enter one number reader with an address and a length.
-The part itself is at 5,522 bytes against a target of 3,100, so more has to go; `NEXT` (209), the error and prompt routines and `LOCATE` (86) are the largest that are left.
+A line's end is a jump to the next line, for a typed line too, so nothing of the run loop is on the stack. The part itself is at 5,509 bytes against a target of 3,100, so more has to go; `NEXT` (209), the error and prompt routines and `LOCATE` (86) are the largest that are left.
 
 ## Step 2: how main and sub-ROM meet
 

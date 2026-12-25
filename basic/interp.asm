@@ -386,16 +386,15 @@ pop_exec:
 stmt_ret:
                 ret
 
-; --- exec: walk the line, dispatching each statement -----------------------
+; --- exec_stmt: walk the line, dispatching each statement -----------------------
 ; in: HL = token buffer (0x00-terminated). Statements are separated by ':'.
-; Returns to the REPL at end of line (or hands off via BLOAD,R, never to return).
+; Entered by a jump, with the stack at SAVSTK: a line's end goes on at rp_ran (basic/program.asm).
 ; A handler ends with a `ret`, HL on the `:` or the line's end: the word on the stack is exec_stmt. The references
 ; have NEWSTT there (evidence/progflow_probe.out, H.GONE).
-exec:
 exec_stmt:
                 ; SAVTXT is not written here: a handler comes back with HL at the `:` (es_sep
                 ; records it) or at the line's end, and a THEN / ELSE clause keeps the IF's, as
-                ; MS-BASIC's NEWSTT does. rp_exec records a line's or a resumed statement's.
+                ; MS-BASIC's NEWSTT does. rp_ran records a line's or a resumed statement's.
                 ; Evidence: docs/spec-basic-stmtpend.md.
                 ; A trap is dispatched between statements, not only between lines
                 ; (an ON INTERVAL=1 handler lands at every statement boundary of a
@@ -426,7 +425,7 @@ es_disp:                                    ; a statement without the boundary's
 es_skip:
                 call    skip_spaces         ; leading spaces are skipped (spec §5) --
                 or      a                   ; skipsp_test inline
-                ret     z                   ; end of line -> back to the prompt
+                jp      z,rp_ran            ; the line's end
                 ld      de,exec_stmt        ; where a handler's `ret` goes
                 push    de
                 ; The dispatch is a table search, 3 B per statement token. A handler

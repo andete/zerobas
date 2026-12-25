@@ -180,7 +180,7 @@ isc_slow:
                 cp      3
                 ret     nz                  ; A = 4
                 jr      isc_brk
-; stop_pause -- STOP's pause, shared by ISCNTC (above) and the run loop (rp_exec):
+; stop_pause -- STOP's pause, shared by ISCNTC (above) and the run loop (exec_stmt):
 ; INTFLG cleared, then waited on. The pause ends on the NEXT latch, a press OR the
 ; keyboard's auto-repeat with the key still down; the release is not one (measured
 ; on the VG-8020: it resumes 36 frames into a held STOP; the interrupt here latches

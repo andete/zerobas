@@ -21,7 +21,7 @@
 
 
 ; es_latch -- called with A = INTFLG (non-zero) and HL = the statement about to run, from
-; rp_exec and from exec_stmt (every statement: the VG-8020 broke at the USR's statement,
+; exec_stmt (every statement: the VG-8020 broke at the USR's statement,
 ; `Break in 20`, one statement earlier than a line-start-only check --
 ; evidence/brkconsume_run.out). 4 -> stop_pause, then on (or 3 from it); 3 -> rp_break
 ; below. RETURNS when the program goes on (a pause ended, a STOP trap took the press); a

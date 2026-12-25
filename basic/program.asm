@@ -199,10 +199,9 @@ go_line:
 ; SAVSTK ends here too (FOR, the end of a NEXT loop).
 go_stmt:
                 ld      sp,(SAVSTK)
-; STOP, CTRL-STOP and the traps are looked at by exec, on every separator.
-rp_exec:
-                call    exec
-rp_ran:                                     ; HL on the line's end byte (NEWSTT $4601 goes on here too)
+; STOP, CTRL-STOP and the traps are looked at by exec_stmt, on every separator.
+                jp      exec_stmt
+rp_ran:                                     ; HL on the line's end byte (exec_stmt jumps here)
                 ld      (SAVTXT),hl         ; at the start of a line it names the end byte before it
                 inc     hl                  ; the line's link field
                 ld      a,(hl)
@@ -221,8 +220,7 @@ rp_ran:                                     ; HL on the line's end byte (NEWSTT 
                 ld      a,(TRACEFLAG)
                 or      a
                 call    nz,trace_line       ; preserves HL (the token cursor)
-                call    es_disp             ; this boundary's checks were on the end byte before the line
-                jr      rp_ran
+                jp      es_disp             ; this boundary's checks were on the end byte before the line
 ; The link is 0: the program's end, or a typed line's (the tokeniser writes three zeros).
 ; Running off the program's end while still owing a RESUME is an error, in the last line that ran
 ; (docs/spec-basic-err21-no-resume.md). Otherwise it is a run stop like the others: CONT goes on at the
@@ -625,7 +623,7 @@ ex_gosub_at:                                ; ON ... GOSUB enters here: HL on th
                 dec     bc                  ; the end byte before the line
                 ld      h,b
                 ld      l,c
-                jp      rp_exec             ; the stack is new already
+                jp      exec_stmt           ; the stack is new already
 
 ; --- ex_return: RETURN [<line>] -----------------------------------------------
 ; The newest GOSUB frame, with every FOR opened since, goes, and the program goes on where it says. With no GOSUB the

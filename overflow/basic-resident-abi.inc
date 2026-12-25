@@ -84,7 +84,7 @@ p0_dpl_oom equ 06822H   ; main's dpl_oom
 p0_le_call_op equ 06E79H   ; main's le_call_op
 p0_print_string equ 04509H   ; main's print_string
 p0_list_num equ 06125H   ; main's list_num
-p0_print_in_hl equ 076A0H   ; main's print_in_hl
+p0_print_in_hl equ 0769EH   ; main's print_in_hl
 p0_rn_undefined equ 03DCBH   ; main's rn_undefined
 p0_coord_first equ 0579CH   ; main's coord_first
 p0_parse_coord equ 057ABH   ; main's parse_coord

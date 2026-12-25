@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""D-BASICINT (gate: basicint-acceptance): the three undocumented BASIC-ROM entry
-points tape games jump to, at their FIXED addresses.
+"""D-BASICINT (gate: basicint-acceptance): the BASIC-ROM entry points
+tape games jump to, at their FIXED addresses.
 
 Tape games call into the reference's BASIC ROM at addresses no published table
 names: $73AC (RUN without an argument: Loopy Laundry, Punch & Judy), $6CF3
@@ -51,6 +51,10 @@ same `,R` return chain. Each row prints ONLY what its routine controls:
            does this and then types RUN30: zerobas's variable chain stayed below
            the new VARTAB, RUN's first array walk read strides out of those bytes,
            and line 30 stopped with `Out of memory`.
+  next_typed / next_run: $4601 (NEWSTT, published: MSX2 Technical Handbook ch.2) with HL at a
+           statement of OUR tokens in RAM, from a typed BLOAD,R and from a program's. Its end byte is
+           followed by another line (link, number, statement), and that one runs too: a line's end goes
+           on with the bytes behind it, whether CURLIN says typed or not.
   tap_read / tap_brk (D-BASICINT2, 2026-10-16): Demonia's machine code CALLs $72E9
            once and then $72D4 per byte to read its tape. OUR stub (USR) calls
            $72E9 and then $72D4 sixteen times, storing A through HL and counting in
@@ -111,6 +115,11 @@ CODE = {
                 + [0x00] * 12
                 + [0x22, 0x80, 0xD1, 0xED, 0x43, 0x82, 0xD1, 0xED, 0x53, 0x84, 0xD1, 0xC9]),
 }
+# ld hl,$D006 / jp $4601; at $D006: `:PRINT"[N]"`, the end byte, then link $D020, number 77, `PRINT"[M]"`, the end, link 0
+CODE["next_typed"] = CODE["next_run"] = (
+    [0x21, 0x06, 0xD0, 0xC3, 0x01, 0x46]
+    + [0x3A, 0x91, 0x22, 0x5B, 0x4E, 0x5D, 0x22, 0x00]
+    + [0x20, 0xD0, 77, 0, 0x91, 0x22, 0x5B, 0x4D, 0x5D, 0x22, 0x00, 0x00, 0x00, 0x00])
 TAIL = 'BLOAD"CAS:",R:PRINT"[TAIL]"'
 PROG = ["NEW", '10 PRINT"[1]";A;', '20 PRINT"[2]":END', '30 PRINT"[3]"']
 LINES = {
@@ -119,6 +128,8 @@ LINES = {
     "run_link": PROG + ["A=7:" + TAIL],
     "run_data": ["NEW", '10 READ X:PRINT"[";X;"]":END', "20 DATA 5,6", "READ Q:" + TAIL],
     "cont": PROG + ["A=7:" + TAIL],
+    "next_typed": ["NEW", TAIL],
+    "next_run": ["NEW", "10 " + TAIL, '20 PRINT"[2]"', "RUN"],
     "vt64": ["NEW", '10 PRINT"[";FRE(0);"]":END', TAIL],
     "vt0": ["NEW", '10 PRINT"[";FRE(0);"]":END', TAIL],
     "rvt64": ["NEW", 'BLOAD"CAS:",R:CLEAR:PRINT"[";FRE(0);"]"'],
@@ -130,7 +141,7 @@ LINES = {
                 '30 P$="[":FOR I=&HD180 TO &HD185:P$=P$+RIGHT$("0"+HEX$(PEEK(I)),2):NEXT:PRINT P$;"]":END',
                 "RUN"],
 }
-ROWS = ["run_vt", "run_0", "run_link", "run_data", "cont", "vt64", "rvt64", "rvtarr", "pop3297",
+ROWS = ["run_vt", "run_0", "run_link", "run_data", "cont", "vt64", "rvt64", "rvtarr", "pop3297", "next_typed", "next_run",
         "play_ok", "play_t", "play_e5", "play_e13", "tap_read", "tap_brk"]
 PLAYTEXT = {"play_ok": [0x22, 0x41, 0x42, 0x43, 0x22, 0x00],                 # "ABC"
             "play_t": [0x22, 0x54, 0x31, 0x32, 0x30, 0x22, 0x00],            # "T120"

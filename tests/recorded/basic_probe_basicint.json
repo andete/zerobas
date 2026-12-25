@@ -190,6 +190,24 @@
     "result":[
      "Ok                                      NEW                                     Ok                                      10 FOR I=0 TO 9:READ B:POKE &HD000+I,B:NEXT                                     20 FOR I=0 TO 6:READ B:POKE &HD200+I,B:NEXT:POKE &HD180,0:POKE &HD181,0         30 ON ERROR GOTO 50:DEFUSR=&HD000:X=USR(0)                                      40 FOR I=1 TO 20:NEXT:PRINT\"[OK\";PLAY(0);PLAY(1);PLAY(2);PLAY(3);\"]\":GOTO 60    50 PRINT\"[E\";ERR;\"]\":RESUME 60          60 PRINT\"[HL\";PEEK(&HD180);PEEK(&HD181);\"]\":END                                 70 DATA 33,0,210,205,229,115,34,128,209,201                                     80 DATA 34,84,49,50,48,34,0             RUN                                     [E 13 ]                                 [HL 6  210 ]                            Ok                                                                                                                      color   auto    goto    list    run     "
     ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","BLOAD\"CAS:\",R:PRINT\"[TAIL]\""]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":{"sha256":"57e97032159f2dd99a54cd38cf00f3f4c5e2f1ee52b8b6c9bb5f47f6000e872f"},"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":30.0,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      NEW                                     Ok                                      BLOAD\"CAS:\",R:PRINT\"[TAIL]\"             Found:T                                 [N]                                     [M]                                     Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run     "
+    ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 BLOAD\"CAS:\",R:PRINT\"[TAIL]\"","20 PRINT\"[2]\"","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":{"sha256":"57e97032159f2dd99a54cd38cf00f3f4c5e2f1ee52b8b6c9bb5f47f6000e872f"},"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":30.0,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      NEW                                     Ok                                      10 BLOAD\"CAS:\",R:PRINT\"[TAIL]\"          20 PRINT\"[2]\"                           RUN                                     [N]                                     [M]                                     Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      color   auto    goto    list    run     "
+    ]
    }
   ]
  }

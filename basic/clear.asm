@@ -117,8 +117,6 @@ clr_wipe:                                   ; HL = the text behind the statement
                 dec     hl
                 dec     hl
                 ld      sp,hl
-                ld      hl,rp_ran           ; the run loop's return
-                push    hl
                 push    de
                 call    hstke
                 call    clear_vars

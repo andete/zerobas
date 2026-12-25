@@ -67,11 +67,9 @@ iic_no:
 ; --- newstt ($4601): the next statement, for code outside BASIC -------------------
 ; A Disk BASIC handler leaves a statement by SP := (SAVSTK), HL := past the statement
 ; (its ':' or the line's end), `jp $4601`
-; (measured on the VG-8020). SAVSTK is the newest FOR or GOSUB frame, where rp_exec made its
-; `call exec` (direct and run mode) and exec_stmt ends a line by `ret z`, so call it
-; and go on at rp_ran as rp_exec does. The address and contract are the MSX2 Technical
+; (measured on the VG-8020). The address and contract are the MSX2 Technical
 ; Handbook's (ch.2); the code is our own.
-; Code outside BASIC may have changed the program first: newstt_adopt takes it over.
+; Code outside BASIC may have changed the program first: newstt_go (basic/cload.asm).
 ; Evidence: evidence/AE_fbsavstk_vg.out.
                 ds      $4601 - $, $00
 newstt:
