@@ -5,9 +5,4 @@
 # 🔴 AN ENTRY HERE IS NOT AN EXEMPTION FROM THE FINDING, it is the finding
 # written down. A dead shared body still reads as the live routine it copies.
 
-
-# 🗄️ `lineedit-body.inc` was DELETED 2026-08-31 (Joost's call). It was the only
-# .inc nothing assembled, and its copy of the relink loop had DIVERGED from the
-# live one in overflow/lineedit.asm after D-TRUNCLOAD bounded that walk to `>=`.
-# The eviction commit 136aee8 keeps the historical content. This file is now
-# EMPTY of entries, which is the state the gate wants: every .inc is assembled.
+kwtable.inc the keyword table as people read and edit it; tools/gen_kwtable.py makes basic/kwpack.inc of it, which is assembled, and `make kwpack-check` compares the two
