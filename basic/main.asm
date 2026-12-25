@@ -67,10 +67,6 @@ BASIC_ORG:      equ     $2BEC
 ; See basic/keytrap.asm.
                 include "basic/keytrap.asm"
 
-
-
-; (tape_parse_cut -- SAVE"CAS:" / BSAVE"CAS:"'s tape_parse_name + the cut: MOVED
-
 ; ===========================================================================
 ; Stack room inside an expression, per site (docs/spec-basic-deepexpr-guard.md).
 ; A deep expression near the memory edge must refuse with Out of memory (as the VG-8020) instead of
@@ -310,17 +306,13 @@ mem_set:
                 include "basic/soundstmt.asm"  ; SOUND
                 include "basic/catalias.asm"    ; V$=V$+X's variable slot
 
-; BLOAD's main half: the ,R handoff (load_handoff) and the overflow ROM call
-; (bload_sub); the statement's parse is overflow/loadsave.asm's.
 ; INPUT.
                 include "basic/input.asm"
-                include "basic/bload.asm"
+                include "basic/tape.asm"     ; the tape: a file's header, CSAVE, CLOAD
 
-; RUN, and what CLOAD and CSAVE (overflow/loadsave.asm) call back into.
+; RUN.
                 include "basic/cload.asm"
-
-; The tape writers SAVE, BSAVE, CSAVE and OPEN share (cas_write_ea_header, cas_wbyte, ...) and sv_tenant.
-                include "basic/save.asm"
+                include "basic/tapefile.asm" ; BSAVE and BLOAD on tape, a text file on tape
 
 ; The statements of Disk BASIC, and the open files.
                 include "basic/files.asm"

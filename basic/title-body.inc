@@ -6,7 +6,6 @@
 ; Shared by two builds: the retired lean 16 KB cart (included from
 ; basic/title.asm) and zerobas's build (included by overflow/title.asm as the
 ; overflow ROM page-1 tenant OVF_IDX_TITLE; docs/spec-basic-input-devices.md §9.5).
-; Same shape as casmatch-body.inc and cal-refill-body.inc.
 ;
 ; A page-1 tenant fits: the only outward edge is CHPUT, which is
 ; page-0 BIOS and so visible from page 1. No arguments, no return value, no RAM

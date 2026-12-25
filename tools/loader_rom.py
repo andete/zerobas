@@ -79,9 +79,6 @@ CUT_ANYWHERE = [
     ("ld a,6", "call blk_ext", "jr c,pch_ext"),
     ("ld b,a", "call blk_ext", "jp c,ext_in"),
 ]
-# `ld de,X / ret` tells the main ROM to go on at X; here the routine goes there itself.
-CONTINUES = {"overflow/loadsave.asm"}
-CONTINUES_NOT = {"ls_exec", "ls_pop_exec"}       # also reached through a real call
 # A table that must not cross a 256-byte page, and where it goes.
 TABLES = {"stmt_table": 0x4300}
 
@@ -382,11 +379,6 @@ class Loader:
                 how, target, flag = n[1], ("s", self.tenant[m[1]]), tested(src, i + 2)
             elif (m := re.match(r"ld ix,p0_(\w+)$", ln)) and (n := re.match(r"(call|jp|jr) p[01]cb$", nx)):
                 how, target, flag = n[1], ("m", m[1]), False
-            elif ((m := re.match(r"ld de,(\w+)$", ln)) and nx == "ret" and k == "s" and
-                  self.rom[k].file[x] in CONTINUES and x not in CONTINUES_NOT):
-                out.append("jp " + self.name(k, m[1]))
-                i += 2
-                continue
             elif (m := re.match(r"(call|jp|jr) (?:n?[zc],)?(\w+)$", ln)) and m[2] in NO_CALL:
                 if m[1] != "call":
                     out.append("ret")

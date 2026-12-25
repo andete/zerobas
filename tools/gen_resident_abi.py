@@ -116,62 +116,24 @@ REQUIRED_SUB2_P0CB: list[str] = [
     # its own copies of some, and the prefix says at each call
     # site that the address is for p0cb's IX, never for a `call`.
     "p0_chrgtr=chrgtr",         # sub2's RST 10h (s2_chrgtr)
-    "p0_outdo=outdo",           # sub2's RST 18h (s2_outdo)
-    "p0_bp_ret=bp_ret",         # a bare `ret` (loadsave's continuation)
-    "p0_skip_spaces=skip_spaces",  # a page-1 routine with a contract
     # The event-trap statements are in main's low region (basic/trapstmt.asm),
     # every crossing a direct call.
     "p0_stmt_ret=stmt_ret",     # the continuation most arms return in DE
     "p0_gb_illegal=gb_illegal",  # ERR 5
-    "p0_eval_addr=eval_addr",
-    "p0_skip_comma=skip_comma",
     # CONTINUATION (returned in DE, never p0cb'd): KEY(n) ON|OFF|STOP, which
     # sub2's scr_key hands back to main's trap arm on the `(`.
     "p0_ex_key_stmt=ex_key_stmt",
     # Raises (never return through p0cb):
     "p0_stmt_error=stmt_error",
     "p0_raise_error=raise_error",
-    "p0_pdf_badname=pdf_badname",
-    "p0_oo_fail_bfn=oo_fail_bfn",
-    "p0_dpl_dio=dpl_dio",
     "p0_loc_missing=loc_missing",
-    "p0_maxf_set=maxf_set",
-    # CONTINUATIONS, handed back in DE for main's ex_sub2 to `push de / ret` --
-    # never called through p0cb:
-    "p0_clr_wipe=clr_wipe",
-    "p0_end_line_end=end_line_end",
-    # ordinary returning routines:
     "p0_str_arg=str_arg",
-    "p0_cas_name=cas_name",
-    "p0_skipsp_test=skipsp_test",
-    "p0_upcase=upcase",
-    "p0_raise_now=raise_now",
     "p0_eval_byte_arg=eval_byte_arg",
-    "p0_fch_check_nz=fch_check_nz",
-    "p0_ms_blk=ms_blk",
-    "p0_fch_do_close_ch=fch_do_close_ch",
-    "p0_cas_open_match=cas_open_match",
-    "p0_cas_write_ea_header=cas_write_ea_header",
-    # SAVE / CSAVE / BSAVE / LOAD / CLOAD / BLOAD / RUN <name>, overflow/loadsave.asm.
-    # CONTINUATIONS (returned in DE, never p0cb'd):
-    "p0_run_prog=run_prog",   # LOAD ,R / RUN <name>
-    # (p0_bp_ret above doubles as the handler's own `ret`)
-    # ordinary returning routines; the loaders and writers stay main's:
-    "p0_sv_tenant=sv_tenant",         # the overflow ROM tape writers (an inline-byte call)
-    "p0_bload_cont=bload_cont",       # BLOAD: the load + its status, in main
-    "p0_list_all=list_all",
-    "p0_cas_ascii_finish=cas_ascii_finish",
+    "p0_cas_sel=cas_sel",         # SCREEN ,,,n
     "p0_key_list=key_list",           # KEY LIST: the print loop, in main
     # ordinary returning routines (CHGMOD / CHGCLR / ERAFNK / DSPFNK are the
     # BIOS's fixed jump-table addresses, from sysvars.inc -- not imports):
     "p0_req_operand=req_operand",
-    # The tape program reader, overflow/tapeprog.asm. Its TAPION / TAPIN / TAPIOF are
-    # the BIOS's fixed jump-table addresses (sysvars.inc), not imports. All are
-    # p0cb tails or returning calls; the read's per-byte path imports nothing:
-    "p0_load_commit_prog=load_commit_prog",   # the commit, shared with the disk LOAD
-    "p0_dpl_oom=dpl_oom",             # a store overflow, shared with the disk LOAD
-    "p0_lines_to_numbers=lines_to_numbers",   # CSAVE
-    # DATA in main's page-0 islands, read by main's print_string (through p0cb):
     "p0_coord_first=coord_first",     # LINE and CIRCLE (overflow/grstmt.asm): the points, the colour, a number
     "p0_parse_coord=parse_coord",
     "p0_gfx_mode_gate=gfx_mode_gate",

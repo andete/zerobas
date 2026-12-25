@@ -5,7 +5,7 @@
       `NAME`, `SAVE`, `BSAVE`, `LOAD`, `BLOAD`, `FILES` — takes a string
       EXPRESSION as of `cffb34d` + this slice; `do_cload`
       ([`basic/cload.asm`](../../basic/cload.asm)) and `do_csave`
-      ([`basic/save.asm`](../../basic/save.asm)) keep their `cp '"'` gates, and
+      (`basic/save.asm`) keep their `cp '"'` gates, and
       `basic/PROVENANCE.md` now says so explicitly instead of describing both
       halves with one sentence.
       ✅ **MEASURED 2026-09-04 — D-CSAVEEXPR

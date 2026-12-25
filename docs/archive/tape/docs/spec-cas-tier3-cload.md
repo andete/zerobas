@@ -104,7 +104,7 @@ capturing it. So every caller loads whatever file comes next.
    Then loop to the next header (`TAPION` for the next header block).
 5. **Not-found termination.** If the tape runs out before a match, the next `TAPION`/`TAPIN`
    stalls on silence and returns CF (the same real-tape end condition the whole reader is
-   built around, [basic/casmatch-body.inc `com_next`](../../../../basic/casmatch-body.inc)) → `load_error`. We do **not** invent
+   built around, basic/casmatch-body.inc `com_next`) → `load_error`. We do **not** invent
    a catalogue-backed "file not found"; the walls behave as tape always has.
 
 ### Design

@@ -103,17 +103,11 @@ main basic/aliases-early.inc 3pass -
 main basic/biosfnk.asm unused BIOS_DOWNC
 main basic/biosfnk.asm unused BIOS_UPC
 main basic/biosfnk.asm unused nsx_px
-main basic/bload.asm unused bload_cont
-main basic/cload.asm unused cas_name
-main basic/cload.asm unused dpl_oom
 main basic/cload.asm unused frestr_ent
-main basic/cload.asm unused load_commit_prog
 main basic/expr.asm unused basicint_4ef8
 main basic/expr.asm unused frmevl_ent
 main basic/expr.asm unused str_eval_desc
 main basic/field.asm unused basicint_73e5
-main basic/field.asm unused basicint_taprd
-main basic/field.asm unused basicint_tapst
 main basic/field.asm unused binl_run
 main basic/field.asm unused gp_raise
 main basic/field.asm unused ms_crdo
@@ -146,13 +140,13 @@ main basic/pubent-frcsng.inc unused zb_frcsng
 main basic/pubent-getbyt.inc unused conint_ent
 main basic/pubent-getbyt.inc unused getbyt_ent
 main basic/pubent-ptrget.inc unused ptrget_ent
-main basic/save.asm unused sv_tenant
 main basic/screen.asm unused key_list
 main basic/str-engine.asm unused makint
 main basic/str-engine.asm unused ms_movfm
 main basic/str-engine.asm unused ms_movmf
 main basic/str-engine.asm unused ms_todbl_ent
 main basic/str-engine.asm unused ms_vmove
+main basic/tape.asm unused cld_store
 main basic/trapstmt.asm unused ex_key_stmt
 main basic/vars.asm unused chrgtr_ent
 main basic/vars.asm unused ms_uhl_ent
@@ -165,4 +159,3 @@ overflow overflow/overflow.asm unused __MEAS_OVF_P1_END
 overflow overflow/overflow.asm unused ovf_p0_table
 overflow overflow/overflow.asm unused ovf_p1_table
 overflow overflow/scrstmt.asm unused scr_key
-overflow overflow/tapeprog.asm unused ctp_begin

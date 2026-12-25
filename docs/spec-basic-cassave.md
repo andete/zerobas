@@ -17,7 +17,7 @@ Filed: *"`SAVE"CAS:name"` writes a TOKENISED tape; both references write ASCII."
 On an MSX1 `CSAVE` is the tokenised cassette write and `SAVE"CAS:"` is the ASCII
 one, `,A` or not. zerobas already **has** the ASCII cassette writer
 (`cas_ascii_save`, M2 of `spec-cas-ascii-saveload.md`), so the fix is a dispatch
-default in [`basic/save.asm`](../basic/save.asm) `sav_is_cas`.
+default in `basic/save.asm` `sav_is_cas`.
 
 **Scouted and measured, before proposing anything:**
 

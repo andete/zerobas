@@ -184,7 +184,7 @@ PARENN = re.compile(r"\((\d+)\)\s*$")
 
 # A `FREE-RAM` claim is a statement about empty space, not a cell's extent. `;
 # FREE-RAM $LO..$HI` is `tools/check_ram_claims.py`'s declared-free-window
-# syntax. One starting at `SL_CEIL`'s own address outranked the `(2)` the cell
+# syntax. One starting at a cell's own address outranked the `(2)` the cell
 # declares (RANGE is the first rule) and read a 2-byte pointer as 40 bytes wide.
 FREERAM = re.compile(r"FREE-RAM\s+\$[0-9A-Fa-f]{4}\s*(?:-|\.\.|\bto\b)\s*"
                      r"\$[0-9A-Fa-f]{4}")
@@ -994,7 +994,7 @@ WIDTH_VECTORS = [
      None,
      "🔴 NEGATIVE CONTROL, AND IT SHIPPED WRONG: a `FREE-RAM $LO..$HI` claim "
      "starting at the cell's OWN address outranked the `(2)` it declares, "
-     "because RANGE is the first rule -- SL_CEIL read 40 B and is a POINTER. "
+     "because RANGE is the first rule -- a 2-byte pointer read 40 B. "
      "\u26a0\ufe0f The answer is None, NOT 2: stripping the claim removes a WRONG "
      "width, it does not manufacture a right one (the `(2)` is no longer final, "
      "and R6 is anchored). The cell still has to declare itself on its own line"),
@@ -1205,13 +1205,13 @@ def selftest(lo, hi) -> int:
     ok["A10 NEGATIVE: and the control reproduces the OLD coverage exactly, "
        "so the gain is the continuations and nothing else"] = \
         len(b_flat.width) == len(Map("basic", lo, hi, joint=False).width)
-    # (CAS_VMIS is the anchor cell, on a full-range map as above)
+    # (DEFTBL is the anchor cell, on a full-range map as above)
     bj_full = Map("basic", 0, 0x10000, joint=True)
     bf_full = Map("basic", 0, 0x10000, joint=False)
-    a_shsrc = bj_full.vals["CAS_VMIS"]
-    ok[f"A10 CAS_VMIS ${a_shsrc:04X} reads 2 B with joining and nothing "
+    a_shsrc = bj_full.vals["DEFTBL"]
+    ok[f"A10 DEFTBL ${a_shsrc:04X} reads 26 B with joining and nothing "
        "without it (the address is read from the symbol, not typed here)"] = \
-        bj_full.width.get(a_shsrc) == 2 and bf_full.width.get(a_shsrc) is None
+        bj_full.width.get(a_shsrc) == 26 and bf_full.width.get(a_shsrc) is None
 
 
     # ---- A11 containment: a gap inside a declared span is not a run --------

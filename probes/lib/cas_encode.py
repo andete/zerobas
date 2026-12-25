@@ -121,7 +121,7 @@ def build_cas_basic_nopad(name: str, program: bytes) -> bytes:
     bytes so a SINGLE-file image can be framed (the device half blocks on
     silence once a block's data runs out). On a tape holding more than one file
     those unread pad bytes leave a SKIPPED file mid-block, so the next `TAPION`
-    cannot relock on the following header -- `cload.asm`'s `cas_skip_data`
+    cannot relock on the following header -- a reader's skip
     states exactly that assumption in its own body, naming this encoder as the
     hazard.
     🔬 IT COST A FALSE ACCUSATION ON 2026-09-23 (D-CLOADSKIP, withdrawn).

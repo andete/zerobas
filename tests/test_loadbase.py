@@ -1,33 +1,21 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""Host test: the three tokenised loaders read a program whatever
-text base it was SAVEd from.
+"""Host test: CLOAD and the disk LOAD read a program whatever text base it was SAVEd from.
 
-A tokenised file's link words are absolute addresses on the SAVING machine. The
-loaders take each line's length from the difference of two links, which needs
-nothing else -- except for the first line, whose length was taken against an
-assumed base of $8001. The CF-3300 LOADs a program SAVEd with TXTTAB at $C001
-and lists it; zerobas loaded garbage (evidence/txttab_saveload.out). The first
-line is now scanned for its $00, passing over each constant's bytes, which may
-themselves be $00 (`256` is $1C $00 $01; evidence/txttab_saveload2.out).
+A tokenised file's link words are absolute addresses on the SAVING machine. The CF-3300 LOADs a program SAVEd with TXTTAB at
+$C001 and lists it (evidence/txttab_saveload.out). Neither loader looks at the links: CLOAD stores bytes until ten zeros in a row
+have come and then links the lines anew, passing over the zeros inside a constant (`256` is $1C $00 $01); the disk LOAD copies the
+file and asks BASIC to relink.
 
-The disk LOAD no longer walks the lines: it copies the file, so what a base changes is
-only where the saved links point, and the bytes must arrive unchanged.
-
-Rows, each on images SAVEd from $8001 and from $C001:
-  * tok_payload against the format table, all 256 byte values (the tape
-    reader's copy: zerobas-overflow's page 1, shared with the tape file skip);
-  * CLOAD / LOAD's tape loop (overflow/tapeprog.asm ctp_line, assembled into the sub
-    ROM's page 1), TAPIN served by the test;
-  * the disk LOAD (disk/kernel-hooks.asm ms_binl after msn_open), on test_hk_dpbload's FAT12
-    model: the image lands byte for byte at TXTTAB, whatever base it was SAVEd from, with
-    VARTAB at its end;
-  * the tape file skip (basic/casmatch-body.inc csd_tok, zerobas-overflow): it must
-    consume exactly the image, or the search loses its place on the tape.
+Rows, on images SAVEd from $8001 and from $C001:
+  * CLOAD (basic/tape.asm, from cld_store to cld_end), TAPIN served by the test: the program, its links, VARTAB, and how many bytes
+    were taken from the tape;
+  * CLOAD of a program that ends in a double-precision 0, whose own zeros end the reading early;
+  * the disk LOAD (disk/kernel-hooks.asm ms_binl after msn_open), on test_hk_dpbload's FAT12 model: the image lands byte for byte
+    at TXTTAB, with VARTAB at its end.
 """
 
 import os
-import subprocess
 import sys
 
 from _tmp import tp
@@ -36,15 +24,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
-from msxtest import MAIN_BASE, Machine, _build_ovf, assemble_main  # noqa: E402
+from msxtest import MAIN_BASE, Machine, assemble_main  # noqa: E402
 import test_hk_dpbload as D  # noqa: E402  (the FAT12 model and the disk build)
 
 MAIN_ROM, MAIN_SYM = tp("zb_loadbase_main.rom"), tp("zb_loadbase_main.sym")
-OVF_ROM, OVF_SYM = tp("zb_loadbase_sub.rom"), tp("zb_loadbase_sub.sym")
 TXTBASE = 0x8001
-TAPIN, TAPION, TAPIOF = 0x00E4, 0x00E1, 0x00E7
-
-PAYLOAD = {0x0B: 2, 0x0C: 2, 0x0D: 2, 0x0E: 2, 0x0F: 1, 0x1C: 2, 0x1D: 4, 0x1F: 8}
+TAPIN = 0x00E4
 
 # (line number, body without its $00) -- line 1 carries constants holding $00
 LINES = [
@@ -55,11 +40,14 @@ LINES = [
 ]
 
 
-def image(base):
+LAST0 = [(10, b"A\xef\x1f" + b"\x00" * 8)]          # 10 A=0#
+
+
+def image(base, lines=LINES):
     """The tokenised SAVE image after the $FF marker: lines linked as on a machine
     whose text starts at `base`, then the $0000 end link."""
     out, addr = bytearray(), base
-    for num, body in LINES:
+    for num, body in lines:
         rec = num.to_bytes(2, "little") + body + b"\x00"
         nxt = addr + 2 + len(rec)
         out += nxt.to_bytes(2, "little") + rec
@@ -67,16 +55,8 @@ def image(base):
     return bytes(out) + b"\x00\x00"
 
 
-def stored(base):
-    """What the loader leaves at TXTBASE before the commit: every line record with
-    its saved link (relink fixes those later), no end link."""
-    return image(base)[:-2]
-
-
 def build():
     assemble_main(MAIN_ROM, MAIN_SYM)
-    subprocess.run(["pasmo", "-I", "overflow", "--bin", "overflow/overflow.asm", OVF_ROM, OVF_SYM],
-                   check=True, capture_output=True, cwd=ROOT)
     D.build()
 
 
@@ -92,23 +72,11 @@ def feeder(m, data):
         else:
             mach.cpu.f |= 1
     m.trap(TAPIN, tapin)
-    m.trap(TAPION, lambda mach: setattr(mach.cpu, "f", mach.cpu.f & ~1))
-    m.trap(TAPIOF, lambda mach: None)
     return used
-
-
-def sub_call(m, label, **regs):
-    """Run a zerobas-overflow PAGE-1 routine from main machine `m`, as main reaches it:
-    through ovf_call, which msxtest bridges into the overflow ROM's page 1 over main's
-    own low region -- so main's TAPIN / TAPIOF traps serve the tape the reader
-    `call`s directly -- with p1cb back into main."""
-    return m.call("ovf_call", ix=OVF_SYMS[label], **regs)
 
 
 def run():
     build()
-    global OVF_SYMS
-    OVF_SYMS = _build_ovf()[1]
     fails = 0
 
     def check(ok, msg):
@@ -126,31 +94,24 @@ def run():
             check(False, f"{label}: the loader ran away ({type(e).__name__})")
             return False
 
-    # --- tok_payload, all 256 values (the tape reader's copy, sub page 1) ------
-    sm = Machine(OVF_ROM, OVF_SYM, rom_base=0x0000)
-    bad = [b for b in range(256) if sm.call("tok_payload", a=b).a != PAYLOAD.get(b, 0)]
-    check(not bad, f"tok_payload matches the format table for all 256 bytes (wrong: {bad[:8]})")
-
     TXTTAB_CELL = 0xF676
     for base, at in ((TXTBASE, TXTBASE), (0xC001, TXTBASE), (0x9000, TXTBASE),
                      (TXTBASE, 0xC001)):
-        want = stored(base)
         tag = f"SAVEd from ${base:04X}" + (f", TXTTAB moved to ${at:04X}" if at != TXTBASE else "")
 
-        # --- CLOAD / LOAD: ctp_line (overflow/tapeprog.asm) -----------------------
-        # The read ends at ctp_done, whose tail is main's load_commit_prog
-        # through p1cb: trapped there, so CLPTR is what the loop left.
-        m = Machine(MAIN_ROM, MAIN_SYM, rom_base=MAIN_BASE)
-        s = m.sym
-        m.trap("load_commit_prog", lambda mach: None)
-        m.poke_w(TXTTAB_CELL, at)           # as the cold start (or a POKE) left it
-        feeder(m, image(base))
-        m.poke(s["CASVFY"], b"\x00")
-        m.poke_w(s["CLINK"], TXTBASE)       # stale: the loader's own start must set it
-        if guarded(lambda: sub_call(m, "ctp_begin"), f"CLOAD {tag}"):
-            end = m.mem[s["CLPTR"]] | m.mem[s["CLPTR"] + 1] << 8
-            check(bytes(m.mem[at:end]) == want,
-                  f"CLOAD {tag}: {end - at} B stored at ${at:04X} (want {len(want)}, the same bytes)")
+        for lines, what in ((LINES, "three lines"), (LAST0, "a double 0 last")):
+            m = Machine(MAIN_ROM, MAIN_SYM, rom_base=MAIN_BASE)
+            s = m.sym
+            m.trap("cld_end", lambda mach: None)
+            m.poke_w(TXTTAB_CELL, at)           # as the cold start (or a POKE) left it
+            m.poke(at, b"\x55" * 100)
+            used = feeder(m, image(base, lines) + b"\x00" * 7 + b"\x99" * 4)
+            if guarded(lambda: m.call("cld_store"), f"CLOAD {what}, {tag}"):
+                end = m.mem[s["VARTAB"]] | m.mem[s["VARTAB"] + 1] << 8
+                want = image(at, lines)
+                check(bytes(m.mem[at:end]) == want,
+                      f"CLOAD {what}, {tag}: {end - at} B at ${at:04X} (want {len(want)}, linked there)")
+                check(len(used) <= len(image(base, lines)) + 7, f"CLOAD {what}, {tag}: {len(used)} B taken from the tape")
 
         # --- disk LOAD: ms_binl copies the image where TXTTAB points ---------
         # The sectors land as saved, links and end link included; relinking is BASIC's, asked for
@@ -166,15 +127,6 @@ def run():
                   f"VARTAB at their end (want {len(image(base))} B, the same bytes)")
             check(dm.relinked == [at],
                   f"disk LOAD {tag}: relink asked from {[hex(x) for x in dm.relinked]} (want [${at:04X}])")
-
-        # --- the tape file skip: csd_tok (zerobas-overflow) ----------------------------
-        sm = Machine(OVF_ROM, OVF_SYM, rom_base=0x0000)
-        tail = b"\x99" * 4                  # the next file's bytes: must stay unread
-        used = feeder(sm, image(base) + tail)
-        res = []
-        if guarded(lambda: res.append(sm.call("csd_tok")), f"tape skip {tag}"):
-            check(not res[0].f & 1 and len(used) == len(image(base)),
-                  f"tape skip {tag}: {len(used)} B consumed (want {len(image(base))}, CF clear)")
 
     # --- NEW keeps a moved TXTTAB ------------------------------
     m = Machine(MAIN_ROM, MAIN_SYM, rom_base=MAIN_BASE)

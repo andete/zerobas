@@ -70,6 +70,8 @@ def complete(lines):
         if ln.startswith("["):
             order = re.search(r"order (\w*)", ln)[1]
             depths = {int(d) for d in re.findall(r"[KITV](\d+)", ln.split("depth")[1].split(";")[0])}
+            if "MIDI IN" in ln and re.search(r"H\.MDIN 0\b", ln):
+                return False                # no byte has arrived: the host's reader was late
             if len(depths) > 1 or any(letter[n] not in order for n, c in re.findall(r"H\.(\w+) (\d+)", ln) if c != "0"):
                 return False
     return True
@@ -79,12 +81,11 @@ def main():
     what = sys.argv[1]
     machine = "Panasonic_FS-A1GT" if what == "measure" else "zerobas_CBIOS_MSXTR_JP_DISK"
     got = run(machine)
-    for _again in range(8):             # each case by itself: its first complete log stays
+    for _again in range(3):
         if complete(got):
             break
-        print("  a log was full before every hook was in it by itself: measured again")
-        more = run(machine)
-        got = [q if not complete([p]) else p for p, q in zip(got, more)] if len(got) == len(more) else more
+        print("  not every hook was in its log by itself, or no MIDI byte came: measured again")
+        got = run(machine)
     if what != "check":
         print(f"# command: python3 evidence/xmidi.py {what}\n# {machine}\n" + "\n".join(got))
         return 0

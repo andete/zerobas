@@ -191,8 +191,8 @@ skip to the next line. Both exits reuse the link the loop has already pushed.
 ### 3.3 🔴 `list_walk` HAS THREE CALLERS AND A RANGE MUST NOT LEAK INTO TWO OF THEM
 
 `ex_list` is not the only caller: `ascii_save`
-([`basic/save.asm@4c2831f:239`](../basic/save.asm)) and `cas_ascii_save`
-([`basic/save.asm@4d43294:280`](../basic/save.asm)) drive the same walk to disk and
+(`basic/save.asm@4c2831f:239`) and `cas_ascii_save`
+(`basic/save.asm@4d43294:280`) drive the same walk to disk and
 to tape. Left unhandled, `LIST 20-30` followed by `SAVE"F",A` would silently
 write **two lines** — a data-loss bug in a verb this slice never mentions.
 
@@ -233,7 +233,7 @@ listrange are never in flight together.
 2. **[`basic/list.asm`](../basic/list.asm)** — `ex_list` becomes the marshalling
    head; `lst_setall`/`list_all`; the `lst_lp` range filter. The file header's
    "Phase-2 divergence" paragraph is replaced by the measured rules.
-3. **[`basic/save.asm`](../basic/save.asm)** — two call sites `list_walk` →
+3. **`basic/save.asm`** — two call sites `list_walk` →
    `list_all`.
 4. **`overflow/lineedit.asm`** — `le_lstrange`; `ldr_num`
    gains a CF "was a number present" result (DELETE ignores CF, so its behaviour

@@ -909,11 +909,10 @@ sid_byte:
                 ds      $6E92 - $, $00
 bsv_name:                                   ; (from ex_bsave, basic/filestmt.asm)
                 call    file_name
-                ld      c,BSAVE_TOKEN       ; $6E95
-bsv_tape:
-                inc     d
-                jp      nz,pdf_badname      ; only the tape
-                jp      ex_ls
+                inc     d                   ; $6E95
+                jp      z,tap_bsave
+bsv_other:
+                jp      pdf_badname         ; only the tape
 
 ; ris_cr -- a CR from a file takes the LF after it, as MS-BASIC's reader does: the next byte is looked at and taken
 ; only when it is an LF.
@@ -946,8 +945,9 @@ init_filechan:
                 ds      $6EC6 - $, $00
 ex_bload:
                 call    file_name
-                ld      c,BLOAD_TOKEN       ; $6EC9
-                jr      bsv_tape
+                inc     d                   ; $6EC9
+                jr      nz,bsv_other
+                jp      tap_bload
 ; --- ni_stritem: one string INPUT # field into STRSCR = [len][bytes] -- every device's rules ----------------------
 ; Leading blanks and LFs are shed. An unquoted field ends at a comma (taken) or a CR (taken with its LF); an LF
 ; inside it is dropped. A `"` as the first byte opens a quoted field, inside which every byte is data, CR and LF

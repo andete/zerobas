@@ -235,6 +235,7 @@ inpc_nomore:
 ; Without the pins the input hooks' code sits here; with them, in field.asm's pads.
                 include "basic/mschan-in.inc"
                 include "basic/mschan-len.inc"
+                include "basic/tapewbyte.asm"
     ENDIF
     IF BASICINT_PINS
 ; Placed here to fill the pad ahead of the $3297 pin: a self-contained wrapper

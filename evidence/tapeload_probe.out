@@ -1,0 +1,18 @@
+# command: python3 evidence/tapeload_probe.py Philips_VG_8020 Philips_NMS_8250
+verify the same	CLOAD? / Found:X / Ok
+verify after RUN	RUN / Ok / CLOAD? / Found:X / Ok / LIST / 10 GOTO 20 / 20 A=1 / Ok
+verify after RUN, saved after RUN	RUN / Ok / CLOAD? / Found:X / Ok
+verify, memory longer	30 B=2 / CLOAD? / Found:X / Verify error / Ok / LIST / 10 GOTO 20 / 20 A=1 / 30 B=2 / Ok
+verify, memory shorter	20 / CLOAD? / Found:X / Verify error / Ok / LIST / 10 GOTO 20 / Ok
+verify, one byte	20 A=2 / CLOAD?"X" / Found:X / Verify error / Ok / LIST / 10 GOTO 20 / 20 A=2 / Ok
+text behind the name	NEW / Ok / CLOAD"X",1 / Found:X / Ok / LIST / 10 GOTO 20 / 20 A=1 / Ok
+a colon behind the name	NEW / Ok / CLOAD"X":PRINT 7 / Found:X / Ok / LIST / 10 GOTO 20 / 20 A=1 / Ok
+a colon, no name	NEW / Ok / CLOAD:PRINT 7 / Found:X / Ok / LIST / 10 GOTO 20 / 20 A=1 / Ok
+variables	Q=5 / Ok / CLOAD / Found:X / Ok / PRINT Q / 0 / Ok / LIST / 10 GOTO 20 / 20 A=1 / Ok
+verify keeps variables	Q=5 / Ok / CLOAD? / Found:X / Ok / PRINT Q / 0 / Ok
+from a program	NEW / Ok / 7 CLOAD:PRINT 7 / RUN / Ok / LIST / 10 GOTO 20 / 20 A=1 / Ok
+verify from a program	NEW / Ok / 7 CLOAD?:PRINT 7 / RUN / Verify error in 7 / Ok / LIST / 7 CLOADPRINT:PRINT 7 / Ok
+a trap	NEW / Ok / 6 ON ERROR GOTO 9 / 7 CLOAD?:PRINT 7 / 8 END / 9 PRINT ERR;ERL / RUN / 20  7 / No RESUME in 9 / Ok
+broken in the search	NEW / Ok / 10 REM OLD / CLOAD"Y" / Skip :X / Device I/O error / Ok / LIST / 10 REM OLD / Ok
+broken in the data	Ok / 1 REM OLD / CLOAD / Found:X / Device I/O error / Ok / PRINT PEEK(&H8005);PEEK(&H8006) / 143  32 / Ok / PRINT PEEK(&HF6C2)+256*PEEK(&HF6C3) / 32771 / Ok
+a zero in a constant at the end	NEW / Ok / CLOAD / Found:X / Ok / LIST / 10 A=&H0 / Ok / PRINT PEEK(&HF6C2)+256*PEEK(&HF6C3) / 32780 / Ok / B=5:PRINT B / 5 / Ok	NEW / Ok / CLOAD / Found:X / Ok / LIST / 10 A=&H0 / Ok / PRINT PEEK(&HF6C2)+256*PEEK(&HF6C3) / 32781 / Ok / B=5:PRINT B / 5 / Ok

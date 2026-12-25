@@ -164,9 +164,9 @@ directly with the cursor reloaded from `FN_RESUME`.
 ### 3.3 🎯 BLOAD's filename must be evaluated in the RESIDENT half, and that is forced
 
 `do_bload`'s whole body lives in a sub-ROM **page-1 tenant**
-([`overflow/bload.asm`](../overflow/bload.asm)), and `str_eval` is main page 1 — switched
+(`overflow/bload.asm`), and `str_eval` is main page 1 — switched
 OUT while that tenant runs. This is the constraint
-[`basic/save.asm`](../basic/save.asm)'s header already states for the rest of the
+`basic/save.asm`'s header already states for the rest of the
 family (*"every one of these verbs PARSES with `eval`, which is main page 1 and
 therefore switched out"*); BLOAD's opening quote gate was the one piece of parse
 still on the far side of it. It comes back to the resident stub, and what crosses

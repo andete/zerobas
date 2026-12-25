@@ -5,7 +5,7 @@
 ; scrstmt.asm -- zerobas-overflow PAGE 1: the screen-setup statements SCREEN, COLOR,
 ; WIDTH and KEY (docs/spec-sub2-p0cb.md §5). This file
 ; is zerobas-overflow's page-1 tenant OVF_IDX_SCRSTMT (overflow/overflow.asm); it
-; calls main back through p1cb (docs/spec-sub2-p0cb.md §6) as loadsave does.
+; calls main back through p1cb (docs/spec-sub2-p0cb.md §6).
 ; KEY(n) ON|OFF|STOP, the trap form, is main's ex_key_stmt (basic/trapstmt.asm),
 ; returned as a continuation.
 ;
@@ -33,7 +33,7 @@
 ; basic-resident-abi.inc. A raise reached through p1cb never returns: raise_error
 ; resets SP and runs main's error path with main's pages mapped, discarding any
 ; frame this code pushed. The shared tails ls_illegal (ERR 5), ls_exec,
-; ls_pop_exec and ls_trsyntax (a trappable ERR 2) are overflow/loadsave.asm's.
+; ls_pop_exec and ls_trsyntax (a trappable ERR 2) are overflow/raise.asm's.
 ; Each arm keeps main's order of checks and side effects (CHGMOD before the
 ; trailing SCREEN arguments are evaluated; COLOR's shadow published only after
 ; every way the statement can fail), so errors come in the same order.
@@ -267,7 +267,8 @@ scs_bound:
                 jp      nc,ls_illegal       ; ERR 5 -- out of this slot's domain
                 dec     c
                 dec     c                   ; 4 -> 2 (size), 2 -> 0 (baud)
-                jp      z,cas_sel           ; baud 0 / 1 -> the cassette set
+                ld      ix,p0_cas_sel
+                jp      z,p1cb              ; baud 0 / 1 -> the cassette set
                 ld      hl,RG1SAV           ; A = the size: bit 1 is 16 x 16, bit 0 twice as big
                 xor     (hl)
                 and     $03

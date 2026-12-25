@@ -76,15 +76,14 @@ fop_cas:
                 dec     e
                 jr      nz,fop_caso
                 ld      c,ASCII_ID
-                call    cas_open_match
-                jp      c,dpl_dio
+                call    cas_find
                 call    TAPIOF
                 xor     a
                 ld      (CASPRV),a          ; no byte given back yet
                 jr      fop_casx
 fop_caso:
-                call    cas_write_ea_header
-                jp      c,dpl_dio
+                ld      a,ASCII_ID
+                call    cas_head
 fop_casx:
                 pop     de
                 jr      fop_done

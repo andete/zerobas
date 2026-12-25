@@ -30,7 +30,7 @@ Usage:
     python3 tools/carve_scout.py build/basic-reloc.sym --files basic/cload.asm
 
     # legality: can these entry points run as a page-0 tenant?
-    python3 tools/carve_scout.py build/basic-reloc.sym --entries do_cload,do_tape_prog
+    python3 tools/carve_scout.py build/basic-reloc.sym --entries ex_cload,cas_find
 
     python3 tools/carve_scout.py build/basic-reloc.sym --entries do_cload --why ovf_call
 

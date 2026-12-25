@@ -73,7 +73,7 @@ DEPS  := basic/interp.asm basic/initext.asm basic/title.asm basic/repl.asm \
          basic/grpdev.asm basic/basicrom.asm \
          basic/vars.asm basic/strvar.asm basic/str-engine.asm basic/strmake.asm basic/strjoin.asm basic/strstore.asm basic/strspace.asm basic/expr.asm basic/poke.asm basic/catalias.asm basic/vdpio.asm \
          basic/clear.asm basic/usr.asm basic/time.asm basic/print.asm basic/screen.asm basic/list.asm \
-         basic/fat.asm basic/bload.asm basic/cload.asm basic/save.asm basic/files.asm \
+         basic/fat.asm basic/tape.asm basic/tapefile.asm basic/tapehead.asm basic/tapename.asm basic/tapewbyte.asm basic/csave.asm basic/cload.asm basic/files.asm \
          basic/field.asm basic/format.asm basic/extdev.asm basic/printusing.asm basic/program.asm basic/float.asm \
          basic/float-arith.asm basic/dacmath.asm basic/biosfnk.asm basic/ovfcall.asm basic/input.asm \
          basic/arrays.asm basic/sound.asm basic/soundstmt.asm basic/play.asm basic/graphics.asm basic/traps.asm \
@@ -81,10 +81,6 @@ DEPS  := basic/interp.asm basic/initext.asm basic/title.asm basic/repl.asm \
          basic/tokenise.asm basic/keyword.asm basic/number.asm basic/kwpack.inc basic/linestore.asm basic/linerange.asm \
          basic/linerefs.asm basic/renum.asm basic/auto.asm basic/numtext.asm basic/numwrite.asm \
          basic/fat-prim-body.inc basic/fat-delete-body.inc \
-         basic/casmatch-body.inc basic/cal-refill-body.inc \
-         basic/bload-body.inc \
-         basic/sv-bsvcas.inc basic/sv-tsb.inc \
-         basic/sv-tputw.inc basic/sv-tne.inc \
          basic/deffn.asm basic/keytrap.asm basic/ovfboot.asm \
          basic/island-0160.asm basic/island-0b18.asm basic/island-font.asm \
          basic/title-body.inc \
@@ -125,18 +121,13 @@ DISK_SYM := $(BUILD)/disk.sym
 OVF_SRC   := overflow/overflow.asm
 OVF_PARTS := overflow/equates.inc overflow/mathfn.asm overflow/fp_rnd.asm basic/varwalk.inc \
              basic/fat-prim-body.inc \
-             overflow/casmatch.asm basic/casmatch-body.inc basic/cal-refill-body.inc \
-             basic/tokpay-body.inc \
-             overflow/bload.asm basic/bload-body.inc \
-             overflow/save.asm basic/sv-bsvcas.inc \
-             basic/sv-tsb.inc basic/sv-tputw.inc basic/sv-tne.inc \
              overflow/grstmt.asm \
              overflow/title.asm basic/title-body.inc \
              overflow/mcl.asm \
              overflow/math-coeffs.inc basic/sysvars.inc basic/switches.inc cbios/src/hardware.asm cbios/src/systemvars.asm cbios/src/hooks.asm basic/kwtable.inc \
              overflow/basic-resident-abi.inc \
              overflow/grpprt.asm \
-             overflow/loadsave.asm overflow/tapeprog.asm \
+             overflow/raise.asm \
              overflow/scrstmt.asm overflow/paint.asm
 OVF_ROM   := $(BUILD)/overflow.rom
 
@@ -2266,7 +2257,7 @@ castail-characterize: machines $(DISK_TEST_DSK)
 # --- cas-ascii-acceptance: LOAD"CAS:" of ASCII tapes, 1 to 4 blocks (D-CAS4BLK) --
 # 🔴 This probe existed since 2026-08-18 in NO make target, and its 4-block
 # assertion went red unseen: the tape PLAYED ON while BASIC tokenised, until a
-# block took longer than the next leader (cal_refill never stopped the motor).
+# block took longer than the next leader (the reader never stopped the motor).
 # A gate is what keeps a fixed timing bug fixed.
 cas-ascii-acceptance: machines
 	python3 probes/basic/basic_probe_cas_ascii.py
@@ -2872,6 +2863,9 @@ stmtend-acceptance: machines
 # --- freshline-acceptance: when an error or a break goes to a new line, as the VG-8020 and the NMS 8250 ---
 freshline-acceptance: machines
 	python3 evidence/freshline_probe.py --check zerobas_MSX1_EU
+# --- tapeload-acceptance: CLOAD and CLOAD? at their edges, as the VG-8020 or the NMS 8250 ---
+tapeload-acceptance: machines
+	python3 -u evidence/tapeload_probe.py --check zerobas_MSX1_EU
 # --- errtext-acceptance: the text of each error code and what a handler at H.ERRP or H.ERRF may change, as the VG-8020 and the NMS 8250 -------
 errtext-acceptance: machines
 	python3 -u evidence/errtext_probe.py --check zerobas_MSX1_EU

@@ -115,6 +115,7 @@ ex_line_gfx:
                 call    gfx_bitmap
     ENDIF
                 jp      ex_circle           ; (basic/program.asm)
+                include "basic/tapename.asm"
                 include "basic/pubent-ptrget.inc"
 
 ; --- shared error tails -----------------------------------------------------

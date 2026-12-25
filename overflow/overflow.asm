@@ -14,10 +14,7 @@
 ; append-only table of `jp` rows (ovf_p0_table at $0040 in page 0, ovf_p1_table
 ; at $4010 in page 1). Each tenant is its own source file, included in the page
 ; it runs in:
-;   page 1: the math functions (mathfn, fp_rnd), lofu32,
-;           mcl, casmatch, title,
-;           bload, save, readline, cursor,
-;           grpprt, edctrl, loadsave, tapeprog, scrstmt, beep, paint.
+;   page 1: the math functions (mathfn, fp_rnd), title, grpprt, scrstmt, grstmt, mcl, paint.
 ; Besides the tenants this file holds the page-0 interrupt entry (ovf_isr), the
 ; two call-backs into the main ROM (p0cb, p1cb), a boot-gate PING in each page, an
 ; interrupt self-test tenant, and the pads that fill both pages to the 32 KB end.
@@ -315,8 +312,9 @@ ovf_p1_table:
                 ret                             ; 15: not used
                 nop
                 nop
-                jp      casmatch_tenant         ; 16 (OVF_IDX_CASMATCH) cassette name-match / data-skip engine (overflow/casmatch.asm);
-                                                ;   reports through CM_STATUS because ovf_call clears CF on return
+                ret                             ; 16: free
+                nop
+                nop
                 jp      title_tenant            ; 17 (OVF_IDX_TITLE) startup header; page 1 because it calls CHPUT;
                                                 ;   no arguments, no result, no RAM state
                 ret                             ; 18: free; 19.. stay put
@@ -325,10 +323,12 @@ ovf_p1_table:
                 ret                             ; 19: free; 20.. stay put
                 nop
                 nop
-                jp      bload_tenant            ; 20 (OVF_IDX_BLOAD) BLOAD body (overflow/bload.asm): device dispatch, cassette load loop,
-                                                ;   a disk file's 8.3 name; the disk load itself is disk.rom's
-                jp      save_tenant             ; 21 (OVF_IDX_SAVE) the two tape write engines (BSAVE "CAS:", SAVE"CAS:" /
-                                                ;   CSAVE's tokenised writer); only SV_OP and SV_STAT ride
+                ret                             ; 20: free
+                nop
+                nop
+                ret                             ; 21: free
+                nop
+                nop
                 ret                             ; 22: free
                 nop
                 nop
@@ -358,8 +358,9 @@ ovf_p1_table:
                 ret                             ; 31 free
                 nop
                 nop
-                jp      ls_tenant               ; 32 (OVF_IDX_LOADSAVE) SAVE / CSAVE / BSAVE / LOAD / CLOAD / BLOAD / RUN <name>
-                                                ;   (overflow/loadsave.asm + tapeprog.asm); C = the token
+                ret                             ; 32: free
+                nop
+                nop
                 jp      scr_tenant              ; 33 (OVF_IDX_SCRSTMT) SCREEN / COLOR / WIDTH / KEY (overflow/scrstmt.asm);
                                                 ;   C = the token
                 ret                             ; 34: free; 35.. stay put
@@ -399,10 +400,6 @@ ovf_p1_ping:
 ; fp_rnd (docs/mathpack.md §7): its A/C constants are local data.
                 include "fp_rnd.asm"
 
-; casmatch_tenant (cassette name-match/data-skip engine, index 16,
-; overflow/casmatch.asm; docs/spec-eviction-g5-space.md). A pure RAM+BIOS leaf, no
-; resident-ABI import.
-                include "casmatch.asm"
 ; Startup header (index 17, overflow/title.asm): a pure BIOS leaf (CHPUT), no
 ; resident-ABI import, no marshalling.
     IF NOT DEFINED MSX2_BASIC
@@ -410,16 +407,6 @@ ovf_p1_ping:
     ELSE
 title_tenant:   ret                             ; from MSX2 on C-BIOS's SETSCR prints it
     ENDIF
-
-; BLOAD verb body (index 20, overflow/bload.asm; docs/keywords/BLOAD.md):
-; the cassette load loop. A disk file is the disk ROM's.
-                include "bload.asm"
-
-; SAVE-family tape write engines (index 21, overflow/save.asm): BSAVE "CAS:" and the
-; shared cassette tokenised writer (docs/decision-fund-time-and-t5.md). The
-; disk engines are disk.rom's. The PARSE stays resident (it uses `eval`), so only
-; SV_OP/SV_STAT ride.
-                include "save.asm"
 
                 include "overflow/grpprt.asm"
 
@@ -453,13 +440,9 @@ p1cb:
                 push    af                  ; the live primary slots: CLPRIM restores them
                 and     $F3                 ; page 1 := slot 0, main (page 0 already is)
                 jp      CLPRIM              ; ...whose `ret` returns to OUR caller
-; ls_tenant (index 32): SAVE / CSAVE / BSAVE / LOAD / CLOAD / BLOAD / RUN <name>,
-; and do_tape_prog, the tape program reader they call. Every call back into main
-; is p1cb's (above).
-                include "overflow/loadsave.asm"
-                include "overflow/tapeprog.asm"
+                include "overflow/raise.asm"         ; how these statements end: ls_*
 ; scr_tenant (index 33): SCREEN / COLOR / WIDTH / KEY, with LINE / CIRCLE (grstmt.asm) behind it. Calls back into main are
-; p1cb's; the shared statement tails are loadsave.asm's ls_*.
+; p1cb's.
                 include "overflow/scrstmt.asm"
                 include "overflow/grstmt.asm"
                 include "overflow/mcl.asm"           ; DRAW and PLAY

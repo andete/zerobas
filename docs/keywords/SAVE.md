@@ -187,8 +187,8 @@ sector with interrupts on (D-FDCDI).
 - `ex_save` in [basic/filestmt.asm](../../basic/filestmt.asm): open file 0, `LIST` into it (`list_all`), close it.
 - The name: `file_name` in [basic/filename.asm](../../basic/filename.asm), one routine for every file statement and for the disk ROM (`$6A0E`).
 - Without `,A` a disk file is saved as it is in memory: `sav_tokens`, then the disk ROM through H.BINS (`hk_dpsave` in [disk/kernel.asm](../../disk/kernel.asm)).
-- The tape's header, its blocks and its end: `cas_write_ea_header`, `cas_wbyte` and `cas_ascii_finish` in
-  [basic/save.asm](../../basic/save.asm).
+- The tape's header, its blocks and its end: `cas_head` in [basic/tapehead.asm](../../basic/tapehead.asm),
+  `cas_wbyte` and `cas_ascii_finish` in [basic/tapewbyte.asm](../../basic/tapewbyte.asm).
 
 ## Related concepts
 

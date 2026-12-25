@@ -4058,7 +4058,7 @@ point into it are checked by `make todo-citation-check`.
       `BLOAD"PROG.BAS"` → cf3300 `Bad file mode`, zb `load error`.
       🎯 **NOT A SMALLER VERSION OF THE NOT-FOUND ITEM ABOVE, AND D-BLNF DOES
       NOTHING FOR IT.** `fat_find` SUCCEEDS on this path; the reject is the `$FE`
-      BSAVE-marker check in [`basic/bload-body.inc`](../basic/bload-body.inc), so
+      BSAVE-marker check in `basic/bload-body.inc`, so
       there is no mount/find boundary to read it off. The reference tells NOT
       FOUND apart from WRONG KIND with a THIRD message; zerobas has neither the
       message nor an ERR code for it. Shape: a fourth `BL_STAT` value plus a new
@@ -4300,7 +4300,7 @@ provenance / divergence trail; nothing here is outstanding.
       `BSAVE"CAS:",start,end[,exec]` (binary) write to cassette through the
       zerobas-tape **write** signal layer (`TAPOON`/`TAPOUT`/`TAPOOF`) + the cassette
       file format (`$D3`/`$D0` ×10 header block + 6-char name + data block). The disk
-      `do_save`/`do_bsave` ([`basic/save.asm`](../basic/save.asm)) now device-dispatch
+      `do_save`/`do_bsave` (`basic/save.asm`) now device-dispatch
       `"CAS:"` (non-destructive `dev_cas` peek, like the load side) to the new tape
       write path; `CSAVE` got its own oracle-locked token (`$9A`). All loop state
       lives in RAM (`TSV_*`) across every `TAPOUT` (the cassette BIOS clobbers
@@ -4342,9 +4342,9 @@ contract: [`docs/archive/disk/expansion-protocol.md`](archive/disk/expansion-pro
       with the MSX2-TH register convention (A=drive, B=#sec, C=media, DE=sector, HL=buf,
       **CY=read/write**); the slot is the INIT-scan `DISKSLOT` capture, the address the
       fixed `$4010` offset (NOT `bdos_entry`/`$F37D`). The four verbs are rewired:
-      `do_disk_bload` ([`basic/bload.asm`](../basic/bload.asm)) + `disk_prog_load`
+      `do_disk_bload` (`basic/bload.asm`) + `disk_prog_load`
       ([`basic/cload.asm`](../basic/cload.asm)) use `fat_io_open`/`fat_io_getbyte`;
-      `do_bsave`/`do_save` ([`basic/save.asm`](../basic/save.asm)) use `fat_io_create`/
+      `do_bsave`/`do_save` (`basic/save.asm`) use `fat_io_create`/
       `fat_io_putbyte`/`fat_io_close`. The private `bdos_entry`/FCB path is retired from
       the loader (dead RAM/BDOS equates removed from sysvars.inc). DSKIO + the on-disk
       BPB suffice (no GETDPB on the host side). **Oracle (both disk ROMs):**
@@ -6910,8 +6910,8 @@ stub this supports: `CLEAR …,&Hxxxx : SCREEN n : BLOAD"…",R` or
       mass-fixing a pattern, check whether the file already has a POLICY for it.**
       ⚠️ **But the same entry makes a CHECKABLE CLAIM — *"The source comments, by
       contrast, WERE swept"* — and that claim is what this item tested. It had
-      SURVIVORS**: [`basic/sv-bsvcas.inc:13`](../basic/sv-bsvcas.inc:13) (*"the lean
-      16 KB cart **stays** byte-frozen"*), [`basic/bload.asm:71`](../basic/bload.asm:71)
+      SURVIVORS**: `basic/sv-bsvcas.inc:13` (*"the lean
+      16 KB cart **stays** byte-frozen"*), `basic/bload.asm:71`
       (described an `ELSE` branch that no longer exists),
       [`Makefile:134`](../Makefile:134) / [`Makefile:158`](../Makefile:158) (*"the lean
       cart **keeps** …"*) and [`Makefile:628`](../Makefile:628) (*"the lean cart
@@ -21611,7 +21611,7 @@ the section headings they were written beneath.
       zerobas is neither — corrected in place
       [[a-fix-falsifies-the-justification-beside-it]].
       ⚠️ **`load_error` ITSELF MUST NOT BE RE-POINTED.**
-      [`basic/bload.asm:203`](basic/bload.asm:203) is the CASSETTE failure path
+      `basic/bload.asm:203` is the CASSETTE failure path
       under the same label, so a fix sited on the shared tail would move tape
       behaviour it was never measured against
       [[a-shared-tail-is-not-a-decision]]. The fix belongs at the disk mount
@@ -25442,7 +25442,7 @@ the section headings they were written beneath.
       | `f.savevar` | `10 A$="FC2.DAT"` / `20 SAVE A$` / `30 PRINT"[OK]"` | `OK` | `load error` then `[OK]` |
 
       🔴 **NOT A WORDING DIVERGENCE — A CONTROL-FLOW ONE.**
-      [`basic/bload.asm:160`](basic/bload.asm) `load_error` is `TAPIOF`, an
+      `basic/bload.asm:160` `load_error` is `TAPIOF`, an
       `ERRMARK` byte, `print_msg`, **`ret`**. No ERR code, no line number, no
       `ON ERROR` trap, and execution continues into the next line — `[OK]` is
       printed *underneath* the message. **Same class as the `ex_let_arr_str`
@@ -27484,7 +27484,7 @@ the phase narrative above still have somewhere to land.
       tapiof, `stmotr` 0), so the tape WAITS while BASIC tokenises and the next
       refill's `TAPION` turns it back on and relocks on the next block's own
       leader, which is what the per-block leaders are for
-      ([`basic/cal-refill-body.inc`](basic/cal-refill-body.inc), sub page 1 only
+      (`basic/cal-refill-body.inc`, sub page 1 only
       since D-CARVECAS: +4 B there, main untouched). After
       ([`cas4blk_after_run.out`](https://github.com/andete/zerobas/blob/f50400213b15/scratchpad/cas4blk_after_run.out)):
       **CAS-ASCII PASS, 4 of 4**. 🟢 **GATED:** `cas-ascii-acceptance`, in the
@@ -28267,7 +28267,7 @@ the phase narrative above still have somewhere to land.
       BLOAD's option -- where ours accepted it and searched the disk (53).
       🎯 Predicted all six readings (four 2s, the `,S` 2, the `,R` control 53
       on both) -- 6/6 hit.
-      ✅ `pcr_load` ([`basic/bload.asm`](basic/bload.asm)): `pcr_noquote`, then
+      ✅ `pcr_load` (`basic/bload.asm`): `pcr_noquote`, then
       `stmt_error` on a parse failure or on `,S`; LOAD's two arms and RUN's two
       call it. Gate `loadtail-acceptance`
       ([`probes/disk/disk_probe_loadtail.py`](probes/disk/disk_probe_loadtail.py)):
@@ -28300,11 +28300,11 @@ the phase narrative above still have somewhere to land.
       A string is 13, 70000 is 6, and `BLOAD "NOSUCH.BIN","A"` is 13 -- the tail
       is parsed BEFORE the file is looked up
       ([`bloadofs_order.out`](https://github.com/andete/zerobas/blob/a542a339b57b/scratchpad/bloadofs_order.out); predicted, hit).
-      ✅ Main parses the whole tail: `pcr_bload` ([`basic/bload.asm`](basic/bload.asm))
+      ✅ Main parses the whole tail: `pcr_bload` (`basic/bload.asm`)
       -- `[,R|,S][,offset]`, the offset through `eval_addr` +
       `check_expr_errors`, into `BL_OFS` (an alias of SWAP's scratch
       `SW_ADDR`, never live across a BLOAD). The sub-ROM tenant
-      ([`basic/bload-body.inc`](basic/bload-body.inc)) no longer parses: it
+      (`basic/bload-body.inc`) no longer parses: it
       adds `BL_OFS` to start / end / exec after each header read
       (`bl_apply_ofs`, disk AND tape paths). The tenant's own copy of the tail
       parse and its `bl_skip_spaces` clone are deleted (sub page 1 187 → 248 B
@@ -28955,7 +28955,7 @@ the phase narrative above still have somewhere to land.
       and `SAVE "CAS:X",B` / `,A,1` the same on the VG-8020; ours printed `load
       error` and stopped (the D-DISKERRS row read "no reading at all").
       🎯 Predicted the cassette face to be 2 as well -- hit.
-      ✅ `sav_flag_a` ([`basic/save.asm`](basic/save.asm)), the one body both the
+      ✅ `sav_flag_a` (`basic/save.asm`), the one body both the
       disk and cassette ASCII SAVE parse their option with: its two `jp
       nz,load_error` are `jp nz,stmt_error` -- 0 bytes.
       Gate `savetail-acceptance`

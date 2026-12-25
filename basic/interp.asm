@@ -335,6 +335,7 @@ is_direct:
                 inc     a
                 pop     hl
                 ret
+                include "basic/tapehead.asm"
 ; MS-BASIC's run-the-hand-over-line location, a disk ROM's H.RUNC handler's last jump (interp.asm boot_run).
                 ds      $4173 - $, $00
                 jp      boot_run            ; $4173
@@ -481,8 +482,6 @@ exd_nq:
 exd_step:
                 inc     hl
                 jr      exd_lp
-; (ex_bload / ex_cload / ex_load / ex_bsave / ex_save / ex_csave and ex_screen /
-; ex_color / ex_width / ex_key are in overflow/loadsave.asm and overflow/scrstmt.asm.)
 ; --- ex_let: variable assignment  <var> = <expr> --------------------------
 ; The name may be multi-character (significant to 2 chars; see vars.asm). A
 ; `$`-suffixed name (A$) is a string variable: the RHS is a string operand (a

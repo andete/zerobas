@@ -130,7 +130,7 @@ convenience, not the authority — the authority is byte-identity (§5) plus a r
 | [`basic/program.asm rp_lp`](../../basic/program.asm) | 5 | no ELSE |
 | [`basic/interp.asm init`](../../basic/interp.asm), [`ex_let`](../../basic/interp.asm), [`ex_let_err`](../../basic/interp.asm), [`ex_let_str`](../../basic/interp.asm) | 2–4 | no ELSE |
 | [`basic/files.asm@4c2831f:364`](../../basic/files.asm), [`basic/files.asm@4c2831f:1069`](../../basic/files.asm), [`basic/files.asm@b5f4135:1086`](../../basic/files.asm) | 2–4 | no ELSE |
-| [`basic/save.asm@4c2831f:575`](../../basic/save.asm) | 2 | no ELSE |
+| `basic/save.asm@4c2831f:575` | 2 | no ELSE |
 
 ### 3.2 The machinery, and the surviving entry point
 

@@ -184,7 +184,7 @@ def _tape_fixture() -> str:
     # $00, not 16 and not 0. `cas_encode.build_cas_basic` appends 16 $00 for
     # single-file framing; on a multi-file tape those unread pad bytes leave a
     # skipped tokenised file mid-block so the next TAPION cannot relock
-    # (`cload.asm`'s `cas_skip_data` assumes the block ends at the $0000
+    # (a reader that follows the links assumes the block ends at the $0000
     # end-link; `basic_probe_cas_match.py:tok_file_nopad` has a helper to avoid
     # the pad). The unpadded form is not faithful either: decoded off the
     # recordings, CSAVE writes the end-link then seven $00 on the VG-8020, the

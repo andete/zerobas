@@ -255,7 +255,7 @@ def make_bsave_file(start: int, end: int, exec_: int, body: bytes) -> bytes:
 # --- PROG.BAS: a real on-disk TOKENISED BASIC program for the LOAD path ------
 # A BASIC program SAVEd to disk in the default (tokenised, non-",A") form is a
 # leading marker byte $FF (BASIC_DISK_ID) followed by the in-memory program image
-# — the same line-link chain do_tape_prog / disk_prog_load read:
+# — the same line-link chain as in memory:
 #     [link:2 LE][lineno:2 LE][tokens...][00]  per line, ending in a $0000 link.
 # Source: public MSX-BASIC file-format reference (the same class the $FE BSAVE
 # marker came from).

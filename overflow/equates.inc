@@ -38,14 +38,6 @@ OVF_IDX_PING         equ     0
 ; index 4 and up are free.
 
 ; --- Page-1 tenant index kept in sync with basic/sysvars.inc (spec sync note) --
-; index 16 = casmatch_tenant (overflow/casmatch.asm): the cassette name-match / data-skip
-; engine (docs/spec-eviction-g5-space.md), i.e. cas_open_match + cas_skip_data
-; (basic/cload.asm). A pure RAM+BIOS leaf (TAPION/TAPIN + CAS_WANT*/CAS_HDRNAME/
-; CAS_HDRID and file 0's buffer, all visible sub-side); the only marshalling is a CM_STATUS
-; byte, since CF cannot ride back through ovf_call. Main-ROM stub: basic/cload.asm
-; `cas_open_match`.
-; (OVF_IDX_CASMATCH: defined in basic/sysvars.inc)
-
 ; index 17 = title_tenant: show_title + banner_text (basic/title.asm; see
 ; docs/spec-basic-input-devices.md §9.5). Page 1 because its only edge is CHPUT
 ; (page-0 BIOS, invisible to a page-0 tenant). No marshalling. Main-ROM stub:

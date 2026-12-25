@@ -69,11 +69,11 @@ is the low-risk fit (mirrors the existing loop shape); a `LDIRMV`/`LDIRVM` block
 later perf option, not needed for correctness.
 
 **Parse-site changes.**
-- `BSAVE` ([basic/save.asm@28588c4:82-89](../../../basic/save.asm)): the optional-4th-arg parse must
+- `BSAVE` (basic/save.asm@28588c4:82-89): the optional-4th-arg parse must
   peek the token *before* `eval`. If it is the literal `S` (not part of an expression),
   set `VRAM_FLAG`, leave `exec = start`, and do **not** feed `S` to `eval`. **This is the
   fix for the current silent trap** where `S` is mis-evaluated as an exec expression.
-- `BLOAD` ([basic/bload.asm@4c2831f](../../../basic/bload.asm), `parse_close_run`): add an `S`
+- `BLOAD` (basic/bload.asm@4c2831f, `parse_close_run`): add an `S`
   branch alongside the existing `R` test; `S` sets `VRAM_FLAG`.
 
 **Verification.** New gate cells `BSAVE(VRAM)` / `BLOAD(VRAM)`: BSAVE a known VRAM region
@@ -101,7 +101,7 @@ FAT12 header/byte check of the `.SC*` file.
 ## Item 2 — Silent-parse hygiene ("honest at the walls")
 
 **Problem.** After the closing quote, `BLOAD`/`LOAD` silently *ignore* any comma-flag that
-is not `R` ([basic/bload.asm@28588c4:375](../../../basic/bload.asm), `jr nz,pcr_ok`); `BSAVE`
+is not `R` (basic/bload.asm@28588c4:375, `jr nz,pcr_ok`); `BSAVE`
 mis-evaluates a stray 4th token. A typo (`BLOAD"f",X`) or an unimplemented flag produces a
 silent no-op, not a diagnostic — the exact failure mode that hid the VRAM gap.
 
@@ -255,8 +255,8 @@ emulator-free `unit-test` — except the host position twin).
 ## Sign-off
 
 - [x] **Item 1** — VRAM `,S` — **DONE 2026-07-08.** `VRAM_FLAG` ($E0E9); `bsave_opt4`
-  classifier + `bsv_data` RDVRM source ([save.asm](../../../basic/save.asm)); `parse_close_run`
-  `S` branch + `disk_load_loop` WRTVRM sink ([bload.asm](../../../basic/bload.asm)). Header
+  classifier + `bsv_data` RDVRM source (save.asm); `parse_close_run`
+  `S` branch + `disk_load_loop` WRTVRM sink (bload.asm). Header
   addrs stored/read verbatim (Q1.1); no `,S`+`,R` combine (Q1.2); pass-through 14-bit wrap
   (Q1.3); `,offset` deferred but cleanly rejected (Q1.4). Gate cell `BSAVE/BLOAD(VRAM)`
   (CF-3300 differential, byte-identical both save + load paths).
@@ -280,7 +280,7 @@ emulator-free `unit-test` — except the host position twin).
   routed to the plain-BASIC axis (Q3.0), out of scope here.
 - [x] **Item 4** — FILES/KILL wildcard + CLOSE list — **DONE 2026-07-08.** Shared
   matcher: `name_cmp` ([fat.asm](../../../basic/fat.asm)) now honours `?`, and `build_83_name`
-  ([bload.asm](../../../basic/bload.asm)) expands `*` to fill a field with `?`. FILES filters
+  (bload.asm) expands `*` to fill a field with `?`. FILES filters
   each dir entry through `name_cmp` (bare FILES lists all); KILL loops `fat_delete` over
   every match (Q4.1: File-not-found if none matched); CLOSE parses a `,`-separated channel
   list (`dc_listloop`, [files.asm](../../../basic/files.asm)). **FILES + KILL wildcard are

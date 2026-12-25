@@ -54,11 +54,11 @@ deliverable).
 | Verb | Handler | Behaviour | Verified by |
 |---|---|---|---|
 | `SAVE` | (tokeniser + `fat_io_create`/`putbyte`) | write a tokenised program | `disk_probe_save` (artifact) |
-| `LOAD` | `fat_io_open`/`getbyte` ([`../../basic/bload.asm`](../../../basic/bload.asm)) | read a tokenised program; embedded-`NUL` safe | `disk_probe_load_disk`, `disk_probe_load_embedded_nul` (artifact) |
+| `LOAD` | `fat_io_open`/`getbyte` (`../../basic/bload.asm`) | read a tokenised program; embedded-`NUL` safe | `disk_probe_load_disk`, `disk_probe_load_embedded_nul` (artifact) |
 | `RUN "file"` | `ex_run` ([`../../basic/interp.asm`](../../../basic/interp.asm)) | load + execute | `disk_probe_run_disk` (artifact) |
 | `MERGE` | `ex_merge` | merge an ASCII-listed program | `disk_probe_merge` (live) |
 | `BLOAD` | `fat_io_open`/`getbyte` | load a binary image (`+,R` auto-run) | `disk_probe_bload_disk`, `disk_probe_bload_fcb` (artifact) |
-| `BSAVE` | `bsv_open` ([`../../basic/save.asm`](../../../basic/save.asm)) | write a binary image | `disk_probe_save`, `disk_probe_save_bas` (artifact) |
+| `BSAVE` | `bsv_open` (`../../basic/save.asm`) | write a binary image | `disk_probe_save`, `disk_probe_save_bas` (artifact) |
 
 ### Sequential channel I/O
 
@@ -197,7 +197,7 @@ bytes are asserted against the public FAT12 spec for both 720 KB and 360 KB
   ([`../../basic/cload.asm`](../../../basic/cload.asm)), which clears the program and
   tokenises the line-numbered text via the shared `ascii_read_lines` reader (the same
   path as `MERGE`, which keeps the program). `SAVE"…",A` writes the current program as
-  an ASCII listing via `ascii_save` ([`../../basic/save.asm`](../../../basic/save.asm)),
+  an ASCII listing via `ascii_save` (`../../basic/save.asm`),
   which reuses the LIST detokeniser walk with the PRINT#-to-file sink (`PRDEST`/
   `pchar`). Verified by `disk_probe_load_ascii` + `disk_probe_save_ascii` (CF-3300
   differentials) + the gate cells `LOAD(ASCII)`/`SAVE(ASCII)`. Design +

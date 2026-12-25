@@ -12,7 +12,7 @@ coupling — this is the actual first task"* — and nothing here is implemented
 yet ([[spec-before-implementation]]).
 
 **Recommendation: carve the SAVE/BSAVE/CSAVE *write engine*
-([`basic/save.asm`](../basic/save.asm)) into a sub-ROM PAGE-1 tenant beside
+(`basic/save.asm`) into a sub-ROM PAGE-1 tenant beside
 `bload_tenant` and `fatprim_tenant`. Measured movable set = 458 B / 445 B net of
 one copy; 4 direct dependencies, all four already dissolved once by the BLOAD
 carve.**

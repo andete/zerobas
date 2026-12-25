@@ -8,7 +8,7 @@
 ;   * stmt_table, the statement dispatch table: one handler word per statement token,
 ;     in token order, indexed by exec_stmt;
 ;   * the code at the pinned addresses $72D4, $72E9 and $73AC
-;     (basicint_taprd, basicint_tapst, basicint_run), with `ds` pads in front of each.
+;     (tap_in, tap_read, basicint_run), with `ds` pads in front of each.
 ;
 ; MSX random-access files partition a channel's fixed record buffer into named
 ; string "fields"; GET reads a record into that buffer and PUT writes it back.
@@ -302,41 +302,45 @@ stmt_table:
     ENDIF
                 include "basic/filename.asm"
                 include "basic/swap.asm"
+; tap_in ($72D4), tap_read ($72E9), tap_out, tap_write -- a byte from the tape in A, the start of a block to read; the byte in A to the tape,
+; the start of a block to write (A = 0 the short tone, else the long one). BC, DE and HL are kept; a failure and Ctrl-STOP are Device
+; I/O error. The first two stand where the references have them: Demonia calls both, with its own pointer in HL.
+; Evidence: evidence/basicint_tape_probe.py and .out.
     IF BASICINT_PINS
-; Pin $72D4: the reference's tape-byte read, CALLED by Demonia (HL is its own
-; pointer). Black-box on the VG-8020: A = the next byte off the tape, across block
-; boundaries; HL and B come back intact; a read failure raises ERR 19 (Device I/O
-; error). BC/DE/HL are kept here because TAPIN clobbers C.
-; Evidence: evidence/basicint_tape_probe.py.
                 ds      $72D4 - $, $00
-basicint_taprd:
+    ENDIF
+tap_in:
                 push    bc
                 push    de
                 push    hl
                 call    TAPIN
+tap_end:
                 pop     hl
                 pop     de
                 pop     bc
-                jp      c,dpl_dio           ; motor off, ERR 19 (basic/cload.asm)
+                jp      c,dpl_dio           ; basic/tape.asm
                 ret
-    ENDIF
     IF BASICINT_PINS
-; Pin $72E9: the reference's tape start -- motor on, lock onto the next block's
-; leader, as TAPION. Demonia calls it with HL=$A000 and DE=$A600 and then steps HL
-; itself, so they are kept. Ctrl-STOP while it waits raises ERR 19 on the VG-8020.
-; Evidence: evidence/basicint_tape_probe.out.
                 ds      $72E9 - $, $00
-basicint_tapst:
+    ENDIF
+tap_read:
                 push    bc
                 push    de
                 push    hl
                 call    TAPION
-                pop     hl
-                pop     de
-                pop     bc
-                jp      c,dpl_dio           ; motor off, ERR 19
-                ret
-    ENDIF
+                jr      tap_end
+tap_out:
+                push    bc
+                push    de
+                push    hl
+                call    TAPOUT
+                jr      tap_end
+tap_write:
+                push    bc
+                push    de
+                push    hl
+                call    TAPOON
+                jr      tap_end
 ; FIELD's channel handling (`#`, the channel, its mode class) is the disk ROM's H.FIEL handler: a disk
 ; channel not RANDOM is 61.
 ; ===========================================================================
@@ -365,7 +369,7 @@ ms_crdo:                                    ; $7328
 ; calling statement dropped -- a bare RUN in every way but where the program ends.
 ; RUN starts at the top level (run_prog resets SP, dropping BLOAD,R's
 ; frames). The program is RELINKED first, like every
-; load (cload.asm load_commit_prog): the VG-8020 runs a program whose first line
+; load: the VG-8020 runs a program whose first line
 ; link was garbled.
 ; Evidence: evidence/basicint_pins.out, evidence/basicint_probe.out.
 
@@ -383,6 +387,7 @@ zb_ptrget:
                 ld      (FACTYP),a
                 ret
                 include "basic/mschan-in.inc"
+                include "basic/tapewbyte.asm"
                 ds      $739A - $, $00
 ; Pin $739A: a real disk ROM returns here from H.BINL when the loaded program is to run (`,R`, RUN "name"),
 ; with VARTAB at the program's end.

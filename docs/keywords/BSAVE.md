@@ -159,8 +159,7 @@ rung requires. **RAM usage** is not yet proven either.
 - `ex_bsave` in [basic/filestmt.asm](../../basic/filestmt.asm) and `bsv_name` in [basic/files.asm](../../basic/files.asm): the name. A disk ROM takes the statement over there (H.PARD); it knows it by the
   return address `$6E95`, as on the references, and writes the file: `hk_dpbsave` in [disk/kernel.asm](../../disk/kernel.asm) over
   [basic/sv-bsvdisk.inc](../../basic/sv-bsvdisk.inc).
-- Tape: the addresses are read in [overflow/loadsave.asm](../../overflow/loadsave.asm), and [overflow/save.asm](../../overflow/save.asm) writes the file
-  ([basic/sv-bsvcas.inc](../../basic/sv-bsvcas.inc)).
+- Tape: `tap_bsave` in [basic/tapefile.asm](../../basic/tapefile.asm).
 
 ## Related concepts
 

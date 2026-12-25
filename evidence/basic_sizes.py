@@ -46,8 +46,8 @@ G=[("Running a program: dispatch, GOTO/FOR/IF, program store, CLEAR","basic/(int
 ("Drawing and sprites","basic/(graphics|screen).asm|overflow/(grstmt|paint|grpprt).asm"),
 ("Screen settings: SCREEN, COLOR, WIDTH, KEY, VDP, BASE","overflow/scrstmt.asm|basic/vdpio.asm"),
 ("DRAW's and PLAY's strings, SOUND, BEEP","basic/(play|soundstmt).*|overflow/(mcl|beep).asm"),
-("Files, tape and cartridge devices","basic/(files|cload|filename|fileopen|filestmt|save|bload|casmatch|extdev|cal-refill|grpdev).*|overflow/(fatprim|loadsave|tapeprog|casmatch|save|bload|loadwalk).asm"),
-("ON ... GOSUB traps, error messages","basic/(traps|trapstmt|title|errtext).*")]
+("Files, tape and cartridge devices","basic/(files|cload|filename|fileopen|filestmt|tape|csave|extdev|grpdev).*|overflow/fatprim.asm"),
+("ON ... GOSUB traps, error messages","basic/(traps|trapstmt|title|errtext).*|overflow/raise.asm")]
 a,b=[c for c in W.values()]; left=set(f for c in W.values() for f in c if not f.startswith("cbios/")); ta=tb=0
 print()
 for n,p in G:

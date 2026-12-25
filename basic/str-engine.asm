@@ -526,8 +526,6 @@ filtab_fill:
                 jp      ftf_a
 
 ; mxf_require_end: MAXFILES's operand must be the last thing in the statement.
-; Callers: files.asm (MAXFILES) and basic/save.asm bsv_open (BSAVE's disk arm, which
-; must refuse trailing junk before disk.rom opens the file, in the CF-3300's order).
 ; `stmt_bare_end` (interp.asm) does its own `inc hl`, so the `dec hl` cancels it and
 ; leaves HL where eval_byte_arg left it. On the Z path HL has been walked past any
 ; spaces onto the ':' or the $00, which is what exec_stmt wants.
@@ -549,6 +547,7 @@ flt_neg:
                 ld      (FAC),a
                 ret
 
+                include "basic/csave.asm"
     IF BASICINT_PINS
 ; MS-BASIC's three moves by VALTYP, which a disk ROM calls directly in page 0 (the NMS 1200's CVI / CVS /
 ; CVD use $2F08, its MKI$ / MKS$ / MKD$ $2F10 and $2EF3). Each copies VALTYP bytes; "DAC" is DAC+2 for

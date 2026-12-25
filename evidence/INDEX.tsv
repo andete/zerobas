@@ -3083,8 +3083,8 @@ evidence/errorarg_run.out	0c1d92f75bdd				unknown
 evidence/errsetgap_probe.out	ec3019d4b08d	evidence/errsetgap_probe.py			inferred	name
 evidence/errsetgap_probe.py	ec3019d4b08d				n/a	
 evidence/errtext6064_run.out	7d1e86fbcc71				unknown	
-evidence/errtext_probe.out		evidence/errtext_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
-evidence/errtext_probe.py					n/a	
+evidence/errtext_probe.out	5f384b7b6050	evidence/errtext_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
+evidence/errtext_probe.py	5f384b7b6050				n/a	
 evidence/evaldepth_probe.py	ef186d14ac75				n/a	
 evidence/evalmix_run.out	7baa6a85810c	probes/basic/basic_probe_evalmix.py	Philips_VG_8020		stated	file
 evidence/evalslope_after.out	de3a0e508ef6	probes/basic/basic_probe_logicops.py			inferred	cite:basic/expr.asm
@@ -3383,8 +3383,8 @@ evidence/fremops_run.out	9d550bd409d2	evidence/fremops_probe.py			inferred	cite:
 evidence/freshape_live.out	6a3cf7ac3da6	evidence/freshape_probe.py		Philips_VG_8020	stated	file
 evidence/freshape_probe.py	a31ca9ed4182				n/a	
 evidence/freshape_run3.out	7065ad549413				unknown	
-evidence/freshline_probe.out		evidence/freshline_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
-evidence/freshline_probe.py					n/a	
+evidence/freshline_probe.out	5f384b7b6050	evidence/freshline_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
+evidence/freshline_probe.py	5f384b7b6050				n/a	
 evidence/frestack_probe.out	6a3cf7ac3da6	evidence/frestack_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
 evidence/frestack_probe.py	6a3cf7ac3da6				n/a	
 evidence/fspec_knives.py	1e62f692de20				n/a	
@@ -5015,6 +5015,8 @@ evidence/tanbig_model.py	b1aa6a99b6ed				n/a
 evidence/tanbig_run.out	06c9da120848	tanbig_probe.py			inferred	cite:docs/TODO-done.md
 evidence/tanbig_signs.out	5d4f0867a454				unknown	
 evidence/tapdiff_break3.out	e3d4a1d9075e				unknown	
+evidence/tapecells2_probe.out		evidence/tapecells2_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
+evidence/tapecells2_probe.py					n/a	
 evidence/tapecells_probe.out	ff3977aea7bc	evidence/tapecells_probe.py	Philips_VG_8020 National_CF-3300 Philips_NMS_8250		stated	file
 evidence/tapecells_probe.py	ff3977aea7bc				n/a	
 evidence/tapecorpus_20261224.out	8e1e05d107a1	probes/tape/tapecorpus_run.py	(zerobas of d27f8d264)		stated	file
@@ -5029,6 +5031,8 @@ evidence/tapecorpus_sliceD.out	ab27657c00c8				unknown
 evidence/tapecorpus_sliceE.out	539f1a10d8de				unknown	
 evidence/tapecorpus_tapeloop.out	2f4700f040aa				unknown	
 evidence/tapefresh_falsify.py	0ce3cb839c97				n/a	
+evidence/tapeload_probe.out		evidence/tapeload_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
+evidence/tapeload_probe.py					n/a	
 evidence/tapeload_space_t300.out	bd907e899297				unknown	
 evidence/tapeload_space_timing.out	bd907e899297				unknown	
 evidence/tapenext_b.out	efe53276d85f				unknown	
@@ -5036,6 +5040,8 @@ evidence/tapes_xmachine_Canon_V-20.out	9b4cf1f6e40d				unknown
 evidence/tapes_xmachine_Philips_NMS_8250.out	9b4cf1f6e40d				unknown	
 evidence/tapes_xmachine_Sony_HB-75P.out	9b4cf1f6e40d				unknown	
 evidence/tapes_xmachine_Toshiba_HX-10.out	9b4cf1f6e40d				unknown	
+evidence/tapeskip_probe.out		evidence/tapeskip_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
+evidence/tapeskip_probe.py					n/a	
 evidence/tapetail_after.out	5c620c87aa86				unknown	
 evidence/tapetail_before.out	5c620c87aa86				unknown	
 evidence/tapetail_big.out	5c620c87aa86				unknown	

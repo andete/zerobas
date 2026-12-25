@@ -6,7 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # The cassette — files on tape, and how BASIC finds them
 
-> **Status (2026-11-06):** every measured tape behaviour agrees with the
+> **Status (2026-12-25):** every measured tape behaviour agrees with the
 > VG-8020, and with the CF-3300 where a row was run there too: the recorded
 > bytes, the search and its messages, the type filter, Ctrl-STOP while
 > reading and while writing, and since 2026-10-14 a machine-code loader that
@@ -149,7 +149,7 @@ leaves the run before writing; the handler is still taken.
 | `LOAD "CAS:n"[,R]`, `RUN "CAS:n"` | read `&HEA` | `,R` and `RUN` run it; nothing is printed after the run |
 | `MERGE "CAS:n"` | reads `&HEA` | adds the lines to the program |
 | `BSAVE "CAS:n",s,e[,x]` | writes `&HD0` | no `,S` on tape: there `S` is a variable used as the run address |
-| `BLOAD "CAS:n"[,R]` | reads `&HD0` | an offset on tape is not measured on a reference |
+| `BLOAD "CAS:n"[,R][,offset]` | reads `&HD0` | the offset moves the bytes, not the address `,R` starts |
 | `OPEN "CAS:n" FOR OUTPUT` / `INPUT` | writes / reads `&HEA` | `PRINT #`, `INPUT #`, `LINE INPUT #`, `INPUT$`, `EOF` work; `APPEND` and random are 56 |
 
 **On a diskless machine** a file name with no device is the cassette:
@@ -180,6 +180,9 @@ zerobas by `make castail-acceptance`
 
 Measured differences that are open:
 
+- **`VARTAB` after `CLOAD`.** The VG-8020 leaves it one byte too high, and inside the program when that ends in a number with zero bytes
+  (`10 A=0#`). The NMS 8250 has it right behind the program; zerobas does as the NMS 8250
+  ([tapecells2_probe.out](../../evidence/tapecells2_probe.out)).
 - **`TAPION` called deep inside a file's data.** A machine-code loader that
   reads 8 bytes of a 206-byte block and then calls `TAPION` again gets the
   next file's first header byte on the VG-8020; zerobas's `TAPION` measures
@@ -220,6 +223,10 @@ Not compared, or not measured:
 
 ## What we found, and how
 
+- **The search read every byte of a file it did not want** (changed 2026-12-25), following a program's links and a binary file's addresses to
+  know where the data ended. A log of the tape calls on the VG-8020 and the NMS 8250 showed one `TAPIN` behind each `TAPION` there:
+  neither looks at the data. Ours does the same now, in about a tenth of the code
+  ([tapeskip_probe.out](../../evidence/tapeskip_probe.out)).
 - **Two half-periods of our recordings were too long** (fixed 2026-11-21,
   D-TAPELEADEREND / D-TAPESTARTBIT; found by the C-BIOS 0.32 port, which
   carries our tape routines). The work between the leader's last cycle and
@@ -366,27 +373,27 @@ error` waits for the key to come up and drops a key repeat latched meanwhile
 (`set_errflg` / `brk_release`, [basic/catalias.asm](../../basic/catalias.asm)),
 so an `ON ERROR` handler is not broken at its first statement.
 
-The BASIC side shares one search. The wanted name is in `CAS_WANT` (the published `FILNAM`), six characters, all blank for the next file
-of the right kind: `file_name` ([basic/filename.asm](../../basic/filename.asm)) puts it there for a name with a device,
-`cas_name` ([basic/cload.asm](../../basic/cload.asm)) for `CLOAD` and `CSAVE`. The kind goes along as the header's own byte: `$D3` for
-`CLOAD`, `$D0` for `BLOAD`, `$EA` for a text.
-`cas_open_match` in [basic/casmatch-body.inc](../../basic/casmatch-body.inc),
-run as an overflow ROM tenant, reads each header, applies the three rules above
-and prints the rows; `cas_skip_data` steps over a file's data according to
-its type. `do_tape_prog` in [overflow/tapeprog.asm](../../overflow/tapeprog.asm) then
-loads a tokenised program, relinking its lines because the saved links are
-the saving machine's addresses. A text is opened as file 0, and the prompt
-takes its lines from there as if they were typed. A failed search goes to `dpl_dio`,
-which stops the motor and raises 19. Writes go through
-[basic/save.asm](../../basic/save.asm) and the overflow ROM save tenant; ASCII
-output is collected into 256-byte blocks and each block is sent in one go
-(`cas_wbyte`), because the tape cannot wait between bytes
+BASIC reads and writes through four routines, `tap_in`, `tap_read`, `tap_out` and `tap_write` in [basic/field.asm](../../basic/field.asm). They keep
+`BC`, `DE` and `HL` and raise `Device I/O error` themselves when the BIOS call fails or Ctrl-STOP is down (`dpl_dio`, which stops the motor).
+
+The wanted name is in `FILNAM`, six characters, all blank for the next file of the right kind: `file_name`
+([basic/filename.asm](../../basic/filename.asm)) puts it there for a name with a device, `cas_name` ([basic/tapename.asm](../../basic/tapename.asm)) for
+`CLOAD` and `CSAVE`. There is one search, `cas_find` in [basic/tape.asm](../../basic/tape.asm), as the references do it
+([every tape call](../../evidence/tapeskip_probe.out)): find a tone, and read ten bytes. At the first one that is not the type asked for, find the next
+tone. So a file of another type costs one byte, and the data of a file that is not wanted, whose blocks have tones of their own, is passed the
+same way. The name found goes to `FILNM2`.
+
+A program (`CLOAD`) is stored until ten zeros in a row have come; its lines are then linked anew, because the saved links are the saving
+machine's addresses. A binary file's entry address goes to `SAVENT`, and `RUNBNF` holds the letter `R` when `,R` was given
+([cells](../../evidence/tapecells2_probe.out)). A text is opened as file 0, and the prompt takes its lines from there as if they were typed.
+Text output is collected into 256-byte blocks and each block is sent in one go (`cas_wbyte`,
+[basic/tapewbyte.asm](../../basic/tapewbyte.asm)), because the tape cannot wait between bytes
 ([spec-cas-ascii-saveload.md](../../basic/docs/spec-cas-ascii-saveload.md)).
 That block is the file's own 256-byte buffer, as in MS-BASIC: file 0's for
-`SAVE`, `LOAD`, `MERGE` and the search, the opened file's for `OPEN "CAS:"`.
+`SAVE`, `LOAD` and `MERGE`, the opened file's for `OPEN "CAS:"`.
 Byte 6 of the file's block is the position in it. `OPEN ... FOR INPUT` reads
 only the header; a block is read when a byte is asked for and the position is
-0 (`cas_get`, [basic/cload.asm](../../basic/cload.asm)), and the motor stops
+0 (`cas_get`, [basic/tapefile.asm](../../basic/tapefile.asm)), and the motor stops
 after it, so the tape waits while the lines are crunched. A byte that was read
 and given back, by `EOF` or by the end of a field, is in `CASPRV` (`&HFCB1`,
 0 = none), so a zero byte given back is lost
@@ -397,7 +404,7 @@ LF without a CR in the line, and both drop a zero byte.
 
 Two internal addresses of the reference's BASIC ROM are tape entries that
 machine code calls, and zerobas has them at the same addresses: `&H72E9`
-(`basicint_tapst`) calls `TAPION` and `&H72D4` (`basicint_taprd`) calls
+(`tap_read`) calls `TAPION` and `&H72D4` (`tap_in`) calls
 `TAPIN`, each keeping `BC` / `DE` / `HL` and ending in `dpl_dio` on a failure.
 They sit inside `FIELD`'s code in [basic/field.asm](../../basic/field.asm),
 which is laid out around them, and `tools/pin_plan.py` checks both addresses
@@ -436,6 +443,7 @@ openMSX:
   calls `TAPION` again before the previous file's data has ended.
 - `make cas-ascii-acceptance`, `make eofcas-acceptance`,
   `make casprdir-acceptance` — ASCII files and the tape channel.
+- `make tapeload-acceptance` — `CLOAD` and `CLOAD?` at their edges.
 - `make tapetail-acceptance`, `make loadtail-acceptance`,
   `make savetail-acceptance` — the option and tail errors on tape.
 - `make kwsweep` — `CLOAD` against a prepared tape and `CSAVE` onto a blank

@@ -180,7 +180,7 @@
 ; H_SAVE: SAVE's name parsed: as H_MERG
 ; H_BINS: SAVE of the program tokenised, to the file at PTRFIL that NULO opened ($80)
 ; H_BINL: a tokenised program from the file at PTRFIL, opened by NULO; never returns
-; FILNAM: = CAS_WANT; MS-BASIC: the 11-byte name BASIC parsed (8.3, blank-padded)
+; FILNAM: MS-BASIC: the 11-byte name BASIC parsed (8.3, blank-padded)
 ; PTRFIL: PUBLISHED: the block of the file in use (2), 0 = none
 ; H_DSKO: DSKO$ handler -- the CF-3300 claims $FDEF and does
 ;    NOT claim $FDF4 (un-claiming $FDEF on it flips
@@ -624,13 +624,7 @@ BASETAB         equ     $F3B3   ; BASE(0..19): 20 LE words, 4 groups of 5 (name,
                                 ; pattern generator, sprite attribute, sprite pattern),
                                 ; group g describing SCREEN g
 
-; BLOAD/BSAVE's six-byte header block lives in the published SWPTMP ($F7BC, 8 B:
-; SWAP's scratch, never live during a load), not in our workspace: a tape binary
-; loaded over the workspace would rewrite the loop's own end address mid-load.
-CURPTR          equ     $F7BC   ; current load pointer (2 bytes) -- SWPTMP+0
-ENDPTR          equ     $F7BE   ; final load address  (2 bytes) -- SWPTMP+2
-EXECPTR         equ     $F7C0   ; execution address   (2 bytes) -- SWPTMP+4
-; --- Phase 2: MAXFILES multi-channel control (free $E011.. gap below CURPTR) ---
+; --- Phase 2: MAXFILES multi-channel control ---
 ; FCH_CEIL channels can be open at once. The ceiling is RAM-bounded (each channel is
 ; a 50-byte state save + a 512-byte data buffer); real MSX MAXFILES is RAM-bounded
 ; too, to a larger value (documented divergence). See basic/files.asm §channel
@@ -647,12 +641,6 @@ FLD_CUROFF      equ     $EFCF   ; DISK-ONLY: FIELD: the next field's first byte,
                                 ; An ADDRESS, which FIELD writes into each variable's
                                 ; descriptor. FIELD bounds the list by FLD_END.
 LRSET_JUST      equ     $EFD1   ; DISK-ONLY: LSET/RSET: the verb's token, bit 0 = right-justify (1)
-RUNFLAG         equ     $FCBE   ; 1 = ,R handoff requested (set while parsing) (1) -- the published RUNBNF
-CLPTR           equ     $F6ED   ; CLOAD/LOAD: store cursor into the program area (2)
-CLINK           equ     $F6EF   ; CLOAD/LOAD: saved link word of the current line
-                                ; (= the saving machine's absolute start address of
-                                ; the line; used to derive each line's body length
-                                ; from consecutive link-word differences) (2)
 ; Console INPUT: the LINEBUF read cursor for linebuf_getbyte (2 B)
 ; (basic/input.asm). A 16-bit POINTER: LINEBUF ($F55E) crosses $F600, so a single low
 ; byte under `ld h,high LINEBUF` would not reach it.
@@ -769,29 +757,6 @@ ZTS_PENDING     equ     $04     ; bit 2 = an event occurred, awaiting dispatch
 TRAPPEND        equ     $FBD8   ; 1 B = ONGSBF, the published "a trap is pending" cell: 1 = an event came in on an entry that
                                 ; is ON (the BIOS sets it, or BASIC for STOP and at ON / RETURN). Gates the run-loop check_traps;
                                 ; cleared once nothing is firable.
-; --- BLOAD tenant marshalling (docs/keywords/BLOAD.md "Where it lives") -------
-; The BLOAD verb body is an overflow ROM page-1 tenant (overflow/bload.asm). ovf_call clobbers every register and forces
-; CF=0 on return, so the one input and the one output ride through RAM, in their own cells (not aliases of
-; DISKOP_STATUS): the tenant holds its status across the whole load. The tenant loads from tape only: a disk file's BLOAD is the disk ROM's (H.PARD).
-BL_STAT         equ     $F69D   ; 1 B: tenant -> main (the reference's TEMP3). 0 = loaded, 1 = `load
-                                ; error` printed, and any other value is the MSX ERR code the resident stub raises (19 from the tape).
-                                ; Carrying the code rather than a fourth index makes a new BLOAD error cheap. 1 is taken, so BLOAD can
-                                ; never raise ERR 1 through this cell.
-; --- SAVE-family tenant marshalling (docs/decision-fund-time-and-t5.md) ------
-; BLOAD's mirror: the overflow ROM page-1 tenant (overflow/save.asm) runs the two tape write engines (BSAVE to tape,
-; SAVE"CAS:" / CSAVE); the disk engines are the disk ROM's, reached through H.NULO / H.BINS and H.PARD.
-; The parse stays resident (it calls `eval`, which is main page 1 and switched out while a page-1 tenant runs), so
-; the tenant needs no cursor: every argument is already in its RAM home (DISK_FCB_NAME / CAS_WANT / CURPTR / DSV_END
-; / TSV_END / EXECPTR / VRAM_FLAG). Only the op selector and the status ride, in their own cells (not
-; DISKOP_STATUS), because the status is held across the whole write.
-; BLOAD's `,offset`: parsed by main before the tenant runs, added by the tenant to the header's start / end / exec.
-; An alias of SWAP's operand scratch, which only ex_swap touches, never live across a BLOAD.
-BL_OFS          equ     $F69F   ; 2 B: main -> tenant, BLOAD's offset (0 = none) -- the reference's TEMP8
-SV_OP           equ     $F7A7   ; 1 B: main -> tenant, SV_OP_* engine selector
-SV_STAT         equ     $F7A8   ; 1 B: tenant -> main, 0 = written, 19 = the write broken
-; Selector values 0 and 2 are unused: disk.rom writes both disk files.
-SV_OP_BSV_CAS   equ     1       ; BSAVE to tape   (bsv_cas_open .. bsv_cas_fin)
-SV_OP_SAV_CAS   equ     3       ; SAVE"CAS:" / CSAVE, tokenised (tape_save_basic ..)
 ; --- TRON/TROFF (docs/spec-basic-missing-class.md §3.4) ---------------------
 ; Nonzero = decorate each stored line with `[<lineno>]` before it runs. RUN does not reset it, END does not clear it,
 ; a line carrying TROFF is itself traced, and a TRON typed at the prompt does trace a subsequent RUN. Only NEW
@@ -803,9 +768,6 @@ TRACEFLAG       equ     $F7C4   ; = TRCFLG: TRON state, 175 = TRON / 0 = TROFF (
 FN_RESUME       equ     $F6BC   ; cursor past a filename expr (2 B) -- the reference's TEMP2
 ; LOCATE parses all three arguments and applies them only when all three are valid. Both cells are seeded from the
 ; live cursor, so an omitted axis is re-applied unchanged and needs no present-flag of its own.
-SVT_SP          equ     $F7C2 ; 2 B: the overflow ROM SAVE tenant's SP at dispatch, so its
-                                ; sv_tape_err aborts. At SWPTMP+6, outside CURPTR..EXECPTR, which BSAVE uses while the SAVE
-                                ; tenant runs. Borrowed: SWAP is a statement and never runs inside a BSAVE/SAVE/CSAVE.
 ; --- Phase 1: minimal string-variable store (own-design; see PROVENANCE.md) --
 ; String variables are keyed by the same 2-character name as numeric ones and live in the unified scalar chain
 ; [VARTAB, ARYTAB) beside the numeric scalars (basic/varfind.asm). STRMAX is a build-wide knob, consulted by string-heap body allocation.
@@ -908,11 +870,10 @@ TXTMAX          equ     $E595   ; NOT-A-CELL: the text ceiling (= the workspace 
 ; Evidence: probes/basic/basic_probe_wszero.py.
 TXTMAX_NODISK   equ     $F380  ; NOT-A-CELL: the diskless build's text ceiling
 ; A tape's file goes through its own block, as on the references: +6 the position in the buffer behind the header (cas_get,
-; cas_wbyte); the search for a file through file 0's. CASPRV holds a byte that was read and given back.
+; cas_wbyte). CASPRV holds a byte that was read and given back.
 ; --- Variables and arrays (basic/varfind.asm, basic/files.asm; docs/concepts/variables.md)
 ; Work cells of the search and of an array reference. They share bytes with scratch that is never live while
-; a statement evaluates: CLOAD's and BLOAD's (CLPTR / CLINK /
-; RUNFLAG).
+; a statement evaluates.
 ; The number of subscripts is not limited: they are collected on the stack, as the reference does (ERR=0 at 120
 ; subscripts). Evidence: docs/spec-basic-arrdim-c.md; docs/arrdim-c-vg8020-characterization.md §1.
 ARY_OP          equ     $F6EA   ; an array reference: 0 = use an element, 1 = DIM (1)
@@ -1116,19 +1077,7 @@ VRAM_FLAG       equ     $F664   ; 1 = ",S" VRAM save/load (1) -- published DORES
 ; drive do_save's source walk and disk_putword's word-emit.
 DSV_PTR         equ     $EFE6   ; DISK-ONLY: SAVE: current source byte pointer (2)
 DSV_END         equ     $EFE8   ; DISK-ONLY: SAVE/BSAVE: last source byte addr, inclusive (2)
-; Tape CSAVE/BSAVE write scratch; dead outside a tape CSAVE/BSAVE. All state is in
-; RAM because TAPOUT clobbers every register.
-TSV_PTR         equ     $F5FA   ; tape save: current source-byte pointer (2)
-                                ; in BUF
-TSV_END         equ     $F87D   ; tape save: last source-byte address, inclusive (2)
-                                ; the reference's SAVEND
-TSV_CNT         equ     $F5FC   ; tape save: loop counter (1)
-                                ; in BUF
-CAS_WANT        equ     $F866   ; requested 6-char tape name, space-padded (6) -- FILNAM+0
-    IF FILNAM != CAS_WANT
-                db      FILNAM_MUST_BE_CAS_WANT
-    ENDIF
-SCAN_K          equ     CAS_WANT+1 ; SCANR's last SCREEN 2 run (2), FILNAM+1 $F867 as the VG-8020 keeps it
+SCAN_K          equ     FILNAM+1 ; SCANR's last SCREEN 2 run (2), FILNAM+1 $F867 as the VG-8020 keeps it
 ; Disk BASIC FILES scratch; dead outside a FILES listing. The disk ROM's own cell, inside
 ; its claim: under MS-BASIC the selector must not sit in a system variable ($FCAC is
 ; KANAST under Microsoft's BIOS, and a Japanese MSX typed kana after FILES).
@@ -1145,7 +1094,7 @@ IN_RDLEN        equ     WSTX + 1   ; INPUT#/LINE INPUT#: bytes stored so far (1)
 BSAVE_DISK_ID   equ     $FE     ; on-disk BSAVE binary-file marker
 ; On-disk TOKENISED-BASIC marker: a program SAVEd in the default (tokenised,
 ; non-",A") form is a single leading $FF followed by the in-memory program image
-; (the line-link chain do_tape_prog reads: [link:2 LE][lineno:2 LE][tokens...][00]
+; (the line-link chain: [link:2 LE][lineno:2 LE][tokens...][00]
 ; per line, ending in a $0000 link word). Distinct from BSAVE's $FE. LOAD"filename"
 ; looks at it. (basic/PROVENANCE.md §disk LOAD)
 BASIC_DISK_ID   equ     $FF     ; on-disk tokenised-BASIC program marker
@@ -1241,15 +1190,6 @@ DSK_STAMP       equ     $F31B   ; DISK-ONLY: JIFFY at the last sector command (f
 ; Zeroed on CR ($0D). A lone LF is unmeasured: LF is simply not counted as an
 ; advance here (zero-on-CR-only and zero-on-CR-or-LF agree after CR/LF).
 ; LPTPOS is the reference's cell (C-BIOS's LPTOUT zeroes it on an abort, as the reference).
-
-; --- Cassette name-match/skip tenant ABI (OVF_IDX_CASMATCH, docs/spec-
-; eviction-g5-space.md): shares the DISKOP_STATUS cell with the
-; other tenants (one ovf_call reaches exactly one tenant). No selector
-; cell: casmatch_tenant has exactly one entry point (cas_open_match).
-CM_STATUS       equ     DISKOP_STATUS   ; tenant -> main: 0 = matched (-> CF
-                                        ; clear) / 1 = not found or tape error
-                                        ; (-> CF set); converted back to CF by
-                                        ; the resident cas_open_match shim.
 
 ; PLAY (overflow/mcl.asm) works in the published cells only: the voice blocks at VCBA and the cells in front of them.
 ; H.TIMI ($FD9F) timer-interrupt hook: BASIC never writes it (hooks are for extensions);
@@ -1357,22 +1297,6 @@ GP_RECLEN       equ     $F09A   ; DISK-ONLY: active channel's record length (wor
 FILES_HIT       equ     $F09D   ; DISK-ONLY: FILES: 0 none matched / 1 some / 2 a disk error (1)
 ; --- Tier-3 cassette name-matching (CLOAD"name" / LOAD"CAS:name" / RUN"CAS:" /
 ; MERGE"CAS:"): docs/archive/tape/docs/spec-cas-tier3-cload.md Item A.
-; Live only during a cassette program open (cas_open_match): the requested name, the
-; name read from each candidate header, and the matched file-type id for the caller's
-; dispatch. The compare is byte-exact and case-sensitive, as on the National_CF-3300
-; (CLOAD"ABC" does not match a tape file "abc"). The names live in the published
-; FILNAM / FILNM2 ($F866 / $F871, 11 B each), as on the VG-8020.
-; Evidence: evidence/refwork_bload_probe.out.
-CAS_HDRNAME     equ     $F871   ; 6-char name read from the current tape header (6) -- FILNM2+0
-CAS_HDRID       equ     $F877   ; file-type id byte read from the current header (1) -- FILNM2+6
-; --- Tier-3 CLOAD? verify (Item B): compare a tokenised tape program against the
-; in-memory program without mutating it; "Verify error" on any difference. With
-; CASVFY=1 the tokenised reader compares each byte it would store against the
-; in-memory program at CLPTR (which walks TXTBASE.. in lock-step, so it is the
-; comparand cursor), setting the sticky CAS_VMIS on a difference. Tokenised ($D3)
-; programs only.
-CASVFY      equ     $F878   ; 1 = CLOAD? compare-mode (no store) (1) -- FILNM2+7
-CAS_VMIS        equ     $F879   ; sticky: 1 = a verify mismatch was seen (1) -- FILNM2+8
 ; The control stack is one descending pool; frames are GOSUB_FRAME and FOR_FRAME bytes.
 ; The pool runs DOWN from STKTOP and collides with the variable/array region at STREND, so the
 ; reachable depth responds to CLEAR and to HIMEM. (docs/control-stack.md §1)
@@ -1441,7 +1365,6 @@ STK_ALLOC_RESERVE equ   110
 ; Evidence: evidence/storeedge_after.out, evidence/storeedge_probe.py.
 STK_STORE_RESERVE equ   135
 GOSUB_FRAME     equ     7       ; [GOSUB token][the trap's entry in ZTRAP, or 0:2][CURLIN:2][where to go on:2]
-SL_CEIL         equ     $F71A   ; a program from tape: the ceiling it stays below (2)
 ; $F71C..$F73F is the persistent diskless set -- PRMWANT:
 ; the cells a loader's NEXT statements read after a load over $ECF8..$F37F. Rule: only
 ; state zerobas keeps between statements goes here.
@@ -1690,33 +1613,14 @@ OVF_IDX_SIN       equ 6
 OVF_IDX_COS       equ 7
 OVF_IDX_TAN       equ 8
 OVF_IDX_RND       equ 9      ; overflow/fp_rnd.asm
-OVF_IDX_CASMATCH  equ 16     ; casmatch_tenant (overflow/casmatch.asm): the cassette name-match/data-skip
-                                ; engine (cas_open_match + cas_skip_data, basic/cload.asm). A pure RAM+BIOS leaf
-                                ; (TAPION/TAPIN + CAS_WANT*/CAS_HDRNAME/CAS_HDRID, file 0's buffer): no register
-                                ; marshalling, only the CM_STATUS byte (CF cannot ride back through
-                                ; ovf_call). Only basic/cload.asm `cas_open_match` computes IX =
-                                ; OVF_ENTRY_BASE_P1 + 3*OVF_IDX_CASMATCH.
 OVF_IDX_TITLE     equ 17     ; title_tenant (overflow/title.asm): the startup header (show_title + banner_text,
                                 ; basic/title.asm). page 1, because its only edge is CHPUT, which is
                                 ; page-0 BIOS and so invisible to a page-0 tenant. No arguments, no result, no
                                 ; RAM state. Only basic/title.asm `show_title` computes IX =
                                 ; OVF_ENTRY_BASE_P1 + 3*OVF_IDX_TITLE.
-OVF_IDX_BLOAD     equ 20     ; bload_tenant (overflow/bload.asm): the BLOAD verb body -- device dispatch and the
-                                ; cassette load loop. page 1. A disk file's BLOAD is the disk ROM's (H.PARD).
-                                ; Output BL_STAT; IX =
-                                ; OVF_ENTRY_BASE_P1 + 3*OVF_IDX_BLOAD. The ,R handoff stays resident
-                                ; (basic/bload.asm load_handoff).
-OVF_IDX_SAVE      equ 21     ; save_tenant (overflow/save.asm): the two tape write engines only
-                                ; (SV_OP_BSV_CAS / SV_OP_SAV_CAS); BSAVE / SAVE to disk are disk.rom's. page 1.
-                                ; The parse stays resident (it calls `eval`), so nothing but SV_OP/SV_STAT rides;
-                                ; IX = OVF_ENTRY_BASE_P1 + 3*OVF_IDX_SAVE.
 OVF_IDX_GRPPRT    equ 29     ; grpprt_tenant (overflow/grpprt.asm): one byte of PRINT # to OPEN "GRP:",
                                 ; E = the byte. page 1: it CALSLTs the graphics tenant's plot on this ROM's
                                 ; page 0 (BIOS is page 0).
-OVF_IDX_LOADSAVE  equ 32     ; ls_tenant (overflow/loadsave.asm + overflow/tapeprog.asm): SAVE / CSAVE / BSAVE /
-                                ; LOAD / CLOAD / BLOAD / RUN <name>, C = the token, HL = the cursor; DE / HL out
-                                ; = the main continuation (main's ex_ls). page 1, calling main back through
-                                ; p1cb (overflow/overflow.asm).
 OVF_IDX_SCRSTMT   equ 33     ; scr_tenant (overflow/scrstmt.asm): SCREEN / COLOR / WIDTH / KEY, C = the token, HL = the cursor; DE / HL out = the
                                 ; main continuation (main's ex_scr). page 1, calling main back through p1cb.
 ; EXBRSA ($FAF8): the published MSX2 work-area cell for the MSX2 SUB-ROM slot id. Not written: it belongs to the
@@ -1757,10 +1661,6 @@ OVF_IDX_SCRSTMT   equ 33     ; scr_tenant (overflow/scrstmt.asm): SCREEN / COLOR
     IF LINEBUF + 1 + STRMAX != WSTX
                 db      S14C_SOMETHING_AN_EXPRESSION_RUNS_NOW_REACHES_WSTX
     ENDIF
-    IF TSV_CNT + 1 > WSTX
-                db      TSV_CELLS_RUN_INTO_WSTX
-    ENDIF
-
 ; --- D-WSZERO S14d (2026-10-16): the BUFTX guards --------------------------------
 
 

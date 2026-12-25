@@ -794,8 +794,7 @@ ms_open0:
 ; RUNBNF and SAVENT set. File 0 is closed; `,R` calls the loaded code; the rest of the line runs.
 ms_bload_end:
                 call    ms_close_a
-                ld      hl,(SAVENT)
-                jp      lho_run
+                jp      load_handoff        ; basic/tape.asm
     ENDIF
 
 dskf_hook:
@@ -901,9 +900,6 @@ ex_ff_stmt:
 ; ON|OFF|STOP and KEY(n) ON|OFF|STOP live in basic/trapstmt.asm, under the same labels
 ; (ex_on_stop .. ex_key_stmt), so ex_on / ex_ff_stmt reach them directly. The trap
 ; machinery (check_traps, set_state, the ISR side) is elsewhere.
-; --- CSAVE / CLOAD, and the tape's part of BSAVE / BLOAD ---
-; They are overflow/loadsave.asm's, a page-1 tenant (OVF_IDX_LOADSAVE) that calls main back through p1cb. C = the statement's token.
-; The other file statements are in basic/filestmt.asm.
 ; --- SCREEN / COLOR / WIDTH / KEY ---
 ; basic/screen.asm's four handlers (and SCREEN's sprite-size arms from
 ; graphics.asm, COLOR's helpers from main's low region) are overflow/scrstmt.asm's.
@@ -913,12 +909,6 @@ ex_ff_stmt:
 ; KEY(n) ON|OFF|STOP comes as KEY_TOKEN and goes back out as the continuation
 ; ex_key_stmt. What stays in main: CLS and the continuation key_list
 ; (KEY LIST's print loop).
-ex_ls:                                      ; BSAVE and BLOAD, the name read (basic/files.asm)
-ex_csave:
-ex_cload:                                   ; C = the statement token
-                ld      ix,OVF_ENTRY_BASE_P1+3*OVF_IDX_LOADSAVE
-                call    ovf_call         ; HL / C in; DE / HL out
-                jr      exs_tail            ; the same continuation
 ex_circle:
 ex_draw:
 ex_play:
@@ -948,11 +938,38 @@ ex_width:
     ENDIF
 exs_tail:
                 push    de
-                ; DE = the tenant's continuation: every `ld de,p0_X / ret` exit of
-                ; ls_tenant (overflow/loadsave.asm; overflow.sym: p0_X = main's X) and of scr_tenant (overflow/scrstmt.asm); ex_key_stmt is
-                ; scr_key's KEY(n) exit (basic/trapstmt.asm)
-                ; z80flow: targets exec_stmt run_prog end_line_end bp_ret bload_cont ms_bsave ms_bload key_list clr_wipe ex_key_stmt
+                ; DE = where to go on: every `ld de,p0_X / ret` of the statements in the overflow ROM (overflow.sym: p0_X = main's X)
+                ; z80flow: targets stmt_ret key_list ex_key_stmt
                 ret                         ; -> the continuation, HL = its cursor
+
+; --- ex_motor: MOTOR | MOTOR ON | MOTOR OFF ---------------------------------
+; Exactly three forms; everything else is a Syntax error (measured, spec §3.5):
+; MOTOR 1, MOTOR 0, MOTOR "ON", MOTOR A, MOTOR ON,OFF, MOTOR ON, -- and, unlike
+; every other ON/OFF statement, MOTOR STOP. So onoff_decode returns which
+; sub-keyword it saw, and the 2-way policy is this caller's single `cp ZTS_STOP`.
+;
+; The body is the BIOS STMOTR ($00F3) with the MSX convention: A=0 stop, A=$FF
+; toggle, otherwise start. ZTS_OFF/ZTS_ON are 0/1 (sysvars.inc), so onoff_decode's
+; answer is the STMOTR argument as it stands.
+ex_motor:
+                ; Not ON/OFF/STOP. A bare MOTOR is the toggle form, but only at a
+                ; statement boundary: `MOTOR 1` and `MOTOR A` must not toggle and
+                ; swallow their argument. onoff_decode returns the original token
+                ; in A on the CF=0 path, so no re-read of (HL) is needed.
+                ld      a,$FF               ; STMOTR: toggle
+                jr      z,mot_go            ; MOTOR alone
+                ld      a,(hl)
+                call    onoff_decode
+                jp      nc,trap_syntax      ; MOTOR 1, MOTOR A
+                cp      ZTS_STOP
+                jp      z,trap_syntax       ; MOTOR STOP is a Syntax error; SPRITE, KEY and STRIG take it
+                inc     hl
+mot_go:
+                push    hl                  ; guard the cursor across the BIOS call
+                call    STMOTR
+                pop     hl
+                ret                         ; continue the line (a bare `ret` would swallow
+                                            ; the rest of it)
 
     IF BASICINT_PINS
 ; MS-BASIC's two boot locations an MSX1 disk ROM's H.RUNC handler uses (docs/archive/disk/disk-basic-hooks.md):

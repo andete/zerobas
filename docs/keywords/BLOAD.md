@@ -47,7 +47,8 @@ The file name is a string expression (`BLOAD A$` works) and may carry a device:
   at its moved exec address. The offset is an address (−32768 to 65535), and
   the sum wraps round 64 KB: a file saved at `&HC000` loads at `&HB000` with an
   offset of `&HF000` or of `61440`. A variable works too: in
-  `BLOAD "X.BIN",Q` the `Q` is the offset.
+  `BLOAD "X.BIN",Q` the `Q` is the offset. From tape the offset moves the bytes only: `BLOAD "CAS:X",R,&H100` starts the
+  address in the file, on the VG-8020 and the NMS 8250.
 - **The tail is checked before the file is looked up**: `BLOAD "NOSUCH.BIN","A"`
   is `Type mismatch` (13), not `File not found`.
 - **The rest of the line runs**: `BLOAD "X.BIN":DEFUSR=&HC000` works.
@@ -108,9 +109,7 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
 None known.
 
 The one rung not yet proven is **RAM usage**. Not yet measured on a
-reference: an offset on the cassette (`BLOAD "CAS:X",&H1000`; the tape load
-applies it through the same code as the disk load, but no tape here holds a
-saved binary to try it on).
+reference: every error.
 
 ## What we found, and how
 
@@ -137,13 +136,10 @@ saved binary to try it on).
   ([VG-8020](../../evidence/bloadstk_vg.out),
   [before](../../evidence/bloadstk_zb_after_deffnvar.out),
   [after](../../evidence/bloadstk_zb_after_fix.out)).
-- **A tape `BLOAD"CAS:…",R,offset` jumped to the wrong address** (fixed
-  2026-10-19, D-CASOFS2X). The bytes landed at start + offset, as on the
-  reference, but the tape path added the offset a second time after the data,
-  so `,R` ran exec + 2 × offset. Our own tape of a few bytes of code, with a
-  decoy where the doubled address pointed, showed it: the VG-8020 runs the
-  loaded code and zerobas ran the decoy. A disk `BLOAD` never had it. Found
-  by reading the code while the disk path moved into the disk ROM.
+- **A tape `BLOAD"CAS:…",R,offset` jumped to the wrong address** (fixed 2026-12-25; a first fix on 2026-10-19, D-CASOFS2X, was half of it).
+  zerobas once added the offset twice and ran exec + 2 × offset. The test that found it had the same code at the address without the offset,
+  so it could not see that the references add nothing at all. With a different routine at each of the two addresses both references run
+  the one without the offset, and `SAVENT` (`&HFCBF`) holds that address ([`tapecells2_probe.out`](../../evidence/tapecells2_probe.out)).
 - **A bad drive or file name now gives the reference's error** (fixed
   2026-10-19, with the disk load's move into the disk ROM): `BLOAD"Q:X.BIN"`
   is `Bad drive name`, `BLOAD""` and `BLOAD"A:"` are `Bad file name`, as on
@@ -244,9 +240,8 @@ saved binary to try it on).
 - `ex_bload` in [basic/files.asm](../../basic/files.asm): the name. A disk ROM takes the statement over there (H.PARD); it knows it by the return address `$6EC9`, as on
   the references, and reads the file: `hk_dpbload` in [disk/kernel.asm](../../disk/kernel.asm), the `&HFE` header, the offset, and the bytes into RAM, or into
   VRAM for `,S`.
-- Tape: `,R` and the offset are read in [overflow/loadsave.asm](../../overflow/loadsave.asm); [basic/bload-body.inc](../../basic/bload-body.inc) finds the file
-  ([basic/casmatch-body.inc](../../basic/casmatch-body.inc)) and reads it.
-- `load_handoff` in [basic/bload.asm](../../basic/bload.asm) makes the `,R` call into the loaded code, and runs the rest of the line.
+- Tape: `tap_bload` in [basic/tapefile.asm](../../basic/tapefile.asm); the search is `cas_find` in [basic/tape.asm](../../basic/tape.asm).
+- `load_handoff` in [basic/tapefile.asm](../../basic/tapefile.asm) makes the `,R` call into the loaded code, for a disk file too, and runs the rest of the line.
 
 ## Related concepts
 

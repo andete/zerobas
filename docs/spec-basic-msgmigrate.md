@@ -42,7 +42,7 @@ every print site of every one of the nineteen strings. `err_msgtab` is not the
 key — **`ERRFLG` is** — and `ERRFLG` is written before the print at almost every
 direct site too:
 
-* `rerr_sparse` opens with `ld a,(ERRFLG)` ([`basic/save.asm oo_fail_bfn`](../basic/save.asm)).
+* `rerr_sparse` opens with `ld a,(ERRFLG)` (`basic/save.asm oo_fail_bfn`).
   All five of the strings §8 called *"a different key"* are reached under an
   `ERRFLG` the code has just re-read. **Same key.**
 * `raise_error_forced` writes `ld (ERRFLG),a` (A=22) before loading
@@ -188,7 +188,7 @@ identical to the fall-through, which is `rerr_unprintable`.
 
 | site | change | B |
 |---|---|---:|
-| `rerr_sparse` + `rsp_go` ([basic/save.asm `oo_fail_bfn`](../basic/save.asm)) | **deleted** | −23 |
+| `rerr_sparse` + `rsp_go` (basic/save.asm `oo_fail_bfn`) | **deleted** | −23 |
 | `rerr_sparse2` + `rsp2_go` (basic/missing.asm@4115940:600..612) | **deleted** | −27 |
 | `jp nc,rerr_sparse` ([interp.asm `rerr_msg`](../basic/interp.asm)) | → `jp nc,rerr_unprintable` | 0 |
 

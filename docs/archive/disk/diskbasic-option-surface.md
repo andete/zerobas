@@ -142,12 +142,12 @@ error). "Ref" = the documented option. Evidence is `file:line` in `basic/`.
 
 | Verb | Documented option surface | Status | Evidence / note |
 |---|---|:--:|---|
-| `SAVE` | `"[dev:]name"[,A]` | ✅ | `,A` ASCII done ([basic/save.asm@28588c4:245](../../../basic/save.asm)); `SAVE"CAS:",A` rejected (tape ASCII = follow-on) |
+| `SAVE` | `"[dev:]name"[,A]` | ✅ | `,A` ASCII done (basic/save.asm@28588c4:245); `SAVE"CAS:",A` rejected (tape ASCII = follow-on) |
 | `LOAD` | `"[dev:]name"[,R]` | ◐ | `,R` disk ✅; **`,R` ignored on the `CAS:` branch** ([basic/cload.asm@28588c4:98](../../../basic/cload.asm)); ASCII/tokenised autodetect ✅ |
 | `RUN"f"` | `"[dev:]name"[,R]` | ◐ | runs implicitly; no `CAS:`; trailing `,R` is a no-op |
 | `MERGE` | `"[dev:]name"` (ASCII) | ◐ | disk ASCII ✅; **no `CAS:` merge**; tokenised-file merge unsupported |
-| `BLOAD` | `"[dev:]name"[,R][,S][,offset]` | ✅ | `,S` VRAM ✅ (WRTVRM sink, [bload.asm](../../../basic/bload.asm)); `,R` ✅; `CAS:` ✅; unrecognized flag → trappable Syntax error; **`,offset` ✅ (D-BLOADOFS, 2026-10-07)**: added to start, end AND exec, 16-bit wrap, an ADDRESS (-32768..65535), parsed before the file is opened -- disk measured on the CF-3300 (`probes/disk/disk_probe_bloadofs.py`); the cassette face is coded but UNMEASURED |
-| `BSAVE` | `"[dev:]name",start,end[,exec] \| ,start,end,S` | ✅ | `start,end[,exec]` ✅; `,S` VRAM ✅ (RDVRM source, [save.asm](../../../basic/save.asm)); stray 4th token → clean `load error` (2026-07-08); `CAS:` ✅ (`,S` VRAM-to-tape rejected — disk-only this pass) |
+| `BLOAD` | `"[dev:]name"[,R][,S][,offset]` | ✅ | `,S` VRAM ✅ (WRTVRM sink, bload.asm); `,R` ✅; `CAS:` ✅; unrecognized flag → trappable Syntax error; **`,offset` ✅ (D-BLOADOFS, 2026-10-07)**: added to start, end AND exec, 16-bit wrap, an ADDRESS (-32768..65535), parsed before the file is opened -- disk measured on the CF-3300 (`probes/disk/disk_probe_bloadofs.py`); the cassette face is coded but UNMEASURED |
+| `BSAVE` | `"[dev:]name",start,end[,exec] \| ,start,end,S` | ✅ | `start,end[,exec]` ✅; `,S` VRAM ✅ (RDVRM source, save.asm); stray 4th token → clean `load error` (2026-07-08); `CAS:` ✅ (`,S` VRAM-to-tape rejected — disk-only this pass) |
 
 ### Sequential / channel I/O
 
@@ -198,7 +198,7 @@ error). "Ref" = the documented option. Evidence is `file:line` in `basic/`.
   correctness trap:** `BSAVE"f",0,100,S` today evaluates `S` as an exec expression and
   saves RAM with a garbage exec — silently wrong, not an error.
 - **Silent-parse hygiene** — `BLOAD`/`LOAD` accept and *ignore* any unrecognized comma-flag
-  ([basic/bload.asm@28588c4:375](../../../basic/bload.asm)); `BSAVE` mis-eats `S`. Violates
+  (basic/bload.asm@28588c4:375); `BSAVE` mis-eats `S`. Violates
   "honest at the walls" — a typo or an unimplemented flag should be a clean `Syntax error`,
   not a silent no-op. Cheap; same parse sites as the VRAM work.
 

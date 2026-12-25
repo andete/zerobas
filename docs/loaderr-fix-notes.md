@@ -164,7 +164,7 @@ The label costs **0 bytes on both sides**, because it splits no code: it only
 names a boundary `fat_io_open` already had.
 
 The tenant then unrolls the one call it makes
-([`basic/bload-body.inc`](../basic/bload-body.inc)):
+(`basic/bload-body.inc`):
 
 ```
                 call    fat_mount
@@ -174,7 +174,7 @@ The tenant then unrolls the one call it makes
 ```
 
 `BL_STAT` becomes three-valued (`0` loaded / `1` `load error` / `2` not found)
-and the resident stub ([`basic/bload.asm`](../basic/bload.asm)) raises the third
+and the resident stub (`basic/bload.asm`) raises the third
 at `df_notfound` — the same routine §2's helper jumps to. So `df_notfound` now
 has **two callers that found out in two different ways**, which is the point: a
 routine's correctness must not depend on how its caller knew.

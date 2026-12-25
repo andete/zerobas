@@ -199,6 +199,15 @@ pch_filo:
                 pop     hl
                 ret
 
+; cas_say -- "Found:" or "Skip :", the text at HL, and the name of the file found on the tape, for a typed line only.
+cas_say:
+                ld      a,(CURLIN+1)
+                inc     a
+                ret     nz
+                call    print_string
+                ld      hl,FILNM2
+                call    print_string
+                jp      print_crlf
                 include "basic/pubent-coord.inc"
 
 ; a PRINT item (ems_print): print it, then release it

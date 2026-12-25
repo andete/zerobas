@@ -688,8 +688,8 @@ def check_disk_abi(spans):
 # because the reference has an entry there), so no main label reaches them, and
 # none should. They must not be live only because the span before them falls
 # through a `ds` pad. Declared roots, asserted to resolve.
-PIN_ROOTS = ('basicint_3297', 'basicint_6cf3', 'basicint_taprd',
-             'basicint_tapst', 'basicint_run', 'basicint_73e5', 'makint')
+PIN_ROOTS = ('basicint_3297', 'basicint_6cf3', 'tap_in',
+             'tap_read', 'basicint_run', 'basicint_73e5', 'makint')
 
 
 def _assert_disk_resolves_locally(m):

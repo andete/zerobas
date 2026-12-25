@@ -43,7 +43,7 @@ and `tape/tape.asm` (the device layer). No reference/stock ROM was read or disas
   its device form*.
 - **Implemented (the "is"):** the argument parsers in `basic/*.asm`, read statically
   (2026-07-08 sweep), plus the device dispatch sites (`dev_cas` compare in
-  [bload.asm](../../../../basic/bload.asm)/[cload.asm](../../../../basic/cload.asm)/[save.asm](../../../../basic/save.asm)).
+  bload.asm/[cload.asm](../../../../basic/cload.asm)/save.asm).
 - **In scope:** every BASIC statement form that carries a device name — the `CAS:`
   cassette forms and the `LPT:`/`CRT:`/`GRP:`/`COM:` character-device channels — plus the
   page-0 BIOS device entry points the tape component's scope admits
@@ -65,12 +65,12 @@ Evidence is `file:line` in `basic/`.
 
 | Verb (CAS: form) | Documented option surface | Status | Evidence / note |
 |---|---|:--:|---|
-| `BLOAD"CAS:name"` | `[,R]` | ✅ | `,R` load-and-run parsed via `parse_close_run` ([bload.asm](../../../../basic/bload.asm) `is_tape`); `,S` VRAM-from-tape cleanly rejected |
-| `BSAVE"CAS:name"` | `,start,end[,exec]` | ✅ | full binary header+data block ([basic/save.asm@4c2831f:144](../../../../basic/save.asm) `bsv_is_cas`); `,S` VRAM-to-tape rejected (disk-only) |
+| `BLOAD"CAS:name"` | `[,R]` | ✅ | `,R` load-and-run parsed via `parse_close_run` (bload.asm `is_tape`); `,S` VRAM-from-tape cleanly rejected |
+| `BSAVE"CAS:name"` | `,start,end[,exec]` | ✅ | full binary header+data block (basic/save.asm@4c2831f:144 `bsv_is_cas`); `,S` VRAM-to-tape rejected (disk-only) |
 | `CLOAD` | `["name"]` / `CLOAD?["name"]` | ✅ | bare + quoted-name load ✅; **name HONOURED** — `cas_open_match` finds the named file (case-sensitive, CF-3300-confirmed), skipping earlier files (Item A); **`CLOAD?` verify ✅** — compare-mode reader (`cas_put`) reports `Verify error`, non-destructively (Item B, 2026-07-09; [cload.asm](../../../../basic/cload.asm)) |
-| `CSAVE` | `["name"][,speed]` | ◐ | name ✅ (6-char, space-pad); **`,speed` (1=1200 / 2=2400) not parsed** — jumps straight to `tape_save_basic` ([save.asm](../../../../basic/save.asm) `do_csave`); baud instead comes from `SCREEN,,,baud` |
+| `CSAVE` | `["name"][,speed]` | ◐ | name ✅ (6-char, space-pad); **`,speed` (1=1200 / 2=2400) not parsed** — jumps straight to `tape_save_basic` (save.asm `do_csave`); baud instead comes from `SCREEN,,,baud` |
 | `LOAD"CAS:name"` | `[,R]` | ◐ | loads a tokenised program ✅; **`,R` parsed-past and ignored** — `dl_is_cas` skips to the closing quote and jumps to `do_tape_prog`, never checks `,R` ([basic/cload.asm@4c2831f:110](../../../../basic/cload.asm)). Asymmetric with `BLOAD"CAS:",R` which *does* honour it |
-| `SAVE"CAS:name"` | `[,A]` | ✅ | tokenised save ✅; **`,A` ASCII save ✅** (`cas_ascii_save`, [save.asm](../../../../basic/save.asm)) — `$EA` header + 256-byte blocks, buffer-then-flush tape sink (M2, 2026-07-08) |
+| `SAVE"CAS:name"` | `[,A]` | ✅ | tokenised save ✅; **`,A` ASCII save ✅** (`cas_ascii_save`, save.asm) — `$EA` header + 256-byte blocks, buffer-then-flush tape sink (M2, 2026-07-08) |
 | `RUN"CAS:name"` | `[,R]` | ✅ | `do_run` now has a `CAS:` branch (dev_cmp, [cload.asm](../../../../basic/cload.asm) `do_run`) → `do_tape_prog` (tokenised OR $EA ASCII) → `run_prog` (2026-07-08) |
 | `MERGE"CAS:name"` | (ASCII) | ✅ | `ex_merge` `CAS:` branch → `merge_cas` ([files.asm](../../../../basic/files.asm)): $EA reader (cas_ascii_setup/drive) into the current program, NO new_prog (2026-07-08) |
 | `OPEN"CAS:name" FOR INPUT\|OUTPUT AS #n` | sequential tape channel | ✅ | `do_open` `CAS:` dispatch → `oo_dev_cas` ([files.asm](../../../../basic/files.asm)): OUTPUT writes the $EA header + `PRINT#` buffers via `cas_wbyte`, CLOSE flushes; INPUT primes block 1 + `INPUT#`/`LINE INPUT#` read via `cas_in_getbyte` (Ctrl-Z EOF). No fat.asm ctx (like LPT/CRT) — not interleavable with a disk file channel (shared $E600 buffer) (2026-07-08) |

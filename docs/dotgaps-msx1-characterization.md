@@ -240,7 +240,7 @@ behaviour. `csv-tok` now reads ` 40  0 ` and is **de-pinned into the scored set*
 
 🔴 **`SAVE"CAS:name"` IS AN ASCII SAVE ON MSX1.** It drives the same walk `,A`
 does, which is why it writes `.`; `CSAVE` is the tokenised one. zerobas wrote a
-tokenised tape there — its own [`basic/save.asm@b4f5f54:12`](../basic/save.asm) says
+tokenised tape there — its own `basic/save.asm@b4f5f54:12` says
 *"SAVE "CAS:F" -> tape tokenised"* — so **`csv-tok`'s `.` divergence is a
 symptom of a SAVE-FORMAT divergence, not of a `.` defect** (§6, D2). The rule
 this slice is measuring survives intact and gets simpler: *the ASCII output walk
@@ -340,7 +340,7 @@ Amending [`dotline-msx1-characterization.md`](dotline-msx1-characterization.md)
 | | what | where | evidence |
 |---|---|---|---|
 | **D1** | a **refused (OOM) store does not write `.`** on zerobas; both references write the typed number | `overflow/lineedit.asm le_store` (`le_ok`, the success path) | `crf-oom` + `crf-oomctl` + `crf-oomlst` on both references |
-| **D2** | **`SAVE"CAS:name"` writes a TOKENISED tape**; both references write ASCII | [`basic/save.asm`](../basic/save.asm) `sav_is_cas` | the decoded tapes, §3.2 |
+| **D2** | **`SAVE"CAS:name"` writes a TOKENISED tape**; both references write ASCII | `basic/save.asm` `sav_is_cas` | the decoded tapes, §3.2 |
 | **D3** | **`LOAD"CAS:"` accepts a tokenised tape** on zerobas; the reference searches past it and never returns | [`basic/cload.asm`](../basic/cload.asm) header dispatch | §1.2 |
 | **D4** | a line store is bounded by the **constant `TXTMAX`**, not by HIMEM/`CLEAR`, so zerobas accepts lines both references refuse | `overflow/lineedit.asm le_store` | §4.2, `crf-oomlst` |
 

@@ -34,7 +34,7 @@ with the §6 oracle differential as the acceptance test.
 zerobas handles the **tokenised** program format only:
 
 - `SAVE"A:F"` writes `$FF` (`BASIC_DISK_ID`) + the line-link image; `SAVE"A:F",A`
-  (ASCII listing) is a documented `load_error` ([`../save.asm`](../save.asm) §34/§242).
+  (ASCII listing) is a documented `load_error` (`../save.asm` §34/§242).
 - `LOAD"A:F"` / `RUN"A:F"` require the first byte to be `$FF`; `disk_prog_load`
   ([`../cload.asm disk_prog_load`](../cload.asm)) rejects any non-`$FF` file (ASCII **or** BSAVE)
   with an error.
@@ -97,7 +97,7 @@ existing loop. No new parsing, no tokeniser change.
 
 ## 5. Design — ASCII SAVE (`,A`)
 
-**Parse.** In `do_save` ([`../save.asm`](../save.asm)) after the filename, accept an
+**Parse.** In `do_save` (`../save.asm`) after the filename, accept an
 optional `,A`. Present → `ascii_save`; absent → the existing tokenised path; anything
 else → `load_error` (unchanged).
 

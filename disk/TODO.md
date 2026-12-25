@@ -350,7 +350,7 @@ See [`PROVENANCE.md`](PROVENANCE.md) for the per-constant trace.
 
 ## zerobas interpreter extensions (`basic/`)
 
-Small delta on top of the existing [`../basic/bload.asm`](../basic/bload.asm)
+Small delta on top of the existing `../basic/bload.asm`
 once the BDOS API is stable.
 
 ### TODO

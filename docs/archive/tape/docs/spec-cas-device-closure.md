@@ -53,7 +53,7 @@ with `,R`, run it after loading (standard MSX; identical to the disk and to
 **Current behaviour (the gap).** `dl_is_cas` ([basic/cload.asm@4c2831f:110](../../../../basic/cload.asm))
 skips past the filename to the closing quote and jumps to `do_tape_prog`, **never parsing
 `,R`** — so `LOAD"CAS:x",R` loads but does not run. Asymmetric with `BLOAD"CAS:",R`
-([bload.asm](../../../../basic/bload.asm) `is_tape` → `parse_close_run`).
+(bload.asm `is_tape` → `parse_close_run`).
 
 **Contract to implement.**
 - After the closing `"`, parse an optional `,R` exactly as the disk branch does
@@ -80,7 +80,7 @@ e.g. the program prints); `LOAD"CAS:"` (no `,R`) loads and returns to the prompt
 (2400 baud) selects the write rate for this save (MSX-BASIC reference; the same 1200/2400
 the signal layer already round-trips, [spec-cassette.md](spec-cassette.md) "dual baud").
 
-**Current behaviour (the gap).** `do_csave` ([save.asm](../../../../basic/save.asm)) parses the
+**Current behaviour (the gap).** `do_csave` (save.asm) parses the
 name then jumps straight to `tape_save_basic` — **`,speed` is not parsed**; the baud comes
 solely from the active work-area word the system's `SCREEN,,,baud` set. A typed
 `CSAVE"f",2` leaves `,2` unconsumed (junk → whatever the statement terminator does).

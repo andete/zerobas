@@ -51,7 +51,7 @@
       🔴 **AND THE CENSUS MIS-ATTRIBUTED THE ONE SITE THAT PAID.** A direct scan
       finds **17** sites in the main tree, not 4: twelve are in `.inc` bodies
       included ONLY into sub tenants (not a carve), and one —
-      [`basic/sv-tne.inc`](../../basic/sv-tne.inc) — is a SHARED body included into
+      `basic/sv-tne.inc` — is a SHARED body included into
       `sub/save.asm` **and** `basic/save.asm`, so its bytes are in main page 1
       too. The by-region table saw the sub include and filed it there. **The
       region of an `.inc` is its INCLUDE SITE, and a body can have two** — the

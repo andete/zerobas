@@ -88,6 +88,11 @@ None known.
 
 ## What we found, and how
 
+- **`CLOAD` looked at the rest of the line, and `CLOAD?` kept the variables** (fixed 2026-12-25). On the VG-8020 and the NMS 8250 whatever
+  stands behind the name is not looked at (`CLOAD "X",1` loads, `CLOAD:PRINT 7` prints nothing), and a `CLOAD?` that finds no difference
+  clears the variables as a load does ([`tapeload_probe.out`](../../evidence/tapeload_probe.out)).
+- **The old program goes when the new one is found.** Broken with Ctrl-STOP in the search the old one is still there; broken in the data
+  the memory holds an empty program. Both as on the references since the same day.
 - **A `CLOAD?` mismatch printed `Verify error` but was not an error** (fixed
   2026-10-28). On the VG-8020 `PRINT ERR` reads 20 afterwards; here it read 0,
   because the text was printed without the error being raised
@@ -134,11 +139,11 @@ None known.
 
 ## Where it lives
 
-- `ls_cload` in [overflow/loadsave.asm](../../overflow/loadsave.asm): the name or none (`cas_name` in [basic/cload.asm](../../basic/cload.asm)), the `?`, and the load itself:
-  `do_tape_prog` in [overflow/tapeprog.asm](../../overflow/tapeprog.asm).
-- The name match, the type filter and the `Found:` / `Skip :` rows:
-  [basic/casmatch-body.inc](../../basic/casmatch-body.inc);
-  skipping a file's data is `cas_skip_data` there.
+- `ex_cload` in [basic/tape.asm](../../basic/tape.asm): the `?`, the name or none (`cas_name` in [basic/tapename.asm](../../basic/tapename.asm)), and the
+  load. Bytes are stored until ten zeros in a row have come: a stored program ends in three and `CSAVE` writes seven more. `relink_from`
+  then finds the program's end by its lines.
+- The search, `cas_find` there: behind each header tone the first ten bytes must be the type; at the first that is not, the next tone is looked
+  for. So a file's data is passed without a look at what is in it.
 - The tape signal itself: [tape/tape.asm@b9fe47e1a](https://github.com/andete/zerobas/blob/b9fe47e1a6c2/tape/tape.asm).
 
 ## Related concepts
@@ -148,7 +153,9 @@ None known.
 ## Tests that cover it
 
 - `tests/test_loadbase.py` (in `make unit-test`) — a program saved from
-  another start address loads the same, and the tape search skips it whole.
+  another start address loads the same, and one that ends in a double-precision 0.
+- `make tapeload-acceptance` — `CLOAD` and `CLOAD?` after a `RUN`, with a longer or shorter program in memory, with text behind the name, in
+  a program, under `ON ERROR`, and broken with Ctrl-STOP in the search and in the data.
 - `make kwsweep` — the named form (`Skip :ZQ` then `Found:ZR`), the bare form,
   and `CLOAD 5`, against the VG-8020 with a prepared tape.
 - `make castail-acceptance` — the search rows, two programs on one tape, and

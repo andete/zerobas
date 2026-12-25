@@ -219,7 +219,7 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
 - A disk file saved without `,A` is the disk ROM's (H.BINL): `hk_dpload` in [disk/kernel.asm](../../disk/kernel.asm) finds it and `hdl_direct` in
   [disk/runtime.asm](../../disk/runtime.asm) reads it into place. BASIC then checks its lines: `lw_tenant` in
   [sub/loadwalk.asm](../../sub/loadwalk.asm).
-- The search on the tape: [basic/casmatch-body.inc](../../basic/casmatch-body.inc).
+- The search on the tape: `cas_find` in [basic/tape.asm](../../basic/tape.asm).
 
 ## Related concepts
 
