@@ -3929,8 +3929,8 @@ evidence/lineptr3_probe.out	92b32f15df69	evidence/lineptr3_probe.py	National_CF-
 evidence/lineptr3_probe.py	92b32f15df69				n/a	
 evidence/lineptr_probe.out	fa4a28d9c84d	evidence/lineptr_probe.py		Philips_VG_8020	stated	file
 evidence/lineptr_probe.py	fa4a28d9c84d				n/a	
-evidence/linestore_probe.out		evidence/linestore_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
-evidence/linestore_probe.py					n/a	
+evidence/linestore_probe.out	08887f8a2d8c	evidence/linestore_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
+evidence/linestore_probe.py	08887f8a2d8c				n/a	
 evidence/linkscan.py	69ba3e3c4c28				n/a	
 evidence/linttbstale_probe.py	8c7458b45069				n/a	
 evidence/linttbwrap_knife.py	207d829943d0				n/a	
@@ -4886,8 +4886,8 @@ evidence/stoptrap_wp_draft.out	a7ff13895359				unknown
 evidence/storeedge_after.out	062d35f0884a	evidence/storeedge_probe.py			inferred	cite:basic/sysvars.inc
 evidence/storeedge_probe.py	062d35f0884a				n/a	
 evidence/storeedge_s3.out	062d35f0884a				unknown	
-evidence/storespeed_probe.out		evidence/storespeed_probe.py	Philips_VG_8020 zerobas_MSX1_EU		stated	file
-evidence/storespeed_probe.py					n/a	
+evidence/storespeed_probe.out	08887f8a2d8c	evidence/storespeed_probe.py	Philips_VG_8020 zerobas_MSX1_EU		stated	file
+evidence/storespeed_probe.py	08887f8a2d8c				n/a	
 evidence/strflt_knives.py	f4b2ab8365a4				n/a	
 evidence/strflt_probe.py	caa5453f8381				n/a	
 evidence/stringempty_knife.py	38877f9e39d4				n/a	
