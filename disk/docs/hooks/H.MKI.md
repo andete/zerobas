@@ -30,7 +30,7 @@ None found.
 
 ## Evidence
 
-[the MKI$ page, with its measurements](https://github.com/andete/zerobas/blob/cf4995d21b1d/docs/keywords/MKI$.md)
+[the MKI$ page, with its measurements](https://github.com/andete/zerobas/blob/6a3cf7ac3da6/docs/keywords/MKI$.md)
 
 ## Not yet measured
 

@@ -29,7 +29,7 @@ None found.
 
 ## Evidence
 
-[the MKD$ page, with its measurements](https://github.com/andete/zerobas/blob/cf4995d21b1d/docs/keywords/MKD$.md)
+[the MKD$ page, with its measurements](https://github.com/andete/zerobas/blob/6a3cf7ac3da6/docs/keywords/MKD$.md)
 
 ## Not yet measured
 
