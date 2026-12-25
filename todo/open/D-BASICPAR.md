@@ -98,6 +98,10 @@
       ✅ **STEP 3, `INPUT`, `READ` AND `INPUT #` 2026-12-25**: `READ` and the typed `INPUT` are one loop, and one routine reads an item of a file, whatever the device; the text
         stands in `BUF` behind a comma, as on the references (evidence/inputbuf_probe.py and .out). Fixed on the way: a file's item of more than 255 characters lost its tail, RETURN
         alone set the variables to 0, and `1E99` was asked again (evidence/inputtyped_probe.py and .out, `inputtyped-acceptance`). About 260 bytes less. Total 24,537 bytes.
-        ➡️ Next: running a program, second pass; files, the devices; `PLAY` and `DRAW`; `I^3`.
+      ✅ **STEP 3, `FOR`, A FILE'S BYTES, SKIPPED TEXT, `PLAY` AND `DRAW` 2026-12-25**: `FOR` builds its frame on the stack while it reads the statement, as on the references
+        (evidence/forbuild_probe.py and .out). `INPUT #` takes a byte and gives it back with `H.BAKU` when it is one too many, instead of looking ahead. `REM` and `DATA` are
+        run and skipped by the same routine; fixed with it: a colon between quotes in a `DATA` ended it for `RENUM` and for `IF` (`readerl-acceptance`). `DRAW`'s eight directions
+        are two and quarter turns. About 210 bytes less. Total 24,327 bytes.
+        ➡️ Next: running a program, second pass; files, the devices; `I^3`.
       ➡️ Step 2 is done on the MSX2 machine but for `KEY(n)`'s traps, which work as on MSX1. MSX2+ and turbo R follow the MSX2 machine: on the MSX2+ slot 3 is
         full, and the turbo R's BIOS is about 700 bytes longer before BASIC and keeps `slot0_page1` in page 1.

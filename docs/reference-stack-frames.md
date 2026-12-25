@@ -89,6 +89,5 @@ word under `STKTOP` ([control-stack.md](control-stack.md), `make frames-acceptan
 
 - **GOSUB**: byte for byte the same, the trap's entry included.
 - **FOR**: the same 25 bytes with the token, the variable, the line and the place in the text where the references have
-  them. Three things inside are our own: the byte at 3 is the comparison that ends the loop (4, 1, 0) where the
-  references keep the sign of the step (01, FF, 02), the byte at 4 is the type (2, 4, 8) where they have 05 or FF, and a
-  `%` loop keeps its step and limit at the start of their fields.
+  them. Two things inside are our own: the byte at 3 is the comparison that ends the loop (4, 1, 0) where the
+  references keep the sign of the step (01, FF, 02), and the byte at 4 is the type (2, 4, 8) where they have 05 or FF.

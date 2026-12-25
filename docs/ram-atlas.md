@@ -550,13 +550,13 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F55C-$F55C` | 1 |   |   |   |   |   |   |   |   | (in TOKBUF) |
 | `$F55D-$F55D` | 1 |   |   |   |   |   |   | B:M | B:M |  |
 | `$F55E-$F566` | 9 |   | B:M | B:M | B:M | B:M |   | B:M | B:M | LINEBUF/STRSCR, BD_LINE/BUF/LINEBUF |
-| `$F567-$F567` | 1 |   | B:M | B:M | B:M | B:M |   | B:MD | B:MD | FOR_CUR/GFX_DEXP |
-| `$F568-$F574` | 13 |   | B:MD | H:D B:MD | B:MD | H:D B:MD |   | B:MD | B:MD |  |
-| `$F575-$F575` | 1 |   | B:MD | H:D B:M | B:MD | H:D B:M |   | B:MD | B:MD |  |
-| `$F576-$F576` | 1 |   | B:MD | H:D B:MD | B:MD | H:D B:MD |   | B:MD | B:MD |  |
-| `$F577-$F578` | 2 |   | B:MD | H:D B:M | B:MD | H:D B:M |   | B:MD | B:MD |  |
-| `$F579-$F58D` | 21 |   | B:M | H:D B:M | B:M | H:D B:M |   | B:MD | B:MD |  |
-| `$F58E-$F597` | 10 |   | B:M | H:D B:M | B:M | H:D B:M |   | B:M | B:M |  |
+| `$F567-$F567` | 1 |   | B:M | B:M | B:M | B:M |   | B:MD | B:MD | GFX_DEXP |
+| `$F568-$F574` | 13 |   | B:MD | H:D B:MD | B:MD | H:D B:MD |   | B:MD | B:MD | (in GFX_DEXP) |
+| `$F575-$F575` | 1 |   | B:MD | H:D B:M | B:MD | H:D B:M |   | B:MD | B:MD | (in GFX_DEXP) |
+| `$F576-$F576` | 1 |   | B:MD | H:D B:MD | B:MD | H:D B:MD |   | B:MD | B:MD | (in GFX_DEXP) |
+| `$F577-$F578` | 2 |   | B:MD | H:D B:M | B:MD | H:D B:M |   | B:MD | B:MD | (in GFX_DEXP) |
+| `$F579-$F58D` | 21 |   | B:M | H:D B:M | B:M | H:D B:M |   | B:MD | B:MD | (in GFX_DEXP) |
+| `$F58E-$F597` | 10 |   | B:M | H:D B:M | B:M | H:D B:M |   | B:M | B:M | (in GFX_DEXP) |
 | `$F598-$F59D` | 6 |   | B:M | H:D B:M |   | H:D |   | B:M | B:M |  |
 | `$F59E-$F59F` | 2 |   | B:MD | B:MD | B:D | B:D |   | B:M | B:M |  |
 | `$F5A0-$F5A7` | 8 |   | B:M | B:M |   |   |   | B:M | B:M |  |

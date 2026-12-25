@@ -452,36 +452,29 @@ ex_end:
                 ld      (ONEFLG),a
                 call    fch_close_all       ; END closes the files; running off the program's end does not
                 jp      repl        ; the run stops
-ex_rem:                                     ; REM and ': on to the line's end byte. The text decides, as on
-                xor     a                   ; the VG-8020: a 0 inside it ends the line there
+; --- REM, ' and DATA: on to the line's end byte, or to DATA's `:` outside quotes. Run or skipped (tok_skip), it is the same text.
+; The bytes decide, as on the VG-8020: a 0 inside a REM ends the line there. BC and DE kept.
+ex_rem:
+                push    bc
+                xor     a
                 ld      b,a
                 ld      c,a
                 cpir
                 dec     hl
+                pop     bc
                 ret
-ex_data:                                    ; DATA is a no-op at run time: skip its
-                                            ; verbatim body up to ':' or EOL, then
-                ld      c,0                 ; continue with the next statement.
-                                            ; C = in-quote flag: a quoted ':' is
-                                            ; item content, not a separator
-exd_lp:
+dat_str:
+                call    tsk_str
+ex_data:
                 ld      a,(hl)
                 or      a
-                ret     z                   ; end of line
-                cp      '"'
-                jr      nz,exd_nq
-                ld      a,c
-                xor     1                   ; toggle quote mode
-                ld      c,a
-                jr      exd_step
-exd_nq:
+                ret     z
                 cp      COLON
-                jr      nz,exd_step
-                bit     0,c
-                ret     z                   ; unquoted ':' -> next statement runs
-exd_step:
+                ret     z
                 inc     hl
-                jr      exd_lp
+                cp      '"'
+                jr      z,dat_str
+                jr      ex_data
 ; --- ex_let: variable assignment  <var> = <expr> --------------------------
 ; The name may be multi-character (significant to 2 chars; see vars.asm). A
 ; `$`-suffixed name (A$) is a string variable: the RHS is a string operand (a
@@ -925,51 +918,41 @@ tok_skip_to:                                ; C = the terminator token
 tok_skip:
                 ld      a,(hl)
                 inc     hl
-                ; The four ,word prefixes $0B..$0E and INT1's $0F are contiguous,
-                ; so one range test replaces five compares; no token tested
-                ; below sits under $0B, so a byte there is a plain byte.
-    IF OCT_TOKEN != $0B || HEX_TOKEN != $0C || LINEADDR_TOKEN != $0D || LINENO_TOKEN != $0E || INT1_TOKEN != $0F
-                db      TOK_SKIP_NEEDS_0B_TO_0F_CONTIGUOUS
-    ENDIF
-                cp      OCT_TOKEN           ; < $0B: 0-operand / plain byte
-                ret     c
-                cp      INT1_TOKEN          ; $0B..$0E: OCT/HEX/LINEADDR/LINENO ,word
-                jr      c,tsk2
-                jr      z,tsk1              ; $0F: INT1 ,byte
-                cp      INT2_TOKEN          ; $1C ,word
-                jr      z,tsk2
-                cp      PEEK_PREFIX         ; $FF ,function-token byte
-                jr      z,tsk1
-                cp      SNG_TOKEN           ; $1D ,4 float value bytes. A mantissa
-                jr      z,tsk4              ; byte can be $00, so without this
-                cp      DBL_TOKEN           ; stride a scan would take it
-                jr      z,tsk8              ; for the line/stmt terminator
-                cp      '"'                 ; string literal
+                cp      ' '
+                jr      c,tsk_low
+                cp      '"'
                 jr      z,tsk_str
-                cp      REM_TOKEN           ; REM -> rest of line
-                jr      z,tsk_rem
-                cp      DATA_TOKEN          ; DATA -> verbatim body to ':' / EOL
-                jr      z,tsk_data
-                ret                         ; 0-operand token / plain byte
+                cp      REM_TOKEN
+                jp      z,ex_rem
+                cp      DATA_TOKEN
+                jp      z,ex_data
+                inc     a                   ; $FF: a function's token behind it
+                ret     nz
 tsk1:
                 inc     hl
                 ret
+; The numbers: $0B to $0E two bytes behind the token, $0F one, $1C two, $1D four, $1F eight; the digits $11 to $1A none.
+tsk_low:
+    IF OCT_TOKEN != $0B || HEX_TOKEN != $0C || LINEADDR_TOKEN != $0D || LINENO_TOKEN != $0E || INT1_TOKEN != $0F || INT2_TOKEN != $1C || SNG_TOKEN != $1D || DBL_TOKEN != $1F
+                db      TOK_SKIP_COUNTS_BY_THE_NUMBER_TOKENS_VALUES
+    ENDIF
+                cp      OCT_TOKEN
+                ret     c
+                cp      INT1_TOKEN
+                jr      z,tsk1
+                jr      c,tsk2
+                sub     INT2_TOKEN-1
+                ret     c
+                add     a,a
+                jr      tsk_n
 tsk2:
+                ld      a,2
+tsk_n:
                 inc     hl
-                inc     hl
+                dec     a
+                jr      nz,tsk_n
                 ret
-tsk8:                                       ; DBL_TOKEN: 8 value bytes (4 here + 4 in tsk4)
-                inc     hl
-                inc     hl
-                inc     hl
-                inc     hl
-tsk4:                                       ; SNG_TOKEN: 4 value bytes
-                inc     hl
-                inc     hl
-                inc     hl
-                inc     hl
-                ret
-tsk_str:
+tsk_str:                                    ; behind a quote: past the next one, or to the line's end
                 ld      a,(hl)
                 or      a
                 ret     z
@@ -977,21 +960,6 @@ tsk_str:
                 cp      '"'
                 jr      nz,tsk_str
                 ret
-tsk_rem:
-                ld      a,(hl)
-                or      a
-                ret     z
-                inc     hl
-                jr      tsk_rem
-tsk_data:                                   ; DATA body: verbatim ASCII to ':' or EOL,
-                ld      a,(hl)              ; left un-consumed (the ':' / 00 is stepped
-                or      a                   ; by the caller's outer loop). Skipping the
-                ret     z                   ; body as a unit means a stray control byte
-                cp      COLON               ; in it can never be misread as an operand-
-                ret     z                   ; bearing token.
-                inc     hl
-                jr      tsk_data
-
 
 ; --- the shared Group-B checked-coercion leaves ------------------------------
 ; The int-argument statements/functions (STRING$/SPACE$/ON/WIDTH byte 0..255;

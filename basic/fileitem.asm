@@ -29,45 +29,41 @@ fit_first:
                 ld      a,c
                 or      a
                 jr      z,fit_body
-                cp      ','
-                jr      z,fit_string
-                call    ni_peek
+                call    ni_take
                 ret     c
+                bit     2,c                 ; `,` has it, ` ` has not
+                jr      nz,fit_string
 fit_number:
-                call    ni_peek
-                jp      c,fit_ok            ; the end after skipping: an empty item
                 cp      ' '
                 jr      z,fnu_skip
                 cp      $0D
                 jr      z,fnu_skip
                 cp      $0A
-                jr      nz,fit_body
-fnu_lf:
-                call    ni_take             ; an LF: from here on no blank is skipped
-                call    ni_peek
+                jr      nz,fit_got
+fnu_lf:                                     ; an LF: from here on no blank is skipped
+                call    ni_take
                 jr      c,fit_ok
                 cp      ' '
-                jr      z,fit_ok
+                jr      z,fit_back
                 cp      $0D
                 jr      z,fnu_lf
                 cp      $0A
                 jr      z,fnu_lf
-                jr      fit_body
+                jr      fit_got
 fnu_skip:
                 call    ni_take
-                jr      fit_number
+                jr      nc,fit_number
+                jr      fit_ok              ; the end after skipping: an empty item
 fst_skip:
                 call    ni_take
-fit_string:
-                call    ni_peek
                 ret     c
+fit_string:
                 cp      ' '
                 jr      z,fst_skip
                 cp      $0A
                 jr      z,fst_skip
                 cp      '"'
-                jr      nz,fit_body
-                call    ni_take             ; the opening quote
+                jr      nz,fit_got
 fst_quoted:
                 call    ni_take
                 ret     c                   ; an unclosed quote: to the end, line ends included
@@ -79,6 +75,7 @@ fst_quoted:
 fit_body:
                 call    ni_take
                 ret     c
+fit_got:
                 cp      $0D
                 jr      z,fit_cr
                 inc     c
@@ -103,25 +100,45 @@ fpt_room:
                 ld      a,l
                 cp      low (BUF+STRMAX)
                 ret
-fta_blank:
-                call    ni_take
 fit_tail:
-                call    ni_peek
+                call    ni_take
                 jr      c,fit_ok
                 cp      ' '
-                jr      z,fta_blank
+                jr      z,fit_tail
                 cp      ','
-                jr      z,fta_eat
+                ret     z                   ; the comma goes with the item
                 cp      $0D
-                jr      nz,fit_ok           ; the next item's byte: leave it
-                call    ni_take
+                jr      nz,fit_back         ; the next item's byte
 fit_cr:
-                call    ni_peek
+                call    ni_take
                 jr      c,fit_ok
                 cp      $0A
-                jr      nz,fit_ok
-fta_eat:
-                call    ni_take             ; the comma, or the CR's LF
+                ret     z                   ; the CR's LF too
+fit_back:
+                push    hl
+                call    file_unget
+                pop     hl
 fit_ok:
                 or      a
+                ret
+
+; file_unget -- A = the byte read last from the file in use: it is read again. A disk's: H.BAKU with C = the byte, HL = the block.
+; BAKU returns 8 bytes past its return address, where BASIC's code for other devices is; the 8 NOPs make the claimed and the
+; unclaimed return the same. The NMS 1200's handler drops the return word and jumps to MS-BASIC's own address past its BAKU
+; call, $6E41 (evidence/AE_nmscalbas_ref.out): main pins a `jp din_bk` there.
+; Evidence: docs/archive/disk/disk-basic-hooks.md, "How a channel handler returns"; evidence/AE_bakuexit_ref.out.
+file_unget:
+                ld      c,a
+                ld      hl,(PTRFIL)
+                call    blk_dev
+                cp      3
+                ld      a,c
+                jp      z,cas_hold
+                ld      a,18
+                call    blk_ext
+                jp      c,ext_call
+                call    H_BAKU
+                ds      8, $00
+din_bk:
+                ei
                 ret

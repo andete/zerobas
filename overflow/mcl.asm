@@ -53,22 +53,9 @@ dr_table:
                 dw      dr_s
                 db      'X',0
                 dw      mcl_x
-                db      0
+                db      0,0                 ; any other character
+                dw      ls_illegal
 pl_table:
-                db      'A',0
-                dw      pl_note
-                db      'B',0
-                dw      pl_note
-                db      'C',0
-                dw      pl_note
-                db      'D',0
-                dw      pl_note
-                db      'E',0
-                dw      pl_note
-                db      'F',0
-                dw      pl_note
-                db      'G',0
-                dw      pl_note
                 db      'R',4
                 dw      pl_rest
                 db      'N',255
@@ -87,7 +74,8 @@ pl_table:
                 dw      pl_m
                 db      'X',0
                 dw      mcl_x
-                db      0
+                db      0,0                 ; any other character: a note, or an error
+                dw      pl_note
 
 ; ===========================================================================
 ; The reader
@@ -107,9 +95,9 @@ mcl_fetch:
                 ld      hl,(MCLTAB)
 mcl_find:
                 ld      a,(hl)
-                or      a
-                jp      z,ls_illegal
                 inc     hl
+                or      a
+                jr      z,mcl_found
                 cp      c
                 jr      z,mcl_found
                 inc     hl
@@ -344,49 +332,51 @@ dr_c:
                 ret     nc
                 jp      mcl_bad
 
-; The eight directions: HL = the step in x, DE = in y.
-dr_u:
-                call    dr_scale
-                call    gr_c_neg_de
-                jr      dr_y
-dr_d:
-                call    dr_scale
-dr_y:
-                ld      hl,0
-                jr      dr_step
-dr_l:
-                call    dr_scale
-                call    gr_c_neg_de
-                jr      dr_x
+; The eight directions: up and up-left, and so many quarter turns, which come on top of A's. A quarter is (x,y) -> (y,-x).
+; Each `db $21` makes the next `ld a` the operand of a `ld hl`.
 dr_r:
-                call    dr_scale
-dr_x:
-                ex      de,hl
-                ld      de,0
-                jr      dr_step
+                ld      a,3
+                db      $21
+dr_d:
+                ld      a,2
+                db      $21
+dr_l:
+                ld      a,1
+                db      $21
+dr_u:
+                ld      a,0
+                call    dr_minus
+                ld      hl,0
+                jr      dr_dir
 dr_e:
-                call    dr_scale
-                jr      dr_up
-dr_g:
-                call    dr_scale
-                call    gr_c_neg_de
-dr_up:
-                ld      h,d
-                ld      l,e
-                call    gr_c_neg_de
-                jr      dr_step
-dr_h:
-                call    dr_scale
-                call    gr_c_neg_de
-                jr      dr_down
+                ld      a,3
+                db      $21
 dr_f:
-                call    dr_scale
-dr_down:
+                ld      a,2
+                db      $21
+dr_g:
+                ld      a,1
+                db      $21
+dr_h:
+                ld      a,0
+                call    dr_minus
                 ld      h,d
                 ld      l,e
-; A step from the last point, turned by A: a quarter is (x,y) -> (y,-x).
+                jr      dr_dir
+; DE := -DE, scaled. A is kept.
+dr_minus:
+                push    af
+                call    dr_scale
+                call    gr_c_neg_de
+                pop     af
+                ret
+; A step from the last point: HL in x, DE in y, turned by A's angle; at dr_dir A = turns of its own.
 dr_step:
+                xor     a
+dr_dir:
+                ld      b,a
                 ld      a,(DRWANG)
+                add     a,b
 dr_turn:
                 sub     1
                 jr      c,dr_turned
@@ -537,7 +527,7 @@ pl_go:
                 ld      (PRSCNT),a
                 dec     a
                 ld      (MCLFLG),a
-                ld      a,(VOICEN)          ; the voices without a string are at their end
+                ld      a,(VOICEN)          ; the voices without a string are at their end, before the first note
 pl_absent:
                 inc     a
                 cp      3
@@ -611,7 +601,7 @@ pl_started:
                 jr      z,pl_done
                 call    MCL_BREAKX
                 ei
-                jr      nc,pl_round
+                jp      nc,pl_round
 pl_done:
                 jp      ls_pop_exec
 pl_one_blank:       db      ' '
@@ -698,8 +688,13 @@ pl_bad:
 
 ; A to G [#|+|-] [length] [.]. A sharp or flat stays in the octave. The length: digits only, 0 for L's.
 pl_note:
-                ld      hl,pl_semis-'A'
+                ld      a,c
+                sub     'A'
+                cp      7
+                jr      nc,pl_bad
+                ld      c,a
                 ld      b,0
+                ld      hl,pl_semis
                 add     hl,bc
                 ld      b,(hl)
                 call    mcl_getc
@@ -711,27 +706,18 @@ pl_note:
                 cp      '-'
                 jr      nz,pl_n_length
                 dec     b
-                jp      p,pl_n_after
-                ld      b,11
-                jr      pl_n_after
+                dec     b
 pl_n_sharp:
                 inc     b
-                ld      a,b
-                cp      12
-                jr      nz,pl_n_after
-                ld      b,0
-pl_n_after:
                 call    mcl_getc
-                jr      z,pl_n_plain
+                jr      nz,pl_n_length
+pl_n_plain:
+                ld      a,';'               ; no length: 0
 pl_n_length:
                 call    mcl_digits
-                jr      pl_n_go
-pl_n_plain:
-                ld      de,0
-pl_n_go:
                 ld      a,(ix+PLV_OCT)
                 dec     a
-; The note B, 0 to 11, A octaves up, with the length DE.
+; The note B, 1 to 12, with 0 and 13 the same as 12 and 1, A octaves up, with the length DE.
 pl_tone:
                 push    de
                 ld      e,b
@@ -773,7 +759,7 @@ pl_n_octave:
                 inc     c
                 sub     12
                 jr      nc,pl_n_octave
-                add     a,12
+                add     a,13
                 ld      b,a
                 ld      a,c
                 ld      de,0
@@ -911,6 +897,6 @@ pl_d_end:
                 ld      l,5
                 ret
 
-pl_semis:       db      9,11,0,2,4,5,7      ; A to G
-; The tones of octave 1, C to B. An octave up is half of it, rounded.
-pl_tones:       dw      $0D5D,$0C9C,$0BE7,$0B3C,$0A9B,$0A02,$0973,$08EB,$086B,$07F2,$0780,$0714
+pl_semis:       db      10,12,1,3,5,6,8     ; A to G
+; The tones of octave 1, C to B, with the B in front and the C behind for a flat C and a sharp B. An octave up is half of it, rounded.
+pl_tones:       dw      $0714,$0D5D,$0C9C,$0BE7,$0B3C,$0A9B,$0A02,$0973,$08EB,$086B,$07F2,$0780,$0714,$0D5D

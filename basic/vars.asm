@@ -212,7 +212,7 @@ vnk_eat:
                 ; CHRGTR ($4666), MS-BASIC's published text walker (MSX2 Technical Handbook, ch.2),
                 ; for code outside BASIC. Body: basic/files.asm.
                 ds      $4666 - $, $00
-chrgtr_ent:     jp      zb_chrgtr           ; $4666
+chrgtr_ent:     jp      chrgtr              ; $4666
 
 ; ===========================================================================
 ; The target of a statement: a variable or an array element, found or made once, before the value is worked out,

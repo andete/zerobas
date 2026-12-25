@@ -138,7 +138,7 @@ at_409B:        jp      repl                ; READYR
 at_4173:        jp      boot_run            ; the line after BUF+9
 at_4253:        jp      ms_linker           ; LINKER
 at_4601:        jp      newstt_go           ; NEWSTT
-at_4666:        jp      zb_chrgtr           ; CHRGTR
+at_4666:        jp      chrgtr              ; CHRGTR
 at_475A:        jp      usr_fcerr           ; Illegal function call
 at_4AFF:        jp      ms_xora             ; the end of a disk ROM's FILES, COPY and BLOAD
 at_4C64:        jp      zb_frmevl           ; FRMEVL

@@ -1,8 +1,8 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; nisrc.inc -- the byte source of INPUT #'s item reader (file_item, basic/files.asm): take and look ahead; ms_blk, a file's
-; block; and DEF USR's usr_setslot (basic/usr.asm), for room. Included by basic/files.asm.
+; nisrc.inc -- the byte source of INPUT #'s item reader (file_item, basic/fileitem.asm); ms_blk, a file's block; and
+; DEF USR's usr_setslot (basic/usr.asm), for room. Included by basic/files.asm.
 ; CLEAN-ROOM: own code.
 
 ; ni_take -- A = the file's next byte; CF = the end. Keeps BC and HL.
@@ -10,26 +10,9 @@ ni_take:
                 push    hl
                 push    bc
                 call    arl_getbyte
-                jr      ni_back
-; ni_peek -- A = the next byte, NOT consumed; CF = none. A disk: din_call op 2 (H.INDS, then H.BAKU). A tape: read, then
-; given back (cas_hold). Keeps BC and HL.
-ni_peek:
-                push    hl
-                push    bc
-                call    ni_look
-ni_back:
                 pop     bc
                 pop     hl
                 ret
-ni_look:
-                ld      hl,(PTRFIL)
-                call    blk_dev
-                cp      3
-                ld      a,2
-                jp      c,gb_illegal        ; a screen or the printer
-                jp      nz,din_call
-                call    cas_get
-                jp      cas_hold            ; (at the end it is held already: A = the Ctrl-Z)
 ; ms_blk -- HL = file A's block, the word at (FILTAB) + 2*A, as MS-BASIC finds it; A = the mode byte at it,
 ; flags `and a`'s. BC kept. MS-BASIC's $6A6D contract (basic/files.asm ms_filidx).
 ms_blk:

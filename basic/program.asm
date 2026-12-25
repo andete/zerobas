@@ -580,7 +580,7 @@ nx_find:                                    ; DE = the variable's value, HL = th
 nx_scan:
                 call    nx_more
                 push    hl
-                inc     hl                  ; FRM_VALUE
+                inc     hl                  ; the address of its variable's value
                 ld      a,(hl)
                 inc     hl
                 ld      h,(hl)
@@ -600,89 +600,116 @@ nx_more:
                 ld      a,1
                 jp      raise_error
 
-; HL = the frame, [cursor]. IX is the frame from here on: the number routines keep it.
+; HL = the frame, [cursor]. Its fields are read in their order.
 nx_found:
                 ld      (SAVSTK),hl
 nx_have:
-                push    hl
-                pop     ix
-                ld      l,(ix+FRM_VALUE)
-                ld      h,(ix+FRM_VALUE+1)
-                ld      a,(ix+FRM_KIND)
+                inc     hl
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)              ; DE = the variable's value
+                inc     hl
+                ld      b,(hl)              ; B = what ends the loop
+                inc     hl
+                ld      a,(hl)              ; A = the type
+                inc     hl
+                push    bc                  ; [cursor][what ends it]
                 cp      2
                 jr      nz,nx_real
+                ld      bc,FOR_INT
+                add     hl,bc
+                ld      c,(hl)
+                inc     hl
+                ld      b,(hl)              ; BC = the step
+                inc     hl
+                push    hl                  ; [the limit]
+                ex      de,hl
                 ld      e,(hl)
                 inc     hl
                 ld      d,(hl)
-                push    hl
-                ld      l,(ix+FRM_STEP)
-                ld      h,(ix+FRM_STEP+1)
+                ex      de,hl
                 or      a
-                adc     hl,de
+                adc     hl,bc
                 ld      a,6                 ; past the integers: Overflow, nothing stored
                 jp      pe,raise_error
                 ex      de,hl
-                pop     hl
                 ld      (hl),d
                 dec     hl
                 ld      (hl),e
-                ld      l,(ix+FRM_LIMIT)
-                ld      h,(ix+FRM_LIMIT+1)
+                pop     hl
+                ld      c,(hl)
+                inc     hl
+                ld      b,(hl)              ; BC = the limit
+                inc     hl
+                push    hl                  ; [the line]
                 ex      de,hl
+                ld      d,b
+                ld      e,c
                 call    cmp16_bits
                 jr      nx_test
 nx_real:
+                push    af
+                push    de
+                call    nx_arg              ; ARG := the step
+                pop     de
+                pop     af
+                push    hl                  ; [the limit]
+                push    af
+                push    de
+                ex      de,hl
                 ld      bc,DAC
                 call    opd_dbl             ; DAC := the variable
-                ld      e,FRM_STEP
-                call    nx_arg
                 call    fp_add
-                ld      a,(ix+FRM_KIND)
+                pop     de
+                pop     af
+                push    af
+                push    de
                 cp      8
                 jr      z,nx_put
                 call    sng_round           ; a single: compared as it is stored
                 ld      hl,DAC
                 call    dbl_tail
 nx_put:
-                ld      e,(ix+FRM_VALUE)
-                ld      d,(ix+FRM_VALUE+1)
-                ld      c,(ix+FRM_KIND)     ; 4 or 8, its size too
+                pop     de
+                pop     bc
+                ld      c,b                 ; 4 or 8, its size too
                 ld      b,0
                 ld      hl,DAC
                 ldir
-                ld      e,FRM_LIMIT
-                call    nx_arg
+                pop     hl
+                call    nx_arg              ; ARG := the limit
+                push    hl                  ; [the line]
                 call    fp_cmp
 nx_test:                                    ; A = 1 / 2 / 4: the variable <, =, > the limit
-                cp      (ix+FRM_ENDS)
+                pop     hl
+                pop     bc
+                cp      b
                 jr      z,nx_end
-                ld      l,(ix+FRM_LINE)     ; on with the body
-                ld      h,(ix+FRM_LINE+1)
-                ld      (CURLIN),hl
-                ld      l,(ix+FRM_BODY)
-                ld      h,(ix+FRM_BODY+1)
+                ld      e,(hl)              ; on with the body
+                inc     hl
+                ld      d,(hl)
+                inc     hl
+                ld      (CURLIN),de
+                ld      a,(hl)
+                inc     hl
+                ld      h,(hl)
+                ld      l,a
                 jp      go_stmt
 nx_end:
-                ld      de,FOR_FRAME        ; the loop is over: its frame goes
-                add     ix,de
-                ld      (SAVSTK),ix
+                ld      de,4                ; the loop is over: its frame goes
+                add     hl,de
+                ld      (SAVSTK),hl
                 pop     hl
                 call    skip_comma
                 jp      z,nx_comma
                 jp      go_stmt
 
-; nx_arg: ARG := the frame's double at offset E. Clobbers BC, DE, HL.
+; nx_arg: ARG := the double at HL; HL goes behind it. Clobbers BC, DE.
 nx_arg:
-                push    ix
-                pop     hl
-                ld      d,0
-                add     hl,de
                 ld      de,ARG
                 ld      bc,8
                 ldir
                 ret
-
-
 
 ; --- ex_restore: RESTORE [<line>] --------------------------------------------
 ; Set the DATA position to the program start, or to a given line. The optional
@@ -792,9 +819,9 @@ dskf_hook:
                 ; (The range rule -- 5 for a value that is not a byte, 62 for a byte that is no drive -- lives
                 ; with the body, disk/kernel-rdblk.asm hk_dskf.)
 
-fat_io_eof:                                 ; EOF of the disk file whose block is at HL (basic/mschan-in.inc)
+fat_io_eof:                                 ; EOF of the disk file whose block is at HL (basic/mschan-len.inc)
                 ld      a,4
-                jp      din_call
+                jp      din_len
                 include "basic/filestmt.asm"
                 include "basic/tokenise.asm"
 

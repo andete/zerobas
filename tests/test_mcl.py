@@ -114,7 +114,7 @@ def run():
     m.trap("pl_packet", lambda mm: tone.append(mm.cpu.de))
     for k, want in enumerate(REF_PERIODS):
         tone.clear()
-        m.call("pl_tone", a=k // 12, bc=(k % 12) << 8, de=0, ix=ix)
+        m.call("pl_tone", a=k // 12, bc=(k % 12 + 1) << 8, de=0, ix=ix)
         check(tone == [want], f"PLAY: note {k}: period {tone}, not {want}")
         if k:
             tone.clear()

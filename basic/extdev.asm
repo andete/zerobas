@@ -23,8 +23,6 @@
 ; (evidence/devcart_probe.py). See basic/PROVENANCE.md.
 
 
-; In a block of a cartridge's file, +3 is a byte read and held for the next read when bit 0 of +5 is set.
-
 ; ext_ask -- each ROM with a DEVICE word, in slot order: is the name in PROCNM yours? CF = 1: A = the block's value.
 ext_ask:
                 ld      hl,SLTATR
@@ -72,9 +70,6 @@ slt_word:
                 ret
 
 ; blk_ext -- HL = a block: CF = 1 when its file is a cartridge's. All registers are kept.
-; act_ext -- the same for the file PTRFIL names; HL = its block, A is lost.
-act_ext:
-                ld      hl,(PTRFIL)
 blk_ext:
                 push    bc
                 ld      b,a
@@ -128,68 +123,7 @@ exc_ptr:
                 ld      (PTRFIL),ix
                 ret
 
-; ext_open -- the file opened by its cartridge. HL = the block, D = the file number, E = the mode, [the text].
-; ext_in -- din_call for a cartridge's file: B = its op, HL = the block. A byte that is only looked at stays in
-; the block for the next read; ext_back gives it to the cartridge when the statement is done with the item.
-ext_in:
-                push    bc
-                push    hl
-                inc     hl
-                inc     hl
-                inc     hl
-                ld      a,(hl)              ; the byte held
-                inc     hl
-                inc     hl
-                bit     0,(hl)
-                ld      (hl),0              ; +5: no byte held
-                pop     hl
-                jr      nz,exi_got
-                push    hl
-                ld      a,8
-                call    ext_call
-                pop     hl
-                jr      c,exi_end
-exi_got:
-                pop     bc
-                or      a
-                bit     1,b
-                jr      z,exi_out
-                inc     hl
-                inc     hl
-                inc     hl
-                ld      (hl),a
-                inc     hl
-                inc     hl
-                ld      (hl),1
-exi_out:
-                ret
-exi_end:
-                pop     bc
-                ld      a,$1A
-                ret
-
-; ext_back -- after an item of INPUT # or LINE INPUT #: a byte that was only looked at goes back. HL kept.
-ext_back:
-                push    hl
-                call    act_ext
-                jr      nc,exb_out
-                push    hl
-                inc     hl
-                inc     hl
-                inc     hl
-                ld      c,(hl)
-                inc     hl
-                inc     hl
-                bit     0,(hl)
-                ld      (hl),0
-                pop     hl
-                ld      a,18
-                call    nz,ext_call
-exb_out:
-                pop     hl
-                ret
-
-; ext_fn -- EOF, LOF, LOC or FPOS of file E (D = 0), C = din_call's op (4, 6, 8; 2 for FPOS). A cartridge's file: its
+; ext_fn -- EOF, LOF, LOC or FPOS of file E (D = 0), C = din_len's op (4, 6, 8; 2 for FPOS). A cartridge's file: its
 ; answer is the function's value, and this does not return to its caller. Another one: HL = its block; AF, C, DE kept.
 ext_fn:
                 push    af

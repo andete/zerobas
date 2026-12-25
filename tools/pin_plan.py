@@ -138,7 +138,7 @@ PINS = [
     Pin(0x409B, 3, "jp", "repl", "READYR: jp repl"),
     Pin(0x4173, 3, "jp", "boot_run", "$4173 run entry: jp boot_run"),
     Pin(0x4601, 3, "jp", "newstt_go", "NEWSTT: jp newstt_go"),
-    Pin(0x4666, 3, "jp", "zb_chrgtr", "CHRGTR: jp zb_chrgtr"),
+    Pin(0x4666, 3, "jp", "chrgtr", "CHRGTR: jp chrgtr"),
     Pin(0x4C64, 3, "jp", "zb_frmevl", "FRMEVL: jp zb_frmevl"),
     Pin(0x542F, 3, "call", "eval", "FRMQNT (body): call eval"),
     Pin(0x67D0, 3, "jp", "zb_frestr", "FRESTR: jp zb_frestr"),
@@ -243,7 +243,7 @@ ADDR_RE = re.compile(r"^([0-9A-F]{4}):([0-9A-F]*)\s*(.*)$")
 def run_pasmo(tmpdir: str) -> tuple[list[str], bytes]:
     full = os.path.join(tmpdir, "full.bin")
     sym = os.path.join(tmpdir, "full.sym")
-    p = subprocess.run(["pasmo", "-d", *INCS, "--bin", SRC, full, sym], cwd=ROOT,
+    p = subprocess.run([os.environ.get("PASMO", "pasmo"), "-d", *INCS, "--bin", SRC, full, sym], cwd=ROOT,
                        capture_output=True, text=True)
     if p.returncode != 0:
         sys.exit(f"pin_plan: pasmo -d failed (rc {p.returncode}):\n{p.stderr[-2000:]}")
@@ -447,6 +447,7 @@ class Image:
     full: bytes
     labels: dict[int, list[Item]] = field(default_factory=dict)
     sym: dict[str, int] = field(default_factory=dict)
+    low: dict[str, int] = field(default_factory=dict)       # labels below BASE
     idx_of: dict[int, int] = field(default_factory=dict)    # addr -> index in code
     falls_out: list[bool] = field(default_factory=list)
     swallowed: list[bool] = field(default_factory=list)
@@ -468,6 +469,8 @@ def load_image() -> Image:
             im.sym.setdefault(it.name, it.addr)     # $8000: __MEAS_PAGE1_END
             if it.addr < TOP:
                 im.labels.setdefault(it.addr, []).append(it)
+        elif it.kind == "label" and it.addr is not None and it.addr < BASE:
+            im.low.setdefault(it.name, it.addr)     # a pin may jump into the low region
     im.idx_of = {it.addr: i for i, it in enumerate(code)}
     # swallowed: a short `db <opcode>` whose decoded length runs into this item
     for i, it in enumerate(code):
@@ -846,9 +849,9 @@ def check(im: Image, pins: list[Pin], rom_path: str, budget: int | None,
             exp = pin.expect.hex(" ").upper()
         else:
             tgt = got[1] | got[2] << 8 if len(got) == 3 else -1
-            ok = got[:1] == (b"\xCD" if pin.expect == "call" else b"\xC3") and BASE <= tgt < TOP
+            ok = got[:1] == (b"\xCD" if pin.expect == "call" else b"\xC3") and (0 if pin.target else BASE) <= tgt < TOP
             if ok and pin.target:
-                ok = im.sym.get(pin.target) == tgt
+                ok = im.sym.get(pin.target, im.low.get(pin.target)) == tgt
             exp = f"C3 -> {pin.target or 'a main-image address'}"
             if got[:1] == b"\xC3":
                 what += f" (jp ${tgt:04X} {sym_by_addr.get(tgt, '?')})"

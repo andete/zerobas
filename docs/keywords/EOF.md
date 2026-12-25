@@ -117,7 +117,7 @@ one with an input tape in the recorder.
 
 - `fn_eof` in [basic/expr.asm](../../basic/expr.asm): the channel checks,
   the mode check (61), and the call to `fat_io_eof` in
-  [basic/input.asm](../../basic/input.asm).
+  [basic/program.asm](../../basic/program.asm).
 - The look-ahead itself is the disk ROM's for a disk file (`hk_chin` /
   `din_peek` in [disk/fat.asm](../../disk/fat.asm), since S10.C, 2026-10-15)
   and `eof_dev`'s in [basic/expr.asm](../../basic/expr.asm) for the cassette.

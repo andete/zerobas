@@ -43,94 +43,108 @@
 ; See basic/PROVENANCE.md §disk DSKIO host engine.
 
 ; --- ex_for: FOR <variable>=<start> TO <limit> [STEP <step>] ---------------------
-; The variable is made before the start is worked out, as LET does. Start, limit and step
-; become the variable's own type here, once: a `%` loop cuts them toward zero and raises
-; Overflow for what it cannot hold, any other loop keeps limit and step as doubles. So NEXT
-; has nothing to convert. The frame (FOR_FRAME, basic/sysvars.inc) is built in FOR_CUR, which
-; no expression writes, and copied to the stack as the newest frame.
-; A `(` behind the name (`FOR A(1)=`) fails the `=` test.
+; The variable is made before the start is worked out, as LET does. Start, limit and step become the variable's own type here,
+; once: a `%` loop cuts them toward zero and raises Overflow for what it cannot hold, any other loop keeps limit and step as
+; doubles. So NEXT has nothing to convert. The frame is built on the stack as the values come, as on the references: the text
+; behind the statement and its line, the limit, the step, and the rest when all is well (docs/control-stack.md).
+; Whatever stands behind the last value is a Syntax error when the program goes on from there. An expression keeps its end in TEMP2.
+; A `(` behind the name (`FOR A(1)=`) fails the `=` test. Evidence: evidence/forbuild_probe.out.
 ex_for:
                 call    req_letter
                 call    vnk_paren           ; BC = the name, (VARTYPE) = its type; an element is a Syntax error at its `(`
                 call    ptg_scalar          ; DE = the variable's value, A = its type
                 cp      DEFTBL_STR
                 jp      z,type_mismatch_error
-                ld      (FOR_CUR+FRM_KIND),a
-                ld      (FOR_CUR+FRM_VALUE),de
+                ld      (TGT_ADDR),de
                 call    let_val             ; the start, as LET stores it: the references go through LET's code too
                 rst     $08
                 db      TO_TOKEN
-                call    eval
                 push    hl
-                ld      hl,FOR_CUR+FRM_LIMIT
-                call    for_slot
+                ld      de,FOR_ROOM
+                call    frame_room
+                jp      c,out_of_memory     ; it would reach the variables: Out of memory
                 pop     hl
+                pop     de                  ; the way back: the frame stands in its place
+                push    hl
+                call    skip_stmt_tail
+                ex      (sp),hl             ; [the body]
+                ld      de,(CURLIN)
+                push    de                  ; [its line]
+                push    de                  ; (the references keep the loop's type there: `FRE(0)` counts it)
+                call    eval
+                pop     af                  ; (DE has the value)
+                call    for_push            ; [the limit]
                 call    set_factyp2         ; no STEP: the integer 1
                 ld      a,(hl)
                 ld      de,1
                 cp      STEP_TOKEN
                 call    z,inc_eval
-                push    hl
-                ld      hl,FOR_CUR+FRM_STEP
-                call    for_slot
-                ld      (FOR_CUR+FRM_ENDS),a
-                pop     hl
-                push    hl
-                call    skip_stmt_tail      ; the body starts behind the whole statement, so what
-                ld      (FOR_CUR+FRM_BODY),hl ; does not belong there is one Syntax error
-                ld      hl,(CURLIN)
-                ld      (FOR_CUR+FRM_LINE),hl
-                ld      a,FOR_TOKEN
-                ld      (FOR_CUR),a
-                ld      de,FOR_ROOM
-                call    frame_room
-                jp      c,out_of_memory     ; it would reach the variables: Out of memory
-                pop     bc                  ; the text cursor
-                ld      de,-FOR_FRAME       ; HL = (SAVSTK)
-                add     hl,de
-                ld      (SAVSTK),hl
-                ld      sp,hl               ; the frame takes the place of what the statement had there
-                push    bc
-                ex      de,hl
-                ld      hl,FOR_CUR
-                ld      bc,FOR_FRAME
-                ldir
-                pop     hl
-                jp      go_stmt
-
-; --- for_slot: the value in hand in the loop's type -> the frame's field at HL. Out: A =
-; the comparison of variable and limit that ends a loop with this step: 4 (>) for a positive
-; one, 1 (<) for a negative one, 0 (none) for 0. Clobbers everything.
-for_slot:
-                push    hl
-                ld      a,(FOR_CUR+FRM_KIND)
-                cp      2
-                jr      z,fsl_int
-                call    dac_dbl
-                pop     de
-                ld      hl,DAC
-                ld      a,(hl)              ; the lead byte: 0, or the sign in bit 7
-                ld      bc,8
-                ldir
-                or      a
-                ret     z
-fsl_sign:
+                call    for_push            ; [the step]
+                jr      z,for_ends          ; A = 0: `STEP 0` ends never
                 rlca
+                ld      a,4                 ; a positive step: when the variable is greater
+                jr      nc,for_ends
+                ld      a,1                 ; a negative one: when it is less
+for_ends:
+                ld      c,a
+                call    for_type
+                ld      b,a
+                cp      2
+                jr      nz,for_real
+                ld      a,6                 ; the rest of an integer loop's 16 bytes
+for_pad:
+                push    hl
+                dec     a
+                jr      nz,for_pad
+for_real:
+                push    bc                  ; [what ends it, the type]
+                ld      hl,(TGT_ADDR)
+                push    hl
+                ld      a,FOR_TOKEN
+                push    af
+                inc     sp
+                ld      (SAVSTK),sp
+                ld      hl,(TEMP2)
+                jp      exec_stmt
+
+; --- for_push: the value in hand onto the stack in the loop's type, 2 or 8 bytes. Out: A = its sign in bit 7, Z = it is 0,
+; HL = the text behind it. Clobbers BC, DE.
+for_push:
+                call    for_type
+                cp      2
+                jr      z,fpu_int
+                call    dac_dbl
+                pop     bc
+                ld      hl,DAC+7
                 ld      a,4
-                ret     nc
-                ld      a,1
-                ret
-fsl_int:
+fpu_lp:
+                ld      d,(hl)
+                dec     hl
+                ld      e,(hl)
+                dec     hl
+                push    de
+                dec     a
+                jr      nz,fpu_lp
+                or      e                   ; the lead byte: 0, or the sign in bit 7
+                jr      fpu_end
+fpu_int:
                 call    fac_to_int_strict
-                pop     hl
-                ld      (hl),e
-                inc     hl
-                ld      (hl),d
+                pop     bc
+                push    de
                 ld      a,d
                 or      e
-                ret     z
                 ld      a,d
-                jr      fsl_sign
+fpu_end:
+                push    bc
+                ld      hl,(TEMP2)
+                ret
+for_type:                                   ; A = the loop variable's type, from its entry
+                ld      hl,(TGT_ADDR)
+                dec     hl
+                dec     hl
+                dec     hl
+                ld      a,(hl)
+                ret
 
     IF BASICINT_PINS
 ; cont_record sits here, at the hole before the $6CF3 pin, so

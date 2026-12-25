@@ -244,7 +244,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$F459` | 255 B | `disk` | `ED_LINE` | BUFIN builds the line here (in KBUF, idle under MSX-DOS), as the CF-3300 (evidence/AE_buftmpl_watch.out); 255 B max, to BUF $F55E | `basic` TOKBUF |
 | `$F55E` |  | `basic` | `LINEBUF/STRSCR` | ASCII input line = the reference's BUF (LINEMAX B) (1 B) |  |
 | `$F55E` | 1 B | `disk` | `BD_LINE/BUF/LINEBUF` | ASCII input line = the reference's BUF (LINEMAX B) (1 B) |  |
-| `$F567` |  | `basic` | `FOR_CUR/GFX_DEXP` | $F567: the variable behind `=` or X in a DRAW or PLAY string, for the evaluator (40 B) |  |
+| `$F567` | 40 B | `basic` | `GFX_DEXP` | $F567: the variable behind `=` or X in a DRAW or PLAY string, for the evaluator (40 B) |  |
 | `$F65E` | 2 B | `basic` | `CLR_SAVE` | fg+bg, in flight across a COLOR statement (2) |  |
 | `$F661` | 1 B | `basic` | `TTYPOS` | BASIC's 0-based print column (1) |  |
 | `$F662` |  | `basic` | `GFX_SARGN` | $F662: how many extra SCREEN arguments have been |  |

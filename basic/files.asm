@@ -172,7 +172,7 @@ basicint_play:                              ; $73E5's (basic/field.asm): HL on P
                 call    scr_call
 bp_ret:
                 ret                         ; back to the game's `call $73E5`
-; arl_getbyte -- the next byte of what is read: PTRFIL = 0, a typed line (INPUT); else the file whose block it is, on
+; arl_getbyte -- the next byte of the file in use, whose block it is, on
 ; tape or on disk (or a cartridge's), as MS-BASIC finds it. A = the byte, CF clear; CF set = the end. Keeps nothing.
 arl_getbyte:
                 ld      hl,(PTRFIL)
@@ -612,20 +612,6 @@ fch_mode_class:
                 ld      a,(hl)              ; A = the mode
                 ret
                 include "basic/nisrc.inc"
-; zb_chrgtr -- CHRGTR ($4666) for code outside BASIC: HL advanced past blanks to the next byte, A = it;
-; Z = the statement's end (':' or 0), C = a digit '0'..'9' (the TH's contract). Clobbers nothing else.
-zb_chrgtr:
-                inc     hl
-                call    skip_spaces
-                cp      ':'                 ; Z on ':'; NC from ':' up
-                ret     nc
-                or      a                   ; Z (and P/V, NC) on the end byte -- the VG-8020's F $44
-                ret     z
-                cp      '0'
-                ccf                         ; C on '0'..'9' (F $23, the VG-8020's)
-                inc     a
-                dec     a                   ; NZ on '0' as well
-                ret
 ; zb_frestr -- FRESTR ($67D0) for code outside BASIC: VALTYP ($F663) must be 3 (else Type mismatch,
 ; as the reference); DAC+2 = a string descriptor; if it is the top temporary (TEMPPT - 3, the published
 ; TEMPST stack) it is popped. out: HL = the descriptor. Clobbers A, DE.
@@ -685,7 +671,6 @@ ex_line:
                 call    file_item
                 call    buf_string
                 pop     hl
-                call    ext_back
                 jr      inp_done
 ex_input:
                 cp      '#'
@@ -713,7 +698,6 @@ inf_str:
                 call    buf_string
 inf_got:
                 pop     hl
-                call    ext_back
                 call    skip_comma
                 jr      z,inf_lp
 inp_done:
@@ -739,7 +723,7 @@ ich_ok:
 
     IF BASICINT_PINS
                 ds      $6E41 - $, $00
-ms_bakuback:                                ; $6E41: past MS-BASIC's H.BAKU call (basic/mschan-in.inc)
+ms_bakuback:                                ; $6E41: past MS-BASIC's H.BAKU call (basic/fileitem.asm)
                 jp      din_bk
     ENDIF
 

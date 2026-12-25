@@ -3,8 +3,7 @@
 
 ; input.asm -- INPUT and LINE INPUT from the keyboard, plus a few unrelated routines that live in
 ; this region: isc_slow, isc_brk and stop_pause (the ISCNTC / CKCNTC slow path: a
-; CTRL-STOP break, or the STOP pause), fat_io_eof / fat_io_seqbyte / din_call (the
-; byte-source crossing into the disk ROM, also used by LOF / LOC), ary_new and ary_size
+; CTRL-STOP break, or the STOP pause), EOF, LOF and LOC of a disk file (basic/mschan-len.inc), ary_new and ary_size
 ; (making an array), and mul16x16_32.
 ;
 ; `INPUT ["prompt";] var[,var...]` and `LINE INPUT ["prompt";] A$`; the statements begin in basic/files.asm, where

@@ -936,8 +936,8 @@ fn_lof:                                     ; LOF(n): length of open input file 
                 ; LOF(1)/7 prints 14 significant digits. The handler leaves it in DAC.
                 ; Evidence: evidence/loftype_probe.py.
                 call    fn_chan
-                ld      c,6                 ; din_call op 6: LOF
-ev_ff_field:                                ; C = the din_call op (6 LOF, 8 LOC)
+                ld      c,6                 ; din_len's op 6: LOF
+ev_ff_field:                                ; C = the din_len's op (6 LOF, 8 LOC)
                 call    fch_mode_class      ; device/cassette channels have no length
                 jp      c,ev_f_ifc          ; ERR 5, as fn_eof above
                 call    ext_fn
@@ -945,7 +945,7 @@ ev_ff_field:                                ; C = the din_call op (6 LOF, 8 LOC)
                 call    set_factyp2         ; MS-BASIC's shape, where a disk ROM's handler reads
                                             ; it (the NMS 1200's, through CONINT at $521F)
                 ld      a,c                 ; HL = the block (ext_fn)
-                call    din_call            ; H.LOF / H.LOC: DAC = the value, a double
+                call    din_len             ; H.LOF / H.LOC: DAC = the value, a double
                 jp      fac_is_dbl
 
 fn_loc:                                     ; LOC(n)
@@ -956,7 +956,7 @@ fn_loc:                                     ; LOC(n)
                 ; one. A double at every value, as LOF.
                 ; Evidence: evidence/AE_outfam_acc.out (row eofloc).
                 call    fn_chan
-                ld      c,8                 ; din_call op 8: LOC
+                ld      c,8                 ; din_len's op 8: LOC
                 jr      ev_ff_field
 ; --- VARPTR(#n): the address of file n's block, #0's too, open or not. HL on the `#` ------
 ; Fixed-stride blocks (ms_blk); the base is machine-specific, as the variable form's is. A number past MAXFILES is 52.

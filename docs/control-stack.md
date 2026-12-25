@@ -70,12 +70,12 @@ Whatever the statement had on the stack is dropped: the frame goes right under t
 | 1 | the address of the variable's value: what `NEXT` compares |
 | 3 | the comparison of variable and limit that ends the loop: 4 (greater) for a positive step, 1 (less) for a negative one, 0 (none) for `STEP 0` |
 | 4 | the variable's type: 2, 4 or 8 |
-| 5 | the step, 8 bytes |
-| 13 | the limit, 8 bytes |
+| 5 | the step, 8 bytes; a `%` loop: nothing of use |
+| 13 | the limit, 8 bytes; a `%` loop: the step at 17, the limit at 19 |
 | 21 | `CURLIN` of the `FOR` |
 | 23 | the text pointer of the loop body, the end of the `FOR` statement |
 
-Step and limit are in the variable's type: integers in the first two bytes of their fields for a `%` loop, doubles for any other. `FOR` converts them once. The references have the same fields in the same places except for the values at 3 and 4 and where an integer loop keeps its step and limit ([reference-stack-frames.md](reference-stack-frames.md)).
+Step and limit are integers for a `%` loop, doubles for any other. `FOR` converts them once. It builds the frame from the top down while it reads the statement, as the references do ([forbuild_probe.out](../evidence/forbuild_probe.out)): the text pointer and the line, then the limit when it is worked out, then the step, and the first five bytes when all is well. The references have the same fields in the same places except for the values at 3 and 4 ([reference-stack-frames.md](reference-stack-frames.md)).
 
 **A nested `DEF FN` call** is no frame of this kind. It saves the running call's block, the published cells `PRMSTK` ($F6E4), `PRMLEN` ($F6E6) and the formals in `PARM1` ($F6E8), on the machine stack, and `PRMSTK` then holds the address of the saved copy. So a saved block is `[the next saved block:2][its length:2][the formals]`, and the string collector finds the strings in it. An error clears `PRMSTK` and `PRMLEN`; the blocks go with the stack. The references use the cells the same way ([fncall_probe.out](../evidence/fncall_probe.out)).
 

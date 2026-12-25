@@ -100,13 +100,6 @@ class Rig:
         D.hook_frame(self.m, "ms_baku", words=(), ret=s0, hl=BLOCK, c=byte)
         return self.m.mem[D.FRAME_AT + 6] | self.m.mem[D.FRAME_AT + 7] << 8
 
-    def peek(self):
-        """The next byte, not taken (main's din_call: H.INDS, then H.BAKU gives it back)."""
-        b, end = self.inds()
-        if not end:
-            self.baku(b)
-        return b, end
-
     def read_all(self, limit=5000):
         out = []
         for _ in range(limit):
@@ -139,7 +132,7 @@ class Rig:
 
 class MainParser:
     """Main's item and line readers over a disk Rig: PTRFIL = the file's block,
-    din_call's H.INDS and H.BAKU cells trapped into the rig's handlers, BASIC's stack words as din_call
+    the H.INDS and H.BAKU cells trapped into the rig's handlers, with the stack words as BASIC
     pushed them."""
     def __init__(self, rig):
         self.rig = rig

@@ -34,6 +34,12 @@ evidence/data_error_line.out):
   currem, curelse, curfirst          REM and a skipped ELSE go on with the line behind the READ's
   curdirect                          READ typed at the prompt, with a handler
 
+A colon between quotes in a DATA does not end it, whoever passes over the text:
+  skipif, skipelse   IF looking for its ELSE
+  skipresume         RESUME NEXT
+  skiprenum          RENUM looking for line numbers behind it
+  skipnums           IF passing over numbers whose bytes are 58 (a colon), 34 (a quote) and 0
+
 Prints `ROW <name> VG=[...] ZB=[...] <SAME|DIVERGES>`; exit 0 all agree, 1 a
 divergence, 2 the VG-8020 gave no reading.
 Clean-room: typed BASIC in, the text screen out. VG-8020 vs zerobas NODISK.
@@ -92,6 +98,11 @@ CASES = {
     "curfirst": _cur("IF 1 THEN PRINT 1; ELSE PRINT 2;", "12 ERROR 4", data=5),
     "curdirect": ["NEW", "10 ON ERROR GOTO 90", "20 END", "90 PRINT ERR;ERL;:RESUME NEXT", "95 DATA QQ", "RUN",
                   "READ A:ERROR 5:PRINT 1"],
+    "skipif": ["NEW", '10 IF 0 THEN DATA "A:ELSE PRINT 1:":ELSE PRINT 2', '20 PRINT "X"', "RUN"],
+    "skipelse": ["NEW", '10 IF 0 THEN DATA A,"B:ELSE PRINT 1:" ELSE PRINT 2:ELSE PRINT 3', '20 PRINT "X"', "RUN"],
+    "skipresume": ["NEW", "10 ON ERROR GOTO 90", '20 ERROR 5:DATA "A:PRINT 1:":PRINT 2:END', "90 RESUME NEXT", "RUN"],
+    "skiprenum": ["NEW", '10 DATA "A:GOTO 40":GOTO 40', '40 PRINT "OK"', "RENUM", "LIST"],
+    "skipnums": ["NEW", '10 IF 0 THEN A=&H3A3A:A=&H2200:A%=14906:A=34:A!=1.5E10:A#=1.23456789012345:GOTO 10 ELSE PRINT "N"', "RUN"],
 }
 
 

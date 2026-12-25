@@ -786,7 +786,7 @@ RVDESC          equ     $F698               ; [len:1][ptr:2] scratch descriptor 
 ; line and an item of a file stand in BUF too, as text with a 0 behind it (basic/input.asm, basic/fileitem.asm).
 ; Evidence: evidence/strscr_census.out, evidence/strscr_probe.out.
 STRSCR          equ     LINEBUF             ; = BUF ($F55E): [len][bytes:STRMAX] staging (256 B)
-; BUFTX, BUF $F567-$F59F (57 B): cells a statement holds across its own evaluation (FOR / NEXT's working frame, PRINT
+; BUFTX, BUF $F567-$F59F (57 B): cells a statement holds across its own evaluation (PRINT
 ; USING's format copy and field state, DRAW's command copy and X-frame stack). No expression writes BUF past
 ; STRSCR+8 (MKI$/MKS$/MKD$ write STRSCR+0..8, DSKI$ STRSCR+0; the render window and WSTX are above). BUFTX (defined above the
 ; graphics cells, which live in it) is not a heap root: fixed RAM outside [FRETOP,C), like a literal.
@@ -1286,17 +1286,11 @@ FILES_HIT       equ     $F09D   ; DISK-ONLY: FILES: 0 none matched / 1 some / 2 
 ; SAVSTK (published) is the newest frame, and the stack of a statement starts under it, as on the references. Each frame
 ; starts with its token, so a search walks up from there: NEXT over FOR frames only, RETURN over them to the first GOSUB.
 ; The zero word under STKTOP ends it. Evidence: evidence/frames_probe.out.
-; A FOR frame. Limit and step are in the variable's type: a `%` loop's are integers in the first two bytes of their
-; fields, any other loop's are doubles.
+; A FOR frame, from its token up: the address of the variable's value (a scalar does not move), the comparison of variable and
+; limit that ends the loop (0 none), the variable's type, the step and the limit (8 bytes each), CURLIN of the FOR and the text
+; behind it. An integer loop's step and limit are the last four of the sixteen bytes, as on the references.
 FOR_FRAME       equ     25
-FRM_VALUE       equ     1       ; (0: the FOR token) the address of its value: a scalar does not move (2)
-FRM_ENDS        equ     3       ; the comparison of variable and limit that ends it, 0 none (1)
-FRM_KIND        equ     4       ; the variable's type: 2 / 4 / 8 (1)
-FRM_STEP        equ     5       ; (8)
-FRM_LIMIT       equ     13      ; (8)
-FRM_LINE        equ     21      ; CURLIN of the FOR (2)
-FRM_BODY        equ     23      ; the text behind it (2)
-FOR_CUR         equ     BUFTX   ; FOR builds its frame here (25)
+FOR_INT         equ     12
 ; --- CTL_STACK_MARGIN: what the pool leaves for the MACHINE STACK ------------
 ; SP descends from the pool's frontier, so the frontier cannot be allowed down to STREND:
 ; the next expression the evaluator parses would run below it and into the arrays.
@@ -1521,7 +1515,7 @@ OVF_IDX_SCRSTMT   equ 4      ; scr_tenant (overflow/scrstmt.asm): SCREEN / COLOR
 ; Transient cells moved into idle published bytes. Each guest's last byte must stay below its host's next
 ; neighbour; a widening that runs into the reference's next cell fails the build here.
 ; Evidence: evidence/s11_plan.md.
-    IF BUFTX < STRSCR + 9 || FOR_CUR + FOR_FRAME > BUFTX + 57 || GFX_DEXP + 40 > BUFTX + 57
+    IF BUFTX < STRSCR + 9 || GFX_DEXP + 40 > BUFTX + 57
                 db      S14D_BUFTX_GUESTS_OUTSIDE_THEIR_57_BYTES
     ENDIF
 ; --- D-WSZERO S12: the overlay-fit guards --------------------------------------

@@ -36,13 +36,13 @@ ovf_isr_main equ 00B18H
 ; --- page-0 call-back (p0cb) targets: zerobas-overflow's p0cb / p1cb reach these through CLPRIM, never by absolute address ---
 p0_chrgtr equ 00194H   ; main's chrgtr
 p0_stmt_ret equ 04177H   ; main's stmt_ret
-p0_gb_illegal equ 04429H   ; main's gb_illegal
+p0_gb_illegal equ 04412H   ; main's gb_illegal
 p0_ex_key_stmt equ 07052H   ; main's ex_key_stmt
 p0_stmt_error equ 04267H   ; main's stmt_error
 p0_raise_error equ 0426FH   ; main's raise_error
 p0_loc_missing equ 04108H   ; main's loc_missing
 p0_str_arg equ 071B0H   ; main's str_arg
-p0_eval_byte_arg equ 0440BH   ; main's eval_byte_arg
+p0_eval_byte_arg equ 043F4H   ; main's eval_byte_arg
 p0_cas_sel equ 05BF7H   ; main's cas_sel
 p0_key_list equ 05AB0H   ; main's key_list
 p0_req_operand equ 04105H   ; main's req_operand
@@ -54,4 +54,4 @@ p0_gfx_eval_int16 equ 05EB0H   ; main's gfx_eval_int16
 p0_stmt_must_end equ 051B5H   ; main's stmt_must_end
 p0_eval equ 04924H   ; main's eval
 p0_str_eval_desc equ 04934H   ; main's str_eval_desc
-p0_stk_room equ 03E6DH   ; main's stk_room
+p0_stk_room equ 03E7CH   ; main's stk_room
