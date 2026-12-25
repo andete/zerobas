@@ -43,23 +43,15 @@
 ; $0E separates them. A non-quote argument must not fall to `jp run_prog`: it would
 ; eat the argument and restart the program forever, where the CF-3300 answers
 ; `File not found in 30`.
-ex_run:
-                inc     hl                  ; HL -> args (past the RUN token)
-do_run:
-                call    skipsp_test ; A = the first non-space byte
-                jp      z,run_prog          ; end of statement -> bare RUN
-                cp      COLON
-                jp      z,run_prog          ; `RUN : ...`      -> bare RUN
-                call    is_lref             ; RUN <lineno>
-                jr      z,dr_lineno         ; start at that line
-                jp      ex_run_file         ; RUN <name> (basic/filestmt.asm)
-
 ; --- dr_lineno: RUN <lineno> -- restart, then begin at the named line --------
 ; in: HL -> the line reference (docs/spec-basic-runline.md).
 ;
 ; A bare RUN that starts elsewhere. The variables, the handler and the CONT point go before
 ; the line is looked for, so they are gone after `RUN 15` with no line 15 too.
-dr_lineno:
+ex_run:
+                jp      z,run_prog
+                call    is_lref
+                jp      nz,ex_run_file      ; RUN <name> (basic/filestmt.asm)
                 push    hl
                 call    run_reset
                 pop     hl

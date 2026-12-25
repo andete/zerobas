@@ -41,8 +41,7 @@ ls_tenant:                                  ; C = the token (A = the slot id)
                 jr      nz,lbl_ofs
                 ld      a,1
                 ld      (RUNFLAG),a
-                ld      ix,p0_stmt_bare_end
-                call    p1cb
+                call    p0_chrgtr
                 jr      z,lbl_done
                 cp      ','
                 jp      nz,ls_syntax
@@ -65,8 +64,8 @@ ls_bsave:
                 ld      (EXECPTR),de        ; the entry, when none is given
                 call    ls_comma_eval
                 ld      (TSV_END),de
-                ld      ix,p0_skip_comma
-                call    p1cb
+                ld      a,(hl)
+                cp      ','
                 jr      nz,lbs_open
                 call    ls_comma_eval
                 ld      (EXECPTR),de
@@ -86,7 +85,6 @@ ls_pop_exec:
 
 ; CLOAD [name] and CLOAD? [name]
 ls_cload:
-                inc     hl
                 xor     a
                 ld      (CASVFY),a
                 call    ls_skipsp
@@ -115,7 +113,6 @@ lcl_load:
 
 ; CSAVE name [,speed]
 ls_csave:
-                inc     hl
                 call    ls_end
                 ld      ix,p0_loc_missing
                 jp      z,p1cb              ; no name: Missing operand
@@ -138,8 +135,10 @@ ls_end:
                 cp      COLON
                 ret
 ls_comma_eval:
-                ld      ix,p0_req_comma
-                call    p1cb                ; past the comma, or ERR 2
+                ld      a,(hl)
+                cp      ','
+                jp      nz,ls_syntax
+                inc     hl
                 ld      ix,p0_eval_addr
                 jp      p1cb                ; DE = the address, HL advanced
 

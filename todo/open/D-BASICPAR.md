@@ -76,7 +76,10 @@
         28,961 bytes.
       ✅ **STEP 3, `SQR`, `ATN`, `EXP`, `LOG`, `^`, `SIN`, `COS`, `TAN` 2026-12-25**: each is a row of one-byte steps over one polynomial routine, the build the references' calls show
         (evidence/mathcalls_probe.py and .out). On average closer to the true value than the VG-8020 (evidence/mathulp_probe.py and .out) and faster (evidence/floatspeed_run.out). About
-        1,000 bytes less. Total 27,955 bytes.
+        1,000 bytes less. Total 27,954 bytes.
+      ✅ **STEP 3, THE ENTRY AND THE END OF A STATEMENT 2026-12-25**: a statement is entered behind its word with CHRGTR's registers and the token in C, reads its text with SYNCHR
+        and CHRGTR, and the run loop alone looks at whether it ended (evidence/stmtend_probe.py and .out, `stmtend-acceptance`). Fixed on the way: `A=1 B=2` carried out both. `DEFINT` and its
+        like are in the main ROM, with two RAM cells of our own less. About 640 bytes less. Total 27,315 bytes.
         ➡️ Next: `INPUT` and `READ`; numbers; running a program.
       ➡️ Step 2 is done on the MSX2 machine but for `KEY(n)`'s traps, which work as on MSX1. MSX2+ and turbo R follow the MSX2 machine: on the MSX2+ slot 3 is
         full, and the turbo R's BIOS is about 700 bytes longer before BASIC and keeps `slot0_page1` in page 1.

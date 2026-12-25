@@ -53,7 +53,7 @@ TOPS = {"m": ("cbios/src/main_msx1_eu_basic.asm", "build/zerobas-main-eu.sym"),
 LEFT_OUT = set("""
 ex_auto ex_base_assign ex_circle ex_cont ex_deffn ex_delete ex_draw ex_dsko ex_erase ex_field
 ex_get ex_input ex_interval ex_kill ex_lfiles ex_line ex_list ex_llist ex_lprint ex_lset ex_mid_stmt
-ex_ls ex_merge ex_motor ex_name ex_open ex_paint ex_play ex_preset ex_print_using ex_pset ex_put ex_renum ex_rset ex_bsave ex_save ex_sound
+ex_merge ex_motor ex_name ex_open ex_paint ex_play ex_preset ex_print_using ex_pset ex_put ex_renum ex_rset ex_bsave ex_save ex_sound
 ex_sprite ex_strig_stmt ex_time_assign ex_troff ex_tron
 ex_on_interval ex_on_key ex_on_sprite ex_on_strig exp_spc exp_tab
 op_pow op_power fn_dskf ev_f_base ev_f_csrlin ev_f_instr ev_f_play ev_f_point ev_f_sprite ev_f_varptr
@@ -389,6 +389,10 @@ class Loader:
             elif (m := re.match(r"(call|jp|jr) (?:n?[zc],)?(\w+)$", ln)) and m[2] in NO_CALL:
                 if m[1] != "call":
                     out.append("ret")
+                i += 1
+                continue
+            elif ln == "rst $08":           # C-BIOS's SYNCHR stops at a wrong character with a screen of its own
+                out.append("call " + self.name("m", "synchr"))
                 i += 1
                 continue
             if how:

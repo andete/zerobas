@@ -1,20 +1,19 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""Unit test: BASIC-ROM `do_poke` (POKE statement), no emulator.
+"""Unit test: BASIC-ROM `ex_poke` (POKE statement), no emulator.
 
 POKE is a Tier-1 routine — pure RAM write, no BIOS, no I/O — so nothing is
 stubbed.  We hand-build a token stream for the two operands (address, value),
-place it in RAM, point HL there, and call do_poke.  On success the handler
+place it in RAM, point HL there, and call ex_poke.  On success the handler
 writes mem[addr] = val_lo and falls through to exec_stmt with HL on the
 trailing 0x00 terminator; exec_stmt returns immediately (it RETurns when HL
 holds 0x00 — its end-of-line guard), so the harness sees a clean return.
 
-Entry convention: exec_stmt dispatches to ex_poke which does `inc hl` (past
-the POKE token) then `jp do_poke`.  do_poke therefore enters with HL already
-pointing at the first operand token — no keyword token in the buffer.
+Entry convention: exec_stmt enters ex_poke with HL behind the POKE token,
+on the first operand token — no keyword token in the buffer.
 
 Oracle basis (poke.asm):
-  do_poke calls eval twice (addr -> DE, then value -> DE) and writes the low
+  ex_poke calls eval twice (addr -> DE, then value -> DE) and writes the low
   byte of the second result to the address given by the first.  Both operands
   are full 16-bit integer expressions decoded by eval.  The MSX-BASIC language
   reference specifies POKE writes the low byte of value to addr.
@@ -55,14 +54,14 @@ def digit_tok(n):
 
 
 def run_poke(m, addr_tokens, val_tokens):
-    """Place operand tokens in BUF and call do_poke with HL=BUF.
+    """Place operand tokens in BUF and call ex_poke with HL=BUF.
 
     The stream is: <addr_tokens> , <val_tokens> 0x00
     exec_stmt (jumped-to at the end) sees 0x00 -> ret z immediately.
     """
     stream = addr_tokens + b',' + val_tokens + b'\x00'
     m.poke(BUF, stream)
-    m.call("do_poke", hl=BUF)
+    m.call("ex_poke", hl=BUF)
 
 
 def run():
@@ -117,13 +116,13 @@ def run():
     m.trap("fre_abort_low", abort_funnel)
     bad_stream = hex_tok(0xC600) + b'\x00'  # addr token then EOL (no comma, no value)
     m.poke(BUF, bad_stream)
-    m.call("do_poke", hl=BUF)
+    m.call("ex_poke", hl=BUF)
     ok = seen == [2]
     fails += not ok
     print(f"{'PASS' if ok else 'FAIL'}  POKE missing comma -> ERR={seen} (want [2], Syntax error)")
 
     print()
-    print("ALL PASS — do_poke writes mem[addr]=val_lo for all cases"
+    print("ALL PASS — ex_poke writes mem[addr]=val_lo for all cases"
           if not fails else f"{fails} CASE(S) FAILED")
     return fails
 

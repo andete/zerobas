@@ -100,3 +100,6 @@ ft_blk           POINTER  returns HL = file A's block (FILTAB; disk/kernel-chano
 ms_blk           POINTER  returns HL = file A's block (FILTAB); the load reads its mode byte
 MCL_GETVC2       POINTER  returns HL = byte L of the voice block of voice VOICEN (the BIOS's GETVC2, $0153); A is its loop count, never the byte: the loads read the block (overflow/mcl.asm, 2026-12-25)
 H_PARD           POINTER  a hook: HL = the name in and out; A is its length, never the byte the load reads (2026-12-25)
+ptr_get          CLOBBER  returns DE = the variable's or element's address and A = its type, never (HL): the load reads the text behind the name (basic/deffn.asm, 2026-12-25)
+set_factyp2      CLOBBER  writes FACTYP and leaves A = 2: the load reads the text behind the value (basic/fat.asm, 2026-12-25)
+file_name        CLOBBER  returns D = the device, HL behind the name; A is lost with the hooks it calls (basic/filestmt.asm, 2026-12-25)

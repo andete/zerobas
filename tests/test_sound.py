@@ -64,8 +64,7 @@ def run():
         """Run ex_sound for `SOUND reg,val`; return the (port,val) OUT log. io_in
         returns cur_r7 for the register-7 read-back."""
         m = Machine(ROM, SYM, rom_base=MAIN_BASE)
-        SOUND_TOKEN = m.sym["SOUND_TOKEN"] if "SOUND_TOKEN" in m.sym else 0xC4
-        m.poke(BUF, bytes([SOUND_TOKEN]) + enc(reg) + b"," + enc(val) + b"\x00")
+        m.poke(BUF, enc(reg) + b"," + enc(val) + b"\x00")
         m.raised = 0       # exec_stmt clears it per statement; we call direct
         m.cpu.io_in = lambda port: cur_r7     # only IN in the path is $A2 (R7 read)
         log = m.record_out()

@@ -239,8 +239,7 @@ multiplication per dimension, last dimension first.
 `vars_reset` in [basic/arrays.asm](../../basic/arrays.asm) re-anchors the block
 after `RUN`, `NEW`, `CLEAR`, `MAXFILES` and a program edit and writes `VARTAB`;
 `STREND` is written wherever the array block's end moves; `clear_vars` resets
-the type table, which `ex_deftype` ([basic/usr.asm](../../basic/usr.asm)) and
-[overflow/deftype.asm](../../overflow/deftype.asm) fill.
+the type table, which `ex_deftype` ([basic/usr.asm](../../basic/usr.asm)) fills.
 
 ## Related pages
 

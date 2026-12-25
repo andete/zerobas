@@ -229,13 +229,15 @@ observe through `FRE` is known to.
   a single-precision store rounds, and settled that a plain name is double
   precision, not single:
   [variables.md](../concepts/variables.md)
+- **A second assignment needs a colon** (2026-12-25): `A=1 B=2` sets `A` and is
+  then a `Syntax error`, on the VG-8020 and the NMS 8250
+  ([135 statements](../../evidence/stmtend_probe.out)). zerobas carried out both.
 
 ## Where it lives
 
-`ex_letkw` (the `LET` word and its target check), `ex_let` and `ex_let_str` in
-[basic/interp.asm](../../basic/interp.asm); array elements are
-`ex_let_arr` / `ex_let_arr_str` in [basic/arrays.asm](../../basic/arrays.asm).
-A line that starts with a variable name goes straight to `ex_let`.
+`ex_let` in [basic/interp.asm](../../basic/interp.asm), with the word `LET` or
+without it: `ptr_get` finds or makes the variable or the array element, `let_val`
+works out the value and stores it. `FOR` stores its start through `let_val` too.
 
 ## Related concepts
 

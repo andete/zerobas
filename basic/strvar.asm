@@ -129,19 +129,17 @@ mkf_back:
                 ld      (STRPTR),hl
                 jp      str_is
 str_eval_maybe_inputd:
-                inc     hl                  ; tentatively past the INPUT token
-                ld      a,(hl)
-                cp      '$'
-                jp      nz,ev_f_empty       ; INPUT alone: Syntax error
-                call    inc_skip_paren     ; past the name AND any spaces before '('
                                             ; (both references accept `LEFT$ ("AB",1)`)
-                jp      nz,ev_f_empty
-                inc     hl
                 ; The count is a BYTE argument, typed at the eval -- a string is 13,
                 ; 70000 is 6, 256 / -1 are 5, all before the channel is looked at
                 ; (`INPUT$(256,#1)` with #1 closed: 5 on the CF-3300, not 59). Only 0
                 ; waits for the read, below.
-                call    eval_byte_checked   ; A = E = n (0..255); HL past it
+                rst     $10                 ; past INPUT
+                rst     $08
+                db      '$'                      ; INPUT alone: Syntax error
+                rst     $08
+                db      '('
+                call    eval_byte_arg
                 push    af                  ; [n]: each INPUT$ keeps its own count,
                                             ; across the channel eval below
                 call    skip_comma          ; Z iff ','; skips spaces first
@@ -163,19 +161,11 @@ sid_filef:
                 ; The `#` is optional and spaces may follow the comma (the documented
                 ; form is INPUT$(n[,[#]f])); the CF-3300 reads the file for
                 ; `INPUT$(5,1)` and `INPUT$(5, #1)`.
-                rst     $10                 ; CHRGTR: past ',' and spaces; A = (HL)
-                cp      '#'
-                jr      nz,sid_fnum         ; no '#': the file number starts here
-                inc     hl
-sid_fnum:
-                call    eval_byte_arg       ; DE = channel f; HL advanced
-                ld      a,(hl)
-                cp      ')'
-                jp      nz,ev_f_empty        ; anything else after the count: Syntax error
-                inc     hl                  ; HL past ')'
-                call    fch_check           ; 5 / 59 / 52 for a bad channel. We are
-                                            ; already past the ')', so this is a
-                                            ; raise, not a Syntax error
+                call    skip_spaces
+                call    file_num
+                rst     $08
+                db      ')'
+                call    fch_check              ; 5 / 59 / 52 for a bad channel
                 push    hl                  ; guard the eval cursor
                 ; Mode 1 reads, a disk's file or a tape's; RANDOM is ERR 61; every other mode is ERR 55.
                 ; Evidence: evidence/casfch_probe.py.

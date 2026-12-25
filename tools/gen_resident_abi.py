@@ -147,8 +147,6 @@ REQUIRED_SUB2_P0CB: list[str] = [
     "p0_upcase=upcase",
     "p0_raise_now=raise_now",
     "p0_eval_byte_arg=eval_byte_arg",
-    "p0_stmt_bare_end=stmt_bare_end",
-    "p0_mxf_require_end=mxf_require_end",
     "p0_fch_check_nz=fch_check_nz",
     "p0_ms_blk=ms_blk",
     "p0_fch_do_close_ch=fch_do_close_ch",
@@ -163,12 +161,10 @@ REQUIRED_SUB2_P0CB: list[str] = [
     "p0_bload_cont=bload_cont",       # BLOAD: the load + its status, in main
     "p0_list_all=list_all",
     "p0_cas_ascii_finish=cas_ascii_finish",
-    "p0_req_comma=req_comma",
     "p0_key_list=key_list",           # KEY LIST: the print loop, in main
     # ordinary returning routines (CHGMOD / CHGCLR / ERAFNK / DSPFNK are the
     # BIOS's fixed jump-table addresses, from sysvars.inc -- not imports):
     "p0_req_operand=req_operand",
-    "p0_eval_byte_checked=eval_byte_checked",
     # The tape program reader, overflow/tapeprog.asm. Its TAPION / TAPIN / TAPIOF are
     # the BIOS's fixed jump-table addresses (sysvars.inc), not imports. All are
     # p0cb tails or returning calls; the read's per-byte path imports nothing:
@@ -181,7 +177,7 @@ REQUIRED_SUB2_P0CB: list[str] = [
     "p0_gfx_mode_gate=gfx_mode_gate",
     "p0_gfx_attr_fg=gfx_attr_fg",
     "p0_gfx_eval_int16=gfx_eval_int16",
-    "p0_end_or_syntax=end_or_syntax",
+    "p0_stmt_must_end=stmt_must_end",
     "p0_eval=eval",
     "p0_str_eval_desc=str_eval_desc", # DRAW and PLAY (overflow/mcl.asm): a string, and room on the stack for one more X
     "p0_stk_room=stk_room",

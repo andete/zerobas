@@ -96,8 +96,7 @@ def run():
     s = m.sym
     # 🚚 D-P0CB slice D (2026-10-24): SCREEN / COLOR / WIDTH / KEY run in a
     # overflow ROM tenant (overflow/scrstmt.asm; zerobas-overflow's page 1 since D-SUB2RETIRE
-    # step 2d). The handler labels are one shared byte, `ld c,a`, in front of
-    # ex_scr: they take the TOKEN in A, as exec_stmt hands it
+    # step 2d). The handler labels are ex_scr itself: it takes the TOKEN in C, as exec_stmt hands it
     # (tests/test_stmt_dispatch.py), so each call below passes it. (SUBSLOT2, the
     # sub2 bridge's presence flag, was seeded here until D-SUB2RETIRE step 2f
     # retired zerobas-sub2 and the bridge.) CLS stayed main's.
@@ -110,12 +109,12 @@ def run():
     # MSX2 TH / MSX Assembly Page: CHGMOD is called with A = the desired screen
     # mode.  screen.asm evaluates the mode argument into DE, checks D=0 and E<4,
     # then `ld a,e; push hl; call CHGMOD; pop hl`.
-    # Token stream: [ SCREEN_TOKEN | digit_n | 0x00 ]
+    # Token stream: [ digit_n | 0x00 ]
     for mode in range(4):   # MSX1 supports modes 0..3
         log = m.record("CHGMOD", regs=("a",))
-        stream = bytes([s["SCREEN_TOKEN"], 0x11 + mode, 0x00])
+        stream = bytes([0x11 + mode, 0x00])
         m.poke(BUF, stream)
-        m.call("ex_screen", hl=BUF, a=s["SCREEN_TOKEN"])
+        m.call("ex_screen", hl=BUF, c=s["SCREEN_TOKEN"])
         ok_count = len(log) == 1 and log[0]["a"] == mode
         fails += not ok_count
         print(f"{'PASS' if ok_count else 'FAIL'}  SCREEN {mode}"
@@ -135,10 +134,10 @@ def run():
     log = m.record("CHGMOD", regs=("a",))
     raised = []
     m.trap("raise_error", _stop_at(raised))
-    stream = bytes([s["SCREEN_TOKEN"], 0x00])    # bare SCREEN, no operand
+    stream = bytes([0x00])    # bare SCREEN, no operand
     m.poke(BUF, stream)
     try:
-        m.call("ex_screen", hl=BUF, a=s["SCREEN_TOKEN"])
+        m.call("ex_screen", hl=BUF, c=s["SCREEN_TOKEN"])
     except _Raised:
         pass
     ok = raised == [24] and len(log) == 0
@@ -154,10 +153,10 @@ def run():
     log = m.record("CHGMOD", regs=("a",))
     raised = []
     m.trap("raise_error", _stop_at(raised))
-    stream = bytes([s["SCREEN_TOKEN"], 0x11 + 4, 0x00])   # SCREEN 4 (MSX2 only)
+    stream = bytes([0x11 + 4, 0x00])   # SCREEN 4 (MSX2 only)
     m.poke(BUF, stream)
     try:
-        m.call("ex_screen", hl=BUF, a=s["SCREEN_TOKEN"])
+        m.call("ex_screen", hl=BUF, c=s["SCREEN_TOKEN"])
     except _Raised:
         pass
     ok = raised == [5] and len(log) == 0
@@ -172,17 +171,17 @@ def run():
     # screen.asm writes each colour to its sysvar then calls CHGCLR with A =
     # SCRMOD (the current mode, read from the sysvar).  We preset SCRMOD to a
     # known value, trap CHGCLR, and check the sysvar bytes afterwards.
-    # Token stream: [ COLOR_TOKEN | digit_fg | , | digit_bg | , | digit_bd | 0x00 ]
+    # Token stream: [ digit_fg | , | digit_bg | , | digit_bd | 0x00 ]
     FG, BG, BD = 7, 1, 1   # typical "white on black" loader setup
     m.mem[s["SCRMOD"]] = 2      # preset a known screen mode so CHGCLR gets A=2
 
     log_clr = m.record("CHGCLR", regs=("a",))
-    stream = (bytes([s["COLOR_TOKEN"], 0x11 + FG,
+    stream = (bytes([0x11 + FG,
                      ord(','), 0x11 + BG,
                      ord(','), 0x11 + BD,
                      0x00]))
     m.poke(BUF, stream)
-    m.call("ex_color", hl=BUF, a=s["COLOR_TOKEN"])
+    m.call("ex_color", hl=BUF, c=s["COLOR_TOKEN"])
 
     for svar, want, name in [
         (s["FORCLR"], FG, "FORCLR"),
@@ -209,11 +208,11 @@ def run():
     # the record() API — the trap fires on entry, where the cpu.f Z-bit should
     # still be set from the `xor a`; but asserting the call happened is the
     # primary contract.)
-    # Token stream: [ CLS_TOKEN | 0x00 ]
+    # Token stream: [ 0x00 ]
     log_cls = m.record("CLS")
-    stream = bytes([s["CLS_TOKEN"], 0x00])
+    stream = bytes([0x00])
     m.poke(BUF, stream)
-    m.call("ex_cls", hl=BUF)
+    m.call("ex_cls", hl=BUF, f=0x40)       # Z: the statement ends behind the word
     ok = len(log_cls) == 1
     fails += not ok
     print(f"{'PASS' if ok else 'FAIL'}  CLS -> CLS BIOS called"
@@ -238,14 +237,14 @@ def run():
     # ex_key: KEY OFF -> ERAFNK; KEY ON -> DSPFNK
     # =========================================================================
     # screen.asm: compares the token after KEY_TOKEN to OFF_TOKEN/ON_TOKEN.
-    # Token streams: [ KEY_TOKEN | OFF_TOKEN | 0x00 ] or [ KEY_TOKEN | ON_TOKEN | 0x00 ]
+    # Token streams: [ OFF_TOKEN | 0x00 ] or [ ON_TOKEN | 0x00 ]
 
     # KEY OFF
     log_era = m.record("ERAFNK")
     log_dsp = m.record("DSPFNK")
-    stream = bytes([s["KEY_TOKEN"], s["OFF_TOKEN"], 0x00])
+    stream = bytes([s["OFF_TOKEN"], 0x00])
     m.poke(BUF, stream)
-    m.call("ex_key", hl=BUF, a=s["KEY_TOKEN"])
+    m.call("ex_key", hl=BUF, c=s["KEY_TOKEN"])
     ok_off = len(log_era) == 1 and len(log_dsp) == 0
     fails += not ok_off
     print(f"{'PASS' if ok_off else 'FAIL'}  KEY OFF -> ERAFNK called"
@@ -255,9 +254,9 @@ def run():
     # slot, so calling record() again on a fresh list works.
     log_era2 = m.record("ERAFNK")
     log_dsp2 = m.record("DSPFNK")
-    stream = bytes([s["KEY_TOKEN"], s["ON_TOKEN"], 0x00])
+    stream = bytes([s["ON_TOKEN"], 0x00])
     m.poke(BUF, stream)
-    m.call("ex_key", hl=BUF, a=s["KEY_TOKEN"])
+    m.call("ex_key", hl=BUF, c=s["KEY_TOKEN"])
     ok_on = len(log_dsp2) == 1 and len(log_era2) == 0
     fails += not ok_on
     print(f"{'PASS' if ok_on else 'FAIL'}  KEY ON -> DSPFNK called"
@@ -276,9 +275,9 @@ def run():
         raised = []
         m.trap("raise_error", _stop_at(raised))
         m.raised = 0               # the trapped raise never clears it
-        m.poke(BUF, bytes([s["COLOR_TOKEN"]] + tail + [0x00]))
+        m.poke(BUF, bytes(tail + [0x00]))
         try:
-            m.call("ex_color", hl=BUF, a=s["COLOR_TOKEN"])
+            m.call("ex_color", hl=BUF, c=s["COLOR_TOKEN"])
         except _Raised:
             pass
         ok = raised[:1] == [want] and len(log) == 0

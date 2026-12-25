@@ -8,7 +8,6 @@
 ; errors are docs/editverb-msx1-characterization.md's. No disassembly.
 
 ex_renum:
-                rst     $10
                 ld      de,10
                 call    prg_num
                 push    de                  ; [new]

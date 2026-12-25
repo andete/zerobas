@@ -4036,11 +4036,11 @@ evidence/mapxyc3_run.out	86c1328d17e8				unknown
 evidence/masters_cells.out	f067c19c4b61	scratchpad/disklook.py			stated	file
 evidence/math_red.out	5136abb4bd8c	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \	C-BIOS_MSX1_EU_REPACK_DISK	stated	file
 evidence/mathacc_probe.py	3ba0ce5817ab				n/a	
-evidence/mathcalls_probe.out		evidence/mathcalls_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
-evidence/mathcalls_probe.py					n/a	
+evidence/mathcalls_probe.out	71dfcc67fba9	evidence/mathcalls_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
+evidence/mathcalls_probe.py	71dfcc67fba9				n/a	
 evidence/mathpack_bb.py	16dea5817115				n/a	
-evidence/mathulp_probe.out		evidence/mathulp_probe.py		Philips_VG_8020	stated	file
-evidence/mathulp_probe.py					n/a	
+evidence/mathulp_probe.out	71dfcc67fba9	evidence/mathulp_probe.py		Philips_VG_8020	stated	file
+evidence/mathulp_probe.py	71dfcc67fba9				n/a	
 evidence/maxfiles_probe.py	f9f367c6aca8				n/a	
 evidence/mb_5e10.out	d6e9a71d1032				unknown	
 evidence/mb_a8.out	d45c8b9cd22f				unknown	
@@ -4875,6 +4875,8 @@ evidence/stke_when_zb.out	00f0caf42491	tests/test_hstke.py			inferred	cite:docs/
 evidence/stkedrv_after.out	7f5dbf5b91ed				unknown	
 evidence/stkedrv_before.out	7f5dbf5b91ed	stkedrv_probe.py			inferred	cite:todo/done/D-STKEDRV.md
 evidence/stkedrv_probe.py	7f5dbf5b91ed				n/a	
+evidence/stmtend_probe.out		evidence/stmtend_probe.py		Philips_NMS_8250	stated	file
+evidence/stmtend_probe.py					n/a	
 evidence/stmteq_after.out	dfa5dfb86430				unknown	
 evidence/stmteq_run.out	dfa5dfb86430				unknown	
 evidence/stmtspeed_probe.py	7d8e5bcb4b7f				n/a	

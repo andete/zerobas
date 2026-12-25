@@ -74,12 +74,12 @@ scr_tenant:                                 ; index 33: C = the token (main's ex
 ; KEY OFF | KEY ON | KEY LIST | KEY n,"text"   (main's ex_key)
 ; ===========================================================================
 ; KEY(n) ON|OFF|STOP is the trap form: main's ex_key_stmt (basic/trapstmt.asm).
-scr_key:
                 ; A bare `KEY` (or `KEY:`) is `Missing operand`, ERR 24 on both references.
                 ; stmt_bare_end does the `inc hl` past the KEY token itself, then
                 ; skips spaces: Z iff the statement ends.
-                ld      ix,p0_stmt_bare_end
-                call    p1cb                ; past KEY; Z iff it ends; A = the byte
+scr_key:
+                dec     hl
+                call    p0_chrgtr
                 jp      z,scr_missing
     IF TRAPS_T3
                 cp      '('                 ; KEY(n) ON|OFF|STOP, tested ahead of
@@ -104,9 +104,11 @@ sck_store:
                 dec     a                   ; 1..10 -> 0..9; KEY 0, wraps to 255
                 cp      10
                 jp      nc,ls_illegal       ; KEY 0, / KEY 11, -> ERR 5 (measured)
-                push    af                  ; [n - 1] across the string's evaluation
-                ld      ix,p0_req_comma
-                call    p1cb                ; KEY n without `,`: ERR 2; CONSUMES it
+                push    af                     ; [n - 1] across the string's evaluation
+                ld      a,(hl)
+                cp      ','                      ; KEY n without `,`: Syntax error
+                jp      nz,ls_syntax
+                inc     hl
                 ld      ix,p0_str_arg
                 call    p1cb                ; HL = the string's text, E = its length
                 ld      a,e
@@ -168,7 +170,7 @@ scr_missing:                                ; loc_missing: ERR 24
 
 ; scr_skip_comma -- a local copy of main's skip_comma: Z iff `,` is next, HL past
 ; blanks, A = (HL); BC, DE, IX kept. The blank skip is ovf_skipsp
-; (overflow/deftype.asm).
+; (overflow/grstmt.asm).
 scr_skip_comma:
                 call    ovf_skipsp
                 cp      ','
@@ -180,10 +182,9 @@ scr_skip_comma:
 ; ===========================================================================
 scr_screen:
     IF G7_RESIDENT
-                xor     a                   ; the first trailing argument is the
-                ld      (GFX_SARGN),a       ; sprite size: count the slots from 0
+                xor     a
+                ld      (GFX_SARGN),a
     ENDIF
-                inc     hl                  ; past the SCREEN token
                 ld      ix,p0_req_operand
                 call    p1cb                ; bare `SCREEN` / `SCREEN :` -> ERR 24 (an
                                             ; argument list that ends where a value
@@ -194,7 +195,7 @@ scr_screen:
                 ; expression first (`SCREEN 0*(1/0)` never applies the mode on either
                 ; reference), then ERR 6 past int16, then ERR 5 outside 0..255; it
                 ; truncates (`SCREEN 1.6` -> 1). See spec-basic-screenerr.md §8.
-                ld      ix,p0_eval_byte_checked
+                ld      ix,p0_eval_byte_arg
                 call    p1cb                ; A = E = the mode, 0..255, or aborts
                 cp      4
                 jp      nc,ls_illegal       ; an MSX1 has modes 0..3 -> ERR 5 (`4` is
@@ -231,7 +232,7 @@ scs_extra:                                  ; the trailing arguments
                 jr      z,scs_extra
                 ; The trailing arguments are checked bytes as well: `SCREEN
                 ; 1,,70000` is ERR 6 and `SCREEN 1,,300` ERR 5, on both references.
-                ld      ix,p0_eval_byte_checked
+                ld      ix,p0_eval_byte_arg
                 call    p1cb                ; DE = the argument (D=0, E=byte)
     IF G7_RESIDENT
                 push    hl
@@ -291,12 +292,12 @@ scr_color:
                 push    hl                  ; (main's clr_prep) snapshot FORCLR+BAKCLR
                 ld      hl,(FORCLR)         ; into the shadow: an omitted fg/bg is
                 ld      (CLR_SAVE),hl       ; published back unchanged
-                pop     hl
-                ld      ix,p0_stmt_bare_end
-                call    p1cb                ; past COLOR; Z iff the statement ends
                 ; A bare `COLOR` is `Missing operand` (ERR 24 on both references), not a re-apply.
+                pop     hl
+                dec     hl
+                call    p0_chrgtr
                 jp      z,scr_missing
-                cp      ','                 ; "COLOR ,bg" -> fg omitted
+                cp      ','
                 jr      z,scc_bg
                 call    scc_eval            ; DE = foreground, validated 0..15
                 ld      a,e
@@ -313,11 +314,10 @@ scc_bg:
                 ld      (CLR_SAVE+1),a      ; the shadow, not the sysvar
                 call    scr_skip_comma
                 jr      nz,scc_end
-scc_bd:
-                ld      ix,p0_stmt_bare_end
-                call    p1cb                ; past the comma; Z iff the statement ends
                 ; A trailing comma is `Missing operand`: `COLOR 15,4,` and
                 ; `COLOR ,,` are ERR 24 on both references.
+scc_bd:
+                call    p0_chrgtr
                 jp      z,scr_missing
                 call    scc_eval            ; DE = border, validated 0..15
                 ld      a,e
@@ -347,7 +347,7 @@ scc_apply:
 ; `COLOR=NEW` / `COLOR=` / `COLOR=,1` are Syntax
 ; error on both references, raised by the eval.
 scc_eval:
-                ld      ix,p0_eval_byte_checked
+                ld      ix,p0_eval_byte_arg
                 call    p1cb                ; DE = the byte
                 ld      a,e
                 and     $F0
@@ -361,13 +361,13 @@ scc_eval:
 ; (LINL40 for SCREEN 0 and every graphics mode, LINL32 for SCREEN 1), then
 ; re-inits the screen so the new width is programmed into the VDP.
 scr_width:
-                ld      ix,p0_stmt_bare_end
-                call    p1cb                ; past WIDTH; Z iff the statement ends
-                jp      z,scr_missing       ; bare WIDTH -> ERR 24
+                dec     hl
+                call    p0_chrgtr
+                jp      z,scr_missing
                 ; An error in the expression first (`WIDTH 70000+0*(1/0)` is
                 ; Division by zero on both references, `WIDTH "40"` Type mismatch),
                 ; then ERR 6 past int16, ERR 5 at 256..
-                ld      ix,p0_eval_byte_checked
+                ld      ix,p0_eval_byte_arg
                 call    p1cb                ; A = the width
                 ld      b,a
                 dec     a                   ; C = width - 1: `WIDTH 0` wraps to 255,

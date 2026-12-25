@@ -50,25 +50,23 @@
 ; no expression writes, and copied to the stack as the newest frame.
 ; A `(` behind the name (`FOR A(1)=`) fails the `=` test.
 ex_for:
-                inc     hl                  ; past the FOR token
                 call    req_letter
-                call    var_name_key        ; BC = the name, (VARTYPE) = its type
+                call    vnk_paren           ; BC = the name, (VARTYPE) = its type; an element is a Syntax error at its `(`
                 call    ptg_scalar          ; DE = the variable's value, A = its type
                 cp      DEFTBL_STR
                 jp      z,type_mismatch_error
                 ld      (FOR_CUR+FRM_KIND),a
                 ld      (FOR_CUR+FRM_VALUE),de
-                call    let_val             ; the start, as LET stores it: the references go through LET here too
-                call    skip_spaces
-                cp      TO_TOKEN
-                jp      nz,stmt_error
-                call    inc_eval
+                call    let_val             ; the start, as LET stores it: the references go through LET's code too
+                rst     $08
+                db      TO_TOKEN
+                call    eval
                 push    hl
                 ld      hl,FOR_CUR+FRM_LIMIT
                 call    for_slot
                 pop     hl
                 call    set_factyp2         ; no STEP: the integer 1
-                call    skip_spaces
+                ld      a,(hl)
                 ld      de,1
                 cp      STEP_TOKEN
                 call    z,inc_eval

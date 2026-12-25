@@ -44,15 +44,10 @@
 ; `POKE 100,` is accepted elsewhere where the reference says "Missing
 ; operand", but `TIME=` must be correct where it stands.
 ex_time_assign:
-                rst    $10                ; past the TIME token
-                cp      EQ_TOKEN
-                jr      nz,tm_err2          ; `TIME` bare / `TIME 5` / `TIME(1)=5` -> ERR 2
-                rst    $10     
-                or      a
-                jr      z,tm_err24          ; `TIME=` at end of line -> Missing operand
-                cp      ':'
-                jr      z,tm_err24          ; `TIME=:PRINT 1` -> likewise
-                call    eval_addr           ; DE = value in the ADDRESS domain
+                rst     $08
+                db      EQ_TOKEN
+                jp      z,loc_missing       ; `TIME=`: Missing operand
+                call    eval_addr
                 ; --- the store, guarded --------------------------------------
                 ; `ld (JIFFY),de` is two byte writes and the timer ISR ticks
                 ; between them, so an unguarded store can tear mid-word (same idiom as sound.asm
@@ -64,11 +59,5 @@ ex_time_assign:
                 ei
                 ret
 
-tm_err2:
-                ld      a,2                 ; Syntax error   (trappable, not stmt_error:
-                db      $01                 ; a program can ON ERROR its own bad TIME);
                                             ; ld bc,nn: steps over the next 2-byte load
-tm_err24:
-                ld      a,24                ; Missing operand
-                jp      raise_error
 

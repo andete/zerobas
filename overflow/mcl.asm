@@ -322,9 +322,6 @@ mcl_range:
 ; ===========================================================================
 dr_draw:
                 ei
-                inc     hl
-                ld      ix,p0_skip_spaces
-                call    p1cb
                 ld      ix,p0_gfx_mode_gate
                 call    p1cb
                 call    mcl_string
@@ -521,7 +518,6 @@ PL_X_KEPT        equ     2                   ; so many X may a voice be in when 
 
 pl_play:
                 ei
-                inc     hl
                 push    hl
                 ld      a,3
 pl_clear:
@@ -553,7 +549,7 @@ pl_arg:
                 jr      nz,pl_arg
                 jp      ls_trsyntax
 pl_go:
-                ld      ix,p0_end_or_syntax
+                ld      ix,p0_stmt_must_end
                 call    p1cb
                 push    hl
                 ld      (SAVSP),sp

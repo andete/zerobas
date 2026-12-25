@@ -9,7 +9,6 @@
 ; references. On MSX2 it sounds what SET BEEP chose.
 ; Evidence: evidence/soundreset_probe.out.
 ex_beep:
-                inc     hl                  ; past the BEEP token
                 push    hl
                 call    BEEP
                 pop     hl

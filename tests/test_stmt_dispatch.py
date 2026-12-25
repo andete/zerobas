@@ -29,8 +29,8 @@ Method: two halves, both needed.
 `dw` targets are also resolved against the symbol file, so an address that is
 not any `ex_*` label is reported rather than accepted.
 
-Oracle: the dispatch contract itself. A handler's `in:` is HL = the statement
-cursor, and control arrives by jump, not call. No reference ROM is involved.
+Oracle: the dispatch contract itself, as measured on the references
+(evidence/subentry_probe.out). No reference ROM is involved here.
 
 Run:  python3 tests/test_stmt_dispatch.py     (or `make unit-test`)
 """
@@ -43,7 +43,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
-from msxtest import MAIN_BASE, Machine, assemble_main  # noqa: E402
+from msxtest import MAIN_BASE, Machine, StackLost, assemble_main  # noqa: E402
 
 # --- the independent expectation ------------------------------------------
 # Recovered mechanically from the old `cp`/`jp z` chain (pairing each
@@ -54,8 +54,6 @@ from msxtest import MAIN_BASE, Machine, assemble_main  # noqa: E402
 # Adding a statement means adding a row here: a new statement must not be able
 # to appear in the dispatch without the gate being told.
 EXPECTED = [
-    # exec_stmt's own `:` arm (es_sep: SAVTXT, then the dispatch again).
-    ('COLON', 'es_sep'),
     # WAIT is not in the old chain: the statement did not exist then.
     ('WAIT_TOKEN', 'ex_wait'),
     ('BLOAD_TOKEN', 'ex_bload'),
@@ -131,7 +129,7 @@ EXPECTED = [
     ('STOP_TOKEN', 'ex_stop'),
     ('CONT_TOKEN', 'ex_cont'),
     ('ELSE_TOKEN', 'ex_else'),
-    ('LET_TOKEN', 'ex_letkw'),
+    ('LET_TOKEN', 'ex_let'),
     ('PEEK_PREFIX', 'ex_ff_stmt'),
     ('DIM_TOKEN', 'ex_dim'),
     ('ERASE_TOKEN', 'ex_erase'),
@@ -215,6 +213,10 @@ def handler_names(m):
     return byaddr
 
 
+class _Raised(Exception):
+    """An error was raised; it never returns to the statement."""
+
+
 def check_build(tag, rom_base):
     rom, sym = tp(f"zb_disp_{tag}.rom"), tp(f"zb_disp_{tag}.sym")
     assemble_main(rom, sym)
@@ -293,83 +295,80 @@ def check_build(tag, rom_base):
     # --- behavioural: every entry actually dispatches ---------------------
     # Rows and the code-dispatched specials; for the specials this is the only
     # assertion, since there is no table byte to compare.
-    for tok, addr in dispatch:
-        arrived, regs, back = [], [], []
+    #
+    # The contract, as measured on the references (evidence/subentry_probe.out):
+    # HL = the first character behind the word, A = that character, Z when the
+    # statement ends there, C = the token. `_` and the $FF prefix are entered
+    # with HL on the byte itself. A statement's RET goes to exec_stmt; a row that
+    # is a disk hook has Illegal function call in front of that.
+    def run(line, addr, end):
+        """exec_stmt on `line`; the arrivals at addr as (registers, stack words)."""
         mm = Machine(rom, sym, rom_base=rom_base)
+        seen = []
 
-        def _at(_m, a=addr, _arr=arrived, _rg=regs):
-            _arr.append(a)
-            _rg.append({"a": _m.cpu.a, "hl": _m.cpu.hl, "f": _m.cpu.f})
-            back.append(_m.mem[_m.cpu.sp] + 256 * _m.mem[_m.cpu.sp + 1])
-            _m.cpu.hl = BUF + 1             # the handler leaves the cursor on the line's end
-
-        mm.trap(addr, _at)
-        # A handler's RET goes to exec_stmt, whose address the dispatch leaves on the stack; the line's end ends the run.
-        mm.poke(BUF, bytes([tok, 0x00]))
+        def at(_m):
+            c = _m.cpu
+            words = [_m.mem[c.sp + i] + 256 * _m.mem[c.sp + i + 1] for i in (0, 2)]
+            seen.append(({"a": c.a, "hl": c.hl, "z": bool(c.f & 0x40), "c": c.bc & 0xFF}, words))
+            c.hl = end                      # the handler leaves the cursor on the line's end
+            if addr >= 0xFD9A:              # and a disk ROM drops the word under its hook
+                c.sp += 2
+        if addr == mm.addr("stmt_error"):   # it does not come back: SP goes to the test's own return address
+            def at(_m, base=at):
+                base(_m)
+                raise _Raised
+        mm.trap(addr, at)
+        mm.trap(mm.addr("rp_end"), lambda _m: None)     # the program's end: back to this test
+        mm.poke(BUF, bytes(line) + bytes(4))
         try:
             mm.call("exec_stmt", hl=BUF)
-        except RuntimeError as e:
-            fails.append(f"token ${tok:02X} -> {names[addr][0] if addr in names else addr:}: {e}")
-            continue
-        if arrived != [addr]:
-            got = "nothing" if not arrived else ", ".join(f"${x:04X}" for x in arrived)
-            want = names.get(addr, [f"${addr:04X}"])[0]
-            fails.append(f"token ${tok:02X} should reach {want} (${addr:04X}) "
-                         f"but reached {got}")
-        elif regs:
-            # The entry register contract, which arrival alone cannot see. The
-            # `cp`/`jp z` chain left A = the statement token, HL = the cursor
-            # and Z set; a handler reading A on entry would break silently under
-            # a dispatch that clobbers it, so the contract is asserted.
-            r = regs[0]
-            if back[0] != mm.addr("exec_stmt"):
-                fails.append(f"token ${tok:02X}: the handler's RET would go to ${back[0]:04X}, not to exec_stmt")
-            if r["a"] != tok:
-                fails.append(f"token ${tok:02X} -> {names.get(addr,['?'])[0]}: "
-                             f"entered with A=${r['a']:02X}, but the chain "
-                             f"entered handlers with A = the statement token")
-            if r["hl"] != BUF:
-                fails.append(f"token ${tok:02X} -> {names.get(addr,['?'])[0]}: "
-                             f"entered with HL=${r['hl']:04X}, want the cursor "
-                             f"${BUF:04X}")
-            if not (r["f"] & 0x40):
-                fails.append(f"token ${tok:02X} -> {names.get(addr,['?'])[0]}: "
-                             f"entered with Z clear; the chain arrived via "
-                             f"`jp z` so Z was always set")
+        except _Raised:
+            pass
+        return mm, seen
+
+    for tok, addr in dispatch:
+        who = f"token ${tok:02X} -> {names.get(addr, [f'${addr:04X}'])[0]}"
+        special = tok not in got
+        for rest in (b"", b"X"):
+            line = bytes([0x3A, tok]) + rest
+            try:
+                mm, seen = run(line, addr, BUF + len(line))
+            except (RuntimeError, StackLost) as e:
+                fails.append(f"{who}: {e}")
+                continue
+            if len(seen) != 1:
+                fails.append(f"{who} should be reached once, and was {len(seen)} times")
+                continue
+            r, words = seen[0]
+            back = [mm.addr("exec_stmt")]
+            if addr >= 0xFD9A:
+                back = [mm.addr("gb_illegal")] + back
+            if words[:len(back)] != back:
+                fails.append(f"{who}: the words under it are {[f'${w:04X}' for w in words]}")
+            want_hl = BUF + 1 if special else BUF + 2
+            if addr >= 0xFD9A:
+                r["c"] = tok                # (a hook gets no token)
+            if r["hl"] != want_hl or r["c"] != tok:
+                fails.append(f"{who}: entered with HL=${r['hl']:04X} C=${r['c']:02X}, want ${want_hl:04X} ${tok:02X}")
+            if not special and (r["a"] != (rest or bytes(1))[0] or r["z"] != (not rest)):
+                fails.append(f"{who}: entered with A=${r['a']:02X} Z={r['z']} in front of {rest!r}")
 
     # --- the two tails: not-a-token letter, and not-a-token non-letter ----
     # `A` (a bare letter) must reach ex_let; a non-letter, non-token byte must
-    # reach stmt_error. These are the paths the table search falls through to; a
-    # search loop that never terminates would break them without breaking any
-    # row above.
+    # reach stmt_error.
     for byte_, want in ((ord('A'), "ex_let"), (ord('+'), "stmt_error")):
         if byte_ in toks:
             fails.append(f"test bug: ${byte_:02X} is itself a table token")
             continue
-        arrived = []
-        mm = Machine(rom, sym, rom_base=rom_base)
+        _, seen = run([0x3A, byte_], m.addr(want), BUF + 2)
+        if len(seen) != 1:
+            fails.append(f"a non-token ${byte_:02X} ('{chr(byte_)}') reached {want} {len(seen)} times")
 
-        def _there(_m, _arr=arrived):
-            _arr.append(1)
-            _m.cpu.hl = BUF + 1
-
-        mm.trap(mm.addr(want), _there)
-        mm.poke(BUF, bytes([byte_, 0x00]))
-        mm.call("exec_stmt", hl=BUF)
-        if not arrived:
-            fails.append(f"a non-token ${byte_:02X} ('{chr(byte_)}') did not "
-                         f"reach {want} -- the table-search fallthrough is broken")
-
-    # --- end of line must return without dispatching anything -------------
-    mm = Machine(rom, sym, rom_base=rom_base)
-    hit = []
-    for _, addr in dispatch:
-        mm.trap(addr, lambda _m, a=addr: hit.append(a))
-    mm.poke(BUF, bytes([0x00]))
-    mm.call("exec_stmt", hl=BUF)
-    if hit:
-        fails.append(f"an empty statement dispatched to ${hit[0]:04X} instead "
-                     f"of returning to the prompt")
+    # --- an empty statement dispatches nothing, and text behind a statement is a Syntax error ---
+    for line, want in ((b":", 0), (b"X", 1)):
+        _, seen = run(line, stmt_error, BUF + 1)
+        if len(seen) != want:
+            fails.append(f"{line!r} in front of a statement: stmt_error reached {len(seen)} times, want {want}")
 
     return table, fails
 

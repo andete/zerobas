@@ -8,7 +8,6 @@
 ; AUTO is a state of the prompt: from here on it writes the numbers (auto_num, basic/program.asm). `AUTO` alone starts at 10, `AUTO ,5`
 ; at 0; a comma without a step keeps the last one.
 ex_auto:
-                rst     $10
                 ld      de,0
                 call    prg_num
                 push    de                  ; [first]

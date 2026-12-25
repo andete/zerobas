@@ -103,9 +103,8 @@ cells along the way that zerobas does not.
 
 ## Where it lives
 
-`do_poke` in [basic/poke.asm](../../basic/poke.asm), entered from `ex_poke` in
-[basic/interp.asm](../../basic/interp.asm). The value check is the shared
-`eval_byte_checked`.
+`ex_poke` in [basic/poke.asm](../../basic/poke.asm). The value check is the shared
+`eval_byte_arg`.
 
 ## Related concepts
 

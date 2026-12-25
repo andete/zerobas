@@ -31,13 +31,13 @@ ex_on_stop:
 ex_on_sprite:
                 ld      de,ZTRAP+ZTI_SPRITE*ZTRAP_ENTSZ+1
     ENDIF
-tt_eos_common:                              ; DE = &entry.handler; HL on the event token
-                inc     hl                  ; past STOP_TOKEN / SPRITE_TOKEN
-tt_eos_gosub:                               ; ON INTERVAL enters here (DE = its field)
-                push    de                  ; (req_gosub reads no DE)
-                call    req_gosub
-                call    skip_spaces
-                call    tt_line_link        ; CF=1 -> DE = handler LINK
+tt_eos_common:
+                rst     $10
+tt_eos_gosub:                               ; HL on GOSUB, DE = the entry's address
+                rst     $08
+                db      GOSUB_TOKEN
+                push    de
+                call    tt_line_link
                 jr      c,tt_eos_store
                 ld      de,0
 tt_eos_store:
@@ -86,8 +86,9 @@ ex_on_key:
 ex_on_strig:
                 ld      bc,5*256+0          ; B = slot limit, C = slot index 0..4
 tt_trap_in:
-                inc     hl                  ; past the STRIG selector byte / KEY token
-                call    req_gosub
+                rst     $10
+                rst     $08
+                db      GOSUB_TOKEN
 tt_eostr_lp:
                 call    skip_spaces
                 push    bc                  ; tt_line_link clobbers BC (find_line_bc)
@@ -116,9 +117,8 @@ tt_eostr_idx:                               ; A = the ZTRAP index
                 ld      (hl),d
                 pop     hl                  ; HL = cursor
                 inc     c
-                call    skip_comma          ; another slot? Z iff `,`
-                ret     nz                  ; no -> statement done, continue the line
-                inc     hl                  ; consume the comma
+                call    skip_comma          ; another slot?
+                ret     nz
                 ld      a,c
                 cp      b                   ; slots 0..B-1 only
                 jp      nc,trap_syntax      ; a 6th STRIG slot -> trappable ERR 2
@@ -173,12 +173,10 @@ tt_entry_paren:
                 add     a,low ZTRAP
                 ld      e,a
                 ld      d,high ZTRAP        ; DE = the entry pointer, kept to the end
-                call    skip_spaces
-                cp      ')'
-                jp      nz,trap_syntax
-                rst     $10                 ; past `)` (CHRGTR)
 ; tt_onoff -- ON | OFF | STOP at HL -> A = the state, HL = DE on entry, DE = the
 ; cursor past the sub-keyword; anything else is ERR 2. INTERVAL calls it too.
+                rst     $08
+                db      ')'
 tt_onoff:
                 call    onoff_decode        ; A = the state; CF=0 on junk (DE kept)
                 jp      nc,trap_syntax      ; bare `STRIG(n)` / `KEY(n)` -> ERR 2

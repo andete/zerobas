@@ -80,9 +80,6 @@
 ; as KILL's does. Unclaimed, the cell's `ret` comes back here: Illegal function call, which the diskless
 ; VG-8020 answers to `FIELD` and to `FIELD#1,2 AS A$` alike (measured), before any parse.
 ; Evidence: evidence/fieldram_run.out.
-ex_field:
-                ld      de,H_FIELD
-                jp      stmt_hook
 
     IF BASICINT_PINS
 ; The code from here to the $73AC pin is laid out by tools/pin_plan.py with no pad.
@@ -109,42 +106,28 @@ ex_field:
 ;   it with (evidence/AE_dget_verb.out).
 GP_VERB_GET     equ     $91
 GP_VERB_PUT     equ     $06
-ex_put:
-    IF G7_RESIDENT
                 ; `PUT SPRITE ...` is a graphics statement, not a record write: PUT
                 ; and SPRITE are told apart at run time on the token that follows
                 ; (basic/graphics.asm ex_put_sprite).
-                push    hl
-                rst    $10
+ex_put:
+    IF G7_RESIDENT
                 cp      SPRITE_TOKEN
-                jr      z,pus_is_sprite
-                pop     hl
+                jp      z,ex_put_sprite
     ENDIF
                 ld      a,GP_VERB_PUT
                 jr      gp_common
-    IF G7_RESIDENT
-pus_is_sprite:
-                pop     af                  ; drop the guarded PUT-token cursor
-                jp      ex_put_sprite       ; HL is ON the SPRITE token
-    ENDIF
 ex_get:
     IF DEFINED MSX2_BASIC
-                rst     $10
-                ld      ix,$01B1            ; GET DATE and GET TIME; CF: it is neither, and HL is as it was
-                call    $015F
+                ld      ix,$01B1            ; the sub-ROM's GET DATE and GET TIME
+                call    $015F               ; EXTROM
                 ret     nc
-                dec     hl
     ENDIF
                 ld      a,GP_VERB_GET
 gp_common:
-                push    af                  ; the verb, C at the hook
-                rst    $10                ; past the GET/PUT token
-                cp      '#'
-                jr      nz,gp_nochan
-                inc     hl
-gp_nochan:
-                call    eval_byte_arg       ; DE = channel
-                call    fch_check           ; ERR 5 / 59 / 52
+                push    af
+                ld      a,(hl)
+                call    file_num
+                call    fch_check
                 ; the file must be open RANDOM: not open is 59, open but not RANDOM 61, a built-in device's 58.
                 push    hl                  ; the text at `,r` or the statement's end
                 call    fch_mode_class      ; HL = the block, A = the mode; CF = a device
@@ -210,7 +193,7 @@ stmt_table:
                 dw      ex_input          ; $85 INPUT_TOKEN
                 dw      ex_dim            ; $86 DIM_TOKEN
                 dw      ex_read           ; $87 READ_TOKEN
-                dw      ex_letkw          ; $88 LET_TOKEN
+                dw      ex_let
                 dw      ex_goto           ; $89 GOTO_TOKEN
                 dw      ex_run            ; $8A RUN_TOKEN
                 dw      ex_if             ; $8B IF_TOKEN
@@ -360,14 +343,6 @@ basicint_tapst:
 ; ===========================================================================
 ; Each verb calls its own hook cell with HL past the token; the handler leaves through NEWSTT. Unclaimed:
 ; Illegal function call. Measured diskless: the VG-8020 answers ERR 5 to `LSET A$="X"` and `RSET A$="X"`.
-ex_lset:
-                inc     hl                  ; past the token: the handler's text
-                ld      de,H_LSET
-                jp      sth_call
-ex_rset:
-                inc     hl
-                ld      de,H_RSET
-                jp      sth_call
 
 ; MS-BASIC's two newline locations, which a disk ROM's FILES calls (CALBAS) to end its rows: $7323 a new line
 ; unless the cursor is at the line's start (TTYPOS 0), $7328 always one (CR LF).
@@ -422,13 +397,6 @@ basicint_run:
     IF BASICINT_PINS
                 include "basic/mschan-len.inc"
     ENDIF
-; --- inc_skip_paren: inc_skip, then "is it `(`?" -- Z iff '(' is next ----------
-; Same flags contract as skip_comma: A = the byte, Z iff it is '(' -- every
-; caller branches on NZ.
-inc_skip_paren:
-                rst     $10                 ; CHRGTR: inc hl + skip spaces
-                cp      '('
-                ret
     IF BASICINT_PINS
 ; Pin $73E5: the reference's PLAY body, which A View to a Kill CALLs with HL at
 ; its own "..." arguments.

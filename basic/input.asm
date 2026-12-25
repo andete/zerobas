@@ -58,10 +58,9 @@ inpc_pscan:
                 cp      '"'
                 jr      nz,inpc_pscan
                 call    skip_spaces
-                cp      ';'
-                jp      nz,stmt_error       ; a prompt must be followed by ';'
-                inc     hl                  ; past the ';'
-                ex      (sp),hl             ; HL = the literal, [past the ';']
+                rst     $08
+                db      ';'
+                ex      (sp),hl
 inpc_plit:
                 ld      a,(hl)
                 inc     hl
@@ -110,8 +109,7 @@ inpc_vnext:
                 pop     bc                  ; drop varstart
                 ret
 inpc_morevars:
-                inc     hl                  ; past the ',' in the program text
-                push    hl                  ; guard textcur across inpc_more_input
+                push    hl
                 call    inpc_more_input     ; ZF=1 iff a field is available for the next var
                 pop     hl
                 jr      z,inpc_vloop        ; more input -> read the next variable
@@ -428,10 +426,10 @@ exp_pad:
 ; (Illegal function call) in-int16 but negative or >255. Both abort; neither returns.
 exp_pos_arg:
                 call    inc_eval            ; DE = argument, HL advanced
-                call    get_byte_arg        ; A = n, or abort (ERR 6 / ERR 5)
-                push    af
-                call    close_paren         ; skip, `)` or ERR 2, past it
-                pop     af
+                call    get_byte_arg        ; E = n, or abort (ERR 6 / ERR 5)
+                rst     $08
+                db      ')'
+                ld      a,e
                 ret
 ; exp_pos_syn is an alias of pl_syntax (`ld a,2 / jp raise_error`); its equ is in
 ; basic/aliases-early.inc.

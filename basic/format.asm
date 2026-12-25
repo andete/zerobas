@@ -15,10 +15,9 @@
 
 ; --- ex_call / _<name> -- extended-statement dispatch -----------------------
 ; HL -> the CALL token (ex_call) or the '_' char (ex_call_us).
+ex_call_us:                                 ; HL on the `_`
+                rst     $10
 ex_call:
-ex_call_us:
-                inc     hl                  ; past the CALL token, or past '_'
-                call    skip_spaces
                 ld      de,PROCNM
                 ld      b,15
 exn_lp:

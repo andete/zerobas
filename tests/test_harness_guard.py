@@ -23,10 +23,10 @@ Three rows, and all three are load-bearing:
   R1  THE KNIFE     -- hand-poked `ld sp,($F000)` with $F000 holding 0 must raise
                        StackLost, EARLY (not via the 2M guard). ROM-independent:
                        it tests the harness, which is the subject.
-  R2  GREEN CONTROL -- a poked `ret`, and a real do_poke success case, must pass
+  R2  GREEN CONTROL -- a poked `ret`, and a real ex_poke success case, must pass
                        cleanly with SP back at $F380. Without R2, R1 is also
                        satisfied by a guard that fires on everything.
-  R3  IN SITU       -- the actual D-CONTR case: do_poke with a comma-less token
+  R3  IN SITU       -- the actual D-CONTR case: ex_poke with a comma-less token
                        stream and the funnel NOT trapped must now raise instead
                        of running away. Knowingly coupled to poke.asm's error
                        path; that is what makes it able to catch the removal of
@@ -99,9 +99,9 @@ def r2_control():
     # POKE &HC600,5 -- HEX_TOKEN addr, comma, digit token, EOL (see test_poke.py).
     m2 = machine()
     m2.poke(BUF, bytes([0x0C, 0x00, 0xC6]) + b',' + bytes([0x11 + 5, 0x00]))
-    cpu = m2.call("do_poke", hl=BUF)
+    cpu = m2.call("ex_poke", hl=BUF)
     ok = m2.mem[0xC600] == 5 and cpu.sp == HARNESS_SP
-    fails += report(ok, "R2 control  do_poke success path unaffected",
+    fails += report(ok, "R2 control  ex_poke success path unaffected",
                     f"mem[$C600]={m2.mem[0xC600]:#04x}, SP={cpu.sp:#06x}"
                     + ("" if ok else f"   want $05 / {HARNESS_SP:#06x}"))
     return fails
@@ -113,7 +113,7 @@ def r3_in_situ():
     m.capture_chput()                            # absorb the error string
     m.poke(BUF, bytes([0x0C, 0x00, 0xC6, 0x00]))  # &HC600 then EOL: no comma
     try:
-        m.call("do_poke", hl=BUF)
+        m.call("ex_poke", hl=BUF)
     except StackLost as e:
         ok = e.sp == 0x0000 and e.steps < 100_000
         return report(ok, "R3 in situ  untrapped POKE abort funnel is LOUD",

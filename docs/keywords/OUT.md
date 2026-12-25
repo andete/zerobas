@@ -114,9 +114,8 @@ the way differ.
 
 ## Where it lives
 
-`do_out` in [basic/vdpio.asm](../../basic/vdpio.asm), entered from `ex_out` in
-[basic/interp.asm](../../basic/interp.asm). The value check is the shared
-`eval_byte_checked`; [`WAIT`](WAIT.md) sits beside it and shares its argument
+`ex_out` in [basic/vdpio.asm](../../basic/vdpio.asm). The value check is the shared
+`eval_byte_arg`; [`WAIT`](WAIT.md) sits beside it and shares its argument
 shape.
 
 ## Tests that cover it

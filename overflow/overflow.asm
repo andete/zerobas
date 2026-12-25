@@ -14,7 +14,7 @@
 ; append-only table of `jp` rows (ovf_p0_table at $0040 in page 0, ovf_p1_table
 ; at $4010 in page 1). Each tenant is its own source file, included in the page
 ; it runs in:
-;   page 1: the math functions (mathfn, fp_rnd), deftype, lofu32,
+;   page 1: the math functions (mathfn, fp_rnd), lofu32,
 ;           mcl, casmatch, title,
 ;           bload, save, errmsg, readline, cursor,
 ;           grpprt, edctrl, loadsave, tapeprog, scrstmt, beep, paint.
@@ -150,12 +150,12 @@ ovf_p0_table:
                 ret                             ; index 8: not used
                 nop
                 nop
-                ret                             ; index 9: retired (was deftype_tenant, now
-                nop                             ;   page-1 index 10, OVF_IDX_DEFTYPE).
-                nop                             ;   The row keeps its 3 B so 10.. stay put.
+                ret                         ; index 9: free
+                nop
+                nop
                 ret                             ; index 10: free
                 nop
-                nop                             ;   The row keeps its 3 B so 11.. stay put.
+                nop
                 ret                             ; index 11: retired (was BEEP's body, now in
                 nop                             ;   the overflow ROM's page 1). The row keeps
                 nop                             ;   its 3 B so 12.. stay put.
@@ -297,7 +297,9 @@ ovf_p1_table:
                 jp      math_wrap               ; 7 (OVF_IDX_COS) COS
                 jp      math_wrap               ; 8 (OVF_IDX_TAN) TAN
                 jp      math_wrap               ; 9 (OVF_IDX_RND) RND
-                jp      deftype_tenant          ; 10 (OVF_IDX_DEFTYPE) DEFINT / DEFSNG / DEFDBL / DEFSTR (overflow/deftype.asm)
+                ret                         ; index 10: free
+                nop
+                nop
                 ret                             ; 11: free
                 nop
                 nop
@@ -395,11 +397,6 @@ ovf_p1_ping:
 
 ; fp_rnd (docs/mathpack.md §7): its A/C constants are local data.
                 include "fp_rnd.asm"
-
-; DEFtype (index 10, overflow/deftype.asm): a pure parse + DEFTBL fill, its letter
-; test inline (the page-0 is_letter / upcase are unmapped here).
-                include "deftype.asm"
-
 
 ; casmatch_tenant (cassette name-match/data-skip engine, index 16,
 ; overflow/casmatch.asm; docs/spec-eviction-g5-space.md). A pure RAM+BIOS leaf, no

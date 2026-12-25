@@ -84,7 +84,6 @@ p1cb:
 ; --- LOAD, RUN "name", BLOAD: disk only -------------------------------------------
 ; H.PARD takes BLOAD over: the disk ROM knows it by the return address $6EC9
 ex_bload:
-                inc     hl
                 ld      bc,$6EC9
                 push    bc
                 jp      file_name
@@ -102,9 +101,20 @@ rnd_ext:
 pcz_file:                                   ; HL is on the stack
                 jp      pcz_pop
 
+; SYNCHR: C-BIOS's own stops at a wrong character, with a screen of its own.
+synchr:
+                ld      a,(hl)
+                ex      (sp),hl
+                cp      (hl)
+                inc     hl
+                ex      (sp),hl
+                jp      nz,stmt_error
+                rst     $10
+                ret
+
 ; --- KEY ------------------------------------------------------
 scr_key:                                    ; KEY ON and KEY OFF
-                call    stmt_bare_end
+                ld      a,(hl)
                 ld      ix,ERAFNK
                 cp      OFF_TOKEN
                 jr      z,sck_fnk

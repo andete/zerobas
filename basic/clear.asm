@@ -29,7 +29,6 @@
 ; The arguments are evaluated first (they may still read variables), then
 ; everything (VARTAB / DEFtbl / strings) is wiped, as NEW does.
 ex_clear:
-                call    stmt_bare_end       ; Z iff the statement ends here
                 jr      z,clr_done
                 ; No special case for a leading comma (docs/spec-basic-clrfix.md): `CLEAR ,200` is a Syntax error
                 ; on the VG-8020 and the CF-3300. The empty first argument reaches
@@ -53,9 +52,7 @@ ex_clear:
                 ld      de,(HIMEM)          ; "value" = the CURRENT ceiling
                 jr      clr_chk             ; (in range: only CLEAR, boot and the disk
                                             ; kernel store HIMEM, all inside the window)
-clr_himem:
                 ; Reached by `jr z,clr_himem` above (the comma).
-                rst    $10                ; past the comma
                 ; The value is coerced in the MSX address domain (docs/spec-basic-himdom.md),
                 ; -32768..65535 (as
                 ; basic/poke.asm): `CLEAR 200,50000` and `&HFFFF` are accepted on the
@@ -71,13 +68,14 @@ clr_himem:
                 ; The low edge is a range, not a sign test: &H9000 has bit 15 set like
                 ; -1 yet is accepted.
                 ; Evidence: evidence/himdom_probe.py.
-                call    eval_addr           ; DE = -32768..65535, else Overflow
+clr_himem:
+                call    eval_addr
 clr_chk:                                    ; both arms: [new] stacked, HL = cursor
-                push    hl                  ; guard the cursor across the arithmetic
                                             ; The statement must END here before the value
-                dec     hl                  ; is range-checked or acted on: `CLEAR 1,2,3` is
-                call    stmt_bare_end       ; ERR 2 (not 5), `CLEAR 200,&H8100,3` is 2 (not 7),
-                ld      a,2                 ; but an overflow still wins (`CLEAR 200,70000,3` = 6).
+                push    hl
+                dec     hl
+                rst     $10
+                ld      a,2
                 jr      nz,clr_h_set        ; raised before anything is stored
                                             ; Evidence: evidence/clear3_run.out.
                 ld      hl,CLR_HIMEM_TOP    ; value > $F380 -> ERR 5. No `or a`: both

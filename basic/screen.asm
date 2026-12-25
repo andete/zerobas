@@ -27,11 +27,10 @@
 ; guarded across every call.
 
 ; --- ex_cls: CLS -----------------------------------------------------------
-ex_cls:
                 ; The statement must end here BEFORE the screen goes: `CLS 1` /
                 ; `CLS=1` raise Syntax error with the screen intact on the VG-8020.
                 ; Evidence: evidence/stmteq_run.out.
-                call    stmt_bare_end       ; past the CLS token; Z iff 0 or ':'
+ex_cls:
                 jp      nz,stmt_error
                 push    hl
                 xor     a                   ; CLS requires the zero flag set on entry

@@ -62,30 +62,24 @@ seq_end:
                 jp      z,gp_past_eof       ; the end, and not one byte read -> 55
                 ret
 
-; --- ex_files / ex_lfiles --------------------------------------------------------
-; Both verbs share ONE hook cell (H_FILE) and one body (hk_files in disk.rom), which
-; tells them apart by A (1 = LFILES). They call H.FILE the way MS-BASIC does: HL = the text past the token;
-; FILES with A = CHRGTR's byte, LFILES with A = 1 and CHRGTR's flags. The disk ROM
-; decodes, raises its own errors and leaves through NEWSTT. There is one entry, so
-; the presence gate cannot be skipped by a second head.
+; --- FILES, LFILES and the other statements a disk ROM does -----------------------
+; Their rows in the statement table are the hooks themselves: H.FIELD, H.FILE, H.NAME, H.KILL, H.DSKO, H.LSET, H.RSET and,
+; on an MSX1, H.COPY. The run loop puts Illegal function call under the hook, for a machine with no disk ROM. A real disk
+; ROM drops that word, does the statement and leaves through the word below it (NEWSTT in MS-BASIC); ours leaves through
+; NEWSTT itself. FILES and LFILES share H.FILE: LFILES has A = 1 and CHRGTR's flags, FILES CHRGTR's A.
 ; Evidence: evidence/AE_fbfiles_entry.out, evidence/nodiskgap_probe.py.
+ex_files        equ     H_FILE
+ex_name         equ     H_NAME
+ex_kill         equ     H_KILL
+ex_field        equ     H_FIELD
+ex_dsko         equ     H_DSKO
+ex_lset         equ     H_LSET
+ex_rset         equ     H_RSET
 ex_lfiles:
-                call    zb_chrgtr
-                ld      a,1                 ; LFILES (`ld` keeps CHRGTR's flags)
-                ld      de,H_FILE
-                jr      sth_call
-ex_files:
-                ld      de,H_FILE
-; stmt_hook -- a statement a disk ROM does: the hook at DE called with HL = the text past the token and CHRGTR's A and
-; flags. The word under the hook's return goes on with the line at HL: a real disk ROM drops the return and leaves
-; through it (NEWSTT in MS-BASIC); ours leaves through NEWSTT itself. No disk ROM: Illegal function call.
-stmt_hook:
-                call    zb_chrgtr
-sth_call:
                 ld      bc,gb_illegal
                 push    bc
-                push    de
-                ret
+                ld      a,1                 ; (`ld` keeps CHRGTR's flags)
+                jp      H_FILE
 ; ===========================================================================
 ; Sequential file channel. Verbs:
 ;   OPEN "name" FOR INPUT  AS #n       open the named file for sequential read
@@ -187,8 +181,7 @@ hook_call:
                 pop     hl
                 ret
 hook_jp:        jp      (hl)
-basicint_play:                              ; the pinned $73E5's target (header:
-                dec     hl                  ; basic/missing.asm)
+basicint_play:                              ; $73E5's (basic/field.asm): HL on PLAY's text
                 ld      c,PLAY_TOKEN
                 call    scr_call
 bp_ret:
@@ -302,10 +295,10 @@ ms_namfil:                                  ; $6A0E
 ; A statement handler: page 1 is always BASIC's when it runs, and ex_on / ex_ff_stmt reach it by `jp`.
 ; --- STRIG(n) ON | OFF | STOP -----------------------------------------------------
 ex_strig_stmt:
-                call    inc_skip_paren      ; past the STRIG selector byte; Z iff `(`
-                jp      nz,trap_syntax
-                call    inc_eval            ; DE = n; HL past the expression
-                call    get_byte_arg        ; A = E = n (ERR 6 > int16, ERR 5 > 255/neg)
+                rst     $10
+                rst     $08
+                db      '('
+                call    eval_byte_arg
                 cp      5                   ; triggers 0..4
                 jp      nc,gb_illegal       ; STRIG(5..255) -> ERR 5
                 add     a,ZTI_STRIG0
@@ -502,10 +495,10 @@ ary_done:
     IF TRAPS_T5
 ; --- ON INTERVAL = <expr> GOSUB [<line>] -----------------------------------------
 ex_on_interval:
-                call    skip_eq             ; A = the next non-blank; Z iff `=`
-                jp      nz,trap_syntax      ; `ON INTERVAL GOSUB 800` -> ERR 2
-                inc     hl
-                call    eval_addr           ; DE = n (checked address domain)
+                call    skip_spaces
+                rst     $08
+                db      EQ_TOKEN
+                call    eval_addr
                 ld      a,d
                 or      e
                 jp      z,gb_illegal        ; ON INTERVAL=0 -> Illegal function call
@@ -719,32 +712,26 @@ basicint_6cf3:
 ; Evidence: docs/spec-basic-graphics-g3.md §7, measured §11.1.
 ; After the LINE token, an INPUT token ($85) means LINE INPUT; anything else (the graphics
 ; forms all begin with '(' ($28), '-' ($F2) or STEP ($DC)) is a graphics LINE.
-ex_line:
-                rst    $10                ; HL -> bytes after the LINE token
-                cp      INPUT_TOKEN         ; LINE must be followed by INPUT ...
-                jp      nz,ex_line_gfx      ; else it's a graphics LINE (graphics.asm)
-                inc     hl                  ; HL -> after INPUT
-                ld      a,1                 ; read mode = LINE (stop at CR only)
-                jr      input_common
-
 ; --- INPUT #n, A$  (file form only) ----------------------------------------
-ex_input:
-                inc     hl                  ; HL -> bytes after the INPUT token
-                xor     a                   ; read mode = field (stop at ',' or CR)
-input_common:
-                ld      (FCH_RDMODE),a
-                call    skip_spaces
-                cp      '#'                 ; file form (#n) vs the console form
-                jp      nz,input_console    ; console INPUT / LINE INPUT (basic/input.asm)
-                inc     hl
                 ; eval_byte_arg raises a fault in the channel-number expression here, before
                 ; the field is read, as the reference does: a string, an out-of-range value, a
                 ; Division by zero.
-                call    eval_byte_arg
-                push    de
-                call    req_comma           ; ERR 2 before the channel is looked at
-                dec     hl                  ; (inp_readvar takes it)
-                pop     de
+ex_line:
+                cp      INPUT_TOKEN         ; LINE must be followed by INPUT ...
+                jp      nz,ex_line_gfx      ; else it's a graphics LINE (graphics.asm)
+                rst     $10
+                ld      a,1                 ; read mode = LINE (stop at CR only)
+                jr      input_common
+ex_input:
+                xor     a                   ; read mode = field (stop at ',' or CR)
+input_common:
+                ld      (FCH_RDMODE),a
+                ld      a,(hl)
+                cp      '#'                      ; file form (#n) vs the console form
+                jp      nz,input_console    ; console INPUT / LINE INPUT (basic/input.asm)
+                call    file_num
+                rst     $08                 ; ERR 2 before the channel is looked at
+                db      ','
                 call    fch_check           ; D!=0 -> ERR 5, 0 -> ERR 59, > MAXF -> ERR 52
                 push    hl                  ; guard text cursor
                 call    fch_use             ; PTRFIL = the block; A = the mode; ERR 59 if not open
@@ -759,7 +746,6 @@ input_common:
 inp_opened:
                 pop     hl
 inp_readvar:
-                call    req_comma
                 call    req_letter
                 call    tgt_parse
                 push    hl                  ; [cursor]
@@ -957,9 +943,8 @@ init_filechan:
                 ld      a,1
                 ld      (MAXF),a            ; default ceiling = 1 (#1 always usable)
                 ret
-                ds      $6EC6 - 1 - $, $00
+                ds      $6EC6 - $, $00
 ex_bload:
-                inc     hl
                 call    file_name
                 ld      c,BLOAD_TOKEN       ; $6EC9
                 jr      bsv_tape
@@ -1175,19 +1160,12 @@ fcla_next:
 ; exit (NEWSTT). A claimed cell never returns here; an unclaimed one is a bare `ret`,
 ; so with no disk ROM the verb answers ERR 5 before any filename is evaluated.
 ; See basic/PROVENANCE.md §KILL.
-ex_kill:
-                ld      de,H_KILL
-                jp      stmt_hook
-
 ; --- NAME "old" AS "new" -- rename a file -----------------------------------
 ; The body is `hk_name` in disk/kernel.asm, reached through H_NAME, with the same
 ; hook protocol as KILL. The disk ROM looks the OLD file up first, then evaluates
 ; the NEW name (`NAME"X.DAT"AS 5` is ERR 53 with the old file absent, ERR 13 with it
 ; present; docs/spec-basic-dkname.md). See basic/PROVENANCE.md §NAME.
 ; Evidence: evidence/nameexist_probe.py, evidence/sweep_tranche65.py.
-ex_name:
-                ld      de,H_NAME
-                jp      stmt_hook
 
     IF BASICINT_PINS
 ; ex_new with the end_line_end it falls into. The copy in basic/program.asm is the ELSE arm.
@@ -1195,10 +1173,9 @@ ex_new:
                 ; NEW takes no argument: `20 NEW 1` is `Syntax error in 20` and the
                 ; program survives. The check comes FIRST, before anything is cleared.
                 ; Evidence: evidence/newarg_before.out.
-                call    stmt_bare_end       ; Z iff the statement ends here
-                jp      nz,stmt_error       ; anything else: ERR 2, nothing erased
-                call    clear_vars          ; NEW clears variables too
-                call    new_prog            ; then the stored program itself
+                jp      nz,stmt_error
+                call    clear_vars
+                call    new_prog
                                             ; falls into end_line_end
 end_line_end:
                 jp      repl_done

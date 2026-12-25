@@ -33,25 +33,19 @@
 ; toggle, otherwise start. ZTS_OFF/ZTS_ON are 0/1 (sysvars.inc), so onoff_decode's
 ; answer is the STMOTR argument as it stands.
 ex_motor:
-                rst    $10                ; past the MOTOR token
-                call    onoff_decode
-                jr      c,mot_onoff
                 ; Not ON/OFF/STOP. A bare MOTOR is the toggle form, but only at a
                 ; statement boundary: `MOTOR 1` and `MOTOR A` must not toggle and
                 ; swallow their argument. onoff_decode returns the original token
                 ; in A on the CF=0 path, so no re-read of (HL) is needed.
-                or      a
-                jr      z,mot_toggle        ; end of line
-                cp      COLON
-                jp      nz,trap_syntax      ; MOTOR <anything else> -> ERR 2
-mot_toggle:
-                ld      a,$FF               ; STMOTR: toggle
-                jr      mot_go
-mot_onoff:
-                cp      ZTS_STOP
-                jp      z,trap_syntax       ; MOTOR STOP -> ERR 2 (measured; SPRITE/KEY/STRIG
                                             ; accept STOP, this does not)
-                inc     hl                  ; consume the ON/OFF sub-keyword
+                ld      a,$FF               ; STMOTR: toggle
+                jr      z,mot_go            ; MOTOR alone
+                ld      a,(hl)
+                call    onoff_decode
+                jp      nc,trap_syntax      ; MOTOR 1, MOTOR A
+                cp      ZTS_STOP
+                jp      z,trap_syntax       ; MOTOR STOP is a Syntax error; SPRITE, KEY and STRIG take it
+                inc     hl
 mot_go:
                 push    hl                  ; guard the cursor across the BIOS call
                 call    STMOTR
@@ -77,7 +71,7 @@ mot_go:
 ;     LOCATE does not move that axis. `LOCATE 0` is a value, not an omission.
 ;   * a bare `LOCATE` is `Missing operand` (ERR 24), not a no-op and not a Syntax
 ;     error. So are `LOCATE ,`, `LOCATE ,,` and `LOCATE 5,3,`.
-;   * each argument goes through eval + eval_byte_checked, the measured two-stage
+;   * each argument goes through eval + eval_byte_arg, the measured two-stage
 ;     domain rule: `Overflow` beyond int16, `Illegal function call` outside 0..255
 ;     within it.
 ;   * all three arguments are parsed and domain-checked, THEN applied, and only
@@ -97,28 +91,25 @@ mot_go:
 ; POKEd sentinel):  LOCATE ,,0 -> CSRSW 0   ,,1 -> 1   ,,2 -> 1
 ; Evidence: evidence/csrsw_probe.py.
 ex_locate:
-                inc     hl                  ; past the LOCATE token
-                ; Seed from the current position: an omitted axis then keeps its
-                ; value with no per-argument present flag.
-                ld      a,(CSRX)
-                dec     a                   ; CSRX/CSRY are 1-BASED
-                ld      (LOC_COL),a
-                ld      a,(CSRY)
-                dec     a
-                ld      (LOC_ROW),a
+                ld      de,(CSRY)           ; E = the row, D = the column, from 1
+                dec     d
+                dec     e
+                push    de                  ; [the place, from 0]
                 call    loc_next
-                jr      c,loc_row           ; `LOCATE ,row` -- column omitted
-                ld      (LOC_COL),a
-                call    skip_comma          ; another argument? (Z: yes)
-                jr      nz,loc_end
-                inc     hl                  ; consume its comma
-loc_row:
-                call    loc_next
-                jr      c,loc_cur           ; `LOCATE col,,cursor` -- row omitted
-                ld      (LOC_ROW),a
+                jr      c,loc_row           ; `LOCATE ,row`
+                pop     de
+                ld      d,a
+                push    de
                 call    skip_comma
                 jr      nz,loc_end
-                inc     hl
+loc_row:
+                call    loc_next
+                jr      c,loc_cur           ; `LOCATE col,,cursor`
+                pop     de
+                ld      e,a
+                push    de
+                call    skip_comma
+                jr      nz,loc_end
 loc_cur:
                 call    loc_next            ; the cursor argument
                 jp      c,gfx_syntax        ; `LOCATE 1,1,,1`: nothing is applied
@@ -128,45 +119,28 @@ loc_cur:
                 ld      (CSRSW),a
                 jr      loc_apply
 loc_end:                                    ; `LOCATE 5,3X` moves nothing, but text after the
-                call    end_or_syntax       ; third argument is met after the move, as on the VG-8020
-; loc_apply: write the parsed position, each axis clamped to the screen, then
-; go on. The domain check (0..255, in loc_next) is separate from the clamp.
-; Evidence: evidence/before_error.out.
-loc_apply:
-                ; column: clamp to the current width (LINLEN), not a fixed 40.
-                ; Measured: WIDTH 40 -> 40/41/255 all land at col 39; WIDTH 32 ->
-                ; 32/39 both land at col 31.
+                call    stmt_must_end       ; third argument is met after the move, as on the VG-8020
+loc_apply:                                  ; past an edge is on the edge
+                pop     de
                 ld      a,(LINLEN)
-                dec     a                   ; A = the last usable column
-                ld      b,a
-                ld      a,(LOC_COL)
-                cp      b
-                jr      c,loc_col_set       ; wanted < last -> keep it
-                ld      a,b                 ; else clamp (wanted == last is a no-op
-                                            ; through this arm)
+                dec     a
+                cp      d
+                jr      c,loc_col_set
+                ld      a,d
 loc_col_set:
-                ld      (TTYPOS),a          ; the reference's LOCATE moves its 0-based print
-                                            ; column too (5,5 -> 5)
-                inc     a                   ; CSRX is 1-BASED
+                ld      (TTYPOS),a
+                inc     a
                 ld      (CSRX),a
-                ; row: clamp to the console's bottom row, CRTCNT - 1, which moves
-                ; with KEY (KEY ON reserves a row by decrementing CRTCNT), so the
-                ; clamp, the scroll and the screen editor read one bound. The
-                ; reference keeps CRTCNT at 24 and subtracts inside its BIOS; this
-                ; build moves the cell.
-                call    crt_rows            ; CRTCNT + CNSDFG, as the VG-8020 clamps
-                dec     a                   ; A = the last usable row
-                ld      b,a
-                ld      a,(LOC_ROW)
-                cp      b
-                jr      c,loc_row_set       ; wanted < bound -> keep it
-                ld      a,b                 ; else clamp (wanted == bound is a no-op
-                                            ; through this arm)
+                call    crt_rows
+                dec     a
+                cp      e
+                jr      c,loc_row_set
+                ld      a,e
 loc_row_set:
-                inc     a                   ; CSRY is 1-BASED
+                inc     a
                 ld      (CSRY),a
-                ret                         ; a fourth argument is its Syntax error, with the first
-                                            ; three applied (`LOCATE 1,1,1,1` moves to (1,1))
+                ret
+
 
 ; loc_next: parse ONE argument position.
 ;   out: CF=0 -> A = the argument's byte value (0..255)
@@ -185,7 +159,7 @@ loc_next:
                 cp      ','
                 jr      z,loc_omit
                 ; An argument position is a byte argument (docs/spec-basic-locarg.md §4).
-                jp      eval_byte_checked   ; A = E = 0..255 and CF = 0, or raises:
+                jp      eval_byte_arg   ; A = E = 0..255 and CF = 0, or raises:
                                             ; ERR 13 string, ERR 6 past int16,
                                             ; ERR 5 outside 0..255
 loc_omit:
@@ -194,12 +168,6 @@ loc_omit:
                 ret
 ; end_or_syntax: A = the character at the cursor. Returns at the end of the statement (0 or a
 ; colon), else raises a Syntax error: for a statement that looks before it acts.
-end_or_syntax:
-                or      a
-                ret     z
-                cp      COLON
-                ret     z
-                jp      gfx_syntax
 loc_missing:
                 ld      a,24                ; Missing operand (measured, spec §3)
                 jp      raise_error
@@ -239,12 +207,12 @@ loc_missing:
 ; `SWAP A,1` is Syntax error because 1 is not a variable. skip_spaces leaves A =
 ; the current character, so the guard is two instructions.
 ex_swap:
-                inc     hl                  ; past the SWAP token
                 call    req_letter          ; operand 1 not a name -> Syntax error
                 call    ptr_get
                 push    de                  ; [value 1]
                 push    af                  ; [value 1][type 1]
-                call    req_comma
+                rst     $08
+                db      ','
                 call    req_letter          ; operand 2 not a name -> Syntax error
                 ld      de,(ARYTAB)         ; the scalars' end, to see whether operand 2 is new
                 push    de
@@ -293,8 +261,7 @@ ex_troff:
                 xor     a
 tr_set:
                 ld      (TRACEFLAG),a
-                inc     hl
-                ret              ; past the TRON/TROFF token
+                ret
 
 ; --- trace_line: emit `[<lineno>]` for the line about to run ----------------
 ; Called from run_program's fresh-line entry (program.asm go_stmt) only, so a

@@ -216,33 +216,9 @@ req_letter:
                 ret     c                   ; a letter: hand it back untouched
                 jp      stmt_error          ; not a letter: the statement aborts
 
-; --- req_comma: see basic/str-engine.asm ---
-
-; --- req_gosub: the GOSUB keyword a TRAP statement requires ------------------
-; Shared by ON STOP (eos_common), ON INTERVAL= (ex_on_interval), ON STRIG
-; (ex_on_strig) and ON KEY (ex_on_key). `ON x GOTO|GOSUB` has its own `cp
-; gosub_token` because it takes either. The extra return address costs nothing on the failing path:
-; `trap_syntax` is `pl_syntax`, which is `ld a,2 / jp raise_error` and never
-; returns.
-req_gosub:
-                call    skip_spaces
-                cp      GOSUB_TOKEN
-                jp      nz,trap_syntax      ; no GOSUB: malformed trap statement
-                inc     hl                  ; consume it
-                ret
-
-; --- str_eval_next: step past the delimiter and evaluate the string ---------
-; Used by LET A$(i)= (arrays.asm), LSET/RSET (field.asm), LET A$= (interp.asm),
-; the MID$ statement (str-engine.asm) and INSTR's two string arguments
-; (str-engine.asm).
-;   in:  HL = ON the delimiter ('=' or ',') the caller has just matched.
-;   out: as str_eval: STRPTR -> the descriptor, HL past the expression.
-str_eval_next:
-                rst    $10                ; past the delimiter
-                jp      str_eval
 
 ; --- req_lineno: a line number is required at the cursor --------------------
-; Shared by RESUME <line> (ex_resume, below), GOTO (ex_goto_at), GOSUB (ex_gosub,
+; Shared by RESUME <line> (ex_resume, below), GOTO, GOSUB (ex_gosub,
 ; program.asm) and ON ERROR GOTO (ex_on_error, program.asm).
 ;   in:  A = the token at HL. Every caller already has it -- three from their own
 ;        `call skip_spaces`, and RESUME from the `cp NEXT_TOKEN` above its site.
@@ -301,26 +277,22 @@ is_lref:
 ;        empty: loc_missing owns that exit (ERR 24).
 ; Evidence: tools/ngram_sweep.py.
 req_operand:
-                call    skipsp_test
-                jp      z,loc_missing       ; the slot ENDS here -> ERR 24
-                cp      COLON
-                jp      z,loc_missing       ; `... :` likewise -> ERR 24
-                ret
+                dec     hl
+                rst     $10
+                ret     nz
+                jp      loc_missing         ; the statement ends here: ERR 24
 
 STMT_TABLE_ROWS equ     LOCATE_TOKEN - END_TOKEN + 1   ; the dense keyword-token range $81..$D8, one dw row each
 
-; --- skip_comma: skip_spaces, then "is it a comma?" ------------------------
-; Flags are the whole contract, and `ret` does not touch them: callers branch on Z
-; from the `cp`. A is the byte, HL is advanced past the spaces. skip_spaces
-; touches nothing but A/HL and its own return address.
-; Files that overflow/ or disk/ also include must not use it: a `call skip_comma`
-; inside an overflow ROM tenant would be a main-ROM escape.
-; The body must not itself be written as `call skip_spaces` / `cp ','` through
-; this helper's own label, or it recurses forever.
+; --- skip_comma: Z when HL is on a comma, and HL goes behind it --------------
+; HL is where a value or a variable ended, which is past any spaces. NZ: A = the character, HL still on it.
 skip_comma:
-                call    skip_spaces
+                ld      a,(hl)
                 cp      ','
+                ret     nz
+                inc     hl
                 ret
+
 ; --- upcase: fold A to uppercase if it is 'a'..'z' -------------------------
 ; Preserves BC/DE/HL. Entered only by `call`, leaves only by `ret`, emits no data
 ; and no `jr` or `djnz` crosses its boundary, so it is position-independent.
@@ -376,126 +348,95 @@ stmt_ret:
 ; A handler ends with a `ret`, HL on the `:` or the line's end: the word on the stack is exec_stmt. The references
 ; have NEWSTT there (evidence/progflow_probe.out, H.GONE).
 exec_stmt:
-                ; SAVTXT is not written here: a handler comes back with HL at the `:` (es_sep
-                ; records it) or at the line's end, and a THEN / ELSE clause keeps the IF's, as
-                ; MS-BASIC's NEWSTT does. rp_ran records a line's or a resumed statement's.
-                ; Evidence: docs/spec-basic-stmtpend.md.
-                ; A trap is dispatched between statements, not only between lines
-                ; (an ON INTERVAL=1 handler lands at every statement boundary of a
-                ; long line, as on the VG-8020). The STOP / CTRL-STOP latch is
-                ; checked at every statement boundary, then the trap test: one RAM
-                ; load in the no-trap case, before skipsp_test so A needs no saving.
-                ; Evidence: docs/decision-missing-class-slicing.md §4.
-                ; Each handler is reached by a `call` from exec_stmt, so it sees
-                ; that stack depth (es_latch's break path drops that one frame;
-                ; es_trap gets the stack exec_stmt called it with), and a latch
-                ; skips the trap test at that boundary (es_bl). A press es_latch
-                ; hands to a STOP trap fires at the next boundary.
-                ; Evidence: evidence/trapstmt_run.out.
+                ; HL is where the statement ended, or on a `:` or a line's end byte. The STOP / CTRL-STOP latch and the
+                ; traps are looked at here, between two statements, as on the references. Each is reached by a `call`, so it
+                ; sees the stack exec_stmt was called with ; a break drops that one frame. A press that goes to a STOP trap
+                ; fires at the next boundary.
+                ; Evidence: docs/decision-missing-class-slicing.md §4, evidence/trapstmt_run.out.
                 ld      a,(INTFLG)
                 or      a
                 jr      nz,es_bl
                 ld      a,(TRAPPEND)
                 or      a
                 call    nz,es_trap          ; basic/traps.asm; may not return
-es_disp:                                    ; a statement without the boundary's checks: a line's first, a
-                                            ; THEN or ELSE clause
-                ld      de,TEMPPOOL         ; the temp-descriptor stack is emptied at
-                ld      (TEMPPT),de        ; every statement boundary -- temps never
-                                            ; survive past the statement that created
-                                            ; them. Must use DE, not HL: HL is the
-                                            ; live statement cursor (in: HL = token
-                                            ; buffer). DE is dead on entry.
-es_skip:
-                call    skip_spaces         ; leading spaces are skipped (spec §5) --
-                or      a                   ; skipsp_test inline
-                jp      z,rp_ran            ; the line's end
-                ld      de,exec_stmt        ; where a handler's `ret` goes
-                push    de
-                ; The dispatch is a table search, 3 B per statement token. A handler
-                ; is entered with A = the statement token, HL = the cursor, Z set;
-                ; B and C are untouched. The token is compared against `(hl)` in
-                ; place, so no register is spent and A is never clobbered with the
-                ; handler's address byte. tests/test_stmt_dispatch.py asserts all
-                ; three.
-                ; Evidence: docs/spec-basic-speedprof.md.
-                ; An assignment is the commonest statement and never sits in the
-                ; table. A = the statement byte here (skip_spaces / or a / ret z
-                ; above), and tokenised text carries its identifiers upper-cased,
-                ; so a range test is the whole letter test.
-                sub     'A'
-                cp      26
-                jp      c,ex_let            ; a letter: assignment, no table walk
-                ; Indexed dispatch. The keyword statement tokens are dense: $81
-                ; (END) .. $D8 (LOCATE), 88 of them with no hole, so the handler's
-                ; row is the token itself, biased. A is already token-'A' from the
-                ; letter test, so one more `sub` biases it to token-$81; the three
-                ; non-keyword statement bytes (':', '_' and the $FF function prefix)
-                ; land outside 0..87. They are tested on the token itself, re-read
-                ; from the cursor (1 B), because a handler's `in:` contract is
-                ; A = the token (not the biased one).
-                sub     END_TOKEN-'A'       ; A = token - $81 (mod 256)
-                cp      STMT_TABLE_ROWS     ; 0..87 -> a keyword statement row
-                jr      c,es_idx
-                ld      a,(hl)              ; A = the token again
-                cp      COLON
-                jr      z,es_sep            ; ':' separator / empty statement
-                cp      '_'
-                jp      z,ex_call_us        ; _<name> -- the CALL abbreviation
-                cp      PEEK_PREFIX
-                jp      z,ex_ff_stmt        ; $FF -> MID$ / STRIG starting a statement
-es_noentry:                                 ; a letter never reaches here
-                jp      stmt_error
-; A `:` is one boundary, not two. The boundary work above (TEMPPT, the STOP
-; latch and trap test) ran with HL on the `:`, so re-running it for the statement
-; after it would change nothing. Past the `:` only SAVTXT (RESUME's statement start) is new; the
-; dispatch goes on from there. es_trap fires at the `:` (its handler resumes
-; there, and the `:` then dispatches the same statement), so no boundary loses its
-; trap test.
-es_sep:
-                ld      (SAVTXT),hl         ; the `:` before the statement, where MS-BASIC keeps it
+es_next:
+                ; A statement does its work and returns ; whether it ended there is looked at once, here. `A=1 B=2` sets A
+                ; and is then a Syntax error. Evidence: evidence/stmtend_probe.out.
+                dec     hl
+                rst     $10
+                jp      nz,stmt_error
+                ; SAVTXT is the boundary in front of the statement, where RESUME goes back to. A THEN or ELSE clause keeps
+                ; the IF's. Evidence: docs/spec-basic-stmtpend.md.
+                ld      (SAVTXT),hl
+                or      a
+                jr      nz,es_stmt
+                inc     hl                  ; a line's end: the next line's link. 0 is the program's end, or a typed line's
+                ld      a,(hl)
                 inc     hl
-                pop     de
-                jr      es_skip
-es_bl:
-                call    es_latch            ; basic/keytrap.asm (A = INTFLG)
-                jr      es_disp             ; no trap test at this boundary
-; The rows of stmt_table (basic/field.asm) never cross a 256-byte page (asserted
-; there), so the row's address is H = the table's page, L = its low byte + 2 x row:
-; no 16-bit add, no push / pop of the cursor. Out: HL = cursor, A = the token, Z
-; set, DE = the handler, B / C untouched.
-es_idx:
-                add     a,a                 ; 2 x row: 0..174
-                add     a,low stmt_table    ; no carry (field.asm's assert)
-                ex      de,hl               ; DE = the live cursor
+                or      (hl)
+                jp      z,rp_end
+                inc     hl
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)
+                ld      (CURLIN),de
+                ld      a,(TRACEFLAG)
+                or      a
+                call    nz,trace_line       ; TRON prints every line that is entered, a RESUME to its start too
+es_stmt:                                    ; HL is in front of a statement: on a `:`, a line's number, THEN or ELSE
+                rst     $10
+                ld      de,TEMPPOOL         ; no temporary string lives past its statement
+                ld      (TEMPPT),de
+                ld      de,exec_stmt        ; where a statement's `ret` goes
+                push    de
+                ret     z                   ; an empty statement
+                ; A statement is entered with HL on the first character behind its word, A = that character, CHRGTR's
+                ; flags (Z: the statement ends there, C: a digit) and C = its token. An assignment has no word: HL is on
+                ; its first letter. Evidence: evidence/subentry_probe.out.
+                ld      c,a
+                sub     END_TOKEN
+                jr      c,es_noword
+                cp      STMT_TABLE_ROWS
+                jp      nc,ex_ff_stmt
+                ; The rows never cross a page (basic/field.asm asserts it), so the row's address needs no 16-bit add.
+                add     a,a
+                add     a,low stmt_table
+                ex      de,hl               ; DE = the text
                 ld      l,a
-                ld      h,high stmt_table   ; HL = the row
+                ld      h,high stmt_table
                 ld      a,(hl)
                 inc     l
                 ld      h,(hl)
-                ld      l,a                 ; HL = the handler's address
-                ex      de,hl               ; HL = cursor, DE = the handler -- every
-                ld      a,(hl)              ; handler's `in:` contract is HL = cursor,
-                cp      (hl)                ; A = the token, Z set -- and B/C untouched.
-                push    de                  ; The address goes via the stack, since HL
-                                            ; is spoken for.
-                ; DE = a stmt_table row: one dw per statement token $81..$D8 (STMT_TABLE_ROWS)
+                ld      l,a                 ; HL = the statement's address
+                ld      a,h
+                cp      high $FD9A
+                jr      c,es_go
+                ld      bc,gb_illegal       ; a hook: a disk ROM drops this word and does the statement. No disk ROM:
+                push    bc                  ; Illegal function call
+es_go:
+                push    hl
+                ex      de,hl
+                rst     $10
                 ; z80flow: table stmt_table 88
                 ret
-; (stmt_table is in basic/field.asm.)
+es_bl:
+                call    es_latch            ; basic/keytrap.asm (A = INTFLG)
+                jr      es_next             ; no trap test at this boundary
+es_noword:
+                ld      a,c
+                cp      '_'
+                jp      z,ex_call_us        ; _name is CALL name
+                jr      ex_let
 
 ex_end:
                 ; END is a run stop, so it records a CONT resume point like every
                 ; other one. The position is the token right after END, i.e.
                 ; mid-line: `10 END:PRINT"[9]"` + RUN + CONT prints [9] and then
                 ; falls through to the next line (docs/spec-basic-cont-record.md
-                ; §2.1, §3.2). HL is on the END token here, so the `inc hl` below
-                ; is that position; HL is dead afterwards and A is reloaded, so
-                ; cont_record's clobbers are free.
+                ; §2.1, §3.2).
                 ; Evidence: `END 1` is ERR 2 on the VG-8020.
                 ; `END 1` is a syntax error, so the statement must end here; HL
                 ; then sits on the ':' / end, the same resume position.
-                call    stmt_bare_end       ; past the END token; Z iff 0 or ':'
                 jp      nz,stmt_error
                 call    cont_record         ; (basic/program.asm; run mode only)
                 ; END terminates the run, so the handler context dies with it: after
@@ -516,7 +457,7 @@ ex_rem:                                     ; REM and ': on to the line's end by
                 dec     hl
                 ret
 ex_data:                                    ; DATA is a no-op at run time: skip its
-                inc     hl                  ; verbatim body up to ':' or EOL, then
+                                            ; verbatim body up to ':' or EOL, then
                 ld      c,0                 ; continue with the next statement.
                                             ; C = in-quote flag: a quoted ':' is
                                             ; item content, not a separator
@@ -562,15 +503,15 @@ exd_step:
 ; Nothing undoes the early create: an error raised by the right side leaves the
 ; target standing with its zero value, as on the reference.
 ; Evidence: evidence/letnew_probe.py, evidence/letnew_run.out.
-ex_let:
+ex_let:                                     ; LET, or no word at all
+                call    req_letter          ; `LET TIME=5` and `LET VDP(0)=2` are Syntax errors, as on the references
                 call    ptr_get
 ; let_val: `=` and the value into the target at DE, of type A. HL = the cursor, in and out. FOR's start value too.
 let_val:
                 push    de                  ; [the target]
                 push    af                  ; [the target][its type]
-                call    skip_eq             ; '=' crunches to $EF
-                jr      nz,stmt_error
-                inc     hl
+                rst     $08
+                db      EQ_TOKEN
                 call    eval_any
                 pop     af
                 ex      (sp),hl             ; HL = the target, [cursor]
@@ -597,14 +538,6 @@ ms_linker:                                  ; $4253
                 jp      relink
     ENDIF
 
-; --- inc_skip_paren: in basic/field.asm (for room) -------------------------
-; --- skip_eq: skip_spaces, then "is it `=`?" -- Z iff EQ_TOKEN is next -----------
-; Same flags contract as skip_comma; every caller branches on NZ.
-skip_eq:
-                call    skip_spaces
-                cp      EQ_TOKEN
-                ret
-
 ; --- skip_spaces: advance HL past spaces, TABs and LFs ---------------------
 ; The VG-8020 skips all three between the words of a program: a listing written in an
 ; editor may be indented with TABs. A = the byte there, with `cp ' '`'s flags.
@@ -628,13 +561,6 @@ sks_low:
 ; in:  HL on the statement's own token.  out: Z iff the statement ends (end of
 ;      line or ':'), HL past the token and past any spaces, A = the byte there.
 ; The caller keeps its own branch on Z.
-stmt_bare_end:
-                rst    $10                ; past the statement's token
-                or      a
-                ret     z                   ; end of line
-                cp      COLON
-                ret                         ; Z iff ':'
-
 ; Evidence: docs/spec-basic-error-handling.md §S1.
 ; --- fre_abort_low -------------------------------------------------------------
 ; The abort funnel (basic/arrays.asm) ends the run and emits the fresh-line and
@@ -800,17 +726,16 @@ err_subhosted:  db      MSGESC_SUB
 ; err_msgtab goes to the overflow ROM message tenant (overflow/errmsg.asm): it prints the
 ; code's text, offers 60..71 to the disk ROM, and answers any other code with
 ; `Unprintable error`.
-; HL enters on the ERROR token. Clobbers A, DE, HL.
+; Clobbers A, DE, HL.
 ; The order is three shared helpers, as the VG-8020: the expression's own fault
 ; first (`ERROR "A"` 13, bare `ERROR` 24, `ERROR 70000` 6), then the byte range
 ; (`ERROR 300,1` / `ERROR -1,1` 5), then the statement end (`ERROR 1,1` 2), and only
-; then value 0 -> 5. eval_byte_checked + mxf_require_end are the first three stages.
+; then value 0 -> 5. eval_byte_arg + stmt_must_end are the first three stages.
 ; Evidence: docs/spec-basic-error-handling-s2a-packet.md §3/(g).
 ; Evidence: evidence/errorarg_run.out.
 ex_error:
-                inc     hl                  ; past the ERROR token
-                call    eval_byte_checked   ; E = 0..255: 13 / 24 / 6 / 5 raised here
-                call    mxf_require_end     ; anything after it -> ERR 2 (DE survives)
+                call    eval_byte_arg   ; E = 0..255: 13 / 24 / 6 / 5 raised here
+                call    stmt_must_end       ; anything after it -> ERR 2 (DE survives)
                 ld      a,e
                 or      a                   ; Z <=> value 0
                 jr      nz,ee_raise         ; 1..255 -> raise E verbatim
@@ -819,7 +744,7 @@ ee_raise:
                 jp      raise_error
 
 ; --- ex_resume: RESUME / RESUME 0 / RESUME NEXT / RESUME <line> ------------
-; HL enters on the RESUME token. ONEFLG=0 (no active trap) -> "RESUME without error"
+; ONEFLG=0 (no active trap) -> "RESUME without error"
 ; (ERR 22) via raise_error_forced, not raise_error (see its header).
 ; Otherwise clears ONEFLG and goes on at go_stmt, or for RESUME <line> at go_line, as GOTO does.
 ; Clobbers A, BC, DE, HL.
@@ -838,7 +763,8 @@ ex_resume:
                 ; RESUME does not write `.` (DOT): an ordinary RESUME leaves `.` on
                 ; the erroring line.
                 ; Evidence: `.` after RESUME measured on both references.
-                call    stmt_bare_end       ; Z iff the statement ends here
+                dec     hl
+                rst     $10                 ; Z iff the statement ends here
                 jr      z,res_same
                 cp      NEXT_TOKEN          ; RESUME NEXT
                 jr      z,res_next
@@ -890,43 +816,11 @@ res_same:                                   ; RESUME / RESUME 0 -> re-run the er
 res_setptr:
                 jp      go_stmt
 
-; --- ex_letkw: optional LET keyword before an assignment -------------------
-ex_letkw:
-                rst    $10                ; past the LET token
-    IF G8_RESIDENT
-                ; `LET VDP(0)=2` / `LET BASE(0)=...` are ERR 2 on the reference.
-                ; Without this they fall into ex_let, which takes the token for a
-                ; variable name and silently assigns to nothing.
-                ; Evidence: docs/spec-basic-graphics-g8.md §3.
-                ld      a,(hl)
-                cp      VDP_TOKEN
-                jp      z,gfx_syntax
-                cp      BASE_TOKEN
-                jp      z,gfx_syntax
-    ENDIF
-                ; Any target that is not a letter is a Syntax error, TIME included
-                ; (`LET TIME=5` is ERR 2 on the reference). ex_let's name parse
-                ; requires a letter, and only the implicit-LET path guaranteed it:
-                ; `LET 5=1` handed it a digit token, the DEF type lookup indexed
-                ; below the table and the store wrote a garbage-typed value. It must
-                ; raise directly: routing TIME to ex_time_assign would perform the
-                ; assignment, since HL sits on the TIME token as in the legal bare
-                ; form. stmt_error is a trappable ERR 2.
-                ; Evidence: evidence/t6enum_b5.out.
-                ld      a,(hl)
-                ; Evidence: docs/spec-basic-time.md §1.4.
-                call    is_letter           ; CF set = letter, A preserved
-                jp      nc,stmt_error
-                jp      ex_let              ; reuse <letter> = <expr>
-
 ; --- ex_goto: GOTO <line> --------------------------------------------------
 ; The target is the line-number reference $0E,<lineno LE> (the tokeniser emits
-; this for a number after GOTO/THEN). ex_goto_at is the same with HL already on the
-; operand (IF ... THEN <line>, RETURN <line>, ON ... GOTO).
+; this for a number after GOTO/THEN); IF ... THEN <line>, RETURN <line> and ON ... GOTO come here too.
+; HL on it.
 ex_goto:
-                inc     hl                  ; past the GOTO token
-ex_goto_at:
-                call    skip_spaces
                 call    jump_line
                 jp      go_line
 ; --- jump_line: the line a jump goes to ------------------------------------
@@ -980,7 +874,6 @@ goto_find:
 ; A clause is either a line number (implicit GOTO) or statements. The condition is
 ; true when the expression is non-zero.
 ex_if:
-                rst    $10                ; past the IF token
                 call    eval                ; DE = condition, HL after expr
                 ; Float truthiness: any nonzero float is true (`IF .5 THEN` takes the
                 ; true branch), so a float condition must not be judged by the
@@ -992,7 +885,7 @@ ex_if:
                 ld      d,a
                 ld      e,a
 exif_truth_ok:
-                call    skip_spaces
+                ld      a,(hl)
                 cp      GOTO_TOKEN          ; `IF <expr> GOTO ...` is `IF <expr> THEN ...`:
                 jr      z,if_then           ; a line number after GOTO jumps, anything
                                             ; else runs as THEN's statements (`IF 1 GOTO
@@ -1003,27 +896,24 @@ exif_truth_ok:
                 cp      THEN_TOKEN
                 jp      nz,stmt_error
 if_then:
-                rst    $10                ; past THEN
                 ld      a,d                 ; condition true?
                 or      e
                 jr      z,if_false
-                ld      a,(hl)              ; true: line number -> GOTO, else run
-if_lineno:                                  ; shared tail: the ELSE arm
-                call    is_lref             ; jumps here with A = (HL)
-                jr      z,ex_goto_at        ; HL on $0E / $0D -> conditional GOTO
+if_clause:                                  ; HL on THEN, GOTO or ELSE
+                rst     $10
+                call    is_lref
+                jr      z,ex_goto           ; a line number: GOTO
+                dec     hl
                 pop     de                  ; the IF's exec_stmt
-                jp      es_disp             ; a clause: the boundary was the IF's
+                jp      es_stmt             ; a clause: the boundary was the IF's
 if_false:
                 call    if_skip_to_else     ; scan to ELSE token or end of line
                 or      a
-                jr      z,ex_else_x         ; no ELSE -> line done
-                rst    $10                ; past the ELSE ($A1) token
-                jr      if_lineno           ; ELSE <line> -> GOTO, else <statements>
+                jr      nz,if_clause        ; ELSE <line> -> GOTO, else <statements>
+                ret                         ; no ELSE -> line done
 ex_else:                                    ; an ELSE behind a THEN clause that ran: skip the rest of the line
                 ld      c,0
-                call    tok_skip_to
-ex_else_x:
-                ret
+                jp      tok_skip_to
 
 ; --- if_skip_to_else: token-aware scan to the ELSE token or EOL -------------
 ; out: HL on the $A1 ELSE token (A = $A1) or on the 0 terminator (A = 0).
@@ -1186,43 +1076,13 @@ get_vram_arg:
                 and     $C0                 ; 0..16383 iff $0000..$3FFF (top 2 bits clear)
                 ret     z
                 jr      gb_illegal
-; --- the string engine's argument-domain leaves -----------------------------
-; Evidence: docs/spec-basic-str-domain.md §4.
-; CHR$/LEFT$/RIGHT$/MID$/INSTR call these instead of `eval`: out-of-range arguments
-; raise instead of computing a wrong answer. They fold `eval` into the check, so each
-; site's `call eval` becomes `call eval_byte_arg` at no cost and the check is paid
-; once, here.
-;
-; No register guards are needed at any site: get_int16_checked guards HL (the token
-; cursor) across the conversion, and get_byte_arg returns D=0/E=byte with only A
-; clobbered.
-;
-; Evidence: docs/spec-basic-abort-depth.md.
-; Both leaves abort via raise_error from deep inside the expression evaluator, which
-; is correct only because fre_abort_low resets SP from SAVSTK. Host unit tests cannot
-; cover them (tests/msxtest.py calls `eval` directly, so SAVSTK is never set); the
-; openMSX differential `make str-domain-acceptance` is the instrument.
-;
-; --- the checked leaves: eval + coerce ----------------------------------------
-; eval raises an error of the argument's own before the coercion can raise one:
-; `WIDTH 70000+0*(1/0)` is ERR 11 and `WIDTH 70000+0*SQR(-1)` ERR 5, not ERR 6
-; (VG-8020 and CF-3300).
-; Evidence: docs/spec-basic-evalchk.md §2.
-;
-; Two entry points for two coercions (WIDTH/FIELD want a byte, CLEAR an int16 with a
-; sign test); they nest, since get_byte_arg is get_int16_checked plus a byte stage.
-;
-; Clobbers A. HL (cursor) and DE (the value) survive.
-; Evidence: tests/test_str_fn.py.
+; --- the checked arguments: eval and the conversion ------------------------------
+; An error in the argument itself comes before the conversion's: `WIDTH 70000+0*(1/0)` is error 11, not 6 (VG-8020
+; and CF-3300). HL is on the character behind the argument, the value in DE; A is lost.
+; Evidence: docs/spec-basic-str-domain.md §4, docs/spec-basic-evalchk.md §2.
 eval_int16_checked:
                 call    eval
                 jr      get_int16_checked
-; eval_byte_checked: the same, narrowed to 0..255. `jr gba_byte` rather than a
-; second `call get_byte_arg`, so the int16 stage is not run twice.
-eval_byte_checked:
-                call    eval_int16_checked  ; DE = int16 (or aborts)
-                jr      gba_byte
-
     IF BASICINT_PINS
 ; ms_posint -- MS-BASIC's $4756, the number at HL as 0..32767: DE = it, HL past it. A disk ROM's OPEN ,LEN= calls it.
 ; Negative: Illegal function call.
@@ -1239,8 +1099,7 @@ eval_pos_arg:
                 or      a
                 ret     nz
                 jr      gb_illegal          ; p = 0 -> Illegal function call
-; eval_byte_arg: eval + get_byte_arg's plain 0..255. CHR$'s code, LEFT$/RIGHT$'s
-; n, MID$'s count (function and statement).
+; eval_byte_arg: eval + get_byte_arg's plain 0..255, the byte argument of every statement.
 eval_byte_arg:
                 call    eval
                 jr      get_byte_arg
@@ -1253,7 +1112,7 @@ conint_body:
                 jr      ms_byt_end
 ; ms_getbyt -- GETBYT ($521C)
 ms_getbyt:
-                call    eval_byte_checked
+                call    eval_byte_arg
 ms_byt_end:
                 dec     hl
                 rst     $10                 ; Z = the statement ends here
@@ -1262,7 +1121,7 @@ ms_byt_end:
     ELSE
                 jr      get_byte_arg
 ms_getbyt:
-                call    eval_byte_checked
+                call    eval_byte_arg
                 dec     hl
                 rst     $10
                 ld      a,e
@@ -1278,9 +1137,6 @@ ms_getbyt:
 ; CHR$(-32769) raises Overflow on the VG-8020.
 get_byte_arg:
                 call    get_int16_checked
-; gba_byte: the byte stage alone, for a caller that has already run the int16 one
-; (eval_byte_checked). A label, not a routine.
-gba_byte:
                 ld      a,d
                 or      a                   ; high byte set -> >255 or negative
                 jr      nz,gb_illegal

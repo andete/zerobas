@@ -1,27 +1,26 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""Unit test: BASIC-ROM `do_vpoke` (VPOKE) and `do_out` (OUT), no emulator.
+"""Unit test: BASIC-ROM `ex_vpoke` (VPOKE) and `ex_out` (OUT), no emulator.
 
-do_vpoke — Tier-2: calls WRTVRM BIOS to write to VRAM.  We trap WRTVRM and
+ex_vpoke — Tier-2: calls WRTVRM BIOS to write to VRAM.  We trap WRTVRM and
 assert it is called with HL = VRAM address and A = value (the documented
 WRTVRM contract from the MSX Assembly Page / MSX2 Technical Handbook).
 
-do_out — Tier-2 (I/O): executes a raw Z80 `out (c),a` instruction to write a
+ex_out — Tier-2 (I/O): executes a raw Z80 `out (c),a` instruction to write a
 byte to an I/O port.  We capture it with m.record_out() (which registers a
 cpu.io_out callback) and assert the logged (port, value) tuple.
 
-Entry convention (vdpio.asm): exec_stmt dispatches via ex_vpoke / ex_out, each
-of which does `inc hl; jp do_vpoke / do_out`.  So do_vpoke / do_out are entered
-with HL already pointing at the first operand token (past the keyword token).
+Entry convention (vdpio.asm): exec_stmt enters ex_vpoke / ex_out with HL behind
+the keyword token, on the first operand token.
 Token stream layout: <addr_tokens> , <val_tokens> 0x00
 
 exec_stmt terminates cleanly when HL holds 0x00 (it does `ret z`), so no trap
 on exec_stmt is required.
 
 Oracle basis (vdpio.asm):
-  do_vpoke: eval -> DE = VRAM addr; skip comma; eval -> DE = value;
+  ex_vpoke: eval -> DE = VRAM addr; skip comma; eval -> DE = value;
             A = E (low byte); BC = VRAM addr; HL = BC; call WRTVRM.
-  do_out:   eval -> DE = port; skip comma; eval -> DE = value;
+  ex_out:   eval -> DE = port; skip comma; eval -> DE = value;
             BC = port; A = E (low byte); out (c), a.
   WRTVRM contract (MSX2 TH / MSX Assembly Page): write A to VRAM[HL].
 """
@@ -64,7 +63,7 @@ def run():
     fails = 0
 
     # =========================================================================
-    # do_vpoke: VPOKE addr,val -> WRTVRM(HL=addr, A=val)
+    # ex_vpoke: VPOKE addr,val -> WRTVRM(HL=addr, A=val)
     # =========================================================================
     # WRTVRM is the documented BIOS write-to-VRAM entry (MSX2 TH / MSX Assembly
     # Page: HL = VRAM address, A = byte to write).  vdpio.asm sets HL = BC =
@@ -85,7 +84,7 @@ def run():
         val_toks = digit_tok(val) if 0 <= val <= 9 else hex_tok(val)
         stream = addr_toks + b',' + val_toks + b'\x00'
         m.poke(BUF, stream)
-        m.call("do_vpoke", hl=BUF)
+        m.call("ex_vpoke", hl=BUF)
         got_hl = log[0]["hl"] if log else None
         got_a  = log[0]["a"]  if log else None
         ok = len(log) == 1 and got_hl == vram and got_a == (val & 0xFF)
@@ -97,7 +96,7 @@ def run():
               f"  ({desc})")
 
     # =========================================================================
-    # do_out: OUT port,val -> out (c),val_lo  [captured by record_out()]
+    # ex_out: OUT port,val -> out (c),val_lo  [captured by record_out()]
     # =========================================================================
     # vdpio.asm: eval -> DE = port; BC = port; A = low byte of value; out (c),a.
     # The Z80 `out (c),a` instruction uses C as the port address and A as the
@@ -117,7 +116,7 @@ def run():
         val_toks = digit_tok(val) if 0 <= val <= 9 else hex_tok(val)
         stream = port_toks + b',' + val_toks + b'\x00'
         m.poke(BUF, stream)
-        m.call("do_out", hl=BUF)
+        m.call("ex_out", hl=BUF)
         # record_out logs (port, val) tuples; port is the C register (16-bit BC
         # from eval, but `out (c),a` uses C = low byte as the port number).
         # The io_out callback receives (port, val) where port = C register value.
@@ -131,7 +130,7 @@ def run():
               f"  ({desc})")
 
     print()
-    print("ALL PASS — do_vpoke calls WRTVRM(HL,A) and do_out issues OUT(port,val)"
+    print("ALL PASS — ex_vpoke calls WRTVRM(HL,A) and ex_out issues OUT(port,val)"
           if not fails else f"{fails} CASE(S) FAILED")
     return fails
 

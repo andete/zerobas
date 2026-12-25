@@ -39,7 +39,7 @@ been carried across two slices without being checked.
 ## 3. Target (verified)
 
 **`ex_deftype`** — `DEFINT` / `DEFSNG` / `DEFDBL` / `DEFSTR`
-([basic/usr.asm](../basic/usr.asm) → [overflow/deftype.asm](../overflow/deftype.asm)),
+([basic/usr.asm](../basic/usr.asm) → overflow/deftype.asm),
 tenant index `OVF_IDX_DEFTYPE = 9` in the **page-0** table.
 
 Why it is clean:

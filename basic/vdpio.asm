@@ -24,9 +24,7 @@
 ; addr = VRAM address (full 16-bit, 0..&H3FFF used on TMS9918); value low byte.
     IF NOT DEFINED MSX2_BASIC               ; (graphics.asm has the MSX2's)
 ex_vpoke:
-                inc     hl                  ; HL -> args (past the VPOKE token)
-do_vpoke:
-                call    eval                ; the address is the VRAM domain 0..16383:
+                call    eval
                 call    get_vram_arg        ; >int16 is ERR 6, 16384.. is ERR 5
                 call    vdp_comma_byte      ; BC = the address, DE = the byte value
                                             ; (checked inside; see vdp_comma_byte)
@@ -41,15 +39,13 @@ do_vpoke:
 
 ; --- do_out: OUT port,value -----------------------------------------------
 ; port = Z80 I/O port (BC = port for `out (c),a`), value low byte.
-ex_out:
-                inc     hl                  ; HL -> args (past the OUT token)
-do_out:
                 ; The port keeps the ADDRESS domain on purpose (measured): `OUT 256,0` and
                 ; `OUT -1,0` are both accepted (ERR 0) on the VG-8020 and the
                 ; CF-3300, the port wrapping where the VALUE raises ERR 5.
                 ; Applying the byte domain to both arguments would be a regression
                 ; on the port.
-                call    eval_addr           ; port, checked
+ex_out:
+                call    eval_addr
                 call    vdp_comma_byte      ; BC = the port, DE = the byte value. No HL
                                             ; guard around `out (c),a` (out preserves HL).
                 ld      a,e                 ; A = low byte of value
@@ -59,7 +55,7 @@ do_out:
 ; --- vdp_comma_byte: `,<byte>` after a first argument -----
 ; in: DE = the first argument (already checked by the caller's own domain),
 ; HL = the cursor on the comma. out: BC = the first argument, DE = the byte
-; (eval_byte_checked: ERR 5 outside 0..255, ERR 6 outside int16), HL past it.
+; (eval_byte_arg: ERR 5 outside 0..255, ERR 6 outside int16), HL past it.
 ; The VALUE is a byte, not an address: the address domain wraps by design, so
 ; `,256` would write 0 and `,-1` would write 255 with no error, where both
 ; references raise ERR 5 and write nothing. A bad address with a bad value
@@ -67,7 +63,8 @@ do_out:
 ; before this runs. A missing comma is raised inside req_comma.
 vdp_comma_byte:
                 push    de
-                call    req_comma           ; comma required, consumed; none -> ERR 2
-                call    eval_byte_checked   ; DE = 0..255, HL = cursor
+                rst     $08
+                db      ','
+                call    eval_byte_arg
                 pop     bc
                 ret

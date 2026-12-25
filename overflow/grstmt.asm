@@ -52,7 +52,7 @@ gr_line:
                 inc     hl
                 jr      gr_ln_go
 gr_ln_end:
-                ld      ix,p0_end_or_syntax
+                ld      ix,p0_stmt_must_end
                 call    p1cb
 gr_ln_go:
                 push    hl
@@ -265,7 +265,6 @@ gr_colour:
 ; ===========================================================================
 gr_circle:
                 ei
-                inc     hl
                 ld      ix,p0_coord_first
                 call    p1cb
                 call    ovf_skipsp
@@ -638,3 +637,16 @@ gr_c_times:
                 call    dbl_int
                 call    fp_mul
                 jp      flt_to_int16
+
+; ovf_skipsp: HL past blanks, tabs and line feeds; A = what stands there. Keeps the rest.
+ovf_skipsp_inc:
+                inc     hl
+ovf_skipsp:
+                ld      a,(hl)
+                cp      ' '
+                jr      z,ovf_skipsp_inc
+                cp      9
+                jr      z,ovf_skipsp_inc
+                cp      10
+                jr      z,ovf_skipsp_inc
+                ret

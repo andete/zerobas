@@ -115,7 +115,7 @@ along the way that zerobas does not.
 
 ## Where it lives
 
-`ex_wait` in [basic/vdpio.asm](../../basic/vdpio.asm), beside `do_out`, whose
+`ex_wait` in [basic/vdpio.asm](../../basic/vdpio.asm), beside `ex_out`, whose
 argument checks it shares. The wait itself is a six-byte loop.
 
 ## Tests that cover it

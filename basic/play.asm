@@ -23,9 +23,9 @@ pl_syntax:
 ; MUSICF bit at OP_END, so MUSICF's bits 0/1/2 (voices A/B/C) are the answer.
 ; The mask is a table, not a shift loop, because n=0 means all three voices.
 ev_f_play:
-                inc     ix                  ; past the PLAY token
                 push    ix
                 pop     hl
+                rst     $10                 ; past the PLAY token
                 call    g8_open_paren       ; DE = n, HL past ')'; ERR 13 on a string
                 push    hl
                 pop     ix

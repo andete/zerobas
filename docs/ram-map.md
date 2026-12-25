@@ -33,7 +33,7 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **238** in the MSX standard work area at or above `$F380`.
+* **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **237** in the MSX standard work area at or above `$F380`.
 * **disk** — 108 declared addresses in this project's own workspace `$E000..$F37F` (103 with a machine-readable width), plus **82** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
@@ -247,8 +247,8 @@ extents the standard already fixes would be noise, not rigour.
 | `$F567` |  | `basic` | `FOR_CUR/GFX_DEXP` | $F567: the variable behind `=` or X in a DRAW or PLAY string, for the evaluator (40 B) |  |
 | `$F5FA` | 2 B | `basic` | `TSV_PTR` | tape save: current source-byte pointer (2) |  |
 | `$F5FC` | 1 B | `basic` | `TSV_CNT` | tape save: loop counter (1) |  |
-| `$F65E` |  | `basic` | `CLR_SAVE/LOC_COL` | fg+bg, in flight across a COLOR statement (2) |  |
-| `$F65F` | 1 B | `basic` | `IN_RDLEN/LOC_ROW` | 1 B: LOCATE's parsed row, pre-clamp (WSTX+1) |  |
+| `$F65E` |  | `basic` | `CLR_SAVE` | fg+bg, in flight across a COLOR statement (2) |  |
+| `$F65F` | 1 B | `basic` | `IN_RDLEN` | INPUT#/LINE INPUT#: bytes stored so far (1) |  |
 | `$F661` | 1 B | `basic` | `TTYPOS` | BASIC's 0-based print column (1) |  |
 | `$F662` |  | `basic` | `GFX_SARGN` | $F662: how many extra SCREEN arguments have been |  |
 | `$F663` | 1 B | `basic` | `FACTYP/VALTYP_PUB` | published value type: 2 int / 4 single / 8 double (1) |  |
@@ -306,7 +306,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$F750` |  | `basic` | `FN_PAREA` | the shadow-parameter slots themselves |  |
 | `$F771` | 1 B | `disk` | `CONOUT_CHAR` | CONOUT: saved char (1 B) |  |
 | `$F772` | 1 B | `disk` | `PG_SV_A8` | shared: saved $A8 config (1 B) |  |
-| `$F776` | 2 B | `basic` | `DEFT_PTR` | $F776: token cursor in AND out (2) |  |
 | `$F7A2` | 1 B | `basic` | `GFX_STEEP` | LINE: 0 = x moves with every dot, 1 = y does (1) |  |
 | `$F7A3` | 1 B | `basic` | `GFX_SX` | LINE: x's step, 1 or $FF (1) |  |
 | `$F7A3` | 2 B | `disk` | `INT_SP_SAVE` | caller SP during the handler (word) |  |
@@ -412,7 +411,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$FCA6` | 1 B | `basic` | `GRPHED/GRP_HDR` | 1 = a CHR$(1) header is pending on the GRP: channel (the next byte draws |  |
 | `$FCA8` | 1 B | `basic` | `INSFLG` | published insert-mode flag: $FF on, 0 off (1 B) |  |
 | `$FCA9` |  | `basic` | `CSRSW` | cursor display: 0 = off, 1 = on |  |
-| `$FCAE` | 1 B | `basic` | `CM_STATUS/DEFT_STATUS/DISKOP_STATUS` | tenant -> main: 0 ok / 1 = stmt_error |  |
+| `$FCAE` | 1 B | `basic` | `CM_STATUS/DISKOP_STATUS` | tenant -> main: the disposition (1 B) |  |
 | `$FCAF` |  | `basic` | `SCRMOD` | current screen mode (0..3) |  |
 | `$FCB3` | 2 B | `basic` | `GXPOS` | pending plot X (int16 LE) |  |
 | `$FCB5` | 2 B | `basic` | `GYPOS` | pending plot Y (int16 LE) |  |
@@ -434,11 +433,11 @@ extents the standard already fixes would be noise, not rigour.
 | `$FD89` |  | `disk` | `PROCNM` | PUBLISHED: a CALL statement's name, 0-terminated (expansion-ROM STATEMENT handler) |  |
 | `$FD9F` | 5 B | `basic` | `H_TIMI` | timer-interrupt hook, 5-byte inter-slot call area |  |
 | `$FD9F` |  | `disk` | `HOOK_LO/H_TIMI` | the timer interrupt: the motor's switch-off (ms_timi), then the earlier claim |  |
-| `$FDEF` |  | `basic` | `H_DSKO` | DSKO$ handler -- the CF-3300 claims $FDEF and does |  |
+| `$FDEF` |  | `basic` | `H_DSKO/ex_dsko` | DSKO$ handler -- the CF-3300 claims $FDEF and does |  |
 | `$FDEF` |  | `disk` | `H_DSKO` | DSKO$. Black-box on the CF-3300: un-claiming $FDEF |  |
-| `$FDF9` |  | `basic` | `H_NAME` | NAME handler |  |
+| `$FDF9` |  | `basic` | `H_NAME/ex_name` | NAME handler |  |
 | `$FDF9` |  | `disk` | `H_NAME` | NAME (channel verbs) |  |
-| `$FDFE` |  | `basic` | `H_KILL` | KILL handler |  |
+| `$FDFE` |  | `basic` | `H_KILL/ex_kill` | KILL handler |  |
 | `$FDFE` |  | `disk` | `H_KILL` | KILL |  |
 | `$FE08` |  | `basic` | `H_COPY` | COPY handler (the standard slot) |  |
 | `$FE08` |  | `disk` | `H_COPY` | COPY |  |
@@ -446,11 +445,11 @@ extents the standard already fixes would be noise, not rigour.
 | `$FE12` |  | `disk` | `H_DSKF` | DSKF |  |
 | `$FE17` |  | `basic` | `H_DSKI` | DSKI$ handler |  |
 | `$FE17` |  | `disk` | `H_DSKI` | DSKI$ |  |
-| `$FE21` |  | `basic` | `H_LSET` | LSET handler |  |
+| `$FE21` |  | `basic` | `H_LSET/ex_lset` | LSET handler |  |
 | `$FE21` |  | `disk` | `H_LSET` | LSET |  |
-| `$FE26` |  | `basic` | `H_RSET` | RSET handler |  |
+| `$FE26` |  | `basic` | `H_RSET/ex_rset` | RSET handler |  |
 | `$FE26` |  | `disk` | `H_RSET` | RSET |  |
-| `$FE2B` |  | `basic` | `H_FIELD` | FIELD handler |  |
+| `$FE2B` |  | `basic` | `H_FIELD/ex_field` | FIELD handler |  |
 | `$FE2B` |  | `disk` | `H_FIELD` | FIELD |  |
 | `$FE30` |  | `basic` | `H_MKI` | MKI$ handler (disk/kernel-date.asm hk_mki) |  |
 | `$FE30` |  | `disk` | `H_MKI` | MKI$ |  |
@@ -477,7 +476,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$FE71` |  | `disk` | `H_BINS` | MS-BASIC: SAVE of the program, tokenised |  |
 | `$FE76` |  | `basic` | `H_BINL` | a tokenised program from the file at PTRFIL, opened by NULO; never returns |  |
 | `$FE76` |  | `disk` | `H_BINL` | MS-BASIC: LOAD of a tokenised file |  |
-| `$FE7B` |  | `basic` | `H_FILE` |  |  |
+| `$FE7B` |  | `basic` | `H_FILE/ex_files` |  |  |
 | `$FE7B` |  | `disk` | `H_FILE` |  |  |
 | `$FE80` |  | `basic` | `H_DGET` | GET / PUT handler |  |
 | `$FE80` |  | `disk` | `H_DGET` | MS-BASIC: GET / PUT's record I/O, the block at HL |  |

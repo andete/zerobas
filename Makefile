@@ -123,7 +123,7 @@ DISK_SYM := $(BUILD)/disk.sym
 # with the main ROM: a file missing from it lets an edit ship a stale overflow.rom (tools/check_rom_parts.py guards
 # the list).
 OVF_SRC   := overflow/overflow.asm
-OVF_PARTS := overflow/equates.inc overflow/deftype.asm overflow/mathfn.asm overflow/fp_rnd.asm basic/varwalk.inc \
+OVF_PARTS := overflow/equates.inc overflow/mathfn.asm overflow/fp_rnd.asm basic/varwalk.inc \
              basic/fat-prim-body.inc \
              overflow/casmatch.asm basic/casmatch-body.inc basic/cal-refill-body.inc \
              basic/tokpay-body.inc \
@@ -499,8 +499,7 @@ pasmo-fork:
 # identical and behave completely differently: a BUDGET assert (`IF $ > $4000`)
 # is tripped by your own edit with the usual remedy, while an ALIGNMENT assert
 # (`high X != high (X+n)`) is tripped by a STRANGER's unrelated edit upstream and
-# its diagnostic names no remedy. `overflow/deftype.asm`'s `edt_codes` guard fired
-# exactly that way -- a 40 B routine added to a file included AHEAD of it.
+# its diagnostic names no remedy.
 # 🎯 The rule is the CONJUNCTION: alignment-shaped AND an operand that can move.
 # Three of this tree's four alignment asserts are over symbols that cannot
 # (USRTAB is the published $F39A, OVF_ENTRY_BASE_P1 is `equ $4010`, FN_BASE is
@@ -2865,6 +2864,10 @@ frames-acceptance: machines
 # differs is listed in the probe with its value -------
 frestack-acceptance: machines
 	python3 -u evidence/frestack_probe.py --check zerobas_MSX1_EU
+
+# --- stmtend-acceptance: 135 statements with text behind them: which act first, and the error, as the VG-8020 and the NMS 8250 -------
+stmtend-acceptance: machines
+	python3 -u evidence/stmtend_probe.py --check zerobas_MSX1_EU
 
 # --- tapecells-acceptance: a file on tape keeps its position, its buffer and a byte given back where MS-BASIC does, and
 # reads LF, CR and zero bytes as the VG-8020, the CF-3300 and the NMS 8250 do -------

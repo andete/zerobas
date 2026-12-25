@@ -84,7 +84,7 @@ def run():
     # ex_def: DEF USR[n] = <addr>  stores addr at USRTAB[n*2]
     # =========================================================================
     # Token stream (BUF):
-    #   [ DEF_TOKEN | USR_TOKEN | <digit_n or nothing> | EQ_TOKEN | hex_tok(addr) | 0x00 ]
+    #   [ USR_TOKEN | <digit_n or nothing> | EQ_TOKEN | hex_tok(addr) | 0x00 ]
     # exec_stmt ends when HL reaches 0x00 (ret z guard).
     #
     # USRTAB slot for USR n: USRTAB + n*2 (little-endian 16-bit address).
@@ -101,14 +101,14 @@ def run():
     for idx, explicit, addr, desc in def_cases:
         m.poke(s["USRTAB"], bytes(20))   # re-zero before each case
         if explicit:
-            stream = bytes([s["DEF_TOKEN"], s["USR_TOKEN"], 0x11 + idx,
+            stream = bytes([s["USR_TOKEN"], 0x11 + idx,
                             s["EQ_TOKEN"]]) + hex_tok(addr) + b'\x00'
         else:
             # No digit after USR -> usr_index defaults to 0
-            stream = bytes([s["DEF_TOKEN"], s["USR_TOKEN"],
+            stream = bytes([s["USR_TOKEN"],
                             s["EQ_TOKEN"]]) + hex_tok(addr) + b'\x00'
         m.poke(BUF, stream)
-        m.call("ex_def", hl=BUF)
+        m.call("ex_def", hl=BUF, a=s["USR_TOKEN"])
 
         slot = s["USRTAB"] + idx * 2
         got_lo = m.mem[slot]

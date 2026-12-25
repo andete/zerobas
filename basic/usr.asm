@@ -65,17 +65,15 @@ cut_lp:
 ; ex_deftype. Anything after DEF that is not FN or USR is a syntax error. On success
 ; continues the line.
 ex_def:
-                rst    $10                ; past the DEF token
                 cp      FN_TOKEN            ; DEF FN -> basic/deffn.asm
                 jp      z,ex_deffn
-                cp      USR_TOKEN           ; DEF USR -> machine-code vector
-                jp      nz,stmt_error       ; anything else is a syntax error
-                inc     hl                  ; past USR
+                rst     $08                 ; DEF USR -> machine-code vector
+                db      USR_TOKEN
                 call    usr_index           ; A = vector index 0..9 (HL advanced)
-                push    af                  ; save index across '=' + eval
-                call    skip_eq             ; '=' crunches to $EF
-                jp      nz,ee_synerr_pop    ; drops the index
-                inc     hl
+                push    af
+                call    skip_spaces
+                rst     $08
+                db      EQ_TOKEN
                 call    eval_addr           ; POKE's address reader: Overflow outside
                                             ; -32768..65535, raised before the store
                 pop     af                  ; A = index
@@ -209,31 +207,50 @@ uc_go:                                      ; VALTYP_PUB = FACTYP ($F663): A is 
                 ; USR: user machine code in RAM; gets HL = DAC, A = VALTYP
                 ; z80flow: targets external reads=HL,A
                 ret                         ; -> routine; its RET -> usr_ret
-; --- ex_deftype: DEFINT|DEFSNG|DEFDBL|DEFSTR <ranges> ----------------------
-; HL -> the statement's own token, one of DEFSTR/DEFINT/DEFSNG/DEFDBL ($AB..$AE);
-; interp.asm's dispatch table hands the token itself and all four rows point here.
-; Stepping over the token lands on the range-list text (e.g. " A-Z"). Then: a
-; comma-list of `letter` or `letter-letter` range items, writing the type code into
-; DEFTBL for every first-letter in each range (docs/keywords/DEFINT.md).
-; On success continues the line; an empty or reversed range -> stmt_error. DEFTBL is
-; consulted at every later variable reference (var_name_key), so
-; redeclaring a letter orphans values held under its old type. Clobbers
-; A,B,C,D,E,H,L.
-;
-; Which verb it was: deftype_tenant (overflow/deftype.asm) reads the byte one below the
-; cursor it is handed, (DEFT_PTR-1). That is always this statement's token, since
-; this routine only steps over it before handing HL over; so the type survives the
-; CALSLT (which clobbers every register) without a flag cell.
+; --- ex_deftype: DEFSTR, DEFINT, DEFSNG, DEFDBL <letter>[-<letter>][,...] ---------
+; In: C = the token. Each letter's type goes into DEFTBL as its range is read, so an error further on leaves the ranges
+; in front of it done, as on the references.
+    IF (DEFINT_TOKEN != DEFSTR_TOKEN+1) || (DEFSNG_TOKEN != DEFSTR_TOKEN+2) || (DEFDBL_TOKEN != DEFSTR_TOKEN+3)
+                db      EX_DEFTYPE_COUNTS_FROM_DEFSTR
+    ENDIF
 ex_deftype:
-                ; The body is an overflow ROM tenant (docs/spec-eviction-g6-space.md): a pure
-                ; parse + DEFTBL fill with no BIOS and no float work, on a cold path, so
-                ; the CALSLT round trip is cheap. HL (the token cursor) goes in and
-                ; comes back through DEFT_PTR, since CALSLT clobbers the registers.
-                ld      (DEFT_PTR),hl
-                call    sc_inl1             ; tenant call
-                db      low (OVF_ENTRY_BASE_P1 + 3*OVF_IDX_DEFTYPE) ; page 1
-                ld      a,(DEFT_STATUS)
-                or      a
-                jp      nz,stmt_error       ; malformed mnemonic / empty or reversed range
-                ld      hl,(DEFT_PTR)       ; the tenant advanced the cursor
+                ld      a,c
+                sub     DEFSTR_TOKEN
+                ld      b,a
+                ld      a,DEFTBL_STR
+                jr      z,edt_type
+                ld      a,1
+edt_double:                                 ; 2, 4, 8
+                add     a,a
+                djnz    edt_double
+edt_type:
+                ld      c,a
+edt_item:
+                call    req_letter
+                ld      e,a                 ; the first
+                ld      d,a                 ; and the last
+                rst     $10
+                cp      MINUS_TOKEN
+                jr      nz,edt_fill
+                rst     $10
+                call    req_letter
+                ld      d,a
+                rst     $10
+edt_fill:
+                ld      a,d
+                sub     e
+                jp      c,stmt_error
+                inc     a
+                ld      b,a
+                push    hl
+                ld      d,0
+                ld      hl,DEFTBL-'A'
+                add     hl,de
+edt_letter:
+                ld      (hl),c
+                inc     hl
+                djnz    edt_letter
+                pop     hl
+                call    skip_comma
+                jr      z,edt_item
                 ret

@@ -9,7 +9,7 @@
 ; --- prg_range: HL on the statement's token; [<first>][-[<last>]] up to the statement's end, anything else is a Syntax error. HL = the first
 ; line that is not below <first>, BC = <last>, 65535 when it is left out.
 prg_range:
-                rst     $10
+                ld      a,(hl)
                 ld      de,0
                 call    prg_num
                 push    de                  ; [first]
@@ -22,14 +22,14 @@ prr_one:
                 ld      de,$FFFF
                 call    prg_num
 prr_end:
-                call    prg_end
+                call    stmt_must_end
                 pop     bc
                 push    de
                 call    find_line_bc
                 pop     bc
                 ret
 ; prg_end: HL on the statement's end, or it is a Syntax error.
-prg_end:
+stmt_must_end:                              ; HL is where the last value ended: Syntax error if the statement goes on
                 dec     hl
                 rst     $10
                 ret     z
@@ -79,7 +79,7 @@ ex_delete:
                 jp      end_line_end
 ; prg_step: DE, the step, is behind HL's statement: it may not be 0.
 prg_step:
-                call    prg_end
+                call    stmt_must_end
                 ld      a,d
                 or      e
                 ret     nz

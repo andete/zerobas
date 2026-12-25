@@ -105,7 +105,6 @@ main basic/biosfnk.asm unused BIOS_UPC
 main basic/biosfnk.asm unused nsx_px
 main basic/bload.asm unused bload_cont
 main basic/cload.asm unused cas_name
-main basic/cload.asm unused do_run
 main basic/cload.asm unused dpl_oom
 main basic/cload.asm unused frestr_ent
 main basic/cload.asm unused load_commit_prog
@@ -136,7 +135,6 @@ main basic/graphics.asm unused spr_set
 main basic/input.asm unused inpc_reread
 main basic/input.asm unused ms_strini_ent
 main basic/interp.asm unused error_ent
-main basic/interp.asm unused es_noentry
 main basic/interp.asm unused raise_error_forced
 main basic/interp.asm unused readyr
 main basic/interp.asm unused stmt_ret
@@ -144,7 +142,6 @@ main basic/island-0b18.asm unused ovf_isr_main
 main basic/main.asm unused __MEAS_LOW_END
 main basic/main.asm unused __MEAS_PAGE1_END
 main basic/main.asm unused stk_room
-main basic/poke.asm unused do_poke
 main basic/program.asm unused err_stack
 main basic/program.asm unused rp_brk_run
 main basic/pubent-frcsng.inc unused zb_frcsng
@@ -163,10 +160,7 @@ main basic/vars.asm unused chrgtr_ent
 main basic/vars.asm unused ms_uhl_ent
 main basic/vars.asm unused newstt
 main basic/vars.asm unused vnk_eat
-main basic/vdpio.asm unused do_out
-main basic/vdpio.asm unused do_vpoke
 overflow ../basic/title-body.inc unused show_title
-overflow deftype.asm unused edt_list
 overflow errmsg.asm unused em_offer
 overflow errmsg.asm unused em_scan0
 overflow overflow/overflow.asm unused DISK_BUILD

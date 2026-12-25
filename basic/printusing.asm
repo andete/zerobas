@@ -25,10 +25,8 @@ ex_print_using:
                 inc     hl                      ; past USING
                 call    req_operand
                 call    str_eval
-                call    skip_spaces
-                cp      ';'
-                jp      nz,stmt_error
-                inc     hl
+                rst     $08
+                db      ';'
                 push    hl
                 ld      hl,(STRPTR)
                 ld      de,RVDESC
@@ -201,7 +199,8 @@ pu_field:
                 pop     af
                 pop     af
                 pop     hl
-                call    pu_more
+                dec     hl
+                rst     $10                 ; Z: the statement ends here
                 jr      z,pu_last
                 ld      a,d
                 or      a
@@ -257,7 +256,8 @@ pu_strend:
 pu_sep:
                 pop     bc
                 pop     hl
-                call    pu_more
+                dec     hl
+                rst     $10                 ; Z: the statement ends here
                 ld      c,1
                 jr      z,pu_state
                 inc     c
@@ -280,7 +280,8 @@ pu_end:                                         ; the format's end
                 or      a
                 jp      z,pu_ifc
                 push    af
-                call    pu_more
+                dec     hl
+                rst     $10                 ; Z: the statement ends here
                 jp      nz,pu_again
 pu_last:                                        ; no value left: [the format][state]
                 pop     af
@@ -292,11 +293,6 @@ pu_last:                                        ; no value left: [the format][st
                 jp      exp_done
 
 ; Z: the statement ends at HL.
-pu_more:
-                call    skipsp_test
-                ret     z
-                cp      COLON
-                ret
 
 pu_next:
                 inc     hl

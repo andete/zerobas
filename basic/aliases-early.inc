@@ -40,8 +40,6 @@ ev_f_attr       equ     gb_illegal
                                 ; (from basic/graphics.asm)
 gfx_syntax      equ     pl_syntax   ; ERR 2 (malformed SPRITE statement)
                                 ; (from basic/graphics.asm)
-exp_pos_syn     equ     pl_syntax           ; ERR 2 syntax error
-                                ; (from basic/print.asm)
 gfx_err5        equ     gb_illegal  ; ERR 5 (PSET/PRESET in SCREEN 0/1)
                                 ; (from basic/graphics.asm)
 pu_ifc          equ     gb_illegal

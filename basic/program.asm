@@ -171,30 +171,6 @@ go_stmt:
                 ld      sp,(SAVSTK)
 ; STOP, CTRL-STOP and the traps are looked at by exec_stmt, on every separator.
                 jp      exec_stmt
-rp_ran:                                     ; HL on the line's end byte (exec_stmt jumps here)
-                ld      (SAVTXT),hl         ; at the start of a line it names the end byte before it
-                inc     hl                  ; the line's link field
-                ld      a,(hl)
-                inc     hl
-                or      (hl)                ; the link: 0 = the program's end
-                jr      z,rp_end
-                inc     hl
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)
-                ld      (CURLIN),de
-                inc     hl                  ; HL -> token body
-                ; TRON: print `[<lineno>]` before the line runs (trace_line, basic/strvar.asm). Every line
-                ; entry passes here, also the one by RESUME to a line's first statement; going on inside a
-                ; line does not (as the VG-8020).
-                ld      a,(TRACEFLAG)
-                or      a
-                call    nz,trace_line       ; preserves HL (the token cursor)
-                jp      es_disp             ; this boundary's checks were on the end byte before the line
-; The link is 0: the program's end, or a typed line's (the tokeniser writes three zeros).
-; Running off the program's end while still owing a RESUME is an error, in the last line that ran
-; (docs/spec-basic-err21-no-resume.md). Otherwise it is a run stop like the others: CONT goes on at the
-; last line's end byte, finds the end again and says Ok, as often as it is typed.
 rp_end:
                 call    is_direct
                 jp      z,repl_done
@@ -224,7 +200,6 @@ ex_new:
                 ; NEW takes no argument (as the VG-8020): `NEW 1` is `Syntax error` and the program
                 ; survives, so the check comes first, before anything is cleared.
                 ; Evidence: evidence/newarg_before.out.
-                call    stmt_bare_end       ; Z iff the statement ends here
                 jp      nz,stmt_error       ; anything else: ERR 2, nothing erased
                 call    clear_vars          ; NEW clears variables too
                 call    new_prog            ; then the stored program itself
@@ -409,22 +384,14 @@ print_msg:      call    print_msg_stopcr    ; direct mode: body + CRLF
 ; mode; in DIRECT mode it records nothing and invalidates nothing
 ; (docs/spec-basic-cont-record.md §1). Only the position each stop hands to
 ; cont_record differs.
-; HL enters on the STOP token. `STOP ON|OFF|STOP` arms the STOP interrupt trap's
+; `STOP ON|OFF|STOP` arms the STOP interrupt trap's
 ; tri-state (spec-traps-t1-stop-reslice.md §5.2); a bare STOP (EOL / ':' / anything
 ; else) still halts.
 ; Evidence: tests/test_msgenc.py.
 ex_stop:
-                rst    $10                ; past STOP token
-                call    onoff_decode        ; STOP ON|OFF|STOP -> A = the ZTS_ state
-                jr      c,es_set
-                ; a bare STOP must END here: `STOP 1` is `Syntax error`, not a Break (as the VG-8020)
-                ld      a,(hl)
-                or      a
                 jr      z,do_break          ; bare STOP -> record + "Break in <line>"
-                cp      COLON
-                jr      z,do_break
-                jp      stmt_error
-es_set:
+                call    onoff_decode        ; STOP ON|OFF|STOP -> A = the ZTS_ state
+                jp      nc,stmt_error       ; `STOP 1` is `Syntax error`, not a Break (as the VG-8020)
                 inc     hl                  ; consume the ON/OFF/STOP sub-keyword
                 push    hl                  ; guard the exec-continue ptr across set_state
                 ld      hl,ZTRAP+ZTI_STOP*ZTRAP_ENTSZ
@@ -558,9 +525,7 @@ oom_main:                                   ; out_of_memory's other half (basic/
                 ld      a,ERRNO_OOM
                 jp      raise_error
 ; --- ex_gosub: GOSUB <line> --------------------------------------------------
-ex_gosub:
-                rst    $10                ; past the GOSUB token
-ex_gosub_at:                                ; ON ... GOSUB enters here: HL on the line, A = its token
+ex_gosub:                                   ; ON ... GOSUB comes here too: HL on the line
                 ; The line is looked for first: a GOSUB to a line that is not there leaves no frame.
                 push    hl
                 call    jump_line
@@ -621,8 +586,9 @@ ret_found:
                 inc     hl
                 ld      (SAVSTK),hl
                 pop     hl
-                call    stmt_bare_end       ; Z iff the statement ends here
-                jp      nz,ex_goto_at
+                dec     hl
+                rst     $10                 ; Z iff the statement ends here
+                jp      nz,ex_goto
                 ld      (CURLIN),de
                 ld      h,b
                 ld      l,c
@@ -661,13 +627,13 @@ vsa_int:
 ; as long as the frames are FORs: the innermost GOSUB ends it. The loops inside the one found are closed; if none is, all stay.
 ; `NEXT B,A` is `NEXT B : NEXT A`; the comma is read only when B's loop has ended.
 ex_next:
-                rst     $10
                 jr      nz,nx_item
                 push    hl                  ; no variable: the newest loop
                 ld      hl,(SAVSTK)
                 call    nx_more
                 jr      nx_have
 nx_comma:
+                dec     hl
                 rst     $10
                 ld      de,0                ; `NEXT B,`: matches none
                 jr      z,nx_find
@@ -790,36 +756,21 @@ err_stack       equ     err_mem             ; shares sl_oom's "out of memory" te
 ; Set the DATA position to the program start, or to a given line. The optional
 ; line arrives as the $0E line-number reference (branch_lineno tokenises it).
 ex_restore:
-                rst    $10                ; past the RESTORE token
-                cp      LINENO_TOKEN        ; $0E,<lineno LE> -> restore to a line
-                                            ; (not $0D: the VG-8020 raises 8 for a
-                                            ; RESTORE pointer)
-                jr      z,ers_line
-                ; A bare RESTORE falls back into the statement loop (the dispatcher enters handlers
-                ; by push/ret, so a `ret` here would end the whole line). Junk after the word
-                ; (`RESTORE X`) is RESTORE-to-nothing, ERR 8: it takes the line path with BC=0 and
-                ; fails the lookup there.
-                or      a
-                jr      z,ers_bare          ; end of line
-                cp      COLON
-                jr      z,ers_bare          ; ':' -> the next statement runs
-                ld      bc,0                ; junk -> RESTORE to line 0: undefined
-                push    hl                  ; (unless a line 0 exists)
-                jr      ers_find
-ers_bare:
+                jr      z,ers_bare
+                cp      LINENO_TOKEN        ; not $0D: the VG-8020 raises 8 for a RESTORE pointer
+                ld      bc,0                ; anything else (`RESTORE X`) is line 0, as on the references
+                call    z,lref_bc           ; BC = the line
                 push    hl                  ; keep the exec cursor
+                call    goto_find
+                jr      restore_done
+ers_bare:
+                push    hl
                 ld      hl,(TXTTAB)          ; HL = the program start
 restore_done:
                 dec     hl                  ; the zero in front of the line: READ searches from there
                 ld      (DATPTR),hl
                 pop     hl
                 ret
-ers_line:
-                call    lref_bc             ; BC = the target line ($0E only reaches here)
-                push    hl
-ers_find:
-                call    goto_find
-                jr      restore_done
 
 ; --- ex_on: ON <expr> GOTO/GOSUB <line>[,<line>...] -------------------------
 ; Evaluates expr (1-based index N). Finds the Nth branch target in the
@@ -827,7 +778,6 @@ ers_find:
 ; N=0 or N > count of targets falls through to the next statement.
 ; Source: public MSX-BASIC language reference (ON...GOTO/GOSUB semantics).
 ex_on:
-                rst    $10                ; past ON_TOKEN
                 cp      ERROR_TOKEN         ; ON ERROR GOTO / GOTO 0
                 jp      z,ex_on_error       ; (not an <expr> ON...GOTO/GOSUB list)
                 cp      STOP_TOKEN          ; ON STOP GOSUB <line>
@@ -856,36 +806,37 @@ ex_on:
     ENDIF
                 dec     hl
 ex_on_expr:                                 ; ON <expr> GOTO/GOSUB -- the ordinary form
-                call    eval                ; DE = N (1-based index), HL past expression
-                call    get_byte_arg        ; ON's selector is a byte 0..255 (>int16: ERR 6,
+                call    eval_byte_arg       ; ON's selector is a byte 0..255 (>int16: ERR 6,
                                             ; 256..: ERR 5); E = N.
                                             ; ON 0 is a valid no-branch (falls through).
-                call    skip_spaces
+                ld      a,(hl)
                 ld      d,a
                 cp      GOTO_TOKEN
-                jr      z,eon_lp
+                jr      z,eon_list
                 cp      GOSUB_TOKEN
                 jp      nz,stmt_error
+eon_list:
 ; The Nth line of the list is GOTO's or GOSUB's own operand. A list that is too short, or N = 0 (which
 ; counts on from 255), goes on with the next statement; so does one that breaks off before the Nth.
+                inc     hl                  ; past GOTO or GOSUB
 eon_lp:
-                rst     $10                 ; past GOTO, GOSUB or the comma
+                dec     hl
+                rst     $10
                 dec     e
                 jr      z,eon_jump
                 call    is_lref
-                jr      nz,eon_none
+                ret     nz
                 call    lref_bc
                 call    skip_comma
                 jr      z,eon_lp
-eon_none:
                 ret
 eon_jump:
                 bit     2,d                 ; GOTO is $89, GOSUB $8D
     IF (GOTO_TOKEN & 4) != 0 || (GOSUB_TOKEN & 4) = 0
                 db      ON_TELLS_GOSUB_FROM_GOTO_BY_BIT_2
     ENDIF
-                jp      nz,ex_gosub_at
-                jp      ex_goto_at
+                jp      nz,ex_gosub
+                jp      ex_goto
 
     IF BASICINT_PINS
 ; ms_open0 -- MS-BASIC's $6AFA, which a disk ROM calls (CALBAS) for BLOAD, BSAVE and COPY: file 0 opened by the name in
@@ -935,8 +886,7 @@ fat_io_eof:                                 ; EOF of the disk file whose block i
 ; INPUT take it. Its type decides: a number goes through VAL's parse, a string is taken by reference.
 ex_read:
                 ld      de,(DATPTR)
-exr_lp:                                     ; HL = on READ or the comma, DE = where reading goes on
-                inc     hl
+exr_lp:                                     ; HL = the variable, DE = where reading goes on
                 push    de
                 call    req_letter          ; READ needs a variable
                 call    tgt_parse
@@ -1065,10 +1015,9 @@ di_end:
 ; so `ON ERROR GOTO 100:PRINT"x"` still runs the rest of the line.
 ; Clobbers A, BC, DE, HL.
 ex_on_error:
-                rst    $10                ; past ERROR_TOKEN
-                cp      GOTO_TOKEN          ; syntax: ON ERROR *GOTO* <line>
-                jp      nz,stmt_error
-                rst    $10                ; past GOTO_TOKEN
+                rst     $10                 ; past ERROR_TOKEN
+                rst     $08                 ; syntax: ON ERROR *GOTO* <line>
+                db      GOTO_TOKEN
                 ; The operand stage has three outcomes, measured on both references
                 ; (docs/spec-basic-onerrgo.md):
                 ;   * no operand (end of line, or `:`) is exactly `ON ERROR GOTO 0`: it disarms,
@@ -1134,14 +1083,13 @@ oe_reraise:
 ; graphics.asm, COLOR's helpers from main's low region) are overflow/scrstmt.asm's.
 ; That file is zerobas-overflow's
 ; page-1 tenant OVF_IDX_SCRSTMT, calling main back through p1cb. Their seven rows
-; land on their own `ld c,a` in front of a ovf_call that shares exs_tail.
+; land on an ovf_call that shares exs_tail.
 ; KEY(n) ON|OFF|STOP comes as KEY_TOKEN and goes back out as the continuation
 ; ex_key_stmt. What stays in main: CLS and the continuation key_list
 ; (KEY LIST's print loop).
-ex_csave:
-ex_cload:
-                ld      c,a                 ; C = the statement token
 ex_ls:                                      ; BSAVE and BLOAD, the name read (basic/files.asm)
+ex_csave:
+ex_cload:                                   ; C = the statement token
                 ld      ix,OVF_ENTRY_BASE_P1+3*OVF_IDX_LOADSAVE
                 call    ovf_call         ; HL / C in; DE / HL out
                 jr      exs_tail            ; the same continuation
@@ -1153,26 +1101,22 @@ ex_screen:
 ex_color:
 ex_width:
     ENDIF
-ex_key:
-                ld      c,a                 ; C = the statement token
+ex_key:                                     ; C = the statement token
                 call    scr_call            ; the SCRSTMT tenant (+ CLMLST, basic/catalias.asm)
                 jr      exs_tail            ; the same continuation
     IF DEFINED MSX2_BASIC
 ; From MSX2 on these are the BIOS's sub-ROM's, at its published entries (cbios/src/basic_sub.asm).
 ex_screen:
-                rst     $10
                 ld      ix,$0159
                 jr      exc_sub
 ex_color:
-                rst     $10
                 ld      ix,$0155
 exc_sub:                                    ; HL = the text, A and F as CHRGTR left them; HL back at the end
                 call    $015F               ; EXTROM
                 ret
 ex_width:
-                inc     hl
                 call    req_operand
-                call    eval_byte_checked   ; A = E = the width
+                call    eval_byte_arg   ; A = E = the width
                 ld      ix,$015D
                 jr      exc_sub
     ENDIF
@@ -1232,9 +1176,11 @@ iv_m_no:
 ; --- ex_ff_stmt: the `$FF <selector>` statement fork ---
 ; A statement that starts with a two-byte function token. MID$ ($FF $83) is the
 ; string-assignment form; STRIG ($FF $A3) arms the STRIG trap. Anything else falls
-; into ex_mid_stmt's Syntax error. ex_mid_stmt is entered on the selector byte: this
-; fork has already done the `inc hl` and fetched it, so the byte is not re-fetched.
+; into ex_mid_stmt's Syntax error, and so does a token that starts no statement (`THEN`, `=`).
+; Both go on with HL on the selector byte and A = it. In: HL on the token, C = it.
 ex_ff_stmt:
+                inc     c
+                jp      nz,stmt_error
                 inc     hl                  ; -> the selector byte
                 ld      a,(hl)
                 cp      STRIG_TOKEN         ; STRIG(n) ON|OFF|STOP

@@ -28,21 +28,21 @@
     IF (BAKCLR - FORCLR) != (PRESET_TOKEN - PSET_TOKEN) || (high FORCLR) != (high BAKCLR)
                 db      PSET_DEFAULT_COLOUR_LOOKUP_NEEDS_BAKCLR_AT_FORCLR_PLUS_TOKEN_DELTA
     ENDIF
-ex_pset:
-ex_preset:
                 ; A = the statement token (exec_stmt's dispatch contract, asserted
                 ; per token by tests/test_stmt_dispatch.py): PSET -> FORCLR, PRESET
                 ; -> BAKCLR, the default colour
+ex_pset:
+ex_preset:
+                ld      a,c
                 add     a,low (FORCLR - PSET_TOKEN)
                 ld      e,a
-                ld      d,high FORCLR       ; DE = FORCLR / BAKCLR (DE is dead here)
+                ld      d,high FORCLR
                 ld      a,(de)
     IF DEFINED MSX2_BASIC
                 ld      ix,$006D
                 call    gfx_bitmap
     ENDIF
-                inc     hl                  ; past the PSET/PRESET token
-                and     $0F                 ; colour is a 4-bit nibble
+                and     $0F
                 ld      (GFX_C),a           ; the default, for gfx_attr
                 call    parse_coord         ; BC = x, DE = y (int16, STEP resolved); HL past ')'
                 ; Work area := the point, THEN the SCREEN-2 gate: a bad coordinate
@@ -62,7 +62,7 @@ ps_off:
 
     IF DEFINED MSX2_BASIC
 ; --- gfx_bitmap: in SCREEN 5 and up the statement is C-BIOS's sub-ROM's, at IX --------
-; In: HL = the byte in front of the text, A = what the entry gets. Below SCREEN 5 back, with both as they were.
+; In: HL = the text, A = what the entry gets. Below SCREEN 5 back, with both as they were.
 gfx_bitmap:
                 push    af
                 ld      a,(SCRMOD)
@@ -71,7 +71,6 @@ gfx_bitmap:
                 pop     af
                 ret
 gfx_bitmap_sub:
-                rst     $10
                 pop     af
                 pop     de                  ; not back to the statement
                 jp      exc_sub
@@ -112,12 +111,9 @@ iv_seq:
 ; --- ex_line_gfx: LINE's drawing form. HL = behind the token. The statement is overflow/grstmt.asm's, as CIRCLE is. ---
 ex_line_gfx:
     IF DEFINED MSX2_BASIC
-                dec     hl
                 ld      ix,$0075
                 call    gfx_bitmap
-                inc     hl
     ENDIF
-                ld      a,LINE_TOKEN
                 jp      ex_circle           ; (basic/program.asm)
                 include "basic/pubent-ptrget.inc"
 
@@ -221,12 +217,11 @@ gfx_attr:
                 push    de
                 call    skip_comma
                 jr      z,ga_comma
-                call    end_or_syntax
+                call    stmt_must_end
                 jr      ga_set
 ga_comma:
-                rst     $10
-                jp      z,loc_missing       ; nothing after the comma: Missing operand
-                cp      ','                 ; ",,": the default
+                call    req_operand         ; nothing after the comma: Missing operand
+                cp      ','
                 call    nz,gfx_eval_colour
 ga_set:
                 ld      a,(GFX_C)
@@ -240,7 +235,8 @@ ga_set:
     ENDIF
                 pop     de
                 pop     bc
-                jp      skip_spaces
+                ld      a,(hl)
+                ret
 
 
 ; =============================================================================
@@ -273,11 +269,8 @@ ex_paint:
 ; arm the sprite trap when TRAPS_T4 is built and are accepted no-ops otherwise;
 ; all are legal in every mode, SCREEN 0 included. A bare `SPRITE` is ERR 2.
 ex_sprite:
-                inc     hl                  ; past the SPRITE token
-                ld      a,(hl)
-                cp      '$'                 ; the `$` is separate ASCII (crunch pin)
+                cp      '$'                      ; the `$` is a character of its own
                 jr      z,spr_assign
-                call    skip_spaces
     IF TRAPS_T4
                 ; Shared decode (basic/program.asm onoff_decode), built only with TRAPS_T4
                 ; (spec-basic-missing-class S-MC-5);
@@ -313,16 +306,16 @@ spr_off:
 ; Writing needs a graphics mode (SCREEN 0 -> ERR 5) although reading does not.
 ; The tenant does the copy: short strings zero-pad, long ones truncate.
 spr_assign:
-                inc     hl                  ; past the '$'
+                rst     $10
                 ld      a,(SCRMOD)
                 or      a
                 jp      z,gfx_err5          ; SPRITE$= in SCREEN 0 -> ERR 5
                 call    spr_index           ; DE = n; HL past ')'
-                push    de                  ; [n]
-                call    skip_eq             ; skip_spaces + cp EQ_TOKEN
-                jp      nz,gfx_syntax       ; `SPRITE$(0)` with no `=` -> ERR 2
-                call    str_eval_next       ; past `=` and spaces (both references); STRPTR -> [len][ptr]
                                             ; (SPRITE$(0)=5 -> ERR 13)
+                push    de                  ; [n]
+                rst     $08
+                db      EQ_TOKEN
+                call    str_eval            ; STRPTR -> [len][ptr]; `SPRITE$(0)=5` is ERR 13
                 pop     de
                 push    hl                  ; [the text]
                 ld      a,e
@@ -362,11 +355,9 @@ spa_done:
 ; result is EXACTLY the entry size the tenant reports -- never the length that was
 ; assigned (§3). Legal in every screen mode, SCREEN 0 included.
 ev_f_sprite:
-                inc     hl                  ; past the SPRITE token
-                ld      a,(hl)
-                cp      '$'
-                jp      nz,ev_f_empty       ; not SPRITE$: Syntax error
-                inc     hl
+                rst     $10                 ; past the SPRITE token
+                rst     $08
+                db      '$'
                 call    spr_index           ; DE = n; HL past ')'
                 push    hl                  ; [the text]
                 ld      a,e
@@ -403,9 +394,8 @@ ex_put_sprite:
                 inc     hl
                 inc     hl
                 ex      (sp),hl             ; [the colour's place]
-                call    skip_comma
-                jp      nz,gfx_syntax
-                rst     $10
+                rst     $08
+                db      ','
                 cp      ','
                 jr      z,psp_colour        ; `PUT SPRITE 3,,7`: the place stays
                 call    coord_first         ; BC = x, DE = y
@@ -471,7 +461,9 @@ psp_merge:
                 pop     hl
                 push    de
                 push    bc
-                jp      skip_comma
+                ld      a,(hl)
+                cp      ','
+                ret
 
     ENDIF
 
@@ -514,7 +506,7 @@ g8_fn:
                 push    af                  ; [the highest n]
                 push    ix
                 pop     hl
-                inc     hl                  ; past the word
+                rst     $10                 ; past the word
                 call    spr_index           ; DE = n, HL past ')'
                 push    hl
                 pop     ix
@@ -545,20 +537,15 @@ g8_fn_byte:
 ; Shared by the function forms above, the assignment forms below and
 ; spr_index (`SPRITE$(n)` and `VDP(n)` are the same grammar), so it is
 ; assembled when either G7 or G8 is built.
-g8_open_paren:
-                call    skip_spaces
-                cp      '('
-                jp      nz,gfx_syntax
-                inc     hl
-                call    gfx_eval_int16      ; DE = n (ERR 13 on a string, ERR 6 > int16)
 ; close_paren = skip_spaces / cp ')' / jp nz,ERR 2 / inc hl; also called by pc_
 ; (graphics) and exp_pos_arg (print). raise_error resets SP, so raising one frame
 ; deeper is the same raise.
-close_paren:
-                call    skip_spaces
-                cp      ')'
-                jp      nz,gfx_syntax
-                inc     hl
+g8_open_paren:
+                rst     $08
+                db      '('
+                call    gfx_eval_int16      ; DE = n (ERR 13 on a string, ERR 6 > int16)
+                rst     $08
+                db      ')'
                 ret
 
     IF G8_RESIDENT
@@ -580,7 +567,6 @@ ex_set:
 ex_vpoke:
                 ld      ix,$0171
 g8_assign:
-                rst     $10
                 jp      exc_sub
     ELSE
 ; The number is refused before the value is read.
@@ -648,8 +634,7 @@ g8_steps:
 ; "(n)=" behind the statement's word at HL, for n below B: n goes on the stack, as the high byte. HL is on the value.
 g8_number:
                 push    bc
-                inc     hl
-                call    spr_index           ; DE = n
+                call    spr_index
                 pop     bc
                 ld      a,e
                 cp      b
@@ -657,10 +642,8 @@ g8_number:
                 pop     bc
                 push    af                  ; [n]
                 push    bc
-                call    skip_eq
-                jp      nz,gfx_syntax       ; `VDP(0)` alone / `VDP(0),1`
-                rst     $10
-                ret     nz
-                jp      loc_missing         ; `VDP(0)=`
+                rst     $08                 ; `VDP(0)` alone / `VDP(0),1`: Syntax error
+                db      EQ_TOKEN
+                jp      req_operand         ; `VDP(0)=`: Missing operand
     ENDIF
     ENDIF

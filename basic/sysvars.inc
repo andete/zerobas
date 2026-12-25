@@ -803,8 +803,6 @@ TRACEFLAG       equ     $F7C4   ; = TRCFLG: TRON state, 175 = TRON / 0 = TROFF (
 FN_RESUME       equ     $F6BC   ; cursor past a filename expr (2 B) -- the reference's TEMP2
 ; LOCATE parses all three arguments and applies them only when all three are valid. Both cells are seeded from the
 ; live cursor, so an omitted axis is re-applied unchanged and needs no present-flag of its own.
-LOC_COL         equ     WSTX   ; 1 B: LOCATE's parsed column, pre-clamp (WSTX)
-LOC_ROW         equ     WSTX + 1   ; 1 B: LOCATE's parsed row, pre-clamp (WSTX+1)
 SVT_SP          equ     $F7C2 ; 2 B: the overflow ROM SAVE tenant's SP at dispatch, so its
                                 ; sv_tape_err aborts. At SWPTMP+6, outside CURPTR..EXECPTR, which BSAVE uses while the SAVE
                                 ; tenant runs. Borrowed: SWAP is a statement and never runs inside a BSAVE/SAVE/CSAVE.
@@ -872,32 +870,12 @@ GFX_SARGN       equ     $F662           ; $F662: how many extra SCREEN arguments
 ; editor overwrites it between statements) nor in any aliased window, and nothing
 ; else may write them, including disk.rom's FAT cells. Cold-boot init only
 ; (interp.asm `init`).
-; --- DEFtype tenant ABI (OVF_IDX_DEFTYPE, docs/spec-eviction-g6-space.md) --
-; The token cursor travels through RAM because CALSLT clobbers the registers.
-; DEFT_PTR aliases the graphics window: a DEFtype statement and a graphics
-; statement are never in flight at once, the same one-tenant-at-a-time aliasing
-; LE_*/CM_* use against DISKOP_*. Defined here rather than beside
-; OVF_IDX_DEFTYPE because that block sits inside `IFNDEF
-; OVF_ENTRY_BASE_P0`, which the overflow ROM build skips, and the tenant needs these
-; addresses.
-; Evidence: evidence/diskalias_probe.out.
-DEFT_PTR        equ     $F776           ; $F776: token cursor in AND out (2)
 DISKOP_STATUS   equ     $FCAE   ; tenant -> main: the disposition (1 B)
                                 ; 0 = ok (Cy=0 / Z set); nonzero = error (Cy=1)
                                 ; or no-match (NZ), per primitive
-DEFT_STATUS     equ     DISKOP_STATUS   ; tenant -> main: 0 ok / 1 = stmt_error
 ; --- the target of LET / FOR / READ / INPUT / MID$: where its value stands, a variable's or an element's.
 ; tgt_parse (basic/vars.asm) writes it, the stores read it. docs/spec-basic-arylv.md §4.3.
 TGT_ADDR        equ     $F667           ; $F667: the value's address (2)
-; All four DEFtype verbs reach one handler (basic/usr.asm `ex_deftype`) and one
-; tenant (overflow/deftype.asm `deftype_tenant`), with no extra ABI cell to say which.
-; The tenant reads the byte one below the handed-over DEFT_PTR cursor: that byte is
-; the statement token, because `ex_deftype` only does `inc hl` past it.
-; DEFSTR/DEFINT/DEFSNG/DEFDBL are $AB..$AE and contiguous by construction (see the
-; token equates), so `sub DEFSTR_TOKEN` is a 0..3 index into the tenant's 4-byte
-; type-code table. No range check is needed: `deftype_tenant` has one caller,
-; reached only from those four token rows. A preset flag byte instead was rejected
-; as too expensive (~9 B of main-ROM code and a cold-boot reset).
 ;
 ; (The host-fit guards are at the end of this file.)
 
@@ -1711,9 +1689,6 @@ OVF_IDX_SIN       equ 6
 OVF_IDX_COS       equ 7
 OVF_IDX_TAN       equ 8
 OVF_IDX_RND       equ 9      ; overflow/fp_rnd.asm
-OVF_IDX_DEFTYPE   equ 10     ; deftype_tenant (overflow/deftype.asm): DEFINT/DEFSNG/DEFDBL/DEFSTR. page-1
-                                ; table index 10 (the P0 and P1 tables number independently) -- IX =
-                                ; OVF_ENTRY_BASE_P1 + 3*OVF_IDX_DEFTYPE.
 OVF_IDX_CASMATCH  equ 16     ; casmatch_tenant (overflow/casmatch.asm): the cassette name-match/data-skip
                                 ; engine (cas_open_match + cas_skip_data, basic/cload.asm). A pure RAM+BIOS leaf
                                 ; (TAPION/TAPIN + CAS_WANT*/CAS_HDRNAME/CAS_HDRID, file 0's buffer): no register

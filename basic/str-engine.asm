@@ -532,11 +532,6 @@ filtab_fill:
 ; leaves HL where eval_byte_arg left it. On the Z path HL has been walked past any
 ; spaces onto the ':' or the $00, which is what exec_stmt wants.
 ; Evidence: evidence/bsave_hook_run.out.
-mxf_require_end:
-                dec     hl
-                call    stmt_bare_end       ; Z iff the statement ends here
-                ret     z
-                jp      stmt_error          ; anything else -> ERR 2, raised before
                                             ; the CLEAR that would eat the variables
 
 ; msg_redo: data, read by `ld hl,msg_redo` only (basic/input.asm).
@@ -599,7 +594,6 @@ mvm_lp:
 ; Registers in the loop: D = mask, E = xor, C = port.
 ;   in:  HL -> the WAIT token (the stmt_table contract, as for ex_out)
 ex_wait:
-                inc     hl                  ; past the token
                 call    eval_addr           ; DE = port (checked, as OUT's is)
                 call    vdp_comma_byte      ; BC = the port, DE = the mask
                 push    bc                  ; wt_go pops it after the optional xor
@@ -612,9 +606,8 @@ ex_wait:
                 ld      e,0                 ; E = xor, defaulted
                 call    skip_comma
                 jr      nz,wt_go            ; two-argument form
-                inc     hl
                 push    de                  ; guard mask+default across the eval
-                call    eval_byte_checked   ; DE = xor, 0..255 (`WAIT 1,1,256` is 5)
+                call    eval_byte_arg   ; DE = xor, 0..255 (`WAIT 1,1,256` is 5)
                 ld      a,e
                 pop     de
                 ld      e,a                 ; E = the given xor
@@ -635,16 +628,19 @@ wt_lp:
 ; so the same handler serves a foreign BASIC. A claimed cell never returns here; an
 ; unclaimed one is a bare `ret`.
 ; Evidence: evidence/AE_fbhook1.out.
-ex_copy:
     IF DEFINED MSX2_BASIC
-                rst     $10
+ex_copy:
                 ld      ix,$018D            ; the sub-ROM's COPY: the screen, arrays, and those with a file
                 call    $015F               ; EXTROM
                 ret     nc
-                dec     hl                  ; a file to a file: HL is on what follows the word again
+                ld      bc,gb_illegal       ; a file to a file is the disk ROM's
+                push    bc
+                dec     hl
+                rst     $10
+                jp      H_COPY
+    ELSE
+                ex_copy equ     H_COPY
     ENDIF
-                ld      de,H_COPY
-                jp      stmt_hook
 
     IF BASICINT_PINS
 ; STRINI ($6627), MS-BASIC's string-result start (a disk ROM's MKI$ / MKS$ / MKD$ call it through CALBAS):
@@ -731,38 +727,32 @@ makint:                                     ; $2F99
 ; (dereferenced from (TGT_ADDR), +n-1 for the 1-based position); the overwrite is in
 ; place inside A$'s own heap body, so no realloc is needed.
 ; Evidence: evidence/midextra_run.out.
-ex_mid_stmt:                                ; HL on the selector byte, from ex_ff_stmt
-                ld      a,(hl)
-                cp      MIDD_TOKEN          ; must be MID$ ($83); any other $FF here is
-                jp      nz,stmt_error       ; not a statement
-                call    inc_skip_paren     ; past the name and any spaces before '('
-                jp      nz,stmt_error
-                inc     hl                  ; HL -> target var name
-                call    req_letter          ; a target that is not a name is Syntax error
                                             ; (`MID$(5,1)="X"` is 2 on the VG-8020)
-                call    str_target_parse    ; it exists from here on, whatever fails below
-                call    req_comma           ; ',' required and consumed; none -> ERR 2
-                call    eval_pos_arg        ; DE = n, 1..255 (or aborts)
-                push    de                  ; [n]
-                call    skip_comma          ; Z iff ',' (skips spaces first)
-                ld      e,$FF               ; m omitted -> cap $00FF (D = n's high
                                             ; byte = 0; any D>0 also caps at avail)
-                jr      nz,ems_close        ; (ld keeps skip_comma's Z)
-                inc     hl
-                call    eval_byte_arg       ; DE = m, 0..255 (or aborts)
-ems_close:
-                push    de                  ; [n][m]
-                ld      a,(hl)
-                cp      ')'
-                jp      nz,stmt_error
                 ; skip_spaces is needed here: nothing ahead of this separator
                 ; skips spaces, and `MID$(A$,2) ="X"` must be accepted. The other
                 ; separators need no skip: str_target_parse and eval leave HL past
                 ; trailing spaces.
-                rst    $10                 ; past ')' and any spaces
-                cp      EQ_TOKEN            ; '=' crunches to $EF
-                jp      nz,stmt_error
-                call    str_eval_next       ; past '=', STRPTR -> RHS
+ex_mid_stmt:                                ; HL on the selector byte, from ex_ff_stmt
+                rst     $08                 ; must be MID$; any other $FF here is no statement
+                db      MIDD_TOKEN
+                rst     $08
+                db      '('
+                call    req_letter          ; a target that is not a name is Syntax error
+                call    str_target_parse    ; it exists from here on, whatever fails below
+                rst     $08
+                db      ','
+                call    eval_pos_arg        ; DE = n, 1..255 (or aborts)
+                push    de                  ; [n]
+                call    skip_comma
+                ld      e,$FF               ; no m: 255
+                call    z,eval_byte_arg     ; DE = m, 0..255 (or aborts)
+                push    de                  ; [n][m]
+                rst     $08
+                db      ')'
+                rst     $08
+                db      EQ_TOKEN
+                call    str_eval            ; STRPTR -> the new text
                                             ; B$; HL = post-B$ cursor, CF=ok
                 ; n characters in, as many as m, the rest of A$ and B$ allow are written over A$'s bytes; its length stays.
                 pop     bc                  ; C = m
@@ -802,25 +792,10 @@ ems_count:                                  ; C = how many
                 call    nz,str_copy_n
                 jp      pop_exec
 
-; --- req_comma: the argument separator this statement requires ---------------
-; Replaces `call skip_spaces / cp ',' / jp nz,stmt_error / inc hl` at the sites
-; that raise it as a Syntax error: FIELD (exf_havech), INPUT# (inp_readvar),
-; SWAP (ex_swap) and SOUND (ex_sound). Only a shared destination can share a body;
-; a caller with another error keeps the check at the call site.
-;
-; The extra return address costs nothing on the failing path: stmt_error never
-; returns and both its arms reset SP. On success the `inc hl` is inside the
-; helper, so the comma is consumed exactly once.
-; Evidence: evidence/reqcomma_probe.py.
-req_comma:
-                call    skip_comma
-                jp      nz,stmt_error       ; no comma: the statement aborts
-                inc     hl                  ; consume it
-                ret
 
     IF BASICINT_PINS
 ; $3042, a math-pack entry a disk ROM calls directly (the NMS 1200's LOF / LOC): DAC to a double.
-; The body is basic/pubent-math.inc's; req_comma above fills the pad.
+; The body is basic/pubent-math.inc's; 
                 ds      $3042 - $, $00
 ms_todbl_ent:                               ; $3042
                 jp      ms_todbl
@@ -1072,8 +1047,5 @@ type_mismatch_set:
 ; H.DSKO is called as MS-BASIC calls it (HL past DSKO$, A = its byte): the disk ROM
 ; parses, writes and leaves through NEWSTT, as KILL (ex_kill). Unclaimed (no disk
 ; ROM): Illegal function call, before any argument is read.
-ex_dsko:
                 ; Evidence: evidence/AE_sliceB_hooks.out.
-                ld      de,H_DSKO
-                jp      stmt_hook
 

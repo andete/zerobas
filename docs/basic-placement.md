@@ -54,19 +54,19 @@ addresses of the file routines ($6A0E to $73E5) say about 2,500, so 1,000 bytes 
 
 | Part | Main | Our overflow ROM | Today | Target |
 |---|---|---|---|---|
-| Running a program: dispatch, `FOR`, `IF`, program store | 4,530 | 298 | 4,828 | 3,100 |
-| Typing and listing: editor, tokeniser, `LIST`, keyword table | 2,251 | 0 | 2,251 | 2,800 |
-| Expressions, variables, arrays, `DEF FN` | 3,194 | 295 | 3,489 | 2,300 |
-| Strings and their storage | 1,992 | 0 | 1,992 | 1,600 |
-| Numbers: arithmetic, conversion, text, `SIN` to `RND` | 3,090 | 1,241 | 4,331 | 3,300 |
-| `PRINT`, `PRINT USING`, `INPUT`, `READ` | 1,230 | 0 | 1,230 | 1,500 |
-| Drawing and sprites | 684 | 1,551 | 2,235 | 2,500 |
-| Screen settings | 38 | 504 | 542 | 500 |
-| `PLAY`, `SOUND`, `BEEP`, and the strings of `DRAW` | 81 | 1,451 | 1,532 | 1,000 |
-| Files, tape and cartridge devices | 2,829 | 1,209 | 4,038 | 2,500 |
-| Traps, error messages | 331 | 673 | 1,004 | 900 |
-| Glue and the rest | 422 | 61 | 483 | 300 |
-| **Total** | **20,672** | **7,283** | **27,955** | **22,300** |
+| Running a program: dispatch, `FOR`, `IF`, program store | 4,343 | 298 | 4,641 | 3,100 |
+| Typing and listing: editor, tokeniser, `LIST`, keyword table | 2,249 | 0 | 2,249 | 2,800 |
+| Expressions, variables, arrays, `DEF FN` | 3,184 | 178 | 3,362 | 2,300 |
+| Strings and their storage | 1,919 | 0 | 1,919 | 1,600 |
+| Numbers: arithmetic, conversion, text, `SIN` to `RND` | 3,087 | 1,241 | 4,328 | 3,300 |
+| `PRINT`, `PRINT USING`, `INPUT`, `READ` | 1,187 | 0 | 1,187 | 1,500 |
+| Drawing and sprites | 655 | 1,564 | 2,219 | 2,500 |
+| Screen settings | 18 | 490 | 508 | 500 |
+| `PLAY`, `SOUND`, `BEEP`, and the strings of `DRAW` | 78 | 1,442 | 1,520 | 1,000 |
+| Files, tape and cartridge devices | 2,731 | 1,199 | 3,930 | 2,500 |
+| Traps, error messages | 318 | 673 | 991 | 900 |
+| Glue and the rest | 400 | 61 | 461 | 300 |
+| **Total** | **20,169** | **7,146** | **27,315** | **22,300** |
 
 The disk statements' own work is in the disk ROM already; the main ROM has only their heads, which call the disk ROM's hooks. The disk ROM
 is full, so nothing more goes there.
@@ -103,7 +103,7 @@ Joost, 2026-12-24: the places before the shrinking.
 | `PAINT` | a stretch of a row at a time with the BIOS's `SCANR` and `SCANL`; what waits is on the stack, 6 bytes a stretch, the rest in published cells ([order](../evidence/paintorder_probe.out), [memory](../evidence/paintmem_probe.out)) | about 1,030 bytes less, with our own pixel routines |
 | Sprites, `VDP(n)`, `BASE(n)` | the BIOS's `CALATR`, `CALPAT` and `GSPSIZ`, a byte at a time as each part is read; `WRTVDP`, `SETTXT`, `SETGRP`, `SETMLT` ([calls](../evidence/spritecalls_probe.out), [420 cases](../evidence/spritereg_probe.out)) | about 620 bytes less, and `sub/graphics.asm` is gone |
 | Files, tape and devices | one name, one open, one reader of lines ([calls](../evidence/fileflow_probe.out)) | about 1,850 bytes less |
-| Running a program | the target of a statement is found or made once, first; a statement returns into the run loop; `FOR` stores its start as `LET` does ([calls](../evidence/progflow_probe.out)) | about 930 bytes less |
+| Running a program | the target of a statement is found or made once, first; a statement returns into the run loop; `FOR` stores its start as `LET` does ([calls](../evidence/progflow_probe.out)); it is entered behind its word, and whether it ended is looked at in one place ([135 statements](../evidence/stmtend_probe.out)) | about 1,570 bytes less |
 | Functions and `FRE(0)` | the argument of a function is worked out before the function is looked at; what an expression has open is on the stack, and `FRE(0)` is the stack pointer less the end of the variables ([138 lines](../evidence/frestack_probe.out)) | about 1,450 bytes less |
 | Typing a line | the BIOS reads it: `PINLIN` for the prompt, `QINLIN` for `INPUT`, `INLIN` for `LINE INPUT` ([calls](../evidence/linein_probe.out)) | about 1,150 bytes less |
 | Keywords, numbers and `LIST` | a line is crunched from left to right into `KBUF` and listed through `BUF`, a whole line at a time; the state is one published byte ([calls](../evidence/crunchflow_probe.out), [long lines](../evidence/listlong_probe.out)) | about 2,200 bytes less, and up to a third faster than the VG-8020 ([times](../evidence/listspeed_probe.out)) |
@@ -181,7 +181,13 @@ Measured on the VG-8020 and the NMS 8250, 58 short programs ([probe](../evidence
 Ours does the same now. `ptr_get` finds or makes a variable or an array element for every statement, and one store takes its address; before, a scalar was kept by name
 and an element by address, each with its own stores. `READ`'s search for the next item and `RESUME NEXT`'s search for the statement's end are in the main ROM, beside the routine
 they share with `GOSUB` and `IF`; the overflow ROM had a copy for each. `VAL`, `INPUT`, `READ` and a number in plain text enter one number reader with an address and a length.
-A line's end is a jump to the next line, for a typed line too, so nothing of the run loop is on the stack. The part itself is at 5,509 bytes against a target of 3,100, so more has to go; `NEXT` (209), the error and prompt routines and `LOCATE` (86) are the largest that are left.
+A line's end is a jump to the next line, for a typed line too, so nothing of the run loop is on the stack.
+
+A statement is entered as on the references ([registers](../evidence/subentry_probe.out)): HL is on the first character behind its word, A is that character
+and the flags are CHRGTR's; C is the token. It works through its text with SYNCHR (`$0008`, this character and no other) and CHRGTR (`$0010`), and returns
+where it stops. The run loop alone looks at whether the statement ended there: `A=1 B=2` sets A and is then a Syntax error, as on the VG-8020 and the NMS 8250
+([135 statements](../evidence/stmtend_probe.out)); ours carried out both. The statements a disk ROM does (`FILES`, `KILL`, `FIELD` and so on) have their hook itself in
+the table. `DEFINT` and its like are in the main ROM. This part is at 4,641 bytes against a target of 3,100: `NEXT`, the error and prompt routines are the largest that are left.
 
 ### Functions and `FRE(0)`
 

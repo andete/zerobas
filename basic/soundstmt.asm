@@ -10,15 +10,15 @@
 
 ; Evidence: tools/promote_scout.py.
 ex_sound:
-                rst    $10                ; past the SOUND token
-                call    eval_byte_arg       ; A = register 0..255 (ERR6 >int16, ERR5 >255/neg)
+                call    eval_byte_arg
                 cp      14                  ; registers 0..13 are the writable PSG set;
                 jp      nc,snd_illegal      ; 14..255 -> Illegal function call (ERR5)
                 ; The register rides the stack, not C: evaluating a variable clobbers C,
                 ; so `V=12:SOUND 8,V` would write the wrong register (the VG-8020 reads 12).
-                push    af                  ; [register]
-                call    req_comma
-                call    eval_byte_arg       ; A = value 0..255 (ERR6 >int16, ERR5 >255/neg)
+                push    af
+                rst     $08
+                db      ','
+                call    eval_byte_arg
                 ld      b,a                 ; B = value byte to write
                 pop     af                  ; A = register number
                 ; The latch+access below must be atomic against play_service, which

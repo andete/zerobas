@@ -104,9 +104,10 @@ ary_parse_call:
                 push    de
                 push    bc
                 ld      b,0
-                push    bc                  ; the count
+                push    bc                     ; the count
+                inc     hl                      ; past the '('
 apsub_lp:
-                call    inc_eval            ; past the '(' or ','
+                call    eval
                 push    hl
                 call    fac_to_int_strict   ; DE = the subscript
                 pop     hl
@@ -120,7 +121,7 @@ apsub_lp:
                 jr      z,apsub_lp
                 cp      ')'
                 jp      nz,ev_f_empty
-                inc     hl
+                rst     $10
                 ld      (ARY_CUR),hl
                 pop     bc
                 jp      ary_apply
@@ -146,22 +147,17 @@ vnk_paren:
 ; `DIM $` still raise a syntax error and `DIM A(` still raises ERR 24.
 ;
 ex_dim:
-                inc     hl                  ; past the DIM token
-ed_lp:
                 call    req_letter          ; a name, or Syntax error
                 call    vnk_paren           ; BC = the name, (VARTYPE) = its type
                 jr      nz,ed_next          ; no bound list: nothing is made
                 ld      a,(VARTYPE)
                 ld      d,a
                 ld      e,1                 ; op = DIM
-                call    ary_parse_call
-ed_next:                                    ; list continuation; also reached by an
                                             ; item with no bound list
+                call    ary_parse_call
+ed_next:                                    ; also behind a name with no bound list
                 call    skip_comma
-                jr      nz,ed_done
-                inc     hl
-                jr      ed_lp
-ed_done:
+                jr      z,ex_dim
                 ret
 
 ; --- ex_erase: ERASE statement. HL enters on the ERASE token. --------------
@@ -174,8 +170,6 @@ ed_done:
 ; Left to right, first bad name wins: names already processed stay erased.
 ;
 ex_erase:
-                inc     hl                  ; past the ERASE token
-ee_lp:
                 call    req_letter          ; CF set = letter. This one peek covers
                                             ; every Tier-A "no name where a name is
                                             ; expected" case: bare ERASE (EOL), a
@@ -189,15 +183,8 @@ ee_lp:
                 call    ary_erase
                 pop     hl
                 call    skip_comma
-                jr      nz,ee_done
-                inc     hl
-                jr      ee_lp               ; next name
-; An alias of ed_done, not a second copy (position-independent by
-; tools/dupspan_indep.py); every call site keeps the name.
-ee_done         equ     ed_done
-ee_synerr_pop:                              ; also DEF USR's (usr.asm), with AF pushed
-                pop     af
-                jp      stmt_error
+                jr      z,ex_erase          ; next name
+                ret
 
 ; --- ev_f_arr: array-element rvalue  A(i[,j...])  --------------------------
 ; BC=key, (VARTYPE)=type, HL=cursor at '(' on entry (reached from ev_f_var,

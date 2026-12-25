@@ -36,30 +36,27 @@
 ; Evidence: evidence/filecells_probe.out.
 ;
 ; Unlike LLIST, LPRINT does not end the line: the run goes on.
-ex_lprint:
-                inc     hl                  ; past the LPRINT token
-                ld      a,1
-                ld      (PRTFLG),a          ; to the printer
-                call    skip_spaces
                 ; The '#' test must be explicit: falling into the item loop with
                 ; '#' in A does not give a Syntax error, the expression parser
                 ; accepts it and loops printing ` 0` values.
+ex_lprint:
+                ld      a,1
+                ld      (PRTFLG),a
+                ld      a,(hl)
                 cp      '#'
-                jp      z,exp_pos_syn       ; ERR 2, and nothing printed
+                jp      z,stmt_error        ; ERR 2, and nothing printed
                 jr      exp_loop
 
-ex_print:
-                inc     hl                  ; past the PRINT token
                 ; PRINT #n, … (file form): redirect the item loop to the channel.
-                call    skip_spaces
-                cp      '#'
-                jr      nz,exp_loop         ; no '#': ordinary screen PRINT
-                inc     hl
-                call    eval_byte_arg       ; a channel-expression FP error (Division-by-
                                             ; zero / Overflow) aborts the run, as INPUT#
-                call    req_comma           ; `PRINT#1` alone, `PRINT#1;A` and `PRINT#1 A` are
                                             ; Syntax errors on the CF-3300, whatever the channel is. DE is kept
-                call    fch_check           ; D!=0 -> ERR 5, 0 -> ERR 59, > MAXF -> ERR 52
+ex_print:
+                cp      '#'
+                jr      nz,exp_loop
+                call    file_num
+                rst     $08                 ; `PRINT#1` alone, `PRINT#1;A` and `PRINT#1 A` are Syntax errors
+                db      ','
+                call    fch_check
                 push    hl                  ; the text cursor
                 call    fch_use             ; PTRFIL = the block; A = the mode; ERR 59 if not open
                 ; A trappable raise, as the CF-3300: PRINT# to a file open FOR INPUT is 52, a tape's too, to a
@@ -72,9 +69,8 @@ ex_print:
                 pop     hl
                 ; fall through into the shared item loop
 exp_loop:
-                call    skipsp_test
-                jr      z,exp_nl_stmt       ; the end of the line or a ':' -> newline, done
-                cp      COLON
+                dec     hl
+                rst     $10
                 jr      z,exp_nl_stmt
                 cp      ';'
                 jr      z,exp_semi
@@ -108,15 +104,14 @@ exp_num:
                 rst     $18
                 pop     hl
                 jr      exp_loop
-exp_semi:
-                inc     hl                  ; ';' = no spacing
                 ; The item-list terminator both PRINT arms share: end of statement,
                 ; `:` or another item.
+exp_semi:
+                inc     hl
 exp_stmt_end:
-                call    skipsp_test
+                dec     hl
+                rst     $10
                 jr      z,exp_done          ; a trailing ';' -> no newline
-                cp      COLON
-                jr      z,exp_done
                 jp      exp_loop
 exp_nl_stmt:
                 call    print_crlf

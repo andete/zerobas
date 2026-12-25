@@ -22,13 +22,12 @@ PAINT_SCANL        equ     $012F
 ; PAINT [STEP](x,y)[,[colour][,border]]. HL = on the token.
 gr_paint:
                 ei
-                inc     hl
                 ld      ix,p0_coord_first
                 call    p1cb
                 call    gr_colour
                 cp      ','
                 jr      z,paint_border
-                ld      ix,p0_end_or_syntax
+                ld      ix,p0_stmt_must_end
                 call    p1cb
                 ld      a,(ATRBYT)
                 jr      paint_start

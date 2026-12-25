@@ -99,9 +99,9 @@ exdf_run:
                 jr      nz,dfv_done         ; `DEF FNA=..`: no list
 dfv_next:
                 inc     hl
-                call    req_letter          ; a formal is a NAME, or Syntax error
-                call    ptr_get             ; made if new; an element's subscripts are worked out
-                call    skip_spaces         ; A = the character after the name
+                call    req_letter
+                call    ptr_get
+                ld      a,(hl)
                 cp      ','
                 jr      z,dfv_next
     IF BASICINT_PINS
@@ -112,8 +112,8 @@ dfv_next:
                 ret
 dfv_close:
     ENDIF
-                cp      ')'
-                jp      nz,stmt_error       ; `(X+1)` / `(X=1`: Syntax error
+                rst     $08
+                db      ')'
 dfv_done:
                 ; The skip is token-aware: a ':' inside a string literal does not
                 ; end the definition (`DEF FNA$(X$)=X$+":Q"` returns `a:Q`), while
@@ -344,7 +344,7 @@ fn_bind_next:
                 call    ev_sp
                 push    ix
                 pop     hl
-                call    end_or_syntax       ; text left after the definition's expression is a
+                call    stmt_must_end
                                             ; Syntax error in the call
                 ld      a,(FN_RTYPE)
                 call    fn_match

@@ -34,24 +34,22 @@ crd_store:
                 ret
 ; The same without storing it: POINT's.
 coord_read:
-                call    skip_spaces
-                sub     STEP_TOKEN          ; $DC -> relative: A = 0, ZF = 1
-                jr      nz,pc_flag
-                inc     hl                  ; consume STEP
-pc_flag:
-                push    af                  ; ZF = STEP, kept across both evals (a
                                             ; raise resets SP, as for the x below)
                 call    skip_spaces
-                cp      '('
-                jp      nz,pl_syntax
-                inc     hl
+                cp      STEP_TOKEN
+                push    af                  ; Z: STEP, relative
+                jr      nz,pc_open
+                rst     $10
+pc_open:
+                rst     $08
+                db      '('
                 call    gfx_eval_int16      ; DE = x, ERR 6 if > int16 (HL guarded)
-                push    de                  ; save x across the y eval
-                call    skip_comma
-                jp      nz,pl_syntax
-                inc     hl
-                call    gfx_eval_int16      ; DE = value; ERR 6 if > int16
-                call    close_paren         ; skip, `)` or ERR 2, past it
+                push    de
+                rst     $08
+                db      ','
+                call    gfx_eval_int16      ; DE = y
+                rst     $08
+                db      ')'
                 pop     bc                  ; BC = x ; DE = y
                 pop     af                  ; ZF = STEP (pushed at pc_flag)
                 ret     nz                  ; absolute -> done

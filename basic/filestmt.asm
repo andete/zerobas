@@ -11,9 +11,8 @@
 
 ; OPEN name [FOR INPUT|OUTPUT|APPEND] AS [#]n. The whole statement is read before anything is opened.
 ex_open:
-                inc     hl
                 call    file_name
-                call    skip_spaces
+                ld      a,(hl)
                 ld      e,4                 ; D stays the device
                 cp      FOR_TOKEN
                 jr      nz,opn_as
@@ -62,7 +61,7 @@ opn_wrong:
                 push    bc                  ; the first word a disk ROM finds: it takes LEN= only when the device there is a drive
                 call    H_NOFO
                 ei
-                call    mxf_require_end
+                call    stmt_must_end
                 pop     de                  ; D = the device, E = the mode
                 pop     bc                  ; C = the file number
                 ld      a,c
@@ -82,7 +81,6 @@ fnu_num:
 
 ; CLOSE [[#]n [,[#]n ...]]
 ex_close:
-                call    stmt_bare_end
                 jr      z,cls_all
 cls_next:
                 call    skip_spaces
@@ -96,9 +94,8 @@ cls_next:
 cls_done:
                 pop     hl
                 call    skip_comma
-                ret     nz
-                inc     hl
-                jr      cls_next
+                jr      z,cls_next
+                ret
 cls_all:
                 push    hl
                 call    fch_close_all
@@ -107,18 +104,14 @@ cls_all:
 
 ; MAXFILES = n
 ex_maxfiles:
-                inc     hl
-                ld      a,(hl)
-                cp      FILES_TOKEN
-                jr      nz,opn_wrong
-                rst     $10
-                cp      EQ_TOKEN
-                jr      nz,opn_wrong
-                inc     hl
+                rst     $08
+                db      FILES_TOKEN
+                rst     $08
+                db      EQ_TOKEN
                 call    eval_byte_arg
                 cp      FCH_CEIL+1
                 jp      nc,gb_illegal
-                call    mxf_require_end
+                call    stmt_must_end
                 push    de
                 push    hl
                 call    fch_close_all
@@ -130,15 +123,12 @@ ex_maxfiles:
 
 ; SAVE name [,A]. Without `,A` a disk gets the program as it is in memory; everything else gets the text.
 ex_save:
-                inc     hl
                 call    file_name
                 call    H_SAVE
                 push    de
                 call    skip_comma
                 jr      z,sav_text
-                dec     hl
-                call    stmt_bare_end
-                jp      nz,opn_wrong
+                call    stmt_must_end
                 pop     de
                 ld      a,d
                 cp      EXT_DRV
@@ -159,21 +149,16 @@ sav_list:
                 jp      end_line_end
 
 ; BSAVE: the rest is at a fixed place (basic/files.asm).
-ex_bsave:
-                inc     hl
-                jp      bsv_name
+                ex_bsave        equ     bsv_name
 
-; opt_letter -- the letter in A behind the comma at HL, and the end of the statement; anything else is a Syntax error. DE kept.
+; opt_letter -- the letter in A behind a comma, and the end of the statement; anything else is a Syntax error. DE kept.
 opt_letter:
                 ld      b,a
-                rst     $10
-                call    upcase
+                call    skip_spaces
                 cp      b
-                jr      nz,opt_wrong
-                call    stmt_bare_end
-                ret     z
-opt_wrong:
-                jp      stmt_error
+                jp      nz,stmt_error
+                inc     hl
+                jp      stmt_must_end
 
 ; RUN name, LOAD name [,R] and MERGE name.
 ex_run_file:                                ; HL = the name
@@ -187,19 +172,16 @@ ex_merge:
 ex_load:
                 or      a
                 push    af                  ; a disk ROM's loader looks at this word
-                inc     hl
                 call    lod_name
 lod_opt:
                 call    skip_comma
                 jr      z,lod_run
-                dec     hl
-                call    stmt_bare_end
-                jr      nz,opt_wrong
+                call    stmt_must_end
                 jr      lod_open
 lod_run:
                 pop     af
                 push    af
-                jr      z,opt_wrong         ; MERGE has no `,R`
+                jp      z,stmt_error        ; MERGE has no `,R`
                 ld      a,'R'
                 call    opt_letter
                 ld      e,$FF
