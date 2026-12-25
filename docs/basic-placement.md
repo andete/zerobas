@@ -54,19 +54,19 @@ addresses of the file routines ($6A0E to $73E5) say about 2,500, so 1,000 bytes 
 
 | Part | Main | Our overflow ROM | Today | Target |
 |---|---|---|---|---|
-| Running a program: dispatch, `FOR`, `IF`, program store | 4,530 | 506 | 5,036 | 3,100 |
+| Running a program: dispatch, `FOR`, `IF`, program store | 4,530 | 298 | 4,828 | 3,100 |
 | Typing and listing: editor, tokeniser, `LIST`, keyword table | 2,251 | 0 | 2,251 | 2,800 |
 | Expressions, variables, arrays, `DEF FN` | 3,194 | 295 | 3,489 | 2,300 |
 | Strings and their storage | 1,992 | 0 | 1,992 | 1,600 |
-| Numbers: arithmetic, conversion, text, `SIN` to `RND` | 3,089 | 2,044 | 5,133 | 3,300 |
+| Numbers: arithmetic, conversion, text, `SIN` to `RND` | 3,090 | 1,241 | 4,331 | 3,300 |
 | `PRINT`, `PRINT USING`, `INPUT`, `READ` | 1,230 | 0 | 1,230 | 1,500 |
-| Drawing and sprites | 684 | 1,547 | 2,231 | 2,500 |
+| Drawing and sprites | 684 | 1,551 | 2,235 | 2,500 |
 | Screen settings | 38 | 504 | 542 | 500 |
 | `PLAY`, `SOUND`, `BEEP`, and the strings of `DRAW` | 81 | 1,451 | 1,532 | 1,000 |
 | Files, tape and cartridge devices | 2,829 | 1,209 | 4,038 | 2,500 |
 | Traps, error messages | 331 | 673 | 1,004 | 900 |
 | Glue and the rest | 422 | 61 | 483 | 300 |
-| **Total** | **20,671** | **8,290** | **28,961** | **22,300** |
+| **Total** | **20,672** | **7,283** | **27,955** | **22,300** |
 
 The disk statements' own work is in the disk ROM already; the main ROM has only their heads, which call the disk ROM's hooks. The disk ROM
 is full, so nothing more goes there.

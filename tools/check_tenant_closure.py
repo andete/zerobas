@@ -133,7 +133,7 @@ def sub_local_aliases(files, sub_local):
     and PSG ports read as addresses and 63 spurious escapes appear). An alias
     of a sub-local routine is not a label, so without this it falls through to
     the external branch and is reported as a main-ROM escape at its own correct
-    address (`fexp_underflow equ fexp_overflow` in overflow/fp_exp.asm, both $4F5C).
+    address (as `x_under equ x_over` would be).
 
     Deliberately narrow: only an `equ` whose right-hand side is a bare
     identifier already known sub-local counts. `X equ 12`, `X equ Y+3` and

@@ -153,8 +153,8 @@ type and bytes on both machines, or the loader refuses the run.
 
 ## Differences from the reference
 
-- **The last digit elsewhere, within the bound.** zerobas's digits may differ and do (`COS(1E10)` is .87326245480993
-  there, .87326245480992 here, by Joost's 2026-07-13 ruling: zerobas's own approximation, never the reference's);
+- **The last digit elsewhere, within the bound.** zerobas's digits may differ (by Joost's 2026-07-13 ruling: zerobas's
+  own approximation, never the reference's);
   every measured COS is within R-COS-NEAR's bound.
 
 The one rung not yet proven is **RAM usage**: `COS` uses the same amount of free memory on both machines, but the two write different work-area cells along the way — the VG-8020 a few that zerobas does not, and zerobas some scratch cells of its own for the calculation.
@@ -214,8 +214,8 @@ The one rung not yet proven is **RAM usage**: `COS` uses the same amount of free
 
 - Main ROM: `fn_cos` in [basic/expr.asm](../../basic/expr.asm) has the argument made a
   double and calls the overflow ROM.
-- Overflow ROM: `fp_cos` in [overflow/fp_sin.asm](../../overflow/fp_sin.asm), which picks
-  its answer from the shared `sn_kernel`.
+- Overflow ROM: `fp_cos` in [overflow/mathfn.asm](../../overflow/mathfn.asm): the sine of a quarter turn
+  less the angle, by the polynomial that `SIN` and `TAN` use too.
 
 ## Related concepts
 

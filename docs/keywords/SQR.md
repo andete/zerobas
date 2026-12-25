@@ -22,8 +22,7 @@ SPDX-License-Identifier: BSD-2-Clause
 `SQR(x)` returns the square root of `x`, which must not be negative.
 `SQR(9)` is 3. The answer has 14 significant digits. zerobas raises the same
 errors as the Philips VG-8020 in every case we have measured, and prints the same value except,
-for some arguments, in the last digit — where zerobas is the one that is
-correctly rounded.
+for some arguments, in the last digit, where zerobas is the closer one.
 
 ## Syntax
 
@@ -41,8 +40,7 @@ One argument, always.
   `SQR(100)` is 10, `SQR(0)` is 0, `SQR(.25)` is .5, `SQR(1E-10)` is 1E-05 --
   any root that fits in 14 significant digits.
 - **Other roots carry 14 significant digits, the last one approximate.**
-  zerobas gives the correctly rounded answer; the VG-8020's is within 3 units
-  of the 14th digit, below or above (`SQR(2)` is 1.4142135623730 there, where
+  zerobas's is within 1 unit of the 14th digit, the VG-8020's within 3, below or above (`SQR(2)` is 1.4142135623730 there, where
   the true root is 1.41421356237309505…; `SQR(.4!)` is 2.4 units high). See
   *Differences*.
 - **A negative argument** (`SQR(-1)`) is `Illegal function call` (error 5),
@@ -167,15 +165,10 @@ R-SQR-ASSIGN reads every case that assigns R. The counts therefore add to more t
 
 ## Differences from the reference
 
-- **The last digit of a root that is not exact differs, by design** -- in 36 of the 176 measured cases (KMA MI SQR 2,
-  3, 255, 12345; KMA MS SQR .4, .6, .9, 1.5, 1.9, 2, 2.5, 3, .999999 ...; KMA MD SQR .9, 1.5, 2, 2.5, 3,
-  1234567890123.4 ...; KMA FX 100, 102, 103, 105, 106, 112). zerobas computes the correctly rounded 14-digit root;
-  the VG-8020's root is within 3 units of the 14th digit of the exact one (measured from 1.9 units low to 2.5 units
-  high, so not "one unit low" as this page said before 2026-11-24). Both hold R-SQR-NEAR; the controls show the
-  reference is neither correctly rounded nor truncated. One of them, `SQR(99.99998)` (KMA MD SQR 99.99998), is a
-  near tie: the exact root is 9.99999899999994999..., the VG-8020 answers 9.999999 and zerobas 9.9999989999999. Copying it would mean copying the reference's algorithm,
-  whose rule the printed digits do not reveal. The decision, signed off by Joost on 2026-07-13: keep zerobas
-  correctly rounded and record the difference ([spec-basic-math-pack.md](../spec-basic-math-pack.md) §10.3.1). A
+- **The last digit of a root that is not exact can differ, by design.** The VG-8020's root is within 3 units of the 14th
+  digit of the exact one (measured from 1.9 units low to 2.5 units high), zerobas's within 1; both hold R-SQR-NEAR.
+  `SQR(3)` is 1.7320508075688 there and 1.7320508075689 here (the true root: 1.73205080756888). Copying the digits would mean
+  copying the reference's algorithm, whose rule the printed digits do not reveal ([mathpack.md](../mathpack.md) §3). A
   program that prints such a root in full can show a different last digit, and one that compares it with `=`
   against a typed-in constant could branch differently.
 
@@ -199,10 +192,9 @@ scratch cells of its own for the calculation.
   digit rounded or cut is not separated either (`SQR(2)`'s 7th digit is 3).
 - [A] Whether the reference's root is ever more than 3 units of the 14th digit away: 61 non-exact roots measured; the bound is the measured range rounded up.
 - [A] R-SQR-NEAR does not pin the reference's own digits: an implementation anywhere within 3 units of the exact root
-  passes it, whether or not it matches the VG-8020 -- zerobas's correctly rounded root does. The reference's bytes are
+  passes it, whether or not it matches the VG-8020 -- zerobas's root, within 1 unit, does. The reference's bytes are
   recorded for all 61 roots ([`KMA_run1.out`](../../evidence/KMA_run1.out)) but no rule reads them byte for byte:
-  the 2026-07-13 ruling keeps zerobas correctly rounded (Differences). A rule holding zerobas to correct rounding
-  (within 0.5 unit) would pin OUR side; it is not written.
+  zerobas's own last digit is a choice (Differences). A rule holding zerobas to 1 unit would pin OUR side; it is not written.
 
 ## What we found, and how
 
@@ -216,10 +208,13 @@ scratch cells of its own for the calculation.
   deciding digit sits below the 14 the machine prints. Correct rounding was
   chosen instead, and it is never less accurate than the reference
   ([spec-basic-math-pack.md](../spec-basic-math-pack.md) §10.3.1).
-- **Every root is correctly rounded** (2026-12-23). `SQR` used to repeat a division
+- **Correct rounding was given up for room** (2026-12-25, Joost's choice). `SQR` is now a few steps of one shared routine, as on the
+  reference; the last digit can be one off, on average 0.29 units against the VG-8020's 0.79
+  ([`mathulp_probe.out`](../../evidence/mathulp_probe.out)). `EXP`, `LOG` and `^` went the same way: about 1,000 bytes less together.
+- **For two days every root was correctly rounded** (2026-12-23). `SQR` used to repeat a division
   until it settled, and one known near tie, `SQR(99.99998)`, came out one unit high,
-  as on the reference. It now finds the root digit by digit with nothing rounded on
-  the way, about 9 times faster, and 7.7 times faster than the VG-8020.
+  as on the reference. Then it found the root digit by digit with nothing rounded on
+  the way.
 - **Empty or malformed calls** (fixed 2026-07-13 and 2026-07-14, D-F2-3 and
   D-F2-4). `SQR()` printed 0, and `PRINT SQR` or `SQR(1,2)` gave a wrong
   value or a wrong error, where the VG-8020 says `Syntax error`:
@@ -232,10 +227,10 @@ scratch cells of its own for the calculation.
 
 - Main ROM: `fn_sqr` in [basic/expr.asm](../../basic/expr.asm) reads the
   argument, rejects a negative one and hands the rest on.
-- Overflow ROM: `fp_sqrt` in [overflow/fp_sqrt.asm](../../overflow/fp_sqrt.asm) computes the
+- Overflow ROM: `fp_sqrt` in [overflow/mathfn.asm](../../overflow/mathfn.asm) computes the
   root.
-- The design notes are in [spec-basic-math-pack.md](../spec-basic-math-pack.md)
-  §10.
+- The design notes are in
+  [mathpack.md](../mathpack.md) §3.
 
 ## Related concepts
 

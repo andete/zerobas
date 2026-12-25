@@ -11,7 +11,7 @@
       🎯 **AND IT IS PRODUCED BY TWO DIFFERENT PATHS.** K-N14B moves
       `EXP(-175/-180/-200)` and NOT `EXP(-1E30)`/`EXP(-1E38)`: the extreme
       arguments raise from `evmc_exp_huge` in the main ROM before the overflow ROM is
-      dispatched at all, the rest from `fexp_underflow` in `overflow/fp_exp.asm`.
+      dispatched at all, the rest from `fp_exp` in `overflow/mathfn.asm`.
       Worth knowing whenever §12.9 is revisited.
       🔴 **D-EXPNEG "FIXED" THIS TO MATCH THE REFERENCES AND WAS REVERTED IN
       FULL** — `math-acceptance` encodes the §12.9 decision and went red.

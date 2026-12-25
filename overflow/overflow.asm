@@ -14,7 +14,7 @@
 ; append-only table of `jp` rows (ovf_p0_table at $0040 in page 0, ovf_p1_table
 ; at $4010 in page 1). Each tenant is its own source file, included in the page
 ; it runs in:
-;   page 1: the math functions (mathwrap and the fp_* files), deftype, lofu32,
+;   page 1: the math functions (mathfn, fp_rnd), deftype, lofu32,
 ;           mcl, casmatch, title,
 ;           bload, save, errmsg, readline, cursor,
 ;           grpprt, edctrl, loadsave, tapeprog, scrstmt, beep, paint.
@@ -288,15 +288,15 @@ __MEAS_OVF_P0_END:
     ENDIF
 ovf_p1_table:
                 jp      ovf_p1_ping             ; 0: round-trip ping
-                jp      mw_sqrt                 ; 1 (OVF_IDX_SQR) SQR: Heron/Newton body
-                jp      mw_atan                 ; 2 (OVF_IDX_ATN) ATN: reduction + minimax polynomial
-                jp      mw_exp                  ; 3 (OVF_IDX_EXP) EXP: table-assisted reduction + polynomial
-                jp      mw_log                  ; 4 (OVF_IDX_LOG) LOG: split + breakpoint-table reduction + polynomial
-                jp      mw_pow                  ; 5 (OVF_IDX_POW) `^`: integer square-and-multiply / EXP(y*LOG(x))
-                jp      mw_sin                  ; 6 (OVF_IDX_SIN) SIN: sn_kernel + quadrant select
-                jp      mw_cos                  ; 7 (OVF_IDX_COS) COS: same kernel
-                jp      mw_tan                  ; 8 (OVF_IDX_TAN) TAN = SIN/COS
-                jp      mw_rnd                  ; 9 (OVF_IDX_RND) RND: 14-digit BCD LCG advance
+                jp      math_wrap               ; 1 (OVF_IDX_SQR) SQR
+                jp      math_wrap               ; 2 (OVF_IDX_ATN) ATN
+                jp      math_wrap               ; 3 (OVF_IDX_EXP) EXP
+                jp      math_wrap               ; 4 (OVF_IDX_LOG) LOG
+                jp      math_wrap               ; 5 (OVF_IDX_POW) `^`
+                jp      math_wrap               ; 6 (OVF_IDX_SIN) SIN
+                jp      math_wrap               ; 7 (OVF_IDX_COS) COS
+                jp      math_wrap               ; 8 (OVF_IDX_TAN) TAN
+                jp      math_wrap               ; 9 (OVF_IDX_RND) RND
                 jp      deftype_tenant          ; 10 (OVF_IDX_DEFTYPE) DEFINT / DEFSNG / DEFDBL / DEFSTR (overflow/deftype.asm)
                 ret                             ; 11: free
                 nop
@@ -390,23 +390,8 @@ ovf_p1_ping:
 ; `make ovf-abi-check` re-diffs the shipped overflow.rom against a fresh regen.
                 include "basic-resident-abi.inc"
 
-                include "mathwrap.asm"          ; the nine math entries, the moves they share, the polynomial
-                include "fp_sqrt.asm"
-
-; The generated constants.
-; Evidence: tools/gen_math_coeffs.py.
-                include "math-coeffs.inc"
-                include "fp_atan.asm"
-
-; fp_exp and fp_log (docs/mathpack.md §4).
-                include "fp_exp.asm"
-                include "fp_log.asm"
-
-; fp_pow (docs/mathpack.md §5): its fractional path calls fp_exp and fp_log directly.
-                include "fp_pow.asm"
-
-; fp_sin / fp_cos / fp_tan (docs/mathpack.md §6): one body file sharing sn_kernel.
-                include "fp_sin.asm"
+                include "mathfn.asm"            ; SQR ATN EXP LOG ^ SIN COS TAN
+                include "math-coeffs.inc"       ; their constants, generated (tools/gen_math_coeffs.py)
 
 ; fp_rnd (docs/mathpack.md §7): its A/C constants are local data.
                 include "fp_rnd.asm"

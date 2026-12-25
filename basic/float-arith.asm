@@ -29,7 +29,7 @@
 ; 4 (lhs>rhs). Leaf (no calls); clobbers A, HL, flags; DE preserved.
 ;
 ; It lives in page 0 beside bcd_cmp, whose answers it shares: the float core runs
-; under the page-1 overflow ROM tenants too (overflow/fp_sin.asm). While a page-1 tenant runs,
+; under the page-1 overflow ROM tenants too (overflow/mathfn.asm). While a page-1 tenant runs,
 ; main-ROM page 1 is switched out, so a `call` to a page-1 address would
 ; execute overflow ROM bytes. Page 0 is mapped for both the page-1 interpreter
 ; callers (ev_rel etc.) and the tenant's page-0 float routines. It is the transitive page-1
@@ -803,7 +803,7 @@ opw_int:
 ;      Past that range y goes to 4 (`(-1)^32768` is Illegal function call, `(-1)^-32768` 1).
 ;   4) else x < 0       -> Illegal function call; x > 0 -> EXP(y*LOG(x)), j := $80.
 ;
-; The tenant (overflow/fp_pow.asm, OVF_IDX_POW) receives x in DAC, y in ARG, n in DE and j in L.
+; The tenant (fp_pow, overflow/mathfn.asm, OVF_IDX_POW) receives x in DAC, y in ARG, n in DE and j in L.
 ; It leaves the result in DAC; cpow_tail sets FACTYP and DE.
 op_pow:
                 ld      de,(MATH_N)

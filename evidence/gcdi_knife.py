@@ -11,7 +11,7 @@ gate.
   K-R  readdata_tenant's ei (overflow/readdata.asm)  -> the `read` row red
   K-C  circleparse_tenant's ei (sub/circleparse.asm) -> the `circle` row red
   K-P  play_parse_tenant's ei (sub/playparse.asm) -> the `play` row red
-  K-M  math_wrap's ei (overflow/mathwrap.asm)        -> the `math` row red
+  K-M  math_wrap's ei (overflow/mathfn.asm)        -> the `math` row red
   K-H  htimi_guard skips again (basic/ovfcall.asm) -> play-trace di_safety red
 """
 import hashlib, os, subprocess, sys, time
@@ -28,7 +28,7 @@ KNIVES = [
      "                call    cpt_body", "circle"),
     ("K-P", "sub/playparse.asm", "                ei\n                call    pt_parse",
      "                call    pt_parse", "play"),
-    ("K-M", "overflow/mathwrap.asm", "math_wrap:\n                ei                          ; D-GCDI2",
+    ("K-M", "overflow/mathfn.asm", "math_wrap:\n                ei                          ; D-GCDI2",
      "math_wrap:\n                                            ; D-GCDI2", "math"),
 ]
 # K-H: htimi_guard back to SKIPPING the frame while a page-1 tenant owns page 1.

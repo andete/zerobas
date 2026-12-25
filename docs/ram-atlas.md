@@ -627,11 +627,11 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F7C4-$F7C4` | 1 |   | I:M | I:M | I:M | I:M |   | I:M B:M | I:M | TRACEFLAG |
 | `$F7C5-$F7C5` | 1 |   |   |   |   |   |   |   |   | FBUFFR |
 | `$F7C6-$F7CC` | 7 |   | B:M | B:M | B:M | B:M |   |   |   | FOUTBUF/MATH_T |
-| `$F7CD-$F7F5` | 41 |   |   |   |   |   |   |   |   | MATH_A, MATH_X, DIVREM/SQR_R, FPD_PB, FPD_SH, FPD_SLOT, MATH_N, MATH_J, NF_END |
+| `$F7CD-$F7F5` | 41 |   |   |   |   |   |   |   |   | MATH_A, MATH_X, DIVREM, FPD_PB, FPD_SH, FPD_SLOT, MATH_N, MATH_J, NF_END |
 | `$F7F6-$F7F7` | 2 |   |   |   |   |   |   | B:M | B:M | DAC/FAC, FAC |
 | `$F7F8-$F7F9` | 2 |   | B:M | B:M | B:M | B:M |   | B:M | B:M | (in DAC/FAC), (in FAC) |
 | `$F7FA-$F7FE` | 5 |   |   |   |   |   |   | B:M | B:M | CVT_MODE/DACG, (in FAC) |
-| `$F7FF-$F856` | 88 |   |   |   |   |   |   |   |   | MC_TYPE, FO_DIG/FPQ/MP_T, NF_FORM, NF_EXP, MP_ACC, MULCAND, MULTPLR, MUL32, DIVPAD/SQR_... |
+| `$F7FF-$F856` | 88 |   |   |   |   |   |   |   |   | MC_TYPE, FO_DIG/FPQ/MP_T, NF_FORM, NF_EXP, MP_ACC, MULCAND, MULTPLR, MUL32, DIVPAD, ARG... |
 | `$F857-$F857` | 1 |   | B:M | B:M | B:M | B:M |   |   |   | RNDX |
 | `$F858-$F85E` | 7 |   | B:M | B:M | B:M | B:M |   | B:M |   | RND_SEED |
 | `$F85F-$F85F` | 1 |   | B:D | B:D | B:D | B:D |   | B:M |   | MAXF, MAXFIL |

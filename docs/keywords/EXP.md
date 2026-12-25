@@ -166,9 +166,9 @@ type and bytes on both machines, or the loader refuses the run.
 ## Differences from the reference
 
 - **The digits differ, and zerobas's are the accurate ones, by design** (Joost, 2026-07-13). Both machines hold
-  R-EXP-SMALL / -POS / -NEG: zerobas within 1.0 unit of the 14th digit of e^x on every argument measured (an
+  R-EXP-SMALL / -POS / -NEG: zerobas within 2.4 units of the 14th digit of e^x on every argument measured (an
   observation, `ktrans_controls.py --zb`, not a rule), the VG-8020 within 2.5 for |x| <= 1, 472 above 1 and 39,533
-  below -1 (EXP(1) 2.7182818284588 there, 2.718281828459 here;
+  below -1 (EXP(1) 2.7182818284588 there, 2.7182818284591 here, the true value 2.71828182845905;
   EXP(-2) .13533528329591 there, .13533528323661 here, the true value .135335283236613). Matching the reference
   would mean building its error in on purpose ([spec-basic-mathacc.md](../spec-basic-mathacc.md)).
 - **Large negative arguments: 0 here, Overflow there, deliberately** (rules R-EXP-BAND, R-EXP-HUGE: 33 cases). Where
@@ -234,8 +234,8 @@ The one rung not yet proven is **RAM usage**: `EXP` uses the same amount of free
 
 - Main ROM: `fn_exp` in [basic/expr.asm](../../basic/expr.asm) reads the
   argument and handles the far ends itself.
-- Overflow ROM: `fp_exp` in [overflow/fp_exp.asm](../../overflow/fp_exp.asm) does the
-  calculation with this project's own polynomial, never the reference's.
+- Overflow ROM: `fp_exp` in [overflow/mathfn.asm](../../overflow/mathfn.asm) does the
+  calculation with this project's own polynomials, never the reference's.
 - The design notes are in
   [mathpack.md](../mathpack.md) §4.
 

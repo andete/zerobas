@@ -280,7 +280,8 @@ gr_circle:
                 ld      hl,DAC
                 call    dbl_int
                 ld      hl,gr_c_eighth
-                call    mul_k
+                call    ld_arg
+                call    fp_mul
                 call    flt_to_int16
                 ld      (CNPNTS),de
                 ld      hl,0
@@ -321,9 +322,8 @@ gr_c_aspect:
                 cp      64
                 ld      a,0
                 jr      c,gr_c_ratio
-                call    dac_to_arg          ; 1 or more: 1/aspect, for x
-                call    one_to_dac
-                call    fp_div
+                call    math_steps          ; 1 or more: 1/aspect, for x
+                db      M_ST+M_T,M_LD+K_ONE,M_DIV+M_T,0
                 ld      a,1
 gr_c_ratio:
                 push    af
@@ -615,7 +615,8 @@ gr_ca_pos:
                 call    dac_sng
                 call    dac_dbl
                 ld      hl,gr_ca_turn
-                call    mul_k
+                call    ld_arg
+                call    fp_mul
                 ld      hl,0
                 ld      (DAC+4),hl
                 ld      (DAC+6),hl

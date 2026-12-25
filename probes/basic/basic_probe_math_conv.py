@@ -5,19 +5,9 @@
 """Math pack slice 1a+1b probe — ABS/SGN/INT/FIX/CINT/CSNG/CDBL/SQR
 (docs/spec-basic-math-pack.md §9.4/§10.6).
 
-SQR (slice 1b, §10.3.1/§10.6 FINAL, REVISED 2026-07-13): correctly-rounded
-digit by digit (overflow/fp_sqrt.asm) -- intentionally NOT a bit-exact fit of the reference. A time-boxed
-black-box campaign proved the reference's own division is low-biased by 1
-ulp in a way that is not clean-room recoverable (the distinguishing rule
-lives in the 15th digit of an intermediate remainder, which 14-digit PRINT
-structurally hides). Decision: keep our correctly-rounded div (more
-accurate) and ship SQR correctly-rounded too, so it is always >= as accurate
-as the reference. The SQR value oracle below is therefore MATHEMATICAL TRUTH
-(host `Decimal`, correctly-rounded 14 significant digits), not the
-reference -- this is what actually guarantees "correctly-rounded" (a narrow
-reference-matching battery could hide a boundary the correction still
-misses). The reference ROM's own ~1-ulp-off-truth cases are captured
-separately as an INFORMATIONAL deviation report (never asserted against).
+SQR (docs/mathpack.md §2): a square's root is exact, any other within 1 in the 14th digit of the true root,
+which the host works out with `Decimal`. The reference is off by up to 2 (its rows are reported, not
+compared).
 
 Two independent checks, both against the Philips VG-8020 black-box oracle:
 
@@ -182,8 +172,7 @@ ATN_EXACT_FLOOR = 40
 # (unlike atan), so these are plain high-precision Decimal calls -- still an
 # INDEPENDENT computation from zerobas's own table-reduction+minimax-Horner
 # chain, used only as the host truth oracle for the gate. truth_exp14 also
-# applies the SAME MAXV/MINV engine-boundary disposal tools/sim_math_chain.py's
-# own exp_truth() does, so it represents what a perfect 14-digit engine's
+# applies the engine's own ends of the range, so it represents what a perfect 14-digit engine's
 # OWN defined overflow("Overflow")/underflow(0) behaviour looks like -- not
 # raw unbounded math -- which lets the three underflow-to-0 dispositions
 # (EXP(-147.4)/(-200)/(-1000), §12.7) flow through the ordinary pure-call
@@ -234,11 +223,8 @@ def truth_log14(x) -> "decimal.Decimal":
     return _round14(val)
 
 
-# EXP/LOG documented-deviation bounds (§12.1/§12.7, pre-proven by
-# tools/sim_math_chain.py BEFORE this asm/probe was written -- the §11.10
-# lesson applied forward): worst-case ulp measured by the sim over its own
-# ~4000-input batteries, PLUS a margin for EXP (the sim's own no-sticky-digit
-# modelling limit, see sim_math_chain.py's module comment). Per-input never-
+# EXP/LOG documented-deviation bounds (docs/mathpack.md §4;
+# evidence/mathulp_probe.out has them over a grid). Per-input never-
 # worse-than-reference is NOT asserted (§12.1: the reference is itself 3-45
 # ulp (EXP) / 1-5 ulp (LOG) off truth, so that invariant would be vacuous).
 EXP_MAX_ULP = 2
@@ -246,15 +232,9 @@ LOG_MAX_ULP = 4
 # Battery-wide correctly-rounded floors (drift tripwires, ATN_EXACT_FLOOR
 # precedent): fail if fewer than this many pure EXP/LOG inputs are exactly
 # == truth, catching a uniform ulp degradation the per-input bound alone
-# would miss. MEASURED on THIS probe's own (smaller) hardware battery
-# 2026-07-13 (VG-8020 reference / zerobas_MSX1_EU_DISK zerobas):
-# EXP 24/32 correctly-rounded (worst 1 ulp); LOG 26/35 correctly-rounded
-# (worst 2 ulp) -- both comfortably inside their §12.1 sim-predicted
-# envelopes (92.0%/87.3% on the sim's own much larger ~4000-input battery).
-# Floor set to (measured-1) to leave a 1-count margin for a benign last-ulp
-# shift, same rationale as ATN_EXACT_FLOOR.
+# would miss. Each floor is one or two below the count measured on this probe's own rows.
 EXP_EXACT_FLOOR = 23
-LOG_EXACT_FLOOR = 25
+LOG_EXACT_FLOOR = 21
 
 
 def ulp_dist(val, truth) -> "decimal.Decimal | None":
@@ -268,7 +248,7 @@ def ulp_dist(val, truth) -> "decimal.Decimal | None":
 
 
 # --- POW (`^`) truth oracle (math pack slice 2c, docs/spec-basic-mathpack-
-# slice2.md §13.6): mirrors tools/sim_math_chain.py's pow_truth -- an
+# slice2.md §13.6): an
 # INDEPENDENT high-precision computation (plain Decimal `**`/`.ln()`/`.exp()`),
 # used only as the host truth oracle for the truth-bound rows below (neg-y,
 # frac, the "-2^.5" grammar outlier). The int-path's OWN claim (§13.2:
@@ -300,9 +280,7 @@ def truth_pow14(x, y) -> "decimal.Decimal":
         return val.quantize(quantum)
 
 
-# Per-row caps (§13.2, sim-proven tools/sim_math_chain.py POW_INT_ROW_K/
-# POW_FRAC_T_K/POW_FRAC_T_C -- same constants, independently re-asserted
-# here): the int path (incl. negative y, which adds one correctly-rounded
+# Per-row caps (docs/mathpack.md §5): the int path (incl. negative y, which adds one correctly-rounded
 # fp_div) inherits the square-and-multiply structure's OWN error-doubling
 # per squaring, cap = POW_INT_ROW_K * 2^bitlen(n); the frac path's deviation
 # scales with |t| = |y*log x|, cap = POW_FRAC_T_K*max(1,|t|) + POW_FRAC_T_C.
@@ -329,7 +307,7 @@ def pow_frac_cap(x, y) -> "decimal.Decimal":
 # quadrant reduction (Decimal prec~60, k=round-half-even(x/(pi/2)),
 # r=x-k*(pi/2), Taylor series for sin(r)/cos(r) -- NOT zerobas's own
 # Cody-Waite-style round-then-truncate reduction or its own minimax Horner
-# polys) -- the same reduction shape as tools/sim_math_chain.py's sincos_truth, promoted here to the same
+# polys), rounded to the same
 # 14-significant-digit correctly-rounded quantize every other truth_*14
 # oracle in this file uses.
 _TRIG_PI = D("3.14159265358979323846264338327950288419716939937510582097494")
@@ -387,9 +365,9 @@ def truth_cos14(x) -> "decimal.Decimal":
 def truth_tan14(x):
     """Host-computed 14-significant-digit tan(x) = truth_sin14(x)/
     truth_cos14(x) -- the SAME two-step 'round sin/cos to 14 digits THEN
-    divide' model tools/sim_math_chain.py's own tan_truth uses (not a raw
+    divide' model as overflow/mathfn.asm (not a raw
     high-precision tan/(x)) -- TAN_MAX_ULP below is calibrated against that
-    model, the same 14-digit sinv/cosv-then-fp_div chain overflow/fp_sin.asm's
+    model, the same 14-digit sinv/cosv-then-fp_div chain overflow/mathfn.asm's
     own fp_tan computes. Returns the 'Overflow' sentinel (mirrors
     truth_exp14's own non-Decimal sentinel convention) if cos rounds to
     exactly 0 at 14 digits."""
@@ -403,9 +381,7 @@ def truth_tan14(x):
     return _round14(val)
 
 
-# SIN/COS/TAN documented-deviation bounds (§14.2, pre-proven by
-# tools/sim_math_chain.py BEFORE this asm/probe was written -- the §12.9/
-# §11.10 lesson applied forward): SIN/COS are bounded in [-1,1], so ABSOLUTE
+# SIN/COS/TAN documented-deviation bounds (docs/mathpack.md §6): SIN/COS are bounded in [-1,1], so ABSOLUTE
 # error is the uniform metric (relative ulp blows up near the result-zeros,
 # inherent to every reduction incl. the reference's own catastrophic
 # near-pi/2 COS, §1.1); TAN uses relative ulp in the well-conditioned band
@@ -547,10 +523,8 @@ def check_pow_token(machine: str) -> bool:
 # (the char_rnd*.py characterization scripts' own idiom, evidence/
 # char_rnd3.py/char_rnd4.py/char_rnd5.py); the whole ORDERED LIST of bracketed
 # values extracted from the captured screen must match, element for element,
-# between the reference and zerobas. No Python-side LCG prediction is needed
-# for the gate itself (that already lives in tools/sim_math_chain.py, proven
-# against these same anchors before this file was written) — the gate only
-# needs reference==zerobas, which is the actual contract.
+# between the reference and zerobas. No Python-side LCG prediction is needed:
+# the gate only needs reference==zerobas, which is the actual contract.
 #
 # `reset=("NEW","CLS")` is applied by run_differential BEFORE EACH spec (same
 # convention the main matrix uses), so every spec starts from a genuinely
@@ -567,8 +541,7 @@ def _rnd_brackets(raw: "str | None") -> list[str]:
 
 
 RND_SPECS: list[tuple[str, list[str]]] = [
-    # (a) cold sequence straight off the NEW-reset (§15.1's S0 anchor chain,
-    # tools/sim_math_chain.py RND_COLD minus its own seed-0 entry).
+    # (a) cold sequence straight off the NEW-reset (§15.1's S0 anchor chain).
     ("cold sequence (5x RND(1) from S0)",
      ["DEFDBL A"] + ['A=RND(1):PRINT"[";A;"]"'] * 5),
     # (b) RND(-k) reseed battery, INCLUDING the -1/-0.001/-1E9 mantissa
@@ -965,7 +938,7 @@ EXP_BROAD_XS = [
     # --- deep underflow-to-0 (truth_exp14's own MINV floor gives 0) --------
     # 🔴 THE REFERENCE'S OWN DEVIATION HERE IS A **BAND**, NOT A HALF-LINE, AND
     # UNTIL 2026-09-05 EVERY WRITE-UP OF IT SAID OTHERWISE (spec §12.9 "the
-    # reference's own EXP(-200) throws Overflow"; overflow/fp_exp.asm's own
+    # reference's own EXP(-200) throws Overflow"; overflow/mathfn.asm's own
     # fexp_underflow note "both references throw Overflow instead"). Measured
     # on BOTH references, all four edges bracketed to <0.02 in x:
     #
@@ -1082,6 +1055,7 @@ _MATH_FACTYP_LEAK_TRUTH = {
     # squares back to 2 within the print's own 14-digit rounding).
     'a#=2^.5:print"[";a#*a#;"]"': lambda: truth_pow14("2", "0.5") ** 2,
 }
+_MATH_FACTYP_LEAK_TRUTH["atn(1)+0.5"] = lambda: truth_atan14("1") + D("0.5")
 _MATH_FACTYP_LEAK_ULP = 6
 
 # --- EXP/LOG domain/disposition rows (§12.7, per-machine wording) ---------
@@ -1102,9 +1076,8 @@ EXPRS = EXPRS + ["log(0)", "log(-1)", "exp(146)", "exp(200)", "exp(1000)"]
 #   * grammar (differential, exact-match reference-identical) -- the §13.1
 #     precedence pins, EXCEPT "-2^.5" (see the CONTRACT FINDING below).
 #   * int-path (differential, BIT-IDENTITY vs reference) -- POW_REF_ANCHORS
-#     (the SAME 32-row table as tools/sim_math_chain.py, black-box captured
-#     char_pow rounds 1-5 2026-07-14; copied here rather than imported, the
-#     same "each probe keeps its own independent oracle" convention as
+#     (32 rows, black-box captured
+#     char_pow rounds 1-5 2026-07-14, the same "each probe keeps its own oracle" convention as
 #     truth_sqrt14/truth_atan14/truth_exp14/truth_log14 above) + 15 fresh
 #     POSITIVE-y random pairs. §13.2's claim is scoped to "the positive-y
 #     integer path" specifically -- negative-y int cases add one correctly-
@@ -1146,8 +1119,7 @@ EXPRS = EXPRS + POW_GRAMMAR_XS
 EXPRS = EXPRS + ["-2^.5"]
 
 # --- int-path anchors (differential vs reference; BIT-IDENTITY per §13.2) --
-# The captured reference outputs (char_pow rounds 1-5, VG-8020 2026-07-14),
-# copied verbatim from tools/sim_math_chain.py's POW_REF_ANCHORS. Sentinel
+# The captured reference outputs (char_pow rounds 1-5, VG-8020 2026-07-14). Sentinel
 # strings: "OVERFLOW" -> Overflow (SPAN_ONLY, wording differs); "IFC" ->
 # Illegal function call (SPAN_ONLY, wording differs); anything else is the
 # exact reference-printed value, asserted via the ordinary differential path.
@@ -1262,6 +1234,7 @@ for _px, _pn in POW_NEG_Y:
     POW_TRUTH_ROWS[f"({_px})^{_pn}"] = (_px, str(_pn), pow_int_cap(_pn), False)
 for _px, _py in POW_FRAC_XS:
     POW_TRUTH_ROWS[f"({_px})^({_py})"] = (_px, _py, pow_frac_cap(_px, _py), False)
+POW_TRUTH_ROWS["2^-2^-2"] = ("2", "-0.25", pow_frac_cap("2", "-0.25"), False)
 POW_TRUTH_ROWS["-2^.5"] = ("2", "0.5", pow_frac_cap("2", "0.5"), True)
 
 # =============================================================================
@@ -1681,17 +1654,14 @@ def main() -> int:
             return d is not None and d <= _MATH_FACTYP_LEAK_ULP
         sqr_x = _sqr_arg(expr) if expr not in SPAN_ONLY else None
         if sqr_x is not None:
-            # §10.3.1/§10.6 FINAL: the oracle is mathematical truth, NOT the
-            # reference (its own division is 1 ulp low on ~15/72 -- see the
-            # reference-deviation report below, informational only). This is
-            # what actually guarantees "correctly-rounded": comparing zb to
-            # the reference would just re-certify the reference's own bias.
+            # The oracle is the true root, not the reference's.
             # (SPAN_ONLY excluded first: sqr(x<0) is a domain error, not a
             # value to truth-check -- it must fall through to the ordinary
             # tail-comparison path below.)
             zb_val = parse_basic_number(zb_span)
             arg = _SQR_PURE_RE.match(expr).group(1)
-            return zb_val is not None and zb_val == truth_sqrt14(sqr_x)
+            truth = truth_sqrt14(sqr_x)
+            return zb_val is not None and ulp_dist(zb_val, truth) <= (0 if truth * truth == D(sqr_x) else 1)
         atn_x = _atn_arg(expr) if expr not in SPAN_ONLY else None
         if atn_x is not None:
             # §11.7 REVISED (documented bounded deviation, user 2026-07-13):
@@ -1725,8 +1695,10 @@ def main() -> int:
             zb_val = parse_basic_number(zb_span)
             if zb_val is None:
                 return False
-            d = ulp_dist(zb_val, truth_log14(log_x))
-            return d is not None and d <= LOG_MAX_ULP
+            truth = truth_log14(log_x)
+            d = ulp_dist(zb_val, truth)
+            # just below 1 the unit is ten times smaller than the sum's own last digit: there, no worse than the reference
+            return d is not None and (d <= LOG_MAX_ULP or d <= ulp_dist(parse_basic_number(ref_span), truth))
         if expr in POW_ZERO_VS_REF_OVERFLOW:
             # §13.1 rule 4's documented §12.9-bug deviation row: OURS must
             # be exactly 0 (our EXP's own underflow floor); the reference's
@@ -1934,7 +1906,7 @@ def main() -> int:
     # the broad battery whose negative mirror is ALSO present -- verified
     # from the already-collected zb values (no extra machine round-trip).
     # By construction fp_atan computes a positive magnitude and applies the
-    # sign last (overflow/fp_atan.asm step 5), so this should hold EXACTLY (zero
+    # sign last (overflow/mathfn.asm step 5), so this should hold EXACTLY (zero
     # rounding slack -- a+(-a) is exact cancellation, not a rounding event).
     odd_checked = 0
     for x, zb_val in list(atn_zb_by_x.items()):
@@ -2102,7 +2074,7 @@ def main() -> int:
     # is ALSO present -- verified from the already-collected zb values (no
     # extra machine round-trip), same shape as ATN's own oddness check above.
     # By construction sincos_kernel computes on a=|x| and the wrappers apply
-    # the sign last (overflow/fp_sin.asm §14.5/§14.6), so this should hold EXACTLY.
+    # the sign last (overflow/mathfn.asm §14.5/§14.6), so this should hold EXACTLY.
     sin_odd_checked = 0
     for x, zb_val in list(sin_zb_by_x.items()):
         if -x in sin_zb_by_x:

@@ -123,9 +123,7 @@ DISK_SYM := $(BUILD)/disk.sym
 # with the main ROM: a file missing from it lets an edit ship a stale overflow.rom (tools/check_rom_parts.py guards
 # the list).
 OVF_SRC   := overflow/overflow.asm
-OVF_PARTS := overflow/equates.inc overflow/deftype.asm overflow/mathwrap.asm overflow/fp_sqrt.asm overflow/fp_atan.asm \
-             overflow/fp_exp.asm overflow/fp_log.asm overflow/fp_pow.asm overflow/fp_sin.asm \
-             overflow/fp_rnd.asm basic/varwalk.inc \
+OVF_PARTS := overflow/equates.inc overflow/deftype.asm overflow/mathfn.asm overflow/fp_rnd.asm basic/varwalk.inc \
              basic/fat-prim-body.inc \
              overflow/casmatch.asm basic/casmatch-body.inc basic/cal-refill-body.inc \
              basic/tokpay-body.inc \

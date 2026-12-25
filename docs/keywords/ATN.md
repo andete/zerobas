@@ -155,8 +155,8 @@ type and bytes on both machines, or the loader refuses the run.
   (within 3 units of the 14th digit of atan x): the VG-8020's worst is 2.7 units (ATN(1.0471975511966#)) and
   zerobas's 2.7 too (ATN(.693147!)) -- so the 2-unit target of Joost's 2026-07-13 sign-off (the reference's own worst
   case as it was then measured) is met by neither machine on the wider matrix; a control shows "within 2 units" is
-  false on 3 of the reference's cases. `ATN(1)` prints .78539816339745 there and .78539816339746 here; the true
-  value rounds to the former ([archive/spec-basic-mathpack-slice2.md](../archive/spec-basic-mathpack-slice2.md) §11.10,
+  false on 3 of the reference's cases. `ATN(1)` prints .78539816339745 there and .78539816339744 here; the true
+  value is .785398163397448 ([archive/spec-basic-mathpack-slice2.md](../archive/spec-basic-mathpack-slice2.md) §11.10,
   [spec-basic-mathacc.md](../spec-basic-mathacc.md)).
 
 The one rung not yet proven is **RAM usage**: `ATN` uses the same amount of free memory on both machines, but the two write different work-area cells along the way — the VG-8020 a few that zerobas does not, and zerobas some scratch cells of its own for the calculation.
@@ -211,7 +211,7 @@ The one rung not yet proven is **RAM usage**: `ATN` uses the same amount of free
 
 - Main ROM: `fn_atn` in [basic/expr.asm](../../basic/expr.asm) has the argument made a
   double and calls the overflow ROM.
-- Overflow ROM: `fp_atan` in [overflow/fp_atan.asm](../../overflow/fp_atan.asm), with this
+- Overflow ROM: `fp_atan` in [overflow/mathfn.asm](../../overflow/mathfn.asm), with this
   project's own polynomial, never the reference's.
 - The design notes are in
   [mathpack.md](../mathpack.md) §3.

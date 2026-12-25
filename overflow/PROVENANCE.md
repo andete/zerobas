@@ -73,11 +73,11 @@ Allowed sources (same master list as [`../README.md`](../README.md)):
   self-check that the page-0 island is interrupt-live: reads `JIFFY` ($FC9E,
   published MSX2 TH work area), EI's, spins past one 50/60 Hz frame, and stores the
   `JIFFY` delta in `OVF_INT_DELTA` for the `ovf-inttest` gate to assert `>= 1`.
-- **`overflow/fp_sqrt.asm` — the SQR(x) body (page-1 tenant, index 1).** Own design: the
-  pencil-and-paper square root, digit by digit, on packed decimal digits
-  ([`../docs/mathpack.md`](../docs/mathpack.md) §2). The result is the correctly rounded
-  root, checked against Python integers (`tests/test_dacmath.py`) and `Decimal`
-  (`math-acceptance`); it is deliberately not a fit of the reference's own digits. The
+- **`overflow/mathfn.asm` — SQR, ATN, EXP, LOG, `^`, SIN, COS and TAN (page-1 tenants 1 to 8).** Own design
+  ([`../docs/mathpack.md`](../docs/mathpack.md)): textbook reductions, one polynomial routine, and a list of
+  one-byte steps for the sums in between. The constants are our own fits, worked out by
+  [`../tools/gen_math_coeffs.py`](../tools/gen_math_coeffs.py) from the true functions; none comes from a reference
+  ROM. The digits are checked against the true values, not fitted to the reference's. The
   math tenants call back into main-ROM page-0-resident routines through a GENERATED
   resident-ABI import (`overflow/basic-resident-abi.inc`, `tools/gen_resident_abi.py`,
   re-extracted from `build/basic-reloc.sym` on every build).

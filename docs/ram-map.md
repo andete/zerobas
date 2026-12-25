@@ -324,13 +324,13 @@ extents the standard already fixes would be noise, not rigour.
 | `$F7C5` |  | `basic` | `FBUFFR` | published: number-conversion buffer (43 B) |  |
 | `$F7C6` |  | `basic` | `FOUTBUF/MATH_T` | HEX$, OCT$ and BIN$ make their digits here; the maths' three doubles (24) |  |
 | `$F7CE` | 8 B | `basic` | `MATH_A` | the reduced argument (8) |  |
-| `$F7D6` | 8 B | `basic` | `MATH_X` | TAN's other half; ^'s y while LOG runs (8) |  |
-| `$F7DE` |  | `basic` | `DIVREM/SQR_R` | fp_div: the running remainder, packed BCD (8) |  |
+| `$F7D6` | 8 B | `basic` | `MATH_X` | SQR's argument, TAN's other half, ^'s y while LOG runs (8) |  |
+| `$F7DE` | 8 B | `basic` | `DIVREM` | fp_div: the running remainder, packed BCD (8) |  |
 | `$F7E6` | 2 B | `basic` | `FPD_PB` | fp_div: address of the packed divisor's last nonzero byte (2) |  |
 | `$F7E8` | 1 B | `basic` | `FPD_SH` | fp_div: low byte of the remainder's last byte that can be nonzero (1) |  |
 | `$F7E9` | 1 B | `basic` | `FPD_SLOT` | fp_div: low byte of the next quotient digit's place (1) |  |
-| `$F7EA` | 2 B | `basic` | `MATH_N` | EXP's n, LOG's decimal exponent, ^'s exponent (int16); the sign of |  |
-| `$F7EC` | 1 B | `basic` | `MATH_J` | EXP's and LOG's table index, SIN's quadrant, ^'s mode, ATN's |  |
+| `$F7EA` | 2 B | `basic` | `MATH_N` | ^'s exponent (int16); the sign of ATN's argument (2) |  |
+| `$F7EC` | 1 B | `basic` | `MATH_J` | a polynomial's coefficients left, ^'s mode (1) |  |
 | `$F7F4` |  | `basic` | `NF_END` | where the text ends (its 0). It has room down to FBUFFR; the longest one is 46 |  |
 | `$F7F6` | 8 B | `basic` | `DAC/FAC` | = FAC; published decimal accumulator (FAC lives there) |  |
 | `$F7F6` | 8 B | `disk` | `FAC` | float accumulator = DAC: value bytes as tokenised (8) |  |
@@ -343,7 +343,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$F82A` | 2 B | `basic` | `MULCAND` | mul16x16_32: multiplicand operand (2) |  |
 | `$F82C` | 2 B | `basic` | `MULTPLR` | mul16x16_32: multiplier operand, shifted in place (2) |  |
 | `$F82E` | 4 B | `basic` | `MUL32` | mul16x16_32: 32-bit unsigned product, LE |  |
-| `$F83E` |  | `basic` | `DIVPAD/SQR_Q` | fp_div: the divisor, packed BCD at nibbles 1..14 (8) |  |
+| `$F83E` | 8 B | `basic` | `DIVPAD` | fp_div: the divisor, packed BCD at nibbles 1..14 (8) |  |
 | `$F847` | 8 B | `disk` | `ARG` | PUBLISHED: the math pack's second operand (8 B) |  |
 | `$F84F` |  | `basic` | `ARGG` |  |  |
 | `$F853` | 1 B | `basic` | `FP_RSIGN` | signed_div_de_bc/signed_mod_de_bc: result sign (1) |  |

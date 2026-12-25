@@ -260,7 +260,7 @@ class Machine:
         Both shuttle only RAM ($8000+): the tenant reads its args and writes its
         results there, the same in both slots on the real machine. RAM is copied
         in, run on the caller's own SP, and all of it copied back. BC goes in and
-        comes back too, as CALSLT hands it over."""
+        comes back too, and IX goes in, as CALSLT hands them over."""
         ovf_bytes, ovf_sym = _build_ovf()
         sub0 = object.__new__(Machine)         # bare Machine, page-0 half only
         sub0.mem = bytearray(0x10000)
@@ -274,7 +274,7 @@ class Machine:
         # $F6BB, DEFTBL $F6C2): a page-1 tenant writing one of them must be visible
         # to the caller. The island runs on the caller's SP, not a private stack,
         # because CALSLT does, and a tenant may write through a pointer into the
-        # caller's frame (tests/test_ovf_bridge_stack.py). A test asserting a
+        # caller's frame. A test asserting a
         # sub-tenant left a work-area cell alone is therefore measuring it for real.
 
         def copy_back(dst, src):
@@ -344,7 +344,7 @@ class Machine:
                 sub0.raised_a = 0
                 sub_sp = cpu.sp                    # p0cb's nested run moves mach's SP
                 sub0.cpu.sp = cpu.sp                                  # the CALLER's stack
-                sub0.call(cpu.ix, keep_sp=True, hl=cpu.hl, de=cpu.de, bc=cpu.bc)
+                sub0.call(cpu.ix, keep_sp=True, hl=cpu.hl, de=cpu.de, bc=cpu.bc, ix=cpu.ix)
                 copy_back(mach.mem, sub0.mem)                         # results back
                 if sub0.raised_a:
                     return raise_in_main(mach, sub0.raised_a, sub_sp)
@@ -376,7 +376,7 @@ class Machine:
                 sub1.raised_a = 0
                 sub_sp = cpu.sp                    # p1cb's nested run moves mach's SP
                 sub1.cpu.sp = cpu.sp                                  # the CALLER's stack
-                sub1.call(cpu.ix, keep_sp=True, hl=cpu.hl, de=cpu.de, bc=cpu.bc)
+                sub1.call(cpu.ix, keep_sp=True, hl=cpu.hl, de=cpu.de, bc=cpu.bc, ix=cpu.ix)
                 copy_back(mach.mem, sub1.mem)                         # results back
                 if sub1.raised_a:
                     return raise_in_main(mach, sub1.raised_a, sub_sp)

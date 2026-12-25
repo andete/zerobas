@@ -74,6 +74,9 @@
       ✅ **STEP 3, STRINGS 2026-12-25**: the string space is collected in the main ROM by a plain search, as the VG-8020's times show it does (evidence/gcwalk_probe.py and .out). 400 strings take
         11.7 seconds, 15.3 there, 0.65 with the sort that is gone. `FRE("")` and `MID$(...)=` no longer go to the overflow ROM; its page 0 is empty but for its own tests. About 600 bytes less. Total
         28,961 bytes.
+      ✅ **STEP 3, `SQR`, `ATN`, `EXP`, `LOG`, `^`, `SIN`, `COS`, `TAN` 2026-12-25**: each is a row of one-byte steps over one polynomial routine, the build the references' calls show
+        (evidence/mathcalls_probe.py and .out). On average closer to the true value than the VG-8020 (evidence/mathulp_probe.py and .out) and faster (evidence/floatspeed_run.out). About
+        1,000 bytes less. Total 27,955 bytes.
         ➡️ Next: `INPUT` and `READ`; numbers; running a program.
       ➡️ Step 2 is done on the MSX2 machine but for `KEY(n)`'s traps, which work as on MSX1. MSX2+ and turbo R follow the MSX2 machine: on the MSX2+ slot 3 is
         full, and the turbo R's BIOS is about 700 bytes longer before BASIC and keeps `slot0_page1` in page 1.

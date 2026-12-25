@@ -11,8 +11,7 @@
 ; exact integer arithmetic mod 1e14.
 ;
 ; Model (§15.1, characterized black-box on the VG-8020, 19 anchors plus a
-; 20000-state sweep checked bit-for-bit in tools/sim_math_chain.py
-; rnd_validate): state S is a 14-digit decimal integer in [0,1e14);
+; 20000-state sweep): state S is a 14-digit decimal integer in [0,1e14);
 ; advance(S) := (A*S + C) mod 1e14, A=21132486540519, C=14389820420821,
 ; S0=40649651372358 (the power-on/NEW/CLEAR/RUN seed, set by clear_vars in
 ; basic/vars.asm).

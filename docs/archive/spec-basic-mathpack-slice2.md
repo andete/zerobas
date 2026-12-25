@@ -469,7 +469,7 @@ regenerated `.inc` is byte-identical.
 **Status: 🟢 CONTRACT 2026-07-13** — the ratified §5/§8 slicing's second cut. Written
 against the live code (fp_atan.asm as the tenant template, expr.asm `evmc_sqr`/`evmc_atn`,
 sub.asm `sub_p1_table`, basic-resident-abi.inc) and — the §11.10 lesson applied *forward* —
-against a **pre-proven 14-digit chain simulation** ([tools/sim_math_chain.py](../../tools/sim_math_chain.py),
+against a **pre-proven 14-digit chain simulation** (tools/sim_math_chain.py,
 committed 4e1a2a6): the fits AND the full op-chain accuracy were measured BEFORE this
 contract was finalized. Implementation = Sonnet on this contract, Fable review after.
 
@@ -497,8 +497,8 @@ overwhelming (see table).*
 
 ### 12.2 Home + tokens + dispatch
 
-- **Homes:** bodies `fp_exp` ([sub/fp_exp.asm](../../overflow/fp_exp.asm)) + `fp_log`
-  ([sub/fp_log.asm](../../overflow/fp_log.asm)), page-1 tenants after `fp_atan`, both REUSING
+- **Homes:** bodies `fp_exp` (sub/fp_exp.asm) + `fp_log`
+  (sub/fp_log.asm), page-1 tenants after `fp_atan`, both REUSING
   `fp_poly_horner` + `fat_copy18` (same assembly unit — direct call). Main-ROM stubs
   `evmc_exp`/`evmc_log` (repack-only, `IF ROM_BASE < $4000`). Lean 16 KB `basic.rom`
   **byte-identical**.
@@ -1073,7 +1073,7 @@ COS=SIN(x+π/2), §1.2), then 2e RND (LCG capture campaign).
 trig cluster. Written against the live code (fp_exp.asm as the reduction template,
 fp_pow.asm for the tenant-to-tenant / stashing precedent, expr.asm `evmc_atn` for the
 no-domain-check stub, sub.asm `sub_p1_table`) and — the §12/§13 process — against a
-**pre-proven 14-digit chain simulation** ([tools/sim_math_chain.py](../../tools/sim_math_chain.py),
+**pre-proven 14-digit chain simulation** (tools/sim_math_chain.py,
 committed 24cb6f2): the fits AND the full reduce+poly chain accuracy were measured
 BEFORE this contract was finalized. Implementation = Sonnet on this contract, Fable
 review after (§8.5 split).
@@ -1142,7 +1142,7 @@ precondition at generation time):
 
 ### 14.4 Home + tokens + dispatch
 
-- **Home:** one body file [sub/fp_sin.asm](../../overflow/fp_sin.asm) holding the **shared
+- **Home:** one body file sub/fp_sin.asm holding the **shared
   `sincos_kernel`** plus three thin tenant entries `fp_sin`/`fp_cos`/`fp_tan`, page-1
   tenants after `fp_pow`. REUSES `fp_poly_horner` + `fat_copy18` directly (same assembly
   unit; sub.asm includes fp_atan.asm…fp_pow.asm before this file). Main-ROM stubs

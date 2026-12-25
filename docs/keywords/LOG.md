@@ -151,7 +151,7 @@ type and bytes on both machines, or the loader refuses the run.
 
 - **The last digits of a result can differ.** The VG-8020's `LOG` is within 8.3 units of the 14th digit of ln x over
   the 180 positive arguments measured (R-LOG-NEAR, bound 9; this page said "up to 5 units" before 2026-11-24 -- a
-  control shows 5 is false on 3 cases, and 8 on 1), zerobas within 1.69 (LOG(1.00001!); an observation,
+  control shows 5 is false on 3 cases, and 8 on 1), zerobas within 6.4 (LOG(2.718281828459#), just below 1; an observation,
   `ktrans_controls.py --zb`, not a rule). zerobas uses its own calculation, never the reference's;
   reproducing the reference's digits would need its internal constants, which can only be read from its ROM --
   something this project does not do. The approach — be accurate and record the difference rather than imitate —
@@ -199,8 +199,8 @@ The one rung not yet proven is **RAM usage**: `LOG` uses the same amount of free
 
 - Main ROM: `fn_log` in [basic/expr.asm](../../basic/expr.asm) reads the
   argument and rejects zero and negative values before anything is computed.
-- Overflow ROM: `fp_log` in [overflow/fp_log.asm](../../overflow/fp_log.asm) does the
-  calculation, with this project's own polynomial.
+- Overflow ROM: `fp_log` in [overflow/mathfn.asm](../../overflow/mathfn.asm) does the
+  calculation, with this project's own polynomials.
 - The design notes are in
   [mathpack.md](../mathpack.md) §4.
 

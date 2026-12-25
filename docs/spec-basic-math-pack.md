@@ -389,6 +389,8 @@ spot** by adding the near-unity 14-digit-division cases.
 
 ### 10.3.1 FINAL (user, 2026-07-13, post-campaign) — documented deviation; ship SQR correctly-rounded
 
+*Replaced 2026-12-25 (Joost): a small last-digit loss in `EXP`, `LOG`, `SQR` and `^` is fine for about 1,000 bytes; see [SQR](keywords/SQR.md).*
+
 The "rework fp_div bug-compatible" plan in §10.3 was **attempted and abandoned**. A
 time-boxed reverse-engineering campaign (two spans, error-map fitting vs
 adversarial + fresh held-out sets, full family sweep: Knuth Alg-D estimate ×

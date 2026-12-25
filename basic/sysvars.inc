@@ -1687,15 +1687,11 @@ MC_TYPE         equ     $F803   ; evmc_sub1 (expr.asm): the operand's FACTYP (4/
 ; SQR ATN EXP LOG ^ SIN COS TAN never run at the same time, and nothing evaluates or formats while one
 ; does, so three doubles share the formatter's output buffer. The small cells are the spare bytes behind
 ; fp_div's remainder.
-MATH_T          equ     FOUTBUF         ; a passing double; the polynomial's variable (fp_poly_horner) (8)
+MATH_T          equ     FOUTBUF         ; a passing double; the polynomials' variable (8)
 MATH_A          equ     FOUTBUF+8       ; the reduced argument (8)
-MATH_X          equ     FOUTBUF+16      ; TAN's other half; ^'s y while LOG runs (8)
-MATH_N          equ     DIVREM+12       ; EXP's n, LOG's decimal exponent, ^'s exponent (int16); the sign of
-                                        ; SIN's, TAN's and ATN's argument (2)
-MATH_J          equ     DIVREM+14       ; EXP's and LOG's table index, SIN's quadrant, ^'s mode, ATN's
-                                        ; reductions (1)
-SQR_R           equ     DIVREM          ; fp_sqrt: the remainder, 17 digits packed (9)
-SQR_Q           equ     DIVPAD          ; fp_sqrt: the root's digits and the 5 behind them (9)
+MATH_X          equ     FOUTBUF+16      ; SQR's argument, TAN's other half, ^'s y while LOG runs (8)
+MATH_N          equ     DIVREM+12       ; ^'s exponent (int16); the sign of ATN's argument (2)
+MATH_J          equ     DIVREM+14       ; a polynomial's coefficients left, ^'s mode (1)
 ; Overflow ROM dispatch ABI.
 ; IX = OVF_ENTRY_BASE_P0 + 3*index selects a tenant; never renumber an index. This file holds the one
 ; definition of the overflow ROM ABI; both builds include it.
@@ -1706,21 +1702,15 @@ OVF_IDX_INTTEST   equ 3      ; the interrupt self-test tenant (overflow/overflow
 ; Page-1 dispatch. Index 0 (not listed here) is the page-1 ping (overflow/overflow.asm ovf_p1_ping).
 ; Evidence: docs/spec-basic-overflow-rom-mathpack.md §2.
 OVF_ENTRY_BASE_P1 equ $4010  ; overflow ROM page-1 jp-table base (the disk $4010 DSKIO convention)
-OVF_IDX_SQR       equ 1      ; fp_sqrt tenant (overflow/overflow.asm); main-ROM stub basic/expr.asm `fn_sqr`
-OVF_IDX_ATN       equ 2      ; fp_atan tenant (overflow/fp_atan.asm); main-ROM stub basic/expr.asm `fn_atn`
-OVF_IDX_EXP       equ 3      ; fp_exp tenant (overflow/fp_exp.asm); main-ROM stub basic/expr.asm `fn_exp`
-OVF_IDX_LOG       equ 4      ; fp_log tenant (overflow/fp_log.asm); main-ROM stub basic/expr.asm `fn_log`
-OVF_IDX_POW       equ 5      ; fp_pow tenant (overflow/fp_pow.asm): the `^` operator's int-path
-                                ; square-and-multiply / frac-path EXP(y*LOG(x)) body. Main-ROM stub is basic/
-                                ; float-arith.asm `op_pow`.
-OVF_IDX_SIN       equ 6      ; fp_sin tenant (overflow/fp_sin.asm): the shared sn_kernel + SIN's own
-                                ; quadrant select. Main-ROM stub basic/expr.asm `fn_sin`
-OVF_IDX_COS       equ 7      ; fp_cos tenant (overflow/fp_sin.asm, same sn_kernel); main-ROM stub
-                                ; basic/expr.asm `fn_cos`
-OVF_IDX_TAN       equ 8      ; fp_tan tenant (overflow/fp_sin.asm): SIN(x)/COS(x) over the same sn_kernel;
-                                ; main-ROM stub basic/expr.asm `fn_tan`
-OVF_IDX_RND       equ 9      ; fp_rnd tenant (overflow/fp_rnd.asm): the 14-digit BCD LCG advance;
-                                ; main-ROM stub basic/expr.asm `fn_rnd`
+OVF_IDX_SQR       equ 1      ; the math functions (overflow/mathfn.asm); their stubs in basic/expr.asm are fn_sqr, fn_atn, ...
+OVF_IDX_ATN       equ 2
+OVF_IDX_EXP       equ 3
+OVF_IDX_LOG       equ 4
+OVF_IDX_POW       equ 5      ; `^`: op_pow (basic/float-arith.asm)
+OVF_IDX_SIN       equ 6
+OVF_IDX_COS       equ 7
+OVF_IDX_TAN       equ 8
+OVF_IDX_RND       equ 9      ; overflow/fp_rnd.asm
 OVF_IDX_DEFTYPE   equ 10     ; deftype_tenant (overflow/deftype.asm): DEFINT/DEFSNG/DEFDBL/DEFSTR. page-1
                                 ; table index 10 (the P0 and P1 tables number independently) -- IX =
                                 ; OVF_ENTRY_BASE_P1 + 3*OVF_IDX_DEFTYPE.
@@ -1791,9 +1781,6 @@ MSGESC_SUB      equ     6       ; body = this byte alone -> the overflow ROM ten
 ; and FBUFFR's idle bytes. Each guard pins a layout fact one of those proofs relies on.
 ; Evidence: evidence/s12_plan.md.
 ; co-live pairs (one routine holds both): they may NOT share a byte
-    IF SQR_Q + 9 > ARG
-                db      THE_FLOAT_SCRATCH_OVERLAPS_ARG
-    ENDIF
     IF MATH_X + 8 > FOUTBUF + 24 || MATH_N < FPD_SLOT + 1 || MATH_J + 1 > DAC
                 db      THE_MATH_SCRATCH_OUTSIDE_ITS_HOSTS
     ENDIF

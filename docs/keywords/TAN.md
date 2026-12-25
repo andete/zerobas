@@ -159,8 +159,7 @@ type and bytes on both machines, or the loader refuses the run.
 
 ## Differences from the reference
 
-- **The last digit, within the bound.** zerobas's sine and cosine digits may differ and do (`SIN(1E10)` is
-  -.48725012572533 there, -.48725012572534 here); every measured TAN is within R-TAN-NEAR's bound.
+- **The last digit, within the bound.** zerobas's sine and cosine digits may differ; every measured TAN is within R-TAN-NEAR's bound.
 - **The quotient's rounding.** zerobas divides its sine by its cosine correctly rounded; the VG-8020's quotient is
   within 2.8 units of its own SIN(x) / COS(x), not always the rounded one (R-TAN-OWN holds on both; a control shows
   "correctly rounded" is false on 99 of the reference's 249 cases). `TAN(1000)` is 1.4703241557953 there and
@@ -224,8 +223,8 @@ The one rung not yet proven is **RAM usage**: `TAN` uses the same amount of free
 
 - Main ROM: `fn_tan` in [basic/expr.asm](../../basic/expr.asm) has the argument made a
   double and calls the overflow ROM.
-- Overflow ROM: `fp_tan` in [overflow/fp_sin.asm](../../overflow/fp_sin.asm) divides the sine
-  by the cosine, each from its own run of the shared `sn_kernel`.
+- Overflow ROM: `fp_tan` in [overflow/mathfn.asm](../../overflow/mathfn.asm) divides the sine
+  by the cosine, each worked out on its own.
 - The design notes are in
   [mathpack.md](../mathpack.md) §6.
 

@@ -5188,7 +5188,7 @@ better guess.
 ## D-EXPBAND (2026-09-05) — the reference's EXP underflow deviation is a BAND, and two of its three witness rows agreed
 
 Behaviour UNCHANGED; this row is a characterization correction plus five gate
-rows. `overflow/fp_exp.asm`'s `fexp_underflow` note and
+rows. The note at EXP's underflow (then `overflow/fp_exp.asm`) and
 [`docs/archive/spec-basic-mathpack-slice2.md`](../docs/archive/spec-basic-mathpack-slice2.md)
 §12.9 both said *"both references throw `Overflow` instead"* of underflowing to
 0. Swept on the VG-8020 and the CF-3300, all edges bracketed to <0.02 in `x`:
