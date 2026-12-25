@@ -705,7 +705,6 @@ inp_readvar:
                 call    ni_numitem          ; STRSCR <- the item; CF = the end (any device)
                 call    c,seq_end           ; nothing read: 55
                 call    inp_val             ; `12X` in a file is 12, on the CF-3300
-                ld      a,c                 ; the number's type
                 call    inp_store
                 jr      inp_got
 inp_str:

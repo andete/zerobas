@@ -126,8 +126,8 @@ def report(target, build, hops):
 
 
 def selftest() -> int:
-    """The D-MSGMIGRATE case's shape: `dl_lnok` must come back as a SILENT
-    reacher of `raise_error`, through `dl_refused`. Without that this tool would only be re-deriving what
+    """`dispatch_line` must come back as a SILENT
+    reacher of `raise_error`, through `store_line`. Without that this tool would only be re-deriving what
     a grep already finds."""
     fails = 0
     m, rev = graph("main")
@@ -135,15 +135,15 @@ def selftest() -> int:
     layers = by_hop(rev, "raise_error", 3)
     h1 = layers.get(1, set())
     beyond = set().union(*[layers[h] for h in layers if h > 1]) if len(layers) > 1 else set()
-    if "dl_refused" not in h1:
-        print("  selftest: dl_refused is not a hop-1 reacher of raise_error")
+    if "store_line" not in h1:
+        print("  selftest: store_line is not a hop-1 reacher of raise_error")
         fails += 1
-    if "dl_lnok" not in beyond:
-        print("  selftest: dl_lnok is "
+    if "dispatch_line" not in beyond:
+        print("  selftest: dispatch_line is "
               "not reported beyond hop 1")
         fails += 1
-    elif "raise_error" in text.get("dl_lnok", ""):
-        print("  selftest: dl_lnok names raise_error, so it is not the silent "
+    elif "raise_error" in text.get("dispatch_line", ""):
+        print("  selftest: dispatch_line names raise_error, so it is not the silent "
               "case this tool exists for")
         fails += 1
     # ...and the control: hop-1 routines DO name it, which is why a grep finds

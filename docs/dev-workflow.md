@@ -493,9 +493,8 @@ preserved or the crunch probe regresses:
   try to consume a maximal identifier — emit char by char and let each position
   attempt a keyword match.
 - **Digits stay verbatim only when already inside a name.** That is the entire
-  job of the `TKNAME` in-name flag (`$E028`): a letter sets it; at each loop top
-  it is read into `B` then cleared; a digit copies verbatim iff `B` says we were
-  mid-name, otherwise it begins a number literal. `a1`, `x2`, `ab9` round-trip
+  job of `DONUM` (`$F665`) being `$FF`: a letter sets it, anything that ends a name
+  clears it; a digit copies verbatim iff it is set, otherwise it begins a number literal. `a1`, `x2`, `ab9` round-trip
   byte-identically because of this.
 - **`OFF` has its own token `$EB`** (oracle-observed via `KEY OFF`).
 - Token bytes come from MSX2 TH Table 2.20; line-number identification codes

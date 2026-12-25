@@ -121,7 +121,7 @@ def run():
     def tok(text):
         m.poke(SRC, text.encode("ascii") + b"\x00")
         m.mem[TOKBUF:TOKBUF + 192] = b"\x00" * 192
-        m.call("tokenise", hl=SRC, de=TOKBUF)
+        m.call("tk_state0", hl=SRC, de=TOKBUF)
 
     def clear_markers():
         m.raised = 0

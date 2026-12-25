@@ -62,7 +62,7 @@ where the *direction* was right and the *rule* was wrong.
 
 ## 3. The change
 
-[`basic/tokenise.inc tk_underscore`](../basic/tokenise.inc). `tk_call_name` and
+`basic/tokenise.inc tk_underscore`. `tk_call_name` and
 `tcn_name` collapse into **one loop** — the two-phase "blanks first, then a name"
 shape was itself the bug, since blanks are not a prologue but an ordinary stored
 character (`cnm-blk2`, `cnm-twoword`).
@@ -108,14 +108,14 @@ tcn_skip:
 ### 3.1 🔴 The change DELETES a sub-ROM routine, and the dead-code gate forces it
 
 The new loop no longer calls `is_ident_cont`. **`basic/vars.asm` is not included
-by `overflow/overflow.asm`**, so [`basic/tokenise.inc tk_call_name`](../basic/tokenise.inc) is
+by `overflow/overflow.asm`**, so `basic/tokenise.inc tk_call_name` is
 the *only* caller of the sub-local clone at
 [`overflow/overflow.asm sis_spin`](../overflow/overflow.asm) — removing the call orphans it, and
 `make basic-reloc`'s hard dead-code gate (0 dead, **both** builds) fails the
 build rather than shipping it. The clone and its `siic_no` tail are **deleted**:
 16 bytes.
 
-`is_letter` **stays**: [`tokenise.inc tk_notkw`](../basic/tokenise.inc) (`tk_notkw`)
+`is_letter` **stays**: `tokenise.inc tk_notkw` (`tk_notkw`)
 still calls it, so deleting its only *other* caller does not orphan it. The main
 ROM's `is_ident_cont` in [`basic/vars.asm is_ident_cont`](../basic/vars.asm) keeps all
 three of its callers and is **not touched**.

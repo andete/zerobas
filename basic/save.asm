@@ -46,7 +46,7 @@
 ;   SAVE  disk: [$FF] then the line-link program image.
 ;
 ; The ,A ASCII-save form is supported for both disk (ascii_save) and cassette
-; (cas_ascii_save): a line-numbered detokenised listing terminated by Ctrl-Z ($1A).
+; (cas_ascii_save): the program's text as LIST gives it, terminated by Ctrl-Z ($1A).
 ; On tape it is a $EA-header file in fixed 256-byte data blocks
 ; (§0.1 of basic/docs/spec-cas-ascii-saveload.md).
 ;
@@ -68,8 +68,7 @@
 ; by the time it is called every value already sits in its RAM home (DISK_FCB_NAME,
 ; CAS_WANT, CURPTR, DSV_END, TSV_END, EXECPTR, VRAM_FLAG). Only SV_OP and SV_STAT
 ; ride. The staged filename crosses in STRSCR, which is RAM mapped from both sides.
-; The `,A` ASCII paths also stay: they drive list_walk/pchar, i.e. the page-0
-; detokeniser tenant, which a page-1 tenant cannot reach.
+; The `,A` ASCII paths also stay: they drive list_walk and pchar, which are in main page 1.
 ;
 ; Each engine's main-ROM stub re-declares the same entry label the resident
 ; parse reaches by `jr`/fall-through.

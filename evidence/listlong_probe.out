@@ -1,0 +1,38 @@
+# command: python3 evidence/listlong_probe.py Philips_VG_8020 Philips_NMS_8250
+120 PRINTs: 255 characters, the last 'RINTPRINTPRINTPRINTPRINT'
+A and 120 PRINTs: 255 characters, the last 'PRINTPRINTPRINTPRINTPRIN'
+50 PRINTs: 250 characters, the last 'RINTPRINTPRINTPRINTPRINT'
+51 PRINTs: 255 characters, the last 'RINTPRINTPRINTPRINTPRINT'
+52 PRINTs: 255 characters, the last 'RINTPRINTPRINTPRINTPRINT'
+A and 51 PRINTs: 255 characters, the last 'PRINTPRINTPRINTPRINTPRIN'
+254 letters: 254 characters, the last 'AAAAAAAAAAAAAAAAAAAAAAAA'
+255 letters: 255 characters, the last 'AAAAAAAAAAAAAAAAAAAAAAAA'
+256 letters: 255 characters, the last 'AAAAAAAAAAAAAAAAAAAAAAAA'
+260 letters: 255 characters, the last 'AAAAAAAAAAAAAAAAAAAAAAAA'
+250 letters and a number: 255 characters, the last 'AAAAAAAAAAAAAAAAAAA=1234'
+250 letters and 1.5: 254 characters, the last 'AAAAAAAAAAAAAAAAAAAA=1.5'
+252 letters and &HFFFF: 255 characters, the last 'AAAAAAAAAAAAAAAAAAAAA&HF'
+250 letters and LEFT$: 255 characters, the last 'AAAAAAAAAAAAAAAAAAALEFT$'
+250 letters and ELSE: 254 characters, the last 'AAAAAAAAAAAAAAAAAAAAELSE'
+254 letters and a quote: 255 characters, the last 'AAAAAAAAAAAAAAAAAAAAAAA"'
+DATA with a quoted colon and $91: DATA"A:<91>":PRINT
+DATA with $91: DATA <91>:PRINT
+DATA, a quote left open: DATA"A:<91>
+REM with $91: REM <91>"<91>:<91>
+'with $91: '<91>"<91>:<91>
+a string with $91: PRINT"<91>"PRINT
+a string left open: PRINT"<91><91>
+$A1 on its own: ELSEA
+: and REM: A:REM 
+$8F $E6 on their own: REM<E6>A
+$CF $D8 $E2: ABLOADALOCATEAERRA
+$01 to $0A: A<01><02>A<03><08><0A><0D>A
+&O and &H: &O17&HF&O0&H0
+$0B $FFFF, $0C $FFFF: &O177777&HFFFF
+$0E 0, 65535: GOTO0,65535
+$0F 0, 255: 0,255
+$1C 0, 32767, 65535: 0,32767,-1
+singles: 1!,123456!,1234560!,1.23456E+14,.15,.015,0!
+doubles: 1#,123456.78901234#,12345678901234#,1.2345678901234E+14,0#,.01#
+a number behind a name: A0A1
+a keyword behind a name: APRINTBGOTOA

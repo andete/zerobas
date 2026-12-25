@@ -34,10 +34,8 @@ from a healthy build. Two ways in, both measured:
     gate OK, as did `make ovf-acceptance`. THAT is the reachable route, and it
     is the one the empty-input refusal does not cover.
 
-The chain downstream cannot catch this for us: exactly ONE gate in `make
-basic-reloc` reads overflow.rom's content at all (check_kwtable_identity, 1041 of
-32768 bytes), and a truncation below the trailing pad length is invisible to the
-emulator corpus by construction. The length question has to be answered HERE,
+Nothing downstream catches this for us: a truncation below the trailing pad length is
+invisible to every test by construction. The length question has to be answered HERE,
 where the assembler's own output is still in hand.
 """
 import sys

@@ -161,7 +161,7 @@ phf_set:
 
 ; --- pu_to_field / pu_lits: the PRINT USING format scanner --------------------
 ; docs/spec-evict-printusing.md. The scanner lives in overflow ROM page 0 (overflow/printusing.asm).
-; It emits the format's literals into DETOKBUF up to the next field; the stub here drains
+; It puts the format's literals into DB_WIN up to the next field; the stub here drains
 ; that through print_string, wherever PRINT goes (PRINT# USING's file form).
 ; pu_to_field starts the format again at its end; pu_lits stops there: the text before the
 ; first field, and the text left when the values have run out.
@@ -173,7 +173,7 @@ pu_to_field:
                 xor     a
                 ld      (PU_FLAGS),a
 ptf_go:
-                call    sc_inl0             ; tenant: emit leading literals -> DETOKBUF,
+                call    sc_inl0             ; tenant: leading literals -> DB_WIN,
                 db      low (OVF_ENTRY_BASE_P0 + 3*OVF_IDX_PU_TOFIELD)
                                             ; set PU_TYPE/PU_W/PU_POS, A = no-field flag
                 push    af                  ; guard the tenant's answer across the drain
@@ -234,7 +234,7 @@ pu_num_typed:
                 ld      b,a                 ; the rewritten length
 pu_num_nosign:
                 ; the pad + emit is an overflow ROM tenant: it builds the finished field
-                ; into DETOKBUF and this stub drains it through print_string,
+                ; into DB_WIN and this stub drains it through print_string,
                 ; wherever PRINT goes (a tenant cannot call `pchar`: one of BIOS page 0
                 ; and main page 1 is always switched out under a tenant)
                 call    sc_inl0             ; tenant call

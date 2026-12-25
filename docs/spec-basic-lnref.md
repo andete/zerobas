@@ -22,7 +22,7 @@ Neighbours whose cells this must not move: D-LNLIST
 `TODO.md` files *"`$0E` refs missing for LIST/DELETE/AUTO/RENUM/ELSE"* and
 *"`20 GOTO 99999` tokenises 3 B SHORTER on zb"* as separate items. They are two
 **rules of one mechanism** — line-number mode, `branch_lineno` /
-`bl_acc` in [`basic/tokenise.inc`](../basic/tokenise.inc) — and each filed
+`bl_acc` in `basic/tokenise.inc` — and each filed
 description is refuted by measurement:
 
 * **The verb list of five is wrong in both directions.** Fourteen reserved words
@@ -63,7 +63,7 @@ written, reachable, and has never fired because the crunch never produced its
 
 * **R-R2 (`ELSE` is reached by its FIRST token byte)** — `ELSE` crunches to
   `COLON,$A1`, and `branch_lineno` is handed the **first** byte emitted
-  (`match_kw`, [`basic/tokenise.inc mk_emit`](../basic/tokenise.inc)). So the
+  (`match_kw`, `basic/tokenise.inc mk_emit`). So the
   test is `cp COLON`. This is safe because `branch_lineno` is reached **only**
   from the `match_kw` success path and `"ELSE"` is the **only** `kwtable.inc`
   entry whose first token byte is `COLON` (`tk_apos` writes its own `COLON`

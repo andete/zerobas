@@ -5,10 +5,10 @@
 all complete; all 6 gates green (§7). The detokeniser core is evicted to sub-ROM
 page 0 (`overflow/detok.asm` + the shared `basic/detok.inc`), the resident `kwtable` is
 DROPPED (sub copy sole, 626 B), page-1 free grew 704 B → **1354 B** and low-region
-to 1348 B. Cross-refs: shared body [`basic/detok.inc`](../basic/detok.inc), resident
-stub [`basic/list.asm`](../basic/list.asm), sub tenant [`overflow/detok.asm`](../overflow/detok.asm),
+to 1348 B. Cross-refs: shared body `basic/detok.inc`, resident
+stub [`basic/list.asm`](../basic/list.asm), sub tenant `overflow/detok.asm`,
 dispatch [`basic/ovfcall.asm`](../basic/ovfcall.asm), tokeniser eviction
-[`basic/tokenise.inc`](../basic/tokenise.inc).
+`basic/tokenise.inc`.
 
 ---
 
@@ -54,7 +54,7 @@ same guard, covering MERGE / ASCII-LOAD / CLOAD). So every stored line LIST can
 encounter came from **≤95 source chars**.
 
 The **only** source-expanding token is `?`→`PRINT` (1 char → 5;
-[`tokenise.inc tk_print_q`](../basic/tokenise.inc)) — all keywords are typed in full,
+`tokenise.inc tk_print_q`) — all keywords are typed in full,
 so they render at their typed length; numbers render at their typed length. Bounds:
 
 - **Realistic worst case** — densest valid `?:?:…?` in 95 chars = 48 `?` + 47 `:` →
@@ -70,7 +70,7 @@ whole line detokenised into a ≤512 B buffer, drained once.
 
 `detok_dec` / `detok_hex16` / `detok_oct16` already build their **full** text into
 `NUMBUF` and only touch I/O via a terminal `jp print_string`
-(the last line of each, now in [`basic/detok.inc`](../basic/detok.inc)). Reshaping them = replace
+(the last line of each, now in `basic/detok.inc`). Reshaping them = replace
 that terminal drain with a **`NUMBUF`→`DETOKBUF` append**. They are already
 buffer-shaped; only `dt_*`/`detok_op`/`detok_kw*`'s direct `pchar` calls become
 `DETOKBUF` appends.
@@ -86,8 +86,8 @@ the tokeniser was pure by nature (its output is already a RAM buffer), detok is 
 ## 2. Why it's worth the refactor (the `kwtable` payoff)
 
 `kwtable`'s only two code readers are `match_kw` (tokenise) and `detok_kw`/
-`detok_kw2` (LIST — [`basic/detok.inc detok_kw`](../basic/detok.inc),
-[`basic/detok.inc detok_kw2`](../basic/detok.inc)). Wave 2 sends the first sub-side, leaving
+`detok_kw2` (LIST — `basic/detok.inc detok_kw`,
+`basic/detok.inc detok_kw2`). Wave 2 sends the first sub-side, leaving
 **two** copies (resident + sub). Wave 3 sends the second sub-side too, so:
 
 - **Both readers are sub-side → drop the resident `kwtable`** — recovers wave-2's

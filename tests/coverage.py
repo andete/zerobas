@@ -73,7 +73,7 @@ GROUPS = [
 
 # Data tables that live in the code image (lowercase, so not caught by the
 # constant filter) and legitimately never execute as code.
-DATA_LABELS = {"kwtable", "dispatch", "disptab", "verbtab", "banner_text",
+DATA_LABELS = {"kwpack", "dispatch", "disptab", "verbtab", "banner_text",
                "prompt_text"}
 
 

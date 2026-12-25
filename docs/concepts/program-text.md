@@ -249,24 +249,33 @@ the `$0D` form above.
 ## How zerobas does it
 
 `dispatch_line` in [basic/program.asm](../../basic/program.asm) decides what a
-line is: `parse_lineno` reads the number (blanks inside it included) and the
-65529 ceiling is checked there; then the line is crunched into `TOKBUF`. The
-crunch itself, [basic/tokenise.inc](../../basic/tokenise.inc), runs in the
-overflow ROM, once per line; its keyword list is
-[basic/kwtable.inc](../../basic/kwtable.inc) and fractional and large numbers
-go through [overflow/tkfloat.asm](../../overflow/tkfloat.asm); the 314-byte limit is
-tested once, at the end of the line. The store is `le_store` in
+line is: `lineno_read` in [basic/vars.asm](../../basic/vars.asm) reads the number (blanks inside it included) and stops at
+65529; then `tokenise` in [basic/tokenise.asm](../../basic/tokenise.asm) crunches the line into `KBUF`
+(`$F41F`), the buffer the references use. It takes the line from left to right. At every letter
+`match_kw` ([basic/keyword.asm](../../basic/keyword.asm)) looks for a keyword; a digit, a point or
+`&H` / `&O` goes to the number reader in [basic/number.asm](../../basic/number.asm), which also serves
+`VAL`, `INPUT` and `READ`. Whether a digit belongs to a name, is a number or is a line
+number is one byte, `DONUM` (`$F665`): `$FF` inside a name, 0 for a number, 1 behind `GOTO` and its
+kind. These are the references' own cell and values
+([evidence](../../evidence/crunchflow_probe.out)). The hooks are called where the references
+call them: `H.CRUN` for the line, `H.CRUS` for each word, then `H.ISRE` and
+`H.NTFN` for a keyword or `H.NOTR` for a letter of a name.
+
+The list of keywords is [basic/kwtable.inc](../../basic/kwtable.inc);
+[gen_kwtable.py](../../tools/gen_kwtable.py) packs it into 718 bytes, grouped by first letter, with the token
+behind each word. The same packed list gives `LIST` its words, so a keyword cannot
+crunch one way and list another.
+
+The store is `le_store` in
 [overflow/lineedit.asm](../../overflow/lineedit.asm): find the slot (deleting a line with
 the same number), open a gap, copy the line in, recompute every "next line"
 address, and clear the variables.
 
-`LIST` is `ex_list` and `list_walk` in [basic/list.asm](../../basic/list.asm);
-the text of each line is rebuilt by the shared detokeniser body
-[basic/detok.inc](../../basic/detok.inc), run in the overflow ROM by
-[overflow/detok.asm](../../overflow/detok.asm). It renders into a 96-byte window and
-renders a longer line again for each further piece, so no large buffer is
-taken out of program memory. The same table serves both directions, so a
-keyword cannot crunch one way and list another.
+`LIST` is `ex_list` and `list_walk` in [basic/list.asm](../../basic/list.asm).
+`list_body` writes a whole line's text into `BUF` (`$F55E`) and it is printed from there, as on
+the references; an ASCII `SAVE` takes the same text. `BUF` holds 255 characters, so the listed text of a
+longer line is cut there, on the references too
+([evidence](../../evidence/listlong_probe.out)).
 
 The measurements behind this page are in
 [lnblank-msx1-characterization.md](../lnblank-msx1-characterization.md),

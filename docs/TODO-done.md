@@ -5029,7 +5029,7 @@ stub this supports: `CLEAR …,&Hxxxx : SCREEN n : BLOAD"…",R` or
       [`tools/promote_scout.py`](../tools/promote_scout.py). Walls now: low region 14 B
       free, page 1 62 B free.
       **The gate found a real, older, SHARED bug:** the ON…GOTO/GOSUB crunch in
-      [`basic/tokenise.inc`](../basic/tokenise.inc) abandoned the list at an EMPTY slot, so
+      `basic/tokenise.inc` abandoned the list at an EMPTY slot, so
       `ON KEY GOSUB 100,,600` (and T2's `ON STRIG GOSUB ,300`) died with a syntax error.
       Fixed repack-only — the 4 bytes overrun the byte-full lean cart, which keeps it.
       ~~**T4 = SPRITE is the only slice left in this arc.**~~
@@ -7596,7 +7596,7 @@ stub this supports: `CLEAR …,&Hxxxx : SCREEN n : BLOAD"…",R` or
          past the blanks says so.
       2. **A FIFTH SITE, IN THE OTHER FILE.** `20 A=. 5` is 0.5 on both
          references. That decision is taken in `tk_loop`'s `'.'` dispatch
-         ([`basic/tokenise.inc`](../basic/tokenise.inc)) *before* `tk_float` is
+         (`basic/tokenise.inc`) *before* `tk_float` is
          entered, so no change inside the scanner could reach it.
       The rule also reaches further than the item said: the dot from **either**
       side, the exponent marker, its **sign**, its **own digit run**
@@ -8680,7 +8680,7 @@ stub this supports: `CLEAR …,&Hxxxx : SCREEN n : BLOAD"…",R` or
         controls (hex / string / REM / variable name) already measured.
       Sites fixed: `parse_lineno` + `dl_store`
       ([`basic/program.asm:200`](../basic/program.asm:200)) and `bl_acc` + `bl_done`
-      ([`basic/tokenise.inc:630`](../basic/tokenise.inc:630)) — two copies of the
+      (`basic/tokenise.inc:630`) — two copies of the
       same lookahead **on purpose**: they live in different ROMs (the crunch body
       is evicted to the sub-ROM), so no call could be shared. `mrg_storeline`
       ([`basic/files.asm:1620`](../basic/files.asm:1620)) reaches the storage path

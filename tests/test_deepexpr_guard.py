@@ -110,7 +110,7 @@ def run():
     def tok(text):
         m.poke(SRC, text.encode("ascii") + b"\x00")
         m.mem[TOKBUF:TOKBUF + 256] = b"\x00" * 256
-        m.call("tokenise", hl=SRC, de=TOKBUF)
+        m.call("tk_state0", hl=SRC, de=TOKBUF)
 
     def desc_bytes(addr):
         n = m.mem[addr]

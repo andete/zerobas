@@ -205,7 +205,7 @@ def build_datagraph(files):
     """label -> set(identifiers its linear span mentions that are not transfer
     targets). Same spans as build_callgraph; the complement of its edge set.
 
-    These are data references -- `ld de,tkf_ref32768`, `dw handler`, `ld hl,tbl`.
+    These are data references -- `ld de,bounds`, `dw handler`, `ld hl,tbl`.
     A tenant that reaches such a span reads the bytes at that address with a page
     switched out, so a data target is subject to the same region contract as a
     callee. Walking only call/jp/jr/djnz cannot see them (docs/spec-rom-region-promote-input.md
@@ -218,7 +218,7 @@ def build_datagraph(files):
         63 spurious page-0 escapes on a clean tree (token numbers, PSG ports,
         buffer capacities).
       * A data edge does not propagate control flow. Callers must not walk
-        through a data target. Reading the 5 bytes of `tkf_ref32768` does not
+        through a data target. Reading the bytes of such a table does not
         enter the routine that follows it; propagating would fall out of that
         `db` table into `flt_out` and pin 482 B of formatter nothing executes.
 
@@ -545,7 +545,7 @@ def _resolve_include(arg, incdir):
 def collect_sources(top, seen=None, incdir=None):
     """Ordered, de-duplicated list of every source file the assembly at `top`
     pulls in via `include` (recursively). Used to build the whole sub call graph
-    (its own .asm + basic/pu-render.inc, basic/detok.inc, ...).
+    (its own .asm + basic/pu-render.inc, ...).
 
     `incdir` is the assembler's `-I` directory; it defaults to the top file's
     own directory, which is what every build passes (`-I overflow` for overflow/overflow.asm,
@@ -688,7 +688,7 @@ def check_page1(argv) -> int:
 
     # Data references out of that closure: bytes the tenant reads with main
     # page 1 switched out, so the same >= $4000 test applies (spec §2.4;
-    # basic/float.asm's tkf_ref* bound tables are reached this way).
+    # a table of bounds is reached this way).
     dref = data_targets(seen, build_datagraph(files), set(graph))
 
     escapes = sorted((n, syms[n], "called") for n in seen

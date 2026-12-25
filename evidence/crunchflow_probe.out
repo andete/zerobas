@@ -1,0 +1,1063 @@
+# command: python3 evidence/crunchflow_probe.py Philips_VG_8020 Philips_NMS_8250
+== PRINT 1
+  Philips_VG_8020
+    H.CRUN A=00 BC=D95A DE=0000 HL=F55E
+    H.CRUS A=50 BC=013B DE=3D26 HL=F55E
+    H.ISRE A=91 BC=0054 DE=3C2F HL=F563
+    H.NTFN A=91 BC=0054 DE=3C2F HL=F562
+    $F665    00
+    KBUF+0   91 20
+    DAC+2   00 00
+    $F663    02
+    DAC+2   01 00
+    KBUF+2   12 00 00 00
+    $F668    12
+    $F666    22 F4
+    $F66A    01 00
+    $F669    02
+    $F663    02
+    DAC+2   01 00
+    DAC+2   01 00
+    $F663    04
+    DAC+0   00 00 00 00
+    DAC+0   41 10
+    DAC+4   00 00 00 00 00
+    $F663    08
+    FBUF+1   20 30
+    FBUF+2   30
+    FBUF+2   31 2E 30 30 30 30 30 30 30 30 30 30 30 30 30 00
+    FBUF+3   00
+    DAC+2   7A F6
+    $F663    03
+    $F67A    02 C6 F7
+    $F678    7D F6
+    FBUF+3   20
+    $F67A    03
+    $F678    7A F6
+    H.READ
+  Philips_NMS_8250: the same
+== 10 A=1
+  Philips_VG_8020
+    H.CRUN A=00 BC=D95A DE=000A HL=F561
+    H.CRUS A=41 BC=013B DE=3D26 HL=F561
+    H.NOTR A=00 BC=003D DE=3A87 HL=F562
+    $F665    FF
+    KBUF+0   41
+    $F665    00
+    KBUF+1   EF
+    DAC+2   00 00
+    $F663    02
+    DAC+2   01 00
+    KBUF+2   12 00 00 00
+    H.FINI A=00 BC=0000 DE=F423 HL=8009
+    $F668    12
+    $F666    08 80
+    $F66A    01 00
+    $F669    02
+    $F678    7A F6
+    H.FINE A=00 BC=4247 DE=0007 HL=8000
+  Philips_NMS_8250: the same
+== 20 A=12345
+  Philips_VG_8020
+    BUF+1   32 30 20 41 3D 31 32 33 34 35 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20
+    BUF+11  00
+    $F668    00
+    $F665    00
+    $F664    00
+    H.CRUN A=00 BC=D95A DE=0014 HL=F561
+    H.CRUS A=41 BC=013B DE=3D26 HL=F561
+    H.NOTR A=00 BC=003D DE=3A87 HL=F562
+    $F665    FF
+    KBUF+0   41
+    $F665    00
+    KBUF+1   EF
+    DAC+2   00 00
+    $F663    02
+    DAC+2   01 00
+    DAC+2   0C 00
+    DAC+2   7B 00
+    DAC+2   D2 04
+    DAC+2   39 30
+    KBUF+2   1C 39 30 00 00 00
+    H.FINI A=00 BC=0000 DE=F425 HL=8013
+    $F668    1C 02 39 30
+    $F666    12 80
+    $F678    7A F6
+    H.FINE A=00 BC=4247 DE=0007 HL=8000
+  Philips_NMS_8250: the same
+== 30 A=1.5:B=2#
+  Philips_VG_8020
+    BUF+1   33 30 20 41 3D 31 2E 35 3A 42 3D 32 23 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20
+    BUF+14  00
+    $F668    00
+    $F665    00
+    $F664    00
+    H.CRUN A=00 BC=D95A DE=001E HL=F561
+    H.CRUS A=41 BC=013B DE=3D26 HL=F561
+    H.NOTR A=00 BC=003D DE=3A87 HL=F562
+    $F665    FF
+    KBUF+0   41
+    $F665    00
+    KBUF+1   EF
+    DAC+2   00 00
+    $F663    02
+    DAC+2   01 00
+    $F663    04
+    DAC+0   00 00 00 00
+    DAC+0   41 10
+    DAC+0   01 15
+    DAC+0   41
+    KBUF+2   1D 41 15 00 00
+    $F665    00
+    KBUF+7   3A
+    $F664    00 00
+    H.CRUS A=42 BC=0133 DE=3D26 HL=F567
+    H.NOTR A=00 BC=003D DE=3A9E HL=F568
+    $F665    FF
+    KBUF+8   42
+    $F665    00
+    KBUF+9   EF
+    DAC+2   00 00
+    $F663    02
+    DAC+2   02 00
+    $F663    04
+    DAC+0   00 00 00 00
+    DAC+0   41 20
+    DAC+4   00 00 00 00 00
+    $F663    08
+    DAC+0   41
+    KBUF+10  1F 41 20 00 00 00 00 00 00 00 00 00
+    H.FINI A=00 BC=0000 DE=F433 HL=802B
+    $F668    1D 04 41 15 00 00
+    $F666    1E 80 1F 08 41 20 00 00 00 00 00 00
+    $F666    2A 80
+    $F678    7A F6
+    H.FINE A=00 BC=4247 DE=0007 HL=8000
+  Philips_NMS_8250: the same
+== 40 A=1E5
+  Philips_VG_8020
+    BUF+1   34 30 20 41 3D 31 45 35 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20
+    BUF+9   00
+    $F668    00
+    $F665    00
+    $F664    00
+    H.CRUN A=00 BC=D95A DE=0028 HL=F561
+    H.CRUS A=41 BC=013B DE=3D26 HL=F561
+    H.NOTR A=00 BC=003D DE=3A87 HL=F562
+    $F665    FF
+    KBUF+0   41
+    $F665    00
+    KBUF+1   EF
+    DAC+2   00 00
+    $F663    02
+    DAC+2   01 00
+    $F663    04
+    DAC+0   00 00 00 00
+    DAC+0   41 10
+    DAC+0   46
+    KBUF+2   1D 46 10 00 00 00 00 00
+    H.FINI A=00 BC=0000 DE=F427 HL=8037
+    $F668    1D 04 46 10 00 00
+    $F666    36 80
+    $F678    7A F6
+    H.FINE A=00 BC=4247 DE=0007 HL=8000
+  Philips_NMS_8250: the same
+== 50 A=&HFF:B=&O17
+  Philips_VG_8020
+    BUF+1   35 30 20 41 3D 26 48 46 46 3A 42 3D 26 4F 31 37 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20
+    BUF+17  00
+    $F668    00
+    $F665    00
+    $F664    00
+    H.CRUN A=00 BC=D95A DE=0032 HL=F561
+    H.CRUS A=41 BC=013B DE=3D26 HL=F561
+    H.NOTR A=00 BC=003D DE=3A87 HL=F562
+    $F665    FF
+    KBUF+0   41
+    $F665    00
+    KBUF+1   EF
+    $F665    00
+    KBUF+2   0C
+    DAC+2   FF 00
+    $F663    02
+    KBUF+3   FF 00
+    $F665    00
+    KBUF+5   3A
+    $F664    00 00
+    H.CRUS A=42 BC=0135 DE=3D26 HL=F568
+    H.NOTR A=00 BC=003D DE=3A9E HL=F569
+    $F665    FF
+    KBUF+6   42
+    $F665    00
+    KBUF+7   EF
+    $F665    00
+    KBUF+8   0B
+    DAC+2   0F 00
+    $F663    02
+    KBUF+9   0F 00 00 00 00
+    H.FINI A=00 BC=0000 DE=F42B HL=8047
+    $F668    0C
+    $F666    40 80
+    $F66A    FF 00
+    $F669    02
+    $F668    0B
+    $F666    46 80
+    $F66A    0F 00
+    $F669    02
+    $F678    7A F6
+    H.FINE A=00 BC=4247 DE=0007 HL=8000
+  Philips_NMS_8250: the same
+== 60 GOTO 10,20
+  Philips_VG_8020
+    BUF+1   36 30 20 47 4F 54 4F 20 31 30 2C 32 30 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20
+    BUF+14  00
+    $F668    00
+    $F665    00
+    $F664    00
+    H.CRUN A=00 BC=D95A DE=003C HL=F561
+    H.CRUS A=47 BC=013B DE=3D26 HL=F561
+    H.ISRE A=89 BC=004F DE=3B6C HL=F565
+    H.NTFN A=89 BC=004F DE=3B6C HL=F564
+    $F665    01
+    KBUF+0   89 20 0E
+    $F668    00
+    KBUF+3   0A 00
+    $F665    01
+    KBUF+5   2C 0E
+    $F668    00
+    KBUF+7   14 00 00 00 00
+    H.FINI A=00 BC=0000 DE=F429 HL=8055
+    $F668    0E
+    $F666    50 80
+    $F66A    0A 00
+    $F669    02
+    $F668    0E
+    $F666    54 80
+    $F66A    14 00
+    $F669    02
+    $F678    7A F6
+    H.FINE A=00 BC=4247 DE=0007 HL=8000
+  Philips_NMS_8250: the same
+== 70 REM ab 1
+  Philips_VG_8020
+    BUF+1   37 30 20 52 45 4D 20 61 62 20 31 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20
+    BUF+12  00
+    $F668    00
+    $F665    00
+    $F664    00
+    H.CRUN A=00 BC=D95A DE=0046 HL=F561
+    H.CRUS A=52 BC=013B DE=3D26 HL=F561
+    H.ISRE A=8F BC=004D DE=3C74 HL=F564
+    H.NTFN A=8F BC=004D DE=3C74 HL=F563
+    $F665    00
+    KBUF+0   8F 20 61 62 20 31 00 00 00
+    H.FINI A=00 BC=0000 DE=F426 HL=8060
+    $F678    7A F6
+    H.FINE A=00 BC=4247 DE=0007 HL=8000
+  Philips_NMS_8250: the same
+== 80 DATA x,1:A=1
+  Philips_VG_8020
+    BUF+1   38 30 20 44 41 54 41 20 78 2C 31 3A 41 3D 31 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20
+    BUF+16  00
+    $F668    00
+    $F665    00
+    $F664    00
+    H.CRUN A=00 BC=D95A DE=0050 HL=F561
+    H.CRUS A=44 BC=013B DE=3D26 HL=F561
+    H.ISRE A=84 BC=0041 DE=3AFC HL=F565
+    H.NTFN A=84 BC=0041 DE=3AFC HL=F564
+    $F665    00
+    KBUF+0   84
+    $F664    01 01
+    KBUF+1   20 78 2C 31 3A
+    $F664    00 00
+    H.CRUS A=41 BC=0135 DE=3D26 HL=F56A
+    H.NOTR A=00 BC=003D DE=3A87 HL=F56B
+    $F665    FF
+    KBUF+6   41
+    $F665    00
+    KBUF+7   EF
+    DAC+2   00 00
+    $F663    02
+    DAC+2   01 00
+    KBUF+8   12 00 00 00
+    H.FINI A=00 BC=0000 DE=F429 HL=806E
+    $F668    12
+    $F666    6D 80
+    $F66A    01 00
+    $F669    02
+    $F678    7A F6
+    H.FINE A=00 BC=4247 DE=0007 HL=8000
+  Philips_NMS_8250: the same
+== 90 'hi
+  Philips_VG_8020
+    BUF+1   39 30 20 27 68 69 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20
+    BUF+7   00
+    $F668    00
+    $F665    00
+    $F664    00
+    H.CRUN A=00 BC=D95A DE=005A HL=F561
+    $F665    00
+    KBUF+0   3A 8F E6 68 69 00 00 00
+    H.FINI A=00 BC=0000 DE=F425 HL=8078
+    $F678    7A F6
+    H.FINE A=00 BC=4247 DE=0007 HL=8000
+  Philips_NMS_8250: the same
+== 100 ?ABS(A1)
+  Philips_VG_8020
+    BUF+1   31 30 30 20 3F 41 42 53 28 41 31 29 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20
+    BUF+13  00
+    $F668    00
+    $F665    00
+    $F664    00
+    H.CRUN A=00 BC=D95A DE=0064 HL=F562
+    H.NTFN A=91 BC=013B DE=F41F HL=F562
+    $F665    00
+    KBUF+0   91
+    H.CRUS A=41 BC=013A DE=3D26 HL=F563
+    H.ISRE A=06 BC=0053 DE=3A7B HL=F566
+    KBUF+1   FF
+    $F665    00
+    KBUF+2   86
+    $F665    00
+    KBUF+3   28
+    H.CRUS A=41 BC=0137 DE=3D26 HL=F567
+    H.NOTR A=00 BC=0031 DE=3A87 HL=F568
+    $F665    FF
+    KBUF+4   41 31
+    $F665    00
+    KBUF+6   29 00 00 00
+    H.FINI A=00 BC=0000 DE=F427 HL=8084
+    $F678    7A F6
+    H.FINE A=00 BC=4247 DE=0007 HL=8000
+  Philips_NMS_8250: the same
+== 110 CALL X(1)
+  Philips_VG_8020
+    BUF+1   31 31 30 20 43 41 4C 4C 20 58 28 31 29 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20
+    BUF+14  00
+    $F668    00
+    $F665    00
+    $F664    00
+    H.CRUN A=00 BC=D95A DE=006E HL=F562
+    H.CRUS A=43 BC=013B DE=3D26 HL=F562
+    H.ISRE A=CA BC=004C DE=3AA2 HL=F566
+    H.NTFN A=CA BC=004C DE=3AA2 HL=F565
+    $F665    00
+    KBUF+0   CA 20 58 28
+    DAC+2   00 00
+    $F663    02
+    DAC+2   01 00
+    KBUF+4   12
+    $F665    00
+    KBUF+5   29 00 00 00
+    H.FINI A=00 BC=0000 DE=F426 HL=808F
+    $F668    12
+    $F666    8D 80
+    $F66A    01 00
+    $F669    02
+    $F678    7A F6
+    H.FINE A=00 BC=4247 DE=0007 HL=8000
+  Philips_NMS_8250: the same
+== 120 A$="x1"
+  Philips_VG_8020
+    BUF+1   31 32 30 20 41 24 3D 22 78 31 22 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20
+    BUF+12  00
+    $F668    00
+    $F665    00
+    $F664    00
+    H.CRUN A=00 BC=D95A DE=0078 HL=F562
+    H.CRUS A=41 BC=013B DE=3D26 HL=F562
+    H.NOTR A=00 BC=0024 DE=3A87 HL=F563
+    $F665    FF
+    KBUF+0   41
+    $F665    00
+    KBUF+1   24
+    $F665    00
+    KBUF+2   EF 22 78 31 22 00 00 00
+    H.FINI A=00 BC=0000 DE=F427 HL=809B
+    $F678    7A F6
+    H.FINE A=00 BC=4247 DE=0007 HL=8000
+  Philips_NMS_8250: the same
+== 130 IFA THEN10ELSE 20
+  Philips_VG_8020
+    BUF+1   31 33 30 20 49 46 41 20 54 48 45 4E 31 30 45 4C 53 45 20 32 30 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20
+    BUF+22  00
+    $F668    00
+    $F665    00
+    $F664    00
+    H.CRUN A=00 BC=D95A DE=0082 HL=F562
+    H.CRUS A=49 BC=013B DE=3D26 HL=F562
+    H.ISRE A=8B BC=0046 DE=3B86 HL=F564
+    H.NTFN A=8B BC=0046 DE=3B86 HL=F563
+    $F665    00
+    KBUF+0   8B
+    H.CRUS A=41 BC=013A DE=3D26 HL=F564
+    H.NOTR A=00 BC=0020 DE=3A87 HL=F565
+    $F665    FF
+    KBUF+1   41 20
+    H.CRUS A=54 BC=0138 DE=3D26 HL=F566
+    H.ISRE A=DA BC=004E DE=3CDE HL=F56A
+    H.NTFN A=DA BC=004E DE=3CDE HL=F569
+    $F665    01
+    KBUF+3   DA 0E
+    $F668    00
+    KBUF+5   0A 00
+    H.CRUS A=45 BC=0134 DE=3D26 HL=F56C
+    H.ISRE A=A1 BC=0045 DE=3B31 HL=F570
+    H.NTFN A=A1 BC=0045 DE=3B31 HL=F56F
+    $F665    01
+    KBUF+7   3A A1 20 0E
+    $F668    00
+    KBUF+11  14 00 00 00 00
+    H.FINI A=00 BC=0000 DE=F42D HL=80AD
+    $F668    0E
+    $F666    A6 80
+    $F66A    0A 00
+    $F669    02
+    $F668    0E
+    $F666    AC 80
+    $F66A    14 00
+    $F669    02
+    $F678    7A F6
+    H.FINE A=00 BC=4247 DE=0007 HL=8000
+  Philips_NMS_8250: the same
+== LIST10
+  Philips_VG_8020
+    BUF+1   4C 49 53 54 31 30 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20
+    BUF+7   00
+    $F668    00
+    $F665    00
+    $F664    00
+    H.CRUN A=00 BC=D95A DE=0000 HL=F55E
+    H.CRUS A=4C BC=013B DE=3D26 HL=F55E
+    H.ISRE A=93 BC=0054 DE=3BCF HL=F562
+    H.NTFN A=93 BC=0054 DE=3BCF HL=F561
+    $F665    01
+    KBUF+0   93 0E
+    $F668    00
+    KBUF+2   0A 00 00 00 00
+    $F668    0E
+    $F666    23 F4
+    $F66A    0A 00
+    $F669    02
+    H.LIST A=0E BC=522E DE=3953 HL=46E6
+    DAC+2   0A 00
+    $F663    02
+    FBUF+1   20 30
+    DAC+2   0A 00
+    FBUF+2   30
+    DAC+2   0A 00
+    FBUF+3   30
+    DAC+2   0A 00
+    FBUF+4   30
+    DAC+2   00 00
+    FBUF+5   31
+    DAC+2   00 00
+    FBUF+6   30 00
+    FBUF+1   20 20 20 20
+    FBUF+4   20
+    DAC+2   7A F6
+    $F663    03
+    $F67A    02 CA F7
+    $F678    7D F6
+    $F678    7A F6
+    $F664    00
+    BUF+1   41 EF
+    H.BUFL A=EF BC=F55F DE=FEC9 HL=8007
+    BUF+2   3D 12
+    $F668    12
+    $F666    08 80
+    $F66A    01 00
+    $F669    02
+    $F663    02
+    DAC+2   01 00
+    DAC+2   01 00
+    $F663    04
+    DAC+0   00 00 00 00
+    DAC+0   41 10
+    DAC+4   00 00 00 00 00
+    $F663    08
+    FBUF+1   20 30
+    FBUF+2   30
+    FBUF+2   31 2E 30 30 30 30 30 30 30 30 30 30 30 30 30 00
+    FBUF+3   00
+    BUF+3   31 00
+    H.READ
+  Philips_NMS_8250: the same
+== LIST20
+  Philips_VG_8020
+    H.CRUN A=00 BC=D95A DE=0000 HL=F55E
+    H.CRUS A=4C BC=013B DE=3D26 HL=F55E
+    H.ISRE A=93 BC=0054 DE=3BCF HL=F562
+    H.NTFN A=93 BC=0054 DE=3BCF HL=F561
+    $F665    01
+    KBUF+0   93 0E
+    $F668    00
+    KBUF+2   14 00 00 00 00
+    $F668    0E
+    $F666    23 F4
+    $F66A    14 00
+    $F669    02
+    H.LIST A=0E BC=522E DE=3953 HL=46E6
+    DAC+2   14 00
+    $F663    02
+    FBUF+1   20 30
+    DAC+2   14 00
+    FBUF+2   30
+    DAC+2   14 00
+    FBUF+3   30
+    DAC+2   14 00
+    FBUF+4   30
+    DAC+2   00 00
+    FBUF+5   32
+    DAC+2   00 00
+    FBUF+6   30 00
+    FBUF+1   20 20 20 20
+    FBUF+4   20
+    DAC+2   7A F6
+    $F663    03
+    $F67A    02 CA F7
+    $F678    7D F6
+    $F678    7A F6
+    $F664    00
+    BUF+1   41 EF
+    H.BUFL A=EF BC=F55F DE=FEC9 HL=800F
+    BUF+2   3D 1C
+    $F668    1C 02 39 30
+    $F666    12 80
+    $F663    02
+    DAC+2   39 30
+    DAC+2   39 30
+    $F663    04
+    DAC+0   00 00 00 00
+    DAC+0   45 10
+    DAC+1   12 30
+    DAC+2   34 50 00 00 00 00 00
+    $F663    08
+    FBUF+1   20 30
+    FBUF+2   30
+    FBUF+2   31 32 33 34 35 2E 30 30 30 30 30 30 30 30 30 00
+    FBUF+7   00
+    BUF+3   31 32 33 34 35 00
+    H.READ
+  Philips_NMS_8250: the same
+== LIST30
+  Philips_VG_8020
+    H.CRUN A=00 BC=D95A DE=0000 HL=F55E
+    H.CRUS A=4C BC=013B DE=3D26 HL=F55E
+    H.ISRE A=93 BC=0054 DE=3BCF HL=F562
+    H.NTFN A=93 BC=0054 DE=3BCF HL=F561
+    $F665    01
+    KBUF+0   93 0E
+    $F668    00
+    KBUF+2   1E 00 00 00 00
+    $F668    0E
+    $F666    23 F4
+    $F66A    1E 00
+    $F669    02
+    H.LIST A=0E BC=522E DE=3953 HL=46E6
+    DAC+2   1E 00
+    $F663    02
+    FBUF+1   20 30
+    DAC+2   1E 00
+    FBUF+2   30
+    DAC+2   1E 00
+    FBUF+3   30
+    DAC+2   1E 00
+    FBUF+4   30
+    DAC+2   00 00
+    FBUF+5   33
+    DAC+2   00 00
+    FBUF+6   30 00
+    FBUF+1   20 20 20 20
+    FBUF+4   20
+    DAC+2   7A F6
+    $F663    03
+    $F67A    02 CA F7
+    $F678    7D F6
+    $F678    7A F6
+    $F664    00
+    BUF+1   41 EF
+    H.BUFL A=EF BC=F55F DE=FEC9 HL=8019
+    BUF+2   3D 1D
+    $F668    1D 04 41 15 00 00
+    $F666    1E 80
+    $F663    04
+    DAC+0   41 15 00 00 00 00 00 00 00
+    $F663    08
+    FBUF+1   20 30
+    FBUF+2   30
+    FBUF+2   31 2E 35 30 30 30 30 30 30 30 30 30 30 30 30 00
+    FBUF+5   00
+    BUF+3   31 2E 35 3A
+    $F664    00
+    BUF+7   42 EF
+    H.BUFL A=EF BC=F565 DE=F800 HL=8021
+    BUF+8   3D 1F
+    $F668    1F 08 41 20 00 00 00 00 00 00
+    $F666    2A 80
+    $F663    08
+    DAC+0   41 20 00 00 00 00 00 00
+    FBUF+1   20 30
+    FBUF+2   30
+    FBUF+2   32 2E 30 30 30 30 30 30 30 30 30 30 30 30 30 00
+    FBUF+3   00
+    BUF+9   32 23 00
+    H.READ
+  Philips_NMS_8250: the same
+== LIST40
+  Philips_VG_8020
+    H.CRUN A=00 BC=D95A DE=0000 HL=F55E
+    H.CRUS A=4C BC=013B DE=3D26 HL=F55E
+    H.ISRE A=93 BC=0054 DE=3BCF HL=F562
+    H.NTFN A=93 BC=0054 DE=3BCF HL=F561
+    $F665    01
+    KBUF+0   93 0E
+    $F668    00
+    KBUF+2   28 00 00 00 00
+    $F668    0E
+    $F666    23 F4
+    $F66A    28 00
+    $F669    02
+    H.LIST A=0E BC=522E DE=3953 HL=46E6
+    DAC+2   28 00
+    $F663    02
+    FBUF+1   20 30
+    DAC+2   28 00
+    FBUF+2   30
+    DAC+2   28 00
+    FBUF+3   30
+    DAC+2   28 00
+    FBUF+4   30
+    DAC+2   00 00
+    FBUF+5   34
+    DAC+2   00 00
+    FBUF+6   30 00
+    FBUF+1   20 20 20 20
+    FBUF+4   20
+    DAC+2   7A F6
+    $F663    03
+    $F67A    02 CA F7
+    $F678    7D F6
+    $F678    7A F6
+    $F664    00
+    BUF+1   41 EF
+    H.BUFL A=EF BC=F55F DE=FEC9 HL=8031
+    BUF+2   3D 1D
+    $F668    1D 04 46 10 00 00
+    $F666    36 80
+    $F663    04
+    DAC+0   46 10 00 00 00 00 00 00 00
+    $F663    08
+    FBUF+1   20 30
+    FBUF+2   30
+    FBUF+2   31 30 30 30 30 30 2E 30 30 30 30 30 30 30 30 00
+    FBUF+8   00
+    BUF+3   31 30 30 30 30 30 21 00
+    H.READ
+  Philips_NMS_8250: the same
+== LIST50
+  Philips_VG_8020
+    H.CRUN A=00 BC=D95A DE=0000 HL=F55E
+    H.CRUS A=4C BC=013B DE=3D26 HL=F55E
+    H.ISRE A=93 BC=0054 DE=3BCF HL=F562
+    H.NTFN A=93 BC=0054 DE=3BCF HL=F561
+    $F665    01
+    KBUF+0   93 0E
+    $F668    00
+    KBUF+2   32 00 00 00 00
+    $F668    0E
+    $F666    23 F4
+    $F66A    32 00
+    $F669    02
+    H.LIST A=0E BC=522E DE=3953 HL=46E6
+    DAC+2   32 00
+    $F663    02
+    FBUF+1   20 30
+    DAC+2   32 00
+    FBUF+2   30
+    DAC+2   32 00
+    FBUF+3   30
+    DAC+2   32 00
+    FBUF+4   30
+    DAC+2   00 00
+    FBUF+5   35
+    DAC+2   00 00
+    FBUF+6   30 00
+    FBUF+1   20 20 20 20
+    FBUF+4   20
+    DAC+2   7A F6
+    $F663    03
+    $F67A    02 CA F7
+    $F678    7D F6
+    $F678    7A F6
+    $F664    00
+    BUF+1   41 EF
+    H.BUFL A=EF BC=F55F DE=FEC9 HL=803D
+    BUF+2   3D 0C
+    $F668    0C
+    $F666    40 80
+    $F66A    FF 00
+    $F669    02
+    $F663    02
+    DAC+2   FF 00
+    DAC+2   FF 00
+    FBUF+17  00
+    FBUF+16  46
+    FBUF+15  46
+    BUF+3   26 48 46 46 3A
+    $F664    00
+    BUF+8   42 EF
+    H.BUFL A=EF BC=F566 DE=F700 HL=8043
+    BUF+9   3D 0B
+    $F668    0B
+    $F666    46 80
+    $F66A    0F 00
+    $F669    02
+    $F663    02
+    DAC+2   0F 00
+    DAC+2   0F 00
+    FBUF+17  00
+    FBUF+16  37
+    FBUF+15  31
+    BUF+10  26 4F 31 37 00
+    H.READ
+  Philips_NMS_8250: the same
+== LIST60
+  Philips_VG_8020
+    H.CRUN A=00 BC=D95A DE=0000 HL=F55E
+    H.CRUS A=4C BC=013B DE=3D26 HL=F55E
+    H.ISRE A=93 BC=0054 DE=3BCF HL=F562
+    H.NTFN A=93 BC=0054 DE=3BCF HL=F561
+    $F665    01
+    KBUF+0   93 0E
+    $F668    00
+    KBUF+2   3C 00 00 00 00
+    $F668    0E
+    $F666    23 F4
+    $F66A    3C 00
+    $F669    02
+    H.LIST A=0E BC=522E DE=3953 HL=46E6
+    DAC+2   3C 00
+    $F663    02
+    FBUF+1   20 30
+    DAC+2   3C 00
+    FBUF+2   30
+    DAC+2   3C 00
+    FBUF+3   30
+    DAC+2   3C 00
+    FBUF+4   30
+    DAC+2   00 00
+    FBUF+5   36
+    DAC+2   00 00
+    FBUF+6   30 00
+    FBUF+1   20 20 20 20
+    FBUF+4   20
+    DAC+2   7A F6
+    $F663    03
+    $F67A    02 CA F7
+    $F678    7D F6
+    $F678    7A F6
+    $F664    00
+    BUF+1   89
+    H.BUFL A=89 BC=F55E DE=FFC9 HL=804C
+    BUF+1   47 4F 54 4F 20 0E
+    $F668    0E
+    $F666    50 80
+    $F66A    0A 00
+    $F669    02
+    $F663    04
+    DAC+0   00 00 00 00
+    DAC+0   42 10
+    DAC+4   00 00 00 00 00
+    $F663    08
+    FBUF+1   20 30
+    FBUF+2   30
+    FBUF+2   31 30 2E 30 30 30 30 30 30 30 30 30 30 30 30 00
+    FBUF+4   00
+    BUF+6   31 30 2C 0E
+    $F668    0E
+    $F666    54 80
+    $F66A    14 00
+    $F669    02
+    $F663    04
+    DAC+0   00 00 00 00
+    DAC+0   42 20
+    DAC+4   00 00 00 00 00
+    $F663    08
+    FBUF+1   20 30
+    FBUF+2   30
+    FBUF+2   32 30 2E 30 30 30 30 30 30 30 30 30 30 30 30 00
+    FBUF+4   00
+    BUF+9   32 30 00
+    H.READ
+  Philips_NMS_8250: the same
+== LIST70
+  Philips_VG_8020
+    H.CRUN A=00 BC=D95A DE=0000 HL=F55E
+    H.CRUS A=4C BC=013B DE=3D26 HL=F55E
+    H.ISRE A=93 BC=0054 DE=3BCF HL=F562
+    H.NTFN A=93 BC=0054 DE=3BCF HL=F561
+    $F665    01
+    KBUF+0   93 0E
+    $F668    00
+    KBUF+2   46 00 00 00 00
+    $F668    0E
+    $F666    23 F4
+    $F66A    46 00
+    $F669    02
+    H.LIST A=0E BC=522E DE=3953 HL=46E6
+    DAC+2   46 00
+    $F663    02
+    FBUF+1   20 30
+    DAC+2   46 00
+    FBUF+2   30
+    DAC+2   46 00
+    FBUF+3   30
+    DAC+2   46 00
+    FBUF+4   30
+    DAC+2   00 00
+    FBUF+5   37
+    DAC+2   00 00
+    FBUF+6   30 00
+    FBUF+1   20 20 20 20
+    FBUF+4   20
+    DAC+2   7A F6
+    $F663    03
+    $F67A    02 CA F7
+    $F678    7D F6
+    $F678    7A F6
+    $F664    00
+    BUF+1   8F
+    $F664    04
+    H.BUFL A=8F BC=F55E DE=FFC9 HL=805A
+    BUF+1   52 45 4D 20 61 62 20 31 00
+    H.READ
+  Philips_NMS_8250: the same
+== LIST80
+  Philips_VG_8020
+    H.CRUN A=00 BC=D95A DE=0000 HL=F55E
+    H.CRUS A=4C BC=013B DE=3D26 HL=F55E
+    H.ISRE A=93 BC=0054 DE=3BCF HL=F562
+    H.NTFN A=93 BC=0054 DE=3BCF HL=F561
+    $F665    01
+    KBUF+0   93 0E
+    $F668    00
+    KBUF+2   50 00 00 00 00
+    $F668    0E
+    $F666    23 F4
+    $F66A    50 00
+    $F669    02
+    H.LIST A=0E BC=522E DE=3953 HL=46E6
+    DAC+2   50 00
+    $F663    02
+    FBUF+1   20 30
+    DAC+2   50 00
+    FBUF+2   30
+    DAC+2   50 00
+    FBUF+3   30
+    DAC+2   50 00
+    FBUF+4   30
+    DAC+2   00 00
+    FBUF+5   38
+    DAC+2   00 00
+    FBUF+6   30 00
+    FBUF+1   20 20 20 20
+    FBUF+4   20
+    DAC+2   7A F6
+    $F663    03
+    $F67A    02 CA F7
+    $F678    7D F6
+    $F678    7A F6
+    $F664    00
+    BUF+1   84
+    $F664    02
+    H.BUFL A=84 BC=F55E DE=FFC9 HL=8065
+    BUF+1   44 41 54 41 20 78 2C 31 3A
+    $F664    00
+    BUF+10  41 EF
+    H.BUFL A=EF BC=F568 DE=F5C1 HL=806C
+    BUF+11  3D 12
+    $F668    12
+    $F666    6D 80
+    $F66A    01 00
+    $F669    02
+    $F663    02
+    DAC+2   01 00
+    DAC+2   01 00
+    $F663    04
+    DAC+0   00 00 00 00
+    DAC+0   41 10
+    DAC+4   00 00 00 00 00
+    $F663    08
+    FBUF+1   20 30
+    FBUF+2   30
+    FBUF+2   31 2E 30 30 30 30 30 30 30 30 30 30 30 30 30 00
+    FBUF+3   00
+    BUF+12  31 00
+    H.READ
+  Philips_NMS_8250: the same
+== LIST90
+  Philips_VG_8020
+    H.CRUN A=00 BC=D95A DE=0000 HL=F55E
+    H.CRUS A=4C BC=013B DE=3D26 HL=F55E
+    H.ISRE A=93 BC=0054 DE=3BCF HL=F562
+    H.NTFN A=93 BC=0054 DE=3BCF HL=F561
+    $F665    01
+    KBUF+0   93 0E
+    $F668    00
+    KBUF+2   5A 00 00 00 00
+    $F668    0E
+    $F666    23 F4
+    $F66A    5A 00
+    $F669    02
+    H.LIST A=0E BC=522E DE=3953 HL=46E6
+    DAC+2   5A 00
+    $F663    02
+    FBUF+1   20 30
+    DAC+2   5A 00
+    FBUF+2   30
+    DAC+2   5A 00
+    FBUF+3   30
+    DAC+2   5A 00
+    FBUF+4   30
+    DAC+2   00 00
+    FBUF+5   39
+    DAC+2   00 00
+    FBUF+6   30 00
+    FBUF+1   20 20 20 20
+    FBUF+4   20
+    DAC+2   7A F6
+    $F663    03
+    $F67A    02 CA F7
+    $F678    7D F6
+    $F678    7A F6
+    $F664    00
+    BUF+1   3A
+    $F664    00
+    BUF+2   8F
+    $F664    04
+    H.BUFL A=8F BC=F55F DE=FEC9 HL=8074
+    BUF+2   52 45 4D E6
+    H.BUFL A=E6 BC=F55E DE=FFCD HL=8075
+    BUF+1   27 68 69 00
+    H.READ
+  Philips_NMS_8250: the same
+== LIST100
+  Philips_VG_8020
+    H.CRUN A=00 BC=D95A DE=0000 HL=F55E
+    H.CRUS A=4C BC=013B DE=3D26 HL=F55E
+    H.ISRE A=93 BC=0054 DE=3BCF HL=F562
+    H.NTFN A=93 BC=0054 DE=3BCF HL=F561
+    $F665    01
+    KBUF+0   93 0E
+    $F668    00
+    KBUF+2   64 00 00 00 00
+    $F668    0E
+    $F666    23 F4
+    $F66A    64 00
+    $F669    02
+    H.LIST A=0E BC=522E DE=3953 HL=46E6
+    DAC+2   64 00
+    $F663    02
+    FBUF+1   20 30
+    DAC+2   64 00
+    FBUF+2   30
+    DAC+2   64 00
+    FBUF+3   30
+    DAC+2   00 00
+    FBUF+4   31
+    DAC+2   00 00
+    FBUF+5   30
+    DAC+2   00 00
+    FBUF+6   30 00
+    FBUF+1   20 20 20
+    FBUF+3   20
+    DAC+2   7A F6
+    $F663    03
+    $F67A    03 C9 F7
+    $F678    7D F6
+    $F678    7A F6
+    $F664    00
+    BUF+1   91
+    H.BUFL A=91 BC=F55E DE=FFC8 HL=807D
+    BUF+1   50 52 49 4E 54 FF
+    H.BUFL A=06 BC=F563 DE=FAD4 HL=807F
+    BUF+6   41 42 53 28 41 31 29 00
+    H.READ
+  Philips_NMS_8250: the same
+== LIST130
+  Philips_VG_8020
+    H.CRUN A=00 BC=D95A DE=0000 HL=F55E
+    H.CRUS A=4C BC=013B DE=3D26 HL=F55E
+    H.ISRE A=93 BC=0054 DE=3BCF HL=F562
+    H.NTFN A=93 BC=0054 DE=3BCF HL=F561
+    $F665    01
+    KBUF+0   93 0E
+    $F668    00
+    KBUF+2   82 00 00 00 00
+    $F668    0E
+    $F666    23 F4
+    $F66A    82 00
+    $F669    02
+    H.LIST A=0E BC=522E DE=3953 HL=46E6
+    DAC+2   82 00
+    $F663    02
+    FBUF+1   20 30
+    DAC+2   82 00
+    FBUF+2   30
+    DAC+2   82 00
+    FBUF+3   30
+    DAC+2   1E 00
+    FBUF+4   31
+    DAC+2   00 00
+    FBUF+5   33
+    DAC+2   00 00
+    FBUF+6   30 00
+    FBUF+1   20 20 20
+    FBUF+3   20
+    DAC+2   7A F6
+    $F663    03
+    $F67A    03 C9 F7
+    $F678    7D F6
+    $F678    7A F6
+    $F664    00
+    BUF+1   8B
+    H.BUFL A=8B BC=F55E DE=FFC8 HL=80A0
+    BUF+1   49 46 41 20 DA
+    H.BUFL A=DA BC=F562 DE=FBC6 HL=80A3
+    BUF+5   54 48 45 4E 0E
+    $F668    0E
+    $F666    A6 80
+    $F66A    0A 00
+    $F669    02
+    $F663    04
+    DAC+0   00 00 00 00
+    DAC+0   42 10
+    DAC+4   00 00 00 00 00
+    $F663    08
+    FBUF+1   20 30
+    FBUF+2   30
+    FBUF+2   31 30 2E 30 30 30 30 30 30 30 30 30 30 30 30 00
+    FBUF+4   00
+    BUF+9   31 30 3A
+    $F664    00
+    BUF+12  A1
+    H.BUFL A=A1 BC=F568 DE=F500 HL=80A8
+    BUF+11  45 4C 53 45 20 0E
+    $F668    0E
+    $F666    AC 80
+    $F66A    14 00
+    $F669    02
+    $F663    04
+    DAC+0   00 00 00 00
+    DAC+0   42 20
+    DAC+4   00 00 00 00 00
+    $F663    08
+    FBUF+1   20 30
+    FBUF+2   30
+    FBUF+2   32 30 2E 30 30 30 30 30 30 30 30 30 30 30 30 00
+    FBUF+4   00
+    BUF+16  32 30 00
+    H.READ
+  Philips_NMS_8250: the same

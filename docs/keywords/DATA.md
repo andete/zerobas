@@ -200,8 +200,8 @@ The rung not yet proven is **RAM usage**.
 ## Where it lives
 
 - `ex_data` in [basic/interp.asm](../../basic/interp.asm) steps over the
-  statement at run time; `tk_data_rest` in
-  [basic/tokenise.inc](../../basic/tokenise.inc) stores the items as typed when
+  statement at run time;
+  [basic/tokenise.asm](../../basic/tokenise.asm) stores the items as typed when
   the line is entered. Both track quotes.
 - `data_item` in [basic/program.asm](../../basic/program.asm) finds the next item. The position is one published word, `DATPTR` (`$F6C8`): the end
   of the last item, or the zero in front of a line after `RUN` and `RESTORE`.

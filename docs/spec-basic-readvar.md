@@ -362,7 +362,7 @@ at all.
 
 ⚠️ **One byte-count claim in §5 is now measured and was NOT a bound:** the `:`
 arm the first draft carried in the trailing-junk test is **unreachable**.
-`tk_data_rest` ([`basic/tokenise.inc tk_data_rest`](../basic/tokenise.inc)) ends a `DATA`
+`tk_data_rest` (`basic/tokenise.inc tk_data_rest`) ends a `DATA`
 body **at** a `:`, so a stored body never contains one. Deleted, 4 B of sub p0.
 
 ### 10.2 The walls, measured from clean

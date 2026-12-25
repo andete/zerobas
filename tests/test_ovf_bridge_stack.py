@@ -10,10 +10,9 @@ stack, or any pointer into a caller frame -- is the same RAM to both. The flat h
 stack starting at $F380 and copy back everything EXCEPT [$F300,$F380): a tenant write
 into that band was dropped with no error. This row makes the drop visible.
 
-The case: the caller sits at SP = $F360, so the block sh_go pushes for the string tenant
-is in that band. SHOP_VAL parses the text at HL, B long, and answers in the block: the integer
-where DE was, the type 0 where BC was, no error where the operation was. sh_go pops all
-three, so a faithful bridge returns DE = 123, C = 0, A = 0 for "123".
+The case: the caller sits at SP = $F360, so the block sh_go pushes for the string tenant is in that band. SHOP_FRE answers
+in the block: the free string space where HL was, no error where the operation was. sh_go pops all of it, so a faithful
+bridge returns HL = MEMSIZ - STKTOP (nothing in it), A = 0, and BC as it was.
 """
 
 import os
@@ -29,7 +28,6 @@ from msxtest import MAIN_BASE, Machine, assemble_main  # noqa: E402
 
 ROM = tp("zb_bridgestack.rom")
 SYM = tp("zb_bridgestack.sym")
-BODY = 0xC500       # the text
 CALLER_SP = 0xF360  # the caller's stack pointer at the call
 
 
@@ -43,13 +41,14 @@ def run():
     m.poke(0x9002, b"\x00\x00")
     m.call("heap_reset")
 
-    m.poke(BODY, b"123")
+    m.poke_w(s["MEMSIZ"], 0xC345)
+    m.poke_w(s["STKTOP"], 0xC000)
     m.cpu.sp = CALLER_SP
-    cpu = m.call("sh_go", keep_sp=True, a=s["SHOP_VAL"], bc=0x03AA, de=0x55AA, hl=BODY)
+    cpu = m.call("sh_go", keep_sp=True, a=s["SHOP_FRE"], bc=0x03AA, de=0x55AA, hl=0x1234)
 
-    ok = cpu.de == 123 and cpu.bc & 0xFF == 0 and cpu.a == 0
+    ok = cpu.hl == 0x345 and cpu.bc == 0x03AA and cpu.a == 0
     print(f"  {'PASS' if ok else 'FAIL'}  the tenant's answer in the block below ${CALLER_SP:04X}: "
-          f"DE={cpu.de} C={cpu.bc & 0xFF} ERR={cpu.a}")
+          f"HL={cpu.hl:04X} BC={cpu.bc:04X} ERR={cpu.a}")
     fails = 0 if ok else 1
     return fails
 

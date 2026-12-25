@@ -11,14 +11,14 @@ Two matrices, both mirroring the oracle captures of the float probes
 basic_probe_float_fmt.py, VG-8020, 2026-07-11; the live probes are the
 oracle GATE, this is the fast regression layer under it):
 
-  - encode: `tk_float` on a bare literal -> the exact crunched token bytes
+  - encode: the tokeniser on a bare literal -> the exact crunched token bytes
     (int forms unchanged, $1D single / $1F double + BCD mantissa), incl. the
     classification walls (int/single/double, %/!/#/D-exponent forcing),
     half-up rounding, and the single-vs-double carry-out quirk (rule 6).
   - format: `flt_out` on a hand-built FAC/FACTYP -> the printed string
     (sign + digits + trailing space; fixed vs E form; trailing-zero
     stripping). FAC bytes for each case are the SAME bytes the encode
-    matrix proves `tk_float` produces for the equivalent literal, so the
+    matrix proves the tokeniser produces for the equivalent literal, so the
     two matrices cross-check each other.
 
 Also spot-checks `flt_to_int16` (D-F1-2, half-up + out-of-range -> 0; not
@@ -117,17 +117,7 @@ ENCODE_CASES = [
     ("30000%",      "1C 30 75"),
 ]
 
-# Crunch-time overflow (§9.2 rule 7): the literal is rejected, TKOVF set,
-# nothing emitted for it.
-# ⚠️ TKOVF IS 6, NOT 1, SINCE 2026-08-02 (D-MSGMIGRATE) -- and this expectation
-# was STALE, not broken. TKOVF's contract is "0 = ok, else the ERR CODE of the
-# crunch-time reject" (basic/tokenise.inc tke_fits already stored 25 for the
-# body-too-long arm). The float arm stored a bare flag 1, which forced
-# its reader to special-case it, and that special case SKIPPED the ERRFLG store
-# -- so `PRINT ERR` after `20 A=1E99` read a stale code. Both references read 6
-# there (measured, boot-per-case, 2026-08-02). Making the two arms symmetric
-# fixed the defect AND deleted the reader's branch.
-TKOVF_FLOAT_REJECT = 6          # = ERR 6, `Overflow`
+# A number that is too big is refused as the line is crunched: Overflow, as both references do.
 OVERFLOW_CASES = ["1e63", "65535%"]
 
 # --- format matrix: (FAC hex, FACTYP) -> printed string --------------------
@@ -523,12 +513,6 @@ def run():
     s = m.sym
     FAC = s["FAC"]
     FACTYP = s["FACTYP"]
-    TKOVF = s["TKOVF"]
-
-    # Second machine for the evicted literal CRUNCH (overflow.rom, page-0 tenant,
-    # subrom S2b). Same RAM cell addresses (shared sysvars.inc), so SRC/TOKBUF/
-    # TKOVF poke/peek align. The formatter (flt_out) stays in the main ROM.
-    ms = Machine(OVF_ROM, OVF_SYM, rom_base=0x0000)
 
     fails = 0
 
@@ -538,32 +522,23 @@ def run():
         fails += not ok
         print(f"{'PASS' if ok else 'FAIL'}  {label}: got {got!r} want {want!r}")
 
-    print("# --- encode matrix: tokenise(literal;) -> crunched bytes (overflow ROM crunch) ---")
-    # WAVE 2: the WHOLE tokeniser is the overflow ROM tenant now, and tk_float is an
-    # internal `jp tk_loop`/`jp tk_end` callee again (the wave-1 disposition-return
-    # protocol was reverted, spec §5), so we drive the whole body by calling
-    # `tokenise` directly in the sub machine. A bare literal line "<lit>;" crunches
-    # to [value bytes][';' verbatim][00]: check the value bytes AND that the byte
-    # right after them is ';' ($3B) -- the latter proves the loop resumed at the
-    # correct source position after the literal (the same cursor-integrity
-    # regression the old post-tk_float HL check caught: tkf_int_value/
-    # tkf_calc_and_round/tkf_emit_mantissa/tke_ddone using HL as scratch).
+    print("# --- encode matrix: tokenise(literal;) -> crunched bytes ---")
+    # The number's bytes, and the `;` right behind them: the reader left the line at the right place.
     for lit, want_hex in ENCODE_CASES:
         want = hx(want_hex)
-        ms.poke(SRC, lit.encode("ascii") + b";\x00")
-        ms.mem[TOKBUF:TOKBUF + 32] = b"\xAA" * 32
-        ms.call("tokenise", hl=SRC, de=TOKBUF)
-        ck(f"tokenise({lit!r};) bytes", ms.peek(TOKBUF, len(want)), want)
-        ck(f"tokenise({lit!r};) resume", ms.peek(TOKBUF + len(want), 2), b";\x00")
+        m.poke(SRC, lit.encode("ascii") + b";\x00")
+        m.mem[TOKBUF:TOKBUF + 32] = b"\xAA" * 32
+        m.call("tk_state0", hl=SRC, de=TOKBUF)
+        ck(f"tokenise({lit!r};) bytes", m.peek(TOKBUF, len(want)), want)
+        ck(f"tokenise({lit!r};) resume", m.peek(TOKBUF + len(want), 2), b";\x00")
 
-    print("# --- crunch-time overflow: TKOVF set, line rejected ---")
+    print("# --- crunch-time overflow: the line is refused ---")
     for lit in OVERFLOW_CASES:
-        ms.mem[TOKBUF:TOKBUF + 32] = b"\xAA" * 32
-        ms.poke(SRC, lit.encode("ascii") + b"\x00")
-        ms.poke(TKOVF, 0)
-        ms.call("tokenise", hl=SRC, de=TOKBUF)
-        ck(f"tokenise({lit!r}) sets TKOVF", ms.peek(TKOVF)[0],
-           TKOVF_FLOAT_REJECT)
+        m.poke(SRC, lit.encode("ascii") + b"\x00")
+        m.raised = 0
+        m.call("tk_state0", hl=SRC, de=TOKBUF)
+        ck(f"tokenise({lit!r}) raises", m.raised, 6)
+        m.raised = 0
 
     print("# --- format matrix: flt_out(FAC,FACTYP) -> printed string (resident) ---")
     # flt_out stays RESIDENT in the main ROM (runtime-hot PRINT path, not evicted),
@@ -653,7 +628,7 @@ def run():
         for n in (4, 25):
             m.poke(SRC, f"{fn}({n})".encode() + b"\x00")
             m.poke_w(s["TEMPPT"], s["TEMPPOOL"])
-            m.call("tokenise", hl=SRC, de=SRC + 0x100)
+            m.call("tk_state0", hl=SRC, de=SRC + 0x100)
             m.call("eval", hl=SRC + 0x100)
             b = m.peek(s["FAC"], 8)
             v = float("0." + b[1:].hex() + "e" + str((b[0] & 0x7F) - 64)) * (-1 if b[0] & 0x80 else 1)

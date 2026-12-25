@@ -63,6 +63,10 @@
         1,450 bytes less.
       ✅ **STEP 3, TYPING A LINE 2026-12-25**: the BIOS's `PINLIN`, `QINLIN` and `INLIN` read every line, in the references' order (evidence/linein_probe.py and .out); BASIC's own editor
         and its two RAM cells are gone, about 1,150 bytes. Fixed on the way in C-BIOS's editor: 254 characters, H.INLI, `AUTO`, the column after Enter. Left in typing and listing: 4,605 bytes
-        against a target of 2,800. ➡️ Next: the keyword table, the tokeniser, the program store and `RENUM`.
+        against a target of 2,800.
+      ✅ **STEP 3, KEYWORDS, NUMBERS AND `LIST` 2026-12-25**: the tokeniser, the keyword search, the one reader of numbers and `LIST` are in the main ROM, with the references' `DONUM` and
+        their hooks (evidence/crunchflow_probe.py and .out); the keyword table is packed, and 27 cells of our own are gone. About 2,200 bytes less, and storing or listing a line is
+        faster than on the VG-8020, but for 0.7% on a line of long names (evidence/listspeed_probe.py and .out). Fixed on the way: a long line is listed up to 255 characters, as the references do. Total 31,952 bytes.
+        ➡️ Next: the program store and `RENUM` (overflow/lineedit.asm, 1,176 bytes), then strings and `PRINT USING`.
       ➡️ Step 2 is done on the MSX2 machine but for `KEY(n)`'s traps, which work as on MSX1. MSX2+ and turbo R follow the MSX2 machine: on the MSX2+ slot 3 is
         full, and the turbo R's BIOS is about 700 bytes longer before BASIC and keeps `slot0_page1` in page 1.

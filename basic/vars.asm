@@ -64,6 +64,65 @@ iic_no:
                 or      a                    ; CF clear
                 ret
 
+; --- lineno_read: the line number at HL -> BC; HL behind its last digit, blanks between them passed over. It takes no digit
+; that would make it more than 65529 (LINENO_CEIL). DE is kept, A changes.
+lineno_read:
+                ld      bc,0
+lnr_next:
+                push    hl
+                ld      hl,-LINENO_ACC_STOP
+                add     hl,bc
+                pop     hl
+                ret     c
+                push    hl                  ; its end, if no digit follows
+                call    skip_spaces
+                sub     '0'
+                cp      10
+                jr      nc,lnr_end
+                inc     hl
+                ex      (sp),hl
+                ld      h,b
+                ld      l,c
+                add     hl,hl
+                add     hl,hl
+                add     hl,bc
+                add     hl,hl
+                ld      c,a
+                ld      b,0
+                add     hl,bc
+                ld      b,h
+                ld      c,l
+                pop     hl
+                jr      lnr_next
+lnr_end:
+                pop     hl
+                ret
+
+; --- parse_lineno: a stored line's own number -> BC, HL at the line's text. One blank behind the number belongs to it, not behind
+; line 0; with nothing but blanks behind it the line has no text. AUTO's `*` is not part of the line either.
+parse_lineno:
+                call    lineno_read
+                push    hl
+                call    skipsp_test
+                pop     de
+                ret     z                   ; HL on the line's 0
+                ex      de,hl
+                ld      a,(AUTFLG)
+                cp      '*'
+                jr      nz,pl_blank
+                cp      (hl)
+                jr      nz,pl_blank
+                inc     hl
+pl_blank:
+                ld      a,(hl)
+                cp      ' '
+                ret     nz
+                ld      a,b
+                or      c
+                ret     z
+                inc     hl
+                ret
+
 ; --- newstt ($4601): the next statement, for code outside BASIC -------------------
 ; A Disk BASIC handler leaves a statement by SP := (SAVSTK), HL := past the statement
 ; (its ':' or the line's end), `jp $4601`
@@ -192,11 +251,8 @@ str_target_parse:
                 ret     z
                 jp      type_mismatch_error
 
-; --- inp_store: a parsed number into (TGT_ADDR), a target of type (VARTYPE). A = 0: an integer in DE; else
-; FACTYP and FAC hold it.
+; --- inp_store: the number val_read gave (FACTYP; DE or DAC) into (TGT_ADDR), a target of type (VARTYPE).
 inp_store:
-                or      a
-                call    z,set_factyp2
                 ld      hl,(TGT_ADDR)
                 ld      a,(VARTYPE)
                 jp      var_store_val
@@ -418,21 +474,6 @@ sgk_empty:
                 ld      hl,STR_EMPTY        ; len-0 descriptor (uninitialised = "")
                 ret
 STR_EMPTY:      db      0                   ; a shared empty-string descriptor
-
-; --- parse_lineno: the resident stub for the overflow ROM line-number scanner ------
-; The scanner body is page-1 tenant OVF_IDX_PARSELN (overflow/lineno.asm).
-; in:  HL -> the first digit. out: BC = the number, HL = LINEBUF pointer at the
-; body; A clobbered. HL rides in through ovf_call/CALSLT; the two results
-; ride back in PLN_NUM/PLN_PTR, because CALSLT owns the registers on the way out.
-; Evidence: tools/pin_plan.py.
-parse_lineno:
-                call    sc_inl1             ; reduced build w/o overflow ROM (never on
-                db      low (OVF_ENTRY_BASE_P1 + 3*OVF_IDX_PARSELN)
-                                            ; the merged machine, which always ships it)
-                ld      bc,(PLN_NUM)        ; the parsed number
-                ld      hl,(PLN_PTR)        ; LINEBUF pointer at the body
-                ret
-
 
 ; --- rnd_reset: RND's 14-digit state := S0 -----------------------------------
 ; The VG-8020 resets it on power-on, NEW, CLEAR, RUN and a typed program line

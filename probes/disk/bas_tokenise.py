@@ -8,24 +8,19 @@ Spec: docs/archive/disk/diskbasic-bas-harness-spec.md §5.2 ("the `.bas` source 
 [the] oracle-confirmed tokeniser path, so the program is authored as readable
 BASIC text, not hand-assembled token bytes"). This module is the shared helper
 that lets a probe author a multi-line `.bas` test program as plain text and get
-back the exact bytes our ROM's `tokenise` routine (basic/interp.asm) would
+back the exact bytes our ROM's `tokenise` routine (basic/tokenise.asm) would
 produce for each line — the same routine tests/test_tokenise.py locks in as a
 host unit test, and the same one a real MSX keyboard-typed line goes through.
 
 Mechanism (tests/msxtest.py's `Machine`, the pattern tests/test_tokenise.py
 uses): assemble basic/main.asm with pasmo to get a ROM image + symbol file,
 load both into a flat 64 KB Python model, POKE the ASCII line (0-terminated)
-into a scratch RAM address, `call("tokenise", hl=SRC, de=DST)`, and read the
+into a scratch RAM address, `call("tk_state0", hl=SRC, de=DST)` (`tokenise` behind its choice of KBUF), and read the
 token bytes back out of RAM.
 
-END-POINTER SEMANTICS (verified empirically, not assumed — tk_end in
-basic/interp.asm writes the 0x00 terminator via `ld (de),a` withOUT a following
-`inc de`, then `ret`): on return, `cpu.de` is the ADDRESS OF the terminator byte
-itself, not one past it. So the full token body INCLUDING its own trailing 0x00
-is `mem[DST : cpu.de + 1]`. Verified against tools/make_test_dsk.py's
-prog_bas_body() fixture for `POKE &HD002,123` -> the tokenise() output here is
-byte-identical to that hand-built reference (see disk/docs -- confirmed in the
-build log of the probe that uses this module). Do NOT scan for a 0x00
+THE END: `tokenise` closes the line with three zeros, the end byte and a link of 0,
+and leaves DE behind them, so the body including its own 0x00 is `mem[DST : cpu.de - 2]`.
+Checked against tools/make_test_dsk.py's prog_bas_body() for `POKE &HD002,123`. Do NOT scan for a 0x00
 terminator instead: interior token streams legitimately contain 0x00 operand
 bytes (e.g. a HEX_TOKEN's zero high byte), which a scan would truncate.
 
@@ -82,9 +77,8 @@ class Tokeniser:
         # Sentinel-fill the destination (not 0x00) so a short/garbage write is
         # visible rather than masquerading as an early terminator.
         m.mem[DST_ADDR:DST_ADDR + 256] = b"\xEE" * 256
-        m.call("tokenise", hl=SRC_ADDR, de=DST_ADDR)
-        end = m.cpu.de                    # address OF the terminator byte
-        body = bytes(m.mem[DST_ADDR:end + 1])
+        m.call("tk_state0", hl=SRC_ADDR, de=DST_ADDR)
+        body = bytes(m.mem[DST_ADDR:m.cpu.de - 2])
         assert body and body[-1] == 0x00, (
             f"tokenise({body_text!r}) did not end in 0x00: {body.hex()}")
         return body

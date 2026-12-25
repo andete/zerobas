@@ -54,19 +54,19 @@ addresses of the file routines ($6A0E to $73E5) say about 2,500, so 1,000 bytes 
 
 | Part | Main | Our overflow ROM | Today | Target |
 |---|---|---|---|---|
-| Running a program: dispatch, `FOR`, `IF`, program store | 4,717 | 613 | 5,330 | 3,100 |
-| Typing and listing: editor, tokeniser, `LIST`, keyword table | 158 | 4,447 | 4,605 | 2,800 |
-| Expressions, variables, arrays, `DEF FN` | 3,161 | 280 | 3,441 | 2,300 |
-| Strings and their storage | 1,607 | 1,141 | 2,748 | 1,600 |
-| Numbers: arithmetic, conversion, `SIN` to `RND` | 2,375 | 2,831 | 5,206 | 3,300 |
-| `PRINT`, `PRINT USING`, `INPUT`, `READ` | 1,373 | 1,667 | 3,040 | 1,500 |
+| Running a program: dispatch, `FOR`, `IF`, program store | 4,566 | 506 | 5,072 | 3,100 |
+| Typing and listing: editor, tokeniser, `LIST`, keyword table | 1,752 | 1,325 | 3,077 | 2,800 |
+| Expressions, variables, arrays, `DEF FN` | 3,184 | 280 | 3,464 | 2,300 |
+| Strings and their storage | 1,758 | 835 | 2,593 | 1,600 |
+| Numbers: arithmetic, conversion, `SIN` to `RND` | 2,867 | 2,044 | 4,911 | 3,300 |
+| `PRINT`, `PRINT USING`, `INPUT`, `READ` | 1,342 | 1,691 | 3,033 | 1,500 |
 | Drawing and sprites | 684 | 1,547 | 2,231 | 2,500 |
 | Screen settings | 38 | 509 | 547 | 500 |
 | `PLAY`, `SOUND`, `BEEP`, and the strings of `DRAW` | 81 | 1,451 | 1,532 | 1,000 |
-| Files, tape and cartridge devices | 2,802 | 1,205 | 4,007 | 2,500 |
+| Files, tape and cartridge devices | 2,796 | 1,205 | 4,001 | 2,500 |
 | Traps, error messages | 331 | 673 | 1,004 | 900 |
 | Glue and the rest | 426 | 61 | 487 | 300 |
-| **Total** | **17,753** | **16,425** | **34,178** | **22,300** |
+| **Total** | **19,825** | **12,127** | **31,952** | **22,300** |
 
 The disk statements' own work is in the disk ROM already; the main ROM has only their heads, which call the disk ROM's hooks. The disk ROM
 is full, so nothing more goes there.
@@ -106,6 +106,21 @@ Joost, 2026-12-24: the places before the shrinking.
 | Running a program | the target of a statement is found or made once, first; a statement returns into the run loop; `FOR` stores its start as `LET` does ([calls](../evidence/progflow_probe.out)) | about 930 bytes less |
 | Functions and `FRE(0)` | the argument of a function is worked out before the function is looked at; what an expression has open is on the stack, and `FRE(0)` is the stack pointer less the end of the variables ([138 lines](../evidence/frestack_probe.out)) | about 1,450 bytes less |
 | Typing a line | the BIOS reads it: `PINLIN` for the prompt, `QINLIN` for `INPUT`, `INLIN` for `LINE INPUT` ([calls](../evidence/linein_probe.out)) | about 1,150 bytes less |
+| Keywords, numbers and `LIST` | a line is crunched from left to right into `KBUF` and listed through `BUF`, a whole line at a time; the state is one published byte ([calls](../evidence/crunchflow_probe.out), [long lines](../evidence/listlong_probe.out)) | about 2,200 bytes less, and up to a third faster than the VG-8020, but for 0.7% on a line of long names ([times](../evidence/listspeed_probe.out)) |
+
+### Keywords, numbers and `LIST`
+
+Measured on the VG-8020 and the NMS 8250, 12 typed lines and 11 listed ones ([probe](../evidence/crunchflow_probe.py), [results](../evidence/crunchflow_probe.out)):
+
+- A line is crunched in one pass into `KBUF`. `H.CRUN` is called for the line, `H.CRUS` at each word, then `H.ISRE` and `H.NTFN` for a keyword or
+  `H.NOTR` for a name.
+- `DONUM` says what a digit is: `$FF` inside a name, 0 a number, 1 a line number. `DORES` is 1 while `DATA` is copied.
+- `LIST` calls `H.LIST`, writes a whole line into `BUF` and prints it from there. `H.BUFL` is called for each token that is a word or an operator.
+  `BUF` holds 255 characters; what does not fit is not listed.
+
+Ours does it the same way now, in the main ROM, but for `DORES`, which it does not write. The keyword table is packed: 718 bytes for 163 words, grouped by first letter, and it serves both
+directions. One routine reads every number, for a typed line, `VAL`, `INPUT` and `READ`; there were three. The second ROM's copies of these routines, the
+window that `LIST` went through and 27 cells of our own are gone.
 
 ### Files, tape and devices
 

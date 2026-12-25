@@ -47,11 +47,11 @@ than asserted.
 
 | # | site | file |
 |---|---|---|
-| S1 | the `'.'`-led entry (`.5`), which looks exactly one char past the dot | [`basic/tokenise.inc tk_namedig`](../basic/tokenise.inc) |
-| S2 | `tkf_scan_digits` — the mantissa digit runs, integer and fractional | [`overflow/tkfloat.asm tkf_overflow`](../overflow/tkfloat.asm) |
-| S3 | the `'.'` test between the two digit runs | [`overflow/tkfloat.asm tk_float`](../overflow/tkfloat.asm) |
-| S4 | `tkf_try_exponent` — the marker, the sign, and the exponent's own digits | [`overflow/tkfloat.asm tksd_stop`](../overflow/tkfloat.asm) |
-| S5 | `tkf_try_suffix` — `!` / `#` / `%` | [`overflow/tkfloat.asm tke_go`](../overflow/tkfloat.asm) |
+| S1 | the `'.'`-led entry (`.5`), which looks exactly one char past the dot | `basic/tokenise.inc tk_namedig` |
+| S2 | `tkf_scan_digits` — the mantissa digit runs, integer and fractional | `overflow/tkfloat.asm tkf_overflow` |
+| S3 | the `'.'` test between the two digit runs | `overflow/tkfloat.asm tk_float` |
+| S4 | `tkf_try_exponent` — the marker, the sign, and the exponent's own digits | `overflow/tkfloat.asm tksd_stop` |
+| S5 | `tkf_try_suffix` — `!` / `#` / `%` | `overflow/tkfloat.asm tke_go` |
 
 ⚠️ **S1 is in the other file and a fix aimed at `tk_float` cannot reach it.**
 `20 A=. 5` is 0.5 on both references; zerobas stores `.` verbatim, then a blank,
@@ -61,7 +61,7 @@ taken before `tk_float` is entered. This cell exists only because the battery
 asked about the entry as well as the scanner — the D-NOTOPEN2 lesson, where 3 of
 7 rows gave a different answer than all 7.
 
-`tk_hex` ([`basic/tokenise.inc@4c2831f:440`](../basic/tokenise.inc)) is **not** a
+`tk_hex` (`basic/tokenise.inc@4c2831f:440`) is **not** a
 site: measured, it does not skip, for `&H` *and* for `&O` (§2, R-D5).
 
 ---
@@ -229,7 +229,7 @@ The reference **consumes** a marker and sign that turn out not to introduce an
 exponent, and the mere presence of the marker forces the literal to single
 precision. zerobas rolls back and leaves the `E` for the ordinary tokeniser —
 own-design, and its header
-([`overflow/tkfloat.asm tksd_advance`](../overflow/tkfloat.asm)) says in as many words that it is
+(`overflow/tkfloat.asm tksd_advance`) says in as many words that it is
 own-design rather than oracle-pinned. **Both rows carry no blank at all**, which
 is what makes this a separate defect and not this one; attributing it here would
 be the D-MFDOM trap of closing an item on a measurement belonging to another.

@@ -272,51 +272,25 @@ lgb_eof:
                 scf
                 ret
 
-; --- inp_num: the STRSCR field -> a NUMBER, strictly ---
-; Runs VAL's parse on STRSCR's field, which says
-; where the number ended. Only blanks may follow it (measured on the VG-8020): `1-2`
-; and `&H1G` are ?Redo, while an empty field, `+`, `-` and `.` are 0 and `1 2` is 12.
-; out: CF clear = a number: SH_LEN = 0 and DE = the int16, or SH_LEN = FACTYP
-;      (4/8) with the value in FAC. CF set = ?Redo. Clobbers A,BC,DE,HL,IX.
+; --- inp_num: the STRSCR field -> a number, strictly: only blanks may follow it (measured on the VG-8020). `1-2` and `&H1G`
+; are ?Redo, while an empty field, `+`, `-` and `.` are 0 and `1 2` is 12.
+; out: CF clear = a number, as val_read gives it; CF set = ?Redo. Clobbers A, BC, HL.
 ; Evidence: evidence/inpnum_run.out, evidence/inpnum_run2.out.
 inp_num:
-                call    inp_val             ; A = ERR, HL = the end, DE = the int,
-                scf                         ; C = the type (0 = the int; 4/8 = FAC)
-                ret     nz                  ; a refused literal (`&`, `1E99`) -> ?Redo
-                push    de                  ; [the int]
-                ld      de,(TKVALEND)       ; one past the field's last byte
-                call    inp_rest
-                pop     de                  ; DE = the int16
-                ld      a,c                 ; A = the type, for inp_store (CF kept)
-                ret
-
-; inp_rest: only blanks from HL up to DE? CF set = something else is there. Clobbers A, HL. (INPUT, READ)
-inp_rest:
-                push    hl
-                or      a
-                sbc     hl,de
-                pop     hl
-                ret     z                   ; only blanks followed (CF clear)
-                ld      a,(hl)
-                inc     hl
-                cp      ' '
-                jr      z,inp_rest
-                cp      9                   ; a TAB or an LF is a blank too
-                jr      z,inp_rest
-                cp      10
-                jr      z,inp_rest
+                call    inp_val
+                ret     c                   ; a refused one (`&`, `1E99`) is ?Redo too
+                ret     z
                 scf                         ; anything else after the number
                 ret
 
-; inp_val: VAL's parse over the STRSCR field. Shared by console
-; INPUT (inp_num, strict) and INPUT # (inp_numitem, lenient: the CF-3300 reads
-; `12X` in a file as 12).
+; inp_val: the number at the start of the STRSCR field (str_val). INPUT is strict about what follows it (inp_num), INPUT # is
+; not: the CF-3300 reads `12X` in a file as 12.
 inp_val:
                 ld      hl,STRSCR
-                ld      b,(hl)              ; the field's length
+                ld      e,(hl)              ; the field's length
+                ld      d,0
                 inc     hl
-                ld      a,SHOP_VAL
-                jp      sh_go
+                jp      str_val
 
 ; A numeric INPUT # item is ni_numitem (basic/vars.asm) for every device, with the
 ; peek done per device (files.asm ni_peek); a blank ends a number on tape too, as on

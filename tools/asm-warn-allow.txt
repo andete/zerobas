@@ -143,7 +143,7 @@ main basic/interp.asm unused stmt_ret
 main basic/island-0b18.asm unused ovf_isr_main
 main basic/main.asm unused __MEAS_LOW_END
 main basic/main.asm unused __MEAS_PAGE1_END
-main basic/main.asm unused rn_undefined
+main basic/str-engine.asm unused rn_undefined
 main basic/poke.asm unused do_poke
 main basic/program.asm unused err_stack
 main basic/program.asm unused print_in_hl
@@ -188,4 +188,3 @@ overflow overflow/scrstmt.asm unused scr_key
 overflow overflow/tapeprog.asm unused ctp_begin
 overflow strheap.asm unused gc_slow
 overflow strheap.asm unused sg_walk_temps
-overflow tkfloat.asm unused tkf_emit_int_bc

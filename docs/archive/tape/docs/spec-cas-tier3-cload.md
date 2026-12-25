@@ -184,7 +184,7 @@ program currently in memory, **without altering memory**. Identical → `Ok`; an
 
 ### Current behaviour (the gap)
 Not implemented. `CLOAD?` tokenises to `CLOAD_TOKEN` + `PRINT_TOKEN` (`?` abbreviates PRINT,
-[basic/tokenise.inc `tk_notkw`](../../../../basic/tokenise.inc)). `do_cload` today only handles bare / quoted-name
+basic/tokenise.inc `tk_notkw`). `do_cload` today only handles bare / quoted-name
 forms; a leading `PRINT_TOKEN` falls into `load_error` (`jp nz,load_error`,
 [basic/cload.asm@4c2831f:66](../../../../basic/cload.asm)).
 

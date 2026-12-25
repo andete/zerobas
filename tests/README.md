@@ -73,7 +73,7 @@ routine honours its side; the stub supplies the other side.
 | `test_vars.py` | 1 (pure) | none | the documented 2-char keying / no-alias design; round-trip |
 | `test_strvar.py` | 1 + 2 | `CHPUT` | the `[len][bytes]` descriptor layout; ASCII; the CHPUT contract |
 | `test_print.py` | 2 | `CHPUT` | base-10 conversion + the documented PRINT-integer framing; CR/LF |
-| `test_list.py` | 2 | `CHPUT` | the detok-inverts-tokenise round-trip (self-justifying) |
+| `test_list.py` | 2 | `CHPUT` | LIST gives back what tokenise made of a line (self-justifying) |
 | `test_screen.py` | 2 | `CHGMOD`/`CHGCLR`/`CLS`/`ERAFNK`/`DSPFNK` | the BIOS-call contracts + the colour sysvars |
 | `test_vdpio.py` | 2 | `WRTVRM`, `io_out` | WRTVRM(HL,A) / OUT(port,val) against the fed operands |
 | `test_poke.py` | 1 (pure) | none | `mem[addr]=val`; the error-path ERR number |
@@ -112,7 +112,7 @@ filesystem writes) stay openMSX-only (`disk_probe_getput.py`,
 - **Contract, not BIOS.** A stubbed BIOS validates *zerobas's* side of the call.
   Faithfulness of the stub to the real entry point is the test author's
   responsibility (cite the source, as the code does).
-- **Good fits:** the tokeniser, expression evaluator, detokeniser, line-link
+- **Good fits:** the tokeniser, expression evaluator, `LIST`, line-link
   editor, FAT12 math, the DPB builder, PRINT formatting (capture the CHPUT
   stream). **Poor fits (leave in openMSX):** FDC register timing, inter-slot
   CALLF, VDP/interrupt behaviour, the combined-machine integration.

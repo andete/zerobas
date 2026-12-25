@@ -14,12 +14,10 @@
 ; append-only table of `jp` rows (ovf_p0_table at $0040 in page 0, ovf_p1_table
 ; at $4010 in page 1). Each tenant is its own source file, included in the page
 ; it runs in:
-;   page 0: tkfloat, basic/tokenise.inc, detok, arrays, strheap, printusing,
-;           graphics, plus the
-;           sub-local keyword table the detokeniser reads;
+;   page 0: strheap, printusing;
 ;   page 1: the math functions (mathwrap and the fp_* files), deftype, lofu32,
 ;           mcl, lineedit, casmatch, title,
-;           bload, save, errmsg, lineno, punum, readline, cursor,
+;           bload, save, errmsg, punum, readline, cursor,
 ;           grpprt, edctrl, loadsave, tapeprog, scrstmt, pgmedit, beep, paint.
 ; Besides the tenants this file holds the page-0 interrupt entry (ovf_isr), the
 ; two call-backs into the main ROM (p0cb, p1cb), a boot-gate PING in each page, an
@@ -44,7 +42,7 @@
 
                 include "equates.inc"
 
-; Shared RAM-cell addresses (TKPOS/TKDIG/TKPC/TKSRCSAVE/... used by tkfloat.asm)
+; Shared RAM-cell addresses
 ; come from the same sysvars.inc as the main ROM, so a tenant's RAM scratch has
 ; the same addresses as the main ROM's and needs no marshalling. sysvars.inc is
 ; pure equates (emits no bytes).
@@ -130,11 +128,12 @@ ovf_isr:                                ; entered from $0038, interrupts off (th
                 ds      OVF_ENTRY_BASE_P0 - $, $FF   ; $003B..$003F: dead pad
 ovf_p0_table:
                 jp      ovf_p0_ping             ; index 0 (OVF_IDX_PING)
-                jp      tokenise_ei             ; index 1 (OVF_IDX_TOKENISE): the whole
-                                                ;   tokeniser
-                jp      dtk_tenant              ; index 2 (OVF_IDX_DETOK): the LIST /
-                                                ;   ASCII-SAVE detokeniser core; fills
-                                                ;   DETOKBUF, resident side drains it.
+                ret                             ; index 1: free
+                nop
+                nop
+                ret                             ; index 2: free
+                nop
+                nop
                 jp      ovf_int_selftest        ; index 3 (OVF_IDX_INTTEST): the interrupt
                                                 ;   self-test (runs EI, checks JIFFY++).
                 ret                             ; index 4: retired (the arrays are main's work,
@@ -187,7 +186,7 @@ ovf_p0_table:
                                                 ;   length in A.
                 jp      pu_emit_tenant          ; index 16 (OVF_IDX_PUEMIT): PRINT
                                                 ;   USING's numeric pad+emit, built
-                                                ;   into DETOKBUF for the resident
+                                                ;   into DB_WIN for the resident
                                                 ;   stub to drain.
                 ret                             ; index 17: retired (was lofu32_tenant, now
                 nop                             ;   page-1 index 13, OVF_IDX_LOFU32).
@@ -235,50 +234,12 @@ sis_spin:
                 ret
 
 ; --- Page-0 tenants -------------------------------------------------------
-; Index 1 (tokenise): the whole tokeniser body plus the tk_float literal crunch.
-; It is pure buffer computation over page-2/3 RAM (no BIOS / low-region / ISR
-; touch), so it is a valid page-0 tenant run under DI. Its only non-RAM callees are
-; pure leaves co-resident in this page:
-;   * upcase / cmp16_bits / neg_de  — clones in tkfloat.asm (below).
-;   * is_letter                     — clone right below (the identifier path).
-;   * tk_float                      — the literal crunch, reached by an in-slot
-;                                     `jp tk_float` from tk_loop.
-;   * kwtable                       — a byte-identical duplicate of the resident
-;                                     copy (which stays for LIST/detok, being
-;                                     I/O-bound); a page-0 tenant cannot see the
-;                                     main-ROM low region, so it needs its own.
-;                                     Same kwtable.inc, so the images can't drift.
-                include "tkfloat.asm"
-; --- tokenise_ei: the tokeniser with interrupts live -------------------------------
-; ovf_call runs every page-0 tenant under DI, and tokenising a typed line is long
-; enough (~0.25 s for 38 characters) that keys pressed meanwhile were lost because the
-; keyboard was not scanned. The overflow ROM owns its page-0 $0038 trampoline (ovf_isr,
-; through CLPRIM), so the tokeniser can run with `ei`: it uses no alternate registers
-; and no SP tricks, and the real ISR saves what it touches. It RETURNS under DI, as
-; every tenant does: the CALSLT slot restore that follows must stay atomic. (As the VG-8020,
-; which tokenises with interrupts on, loses no keys.) `di` sets
-; no flags, so the tokeniser's results reach the caller unchanged.
-; Evidence: evidence/typeblind_probe.py.
-tokenise_ei:
-                ei
-                call    tokenise
-                di
-                ret
-                include "basic/tokenise.inc"
-
-; Index 2 (detok): the LIST / ASCII-SAVE detokeniser core. Re-binds
-; pchar/print_string/div10 to DETOKBUF appends and shares the co-located kwtable
-; with the tokeniser above. Its resident stub is basic/list.asm `detok`.
-                include "detok.asm"
-
-
 ; Index 5 (strheap_engine): the string heap engine, a pure-RAM leaf
 ; (docs/spec-basic-arrays-slice4a-string-heap.md).
                 include "strheap.asm"
 
 ; PRINT USING format scanner (index 6 = pu_tofield_tenant):
-; a pure PU_*-RAM+pchar leaf (docs/spec-evict-printusing.md). It reuses detok.asm's sub-local pchar (DETOKBUF
-; append), so this must follow it.
+; a pure PU_*-RAM leaf (docs/spec-evict-printusing.md).
                 include "printusing.asm"
 
 ; Index 8 (graphics_tenant): the SCREEN-2 geometry engine's page-0 island, the VDP
@@ -311,30 +272,7 @@ p0cb:
                 jp      CLPRIM              ; ...whose `ret` returns to OUR caller
 ; --- OPEN / CLOSE / MERGE / MAXFILES (index 19) -------------------------------------
 
-; --- sub-local is_letter (byte-identical own-design clone) ------------------
-; The resident copy stays in the main ROM (basic/interp.asm); a page-0 tenant can't
-; reach it, so the tokeniser's identifier path uses this co-located clone. It has a
-; caller in basic/tokenise.inc (tk_notkw). A clone with no sub-side caller would be
-; dead code, which the reloc build's dead-code gate rejects (docs/spec-basic-cname.md §3.1).
-is_letter:
-                push    af
-                and     $DF                 ; upcase's verdict (main's is_letter)
-                sub     'A'
-                cp      26
-                jr      nc,sil_no
-                pop     af
-                scf
-                ret
-sil_no:
-                pop     af
-                or      a                   ; CF clear
-                ret
 
-; --- sub-local keyword table (duplicate of the resident copy) ---------
-; Assembled from the same basic/kwtable.inc as the resident copy, so the two are
-; byte-identical by construction; tools/check_reloc.py asserts it.
-                include "basic/kwtable.inc"
-                include "basic/kwidx.inc"   ; detok_kw's reverse index, generated (tools/gen_kwidx.py)
 
 ; --- pad page 0 to the $4000 boundary --------------------------------------
 ; __MEAS_OVF_P0_END is a zero-byte measurement label: page-0 free space is
@@ -405,8 +343,9 @@ ovf_p1_table:
                                                 ;   CSAVE's tokenised writer); only SV_OP and SV_STAT ride
                 jp      errmsg_tenant           ; 22 (OVF_IDX_ERRMSG) prints the ERR codes that are never raised, plus the
                                                 ;   `Unprintable error` fallback; sole input is ERRFLG
-                jp      parseln_tenant          ; 23 (OVF_IDX_PARSELN) ASCII line-number scanner; calls nothing; BC/HL come back
-                                                ;   through PLN_NUM/PLN_PTR
+                ret                             ; 23: free
+                nop
+                nop
                 jp      pu_num_tenant           ; 24 (OVF_IDX_PUNUM) PRINT USING's numeric renderer (overflow/punum.asm);
                                                 ;   page 1 because it calls flt_fmt in the main low region
 
@@ -525,10 +464,6 @@ title_tenant:   ret                             ; from MSX2 on C-BIOS's SETSCR p
 ; callees, so its position here is free.
                 include "errmsg.asm"
 
-; ASCII line-number scanner (index 23, overflow/lineno.asm;
-; docs/spec-rom-region-evict-lineno.md). Calls nothing at all, so it would be
-; legal on page 0 too. Marshals BC/HL through PLN_NUM/PLN_PTR.
-                include "lineno.asm"
                 include "punum.asm"
                 include "overflow/grpprt.asm"
 

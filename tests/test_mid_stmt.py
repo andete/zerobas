@@ -105,7 +105,7 @@ def run():
         set_var(avar, aval)
         m.poke(SRC, stmt.encode("ascii") + b"\x00")
         m.mem[TOKBUF:TOKBUF + 192] = b"\x00" * 192
-        m.call("tokenise", hl=SRC, de=TOKBUF)
+        m.call("tk_state0", hl=SRC, de=TOKBUF)
         # ex_mid_stmt is entered ON THE SELECTOR byte -- program.asm's ex_ff_stmt
         # consumes the leading $FF (PEEK_PREFIX) itself and fetches the selector
         # to dispatch STRIG/INTERVAL, so the handler never re-reads the prefix.

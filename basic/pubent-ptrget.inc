@@ -105,6 +105,7 @@ vfc_zlp:        ld      (hl),a
                 djnz    vfc_zlp
                 ret
 
+                include "basic/number.asm"
 ; PTRGET ($5EA4), MS-BASIC's "find a variable" (MSX2 Technical Handbook, App. 2), for code outside BASIC: HL =
 ; the variable's name. Body: zb_ptrget (basic/field.asm).
     IF BASICINT_PINS

@@ -1,60 +1,10 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""Unit test: BASIC-ROM `detok` (list.asm), no emulator.
+"""Unit test: list_body (basic/list.asm), the stored line as LIST and SAVE ,A write it, no emulator.
 
-Tier-2 (BIOS-stub) tests: CHPUT is trapped and every emitted byte accumulated.
-
-Entry convention (derived from list.asm `lst_lp`):
-  detok is called with HL pointing to the token *body* — the bytes after the
-  line-link word and line-number word in the stored-line format. list.asm
-  advances HL past link(2) + lineno(2) before calling detok, so detok itself
-  receives the body pointer only.
-
-Oracle basis: the round-trip / inverse property.
-  `detok` is defined as the exact inverse of `tokenise` (list.asm module
-  comment: "the exact inverse of interp.asm's `tokenise:`"). So:
-    tokenise(text) -> token_body
-    detok(token_body) -> re_rendered_text
-  and re_rendered_text must equal text (up to any canonical transformations
-  that tokenise applies: spaces are copied verbatim, letters are up-cased).
-  This is self-justifying: no external oracle is needed, only the two routines
-  being tested together for consistency. The expected output for each case is
-  derived purely from reading interp.asm's tokenise behaviour + list.asm's
-  detok behaviour for each token type encountered.
-
-The tokeniser is already independently validated (test_tokenise.py). The token
-bodies used below are built from our own tokenise call, and expected outputs
-are derived analytically from the detok code, not from running a reference BASIC.
-
-Cases and their derivations:
-  "PRINT 5"
-    tokenise -> [PRINT_TOKEN, 0x20, INT_DIGIT_BASE+5, 0x00]
-    detok: PRINT_TOKEN -> detok_kw prints "PRINT"; 0x20 = ' ' -> plain byte;
-           INT_DIGIT_BASE+5 = digit token -> sub INT_DIGIT_BASE + '0' = '5'
-    expected: "PRINT 5"
-
-  "A=1"
-    tokenise -> [0x41='A', EQ_TOKEN, INT_DIGIT_BASE+1, 0x00]
-    detok: 'A' -> plain byte 'A'; EQ_TOKEN -> detok_op prints '=';
-           INT_DIGIT_BASE+1 -> digit '1'
-    expected: "A=1"
-
-  "PRINT 2+3"
-    tokenise -> [PRINT_TOKEN, 0x20, INT_DIGIT_BASE+2, PLUS_TOKEN, INT_DIGIT_BASE+3, 0x00]
-    detok: "PRINT" + ' ' + '2' + '+' + '3'
-    expected: "PRINT 2+3"
-
-  "REM hello"
-    tokenise: match_kw returns REM_TOKEN, then tk_rem_rest copies rest verbatim
-    -> [REM_TOKEN, 0x20, 'h','e','l','l','o', 0x00]
-    detok: REM_TOKEN -> detok_kw prints "REM"; dt_rem_tail copies ' hello' verbatim
-    expected: "REM hello"
-
-  "DATA 1,2"
-    tokenise: match_kw returns DATA_TOKEN, then tk_data_rest copies body verbatim
-    -> [DATA_TOKEN, 0x20, '1', ',', '2', 0x00]
-    detok: DATA_TOKEN -> detok_kw prints "DATA"; dt_data_lp copies ' 1,2' verbatim
-    expected: "DATA 1,2"
+Two kinds of rows. A typed line goes through `tokenise` and back and must come out as it went in, but for the capitals. And
+stored bytes that no typed line gives, or that show how a number is written, must read as they do on the VG-8020 and the
+NMS 8250 (evidence/listlong_probe.out).
 """
 
 import os
@@ -70,7 +20,7 @@ from msxtest import MAIN_BASE, Machine, assemble_main  # noqa: E402
 ROM = tp("zb_print.rom")    # reuse the same basic ROM (list.asm is included in main.asm)
 SYM = tp("zb_print.sym")
 SRC = 0xC000          # ASCII source for tokenise
-TOK = 0xC100          # token body buffer (what we pass to detok)
+TOK = 0xC100          # token body buffer (what we pass to list_body)
 
 
 def build():
@@ -78,86 +28,51 @@ def build():
 
 
 def tokenise(m, text):
-    """Tokenise ASCII text into TOK buffer; return the token bytes (without the
-    terminating 0x00, so callers can build precise token bodies)."""
+    """The stored form of `text`, with its end byte (a line ends with that and a link of 0)."""
     m.poke(SRC, text.encode("ascii") + b"\x00")
-    m.mem[TOK:TOK + 128] = b"\x00" * 128
-    m.call("tokenise", hl=SRC, de=TOK)
-    # Find the 0x00 terminator to know the body length.
-    end = TOK
-    while m.mem[end] != 0x00:
-        end += 1
-    return bytes(m.mem[TOK:end + 1])   # include the terminator
+    cpu = m.call("tk_state0", hl=SRC, de=TOK)
+    return bytes(m.mem[TOK:cpu.de - 2])
 
 
-def detok_line(m, token_body_bytes):
-    """Place token_body_bytes into TOK buffer and call detok(HL=TOK).
-    Returns the bytes emitted via CHPUT."""
-    m.mem[TOK:TOK + len(token_body_bytes)] = token_body_bytes
-    out = m.capture_chput()
-    m.call("detok", hl=TOK)
-    return bytes(out)
+def listed(m, body):
+    """The stored bytes `body` as list_body leaves them in BUF."""
+    m.poke(TOK, body)
+    cpu = m.call("list_body", hl=TOK)
+    out = bytes(m.mem[cpu.hl:cpu.hl + 300])
+    return out[:out.index(0)]
+
+
+TYPED = ["PRINT 5", "A=1", "PRINT 2+3", "REM hello", "DATA 1,2", 'DATA "a:b",c:PRINT A', "'rem", "A=1:'rem", "IFA=1THEN10ELSE20",
+         "GOTO 100,65529", 'PRINT"A:B";X\\2^3*4/5-6', "A=B AND C OR D XOR E EQV F IMP G MOD H", "A$=LEFT$(B$,2)+CHR$(65)",
+         "A=1.5+.25-100000!+1#+1.5E+20", "A=&HFF+&O17", "FOR I=1 TO 10 STEP 2:NEXT", "ON ERROR GOTO 10", "A>=B<=C<>D",
+         "PRINT A 1", 'PRINT "open']
+K = bytes([0x91])                                       # PRINT
+STORED = [(K * 120, "PRINT" * 51), (b"A" + K * 120, ("A" + "PRINT" * 51)[:255]), (b"A" * 254, "A" * 254), (b"A" * 260, "A" * 255),
+          (b"A" * 250 + b"\xef\x1c\xd2\x04", "A" * 250 + "=1234"), (b"A" * 252 + b"\x0c\xff\xff", "A" * 252 + "&HF"),
+          (b'\x84"A:\x91":\x91', 'DATA"A:\x91":PRINT'), (b"\x84 \x91:\x91", "DATA \x91:PRINT"), (b'\x84"A:\x91', 'DATA"A:\x91'),
+          (b'\x8f \x91"\x91:\x91', 'REM \x91"\x91:\x91'), (b':\x8f\xe6\x91"\x91:\x91', '\'\x91"\x91:\x91'),
+          (b'\x91"\x91"\x91', 'PRINT"\x91"PRINT'), (b"\xa1A", "ELSEA"), (b"A:\x8f ", "A:REM "), (b"\x8f\xe6A", "REM\xe6A"),
+          (b"A\x01\x02A\x03\x08\x0a", "A\x01\x02A\x03\x08\x0a"), (b"\x0b\x0f\x00\x0c\x0f\x00\x0b\x00\x00\x0c\x00\x00", "&O17&HF&O0&H0"),
+          (b"\x0b\xff\xff\x0c\xff\xff", "&O177777&HFFFF"), (b"\x89\x0e\x00\x00,\x0e\xff\xff", "GOTO0,65535"),
+          (b"\x0f\x00,\x0f\xff", "0,255"), (b"\x1c\x00\x00,\x1c\xff\x7f,\x1c\xff\xff", "0,32767,-1")]
+SINGLES = [("41100000", "1!"), ("46123456", "123456!"), ("47123456", "1234560!"), ("4f123456", "1.23456E+14"), ("40150000", ".15"),
+           ("3f150000", ".015"), ("00000000", "0!")]
+DOUBLES = [("4110000000000000", "1#"), ("4612345678901234", "123456.78901234#"), ("4e12345678901234", "12345678901234#"),
+           ("4f12345678901234", "1.2345678901234E+14"), ("0000000000000000", "0#"), ("3f10000000000000", ".01#")]
 
 
 def run():
     build()
     m = Machine(ROM, SYM, rom_base=MAIN_BASE)
-    s = m.sym
-
-    # --- build expected token bodies from known constants --------------------
-    # These are the same bodies test_tokenise.py validates; we use our own
-    # tokenise call as the input stage (round-trip test), and derive the
-    # expected detok output analytically from the code.
-
-    # (text, token_body_to_feed_detok, expected_detok_output)
-    # The token body is built by calling tokenise on the text. The expected
-    # output is derived case-by-case from the detok code and the input text.
-
-    cases = [
-        # text        expected_detok_output
-        # ------------------------------------------------------------------
-        # PRINT 5:
-        #   tokenise -> PRINT_TOKEN 0x20 (INT_DIGIT_BASE+5) 0x00
-        #   detok: detok_kw("PRINT") -> "PRINT"; plain ' '; dt_digit -> '5'
-        ("PRINT 5",  "PRINT 5"),
-
-        # A=1:
-        #   tokenise -> 'A' EQ_TOKEN (INT_DIGIT_BASE+1) 0x00
-        #   detok: plain 'A'; detok_op(EQ_TOKEN) -> '='; dt_digit -> '1'
-        ("A=1",      "A=1"),
-
-        # PRINT 2+3:
-        #   tokenise -> PRINT_TOKEN ' ' digit(2) PLUS_TOKEN digit(3) 0x00
-        #   detok: "PRINT" ' ' '2' '+' '3'
-        ("PRINT 2+3", "PRINT 2+3"),
-
-        # REM hello:
-        #   tokenise -> REM_TOKEN ' ' 'h' 'e' 'l' 'l' 'o' 0x00
-        #   detok: detok_kw(REM_TOKEN) -> "REM"; dt_rem_tail copies ' hello'
-        ("REM hello", "REM hello"),
-
-        # DATA 1,2:
-        #   tokenise -> DATA_TOKEN ' ' '1' ',' '2' 0x00
-        #   detok: detok_kw(DATA_TOKEN) -> "DATA"; dt_data_lp copies ' 1,2'
-        ("DATA 1,2",  "DATA 1,2"),
-    ]
-
+    rows = [(t, tokenise(m, t), t) for t in TYPED]
+    rows += [(b.hex(" ")[:40], b + b"\0", w) for b, w in STORED]
+    rows += [(h, bytes([0x1D if len(h) == 8 else 0x1F]) + bytes.fromhex(h) + b"\0", w) for h, w in SINGLES + DOUBLES]
     fails = 0
-    for text, expected_out in cases:
-        # Step 1: tokenise the text to get the token body.
-        tok_bytes = tokenise(m, text)
-
-        # Step 2: pass the token body to detok and capture CHPUT output.
-        got = detok_line(m, tok_bytes)
-        want = expected_out.encode("ascii")
-        ok = got == want
-        fails += not ok
-        print(f"{'PASS' if ok else 'FAIL'}  detok({text!r:12}) -> "
-              f"{got!r}" + ("" if ok else f"   want {want!r}"))
-
-    print()
-    print("ALL PASS — detok is the exact inverse of tokenise (round-trip holds)"
-          if not fails else f"{fails} CASE(S) FAILED")
+    for name, body, want in rows:
+        got = listed(m, body).decode("latin1")
+        fails += got != want
+        print(f"{'PASS' if got == want else 'FAIL'}  {name!r} -> {got[-60:]!r}" + ("" if got == want else f"   want {want[-60:]!r}"))
+    print("ALL PASS" if not fails else f"{fails} CASE(S) FAILED")
     return fails
 
 

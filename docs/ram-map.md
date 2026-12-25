@@ -33,7 +33,7 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **279** in the MSX standard work area at or above `$F380`.
+* **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **256** in the MSX standard work area at or above `$F380`.
 * **disk** — 108 declared addresses in this project's own workspace `$E000..$F37F` (103 with a machine-readable width), plus **82** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
@@ -254,17 +254,11 @@ extents the standard already fixes would be noise, not rigour.
 | `$F570` | 1 B | `basic` | `PU_FLAGS` | bit1 = wrapped, or no second pass wanted; the others belong to the field (1) |  |
 | `$F5E4` | 2 B | `basic` | `RN_PTR` | RENUM: the reference-pass cursor (2) |  |
 | `$F5E6` | 2 B | `basic` | `RN_OLD` | RENUM: old line to start renumbering at (2) |  |
-| `$F5E8` | 2 B | `basic` | `DB_SKIP` | rendered bytes still to discard (2 B) |  |
-| `$F5EA` | 2 B | `basic` | `DB_RESSKIP` | resume: bytes of the resume token already drained (2 B) |  |
-| `$F5EC` | 2 B | `basic` | `DB_SP` | the render's SP to abort to (2 B) |  |
-| `$F5EE` | 2 B | `basic` | `DT_TOK` | detok: the current token's start in the line (2 B) |  |
-| `$F5F0` | 2 B | `basic` | `DT_TOKN` | detok: bytes the current token has emitted (2 B) |  |
-| `$F5F2` | 2 B | `basic` | `DB_RESPTR` | resume: the token to restart at (2 B) |  |
-| `$F5F4` | 2 B | `basic` | `DB_CUR` | detok: the DETOKBUF write cursor, held across (2 B) |  |
-| `$F5F6` | 1 B | `basic` | `DB_MORE` | 1 = the render ran past the window (1 B) |  |
+| `$F5F4` | 2 B | `basic` | `DB_CUR` | where the next character goes in DB_WIN (2 B) |  |
+| `$F5F6` | 1 B | `basic` | `DB_MORE` | 1 = there is more than the window holds (1 B) |  |
 | `$F5FA` | 2 B | `basic` | `TSV_PTR` | tape save: current source-byte pointer (2) |  |
 | `$F5FC` | 1 B | `basic` | `TSV_CNT` | tape save: loop counter (1) |  |
-| `$F600` | 94 B | `basic` | `DB_WIN` | the render window, one page (94 B) |  |
+| `$F600` | 94 B | `basic` | `DB_WIN` | the window, one page (94 B) |  |
 | `$F65E` |  | `basic` | `CLR_SAVE/LOC_COL` | fg+bg, in flight across a COLOR statement (2) |  |
 | `$F65F` | 1 B | `basic` | `IN_RDLEN/LOC_ROW` | 1 B: LOCATE's parsed row, pre-clamp (WSTX+1) |  |
 | `$F661` | 1 B | `basic` | `TTYPOS` | BASIC's 0-based print column (1) |  |
@@ -309,9 +303,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$F6C6` |  | `disk` | `STREND` | PUBLISHED: the arrays' end -- CALL FORMAT's work area starts here |  |
 | `$F6CA` | 26 B | `basic` | `DEFTBL` | per-letter default-type map, A..Z (26) -- |  |
 | `$F6E4` | 2 B | `basic` | `FNSP` | the newest saved block, 0 = no FN call live (2) |  |
-| `$F6EA` | 1 B | `basic` | `ARY_OP/TKNAME` | an array reference: 0 = use an element, 1 = DIM (1) |  |
-| `$F6EB` |  | `basic` | `TKRADIX` | tokeniser: &H/&O accumulator radix (16 or 8) |  |
-| `$F6EC` | 1 B | `basic` | `TKRTOK` | tokeniser: &H/&O constant token to emit, $0C/$0B (1 B) |  |
+| `$F6EA` | 1 B | `basic` | `ARY_OP` | an array reference: 0 = use an element, 1 = DIM (1) |  |
 | `$F6ED` |  | `basic` | `ARY_TYPE/CLPTR` | the type the last search was for: 2 / 3 / 4 / 8 (1). After an array |  |
 | `$F6EE` | 1 B | `basic` | `ARY_NIDX` | the number of subscripts of the current reference (1) |  |
 | `$F6EF` | 2 B | `basic` | `CLINK` | CLOAD/LOAD: saved link word of the current line |  |
@@ -342,17 +334,14 @@ extents the standard already fixes would be noise, not rigour.
 | `$F7A7` | 1 B | `basic` | `SV_OP` | 1 B: main -> tenant, SV_OP_* engine selector |  |
 | `$F7A7` | 1 B | `disk` | `ED_TLEN` | BUFIN: the template's length (1 B) |  |
 | `$F7A8` | 1 B | `basic` | `SV_STAT` | 1 B: tenant -> main, 0 = written, 19 = the write broken |  |
-| `$F7B0` | 2 B | `basic` | `PLN_NUM` | 2 B: the parsed line number (BC), $FFFF if the |  |
-| `$F7B2` |  | `basic` | `PLN_PTR` | 2 B: LINEBUF pointer at the body (HL) |  |
 | `$F7B3` |  | `basic` | `FN_PAREA_END` |  |  |
 | `$F7B4` | 2 B | `basic` | `MRG_PTR` | MERGE: write cursor into LINEBUF for the current line (2) |  |
-| `$F7B6` | 1 B | `basic` | `TKLNUM` | tokeniser: 1 = line-number mode is armed (1) |  |
 | `$F7BC` | 2 B | `basic` | `CURPTR` | current load pointer (2 bytes) -- SWPTMP+0 |  |
 | `$F7BE` | 2 B | `basic` | `ENDPTR` | final load address (2 bytes) -- SWPTMP+2 |  |
 | `$F7C0` | 2 B | `basic` | `EXECPTR` | execution address (2 bytes) -- SWPTMP+4 |  |
 | `$F7C2` | 2 B | `basic` | `SVT_SP` | 2 B: the overflow ROM SAVE tenant's SP at dispatch, so its |  |
 | `$F7C4` | 1 B | `basic` | `TRACEFLAG` | = TRCFLG: TRON state, 175 = TRON / 0 = TROFF (1 B) |  |
-| `$F7C5` |  | `basic` | `FBUFFR/TKOVF` | published: number-conversion buffer (43 B) |  |
+| `$F7C5` |  | `basic` | `FBUFFR` | published: number-conversion buffer (43 B) |  |
 | `$F7C6` |  | `basic` | `FOUTBUF/MATH_T/NUMBUF` | PRINT / STR$ / LIST / HEX$: integer-format scratch (8 of its 24 B, 0-term) |  |
 | `$F7CE` | 8 B | `basic` | `MATH_A` | the reduced argument (8) |  |
 | `$F7D6` | 8 B | `basic` | `MATH_X` | TAN's other half; ^'s y while LOG runs (8) |  |
@@ -364,28 +353,16 @@ extents the standard already fixes would be noise, not rigour.
 | `$F7EC` | 1 B | `basic` | `MATH_J` | EXP's and LOG's table index, SIN's quadrant, ^'s mode, ATN's |  |
 | `$F7F6` | 8 B | `basic` | `DAC/FAC` | = FAC; published decimal accumulator (FAC lives there) |  |
 | `$F7F6` | 8 B | `disk` | `FAC` | float accumulator = DAC: value bytes as tokenised (8) |  |
-| `$F7FE` | 1 B | `basic` | `CVT_MODE/DACG/TKNZPOS` | domain_convert_core: 0 = the strict signed domain, |  |
-| `$F7FF` | 1 B | `basic` | `TKDCOUNT` | classification digit count = D, saturating (1) |  |
-| `$F800` | 1 B | `basic` | `TKSTORED` | digits actually written to TKDIG, capped 24 (1) |  |
-| `$F801` | 1 B | `basic` | `TKFLAGS` | bit0=dot bit1=exp bit2=expD bit3=! bit4=# bit5=% (1) |  |
-| `$F802` | 1 B | `basic` | `TKPC` | target precision digit count: 6 / 14 (1) |  |
-| `$F803` | 1 B | `basic` | `MC_TYPE/TKLEAD` | evmc_sub1 (expr.asm): the operand's FACTYP (4/8), stashed across fp_sub's |  |
-| `$F804` |  | `basic` | `FOSIGCOUNT/TKVALEND` | significant digit count = s, trailing zeros |  |
+| `$F7FE` | 1 B | `basic` | `CVT_MODE/DACG` | domain_convert_core: 0 = the strict signed domain, |  |
+| `$F803` | 1 B | `basic` | `MC_TYPE` | evmc_sub1 (expr.asm): the operand's FACTYP (4/8), stashed across fp_sub's |  |
+| `$F804` | 1 B | `basic` | `FOSIGCOUNT` | significant digit count = s, trailing zeros |  |
 | `$F806` | 14 B | `basic` | `FO_DIG/FPQ/MP_T` | fp_mul: DAC's digits times 1, 2, 4 and 8, packed (4 x 8) |  |
 | `$F826` |  | `basic` | `MP_ACC` | fp_mul: the 28-digit product, packed, MSD first (14, and one for the shift) |  |
-| `$F82A` | 24 B | `basic` | `MULCAND/TKDIG` | tokeniser/formatter: significant-digit array, $F82A..$F841 |  |
+| `$F82A` | 2 B | `basic` | `MULCAND` | mul16x16_32: multiplicand operand (2) |  |
 | `$F82C` | 2 B | `basic` | `MULTPLR` | mul16x16_32: multiplier operand, shifted in place (2) |  |
 | `$F82E` | 4 B | `basic` | `MUL32` | mul16x16_32: 32-bit unsigned product, LE |  |
 | `$F83E` |  | `basic` | `DIVPAD/SQR_Q` | fp_div: the divisor, packed BCD at nibbles 1..14 (8) |  |
-| `$F842` | 1 B | `basic` | `TKPOS` | running digit-position counter (1) |  |
-| `$F843` | 1 B | `basic` | `TKINTLEN` | integer-part digit count = P (1) |  |
-| `$F844` | 1 B | `basic` | `TKHAVESIG` | 1 once the first nonzero digit is seen (1) |  |
-| `$F845` | 2 B | `basic` | `TKEXP` | signed explicit exponent, saturated +-9999 (2) |  |
-| `$F847` | 1 B | `basic` | `TKEXPD` | 1 = the exponent marker being parsed is D/d (1) |  |
 | `$F847` | 8 B | `disk` | `ARG` | PUBLISHED: the math pack's second operand (8 B) |  |
-| `$F848` | 1 B | `basic` | `TKEXPSIGN` | 1 = the exponent being parsed is negative (1) | `disk` ARG |
-| `$F849` | 2 B | `basic` | `TKDEXP` | signed dec_exp, pre-/post-round (2) | `disk` ARG |
-| `$F84B` | 2 B | `basic` | `TKSRCSAVE` | (2) | `disk` ARG |
 | `$F84F` |  | `basic` | `ARGG` |  |  |
 | `$F853` | 1 B | `basic` | `FP_RSIGN` | signed_div_de_bc/signed_mod_de_bc: result sign (1) |  |
 | `$F857` |  | `basic` | `RNDX` | published 8 B seed; byte 0 reads 00 (1) |  |

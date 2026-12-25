@@ -48,7 +48,7 @@ def setup(m, lines):
     for lineno, body in lines:
         m.poke(SRC, body.encode("ascii") + b"\x00")
         m.mem[TOKB:TOKB + 192] = b"\x00" * 192
-        m.call("tokenise", hl=SRC, de=TOKB)
+        m.call("tk_state0", hl=SRC, de=TOKB)
     # 🔴 D-TXTCEIL: `store_line` now bounds the store against `SL_CEIL`, a RAM
     # cell that `dl_store` publishes on the real machine (from
     # STKTOP). These tests call `store_line` DIRECTLY, so they must

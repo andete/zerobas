@@ -261,7 +261,7 @@ it cut, both ROMs re-hashed to baseline afterwards.
 `crf-huge` (`99999 REM B`) was predicted ` 159  134 ` — 34463, the wrapped value
 `basic/program.asm dl_store` records — and read ` 255  255 `. The prediction was read
 off a comment describing the **pre-fix** behaviour: D-LNBLANK added `pl_sat`
-([`overflow/lineno.asm pl_sat`](../overflow/lineno.asm)) precisely because *a bound
+(`overflow/lineno.asm pl_sat`) precisely because *a bound
 tested after a lossy step tests the wrong number*, so `parse_lineno` **saturates
 at 65535** and 34463 has not been reachable since. The row still went red, and the
 direction of the finding (the write must sit AFTER the ceiling check) is

@@ -9,21 +9,14 @@
 ; PU_FMTD) and emits its literal characters, up to the next #/!/&/\..\
 ; field, which it identifies. No eval, no pu_deref_body, no div10, so it is a valid page-0 tenant run under DI.
 ;
-; The shared body is basic/pu-render.inc. Here it binds `pchar` to the
-; sub-local DETOKBUF append in overflow/detok.asm (co-resident page-0 tenants share
-; the one definition). The entry wrapper resets the DETOKBUF cursor, runs
-; the scanner and 0-terminates the buffer; the resident stub
-; (basic/printusing.asm) drains DETOKBUF through the real print_string,
-; so one scanner feeds both PRINT USING -> screen and
-; PRINT# USING -> file.
+; The scanner's body is basic/pu-render.inc. Here `pchar` puts a character in the window DB_WIN, and main
+; (basic/printusing.asm) prints that, so one scanner serves PRINT USING on the screen and PRINT # USING into a file.
 ;
 ; pu_sign_tenant (OVF_IDX_PUSIGN) and pu_emit_tenant are also here; they
 ; place the `+` / `-` sign of a numeric field and pad/emit a rendered number,
 ; independent of the scanners above.
 ;
-; RAM: DETOKBUF ($BE00, 512 B) + DB_CUR ($F108) are shared sysvars.inc equates,
-; byte-identical main/sub. A format is up to 255 B, so a literal run can
-; outgrow the 96 B window: pu_pchar stops the scanner there instead.
+; A format has up to 255 characters, so a literal run can be longer than the window: pu_pchar stops the scanner there.
 ;
 ; CLEAN-ROOM: original code (the scanners are copied verbatim from our own
 ; basic/printusing.asm via basic/pu-render.inc). No disassembly.
@@ -34,6 +27,25 @@ BACKSLASH       equ     $5C                 ; '\' field char (pu-render.inc)
 ; resumes: it reads PU_POS afresh on entry. pu_pchar below
 ; stops a scanner when the window is full, with PU_POS on the character it did
 ; not store; the resident stub drains the window and calls again (DB_MORE).
+
+; --- pchar here puts A in the window that main prints afterwards: a tenant cannot call main's. Every register is kept.
+pchar:
+                push    hl
+                ld      hl,(DB_CUR)
+                ld      (hl),a
+                inc     hl
+                ld      (DB_CUR),hl
+                pop     hl
+                ret
+; db_begin -- the window is empty.
+db_begin:
+                push    hl
+                ld      hl,DB_WIN
+                ld      (DB_CUR),hl
+                xor     a
+                ld      (DB_MORE),a
+                pop     hl
+                ret
 
 ; --- pu_pchar: pchar, or stop the scanner when the window is full ----------
 ; Every emit site in basic/pu-render.inc sits at its scanner's own stack depth
@@ -76,12 +88,12 @@ pu_fmte:
                 ret
 
 ; --- pu_tofield_tenant: the OVF_IDX_PU_TOFIELD entry --------------------
-; Reset the DETOKBUF cursor, run pu_to_field (emits leading literals, sets
+; Empty the window, run pu_to_field (emits leading literals, sets
 ; PU_TYPE/PU_W/PU_POS), 0-terminate the buffer, and return the answer in A
 ; (CALSLT-safe; the resident stub turns it back into CF): 0 = a field was
 ; found, or the window filled first (DB_MORE says which); 1 = no field.
 pu_tofield_tenant:
-                call    db_begin0   ; cursor -> the window, no skip
+                call    db_begin
                 call    pu_to_field         ; NC field / window full; CF: A = 1
                 ld      hl,(DB_CUR)
                 ld      (hl),0      ; 0-terminate (ld: CF survives)
@@ -191,19 +203,19 @@ psh_done:
                 ret
 
 ; --- pu_emit_tenant: PRINT USING's numeric pad + emit ------------------------
-; docs/spec-basic-pufloat.md. Builds the finished field into DETOKBUF; the
+; docs/spec-basic-pufloat.md. Builds the finished field in DB_WIN; the
 ; resident stub drains it through the real print_string.
 ;
 ; It buffers rather than prints because a tenant cannot call the real `pchar`:
 ; `pchar` reaches CHPUT in the BIOS (PAGE 0) and lives in main PAGE 1, and
 ; whichever island a tenant runs on, one of those two is switched out. So
-; `pchar` is bound to the sub-local DETOKBUF append instead.
+; the `pchar` above fills the window instead.
 ;
 ;   in   PU_NUM holds the rendered digits; PU_W the field width; PU_FLAGS bit2
 ;        the asterisk fill; PU_TYPE bit2 the floating `$`
-;   out  DETOKBUF = pad + digits (or `%` + digits on overflow), 0-terminated
+;   out  DB_WIN = pad + digits (or `%` + digits on overflow), 0-terminated
 pu_emit_tenant:
-                call    db_begin0   ; cursor -> the window, no skip
+                call    db_begin
                 ld      hl,PU_NUM   ; length measured here, not passed
                 ld      a,(hl)
                 cp      '%'         ; an E-form overflow prints as
@@ -283,6 +295,5 @@ pet_done:
                 ld      (hl),0      ; 0-terminate for the drain
                 ret
 
-; The shared scanner body (pu_to_field/ptf_*), with pchar bound
-; to the sub-local DETOKBUF append.
+; The scanner's body (pu_to_field/ptf_*).
                 include "basic/pu-render.inc"

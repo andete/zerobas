@@ -208,7 +208,7 @@ def run_expr(m, st, text):
     s = m.sym
     m.poke(SRC, text.encode("ascii") + b"\x00")
     m.mem[TOKBUF:TOKBUF + 256] = b"\x00" * 256
-    m.call("tokenise", hl=SRC, de=TOKBUF)
+    m.call("tk_state0", hl=SRC, de=TOKBUF)
     m.poke(s["FPERR"], 0)
     m.poke(s["ERRMARK"], 0)
     m.poke_w(s["TEMPPT"], s["TEMPPOOL"])

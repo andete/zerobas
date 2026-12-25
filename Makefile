@@ -60,15 +60,6 @@ $(error pasmo $(PASMO_VERSION) is too old: zerobas needs pasmo $(PASMO_MIN) or n
 endif
 endif
 SRC   := basic/main.asm
-# basic/tokenise.inc + basic/detok.inc: include'd by interp.asm/list.asm (and
-# by overflow/overflow.asm and overflow/detok.asm for the overflow ROM's own copies, OVF_PARTS below)
-# but were NOT tracked as prerequisites -- the same staleness class as the
-# str-engine.asm/input.asm gap the empty-expr slice fixed (ba652b7). Caught
-# here (math pack slice 2c, docs/mathpack.md §2) because
-# `^` is the first math-pack change to touch the tokeniser/detokeniser at all
-# (SQR/ATN/EXP/LOG are $FF-prefixed function tokens, reached via kwtable, not
-# tk_notkw's single-char operator chain) -- without this, an edit to either
-# file could silently ship a stale basic.rom/overflow.rom.
 # 🔴 EVERY basic/ SOURCE main.asm INCLUDES BELONGS HERE, AND NINE DID NOT (D-DEPS,
 # 2026-09-11). `basic/deffn.asm` was missing, so an edit to it alone rebuilt
 # NOTHING: the carve that retired `fn_deep` reported page-1 free UNCHANGED and
@@ -87,7 +78,7 @@ DEPS  := basic/interp.asm basic/initext.asm basic/title.asm basic/repl.asm \
          basic/float-arith.asm basic/dacmath.asm basic/biosfnk.asm basic/ovfcall.asm basic/input.asm \
          basic/arrays.asm basic/sound.asm basic/soundstmt.asm basic/play.asm basic/graphics.asm basic/traps.asm \
          basic/missing.asm basic/trapstmt.asm basic/varfind.asm basic/varwalk.inc \
-         basic/tokenise.inc basic/detok.inc basic/pu-render.inc \
+         basic/tokenise.asm basic/keyword.asm basic/number.asm basic/kwpack.inc basic/pu-render.inc \
          basic/fat-prim-body.inc basic/fat-delete-body.inc \
          basic/casmatch-body.inc basic/cal-refill-body.inc \
          basic/bload-body.inc \
@@ -131,10 +122,9 @@ DISK_SYM := $(BUILD)/disk.sym
 # with the main ROM: a file missing from it lets an edit ship a stale overflow.rom (tools/check_rom_parts.py guards
 # the list).
 OVF_SRC   := overflow/overflow.asm
-OVF_PARTS := overflow/equates.inc overflow/deftype.asm overflow/tkfloat.asm overflow/mathwrap.asm overflow/fp_sqrt.asm overflow/fp_atan.asm \
+OVF_PARTS := overflow/equates.inc overflow/deftype.asm overflow/mathwrap.asm overflow/fp_sqrt.asm overflow/fp_atan.asm \
              overflow/fp_exp.asm overflow/fp_log.asm overflow/fp_pow.asm overflow/fp_sin.asm \
-             overflow/fp_rnd.asm basic/varwalk.inc overflow/strheap.asm overflow/detok.asm \
-             basic/kwtable.inc basic/kwidx.inc \
+             overflow/fp_rnd.asm basic/varwalk.inc overflow/strheap.asm \
              overflow/printusing.asm basic/pu-render.inc overflow/punum.asm \
              basic/fat-prim-body.inc \
              overflow/lineedit.asm \
@@ -143,11 +133,10 @@ OVF_PARTS := overflow/equates.inc overflow/deftype.asm overflow/tkfloat.asm over
              overflow/bload.asm basic/bload-body.inc \
              overflow/save.asm basic/sv-bsvcas.inc \
              basic/sv-tsb.inc basic/sv-tputw.inc basic/sv-tne.inc \
-             overflow/grstmt.asm overflow/errmsg.asm overflow/lineno.asm \
+             overflow/grstmt.asm overflow/errmsg.asm \
              overflow/title.asm basic/title-body.inc \
              overflow/mcl.asm \
              overflow/math-coeffs.inc basic/sysvars.inc basic/switches.inc cbios/src/hardware.asm cbios/src/systemvars.asm cbios/src/hooks.asm basic/kwtable.inc \
-             basic/tokenise.inc basic/detok.inc \
              overflow/basic-resident-abi.inc \
              overflow/grpprt.asm \
              overflow/loadsave.asm overflow/tapeprog.asm \
@@ -266,7 +255,7 @@ ovf-abi-check: overflow/basic-resident-abi.inc $(RELOC_SYM)
 # visibility. PAGE-1: a page-1 tenant runs with main page 1 switched OUT, so the
 # transitive closure of the resident-ABI surface it calls must be page-0-resident
 # (< $4000) -- two escapes (cmp16_bits, div10) hung the tenant before this gate.
-# PAGE-0 (--page0): a page-0 tenant (detok/arrays/strheap/printusing) runs with
+# PAGE-0 (--page0): a page-0 tenant (strheap/printusing) runs with
 # slot-0 page 0 (BIOS + low region + ISR) switched OUT, so it must reach only
 # sub-local page-0 code / main page-1 / RAM -- never the main low region
 # ($2781-$3FFF), the BIOS, or the sub's own page 1. PAGE-1 TENANT WALK
@@ -292,7 +281,6 @@ basic-reloc: $(RELOC_SYM) $(RELOC_ROM) $(OVF_ROM) $(DISK_ROM)
 	python3 tools/pin_plan.py --holes --rom $(RELOC_ROM)
 	python3 tools/check_ovf_walls.py $(OVF_ROM) $(OVF_SYM)
 	python3 tools/check_disk_walls.py $(DISK_ROM)
-	python3 tools/check_kwtable_identity.py $(RELOC_ROM) $(RELOC_SYM) $(OVF_ROM) $(OVF_SYM)
 	python3 tools/check_resident_abi.py $(RELOC_SYM) overflow/basic-resident-abi.inc
 	python3 tools/check_resident_abi.py $(RELOC_SYM) disk/basic-resident-abi.inc
 	python3 tools/check_tenant_closure.py $(RELOC_SYM) overflow/basic-resident-abi.inc
@@ -1052,14 +1040,9 @@ graphics-acceptance: machines
 	python3 probes/basic/basic_probe_graphics.py
 
 # --- dexp==5 bound-table acceptance (D-PINDATA) --------------------------------
-# The three 5-byte unpacked-digit bound tables in basic/float.asm (tkf_ref32767 /
-# tkf_ref65535 / tkf_ref32768) had NO gate: graphics-acceptance's CIRCLE corpus
-# tops out at coordinate 80 (dexp 2), and intarg-acceptance covers the POKE/VPOKE/
-# OUT domains but not the graphics reader. This walks the dexp==5 arm of
-# domain_convert_core through every reader that reaches it -- CIRCLE coords/radius,
-# POKE/VPOKE/OUT, and the overflow ROM tenant's aspect path -- as a VG-8020 differential.
-# Falsified: a five-byte edit to tkf_ref32767 (3,2,7,6,7 -> 9,9,9,9,9) moves five
-# rows, so it is a gate that has been shown to MOVE.
+# Numbers of five digits (32767, 32768, 65535, 65536) at every statement that turns a number into an integer: CIRCLE's
+# coordinates and radius, POKE / VPOKE / OUT and the overflow ROM's aspect path, against the VG-8020. The other suites'
+# coordinates stay below 100.
 # docs/spec-rom-region-promote-input.md §5.
 dexp5-pin: machines
 	python3 probes/basic/basic_probe_dexp5_pin.py
@@ -1886,7 +1869,7 @@ linemax-acceptance: machines
 # --- D-LNBLANK: a blank INSIDE a line number ---------------------------------
 # docs/spec-basic-lnblank.md, measurement docs/lnblank-msx1-characterization.md.
 # Four batteries: num (the leading line number, program.asm parse_lineno), ref
-# (a line-number REFERENCE inside a statement, tokenise.inc branch_lineno -- a
+# (a line-number REFERENCE inside a statement, tokenise.asm tk_digit -- a
 # DIFFERENT code path), lit (is the rule the line-number scan's, or the number
 # scanner's?) and dec (D-DECBLANK, docs/spec-basic-decblank.md: the DENOMINATOR
 # of the decimal-literal scanner -- every internal seam of a literal, both other
@@ -4615,11 +4598,10 @@ tiers-md:
 # ⚠️ IT IS IN `run_gates.POSTCHECKS` AND MUST STAY THERE — it runs SERIALLY AFTER
 # THE POOL. `run_gates.main()` OPENS WITH `rm -rf {OUT} build` and puts the kept
 # sweep pins back, so it reads them once the pool has finished with the tree.
-# --- kwidx-check: basic/kwidx.inc is what tools/gen_kwidx.py makes of kwtable.inc ---
-# D-KWIDX: detok_kw (LIST, SAVE ,A) finds a token's keyword through this generated
-# index; a stale one prints the WRONG keyword. tests/test_kwidx.py checks every byte.
-kwidx-check:
-	python3 tools/gen_kwidx.py --check
+# --- kwpack-check: basic/kwpack.inc is what tools/gen_kwtable.py makes of basic/kwtable.inc ---
+# tests/test_kwtable.py runs the two routines that read it.
+kwpack-check:
+	python3 tools/gen_kwtable.py --check
 
 # D-SPECMETHOD (2026-11-17): docs/bios/index.md -- every MSX1 BIOS call, its region, level and
 # page state (docs/spec-method.md). Generated; the check keeps it from drifting.

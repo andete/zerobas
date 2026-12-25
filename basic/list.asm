@@ -1,21 +1,13 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; list.asm -- the LIST and LLIST statements (display the stored program), and the
-; resident `detok` stub that serves them and ASCII SAVE.
+; list.asm -- LIST and LLIST, and the text of a stored line, which SAVE ,A writes too.
 ;
-; LIST walks the stored numbered-line program and prints each line as source text:
-; the decimal line number, a space, the de-tokenised body, then CR/LF. The
-; detokeniser body is basic/detok.inc, which runs as an overflow ROM page-0 tenant
-; (overflow/detok.asm); `detok` here is the stub that calls it and prints the result.
-; It renders every token the tokeniser can emit, so it covers the same token set
-; as `tok_skip` (interp.asm).
+; LIST walks the stored lines and prints each one: its number, a blank, its text, CR LF. list_body makes the text in BUF, from
+; the tokens tokenise.asm writes, and it goes out through pchar like any other text.
 ;
-; Clean-room: original code. LIST semantics (number, space, source, newline) from
-; the public MSX-BASIC language reference; the detokeniser is the reverse of this
-; project's own oracle-sourced tokeniser (interp.asm `tokenise:` / `kwtable`,
-; spec-tokenise.md / spec-tokens-statements.md). Each token byte it decodes is
-; defined and cited in sysvars.inc. No disassembly.
+; Clean-room: original code. What LIST shows is the public MSX-BASIC language reference's; how a number is written and where a
+; long line is cut was measured on the VG-8020 and the NMS 8250 (evidence/listlong_probe.out). No disassembly.
 ;
 ; Line-range arguments (docs/spec-basic-listrange.md, measured in
 ; docs/listrange-msx1-characterization.md):
@@ -36,10 +28,7 @@
 ; HL enters on the LIST token (the es_hit contract). This is the marshalling head;
 ; the argument parse is overflow/lineedit.asm's le_lstrange.
 ;
-; Only the parse goes sub-side: list_walk prints through pchar (main page 1) and
-; reaches the detokeniser by CALSLT to a page-0 tenant, and a page-1 tenant has
-; main page 1 switched out and cannot call either, so the walk stays resident. The
-; parse marshals as one pointer (grammar `[$0E lo] [$F2 [$0E hi]]`, no expression
+; The parse is a page-1 tenant of the overflow ROM and gets one pointer (grammar `[$0E lo] [$F2 [$0E hi]]`, no expression
 ; evaluation).
 ;
 ; Nothing comes back but a status: LIST ends the line and the program (`LIST 20:B=9`
@@ -61,6 +50,7 @@ ex_list:
                 ld      a,LE_OP_LSTRANGE
 exl_entry:
                 push    af                  ; [the verb], for the sink below
+                call    H_LIST
                 ld      (LST_PTR),hl        ; the statement cursor, on the token
                 call    le_call_op          ; A = LE_STATUS, Z = ok
                                             ; LIST has no range error: a high end
@@ -105,102 +95,57 @@ list_all:
                 call    lst_setall
                 ; fall into list_walk
 
-; --- list_walk: walk the stored program, emitting each line as "number space
-; detokenised-body CRLF" through pchar. It writes to the screen for LIST, to the
-; printer for LLIST (PRTFLG) and to file 0 for SAVE ,A (PTRFIL, overflow/loadsave.asm), so the one detokeniser feeds both. Returns after
-; the $0000 end-of-program link. Clean-room: our own detokeniser; the ASCII listing
-; format is the public MSX-BASIC language reference.
+; --- list_walk: every stored line in the range as its number, a blank, its text and CR LF, through pchar: on the screen for
+; LIST, on the printer for LLIST (PRTFLG), into file 0 for SAVE ,A (PTRFIL).
 list_walk:
-                ld      hl,(TXTTAB)  ; program start (a cartridge program sits at TEXT+1)
+                ld      hl,(TXTTAB)         ; the program's start (a cartridge's is TEXT+1)
 lst_lp:
-                ld      e,(hl)              ; DE = link to next line
+                ld      e,(hl)              ; DE = the link to the next line
                 inc     hl
                 ld      d,(hl)
-                inc     hl                  ; HL -> line number
-                ld      a,d
-                or      e                   ; (also CF=0 for the sbc below)
-                ret     z                   ; $0000 link -> end of program
-                push    de                  ; guard the link across the print
-                ld      c,(hl)              ; line number, LE
                 inc     hl
-                ld      b,(hl)
-                inc     hl                  ; HL -> token body
-                ; Range filter. Lines are stored ascending, so once one is above hi
-                ; the walk stops rather than skipping on. Both exits reuse the link
-                ; already pushed. (The whole-program callers have lo..hi = 0..65535
-                ; from lst_setall.)
-                ex      de,hl               ; DE = body; the link is on the stack
-                ld      hl,(LST_HI)         ; hi - number: CF set -> past the top
-                sbc     hl,bc               ;   (CF=0 from `or e`; nothing between
-                jr      c,lst_stop          ;   touches the flags)
-                ld      hl,(LST_LO)         ; lo - number - 1: NC -> not yet at the
-                scf                         ; range. The walk starts at the first
-                sbc     hl,bc               ; stored line >= lo; neither end has to
-                jr      nc,lst_skip         ; name a stored line (`LIST 25-30` prints
-                                            ; 25-30` prints only line 30).
-                push    de                  ; guard the body pointer
-                ld      h,b                 ; ln_div_entry wants the value in HL
+                ld      a,d
+                or      e                   ; (CF clear for the sbc below)
+                ret     z                   ; the program's end
+                push    de                  ; [the link]
+                ld      c,(hl)
+                inc     hl
+                ld      b,(hl)              ; BC = its number
+                inc     hl
+                ; The lines stand in order, so past the high end nothing more comes. Neither end has to be a stored line
+                ; (`LIST 25-30`).
+                ex      de,hl
+                ld      hl,(LST_HI)
+                sbc     hl,bc
+                jr      c,lst_stop
+                ld      hl,(LST_LO)
+                scf
+                sbc     hl,bc
+                jr      nc,lst_skip
+                push    de                  ; [its text]
+                ld      h,b
                 ld      l,c
-                ; `.` (DOT) records the last line the walk printed
-                ; (docs/spec-basic-dotline.md §2): the last line of the range
-                ; (`LIST 10-30` records 30, bare `LIST` the last stored line), and a
-                ; walk that prints nothing leaves it alone, since this code then
-                ; never runs. The ASCII SAVE paths write it too, as the reference
-                ; does (measured on the CF-3300): `.`=20, `SAVE"A:F.BAS",A` -> 40,
-                ; tokenised `SAVE"A:F.BAS"` -> 20. A LIST range must not leak into
-                ; SAVE (see list_all), but this write is the reference behaviour.
+                ; `.` is the last line listed, by LIST and by SAVE ,A (docs/spec-basic-dotline.md, 2; measured on the CF-3300).
                 ld      (DOT),hl
-                call    ln_div_entry        ; print the line number (no extra spaces)
-                ld      a,' '               ; one space between number and body
-                rst     $18
-                pop     hl                  ; HL = token body
-                call    detok               ; render the body through pchar
+                call    pn_uint             ; the number between two blanks
+                inc     hl
+                call    print_string
+                pop     hl
+                call    list_body
+                call    print_string
                 call    print_crlf
-lst_skip:                                   ; below lo joins here: the guarded link IS
-                pop     hl                  ; HL = link -> next line's link field
-                jr      lst_lp              ; next line
+lst_skip:
+                pop     hl                  ; the next line
+                jr      lst_lp
 lst_stop:
-                pop     de                  ; past hi: drop the guarded link and end
-                ret                         ; the walk (lines are ascending)
+                pop     de
+                ret
 
-; --- list_num: print DE as an unsigned decimal line number ------------------
-; pn_fmt (PRINT's) formats a signed value with a sign space and a trailing space; a
-; line number wants neither, so the magnitude is formatted by ln_div_entry.
+; --- list_num: DE as a line number, without blanks. ln_div_entry: the same for HL.
 list_num:
-                ex      de,hl               ; HL = value (magnitude; line nos are >=0)
-                jr      ln_div_entry        ; print HL as bare unsigned decimal
-
-; --- detok: render the crunched token body at (HL) -------------------------
-; The detokeniser body (basic/detok.inc) lives in overflow ROM page 0 (overflow/detok.asm;
-; docs/spec-basic-overflow-rom-wave3-detok.md),
-; where pchar/print_string are re-bound to DETOKBUF appends. `detok` here is a
-; dispatch stub that CALSLTs the core once per line to fill DETOKBUF, then drains it
-; through the real pchar, so the one core feeds both
-; LIST->screen and ASCII-SAVE->disk. Cold path, so the whole-line DI span is
-; harmless. ln_div_entry stays resident: list_num and program.asm's error
-; line-number printing reach it by in-slot call and must not page out.
-; The tenant renders through a window (DB_WIN). When it is full the tenant stops and sets
-; DB_MORE; it is run again from the token it stopped in, skipping what was drained.
-detok:
-                ld      bc,0
-de_win:
-                ld      (DB_SKIP),bc
-                ld      ix,OVF_ENTRY_BASE_P0 + 3*OVF_IDX_DETOK
-                call    ovf_call         ; HL=token body in; the core fills DB_WIN
-                                            ; (0-terminated)
-                call    print_dbwin         ; drain the window -> pchar (PRINT's output)
-                ld      a,(DB_MORE)
-                or      a
-                ret     z                   ; the whole render fit -> back to list_walk
-                ld      hl,(DB_RESPTR)
-                ld      bc,(DB_RESSKIP)
-                jr      de_win
-
-; ln_div_entry (resident copy): print HL as bare unsigned decimal. list_num and
-; program.asm's line-number printing reach it by in-slot call; detok.inc carries a
-; byte-identical sub-side twin for the evicted detok_dec.
+                ex      de,hl
 ln_div_entry:
-                call    dgt_push            ; the shared digit loop
+                call    dgt_push
                 ld      de,NUMBUF
 dde_wr:
                 pop     af
@@ -213,4 +158,213 @@ dde_wr:
 dde_tail:
                 ; the digits dgt_push left are popped up to its $FF sentinel
                 ; z80flow: depth 0
-                jp      num_publish         ; tail-jump
+                jp      num_publish
+
+; --- list_body: the stored text at HL as it is listed, in BUF; out: HL = BUF, 0 at its end. No line lists longer than 255
+; characters: the rest is left out, as on the references. Clobbers all.
+; Evidence: evidence/listlong_probe.out.
+list_body:
+                ld      de,LINEBUF
+                ld      c,0                 ; bit 0: in quotes; bit 1: in DATA; bit 2: behind REM. All three are listed as they are
+lb_loop:
+                ld      a,(hl)
+                inc     hl
+                or      a
+                jr      z,lb_end
+                cp      '"'
+                jr      nz,lb_noquote
+                ld      a,c
+                xor     1
+                ld      c,a
+                ld      a,'"'
+                jr      lb_put
+lb_noquote:
+                cp      COLON
+                jr      nz,lb_nocolon
+                bit     0,c
+                jr      nz,lb_put
+                res     1,c
+lb_nocolon:
+                inc     c
+                dec     c
+                jr      nz,lb_put
+                or      a
+                jp      m,lb_token
+                cp      COLON
+                jr      z,lb_colon
+                cp      ' '
+                jr      nc,lb_put
+                cp      OCT_TOKEN
+                jr      nc,lb_number
+lb_put:
+                call    lb_char
+                jr      lb_loop
+lb_end:
+                ld      (de),a
+                ld      hl,LINEBUF
+                ret
+lb_colon:                                   ; the `:` in front of ELSE is not listed, nor `:` and REM where `'` was typed
+                ld      a,(hl)
+                cp      ELSE_TOKEN
+                jr      z,lb_loop
+                cp      REM_TOKEN
+                jr      nz,lb_iscolon
+                inc     hl
+                ld      a,(hl)
+                dec     hl
+                cp      APOS_MARK
+                jr      nz,lb_iscolon
+                inc     hl
+                inc     hl
+                ld      c,4
+                ld      a,QUOTE_REM
+                jr      lb_put
+lb_iscolon:
+                ld      a,COLON
+                jr      lb_put
+lb_token:
+                cp      PEEK_PREFIX
+                jr      nz,lb_hook
+                ld      a,(hl)              ; a function
+                inc     hl
+                and     $7F
+lb_hook:
+                push    bc
+                ld      b,d
+                ld      c,e
+                call    H_BUFL              ; A = the token, HL behind it, BC = the place in BUF, as on the references
+                pop     bc
+                or      a
+                jp      m,lb_word
+lb_text:
+                call    kw_text
+                jr      lb_loop
+lb_word:
+                cp      DATA_TOKEN
+                jr      nz,lb_nodata
+                set     1,c
+lb_nodata:
+                cp      REM_TOKEN
+                jr      nz,lb_norem
+                set     2,c
+lb_norem:
+                cp      GT_TOKEN
+                jr      c,lb_text
+                cp      IDIV_TOKEN
+                ld      b,'\'
+                jr      z,lb_operator
+                cp      AND_TOKEN
+                jr      nc,lb_text          ; AND to MOD are words
+                push    hl
+                add     a,low (op_chars-GT_TOKEN)
+                ld      l,a
+                adc     a,high (op_chars-GT_TOKEN)
+                sub     l
+                ld      h,a
+                ld      b,(hl)
+                pop     hl
+lb_operator:
+                ld      a,b
+                jr      lb_put
+; A number: its value is read as an expression reads it, and its text made as PRINT makes it.
+lb_number:
+                push    de
+                push    bc
+                dec     hl
+                push    hl
+                pop     ix
+                push    af
+                ld      a,2
+                ld      (FACTYP),a
+                pop     af
+                push    af
+                call    ec_low              ; DE, or DAC and FACTYP; IX behind it
+                pop     af
+                cp      LINENO_TOKEN
+                jr      z,lb_line
+                jr      nc,lb_value
+                cp      LINEADDR_TOKEN
+                jr      z,lb_address
+                ld      bc,'H'*256+$0F
+                cp      HEX_TOKEN
+                jr      z,lb_radix
+                ld      bc,'O'*256+$07
+lb_radix:
+                ex      de,hl
+                push    bc
+                call    radix_text
+                pop     bc
+                ex      de,hl
+                dec     hl
+                ld      (hl),b
+                dec     hl
+                ld      (hl),'&'
+                jr      lb_numtext
+lb_address:                                 ; a line that ran: the address of the line before it stands here
+                inc     de
+                inc     de
+                inc     de
+                ex      de,hl
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)
+lb_line:
+                ex      de,hl
+                call    pn_uint
+                jr      lb_numtext
+lb_value:
+                ld      a,(FACTYP)
+                cp      2
+                jr      nz,lb_real
+                call    pn_fmt
+                jr      lb_numtext
+; A double ends in `#`, a single in `!` if it shows no point; one with an exponent in neither.
+lb_real:
+                cp      8
+                push    af
+                call    flt_fmt
+                pop     af
+                ld      bc,'E'*256+'#'
+                jr      z,lb_suffix
+                ld      bc,'.'*256+'!'
+lb_suffix:
+                push    hl
+lb_suffixlp:
+                inc     hl
+                ld      a,(hl)
+                cp      b
+                jr      z,lb_nosuffix
+                cp      'E'
+                jr      z,lb_nosuffix
+                cp      ' '
+                jr      nz,lb_suffixlp
+                ld      (hl),c
+lb_nosuffix:
+                pop     hl
+lb_numtext:
+                pop     bc
+                pop     de
+                ld      a,(hl)
+                cp      ' '
+                jr      z,lb_ntskip         ; the blank in front of a positive number
+lb_ntlp:
+                call    lb_char
+lb_ntskip:
+                inc     hl
+                ld      a,(hl)
+                cp      ' '+1
+                jr      nc,lb_ntlp
+                push    ix
+                pop     hl
+                jp      lb_loop
+
+; --- lb_char: A at DE, if there is room; DE on. Every other register is kept.
+lb_char:
+                push    hl
+                ld      hl,-(LINEBUF+255)
+                add     hl,de
+                pop     hl
+                ret     c
+                ld      (de),a
+                inc     de
+                ret

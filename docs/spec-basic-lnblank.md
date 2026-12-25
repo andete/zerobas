@@ -50,7 +50,7 @@ and that zerobas stopped at the blank. It establishes **nothing** about:
 * whether the accumulator can be walked **past 65529** through blanks;
 * whether a line-number **reference inside a statement** (`GOTO 1 0`) obeys the
   same rule — that is a *different code path*
-  ([`basic/tokenise.inc branch_lineno`](../basic/tokenise.inc) `branch_lineno`), and
+  (`basic/tokenise.inc branch_lineno` `branch_lineno`), and
   the TODO says in as many words to check rather than assume;
 * whether the rule is a property of the **line-number scan** at all, or of the
   machine's **number scanner in general** (`A=1 0`) — which changes the size of
@@ -68,7 +68,7 @@ The line numbers in the filed TODO text have drifted; these are current.
 | P1 | [`basic/program.asm dispatch_line`](../basic/program.asm) `dispatch_line` | decides "leading digit → numbered line" (after `skip_spaces`) |
 | P2 | [`basic/vars.asm parse_lineno`](../basic/vars.asm) `parse_lineno` | **the accumulator**. `pl_lp` does `cp '0' / ret c / cp '9'+1 / ret nc` — it RETURNS on the first non-digit, so a blank terminates it. This is the defect site. |
 | P3 | [`basic/files.asm mrg_storeline`](../basic/files.asm) `mrg_storeline` | ASCII `LOAD`/`MERGE`. **Calls `dispatch_line`**, so it inherits P1+P2 by construction — but "by construction" is a claim, and §3.4 pins it with a row. |
-| P4 | [`basic/tokenise.inc branch_lineno`](../basic/tokenise.inc) `branch_lineno` / `bl_acc` | **different code, different question**: the crunch-time line-number REFERENCE after `GOTO`/`GOSUB`/`THEN`/`RESTORE`/`RUN`/`RESUME`. `bl_acc` has its own copy of the same `cp '0' / jr c,bl_done` idiom. |
+| P4 | `basic/tokenise.inc branch_lineno` `branch_lineno` / `bl_acc` | **different code, different question**: the crunch-time line-number REFERENCE after `GOTO`/`GOSUB`/`THEN`/`RESTORE`/`RUN`/`RESUME`. `bl_acc` has its own copy of the same `cp '0' / jr c,bl_done` idiom. |
 
 Two facts about P4 that matter for the row design:
 
@@ -235,7 +235,7 @@ a `$20` byte in the body.
 | `ref-delete` | `20 DELETE 1 0` | ditto |
 | `ref-auto` | `20 AUTO 1 0` | ditto |
 | `ref-renum` | `20 RENUM 1 0` | ditto |
-| `ref-else` | `20 IF A THEN 1 0 ELSE 2 0` | ⚠️ `ELSE <line>` is a **known, documented gap** ([`basic/tokenise.inc mk_none`](../basic/tokenise.inc)). Informational. |
+| `ref-else` | `20 IF A THEN 1 0 ELSE 2 0` | ⚠️ `ELSE <line>` is a **known, documented gap** (`basic/tokenise.inc mk_none`). Informational. |
 
 ### 3.4 `cas` — the third consumer (P3)
 
@@ -335,7 +335,7 @@ Low region untouched at 23 B. The crunch half rides the sub-ROM.
 | same, `pl_sat` | overflow caught **where it happens**: any carry out of the `*10+digit` chain saturates to `$FFFF`. |
 | [`basic/program.asm dl_store`](../basic/program.asm) `dl_store` | the `LINENO_CEIL` bound (L4) → `Syntax error` + `ERRCODE = 2`, reported like the overflow arm rather than through `raise_error` (line *entry*, so a trap arm would jump into a finished program). |
 | [`basic/sysvars.inc LINEMAX`](../basic/sysvars.inc) | `LINENO_CEIL equ 65529`. |
-| [`basic/tokenise.inc branch_lineno`](../basic/tokenise.inc) `bl_acc` | the same lookahead (L1/L2) for a line-number reference. |
+| `basic/tokenise.inc branch_lineno` `bl_acc` | the same lookahead (L1/L2) for a line-number reference. |
 | same, `bl_done` | L5 — `jr bl_yes` in place of the inline comma test: bl_yes already copies a blank run and falls into bl_num's comma test, so this is **2 bytes cheaper** than what it replaces. |
 
 **Two copies of the lookahead, deliberately.** The two scanners live in different

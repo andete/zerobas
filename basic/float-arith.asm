@@ -64,7 +64,7 @@ c16_gt:
 ; HL = HL/10, A = remainder (0..9). Shift-and-subtract binary divide; leaf (no
 ; calls). Clobbers A, B, HL.
 ;
-; Its caller is dgt_push in basic/print.asm; detok.inc keeps a separate sub-side copy.
+; Its caller is dgt_push in basic/print.asm
 ;
 ; A dividend under 256 takes 8 steps, not 16: its quotient fits in L, so
 ; HL = L<<8 and eight shifts leave HL = quotient, A = remainder exactly as

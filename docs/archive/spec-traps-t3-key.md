@@ -894,7 +894,7 @@ while the reference accepted it. Bisecting the list forms showed the rule: **any
 slot followed by a further slot** broke — `100,,600`, `,600`, `100,,,600` all failed,
 while `100,600` and a lone trailing empty were fine.
 
-The cause is in the **shared crunch path**, [`basic/tokenise.inc`](../../basic/tokenise.inc)
+The cause is in the **shared crunch path**, `basic/tokenise.inc`
 `branch_lineno`: the ON…GOTO/GOSUB list-extension loop only continued *after a
 successfully emitted number*. An empty slot reached `bl_num`, found a `,` instead of a
 digit and **returned**, abandoning the list — so every later target was crunched as an

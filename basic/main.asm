@@ -48,9 +48,7 @@ BASIC_ORG:      equ     $2BEC
 
 ; --- reclaimed low region (BASIC_ORG-$3FFF) ------------------------------------
 ; Tenants here are reached from page 1 by ordinary in-slot calls/jumps. Space left
-; below the header is padded $00. The keyword table is not resident: its only
-; readers (match_kw, detok_kw/detok_kw2) are sub-side, so the sole copy is in
-; overflow/overflow.asm.
+; below the header is padded $00.
                 include "basic/pubent-math.inc"
                 include "basic/str-engine.asm"
 ; basic/input.asm is in main page 1, not here: the low region is needed for BIOS
@@ -59,6 +57,7 @@ BASIC_ORG:      equ     $2BEC
                 include "basic/float-arith.asm"
                 include "basic/dacmath.asm"
                 include "basic/strmake.asm"
+                include "basic/kwpack.inc"
 ; zerobas-overflow discovery recorder + dispatch helper.
                 include "basic/ovfcall.asm"
 ; The screen editor's cell helpers: low, because the overflow ROM readline tenant calls
@@ -66,12 +65,6 @@ BASIC_ORG:      equ     $2BEC
 ; The KEY trap's BASIC half (es_latch); its event source is C-BIOS's keyboard scan.
 ; See basic/keytrap.asm.
                 include "basic/keytrap.asm"
-; Arrays, main-ROM glue half (basic/arrays.asm; docs/keywords/DIM.md): DIM/subscript parsing
-; (needs `eval`) and the FAC<->element copy/coercion.
-; Forward references to labels defined later are fine for pasmo; an `equ` alias of
-; a later label used above its own line assembles as $0000 (basic/aliases-early.inc).
-                include "basic/arrays.asm"
-
 ; --- two page-1 leaves promoted into the low region ---------------------------
 ; Page 1 and the low region are co-mapped slot-0 pages, so a leaf can move between
 ; them. sound.asm and poke.asm need neither the resident ABI nor the $0038 ISR.
@@ -86,35 +79,6 @@ BASIC_ORG:      equ     $2BEC
                 include "basic/title.asm"
 
 
-
-; mxf_require_end: MAXFILES's operand must be the last thing in the statement.
-; Callers: files.asm (MAXFILES) and basic/save.asm bsv_open (BSAVE's disk arm, which
-; must refuse trailing junk before disk.rom opens the file, in the CF-3300's order).
-; `stmt_bare_end` (interp.asm) does its own `inc hl`, so the `dec hl` cancels it and
-; leaves HL where eval_byte_arg left it. On the Z path HL has been walked past any
-; spaces onto the ':' or the $00, which is what exec_stmt wants.
-; Evidence: evidence/bsave_hook_run.out.
-mxf_require_end:
-                dec     hl
-                call    stmt_bare_end       ; Z iff the statement ends here
-                ret     z
-                jp      stmt_error          ; anything else -> ERR 2, raised before
-                                            ; the CLEAR that would eat the variables
-
-; msg_redo: data, read by `ld hl,msg_redo` only (basic/input.asm).
-; Evidence: tools/pin_plan.py.
-msg_redo:       db      "?Redo from start",0
-; rn_undefined -- RENUM's report text; read through p0cb from overflow/pgmedit.asm.
-rn_undefined:   db      "Undefined line ",0
-
-; --- flt_neg: flip FAC's sign bit (a value-0 lead byte is exempt) ----------------
-flt_neg:
-                ld      a,(FAC)
-                or      a
-                ret     z
-                xor     $80
-                ld      (FAC),a
-                ret
 
 ; (tape_parse_cut -- SAVE"CAS:" / BSAVE"CAS:"'s tape_parse_name + the cut: MOVED
 
@@ -263,56 +227,6 @@ mem_set:
                 ld      (MEMSIZ),de
                 ret
 
-; maxf_set: MAXFILES = A, the string space as it is. Keeps HL.
-maxf_set:
-                push    hl
-                push    af
-                ld      hl,(MEMSIZ)
-                ld      de,(STKTOP)
-                or      a
-                sbc     hl,de
-                ld      b,h
-                ld      c,l
-                ld      de,(HIMEM)
-                pop     af
-                push    af
-                call    mem_layout
-                ld      bc,MAXF_ROOM
-                call    mem_fit
-                call    mem_set
-                pop     af
-                ld      (MAXF),a
-                pop     hl
-                ret
-
-
-; heap_cells: the cells that follow from MEMSIZ: FRETOP = MEMSIZ (nothing in the string
-; space), FILTAB = MEMSIZ + 2 with its table, and the next word (NULBUF) = FCB #0 + 9 =
-; FILTAB + 2*(MAXF+1) + 9. Clobbers A, B, C, H, L.
-heap_cells:
-                ld      hl,(MEMSIZ)
-                ld      (FRETOP),hl
-                inc     hl
-                inc     hl
-                ld      (FILTAB),hl
-                ld      a,(MAXF)
-                inc     a
-                add     a,a
-                add     a,9
-                ld      c,a
-                ld      b,0
-                add     hl,bc
-                ld      (FILTAB+2),hl       ; NULBUF
-                jp      filtab_fill         ; ... and FILTAB's table (float.asm)
-
-; filtab_fill: entry (heap_cells' tail jump); the rest is float.asm ftf_a.
-filtab_fill:
-                push    de
-                ld      hl,(FILTAB)
-                ld      a,(MAXF)
-                inc     a
-                jp      ftf_a
-
 ; --- ms_todbl (basic/pubent-math.inc's; it sits here for room) -------------------
     IF BASICINT_PINS
 ; $3042: DAC becomes a double by zeroing its last four bytes; VALTYP 8, A = 8. Measured: a single,
@@ -406,7 +320,7 @@ __MEAS_LOW_END:
 ; PSET, PRESET, POINT, the sprites, VDP(n) and BASE(n).
                 include "basic/graphics.asm"
 
-; The LIST statement + the detokeniser (defines `ex_list`, `detok`).
+; LIST, LLIST and the text of a stored line.
                 include "basic/list.asm"
 
 ; Loader-side FAT12 engine over the standard DSKIO ($4010) sector interface (defines

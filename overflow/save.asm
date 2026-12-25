@@ -19,8 +19,8 @@
 ;     reaches main's eval through p0cb. So this tenant needs no cursor and no
 ;     argument marshalling: every value is already in its RAM home (CAS_WANT,
 ;     CURPTR, TSV_END, EXECPTR). Only SV_OP in and SV_STAT out ride.
-;   * The `,A` ASCII-listing path (cas_ascii_save). It drives list_walk/pchar,
-;     the page-0 detokeniser tenant, which a page-1 tenant cannot reach.
+;   * The `,A` ASCII-listing path (cas_ascii_save). It drives list_walk and pchar,
+;     which are in main page 1.
 ;   * cas_wbyte (pch_file's sink), tape_parse_name
 ;     (oo_dev_cas), cas_write_ea_header (oocas_do_out), cas_ascii_finish
 ;     (fdcc_cas_out), tape_name_emit (cas_write_ea_header's callee): all have

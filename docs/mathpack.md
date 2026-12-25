@@ -107,8 +107,8 @@ a string is `Type mismatch`), and `fn_tenant` guards `IX`, calls the entry at `O
 
 **Tokens.** The functions are `$FF`-prefixed: `RND` $88, `SIN` $89, `LOG` $8A, `EXP` $8B, `COS` $8C, `TAN` $8D, `ATN`
 $8E (`SQR` $87). The equates are in [basic/sysvars.inc](../basic/sysvars.inc) and the crunch entries in
-[basic/kwtable.inc](../basic/kwtable.inc). `^` is the single-byte operator `POW_TOKEN` ($F5): `tk_optab` in
-[basic/tokenise.inc](../basic/tokenise.inc) emits it and [basic/detok.inc](../basic/detok.inc) lists it back as `^`.
+[basic/kwtable.inc](../basic/kwtable.inc). `^` is the single-byte operator `POW_TOKEN` ($F5): one table,
+`op_chars` in [basic/tokenise.asm](../basic/tokenise.asm), serves the crunch and `LIST`.
 
 **How `^` is parsed.** There is one precedence climber in `expr.asm`. `^` is its tightest level (`CL_POW`) and every binary
 level is left-associative, so `2^3^2` is 64. Unary minus is the next level down: `ev_f_neg` parses its operand through

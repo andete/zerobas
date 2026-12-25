@@ -27,7 +27,7 @@ the screen:
 | `t.runnum` | `1 RUN 30` | `8a 20 0e 1e 00 00` | same | same |
 | `t.runvar` | `1 RUN A$` | `8a 20 41 24 00` | same | same |
 
-`$0E` is `LINENO_TOKEN`. [`basic/tokenise.inc`](../basic/tokenise.inc) arms
+`$0E` is `LINENO_TOKEN`. `basic/tokenise.inc` arms
 line-number mode on `RUN_TOKEN` and emits `$0E` for that form **and nothing
 else**, so the two forms differ in their FIRST byte on all three machines. The
 tokeniser had already done the work the decline was priced against

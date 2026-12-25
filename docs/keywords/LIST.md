@@ -218,7 +218,7 @@ The one rung not yet proven is **RAM usage**.
 ## Where it lives
 
 - [basic/list.asm](../../basic/list.asm): `ex_list` is the statement;
-  `list_walk` prints the selected lines; `ex_llist` (for
+  `list_walk` prints the selected lines, each made by `list_body` in `BUF` first; `ex_llist` (for
   [`LLIST`](LLIST.md)) shares all of it and only changes where the text goes.
 - The argument parse is `le_lstrange` in
   [overflow/lineedit.asm](../../overflow/lineedit.asm), beside `DELETE`'s parse that it

@@ -301,7 +301,7 @@ carries a row set instead of a boot failure.
 
 ## 5bis. What landed, and what it measured
 
-Shipped: [`overflow/lineno.asm`](../overflow/lineno.asm) (new page-1 tenant, index 23),
+Shipped: `overflow/lineno.asm` (new page-1 tenant, index 23),
 [`basic/program.asm`](../basic/program.asm) (the 18 B stub),
 `OVF_IDX_PARSELN` + `PLN_NUM`/`PLN_PTR`, one `ovf_p1_table` row, one
 `OVF_PARTS` prerequisite, and the data pass in

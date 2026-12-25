@@ -49,7 +49,7 @@ filed row green. See §4.1.
 
 ## 1. The site
 
-`tkf_try_exponent` in [`overflow/tkfloat.asm`](../overflow/tkfloat.asm) — sub-ROM page 0,
+`tkf_try_exponent` in `overflow/tkfloat.asm` — sub-ROM page 0,
 and the **only** copy: `basic/tokenise.inc` is `include`d by
 [`overflow/overflow.asm sis_spin`](../overflow/overflow.asm) and nothing else, and `basic/float.asm`
 keeps no crunch. So this slice does not touch the main ROM at all (§4.2).

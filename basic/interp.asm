@@ -181,22 +181,6 @@ boot_run:
                 call    autoexec_run        ; the hand-over's RUN"AUTOEXEC.BAS (cload.asm)
                 jp      repl                ; read/eval loop (never returns)
 
-; --- tokenise: ASCII line -> token stream ----------------------------------
-; A two-line dispatch stub that CALSLTs the tokeniser body in overflow ROM page 0 once
-; per line. It is a cold path (line entry and program LOAD only), so a whole-line
-; DI span is cosmetic (drifts JIFFY/TIME only). Both program.asm call sites and
-; the ASCII LOAD/MERGE/CLOAD funnel reach it through this one label.
-;   in:  HL = source line, DE = destination (page-3 RAM); the body 0-terminates.
-; Evidence: docs/spec-basic-overflow-rom-wave2-tokeniser.md.
-tokenise:
-                call    sc_inl0
-                db      low (OVF_ENTRY_BASE_P0 + 3*OVF_IDX_TOKENISE)
-                ret
-
-; The keyword -> token table is assembled in the reclaimed low region
-; (basic/main.asm), from basic/kwtable.inc. `kwtable:` is reached only via
-; `ld ix,kwtable` (match_kw, detok_kw2), so where it sits changes nothing.
-
 ; --- is_letter: CF set if A is 'A'..'Z' or 'a'..'z' (A preserved) ----------
 ; `and $DF` folds the case in place of a `call upcase`: it maps exactly $61-$7A
 ; onto $41-$5A and nothing else into that range (bit 7 is kept), so the verdict is

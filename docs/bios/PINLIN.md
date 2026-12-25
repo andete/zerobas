@@ -234,7 +234,8 @@ Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+):
   3-4 pressed it on the entry line or a separate line).
 - **[A]** Work-area cells after the call other than LINTTB, INTFLG, INSFLG, CSTYLE (AUTFLG); how far BUF is written past the 0 (16 /
   24 bytes read).
-- **[A]** The hooks H.PINL / H.QINL / H.INLI; the registers other than HL and F.
+- **[A]** The registers other than HL and F. The hooks were seen only as BASIC calls them, on the VG-8020 and the NMS 8250: PINLIN calls
+  H.PINL, and with AUTFLG set H.INLI too; QINLIN calls H.QINL and H.INLI ([linein_probe.out](../../evidence/linein_probe.out)).
 
 ## Tests that cover it
 

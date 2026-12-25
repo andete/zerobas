@@ -19,7 +19,7 @@ every one of the 217 rows below, byte for byte.** No row read `UNSTABLE`,
 
 `TODO.md` files this as **two** items. It is **one mechanism** — line-number
 mode, `branch_lineno` in
-[`basic/tokenise.inc`](../basic/tokenise.inc) — with **two rules**, and the filed
+`basic/tokenise.inc` — with **two rules**, and the filed
 description of each was wrong.
 
 1. 🔴 **The filed verb list is wrong in BOTH directions.** It names five verbs

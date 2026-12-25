@@ -99,7 +99,7 @@ def main() -> int:
     abi_seeds = sorted(load_syms(args.abi))
     isr_seeds = [s for s in args.isr_seeds.split(',') if s and s in graph]
     control = reachable(graph, abi_seeds) | reachable(graph, isr_seeds)
-    # A pinning caller does not only CALL -- it also READS. `ld de,tkf_ref32768`
+    # A pinning caller does not only CALL -- it also READS. `ld de,bounds`
     # in dcc_dexp5 puts basic/float.asm's three bound tables under a page-1
     # tenant's eyes with main page 1 switched out, and until D-PINDATA this
     # scout graded those 15 B PROMOTABLE while check_tenant_closure.py, the gate

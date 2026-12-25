@@ -26,18 +26,8 @@
 
 ; --- Page-0 tenant indices (append-only; IX = OVF_ENTRY_BASE_P0 + 3*index) --
 ; index 0 = the round-trip PING, kept as a standing discovery self-check.
-; index 1 = the whole tokeniser (basic/tokenise.inc, with its in-slot callee tk_float in
-; overflow/tkfloat.asm); the main-ROM stub is basic/interp.asm `tokenise`. tk_float is no
-; longer a dispatch target, only an internal `jp` from the co-located loop. Never
-; renumber an existing entry: a main-ROM stub hard-codes only its index.
-; index 2 = the detokeniser core (overflow/detok.asm): the token->text walk, appending into
-; DETOKBUF instead of streaming through pchar. The main-ROM stub is basic/list.asm
-; `detok`; the resident side drains DETOKBUF via print_string (so one
-; core feeds both LIST->screen and ASCII-SAVE->disk). It shares the co-located sub
-; kwtable with the tokeniser. docs/spec-basic-overflow-rom-wave3-detok.md.
+; Never renumber an entry: a main-ROM stub hard-codes only its index. 1 and 2 are free.
 OVF_IDX_PING         equ     0
-; (OVF_IDX_TOKENISE: defined in basic/sysvars.inc)
-; (OVF_IDX_DETOK: defined in basic/sysvars.inc)
 ; index 3 = the interrupt self-test tenant (overflow/overflow.asm ovf_int_selftest): checks that a
 ; page-0 tenant can run EI and have interrupts serviced through the overflow ROM's own $0038
 ; trampoline. It reads JIFFY, EIs, spins past one 50/60 Hz frame, DIs, and stores the JIFFY
@@ -55,7 +45,7 @@ OVF_IDX_PING         equ     0
 ; (OVF_IDX_STRHEAP: defined in basic/sysvars.inc)
 ; index 6 = the PRINT USING format scanner (overflow/printusing.asm): pu_to_field (emit
 ; literals, identify the next field). A pure leaf over PU_* RAM + pchar; the value-render/deref paths stay resident. Both
-; render literals into DETOKBUF (sub-local pchar re-bind); their main-ROM stubs
+; render literals into DB_WIN; their main-ROM stubs
 ; (basic/printusing.asm) drain it via print_string, so PRINT# USING is
 ; unaffected. TOFIELD returns the no-field flag in A (0=field found, 1=none).
 ; docs/spec-evict-printusing.md.
@@ -89,16 +79,6 @@ OVF_IDX_PING         equ     0
 ; IX = OVF_ENTRY_BASE_P1 + 3*OVF_IDX_ERRMSG.
 ; (OVF_IDX_ERRMSG: defined in basic/sysvars.inc)
 
-; --- Line-number scanner tenant (docs/spec-rom-region-evict-lineno.md) ---------
-; index 23 = parseln_tenant (overflow/lineno.asm): the ASCII line-number scanner dl_store runs
-; once per typed/loaded numbered line. Its body calls nothing (no BIOS, no main low
-; region, no main page 1), so it would be legal on either island; it sits on page 1
-; (the page-0 table was then full to the $0038 vector, since lifted by moving the base
-; to $0040, docs/spec-rom-region-p0base.md). Indices are an ABI and never renumber.
-; HL rides in; BC/HL come back through PLN_NUM/PLN_PTR. Reached sub-side by label
-; (ovf_p1_table `jp parseln_tenant`); only basic/program.asm `parse_lineno` computes
-; IX = OVF_ENTRY_BASE_P1 + 3*OVF_IDX_PARSELN.
-; (OVF_IDX_PARSELN: defined in basic/sysvars.inc)
 
 ; --- Boot-gate scratch (page-3 RAM, visible from either overflow ROM page) ------
 ; The PING tenants write a page-tag byte here so the boot-gate probe can confirm a

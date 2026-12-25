@@ -50,8 +50,7 @@ dl_cmd:
                 ; direct mode: crunch the whole line and execute it now, RUN and NEW as any other
                 ; docs/spec-basic-direct-ctrl.md §3: the typed line runs as a line of its own
                 ; through the run loop, so GOTO, RETURN and NEXT work from it.
-                call    dl_crunch
-                call    dl_refused          ; an error here ends the line before it starts
+                call    dl_crunch           ; an error here ends the line before it starts
                 xor     a
                 ld      (AUTFLG),a          ; a command ends an AUTO, one that is refused does not
                 ld      hl,KBFMIN           ; the `:` before the line
@@ -73,7 +72,7 @@ dl_store:
 dl_file:                                    ; a line of a text file, HL on its number: what is left
                 call    parse_lineno        ; of a number past 65529 begins the body
 dl_lnok:
-                push    bc                  ; guard line number across tokenise
+                push    bc                  ; [the line's number]
                 ; Publish the variable-region ceiling for the lineedit tenant, which
                 ; bounds the store: below STKTOP. Without it a program could grow
                 ; past HIMEM into the string and variable area.
@@ -92,9 +91,9 @@ dl_lnok:
                 add     hl,de               ; -= STK_STORE_RESERVE
                 ld      (SL_CEIL),hl
                 pop     hl
-                ld      de,TOKBUF
-                call    tokenise            ; crunch the remainder of the line
-                call    dl_refused
+                ld      d,b
+                ld      e,c
+                call    tokenise            ; the rest of the line
                 pop     bc
                 ; AUTLIN is the number of the next line, with or without an AUTO, as on the references. An AUTO
                 ; ends where there is none, past LINENO_CEIL, and does not store a line without text.
@@ -135,17 +134,8 @@ dl_quiet:
 dl_crunch:
                 call    curlin_direct
                 ld      hl,LINEBUF
-                ld      de,TOKBUF
+                ld      de,0                ; H.CRUN's line number
                 jp      tokenise
-; dl_refused -- tokenise refused the line: TKOVF is the ERR code (6 a number too big, 25 the line too long).
-; An ordinary error: `ON ERROR GOTO` gets it, as on the VG-8020, and it ends a LOAD or MERGE.
-; Evidence: probes/basic/basic_probe_prompt.py (typed_*).
-dl_refused:
-                ld      a,(TKOVF)
-                or      a
-                ret     z
-                jp      raise_error
-; (parse_lineno lives in basic/vars.asm)
 
 ; --- new_prog: clear the stored program (NEW) --------------------------------
 ; Empty program = a $0000 link word at the text base. Clobbers A, HL.
@@ -383,7 +373,7 @@ print_in_hl:                                ; " in <HL>" + CRLF: RENUM's report
 ; instead of being baked into every message.
 ;
 ; This cannot go into print_string: print_string also carries user data
-; (DETOKBUF, NUMBUF, FOUTBUF), so an escape check there would expand a phrase into
+; (BUF, NUMBUF, FOUTBUF), so an escape check there would expand a phrase into
 ; a user's own program text the moment a string literal contained a CHR$(1).
 ; Messages get their own entry.
 ;
@@ -834,132 +824,6 @@ err_stack       equ     err_mem             ; shares sl_oom's "out of memory" te
 ; err_noret / err_nofor are overflow ROM-hosted (em_noret, em_nofor; ERRFLG 3 / 1) and
 ; reached only through err_msgtab.
 
-; --- ex_read: READ <var> [, <var> ...] ---
-; Fill each variable from the next DATA item, read where it stands in the program, as typed.
-;
-; A target is any variable or array element (docs/spec-basic-readvar.md, docs/spec-basic-arylv.md), as LET and
-; INPUT take it. Its type decides: a number goes through VAL's parse, a string is taken by reference.
-ex_read:
-                ld      de,(DATPTR)
-exr_lp:                                     ; HL = on READ or the comma, DE = where reading goes on
-                inc     hl
-                push    de
-                call    req_letter          ; READ needs a variable
-                call    tgt_parse
-                ex      (sp),hl             ; [the text cursor]
-                call    data_item
-                jr      nc,exr_bad          ; no item left
-                push    hl                  ; [the item's end]
-                ex      de,hl               ; HL = the item, B = its length
-                ld      a,(VARTYPE)
-                cp      DEFTBL_STR
-                jr      z,exr_str
-                ld      a,SHOP_VAL          ; VAL's parse of the item (`1.5`, `2E3`, `&H10`, 40000)
-                call    sh_go
-                jr      nz,exr_nan
-                ld      a,c                 ; A = the type, for inp_store
-                push    hl                  ; [where the number ended]
-                call    inp_store           ; coerced as LET does (`99999` into A% is Overflow)
-                pop     hl
-                ld      de,(TKVALEND)       ; the item's end
-                call    inp_rest            ; `12X` stores 12, then is a Syntax error, as on the
-                jr      c,exr_syn           ; VG-8020 (evidence/readamp_run.out)
-                jr      exr_next
-exr_str:
-                ld      a,b
-                call    mk_rvdesc
-                call    tgt_store_desc      ; the variable points into the program
-exr_next:
-                pop     de
-                pop     hl
-                call    skip_comma          ; more variables to fill?
-                jr      z,exr_lp
-                ld      (DATPTR),de         ; only now: an error leaves the position where the
-                ret                         ; statement found it, as on the VG-8020
-exr_nan:
-                cp      6                   ; Overflow (`1E99`) is raised as it is
-                jr      z,exr_raise
-exr_syn:
-                ld      hl,(DATLIN)         ; `12X`, `"5"`, `HELLO`: a Syntax error in the DATA line. It is
-                ld      (CURLIN),hl         ; the current line from here on, as on the VG-8020
-                ld      a,2                 ; (evidence/data_error_line.out)
-                jr      exr_raise
-exr_bad:
-                ld      a,4                 ; Out of DATA
-exr_raise:                                  ; no `pop` -- raise_error resets SP
-                jp      raise_error
-
-; --- data_item: the next DATA item ---------------------------------------------
-; in:  HL = DATPTR: the end of the last item read, or the zero in front of the line where the
-;      search starts (RUN, RESTORE). (VARTYPE) = the target's type.
-; out: CF set: DE = the item's first byte, B = its length, HL = its end: a comma if another one
-;      follows. CF clear: no DATA is left. (DATLIN) = the number of the line it is in.
-; Clobbers A, C.
-;
-; The rule is measured and not symmetric (docs/spec-basic-readvar.md): leading spaces are
-; skipped, then the bytes up to the next comma or the end of the statement are the item, so
-; `DATA PAD  ,X` reads back as 'PAD  '. A leading '"' delimits instead, for a string target
-; only: `DATA "5"` into a number is refused with its quote.
-data_item:
-                ld      a,(hl)
-                cp      ','
-                jr      z,di_item
-                ld      c,DATA_TOKEN
-di_seek:
-                call    tok_skip_to
-                or      a
-                jr      nz,di_item
-                inc     hl                  ; the next line's link
-                ld      a,(hl)
-                inc     hl
-                or      (hl)
-                ret     z                   ; the program ends here (CF clear)
-                inc     hl
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)
-                inc     hl
-                ld      (DATLIN),de
-                jr      di_seek
-di_item:
-                rst     $10                 ; past the comma or DATA, and any spaces
-                ld      b,0
-                cp      '"'
-                jr      nz,di_plain
-                ld      a,(VARTYPE)
-                cp      DEFTBL_STR
-                jr      nz,di_plain
-                inc     hl
-                ld      d,h
-                ld      e,l
-di_quoted:
-                ld      a,(hl)
-                or      a
-                jr      z,di_end            ; the line's end closes it too
-                inc     hl
-                cp      '"'
-                jr      z,di_end
-                inc     b
-                jr      di_quoted
-di_plain:
-                ld      d,h
-                ld      e,l
-di_lp:
-                ld      a,(hl)
-                or      a
-                jr      z,di_end
-                cp      ','
-                jr      z,di_end
-                cp      COLON
-                jr      z,di_end
-                inc     hl
-                inc     b
-                jr      di_lp
-di_end:
-                call    skip_spaces         ; after a closing quote: `DATA "A" ,7`
-                scf
-                ret
-
 ; --- ex_restore: RESTORE [<line>] --------------------------------------------
 ; Set the DATA position to the program start, or to a given line. The optional
 ; line arrives as the $0E line-number reference (branch_lineno tokenises it).
@@ -1088,6 +952,7 @@ fat_io_eof:                                 ; EOF of the disk file whose block i
                 ld      a,4
                 jp      din_call
                 include "basic/filestmt.asm"
+                include "basic/tokenise.asm"
 
     IF BASICINT_PINS
 ; MS-BASIC's two boot locations an MSX1 disk ROM's H.RUNC handler uses (docs/archive/disk/disk-basic-hooks.md):
@@ -1100,6 +965,133 @@ fat_io_eof:                                 ; EOF of the disk file whose block i
     ENDIF
                 jp      init_ceil           ; $7D31 (basic/files.asm)
     ENDIF
+; --- ex_read: READ <var> [, <var> ...] ---
+; Fill each variable from the next DATA item, read where it stands in the program, as typed.
+;
+; A target is any variable or array element (docs/spec-basic-readvar.md, docs/spec-basic-arylv.md), as LET and
+; INPUT take it. Its type decides: a number goes through VAL's parse, a string is taken by reference.
+ex_read:
+                ld      de,(DATPTR)
+exr_lp:                                     ; HL = on READ or the comma, DE = where reading goes on
+                inc     hl
+                push    de
+                call    req_letter          ; READ needs a variable
+                call    tgt_parse
+                ex      (sp),hl             ; [the text cursor]
+                call    data_item
+                jr      nc,exr_bad          ; no item left
+                push    hl                  ; [the item's end]
+                ex      de,hl               ; HL = the item, B = its length
+                ld      a,(VARTYPE)
+                cp      DEFTBL_STR
+                jr      z,exr_str
+                call    val_read            ; the item as VAL reads it (`1.5`, `2E3`, `&H10`, 40000)
+                jr      c,exr_nan
+                push    hl                  ; [where the number ended]
+                call    inp_store           ; coerced as LET does (`99999` into A% is Overflow)
+                pop     hl
+                call    nr_char
+                pop     de                  ; the item's end
+                push    de
+                or      a
+                sbc     hl,de
+                jr      nz,exr_syn          ; `12X` stores 12, then is a Syntax error, as on the VG-8020 (evidence/readamp_run.out)
+                jr      exr_next
+exr_str:
+                ld      a,b
+                call    mk_rvdesc
+                call    tgt_store_desc      ; the variable points into the program
+exr_next:
+                pop     de
+                pop     hl
+                call    skip_comma          ; more variables to fill?
+                jr      z,exr_lp
+                ld      (DATPTR),de         ; only now: an error leaves the position where the
+                ret                         ; statement found it, as on the VG-8020
+exr_nan:
+                cp      6                   ; Overflow (`1E99`) is raised as it is
+                jr      z,exr_raise
+exr_syn:
+                ld      hl,(DATLIN)         ; `12X`, `"5"`, `HELLO`: a Syntax error in the DATA line. It is
+                ld      (CURLIN),hl         ; the current line from here on, as on the VG-8020
+                ld      a,2                 ; (evidence/data_error_line.out)
+                jr      exr_raise
+exr_bad:
+                ld      a,4                 ; Out of DATA
+exr_raise:                                  ; no `pop` -- raise_error resets SP
+                jp      raise_error
+
+; --- data_item: the next DATA item ---------------------------------------------
+; in:  HL = DATPTR: the end of the last item read, or the zero in front of the line where the
+;      search starts (RUN, RESTORE). (VARTYPE) = the target's type.
+; out: CF set: DE = the item's first byte, B = its length, HL = its end: a comma if another one
+;      follows. CF clear: no DATA is left. (DATLIN) = the number of the line it is in.
+; Clobbers A, C.
+;
+; The rule is measured and not symmetric (docs/spec-basic-readvar.md): leading spaces are
+; skipped, then the bytes up to the next comma or the end of the statement are the item, so
+; `DATA PAD  ,X` reads back as 'PAD  '. A leading '"' delimits instead, for a string target
+; only: `DATA "5"` into a number is refused with its quote.
+data_item:
+                ld      a,(hl)
+                cp      ','
+                jr      z,di_item
+                ld      c,DATA_TOKEN
+di_seek:
+                call    tok_skip_to
+                or      a
+                jr      nz,di_item
+                inc     hl                  ; the next line's link
+                ld      a,(hl)
+                inc     hl
+                or      (hl)
+                ret     z                   ; the program ends here (CF clear)
+                inc     hl
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)
+                inc     hl
+                ld      (DATLIN),de
+                jr      di_seek
+di_item:
+                rst     $10                 ; past the comma or DATA, and any spaces
+                ld      b,0
+                cp      '"'
+                jr      nz,di_plain
+                ld      a,(VARTYPE)
+                cp      DEFTBL_STR
+                jr      nz,di_plain
+                inc     hl
+                ld      d,h
+                ld      e,l
+di_quoted:
+                ld      a,(hl)
+                or      a
+                jr      z,di_end            ; the line's end closes it too
+                inc     hl
+                cp      '"'
+                jr      z,di_end
+                inc     b
+                jr      di_quoted
+di_plain:
+                ld      d,h
+                ld      e,l
+di_lp:
+                ld      a,(hl)
+                or      a
+                jr      z,di_end
+                cp      ','
+                jr      z,di_end
+                cp      COLON
+                jr      z,di_end
+                inc     hl
+                inc     b
+                jr      di_lp
+di_end:
+                call    skip_spaces         ; after a closing quote: `DATA "A" ,7`
+                scf
+                ret
+
 ; --- ex_on_error: ON ERROR GOTO <line> / GOTO 0 ---
 ; (docs/spec-basic-error-handling-s2b-packet.md §5.3.) HL enters on the ERROR token
 ; (ex_on has already peeked ON_TOKEN,ERROR_TOKEN).

@@ -4311,7 +4311,7 @@ spec [`docs/spec-basic-lnblank.md`](../docs/spec-basic-lnblank.md) §4):
 
 Implemented in `parse_lineno` + `dl_store`
 ([`basic/program.asm`](program.asm)) and `bl_acc` + `bl_done`
-([`basic/tokenise.inc`](tokenise.inc)) — **two copies of the same lookahead on
+(`basic/tokenise.inc`) — **two copies of the same lookahead on
 purpose**: the crunch body is evicted to the sub-ROM and `program.asm` stays in
 the main ROM, so no call could be shared. 61 B, all page 1.
 
@@ -4364,8 +4364,8 @@ spec [`docs/spec-basic-decblank.md`](../docs/spec-basic-decblank.md) §2):
 
 Implemented as one blank-skipping fetch (`tkf_fetch`) used at five sites: the
 mantissa digit runs, the decimal point, the exponent (marker/sign/digits) and the
-type suffix in [`overflow/tkfloat.asm`](../overflow/tkfloat.asm), plus the `'.'`-led entry
-in [`basic/tokenise.inc`](tokenise.inc). Each caller pushes the cursor first and
+type suffix in `overflow/tkfloat.asm`, plus the `'.'`-led entry
+in `basic/tokenise.inc`. Each caller pushes the cursor first and
 either discards it (accept) or restores it (reject) — the accept/reject split
 *is* the contract above. **39 B, all sub-ROM page 0**; the main ROM came out
 byte-identical.
@@ -4430,7 +4430,7 @@ spec [`docs/spec-basic-expbad.md`](../docs/spec-basic-expbad.md) §2):
   `EX` on both references) or a `DATA` body.
 
 Implemented by **deleting** the rollback in `tkf_try_exponent`
-([`overflow/tkfloat.asm`](../overflow/tkfloat.asm)): `tke_fail` and the two digit-range
+(`overflow/tkfloat.asm`): `tke_fail` and the two digit-range
 tests are gone and the commit is unconditional. The sign lookahead gained the
 same push/accept/reject shape D-DECBLANK gave every other fetch, and the
 exponent's digit fetch is left to `tke_dloop`, which already push/pops
@@ -4533,7 +4533,7 @@ question and had their digit eaten before they could ask it. 56 rows
 oracle-locked on the **VG-8020 and the CF-3300**, which agree, `--repeat 2`, past
 the echo guard, before zerobas was run on any of them.
 
-Three rules, all landing in one loop of [`tokenise.inc`](tokenise.inc):
+Three rules, all landing in one loop of `tokenise.inc`:
 
 * **R-C1** — the scan ends at **end of line**, `:` (`$3A`) or `(` (`$28`), and at
   nothing else. The terminator is left for the ordinary crunch, which is why
@@ -4600,7 +4600,7 @@ Split out of D-NAMBLANK, which filed it from two rows. 23 rows oracle-locked on
 the **VG-8020 and the CF-3300**, which agree, `--repeat 2`, past the echo guard.
 
 Two rules, both landing in one five-line dispatch arm of
-[`tokenise.inc`](tokenise.inc):
+`tokenise.inc`:
 
 * **R-D1** — a `.` arriving with the in-a-name state LIVE **continues the
   identifier**: copied verbatim, state survives, exactly as a digit does. `B.5`
@@ -4718,7 +4718,7 @@ every other variable reference in the tree goes through `var_name_key`.
 | | |
 |---|---|
 | the sub/main split — the tenant FILLS `STRSCR`, `ex_read` wraps it with `strscr_desc` and stores with `str_set_key` | **forced**, not chosen: `strscr_desc` ($2896) is in the main LOW region, switched OUT while the sub-ROM's page 0 is in. Same split `ex_input` already carries |
-| the "trailing junk ⇒ not a number" test (`,` or end-of-line, nothing else) | own rule for a sourced *behaviour*. The reference's internal test is unobserved; what is measured is that `DATA HELLO` / `READ A` is ERR 2. A `:` arm is unnecessary rather than omitted — `tk_data_rest` ([`tokenise.inc`](tokenise.inc)) ends a `DATA` body **at** a `:`, so a stored body never contains one |
+| the "trailing junk ⇒ not a number" test (`,` or end-of-line, nothing else) | own rule for a sourced *behaviour*. The reference's internal test is unobserved; what is measured is that `DATA HELLO` / `READ A` is ERR 2. A `:` arm is unnecessary rather than omitted — `tk_data_rest` (`tokenise.inc`) ends a `DATA` body **at** a `:`, so a stored body never contains one |
 
 **Deferred with its evidence, not silently dropped:** `READ A(1)` / `READ A$(1)`
 (`a.ary` / `a.arystr`) need `ex_let`'s array lvalue path (`ary_op0_resolve` /
@@ -5373,3 +5373,17 @@ a fraction is cut, a negative byte is Illegal function call, above 32767 is Over
 rows are in `basic_probe_intarg.py` and `diskbasic_probe_badfnum.py`.
 
 **Code: own design.** A real result no longer carries an integer copy in DE.
+
+## The keyword search, the tokeniser, the number reader and `LIST` rewritten (2026-12-25) — basic/tokenise.asm, basic/keyword.asm, basic/number.asm, basic/list.asm
+
+**Behaviour source: black-box measurement only.** What a typed line becomes was read from the
+published `KBUF`, and the state kept in `DONUM` / `DORES`, the hooks called and their registers
+from [`crunchflow_probe.py`](../evidence/crunchflow_probe.py) on the VG-8020 and the NMS 8250;
+where a listed line is cut from [`listlong_probe.py`](../evidence/listlong_probe.py); the speeds
+from [`listspeed_probe.py`](../evidence/listspeed_probe.py); how `VAL`, `INPUT` and `READ` read a
+number from `inpnum_probe.py` and [`val_probe.py`](../evidence/val_probe.py). No reference ROM
+byte was read, hashed or disassembled.
+
+**Code: own design.** The packed keyword table (basic/kwpack.inc) is made by
+`tools/gen_kwtable.py` from basic/kwtable.inc, and is laid out in this project's own way: a group per
+first letter, the last letter marked, the token behind it.

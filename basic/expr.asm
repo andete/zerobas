@@ -653,12 +653,10 @@ evnl_digits:
 evnl_fin:
                 push    ix
                 pop     hl
-                ld      b,255               ; it ends at a character that cannot be in it
-                ld      a,SHOP_VAL
-                call    sh_go_g             ; DE, the type, FAC as VAL; HL = behind it
+                call    val_read            ; it ends at a character that cannot be in it
                 push    hl
                 pop     ix
-                ret     z
+                ret     nc
                 jp      raise_now8          ; Overflow, or a bare `&`
 evnl_miss:
                 ld      a,(ix+0)            ; the test below reads the byte in A
@@ -960,6 +958,7 @@ ev_ret_e:                                   ; the answer is A, 0..255
                 ld      e,a
                 ld      d,0
                 jp      set_factyp2
+                include "basic/keyword.asm"
     IF BASICINT_PINS
 ; Fixed entry $4EF8: some machine-code programs `ret` into this address of the
 ; reference's BIOS area and rely on its behaviour: one stack word taken, DE and HL

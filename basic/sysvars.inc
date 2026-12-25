@@ -639,16 +639,6 @@ EXECPTR         equ     $F7C0   ; execution address   (2 bytes) -- SWPTMP+4
 ; (1 at boot, 3 after MAXFILES=3).
 ; Evidence: evidence/officialcell_probe.out.
 MAXF            equ     $F85F   ; = MAXFIL: current MAXFILES ceiling (0..FCH_CEIL); default 1 (1)
-; The tokeniser's LINE-NUMBER MODE (docs/spec-basic-lnlist.md). A branch keyword
-; (GOTO/GOSUB/THEN/RESTORE/RUN/RESUME) arms it and it runs to the end of the
-; STATEMENT, turning every digit run that would begin a numeric constant into a
-; $0E,<line> reference instead: `GOTO 1+5` is TWO line-number references on both
-; references. Cleared by anything ALPHABETIC (a reserved word or a variable name),
-; by '?'/'_' (symbols that expand to word tokens), and by ':'.
-; Same aliasing argument as TKNAME/TKRADIX/TKRTOK: a line's whole tokenise pass
-; completes BEFORE any of its tokens execute, so this is dead for the entire
-; duration of any statement's execution.
-TKLNUM          equ     $F7B6   ; tokeniser: 1 = line-number mode is armed (1)
 MRG_PTR         equ     $F7B4   ; MERGE: write cursor into LINEBUF for the current line (2)
 ; Random-access (FIELD/LSET/RSET) transient parse/store scratch, dead outside a
 ; single FIELD or LSET/RSET statement. See basic/field.asm + PROVENANCE.md §random-access
@@ -663,10 +653,6 @@ CLINK           equ     $F6EF   ; CLOAD/LOAD: saved link word of the current lin
                                 ; (= the saving machine's absolute start address of
                                 ; the line; used to derive each line's body length
                                 ; from consecutive link-word differences) (2)
-TKNAME          equ     $F6EA   ; tokeniser: 1 = previous char was part of a name
-                                ; (so a following digit stays verbatim, not crunched)
-TKRADIX         equ     $F6EB   ; tokeniser: &H/&O accumulator radix (16 or 8)
-TKRTOK          equ     $F6EC   ; tokeniser: &H/&O constant token to emit, $0C/$0B (1 B)
 ; Integers are formatted where the reference formats them: FOUTBUF (FBUFFR+1), the
 ; float formatter's own output. NUMBUF (defined after FOUTBUF, below; a forward `equ`
 ; here breaks the layout, since pasmo resolves an IF / ds on it before FOUTBUF exists)
@@ -696,13 +682,14 @@ LINEMAX         equ     255     ; 254 chars + the 0 terminator (the reference's 
 LINENO_CEIL     equ     65529
 ; The same ceiling bounds a line-number reference inside a statement, with a different response: a leading number
 ; past it is refused when typed (in a text file its last digits begin the line's body), a reference past it is split
-; (the digit that would overflow starts a fresh $0E). bl_acc and pln_scan test the accumulator before taking a digit, so the bound is the largest value that may still take one:
+; (the digit that would overflow starts a fresh $0E). lineno_read (basic/vars.asm) tests the number before it takes a digit, so
+; the bound is the smallest value that may not take one:
 ;   v*10 + d > LINENO_CEIL  <=>  v >= (LINENO_CEIL/10)+1   for d <= 9
 ; = 6553. `GOTO 65529` is one reference; `GOTO 65530` is 6553 then 0.
 ; Evidence: docs/spec-basic-lnref.md §2; docs/lnref-msx1-characterization.md §2 (measured on both references).
 LINENO_ACC_STOP equ     (LINENO_CEIL/10)+1
 ; TOKBUF is the crunch destination: the reference's own KBUF ($F41F, 318 long). Crunching expands (`0#` is two source
-; characters and nine bytes) and tk_end tests the overflow at one site, so the buffer only has to absorb the worst
+; characters and nine bytes) and tk_loop looks at the length once for each piece of the line, so the buffer only has to absorb the worst
 ; single pass: the accepted body (TOKMAX_BODY, 314) plus one step plus the terminator, at most 572 in all. No second
 ; bound is needed, because of the layout:
 ;   * KBUF (318) + BUFMIN (1) + BUF (258) are contiguous, 577 in all, so an overshoot past KBUF runs into BUF;
@@ -828,14 +815,6 @@ LOC_ROW         equ     WSTX + 1   ; 1 B: LOCATE's parsed row, pre-clamp (WSTX+1
 SVT_SP          equ     $F7C2 ; 2 B: the overflow ROM SAVE tenant's SP at dispatch, so its
                                 ; sv_tape_err aborts. At SWPTMP+6, outside CURPTR..EXECPTR, which BSAVE uses while the SAVE
                                 ; tenant runs. Borrowed: SWAP is a statement and never runs inside a BSAVE/SAVE/CSAVE.
-; --- D-EVLNO: the line-number scanner's tenant result pair --------------------
-; parse_lineno (basic/program.asm) is an overflow ROM page-1 tenant. Its two results cannot ride back in registers (CALSLT
-; owns everything on the way out), so the tenant writes them here and the resident stub reads them straight back.
-PLN_NUM         equ     $F7B0   ; 2 B: the parsed line number (BC), $FFFF if the
-                                ; BC*10+digit chain carried (pl_sat's saturation --
-                                ; dl_store's ceiling check rejects it)
-PLN_PTR         equ     $F7B2   ; 2 B: LINEBUF pointer at the body (HL)
-
 ; --- Phase 1: minimal string-variable store (own-design; see PROVENANCE.md) --
 ; String variables are keyed by the same 2-character name as numeric ones and live in the unified scalar chain
 ; [VARTAB, ARYTAB) beside the numeric scalars (basic/varfind.asm). STRMAX is a build-wide knob, consulted by string-heap body allocation.
@@ -940,8 +919,7 @@ TGT_ADDR        equ     $F667           ; $F667: the value's address (2)
 ; token constants used elsewhere here.
 TXTBASE         equ     $8001   ; text base (oracle: TXTTAB value after boot)
 ; --- The page-2 buffer window, $B700..$BFFF (D-LINEMAX §3) ------------------
-; No buffers live here any more: TOKBUF and LINEBUF moved to page 3 and DETOKBUF
-; was dropped, so TXTMAX is far above.
+; No buffers live here: the program may use it.
 ; TXTMAX, the program-text ceiling (OUT OF MEMORY threshold) on the disk build: the
 ; start of drive A's FAT image (FAT_IMG, disk/equates.inc). The disk ROM trusts
 ; that image across statements, so a CLEAR that raised HIMEM above it, or a LOAD
@@ -960,32 +938,18 @@ TXTMAX          equ     $E595   ; NOT-A-CELL: the text ceiling (= the workspace 
 TXTMAX_NODISK   equ     $F380  ; NOT-A-CELL: the diskless build's text ceiling
 ; A tape's file goes through its own block, as on the references: +6 the position in the buffer behind the header (cas_get,
 ; cas_wbyte); the search for a file through file 0's. CASPRV holds a byte that was read and given back.
-; The renderers write a one-page window instead of a full buffer. The sub-side
-; pchar (overflow/detok.asm) discards the first DB_SKIP rendered bytes, stores what
-; fits, and sets DB_MORE for anything past the window; the resident detok
-; (basic/list.asm) runs LIST's renderer again from there until DB_MORE stays clear. An ordinary line renders once. The DB_* and
-; DT_* cells live in BUF and are valid only within one statement.
-DB_WIN          equ     $F600   ; the render window, one page (94 B)
-DB_WINSZ        equ     94      ; window size; one byte is kept for the terminator
-DB_SKIP         equ     $F5E8   ; rendered bytes still to discard (2 B)
-DB_MORE         equ     $F5F6   ; 1 = the render ran past the window (1 B)
-; Resumption: LIST resumes at a token rather than re-rendering the whole line per
-; window (too slow for a 250 x `?` line). detok's main loop marks each token start
-; (DT_TOK) and counts that token's output (DT_TOKN); pchar, when the window fills
-; during a resumable render, records the resume point and ABORTS the render (SP
-; back to DB_SP); the next window starts at that token, skipping only its
-; already-drained bytes. Linear.
-DB_RESSKIP      equ     $F5EA   ; resume: bytes of the resume token already drained (2 B)
-DB_SP           equ     $F5EC   ; the render's SP to abort to (2 B)
-DT_TOK          equ     $F5EE   ; detok: the current token's start in the line (2 B)
-DT_TOKN         equ     $F5F0   ; detok: bytes the current token has emitted (2 B)
-DB_RESPTR       equ     $F5F2   ; resume: the token to restart at (2 B)
+; PRINT USING's scanner in the overflow ROM writes into a one-page window (pchar, overflow/printusing.asm), and main prints it. Text
+; that does not fit sets DB_MORE, and the scanner is called again where it stopped. The cells live in BUF and are valid only
+; within one statement.
+DB_WIN          equ     $F600   ; the window, one page (94 B)
+DB_WINSZ        equ     94      ; its size; one byte is kept for the terminator
+DB_MORE         equ     $F5F6   ; 1 = there is more than the window holds (1 B)
     IF (DB_WIN / 256) != ((DB_WIN + DB_WINSZ - 1) / 256)
                 db      DB_WIN_MUST_SIT_IN_ONE_PAGE__PCHAR_COMPARES_THE_LOW_BYTE
     ENDIF
 ; --- Variables and arrays (basic/varfind.asm, basic/files.asm; docs/concepts/variables.md)
 ; Work cells of the search and of an array reference. They share bytes with scratch that is never live while
-; a statement evaluates: the tokeniser's (TKNAME / TKRADIX / TKRTOK), CLOAD's and BLOAD's (CLPTR / CLINK /
+; a statement evaluates: CLOAD's and BLOAD's (CLPTR / CLINK /
 ; RUNFLAG) and store_line's (SL_NUM / SL_SLOT / SL_SIZE / SL_TOK).
 ; The number of subscripts is not limited: they are collected on the stack, as the reference does (ERR=0 at 120
 ; subscripts). Evidence: docs/spec-basic-arrdim-c.md; docs/arrdim-c-vg8020-characterization.md §1.
@@ -1075,7 +1039,7 @@ TIME_TOKEN      equ     $CB     ; TIME -- the software-clock pseudo-variable, a 
 ;
 ; $A2/$A3/$A4 are also STICK/STRIG/PDL, which are $FF-prefixed FUNCTION tokens
 ; (same byte value, different namespace, as ASC_TOKEN $95 / ON_TOKEN $95). The
-; tokeniser is safe (match_kw is full-keyword); the detokeniser must keep the two
+; tokeniser is safe (match_kw is full-keyword); LIST must keep the two
 ; apart in both directions.
 LOCATE_TOKEN    equ     $D8     ; LOCATE [col][,[row][,cursor]]
 SWAP_TOKEN      equ     $A4     ; SWAP a,b   (== PDL_TOKEN's byte, other namespace)
@@ -1332,10 +1296,7 @@ LE_OP_DELRANGE          equ 2   ; lineedit: DELETE <lo>-<hi> -- parse SL_TOK, th
                                 ; unlink every line in [SL_DELLO, SL_DELHI]
 LE_OP_LSTRANGE          equ 3   ; lineedit: LIST <lo>-<hi> -- parse only.
                                 ; Fills LST_LO/LST_HI from LST_PTR and returns; the
-                                ; walk stays resident, because it prints through
-                                ; main page-1 pchar and CALSLTs the page-0
-                                ; detokeniser, neither reachable from a page-1
-                                ; tenant (spec-basic-listrange.md §3.1).
+                                ; walk is main's list_walk.
                                 ; Status: 0 = ok, 2 = R-LS6 trailing junk.
 ; --- D-EDITVERB (docs/spec-basic-editverb.md) -------------------------------
 ; LLIST shares LIST's parse: all twenty range shapes answer identically under
@@ -1369,8 +1330,8 @@ SL_DELHI        equ     SL_SIZE         ; DELETE: high end of the range (2)
 SL_DELPTR       equ     SL_TOK          ; DELETE: the statement cursor, on the token
 
 ; LIST <range> is a third namespace on the same three cells. DELETE's range dies
-; inside one ovf_call; LIST's must survive the whole list_walk, which CALSLTs
-; the page-0 detokeniser per line and, reached from ascii_save / cas_ascii_save,
+; inside one ovf_call; LIST's must survive the whole list_walk, which,
+; reached from ascii_save / cas_ascii_save,
 ; runs the FAT12 disk writer or the cassette block writer. So the question is
 ; whether anything on any of those paths touches these cells:
 ;
@@ -1378,7 +1339,7 @@ SL_DELPTR       equ     SL_TOK          ; DELETE: the statement cursor, on the t
 ;
 ; finds readers only in basic/program.asm (store_line, ex_delete), overflow/lineedit.asm
 ; (le_store, le_delrange, prog_find_del, delete_at, open_gap) and overflow/pgmedit.asm
-; (pe_delete writes SL_DELPTR). No detok, save, FAT or cassette path appears, and
+; (pe_delete writes SL_DELPTR). No LIST, save, FAT or cassette path appears, and
 ; one ovf_call reaches exactly one LE_OP, so a store, a delrange and a listrange
 ; are never in flight together.
 LST_LO          equ     SL_NUM          ; LIST: low end of the range (2)
@@ -1400,7 +1361,6 @@ RN_PTR          equ     $F5E4           ; RENUM: the reference-pass cursor (2)
 RN_NEW          equ     AUTLIN          ; RENUM: first new line number (2); its head puts AUTO's back
 RN_OLD          equ     $F5E6           ; RENUM: old line to start renumbering at (2)
 RN_INC          equ     AUTINC          ; RENUM: increment (2); as RN_NEW
-TKDCOUNT        equ     $F7FF   ; classification digit count = D, saturating (1)
 ; --- D-LPTVERB: the printer column ------------------------------------------
 ; LPOS(n)'s source, and LPRINT's flush condition. 0-based: 0 = the printer head
 ; is at the start of a line.
@@ -1754,15 +1714,10 @@ FN_BLK          equ     FN_CELLS + FN_AREA  ; the whole frame, cells first
 ; Own-choice RAM for the float pack: transient scratch, dead between uses.
 FACTYP          equ     $F663   ; 2=int / 4=single / 8=double (1)
                                   ; the reference's VALTYP (the same 2/4/8 code; = VALTYP_PUB)
-; TKOVF: the tokeniser's crunch-time reject -- 0 = ok, else the ERR CODE (6 a float
-; literal, 25 body too long). dl_refused (basic/program.asm) raises it as it is. The
-; width stays on the equ line: spread over a continuation, the width reader took a
-; number from the middle of the prose.
-TKOVF           equ     $F7C5   ; tokeniser reject code, 0 = ok (1 B)
 ; FAC is the published DAC: the 8 bytes are the same MSX BCD layout as the tokenised
 ; literal and as DAC. Every FAC user is offset-internal (FAC+0..+6) and FACTYP is
 ; addressed on its own (cl_shift, dac_dbl), so nothing depends on FAC
-; sitting after FACTYP/TKOVF.
+; sitting after FACTYP.
 FAC             equ     $F7F6   ; float accumulator = DAC: value bytes as tokenised (8)
     IF DAC != FAC
                 db      DAC_MUST_BE_FAC
@@ -1805,51 +1760,9 @@ VALTYP_PUB      equ     $F663   ; published value type: 2 int / 4 single / 8 dou
 PRMWANT         equ     $F73D   ; nonzero = print the prompt (1)
 FOUTBUF         equ     FBUFFR+1 ; flt_out formatter output scratch (24)
 NUMBUF          equ     FOUTBUF ; PRINT / STR$ / LIST / HEX$: integer-format scratch (8 of its 24 B, 0-term)
-TKDIG           equ     $F82A   ; tokeniser/formatter: significant-digit array, $F82A..$F841
-                                ; one decimal digit value (0-9) per byte (24)
-; tk_float single-literal scan state; transient, dead between literals. See
-; overflow/tkfloat.asm tk_float for field semantics.
-TKPOS           equ     $F842   ; running digit-position counter (1)
-TKINTLEN        equ     $F843   ; integer-part digit count = P (1)
-TKHAVESIG       equ     $F844   ; 1 once the first nonzero digit is seen (1)
-TKNZPOS         equ     $F7FE   ; position of the first nonzero digit = f (1)
-TKSTORED        equ     $F800   ; digits actually written to TKDIG, capped 24 (1)
-TKFLAGS         equ     $F801   ; bit0=dot bit1=exp bit2=expD bit3=! bit4=# bit5=% (1)
-TKEXP           equ     $F845   ; signed explicit exponent, saturated +-9999 (2)
-TKEXPD          equ     $F847   ; 1 = the exponent marker being parsed is D/d (1)
-TKEXPSIGN       equ     $F848   ; 1 = the exponent being parsed is negative (1)
-TKPC            equ     $F802   ; target precision digit count: 6 / 14 (1)
-TKDEXP          equ     $F849   ; signed dec_exp, pre-/post-round (2)
-TKLEAD          equ     $F803   ; computed lead byte (sign+excess-64 exponent) (1)
-; flt_out formatter scratch; transient, dead between PRINT items. flt_fmt unpacks FAC's
-; digits into FO_DIG.
-; flt_out never runs concurrently with tk_float, because neither can reach the other
-; (do not assume tokenising finishes before statements run: `VAL` calls tk_float at
-; statement time, from inside an expression a PRINT may be formatting):
-;   * tk_float calls only its own tkf_* helpers plus the sub-local `upcase` /
-;     `cmp16_bits` clones. It never reaches the evaluator or PRINT, so no flt_out
-;     can start inside a scan.
-;   * flt_out/flt_fmt calls only flo_* and print_string. It never reaches VAL, so no scan can start
-;     inside a format.
-; So every use is a completed call, and the cells are dead across the boundary in both
-; directions. fn_strd calling flt_fmt directly is still strictly sequential: VAL
-; finishes, then the formatter runs.
-; The VAL-mode SOURCE BOUND for tk_float is aliased onto the formatter's FOSIGCOUNT,
-; which is written only by flt_out and does not appear in `overflow/tkfloat.asm`, so it is dead
-; for the whole of a tk_float scan. 0 = no bound (ordinary tokenising); otherwise the
-; first address PAST the source. `tokenise` clears it on entry, so only VAL can set it.
-TKVALEND        equ     $F804   ; VAL-mode source bound, 0 = unbounded (2)
+; flt_out's scratch, dead between PRINT items. flt_fmt unpacks DAC's digits into FO_DIG.
 FOSIGCOUNT      equ     $F804   ; significant digit count = s, trailing zeros
                                 ; stripped (1)
-
-; tk_float's own final-encode helpers (tkf_int_value/tkf_calc_and_round/
-; tkf_emit_mantissa) all use HL as scratch to walk TKDIG -- but HL is also
-; tk_float's LIVE SOURCE CURSOR, which tk_loop needs back, unclobbered, the
-; moment control returns to it. TKSRCSAVE parks the post-scan source cursor
-; across those calls (simpler and less error-prone than juggling stack push/pop
-; order against the also-stacked TOKBUF dest cursor). See tkf_classify / the
-; tkf_go_int / tkf_single / tkf_double tails.
-TKSRCSAVE       equ     $F84B   ; (2)
 
 ; --- The float operations' scratch --------------------------------------------
 ; docs/mathpack.md. The operands are DAC and ARG, packed doubles with a guard digit behind
@@ -1874,14 +1787,10 @@ MULTPLR         equ     $F82C   ; mul16x16_32: multiplier operand, shifted in pl
 MUL32           equ     $F82E   ; mul16x16_32: 32-bit unsigned product, LE
                                 ; (low16 then high16) (4)
 CVT_MODE        equ     $F7FE   ; domain_convert_core: 0 = the strict signed domain,
-                                ; 1=address domain; aliases tk_float's TKNZPOS
-                                ; (tk_float calls nothing) (1)
+                                ; 1=address domain (1)
 ; --- overflow ROM dispatch (subrom S2b, docs/spec-basic-overflow-rom.md §3c/§3g) ---------
 ; The slot is the build constant OVF_SLOT; no cell says that the overflow ROM is there, the start-up looks once.
-DB_CUR          equ     $F5F4   ; detok: the DETOKBUF write cursor, held across (2 B)
-                                ; the whole sub-side walk (the core clobbers DE/HL, so
-                                ; the cursor cannot live in a register); lives in BUF, so
-                                ; idle outside a LIST/ASCII-SAVE. (2)
+DB_CUR          equ     $F5F4   ; where the next character goes in DB_WIN (2 B)
 ; --- interrupt trampoline (subrom trampoline slice, docs/spec-basic-overflow-rom-trampoline.md) ----
 ; The overflow ROM's $0038 interrupt vector goes through CLPRIM (overflow/overflow.asm ovf_isr); no RAM stub is involved.
 ; Evidence: evidence/wszero_s7_rich_bisect3.out.
@@ -1911,8 +1820,7 @@ RND_SEED        equ     RNDX+1  ; packed BCD, MSD-first, 7 bytes ($F858..$F85E)
 VARTYPE         equ     $F87C   ; var_name_key: the resolved type (2/4/8) of the just-parsed name's suffix
                                 ; (unsuffixed -> the per-letter default type, DEFTBL). Read by ev_f_var/
                                 ; ev_f_varptr/ex_let right after var_name_key. Over NLONLY (idle on zerobas and
-                                ; C-BIOS), not the DAC tail: READ resolves its target (this cell) before
-                                ; tk_float parses the DATA item over TKDCOUNT (1)
+                                ; C-BIOS) (1)
 ; --- Math float pack, slice F3 S3b RAM ------------------
 ; docs/concepts/variables.md. The per-letter DEFTBL: a 26-byte map (index name0-'A', A..Z)
 ; holding the default type of an unsuffixed name starting with that letter: 2 int / 4 single / 8 double /
@@ -1957,15 +1865,12 @@ SQR_Q           equ     DIVPAD          ; fp_sqrt: the root's digits and the 5 b
 ; definition of the overflow ROM ABI; both builds include it.
 OVF_ENTRY_BASE_P0 equ $0040  ; overflow ROM page-0 jp-table base, above the fixed $0038 IM1 vector
                                 ; (the one definition; overflow/equates.inc uses it)
-OVF_IDX_TOKENISE  equ 1      ; the whole tokeniser tenant (basic/tokenise.inc + overflow/tkfloat.asm)
-OVF_IDX_DETOK     equ 2      ; the detokeniser core (overflow/detok.asm); main-ROM stub basic/list.asm `detok`
 OVF_IDX_INTTEST   equ 3      ; the interrupt self-test tenant (overflow/overflow.asm ovf_int_selftest): runs EI, spins
                                 ; > 1 frame, returns the JIFFY delta in OVF_INT_DELTA (a gate asserts it is >= 1)
 ; The string tenant's operations, basic/str-engine.asm sh_go -> overflow/strheap.asm she_table.
 SHOP_GC         equ     0       ; collect garbage
 SHOP_MID        equ     1       ; the MID$ statement's store
-SHOP_VAL        equ     2       ; the number in a text, as VAL reads it
-SHOP_FRE        equ     3       ; FRE(""): collect, then the free string space
+SHOP_FRE        equ     2       ; FRE(""): collect, then the free string space
 OVF_IDX_STRHEAP   equ 5      ; the string-heap engine (overflow/strheap.asm strheap_engine), a pure-RAM leaf.
                                 ; Main-ROM stubs: basic/str-engine.asm `call_strheap` + one SH_* wrapper per op.
                                 ; Op 0 (ALLOC) is not issued by main.
@@ -1991,7 +1896,7 @@ OVF_IDX_TAN       equ 8      ; fp_tan tenant (overflow/fp_sin.asm): SIN(x)/COS(x
 OVF_IDX_RND       equ 9      ; fp_rnd tenant (overflow/fp_rnd.asm): the 14-digit BCD LCG advance;
                                 ; main-ROM stub basic/expr.asm `fn_rnd`
 OVF_IDX_PUEMIT    equ 16     ; pu_emit_tenant (overflow/printusing.asm): PRINT USING's numeric PAD + EMIT,
-                                ; built into DETOKBUF for the resident stub to drain (it cannot call pchar
+                                ; built into DB_WIN for main to print (it cannot call pchar
                                 ; itself, hence the buffer, as pu_to_field does). page-0 index space.
 OVF_IDX_PUSIGN    equ 15     ; pu_sign_tenant (overflow/printusing.asm): PRINT USING's `+` / `-` sign
                                 ; placement. page-0 index space; pure RAM work over NUMBUF + PU_FLAGS, no
@@ -2035,11 +1940,6 @@ OVF_IDX_ERRMSG    equ 22     ; errmsg_tenant (overflow/errmsg.asm): the fourteen
                                 ; OVF_ENTRY_BASE_P1 + 3*OVF_IDX_ERRMSG.
 OVF_IDX_PUNUM     equ 24     ; pu_num_tenant (overflow/punum.asm): PRINT USING's numeric renderer. page 1,
                                 ; because it calls flt_fmt in the main low region.
-OVF_IDX_PARSELN   equ 23     ; parseln_tenant (overflow/lineno.asm): the ASCII line-number scanner `dl_store`
-                                ; runs once per typed/loaded numbered line. page 1: the body calls nothing at
-                                ; all, so it needs neither island's privilege, and the page-0 table is full to
-                                ; the $0038 vector (overflow/overflow.asm). Marshals BC/HL back through PLN_NUM/PLN_PTR;
-                                ; HL rides in through ovf_call. Sole caller basic/program.asm `parse_lineno`.
 OVF_IDX_GRPPRT    equ 29     ; grpprt_tenant (overflow/grpprt.asm): one byte of PRINT # to OPEN "GRP:",
                                 ; E = the byte. page 1: it CALSLTs the graphics tenant's plot on this ROM's
                                 ; page 0 (BIOS is page 0).
@@ -2074,10 +1974,6 @@ MSGESC_SUB      equ     6       ; body = this byte alone -> the overflow ROM ten
     IF BUFTX < STRSCR + 9 || FOR_CUR + FOR_FRAME > BUFTX + 57 || PU_DEC + 1 > BUFTX + 57 || GFX_DEXP + 40 > BUFTX + 57
                 db      S14D_BUFTX_GUESTS_OUTSIDE_THEIR_57_BYTES
     ENDIF
-    IF TKVALEND + 2 > HOLD8
-                db      S11_TOKENISER_CELLS_OVERRAN_INTO_HOLD8
-    ENDIF
-
 ; --- D-WSZERO S12: the overlay-fit guards --------------------------------------
 ; Transient cells overlay four hosts whose own users provably never run while they are live: BUF (the graphics
 ; draw-phase cells DRAW never touches, + RENUM), the DEF FN shadow slots (statement-only cells with no
@@ -2089,12 +1985,6 @@ MSGESC_SUB      equ     6       ; body = this byte alone -> the overflow ROM ten
     ENDIF
     IF PU_NUM < FN_PAREA
                 db      S12_FN_GUESTS_BELOW_THE_SHADOW_SLOTS
-    ENDIF
-    IF TKLNUM + 1 > FN_PAREA_CEIL
-                db      S12_FN_GUESTS_OVERRAN_THE_SHADOW_SLOTS
-    ENDIF
-    IF (high TKDIG) != (high (TKDIG + 23))
-                db      S12_TKDIG_CROSSES_A_PAGE__DETOK_CP_LOW_TKDIG
     ENDIF
 ; co-live pairs (one routine holds both): they may NOT share a byte
     IF SQR_Q + 9 > ARG
@@ -2109,17 +1999,7 @@ MSGESC_SUB      equ     6       ; body = this byte alone -> the overflow ROM ten
     IF FPD_PB < DIVREM + 8 || FPD_SLOT + 1 > DIVREM + 15
                 db      DIVPACK_FPD_CELLS_OUTSIDE_DIVREMS_SPARE_BYTES
     ENDIF
-    IF TKOVF != FBUFFR
-                db      S12_TKOVF_LEFT_FBUFFR_0
-    ENDIF
-
 ; --- D-WSZERO S14a (2026-10-16): the overlay-fit guards ------------------------
-    IF MC_TYPE + 1 > TKVALEND
-                db      S14A_DAC_TAIL_GUESTS_OVERRAN_INTO_TKVALEND
-    ENDIF
-    IF CVT_MODE != TKNZPOS || TKSTORED + 3 != MC_TYPE
-                db      S14A_DAC_TAIL_GUESTS_MUST_NOT_SHARE_A_BYTE
-    ENDIF
     IF RVDESC != TEMPBASE || TEMPBASE + 3 != FRETOP
                 db      S14A_RVDESC_MUST_BE_DSCTMP_AT_THE_TEMP_POOLS_TOP
     ENDIF
@@ -2129,8 +2009,8 @@ MSGESC_SUB      equ     6       ; body = this byte alone -> the overflow ROM ten
     IF DB_WIN + DB_WINSZ > LINEBUF + 256
                 db      S14B_RENDER_WINDOW_OVERRAN_BUFS_FIRST_256_BYTES
     ENDIF
-    IF DB_SKIP < RN_OLD + 2
-                db      S14B_DETOK_CELLS_OVERLAP_THE_WINDOW_OR_S12S_BUF_GUESTS
+    IF DB_CUR < RN_OLD + 2 || DB_CUR + 2 > DB_MORE || DB_MORE + 1 > DB_WIN
+                db      S14B_WINDOW_CELLS_OVERLAP_THE_WINDOW_OR_S12S_BUF_GUESTS
     ENDIF
 
 ; --- D-WSZERO S14c (2026-10-16): the WSTX guards ---------------------------------

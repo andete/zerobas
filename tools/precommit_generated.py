@@ -13,7 +13,7 @@ tier_table.py on a stale knife pin after a ROM change) the commit goes ahead wit
 the check of record, and blocking here would hide the real cause. Generators read the WORKING tree; the gate, which
 builds from the commit, is what proves the pair.
 
-ROM sources (basic/kwidx.inc) are deliberately NOT here: a ROM byte is rebuilt on purpose, not by a hook.
+ROM sources (basic/kwpack.inc) are deliberately NOT here: a ROM byte is rebuilt on purpose, not by a hook.
 
 THE ROADMAP IS ONE FILE PER ITEM (2026-11-23, tools/todo_items.py): todo/open/<id>.md, todo/done/<id>.md, and
 TODO.md GENERATED WHOLE from them since 2026-12-05 (an open and a done index, no prose). So (1) an item file is an

@@ -3,9 +3,9 @@
 
 **Status: ✅ IMPLEMENTED + GATED 2026-07-11.** Signed off then shipped this
 session. The whole tokeniser body (`tokenise`/`tk_*`/`tk_hex`/`match_kw`/
-`branch_lineno`) was extracted to [`basic/tokenise.inc`](../basic/tokenise.inc) and evicted
+`branch_lineno`) was extracted to `basic/tokenise.inc` and evicted
 to sub-ROM page 0 ([`overflow/overflow.asm`](../overflow/overflow.asm) index 1 = `OVF_IDX_TOKENISE`),
-reunited with the wave-1 `tk_float` crunch ([`overflow/tkfloat.asm`](../overflow/tkfloat.asm),
+reunited with the wave-1 `tk_float` crunch (`overflow/tkfloat.asm`,
 now an in-slot callee). The repack main ROM keeps only a two-line `tokenise`
 dispatch stub ([`basic/interp.asm`](../basic/interp.asm)); the lean 16 KB cart
 assembles the body inline, byte-identical. Wave 1's per-literal CALSLT +
@@ -23,7 +23,7 @@ Slice spec for the sub-ROM arc
 ([spec-basic-overflow-rom.md](spec-basic-overflow-rom.md)); on sign-off it folds in as the
 successor to §5's "S3 — eviction wave 1" (which shipped as the `tk_float` crunch,
 not `float.asm` — see the arc memory). Cross-refs: wave-1 tenant
-[`overflow/tkfloat.asm`](../overflow/tkfloat.asm), dispatch [`basic/ovfcall.asm`](../basic/ovfcall.asm),
+`overflow/tkfloat.asm`, dispatch [`basic/ovfcall.asm`](../basic/ovfcall.asm),
 the tokeniser [`basic/interp.asm init`](../basic/interp.asm).
 
 ---
@@ -79,7 +79,7 @@ already routes to `tk_float` (sub), so **`tk_number` is not needed sub-side** �
 integers exit through `tkfloat.asm`'s `tkf_emit_int_bc`. (`tk_number` stays in the
 resident/lean source, still assembled for the lean cart.)
 
-**Already sub-side:** the `tk_float` crunch ([`overflow/tkfloat.asm`](../overflow/tkfloat.asm)) —
+**Already sub-side:** the `tk_float` crunch (`overflow/tkfloat.asm`) —
 becomes an in-slot callee of the co-located loop.
 
 **Pure-leaf clones needed sub-side** (duplicate, byte-identical — resident copies
@@ -104,8 +104,8 @@ unchanged, exactly as the wave-1 crunch already relies on.
 ## 4. The keyword table — MUST duplicate, cannot move (the sharp trap)
 
 `kwtable` is **shared**: read by `match_kw` (tokenise, evictable) **and** by
-`detok_kw`/`detok_kw2` for **LIST** ([`basic/detok.inc detok_kw`](../basic/detok.inc),
-[`basic/detok.inc detok_kw2`](../basic/detok.inc)). LIST is I/O-bound (CHPUT) → **resident,
+`detok_kw`/`detok_kw2` for **LIST** (`basic/detok.inc detok_kw`,
+`basic/detok.inc detok_kw2`). LIST is I/O-bound (CHPUT) → **resident,
 cannot go sub-side**. A page-0 sub tenant cannot see the main-ROM page-0 low
 region either. Therefore:
 

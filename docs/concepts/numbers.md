@@ -264,10 +264,10 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 
 ## How zerobas does it
 
-A literal is converted once, when the line is typed: `tk_float` in
-[overflow/tkfloat.asm](../../overflow/tkfloat.asm) applies the digit-count rules and
-emits token `$1D` + 4 value bytes or `$1F` + 8; `&H`/`&O` become `$0C`/`$0B` +
-16 bits ([basic/tokenise.inc](../../basic/tokenise.inc)). At run time integers
+A literal is converted once, when the line is typed: `val_read` in
+[basic/number.asm](../../basic/number.asm) collects the digits in `DAC`, applies the digit-count rules, and
+[basic/tokenise.asm](../../basic/tokenise.asm) stores the result behind a token: `$1D` + 4 value bytes or `$1F` + 8;
+`&H`/`&O` become `$0C`/`$0B` + 16 bits. `VAL`, `INPUT` and `READ` use the same reader. At run time integers
 stay on a 16-bit path; floats use the accumulator, which is the published `DAC`
 at `&HF7F6`, where `USR` machine code finds its argument.
 [basic/dacmath.asm](../../basic/dacmath.asm) holds `fp_add`, `fp_sub`,

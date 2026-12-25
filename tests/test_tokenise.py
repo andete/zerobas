@@ -40,7 +40,7 @@ def crunch(m, text, n):
     # line number in $0E,<lo>,<hi>), so scanning for a terminator would truncate.
     m.poke(SRC, text.encode("ascii") + b"\x00")
     m.mem[DST:DST + 64] = b"\x00" * 64
-    m.call("tokenise", hl=SRC, de=DST)
+    m.call("tk_state0", hl=SRC, de=DST)
     return list(m.mem[DST:DST + n])
 
 
@@ -109,16 +109,12 @@ def run():
     m.mem[tb:tb + 900] = bytes([mark]) * 900
     line = "A=" + "0#+" * 82 + "0#"
     m.poke(SRC, line.encode("ascii") + b"\x00")
-    m.call("tokenise", hl=SRC, de=tb)
-    # D-WSZERO slice 3: the tokeniser's own scratch cells (TKRADIX, TKRTOK ...) now
-    # sit in PARM1 ($F6E8+), inside this 900-byte scan -- they are not the crunch's
-    # reach, so the moved block is skipped.
-    # The block is bounded by PARM1's own published start.
-    lo_skip, hi_skip = 0xF6E8, s["SL_CEIL"] + 1
-    reach = max(i for i in range(900) if m.mem[tb + i] != mark
-                and not lo_skip <= tb + i <= hi_skip)
+    m.trap_raise_now()
+    m.raised = 0
+    m.call("tokenise", hl=SRC, de=10)
+    reach = max(i for i in range(900) if m.mem[tb + i] != mark and tb + i not in (s["DONUM"], s["FACTYP"]))
     for label, got, want in (("crunch reach <= TOKBUFSZ-1", reach <= s["TOKBUFSZ"] - 1, True),
-                             ("crunch refuses it (TKOVF)", m.mem[s["TKOVF"]], 25)):
+                             ("the line is refused", m.raised, 25)):
         ok = got == want
         fails += not ok
         print(f"{'PASS' if ok else 'FAIL'}  {label:28} -> {got!r} (reach {reach})"
@@ -127,7 +123,7 @@ def run():
     # D-ASCTAPESPD round 2: match_kw returns "no keyword" at once for a source
     # char outside A..Z, which is only the same answer as the full walk while
     # EVERY kwtable keyword starts with a letter. A non-letter keyword added
-    # later must also remove that reject (basic/tokenise.inc match_kw).
+    # later must also remove that reject (basic/keyword.asm match_kw).
     import re
     firsts = [m.group(1)[0] for m in (re.match(r'\s+db\s+\d+,\s*"([^"]*)"', ln)
               for ln in open(os.path.join(ROOT, "basic", "kwtable.inc"))) if m]

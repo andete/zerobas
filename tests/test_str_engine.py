@@ -120,7 +120,7 @@ def run():
         exec_stmt's per-statement boundary (str_eval bypasses it)."""
         m.poke(SRC, text.encode("ascii") + b"\x00")
         m.mem[TOKBUF:TOKBUF + 96] = b"\x00" * 96
-        m.call("tokenise", hl=SRC, de=TOKBUF)
+        m.call("tk_state0", hl=SRC, de=TOKBUF)
         m.poke_w(TEMPPT, TEMPPOOL)
         m.poke_w(STRPTR, 0)
         m.raised = 0       # D-STRLONG: exec_stmt clears the pending-error

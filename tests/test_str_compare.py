@@ -127,7 +127,7 @@ def run():
     def tok(text):
         m.poke(SRC, text.encode("ascii") + b"\x00")
         m.mem[TOKBUF:TOKBUF + 192] = b"\x00" * 192
-        m.call("tokenise", hl=SRC, de=TOKBUF)
+        m.call("tk_state0", hl=SRC, de=TOKBUF)
 
     m.trap_raise_now()   # routines are called, not run (msxtest)
 
@@ -272,7 +272,7 @@ def run():
         for lineno, body in lines:
             mm.poke(SRC, body.encode("ascii") + b"\x00")
             mm.mem[TOKBUF:TOKBUF + 192] = b"\x00" * 192
-            mm.call("tokenise", hl=SRC, de=TOKBUF)
+            mm.call("tk_state0", hl=SRC, de=TOKBUF)
     # 🔴 D-TXTCEIL: `store_line` now bounds the store against `SL_CEIL`, a RAM
     # cell that `dl_store` publishes on the real machine (from
     # STKTOP). These tests call `store_line` DIRECTLY, so they must

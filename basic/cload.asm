@@ -39,7 +39,7 @@
 ;       1 RUN 30   ->  8a 20 0e 1e 00 00      RUN_TOKEN ' ' $0E + word 30
 ;       1 RUN A$   ->  8a 20 41 24 00         RUN_TOKEN ' ' "A$"
 ;
-; basic/tokenise.inc emits LINENO_TOKEN ($0E) only for the number form, so a test for
+; basic/tokenise.asm emits LINENO_TOKEN ($0E) only for the number form, so a test for
 ; $0E separates them. A non-quote argument must not fall to `jp run_prog`: it would
 ; eat the argument and restart the program forever, where the CF-3300 answers
 ; `File not found in 30`.
@@ -128,6 +128,8 @@ load_commit_prog:
 
 err_prog_mem    equ     err_mem             ; shares sl_oom's "Out of memory"
                                             ; (program.asm): identical bytes.
+
+                include "basic/arrays.asm"
 
 ; newstt_go -- NEWSTT ($4601) for code outside BASIC (basic/vars.asm). That code may have loaded a program first
 ; (a disk ROM's H.BINL sets VARTAB and has the lines relinked at $4253). Then the statement runs, and what follows

@@ -69,7 +69,7 @@ storing/executing nothing. `TOKBUF` is sized **315** bytes (314 + terminator).
   established precedent for "crunch failed, never execute or store".
 
 **Where the check goes.** Bounding every emit site in
-[`tokenise.inc`](../basic/tokenise.inc) is expensive and easy to miss one. A
+`tokenise.inc` is expensive and easy to miss one. A
 single test at the top of `tk_loop` is enough if the buffer carries slack for the
 largest single emission — a double literal is 9 bytes
 ([`sysvars.inc DBL_TOKEN`](../basic/sysvars.inc)), the largest of any one step — so
@@ -265,7 +265,7 @@ this spec never mentioned it. [`spec-basic-overflow-rom-wave3-detok.md`](spec-ba
 §0.2 derives its 512 bytes as *"every char a `?`→PRINT (5× per char) = 95×5 = 475"*,
 and that spec's §5 **considered the 255-character case explicitly and dismissed it**
 because "the source line is capped at 96 bytes, not 255". R-1 removes that premise.
-[`overflow/detok.asm pchar`](../overflow/detok.asm)'s `pchar` says in as many words: *"No
+`overflow/detok.asm pchar`'s `pchar` says in as many words: *"No
 overflow check (the buffer is sized for the worst case)"*.
 
 So R-1 would have turned a second, previously-safe unbounded buffer into a

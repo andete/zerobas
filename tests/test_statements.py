@@ -54,7 +54,7 @@ def run_prog_cap(m, lines):
     for lineno, body in lines:
         m.poke(SRC, body.encode("ascii") + b"\x00")
         m.mem[TOKB:TOKB + 192] = b"\x00" * 192
-        m.call("tokenise", hl=SRC, de=TOKB)
+        m.call("tk_state0", hl=SRC, de=TOKB)
     # `store_line` bounds the store against `SL_CEIL`, which `dl_store`
     # publishes on the real machine. These tests call `store_line` directly, so
     # they supply it: left 0, every store is refused as OOM and the abort

@@ -73,7 +73,7 @@ The tenant lands on **sub page-0** (`OVF_ENTRY_BASE_P0`). A page-0 tenant sees m
 routine the tenant calls must be sub-local, RAM, or a page-1 main routine whose *transitive*
 closure never dips below `$4000`. The render leaves qualify because their only external needs
 are `pchar`→(becomes a buffer append) and `div10`@$32CA (LOW) → the **sub-local div10 clone**
-already in [overflow/detok.asm `div10`](../overflow/detok.asm).
+already in overflow/detok.asm `div10`.
 
 ## 3. The cut (measured spans from build/basic-reloc.sym)
 

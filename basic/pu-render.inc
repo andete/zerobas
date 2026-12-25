@@ -7,9 +7,7 @@
 ; #/!/&/\..\ field) and identifies the next field's type and width. It is a leaf over the PU_* RAM sysvars and `pchar`: no
 ; eval, no pu_deref_body, no div10 (docs/spec-evict-printusing.md).
 ;
-; Included from overflow ROM page 0 (overflow/printusing.asm): `pchar` is re-bound to a
-; DETOKBUF append, and the resident stubs drain DETOKBUF through the real
-; print_string (so PRINT# USING still reaches the file).
+; Included from overflow ROM page 0 (overflow/printusing.asm), where `pchar` puts a character in DB_WIN; main prints that.
 ; The includer defines BACKSLASH.
 ;
 ; Clean-room: our own code, no disassembly of any reference ROM.

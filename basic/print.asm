@@ -136,12 +136,12 @@ exp_comma:
 ; DE = signed-16 value -> NUMBUF's text (sign/space, digits, trailing space, 0),
 ; HL = NUMBUF. Touches no BIOS and prints nothing: the caller asks pnum_fit first.
 pn_fmt:
-                ld      a,d
-                add     a,a                 ; CF = sign bit (bit 7 of D)
-                jr      c,pn_neg
+                bit     7,d
+                jr      nz,pn_neg
+                ex      de,hl
+pn_uint:                                    ; the same for HL, 0 to 65535
                 ld      a,' '               ; non-negative: sign-position space
                 ld      (NUMBUF),a
-                ex      de,hl               ; HL = magnitude (the value)
                 jr      pn_conv
 pn_neg:
                 ld      a,'-'

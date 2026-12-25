@@ -88,7 +88,7 @@ from the uniform address shift of every symbol downstream of the tokeniser.
 
 ⚠️ **The `match_kw` clear goes at the MATCH SITE, not inside `branch_lineno`.**
 `REM`, `DATA` and `CALL` are dispatched *before* `branch_lineno` is called
-([`basic/tokenise.inc`](../basic/tokenise.inc) `tk_nondot`), so a clear inside
+(`basic/tokenise.inc` `tk_nondot`), so a clear inside
 `branch_lineno` would leave the mode armed through `CALL` and move `lnl-callpar` —
 a cell that is green on all three sides today. Knife **K3** aims at exactly this.
 

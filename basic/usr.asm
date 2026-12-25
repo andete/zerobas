@@ -74,7 +74,7 @@ ex_def:
                 call    usr_index           ; A = vector index 0..9 (HL advanced)
                 push    af                  ; save index across '=' + eval
                 call    skip_eq             ; '=' crunches to $EF
-                jp     nz,ex_def_err
+                jp      nz,ee_synerr_pop    ; drops the index
                 inc     hl
                 call    eval_addr           ; POKE's address reader: Overflow outside
                                             ; -32768..65535, raised before the store
@@ -83,11 +83,6 @@ ex_def:
                 call    usr_setslot         ; USRTAB[index] = DE
                 pop     hl
                 ret                         ; continue the line
-; Alias of ee_synerr_pop (byte-identical, position-independent), shared across the
-; low <-> page-1 boundary.
-; Evidence: evidence/crossreg_probe.py, tools/dupspan_indep.py.
-ex_def_err      equ     ee_synerr_pop
-
 ; --- usr_index: read an optional USR number 0..9 from (HL) ------------------
 ; out: A = index (0 if none present); HL advanced past a digit token if taken.
 ; The number crunches to a digit token ($11..$1A).

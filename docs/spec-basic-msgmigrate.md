@@ -425,10 +425,10 @@ Recorded as *the readout could not see it*, not as *the three sides agree*; that
 arm's reading is carried by `fovf-len` and by `linemax-acceptance`.
 
 **THE FIX IS A CARVE, NOT A COST.** `TKOVF`'s contract is already *"the reject
-reason IS the ERR code"* — [`basic/tokenise.inc`](../basic/tokenise.inc)'s
+reason IS the ERR code"* — `basic/tokenise.inc`'s
 `tke_fits` says so in those words and stores **25**. The float arm was the one
 arm not honouring it. Storing **6** there instead of a bare flag
-([`overflow/tkfloat.asm`](../overflow/tkfloat.asm) `tkf_overflow`) makes both arms
+(`overflow/tkfloat.asm` `tkf_overflow`) makes both arms
 symmetric, so `dl_overflow`'s whole branch collapses:
 
 ```

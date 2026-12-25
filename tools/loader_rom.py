@@ -61,24 +61,20 @@ fn_cvd fn_cvi fn_cvs fn_eof fn_fpos fn_loc fn_lof fn_pad fn_pos fn_lpos
 ev_fn fn_exp fn_fix fn_log fn_sqr fn_atn fn_sin fn_cos fn_tan fn_rnd
 str_dski fn_bin fn_oct fn_mkd fn_mki fn_mks
 dr_draw fop_cart fop_cas gr_circle gr_line pch_grp pe_tenant pl_play pl_syntax
-sh_mid_store tk_loop
+sh_mid_store
 """.split())
 
 # With a prompt these are in it, and the parts of the line store that only RENUM and AUTO use are not.
-PROMPT_IN = set("tk_loop ex_list ex_cont ex_delete ".split())
+PROMPT_IN = set("ex_list ex_cont ex_delete ".split())
 PROMPT_OUT = set("le_renum le_auto ".split())
 
-# Both ROMs have a routine of this name for the same job, written differently: the main ROM's is taken.
-ONE_JOB = {"pchar", "print_string", "div10", "ln_div_entry", "is_letter"}
+# Both ROMs have a routine of this name, for the same job here: the main ROM's is taken.
+ONE_JOB = {"pchar"}
 
 # Work the small BASIC does not do: a call to one of these is left out.
 NO_CALL = set("show_title lpt_flush try_ovf_slot ".split())
 
-# Lines taken out of a routine, as a run of lines.
-CUT = {
-    "tk_end": [("inc de", "ld (de),a", "inc de", "ld (de),a", "dec de", "dec de")],     # for a typed line
-    "dt_lp": [("ld (DT_TOK),hl", "xor a", "ld (DT_TOKN),a", "ld (DT_TOKN+1),a")],   # the window of the second ROM
-}
+# Lines taken out, as runs of lines.
 # The devices of cartridges (basic/extdev.asm) are not in the small BASIC: these runs go wherever they stand.
 CUT_ANYWHERE = [
     ("call blk_ext", "ld a,2", "jp c,ext_call"),
@@ -269,10 +265,10 @@ class Loader:
     def __init__(self, prompt=False):
         self.rom = {k: Rom(*v) for k, v in TOPS.items()}
         self.own, self.fixed, self.own_names = pieces("loader/pieces.asm")
-        self.left_out, self.cut = LEFT_OUT, dict(CUT)
+        self.left_out = LEFT_OUT
         if prompt:
             self.left_out = LEFT_OUT - PROMPT_IN | PROMPT_OUT
-            del self.cut["tk_end"], self.own_names["repl"], self.own_names["repl_done"]
+            del self.own_names["repl"], self.own_names["repl_done"]
             more, _, names = pieces("loader/prompt.asm")
             self.own_names.update((n, i + len(self.own)) for n, i in names.items())
             self.own += more
@@ -372,13 +368,6 @@ class Loader:
     def routine(self, k, x):
         """The lines of one routine, its crossings made direct."""
         src = [ln for ln in self.rom[k].body[x] if not re.match(r"ds \$[0-9A-Fa-f]{4} ?-", ln)]
-        for run in self.cut.get(x, ()):
-            for i in range(len(src)):
-                if tuple(src[i:i + len(run)]) == run:
-                    del src[i:i + len(run)]
-                    break
-            else:
-                fail(f"{x}: {' / '.join(run)} is not there to take out")
         for run in CUT_ANYWHERE:
             src = "\n".join(src + [""]).replace("\n".join(run + ("",)), "").split("\n")[:-1]
         # what stands behind a jump without a label is there for its address in the full ROM only

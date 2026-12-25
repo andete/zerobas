@@ -173,7 +173,7 @@ def main():
         return None
 
     # Page-idiom names may only move by whole pages. Every idiom in the tree is
-    # low-byte arithmetic inside the name's own block (`cp low TKDIG`); the assembler recomputes `high` / `low`, so the code only
+    # low-byte arithmetic inside the name's own block (`cp low CELL`); the assembler recomputes `high` / `low`, so the code only
     # assumes the block does not cross a page. A non-page delta is therefore
     # accepted when the name's declared extent lies in one page both before and
     # after the move; an unknown width is still refused.

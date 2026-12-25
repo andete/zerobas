@@ -122,7 +122,7 @@ convenience, not the authority — the authority is byte-identity (§5) plus a r
 | site | span | shape |
 |---|---|---|
 | [`basic/fat.asm@19e8bfd:63`](../../basic/fat.asm) | 63–265 | ELSE @72 — the big one: 9 lines of lean FAT primitives deleted, 193 kept |
-| [`basic/tokenise.inc tk_hex`](../../basic/tokenise.inc) | 294–366 | no ELSE — **72 lines deleted outright** (the lean inline tokeniser) |
+| `basic/tokenise.inc tk_hex` | 294–366 | no ELSE — **72 lines deleted outright** (the lean inline tokeniser) |
 | [`basic/files.asm@4c2831f:1330`](../../basic/files.asm), [`basic/files.asm@4c2831f:1353`](../../basic/files.asm) | 30 each | ELSE — lean file-verb bodies deleted |
 | [`basic/expr.asm@19e8bfd:434`](../../basic/expr.asm) | 25 | no ELSE — lean `cmp16_bits` (repack has it in `float-arith.asm`) |
 | [`basic/print.asm pch_file`](../../basic/print.asm) | 14 | no ELSE |

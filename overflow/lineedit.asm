@@ -296,9 +296,7 @@ ldr_done:
 
 ; --- le_lstrange: LIST [<lo>][-[<hi>]] -- parse only (LE_OP_LSTRANGE) ------
 ; docs/spec-basic-listrange.md section 2, measured in
-; docs/listrange-msx1-characterization.md. The walk stays resident because it
-; prints through main page-1 pchar and CALSLTs the page-0 detokeniser, neither
-; of which a page-1 tenant can reach.
+; docs/listrange-msx1-characterization.md. The walk is list_walk in the main ROM.
 ;   IN : LST_PTR = the statement cursor, ON the LIST token.
 ;   OUT: LST_LO / LST_HI = the range; LE_STATUS = 0, or 2 for R-LS6.
 ;

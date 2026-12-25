@@ -79,11 +79,12 @@ def main():
     what = sys.argv[1]
     machine = "Panasonic_FS-A1GT" if what == "measure" else "zerobas_CBIOS_MSXTR_JP_DISK"
     got = run(machine)
-    for _again in range(3):
+    for _again in range(8):             # each case by itself: its first complete log stays
         if complete(got):
             break
         print("  a log was full before every hook was in it by itself: measured again")
-        got = run(machine)
+        more = run(machine)
+        got = [q if not complete([p]) else p for p, q in zip(got, more)] if len(got) == len(more) else more
     if what != "check":
         print(f"# command: python3 evidence/xmidi.py {what}\n# {machine}\n" + "\n".join(got))
         return 0

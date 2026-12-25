@@ -35,7 +35,7 @@ nam-amp1   20 A=&1    ref -> A<EF>&<12>    zb -> A<EF>&<12>    AGREE
 ```
 
 A digit *directly* behind the `&` is crunched **by both references**. The `&` is
-inert — `tk_hex` ([`basic/tokenise.inc tk_print_q`](../basic/tokenise.inc)) copies it
+inert — `tk_hex` (`basic/tokenise.inc tk_print_q`) copies it
 verbatim for `&B`/bare `&`, which is an oracle-pinned own-design descope, and the
 references do the same thing. What the filed row actually carries is the text
 `B1 1`, in which **`B1` is an ordinary variable name**.
@@ -135,7 +135,7 @@ defect as *"one byte becomes a token"* and been wrong about its own size.
 🔴 **`nam-dot0` carries no blank at all and diverges anyway.** MS-BASIC allows a
 period *inside* an identifier (`MY.VAR`), so `B.5` is the variable `B.5` and
 `B .5` is the same variable reached across a blank. zerobas' `tk_loop` dispatch
-([`basic/tokenise.inc tk_loop`](../basic/tokenise.inc)) looks exactly one character
+(`basic/tokenise.inc tk_loop`) looks exactly one character
 past a `.` and hands it to `tk_float` on a digit — for a reason that has nothing
 to do with the name state, and that no `TKNAME` change can reach.
 

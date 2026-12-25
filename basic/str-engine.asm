@@ -310,7 +310,7 @@ str_resolve:
 ; ===========================================================================
 ; The core string VERBS: LEN/ASC/VAL (string->number) and
 ; CHR$/STR$/LEFT$/RIGHT$/MID$ (->string). Their keyword tokens are crunched and
-; LIST-detokenised via kwtable.inc; these are the handlers.
+; listed via kwtable.inc; these are the handlers.
 ;
 ; Clean-room: original code. The verb semantics (1-based MID$, LEFT$/RIGHT$
 ; head/tail clamps, ASC "" = error, VAL's leading-parse, STR$'s leading blank for
@@ -341,17 +341,35 @@ fn_first:                                   ; A = the string's first character; 
                 call    pu_deref_body
                 ld      a,(hl)
                 ret
-; VAL: the number at the string's start, read in the overflow ROM (overflow/strheap.asm). It never refuses, except a base
+; VAL: the number at the string's start (str_val). It never refuses, except a base
 ; literal: `VAL("&")` and `VAL("&17")` are Syntax error, `VAL("&H1FFFF")` is Overflow, on both references.
 fn_val:
                 call    fn_str
-                call    set_factyp2
-                ld      b,(hl)              ; the length
+                ld      e,(hl)              ; the length
+                ld      d,0
                 call    pu_deref_body
-                ld      a,SHOP_VAL
-                call    sh_go_g             ; DE = the integer, or FAC and FACTYP
-                ret     z
+                call    str_val
+                ret     nc
                 jp      raise_now           ; A = the error number
+
+; str_val: val_read for DE bytes (255 at most) at HL. A 0 stands behind them for as long as that takes.
+; out: CF clear: as val_read, and A = the first character behind the number that is no blank, 0 and Z for none. CF set: A = the error.
+str_val:
+                push    hl
+                add     hl,de
+                ld      b,(hl)
+                ld      (hl),d
+                ex      (sp),hl             ; [the end]
+                push    bc                  ; [the byte that was there]
+                call    val_read
+                jr      c,sv_back
+                call    nr_char
+                or      a
+sv_back:
+                pop     bc
+                pop     hl
+                ld      (hl),b
+                ret
 
 fn_chr:
                 call    get_byte_arg
@@ -521,6 +539,84 @@ scb_lt:
                 ld      a,1
 scb_done:
                 pop     bc
+                ret
+
+; maxf_set: MAXFILES = A, the string space as it is. Keeps HL.
+maxf_set:
+                push    hl
+                push    af
+                ld      hl,(MEMSIZ)
+                ld      de,(STKTOP)
+                or      a
+                sbc     hl,de
+                ld      b,h
+                ld      c,l
+                ld      de,(HIMEM)
+                pop     af
+                push    af
+                call    mem_layout
+                ld      bc,MAXF_ROOM
+                call    mem_fit
+                call    mem_set
+                pop     af
+                ld      (MAXF),a
+                pop     hl
+                ret
+
+; heap_cells: the cells that follow from MEMSIZ: FRETOP = MEMSIZ (nothing in the string
+; space), FILTAB = MEMSIZ + 2 with its table, and the next word (NULBUF) = FCB #0 + 9 =
+; FILTAB + 2*(MAXF+1) + 9. Clobbers A, B, C, H, L.
+heap_cells:
+                ld      hl,(MEMSIZ)
+                ld      (FRETOP),hl
+                inc     hl
+                inc     hl
+                ld      (FILTAB),hl
+                ld      a,(MAXF)
+                inc     a
+                add     a,a
+                add     a,9
+                ld      c,a
+                ld      b,0
+                add     hl,bc
+                ld      (FILTAB+2),hl       ; NULBUF
+                jp      filtab_fill         ; ... and FILTAB's table (float.asm)
+
+; filtab_fill: entry (heap_cells' tail jump); the rest is float.asm ftf_a.
+filtab_fill:
+                push    de
+                ld      hl,(FILTAB)
+                ld      a,(MAXF)
+                inc     a
+                jp      ftf_a
+
+; mxf_require_end: MAXFILES's operand must be the last thing in the statement.
+; Callers: files.asm (MAXFILES) and basic/save.asm bsv_open (BSAVE's disk arm, which
+; must refuse trailing junk before disk.rom opens the file, in the CF-3300's order).
+; `stmt_bare_end` (interp.asm) does its own `inc hl`, so the `dec hl` cancels it and
+; leaves HL where eval_byte_arg left it. On the Z path HL has been walked past any
+; spaces onto the ':' or the $00, which is what exec_stmt wants.
+; Evidence: evidence/bsave_hook_run.out.
+mxf_require_end:
+                dec     hl
+                call    stmt_bare_end       ; Z iff the statement ends here
+                ret     z
+                jp      stmt_error          ; anything else -> ERR 2, raised before
+                                            ; the CLEAR that would eat the variables
+
+; msg_redo: data, read by `ld hl,msg_redo` only (basic/input.asm).
+; Evidence: tools/pin_plan.py.
+msg_redo:       db      "?Redo from start",0
+; rn_undefined -- RENUM's report text; read through p0cb from overflow/pgmedit.asm.
+rn_undefined:   db      "Undefined line ",0
+
+; --- flt_neg: flip FAC's sign bit (a value-0 lead byte is exempt) ----------------
+flt_neg:
+                ld      a,(FAC)
+                or      a
+                ret     z
+                xor     $80
+                ld      (FAC),a
                 ret
 
     IF BASICINT_PINS
@@ -855,7 +951,23 @@ fn_radix:                                   ; C = the mask
                 call    fac_to_int_addr     ; DE = n: the address domain
                 pop     bc
                 ex      de,hl
-                ld      de,FOUTBUF+16       ; the digits go in backwards from here (16 at most)
+                call    radix_text
+                push    de                  ; [the digits]
+                ld      a,low (FOUTBUF+16)
+                sub     e                   ; A = how many
+                call    str_temp_alloc
+                ld      (STRPTR),hl
+                pop     hl
+                ld      c,a
+                ld      b,0
+                ldir
+                jr      str_is
+; radix_text: HL in base C+1 (C = 1, 7 or 15) -> DE = its digits, which end at FOUTBUF+16 with a 0 behind them.
+; Clobbers A, B, HL.
+radix_text:
+                ld      de,FOUTBUF+16       ; they go in backwards from here (16 at most)
+                xor     a
+                ld      (de),a
 sfr_digit:
                 ld      a,l
                 and     c
@@ -875,16 +987,7 @@ sfr_shift:
                 ld      a,h
                 or      l
                 jr      nz,sfr_digit
-                push    de                  ; [the digits]
-                ld      a,low (FOUTBUF+16)
-                sub     e                   ; A = how many
-                call    str_temp_alloc
-                ld      (STRPTR),hl
-                pop     hl
-                ld      c,a
-                ld      b,0
-                ldir
-                jr      str_is
+                ret
 
 ; --- shx_fill: the last step of CHR$, SPACE$ and STRING$: A times the character E.
 shx_fill:

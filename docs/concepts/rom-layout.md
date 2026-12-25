@@ -176,7 +176,7 @@ call maps only the page it calls, so the two pages behave differently:
 |---|---|---|
 | switched out while it runs | the BIOS and the low part of BASIC | main page 1 (most of BASIC) |
 | still visible | main page 1, RAM | the BIOS, the low part of BASIC, RAM |
-| examples | the tokeniser, the `LIST` detokeniser, arrays, the string heap, the graphics engine, `DEF FN`, `READ` | the maths functions, `PLAY`'s parser, the screen editor's line reader, `BLOAD`, `SAVE`, the error messages |
+| examples | the string heap, `PRINT USING`'s format scanner | the maths functions, `PLAY`'s parser, the screen editor's line reader, `BLOAD`, `SAVE`, the error messages |
 
 On 2026-10-09 the page-0 table had 19 rows and the page-1 table 29, test
 entries included ([overflow/overflow.asm](../../overflow/overflow.asm)). While a page-0 tenant

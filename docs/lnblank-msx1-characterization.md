@@ -158,7 +158,7 @@ not fixed here** (spec §7 — it is a missing feature, not this defect).
 | `ref-renum` | `20 RENUM 1 0` | `line 20 \| <AA> <0E><0A><00>` | `RENUM` = `$AA` |
 | `ref-else` | `20 IF A THEN 1 0 ELSE 2 0` | `line 20 \| <8B> A <DA> <0E><0A><00> :<A1> <0E><14><00>` | `ELSE` = `:`+`$A1` |
 
-zerobas's `bl_yes` ([`basic/tokenise.inc branch_lineno`](../basic/tokenise.inc)) tests
+zerobas's `bl_yes` (`basic/tokenise.inc branch_lineno`) tests
 only `GOTO`/`GOSUB`/`THEN`/`RESTORE`/`RUN`/`RESUME`, so all five crunch as
 ordinary numeric literals today.
 
@@ -275,7 +275,7 @@ The reference converts the *second* list slot to `$0E` as well; zerobas emits an
 ordinary literal for it. `bl_done` tests for `,` at the very next character, so a
 **blank before the comma ends the list** — every later target then crunches as a
 plain number. This is the same class of bug `bl_num`'s own comment already
-records for an *empty* slot ([`basic/tokenise.inc branch_lineno`](../basic/tokenise.inc)),
+records for an *empty* slot (`basic/tokenise.inc branch_lineno`),
 one character to the left of where that one was fixed.
 
 ### C. The body offset — zerobas eats every blank, the reference eats one
@@ -316,7 +316,7 @@ that merely *trails* a number is **kept** (`20 A=1 +2`), so this is not the line
 number's rule; and the `'.'`-led entry `20 A=. 5` is a **fifth site, in the other
 file**, which no change to `tk_float` could reach. The five rows below are a
 sample, not a surface. The site is `tk_float`
-([`basic/tokenise.inc tk_loop`](../basic/tokenise.inc) → the sub-ROM float pack),
+(`basic/tokenise.inc tk_loop` → the sub-ROM float pack),
 a different ROM from the two scanners the TODO names, and the change would
 affect every numeric literal in every program — it deserves its own
 falsification. The controls that bound it (`lit-str`, `lit-rem`, `lit-hex`) are

@@ -13,13 +13,8 @@
 ; Tokens are oracle-sourced (spec-tokenise.md, spec-tokens-statements.md). PEEK is a
 ; two-byte function token ($FF $97).
 ;
-; This table is data, reached only via `ld ix,kwtable` from match_kw (tokeniser) and
-; detok_kw / detok_kw2 (LIST detokeniser). All scan it linearly, so both directions are
-; driven by one table.
-;
-; overflow/overflow.asm sil_no is the sole include site: the table is an overflow ROM page-0 tenant, so
-; an entry added here costs nothing in the main ROM. tools/check_kwtable_identity.py
-; asserts a single copy on every build.
+; tools/gen_kwtable.py makes basic/kwpack.inc from this list, the packed table the main ROM holds. match_kw and kw_text
+; (basic/keyword.asm) read that both ways, so one entry here serves a typed line and LIST.
 ;
 ; match_kw compares the whole table keyword against the input and takes the first entry
 ; that matches: no longest-match, no word-boundary check. Table order is therefore free
@@ -107,7 +102,7 @@ kwtable:
                 db      4,"GOTO",1,GOTO_TOKEN
                 ; `GO TO` with exactly one space is GOTO's token on the VG-8020 (a typed `10 GO TO 20`
                 ; stores $89 then the space, also after THEN); two spaces, `GO SUB` and a bare `GO` are
-                ; Syntax errors there. Must stay after "GOTO" so LIST's linear scan (detok_kw) finds
+                ; Syntax errors there. Must stay after "GOTO" so LIST's scan (kw_text) finds
                 ; GOTO's own name first.
                 ; Evidence: probes/basic/spec/kgosub.py.
                 db      5,"GO TO",1,GOTO_TOKEN
@@ -152,7 +147,7 @@ kwtable:
                 ;
                 ; DEFSNG/DEFDBL/DEFSTR do not collide that way (there is no bare SNG/DBL/STR keyword: CSNG
                 ; and CDBL need a leading 'C', STR$ a trailing '$'). Their rows are there for the argument
-                ; bytes: letters copied after a bare "DEF" are name letters, so TKNAME stays set and the
+                ; bytes: letters copied after a bare "DEF" are name letters, so the name goes on and the
                 ; tokeniser is still inside an identifier when it reaches what follows. A whole-word row
                 ; leaves no name open (todo-staleness-sweep-2026-08.md §4.11).
                 db      6,"DEFINT",1,DEFINT_TOKEN
@@ -220,7 +215,7 @@ kwtable:
                 ; EQV/IMP: tokens measured from the VG-8020's own crunch emission. Neither shares a
                 ; prefix with an existing keyword, so order is free. EQV does collide with the float
                 ; exponent marker: an `E` in front of `Q` (or `L`, for ELSE) is not a marker
-                ; (overflow/tkfloat.asm tke_mark_e, docs/spec-basic-expkw.md).
+                ; (basic/number.asm nr_nopoint, docs/spec-basic-expkw.md).
                 db      3,"EQV",1,EQV_TOKEN
                 db      3,"IMP",1,IMP_TOKEN
                 ; Cursor / PRINT cluster. "TAB(" and "SPC(" carry the '(' inside the keyword, as the
@@ -242,7 +237,7 @@ kwtable:
                 ; Core string functions, all $FF-prefixed two-byte function tokens. Selector bytes
                 ; black-box captured from the VG-8020 crunch and cross-checked against MSX2 TH Table 2.20.
                 ; The '$' is part of the keyword for LEFT$/RIGHT$/MID$/STR$/CHR$ (like MKI$). match_kw and
-                ; detok_kw2 both scan this table, so an entry here wires both the crunch and LIST. None
+                ; kw_text both read this table, so an entry here wires both the crunch and LIST. None
                 ; shares a 2-char prefix with an existing keyword, so order is free.
                 db      3,"LEN",2,PEEK_PREFIX,LEN_TOKEN      ; $FF $92
                 db      5,"LEFT$",2,PEEK_PREFIX,LEFTD_TOKEN  ; $FF $81
@@ -269,7 +264,7 @@ kwtable:
                 ; --- INKEY$ -------------------------------------------------------
                 ; Single-byte token ($EC) with the '$' part of the keyword (VG-8020 capture:
                 ; `a$=inkey$` -> 41 24 EF EC, no separate $24; `print inkey$` -> 91 20 EC). No keyword is
-                ; a prefix of "INKEY$" (INPUT/INSTR diverge at char 3). detok_kw2 renders $EC as
+                ; a prefix of "INKEY$" (INPUT/INSTR diverge at char 3). kw_text gives $EC as
                 ; "INKEY$" for LIST.
                 db      6,"INKEY$",1,INKEY_TOKEN              ; $EC
                 ; --- math functions -----------------------------------------------
@@ -407,7 +402,7 @@ kwtable:
                 ; direction is safe: match_kw compares the full keyword and these share no prefix with
                 ; anything (MOTOR vs MERGE/MID$/MKI$/MAX, LOCATE vs LOF/LSET/LINE; TRON/TROFF only with
                 ; each other, and taking the first full match makes that pair order-free). It is the
-                ; detokeniser that has to keep the namespaces apart.
+                ; LIST that has to keep the namespaces apart.
                 db      6,"LOCATE",1,LOCATE_TOKEN                ; $D8
                 db      3,"LOC",2,PEEK_PREFIX,LOC_TOKEN    ; $FF $AC
                                                     ; LOC goes after LOCATE, never before: match_kw takes the first prefix match, and

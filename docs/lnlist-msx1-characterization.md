@@ -42,7 +42,7 @@ Three named rules; every row below separates them.
 
 | | rule |
 |---|---|
-| **E** (end) | the list ends at the first character that is neither a digit nor `,`. **zerobas today** ([`basic/tokenise.inc`](../basic/tokenise.inc) `bl_num`). |
+| **E** (end) | the list ends at the first character that is neither a digit nor `,`. **zerobas today** (`basic/tokenise.inc` `bl_num`). |
 | **D** (dot) | `.` *joins* `,` as a separator that does not end the list; everything else still ends it. **The filed prescription.** |
 | **A** (mode) | a branch keyword arms a *line-number mode*: while armed, every digit run that would begin a numeric constant becomes `$0E,<v>` instead. Everything else crunches normally. |
 

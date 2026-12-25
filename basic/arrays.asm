@@ -5,7 +5,6 @@
 ;   - ary_parse_call: the subscript list in parentheses, shared by DIM and by every use of an element; it
 ;     hands the values to ary_apply (basic/files.asm), which finds or makes the array.
 ;   - ex_dim, ex_erase, ex_let_arr, ex_let_arr_str, ev_f_arr, str_eval_arr: the statements and operands.
-;   - vars_reset / vars_empty: no variables and no arrays, whenever the program area moves.
 ;   - a few error and abort routines in this region: err_syntax, err_no_resume and fre_abort_low.
 ; The table itself is made and searched in basic/varfind.asm (which describes its layout), basic/files.asm,
 ; basic/input.asm and basic/vars.asm.
@@ -85,44 +84,6 @@ say_in_line:
 ; here, which also makes `ERROR 21` print it.
 err_no_resume:  db      "No RESUME",0
 
-
-; --- vars_reset: no variables and no arrays ---------------------------------
-; The variables begin right after the program, so whenever VARTAB moves (every
-; program edit) they are gone. Like stock MSX-BASIC, a program edit clears them all.
-; Callers: new_prog and new_prog_quiet (basic/files.asm), run_prog, clr_done,
-; relink (here and in the overflow ROM lineedit tenant).
-; Also resets the string heap (heap_reset, basic/str-engine.asm): the whole
-; chain (scalars, string scalars, arrays) is wiped, so nothing live can hold a
-; reference into the heap and it is reclaimed at once. clear_vars (vars.asm)
-; makes the same call, so run_prog/ex_clear see it twice (idempotent);
-; relink and a standalone new_prog (LOAD) call vars_reset without clear_vars.
-; Clobbers A, B, C, H, L.
-vars_reset:
-                ; Clearing the variable world disarms `ON ERROR` (VG-8020, 14
-                ; cases; docs/spec-basic-onelin-reset-scope.md §3/§4): RUN, NEW,
-                ; CLEAR (direct or in-run, MAXFILES too: it ends `jp clr_done`)
-                ; and every program edit disarm; DIM, string traffic, a plain
-                ; direct statement and a STOP/CONT suspension do not. That is
-                ; exactly this routine's callers, which is why the zero lives
-                ; here and not in clear_vars: a program edit never reaches
-                ; clear_vars. It is not an invalidation of a stale link address:
-                ; the reference disarms on an append that moves nothing. Placed at
-                ; the head so DIM/string traffic cannot reach it on its own.
-                ld      hl,0
-                ld      (ONELIN),hl
-                ; The DATA position obeys the same rule: CLEAR and a program edit put it in
-                ; front of the first line, as RESTORE does.
-                ; Evidence: evidence/kwt3_datareset.py.
-                ld      hl,(TXTTAB)
-                dec     hl
-                ld      (DATPTR),hl
-                call    heap_reset
-; vars_empty: no variables and no arrays, from the program's end on.
-vars_empty:
-                ld      hl,(VARTAB)
-                ld      (ARYTAB),hl
-                ld      (STREND),hl
-                ret
 
 ; --- ary_parse_call: BC = the name, D = the type, E = the op (0 use, 1 DIM), HL at the '(' ---
 ; Evaluates the subscript list and applies it (ary_apply, basic/files.asm): out as there.
@@ -234,8 +195,8 @@ ee_lp:
 ; An alias of ed_done, not a second copy (position-independent by
 ; tools/dupspan_indep.py); every call site keeps the name.
 ee_done         equ     ed_done
-ee_synerr_pop:                              ; ex_def_err (usr.asm) aliases this and
-                pop     af                  ; arrives with AF pushed
+ee_synerr_pop:                              ; also DEF USR's (usr.asm), with AF pushed
+                pop     af
                 jp      stmt_error
 
 ; --- ev_f_arr: array-element rvalue  A(i[,j...])  --------------------------

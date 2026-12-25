@@ -4,7 +4,7 @@
 
 Runs basic/input.asm's console handler in the assembled main ROM (msxtest.assemble_main).
 
-The full statement (prompt printing, read_line, var assignment) needs the keyboard +
+The full statement (the prompt, the BIOS's line reader, the assignment) needs the keyboard +
 the screen, which is the openMSX oracle probe's job (basic_probe_input.py). What is
 pure in-RAM logic and fully testable here — the genuinely new code the slice added:
 
