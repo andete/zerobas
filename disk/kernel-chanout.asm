@@ -124,13 +124,15 @@ hkp_name:
                 call    skip_sp             ; A = (HL), the first non-blank
                 cp      '"'
                 jp      nz,fbf_bad
-; fcb_all -- DISK_FCB_NAME := every file, eleven `?`. Clobbers B, HL.
+; fcb_all -- DISK_FCB_NAME := every file, eleven `?`; fcb_fill: eleven times A. Clobbers A, B, DE; HL kept.
 fcb_all:
-                ld      hl,DISK_FCB_NAME
+                ld      a,'?'
+fcb_fill:
+                ld      de,DISK_FCB_NAME
                 ld      b,11
 fca_lp:
-                ld      (hl),'?'
-                inc     hl
+                ld      (de),a
+                inc     de
                 djnz    fca_lp
                 ret
 

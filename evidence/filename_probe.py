@@ -21,6 +21,7 @@ from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "probes", "lib"))
 import omsx_preflight  # noqa: E402
+import omsx_repl  # noqa: E402
 import probe_tmp  # noqa: E402
 
 NAMES = ['"a"', '"ABCDEFGHI"', '"A.B"', '"A.BCDE"', '"ABCDEFGH.IJK"', '"ABCDEFGHI.J"', '"A..B"', '"A.B.C"', '"A."', '".A"', '"."', '""', '" "', '" A"', '"A B"',
@@ -46,16 +47,13 @@ debug set_bp 0xFEB7 {} {hook N}
 debug set_bp 0xFEBC {} {hook *}
 debug set_bp 0xFE5D {} {last [format {D=%%02X} [reg D]]}
 debug set_bp 0xFFB1 {} {last [format {E%%d} [reg E]]}
-proc feed {s} {set i 0; foreach c [split $s {}] {scan $c %%c b; debug write memory [expr {0xFBF0+$i}] $b; incr i}
- debug write memory 0xF3FA 0xF0; debug write memory 0xF3FB 0xFB; debug write memory 0xF3F8 [expr {(0xF0+$i)&255}]
- debug write memory 0xF3F9 [expr {(0xFBF0+$i)>>8}]}
-proc start {} {global on log r; for {set i 0} {$i<11} {incr i} {debug write memory [expr {0xF866+$i}] 0xAA}; debug write memory 0xFD89 0xAA; set log {}; set r {none}; set on 1; feed "\\r"}
+proc start {} {global on log r; for {set i 0} {$i<11} {incr i} {debug write memory [expr {0xF866+$i}] 0xAA}; debug write memory 0xFD89 0xAA; set log {}; set r {none}; set on 1; __key "\\r"}
 """
 
 
 def run(machine):
     got = lines(machine, NAMES)
-    # error 2 is a line that came in garbled (the keyboard buffer changed while BASIC read it): those are typed again
+    # error 2, a syntax error, is no answer to any of these names but a lost key: such a line is typed once more
     again = [n for n in NAMES if "E2 " in got.get(n, "")]
     return {**got, **lines(machine, again)} if again else got
 
@@ -64,17 +62,17 @@ def lines(machine, names):
     out = probe_tmp.tmp("filename-" + machine)
     t = 8.0 if machine.startswith("z") else 24.3
     # an MSX1 with a drive has no clock chip: a Return for its date question
-    s = [HEAD % out, "after time %g {type \"\\r\"}" % (6.5 if machine.startswith("z") else 18), "after time %g {type {NEW}; after time 1 {type \"\\r\"}}" % t]
+    s = [HEAD % out, omsx_repl.key_proc(), "after time %g {type \"\\r\"}" % (6.5 if machine.startswith("z") else 18), "after time %g {type {NEW}; after time 1 {type \"\\r\"}}" % t]
     t += 2.5
     for n in names:
         line = "OPEN" + n + "FOR APPEND AS#1"
         for i in range(0, len(line), 38):
-            s.append("after time %g {feed {%s}}" % (t, line[i:i + 38]))
+            s.append("after time %g {__key {%s}}" % (t, line[i:i + 38]))
             t += 0.6
         s.append("after time %g start" % t)
         t += 3 if "DISK" in machine or "NMS" in machine or machine == "National_CF-3300" else 0.9
-        s.append("after time %g {puts $f {%s |}; puts $f $r; debug write memory 0xF3DC 1; feed {CLOSE}}" % (t, n))
-        s.append("after time %g {feed \"\\f\\r\"}" % (t + 0.4))
+        s.append("after time %g {puts $f {%s |}; puts $f $r; debug write memory 0xF3DC 1; __key {CLOSE}}" % (t, n))
+        s.append("after time %g {__key \"\\f\\r\"}" % (t + 0.4))
         t += 0.9
     s.append("after time %g {close $f; exit}" % t)
     with open(out + ".tcl", "w") as f:

@@ -89,7 +89,8 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
 
 ## Differences from the reference
 
-None known.
+- `FILES"A:   .   "`, blanks around a point alone, lists every file on the VG-8020 with a disk interface and the NMS 8250; here it is
+  `Bad file name`. `COPY` with such a name too ([readings](../../evidence/blankname_probe.out)).
 
 The one rung not yet proven is **RAM usage**.
 

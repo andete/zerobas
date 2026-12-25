@@ -901,11 +901,14 @@ fbf_bad:
 fbf_raise:
                 jp      hk_err_exit
 ; msn_nowild -- 56, Bad file name, when the name in DISK_FCB_NAME has a `?` or `*`, a character that is not allowed,
-; or a blank before another character of its field, as the VG-8020 + NMS 1200 answers OPEN (every mode), SAVE,
-; LOAD, BSAVE and BLOAD of such a name. MS-BASIC's own parse leaves all of them in FILNAM.
+; a blank before another character of its field, or a blank as its first character, as the VG-8020 + NMS 1200 answers OPEN
+; (every mode), SAVE, LOAD, BSAVE and BLOAD of such a name. MS-BASIC's own parse leaves all of them in FILNAM.
 ; Evidence: evidence/AE_fix3_before.out; probes/disk/foreignbasic_acceptance.py (names).
 msn_nowild:
                 ld      hl, DISK_FCB_NAME
+                ld      a, (hl)
+                cp      ' '
+                jr      z, fbf_bad
                 ld      b, 8
                 call    mnw_field
                 ld      b, 3
@@ -972,28 +975,22 @@ drv_pfx:
 ; fb_parse -- an optional "X:" (A / B, case-insensitive; else 62), then fb_83 (falls into it).
 ; out CF = a malformed name (fb_fname raises 56).
 fb_parse:
-                xor     a
-                ld      (DISK_FCB_NAME - 1), a   ; 0 = no drive typed
                 ld      a, (hl)
                 cp      '"'
                 jr      z, fb_83            ; an empty name: fb_83's CF (Bad file name); the byte past it is stale
                 call    drv_pfx
-                jr      nz, fb_83           ; not "X:": a bare name
+                jr      z, fbp_drv
+                xor     a                   ; no drive typed
+fbp_drv:
                 ld      (DISK_FCB_NAME - 1), a
 ; fb_83 -- an 8.3 name: HL = the name, `"`- or NUL-ended -> DISK_FCB_NAME,
 ; 11 bytes, blank-padded, the typed case kept; `*` fills its field with `?`; an illegal character (bn_badchars),
 ; a blank before another character of its field, or a second `.` is CF; a name full at 8 goes on into the extension; an extension full at 3
 ; swallows the rest; an empty name is CF.
 fb_83:
-                ld      de, DISK_FCB_NAME
-                push    de                  ; (saves reloading DE after the fill)
-                ld      b, 11
                 ld      a, ' '
-f83_fill:
-                ld      (de), a
-                inc     de
-                djnz    f83_fill
-                pop     de
+                call    fcb_fill
+                ld      de, DISK_FCB_NAME
                 ld      bc, $0800           ; 8 places; C = 0, no character before
                 call    f83_fld
 f83_dots:

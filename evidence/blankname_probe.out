@@ -1,0 +1,137 @@
+# command: python3 evidence/blankname_probe.py REF_VG_8020_NMS_1200 Philips_NMS_8250
+OPEN"A:"FOR OUTPUT AS#1              | E56  | E56
+OPEN"A: B"FOR OUTPUT AS#1            | E56  | E56
+OPEN" "FOR OUTPUT AS#1               | E56  | E56
+OPEN" B"FOR OUTPUT AS#1              | E56  | E56
+OPEN"A:   "FOR OUTPUT AS#1           | E56  | E56
+OPEN"A: .B"FOR OUTPUT AS#1           | E56  | E56
+OPEN"A:B"FOR OUTPUT AS#1             | ok   | ok
+OPEN"A:   .   "FOR OUTPUT AS#1       | E56  | E56
+OPEN"A:"FOR INPUT AS#1               | E56  | E56
+OPEN"A: B"FOR INPUT AS#1             | E56  | E56
+OPEN" "FOR INPUT AS#1                | E56  | E56
+OPEN" B"FOR INPUT AS#1               | E56  | E56
+OPEN"A:   "FOR INPUT AS#1            | E56  | E56
+OPEN"A: .B"FOR INPUT AS#1            | E56  | E56
+OPEN"A:B"FOR INPUT AS#1              | E53  | E53
+OPEN"A:   .   "FOR INPUT AS#1        | E56  | E56
+OPEN"A:"FOR APPEND AS#1              | E56  | E56
+OPEN"A: B"FOR APPEND AS#1            | E56  | E56
+OPEN" "FOR APPEND AS#1               | E56  | E56
+OPEN" B"FOR APPEND AS#1              | E56  | E56
+OPEN"A:   "FOR APPEND AS#1           | E56  | E56
+OPEN"A: .B"FOR APPEND AS#1           | E56  | E56
+OPEN"A:B"FOR APPEND AS#1             | E53  | E53
+OPEN"A:   .   "FOR APPEND AS#1       | E56  | E56
+OPEN"A:"AS#1                         | E56  | E56
+OPEN"A: B"AS#1                       | E56  | E56
+OPEN" "AS#1                          | E56  | E56
+OPEN" B"AS#1                         | E56  | E56
+OPEN"A:   "AS#1                      | E56  | E56
+OPEN"A: .B"AS#1                      | E56  | E56
+OPEN"A:B"AS#1                        | ok   | ok
+OPEN"A:   .   "AS#1                  | E56  | E56
+SAVE"A:"                             | E56  | E56
+SAVE"A: B"                           | E56  | E56
+SAVE" "                              | E56  | E56
+SAVE" B"                             | E56  | E56
+SAVE"A:   "                          | E56  | E56
+SAVE"A: .B"                          | E56  | E56
+SAVE"A:B"                            | ok   | ok
+SAVE"A:   .   "                      | E56  | E56
+SAVE"A:",A                           | E56  | E56
+SAVE"A: B",A                         | E56  | E56
+SAVE" ",A                            | E56  | E56
+SAVE" B",A                           | E56  | E56
+SAVE"A:   ",A                        | E56  | E56
+SAVE"A: .B",A                        | E56  | E56
+SAVE"A:B",A                          | ok   | ok
+SAVE"A:   .   ",A                    | E56  | E56
+LOAD"A:"                             | E56  | E56
+LOAD"A: B"                           | E56  | E56
+LOAD" "                              | E56  | E56
+LOAD" B"                             | E56  | E56
+LOAD"A:   "                          | E56  | E56
+LOAD"A: .B"                          | E56  | E56
+LOAD"A:B"                            | E53  | E53
+LOAD"A:   .   "                      | E56  | E56
+MERGE"A:"                            | E56  | E56
+MERGE"A: B"                          | E56  | E56
+MERGE" "                             | E56  | E56
+MERGE" B"                            | E56  | E56
+MERGE"A:   "                         | E56  | E56
+MERGE"A: .B"                         | E56  | E56
+MERGE"A:B"                           | E53  | E53
+MERGE"A:   .   "                     | E56  | E56
+RUN"A:"                              | E56  | E56
+RUN"A: B"                            | E56  | E56
+RUN" "                               | E56  | E56
+RUN" B"                              | E56  | E56
+RUN"A:   "                           | E56  | E56
+RUN"A: .B"                           | E56  | E56
+RUN"A:B"                             | E53  | E53
+RUN"A:   .   "                       | E56  | E56
+BSAVE"A:",&HC000,&HC010              | E56  | E56
+BSAVE"A: B",&HC000,&HC010            | E56  | E56
+BSAVE" ",&HC000,&HC010               | E56  | E56
+BSAVE" B",&HC000,&HC010              | E56  | E56
+BSAVE"A:   ",&HC000,&HC010           | E56  | E56
+BSAVE"A: .B",&HC000,&HC010           | E56  | E56
+BSAVE"A:B",&HC000,&HC010             | ok   | ok
+BSAVE"A:   .   ",&HC000,&HC010       | E56  | E56
+BLOAD"A:"                            | E56  | E56
+BLOAD"A: B"                          | E56  | E56
+BLOAD" "                             | E56  | E56
+BLOAD" B"                            | E56  | E56
+BLOAD"A:   "                         | E56  | E56
+BLOAD"A: .B"                         | E56  | E56
+BLOAD"A:B"                           | E53  | E53
+BLOAD"A:   .   "                     | E56  | E56
+KILL"A:"                             | E56  | E56
+KILL"A: B"                           | E56  | E56
+KILL" "                              | E56  | E56
+KILL" B"                             | E56  | E56
+KILL"A:   "                          | E56  | E56
+KILL"A: .B"                          | E56  | E56
+KILL"A:B"                            | E53  | E53
+KILL"A:   .   "                      | E56  | E56
+NAME"A:"AS"Q"                        | E56  | E56
+NAME"A: B"AS"Q"                      | E56  | E56
+NAME" "AS"Q"                         | E56  | E56
+NAME" B"AS"Q"                        | E56  | E56
+NAME"A:   "AS"Q"                     | E56  | E56
+NAME"A: .B"AS"Q"                     | E56  | E56
+NAME"A:B"AS"Q"                       | E53  | E53
+NAME"A:   .   "AS"Q"                 | E56  | E56
+NAME"Q"AS"A:"                        | E53  | E53
+NAME"Q"AS"A: B"                      | E53  | E53
+NAME"Q"AS" "                         | E53  | E53
+NAME"Q"AS" B"                        | E53  | E53
+NAME"Q"AS"A:   "                     | E53  | E53
+NAME"Q"AS"A: .B"                     | E53  | E53
+NAME"Q"AS"A:B"                       | E53  | E53
+NAME"Q"AS"A:   .   "                 | E53  | E53
+COPY"A:"TO"Q"                        | E53  | E53
+COPY"A: B"TO"Q"                      | E56  | E56
+COPY" "TO"Q"                         | E53  | E53
+COPY" B"TO"Q"                        | E56  | E56
+COPY"A:   "TO"Q"                     | E53  | E53
+COPY"A: .B"TO"Q"                     | E56  | E56
+COPY"A:B"TO"Q"                       | E53  | E53
+COPY"A:   .   "TO"Q"                 | E53  | E53
+COPY"Q"TO"A:"                        | E53  | E53
+COPY"Q"TO"A: B"                      | E56  | E56
+COPY"Q"TO" "                         | E53  | E53
+COPY"Q"TO" B"                        | E56  | E56
+COPY"Q"TO"A:   "                     | E53  | E53
+COPY"Q"TO"A: .B"                     | E56  | E56
+COPY"Q"TO"A:B"                       | E53  | E53
+COPY"Q"TO"A:   .   "                 | E53  | E53
+FILES"A:"                            | E53  | E53
+FILES"A: B"                          | E56  | E56
+FILES" "                             | E53  | E53
+FILES" B"                            | E56  | E56
+FILES"A:   "                         | E53  | E53
+FILES"A: .B"                         | E56  | E56
+FILES"A:B"                           | E53  | E53
+FILES"A:   .   "                     | E53  | E53

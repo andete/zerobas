@@ -2816,12 +2816,14 @@ spritereg-acceptance: machines
 basicrows-acceptance: machines
 	python3 -u evidence/basicrows_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU
 
-# --- filename-, saveerr-acceptance: what a file's name becomes, and SAVE that fails (the file is closed again), against the references'
-# recorded answers.
+# --- filename-, saveerr-, blankname-acceptance: what a file's name becomes, SAVE that fails (the file is closed again), and a name that starts
+# with a blank, against the references' recorded answers.
 filename-acceptance: machines
 	python3 -u evidence/filename_probe.py --check zerobas_MSX1_EU zerobas_MSX1_EU_DISK zerobas_MSX2_EU zerobas_MSX2_EU_DISK
 saveerr-acceptance: machines
 	python3 -u evidence/saveerr_probe.py --check zerobas_MSX1_EU zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK
+blankname-acceptance: machines
+	python3 -u evidence/blankname_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK
 
 # --- bootset-, bootorder-, hookorder-acceptance: what the start does with the title, the password and the screen the clock chip keeps; a
 # cartridge that holds a BASIC program, without and with a disk ROM; and which of H.RUNC and H.STKE a typed line calls. Against the

@@ -31,9 +31,10 @@ replaces.
 label-to-NEXT-LABEL, which includes PADDING. Summed over all of sub.rom it gives
 62611 B for a 32768 B ROM -- 1.91x -- because a few spans in sub/sub.asm sit
 before the page-boundary pads (`sub_p1_ping` alone measures 16203 B). Those spans
-are excluded by name and the exclusion is REPORTED, never silent. The check that
-caught it is kept as `--selftest`: if the whole-ROM sum ever falls within a
-plausible ratio, the padding spans have changed and the exclusion list is stale.
+are excluded by name and the exclusion is REPORTED, never silent.
+
+Closed: the disk-only tenants it counts have left the ROM since (the last on 2026-12-25). Its figures stand for the revision
+they were taken on.
 """
 import sys, os
 
@@ -81,29 +82,7 @@ def total(s, syms, names):
     return b, skipped, unknown
 
 
-def selftest():
-    s, syms = build()
-    tot = sum(z for n in s.nodes
-              if not n.startswith(cdc.PROLOGUE)
-              for z in [s.size(n, syms)] if z is not None)
-    ratio = tot / 32768.0
-    ok = ratio > 1.4
-    print("%s S1 the whole-ROM span sum still OVER-counts (%.2fx) -- the padding "
-          "spans are still there and PAD_SPANS is still needed"
-          % ("PASS" if ok else "FAIL", ratio))
-    if not ok:
-        print("     a plausible ratio means the pads moved: re-derive PAD_SPANS "
-              "before trusting any figure below.")
-    seen = [n for n in PAD_SPANS if n in s.nodes]
-    ok2 = len(seen) == len(PAD_SPANS)
-    print("%s S2 every name in PAD_SPANS still exists (%d/%d)"
-          % ("PASS" if ok2 else "FAIL", len(seen), len(PAD_SPANS)))
-    return 0 if (ok and ok2) else 1
-
-
 def main():
-    if "--selftest" in sys.argv:
-        return selftest()
     s, syms = build()
     tenants = [n for n in s.nodes if n.endswith("_tenant")]
     allseeds = tenants + [n for n in EXTRA_SEEDS if n in s.nodes]

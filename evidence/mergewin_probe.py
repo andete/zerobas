@@ -3,6 +3,9 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """D-MERGEWIN: does main's ASCII line path write into disk's SECTOR_BUF window?
 
+Closed: the line reader it ran against is gone since 2026-12-25 (LOAD and MERGE take their lines through the prompt), so it
+cannot run on the current tree. The readings stand for the revision they were taken on.
+
 🔴 THE QUESTION STEP 11 TURNS ON, AND IT IS ABOUT OUR OWN TREE, NOT THE
 REFERENCE. §6.6ap established the SHAPE: the reference's crossing is once per
 file and the transfer above it is per byte, so `ascii_read_lines` and the
@@ -210,62 +213,6 @@ def verdict(meta: dict, hits: dict) -> str:
     return "dirty" if hits else "clean"
 
 
-def selftest() -> int:
-    ok = {}
-    sym = read_sym(SYM)
-    ok["A1 the symbol file parses and carries our own labels"] = all(
-        n in sym for n in ("mrg_storeline", "arl_getbyte", "ascii_read_lines"))
-    try:
-        need(sym, "mrg_storeline", "no_such_label_here")
-        ok["A2 a missing label REFUSES"] = False
-    except KeyError:
-        ok["A2 a missing label REFUSES"] = True
-    try:
-        read_sym(os.devnull)
-        ok["A3 NEGATIVE: an empty symbol file REFUSES"] = False
-    except ValueError:
-        ok["A3 NEGATIVE: an empty symbol file REFUSES"] = True
-
-    ok["A4 runs() coalesces adjacency and splits a gap"] = (
-        runs([5, 6, 7, 20]) == [(5, 7), (20, 20)])
-    ok["A5 runs() of nothing is nothing"] = runs([]) == []
-
-    ok["A6 no control hits -> WITHHELD, never 'clean'"] = (
-        verdict({"arm": 3, "ctl": 0}, {}) == "withheld")
-    ok["A7 never armed -> WITHHELD"] = (
-        verdict({"arm": 0, "ctl": 9}, {}) == "withheld")
-    ok["A8 armed + control fired + no window hits -> clean"] = (
-        verdict({"arm": 3, "ctl": 9}, {}) == "clean")
-    ok["A9 NEGATIVE: one window hit -> dirty, not clean"] = (
-        verdict({"arm": 3, "ctl": 9}, {0xE300: 1}) == "dirty")
-    ok["A10 NEGATIVE: an empty meta is WITHHELD, not clean"] = (
-        verdict({}, {}) == "withheld")
-
-    ok["A11 the window is disk's SECTOR_BUF, 512 bytes"] = (
-        WIN_HI - WIN_LO + 1 == 512)
-    ok["A12 the control band overlaps NEITHER window"] = (
-        (CTL_LO > WIN_HI or CTL_HI < WIN_LO) and
-        (CTL_LO > WIN2_HI or CTL_HI < WIN2_LO))
-    ok["A14 the two windows are disjoint, so a hit belongs to one"] = (
-        WIN2_LO > WIN_HI)
-    ok["A13 the fixture has the line count it claims"] = (
-        MS.ascii_program(LINES).count(b"\r\n") == LINES + 1)
-    r = rich_program(3)
-    ok["A15 the rich fixture still counts its own lines"] = (
-        r.count(b"\r\n") == 4 and r.endswith(b"\x1a"))
-    ok["A16 NEGATIVE: the rich fixture is NOT the plain one"] = (
-        r != MS.ascii_program(3))
-    ok["A17 the rich fixture carries a quoted string and a REM"] = (
-        b'"' in r and b"REM" in r)
-
-    for k, v in ok.items():
-        print(f"  {'PASS' if v else '🔴 FAIL'}  {k}")
-    bad = [k for k, v in ok.items() if not v]
-    print(f"selftest: {'🔴 RED' if bad else 'GREEN'} "
-          f"({len(ok) - len(bad)}/{len(ok)})")
-    return 1 if bad else 0
-
-
 def rich_program(n: int) -> bytes:
     """The same self-counting shape, with the line SHAPES a real program has."""
     if n < 1:
@@ -279,8 +226,6 @@ def rich_program(n: int) -> bytes:
 
 
 def main() -> int:
-    if "--selftest" in sys.argv:
-        return selftest()
 
     sym = read_sym(SYM)
     arm, dis, end = need(sym, "mrg_storeline", "arl_getbyte", "arl_ok")

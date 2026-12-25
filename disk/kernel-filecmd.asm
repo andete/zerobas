@@ -257,9 +257,7 @@ hkf_sel:
                 push    af                  ; the selector, across the evaluator
                 xor     a
                 ld      (DK_FCB_DRV),a      ; the default drive (A:) and every file, until a name is typed
-                push    hl
                 call    fcb_all
-                pop     hl
                 call    skip_sp             ; skip blanks before the filespec
 hkf_chk:
                 or      a
