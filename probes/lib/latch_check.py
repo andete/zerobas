@@ -79,10 +79,10 @@ import omsx_repl as R                                # noqa: E402
 MACHINE = "zerobas_MSX1_EU_DISK"
 CHGET_ENTRY = 0x009F                 # published MSX BIOS jump table
 CHSNS_ENTRY = 0x009C                 # where the REPL now waits
-# chsns = ei (1) + push hl (1) -> its latch pair. CHSNS answers A = PUTPNT - GETPNT,
+# chsns = ei / push hl, then the key line's SHIFT test and redraw (38 bytes) -> its latch pair. CHSNS answers A = PUTPNT - GETPNT,
 # so its pair is `ld hl,GETPNT / ld a,(PUTPNT) / sub (hl)`: PUTPNT read first,
 # GETPNT through HL second. Not chget's SIG.
-SNS_OFF = 2
+SNS_OFF = 40
 SNS_SIG = "21faf33af8f396"
 # chget = call H_CHGE (3) + push hl (1) + push de (1) + the STOP-pause test (ld hl,INTFLG /
 # ld a,(hl) / sub 4 / jr nz / ld (hl),a: 9, C-BIOS 0.32's) -> chget_wait.
