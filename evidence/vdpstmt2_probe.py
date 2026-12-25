@@ -104,7 +104,6 @@ after time 30 {{ feed; next }}
     f = os.path.join(td, "s.tcl"); open(f, "w").write(tcl)
     home = td + "/home"; os.mkdir(home); user = os.path.expanduser("~/.openMSX")
     os.symlink(os.environ.get("OPENMSX_USER_DATA") or user + "/share", home + "/share")
-    if os.path.isdir(f"{user}/persistent/{machine}"): shutil.copytree(f"{user}/persistent/{machine}", f"{home}/persistent/{machine}")
     env = {k: v for k, v in os.environ.items() if k != "OPENMSX_USER_DATA"}
     r = subprocess.run(omsx_preflight.guarded(["openmsx", "-machine", machine, "-script", f] + (["-diska", shutil.copy(DISK, td + "/d.dsk")] if DISK else [])), env=dict(env, OPENMSX_HOME=home), capture_output=True, text=True, timeout=260)
     res = {}

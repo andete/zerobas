@@ -17,7 +17,8 @@ The instance lives at ../zerobas-iso-NAME (a detached worktree at REV, default H
 runs; --reset re-checks it out at REV). Its openMSX home is <worktree>/.omsx-home: `share/` seeded by tools/gate_wt.py (machine configs rewritten to the worktree's own build, settings.xml copied, the rest linked) and an
 EMPTY `persistent/`, so nothing a run saves reaches the user's ~/.openMSX or another instance. --fresh empties it
 again (the old one moves to persistent.prev): a run that must not see what an earlier run saved -- an MSX2's
-clock-chip settings decide its boot screen -- starts from it. ZEROBAS_TMP is /tmp/zerobas/iso-NAME (under
+clock-chip settings decide its boot screen -- starts from it. A launch through
+omsx_preflight.guarded() needs none of this: it gets an empty home of its own (known_state there). ZEROBAS_TMP is /tmp/zerobas/iso-NAME (under
 probe_tmp's root). COMMAND runs with cwd = the worktree; build there first (`make machines`) -- it is a fresh
 checkout.
 

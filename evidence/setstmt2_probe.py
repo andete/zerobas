@@ -13,7 +13,7 @@ usage: setstmt2_probe.py [--only TEXT] [MACHINE ...]
        A European C-BIOS writes a date as day/month/year, the NMS 8250 as month/day/year, the others as year/month/day. So for
        such a machine the first two parts of each date are swapped, going in and coming out, and the NMS 8250's answer counts.
 """
-import concurrent.futures as cf, os, re, shutil, subprocess, sys, tempfile
+import concurrent.futures as cf, os, re, subprocess, sys, tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, d) for d in ("tools", "probes/lib", "probes")]
 import probe_tmp, omsx_preflight  # noqa: E401,F401
@@ -124,7 +124,6 @@ after time 30 {{ feed; next }}
     f = os.path.join(td, "s.tcl"); open(f, "w").write(tcl)
     home = td + "/home"; os.mkdir(home); user = os.path.expanduser("~/.openMSX")
     os.symlink(os.environ.get("OPENMSX_USER_DATA") or user + "/share", home + "/share")
-    if os.path.isdir(f"{user}/persistent/{machine}"): shutil.copytree(f"{user}/persistent/{machine}", f"{home}/persistent/{machine}")
     env = {k: v for k, v in os.environ.items() if k != "OPENMSX_USER_DATA"}
     r = subprocess.run(omsx_preflight.guarded(["openmsx", "-machine", machine, "-script", f]), env=dict(env, OPENMSX_HOME=home), capture_output=True, text=True, timeout=260)
     res = {}
@@ -148,7 +147,6 @@ after time 23 {{ row; ty "SET TITLE \\"Hi\\":CLS\\r" }}; after time 25 {{ ty "A=
 ''')
     home = td + "/home"; os.mkdir(home); user = os.path.expanduser("~/.openMSX")
     os.symlink(os.environ.get("OPENMSX_USER_DATA") or user + "/share", home + "/share")
-    if os.path.isdir(f"{user}/persistent/{machine}"): shutil.copytree(f"{user}/persistent/{machine}", f"{home}/persistent/{machine}")
     env = {k: v for k, v in os.environ.items() if k != "OPENMSX_USER_DATA"}
     subprocess.run(omsx_preflight.guarded(["openmsx", "-machine", machine, "-script", f]), env=dict(env, OPENMSX_HOME=home), capture_output=True, text=True, timeout=90)
     return open(out).read().split("\n")[:-1] if os.path.exists(out) else []

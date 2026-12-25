@@ -4780,10 +4780,10 @@ evidence/sprite5_after.out	14fd9a5c44d6				unknown
 evidence/sprite5_before.out	14fd9a5c44d6				unknown	
 evidence/sprite5_knives.py	14fd9a5c44d6				n/a	
 evidence/sprite5_probe.py	14fd9a5c44d6				n/a	
-evidence/spritecalls_probe.out		evidence/spritecalls_probe.py			stated	file
-evidence/spritecalls_probe.py					n/a	
-evidence/spritereg_probe.out		evidence/spritereg_probe.py			stated	file
-evidence/spritereg_probe.py					n/a	
+evidence/spritecalls_probe.out	cc9b0bf849b3	evidence/spritecalls_probe.py			stated	file
+evidence/spritecalls_probe.py	cc9b0bf849b3				n/a	
+evidence/spritereg_probe.out	cc9b0bf849b3	evidence/spritereg_probe.py			stated	file
+evidence/spritereg_probe.py	cc9b0bf849b3				n/a	
 evidence/spritestate.out	7d0a6f3f0b95				unknown	
 evidence/spritestate_probe.py	7d0a6f3f0b95				n/a	
 evidence/sprstmt2_probe.out	9d56b8b93efc	evidence/sprstmt2_probe.py	Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file

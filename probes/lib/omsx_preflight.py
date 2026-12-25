@@ -91,11 +91,15 @@ banner is the price, because a bypass nobody can see is worse than no guard.
 """
 from __future__ import annotations
 
+import atexit
 import hashlib
 import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
+import time
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(_HERE))          # probes/lib -> probes -> repo
@@ -346,13 +350,48 @@ def guarded(cmd):
         inserts from an `after`."""
     cmd = isolate(cmd)
     guard_cmd(cmd)
+    is_emu = isinstance(cmd, (list, tuple)) and "-machine" in [str(c) for c in cmd]
     cmd = no_coremidi(cmd)
+    slots = os.environ.get("ZEROBAS_EMU_SLOTS") and cmd and any("openmsx" in os.path.basename(str(c)).lower() for c in cmd[:3])
+    if is_emu:
+        cmd = known_state(cmd)
     # With ZEROBAS_EMU_SLOTS=N every emulator holds one of N host-wide slots while
     # it runs (probes/lib/emu_slot.py: flock + exec, same pid). Unset: argv unchanged.
-    if os.environ.get("ZEROBAS_EMU_SLOTS") and cmd and any("openmsx" in os.path.basename(str(c)).lower()
-                                                          for c in cmd[:3]):
+    if slots:
         cmd = [sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "emu_slot.py"), *cmd]
     return cmd
+
+
+# openMSX keeps a machine's clock-chip memory, SRAM and firmware switch in $OPENMSX_HOME/persistent, from one run to the next. An MSX2
+# takes its start-up screen mode, width, colours, sound and prompt from there (SET SCREEN and the others), so a run would start as an
+# earlier one left it, and two at once would write the same file.
+STATE_SH = 'if [ "${ZEROBAS_STATE:-fresh}" = fresh ]; then OPENMSX_HOME="$0"; export OPENMSX_HOME; fi; exec "$@"'
+_HOMES = []
+
+
+def _clear_homes():
+    for d in _HOMES:
+        shutil.rmtree(d, ignore_errors=True)
+
+
+def known_state(cmd):
+    """The argv, started in an openMSX home of its own with nothing in `persistent`: every launch begins like a machine whose battery was
+    just put in, and leaves nothing behind for the next one or for the user. A test that restarts a machine to see what it kept
+    passes its own OPENMSX_HOME and ZEROBAS_STATE=keep in the launch's environment, which is why the choice is made in the shell."""
+    if not _HOMES:
+        atexit.register(_clear_homes)
+        root = tempfile.gettempdir()                # a killed run leaves its homes: those of hours ago go here
+        for n in os.listdir(root):
+            d = os.path.join(root, n)
+            try:
+                if n.startswith("omsx-home-") and time.time() - os.lstat(d).st_mtime > 6 * 3600:
+                    shutil.rmtree(d, ignore_errors=True)
+            except OSError:
+                pass
+    home = tempfile.mkdtemp(prefix="omsx-home-")
+    _HOMES.append(home)
+    os.symlink(os.path.abspath(os.environ.get("OPENMSX_USER_DATA") or os.path.expanduser("~/.openMSX/share")), os.path.join(home, "share"))
+    return ["/bin/sh", "-c", STATE_SH, home, *[str(c) for c in cmd]]
 
 
 _NOMIDI_SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "omsx_nomidi.c")

@@ -9,7 +9,7 @@ own copy of the machine's saved clock memory.
 
 usage: mainentry_probe.py [--only TEXT] [MACHINE ...]
 """
-import concurrent.futures as cf, os, shutil, subprocess, sys, tempfile
+import concurrent.futures as cf, os, subprocess, sys, tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, d) for d in ("tools", "probes/lib", "probes")]
 import probe_tmp, omsx_preflight  # noqa: E401,F401
@@ -82,7 +82,6 @@ after time 29 {{ set o [open {{{out}}} w]; for {{set j 0xD100}} {{$j<0xD11A}} {{
     f = os.path.join(td, "s.tcl"); open(f, "w").write(tcl)
     home = td + "/home"; os.mkdir(home); user = os.path.expanduser("~/.openMSX")
     os.symlink(os.environ.get("OPENMSX_USER_DATA") or user + "/share", home + "/share")
-    if os.path.isdir(f"{user}/persistent/{machine}"): shutil.copytree(f"{user}/persistent/{machine}", f"{home}/persistent/{machine}")
     env = {k_: v for k_, v in os.environ.items() if k_ != "OPENMSX_USER_DATA"}
     subprocess.run(omsx_preflight.guarded(["openmsx", "-machine", machine, "-script", f]), env=dict(env, OPENMSX_HOME=home), capture_output=True, text=True, timeout=90)
     h = open(out).read() if os.path.exists(out) else ""

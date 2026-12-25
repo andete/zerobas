@@ -8,7 +8,7 @@ Some steps POKE such a cell first, to see whether the interpreter goes by it. No
 
 usage: runcells_probe.py [MACHINE ...] [=GROUP ...]
 """
-import concurrent.futures as cf, os, shutil, subprocess, sys, tempfile
+import concurrent.futures as cf, os, subprocess, sys, tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, d) for d in ("tools", "probes/lib", "probes")]
 import probe_tmp, omsx_preflight  # noqa: E401,F401
@@ -61,7 +61,6 @@ after time 20 {{ type "\\r"; after time 4 nxt }}
     f = td + "/s.tcl"; open(f, "w").write(tcl)
     home = td + "/home"; os.mkdir(home); user = os.path.expanduser("~/.openMSX")
     os.symlink(os.environ.get("OPENMSX_USER_DATA") or user + "/share", home + "/share")
-    if os.path.isdir(f"{user}/persistent/{m}"): shutil.copytree(f"{user}/persistent/{m}", f"{home}/persistent/{m}")
     env = {k: v for k, v in os.environ.items() if k != "OPENMSX_USER_DATA"}
     r = subprocess.run(omsx_preflight.guarded(["openmsx", "-machine", m, "-script", f]), env=dict(env, OPENMSX_HOME=home), capture_output=True, text=True, timeout=150)
     L = open(out).read().split("\n")[:-1] if os.path.exists(out) else []

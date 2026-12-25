@@ -51,7 +51,7 @@ def run(ext, machine="Philips_VG_8020"):
     open(t + "/s.tcl", "w").write(TCL)
     env = {k: v for k, v in os.environ.items() if k != "OPENMSX_USER_DATA"}
     r = subprocess.run(omsx_preflight.guarded(["openmsx", "-machine", machine, "-ext", ext, "-script", t + "/s.tcl"]),
-                       env=dict(env, OPENMSX_HOME=home, OUT=t + "/o"), capture_output=True, text=True, timeout=120)
+                       env=dict(env, OPENMSX_HOME=home, ZEROBAS_STATE="keep", OUT=t + "/o"), capture_output=True, text=True, timeout=120)
     if not os.path.exists(t + "/o"):
         return "NO READING " + r.stderr[-300:]
     o = open(t + "/o").read().split(" ", 1); b = bytes.fromhex(o[0])

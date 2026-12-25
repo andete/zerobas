@@ -9,7 +9,7 @@ sub-ROM entry is reached, and the clock. Each run has its own copy of the machin
 
 usage: basic_where_probe.py [--only TEXT] [MACHINE ...]
 """
-import concurrent.futures as cf, os, re, shutil, subprocess, sys, tempfile
+import concurrent.futures as cf, os, re, subprocess, sys, tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, d) for d in ("tools", "probes/lib", "probes")]
 import probe_tmp, omsx_preflight  # noqa: E401,F401
@@ -90,7 +90,6 @@ after time 30 {{ puts $o "sub [format %02X [peek 0xFAF8]] main [peek 0xFCC1]"; f
     f = os.path.join(td, "s.tcl"); open(f, "w").write(tcl)
     home = td + "/home"; os.mkdir(home); user = os.path.expanduser("~/.openMSX")
     os.symlink(os.environ.get("OPENMSX_USER_DATA") or user + "/share", home + "/share")
-    if os.path.isdir(f"{user}/persistent/{machine}"): shutil.copytree(f"{user}/persistent/{machine}", f"{home}/persistent/{machine}")
     env = {k: v for k, v in os.environ.items() if k != "OPENMSX_USER_DATA"}
     r = subprocess.run(omsx_preflight.guarded(["openmsx", "-machine", machine, "-script", f]), env=dict(env, OPENMSX_HOME=home), capture_output=True, text=True, timeout=560)
     L = open(out).read().split("\n") if os.path.exists(out) else [""]

@@ -2805,6 +2805,10 @@ paintorder-acceptance: machines
 	python3 -u evidence/paintorder_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU
 	python3 -u evidence/paintmem_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU
 
+# --- startstate-acceptance: every launch starts with the same clock-chip memory and SRAM, whatever an earlier one stored.
+startstate-acceptance: machines
+	python3 probes/basic/basic_probe_startstate.py
+
 # --- spritereg-acceptance: PUT SPRITE, VDP(n)=, BASE(n)= and SCREEN's sprite size: the error, the registers, the table of addresses and
 # the sprite's bytes in video memory, against the VG-8020's and the NMS 8250's recorded answers.
 spritereg-acceptance: machines
