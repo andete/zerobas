@@ -1625,7 +1625,7 @@ FOR_CUR         equ     BUFTX   ; FOR builds its frame here (25)
 ; Gated to the byte by dimedge-acceptance rows eval-p4-* / eval-p5-*. (docs/spec-basic-deepexpr-guard.md §4)
 ; Evidence: evidence/deepctl_edge_probe.py, evidence/flatedge_probe.py, evidence/guardattr_probe.py,
 ;   evidence/stackcorrupt_run.out.
-STK_EVAL_RESERVE equ   115    ; see stk_guard; checked by stackcorrupt's leaf rows
+STK_EVAL_RESERVE equ   117    ; see stk_guard; checked by stackcorrupt's leaf rows
 ; What a FOR and a GOSUB (or a trap) want free between the variables and SAVSTK, their
 ; own frame of FOR_FRAME / GOSUB_FRAME bytes included: the VG-8020's to the byte, at every
 ; depth. What is left below the frame, 125 and 127 bytes, is more than STK_EVAL_RESERVE and
