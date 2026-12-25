@@ -3087,8 +3087,8 @@ evidence/errsetgap_probe.py	ec3019d4b08d				n/a
 evidence/errtext6064_run.out	7d1e86fbcc71				unknown	
 evidence/errtext_probe.out	5f384b7b6050	evidence/errtext_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
 evidence/errtext_probe.py	5f384b7b6050				n/a	
-evidence/evalcell_probe.out		evidence/evalcell_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
-evidence/evalcell_probe.py					n/a	
+evidence/evalcell_probe.out	3d6569e79ca1	evidence/evalcell_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
+evidence/evalcell_probe.py	3d6569e79ca1				n/a	
 evidence/evaldepth_probe.py	ef186d14ac75				n/a	
 evidence/evalmix_run.out	7baa6a85810c	probes/basic/basic_probe_evalmix.py	Philips_VG_8020		stated	file
 evidence/evalslope_after.out	de3a0e508ef6	probes/basic/basic_probe_logicops.py			inferred	cite:basic/expr.asm
@@ -3582,15 +3582,15 @@ evidence/inpquote_console.out	c096332c8373				unknown
 evidence/inpquote_run.out	7c4884292203				unknown	
 evidence/inpredo_gate.out	c096332c8373				unknown	
 evidence/inpstr_run.out	f3a38d976fa2	inpstr_probe.py			inferred	cite:docs/TODO-done.md
-evidence/inputbuf_probe.out		evidence/inputbuf_probe.py	Philips_VG_8020 Philips_NMS_8250 zerobas_MSX1_EU		stated	file
-evidence/inputbuf_probe.py					n/a	
+evidence/inputbuf_probe.out	3d6569e79ca1	evidence/inputbuf_probe.py	Philips_VG_8020 Philips_NMS_8250 zerobas_MSX1_EU		stated	file
+evidence/inputbuf_probe.py	3d6569e79ca1				n/a	
 evidence/inputcomma_measure.bas	2ad07675f2fa				n/a	
 evidence/inputcomma_measure.out	2ad07675f2fa				unknown	
 evidence/inputcont_measure.bas	2ad07675f2fa				n/a	
 evidence/inputcont_measure.out	2ad07675f2fa				unknown	
 evidence/inputdn_knives.py	7e969535ed05				n/a	
-evidence/inputtyped_probe.out		evidence/inputtyped_probe.py			stated	file
-evidence/inputtyped_probe.py					n/a	
+evidence/inputtyped_probe.out	3d6569e79ca1	evidence/inputtyped_probe.py			stated	file
+evidence/inputtyped_probe.py	3d6569e79ca1				n/a	
 evidence/insbottom_probe.py	e5857ecf29b2				n/a	
 evidence/insmode_probe.py	f910fe11e0e7				n/a	
 evidence/instr128_after.out	013906dff3b6				unknown	
