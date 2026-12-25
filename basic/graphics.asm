@@ -78,13 +78,11 @@ gfx_bitmap_sub:
     ENDIF
 
 ; --- ev_f_point: POINT(x,y) function -> the pixel's colour ------------------
-; Reached from expr.asm's function dispatch (IX = cursor). No SCREEN-mode precheck
+; Reached from expr.asm's function dispatch (HL on the word). No SCREEN-mode precheck
 ; (works in any mode). Off-screen -> -1. POINT is read-only: it resolves STEP
 ; against the last point but does not move it. Returns DE = value with FACTYP int.
 ev_f_point:
-                inc     ix                  ; past the POINT token
-                push    ix
-                pop     hl                  ; HL = cursor (parse_coord's HL convention)
+                inc     hl                  ; past the POINT token
                 call    coord_read          ; BC = x, DE = y (int16, STEP resolved); HL past ')'
                 push    hl                  ; save the advanced cursor across the call
                 call    $010E               ; SCALXY: C-flag set iff it is on the screen. The BIOS's pixel calls
@@ -100,8 +98,6 @@ pt_return:
                 ld      a,2
                 ld      (FACTYP),a          ; result is an int16
                 pop     hl                  ; HL = advanced cursor
-                push    hl
-                pop     ix                  ; restore IX = cursor for the expr evaluator
                 ret
 ; iv_seq is INTERVAL's keyword spelling, read only through `ld de,iv_seq`
 ; (basic/program.asm, ex_interval's matcher), so it works at any address.
@@ -366,7 +362,7 @@ ev_f_sprite:
                 ld      c,a
                 ld      b,0
                 call    LDIRMV
-                jp      sfi_done            ; pop hl, then str_eval_ok
+                jp      sfi_done            ; pop hl, then str_is
 
 ; --- ex_put_sprite: PUT SPRITE plane[,(x,y)|STEP(dx,dy)][,colour][,pattern] ---
 ; Reached from ex_put (basic/field.asm) with HL on the word SPRITE. Each part is in video memory before the next one is read, so an
@@ -478,10 +474,9 @@ spr_index:
 ; docs/spec-basic-graphics-g8.md. The reads are work-area fetches (RG0SAV and BASETAB); the writes go through the BIOS's WRTVDP and
 ; its SETTXT, SETGRP and SETMLT (evidence/spritecalls_probe.out).
 
-; --- ev_f_vdp / ev_f_base: the function forms (expr.asm dispatch, IX cursor) --
+; --- ev_f_vdp / ev_f_base: the function forms (expr.asm dispatch) --
 ; One body for both: they differ only in the index limit and in whether the
-; result is a byte from the register mirrors, an integer, or a word from the table, a single. The expression
-; evaluator runs on HL, so this switches cursors the way ev_f_point does.
+; result is a byte from the register mirrors, an integer, or a word from the table, a single.
     IF DEFINED MSX2_BASIC
 ; The sub-ROM has both on MSX2: HL = the text on the function's word in, behind the ')' out; the value in DAC and VALTYP.
 ev_f_vdp:
@@ -492,7 +487,7 @@ ev_f_base:
 g8_fn:
                 call    $015F               ; EXTROM
                 push    hl
-                jp      usr_ret             ; the cursor to IX, and the value as USR's
+                jp      usr_ret             ; the value as USR's
     ELSE
 ev_f_vdp:
                 ld      a,8                 ; VDP(n): n in 0..8
@@ -501,15 +496,12 @@ ev_f_base:
                 ld      a,19                ; BASE(n): n in 0..19
 g8_fn:
                 push    af                  ; [the highest n]
-                push    ix
-                pop     hl
                 rst     $10                 ; past the word
                 call    spr_index           ; DE = n, HL past ')'
-                push    hl
-                pop     ix
                 pop     af
                 cp      e
                 jp      c,gfx_err5
+                push    hl                  ; [the text]
                 cp      19
                 ld      hl,RG0SAV           ; RG0SAV..+7 = register mirrors, +8 = STATFL (VDP(8))
                 jr      nz,g8_fn_byte
@@ -520,11 +512,12 @@ g8_fn:
                 ld      e,(hl)
                 inc     hl
                 ld      d,(hl)
-                jp      uint_sng
+                jp      ev_uint_sng
 g8_fn_byte:
                 add     hl,de
                 ld      e,(hl)
                 ld      d,0
+                pop     hl
                 jp      set_factyp2
     ENDIF
 

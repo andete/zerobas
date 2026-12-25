@@ -118,14 +118,12 @@ main basic/files.asm unused ms_bakuback
 main basic/files.asm unused ms_filidx
 main basic/files.asm unused ms_namfil
 main basic/files.asm unused ms_ptrfil0
-main basic/files.asm unused ris_notlf
 main basic/filestmt.asm unused repl_file
 main basic/float.asm unused basicint_3297
 main basic/float.asm unused flt_to_int16
 main basic/float.asm unused ms_smul_ent
 main basic/graphics.asm unused gfx_attr_fg
 main basic/graphics.asm unused spr_set
-main basic/input.asm unused inpc_reread
 main basic/input.asm unused ms_strini_ent
 main basic/interp.asm unused error_ent
 main basic/interp.asm unused raise_error_forced

@@ -33,7 +33,7 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **197** in the MSX standard work area at or above `$F380`.
+* **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **193** in the MSX standard work area at or above `$F380`.
 * **disk** — 108 declared addresses in this project's own workspace `$E000..$F37F` (103 with a machine-readable width), plus **82** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
@@ -245,8 +245,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$F55E` |  | `basic` | `LINEBUF/STRSCR` | ASCII input line = the reference's BUF (LINEMAX B) (1 B) |  |
 | `$F55E` | 1 B | `disk` | `BD_LINE/BUF/LINEBUF` | ASCII input line = the reference's BUF (LINEMAX B) (1 B) |  |
 | `$F567` |  | `basic` | `FOR_CUR/GFX_DEXP` | $F567: the variable behind `=` or X in a DRAW or PLAY string, for the evaluator (40 B) |  |
-| `$F65E` |  | `basic` | `CLR_SAVE` | fg+bg, in flight across a COLOR statement (2) |  |
-| `$F65F` | 1 B | `basic` | `IN_RDLEN` | INPUT#/LINE INPUT#: bytes stored so far (1) |  |
+| `$F65E` | 2 B | `basic` | `CLR_SAVE` | fg+bg, in flight across a COLOR statement (2) |  |
 | `$F661` | 1 B | `basic` | `TTYPOS` | BASIC's 0-based print column (1) |  |
 | `$F662` |  | `basic` | `GFX_SARGN` | $F662: how many extra SCREEN arguments have been |  |
 | `$F663` | 1 B | `basic` | `FACTYP/VALTYP_PUB` | published value type: 2 int / 4 single / 8 double (1) |  |
@@ -266,7 +265,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$F698` |  | `disk` | `DSCTMP` | PUBLISHED: the descriptor STRINI ($6627) fills, [length, address] |  |
 | `$F69B` | 2 B | `basic` | `FRETOP` | heap low boundary; heap occupies (2 B) |  |
 | `$F69B` |  | `disk` | `FRETOP` | the string heap's low boundary -- the work area ends below it |  |
-| `$F6A6` | 1 B | `basic` | `FCH_RDMODE` | current read: 0=INPUT# (stop at ','/CR), 1=LINE (1) |  |
 | `$F6AA` | 1 B | `basic` | `AUTFLG` | the standard AUTO-mode flag: with it set INLIN reads the line from column 1 ; AUTO: the character shown behind the number (1) |  |
 | `$F6AF` | 2 B | `basic` | `SAVTXT` | 2 B: the current statement, as MS-BASIC keeps it: the `:` before it (es_sep), or |  |
 | `$F6B1` | 2 B | `basic` | `SAVSTK` | 2 B: SP anchor for the trap unwind (the reference's SAVSTK) |  |
@@ -276,7 +274,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$F6B9` | 2 B | `basic` | `ONELIN` | 2 B: ON ERROR handler line's LINK address (the |  |
 | `$F6BB` | 1 B | `basic` | `ONEFLG` | 1 B: $FF = currently inside a handler (no RESUME |  |
 | `$F6BB` | 1 B | `disk` | `ONEFLG` | 1 B: $FF = currently inside a handler (no RESUME |  |
-| `$F6BC` | 2 B | `basic` | `FN_RESUME` | cursor past a filename expr (2 B) -- the reference's TEMP2 |  |
 | `$F6C2` | 2 B | `basic` | `VARTAB` | published: the program's end = where the variables begin (2 B) |  |
 | `$F6C2` |  | `disk` | `VARTAB` | PUBLISHED: the program text's end, the simple variables' start |  |
 | `$F6C4` | 2 B | `basic` | `ARYTAB` | published: scalar-region end == array base (2 B) |  |
@@ -333,7 +330,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$F92C` | 1 B | `basic` | `CMASK` | MSB-first bit mask of the current pixel (1) |  |
 | `$F942` | 2 B | `basic` | `CSAVEA` | published: SCANR's run start, the CLOC of its first pixel (2 B) |  |
 | `$F944` | 1 B | `basic` | `CSAVEM` | published: SCANR's run start, its CMASK (1 B) |  |
-| `$F956` | 2 B | `basic` | `INP_CURSOR` | console INPUT LINEBUF read pointer (2 B) |  |
 | `$F959` | 6 B | `basic` | `QUETAB` | 4 x 6-byte ring descriptors (3 voice + 1 RS232) |  |
 | `$F975` | 128 B | `basic` | `VOICAQ` | voice-0 packet buffer (128 B) |  |
 | `$F9F5` | 128 B | `basic` | `VOICBQ` | voice-1 packet buffer (128 B) |  |

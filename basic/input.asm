@@ -1,159 +1,112 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; input.asm -- console INPUT / LINE INPUT, plus a few unrelated routines that live in
+; input.asm -- INPUT and LINE INPUT from the keyboard, plus a few unrelated routines that live in
 ; this region: isc_slow, isc_brk and stop_pause (the ISCNTC / CKCNTC slow path: a
 ; CTRL-STOP break, or the STOP pause), fat_io_eof / fat_io_seqbyte / din_call (the
 ; byte-source crossing into the disk ROM, also used by LOF / LOC), ary_new and ary_size
 ; (making an array), and mul16x16_32.
-; The rest of this header describes the INPUT driver.
 ;
-; The keyboard forms `INPUT ["prompt"{;|,}] var[,var...]` and
-; `LINE INPUT ["prompt";] A$`. The FILE forms (`INPUT #n`, `LINE INPUT #n`) live in
-; basic/files.asm, which reaches `input_console` from `input_common` through a gated
-; `jp nz,input_console`. Spec: docs/spec-basic-input.md.
+; `INPUT ["prompt";] var[,var...]` and `LINE INPUT ["prompt";] A$`; the statements begin in basic/files.asm, where
+; the forms for a file are. The BIOS leaves the typed line in BUF with a 0 behind it, HL on the comma in front of it
+; (BUFMIN), and INPUT's variables take their items from there as READ's do from DATA (basic/read.asm).
+; Evidence: evidence/inputbuf_probe.out. Spec: docs/spec-basic-input.md.
 ;
-; Mostly composition of existing routines:
-;   QINLIN / INLIN (the BIOS)         keyboard -> LINEBUF (BUF), 0-terminated ASCII
-;   read_into_strscr + FCH_RDMODE     field/line splitter -> STRSCR (files.asm), which
-;                                       reads `linebuf_getbyte` while no file is in use
-;   tgt_parse / inp_store /           the target and its store (vars.asm), shared
-;     tgt_store_str                     with ex_read (docs/spec-basic-arylv.md)
-; New here: `linebuf_getbyte` (the LINEBUF byte source), the prompt/var-list driver,
-; the strict numeric-field reader `inp_num` (integer, single or double), and the
-; re-prompt loop (?Redo from start / ?Extra ignored).
-;
-; FCH_RDMODE distinguishes the two entries (set by files.asm before the hook):
-;   0 = INPUT       -> "? " prompt, comma-separated field list, per-var parse
-;   1 = LINE INPUT  -> no "? ", the whole line into one string var
-;
-; Clean-room: original code. INPUT *semantics* (the `;`/`,` prompt separators, the
-; re-prompt on a bad/short line) are from the public
+; Clean-room: original code. INPUT *semantics* (the `;` prompt separator, the
+; re-prompt on a bad line) are from the public
 ; MSX-BASIC language reference. No disassembly.
 
-; --- input_console: the console INPUT / LINE INPUT driver -------------------
-; in: HL -> first token after INPUT (a '"' prompt or the first variable);
-;     FCH_RDMODE = 0 (INPUT) / 1 (LINE INPUT).
-input_console:
-                ld      a,(FCH_RDMODE)
-                or      a
+; --- inp_console: INPUT from the keyboard. HL -> a '"' prompt or the first variable --------
+inp_console:
                 push    hl
-                call    z,txt_mode          ; INPUT leaves a graphics mode, LINE INPUT does not
+                call    txt_mode            ; INPUT leaves a graphics mode, LINE INPUT does not
                 pop     hl
-                ; --- optional prompt literal + separator ---
+                call    inp_prompt
+                push    hl
+                call    inp_question
+                ex      de,hl               ; DE = the comma in front of the line
+                pop     hl
+                jr      z,inp_blank
+                xor     a
+                jp      rdi_start
+; Nothing but blanks typed: the statement ends, and the variables that are left keep their values.
+inp_blank:
+                ld      c,COLON
+                jp      tok_skip_to
+; inp_more -- the typed line is used up (data_item): `?? ` and another one.
+inp_more:
+                ld      a,'?'
+                call    CHPUT
+                call    inp_question
+                jp      nz,di_item
+                pop     hl                  ; data_item's return
+                pop     hl                  ; the text cursor
+                jr      inp_blank
+; inp_end -- every variable has its item (basic/read.asm). DE = the last one's end: a comma, or the line's end.
+inp_end:
+                ld      a,(de)
+                or      a
+                ret     z
+                push    hl
+                ld      hl,msg_extra        ; `?Extra ignored`
+                call    print_msg
+                pop     hl
+                ret
+
+; --- lin_console: LINE INPUT from the keyboard: the whole typed line into one string variable -------------
+; Evidence: evidence/crossreg_probe.py.
+lin_console:
+                call    inp_prompt
+                call    req_letter          ; the target must be a name
+                call    str_target_parse
+                push    hl
+                call    INLIN
+                jr      c,isc_brk
+                call    buf_string
+                pop     hl
+                ret
+
+; inp_prompt -- the optional prompt literal and its `;`. Out: HL behind them.
+; The separator is checked BEFORE the prompt is shown: a `,` after the literal is a Syntax error, with nothing
+; printed first.
+; Evidence: evidence/inputcomma_measure.out.
+inp_prompt:
                 call    skip_spaces
                 cp      '"'
-                jr      nz,inpc_noprompt
+                ret     nz
                 inc     hl                  ; past the opening quote
-                ; The separator is checked BEFORE the prompt is shown: a `,` after the
-                ; literal is a Syntax error (INPUT and LINE INPUT alike), with nothing
-                ; printed first.
-                ; Evidence: evidence/inputcomma_measure.out.
                 push    hl                  ; the literal's first char
-inpc_pscan:
+ipr_scan:
                 ld      a,(hl)
                 or      a
                 jp      z,stmt_error        ; unterminated prompt literal
                 inc     hl
                 cp      '"'
-                jr      nz,inpc_pscan
+                jr      nz,ipr_scan
                 call    skip_spaces
                 rst     $08
                 db      ';'
                 ex      (sp),hl
-inpc_plit:
+ipr_show:
                 ld      a,(hl)
                 inc     hl
                 cp      '"'
-                jr      z,inpc_pdone
+                jr      z,ipr_done
                 call    CHPUT               ; echo the prompt char to the screen
-                jr      inpc_plit
-inpc_pdone:
-                pop     hl                  ; past the ';' -- then exactly the no-prompt path
-inpc_noprompt:
-                ; HL -> the first variable. LINE INPUT adds nothing; INPUT adds "? "
-                ; (with or without a prompt) and reads a variable list.
-                ld      a,(FCH_RDMODE)
-                or      a
-                jr      nz,inpc_line        ; LINE INPUT -> whole line into one $-var
-                ; --- INPUT: comma-separated variable list ---
-                push    hl                  ; [stack: varstart] -- survives every ?Redo
-inpc_reread:
-                call    inp_question        ; LINEBUF+1 <- typed line; cursor + source set
-                pop     hl                  ; HL = varstart
-                push    hl                  ; keep it for a possible ?Redo re-read
-inpc_vloop:
-                call    req_letter
-                call    tgt_parse           ; a bad subscript is raised here, before the field is read
-                push    hl                  ; [varstart][cursor]
-                call    read_into_strscr    ; STRSCR <- the next field (mode 0)
-                ld      a,(VARTYPE)
-                cp      DEFTBL_STR
-                jr      z,inpc_vstr
-                call    inp_num             ; STRSCR -> a number; CF = ?Redo
-                jr      c,inpc_redo3
-                call    inp_store
-                jr      inpc_vnext
-inpc_vstr:
-                call    tgt_store_str
-inpc_vnext:
+                jr      ipr_show
+ipr_done:
                 pop     hl
-                call    skip_comma
-                jr      z,inpc_morevars
-                ; end of the variable list: any leftover input -> ?Extra ignored.
-                push    hl                  ; guard textcur across inpc_more_input
-                call    inpc_more_input     ; ZF=1 iff LINEBUF still has an unread field
-                ld      hl,msg_extra        ; (ld touches no flag)
-                call    z,print_msg         ; "?Extra ignored" -- warn, keep what matched
-                pop     hl                  ; textcur
-                pop     bc                  ; drop varstart
-                ret
-inpc_morevars:
-                push    hl
-                call    inpc_more_input     ; ZF=1 iff a field is available for the next var
-                pop     hl
-                jr      z,inpc_vloop        ; more input -> read the next variable
-                ; The list wants another variable but the line ran out: `?? ` and the
-                ; rest, not a ?Redo. Both bodies are in main page 1 (basic/files.asm,
-                ; inpc_cont / inpc_redo_p1); this low region has no room for them.
-                jp      inpc_cont
-inpc_redo3:
-                pop     hl                  ; drop textcur
-                jp      inpc_redo_p1        ; ?Redo, then the WHOLE statement again
-
-; --- LINE INPUT: the whole typed line into one string variable -------------
-; Evidence: evidence/crossreg_probe.py.
-inpc_line:
-                call    req_letter          ; an INPUT target must be a name
-                call    str_target_parse
-                push    hl                  ; guard the text cursor across the read
-                call    inp_readline        ; LINEBUF+1 <- typed line; cursor + source set
-                call    read_into_strscr    ; STRSCR <- the whole line (mode 1)
-                call    tgt_store_str
-                pop     hl                  ; text cursor after the variable
                 ret
 
-; --- inp_readline: read the console answer ONE BYTE UP in LINEBUF ----------
-; STRSCR is the same buffer the answer is typed into. The BIOS fills
-; LINEBUF..LINEBUF+255 (255 chars and the 0); the LDDR moves it to LINEBUF+1.. (the
-; buffer is 258 B, so LINEBUF+256 is still inside it). That leaves byte 0 for the
-; splitter's [len] / quote-state byte and puts every byte the splitter keeps at or
-; behind the one it just read, so the field is parsed in place. (With the line at
-; offset 0 the writer would overtake the reader by one byte on the first character,
-; and the [len] byte is written before anything is read.)
-inp_question:                               ; INPUT: `? ` and the line
+; inp_question -- `? ` and the typed line. Out: HL = the comma in front of it, Z: nothing but blanks. Does not come back
+; from Ctrl-C and Ctrl-STOP.
+inp_question:
                 call    QINLIN
-                jr      inp_typed
-inp_readline:                               ; LINE INPUT: the line alone
-                call    INLIN
-inp_typed:
-                jr      c,isc_brk           ; Ctrl-C / Ctrl-STOP
-                ld      hl,LINEBUF+255
-                ld      de,LINEBUF+256
-                ld      bc,256
-                lddr                        ; -> LINEBUF+1 .. LINEBUF+256
-                ld      hl,LINEBUF+1
-                ld      (INP_CURSOR),hl     ; the read cursor (16-bit)
+                jr      c,isc_brk
+                push    hl
+                rst     $10
+                or      a
+                pop     hl
                 ret
 
 ; --- isc_brk: Ctrl-C or Ctrl-STOP while INPUT waits ------------------------
@@ -209,28 +162,6 @@ isc_brk:
                 ld      hl,(SAVTXT)         ; CONT re-runs this INPUT
                 jp      do_break            ; record, `Break in <line>`, the run over
 
-; --- inpc_more_input: is there another field to read from LINEBUF? ----------
-; The only delimiters in LINEBUF are ',' and the 0 terminator (read_line stores
-; no CR). `linebuf_getbyte` consumes a ',' and advances the cursor past it, but
-; leaves the cursor ON the 0 at end-of-line. So a field was comma-terminated (=>
-; more input follows) iff the byte just before the cursor is a ',' -- and nothing
-; consumed at all (cursor == LINEBUF+1) means an empty line.
-; out: ZF = 1 iff more input remains (the last field ended on a ','). Clobbers A,HL.
-; The cursor is a 16-bit pointer and the buffer crosses a 256-byte boundary; "at the
-; start" is its low byte equal to LINEBUF+1's (unique within the buffer's 255 B).
-inpc_more_input:
-                ld      hl,(INP_CURSOR)
-                ld      a,l
-                cp      low (LINEBUF+1)     ; the line starts one byte up
-                jr      z,inpc_nomore       ; at the start -> nothing consumed -> no more
-                dec     hl
-                ld      a,(hl)
-                cp      ','                 ; ZF = 1 iff the last delimiter was ','
-                ret
-inpc_nomore:
-                or      1                   ; A nonzero -> ZF = 0 (no more input)
-                ret
-
     IF !BASICINT_PINS
 ; Without the pins the input hooks' code sits here; with them, in field.asm's pads.
                 include "basic/mschan-in.inc"
@@ -248,60 +179,6 @@ eval_addr:
                 pop     hl
                 ret
     ENDIF
-
-; --- linebuf_getbyte: arl_getbyte's source without a file, the console line ----
-; read_into_strscr parses a console INPUT line through it. Returns the next LINEBUF byte and advances INP_CURSOR; the 0
-; terminator reports EOF (CF set) WITHOUT advancing, the same end contract
-; fat_io_seqbyte / cas_get present for the file sources. The cursor is a
-; 16-bit pointer (the buffer crosses a page).
-; out: A = byte, CF clear on success; CF set at end-of-line. Clobbers A (HL preserved).
-linebuf_getbyte:
-                push    hl
-                ld      hl,(INP_CURSOR)
-                ld      a,(hl)
-                or      a
-                jr      z,lgb_eof           ; 0 terminator -> EOF, leave the cursor on it
-                inc     hl
-                ld      (INP_CURSOR),hl     ; advance the cursor past this byte
-                pop     hl
-                or      a                   ; CF clear -> success
-                ret
-lgb_eof:
-                pop     hl
-                scf
-                ret
-
-; --- inp_num: the STRSCR field -> a number, strictly: only blanks may follow it (measured on the VG-8020). `1-2` and `&H1G`
-; are ?Redo, while an empty field, `+`, `-` and `.` are 0 and `1 2` is 12.
-; out: CF clear = a number, as val_read gives it; CF set = ?Redo. Clobbers A, BC, HL.
-; Evidence: evidence/inpnum_run.out, evidence/inpnum_run2.out.
-inp_num:
-                call    inp_val
-                ret     c                   ; a refused one (`&`, `1E99`) is ?Redo too
-                ret     z
-                scf                         ; anything else after the number
-                ret
-
-; inp_val: the number at the start of the STRSCR field (str_val). INPUT is strict about what follows it (inp_num), INPUT # is
-; not: the CF-3300 reads `12X` in a file as 12.
-inp_val:
-                ld      hl,STRSCR
-                ld      e,(hl)              ; the field's length
-                ld      d,0
-                inc     hl
-                jp      str_val
-
-; A numeric INPUT # item is ni_numitem (basic/vars.asm) for every device, with the
-; peek done per device (files.asm ni_peek); a blank ends a number on tape too, as on
-; the VG-8020.
-; inp_strread: one STRING INPUT # field -> STRSCR; CF = the end of the file. A field
-; is ni_stritem (basic/files.asm) for every device.
-; Evidence: evidence/AE_casnum.out.
-inp_strread:
-                ld      a,(FCH_RDMODE)
-                or      a
-                jp      nz,read_into_strscr ; LINE INPUT #: a whole line
-                jp      ni_stritem          ; a field: one parser, every device
 
 msg_extra:      db      "?Extra ignored",0
 
@@ -438,12 +315,12 @@ exp_pos_arg:
 ; exp_pos_syn is an alias of pl_syntax (`ld a,2 / jp raise_error`); its equ is in
 ; basic/aliases-early.inc.
 
-; inpc_redo_p1: ?Redo from start, then the WHOLE statement again, its prompt
+; inp_redo: ?Redo from start, then the WHOLE statement again, its prompt
 ; included (the VG-8020 shows `P1? ` after the ?Redo). SAVTXT is this statement's
 ; untouched start (exec_stmt captures it on entry), so re-executing it prints the
 ; prompt as the first time. A bad field on a `??` line comes here too, and starts
-; over from the first variable. Stack: [varstart] over the return-free jp.
-inpc_redo_p1:
+; over from the first variable. go_stmt sets the stack.
+inp_redo:
                 ld      hl,msg_redo
                 call    print_msg           ; "?Redo from start" (CRLF emitted)
                 ld      hl,(SAVTXT)

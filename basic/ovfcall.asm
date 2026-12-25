@@ -29,19 +29,16 @@
 ; arguments and results are in registers CALSLT passes on (HL, DE, BC in; HL, DE, A out) or in RAM.
 ; The overflow ROM is part of BASIC: OVF_SLOT is the slot it is built for, and the start-up has seen it
 ; there. A page-0 tenant runs without the BIOS and its $0038 in page 0, so the whole call is under DI
-; (§3b/§3d). CALSLT clobbers every register, so the caller guards what is live, but for IY: PLAY's
-; pl_voice and others hold a pointer in it across a string-variable look-up, so it is kept here.
+; (§3b/§3d). CALSLT clobbers every register, so the caller guards what is live.
 ;   out: A = the tenant's, Z iff it is 0, CF = 0.
-; Evidence: evidence/blocker_watch.out, evidence/iyclobber.out.
+; Evidence: evidence/blocker_watch.out.
 ; as sc_inl1
 ; z80flow: inline
 ovf_call:
-                push    iy
                 ld      iy,OVF_SLOT * 256   ; IYh = the slot (CALSLT ABI)
                 di
                 call    CALSLT
                 ei
-                pop     iy
                 or      a
                 ret
 

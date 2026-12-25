@@ -1,38 +1,12 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""Unit test: console INPUT / LINE INPUT — the BIOS-independent core.
+"""Unit test: the item reader READ and the typed INPUT share (data_item, basic/data.asm), and buf_string's length.
 
-Runs basic/input.asm's console handler in the assembled main ROM (msxtest.assemble_main).
+Runs in the assembled main ROM (msxtest.assemble_main). The whole statements need the keyboard and the screen:
+evidence/inputbuf_probe.py, evidence/inputtyped_probe.py and basic_probe_input.py.
 
-The full statement (the prompt, the BIOS's line reader, the assignment) needs the keyboard +
-the screen, which is the openMSX oracle probe's job (basic_probe_input.py). What is
-pure in-RAM logic and fully testable here — the genuinely new code the slice added:
-
-  * (RETIRED 2026-09-29, D-INPNUM) input_num_field — a 16-bit INTEGER validator whose
-    contract this file used as its oracle: `1 2`, `3.5`, empty, `+`, `-` and blanks
-    all "invalid". The references MEASURED every one of those as accepted (12, 3.5,
-    0, 0, 0, 0 -- evidence/inpnum_run.out, inpnum_run2.out), and 40000 wrapped to
-    -25536. Its replacement `inp_num` parses through the overflow ROM (strheap op 10, a
-    CALSLT this host sim does not run), so its oracle is the emulator differential:
-    evidence/inpnum_probe.py and kwsweep rows `input_flt` / `inputnum`.
-  * (D-CHANSWITCH) a NUMERIC INPUT # item is read by ni_numitem (basic/vars.asm)
-    because its rules need a PEEK -- `" 1  2 "` leaves "2 " for the next
-    read. D-INPNUM's first cut, a numeric mode of read_into_strscr tested here for a
-    day, left the trailing " \r\n" and read `1 0 2 0`; its oracle is now the emulator
-    rows `inputnum` / `inputnum2` / `chanfor`.
-  * linebuf_getbyte — arl_getbyte's source for a console line: next
-    LINEBUF byte, advance INP_CURSOR, CF set (EOF) at the 0 terminator WITHOUT
-    advancing (the same end contract fat_io_seqbyte / cas_get present).
-  * inpc_more_input — "is another field available?" — ZF=1 iff the last field the
-    splitter consumed ended on a ',' (drives the ?extra ignored / too-few decision).
-  * the field split itself — read_into_strscr driven through linebuf_getbyte, sharing
-    the file forms' exact splitter/STRMAX clamp/STRSCR descriptor.
-
-Oracle basis (independently derivable, never the ROM's own output):
-  * signed-int16 decimal parse with strict trailing-junk rejection — the documented
-    INPUT numeric-field contract (integer engine, VAL's own integer stance).
-  * the field/line split at ','/CR/EOF — read_into_strscr's documented contract
-    (files.asm), shared with INPUT#.
+Oracle: the splitting rules measured on the references (docs/spec-basic-readvar.md, evidence/inputtyped_probe.out): blanks
+in front of an item are skipped, it ends at a comma, a 0, and in DATA at a `:`; a `"` delimits an item for a string.
 """
 
 import os
@@ -40,13 +14,13 @@ from _tmp import tp
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
-from msxtest import MAIN_BASE, Machine, assemble_main, carry, zero  # noqa: E402
+from msxtest import MAIN_BASE, Machine, assemble_main  # noqa: E402
 
 ROM = tp("zb_input.rom")
 SYM = tp("zb_input.sym")
+STR, INT = 3, 2
 
 
 def build():
@@ -57,114 +31,64 @@ def run():
     build()
     m = Machine(ROM, SYM, rom_base=MAIN_BASE)
     s = m.sym
-
-    STRSCR = s["STRSCR"]
-    LINEBUF = s["LINEBUF"]
-    INP_CURSOR = s["INP_CURSOR"]
-    FCH_RDMODE = s["FCH_RDMODE"]
-
+    BUFMIN, BUF = 0xF55D, 0xF55E
     fails = 0
 
     def report(label, got, want):
         nonlocal fails
         ok = got == want
         fails += not ok
-        print(f"{'PASS' if ok else 'FAIL'}  {label:36} -> {got!r}"
-              + ("" if ok else f"   want {want!r}"))
+        print(f"{'PASS' if ok else 'FAIL'}  {label:44} -> {got!r}" + ("" if ok else f"   want {want!r}"))
 
-    def cursor():
-        # D-RAMBUF: INP_CURSOR is a 16-bit POINTER into LINEBUF (the reference's
-        # BUF, which crosses a page); read back as the index it used to be
-        return (m.mem[INP_CURSOR] | m.mem[INP_CURSOR + 1] << 8) - LINEBUF
+    class Bad(Exception):
+        pass
 
-    def s16(v):
-        return v - 0x10000 if v >= 0x8000 else v
+    def bad(mm):
+        raise Bad
 
-    # -----------------------------------------------------------------------
-    # linebuf_getbyte: next LINEBUF byte, advance INP_CURSOR; CF at the 0
-    # terminator without advancing. Oracle: the fat_io_getbyte end contract.
-    # -----------------------------------------------------------------------
-    def lgb_sequence(line):
-        """Drive linebuf_getbyte from cursor 0 to EOF; return the bytes it yields
-        and the final cursor value."""
-        m.poke(LINEBUF, line + b"\x00")
-        m.poke_w(INP_CURSOR, LINEBUF)
-        out = []
-        for _ in range(len(line) + 2):
-            cpu = m.call("linebuf_getbyte")
-            if carry(cpu):
-                break
-            out.append(cpu.a & 0xFF)
-        return bytes(out), cursor()
+    m.trap("rdi_bad", bad)
 
-    seq, cur = lgb_sequence(b"12,AB")
-    report("lgb yields '12,AB'", seq, b"12,AB")
-    report("lgb cursor at terminator", cur, 5)     # left ON the 0 (index 5)
-    # EOF is idempotent + does not advance
-    m.poke(LINEBUF, b"\x00")
-    m.poke_w(INP_CURSOR, LINEBUF)
-    cpu = m.call("linebuf_getbyte")
-    report("lgb empty line -> CF", carry(cpu), True)
-    report("lgb empty line cursor unmoved", cursor(), 0)
+    def items(line, vartype, data=False):
+        """Every item of `,` + line, as the statement's loop takes them: until one does not end at a comma."""
+        m.poke(BUFMIN, b"," + line + b"\x00")
+        m.poke(s["FLKINP"], ord(":") if data else 0)
+        m.poke(s["VARTYPE"], vartype)
+        out, at = [], BUFMIN
+        while m.mem[at] == ord(","):
+            cpu = m.call("data_item", hl=at)
+            out.append(bytes(m.peek(cpu.de, cpu.b)))
+            at = cpu.hl
+        return out, bytes(m.peek(at, 1))
 
-    # -----------------------------------------------------------------------
-    # Field split: read_into_strscr driven through linebuf_getbyte (FCH_RDMODE=0
-    # field, =1 line). This is the shared INPUT# splitter re-pointed at the
-    # console line. Oracle: split at ','/CR/EOF (read_into_strscr contract).
-    # -----------------------------------------------------------------------
-    def strscr_val():
-        n = m.mem[STRSCR]
-        return bytes(m.mem[STRSCR + 1:STRSCR + 1 + n])
+    report("three items", items(b"12,AB, X", STR), ([b"12", b"AB", b"X"], b"\x00"))
+    report("blanks behind an item stay", items(b" A B ,C", STR), ([b"A B ", b"C"], b"\x00"))
+    report("empty items", items(b",,", STR), ([b"", b"", b""], b"\x00"))
+    report("a quoted item keeps its comma", items(b'"A,B" ,C', STR), ([b"A,B", b"C"], b"\x00"))
+    report("an open quote runs to the end", items(b'"A,B', STR), ([b"A,B"], b"\x00"))
+    report("a number's quote is part of it", items(b'"5",6', INT), ([b'"5"', b"6"], b"\x00"))
+    report("typed: a `:` is a character", items(b"A:B,C", STR), ([b"A:B", b"C"], b"\x00"))
+    report("DATA: a `:` ends it", items(b"A,B:C", STR, data=True), ([b"A", b"B"], b":"))
+    report("DATA: a quoted `:` does not", items(b'"A:B":C', STR, data=True), ([b"A:B"], b":"))
+    for line in (b'"A"X', b'"A" X,1'):
+        try:
+            got = items(line, STR)
+        except Bad:
+            got = "refused"
+        report(f"behind a quote: {line.decode()}", got, "refused")
 
-    # D-STRSCRBUF (2026-10-14): STRSCR IS LINEBUF (the reference's BUF), so the
-    # console line lives ONE BYTE UP -- inp_readline (basic/input.asm) moves it
-    # there; this harness calls the splitter directly, so it places it there.
-    def setup_line(line, at=1):
-        m.poke(LINEBUF + at, line + b"\x00")
-        m.poke_w(INP_CURSOR, LINEBUF + at)
-        m.poke_w(s["PTRFIL"], 0)          # no file: the typed line
+    # buf_string: the text up to the 0, whatever its length
+    seen = []
 
-    def read_field(mode):
-        m.poke(FCH_RDMODE, mode)
-        m.call("read_into_strscr")
-        return strscr_val()
-
-    # field mode (0): "12,AB,X" -> "12", "AB", "X" across three calls
-    setup_line(b"12,AB,X")
-    report("field 1 of '12,AB,X'", read_field(0), b"12")
-    report("field 2 of '12,AB,X'", read_field(0), b"AB")
-    report("field 3 of '12,AB,X'", read_field(0), b"X")
-
-    # inpc_more_input after each field: ZF=1 iff the last field ended on a ','.
-    # Re-walk the line, checking the flag between fields.
-    setup_line(b"7,9")
-    read_field(0)                                  # consume "7" (comma-terminated)
-    report("more_input after '7,' -> ZF", zero(m.call("inpc_more_input")), True)
-    read_field(0)                                  # consume "9" (EOF-terminated)
-    report("more_input after '9'(eof) -> ZF", zero(m.call("inpc_more_input")), False)
-
-    # an empty line: cursor never advanced -> no more input (guards the too-few path)
-    m.poke(LINEBUF + 1, b"\x00")
-    m.poke_w(INP_CURSOR, LINEBUF + 1)
-    report("more_input empty line -> ZF", zero(m.call("inpc_more_input")), False)
-
-    # line mode (1): commas are DATA, whole line is one field (LINE INPUT)
-    setup_line(b"12,AB,X")
-    report("line mode whole line", read_field(1), b"12,AB,X")
-
-    # a leading space is preserved as a value byte in line mode (LINE INPUT keeps it)
-    setup_line(b" hello")
-    report("line mode keeps leading space", read_field(1), b" hello")
-
-    # NEGATIVE CONTROL (D-STRSCRBUF): the line at LINEBUF+0, the layout before the
-    # shift -- the splitter's [len] byte IS LINEBUF[0], so the first field cannot
-    # come out right. Proves the one-byte shift is load-bearing.
-    setup_line(b"12,AB,X", at=0)
-    report("NEGATIVE: line at LINEBUF+0 corrupts field 1", read_field(0) != b"12", True)
+    def store(mm):
+        seen.append((mm.cpu.a, mm.cpu.hl))
+    m.trap("buf_store", store)
+    for n in (0, 1, 7, 254, 255):
+        m.poke(BUF, b"x" * n + b"\x00")
+        m.call("buf_string")
+        report(f"buf_string of {n}", seen[-1], (n, BUF))
 
     print()
-    print("ALL PASS — console INPUT core (linebuf source, field/line split) matches contract"
-          if not fails else f"{fails} CASE(S) FAILED")
+    print("ALL PASS" if not fails else f"{fails} CASE(S) FAILED")
     return fails
 
 

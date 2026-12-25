@@ -23,12 +23,9 @@ pl_syntax:
 ; MUSICF bit at OP_END, so MUSICF's bits 0/1/2 (voices A/B/C) are the answer.
 ; The mask is a table, not a shift loop, because n=0 means all three voices.
 ev_f_play:
-                push    ix
-                pop     hl
                 rst     $10                 ; past the PLAY token
                 call    g8_open_paren       ; DE = n, HL past ')'; ERR 13 on a string
-                push    hl
-                pop     ix
+                push    hl                  ; [the text]
                 ld      a,$FC               ; 0..3: only the low two bits may be set
                 call    gfx_chk_dom         ; A = E; ERR 5 (gfx_err5 = gb_illegal) if not
                 ld      hl,pl_fn_mask
@@ -40,6 +37,7 @@ ev_f_play:
                 sbc     a,a                 ; $FF (playing) / $00 (idle)
                 ld      e,a
                 ld      d,a                 ; DE = -1 / 0, set_factyp2's convention
+                pop     hl
                 jp      set_factyp2
 pl_fn_mask:
                 db      7                   ; n=0 -> ANY voice

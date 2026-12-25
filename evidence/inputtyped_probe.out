@@ -1,0 +1,154 @@
+# command: python3 evidence/inputtyped_probe.py
+# the file of the last block: lines of 255, 1, 254, 2, 255, 3, 255, 4 characters
+A=8:INPUT A:PRINT A;1 <- [1E99]
+    Philips_VG_8020    ? 1E99 / Overflow
+    Philips_NMS_8250   ? 1E99 / Overflow
+    zerobas_MSX1_EU    ? 1E99 / Overflow
+A=8:INPUT A:PRINT A;1 <- [&]
+    Philips_VG_8020    ? & / Syntax error
+    Philips_NMS_8250   ? & / Syntax error
+    zerobas_MSX1_EU    ? & / Syntax error
+A=8:INPUT A:PRINT A;1 <- [&HG]
+    Philips_VG_8020    ? &HG / ?Redo from start / ?
+    Philips_NMS_8250   ? &HG / ?Redo from start / ?
+    zerobas_MSX1_EU    ? &HG / ?Redo from start / ?
+A=8:INPUT A:PRINT A;1 <- [&H1G] [7]
+    Philips_VG_8020    ? 7 / 7  1
+    Philips_NMS_8250   ? 7 / 7  1
+    zerobas_MSX1_EU    ? 7 / 7  1
+A=8:INPUT A:PRINT A;1 <- []
+    Philips_VG_8020    ? / 8  1
+    Philips_NMS_8250   ? / 8  1
+    zerobas_MSX1_EU    ? / 8  1
+A=8:INPUT A:PRINT A;1 <- [,]
+    Philips_VG_8020    ?Extra ignored / 0  1
+    Philips_NMS_8250   ?Extra ignored / 0  1
+    zerobas_MSX1_EU    ?Extra ignored / 0  1
+A$="q":INPUT A$:PRINT A$;1 <- []
+    Philips_VG_8020    ? / q 1
+    Philips_NMS_8250   ? / q 1
+    zerobas_MSX1_EU    ? / q 1
+A$="q":INPUT A$:PRINT A$;1 <- [  ]
+    Philips_VG_8020    ? / q 1
+    Philips_NMS_8250   ? / q 1
+    zerobas_MSX1_EU    ? / q 1
+A=8:B=9:INPUT A,B:PRINT A;B;1 <- []
+    Philips_VG_8020    ? / 8  9  1
+    Philips_NMS_8250   ? / 8  9  1
+    zerobas_MSX1_EU    ? / 8  9  1
+A=8:B=9:INPUT A,B:PRINT A;B;1 <- [3] []
+    Philips_VG_8020    ?? / 3  9  1
+    Philips_NMS_8250   ?? / 3  9  1
+    zerobas_MSX1_EU    ?? / 3  9  1
+A=8:B=9:INPUT A,B:PRINT A;B;1 <- [,4]
+    Philips_VG_8020    ? ,4 / 0  4  1
+    Philips_NMS_8250   ? ,4 / 0  4  1
+    zerobas_MSX1_EU    ? ,4 / 0  4  1
+A=8:B=9:INPUT A,B:PRINT A;B;1 <- [3,]
+    Philips_VG_8020    ? 3, / 3  0  1
+    Philips_NMS_8250   ? 3, / 3  0  1
+    zerobas_MSX1_EU    ? 3, / 3  0  1
+INPUT A%:PRINT A% <- [99999]
+    Philips_VG_8020    ? 99999 / Overflow
+    Philips_NMS_8250   ? 99999 / Overflow
+    zerobas_MSX1_EU    ? 99999 / Overflow
+A=8:B=9:INPUT A,B:PRINT A;B;1 <- [12,3X] [5,6]
+    Philips_VG_8020    ? 5,6 / 5  6  1
+    Philips_NMS_8250   ? 5,6 / 5  6  1
+    zerobas_MSX1_EU    ? 5,6 / 5  6  1
+INPUT A$,B:PRINT A$;B <- ["X"Y,2] ["X" ,2]
+    Philips_VG_8020    ? "X" ,2 / X 2
+    Philips_NMS_8250   ? "X" ,2 / X 2
+    zerobas_MSX1_EU    ? "X" ,2 / X 2
+INPUT A,B,C:PRINT A;B;C <- [1] [2,3,4]
+    Philips_VG_8020    ?Extra ignored / 1  2  3
+    Philips_NMS_8250   ?Extra ignored / 1  2  3
+    zerobas_MSX1_EU    ?Extra ignored / 1  2  3
+INPUT A$:PRINT A$ <- [A:B C ,D]
+    Philips_VG_8020    ?Extra ignored / A:B C
+    Philips_NMS_8250   ?Extra ignored / A:B C
+    zerobas_MSX1_EU    ?Extra ignored / A:B C
+DIM D(2):INPUT D(1),D(3) <- [4]
+    Philips_VG_8020    ? 4 / Subscript out of range
+    Philips_NMS_8250   ? 4 / Subscript out of range
+    zerobas_MSX1_EU    ? 4 / Subscript out of range
+LINE INPUT A$:PRINT LEN(A$) <- []
+    Philips_VG_8020    LINE INPUT A$:PRINT LEN(A$) / 0
+    Philips_NMS_8250   LINE INPUT A$:PRINT LEN(A$) / 0
+    zerobas_MSX1_EU    LINE INPUT A$:PRINT LEN(A$) / 0
+INPUT A,A$:PRINT A;A$ <- [1] ["Q]
+    Philips_VG_8020    ?? "Q / 1 Q
+    Philips_NMS_8250   ?? "Q / 1 Q
+    zerobas_MSX1_EU    ?? "Q / 1 Q
+A$="q":LINE INPUT A$:PRINT A$;1 <- [  ]
+    Philips_VG_8020    A$="q":LINE INPUT A$:PRINT A$;1 / 1
+    Philips_NMS_8250   A$="q":LINE INPUT A$:PRINT A$;1 / 1
+    zerobas_MSX1_EU    A$="q":LINE INPUT A$:PRINT A$;1 / 1
+1E99 | A=5:INPUT#1,A:PRINT A
+    Philips_VG_8020    Overflow
+    Philips_NMS_8250   Overflow
+    zerobas_MSX1_EU    Overflow
+&HG | A=5:INPUT#1,A:PRINT A
+    Philips_VG_8020    0
+    Philips_NMS_8250   0
+    zerobas_MSX1_EU    0
+ABC | A=5:INPUT#1,A:PRINT A
+    Philips_VG_8020    0
+    Philips_NMS_8250   0
+    zerobas_MSX1_EU    0
+&H1G | A=5:INPUT#1,A:PRINT A
+    Philips_VG_8020    1
+    Philips_NMS_8250   1
+    zerobas_MSX1_EU    1
+99999 | A%=5:INPUT#1,A%:PRINT A%
+    Philips_VG_8020    Overflow
+    Philips_NMS_8250   Overflow
+    zerobas_MSX1_EU    Overflow
+- | A=5:INPUT#1,A:PRINT A
+    Philips_VG_8020    0
+    Philips_NMS_8250   0
+    zerobas_MSX1_EU    0
+1-2 | A=5:INPUT#1,A:PRINT A
+    Philips_VG_8020    1
+    Philips_NMS_8250   1
+    zerobas_MSX1_EU    1
+7 | A=5:INPUT#1,A:PRINT A
+    Philips_VG_8020    7
+    Philips_NMS_8250   7
+    zerobas_MSX1_EU    7
+1. LINEINPUT#1,A$:PRINTLEN(A$)
+    Philips_VG_8020    255
+    Philips_NMS_8250   255
+    zerobas_MSX1_EU    255
+2. LINEINPUT#1,A$:PRINTLEN(A$)
+    Philips_VG_8020    0
+    Philips_NMS_8250   0
+    zerobas_MSX1_EU    0
+3. LINEINPUT#1,A$:PRINTLEN(A$)
+    Philips_VG_8020    1
+    Philips_NMS_8250   1
+    zerobas_MSX1_EU    1
+4. LINEINPUT#1,A$:PRINTLEN(A$)
+    Philips_VG_8020    254
+    Philips_NMS_8250   254
+    zerobas_MSX1_EU    254
+5. LINEINPUT#1,A$:PRINTLEN(A$)
+    Philips_VG_8020    2
+    Philips_NMS_8250   2
+    zerobas_MSX1_EU    2
+6. INPUT#1,A$:PRINTLEN(A$)
+    Philips_VG_8020    255
+    Philips_NMS_8250   255
+    zerobas_MSX1_EU    255
+7. INPUT#1,A$:PRINTLEN(A$)
+    Philips_VG_8020    0
+    Philips_NMS_8250   0
+    zerobas_MSX1_EU    0
+8. INPUT#1,A$:PRINTLEN(A$)
+    Philips_VG_8020    3
+    Philips_NMS_8250   3
+    zerobas_MSX1_EU    3
+9. INPUT#1,A:PRINTA
+    Philips_VG_8020    0
+    Philips_NMS_8250   0
+    zerobas_MSX1_EU    0

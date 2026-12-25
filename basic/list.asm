@@ -205,15 +205,13 @@ lb_number:
                 push    de
                 push    bc
                 dec     hl
-                push    hl
-                pop     ix
                 push    af
-                ld      a,2
-                ld      (FACTYP),a
+                call    set_factyp2
                 pop     af
                 push    af
-                call    ec_low              ; DE, or DAC and FACTYP; IX behind it
+                call    ev_const            ; DE, or DAC and FACTYP; HL behind it
                 pop     af
+                push    hl                  ; [the text]
                 cp      LINENO_TOKEN
                 jr      z,lb_line
                 jr      nc,lb_value
@@ -275,6 +273,7 @@ lb_suffixlp:
 lb_nosuffix:
                 pop     hl
 lb_numtext:
+                pop     ix                  ; the text
                 pop     bc
                 pop     de
                 ld      a,(hl)

@@ -64,41 +64,34 @@ product with `n` is exact.
 
 ## 2. Home and dispatch
 
-**Tenants.** Each function is a page-1 tenant of the overflow ROM ([overflow/overflow.asm](../overflow/overflow.asm)). The page-1 jump table
-`ovf_p1_table` starts at `OVF_ENTRY_BASE_P1` ($4010), three bytes per index, append-only:
+**One tenant.** The functions are one page-1 tenant of the overflow ROM ([overflow/overflow.asm](../overflow/overflow.asm)), `OVF_IDX_MATH`.
+`C` says which: `math_table` in [overflow/mathfn.asm](../overflow/mathfn.asm) has them in the order of their tokens, `SQR` `RND` `SIN` `LOG` `EXP`
+`COS` `TAN` `ATN`, and `^` last.
 
-| index | symbol | body |
-|---|---|---|
-| 1 to 5 | `OVF_IDX_SQR`, `_ATN`, `_EXP`, `_LOG`, `_POW` | `fp_sqrt`, `fp_atan`, `fp_exp`, `fp_log`, `fp_pow` |
-| 6, 7, 8 | `OVF_IDX_SIN`, `_COS`, `_TAN` | `fp_sin`, `fp_cos`, `fp_tan` |
-| 9 | `OVF_IDX_RND` | `fp_rnd`, in [overflow/fp_rnd.asm](../overflow/fp_rnd.asm) |
-
-All but `RND` are in [overflow/mathfn.asm](../overflow/mathfn.asm). `^` uses `fp_log` and `fp_exp`, `TAN` uses the other two.
+`RND` is in [overflow/fp_rnd.asm](../overflow/fp_rnd.asm), the others in mathfn.asm. `^` uses `fp_log` and `fp_exp`, `TAN` uses the other two.
 
 **Calling context.** A page-1 tenant runs with main-ROM page 1 switched out and slot-0 page 0 (BIOS and the float core)
 mapped. It can call the resident float core through the generated [overflow/basic-resident-abi.inc](../overflow/basic-resident-abi.inc)
 and cannot call main page-1 code. The generator's list is the pack's resident surface; `make ovf-abi-check` and
 `make ovf-closure-check` hold it.
 
-**Wrapper.** All nine rows go to `math_wrap`, which finds the body from the entry's address in `IX`, runs it with
+**Wrapper.** `math_wrap` finds the body in the table, runs it with
 interrupts enabled and returns with `DI`. Nothing is
 saved around a function: its scratch lies in cells that hold nothing while an expression runs (**RAM** below), so an FN
 call or a PRINT USING in progress is safe.
 
-**Results and errors.** A tenant leaves the result in `DAC`; `Overflow` is raised where it is found (`raise_now`).
+**Results and errors.** A function leaves the result in `DAC`; an error is raised where it is found (`raise_now`).
 `fn_tenant` in [basic/expr.asm](../basic/expr.asm) calls the tenant and sets `FACTYP` to 8 (`fac_is_dbl`). Every result is a double. `CF` back from the call means "no overflow ROM".
 
 **In the main ROM** ([basic/expr.asm](../basic/expr.asm)). `ev_f_ff` works out `( argument )` for every function of one
 argument: a missing parenthesis, an empty argument or an error inside it is raised there and the overflow ROM is not
 called, so `RND`'s seed is never touched by a rejected call. `fn_math` then makes the argument a double in `DAC` (`dac_dbl`;
-a string is `Type mismatch`), and `fn_tenant` guards `IX` and calls the entry at `OVF_ENTRY_BASE_P1 + 3*index`.
-`^` goes the same way (`op_pow`).
+a string is `Type mismatch`), and `fn_tenant` calls the tenant. `^` goes the same way (`op_pow`). The tests of the argument are the
+functions' own, in the overflow ROM:
 
-- `fn_log`: a negative argument (sign tested first, so `-0` too) or zero is `Illegal function call`, raised at once.
-- `fn_exp`: a coarse magnitude test, `|x| >= 1000`. A positive argument is `Overflow` at once, a negative
-  one returns 0 with no error. Otherwise the tenant runs. This guarantees the tenant's `|x| < 1000` precondition.
-- `ATN`, `SIN`, `COS`, `TAN` and `RND` are total (no domain check): each is one load of its entry's low byte. All
-  eight entries share one 256-byte page.
+- `SQR`: a negative argument, `-0` too, is `Illegal function call`. `LOG`: a negative argument or zero is.
+- `EXP`: a coarse magnitude test, `|x| >= 1000`. A positive argument is `Overflow`, a negative one returns 0 with no error.
+- `ATN`, `SIN`, `COS`, `TAN` and `RND` take any number.
 
 **Tokens.** The functions are `$FF`-prefixed: `RND` $88, `SIN` $89, `LOG` $8A, `EXP` $8B, `COS` $8C, `TAN` $8D, `ATN`
 $8E (`SQR` $87). The equates are in [basic/sysvars.inc](../basic/sysvars.inc) and the crunch entries in

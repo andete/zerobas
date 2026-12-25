@@ -30,7 +30,7 @@ from __future__ import annotations
 import collections, re, sys, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SRC = sorted(ROOT.glob("basic/*.asm")) + sorted(ROOT.glob("sub/*.asm"))
+SRC = sorted(ROOT.glob("basic/*.asm")) + sorted(ROOT.glob("overflow/*.asm"))
 
 LABEL_RE = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*):")
 EQU_RE   = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)\s+equ\s+([A-Za-z_][A-Za-z0-9_]*)\s*$", re.I)
@@ -56,12 +56,12 @@ def strip_comment(s: str) -> str:
         out.append(ch)
     return "".join(out).rstrip()
 
-def parse():
-    """-> (items, equs). items is a flat ordered list across files."""
+def parse(sample=None):
+    """-> (items, equs). items is a flat ordered list across files, or of the one text `sample`."""
     items, equs = [], {}
-    for p in SRC:
-        rel = str(p.relative_to(ROOT))
-        for n, raw in enumerate(p.read_text().splitlines(), 1):
+    for p in [None] if sample else SRC:
+        rel = str(p.relative_to(ROOT)) if p else "sample"
+        for n, raw in enumerate((sample or p.read_text()).splitlines(), 1):
             line = strip_comment(raw)
             if not line.strip(): continue
             m = EQU_RE.match(line.strip())
@@ -222,9 +222,14 @@ def main(argv):
     tails = find_tails(items, equs, nr)
 
     if "--selftest" in argv:
-        # two tails that are in the source
-        want = {"ev_cv_none", "mkf_none"}
+        # two tails in a sample: one jumps to a raiser, the other sets its error first; a third goes on normally
+        sample = ("one:\n                pop hl\n                pop de\n                jp stmt_error\n"
+                  "two:\n                pop hl\n                ld a,5\n                jp raise_error\n"
+                  "three:\n                pop hl\n                jp elsewhere\n")
+        want = {"one", "two"}
         got = set()
+        tails = find_tails(*parse(sample), nr)
+        ok3 = len(tails) == 2
         for t in tails:
             for _, ns in t["pops"]:
                 got |= set(ns)
@@ -232,7 +237,7 @@ def main(argv):
         # and the never-return set must contain the documented raisers
         wantnr = {"stmt_error", "raise_now", "gb_illegal", "type_mismatch_set"}
         missnr = wantnr - nr
-        ok = not missing and not missnr
+        ok = not missing and not missnr and ok3
         print(f"selftest: tails={len(tails)} never-return={len(nr)}")
         if missing: print(f"  MISSING named tails: {sorted(missing)}")
         if missnr:  print(f"  MISSING never-returners: {sorted(missnr)}")

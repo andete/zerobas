@@ -308,7 +308,7 @@ the ten test programs also showed a different amount of free string space.
 - `make kwsweep` — one row per MML command, each reading the sound chip back,
   and the error rows.
 - `make kwram` — the RAM-usage comparison.
-- `tests/test_playiy.py` — a call into the second ROM hands the caller's
-  register back; run on the real call, not the harness's stand-in.
+- `tests/test_ovfcall.py` — a call into the overflow ROM, run on the real call,
+  not the harness's stand-in.
 - `make basicint-acceptance` — the `&H73E5` entry games call, against the
   VG-8020; `make pin-check` keeps it at that address.

@@ -26,7 +26,7 @@ cnm_put:
                 ld      (de),a
                 inc     de
                 djnz    cnm_char
-                ld      hl,(FN_RESUME)
+                ld      hl,(TEMP2)
                 ret
 
 ; cas_sel -- A = 0 (1200) / 1 (2400) -> the five bytes of that speed into the active set at $F406, as both references do for SCREEN ,,,n

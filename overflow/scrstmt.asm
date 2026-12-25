@@ -48,7 +48,7 @@
 
 ; --- the dispatch -------------------------------------------------------------
 ; Evidence: tests/test_stmt_dispatch.py.
-scr_tenant:                                 ; index 33: C = the token (main's ex_scr)
+scr_tenant:                                 ; C = the token (main's ex_scr)
                 ld      a,c                 ; A = C
     IF NOT DEFINED MSX2_BASIC            ; from MSX2 on: cbios/src/basic_sub.asm
                 cp      SCREEN_TOKEN
@@ -144,7 +144,7 @@ sck_pad:        ld      (de),a              ; NULs to the end
                 inc     de
                 dec     c
                 jr      nz,sck_pad
-                ld      hl,(FN_RESUME)
+                ld      hl,(TEMP2)
                 ld      ix,FNKSB            ; the line, if it is on, shows the new text
                 jr      sck_call
 

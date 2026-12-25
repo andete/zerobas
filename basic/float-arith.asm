@@ -650,7 +650,7 @@ opd_zleft:
                 jp      fac_is_dbl
 ; --- op_pow: DAC := DAC ^ ARG, FACTYP := 8: fp_pow (overflow/mathfn.asm) decides everything.
 op_pow:
-                ld      c,low (OVF_ENTRY_BASE_P1 + 3*OVF_IDX_POW)
+                ld      a,EV_MATH_POW
                 jp      fn_tenant
 
 ; =============================================================================

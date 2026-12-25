@@ -14,9 +14,8 @@
 ; basic/str-engine.asm. Operands of mixed type are coerced as the operator requires.
 ;
 ; Entry points: `eval` (HL = cursor in; DE = value, HL advanced past the expression),
-; `inc_eval` (step past one byte, then eval), `ev_logic` (a full expression, cursor
-; in IX), `ev_e` (the arithmetic levels only, for a numeric argument) and `ev_pw`
-; (`^` only: the operand of a unary minus).
+; `inc_eval` (step past one byte, then eval), `ev_logic` (a full expression inside another
+; one) and `ev_pw` (`^` only: the operand of a unary minus).
 ;
 ; Precedence, tightest first, is handled by one operator-precedence loop (the table
 ; and the way it keeps its operator stack are described below):
@@ -35,8 +34,8 @@
 ; Clean-room: original code. POKE/PEEK *semantics* from the public MSX-BASIC
 ; language reference; the evaluator algorithm is our own. No disassembly.
 ;
-; Cursor lives in IX throughout, which frees HL/DE/BC for arithmetic. The public
-; wrapper converts to/from the caller's HL convention.
+; The text pointer is HL, as in the references. While an operator is looked at it waits in
+; TEMP2, their own cell for it (evidence/evalcell_probe.out).
 
 ; --- inc_eval: `inc hl` then eval, as one call ---------------------------
 ; A handler that steps past its own token and evaluates what follows saves 1 B per
@@ -48,16 +47,9 @@ inc_eval:
                 inc     hl
 
 ; --- eval: HL = cursor in -> DE = value, HL advanced past the expression -----
-; A string is Type mismatch. Preserves the caller's IX. Clobbers A, BC, DE, HL.
+; A string is Type mismatch. Clobbers A, BC, DE, IX.
 eval:
-                push    ix
-                push    hl
-                pop     ix                  ; IX = cursor
-                call    set_factyp2         ; FACTYP = 2 (int) on entry
-                call    ev_logic            ; lowest precedence layer
-                push    ix
-                pop     hl                  ; HL = cursor (advanced)
-                pop     ix
+                call    ev_arg
                 ld      a,(FACTYP)
                 cp      3
                 ret     nz
@@ -66,14 +58,7 @@ eval:
 ; --- eval_any: eval for a caller that takes either type ---------------------
 ; out: as eval; FACTYP = 3 for a string, and then STRPTR -> its descriptor.
 eval_any:
-                push    ix
-                push    hl
-                pop     ix
-                call    set_factyp2
-                call    ev_logic
-                push    ix
-                pop     hl
-                pop     ix
+                call    ev_arg              ; (a call: the stack is as deep as on the references, FRE(0) shows it)
                 ret
 
 ; str_eval_desc: as str_eval, and A = the string's length, DE = its address. For our overflow ROM: the descriptor of an empty string is in
@@ -153,20 +138,25 @@ CL_MUL          equ     22
 CL_POW          equ     26                  ; (24 is unary minus's level: ev_pw)
 
 ; --- entry points: push the sentinel, then the operand ----------------------
-; ev_logic: a full expression. ev_pw: `^` only -- unary minus's operand, so -2^2 = -4
+; ev_logic: a full expression, FACTYP being 2. ev_arg: the same, whatever FACTYP is. ev_pw: `^` only -- unary minus's operand, so -2^2 = -4
 ; and 2^-3^2 = 2^-(3^2) fall out.
 ev_pw:
-                ld      h,CL_POW-1          ; only `^` joins
-                push    hl                  ; [sentinel]
+                ld      b,CL_POW-1          ; only `^` joins
+                push    bc                  ; [sentinel]
                 jr      cl_opnd
+ev_arg:
+                call    set_factyp2         ; a one-digit constant does not say it is an integer
 ev_logic:
-                ld      h,1                 ; every level joins (IMP is 2)
-                push    hl                  ; [sentinel]
+                ld      b,1                 ; every level joins (IMP is 2)
+                push    bc                  ; [sentinel]
 ; the next operand. NOT is one of them (basic/files.asm: evnf_not).
 cl_opnd:
                 call    ev_f                ; DE / FAC / STRPTR = the operand
+                call    skip_spaces
+                ld      (TEMP2),hl          ; the text waits there, as on the references, so that HL is free
 cl_after:
-                call    ev_sp               ; A = the next token
+                ld      hl,(TEMP2)
+                ld      a,(hl)              ; A = the next token
                 ld      b,0                 ; B = its code; 0: not an operator
                 sub     GT_TOKEN            ; every binary operator is $EE..$FC
                 cp      IDIV_TOKEN-GT_TOKEN+1
@@ -180,6 +170,8 @@ cl_cmp:                                     ; B = the incoming code, C = its id
                 ld      a,h
                 cp      b
                 jp      c,cl_shift          ; the top binds looser: shift
+                ld      c,l
+                ld      hl,(TEMP2)
                 rra
                 ; sentinel test: every operator entry pushed by cl_shift / cl_sh_int / cl_sh_rel
                 ; has an even code (cl_lvtab), the caller's sentinel an odd one, so this ret is
@@ -187,7 +179,6 @@ cl_cmp:                                     ; B = the incoming code, C = its id
                 ; z80flow: depth 0
                 ret     c                   ; the sentinel: the token is our caller's
 ; --- reduce the top entry: its routine is under it, then the left operand; the right one is in hand
-                ld      c,l
                 ; z80flow: targets cl_red_num cl_red_int cl_red_str
                 ret                         ; the routine; what is under its operand is where it returns
 ; + - * / ^ and a comparison of two numbers, C = the entry's low byte: the left operand comes off the stack as
@@ -246,12 +237,16 @@ cl_lhs_str:
                 ; A NOT there takes the rest as its own operand and the left string is
                 ; forgotten, as on the VG-8020 (`A$+NOT 2` is -3).
                 pop     hl                  ; cl_after: nothing waits for this operator
-                call    ev_sp
+                ld      hl,(TEMP2)
+                rst     $10
                 cp      NOT_TOKEN
                 jp      z,cl_opnd
-                call    str_hold            ; HL = the word that keeps the left string
                 push    hl
+                call    str_hold            ; HL = the word that keeps the left string
+                ex      (sp),hl
                 call    ev_f
+                call    skip_spaces
+                ld      (TEMP2),hl
                 call    str_only
                 pop     hl
                 call    str_resolve
@@ -347,7 +342,6 @@ cl_shift:
                 jr      nc,cl_sh_int
                 cp      PLUS_TOKEN-GT_TOKEN
                 jr      c,cl_sh_rel
-                inc     ix                  ; past the operator
 ; the left operand under its type: 4 bytes for an integer, 6 for a single, 10 for a double. FACTYP := 2.
 ; Evidence: evidence/arithnest_run.out.
 cl_sh_val:
@@ -361,6 +355,8 @@ csv_num:
 cl_sh_entry:
                 push    hl
                 push    bc                  ; [entry]
+                ld      hl,(TEMP2)
+                inc     hl                  ; past the operator
                 jp      cl_opnd
 csv_fac:
                 cp      3
@@ -385,7 +381,6 @@ cl_sh_int:
                 push    bc                  ; the conversion clobbers HL and C
                 call    fac_to_int_strict_reset
                 pop     bc
-                inc     ix                  ; past the operator
                 push    de
                 ld      hl,cl_red_int
                 jr      cl_sh_entry
@@ -396,16 +391,16 @@ cl_sh_rel:
                 ; widening for any float (spec §10.1: `40000=40000!` is -1).
                 ld      hl,op_rel2
                 push    hl
-                add     a,GT_TOKEN          ; A = the relop again
-                call    relop_bit           ; B = its bit
+                call    relop_id            ; B = its bit
                 ld      c,b
-                call    ixsp                ; past this char, then skip spaces
+                ld      hl,(TEMP2)
+                rst     $10
                 call    relop_bit           ; a second relop?
                 jr      nc,csr_go
+                ld      (TEMP2),hl
                 ld      a,c
                 or      b
                 ld      c,a                 ; merge the two relation bits
-                inc     ix
 csr_go:
                 set     4,c                 ; C = $10 | the bits
                 ld      b,CL_REL
@@ -469,26 +464,19 @@ lg_imp:         cpl
                 ret
 
 ; --- relop_bit: A = token -> CF set & B = relation bit, else CF clear -------
-; '<' -> 1 (less), '=' -> 2 (equal), '>' -> 4 (greater).
+; '<' -> 1 (less), '=' -> 2 (equal), '>' -> 4 (greater). --- relop_id: A = the token - GT_TOKEN, one of the three.
 relop_bit:
-                cp      LT_TOKEN
-                jr      z,rb_lt
-                cp      EQ_TOKEN
-                jr      z,rb_eq
-                cp      GT_TOKEN
-                jr      z,rb_gt
-                or      a                   ; CF clear -> not a relop
-                ret
-rb_lt:
-                ld      b,1
-                scf
-                ret
-rb_eq:
-                ld      b,2
-                scf
-                ret
-rb_gt:
-                ld      b,4
+                sub     GT_TOKEN
+                cp      3
+                ret     nc
+relop_id:
+                ld      b,a
+                inc     b
+                ld      a,8
+rb_down:
+                rrca
+                djnz    rb_down
+                ld      b,a
                 scf
                 ret
 
@@ -498,71 +486,40 @@ rb_gt:
 ; Lives in basic/float-arith.asm (page-0 low region), so the page-0 float core can reach it
 ; while main-ROM page 1 is switched out; callers here resolve to it by label.
 
-; --- ev_sp: skip spaces, TABs and LFs in the IX stream ----------------------
-; Returns A = the first other byte, with the flags of `cp ' '` (always NZ). All 36
-; call sites (this file, basic/str-engine.asm, basic/usr.asm) rely on that and do not
-; reload (ix+0). `make redundant-load-check` proves the shape mechanically and fails on
-; any `call ev_sp` that still reloads; it cannot see an exit that returns another value
-; in A, so keep the single `ret nz` exit.
-; Evidence: tools/redundant_load_sweep.py.
-ev_sp:
-                ld      a,(ix+0)
-                cp      10+1
-                jr      c,evs_low
-evs_cp:
-                cp      ' '
-                ret     nz
-evs_inc:
-                inc     ix
-                jr      ev_sp
-evs_low:
-                cp      9
-                jr      nc,evs_inc
-                jr      evs_cp
-
 ev_f_pos:                                   ; unary '+': consume it, the operand is the next factor
-                inc     ix                  ; falls into ev_f
+                inc     hl                  ; falls into ev_f
 ; --- ev_f: factor ----------------------------------------------------------
 ; Decodes the crunched tokens: constant tokens carry their binary value; '(' / ')' stay
 ; verbatim; PEEK is $FF $97; a bare upcased letter is a variable; unary minus is MINUS_TOKEN.
 ev_f:
                 call    stk_guard           ; refuses to recurse below the stack floor
-evf_at:
-                ld      a,(ix+0)
-                ; A name (`A`..`Z`, upper case in the crunched text) or a one-digit token
-                ; ($11..$1A) is the commonest factor; neither range meets any value the chain
-                ; below tests, so they skip it, and the blank test too.
-                cp      'Z'+1
-                jr      nc,eff_chain        ; tokens, lower case: the chain
-                cp      'A'
-                jp      nc,ev_f_name
-                cp      INT_DIGIT_BASE+10
-                jr      nc,eff_sp
+                call    skip_spaces
+                ; A name (`A`..`Z`, upper case in the crunched text) and a one-digit token ($11..$1A) are the commonest.
+ev_const:                                   ; LIST reads its numbers here: A = the token at HL
                 cp      INT_DIGIT_BASE
-                jp      nc,ev_f_digit
-                cp      9
-                jr      z,eff_blank
-                cp      10
-                jr      z,eff_blank
-eff_sp:
-                cp      ' '
-                jr      nz,eff_chain
-eff_blank:
-                inc     ix
-                jr      evf_at
-eff_chain:
-                ; A factor can never begin with ')' or ',': ev_f is reached only where a factor
-                ; is required, so such a delimiter is a Syntax error (`SQR()`, `()`, `(5+)`,
-                ; `(,)`; docs/spec-basic-empty-expr-syntax-error.md).
-                cp      ')'
-                jp      z,ev_f_empty
-                cp      ','
-                jp      z,ev_f_empty
+                jp      c,ec_low
+                cp      INT_DIGIT_BASE+10
+                jp      c,ev_f_digit
+                cp      'A'
+                jr      c,ec_mark
+                cp      'Z'+1
+                jp      c,ev_f_name
                 cp      MINUS_TOKEN         ; unary minus
                 jp      z,ev_f_neg
+                cp      PEEK_PREFIX         ; $FF -> PEEK / VPEEK / INP function token
+                jp      z,ev_f_ff
                 cp      PLUS_TOKEN          ; unary plus
                 jr      z,ev_f_pos          ; handled just above ev_f
-                jp      ec_paren            ; skip the FRMEVL entry
+                sub     USR_TOKEN           ; $DD USR .. $ED POINT: in ev_optab
+                cp      POINT_TOKEN-USR_TOKEN+1
+                jp      c,ev_f_tok
+                ld      a,(hl)
+ec_mark:
+                cp      '('
+                jp      z,ev_f_paren
+                cp      '"'
+                jp      z,str_eval_lit
+                jp      ec_low              ; skip the FRMEVL entry
                 ; FRMEVL, the MS-BASIC expression evaluator entry, for code outside BASIC (a
                 ; Disk BASIC handler evaluates its arguments through it). zb_frmevl
                 ; (basic/files.asm) returns the reference's DAC / VALTYP shapes.
@@ -574,50 +531,27 @@ eff_chain:
     ENDIF
                 ds      $4C64 - $, $00
 frmevl_ent:     jp      zb_frmevl           ; fixed address $4C64
-ec_paren:
-                cp      '('
-                jp      z,ev_f_paren
-                cp      '"'
-                jp      z,ev_f_lit
-                cp      PEEK_PREFIX         ; $FF -> PEEK / VPEEK / INP function token
-                jp      z,ev_f_ff
-                cp      USR_TOKEN           ; $DD USR .. $ED POINT: in ev_optab
-                jr      c,ec_low
-                cp      POINT_TOKEN+1
-                jp      c,ev_f_tok
 ec_low:
                 ; $0B..$0E are one family in the crunched stream: a token followed by a 2-byte
-                ; little-endian value ($0B &O, $0C &H, $0D line address, $0E line number). One
-                ; range test covers all four. $0E is needed because `IF ERL=100` puts a line-
-                ; number reference inside an ordinary expression. $0D (the post-RUN address
-                ; form) is never emitted, so that arm is unreachable but rides along with the
-                ; range.
+                ; little-endian value ($0B &O, $0C &H, $0D line address, $0E line number). $0E is needed because
+                ; `IF ERL=100` puts a line-number reference inside an ordinary expression.
                 ; Evidence: docs/spec-basic-lnref.md §3.2;
                 ; docs/lnref-msx1-characterization.md §1.3.
                 cp      OCT_TOKEN           ; below $0B -> not a 2-byte literal
-                jr      c,ev_f_notword
+                jp      c,ev_f_nonlet_far
                 cp      LINENO_TOKEN+1      ; $0B..$0E -> 2-byte LE value
                 jp      c,ev_f_word
-ev_f_notword:
-                cp      INT2_TOKEN          ; $1C -> 2-byte LE value
-                jp      z,ev_f_word
                 cp      INT1_TOKEN          ; $0F -> 1-byte value
                 jp      z,ev_f_byte
+                cp      INT2_TOKEN          ; $1C -> 2-byte LE value
+                jp      z,ev_f_word
                 cp      SNG_TOKEN           ; $1D -> single float literal (basic/float.asm)
                 jp      z,ev_f_float
                 cp      DBL_TOKEN           ; $1F -> double float literal
                 jp      z,ev_f_float
-                cp      INT_DIGIT_BASE      ; $11
-                jr      c,ev_f_var
-                cp      $1A+1               ; $11..$1A -> digit token
-                jp      c,ev_f_digit        ; jp: out of jr range
-                ; fall through: letter -> variable (or error)
-ev_f_var:
-                call    is_letter           ; must start with a letter (A = (ix+0), from ev_sp)
-                jr      nc,ev_f_nonlet      ; not a letter: an ASCII number, else missing operand
+                call    is_letter           ; a lower-case letter: DRAW's and PLAY's strings
+                jp      nc,ev_f_nonlet_far  ; an ASCII number, `&`, NOT, or a missing operand
 ev_f_name:
-                push    ix
-                pop     hl                  ; HL = cursor
                 call    var_name_key        ; BC = key, HL past the (multi-char) name
                 ld      a,(VARTYPE)         ; its type, by suffix or DEFtype
                 cp      DEFTBL_STR
@@ -628,38 +562,29 @@ ev_f_name:
                 jp      z,ev_f_arr          ; array element: a '(' right after a plain name is a subscript,
                                             ; never a function call (ev_f reaches here only for a plain letter)
                 push    hl
-                pop     ix                  ; IX = advanced cursor
-                jp      var_load_fac        ; FAC/FACTYP=type, DE=int16 (tail call)
-; ev_f_tmm: Type mismatch, for an operand of the wrong type.
-ev_f_tmm:
-                ld      e,13
-                jr      ev_f_raise
+                call    var_load_fac        ; FAC/FACTYP=type, DE=int16
+                pop     hl
+                ret
 ; ev_f_ifc: Illegal function call, for an operand that parsed cleanly but is out of range
 ; (CVI of a string shorter than the integer).
 ev_f_ifc:
                 ld      a,5
                 jp      raise_now
-; --- ev_f_nonlet: a factor that is not a letter -- a number in plain text, or missing ---
+; --- evnl_digits: a factor that is not a letter -- a number in plain text, or missing ---
 ; A number is plain text where the tokeniser takes it for part of a name (`OPEN"X"AS 1`), as `&B101`, and in a DRAW or
 ; PLAY string (`O=A(1.6);`). The references read it with the reader VAL has: a fraction, an exponent and a type character too.
 ; Evidence: evidence/rawnum_probe.out.
-ev_f_nonlet:
-                jp      ev_f_nonlet_far     ; handles `&` and NOT (basic/files.asm)
 evnl_digits:
                 sub     '0'
                 cp      10
                 jr      nc,evnl_miss
 evnl_fin:
-                push    ix
-                pop     hl
                 call    val_read            ; it ends at a character that cannot be in it
-                push    hl
-                pop     ix
                 ret     nc
                 jp      raise_now8          ; Overflow, or a bare `&`
 evnl_miss:
-                ld      a,(ix+0)            ; the test below reads the byte in A
-                ; Reached only from ev_f_var's is_letter failure, with A = the offending byte
+                ld      a,(hl)              ; the test below reads the byte in A
+                ; Reached only from ev_f's is_letter failure, with A = the offending byte
                 ; (is_letter restores it). A factor was required and what is here cannot start
                 ; one.
 ; Evidence: docs/spec-basic-missop.md §5/§13 (Missing operand at every such slot, both references).
@@ -687,8 +612,7 @@ ev_f_empty:
 ; parenthesis, a function argument, a unary minus, NOT, each operand after a pending
 ; operator).
 ; in: nothing. out: returns (CF set) while SP is more than STK_EVAL_RESERVE above
-; STREND (the first free byte above the arrays). Clobbers HL and F only; BC is
-; preserved because callers such as ex_sound keep a register number in C across `call eval`.
+; STREND (the first free byte above the arrays). Clobbers BC and F.
 ;
 ; Why: the machine stack descends from the pool's frontier into the free gap, and the
 ; other floor (FOR_ROOM, GOSUB_ROOM) is tested only when a frame is pushed,
@@ -703,12 +627,12 @@ ev_f_empty:
 ; overflow ROM tenant's CALSLT frames) plus an interrupt.
 ; Evidence: evidence/stackcorrupt_run.out, evidence/stackhw_run.out.
 stk_guard:
+                push    hl
                 ld      hl,(STREND)
-                push    bc
-                ld      bc,STK_EVAL_RESERVE
+                ld      bc,STK_EVAL_RESERVE-2
                 add     hl,bc               ; HL = floor + reserve; CF = 0 (STREND is far below $FF80)
-                pop     bc                  ; (POP touches no flag)
                 sbc     hl,sp               ; CF iff SP is above it: room to recurse
+                pop     hl
                 ret     c
                 jp      out_of_memory
 ev_f_raise:                                 ; shared tail: E = the ERR number to raise
@@ -721,17 +645,17 @@ ev_f_raise:                                 ; shared tail: E = the ERR number to
 ; token; eval's FACTYP=2 on entry already gives these the right numeric domain.
 ev_f_errfn:                                 ; ERR -> ERRFLG (1 B) widened to DE
                 ld      a,(ERRFLG)
-ev_ret_e_ix:                                ; shared tail of ev_f_digit and ev_f_byte: DE = A, step past the token
+ev_ret_step:                                ; shared tail of ev_f_digit and ev_f_byte: DE = A, step past the token
                 ld      e,a
                 ld      d,0
-                inc     ix
+                inc     hl
                 ret
 ev_f_erlfn:                                 ; ERL -> ERRLIN (word), widened to FAC
                 ; 0..65535, 65535 for a typed line: a single, as every unsigned answer
-                ld      hl,(ERRLIN)
+                ld      de,(ERRLIN)
                 jr      ev_f_uword
 ; Evidence: docs/spec-basic-time.md §3.2.
-; ev_f_time: TIME, JIFFY as an unsigned word; shares ev_f_uword with ERL. `ld hl,(JIFFY)`
+; ev_f_time: TIME, JIFFY as an unsigned word; shares ev_f_uword with ERL. `ld de,(JIFFY)`
 ; is two byte reads and the timer ISR can tick between them ($00FF seen as $01FF), so
 ; interrupts are off around it.
 ; Evidence: docs/cursor-vg8020-characterization.md §2 (measured on the VG-8020).
@@ -743,33 +667,33 @@ ev_f_erlfn:                                 ; ERL -> ERRLIN (word), widened to F
 ev_f_csrlin:
                 ld      a,(CSRY)
                 dec     a
-                ld      e,a
-                ld      d,0
-                inc     ix
-                jp      set_factyp2
+                jr      ev_ret_step
 ev_f_time:
                 di
-                ld      hl,(JIFFY)
+                ld      de,(JIFFY)
                 ei
-ev_f_uword:                                 ; HL = 0..65535 -> a single
-                call    uhl_sng
-                inc     ix
+ev_f_uword:                                 ; DE = 0..65535 -> a single
+                inc     hl
+                push    hl
+ev_uint_sng:                                ; the text is on the stack
+                call    uint_sng
+                pop     hl
                 ret
 
 ; constant decoders --------------------------------------------------------
 ev_f_digit:                                 ; $11..$1A -> value 0..9 (A = the token:
                 sub     INT_DIGIT_BASE      ; ev_f's cp chain leaves it there)
-                jr      ev_ret_e_ix
+                jr      ev_ret_step
 ev_f_byte:                                  ; $0F,<byte>
-                inc     ix
-                ld      a,(ix+0)
-                jr      ev_ret_e_ix
+                inc     hl
+                ld      a,(hl)
+                jr      ev_ret_step
 ev_f_word:                                  ; $0C/$1C,<word LE>
-                ld      e,(ix+1)            ; value low
-                ld      d,(ix+2)            ; value high
-                inc     ix
-                inc     ix
-                inc     ix                  ; past the token and its word
+                inc     hl
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)
+                inc     hl                  ; past the token and its word
                 ret
 
 ; --- ev_f_float: SNG_TOKEN/DBL_TOKEN factor -> FAC/FACTYP ------
@@ -781,31 +705,30 @@ ev_f_float:                                 ; A = SNG_TOKEN ($1D) / DBL_TOKEN ($
     ENDIF
                 sub     SNG_TOKEN-2         ; 2 / 4
                 add     a,a                 ; 4 / 8: FACTYP AND the value byte count
-                ld      b,a                 ; B = copy count
+                ld      c,a
+                ld      b,0                 ; BC = copy count
                 ld      (FACTYP),a
-                inc     ix                  ; past the token
-                ld      hl,FAC
-eff_cp:
-                ld      a,(ix+0)
-                ld      (hl),a
-                inc     hl
-                inc     ix
-                djnz    eff_cp
+                inc     hl                  ; past the token
+                ld      de,FAC
+                ldir
                 ret
 
 ; --- ev_f_pos: unary plus is the identity ----------------------------
 ; Consumes the token and re-enters ev_f: the operand is just the next factor.
 ; (Unary minus calls ev_pw instead, because `^` binds tighter than negation:
-; -2^2 = -4.) `A=++1` re-enters repeatedly; IX advances past a token each time,
+; -2^2 = -4.) `A=++1` re-enters repeatedly; HL advances past a token each time,
 ; so the recursion is bounded by the line. It is the identity on a string too.
 ; Evidence: unary plus measured on both references, all ten rows agree.
 
 ; Evidence: evidence/uplus_probe.py.
 ev_f_neg:
-                inc     ix
+                inc     hl
                 call    ev_pw               ; DE = operand (`^` binds tighter
                                             ; than unary minus: -2^2=-4 and
                                             ; 2^-3^2=2^-(3^2) fall out)
+                push    hl
+                ld      bc,fn_back
+                push    bc                  ; HL comes back there
                 call    neg_de_hl           ; HL = 0 - operand. P/V is set only for
                                             ; the int16 operand $8000, which is its
                                             ; own negation: 0-(-32768) = +32768 is
@@ -822,42 +745,45 @@ ev_f_neg:
                                             ; (measured: docs/fixpoint8000-msx1-sweep.md §4.6)
 evfn_flt:
                 cp      3                   ; A = FACTYP
-                jp      z,ev_f_tmm          ; -"A"
+                jp      z,type_mismatch_set ; -"A"
                 pop     af
                 jp      flt_neg             ; float: the sign lives in FAC
 
 ev_f_paren:
-                inc     ix                  ; '('
+                inc     hl                  ; '('
                 call    ev_logic            ; DE = inner value (full expression)
-ev_close:                                   ; the `)` must follow; IX past it
-                call    ev_sp
-                cp      ')'
-                jp      nz,ev_f_empty
-                inc     ix
+                rst     $08                 ; the `)` must follow
+                db      ')'
                 ret
 
 ; --- the operand tokens ---------------------------------------------------------
-; Each has an arm in ev_optab (basic/str-engine.asm), entered with IX behind what was read and A = the row. An arm leaves
+; Each has an arm in ev_optab (basic/str-engine.asm), entered with A = the row. An arm leaves
 ; an integer in DE under FACTYP 2, a float in FAC under 4 or 8, or a string at STRPTR under 3.
-; The functions of one argument, SGN .. MKD$, are entered behind their `)`, with the argument as eval leaves it: here is the
-; one place that reads it. Every one of them costs the same stack, 10 bytes, as on the references.
+; The functions of one argument, SGN .. MKD$, are entered with the argument as eval leaves it, and the text waits on the stack
+; for them (fn_back): here is the one place that reads it. The others get the text in HL, on their own token. Every one of them costs the same stack, 10 bytes, as on the references.
 ; Evidence: evidence/frestack_probe.out.
-ev_f_tok:                                   ; A = $DD..$ED, IX on it
-                sub     USR_TOKEN-EV_FF_N   ; its row follows the functions'
+ev_f_tok:                                   ; A = its place from USR on, HL on it
+                add     a,EV_FF_N           ; its row follows the functions'
                 jr      ev_disp
 ev_f_ff:
-                inc     ix                  ; skip the $FF prefix
-                ld      a,(ix+0)            ; the function selector byte
+                inc     hl                  ; skip the $FF prefix
+                ld      a,(hl)              ; the function selector byte
                 sub     LEFTD_TOKEN         ; the first of them
                 cp      EV_FF_N
                 jp      nc,ev_f_empty       ; no function: Syntax error
                 cp      SGN_TOKEN-LEFTD_TOKEN
                 jr      c,ev_disp           ; LEFT$, RIGHT$ and MID$ read their own
                 push    af
-                call    ixsp_paren_req
+                rst     $10
+                cp      '('
+                jp      nz,ev_f_empty
                 call    ev_f_paren
                 pop     af
-ev_disp:                                    ; keeps DE
+                push    hl
+                ld      hl,fn_back
+                push    hl
+ev_disp:                                    ; keeps DE and HL
+                push    hl
                 ld      l,a
                 ld      h,0
                 add     hl,hl
@@ -866,9 +792,13 @@ ev_disp:                                    ; keeps DE
                 ld      c,(hl)
                 inc     hl
                 ld      b,(hl)
+                pop     hl
                 push    bc
                 ; z80flow: table ev_optab 65
                 ret                         ; to the arm
+fn_back:
+                pop     hl
+                ret
 
 ; fn_num: a number is wanted. Z = an integer, in DE; a string is Type mismatch.
 fn_num:
@@ -910,10 +840,9 @@ fn_vpeek:
                 jr      nz,fvp_sub
                 ld      (DAC+2),de          ; an integer goes in DAC as well
 fvp_sub:
-                push    ix
                 ld      ix,$0175
                 call    $015F               ; EXTROM: the byte to DAC, VALTYP
-                jp      usr_ret
+                jp      usr_value
     ELSE
                 call    get_vram_arg        ; DE = 0..16383, as VPOKE
                 ex      de,hl
@@ -929,20 +858,16 @@ fvp_sub:
 fn_stick:                                   ; 0 = centred, else 1..8 clockwise
                 ld      b,3                 ; 0 the cursor keys, 1 and 2 the ports
                 call    fn_max
-                push    ix
                 di
                 call    GTSTCK
                 ei
-                pop     ix
                 jr      ev_ret_e
 fn_strig:                                   ; 0 not pressed, -1 pressed
                 ld      b,5                 ; 0 the space bar, 1..4 the buttons
                 call    fn_max
-                push    ix
                 di
                 call    GTTRIG
                 ei
-                pop     ix
     ENDIF
 fn_truth:                                   ; $00 / $FF -> 0 / -1
                 ld      e,a
@@ -1033,10 +958,11 @@ fn_loc:                                     ; LOC(n)
                 call    fn_chan
                 ld      c,8                 ; din_call op 8: LOC
                 jr      ev_ff_field
-; --- VARPTR(#n): the address of file n's block, #0's too, open or not. IX on the `#` ------
+; --- VARPTR(#n): the address of file n's block, #0's too, open or not. HL on the `#` ------
 ; Fixed-stride blocks (ms_blk); the base is machine-specific, as the variable form's is. A number past MAXFILES is 52.
 varptr_chan:
                 call    ev_f_paren
+                push    hl
                 call    get_byte_arg
                 call    set_factyp2
                 ld      a,e
@@ -1044,6 +970,7 @@ varptr_chan:
                 call    nz,fch_check_nz
                 call    ms_blk              ; HL = file A's block
                 ex      de,hl
+                pop     hl
                 ret
 eof_dev:                                    ; A = the mode, HL = the block, not a disk's
                 ; Only a tape open FOR INPUT has an end: its next byte is read and given back.
@@ -1052,80 +979,55 @@ eof_dev:                                    ; A = the mode, HL = the block, not 
                 call    blk_dev
                 cp      3
                 jp      nz,ev_f_ifc
-                push    ix                  ; IX: the evaluator's token cursor
                 call    cas_get
                 call    nc,cas_hold
-                pop     ix
                 jr      eof_answer
-fn_cvs:         ld      c,4
-                jr      fn_cv
-fn_cvd:         ld      c,8
-                jr      fn_cv
-fn_cvi:         ld      c,2                 ; CVI(s$): integer from s$'s first 2 bytes
-fn_cv:
-                ld      a,(FACTYP)
-                cp      3
-                jr      nz,dsk_badtype      ; a number
-                ; --- CVI/CVS/CVD belong to the DISK ROM ---------------------
-                ; Evidence: docs/disk/disk-code-home.md §3.
-                ; Sited after the operand and the `)` so a malformed call reports
-                ; its own syntax error first.
-                ; IX is the token cursor and the call crosses slots: CALSLT is
-                ; documented to affect IX, and the unclaimed path is a bare `ret`
-                ; that would hide it until a disk was present.
-                ; The hook is called as MS-BASIC calls it: VALTYP 3 and DAC+2 = the
-                ; string's descriptor. The handler frees the string (FRESTR), converts,
-                ; and leaves by the function exit with the number in DAC / VALTYP: it
-                ; drops the word under its call frame and returns to the next one.
-                ; Unclaimed the cell is a bare `ret` that takes ev_cv_none: no disk ROM,
-                ; Illegal function call. The length check runs first, as the reference's
-                ; handler raises the same 5 for a string shorter than the width.
-                ; Evidence: docs/archive/disk/disk-basic-hooks.md, "Entry", "The three exits".
-                ld      hl,(STRPTR)
-                ld      a,(hl)              ; descriptor length
-                cp      c                   ; fewer bytes than the width:
-                jp      c,ev_f_ifc          ; ERR 5
-                ld      (FAC+2),hl          ; DAC+2 = the descriptor; VALTYP is 3
-                push    ix
-                push    bc                  ; C = the width, and the verb's identity
-                ld      hl,H_CVI
-                ld      a,c
-                cp      2
-                jr      z,ev_cv_hook
-                ld      hl,H_CVS
-                cp      4
-                jr      z,ev_cv_hook
-                ld      hl,H_CVD
-ev_cv_hook:
-                ld      de,ev_cv_back
+; --- MKI$ MKS$ MKD$ CVI CVS CVD: the disk ROM's work, through a hook each -----------------------
+; The hook gets what MS-BASIC gives it: VALTYP, and at DAC+2 the integer or the string's descriptor, or the float in DAC.
+; Its handler leaves by the function exit, which drops the word under its call frame and returns to the next one, with the
+; answer in DAC and its type in VALTYP. Without a disk ROM each of them is Illegal function call, whatever the argument.
+; Evidence: docs/archive/disk/disk-basic-hooks.md, "Entry", "The three exits", "A string result"; evidence/mkcv_type.out.
+fn_mki:         ld      l,low H_MKI
+                jr      fn_mk
+fn_mks:         ld      l,low H_MKS
+                jr      fn_mk
+fn_mkd:         ld      l,low H_MKD
+fn_mk:
+                call    dsk_cell
+                call    fn_num
+                jr      nz,dsk_call
+                ld      (DAC+2),de
+dsk_call:
+                ld      de,dsk_back
                 push    de                  ; where the function exit returns
-                ld      de,ev_cv_none
-                push    de                  ; the word it drops; unclaimed, the cell's `ret` takes it
-                ; HL = the CVI / CVS / CVD hook cell, by width
-                ; z80flow: targets H_CVI H_CVS H_CVD
+                push    de                  ; the word it drops
+                ; z80flow: targets H_MKI H_MKS H_MKD H_CVI H_CVS H_CVD
                 jp      (hl)
-; dsk_badtype -- MKI$ and its kin on a string, CVI and its kin on a number: Type mismatch with a disk ROM,
-; and Illegal function call without one, as any call of them is. (The references leave the type to the disk ROM's
-; handler; zerobas's disk ROM counts on this test.) Evidence: evidence/mkcv_type.out.
-dsk_badtype:
-                ld      a,(H_CVI)
-                cp      $C9                 ; unclaimed: no disk ROM
-                jp      z,ev_f_ifc
-                jp      type_mismatch_set
-ev_cv_none:
-                pop     de                  ; ev_cv_back, which nobody took
-                pop     bc
-                pop     ix
-                jp      ev_f_ifc            ; no disk ROM -> Illegal function call
-ev_cv_back:
+dsk_back:
                 ei                          ; a CALLF returns DI
-                pop     bc
-                pop     ix
-                ; CVI: VALTYP 2, the integer at DAC+2; CVS / CVD: VALTYP 4 / 8, the value in DAC
-                bit     1,c                 ; C = 2 (CVI) has bit 1; 4 / 8 do not
-                ret     z                   ; a float
-                ld      de,(FAC+2)          ; the integer
-                ret
+                jp      usr_value
+fn_cvi:         ld      bc,2 + 256*(low H_CVI)
+                jr      fn_cv
+fn_cvs:         ld      bc,4 + 256*(low H_CVS)
+                jr      fn_cv
+fn_cvd:         ld      bc,8 + 256*(low H_CVD)
+fn_cv:                                      ; C = the bytes wanted: a shorter string is Illegal function call
+                ld      l,b
+                call    dsk_cell
+                call    str_only
+                ld      de,(STRPTR)
+                ld      a,(de)
+                cp      c
+                jr      c,dsk_none
+                ld      (DAC+2),de
+                jr      dsk_call
+dsk_cell:                                   ; HL = the hook's cell, L its low byte
+                ld      h,high H_MKI
+                ld      a,(hl)
+                cp      $C9                 ; unclaimed: no disk ROM
+                ret     nz
+dsk_none:
+                jp      ev_f_ifc
 
 ; --- FRE(n) / FRE(s$): free memory -----------------------------------
 ; The argument is a dummy; its type chooses: a string asks for the free string space, collecting garbage first, a number
@@ -1136,7 +1038,7 @@ fn_fre:
                 call    factyp_is2
                 cp      3
                 jr      z,fre_pool
-                ld      hl,0
+                ld      hl,2                ; what waits here and not on the references
                 add     hl,sp
                 ld      de,(STREND)
 fre_done:
@@ -1144,9 +1046,7 @@ fre_done:
                 sbc     hl,de
                 jp      uhl_sng
 fre_pool:
-                push    ix
                 call    str_gc
-                pop     ix
                 ld      hl,(FRETOP)
                 ld      de,(STKTOP)
                 jr      fre_done
@@ -1160,30 +1060,21 @@ fn_pdl:                                     ; PDL(n): 0..255 paddle dial positio
                 call    fn_max
                 or      a
                 jp      z,gb_illegal
-                push    ix
                 call    GTPDL
-                pop     ix
                 jp      ev_ret_e
 fn_pad:                                     ; PAD(n): touch panel read
                 ld      b,8                 ; 4 * the device + 0..3
                 call    fn_max
-                push    ix
                 push    af
                 call    GTPAD
                 pop     bc
-                pop     ix
                 ; Sense (0/4) and button (3/7) are $00/$FF, 0/-1 in BASIC as STRIG's; X (1/5) and Y (2/6) are 0..255.
-                bit     0,b
-                jr      z,fpa_even
-                bit     1,b
-                jr      z,fpa_xy
-                jr      fpa_truth
-fpa_even:
-                bit     1,b
-                jr      nz,fpa_xy
-fpa_truth:
-                jp      fn_truth
-fpa_xy:
+                ld      c,a
+                ld      a,b
+                inc     a
+                and     2
+                ld      a,c
+                jp      z,fn_truth
                 jp      ev_ret_e
     ENDIF
 
@@ -1193,72 +1084,18 @@ fpa_xy:
 ; basic/dacmath.asm.
 ; =============================================================================
 
-; --- the functions the overflow ROM computes, on DAC as a double: C = the entry's low byte. The answer is a double.
-; ATN, SIN, COS, TAN and RND take any number (RND reads its argument itself); SQR, LOG and EXP test theirs here, since A
-; does not come back from a tenant.
+; --- SQR RND SIN LOG EXP COS TAN ATN: the overflow ROM computes them (overflow/mathfn.asm), on DAC as a double, and
+; tests the argument too. A = the row in ev_optab, which is their number there. The answer is a double.
 ; Evidence: docs/mathpack.md §2, docs/spec-basic-math-pack.md §10.5.
-fn_atn:
-                ld      c,low (OVF_ENTRY_BASE_P1 + 3*OVF_IDX_ATN)
-                jr      fn_math
-fn_sin:
-                ld      c,low (OVF_ENTRY_BASE_P1 + 3*OVF_IDX_SIN)
-                jr      fn_math
-fn_cos:
-                ld      c,low (OVF_ENTRY_BASE_P1 + 3*OVF_IDX_COS)
-                jr      fn_math
-fn_tan:
-                ld      c,low (OVF_ENTRY_BASE_P1 + 3*OVF_IDX_TAN)
-                jr      fn_math
-fn_rnd:
-                ld      c,low (OVF_ENTRY_BASE_P1 + 3*OVF_IDX_RND)
 fn_math:
-                push    bc
+                push    af
                 call    dac_dbl
-                pop     bc
+                pop     af
 fn_tenant:
-                push    ix                  ; the cursor: a tenant keeps no register
-                ld      b,(OVF_ENTRY_BASE_P1) >> 8
-                push    bc
-                pop     ix
+                ld      c,a
+                ld      ix,OVF_ENTRY_BASE_P1 + 3*OVF_IDX_MATH
                 call    ovf_call            ; the result in DAC
-                pop     ix
                 jp      fac_is_dbl
-fn_sqr:
-                call    dac_dbl
-                ld      c,low (OVF_ENTRY_BASE_P1 + 3*OVF_IDX_SQR)
-fsq_sign:
-                ld      a,(DAC)
-                or      a
-                jp      p,fn_tenant
-fsq_domain:
-                ld      a,5
-                jp      raise_now8          ; SQR(-x), LOG(0) and LOG(-x): VALTYP 8
-fn_log:
-                call    dac_dbl
-                ld      c,low (OVF_ENTRY_BASE_P1 + 3*OVF_IDX_LOG)
-                ld      a,(DAC)
-                or      a
-                jr      nz,fsq_sign
-                jr      fsq_domain
-; EXP(x) with |x| >= 1000 never reaches the tenant, whose table ends there: Overflow, or 0 for a negative x. The references
-; answer Overflow for EXP(-200) too, where the true answer is 0: a difference kept on purpose (docs/mathpack.md §4).
-; Evidence: evidence/ngram14_probe.py.
-fn_exp:
-                call    dac_dbl
-                ld      c,low (OVF_ENTRY_BASE_P1 + 3*OVF_IDX_EXP)
-                ld      a,(DAC)
-                add     a,a                 ; CF = the sign; the exponent byte is 64 + the digits before the point
-                cp      2*68
-                jr      c,fn_tenant
-                ld      a,(DAC)
-                or      a
-                jp      m,raf_zero_ok       ; 0
-                ld      a,6
-                jp      raise_now           ; Overflow
-; one page for all eight: the entry's high byte is one constant
-    IF ((OVF_ENTRY_BASE_P1 + 3*OVF_IDX_RND) >> 8) - (OVF_ENTRY_BASE_P1 >> 8)
-                db      THE_MATH_ENTRIES_CROSS_A_256B_PAGE
-    ENDIF
 
 ; --- instr_search: the place of one string in another ------------------------------
 ; in:  HL = the descriptor of the string searched, DE = of the one looked for,
@@ -1452,51 +1289,40 @@ evmc_sub1:
 ; finds and never allocates. The array-element form is untouched: `VARPTR(A(1))`
 ; still auto-dims on read, as ev_f_arr and the references do.
 ev_f_varptr:
-                call    ixsp_open
+                rst     $10
+                rst     $08
+                db      '('
                 ; A bare `VARPTR` / `VARPTR(` or a non-variable argument is Syntax
                 ; error (2) on both references.
                 cp      '#'
                 jp      z,varptr_chan
                 call    is_letter           ; the argument must be a variable name
                 jp      nc,ev_f_empty
-                push    ix
-                pop     hl                  ; HL = cursor at the name
                 ; VARPTR(A$) must return the string descriptor address ([len][ptr],
                 ; entry+3 of the stride-6 string-scalar layout), not a numeric entry.
-                call    var_name_key        ; BC = key, HL past the name
+                call    vnk_paren           ; BC = the name, HL past it; Z: `(` follows
+                jr      z,vptr_arr          ; an element, made by reading it as in a plain expression
                 push    hl
-                pop     ix                  ; IX = advanced cursor
-                ; Array-element form? A '(' right after a plain name is a subscript
-                ; list (the disambiguation ev_f_var uses to reach ev_f_arr): resolve
-                ; the element address via ary_op0_vt (RESOLVE, auto-dim on read,
-                ; as ev_f_arr does minus the FAC load).
-                ld      a,(hl)              ; HL = IX (push hl / pop ix above)
-                cp      '('
-                jr      z,vptr_arr          ; subscript -> array element
-                call    var_find_typed      ; FIND, never allocate; keeps IX. NC = not set
-                jr      nc,vptr_unset       ; unset -> Illegal function call
+                call    var_find_typed      ; FIND, never allocate. NC = not set
                 inc     hl
                 inc     hl
                 inc     hl                  ; HL = value field (entry+3)
                 ex      de,hl               ; DE = the value-field address
-                jp      ev_close            ; without its `)` a Syntax error
+                pop     hl
+                jr      nc,vptr_unset       ; unset -> Illegal function call
+vptr_close:
+                rst     $08                 ; without its `)` a Syntax error
+                db      ')'
+                ret
 vptr_arr:
                 ; HL is still the cursor at '(' (nothing since var_name_key has touched
                 ; it), BC = key.
                 call    ary_op0_vt          ; HL = cursor past ')', DE = elem addr; a bad
                                             ; subscript raises (subscript out of range,
                                             ; illegal function call, syntax error)
-                push    hl
-                pop     ix                  ; IX = cursor (ev_f_var's return contract)
-                ; VARPTR yields an int16 address in DE, so FACTYP must be int. The
-                ; scalar path has that from eval()'s entry, but this path runs a nested
-                ; eval() for the subscripts, which leaves FACTYP as the subscript's type
-                ; (a non-literal subscript leaves 8 with its value in FAC, and consumers
-                ; then read FAC and ignore DE). Re-assert int after the resolve.
-                ; set_factyp2, so that
-                ; `grep set_factyp2` lists every factor that returns an int.
-                call    set_factyp2      ; FACTYP := 2 (clobbers A only)
-                jp      ev_close
+                ; the subscripts have left their own type in FACTYP
+                call    set_factyp2
+                jr      vptr_close
 vptr_unset:
                 ; Unset scalar: the reference answers Illegal function call.
                 ; Evidence: docs/spec-basic-evferr.md §7.
@@ -1505,9 +1331,8 @@ vptr_unset:
                 ; known to be well formed. The array arm differs on purpose: its
                 ; out-of-range subscript is evaluated while parsing, so
                 ; `DIM Z(2):A=VARPTR(Z(9)` is ERR 9 and outranks the missing ')'.
-                call    ev_close
-                ld      e,5
-                jp      ev_f_raise
+                call    vptr_close
+                jp      ev_f_ifc
 
 ; --- ev_f_base: stub, assembled only when graphics is not resident ---
 ; The shipping BASE(n) is ev_f_base in basic/graphics.asm; `IF !G8_RESIDENT`
@@ -1515,7 +1340,9 @@ vptr_unset:
 ; selects the stub below instead.
     IF !G8_RESIDENT
 ev_f_base:
-                call    ixsp_paren_req
+                rst     $10
+                cp      '('
+                jp      nz,ev_f_empty
                 call    ev_f_paren          ; evaluated and discarded
                 jp      ret_de0             ; BASE is left out: a 0 result (no fabricated address)
     ENDIF
@@ -1566,14 +1393,6 @@ udiv_next:
                 jr      nz,udiv_lp
                 ret
 
-; ixsp_paren_req (basic/str-engine.asm): `(` is required, else Syntax error; Z on return.
-; --- ixsp_paren: ixsp, then "is it `(`?" -- Z iff '(' is next ---
-; A and the flags are what `call ixsp / cp '('` left.
-ixsp_paren:
-                call    ixsp
-                cp      '('
-                ret
-
 ; --- set_factyp2 / factyp_is2: the two FACTYP idioms as calls ---
 ; set_factyp2 returns with A = 2 (FACTYP := 2); factyp_is2 returns A = FACTYP and
 ; Z iff it is 2.
@@ -1586,16 +1405,3 @@ factyp_is2:
                 cp      2
                 ret
 
-; --- ixsp_open: `(` required, then past it and its blanks ---
-; NZ: ixsp_unwind raises the Syntax error. Z: falls into ixsp.
-ixsp_open:
-                call    ixsp_paren
-                jp      nz,ixsp_unwind
-; --- ixsp: step the evaluator cursor, then skip blanks ---
-; `inc ix / call ev_sp` as a call. Frame-neutral and flag-transparent: `ret` after
-; `call ev_sp` disturbs neither A nor the flags, so each site sees what it saw
-; open-coded (most go straight on to `cp '('`). Nothing jumps outward, so there is
-; no frame to discard.
-ixsp:
-                inc     ix
-                jp      ev_sp

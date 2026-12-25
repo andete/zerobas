@@ -17,7 +17,7 @@ through a 300-line file), `load`, `bload`, `files`, `openin` -- each `ERR 70 60`
 (Disk offline, in the verb's line, trapped) on both. `printc` (PRINT # + CLOSE)
 is zerobas-only: the CF-3300 waits there, and our 70 is pinned.
 D-LINEJECT (2026-10-11): LINE INPUT # answered 55 `Input past end`, the same
-read-failure-as-EOF shape (basic/files.asm seq_end).
+read-failure-as-EOF shape (basic/fileitem.asm).
 Before 2026-10-11 zerobas answered `get` with RAN 0: the chain walk's failed
 FAT read was taken for end-of-file and the record filled with spaces
 (basic/randio-body.inc frg_eofchk). Exit 0 all same, 1 a divergence, 2 no

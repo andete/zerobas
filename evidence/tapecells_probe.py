@@ -38,7 +38,7 @@ GROUPS = {
 def run(job):
     m, g = job; STEPS = GROUPS[g]
     td = tempfile.mkdtemp(); out = td + "/o"
-    st = " ".join(f"{{{w} {k[1:] if k[0] == '!' else '-'} {(k + chr(13)).encode().hex()}}}" for w, k in STEPS)
+    st = " ".join(f"{{{w} {k[1:] if k[:1] == '!' else '-'} {(k + chr(13)).encode().hex()}}}" for w, k in STEPS)
     tcl = f'''set save_settings_on_exit false; set renderer none; set sound_driver null; set throttle off; after realtime 50 exit
 set o [open {{{out}}} w]; set i 0; set L {{{st}}}
 proc w {{a}} {{ expr {{[peek $a]+256*[peek [expr {{$a+1}}]]}} }}

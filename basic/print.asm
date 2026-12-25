@@ -172,15 +172,13 @@ pch_disk:
                 ; the block, and BASIC's HL, DE, BC and AF (the byte in A) pushed before
                 ; the call. The handler writes the byte (66 itself on a full disk), drops
                 ; its return word and the four words, and returns to the word under them:
-                ; pch_filo's caller. IX is guarded: a hook call is a CALLF.
+                ; pch_filo's caller.
                 ld      a,6
                 call    blk_ext
                 jr      c,pch_ext
                 ld      a,c
-                push    ix
                 call    pch_filo
                 ei                          ; a CALLF returns DI
-                pop     ix
 pch_done:
                 pop     af
                 pop     bc

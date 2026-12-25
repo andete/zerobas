@@ -5,9 +5,8 @@
 ;
 ; What is here: the variable-name scan (var_name_key reads a name and its type
 ; suffix into a two-character key plus a type; is_ident_cont); a statement's target and
-; its stores (ptr_get, tgt_parse, str_target_parse, inp_store); deftbl_lookup; the
-; numeric-item reader of INPUT # (ni_numitem); parse_lineno; and the resets (rnd_reset,
-; clear_vars).
+; its stores (ptr_get, tgt_parse, str_target_parse, inp_store); deftbl_lookup;
+; parse_lineno; and the resets (rnd_reset, clear_vars).
 ;
 ; The variable table's layout and its search are in basic/varfind.asm and basic/varwalk.inc.
 ;
@@ -261,54 +260,6 @@ inp_store:
                 ld      a,(VARTYPE)
                 jp      var_store_val
 
-; --- ni_numitem: one numeric INPUT # item into STRSCR = [len][bytes], any device ---
-; Same rules as disk/fat.asm din_num (measured on the CF-3300); the VG-8020
-; contradicts the tape's old field rule.
-; Rules: leading blanks, CRs and LFs are skipped, but an LF turns blank-skipping off (a
-; blank after it ends an empty item and stays, a comma ends one and is taken); the item
-; ends at a blank, a comma or a CR; an LF inside it is skipped; then the blanks after it
-; are eaten and one comma, or one CR with its LF; any other byte stays for the next
-; read (put back).
-; out: CF set only when the end came before any byte (STRSCR empty).
-;      Byte source: ni_take / ni_peek (basic/files.asm).
-; Evidence: evidence/AE_casnum.out.
-ni_numitem:
-                xor     a
-                ld      (STRSCR),a
-                call    ni_peek
-                ret     c                   ; already at the end: no item (Input past end)
-nnm_lead:
-                call    ni_peek
-                jr      c,nnm_empty         ; the end after skipping: an empty item
-                cp      ' '
-                jr      z,nnm_skip
-                cp      $0D
-                jr      z,nnm_skip
-                cp      $0A
-                jr      nz,nnm_body
-                call    ni_take             ; an LF: from here on no blank is skipped
-nnm_lf:
-                call    ni_peek
-                jr      c,nnm_empty
-                cp      ' '
-                jr      z,nnm_empty         ; a blank: an empty item, the blank left unread
-                cp      ','
-                jr      z,nnm_lftake        ; a comma: an empty item, the comma taken
-                cp      $0D
-                jr      z,nnm_lfskip
-                cp      $0A
-                jr      nz,nnm_body
-nnm_lfskip:
-                call    ni_take    
-                jr      nnm_lf
-nnm_lftake:
-                call    ni_take    
-nnm_empty:
-                xor     a                   ; CF clear, STRSCR empty: 0
-                ret
-nnm_skip:
-                call    ni_take    
-                jr      nnm_lead
 ; MS-BASIC's "unsigned HL to single precision" location ($46FF): DAC := HL (0..65535) as a single,
 ; VALTYP 4. A disk ROM's LOF / LOC (the NMS 1200's) builds a file's size through it (CALBAS).
 ; Measured on the reference: evidence/AE_nmscalbas_ref.out. IX and ARG are kept, as there: the NMS 1200 calls it
@@ -318,42 +269,6 @@ nnm_skip:
 ms_uhl_ent:                                 ; $46FF
                 jp      uhl_sng             ; (basic/float-arith.asm)
     ENDIF
-nnm_body:
-                call    ni_peek
-                jr      c,nnm_ok            ; the end closes the item
-                cp      ' '
-                jr      z,nnm_tail
-                cp      ','
-                jr      z,nnm_tail
-                cp      $0D
-                jr      z,nnm_tail
-                call    ni_take             ; A = the byte
-                cp      $0A                 ; an LF inside a number is skipped
-                call    nz,ni_put
-                jr      nnm_body
-nnm_tail_take:
-                call    ni_take             ; a blank after the number
-nnm_tail:
-                call    ni_peek
-                jr      c,nnm_ok
-                cp      ' '
-                jr      z,nnm_tail_take
-                cp      ','
-                jr      z,nnm_eat
-                cp      $0D
-                jr      nz,nnm_ok           ; the NEXT item's byte: leave it
-                call    ni_take             ; the CR ...
-nnm_crlf:                                   ; (ni_stritem enters here, CR taken)
-                call    ni_peek
-                jr      c,nnm_ok
-                cp      $0A
-                jr      nz,nnm_ok
-nnm_eat:
-                call    ni_take             ; ... and its LF, or the comma
-nnm_ok:
-                or      a
-                ret
-
 ; trap_init: reset the whole ZTRAP table + all bookkeeping to zero -- every trap
 ; OFF, no handler, no pending, counters/gates clear. Called at cold boot (before
 ; any statement runs) and at RUN, so garbage RAM can never look like a phantom
@@ -366,7 +281,7 @@ trap_init:
                 call    ti_fill
                 ld      hl,ZTRAP
                 ld      bc,ZTRAP_NENT*ZTRAP_ENTSZ-1
-                jr      ti_fill
+                jp      ti_fill
     IF TRAPPEND != FNKFLG+10
                 db      TRAP_INIT_ASSUMES_ONGSBF_RIGHT_AFTER_FNKFLG
     ENDIF
@@ -439,24 +354,6 @@ deftbl_lookup:
     IF (high DEFTBL) != (high (DEFTBL+25))
                 db      DEFTBL_LOOKUP_ASSUMES_DEFTBL_IN_ONE_PAGE
     ENDIF
-
-; =============================================================================
-; Array-element address correction (docs/spec-basic-arrays-slice4b-scalar-
-; reloc.md §13a). basic/arrays.asm's ex_let_arr / ex_let_arr_str call these;
-; the low region and page 1 are the main ROM's co-mapped slot-0 pages, so it is
-; an ordinary same-bank `call`.
-;
-; A scalar insertion shifts everything at/above ARYTAB up by the amount ARYTAB
-; itself moves. ary_snapshot_offset (called after ary_op0_resolve, before the
-; RHS is evaluated) captures OFFSET = ARYTAB_before - elem_addr and pushes it as
-; one word. ary_apply_offset / ary_apply_offset_hl_sub (called after the RHS)
-; re-read ARYTAB and return ARYTAB_now - OFFSET, the corrected element address.
-; Two apply variants because the call sites differ in live registers:
-; ex_let_arr has the cursor in IX and the RHS int value in DE (DE survives), so
-; the plain variant clobbers HL and returns the address in HL; ex_let_arr_str
-; has the cursor in HL, so the _hl_sub variant preserves HL and returns the
-; address in DE.
-; =============================================================================
 
 ; --- string-variable store (own-design; see PROVENANCE.md) -----------------
 ; String scalars are entries in the same chain as numeric scalars and arrays

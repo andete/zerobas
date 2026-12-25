@@ -121,6 +121,13 @@ keyboard form.
 
 ## What we found, and how
 
+- **A long item in a file lost its tail, and an empty answer set the variables** (fixed 2026-12-25). An item or a line of a
+  file holds at most 255 characters, and what is behind them is the next item; zerobas threw the rest away. RETURN alone, or
+  blanks, ends a typed `INPUT` at once and the variables that are left keep their values; zerobas made them 0 or empty. A
+  number out of range (`1E99`) is `Overflow`, a lone `&` a `Syntax error`; zerobas asked again. A wrong subscript is an
+  error before the `?? ` question, and `3,` has two items, the second one empty. READ and INPUT now go through one loop, as
+  the reference's work area shows for its own: the typed line stands in the line buffer behind a comma, and an item of a file
+  is put there too ([answers](../../evidence/inputtyped_probe.out), [the buffer](../../evidence/inputbuf_probe.out)).
 - **`INPUT #9` without a variable complained about the channel** (fixed
   2026-12-24). The comma is wanted before the channel is looked at: it is
   `Syntax error` (2), also for a channel that is not open or does not exist
@@ -246,21 +253,17 @@ keyboard form.
 
 ## Where it lives
 
-- `input_console` in [basic/input.asm](../../basic/input.asm): the prompt, the
-  variable list, `?Redo from start` / `?Extra ignored`, and `LINE INPUT`;
-  `inp_num` there reads a number.
+- `inp_console` and `lin_console` in [basic/input.asm](../../basic/input.asm): the prompt, the question,
+  `?Redo from start` / `?Extra ignored`, and `LINE INPUT`.
+- `rdi_start` in [basic/read.asm](../../basic/read.asm) is the loop over the variables, shared with [`READ`](READ.md);
+  `data_item` in [basic/data.asm](../../basic/data.asm) finds the next item in the typed line.
 - The BIOS reads the line: `QINLIN` for `INPUT`, which prints the `? `, and `INLIN` for `LINE INPUT`, as the references do
   ([evidence/linein_probe.out](../../evidence/linein_probe.out)).
 - `ex_input` / `ex_line` in [basic/files.asm](../../basic/files.asm) pick the
-  keyboard or the file form; `read_into_strscr` there splits a typed line
-  into fields, and reads every `LINE INPUT`.
+  keyboard or the file form; `file_item` in [basic/fileitem.asm](../../basic/fileitem.asm) reads one number, string or
+  line from any device into the line buffer.
 - `str_inputd` in [basic/strvar.asm](../../basic/strvar.asm) is `INPUT$`.
-- From a disk file, each byte comes from the disk ROM (`hk_chin` in
-  [disk/fat.asm](../../disk/fat.asm), through `$FE8A`, since S10.C).
-- An `INPUT #` item from any device is `ni_numitem` (a number, in
-  [basic/vars.asm](../../basic/vars.asm)) or `ni_stritem` (a string, in
-  [basic/files.asm](../../basic/files.asm)), since 2026-12-03; they read a
-  disk file through `hk_chin`'s raw byte and peek.
+- From a disk file, each byte comes from the disk ROM through the hook `H.INDS` (`$FE8A`).
 - Design notes: [spec-basic-input.md](../spec-basic-input.md) (2026-07-11;
   its "integer fields" and "lower-case messages" no longer hold — this page is
   current).

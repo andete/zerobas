@@ -1,0 +1,47 @@
+# command: python3 evidence/inputbuf_probe.py Philips_VG_8020 Philips_NMS_8250 zerobas_MSX1_EU
+# behind each statement: BUFMIN ($F55D) .. BUF+14 | FLGINP ($F6A6)
+(rewind)                     Philips_VG_8020    2c 52 55 4e 00 20 20 20 20 20 20 20 20 20 20 20 | 00
+                             Philips_NMS_8250   2c 52 55 4e 00 20 20 20 20 20 20 20 20 20 20 20 | 00
+                             zerobas_MSX1_EU    2c 52 55 4e 00 20 20 20 20 20 20 20 20 20 20 20 | 00
+READ A(USR(1))               Philips_VG_8020    2c 52 55 4e 00 20 20 20 20 20 20 20 20 20 20 20 | ef
+                             Philips_NMS_8250   2c 52 55 4e 00 20 20 20 20 20 20 20 20 20 20 20 | ef
+                             zerobas_MSX1_EU    2c 52 55 4e 00 20 20 20 20 20 20 20 20 20 20 20 | 3a
+READ B = 5                   Philips_VG_8020    2c 52 55 4e 00 20 20 20 20 20 20 20 20 20 20 20 | ef
+                             Philips_NMS_8250   2c 52 55 4e 00 20 20 20 20 20 20 20 20 20 20 20 | ef
+                             zerobas_MSX1_EU    2c 52 55 4e 00 20 20 20 20 20 20 20 20 20 20 20 | 3a
+READ B$ = HELLO              Philips_VG_8020    2c 52 55 4e 00 20 20 20 20 20 20 20 20 20 20 20 | ef
+                             Philips_NMS_8250   2c 52 55 4e 00 20 20 20 20 20 20 20 20 20 20 20 | ef
+                             zerobas_MSX1_EU    2c 52 55 4e 00 20 20 20 20 20 20 20 20 20 20 20 | 3a
+INPUT A(USR(4))              Philips_VG_8020    2c 39 00 20 20 20 20 20 20 20 20 20 20 20 20 20 | 00
+                             Philips_NMS_8250   2c 39 00 20 20 20 20 20 20 20 20 20 20 20 20 20 | 00
+                             zerobas_MSX1_EU    2c 39 00 20 20 20 20 20 20 20 20 20 20 20 20 20 | 00
+INPUT C,C$ : 7,KL            Philips_VG_8020    2c 37 2c 4b 4c 00 20 20 20 20 20 20 20 20 20 20 | 00
+                             Philips_NMS_8250   2c 37 2c 4b 4c 00 20 20 20 20 20 20 20 20 20 20 | 00
+                             zerobas_MSX1_EU    2c 37 2c 4b 4c 00 20 20 20 20 20 20 20 20 20 20 | 00
+INPUT C$ : "M,N"             Philips_VG_8020    2c 22 4d 2c 4e 22 00 20 20 20 20 20 20 20 20 20 | 00
+                             Philips_NMS_8250   2c 22 4d 2c 4e 22 00 20 20 20 20 20 20 20 20 20 | 00
+                             zerobas_MSX1_EU    2c 22 4d 2c 4e 22 00 20 20 20 20 20 20 20 20 20 | 00
+LINE INPUT C$ : O,P          Philips_VG_8020    2c 4f 2c 50 00 20 20 20 20 20 20 20 20 20 20 20 | 00
+                             Philips_NMS_8250   2c 4f 2c 50 00 20 20 20 20 20 20 20 20 20 20 20 | 00
+                             zerobas_MSX1_EU    2c 4f 2c 50 00 20 20 20 20 20 20 20 20 20 20 20 | 00
+INPUT#1,A = 12               Philips_VG_8020    2c 31 32 00 00 20 20 20 20 20 20 20 20 20 20 20 | 00
+                             Philips_NMS_8250   2c 31 32 00 00 20 20 20 20 20 20 20 20 20 20 20 | 00
+                             zerobas_MSX1_EU    2c 31 32 00 00 20 20 20 20 20 20 20 20 20 20 20 | 00
+INPUT#1,A$ = AB              Philips_VG_8020    2c 41 42 00 00 20 20 20 20 20 20 20 20 20 20 20 | 00
+                             Philips_NMS_8250   2c 41 42 00 00 20 20 20 20 20 20 20 20 20 20 20 | 00
+                             zerobas_MSX1_EU    2c 41 42 00 00 20 20 20 20 20 20 20 20 20 20 20 | 00
+INPUT#1,A$ = "Q,R"           Philips_VG_8020    2c 51 2c 52 00 20 20 20 20 20 20 20 20 20 20 20 | 00
+                             Philips_NMS_8250   2c 51 2c 52 00 20 20 20 20 20 20 20 20 20 20 20 | 00
+                             zerobas_MSX1_EU    2c 51 2c 52 00 20 20 20 20 20 20 20 20 20 20 20 | 00
+INPUT#1,A$ = XYZ             Philips_VG_8020    2c 58 59 5a 00 20 20 20 20 20 20 20 20 20 20 20 | 00
+                             Philips_NMS_8250   2c 58 59 5a 00 20 20 20 20 20 20 20 20 20 20 20 | 00
+                             zerobas_MSX1_EU    2c 58 59 5a 00 20 20 20 20 20 20 20 20 20 20 20 | 00
+LINE INPUT#1,A$ = U,V W      Philips_VG_8020    2c 55 2c 56 20 57 00 20 20 20 20 20 20 20 20 20 | 00
+                             Philips_NMS_8250   2c 55 2c 56 20 57 00 20 20 20 20 20 20 20 20 20 | 00
+                             zerobas_MSX1_EU    2c 55 2c 56 20 57 00 20 20 20 20 20 20 20 20 20 | 00
+INPUT#1,A = 3 behind blanks  Philips_VG_8020    2c 33 00 56 20 57 00 20 20 20 20 20 20 20 20 20 | 00
+                             Philips_NMS_8250   2c 33 00 56 20 57 00 20 20 20 20 20 20 20 20 20 | 00
+                             zerobas_MSX1_EU    2c 33 00 56 20 57 00 20 20 20 20 20 20 20 20 20 | 00
+INPUT#1,A$ = empty           Philips_VG_8020    2c 00 00 56 20 57 00 20 20 20 20 20 20 20 20 20 | 00
+                             Philips_NMS_8250   2c 00 00 56 20 57 00 20 20 20 20 20 20 20 20 20 | 00
+                             zerobas_MSX1_EU    2c 00 00 56 20 57 00 20 20 20 20 20 20 20 20 20 | 00

@@ -77,7 +77,7 @@ DEPS  := basic/interp.asm basic/initext.asm basic/title.asm basic/repl.asm \
          basic/field.asm basic/format.asm basic/extdev.asm basic/printusing.asm basic/program.asm basic/float.asm \
          basic/float-arith.asm basic/dacmath.asm basic/biosfnk.asm basic/ovfcall.asm basic/input.asm \
          basic/arrays.asm basic/sound.asm basic/soundstmt.asm basic/play.asm basic/graphics.asm basic/traps.asm \
-         basic/read.asm basic/data.asm basic/onerror.asm basic/locate.asm basic/swap.asm basic/errtext.asm basic/trapstmt.asm basic/varfind.asm basic/varwalk.inc \
+         basic/read.asm basic/data.asm basic/fileitem.asm basic/onerror.asm basic/locate.asm basic/swap.asm basic/errtext.asm basic/trapstmt.asm basic/varfind.asm basic/varwalk.inc \
          basic/tokenise.asm basic/keyword.asm basic/number.asm basic/kwpack.inc basic/linestore.asm basic/linerange.asm \
          basic/linerefs.asm basic/renum.asm basic/auto.asm basic/numtext.asm basic/numwrite.asm \
          basic/fat-prim-body.inc basic/fat-delete-body.inc \
@@ -2870,6 +2870,11 @@ tapeload-acceptance: machines
 errtext-acceptance: machines
 	python3 -u evidence/errtext_probe.py --check zerobas_MSX1_EU
 
+# --- inputtyped-acceptance: what a typed answer does in INPUT and LINE INPUT, and odd numbers and long items in a file, as on the VG-8020.
+.PHONY: inputtyped-acceptance
+inputtyped-acceptance: machines
+	python3 -u evidence/inputtyped_probe.py --check
+
 # --- tapecells-acceptance: a file on tape keeps its position, its buffer and a byte given back where MS-BASIC does, and
 # reads LF, CR and zero bytes as the VG-8020, the CF-3300 and the NMS 8250 do -------
 tapecells-acceptance: machines
@@ -3539,7 +3544,7 @@ readvar-characterize: machines $(DISK_TEST_DSK)
 # --- READ target surface, ACCEPTANCE (docs/spec-basic-readvar.md §7) ----------
 # The same 24 rows, gated. Ships WITH the fix, which took 22 of them: `ex_read`
 # now parses its target with var_str_type/var_name_key and stores through
-# var_store_fac / strscr_desc+str_set_key -- ex_input's shape, routine for routine.
+# inp_store / buf_store: one loop with the typed INPUT.
 #
 # 22 OF 24, AND THE OTHER TWO ARE PRINTED. `a.ary` / `a.arystr` need ex_let's array
 # lvalue path (ary_op0_resolve / ary_store_write), which basic/input.asm has no twin

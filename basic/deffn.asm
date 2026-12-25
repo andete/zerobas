@@ -128,8 +128,8 @@ dfv_done:
 ; ===========================================================================
 
 ; --- ev_fn: FN<name>[(<arguments>)], an operand (basic/expr.asm ev_f) -----------
-; in:  IX -> the FN token.
-; out: IX past the call; the result as an operand leaves it (FACTYP, DE / FAC / STRPTR).
+; in:  HL -> the FN token.
+; out: HL past the call; the result as an operand leaves it (FACTYP, DE / FAC / STRPTR).
 ;
 ; Its cells are MS-BASIC's own, used as there (evidence/fncall_probe.out). PARM1 holds the running call's formals, laid
 ; out as variables, PRMLEN bytes of them. The arguments are worked out in the caller's scope, so each waits on the stack as a
@@ -145,17 +145,14 @@ dfv_done:
 ; The first fault wins: an undefined name, then per argument its own faults, its type, a tenth
 ; argument, and the punctuation of the two lists.
 ev_fn:
-                push    ix
-                pop     hl
-                inc     hl                  ; past the FN token
-                call    skip_spaces
+                rst     $10                 ; past the FN token
                 call    var_name_key
-                push    hl
-                pop     ix                  ; IX = the call, past the name
+                push    hl                  ; [the call, past the name]
                 ld      a,(VARTYPE)
                 ld      hl,(TEMPPT)
                 ld      h,a
-                push    hl                  ; [the function's type, TEMPPT's low byte]
+                ex      (sp),hl             ; [the function's type, TEMPPT's low byte]
+                push    hl
                 set     7,b                 ; the name as DEF FN stored it
                 call    var_find_typed
                 ld      a,18                ; Undefined user function
@@ -165,40 +162,35 @@ ev_fn:
                 inc     hl
                 ld      e,(hl)
                 inc     hl
-                ld      d,(hl)
-                ex      de,hl               ; HL = the definition, past its name
+                ld      d,(hl)              ; DE = the definition, past its name
+                pop     hl                  ; HL = the call
                 ld      b,0                 ; B = the arguments read so far
-                ld      a,(hl)
+                ld      a,(de)
                 cp      '('
                 jp      nz,fn_body          ; no formals: the call has no list either
-                call    ev_sp
-                cp      '('
-                jp      nz,stmt_error
-                inc     ix
+                dec     hl
+                rst     $10
+                rst     $08
+                db      '('
 fn_formal:
-                inc     hl
-                push    hl                  ; [the formal], three times: an argument has 16 bytes on the stack on the
-                push    hl                  ; references, and FRE(0) shows it
-                push    hl
-                push    bc                  ; [the number read so far]
-                call    set_factyp2
-                call    ev_logic
-                pop     bc
-                pop     hl
-                pop     hl
-                pop     hl
-                push    bc                  ; the entry's last two bytes
+                inc     de                  ; an argument has 16 bytes on the stack on the references, and FRE(0) shows it:
+                push    bc                  ; [the number read so far], the entry's last two bytes
+                push    de                  ; [the formal], three times
+                push    de
+                push    de
+                call    ev_arg
+                ex      (sp),hl             ; [the call], HL = the formal
                 push    de                  ; [an integer]
                 call    req_letter
                 call    var_name_key
                 pop     de
-                push    hl                  ; the entry's other ten
-                push    hl
-                push    hl
-                push    hl
-                push    hl
+                pop     af                  ; the call
+                push    af                  ; the entry's other bytes
+                push    af
+                push    af
+                push    af                  ; [the call]
                 push    hl                  ; [the definition]
-                ld      hl,2
+                ld      hl,4
                 add     hl,sp               ; HL = the entry
                 ld      a,(VARTYPE)
                 ld      (hl),a
@@ -228,35 +220,38 @@ fn_arg_str:
                 inc     hl
                 ld      (hl),d
 fn_arg_done:
-                ld      hl,FN_ENTRY+1
+                ld      hl,FN_ENTRY+3
                 add     hl,sp
                 ld      b,(hl)
-                pop     hl
+                pop     de                  ; DE = the definition
+                pop     hl                  ; HL = the call
                 inc     b
                 ld      a,FN_MAXP
                 cp      b
                 ld      a,5                 ; Illegal function call
                 jp      c,raise_error
+                ex      de,hl
                 call    skip_spaces
-                ld      c,a
-                call    ev_sp
-                inc     ix
-                cp      c
+                ex      de,hl
+                cp      (hl)
+                inc     hl
                 jr      nz,fn_syntax
                 cp      ','
                 jp      z,fn_formal
                 cp      ')'
 fn_syntax:
                 jp      nz,stmt_error
-                inc     hl
+                inc     de
 fn_body:
+                ex      de,hl
                 call    skip_spaces
                 cp      EQ_TOKEN
                 jr      nz,fn_noeq          ; a definition without `=` works
                 inc     hl
 fn_noeq:
+                push    de                  ; [the call]
                 push    hl                  ; [the body]
-                ld      hl,2
+                ld      hl,4
                 add     hl,sp               ; HL = the last entry
                 ld      de,PARM2
                 inc     b
@@ -292,11 +287,10 @@ fn_bind_drop:
                 pop     bc
 fn_bind_next:
                 djnz    fn_bind
-                pop     bc                  ; the body
+                pop     ix                  ; the body
+                pop     bc
                 ld      sp,hl
-                push    ix                  ; [where the call ends]
-                push    bc
-                pop     ix
+                push    bc                  ; [where the call ends]
                 ld      hl,-PARM2
                 add     hl,de
                 ld      (PRMLN2),hl
@@ -330,11 +324,9 @@ fn_bind_next:
                 inc     c
                 inc     c
                 ldir
-                call    set_factyp2
-                call    ev_logic
-                call    ev_sp
                 push    ix
                 pop     hl
+                call    ev_arg
                 call    stmt_must_end       ; Syntax error in the call
                 ld      a,(FACTYP)
                 cp      3
@@ -355,8 +347,10 @@ fn_leave:
                 ldir
                 pop     de
                 ld      sp,hl
-                pop     ix
-                pop     hl
+                pop     hl                  ; where the call ends
+                ex      (sp),hl
+                ld      bc,fn_back          ; HL comes back there
+                push    bc
                 ld      c,h                 ; C = the function's type
                 ld      h,high TEMPPOOL
                 ld      (TEMPPT),hl

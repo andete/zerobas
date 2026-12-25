@@ -16,7 +16,7 @@ Then it injects a tiny stub into RAM ($C000) and redirects the CPU to it:
 
     di
     ld iy,$8B00          ; slot 3-2 ($8B), CALSLT reads the slot from IYh
-    ld ix,$0049          ; page-0 entry index 3 = $0040 + 3*3 (OVF_IDX_INTTEST)
+    ld ix,<entry>        ; page-0 entry $0040 + 3*OVF_IDX_INTTEST
     call $001C           ; CALSLT -> ovf_int_selftest
     ld a,($F14D)         ; OVF_INT_DELTA (JIFFY ticks the tenant saw under EI)
     ld ($C100),a         ; stash the result

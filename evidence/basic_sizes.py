@@ -41,12 +41,12 @@ G=[("Running a program: dispatch, GOTO/FOR/IF, program store, CLEAR","basic/(int
 ("Typing and listing: line editor, tokeniser, LIST, keyword table, RENUM","overflow/(lineedit|edctrl|cursor|pgmedit|keystr|readline).asm|basic/(list|tokenise|keyword|kwpack|edscreen|linestore|linerange|linerefs|renum|auto).*"),
 ("Expressions, variables, arrays, DEF FN","basic/(expr|vars|varfind|arrays|deffn).asm|overflow/(deftype).asm|basic/sv-.*"),
 ("Strings and their storage","basic/(str-engine|strvar|strmake|strjoin|strstore|strspace).asm"),
-("Numbers: arithmetic, conversion, SIN..RND","basic/(float|float-arith|dacmath|format|nisrc|number|numtext|numwrite).*|overflow/(fp_|math).*"),
+("Numbers: arithmetic, conversion, SIN..RND","basic/(float|float-arith|dacmath|format|number|numtext|numwrite).*|overflow/(fp_|math).*"),
 ("PRINT, PRINT USING, INPUT, READ","basic/(print|printusing|input|read|data).*|overflow/(readdata).asm"),
 ("Drawing and sprites","basic/(graphics|screen).asm|overflow/(grstmt|paint|grpprt).asm"),
 ("Screen settings: SCREEN, COLOR, WIDTH, KEY, VDP, BASE","overflow/scrstmt.asm|basic/vdpio.asm"),
 ("DRAW's and PLAY's strings, SOUND, BEEP","basic/(play|soundstmt).*|overflow/(mcl|beep).asm"),
-("Files, tape and cartridge devices","basic/(files|cload|filename|fileopen|filestmt|tape|csave|extdev|grpdev).*|overflow/fatprim.asm"),
+("Files, tape and cartridge devices","basic/(fileitem|nisrc|files|cload|filename|fileopen|filestmt|tape|csave|extdev|grpdev).*|overflow/fatprim.asm"),
 ("ON ... GOSUB traps, error messages","basic/(traps|trapstmt|title|errtext).*|overflow/raise.asm")]
 a,b=[c for c in W.values()]; left=set(f for c in W.values() for f in c if not f.startswith("cbios/")); ta=tb=0
 print()

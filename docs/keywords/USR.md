@@ -165,7 +165,7 @@ The rung not yet proven is **RAM usage**: it has not been rated for `USR`.
 
 [basic/usr.asm](../../basic/usr.asm): `ex_def` reads `DEF USR` (and hands
 `DEF FN` to [`FN`](FN.md)'s code), `usr_setslot` stores the address,
-`ev_usr` parses a call and `usr_call` / `usr_ret` perform it.
+`ev_usr` parses a call and performs it.
 
 ## Related concepts
 

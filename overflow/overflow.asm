@@ -11,7 +11,7 @@
 ;
 ; The ROM is a container of "tenants": routines moved out of the main ROM, each
 ; reached through ovf_call (basic/ovfcall.asm) by an index into an
-; append-only table of `jp` rows (ovf_p0_table at $0040 in page 0, ovf_p1_table
+; table of `jp` rows (ovf_p0_table at $0040 in page 0, ovf_p1_table
 ; at $4010 in page 1). Each tenant is its own source file, included in the page
 ; it runs in:
 ;   page 1: the math functions (mathfn, fp_rnd), title, grpprt, scrstmt, grstmt, mcl, paint.
@@ -123,70 +123,8 @@ ovf_isr:                                ; entered from $0038, interrupts off (th
     ENDIF
                 ds      OVF_ENTRY_BASE_P0 - $, $FF   ; $003B..$003F: dead pad
 ovf_p0_table:
-                jp      ovf_p0_ping             ; index 0 (OVF_IDX_PING)
-                ret                             ; index 1: free
-                nop
-                nop
-                ret                             ; index 2: free
-                nop
-                nop
-                jp      ovf_int_selftest        ; index 3 (OVF_IDX_INTTEST): the interrupt
-                                                ;   self-test (runs EI, checks JIFFY++).
-                ret                             ; index 4: retired (the arrays are main's work,
-                nop                             ;   basic/files.asm)
-                nop
-                ret                             ; index 5: free
-                nop
-                nop
-                ret                             ; index 6: free
-                nop
-                nop
-                ret                             ; index 7: not used
-                nop
-                nop
-                ret                             ; index 8: not used
-                nop
-                nop
-                ret                         ; index 9: free
-                nop
-                nop
-                ret                             ; index 10: free
-                nop
-                nop
-                ret                             ; index 11: retired (was BEEP's body, now in
-                nop                             ;   the overflow ROM's page 1). The row keeps
-                nop                             ;   its 3 B so 12.. stay put.
-                ret                             ; index 12: retired (was the FIELDed-
-                nop                             ;   variable READ hook; a FIELDed variable's
-                nop                             ;   descriptor points at its record, so a
-                                                ;   read is an ordinary variable read).
-                                                ;   The row keeps its 3 B so 13.. stay put.
-                ret                             ; index 13: retired (was the LSET/RSET
-                nop                             ;   record-field store; the disk ROM's
-                nop                             ;   H.LSET handler does it now).
-                                                ;   The table spans $0040..$0069 here, past
-                                                ;   the $0038 vector.
-
-                ret                             ; index 14: retired (was DEF FN's parse, now in
-                nop                             ;   basic/deffn.asm). The row keeps its 3 B
-                nop                             ;   so 15.. stay put.
-
-                ret                             ; index 15: free
-                nop
-                nop
-                ret                             ; index 16: free
-                nop
-                nop
-                ret                             ; index 17: retired (was lofu32_tenant, now
-                nop                             ;   page-1 index 13, OVF_IDX_LOFU32).
-                nop                             ;   The row keeps its 3 B so 18.. stay put.
-                ret                             ; index 18: free; 19.. stay put
-                nop
-                nop
-                ret                             ; index 19: free
-                nop
-                nop
-
+                jp      ovf_p0_ping             ; 0 (OVF_IDX_PING)
+                jp      ovf_int_selftest        ; 1 (OVF_IDX_INTTEST): the interrupt self-test (runs EI, checks JIFFY++)
 
 ; --- Page-0 PING (boot-gate tenant) -----------------------------------------------
 ; Proves a CALSLT to OVF_ENTRY_BASE_P0 mapped slot 3-2 into PAGE 0 and that
@@ -278,101 +216,19 @@ __MEAS_OVF_P0_END:
                 dw      0,0,0,0                  ; $4008-$400F: reserved
 
 ; --- Page-1 entry table ---------------------------------------------------
-; Append-only jp table at $4010, the same offset as the disk-DSKIO entry, so a
+; jp table at $4010, the same offset as the disk-DSKIO entry, so a
 ; page-1 CALSLT looks like the disk case. Each row's index is its OVF_IDX_*.
     IF $ - OVF_ENTRY_BASE_P1
                 db      OVF_P1_TABLE_NOT_AT_4010__HEADER_SIZE_DRIFT
     ENDIF
 ovf_p1_table:
                 jp      ovf_p1_ping             ; 0: round-trip ping
-                jp      math_wrap               ; 1 (OVF_IDX_SQR) SQR
-                jp      math_wrap               ; 2 (OVF_IDX_ATN) ATN
-                jp      math_wrap               ; 3 (OVF_IDX_EXP) EXP
-                jp      math_wrap               ; 4 (OVF_IDX_LOG) LOG
-                jp      math_wrap               ; 5 (OVF_IDX_POW) `^`
-                jp      math_wrap               ; 6 (OVF_IDX_SIN) SIN
-                jp      math_wrap               ; 7 (OVF_IDX_COS) COS
-                jp      math_wrap               ; 8 (OVF_IDX_TAN) TAN
-                jp      math_wrap               ; 9 (OVF_IDX_RND) RND
-                ret                         ; index 10: free
-                nop
-                nop
-                ret                             ; 11: free
-                nop
-                nop
-                ret                             ; 12: free
-                nop
-                nop
-                ret                             ; 13: retired (was lofu32_tenant: the disk ROM's H.LOF / H.LOC
-                nop                             ;   answer in DAC now). The row keeps its 3 B so 14.. stay put.
-                nop
-                ret                             ; 14: not used
-                nop
-                nop
-                ret                             ; 15: not used
-                nop
-                nop
-                ret                             ; 16: free
-                nop
-                nop
-                jp      title_tenant            ; 17 (OVF_IDX_TITLE) startup header; page 1 because it calls CHPUT;
+                jp      math_wrap               ; 1 (OVF_IDX_MATH) SQR .. ATN and `^`, C = which
+                jp      title_tenant            ; 2 (OVF_IDX_TITLE) startup header; page 1 because it calls CHPUT;
                                                 ;   no arguments, no result, no RAM state
-                ret                             ; 18: free; 19.. stay put
-                nop
-                nop
-                ret                             ; 19: free; 20.. stay put
-                nop
-                nop
-                ret                             ; 20: free
-                nop
-                nop
-                ret                             ; 21: free
-                nop
-                nop
-                ret                             ; 22: free
-                nop
-                nop
-                ret                             ; 23: free
-                nop
-                nop
-                ret                             ; 24: free
-                nop
-                nop
-
-                ret                             ; 25 free
-                nop
-                nop
-                ret                             ; 26 free
-                nop
-                nop
-                ret                             ; 27: retired (was the tape's byte source, now main's cas_get)
-                nop
-                nop
-                ret                             ; 28: retired (was EOF() on a tape, now main's cas_get)
-                nop
-                nop
-                jp      grpprt_tenant           ; 29 (OVF_IDX_GRPPRT) one byte of PRINT # to OPEN "GRP:" (overflow/grpprt.asm)
-                ret                             ; 30 free
-                nop
-                nop
-                ret                             ; 31 free
-                nop
-                nop
-                ret                             ; 32: free
-                nop
-                nop
-                jp      scr_tenant              ; 33 (OVF_IDX_SCRSTMT) SCREEN / COLOR / WIDTH / KEY (overflow/scrstmt.asm);
+                jp      grpprt_tenant           ; 3 (OVF_IDX_GRPPRT) one byte of PRINT # to OPEN "GRP:" (overflow/grpprt.asm)
+                jp      scr_tenant              ; 4 (OVF_IDX_SCRSTMT) SCREEN / COLOR / WIDTH / KEY (overflow/scrstmt.asm);
                                                 ;   C = the token
-                ret                             ; 34: free; 35.. stay put
-                nop
-                nop
-                ret                             ; 35: free
-                nop
-                nop
-                ret                             ; 36: retired (was LOAD's line walk; the disk ROM's
-                nop                             ;   H.BINL loads the program now)
-                nop
-
 
 ; --- Page-1 PING -----------------------------------------------------------
 ; Proves a CALSLT to $4010 mapped slot 3-2 into PAGE 1 (main BASIC switched out,
@@ -441,7 +297,7 @@ p1cb:
                 and     $F3                 ; page 1 := slot 0, main (page 0 already is)
                 jp      CLPRIM              ; ...whose `ret` returns to OUR caller
                 include "overflow/raise.asm"         ; how these statements end: ls_*
-; scr_tenant (index 33): SCREEN / COLOR / WIDTH / KEY, with LINE / CIRCLE (grstmt.asm) behind it. Calls back into main are
+; scr_tenant: SCREEN / COLOR / WIDTH / KEY, with LINE / CIRCLE (grstmt.asm) behind it. Calls back into main are
 ; p1cb's.
                 include "overflow/scrstmt.asm"
                 include "overflow/grstmt.asm"

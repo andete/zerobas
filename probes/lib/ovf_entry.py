@@ -101,11 +101,11 @@ def le16(addr: int) -> tuple[int, int]:
 def selftest() -> int:
     fails = 0
     live = {n: page0_entry(n) for n in ("PING", "INTTEST")}
-    # the two probes' historical literals -- a control, not a pin: if
+    # the two probes' literals -- a control, not a pin: if
     # equates.inc moves them the DERIVATION must move too, and this line is
     # then the one to update, deliberately
-    if live != {"PING": 0x0040, "INTTEST": 0x0049}:
-        print(f"  selftest: live derivation {live} differs from the historical "
+    if live != {"PING": 0x0040, "INTTEST": 0x0043}:
+        print(f"  selftest: live derivation {live} differs from the "
               f"literals -- if equates.inc moved, update this control ON PURPOSE")
         fails += 1
     fixture = ("; Page-0 tenant indices\nOVF_ENTRY_BASE_P0 equ $0040\n"

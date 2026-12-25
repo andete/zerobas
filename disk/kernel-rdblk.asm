@@ -397,8 +397,8 @@ ms_mkstr:
 ; bound, stores it and reports whether a comma followed, so the crossings scale with the item count (1 + N), unlike
 ; LSET/RSET's fixed three.
 ;
-;   in   FN_RESUME = the statement cursor, just past the FIELD token
-;   out  the statement is done; FN_RESUME = the resume cursor
+;   in   TEMP2 = the statement cursor, just past the FIELD token
+;   out  the statement is done; TEMP2 = the resume cursor
 ;        CF = 1 (claimed), which is what chan_gate tests
 ;
 ; No FIELD layout is known here: the layout is the variable descriptor's, which is main's, so nothing is

@@ -7,8 +7,7 @@
 ; (docs/archive/disk/disk-basic-hooks.md), the cells' addresses the MSX2 Technical Handbook's.
 
 ; fat_io_seqbyte is arl_getbyte's source for a disk file open FOR INPUT (INPUT #, LINE INPUT #, INPUT$);
-; fat_io_eof is EOF()'s answer. All guard IX: EOF() and INPUT$ run inside the evaluator, whose token cursor it
-; is, and a hook is a CALLF (which also returns DI).
+; fat_io_eof is EOF()'s answer. Both return EI: a hook is a CALLF.
 ; din_call, by the op in A, HL = the file's block:
 ;   0, 1  the next byte, H.INDS in BASIC's frame (HL = the block; BASIC's HL, DE, BC pushed, which the handler
 ;         returns): A = the byte, CF clear; at the end A = $1A, CF set.
@@ -24,7 +23,6 @@ fat_io_seqbyte:
                 xor     a                   ; op 0: the next byte
                 ld      hl,(PTRFIL)
 din_call:
-                push    ix
                 ld      b,a
                 call    blk_ext
                 jp      c,ext_in

@@ -12,7 +12,6 @@
 ; function call` here, at PRINT #, not at the OPEN -- measured on the VG-8020
 ; (rounds 1 and 5: SCREEN 0, SCREEN 1, and a SCREEN 2 -> SCREEN 0 switch after
 ; the OPEN). The drawing is the page-1 grpprt_tenant (overflow/grpprt.asm), byte in E.
-; IX is saved because a CALSLT clobbers it and pchar's contract is every register.
 ; Without the overflow ROM (CF=1) nothing is drawn and no error is raised: both
 ; shipped machines carry it.
 pch_grp:
@@ -20,8 +19,6 @@ pch_grp:
                 cp      2
                 jp      c,gfx_err5          ; SCREEN 0/1 -> ERR 5
                 ld      e,c
-                push    ix
                 ld      ix,OVF_ENTRY_BASE_P1 + 3*OVF_IDX_GRPPRT
                 call    ovf_call
-                pop     ix
                 jp      pch_done

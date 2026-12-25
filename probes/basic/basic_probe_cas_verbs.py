@@ -221,7 +221,7 @@ def _write_cas_data(wav: str, name: str, lines: list[str]) -> None:
     run_save(cmds, wav, cap_time=t + 45.0)
 
 
-# STRSCR = the string-input scratch descriptor ([len:1][bytes]) that read_into_strscr
+# STRSCR = the string-input scratch descriptor ([len:1][bytes]) that the file reader
 # fills as it reads a field/line. We verify the CAS INPUT read by capturing STRSCR
 # right after a RUN whose last statement is a LINE INPUT#, because zerobas's BASIC
 # subset has no working string-length/inspection path to assert on from BASIC

@@ -15,7 +15,7 @@
 ; What is made of other strings is in basic/strjoin.asm, copying and storing in basic/strstore.asm.
 
 ; --- str_room: A = a length -> DE = that many bytes of string space (0 for length 0).
-; Keeps A; clobbers BC, HL, IX and IY are kept. Out of string space is raised.
+; Keeps A; clobbers BC, HL, IX. Out of string space is raised.
 str_room:
                 or      a
                 ld      de,0
@@ -24,9 +24,7 @@ str_room:
                 call    srm_try
                 jr      nc,srm_ok
                 push    bc
-                push    ix                  ; the evaluator's cursor
                 call    str_gc
-                pop     ix
                 pop     bc
                 call    srm_try
                 ld      a,ERRNO_STROOM

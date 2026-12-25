@@ -21,5 +21,4 @@ din_loc:
                 ret
 din_out:
                 ei
-                pop     ix
                 ret

@@ -12,9 +12,9 @@
 ; ===========================================================================
 
 ; The OVF_* bases and indices are defined once, in basic/sysvars.inc, which this build
-; also includes; only OVF_IDX_PING is defined here. The notes below describe each tenant.
+; also includes; only OVF_IDX_PING is defined here.
 ; --- Entry-table bases (the $4010-style fixed dispatch contract, §3c) -----
-; One append-only `jp` table per page; a tenant is addressed by IX = base + 3*index.
+; One `jp` table per page; a tenant is addressed by IX = base + 3*index.
 ; Page 0 tenants see main BASIC (slot-0 page 1) but not the BIOS and run under DI; page 1
 ; tenants see the BIOS but not main BASIC. Entry 0 of each is the round-trip PING.
 ; The page-0 table sits above the fixed $0038 IM1 vector so it cannot grow into it
@@ -24,36 +24,15 @@
 ; (OVF_ENTRY_BASE_P0: defined in basic/sysvars.inc)
 ; (OVF_ENTRY_BASE_P1: defined in basic/sysvars.inc)
 
-; --- Page-0 tenant indices (append-only; IX = OVF_ENTRY_BASE_P0 + 3*index) --
-; index 0 = the round-trip PING, kept as a standing discovery self-check.
-; Never renumber an entry: a main-ROM stub hard-codes only its index. 1 and 2 are free.
+; index 0 of each = the round-trip PING, kept as a standing discovery self-check. The others are in basic/sysvars.inc.
 OVF_IDX_PING         equ     0
-; index 3 = the interrupt self-test tenant (overflow/overflow.asm ovf_int_selftest): checks that a
+; Page-0 tenant indices
+; (OVF_IDX_INTTEST: defined in basic/sysvars.inc)  the interrupt self-test tenant (overflow/overflow.asm ovf_int_selftest): checks that a
 ; page-0 tenant can run EI and have interrupts serviced through the overflow ROM's own $0038
 ; trampoline. It reads JIFFY, EIs, spins past one 50/60 Hz frame, DIs, and stores the JIFFY
 ; delta in OVF_INT_DELTA; the ovf-inttest gate asserts delta >= 1 (0 means the
 ; trampoline is absent or the tenant left interrupts off).
 ; docs/spec-basic-overflow-rom-trampoline.md.
-; (OVF_IDX_INTTEST: defined in basic/sysvars.inc)
-; index 4 and up are free.
-
-; --- Page-1 tenant index kept in sync with basic/sysvars.inc (spec sync note) --
-; index 17 = title_tenant: show_title + banner_text (basic/title.asm; see
-; docs/spec-basic-input-devices.md §9.5). Page 1 because its only edge is CHPUT
-; (page-0 BIOS, invisible to a page-0 tenant). No marshalling. Main-ROM stub:
-; basic/title.asm `show_title`.
-; (OVF_IDX_TITLE: defined in basic/sysvars.inc)
-
-; errmsg_tenant (overflow/errmsg.asm; docs/spec-basic-msgsub.md): prints the fourteen ERR
-; codes zerobas never raises -- 12/15/18/19 and 50/51/53/54/56/57/60/62/63/64 -- plus the
-; out-of-table `Unprintable error` fallback for every other code main routes here. Page 1
-; because CHPUT is page-0 BIOS, and the emitter is duplicated here because main's printer
-; (print_string $4673 / print_msg $7717, main page 1) is switched out by a page-1 CALSLT.
-; Nothing marshals: the sole input is ERRFLG, already in RAM. Reached sub-side by label
-; (ovf_p1_table `jp errmsg_tenant`); only basic/program.asm `pm_sub` computes
-; IX = OVF_ENTRY_BASE_P1 + 3*OVF_IDX_ERRMSG.
-; (OVF_IDX_ERRMSG: defined in basic/sysvars.inc)
-
 
 ; --- Boot-gate scratch (page-3 RAM, visible from either overflow ROM page) ------
 ; The PING tenants write a page-tag byte here so the boot-gate probe can confirm a

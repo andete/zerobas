@@ -133,7 +133,7 @@ def run():
     #   4. Assert trap fired with HL = arg.
     #
     # ev_usr dispatch: after parsing and evaluating the argument into DE,
-    # usr_call is reached.  usr_call does:
+    # the call is reached, which does:
     #   ld c,(hl); inc hl; ld b,(hl)  ; BC = USRTAB slot value
     #   ex de,hl                       ; HL = argument
     #   push de (=usr_ret); push bc; ret   ; jumps to BC
@@ -184,7 +184,7 @@ def run():
         stream = (bytes([s["USR_TOKEN"]]) + idx_bytes +
                   b'(' + arg_toks + b')')
         m.poke(IBUF, stream)
-        cpu = m.call("ev_usr", ix=IBUF)
+        cpu = m.call("ev_usr", hl=IBUF)
 
         # entry: HL = DAC, A = VALTYP = 2, the argument at DAC+2..3;
         # return: a routine that leaves DAC alone returns the argument (the
@@ -202,14 +202,14 @@ def run():
     # ev_usr with a ZERO vector: jumped to, like any other (D-ROBOREG 2026-11-13)
     # =========================================================================
     # `DEFUSR=0:A=USR(0)` is the MSX reset: the CF-3300 reaches $0000 from it
-    # (evidence/roboirq_fix15.out). usr_call used to refuse a 0 vector; an unset
+    # (evidence/roboirq_fix15.out). ev_usr used to refuse a 0 vector; an unset
     # slot is &H475A since D-USRDEF, so 0 is only ever a DEFUSR=0. The trap at $0000 returns like the other targets.
     m.poke(s["USRTAB"], bytes(20))   # all slots zero
     hit = []
     m.trap(0x0000, lambda machine, hit=hit: hit.append(machine.cpu.hl))
     stream = bytes([s["USR_TOKEN"]]) + b'(' + digit_tok(0) + b')'
     m.poke(IBUF, stream)
-    cpu = m.call("ev_usr", ix=IBUF)
+    cpu = m.call("ev_usr", hl=IBUF)
     ok = len(hit) == 1 and hit[0] == s["DAC"]
     fails += not ok
     print(f"{'PASS' if ok else 'FAIL'}  USR0(0) with USRTAB[0]=0"

@@ -86,11 +86,9 @@ blk_ext:
                 ret
 
 ; ext_call -- the handler of the file whose block is at HL: A = the function, C, B, DE as it wants them. Out: what
-; it returns, but IX. PTRFIL is the block while a byte goes or comes or the file is closed, as in MS-BASIC, and what
+; it returns; IX and IY are lost. PTRFIL is the block while a byte goes or comes or the file is closed, as in MS-BASIC, and what
 ; it was after that.
 ext_call:
-                push    ix
-                push    iy
                 ld      ix,(PTRFIL)
                 push    ix                  ; [PTRFIL]
                 push    af
@@ -128,12 +126,10 @@ exc_ptr:
                 ei
                 pop     ix
                 ld      (PTRFIL),ix
-                pop     iy
-                pop     ix
                 ret
 
 ; ext_open -- the file opened by its cartridge. HL = the block, D = the file number, E = the mode, [the text].
-; ext_in -- din_call for a cartridge's file: B = its op, HL = the block, [IX]. A byte that is only looked at stays in
+; ext_in -- din_call for a cartridge's file: B = its op, HL = the block. A byte that is only looked at stays in
 ; the block for the next read; ext_back gives it to the cartridge when the statement is done with the item.
 ext_in:
                 push    bc
@@ -166,11 +162,11 @@ exi_got:
                 inc     hl
                 ld      (hl),1
 exi_out:
-                jp      din_out
+                ret
 exi_end:
                 pop     bc
                 ld      a,$1A
-                jr      exi_out
+                ret
 
 ; ext_back -- after an item of INPUT # or LINE INPUT #: a byte that was only looked at goes back. HL kept.
 ext_back:
@@ -208,11 +204,10 @@ exf_go:
                 pop     af                  ; the caller
                 ld      (DAC+2),de
                 call    set_factyp2
-                push    ix                  ; the evaluator's cursor, which usr_ret pops
                 ld      a,18
                 sub     c                   ; 14, 12, 10
                 call    ext_call
-                jp      usr_ret             ; the value in DAC, by VALTYP
+                jp      usr_value           ; the value in DAC, by VALTYP
 
 ; fn_fpos -- FPOS(n), DE = n. Only a cartridge's file has an answer: a built-in device is Illegal function call, and
 ; a disk's file, a closed one and file 0 are Internal error, after the hook. Evidence: evidence/devcart_probe.py.

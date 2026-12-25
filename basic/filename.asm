@@ -7,11 +7,11 @@
 ; CLEAN-ROOM: own code. What a name becomes, and the hooks on the way, were measured on the VG-8020 and the NMS 8250
 ; (evidence/filename_probe.py and .out). The hooks' registers and stack words are in disk/docs/hooks.
 
-; str_arg -- the string expression at HL. Out: HL = its text, A = E = the length, FN_RESUME = the text behind the expression.
+; str_arg -- the string expression at HL. Out: HL = its text, A = E = the length, TEMP2 = the text behind the expression.
 str_arg:
                 call    skip_spaces
                 call    str_eval
-                ld      (FN_RESUME),hl
+                ld      (TEMP2),hl
                 ld      hl,(STRPTR)
                 ld      a,(hl)
                 ld      e,a
@@ -23,7 +23,7 @@ str_arg:
 ; ROM puts its own there.
 file_name:
                 call    str_arg
-                ld      bc,(FN_RESUME)
+                ld      bc,(TEMP2)
                 push    bc
                 or      a
                 jr      z,fnm_bad

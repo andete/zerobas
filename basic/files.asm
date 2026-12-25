@@ -52,16 +52,6 @@
 ; spec). No disassembly. See file-channel-protocol.md and basic/PROVENANCE.md
 ; §FILES.
 
-; --- seq_end: INPUT # / LINE INPUT # reached "the end" (Cy from the read) ------
-; Nothing read is ERR 55; else the item's bytes stand. A read that failed never comes here: the device raises it.
-; raise_error resets SP, so the callers' pushes need no unwinding.
-; Evidence: evidence/ejectsweep_run.out.
-seq_end:
-                ld      a,(STRSCR)
-                or      a
-                jp      z,gp_past_eof       ; the end, and not one byte read -> 55
-                ret
-
 ; --- FILES, LFILES and the other statements a disk ROM does -----------------------
 ; Their rows in the statement table are the hooks themselves: H.FIELD, H.FILE, H.NAME, H.KILL, H.DSKO, H.LSET, H.RSET and,
 ; on an MSX1, H.COPY. The run loop puts Illegal function call under the hook, for a machine with no disk ROM. A real disk
@@ -170,11 +160,7 @@ hook_call:
                 push    af
                 push    bc
                 push    de
-                push    ix
-                push    iy
                 call    hook_jp
-                pop     iy
-                pop     ix
                 pop     de
                 pop     bc
                 pop     af
@@ -190,9 +176,6 @@ bp_ret:
 ; tape or on disk (or a cartridge's), as MS-BASIC finds it. A = the byte, CF clear; CF set = the end. Keeps nothing.
 arl_getbyte:
                 ld      hl,(PTRFIL)
-                ld      a,h
-                or      l
-                jp      z,linebuf_getbyte
 arl_file:                                   ; HL = the block
                 call    blk_dev
                 cp      3
@@ -365,19 +348,6 @@ vlf_value:
                 ldir                        ; HL = value field (source), DE = FAC
                 ret
 
-; --- inpc_cont / inpc_redo_p1: INPUT's two re-reads ------------------------------
-; inpc_cont: the variable list wants more and the typed line ran out. As the
-; VG-8020, it asks for the REST with `?? ` and goes on with the NEXT variable
-; (`INPUT "P4";D,E,F` typed `1`, `2`, `3` on three lines is 1 2 3).
-; HL = the program text at that variable.
-; Evidence: evidence/inputcont_measure.out.
-inpc_cont:
-                ld      a,'?'
-                call    CHPUT
-                push    hl                  ; `?? `
-                call    inp_question
-                pop     hl
-                jp      inpc_vloop
 ; --- the arrays (docs/concepts/variables.md) ---------------------------------
 ; An array between ARYTAB and STREND is
 ;   type, name (2), length of the rest (2), number of dimensions, one size (2) per dimension, elements
@@ -511,15 +481,13 @@ ex_on_interval:
 ; Fixed address $6CF3: games drop BLOAD,R's return address and `jp $6CF3`, the reference's continuation,
 ; which then runs the rest of the statement as a `ret` would. Ours is load_handoff's tail (lh_back).
 ; --- ev_f_nonlet_far: a factor that is no letter, no literal token ---------------
-; ev_f_nonlet's head: `&` goes to evnl_fin; NOT is handled here; anything else returns to
-; ev_f_nonlet's digit / missing-operand tail.
+; `&` goes to evnl_fin, the operand tokens to their arms, and anything else to evnl_digits, for a digit or a
+; missing operand.
 ; Evidence: evidence/basicint_probe.out.
 ev_f_nonlet_far:
                 cp      '&'                 ; `&B101` stays text in the line
                 jp      z,evnl_fin
 ; The operand tokens that are not in ev_optab: HL on the token.
-                push    ix
-                pop     hl
                 cp      TIME_TOKEN          ; $CB -> TIME (JIFFY as an UNSIGNED word)
                 jp      z,ev_f_time
                 cp      INPUT_TOKEN         ; INPUT$: a `$` follows the token
@@ -542,11 +510,10 @@ evnf_not:
 ; takes NOT there as at an expression's start (over a whole comparison-level expression) and its
 ; result is the operand: -2, 2, 1.
 ; Evidence: evidence/KOP_run1.out.
-                inc     ix                  ; past NOT
+                inc     hl                  ; past NOT
                 call    evnf_rel            ; DE / FAC = the comparison-level operand
-                ld      a,(FACTYP)
-                cp      2
-                call    nz,fac_to_int_strict_reset ; -> int16 (else Overflow), FACTYP 2
+                call    get_int16_checked   ; -> int16 (else Overflow)
+                call    set_factyp2
                 ld      a,e
                 cpl
                 ld      e,a
@@ -558,8 +525,8 @@ evnf_not:
 ; the climber's entry at the relational level (expr.asm's ev_logic / ev_e shape: the
 ; caller's return address, THEN the sentinel, then the loop, which returns at it)
 evnf_rel:
-                ld      h,CL_REL-1          ; a relational and tighter join
-                push    hl                  ; [sentinel]
+                ld      b,CL_REL-1          ; a relational and tighter join
+                push    bc                  ; [sentinel]
                 jp      cl_opnd
 
 ; init_ceil -- the start-up's second half, $7D31's routine: MS-BASIC's version line, which a disk ROM's
@@ -588,33 +555,27 @@ mem_boot:
 ; the value in DAC typed by VALTYP ($F663 = FACTYP) in the reference's shapes. A string: DAC+2 = its
 ; [len][address] descriptor, VALTYP 3. An integer at DAC+2 with DAC+0..1 = 0; a float is already the whole
 ; DAC (FAC is DAC, BCD). Any byte that continues no expression ends it (NAME's `AS`, COPY's `TO`).
-; IX kept. Clobbers A, BC, DE.
+; Clobbers A, BC, DE, IX.
 zb_frmevl:
-                push    ix
-                push    hl
-                pop     ix
-                call    ev_sp               ; leading blanks skipped, as MS-BASIC's FRMEVL (`AS "B"`, `TO "B"`)
+                call    skip_spaces               ; leading blanks skipped, as MS-BASIC's FRMEVL (`AS "B"`, `TO "B"`)
                 or      a
                 jp      z,zf_missop         ; nothing there: Missing operand, as MS-BASIC's FRMEVL
                 cp      ':'                 ; (`KILL` alone: 24 on the CF-3300)
                 jp      z,zf_missop
-                call    set_factyp2         ; as eval
-                call    ev_logic            ; DE / FAC / STRPTR = the value, FACTYP its type
+                call    eval_any            ; DE / FAC / STRPTR = the value, FACTYP its type
                 call    factyp_is2          ; Z iff an integer
                 jr      z,zf_int
                 cp      3
-                jr      nz,zf_out           ; a float is already in DAC
+                ret     nz                  ; a float is already in DAC
                 ld      de,(STRPTR)
                 jr      zf_word
 zf_int:
+                push    hl
                 ld      hl,0
                 ld      (DAC),hl
+                pop     hl
 zf_word:
                 ld      (DAC+2),de
-zf_out:
-                push    ix
-                pop     hl                  ; HL past the expression
-                pop     ix
                 ret
 ; fn_dskf -- DSKF(d)'s evaluator side. in: DE = the drive. out: DE = the free clusters, FACTYP 2.
 fn_dskf:
@@ -623,17 +584,11 @@ fn_dskf:
                 ; H.DSKF is called as MS-BASIC calls it, so one disk ROM serves both BASICs: the drive
                 ; EVALUATED in DAC+2 with VALTYP 2, the answer back in DAC, from a routine whose `call`
                 ; word the handler drops (dskf_hook). An argument error is raised before this point.
-                ; IX and IY are guarded around the call: the count's sector reads and the handler's
-                ; CALLF clobber them, and the evaluator needs both back.
                 ld      (FAC+2),de          ; DAC+2 := the drive
                 ld      hl,0
                 ld      (FAC),hl
                 call    set_factyp2         ; VALTYP 2
-                push    ix
-                push    iy
                 call    dskf_hook           ; the handler returns past it, the count in DAC
-                pop     iy
-                pop     ix
                 ld      de,(FAC+2)          ; DE = free cluster count
                 ret
 ; MS-BASIC's close-all location; the body is ms_clsall (basic/pubent-ptrget.inc, where there is room).
@@ -720,176 +675,73 @@ ex_line:
                 cp      INPUT_TOKEN         ; LINE must be followed by INPUT ...
                 jp      nz,ex_line_gfx      ; else it's a graphics LINE (graphics.asm)
                 rst     $10
-                ld      a,1                 ; read mode = LINE (stop at CR only)
-                jr      input_common
+                cp      '#'
+                jp      nz,lin_console      ; from the keyboard (basic/input.asm)
+                call    inp_chan
+                call    req_letter
+                call    str_target_parse
+                push    hl
+                ld      c,0
+                call    file_item
+                call    buf_string
+                pop     hl
+                call    ext_back
+                jr      inp_done
 ex_input:
-                xor     a                   ; read mode = field (stop at ',' or CR)
-input_common:
-                ld      (FCH_RDMODE),a
-                ld      a,(hl)
-                cp      '#'                      ; file form (#n) vs the console form
-                jp      nz,input_console    ; console INPUT / LINE INPUT (basic/input.asm)
+                cp      '#'
+                jp      nz,inp_console
+                call    inp_chan
+inf_lp:                                     ; `INPUT #n` takes a list of variables
+                call    req_letter
+                call    tgt_parse
+                push    hl
+                ld      c,','
+                cp      DEFTBL_STR
+                jr      z,inf_go
+                ld      c,' '
+inf_go:
+                push    af
+                call    file_item
+                pop     af
+                jr      z,inf_str
+                ld      hl,BUF
+                call    val_read            ; `12X` in a file is 12, `1E99` Overflow
+                jp      c,raise_error
+                call    inp_store
+                jr      inf_got
+inf_str:
+                call    buf_string
+inf_got:
+                pop     hl
+                call    ext_back
+                call    skip_comma
+                jr      z,inf_lp
+inp_done:
+                jp      exp_done            ; no file in use any more; the next statement
+
+; inp_chan -- `#n,`: the file to read from, in PTRFIL. 61 on a RANDOM file, 52 on one open FOR OUTPUT or APPEND.
+; Evidence: evidence/chdir_run.out.
+inp_chan:
                 call    file_num
                 rst     $08                 ; ERR 2 before the channel is looked at
                 db      ','
                 call    fch_check           ; D!=0 -> ERR 5, 0 -> ERR 59, > MAXF -> ERR 52
-                push    hl                  ; guard text cursor
+                push    hl
                 call    fch_use             ; PTRFIL = the block; A = the mode; ERR 59 if not open
-                ; As PRINT#'s: 61 on a RANDOM file, 52 on one open FOR OUTPUT / APPEND, both trappable.
-                ; The cursor STAYS PUSHED across both raises: raise_error resets SP and reads no HL.
-                ; Evidence: evidence/chdir_run.out.
                 cp      4
                 call    z,rnd_ext           ; 61, or A = 0
-                jr      z,inp_opened
+                jr      z,ich_ok
                 dec     a                   ; it must be open for INPUT (1)
                 jp      nz,err_badfnum_raise
-inp_opened:
+ich_ok:
                 pop     hl
-inp_readvar:
-                call    req_letter
-                call    tgt_parse
-                push    hl                  ; [cursor]
-                cp      DEFTBL_STR
-                jr      z,inp_str
-                ld      a,(FCH_RDMODE)
-                or      a
-                jp      nz,type_mismatch_error ; LINE INPUT # takes a string
-                call    ni_numitem          ; STRSCR <- the item; CF = the end (any device)
-                call    c,seq_end           ; nothing read: 55
-                call    inp_val             ; `12X` in a file is 12, on the CF-3300
-                call    inp_store
-                jr      inp_got
-inp_str:
-                call    inp_strread
-                call    c,seq_end
-                call    tgt_store_str
-inp_got:
-                pop     hl
-                call    ext_back
-                ; `INPUT #n` takes a LIST of targets (`INPUT#1,A$,B$`).
-                ; Evidence: docs/spec-basic-lvsites.md, row f.mixctl. inp_readvar opens by
-                ; requiring the separator, so the tail tests for a comma and re-enters at the top,
-                ; which consumes it and parses the next reference through the same path. No state
-                ; to carry: the channel was selected before this routine was entered and each pass
-                ; reads the next field. SP is at statement level here, the same depth inp_readvar
-                ; was first entered at, so every callee's abort contract holds on later passes.
-                ; LINE INPUT # has one target.
-                ld      a,(FCH_RDMODE)
-                or      a
-                call    z,skip_comma
-                jr      z,inp_readvar       ; another target -> round again
-                jp      exp_done            ; no file in use any more; the next statement
+                ret
 
-; read_into_strscr -- read bytes from the open channel into the STRSCR descriptor
-; ([len][bytes]) until the mode's delimiter or EOF. FCH_RDMODE: 0 = field (stop at
-; ',' or CR), 1 = line (stop at CR). LF bytes are ignored; CR ends the read. A byte
-; past STRMAX is dropped (input keeps consuming to the delimiter). All loop state
-; is in RAM -- the byte source is a CALLF / CALSLT, which clobbers every register.
-read_into_strscr:
-                xor     a
-                ld      (IN_RDLEN),a
-                ; STRSCR's length byte is the QUOTE STATE while the field is read -- 0 none, `"`
-                ; inside a quoted field, `,` past its closing quote -- because every exit
-                ; (ris_done = sidr_done) rewrites it with the length. FCH_RDMODE cannot carry it:
-                ; the statement sets that once and reads it again per variable.
-                ld      (STRSCR),a
-ris_lp:
-                call    arl_getbyte         ; from the typed line, the tape or the disk
-                jp     c,ris_done          ; EOF -> stop
-                ; (A file's field, tape or disk, is ni_stritem's below; this reader serves the
-                ; console's fields and every LINE INPUT.)
-                cp      $0A                 ; an LF -- ignored in a FIELD, but
-                jp      z,ris_lf            ; see ris_lf for LINE INPUT # 
-                or      a
-                jr      z,ris_lp            ; a zero byte is no data
-ris_notlf:
-                cp      $0D                 ; CR ends the line / field
-                jp     z,ris_cr
-                ld      c,a                 ; C = candidate data byte
-                ld      a,(STRSCR)
-                or      a
-                jr      nz,ris_quoted       ; inside or past the quotes
-                ld      a,(FCH_RDMODE)
-                or      a
-                jr      nz,ris_keep         ; line mode keeps everything (but CR/LF)
-                ld      a,c
-                cp      ','                 ; field mode stops at a comma
-                jp     z,ris_done
-                ; A field's LEADING blanks are not data: `INPUT #1,A$` of " 5 " (what PRINT #1,5
-                ; writes) is "5 " on the CF-3300 and `INPUT A$` typed "  AB" is "AB" on the VG-8020;
-                ; trailing and embedded blanks stay. Console and file share this field reader.
-                ; Evidence: evidence/inpstr_run.out.
-                cp      ' '
-                jr      nz,ris_nb
-                ld      a,(IN_RDLEN)
-                or      a
-                jr      z,ris_lp            ; a blank before the field's first byte
-ris_nb:
-                ; A `"` as the field's FIRST byte (leading blanks already shed) opens a quoted
-                ; field, on file and console alike: `"A,B"` is A,B and `"  AB  "` keeps its
-                ; blanks. Anywhere else a quote is data.
-                ld      a,c
-                cp      '"'
-                jr      nz,ris_keep
-                ld      a,(IN_RDLEN)
-                or      a
-                ld      a,c                 ; the state IS the awaited byte: `"`
-                jr      z,ris_setq
-ris_keep:
-                ld      a,(IN_RDLEN)
-                cp      STRMAX
-                jr      nc,ris_lp           ; full -> drop, keep consuming to delim
-                ld      e,a
     IF BASICINT_PINS
-                jr      rk_add
                 ds      $6E41 - $, $00
 ms_bakuback:                                ; $6E41: past MS-BASIC's H.BAKU call (basic/mschan-in.inc)
                 jp      din_bk
-rk_add:
     ENDIF
-                ld      d,0
-                ld      hl,STRSCR+1
-                add     hl,de               ; HL -> STRSCR+1+len
-                ld      (hl),c              ; store the byte
-                ld      hl,IN_RDLEN
-                inc     (hl)
-                jr      ris_lp
-; ris_quoted -- A = the quote state (the byte awaited), C = the byte read. Inside
-; the quotes every byte but `"` is data, commas included; the closing quote
-; switches to `,`, and past it a blank is skipped and anything else is ?Redo
-; (the console's rule -- the only field this reader still reads). CR and EOF already ended the read.
-ris_quoted:
-                cp      c
-                jr      z,ris_qhit
-                cp      '"'
-                jr      z,ris_keep          ; inside: data
-                ; Past the closing quote, and not the comma: typed at the console, anything but a
-                ; blank is `?Redo from start` on the VG-8020 (`"AB"CD`, `"AB" CD`, `"AB""`), while
-                ; `"AB"  ` and `"AB" ,CD` read AB.
-                ; Evidence: evidence/inpquote_console.out.
-                ld      a,c
-                cp      ' '
-                jp      z,ris_lp
-                ; Only the console reaches here.
-                pop     af                  ; our return: both console callers hold
-                jp      inpc_redo3          ; [varstart][textcur][key] -> ?Redo
-ris_qhit:
-                cp      ','
-                jp      z,ris_done          ; past it, the comma ends the field
-                ld      a,','               ; the closing quote: now await the comma
-ris_setq:
-                ld      (STRSCR),a
-                jp      ris_lp
-; LINE INPUT # keeps a lone LF in the line, from disk and tape alike (`A<LF>B` -> 3 characters; ris_cr takes the LF of a
-; CR LF pair). A FIELD drops it.
-; Sited after an unconditional jump: the quote arm's `jr z,ris_setq` must not fall into it.
-; Evidence: evidence/inplf_grid2.out, evidence/tapecells_probe.out.
-ris_lf:
-                ld      c,a                 ; C = $0A
-                ld      a,(FCH_RDMODE)
-                or      a
-                jp      z,ris_lp            ; a field: ignored
-                jr      ris_keep            ; C = $0A, kept (the console's line holds none)
 
 ; --- sid_byte: INPUT$'s next byte: a file's, or without a file the next key ---------
 ; Source: CHGET $009F, the BIOS "wait for a character" entry (MSX2 Technical Handbook BIOS list); page 0,
@@ -914,22 +766,6 @@ bsv_name:                                   ; (from ex_bsave, basic/filestmt.asm
 bsv_other:
                 jp      pdf_badname         ; only the tape
 
-; ris_cr -- a CR from a file takes the LF after it, as MS-BASIC's reader does: the next byte is looked at and taken
-; only when it is an LF.
-ris_cr:
-                ld      hl,(PTRFIL)
-                ld      a,h
-                or      l
-                jr      z,ris_crd           ; the console
-                call    ni_peek             ; A = the next byte, not taken; CF = the end
-                jr      c,ris_crd
-                cp      $0A
-                call    z,ni_take           ; the pair's LF
-ris_crd:
-                jp      ris_done
-; An alias of sidr_done, not a second copy.
-ris_done        equ     sidr_done
-
 ; init_filechan -- cold-start the file-channel state: no channel open, PRINT to
 ; screen, the multi-channel table empty, and MAXFILES = 1 (OPEN #1 works with no
 ; MAXFILES on the real CF-3300). Called from `init` before the banner is printed.
@@ -948,48 +784,10 @@ ex_bload:
                 inc     d                   ; $6EC9
                 jr      nz,bsv_other
                 jp      tap_bload
-; --- ni_stritem: one string INPUT # field into STRSCR = [len][bytes] -- every device's rules ----------------------
-; Leading blanks and LFs are shed. An unquoted field ends at a comma (taken) or a CR (taken with its LF); an LF
-; inside it is dropped. A `"` as the first byte opens a quoted field, inside which every byte is data, CR and LF
-; too, until the closing `"`; after it the blanks are eaten and ONE comma, or ONE CR with its LF. Any other byte
-; (`"AB"CD`) belongs to the NEXT read and stays (ni_numitem's tail, basic/vars.asm).
-; out: CF set when the file ended (seq_end makes that error 55 only when nothing was read).
-; Byte source: ni_take / ni_peek.
-; Evidence: evidence/inpquote_cas_run.out, evidence/inpquote_run.out.
-ni_stritem:
-                xor     a
-                ld      (STRSCR),a
-nst_lead:
-                call    ni_peek
-                ret     c                   ; the end before any byte
-                cp      ' '
-                jr      z,nst_skip
-                cp      $0A
-                jr      z,nst_skip
-                cp      '"'
-                jr      nz,nst_body
-                call    ni_take             ; the opening quote
-nst_quoted:
-                call    ni_take
-                ret     c                   ; an unclosed quote: to the end, line ends included
-                cp      '"'
-                jp      z,nnm_tail          ; closed: what may follow it
-                call    ni_put
-                jr      nst_quoted
     IF BASICINT_PINS
                 ds      $6EF4 - $, $00
                 jp      ms_bload_end        ; $6EF4: a disk ROM goes on here after a BLOAD (basic/program.asm)
     ENDIF
-nst_body:
-                call    ni_take
-                ret     c
-                cp      ','
-                ret     z                   ; the comma ends the field (Z: CF clear)
-                cp      $0D
-                jp      z,nnm_crlf          ; a CR ends it, with an LF after it
-                cp      $0A
-                call    nz,ni_put           ; an LF is dropped
-                jr      nst_body
 
 ; OPEN, CLOSE, MAXFILES, SAVE, LOAD and MERGE are in basic/filestmt.asm.
 
@@ -1005,9 +803,6 @@ nst_body:
                 ds      $6F0B - $, $00
                 jp      zb_frmqnt           ; $6F0B: an address of BLOAD or BSAVE, for a disk ROM: HL the text, DE = it
     ENDIF
-nst_skip:                                   ; ni_stritem's: here for room
-                call    ni_take
-                jr      nst_lead
     IF BASICINT_PINS
                 ds      $6F1D - $, $00
 basicint_6f1d:

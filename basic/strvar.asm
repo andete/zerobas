@@ -2,7 +2,7 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 
 ; strvar.asm -- the evaluator's string operands: a literal, a string variable or element,
-; INPUT$ (str_inputd), MKI$ / MKS$ / MKD$ (fn_mk) and DSKI$ (str_dski); also the two small
+; INPUT$ (str_inputd) and DSKI$ (str_dski); also the two small
 ; routines relink and trace_line.
 ;
 ; A string value is a [length][pointer] descriptor: STRPTR points at it and FACTYP is 3.
@@ -12,12 +12,8 @@
 ; language reference; the store is zerobas' own design. No disassembly.
 
 ; --- the string operands of ev_f (basic/expr.asm) -----------------------------
-; Each arm is entered with HL (and IX) on its token and leaves through str_eval_ok with
-; HL past the operand and STRPTR -> its descriptor. Clobbers A, BC, DE, HL.
-ev_f_lit:                                   ; a literal
-                push    ix
-                pop     hl
-                jp      str_eval_lit        ; in the low region (str-engine.asm)
+; Each arm is entered with HL on its token and leaves through str_is with
+; HL past the operand and STRPTR -> its descriptor. Clobbers A, BC, DE, HL. A literal's is str_eval_lit (str-engine.asm).
 ; a string name, keyed by ev_f_name: BC = key, HL past the name
 ev_f_svar:
                 ld      a,(hl)
@@ -33,14 +29,7 @@ ev_f_svar:
                 ; this one read serves FIELDed and ordinary variables alike.
                 call    str_get_key         ; HL -> [len][ptr] descriptor
                 ld      (STRPTR),hl
-                pop     hl
-; str_eval_ok -- every string arm's exit: the operand is a string, IX past it.
-str_eval_ok:
-                push    hl
-                pop     ix
-                ld      a,3
-                ld      (FACTYP),a
-                ret
+                jp      sfi_done            ; pop the cursor, then str_is
 
 ; --- INPUT$(n[,[#]f]): read EXACTLY n raw bytes as a string ---------------------
 ; Reached from ev_f when the operand is the INPUT token ($85). "INPUT$" crunches
@@ -49,85 +38,11 @@ str_eval_ok:
 ; Unlike INPUT#/LINE INPUT#, INPUT$ does no delimiter handling -- it takes n bytes
 ; verbatim and the file cursor advances by n. The bytes go into a string-space
 ; TEMP allocated before the first is read. HL is the string-eval cursor; the numeric
-; args use `eval` (which saves/restores IX); fat_io_getbyte's CALSLT clobbers
+; args use `eval`; fat_io_getbyte's CALSLT clobbers
 ; everything, so the count rides the Z80 stack from its eval to the read, then the
 ; temp's own length byte and B (pushed around each byte), and the cursor is guarded
 ; on the stack too. The count is not a RAM cell, because INPUT$ can nest inside its
 ; own channel expression (`INPUT$(3,#VAL(INPUT$(1)))`). CF-3300-validated.
-; --- MKI$(n): pack a 16-bit integer into a 2-byte little-endian string -----------
-; MKI$(n) returns the 2-byte string [lo][hi] of n; the inverse is CVI
-; (basic/expr.asm). The numeric arg uses `eval` (saves/restores IX); the 2-byte
-; result fills the STRSCR [len][bytes] descriptor (binary-safe: len-prefixed, so a
-; $00 byte is fine). HL is guarded across the STRSCR write. CF-3300-validated.
-; --- MKI$ / MKS$ / MKD$: the value's STORED BYTES, as a string ---------------
-; docs/spec-basic-mksd.md. One body, parameterised by C = the byte count, because
-; the three verbs differ only in how many bytes and what the argument is coerced to.
-;
-; The byte count is the FACTYP code: MSX numbers the types 2/4/8 and the widths are
-; 2/4/8, so `C` serves as both and no second table is needed.
-;
-; MKS$/MKD$ emit exactly what the variable store holds, measured on the CF-3300:
-; `MKS$(1.5)` reads back `65 21 0 0`, which is what `PEEK(VARPTR(A!))` gives for
-; `A!=1.5` on all three machines (docs/spec-basic-faczero.md §0). The coercion is the
-; same pair `var_store_fac` uses (widen, then round/pack to the target precision).
-; `MKS$(0)` is `0 0 0 0` on the reference.
-fn_mki:         ld      c,2
-                jr      fn_mk
-fn_mks:         ld      c,4
-                jr      fn_mk
-fn_mkd:         ld      c,8
-fn_mk:
-                ; The three verbs belong to the disk ROM (docs/disk/disk-code-home.md §3),
-                ; reached through a hook each as MS-BASIC reaches them: the argument as it
-                ; was evaluated, VALTYP 2 with the integer at DAC+2 or a float in DAC. The
-                ; handler builds the string with BASIC's published cells (FRETOP, TEMPPT)
-                ; and leaves by the function exit, which drops the word under its call
-                ; frame and returns to the next one, with DAC+2 = the descriptor, VALTYP 3.
-                ; Unclaimed the cell is a bare `ret` and takes the word the exit would have
-                ; dropped: mkf_none, so a diskless zerobas raises Illegal function
-                ; call, as the reference does.
-                ; Evidence: docs/archive/disk/disk-basic-hooks.md, "The three exits", "A string result".
-                ld      a,(FACTYP)
-                cp      3
-                jp      z,dsk_badtype       ; a string
-                cp      2
-                jr      nz,mkf_sel
-                ld      (FAC+2),de          ; an integer: DAC+2
-                ; The hook address cannot be carried in a register from the entry stub
-                ; (`eval` owns IX as its token cursor), so it is selected here from the
-                ; width in C.
-mkf_sel:
-                ld      a,c
-                ld      hl,H_MKI
-                cp      2
-                jr      z,mkf_hook
-                ld      hl,H_MKS
-                cp      4
-                jr      z,mkf_hook
-                ld      hl,H_MKD
-mkf_hook:
-                push    ix                  ; the evaluator's; the CALLF clobbers IX and IY
-                push    iy
-                ld      de,mkf_back
-                push    de                  ; where the function exit returns
-                ld      de,mkf_none
-                push    de                  ; the word it drops; unclaimed, the cell's `ret` takes it
-                ; HL = the MKI$ / MKS$ / MKD$ hook cell, by width (mkf_sel)
-                ; z80flow: targets H_MKI H_MKS H_MKD
-                jp      (hl)
-mkf_none:
-                pop     de                  ; mkf_back, which nobody took
-                pop     iy
-                pop     ix
-                ld      a,5                 ; Illegal function call
-                jp      raise_now
-mkf_back:
-                ei                          ; a CALLF returns DI
-                pop     iy
-                pop     ix
-                ld      hl,(FAC+2)          ; the descriptor, a temporary on TEMPST
-                ld      (STRPTR),hl
-                jp      str_is
 str_eval_maybe_inputd:
                                             ; (both references accept `LEFT$ ("AB",1)`)
                 ; The count is a BYTE argument, typed at the eval -- a string is 13,
@@ -226,15 +141,9 @@ sidr_lp:
                 pop     hl                  ; the cursor
                 ex      (sp),hl
                 ld      (PTRFIL),hl
-                jp      sfi_done            ; pop the cursor, then str_eval_ok
-; sidr_done: the STRSCR loop's tail, used by read_into_strscr's `ris_done` alias
-; (basic/files.asm, INPUT # / LINE INPUT #).
-sidr_done:
-                ld      a,(IN_RDLEN)
-                ld      (STRSCR),a          ; descriptor length
-                ret
+                jp      sfi_done            ; pop the cursor, then str_is
 ; print_strval (emit the descriptor at STRPTR via CHPUT) is in the low region
-; (basic/str-engine.asm), as are strscr_desc and pu_deref_body; print.asm reaches
+; (basic/str-engine.asm), as is pu_deref_body; print.asm reaches
 ; it by in-slot call.
 
 ; relink: every line's link anew, then the variables start behind the program (MS-BASIC's $4253 too). A line's end is found by its tokens, for

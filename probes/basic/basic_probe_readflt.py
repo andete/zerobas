@@ -5,7 +5,7 @@
 READ used to parse a numeric item with an int16 scanner, so `DATA 1.5` / `2E3`
 / `-.25` were Syntax error and `DATA 40000` read back as -25536 -- where the
 VG-8020 reads every one. Since D-READFLT the item goes through VAL's parser
-(inp_num, the one INPUT uses). The rows pin what that must keep:
+(val_read, the one INPUT uses). The rows pin what that must keep:
 
   frac big exp neg dbl int   the values themselves
   intovf e99                 Overflow: 99999 into A%, 1E99 (were D-READINTOVF,

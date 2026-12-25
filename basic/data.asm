@@ -1,16 +1,15 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; data.asm -- the walk through the program's DATA items, for READ; in front of the fixed address $542F (basic/usr.asm).
+; data.asm -- the next item for READ and INPUT; in front of the fixed address $542F (basic/usr.asm).
 ; CLEAN-ROOM: our own code; the behaviour is measured on the reference machines from the outside.
 ; Basis: basic/PROVENANCE.md.
 
-; --- data_item: the next DATA item ---------------------------------------------
-; in:  HL = DATPTR: the end of the last item read, or the zero in front of the line where the
-;      search starts (RUN, RESTORE). (VARTYPE) = the target's type.
-; out: CF set: DE = the item's first byte, B = its length, HL = its end: a comma if another one
-;      follows. CF clear: no DATA is left. (DATLIN) = the number of the line it is in.
-; Clobbers A, C.
+; --- data_item: the next item for READ or INPUT ---------------------------------
+; in:  HL = the end of the last item, which is a comma if another one follows: DATPTR (or the zero in front of the line where the
+;      search starts: RUN, RESTORE), or a place in the typed line. (VARTYPE) = the target's type.
+; out: DE = the item's first byte, B = its length, HL = its end. (DATLIN) = the number of its DATA line.
+;      Without another item READ is Out of DATA, and INPUT asks for more (`?? `). Clobbers A, C.
 ;
 ; The rule is measured and not symmetric (docs/spec-basic-readvar.md): leading spaces are
 ; skipped, then the bytes up to the next comma or the end of the statement are the item, so
@@ -20,6 +19,9 @@ data_item:
                 ld      a,(hl)
                 cp      ','
                 jr      z,di_item
+                ld      a,(FLKINP)
+                or      a
+                jp      z,inp_more
                 ld      c,DATA_TOKEN
 di_seek:
                 call    tok_skip_to
@@ -29,7 +31,8 @@ di_seek:
                 ld      a,(hl)
                 inc     hl
                 or      (hl)
-                ret     z                   ; the program ends here (CF clear)
+                ld      a,4                 ; Out of DATA: the program ends here
+                jp      z,raise_error
                 inc     hl
                 ld      e,(hl)
                 inc     hl
@@ -38,6 +41,8 @@ di_seek:
                 ld      (DATLIN),de
                 jr      di_seek
 di_item:
+                ld      a,(FLKINP)
+                ld      c,a                 ; C = what ends an item besides a comma and a 0
                 rst     $10                 ; past the comma or DATA, and any spaces
                 ld      b,0
                 cp      '"'
@@ -51,27 +56,31 @@ di_item:
 di_quoted:
                 ld      a,(hl)
                 or      a
-                jr      z,di_end            ; the line's end closes it too
+                ret     z                   ; the line's end closes it too
                 inc     hl
                 cp      '"'
-                jr      z,di_end
+                jr      z,di_quote_end
                 inc     b
                 jr      di_quoted
+di_quote_end:
+                call    skip_spaces         ; `DATA "A" ,7` is fine, `DATA "A"X` is not
+                call    di_ends
+                ret     z
+                jp      rdi_bad
 di_plain:
                 ld      d,h
                 ld      e,l
 di_lp:
-                ld      a,(hl)
-                or      a
-                jr      z,di_end
-                cp      ','
-                jr      z,di_end
-                cp      COLON
-                jr      z,di_end
+                call    di_ends
+                ret     z
                 inc     hl
                 inc     b
                 jr      di_lp
-di_end:
-                call    skip_spaces         ; after a closing quote: `DATA "A" ,7`
-                scf
+di_ends:                                    ; Z: HL is at the end of an item
+                ld      a,(hl)
+                or      a
+                ret     z
+                cp      ','
+                ret     z
+                cp      c
                 ret

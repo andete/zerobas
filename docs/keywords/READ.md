@@ -214,7 +214,7 @@ The rung not yet proven is **RAM usage**.
 ## Where it lives
 
 - `ex_read` in [basic/read.asm](../../basic/read.asm) parses each target
-  and stores the value; `tgt_store_desc` in
+  and stores the value, in one loop with the typed [`INPUT`](INPUT.md); `tgt_store_desc` in
   [basic/str-engine.asm](../../basic/str-engine.asm) points a string variable at the
   `DATA` text.
 - `data_item`, in [basic/data.asm](../../basic/data.asm), finds the next

@@ -82,10 +82,7 @@ ary_parse_call:
                 push    bc                     ; the count
                 inc     hl                      ; past the '('
 apsub_lp:
-                call    eval
-                push    hl
-                call    fac_to_int_strict   ; DE = the subscript
-                pop     hl
+                call    eval_int16_checked  ; DE = the subscript
                 bit     7,d
                 jp      nz,ev_f_ifc
                 pop     bc
@@ -161,8 +158,8 @@ ex_erase:
                 ret
 
 ; --- ev_f_arr: array-element rvalue  A(i[,j...])  --------------------------
-; BC=key, (VARTYPE)=type, HL=cursor at '(' on entry (reached from ev_f_var,
-; expr.asm, right after var_name_key; ev_f reaches ev_f_var only for a plain
+; BC=key, (VARTYPE)=type, HL=cursor at '(' on entry (reached from ev_f_name,
+; expr.asm, right after var_name_key; ev_f reaches that only for a plain
 ; letter, never a function token, so a '(' after a plain name is a subscript).
 ; Resolves via ary_op0_vt (op=RESOLVE, auto-dim on read), then loads
 ; FACTYP and FAC or DE like var_load_fac's value-field read.
@@ -170,18 +167,18 @@ ex_erase:
 ev_f_arr:
                 call    ary_op0_vt     ; HL=cursor, DE=elem_addr
                 push    hl
-                pop     ix                  ; IX = cursor (ev_f_var's return contract)
                 ex      de,hl               ; HL = elem addr = the value field (DE dead)
                 ld      a,(VARTYPE)
-                jp      vlf_value           ; var_load_fac's value-field read:
-                                            ; FACTYP, then DE = int16 or FAC
+                call    vlf_value           ; var_load_fac's value-field read:
+                pop     hl                  ; FACTYP, then DE = int16 or FAC
+                ret
 
 ; =============================================================================
 ; String arrays (docs/spec-basic-arrays-slice3-strings.md).
 ; A string element is a 3-byte descriptor, stored like a string variable's. What is
 ; here is the glue at the two dispatch sites, reached from page-1 call sites through a
 ; `$`-name-followed-by-`(` peek (interp.asm's ex_let_str, basic/strvar.asm's
-; ev_f_svar), both built on ary_op0_resolve.
+; ev_f_svar), both built on ary_op0_vt.
 ; =============================================================================
 
 
@@ -192,4 +189,4 @@ ev_f_arr:
 str_eval_arr:
                 call    ary_op0_vt          ; HL=cursor, DE=elem_addr
                 ld      (STRPTR),de
-                jp      str_eval_ok
+                jp      str_is

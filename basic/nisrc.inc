@@ -1,17 +1,27 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; nisrc.inc -- the byte source of INPUT #'s item readers (ni_numitem in basic/vars.asm, ni_stritem in
-; basic/files.asm): take, look ahead, store; and ms_blk, a file's block; and DEF USR's usr_setslot (basic/usr.asm),
-; for room. Included by basic/files.asm.
+; nisrc.inc -- the byte source of INPUT #'s item reader (file_item, basic/files.asm): take and look ahead; ms_blk, a file's
+; block; and DEF USR's usr_setslot (basic/usr.asm), for room. Included by basic/files.asm.
 ; CLEAN-ROOM: own code.
 
-; --- helpers for ni_numitem (basic/vars.asm) ---
-; ni_take -- A = the file's next byte, RAW (no CR-LF rule: ni_numitem applies its own); CF = the end.
-ni_take         equ     arl_getbyte
+; ni_take -- A = the file's next byte; CF = the end. Keeps BC and HL.
+ni_take:
+                push    hl
+                push    bc
+                call    arl_getbyte
+                jr      ni_back
 ; ni_peek -- A = the next byte, NOT consumed; CF = none. A disk: din_call op 2 (H.INDS, then H.BAKU). A tape: read, then
-; given back (cas_hold). Clobbers BC, DE, HL.
+; given back (cas_hold). Keeps BC and HL.
 ni_peek:
+                push    hl
+                push    bc
+                call    ni_look
+ni_back:
+                pop     bc
+                pop     hl
+                ret
+ni_look:
                 ld      hl,(PTRFIL)
                 call    blk_dev
                 cp      3
@@ -20,21 +30,6 @@ ni_peek:
                 jp      nz,din_call
                 call    cas_get
                 jp      cas_hold            ; (at the end it is held already: A = the Ctrl-Z)
-; ni_put -- A = a data byte -> STRSCR (a full one is dropped, reading goes on; a zero is no data).
-ni_put:
-                or      a
-                ret     z
-                ld      c,a
-                ld      hl,STRSCR
-                ld      a,(hl)
-                cp      STRMAX
-                ret     nc
-                inc     (hl)
-                ld      e,(hl)
-                ld      d,0
-                add     hl,de
-                ld      (hl),c
-                ret
 ; ms_blk -- HL = file A's block, the word at (FILTAB) + 2*A, as MS-BASIC finds it; A = the mode byte at it,
 ; flags `and a`'s. BC kept. MS-BASIC's $6A6D contract (basic/files.asm ms_filidx).
 ms_blk:
@@ -56,9 +51,9 @@ ms_blk:
 ; --- usr_setslot: USRTAB[A] = DE -------------------------------------------
 ; Clobbers A, HL. (Caller guards the token cursor.)
 ;
-; The index add is 8-bit: the index is 0..9 (usr_index / ev_usr_index clamp it to the
+; The index add is 8-bit: the index is 0..9 (usr_index clamps it to the
 ; digit tokens), so the offset is 0..18, and USRTAB's low byte $9A + 18 = $AC stays
-; inside the page. H is left as USRTAB's own (usr_call has the same sequence). The
+; inside the page. H is left as USRTAB's own (ev_usr has the same sequence). The
 ; assert below fails the build if USRTAB moves to a low byte above $ED.
     IF (low USRTAB) + 18 > 255
                 db      USRTAB_TOO_CLOSE_TO_A_PAGE_END__8BIT_SLOT_INDEX_WOULD_CARRY

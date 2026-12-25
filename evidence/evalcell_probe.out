@@ -1,0 +1,14 @@
+# command: python3 evidence/evalcell_probe.py Philips_VG_8020 Philips_NMS_8250
+# the cell behind each statement, less the address of the statement's first character: how far into the text it points
+statement                 Philips_VG_8020   Philips_NMS_8250
+A=1+2                                  18                 18
+A=(1+2*(3+4))                          26                 26
+A=1                                    16                 16
+A=B*C-1                                20                 20
+A=1+2+3                                20                 20
+A=-1                                   17                 17
+A$="X"+"Y"                             23                 23
+A=1<2                                  18                 18
+A=(1)                                  18                 18
+A=SQR(4)+1                             22                 22
+A=1 AND 3                              20                 20

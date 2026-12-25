@@ -1221,18 +1221,12 @@ def _selftest_tables(arm, probe_tmp):
     # --- the live tree: the scrape reaches each table's end -----------------
     if os.path.exists("overflow/overflow.asm") and os.path.exists("build/overflow.sym"):
         ls = load_syms("build/overflow.sym")
-        retired = 0
         for tab in ("ovf_p0_table", "ovf_p1_table"):
             rows, end = table_rows("overflow/overflow.asm", tab)
             ret = sum(1 for _, t, _ in rows if t is None)
-            retired += ret
             arm(f"L2 live {tab}: {len(rows)} rows ({ret} retired) to {end}, "
                 f"and the assembled size agrees",
                 check_table_extent(ls, tab, end, rows) is None)
-        # the scrape's retired-row path must still run on live data somewhere
-        # (page 0 has retired rows even where page 1 has none)
-        arm(f"L3 live: {retired} retired row(s) across both tables -- the retired "
-            f"path is exercised", retired >= 1)
 
 
 def main() -> int:

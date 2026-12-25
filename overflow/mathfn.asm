@@ -24,34 +24,42 @@ M_T             equ     0                   ; MATH_T, MATH_A, MATH_X
 M_A             equ     1
 M_X             equ     2
 
-; --- math_wrap: the nine entries of the page-1 table. IX = the entry's address -----
+; --- math_wrap: C = the function, its row in ev_optab (basic/str-engine.asm), or EV_MATH_POW for `^` -----
 ; It turns interrupts on for the whole function: ovf_call enters under DI, and a long `^`
 ; held it 165 ms, losing frames, keys and TIME. The interrupt's work is the BIOS's own, in
 ; page 0, so this ROM owning page 1 does not starve it (play-trace-acceptance di_safety).
 ;
 ; The scratch (MATH_*, basic/sysvars.inc) lies in the number formatter's buffer and
-; behind fp_div's remainder, which nothing keeps while an expression runs: a function
+; behind fp_div's count, which nothing keeps while an expression runs: a function
 ; inside an FN call or a PRINT USING needs nothing saved.
 math_wrap:
                 ei
+                ld      hl,mw_back
+                push    hl
+                ld      l,c
+                ld      h,0
+                add     hl,hl
+                ld      de,math_table - 2*EV_MATH_SQR
+                add     hl,de
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)
                 push    de
-                ld      de,math_table - (OVF_ENTRY_BASE_P1 + 3*OVF_IDX_SQR)
-                add     ix,de
-                pop     de                  ; DE / HL are ^'s n and j
-                call    mw_jpix             ; the result is in DAC
+                ; z80flow: table math_table 9
+                ret                         ; to the function; its result is in DAC
+mw_back:
                 di                          ; DI before ret (trampoline contract)
                 ret
-mw_jpix:        jp      (ix)
-math_table:                                 ; in the order of the page-1 table
-                jp      fp_sqrt
-                jp      fp_atan
-                jp      fp_exp
-                jp      fp_log
-                jp      fp_pow
-                jp      fp_sin
-                jp      fp_cos
-                jp      fp_tan
-                jp      fp_rnd
+math_table:                                 ; in the order of the tokens, and `^`
+                dw      fp_sqrt
+                dw      fp_rnd
+                dw      fp_sin
+                dw      fp_log
+                dw      fp_exp
+                dw      fp_cos
+                dw      fp_tan
+                dw      fp_atan
+                dw      fp_pow
 
 ; --- math_steps ------------------------------------------------------------------
 math_steps:
@@ -146,13 +154,14 @@ cpy8:                                       ; (DE) := (HL), 8 bytes; HL and DE p
                 ldir
                 ret
 
-; --- SQR: x >= 0. Five steps y := y + (x/y - y)/2 from (x + 1)/2, on x brought to .1..10; the last step adds a small part to y,
+; --- SQR: Illegal function call below 0. Five steps y := y + (x/y - y)/2 from (x + 1)/2, on x brought to .1..10; the last step adds a small part to y,
 ; so a square's root is exact ---------------------------------------------------------
 fp_sqrt:
                 ld      hl,DAC
                 ld      a,(hl)
                 or      a
                 jp      z,fat_zero          ; the zero the reference returns
+                jp      m,math_domain
                 sub     64
                 sra     a                   ; half the scale, down; CF: it was odd
                 ld      (MATH_J),a
@@ -254,7 +263,7 @@ dac_below:
 ; byte is 0 keeps its three digit bytes; with the sign bit (exponent byte $80)
 ; it is 00 10 00 00 00 00 00 00 whatever the digits; every other zero (integer,
 ; double, any other single) gives 8 zero bytes (SQR never sees the signed one:
-; a negative x is its caller's error). Returns A = 0. Clobbers B, H, L.
+; a negative x is an error). Returns A = 0. Clobbers B, H, L.
 fat_zero:
                 ld      a,(FACTYP)
                 cp      4
@@ -330,10 +339,13 @@ fat_no90:
                 ld      (hl),a
                 ret
 
-; --- LOG: x > 0. The digits as .32 .. 3.2, LOG((1 + s)/(1 - s)) of s = (m - 1)/(m + 1), and the scale times LOG(10) ---
+; --- LOG: Illegal function call but for x > 0. The digits as .32 .. 3.2, LOG((1 + s)/(1 - s)) of s = (m - 1)/(m + 1), and the scale times LOG(10) ---
 fp_log:
                 ld      hl,DAC
                 ld      a,(hl)
+                or      a
+                jp      z,math_domain
+                jp      m,math_domain
                 ld      (hl),65
                 inc     hl
                 ld      b,a
@@ -367,9 +379,19 @@ math_scale:
                 db      M_LD+M_T,M_MUL+K_LN1,M_ADD+M_A,M_ST+M_A,M_LD+M_T,M_MUL+K_LN2,M_ADD+M_A,0
                 ret
 
-; --- EXP: |x| < 1000. x less n times LOG(10)/2, n the nearest whole number, gives r; EXP(r) = 1 + 2a/(Q - a), a = r*P of r*r;
+; --- EXP: from 1000 on it is Overflow, from -1000 down 0; the references answer Overflow for EXP(-200) too, where the true
+; answer is 0: a difference kept on purpose (docs/mathpack.md §4; evidence/ngram14_probe.py). x less n times LOG(10)/2, n the nearest whole number, gives r; EXP(r) = 1 + 2a/(Q - a), a = r*P of r*r;
 ; then times SQR(10) for an odd n, and n/2 on the scale ------------------------------------
 fp_exp:
+                ld      a,(DAC)
+                ld      h,a
+                and     $7F                 ; 64 + the digits before the point
+                cp      68
+                jr      c,fexp_go
+                add     hl,hl               ; CF = the sign
+                jp      nc,math_overflow
+                jp      raf_zero_ok
+fexp_go:
                 call    math_steps
                 db      M_ST+M_A,M_MUL+K_EXPN,M_ADD+K_1000,0
                 call    flt_to_int16        ; DE = n + 1000: 1000.5 was added
@@ -466,30 +488,19 @@ fpw_done:
                 db      M_ST+M_T,M_LD+K_ONE,M_DIV+M_T,0
                 ret
 fpw_frac:
-                ld      a,(MATH_T)
-                rla
-                ld      a,5
-                jp      c,raise_now8        ; (-x)^frac
                 call    math_steps
                 db      M_LD+M_T,0
-                call    fp_log
+                call    fp_log              ; (-x)^frac: Illegal function call
                 call    math_steps
                 db      M_MUL+M_X,0
-                ld      a,(DAC)
-                ld      h,a
-                and     $7F
-                cp      68
-                jr      c,fpw_exp           ; below 1000
-                add     hl,hl
-                jr      nc,math_overflow
-fpw_zero:
-                jp      raf_zero_ok         ; EXP of -1000 and less: 0
-fpw_exp:
                 call    fp_exp
                 ld      a,(DAC)
                 or      a
                 ret     nz
-                jr      fpw_zero            ; ^'s zero has no digits
+                jp      raf_zero_ok         ; ^'s zero has no digits
+math_domain:
+                ld      a,5
+                jp      raise_now8          ; VALTYP 8, as the references have it
 math_overflow:
                 ld      a,6
                 jp      raise_now

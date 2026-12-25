@@ -14,8 +14,7 @@ The text rules were measured on the CF-3300 (evidence/ipe_run*.out, inpnum_run2/
   numeric INPUT # item: leading blanks / CR / LF skipped, the item ends at a blank,
       comma or CR, then blanks are eaten and ONE comma, or ONE CR with its LF -- any
       other byte is the NEXT item's and stays.
-      The item and line readers are main's (basic/vars.asm ni_numitem, basic/files.asm
-      ni_stritem and read_into_strscr, one parser for every device). Their rows run the
+      The item and line reader is main's (file_item, basic/fileitem.asm, one for every device). Their rows run the
       real routines in a main-ROM Machine (MainParser) whose H.INDS and H.BAKU cells are
       trapped into this rig's handlers, so both sides are real Z80 code across the refill.
 
@@ -149,7 +148,11 @@ class MainParser:
         m.poke_w(q["FILTAB"], 0xBF00)
         m.poke_w(0xBF00 + 2 * CHAN, BLOCK)
         m.poke_w(q["PTRFIL"], BLOCK)
-        m.poke(q["FCH_RDMODE"], 1)
+        self.past_end = False
+
+        def past_end(mm):
+            self.past_end = True
+        m.trap("gp_past_eof", past_end)
 
         def words(mm, at, n):
             return [mm.mem[at + 2 * k] | mm.mem[at + 2 * k + 1] << 8 for k in range(n)]
@@ -171,15 +174,15 @@ class MainParser:
         m.trap(H_INDS, inds)
         m.trap(H_BAKU, baku)
 
-    def item(self, entry="ni_numitem"):
-        cpu = self.m.call(entry)
-        n = self.m.mem[self.q["STRSCR"]]
-        return carry(cpu), bytes(self.m.peek(self.q["STRSCR"] + 1, n))
+    def item(self, stop=" "):
+        """(Input past end, the item): `stop` is what ends it, a blank for a number, a comma for a string, a 0 for a line."""
+        self.past_end = False
+        self.m.call("file_item", c=ord(stop))
+        text = bytes(self.m.peek(self.q["BUF"], 256))
+        return self.past_end, text[:text.index(0)]
 
     def line(self):
-        self.m.call("read_into_strscr")
-        n = self.m.mem[self.q["STRSCR"]]
-        return bytes(self.m.peek(self.q["STRSCR"] + 1, n))
+        return self.item("\0")[1]
 
 
 def lines(data):
@@ -234,9 +237,10 @@ def run():
     report("... EOF() true", r.eof())
 
     # --- a CR at the record boundary: byte 255 CR, byte 256 LF --------------
-    data = bytes(b"x" * 255) + b"\r\n" + b"YZ"
+    # (a line in front, since 255 characters fill an item and leave the CR to the next: evidence/inputtyped_probe.out)
+    data = b"w" * 99 + b"\r\n" + b"x" * 154 + b"\r\n" + b"YZ"
     p = MainParser(Rig(data))
-    got = [p.line(), p.line()]
+    got = [p.line(), p.line(), p.line()]
     report("CR at record byte 255, LF at 256: swallowed across the refill", got == lines(data),
            f"{[len(g) for g in got]} tail {got[-1][-4:]!r}")
 
@@ -322,14 +326,14 @@ def run():
     report("` CR LF` then the end: an empty item (0), not an error", not end and item == b"", f"end={end}")
     report("... and then EOF is -1", r.eof())
 
-    # --- the string field (ni_stritem) --------------------------------------
+    # --- the string field ---------------------------------------------------
     # Measured on the CF-3300 (evidence/inpquote_run.out): leading blanks / LFs shed; an unquoted field
     # ends at a comma or a CR (with its LF); a quoted one keeps CR / LF; after the closing quote the blanks and ONE
     # comma or CR LF go with it, anything else is the NEXT read's.
     def fields(data, n):
         r = Rig(data)
         p = MainParser(r)
-        got = [p.item("ni_stritem") for _ in range(n)]
+        got = [p.item(",") for _ in range(n)]
         return got, r.read_all()
     got, rest = fields(b"  AB C,D\r\nE", 2)
     report("string: leading blanks shed, a comma then a CR LF end the fields",
@@ -344,7 +348,15 @@ def run():
     report("string: a quoted field across the refill, its CR LF eaten", got[0][1] == b"Q" * 10 and rest == b"Z",
            f"{got} {rest!r}")
     got, rest = fields(b"\"AB", 1)
-    report("string: an unclosed quote reads to the end (CF set)", got[0] == (True, b"AB"), f"{got}")
+    report("string: an unclosed quote reads to the end", got[0] == (False, b"AB"), f"{got}")
+
+    got, rest = fields(b"AB", 2)
+    report("string: at the end with nothing read: Input past end", got == [(False, b"AB"), (True, b"")], f"{got}")
+    # 255 characters fill an item, whatever its kind; the rest is the next one's (evidence/inputtyped_probe.out)
+    for stop in ",\0 ":
+        p = MainParser(Rig(b"7" * 300 + b"\r\n5"))
+        got = [len(p.item(stop)[1]) for _ in range(3)]
+        report(f"300 characters, ended by {stop!r}: 255, 45, 1", got == [255, 45, 1], f"{got}")
 
     # H.INDS itself: the bytes raw -- a CR's LF is NOT swallowed (main's reader owns that rule)
     r = Rig(b"A\r\nB")

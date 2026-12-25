@@ -268,7 +268,7 @@ def run():
         sl = {depths[1] - depths[0], depths[2] - depths[1]}
         check(f"{name:6s} holds {want} B per pending level", sl == {want}, f"slopes={sl}")
     _, _, low, _ = ev("1")
-    check("a plain factor reaches 12 B under eval's entry", SP_ENTRY - low == 12,
+    check("a plain factor reaches 10 B under eval's entry", SP_ENTRY - low == 10,
           f"{SP_ENTRY - low}")
 
     # ------------------------------------------------------------------

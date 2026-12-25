@@ -21,14 +21,6 @@
 ; collector are zerobas's own design. No disassembly.
 ; ===========================================================================
 
-; ixsp_paren_req -- `(` is required: anything else is a Syntax error, raised. Shared
-; with basic/expr.asm.
-ixsp_paren_req:
-                call    ixsp_paren
-ixsp_unwind:
-                ret     z                   ; Z: `(` was present
-                jp      ev_f_empty          ; Syntax error
-
 ; --- frame_room -- are DE bytes free between the variables and the newest frame? CF=1: no. -
 ; Out: HL = (SAVSTK). Clobbers A, DE. No wrap: STREND < $FF00.
 frame_room:
@@ -67,13 +59,22 @@ dit_no:
                 or      1                   ; NZ
                 ret
 
-; --- the string stores: STRSCR's bytes, or the string at HL, into (TGT_ADDR); the string in hand (STRPTR) into HL ---
+; --- the string stores: the text in BUF, or A bytes at HL, into (TGT_ADDR); the string in hand (STRPTR) into HL ---
 ; Bytes that lie in the program text are stored by reference and cost no string space, as on the VG-8020 (a literal, a
 ; DATA item); an edit, NEW or LOAD clears the variables, so no reference can dangle. Any other string is copied.
 ; Evidence: probes/basic/basic_probe_litref.py, probes/basic/basic_probe_readref.py.
-tgt_store_str:
-                call    strscr_desc
-tgt_store_desc:
+buf_string:                                 ; the text in BUF, up to its 0
+                ld      hl,BUF
+                push    hl
+                xor     a
+                ld      b,a
+                ld      c,a
+                cpir
+                ld      a,c
+                cpl                         ; its length
+                pop     hl
+buf_store:                                  ; A bytes at HL
+                call    mk_rvdesc
                 ld      (STRPTR),hl
                 ld      hl,(TGT_ADDR)
 let_ref_at:
@@ -112,21 +113,13 @@ mk_rvdesc:
                 ld      hl,RVDESC
                 ret
 
-; --- strscr_desc: wrap the current STRSCR buffer as a [len][ptr] rvalue descriptor in
-; RVDESC (len = (STRSCR), ptr = STRSCR+1). Used by every producer that fills STRSCR
-; directly (MKI$/INPUT$/read_into_strscr callers). out: HL = RVDESC. Clobbers A.
-strscr_desc:
-                ld      a,(STRSCR)
-                ld      hl,STRSCR+1
-                jr      mk_rvdesc
-
 ; str_eval_plus (a leading `+` on a string operand) is in basic/main.asm.
 
 ; --- str_eval_lit: a '"'-quoted literal -> a [len][ptr] rvalue descriptor -----
 ; over the literal's bytes in place in the tokenised line (zero-copy: a literal is
 ; never mutated, and its ptr sits outside the string space so it is never a GC root).
 ; Entered with HL on the opening quote; advances HL past the closing quote.
-; ev_f_lit (strvar.asm) reaches it by jp; leaves through str_eval_ok.
+; ev_f reaches it by jp.
 ; Clobbers A,B,DE,HL.
 ; Evidence: evidence/deepexpr_run.out.
 str_eval_lit:
@@ -156,10 +149,8 @@ sel_close:
                 ex      de,hl               ; HL = literal start (mk_rvdesc's body)
                 call    mk_rvdesc           ; RVDESC := [len][ptr]; HL = RVDESC
                 ld      (STRPTR),hl
-; the tail of a string operand read with the cursor in HL: it is on the stack
-sfi_done:
-                pop     hl
-                jp      str_eval_ok
+                jp      sfi_done
+
 
 ; --- print_strval: emit the [len][ptr] descriptor at STRPTR via pchar.
 ; print.asm / printusing reach it by in-slot call.
@@ -366,14 +357,14 @@ ev_optab:
                 dw      fn_sgn              ; $84 SGN
                 dw      fn_int              ; $85 INT
                 dw      fn_abs              ; $86 ABS
-                dw      fn_sqr              ; $87 SQR
-                dw      fn_rnd              ; $88 RND
-                dw      fn_sin              ; $89 SIN
-                dw      fn_log              ; $8A LOG
-                dw      fn_exp              ; $8B EXP
-                dw      fn_cos              ; $8C COS
-                dw      fn_tan              ; $8D TAN
-                dw      fn_atn              ; $8E ATN
+                dw      fn_math             ; $87 SQR
+                dw      fn_math             ; $88 RND
+                dw      fn_math             ; $89 SIN
+                dw      fn_math             ; $8A LOG
+                dw      fn_math             ; $8B EXP
+                dw      fn_math             ; $8C COS
+                dw      fn_math             ; $8D TAN
+                dw      fn_math             ; $8E ATN
                 dw      fn_fre              ; $8F FRE
                 dw      fn_inp              ; $90 INP
                 dw      fn_pos              ; $91 POS
@@ -919,6 +910,9 @@ shf_lp:
                 ld      (de),a
                 inc     de
                 djnz    shf_lp
+                jr      str_is
+sfi_done:                                   ; the same, and the text is on the stack
+                pop     hl
 str_is:                                     ; the operand is a string, at STRPTR
                 ld      a,3
                 ld      (FACTYP),a
@@ -933,58 +927,63 @@ fn_space:
 ; non-blocking: CHSNS ($009C) reports Z = buffer empty / NZ = a key waits; on a
 ; key, CHGET ($009F) consumes it (non-blocking because CHSNS just saw it). No
 ; arguments/parens: HL just steps past the INKEY_TOKEN. Control keys pass through
-; as their raw code. Entered with IX on the INKEY_TOKEN ($EC).
+; as their raw code. Entered with HL on the INKEY_TOKEN ($EC).
 str_fn_inkey:
-                inc     ix
-                ld      hl,STR_EMPTY        ; no key: the shared "", no temporary
-                ld      (STRPTR),hl
+                inc     hl
+                ld      de,STR_EMPTY        ; no key: the shared "", no temporary
+                ld      (STRPTR),de
                 call    CHSNS               ; Z = keyboard buffer empty
                 jr      z,str_is
                 call    CHGET               ; A = the waiting key
                 ld      e,a
                 ld      a,1
-                jr      shx_fill
+str_fill:                                   ; shx_fill, and HL is kept
+                push    hl
+                call    shx_fill
+                pop     hl
+                ret
 
 ; STRING$(n,c) / STRING$(n,x$) -> n copies of a character, given as its code or as a string's first character. An empty
-; string is Illegal function call, after the test for the `)`. Entered with IX on the token.
+; string is Illegal function call, after the test for the `)`. Entered with HL on the token.
 ; Evidence: evidence/stringempty_run.out.
 str_fn_string:
-                call    ixsp_open
+                rst     $10
+                rst     $08
+                db      '('
                 call    ev_byte
                 push    af                  ; [the count]
-                call    ev_comma
-                call    ev_logic
+                rst     $08
+                db      ','
+                call    ev_arg
                 ld      a,(FACTYP)
                 cp      3
                 jr      z,sfg_str
                 call    get_byte_arg        ; E = the character
-                call    ev_close
+                rst     $08
+                db      ')'
                 jr      sfg_fill
 sfg_str:
-                call    ev_close
+                rst     $08
+                db      ')'
+                push    hl
                 call    fn_first
+                pop     hl
                 ld      e,a
 sfg_fill:
                 pop     af
-                jr      shx_fill
+                jr      str_fill
 
-; ev_comma: a `,` must follow; IX past it. ev_comma_byte: a `,` and a byte. ev_byte: a byte: A = E = it, 0..255.
-ev_comma_byte:
-                call    ev_comma
+; ev_byte: a byte: A = E = it, 0..255.
 ev_byte:
-                call    ev_logic
+                call    ev_arg
                 jp      get_byte_arg
-ev_comma:
-                call    ev_sp
-                cp      ','
-                jp      nz,ev_f_empty
-                inc     ix
-                jp      set_factyp2         ; as eval: a digit does not say it is an integer
 
 ; INSTR([p,]a$,b$) -> the 1-based place of b$ in a$, from place p (1) on; 0 if it is not there. The first argument's
-; type tells the forms apart. a$ is held as one word (str_hold) while b$ is evaluated. Entered with IX on the token.
+; type tells the forms apart. a$ is held as one word (str_hold) while b$ is evaluated. Entered with HL on the token.
 ev_f_instr:
-                call    ixsp_open
+                rst     $10
+                rst     $08
+                db      '('
                 call    ev_logic
                 ld      a,(FACTYP)
                 cp      3
@@ -997,25 +996,30 @@ efi_place:
                 or      a
                 jp      z,gb_illegal
                 push    de                  ; [p]
-                call    ev_comma
-                call    ev_logic
+                rst     $08
+                db      ','
+                call    ev_arg
                 call    str_only
 efi_have_a:
+                push    hl
                 call    str_hold            ; HL = the word that keeps a$
-                push    hl                  ; [p][a$]
-                call    ev_comma
-                call    ev_logic
+                ex      (sp),hl             ; [p][a$]
+                rst     $08
+                db      ','
+                call    ev_arg
                 call    str_only
-                call    ev_close
+                rst     $08
+                db      ')'
                 ; Nothing is evaluated after b$, so its descriptor is used where it is.
-                pop     hl
+                ex      (sp),hl
                 call    str_resolve         ; HL = a$'s descriptor, where it is now
+                pop     de                  ; the text
                 pop     bc                  ; C = p
+                push    de
                 ld      de,(STRPTR)         ; DE = b$'s
-                push    ix
                 call    instr_search        ; HL = the 1-based match, or 0
-                pop     ix
                 ex      de,hl
+                pop     hl
                 jp      set_factyp2
 
 ; ===========================================================================

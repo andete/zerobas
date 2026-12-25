@@ -27,7 +27,7 @@
 ; all 28 digits, of which the low 14 are the product mod 1e14.
 ;
 ; Reached from basic/expr.asm through the overflow ROM page-1 table
-; (`jp fp_rnd`, OVF_IDX_RND).
+; (math_table).
 ;
 ; RAM (§15.3). RND_SEED (basic/sysvars.inc) is the only persistent cell: the
 ; state must survive arbitrary statements between calls. It is RNDX+1

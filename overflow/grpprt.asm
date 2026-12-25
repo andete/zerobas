@@ -3,7 +3,7 @@
 
 ; ===========================================================================
 ; grpprt_tenant -- one byte of PRINT # to an OPEN "GRP:" channel
-; Sub page-1 index 29 (OVF_IDX_GRPPRT), reached from basic/grpdev.asm pch_grp
+; Page-1 tenant OVF_IDX_GRPPRT, reached from basic/grpdev.asm pch_grp
 ; through ovf_call.
 ;   in:  E = the byte. Main has already refused SCREEN 0/1 (ERR 5).
 ;   out: nothing; GRPACX/GRPACY moved. Clobbers everything (it is a CALSLT).

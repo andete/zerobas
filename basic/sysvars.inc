@@ -633,16 +633,11 @@ FLD_CUROFF      equ     $EFCF   ; DISK-ONLY: FIELD: the next field's first byte,
                                 ; An ADDRESS, which FIELD writes into each variable's
                                 ; descriptor. FIELD bounds the list by FLD_END.
 LRSET_JUST      equ     $EFD1   ; DISK-ONLY: LSET/RSET: the verb's token, bit 0 = right-justify (1)
-; Console INPUT: the LINEBUF read cursor for linebuf_getbyte (2 B)
-; (basic/input.asm). A 16-bit POINTER: LINEBUF ($F55E) crosses $F600, so a single low
-; byte under `ld h,high LINEBUF` would not reach it.
-INP_CURSOR      equ     $F956    ; console INPUT LINEBUF read pointer (2 B)
 ; --- The line buffers (D-LINEMAX, docs/spec-basic-linemax.md) ---------------
 ; LINEBUF is the reference's own BUF ($F55E, 258 B), where a typed line is read: up to 254 characters plus the 0 end
 ; at $F65C. A longer line has its tail dropped and is stored, with no error (as the VG-8020). A
 ; line of a text file may have 255 (file_line, basic/filestmt.asm). The readers compare
-; only the low byte of the cap, for equality, and console INPUT's cursor is a 16-bit pointer, so no page alignment
-; is needed. (docs/linemax-vg8020-characterization.md §1)
+; only the low byte of the cap, for equality, so no page alignment is needed. (docs/linemax-vg8020-characterization.md §1)
 ; WSTX is BUF's last two bytes ($F65E-$F65F): a cell held across ONE statement's own evaluation lives here (MID$'s /
 ; LSET's target, COLOR's pair, LOCATE's, LET's LHS type, OPEN's device type). No expression reaches them: STRSCR
 ; staging ends at $F65D. Statements never run inside one another, so they share the slot.
@@ -755,9 +750,9 @@ TRAPPEND        equ     $FBD8   ; 1 B = ONGSBF, the published "a trap is pending
 ; clears it, so new_prog is the single writer besides the two statements. It is TRCFLG, the published cell, with
 ; its value: 175 under TRON (in every context), 0 under TROFF.
 TRACEFLAG       equ     $F7C4   ; = TRCFLG: TRON state, 175 = TRON / 0 = TROFF (1 B)
-; --- $E227..$E228 (2 B): FN_RESUME. The cell `LOC_RET` freed -----------------
-; The text behind a string argument (str_arg, basic/filename.asm), for the statement to go on from.
-FN_RESUME       equ     $F6BC   ; cursor past a filename expr (2 B) -- the reference's TEMP2
+; --- $F6BC (2 B): TEMP2, the published cell ------------------------------------
+; Where the text goes on while HL is needed: behind the last operand (basic/expr.asm), and behind a string argument
+; (str_arg, basic/filename.asm). The references keep it there too: evidence/evalcell_probe.out.
 ; LOCATE parses all three arguments and applies them only when all three are valid. Both cells are seeded from the
 ; live cursor, so an omitted axis is re-applied unchanged and needs no present-flag of its own.
 ; --- Phase 1: minimal string-variable store (own-design; see PROVENANCE.md) --
@@ -784,13 +779,11 @@ STRPTR          equ     $FD0E   ; pointer to the [len][bytes] descriptor (2 byte
 RVDESC          equ     $F698               ; [len:1][ptr:2] scratch descriptor (3 B)
                                             ; the reference's DSCTMP; TEMPBASE is the temp pool's exclusive top, never a slot. For a value whose body is not
                                             ; in the heap (a token-stream literal / STRSCR): excluded from GC roots by construction (ptr never lands in
-                                            ; [FRETOP,C)); reused by str_eval_lit/fn_mki/str_inputd/the INPUT#/LINE INPUT#/MERGE STRSCR-store sites. Safe as a
+                                            ; [FRETOP,C)); reused by the string literals, MKI$, INPUT$, READ and INPUT. Safe as a
                                             ; single shared cell because each producer's content is consumed (copied into a heap temp or a variable's heap
                                             ; body) before the next string sub-expression can reuse it.
-; STRSCR is the reference's BUF: staging for INPUT / LINE INPUT / INPUT$, READ, file names and KEY (the string
-; engine itself builds in the heap). Console INPUT's source is the typed line in BUF, so it reads its answer one byte
-; up (inp_readline, basic/input.asm): the splitter's [len] byte has BUF[0] and every kept byte lands at or behind
-; the one just read.
+; STRSCR is the reference's BUF: staging for INPUT$, file names and KEY (the string engine itself builds in the heap). A typed
+; line and an item of a file stand in BUF too, as text with a 0 behind it (basic/input.asm, basic/fileitem.asm).
 ; Evidence: evidence/strscr_census.out, evidence/strscr_probe.out.
 STRSCR          equ     LINEBUF             ; = BUF ($F55E): [len][bytes:STRMAX] staging (256 B)
 ; BUFTX, BUF $F567-$F59F (57 B): cells a statement holds across its own evaluation (FOR / NEXT's working frame, PRINT
@@ -1068,11 +1061,7 @@ SCAN_K          equ     FILNAM+1 ; SCANR's last SCREEN 2 run (2), FILNAM+1 $F867
 ; its claim: under MS-BASIC the selector must not sit in a system variable ($FCAC is
 ; KANAST under Microsoft's BIOS, and a Japanese MSX typed kana after FILES).
 FILES_OP        equ     $EFEB   ; DISK-ONLY: FILES: DISKOP_SEL_FILES / DISKOP_SEL_LFILES, from hkf_run to the end (1)
-; An open file's state is in its block (FILTAB). This is for one statement: the read in progress.
-FCH_RDMODE      equ     $F6A6   ; current read: 0=INPUT# (stop at ','/CR), 1=LINE (1)
-                                ; FLKINP, the reference's "a READ or INPUT statement is being executed"
-IN_RDLEN        equ     WSTX + 1   ; INPUT#/LINE INPUT#: bytes stored so far (1)
-                                ; INPUT # / LINE INPUT # stage at most STRSCR+255 = $F65D
+; An open file's state is in its block (FILTAB).
 ; Disk BSAVE on-disk binary-file header (MSX-BASIC file formats): 7 bytes, then raw
 ; data: [$FE][start:2 LE][end:2 LE][exec:2 LE]. Different from the cassette header
 ; (10x $D0 + 6-char name + addresses); the filename lives in the directory entry.
@@ -1200,7 +1189,7 @@ H_MKD           equ     $FE3A   ; MKD$ handler
 H_FIELD         equ     $FE2B   ; FIELD handler
 ; GET / PUT's record I/O. $FE80 is the cell the CF-3300's disk ROM claims and its
 ; main ROM enters once per GET / PUT, after its own "File not OPEN" check. Our
-; contract: A = 0 GET / 1 PUT, C = the channel, FN_RESUME = the cursor past `#n`;
+; contract: A = 0 GET / 1 PUT, C = the channel, TEMP2 = the cursor past `#n`;
 ; the handler (disk/kernel-chanrand.asm hk_dget) parses `,r` itself, as there.
 ; Evidence: evidence/getputhook_run.out.
 ; MS-BASIC's channel hooks, called as BASIC calls them (docs/archive/disk/disk-basic-hooks.md)
@@ -1327,7 +1316,7 @@ FOR_CUR         equ     BUFTX   ; FOR builds its frame here (25)
 ; Gated to the byte by dimedge-acceptance rows eval-p4-* / eval-p5-*. (docs/spec-basic-deepexpr-guard.md §4)
 ; Evidence: evidence/deepctl_edge_probe.py, evidence/flatedge_probe.py, evidence/guardattr_probe.py,
 ;   evidence/stackcorrupt_run.out.
-STK_EVAL_RESERVE equ   117    ; see stk_guard; checked by stackcorrupt's leaf rows
+STK_EVAL_RESERVE equ   119    ; see stk_guard; checked by stackcorrupt's leaf rows
 ; What a FOR and a GOSUB (or a trap) want free between the variables and SAVSTK, their
 ; own frame of FOR_FRAME / GOSUB_FRAME bytes included: the VG-8020's to the byte, at every
 ; depth. What is left below the frame, 125 and 127 bytes, is more than STK_EVAL_RESERVE and
@@ -1463,7 +1452,7 @@ RND_SEED        equ     RNDX+1  ; packed BCD, MSD-first, 7 bytes ($F858..$F85E)
 ; --- Math float pack, slice F3 S3a RAM ------------------
 ; docs/concepts/variables.md.
 VARTYPE         equ     $F87C   ; var_name_key: the resolved type (2/4/8) of the just-parsed name's suffix
-                                ; (unsuffixed -> the per-letter default type, DEFTBL). Read by ev_f_var/
+                                ; (unsuffixed -> the per-letter default type, DEFTBL). Read by ev_f/
                                 ; ev_f_varptr/ex_let right after var_name_key. Over NLONLY (idle on zerobas and
                                 ; C-BIOS) (1)
 ; --- Math float pack, slice F3 S3b RAM ------------------
@@ -1501,33 +1490,27 @@ MATH_X          equ     FOUTBUF+16      ; SQR's argument, TAN's other half, ^'s 
 MATH_N          equ     FPD_N+12        ; ^'s exponent (int16); the sign of ATN's argument (2)
 MATH_J          equ     FPD_N+14        ; a polynomial's coefficients left, ^'s mode (1)
 ; Overflow ROM dispatch ABI.
-; IX = OVF_ENTRY_BASE_P0 + 3*index selects a tenant; never renumber an index. This file holds the one
+; IX = OVF_ENTRY_BASE_P0 + 3*index selects a tenant. This file holds the one
 ; definition of the overflow ROM ABI; both builds include it.
 OVF_ENTRY_BASE_P0 equ $0040  ; overflow ROM page-0 jp-table base, above the fixed $0038 IM1 vector
                                 ; (the one definition; overflow/equates.inc uses it)
-OVF_IDX_INTTEST   equ 3      ; the interrupt self-test tenant (overflow/overflow.asm ovf_int_selftest): runs EI, spins
+OVF_IDX_INTTEST   equ 1      ; the interrupt self-test tenant (overflow/overflow.asm ovf_int_selftest): runs EI, spins
                                 ; > 1 frame, returns the JIFFY delta in OVF_INT_DELTA (a gate asserts it is >= 1)
 ; Page-1 dispatch. Index 0 (not listed here) is the page-1 ping (overflow/overflow.asm ovf_p1_ping).
 ; Evidence: docs/spec-basic-overflow-rom-mathpack.md §2.
 OVF_ENTRY_BASE_P1 equ $4010  ; overflow ROM page-1 jp-table base (the disk $4010 DSKIO convention)
-OVF_IDX_SQR       equ 1      ; the math functions (overflow/mathfn.asm); their stubs in basic/expr.asm are fn_sqr, fn_atn, ...
-OVF_IDX_ATN       equ 2
-OVF_IDX_EXP       equ 3
-OVF_IDX_LOG       equ 4
-OVF_IDX_POW       equ 5      ; `^`: op_pow (basic/float-arith.asm)
-OVF_IDX_SIN       equ 6
-OVF_IDX_COS       equ 7
-OVF_IDX_TAN       equ 8
-OVF_IDX_RND       equ 9      ; overflow/fp_rnd.asm
-OVF_IDX_TITLE     equ 17     ; title_tenant (overflow/title.asm): the startup header (show_title + banner_text,
+OVF_IDX_MATH      equ 1      ; the math functions (overflow/mathfn.asm), C = which one: fn_math (basic/expr.asm)
+EV_MATH_SQR       equ 6      ; which one: SQR's row in ev_optab (basic/str-engine.asm); RND SIN LOG EXP COS TAN ATN follow it
+EV_MATH_POW       equ 14     ; and `^`: op_pow (basic/float-arith.asm)
+OVF_IDX_TITLE     equ 2      ; title_tenant (overflow/title.asm): the startup header (show_title + banner_text,
                                 ; basic/title.asm). page 1, because its only edge is CHPUT, which is
                                 ; page-0 BIOS and so invisible to a page-0 tenant. No arguments, no result, no
                                 ; RAM state. Only basic/title.asm `show_title` computes IX =
                                 ; OVF_ENTRY_BASE_P1 + 3*OVF_IDX_TITLE.
-OVF_IDX_GRPPRT    equ 29     ; grpprt_tenant (overflow/grpprt.asm): one byte of PRINT # to OPEN "GRP:",
+OVF_IDX_GRPPRT    equ 3      ; grpprt_tenant (overflow/grpprt.asm): one byte of PRINT # to OPEN "GRP:",
                                 ; E = the byte. page 1: it CALSLTs the graphics tenant's plot on this ROM's
                                 ; page 0 (BIOS is page 0).
-OVF_IDX_SCRSTMT   equ 33     ; scr_tenant (overflow/scrstmt.asm): SCREEN / COLOR / WIDTH / KEY, C = the token, HL = the cursor; DE / HL out = the
+OVF_IDX_SCRSTMT   equ 4      ; scr_tenant (overflow/scrstmt.asm): SCREEN / COLOR / WIDTH / KEY, C = the token, HL = the cursor; DE / HL out = the
                                 ; main continuation (main's ex_scr). page 1, calling main back through p1cb.
 ; EXBRSA ($FAF8): the published MSX2 work-area cell for the MSX2 SUB-ROM slot id. Not written: it belongs to the
 ; real MSX2 SUB-ROM, ours is its own (marker "ZB"), and both MSX1 references leave it 0. Our dispatch uses

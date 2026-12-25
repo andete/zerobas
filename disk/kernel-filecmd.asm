@@ -8,8 +8,8 @@
 ; --- hk_kill: KILL's body, run in the disk ROM (disk/docs/hooks/H.KILL.md) ---
 ; Main's ex_kill hands the cursor over and decodes the status; the body is here.
 ;
-;   in   FN_RESUME = the statement cursor, just past the KILL token
-;   out  A = the disposition, decoded by hkn_done; FN_RESUME = the resume cursor;
+;   in   TEMP2 = the statement cursor, just past the KILL token
+;   out  A = the disposition, decoded by hkn_done; TEMP2 = the resume cursor;
 ;        CF = 1 (claimed), which is what chan_gate tests
 ;
 ; No `ei`: measured on a real disk, KILL advances TIME the same with and without one; the verb
@@ -36,7 +36,7 @@ hk_kill:
 
 ; --- hk_name: NAME's body, run in the disk ROM (MSX2 TH hook; disk/docs/hooks/H.NAME.md) ---
 ;
-;   in   FN_RESUME = the statement cursor, just past the NAME token
+;   in   TEMP2 = the statement cursor, just past the NAME token
 ;   out  A = the disposition, decoded by hkn_done; CF = 1 (claimed)
 ;
 ; NAME's outcomes are KILL's three (0 not found, 1 done, 2 mount / I-O), decoded by hkn_done;
@@ -156,7 +156,7 @@ hk_err_exit:
 
 ; --- hk_copy: COPY's body, both halves, in the disk ROM (MSX2 TH hook; disk/docs/hooks/H.COPY.md) ---
 ;
-;   in   FN_RESUME = the statement cursor, just past the COPY token
+;   in   TEMP2 = the statement cursor, just past the COPY token
 ;   out  A = the disposition, decoded by hkn_done; CF = 1 (claimed)
 ;
 ; Dispositions are KILL's 0/1/2 plus 3 = ERR 5. A missing `TO` folds into 3: the CF-3300

@@ -4,20 +4,26 @@
 ; island-font.asm -- island 1: BASIC code in C-BIOS's padding before the font (pad_font..$1BBE).
 ; CLEAN-ROOM: original code, placed in C-BIOS's padding (cbios/src/main_msx1_eu_basic.asm places it).
 
-; --- LEFT$(a$,n), RIGHT$(a$,n), MID$(a$,p[,n]), entered with IX on the token -------------
-; str_arg_open: `(a$,n`: A = E = n, 0..255, HL = the word that keeps a$ (str_hold) while the numbers are evaluated.
+; --- LEFT$(a$,n), RIGHT$(a$,n), MID$(a$,p[,n]), entered with HL on the token -------------
+; str_arg_open: `(a$,n`: A = E = n, 0..255, BC = the word that keeps a$ (str_hold) while the numbers are evaluated.
 str_arg_open:
-                call    ixsp_open
+                rst     $10
+                rst     $08
+                db      '('
                 call    ev_logic
                 call    str_only
-                call    str_hold
                 push    hl
-                call    ev_comma_byte
-                pop     hl
+                call    str_hold
+                ex      (sp),hl
+                rst     $08
+                db      ','
+                call    ev_byte
+                pop     bc
                 ret
-; str_fit: the `)`; HL = a$'s descriptor, A = its length, E = n or the length if that is less.
+; str_fit: HL = the descriptor of BC's a$, A = its length, E = n or the length if that is less.
 str_fit:
-                call    ev_close
+                ld      h,b
+                ld      l,c
                 call    str_resolve
                 ld      a,(hl)
                 cp      e
@@ -26,29 +32,36 @@ str_fit:
                 ret
 str_fn_left:
                 call    str_arg_open
+                rst     $08
+                db      ')'
+                push    hl                  ; [the text]
                 call    str_fit
                 xor     a
                 jr      str_cut
 str_fn_right:
                 call    str_arg_open
+                rst     $08
+                db      ')'
+                push    hl                  ; [the text]
                 call    str_fit
                 sub     e                   ; the start = the length - the count
 str_cut:                                    ; A = the start, E = the count
                 ld      d,a
                 call    str_piece
-                jp      str_is
+                jp      sfi_done
 ; a p past the end gives ""; without n, all the rest.
 str_fn_mid:
                 call    str_arg_open        ; E = p, from 1
                 or      a
                 jp      z,gb_illegal
-                push    hl                  ; [a$]
+                push    bc                  ; [a$]
                 push    de                  ; [a$][p]
                 call    sfm_count
-                call    ev_close
+                rst     $08
+                db      ')'
                 ld      c,e                 ; C = n
                 pop     de
-                pop     hl
+                ex      (sp),hl             ; [the text]
                 call    str_resolve
                 dec     e                   ; E = the 0-based start
                 ld      a,(hl)
@@ -67,11 +80,12 @@ sfm_all:
                 ld      e,c
                 jr      str_cut
 sfm_count:                                  ; E = n behind its `,`; none: 255, never less than what is left
-                call    ev_sp
                 ld      e,$FF
+                ld      a,(hl)
                 cp      ','
                 ret     nz
-                call    ev_comma_byte       ; a call: the stack is the references' here too
+                rst     $10
+                call    ev_byte             ; a call: the stack is the references' here too
                 ret
 
 ; ctl_reset -- no FOR and no GOSUB: SAVSTK is at the stack's bottom, the zero word under STKTOP that ends every search,

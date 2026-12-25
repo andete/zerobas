@@ -88,37 +88,24 @@ usr_index:
                 sub     INT_DIGIT_BASE      ; A = 0..9
                 inc     hl
                 ret
-usi_dflt:                                   ; shared: ev_usr_index's default arm jumps here too
+usi_dflt:
                 xor     a                   ; default USR0
-                ret
-
-; --- ev_usr_index: optional USR number 0..9 from the IX stream -------------
-; The default arm is usr_index's (usi_dflt), shared rather than copied. Safe because
-; that tail touches no index register (this routine walks IX, usr_index walks HL):
-; if usi_dflt ever grows past `xor a` / `ret`, it must stay index-register-free or
-; the two must split.
-; Evidence: evidence/contusr_run.out.
-ev_usr_index:
-                call    ev_sp
-                cp      INT_DIGIT_BASE      ; $11
-                jr      c,usi_dflt
-                cp      $1A+1
-                jr      nc,usi_dflt
-                sub     INT_DIGIT_BASE
-                inc     ix
                 ret
 
 ; usr_ret (the USR routine's return, ev_usr's continuation) sits here to fill the pad in front of the FRMQNT pin.
 usr_ret:
-                ; the result is DAC, typed by VALTYP
-                pop     ix                  ; restore the cursor
+                call    usr_value
+                pop     hl                  ; the text
+                ret
+; usr_value: the operand in hand := the value in DAC, of the type VALTYP. Clobbers A, DE, HL.
+usr_value:
                 ld      a,(VALTYP_PUB)
                 cp      3
                 jr      z,ur_str
                 cp      4
-                jp      z,fac_is_typ     ; a float result is already in FAC (= DAC):
-                cp      8                   ; FACTYP := A, DE = the rounded int
-                jp      z,fac_is_typ
+                ret     z                   ; a float result is where it belongs already
+                cp      8
+                ret     z
                 ld      de,(DAC+2)          ; an integer result
                 jp      set_factyp2      ; FACTYP := 2
 ur_str:                                     ; a string result: DAC+2 = its descriptor
@@ -147,13 +134,13 @@ zb_frmqnt:
                 ret
     ENDIF
 
-; --- ev_usr: USR[n](arg) factor (called from expr.asm ev_f, IX = cursor) ----
-; in:  IX -> the USR token. out: DE = result, IX advanced past ')'.
+; --- ev_usr: USR[n](arg) factor (called from expr.asm ev_f) ----
+; in:  HL -> the USR token. out: DE = result, HL past ')'.
 ev_usr:
-                inc     ix                  ; past USR token
-                call    ev_usr_index        ; A = index 0..9 (IX advanced)
+                inc     hl                  ; past USR token
+                call    usr_index           ; A = index 0..9
                 push    af                  ; save index
-                call    ev_sp
+                call    skip_spaces
                 cp      '('
                 jp      nz,ev_f_empty       ; a bare `A=USR` / `USR1` / `USR+1` is Syntax error
                 call    ev_f_paren          ; the argument, of either type
@@ -164,19 +151,17 @@ ev_usr:
                 ld      a,(FACTYP)
                 cp      3
                 jr      nz,evu_go
-                ld      hl,(STRPTR)
-                ld      (DAC+2),hl
+                ld      de,(STRPTR)
+                ld      (DAC+2),de
 evu_go:
                 pop     af                  ; A = index
-                jr      usr_call            ; perform the call (preserves IX) -> DE
 
-; --- usr_call: call USRTAB[A] with the argument in DAC; the result is DAC ---
-; in:  A = index, DE = argument. out: DE = result. IX (the cursor) preserved.
+; --- call USRTAB[A] with the argument in DAC; the result is DAC ---
+; in:  A = index, DE = argument. out: DE = result. HL (the text) preserved.
 ; A vector of 0 is jumped to: `DEFUSR=0:A=USR(0)` is the MSX reset, as on the CF-3300
 ; (loaders re-boot that way). An unset slot is &H475A, the error entry.
 ; Evidence: evidence/roboirq_fix15.out.
-usr_call:
-                push    ix                  ; the cursor must survive the routine
+                push    hl                  ; the text must survive the routine
                 add     a,a                 ; index * 2 (0..18)
                 ld      hl,USRTAB           ; 8-bit index add -- see usr_setslot's
                 add     a,l                 ; assert for why no carry is possible

@@ -38,10 +38,10 @@ STMT = """PRINTFRE(0)|PRINT0;FRE(0)|PRINT(FRE(0))|PRINTTAB(FRE(0)*0)|PRINTSPC(FR
 FORI=FRE(0)TO9:NEXT|FORI=1TOFRE(0)*0:NEXT|FORI=1TO1STEPFRE(0):NEXT|ONFRE(0)*0GOTO5|POKE&HE001,FRE(0)*0|POKEFRE(0)*0+57345,0|VPOKEFRE(0)*0,0|OUT255,FRE(0)*0|COLORFRE(0)*0+15|LOCATEFRE(0)*0|WIDTHFRE(0)*0+37|SOUND9,FRE(0)*0|MID$(K$,FRE(0)*0+1)="A"|MID$(K$,1)=STR$(FRE(0))|DEFFNA(X)=FRE(0)+X:B=FNA(1)|DEFFNA(X)=X:B=FNA(FRE(0))|SWAPR(FRE(0)*0),B|DIMZ9(FRE(0)*0)|ERRORFRE(0)*0+5|KEY1,STR$(FRE(0))|CLEARFRE(0)*0+500""".replace("\n", "|").split("|")
 ROWS = [("A=" + e) for e in EXPR] + STMT
 # What ours still holds in these, where the references hold the number in the .out file.
-KNOWN = {"A=POINT(FRE(0)*0,1)": 16, "A=POINT(1,FRE(0)*0)": 18, "A=VARPTR(R(FRE(0)*0))": 18, "PRINTTAB(FRE(0)*0)": -2, "PRINTSPC(FRE(0)*0)": -2,
-         "R(FRE(0)*0)=1": 6, "FORI=1TOFRE(0)*0:NEXT": -4, "FORI=1TO1STEPFRE(0):NEXT": -4,
-         "POKE&HE001,FRE(0)*0": 2, "COLORFRE(0)*0+15": 26, "WIDTHFRE(0)*0+37": 24, "SWAPR(FRE(0)*0),B": 6, "DIMZ9(FRE(0)*0)": 4,
-         "KEY1,STR$(FRE(0))": 38, "CLEARFRE(0)*0+500": -2}
+KNOWN = {"A=POINT(FRE(0)*0,1)": 14, "A=POINT(1,FRE(0)*0)": 16, "A=VARPTR(R(FRE(0)*0))": 18, "PRINTTAB(FRE(0)*0)": -2, "PRINTSPC(FRE(0)*0)": -2,
+         "FORI=1TOFRE(0)*0:NEXT": -4, "FORI=1TO1STEPFRE(0):NEXT": -4,
+         "POKE&HE001,FRE(0)*0": 2, "COLORFRE(0)*0+15": 24, "WIDTHFRE(0)*0+37": 22, "DIMZ9(FRE(0)*0)": 6,
+         "KEY1,STR$(FRE(0))": 36, "CLEARFRE(0)*0+500": -2}
 TCL = """set renderer none; set sound_driver null; set throttle off; set save_settings_on_exit false
 set f [open {%s} w]; fconfigure $f -buffering line; set on 0
 debug set_bp 0xE000 {} {if {$on} {puts $f "S [reg SP]"}}

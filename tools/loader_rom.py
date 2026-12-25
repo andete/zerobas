@@ -58,7 +58,7 @@ ex_sprite ex_strig_stmt ex_time_assign ex_troff ex_tron
 ex_on_interval ex_on_key ex_on_sprite ex_on_strig exp_spc exp_tab
 op_pow fn_dskf ev_f_base ev_f_csrlin ev_f_instr ev_f_play ev_f_point ev_f_sprite ev_f_varptr
 fn_cvd fn_cvi fn_cvs fn_eof fn_fpos fn_loc fn_lof fn_pad fn_pos fn_lpos
-ev_fn fn_exp fn_fix fn_log fn_sqr fn_atn fn_sin fn_cos fn_tan fn_rnd
+ev_fn fn_fix fn_math
 str_dski fn_bin fn_oct fn_mkd fn_mki fn_mks
 dr_draw fop_cart fop_cas gr_circle gr_line pch_grp pl_play pl_syntax
 """.split())
@@ -675,10 +675,9 @@ def build(stem, prompt):
     have = {ln[:-1] for ln in body + tail if is_label(ln)}
     tail += [f"{n}: equ {v}" for n, v in sorted(consts.items()) if n not in have]
     stay = {x for x, _ in guards}
-    rooms, low, start = [], [], BASE
+    rooms, low = [], []
     if prompt:
         rooms = low_room([open(VARIANT % v, "rb").read() for v in VARIANTS])
-        start = rooms[0][0]
         small = {ln[:-1] for ln in Loader().build()[0] if is_label(ln)}
         first = {ln[:-1] for ln in body if is_label(ln)} - small
         whole = body + [ln for a in sorted(fixed) for ln in fixed[a]]
@@ -702,6 +701,7 @@ def build(stem, prompt):
         asm(placed[0])                               # the .part file is the last one assembled
         body1, sym, lost = placed
         got = open(stem + ".part", "rb").read()
+        start = min([a for a, _ in rooms if sym[f"low_{a:04X}"] > a] + [BASE])   # the assembler's file starts at the first byte
         if got[BASE - start + 0x1C] >= 0x90:
             break
     for x, g in guards:

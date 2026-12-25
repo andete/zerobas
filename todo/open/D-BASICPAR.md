@@ -92,6 +92,12 @@
         choices `^` makes are in the overflow ROM with its power series. No private cell for a conversion's kind, for the divisor's shifts or for the sign of `\` and
         `MOD`. Division, roots and small conversions gave up part of their lead in speed; every expression measured is still
         faster than on the VG-8020 (evidence/mathspeed_probe.py and .out) but one: `I^3`, 36,600 clocks a pass to its 31,500, and 38,100 before. About 440 bytes less. Total 25,453 bytes.
-        ➡️ Next: expressions; running a program, second pass; files, the devices; `I^3`.
+      ✅ **STEP 3, EXPRESSIONS 2026-12-25**: the text pointer stays in `HL` through a whole expression and waits in `TEMP2` while an operator is looked at, as on the
+        references (evidence/evalcell_probe.py and .out). The nine maths functions have one entry, the disk ROM's six functions one call, and nothing saves `IX` and `IY`
+        for its caller any more. About 660 bytes less.
+      ✅ **STEP 3, `INPUT`, `READ` AND `INPUT #` 2026-12-25**: `READ` and the typed `INPUT` are one loop, and one routine reads an item of a file, whatever the device; the text
+        stands in `BUF` behind a comma, as on the references (evidence/inputbuf_probe.py and .out). Fixed on the way: a file's item of more than 255 characters lost its tail, RETURN
+        alone set the variables to 0, and `1E99` was asked again (evidence/inputtyped_probe.py and .out, `inputtyped-acceptance`). About 260 bytes less. Total 24,537 bytes.
+        ➡️ Next: running a program, second pass; files, the devices; `PLAY` and `DRAW`; `I^3`.
       ➡️ Step 2 is done on the MSX2 machine but for `KEY(n)`'s traps, which work as on MSX1. MSX2+ and turbo R follow the MSX2 machine: on the MSX2+ slot 3 is
         full, and the turbo R's BIOS is about 700 bytes longer before BASIC and keeps `slot0_page1` in page 1.

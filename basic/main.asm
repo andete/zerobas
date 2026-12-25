@@ -58,6 +58,7 @@ BASIC_ORG:      equ     $2BEC
                 include "basic/dacmath.asm"
                 include "basic/strmake.asm"
                 include "basic/strspace.asm"
+                include "basic/fileitem.asm"
                 include "basic/kwpack.inc"
 ; zerobas-overflow discovery recorder + dispatch helper.
                 include "basic/ovfcall.asm"
@@ -373,18 +374,11 @@ sub_first:
 ; DSKBUF_PTR; this does the same with STRSCR at length 0.
 ; H.DSKI is called as MS-BASIC calls it: at the token, HL on it, A = it. The disk
 ; ROM reads `(d,s)`, the sector, and returns past this routine's `call` with HL
-; past `)` (hk_dski). IX / IY are guarded: the evaluator needs both, the CALLF
-; clobbers them.
+; past `)` (hk_dski).
 ; Evidence: evidence/AE_sliceB_hooks2.out.
 str_dski:
-                push    ix
-                pop     hl
-                push    ix
-                push    iy
                 call    dski_hook           ; HL = the text past `)`
                 ei                          ; a CALLF returns with interrupts OFF
-                pop     iy
-                pop     ix
                 push    hl                  ; the cursor past the operand
                 ld      hl,STR_EMPTY
                 ld      (STRPTR),hl
