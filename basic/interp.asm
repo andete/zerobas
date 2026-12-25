@@ -280,7 +280,9 @@ req_operand:
                 dec     hl
                 rst     $10
                 ret     nz
-                jp      loc_missing         ; the statement ends here: ERR 24
+loc_missing:                                ; the statement ends here: Missing operand
+                ld      a,24
+                jp      raise_error
 
 STMT_TABLE_ROWS equ     LOCATE_TOKEN - END_TOKEN + 1   ; the dense keyword-token range $81..$D8, one dw row each
 
@@ -569,8 +571,6 @@ sks_low:
 ; --- stmt_error: unknown statement -- report and return to the prompt -------
 ; A statement-level syntax error is trappable: every malformed statement raises
 ; ERR 2 into an armed `ON ERROR GOTO` handler rather than aborting the RUN.
-; err_msgtab[2] is the syntax error string, so the untrapped output is the plain
-; abort.
 ; Evidence: measured on the VG-8020; docs/spec-basic-graphics-g8.md §7.
 stmt_error:
                 ld      a,2                 ; -> trap if armed, else the identical
@@ -583,16 +583,13 @@ stmt_error:
 type_mismatch_error:
                 ld      a,13                ; ERR 13: type mismatch
                 jr      raise_error
-; The message text is hosted in the overflow ROM tenant (overflow/errmsg.asm, keyed on
-; ERRFLG=13); err_msgtab entry 13 is err_subhosted.
-
 
 ; --- raise_error: the dispatcher (docs/spec-basic-error-handling-s2b-packet.md §5.1) ---
 ; in: A = MSX ERR code (1..23). Never returns to its caller.
 ; Records ERR/ERL (ERRFLG/ERRLIN, sysvars.inc), then decides trap vs abort:
 ; ONELIN==0 (no handler) or ONEFLG!=0 (already inside a handler with no RESUME
 ; yet -> forced abort with the inner message) fall to ra_abort, the abort body
-; (err_msgtab lookup -> fre_abort_low, basic/arrays.asm: the screen, fresh-line
+; (fre_abort_low, basic/arrays.asm: the text, the screen, fresh-line
 ; if mid-line, print the message, and in run mode " in <line>"). Otherwise the
 ; trap is taken: reset SP to the run-loop-clean SAVSTK anchor (the trap fires from
 ; arbitrary call depth; this must precede the jump), capture the erroring
@@ -620,39 +617,10 @@ raise_error:
                 ld      hl,0
                 ld      (FNSP),hl           ; and the saved ones went with the stack
                 call    record_errline
-                ; Resolve the abort-fallback message first (into HL), then decide
-                ; trap vs abort in raise_error_hl, so every error gets the trap
-                ; check.
-rerr_msg:                                  ; a label, zero bytes: `ON ERROR GOTO 0`
-                                           ; inside a handler re-raises the error
-                                           ; that entered it and enters HERE, past
-                                           ; the ERRFLG store (the code is already
-                                           ; the one being re-raised) and past
-                                           ; record_errline, which would rewrite
-                                           ; ERRLIN/DOT from the re-raise's line.
-                                           ; ERR/ERL after the re-raise stay the
-                                           ; original ones.
-                ld      a,(ERRFLG)
-                dec     a                  ; 1-based code -> 0-based index; code 0 wraps
-                                           ; to $FF (>= N, so it too falls to unprintable)
-                cp      ERR_MSGTAB_N       ; index >= N  <=>  code 0 (via $FF) or code > N
-                                           ; (N derived from the table in
-                                           ; basic/missing.asm)
-                jr      nc,rerr_unprintable
-                add     a,a                ; *2 (word table)
-                ld      e,a
-                ld      d,0
-                ld      hl,err_msgtab
-                add     hl,de
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)
-                ex      de,hl              ; HL = the message string
-; --- raise_error_hl: the shared trap decision. in: HL = abort-fallback -----
-; message, ERRFLG/ERRLIN already set. ONELIN is read via DE so HL (the message)
-; survives to the abort path. Take the trap iff a handler is armed (ONELIN!=0) and
-; we are not already inside one (ONEFLG==0); otherwise fall to ra_abort with HL.
-raise_error_hl:
+; --- raise_again: the trap decision, ERRFLG and ERRLIN already set. `ON ERROR GOTO 0` inside a handler
+; raises the error that entered it again and enters here: ERR and ERL stay the original ones. The trap is taken
+; if a handler is armed (ONELIN <> 0) and none is running (ONEFLG = 0).
+raise_again:
                 ei                           ; a raise through p0cb (a statement in
                                              ; the overflow ROM, OPEN / SAVE) abandons its
                                              ; CALSLT, so ovf_call's `ei` never ran;
@@ -660,39 +628,27 @@ raise_error_hl:
                 ld      de,(ONELIN)          ; DE = handler line LINK addr (kept to the end)
                 ld      a,d
                 or      e
-                jr      z,ra_abort           ; no handler armed -> abort with HL's message
+                jr      z,ra_abort           ; no handler armed
                 ld      a,(ONEFLG)           ; tested SECOND: the trap arm leaves with
                 or      a                    ;
                 jr      nz,ra_abort          ; inside a handler, no RESUME -> forced abort
-                ; take the trap (HL message discarded -- a trap prints nothing):
                 ex      de,hl                ; HL = the handler's line
                 ld      a,$FF                ; as the references store here
                 ld      (ONEFLG),a           ; inside a handler now
                 jp      go_line
-ra_abort:                                    ; the abort body (HL = message)
+ra_abort:
                 ; An untrapped abort is a run stop too; record_errline has recorded the failing statement
                 ; for CONT: `10 PRINT"[7]":B=ASC("")` + RUN + CONT re-raises `Illegal function call in 10`
                 ; and does not reprint [7] (docs/spec-basic-cont-record.md §2.1, §3.4).
-                push    hl                   ; the message
                 ; Back to text mode before the message: an untrapped error in
                 ; SCREEN 2 would otherwise print into the bitmap, and only the
                 ; prompt would return to text. txt_mode is the prompt's own rule
                 ; (nothing in SCREEN 0/1); a trapped error never reaches this
-                ; label, so a handler keeps its graphics mode. TOTEXT clobbers
-                ; everything: the message rides the push above.
+                ; label, so a handler keeps its graphics mode.
                 ; Evidence: the VG-8020 shows the message on the text screen.
                 call    txt_mode
-                pop     hl
                 call    hstke                ; an untrapped error, once
                 jp      fre_abort_low
-rerr_unprintable:
-                ; err_subhosted: every code
-                ; past the dense table (the sparse holes and 26..49 / 65..255) goes
-                ; to the tenant with no main-side membership test. The tenant
-                ; answers codes it does not know with its own `Unprintable error`.
-                ld      hl,err_subhosted
-                jr      raise_error_hl       ; through the trap check (ERROR n with a
-                                             ; wild code still traps if a handler is armed)
 ; --- raise_error_forced: like raise_error but always aborts, never traps ---
 ; Used where there is no error context to resume from, so re-entering ONELIN's
 ; handler would be wrong even if one is armed: "RESUME without error" (ERR 22).
@@ -704,28 +660,16 @@ ex_resume_noerr:                    ; ERR 22 entry, falls through into raise_err
                 ld      a,22
 raise_error_forced:                          ; reached only via ex_resume_noerr, A=22
                 call    seterr_rec          ; set ERR and record ERL
-                ld      hl,err_subhosted     ; ERR 22's message text, overflow ROM hosted
                 jr      ra_abort             ; always abort, never trap; via ra_abort (not
                                              ; fre_abort_low) so the forced abort records a
                                              ; resume point too: `10 RESUME`, RUN, CONT
                                              ; re-raises `RESUME without error in 10`
 
 
-; --- err_subhosted: one-byte message body for overflow ROM hosted error texts ------
-; A body of just MSGESC_SUB tells print_msg_stopcr's pm_sub arm (basic/program.asm)
-; to dispatch to the overflow ROM page-1 tenant, which reads ERRFLG and emits the text.
-; err_msgtab's dense holes (12/15/18/19) and rerr_unprintable (the fall-through for
-; every out-of-dense code) point here.
-;
-err_subhosted:  db      MSGESC_SUB
-
 ; --- ex_error: ERROR n statement ----------------------------------------------
 ; The argument's domain is 1..255 (as the VG-8020): 0, >255 and negative values all
 ; raise ERR 5, so the full evaluated value is tested, not just its low byte:
-; D<>0 (>= 256 or negative) OR E==0 -> A=5. In range -> A=E. A code outside
-; err_msgtab goes to the overflow ROM message tenant (overflow/errmsg.asm): it prints the
-; code's text, offers 60..71 to the disk ROM, and answers any other code with
-; `Unprintable error`.
+; D<>0 (>= 256 or negative) OR E==0 -> A=5. In range -> A=E. The code's text: basic/errtext.asm.
 ; Clobbers A, DE, HL.
 ; The order is three shared helpers, as the VG-8020: the expression's own fault
 ; first (`ERROR "A"` 13, bare `ERROR` 24, `ERROR 70000` 6), then the byte range

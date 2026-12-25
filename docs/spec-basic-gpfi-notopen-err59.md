@@ -379,7 +379,7 @@ back to.
   does neither. `exec_stmt` ([`interp.asm exec_stmt`](../basic/interp.asm)) zeroes
   `PRDEST` at the head of **every** statement, so it is already 0 on these paths —
   the clear is redundant here (it exists for errors raised *inside* `PRINT#`'s item
-  loop). `ERRMARK`'s only reader is [`missing.asm els_tc_common`](../basic/missing.asm),
+  loop). `ERRMARK`'s only reader is `missing.asm els_tc_common`,
   which **clears it itself** at line 517 before the call it inspects, so an unset
   landmark from these paths is inert. ✅
 * **Order is unchanged**: `fch_valid` still rejects 0 / >MAXF *before* the mode

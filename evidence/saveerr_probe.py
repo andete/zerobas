@@ -46,7 +46,7 @@ def rows(machine):
     disk = "DISK" in machine or "NMS" in machine
     head = flow.HEAD
     if disk:
-        full_disk(flow.probe_tmp.tmp(f"fileflow-{machine}-DSK") + ".dsk")
+        full_disk(flow.base(machine, "DSK", DISK) + ".dsk")
         if "8250" not in machine and "MSX2" not in machine:      # no clock chip: the date question
             head += 'after time %s {type "\\r"}\n' % ("6.5" if machine.startswith("z") else "18")
     out = []

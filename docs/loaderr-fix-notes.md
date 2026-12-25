@@ -307,7 +307,7 @@ The item said the shape is *"a fourth `BL_STAT` value plus a new error face,
 i.e. a message-table entry"*, that **"zerobas has neither the message nor an ERR
 code for it"**, and that the code is **54**.
 
-* The **message ships**: [`overflow/errmsg.asm`](../overflow/errmsg.asm) `em_bad_filemode`,
+* The **message ships**: `overflow/errmsg.asm` `em_bad_filemode`,
   `db "Bad file mode",0`, migrated by D-MSGMIGRATE.
 * The **ERR code ships and is already raised** — `ld a,61` at
   `basic/strvar.asm` and twice in `basic/field.asm`, and `raise_error`'s sparse

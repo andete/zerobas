@@ -51,7 +51,7 @@ reach**, and both bite.
 
 A span is byte-identical without being *entered* the same way.
 
-* **`sw_illegal`** ([`basic/missing.asm`](../basic/missing.asm)) is entered by
+* **`sw_illegal`** (`basic/missing.asm`) is entered by
   falling off `sw_absent`'s `pop hl`. Aliasing it away needs a `jp` in its place:
   **2 B recovered, not 5.**
 * 🔴 **And the family the survey table ranked fourth is worth almost nothing for
@@ -329,7 +329,7 @@ D-FILESIDE's finding, in a different verb.
 > shape raises `Syntax error` is the kind of detail that only a measurement
 > produces.*
 
-[`basic/missing.asm`](../basic/missing.asm) implements it as
+`basic/missing.asm` implements it as
 `jp sw_illegal ; SWAP A,B,C -> Illegal function call`. **The row is true and its
 generalisation is false**, and one axis the fixture never varied decides it:
 

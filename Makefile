@@ -77,7 +77,7 @@ DEPS  := basic/interp.asm basic/initext.asm basic/title.asm basic/repl.asm \
          basic/field.asm basic/format.asm basic/extdev.asm basic/printusing.asm basic/program.asm basic/float.asm \
          basic/float-arith.asm basic/dacmath.asm basic/biosfnk.asm basic/ovfcall.asm basic/input.asm \
          basic/arrays.asm basic/sound.asm basic/soundstmt.asm basic/play.asm basic/graphics.asm basic/traps.asm \
-         basic/missing.asm basic/trapstmt.asm basic/varfind.asm basic/varwalk.inc \
+         basic/read.asm basic/data.asm basic/onerror.asm basic/locate.asm basic/swap.asm basic/errtext.asm basic/trapstmt.asm basic/varfind.asm basic/varwalk.inc \
          basic/tokenise.asm basic/keyword.asm basic/number.asm basic/kwpack.inc basic/linestore.asm basic/linerange.asm \
          basic/linerefs.asm basic/renum.asm basic/auto.asm basic/numtext.asm basic/numwrite.asm \
          basic/fat-prim-body.inc basic/fat-delete-body.inc \
@@ -130,7 +130,7 @@ OVF_PARTS := overflow/equates.inc overflow/mathfn.asm overflow/fp_rnd.asm basic/
              overflow/bload.asm basic/bload-body.inc \
              overflow/save.asm basic/sv-bsvcas.inc \
              basic/sv-tsb.inc basic/sv-tputw.inc basic/sv-tne.inc \
-             overflow/grstmt.asm overflow/errmsg.asm \
+             overflow/grstmt.asm \
              overflow/title.asm basic/title-body.inc \
              overflow/mcl.asm \
              overflow/math-coeffs.inc basic/sysvars.inc basic/switches.inc cbios/src/hardware.asm cbios/src/systemvars.asm cbios/src/hooks.asm basic/kwtable.inc \
@@ -2869,6 +2869,13 @@ frestack-acceptance: machines
 stmtend-acceptance: machines
 	python3 -u evidence/stmtend_probe.py --check zerobas_MSX1_EU
 
+# --- freshline-acceptance: when an error or a break goes to a new line, as the VG-8020 and the NMS 8250 ---
+freshline-acceptance: machines
+	python3 evidence/freshline_probe.py --check zerobas_MSX1_EU
+# --- errtext-acceptance: the text of each error code and what a handler at H.ERRP or H.ERRF may change, as the VG-8020 and the NMS 8250 -------
+errtext-acceptance: machines
+	python3 -u evidence/errtext_probe.py --check zerobas_MSX1_EU
+
 # --- tapecells-acceptance: a file on tape keeps its position, its buffer and a byte given back where MS-BASIC does, and
 # reads LF, CR and zero bytes as the VG-8020, the CF-3300 and the NMS 8250 do -------
 tapecells-acceptance: machines
@@ -4766,7 +4773,7 @@ disk-mount-check:
 # no string for): it demands the property that makes an omission LOUD -- an
 # UNREADABLE arm carrying the text. Spelling drift against the ROM's own tables
 # is reported ADVISORY, because two probes case-fold ON PURPOSE (D-MSGEXACT).
-# The alphabet is DERIVED from overflow/errmsg.asm + the escape-encoded main strings
+# The alphabet is DERIVED from basic/errtext.asm
 # by probes/lib/errmsg_alphabet.py, whose own known-answer arms run from here.
 # <1 s, read-only, no emulator.
 error-alphabet-check:

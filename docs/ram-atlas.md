@@ -14,7 +14,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 > **Power-on:** the main ROM's writes before any cartridge's INIT are left out of the rows (they are the RAM test and clear, not a use of the RAM). Addresses of the range the main ROM writes at boot, per run: VG plain 12235, VGHBD dos 12235, VGHBD basic 12235, CF dos 12235, CF basic 12235, ZBND plain 3270, ZBD dos 3290, ZBD basic 3290.
 
-728 rows.
+727 rows.
 
 | range | B | VG plain | VGHBD dos | VGHBD basic | CF dos | CF basic | ZBND plain | ZBD dos | ZBD basic | zerobas |
 |---|---:|---|---|---|---|---|---|---|---|---|
@@ -91,11 +91,10 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$DB4A-$DB4A` | 1 |   | D:R B:MDR | B:MDR | D:R B:MDR | B:MDR |   | D:R B:MDR | B:MDR |  |
 | `$DB4B-$DB4B` | 1 |   | D:R B:MDR | B:MDR | D:R B:MDR | B:MD |   | D:R B:MDR | B:MD |  |
 | `$DB4C-$DB4C` | 1 |   | D:R B:MDR | B:MD | D:R B:MDR | B:MD |   | D:R B:MDR | B:MD |  |
-| `$DB4D-$DB4E` | 2 |   | D:R B:MDR | B:MD | D:R B:MDR | B:MDR |   | D:R B:MDR | B:MD |  |
-| `$DB4F-$DB4F` | 1 |   | D:R B:MDR | B:MD | D:R B:MDR | B:MDR |   | D:R B:MD | B:MD |  |
-| `$DB50-$DB50` | 1 |   | D:R B:MDR | B:MDR | D:R B:MDR | B:MDR |   | D:R B:MD | B:MD |  |
-| `$DB51-$DB51` | 1 |   | D:R B:MDR | B:MDR | D:R B:MDR | B:MDR |   | D:R B:MDR | B:MD |  |
-| `$DB52-$DB52` | 1 |   | D:R B:MDR | B:MD | D:R B:MDR | B:MDR |   | D:R B:MDR | B:MD |  |
+| `$DB4D-$DB4F` | 3 |   | D:R B:MDR | B:MD | D:R B:MDR | B:MDR |   | D:R B:MDR | B:MD |  |
+| `$DB50-$DB50` | 1 |   | D:R B:MDR | B:MDR | D:R B:MDR | B:MDR |   | D:R B:MDR | B:MD |  |
+| `$DB51-$DB51` | 1 |   | D:R B:MDR | B:MDR | D:R B:MDR | B:MDR |   | D:R B:MD | B:MD |  |
+| `$DB52-$DB52` | 1 |   | D:R B:MDR | B:MD | D:R B:MDR | B:MDR |   | D:R B:MD | B:MD |  |
 | `$DB53-$DB53` | 1 |   | D:R B:MDR | B:MD | D:R B:MDR | B:MDR |   | D:R B:MD | B:MDR |  |
 | `$DB54-$DB54` | 1 |   | D:R B:MDR | B:MDR | D:R B:MDR | B:MDR |   | D:R B:MD | B:MDR |  |
 | `$DB55-$DB55` | 1 |   | D:R B:MDR | B:MDR | D:R B:MDR | B:MD |   | D:R B:MDR | B:MDR |  |
@@ -740,7 +739,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$FECF-$FECF` | 1 |   | I:D H:D | I:D H:D | I:D H:D | I:D H:D |   | I:D B:DR | I:D |  |
 | `$FED0-$FEFC` | 45 |   |   |   |   |   |   | B:R |   | H_STKE, H_OUTD |
 | `$FEFD-$FF01` | 5 |   | H:D | H:D | H:D | H:D |   | I:D B:DR | I:D | H_ERRP |
-| `$FF02-$FFA6` | 165 |   |   |   |   |   |   | B:R |   | H_READ, H_MAIN, H_CHRG |
+| `$FF02-$FFA6` | 165 |   |   |   |   |   |   | B:R |   | H_ERRF, H_READ, H_MAIN, H_CHRG |
 | `$FFA7-$FFB0` | 10 |   | H:D | H:D | H:D | H:D |   | I:D B:DR | I:D | HPHYD, H_FORM |
 | `$FFB1-$FFC9` | 25 |   |   |   |   |   |   | B:R |   | H_ERRO |
 | `$FFCA-$FFD8` | 15 |   | b:D | b:D | b:D | b:D |   |   |   |  |

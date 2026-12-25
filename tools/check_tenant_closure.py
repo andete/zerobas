@@ -281,8 +281,7 @@ BIOS_RAM_ROUTINES = {"CLPRIM": 0xF38C}
 # hook is 5 bytes of page-3 RAM, a bare `ret` or a CALLF (`rst $30`) into the
 # slot that claimed it, which needs BIOS page 0: mapped under a page-1 tenant
 # and not under a page-0 one (there `rst $30` lands in the overflow ROM), so this
-# list is page 1 only. H_ERRP: overflow/errmsg.asm (errmsg_tenant, index 22)
-# offers a code it does not host to the disk ROM.
+# list is page 1 only. No tenant needs one now but the selftest.
 PAGE1_HOOKS = {"H_ERRP": 0xFEFD}
 
 # (b) the call-back routines. `ld ix,p0_X` hands one of these a main address,

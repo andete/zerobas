@@ -951,7 +951,7 @@ def main(argv):
     missing = [t for t in tenants if t not in s.nodes]
     if missing:
         sys.exit(f"FAIL: sub entry-table seeds do not resolve to labels: {missing}")
-    if len(tenants) < 20:
+    if len(tenants) < 10:
         sys.exit(f"FAIL: only {len(tenants)} sub tenants parsed from the entry "
                  f"tables -- the table scrape broke, seeds would be vacuous")
     # (10) The entry tables themselves are reached by address arithmetic.

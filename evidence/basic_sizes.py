@@ -37,17 +37,17 @@ for rom,s,pref in (("build/zerobas-main-eu.rom","build/zerobas-main-eu.sym",("ba
     print("==",rom,sum(C.values()))
     for f,n in C.most_common(60): print(f"{n:6} {f}",end=" | ")
     print()
-G=[("Running a program: dispatch, GOTO/FOR/IF, program store, CLEAR","basic/(interp|main|program|clear|missing|field|fat|catalias|tokskip-body|tokpay-body|repl|basicrom|usr|mschan|biosfnk).*|overflow/(overflow|lineno|errtrap|mathwrap).asm|basic/(ovfcall|pubent.*)"),
+G=[("Running a program: dispatch, GOTO/FOR/IF, program store, CLEAR","basic/(interp|main|program|clear|locate|swap|onerror|field|fat|catalias|tokskip-body|tokpay-body|repl|basicrom|usr|mschan|biosfnk).*|overflow/(overflow|lineno|errtrap|mathwrap).asm|basic/(ovfcall|pubent.*)"),
 ("Typing and listing: line editor, tokeniser, LIST, keyword table, RENUM","overflow/(lineedit|edctrl|cursor|pgmedit|keystr|readline).asm|basic/(list|tokenise|keyword|kwpack|edscreen|linestore|linerange|linerefs|renum|auto).*"),
 ("Expressions, variables, arrays, DEF FN","basic/(expr|vars|varfind|arrays|deffn).asm|overflow/(deftype).asm|basic/sv-.*"),
 ("Strings and their storage","basic/(str-engine|strvar|strmake|strjoin|strstore|strspace).asm"),
 ("Numbers: arithmetic, conversion, SIN..RND","basic/(float|float-arith|dacmath|format|nisrc|number|numtext|numwrite).*|overflow/(fp_|math).*"),
-("PRINT, PRINT USING, INPUT, READ","basic/(print|printusing|input).*|overflow/(readdata).asm"),
+("PRINT, PRINT USING, INPUT, READ","basic/(print|printusing|input|read|data).*|overflow/(readdata).asm"),
 ("Drawing and sprites","basic/(graphics|screen).asm|overflow/(grstmt|paint|grpprt).asm"),
 ("Screen settings: SCREEN, COLOR, WIDTH, KEY, VDP, BASE","overflow/scrstmt.asm|basic/vdpio.asm"),
 ("DRAW's and PLAY's strings, SOUND, BEEP","basic/(play|soundstmt).*|overflow/(mcl|beep).asm"),
 ("Files, tape and cartridge devices","basic/(files|cload|filename|fileopen|filestmt|save|bload|casmatch|extdev|cal-refill|grpdev).*|overflow/(fatprim|loadsave|tapeprog|casmatch|save|bload|loadwalk).asm"),
-("ON ... GOSUB traps, error messages","basic/(traps|trapstmt|title).*|overflow/errmsg.asm")]
+("ON ... GOSUB traps, error messages","basic/(traps|trapstmt|title|errtext).*")]
 a,b=[c for c in W.values()]; left=set(f for c in W.values() for f in c if not f.startswith("cbios/")); ta=tb=0
 print()
 for n,p in G:

@@ -13,27 +13,8 @@
 ; VG-8020 (docs/keywords/DIM.md, evidence/vartab_run.out).
 
 
-; --- the arrays arc's message strings (err_msgtab) ----------------------------
-; Array errors use the reference's wording ("Subscript out of range" /
-; "Redimensioned array" / "Illegal function call"): the array error surface is exact text
-; (docs/concepts/errors.md), and basic_probe_arrays.py compares the screen
-; tail with the VG-8020 byte for byte. A negative subscript is an Illegal function
-; call too.
-; (docs/spec-basic-msgenc-carve.md §4.4)
-err_illegal_fn_arr:
-                db      "Illegal function call",0
-; No room for a variable, an array or a program line. (No room for a string's
-; characters is Out of string space, ERR 14.) Capitalised like the rest of the array error surface
-; (VG-8020: DIM X(5000) -> "Out of memory"). program.asm's err_mem is an
-; alias of this string, so store_line's crunch-time OOM prints the same text.
-err_mem_arr:
-                db      "Out of memory",0
-; Referenced by absolute address from err_msgtab.
-err_syntax:
-                db      "Syntax error",0
-
 ; --- fre_abort_low: the end of raise_error (interp.asm page 1 jumps here): an error's
-; message, on a fresh line. In: HL = the message.
+; message, on a fresh line.
 ; The abort is depth-independent, like the trap branch in raise_error_hl
 ; (docs/spec-basic-abort-depth.md §4): an error raised one `call` deeper than the
 ; statement handler must not `ret` into the helper's caller, so SP goes back to SAVSTK.
@@ -54,35 +35,30 @@ fre_abort_low:
                 ; line, and a re-raise (`ON ERROR GOTO 0`) names the original one. $FFFF = a typed line,
                 ; which is not named.
                 ; Evidence: evidence/readerl_run.out.
+                call    out_scr             ; the screen, on a new line, before the hooks: a disk ROM prints its text at H.ERRP
+                call    ms_crdonz
+                call    err_text
                 ld      de,(ERRLIN)
 ; --- say_in_line: HL = a message, DE = a line ($FFFF: none) -> " in <line>" behind it, and back to the prompt ---
-; do_break (basic/program.asm) ends here too. The screen starts a fresh line when the cursor is not
-; in column 0 (CSRX is 1-based). The beep is part of the message, a CHR$(7): in front of it on the MSX1
+; do_break (basic/program.asm) ends here too, both on a new line. The beep is part of the message, a CHR$(7): in front of it on the MSX1
 ; references and behind it on the MSX2 ones. It ends in GICINI, so it also stops the music and resets
 ; PLAY's settings.
 ; Evidence: evidence/errbeep_probe.out.
 say_in_line:
                 push    de
-                call    out_scr             ; always on the screen
-                ld      a,(CSRX)
-                cp      2                   ; carry also for 0, the host tests' zeroed RAM
-                call    nc,print_crlf
+                call    H_ERRF              ; its handler may put another text in HL, as on the references
     IF NOT DEFINED MSX2_BASIC
                 ld      a,7
                 rst     $18
-                call    print_msg_stopcr
+                call    print_string
     ELSE
-                call    print_msg_stopcr
+                call    print_string
                 ld      a,7
                 rst     $18
     ENDIF
                 pop     hl
                 call    print_in_line       ; " in <line>"
                 jp      repl_done
-
-; The reference's ERR 21 text. err_msgtab entry 21 (basic/missing.asm) points
-; here, which also makes `ERROR 21` print it.
-err_no_resume:  db      "No RESUME",0
 
 
 ; --- ary_parse_call: BC = the name, D = the type, E = the op (0 use, 1 DIM), HL at the '(' ---

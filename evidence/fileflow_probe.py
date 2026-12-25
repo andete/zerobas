@@ -13,6 +13,7 @@ CLEAN-ROOM: typed lines in; calls at published entries, their registers and work
 import os
 import subprocess
 import sys
+import zlib
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -49,9 +50,14 @@ proc done {s} {global on log f; flush1; set on 0; set t [r16 0xF860]; set p [r16
 """
 
 
-def run(job, head=HEAD):
+def base(machine, dev, lines):
+    """the run's temporary files; a `.dsk` of this name made beforehand is the disk in the drive"""
+    return probe_tmp.tmp(f"fileflow-{machine}-{dev}-{zlib.crc32(lines.encode()):08x}")
+
+
+def run(job, head=HEAD, wait=22):
     machine, (dev, lines) = job
-    out = probe_tmp.tmp(f"fileflow-{machine}-{dev}")
+    out = base(machine, dev, lines)
     fast = machine.startswith("z")
     t = 8.0 if fast else 24.0
     s = [head % out] + ["debug set_bp %d {} {hit %s}" % (a, n) for n, a in AT.items()]
@@ -69,7 +75,7 @@ def run(job, head=HEAD):
         s.append("after time %g {type {%s}}" % (t, l))
         d = t + 0.1 * len(l) + 1
         s.append('after time %g {begin; type "\\r"}' % d)
-        t = d + (22 if dev == "CAS" and "CAS:" in l + "CAS:" * l.startswith(("C", "PRINT#", "INPUT")) else 5 if dev == "DSK" else 2)
+        t = d + (wait if dev == "CAS" and "CAS:" in l + "CAS:" * l.startswith(("C", "PRINT#", "INPUT")) else 5 if dev == "DSK" else 2)
         s.append("after time %g {done {%s}}" % (t, l))
         t += 0.2
     s.append("after time %g {close $f; exit}" % (t + 0.5))

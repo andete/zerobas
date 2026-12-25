@@ -3083,6 +3083,8 @@ evidence/errorarg_run.out	0c1d92f75bdd				unknown
 evidence/errsetgap_probe.out	ec3019d4b08d	evidence/errsetgap_probe.py			inferred	name
 evidence/errsetgap_probe.py	ec3019d4b08d				n/a	
 evidence/errtext6064_run.out	7d1e86fbcc71				unknown	
+evidence/errtext_probe.out		evidence/errtext_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
+evidence/errtext_probe.py					n/a	
 evidence/evaldepth_probe.py	ef186d14ac75				n/a	
 evidence/evalmix_run.out	7baa6a85810c	probes/basic/basic_probe_evalmix.py	Philips_VG_8020		stated	file
 evidence/evalslope_after.out	de3a0e508ef6	probes/basic/basic_probe_logicops.py			inferred	cite:basic/expr.asm
@@ -3381,6 +3383,8 @@ evidence/fremops_run.out	9d550bd409d2	evidence/fremops_probe.py			inferred	cite:
 evidence/freshape_live.out	6a3cf7ac3da6	evidence/freshape_probe.py		Philips_VG_8020	stated	file
 evidence/freshape_probe.py	a31ca9ed4182				n/a	
 evidence/freshape_run3.out	7065ad549413				unknown	
+evidence/freshline_probe.out		evidence/freshline_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
+evidence/freshline_probe.py					n/a	
 evidence/frestack_probe.out	6a3cf7ac3da6	evidence/frestack_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
 evidence/frestack_probe.py	6a3cf7ac3da6				n/a	
 evidence/fspec_knives.py	1e62f692de20				n/a	
@@ -4875,8 +4879,8 @@ evidence/stke_when_zb.out	00f0caf42491	tests/test_hstke.py			inferred	cite:docs/
 evidence/stkedrv_after.out	7f5dbf5b91ed				unknown	
 evidence/stkedrv_before.out	7f5dbf5b91ed	stkedrv_probe.py			inferred	cite:todo/done/D-STKEDRV.md
 evidence/stkedrv_probe.py	7f5dbf5b91ed				n/a	
-evidence/stmtend_probe.out		evidence/stmtend_probe.py		Philips_NMS_8250	stated	file
-evidence/stmtend_probe.py					n/a	
+evidence/stmtend_probe.out	4300032713d6	evidence/stmtend_probe.py		Philips_NMS_8250	stated	file
+evidence/stmtend_probe.py	4300032713d6				n/a	
 evidence/stmteq_after.out	dfa5dfb86430				unknown	
 evidence/stmteq_run.out	dfa5dfb86430				unknown	
 evidence/stmtspeed_probe.py	7d8e5bcb4b7f				n/a	

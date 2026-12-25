@@ -131,6 +131,7 @@ ur_str:                                     ; a string result: DAC+2 = its descr
                 ld      (STRPTR),hl
                 ret
 
+                include "basic/data.asm"
 ; FRMQNT ($542F), MS-BASIC's "evaluate an address" (MSX2 Technical Handbook, App. 2), for code outside BASIC:
 ; HL = the text; out: DE = the value as an address, -32768..65535 (65535 and -1 alike), HL past the expression.
 ; A string is Type mismatch, a value outside the range Overflow, both raised at once.

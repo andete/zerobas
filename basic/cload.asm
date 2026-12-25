@@ -118,9 +118,6 @@ load_commit_prog:
                 or      a                   ; CF clear: loaded
                 ret
 
-err_prog_mem    equ     err_mem             ; shares sl_oom's "Out of memory"
-                                            ; (program.asm): identical bytes.
-
                 include "basic/arrays.asm"
 
 ; newstt_go -- NEWSTT ($4601) for code outside BASIC (basic/vars.asm). That code may have loaded a program first
@@ -134,6 +131,35 @@ newstt_go:
                 call    c,relink            ; one that left that out: the variables still begin inside its text
                 pop     hl
                 jp      exec_stmt
+
+; --- ex_motor: MOTOR | MOTOR ON | MOTOR OFF ---------------------------------
+; Exactly three forms; everything else is a Syntax error (measured, spec §3.5):
+; MOTOR 1, MOTOR 0, MOTOR "ON", MOTOR A, MOTOR ON,OFF, MOTOR ON, -- and, unlike
+; every other ON/OFF statement, MOTOR STOP. So onoff_decode returns which
+; sub-keyword it saw, and the 2-way policy is this caller's single `cp ZTS_STOP`.
+;
+; The body is the BIOS STMOTR ($00F3) with the MSX convention: A=0 stop, A=$FF
+; toggle, otherwise start. ZTS_OFF/ZTS_ON are 0/1 (sysvars.inc), so onoff_decode's
+; answer is the STMOTR argument as it stands.
+ex_motor:
+                ; Not ON/OFF/STOP. A bare MOTOR is the toggle form, but only at a
+                ; statement boundary: `MOTOR 1` and `MOTOR A` must not toggle and
+                ; swallow their argument. onoff_decode returns the original token
+                ; in A on the CF=0 path, so no re-read of (HL) is needed.
+                ld      a,$FF               ; STMOTR: toggle
+                jr      z,mot_go            ; MOTOR alone
+                ld      a,(hl)
+                call    onoff_decode
+                jp      nc,trap_syntax      ; MOTOR 1, MOTOR A
+                cp      ZTS_STOP
+                jp      z,trap_syntax       ; MOTOR STOP is a Syntax error; SPRITE, KEY and STRIG take it
+                inc     hl
+mot_go:
+                push    hl                  ; guard the cursor across the BIOS call
+                call    STMOTR
+                pop     hl
+                ret                         ; continue the line (a bare `ret` would swallow
+                                            ; the rest of it)
 
 ; A Disk BASIC handler frees its string argument's temporary through it (MSX2
 ; Technical Handbook ch.2). Body: zb_frestr (basic/files.asm).
@@ -194,14 +220,12 @@ dpl_dio:
                 call    TAPIOF
                 ld      a,19                ; Device I/O error
                 jp      raise_error
-; dpl_oom -- store overflow: report "Out of memory" with an empty program. Also the tape
-; reader's out-of-memory tail (through p1cb). No Close.
+; dpl_oom -- a program too big for the memory: Out of memory, and no program is left. Also the tape
+; reader's out-of-memory tail (through p1cb).
 dpl_oom:
-                call    new_prog            ; leave a clean (empty) program
-                ld      hl,err_prog_mem
-                call    print_msg
-                scf                         ; CF set: a failed load, so RUN"file" does not run the empty program
-                ret
+                call    new_prog
+                ld      a,7
+                jp      raise_error
 
 ; --- autoexec_run: cold-start AUTOEXEC.BAS auto-run ---
 ; Called once from interp.asm's boot_run, before `jp repl`. A disk ROM's hand-over at the cold H.RUNC has written

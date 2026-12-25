@@ -226,9 +226,8 @@ the VG-8020 does not.
 
 ## Where it lives
 
-`ex_swap` in [basic/missing.asm](../../basic/missing.asm): `sw_operand`
-resolves each operand (creating it if needed), and `sw_types` checks the types, raises error 5 if
-the second one is new, and exchanges the bytes.
+`ex_swap` in [basic/swap.asm](../../basic/swap.asm) looks up both operands (creating them if needed), checks the
+types, raises error 5 if the second one is new, and exchanges the bytes.
 
 ## Related concepts
 

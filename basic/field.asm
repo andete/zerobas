@@ -301,6 +301,7 @@ stmt_table:
                 db      STMT_TABLE_ROWS_CROSS_A_PAGE__ES_IDX_WOULD_CARRY
     ENDIF
                 include "basic/filename.asm"
+                include "basic/swap.asm"
     IF BASICINT_PINS
 ; Pin $72D4: the reference's tape-byte read, CALLED by Demonia (HL is its own
 ; pointer). Black-box on the VG-8020: A = the next byte off the tape, across block
@@ -345,7 +346,8 @@ basicint_tapst:
 ; Illegal function call. Measured diskless: the VG-8020 answers ERR 5 to `LSET A$="X"` and `RSET A$="X"`.
 
 ; MS-BASIC's two newline locations, which a disk ROM's FILES calls (CALBAS) to end its rows: $7323 a new line
-; unless the cursor is at the line's start (TTYPOS 0), $7328 always one (CR LF).
+; unless output is at the line's start (TTYPOS 0; the cursor does not count), $7328 always one (CR LF). The prompt, an error
+; and a break start with it here too. Evidence: evidence/freshline_probe.out.
     IF BASICINT_PINS
                 ds      $7323 - $, $00
     ENDIF
@@ -403,7 +405,7 @@ basicint_run:
 ; Evidence: evidence/basicint_73e5_probe.py.
                 ds      $73E5 - $, $00
 basicint_73e5:
-                jp      basicint_play       ; basic/missing.asm: call PLAY's body, return
+                jp      basicint_play       ; basic/files.asm: call PLAY's body, return
     ENDIF
 
 

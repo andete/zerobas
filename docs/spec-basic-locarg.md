@@ -7,7 +7,7 @@ three sides, both references agreeing on every one.*
 Two filed residuals, one slice, because one pays for the other:
 
 * [`spec-basic-evalchk.md`](spec-basic-evalchk.md) §6.6 priced a **−29 B** carve
-  in `loc_next` ([`basic/missing.asm`](../basic/missing.asm)) and declined it
+  in `loc_next` (`basic/missing.asm`) and declined it
   for want of a denominator;
 * [`spec-basic-onerr0.md`](spec-basic-onerr0.md) §7 priced a **+7 B** `DIRECTF`
   derive at **+7 B against a 0 B wall** and deferred two measured rows.
@@ -324,7 +324,7 @@ K-LA5's 34 both left a live green remainder.
 
 ### 10.1 What landed
 
-* [`basic/missing.asm`](../basic/missing.asm) — `loc_next`'s 29 bytes of inline
+* `basic/missing.asm` — `loc_next`'s 29 bytes of inline
   domain check become `call eval_byte_checked`; `loc_illegal` deleted. The
   refuted header is replaced by what is now true, **including a pointer at the
   `u.*` battery that keeps measuring the apparatus the claim was about**.

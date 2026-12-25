@@ -54,19 +54,19 @@ addresses of the file routines ($6A0E to $73E5) say about 2,500, so 1,000 bytes 
 
 | Part | Main | Our overflow ROM | Today | Target |
 |---|---|---|---|---|
-| Running a program: dispatch, `FOR`, `IF`, program store | 4,343 | 298 | 4,641 | 3,100 |
-| Typing and listing: editor, tokeniser, `LIST`, keyword table | 2,249 | 0 | 2,249 | 2,800 |
-| Expressions, variables, arrays, `DEF FN` | 3,184 | 178 | 3,362 | 2,300 |
+| Running a program: dispatch, `FOR`, `IF`, program store | 4,044 | 298 | 4,342 | 3,100 |
+| Typing and listing: editor, tokeniser, `LIST`, keyword table | 2,244 | 0 | 2,244 | 2,800 |
+| Expressions, variables, arrays, `DEF FN` | 3,126 | 178 | 3,304 | 2,300 |
 | Strings and their storage | 1,919 | 0 | 1,919 | 1,600 |
 | Numbers: arithmetic, conversion, text, `SIN` to `RND` | 3,087 | 1,241 | 4,328 | 3,300 |
-| `PRINT`, `PRINT USING`, `INPUT`, `READ` | 1,187 | 0 | 1,187 | 1,500 |
+| `PRINT`, `PRINT USING`, `INPUT`, `READ` | 1,366 | 0 | 1,366 | 1,500 |
 | Drawing and sprites | 655 | 1,564 | 2,219 | 2,500 |
 | Screen settings | 18 | 490 | 508 | 500 |
 | `PLAY`, `SOUND`, `BEEP`, and the strings of `DRAW` | 78 | 1,442 | 1,520 | 1,000 |
-| Files, tape and cartridge devices | 2,731 | 1,199 | 3,930 | 2,500 |
-| Traps, error messages | 318 | 673 | 991 | 900 |
+| Files, tape and cartridge devices | 2,751 | 1,199 | 3,950 | 2,500 |
+| Traps, error messages | 959 | 0 | 959 | 900 |
 | Glue and the rest | 400 | 61 | 461 | 300 |
-| **Total** | **20,169** | **7,146** | **27,315** | **22,300** |
+| **Total** | **20,647** | **6,473** | **27,120** | **22,300** |
 
 The disk statements' own work is in the disk ROM already; the main ROM has only their heads, which call the disk ROM's hooks. The disk ROM
 is full, so nothing more goes there.
@@ -187,7 +187,10 @@ A statement is entered as on the references ([registers](../evidence/subentry_pr
 and the flags are CHRGTR's; C is the token. It works through its text with SYNCHR (`$0008`, this character and no other) and CHRGTR (`$0010`), and returns
 where it stops. The run loop alone looks at whether the statement ended there: `A=1 B=2` sets A and is then a Syntax error, as on the VG-8020 and the NMS 8250
 ([135 statements](../evidence/stmtend_probe.out)); ours carried out both. The statements a disk ROM does (`FILES`, `KILL`, `FIELD` and so on) have their hook itself in
-the table. `DEFINT` and its like are in the main ROM. This part is at 4,641 bytes against a target of 3,100: `NEXT`, the error and prompt routines are the largest that are left.
+the table. `DEFINT` and its like are in the main ROM. This part is at 4,340 bytes against a target of 3,100.
+
+The error texts are one list in the main ROM, walked from its start, as on the references ([registers and texts](../evidence/errtext_probe.out)): `H.ERRP` and `H.ERRF` are called for
+every error with the list and the text in HL, so a handler can put its own text there. Ours had three tables in two ROMs and never called `H.ERRF`.
 
 ### Functions and `FRE(0)`
 

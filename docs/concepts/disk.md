@@ -485,7 +485,7 @@ tenant over `DSKIO`. `FILES`, `KILL`, `NAME`, `COPY` and `DSKF` cross to the
 disk ROM through hooks (`H_FILE` … `H_DSKF`) answered by `hk_files` …
 `hk_dskf` in [disk/kernel.asm](../../disk/kernel.asm); raw sectors move in
 `sub/dirverb.asm` (deleted by 347452e0; now [`hk_dski` / `hk_dsko`](../../disk/kernel.asm)). Of the error texts,
-[overflow/errmsg.asm](../../overflow/errmsg.asm) has 50–59; 60–71 are in the disk
+[basic/errtext.asm](../../basic/errtext.asm) has 50–59; 60–71 are in the disk
 ROM's `hk_errp`, reached through `H.ERRP`.
 
 ## Related pages

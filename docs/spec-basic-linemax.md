@@ -61,7 +61,7 @@ raising the reference's `Line buffer overflow` — **ERR 25**, measured — and
 storing/executing nothing. `TOKBUF` is sized **315** bytes (314 + terminator).
 
 * Message wording: `Line buffer overflow` (measured verbatim from the screen).
-* `err_msgtab` ([`basic/missing.asm err_msgtab`](../basic/missing.asm)) currently ends at 24;
+* `err_msgtab` (`basic/missing.asm err_msgtab`) currently ends at 24;
   it gains entry 25, and `raise_error`'s range test moves `cp 24` → `cp 25` —
   the same two-places-one-fact pair the ERR-24 entry already noted.
 * The refusal happens at line **entry**, like the existing `TKOVF` float-overflow
@@ -163,7 +163,7 @@ away rather than because it was safe. Consequences:
 2026-07-29). It is a placement question, not a behavioural one: `"Line buffer
 overflow"` + CRLF + 0 is 23 bytes, page 1 has 10 B free, the low region has 32 B,
 and the lean cart has ~68 B. Candidates when the time comes: beside
-`err_missing_operand` in [`missing.asm`](../basic/missing.asm) (the precedent for
+`err_missing_operand` in `missing.asm` (the precedent for
 exactly this constraint), the low region, or rendered sub-side. Measure the walls
 before choosing.
 

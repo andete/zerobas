@@ -132,9 +132,9 @@ stays ERR 7 — an array that will not fit ran out of VARIABLE space.
   what bounds the region. Restoring `ld hl,(FRETOP)` turns both red.
 
 **`basic/interp.asm`** — `err_msgtab` entry 14 currently points at
-`err_unprintable` ([`basic/missing.asm err_msgtab`](../basic/missing.asm)). Point it
+`err_unprintable` (`basic/missing.asm err_msgtab`). Point it
 at a new `out of string space` string. ⚠️ **Put the string where `LOCATE` put
-ERR 24's, not next to the table**: [`basic/missing.asm mot_go`](../basic/missing.asm)
+ERR 24's, not next to the table**: `basic/missing.asm mot_go`
 records that inserting bytes beside `err_msgtab` pushes page 1's dense forward
 `jr`s out of reach.
 

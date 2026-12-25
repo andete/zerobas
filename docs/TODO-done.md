@@ -2482,7 +2482,7 @@ point into it are checked by `make todo-citation-check`.
       AND IT IS DECLINED ON SCOPE — NOT ON A MISSING READING.**~~ Filed
       2026-08-09 by D-EVALCHK
       ([`docs/spec-basic-evalchk.md`](spec-basic-evalchk.md) §6.6).
-      [`basic/missing.asm:237`](../basic/missing.asm:237) is the FOURTH copy of
+      `basic/missing.asm:237` is the FOURTH copy of
       `call eval` / inline `TMISMATCH` test / checked coercion — except the
       coercion is **written out in full** (17 B) instead of called. Replacing
       the lot with `call eval_byte_checked` is **−24 B**, and orphans
@@ -22972,7 +22972,7 @@ the section headings they were written beneath.
       so `ERR` is set and `ON ERROR` traps them. What remains is that zerobas
       has no `Missing operand` message at all.
       🎯 **SO THIS IS NOT A DISK ITEM — IT IS D-MISS-1's OWN OPEN RESIDUAL AT
-      THREE MORE VERBS.** [`basic/missing.asm`](basic/missing.asm)
+      THREE MORE VERBS.** `basic/missing.asm`
       `els_typecheck` already records it for the LET mirror: *"The reference's
       `Missing operand` for those is a THIRD wording zerobas does not produce
       here"* (`A$=` and `A$=+`). One message, one ERR code, five known sites —

@@ -109,7 +109,7 @@ before it writes, and it does not partially apply.
 
 The bottom two were on nobody's list. `Missing operand` is the same ERR 24
 `LOCATE` turned up — the distinct error whose message
-[`basic/missing.asm mot_go`](../basic/missing.asm) had to add because `err_msgtab`
+`basic/missing.asm mot_go` had to add because `err_msgtab`
 stopped at 23.
 
 **The int16/byte stage already agrees exactly.** `-32768` → ERR 5 and `-32769` →

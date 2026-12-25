@@ -572,7 +572,7 @@ region and 6 B free in page 1**. Known cost drivers, none of them sized:
    plausibly near-neutral, *plausibly* being the operative word;
 2. the pool-ceiling arithmetic of §3.2 at every consumer of the ceiling;
 3. **ERR 52 and 59.** `err_msgtab` currently stops at **25**
-   ([`basic/missing.asm err_msgtab`](../basic/missing.asm)). Reaching index 59 as a
+   (`basic/missing.asm err_msgtab`). Reaching index 59 as a
    dense table is 34 more words = **68 B** plus the two message strings, ~100 B
    total — an order of magnitude more than the free space. §7's S-FCH-2 is about
    this.

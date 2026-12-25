@@ -213,11 +213,11 @@ The rung not yet proven is **RAM usage**.
 
 ## Where it lives
 
-- `ex_read` in [basic/program.asm](../../basic/program.asm) parses each target
+- `ex_read` in [basic/read.asm](../../basic/read.asm) parses each target
   and stores the value; `tgt_store_desc` in
   [basic/str-engine.asm](../../basic/str-engine.asm) points a string variable at the
   `DATA` text.
-- `data_item`, also in [basic/program.asm](../../basic/program.asm), finds the next
+- `data_item`, in [basic/data.asm](../../basic/data.asm), finds the next
   item, and a number is read as `VAL` reads it. The position is one published word, `DATPTR` (`$F6C8`): the end
   of the last item, or the zero in front of a line after `RUN` and `RESTORE`.
   `DATLIN` (`$F6A3`) is the number of the item's line.

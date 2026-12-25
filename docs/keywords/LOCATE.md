@@ -129,8 +129,8 @@ writes is not the same.
 
 ## Where it lives
 
-`ex_locate`, `loc_next` (one argument) and `loc_apply_pos` (the clamp) in
-[basic/missing.asm](../../basic/missing.asm).
+`ex_locate`, `loc_next` (one argument) and `loc_apply` (the clamp) in
+[basic/locate.asm](../../basic/locate.asm).
 
 ## Related concepts
 

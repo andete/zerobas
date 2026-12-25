@@ -186,7 +186,7 @@ pool is accepted and leaves `FRE("")` at 0.
 aborts, `FRE("")` still reads **100**. Nothing is partially charged.
 
 This is ERR 14, which
-[`basic/missing.asm err_msgtab`](../basic/missing.asm) currently lists as a **hole**
+`basic/missing.asm err_msgtab` currently lists as a **hole**
 pointing at `err_unprintable` — so the slice must add the message, exactly as
 `LOCATE` had to add ERR 24's.
 

@@ -312,7 +312,7 @@ Why that block is the right 80 B to move, in evidence order:
   [`main.asm`](../basic/main.asm)'s own comment says it was split across both
   regions only because "page 1 could not hold it";
 * **all of its readers are already in main page 1** — `err_msgtab`
-  ([`basic/missing.asm err_msgtab`](../basic/missing.asm), [`record_errline`](../basic/interp.asm)),
+  (`basic/missing.asm err_msgtab`, [`record_errline`](../basic/interp.asm)),
   `dl_overflow` ([`program.asm dl_overflow`](../basic/program.asm)), and files.asm's six
   OPEN reject sites. The move puts the data *beside* its readers;
 * **zero sub-ROM references** — verified for all 8 symbols in the block. No page-1

@@ -10,13 +10,8 @@
 ; The prompt is deliberately "ZB", not the original interpreter's "Ok": zerobas
 ; should never be mistaken for stock MSX-BASIC.
 ;
-; The prompt always starts on a fresh line: the reference opens a line before its
-; prompt whenever the cursor is not at column 0, so `PRINT "A";` reads `A` then
-; `Ok` on two rows (docs/spec-basic-missing-class.md).
-;
-; The newline is conditional. Emitting CRLF every time would put a blank row
-; between ordinary output and the prompt, which the reference does not do; being
-; at column 0 already is being on a fresh line.
+; The prompt starts on a line of its own (ms_crdonz, basic/field.asm): `PRINT "A";` reads `A` then `Ok` on two rows
+; (docs/spec-basic-missing-class.md).
 ;
 ; Clean-room: original code on documented BIOS entry points. No disassembly.
 
@@ -42,10 +37,7 @@ repl:
                 ld      a,(PRMWANT)
                 dec     a                   ; H.READ, before the prompt and its new line;
                 call    nz,H_READ           ; not after a CLOAD (evidence/linein_probe.out)
-                ld      a,(TTYPOS)          ; BASIC's print column decides, not the
-                or      a                   ; cursor: after `PRINT "X";` then
-                call    nz,print_crlf       ; SCREEN 0 the VG-8020 opens a line first
-                                            ; (the prompt on row 2, row 1 blank)
+                call    ms_crdonz
                 call    txt_mode            ; the prompt after a graphics program is
                                             ; read in a text mode on both references
                 call    curlin_direct       ; back at the prompt is direct mode,

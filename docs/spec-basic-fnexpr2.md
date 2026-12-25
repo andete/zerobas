@@ -104,7 +104,7 @@ reference answers one thing at all six verbs.
 `SAVE 1/0` answers **`Division by zero`**. The reference EVALUATES the operand
 and the operand's own fault wins — bit for bit the rule D-MISS-1 measured at the
 LET mirror (`A$=1/0` → `Division by zero`, not `Type mismatch`,
-[`basic/missing.asm`](../basic/missing.asm) `els_typecheck`). A blanket
+`basic/missing.asm` `els_typecheck`). A blanket
 "non-string → ERR 13" would have matched six rows and been wrong on two.
 
 ### 2.1 🔴 The classifier read two of these as SILENCE, twice
@@ -132,7 +132,7 @@ fname_expr:     call    skip_spaces
                 jp      nc,els_tc_common    ; was: jp nc,stmt_error
 ```
 
-`els_tc_common` ([`basic/missing.asm`](../basic/missing.asm)) is D-MISS-1's tail:
+`els_tc_common` (`basic/missing.asm`) is D-MISS-1's tail:
 clear the `ERRMARK` landmark, `eval` the operand as numeric, `check_expr_errors`
 (so the operand's own fault aborts first), then `Syntax error` if nothing parsed
 and `type_mismatch_error` otherwise. It already had two entry points —

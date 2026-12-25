@@ -254,13 +254,17 @@ is armed and none is active, it resets the stack to the run loop's anchor
 in [basic/arrays.asm](../../basic/arrays.asm) prints the message and
 `print_in_line` the ` in <line>`.
 
-Messages are looked up by code: `err_msgtab` in
-[basic/missing.asm](../../basic/missing.asm) covers 1–25, and most of its
-entries defer to the overflow ROM's table, `errmsg_tenant` in
-[overflow/errmsg.asm](../../overflow/errmsg.asm), which also holds 50–59. A code it does
-not hold is offered to the documented error-print hook `H.ERRP` (`&HFEFD`) in
-MS-BASIC's convention: the code in E, the text to print in HL, preset to
-`Unprintable error`. zerobas's disk ROM claims the hook and prints 60–71
+The messages are one list, 1–25 and then 50–59, in [basic/errtext.asm](../../basic/errtext.asm); any
+other code prints the text of 23, `Unprintable error`. `err_text` walks the list, as the reference
+machines do. Before the walk the documented hook `H.ERRP` (`&HFEFD`) is called for every code, with the
+code in E and HL at the 0 in front of the list; a handler may change both, and BASIC then prints text
+number E of the list at HL. Just before the text is printed `H.ERRF` (`&HFF02`) is called with HL at it, for
+an error and for `Break`; a handler that changes HL changes the text. Measured on the VG-8020 and the
+NMS 8250 ([errtext_probe.out](../../evidence/errtext_probe.out)).
+The message starts on a line of its own. BASIC's print column (`TTYPOS`) decides, not the cursor's place, and the new line comes before
+`H.ERRP`, so what a disk ROM prints there stands directly in front of ` in 10`
+([freshline_probe.out](../../evidence/freshline_probe.out), `make freshline-acceptance`).
+zerobas's disk ROM claims `H.ERRP` and prints 60–71
 itself (`hk_errp` in [disk/kernel.asm](../../disk/kernel.asm)), the same way
 under zerobas BASIC and under a machine's own MSX BASIC. Without a disk ROM
 the answer is `Unprintable error`.

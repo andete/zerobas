@@ -33,7 +33,7 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **237** in the MSX standard work area at or above `$F380`.
+* **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **238** in the MSX standard work area at or above `$F380`.
 * **disk** — 108 declared addresses in this project's own workspace `$E000..$F37F` (103 with a machine-readable width), plus **82** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
@@ -504,6 +504,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$FEE4` |  | `basic` | `H_OUTD` | published hook OUTDO calls first (MSX2 TH hook table) |  |
 | `$FEFD` |  | `basic` | `H_ERRP` | error-print hook |  |
 | `$FEFD` |  | `disk` | `H_ERRP` | error-print hook: this ROM prints ERR 60..71 |  |
+| `$FF02` |  | `basic` | `H_ERRF` | called next, and for a break, with HL = the text about to be printed. |  |
 | `$FF07` |  | `basic` | `H_READ` | prompt printed ("Ok" / ZB) |  |
 | `$FF0C` |  | `basic` | `H_MAIN` | about to read a line at command level |  |
 | `$FF48` |  | `basic` | `H_CHRG` | published hook CHRGTR calls first (MSX2 TH hook table) |  |

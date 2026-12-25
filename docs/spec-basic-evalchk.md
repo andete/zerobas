@@ -82,7 +82,7 @@ listed here so the walk is auditable rather than asserted.
 | [`basic/field.asm@4c2831f:310`](../basic/field.asm) `exf_item` | `call eval` / `call check_expr_errors` / `call get_byte_arg` | ✅ **folded** — 9 B → 3 B, **behaviour-identical** (it already had the right order; D-FLDWIDTH put it there) |
 | [`basic/program.asm ex_width`](../basic/program.asm) `ex_width` | `call eval` / inline `TMISMATCH` / `call get_byte_arg` | ✅ **folded** — 13 B → 3 B, and `dfe-ovfdiv`/`dfe-ovfsqr` change |
 | [`basic/clear.asm ex_clear`](../basic/clear.asm) `ex_clear` | `call eval` / inline `TMISMATCH` / `call get_int16_checked` | ✅ **folded** — 13 B → 3 B, and `cl-ovfdiv` changes. **A DIFFERENT COERCION**, which is why the helper has two entry points |
-| [`basic/missing.asm loc_next`](../basic/missing.asm) `loc_next` | `call eval` / inline `TMISMATCH` / the whole two-stage check **written out** | ❌ **DECLINED, WITH ITS READING TAKEN** — §6.6 |
+| `basic/missing.asm loc_next` `loc_next` | `call eval` / inline `TMISMATCH` / the whole two-stage check **written out** | ❌ **DECLINED, WITH ITS READING TAKEN** — §6.6 |
 | [`basic/float-arith.asm eval_chan`](../basic/float-arith.asm) `eval_chan` | `call eval` / `TMISMATCH` / **conditional** coercion / `jp check_expr_errors` | ❌ different shape: the coercion is SKIPPED on a mismatch by design (D-BADFNUM §6) |
 | [`basic/arrays.asm ex_let_arr`](../basic/arrays.asm) `ex_let_arr` | `TMISMATCH` then `FPERR`, both with **stack unwinding** arms (`ela_abort_tm`) | ❌ needs `check_expr_errors_popbc`'s shape, no coercion |
 | [`basic/files.asm fch_check_d`](../basic/files.asm) `fch_check_d` | a channel-number test, no `eval`, no coercion | ❌ |

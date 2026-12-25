@@ -28,7 +28,7 @@ raising drops out of the sweep instead of leaving a stale verdict behind.
 **16 tails.** Two things the first cut got wrong, both caught rather than shipped:
 
 * **A `pop` directly after a `push` is a MOVE, not a discard.** `push ix / pop hl`
-  at [`basic/missing.asm sw_absent`](../basic/missing.asm) was counted as a discard.
+  at `basic/missing.asm sw_absent` was counted as a discard.
   A move has a reader; a discard by definition does not. Fixed, and it is the
   distinction the whole class rests on.
 * **The first pricing counted only the pops.** An aliased-away tail that is
@@ -125,7 +125,7 @@ tails are dead"; the truth was "this arm cannot see them."
 `stmt_error` and `fp_runtime_error` are *not* interchangeable, even though §5
 shows `stmt_error` funnels a pending FPERR into `fp_runtime_error` anyway.
 `stmt_error` additionally stores **`ERRMARK` = `$DD`**, and that cell has a
-reader: [`basic/missing.asm els_tc_common`](../basic/missing.asm) loads it to decide
+reader: `basic/missing.asm els_tc_common` loads it to decide
 "no operand was parsed". Merging the two chains would save 4 B and change that.
 Rejected on the reader, not on a hunch.
 

@@ -344,22 +344,27 @@ mem_set:
 ; Stored numbered-line program: storage, NEW, RUN (defines `dispatch_line`).
                 include "basic/program.asm"
 
-; LOCATE / SWAP / TRON / TROFF / MOTOR. Calls onoff_decode, trap_syntax and
-; ln_div_entry (program.asm), so it follows program.asm.
-                include "basic/missing.asm"
+; The errors' texts
+                include "basic/errtext.asm"
 
-; Message data and raisers
-; ===========================================================================
-; The ERR 6 / ERR 25 message strings are in overflow/errmsg.asm (em_overflow,
-; em_linebuf_overflow), keyed on ERRFLG, and err_bad_filenum / err_file_notopen are
-; em_bad_filenum / em_file_notopen there too. The out-of-table error codes
-; (52/55/58/59/61) all go through `rerr_unprintable` (basic/interp.asm), which
-; raises `err_subhosted`, so they still trap into an armed ON ERROR handler (as measured
-; on the CF-3300).
-; ERR 6 is `Overflow` and ERR 25 is `Line buffer overflow` (lowercase tail), so the
-; two strings cannot share storage.
-; oo_fail_bfn / err_badfnum_raise are in basic/save.asm, err_notopen_raise in
-; basic/list.asm.
+; --- sub_first ---------------------------------------------------------------
+; The key scan on (SCNCNT := 1), then the test that the overflow ROM is there (it does not return if not). interp.asm calls it just before
+; the boot scan runs the cartridges' INITs. No trampoline is installed: the overflow ROM's $0038 goes
+; through the BIOS's own CLPRIM.
+; Evidence: probes/bios/biosl/b5sound.asm.
+sub_first:
+                ld      a,1                 ; key scan on from here
+                ld      (SCNCNT),a
+                ld      a,$F1               ; TRGFLG idle (triggers and space released), as
+                ld      ($F3E8),a           ; the VG-8020 has it when a cartridge starts (its
+                                            ; boot has scanned by then; ours scans from
+                                            ; here; docs/bios/INITIO.md case XI 1)
+                ld      a,11                ; PSG R11 = $0B, as the VG-8020 has it when a
+                out     ($A0),a             ; cartridge starts; its GICINI does not write
+                out     ($A1),a             ; R11, so it is set once, at boot. Register
+                                            ; and value are both 11. No PSG writer runs
+                                            ; from the interrupt yet.
+                jp      try_ovf_slot
 
 ; ===========================================================================
 ; Page-1 half of the per-site stack tests (docs/spec-basic-deepexpr-guard.md; the low

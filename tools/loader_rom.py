@@ -266,7 +266,8 @@ class Loader:
         self.left_out = LEFT_OUT
         if prompt:
             self.left_out = LEFT_OUT - PROMPT_IN
-            del self.own_names["repl"], self.own_names["repl_done"]
+            for n in ("repl", "repl_done", "err_text"):      # the full BASIC's own
+                del self.own_names[n]
             more, _, names = pieces("loader/prompt.asm")
             self.own_names.update((n, i + len(self.own)) for n, i in names.items())
             self.own += more

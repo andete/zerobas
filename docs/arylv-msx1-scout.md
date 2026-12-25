@@ -163,7 +163,7 @@ lvalue-shaped ones:
 | `FIELD` target | [`basic/field.asm@54f6e62:194`](../basic/field.asm) | ⚠️ **UNMEASURED** |
 | `LSET` / `RSET` target | [`basic/field.asm lrset_common`](../basic/field.asm) | ⚠️ **UNMEASURED** |
 | `MID$(…)=` lvalue | [`basic/str-engine.asm@54f6e62:957`](../basic/str-engine.asm) | ⚠️ **UNMEASURED** — its own header already says *"array lvalues deferred"* |
-| `sw_operand` (`SWAP`) | [`basic/missing.asm sw_operand`](../basic/missing.asm) | ✅ **ALREADY HANDLES ARRAYS** — §4 |
+| `sw_operand` (`SWAP`) | `basic/missing.asm sw_operand` | ✅ **ALREADY HANDLES ARRAYS** — §4 |
 
 The four unmeasured rows need a file/`FIELD` fixture rather than a bare boot, so
 they are not free the way this battery's rows were. They are **named, not
@@ -176,7 +176,7 @@ measured, and not silently folded into the scope**.
 `c.let` is green: `A(1)=7` works. So does `SWAP A,Q(0)`. zerobas therefore
 **already accepts an array element as an lvalue target** — in `LET`
 (`ex_let_arr` / `ex_let_arr_str`, [`basic/arrays.asm`](../basic/arrays.asm)) and
-in `SWAP` (`sw_operand` / `sw_array`, [`basic/missing.asm`](../basic/missing.asm))
+in `SWAP` (`sw_operand` / `sw_array`, `basic/missing.asm`)
 — and refuses it in `READ`, `INPUT` and `LINE INPUT`. This is an internal
 inconsistency, not a missing capability, and it is why `c.let` is a positive
 control rather than a curiosity: it is the row that says every red row above is a

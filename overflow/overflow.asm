@@ -16,7 +16,7 @@
 ; it runs in:
 ;   page 1: the math functions (mathfn, fp_rnd), lofu32,
 ;           mcl, casmatch, title,
-;           bload, save, errmsg, readline, cursor,
+;           bload, save, readline, cursor,
 ;           grpprt, edctrl, loadsave, tapeprog, scrstmt, beep, paint.
 ; Besides the tenants this file holds the page-0 interrupt entry (ovf_isr), the
 ; two call-backs into the main ROM (p0cb, p1cb), a boot-gate PING in each page, an
@@ -329,8 +329,9 @@ ovf_p1_table:
                                                 ;   a disk file's 8.3 name; the disk load itself is disk.rom's
                 jp      save_tenant             ; 21 (OVF_IDX_SAVE) the two tape write engines (BSAVE "CAS:", SAVE"CAS:" /
                                                 ;   CSAVE's tokenised writer); only SV_OP and SV_STAT ride
-                jp      errmsg_tenant           ; 22 (OVF_IDX_ERRMSG) prints the ERR codes that are never raised, plus the
-                                                ;   `Unprintable error` fallback; sole input is ERRFLG
+                ret                             ; 22: free
+                nop
+                nop
                 ret                             ; 23: free
                 nop
                 nop
@@ -419,14 +420,6 @@ title_tenant:   ret                             ; from MSX2 on C-BIOS's SETSCR p
 ; disk engines are disk.rom's. The PARSE stays resident (it uses `eval`), so only
 ; SV_OP/SV_STAT ride.
                 include "save.asm"
-
-; Error-message host (index 22, overflow/errmsg.asm; docs/spec-basic-msgsub.md): the
-; ERR codes that are never raised but must still print, plus the out-of-table
-; fallback for every other code main routes here. Page 1 because CHPUT is
-; page-0 BIOS and main's own printer (print_string/print_msg, main page 1) is
-; unreachable from either island. A pure RAM+BIOS leaf with no sub-local
-; callees, so its position here is free.
-                include "errmsg.asm"
 
                 include "overflow/grpprt.asm"
 

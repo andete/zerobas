@@ -49,7 +49,7 @@ call skip_spaces / call is_letter / jp nc,stmt_error        9 B, x10
 *"A name must start here, else Syntax error."* Open-coded at **ten** statement
 entries: `DIM` and `ERASE` ([arrays.asm](../basic/arrays.asm)), `DEF FN`,
 `FIELD`, the disk string-variable parse ([files.asm](../basic/files.asm)),
-`INPUT`, both `SWAP` operands ([missing.asm](../basic/missing.asm)), `FOR` and
+`INPUT`, both `SWAP` operands (missing.asm), `FOR` and
 `READ` ([program.asm](../basic/program.asm)). One 10 B body plus ten 3 B calls
 replaces 90 B.
 

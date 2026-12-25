@@ -280,6 +280,8 @@ do_break:
                                             ; break records and invalidates nothing
                 call    txt_mode            ; `Break in 10` on the TEXT screen (as the VG-8020),
                                             ; as ra_abort does for an error, not into the bitmap
+                call    out_scr
+                call    ms_crdonz
                 ld      hl,brk_msg
                 ld      de,(CURLIN)
                 jp      say_in_line
@@ -322,59 +324,8 @@ print_in_hl:                                ; " in <HL>" + CRLF: RENUM's report
                 call    pil_say
                 jp      print_crlf
 
-; --- print_msg_stopcr / print_msg: the message decoder -------------------------
-; docs/spec-basic-msgenc-carve.md §4.3. Everything >= $20 is a literal, MSGESC_SUB
-; is the one escape (an overflow ROM-hosted message), and the CRLF is emitted here
-; instead of being baked into every message.
-;
-; This cannot go into print_string: print_string also carries user data
-; (BUF, FOUTBUF), so an escape check there would expand a phrase into
-; a user's own program text the moment a string literal contained a CHR$(1).
-; Messages get their own entry.
-;
-; print_msg_stopcr is the body-only primitive and print_msg the CRLF wrapper;
-; print_in_line picks between them. Clobbers A (+ the HL walk);
-; pchar preserves every register, so the abort path's depth-independence
-; (D-CUR-D, basic/arrays.asm) is unchanged.
-print_msg_stopcr:                           ; run mode: body only, no CRLF
-pm_lp:          ld      a,(hl)
-                inc     hl
-                or      a
-                ret     z
-                cp      MSGESC_SUB          ; the overflow ROM-hosted marker -- the only
-                jr      z,pm_sub            ; escape; every other byte is a literal >= $20
-                rst     $18                 ; the screen
-                jr      pm_lp
-
-; --- pm_sub: the body lives in the overflow ROM (docs/spec-basic-msgsub.md §3.1) ----
-; Sub-hosted ERR messages are emitted in overflow ROM PAGE 1 (OVF_IDX_ERRMSG) through
-; BIOS CHPUT. The tenant reads ERRFLG itself, so nothing marshals.
-;
-; Why a copy here: print_string and print_msg
-; are in main page 1, which a page-1 CALSLT switches out, and check_tenant_closure
-; --page1 enforces "no main-page-1 escape". So the overflow ROM cannot call back into this routine, and
-; duplicating a nine-instruction CHPUT loop sub-side is contract-forced.
-;
-; Nothing rides back: the tenant cannot say "not my code" and must answer every code,
-; out-of-table ones with its own `Unprintable error`. That is what lets rerr_unprintable
-; route the whole out-of-dense range here.
-;
-; Its main caller is fre_abort_low (abort path, SP reset). The push/pop fence
-; below makes BC, DE and IX survive, so a new caller need not re-derive that they
-; tolerate the CALSLT clobber.
-pm_sub:         push    bc                  ; the fence: BC/DE/IX survive
-                push    de
-                push    ix
-                push    hl
-                call    sc_inl1
-                db      low (OVF_ENTRY_BASE_P1 + 3*OVF_IDX_ERRMSG)
-                pop     hl
-                pop     ix
-                pop     de
-                pop     bc
-                ret
-
-print_msg:      call    print_msg_stopcr    ; direct mode: body + CRLF
+; --- print_msg: the text at HL and a new line ---
+print_msg:      call    print_string
                 jp      print_crlf
 
 ; --- ex_stop: STOP statement — break and record a CONT resume point ----------
@@ -469,12 +420,6 @@ flb_next:
 flb_no:
                 pop     hl
                 ret
-
-; err_mem is an alias of arrays.asm's err_mem_arr (same "Out of memory" text).
-; The string must stay main-resident because interp.asm's err_msgtab takes its
-; address directly (`dw err_mem`). err_stack and cload.asm's err_prog_mem both
-; `equ err_mem`.
-err_mem         equ     err_mem_arr
 
 ; AUTO is a state of the prompt, AUTFLG, as on the references: a line is typed, stored or refused with an error as any other.
 
@@ -748,9 +693,7 @@ nx_arg:
                 ldir
                 ret
 
-err_stack       equ     err_mem             ; shares sl_oom's "out of memory" text
-; err_noret / err_nofor are overflow ROM-hosted (em_noret, em_nofor; ERRFLG 3 / 1) and
-; reached only through err_msgtab.
+
 
 ; --- ex_restore: RESTORE [<line>] --------------------------------------------
 ; Set the DATA position to the program start, or to a given line. The optional
@@ -868,207 +811,90 @@ fat_io_eof:                                 ; EOF of the disk file whose block i
                 include "basic/tokenise.asm"
 
                 include "basic/auto.asm"
-    IF BASICINT_PINS
-; MS-BASIC's two boot locations an MSX1 disk ROM's H.RUNC handler uses (docs/archive/disk/disk-basic-hooks.md):
-; the word at $7D2F, the start-up screen's routine (STARTUP_SCREEN, basic/sysvars.inc), and $7D31, the version line.
-                ds      $7D2F - $, $00
-    IF DEFINED MSX2_BASIC
-                dw      startup_screen      ; $7D2F
-    ELSE
-                dw      STARTUP_SCREEN      ; $7D2F
-    ENDIF
-                jp      init_ceil           ; $7D31 (basic/files.asm)
-    ENDIF
-; --- ex_read: READ <var> [, <var> ...] ---
-; Fill each variable from the next DATA item, read where it stands in the program, as typed.
-;
-; A target is any variable or array element (docs/spec-basic-readvar.md, docs/spec-basic-arylv.md), as LET and
-; INPUT take it. Its type decides: a number goes through VAL's parse, a string is taken by reference.
-ex_read:
-                ld      de,(DATPTR)
-exr_lp:                                     ; HL = the variable, DE = where reading goes on
-                push    de
-                call    req_letter          ; READ needs a variable
-                call    tgt_parse
-                ex      (sp),hl             ; [the text cursor]
-                call    data_item
-                jr      nc,exr_bad          ; no item left
-                push    hl                  ; [the item's end]
-                ex      de,hl               ; HL = the item, B = its length
-                ld      a,(VARTYPE)
-                cp      DEFTBL_STR
-                jr      z,exr_str
-                call    val_read            ; the item as VAL reads it (`1.5`, `2E3`, `&H10`, 40000)
-                jr      c,exr_nan
-                push    hl                  ; [where the number ended]
-                call    inp_store           ; coerced as LET does (`99999` into A% is Overflow)
-                pop     hl
-                call    nr_char
-                pop     de                  ; the item's end
-                push    de
-                or      a
-                sbc     hl,de
-                jr      nz,exr_syn          ; `12X` stores 12, then is a Syntax error, as on the VG-8020 (evidence/readamp_run.out)
-                jr      exr_next
-exr_str:
-                ld      a,b
-                call    mk_rvdesc
-                call    tgt_store_desc      ; the variable points into the program
-exr_next:
-                pop     de
-                pop     hl
-                call    skip_comma          ; more variables to fill?
-                jr      z,exr_lp
-                ld      (DATPTR),de         ; only now: an error leaves the position where the
-                ret                         ; statement found it, as on the VG-8020
-exr_nan:
-                cp      6                   ; Overflow (`1E99`) is raised as it is
-                jr      z,exr_raise
-exr_syn:
-                ld      hl,(DATLIN)         ; `12X`, `"5"`, `HELLO`: a Syntax error in the DATA line. It is
-                ld      (CURLIN),hl         ; the current line from here on, as on the VG-8020
-                ld      a,2                 ; (evidence/data_error_line.out)
-                jr      exr_raise
-exr_bad:
-                ld      a,4                 ; Out of DATA
-exr_raise:                                  ; no `pop` -- raise_error resets SP
-                jp      raise_error
 
-; --- data_item: the next DATA item ---------------------------------------------
-; in:  HL = DATPTR: the end of the last item read, or the zero in front of the line where the
-;      search starts (RUN, RESTORE). (VARTYPE) = the target's type.
-; out: CF set: DE = the item's first byte, B = its length, HL = its end: a comma if another one
-;      follows. CF clear: no DATA is left. (DATLIN) = the number of the line it is in.
-; Clobbers A, C.
+; --- ex_tron / ex_troff: TRON | TROFF ---------------------------------------
+; A one-byte flag and one hook. Neither takes an argument: `TRON 1` and `TROFF 1`
+; are Syntax errors (measured) because the cursor is left on the argument and
+; exec_stmt's no-entry path rejects it.
+ex_tron:
+                ld      a,175               ; TRCFLG's TRON value (measured, VG-8020)
+                jr      tr_set
+ex_troff:
+                xor     a
+tr_set:
+                ld      (TRACEFLAG),a
+                ret
+
+; --- a ,R program that loads a BASIC program ---------------------------------
+; Such a program is machine code that loads its BASIC program itself and sets the
+; published VARTAB to the program's end. ARYTAB would still sit at the old end, inside
+; the new program's text, so when it lies below VARTAB there are no variables and no
+; arrays. (On the VG-8020 the variables are unusable after such a move too, until the
+; RUN resets them.) The $6CF3 pin comes here too (it jumps to lh_back).
+lh_adopt:                                   ; HL = the statement cursor
+                push    hl
+                ld      hl,(ARYTAB)
+                ld      de,(VARTAB)
+                rst     $20
+                call    c,vars_empty
+                pop     hl
+                ret
+
+    IF TRAPS_T5
+; ===========================================================================
+; INTERVAL (docs/spec-traps-t5-interval.md).
 ;
-; The rule is measured and not symmetric (docs/spec-basic-readvar.md): leading spaces are
-; skipped, then the bytes up to the next comma or the end of the statement are the item, so
-; `DATA PAD  ,X` reads back as 'PAD  '. A leading '"' delimits instead, for a string target
-; only: `DATA "5"` into a number is refused with its quote.
-data_item:
-                ld      a,(hl)
-                cp      ','
-                jr      z,di_item
-                ld      c,DATA_TOKEN
-di_seek:
-                call    tok_skip_to
-                or      a
-                jr      nz,di_item
-                inc     hl                  ; the next line's link
-                ld      a,(hl)
+; INTERVAL is not a keyword. It is a reserved-word compound: `INT` + the literal bytes
+; "ER" + `VAL`, i.e. FF 85 45 52 FF 94 (the same shape as MAXFILES = MAX+FILES in
+; kwtable.inc; byte-identical to the VG-8020's crunch). The crunch finds INT first and the statement layer
+; matches the
+; resulting byte sequence, so both entry points need a literal compare instead of a
+; `cp`.
+
+; --- iv_match: does the cursor spell INTERVAL's compound? --------------------
+;   IN:  HL -> the selector byte AFTER the $FF prefix (the caller consumed it).
+;   OUT: CF=1 -> HL is past the whole compound (on the `=` or the ON/OFF/STOP).
+;        CF=0 -> HL UNMOVED, so the caller's fall-through is undisturbed.
+;   Clobbers A, B, DE.
+iv_match:
+                push    hl
+                ld      de,iv_seq
+                ld      b,5
+iv_m_lp:
+                ld      a,(de)
+                cp      (hl)
+                jr      nz,iv_m_no
                 inc     hl
-                or      (hl)
-                ret     z                   ; the program ends here (CF clear)
-                inc     hl
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)
-                inc     hl
-                ld      (DATLIN),de
-                jr      di_seek
-di_item:
-                rst     $10                 ; past the comma or DATA, and any spaces
-                ld      b,0
-                cp      '"'
-                jr      nz,di_plain
-                ld      a,(VARTYPE)
-                cp      DEFTBL_STR
-                jr      nz,di_plain
-                inc     hl
-                ld      d,h
-                ld      e,l
-di_quoted:
-                ld      a,(hl)
-                or      a
-                jr      z,di_end            ; the line's end closes it too
-                inc     hl
-                cp      '"'
-                jr      z,di_end
-                inc     b
-                jr      di_quoted
-di_plain:
-                ld      d,h
-                ld      e,l
-di_lp:
-                ld      a,(hl)
-                or      a
-                jr      z,di_end
-                cp      ','
-                jr      z,di_end
-                cp      COLON
-                jr      z,di_end
-                inc     hl
-                inc     b
-                jr      di_lp
-di_end:
-                call    skip_spaces         ; after a closing quote: `DATA "A" ,7`
+                inc     de
+                djnz    iv_m_lp
+                pop     de                  ; discard the saved cursor; HL is past
                 scf
                 ret
+iv_m_no:
+                pop     hl                  ; restore -- the caller still needs it
+                or      a                   ; CF = 0
+                ret
+; (iv_seq, which `ld de,iv_seq` reads, lives in basic/graphics.asm.)
 
-; --- ex_on_error: ON ERROR GOTO <line> / GOTO 0 ---
-; (docs/spec-basic-error-handling-s2b-packet.md §5.3.) HL enters on the ERROR token
-; (ex_on has already peeked ON_TOKEN,ERROR_TOKEN).
-; `GOTO 0` disables the handler (ONELIN:=0) and also clears an in-progress handler
-; state (ON ERROR GOTO 0 re-enables normal aborts even from inside a handler). An
-; undefined <line> aborts with "Undefined line number" at definition time. Success
-; falls through to exec_stmt: ON ERROR GOTO is an ordinary non-branching statement,
-; so `ON ERROR GOTO 100:PRINT"x"` still runs the rest of the line.
-; Clobbers A, BC, DE, HL.
-ex_on_error:
-                rst     $10                 ; past ERROR_TOKEN
-                rst     $08                 ; syntax: ON ERROR *GOTO* <line>
-                db      GOTO_TOKEN
-                ; The operand stage has three outcomes, measured on both references
-                ; (docs/spec-basic-onerrgo.md):
-                ;   * no operand (end of line, or `:`) is exactly `ON ERROR GOTO 0`: it disarms,
-                ;     re-raises inside an active handler, and the rest of the line still runs. It
-                ;     routes to oe_disable.
-                ;   * an operand that is not a line number is not read: it disarms the same way, and
-                ;     then the operand is where a statement should end, so outside a handler the
-                ;     statement is a Syntax error, untrapped.
-                ;   * a line number takes the usual path, undefined-line included (ERR 8, trapped).
-                jr      z,oe_disable        ; `ON ERROR GOTO` <eol> or `:` == GOTO 0
-                                            ; (rst $10's own Z: a 0 or a ':')
-                call    is_lref
-                jr      nz,oe_disable       ; present, not a line number
-                call    lref_bc             ; $0E,lo,hi (is_lref said so): BC = the line,
-                                            ; HL past the operand
-                ld      a,b
-                or      c
-                jr      z,oe_disable        ; GOTO 0 -> disable
-                push    hl                  ; [cursor] guard across find_line_bc (which
-                                            ; clobbers HL, returning the match in it)
-                call    goto_find
-                ld      (ONELIN),hl         ; ONELIN := the handler line's LINK address
-                                            ; (as go_line takes it)
-                pop     hl
-                ret
-                                            ; not redirect flow -- continue the same line)
-oe_disable:
-                ld      de,0                ; (DE, not HL -- HL still holds the cursor
-                ld      (ONELIN),de         ; to continue the line with)
-                ; Inside an active handler this re-raises (docs/spec-basic-onerr0.md, both references;
-                ; docs/onerr0-msx1-characterization.md): `ON ERROR
-                ; GOTO 0` executed while ONEFLG is set puts the erroring statement's context back
-                ; and re-raises the error that entered the handler, untrapped (ONELIN is 0 by the
-                ; two instructions above, so raise_error_hl can only abort). The test is on `GOTO 0`,
-                ; not on `ON ERROR`: `ON ERROR GOTO <n>` inside a handler re-arms and runs on.
-                ld      a,(ONEFLG)
-                or      a
-                jr      nz,oe_reraise
-                ; ONEFLG is already 0 on this arm, so no store is needed.
-                ret
-oe_reraise:
-                ; res_ctx (basic/interp.asm) is RESUME's leave-the-handler restore: ONEFLG:=0,
-                ; CURLIN := the erroring statement's line, HL := its place in the text. The re-raise wants
-                ; that context and then an abort instead of a resume, so CONT goes on at the erroring statement
-                ; (and re-raises), whatever the handler recorded since, and rerr_msg raises ERRFLG's code without re-recording ERRLIN.
-                ; Not "disarm, then RESUME": the reference does not re-execute the statement it
-                ; re-raises from (`PRINT"[X]";ASC("")` prints `[X]` once; docs/spec-basic-onerr0.md §4.1).
-                call    res_ctx
-                ld      (SAVTXT),hl
-                call    cont_record
-                jp      rerr_msg
+    ENDIF
+
+; --- ex_ff_stmt: the `$FF <selector>` statement fork ---
+; A statement that starts with a two-byte function token. MID$ ($FF $83) is the
+; string-assignment form; STRIG ($FF $A3) arms the STRIG trap. Anything else falls
+; into ex_mid_stmt's Syntax error, and so does a token that starts no statement (`THEN`, `=`).
+; Both go on with HL on the selector byte and A = it. In: HL on the token, C = it.
+ex_ff_stmt:
+                inc     c
+                jp      nz,stmt_error
+                inc     hl                  ; -> the selector byte
+                ld      a,(hl)
+                cp      STRIG_TOKEN         ; STRIG(n) ON|OFF|STOP
+                jp      z,ex_strig_stmt     ; (entered with HL on the selector)
+    IF TRAPS_T5
+                call    iv_match            ; INTERVAL ON|OFF|STOP
+                jp      c,ex_interval       ; CF=0 leaves HL on the selector, so
+    ENDIF                                   ; ex_mid_stmt's Syntax error is unchanged
+                jp      ex_mid_stmt
 
 ; --- the event-trap statements, in main's low region --------------------------
 ; ON STOP / SPRITE / STRIG / KEY / INTERVAL GOSUB, INTERVAL ON|OFF|STOP, STRIG(n)
@@ -1128,6 +954,17 @@ exs_tail:
                 ; z80flow: targets exec_stmt run_prog end_line_end bp_ret bload_cont ms_bsave ms_bload key_list clr_wipe ex_key_stmt
                 ret                         ; -> the continuation, HL = its cursor
 
+    IF BASICINT_PINS
+; MS-BASIC's two boot locations an MSX1 disk ROM's H.RUNC handler uses (docs/archive/disk/disk-basic-hooks.md):
+; the word at $7D2F, the start-up screen's routine (STARTUP_SCREEN, basic/sysvars.inc), and $7D31, the version line.
+                ds      $7D2F - $, $00
+    IF DEFINED MSX2_BASIC
+                dw      startup_screen      ; $7D2F
+    ELSE
+                dw      STARTUP_SCREEN      ; $7D2F
+    ENDIF
+                jp      init_ceil           ; $7D31 (basic/files.asm)
+    ENDIF
 ; (trap_syntax, the trappable ERR 2 of the trap statements, is an alias of pl_syntax
 ; in basic/aliases-early.inc: its users sit above this file, and pasmo 0.5.3 reads such
 ; an alias as 0 there.)
@@ -1135,58 +972,3 @@ exs_tail:
 ; --- onoff_decode: in basic/files.asm ---
 
 
-    IF TRAPS_T5
-; ===========================================================================
-; INTERVAL (docs/spec-traps-t5-interval.md).
-;
-; INTERVAL is not a keyword. It is a reserved-word compound: `INT` + the literal bytes
-; "ER" + `VAL`, i.e. FF 85 45 52 FF 94 (the same shape as MAXFILES = MAX+FILES in
-; kwtable.inc; byte-identical to the VG-8020's crunch). The crunch finds INT first and the statement layer
-; matches the
-; resulting byte sequence, so both entry points need a literal compare instead of a
-; `cp`.
-
-; --- iv_match: does the cursor spell INTERVAL's compound? --------------------
-;   IN:  HL -> the selector byte AFTER the $FF prefix (the caller consumed it).
-;   OUT: CF=1 -> HL is past the whole compound (on the `=` or the ON/OFF/STOP).
-;        CF=0 -> HL UNMOVED, so the caller's fall-through is undisturbed.
-;   Clobbers A, B, DE.
-iv_match:
-                push    hl
-                ld      de,iv_seq
-                ld      b,5
-iv_m_lp:
-                ld      a,(de)
-                cp      (hl)
-                jr      nz,iv_m_no
-                inc     hl
-                inc     de
-                djnz    iv_m_lp
-                pop     de                  ; discard the saved cursor; HL is past
-                scf
-                ret
-iv_m_no:
-                pop     hl                  ; restore -- the caller still needs it
-                or      a                   ; CF = 0
-                ret
-; (iv_seq, which `ld de,iv_seq` reads, lives in basic/graphics.asm.)
-
-    ENDIF
-
-; --- ex_ff_stmt: the `$FF <selector>` statement fork ---
-; A statement that starts with a two-byte function token. MID$ ($FF $83) is the
-; string-assignment form; STRIG ($FF $A3) arms the STRIG trap. Anything else falls
-; into ex_mid_stmt's Syntax error, and so does a token that starts no statement (`THEN`, `=`).
-; Both go on with HL on the selector byte and A = it. In: HL on the token, C = it.
-ex_ff_stmt:
-                inc     c
-                jp      nz,stmt_error
-                inc     hl                  ; -> the selector byte
-                ld      a,(hl)
-                cp      STRIG_TOKEN         ; STRIG(n) ON|OFF|STOP
-                jp      z,ex_strig_stmt     ; (entered with HL on the selector)
-    IF TRAPS_T5
-                call    iv_match            ; INTERVAL ON|OFF|STOP
-                jp      c,ex_interval       ; CF=0 leaves HL on the selector, so
-    ENDIF                                   ; ex_mid_stmt's Syntax error is unchanged
-                jp      ex_mid_stmt

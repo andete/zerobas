@@ -15,7 +15,7 @@
       rule at the filename position, and a blanket ERR 13 would have matched six
       rows and been wrong on two.
       💰 **The item priced 0–3 B and it cost ZERO**: `els_tc_common`
-      ([`basic/missing.asm`](../../basic/missing.asm)) already IS that whole tail
+      (`basic/missing.asm`) already IS that whole tail
       (clear ERRMARK → `eval` → `check_expr_errors` → `Syntax error` if nothing
       parsed, else `type_mismatch_error`) and already had two entry points that
       each pop their own saved word before falling in. `fname_expr` has none to

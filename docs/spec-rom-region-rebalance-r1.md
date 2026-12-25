@@ -79,7 +79,7 @@ slice must not violate:
 2. **Zero sub-ROM references.** Verified for all 8 named symbols: `sub/` mentions
    none of them. Nothing sub-side can be reading the block at all.
 3. **Every reader is already main page 1** — `err_msgtab`
-   ([`basic/missing.asm err_msgtab`](../basic/missing.asm),
+   (`basic/missing.asm err_msgtab`,
    [`basic/interp.asm@860d1bc:949`](../basic/interp.asm)), `dl_overflow`
    ([`program.asm dl_overflow`](../basic/program.asm),
    [`dl_overflow`](../basic/program.asm)), and files.asm's six OPEN reject sites. A

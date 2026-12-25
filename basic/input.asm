@@ -434,7 +434,18 @@ exp_pos_arg:
 ; exp_pos_syn is an alias of pl_syntax (`ld a,2 / jp raise_error`); its equ is in
 ; basic/aliases-early.inc.
 
+; inpc_redo_p1: ?Redo from start, then the WHOLE statement again, its prompt
+; included (the VG-8020 shows `P1? ` after the ?Redo). SAVTXT is this statement's
+; untouched start (exec_stmt captures it on entry), so re-executing it prints the
+; prompt as the first time. A bad field on a `??` line comes here too, and starts
+; over from the first variable. Stack: [varstart] over the return-free jp.
+inpc_redo_p1:
+                ld      hl,msg_redo
+                call    print_msg           ; "?Redo from start" (CRLF emitted)
+                ld      hl,(SAVTXT)
+                jp      go_stmt
                 include "basic/renum.asm"
+                include "basic/locate.asm"
     IF BASICINT_PINS
                 ds      $6627 - $, $00
 ms_strini_ent:                              ; $6627: STRINI

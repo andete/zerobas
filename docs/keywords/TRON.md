@@ -186,8 +186,8 @@ the documented work area while doing it.
 
 ## Where it lives
 
-`ex_tron` and the trace printer `trace_line` are in
-[basic/missing.asm](../../basic/missing.asm); the trace is called from the
+`ex_tron` is in [basic/program.asm](../../basic/program.asm) and the trace printer `trace_line` in
+[basic/strvar.asm](../../basic/strvar.asm); the trace is called from the
 program loop `run_program` in [basic/program.asm](../../basic/program.asm), on
 the path that enters a line from the top. The on/off flag is `TRACEFLAG`,
 cleared by `NEW`.

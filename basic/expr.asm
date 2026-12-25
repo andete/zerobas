@@ -959,6 +959,7 @@ ev_ret_e:                                   ; the answer is A, 0..255
                 ld      d,0
                 jp      set_factyp2
                 include "basic/keyword.asm"
+                include "basic/onerror.asm"
     IF BASICINT_PINS
 ; Fixed entry $4EF8: some machine-code programs `ret` into this address of the
 ; reference's BIOS area and rely on its behaviour: one stack word taken, DE and HL

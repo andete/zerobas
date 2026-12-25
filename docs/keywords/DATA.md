@@ -203,7 +203,7 @@ The rung not yet proven is **RAM usage**.
   statement at run time;
   [basic/tokenise.asm](../../basic/tokenise.asm) stores the items as typed when
   the line is entered. Both track quotes.
-- `data_item` in [basic/program.asm](../../basic/program.asm) finds the next item. The position is one published word, `DATPTR` (`$F6C8`): the end
+- `data_item` in [basic/data.asm](../../basic/data.asm) finds the next item. The position is one published word, `DATPTR` (`$F6C8`): the end
   of the last item, or the zero in front of a line after `RUN` and `RESTORE`.
   `DATLIN` (`$F6A3`) is the number of the item's line.
 

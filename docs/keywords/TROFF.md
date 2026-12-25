@@ -138,7 +138,7 @@ the documented work area while doing it.
 
 ## Where it lives
 
-`ex_troff` in [basic/missing.asm](../../basic/missing.asm) clears the
+`ex_troff` in [basic/program.asm](../../basic/program.asm) clears the
 `TRACEFLAG` byte that the program loop in
 [basic/program.asm](../../basic/program.asm) checks before each line.
 

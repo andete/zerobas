@@ -2,7 +2,7 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 
 ; ovfboot.asm -- the boot-time half of the zerobas-overflow plumbing: try_ovf_slot, which looks
-; whether our overflow ROM is there (called from sub_first, at the end of basic/missing.asm).
+; whether our overflow ROM is there (called from sub_first in basic/main.asm).
 ;
 ; These routines come from basic/ovfcall.asm. They live in main page 1, not the
 ; page-0 low region, which is kept for what a page-1 tenant or the ISR must reach

@@ -1,7 +1,7 @@
 # D-SWAP3 — `SWAP`'s third operand is the statement boundary, not a bespoke check
 
 **Date:** 2026-08-24. **Commit:** (this slice). **Fix:** delete SWAP's
-third-operand rejection block in [`basic/missing.asm`](../basic/missing.asm) and
+third-operand rejection block in `basic/missing.asm` and
 let `exec_stmt`'s generic statement-boundary guard reject the leftover. **Cost:
 −23 B — a MAIN page-1 CARVE** (page-1 free 68 → 91 B, read from
 `make basic-reloc`). References: Philips VG-8020 and National CF-3300.

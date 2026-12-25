@@ -1280,8 +1280,9 @@ H_FIELD         equ     $FE2B   ; FIELD handler
 ; MS-BASIC's channel hooks, called as BASIC calls them (docs/archive/disk/disk-basic-hooks.md)
 H_LOF           equ     $FE9E   ; LOF of the file at the block HL, into DAC
 
-; H_ERRP: the errmsg tenant offers a code it does not host to this cell with A = ERR;
-; the disk ROM claims it and prints the disk codes (68..70) it hosts, CF=1 when it did.
+; H_ERRP: called for every error that is reported, with E = the code and HL = the list of texts (basic/errtext.asm);
+; the disk ROM prints the text of its own codes, 60..71, through it.
+; H_ERRF: called next, and for a break, with HL = the text about to be printed.
 ; NEWKEY ($FBE5): the published MSX key-matrix work area, 11 rows, ACTIVE LOW
 ; (0 = pressed; C-BIOS seeds it $FF at boot). Row 6 bit 0 is SHIFT. The KEY trap
 ; itself needs no hook: the BIOS keyboard scan diverts a trapped function key on
@@ -1709,13 +1710,6 @@ OVF_IDX_SAVE      equ 21     ; save_tenant (overflow/save.asm): the two tape wri
                                 ; (SV_OP_BSV_CAS / SV_OP_SAV_CAS); BSAVE / SAVE to disk are disk.rom's. page 1.
                                 ; The parse stays resident (it calls `eval`), so nothing but SV_OP/SV_STAT rides;
                                 ; IX = OVF_ENTRY_BASE_P1 + 3*OVF_IDX_SAVE.
-OVF_IDX_ERRMSG    equ 22     ; errmsg_tenant (overflow/errmsg.asm): the fourteen ERR codes zerobas never raises
-                                ; but must still print. page 1: its only outward edge is CHPUT, page-0 BIOS,
-                                ; invisible to a page-0 tenant, and main's own printer (print_string / print_msg,
-                                ; main page 1) is unreachable from a page-1 CALSLT. Nothing marshals: the sole
-                                ; input is ERRFLG. Reached from print_msg_stopcr's MSGESC_SUB arm (basic/
-                                ; program.asm `pm_sub`), the only site that computes IX =
-                                ; OVF_ENTRY_BASE_P1 + 3*OVF_IDX_ERRMSG.
 OVF_IDX_GRPPRT    equ 29     ; grpprt_tenant (overflow/grpprt.asm): one byte of PRINT # to OPEN "GRP:",
                                 ; E = the byte. page 1: it CALSLTs the graphics tenant's plot on this ROM's
                                 ; page 0 (BIOS is page 0).
@@ -1729,18 +1723,6 @@ OVF_IDX_SCRSTMT   equ 33     ; scr_tenant (overflow/scrstmt.asm): SCREEN / COLOR
 ; real MSX2 SUB-ROM, ours is its own (marker "ZB"), and both MSX1 references leave it 0. Our dispatch uses
 ; OVF_SLOT. Kept as a documented address (MSX2 TH work-area map).
 ; Evidence: evidence/subsig_probe.out.
-
-; --- D-MSGENC: error-message phrase escapes -- RETIRED BY DT-6 ----------------
-; The error-message phrase escapes no longer exist: every message is plain text, and only MSGESC_SUB (below)
-; is a special byte.
-
-; --- D-MSGSUB: the overflow ROM-HOSTED marker (docs/spec-basic-msgsub.md §3.1) -----
-; A message body that is just this byte means "the text lives in the overflow ROM page-1 tenant OVF_IDX_ERRMSG,
-; keyed on ERRFLG"; print_msg_stopcr's pm_sub arm dispatches and the tenant emits through BIOS CHPUT. Main keeps
-; the CRLF and the run-mode " in <line>" suffix.
-; It is the only byte below $20 a message body may contain (tests/test_msgenc.py refuses any other control
-; byte); the decoder tests it and pchars everything else.
-MSGESC_SUB      equ     6       ; body = this byte alone -> the overflow ROM tenant
 
 ; --- D-WSZERO S11 (2026-10-15): the host-fit guards ---------------------------
 ; Transient cells moved into idle published bytes. Each guest's last byte must stay below its host's next

@@ -125,6 +125,7 @@ pl_blank:
 
                 include "basic/linerefs.asm"
 
+                include "basic/read.asm"
 ; --- newstt ($4601): the next statement, for code outside BASIC -------------------
 ; A Disk BASIC handler leaves a statement by SP := (SAVSTK), HL := past the statement
 ; (its ':' or the line's end), `jp $4601`

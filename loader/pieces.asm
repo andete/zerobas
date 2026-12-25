@@ -51,25 +51,25 @@ autoexec_run:
                 jp      ex_run_file
 
 ; --- errors: a number, no texts ------------------------------------------------
-rerr_msg:
-                jp      rerr_unprintable
-
-pm_sub:
-                push    bc
-                push    de
-                push    hl
-                ld      hl,pm_error
-                call    print_string
+; Out: HL = "Error " and ERRFLG's number
+err_text:
                 ld      a,(ERRFLG)
-                ld      l,a
-                ld      h,0
-                call    ln_div_entry
-                pop     hl
-                pop     de
-                pop     bc
+                ld      e,a
+                ld      d,0
+                call    line_text
+                ex      de,hl
+                ld      hl,pm_error + 5
+                ld      b,6
+et_copy:
+                dec     de
+                ld      a,(hl)
+                ld      (de),a
+                dec     hl
+                djnz    et_copy
+                ex      de,hl
                 ret
 pm_error:
-                db      "Error ",0
+                db      "Error "
 
 ; a routine of the second ROM, its address in IX. Out: Z iff its A is 0, CF=0
 ovf_call:

@@ -236,9 +236,8 @@ been able to rate `ERROR`'s test programs.
 
 `ex_error` in [basic/interp.asm](../../basic/interp.asm) checks the range and
 hands the code to `raise_error` in the same file, which records `ERR`/`ERL`
-and either jumps to the handler or stops the program. The common messages are
-`err_msgtab` in [basic/missing.asm](../../basic/missing.asm); the rarer ones
-live in the overflow ROM, [overflow/errmsg.asm](../../overflow/errmsg.asm).
+and either jumps to the handler or stops the program. The messages are
+one list, in [basic/errtext.asm](../../basic/errtext.asm).
 
 ## Related concepts
 

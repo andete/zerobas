@@ -1,0 +1,13 @@
+# command: python3 evidence/freshline_probe.py Philips_VG_8020 Philips_NMS_8250
+# / a new line, * the beep, ^ CLS, @ a cursor move, <ERRP> <ERRF> the hooks; a column per machine: Philips_VG_8020 Philips_NMS_8250
+ERROR5	@<ERRP><ERRF>*Illegal function call in 10/Ok/	@<ERRP><ERRF>Illegal function call* in 10/Ok/
+PRINT"A";:ERROR5	@A/<ERRP><ERRF>*Illegal function call in 10/Ok/	@A/<ERRP><ERRF>Illegal function call* in 10/Ok/
+PRINT"A";:STOP	@A/<ERRF>*Break in 10/Ok/	@A/<ERRF>Break* in 10/Ok/
+PRINT"A";:CLS:ERROR5	@A/<ERRP><ERRF>*Illegal function call in 10/Ok/	@A/<ERRP><ERRF>Illegal function call* in 10/Ok/
+LOCATE5,5:ERROR5	@@/<ERRP><ERRF>*Illegal function call in 10/Ok/	@@/<ERRP><ERRF>Illegal function call* in 10/Ok/
+PRINT"A";:LOCATE0:ERROR5	@A@<ERRP><ERRF>*Illegal function call in 10/Ok/	@A@<ERRP><ERRF>Illegal function call* in 10/Ok/
+PRINT"A";:POKE&HF661,0:ERROR5	@A<ERRP><ERRF>*Illegal function call in 10/Ok/	@A<ERRP><ERRF>Illegal function call* in 10/Ok/
+POKE&HF661,3:ERROR5	@/<ERRP><ERRF>*Illegal function call in 10/Ok/	@/<ERRP><ERRF>Illegal function call* in 10/Ok/
+PRINT"A";:SCREEN0:ERROR5	@A/<ERRP><ERRF>*Illegal function call in 10/Ok/	@A/<ERRP><ERRF>Illegal function call* in 10/Ok/
+PRINT"A";:POKE&HF661,0:STOP	@A<ERRF>*Break in 10/Ok/	@A<ERRF>Break* in 10/Ok/
+POKE&HF661,3:STOP	@/<ERRF>*Break in 10/Ok/	@/<ERRF>Break* in 10/Ok/

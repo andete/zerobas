@@ -12,7 +12,7 @@
       ([`evidence/unnamed_outcome_sweep.py`](../../evidence/unnamed_outcome_sweep.py),
       [`evidence/unnamed_outcome_sweep.out`](../../evidence/unnamed_outcome_sweep.out)).
       Denominator is the ROM's OWN table — every `db "…",0 ; ERR n` in
-      [`sub/errmsg.asm`](../../overflow/errmsg.asm), **30 messages** — so it cannot drift
+      `sub/errmsg.asm`, **30 messages** — so it cannot drift
       from what the machine can print.
       ```
       probes with a <NO OUTPUT> bucket            53
