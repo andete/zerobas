@@ -36,7 +36,7 @@ files are left out, and a device name is listed: `FILES "CON"` prints `CON` on b
 
 ## Evidence
 
-[the FILES page, with its measurements](https://github.com/andete/zerobas/blob/87bf68ca0f25/docs/keywords/FILES.md) · [the LFILES page, with its measurements](https://github.com/andete/zerobas/blob/cf7944b0b44b/docs/keywords/LFILES.md)
+[the FILES page, with its measurements](https://github.com/andete/zerobas/blob/f92299d4ed43/docs/keywords/FILES.md) · [the LFILES page, with its measurements](https://github.com/andete/zerobas/blob/cf7944b0b44b/docs/keywords/LFILES.md)
 
 ## Not yet measured
 
