@@ -126,6 +126,10 @@ def assemble_main(rom, sym):
                     "cbios/src/main_msx1_eu_basic.asm", rom, sym], cwd=ROOT, check=True, capture_output=True)
 
 
+# routines that take a variable's type from VARTYPE; a test gives it as a=
+_BY_TYPE = ("var_find_typed", "var_alloc_or_find", "var_load_fac", "ary_find", "ary_erase", "str_get_key")
+
+
 class Machine:
     # rom_base is mandatory and has no default, so that no test asserts against
     # an image at the wrong place. Name the base at the call site: MAIN_BASE the
@@ -163,9 +167,6 @@ class Machine:
         # it ($8001), so seed it here the same way.
         if "TXTTAB" in self.sym and "TXTBASE" in self.sym:
             self.poke_w(self.sym["TXTTAB"], self.sym["TXTBASE"])
-        # The cold start leaves no FN call running (basic/usr.asm); an unset cell would read as formals.
-        if "FN_FEND" in self.sym and "FN_PAREA" in self.sym:
-            self.mem[self.sym["FN_FEND"]] = self.sym["FN_PAREA"] & 0xFF
         # The disk ROM's block reads copy through P1_BLIT, the page-3 routine its
         # INIT installs (install_p1blit); a test that never runs INIT would call
         # zeroed RAM, so install it here.
@@ -598,6 +599,8 @@ class Machine:
         cpu = self.cpu
         for k, v in regs.items():
             setattr(cpu, k, v)
+        if name_or_addr in _BY_TYPE:    # the name's type is in VARTYPE, where var_name_key leaves it
+            self.mem[self.sym["VARTYPE"]] = regs.get("a", 3)
         if not keep_sp:
             cpu.sp = 0xF380     # keep_sp=True: reuse the caller's stack (nested run,
         sp0 = cpu.sp            #   e.g. the subrom bridge) so it doesn't stomp it
@@ -613,9 +616,13 @@ class Machine:
         cpu.pc = name_or_addr if isinstance(name_or_addr, int) else self.sym[name_or_addr]
         entry = name_or_addr if isinstance(name_or_addr, str) else f"{name_or_addr:#06x}"
         steps = 0
-        # A run ends at the prompt (repl_done), which takes the stack back itself: for a call that is its end too.
-        prompt = self.sym.get("repl_done")
-        while cpu.pc != _SENTINEL and cpu.pc != prompt:
+        # A run ends at the prompt, which takes the stack back itself: for a call that is its end too. (ended = which entry.)
+        prompt = {self.sym.get(n): n for n in ("repl", "repl_quiet", "repl_tape")}
+        self.ended = None
+        while cpu.pc != _SENTINEL:
+            if cpu.pc in prompt:
+                self.ended = prompt[cpu.pc]
+                break
             fn = self.traps.get(cpu.pc)
             if fn is not None:
                 fn(self)               # model the trapped routine's effect

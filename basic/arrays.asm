@@ -58,7 +58,7 @@ say_in_line:
     ENDIF
                 pop     hl
                 call    print_in_line       ; " in <line>"
-                jp      repl_done
+                jp      repl
 
 
 ; --- ary_parse_call: BC = the name, D = the type, E = the op (0 use, 1 DIM), HL at the '(' ---
@@ -67,13 +67,12 @@ say_in_line:
 ; Overflow), and a negative one is Illegal function call at once, before the next is read, as on the
 ; VG-8020 (`A(-1,1/0)`). A malformed list is Syntax error.
 ; A subscript can itself use an array, so the values and the name stay on the stack until the ')';
-; only then are the ARY_ cells written. Any number of dimensions fits. An error resets the stack.
+; only then is DIMFLG written. Any number of dimensions fits. An error resets the stack.
 ; Stack between two subscripts: [count], the values with the last on top, [name], [type:op], [return].
 ; Clobbers A, BC, IX.
 ; Evidence: evidence/vartab_run.out.
 ary_op0_vt:                                 ; an element of the array BC of type (VARTYPE), HL on the `(`
                 ld      a,(VARTYPE)
-ary_op0_resolve:                            ; the same, A = the type
                 ld      d,a
                 ld      e,0                 ; not DIM: makes the array on its first use
 ary_parse_call:
@@ -98,7 +97,7 @@ apsub_lp:
                 cp      ')'
                 jp      nz,ev_f_empty
                 rst     $10
-                ld      (ARY_CUR),hl
+                ex      de,hl               ; DE = the text cursor
                 pop     bc
                 jp      ary_apply
 
@@ -155,7 +154,6 @@ ex_erase:
                                             ; DEFTBL_STR for a `$` name and a DEFSTR-bare
                                             ; one alike
                 push    hl
-                ld      a,(VARTYPE)
                 call    ary_erase
                 pop     hl
                 call    skip_comma
@@ -174,7 +172,7 @@ ev_f_arr:
                 push    hl
                 pop     ix                  ; IX = cursor (ev_f_var's return contract)
                 ex      de,hl               ; HL = elem addr = the value field (DE dead)
-                ld      a,(ARY_TYPE)
+                ld      a,(VARTYPE)
                 jp      vlf_value           ; var_load_fac's value-field read:
                                             ; FACTYP, then DE = int16 or FAC
 
@@ -190,9 +188,8 @@ ev_f_arr:
 ; --- str_eval_arr: a string array element as an operand ---------------------
 ; BC = key, HL = the cursor at `(` (from ev_f_svar, basic/strvar.asm). STRPTR := the element,
 ; which is a descriptor already: every consumer reads it in place. A subscript error
-; raises inside ary_op0_resolve.
+; raises inside ary_op0_vt.
 str_eval_arr:
-                ld      a,DEFTBL_STR
-                call    ary_op0_resolve     ; HL=cursor, DE=elem_addr
+                call    ary_op0_vt          ; HL=cursor, DE=elem_addr
                 ld      (STRPTR),de
                 jp      str_eval_ok

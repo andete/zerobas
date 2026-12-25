@@ -25,28 +25,28 @@ dbl_uint equ 03505H
 dac_dbl equ 034E2H
 dac_sng equ 03560H
 flt_to_int16 equ 032BBH
-raise_now equ 01A53H
+raise_now equ 01A56H
 ovf_isr_main equ 00B18H
 
 ; --- page-0 call-back (p0cb) targets: zerobas-overflow's p0cb / p1cb reach these through CLPRIM, never by absolute address ---
 p0_chrgtr equ 00194H   ; main's chrgtr
 p0_stmt_ret equ 04177H   ; main's stmt_ret
-p0_gb_illegal equ 0442BH   ; main's gb_illegal
-p0_ex_key_stmt equ 0705BH   ; main's ex_key_stmt
+p0_gb_illegal equ 04429H   ; main's gb_illegal
+p0_ex_key_stmt equ 07056H   ; main's ex_key_stmt
 p0_stmt_error equ 04267H   ; main's stmt_error
 p0_raise_error equ 0426FH   ; main's raise_error
 p0_loc_missing equ 04108H   ; main's loc_missing
 p0_str_arg equ 071B0H   ; main's str_arg
-p0_eval_byte_arg equ 0440DH   ; main's eval_byte_arg
-p0_cas_sel equ 05C03H   ; main's cas_sel
+p0_eval_byte_arg equ 0440BH   ; main's eval_byte_arg
+p0_cas_sel equ 05C02H   ; main's cas_sel
 p0_key_list equ 05AB0H   ; main's key_list
 p0_req_operand equ 04105H   ; main's req_operand
 p0_coord_first equ 0579CH   ; main's coord_first
 p0_parse_coord equ 057ABH   ; main's parse_coord
 p0_gfx_mode_gate equ 05EA7H   ; main's gfx_mode_gate
-p0_gfx_attr_fg equ 05ECCH   ; main's gfx_attr_fg
+p0_gfx_attr_fg equ 05EC8H   ; main's gfx_attr_fg
 p0_gfx_eval_int16 equ 05EB0H   ; main's gfx_eval_int16
 p0_stmt_must_end equ 051B5H   ; main's stmt_must_end
-p0_eval equ 0498BH   ; main's eval
-p0_str_eval_desc equ 049B5H   ; main's str_eval_desc
-p0_stk_room equ 03F7BH   ; main's stk_room
+p0_eval equ 04989H   ; main's eval
+p0_str_eval_desc equ 049B3H   ; main's str_eval_desc
+p0_stk_room equ 03F6EH   ; main's stk_room

@@ -103,9 +103,7 @@ cld_end:
                 call    TAPIOF
                 call    hrunc
                 call    run_reset
-                ld      a,1
-                ld      (PRMWANT),a         ; a prompt without H.READ, as on the reference
-                jp      end_line_end
+                jp      repl_tape
 cld_full:
                 call    TAPIOF
                 call    new_prog

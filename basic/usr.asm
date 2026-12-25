@@ -39,11 +39,6 @@ clear_usrtab:
                 ; SAVTXT names at a line's start, as MS-BASIC keeps it (rp_ran, basic/program.asm).
                 ld      a,':'
                 ld      (KBFMIN),a
-                ; FN_FEND is the "an FN call is in progress" gate every scalar
-                ; reference consults (basic/varfind.asm); this is its cold-boot
-                ; reset (raise_error resets it on every fault).
-                ld      a,low FN_PAREA
-                ld      (FN_FEND),a
                 ; ASPCT1 / ASPCT2 read $100 / $100 on the VG-8020 from the prompt on
                 ; (GTASPC returns them; C-BIOS never sets them).
                 ld      hl,$0100

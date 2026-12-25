@@ -65,7 +65,7 @@ exdf_run:
                 call    req_letter          ; the one thing a DEF validates: `DEF FN1(X)` /
                                             ; `DEF FN(X` -> ERR 2
                 call    var_name_key        ; BC = key, HL past the name + suffix
-                ld      a,(VARTYPE)         ; FNA / FNA% / FNA! / FNA$ are four distinct
+                                            ; FNA / FNA% / FNA! / FNA$ are four distinct
                                             ; functions, as for variables
                 push    hl                  ; [defptr] -- the body starts HERE
                 set     7,b                 ; the FN namespace
@@ -131,49 +131,20 @@ dfv_done:
 ; in:  IX -> the FN token.
 ; out: IX past the call; the result as an operand leaves it (FACTYP, DE / FAC / STRPTR).
 ;
-; FN_BASE.. holds the running call: its cells, then its formals laid out as variables, up to
-; FN_FEND. A call saves that block on the stack, under a link: (FNSP) -> [the next saved
-; block:2][the block], whose size follows from its own FN_FEND. The string collector follows the
-; links (basic/strspace.asm), and an error drops them all (raise_error).
+; Its cells are MS-BASIC's own, used as there (evidence/fncall_probe.out). PARM1 holds the running call's formals, laid
+; out as variables, PRMLEN bytes of them. The arguments are worked out in the caller's scope, so each waits on the stack as a
+; 12-byte entry [type][name:2][value:8][its number] until the last one is there; a string waits as the address of its
+; temporary, which the collector knows. They become the formals in PARM2, the last one first: of two formals with one name the
+; later one is found, as on the VG-8020. Then the caller's block, PRMSTK, PRMLEN and PARM1, goes on the stack, PRMSTK := its
+; place there, and PARM2 is copied over PARM1. The string collector follows PRMSTK (basic/strspace.asm), and an error drops
+; all blocks (raise_error).
 ;
-; The arguments are worked out in the caller's scope, so each waits on the stack as a 12-byte
-; entry [type][name:2][value:8][its number] until the last one is there. A string waits as the
-; address of its temporary, which the collector knows.
-;
-; The stack a call takes is the references' to the byte, as FRE(0) shows it: 14 bytes and the
-; caller's formals while the definition runs, 16 and 12 for each waiting argument while one is
-; worked out (evidence/frestack_probe.out, probes/basic/basic_probe_fnram.py).
+; The stack a call takes is the references' to the byte, as FRE(0) shows it (evidence/frestack_probe.out,
+; probes/basic/basic_probe_fnram.py).
 ;
 ; The first fault wins: an undefined name, then per argument its own faults, its type, a tenth
 ; argument, and the punctuation of the two lists.
 ev_fn:
-                ld      a,(FN_FEND)
-                sub     low FN_BASE
-                ld      c,a
-                ld      b,0                 ; BC = the block's size
-                ld      h,b
-                ld      l,b
-                sbc     hl,bc
-                add     hl,sp
-                ex      de,hl               ; DE = where it goes
-                ld      hl,(STREND)
-                push    bc
-                ld      bc,STK_EVAL_RESERVE
-                add     hl,bc
-                pop     bc
-                sbc     hl,de
-                jp      nc,out_of_memory
-                ex      de,hl
-                ld      sp,hl
-                ex      de,hl
-                ld      hl,FN_BASE
-                ldir
-                ld      hl,(FNSP)
-                push    hl                  ; [the next saved block]
-                ld      (FNSP),sp
-                ld      hl,(TEMPPT)
-                push    hl                  ; [TEMPPT at the call]
-
                 push    ix
                 pop     hl
                 inc     hl                  ; past the FN token
@@ -181,9 +152,11 @@ ev_fn:
                 call    var_name_key
                 push    hl
                 pop     ix                  ; IX = the call, past the name
-                set     7,b                 ; the name as DEF FN stored it
                 ld      a,(VARTYPE)
-                ld      (FN_RTYPE),a
+                ld      hl,(TEMPPT)
+                ld      h,a
+                push    hl                  ; [the function's type, TEMPPT's low byte]
+                set     7,b                 ; the name as DEF FN stored it
                 call    var_find_typed
                 ld      a,18                ; Undefined user function
                 jp      nc,raise_error
@@ -198,54 +171,35 @@ ev_fn:
                 ld      a,(hl)
                 cp      '('
                 jp      nz,fn_body          ; no formals: the call has no list either
-                inc     hl
-                ld      (FN_PTR),hl
                 call    ev_sp
                 cp      '('
                 jp      nz,stmt_error
                 inc     ix
-                jr      fn_formal
-
-; the call's end: the caller's block and temporaries come back
-fn_result_as_is:
-                pop     hl
-                ld      (TEMPPT),hl
-fn_leave:                                   ; DE may be the result
-                ld      ix,(FN_PTR)
-                pop     hl
-                ld      (FNSP),hl
-                ld      hl,0
-                add     hl,sp               ; HL = the saved block
-                ld      a,(hl)              ; its FN_FEND
-                sub     low FN_BASE
-                ld      c,a
-                ld      b,0
-                push    de
-                ld      de,FN_BASE
-                ldir
-                pop     de
-                ld      sp,hl
-                ret
-
-    IF BASICINT_PINS
-; $5597, MS-BASIC's GETYPR: the type in VALTYP as flags (a disk ROM's FIELD, LSET, RSET and MKI$ family)
-                ds      $5597 - $, $00
-                rst     $28
-                ret
-    ENDIF
 fn_formal:
-                push    bc                  ; [the number read so far]: becomes the entry's last two bytes
+                inc     hl
+                push    hl                  ; [the formal], three times: an argument has 16 bytes on the stack on the
+                push    hl                  ; references, and FRE(0) shows it
+                push    hl
+                push    bc                  ; [the number read so far]
                 call    set_factyp2
-                call    ev_logic            ; a call in the argument puts the cells back
-                push    de                  ; an integer
-                ld      hl,(FN_PTR)
+                call    ev_logic
+                pop     bc
+                pop     hl
+                pop     hl
+                pop     hl
+                push    bc                  ; the entry's last two bytes
+                push    de                  ; [an integer]
                 call    req_letter
                 call    var_name_key
-                ld      (FN_PTR),hl
                 pop     de
-                ld      hl,2-FN_ENTRY
-                add     hl,sp
-                ld      sp,hl               ; HL = the entry
+                push    hl                  ; the entry's other ten
+                push    hl
+                push    hl
+                push    hl
+                push    hl
+                push    hl                  ; [the definition]
+                ld      hl,2
+                add     hl,sp               ; HL = the entry
                 ld      a,(VARTYPE)
                 ld      (hl),a
                 inc     hl
@@ -258,6 +212,13 @@ fn_formal:
                 ld      a,(VARTYPE)
                 call    var_store_val
                 jr      fn_arg_done
+
+    IF BASICINT_PINS
+; $5597, MS-BASIC's GETYPR: the type in VALTYP as flags (a disk ROM's FIELD, LSET, RSET and MKI$ family)
+                ds      $5597 - $, $00
+                rst     $28
+                ret
+    ENDIF
 fn_arg_str:
                 push    hl
                 call    str_own             ; HL = its temporary
@@ -267,44 +228,42 @@ fn_arg_str:
                 inc     hl
                 ld      (hl),d
 fn_arg_done:
-                ld      hl,FN_ENTRY-1
+                ld      hl,FN_ENTRY+1
                 add     hl,sp
                 ld      b,(hl)
+                pop     hl
                 inc     b
                 ld      a,FN_MAXP
                 cp      b
                 ld      a,5                 ; Illegal function call
                 jp      c,raise_error
-                ld      hl,(FN_PTR)
                 call    skip_spaces
-                inc     hl
-                ld      (FN_PTR),hl
                 ld      c,a
                 call    ev_sp
                 inc     ix
                 cp      c
-                jp      nz,stmt_error
+                jr      nz,fn_syntax
                 cp      ','
-                jr      z,fn_formal
+                jp      z,fn_formal
                 cp      ')'
+fn_syntax:
                 jp      nz,stmt_error
-
-; The entries become the block's formals, the last one first: of two formals with one name the
-; later one is found, as on the VG-8020.
+                inc     hl
 fn_body:
                 call    skip_spaces
                 cp      EQ_TOKEN
                 jr      nz,fn_noeq          ; a definition without `=` works
                 inc     hl
 fn_noeq:
-                ld      (FN_PTR),hl
-                ld      de,FN_PAREA
+                push    hl                  ; [the body]
+                ld      hl,2
+                add     hl,sp               ; HL = the last entry
+                ld      de,PARM2
                 inc     b
                 jr      fn_bind_next
 fn_bind:
                 push    bc
-                ld      hl,2
-                add     hl,sp               ; HL = the entry
+                push    hl
                 ld      b,0
                 ld      c,(hl)
                 push    bc                  ; [the value's size]
@@ -327,50 +286,100 @@ fn_bind:
 fn_bind_num:
                 ldir
 fn_bind_drop:
+                pop     hl
+                ld      c,FN_ENTRY
+                add     hl,bc
                 pop     bc
-                ld      hl,FN_ENTRY
-                add     hl,sp
-                ld      sp,hl
 fn_bind_next:
                 djnz    fn_bind
-                ld      a,e
-                ld      (FN_FEND),a
-                ld      hl,(FN_PTR)
-                ld      (FN_PTR),ix         ; from here on: where the call ends
-                push    hl
+                pop     bc                  ; the body
+                ld      sp,hl
+                push    ix                  ; [where the call ends]
+                push    bc
                 pop     ix
+                ld      hl,-PARM2
+                add     hl,de
+                ld      (PRMLN2),hl
+                ; the caller's block to the stack
+                ld      hl,(PRMLEN)
+                ld      bc,4
+                add     hl,bc
+                ld      b,h
+                ld      c,l
+                ld      hl,0
+                or      a
+                sbc     hl,bc
+                add     hl,sp
+                ex      de,hl               ; DE = where it goes
+                ld      hl,(STREND)
+                push    bc
+                ld      bc,STK_EVAL_RESERVE
+                add     hl,bc
+                pop     bc
+                sbc     hl,de
+                jp      nc,out_of_memory
+                ex      de,hl
+                ld      sp,hl
+                ex      de,hl
+                ld      hl,PRMSTK
+                ldir
+                ld      (PRMSTK),sp
+                ld      hl,PRMLN2           ; and the formals into place, their length first
+                ld      de,PRMLEN
+                ld      c,(hl)
+                inc     c
+                inc     c
+                ldir
                 call    set_factyp2
                 call    ev_logic
                 call    ev_sp
                 push    ix
                 pop     hl
-                call    stmt_must_end
-                                            ; Syntax error in the call
-                ld      a,(FN_RTYPE)
+                call    stmt_must_end       ; Syntax error in the call
+                ld      a,(FACTYP)
+                cp      3
+                jr      nz,fn_leave
+                call    str_own             ; a formal's string is gone in a moment
+                ex      de,hl               ; DE = its temporary
+fn_leave:
+                push    de
+                ld      hl,2
+                add     hl,sp               ; HL = the caller's block
+                ld      de,PRMSTK
+                ldi
+                ldi
+                ld      c,(hl)
+                ld      b,0
+                inc     c
+                inc     c
+                ldir
+                pop     de
+                ld      sp,hl
+                pop     ix
+                pop     hl
+                ld      c,h                 ; C = the function's type
+                ld      h,high TEMPPOOL
+                ld      (TEMPPT),hl
+                ld      a,c
                 call    fn_match
                 jr      nz,fn_result_num
-                call    str_own
-                pop     de                  ; DE = TEMPPT at the call
-                push    de
+                ld      (STRPTR),hl
+                ex      de,hl
                 ld      bc,3
                 ldir                        ; the result is the only temporary left
-                pop     hl
-                ld      (STRPTR),hl
                 ld      (TEMPPT),de
-                jp      fn_leave
+                ret
 fn_result_num:                              ; A = the result's own type
-                ld      hl,FN_RTYPE
-                cp      (hl)
-                jp      z,fn_result_as_is
-                ld      a,(hl)
-                ld      hl,FN_PAREA+3       ; free from here on
+                cp      c
+                ret     z
+                ld      a,c
+                ld      hl,PARM2            ; free from here on
                 push    hl
                 push    af
                 call    var_store_val
                 pop     af
                 pop     hl
-                call    vlf_value
-                jp      fn_result_as_is
+                jp      vlf_value
 
 ; --- fn_match: a number for a numeric type A, a string for type 3, or Type mismatch --
 ; out: Z for a string, NZ for a number and A = (FACTYP). Keeps BC, DE, HL.

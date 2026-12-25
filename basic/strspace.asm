@@ -29,15 +29,12 @@ sgc_next:
                 ld      hl,(VARTAB)
                 call    sgc_vars
                 ; the arguments of the FN calls that run
-                ld      hl,FN_FEND
-                push    hl                  ; [the block]
-                ld      hl,(FNSP)
-sgc_fn:
-                ex      (sp),hl             ; [the next block]
-                ld      a,(hl)              ; its end, as the low byte it has in FN_PAREA
-                sub     low FN_PAREA
+                ld      hl,PRMSTK
+sgc_fn:                                     ; HL = a call's block: [the next one:2][its length:2][the formals]
+                push    hl
                 inc     hl
                 inc     hl
+                ld      a,(hl)
                 inc     hl
                 inc     hl
                 push    hl
@@ -50,19 +47,12 @@ sgc_fnend:
                 pop     hl
                 call    sgc_vars
                 pop     hl
-                ld      a,h
-                or      l
-                jr      z,sgc_arrays
                 ld      a,(hl)
                 inc     hl
-                push    hl
                 ld      h,(hl)
                 ld      l,a
-                ex      (sp),hl
-                inc     hl
-                ex      (sp),hl
-                jr      sgc_fn
-sgc_arrays:
+                or      h
+                jr      nz,sgc_fn
                 ld      hl,(ARYTAB)
 sgc_array:
                 push    de

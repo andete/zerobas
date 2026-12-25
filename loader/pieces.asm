@@ -30,15 +30,12 @@ boot_run:
                 ld      sp,(SAVSTK)
                 ld      hl,$FFFF
                 ld      (CURLIN),hl         ; no program line yet: an error names none
-                ld      a,2
-                ld      (PRMWANT),a         ; the build with a prompt shows it when the program ends
                 call    brom_run
                 call    autoexec_run
                 jp      repl
 
 ; no line editor: a program that ends leaves its screen as it is
 repl:
-repl_done:
                 ei
                 jr      repl
 

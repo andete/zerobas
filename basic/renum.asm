@@ -39,7 +39,7 @@ ex_renum:
                 ld      a,h                 ; (not 0)
                 call    rnm_lines
                 call    ltn_all
-                jp      end_line_end
+                jp      repl
 prg_illegal2:
                 jp      gb_illegal
 

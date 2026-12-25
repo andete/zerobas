@@ -27,7 +27,7 @@ for _i in range(256):
 class Z80:
     def __init__(self, mem):
         self.m = mem                       # 64 KB bytearray (shared with harness)
-        self.a = self.f = 0
+        self.a = self.f = self.af_alt = 0
         self.b = self.c = self.d = self.e = self.h = self.l = 0
         self.ix = self.iy = 0
         self.alt = [0, 0, 0]               # BC' DE' HL' (EXX; D-DIVPACK lets the
@@ -213,7 +213,8 @@ class Z80:
         if op == 0xD9:                         # EXX
             self.alt, (self.bc, self.de, self.hl) = [self.bc, self.de, self.hl], self.alt
             return
-        if op == 0x08:                         # EX AF,AF' (no shadow set needed)
+        if op == 0x08:                         # EX AF,AF'
+            self.af, self.af_alt = self.af_alt, self.af
             return
         if op == 0xEB:                         # EX DE,HL
             self.de, self.hl = self.hl, self.de; return

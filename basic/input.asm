@@ -312,9 +312,10 @@ ary_new:
                 ld      ix,2
                 add     ix,sp               ; IX = the last subscript
                 push    ix
-                ld      a,(ARY_NIDX)
+                ex      af,af'
                 ld      b,a
-                ld      a,(ARY_TYPE)
+                ex      af,af'
+                ld      a,(VARTYPE)
                 ld      l,a
                 ld      h,0
 aryn_mul:
@@ -324,7 +325,10 @@ aryn_mul:
                 or      e
                 jp      nz,ary_oor
                 djnz    aryn_mul
-                ld      a,(ARY_NIDX)
+                ex      af,af'
+                ld      c,a
+                ex      af,af'
+                ld      a,c
                 add     a,a
                 add     a,6                 ; the header
                 ld      c,a                 ; (B = 0)
@@ -354,9 +358,10 @@ aryn_mul:
                 inc     hl
                 ld      (hl),d
                 inc     hl
-                ld      a,(ARY_NIDX)
+                ex      af,af'
                 ld      (hl),a
                 ld      b,a
+                ex      af,af'
 aryn_dim:
                 call    ary_size
                 inc     hl
@@ -365,17 +370,15 @@ aryn_dim:
                 ld      (hl),d
                 djnz    aryn_dim
                 pop     hl
-                ld      a,(ARY_OP)
+                ld      a,(DIMFLG)
                 or      a
                 jp      z,ary_elem
-                ld      a,(ARY_NIDX)        ; DIM: drop the subscripts, the name and the type
+                ex      af,af'              ; DIM: drop the subscripts
                 ld      l,a
                 ld      h,0
-                inc     hl
-                inc     hl
                 add     hl,hl
                 add     hl,sp
-                ; the subscripts and the two words under them released
+                ; the subscripts released
                 ; z80flow: ld-sp 0
                 ld      sp,hl
                 jp      ary_done
@@ -383,7 +386,7 @@ aryn_dim:
 ; ary_size: IX = a subscript on the stack -> DE = the size to make that dimension, IX on the next one.
 ary_size:
                 ld      de,11
-                ld      a,(ARY_OP)
+                ld      a,(DIMFLG)
                 or      a
                 ret     z
                 ld      e,(ix+0)

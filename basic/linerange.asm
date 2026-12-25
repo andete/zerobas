@@ -76,7 +76,7 @@ ex_delete:
                 jr      nc,prg_illegal
                 call    prg_cut
                 call    prg_changed
-                jp      end_line_end
+                jp      repl
 ; prg_step: DE, the step, is behind HL's statement: it may not be 0.
 prg_step:
                 call    stmt_must_end

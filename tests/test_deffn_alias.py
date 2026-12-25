@@ -61,10 +61,7 @@ ROWS = [
 
 
 def machine():
-    m = Machine(T.ROM, T.SYM, rom_base=T.MAIN_BASE)
-    # FN_FEND as cold boot's clear_usrtab leaves it (tests/test_forfast.py F4)
-    m.poke(m.sym["FN_FEND"], m.sym["FN_PAREA"] & 0xFF)
-    return m
+    return Machine(T.ROM, T.SYM, rom_base=T.MAIN_BASE)
 
 
 def run():

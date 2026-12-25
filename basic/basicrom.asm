@@ -47,6 +47,4 @@ brom_run:
                 ld      (TXTTAB),hl         ; the program starts at TEXT + 1
                 ld      hl,$C000            ; as on the references (measured)
                 ld      (VARTAB),hl
-                ld      a,2
-                ld      (PRMWANT),a         ; the prompt is shown at its end
                 jp      run_prog

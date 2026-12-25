@@ -77,7 +77,7 @@ Whatever the statement had on the stack is dropped: the frame goes right under t
 
 Step and limit are in the variable's type: integers in the first two bytes of their fields for a `%` loop, doubles for any other. `FOR` converts them once. The references have the same fields in the same places except for the values at 3 and 4 and where an integer loop keeps its step and limit ([reference-stack-frames.md](reference-stack-frames.md)).
 
-**A nested `DEF FN` call** is no frame of this kind. It saves the running call's parameter block on the machine stack, as `[the next saved block:2][the block]` (the block's first byte says where it ends), and `FNSP` (the published `PRMSTK`, "the previous definition block on the stack") heads the chain, so the string collector finds the strings in it. An error clears `FNSP`; the blocks go with the stack.
+**A nested `DEF FN` call** is no frame of this kind. It saves the running call's block, the published cells `PRMSTK` ($F6E4), `PRMLEN` ($F6E6) and the formals in `PARM1` ($F6E8), on the machine stack, and `PRMSTK` then holds the address of the saved copy. So a saved block is `[the next saved block:2][its length:2][the formals]`, and the string collector finds the strings in it. An error clears `PRMSTK` and `PRMLEN`; the blocks go with the stack. The references use the cells the same way ([fncall_probe.out](../evidence/fncall_probe.out)).
 
 ## 3. How `NEXT`, `RETURN` and `RESUME` search the frames
 

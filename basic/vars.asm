@@ -233,7 +233,6 @@ ptr_get:
                 jr      z,ptg_ary
 ptg_scalar:                                 ; FOR's, which takes no element: BC, (VARTYPE) as var_name_key leaves them
                 push    hl
-                ld      a,(VARTYPE)
                 call    var_alloc_or_find
                 inc     hl
                 inc     hl
@@ -244,14 +243,13 @@ ptg_scalar:                                 ; FOR's, which takes no element: BC,
 ptg_ary:
                 call    ary_op0_vt          ; makes the array on its first use
 ptg_type:
-                ld      a,(ARY_TYPE)
+                ld      a,(VARTYPE)
                 ret
 
 ; --- tgt_parse: ptr_get for a target that is filled later: (TGT_ADDR) = its value, (VARTYPE) = its type.
 tgt_parse:
                 call    ptr_get
                 ld      (TGT_ADDR),de
-                ld      (VARTYPE),a         ; a subscript has left its own there
                 ret
 
 ; --- str_target_parse: tgt_parse for a string target; any other is Type mismatch.
@@ -400,7 +398,7 @@ ti_fill:
                 ldir
                 ret
 
-; ary_erase: BC = the name, A = the type. The array goes and the ones after it move down; none by that name
+; ary_erase: BC = the name, (VARTYPE) = the type. The array goes and the ones after it move down; none by that name
 ; is Illegal function call. Clobbers A, BC, DE, HL.
 ary_erase:
                 call    ary_find
@@ -474,7 +472,6 @@ deftbl_lookup:
 ; variable. Returns HL -> STR_EMPTY (a len-0 descriptor) on a miss, so the
 ; caller always has a printable/copyable value. Clobbers A, B, C, D, E, H, L.
 str_get_key:
-                ld      a,DEFTBL_STR
                 call    var_find_typed      ; CF + HL = the entry / CF clear: unset
                 jr      nc,sgk_empty        ; unset -> STR_EMPTY
                 ld      de,3

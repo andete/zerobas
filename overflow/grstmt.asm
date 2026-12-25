@@ -21,21 +21,23 @@ GR_RIGHTC       equ     $00FC
 GR_LEFTC        equ     $00FF
 GR_DOWNC        equ     $0108
 
+; A point on the screen is one word here, y in the high byte and x in the low one; the first one of two is in DE, the second in HL.
+
 ; LINE [(x,y)]-(x,y)[,colour][,B|BF]. HL = behind the token.
 gr_line:
                 ei
                 ld      ix,p0_coord_first
                 call    p1cb
-                ld      (GFX_X1),bc
-                ld      (GFX_Y1),de
+                call    gr_screen
+                push    de                  ; [the first point]
                 call    ovf_skipsp
                 cp      MINUS_TOKEN
                 jp      nz,ls_trsyntax
                 inc     hl
                 ld      ix,p0_parse_coord   ; the second point is the last point from here on: GRPACX, GRPACY
                 call    p1cb
-                ld      (GFX_X2),bc
-                ld      (GFX_Y2),de
+                call    gr_screen
+                push    de                  ; [the second one]
                 call    gr_colour
                 ld      c,0
                 cp      ','
@@ -55,39 +57,47 @@ gr_ln_end:
                 ld      ix,p0_stmt_must_end
                 call    p1cb
 gr_ln_go:
+                pop     de
+                ex      (sp),hl             ; [the text]
+                ex      de,hl
                 push    hl
                 ld      hl,ls_pop_exec
-                push    hl
+                ex      (sp),hl
                 dec     c
                 jp      m,gr_seg
                 jr      nz,gr_fill
 ; The box's outline: top, bottom, left and right, each a whole side.
-                ld      hl,(GFX_Y1)
-                ld      de,(GFX_Y2)
                 push    hl
                 push    de
-                ld      (GFX_Y2),hl
+                ld      h,d
                 call    gr_seg
+                pop     de
                 pop     hl
-                ld      (GFX_Y1),hl
-                ld      (GFX_Y2),hl
-                call    gr_seg
-                pop     hl
-                ld      (GFX_Y1),hl
-                ld      hl,(GFX_X2)
                 push    hl
-                ld      hl,(GFX_X1)
-                ld      (GFX_X2),hl
+                push    de
+                ld      d,h
                 call    gr_seg
+                pop     de
                 pop     hl
-                ld      (GFX_X1),hl
-                ld      (GFX_X2),hl
+                push    hl
+                push    de
+                ld      l,e
+                call    gr_seg
+                pop     de
+                pop     hl
+                ld      e,l
                 jr      gr_seg
+
+; The point BC, DE (int16) -> DE, at the screen's edge if it is outside. HL is kept.
+gr_screen:
+                call    GR_SCALXY
+                ld      d,e
+                ld      e,c
+                ret
 
 ; The filled box, a row at a time from the top. GXPOS, GYPOS: its lower right corner, on the screen.
 ; Evidence: evidence/linecells_probe.py.
 gr_fill:
-                call    gr_ends
                 ld      a,h
                 cp      d
                 jr      nc,gr_f_y
@@ -132,7 +142,7 @@ gr_f_row:
                 djnz    gr_f_row
                 ret
 
-; GXPOS, GYPOS := the dot HL, as gr_ends gives it. Clobbers AF.
+; GXPOS, GYPOS := the point HL. Clobbers AF.
 gr_pos:
                 ld      a,l
                 ld      (GXPOS),a
@@ -143,23 +153,7 @@ gr_pos:
                 ld      (GYPOS+1),a
                 ret
 
-; The two ends GFX_X1/Y1 and GFX_X2/Y2, on the screen: DE and HL, y in the high byte and x in the low one.
-gr_ends:
-                ld      bc,(GFX_X1)
-                ld      de,(GFX_Y1)
-                call    GR_SCALXY
-                ld      d,e
-                ld      e,c
-                push    de
-                ld      bc,(GFX_X2)
-                ld      de,(GFX_Y2)
-                call    GR_SCALXY
-                ld      h,e
-                ld      l,c
-                pop     de
-                ret
-
-; The cursor on the dot DE, as gr_ends gives it. Clobbers AF, BC, DE, HL.
+; The cursor on the point DE. Clobbers AF, BC, DE, HL.
 gr_map:
                 ld      c,e
                 ld      e,d
@@ -167,12 +161,11 @@ gr_map:
                 ld      d,b
                 jp      GR_MAPXYC
 
-; The segment GFX_X1/Y1 - GFX_X2/Y2, both ends included, from its upper end down; at equal height from the second point.
+; The segment DE - HL, both ends included, from its upper end down; at equal height from the second point.
 ; Over dots that are there already the colours depend on that. The longer side moves with every dot, the other one when the error,
 ; half the longer side at first, reaches it. Clobbers everything.
 ; Evidence: probes/basic/basic_probe_hrun.py.
 gr_seg:
-                call    gr_ends
                 ld      a,d
                 cp      h
                 jr      c,gr_s_down
@@ -195,12 +188,11 @@ gr_s_down:
 gr_s_right:
                 ld      h,a                 ; the width
                 ld      l,b
-                ld      a,c
-                ld      (GFX_SX),a
+                ld      e,c                 ; E = x's step
                 ld      a,h
                 cp      l
-                sbc     a,a                 ; $FF: higher than wide
-                ld      (GFX_STEEP),a
+                sbc     a,a
+                ld      d,a                 ; D = $FF: higher than wide
                 jr      z,gr_s_wide
                 ld      a,h
                 ld      h,l
@@ -215,7 +207,7 @@ gr_s_dot:
                 or      a
                 ret     z
                 dec     b
-                ld      a,(GFX_STEEP)
+                ld      a,d
                 or      a
                 jr      nz,gr_s_steep
                 call    gr_s_x
@@ -228,7 +220,7 @@ gr_s_steep:
                 call    c,gr_s_x
                 jr      gr_s_dot
 gr_s_x:
-                ld      a,(GFX_SX)
+                ld      a,e
                 rla
                 jp      c,GR_LEFTC
                 jp      GR_RIGHTC
@@ -509,13 +501,12 @@ gr_c_line:
                 jp      $015F
 gr_c_pixels:
     ENDIF
-                ld      (GFX_X2),bc
-                ld      (GFX_Y2),de
-                ld      hl,(GRPACX)
-                ld      (GFX_X1),hl
-                ld      hl,(GRPACY)
-                ld      (GFX_Y1),hl
-                call    gr_ends
+                call    gr_screen
+                push    de
+                ld      bc,(GRPACX)
+                ld      de,(GRPACY)
+                call    gr_screen
+                pop     hl
                 ld      a,h
                 cp      d
                 jr      nc,gr_cl_low

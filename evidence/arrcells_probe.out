@@ -1,0 +1,42 @@
+# command: python3 evidence/arrcells_probe.py Philips_VG_8020 Philips_NMS_8250
+# writes in their order, neighbours together; in [ ] how many bytes are on the stack above SAVSTK's place
+
+DIMFLG, VALTYP: POKE&HE000,1:DIMB%(3)
+  Philips_VG_8020: DIMFLG := EF 02  [4] | VALTYP := 02  [22] | DIMFLG := EF 02  [6] | VALTYP := 03  [6]
+  Philips_NMS_8250: DIMFLG := EF 02  [4] | VALTYP := 02  [22] | DIMFLG := EF 02  [6] | VALTYP := 03  [38]
+
+DIMFLG, VALTYP: DIMB%(3):POKE&HE000,1:Y=B%(1)
+  Philips_VG_8020: DIMFLG := 00 08  [4] | DIMFLG := 00 02  [14] | VALTYP := 02  [32] | DIMFLG := 00 02  [16] | VALTYP := 04  [16] | VALTYP := 08  [10] | VALTYP := 03  [6]
+  Philips_NMS_8250: DIMFLG := 00 08  [4] | DIMFLG := 00 02  [14] | VALTYP := 02  [32] | DIMFLG := 00 02  [16] | VALTYP := 04  [16] | VALTYP := 08  [10] | VALTYP := 03  [38]
+
+DIMFLG, VALTYP: POKE&HE000,1:B(1)=2
+  Philips_VG_8020: DIMFLG := 00 08  [4] | VALTYP := 02  [22] | DIMFLG := 00 08  [6] | VALTYP := 02  [14] | VALTYP := 04  [16] | VALTYP := 08  [10] | VALTYP := 03  [6]
+  Philips_NMS_8250: DIMFLG := 00 08  [4] | VALTYP := 02  [22] | DIMFLG := 00 08  [6] | VALTYP := 02  [14] | VALTYP := 04  [16] | VALTYP := 08  [10] | VALTYP := 03  [38]
+
+DIMFLG, VALTYP: X%=3:POKE&HE000,1:Y#=X%
+  Philips_VG_8020: DIMFLG := 00 08  [4] | DIMFLG := 00 02  [14] | VALTYP := 04  [16] | VALTYP := 08  [10] | VALTYP := 03  [6]
+  Philips_NMS_8250: DIMFLG := 00 08  [4] | DIMFLG := 00 02  [14] | VALTYP := 04  [16] | VALTYP := 08  [10] | VALTYP := 03  [38]
+
+GXPOS..CLINEF: SCREEN2:POKE&HE000,1:LINE(10,20)-(30,45),PEEK(1)*0+7
+  Philips_VG_8020: GRPACX := 0A 00  [6] | GXPOS := 0A 00  [6] | GRPACY := 14 00  [6] | GYPOS := 14 00  [6] | GRPACX := 1E 00  [10] | GXPOS := 1E 00  [10] | GRPACY := 2D 00  [10] | GYPOS := 2D 00  [10] | GYPOS := 14 00  [16] | GXPOS := 0A 00 2D 00  [16] | GXPOS := 1E 00  [16] | GXPOS := 1E 00 2D 00  [8]
+  Philips_NMS_8250: the same
+
+GXPOS..CLINEF: SCREEN2:POKE&HE000,1:PSET(10,20),7
+  Philips_VG_8020: GRPACX := 0A 00  [8] | GXPOS := 0A 00  [8] | GRPACY := 14 00  [8] | GYPOS := 14 00  [8]
+  Philips_NMS_8250: the same
+
+GXPOS..CLINEF: SCREEN2:POKE&HE000,1:LINE(10,20)-(30,45),7,B
+  Philips_VG_8020: GRPACX := 0A 00  [6] | GXPOS := 0A 00  [6] | GRPACY := 14 00  [6] | GYPOS := 14 00  [6] | GRPACX := 1E 00  [10] | GXPOS := 1E 00  [10] | GRPACY := 2D 00  [10] | GYPOS := 2D 00  [10] | GYPOS := 2D 00  [24] | GXPOS := 0A 00  [24] | GXPOS := 1E 00 2D 00  [16] | GYPOS := 14 00  [6] | GYPOS := 14 00  [22] | GXPOS := 0A 00  [22] | GXPOS := 1E 00 2D 00  [14] | GYPOS := 2D 00  [4] | GYPOS := 14 00  [22] | GXPOS := 1E 00 2D 00  [22] | GXPOS := 1E 00  [22] | GXPOS := 1E 00 2D 00  [14] | GXPOS := 0A 00  [4] | GYPOS := 14 00  [20] | GXPOS := 0A 00 2D 00  [20] | GXPOS := 0A 00  [20] | GXPOS := 1E 00 2D 00  [12]
+  Philips_NMS_8250: the same
+
+GXPOS..CLINEF: SCREEN2:POKE&HE000,1:LINE-(30,45),7,BF
+  Philips_VG_8020: GRPACX := 00 00  [6] | GXPOS := 00 00  [6] | GRPACY := 00 00  [6] | GYPOS := 00 00  [6] | GRPACX := 1E 00  [10] | GXPOS := 1E 00  [10] | GRPACY := 2D 00  [10] | GYPOS := 2D 00  [10] | GYPOS := 00 00  [10] | GXPOS := 00 00  [10] | GYPOS := 2D 00  [8] | GXPOS := 1E 00  [12]
+  Philips_NMS_8250: the same
+
+ATRBYT: SCREEN2:POKE&HE000,1:LINE(10,20)-(30,45),PEEK(1)*0+7
+  Philips_VG_8020: ATRBYT := 07  [16]
+  Philips_NMS_8250: the same
+
+MINDEL..: SCREEN2:POKE&HE000,1:LINE(10,20)-(30,45),7
+  Philips_VG_8020: MINDEL := 14 00  [14] | MAXDEL := E7 FF  [12]
+  Philips_NMS_8250: the same

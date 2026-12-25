@@ -85,6 +85,9 @@
       ✅ **STEP 3, THE TAPE 2026-12-25**: searched, read and written as on the references, by one module in the main ROM (evidence/tapeskip_probe.out,
         tapeload_probe.out, tapecells2_probe.out; `tapeload-acceptance`). `CLOAD`'s and `CLOAD?`'s ends and the entry of a `BLOAD` with an offset
         are the references' now; `SAVENT`, `SAVEND` and `RUNBNF` hold what they hold there. About 1,040 bytes less. Total 26,077 bytes.
-        ➡️ Next: running a program, second pass; files, the devices; expressions; numbers.
+      ✅ **STEP 3, `DEF FN`, ARRAYS, `LINE` AND THE PROMPT 2026-12-25**: a call of a function keeps its formals in `PARM1` and the caller's block on the stack, as on the
+        references (evidence/fncall_probe.py and .out), so `VARPTR` of a formal and `FRE(0)` in an argument read what they read there; an array reference, `LINE`, `PSET` and
+        the prompt have no RAM cells of their own any more (evidence/arrcells_probe.py and .out). About 180 bytes less. Total 25,893 bytes.
+        ➡️ Next: numbers; expressions; running a program, second pass; files, the devices.
       ➡️ Step 2 is done on the MSX2 machine but for `KEY(n)`'s traps, which work as on MSX1. MSX2+ and turbo R follow the MSX2 machine: on the MSX2+ slot 3 is
         full, and the turbo R's BIOS is about 700 bytes longer before BASIC and keeps `slot0_page1` in page 1.

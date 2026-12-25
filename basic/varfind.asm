@@ -9,16 +9,15 @@
 ; CLEAN-ROOM: own-design (basic/PROVENANCE.md); the layout is measured by PEEKing a variable table
 ; (evidence/vartab_run.out).
 
-; --- var_find_typed: BC = the name, A = the type (2 / 3 / 4 / 8) -------------
+; --- var_find_typed: BC = the name, (VARTYPE) = the type (2 / 3 / 4 / 8) ------
 ; out: CF and HL = the entry, or no carry: there is none. Never makes one: reading an unset variable
 ; must not create it. A formal of the running FN call hides the variable of the same name and type.
-; (ARY_TYPE) = the type afterwards. Keeps BC, IX. Clobbers A, DE, HL.
+; Keeps BC, IX. Clobbers A, DE, HL.
 var_find_typed:
-                ld      (ARY_TYPE),a
-                ld      hl,FN_PAREA
-                ld      a,(FN_FEND)
-                ld      e,a
-                ld      d,h                 ; the area never crosses a page
+                ld      hl,(PRMLEN)
+                ld      de,PARM1
+                add     hl,de
+                ex      de,hl
                 call    vt_find             ; empty when no FN call is running
                 ret     c
                 ld      hl,(VARTAB)
@@ -33,7 +32,7 @@ var_alloc_or_find:
                 call    var_find_typed
                 ret     c
                 push    bc
-                ld      a,(ARY_TYPE)
+                ld      a,(VARTYPE)
                 add     a,3
                 ld      c,a
                 ld      b,0
@@ -44,9 +43,9 @@ var_alloc_or_find:
                 ld      (ARYTAB),hl
                 pop     hl
                 pop     bc
-; var_head: HL = an entry, BC = the name, (ARY_TYPE) = the type -> written. CF set; HL, BC, DE kept.
+; var_head: HL = an entry, BC = the name, (VARTYPE) = the type -> written. CF set; HL, BC, DE kept.
 var_head:
-                ld      a,(ARY_TYPE)
+                ld      a,(VARTYPE)
                 ld      (hl),a
                 inc     hl
                 ld      (hl),b
@@ -103,16 +102,15 @@ vr_zero:
                 pop     hl
                 ret
 
-; ary_find: BC = the name, A = the type -> CF and HL = the array, or no carry: there is none.
-; (ARY_TYPE) = the type. Keeps BC, IX. Clobbers A, DE, HL. PLAY's `=A(i);` uses it from the overflow ROM too.
+; ary_find: BC = the name, (VARTYPE) = the type -> CF and HL = the array, or no carry: there is none.
+; Keeps BC, IX. Clobbers A, DE, HL.
 ary_find:
-                ld      (ARY_TYPE),a
                 ld      hl,(ARYTAB)
 aryf_lp:
                 ld      de,(STREND)
                 rst     $20
                 ret     nc
-                ld      a,(ARY_TYPE)
+                ld      a,(VARTYPE)
                 cp      (hl)
                 inc     hl                  ; (keeps the flags)
                 jr      nz,aryf_next

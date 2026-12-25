@@ -17,7 +17,7 @@
 
 repl:
                 ; The stack starts under the newest FOR or GOSUB frame: a Break leaves the frames for CONT, and a typed
-                ; FOR stays open for a typed NEXT. The prompt is entered by `jp` only and never returns.
+                ; FOR stays open for a typed NEXT. A run or a typed line ends here from any depth, by `jp`.
                 ld      sp,(SAVSTK)
                 ; --- flush a partial PRINTER line ---
                 ; `LPRINT"A";` leaves a trailing CR/LF in the printer log, while
@@ -31,12 +31,9 @@ repl:
                 ;
                 ; The order against the prompt is not measured (the printer log and
                 ; the screen are captured separately); flushing first is a choice.
-                call    lpt_flush
-                call    file_close0         ; an error in SAVE or LOAD has left its file open
-                call    out_scr             ; the prompt and any output go to the screen; A = 0
-                ld      a,(PRMWANT)
-                dec     a                   ; H.READ, before the prompt and its new line;
-                call    nz,H_READ           ; not after a CLOAD (evidence/linein_probe.out)
+                call    repl_out
+                call    H_READ              ; before the prompt and its new line
+repl_prompt:
                 call    ms_crdonz
                 call    txt_mode            ; the prompt after a graphics program is
                                             ; read in a text mode on both references
@@ -65,16 +62,20 @@ repl_read:
                 ld      a,0
                 ld      (INTFLG),a          ; a press at the prompt is the prompt's: it must not break the next RUN
                 jr      c,repl_abort        ; Ctrl-C, Ctrl-STOP: discarded
-                ; The prompt follows only a direct command or an error: PRMWANT's protocol (basic/sysvars.inc), bit 1 alone.
-                ld      a,2
-                ld      (PRMWANT),a
-                call    dispatch_line       ; store / RUN / NEW / direct-execute
-repl_done:                                  ; a run or a typed line ends here, from any depth
+                call    dispatch_line       ; store / RUN / NEW / direct-execute: comes back only from a line that is
+                                            ; stored, deleted or empty, and those have no prompt
+repl_quiet:
                 ld      sp,(SAVSTK)
-                ld      a,(PRMWANT)
-                or      a
-                jr      z,repl_read         ; a silent line: no prompt
-                jr      repl
+                jr      repl_read
+; a CLOAD has ended: the prompt without H.READ (evidence/linein_probe.out)
+repl_tape:
+                ld      sp,(SAVSTK)
+                call    repl_out
+                jr      repl_prompt
+repl_out:
+                call    lpt_flush
+                call    file_close0         ; an error in SAVE or LOAD has left its file open
+                jp      out_scr             ; the prompt and any output go to the screen
 
 ; --- repl_abort: a typed line abandoned with Ctrl-C / Ctrl-STOP ------------
 ; No prompt: the BIOS's editor has moved to the next row, also from an empty line, as

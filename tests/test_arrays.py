@@ -194,12 +194,12 @@ def main():
     m.raised = 0
     for t in (4, 8):
         m.call("var_alloc_or_find", b=88, c=0, a=t)
-    area = s["FN_PAREA"]
+    area = s["PARM1"]
     m.poke(area, bytes([3, 90, 0, 0, 0, 0]) + bytes([8, 88, 0]) + bytes(8))
-    m.poke(s["FN_FEND"], (area + 17) & 0xFF)
+    m.poke_w(s["PRMLEN"], 17)
     hid = m.call("var_find_typed", b=88, c=0, a=8).hl
     own = m.call("var_find_typed", b=88, c=0, a=4).hl
-    m.poke(s["FN_FEND"], area & 0xFF)
+    m.poke_w(s["PRMLEN"], 0)
     after = m.call("var_find_typed", b=88, c=0, a=8).hl
     check("an FN formal hides its own name and type only, while the call runs",
           (hid, own, after) == (area + 6, BASE, BASE + 7), f"{hid:#06x} {own:#06x} {after:#06x}")

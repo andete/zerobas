@@ -601,19 +601,11 @@ STAR_TOKEN      equ     $F3     ; '*'
 
 ; --- RAM scratch (page-3 RAM; NOT part of the ROM image) -------------------
 ; zerobas's own choice of free RAM (see PROVENANCE.md).
-GFX_C           equ     $F6F3   ; a drawing statement's colour, before it goes to ATRBYT (1)
-; A segment's two ends, for LINE, DRAW and CIRCLE's radius lines, and the way it goes. PAINT's cells are the BIOS's
-; published ones, LOHMSK ($F949) to RTPROG ($F955).
-; CIRCLE's own cells are the BIOS's published ones, ASPECT ($F931) to CSCLXY ($F941); its radius is in GXPOS.
+; PAINT's and CIRCLE's work cells are the BIOS's published ones, LOHMSK ($F949) to RTPROG ($F955) and ASPECT ($F931)
+; to CSCLXY ($F941); CIRCLE's radius is in GXPOS.
 LINEBUF         equ     $F55E   ; ASCII input line = the reference's BUF (LINEMAX B) (1 B)
 BUFTX           equ     LINEBUF + 9         ; NOT-A-CELL: $F567, the statement-exclusive host (57 B)
 WSTX            equ     LINEBUF + 256   ; NOT-A-CELL: $F65E, the statement-exclusive slot (2 B)
-GFX_X1          equ     $F70A   ; endpoint 1 X (int16 LE)
-GFX_Y1          equ     $F70C   ; LINE endpoint 1 Y (int16 LE)
-GFX_X2          equ     $F70E   ; LINE endpoint 2 X (int16 LE)
-GFX_Y2          equ     $F710   ; LINE endpoint 2 Y (int16 LE)
-GFX_STEEP       equ     $F7A2   ; LINE: 0 = x moves with every dot, 1 = y does (1)
-GFX_SX          equ     $F7A3   ; LINE: x's step, 1 or $FF (1)
 ; VDP(n) / BASE(n) (docs/spec-basic-graphics-g8.md). The TMS9918's registers are
 ; write-only, so every MSX reads them back through RAM mirrors: RG0SAV..RG7SAV are
 ; what `VDP(0..7)` returns, and STATFL (the frame ISR's status copy) is what `VDP(8)`
@@ -872,15 +864,9 @@ TXTMAX_NODISK   equ     $F380  ; NOT-A-CELL: the diskless build's text ceiling
 ; A tape's file goes through its own block, as on the references: +6 the position in the buffer behind the header (cas_get,
 ; cas_wbyte). CASPRV holds a byte that was read and given back.
 ; --- Variables and arrays (basic/varfind.asm, basic/files.asm; docs/concepts/variables.md)
-; Work cells of the search and of an array reference. They share bytes with scratch that is never live while
-; a statement evaluates.
 ; The number of subscripts is not limited: they are collected on the stack, as the reference does (ERR=0 at 120
 ; subscripts). Evidence: docs/spec-basic-arrdim-c.md; docs/arrdim-c-vg8020-characterization.md §1.
-ARY_OP          equ     $F6EA   ; an array reference: 0 = use an element, 1 = DIM (1)
-ARY_TYPE        equ     $F6ED   ; the type the last search was for: 2 / 3 / 4 / 8 (1). After an array
-                                ; reference it is the element's.
-ARY_NIDX        equ     $F6EE   ; the number of subscripts of the current reference (1)
-ARY_CUR         equ     $F708   ; the text cursor past the ')', from there to the end of the reference (2)
+; While an array is looked for, DIMFLG ($F662) is not 0 for DIM, as on the references.
 
 ; --- Phase 1: CLEAR memory-top sysvar --------------------------------------
 ; HIMEM is where CLEAR [<strings>][,<himem>] stores "the highest RAM address BASIC
@@ -1365,9 +1351,6 @@ STK_ALLOC_RESERVE equ   110
 ; Evidence: evidence/storeedge_after.out, evidence/storeedge_probe.py.
 STK_STORE_RESERVE equ   135
 GOSUB_FRAME     equ     7       ; [GOSUB token][the trap's entry in ZTRAP, or 0:2][CURLIN:2][where to go on:2]
-; $F71C..$F73F is the persistent diskless set -- PRMWANT:
-; the cells a loader's NEXT statements read after a load over $ECF8..$F37F. Rule: only
-; state zerobas keeps between statements goes here.
 ; COPY "src" TO "dst" keeps the source's drive (disk/equates.inc COPY_SRCDRV, the byte before) and name while the
 ; destination's take DISK_FCB: the head of the FCB its search reads.
 COPY_SRC        equ     $EFD6   ; DISK-ONLY: the source's 11-byte 8.3 name field
@@ -1375,12 +1358,6 @@ COPY_SRC        equ     $EFD6   ; DISK-ONLY: the source's 11-byte 8.3 name field
 ; 0 write protected -> 68, else 69), cleared by every successful DSKIO and at every disk
 ; statement; the disk ROM raises it. (docs/spec-basic-diskerr.md)
 DISKOP_ERR      equ     $FC9A   ; DISK-ONLY: ERR code of the last DSKIO failure, 0 = none (1)
-; A nested FN call saves the running one's block on the stack (basic/deffn.asm):
-;     [the next saved block:2][the block from FN_BASE up to its own FN_FEND]
-; FNSP heads the chain. The string collector follows it, and an error clears it, so it must
-; survive a program load: it is the reference's own PRMSTK (the previous definition block on
-; the stack).
-FNSP            equ     $F6E4   ; the newest saved block, 0 = no FN call live (2)
 ; --- D-STRADDLE: the random-record PASS cursor (2026-09-06) -----------------
 ; A record whose span crosses a 512-byte sector boundary is written in TWO passes, and
 ; these two words are the state that has to survive `frnd_locate`, `read_sector` and
@@ -1397,58 +1374,13 @@ GP_LEFT         equ     $EFC9   ; DISK-ONLY: record bytes still to move (2 B)
 ; can fail.
 CLR_SAVE        equ     WSTX   ; fg+bg, in flight across a COLOR statement (2)
                                 ; WSTX, held across COLOR's arguments
-FOR_STK_END     equ     $F74C   ; retired as a stack; kept only as FN_BASE's anchor below, which must not move.
-; --- DEF FN: the parameter (shadow) area -----------------------------------
-; Design: docs/deffn-design-2026-08-22.md §2, docs/deffn-ramhunt-2026-08-22.md.
-; The formal parameters of the FN call in progress live here, NOT in the variable table:
-; `X=5 : P=VARPTR(X) : DEF FNA(X)=PEEK(P)` reads 5 on both references, so the real cell
-; is never written -- the formal is a SHADOW CELL only the defining function's own body
-; sees.
-;
-; The ceiling is a division, not a rule. The reference's shadow sits 3 bytes into a
-; 100-byte block and 100/11 = 9, the measured 9-formal ceiling (10 formals is ERR 5 at
-; the call). So the AREA is sized from the window and FN_MAXP falls out of the same
-; division. A slot is shaped exactly like a scalar chain entry -- [name0][name1][type]
-; [value:2/4/8] -- so one search serves both (basic/varwalk.inc).
-;
-; The window is $F74C..$F7BA, 110 B, claimed by no other name (tools/ram_map.py).
-; The cells come first: a nested call saves the block in use with one `ldir` from FN_BASE,
-; so the cells and the formals behind them have to be contiguous from a fixed base.
-; Evidence: evidence/ramfree_probe.py.
-FN_BASE         equ     FOR_STK_END     ; $F74C: base of the whole DEF FN frame
-FN_FEND         equ     FN_BASE         ; 1 B: low byte of one-past the live frame.
-                                        ; == low FN_PAREA means "no FN call in
-                                        ; progress" -- the fast miss every ordinary
-                                        ; variable reference takes. First, so that a saved block says its own size.
-FN_RTYPE        equ     FN_BASE + 1     ; 1 B: the FN's own resolved type (its result type)
-FN_PTR          equ     FN_BASE + 2     ; 2 B: the cursor in the definition while the arguments are read, then
-                                        ; where the call ends
-FN_CELLS        equ     4               ; ...the four above, saved with the live prefix
-FN_PAREA        equ     FN_BASE + FN_CELLS  ; the shadow-parameter slots themselves
-FN_SLOTSZ       equ     11              ; [name0][name1][type][value:8] -- a scalar entry
-FN_ENTRY        equ     FN_SLOTSZ + 1   ; ...and an argument waiting on the stack: its number behind it
-FN_PAREA_CEIL   equ     $F7BA           ; NOT-A-CELL: the parameter area's fixed top
-FN_AREA         equ     ((FN_PAREA_CEIL - FN_PAREA)/FN_SLOTSZ)*FN_SLOTSZ
-FN_MAXP         equ     FN_AREA/FN_SLOTSZ   ; the ceiling is this division (9)
-FN_PAREA_END    equ     FN_PAREA + FN_AREA
-FN_BLK          equ     FN_CELLS + FN_AREA  ; the whole frame, cells first
-; The asserts ship with the allocation: the parameter area must not overrun its ceiling,
-; and must not cross a page (the 8-bit slot walk would carry).
-    IF FN_BASE + FN_BLK > FN_PAREA_CEIL
-                db      FN_PARAM_AREA_OVERRAN_ITS_CEILING
-    ENDIF
-    IF (high FN_BASE) != (high (FN_BASE + FN_BLK - 1))
-                db      FN_PAREA_CROSSES_A_PAGE__8BIT_SLOT_WALK_WOULD_CARRY
-    ENDIF
-; FN_BASE is pinned at $F74C, in the reference's own FN parameter area (PRMPRV / PRMLN2 /
-; PARM2 / PRMFLG / ARYTA2 / NOFUNS $F74C-$F7B8, 109 B, one page; idle on zerobas and
-; C-BIOS), and this assert says so out loud.
-    IF FN_BASE != $F74C
-                db      FN_PAREA_MOVED__FN_BASE_IS_PINNED_AT_F74C
-    ENDIF
-    IF FN_MAXP < 9
-                db      FN_PARAM_CEILING_BELOW_THE_MEASURED_NINE
-    ENDIF
+; --- DEF FN: the running call's formals ---------------------------------------
+; They live in PARM1 ($F6E8), not in the variable table: `X=5 : P=VARPTR(X) : DEF FNA(X)=PEEK(P)` reads 5 on both
+; references. PRMSTK ($F6E4), PRMLEN ($F6E6), PRMLN2 ($F74E) and PARM2 ($F750) are used as there too
+; (basic/deffn.asm). Both areas are 100 bytes, which is 9 of the longest formals: a tenth is ERR 5 at the call.
+; A formal is shaped as a variable's entry, so one search serves both (basic/varwalk.inc).
+FN_ENTRY        equ     12              ; an argument waiting on the stack: [type][name:2][value:8][its number]
+FN_MAXP         equ     9
 ; DATA / READ / RESTORE state. The reference stores DATA items as verbatim ASCII text
 ; (`data 5,6` -> $84 $20 '5' ',' '6'), so READ parses ASCII from the stored program at
 ; run time and walks the $84-tagged statements.
@@ -1486,22 +1418,6 @@ VALTYP_PUB      equ     $F663   ; published value type: 2 int / 4 single / 8 dou
 ; The math functions' scratch (MATH_T, MATH_A, MATH_X) is on it too, as the reference
 ; also uses FBUFFR as scratch during SIN. (docs/spec-basic-addr29.md)
 ; Evidence: evidence/fbuffr_probe.py, evidence/fbuffr_run.out.
-; Does a prompt follow this typed line? The reference prints `Ok` after a direct command
-; and after an error, and NOTHING after a stored/deleted line or an empty Enter.
-; Protocol (PRMWANT):
-;   * `repl` writes 2 (read_line's Enter A: bit 1 alone);
-;   * dispatch_line's DIRECT-COMMAND path (dl_cmd) overwrites it with the line's
-;     first character -- printable, so bit 5 or 6 is always set;
-;   * its two SILENT exits (dl_quiet) `res 1`: the top-level 2 becomes 0 (no
-;     prompt), while a character keeps a high bit (prompt) -- so the stores a
-;     direct command makes itself (AUTO, ASCII LOAD/MERGE call dispatch_line per
-;     line) can never silence that command's own prompt;
-;   * a CLOAD that succeeded writes 1: the prompt comes without H.READ;
-;   * an error, by whatever path it unwinds, touches nothing.
-; Neither the Z flag (a runtime error's unwind returns with incidental flags) nor a plain
-; CLEAR in the silent exit works: AUTO's and cassette LOAD/MERGE's nested stores cleared it.
-; Evidence: evidence/okstore_probe.py.
-PRMWANT         equ     $F73D   ; nonzero = print the prompt (1)
 FOUTBUF         equ     FBUFFR+1 ; HEX$, OCT$ and BIN$ make their digits here; the maths' three doubles (24)
 ; --- The float operations' scratch --------------------------------------------
 ; docs/mathpack.md. The operands are DAC and ARG, packed doubles with a guard digit behind

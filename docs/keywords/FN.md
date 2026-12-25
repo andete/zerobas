@@ -101,6 +101,10 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 
 None known in what a call returns.
 
+The formals lie where the references have them, in the work area's `PARM1`
+at `$F6E8`: `VARPTR` of a first formal gives the same address on both
+([fncall_probe.out](../../evidence/fncall_probe.out)).
+
 The rung not yet proven is **RAM usage**. The free memory now agrees: defining
 and calling a numeric function in the sweep's row costs 22 bytes of `FRE(0)` on
 both machines, a string function 12 (it was 11 and 6 here before D-DEFFNVAR,

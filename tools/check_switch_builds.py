@@ -57,7 +57,7 @@ import probe_tmp  # noqa: E402,F401  (puts temporary folders under the project's
 WORK = ROOT                               # main() sets it to the temporary copy
 COPIED = ("basic", "overflow", "cbios/src", "cbios/derived")
 OUT = ROOT / "build/switchcheck"
-PASMO = "pasmo"
+PASMO = os.environ.get("PASMO", "pasmo")      # as tools/build_main.py: the same assembler here and on GitHub
 
 # Every conditional-compilation switch in the tree, with the trees it is READ
 # from. A switch not listed here is a switch nothing flips — add it when you add

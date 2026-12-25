@@ -38,15 +38,12 @@
 dispatch_line:
                 ld      hl,LINEBUF
                 call    skipsp_test
-                jr      z,dl_quiet          ; blank line -> nothing to do, no prompt
+                ret     z                   ; blank line -> nothing to do, no prompt
                 cp      '0'
                 jr      c,dl_cmd
                 cp      '9'+1
                 jr      c,dl_store          ; leading digit -> numbered line
 dl_cmd:
-                ld      (PRMWANT),a         ; first char of a direct command (printable, so
-                                            ; bit 5/6 set) survives dl_quiet's `res 1` in
-                                            ; any nested store
                 ; direct mode: crunch the whole line and execute it now, RUN and NEW as any other
                 ; docs/spec-basic-direct-ctrl.md §3: the typed line runs as a line of its own
                 ; through the run loop, so GOTO, RETURN and NEXT work from it.
@@ -101,15 +98,9 @@ dl_next:
                 jr      z,dl_put            ; no AUTO: a number alone deletes the line
                 ld      a,(TOKBUF)
                 or      a
-                jr      z,dl_quiet
+                ret     z
 dl_put:
-                call    store_line          ; (basic/linestore.asm)
-; The two silent exits: a stored/deleted line, an empty Enter. `res 1` silences only
-; repl's own 2; a direct command's character keeps its prompt.
-dl_quiet:
-                ld      hl,PRMWANT
-                res     1,(hl)
-                ret
+                jp      store_line          ; (basic/linestore.asm)
 ; dl_crunch -- the line in LINEBUF becomes the direct one, crunched in TOKBUF.
 dl_crunch:
                 call    curlin_direct
@@ -156,8 +147,8 @@ run_reset:
 ;
 ; There is one place where a program goes on: go_line for GOTO, GOSUB, a trap and an error handler, go_stmt
 ; for RETURN, NEXT, RESUME and CONT. They jump to it from whatever depth they are at: the stack is taken
-; back to SAVSTK, the newest FOR or GOSUB frame, as on the references. What ends a run (end_line_end,
-; do_break, an error) goes to the prompt the same way (repl_done, basic/repl.asm).
+; back to SAVSTK, the newest FOR or GOSUB frame, as on the references. What ends a run (END, a Break,
+; an error) goes to the prompt the same way (repl, basic/repl.asm).
 run_prog:
                 call    hrunc               ; (RUN <lineno> does not call it)
                 call    run_reset
@@ -173,14 +164,14 @@ go_stmt:
                 jp      exec_stmt
 rp_end:
                 call    is_direct
-                jp      z,repl_done
+                jp      z,repl
                 ld      a,(ONEFLG)
                 or      a
                 ld      a,21                ; No RESUME
                 jp      nz,raise_error
                 ld      hl,(SAVTXT)
                 call    cont_record
-                jp      repl_done
+                jp      repl
 
 ; --- end_line_end: the run or the typed line is over ------------------------
 ; From any depth: to the prompt, which takes the stack back.
@@ -203,9 +194,7 @@ ex_new:
                 jp      nz,stmt_error       ; anything else: ERR 2, nothing erased
                 call    clear_vars          ; NEW clears variables too
                 call    new_prog            ; then the stored program itself
-                                            ; falls into end_line_end
-end_line_end:
-                jp      repl_done
+                jp      repl
     ENDIF
 rp_break:
                 ; Consume the interrupt's CTRL-STOP latch: the VG-8020's interpreter

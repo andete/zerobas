@@ -451,7 +451,7 @@ ex_end:
                 xor     a
                 ld      (ONEFLG),a
                 call    fch_close_all       ; END closes the files; running off the program's end does not
-                jp      end_line_end        ; the run stops
+                jp      repl        ; the run stops
 ex_rem:                                     ; REM and ': on to the line's end byte. The text decides, as on
                 xor     a                   ; the VG-8020: a 0 inside it ends the line there
                 ld      b,a
@@ -497,7 +497,7 @@ exd_step:
 ; var_alloc_or_find inserts only at ARYTAB, the scalar region's end;
 ; entries are never deleted; the base is VARTAB, which no expression moves.
 ; Nothing in an expression creates a scalar (VARPTR and variable reads find, an
-; FN call's formals live in FN_PAREA); only statements do (LET, FOR, READ/INPUT
+; FN call's formals live in PARM1); only statements do (LET, FOR, READ/INPUT
 ; targets, SWAP, DEF FN). An auto-DIM grows the array region above ARYTAB, and
 ; the string GC moves bodies, never entries. (ex_let_arr's element sits above
 ; ARYTAB and keeps its own offset correction.)
@@ -607,14 +607,13 @@ raise_error:
                 call    out_scr             ; a message or a handler's PRINT goes to the screen, not on in the file
                 ; A fault inside an FN body must not leave the shadow frame
                 ; standing. Nothing unwinds fn_leave here (SP is reset outright),
-                ; so a stale FN_FEND would leave later references to a formal's
+                ; so a stale PRMLEN would leave later references to a formal's
                 ; name reading a dead slot. Free of register cost: record_errline
                 ; clobbers A anyway and rerr_msg below reloads it from (ERRFLG).
                 ; Evidence: evidence/deffn_knives.py.
-                ld      a,low FN_PAREA
-                ld      (FN_FEND),a
                 ld      hl,0
-                ld      (FNSP),hl           ; and the saved ones went with the stack
+                ld      (PRMLEN),hl
+                ld      (PRMSTK),hl         ; and the saved ones went with the stack
                 call    record_errline
 ; --- raise_again: the trap decision, ERRFLG and ERRLIN already set. `ON ERROR GOTO 0` inside a handler
 ; raises the error that entered it again and enters here: ERR and ERL stay the original ones. The trap is taken

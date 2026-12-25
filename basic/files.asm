@@ -310,14 +310,13 @@ vlf_found_int:
                 inc     hl
                 ld      d,(hl)
                 ret
-; --- var_load_fac: BC=key, A=type -> FAC set, FACTYP=type, DE=int16 fast ----
-; path, as ev_f_float leaves a literal. An unset variable reads back as 0 (MSX auto-init).
+; --- var_load_fac: BC = the name, (VARTYPE) = the type -> FACTYP = it, DE = an integer or FAC = a float,
+; as ev_f_float leaves a literal. An unset variable reads back as 0 (MSX auto-init).
 ; Clobbers A, B, C, D, E, H, L.
 var_load_fac:
-                push    af                  ; stash the target type across the call
-                call    var_find_typed      ; BC,A -> CF/HL
+                call    var_find_typed
+                ld      a,(VARTYPE)
                 jr      c,vlf_found
-                pop     af                  ; A = target type (unset -> zero value)
                 ld      (FACTYP),a
                 cp      2
                 jp     z,vlf_unset_int
@@ -350,7 +349,6 @@ ms_filidx:                                  ; $6A6D
                 jp      ms_blk
     ENDIF
 vlf_found:
-                pop     af                  ; A = type (== the entry's own stored type)
                 inc     hl
                 inc     hl
                 inc     hl                  ; HL -> value field (entry+3)
@@ -386,28 +384,32 @@ inpc_cont:
 ; A size is the highest subscript + 1, the LAST dimension's first; the first subscript varies fastest.
 
 ; ary_apply: ary_parse_call's second half, reached by a jump once the closing parenthesis is read.
-; B = the number of subscripts, the last one on top of the stack, under them the name and the type:op word,
+; B = the number of subscripts, DE = the text cursor, the last subscript on top of the stack, under them the name and the type:op word,
 ; then the return address. Finds the array; DIM makes it (Redimensioned array if it exists) and any other use
 ; makes one of 11 elements a dimension; then the subscripts give the element.
-; out: HL = the text cursor, DE = the element's address, (ARY_TYPE) = its type. Clobbers A, BC, IX.
+; out: HL = the text cursor, DE = the element's address, (VARTYPE) = its type. Clobbers AF', BC, IX.
+; Meanwhile A' = the number of subscripts, and the cursor waits in the name's place.
 ary_apply:
                 ld      l,b
                 ld      h,0
                 ld      a,l
-                ld      (ARY_NIDX),a
+                ex      af,af'
                 add     hl,hl
                 add     hl,sp
                 ld      c,(hl)
+                ld      (hl),e
                 inc     hl
                 ld      b,(hl)              ; BC = the name
+                ld      (hl),d              ; [the cursor]
                 inc     hl
                 ld      a,(hl)
-                ld      (ARY_OP),a
+                ld      (DIMFLG),a
                 inc     hl
-                ld      a,(hl)              ; the type
+                ld      a,(hl)
+                ld      (VARTYPE),a
                 call    ary_find
                 jp      nc,ary_new          ; (basic/input.asm)
-                ld      a,(ARY_OP)
+                ld      a,(DIMFLG)
                 or      a
                 jr      z,ary_elem
                 ld      a,10                ; Redimensioned array
@@ -421,14 +423,14 @@ ary_raise:
 ary_elem:
                 push    hl
                 pop     ix
-                ld      hl,ARY_NIDX
-                ld      a,(ix+5)
-                cp      (hl)
+                ex      af,af'
+                cp      (ix+5)
                 jr      nz,ary_oor
                 ld      de,6
                 add     ix,de               ; IX = the last dimension's size
                 ld      hl,0
 arye_lp:
+                ex      af,af'
                 ld      e,(ix+0)
                 ld      d,(ix+1)
                 inc     ix
@@ -447,9 +449,8 @@ arye_lp:
                 pop     bc
 arye_add:
                 add     hl,bc
-                ld      a,(ARY_NIDX)
+                ex      af,af'
                 dec     a
-                ld      (ARY_NIDX),a
     IF BASICINT_PINS
                 jr      z,arye_size
                 jr      arye_lp
@@ -462,7 +463,7 @@ arye_size:
                 ld      d,h                 ; times the element's size
                 ld      e,l
                 add     hl,hl
-                ld      a,(ARY_TYPE)
+                ld      a,(VARTYPE)
                 cp      3
                 jr      c,arye_at           ; 2
                 jr      z,arye_three
@@ -478,10 +479,9 @@ arye_at:
                 pop     de
                 add     hl,de
                 ex      de,hl               ; DE = the element
-                pop     bc
-                pop     bc                  ; the name and the type
 ary_done:
-                ld      hl,(ARY_CUR)
+                pop     hl                  ; the cursor
+                pop     bc                  ; the type and the op
                 ret
 
 ; MS-BASIC's "close file A" location: a disk ROM's BINS calls it (CALBAS) once the program is written, the
@@ -1168,7 +1168,7 @@ fcla_next:
 ; Evidence: evidence/nameexist_probe.py, evidence/sweep_tranche65.py.
 
     IF BASICINT_PINS
-; ex_new with the end_line_end it falls into. The copy in basic/program.asm is the ELSE arm.
+; ex_new. The copy in basic/program.asm is the ELSE arm.
 ex_new:
                 ; NEW takes no argument: `20 NEW 1` is `Syntax error in 20` and the
                 ; program survives. The check comes FIRST, before anything is cleared.
@@ -1176,8 +1176,6 @@ ex_new:
                 jp      nz,stmt_error
                 call    clear_vars
                 call    new_prog
-                                            ; falls into end_line_end
-end_line_end:
-                jp      repl_done
+                jp      repl
     ENDIF
 

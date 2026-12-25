@@ -33,7 +33,7 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **220** in the MSX standard work area at or above `$F380`.
+* **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **202** in the MSX standard work area at or above `$F380`.
 * **disk** — 108 declared addresses in this project's own workspace `$E000..$F37F` (103 with a machine-readable width), plus **82** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
@@ -283,29 +283,11 @@ extents the standard already fixes would be noise, not rigour.
 | `$F6C6` | 2 B | `basic` | `STREND` | published: the first free byte above the arrays (2 B) |  |
 | `$F6C6` |  | `disk` | `STREND` | PUBLISHED: the arrays' end -- CALL FORMAT's work area starts here |  |
 | `$F6CA` | 26 B | `basic` | `DEFTBL` | per-letter default-type map, A..Z (26) -- |  |
-| `$F6E4` | 2 B | `basic` | `FNSP` | the newest saved block, 0 = no FN call live (2) |  |
-| `$F6EA` | 1 B | `basic` | `ARY_OP` | an array reference: 0 = use an element, 1 = DIM (1) |  |
-| `$F6ED` |  | `basic` | `ARY_TYPE` | the type the last search was for: 2 / 3 / 4 / 8 (1). After an array |  |
-| `$F6EE` | 1 B | `basic` | `ARY_NIDX` | the number of subscripts of the current reference (1) |  |
-| `$F6F3` | 1 B | `basic` | `GFX_C` | a drawing statement's colour, before it goes to ATRBYT (1) |  |
-| `$F708` | 2 B | `basic` | `ARY_CUR` | the text cursor past the ')', from there to the end of the reference (2) |  |
-| `$F70A` | 2 B | `basic` | `GFX_X1` | endpoint 1 X (int16 LE) |  |
-| `$F70C` | 2 B | `basic` | `GFX_Y1` | LINE endpoint 1 Y (int16 LE) |  |
-| `$F70E` | 2 B | `basic` | `GFX_X2` | LINE endpoint 2 X (int16 LE) |  |
-| `$F710` | 2 B | `basic` | `GFX_Y2` | LINE endpoint 2 Y (int16 LE) |  |
-| `$F73D` | 1 B | `basic` | `PRMWANT` | nonzero = print the prompt (1) |  |
-| `$F74C` | 1 B | `basic` | `FN_BASE/FN_FEND/FOR_STK_END` | retired as a stack; kept only as FN_BASE's anchor below, which must not move. |  |
-| `$F74D` | 1 B | `basic` | `FN_RTYPE` | 1 B: the FN's own resolved type (its result type) |  |
-| `$F74E` | 2 B | `basic` | `FN_PTR` | 2 B: the cursor in the definition while the arguments are read, then |  |
-| `$F750` |  | `basic` | `FN_PAREA` | the shadow-parameter slots themselves |  |
 | `$F771` | 1 B | `disk` | `CONOUT_CHAR` | CONOUT: saved char (1 B) |  |
 | `$F772` | 1 B | `disk` | `PG_SV_A8` | shared: saved $A8 config (1 B) |  |
-| `$F7A2` | 1 B | `basic` | `GFX_STEEP` | LINE: 0 = x moves with every dot, 1 = y does (1) |  |
-| `$F7A3` | 1 B | `basic` | `GFX_SX` | LINE: x's step, 1 or $FF (1) |  |
 | `$F7A3` | 2 B | `disk` | `INT_SP_SAVE` | caller SP during the handler (word) |  |
 | `$F7A5` | 2 B | `disk` | `CONIN_BUF` | CONIN: buffer base (word) |  |
 | `$F7A7` | 1 B | `disk` | `ED_TLEN` | BUFIN: the template's length (1 B) |  |
-| `$F7B3` |  | `basic` | `FN_PAREA_END` |  |  |
 | `$F7B4` | 2 B | `basic` | `MRG_PTR` | MERGE: write cursor into LINEBUF for the current line (2) |  |
 | `$F7C4` | 1 B | `basic` | `TRACEFLAG` | = TRCFLG: TRON state, 175 = TRON / 0 = TROFF (1 B) |  |
 | `$F7C5` |  | `basic` | `FBUFFR` | published: number-conversion buffer (43 B) |  |

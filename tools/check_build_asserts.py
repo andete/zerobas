@@ -26,10 +26,9 @@ identical and behave completely differently:
   fires depends on where X LANDS, so a stranger's unrelated edit upstream trips
   it and the remedy (pad to the boundary) is not obvious from the diagnostic.
 
-⚠️ **AND ALIGNMENT ALONE IS NOT ENOUGH TO CONDEMN ONE.** Three of this tree's
-four alignment asserts are over symbols that CANNOT MOVE — `USRTAB` is the
-published MSX sysvar `$F39A`, `OVF_ENTRY_BASE_P1` is `equ $4010`, and
-`FN_BASE` is `equ`'d AND separately pinned by its own `IF FN_BASE != $EA92`. An
+⚠️ **AND ALIGNMENT ALONE IS NOT ENOUGH TO CONDEMN ONE.** Two of this tree's
+three alignment asserts are over symbols that CANNOT MOVE — `USRTAB` is the
+published MSX sysvar `$F39A`, and `OVF_ENTRY_BASE_P1` is `equ $4010`. An
 assert over a pinned literal is a PROOF, not a landmine: the only way to trip it
 is to edit the literal, which is deliberate and self-explanatory. The one that
 bit was the one over a **code label**, whose address is whatever the assembler

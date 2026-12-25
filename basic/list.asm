@@ -36,7 +36,7 @@ exl_entry:
                 pop     af
                 ld      (PRTFLG),a          ; (the prompt puts the screen back)
                 call    list_walk
-                jp      end_line_end
+                jp      repl
 ; reached by `jp z` from files.asm and expr.asm
 err_notopen_raise:                          ; EOF()/LOF() on a closed channel (ERR 59)
                 ld      a,59

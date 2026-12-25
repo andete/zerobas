@@ -146,7 +146,7 @@ sav_list:
                 call    list_all
                 xor     a
                 call    fch_do_close_ch
-                jp      end_line_end
+                jp      repl
 
 ; BSAVE: the rest is at a fixed place (basic/files.asm).
                 ex_bsave        equ     bsv_name
@@ -211,7 +211,8 @@ lod_lines:
                 pop     af
                 call    nz,new_prog
                 call    curlin_direct
-                jp      repl_file           ; the prompt reads the lines
+repl_file:
+                jp      repl_quiet          ; the prompt reads the lines
 lod_name:
                 call    file_name
                 jp      H_MERG
@@ -263,9 +264,7 @@ fll_put:
                 jr      fll_byte
 fll_line:
                 call    fll_store
-repl_file:
-                ld      sp,(SAVSTK)
-                jp      repl_read
+                jp      repl_quiet
 fll_end:
                 ld      a,l
                 cp      low LINEBUF

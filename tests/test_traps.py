@@ -125,7 +125,7 @@ def t_check_traps_fire(fails):
 
     def at_go_line(mm):
         gone.append((mm.cpu.hl, mm.cpu.sp))
-        mm.cpu.push(m.sym["repl_done"])
+        mm.cpu.push(m.sym["repl"])
 
     m.trap("go_line", at_go_line)
     m.call("check_traps", hl=STMT)

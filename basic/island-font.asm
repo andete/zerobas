@@ -75,10 +75,11 @@ sfm_count:                                  ; E = n behind its `,`; none: 255, n
                 ret
 
 ; ctl_reset -- no FOR and no GOSUB: SAVSTK is at the stack's bottom, the zero word under STKTOP that ends every search,
-; as on the references. No FN call is running either (the string collector walks FNSP's chain). Out: HL = (SAVSTK).
+; as on the references. No FN call is running either (the string collector walks PRMSTK's chain). Out: HL = (SAVSTK).
 ctl_reset:
                 ld      hl,0
-                ld      (FNSP),hl
+                ld      (PRMSTK),hl
+                ld      (PRMLEN),hl
                 ld      hl,(STKTOP)
                 dec     hl
                 ld      (hl),0

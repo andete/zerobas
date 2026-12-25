@@ -25,15 +25,11 @@ Three classes of row, not interchangeable:
            about the verb and not about the apparatus. `--gate` fails on a
            control divergence and only on that, so this probe can run in CI
            while the verb is still missing.
-  * `addr` own-design, characterization only: rows whose value is a RAM
-           address. The reference's shadow parameter cell reads $F6EB and its
-           variables live wherever its own TXTTAB puts them; zerobas's RAM map
-           is its own (PROVENANCE.md, the same disposition as USR's calling
-           convention). Gating the number would gate a layout choice, so what
-           is gated is the layout-independent claim these rows exist to make:
-           `o.sameaddr` must be non-zero (the formal is not the variable) and
-           `z.addr2`/`z.addr2i` must be equal (the shadow does not move with
-           nesting). See `PREDICATE` below.
+  * `addr` characterization only: rows whose value depends on where the program's
+           variables lie, which is not scored. What is gated is the claim they
+           make: `o.sameaddr` must be non-zero (the formal is not the variable).
+           See `PREDICATE` below. The formals' own address ($F6EB, in the
+           published PARM1) is scored: `z.addr`, `z.addr2`, `z.addr2i`.
   * `gate` everything else: the verb's actual surface (the probe prints the
            row count).
 
@@ -76,6 +72,7 @@ CONTROLS = {"b.ctl", "o.ctl", "o.ctl2", "d.ctl", "o.varptr.ctl",
 
 # --- the five address-valued rows, and the claim each really makes ---
 ADDR = {"z.addr", "z.addr2", "z.addr2i", "z.addr.ctl", "o.sameaddr"}
+PUBLISHED = {"z.addr", "z.addr2", "z.addr2i"}     # in PARM1, a published cell: the address itself is scored
 CASES = {
     'b.ctl'             : (['X=5'], 'X+1'),
     'b.forward'         : (['GOTO 60', 'DEF FNA(X)=X+1'], 'FNA(2)'),
@@ -526,7 +523,7 @@ def run_side(side, labels):
 def klass(label):
     if label in CONTROLS:
         return "ctl"
-    if label in ADDR:
+    if label in ADDR - PUBLISHED:
         return "addr"
     return "gate"
 

@@ -43,13 +43,14 @@ ex_preset:
                 call    gfx_bitmap
     ENDIF
                 and     $0F
-                ld      (GFX_C),a           ; the default, for gfx_attr
+                push    af                  ; [the default colour]
                 call    parse_coord         ; BC = x, DE = y (int16, STEP resolved); HL past ')'
                 ; Work area := the point, THEN the SCREEN-2 gate: a bad coordinate
                 ; expression must raise its own error before ERR 5, and a later
                 ; colour fault must leave GRPAC on the point, as both references do
                 ; (spec-basic-lineerr.md §2).
                 call    gfx_mode_gate       ; BC/DE/HL preserved
+                pop     af
                 call    gfx_attr            ; the colour; BC/DE preserved
                 push    hl
                 call    $010E               ; SCALXY: C-flag set iff it is on the screen
@@ -181,29 +182,23 @@ gfx_chk_dom:
                 ld      a,e
                 ret
 
-; --- gfx_store_colour_checked: range-check + store the colour -------------------
-; in: DE = an already-eval'd + get_int16_checked'd colour value. Range-checks
-; 0..15 (ERR 5 if outside) and stores to GFX_C. Used by the PSET / LINE / PAINT
-; colour parses. Clobbers A.
+; --- gfx_eval_colour: a colour, 0..15 (ERR 5 if outside) -> A. HL = the text, in and out. Clobbers BC, DE.
 gfx_eval_colour:                            ; eval + strict int16 + 0..15 + GFX_C, the
                 ; Evidence: docs/archive/spec-basic-graphics-g5.md §8.
                 call    eval                ; three colour sites' pair
                 call    get_int16_checked   ; DE = int16, ERR 6 -- two calls, not
                                             ; gfx_eval_int16, so the depth under eval
-                                            ; is unchanged; falls into the check + store
-gfx_store_colour_checked:
+                                            ; is unchanged
     IF DEFINED MSX2_BASIC
                 xor     a                   ; a byte; SETATR refuses what the mode does not have
     ELSE
                 ld      a,$F0               ; the 0..15 domain
     ENDIF
-                call    gfx_chk_dom         ; A = E; ERR 5 if outside
-                ld      (GFX_C),a
-                ret
+                jp      gfx_chk_dom         ; A = E; ERR 5 if outside
 
 ; --- gfx_attr_fg / gfx_attr: the optional ",c" of PSET, PRESET, LINE, CIRCLE and PAINT ---
-; In: HL = the cursor after the coordinates (CIRCLE: the radius); gfx_attr: GFX_C = the default colour, which is
-; the foreground for gfx_attr_fg. Out: GFX_C and ATRBYT = the colour, HL at the next byte that is not a blank, A =
+; In: HL = the cursor after the coordinates (CIRCLE: the radius); gfx_attr: A = the default colour, which is
+; the foreground for gfx_attr_fg. Out: ATRBYT = the colour, HL at the next byte that is not a blank, A =
 ; that byte: a comma, the end, or leftover text after a given colour. BC and DE kept.
 ; ATRBYT is set as soon as the colour is known, so an error later in the statement leaves it. Text where a comma or
 ; the end should be is a Syntax error here, before anything is drawn and with ATRBYT as it was.
@@ -212,25 +207,26 @@ gfx_attr_fg:
     IF NOT DEFINED MSX2_BASIC
                 and     $0F
     ENDIF
-                ld      (GFX_C),a
 gfx_attr:
                 push    bc
                 push    de
+                push    af                  ; [the default]
                 call    skip_comma
                 jr      z,ga_comma
                 call    stmt_must_end
+ga_default:
+                pop     af
                 jr      ga_set
 ga_comma:
                 call    req_operand         ; nothing after the comma: Missing operand
                 cp      ','
-                call    nz,gfx_eval_colour
+                jr      z,ga_default
+                pop     af
+                call    gfx_eval_colour
 ga_set:
-                ld      a,(GFX_C)
     IF DEFINED MSX2_BASIC
                 call    $011A               ; SETATR: ATRBYT
                 jp      c,gfx_err5
-                ld      a,(ATRBYT)
-                ld      (GFX_C),a
     ELSE
                 ld      (ATRBYT),a
     ENDIF

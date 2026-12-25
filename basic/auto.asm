@@ -29,8 +29,6 @@ exa_set:
                 call    prg_step
                 ld      (AUTLIN),bc
                 ld      (AUTINC),de
-                xor     a
-                ld      (PRMWANT),a         ; no prompt
                 ld      a,' '
                 ld      (AUTFLG),a
-                jp      end_line_end
+                jp      repl_quiet          ; no prompt

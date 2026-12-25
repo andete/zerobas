@@ -629,7 +629,6 @@ ev_f_name:
                                             ; never a function call (ev_f reaches here only for a plain letter)
                 push    hl
                 pop     ix                  ; IX = advanced cursor
-                ld      a,(VARTYPE)
                 jp      var_load_fac        ; FAC/FACTYP=type, DE=int16 (tail call)
 ; ev_f_tmm: Type mismatch, for an operand of the wrong type.
 ev_f_tmm:
@@ -1465,20 +1464,14 @@ ev_f_varptr:
                 call    var_name_key        ; BC = key, HL past the name
                 push    hl
                 pop     ix                  ; IX = advanced cursor
-                ld      a,(VARTYPE)
                 ; Array-element form? A '(' right after a plain name is a subscript
                 ; list (the disambiguation ev_f_var uses to reach ev_f_arr): resolve
-                ; the element address via ary_op0_resolve (RESOLVE, auto-dim on read,
-                ; as ev_f_arr does minus the FAC load). Type is held in E across the
-                ; '(' peek, which clobbers A.
-                ld      e,a                 ; E = resolved type
-                ld      a,'('
-                cp      (hl)                ; HL = IX (push hl / pop ix above)
-                ld      a,e                 ; A = type, either way (LD touches no flag)
+                ; the element address via ary_op0_vt (RESOLVE, auto-dim on read,
+                ; as ev_f_arr does minus the FAC load).
+                ld      a,(hl)              ; HL = IX (push hl / pop ix above)
+                cp      '('
                 jr      z,vptr_arr          ; subscript -> array element
-                call    var_find_typed      ; FIND, never allocate
-                                            ; BC,A -> CF/HL as var_alloc_or_find; guards
-                                            ; IX too. NC = not set; cannot raise
+                call    var_find_typed      ; FIND, never allocate; keeps IX. NC = not set
                 jr      nc,vptr_unset       ; unset -> Illegal function call
                 inc     hl
                 inc     hl
@@ -1487,8 +1480,8 @@ ev_f_varptr:
                 jp      ev_close            ; without its `)` a Syntax error
 vptr_arr:
                 ; HL is still the cursor at '(' (nothing since var_name_key has touched
-                ; it), BC = key, A = E = type.
-                call    ary_op0_resolve     ; HL = cursor past ')', DE = elem addr; a bad
+                ; it), BC = key.
+                call    ary_op0_vt          ; HL = cursor past ')', DE = elem addr; a bad
                                             ; subscript raises (subscript out of range,
                                             ; illegal function call, syntax error)
                 push    hl

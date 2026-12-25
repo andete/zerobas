@@ -184,7 +184,7 @@ def run():
     word = lambda n: int.from_bytes(m.peek(m.sym[n], 2), "little")
     cells = lambda: (m.mem[m.sym["AUTFLG"]], word("AUTLIN"), word("AUTINC"))
     check("AUTO 100,5 sets AUTFLG, AUTLIN and AUTINC and ends the run without a prompt (R-AU9)",
-          (out, cells(), m.mem[m.sym["PRMWANT"]]), (b"", (0x20, 100, 5), 0))
+          (out, cells(), m.ended), (b"", (0x20, 100, 5), "repl_quiet"))
     out = m.capture_chput()
     m.call("auto_num")
     free = bytes(out)
