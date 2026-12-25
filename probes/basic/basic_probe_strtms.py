@@ -9,7 +9,8 @@ PUTQ / STRTMS rows: our code PUTQs PLAY "C"'s packet bytes onto queue A (and an 
 marker onto B / C), sets PLYCNT, calls STRTMS, stores MUSICF / PLYCNT / voice A's
 QUETAB descriptor; RDPSG reads R0 / R1 / R8 ten jiffies later; MUSICF is read again
 after 2.5 s. PUTQ's own rows: where three bytes land, and the registers after one
-call. PLYCNT rows: right after a PLAY, behind a long note, two behind, a ring-filling
+call. PLYCNT rows: right after a PLAY, behind a long note (MUSICF
+a little later: voices B and C stop at the next interrupt), two behind, a ring-filling
 PLAY, voices B / C's end markers, and after the music ended.
 
 Not a row: STRTMS with MUSICF POKEd non-zero (the VG-8020's servicer does not run a
@@ -131,7 +132,7 @@ ROWS = {
 SHOW = 'PRINT "[C";A;B;C;D;"]"'
 PLY = {
     "short":  ['PLAY "C":A=PEEK(&HFB40):B=PEEK(&HFB3F):C=0:D=0', SHOW],
-    "behind": ['PLAY "T32L1C":A=PEEK(&HFB40):B=PEEK(&HFB3F):PLAY "D":C=PEEK(&HFB40):D=PEEK(&HFB3F)', SHOW],
+    "behind": ['PLAY "T32L1C":A=PEEK(&HFB40):B=PEEK(&HFB3F):PLAY "D":C=PEEK(&HFB40):FORI=1TO100:NEXT:D=PEEK(&HFB3F)', SHOW],
     "two_bh": ['PLAY "T32L1C":PLAY "D":PLAY "E":A=PEEK(&HFB40):B=PEEK(&HFB3F):C=0:D=0', SHOW],
     "long":   ['PLAY "T255L64CDEFGABCDEFGABCDEFGABCDEFGABCDEFGABCDEFGAB":A=PEEK(&HFB40):B=PEEK(&HFB3F):C=0:D=0', SHOW],
     "bc_put": ['PLAY "C":A=PEEK(&HF95F):B=PEEK(&HF965):C=PEEK(&HF959):D=0', SHOW],
