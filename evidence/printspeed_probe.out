@@ -1,0 +1,18 @@
+# command: python3 evidence/printspeed_probe.py Philips_VG_8020 zerobas_MSX1_EU
+# milliseconds, a column per machine: Philips_VG_8020 zerobas_MSX1_EU
+    29.5     16.9  (the line)
+    16.1     11.7  RUN
+   267.3    196.7  FORI%=1TO50:PRINTA%;:NEXT
+   552.1    455.1  FORI%=1TO50:PRINTB%;:NEXT
+   608.1    488.3  FORI%=1TO50:PRINTC;:NEXT
+   874.6    730.4  FORI%=1TO50:PRINTD;:NEXT
+  1481.5   1267.8  FORI%=1TO50:PRINTE#;:NEXT
+   881.5    729.0  FORI%=1TO50:PRINTF;:NEXT
+   320.7    224.8  FORI%=1TO50:A$=STR$(B%):NEXT
+   305.5    252.0  FORI%=1TO50:A$=STR$(E#):NEXT
+   674.4    400.8  FORI%=1TO50:PRINTUSING"###";A%;:NEXT
+   874.7    648.4  FORI%=1TO50:PRINTUSING"####.##";D;:NEXT
+  1311.2   1024.0  FORI%=1TO50:PRINTUSING"**$###,###.##";D;:NEXT
+  1059.9    777.1  FORI%=1TO50:PRINTUSING"##.##^^^^";D;:NEXT
+   406.1    343.5  FORI%=1TO50:PRINTUSING"&";"abc";:NEXT
+   899.2    598.8  FORI%=1TO50:PRINTUSING"ab##cd";A%;:NEXT

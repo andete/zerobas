@@ -33,7 +33,7 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **248** in the MSX standard work area at or above `$F380`.
+* **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **238** in the MSX standard work area at or above `$F380`.
 * **disk** — 108 declared addresses in this project's own workspace `$E000..$F37F` (103 with a machine-readable width), plus **82** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
@@ -244,19 +244,9 @@ extents the standard already fixes would be noise, not rigour.
 | `$F459` | 255 B | `disk` | `ED_LINE` | BUFIN builds the line here (in KBUF, idle under MSX-DOS), as the CF-3300 (evidence/AE_buftmpl_watch.out); 255 B max, to BUF $F55E | `basic` TOKBUF |
 | `$F55E` |  | `basic` | `LINEBUF/STRSCR` | ASCII input line = the reference's BUF (LINEMAX B) (1 B) |  |
 | `$F55E` | 1 B | `disk` | `BD_LINE/BUF/LINEBUF` | ASCII input line = the reference's BUF (LINEMAX B) (1 B) |  |
-| `$F567` |  | `basic` | `FOR_CUR/GFX_DEXP/PU_FDESC` | $F567: the variable behind `=` or X in a DRAW or PLAY string, for the evaluator (40 B) |  |
-| `$F56A` | 1 B | `basic` | `PU_COMMAS/PU_WP` | pu_fmt_int scratch write pointer (2) -- ALIASED by |  |
-| `$F56B` | 1 B | `basic` | `PU_DEC` | PRINT USING `.`: decimal places requested (D-PUDOT) (1) |  |
-| `$F56C` | 1 B | `basic` | `PU_FMTLEN` | live format length (1) |  |
-| `$F56D` | 1 B | `basic` | `PU_POS` | current scan index into the format (1) |  |
-| `$F56E` | 1 B | `basic` | `PU_W` | current field width (1) |  |
-| `$F56F` | 1 B | `basic` | `PU_TYPE` | field type: 0 num #, 1 str &, 3 str ! or \..\ (1) |  |
-| `$F570` | 1 B | `basic` | `PU_FLAGS` | bit1 = wrapped, or no second pass wanted; the others belong to the field (1) |  |
-| `$F5F4` | 2 B | `basic` | `DB_CUR` | where the next character goes in DB_WIN (2 B) |  |
-| `$F5F6` | 1 B | `basic` | `DB_MORE` | 1 = there is more than the window holds (1 B) |  |
+| `$F567` |  | `basic` | `FOR_CUR/GFX_DEXP` | $F567: the variable behind `=` or X in a DRAW or PLAY string, for the evaluator (40 B) |  |
 | `$F5FA` | 2 B | `basic` | `TSV_PTR` | tape save: current source-byte pointer (2) |  |
 | `$F5FC` | 1 B | `basic` | `TSV_CNT` | tape save: loop counter (1) |  |
-| `$F600` | 94 B | `basic` | `DB_WIN` | the window, one page (94 B) |  |
 | `$F65E` |  | `basic` | `CLR_SAVE/LOC_COL` | fg+bg, in flight across a COLOR statement (2) |  |
 | `$F65F` | 1 B | `basic` | `IN_RDLEN/LOC_ROW` | 1 B: LOCATE's parsed row, pre-clamp (WSTX+1) |  |
 | `$F661` | 1 B | `basic` | `TTYPOS` | BASIC's 0-based print column (1) |  |
@@ -265,7 +255,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$F663` | 1 B | `disk` | `FACTYP` | 2=int / 4=single / 8=double (1) |  |
 | `$F664` | 2 B | `basic` | `VRAM_FLAG` | 1 = ",S" VRAM save/load (1) -- published DORES, idle |  |
 | `$F667` | 2 B | `basic` | `TGT_ADDR` | $F667: the value's address (2) |  |
-| `$F66A` | 2 B | `basic` | `PU_FMTD` | -> the format's [len][ptr] descriptor (2) |  |
 | `$F672` | 2 B | `basic` | `MEMSIZ` | MS-BASIC: top of string space = HIMEM - ((MAXF+1)*267 + 2), set by mem_set (basic/main.asm) (2) |  |
 | `$F672` |  | `disk` | `MEMSIZ` | PUBLISHED: top of string space |  |
 | `$F674` | 2 B | `basic` | `STKTOP` | MS-BASIC: top of BASIC's stack = MEMSIZ - the string space, set by mem_set (2) |  |
@@ -315,10 +304,9 @@ extents the standard already fixes would be noise, not rigour.
 | `$F74D` | 1 B | `basic` | `FN_RTYPE` | 1 B: the FN's own resolved type (its result type) |  |
 | `$F74E` | 2 B | `basic` | `FN_PTR` | 2 B: the cursor in the definition while the arguments are read, then |  |
 | `$F750` |  | `basic` | `FN_PAREA` | the shadow-parameter slots themselves |  |
-| `$F756` | 32 B | `basic` | `PU_NUM` | PRINT USING numeric render buffer, 0-terminated (32 B) |  |
-| `$F771` | 1 B | `disk` | `CONOUT_CHAR` | CONOUT: saved char (1 B) | `basic` PU_NUM |
-| `$F772` | 1 B | `disk` | `PG_SV_A8` | shared: saved $A8 config (1 B) | `basic` PU_NUM |
-| `$F776` |  | `basic` | `DEFT_PTR/PU_DIG` | flt_fmt's significant digits, point removed (32 B) |  |
+| `$F771` | 1 B | `disk` | `CONOUT_CHAR` | CONOUT: saved char (1 B) |  |
+| `$F772` | 1 B | `disk` | `PG_SV_A8` | shared: saved $A8 config (1 B) |  |
+| `$F776` | 2 B | `basic` | `DEFT_PTR` | $F776: token cursor in AND out (2) |  |
 | `$F7A2` | 1 B | `basic` | `GFX_STEEP` | LINE: 0 = x moves with every dot, 1 = y does (1) |  |
 | `$F7A3` | 1 B | `basic` | `GFX_SX` | LINE: x's step, 1 or $FF (1) |  |
 | `$F7A3` | 2 B | `disk` | `INT_SP_SAVE` | caller SP during the handler (word) |  |
@@ -334,7 +322,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$F7C2` | 2 B | `basic` | `SVT_SP` | 2 B: the overflow ROM SAVE tenant's SP at dispatch, so its |  |
 | `$F7C4` | 1 B | `basic` | `TRACEFLAG` | = TRCFLG: TRON state, 175 = TRON / 0 = TROFF (1 B) |  |
 | `$F7C5` |  | `basic` | `FBUFFR` | published: number-conversion buffer (43 B) |  |
-| `$F7C6` |  | `basic` | `FOUTBUF/MATH_T/NUMBUF` | PRINT / STR$ / LIST / HEX$: integer-format scratch (8 of its 24 B, 0-term) |  |
+| `$F7C6` |  | `basic` | `FOUTBUF/MATH_T` | HEX$, OCT$ and BIN$ make their digits here; the maths' three doubles (24) |  |
 | `$F7CE` | 8 B | `basic` | `MATH_A` | the reduced argument (8) |  |
 | `$F7D6` | 8 B | `basic` | `MATH_X` | TAN's other half; ^'s y while LOG runs (8) |  |
 | `$F7DE` |  | `basic` | `DIVREM/SQR_R` | fp_div: the running remainder, packed BCD (8) |  |
@@ -343,12 +331,14 @@ extents the standard already fixes would be noise, not rigour.
 | `$F7E9` | 1 B | `basic` | `FPD_SLOT` | fp_div: low byte of the next quotient digit's place (1) |  |
 | `$F7EA` | 2 B | `basic` | `MATH_N` | EXP's n, LOG's decimal exponent, ^'s exponent (int16); the sign of |  |
 | `$F7EC` | 1 B | `basic` | `MATH_J` | EXP's and LOG's table index, SIN's quadrant, ^'s mode, ATN's |  |
+| `$F7F4` |  | `basic` | `NF_END` | where the text ends (its 0). It has room down to FBUFFR; the longest one is 46 |  |
 | `$F7F6` | 8 B | `basic` | `DAC/FAC` | = FAC; published decimal accumulator (FAC lives there) |  |
 | `$F7F6` | 8 B | `disk` | `FAC` | float accumulator = DAC: value bytes as tokenised (8) |  |
 | `$F7FE` | 1 B | `basic` | `CVT_MODE/DACG` | domain_convert_core: 0 = the strict signed domain, |  |
 | `$F803` | 1 B | `basic` | `MC_TYPE` | evmc_sub1 (expr.asm): the operand's FACTYP (4/8), stashed across fp_sub's |  |
-| `$F804` | 1 B | `basic` | `FOSIGCOUNT` | significant digit count = s, trailing zeros |  |
-| `$F806` | 14 B | `basic` | `FO_DIG/FPQ/MP_T` | fp_mul: DAC's digits times 1, 2, 4 and 8, packed (4 x 8) |  |
+| `$F806` |  | `basic` | `FO_DIG/FPQ/MP_T` | basic/numtext.asm: the digits, one a byte (14), the format byte and the exponent |  |
+| `$F814` |  | `basic` | `NF_FORM` | the format byte |  |
+| `$F815` |  | `basic` | `NF_EXP` | the exponent to show |  |
 | `$F826` |  | `basic` | `MP_ACC` | fp_mul: the 28-digit product, packed, MSD first (14, and one for the shift) |  |
 | `$F82A` | 2 B | `basic` | `MULCAND` | mul16x16_32: multiplicand operand (2) |  |
 | `$F82C` | 2 B | `basic` | `MULTPLR` | mul16x16_32: multiplier operand, shifted in place (2) |  |

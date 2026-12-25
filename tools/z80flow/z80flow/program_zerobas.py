@@ -8,7 +8,7 @@ Facts taken from zerobas's source comments / build tool, not inferred:
     BASIC_ORG..$7FFF, the cartridge header $4000..$400F is data;
   * page-0 "islands" of zerobas code inside C-BIOS's padding (basic/island-*.asm):
     pad_font..$1BBE, $0160..$01FF, $0B18..$0D00;
-  * sc_inl0/sc_inl1 take ONE inline byte after their call
+  * sc_inl1 takes ONE inline byte after its call
     (basic/ovfcall.asm, D-STUBINL) -- used only to CROSS-CHECK the inference;
   * ovf_call and the two inline stubs are the
     overflow ROM tenant call wrappers (far calls by IX);
@@ -25,8 +25,8 @@ ZEROBAS_LO, ZEROBAS_HI = 0x2B5C, 0x7FFF          # BASIC_ORG: build() refuses a 
 HEADER = (0x4000, 0x400F)
 PAD_FONT = 0x1A55                                 # C-BIOS's pad_font: build() refuses if it moved
 ISLAND_RANGES = ((0x0160, 0x0200), (PAD_FONT, 0x1BBF), (0x0B18, 0x0D01))   # basic/island-*.asm
-INLINE_STUBS = {"sc_inl0": 1, "sc_inl1": 1}
-OVF_WRAPPERS = ["ovf_call", "sc_inl0", "sc_inl1"]
+INLINE_STUBS = {"sc_inl1": 1}
+OVF_WRAPPERS = ["ovf_call", "sc_inl1"]
 FAR_CONVENTIONS_LATER = {"p0cb": "sub2 page 0: IX = main address, via CLPRIM ($F38C); sub2 image, not analysed in v0"}
 
 

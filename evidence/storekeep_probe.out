@@ -1,0 +1,18 @@
+# command: python3 evidence/storekeep_probe.py Philips_VG_8020 zerobas_MSX1_EU
+NEW                      NEW Ok
+0 REM A                  0 REM A
+10 REM B                 10 REM B
+DELETE                   DELETE Illegal function call Ok
+LIST                     LIST 0 REM A 10 REM B Ok
+NEW                      NEW Ok
+DEFINTA:A=1.7:PRINTA     DEFINTA:A=1.7:PRINTA 1 Ok
+10 REM                   10 REM
+A=1.7:PRINTA             A=1.7:PRINTA 1.7 Ok
+DEFSTRB                  DEFSTRB Ok
+10                       10
+B="X"                    B="X" Type mismatch Ok
+DEFINTA                  DEFINTA Ok
+20 REM                   20 REM
+DELETE20                 DELETE20 Ok
+A=1.7:PRINTA             A=1.7:PRINTA 1.7 Ok
+# 16 lines, 0 differ

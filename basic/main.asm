@@ -297,12 +297,13 @@ __MEAS_LOW_END:
 ; main-resident in page 1.
                 include "basic/deffn.asm"
 
-; The PRINT statement (defines `ex_print`, `pn_fmt`, `pnum_fit`, `print_crlf`).
+; The PRINT statement (defines `ex_print`, `print_crlf`).
                 include "basic/print.asm"
 
-; PRINT USING formatted output (defines `ex_print_using`; reuses print.asm's div10
+; PRINT USING formatted output (defines `ex_print_using`; uses basic/numtext.asm
 ; + pchar + the string layer), so it follows print.asm in the include order.
                 include "basic/printusing.asm"
+                include "basic/numwrite.asm"
 
 ; CLS and the end of KEY LIST (ex_cls, key_list).
 ; SCREEN / COLOR / WIDTH / KEY are overflow ROM statements (overflow/scrstmt.asm).

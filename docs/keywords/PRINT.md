@@ -140,6 +140,10 @@ the set of documented work-area cells each machine writes is not the same.
 
 ## What we found, and how
 
+- **`PRINT USING "#."` of a very small negative number** printed `-.` where the
+  VG-8020 prints `%-0.` (fixed 2026-12-25, with the one routine that now makes
+  the text of every number;
+  [983 formats and numbers](../../evidence/usingmany_probe.out)).
 - **A field given the wrong kind of value** (fixed 2026-11-05, D-PUSTYPE /
   D-RESNEXTEOL; found by program-ladder tests). A string field given a number
   was `Syntax error` here and `Type mismatch` on both references, which also
@@ -248,11 +252,12 @@ the set of documented work-area cells each machine writes is not the same.
 - [basic/print.asm](../../basic/print.asm): `ex_print` and the item loop
   `exp_loop`; `print_comma_zone` (zones and the fit test), `exp_tab` and
   `exp_spc`, and `pnum_fit` (moving a number to the next line).
+- A number's text, for `PRINT`, `STR$` and `PRINT USING`: `num_text` and
+  `num_fmt` in [basic/numtext.asm](../../basic/numtext.asm), written from right
+  to left by [basic/numwrite.asm](../../basic/numwrite.asm).
 - `PRINT USING`: `ex_print_using` in
-  [basic/printusing.asm](../../basic/printusing.asm), with the rendering in
-  [basic/pu-render.inc](../../basic/pu-render.inc),
-  [overflow/printusing.asm](../../overflow/printusing.asm) and
-  [overflow/punum.asm](../../overflow/punum.asm).
+  [basic/printusing.asm](../../basic/printusing.asm) reads the format and makes
+  the format byte, the columns and the places that `num_fmt` takes.
 
 ## Related concepts
 

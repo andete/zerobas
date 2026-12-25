@@ -71,9 +71,10 @@ list_walk:
                 ex      de,hl
                 ; `.` is the last line listed, by LIST and by SAVE ,A (docs/spec-basic-dotline.md, 2; measured on the CF-3300).
                 ld      (DOT),hl
-                call    pn_uint             ; the number between two blanks
-                inc     hl
-                call    print_string
+                ex      de,hl
+                call    list_num
+                ld      a,' '
+                rst     $18
                 pop     hl
                 call    list_body
                 call    print_string
@@ -87,23 +88,11 @@ lst_stop:
                 ret
 
 ; --- list_num: DE as a line number, without blanks. ln_div_entry: the same for HL.
-list_num:
-                ex      de,hl
 ln_div_entry:
-                call    dgt_push
-                ld      de,NUMBUF
-dde_wr:
-                pop     af
-                cp      $FF
-                jr      z,dde_tail
-                add     a,'0'
-                ld      (de),a
-                inc     de
-                jr      dde_wr
-dde_tail:
-                ; the digits dgt_push left are popped up to its $FF sentinel
-                ; z80flow: depth 0
-                jp      num_publish
+                ex      de,hl
+list_num:
+                call    line_text
+                jp      print_string
 
 ; --- list_body: the stored text at HL as it is listed, in BUF; out: HL = BUF, 0 at its end. No line lists longer than 255
 ; characters: the rest is left out, as on the references. Clobbers all.
@@ -254,21 +243,18 @@ lb_address:                                 ; a line that ran: the address of th
                 inc     hl
                 ld      d,(hl)
 lb_line:
-                ex      de,hl
-                call    pn_uint
+                call    line_text
+                dec     hl
                 jr      lb_numtext
 lb_value:
                 ld      a,(FACTYP)
-                cp      2
-                jr      nz,lb_real
-                call    pn_fmt
-                jr      lb_numtext
-; A double ends in `#`, a single in `!` if it shows no point; one with an exponent in neither.
-lb_real:
-                cp      8
                 push    af
-                call    flt_fmt
+                call    num_text
                 pop     af
+                cp      2
+                jr      z,lb_numtext
+; A double ends in `#`, a single in `!` if it shows no point; one with an exponent in neither.
+                cp      8
                 ld      bc,'E'*256+'#'
                 jr      z,lb_suffix
                 ld      bc,'.'*256+'!'
@@ -281,9 +267,11 @@ lb_suffixlp:
                 jr      z,lb_nosuffix
                 cp      'E'
                 jr      z,lb_nosuffix
-                cp      ' '
+                or      a
                 jr      nz,lb_suffixlp
                 ld      (hl),c
+                inc     hl
+                ld      (hl),a
 lb_nosuffix:
                 pop     hl
 lb_numtext:

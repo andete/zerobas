@@ -43,13 +43,6 @@ OVF_IDX_PING         equ     0
 ; param block (basic/sysvars.inc). Main-ROM stubs: basic/str-engine.asm `call_strheap`
 ; plus one SH_* wrapper per op (op 0, ALLOC, has none).
 ; (OVF_IDX_STRHEAP: defined in basic/sysvars.inc)
-; index 6 = the PRINT USING format scanner (overflow/printusing.asm): pu_to_field (emit
-; literals, identify the next field). A pure leaf over PU_* RAM + pchar; the value-render/deref paths stay resident. Both
-; render literals into DB_WIN; their main-ROM stubs
-; (basic/printusing.asm) drain it via print_string, so PRINT# USING is
-; unaffected. TOFIELD returns the no-field flag in A (0=field found, 1=none).
-; docs/spec-evict-printusing.md.
-; (OVF_IDX_PU_TOFIELD: defined in basic/sysvars.inc)
 
 ; --- Page-1 tenant index kept in sync with basic/sysvars.inc (spec sync note) --
 ; index 16 = casmatch_tenant (overflow/casmatch.asm): the cassette name-match / data-skip

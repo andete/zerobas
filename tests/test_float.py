@@ -41,10 +41,6 @@ from msxtest import MAIN_BASE, Machine, assemble_main  # noqa: E402
 ROM = tp("zb_float.rom")
 SYM = tp("zb_float.sym")
 
-# The float PRINT formatter (flt_out) was evicted to the overflow ROM (subrom S2b):
-# it now lives in build/overflow.rom's page 0 and ends in `ret` (writing FOUTBUF in
-# RAM) rather than tail-calling print_string. The format matrix therefore runs
-# against a second Machine loaded from overflow.rom and reads FOUTBUF directly.
 OVF_ROM = tp("zb_sub.rom")
 OVF_SYM = tp("zb_sub.sym")
 
@@ -126,18 +122,18 @@ OVERFLOW_CASES = ["1e63", "65535%"]
 # 4=single/8=double. Expected strings oracle-pinned (basic_probe_float_fmt.py,
 # spec §9.3).
 FORMAT_CASES = [
-    ("41 15 00 00", 4, " 1.5 "),                              # 1.5
-    ("C1 15 00 00", 4, "-1.5 "),                               # -1.5 (sign bit set)
-    ("40 50 00 00", 4, " .5 "),                                 # .5
-    ("41 10 00 00", 4, " 1 "),                                   # 1.0 -> integer-valued
-    ("47 12 34 57", 4, " 1234570 "),                               # 1234567! (rounded, padded)
-    ("47 10 00 00", 4, " 1000000 "),                               # 9999995! (carry quirk)
-    ("3E 10 00 00", 4, " 1E-03 "),                                  # .001
-    ("58 60 23 00", 4, " 6.023E+23 "),                               # 6.023e23
-    ("00 00 00 00", 4, " 0 "),                                        # 0!
-    ("41 12 34 56 78 90 00 00", 8, " 1.23456789 "),                    # 1.23456789#
-    ("51 10 00 00 00 00 00 00", 8, " 1E+16 "),                          # 1d16 / carry-out double
-    ("52 12 34 56 78 90 12 35", 8, " 1.2345678901235E+17 "),             # 123456789012345678
+    ("41 15 00 00", 4, " 1.5"),                              # 1.5
+    ("C1 15 00 00", 4, "-1.5"),                               # -1.5 (sign bit set)
+    ("40 50 00 00", 4, " .5"),                                 # .5
+    ("41 10 00 00", 4, " 1"),                                   # 1.0 -> integer-valued
+    ("47 12 34 57", 4, " 1234570"),                               # 1234567! (rounded, padded)
+    ("47 10 00 00", 4, " 1000000"),                               # 9999995! (carry quirk)
+    ("3E 10 00 00", 4, " 1E-03"),                                  # .001
+    ("58 60 23 00", 4, " 6.023E+23"),                               # 6.023e23
+    ("00 00 00 00", 4, " 0"),                                        # 0!
+    ("41 12 34 56 78 90 00 00", 8, " 1.23456789"),                    # 1.23456789#
+    ("51 10 00 00 00 00 00 00", 8, " 1E+16"),                          # 1d16 / carry-out double
+    ("52 12 34 56 78 90 12 35", 8, " 1.2345678901235E+17"),             # 123456789012345678
 ]
 
 
@@ -541,19 +537,16 @@ def run():
         m.raised = 0
 
     print("# --- format matrix: flt_out(FAC,FACTYP) -> printed string (resident) ---")
-    # flt_out stays RESIDENT in the main ROM (runtime-hot PRINT path, not evicted),
-    # ending in print_string -> CHPUT; capture what it emits.
+    # the text as PRINT shows it, without the blank behind it
     for fac_hex, factyp, want in FORMAT_CASES:
         facbytes = hx(fac_hex)
         m.poke(FAC, facbytes + b"\x00" * (8 - len(facbytes)))
         m.poke(FACTYP, factyp)
-        # D-PRNUMWRAP (2026-10-06): flt_out is gone; PRINT calls flt_fmt (HL =
-        # the text), asks pnum_fit, then print_string. The text is the subject.
-        cpu = m.call("flt_fmt")
+        cpu = m.call("num_text")
         a, got = cpu.hl, ""
         while m.mem[a]:
             got += chr(m.mem[a]); a += 1
-        ck(f"flt_fmt(FAC={fac_hex},FACTYP={factyp})", got, want)
+        ck(f"num_text(FAC={fac_hex},FACTYP={factyp})", got, want)
 
     print("# --- flt_to_int16: TRUNCATING, address domain (spec §10.3, F2) ---")
     # F2 correction (spec §10.3): the reference TRUNCATES toward zero (not F1's

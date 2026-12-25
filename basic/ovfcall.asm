@@ -5,7 +5,7 @@
 ; by basic/main.asm). docs/spec-basic-overflow-rom.md §3c/§3g.
 ;
 ; Contents: ovf_call (the dispatcher into an overflow ROM tenant), its inline-byte call stubs
-; sc_inl0 / sc_inl1 and st_play (the music start).
+; sc_inl1 and st_play (the music start).
 ; The boot-time test that the overflow ROM is there is try_ovf_slot, basic/ovfboot.asm.
 ;
 ; Why page 0: these bodies must stay below $4000. They are reached from contexts where
@@ -45,10 +45,10 @@ ovf_call:
                 or      a
                 ret
 
-; --- sc_inl0/sc_inl1: a tenant call with its entry INLINE ---------------------
-; Instead of `ld ix,BASE+3*idx` + `call ovf_call`, a site is `call <stub>` +
+; --- sc_inl1: a page-1 tenant call with its entry INLINE ---------------------
+; Instead of `ld ix,BASE+3*idx` + `call ovf_call`, a site is `call sc_inl1` +
 ; `db low (BASE+3*idx)`. The stub reads the byte after the call, builds IX from it (the
-; high byte is the table's: $00 for the page-0 table, $40 for the page-1 one), steps the
+; high byte is the page-1 table's), steps the
 ; return address past the byte and goes to ovf_call.
 ; Preserves BC/DE/HL (the tenants' argument registers); clobbers A, F and IX. Documented
 ; opcodes only: the host core (tests/z80.py) runs a DD-prefixed reg/reg move on the plain
@@ -62,27 +62,16 @@ ovf_call:
 ; page-1 stub would jump into the wrong ROM.
 ; About 130 cycles per tenant call, so the per-element / per-string-op path
 ; (sh_go) keeps an open-coded `ld ix`.
-STUBINL_P0H     equ     high OVF_ENTRY_BASE_P0
 STUBINL_P1H     equ     high OVF_ENTRY_BASE_P1
-                IF STUBINL_P0H
-                db      STUBINL_P0_HIGH_BYTE_NOT_ZERO__sc_inl0_HARDCODES_IT
-                ENDIF
 
 ; the overflow ROM call wrappers: analysed inside each caller, the tenant (IX or the inline byte) is a
 ; constant at the CALSLT
 ; z80flow: inline
 sc_inl1:
-                ld      a,STUBINL_P1H
-                jr      inl_go
-; as sc_inl1
-; z80flow: inline
-sc_inl0:
-                xor     a
-inl_go:
                 ex      (sp),hl             ; HL -> the inline byte; caller's HL parked
                 push    hl
                 ld      l,(hl)              ; the entry: L from the site, H the table's
-                ld      h,a
+                ld      h,STUBINL_P1H
                 push    hl
                 pop     ix
                 pop     hl

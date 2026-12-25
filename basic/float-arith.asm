@@ -5,7 +5,7 @@
 ; basic/main.asm. It holds the binary operators (op_int, op_dbl, op_pow), the
 ; operands as doubles (op_right, dac_dbl, opd_dbl, dbl_int, int_bcd), the store coercions (fac_to_sng, fac_to_dbl),
 ; conversion of the FAC to integers (domain_convert_core, fac_to_int_*), signed integer
-; \ and MOD (signed_div_de_bc, signed_mod_de_bc), the cmp16_bits and div10 leaves that
+; \ and MOD (signed_div_de_bc, signed_mod_de_bc), the cmp16_bits leaf that
 ; must sit in the page-0 low region, and the console row-bound helper crt_rows.
 ; The four operations themselves are basic/dacmath.asm. It also includes basic/biosfnk.asm.
 ; docs/concepts/numbers.md is the behavioural contract this file implements. No
@@ -56,38 +56,6 @@ c16_lt:
                 ret
 c16_gt:
                 ld      a,4
-                ret
-
-; =============================================================================
-; div10 (page-0 low region)
-; =============================================================================
-; HL = HL/10, A = remainder (0..9). Shift-and-subtract binary divide; leaf (no
-; calls). Clobbers A, B, HL.
-;
-; Its caller is dgt_push in basic/print.asm
-;
-; A dividend under 256 takes 8 steps, not 16: its quotient fits in L, so
-; HL = L<<8 and eight shifts leave HL = quotient, A = remainder exactly as
-; sixteen would.
-; Evidence: tests/test_div10.py.
-div10:
-                xor     a
-                ld      b,16
-                inc     h
-                dec     h                   ; Z iff H = 0
-                jr      nz,d10_lp
-                ld      h,l
-                ld      l,a                 ; HL = L<<8 (A = 0)
-                ld      b,8
-d10_lp:
-                add     hl,hl               ; shift dividend left, into quotient
-                rla                         ; A = running remainder<<1 | carry
-                cp      10
-                jr      c,d10_skip
-                sub     10
-                inc     l                   ; set quotient bit
-d10_skip:
-                djnz    d10_lp
                 ret
 
 ; =============================================================================

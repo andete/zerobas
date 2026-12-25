@@ -379,44 +379,21 @@ fn_chr:
 ; STR$(n): the decimal text of n as PRINT shows it, without the blank behind it.
 ; Evidence: evidence/strflt_probe.py.
 fn_strd:
-                call    fn_num
-                jr      nz,fst_float
-                ld      a,d                 ; C = 1 for the blank in front of 0 and up
-                cpl
-                rlca
-                and     1
-                ld      c,a
-                call    pu_fmt_int          ; DE = the text, a `-` and the digits; B = its length; C kept
-                ex      de,hl
-                jr      fst_make
-fst_float:
-                call    flt_fmt             ; HL = the text with its blank or sign, ending in a blank and 0
+                call    num_text
+                ld      c,-1
                 push    hl
-                ld      bc,$FE00
 fst_len:
-                inc     b
+                inc     c
                 ld      a,(hl)
                 inc     hl
                 or      a
                 jr      nz,fst_len
-                pop     hl
-fst_make:                                   ; HL = the text, B = its length, C = the blanks in front
-                push    hl
-                ld      a,b
-                add     a,c
                 push    bc
-                call    str_temp_alloc      ; HL = the temporary, DE = its bytes
-                pop     bc
-                ld      (STRPTR),hl
-                pop     hl
                 ld      a,c
-                or      a
-                jr      z,fst_copy
-                ld      a,' '
-                ld      (de),a
-                inc     de
-fst_copy:
-                ld      c,b
+                call    str_temp_alloc          ; HL = the temporary, DE = its bytes
+                ld      (STRPTR),hl
+                pop     bc
+                pop     hl
                 ld      b,0
                 ldir
                 jp      str_is

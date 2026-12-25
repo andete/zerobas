@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """stubinl-check -- every inline-index tenant call is well formed (D-STUBINL).
 
-basic/ovfcall.asm's sc_inl0 / sc_inl1 read the byte that
+basic/ovfcall.asm's sc_inl1 reads the byte that
 FOLLOWS their call as the tenant's entry (space plan B-11). That is a new call
 shape with a failure no emulator gate can name: a site that forgets its `db`
 runs the next opcode as the index and calls some OTHER tenant. So this reads the
@@ -14,7 +14,7 @@ source and refuses:
       `call` that is NOT taken falls into the `db` and executes it;
   R2  a `call <stub>` whose next code line is not `db low (OVF_ENTRY_BASE_Pn
       + ...)`;
-  R3  a db naming the OTHER table (`sc_inl0` with `..._P1`, or the reverse) --
+  R3  a db naming the OTHER table (`sc_inl1` with `..._P0`) --
       the stub supplies the high byte, so the low byte would index the wrong one;
   R4  a label on that db line -- something could jump to it;
   R5  a stub used in a basic/ file that overflow/ or disk/ also assembles -- the
@@ -31,7 +31,7 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-STUBS = ("sc_inl0", "sc_inl1")
+STUBS = ("sc_inl1",)
 DEF_FILE = "basic/ovfcall.asm"
 REF = re.compile(r"^(?P<label>[A-Za-z_]\w*:)?\s*(?P<op>call|jp|jr)\s+(?:(?P<cc>n?z|n?c|p[oe]?|m)\s*,\s*)?"
                  r"(?P<stub>" + "|".join(STUBS) + r")\b", re.I)
@@ -117,11 +117,11 @@ def selftest():
     good = "x:\n    call    sc_inl1   ; c\n    db      low (OVF_ENTRY_BASE_P1 + 3*OVF_IDX_A)\n    ret\n"
     arm("S1 a well-formed site passes", scan({"basic/a.asm": good}, set()) == (1, []))
     arm("S2 comment lines between the call and the db are allowed",
-        scan({"basic/a.asm": "    call sc_inl0\n    ; why\n\n    db low (OVF_ENTRY_BASE_P0 + 3*OVF_IDX_A)\n"},
+        scan({"basic/a.asm": "    call sc_inl1\n    ; why\n\n    db low (OVF_ENTRY_BASE_P1 + 3*OVF_IDX_A)\n"},
              set())[1] == [])
     r = scan({"basic/a.asm": "    call sc_inl1\n    ret\n"}, set())[1]
     arm("S3 NEGATIVE: a missing db is R2", len(r) == 1 and r[0].startswith("R2"))
-    r = scan({"basic/a.asm": "    call sc_inl0\n    db low (OVF_ENTRY_BASE_P1 + 3*OVF_IDX_A)\n"}, set())[1]
+    r = scan({"basic/a.asm": "    call sc_inl1\n    db low (OVF_ENTRY_BASE_P0 + 3*OVF_IDX_A)\n"}, set())[1]
     arm("S4 NEGATIVE: the other table's db is R3", len(r) == 1 and r[0].startswith("R3"))
     r = scan({"basic/a.asm": "    jp sc_inl1\n    db low (OVF_ENTRY_BASE_P1 + 3*OVF_IDX_A)\n"}, set())[1]
     arm("S5 NEGATIVE: a jp to a stub is R1", len(r) == 1 and r[0].startswith("R1"))

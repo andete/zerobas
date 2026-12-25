@@ -167,6 +167,10 @@ The one rung not yet proven is **RAM usage**.
 
 ## What we found, and how
 
+- **`DELETE` without a number removed line 0** if there was one (fixed
+  2026-12-25). It is `Illegal function call` and removes nothing, as on the
+  VG-8020 ([`storekeep_probe.out`](../../evidence/storekeep_probe.out)). `LIST`
+  and `DELETE` now read their range with the same routine, as the references do.
 - **`DELETE` left open files open** (fixed 2026-12-24). On both references it
   closes them, as a typed line does; `RENUM` leaves them open
   ([`devcart_probe.out`](../../evidence/devcart_probe.out)).

@@ -60,10 +60,6 @@ REQUIRED_SUB = [
     "dac_sng",
     "flt_to_int16",
     "raise_now",
-    # PRINT USING's numeric renderer (overflow/punum.asm) formats the live value with
-    # the main ROM's own float formatter, so `PRINT USING` and `PRINT` cannot
-    # disagree about what a number looks like (basic/float.asm).
-    "flt_fmt",
     # The overflow ROM's page-0 interrupt handler (overflow/overflow.asm ovf_isr) reaches the
     # real ISR through CLPRIM at this main page-0 helper (basic/island-0b18.asm).
     "ovf_isr_main",

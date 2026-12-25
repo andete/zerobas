@@ -653,13 +653,6 @@ CLINK           equ     $F6EF   ; CLOAD/LOAD: saved link word of the current lin
                                 ; (= the saving machine's absolute start address of
                                 ; the line; used to derive each line's body length
                                 ; from consecutive link-word differences) (2)
-; Integers are formatted where the reference formats them: FOUTBUF (FBUFFR+1), the
-; float formatter's own output. NUMBUF (defined after FOUTBUF, below; a forward `equ`
-; here breaks the layout, since pasmo resolves an IF / ds on it before FOUTBUF exists)
-; must not sit on ASPCT1 / ASPCT2, which GTASPC returns and which hold $100 from the
-; prompt on. Every NUMBUF user formats a 16-bit integer and consumes it at once
-; (printed, copied to a heap string or to LINEBUF); none runs while a float's FOUTBUF
-; text or the math functions' scratch on FOUTBUF is live.
 ; Console INPUT: the LINEBUF read cursor for linebuf_getbyte (2 B)
 ; (basic/input.asm). A 16-bit POINTER: LINEBUF ($F55E) crosses $F600, so a single low
 ; byte under `ld h,high LINEBUF` would not reach it.
@@ -672,7 +665,7 @@ INP_CURSOR      equ     $F956    ; console INPUT LINEBUF read pointer (2 B)
 ; is needed. (docs/linemax-vg8020-characterization.md §1)
 ; WSTX is BUF's last two bytes ($F65E-$F65F): a cell held across ONE statement's own evaluation lives here (MID$'s /
 ; LSET's target, COLOR's pair, LOCATE's, LET's LHS type, OPEN's device type). No expression reaches them: STRSCR
-; staging ends at $F65D and the render window (DB_WINSZ 94) ends there too. Statements never run inside one another, so they share the slot.
+; staging ends at $F65D. Statements never run inside one another, so they share the slot.
 ; NOT-A-CELL: the slot's base; its tenants are the aliases.
 ; Evidence: evidence/refwork_probe.out.
 LINEMAX         equ     255     ; 254 chars + the 0 terminator (the reference's ceiling)
@@ -865,7 +858,7 @@ TEMPD           equ     10                  ; temp-descriptor stack depth (TEMPS
 TEMPPOOL        equ     $F67A               ; TEMPST: low (deepest-push) address
 TEMPBASE        equ     TEMPPOOL + TEMPD*3  ; $F698: high boundary (the pool's exclusive top)
 STRENG_SPARE    equ     $ECFC               ; NOT-A-CELL: $ECFC: 1 B free
-; Basic-core RAM (this window, DB_WIN, the graphics union, DRAW's state and the persistent cells) sits above
+; Basic-core RAM (the graphics union, DRAW's state and the persistent cells) sits above
 ; disk.rom's cell block; its ceiling is basic's own FAT block, FAT_SECPERCLUS (below in this file).
 BASIC_WS_CEIL   equ     $EDFD  ; NOT-A-CELL: basic-core RAM stays below basic's FAT block
 ; --- DRAW (overflow/mcl.asm) ------------------------------------------------------
@@ -938,15 +931,6 @@ TXTMAX          equ     $E595   ; NOT-A-CELL: the text ceiling (= the workspace 
 TXTMAX_NODISK   equ     $F380  ; NOT-A-CELL: the diskless build's text ceiling
 ; A tape's file goes through its own block, as on the references: +6 the position in the buffer behind the header (cas_get,
 ; cas_wbyte); the search for a file through file 0's. CASPRV holds a byte that was read and given back.
-; PRINT USING's scanner in the overflow ROM writes into a one-page window (pchar, overflow/printusing.asm), and main prints it. Text
-; that does not fit sets DB_MORE, and the scanner is called again where it stopped. The cells live in BUF and are valid only
-; within one statement.
-DB_WIN          equ     $F600   ; the window, one page (94 B)
-DB_WINSZ        equ     94      ; its size; one byte is kept for the terminator
-DB_MORE         equ     $F5F6   ; 1 = there is more than the window holds (1 B)
-    IF (DB_WIN / 256) != ((DB_WIN + DB_WINSZ - 1) / 256)
-                db      DB_WIN_MUST_SIT_IN_ONE_PAGE__PCHAR_COMPARES_THE_LOW_BYTE
-    ENDIF
 ; --- Variables and arrays (basic/varfind.asm, basic/files.asm; docs/concepts/variables.md)
 ; Work cells of the search and of an array reference. They share bytes with scratch that is never live while
 ; a statement evaluates: CLOAD's and BLOAD's (CLPTR / CLINK /
@@ -1157,7 +1141,7 @@ DSV_END         equ     $EFE8   ; DISK-ONLY: SAVE/BSAVE: last source byte addr, 
 ; Tape CSAVE/BSAVE write scratch; dead outside a tape CSAVE/BSAVE. All state is in
 ; RAM because TAPOUT clobbers every register.
 TSV_PTR         equ     $F5FA   ; tape save: current source-byte pointer (2)
-                                ; in BUF, below DB_WIN (an ASCII SAVE to tape runs both)
+                                ; in BUF
 TSV_END         equ     $F87D   ; tape save: last source-byte address, inclusive (2)
                                 ; the reference's SAVEND
 TSV_CNT         equ     $F5FC   ; tape save: loop counter (1)
@@ -1381,46 +1365,6 @@ GP_CLIDX        equ     $F081   ; DISK-ONLY: cluster steps still to walk (2)
 GP_SECINCL      equ     $F083   ; DISK-ONLY: sector index within the final cluster (1)
 GP_PHYS         equ     $F084   ; DISK-ONLY: resolved absolute physical sector (2)
 GP_FLAGS        equ     $F088   ; DISK-ONLY: bit0 = extend (PUT allocates; GET does not) (1)
-; --- PRINT USING formatted-output scratch (Phase 2) ------------------------
-; Transient (dead outside one PRINT USING statement). The PU_* cells in BUFTX are
-; statement-exclusive scratch.
-; The format string is read in place, not copied. PU_FMTD names its [len][ptr]
-; descriptor and is re-read at every use, because the GC moves heap bodies while the
-; values are evaluated: it is either PU_FDESC (a copy, when the body lies below the
-; heap -- a program literal -- and cannot move) or an owned temp-stack entry that the GC
-; keeps current and only the next statement pops. Set by basic/printusing.asm pu_hold_fmt.
-; Evidence: evidence/pulong_probe.out.
-PU_FMTD         equ     $F66A   ; -> the format's [len][ptr] descriptor (2)
-PU_FDESC        equ     BUFTX   ; [len][ptr] copy for a format that cannot move (3)
-; FREE-RAM $F023..$F03C  PU_FMT's tail, given up by D-PULONG (2026-10-14)
-PU_FMTLEN       equ     BUFTX + 5   ; live format length (1)
-PU_POS          equ     BUFTX + 6   ; current scan index into the format (1)
-PU_W            equ     BUFTX + 7   ; current field width (1)
-PU_TYPE         equ     BUFTX + 8   ; field type: 0 num #, 1 str &, 3 str ! or \..\ (1)
-                                ; bit2 = the floating `$`, a modifier on the numeric type rather than a
-                                ; type of its own. It lives here because PU_FLAGS is full (bit0
-                                ; trailing separator, bit1 wrapped, bit2 `**`, bits3-5 the sign
-                                ; specifier, bit6 `.`, bit7 `,` and the exponent form) while the four
-                                ; type values need only bits 0-1. Every reader must therefore mask:
-                                ; `and $03` for the type, `and $04` for the flag.
-PU_FLAGS        equ     BUFTX + 9   ; bit1 = wrapped, or no second pass wanted; the others belong to the field (1)
-PU_WP           equ     BUFTX + 3   ; pu_fmt_int scratch write pointer (2) -- ALIASED by
-                                ; PU_COMMAS / PU_DEC below
-; PU_COMMAS and PU_DEC alias PU_WP, which is safe because pu_fmt_int runs only when
-; PU_FLAGS bits 6/7 are both clear, while these two cells are written only by the
-; scanner branches that set those bits. A field is scanned and then rendered before
-; the next one is scanned, so a later plain `#` field cannot reach back into an earlier
-; `##.##` field's count.
-; PRINT USING renders into its own buffers, not NUMBUF: NUMBUF is only eight bytes and
-; shared with print.asm / list.asm / str-engine.asm, while a rendered number with commas
-; or an exponent runs to thirteen with its terminator and would reach the cells
-; behind it.
-; PU_NUM and PU_DIG are live at the same time, and while the field is built in the
-; render window (DB_WIN). (docs/spec-basic-pufloat.md §14)
-PU_NUM          equ     $F756   ; PRINT USING numeric render buffer, 0-terminated (32 B)
-PU_DIG          equ     $F776   ; flt_fmt's significant digits, point removed (32 B)
-PU_COMMAS       equ     BUFTX + 3   ; PRINT USING `,`: commas to insert (D-PUCOMMA) (1)
-PU_DEC          equ     BUFTX + 4   ; PRINT USING `.`: decimal places requested (D-PUDOT) (1)
 ; --- Phase 2c: random-record LEN= (OPEN..AS #n LEN=r) ----------------------
 ; The random record length, per channel. FCH_RECLENS is a per-channel word array
 ; [0..FCH_CEIL] (a channel opened without LEN= defaults to 256); GP_RECLEN is the active
@@ -1641,9 +1585,6 @@ VALTYP_PUB      equ     $F663   ; published value type: 2 int / 4 single / 8 dou
 ; The formatter's output lives in the published FBUFFR, one byte in: the VG-8020 keeps a
 ; 00 at FBUFFR+0 and the text from FBUFFR+1, so FOUTBUF = FBUFFR+1 puts a formatted
 ; float's digits exactly where the reference's are.
-; Still different, each a write rather than this equate: zerobas appends PRINT's trailing
-; space even for STR$ (the reference's STR$ does not); it formats INTEGERS here too
-; (NUMBUF = FOUTBUF); FBUFFR+0 is not written.
 ; The math functions' scratch (MATH_T, MATH_A, MATH_X) is on it too, as the reference
 ; also uses FBUFFR as scratch during SIN. (docs/spec-basic-addr29.md)
 ; Evidence: evidence/fbuffr_probe.py, evidence/fbuffr_run.out.
@@ -1663,12 +1604,7 @@ VALTYP_PUB      equ     $F663   ; published value type: 2 int / 4 single / 8 dou
 ; CLEAR in the silent exit works: AUTO's and cassette LOAD/MERGE's nested stores cleared it.
 ; Evidence: evidence/okstore_probe.py.
 PRMWANT         equ     $F73D   ; nonzero = print the prompt (1)
-FOUTBUF         equ     FBUFFR+1 ; flt_out formatter output scratch (24)
-NUMBUF          equ     FOUTBUF ; PRINT / STR$ / LIST / HEX$: integer-format scratch (8 of its 24 B, 0-term)
-; flt_out's scratch, dead between PRINT items. flt_fmt unpacks DAC's digits into FO_DIG.
-FOSIGCOUNT      equ     $F804   ; significant digit count = s, trailing zeros
-                                ; stripped (1)
-
+FOUTBUF         equ     FBUFFR+1 ; HEX$, OCT$ and BIN$ make their digits here; the maths' three doubles (24)
 ; --- The float operations' scratch --------------------------------------------
 ; docs/mathpack.md. The operands are DAC and ARG, packed doubles with a guard digit behind
 ; each (basic/dacmath.asm).
@@ -1676,7 +1612,7 @@ FOSIGCOUNT      equ     $F804   ; significant digit count = s, trailing zeros
 ; digits (16), op_pow's compare (8).
 MP_T            equ     HOLD8   ; fp_mul: DAC's digits times 1, 2, 4 and 8, packed (4 x 8)
 MP_ACC          equ     MP_T+32 ; fp_mul: the 28-digit product, packed, MSD first (14, and one for the shift)
-FO_DIG          equ     HOLD8   ; flt_fmt: the digits, one a byte (14)
+FO_DIG          equ     HOLD8   ; basic/numtext.asm: the digits, one a byte (14), the format byte and the exponent
 DIVPAD          equ     $F83E   ; fp_div: the divisor, packed BCD at nibbles 1..14 (8)
                                 ; (the old 15-byte block keeps its overlay guests, below)
 DIVREM          equ     $F7DE   ; fp_div: the running remainder, packed BCD (8)
@@ -1695,7 +1631,6 @@ CVT_MODE        equ     $F7FE   ; domain_convert_core: 0 = the strict signed dom
                                 ; 1=address domain (1)
 ; --- overflow ROM dispatch (subrom S2b, docs/spec-basic-overflow-rom.md §3c/§3g) ---------
 ; The slot is the build constant OVF_SLOT; no cell says that the overflow ROM is there, the start-up looks once.
-DB_CUR          equ     $F5F4   ; where the next character goes in DB_WIN (2 B)
 ; --- interrupt trampoline (subrom trampoline slice, docs/spec-basic-overflow-rom-trampoline.md) ----
 ; The overflow ROM's $0038 interrupt vector goes through CLPRIM (overflow/overflow.asm ovf_isr); no RAM stub is involved.
 ; Evidence: evidence/wszero_s7_rich_bisect3.out.
@@ -1779,9 +1714,6 @@ SHOP_FRE        equ     2       ; FRE(""): collect, then the free string space
 OVF_IDX_STRHEAP   equ 5      ; the string-heap engine (overflow/strheap.asm strheap_engine), a pure-RAM leaf.
                                 ; Main-ROM stubs: basic/str-engine.asm `call_strheap` + one SH_* wrapper per op.
                                 ; Op 0 (ALLOC) is not issued by main.
-OVF_IDX_PU_TOFIELD equ 6     ; PRINT USING format scanner: emits leading literals and identifies the next
-                                ; field (overflow/printusing.asm pu_tofield_tenant), a pure PU_*-RAM leaf; main-ROM stub
-                                ; basic/printusing.asm `pu_to_field`
 ; Page-1 dispatch. Index 0 (not listed here) is the page-1 ping (overflow/overflow.asm ovf_p1_ping).
 ; Evidence: docs/spec-basic-overflow-rom-mathpack.md §2.
 OVF_ENTRY_BASE_P1 equ $4010  ; overflow ROM page-1 jp-table base (the disk $4010 DSKIO convention)
@@ -1800,12 +1732,6 @@ OVF_IDX_TAN       equ 8      ; fp_tan tenant (overflow/fp_sin.asm): SIN(x)/COS(x
                                 ; main-ROM stub basic/expr.asm `fn_tan`
 OVF_IDX_RND       equ 9      ; fp_rnd tenant (overflow/fp_rnd.asm): the 14-digit BCD LCG advance;
                                 ; main-ROM stub basic/expr.asm `fn_rnd`
-OVF_IDX_PUEMIT    equ 16     ; pu_emit_tenant (overflow/printusing.asm): PRINT USING's numeric PAD + EMIT,
-                                ; built into DB_WIN for main to print (it cannot call pchar
-                                ; itself, hence the buffer, as pu_to_field does). page-0 index space.
-OVF_IDX_PUSIGN    equ 15     ; pu_sign_tenant (overflow/printusing.asm): PRINT USING's `+` / `-` sign
-                                ; placement. page-0 index space; pure RAM work over NUMBUF + PU_FLAGS, no
-                                ; main-ROM call, so it satisfies the page-0 closure rule.
 OVF_IDX_DEFTYPE   equ 10     ; deftype_tenant (overflow/deftype.asm): DEFINT/DEFSNG/DEFDBL/DEFSTR. page-1
                                 ; table index 10 (the P0 and P1 tables number independently) -- IX =
                                 ; OVF_ENTRY_BASE_P1 + 3*OVF_IDX_DEFTYPE.
@@ -1836,8 +1762,6 @@ OVF_IDX_ERRMSG    equ 22     ; errmsg_tenant (overflow/errmsg.asm): the fourteen
                                 ; input is ERRFLG. Reached from print_msg_stopcr's MSGESC_SUB arm (basic/
                                 ; program.asm `pm_sub`), the only site that computes IX =
                                 ; OVF_ENTRY_BASE_P1 + 3*OVF_IDX_ERRMSG.
-OVF_IDX_PUNUM     equ 24     ; pu_num_tenant (overflow/punum.asm): PRINT USING's numeric renderer. page 1,
-                                ; because it calls flt_fmt in the main low region.
 OVF_IDX_GRPPRT    equ 29     ; grpprt_tenant (overflow/grpprt.asm): one byte of PRINT # to OPEN "GRP:",
                                 ; E = the byte. page 1: it CALSLTs the graphics tenant's plot on this ROM's
                                 ; page 0 (BIOS is page 0).
@@ -1868,7 +1792,7 @@ MSGESC_SUB      equ     6       ; body = this byte alone -> the overflow ROM ten
 ; Transient cells moved into idle published bytes. Each guest's last byte must stay below its host's next
 ; neighbour; a widening that runs into the reference's next cell fails the build here.
 ; Evidence: evidence/s11_plan.md.
-    IF BUFTX < STRSCR + 9 || FOR_CUR + FOR_FRAME > BUFTX + 57 || PU_DEC + 1 > BUFTX + 57 || GFX_DEXP + 40 > BUFTX + 57
+    IF BUFTX < STRSCR + 9 || FOR_CUR + FOR_FRAME > BUFTX + 57 || GFX_DEXP + 40 > BUFTX + 57
                 db      S14D_BUFTX_GUESTS_OUTSIDE_THEIR_57_BYTES
     ENDIF
 ; --- D-WSZERO S12: the overlay-fit guards --------------------------------------
@@ -1877,9 +1801,6 @@ MSGESC_SUB      equ     6       ; body = this byte alone -> the overflow ROM ten
 ; expression evaluation in their live range), the float operations' scratch (leaf routines that never nest),
 ; and FBUFFR's idle bytes. Each guard pins a layout fact one of those proofs relies on.
 ; Evidence: evidence/s12_plan.md.
-    IF PU_NUM < FN_PAREA
-                db      S12_FN_GUESTS_BELOW_THE_SHADOW_SLOTS
-    ENDIF
 ; co-live pairs (one routine holds both): they may NOT share a byte
     IF SQR_Q + 9 > ARG
                 db      THE_FLOAT_SCRATCH_OVERLAPS_ARG
@@ -1899,20 +1820,12 @@ MSGESC_SUB      equ     6       ; body = this byte alone -> the overflow ROM ten
     ENDIF
 
 
-; --- D-WSZERO S14b (2026-10-16): the render window in BUF -----------------------
-    IF DB_WIN + DB_WINSZ > LINEBUF + 256
-                db      S14B_RENDER_WINDOW_OVERRAN_BUFS_FIRST_256_BYTES
-    ENDIF
-    IF DB_CUR + 2 > DB_MORE || DB_MORE + 1 > DB_WIN
-                db      S14B_WINDOW_CELLS_OVERLAP_THE_WINDOW_OR_S12S_BUF_GUESTS
-    ENDIF
-
 ; --- D-WSZERO S14c (2026-10-16): the WSTX guards ---------------------------------
-    IF LINEBUF + 1 + STRMAX != WSTX || DB_WIN + DB_WINSZ != WSTX
+    IF LINEBUF + 1 + STRMAX != WSTX
                 db      S14C_SOMETHING_AN_EXPRESSION_RUNS_NOW_REACHES_WSTX
     ENDIF
-    IF TSV_CNT + 1 > DB_WIN || TSV_PTR < DB_MORE + 1
-                db      S14C_TAPE_SAVE_CELLS_OVERLAP_THE_RENDER_WINDOW
+    IF TSV_CNT + 1 > WSTX
+                db      TSV_CELLS_RUN_INTO_WSTX
     ENDIF
 
 ; --- D-WSZERO S14d (2026-10-16): the BUFTX guards --------------------------------

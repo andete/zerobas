@@ -39,7 +39,7 @@ FORI=FRE(0)TO9:NEXT|FORI=1TOFRE(0)*0:NEXT|FORI=1TO1STEPFRE(0):NEXT|ONFRE(0)*0GOT
 ROWS = [("A=" + e) for e in EXPR] + STMT
 # What ours still holds in these, where the references hold the number in the .out file.
 KNOWN = {"A=POINT(FRE(0)*0,1)": 16, "A=POINT(1,FRE(0)*0)": 18, "A=VARPTR(R(FRE(0)*0))": 18, "PRINTTAB(FRE(0)*0)": -2, "PRINTSPC(FRE(0)*0)": -2,
-         'PRINTUSING"#";FRE(0)*0': -2, "R(FRE(0)*0)=1": 6, "FORI=1TOFRE(0)*0:NEXT": -4, "FORI=1TO1STEPFRE(0):NEXT": -4, "ONFRE(0)*0GOTO5": -4,
+         "R(FRE(0)*0)=1": 6, "FORI=1TOFRE(0)*0:NEXT": -4, "FORI=1TO1STEPFRE(0):NEXT": -4, "ONFRE(0)*0GOTO5": -4,
          "POKE&HE001,FRE(0)*0": 2, "OUT255,FRE(0)*0": 4, "COLORFRE(0)*0+15": 28, "WIDTHFRE(0)*0+37": 26, "SWAPR(FRE(0)*0),B": 6, "DIMZ9(FRE(0)*0)": 4,
          "ERRORFRE(0)*0+5": 0, "KEY1,STR$(FRE(0))": 38, "CLEARFRE(0)*0+500": -2}
 TCL = """set renderer none; set sound_driver null; set throttle off; set save_settings_on_exit false

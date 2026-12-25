@@ -305,7 +305,7 @@ tr_set:
 ; followed by a traced line reads `A[30]`).
 ;
 ; The number is CURLIN. ln_div_entry (list.asm) prints HL as a bare unsigned decimal; it
-; clobbers A/BC/DE/HL and uses NUMBUF, which is free here because this runs
+; clobbers A/BC/DE/HL and uses FBUFFR, which is free here because this runs
 ; between statements. pchar preserves every register, so only HL needs guarding.
 ; The body is in basic/strvar.asm; the header above is its contract.
 

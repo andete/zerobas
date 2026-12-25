@@ -14,8 +14,7 @@
 ; Numbers print in the MSX number format: a leading space for non-negative
 ; values (the sign position) or '-' for negative, the decimal digits with no
 ; leading zeros, and a trailing space (public MSX-BASIC language reference).
-; Integers are formatted here (pn_fmt, num_fmt_end); single and double values go
-; through flt_fmt (basic/float.asm). String items may be literals, string variables
+; Their text is num_text's (basic/numtext.asm), for all three types. String items may be literals, string variables
 ; or string expressions; temporaries are released after printing
 ; (print_strval_rel).
 ;
@@ -94,22 +93,19 @@ exp_loop:
                 cp      SPC_TOKEN           ; $DF -> SPC(n): n spaces
                 jp      z,exp_spc
                 call    eval_any            ; the item, a number or a string
-                call    factyp_is2
                 push    hl                  ; the token cursor
-                jr      z,exp_num_int
+                ld      a,(FACTYP)
                 cp      3
-                jr      nz,exp_num_float
+                jr      nz,exp_num
                 call    print_strval_rel    ; print, then pop the item's temp
                 pop     hl
                 jr      exp_loop
-exp_num_int:
-                call    pn_fmt              ; HL = NUMBUF, the text
-                jr      exp_num_put
-exp_num_float:
-                call    flt_fmt             ; HL = FOUTBUF (basic/float.asm)
-exp_num_put:
+exp_num:
+                call    num_text
                 call    pnum_fit            ; a new line first if it does not fit
-                call    print_string        ; the rest of this one
+                call    print_string
+                ld      a,' '
+                rst     $18
                 pop     hl
                 jr      exp_loop
 exp_semi:
@@ -131,180 +127,6 @@ exp_comma:
                 inc     hl
                 call    print_comma_zone    ; pad to the next 14-column zone
                 jr      exp_stmt_end
-
-; --- pn_fmt: DE = signed-16 value -> NUMBUF ------------------------------------
-; DE = signed-16 value -> NUMBUF's text (sign/space, digits, trailing space, 0),
-; HL = NUMBUF. Touches no BIOS and prints nothing: the caller asks pnum_fit first.
-pn_fmt:
-                bit     7,d
-                jr      nz,pn_neg
-                ex      de,hl
-pn_uint:                                    ; the same for HL, 0 to 65535
-                ld      a,' '               ; non-negative: sign-position space
-                ld      (NUMBUF),a
-                jr      pn_conv
-pn_neg:
-                ld      a,'-'
-                ld      (NUMBUF),a
-                call    neg_de_hl           ; HL = -value = magnitude
-pn_conv:
-                call    dgt_push            ; the shared digit loop
-                ld      de,NUMBUF+1         ; write digits after the sign char
-pn_wr:
-                pop     af
-                cp      $FF                 ; sentinel -> digits done
-                jr      z,pn_tail
-                add     a,'0'
-                ld      (de),a
-                inc     de
-                jr      pn_wr
-pn_tail:
-                ; the digits dgt_push left are popped up to its $FF sentinel
-                ; z80flow: depth 0
-                ld      a,' '               ; trailing space (MSX number format)
-                ld      (de),a
-                inc     de
-                ; falls into num_fmt_end.
-num_fmt_end:
-                xor     a
-                ld      (de),a              ; 0-terminate
-                ld      hl,NUMBUF
-                ret
-                ; The "0-terminate NUMBUF and print it" tail; reached from
-                ; basic/list.asm's line-number emitter. It does not take pnum_fit's
-                ; new line.
-num_publish:
-                call    num_fmt_end
-                jp      print_string        ; guards HL across CHPUT
-
-; --- pnum_fit: wrap a number item that does not fit the screen line ------------
-; A PRINT number item that does not fit the rest of the screen line goes to the
-; next one whole (measured on the VG-8020 and CF-3300). Only the trailing space may
-; wrap alone. The test: sign space + digits (the text less its trailing space) past
-; LINLEN from the cursor column -> CR LF first. Never at column 1 (a number longer
-; than the line just wraps), and the screen only (no printer, no file).
-; in: HL = the number's text (0-terminated, ending in its trailing space). Kept.
-pnum_fit:
-                push    hl
-                ld      hl,(PTRFIL)
-                ld      a,(PRTFLG)
-                or      h
-                or      l
-                pop     hl
-                ret     nz                  ; a file or the printer: not here
-                push    hl
-                ld      b,-1                ; the length less the trailing space
-pnf_len:
-                ld      a,(hl)
-                inc     hl
-                inc     b
-                or      a
-                jr      nz,pnf_len
-                pop     hl
-                dec     b                   ; B = the text's length; less its trailing space
-                ld      a,(CSRX)
-                dec     a                   ; columns already used
-                ret     z                   ; column 1: never a new line
-                add     a,b
-                ld      c,a
-                ld      a,(LINLEN)
-                cp      c
-                ret     nc                  ; it fits
-                ld      a,13
-                rst     $18
-                ld      a,10
-                rst     $18
-                ret
-
-                include "basic/pubent-coord.inc"
-
-; --- dgt_push: HL -> decimal digits on the STACK, LSB first, under a sentinel -
-; Shared by pn_conv here, ln_div_entry (basic/list.asm) and pfi_pos
-; (basic/printusing.asm).
-;
-; It cannot be a plain subroutine: the loop pushes its results, so a `call` would
-; bury the return address underneath them and `ret` would pop a digit. The return
-; address is lifted into DE on entry and pushed back on top before the `ret`, which
-; is legal only because div10 clobbers A, B, HL and leaves DE alone
-; (basic/float-arith.asm). DE is therefore not available to callers across this
-; call; all three sites reload DE (or HL) straight afterwards.
-;
-;   in:  HL = magnitude (unsigned)
-;   out: digits on the stack, least-significant first, with $FF beneath them;
-;        HL = 0, A/B clobbered, DE clobbered.
-; leaves the $FF sentinel and 1..5 digit words pushed for its caller
-; z80flow: stack-effect var
-; Evidence: tools/clone_scout.py.
-dgt_push:
-                pop     de                  ; the return address, out of the way
-                ld      a,$FF               ; stack sentinel (not a digit)
-                push    af
-dgp_lp:
-                call    div10               ; HL /= 10, A = remainder 0..9
-                push    af                  ; push digit (least-significant first)
-                ld      a,h
-                or      l
-                jr      nz,dgp_lp
-                push    de                  ; return address back on top
-                ret
-
-; div10 (HL = HL/10, A = remainder 0..9; clobbers A, B, HL) lives in the page-0 low
-; region (basic/float-arith.asm), so the page-0 float core can reach it while page 1
-; is switched out. All callers here resolve to it by label.
-
-; --- str_release_top: release a consumed temporary ---------------------------
-; If STRPTR is the newest temp-stack entry, pop it, as the reference frees a
-; temporary its consumer has used up. The descriptor's bytes are untouched (its GC-
-; root status ends, and a body at the heap's edge moves FRETOP past it, but no byte
-; is written), so a caller that reads STRPTR right after (LEN's length, ASC's first
-; byte) still reads the right value as long as nothing allocates in between.
-; Preserves HL, DE, BC, IX. Clobbers A, F.
-; Evidence: evidence/tempst_probe.py.
-str_release_top:
-                push    hl
-                push    de
-                ld      hl,(STRPTR)
-                ld      de,(TEMPPT)
-                dec     de
-                dec     de
-                dec     de                  ; DE = the newest entry (TEMPPT-3)
-                or      a
-                sbc     hl,de
-                jr      nz,srt_keep         ; not the newest -> keep it
-                ld      (TEMPPT),de         ; pop
-                ; A body at the heap's edge is given back at once, as the
-                ; reference's FRETOP does. A temp's body is uniquely owned
-                ; (sh_src_is_temp's invariant).
-                ; Evidence: evidence/strtemp_probe.py.
-                ex      de,hl               ; HL = the entry
-                ld      a,(hl)              ; A = len
-                inc     hl
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)
-                dec     de                  ; DE = the byte below the body
-                ld      hl,(FRETOP)
-                sbc     hl,de               ; CF is clear: the pop's sbc gave Z
-                jr      nz,srt_keep         ; not the edge: waits for a collection
-                add     a,e
-                ld      l,a
-                adc     a,d
-                sub     l
-                ld      h,a                 ; HL = the body's last byte
-                ld      (FRETOP),hl
-srt_keep:
-                pop     de
-                pop     hl
-                ret
-; a PRINT item (ems_print): print it, then release it
-print_strval_rel:
-                call    print_strval
-                jr      str_release_top
-
-; --- print_dbwin: drain DB_WIN (LIST, SAVE ,A, PRINT USING) to the PRDEST sink, a byte at a time ---
-print_dbwin:
-                ld      hl,DB_WIN
-                jp      print_string
 
 ; --- print_crlf: CR + LF ---------------------------------------------------
 print_crlf:
@@ -382,47 +204,12 @@ pch_filo:
                 pop     hl
                 ret
 
-; --- TAB( / SPC( : the two PRINT-positioning items ---------------------------
-; Measured on the VG-8020 at a pinned WIDTH 40 (docs/cursor-vg8020-characterization.md §4):
-;   TAB(n)  absolute 0-based column. If the cursor is already at or past n, do
-;           nothing -- no move and no newline.
-;   SPC(n)  relative -- emit n spaces.
-; Both wrap by ordinary line wrap once the padding runs past the width (TAB(45) ->
-; column 5 of the next row); that is pchar's doing, not a special case here.
-exp_tab:
-                call    exp_pos_arg         ; A = n (0..255); HL past the ')'
-                ld      c,a
-                call    sink_col            ; A = the active sink's 0-based column
-                                            ; (not CSRX: on the printer both
-                                            ; references pad from the printer column)
-                ld      b,a
-                ld      a,c
-                sub     b                   ; n - column
-                jp      z,exp_loop          ; already exactly AT n -> nothing
-                jp      c,exp_loop          ; already PAST n -> nothing, no newline
-                jr      exp_pad
-exp_spc:
-                call    exp_pos_arg
-                or      a
-                jp      z,exp_loop          ; SPC(0) -> nothing
-exp_pad:
-                ld      b,a
-                call    pcz_pad             ; emit B spaces (shared with comma zones)
-                jp      exp_loop
+                include "basic/pubent-coord.inc"
 
-; exp_pos_arg: parse the "(n)" of a TAB(/SPC( item -> A = n, HL past the ')'.
-; The token includes the '(', so the argument starts immediately after it.
-; get_byte_arg truncates toward zero, ERR 6 (Overflow) outside int16 and ERR 5
-; (Illegal function call) in-int16 but negative or >255. Both abort; neither returns.
-exp_pos_arg:
-                call    inc_eval            ; DE = argument, HL advanced
-                call    get_byte_arg        ; A = n, or abort (ERR 6 / ERR 5)
-                push    af
-                call    close_paren         ; skip, `)` or ERR 2, past it
-                pop     af
-                ret
-; exp_pos_syn is an alias of pl_syntax (`ld a,2 / jp raise_error`); its equ is in
-; basic/aliases-early.inc.
+; a PRINT item (ems_print): print it, then release it
+print_strval_rel:
+                call    print_strval
+                jp      str_release_top
 
 ; --- print_comma_zone: pad with spaces to the next 14-column tab zone -------
 ; MSX PRINT comma zones are 14 characters (public language reference). Reads the

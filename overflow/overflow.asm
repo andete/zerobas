@@ -14,10 +14,10 @@
 ; append-only table of `jp` rows (ovf_p0_table at $0040 in page 0, ovf_p1_table
 ; at $4010 in page 1). Each tenant is its own source file, included in the page
 ; it runs in:
-;   page 0: strheap, printusing;
+;   page 0: strheap;
 ;   page 1: the math functions (mathwrap and the fp_* files), deftype, lofu32,
 ;           mcl, casmatch, title,
-;           bload, save, errmsg, punum, readline, cursor,
+;           bload, save, errmsg, readline, cursor,
 ;           grpprt, edctrl, loadsave, tapeprog, scrstmt, beep, paint.
 ; Besides the tenants this file holds the page-0 interrupt entry (ovf_isr), the
 ; two call-backs into the main ROM (p0cb, p1cb), a boot-gate PING in each page, an
@@ -145,10 +145,9 @@ ovf_p0_table:
                                                 ;   a pure-RAM leaf. Main stubs: basic/str-
                                                 ;   engine.asm `call_strheap` + one SH_*
                                                 ;   wrapper per op.
-                jp      pu_tofield_tenant       ; index 6 (OVF_IDX_PU_TOFIELD): PRINT USING
-                                                ;   format scanner: emit leading literals +
-                                                ;   identify the next field (docs/spec-evict-
-                                                ;   printusing.md). Main stub basic/printusing.asm.
+                ret                             ; index 6: free
+                nop
+                nop
                 ret                             ; index 7: not used
                 nop
                 nop
@@ -179,15 +178,12 @@ ovf_p0_table:
                 nop                             ;   basic/deffn.asm). The row keeps its 3 B
                 nop                             ;   so 15.. stay put.
 
-                jp      pu_sign_tenant          ; index 15 (OVF_IDX_PUSIGN): PRINT
-                                                ;   USING's `+`/`-` sign placement
-                                                ;   (docs/spec-basic-pufloat.md). Pure
-                                                ;   RAM: NUMBUF in, NUMBUF out, the new
-                                                ;   length in A.
-                jp      pu_emit_tenant          ; index 16 (OVF_IDX_PUEMIT): PRINT
-                                                ;   USING's numeric pad+emit, built
-                                                ;   into DB_WIN for the resident
-                                                ;   stub to drain.
+                ret                             ; index 15: free
+                nop
+                nop
+                ret                             ; index 16: free
+                nop
+                nop
                 ret                             ; index 17: retired (was lofu32_tenant, now
                 nop                             ;   page-1 index 13, OVF_IDX_LOFU32).
                 nop                             ;   The row keeps its 3 B so 18.. stay put.
@@ -237,10 +233,6 @@ sis_spin:
 ; Index 5 (strheap_engine): the string heap engine, a pure-RAM leaf
 ; (docs/spec-basic-arrays-slice4a-string-heap.md).
                 include "strheap.asm"
-
-; PRINT USING format scanner (index 6 = pu_tofield_tenant):
-; a pure PU_*-RAM leaf (docs/spec-evict-printusing.md).
-                include "printusing.asm"
 
 ; Index 8 (graphics_tenant): the SCREEN-2 geometry engine's page-0 island, the VDP
 ; direct-port I/O floor + its interrupt-under-draw self-test. Self-contained: touches
@@ -347,8 +339,9 @@ ovf_p1_table:
                 ret                             ; 23: free
                 nop
                 nop
-                jp      pu_num_tenant           ; 24 (OVF_IDX_PUNUM) PRINT USING's numeric renderer (overflow/punum.asm);
-                                                ;   page 1 because it calls flt_fmt in the main low region
+                ret                             ; 24: free
+                nop
+                nop
 
                 ret                             ; 25 free
                 nop
@@ -460,7 +453,6 @@ title_tenant:   ret                             ; from MSX2 on C-BIOS's SETSCR p
 ; callees, so its position here is free.
                 include "errmsg.asm"
 
-                include "punum.asm"
                 include "overflow/grpprt.asm"
 
 ; --- p1cb: the call back into MAIN from this page ---------------------------

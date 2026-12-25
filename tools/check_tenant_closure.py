@@ -10,9 +10,9 @@ visibility (docs/archive/decision-phase3-space-strategy.md §8d, overflow-tenant
   * Page-1 tenant (e.g. fp_sqrt) runs with main-ROM page 1 switched out, so every
     main routine it (transitively) calls must live in the page-0 low region
     (< $4000). A callee at >= $4000 (main page 1) is switched out -> rst $38 /
-    wild jump / hang (cmp16_bits @ $4A02 and div10 @ $5233 did this).
+    wild jump / hang (cmp16_bits @ $4A02 did this).
 
-  * Page-0 tenant (e.g. dtk_tenant, ary_engine, pu_tofield_tenant) runs with
+  * Page-0 tenant (e.g. dtk_tenant, ary_engine) runs with
     slot-0 page 0 (BIOS + the low region $2781-$3FFF + the $0038 ISR) switched
     out, while main page 1 stays mapped. Every callee must be sub-local (the
     overflow ROM's own page-0 code / RAM) or a main page-1 routine ($4000-$7FFF); a
@@ -545,7 +545,7 @@ def _resolve_include(arg, incdir):
 def collect_sources(top, seen=None, incdir=None):
     """Ordered, de-duplicated list of every source file the assembly at `top`
     pulls in via `include` (recursively). Used to build the whole sub call graph
-    (its own .asm + basic/pu-render.inc, ...).
+    (its own .asm + basic/casmatch-body.inc, ...).
 
     `incdir` is the assembler's `-I` directory; it defaults to the top file's
     own directory, which is what every build passes (`-I overflow` for overflow/overflow.asm,
@@ -699,7 +699,7 @@ def check_page1(argv) -> int:
         print("FAIL: page-1 escapes in the tenant's resident closure — these "
               "routines/bytes are switched OUT while the page-1 tenant runs, so "
               "calling or reading them hangs/crashes. Relocate each to the "
-              "page-0 low region (see cmp16_bits/div10 in basic/float-arith.asm):",
+              "page-0 low region (see cmp16_bits in basic/float-arith.asm):",
               file=sys.stderr)
         for n, a, how in escapes:
             print(f"  {n} = {a:04X}  <- {how}", file=sys.stderr)

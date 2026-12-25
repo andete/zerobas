@@ -394,6 +394,48 @@ ary_size:
                 inc     ix
                 ret
 
+; --- TAB( / SPC( : the two PRINT-positioning items ---------------------------
+; Measured on the VG-8020 at a pinned WIDTH 40 (docs/cursor-vg8020-characterization.md §4):
+;   TAB(n)  absolute 0-based column. If the cursor is already at or past n, do
+;           nothing -- no move and no newline.
+;   SPC(n)  relative -- emit n spaces.
+; Both wrap by ordinary line wrap once the padding runs past the width (TAB(45) ->
+; column 5 of the next row); that is pchar's doing, not a special case here.
+exp_tab:
+                call    exp_pos_arg         ; A = n (0..255); HL past the ')'
+                ld      c,a
+                call    sink_col            ; A = the active sink's 0-based column
+                                            ; (not CSRX: on the printer both
+                                            ; references pad from the printer column)
+                ld      b,a
+                ld      a,c
+                sub     b                   ; n - column
+                jp      z,exp_loop          ; already exactly AT n -> nothing
+                jp      c,exp_loop          ; already PAST n -> nothing, no newline
+                jr      exp_pad
+exp_spc:
+                call    exp_pos_arg
+                or      a
+                jp      z,exp_loop          ; SPC(0) -> nothing
+exp_pad:
+                ld      b,a
+                call    pcz_pad             ; emit B spaces (shared with comma zones)
+                jp      exp_loop
+
+; exp_pos_arg: parse the "(n)" of a TAB(/SPC( item -> A = n, HL past the ')'.
+; The token includes the '(', so the argument starts immediately after it.
+; get_byte_arg truncates toward zero, ERR 6 (Overflow) outside int16 and ERR 5
+; (Illegal function call) in-int16 but negative or >255. Both abort; neither returns.
+exp_pos_arg:
+                call    inc_eval            ; DE = argument, HL advanced
+                call    get_byte_arg        ; A = n, or abort (ERR 6 / ERR 5)
+                push    af
+                call    close_paren         ; skip, `)` or ERR 2, past it
+                pop     af
+                ret
+; exp_pos_syn is an alias of pl_syntax (`ld a,2 / jp raise_error`); its equ is in
+; basic/aliases-early.inc.
+
                 include "basic/renum.asm"
     IF BASICINT_PINS
                 ds      $6627 - $, $00

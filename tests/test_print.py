@@ -1,31 +1,14 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""Unit test: BASIC-ROM `pn_fmt` (was print_number) and `print_crlf` (print.asm), no emulator.
+"""Unit test: `num_text` (numtext.asm) and `print_crlf` (print.asm), no emulator.
 
 Tier-2 (BIOS-stub) tests: CHPUT is trapped and every emitted byte accumulated.
 
-Entry conventions (derived from print.asm and its call sites):
-  - print_number: DE = signed-16 value (see print.asm `exp_num` — `call eval` puts
-    the result in DE, then `call print_number`; also list.asm `lst_lp` loads DE from
-    the line-number BC pair before calling list_num which mirrors the same path).
-  - print_crlf:   no argument; emits CR ($0D) then LF ($0A) via CHPUT.
+Entry conventions:
+  - num_text (basic/numtext.asm): an integer in DE with FACTYP 2 -> HL = its text, 0 at its end.
+  - print_crlf: no argument; CR and LF via CHPUT.
 
-Number format (from the print.asm module comment and the code at pn_neg/pn_conv/
-pn_tail):
-  - Non-negative: leading space (sign placeholder, NUMBUF[0] = ' ') + decimal
-    digits, no leading zeros + trailing space (pn_tail writes ' ' then 0).
-  - Negative: leading '-' (NUMBUF[0] = '-') + decimal magnitude + trailing space.
-  - The decimal digits are the standard base-10 representation (independently
-    derivable: just Python's str(abs(value))).
-  This matches the documented MSX-BASIC PRINT-integer contract (public language
-  reference: "a leading space for non-negative values, '-' for negative, the
-  decimal digits with no leading zeros, and a trailing space").
-
-Oracle basis:
-  - Digit values: base-10 arithmetic (pure math, no reference ROM).
-  - Framing (leading space/'-', trailing space): cited from print.asm module
-    comment + code (pn_neg stores '-', non-negative stores ' '; pn_tail appends
-    ' ' before the 0-terminator).
+Oracle: the public language reference: a leading blank or `-`, then the decimal digits without leading zeros.
   - CR/LF values: control-character definitions (CR = 13 = 0x0D, LF = 10 = 0x0A;
     standard ASCII; also asserted from print.asm `print_crlf` which loads literal 13
     and 10).
@@ -50,22 +33,8 @@ def build():
 
 
 def expected_number(value):
-    """Build the expected byte sequence for print_number(DE=value).
-
-    Oracle: print.asm module comment + code pn_neg/pn_conv/pn_tail.
-      - Non-negative: b' ' + decimal digits + b' '
-      - Negative:     b'-' + decimal magnitude + b' '
-    The decimal digits are independently derivable from base-10 arithmetic
-    (Python's str() of the absolute value).
-    """
-    if value < 0:
-        sign = b'-'
-        mag = -value
-    else:
-        sign = b' '
-        mag = value
-    digits = str(mag).encode('ascii')
-    return sign + digits + b' '
+    """A number's text: a blank or `-`, the decimal digits, no blank behind them (PRINT adds that one itself)."""
+    return (b"-" if value < 0 else b" ") + str(abs(value)).encode("ascii")
 
 
 def run():
@@ -114,10 +83,9 @@ def run():
     for label, value in pn_cases:
         # DE holds the value; negative values use two's complement in 16 bits.
         de_val = value & 0xFFFF
-        # D-PRNUMWRAP (2026-10-06): print_number became the format-only pn_fmt
-        # (HL = NUMBUF); PRINT asks pnum_fit, then print_string. The text is
-        # what this matrix pins.
-        cpu = m.call("pn_fmt", de=de_val)
+        # an integer in hand: FACTYP 2 and DE
+        m.poke(m.sym["FACTYP"], 2)
+        cpu = m.call("num_text", de=de_val)
         a, got = cpu.hl, b""
         while m.mem[a]:
             got += bytes([m.mem[a]]); a += 1

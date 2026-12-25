@@ -10,23 +10,22 @@
 ; main ROM, read out of our own build's symbol file. Nothing here is derived
 ; from a disassembly or byte-copy of any reference ROM.
 
-fp_add equ 037B8H
-fp_sub equ 037ADH
-fp_mul equ 03913H
-mul_digits equ 03969H
-fp_div equ 03A09H
-fp_cmp equ 03AFEH
-fp_trunc equ 03B22H
-dop_round equ 0380CH
-raf_zero_ok equ 03403H
-zero_fill equ 032FBH
-dbl_int equ 0350BH
-dbl_uint equ 0351AH
-dac_dbl equ 034F7H
-dac_sng equ 03575H
-flt_to_int16 equ 032B9H
+fp_add equ 037A3H
+fp_sub equ 03798H
+fp_mul equ 038FEH
+mul_digits equ 03954H
+fp_div equ 039F4H
+fp_cmp equ 03AE9H
+fp_trunc equ 03B0DH
+dop_round equ 037F7H
+raf_zero_ok equ 033EEH
+zero_fill equ 032E6H
+dbl_int equ 034F6H
+dbl_uint equ 03505H
+dac_dbl equ 034E2H
+dac_sng equ 03560H
+flt_to_int16 equ 032BBH
 raise_now equ 01A53H
-flt_fmt equ 0316DH
 ovf_isr_main equ 00B18H
 
 ; --- page-0 call-back (p0cb) targets: zerobas-overflow's p0cb / p1cb reach these through CLPRIM, never by absolute address ---
@@ -36,7 +35,7 @@ p0_bp_ret equ 06946H   ; main's bp_ret
 p0_skip_spaces equ 0425CH   ; main's skip_spaces
 p0_stmt_ret equ 04177H   ; main's stmt_ret
 p0_gb_illegal equ 0447DH   ; main's gb_illegal
-p0_eval_addr equ 06499H   ; main's eval_addr
+p0_eval_addr equ 06487H   ; main's eval_addr
 p0_skip_comma equ 0411FH   ; main's skip_comma
 p0_ex_key_stmt equ 07070H   ; main's ex_key_stmt
 p0_stmt_error equ 04273H   ; main's stmt_error
@@ -45,7 +44,7 @@ p0_pdf_badname equ 02BA0H   ; main's pdf_badname
 p0_oo_fail_bfn equ 068CFH   ; main's oo_fail_bfn
 p0_dpl_dio equ 0681AH   ; main's dpl_dio
 p0_loc_missing equ 07EDEH   ; main's loc_missing
-p0_maxf_set equ 02DD1H   ; main's maxf_set
+p0_maxf_set equ 02DB3H   ; main's maxf_set
 p0_clr_wipe equ 0534AH   ; main's clr_wipe
 p0_end_line_end equ 06FADH   ; main's end_line_end
 p0_str_arg equ 071B8H   ; main's str_arg
@@ -55,7 +54,7 @@ p0_upcase equ 04125H   ; main's upcase
 p0_raise_now equ 01A53H   ; main's raise_now
 p0_eval_byte_arg equ 0445FH   ; main's eval_byte_arg
 p0_stmt_bare_end equ 0426DH   ; main's stmt_bare_end
-p0_mxf_require_end equ 02E1EH   ; main's mxf_require_end
+p0_mxf_require_end equ 02E00H   ; main's mxf_require_end
 p0_fch_check_nz equ 06F3DH   ; main's fch_check_nz
 p0_ms_blk equ 06C52H   ; main's ms_blk
 p0_fch_do_close_ch equ 06F47H   ; main's fch_do_close_ch
@@ -67,7 +66,7 @@ p0_bload_cont equ 06642H   ; main's bload_cont
 p0_list_all equ 060D9H   ; main's list_all
 p0_cas_ascii_finish equ 06869H   ; main's cas_ascii_finish
 p0_req_comma equ 03014H   ; main's req_comma
-p0_key_list equ 05A92H   ; main's key_list
+p0_key_list equ 05AD1H   ; main's key_list
 p0_req_operand equ 04113H   ; main's req_operand
 p0_eval_byte_checked equ 0444BH   ; main's eval_byte_checked
 p0_load_commit_prog equ 066AAH   ; main's load_commit_prog
@@ -81,4 +80,4 @@ p0_gfx_eval_int16 equ 05EB0H   ; main's gfx_eval_int16
 p0_end_or_syntax equ 07ED6H   ; main's end_or_syntax
 p0_eval equ 0499CH   ; main's eval
 p0_str_eval_desc equ 049C6H   ; main's str_eval_desc
-p0_stk_room equ 03F50H   ; main's stk_room
+p0_stk_room equ 03F37H   ; main's stk_room

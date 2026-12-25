@@ -354,8 +354,8 @@ the old `basic_probe_statements` only exercised single-item PRINT.
 | Integer number format: leading space (non-neg) / `-` (neg), no leading zeros, trailing space; signed 16-bit | — | public MSX-BASIC language reference (exact format also oracle-observable) | sourced |
 | 14-column comma tab zones via CSRX | `$F3DD` | public language reference (zones) + C-BIOS sysvars (CSRX) | sourced |
 | `CHPUT` for character output | `$00A2` | C-BIOS / MSX Assembly Page BIOS list | sourced |
-| `div10`, number→ASCII, PRINT parse loop | — | **own code** (standard binary divide); not from any disassembly | sourced |
-| `NUMBUF` decimal scratch | `FOUTBUF` (`FBUFFR`+1, `$F7C6`) | the reference's own number-conversion buffer (D-NUMBUFASPCT, 2026-11-09) | sourced |
+| number→ASCII (`num_text`, basic/numtext.asm), PRINT parse loop | — | **own code**; not from any disassembly | sourced |
+| the number's text | `FOUTBUF` (`FBUFFR`+1, `$F7C6`) | the reference's own number-conversion buffer (D-NUMBUFASPCT, 2026-11-09) | sourced |
 
 **Quarantined divergence — comma tab-zone line-wrap.** Real MSX-BASIC moves a `,`
 tab to a NEW LINE once the next 14-column zone would run past the screen width
@@ -494,8 +494,8 @@ every token the tokeniser can emit:
 
 No new constant or token byte is introduced: every value `detok` decodes is
 already defined and cited in `basic/sysvars.inc` (Step A/B token table, MSX2 TH
-Table 2.20 / Figure 2.12, oracle-confirmed). The number formatter reuses
-`div10` (basic/print.asm); CHPUT (`$00A2`) is the only BIOS call.
+Table 2.20 / Figure 2.12, oracle-confirmed). The number's text is
+`line_text`'s (basic/numtext.asm); CHPUT (`$00A2`) is the only BIOS call.
 
 LIST *semantics* (line number, one space, de-crunched body, newline) are from the
 public MSX-BASIC *language* reference. No disassembly was read: the detokeniser is
@@ -3100,49 +3100,20 @@ Reached from `ex_print` when the token after PRINT is USING.
 **Clean-room sourcing.** The USING token ($E4) is oracle-locked to the VG-8020 crunch
 (`print using"###";5` → `91 20 E4 22 23 23 23 22 3B 16`; `a$=using` → `... EF E4`);
 the format string is kept verbatim ASCII inside its quotes. Field *semantics* are from
-the public MSX-BASIC language reference. The integer formatter reuses print.asm's
-`div10`; the emit path reuses `pchar`. No disassembly.
+the public MSX-BASIC language reference; the cases it leaves open were read on the VG-8020 and
+the NMS 8250. No disassembly.
 
-**Supported fields (the complete set for an integer-only numeric domain).**
-- `#...#` — numeric field, width = the count of `#`. The (integer) value is right-
-  justified; a negative value's `-` takes a position; a value too wide for the field
-  is printed in full preceded by `%` (the MSX overflow marker).
-- `\...\` — fixed-width string field, width = 2 + the chars between the backslashes;
-  left-justified, space-padded, truncated if longer.
-- `!` — the first character of the string value.
-- `&` — the whole string value.
-- any other character is a literal, emitted as-is.
+**How a number gets its text.** Both references send every number, for `PRINT`, `STR$` and
+`PRINT USING`, through one published math-pack entry, `PUFOUT` ($3426), with a format byte in A, the
+columns before the point in B and the places in C; `FOUT` is the same with A = 0. The registers and
+the text in `FBUFFR` were read at that entry (evidence/pufout_probe.py and .out); the entry's name is
+the MSX2 Technical Handbook's. `num_fmt` (basic/numtext.asm) takes the same three values; how it makes
+the text is own code.
 
-**Format reuse + termination.** The format is walked once per value (`pu_to_field`
-emits the literals before each field). When the format end is reached with values
-still pending, it wraps to the start ONCE per call (so `"## "` over `1;2;3` yields
-` 1  2  3 ` — each cycle re-emits the trailing/leading literals). When the values run
-out, the remaining literals up to the next field are emitted (`pu_emit_tail`) and
-output stops. A trailing `;` suppresses the closing newline, like PRINT.
-
-**The load-bearing subtlety: the token cursor.** The format walker and the tail/has-
-field scanners all use HL to index `PU_FMT`, but HL is also the live token cursor that
-`eval`/`str_eval` consume for the VALUE list. Every call into a PU_FMT-walking helper
-(`pu_has_field`, `pu_to_field`, `pu_emit_tail`) is therefore bracketed with
-`push hl`/`pop hl` to preserve the cursor (the value formatters `pu_do_number`/
-`pu_do_string` advance HL themselves and guard their own internal HL use; `pchar`
-preserves all registers). The format string is copied out of the volatile STRSCR into
-`PU_FMT` first, because evaluating a string VALUE with `str_eval` reuses STRSCR and
-would otherwise clobber a literal format.
-
-**Divergences (documented).** zerobas is integer-only, so the float-only format specs —
-the decimal point `.`, exponential `^^^^`, and the `+`/`-`/`,`/`**`/`$$` embellishments
-— are deferred to Phase-3 floats (not reachable in the current numeric domain). The
-`_` literal-escape and the file form `PRINT# USING` are likewise deferred. The format
-string truncates at PU_FMTMAX (32) chars.
-
-**Oracle.** `probes/basic/basic_probe_printusing.py` RUNs a tagged program (zerobas
-as a cartridge on a real Philips VG-8020 vs the same machine's built-in MSX-BASIC — a
-same-hardware differential) covering all field kinds, sign, overflow, and format reuse:
-e.g. `PRINT USING "###";5` → `  5`, `"##";1234` → `%1234`, `"\ \";"cat"` → `cat`,
-`"!";"cat"` → `c`, `"## ";1;2;3` → ` 1  2  3 `. All seven cases are byte-identical
-between zerobas and the VG-8020 (functional + differential PASS); crunch byte-identical
-(basic_probe_crunch.py); the existing PRINT probe is unaffected.
+**Oracle.** evidence/usingmany_probe.py and .out: 983 pairs of a format and a number, as a double, a
+single and an integer, are the same on the VG-8020 and here; tests/test_printusing.py replays a
+quarter of them without an emulator. `probes/basic/basic_probe_printusing.py`,
+`basic_probe_pusing.py` and `basic_probe_pulong.py` cover string fields, errors and long formats.
 
 ## PRINT# USING — formatted output to a file channel (basic/print.asm)
 
@@ -3317,7 +3288,7 @@ only ONE temp address must survive the numeric-argument eval.
 |------|-------|------------------|--------|
 | `LEN`/`ASC` semantics (byte length; ASCII code of char 1, `ASC("")` = error) | — | public MSX-BASIC language reference | sourced |
 | `LEFT$`/`RIGHT$`/`MID$` semantics (1-based MID$ position, head/tail count clamped to available bytes, MID$ optional length → to end) | — | public MSX-BASIC language reference | sourced |
-| `STR$(n)` decimal render, leading blank for `n ≥ 0` | — | public MSX-BASIC language reference; reuses `pu_fmt_int`/`div10` (basic/print.asm, already sourced) | sourced |
+| `STR$(n)` decimal render, leading blank for `n ≥ 0` | — | public MSX-BASIC language reference; `num_text` (basic/numtext.asm) | sourced |
 | `VAL(a$)` **integer-only** leading-number parse (spec D-E) | — | **own design** — MSX VAL parses floats; the leading-parse of an integer prefix is the loader-stub subset, floats deferred | quarantined |
 | `CHR$(n)` = a 1-byte string of the **low 8 bits** of n (no range error on `n > 255`) | — | **own design** leniency — MSX errors on out-of-range; documented in-file | quarantined |
 | `ev_ff_strnum`/`str_val_parse`/`str_func_ff` + the CHR$/STR$/LEFT$/RIGHT$/MID$ slice code; the `ev_str_arg` IX↔HL bridge and the three gated hooks | — | **own code** (mirrors the existing `ev_f_ff` / `str_eval` dispatch); not derived from any disassembly | sourced |

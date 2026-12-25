@@ -230,6 +230,9 @@ value.
 
 ## What we found, and how
 
+- **Storing a line or `DELETE` ends a `DEFINT`** typed before it, like all that
+  `CLEAR` does; zerobas kept the table until 2026-12-25
+  ([`storekeep_probe.out`](../../evidence/storekeep_probe.out)).
 - **The spec run (2026-11-25, D-KWSPEC) agreed on every value and error, and found the
   entry layout**: the type byte sat after the name on zerobas, until December 2026 (D-VARLAYOUT;
   [variables](../concepts/variables.md)). It also pinned

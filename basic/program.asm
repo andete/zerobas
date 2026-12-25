@@ -353,7 +353,7 @@ print_in_hl:                                ; " in <HL>" + CRLF: RENUM's report
 ; instead of being baked into every message.
 ;
 ; This cannot go into print_string: print_string also carries user data
-; (BUF, NUMBUF, FOUTBUF), so an escape check there would expand a phrase into
+; (BUF, FOUTBUF), so an escape check there would expand a phrase into
 ; a user's own program text the moment a string literal contained a CHR$(1).
 ; Messages get their own entry.
 ;

@@ -196,11 +196,9 @@ program can observe through `FRE` differs. No keyword has this rung yet.
 
 ## Where it lives
 
-`fn_strd` in [basic/str-engine.asm](../../basic/str-engine.asm). A whole
-number is formatted by `pu_fmt_int` in
-[basic/printusing.asm](../../basic/printusing.asm); any other number by
-`flt_fmt` in [basic/float.asm](../../basic/float.asm), the formatter `PRINT`
-uses.
+`fn_strd` in [basic/str-engine.asm](../../basic/str-engine.asm). The text comes
+from `num_text` in [basic/numtext.asm](../../basic/numtext.asm), the routine
+`PRINT` uses.
 
 ## Related concepts
 

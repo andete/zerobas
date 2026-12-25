@@ -95,7 +95,6 @@ repl_abort:
                 jr      repl_read
 
 ; --- print_string: CHPUT a 0-terminated string at (HL) --------------------
-; (print_dbwin, which drains DB_WIN, lives beside pchar in print.asm.)
 print_string:
                 ld      a,(hl)
                 or      a

@@ -79,7 +79,7 @@ DEPS  := basic/interp.asm basic/initext.asm basic/title.asm basic/repl.asm \
          basic/arrays.asm basic/sound.asm basic/soundstmt.asm basic/play.asm basic/graphics.asm basic/traps.asm \
          basic/missing.asm basic/trapstmt.asm basic/varfind.asm basic/varwalk.inc \
          basic/tokenise.asm basic/keyword.asm basic/number.asm basic/kwpack.inc basic/linestore.asm basic/linerange.asm \
-         basic/linerefs.asm basic/renum.asm basic/auto.asm basic/pu-render.inc \
+         basic/linerefs.asm basic/renum.asm basic/auto.asm basic/numtext.asm basic/numwrite.asm \
          basic/fat-prim-body.inc basic/fat-delete-body.inc \
          basic/casmatch-body.inc basic/cal-refill-body.inc \
          basic/bload-body.inc \
@@ -126,7 +126,6 @@ OVF_SRC   := overflow/overflow.asm
 OVF_PARTS := overflow/equates.inc overflow/deftype.asm overflow/mathwrap.asm overflow/fp_sqrt.asm overflow/fp_atan.asm \
              overflow/fp_exp.asm overflow/fp_log.asm overflow/fp_pow.asm overflow/fp_sin.asm \
              overflow/fp_rnd.asm basic/varwalk.inc overflow/strheap.asm \
-             overflow/printusing.asm basic/pu-render.inc overflow/punum.asm \
              basic/fat-prim-body.inc \
              overflow/casmatch.asm basic/casmatch-body.inc basic/cal-refill-body.inc \
              basic/tokpay-body.inc \
@@ -376,7 +375,7 @@ redundant-load-check: $(RELOC_SYM)
 	python3 tools/redundant_load_sweep.py
 
 # --- Inline-index tenant calls (D-STUBINL, space plan B-11) --------------------
-# basic/ovfcall.asm's sc_inl0/sc_inl1 read the byte AFTER their
+# basic/ovfcall.asm's sc_inl1 reads the byte AFTER its
 # `call` as the tenant's entry. A site that forgets that `db` runs the next opcode
 # as the index and calls some other tenant -- no emulator gate can name which.
 # Reads the source only: every reference is an unconditional `call` followed by

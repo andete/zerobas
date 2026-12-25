@@ -206,6 +206,90 @@ arl_file:                                   ; HL = the block
                 jp      z,cas_get
                 jp      c,gb_illegal        ; the screens and the printer have nothing to read
                 jp      fat_io_seqbyte
+
+; --- str_release_top: release a consumed temporary ---------------------------
+; If STRPTR is the newest temp-stack entry, pop it, as the reference frees a
+; temporary its consumer has used up. The descriptor's bytes are untouched (its GC-
+; root status ends, and a body at the heap's edge moves FRETOP past it, but no byte
+; is written), so a caller that reads STRPTR right after (LEN's length, ASC's first
+; byte) still reads the right value as long as nothing allocates in between.
+; Preserves HL, DE, BC, IX. Clobbers A, F.
+; Evidence: evidence/tempst_probe.py.
+str_release_top:
+                push    hl
+                push    de
+                ld      hl,(STRPTR)
+                ld      de,(TEMPPT)
+                dec     de
+                dec     de
+                dec     de                  ; DE = the newest entry (TEMPPT-3)
+                or      a
+                sbc     hl,de
+                jr      nz,srt_keep         ; not the newest -> keep it
+                ld      (TEMPPT),de         ; pop
+                ; A body at the heap's edge is given back at once, as the
+                ; reference's FRETOP does. A temp's body is uniquely owned
+                ; (sh_src_is_temp's invariant).
+                ; Evidence: evidence/strtemp_probe.py.
+                ex      de,hl               ; HL = the entry
+                ld      a,(hl)              ; A = len
+                inc     hl
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)
+                dec     de                  ; DE = the byte below the body
+                ld      hl,(FRETOP)
+                sbc     hl,de               ; CF is clear: the pop's sbc gave Z
+                jr      nz,srt_keep         ; not the edge: waits for a collection
+                add     a,e
+                ld      l,a
+                adc     a,d
+                sub     l
+                ld      h,a                 ; HL = the body's last byte
+                ld      (FRETOP),hl
+srt_keep:
+                pop     de
+                pop     hl
+                ret
+
+; --- pnum_fit: wrap a number item that does not fit the screen line ------------
+; A PRINT number item that does not fit the rest of the screen line goes to the
+; next one whole (measured on the VG-8020 and CF-3300). Only the space behind it may
+; wrap alone. The test: the text past
+; LINLEN from the cursor column -> CR LF first. Never at column 1 (a number longer
+; than the line just wraps), and the screen only (no printer, no file).
+; in: HL = the number's text, 0 at its end. Kept.
+pnum_fit:
+                push    hl
+                ld      hl,(PTRFIL)
+                ld      a,(PRTFLG)
+                or      h
+                or      l
+                pop     hl
+                ret     nz                  ; a file or the printer: not here
+                push    hl
+                ld      b,-1
+pnf_len:
+                ld      a,(hl)
+                inc     hl
+                inc     b
+                or      a
+                jr      nz,pnf_len
+                pop     hl                  ; B = the text's length
+                ld      a,(CSRX)
+                dec     a                   ; columns already used
+                ret     z                   ; column 1: never a new line
+                add     a,b
+                ld      c,a
+                ld      a,(LINLEN)
+                cp      c
+                ret     nc                  ; it fits
+                ld      a,13
+                rst     $18
+                ld      a,10
+                rst     $18
+                ret
+
 ; MS-BASIC's file-name parse ($6A0E), which a disk ROM's FILES calls (CALBAS): the name is a string
 ; expression at HL; out as ms_fname (FILNAM, HL past the expression, A = D = the drive).
 ; Measured: evidence/AE_nmscalbas_ref.out.

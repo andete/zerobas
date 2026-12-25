@@ -275,9 +275,10 @@ at `&HF7F6`, where `USR` machine code finds its argument.
 published `ARG` (`&HF847`) as they stand, with one more digit behind each to round on.
 [basic/float-arith.asm](../../basic/float-arith.asm) holds the operators around them,
 the two integer conversions `fac_to_int_strict` / `fac_to_int_addr`, and `dac_sng`,
-the rounding to a single. The
-formatter is `flt_fmt` in [basic/float.asm](../../basic/float.asm), writing
-into the published `FBUFFR`. The maths functions and `^` run in the overflow ROM
+the rounding to a single. One
+formatter, [basic/numtext.asm](../../basic/numtext.asm) and
+[basic/numwrite.asm](../../basic/numwrite.asm), makes the text of every number for
+`PRINT`, `STR$` and `PRINT USING`, in the published `FBUFFR`. The maths functions and `^` run in the overflow ROM
 (`overflow/fp_*.asm`) with the project's own constants, never the reference's.
 The design record is [spec-basic-float-core.md](../archive/spec-basic-float-core.md),
 [spec-basic-math-pack.md](../spec-basic-math-pack.md) and

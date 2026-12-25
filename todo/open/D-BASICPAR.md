@@ -69,6 +69,8 @@
         faster than on the VG-8020 (evidence/listspeed_probe.py and .out). Fixed on the way: a long line is listed up to 255 characters, as the references do. Total 31,952 bytes.
       ✅ **STEP 3, STORING LINES, `DELETE`, `RENUM` AND `AUTO` 2026-12-25**: in the main ROM, in the references' order (evidence/linestore_probe.py and .out), without a work cell of our own. About
         850 bytes less. Fixed on the way: `DELETE` without numbers removed line 0, and a stored line kept `DEFINT` and its like. Total 31,104 bytes.
-        ➡️ Next: strings and `PRINT USING`.
+      ✅ **STEP 3, THE TEXT OF A NUMBER AND `PRINT USING` 2026-12-25**: one routine for `PRINT`, `STR$` and `PRINT USING`, in the main ROM, with the references' format byte (evidence/pufout_probe.py
+        and .out); 983 cases agree with the VG-8020 (evidence/usingmany_probe.py and .out). About 1,550 bytes less. Total 29,557 bytes.
+        ➡️ Next: strings, then the rest of `PRINT` and `INPUT`.
       ➡️ Step 2 is done on the MSX2 machine but for `KEY(n)`'s traps, which work as on MSX1. MSX2+ and turbo R follow the MSX2 machine: on the MSX2+ slot 3 is
         full, and the turbo R's BIOS is about 700 bytes longer before BASIC and keeps `slot0_page1` in page 1.
