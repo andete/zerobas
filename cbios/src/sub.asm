@@ -3044,8 +3044,10 @@ prompt_ok:      db      "ZB"                    ; this BASIC's own prompt
 prompt_ok:      db      "Ok"
         ENDIF
 prompt_crlf:    db      $0D,$0A,0
+        IF NOT DEFINED MERGED_BASIC
 setscr_text:
                 include "../derived/asm/version.asm"
+        ENDIF
 
 ; CHPUT in the main ROM. Registers: IX, IY
 chput_main:

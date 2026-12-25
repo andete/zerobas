@@ -160,7 +160,6 @@ run_reset:
                 ; RENUM does not (evidence/devcart_probe.py).
                 call    fch_close_all
                 call    hstke               ; RUN, once
-                call    hrunc               ; RUN, once
                 call    clear_vars
                 call    vars_reset          ; a fresh RUN has no live scalars/arrays;
                                             ; VARTAB is already correct here. Not
@@ -190,6 +189,7 @@ run_reset:
 ; back to SAVSTK, the newest FOR or GOSUB frame, as on the references. What ends a run (end_line_end,
 ; do_break, an error) goes to the prompt the same way (repl_done, basic/repl.asm).
 run_prog:
+                call    hrunc               ; (RUN <lineno> does not call it)
                 call    run_reset
                 ld      hl,(TXTTAB)         ; the program start (a cartridge program sits at TEXT+1)
 ; go_line: HL = the line to go on with (its link field).
@@ -1227,7 +1227,11 @@ tpn_bad:
 ; MS-BASIC's two boot locations an MSX1 disk ROM's H.RUNC handler uses (docs/archive/disk/disk-basic-hooks.md):
 ; the word at $7D2F, the start-up screen's routine (STARTUP_SCREEN, basic/sysvars.inc), and $7D31, the version line.
                 ds      $7D2F - $, $00
+    IF DEFINED MSX2_BASIC
+                dw      startup_screen      ; $7D2F
+    ELSE
                 dw      STARTUP_SCREEN      ; $7D2F
+    ENDIF
                 jp      init_ceil           ; $7D31 (basic/files.asm)
     ENDIF
 ; --- ex_on_error: ON ERROR GOTO <line> / GOTO 0 ---

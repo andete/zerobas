@@ -139,6 +139,8 @@ pe_delete:
                 ld      (OLDTXT),hl
                 ld      ix,p0_fch_close_all ; the open files are closed, as NEW does
                 call    p1cb
+                ld      ix,p0_hrunc_stke    ; H.RUNC and H.STKE, as NEW does
+                call    p1cb
                 ; R-D8: the run stops, as with END: the text it was in has moved.
                 jp      ls_end_line         ; main's `jp end_line_end`
 

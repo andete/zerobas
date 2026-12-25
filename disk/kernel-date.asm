@@ -408,9 +408,9 @@ fmg_ovf:
 ; The drives: each FCB carries its own (+0), and every call asks for its diskette (fcb_drv), in the CF-3300's
 ; order and number (evidence/AE_copyab2_twodisks.out); on one drive the selects are silent.
 ; No new RAM: a frame on the stack for the statement: +0 the source's FCB (SFIRST's DTA), +37 the
-; destination's, +74 0 until a match, then 1, +75 a pass's byte count; above it
+; destination's, +74 0 until a match, then 1; above it
 ; the caller's DTA.
-HKC_FRAME       equ     77
+HKC_FRAME       equ     75
 hkc_body:
                 ld      a,(DK_FCB_DRV)
                 ld      (COPY_DSTDRV),a     ; (the calls below move DK_FCB_DRV)
@@ -508,21 +508,10 @@ hkc_pass:
                 call    rd_blk              ; HL = the bytes read
                 ld      a,(DISKOP_ERR)
                 or      a
-                jp      nz,hkc_fail
-                ex      de,hl
-                ld      hl,75
-                add     hl,sp
-                ld      (hl),e
-                inc     hl
-                ld      (hl),d              ; +75 := the bytes read
+                jr      nz,hkc_fail
                 ld      ix,37
                 add     ix,sp               ; IX = the destination's FCB
-                ld      hl,75
-                add     hl,sp
-                ld      a,(hl)
-                inc     hl
-                ld      h,(hl)
-                ld      l,a                 ; HL = the bytes read
+                ld      a,l
                 or      h
                 jr      z,hkc_last          ; nothing more (a chain shorter than the size stamps what arrived)
                 ld      de,(STREND)
@@ -537,7 +526,7 @@ hkc_pass:
                 sbc     a,(ix+17)
                 ld      a,(ix+35)
                 sbc     a,(ix+18)
-                jp      c,hkc_pass
+                jr      c,hkc_pass
 hkc_last:
                 ld      hl,37+20
                 add     hl,sp
@@ -576,5 +565,18 @@ hkc_out:
 hkc_fail:       ld      a,2                 ; the code pending in DISKOP_ERR
                 jr      hkc_out
 
+; cart_basic -- NZ: a cartridge has a BASIC program (bit 7, the TEXT word, of a slot's page 2 in SLTATR, the
+; published table the slot scan fills). Clobbers AF, B, DE, HL.
+SLTATR          equ     $FCC9               ; MSX2 TH work area: a byte for each page of each slot
+cart_basic:
+                ld      hl, SLTATR + 2
+                ld      de, 4
+                ld      b, 16
+cb_lp:
+                bit     7, (hl)
+                ret     nz
+                add     hl, de
+                djnz    cb_lp
+                ret
 
 

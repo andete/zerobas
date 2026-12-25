@@ -135,6 +135,8 @@ hrunc_tail:
                 ld      a, (TXTTAB + 1)     ; 0: a main ROM without BASIC (C-BIOS), so nothing to start. It
                 or      a                   ; goes on by itself: C-BIOS tells that there is no cartridge
                 ret     z
+                call    cart_basic          ; a cartridge's BASIC program: the host runs it, without a banner and
+                ret     nz                  ; without AUTOEXEC.BAS (evidence/bootorder_probe.out)
                 ; BUF+9 := 0, RUN"AUTOEXEC.BAS, 0 and the trampoline behind it (BASIC reads to the 0), for either
                 ; host, as the references' hand-over; the quote zeroed (plain RUN) when there is no AUTOEXEC.BAS, and
                 ; once after a running program's restart ('B','B' -- the only mark INIT leaves standing -- cleared
@@ -428,7 +430,7 @@ dw_chk:
                 pop     ix
                 bit     7, (ix+24)
                 pop     hl                  ; the entry's step
-                jp      z, fcb_drv
+                jr      z, fcb_drv
                 ex      (sp), hl            ; the body's return out, the step in
                 ret
 ; k5604_body -- the $5604 entry MSXDOS.SYS calls: copy a name from HL to DE as an FCB's, the CF-3300's way

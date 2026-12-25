@@ -142,8 +142,7 @@ sth_call:
 ; Evidence: tools/pin_plan.py.
 new_prog:
                 call    fch_close_all
-                call    hstke
-                call    hrunc               ; NEW (and LOAD's ASCII path)
+                call    hrunc_stke          ; NEW (and LOAD's ASCII path)
 new_prog_quiet:
                 xor     a
                 ld      h,a                 ; A = 0
@@ -189,6 +188,10 @@ hrunc:
                 push    hl
                 ld      hl,H_RUNC
                 jr      hook_call
+; NEW, a typed program line and RUN call both, H.RUNC first.
+; Evidence: evidence/hookorder_probe.out.
+hrunc_stke:
+                call    hrunc
 hstke:
                 push    hl
                 ld      hl,H_STKE
@@ -210,8 +213,7 @@ hook_jp:        jp      (hl)
 ; --- store_line: the line STORE's resident marshalling shim (the lineedit tenant
 ; does the store / delete, relink and vars_reset; basic/program.asm's header) ---
 store_line:
-                call    hstke               ; a typed line, once
-                call    hrunc               ; a typed line, once
+                call    hrunc_stke          ; a typed line, once
                 ld      (SL_NUM),bc
                 ld      (SL_TOK),hl
                 xor     a                   ; LE_OP_STORE = 0

@@ -1178,6 +1178,13 @@ bas_set_screen_colour:
                 pop     hl
                 jp      wrtclk
 
+; The start-up header SETSCR prints, with a blank line under it. The text is zerobas's own (basic/title-body.inc has
+; the MSX1's).
+setscr_text:
+                db      "zerobas version 0.1",13,10
+                db      "clean-room MSX2 BASIC",13,10,13,10
+                db      0
+
 ; SET TITLE [text][,colour]: six characters; the colour is 1 to 4
 bas_set_title:
                 cp      ','

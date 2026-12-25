@@ -73,8 +73,8 @@ init:
                 ; as on the VG-8020; not earlier, since the VG-8020 drops keys typed
                 ; during the first second of boot.
                 ; Boot at width 37, the VG-8020's (the CF-3300 boots at 39): the VG
-                ; value ships on both targets. show_title's INITXT takes LINLEN from
-                ; LINL40. Set before the cartridge scan, so a cartridge's own
+                ; value ships on both targets. INITXT takes LINLEN from LINL40.
+                ; Set before the cartridge scan, so a cartridge's own
                 ; INITXT also sees 37 columns.
                 ; Evidence: probes/bios/biosl/b1text.asm, evidence/autorun_tokdiag_h2.out,
                 ;   evidence/bootkey_run.out.
@@ -139,30 +139,46 @@ ie_go:
                 ; Evidence: evidence/AE_f37dbufin_fix1.out.
                 ds      $409B - $, $00
 readyr:         jp      repl                ; $409B
-; bh_himem -- init_ceil's tail (basic/files.asm). Returns to init_ceil's caller.
+; bh_himem -- init_ceil's tail (basic/files.asm): the layout below HIMEM, the version line and the function-key
+; line. Returns to init_ceil's caller.
 bh_himem:
                 call    mem_boot            ; the layout below it
                 call    heap_reset
-                call    brom_screen         ; a TEXT cartridge boots in SCREEN 1 /
-                                            ; WIDTH 29 with no header (NZ)
-                call    z,show_title        ; startup header lines
-                ; The function-key line is on at the start, as on the VG-8020. After
-                ; show_title, whose INITXT clears the screen.
+    IF DEFINED MSX2_BASIC
+                ld      ix,$0189            ; SETSCR: the screen as SET SCREEN keeps it, the key line, the version
+                jp      $015F               ; EXTROM
+startup_screen:
+                ld      ix,$0185            ; SDFSCR: the screen as SET SCREEN keeps it
+                jp      $015F
+    ELSE
+                call    show_title          ; startup header lines
                 jp      DSPFNK
-; boot_main -- the start-up when H.RUNC returned (no disk ROM, or one that leaves the hand-over to BASIC):
-; the title through init_ceil, no hand-over line at BUF+10, then boot_run.
+    ENDIF
+; boot_main -- the start-up when H.RUNC returned (no disk ROM, or one that leaves the hand-over to BASIC because
+; there is a cartridge with a BASIC program): that program, on the screen as it is, and only without one H.STKE,
+; the title and the prompt.
+; Evidence: evidence/bootorder_probe.out.
 boot_main:
+                call    mem_boot
+                call    heap_reset
+    IF DEFINED MSX2_BASIC
+                ld      a,12                ; an MSX2 starts the program on an empty screen
+                rst     $18                 ; OUTDO
+    ENDIF
+                call    brom_run            ; RUN a cartridge's BASIC program (does not return)
+                call    hstke
+    IF NOT DEFINED MSX2_BASIC
+                call    STARTUP_SCREEN
+    ENDIF
                 call    init_ceil
-                xor     a
-                ld      (LINEBUF + 13),a    ; no RUN"AUTOEXEC.BAS line
+                jp      repl
 ; boot_run -- $4173's routine, where a disk ROM's hand-over jumps after its banner (page 1 = main, the line it
-; wrote at BUF+10): the stack from STKTOP, H.STKE (MemMan's message lands there), a cartridge's BASIC program,
-; then the hand-over line (AUTOEXEC.BAS) and the prompt.
+; wrote at BUF+10): the stack from STKTOP, H.STKE (MemMan's message lands there), then the hand-over line
+; (AUTOEXEC.BAS) and the prompt.
 ; Evidence: docs/archive/disk/disk-basic-hooks.md "The hand-over at boot", evidence/AE_zbnms_boot.out.
 boot_run:
                 ld      sp,(SAVSTK)
                 call    hstke
-                call    brom_run            ; RUN a cartridge's BASIC program
                 call    autoexec_run        ; the hand-over's RUN"AUTOEXEC.BAS (cload.asm)
                 jp      repl                ; read/eval loop (never returns)
 

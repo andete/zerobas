@@ -578,9 +578,10 @@ SUB_SLOT        equ     $8F     ; 3-3
 ; it; on the reference it re-initialises the start-up screen: text with LINLEN 37 on
 ; the European / Korean machines (VG-8020, FC-200), SCREEN 1 with LINLEN 29 on the
 ; Japanese ones (CF-2700 / CF-3000 / CF-3300) (docs/concepts/disk-rom-host.md item 4).
-; zerobas's own start-up screen is INITXT with LINL40 = 37 (boot_wa, then show_title's
-; INITXT), so this EU build pins INITXT; a JP variant would pin INIT32 ($006F).
-; Evidence: evidence/AE_dosref_msx1.out.
+; zerobas's own start-up screen is INITXT with LINL40 = 37 (boot_wa), so this EU build pins INITXT; a JP variant
+; would pin INIT32 ($006F). From MSX2 on it is the screen SET SCREEN keeps in the clock chip
+; (startup_screen, basic/interp.asm).
+; Evidence: evidence/AE_dosref_msx1.out, evidence/bootorder_probe.out.
 STARTUP_SCREEN  equ     INITXT
 
 ; --- Step A: byte-identical constant + operator tokens --------------------

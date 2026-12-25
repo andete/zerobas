@@ -2814,6 +2814,16 @@ startstate-acceptance: machines
 spritereg-acceptance: machines
 	python3 -u evidence/spritereg_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU
 
+# --- bootset-, bootorder-, hookorder-acceptance: what the start does with the title, the password and the screen the clock chip keeps; a
+# cartridge that holds a BASIC program, without and with a disk ROM; and which of H.RUNC and H.STKE a typed line calls. Against the
+# references' recorded answers.
+bootset-acceptance: machines
+	python3 -u evidence/bootset_probe.py --check zerobas_MSX2_EU zerobas_MSX2_EU_DISK
+bootorder-acceptance: machines
+	python3 -u evidence/bootorder_probe.py --check zerobas_MSX1_EU zerobas_MSX1_EU_DISK zerobas_MSX2_EU zerobas_MSX2_EU_DISK
+hookorder-acceptance: machines
+	python3 -u evidence/hookorder_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU
+
 # --- mclread-, playwait-, rawnum-acceptance: how DRAW and PLAY read their strings, what a full queue does to PLAY, and a number that
 # stands in a string or behind a word as plain text; against the recorded answers of the VG-8020 and the NMS 8250 -------
 mclread-acceptance: machines

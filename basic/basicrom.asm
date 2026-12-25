@@ -10,9 +10,9 @@
 ;   * the cartridge stays mapped in PAGE 2 for good;
 ;   * TXTTAB = TEXT + 1 (the program's first line; TEXT holds its 0 byte);
 ;   * the variables start at $C000 (VARTAB), the first byte past the ROM;
-;   * it runs in SCREEN 1 at WIDTH 29, no SCREEN 0 header first, and at END
-;     the prompt follows, the program still LIST-able from the ROM.
-; zerobas booted to its own prompt and never looked at TEXT.
+;   * it runs in the screen it finds, without the title and the function-key line: SCREEN 1 at WIDTH 29 as the BIOS
+;     leaves it, or the start-up screen when there is a disk ROM; at END the prompt follows, the program still
+;     LIST-able from the ROM.
 ; Clean-room: the header layout is the published cartridge format; the rest is
 ; black-box measurement. No reference ROM byte read. See basic/PROVENANCE.md.
 
@@ -33,18 +33,6 @@ brf_lp:
                 cp      low (SLTATR + 66)
                 jr      nz,brf_lp
                 ret                         ; Z
-
-; --- brom_screen: the boot screen when a TEXT cartridge is present -----------
-; out: Z = none (the caller shows its SCREEN 0 header); NZ = one is
-; present and the screen is already SCREEN 1 at width 29, as on the VG-8020.
-brom_screen:
-                call    brom_find
-                ret     z
-                ld      a,29
-                ld      (LINL32),a
-                call    INIT32              ; SCREEN 1, LINLEN := LINL32
-                or      1                   ; NZ
-                ret
 
 ; --- brom_run: map the cartridge into page 2 and RUN its program -------------
 ; Returns at once without one; otherwise RUNs it, and its end is the prompt.

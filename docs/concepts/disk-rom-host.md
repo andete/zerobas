@@ -64,11 +64,19 @@ buffers, the rebuilt layout. MS-BASIC calls H.RUNC once in its cold start, right
 | NEW | 1 |
 | a typed program line | 1 |
 | RUN | 1 |
+| RUN n | 0 |
+| DELETE that deletes something | 1 |
 | CLEAR, CLEAR n | 0 |
 | MAXFILES = n | 0 |
 | a direct statement, a direct GOTO, a direct error | 0 |
 
-(Unlike H.STKE: CLEAR and an error call that one.) zerobas never called H.RUNC.
+(Unlike H.STKE: CLEAR, RUN n and an error call that one.) Where a statement calls both, H.RUNC comes first
+([hookorder_probe.out](../../evidence/hookorder_probe.out), VG-8020, NMS 8250 and FS-A1WSX; `make hookorder-acceptance`).
+
+With a cartridge that holds a BASIC program the disk ROM's handler does its set-up and returns; BASIC then runs that program on
+the screen the handler left, without a title, the key line, AUTOEXEC.BAS or the date question. Without a disk ROM the program
+starts on the BIOS's own screen: SCREEN 1, width 29 ([bootorder_probe.out](../../evidence/bootorder_probe.out), six machines;
+`make bootorder-acceptance`).
 
 Evidence: [AE_hrunc_when.out](../../evidence/AE_hrunc_when.out) (our own counting handler in the hook, VG-8020 and
 zerobas before and after; [hrunc_when.py](../../evidence/hrunc_when.py)).
@@ -138,6 +146,9 @@ the word they make. MS-BASIC keeps a routine's address there: on the reference t
 home -- before the disk ROM reads the boot sector. zerobas has its own code at $7D2F (the bytes $23 $23), so the disk
 ROM calls zerobas's $2323, the middle of an unrelated routine; it happens to return, and DOS then starts on C-BIOS's
 SCREEN 1 start-up text with 29 columns.
+
+From MSX2 on the routine sets up the screen the clock chip keeps, as the sub-ROM's SDFSCR ($0185) does: mode, width and
+colours ([bootorder_probe.out](../../evidence/bootorder_probe.out)).
 
 Measured with the Sony HBD-F1 (the cartridge with which the VG-8020 does boot MSX-DOS 1.03 here) and the Philips
 NMS 1200. Experiment on a patched copy of zerobas's own ROM with $006C (INITXT, the published BIOS entry) at $7D2F:

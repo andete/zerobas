@@ -82,7 +82,15 @@ keeps, and count again after a reset.
 - A date is checked for a month up to 12 and a day up to 31, not for the length of the month, and 0 passes.
 - Anything else behind `SET` is error 2, `Syntax error`. The MSX2+ adds `SET SCROLL`; zerobas has no build for that yet.
 - `SET PROMPT` works at once. Without one, zerobas's prompt is `ZB` where the references have `Ok`.
-- zerobas keeps the title and the password as the references do, but does not use them yet: nothing is shown or asked at start-up.
+
+At the next start the machine uses what was kept ([`bootset_probe.out`](../../evidence/bootset_probe.out), three machines;
+`make bootset-acceptance`):
+
+- the title is shown on the logo screen, in the colour chosen: 1 blue, 2 green, 3 red, 4 orange. The colour also counts without a title.
+  A title of six characters waits for a key; `SHIFT` and `STOP` are not enough. Add spaces to a shorter one to make it wait too;
+- `Password:` waits for the password and `RETURN`. Nothing is shown while you type, every key counts, `BS` too, and after a wrong
+  one you can try again at once. Hold `GRAPH` and `STOP` while the machine starts and it does not ask;
+- the screen comes up as `SET SCREEN` kept it: mode, width, colours, key line and key click.
 
 Measured line by line on the NMS 8250, the HB-F900, the FS-A1WSX
 and the FS-A1GT; zerobas's MSX2 test machine gives

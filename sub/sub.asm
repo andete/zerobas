@@ -397,7 +397,7 @@ sub_p1_table:
                                                 ;   LE_OP selects 0 = store/delete via SL_NUM/SL_TOK, 1 = relink only
                 jp      casmatch_tenant         ; 16 (SUBROM_IDX_CASMATCH) cassette name-match / data-skip engine (sub/casmatch.asm);
                                                 ;   reports through CM_STATUS because subrom_call clears CF on return
-                jp      title_tenant            ; 17 (SUBROM_IDX_TITLE) startup header; page 1 because it calls INITXT/CHPUT;
+                jp      title_tenant            ; 17 (SUBROM_IDX_TITLE) startup header; page 1 because it calls CHPUT;
                                                 ;   no arguments, no result, no RAM state
                 jp      fcbname_tenant          ; 18 (SUBROM_IDX_FCBNAME) disk 8.3 FCB-name builder (build_83_name); pure RAM leaf,
                                                 ;   marshals HL/CF through BN_PTR/BN_STAT
@@ -515,9 +515,13 @@ sub_p1_ping:
 ; sub/casmatch.asm; docs/spec-eviction-g5-space.md). A pure RAM+BIOS leaf, no
 ; resident-ABI import.
                 include "casmatch.asm"
-; Startup header (index 17, sub/title.asm): a pure BIOS leaf (INITXT/CHPUT), no
+; Startup header (index 17, sub/title.asm): a pure BIOS leaf (CHPUT), no
 ; resident-ABI import, no marshalling.
+    IF NOT DEFINED MSX2_BASIC
                 include "title.asm"
+    ELSE
+title_tenant:   ret                             ; from MSX2 on C-BIOS's SETSCR prints it
+    ENDIF
 
 ; 8.3-FCB-name builder (index 18, sub/fcbname.asm; docs/spec-basic-interrupt-
 ; traps.md §10.4). A pure RAM leaf with an inlined upcase clone, no resident-ABI

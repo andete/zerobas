@@ -497,7 +497,7 @@ img_flush:
                 ld      b, a                ; B = sectors per copy (1..3: img_load's refusal)
                 ld      hl, FAT_IMG         ; the whole image
                 ld      de, 0               ; from the FAT's first sector
-                jp      img_wr              ; Cy = 0 written (img_wr's `or a`), Cy = 1 failed
+                ; falls into img_wr: Cy = 0 written (its `or a`), Cy = 1 failed
 ; img_wr -- B image sectors from HL to FAT sector DE (0-based within a copy) of every FAT
 ; copy, one sector command each (fatprim_write_sector). Used by img_flush (the whole image) and drive B's
 ; write-through (fwe_b: an entry's one or two sectors).

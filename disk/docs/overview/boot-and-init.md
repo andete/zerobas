@@ -65,8 +65,10 @@ program line, which the disk ROM ignores by putting the hook back to `ret`). In 
 
 1. lowers HIMEM the rest of the way ($DF93 on the CF-3300: the value MSX-DOS runs with) and rebuilds the layout;
 2. calls the main ROM's start-up screen routine (the word at $7D2F, through RDSLT and CALSLT): TEXT1 with 37
-   columns on the European machines, SCREEN 1 on the Japanese ones;
-3. reads the boot sector (logical sector 0) to $C000.
+   columns on the European MSX1 machines, SCREEN 1 on the Japanese ones, and from MSX2 on the screen the clock chip keeps;
+3. reads the boot sector (logical sector 0) to $C000;
+4. when the disk starts nothing and a cartridge holds a BASIC program, returns without asking for the date or printing a
+   banner, and BASIC runs that program.
 
 | | HIMEM at INIT | after H.RUNC | Disk BASIC | FRE(0) in Disk BASIC |
 |---|---|---|---|---|

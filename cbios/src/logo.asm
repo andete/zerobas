@@ -372,8 +372,26 @@ logo_height:    equ     ($ - logo_names) / logo_width
                 ld      a,5
                 call    $5f
 
+        IF DEFINED MERGED_BASIC
+                ld      a,1                     ; the keyboard answers from here on: a password may be typed early
+                ld      (SCNCNT),a
+                call    logo_background
+                di
+                xor     a
+                out     ($99),a
+                ld      a,128+ 16
+                out     ($99),a
+                ld      b,16
+logo_flat:      ld      a,e
+                out     ($9a),a
+                ld      a,d
+                out     ($9a),a
+                djnz    logo_flat
+                ei
+        ELSE
                 ld      hl,palette1
                 call    setpalette
+        ENDIF
 
                 call    $41
 
@@ -435,10 +453,22 @@ loop_logo:      ld      a,2
                 otir
                 jr      loop_logo
 
-done_logo:      ld      bc,32
+done_logo:
+        IF DEFINED MERGED_BASIC
+                call    logo_background
+                ld      hl,logo_buffer
+                ld      b,16
+logo_fade:      ld      (hl),e
+                inc     hl
+                ld      (hl),d
+                inc     hl
+                djnz    logo_fade
+        ELSE
+                ld      bc,32
                 ld      de,logo_buffer
                 ld      hl,palette1
                 ldir
+        ENDIF
 
                 ld      hl,22 *8
                 ld      (GRPACX),hl
@@ -557,21 +587,185 @@ glare_loop:
 
                 djnz    glare_loop
 
+        IF DEFINED MERGED_BASIC
+                call    logo_title
+        ENDIF
                 xor     a                       ; read
                 call    logo_vram
                 call    logo_inir
                 xor     a
                 jp      logo_bank
 
-setpalette:     di
+setpalette:
+        IF DEFINED MERGED_BASIC
+                push    hl
+                call    logo_background
+                pop     hl
+        ENDIF
+                di
                 xor     a
                 out     ($99),a
                 ld      a,128+ 16
                 out     ($99),a
+        IF DEFINED MERGED_BASIC
+                ld      bc,2 *256+ $9a
+                otir
+                out     (c),e                   ; colour 1: the background SET TITLE keeps
+                inc     hl
+                out     (c),d
+                inc     hl
+                ld      b,28
+        ELSE
                 ld      bc,32 *256+ $9a
+        ENDIF
                 otir
                 ei
                 ret
+
+        IF DEFINED MERGED_BASIC
+; What SET TITLE and SET PASSWORD keep in the clock chip's block 3: register 0 tells what it is, 0 = a title, 1 = a
+; password, 2 = a prompt. A title has six characters from register 1 on, the low half first, 0 = no more. A
+; password has 1, 2, 3 and its CRC. Colours and rules as on the NMS 8250, the FS-A1WSX and the FS-A1GT.
+; Evidence: evidence/bootset_probe.out.
+
+; DE := the background in palette form, the colour (0-3) in block 2, register 11
+logo_background:
+                ld      c,$2B
+                call    logo_clock
+                and     3
+                add     a,a
+                ld      e,a
+                ld      d,0
+                ld      hl,logo_backgrounds
+                add     hl,de
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)
+                ret
+logo_backgrounds:
+                dw      $327,$420,$272,$570     ; green, red, blue
+
+; The title; a full one (six characters) waits for a key. Or the password, until it is right.
+logo_title:
+                ld      a,8                     ; only the dots of the characters
+                ld      (LOGOPR),a
+                ld      c,$30
+                call    logo_clock
+                inc     c
+                or      a
+                jr      nz,logo_password
+                ld      hl,13 *8
+                ld      (GRPACX),hl
+                ld      hl,15 *8
+                ld      (GRPACY),hl
+                ld      b,6
+logo_title_loop:
+                call    logo_clock_byte
+                or      a
+                jr      z,logo_title_end
+                push    bc
+                ld      ix,$0089                ; GRPPRT
+                call    $15f
+                pop     bc
+                djnz    logo_title_loop
+                call    $9f                     ; CHGET
+logo_title_end:
+                xor     a
+                ld      (LOGOPR),a
+                ld      h,a
+                ld      l,a
+                ld      (GRPACX),hl
+                ld      (GRPACY),hl
+                ret
+
+logo_password:
+                dec     a
+                jr      nz,logo_title_end
+                call    logo_clock
+                inc     c
+                dec     a
+                jr      nz,logo_title_end
+                call    logo_clock_byte
+                cp      $32
+                jr      nz,logo_title_end
+                ld      a,7                     ; GRAPH and STOP held: not asked
+                call    $141                    ; SNSMAT
+                and     $10
+                ld      b,a
+                ld      a,6
+                call    $141
+                and     4
+                or      b
+                jr      z,logo_title_end
+                ld      c,$34
+                call    logo_clock_byte
+                ld      e,a
+                call    logo_clock_byte
+                ld      d,a
+                push    de
+                ld      hl,8 *8
+                ld      (GRPACX),hl
+                ld      hl,15 *8
+                ld      (GRPACY),hl
+                ld      hl,logo_password_text
+                call    prn_text
+                pop     de
+logo_password_again:
+                ld      hl,0
+logo_password_key:
+                call    $9f                     ; nothing is shown, and every key counts: BS too
+                cp      13
+                jr      z,logo_password_done
+                xor     h                       ; the CRC-16 SET PASSWORD keeps: polynomial $8005, the high bit first
+                ld      h,a
+                ld      b,8
+logo_password_bit:
+                add     hl,hl
+                jr      nc,logo_password_shifted
+                ld      a,h
+                xor     $80
+                ld      h,a
+                ld      a,l
+                xor     5
+                ld      l,a
+logo_password_shifted:
+                djnz    logo_password_bit
+                jr      logo_password_key
+logo_password_done:
+                or      a
+                sbc     hl,de
+                jr      nz,logo_password_again
+                jr      logo_title_end
+logo_password_text:
+                db      "Password:",0
+
+; A = the byte in the clock chip at C, the low half, and C + 1. C := C + 2. Keeps B, DE.
+logo_clock_byte:
+                push    de
+                call    logo_clock
+                ld      e,a
+                inc     c
+                call    logo_clock
+                inc     c
+                rlca
+                rlca
+                rlca
+                rlca
+                or      e
+                pop     de
+                ret
+
+; A = the four bits in the clock chip at C
+logo_clock:
+                push    bc
+                push    de
+                ld      ix,$01F5                ; REDCLK
+                call    $15f
+                pop     de
+                pop     bc
+                and     15
+                ret
+        ENDIF
 
 prn_text:
                 ld      a,(SCRMOD)

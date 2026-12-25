@@ -181,6 +181,7 @@ REQUIRED_SUB2_P0CB: list[str] = [
     "p0_ms_blk=ms_blk",
     "p0_fch_do_close_ch=fch_do_close_ch",
     "p0_fch_close_all=fch_close_all",
+    "p0_hrunc_stke=hrunc_stke",
     "p0_cas_capture_cut=cas_capture_cut",
     "p0_cas_open_match=cas_open_match",
     "p0_cas_file0=cas_file0",

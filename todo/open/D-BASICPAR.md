@@ -18,7 +18,11 @@
       ✅ **STEP 2, `SET`, `GET DATE`, `GET TIME` 2026-12-24**: 334 lines as four machines answer (evidence/setstmt2_probe.py and .out, `setstmt2-acceptance`).
         Fixed on the way: `CHRGTR` ($4666) gave Z on the character `0`, on MSX1 too; C-BIOS's MSX2 start-up now writes `$D3` to the AV control port and
         AVCSAV, as seven machines do. The prompt comes from the sub-ROM's PROMPT ($0181), so `SET PROMPT` shows.
-        ⚠️ Open: the title and the password are kept but not used at start-up.
+      ✅ The start uses what `SET` kept: the title and its colour, the password, the screen (`bootset-acceptance`, 41 cases as three machines). The title and
+        the password are in C-BIOS's logo ROM, the screen comes from the sub-ROM's SDFSCR and SETSCR; `$7D2F` holds SDFSCR's routine from MSX2 on, so
+        the disk ROM uses it too. Fixed on the way, on MSX1 too: a cartridge with a BASIC program starts as on the references, without the key line and, with
+        our disk ROM, without the date question, also on a VG-8020 with our disk ROM, where it did not run (`bootorder-acceptance`); H.RUNC comes before
+        H.STKE, `RUN 10` does not call it and `DELETE` calls both (`hookorder-acceptance`).
       ✅ `PUT SPRITE` from SCREEN 4, `COLOR SPRITE` and `COLOR SPRITE$` (`sprstmt2-acceptance`); `SPRITE$` in the main ROM through the BIOS;
         the coordinates at `$579C` and `$57AB`, as on nine machines, so `LINE @(x,y)`, `CIRCLE @`, `PAINT @` and `PUT SPRITE n,@` work.
       ✅ `COPY` between the screen, arrays and files (`copystmt2-acceptance`, 398 lines); `$5EA4` finds a whole array with `SUBFLG` = 1, on
@@ -44,6 +48,6 @@
       ✅ **STEP 3, SPRITES, `VDP(n)`, `BASE(n)` 2026-12-25**: through the BIOS's calls in the references' order (evidence/spritecalls_probe.py and .out); the self-made part in the
         sub-ROM's page 0 is gone, with 13 cells of our own, about 620 bytes. 420 cases as the VG-8020 and the NMS 8250 answer (`spritereg-acceptance`). Fixed on the way: `SCREEN ,size` clears
         the sprites, on MSX1 and MSX2; a wrong `VDP` or `BASE` number is refused before the value is read; the colour tables' step is &H40; the start-up logo no longer leaves its own
-        position in `GRPACX`. All faster than the references, about 0.7 of their time. The drawing part is done and under its target. ➡️ Next: files, tape and cartridge devices.
+        position in `GRPACX`. All faster than the references, about 0.7 of their time. The drawing part is done and under its target. ➡️ Next: files, tape and cartridge devices; how the references do it is measured (evidence/fileflow_probe.py and .out) and the plan is in docs/basic-placement.md.
       ➡️ Step 2 is done on the MSX2 machine but for `KEY(n)`'s traps, which work as on MSX1. MSX2+ and turbo R follow the MSX2 machine: on the MSX2+ slot 3 is
         full, and the turbo R's BIOS is about 700 bytes longer before BASIC and keeps `slot0_page1` in page 1.

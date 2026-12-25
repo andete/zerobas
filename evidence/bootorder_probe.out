@@ -1,0 +1,7 @@
+# command: python3 evidence/bootorder_probe.py Philips_VG_8020 National_CF-3300 REF_VG_8020_NMS_1200 Panasonic_FS-A1 Philips_NMS_8250 Panasonic_FS-A1WSX
+Philips_VG_8020          | runs: mode 1 width 29  key line 0 row 15, H.STKE called
+National_CF-3300         | runs: mode 1 width 29  key line 0 row 1, H.STKE called
+REF_VG_8020_NMS_1200     | runs: mode 0 width 37  key line 0 row 1, H.STKE called
+Panasonic_FS-A1          | runs: mode 1 width 29  key line 0 row 1, H.STKE called
+Philips_NMS_8250         | runs: mode 0 width 30  key line 0 row 1, H.STKE called
+Panasonic_FS-A1WSX       | runs: mode 0 width 30  key line 0 row 1, H.STKE called

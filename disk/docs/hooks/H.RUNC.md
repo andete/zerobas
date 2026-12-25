@@ -7,11 +7,12 @@ SPDX-License-Identifier: BSD-2-Clause
 
 Gives the disk ROM the screen once BASIC's cold start is done, so it can print its banner and run AUTOEXEC.BAS.
 
-**Called by:** MS-BASIC; MS-BASIC, once in the cold start after the cartridge scan, and again on NEW, RUN and every typed line.
+**Called by:** MS-BASIC, once in the cold start after the cartridge scan, and again on NEW, RUN, DELETE and every typed line.
 
 ## Behaviour
 
-At the cold start the disk ROM's handler:
+At the cold start, when a cartridge holds a BASIC program (bit 7 of a slot's page 2 in SLTATR), the disk ROM's handler tries
+the disk's boot sector, does not ask for the date and returns: BASIC runs that program. Without one the handler:
 1. writes `RUN"AUTOEXEC.BAS` at BUF+10 (cut to `RUN` when the file is missing), so BASIC runs it as its first
    line;
 2. makes the program empty (TXTTAB−1, (TXTTAB) and (TXTTAB+1) := 0), CURLIN := $FFFF, CNSDFG := $FF;

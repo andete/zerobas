@@ -193,7 +193,9 @@ them: register 0 an ID, register 1 / 2 the adjust X / Y (−8 to +7), 3 the scre
 4 / 5 the width, 6 / 7 / 8 the three colours, 9 key on / off (bit 0) among others, 10 the beep, 11 the
 title colour [P Ch. 5 §6.7, Figure 5.33]; block 3 holds a title, a password or a prompt by its ID
 [P Ch. 5 §6.7, Figure 5.34]. The sub-ROM entries that read these (SDFSCR, SETSCR, PROMPT) are not in
-the handbook's listing; their pages are [A] throughout.
+the handbook's listing; their pages are [A] throughout. At the start the disk ROM's H.RUNC handler comes to SDFSCR through the
+main ROM's word at $7D2F, and BASIC's version line is SETSCR ([bootorder_probe.out](../../../evidence/bootorder_probe.out)); what
+the start does with block 3 is on [`SET`'s page](../../keywords/SET.md#on-msx2-and-up).
 
 ## Measuring this region — the shared apparatus
 

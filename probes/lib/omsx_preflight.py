@@ -365,7 +365,8 @@ def guarded(cmd):
 # openMSX keeps a machine's clock-chip memory, SRAM and firmware switch in $OPENMSX_HOME/persistent, from one run to the next. An MSX2
 # takes its start-up screen mode, width, colours, sound and prompt from there (SET SCREEN and the others), so a run would start as an
 # earlier one left it, and two at once would write the same file.
-STATE_SH = 'if [ "${ZEROBAS_STATE:-fresh}" = fresh ]; then OPENMSX_HOME="$0"; export OPENMSX_HOME; fi; exec "$@"'
+STATE_SH = ('if [ "${ZEROBAS_STATE:-fresh}" = fresh ]; then ln -s "${OPENMSX_USER_DATA:-${OPENMSX_HOME:-$HOME/.openMSX}/share}" "$0/share"; '
+            'OPENMSX_HOME="$0"; export OPENMSX_HOME; fi; exec "$@"')
 _HOMES = []
 
 
@@ -377,7 +378,8 @@ def _clear_homes():
 def known_state(cmd):
     """The argv, started in an openMSX home of its own with nothing in `persistent`: every launch begins like a machine whose battery was
     just put in, and leaves nothing behind for the next one or for the user. A test that restarts a machine to see what it kept
-    passes its own OPENMSX_HOME and ZEROBAS_STATE=keep in the launch's environment, which is why the choice is made in the shell."""
+    passes its own OPENMSX_HOME and ZEROBAS_STATE=keep in the launch's environment, which is why the choice is made in the shell; the user's
+    machines and system ROMs (`share`) are those of the launch's environment too."""
     if not _HOMES:
         atexit.register(_clear_homes)
         root = tempfile.gettempdir()                # a killed run leaves its homes: those of hours ago go here
@@ -390,7 +392,6 @@ def known_state(cmd):
                 pass
     home = tempfile.mkdtemp(prefix="omsx-home-")
     _HOMES.append(home)
-    os.symlink(os.path.abspath(os.environ.get("OPENMSX_USER_DATA") or os.path.expanduser("~/.openMSX/share")), os.path.join(home, "share"))
     return ["/bin/sh", "-c", STATE_SH, home, *[str(c) for c in cmd]]
 
 
