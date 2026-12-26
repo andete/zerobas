@@ -30,10 +30,7 @@ dskio:
 dskio_keep:
                 ; One setup for both directions (no `ld` touches the flags); a zero count
                 ; leaves by the loop head's own test.
-                ld      a, b
-                ld      (FDC_CNT), a
-                ld      (FDC_LSEC), de
-                ld      (FDC_DEST), hl
+                call    dio_set
                 call    dbt_clr         ; any transfer invalidates the sequential-read data-buffer tag
                                         ; (A is dead until the pop)
                 ld      a, h
@@ -59,6 +56,13 @@ dskio_rd:
 dr_bump:
                 call    dskio_next_hl   ; HL = the buffer + 512; advance for the next sector
                 jr      dskio_next
+; dio_set -- the transfer's count B, first sector DE and buffer HL in the driver's cells. Flags kept; A := B.
+dio_set:
+                ld      a, b
+                ld      (FDC_CNT), a
+                ld      (FDC_LSEC), de
+                ld      (FDC_DEST), hl
+                ret
 ; dskio_head -- the loop head for both directions. Count left: C = sector, D = track,
 ; E = side (lsec_chs), HL = FDC_DEST, return. Count 0: drops the loop's return and leaves
 ; DSKIO through dskio_err with A = 0 and F from `or a` on 0 (Z, NC, PE); FDC_CNT = 0
@@ -82,8 +86,7 @@ dr_err:
                 ld      a, 2            ; NOT READY (Cy kept)
                 jr      dskio_err
 dh_none:
-                inc     sp
-                inc     sp              ; drop the loop's return (flags kept): DSKIO ends
+                pop     hl              ; drop the loop's return (flags kept): DSKIO ends
 dskio_err:
                 push    af              ; save error code + carry
                 ld      a, MOTOR_FRAMES ; the motor goes off MOTOR_FRAMES interrupts on (ms_timi)
@@ -112,22 +115,37 @@ dw_go:
                 call    dskio_next_hl   ; HL = the source + 512; advance for the next sector
                 jr      dskio_write
 
-; fdc_read_phys — read one physical sector into (HL).
-;   in:  D = track, E = side (0/1), C = sector (1..9), HL = buffer
-;   out: Cy = 0 ok, HL advanced 512; Cy = 1 error, A = DSKIO error code
-; Selects drive A + side + motor, then seeks and reads, retrying once via a
-; restore if the first attempt fails (recovers a stale Track register).
+; fdc_read_phys / fdc_write_phys -- one physical sector to / from the buffer at FDC_DEST; fdc_phys the same with the
+; WD2793 command in B (CMD_READ / CMD_WRITE, single record).
+;   in:  D = track, E = side (0/1), C = sector (1..9), IY = the register base (dskio_route)
+;   out: Cy = 0 ok, HL = the buffer + 512; Cy = 1 error, A = DSKIO error code
+; Selects drive A + side + motor, seeks and moves the sector, retrying once via a restore if the first attempt fails
+; (a stale Track register). A drive that is not ready ends a write at once; a read finds out from its own command.
+fdc_write_phys:
+                ld      b, CMD_WRITE
+                jr      fdc_phys
 fdc_read_phys:
+                ld      b, CMD_READ
+fdc_phys:
                 call    fdc_prep        ; DI, select, two attempts
-fdc_rp_attempt:
-                call    fdc_seek        ; seek to target track
-                ; issue read-sector and transfer the data
-                ld      a, CMD_READ
+fdc_try:
+                call    fdc_seekrdy     ; seek; Cy, A = 2 when the drive is not ready
+                jr      nc, fdc_go
+                bit     5, b
+                jr      nz, fdc_io_done ; a write
+fdc_go:
+                ld      a, b
                 call    fdc_xfer
                 jr      nc, fdc_io_done ; success: Cy = 0, HL = buffer + 512
                 ; failure: A = error code, Cy = 1
+                ; A = 0 is write-protect. `inc a / dec a` tests A = 0 and leaves Cy alone
+                ; (`cp 0` would clear the carry and report a failed write as success).
+                ; Evidence: evidence/errkeep2_run3.out, evidence/wptrace_probe.py.
+                inc     a
+                dec     a               ; Z iff A = 0 (write protected); Cy KEPT
+                jr      z, fdc_io_done
                 call    fdc_again       ; last try: ends at fdc_io_done; else restored
-                jr      fdc_rp_attempt
+                jr      fdc_try
 
 ; fdc_prep: interrupts masked (fdc_di_save), drive A + side (E bit 0) + motor, no settle
 ; wait (the drive reports ready itself; a wait here costs the next sector's slot), FDC_TRY = 2, DSK_STAMP := JIFFY. fdc_seek: seek to track D, wait. fdc_again: A / Cy =
@@ -135,7 +153,31 @@ fdc_rp_attempt:
 ; re-attempts); on the last, drop the caller's return and end the transfer through
 ; fdc_io_done with that result.
 fdc_prep:
-                call    fdc_di_save     ; mask interrupts across the transfer
+                ; mask interrupts across the transfer
+; --- fdc_di_save / fdc_io_done: bracket a sector op with a DI..(EI) guard ---
+; The WD2793 data transfer is a tight DRQ poll: a foreign interrupt (the 50 Hz
+; VDP IRQ, live once MSX-DOS / COMMAND.COM run with EI) preempting the loop drops
+; an FDC byte -> LOST DATA, an endless restore-retry livelock. fdc_di_save
+; records the caller's IFF2 then masks; fdc_io_done restores it on every exit,
+; leaving the result (A = error code, Cy, HL) untouched. (`ld a,i` puts IFF2 in
+; P/V; the entry clobbers A, but fdc_read_phys/fdc_write_phys take no A input.)
+; On an NMOS Z80 (and openMSX) an interrupt accepted during `ld a,i` makes P/V
+; read 0 although interrupts were on; recording that would leave the CPU masked
+; for every later sector. A wrong read is only ever a false 0, and by the second
+; read the handler has returned with EI, so a 1 from either is the truth. The
+; last read's flags survive the `di` and the `ld a,0`.
+; Evidence: disk/docs/overview/hardware-and-driver.md.
+fdc_di_save:
+                ld      a, i            ; P/V = IFF2 (interrupts enabled?)
+                jp      pe, fdc_dis_x   ; PE -> IFF2 was set
+                ld      a, i            ; a false 0 is possible: ask again
+fdc_dis_x:
+                di
+                ld      a, 0            ; (no flags touched)
+                jp      po, fdc_dis_st  ; PO -> masked: remember 0
+                inc     a               ; enabled: remember 1
+fdc_dis_st:
+                ld      (FDC_IFF), a
                 xor     a
                 ld      (MOTOR_CNT), a  ; no switch-off while the drive works
                 ld      a, CTRL_DRIVE_A + CTRL_MOTOR
@@ -166,7 +208,14 @@ fdc_cmd:                                ; (fdc_seek's command store too)
 
 ; fdc_wait_ready — wait for the WD2793 to finish (BUSY clear).
 fdc_wait_ready:
-                call    fdc_settle      ; let BUSY assert before polling
+                ; let BUSY assert before polling
+
+; fdc_settle — short busy-wait (~0.9 ms) for command latency / motor spin-up.
+                push    bc
+                ld      b, 0            ; 256 iterations
+fdc_st_loop:
+                djnz    fdc_st_loop
+                pop     bc
 fdc_wr_loop:
                 ld      a, (FDC_STATUS)
                 bit     0, a            ; BUSY?
@@ -174,8 +223,7 @@ fdc_wr_loop:
                 ret
 fdc_ag_last:
                 pop     af              ; the error code + carry
-                inc     sp
-                inc     sp              ; drop the caller's return: the transfer ends
+                pop     hl              ; drop the caller's return: the transfer ends
 fdc_io_done:
                 push    af              ; preserve result (A error code + Cy)
                 ld      a, (FDC_IFF)
@@ -185,27 +233,6 @@ fdc_io_done:
 fdc_iod_x:
                 pop     af
                 ret
-
-; page0_ram_out — restore the original page-0 mapping (BIOS ROM back in page 0).
-page0_ram_out:
-                ld      a, (BOOT_SV_SEC)
-                call    sltt_set            ; $FFFF and its mirror
-                ld      a, (BOOT_SV_A8)
-                out     ($A8), a
-; wa_stub — the no-op body for the $F368 segment-switch hooks (RET; see build_wa_table).
-; It is page0_ram_out's own RET: keep this label on a bare `ret`.
-wa_stub:
-                ret
-; hkd_chr -- CHRGTR ($4666, through CALBAS): HL past blanks to the next byte, A = it.
-hkd_chr:
-                ld      ix, $4666
-                jp      hkd_calbas
-; dskio_next_hl -- HL := P1_DEST + 512, the next sector's buffer; on to dskio_bump.
-dskio_next_hl:
-                ld      hl, (P1_DEST)
-                inc     h
-                inc     h
-                jp      dskio_bump
 
 ; fdx_del -- fdel_body's one deleted entry: HL = the entry in FAT_MBUF (sector FAT_DIRSEC). $E5, the sector
 ; written at once, then the entry's chain freed in the FAT image (ffr_first). BC, HL kept. Cy: the write or the
@@ -232,13 +259,14 @@ k_436C:
 ; --- install_hook: write one 5-byte CALLF stub into a hook slot ---
 ; (MSX2 TH §2) The stub is `RST 30H ; slot byte ; addr-lo ; addr-hi ; RET`, as in all 35 hook
 ; slots of the CF-3300 (oracle; disk/docs/overview/basic-hooks.md).
-; in:  HL = hook address (a RAM cell in $FD9A..$FFE7); DE = target address in THIS ROM
+; in:  HL = hook address (a RAM cell in $FD9A..$FFE7); DE = target address in THIS ROM; hook_a: A = the slot byte
 ; out: HL advanced past the stub. A = the slot byte (ibh_lp reloads it).
 install_hook:
+                ld      a, (HOOK_SLOT)      ; this ROM's slot byte
+hook_a:
                 ld      (hl), $F7           ; +0: RST 30h (CALLF)
                 inc     hl
-                ld      a, (HOOK_SLOT)      ; +1: this ROM's slot byte
-                ld      (hl), a
+                ld      (hl), a             ; +1: the slot
                 inc     hl
                 call    st_de_inc           ; +2 / +3: the target
                 ld      (hl), $C9           ; +4: RET
@@ -269,43 +297,6 @@ dta_put_cnt:
                 ld      hl, (RDBLK_CNT)
                 dec     hl
                 ld      (RDBLK_CNT), hl
-                ret
-
-; fdc_write_phys — write one physical sector from (HL).
-;   in:  D = track, E = side (0/1), C = sector (1..9), HL = buffer
-;   out: Cy = 0 ok, HL advanced 512; Cy = 1 error, A = DSKIO error code
-; The write twin of fdc_read_phys: selects drive A + side + motor, seeks to the
-; target track, then issues the WD2793 Write Sector command (CMD_WRITE = $A0,
-; single record) and feeds the 512-byte payload to the data register on DRQ.
-; Retries once via a restore if the first attempt fails (recovers a stale Track
-; register after a reset), exactly like the read path. A genuine write-protected
-; disk is reported up front (no retry) by fdc_write_data's status check.
-fdc_write_phys:
-                call    fdc_prep        ; DI, select, two attempts
-fdc_wp_attempt:
-                call    fdc_seekrdy     ; seek; CY, A=2 when the drive is not ready
-                jp      c, fdc_io_done
-                ; issue write-sector and transfer the data
-                ld      a, CMD_WRITE
-                call    fdc_xfer
-                jp      nc, fdc_io_done ; success: Cy = 0, HL = buffer + 512
-                ; failure: A = error code, Cy = 1
-                ; A = 0 is write-protect. `inc a / dec a` tests A = 0 and leaves Cy alone
-                ; (`cp 0` would clear the carry and report a failed write as success).
-                ; Evidence: evidence/errkeep2_run3.out, evidence/wptrace_probe.py.
-                inc     a
-                dec     a               ; Z iff A = 0 (write protected); Cy KEPT
-                jp      z, fdc_io_done
-                call    fdc_again       ; last try: ends at fdc_io_done; else restored
-                jr      fdc_wp_attempt
-
-; fdc_settle — short busy-wait (~0.9 ms) for command latency / motor spin-up.
-fdc_settle:
-                push    bc
-                ld      b, 0            ; 256 iterations
-fdc_st_loop:
-                djnz    fdc_st_loop
-                pop     bc
                 ret
 
 ; dsl_say's text (kernel.asm).
@@ -403,6 +394,47 @@ mtoff:
                 ld      (FDC_CTRL), a
                 ret
 
+; str_at -- HL := the word behind the byte at HL: a string descriptor's address. Clobbers A.
+str_at:
+                inc     hl
+hl_at:                                      ; HL := the word at HL
+                ld      a, (hl)
+                inc     hl
+                ld      h, (hl)
+                ld      l, a
+                ret
+
+; fcb_next -- the FCB's record + 1: CR / EX := R + 1, HL = it.
+fcb_next:
+                call    fcb_rec
+                inc     hl
+                jp      fcb_setrec
+; fcb_size_keep -- FCB (IX) +16..19 := BDOS_WRBYTES, the file's size so far. Clobbers BC, DE, HL, F.
+fcb_size_keep:
+                ld      de, BDOS_WRBYTES
+                jp      fcb16_de
+; dsm_last -- DIR_LAST := the scan cursor's entry. Trashes A.
+dsm_last:
+                ld      a, (BDOS_SRCHIDX)
+                ld      (DIR_LAST), a
+                ret
+                                            ; was before (disk/kernel-date.asm)
+; srch_entry -- fr_entry (disk/fat.asm) for the search cursor's entry (SNEXT).
+srch_entry:
+                ld      hl,(BDOS_SRCHIDX)
+                jp      fr_entry
+
+; bdos_entry — BDOS dispatcher (written into the SYSTEM sysvar by INIT).
+; CP/M-compatible calling convention (MSX2 TH, MSX-DOS BDOS conventions):
+;   in:  C = call number, DE = FCB pointer (for FCB calls)
+;   out: A = result
+; Every function goes through ONE table, bdos_tab (kernel.asm); one not in it answers
+; A = $FF. The table scan hands the handler DE, C and the caller's HL; A and B are the
+; scan's -- every handler loads them before use. The file state lives in the caller's FCB,
+; as MSX-DOS keeps it. See disk/PROVENANCE.md §BDOS interface.
+bdos_entry:
+                ld      a, c
+                jp      bdos_more2          ; bdos_tab's scan (kernel.asm)
                 ds      $4462 - $, $00      ; pad up to the pinned FOPEN dir-fill entry
                 jp      fopen_fill_body     ; real FOPEN dir-fill (fat.asm)
 ; dta_put -- store A at (RDBLK_DST) and advance it: the block reads' one store. A DTA in
@@ -431,10 +463,64 @@ dp_done:
                 ret
 ; install_p1blit -- put P1_BLIT in the fixed area, every host.
 install_p1blit:
-                ld      hl, p1_blit_tmpl
-                ld      de, P1_BLIT
-                ld      bc, p1_blit_end - p1_blit_tmpl
+                call    put_block
+                dw      p1_blit_end - p1_blit_tmpl, P1_BLIT
+; p1_blit_tmpl -- the resident page-1 mover, LDIR'd to P1_BLIT by install_p1blit. Code in this ROM calls it to
+; copy to or from a page-1 address of the RAM, which this ROM covers: page 1 goes to the RAM (RAMAD1) with ENASLT,
+; the LDIR runs, and page 1 comes back to this ROM (HOOK_SLOT) with ENASLT. Both references move their bytes this
+; way: a resident mover in the fixed area, page 1 switched with ENASLT a few times per BDOS call, never per byte.
+; ENASLT is $0024: the BIOS's under BASIC, BR_ENASLT's page-3 switch under MSX-DOS. It leaves interrupts off, so
+; the copy runs masked (a hook that switched page 1 mid-copy would lose the rest), and the caller's interrupt
+; state comes back after.
+; IFF is read twice: on an NMOS Z80 (and openMSX) an interrupt accepted during `ld a,i` reads P/V 0 though
+; interrupts were on; only a false 0 is possible, so PE from either read is the truth. The pushed F carries it
+; and the caller's carry (`ld a,i` leaves Cy alone), and comes back on the way out.
+; CLEAN-ROOM: ENASLT and RAMAD1 are MSX2 TH ch.2 / work area; the references as black boxes (slot writes and
+; BIOS-entry arrivals only); own code.
+;   in:  HL = source, DE = destination, BC = the length
+;   out: HL / DE past the copy, BC = 0, F as it came in; A not kept
+; Evidence: evidence/AE_pagecase_slotw2.out, evidence/AE_pagecase_bytes.out.
+p1_blit_tmpl:
+                ld      a, i                ; P/V = IFF2: were interrupts on?
+                jp      pe, P1_BLIT + (pb_iff - p1_blit_tmpl) ; the RAM copy (absolute)
+                ld      a, i                ; a false 0 is possible: ask again
+pb_iff:         push    af
+                call    WA_SEG_RAM          ; page 1 := the RAM
                 ldir
+                call    WA_SEG_ROM          ; page 1 := this ROM
+                pop     af
+                ret     po                  ; they were off: leave them off
+                ei
+                ret
+; wa_seg_*_tmpl -- page 1 := this ROM / the RAM, right behind the mover and resident with it. P1_BLIT and the transfer
+; block (xb_ram) call them, and under MSX-DOS $F368 / $F36B jump to them (build_wa_table): the relocated kernel CALLs
+; $F368 to map the disk ROM into page 1 and $F36B to map RAM there. Each goes through page 0's ENASLT ($0024) with the
+; disk ROM's slot (DRVTBL+0) or page 1's RAM (RAMAD1) and H = $40, as the CF-3300's do (measured: the call, its A and H).
+; ENASLT changes every register, so AF, BC, DE, HL and IX are kept around it. The bodies run from page-3 RAM, so the
+; switch never unmaps them.
+;   in:  -            ; out: page 1 switched, interrupts off (ENASLT's); all registers preserved
+; Evidence: evidence/PG0SVC_run.out.
+wa_seg_rom_tmpl:
+                push    af
+                ld      a, (HOOK_SLOT)      ; the disk ROM's slot
+                jr      wa_seg_set_tmpl     ; PC-relative
+wa_seg_ram_tmpl:
+                push    af
+                ld      a, (RAMAD0 + 1)     ; page 1's RAM
+wa_seg_set_tmpl:
+                push    bc
+                push    de
+                push    hl
+                push    ix
+                ld      h, $40
+                call    ENASLT
+                pop     ix
+                pop     hl                  ; (no jump into this ROM: page 1 may be the RAM now)
+                pop     de
+                pop     bc
+                pop     af
+                ret
+p1_blit_end:
                 ret
 ; wrseq_rd -- page-1 worker entry $4775: BDOS $14 SEQREAD. SEQWRITE's is $477D; each entry is
 ; its own branch (no register at entry tells the direction; callwatch, black-box). Reached
@@ -469,6 +555,8 @@ hkd_calbas:
 ; DSKCHG's count on either reference; getdpb's boot-sector read stamps it via fdc_prep).
 ; Every register and flag getdpb returns is returned (ex (sp) / ld / pop keep F).
 gdp_ext:
+                call    gate
+                jp      z, dxe_12
                 push    hl
                 ld      hl, (DSK_STAMP)
                 ex      (sp), hl            ; [the stamp], HL = the caller's
@@ -476,55 +564,6 @@ gdp_ext:
                 ex      (sp), hl            ; HL = the stamp, [getdpb's HL]
                 ld      (DSK_STAMP), hl
                 pop     hl
-                ret
-
-; bdos_entry — BDOS dispatcher (written into the SYSTEM sysvar by INIT).
-; CP/M-compatible calling convention (MSX2 TH, MSX-DOS BDOS conventions):
-;   in:  C = call number, DE = FCB pointer (for FCB calls)
-;   out: A = result
-; Every function goes through ONE table, bdos_tab (kernel.asm); one not in it answers
-; A = $FF. The table scan hands the handler DE, C and the caller's HL; A and B are the
-; scan's -- every handler loads them before use. The file state lives in the caller's FCB,
-; as MSX-DOS keeps it. See disk/PROVENANCE.md §BDOS interface.
-bdos_entry:
-                ld      a, c
-                jp      bdos_more2          ; bdos_tab's scan (kernel.asm)
-
-; dta_init -- INIT: both DTA cells start at $0000, as both references' $F23D before any
-; SETDTA: BDOS_DTA (read by this ROM's sequential bodies) and DOS_DTAPTR (read by the
-; kernel's random and block bodies, which reseed BDOS_DTA from it). DSKRST sets $0080
-; (k_509F, bb_dskrst), as the CF-3300.
-; Evidence: evidence/AE_dskrst_dta.out, evidence/bdosfcb_run1.out.
-dta_init:
-                ld      hl, 0
-dta_set:
-                ld      (BDOS_DTA), hl
-                ld      (DOS_DTAPTR), hl
-                ret
-; bdos_open ($0F) -- open the file named in the FCB (bdos_tab's row).
-;   in:  DE = FCB pointer
-;   out: A = $00 opened / $FF not found or I/O error (MSX2 TH, BDOS conventions)
-; The FCB is filled as the kernel's FOPEN fills it -- +14..31, size, first cluster, the
-; cluster cache, +24 / +25 -- so the kernel's random and block bodies work on a file opened
-; from BASIC, as on the CF-3300. IX is clobbered. The body is fopen_fill_body (fat.asm).
-
-; bdos_seqread ($14) — read the next 128-byte record into the DTA (BDOS_DTA).
-; The stream is bounded by the true file size: the final partial record is delivered whole,
-; n real bytes followed by zeros, with code $00; EOF ($01) comes on the NEXT read.
-;   out: A = $00 record delivered / $01 end-of-file (MSX2 TH, BDOS conventions)
-; Partial-record zero-fill: observed on real MSX-DOS 1.03 as a black box, on a 1500-byte
-; file: the last record is 92 real bytes + 36 bytes of $00 (with the DTA pre-filled with $FF
-; the tail still returns $00, so MSX-DOS zero-fills), code $00; the following read returns
-; $01. The CP/M FCB sequential-I/O record model (MSX2 TH) supplies the record framing.
-; fmt_sec -- one sector of the track: sync, the ID mark ($F5 writes A1), C H R (set per
-; track by fmt_track) N = 2, the CRC ($F7), gap 2, sync, the data mark, 512 fill bytes, the
-; CRC, gap 3. 14 runs; read by address (dskfmt_body).
-fmt_sec:
-                db      12, $00, 3, $F5, 1, $FE, 3, $00, 1, $02, 1, $F7, 22, $4E
-                db      12, $00, 3, $F5, 1, $FB, 0, $40, 0, $40, 1, $F7, 80, $4E  ; data fill $40: the CF-3300's
-set_rr:
-                ld      (ix+33), l
-                ld      (ix+34), h
                 ret
 ; cr_chkdir_f -- FCLOSE writes the held WRSEQ sector, then the entry (cr_chkdir, kernel.asm).
 cr_chkdir_f:
@@ -633,6 +672,11 @@ dp_hl:
 ; bdos_close (cheap no-op for a read-close, flush + fat_dir_patch for a dirty
 ; write-close); only the call-target address was pinned black-box (ret = $D88A dispatcher
 ; class, DE = IY = $DA40 kernel FCB pointer), no stock algorithm decoded.
+; derr -- A = the pending disk error's code (DISKOP_ERR), Z: none.
+derr:
+                ld      a, (DISKOP_ERR)
+                or      a
+                ret
                 ds      $456F - $, $00      ; pad up to the pinned $456F FCLOSE-finaliser entry
 k_456F:                                     ; $456F: BDOS $10 FCLOSE canonical entry
 ; bdos_close: FCLOSE's body.
@@ -686,22 +730,6 @@ blit1:
                 ld      hl, P1_DEST
                 ld      bc, 1
                 jp      P1_BLIT
-
-; rdblk_rs -- RDBLK_REQ := HL (the requested record count); RDBLK_RECSIZE := the record size of the FCB
-; at IX (fcb_rs). k47b2_body's; DE kept.
-rdblk_rs:
-                ld      (RDBLK_REQ), hl
-                push    de
-                call    fcb_rs
-                ld      (RDBLK_RECSIZE), de
-                pop     de
-                ret
-; cc_basic -- ^C at a $F37D line input under Disk BASIC: to READYR ($409B), the BASIC ROM's
-; published warm start (MSX2 TH ch. 2), in the main ROM's slot (EXPTBL's first byte -- an
-; expanded slot 0 too). Never returns: READYR rebuilds the stack and prints the prompt.
-cc_basic:
-                ld      ix, $409B           ; READYR
-                jp      calbak              ; CALSLT, IYh = the main ROM's slot
 ; rnd_loc -- the row's random record +33..36 := GP_RECNO (32 bits; out: DE = row+33). LOC is
 ; the row's random record, where the CF-3300's FCB keeps it (+33 = 2 after `GET#1,2`), read
 ; unsigned by main's LOC and by the bare GET / PUT form. ms_dget sets it to n - 1 before the
@@ -720,20 +748,6 @@ rnd_loc:
                 ld      c, 4
                 ldir
                 pop     de                  ; DE = row+33 (CF = 0: add's)
-                ret
-; swr_grow -- the record (FCB record R) ended past the file's bytes in its sector: the pad
-; starts at its end (HL, BDOS_WRBUFLEN), and the size becomes (R + 1) * 128 (BDOS_WRBYTES,
-; 3 bytes: a 720 KB disk; byte 3 stays the FCB's 0). Never called for a record inside the
-; file, whose size stands. Clobbers A, DE, HL.
-swr_grow:
-                ld      (BDOS_WRBUFLEN), hl
-                call    swr_r
-                inc     hl
-                xor     a
-                call    hl_shr1
-                rra                         ; H:L:A = (R + 1) * 128
-                ld      (BDOS_WRBYTES), a
-                ld      (BDOS_WRBYTES + 1), hl
                 ret
 ; dpb_ptr -- HL = the mounted drive's DPB: drive A at (DPBLIST) ($F195), B 21 bytes above ($F1AA),
 ; the CF-3300's two 21-byte DPBs. The drive is DSK_CURDRV (0 A:, 1 B:), set by dsel_bdos
@@ -774,6 +788,39 @@ fdc_seekrdy:
 dbuf_drop:
                 xor     a
                 ld      (DBUF_HELD), a
+                ret
+; ed_save -- the line into the buffer: [+1] := B, [+2..] := ED_LINE's B characters. Out: HL past the last.
+; Keeps BC; trashes A, DE.
+ed_save:
+                ld      hl, (CONIN_BUF)
+                inc     hl
+                ld      (hl), b
+                inc     hl
+                ex      de, hl
+                ld      hl, ED_LINE
+                ld      a, b
+                or      a
+                jr      z, esv_0
+                push    bc
+                ld      c, b
+                ld      b, 0
+                ldir
+                pop     bc
+esv_0:          ex      de, hl
+                ret
+; swr_grow -- the record (FCB record R) ended past the file's bytes in its sector: the pad
+; starts at its end (HL, BDOS_WRBUFLEN), and the size becomes (R + 1) * 128 (BDOS_WRBYTES,
+; 3 bytes: a 720 KB disk; byte 3 stays the FCB's 0). Never called for a record inside the
+; file, whose size stands. Clobbers A, DE, HL.
+swr_grow:
+                ld      (BDOS_WRBUFLEN), hl
+                call    swr_r
+                inc     hl
+                xor     a
+                call    hl_shr1
+                rra                         ; H:L:A = (R + 1) * 128
+                ld      (BDOS_WRBYTES), a
+                ld      (BDOS_WRBYTES + 1), hl
                 ret
                 ds      $461D - $, $00      ; pad up to the pinned $461D FMAKE-worker entry
 k_461D:                                     ; $461D: BDOS $16 FMAKE canonical entry

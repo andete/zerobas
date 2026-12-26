@@ -35,15 +35,15 @@ What such a ROM expects from its master:
 - `EXTBIO` and the two calls behind it, DISINT (`$FFCF`) and ENAINT (`$FFD4`), can be called: a RET each.
 - `$F365` holds `IN A,($A8)` and `RET`.
 - The stack lies just below `STKTOP`. The ROM moves the stack, with BASIC's file buffers and string space, when it lowers `HIMEM`; so does ours.
-- The disk hooks `$F24F`-`$F2B7` hold RET. A driver calls some of them.
+- The disk hooks `$F24F`-`$F2B7` hold RET. A driver calls `$F24F` for the prompt "Insert disk for drive B:". Ours only returns, so there is no prompt yet.
 - `$F34D` holds the address of a buffer of 512 bytes in page 3, `$F36E` a block copy with RAM in page 1, `$F36B` a routine that puts RAM there.
+- `$F313` holds the kernel's version, `22h`. `disk.rom` recognises a DOS 2 kernel by it (bit 7 clear); without it the driver takes itself for the master.
 - `$F33F` is not 0 when one mechanism may act as two drives. Ours stores 0 only while CTRL is held.
 
 At `H.RUNC` our own page-3 part goes below what those ROMs took. Every address in it, except those from `$F1C9` up, is lower by the same amount; kernel 2.20 does the same
 ([dos2k_slave_hbf700p_220.out](../../evidence/dos2k_slave_hbf700p_220.out)). [build.py](../build.py) finds the words to adjust by assembling twice.
 
-`disk.rom`, zerobas's own disk ROM, does not know DEVICE yet: it takes over as the master, and DOS 2 does not start, with ours and with kernel 2.20
-([dos2k_slave_zerobas_220.out](../../evidence/dos2k_slave_zerobas_220.out)).
+`disk.rom`, zerobas's own disk ROM, follows the same table: see [As the second disk ROM](../../disk/docs/overview/boot-and-init.md#as-the-second-disk-rom).
 
 The kernel waits for `H.RUNC` because a ROM or the BIOS may still use the highest segments before it: a turbo R copies its ROMs there.
 

@@ -246,59 +246,6 @@ boot_sig_ok:
                 call    dos_go
                 jp      bd_step7        ; the date, then H.RUNC's caller -> BASIC
 
-; page0_ram_in -- map page 3's slot/subslot (always RAM: the stack lives there) into page 0, so the
-; boot code/MSXDOS see RAM where the BIOS ROM was. Derives the RAM slot from page 3 (host-adaptive,
-; never hardcoded slot 3-0). Caller must DI (while page 0 is RAM the $0038 int vector is not the
-; BIOS). Saves the originals for page0_ram_out. Clobbers A, C, HL (sltt_set).
-; (provider-oracle-scope.md §8.2)
-; Each merge is a bit-merge in A (keep bits 7-2, bits 1-0 := bits 7-6 via ((rot2(a) xor a) and 3) xor
-; a). $FFFF is read after `out ($A8)`: it lives in page 3, whose primary slot that `out` leaves as it
-; was.
-page0_ram_in:
-                in      a, ($A8)            ; primary slot config
-                ld      (BOOT_SV_A8), a
-                ; page-0 primary := page-3 primary  ($A8 bits 7-6 -> bits 1-0)
-                ld      c, a
-                rlca
-                rlca
-                xor     c
-                and     %00000011
-                xor     c
-                out     ($A8), a
-                ld      a, ($FFFF)          ; slot secondary reg (reads inverted)
-                cpl                         ; -> live value
-                ld      (BOOT_SV_SEC), a
-                ; page-0 subslot := page-3 subslot  ($FFFF bits 7-6 -> bits 1-0)
-                ld      c, a
-                rlca
-                rlca
-                xor     c
-                and     %00000011
-                xor     c
-                ; fall into sltt_set: $FFFF AND its SLTTBL mirror
-
-; sltt_set -- write A as page 3's primary slot's secondary-slot register ($FFFF) AND as that slot's
-; SLTTBL mirror entry. A BIOS that pages its sub ROM (C-BIOS MSX2: 3-0, page 0) restores the subslot
-; from the mirror, so the mirror must follow every $FFFF write that outlives the routine (MSX2 TH:
-; SLTTBL holds the secondary registers' values). On MSX1 hosts a stale mirror is subslot 0 = the RAM,
-; so it goes unseen.
-; CLEAN-ROOM: MSX2 Technical Handbook secondary-slot register + SLTTBL ($FCC5) mirror; the C-BIOS MSX2 restart measured black box.
-;   in: A = the value; page 3 on the slot to write.   clobbers C, HL
-; Evidence: evidence/AE_msx2host_boottrace.out.
-sltt_set:
-                ld      ($FFFF), a
-                ld      c, a
-                in      a, ($A8)
-                rlca
-                rlca
-                and     3                   ; A = page 3's primary P
-                add     a, low SLTTBL       ; $FCC5 + P <= $FCC8: no carry out of L
-                ld      l, a
-                ld      h, high SLTTBL
-                ld      (hl), c             ; SLTTBL[P] := the value
-                ret
-
-
 ; set_ramad -- RAMAD0-3 ($F341-4) := the host's RAM-slot id. Why a disk ROM fills them:
 ; disk/docs/overview/boot-and-init.md, "INIT" (black-box oracle, §8.8/§8.16).
 ;
@@ -324,8 +271,6 @@ set_ramad:
                 ; gate below, which returns early on C-BIOS (RAMAD0 = $C9), so the clear is
                 ; unconditional. Clearing the seed at disk-ROM cold-init is always correct: set_ramad
                 ; never runs on a warm COMMAND.COM re-entry. Own work-area init; black-box (§8.33).
-                xor     a
-                ld      (DOS_F340), a
                 ; --- seed the DOS cold-boot cells the kernel reads directly ----------
                 ; Also unconditional, for the same reason. DRVCNT ($F347, logical-drive count -> LOGIN
                 ; $18 online-drive bitmap via login_body and the $50D5 SELDSK entry) and CURDRV
@@ -343,8 +288,6 @@ set_ramad:
                 rrca                        ; 0 / 1
                 inc     a                   ; 1 drive (CTRL held), else 2: A: and B:
                 ld      (DRVCNT), a         ; $F347 logical-drive count (LOGIN/SELDSK read it)
-                xor     a
-                ld      (CURDRV_CELL), a    ; $F247 current drive = A: ($00)
                 ; RES_PRINT ($F1C9), the $-string print routine the kernel CALLs for BDOS $09 STROUT,
                 ; is installed unconditionally too: it is not under the RAMAD gate, so on C-BIOS
                 ; (RAMAD0 = $C9) $F1C9 would stay $FF and STROUT would print nothing. (The call is
@@ -368,7 +311,10 @@ set_ramad:
                 ld      a, $F9              ; DSKIO's media seating until a disk is
                 ld      (DSK_MEDIA), a      ; mounted: 2 sides x 9
                 xor     a                   ; the drive holds A: at power-on,
-                ld      (DSK_CURDRV), a     ; and no drive is requested yet: DISK_FCB is
+                ld      (CURDRV_CELL), a    ; $F247 current drive = A: ($00)
+                ld      h, a
+                ld      l, a
+                ld      (DSK_CURDRV), hl    ; $F340 := 0 (above) with it; and no drive is requested yet: DISK_FCB is
                 ld      (HOLD_F), a         ; no console key held
                 call    rh_init             ; no WRSEQ sector held (power-on
                                             ; RAM is garbage); rh_init is in disk/kernel.asm
@@ -385,7 +331,7 @@ set_ramad:
                 ; table is gated: D = 0 iff the host left RAMAD0 at $FF.
                 ld      a, (RAMAD0)
                 inc     a                   ; $FF -> $00
-                ld      d, a                ; D = 0: uninitialised (the table's gate)
+                push    af                  ; Z: uninitialised (the table's gate)
                 ; --- derive the page-3 RAM slot id (F000SSPP) ---
                 in      a, ($A8)
                 rlca
@@ -417,11 +363,15 @@ sr_store:
                 ; its three buffers ($EF95 / $ED95 / $EB95), +11 0. zerobas keeps no buffer
                 ; at $EF95, so +5 is 0; +7 / +9 are SECTOR_BUF / WBUF (+9 is DSKBUF_PTR; H.RUNC sets
                 ; it to the same WBUF). +13 and +15 (the DPB list: drive A's, drive B's) are ig_dpb's.
-                push    de                  ; D: the $F368 table's gate
-                ld      hl, drvtbl_tmpl
-                ld      de, DRVTBL + 5
-                ld      bc, 8               ; +5..+12 (+3 is CLAIM_D, stored by init_gate; +13 the DPB pointer)
-                ldir
+                call    put_block
+                dw      8, DRVTBL + 5               ; +5..+12 (+3 is CLAIM_D, stored by init_gate; +13 the DPB pointer)
+                ; from +5: +1 (the reserved top) and +3 (CLAIM_D) are stored by code
+                dw      0                   ; +5  the CF's media-check buffer ($EF95): none here
+                dw      SECTOR_BUF          ; +7  the file-data buffer (the CF's $ED95)
+                dw      WBUF                ; +9  the directory / FAT buffer, $EB95 (= DSKBUF_PTR)
+                dw      0                   ; +11 unused (stock = $0000)
+                ; +13 is not copied: it is $F355, the drive-A DPB pointer, published by init_gate's
+                ; ig_dpb (the stock's +13 = $F195), and so is +15, drive B's ($F1AA).
                 ; +1, the reserved top, follows a foreign claim of N bytes as +3 does ($DD0E - N on the CF-3300).
                 ; A program that restarts BASIC through $4022 keeps the top it left there: MemMan takes its memory by
                 ; lowering this word first, and the references build BASIC's memory below it.
@@ -434,9 +384,7 @@ sr_store:
                 add     hl, de
                 ld      (DRVTBL + 1), hl    ; DOS_RESV_TOP - N
 sr_top_kept:
-                pop     de
-                ld      a, d
-                or      a
+                pop     af
                 ret     nz                  ; the host had RAMAD set: no table (as before)
                 ; fall through to build the $F368 disk-work-area jump table -------
                 ; (only reached under the $FF gate -- the real-CF-3300 DOS host)
@@ -485,10 +433,9 @@ build_resident:
                 ; $F2B8+ is a kernel data structure (the "MSXDOS  SYS" name + a DPB/param block the
                 ; disk ROM builds via $4354/$5667), so the fill stops at RES_STUBS_END ($F2B8).
                 ld      hl, RES_STUBS
-                ld      (hl), $C9               ; RET
-                ld      de, RES_STUBS + 1
+                ld      a, $C9                  ; RET
                 ld      bc, RES_STUBS_END - RES_STUBS - 1
-                ldir
+                call    fill
                 ; --- drive-A DPB at $F195 (§8.30) -----------------------------------
                 ; The kernel expects a valid drive-A DPB at $F195: $4030's input is IX=$F195 and the
                 ; $50A9 contract hands IX back pointing into the work area; MSXDOS.SYS dereferences
@@ -519,16 +466,6 @@ DRVCNT          equ     $F347   ; DRVTBL-1: logical-drive count ($02); read by $
 CURDRV_CELL     equ     $F247   ; current-drive index ($00=A:); read by $50C4 (M18) (1 B)
 RES_PRINT       equ     $F1C9   ; resident $-string print routine the kernel CALLs (§8.28)
 F365_STUB       equ     $F365   ; fixed disk-work-area slot-read stub (IN A,($A8);RET; M15 §7.1)
-; drvtbl_tmpl -- DRVTBL+1..+12, LDIR'd by set_ramad.
-drvtbl_tmpl:
-                ; from +5: +1 (the reserved top) and +3 (CLAIM_D) are stored by code
-                dw      0                   ; +5  the CF's media-check buffer ($EF95): none here
-                dw      SECTOR_BUF          ; +7  the file-data buffer (the CF's $ED95)
-                dw      WBUF                ; +9  the directory / FAT buffer, $EB95 (= DSKBUF_PTR)
-                dw      0                   ; +11 unused (stock = $0000)
-                ; +13 is not copied: it is $F355, the drive-A DPB pointer, published by init_gate's
-                ; ig_dpb (the stock's +13 = $F195), and so is +15, drive B's ($F1AA).
-; (wa_stub is page0_ram_out's RET, above.)
 
 ; res_print_tmpl is in kernel.asm and installed via install_res_print.
 

@@ -34,7 +34,7 @@ names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
 * **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **189** in the MSX standard work area at or above `$F380`.
-* **disk** — 108 declared addresses in this project's own workspace `$E000..$F37F` (103 with a machine-readable width), plus **83** in the MSX standard work area at or above `$F380`.
+* **disk** — 112 declared addresses in this project's own workspace `$E000..$F37F` (106 with a machine-readable width), plus **84** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
@@ -89,10 +89,14 @@ second one is the question a per-component map cannot answer.
 | `$F09D` | 1 B | `disk` | `FILES_HIT` | DISK-ONLY: FILES: 0 none matched / 1 some / 2 a disk error (1) |  |
 | `$F0A0` | 37 B | `disk` | `SLOT6_CTRL` | CTRL boot: disk file #6's FCB, $F0A0..$F0C4 |  |
 | `$F0C5` | 144 B | `disk` | `XFER` | the transfer block's copy (xb_inst), per call: $F0C5..$F154, in the per-call transfer area |  |
+| `$F18B` |  | `disk` | `G_DPB` | guest: the DPBs (42 B), from HIMEM up, as on the references |  |
 | `$F195` | 18 B | `disk` | `DRVA_DPB/INIT_HIMEM` | INIT's (first) claim: the CF-3300's HIMEM at its H.RUNC entry, |  |
 | `$F1AA` |  | `disk` | `W50A9_RET_DE` | DE (= IX) on return: disk work-area pointer |  |
+| `$F1B5` | 10 B | `disk` | `G_SAVE` | guest: the copy (10 B), right above the DPBs |  |
 | `$F1BF` | 1 B | `disk` | `MOTOR_CNT` | (1 B) interrupts left until the motor goes off, 0 = none counting (ms_timi); |  |
 | `$F1C0` | 5 B | `disk` | `TIMI_SAVE` | (5 B) H.TIMI as found before this ROM claimed it; ms_timi ends there |  |
+| `$F1C5` | 1 B | `disk` | `G_DRV` | guest: the drive in the mechanism, 0 A:, 1 B: (1 B) |  |
+| `$F1C6` | 1 B | `disk` | `G_CMD` | guest: the transfer's FDC command (1 B) |  |
 | `$F1C9` |  | `disk` | `RES_PRINT` | resident $-string print routine the kernel CALLs (§8.28) |  |
 | `$F1D9` | 48 B | `disk` | `P1_BLIT` | the page-1 mover and the page switches (48 B), resident in the fixed area where both references |  |
 | `$F23B` | 1 B | `disk` | `PRN_ECHO` | (1 B) the printer-echo flag: Ctrl-P 1, Ctrl-N 0 |  |
@@ -333,7 +337,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$FAF8` |  | `basic` | `EXBRSA` |  |  |
 | `$FB20` | 1 B | `disk` | `HOKVLD` | bit 0: the EXTBIO hook ($FFCA) is valid, MSX2 TH work area (1 B) |  |
 | `$FB21` | 1 B | `basic` | `DISKSLOT_OK` | nonzero = DISKSLOT valid (1 B; the disk ROM's drive count once INIT ran) |  |
-| `$FB21` | 1 B | `disk` | `DISKSLOT_OK` | nonzero = DISKSLOT valid (1 B; the disk ROM's drive count once INIT ran) |  |
+| `$FB21` | 1 B | `disk` | `DISKSLOT_OK/DRVTBL_S` | nonzero = DISKSLOT valid (1 B; the disk ROM's drive count once INIT ran) |  |
 | `$FB22` | 1 B | `basic` | `DISKSLOT` | disk ROM slot id for CALSLT (1) |  |
 | `$FB38` |  | `basic` | `VOICEN` | voice currently being parsed (0..2) |  |
 | `$FB3C` |  | `basic` | `MCLPTR` | address of the MML string being parsed (source cursor) |  |
@@ -380,6 +384,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$FD0E` | 2 B | `basic` | `STRPTR` | pointer to the [len][bytes] descriptor (2 bytes) |  |
 | `$FD89` | 16 B | `basic` | `PROCNM` | PUBLISHED: a CALL statement's name, 0-terminated, for an expansion ROM (16) |  |
 | `$FD89` |  | `disk` | `PROCNM` | PUBLISHED: a CALL statement's name, 0-terminated (expansion-ROM STATEMENT handler) |  |
+| `$FD99` |  | `disk` | `DEVICE` | PUBLISHED: the disk ROMs started so far in the ROM scan |  |
 | `$FD9F` | 5 B | `basic` | `H_TIMI` | timer-interrupt hook, 5-byte inter-slot call area |  |
 | `$FD9F` |  | `disk` | `HOOK_LO/H_TIMI` | the timer interrupt: the motor's switch-off (ms_timi), then the earlier claim |  |
 | `$FDEF` |  | `basic` | `H_DSKO/ex_dsko` | DSKO$ handler -- the CF-3300 claims $FDEF and does |  |

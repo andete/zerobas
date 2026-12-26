@@ -5,7 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # The MSX-DOS 2 kernel ROM: plan (DRAFT, 2026-12-26)
 
-Steps 1 to 5 of the [order of work](#order-of-work) are done, except the change in `disk.rom`. This work lives on the branch `dos2-kernel` and is not part of the first BASIC release.
+Steps 1 to 5 of the [order of work](#order-of-work) are done. This work lives on the branch `dos2-kernel` and is not part of the first BASIC release.
 
 zerobas writes the **kernel ROM**. [zerobas-dos](https://github.com/andete/zerobas-dos) writes the two files on the disk,
 MSXDOS2.SYS and COMMAND2.COM.
@@ -55,15 +55,13 @@ the text screen out; two runs were identical.
 | 2.30 and 2.31, turbo R | an empty disk, also with `VOL_ID` at offset 40h of its boot sector | Disk BASIC **1.0**: no `CALL RAMDISK`, no drive H: |
 | 2.30 and 2.31, turbo R | the MSX-DOS 1 disk | MSX-DOS 1, up to `A>` |
 | 2.20, zerobas's MSX2 without a disk ROM | nothing | Disk BASIC 2.01, and `CALL RAMDISK` works |
-| 2.20, zerobas's MSX2 with our `disk.rom` | an empty disk | **our** Disk BASIC 1.0; the cartridge is pushed aside |
+| 2.20, zerobas's MSX2 with our `disk.rom` | an empty disk | before step 5 **our** Disk BASIC 1.0, the cartridge pushed aside; now Disk BASIC 2.01 |
 
 What follows from it:
 
 1. The turbo R chooses between DOS 2 and DOS 1 at start-up, and the disk in the drive matters: `VOL_ID` at offset 20h decides (section (e)).
 2. Our BASIC can already carry a Disk BASIC 2 as far as this shows: ASCII's cartridge starts on it.
-3. **Our `disk.rom` cannot be a second disk ROM yet.** It runs as the master although the cartridge is in an earlier slot. The HB-F700P's and the NMS 8250's
-   own DOS 1 ROMs do step back, as System 2.1 says old ROMs do. In our source, INIT has no check for a disk ROM that came earlier;
-   that this is the cause is not proven yet.
+3. A DOS 1 disk ROM steps back when the cartridge came first, as System 2.1 says old ROMs do. `disk.rom` does so since step 5.
 
 ## What the kernel must offer
 
@@ -213,8 +211,8 @@ calls. `zerobas_MSX2_EU` has no drive to load the program from, so for step 4 th
 
 ## What can be shared with the DOS 1 ROM
 
-`disk.rom` has 0 bytes free (`make basic-reloc` prints it), 61 addresses in it are fixed, and its routines lie where their bytes happened to fit. So
-its files cannot be included as they are, and it is not rearranged for this. What is reusable:
+61 addresses in `disk.rom` are fixed, and its routines lie where their bytes happened to fit. So
+its files cannot be included as they are. What is reusable:
 
 | Part | Size there | Verdict |
 |---|---|---|
@@ -242,8 +240,7 @@ true as it is; the DOS 2 ROM is an addition.
 - For: the driver exists once. DOS 1 mode is simply `disk.rom`. The same DOS 2 ROM works beside other makers' DOS 1 disk ROMs.
 - Against: a real turbo R has both in one ROM, in slot 3-2. Ours would take one more slot there.
 - openMSX pushes the same way: our controller (the National type) brings a ROM of one fixed 16 KB bank, so in openMSX a bank-switched ROM cannot share its slot.
-- **It needs one change in `disk.rom`:** INIT must see that a disk ROM came earlier, and then offer its driver only. There are 0 bytes for it, so something has to
-  give way.
+- `disk.rom` sees in INIT that a disk ROM came earlier, and then offers its driver only (step 5).
 
 **Size and bank switching: 64 KB, in 16 KB banks that all appear in page 1, switched by a write to `$7FF0`.** That is how openMSX models both ASCII's
 cartridge and the turbo R's disk ROM slot. The kernel's code is copied to RAM at start-up, so no bank has to stay visible.
@@ -277,7 +274,7 @@ and one constant, a second build for it is cheap later. In openMSX, the cartridg
 | 3 | The start-up measurements of (c) and (e) (main rules done) | a page with the answers |
 | 3a | The kernel entries ASCII's MSXDOS2.SYS uses (calls and vectors measured; results open) | their addresses and registers are known, on 2.20 at least |
 | 4 | The smallest kernel ([disk2/](../disk2/docs/README.md), done): starts on `zerobas_MSX2_EU`, which has no disk ROM, makes the mapper tables, answers 6Fh and the handle calls on the devices CON, NUL and PRN | those rows equal 2.20's: `make dos2-check` |
-| 5 | Files, directories, find first / next ([files.md](../disk2/docs/files.md), done); `disk.rom` as a second disk ROM (open: it needs about 230 bytes) | the same on the NMS 8250 and the HB-F700P (done), and on `zerobas_MSX2_EU_DISK` |
+| 5 | Files, directories, find first / next ([files.md](../disk2/docs/files.md), done); `disk.rom` as [a second disk ROM](../disk/docs/overview/boot-and-init.md#as-the-second-disk-rom) (done) | the same on the NMS 8250, the HB-F700P and `zerobas_MSX2_EU_DISK`: `make dos2-check` |
 | 6 | The start of MSXDOS2.SYS: zerobas-dos's stand-in and ASCII's original, each with COMMAND2.COM | `A>` with both |
 | 7 | The remaining calls; the RAM disk; formatting | all rows |
 | 8 | Disk BASIC 2 | the disk statements equal the turbo R's |
@@ -301,7 +298,10 @@ Evidence: [dos2k_devices_220.out](../evidence/dos2k_devices_220.out), [dos2k_map
 
 Evidence: [dos2k_files_220.out](../evidence/dos2k_files_220.out), [dos2k_calls_220.out](../evidence/dos2k_calls_220.out), [dos2k_drv_220.out](../evidence/dos2k_drv_220.out).
 
-- **`disk.rom` as a second disk ROM** is not done. It has no free bytes: 164 loose ones in gaps of 4 to 10. A role as driver only needs about 230.
+- **`disk.rom` as a second disk ROM** took about 330 bytes, not the 230 expected. They came from code that did the same thing twice; no fixed address moved.
+  Beside kernel 2.20 it does what the HB-F700P's own ROM does:
+  [dos2k_second_hbf700p.out](../evidence/dos2k_second_hbf700p.out).
+- **Step 7:** GETDPB and DSKFMT of `disk.rom` in that role; the prompt at `$F24F` of our kernel, for one mechanism as two drives.
 - The driver ROMs of the NMS 8250 and the HB-F700P work with ours. About as fast as 2.20 on both, by the emulated clock: `dos2calls.py --sets --time`.
 - **Later:** transfers go through the sector buffers, also long ones. Straight to the caller's memory would be faster.
 - **Step 6 or 8:** 2.20 also fills `$F349`, `$F34F`, `$F351` and `$F353` (buffer addresses and the sector size). Ours leaves them; no driver here missed them.

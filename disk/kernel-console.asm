@@ -159,11 +159,11 @@ mfl_syn:
 ms_strvar:
                 call    skip_sp
                 ld      ix,$5EA4            ; PTRGET
+                call    hkd_calbas
                 jr      ms_strchk
 ms_strfrm:
-                ld      ix,$4C64            ; FRMEVL
+                call    hkd_frm             ; FRMEVL
 ms_strchk:
-                call    CALBAS
                 ld      a,(FACTYP)
                 cp      3
                 ret
@@ -190,18 +190,10 @@ ms_lset:
                 call    hkd_frestr          ; HL = the source's descriptor, its temporary freed
                 pop     de                  ; DE = the target's descriptor
                 ld      c,(hl)              ; C = the source's length
-                inc     hl
-                ld      a,(hl)
-                inc     hl
-                ld      h,(hl)
-                ld      l,a                 ; HL = the source's bytes
+                call    str_at                 ; HL = the source's bytes
                 ex      de,hl
                 ld      b,(hl)              ; B = the target's length
-                inc     hl
-                ld      a,(hl)
-                inc     hl
-                ld      h,(hl)
-                ld      l,a
+                call    str_at
                 ex      de,hl               ; DE = the target's bytes
                 ld      a,c
                 cp      b
@@ -321,6 +313,15 @@ stamp_now:
                 call    date_fat_word
                 pop     hl
                 ret
+; ix_sp -- IX := the caller's SP.
+ix_sp:
+                ld      ix, 2
+                add     ix, sp
+                ret
+hkf_io:
+                ld      a,2
+                ld      (FILES_HIT),a       ; hkn_done raises the pending disk code
+                ret
                 ds      $535D - $, $00  ; entry at $535D
 k_535D:
 ; ctl_echo -- $535D: MSX-DOS's break handler echoes its `^C` here (A = 03): the control character A printed as caret
@@ -370,31 +371,23 @@ clk_wr_a:
                 pop     af
                 out     (CLK_DATA), a
                 ret
-; --- fdc_di_save / fdc_io_done: bracket a sector op with a DI..(EI) guard ---
-; The WD2793 data transfer is a tight DRQ poll: a foreign interrupt (the 50 Hz
-; VDP IRQ, live once MSX-DOS / COMMAND.COM run with EI) preempting the loop drops
-; an FDC byte -> LOST DATA, an endless restore-retry livelock. fdc_di_save
-; records the caller's IFF2 then masks; fdc_io_done restores it on every exit,
-; leaving the result (A = error code, Cy, HL) untouched. (`ld a,i` puts IFF2 in
-; P/V; the entry clobbers A, but fdc_read_phys/fdc_write_phys take no A input.)
-; On an NMOS Z80 (and openMSX) an interrupt accepted during `ld a,i` makes P/V
-; read 0 although interrupts were on; recording that would leave the CPU masked
-; for every later sector. A wrong read is only ever a false 0, and by the second
-; read the handler has returned with EI, so a 1 from either is the truth. The
-; last read's flags survive the `di` and the `ld a,0`.
-; Evidence: disk/docs/overview/hardware-and-driver.md.
-fdc_di_save:
-                ld      a, i            ; P/V = IFF2 (interrupts enabled?)
-                jp      pe, fdc_dis_x   ; PE -> IFF2 was set
-                ld      a, i            ; a false 0 is possible: ask again
-fdc_dis_x:
-                di
-                ld      a, 0            ; (no flags touched)
-                jp      po, fdc_dis_st  ; PO -> masked: remember 0
-                inc     a               ; enabled: remember 1
-fdc_dis_st:
-                ld      (FDC_IFF), a
+
+; dta_init -- INIT: both DTA cells start at $0000, as both references' $F23D before any
+; SETDTA: BDOS_DTA (read by this ROM's sequential bodies) and DOS_DTAPTR (read by the
+; kernel's random and block bodies, which reseed BDOS_DTA from it). DSKRST sets $0080
+; (k_509F, bb_dskrst), as the CF-3300.
+; Evidence: evidence/AE_dskrst_dta.out, evidence/bdosfcb_run1.out.
+dta_init:
+                ld      hl, 0
+dta_set:
+                ld      (BDOS_DTA), hl
+                ld      (DOS_DTAPTR), hl
                 ret
+; g_io -- DSKIO: registers as dio_drv's.
+g_io:
+                call    g_sel
+                call    g_run
+                jp      g_swap
                 ds      $53A7 - $, $00  ; entry at $53A7
 k_53A7:
                 jp      conout_body     ; $53A7: BDOS $02 CONOUT canonical entry
@@ -551,7 +544,7 @@ rrnd_sector:
 k_5462:
                 jp      innoe_hold      ; $5462: BDOS $07 DIRIN canonical entry
 k_5465:
-                jp      lstout_body     ; $5465: BDOS $05 LSTOUT canonical entry (k_5462 + 3)
+                jr      lstout_body     ; $5465: BDOS $05 LSTOUT canonical entry (k_5462 + 3)
 
 ; --- lstout_body - the $5465 LSTOUT (BDOS $05) -----
 ; Output the char (in E) to the list device via the main-ROM LPTOUT ($00A5), preserving BC/DE/HL.

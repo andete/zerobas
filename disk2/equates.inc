@@ -25,6 +25,7 @@ SNSMAT    equ 0141h
 ; work area
 DISKHOOKS equ 0F24Fh            ; the disk system's hooks: 35 of 3 bytes
 DISKHOOKN equ 105
+DOSVER    equ 0F313h            ; the kernel's version, 22h: a disk ROM or a program sees by it that a DOS 2 kernel runs
 DISKVECT  equ 0F323h            ; address of a word that holds the disk error routine
 BREAKVECT equ 0F325h            ; the same for the abort routine
 TWODRV    equ 0F33Fh            ; during the ROM scan: not 0, and a disk ROM with one drive counts two (evidence/dos2k_slave_which.out)

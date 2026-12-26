@@ -17,7 +17,14 @@ k47b2_body:
                 call    fcb_ix              ; selects the FCB's drive (mnt_if may mount)
                 push    de                  ; save the FCB ptr (RR write-back, IY return)
                 ; RDBLK_REQ and the record size (FCB+14..15, 0 -> 128)
-                call    rdblk_rs
+
+; rdblk_rs -- RDBLK_REQ := HL (the requested record count); RDBLK_RECSIZE := the record size of the FCB
+; at IX (fcb_rs). k47b2_body's; DE kept.
+                ld      (RDBLK_REQ), hl
+                push    de
+                call    fcb_rs
+                ld      (RDBLK_RECSIZE), de
+                pop     de
                 ; DTA <- (DOS_DTAPTR) -> RDBLK_DST
                 ; the kernel's SETDTA touches only DOS_DTAPTR, never BDOS_DTA
                 call    dta_from_dos
@@ -412,7 +419,7 @@ mfl_rec:
                 cp      9                   ; a drive is 0 to 8
                 ccf
                 jr      c,fc_if_cy          ; a device's file has no record: Illegal function call
-                ld      de,9 - 4
+                inc     de                  ; 9 - 4
                 add     hl,de
                 ret
 
@@ -431,11 +438,7 @@ fc_if_cy:                                   ; (also bsv_chk's, with CF = 1)
                 jp      c,hk_err_exit
                 ld      a,c
                 ld      (FACTYP),a          ; VALTYP = the width: $2F08 moves that many bytes
-                inc     hl
-                ld      a,(hl)
-                inc     hl
-                ld      h,(hl)
-                ld      l,a                 ; HL = the bytes
+                call    str_at                 ; HL = the bytes
                 call    $2F08               ; into DAC by VALTYP
                 ld      a,c
                 jp      dskf_fac
@@ -478,7 +481,22 @@ bdd_hand:
                 dec     a
                 jp      z, bdd_retry        ; 1 Retry
                 jp      p, $0000            ; 2 Abort: the warm boot
-                call    bdd_nr              ; Ignore on a NOT-READY read into the directory buffer is a
+                ; Ignore on a NOT-READY read into the directory buffer is a
+; bdd_nr -- Z when an Ignore must go round again -- the code in C is not ready on a READ
+; (2: the write bit clear) and the read's destination (bdos_dskio's saved HL, SP + 8 here) is
+; FAT_MBUF ($EB95): the directory and mount sectors, the CF-3300's own directory buffer. On an
+; emptied drive the CF-3300 re-asks SFIRST / FOPEN for ever, while RDABS (into the DTA; also past
+; the last cylinder, code 2 too) and RDSEQ (into $ED95) take the Ignore. A = $FF ("ignored") either way.
+; Evidence: evidence/AE_edr_scen2.out.
+                ld      a, c
+                cp      2
+                jr      nz, bnr_out
+                ld      hl, 7
+                add     hl, sp
+                ld      a, (hl)             ; the saved HL's high byte
+                cp      high FAT_MBUF
+bnr_out:
+                ld      a, $FF
                 jp      z, bdd_retry        ; Retry, as the CF-3300 (it asks again, for ever); A = $FF either way
                 pop     hl                  ; 0 Ignore: A = $FF already
                 pop     hl
@@ -529,7 +547,15 @@ dsb_named:
                 and     3                   ; page 0's primary slot: 0 = the BIOS (BASIC)
                 call    z, dsl_bcheck
                 ld      a, e
-                call    cur_set             ; the old diskette's writes first; keeps A
+                ; the old diskette's writes first; keeps A
+; cur_set -- a swap's first act: the held sector and a dirty FAT image written while the old diskette is still
+; the drive's (img_inval), the image dropped (the other disk's FAT is not the image's), then DSK_CURDRV := A.
+; The CF-3300 writes the cell after its writes: a two-disk COPY whose pass ends mid-sector keeps that sector
+; on the destination's diskette (evidence/AE_copyab2_twodisks.out). In: HL = DSK_CURDRV. Keeps A, HL.
+                push    af
+                call    img_inval           ; (A, F only)
+                pop     af
+                ld      (hl),a
                 call    dsl_say
                 call    key_fresh
 ; dsb_nl -- CR LF. Out: Cy = 1.

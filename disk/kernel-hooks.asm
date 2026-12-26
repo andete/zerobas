@@ -42,7 +42,7 @@ lr_abs:
                 ld      bc, -5
                 add     hl, bc
                 ld      (MEMSIZ), hl        ; FILTAB - 2
-                ld      bc, -200
+                ld      c, low -200         ; (B = $FF)
                 add     hl, bc
                 ld      (STKTOP), hl
                 dec     hl
@@ -136,12 +136,7 @@ install_basic_hooks:
                 ld      de, ms_timi
                 or      a
                 sbc     hl, de
-                jr      z, ibh_timi_kept
-                ld      hl, H_TIMI
-                ld      de, TIMI_SAVE
-                ld      bc, 5
-                ldir
-ibh_timi_kept:
+                call    nz, timi_keep
                 ld      bc, 5
                 ld      hl, posd_bytes      ; H.POSD's bytes, then the hook table behind them
                 ld      de, H_POSD
@@ -170,6 +165,13 @@ ibh_lp:
                 ei
                 pop     hl
                 jr      ibh_lp
+; timi_keep -- TIMI_SAVE := H.TIMI.
+timi_keep:
+                ld      hl, H_TIMI
+                ld      de, TIMI_SAVE
+                ld      bc, 5
+                ldir
+                ret
 ; sw_put -- our SLTWRK page-1 entry := DE (A = our slot byte, F000SSPP). The decline at N > NMAX
 ; writes it too, as the CF-3300 does.
 sw_put:
@@ -253,10 +255,22 @@ rd_blk:
                 ret
 ; rd_chk -- a read that failed in RDBLK: the block closed, then its disk error. Flags and HL kept otherwise.
 rd_chk:
-                ld      a,(DISKOP_ERR)
-                or      a
+                call    derr
                 ret     z
+msn_fail_x:
                 jp      msn_fail
+; bsv_len -- BSAVE's arguments: DE = the start, HL = the length; bin_len: HL := HL - DE + 1. Out: Cy = the end is
+; below the start, NZ = ,S (video memory).
+bsv_len:
+                ld      de,(BSV_ARG)
+                ld      hl,(BSV_ARG+2)
+bin_len:
+                ld      a,(BSV_FL)
+                and     2
+                sbc     hl,de               ; (Cy = 0 from the and)
+                inc     hl
+                bit     1,a
+                ret
 ; rr_set -- the row's random record := A: the byte the next RDBLK reads first.
 rr_set:
                 ld      (ix+33),a
@@ -288,7 +302,7 @@ bld_go:
                 ld      a,(hl)
                 cp      $FE
                 ld      a,61
-                jp      nz,msn_fail         ; the block closed, then the error
+                jr      nz,msn_fail_x         ; the block closed, then the error
                 call    rnd_rec
                 inc     hl                  ; HL = the header's start word
                 call    bget_w              ; the start
@@ -301,11 +315,7 @@ bld_go:
                 call    rr_set              ; the body: from byte 7
                 ld      hl,(SAVEND)
                 pop     de
-                or      a
-                sbc     hl,de
-                inc     hl                  ; HL = the length, DE = the start
-                ld      a,(BSV_FL)
-                and     2
+                call    bin_len             ; HL = the length, DE = the start
                 jp      nz,bld_vram
                 call    rd_blk
                 call    rd_chk

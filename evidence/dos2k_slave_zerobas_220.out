@@ -36,30 +36,47 @@ H.RUNC written by 1
 FD99 := 01 by 1
 FD99 := 00 by 1
 FD99 := 01 by 1
-F348 := 87 by 3-1
-F347 := 02 by 3-1
-FB20 := 01 by 3-1
 FB21 := 02 by 3-1
 FB22 := 87 by 3-1
-F341 := 8B by 3-1
-F342 := 8B by 3-1
-F343 := 8B by 3-1
-F344 := 8B by 3-1
-FC4A := DE by 3-1
-FC4B := EF by 3-1
-H.PHYD written by 3-1
-H.RUNC written by 3-1
-H.RUNC called, HIMEM=deef
-FC4A := DC by 3-1
-FC4B := DD by 3-1
-SYSTEM written by 3-1
-F346 := 00 by 3-1
-FC4A := C0 by 3-1
-FC4B := DC by 3-1
-H.STKE called, HIMEM=c0dc
+FD99 := 02 by 3-1
+FC4A := 8B by 3-1
+FC4B := F1 by 3-1
+H.RUNC called, HIMEM=8bf1
+FD99 := 00 by 1
+F347 := 02 by 1
+F348 := 01 by 1
+FC4A := 76 by 1
+FC4B := F1 by 1
+FC4A := 75 by 1
+FC4B := EF by 1
+FC4A := 6C by 1
+F344 := 8B by 1
+F343 := 8B by 1
+F342 := 8B by 1
+F341 := 8B by 1
+FC4A := 31 by 1
+FC4B := E9 by 1
+FC4A := E9 by 1
+FC4B := E7 by 1
+H.PHYD written by 1
+DSKIO in 3-1: AF=0044 BC=01F9 DE=0000 HL=B6D4 IX=4010 IY=8700 SP=EAED A8=FF pages 3 2 / 3 2
+DSKIO in 3-1: AF=0044 BC=01F9 DE=0000 HL=AF76 IX=4010 IY=8700 SP=EAE9 A8=FF pages 3 2 / 3 2
+F346 := FF by 1
+DSKIO in 3-1: AF=0044 BC=01F9 DE=0000 HL=B6D4 IX=4010 IY=8700 SP=EADD A8=FF pages 3 2 / 3 2
+DSKIO in 3-1: AF=0044 BC=01F9 DE=0007 HL=A3FD IX=4010 IY=8700 SP=EAD9 A8=FF pages 3 2 / 3 2
+DSKIO in 3-1: AF=0044 BC=01F9 DE=0000 HL=AF76 IX=4010 IY=8700 SP=EAE9 A8=FF pages 3 2 / 3 2
+F346 := 00 by 1
+DSKIO in 3-1: AF=0044 BC=01F9 DE=0000 HL=B6D4 IX=4010 IY=8700 SP=EADD A8=FF pages 3 2 / 3 2
+DSKIO in 3-1: AF=0044 BC=01F9 DE=0007 HL=A3FD IX=4010 IY=8700 SP=EAD9 A8=FF pages 3 2 / 3 2
+FC4B := E5 by 1
+FC4A := DC by 1
+H.STKE called, HIMEM=dce5
 --- FILES
-DRVTBL=0287000000000000 DRVINT=000000000000000000000000 RAMAD=8b8b8b8b MASTER=87 HIMEM=c0dc
+DSKCHG in 3-1: AF=0043 BC=00F9 DE=0009 HL=F18B IX=4013 IY=8702 SP=EAE3 A8=FF pages 3 2 / 3 2
+DSKIO in 3-1: AF=0044 BC=01F9 DE=0000 HL=B6D4 IX=4010 IY=8700 SP=EAE1 A8=FF pages 3 2 / 3 2
+DSKIO in 3-1: AF=0044 BC=01F9 DE=0007 HL=A3FD IX=4010 IY=8700 SP=EADD A8=FF pages 3 2 / 3 2
+DRVTBL=0287000000000000 DRVINT=000000000000000000000000 RAMAD=8b8b8b8b MASTER=01 HIMEM=dce5
 SLTWRK+0 = 0042
-SLTWRK+106 = 08f0
-SCREEN  zerobas version 0.1 / clean-room MSX2 BASIC / / / ZB Disk BASIC 1.0 / ZB / / FILES / HELLO .TXT / ZB / / / / / / / / / / / / / / color auto goto list run /
+SLTWRK+106 = bff1
+SCREEN  zerobas version 0.1 / clean-room MSX2 BASIC / / / Disk BASIC version 2.01 / ZB / / FILES / A:\ / HELLO .TXT / ZB / / / / / / / / / / / / / color auto goto list run /
 END

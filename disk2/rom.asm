@@ -446,6 +446,8 @@ is_3:   ld (hl),a
         call romslot
         pop de
         ld (MASTER),a
+        ld a,22h
+        ld (DOSVER),a
         ld hl,DRVTBL            ; the drives of all disk ROMs
         ld bc,4 * 256
 is_4:   ld a,(hl)

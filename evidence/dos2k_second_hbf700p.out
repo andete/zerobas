@@ -1,0 +1,10 @@
+# command: python3 probes/dos2/dos2second.py --record; -machine Sony_HB-F700P -ext msxdos2
+the three sectors on the disk: the pattern
+DSKIO write Cy A B, read Cy A B, -, -, differing bytes, done: 00000000000000000001
+B: asked    / Insert disk for drive B: / and strike a key when ready / / / / / / / / / / / / / / / / / / / / / color auto goto list run /
+B: listed   / Insert disk for drive B: / and strike a key when ready / B:\ / P .BIN / Ok / / / / / / / / / / / / / / / / / / color auto goto list run /
+A: asked    / Insert disk for drive A: / and strike a key when ready / / / / / / / / / / / / / / / / / / / / / color auto goto list run /
+A: listed   / Insert disk for drive A: / and strike a key when ready / A:\ / P .BIN / Ok / / / / / / / / / / / / / / / / / / color auto goto list run /
+light off after the last command: yes, now off
+entries called: DSKCHG DSKIO GETSLT
+END

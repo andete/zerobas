@@ -89,6 +89,11 @@ dc_unk:
                 dec     b                   ; B $FF, changed
                 or      a                   ; Cy = 0 (a media byte is never 0)
                 ret
+; off_sec -- HL := (A with the carry added : HL) >> 9, a byte offset's sector.
+off_sec:
+                adc     a, 0
+                ld      l, h
+                ld      h, a
 ; hl_shr1 -- HL >>= 1 (Cy = the bit shifted out; A and the rest kept).
 hl_shr1:
                 srl     h
@@ -181,7 +186,7 @@ imf_clean:
 ff_endslot:
                 call    ff_slot
                 call    dl_here             ; the search stopped at the end mark
-                jp      ff_endmark
+                jr      ff_endmark
 ; db_more -- dxe_go's second run of 128 (DE + 128, the entry C and direction), or the first run's failure (db_fail).
 db_more:
                 jp      c, db_fail
@@ -208,8 +213,7 @@ rnp_flt:
                 or      e
                 jr      nz, rnp_ovf
                 bit     7, h
-                jr      nz, rnp_ovf         ; -32768 and below
-                xor     a
+                jr      nz, rnp_ovf         ; -32768 and below (A = 0: DE is)
                 sub     l
                 ld      l, a
                 sbc     a, a
@@ -261,13 +265,6 @@ drc_set:
                 pop     hl
                 pop     de
                 ret
-; pg0_mainrom_out - restore page 0 from PG_SV_A8 (the RAM slot's own secondary is never
-; touched, so its page-0 subslot is intact). Clobbers A.
-; Evidence: evidence/hole477_probe.py.
-pg0_mainrom_out:
-                ld      a, (PG_SV_A8)
-                out     ($A8), a
-                ret
 ; ff_endmark -- fat_find's end-of-directory exit (basic/fat-prim-body.inc): the entry's
 ; frame dropped, Cy = 1 not found.
 ff_endmark:
@@ -276,6 +273,12 @@ ff_endmark:
 ff_notfound:
                 scf
                 ret
+; dskio_next_hl -- HL := P1_DEST + 512, the next sector's buffer; on to dskio_bump.
+dskio_next_hl:
+                ld      hl, (P1_DEST)
+                inc     h
+                inc     h
+                jp      dskio_bump
                 ds      $4775 - $, $00
 k_4775:         jp      wrseq_rd            ; $4775: BDOS $14 SEQREAD (measured)
 ; $4775 is an entry MSX-DOS calls; the pad before it runs as NOPs into k_477D, so it stays empty.
@@ -301,10 +304,7 @@ k_4788:         jp      rdrnd_body          ; $4788: BDOS $21 RDRND canonical en
 ; finds the block through FILTAB). Clobbers nothing else.
 rnd_rec:
                 call    dout_pos            ; HL = block+6
-                inc     hl
-                inc     hl
-                inc     hl                  ; HL = block+9
-                ret
+                jp      hl_3                ; block+9
                 ds      $4793 - $, $00      ; pad up to the $4793 entry
 k_4793:         jp      wrrnd_body          ; $4793: BDOS $22 WRRND canonical entry
 ; skip_sp -- HL past the blanks at it; A = the first other character (NAME's `AS`, COPY's
@@ -352,6 +352,10 @@ bb_term:
                 jp      z, cc_basic
                 xor     a
                 ret                         ; MSX-DOS: nothing
+; hkd_chr -- CHRGTR ($4666, through CALBAS): HL past blanks to the next byte, A = it.
+hkd_chr:
+                ld      ix, $4666
+                jp      hkd_calbas
                 ds      $47D1 - $, $00      ; pad up to the $47D1 entry
 k_47D1:                                      ; $47D1: BDOS $28 WRZER canonical entry (a veneer: MSX-DOS calls it)
 ; wrz_ent: WRZER writes 128-byte records whatever the FCB's record size, and keeps +15
@@ -374,17 +378,14 @@ wrz_ent:
 fat_dir_start:
                 ld      hl, (FAT_FIRSTROOT)
                 ld      (FAT_DIRSEC), hl
-                call    fat_rootsecs
-                ld      (FAT_DIRREM), hl
-                ret
 
 ; fat_rootsecs -- HL := root-directory sectors = FAT_FIRSTDATA - FAT_FIRSTROOT.
 ; Clobbers DE, F.
-fat_rootsecs:
                 ld      hl, (FAT_FIRSTDATA)
                 ld      de, (FAT_FIRSTROOT)
                 or      a
                 sbc     hl, de
+                ld      (FAT_DIRREM), hl
                 ret
 
 ; --- FDC: Type II transfers wait for their first DRQ with interrupt windows ---
@@ -503,7 +504,25 @@ fx_out:
 ; FCB #0): the block's read-ahead cleared and +6 at the last index, then one byte read ahead. Clobbers A, BC,
 ; DE, HL.
 din_open_fcb:
-                call    din_take            ; nothing held (HL = its cell)
+                ; nothing held (HL = its cell)
+
+
+
+
+; The CF-3300's one-byte read-ahead lives in the channel block's header: +3 = a
+; byte fetched and not yet consumed ($00 = none, so a NUL read ahead is lost, as
+; on the CF: "A" 00 "B" read with INPUT$(1) / EOF() / INPUT$(1) gives 65 0 66),
+; +6 = the index of the last byte fetched from the record. OPEN fills and reads
+; one ahead; a fetch at the record's last index loads the next one
+; (evidence/AE_bfiles_in2.out, AE_bfiles_in7.out).
+
+                ; (falls into din_take)
+; din_take -- consume the byte din_peek saw: +3 := 0. A and the flags are kept;
+; HL clobbered. IX = the row.
+                push    af
+                call    din_held
+                ld      (hl), 0
+                pop     af
                 inc     hl
                 inc     hl
                 inc     hl
@@ -531,29 +550,10 @@ dpk_have:
                 or      a
                 ret
 
-
-
-
-; The CF-3300's one-byte read-ahead lives in the channel block's header: +3 = a
-; byte fetched and not yet consumed ($00 = none, so a NUL read ahead is lost, as
-; on the CF: "A" 00 "B" read with INPUT$(1) / EOF() / INPUT$(1) gives 65 0 66),
-; +6 = the index of the last byte fetched from the record. OPEN fills and reads
-; one ahead; a fetch at the record's last index loads the next one
-; (evidence/AE_bfiles_in2.out, AE_bfiles_in7.out).
-
-                ; (falls into din_take)
-; din_take -- consume the byte din_peek saw: +3 := 0. A and the flags are kept;
-; HL clobbered. IX = the row.
-din_take:
-                push    af
-                call    din_held
-                ld      (hl), 0
-                pop     af
-                ret
-
 ; din_held -- HL = &block+3, the read-ahead byte. Clobbers A.
 din_held:
                 call    dout_blk
+hl_3:                                       ; HL += 3
                 inc     hl
                 inc     hl
                 inc     hl
@@ -782,39 +782,32 @@ bf_lp:
 bd_invalid:     db      "Invalid date"          ; runs on into bd_prompt
 bd_prompt:      db      13, 10, "Enter date (M-D-Y):", 0
 
-; page-3 slot bridge: br_callf
-; Third piece of the page-3 slot bridges (see br1_tmpl, pageenv.asm). br_callf: RST 30h's
-; inline operand is copied to BR_CFOP and the BIOS's own CALLF reads it there; it
-; returns to BR_CFOP + 3, a `jp BR_BACK`, with the caller's return (past the operand)
-; underneath. br_go / br_frame: br5 (kernel.asm).
-br2_tmpl:
-br_callf_tmpl:
-                ex      (sp), hl            ; HL -> slot, lo, hi
-                push    af
-                ld      a, (hl)
-                ld      (BR_CFOP), a
-                inc     hl
-                ld      a, (hl)
-                ld      (BR_CFOP + 1), a
-                inc     hl
-                ld      a, (hl)
-                ld      (BR_CFOP + 2), a
-                inc     hl                  ; the caller's return: past the operand
-                ; BR_CALS, the page-0-RAM CALSLT, makes the call, not the
-                ; BIOS's CALLF: that one maps the BIOS into page 0 for the call, and a
-                ; boot code reading MSXDOS.SYS into its DTA at $0100 through the $F37D
-                ; door (RST 30h, the CF-3300's) would then write it into the BIOS.
-                ; A page-0 / page-3 target still takes the BIOS's CALSLT (BR_CALS's bcs_old). $80 is slot 0 with
-                ; the BIOS paged in, whether slot 0 is expanded or not, as on the MSX2 machines and the VG-8020 with
-                ; an external drive; the CF-3300 alone calls the RAM there (evidence/bootcallf_gen.out).
-                pop     af
-                ex      (sp), hl            ; [past the operand], HL = the caller's
-                ld      ix, (BR_CFOP + 1)   ; IX = the address
-                ld      iy, (BR_CFOP - 1)   ; IYH = the slot id (IYL: don't care)
-                jp      BR_CALS
-br2_end:
-
-                ; Evidence: tools/check_disk_walls.py.
+; ms_blk -- HL = the block of file A (FILTAB's list): past MAXFIL is Bad file number (52), a closed one File
+; not open (59). Clobbers DE.
+ms_blk:
+                ld      d,a
+                ld      a,(MAXFIL)
+                cp      d
+                ld      a,52
+                jr      c,msb_err
+                ld      a,d
+                call    ft_blk              ; HL = the block (disk/kernel-chanout.asm)
+                ld      a,(hl)
+                or      a
+                ret     nz
+                ld      a,59                ; File not open
+msb_err:
+                jr      err_exit_x
+; gtime_body -- BDOS $2C GTIME: BC = HL = hour and minute, D = second, E = 0, A = 0. Without a clock chip
+; 00:00:00 (R-BS-TIME).
+; Evidence: evidence/AE_xclkdos_msx2.out.
+gtime_body:
+                ld      c, CLK_HOUR
+                call    clk_get
+                ld      b, h
+                ld      c, l
+                ld      e, a
+                ret
 dir_nextsec:
                 ld      hl, (FAT_DIRSEC)
                 inc     hl
@@ -883,6 +876,7 @@ fbf_dev:
 fbf_bad:
                 ld      a, 56               ; Bad file name
 fbf_raise:
+err_exit_x:
                 jp      hk_err_exit
 ; msn_nowild -- 56, Bad file name, when the name in DISK_FCB_NAME has a `?` or `*`, a character that is not allowed,
 ; a blank before another character of its field, or a blank as its first character, as the VG-8020 + NMS 1200 answers OPEN
@@ -919,11 +913,7 @@ fb_fstr:
                                             ; FILES, as on the CF-3300
                 ld      c, (hl)
                 ld      b, 0
-                inc     hl
-                ld      a, (hl)
-                inc     hl
-                ld      h, (hl)
-                ld      l, a                ; HL = the bytes, BC = the length
+                call    str_at                ; HL = the bytes, BC = the length
                 ld      de, SECTOR_BUF
                 ld      a, '"'
                 ld      (de), a

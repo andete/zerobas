@@ -57,7 +57,6 @@ igd_put:
                 ld      (hl), high FAT_IMG
                 inc     hl
                 ld      (DPBLIST + 2), hl
-                ld      de, 19
                 add     hl, de
                 ld      (hl), low FAT_IMG_B
                 inc     hl
@@ -133,13 +132,8 @@ ms_row:
 ; below $8000 (a ,S save of VRAM may start anywhere), is Illegal function call, as the CF-3300 and the NMS 1200
 ; answer (evidence/AE_namescout.out). Returns when the range is good.
 bsv_chk:
-                ld      de,(BSV_ARG)
-                ld      hl,(BSV_ARG+2)
-                or      a
-                sbc     hl,de
+                call    bsv_len
                 jr      c,bsv_fc            ; end < start
-                ld      a,(BSV_FL)
-                and     2
                 ret     nz                  ; ,S
                 ld      a,d
                 cp      $80
@@ -151,7 +145,7 @@ bsv_fc:
 dnb_z:
                 inc     e
                 dec     e
-                jp      nz, dnb_ok
+                jr      nz, dnb_ok_x
                 ld      hl, BDOS_BYTESLEFT + 3
                 ld      (hl), e             ; BYTESLEFT 0: the next fetch is the end
                 pop     de
@@ -162,6 +156,7 @@ dnb_z:
                 ld      e, 10
                 call    conout_echo         ; the ^Z line ends with its LF echoed, as the CF-3300
                 ld      a, $1A
+dnb_ok_x:
                 jp      dnb_ok
 dke_bad:        db      "Bad ", 0           ; hk_errp's prefix for 60..63 (disk/kernel-errtext.asm)
 ; mdg_xfer -- ms_dget's transfer (disk/fat.asm), through the kernel's block I/O as the CF-3300's Disk BASIC
@@ -194,8 +189,7 @@ mdg_fin:
                 pop     ix                  ; (RDBLK leaves IX on the DPB)
                 or      a
                 jp      z,mdg_ok
-                ld      a,(DISKOP_ERR)
-                or      a
+                call    derr
                 jr      nz,mdg_raise        ; a disk error is pending
                 ld      a,c
 mdg_raise:      jp      hk_err_exit
@@ -212,12 +206,6 @@ stmt_hdl:
                 pop     hl
                 or      a                   ; done, even if the format failed
                 ret
-; fmt_basic -- the dialogue from BASIC: the work area is ram_room's.
-fmt_basic:
-                call    ram_room            ; none: DSKFMT answers 14
-                ld      b,h
-                ld      c,l
-                jp      fmt_dlg
 ; din_fetch -- A = an INPUT channel's next record byte, +6 moved onto it; at the record's last index (255, or
 ; (size - 1) mod 256 once the random record has reached the size: the file's last record) the next record is
 ; loaded first (din_fill, disk/fat.asm). CF = none (the end, a failed read). In HL = the block's +3 (din_peek's
@@ -281,6 +269,39 @@ f83_char:
                 sub     ' '
                 sub     1                   ; Cy = C is a blank
                 ld      a, (hl)
+                ret
+; dnb -- k47b2_nextbyte's fetch (HL = BDOS_BYTESLEFT + 3): a file's next byte from its sector, or CON's next
+; typed byte (dev_seek), a new line read when the held one is used up. Out: A = the byte, Cy = 0.
+dnb:
+                ld      a, (hl)
+                sub     $80
+                jp      c, rdblk_getbyte    ; a file
+                ld      e, a                ; E = the index in the line
+                ld      a, (FAT_MBUF + 1)
+                cp      e
+                call    z, dnb_line         ; used up: the next line (E = 0, HL = BYTESLEFT + 3 = $80)
+                inc     (hl)
+                ld      d, 0
+                ld      hl, FAT_MBUF + 2
+                add     hl, de
+                ld      a, (hl)
+                cp      $1A
+                jp      z, dnb_z            ; ^Z (disk/kernel-chanrand.asm)
+                cp      $0A
+                ld      e, a
+                call    z, conout_echo      ; the line's LF is echoed as it is delivered: a read that
+                                            ; stops at the CR leaves the cursor on the line, as the CF-3300
+dnb_ok:
+                or      a                   ; Cy = 0
+                ret
+ed_cr:
+                ld      e, a
+                call    conout_echo         ; CR: the CF-3300 leaves the cursor at column 0 of the line (BC kept)
+                call    ed_save
+                ld      (hl), $0D           ; CR after the last character, as both references
+                ld      a, (hl)             ; A = $0D, as both references answer BUFIN from $F37D
+                pop     hl
+                pop     bc
                 ret
                 ds      $5C11 - $, $00
 ; k_5C11 -- a CF-3300 disk-kernel address that software calls: ROBOCOP.DSK's boot code CALSLTs $5C11

@@ -22,6 +22,8 @@
 #
 # format: <component> <name>[/<alias>...] <why>
 basic DISK_FCB/DISK_FCB_DRV overruns
+# The second disk ROM's two DPBs, over cells that only the first disk ROM has (DRVA_DPB on): one role at a time.
+disk G_DPB overruns
 disk F365_STUB undeclared
 disk RES_PRINT undeclared
 disk RES_STUBS undeclared

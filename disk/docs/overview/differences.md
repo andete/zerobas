@@ -18,6 +18,10 @@ that a program could see are listed first.
 - **A cartridge that claims RAM before the disk ROM:** the CF-3300 moves its drive-A DPB down; ours keeps it
   at $F195 (D-DPBMOVE).
 
+- **As the second disk ROM, under an MSX-DOS 2 cartridge:** GETDPB and DSKFMT answer error 12, and DSKCHG does not fill the parameter block again. Files
+  on 720 KB disks work without them ([dos2k_second_hbf700p.out](../../../evidence/dos2k_second_hbf700p.out)); formatting does not work yet, and other disk formats are not tested.
+- **As the second disk ROM beside a third one:** ours stays out when another disk ROM or cartridge came between it and the master.
+
 ## Per entry
 
 - **[DSKCHG](../bios/DSKCHG.md):** 

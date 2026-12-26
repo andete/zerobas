@@ -142,17 +142,38 @@ hrunc_tail:
                 ; once after a running program's restart ('B','B' -- the only mark INIT leaves standing -- cleared
                 ; here: the CF-3300 does not run it again then).
                 ; Evidence: evidence/AE_autoexec_ref.out, evidence/basent_autoexec.out.
-                ld      hl, ho_tpl
-                ld      de, LINEBUF + 9
-                ld      bc, ho_tpl_end - ho_tpl
-                ldir
+                call    put_block
+                dw      ho_tpl_end - ho_tpl, LINEBUF + 9
+ho_tpl:         db      0, "RUN", '"', "AUTOEXEC.BAS", 0
+ho_tramp:                                   ; runs in BUF (page 3): ENASLT takes page 1 from us
+                ld      a, (EXPTBL)         ; the main ROM's slot
+                ld      h, $40
+                call    ENASLT
+                ld      hl, LINEBUF + 9     ; the jump state both references leave:
+                ld      de, $000C           ; HL = BUF+9, DE = $000C, BC = $00F3, A = 0, Z, NC
+                ld      bc, $00F3
+                xor     a
+                jp      HO_RUNBUF
+ho_tpl_end:
                 call    basent_pending      ; Z: 'B','B'
                 jr      nz, hrt_find
                 xor     a
                 ld      (BASENT_REQ + 1), a ; the mark, cleared
                 jr      hrt_plain
 hrt_find:
-                call    boot_cpu            ; auto_find, and a turbo R's processor. CF: no disk, a bad boot
+                ; auto_find, and a turbo R's processor. CF: no disk, a bad boot
+; boot_cpu -- auto_find before Disk BASIC starts, and its answer. A turbo R whose drive has no disk that can be mounted runs BASIC
+; on the R800, in DRAM mode; with a disk it stays on the Z80. Evidence: evidence/trbasiccpu.out.
+                call    auto_find
+                push    af
+                cp      2                   ; not mounted
+                jr      nz, bcp_done
+                ld      a, ($002D)          ; 3: a turbo R
+                cp      3
+                ld      a, $82
+                call    nc, $0180           ; CHGCPU
+bcp_done:
+                pop     af
                                             ; sector, or no AUTOEXEC.BAS; A = 0 when found
                 ld      hl, DSK_STAMP + 1   ; the look-up's reads set 256 interrupts back (CF kept): the first
                 dec     (hl)                ; DSKCHG after start-up reads the disk, as on the references
@@ -182,17 +203,6 @@ hrt_line:
                 call    hke_pr              ; CR LF first, as the references
                 call    disk_show_banner    ; ours, under it
                 jp      LINEBUF + 9 + (ho_tramp - ho_tpl)
-ho_tpl:         db      0, "RUN", '"', "AUTOEXEC.BAS", 0
-ho_tramp:                                   ; runs in BUF (page 3): ENASLT takes page 1 from us
-                ld      a, (EXPTBL)         ; the main ROM's slot
-                ld      h, $40
-                call    ENASLT
-                ld      hl, LINEBUF + 9     ; the jump state both references leave:
-                ld      de, $000C           ; HL = BUF+9, DE = $000C, BC = $00F3, A = 0, Z, NC
-                ld      bc, $00F3
-                xor     a
-                jp      HO_RUNBUF
-ho_tpl_end:
 ; hkd_ds -- `d,s` at HL (CHRGTR's state): the drive (0..2; 3.. Bad drive name, not a byte Illegal function call),
 ; selected, then `,`, then the sector. out DE = the sector, HL past it, A = (HL).
 hkd_ds:
@@ -552,6 +562,38 @@ cf_frame:
                 and     8
                 add     a,6
                 ret
+; put_block -- the bytes behind the call to RAM: `call put_block`, a word (their count), a word (their place), the
+; bytes; returns behind them. Out BC = 0, DE = past the copy; A and F's carry kept; clobbers HL.
+put_block:
+                pop     hl
+                ld      c, (hl)
+                inc     hl
+                ld      b, (hl)
+                inc     hl
+                ld      e, (hl)
+                inc     hl
+                ld      d, (hl)
+                inc     hl
+                ldir
+                jp      (hl)
+
+; page0_ram_out — restore the original page-0 mapping (BIOS ROM back in page 0).
+page0_ram_out:
+                ld      a, (RAMAD0)
+                ld      c, a
+                ld      a, (BOOT_SV_SEC)
+                call    bpn_sub             ; $FFFF and its mirror
+                ld      a, (BOOT_SV_A8)
+                out     ($A8), a
+; wa_stub — the no-op body for the $F368 segment-switch hooks (RET; see build_wa_table).
+; It is page0_ram_out's own RET: keep this label on a bare `ret`.
+wa_stub:
+                ret
+; hl_plus_dbuf -- HL += FAT_DBUF (= SECTOR_BUF), DE = FAT_DBUF; Cy as the add leaves it.
+hl_plus_dbuf:
+                ld      de,FAT_DBUF
+                add     hl,de
+                ret
                 ds      $75A5 - $, $00
                 ret                     ; $75A5: a kernel entry with no body: returns at once
 
@@ -675,8 +717,7 @@ ws_mul:
                 add     hl, de
                 jr      ws_tail
 ws_ok:
-                inc     sp
-                inc     sp                  ; drop the saved cluster
+                pop     af                  ; drop the saved cluster
                 dec     de
                 jr      ws_walk
 ws_at:
@@ -807,23 +848,6 @@ k47b2_at:
                 call    set_c28
                 ex      de, hl
                 jp      set_c30
-; --- two of the RANDOM record engine's helpers (own code) ---
-
-; rnd_cmp -- CF = A:HL (24 bits) < the row's size (+16..19, 32 bits). IX = the
-; row; A and HL are kept, DE is not.
-rnd_cmp:
-                push    hl
-                ld      e, (ix+16)
-                ld      d, (ix+17)
-                or      a
-                sbc     hl, de
-                ld      l, a
-                ld      h, 0
-                ld      e, (ix+18)
-                ld      d, (ix+19)
-                sbc     hl, de
-                pop     hl
-                ret
 
 ; srd_pos -- SEQREAD's first act (wrseq_rd, IX = the FCB). The CF-3300 reads the record the FCB names,
 ; EX * 128 + CR: after RDRND RR 6 (CR 6) it reads record 6 and leaves CR 7. Also seeds BDOS_DTA.
@@ -842,7 +866,22 @@ srd_hl:                                     ; (rrnd_position: HL = RR)
                 ld      a, h
                 srl     a                   ; A = R >> 9, O's top byte
                 call    hl_x128             ; HL = O & $FFFF (A kept)
-                call    rnd_cmp             ; Cy = O < the size
+                ; Cy = O < the size
+; --- two of the RANDOM record engine's helpers (own code) ---
+
+; rnd_cmp -- CF = A:HL (24 bits) < the row's size (+16..19, 32 bits). IX = the
+; row; A and HL are kept, DE is not.
+                push    hl
+                ld      e, (ix+16)
+                ld      d, (ix+17)
+                or      a
+                sbc     hl, de
+                ld      l, a
+                ld      h, 0
+                ld      e, (ix+18)
+                ld      d, (ix+19)
+                sbc     hl, de
+                pop     hl
                 ccf
                 ret     c                   ; O >= size: end of file, the FCB untouched
                 ld      (WRBLK_REC), hl
@@ -962,6 +1001,11 @@ clk_rd1:
                 in      a, (CLK_DATA)
                 and     $0F
                 ret
+; kf_wait -- key_fresh's end: KILBUF, then the next key typed.
+kf_wait:
+                call    bios_in
+                call    $0156               ; KILBUF
+                jp      dirio_chget
                 ds      $77B8 - $, $00
                 ret                     ; $77B8: a kernel entry with no body: returns at once
 ; --- the RANDOM record engine's chain walk (own code) ---
@@ -1049,10 +1093,18 @@ dskio_phy:
                 pop     hl                  ; H = the entry B (dp_err, dp_out)
                 ld      c, $3C
                 ld      e, $42
-                jp      nc, dp_out
+                jr      nc, dp_out_x
                 ld      c, 0
                 call    dp_err
+dp_out_x:
                 jp      dp_out
+co_c:           cp      $03
+                jp      nz, co_out          ; any other key: left in the buffer
+                call    innoe_hold          ; take the ^C
+; co_brk / cc_break -- a Ctrl-C under MSX-DOS, from the line input, CONIN / INNOE or console output: MSX-DOS's
+; break handler (brk_go, disk/pageenv.asm), which echoes the `^C` itself through $535D.
+co_brk:
+cc_break:       jp      brk_go
                 ds      $782B - $, $00
 ; --- contract bodies (stubs; filled in milestone 4; added as each veneer lands) ---
 ; k_47B2 -- faithful Random Block Read (tier2-m31-rdblk-randrecord-spec.md §3). The kernel's $27 RDBLK
@@ -1078,67 +1130,6 @@ dskio_phy:
 ; as this one.
 k_782B:         ret
 
-; fcb_next -- the FCB's record + 1: CR / EX := R + 1, HL = it.
-fcb_next:
-                call    fcb_rec
-                inc     hl
-                jp      fcb_setrec
-; p1_blit_tmpl -- the resident page-1 mover, LDIR'd to P1_BLIT by install_p1blit. Code in this ROM calls it to
-; copy to or from a page-1 address of the RAM, which this ROM covers: page 1 goes to the RAM (RAMAD1) with ENASLT,
-; the LDIR runs, and page 1 comes back to this ROM (HOOK_SLOT) with ENASLT. Both references move their bytes this
-; way: a resident mover in the fixed area, page 1 switched with ENASLT a few times per BDOS call, never per byte.
-; ENASLT is $0024: the BIOS's under BASIC, BR_ENASLT's page-3 switch under MSX-DOS. It leaves interrupts off, so
-; the copy runs masked (a hook that switched page 1 mid-copy would lose the rest), and the caller's interrupt
-; state comes back after.
-; IFF is read twice: on an NMOS Z80 (and openMSX) an interrupt accepted during `ld a,i` reads P/V 0 though
-; interrupts were on; only a false 0 is possible, so PE from either read is the truth. The pushed F carries it
-; and the caller's carry (`ld a,i` leaves Cy alone), and comes back on the way out.
-; CLEAN-ROOM: ENASLT and RAMAD1 are MSX2 TH ch.2 / work area; the references as black boxes (slot writes and
-; BIOS-entry arrivals only); own code.
-;   in:  HL = source, DE = destination, BC = the length
-;   out: HL / DE past the copy, BC = 0, F as it came in; A not kept
-; Evidence: evidence/AE_pagecase_slotw2.out, evidence/AE_pagecase_bytes.out.
-p1_blit_tmpl:
-                ld      a, i                ; P/V = IFF2: were interrupts on?
-                jp      pe, P1_BLIT + (pb_iff - p1_blit_tmpl) ; the RAM copy (absolute)
-                ld      a, i                ; a false 0 is possible: ask again
-pb_iff:         push    af
-                call    WA_SEG_RAM          ; page 1 := the RAM
-                ldir
-                call    WA_SEG_ROM          ; page 1 := this ROM
-                pop     af
-                ret     po                  ; they were off: leave them off
-                ei
-                ret
-; wa_seg_*_tmpl -- page 1 := this ROM / the RAM, right behind the mover and resident with it. P1_BLIT and the transfer
-; block (xb_ram) call them, and under MSX-DOS $F368 / $F36B jump to them (build_wa_table): the relocated kernel CALLs
-; $F368 to map the disk ROM into page 1 and $F36B to map RAM there. Each goes through page 0's ENASLT ($0024) with the
-; disk ROM's slot (DRVTBL+0) or page 1's RAM (RAMAD1) and H = $40, as the CF-3300's do (measured: the call, its A and H).
-; ENASLT changes every register, so AF, BC, DE, HL and IX are kept around it. The bodies run from page-3 RAM, so the
-; switch never unmaps them.
-;   in:  -            ; out: page 1 switched, interrupts off (ENASLT's); all registers preserved
-; Evidence: evidence/PG0SVC_run.out.
-wa_seg_rom_tmpl:
-                push    af
-                ld      a, (HOOK_SLOT)      ; the disk ROM's slot
-                jr      wa_seg_set_tmpl     ; PC-relative
-wa_seg_ram_tmpl:
-                push    af
-                ld      a, (RAMAD0 + 1)     ; page 1's RAM
-wa_seg_set_tmpl:
-                push    bc
-                push    de
-                push    hl
-                push    ix
-                ld      h, $40
-                call    ENASLT
-                pop     ix
-                pop     hl
-                pop     de
-                pop     bc
-                pop     af
-                ret
-p1_blit_end:
 
 ; res_print_tmpl -- body for the resident $-string print routine, relocated to RES_PRINT ($F1C9) by
 ; install_res_print (§9.2/§9.3(ii)). The kernel CALLs $F1C9 with DE -> a '$'-terminated string. Emits each
@@ -1155,11 +1146,6 @@ p1_blit_end:
 ; $F1D5 that nothing here declares.
 ; Evidence: evidence/DSKERR_ownhandler.out.
 ;   in:  DE -> '$'-terminated string ; out: DE past the '$', A=$24, others as Z80 CP; page 1 on the disk ROM
-res_print_tmpl:
-                call    WA_JMPTAB       ; $F368: page 1 to the disk ROM
-                jp      rp_rom
-res_print_end:
-
 ; install_res_print -- copies res_print_tmpl to RES_PRINT ($F1C9). Reached by a `call` from build_resident
 ; (init.asm), as install_f365 is.
 install_res_print:
@@ -1170,10 +1156,12 @@ install_res_print:
                 ; Evidence: evidence/dskent_drvtbl.out.
                 ld      hl, (DRVCNT)        ; L = the drive count, H = DRVTBL+0 = our slot
                 ld      ($FB21), hl
-                ld      hl, res_print_tmpl
-                ld      de, RES_PRINT
-                ld      bc, res_print_end - res_print_tmpl
-                ldir
+                call    put_block
+                dw      res_print_end - res_print_tmpl, RES_PRINT
+res_print_tmpl:
+                call    WA_JMPTAB       ; $F368: page 1 to the disk ROM
+                jp      rp_rom
+res_print_end:
                 ret
 
 ; seldsk_drv_body -- the $50D5 kernel SELDSK-time entry (tier2-m17-spec.md). The relocated kernel CALLs

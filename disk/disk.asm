@@ -151,6 +151,12 @@ DISK_BUILD      equ     1   ; D-FATENG Option 2: the shared FAT body
     IF (RES_PRINT + (res_print_end - res_print_tmpl) > RES_PRINT + 13) or (P1_BLIT < RES_PRINT + 13) or (P1_BLIT + (p1_blit_end - p1_blit_tmpl) > $F22C)  ; $F1D6-$F22B, nothing else's
                 db      DISK_P1_BLIT_OUTSIDE_ITS_FIXED_AREA_RUN
     ENDIF
+    IF (DOS_F340 - (DSK_CURDRV + 1)) or (FAT_IMG - (IMG_ST + 1))
+CELLS_CLEARED_TOGETHER: equ set_ramad_and_img_flush_count_on_these_neighbours
+    ENDIF
+    IF (G_DRV - (TIMI_SAVE + 5))
+G_DRV_FOLLOWS_TIMI_SAVE: equ g_init_stores_G_DRV_through_timi_keeps_DE
+    ENDIF
     IF XFER + (xb_end - xb_blk) > $F155                 ; the transfer block within its declared $F0C5..$F154
                 db      DISK_XFER_BLOCK_PAST_F154
     ENDIF
@@ -164,6 +170,6 @@ DISK_BUILD      equ     1   ; D-FATENG Option 2: the shared FAT body
     IF RDBLK_DST + 2 - WRBLK_REQ
                 db      DISK_S6E_CELLS_OVERRUN_THEIR_NEIGHBOURS
     ENDIF
-    IF BR6_RAM + (br6_end - br6_tmpl) > DOS_RESV_TOP    ; the page-3 bridges' reservation
+    IF INT_H_HIRAM + (int_h_hiram_end - int_h_hiram_tmpl) > DOS_RESV_TOP    ; the page-3 bridges' reservation
                 db      DISK_SLOT_BRIDGES_OVERRUN_DOS_RESV_TOP
     ENDIF
