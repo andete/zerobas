@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (152)
+## Open (145)
 
 ### TIER 1 (12)
 
@@ -23,13 +23,12 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-TRSPEC — Elephant / goldfish spec pages for the MSX turbo R BIOS calls** -> [D-TRSPEC](todo/open/D-TRSPEC.md) <!-- item:open/D-TRSPEC -->
 - [ ] **D-KWSPEC — Elephant / goldfish spec pages for the BASIC keywords** -> [D-KWSPEC](todo/open/D-KWSPEC.md) <!-- item:open/D-KWSPEC -->
 
-### TIER 2 (6)
+### TIER 2 (5)
 
 - [ ] **D-HOOKSET — About 40 hooks that both references call and our BASIC does not** -> [D-HOOKSET](todo/open/D-HOOKSET.md) <!-- item:open/D-HOOKSET -->
 - [ ] **D-TESTSTRATEGY — Formalise the test strategy at a high level, then optimise the whole test system** -> [D-TESTSTRATEGY](todo/open/D-TESTSTRATEGY.md) <!-- item:open/D-TESTSTRATEGY -->
 - [ ] **D-SPACETOOL — Z80 space tooling over pasmo: the placer, then one space scout over every image** -> [D-SPACETOOL](todo/open/D-SPACETOOL.md) <!-- item:open/D-SPACETOOL -->
 - [ ] **D-RTYCNTERR — Under MS-BASIC the disk ROM keeps its disk-error code in $FC9A (RTYCNT)** -> [D-RTYCNTERR](todo/open/D-RTYCNTERR.md) <!-- item:open/D-RTYCNTERR -->
-- [ ] **D-CBIOSTURBOR — A turbo R C-BIOS machine to stage the turbo R BIOS calls on** -> [D-CBIOSTURBOR](todo/open/D-CBIOSTURBOR.md) <!-- item:open/D-CBIOSTURBOR -->
 - [ ] **D-BASICPAR — BASIC at the reference's size, in the reference's places, on MSX1, MSX2, MSX2+ and turbo R** -> [D-BASICPAR](todo/open/D-BASICPAR.md) <!-- item:open/D-BASICPAR -->
 
 ### TIER 3 (2)
@@ -58,7 +57,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **There is no single RAM map, and that makes every RAM question expensive** -> [X-THERE-IS-NO-SINGLE-RAM-MAP](todo/open/X-THERE-IS-NO-SINGLE-RAM-MAP.md) <!-- item:open/X-THERE-IS-NO-SINGLE-RAM-MAP -->
 - [ ] **Tokenised LOAD costs more per byte than the reference, and that is not the interpretation gap** -> [X-TOKENISED-LOAD-IS-5-8-THE](todo/open/X-TOKENISED-LOAD-IS-5-8-THE.md) <!-- item:open/X-TOKENISED-LOAD-IS-5-8-THE -->
 
-### TIER 6 (70)
+### TIER 6 (69)
 
 - [ ] **D-PLAYERRNEXT — After a PLAY that failed in its second voice, the VG-8020's next PLAY fails too** -> [D-PLAYERRNEXT](todo/open/D-PLAYERRNEXT.md) <!-- item:open/D-PLAYERRNEXT -->
 - [ ] **D-FNAMEODD — two odd file names: `":"` without a disk, and `"A B"` with one** -> [D-FNAMEODD](todo/open/D-FNAMEODD.md) <!-- item:open/D-FNAMEODD -->
@@ -69,7 +68,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-LPTFIELD — FIELD on a file opened to LPT: raises 61 (Bad file mode); the reference 5** -> [D-LPTFIELD](todo/open/D-LPTFIELD.md) <!-- item:open/D-LPTFIELD -->
 - [ ] **D-FPMULBCD — fp_mul with an invalid BCD digit (> 9): the new loop's leftmost cell can differ** -> [D-FPMULBCD](todo/open/D-FPMULBCD.md) <!-- item:open/D-FPMULBCD -->
 - [ ] **D-TMORDER — A type mismatch is raised at a different point of the expression than on the VG-8020** -> [D-TMORDER](todo/open/D-TMORDER.md) <!-- item:open/D-TMORDER -->
-- [ ] **D-BRIDGEIX — The host subrom bridge keeps IX (and A, F) the way the machine does not** -> [D-BRIDGEIX](todo/open/D-BRIDGEIX.md) <!-- item:open/D-BRIDGEIX -->
 - [ ] **D-TAPINBLK — $72D4 past a block's end, and $72E9 with no tape** -> [D-TAPINBLK](todo/open/D-TAPINBLK.md) <!-- item:open/D-TAPINBLK -->
 - [ ] **D-BIOSSCRATCH — Undocumented registers after SNSMAT / GTTRIG / GTSTCK / CLRSPR** -> [D-BIOSSCRATCH](todo/open/D-BIOSSCRATCH.md) <!-- item:open/D-BIOSSCRATCH -->
 - [ ] **D-RECHOLE — A never-written random record reads the CF-3300's stale sector buffer; here it blanks** -> [D-RECHOLE](todo/open/D-RECHOLE.md) <!-- item:open/D-RECHOLE -->
@@ -131,14 +129,13 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-F1D6CELLS — something uses $F1D6..$F1D8 that no RAM map declares** -> [D-F1D6CELLS](todo/open/D-F1D6CELLS.md) <!-- item:open/D-F1D6CELLS -->
 - [ ] **D-KERNELCALSLT — The CF-3300 kernel reaches DSKCHG / DSKIO through page-0 CALSLT; ours calls them directly** -> [D-KERNELCALSLT](todo/open/D-KERNELCALSLT.md) <!-- item:open/D-KERNELCALSLT -->
 
-### APPARATUS (22)
+### APPARATUS (21)
 
 - [ ] **refcache-check goes red on the calendar, and the retry arm calls it real** -> [X-REFCACHE-CHECK-GOES-RED-ON-THE](todo/open/X-REFCACHE-CHECK-GOES-RED-ON-THE.md) <!-- item:open/X-REFCACHE-CHECK-GOES-RED-ON-THE -->
 - [ ] **Battery and knife scores taken while the host was in Maintenance Sleep are suspect** -> [X-ANY-BATTERY-OR-KNIFE-SCORE-TAKEN](todo/open/X-ANY-BATTERY-OR-KNIFE-SCORE-TAKEN.md) <!-- item:open/X-ANY-BATTERY-OR-KNIFE-SCORE-TAKEN -->
 - [ ] **A hand-written error-message alphabet is a blind spot, and 19 probes carry one** -> [X-A-HAND-WRITTEN-ERROR-MESSAGE-ALPHABET](todo/open/X-A-HAND-WRITTEN-ERROR-MESSAGE-ALPHABET.md) <!-- item:open/X-A-HAND-WRITTEN-ERROR-MESSAGE-ALPHABET -->
 - [ ] **Capture on a done sentinel: the program announces completion instead of fixed-time budgets** -> [X-CAPTURE-ON-A-DONE-SENTINEL](todo/open/X-CAPTURE-ON-A-DONE-SENTINEL.md) <!-- item:open/X-CAPTURE-ON-A-DONE-SENTINEL -->
 - [ ] **A rule witnessed only by a deferred error is witnessed by nothing; one shipped guard was** -> [X-A-RULE-WITNESSED-ONLY-BY-A](todo/open/X-A-RULE-WITNESSED-ONLY-BY-A.md) <!-- item:open/X-A-RULE-WITNESSED-ONLY-BY-A -->
-- [ ] **D-DUPSPAN2 — The 28 aliases it shipped have no per-site row set** -> [D-DUPSPAN2](todo/open/D-DUPSPAN2.md) <!-- item:open/D-DUPSPAN2 -->
 - [ ] **A probe with an honest rc that no battery collects is not an oracle** -> [X-A-PROBE-WITH-AN-HONEST-RC](todo/open/X-A-PROBE-WITH-AN-HONEST-RC.md) <!-- item:open/X-A-PROBE-WITH-AN-HONEST-RC -->
 - [ ] **A linear predecessor walk stops at ENDIF and calls it an instruction** -> [X-A-LINEAR-PREDECESSOR-WALK-STOPS-AT](todo/open/X-A-LINEAR-PREDECESSOR-WALK-STOPS-AT.md) <!-- item:open/X-A-LINEAR-PREDECESSOR-WALK-STOPS-AT -->
 - [ ] **Two fat-error gaps left by the 8-of-8 closure** -> [X-TWO-FAT-ERROR-GAPS-LEFT-BY](todo/open/X-TWO-FAT-ERROR-GAPS-LEFT-BY.md) <!-- item:open/X-TWO-FAT-ERROR-GAPS-LEFT-BY -->
@@ -156,12 +153,8 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **A trailing blank at end of line is not measurable through the keyboard** -> [X-A-TRAILING-BLANK-AT-END-OF](todo/open/X-A-TRAILING-BLANK-AT-END-OF.md) <!-- item:open/X-A-TRAILING-BLANK-AT-END-OF -->
 - [ ] **D-CASTAILROWS — The tokenised tape reader's failure exits have no row** -> [D-CASTAILROWS](todo/open/D-CASTAILROWS.md) <!-- item:open/D-CASTAILROWS -->
 
-### BUDGET (9)
+### BUDGET (5)
 
-- [ ] **D-ROMSIZE — Bring the ROM footprint toward the reference's** -> [D-ROMSIZE](todo/open/D-ROMSIZE.md) <!-- item:open/D-ROMSIZE -->
-- [ ] **D-PAGE2ISLAND — Tenants mapped into page 2 ($8000-$BFFF), for audited tenants only** -> [D-PAGE2ISLAND](todo/open/D-PAGE2ISLAND.md) <!-- item:open/D-PAGE2ISLAND -->
-- [ ] **D-LONGRUN — The carve inventory: the mechanical family is small, ~20-40 B, none in one piece** -> [D-LONGRUN](todo/open/D-LONGRUN.md) <!-- item:open/D-LONGRUN -->
-- [ ] **D-NGRAM — Exact repeated instruction sequences: req_letter shipped (-50 B), three candidates left** -> [D-NGRAM](todo/open/D-NGRAM.md) <!-- item:open/D-NGRAM -->
 - [ ] **IXH / IXL / IYH / IYL: no gain on size (2 B), unmeasured on speed** -> [X-IXH-IXL-IYH-IYL-MEASURED](todo/open/X-IXH-IXL-IYH-IYL-MEASURED.md) <!-- item:open/X-IXH-IXL-IYH-IYL-MEASURED -->
 - [ ] **ems_typecheck's two pop de are provably unnecessary (knife K-MD2 moved 0 of 9 rows)** -> [X-A-2-B-CARVE-WITH-ITS](todo/open/X-A-2-B-CARVE-WITH-ITS.md) <!-- item:open/X-A-2-B-CARVE-WITH-ITS -->
 - [ ] **clone_scout prices label blocks, so a routine split by an interior label is priced too low** -> [X-CLONE-SCOUT-PRICES-LABEL-BLOCKS-SO](todo/open/X-CLONE-SCOUT-PRICES-LABEL-BLOCKS-SO.md) <!-- item:open/X-CLONE-SCOUT-PRICES-LABEL-BLOCKS-SO -->
@@ -190,8 +183,15 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **The last three unattributed keywords (CLOAD, CSAVE, INKEY$) are an apparatus price, not a method** -> [X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE](todo/open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE.md) <!-- item:open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (316)
+## Done (323)
 
+- [x] **D-BRIDGEIX — The host subrom bridge keeps IX (and A, F) the way the machine does not** -> [D-BRIDGEIX](todo/done/D-BRIDGEIX.md) <!-- item:done/D-BRIDGEIX -->
+- [x] **D-CBIOSTURBOR — A turbo R C-BIOS machine to stage the turbo R BIOS calls on** -> [D-CBIOSTURBOR](todo/done/D-CBIOSTURBOR.md) <!-- item:done/D-CBIOSTURBOR -->
+- [x] **D-PAGE2ISLAND — Tenants mapped into page 2 ($8000-$BFFF), for audited tenants only** -> [D-PAGE2ISLAND](todo/done/D-PAGE2ISLAND.md) <!-- item:done/D-PAGE2ISLAND -->
+- [x] **D-DUPSPAN2 — The 28 aliases it shipped have no per-site row set** -> [D-DUPSPAN2](todo/done/D-DUPSPAN2.md) <!-- item:done/D-DUPSPAN2 -->
+- [x] **D-NGRAM — Exact repeated instruction sequences: req_letter shipped (-50 B), three candidates left** -> [D-NGRAM](todo/done/D-NGRAM.md) <!-- item:done/D-NGRAM -->
+- [x] **D-ROMSIZE — Bring the ROM footprint toward the reference's** -> [D-ROMSIZE](todo/done/D-ROMSIZE.md) <!-- item:done/D-ROMSIZE -->
+- [x] **D-LONGRUN — The carve inventory: the mechanical family is small, ~20-40 B, none in one piece** -> [D-LONGRUN](todo/done/D-LONGRUN.md) <!-- item:done/D-LONGRUN -->
 - [x] **D-S16PREEXIST — Three differences the S16 rows found, present on HEAD's ROM too** -> [D-S16PREEXIST](todo/done/D-S16PREEXIST.md) <!-- item:done/D-S16PREEXIST -->
 - [x] **D-SPRBASE0 — In SCREEN 0, ATRBAS / PATBAS read 0** -> [D-SPRBASE0](todo/done/D-SPRBASE0.md) <!-- item:done/D-SPRBASE0 -->
 - [x] **D-KANJISTMT — The kanji text mode (`CALL KANJI`) of MSX2+ and turbo R is missing** -> [D-KANJISTMT](todo/done/D-KANJISTMT.md) <!-- item:done/D-KANJISTMT -->

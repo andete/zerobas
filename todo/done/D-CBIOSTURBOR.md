@@ -1,4 +1,4 @@
-- [ ] **D-CBIOSTURBOR — A turbo R C-BIOS machine to stage the turbo R BIOS calls on**
+- [x] **D-CBIOSTURBOR — A turbo R C-BIOS machine to stage the turbo R BIOS calls on**
       🎚️ TIER 2 — after the first D-CBIOSMSX2FIX fixes.
       🤖 **AUTONOMOUS** — Joost 2026-12-22 said yes to the first target at the recommended size (the last paragraph).
       🧭 **JOOST 2026-12-21** (D-MSX2STAGE question 5): turbo R alongside MSX2 -- the staging area plans a turbo R
@@ -47,3 +47,4 @@
         measured on the FS-A1GT ([`xmidi.py`](../../evidence/xmidi.py), in msxtr-acceptance). Illusion City offers its MIDI choice.
       ⏭ LEFT:
         The BIOS's copy in RAM for DRAM mode: D-TRDRAM. The recording rate has its own item, D-PCMRECRATE.
+      ✅ **CLOSED 2026-12-26**: all eight parts are done; what was left has its own items (D-TRDRAM, D-PCMRECRATE).

@@ -1,4 +1,4 @@
-- [ ] **D-LONGRUN — The carve inventory: the mechanical family is small, ~20-40 B, none in one piece**
+- [x] **D-LONGRUN — The carve inventory: the mechanical family is small, ~20-40 B, none in one piece**
       (Re-run 2026-09-17.)
       🤖 **AUTONOMOUS** — a carve inventory; ROM-budget items carve freely (marked 2026-12-05: its old marker came from TODO.md prose that followed its stub, not from the item)
       🎚️ BUDGET — funding for TIER 1: this is what `PLAY`'s `X<var>;` is ~30 B
@@ -55,3 +55,4 @@
       that could pay in one piece.
       🧭 **JOOST 2026-12-08** ("standing items: move them to the roadmap"): the standing rule is now in
         [docs/roadmap.md](../../docs/roadmap.md) §6; this item stays open only for the work it still lists.
+      ✅ **CLOSED 2026-12-26**: room is no goal any more (Joost, 2026-12-26: BASIC fits), and BASIC was written anew after this inventory.

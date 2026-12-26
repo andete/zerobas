@@ -284,5 +284,5 @@ believing it.
   readout gives an unmodelled result a self-describing sentinel (`<UNREADABLE: …>` with the screen text), never a
   bucket that reads as "nothing"; `make error-alphabet-check` enforces it for error-alphabet classifiers. Existing
   sentinels convert when touched, never in a sweep.
-- **The carve routes measured shut** ([D-LONGRUN](../todo/open/D-LONGRUN.md)): the mechanical carve family is about
+- **The carve routes measured shut** ([D-LONGRUN](../todo/done/D-LONGRUN.md)): the mechanical carve family is about
   20-40 B and none of it in one piece; the `push de` + `push_lhs_frame` + `set_factyp_int_ret` run stays refused.

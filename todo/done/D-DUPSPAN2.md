@@ -1,4 +1,4 @@
-- [ ] **D-DUPSPAN2 — The 28 aliases it shipped have no per-site row set** Filed
+- [x] **D-DUPSPAN2 — The 28 aliases it shipped have no per-site row set** Filed
       2026-08-22, [`docs/spec-basic-dupspan2.md`](../../docs/spec-basic-dupspan2.md)
       §5.1. Eleven emulator batteries say the collapse broke nothing; none of
       them can say it was OBSERVABLE — a site nothing exercises stays green
@@ -202,3 +202,4 @@
       per-site row set for the other 27 aliases is still owed separately.
       🎚️ APPARATUS — per-site alias rows
       🤖 AUTONOMOUS — the reference or a gate settles it; finishable unattended (roster + count fixed 2026-08-26; the 21 knives remain, now priced).
+      ✅ **CLOSED 2026-12-26**: the aliases it wanted rows for were in the code before BASIC was written anew in December 2026; the recorded suites cover what is there now.

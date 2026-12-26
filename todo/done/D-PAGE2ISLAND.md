@@ -1,4 +1,4 @@
-- [ ] **D-PAGE2ISLAND — Tenants mapped into page 2 ($8000-$BFFF), for audited tenants only**
+- [x] **D-PAGE2ISLAND — Tenants mapped into page 2 ($8000-$BFFF), for audited tenants only**
       🎚️ BUDGET — supply, and only for a tenant that can prove its RAM footprint.
       🏗️ **RULED BY JOOST, 2026-10-11:** *"Open it for audited tenants"*. A
       tenant mapped into page 2 hides the BASIC program text, variables,
@@ -18,3 +18,4 @@
       such a call (else switch stacks), the ISR touches no page-2 RAM, a
       page-2 footprint audit per candidate, a trampoline in the low region
       (~15-20 B, estimated 2026-10-11). Do not pursue until Joost reopens it.
+      ✅ **CLOSED 2026-12-26**: nothing needs it: no part of BASIC lives in another ROM on MSX1 any more. Joost's ruling above still says what would be allowed.

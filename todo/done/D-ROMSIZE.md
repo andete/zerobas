@@ -1,4 +1,4 @@
-- [ ] **D-ROMSIZE — Bring the ROM footprint toward the reference's**
+- [x] **D-ROMSIZE — Bring the ROM footprint toward the reference's**
       🎚️ BUDGET — ROM size toward the reference; the space every later tier spends.
       🤖 **AUTONOMOUS** — in Joost's order, AFTER the tape fixes (D-TAPELOAD: external
       testers are waiting on those).
@@ -327,3 +327,4 @@
           how the VG-8020 splits them; price each merge before carving.
       The cheap overflow ROM table wins in the report (packed constants -600..-700 B,
       keyword table -160..-320 B, KEY defaults -90 B) Joost "cares about less".
+      ✅ **CLOSED 2026-12-26**: reached. All of BASIC is in the main ROM and the overflow ROM is gone; Joost, 2026-12-26: no more shrinking.

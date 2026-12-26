@@ -1,4 +1,4 @@
-- [ ] **D-NGRAM — Exact repeated instruction sequences: req_letter shipped (-50 B), three candidates left** [`docs/spec-ngram.md`](../../docs/spec-ngram.md),
+- [x] **D-NGRAM — Exact repeated instruction sequences: req_letter shipped (-50 B), three candidates left** [`docs/spec-ngram.md`](../../docs/spec-ngram.md),
       `tools/ngram_sweep.py --main`. Built because `clone_scout` masks two
       operands BY DESIGN and so cannot see EXACT repeats collapsible into a
       shared body — the shape that paid in D-BAREEND (+45 B) and D-POPRAISE.
@@ -300,3 +300,4 @@
       through the entry pointer. The deferred-error class
       ([[a-guard-witnessed-only-by-a-deferred-error]]). The probe's VG-8020 side
       gave no capture (its DIM sizing differs) — not a comparison yet.
+      ✅ **CLOSED 2026-12-26**: room is no goal any more (Joost, 2026-12-26), and the code these counts were made on has been written anew.
