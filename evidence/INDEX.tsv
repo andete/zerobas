@@ -4074,7 +4074,7 @@ evidence/mbtime_after.out	1192bf95f108	disk_probe_5e10.py			inferred	cite:todo/o
 evidence/mbtime_probe.py	1192bf95f108				n/a	
 evidence/mbtime_run.out	1192bf95f108	probes/disk/disk_probe_5e10.py			inferred	cite:disk/docs/fixed/5E10.md
 evidence/mc_layout_probe.py	4aaa085e8676				n/a	
-evidence/mclrange_measure.bas					n/a	
+evidence/mclrange_measure.bas	4ce78183abef				n/a	
 evidence/mclread_probe.out	7158346b8ce6	evidence/mclread_probe.py			stated	file
 evidence/mclread_probe.py	7158346b8ce6				n/a	
 evidence/mdr_probe.py	e7bc1cc26c52				n/a	
