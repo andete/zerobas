@@ -98,7 +98,7 @@ class Program:
         self.opaque_ranges = []   # (lo, hi, Opaque factory(addr) -> Opaque)
         self.declared_inline = {}  # addr -> n  (program's own claim, cross-checked)
         self.classifier = None    # addr -> category string for external targets
-        self.far_call_groups = {}  # addr -> group name ('overflow ROM', 'disk', ...) for counting
+        self.far_call_groups = {}  # addr -> group name ('disk', ...) for counting
         self.boundaries = set()   # addrs known to start an instruction or a datum
         self.ram_ranges = []      # (lo, hi) inclusive: writable memory (no code image)
         self.far_target_regs = {}  # addr -> pair ('IX'): a call to addr carries its real

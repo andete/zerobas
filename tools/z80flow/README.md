@@ -6,8 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 # z80flow — register contracts for zerobas
 
 Static Z80 control-flow and liveness analysis of the built images (the main
-ROM, `overflow.rom`, `disk.rom`; `sub2.rom` too for a tree from before D-SUB2RETIRE
-step 2f, 2026-11-04, which retired it). For every routine it infers its
+ROM and `disk.rom`). For every routine it infers its
 **contract**: what it reads on entry, what it changes, how it exits, and which
 of the registers it changes its callers actually read afterwards. Comparing the
 contracts of two builds finds the interface breaks a rewrite can introduce
@@ -88,7 +87,7 @@ describe:
   between, decoded from the build — and every one of those instructions must
   match its source line's mnemonic, with no `db` / `ds` / `include` / `IF` in
   between. Otherwise it is an error ("put a label closer"), never a guess.
-- A file assembled into several images (main and an overflow ROM) gets its markers
+- A file assembled into several images (main and the disk ROM) gets its markers
   applied in each.
 
 The kinds (full reference: `z80flow/annotate.py`):

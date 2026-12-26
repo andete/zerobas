@@ -21,19 +21,14 @@
 ; it leaves a double in DAC and FACTYP=8.
 ;
 ; Runtime errors (Overflow, Division by zero) are raised at once through raise_now
-; (basic/str-engine.asm), which does not return, also from an overflow ROM tenant.
+; (basic/str-engine.asm), which does not return.
 ; =============================================================================
 ; cmp16_bits (page-0 low region)
 ; =============================================================================
 ; Signed 16-bit compare HL(lhs) vs DE(rhs) -> A = 1 (lhs<rhs) / 2 (equal) /
 ; 4 (lhs>rhs). Leaf (no calls); clobbers A, HL, flags; DE preserved.
 ;
-; It lives in page 0 beside bcd_cmp, whose answers it shares: the float core runs
-; under the page-1 overflow ROM tenants too (overflow/mcl.asm). While a page-1 tenant runs,
-; main-ROM page 1 is switched out, so a `call` to a page-1 address would
-; execute overflow ROM bytes. Page 0 is mapped for both the page-1 interpreter
-; callers (ev_rel etc.) and the tenant's page-0 float routines. It is the transitive page-1
-; dependency the leaf audit missed (docs/spec-basic-overflow-rom-mathpack.md §4).
+; Its answers are bcd_cmp's.
 cmp16_bits:
                 ld      a,h
                 cp      d
@@ -664,9 +659,7 @@ sdivmod:
 
 ; --- neg_de_hl: HL = 0 - DE, with `sbc hl,de`'s flags (P/V = int16 overflow,
 ; the one ev_f_neg reads). Unlike float.asm's neg_de, which negates DE in place
-; and keeps HL, this leaves the result in HL. Must stay last in this file:
-; ovfcall.asm's header rests on this file ending in `ret` (nothing may fall
-; forward into ovf_call). A untouched.
+; and keeps HL, this leaves the result in HL. A untouched.
 neg_de_hl:
                 ld      hl,0
                 or      a

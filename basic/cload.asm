@@ -42,6 +42,14 @@ ex_run:
 
 ; A Disk BASIC handler frees its string argument's temporary through it (MSX2
 ; Technical Handbook ch.2). Body: zb_frestr (basic/files.asm).
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    19
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    4
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $67D0 - $, $00
 frestr_ent:     jp      zb_frestr           ; $67D0
 

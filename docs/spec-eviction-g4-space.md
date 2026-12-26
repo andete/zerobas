@@ -35,7 +35,7 @@ the best target — VERIFIED, correcting the survey:**
   to the fatprim **body labels that already exist sub-locally** (the shared
   `fat-prim-body.inc`, included in the sub-ROM), so co-located after fatprim they become
   **sub-local calls with no rewiring** — the exact mechanism the landed **`dirverb`**
-  eviction already uses ([overflow/overflow.asm `ovf_p1_ping`](../overflow/overflow.asm): "a RAM+BIOS leaf whose bodies
+  eviction already uses (overflow/overflow.asm `ovf_p1_ping`: "a RAM+BIOS leaf whose bodies
   call the Phase-1 fatprim primitives sub-locally, placed AFTER fatprim").
 - `fch_select` (the one true straddle the survey flagged) is called by the **resident
   driver** (`gp_common`/`ex_field`), which **stays resident** — it is on the resident side
@@ -74,7 +74,7 @@ G4 tightly at +530 — riskier, relies on the full DRY; **not recommended**.)
 
 ## 3. Design — #1 rand-io tenant (the `dirverb` clone)
 
-- **Placement:** a new sub page-1 body `sub/randio.asm`, `include`d in [overflow/overflow.asm](../overflow/overflow.asm)
+- **Placement:** a new sub page-1 body `sub/randio.asm`, `include`d in overflow/overflow.asm
   **after `fatprim.asm`** (so `call read_sector` etc. resolve to the sub-local bodies) and
   after `dirverb`. Add to Makefile `OVF_PARTS` (the [[makefile-subparts-stale-tenant]]
   trap) + `DEPS`.

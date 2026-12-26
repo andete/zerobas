@@ -249,13 +249,6 @@ def main():
         nominal = n * (len(g) - 1)
         total_nom += nominal
         vs = [(s, *verdict(s)) for s in g]
-        # Region contract, which neither the sweep nor the decoder sees: main
-        # low ($2781-$3FFF) is switched out under a sub page-0 tenant and main
-        # page 1 ($4000-$7FFF) under a sub page-1 tenant.  Aliasing a low label
-        # onto a page-1 address hands every page-1 tenant that reaches it an
-        # address that is not there, and vice versa.  `--samereg` prices the
-        # carve that cannot have that problem, rather than one that depends on
-        # check_tenant_closure agreeing.
         # canonical = the member we keep: one that cannot be aliased away if
         # there is one, otherwise the one with most `jr` callers.
         keepers = [t for t in vs if t[1] not in ("SAFE", "SAFE-JP")]

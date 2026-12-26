@@ -73,7 +73,7 @@ either ([control-stack.md](control-stack.md)): `PRINT FRE(0)` on a fresh machine
 
 **Still different**, each listed with its value in the probe: `POINT`'s two arguments (8 less), the subscripts of `VARPTR`, `SWAP`, `DIM` and an
 assignment's target (2 to 4 less), and the arguments of `FOR`'s `TO` and `STEP`, `TAB`, `SPC`, `PRINT USING`, `ON`, `POKE`, `OUT`, `ERROR` and `CLEAR`
-(2 to 10 bytes); `COLOR`, `WIDTH` and `KEY` (24 to 30 more) read theirs in the overflow ROM.
+(2 to 10 bytes); `KEY`'s text (12 more).
 
 ## Tests
 

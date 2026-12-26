@@ -661,7 +661,7 @@ different mechanism. Two rows apart from a row (`t.om.r256`) that does move.
 K-LP1 cuts three bytes out of `basic/arrays.asm` — main, **page-0 low** — and
 `overflow.rom` moved, `6a493e36` → `16f7eae7`. K-LP2 and K-LP3 cut `basic/missing.asm`
 — main, **page 1** — and `overflow.rom` did **not** move. The mechanism is
-[`overflow/basic-resident-abi.inc`](../overflow/basic-resident-abi.inc), a GENERATED file:
+`overflow/basic-resident-abi.inc`, a GENERATED file:
 `tools/gen_resident_abi.py` rebuilds it from `build/basic-reloc.sym` on every
 build, and its twelve `equ`s are low-region main addresses. Shift the low region
 and the sub-ROM's imports shift with it.

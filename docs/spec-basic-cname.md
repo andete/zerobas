@@ -110,7 +110,7 @@ tcn_skip:
 The new loop no longer calls `is_ident_cont`. **`basic/vars.asm` is not included
 by `overflow/overflow.asm`**, so `basic/tokenise.inc tk_call_name` is
 the *only* caller of the sub-local clone at
-[`overflow/overflow.asm sis_spin`](../overflow/overflow.asm) — removing the call orphans it, and
+`overflow/overflow.asm sis_spin` — removing the call orphans it, and
 `make basic-reloc`'s hard dead-code gate (0 dead, **both** builds) fails the
 build rather than shipping it. The clone and its `siic_no` tail are **deleted**:
 16 bytes.
@@ -124,7 +124,7 @@ three of its callers and is **not touched**.
 
 ### 3.2 Scope — sub-ROM only, asserted by hash
 
-`basic/tokenise.inc` is included by [`overflow/overflow.asm sis_spin`](../overflow/overflow.asm) and
+`basic/tokenise.inc` is included by `overflow/overflow.asm sis_spin` and
 nothing else, and the second edit is inside `overflow/overflow.asm` itself. So both main
 ROMs must come out **byte-identical** to HEAD:
 

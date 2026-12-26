@@ -174,8 +174,7 @@ All in [basic/graphics.asm](../../basic/graphics.asm). Everything in video memor
 - `ex_put_sprite` is `PUT SPRITE`: `CALATR` for the place of the four bytes, `RDVRM` and `WRTVRM` for each part as it is read, and
   `GSPSIZ` before the pattern.
 - `ON SPRITE GOSUB` is parsed by `ex_on_sprite` in
-  [basic/trapstmt.asm](../../basic/trapstmt.asm) (the main ROM's low region since
-  2026-11-04; the second overflow ROM's from 2026-10-21), which arms the handler; the once-per-frame collision check is
+  [basic/trapstmt.asm](../../basic/trapstmt.asm) (the main ROM), which arms the handler; the once-per-frame collision check is
   the BIOS interrupt's, as on the reference ([interrupts-and-traps.md](../concepts/interrupts-and-traps.md)).
 
 ## Related concepts

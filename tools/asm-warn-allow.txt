@@ -106,14 +106,12 @@ main basic/biosfnk.asm unused nsx_px
 main basic/cload.asm unused frestr_ent
 main basic/expr.asm unused basicint_4ef8
 main basic/expr.asm unused frmevl_ent
-main basic/expr.asm unused str_eval_desc
 main basic/field.asm unused basicint_73e5
 main basic/field.asm unused binl_run
 main basic/field.asm unused gp_raise
 main basic/field.asm unused ms_crdo
 main basic/files.asm unused basicint_6cf3
 main basic/files.asm unused basicint_6f1d
-main basic/files.asm unused bp_ret
 main basic/files.asm unused ms_bakuback
 main basic/files.asm unused ms_filidx
 main basic/files.asm unused ms_namfil
@@ -126,10 +124,8 @@ main basic/interp.asm unused error_ent
 main basic/interp.asm unused raise_error_forced
 main basic/interp.asm unused readyr
 main basic/interp.asm unused stmt_ret
-main basic/island-0b18.asm unused ovf_isr_main
 main basic/main.asm unused __MEAS_LOW_END
 main basic/main.asm unused __MEAS_PAGE1_END
-main basic/main.asm unused stk_room
 main basic/program.asm unused rp_brk_run
 main basic/pubent-frcsng.inc unused zb_frcsng
 main basic/pubent-getbyt.inc unused conint_ent
@@ -144,8 +140,3 @@ main basic/tape.asm unused cld_store
 main basic/vars.asm unused chrgtr_ent
 main basic/vars.asm unused ms_uhl_ent
 main basic/vars.asm unused newstt
-overflow overflow/overflow.asm unused DISK_BUILD
-overflow overflow/overflow.asm unused __MEAS_OVF_P0_END
-overflow overflow/overflow.asm unused __MEAS_OVF_P1_END
-overflow overflow/overflow.asm unused ovf_p0_table
-overflow overflow/overflow.asm unused ovf_p1_table

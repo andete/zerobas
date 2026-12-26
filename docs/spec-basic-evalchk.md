@@ -426,7 +426,7 @@ fault and an int16 overflow in one expression. ⚠️ **The count is stated as
 | `disk.rom` | `2c630d3d…` | **HOLDS** |
 
 ⚠️ **The hold was worked out, not assumed.** The sub build's ONLY dependency on
-main addresses is [`overflow/basic-resident-abi.inc`](../overflow/basic-resident-abi.inc),
+main addresses is `overflow/basic-resident-abi.inc`,
 generated from `$(RELOC_SYM)` by `tools/gen_resident_abi.py`. It contains
 **11 equates and every one is below `$4000`** (`fp_add $34B7` … `vars_reset
 $3DAD`) — the low region, which this slice does not touch. A page-1-only change

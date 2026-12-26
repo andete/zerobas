@@ -3,16 +3,14 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """Build the small BASIC: one ROM at $4000 with what a loader program uses, build/loader.rom.
 
-It is made from the sources of the full BASIC (basic/ and overflow/, with their build switches applied) and has
-no source of its own except loader/pieces.asm. Starting at `init`, every routine that is called, jumped to,
+It is made from the sources of the full BASIC (basic/) and has no
+source of its own except loader/pieces.asm. Starting at `init`, every routine that is called, jumped to,
 named in a table or fallen into is taken along, except the entry points in LEFT_OUT: those give error 2.
 
-  - A call from one of the two ROMs to the other becomes a direct call.
   - A routine in loader/pieces.asm replaces the one of the same name.
   - A routine that is only a jump disappears, `call X / ret` is `jp X`, and a jump to the next line goes.
   - `ld a,<error> / jp raise_error` is there once for each error, and of two equal routines there is one.
   - Code behind a jump without a label of its own is left out: only its address counts, in the full ROM.
-  - The number of a routine in the second ROM becomes its address.
   - The labels at_XXXX in loader/pieces.asm go to that address; small routines fill the gap before it.
   - A test in the sources that a table must stay within a 256-byte page is made again on the result.
 
@@ -26,7 +24,6 @@ one image for each variant: build/prompt-c-bios.rom, and _br, _eu and _jp.
 """
 from __future__ import annotations
 
-import collections
 import os
 import re
 import subprocess
@@ -46,8 +43,7 @@ VARIANT = "build/cbios_with_basic%s.rom"
 SHORTEST = 100
 IND = " " * 16
 
-TOPS = {"m": ("cbios/src/main_msx1_eu_basic.asm", "build/zerobas-main-eu.sym"),
-        "s": ("overflow/overflow.asm", "build/overflow.sym")}
+TOP = ("cbios/src/main_msx1_eu_basic.asm", "build/zerobas-main-eu.sym")
 
 # Statements, functions and clauses that are not in the small BASIC: error 2.
 LEFT_OUT = set("""
@@ -66,11 +62,8 @@ str_dski fn_bin fn_oct fn_mkd fn_mki fn_mks
 # With a prompt these are in it.
 PROMPT_IN = set("ex_list ex_cont ex_delete ".split())
 
-# Both ROMs have a routine of this name, for the same job here: the main ROM's is taken.
-ONE_JOB = {"pchar"}
-
 # Work the small BASIC does not do: a call to one of these is left out.
-NO_CALL = set("show_title lpt_flush try_ovf_slot ".split())
+NO_CALL = set("show_title lpt_flush ".split())
 
 # Lines taken out, as runs of lines.
 # The devices of cartridges (basic/extdev.asm) are not in the small BASIC: these runs go wherever they stand.
@@ -180,7 +173,7 @@ class Rom:
             fail(f"{top}: the routines read are not those of {symfile}; build again")
 
     def find(self, name, src):
-        for d in (os.path.dirname(src), ".", "basic", "overflow", "cbios/src", "cbios/derived/asm"):
+        for d in (os.path.dirname(src), ".", "basic", "cbios/src", "cbios/derived/asm"):
             p = os.path.normpath(os.path.join(d, name))
             if os.path.exists(p):
                 return p
@@ -260,7 +253,7 @@ def tested(src, i):
 
 class Loader:
     def __init__(self, prompt=False):
-        self.rom = {k: Rom(*v) for k, v in TOPS.items()}
+        self.rom = Rom(*TOP)
         self.own, self.fixed, self.own_names = pieces("loader/pieces.asm")
         self.left_out = LEFT_OUT
         if prompt:
@@ -270,11 +263,6 @@ class Loader:
             more, _, names = pieces("loader/prompt.asm")
             self.own_names.update((n, i + len(self.own)) for n, i in names.items())
             self.own += more
-        self.tenant = {}
-        for ln in open("overflow/overflow.asm"):
-            m = re.match(r"\s+jp\s+(\w+)\s*;.*?OVF_IDX_(\w+)", ln)
-            if m:
-                self.tenant[m[2]] = m[1]
         self.todo, self.done, self.left, self.consts = [], {}, set(), {}
         self.bios = symbols(IMAGE_LST)
 
@@ -286,161 +274,105 @@ class Loader:
             return all(DATA.match(x) for x in body) or bool(re.search(r"_inl[01]$", (["", ""] + body)[-2]))
         return bool(LEAVES.match(body[-1]))
 
-    def following(self, k, x):
-        o = self.rom[k].order
+    def following(self, x):
+        o = self.rom.order
         i = o.index(x) + 1
         return o[i] if i < len(o) else None
 
-    def same(self, x):
-        """Both ROMs have this routine, and it is the same one."""
-        a, b = self.rom["m"].body.get(x), self.rom["s"].body.get(x)
-        if a is None or a != b:
-            return False
-        if self.ends(a):
-            return True
-        n = self.following("m", x)
-        return n == self.following("s", x) and self.same(n)
-
-    def want(self, k, x):
+    def want(self, x):
         """The label of a routine; it is taken along, unless it is left out."""
         if x in self.left_out:
             self.left.add(x)
             return x
-        if x in self.own_names:
-            if ("own", self.own_names[x]) not in self.done:
-                self.done["own", self.own_names[x]] = None
-                self.todo.append(("own", self.own_names[x]))
-            return x
-        if k == "s" and x in ONE_JOB:
-            k = "m"
-        m, s = self.rom["m"].body, self.rom["s"].body
-        if k == "m" and x in m and x in s and any("OVF_IDX_" in ln for ln in m[x]):
-            k = "s"                         # main's is the crossing to the routine itself
-        elif x not in self.rom[k].body or (k == "s" and self.same(x)):
-            k = "m" if k == "s" else "s"
-        if (k, x) not in self.done:
-            self.done[k, x] = None
-            self.todo.append((k, x))
-        return self.label(k, x)
-
-    def label(self, k, x):
-        if k == "s" and x in self.rom["m"].body and not any("OVF_IDX_" in ln for ln in self.rom["m"].body[x]):
-            return "s_" + x
+        key = self.own_names.get(x, x)      # a piece's number, or the routine's name
+        if key not in self.done:
+            self.done[key] = None
+            self.todo.append(key)
         return x
 
-    def is_code(self, k, x, depth=0):
-        if x in self.rom["m"].body or x in self.rom["s"].body or x in self.own_names:
+    def is_code(self, x, depth=0):
+        if x in self.rom.body or x in self.own_names:
             return True
-        e = self.rom[k].equ.get(x)
-        return bool(e) and depth < 8 and any(self.is_code(k, i, depth + 1) for i in IDENT.findall(e)
+        e = self.rom.equ.get(x)
+        return bool(e) and depth < 8 and any(self.is_code(i, depth + 1) for i in IDENT.findall(e)
                                              if i.lower() not in NOT_NAMES and i != x)
 
-    def name(self, k, x):
-        r = self.rom[k]
+    def name(self, x):
+        r = self.rom
         if x in self.own_names or x in self.left_out or x in r.body:
-            return self.want(k, x)
-        if k == "s" and x.startswith("p0_"):        # a main-ROM routine, as the overflow ROM names it
-            return self.name("m", x[3:])
+            return self.want(x)
         if x in r.equ:
-            n = x
-            if k == "s" and x in self.rom["m"].equ and r.sym.get(x) != self.rom["m"].sym.get(x):
-                n = "s_" + x
-            if n not in self.consts:
-                self.consts[n] = "0"
-                self.consts[n] = self.names(k, r.equ[x]) if self.is_code(k, x) else "$%04X" % r.sym[x]
-            return n
-        other = self.rom["s" if k == "m" else "m"]
-        if x in other.body:
-            return self.want(k, x)
+            if x not in self.consts:
+                self.consts[x] = "0"
+                self.consts[x] = self.names(r.equ[x]) if self.is_code(x) else "$%04X" % r.sym[x]
+            return x
         if x in self.bios:                          # C-BIOS, as built without a BASIC
             self.consts[x] = "$%04X" % self.bios[x]
             return x
         fail(f"unknown name {x}")
 
-    def names(self, k, text):
-        text = re.sub(r"OVF_ENTRY_BASE_P\d ?\+ ?3\*OVF_IDX_(\w+)", lambda m: self.tenant[m[1]], text)
+    def names(self, text):
         parts = re.split(r"(\"[^\"]*\"|(?<![fF])'[^']*')", text)
         return "".join(p if i % 2 else IDENT.sub(
-            lambda m: m[0] if m[1].lower() in NOT_NAMES else self.name(k, m[1]), p) for i, p in enumerate(parts))
+            lambda m: m[0] if m[1].lower() in NOT_NAMES else self.name(m[1]), p) for i, p in enumerate(parts))
 
-    def routine(self, k, x):
-        """The lines of one routine, its crossings made direct."""
-        src = [ln for ln in self.rom[k].body[x] if not re.match(r"ds \$[0-9A-Fa-f]{4} ?-", ln)]
+    def routine(self, x):
+        """The lines of one routine."""
+        src = [ln for ln in self.rom.body[x] if not re.match(r"ds \$[0-9A-Fa-f]{4} ?-", ln)]
         for run in CUT_ANYWHERE:
             src = "\n".join(src + [""]).replace("\n".join(run + ("",)), "").split("\n")[:-1]
         # what stands behind a jump without a label is there for its address in the full ROM only
         src = src[:next((n + 1 for n, ln in enumerate(src) if leaves(" " + ln)), len(src))]
         ends, out, i = self.ends(src), [], 0
         while i < len(src):
-            ln, nx = src[i], src[i + 1] if i + 1 < len(src) else ""
-            how = target = None
-            if (re.match(r"call sc_inl[01]$", ln) and (m := re.match(r"db low ?\(.*OVF_IDX_(\w+)\)", nx))):
-                how, target, flag = "call", ("s", self.tenant[m[1]]), tested(src, i + 2)
-            elif ((m := re.match(r"ld ix,OVF_ENTRY_BASE_P\d ?\+ ?3\*OVF_IDX_(\w+)$", ln)) and
-                  (n := re.match(r"(call|jp|jr) ovf_call$", nx))):
-                how, target, flag = n[1], ("s", self.tenant[m[1]]), tested(src, i + 2)
-            elif (m := re.match(r"ld ix,p0_(\w+)$", ln)) and (n := re.match(r"(call|jp|jr) p[01]cb$", nx)):
-                how, target, flag = n[1], ("m", m[1]), False
-            elif (m := re.match(r"(call|jp|jr) (?:n?[zc],)?(\w+)$", ln)) and m[2] in NO_CALL:
+            ln = src[i]
+            if (m := re.match(r"(call|jp|jr) (?:n?[zc],)?(\w+)$", ln)) and m[2] in NO_CALL:
                 if m[1] != "call":
                     out.append("ret")
                 i += 1
                 continue
             elif ln == "rst $08":           # C-BIOS's SYNCHR stops at a wrong character with a screen of its own
-                out.append("call " + self.name("m", "synchr"))
+                out.append("call " + self.name("synchr"))
                 i += 1
                 continue
-            if how:
-                i += 2
-                if target[1] in NO_CALL:
-                    out += [] if how == "call" else ["ret"]
-                    continue
-                call = self.name(*target)
-                # ovf_call gives Z iff the tenant's A is 0
-                out += [f"{how} {call}"] if not flag else [f"call {call}", "or a"] + (["ret"] if how != "call" else [])
-                continue
-            out.append(self.names(k, ln))
+            out.append(self.names(ln))
             i += 1
         if not ends:
-            n = self.following(k, x)
+            n = self.following(x)
             if n in self.left_out and not src:
                 fail(f"{x} is a second name of {n}, which is left out: in the source, put {n} above it")
             if n in self.own_names or n in self.left_out:
-                out.append("jp " + self.want(k, n))
+                out.append("jp " + self.want(n))
             elif n in NO_CALL:
                 out.append("ret")
             elif n:
-                got = self.want(k, n)
-                if got != self.label(k, n) or (k == "s" and self.same(n)):
-                    out.append("jp " + got)
+                self.want(n)
         return [IND + ln for ln in out]
 
     def build(self):
         """The whole ROM's lines, the lines for fixed addresses, and the page tests."""
-        self.want("m", "init")
+        self.want("init")
         for piece in self.own:
             for a, b in zip(piece, piece[1:]):
                 if leaves(IND + a.strip()) and not is_label(b) and not DATA.match(b.strip()):
                     fail(f"loader/pieces.asm: nothing reaches `{b.strip()}` (a label ends a block for a fixed address)")
-        fixed = {a: [v[0]] + [IND + self.names("m", ln.strip()) for ln in v[1:]] for a, v in self.fixed.items()}
+        fixed = {a: [v[0]] + [IND + self.names(ln.strip()) for ln in v[1:]] for a, v in self.fixed.items()}
         while self.todo:
-            k, x = self.todo.pop()
-            self.done[k, x] = self.routine(k, x) if k != "own" else [
-                ln if is_label(ln) else IND + self.names("m", ln.strip()) for ln in self.own[x]]
+            x = self.todo.pop()
+            self.done[x] = self.routine(x) if isinstance(x, str) else [
+                ln if is_label(ln) else IND + self.names(ln.strip()) for ln in self.own[x]]
         out, guards = [], []
-        for k in "ms":
-            for x in self.rom[k].order:
-                if (k, x) in self.done:
-                    lab = self.label(k, x)
-                    out += [lab + ":"] + self.done[k, x]
-                    guards += [(lab, self.names(k, g)) for g in self.rom[k].guards.get(x, ())]
+        for x in self.rom.order:
+            if x in self.done:
+                out += [x + ":"] + self.done[x]
+                guards += [(x, self.names(g)) for g in self.rom.guards.get(x, ())]
         for t in TABLES:
             i = out.index(t + ":")
             j = next(n for n in range(i + 1, len(out)) if is_label(out[n]))
             fixed[TABLES[t]] = out[i:j]
             del out[i:j]
         for i in range(len(self.own)):
-            out += self.done.get(("own", i), [])
+            out += self.done.get(i, [])
         return out, fixed, guards
 
 
@@ -735,7 +667,7 @@ def main():
     prompt = sys.argv[1:] == ["--prompt"]
     if sys.argv[1:] and not prompt:
         fail("usage: loader_rom.py [--prompt]")
-    for need in (TOPS["m"][1], TOPS["s"][1], "cbios/derived/asm/version.asm"):
+    for need in (TOP[1], "cbios/derived/asm/version.asm"):
         if not os.path.exists(need):
             fail(f"{need} is missing: `make machines` first")
     c_bios()
@@ -748,10 +680,10 @@ def main():
         for addr, code in below.items():
             image[addr:addr + len(code)] = code
         open(f"{stem}-c-bios{v or ''}.rom", "wb").write(image)
-    count = collections.Counter(k for k, _ in job.done)
+    count = sum(isinstance(x, str) for x in job.done)
     free, low = END - BASE - size + lost, sum(map(len, below.values()))
     print(f"loader_rom: {END - BASE - free} bytes, {free} free" + (f"; below $4000 {low}, {room - low} free" if prompt else "") +
-          f" ({count['m']} routines of the main ROM, {count['s']} of the overflow ROM)")
+          f" ({count} routines of the full BASIC)")
     return 0
 
 

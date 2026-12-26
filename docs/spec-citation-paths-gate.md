@@ -70,7 +70,7 @@ The 27, remediated:
 * **15 `GONE`.** 14 were **never committed** (`git log --all` empty), so nothing
   can restore them; their docs now name the file in prose and say out loud that
   it is not in the repo. 1 — `p1scout.py` — *was* committed and moved to
-  [`tools/p1scout.py`](../tools/p1scout.py) at `6f8ac0f`; repointed.
+  `tools/p1scout.py` at `6f8ac0f`; repointed.
 * **4 `IGNORED`.** Per-slice battery wrappers under the `scratchpad/*.sh` ignore
   rule, whose comment already reasons that ad-hoc gate drivers are per-session by
   design. Two are cited beside their `.out`, and `.out` **is** a tracked class —

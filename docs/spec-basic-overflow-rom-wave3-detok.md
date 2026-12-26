@@ -7,7 +7,7 @@ page 0 (`overflow/detok.asm` + the shared `basic/detok.inc`), the resident `kwta
 DROPPED (sub copy sole, 626 B), page-1 free grew 704 B → **1354 B** and low-region
 to 1348 B. Cross-refs: shared body `basic/detok.inc`, resident
 stub [`basic/list.asm`](../basic/list.asm), sub tenant `overflow/detok.asm`,
-dispatch [`basic/ovfcall.asm`](../basic/ovfcall.asm), tokeniser eviction
+dispatch `basic/ovfcall.asm`, tokeniser eviction
 `basic/tokenise.inc`.
 
 ---

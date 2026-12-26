@@ -38,7 +38,7 @@ DIRECT = {"audit-citations": ["python3", "tools/audit_citations.py"],
           "conflict-markers": ["sh", "-c", "! git grep --cached -nE '^(<{7}|>{7}) '"]}
 
 # tracked files `make all` regenerates from the sources (Makefile rules); never edited by hand
-BUILT_TRACKED = ["overflow/basic-resident-abi.inc", "disk/basic-resident-abi.inc"]
+BUILT_TRACKED = ["disk/basic-resident-abi.inc"]
 SOURCE = re.compile(r"^(basic|disk|sub|tape)/.+\.(asm|inc)$")
 
 

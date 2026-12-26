@@ -39,7 +39,7 @@ import probe_tmp  # noqa: E402,F401 -- one temp root for the selftest's scratch 
 
 # The images a `machines` produces. build/disk.rom is included on purpose:
 # the machine config names four ROMs (tools/gate_wt.py).
-IMAGES = ("build/zerobas-main-eu.rom", "build/overflow.rom", "build/disk.rom",
+IMAGES = ("build/zerobas-main-eu.rom", "build/disk.rom",
           "build/basic-reloc.rom")
 
 

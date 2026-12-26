@@ -14,8 +14,8 @@
 ;   * GOSUB / RETURN and the FOR / NEXT frames (ex_gosub, ex_return, ex_next);
 ;   * READ / RESTORE, ON ... GOTO / GOSUB, and ON ERROR GOTO;
 ;   * the statement heads for the disk, screen and file verbs (ex_save, ex_load,
-;     ex_screen, ex_open, ex_close, ...), most of which only forward to code in the
-;     overflow ROM or the disk ROM, and ex_ff_stmt, the dispatch for statements that
+;     ex_screen, ex_open, ex_close, ...), most of which only forward to code in
+;     the disk ROM, and ex_ff_stmt, the dispatch for statements that
 ;     start with the $FF prefix.
 ;
 ; Line-link format (one line):
@@ -411,7 +411,11 @@ gosub_push:
                 inc     sp
                 ld      (SAVSTK),sp         ; (CF is still clear)
                 jp      (ix)
-oom_main:                                   ; out_of_memory's other half (basic/main.asm)
+; out_of_memory: every Out of memory a statement or an expression runs into, as on the
+; VG-8020: the stack of FOR, GOSUB and trap records is emptied, so a trapped one leaves the
+; handler room to work in, and a RETURN there is `RETURN without GOSUB`. A typed ERROR 7 and
+; Out of string space empty nothing. Evidence: probes/basic/basic_probe_memedge.py.
+out_of_memory:
                 call    ctl_reset
                 ld      a,ERRNO_OOM
                 jp      raise_error
@@ -431,7 +435,7 @@ ex_gosub:                                   ; ON ... GOSUB comes here too: HL on
                 call    skip_stmt_tail      ; HL -> ':' or EOL; BC kept
                 ld      de,0
                 call    gosub_push          ; push frame; BC kept; CF set = full
-                jr      c,oom_main
+                jr      c,out_of_memory
                 dec     bc                  ; the end byte before the line
                 ld      h,b
                 ld      l,c
@@ -894,11 +898,6 @@ ex_ff_stmt:
 ; --- the event-trap statements, in main's low region --------------------------
 ; INTERVAL ON|OFF|STOP, STRIG(n) ON|OFF|STOP and KEY(n) ON|OFF|STOP live in basic/trapstmt.asm. The trap
 ; machinery (check_traps, set_state, the ISR side) is elsewhere.
-; --- DRAW and PLAY: overflow/mcl.asm. C = the statement's token -------------------
-ex_draw:
-ex_play:
-                ld      ix,OVF_ENTRY_BASE_P1+3*OVF_IDX_MCL
-                jp      ovf_call
     IF DEFINED MSX2_BASIC
 ; From MSX2 on these are the BIOS's sub-ROM's, at its published entries (cbios/src/basic_sub.asm).
 ex_screen:
@@ -944,6 +943,11 @@ mot_go:
 
 ; MS-BASIC's two boot locations an MSX1 disk ROM's H.RUNC handler uses (docs/archive/disk/disk-basic-hooks.md):
 ; the word at $7D2F, the start-up screen's routine (STARTUP_SCREEN, basic/sysvars.inc), and $7D31, the version line.
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    47
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $7D2F - $, $00
     IF DEFINED MSX2_BASIC
                 dw      startup_screen      ; $7D2F

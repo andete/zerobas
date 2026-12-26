@@ -3,6 +3,8 @@ No reference-ROM content; the MSX2 sub-ROM ID/EXTROM/EXBRSA conventions it cites
 published (MSX2 Technical Handbook), same grade as elsewhere. See PROVENANCE.md. -->
 # Playbook — moving a BASIC feature into the sub-ROM (zerobas-overflow tenants)
 
+> The overflow ROM is gone since 2026-12-26: BASIC is all in the main ROM. This page is kept as history.
+
 **What this is.** A practical, reusable guide for the recurring task: *the repack
 main ROM is full, and a new feature needs space.* zerobas-overflow (slot 3-2, 32 KB) is
 the overflow home, and this doc is the decision tree + recipe for putting a feature
@@ -15,7 +17,7 @@ It consolidates knowledge that is otherwise scattered:
 (leaf-audit); [spec-basic-overflow-rom-mathpack.md](spec-basic-overflow-rom-mathpack.md) (leaf
 tenants); [spec-basic-overflow-rom-trampoline.md](spec-basic-overflow-rom-trampoline.md) (EI);
 [docs/archive/spec-basic-arrays.md](archive/spec-basic-arrays.md) §10 (the split); and the well-commented
-[basic/ovfcall.asm](../basic/ovfcall.asm).
+basic/ovfcall.asm.
 
 ---
 
@@ -115,7 +117,7 @@ calls main-side (shape C) or move the callee too (rarely worth it).
 
 ## 4. The ABI recipe (all shapes)
 
-From [spec-basic-overflow-rom.md](spec-basic-overflow-rom.md) §3c + [basic/ovfcall.asm](../basic/ovfcall.asm):
+From [spec-basic-overflow-rom.md](spec-basic-overflow-rom.md) §3c + basic/ovfcall.asm:
 
 1. **Append** a `jp <tenant>` to the page's entry table — `OVF_ENTRY_BASE_P0
    = $0010` or `OVF_ENTRY_BASE_P1 = $4010`. Never move an existing entry; the

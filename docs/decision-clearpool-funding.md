@@ -183,7 +183,7 @@ means "no unrewritable escape", **not** "move it and it works": `mk_rvdesc` is
 main LOW REGION and is switched out under a page-0 CALSLT, and the other two
 callees (`fld_find`, `fch_select`) are main PAGE 1 — legal in principle, but
 the sub-ROM has **no import mechanism for main page-1 addresses**.
-[`overflow/basic-resident-abi.inc`](../overflow/basic-resident-abi.inc) is generated with
+`overflow/basic-resident-abi.inc` is generated with
 a `< $3FE5` ceiling check because it exists for the opposite direction (page-1
 tenants calling the low region). No page-0 tenant has ever called main page 1.
 

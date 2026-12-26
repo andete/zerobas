@@ -61,7 +61,7 @@ Baseline, cold, at `a191119`:
 
 ### 2.1 🔴 The scout that decides what to ATTEMPT was blind, again
 
-[`tools/carve_scout.py`](../tools/carve_scout.py) imports `build_callgraph` from
+`tools/carve_scout.py` imports `build_callgraph` from
 `check_tenant_closure` and nothing else. D-PINDATA
 ([spec §2.3](spec-rom-region-promote-input.md)) found and fixed exactly that
 blindness in `check_tenant_closure.py` (the SHIP gate) and `promote_scout.py`
@@ -85,7 +85,7 @@ time in this tool** ([[carve-scout-before-proposing]] point 5).
 
 ### 2.2 🔴 The page-0 entry table has ONE SPARE BYTE
 
-[`overflow/overflow.asm ovf_p0_table`](../overflow/overflow.asm)'s own comment says so; **filed claims are
+`overflow/overflow.asm ovf_p0_table`'s own comment says so; **filed claims are
 claims** ([[filed-justification-is-a-claim]] — five slices, five wrong), so it was
 re-measured from `build/overflow.rom` and `build/overflow.sym`:
 
@@ -305,7 +305,7 @@ Shipped: `overflow/lineno.asm` (new page-1 tenant, index 23),
 [`basic/program.asm`](../basic/program.asm) (the 18 B stub),
 `OVF_IDX_PARSELN` + `PLN_NUM`/`PLN_PTR`, one `ovf_p1_table` row, one
 `OVF_PARTS` prerequisite, and the data pass in
-[`tools/carve_scout.py`](../tools/carve_scout.py).
+`tools/carve_scout.py`.
 
 ### 5bis.1 GREEN, scored
 

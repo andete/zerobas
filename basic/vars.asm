@@ -122,6 +122,14 @@ newstt_go:
                 jp      exec_stmt
 CIRCLE_PART     defl    1
                 include "basic/circle.asm"
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    3
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    26
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $4601 - $, $00
 newstt:
                 jp      newstt_go
@@ -185,6 +193,14 @@ vnk_types:      db      4,0,8,DEFTBL_STR,2
 
                 ; CHRGTR ($4666), MS-BASIC's published text walker (MSX2 Technical Handbook, ch.2),
                 ; for code outside BASIC. Body: basic/files.asm.
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    2
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    28
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $4666 - $, $00
 chrgtr_ent:     jp      chrgtr              ; $4666
 
@@ -260,6 +276,14 @@ trap_init:
 ; $4756, MS-BASIC's "a number 0..32767" (a disk ROM's OPEN ,LEN=)
 KEY_PART        defl    1
                 include "basic/key.asm"
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    29
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    6
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $4756 - $, $00
                 jp      ms_posint
 ; --- usr_fcerr: $475A, the published "Illegal function call" entry ----------------

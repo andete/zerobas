@@ -49,10 +49,10 @@ extended to also drive VRAM under interrupts and verify the writes survived.
 ## 2. Placement + invocation (inherits arc D1/D2)
 
 `sub/graphics.asm` is a **page-0** tenant (EI-capable via the existing RAM interrupt
-trampoline — [basic/ovfcall.asm `ovf_absent_error`](../basic/ovfcall.asm)). Index: page-0 indices
+trampoline — basic/ovfcall.asm `ovf_absent_error`). Index: page-0 indices
 currently top out at `PU_TAIL=7`, so **`OVF_IDX_GRAPHICS = 8`** (append-only;
-never renumber — [sub/equates.inc@4c2831f:28](../overflow/equates.inc)). Add one `jp graphics_tenant`
-at index 8 of the page-0 dispatch table in [overflow/overflow.asm](../overflow/overflow.asm). Invocation is
+never renumber — sub/equates.inc@4c2831f:28). Add one `jp graphics_tenant`
+at index 8 of the page-0 dispatch table in overflow/overflow.asm. Invocation is
 the standard `ovf_call` (`IX = OVF_ENTRY_BASE_P0 + 3*8 = $0028`), which runs it
 under the trampoline so the tenant may `EI`.
 

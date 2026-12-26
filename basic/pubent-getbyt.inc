@@ -29,6 +29,16 @@ msc0_back:
                 include "basic/linerange.asm"
 ; $520F, "evaluate an integer": HL = the text; out: DE = the value, -32768..32767, HL past it, A and F as CHRGTR's there.
 ; The MSX2's sub-ROM calls it. Evidence: evidence/mainentry_probe.out (the same on MSX1).
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    35
+                include "basic/mcl.asm"
+MCL_PART        defl    48
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    33
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $520F - $, $00
                 call    eval_int16_checked
                 dec     hl

@@ -20,6 +20,4 @@ docs/spec-basic-lnlist.md: maxfiles-domain-slice.md  # a page that was never com
 docs/spec-basic-paintmiss.md: spec-basic-missopfix.md  # a page that was never committed under this name
 docs/spec-basic-overflow-rom-trampoline.md: ../../cbios/src/main.asm  # a source file that was deleted or never existed under this path; no deleting commit found
 docs/spec-basic-overflow-rom-trampoline.md: ../../cbios/src/slot.asm  # a source file that was deleted or never existed under this path; no deleting commit found
-overflow/PROVENANCE.md: ../../cbios/src/main.asm  # a source file that was deleted or never existed under this path; no deleting commit found
-overflow/PROVENANCE.md: ../../cbios/src/slot.asm  # a source file that was deleted or never existed under this path; no deleting commit found
 todo/open/X-STEP-9-RE-OPENED-WITH-AN.md: cbios-repack/keyscan-skip.patch  # a source file that was deleted or never existed under this path; no deleting commit found

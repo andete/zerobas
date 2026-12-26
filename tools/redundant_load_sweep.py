@@ -120,8 +120,7 @@ def region_of(lines, i, syms):
 
 
 def scan_files():
-    pats = ['basic/*.asm', 'basic/*.inc', 'overflow/*.asm', 'overflow/*.inc',
-            'disk/*.asm', 'disk/*.inc', 'tape/*.asm', 'tape/*.inc']
+    pats = ['basic/*.asm', 'basic/*.inc', 'disk/*.asm', 'disk/*.inc', 'tape/*.asm', 'tape/*.inc']
     out = []
     for p in pats:
         out.extend(glob.glob(p))

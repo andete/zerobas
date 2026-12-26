@@ -25,7 +25,7 @@ page-1 bytes"*. `cas_open_match` is a marshalling shim; the match/skip loop is a
 **sub-ROM page-1 tenant** (`overflow/casmatch.asm` + `basic/casmatch-body.inc`,
 `OVF_IDX_CASMATCH`). The entry then named the thing to scout: `print_msg` is
 at `$7687` — **main page 1** — which
-[`tools/check_tenant_closure.py`](../tools/check_tenant_closure.py) `--page1`
+`tools/check_tenant_closure.py` `--page1`
 forbids a page-1 tenant to call.
 
 **Scouted and measured, before proposing anything:**

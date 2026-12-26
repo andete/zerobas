@@ -2,30 +2,17 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 
-"""Generate the overflow ROM's resident-ABI import (docs/spec-basic-overflow-rom-mathpack.md §4).
+"""The RAM cells and constants of BASIC that the disk ROM uses, from the main ROM's symbol file -> disk/basic-resident-abi.inc.
 
-Overflow ROM page-1 tenants call back into a fixed set of main-ROM page-0-resident
-routines (docs/spec-basic-overflow-rom-mathpack.md §4
-call, docs/spec-eviction-g4-space.md §4). Their absolute addresses live in
-build/basic-reloc.sym and shift whenever the page-0 low region changes (any
-edit to basic/float-arith.asm / basic/str-engine.asm / basic/input.asm /
-basic/ovfcall.asm / basic/arrays.asm, all assembled below $4000). This tool re-extracts exactly the routines the overflow ROM needs
-from a fresh build/basic-reloc.sym and emits pasmo equates the overflow ROM build
-includes, so a page-0-low shift cannot leave a stale overflow.rom calling wrong
-addresses.
+The disk ROM includes that file, so a cell that moves in basic/sysvars.inc moves for both. No code address is in it: the disk
+ROM calls BASIC at MS-BASIC's published addresses and through the hooks, so one disk ROM serves every generation and every
+BASIC (docs/disk/disk-code-home.md); tools/check_dead_code.py refuses a code label here.
 
-Fails loudly (nonzero exit) if:
-  * any of the required symbols is missing from the reloc sym file, or
-  * any of them resolves to __MEAS_LOW_END or above, i.e. it is not
-    page-0-resident (< $4000), so a page-1 CALSLT could never reach it
-    by absolute address (page 0 is switched out while the page-1 tenant
-    runs, spec §2).
-
-    python3 tools/gen_resident_abi.py build/basic-reloc.sym overflow/basic-resident-abi.inc
+    python3 tools/gen_resident_abi.py build/basic-reloc.sym disk/basic-resident-abi.inc            write it
+    python3 tools/gen_resident_abi.py --check build/basic-reloc.sym disk/basic-resident-abi.inc    does it agree with the build?
 """
 from __future__ import annotations
 
-import collections
 import glob
 import os
 import re
@@ -33,55 +20,9 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ram_map  # noqa: E402
+from asmsrc import load_syms  # noqa: E402
 
-# The resident-ABI surface the overflow ROM's page-1 tenants need: compute-only
-# leaves, all page-0-resident (docs/spec-basic-overflow-rom-mathpack.md §4). The
-# CIRCLE-parse tenant (sub/circleparse.asm) needs flt_to_int16 for its 8.8/brad
-# rounds; fp_atan/fp_exp/fp_log/fp_pow/fp_sin/fp_cos/fp_tan/fp_rnd reuse a
-# subset. Never add a symbol here without updating
-# the spec and the calling tenant's own header comment that documents its exact
-# resident-ABI list.
-# raise_now raises an error from inside a tenant: it maps main's page 1 back and never returns.
-# It is page-0-resident (basic/str-engine.asm, low region), which low_ceiling() enforces.
-REQUIRED_SUB = [
-    "fp_add",
-    "fp_sub",
-    "fp_mul",
-    "mul_digits",               # RND: the low 14 digits of a product
-    "fp_div",
-    "de_x10",                   # PLAY's and DRAW's numbers
-    "fp_cmp",
-    "fp_trunc",
-    "dad_norm",                 # RND: the state's leading zeros
-    "domain_convert_core",      # ^: is the exponent a whole number
-    "neg_de",
-    "dop_round",                # SQR: DAC and its guard digit, rounded, as an operation's result
-    "raf_zero_ok",              # DAC := 0, a double
-    "zero_fill",
-    "dbl_int",                  # an integer as a double, anywhere
-    "dbl_uint",
-    "dac_dbl",
-    "dac_sng",
-    "flt_to_int16",
-    "raise_now",
-    "raise_now8",
-    "err_illegal",
-    "err_syntax",
-    "err_missop",
-    # The overflow ROM's page-0 interrupt handler (overflow/overflow.asm ovf_isr) reaches the
-    # real ISR through CLPRIM at this main page-0 helper (basic/island-0b18.asm).
-    "ovf_isr_main",
-    # The paint tenant's border test, in main's low region.
-]
-
-# --- the DISK ROM's profile (docs/disk/disk-code-home.md §2, §4) ------------------
-# RAM cells and constants only. The disk ROM calls BASIC at MS-BASIC's published addresses and through the hooks,
-# so one disk ROM serves every generation and every BASIC; tools/check_dead_code.py refuses a code address here.
-# RAM: not ceiling-checked. These are work-area cells above $8000, always
-# mapped, and the page-0-resident test would reject every one. They are here
-# rather than in disk/equates.inc so that a sysvar move cannot leave disk.rom
-# writing the old address.
-REQUIRED_DISK_RAM = [
+NAMES = [
     "ZB_HOST",
     "ZB_HOST_SIG",
     "ONEFLG",
@@ -107,183 +48,20 @@ REQUIRED_DISK_RAM = [
     "FLD_END",
     "LINEBUF",
 ]
-Profile = collections.namedtuple("Profile", "code ram what p0cb",
-                                 defaults=((),))
 
-# P0CB: main addresses a zerobas-sub2 page-0 tenant calls through p0cb
-# (docs/spec-sub2-p0cb.md). The BIOS's RAM CLPRIM maps main's page 0 back in for
-# the call, so a target may sit anywhere in main (the low region, the islands,
-# page 1). This fourth class has no ceiling in either direction. It must not be
-# mistaken for a CODE import: a page-1 tenant calling one of these by absolute
-# address would find its page 0 switched out. So it is emitted under its own
-# header, and check_tenant_closure.py's seed scan stops there.
-P0CB_HEADER = ("; --- page-0 call-back (p0cb) targets: zerobas-overflow's p0cb / p1cb reach "
-               "these through CLPRIM, never by absolute address ---")
-REQUIRED_SUB2_P0CB: list[str] = [
-    # Every name is aliased `p0_`: the file is shared with zerobas-overflow, which has
-    # its own copies of some, and the prefix says at each call
-    # site that the address is for p0cb's IX, never for a `call`.
-    "p0_chrgtr=chrgtr",         # ordinary returning routines (CHGMOD / CHGCLR / ERAFNK / DSPFNK are the
-    # BIOS's fixed jump-table addresses, from sysvars.inc -- not imports):
-    "p0_req_operand=req_operand",
-    "p0_gfx_mode_gate=gfx_mode_gate",
-    "p0_gr_c_line=gr_c_line",         # DRAW: a line from the last point
-    "p0_gfx_eval_int16=gfx_eval_int16",
-    "p0_stmt_must_end=stmt_must_end",
-    "p0_str_eval_desc=str_eval_desc", # DRAW and PLAY (overflow/mcl.asm): a string, and room on the stack for one more X
-    "p0_stk_room=stk_room",
-]
+HEAD = """; Copyright (c) 2026 Joost Yervante Damad
+; SPDX-License-Identifier: BSD-2-Clause
 
-# out-path -> Profile(code symbols, ram symbols, what, p0cb symbols)
-PROFILES = {
-    "overflow/basic-resident-abi.inc":  Profile(REQUIRED_SUB, [], "overflow ROM",
-                                           REQUIRED_SUB2_P0CB),
-    "disk/basic-resident-abi.inc": Profile([], REQUIRED_DISK_RAM, "disk ROM"),
-}
+; GENERATED FILE -- do not hand-edit. Produced by tools/gen_resident_abi.py
+; from build/basic-reloc.sym (Makefile rule) on every build: BASIC's RAM cells
+; and constants that the disk ROM uses.
+;
+; Clean-room: every value below is an address inside THIS project's own
+; work area, read out of our own build's symbol file. Nothing here is derived
+; from a disassembly or byte-copy of any reference ROM.
 
+"""
 
-def profile_for(out_path: str, name: str | None = None):
-    """`name` wins when given; otherwise the profile is inferred from the path.
-
-    The explicit name exists because the path is not always the real one:
-    `check_patch_freshness.py` regenerates into a temp directory to diff
-    against the tracked copy, and that path carries no `overflow/` or `disk/` hint."""
-    if name is not None:
-        for key, prof in PROFILES.items():
-            if key.startswith(name + "/"):
-                return prof
-        raise SystemExit(f"FAIL: gen_resident_abi.py: unknown --profile {name!r}")
-    """Pick the symbol set from the OUTPUT path -- the one thing both call sites
-    already state explicitly, so neither Makefile rule needs a new flag."""
-    key = out_path.replace("\\", "/")
-    for name, prof in PROFILES.items():
-        if key.endswith(name):
-            return prof
-    raise SystemExit(
-        f"FAIL: gen_resident_abi.py: no ABI profile for output path {out_path!r} "
-        f"-- known: {', '.join(sorted(PROFILES))}")
-
-
-# Page-0-resident ceiling. Any resident-ABI address must be strictly below the
-# end of the low region, or a page-1 CALSLT (which switches page 0 out to the
-# overflow ROM) could never call it by absolute address. The build measures
-# __MEAS_LOW_END on every run and this tool already loads the sym file it lives
-# in, so the ceiling is read from there rather than hardcoded: a hardcoded
-# constant drifts above the real label and the guard silently weakens.
-LOW_CEILING_FALLBACK = 0x4000       # a symbol at/above $4000 is page 1, always fatal
-
-
-def low_ceiling(syms: dict[str, int]) -> int:
-    """The measured end of the low region, from the same sym file."""
-    return syms.get("__MEAS_LOW_END", LOW_CEILING_FALLBACK)
-
-
-def load_syms(path: str) -> dict[str, int]:
-    syms = {}
-    pat = re.compile(r"^(\S+)\s+EQU\s+([0-9A-Fa-f]+)H", re.IGNORECASE)
-    with open(path) as fh:
-        for line in fh:
-            m = pat.match(line.strip())
-            if m:
-                syms[m.group(1)] = int(m.group(2), 16)
-    return syms
-
-
-def generate(sym_path: str, out_path: str, write: bool = True,
-             profile: str | None = None) -> str:
-    """`out_path` always selects the profile, even when `write` is False: the
-    checker regenerates into memory and still has to know which ABI it is
-    checking."""
-    prof = profile_for(out_path, profile)
-    code, ram, what = prof.code, prof.ram, prof.what
-    syms = load_syms(sym_path)
-
-    # The alias split happens once, here, before any check runs. An entry may be
-    # written "local=symbol" when the importing ROM already defines that name
-    # itself. The checks must see the symbol half, or an alias could smuggle an
-    # unresolvable or mis-classed import past them. `local_of` is only used for
-    # the emitted spelling.
-    def sym_of(entry: str) -> str:
-        return entry.rpartition("=")[2]
-
-    def local_of(entry: str) -> str:
-        head, _, tail = entry.rpartition("=")
-        return head or tail
-
-    code = [sym_of(n) for n in code]
-    ram = [sym_of(n) for n in ram]
-    emit = [(local_of(n), sym_of(n))
-            for n in prof.code + prof.ram + list(prof.p0cb)]
-    p0cb_first = sym_of(prof.p0cb[0]) if prof.p0cb else None
-    p0cb = [sym_of(n) for n in prof.p0cb]
-
-    missing = [n for n in code + ram + p0cb if n not in syms]
-    if missing:
-        raise SystemExit(
-            "FAIL: gen_resident_abi.py: missing resident symbol(s) in "
-            f"{sym_path}: {', '.join(missing)} — the resident-ABI surface "
-            "(docs/spec-basic-overflow-rom-mathpack.md §4) could not be resolved"
-        )
-
-    ceiling = low_ceiling(syms)
-    # The ceiling applies to code only. A RAM cell is above $8000 and mapped in
-    # every configuration; testing it here would reject the whole disk profile.
-    not_resident = [
-        f"{name}=${syms[name]:04X}" for name in code if syms[name] >= ceiling
-    ]
-    if not_resident:
-        raise SystemExit(
-            "FAIL: gen_resident_abi.py: resident-ABI symbol(s) resolve at or "
-            f"above __MEAS_LOW_END (${ceiling:04X}), so they are NOT "
-            f"page-0-resident: {', '.join(not_resident)} — a page-1 tenant "
-            "cannot reach them by absolute address (page 0 is switched out "
-            "under a page-1 CALSLT)"
-        )
-
-    lines = [
-        "; Copyright (c) 2026 Joost Yervante Damad",
-        "; SPDX-License-Identifier: BSD-2-Clause",
-        "",
-        "; GENERATED FILE -- do not hand-edit. Produced by",
-        "; tools/gen_resident_abi.py from build/basic-reloc.sym (Makefile rule);",
-        "; regenerated on every build so a page-0-low shift can never leave this",
-        f"; {what} calling stale addresses. docs/spec-basic-overflow-rom-mathpack.md §4.",
-        ";",
-        "; Clean-room: every value below is an address inside THIS project's own",
-        "; main ROM, read out of our own build's symbol file. Nothing here is derived",
-        "; from a disassembly or byte-copy of any reference ROM.",
-        "",
-    ]
-    for local, sym in emit:
-        # The section marker goes where the block starts, not where the emit loop
-        # does, so a header is never printed above the wrong block.
-        if p0cb_first and sym == p0cb_first:
-            lines.append("")
-            lines.append(P0CB_HEADER)
-        # Leading "0" (as pasmo's own --sym output, e.g. "fp_div EQU 03632H") so a
-        # value whose hex form starts A-F never parses as an identifier.
-        # Carry the source comment across: main's `equ` comments in
-        # basic/sysvars.inc often end in a bare `(N)` giving the width in bytes,
-        # so copying it gives the other ROM's declaration the width and the
-        # cell's meaning, and evidence/ram_map.py can attribute every run.
-        note = ORIGIN.get(sym, "")
-        tail = f"   ; main's {sym}" if local != sym else ""
-        if note:
-            tail = (tail + " -- " + note) if tail else f"   ; {note}"
-        lines.append(f"{local} equ 0{syms[sym]:04X}H" + tail)
-    lines.append("")
-    text = "\n".join(lines)
-
-    if write and out_path:
-        with open(out_path, "w") as fh:
-            fh.write(text)
-    return text
-
-
-# Where the names are declared, for the comment carry-over above. Sorted globs
-# keep the generator deterministic: check_resident_abi.py re-runs it in memory
-# and diffs byte-for-byte.
-ORIGIN_TREES = ("basic/*.inc", "basic/*.asm", "overflow/*.inc", "overflow/*.asm")
 _ORIGIN_EQU = re.compile(r"^([A-Za-z_]\w*)\s+equ\s+[^;]*;\s*(.+?)\s*$",
                          re.IGNORECASE)
 
@@ -293,7 +71,7 @@ def _scrape_origin():
     matching the assembler's own view."""
     out = {}
     cbios = ram_map.cbios_defs()
-    for pat in ORIGIN_TREES:
+    for pat in ("basic/*.inc", "basic/*.asm"):
         for p in sorted(glob.glob(pat)):
             try:
                 lines = open(p).readlines()
@@ -311,18 +89,33 @@ def _scrape_origin():
     return out
 
 
-ORIGIN = _scrape_origin()
+def generate(sym_path: str) -> str:
+    syms = load_syms(sym_path)
+    missing = [n for n in NAMES if n not in syms]
+    if missing:
+        raise SystemExit(f"FAIL: gen_resident_abi.py: not in {sym_path}: {', '.join(missing)}")
+    notes = _scrape_origin()
+    # A leading 0, as in pasmo's own symbol file: a value that starts with A-F must not read as a name. The comment comes along
+    # because its `(N)` is the cell's width, which tools/ram_map.py reads.
+    return HEAD + "".join(f"{n} equ 0{syms[n]:04X}H" + (f"   ; {notes[n]}" if notes.get(n) else "") + "\n" for n in NAMES)
 
 
 def main() -> int:
-    args = [a for a in sys.argv[1:] if not a.startswith("--profile")]
-    prof = next((a.split("=", 1)[1] for a in sys.argv[1:]
-                 if a.startswith("--profile=")), None)
-    if len(args) != 2:
+    args = sys.argv[1:]
+    check = args[:1] == ["--check"]
+    if len(args) - check != 2:
         sys.exit(__doc__)
-    text = generate(args[0], args[1], profile=prof)
-    n = text.count("equ")
-    print(f"wrote {args[1]}: {n} resident-ABI symbols (from {args[0]})")
+    sym, out = args[check:]
+    text = generate(sym)
+    if check:
+        if not os.path.exists(out) or open(out).read() != text:
+            print(f"FAIL: {out} is STALE: it does not agree with {sym}. `make disk` writes it again.", file=sys.stderr)
+            return 1
+        print(f"OK: {out} agrees with {sym} ({len(NAMES)} names)")
+        return 0
+    with open(out, "w") as fh:
+        fh.write(text)
+    print(f"wrote {out}: {len(NAMES)} names (from {sym})")
     return 0
 
 

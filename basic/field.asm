@@ -325,6 +325,14 @@ tap_write:
 ; MS-BASIC's two newline locations, which a disk ROM's FILES calls (CALBAS) to end its rows: $7323 a new line
 ; unless output is at the line's start (TTYPOS 0; the cursor does not count), $7328 always one (CR LF). The prompt, an error
 ; and a break start with it here too. Evidence: evidence/freshline_probe.out.
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    11
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    44
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $7323 - $, $00
 ms_crdonz:                                  ; $7323
                 ld      a,(TTYPOS)
@@ -358,6 +366,14 @@ zb_ptrget:
                 ret
                 include "basic/mschan-in.inc"
                 include "basic/tapewbyte.asm"
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    21
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    15
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $739A - $, $00
 ; Pin $739A: a real disk ROM returns here from H.BINL when the loaded program is to run (`,R`, RUN "name"),
 ; with VARTAB at the program's end.
@@ -365,6 +381,11 @@ binl_run:
                 xor     a                   ; file 0, the loaded program's, is closed first
                 call    ms_close_a
                 jr      basicint_run
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    36
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $73AC - $, $00
 basicint_run:
                 call    ms_linker           ; the links of the game's program rebuilt (basic/interp.asm)
@@ -374,9 +395,12 @@ basicint_run:
 ; Pin $73E5: the reference's PLAY body, which A View to a Kill CALLs with HL at
 ; its own "..." arguments.
 ; Evidence: evidence/basicint_73e5_probe.py.
+; DRAW and PLAY's parts here
+MCL_PART        defl    41
+                include "basic/mcl.asm"
                 ds      $73E5 - $, $00
 basicint_73e5:
-                jp      basicint_play       ; basic/files.asm: call PLAY's body, return
+                jp      ex_play             ; basic/mcl.asm
 
 
 ; cl_leaf -- the evaluator's leaf for each operator on integers alone, by id (token - GT_TOKEN, 8..14), read only by

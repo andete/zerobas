@@ -3,7 +3,7 @@
 
 ; files.asm -- the main-ROM side of the Disk BASIC file-channel verbs, plus a number of
 ; other main page 1 routines.
-; The disk work itself is done by disk.rom and the overflow ROM tenants; what is here is
+; The disk work itself is done by disk.rom; what is here is
 ; the head of each verb and the plumbing around it:
 ;   * the crossings into the disk ROM: chan_gate / chan_gate_bare (the presence gate
 ;     the channel verbs share), hook_call;
@@ -47,7 +47,7 @@
 ; Clean-room: original code. FILES/LFILES *semantics* + the 8.3 field layout and
 ; the one-entry-per-line printer form from the MSX-BASIC language reference and
 ; black-box CF-3300 observation; the FAT12 directory walk reuses the engine's
-; primitives (read_sector, now in basic/fat-prim-body.inc on the tenant side,
+; primitives (read_sector, in basic/fat-prim-body.inc,
 ; + the on-disk directory-entry layout, Microsoft FAT
 ; spec). No disassembly. See file-channel-protocol.md and basic/PROVENANCE.md
 ; §FILES.
@@ -164,11 +164,6 @@ hook_call:
                 pop     hl
                 ret
 hook_jp:        jp      (hl)
-basicint_play:                              ; $73E5's (basic/field.asm): HL on PLAY's text
-                ld      c,PLAY_TOKEN
-                call    ex_play
-bp_ret:
-                ret                         ; back to the game's `call $73E5`
 ; arl_getbyte -- the next byte of the file in use, whose block it is, on
 ; tape or on disk (or a cartridge's), as MS-BASIC finds it. A = the byte, CF clear; CF set = the end. Keeps nothing.
 arl_getbyte:
@@ -253,6 +248,9 @@ pnum_fit:
                 include "basic/strjoin.asm"
 CIRCLE_PART     defl    8
                 include "basic/circle.asm"
+; DRAW and PLAY's parts here
+MCL_PART        defl    38
+                include "basic/mcl.asm"
                 ds      $6A0E - $, $00
 ms_namfil:                                  ; $6A0E
                 jp      file_name
@@ -306,6 +304,14 @@ fmz_lp:
 ; mode byte at it, flags `and a`'s (Z: not open), BC kept. A disk ROM's LOF / LOC (the NMS 1200's) calls it
 ; (CALBAS). Measured on the reference: evidence/AE_nmscalbas_ref.out (DE comes back 4 there, kept here).
 ; Body: ms_blk (basic/nisrc.inc). The blocks around it are ordered to put a boundary here.
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    12
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    30
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $6A6D - $, $00
 ms_filidx:                                  ; $6A6D
                 jp      ms_blk
@@ -418,6 +424,16 @@ ary_done:
 
 ; MS-BASIC's "close file A" location: a disk ROM's BINS calls it (CALBAS) once the program is written, the
 ; NMS 1200's among them. Body: ms_close_a (basic/pubent-getbyt.inc).
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    34
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    19
+                include "basic/mcl.asm"
+MCL_PART        defl    51
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $6B24 - $, $00
                 jp      ms_close_a          ; $6B24
 
@@ -546,6 +562,15 @@ fn_dskf:
 SCREEN_PART     defl    2
                 include "basic/screenmsx1.asm"
     ENDIF
+; DRAW and PLAY's parts here
+    IF DEFINED MSX2_BASIC
+MCL_PART        defl    8
+                include "basic/mcl.asm"
+MCL_PART        defl    48
+                include "basic/mcl.asm"
+MCL_PART        defl    50
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $6C1C - $, $00
 ms_ptrfil0:                                 ; $6C1C
                 jp      ms_clsall
@@ -655,6 +680,11 @@ ich_ok:
 
 CIRCLE_PART     defl    7
                 include "basic/circle.asm"
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    9
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $6E41 - $, $00
 ms_bakuback:                                ; $6E41: past MS-BASIC's H.BAKU call (basic/fileitem.asm)
                 jp      din_bk
@@ -684,6 +714,14 @@ bsv_name:                                   ; (from ex_bsave, basic/filestmt.asm
 bsv_other:
                 jp      pdf_badname         ; only the tape
 
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    27
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    2
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $6EC6 - $, $00
 ex_bload:
                 call    file_name
@@ -705,8 +743,23 @@ CIRCLE_PART     defl    11
 ; statement works with, 0 = none, as in MS-BASIC. A disk's file has an MSX-DOS FCB in the disk ROM besides.
 ; ===========================================================================
 
+; DRAW and PLAY's parts here
+MCL_PART        defl    10
+                include "basic/mcl.asm"
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    32
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $6F0B - $, $00
                 jp      zb_frmqnt           ; $6F0B: an address of BLOAD or BSAVE, for a disk ROM: HL the text, DE = it
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    13
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    16
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $6F1D - $, $00
 basicint_6f1d:
                 jp      fdv_name            ; $6F1D: where MS-BASIC's name parse goes on after H.POSD (the

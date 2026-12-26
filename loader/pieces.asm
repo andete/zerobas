@@ -4,11 +4,11 @@
 ; CLEAN-ROOM: own design; see docs/clean-room-policy.md.
 ;
 ; loader/pieces.asm -- the routines the small BASIC has instead of the full one's.
-; tools/loader_rom.py takes every other routine from basic/ and overflow/. A label here
+; tools/loader_rom.py takes every other routine from basic/. A label here
 ; replaces the routine of that name. A piece goes into the ROM when something uses it; an empty
 ; line ends a piece.
 
-; --- start-up: one ROM, so there is no second one to look for -----------------
+; --- start-up -----------------------------------------------------------------
 ; SCNCNT := 1 has the keyboard answer from here on; the envelope speed is the BIOS's.
 sub_first:
                 ld      a,1
@@ -67,16 +67,6 @@ et_copy:
                 ret
 pm_error:
                 db      "Error "
-
-; a routine of the second ROM, its address in IX. Out: Z iff its A is 0, CF=0
-ovf_call:
-                call    p1cb
-                or      a
-                ret
-
-; a call by the address in IX
-p1cb:
-                jp      (ix)
 
 ; --- LOAD, RUN "name", BLOAD: disk only -------------------------------------------
 ; H.PARD takes BLOAD over: the disk ROM knows it by the return address $6EC9

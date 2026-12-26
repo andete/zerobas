@@ -6,13 +6,11 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # ROM layout — how zerobas is put together
 
-> **Status (2026-11-04):** the second overflow ROM (slot 3-3) is retired: three
-> ROMs remain, and slot 3-3 is empty.
+> **Status (2026-12-26):** BASIC is all in the main ROM; the overflow ROM of our own is gone.
 > **(2026-10-11):** the parts a program can see — the published BIOS
 > entry points, the slot conventions, the hooks and their addresses — follow
 > the published MSX interfaces; where the code sits inside the ROMs is
-> zerobas's own and differs from a real MSX by design. Open: `RST 8` (SYNCHR)
-> is still C-BIOS's debug stub (D-SYNCHR, TIER 6).
+> zerobas's own and differs from a real MSX by design. 
 > Speed is deliberately left out of these docs until on-par speed is
 > established for every keyword.
 
@@ -20,16 +18,14 @@ SPDX-License-Identifier: BSD-2-Clause
 
 On a real MSX1 the BIOS and MSX-BASIC share one 32 KB ROM in slot 0, and a
 disk interface brings its own ROM with Disk BASIC in it. zerobas has the same
-shape, built from three ROMs:
+shape, built from two ROMs:
 
 - **the main ROM** in slot 0 (`$0000`–`$7FFF`): the open-source C-BIOS in the
   low part, zerobas's interpreter in the rest;
-- **an overflow ROM** in slot 3-2: 32 KB of interpreter code that did not fit in the
-  main ROM;
 - **a disk ROM** in slot 3-1, on the disk machine only: Disk BASIC and the
   MSX-DOS kernel.
 
-The same main ROM and overflow ROM run on both targets: the diskless machine
+The same main ROM runs on both targets: the diskless machine
 (compared with the Philips VG-8020) has nothing in slot 3-1. A program sees
 none of this except through published addresses — work-area variables, hooks,
 BIOS entry points — and those are where a real MSX has them.
@@ -44,29 +40,11 @@ BIOS entry points — and those are where a real MSX has them.
 | 1, 2 | | cartridge slots | |
 | 3-0 | RAM | RAM | RAM |
 | 3-1 | | disk ROM (disk machine only) | |
-| 3-2 | overflow ROM, page 0 | overflow ROM, page 1 | |
+| 3-2 | | | |
 | 3-3 | | | |
 
-Slot bytes: `$83` RAM, `$87` disk ROM, `$8B` overflow ROM (the 2026-07-11 slot
-map, [spec-basic-overflow-rom.md](../spec-basic-overflow-rom.md)). Slot 3-3 (`$8F`) is
-empty.
-
-**History: the second overflow ROM (2026-10-12 to 2026-11-04).** A second overflow ROM
-(marker `"Z2"`) sat in slot 3-3 because the first one had filled up:
-the first feature that needed it is `OPEN "GRP:"`, whose drawing lives there.
-It is called exactly as the first is, by slot. It also takes code moved out of
-the main ROM to make room there -- the first was the screen editor's CTRL
-keys, on 2026-10-12. On 2026-11-03 its three page-1 tenants (`GRP:`'s
-drawing, the CTRL keys, `FRE(0)`'s live depth) moved on to the first overflow ROM's
-page 1, which had the room. Between 2026-11-03 and 2026-11-04 the rest of its
-code moved too, into the main ROM and the first overflow ROM, after that code had been
-made smaller there; then the second overflow ROM was removed, with its slot in the
-machine definitions. Each page used to answer a test ping
-([`sub2c_ping.out`](../../evidence/sub2c_ping.out)).
-Its marker could not be the first one's `"ZB"`: the boot scan keeps the last
-subslot that carries `"ZB"`, so a second one would have been taken for the first
-([`sub2b_knife.out`](../../evidence/sub2b_knife.out)). The boot scan no longer
-looks for `"Z2"`.
+Slot bytes: `$83` RAM, `$87` disk ROM. On an MSX2, slot 3-0 holds C-BIOS's sub-ROM and the RAM is in 3-2
+([variants.md](../variants.md)).
 
 ### C-BIOS, and zerobas next to it
 
@@ -75,7 +53,7 @@ is where a real MSX keeps BASIC. zerobas builds C-BIOS from its own copy of the
 source ([cbios/](../../cbios/UPSTREAM)) and merges BASIC above it into one main ROM
 ([README](../../README.md), *How it runs*). The merge:
 
-- puts the interpreter at `$2781`–`$7FFF`. The part below `$4000` was C-BIOS's
+- puts the interpreter at `$2B5C`–`$7FFF` (`$2BEC` on an MSX2). The part below `$4000` was C-BIOS's
   own, freed by removing its placeholder BASIC code and two boot messages
   zerobas can never print;
 - puts more BASIC code into three runs of padding inside C-BIOS ("islands",
@@ -90,14 +68,10 @@ source ([cbios/](../../cbios/UPSTREAM)) and merges BASIC above it into one main 
 
 C-BIOS's boot scan finds the `"AB"` header at `$4000` and calls zerobas's
 INIT, which never returns: it ends at the BASIC prompt. A reset runs the same
-path with the RAM of the session before still in place, so INIT starts by
-forgetting anything that says the overflow ROM is already set up. So zerobas finishes the
+path with the RAM of the session before still in place. zerobas finishes the
 boot scan itself, calling the INIT of every `"AB"` ROM in the remaining slots
 — that is how the disk ROM installs its hooks
-([basic/initext.asm](../../basic/initext.asm)). The overflow ROM is found by its own
-`"ZB"` marker at `&H0000`. It carried the MSX2 SUB-ROM's `"CD"` until
-2026-10-11 and wrote its slot to `EXBRSA` (`&HFAF8`); both now belong to a real
-MSX2 SUB-ROM only, and `EXBRSA` reads 0, as on both MSX1 references (D-SUBSIG).
+([basic/initext.asm](../../basic/initext.asm)).
 
 ### The published BIOS entry points
 
@@ -166,24 +140,11 @@ ROM claims no hook: `PLAY` and the `ON … GOSUB` traps are the BIOS interrupt's
 own work, as on the reference, so `H.TIMI` (`&HFD9F`) is left to extensions
 ([interrupts-and-traps.md](interrupts-and-traps.md)).
 
-### The overflow ROM and its tenants
+### The fixed addresses
 
-Each piece of code in the overflow ROM is a **tenant**: an entry in one of two jump
-tables, one per page, which the main ROM calls with `CALSLT` by its index. A
-call maps only the page it calls, so the two pages behave differently:
-
-| | page-0 tenant | page-1 tenant |
-|---|---|---|
-| switched out while it runs | the BIOS and the low part of BASIC | main page 1 (most of BASIC) |
-| still visible | main page 1, RAM | the BIOS, the low part of BASIC, RAM |
-| examples | the string heap, `PRINT USING`'s format scanner | the maths functions, `PLAY`'s parser, the screen editor's line reader, `BLOAD`, `SAVE`, the error messages |
-
-On 2026-10-09 the page-0 table had 19 rows and the page-1 table 29, test
-entries included ([overflow/overflow.asm](../../overflow/overflow.asm)). While a page-0 tenant
-runs, the interrupt vector at `$0038` is the overflow ROM's, so the overflow ROM's own
-`$0038` jumps to a stub in RAM that maps the BIOS back and runs the real
-interrupt handler. That keeps the frame interrupt, and `PLAY`, running during
-a long `CIRCLE`; on the VG-8020 the frame counter advances during one too.
+Other ROMs and programs call BASIC at addresses inside it that a real MSX has at the same place (the `ds $XXXX - $` lines in
+[basic/](../../basic/)). Between them lie small holes. `DRAW` and `PLAY` ([basic/mcl.asm](../../basic/mcl.asm)) are written as
+52 separate parts that fill those holes, each build with its own order.
 
 The **disk ROM** keeps fixed addresses — the standard disk entry points at
 `$4010`–`$401F`, `$4022` (start BASIC) and the kernel entries MSX-DOS expects —
@@ -193,21 +154,17 @@ so its free space lies in holes between them
 ### The byte budget, and the walls
 
 A real MSX1 fits BIOS and BASIC into 32 KB. zerobas's part of slot 0 is the
-`$2781`–`$7FFF` image plus the islands, bounded by the `"AB"` header pinned at
+`$2B5C`–`$7FFF` image plus the islands, bounded by the `"AB"` header pinned at
 `$4000` and the end of page 1 at `$8000`. The parts below and above `$4000`
 are mapped together, so a routine can move between them and their free bytes
-form one budget — except that a routine must stay below `$4000` when a page-1
-tenant, the disk ROM or the interrupt handler can reach it while page 1 is
-switched out.
+form one budget, except that a routine must stay below `$4000` when the disk ROM
+or the interrupt handler can reach it while page 1 is switched out.
 
 Each region's remaining space is a **wall**; `make basic-reloc` prints all
-five (main below `$4000`, main page 1, the overflow ROM's two pages, the disk ROM's
+of them (main below `$4000`, main page 1, the disk ROM's
 holes) from the built ROMs. No figure is quoted here: they change with every
-slice. When main is full, code moves to a tenant or the disk ROM, or bytes
-are carved. Joost, 2026-09-25:
-*"Clearly reference fits everything in 32k"*; and on 2026-09-18: *"Lets
-consider main + sub our replacement of reference main; the end result should
-be similar to the reference both for with disk and without disk."*
+slice; [basic-placement.md](../basic-placement.md) has the sizes and the plan. Joost, 2026-09-25:
+*"Clearly reference fits everything in 32k"*.
 
 ### The clean-room boundary
 
@@ -221,12 +178,6 @@ never for the code it points at. The allowed sources are listed in the
 
 ## Differences from the reference
 
-- **There is an overflow ROM.** An MSX1 has none; zerobas's own (marker `"ZB"`,
-  slot 3-2) holds the code that did not fit (a second one, `"Z2"` in slot 3-3,
-  was retired on 2026-11-04). A program could tell by
-  reading `EXBRSA` (`&HFAF8`) until 2026-10-11: both references leave it 0 and
-  zerobas wrote its overflow ROM's slot, 139. It no longer writes it
-  ([`subsig_probe.out`](../../evidence/subsig_probe.out)).
 - **`RST 8` (SYNCHR) is C-BIOS's stub**, which prints `SYNCHR` and returns.
   It matters to machine code and extension ROMs that use it; filed as
   D-SYNCHR, TIER 6, not yet measured on either reference.
@@ -315,13 +266,6 @@ BASIC's part, [basic/main.asm](../../basic/main.asm), holds the low-region
 files, the `"AB"` header, page 1, then the islands, which `org` back into
 C-BIOS's padding; each island checks it stays inside its gap.
 
-A tenant call is `ovf_call` in
-[basic/ovfcall.asm](../../basic/ovfcall.asm): the index becomes an
-address in the overflow ROM's table, called with `CALSLT` under `DI`; arguments and
-results travel in RAM cells. The same file holds the RAM interrupt trampoline. The main-ROM routines a tenant may call are
-a generated list, `overflow/basic-resident-abi.inc`, and the closure gates refuse a
-tenant that would reach a switched-out page.
-
 The disk ROM's INIT ([disk/init.asm](../../disk/init.asm)) takes its own slot
 byte from `A`, installs `H.PHYD`, then walks `hook_tab` in
 [disk/kernel.asm](../../disk/kernel.asm), writing one cell per hook; a handler
@@ -339,14 +283,13 @@ that needs BASIC's evaluator calls back into slot 0 through `calbak`
 
 ## Tests that cover it
 
-- `make basic-reloc` — the five walls, the `"AB"` header, tenant closures.
+- `make basic-reloc` — the walls and the `"AB"` header.
 - `make boot-check` — a cold boot of the merged machine.
 - `make resetboot-acceptance` — a reset, idle and with a program stored,
-  then a line through the overflow ROM; the VG-8020 as the control.
+  then a line of strings and numbers; the VG-8020 as the control.
 - `make patch-freshness-check` — the shipped patch matches the sources.
 - `make hook-equate-check` — BASIC and the disk ROM agree on hook addresses.
 - `make biosregs-acceptance` — what `CALATR`, `CALPAT`, `LDIRMV`, `LDIRVM`,
   `DCOMPR` and the keyboard-scan entry `&H0D12` leave in `A`, `BC`, `DE` and
   `HL` (and `IX`, for `&H0D12`), against the VG-8020.
-- `make ovf-acceptance`, `make ovf-inttest` — both overflow ROM pages; interrupts under a page-0 tenant.
 - `make nodisk-acceptance` — the diskless machine, hooks unclaimed.

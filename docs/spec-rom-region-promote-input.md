@@ -121,11 +121,11 @@ So the verdict on `input.asm` itself is robust. But asking the second question �
 the review's §0.1 error 3 was a call-graph-only closure missing `ld hl,zkey_hook`
 — turned up that **the fix never reached the shipped tools**:
 
-* [`tools/check_tenant_closure.py`](../tools/check_tenant_closure.py) — the gate
+* `tools/check_tenant_closure.py` — the gate
   that decides what may SHIP, and the review's own named "feasibility oracle" —
   builds its graph from `_XFER = call|jp|jr|djnz`. **It cannot see a data
   reference.**
-* [`tools/promote_scout.py`](../tools/promote_scout.py) — the scout that decides
+* `tools/promote_scout.py` — the scout that decides
   what to ATTEMPT — imports that same `build_callgraph`. Same blindness, papered
   over by hand-seeding `zkey_hook` into `DEFAULT_ISR_SEEDS`: the one known
   instance is patched, the CLASS is not.
@@ -154,7 +154,7 @@ The reference is `ld de,tkf_ref32768` at
 [`cpow_dexp5`](../basic/float-arith.asm) — an **address load**,
 never a call. `dcc_dexp5` is reached from `domain_convert_core`, reached from
 `flt_to_int16`, which is a **resident-ABI export**
-([`overflow/basic-resident-abi.inc`](../overflow/basic-resident-abi.inc)) that the page-1
+(`overflow/basic-resident-abi.inc`) that the page-1
 tenant `circleparse_tenant` calls at
 `sub/circleparse.asm@a191119:407` (`cpt_round`).
 
@@ -208,13 +208,13 @@ Both obvious repairs were measured and both are false-positive machines:
 
 ### 3.1 What changes
 
-1. [`tools/check_tenant_closure.py`](../tools/check_tenant_closure.py) — a
+1. `tools/check_tenant_closure.py` — a
    **data-reference pass** on all three walks. Same linear spans as the control
    graph; for every span in the control closure, every other identifier it
    mentions that is a `label:` definition is a data target, and the **same region
    predicate** is applied to it. Data targets are reported separately from control
    escapes and do not seed further walking.
-2. [`tools/promote_scout.py`](../tools/promote_scout.py) — pin a low-region label
+2. `tools/promote_scout.py` — pin a low-region label
    if it is in the control closure of (resident ABI ∪ ISR seeds) **or** is data-
    referenced from it. The scout then grades on the same rule the gate enforces.
 
@@ -301,9 +301,9 @@ shipped gate must NOT reproduce either number.
 
 ## 5bis. What landed, and what it measured
 
-Shipped: [`tools/check_tenant_closure.py`](../tools/check_tenant_closure.py)
+Shipped: `tools/check_tenant_closure.py`
 (`build_datagraph` + `data_targets` + `_abi_data_hole`, wired into all three
-walks), [`tools/promote_scout.py`](../tools/promote_scout.py) (pins on the same
+walks), `tools/promote_scout.py` (pins on the same
 rule, and `--why` now names a data pin),
 [`probes/basic/basic_probe_dexp5_pin.py`](../probes/basic/basic_probe_dexp5_pin.py)
 + `make dexp5-pin`. **No ROM source.** `input.asm` is NOT promoted.

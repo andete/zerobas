@@ -104,6 +104,16 @@ dfv_next:
                 jr      dfv_close
 ; $54F7: where MS-BASIC turns the program's line addresses into numbers for a tokenised save; a disk ROM's SAVE calls it.
 ; Ours has done that before H.BINS.
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    22
+                include "basic/mcl.asm"
+MCL_PART        defl    51
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    34
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $54F7 - $, $00
                 ret
 dfv_close:

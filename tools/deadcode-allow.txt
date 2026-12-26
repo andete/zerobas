@@ -14,4 +14,3 @@
 # entry earns its place only when the code is deliberately kept for a reason the
 # sweep cannot know.
 
-overflow __MEAS_OVF_P0_END the padding behind page 0 and the two marker bytes in front of page 1: no code

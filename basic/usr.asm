@@ -92,6 +92,18 @@ ur_str:                                     ; a string result: DAC+2 = its descr
 ; FRMQNT ($542F), MS-BASIC's "evaluate an address" (MSX2 Technical Handbook, App. 2), for code outside BASIC:
 ; HL = the text; out: DE = the value as an address, -32768..65535 (65535 and -1 alike), HL past the expression.
 ; A string is Type mismatch, a value outside the range Overflow, both raised at once.
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    4
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    14
+                include "basic/mcl.asm"
+MCL_PART        defl    37
+                include "basic/mcl.asm"
+MCL_PART        defl    40
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $542F - $, $00
 zb_frmqnt:
                 jp      eval_addr

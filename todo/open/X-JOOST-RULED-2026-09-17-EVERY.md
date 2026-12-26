@@ -41,7 +41,7 @@
       `$38DC` `$3417` `$33BD` — the rest are RAM cells, and `make
       diskrom-abi-check` regenerates them per build). So the per-verb question
       is only whether the helpers a body needs sit in the low region or in page
-      1; a page-1 helper is a **promotion** (`evidence/promote_scout.py`,
+      1; a page-1 helper is a **promotion** (`promote_scout.py`,
       1:1, free), not a blocker. `str_eval $49EE` / `var_find_typed $4853`
       become the gate ONLY if we decide the disk side should parse its own
       arguments the way the reference does — and we do not need that for

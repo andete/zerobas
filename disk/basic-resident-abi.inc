@@ -1,13 +1,12 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; GENERATED FILE -- do not hand-edit. Produced by
-; tools/gen_resident_abi.py from build/basic-reloc.sym (Makefile rule);
-; regenerated on every build so a page-0-low shift can never leave this
-; disk ROM calling stale addresses. docs/spec-basic-overflow-rom-mathpack.md §4.
+; GENERATED FILE -- do not hand-edit. Produced by tools/gen_resident_abi.py
+; from build/basic-reloc.sym (Makefile rule) on every build: BASIC's RAM cells
+; and constants that the disk ROM uses.
 ;
 ; Clean-room: every value below is an address inside THIS project's own
-; main ROM, read out of our own build's symbol file. Nothing here is derived
+; work area, read out of our own build's symbol file. Nothing here is derived
 ; from a disassembly or byte-copy of any reference ROM.
 
 ZB_HOST equ 0FD09H   ; (2 B) ZB_HOST_SIG while zerobas BASIC hosts the disk ROM: slot 0's own SLTWRK

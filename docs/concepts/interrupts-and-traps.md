@@ -328,7 +328,7 @@ commit fff98e8). The others came from zerobas's `traps-bios.patch`, now C-BIOS's
 ([cbios/src](../../cbios/src)), measured on the
 VG-8020 ([AE_trapref.out](../../evidence/AE_trapref.out) ..
 [AE_trapref3.out](../../evidence/AE_trapref3.out)) and written as a C-BIOS
-change. None of it touches page 1, so an overflow ROM routine holding that part of
+change. None of it touches page 1, so a disk ROM holding that part of
 memory never costs a frame.
 Ctrl-STOP is taken from `INTFLG`, where the BIOS leaves it, before every statement (`exec_stmt` in
 [basic/interp.asm](../../basic/interp.asm), `rp_break` in [basic/program.asm](../../basic/program.asm)).

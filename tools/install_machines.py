@@ -7,10 +7,10 @@ One table, one tool (`make machines` runs it):
 
   zerobas_MSX1_EU, zerobas_MSX1_EU_DISK
       the product: the merged main ROM (C-BIOS + zerobas's BASIC) and its logo ROM in slot 0, RAM in 3-0,
-      zerobas's disk ROM in 3-1 (the _DISK one), zerobas's overflow ROM in 3-2. Shipped, gated, probed.
+      zerobas's disk ROM in 3-1 (the _DISK one). Shipped, gated, probed.
   zerobas_MSX2_EU, zerobas_MSX2_EU_DISK
       a test machine, not shipped: the same BASIC on C-BIOS's MSX2 (build/msx2/): the MSX2 EU staging machine with that
-      main ROM and logo ROM, and BASIC's overflow ROM in 3-3 (C-BIOS's sub-ROM is in 3-0).
+      main ROM and logo ROM.
   zerobas_CBIOS_<GEN>[_<REGION>], zerobas_CBIOS_<GEN>[_<REGION>]_DISK
       C-BIOS staging: C-BIOS alone, built from cbios/, for each of C-BIOS's 12 main ROMs (openMSX's bundled
       C-BIOS configs give the hardware); the _DISK one adds zerobas's disk ROM in the first free subslot of
@@ -30,7 +30,7 @@ Machines go to the share openMSX reads ($OPENMSX_USER_DATA when set: a worktree'
 this tree's ROMs by absolute path (build/, cbios/derived/bin/): every one of them measures this tree's build,
 and the response cache knows them as the subject by those paths as well as by the `zerobas_` prefix.
 
-    python3 tools/install_machines.py [--dry-run] [--only NAME[,NAME...]] [--overflow-rom ROM]
+    python3 tools/install_machines.py [--dry-run] [--only NAME[,NAME...]]
 """
 from __future__ import annotations
 
@@ -47,7 +47,6 @@ import openmsx_paths  # noqa: E402
 BUILD = os.path.join(ROOT, "build")
 MAIN_ROM = os.path.join(BUILD, "zerobas-main-eu.rom")
 LOGO_ROM = os.path.join(BUILD, "cbios_logo_msx1_basic.rom")
-OVF_ROM = os.path.join(BUILD, "overflow.rom")
 DISK_ROM = os.path.join(BUILD, "disk.rom")
 MSX2_BIN = os.path.join(BUILD, "msx2")          # tools/build_main.py --msx2
 CBIOS_BIN = os.path.join(ROOT, "cbios", "derived", "bin")
@@ -84,7 +83,7 @@ def disk_block(sub: int, disk_rom: str) -> str:
             '      </secondary>') % (sub, disk_rom)
 
 
-def product(disk: bool, main_rom: str = MAIN_ROM, logo_rom: str = LOGO_ROM, ovf_rom: str = OVF_ROM,
+def product(disk: bool, main_rom: str = MAIN_ROM, logo_rom: str = LOGO_ROM,
             disk_rom: str = DISK_ROM) -> str:
     """zerobas_MSX1_EU[_DISK]: the hardware of C-BIOS's MSX1 EU machine, slot 3 expanded, and the VG-8020's
     PSG model (the reference: port-direction bits honoured, which also lets a probe press joystick
@@ -121,10 +120,7 @@ def product(disk: bool, main_rom: str = MAIN_ROM, logo_rom: str = LOGO_ROM, ovf_
         <RAM id="Main RAM"><mem base="0x0000" size="0x10000"/></RAM>
       </secondary>
 {slot1}
-      <secondary slot="2">
-        <ROM id="zerobas-overflow ROM"><mem base="0x0000" size="0x8000"/>
-          <rom><filename>{ovf_rom}</filename></rom></ROM>
-      </secondary>
+      <secondary slot="2"/>
       <secondary slot="3"/>
     </primary>
     <PPI id="ppi"><io base="0xA8" num="4"/><sound><volume>16000</volume></sound>
@@ -195,15 +191,6 @@ def msx2_basic(xml: str, disk: bool) -> str:
         if xml.count(old) != 1:
             raise SystemExit(f"install_machines: {xml.count(old)} x {rom} in the MSX2 EU staging machine, want 1")
         xml = xml.replace(old, os.path.join(MSX2_BIN, new))
-    slot3 = re.search(r'<primary slot="3">.*?</primary>', xml, re.DOTALL).group(0)
-    if '<secondary slot="3"' in slot3:
-        raise SystemExit("install_machines: slot 3-3 of the MSX2 EU staging machine is taken")
-    end = slot3.rindex("\n", 0, slot3.rindex("</primary>")) + 1
-    xml = xml.replace(slot3, slot3[:end] + f"""      <secondary slot="3">
-        <ROM id="zerobas-overflow ROM"><mem base="0x0000" size="0x8000"/>
-          <rom><filename>{os.path.join(MSX2_BIN, "overflow.rom")}</filename></rom></ROM>
-      </secondary>
-""" + slot3[end:])
     return retitle(xml, "zerobas MSX2 EU" + (", disk" if disk else ""),
                    "a test machine: zerobas's BASIC on C-BIOS's MSX2" + (", with zerobas's disk ROM." if disk else "."))
 
@@ -245,7 +232,7 @@ def turbor(xml: str) -> str:
     """a turbo R from the MSX2+ JP staging machine (openMSX bundles no C-BIOS turbo R): the S1990 with the R800, the
     engine chip T9769C (one more wait at the VDP's ports on the Z80), the R800's timer, the pause port, the PCM, the memory chip and the FS-A1GT's MSX-MIDI added; no cassette port; the reset port's bits not inverted. The hardware
     numbers are those of openMSX's own turbo R configs. The disk controller stays the WD2793 our disk ROM drives."""
-    # The main ROM and overflow ROM are blocks of one chip, and in DRAM mode the last 64 KB of RAM take their place.
+    # The main ROM and sub-ROM are blocks of one chip, and in DRAM mode the last 64 KB of RAM take their place.
     for rom, first, last in (("cbios_main_msx2+_jp.rom", 40, 43), ("cbios_sub_msx2+.rom", 56, 57)):
         xml, n = re.subn(r"( *)<rom>\s*<filename>[^<]*" + re.escape(rom) + r"</filename>\s*</rom>",
                          rf"\1<mappertype>DRAM</mappertype>\n\1<rom>\n\1  <firstblock>{first}</firstblock>\n"
@@ -366,8 +353,6 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dry-run", action="store_true", help="list what would be written")
     ap.add_argument("--only", help="comma-separated machine names (default: every one)")
-    ap.add_argument("--overflow-rom", dest="ovf_rom", default=OVF_ROM, help="the overflow ROM the product machines carry (a gate's "
-                    "variant of it; default build/overflow.rom)")
     a = ap.parse_args()
     only = set(a.only.split(",")) if a.only else None
 
@@ -380,9 +365,8 @@ def main() -> int:
 
     out: dict[str, str] = {}
     notes: dict[str, str] = {}
-    ovf_rom = os.path.abspath(a.ovf_rom)
-    out["zerobas_MSX1_EU"] = product(False, ovf_rom=ovf_rom)
-    out["zerobas_MSX1_EU_DISK"] = product(True, ovf_rom=ovf_rom)
+    out["zerobas_MSX1_EU"] = product(False)
+    out["zerobas_MSX1_EU_DISK"] = product(True)
     for gen, region in STAGING:
         bare, with_disk, sub = staging(os.path.join(share_machines, bundled_name(gen, region) + ".xml"),
                                        gen, region)
@@ -406,8 +390,8 @@ def main() -> int:
             ap.error(f"unknown machine(s): {', '.join(sorted(unknown))}")
         out = {k: v for k, v in out.items() if k in only}
 
-    need = [p for p in (MAIN_ROM, LOGO_ROM, ovf_rom, DISK_ROM, KANJI_ROM) if not os.path.isfile(p)]
-    need += [p for f in ("main.rom", "logo.rom", "cbios-sub.rom", "overflow.rom") if not os.path.isfile(p := os.path.join(MSX2_BIN, f))]
+    need = [p for p in (MAIN_ROM, LOGO_ROM, DISK_ROM, KANJI_ROM) if not os.path.isfile(p)]
+    need += [p for f in ("main.rom", "logo.rom", "cbios-sub.rom") if not os.path.isfile(p := os.path.join(MSX2_BIN, f))]
     need += [os.path.join(CBIOS_BIN, f) for f in CBIOS_ROMS if not os.path.isfile(os.path.join(CBIOS_BIN, f))]
     if need and not a.dry_run:
         sys.exit("install_machines: not built (make machines builds them): " + ", ".join(need))

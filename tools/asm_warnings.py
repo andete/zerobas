@@ -26,11 +26,11 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ALLOW = os.path.join(ROOT, "tools", "asm-warn-allow.txt")
-IMAGES = ("main", "disk", "overflow")
+IMAGES = ("main", "disk")
 GENERATED = {"basic-resident-abi.inc", "math-coeffs.inc", "math-consts.inc"}
 UNUSED = re.compile(r"^WARNING: Var (\S+) is never used on line \d+ of file (\S+)$")
 EQU = re.compile(r"^\s*([A-Za-z_.][\w.]*)\s*:?\s+equ\b", re.I)
-IMAGE_DIR = {"main": "basic", "disk": "disk", "overflow": "overflow"}
+IMAGE_DIR = {"main": "basic", "disk": "disk"}
 _equs = {}
 
 

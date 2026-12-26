@@ -4,6 +4,14 @@
 ; island-0160.asm -- island 2: BASIC code in C-BIOS's padding after its jump table ($018C..$01FF).
 ; CLEAN-ROOM: original code, placed in C-BIOS's padding (cbios/src/main_msx1_eu_basic.asm places it).
 
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    28
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    5
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $018C - $          ; past the turbo R's last BIOS call, so that every generation has the same layout
 
 
@@ -80,4 +88,16 @@ zb_chget:
 
     IF $ > $0200
                 db      ISLAND_BEFORE_JUMPTABLE_OVERRAN_0200__IT_WOULD_OVERWRITE_CBIOS
+    ENDIF
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    8
+                include "basic/mcl.asm"
+MCL_PART        defl    15
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    9
+                include "basic/mcl.asm"
+MCL_PART        defl    21
+                include "basic/mcl.asm"
     ENDIF

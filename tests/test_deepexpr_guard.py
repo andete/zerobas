@@ -40,8 +40,6 @@ from msxtest import MAIN_BASE, Machine, assemble_main, carry, zero  # noqa: E402
 
 ROM = tp("zb_deepexpr.rom")
 SYM = tp("zb_deepexpr.sym")
-OVF_ROM = tp("zb_deepexpr_sub.rom")
-OVF_SYM = tp("zb_deepexpr_sub.sym")
 
 SRC = 0xC000       # ASCII expression source
 TOKBUF = 0xC100    # crunched-token buffer (256 B cleared per case)
@@ -53,14 +51,11 @@ SP_SITE = 0xF380   # Machine.call's SP before it pushes the return sentinel
 
 def build():
     assemble_main(ROM, SYM)
-    subprocess.run(["pasmo", "-I", os.path.join(ROOT, "overflow"), "--bin",
-                    os.path.join(ROOT, "overflow", "overflow.asm"), OVF_ROM, OVF_SYM],
-                   check=True, capture_output=True, cwd=ROOT)
 
 
 def track_min_sp(m):
-    """Wrap the CPU's step so every call reports the lowest SP the MAIN side
-    reached (the tenant bridge runs on another core and is not counted)."""
+    """Wrap the CPU's step so every call reports the lowest SP it
+    reached."""
     lo = [0x10000]
     step = m.cpu.step
 

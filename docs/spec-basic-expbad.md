@@ -51,7 +51,7 @@ filed row green. See §4.1.
 
 `tkf_try_exponent` in `overflow/tkfloat.asm` — sub-ROM page 0,
 and the **only** copy: `basic/tokenise.inc` is `include`d by
-[`overflow/overflow.asm sis_spin`](../overflow/overflow.asm) and nothing else, and `basic/float.asm`
+`overflow/overflow.asm sis_spin` and nothing else, and `basic/float.asm`
 keeps no crunch. So this slice does not touch the main ROM at all (§4.2).
 
 `tke_fail` is today's rollback; its header says in as many words that the

@@ -24,7 +24,7 @@ line names, and nothing that emits bytes some other way (db / ds / an include
 closer"), never a guess. So a marker cannot silently drift onto other code:
 it moves with its line.
 
-A source file included in several images (zerobas: main, the overflow ROMs, the
+A source file included in several images (zerobas: main, the
 disk ROM) has its markers applied in each image that defines the label; a
 name in the arguments is qualified with the context of the image it is
 resolved in (`subp0:name`) when it is that image's own code.

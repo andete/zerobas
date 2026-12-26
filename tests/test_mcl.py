@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""The arithmetic of DRAW and PLAY (overflow/mcl.asm) without an emulator: S and A of DRAW, PLAY's tones and its lengths.
+"""The arithmetic of DRAW and PLAY (basic/mcl.asm) without an emulator: S and A of DRAW, PLAY's tones and its lengths.
 
 The numbers are measurements: DRAW's in evidence/g6_draw_notes.md and evidence/mclread_probe.out, the tones and lengths in
 docs/audio-slice3-characterization.md and evidence/playrate_grid_3way.out. How the strings are read is
@@ -9,16 +9,15 @@ evidence/mclread_probe.py's and evidence/playwait_probe.py's subject.
 
 CLEAN-ROOM: our own code, run on a Z80 in Python, against measured values. No disassembly."""
 import os
-import subprocess
 import sys
 from _tmp import tp
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
-from msxtest import Machine  # noqa: E402
+from msxtest import MAIN_BASE, Machine, assemble_main  # noqa: E402
 
-ROM, SYM = tp("zb_mcl_sub.rom"), tp("zb_mcl_sub.sym")
+ROM, SYM = tp("zb_mcl.rom"), tp("zb_mcl.sym")
 
 # PSG periods measured on the VG-8020, octave 1 to 8 from C to B, and N96
 REF_PERIODS = [
@@ -61,12 +60,8 @@ def ticks(tempo, length, dots):
 
 
 def run():
-    subprocess.run(["pasmo", "-I", "overflow", "--bin", "overflow/overflow.asm", ROM, SYM], cwd=ROOT, check=True, capture_output=True)
-    m = Machine(ROM, SYM, rom_base=0)
-
-    def neg_de(mm):                         # the main ROM's
-        mm.cpu.de = -mm.cpu.de & 0xFFFF
-    m.trap("neg_de", neg_de)
+    assemble_main(ROM, SYM)
+    m = Machine(ROM, SYM, rom_base=MAIN_BASE)
     bad = n = 0
 
     def check(ok, what):
@@ -82,7 +77,7 @@ def run():
         got = signed(m.call("dr_scale", de=k & 0xFFFF).de)
         check(got == want, f"DRAW: {k} at S{s} is {got}, not {want}")
 
-    m.trap("p1cb", lambda mm: line.append((signed(mm.cpu.bc), signed(mm.cpu.de))))
+    m.trap("gr_c_line", lambda mm: line.append((signed(mm.cpu.bc), signed(mm.cpu.de))))
     for (dx, dy), a, (wx, wy) in TURN:
         for flag, drawn, kept in ((0, True, True), (0x80, False, True), (0x40, True, False), (0xC0, False, False)):
             line = []
@@ -90,7 +85,7 @@ def run():
             m.poke_w(m.addr("GRPACY"), 90)
             m.poke(m.addr("DRWANG"), [a])
             m.poke(m.addr("DRWFLG"), [flag])
-            m.call("dr_step", hl=dx & 0xFFFF, de=dy & 0xFFFF)
+            m.call("dr_step", bc=0, hl=dx & 0xFFFF, de=dy & 0xFFFF)
             to = (100 + wx, 90 + wy)
             last = tuple(int.from_bytes(bytes(m.peek(m.addr(c), 2)), "little") for c in ("GRPACX", "GRPACY"))
             check(line == ([to] if drawn else []) and last == (to if kept else (100, 90)), f"DRAW: {dx},{dy} at A{a}, flags {flag:02X}: {line} {last}")
@@ -105,8 +100,8 @@ def run():
     for tempo in (32, 60, 97, 120, 200, 255):
         for length in (1, 2, 3, 4, 8, 16, 33, 64):
             for d in range(4):
-                m.poke(ix + 16, [length])
-                m.poke(ix + 17, [tempo])
+                m.poke(ix + m.sym["PLV_NOTEL"] - m.sym["PLV_IX"], [length])
+                m.poke(ix + m.sym["PLV_TEMPO"] - m.sym["PLV_IX"], [tempo])
                 want = ticks(tempo, length, d)
                 for given in (0, length):
                     dots[:] = [1] * d

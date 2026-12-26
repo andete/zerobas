@@ -1,4 +1,4 @@
-# shared-body-check allowlist: a `.inc` under basic/ or overflow/ that NO source
+# shared-body-check allowlist: a `.inc` under basic/ or disk/ that NO source
 # includes, kept deliberately, with the reason. One entry per line:
 #     <basename> <reason>
 #

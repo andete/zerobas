@@ -262,7 +262,7 @@ block and no new `OVF_IDX` are needed.
 | `var_alloc_or_find` / `var_find_typed` | **become thin main glue** → set `ARY_OP` = scalar-find/alloc, `ary_engine_call`, read `ARY_ADDR` | reuses `ary_engine_call` + `ary_errmap` ([`basic/input.asm ary_engine_call`](../basic/input.asm)) verbatim |
 | `ARYTAB` derivation at the 4 array-anchor sites | **in place** (`(PRGEND)+2` → `(ARYTAB)`) | 2 tenant sites + `strheap_aryend` + `ary_reset` |
 
-**ABI** (reuse wholesale, [`basic/ovfcall.asm ovf_call, ovf_absent_error`](../basic/ovfcall.asm),
+**ABI** (reuse wholesale, `basic/ovfcall.asm ovf_call, ovf_absent_error`,
 [`basic/input.asm ary_engine_call`](../basic/input.asm)): `IX = OVF_ENTRY_BASE_P0 +
 3*OVF_IDX_ARY`; the **existing `ARY_*` param block** ([`sysvars.inc `ARY_OP``](../basic/sysvars.inc))
 carries op / `ARY_KEY` / `ARY_TYPE` in and `ARY_ADDR` / `ARY_ERR` out; new op-codes

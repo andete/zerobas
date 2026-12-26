@@ -66,7 +66,7 @@ at `0cbf495`.
 
 ### 2.1 Two zero-byte labels, and the control that is free
 
-[`overflow/overflow.asm`](../overflow/overflow.asm) gets one label immediately in front of each pad:
+`overflow/overflow.asm` gets one label immediately in front of each pad:
 
 ```asm
 __MEAS_OVF_P0_END:
@@ -141,7 +141,7 @@ present and in range, and every byte after each label is `$FF` — because every
 is. The readout prints **3843 / 1542**, the correct answer, for a ROM with no ROM in
 it. That is the dead-subject pass in its purest form, and it is why check 2 is in
 the list: `"CD"` at `$0000` and `"S1"` at `$4000` are structural facts
-[`overflow/overflow.asm`](../overflow/overflow.asm) states in prose (the MSX2 sub-ROM signature, and the
+`overflow/overflow.asm` states in prose (the MSX2 sub-ROM signature, and the
 deliberately-NOT-`"AB"` page-1 marker), and they die on an all-`$FF`, an all-`$00`
 and a truncated image alike. It is `check_reloc.py`'s own `"AB"`-at-`$4000` pin,
 one ROM over.

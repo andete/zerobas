@@ -2959,7 +2959,6 @@ evidence/dout_knives2.py	ed213e5c33c5				n/a
 evidence/dowrite_probe.out	f6876a9cb004	evidence/dowrite_probe.py			inferred	name
 evidence/dowrite_probe.py	f6876a9cb004				n/a	
 evidence/dpbb_probe.py	b9fc17670778				n/a	
-evidence/dpldep_census.py	6b6fa86b1875				n/a	
 evidence/drawalloc_probe.out	a3bee7e37488	evidence/drawalloc_probe.py			inferred	name
 evidence/drawalloc_probe.py	a3bee7e37488				n/a	
 evidence/drawarr_mark.out	f042072de52b				unknown	
@@ -4472,7 +4471,6 @@ evidence/progladder_marks.out	d5cb094414ae				unknown
 evidence/progladder_marks3.out	e63a8bcf5fef				unknown	
 evidence/prologue_flatten.py	98c0d14b2359				n/a	
 evidence/prologue_knives.py	98c0d14b2359				n/a	
-evidence/promote_scout.py	8c6fdc25c2da				n/a	
 evidence/prompt.out	60a29c068338	probes/basic/basic_probe_prompt.py			stated	file
 evidence/prstr2x_measure.bas	84084f595fb3				n/a	
 evidence/prstrfn_measure.bas	91836d85a864				n/a	

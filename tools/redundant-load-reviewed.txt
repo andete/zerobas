@@ -98,8 +98,9 @@ din_held         POINTER  returns HL = the channel block's +3, the read-ahead by
 fat_entaddr      POINTER  returns HL = the FAT entry's low byte in the image (FAT_IMG + cluster * 3/2; basic/fat-prim-body.inc, D-COPYSLOW step 3 S1), A = the cluster's low byte rotated right (rra), not the entry; fat_next_cluster's load reads the entry (2026-12-01, found red at S1 by step 3 S2)
 ft_blk           POINTER  returns HL = file A's block (FILTAB; disk/kernel-chanout.asm); A is the block's low byte, never (HL): the load reads its mode byte
 ms_blk           POINTER  returns HL = file A's block (FILTAB); the load reads its mode byte
-MCL_GETVC2       POINTER  returns HL = byte L of the voice block of voice VOICEN (the BIOS's GETVC2, $0153); A is its loop count, never the byte: the loads read the block (overflow/mcl.asm, 2026-12-25)
 H_PARD           POINTER  a hook: HL = the name in and out; A is its length, never the byte the load reads (2026-12-25)
 ptr_get          CLOBBER  returns DE = the variable's or element's address and A = its type, never (HL): the load reads the text behind the name (basic/deffn.asm, 2026-12-25)
 set_factyp2      CLOBBER  writes FACTYP and leaves A = 2: the load reads the text behind the value (basic/fat.asm, 2026-12-25)
 file_name        CLOBBER  returns D = the device, HL behind the name; A is lost with the hooks it calls (basic/filestmt.asm, 2026-12-25)
+pl_p_start       POINTER  returns HL = the voice's packet buffer (IX + 3), A as it came; the load reads the buffer (basic/mcl.asm)
+pl_string        POINTER  returns HL = the voice's string cells (the BIOS's GETVC2, $0153); A is its loop count; the load reads the length there

@@ -35,7 +35,7 @@ one. They are the tool's actual content — the fixed-point loop is the easy par
 
 | # | fix | what it prevents |
 |---|---|---|
-| 1 | terminator test = [`check_tenant_closure.py`](../tools/check_tenant_closure.py)'s `_is_terminator` | a naive `^(ret\|jp\|jr)` matches `jp nc,x` / `ret nz` and falsely kills fallthrough-entered routines (`ei_set`, `spr_set`) |
+| 1 | terminator test = `check_tenant_closure.py`'s `_is_terminator` | a naive `^(ret\|jp\|jr)` matches `jp nc,x` / `ret nz` and falsely kills fallthrough-entered routines (`ei_set`, `spr_set`) |
 | 2 | lines before a file's first label → an always-live **prologue** span | references made there are invisible (falsely killed `sp_done`) |
 | 3 | closure follows **every identifier a span mentions**, not just `call`/`jp`/`jr`/`djnz` | misses DATA references — `ld hl,zkey_hook` is how `keytrap.asm`'s `$0038` hook read as promotable |
 | 4 | **each build walked separately, with its own include closure and seeds** | "dead" is per-build: `disk_putword` is dead in main, live in sub, and its caller sits outside `main.asm`'s closure entirely |
@@ -416,7 +416,7 @@ main label of that name is a 4 B `DISKOP_SEL_*` bounce in
 
 **Measured 2026-08-21: dropping those four names from the seed set reports 4 spans,
 16 B, all PAGE 1** — where the wall reads 11 B. Not shipped: the true main-external
-surface is the generated [`overflow/basic-resident-abi.inc`](../overflow/basic-resident-abi.inc)
+surface is the generated `overflow/basic-resident-abi.inc`
 (**12** symbols, none of them these four) plus whatever `tools/` looks up by name, and
 re-seeding from that is a redesign, not a strip. Each of the four also needs the same
 per-span triage the 24 B got — they are 4 of ~15 sibling bounces, and deleting part of

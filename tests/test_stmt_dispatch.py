@@ -101,7 +101,7 @@ EXPECTED = [
     ('DEF_TOKEN', 'ex_def'),
     # The four DEF<type> verbs each crunch to their own single byte ($AB..$AE,
     # matching the reference) and share one handler: ex_deftype steps over the
-    # token and the overflow ROM tenant reads it back to pick the DEFTBL type code.
+    # token and reads it back to pick the DEFTBL type code.
     # DEF_TOKEN ($97) above is DEF USR only.
     ('DEFSTR_TOKEN', 'ex_deftype'),
     ('DEFINT_TOKEN', 'ex_deftype'),

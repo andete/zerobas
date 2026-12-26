@@ -41,18 +41,12 @@ from msxtest import MAIN_BASE, Machine, assemble_main  # noqa: E402
 ROM = tp("zb_float.rom")
 SYM = tp("zb_float.sym")
 
-OVF_ROM = tp("zb_sub.rom")
-OVF_SYM = tp("zb_sub.sym")
-
 SRC = 0xC000       # ASCII literal source
 TOKBUF = 0xC100    # crunch destination
 
 
 def build():
     assemble_main(ROM, SYM)
-    # overflow.rom (formatter tenant); -I overflow for its includes, cwd=ROOT for basic/sysvars.inc
-    subprocess.run(["pasmo", "-I", "overflow", "--bin", "overflow/overflow.asm", OVF_ROM, OVF_SYM],
-                   check=True, capture_output=True, cwd=ROOT)
 
 
 # --- encode matrix: literal -> exact crunched bytes (hex, spaces ignored) --

@@ -13,6 +13,14 @@
 SCREEN_PART     defl    3
                 include "basic/screenmsx1.asm"
     ENDIF
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    18
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    1
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $579C - $, $00
 coord_first:
                 call    skip_spaces

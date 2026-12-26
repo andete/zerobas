@@ -8,6 +8,24 @@
                 include "basic/linefill.asm"
                 include "basic/lineseg.asm"
     ENDIF
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    24
+                include "basic/mcl.asm"
+MCL_PART        defl    25
+                include "basic/mcl.asm"
+MCL_PART        defl    42
+                include "basic/mcl.asm"
+MCL_PART        defl    46
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    7
+                include "basic/mcl.asm"
+MCL_PART        defl    29
+                include "basic/mcl.asm"
+MCL_PART        defl    49
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $0B18 - $          ; the island's start: the addresses the layout was measured on
 
 ; C-BIOS src/main.asm pads `ds $0D01 - $` from the end of debug.asm up to its
@@ -18,20 +36,25 @@
 ; instruction there"): with the island filled, only a stray jump into the bytes
 ; after the table still slides to the RET at $0D01. No published contract names those addresses.
 
-; ovf_isr_main -- the overflow ROM's page-0 interrupt target (ovf_isr in overflow/overflow.asm),
-; reached through CLPRIM with main's page 0 mapped: the real ISR, then DI, so
-; CLPRIM's switch back to the overflow ROM runs with interrupts off (the ISR ends
-; EI / RET).
-ovf_isr_main:
-                call    $0038
-                di
-                ret
-
-
 ; A self-contained page-0 file, entered by `call` only and ending in a transfer.
                 include "basic/varfind.asm"
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    31
+                include "basic/mcl.asm"
+MCL_PART        defl    39
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    45
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $0C00 - $           ; a page of its own
                 include "basic/math-coeffs.inc"
     IF $ > $0D01
                 db      ISLAND3_OVERRAN_0D01__IT_WOULD_OVERWRITE_CBIOS
+    ENDIF
+; DRAW and PLAY's parts here
+    IF DEFINED MSX2_BASIC
+MCL_PART        defl    39
+                include "basic/mcl.asm"
     ENDIF

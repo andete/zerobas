@@ -5371,3 +5371,15 @@ the NMS 8250; what is refused, and with which error, from docs/editverb-msx1-cha
 docs/listrange-msx1-characterization.md. No reference ROM byte was read, hashed or disassembled.
 
 **Code: own design**, on the line finder of basic/program.asm and the token reader of basic/interp.asm.
+
+## `SQR`, `ATN`, `EXP`, `LOG`, `^`, `SIN`, `COS`, `TAN` (2026-12-25) — basic/math-*.asm
+
+**Own design** ([mathpack.md](../docs/mathpack.md)): textbook reductions, one polynomial routine, and a list of one-byte steps for the
+sums in between. The constants are our own fits, worked out by [`tools/gen_math_coeffs.py`](../tools/gen_math_coeffs.py) from the true
+functions; none comes from a reference ROM. The digits are checked against the true values, not fitted to the reference's.
+
+## `DRAW` and `PLAY` (2026-12-25) — basic/mcl.asm
+
+**Behaviour source: black-box measurement only**: how the strings are read ([results](../evidence/mclread_probe.out)), the published cells
+while they are ([results](../evidence/vcbstate_probe.out)). **Code: own design**: one reader for both. No reference ROM byte was read,
+hashed or disassembled.

@@ -372,7 +372,7 @@ adjacency **is** the absent-sub-ROM degradation, and
 
 Its companion constraint also holds unchanged: **`err_illegal_fn_arr` stays
 main-resident** because `err_subrom_absent` aliases it
-([`basic/ovfcall.asm ovf_absent_error`](../basic/ovfcall.asm)) — the one message that
+(`basic/ovfcall.asm ovf_absent_error`) — the one message that
 must survive an absent sub-ROM cannot be hosted in it. It is low-region and out of
 this slice's scope anyway, but the alias is re-verified, not assumed.
 

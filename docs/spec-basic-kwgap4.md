@@ -99,7 +99,7 @@ db      5,"LLIST",1,LLIST_TOKEN       ; 8 B
 ```
 
 ⚠️ **This is a SUB-ROM change and the main ROM must not move a byte.**
-`kwtable.inc` is `include`d by [`overflow/overflow.asm sil_no`](../overflow/overflow.asm) **and
+`kwtable.inc` is `include`d by `overflow/overflow.asm sil_no` **and
 nothing else** — the resident copy was dropped in the sub-ROM arc's wave 3, and
 `tools/check_kwtable_identity.py` asserts single-copy on every build. Both
 directions are data-driven off that one table (`match_kw` crunches, `detok_kw`

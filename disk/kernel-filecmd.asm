@@ -13,7 +13,7 @@
 ;        CF = 1 (claimed), which is what chan_gate tests
 ;
 ; No `ei`: measured on a real disk, KILL advances TIME the same with and without one; the verb
-; takes ~33 ms and ovf_call re-enables interrupts itself.
+; takes ~33 ms and BASIC enables interrupts itself.
 ; Evidence: evidence/xslot_kill_ei.py.
 hk_kill:
                 ; MS-BASIC's statement hook on any BASIC: HL = the text past KILL. fb_fname parses the

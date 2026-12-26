@@ -11,7 +11,6 @@ size with $00).
 assembles a source that already spans its whole image, so the correct amount of
 padding is ZERO and any padding at all is a defect being covered up:
 
-    build/overflow.rom            32768 / 32768     (Makefile, $(OVF_ROM))
     build/disk.rom           16384 / 16384     (Makefile, $(DISK_ROM))
 
 measured D-ROMJUDGE 2026-08-05, docs/spec-rom-gate-judge.md §2.3. So `--pad` has
@@ -28,10 +27,10 @@ from a healthy build. Two ways in, both measured:
     Three source shapes tested, all produce 0 bytes, so this route always lands on
     the empty-input refusal below (D-P0BASE, spec-rom-region-p0base.md §6.3).
     The tree has 74 such `ds <fixed> - $` sites, 68 of them under disk/.
-  * a SHORT assembly -- one edit to the final pad line of overflow/overflow.asm and pasmo
-    emits 30444 bytes instead of 32768. The old code padded the missing 2324 with
-    $00, printed "32768 bytes", and `make basic-reloc` passed at rc 0 with every
-    gate OK, as did `make ovf-acceptance`. THAT is the reachable route, and it
+  * a SHORT assembly -- one edit to the final pad line of a source and pasmo
+    emits too few bytes. The old code padded the missing ones with
+    $00, printed the full size, and `make basic-reloc` passed at rc 0 with every
+    gate OK. THAT is the reachable route, and it
     is the one the empty-input refusal does not cover.
 
 Nothing downstream catches this for us: a truncation below the trailing pad length is

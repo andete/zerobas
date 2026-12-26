@@ -425,7 +425,7 @@ governs *how* each lift is done ([`overflow-tenant-playbook`](../overflow-tenant
 
 Acting on the sign-off, the very first step was the playbook's measure-and-classify
 pass. It **falsified the classification the decision was based on.** The scout has been
-rebuilt and committed as [`tools/carve_scout.py`](../../tools/carve_scout.py) so this is
+rebuilt and committed as `tools/carve_scout.py` so this is
 reproducible and does not have to be re-derived again.
 
 **The methodological error.** The original scout measured each cluster's **direct**
@@ -473,7 +473,7 @@ no large self-contained cluster left. The remaining bulk (`expr.asm` 2077 B,
 **One piece of good news.** The same audit was run against the **12 page-0 tenants
 already shipping**, walking through their main-page-1 callees into the main graph:
 **none reaches the low region.** There is no latent bug in shipped code. But
-[`tools/check_tenant_closure.py`](../../tools/check_tenant_closure.py) `--page0` has the
+`tools/check_tenant_closure.py` `--page0` has the
 same blind spot by construction — it walks only sub sources, so it *would not catch*
 this class. It passes today because no tenant triggers it, which is luck plus taste,
 not a gate. **Closing that hole is a separate task; raised, not actioned here.**
@@ -778,8 +778,8 @@ page 1 136 B free.** So the promoted cluster had to be **60–136 B** — the tw
 walls are coupled, because page 1 pays exactly what the low region is relieved of.
 
 **Promoted: `try_sub_slot` (33 B) + `sub_int_install` (41 B) = 74 B**, out of the
-low-region [`basic/subromcall.asm`](../../basic/ovfcall.asm) into a new page-1
-[`basic/subrom-boot.asm`](../../basic/ovfboot.asm). This is the best-justified
+low-region `basic/subromcall.asm` into a new page-1
+`basic/subrom-boot.asm`. This is the best-justified
 74 B in the region because `subromcall.asm`'s own header already recorded why they
 were low — *"init_ext_roms is in page 1, whose tail is nearly full; these ~90 B of
 bodies would overrun the $8000 ceiling there"* — a **space** reason, never a
@@ -791,7 +791,7 @@ than by audit**. What stays below `$4000` is what must: `subrom_call` (the runti
 dispatcher — the one routine that issues the CALSLT into a tenant), `htimi_guard`
 (literally the ISR path), and `sub_int_template` (the RAM trampoline body).
 
-**New standing tool: [`tools/promote_scout.py`](../../tools/promote_scout.py)**, the
+**New standing tool: `tools/promote_scout.py`**, the
 mirror of `carve_scout.py`. It walks the main call graph from the page-1-tenant
 resident ABI and the ISR seeds and reports which low-region routines are pinned and
 which may move up. Inventory: **4561 B promotable, 1550 B pinned** — confirming

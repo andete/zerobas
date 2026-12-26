@@ -89,21 +89,21 @@ sfm_count:                                  ; E = n behind its `,`; none: 255, n
                 ret
 
 ; ctl_reset -- no FOR and no GOSUB: SAVSTK is at the stack's bottom, the zero word under STKTOP that ends every search,
-; as on the references. No FN call is running either (the string collector walks PRMSTK's chain). Out: HL = (SAVSTK).
+; as on the references. No FN call is running either (the string collector walks PRMSTK's chain). Out: HL = (SAVSTK), A = 0.
 ctl_reset:
                 ld      hl,0
                 ld      (PRMSTK),hl
                 ld      (PRMLEN),hl
                 ld      hl,(STKTOP)
+                xor     a
                 dec     hl
-                ld      (hl),0
+                ld      (hl),a
                 dec     hl
-                ld      (hl),0
+                ld      (hl),a
                 ld      (SAVSTK),hl
                 ret
 
-; --- raise_now: A = an ERR number -> raise it, from main or from a math routine of the
-; overflow ROM. Errors are raised where they are found, so of two faults in a statement the
+; --- raise_now: A = an ERR number -> raise it. Errors are raised where they are found, so of two faults in a statement the
 ; first is the one reported (docs/spec-basic-penderr.md).
 ; VALTYP ($F663) is what machine code in H.ERRO reads at the error: the type of
 ; whatever the reference last evaluated (8 after `/`, SQR / LOG and (-x)^frac; 3 after
@@ -134,16 +134,13 @@ err_missop:
                 ld      a,ERRNO_MISSOP      ; Missing operand
                 jr      raise_now
 raise_now8:
-                ld      e,8                 ; the double the reference leaves
                 ld      hl,FACTYP
-                ld      (hl),e              ; VALTYP as the reference has it
-raise_now:
-                ld      e,a
-                in      a,($A8)             ; a math tenant may be in page 1: main (slot 0) back. The
-                and     $F3                 ; stack is reset by the raise, so the tenant's frame is let go
-                out     ($A8),a
-                ld      a,e
-                jp      raise_error
+                ld      (hl),8              ; a double, as the reference leaves it
+; z80flow: noreturn
+raise_now:                                  ; MKS$ of the disk ROM has that ROM in page 1, so through CALLF: the main
+                rst     $30                 ; ROM is in slot 0. raise_error does not come back
+                db      0
+                dw      raise_error
 
 ; --- heap_reset: the string space empty, no temporaries ----------------------
 ; Also publishes the cells that follow from MEMSIZ (heap_cells, basic/main.asm). Called by
@@ -184,4 +181,22 @@ brk_msg:        db      "Break",0
 
     IF $ > $1BBF
                 db      ISLAND_BEFORE_FONT_OVERRAN_1BBF__IT_WOULD_OVERWRITE_THE_FONT
+    ENDIF
+; DRAW and PLAY's parts here
+MCL_PART        defl    43
+                include "basic/mcl.asm"
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    20
+                include "basic/mcl.asm"
+MCL_PART        defl    26
+                include "basic/mcl.asm"
+MCL_PART        defl    44
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    11
+                include "basic/mcl.asm"
+MCL_PART        defl    27
+                include "basic/mcl.asm"
+MCL_PART        defl    46
+                include "basic/mcl.asm"
     ENDIF

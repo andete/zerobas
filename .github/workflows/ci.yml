@@ -212,7 +212,7 @@ jobs:
           clmlst-acceptance f37dterm-acceptance runtail-acceptance p1multi-acceptance endclose-acceptance nobasicstart-acceptance cartclaim-acceptance \
           initio-acceptance blds-acceptance readvar-acceptance loader-acceptance loaderprompt-acceptance casbaud-acceptance runline-acceptance \
           loc-acceptance copy-acceptance nodiskerr-acceptance fdcdi-acceptance \
-          fdcmasked-acceptance diskfre-acceptance subsig-acceptance bootkeys-acceptance litref-acceptance \
+          fdcmasked-acceptance diskfre-acceptance bootkeys-acceptance litref-acceptance \
           asavechan-acceptance deepexpr-acceptance bsavevar-acceptance fcbhdr-acceptance inpredo-acceptance \
           closefail-acceptance namecase-acceptance nameord-acceptance readerl-acceptance readref-acceptance jumpaddr-acceptance trapstmt-acceptance \
           casdirect-acceptance posdummy-acceptance recauto-acceptance usrdef-acceptance filesbare-acceptance diskorder-acceptance \
@@ -281,7 +281,7 @@ jobs:
           prnumwrap-acceptance officialcell-acceptance catusr-acceptance lpterrnl-acceptance filesnl-acceptance \
           dskmsg-acceptance forvar-acceptance nxlist-acceptance casprdir-acceptance banner-acceptance \
           txtceil-acceptance keystr-acceptance dskio-acceptance screditor-acceptance parennest-acceptance \
-          boot-check ovf-acceptance cas-ascii-acceptance seqmix-acceptance synchr-acceptance slotregs-acceptance \
+          boot-check cas-ascii-acceptance seqmix-acceptance synchr-acceptance slotregs-acceptance \
           fnram-acceptance fcb0-acceptance asavedev-acceptance rg7-acceptance ampb-acceptance \
           bloadrtail-acceptance resnext-acceptance casbrk-acceptance castype-acceptance dimedge-acceptance \
           nodiskverbs-acceptance tapionlead-acceptance casbin-acceptance locarg-acceptance dskib-acceptance \
@@ -440,7 +440,7 @@ jobs:
       - name: Build the ROMs with a bare `make`, as QUICKSTART says
         run: |
           make
-          ls -l build/basic-reloc.rom build/disk.rom build/overflow.rom
+          ls -l build/basic-reloc.rom build/disk.rom
 
       - name: The openMSX package, end to end
         run: |

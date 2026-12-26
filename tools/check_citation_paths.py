@@ -182,7 +182,7 @@ VECTORS = [
     ("bare basename",     "fastgates.py is NOT in the class",     None),
     ("prose placeholder", "for every evidence/<name>.py named", None),
     ("bare directory",    "`evidence/` has no sweep for this",  None),
-    ("other directory",   "tools/p1scout.py is the live one",     None),
+    ("other directory",   "tools/clone_scout.py is the live one",     None),
     ("asm comment",       "; as the VG-8020 (evidence/x_diag.out)", "evidence/x_diag.out"),
 ]
 VECTOR_FLOOR = 9

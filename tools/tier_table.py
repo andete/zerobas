@@ -528,7 +528,7 @@ def knife_connected(path=KNIFE_PIN):
     # Must equal probes/lib/knife_guard.py IMAGES, in order: the pin's fingerprint
     # is knife_guard.hashes(), and a mismatch refuses a fresh pin as "a machine
     # that no longer exists".
-    IMAGES = ("build/zerobas-main-eu.rom", "build/overflow.rom", "build/disk.rom",
+    IMAGES = ("build/zerobas-main-eu.rom", "build/disk.rom",
               "build/basic-reloc.rom")
     try:
         with open(path, encoding="utf-8") as fh:

@@ -215,7 +215,7 @@ refactored on a measurement instead.
 The original deferral reasoning: Do not
 refactor the hottest path in the interpreter on speculation; with 375 B free
 that is comfortable. The page-1 frontier scout it referenced is now promoted to
-[`tools/p1scout.py`](../tools/p1scout.py) — **but read §6's caveat before
+`tools/p1scout.py` — **but read §6's caveat before
 trusting its output.**
 
 **D-KW-3 — is "SILENT-GAP class empty" the arc's exit criterion**, with the

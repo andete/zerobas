@@ -50,7 +50,7 @@ Consequences, and they are the whole shape of the slice:
 * **`basic/vars.asm` is not touched.** Neither is any of the six surfaces the
   brief listed — they all reach that one unchanged scanner.
 * **The fix is confined to `basic/tokenise.inc`**, which
-  [`overflow/overflow.asm sis_spin`](../overflow/overflow.asm) includes and nothing else — so it is
+  `overflow/overflow.asm sis_spin` includes and nothing else — so it is
   **sub-ROM only**, and the main ROM's 23 B low / 8 B page-1 walls are not in
   play at all. No carve is needed. §6 asserts the split by hash.
 

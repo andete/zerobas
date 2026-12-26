@@ -119,7 +119,7 @@ def never_return_set(items, equs):
     pos = {}
     for i, it in enumerate(items):
         if it.kind == "label" and it.name not in pos: pos[it.name] = i
-    nr = {"raise_error", "raise_error_hl", "raise_error_forced"}
+    nr = {"raise_error", "raise_now"}      # raise_now goes to raise_error through CALLF: RST $30 and its address
     changed = True
     while changed:
         changed = False

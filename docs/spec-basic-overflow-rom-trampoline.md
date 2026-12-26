@@ -1,11 +1,11 @@
 # Spec — zerobas-overflow interrupt trampoline (page-0 EI enabler)
 
-> 🔁 **SUPERSEDED 2026-11-20 (D-SCANRSAVE).** The design below -- a 36-byte RAM stub at `$F92D` -- is history. Now the sub ROM's `$0038` jumps to `ovf_isr` ([`overflow/overflow.asm`](../overflow/overflow.asm), in the `$0010`-`$0037` pad), which calls the BIOS's own `CLPRIM` (`$F38C`, through `p0cb`) with the main-ROM helper `ovf_isr_main` ([`basic/island-0b18.asm`](../basic/island-0b18.asm): `call $0038 / di / ret`) as its target, saves AF' and IX, and puts slot 3's secondary register back itself. The RAM stub and its `$F92D` home are gone: the reference keeps PAINT / CIRCLE / SCANR scratch there (D-SCANRSAVE; Joost: "measure how reference does it ram-wise and match"). §1.4a's DI requirement is met by the helper's `di`, so `CLPRIM` restores the sub ROM with interrupts off. Adversarially reviewed before it was written. Gate: `ovf-inttest` (JIFFY delta 28, PASS).
+> 🔁 **SUPERSEDED 2026-11-20 (D-SCANRSAVE).** The design below -- a 36-byte RAM stub at `$F92D` -- is history. Now the sub ROM's `$0038` jumps to `ovf_isr` (`overflow/overflow.asm`, in the `$0010`-`$0037` pad), which calls the BIOS's own `CLPRIM` (`$F38C`, through `p0cb`) with the main-ROM helper `ovf_isr_main` ([`basic/island-0b18.asm`](../basic/island-0b18.asm): `call $0038 / di / ret`) as its target, saves AF' and IX, and puts slot 3's secondary register back itself. The RAM stub and its `$F92D` home are gone: the reference keeps PAINT / CIRCLE / SCANR scratch there (D-SCANRSAVE; Joost: "measure how reference does it ram-wise and match"). §1.4a's DI requirement is met by the helper's `di`, so `CLPRIM` restores the sub ROM with interrupts off. Adversarially reviewed before it was written. Gate: `ovf-inttest` (JIFFY delta 28, PASS).
 
 **Status: SIGNED OFF + IMPLEMENTED (2026-07-12).** Q1–Q4 all confirmed as
 recommended ("all good go"). Landed: sub-ROM `$0038` `jp SUB_INT_RAM`
-([`overflow/overflow.asm`](../overflow/overflow.asm)); the RAM trampoline template + boot install
-([`basic/ovfcall.asm`](../basic/ovfcall.asm) `sub_int_template` /
+(`overflow/overflow.asm`); the RAM trampoline template + boot install
+(`basic/ovfcall.asm` `sub_int_template` /
 `sub_int_install`, wired from [`basic/initext.asm`](../basic/initext.asm)); the
 RAM cells + `JIFFY` ([`basic/sysvars.inc`](../basic/sysvars.inc)); the self-test
 tenant index 3 + the `ovf-inttest` gate. **Gate result: JIFFY delta = 28 ticks
@@ -29,12 +29,12 @@ interrupt-live while paged in.
 ## 0. Why this exists (the problem, verified)
 
 A page-0 sub-ROM tenant is entered under `DI`, and today `ovf_call`
-([basic/ovfcall.asm `ovf_call`](../basic/ovfcall.asm)) holds `DI` for the tenant's
+(basic/ovfcall.asm `ovf_call`) holds `DI` for the tenant's
 **whole duration**. It must: while a page-0 tenant runs, `CALSLT` has switched
 slot-0 page 0 **out** and mapped the sub-ROM in, so the CPU's `$0038` maskable-
 interrupt vector now reads **sub-ROM bytes, not the BIOS ISR**. An interrupt
 accepted there would execute tenant code as an ISR → crash. Hence the standing
-rule "page-0 tenants run under DI" ([overflow/overflow.asm](../overflow/overflow.asm) header;
+rule "page-0 tenants run under DI" (overflow/overflow.asm header;
 [arc memory] page-0 tenant interrupt rule, MSX2 TH Ch.5 + grauw).
 
 That is fine for the shipped tenants: the tokeniser/detokeniser DI spans are
@@ -93,7 +93,7 @@ directions:
 - **sub → main:** write the captured *main* page-0 config (`MAIN_A8`/`MAIN_SEC`).
 - **main → sub:** write the *sub* page-0 config (`SUB_A8`/`SUB_SEC`), derived
   once at boot from `SUBSLOT` (the slot id we already record,
-  [ovfcall.asm](../basic/ovfcall.asm)).
+  ovfcall.asm).
 
 Firewall: this reads only slot **registers** and our own bytes; **no C-BIOS code
 is read, decoded, or relocated** — identical stance to the 163 disk CALSLT sites

@@ -67,7 +67,7 @@ EI-capable, but EI-capability was never the blocker — BCD-core visibility is.)
 Transcendentals iterate many BCD mul/add steps. A page-1 tenant sees the BIOS and
 `$0038` natively and **may EI** (S1 spec reserved page 1 for exactly "BIOS-heavy
 bodies that may EI") — no long DI span, and no dependence on the page-0 interrupt
-trampoline. The page-1 island is currently empty ([overflow/overflow.asm](../overflow/overflow.asm)
+trampoline. The page-1 island is currently empty (overflow/overflow.asm
 `$4010` table holds only the ping), so the pack is the **first real page-1 tenant**,
 appended at index 1+.
 
@@ -83,7 +83,7 @@ Main-side keyword-dispatch stubs live in main BASIC and are `IF ROM_BASE < $4000
 ## 3. ABI — page-1 tenant contract
 
 Inherits the sub-ROM dispatch mechanism (append-only `$4010` jp-table, `ovf_call`
-in page-0-resident [basic/ovfcall.asm](../basic/ovfcall.asm) — issuing a page-1
+in page-0-resident basic/ovfcall.asm — issuing a page-1
 CALSLT is self-paging-safe because the caller is in page 0).
 
 1. **Entry.** Each function = one `$4010`-table index (append after the ping). The

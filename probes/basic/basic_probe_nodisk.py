@@ -5,8 +5,8 @@ r"""D-NODISK — a DISKLESS zerobas, scored against a diskless MSX.
 
 🧭 STANDING DECISION (Joost, 2026-09-03): *"the diskless zerobas should be an
 official build target and any disk related thing should be validated on both."*
-`zerobas_MSX1_EU` is that target — the same merged main ROM and
-overflow ROM with slot 3-1 empty, installed by `make machines` alongside the
+`zerobas_MSX1_EU` is that target — the same merged main ROM
+with slot 3-1 empty, installed by `make machines` alongside the
 disk machine so neither can go stale against the other.
 
 THE ORACLE IS THE PHILIPS VG-8020, and for once that needs no argument: it *is*

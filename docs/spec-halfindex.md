@@ -16,7 +16,7 @@ are **worth**.
 | site | what it is |
 |---|---|
 | [`basic/island-font.asm try_init_slot`](../basic/island-font.asm) | `IYh` = slot id for `CALSLT` |
-| [`basic/ovfcall.asm ovf_call`](../basic/ovfcall.asm) | `IYh` = sub-ROM slot id (`CALSLT` ABI) |
+| `basic/ovfcall.asm ovf_call` | `IYh` = sub-ROM slot id (`CALSLT` ABI) |
 | [`disk/driver.asm write_sector`](../disk/driver.asm) | `IYh` = disk-ROM slot id |
 
 All three are the **MSX inter-slot call ABI**, not register allocation. So `IY`

@@ -4065,7 +4065,7 @@ point into it are checked by `make todo-citation-check`.
       error face, i.e. a message-table entry — the D-MSGSUB machinery exists.
       💰 **NOT PRICED, and the main-side half lands on a wall measured at 2 B on
       2026-08-21** — carve-scout before writing anything
-      ([`tools/carve_scout.py`](../tools/carve_scout.py)).
+      (`tools/carve_scout.py`).
       ⚠️ Whether the reference raises it (stops) or prints it is NOT measured
       either; the D-LOADERR reading captured the message, not the disposition,
       and `Bad file mode` is a documented MSX ERR code (54), which makes "it
@@ -5025,8 +5025,8 @@ stub this supports: `CLEAR …,&Hxxxx : SCREEN n : BLOAD"…",R` or
       **Funding:** the BLOAD carve (page 1 9 B → 271 B) paid the page-1 half; the
       low-region half was paid by **promotion** — 74 B of boot-time-only sub-ROM
       plumbing moved up into the freed page 1
-      ([`basic/subrom-boot.asm`](../basic/ovfboot.asm)), gated by the new
-      [`tools/promote_scout.py`](../tools/promote_scout.py). Walls now: low region 14 B
+      (`basic/subrom-boot.asm`), gated by the new
+      `tools/promote_scout.py`. Walls now: low region 14 B
       free, page 1 62 B free.
       **The gate found a real, older, SHARED bug:** the ON…GOTO/GOSUB crunch in
       `basic/tokenise.inc` abandoned the list at an EMPTY slot, so
@@ -5943,7 +5943,7 @@ stub this supports: `CLEAR …,&Hxxxx : SCREEN n : BLOAD"…",R` or
       | sub-ROM page 0 `$0000-$3FFF` | **4054 B** |
       | sub-ROM page 1 `$4000-$7FFF` | **3357 B** |
       (⚠️ the sub-ROM pads with **`$FF`**, not `$00` — `ds $4000-$,$FF` /
-      `ds $8000-$,$FF` in [`sub/sub.asm`](../overflow/overflow.asm); a trailing-**zero** scan
+      `ds $8000-$,$FF` in `sub/sub.asm`; a trailing-**zero** scan
       reports 0 B free and is WRONG.) **The structure is not full, it is
       UNBALANCED** — 22.6% of the sub image is unused while every main-ROM slice
       is costed against a 0 B wall.
@@ -5953,7 +5953,7 @@ stub this supports: `CLEAR …,&Hxxxx : SCREEN n : BLOAD"…",R` or
       (callees must be `< $4000`) and a page-0 tenant runs with main page 0 switched
       OUT (callees must be `>= $4000`); `keytrap.asm` is low-region because the
       `$0038` ISR can fire while a page-1 tenant owns page 1. All three are already
-      encoded in [`tools/check_tenant_closure.py`](../tools/check_tenant_closure.py)'s
+      encoded in `tools/check_tenant_closure.py`'s
       walks, which are the FEASIBILITY ORACLE for this review — not the comments.
       **What IS on the table**, in scope order:
       (1) separate **CONTRACT-FORCED** placements from **PRESSURE-PLACED** ones.
@@ -11956,7 +11956,7 @@ the section headings they were written beneath.
       writes EXBRSA (basic/subrom-boot.asm, main page 1 +3 B), the wall
       checker's anchor (tools/check_sub_walls.py), docs (spec amendment,
       concepts/rom-layout, sub/PROVENANCE).
-      Gate **`subsig-acceptance`** ([`basic_probe_subsig.py`](../probes/basic/basic_probe_subsig.py),
+      Gate **`subsig-acceptance`** (`basic_probe_subsig.py`,
       [`subsig_gate.out`](https://github.com/andete/zerobas/blob/4dcead09c863/scratchpad/subsig_gate.out)): faf8, p1 (a page-1
       tenant), p0 (the page-0 array engine) against both references, 6/6. 🔪
       [`subsig_knives.out`](https://github.com/andete/zerobas/blob/4dcead09c863/scratchpad/subsig_knives.out): K-SG2 (the EXBRSA
@@ -23798,7 +23798,7 @@ the section headings they were written beneath.
       `upcase` was promoted the same day and page 1 went **3 B → 12 B** (low 14 B →
       5 B), which covers the 9. ⚠️ **THE FOUR STILL DO NOT ALL FIT** — the combined
       budget is 17 B and they need 19 — so this unblocks **three** words, not four,
-      and `ATTR$` stays parked. `evidence/promote_scout.py` lists 174 further
+      and `ATTR$` stays parked. `promote_scout.py` lists 174 further
       promotable routines if more page-1 room is wanted, but every byte it moves is
       a low-region byte spent, so it cannot raise the 17.
       🟢 **THE TOKENS ARE ALREADY MEASURED — `SET` `$D2`, `IPL` `$D5`, `CMD` `$D7`,
@@ -28131,7 +28131,7 @@ the phase narrative above still have somewhere to land.
       (edgesafe, stackcorrupt) plus a knife per site class.
       ⚠️ **THE SITES ARE IN THE LOW REGION** (basic/str-engine.asm), which
       had 3 B on 2026-10-12, page 1 290 B. Low and page 1 share one budget
-      through PROMOTION (`evidence/promote_scout.py`: a low leaf nothing
+      through PROMOTION (`promote_scout.py`: a low leaf nothing
       page-0 needs moves to page 1, 1:1). Order: promote ~40-60 B, then the
       guards.
       ✅ **LOW ROOM MADE, 2026-10-12:** basic/grpdev.asm (D-OPENGRP's two

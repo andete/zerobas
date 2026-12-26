@@ -7,7 +7,7 @@
 # root so the `include` paths in basic/main.asm resolve.
 #
 # `make` (the default `all` goal) builds everything that needs NO EXTERNAL CHECKOUT:
-#   - build/disk.rom, build/overflow.rom                (the disk-interface and overflow ROMs)
+#   - build/zerobas-main-eu.rom, build/disk.rom        (the main ROM and the disk-interface ROM)
 #
 # THE SHIPPED BASIC IS build/zerobas-main-eu.rom -- the merged main ROM: one assembly of zerobas's C-BIOS
 # (cbios/, its own copy of the C-BIOS source, cbios/UPSTREAM) with BASIC from BASIC_ORG up to $7FFF. MSX1 EU
@@ -24,7 +24,7 @@
 # broken ROM in build/ with a fresh mtime -- so the next `make` reports it
 # "up to date", never re-runs the step that refused, and the whole gate chain
 # proceeds on it. Measured twice, D-ROMJUDGE 2026-08-05
-# (docs/spec-rom-gate-judge.md §6.3): a 30444-byte truncated overflow.rom took
+# (docs/spec-rom-gate-judge.md §6.3): a truncated ROM took
 # `make basic-reloc` to rc 0 with every gate OK, and a 0-byte one -- the artifact
 # D-P0BASE's empty-input refusal exists to stop -- survived its own refusal the
 # same way. GNU make deletes the target of a failed recipe only when asked.
@@ -68,20 +68,19 @@ SRC   := basic/main.asm
 # which IS listed -- luck, not a rule. Checked after the fix: a forced rebuild of
 # the committed sources reproduces the committed patch bytes exactly, so nothing
 # shipped stale; `make deps-check` now proves the list instead of trusting it.
-# Same class as the overflow ROM's OVF_PARTS, third occurrence.
 DEPS  := basic/interp.asm basic/initext.asm basic/title.asm basic/repl.asm \
          basic/grpdev.asm basic/basicrom.asm \
          basic/vars.asm basic/strvar.asm basic/str-engine.asm basic/strmake.asm basic/strjoin.asm basic/strstore.asm basic/strspace.asm basic/expr.asm basic/poke.asm basic/catalias.asm basic/vdpio.asm \
          basic/clear.asm basic/usr.asm basic/time.asm basic/print.asm basic/screen.asm basic/screenmsx1.asm basic/key.asm basic/list.asm \
          basic/fat.asm basic/tape.asm basic/tapefile.asm basic/tapehead.asm basic/tapename.asm basic/tapewbyte.asm basic/csave.asm basic/cload.asm basic/files.asm \
          basic/field.asm basic/format.asm basic/extdev.asm basic/printusing.asm basic/program.asm basic/float.asm \
-         basic/float-arith.asm basic/dacmath.asm basic/math-steps.asm basic/math-trig.asm basic/math-atn.asm basic/math-log.asm basic/math-exp.asm basic/math-pow.asm basic/math-rnd.asm basic/math-consts.inc basic/math-coeffs.inc basic/biosfnk.asm basic/ovfcall.asm basic/input.asm \
-         basic/arrays.asm basic/soundstmt.asm basic/play.asm basic/graphics.asm basic/circle.asm basic/line.asm basic/linefill.asm basic/lineseg.asm basic/paint.asm basic/traps.asm \
+         basic/float-arith.asm basic/dacmath.asm basic/math-steps.asm basic/math-trig.asm basic/math-atn.asm basic/math-log.asm basic/math-exp.asm basic/math-pow.asm basic/math-rnd.asm basic/math-consts.inc basic/math-coeffs.inc basic/biosfnk.asm basic/input.asm \
+         basic/arrays.asm basic/soundstmt.asm basic/play.asm basic/mcl.asm basic/graphics.asm basic/circle.asm basic/line.asm basic/linefill.asm basic/lineseg.asm basic/paint.asm basic/traps.asm \
          basic/read.asm basic/data.asm basic/fileitem.asm basic/onerror.asm basic/locate.asm basic/swap.asm basic/errtext.asm basic/trapstmt.asm basic/varfind.asm basic/varwalk.inc \
          basic/tokenise.asm basic/keyword.asm basic/number.asm basic/kwpack.inc basic/linestore.asm basic/linerange.asm \
          basic/linerefs.asm basic/renum.asm basic/auto.asm basic/numtext.asm basic/numwrite.asm \
          basic/fat-prim-body.inc basic/fat-delete-body.inc \
-         basic/deffn.asm basic/keytrap.asm basic/ovfboot.asm \
+         basic/deffn.asm basic/keytrap.asm \
          basic/island-0160.asm basic/island-0b18.asm basic/island-font.asm \
          basic/kwtable.inc basic/pubent-frcsng.inc basic/pubent-math.inc basic/pubent-getbyt.inc basic/pubent-coord.inc basic/pubent-ptrget.inc basic/mschan.inc basic/fileopen.inc basic/filename.asm basic/filestmt.asm basic/mschan-in.inc basic/mschan-len.inc basic/nisrc.inc \
          basic/sysvars.inc cbios/src/hardware.asm cbios/src/systemvars.asm cbios/src/hooks.asm basic/aliases-early.inc
@@ -113,21 +112,8 @@ DISK_ROM := $(BUILD)/disk.rom
 # half that decides whether anyone acts on it.
 DISK_SYM := $(BUILD)/disk.sym
 
-# zerobas-overflow: BASIC's 32 KB overflow ROM, both pages of slot 3-2 (docs/spec-basic-overflow-rom.md). A plain ROM like
-# disk.rom. OVF_PARTS is every file overflow/overflow.asm assembles, tenant bodies and the basic/*.inc bodies they share
-# with the main ROM: a file missing from it lets an edit ship a stale overflow.rom (tools/check_rom_parts.py guards
-# the list).
-OVF_SRC   := overflow/overflow.asm
-OVF_PARTS := overflow/equates.inc basic/varwalk.inc \
-             basic/fat-prim-body.inc \
-             overflow/mcl.asm \
-             basic/sysvars.inc cbios/src/hardware.asm cbios/src/systemvars.asm cbios/src/hooks.asm basic/kwtable.inc \
-             overflow/basic-resident-abi.inc \
-             overflow/raise.asm
-OVF_ROM   := $(BUILD)/overflow.rom
-
-# Default goal: the three ROMs, built with pasmo + python3 from this tree alone.
-# 🔴 `all` IS DECLARED AFTER $(OVF_ROM) (below), NOT HERE: make expands a rule's
+# Default goal: the two ROMs, built with pasmo + python3 from this tree alone.
+# 🔴 `all` IS DECLARED BELOW, NOT HERE: make expands a rule's
 # prerequisites when it READS the rule. When SUB2_ROM was defined 33 lines later,
 # `all` depended on an EMPTY name and a fresh `make` never built sub2.rom --
 # every gate built it through other targets, so nothing saw it until the CI's
@@ -151,26 +137,12 @@ disk: $(DISK_ROM)
 disk-standalone-check: $(DISK_ROM)
 	PASMO=$(PASMO) python3 tools/disk_standalone_check.py $(DISK_ROM) $(DISK_SRC) $(DISK_PARTS) disk/basic-resident-abi.inc
 
-# zerobas-overflow: assembled with `pasmo -I overflow` (its includes resolve under overflow/);
-# the source spans $0000-$7FFF so pad_rom just asserts the 32 KB size.
-OVF_SYM   := $(BUILD)/overflow.sym
-$(OVF_ROM): $(OVF_SRC) $(OVF_PARTS) | $(BUILD)
-	$(PASMO) $(PASMOFLAGS) -I overflow --bin $(OVF_SRC) $(OVF_ROM) $(OVF_SYM) > $(BUILD)/overflow.asmlog 2>&1 || { cat $(BUILD)/overflow.asmlog; exit 1; }
-	@python3 tools/asm_warnings.py --show overflow $(BUILD)/overflow.asmlog
-	python3 tools/pad_rom.py $(OVF_ROM) 32768
-
-overflow: $(OVF_ROM)
-
-# (zerobas-sub2 -- D-SUB2, ruled 2026-10-11: the SECOND plain 32 KB overflow ROM in
-# slot 3-3, sub2/sub2.asm, $(BUILD)/sub2.rom -- is RETIRED by D-SUB2RETIRE step 2f,
-# 2026-11-04: every tenant moved to main or zerobas-overflow (steps 1, 2a-2e), and the
-# ROM, its `sub2` target and slot 3-3 in the machine configs went with it.)
-all: $(MAIN_ROM) $(DISK_ROM) $(OVF_ROM)
+all: $(MAIN_ROM) $(DISK_ROM)
 
 # --- BASIC's part of the main ROM --------------------------------------------------
-# The chain is one way: $(OVF_ROM) and $(DISK_ROM) include resident-ABI files generated from $(RELOC_SYM),
-# which comes from $(MAIN_ROM), so $(MAIN_ROM) must never depend on either of them (a build-graph cycle).
-# The phony `basic-reloc` checks all three and is no one's prerequisite.
+# The chain is one way: $(DISK_ROM) includes a file of RAM addresses made from $(RELOC_SYM), which comes from
+# $(MAIN_ROM), so $(MAIN_ROM) must never depend on it (a build-graph cycle).
+# The phony `basic-reloc` checks both and is no one's prerequisite.
 RELOC_ROM := $(BUILD)/basic-reloc.rom
 RELOC_SYM := $(BUILD)/basic-reloc.sym
 # The merged main ROM (tools/build_main.py).
@@ -182,27 +154,18 @@ $(RELOC_SYM): $(MAIN_ROM)
 $(RELOC_ROM): $(MAIN_ROM)
 	@: # written by tools/build_main.py
 
-# --- Resident-ABI import (docs/spec-basic-overflow-rom-mathpack.md §4) ------------------------
-# The page-1 tenants (overflow/fp_*.asm and others) call back into main-ROM
-# page-0-resident routines; their absolute addresses live in $(RELOC_SYM) and
-# shift whenever the page-0 low region changes. This generated .inc is a real
-# prerequisite of $(OVF_ROM) (via OVF_PARTS below) — depends on $(RELOC_SYM)
-# only (never $(OVF_ROM) -- see the cycle note above).
-overflow/basic-resident-abi.inc: $(RELOC_SYM) tools/gen_resident_abi.py
-	python3 tools/gen_resident_abi.py $(RELOC_SYM) overflow/basic-resident-abi.inc
-
-# --- the DISK ROM's own resident-ABI import (D-DISKABI) ---------------------
-# disk.rom is a PAGE-1 ROM, so main's LOW REGION is callable from it by absolute
-# address while main page 1 is not -- the same rule the overflow ROM page-1 tenants
-# live under. Until 2026-09-03 it had NO bridge, which is exactly why the disk
-# verbs' bodies could not follow their hooks into it (docs/archive/spec-basic-nodisk.md
-# §12.1). Generated from the same sym file by the same tool, so a low-region
-# shift cannot leave disk.rom calling stale addresses.
+# --- the disk ROM's RAM addresses and constants ---------------------------------------
+# BASIC's work-area cells and a few constants the disk ROM uses, made from the main ROM's symbol file, so a cell that moves
+# cannot leave disk.rom writing the old address. No code address is in it (tools/check_dead_code.py).
 disk/basic-resident-abi.inc: $(RELOC_SYM) tools/gen_resident_abi.py
 	python3 tools/gen_resident_abi.py $(RELOC_SYM) disk/basic-resident-abi.inc
 
 diskrom-abi-check: disk/basic-resident-abi.inc $(RELOC_SYM)
-	python3 tools/check_resident_abi.py $(RELOC_SYM) disk/basic-resident-abi.inc
+	python3 tools/gen_resident_abi.py --check $(RELOC_SYM) disk/basic-resident-abi.inc
+
+# The disk ROM calls the main ROM from page 1, so nothing there may lead into page 1.
+diskrom-reach-check: machines
+	python3 tools/check_diskrom_reach.py
 
 # --- The math functions' constants ----------------------------------------------
 # Our own fits (tools/gen_math_coeffs.py). The rule keeps a change of the generator from leaving old constants in the ROM.
@@ -210,61 +173,20 @@ basic/math-consts.inc: tools/gen_math_coeffs.py
 	python3 tools/gen_math_coeffs.py --emit
 basic/math-coeffs.inc: basic/math-consts.inc ;
 
-# --- Standing resident-ABI consistency gate (spec §4.3/§8 sign-off) ------------
-# STRONG assert: re-runs the SAME generator against the CURRENT basic-reloc.sym
-# and diffs the result against the on-disk overflow/basic-resident-abi.inc, catching
-# a stale .inc (and therefore a stale overflow.rom calling wrong addresses) that the
-# build-order dependency above should prevent but a partial/interrupted build
-# or a hand-edit might not. Also run as a step of `basic-reloc` below.
 # --- every file a ROM INCLUDES must be a prerequisite of that ROM -----------
-# 🔴 WRITTEN BECAUSE IT HAPPENED (D-PUDOT): overflow/punum.asm was added as a tenant
-# and never put in OVF_PARTS, so `make overflow` said "nothing to be done" after a
-# full rewrite of it. The Makefile already carried
-# the stale-OVF_PARTS lesson from a PREVIOUS occurrence and there was still no check -- a lesson
-# with no gate is a lesson that gets re-learned. Its first run found three more.
 rom-parts-check:
 	python3 tools/check_rom_parts.py
 
-ovf-abi-check: overflow/basic-resident-abi.inc $(RELOC_SYM)
-	python3 tools/check_resident_abi.py $(RELOC_SYM) overflow/basic-resident-abi.inc
-
-# --- Standing closure gates for overflow ROM tenants (both page directions) ---------
-# CALSLT switches only the called page, so the two flavours have OPPOSITE
-# visibility. PAGE-1: a page-1 tenant runs with main page 1 switched OUT, so the
-# transitive closure of the resident-ABI surface it calls must be page-0-resident
-# (< $4000) -- two escapes (cmp16_bits, div10) hung the tenant before this gate.
-# PAGE-0 (--page0): a page-0 tenant runs with
-# slot-0 page 0 (BIOS + low region + ISR) switched OUT, so it must reach only
-# sub-local page-0 code / main page-1 / RAM -- never the main low region
-# ($2781-$3FFF), the BIOS, or the sub's own page 1. PAGE-1 TENANT WALK
-# (--page1, added for the CALL FORMAT eviction, docs/spec-evict-call-format.md
-# §6): the mirror of --page0 -- walks the SUB call graph from ovf_p1_table
-# (fp_sqrt..fp_rnd, ...) and fails on a callee that is main-BASIC
-# page-1 (switched out) or the sub's own page-0 island (also unmapped). This
-# is DISTINCT from the unflagged default above, which only audits the
-# resident-ABI IMPORT LIST and never walks a tenant that imports nothing from
-# it (a pure RAM+BIOS leaf; format_tenant was one until its 2026-11-11 retirement). All three are steps of
-# `basic-reloc`.
-ovf-closure-check: overflow/basic-resident-abi.inc $(RELOC_SYM) $(OVF_ROM)
-	python3 tools/check_tenant_closure.py $(RELOC_SYM) overflow/basic-resident-abi.inc
-	python3 tools/check_tenant_closure.py --page0 $(OVF_SYM) overflow/overflow.asm
-	python3 tools/check_tenant_closure.py --page1 $(OVF_SYM) overflow/overflow.asm
-
-# The layout of the merged main ROM and the walls of all three ROMs: BASIC's part of the main ROM
+# The layout of the merged main ROM and the walls of both ROMs: BASIC's part of the main ROM
 # ($(RELOC_ROM) / $(RELOC_SYM), cut from the merged build by tools/build_main.py) lands its "AB" header at
-# $4000 and stays inside its region; the island plan, the overflow ROM's and disk ROM's free room, the kwtable
-# copies and the resident-ABI includes agree with the build.
-basic-reloc: $(RELOC_SYM) $(RELOC_ROM) $(OVF_ROM) $(DISK_ROM)
+# $4000 and stays inside its region; the island plan, the disk ROM's free room, the kwtable
+# copies and the disk ROM's include agree with the build.
+basic-reloc: $(RELOC_SYM) $(RELOC_ROM) $(DISK_ROM)
 	python3 tools/check_reloc.py $(RELOC_ROM) $(RELOC_SYM)
 	python3 tools/pin_plan.py --holes --rom $(RELOC_ROM)
-	python3 tools/check_ovf_walls.py $(OVF_ROM) $(OVF_SYM)
 	python3 tools/check_disk_walls.py $(DISK_ROM)
-	python3 tools/check_resident_abi.py $(RELOC_SYM) overflow/basic-resident-abi.inc
-	python3 tools/check_resident_abi.py $(RELOC_SYM) disk/basic-resident-abi.inc
-	python3 tools/check_tenant_closure.py $(RELOC_SYM) overflow/basic-resident-abi.inc
-	python3 tools/check_tenant_closure.py --page0 $(OVF_SYM) overflow/overflow.asm
-	python3 tools/check_tenant_closure.py --page1 $(OVF_SYM) overflow/overflow.asm
-	python3 tools/check_dead_code.py $(RELOC_SYM) $(OVF_SYM) $(DISK_SYM)
+	python3 tools/gen_resident_abi.py --check $(RELOC_SYM) disk/basic-resident-abi.inc
+	python3 tools/check_dead_code.py $(RELOC_SYM) $(DISK_SYM)
 	python3 tools/check_cbios_dead.py
 	python3 tools/audit_citations.py
 	python3 tools/check_citation_paths.py
@@ -277,9 +199,9 @@ basic-reloc: $(RELOC_SYM) $(RELOC_ROM) $(OVF_ROM) $(DISK_ROM)
 # reached only from OTHER dead code).
 #
 # ⚠️ IT HANGS OFF THE `basic-reloc` PHONY TARGET, NEVER OFF THE $(RELOC_SYM) FILE
-# RULE. It needs BOTH .sym files, and $(OVF_ROM) already depends on $(RELOC_SYM)
-# through overflow/basic-resident-abi.inc -- so making $(RELOC_SYM) depend back on
-# $(OVF_SYM) would close the build-graph cycle this Makefile is shaped to avoid
+# RULE. It needs BOTH .sym files, and $(DISK_ROM) already depends on $(RELOC_SYM)
+# through disk/basic-resident-abi.inc -- so making $(RELOC_SYM) depend back on
+# $(DISK_SYM) would close the build-graph cycle this Makefile is shaped to avoid
 # (see the $(RELOC_ROM) rule's note above).
 #
 # `make deadcode` is the same sweep in --report mode: it prints the allowlisted
@@ -288,8 +210,8 @@ basic-reloc: $(RELOC_SYM) $(RELOC_ROM) $(OVF_ROM) $(DISK_ROM)
 # suppression list: the gate asserts every entry is still detected as dead, which
 # is the only warning available for this tool going blind and reporting a clean
 # tree while measuring nothing.
-deadcode: $(RELOC_SYM) $(OVF_ROM) $(DISK_ROM)
-	python3 tools/check_dead_code.py --report $(RELOC_SYM) $(OVF_SYM) $(DISK_SYM)
+deadcode: $(RELOC_SYM) $(DISK_ROM)
+	python3 tools/check_dead_code.py --report $(RELOC_SYM) $(DISK_SYM)
 
 # --- D-ALIASGATE: an `equ` emits no bytes, so `deadcode` above cannot see an
 # unreferenced ALIAS of a code label. This is that arm. Source-only: no ROM, no
@@ -473,9 +395,7 @@ pasmo-fork:
 # (`high X != high (X+n)`) is tripped by a STRANGER's unrelated edit upstream and
 # its diagnostic names no remedy.
 # 🎯 The rule is the CONJUNCTION: alignment-shaped AND an operand that can move.
-# Three of this tree's four alignment asserts are over symbols that cannot
-# (USRTAB is the published $F39A, OVF_ENTRY_BASE_P1 is `equ $4010`, FN_BASE is
-# separately pinned), and an assert over a pinned literal is a PROOF.
+# USRTAB, the published $F39A, cannot, and an assert over a pinned literal is a PROOF.
 # ⚠️ ENFORCEMENT IS DETECTED IN THE SOURCE, not acknowledged in a list: the check
 # looks for the `IF (low $) > n / ds` pad before the label, so deleting the pad
 # turns the row red by itself instead of an allowlist entry quietly going stale.
@@ -565,9 +485,9 @@ CBIOS_SRC  := $(shell git ls-files cbios/src cbios/Makefile 2>/dev/null)
 # it) rebuilds the merged main ROM when any BASIC or C-BIOS source changes.
 $(MAIN_ROM): $(SRC) $(DEPS) $(CBIOS_SRC) tools/build_main.py | $(BUILD)
 	PASMO="$(PASMO)" PASMOFLAGS="$(PASMOFLAGS)" python3 tools/build_main.py --main
-# The MSX2 test machine's ROMs: the same BASIC on C-BIOS's MSX2, with an overflow ROM built for it. After the MSX1's ROMs, whose
+# The MSX2 test machine's ROMs: the same BASIC on C-BIOS's MSX2. After the MSX1's ROMs, whose
 # disk ROM it shares.
-$(BUILD)/msx2/overflow.rom: $(MAIN_ROM) $(DISK_ROM) $(OVF_ROM) tools/build_main.py tools/gen_resident_abi.py
+$(BUILD)/msx2/main.rom: $(MAIN_ROM) $(DISK_ROM) tools/build_main.py tools/gen_resident_abi.py
 	PASMO="$(PASMO)" PASMOFLAGS="$(PASMOFLAGS)" python3 tools/build_main.py --msx2
 # The product machine boots to the ZB prompt and runs a statement.
 boot-check: machines
@@ -603,7 +523,7 @@ $(BUILD)/cbios-roms.stamp: $(CBIOS_SRC) | $(BUILD) $(MAIN_ROM)
 	$(MAKE) -C cbios PASMO="$(PASMO)" $(CBIOS_ROMS:cbios/%=%)
 	@touch $@
 machines: $(BUILD)/machines.stamp
-$(BUILD)/machines.stamp: $(MAIN_ROM) $(DISK_ROM) $(OVF_ROM) $(BUILD)/msx2/overflow.rom $(BUILD)/cbios-roms.stamp tools/install_machines.py \
+$(BUILD)/machines.stamp: $(MAIN_ROM) $(DISK_ROM) $(BUILD)/msx2/main.rom $(BUILD)/cbios-roms.stamp tools/install_machines.py \
                          tools/openmsx_paths.py
 	python3 tools/install_machines.py
 	@touch $@
@@ -846,22 +766,6 @@ fat-error-acceptance: $(DISK_ROM) machines $(DISK_TEST_DSK)
 	python3 probes/disk/disk_probe_fat_error_disposition.py \
 	        --machine $(MACHINE_DISK)
 
-# --- ovf-acceptance: the overflow ROM's two-page CALSLT ABI ------------------------
-# Boots zerobas_MSX1_EU (3-0 = RAM, 3-2 = build/overflow.rom), injects a 44-byte stub, and CALSLTs each page's entry
-# (page 0 -> tag $C0, $4010 page 1 -> tag $C1). Boots openMSX; needs no reference ROM or disk image.
-ovf-acceptance: machines
-	python3 probes/basic/basic_probe_ovf_boot.py
-
-# --- Interrupt-trampoline gate -----------------------
-# Proves a page-0 overflow ROM tenant can run EI: the shipped merged machine installs
-# the page-0 interrupt path (overflow/overflow.asm ovf_isr -> CLPRIM -> ovf_isr_main; D-SCANRSAVE), then the
-# probe CALSLTs the self-test tenant (index 3), which spins under EI and returns the
-# JIFFY delta serviced through the overflow ROM's own $0038. Asserts delta >= 1. Depends
-# on machines (the zerobas_MSX1_EU_DISK machine with the overflow ROM in 3-2).
-# docs/spec-basic-overflow-rom-trampoline.md.
-ovf-inttest: machines
-	python3 probes/basic/basic_probe_ovf_inttest.py
-
 # --- One temp root, statically enforced --------------------------------------
 # `probes/lib/probe_tmp.py` owns `/tmp/zerobas` and points `tempfile.tempdir` at
 # it, so every bare `tempfile.*` in the tree lands under ONE directory and
@@ -883,7 +787,7 @@ tracked-inputs-check:
 	python3 tools/check_tracked_inputs.py --selftest
 	python3 tools/check_tracked_inputs.py
 
-# --- shared-body-check: every `.inc` under basic/ and overflow/ must be ASSEMBLED --
+# --- shared-body-check: every `.inc` under basic/ and disk/ must be ASSEMBLED --
 # D-TRUNCLOAD's follow-up sweep. `deadcode-check` reasons about labels in an
 # assembled image, so an UNASSEMBLED source contributes none and is invisible to
 # it -- and a dead COPY of a live routine is worse than dead code, because it
@@ -1007,7 +911,7 @@ graphics-acceptance: machines
 
 # --- dexp==5 bound-table acceptance (D-PINDATA) --------------------------------
 # Numbers of five digits (32767, 32768, 65535, 65536) at every statement that turns a number into an integer: CIRCLE's
-# coordinates and radius, POKE / VPOKE / OUT and the overflow ROM's aspect path, against the VG-8020. The other suites'
+# coordinates and radius, POKE / VPOKE / OUT and CIRCLE's aspect, against the VG-8020. The other suites'
 # coordinates stay below 100.
 # docs/spec-rom-region-promote-input.md §5.
 dexp5-pin: machines
@@ -2057,8 +1961,7 @@ lptverb-characterize: machines $(DISK_TEST_DSK)
 # 7 B and the verb did not fit -- and the probe PRINTED `NOT GATED: lfl- (LFILES)`
 # with the reason on every run rather than dropping the battery silently, on the
 # ground that a permanently red gate is one that gets ignored but a printed hole is
-# not. The hole is closed: the walk moved to the overflow ROM dirverb tenant, which paid
-# for the verb (page 1 7 -> 194 B), so the default `ONLY` is gone with it.
+# not. The hole is closed: the verb is in, so the default `ONLY` is gone with it.
 #
 # ⚠️ THE `lfl-` BATTERY IS STILL TWO-SIDED, and that is scored per row, not by
 # dropping it: a row is judged over the sides that CAN measure it, so LFILES's
@@ -2413,7 +2316,7 @@ sessions-acceptance: machines
 	python3 -u probes/programs/run_sessions.py
 
 # --- gcdi-acceptance: string work keeps the frame interrupt (D-GCDI) -------------
-# A string GC under the overflow ROM tenants' DI missed VBLANKs: TIME ran slow and typed
+# A string GC with the interrupt off missed VBLANKs: TIME ran slow and typed
 # keys were lost. JIFFY watchpoint gaps + a line typed during the churn, vs the VG-8020.
 gcdi-acceptance: machines
 	python3 -u probes/basic/basic_probe_gcdi.py
@@ -2688,12 +2591,6 @@ caswbrk-acceptance: machines
 casrbrk-acceptance: machines
 	python3 probes/basic/basic_probe_casrbrk.py
 
-# --- subsig-acceptance: our overflow ROM's own "ZB" marker; EXBRSA left 0 (D-SUBSIG) --
-# PEEK(&HFAF8) after boot against both MSX1 references (0; ours wrote 139), with a
-# page-0 and a page-1 tenant as the controls a scan that finds nothing would fail.
-subsig-acceptance: machines
-	python3 probes/basic/basic_probe_subsig.py
-
 # --- casdirect-acceptance: a numberless line in an ASCII program is 57 (D-CASDIRECT)
 # LOAD / MERGE from tape (VG-8020) and disk (CF-3300), typed and under ON ERROR,
 # and a BSAVE binary LOADed: `Direct statement in file`, no line, no handler.
@@ -2897,7 +2794,7 @@ opengrp-acceptance: machines
 
 # --- resetboot-acceptance: after a RESET the machine boots into BASIC and BASIC
 # works (D-RESETBOOT, Joost's report). RAM survives a reset; a cell that said
-# "the overflow ROM is there" once hung INIT. The VG-8020 is the control; both builds, idle and with a program.
+# a ROM of ours was there once hung INIT. The VG-8020 is the control; both builds, idle and with a program.
 resetboot-acceptance: machines
 	python3 -u probes/basic/basic_probe_resetboot.py
 
@@ -3543,7 +3440,7 @@ readvar-acceptance: machines $(DISK_TEST_DSK)
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
 # --- the small BASIC (loader/, tools/loader_rom.py) ----------------------------
-# One 16 KB ROM at $4000 with what a loader program uses, made from basic/ and overflow/. The suite runs the
+# One 16 KB ROM at $4000 with what a loader program uses, made from basic/. The suite runs the
 # same programs on it (C-BIOS MSX1, without and with our disk ROM) and on the full BASIC. zerobas only.
 LOADER_ROM := $(BUILD)/loader.rom
 .PHONY: loader
@@ -3693,9 +3590,8 @@ lvfix-acceptance: machines $(DISK_TEST_DSK)
 # design: THREE of its four reasons did not survive. FLD_TAB does NOT grow (the
 # discriminator does not sit beside the name key -- it IS the key, and the two
 # key spaces are disjoint by construction, spec §4.2), the price is +38 B of
-# main page 1 rather than ~+80, and a carve IS available -- lrset_store moves
-# whole to a page-0 overflow ROM tenant and returns 57 B. What survived is that 38
-# does not fit 18, which is why this slice is FUNDED rather than free.
+# main page 1 rather than ~+80, and a carve IS available -- lrset_store
+# gives 57 B back.
 #
 # 🔴 THREE SITES, and the third is the one nobody had listed: str_eval_arr's
 # FIELDed-READ hook. Teaching only the two PARSE sites about subscripts turns
@@ -4063,7 +3959,7 @@ tmfp-acceptance: machines $(DISK_TEST_DSK)
 	        $(if $(ONLY),--only $(ONLY),) $(if $(SIDES),--sides $(SIDES),)
 
 # --- penderr: of two faults in one statement, the first is the one reported ---
-# Every order of every pair, including the two raised inside the overflow ROM
+# Every order of every pair, including the two raised by `EXP` and `^`
 # (docs/spec-basic-penderr.md). 61 rows x 3 sides, ~9 min.
 penderr-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_penderr.py --gate \
@@ -4422,15 +4318,10 @@ float-acceptance: $(DISK_ROM) machines
 # token crunch-byte-identity (vs MSX2 TH Table 2.20) + the value differential vs
 # the VG-8020 reference (INT/FIX negative-operand divergence, CINT rounding +
 # domain-overflow edges, FACTYP-leak, the ABS(-32768%) int-domain escape, SQR's
-# correctly-rounded battery). SQR's body is now an overflow ROM page-1 tenant
-# (docs/spec-basic-overflow-rom-mathpack.md) -- this gate's byte-identical SQR outputs
-# are the PROOF the tenant migration is correct (algorithm unchanged, only its
-# home moved), so `ovf-abi-check` runs first: a stale resident-ABI import
-# would otherwise surface as a confusing SQR value mismatch instead of a clear
-# staleness error. HEAVY + oracle-dependent (boots openMSX; needs
+# correctly-rounded battery). HEAVY + oracle-dependent (boots openMSX; needs
 # your VG-8020 reference ROM); NOT part of the emulator-free `unit-test`. Scope
 # with `make math-acceptance ONLY=cint`.
-math-acceptance: $(DISK_ROM) machines ovf-abi-check
+math-acceptance: $(DISK_ROM) machines
 	python3 probes/basic/basic_probe_math_conv.py --zb-machine zerobas_MSX1_EU_DISK $(if $(ONLY),--only '$(ONLY)',)
 
 # --- Standing arrays acceptance gate (arrays arc, slice 1 -- numeric arrays) ---
@@ -4440,7 +4331,7 @@ math-acceptance: $(DISK_ROM) machines ovf-abi-check
 # loop subscripts -- the showstopper the review caught). HEAVY + oracle-dependent (boots
 # openMSX; needs your VG-8020 reference ROM, reachable via OPENMSX=); NOT part of
 # the emulator-free `unit-test` (tests/test_arrays.py is the fast layer under it).
-array-acceptance: $(DISK_ROM) $(OVF_ROM) machines
+array-acceptance: $(DISK_ROM) machines
 	python3 probes/basic/basic_probe_arrays.py
 
 # Standing C-BIOS self-consistency gate: closes the coverage gap that `bdos-acceptance`
@@ -4608,7 +4499,7 @@ tool-index-check:
 # Assembler warnings: the build writes each image's pasmo output to build/<image>.asmlog and prints only
 # the warnings tools/asm-warn-allow.txt does not accept; this fails on any such warning and on an entry that no
 # longer warns, so the list only shrinks. Reads the logs of the last build. <1 s.
-asm-warn-check: $(RELOC_SYM) $(DISK_ROM) $(OVF_ROM)
+asm-warn-check: $(RELOC_SYM) $(DISK_ROM)
 	python3 tools/asm_warnings.py --selftest
 	python3 tools/asm_warnings.py --check
 
@@ -4775,7 +4666,7 @@ banner-acceptance: machines
 clean:
 	rm -rf $(BUILD) cbios/derived
 
-.PHONY: all disk disk-ext overflow machines install dist install-openmsx tiers \
+.PHONY: all disk disk-ext machines install dist install-openmsx tiers \
         test-dsk unit-test coverage probe bdos-acceptance bdos-cfhost-acceptance diskbasic-acceptance \
         bdos-cbios-selfcheck audit-citations basic-reloc deadcode boot-check \
         string-acceptance time-acceptance \
@@ -4787,8 +4678,8 @@ clean:
         interval-trap-acceptance \
         stackpool-acceptance trapdepth-acceptance trapsvc-acceptance ctlcross-acceptance ctllim-acceptance \
         biosregs-acceptance txtceil-acceptance \
-        input-acceptance error-acceptance tabs-acceptance idioms-acceptance prompt-acceptance drawings-acceptance error-trap-acceptance stop-trap-acceptance strig-trap-acceptance key-trap-acceptance sprite-trap-acceptance intarg-acceptance abort-acceptance direct-ctrl-acceptance sound-acceptance play-acceptance play-trace-acceptance beep-acceptance float-acceptance math-acceptance ovf-acceptance \
-        ovf-inttest ovf-abi-check ovf-closure-check \
+        input-acceptance error-acceptance tabs-acceptance idioms-acceptance prompt-acceptance drawings-acceptance error-trap-acceptance stop-trap-acceptance strig-trap-acceptance key-trap-acceptance sprite-trap-acceptance intarg-acceptance abort-acceptance direct-ctrl-acceptance sound-acceptance play-acceptance play-trace-acceptance beep-acceptance float-acceptance math-acceptance \
+        \
         graphics-acceptance kwsweep kwtime kwram sysvarsweep fat-error-acceptance \
         logicops-characterize cursor-characterize cursor-acceptance \
         curgeo-characterize curgeo-acceptance expwrap-acceptance posdummy-acceptance errtxt60-acceptance \
@@ -4852,7 +4743,7 @@ morning:
 	python3 tools/morning.py $(MORNING_ARGS)
 
 # --- z80flow: register contracts (tools/z80flow/README.md) --------------------
-# Static control-flow + liveness analysis of the built images (main, both overflow ROMs,
+# Static control-flow + liveness analysis of the built images (main,
 # disk.rom): what each routine reads, what it changes, and which of those changes
 # its callers rely on. Hand facts the analysis cannot settle are `; z80flow:`
 # markers next to the code they describe. Opt-in, emulator-free, ~1 min a run.
@@ -4860,7 +4751,7 @@ morning:
 #   make contract-diff BASE=<rev>     what changed since <rev>; exit 1 on `broken`
 #   make contracts                    every routine -> build/contracts.json
 Z80FLOW       := PYTHONPATH=tools/z80flow python3 -m z80flow
-Z80FLOW_DEPS  := $(MAIN_ROM) $(RELOC_SYM) $(OVF_ROM) $(DISK_ROM)
+Z80FLOW_DEPS  := $(MAIN_ROM) $(RELOC_SYM) $(DISK_ROM)
 
 contract: $(Z80FLOW_DEPS)
 	@test -n "$(NAME)" || { echo "usage: make contract NAME=<routine> [NAME='a b']"; exit 2; }

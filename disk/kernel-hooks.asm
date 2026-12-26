@@ -195,7 +195,7 @@ st_de:
 
 ; The FAT12 engine, assembled here and nowhere else. disk/fat.asm keeps only the BDOS-specific
 ; half and the trampolines, which resolve to these labels by name.
-                ; Include paths are repo-root relative, not "../basic/...": tools/check_tenant_closure.py
+                ; Include paths are repo-root relative, not "../basic/...": tools/asmsrc.py
                 ; resolves any path containing "/" from the repo root, so a "../" path would silently drop
                 ; the body from the disk closure.
                 include "basic/fat-prim-body.inc"

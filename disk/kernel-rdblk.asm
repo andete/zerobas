@@ -451,7 +451,7 @@ fc_if_cy:                                   ; (also bsv_chk's, with CF = 1)
 ; MS-BASIC's convention on any BASIC: the code in E; after the hook BASIC prints the E-th 0-terminated string from HL
 ; (measured). A code printed here returns E := 0, HL := $FB23 (the second interface's drive
 ; count: 0 with one), an empty string; any other code returns with E / HL as they came
-; (BASIC prints its own). zerobas (overflow/errmsg.asm) reads E. It hosts 60..71.
+; (BASIC prints its own). zerobas (basic/errtext.asm) reads E. It hosts 60..71.
 
 ; --- fdc_wp_chkrdy: the write path's NOT READY test ---------------------------
 ; WD2793 data sheet via MSX2 Technical Handbook (type-I status bit 7 = NOT READY); the read command reports it on its

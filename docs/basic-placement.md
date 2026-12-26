@@ -12,7 +12,8 @@ are facts; **the targets are proposals, to be decided before code changes**.
 | Free for BASIC beside C-BIOS's BIOS | about 21.7 KB | about 21 KB (turbo R 20.5) |
 | Sub-ROM | none | 16 KB, about 8 KB free beside C-BIOS's part |
 
-Ours today is about 38.0 KB: 18.1 in the main ROM and 19.9 in an overflow ROM of our own, which no real MSX1 has.
+Ours fits since 2026-12-26: BIOS and BASIC are one 32 KB ROM, as on a real machine. When this began BASIC was 46.6 KB, more than half of it in an
+overflow ROM of our own, which no real MSX1 has.
 
 ## Where the references run each statement
 
@@ -44,29 +45,28 @@ What follows from it:
 - **The MSX2 difference is small and clear**: the statements with a sub-ROM entry. On MSX1 their code is in the main ROM; on the
   others the main ROM calls the entry, and the MSX2 statements come with it.
 - **The MSX2+ and turbo R add no place of their own** in these rows. `CALL PAUSE`, `CALL PCMPLY` and the kanji statements are not measured.
-- Our overflow ROM has no counterpart on a real machine. It goes when the main ROM holds everything.
 
 ## The size of each part
 
 The bytes are label spans, every file counted; when the shrinking began they were 46,596 ([basic_sizes.py](../evidence/basic_sizes.py), [output](../evidence/basic_sizes.out)). How the targets are divided
-is an estimate, as no reference ROM was read. The room on MSX1 is 21,300 bytes. Files and tape had 1,500 at first; the published
+is an estimate, as no reference ROM was read. The room on MSX1 was 21,300 bytes when this began; C-BIOS's start-up and mode code have become smaller since. Files and tape had 1,500 at first; the published
 addresses of the file routines ($6A0E to $73E5) say about 2,500, so 1,000 bytes are still to be found in the other parts.
 
-| Part | Main | Our overflow ROM | Today | Target |
-|---|---|---|---|---|
-| Running a program: dispatch, `FOR`, `IF`, program store | 3,857 | 105 | 3,962 | 3,100 |
-| Typing and listing: editor, tokeniser, `LIST`, keyword table | 2,235 | 0 | 2,235 | 2,800 |
-| Expressions, variables, arrays, `DEF FN` | 2,480 | 0 | 2,480 | 2,300 |
-| Strings and their storage | 1,714 | 0 | 1,714 | 1,600 |
-| Numbers: arithmetic, conversion, text, `SIN` to `RND` | 3,815 | 0 | 3,815 | 3,300 |
-| `PRINT`, `PRINT USING`, `INPUT`, `READ` | 1,288 | 0 | 1,288 | 1,500 |
-| Drawing and sprites | 1,805 | 0 | 1,805 | 2,500 |
-| Screen settings | 344 | 0 | 344 | 500 |
-| `PLAY`, `SOUND`, `BEEP`, and the strings of `DRAW` | 65 | 1,408 | 1,473 | 1,000 |
-| Files, tape and cartridge devices | 2,776 | 0 | 2,776 | 2,500 |
-| Traps, error messages | 916 | 2 | 918 | 900 |
-| Glue and the rest | 411 | 0 | 411 | 300 |
-| **Total** | **21,706** | **1,515** | **23,221** | **22,300** |
+| Part | Today | Target |
+|---|---|---|
+| Running a program: dispatch, `FOR`, `IF`, program store | 3,863 | 3,100 |
+| Typing and listing: editor, tokeniser, `LIST`, keyword table | 2,222 | 2,800 |
+| Expressions, variables, arrays, `DEF FN` | 2,463 | 2,300 |
+| Strings and their storage | 1,696 | 1,600 |
+| Numbers: arithmetic, conversion, text, `SIN` to `RND` | 3,804 | 3,300 |
+| `PRINT`, `PRINT USING`, `INPUT`, `READ` | 1,288 | 1,500 |
+| Drawing and sprites | 1,787 | 2,500 |
+| Screen settings | 329 | 500 |
+| `PLAY`, `SOUND`, `BEEP`, and the strings of `DRAW` | 1,469 | 1,000 |
+| Files, tape and cartridge devices | 2,764 | 2,500 |
+| Traps, error messages | 916 | 900 |
+| Glue and the rest | 341 | 300 |
+| **Total** | **22,942** | **22,300** |
 
 The disk statements' own work is in the disk ROM already; the main ROM has only their heads, which call the disk ROM's hooks. The disk ROM
 is full, so nothing more goes there.
@@ -87,12 +87,14 @@ Slower than the VG-8020 when this began, by more than 5% (cycles, VG-8020 and ou
 
 Joost, 2026-12-24: the places before the shrinking.
 
-1. **BASIC on an MSX2 machine**, still with our overflow ROM next to C-BIOS's, so that every later choice is tested on both. A test
+1. **BASIC on an MSX2 machine**, so that every later choice is tested on both. A test
    machine; not shipped.
 2. **The sub-ROM statements** to C-BIOS's sub-ROM on MSX2 and up, at the published entries, and the MSX2 statements with them.
 3. **Smaller designs, one part at a time**, those furthest over target first: drawing, files and tape, running a program, strings,
    typing and listing.
-4. Our overflow ROM goes when it is empty.
+4. Our overflow ROM goes when it is empty. Done on 2026-12-26.
+
+Step 3 goes on after it: the parts still over target make room for what MSX2+ and turbo R need.
 
 ## Step 3: smaller designs
 
@@ -219,11 +221,12 @@ characters, the hook of `INLIN`, `PINLIN` in `AUTO`, the column after Enter) is 
 
 ### The overflow ROM's statements into the main ROM
 
-`SQR` to `^`, `LINE`, `CIRCLE`, `PAINT`, `KEY`, the MSX1's `SCREEN`, `COLOR` and `WIDTH`, and `PRINT #` to `GRP:` are in the main ROM now. Only
-`DRAW` and `PLAY` are left in the overflow ROM.
+`SQR` to `^`, `LINE`, `CIRCLE`, `PAINT`, `KEY`, the MSX1's `SCREEN`, `COLOR` and `WIDTH`, and `PRINT #` to `GRP:` are in the main ROM now. `DRAW` and `PLAY`
+followed on 2026-12-26, and the overflow ROM is gone.
 
 The main ROM has its free bytes in about fifty gaps between the fixed entries, none longer than a hundred bytes. So these routines are cut in parts
-that fit a gap; one source file holds them all and is included once per part.
+that fit a gap; one source file holds them all and is included once per part. `DRAW` and `PLAY` are 52 parts, placed by an exact search,
+and each build has its own order.
 
 - `PRINT #` to `GRP:` calls the BIOS's `GRPPRT` for every character, as the VG-8020 and the NMS 8250 do, a graphic character's CHR$(1) included
   ([results](../evidence/grpheader_probe.out)). The overflow ROM had a drawing routine of its own.
@@ -300,5 +303,3 @@ statements; the published entries keep their addresses, and `msx2stage-acceptanc
 
 ## Open
 
-- The aim on MSX1 is 32 KB. Whether a part that cannot reach its target may stay in a second ROM is decided when one gets stuck.
-- The slot of our overflow ROM on MSX2 and up meanwhile: 3-0 holds C-BIOS's there.

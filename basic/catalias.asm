@@ -23,9 +23,8 @@ set_errflg:
                 ; A Device I/O error (19) waits for Ctrl-STOP to be released: the tape BIOS
                 ; returns at the press with the key down, and the run loop polls the key's
                 ; level, so an ON ERROR handler entered with it down would break at its first
-                ; statement, where the VG-8020 runs it. Done here, not in raise_error: deferred
-                ; raises (an overflow ROM tenant's 19 at the statement boundary) record through this
-                ; routine without passing raise_error's entry. F is preserved.
+                ; statement, where the VG-8020 runs it. Done here, which every raise
+                ; passes. F is preserved.
                 ; Evidence: probes/tape/bios_probe_tapdiff.py, evidence/caswbrk_hold_tap.out.
                 push    af
                 cp      19

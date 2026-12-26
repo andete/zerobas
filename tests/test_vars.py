@@ -48,7 +48,7 @@ def run():
     m = Machine(ROM, SYM, rom_base=MAIN_BASE)
     s = m.sym
 
-    # Scalars live in the contiguous chain the ARY overflow ROM tenant manages (arrays
+    # Scalars live in the contiguous chain basic/arrays.asm manages (arrays
     # slice-4b), reached through var_store_val / var_load_fac keyed on
     # (name0, name1, TYPE). The keying rules are what every case below asserts.
     TYPE_INT = 2                  # VARTYPE: 2/4/8 = int16/single/double, 1 = string

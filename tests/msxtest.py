@@ -22,7 +22,6 @@ from z80 import Z80
 
 _SENTINEL = 0xFFFF          # return address that marks "the routine returned"
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-_SUB_CACHE = {}             # process-wide cache of the assembled overflow ROM bytes
 
 # Floor of the stack band call() owns. RAM starts at $8000 and call() puts its
 # own stack at $F380, so SP below this was loaded from memory that is not a stack.
@@ -55,39 +54,6 @@ class StackLost(RuntimeError):
     def __init__(self, msg, sp, pc, steps, where):
         super().__init__(msg)
         self.sp, self.pc, self.steps, self.where = sp, pc, steps, where
-
-
-def _build_ovf():
-    """Assemble overflow/overflow.asm once per process -> (full 32 KB bytes, symbols). The
-    overflow ROM's file layout already matches its two-page CALSLT contract: page-0
-    tenants (dispatch table, evicted tokeniser and its keyword table, ...) sit at
-    $0000-$3FFF, page-1 tenants (mcl_tenant) at
-    $4000-$7FFF, where a real CALSLT maps them. Callers slice the piece they need
-    (see _install_ovf_bridge)."""
-    if "bytes" not in _SUB_CACHE:
-        # Per-process file names: processes that import this module (unit tests,
-        # and probes such as kwsweep that do not set ZB_TEST_TMP) must not
-        # assemble into the same files, or one reads another's half-written .sym.
-        # The result is cached in-process, so a per-pid name loses nothing; the
-        # files are removed once read.
-        rom = tp(f"msxtest_sub.{os.getpid()}.rom")
-        sym = tp(f"msxtest_sub.{os.getpid()}.sym")
-        try:
-            subprocess.run(["pasmo", "-I", "overflow", "--bin", "overflow/overflow.asm", rom, sym],
-                           check=True, capture_output=True, cwd=_ROOT)
-            with open(rom, "rb") as fh:
-                _SUB_CACHE["bytes"] = fh.read()
-            _SUB_CACHE["sym"] = load_symbols(sym)
-        finally:
-            for f in (rom, sym):
-                try:
-                    os.remove(f)
-                except OSError:
-                    pass
-    return _SUB_CACHE["bytes"], _SUB_CACHE["sym"]
-
-
-# (The sub2 ROM and its bridge are retired.)
 
 
 def load_symbols(path):
@@ -133,7 +99,7 @@ _BY_TYPE = ("var_find_typed", "var_alloc_or_find", "var_load_fac", "ary_find", "
 class Machine:
     # rom_base is mandatory and has no default, so that no test asserts against
     # an image at the wrong place. Name the base at the call site: MAIN_BASE the
-    # main ROM, $4000 the disk ROM, $0000 the overflow ROM.
+    # main ROM, $4000 the disk ROM.
     def __init__(self, rom_path, sym_path, rom_base):
         self.raised = 0         # the ERR number trap_raise_now caught
         self.mem = bytearray(0x10000)
@@ -158,6 +124,8 @@ class Machine:
         self.traps = {}                # addr -> callback(machine)
         self._call_sp0 = []            # each live call()'s own frame (abort_call)
         self._seed_hooks()
+        if rom_base == MAIN_BASE:
+            self.traps[0x0030] = Machine._callf_flat
         # The string space's floor and top (STKTOP and FRETOP, by their published addresses), which
         # boot sets too: 4 KB, clear of the tests' own cells.
         if "TXTMAX" in self.sym:
@@ -178,8 +146,16 @@ class Machine:
             # ENASLT maps nothing; it leaves interrupts off, as the BIOS's does. A test that
             # watches the calls traps $0024 itself.
             self.traps.setdefault(0x0024, Machine._enaslt_flat)
-        if "ovf_call" in self.sym:
-            self._install_ovf_bridge()
+
+    @staticmethod
+    def _callf_flat(m):
+        """CALLF, RST $30 / DB slot / DW address: this memory has no slots, so the routine at the address is called
+        and comes back behind the three bytes."""
+        c = m.cpu
+        at = int.from_bytes(m.peek(c.sp, 2), "little")
+        m.poke_w(c.sp, at + 3)
+        c.sp -= 2
+        m.poke_w(c.sp, int.from_bytes(m.peek(at + 1, 2), "little"))
 
     @staticmethod
     def _enaslt_flat(m):
@@ -240,154 +216,6 @@ class Machine:
         if "chrgtr" not in self.sym:
             return
         self.mem[0xFD9A:0xFFCA] = b"\xC9" * (0xFFCA - 0xFD9A)
-
-    def _install_ovf_bridge(self):
-        """Bridge the overflow ROM dispatch the flat harness can't page.
-        On the real machine `ovf_call` does a CALSLT into one overflow ROM page,
-        chosen by whether IX is a page-0 ($0040+) or page-1 ($4010+) entry-table
-        address (overflow/equates.inc OVF_ENTRY_BASE_P0/P1). Each direction gets its
-        own bridge machine, run separately so the tenant's low memory/stack never
-        collides with the caller's:
-
-          * PAGE 0 (IX < $4000): the page-0 tenants sit at $0000-$3FFF, the same
-            addresses the caller's own interpreter/stack occupy, so it runs in a
-            bare machine loaded with only the overflow ROM's page-0 half.
-          * PAGE 1 (IX >= $4000): the tenants sit at $4000-$7FFF and may call back
-            into the caller's low region / BIOS (< $4000, which stays mapped while
-            only page 1 switches; docs/spec-eviction-g4-space.md §4,
-            tools/check_tenant_closure.py --page1). So it starts from a copy of the caller's entire
-            image and overlays only $4000-$7FFF with the overflow ROM's page-1 bytes.
-
-        Both shuttle only RAM ($8000+): the tenant reads its args and writes its
-        results there, the same in both slots on the real machine. RAM is copied
-        in, run on the caller's own SP, and all of it copied back. BC goes in and
-        comes back too, and IX goes in, as CALSLT hands them over."""
-        ovf_bytes, ovf_sym = _build_ovf()
-        sub0 = object.__new__(Machine)         # bare Machine, page-0 half only
-        sub0.mem = bytearray(0x10000)
-        sub0.mem[0:0x4000] = ovf_bytes[0:0x4000]
-        sub0.sym = {}
-        sub0.cpu = Z80(sub0.mem)
-        sub0.traps = {}
-        RAM_LO = 0x8000                        # shuttle $8000..$FFFF, the shared RAM
-        # The whole of [$8000,$10000) comes back, including the work area above
-        # the stack ($F6B5 DOT, ERRFLG $F6B2, ERRLIN $F6B3, ONELIN $F6B9, ONEFLG
-        # $F6BB, DEFTBL $F6C2): a page-1 tenant writing one of them must be visible
-        # to the caller. The island runs on the caller's SP, not a private stack,
-        # because CALSLT does, and a tenant may write through a pointer into the
-        # caller's frame. A test asserting a
-        # sub-tenant left a work-area cell alone is therefore measuring it for real.
-
-        def copy_back(dst, src):
-            dst[RAM_LO:0x10000] = src[RAM_LO:0x10000]
-
-        def p1cb_for(mach):
-            """p1cb (overflow/overflow.asm): a page-1 tenant calls main back with main's
-            page 1 mapped (CLPRIM). Run IX in the caller's own machine on the
-            tenant's SP, registers over and back, RAM copied both ways; a raise
-            propagates as the test trap's exception."""
-            def p1cb(s1m):
-                c, r = s1m.cpu, mach.cpu
-                if c.ix == mach.sym.get("raise_now"):
-                    return raises(s1m)
-                sp_keep = r.sp
-                mach.mem[RAM_LO:0x10000] = s1m.mem[RAM_LO:0x10000]
-                r.a, r.f, r.bc, r.de, r.hl, r.ix, r.iy = c.a, c.f, c.bc, c.de, c.hl, c.ix, c.iy
-                r.sp = c.sp                         # one RAM, one stack
-                mach.call(c.ix, keep_sp=True)
-                s1m.mem[RAM_LO:0x10000] = mach.mem[RAM_LO:0x10000]
-                c.a, c.f, c.bc, c.de, c.hl, c.ix = r.a, r.f, r.bc, r.de, r.hl, r.ix
-                r.sp = sp_keep
-            return p1cb
-
-        def p0cb_for(mach):
-            """p0cb (overflow/overflow.asm): the overflow ROM's page-0 call back into main, with
-            main's page 0 mapped back for one call through CLPRIM. Run as p1cb_for."""
-            def p0cb(s0m):
-                c, r = s0m.cpu, mach.cpu
-                if c.ix == mach.sym.get("raise_now"):
-                    return raises(s0m)
-                sp_keep = r.sp
-                mach.mem[RAM_LO:0x10000] = s0m.mem[RAM_LO:0x10000]
-                r.a, r.f, r.bc, r.de, r.hl, r.ix, r.iy = c.a, c.f, c.bc, c.de, c.hl, c.ix, c.iy
-                r.sp = c.sp                         # one RAM, one stack
-                mach.call(c.ix, keep_sp=True)
-                s0m.mem[RAM_LO:0x10000] = mach.mem[RAM_LO:0x10000]
-                c.a, c.f, c.bc, c.de, c.hl, c.ix = r.a, r.f, r.bc, r.de, r.hl, r.ix
-                r.sp = sp_keep
-            return p0cb
-
-        def raises(sub):
-            """raise_now jumped to from inside a tenant: the tenant's run ends there and
-            main raises, as on the machine, where the jump maps main's page 1 back."""
-            sub.raised_a = sub.cpu.a
-            sub.abort_call()
-
-        def raise_in_main(mach, code, sp):
-            mach.cpu.sp = sp
-            mach.cpu.a = code
-            mach.cpu.push(mach.sym["raise_now"])    # where the trapped call "returns" to
-
-        def bridge(mach):
-            cpu = mach.cpu
-            raise_now = mach.sym.get("raise_now")
-            if cpu.ix < 0x4000:
-                sub0.mem[RAM_LO:0x10000] = mach.mem[RAM_LO:0x10000]  # args/scratch in
-                # Main's page 1 stays mapped under a page-0 tenant on the machine
-                # (filestmt, index 19, calls two of its leaves directly), so the
-                # island borrows the caller's page 1 with its traps, and traps the
-                # page's own p0cb (the call back to main).
-                if "p0cb" in ovf_sym:
-                    sub0.mem[0x4000:0x8000] = mach.mem[0x4000:0x8000]
-                    sub0.traps = {a: fn for a, fn in mach.traps.items()
-                                  if 0x4000 <= a < 0x8000}
-                    sub0.traps[ovf_sym["p0cb"]] = p0cb_for(mach)
-                sub0.raised_a = 0
-                sub_sp = cpu.sp                    # p0cb's nested run moves mach's SP
-                sub0.cpu.sp = cpu.sp                                  # the CALLER's stack
-                sub0.call(cpu.ix, keep_sp=True, hl=cpu.hl, de=cpu.de, bc=cpu.bc, ix=cpu.ix)
-                copy_back(mach.mem, sub0.mem)                         # results back
-                if sub0.raised_a:
-                    return raise_in_main(mach, sub0.raised_a, sub_sp)
-                # Opt-in: the tenant's own SP comes back. The DEF FN tenant's
-                # FNF_SAVE slides the caller's stack down under a pool frame and
-                # returns on the slid stack, so restoring sub_sp would run the FN
-                # call away. Not the default: a test that stubs a tenant at IX=0
-                # (test_ramad) returns 4 B low and relies on the restore.
-                cpu.sp = sub0.cpu.sp if getattr(mach, "bridge_keeps_tenant_sp", False) \
-                    else sub_sp
-                res = sub0.cpu
-            else:
-                sub1 = object.__new__(Machine)     # page-1 half over the CALLER's own image
-                sub1.mem = bytearray(mach.mem)     # low region/BIOS + RAM, all borrowed
-                sub1.mem[0x4000:0x8000] = ovf_bytes[0x4000:0x8000]    # page 1 -> overflow ROM
-                sub1.sym = {}
-                sub1.cpu = Z80(sub1.mem)
-                # The island borrows main's low region and BIOS ($0000..$3FFF) as
-                # memory, so it must borrow their trap callbacks too, or
-                # `call CHPUT` would run whatever bytes sit at $00A2 instead of the
-                # test's capture hook. Only the borrowed range: a trap on a
-                # $4000..$7FFF address belongs to main's page 1, which this island
-                # switches out.
-                sub1.traps = {a: fn for a, fn in mach.traps.items() if a < 0x4000}
-                if "p1cb" in ovf_sym:              # the call back to main
-                    sub1.traps[ovf_sym["p1cb"]] = p1cb_for(mach)
-                if raise_now is not None:
-                    sub1.traps[raise_now] = raises
-                sub1.raised_a = 0
-                sub_sp = cpu.sp                    # p1cb's nested run moves mach's SP
-                sub1.cpu.sp = cpu.sp                                  # the CALLER's stack
-                sub1.call(cpu.ix, keep_sp=True, hl=cpu.hl, de=cpu.de, bc=cpu.bc, ix=cpu.ix)
-                copy_back(mach.mem, sub1.mem)                         # results back
-                if sub1.raised_a:
-                    return raise_in_main(mach, sub1.raised_a, sub_sp)
-                cpu.sp = sub_sp
-                res = sub1.cpu
-            cpu.hl, cpu.de, cpu.bc, cpu.a = res.hl, res.de, res.bc, res.a
-            # ovf_call ends in `or a`: CF=0 (dispatch completed, never "absent" here), Z by A
-            cpu.f = cpu.f & ~0x41 | (0 if cpu.a else 0x40)
-
-        self.trap("ovf_call", bridge)
 
     # --- symbol / memory access ------------------------------------------
     def addr(self, name):

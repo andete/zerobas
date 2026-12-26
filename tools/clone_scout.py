@@ -8,13 +8,6 @@ group onto a shared body (`ld <x>` + jump).
 
   python3 tools/clone_scout.py [--min BYTES] [--members N]
 
-This is the VALUE question; tools/p1scout.py and tools/carve_scout.py answer the
-LEGALITY question (can this move to a tenant).  They are complementary, and the
-FAT carve needed both readings: p1scout called basic/fat.asm "811 B, zero
-frontier", which looked like a large eviction candidate but was the opposite --
-the eviction had already happened and what remained was glue.  clone_scout is
-what actually named the win.
-
 CALIBRATION -- and the reason this file has a docstring this long.  The first
 version masked ONE operand position and found NOTHING in basic/fat.asm at
 099c809, the commit immediately before those thirteen shims were collapsed.  It
@@ -52,11 +45,11 @@ collapsed behind an `IF ROM_BASE < $4000`.  That build and its 284 gates are gon
 (docs/archive/spec-lean-retire-s3-gates.md), so every group is unconditionally resident and
 free to collapse; the column would report `both` for everything and has been
 dropped.  What still constrains a candidate is its REGION (page 1 vs the low
-region) and whether it is shared with the overflow ROM side."""
+region)."""
 import os
 import sys, glob, re, collections, argparse
 sys.path.insert(0, "tools")
-from check_tenant_closure import load_syms, _is_terminator
+from asmsrc import load_syms, is_terminator
 
 _ap = argparse.ArgumentParser()
 _ap.add_argument("--min", type=int, default=25, help="minimum est. saving (B)")
@@ -205,10 +198,10 @@ for masked, members in sig.items():
             # every `ret` and keeps matching: `gosub_stk_over` grew +1307 B,
             # `tokenise` +1107 B -- the rest of the file, not a clone. The item
             # is about a routine split by an INTERIOR label, so the extension
-            # must end where the routine does. `_is_terminator` is the same test
+            # must end where the routine does. `is_terminator` is the same test
             # check_dead_code uses; `ret nz` and `jp nc,X` are NOT terminators.
             last = " ".join(x for x in nxt[0][1][-1] if x) if nxt[0][1] else ""
-            if _is_terminator(last):
+            if is_terminator(last):
                 break
     sizes = [span.get(m[0], 0) for m in chosen]
     body_b = (max(sizes) if sizes else 0) + grown

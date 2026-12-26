@@ -110,7 +110,10 @@
         parts that fit the gaps between the fixed entries. `PRINT #` to `GRP:` goes through the BIOS's `GRPPRT` and `LOCATE` through `POSIT`, as on the references
         (evidence/grpheader_probe.py and .out). About 520 bytes less. C-BIOS's start-up and MSX1 screen set-up are 310 bytes
         shorter, which leaves `DRAW` and `PLAY` room; the always-on build switches are gone. Total 23,221 bytes, 1,515 of them in the overflow ROM.
-        ➡️ Next: `DRAW` and `PLAY`, the last two there. Rewritten for the main ROM they are 1,271 bytes and its gaps hold about 1,100, so about 300 bytes have to
-        be saved first: `ev_fn`, the devices, the text of a number. Then `I^3`.
+      ✅ **STEP 4, `DRAW` AND `PLAY` INTO THE MAIN ROM, THE OVERFLOW ROM IS GONE 2026-12-26**: 52 parts in the gaps (basic/mcl.asm), placed by an exact search, for
+        each build its own. BIOS and BASIC are one 32 KB ROM on MSX1 and MSX2. The call into the overflow ROM, its interrupt entry, its tests, tools and suites
+        are gone with it. An error raised while the disk ROM is in page 1 (`MKS$` of a number too large for a single) goes through CALLF, and
+        `diskrom-reach-check` follows every entry the disk ROM calls for a way into page 1. About 280 bytes less. Total 22,942 bytes.
+        ➡️ Next: the parts over target (running a program, numbers, `PLAY` and `DRAW`), which is also the room MSX2+ and turbo R need. Then `I^3`.
       ➡️ Step 2 is done on the MSX2 machine but for `KEY(n)`'s traps, which work as on MSX1. MSX2+ and turbo R follow the MSX2 machine: on the MSX2+ slot 3 is
         full, and the turbo R's BIOS is about 700 bytes longer before BASIC and keeps `slot0_page1` in page 1.

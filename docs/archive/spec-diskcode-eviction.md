@@ -734,7 +734,7 @@ not a slice to begin on a guess about which parametrisation is wanted.**
 
 ## 6.5 🔴 STEP 9's SCOPE, DERIVED 2026-09-18 (D-DPLDEP) — AND THE NAME `dpl_` LIES
 
-§6.2c settled WHY step 9 moves the loop. `evidence/dpldep_census.py` settles
+§6.2c settled WHY step 9 moves the loop. `dpldep_census.py` settles
 WHAT, from the transitive `include` closure of `basic/main.asm`, and the first
 thing it establishes is that **`dpl_` is not a device prefix**. `basic/cload.asm`
 says so in its own header — *"🔴 dpl_err IS SHARED WITH THE WHOLE CASSETTE PATH
@@ -813,7 +813,7 @@ shipping.
 
 ### 6.6b 🔴 THE BLOCKER THAT IS REAL: THE STREAM CURSOR IS NOT IN `disk.rom`
 
-`python3 evidence/dpldep_census.py --move` walks `disk/disk.asm`'s include
+`python3 dpldep_census.py --move` walks `disk/disk.asm`'s include
 closure and answers, per out-edge, whether the move makes it free:
 
 | out-edge | in `disk.rom`? | frequency |
@@ -996,7 +996,7 @@ inside code as free; both biases are small and both are now named.
 | knife pin | re-stamped (`--all`, `--allfn`); full `kwsweep` green; **no tier row moved** |
 
 🟢 **AND THE PREMISE NOW HOLDS, MECHANICALLY:**
-`evidence/dpldep_census.py --move` flipped from
+`dpldep_census.py --move` flipped from
 *"`fat_io_getbyte` IS NOT IN disk.rom's CLOSURE"* to
 *"🟢 `fat_io_getbyte` IS LOCAL TO disk.rom"*. The five remaining out-edges are
 all once-per-load or once-per-failure call-backs.

@@ -13,6 +13,18 @@
 SCREEN_PART     defl    1
                 include "basic/screenmsx1.asm"
     ENDIF
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    45
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    17
+                include "basic/mcl.asm"
+MCL_PART        defl    42
+                include "basic/mcl.asm"
+MCL_PART        defl    52
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $325C - $, $00
 ms_smul_ent:                                ; $325C
                 jp      ms_smul
@@ -54,6 +66,14 @@ nf_sign:                                        ; A = '-', '+' if the format wan
 ; $3297 must hold `pop hl / ret` (Punch & Judy and Harry Fox call it, docs/
 ; game-internal-addresses.md): a fixed address (tools/pin_plan.py), placed after an
 ; unconditional `ret`; the `ds` pads up to it.
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    16
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    32
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $3297 - $, $00
 basicint_3297:
                 pop     hl
@@ -101,8 +121,8 @@ neg_de:
                 xor     a
                 sub     e
                 ld      e,a
-                ld      a,0                 ; NOT `xor a`: the borrow from `sub e` must reach `sbc a,d`
-                sbc     a,d
+                sbc     a,a                 ; the borrow
+                sub     d
                 ld      d,a
                 ret
 
@@ -110,7 +130,7 @@ neg_de:
 ; flt_to_int16 (spec §9.4, §10.3)
 ; =============================================================================
 
-; --- flt_to_int16: the real number in FAC -> DE, truncated toward zero, for the overflow ROM's
+; --- flt_to_int16: the real number in FAC -> DE, truncated toward zero
 ; maths, which knows its value is small. No error: DE = 0 outside -32769 < x < 65536.
 ; Statements and functions convert with fac_to_int_strict / fac_to_int_addr, which raise.
 ; Evidence: tests/test_float.py.

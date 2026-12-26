@@ -4,7 +4,7 @@
 **Status: ✅ IMPLEMENTED + GATED 2026-07-11.** Signed off then shipped this
 session. The whole tokeniser body (`tokenise`/`tk_*`/`tk_hex`/`match_kw`/
 `branch_lineno`) was extracted to `basic/tokenise.inc` and evicted
-to sub-ROM page 0 ([`overflow/overflow.asm`](../overflow/overflow.asm) index 1 = `OVF_IDX_TOKENISE`),
+to sub-ROM page 0 (`overflow/overflow.asm` index 1 = `OVF_IDX_TOKENISE`),
 reunited with the wave-1 `tk_float` crunch (`overflow/tkfloat.asm`,
 now an in-slot callee). The repack main ROM keeps only a two-line `tokenise`
 dispatch stub ([`basic/interp.asm`](../basic/interp.asm)); the lean 16 KB cart
@@ -23,7 +23,7 @@ Slice spec for the sub-ROM arc
 ([spec-basic-overflow-rom.md](spec-basic-overflow-rom.md)); on sign-off it folds in as the
 successor to §5's "S3 — eviction wave 1" (which shipped as the `tk_float` crunch,
 not `float.asm` — see the arc memory). Cross-refs: wave-1 tenant
-`overflow/tkfloat.asm`, dispatch [`basic/ovfcall.asm`](../basic/ovfcall.asm),
+`overflow/tkfloat.asm`, dispatch `basic/ovfcall.asm`,
 the tokeniser [`basic/interp.asm init`](../basic/interp.asm).
 
 ---

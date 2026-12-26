@@ -95,7 +95,7 @@ The six published entries, then every PINNED address in `disk/*.asm` -- the refe
 
 | address | entry | status | vs reference | exercised by |
 |---|---|---|---|---|
-| $4010 | DSKIO | exercised | yes | `dskfmt-acceptance`, `ovf-acceptance`, `p1multi-acceptance`, `zerobas-dos-acceptance` |
+| $4010 | DSKIO | exercised | yes | `dskfmt-acceptance`, `p1multi-acceptance`, `zerobas-dos-acceptance` |
 | $4013 | DSKCHG | exercised | yes | `bdos-acceptance`, `bdos-cfhost-acceptance`, `bdos-nobasic-acceptance`, `zerobas-dos-acceptance` |
 | $4016 | GETDPB | exercised | yes | `bdos-acceptance`, `bdos-cfhost-acceptance`, `bdos-nobasic-acceptance`, `zerobas-dos-acceptance` |
 | $4019 | CHOICE | exercised | yes | `command111-acceptance`, `diskbasic-acceptance`, `diskbasic-dos-acceptance`, `dskfmt-acceptance`, `fmtdos-acceptance`, `hrun-acceptance`, `zerobas-dos-acceptance` |

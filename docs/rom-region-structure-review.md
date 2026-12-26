@@ -30,7 +30,7 @@ the same discipline S3 used: a measurement whose apparatus is not itself gated i
 not a measurement.
 
 ⚠️ **The sub-ROM pads with `$FF`, not `$00`** (`ds $4000-$,$FF` / `ds $8000-$,$FF`
-in [`overflow/overflow.asm`](../overflow/overflow.asm)). A trailing-zero scan reports 0 B free and is
+in `overflow/overflow.asm`). A trailing-zero scan reports 0 B free and is
 wrong. Its free space here is read from injected `__MEAS_OVF_P0_END` /
 `__MEAS_OVF_P1_END` labels — the same mechanism `check_reloc.py` already uses for
 the main ROM's two walls, not a byte scan.
@@ -46,7 +46,7 @@ one of those rows would have steered a crashing change.
    ([`basic/program.asm@4c2831f:2405`](../basic/program.asm)) and `spr_set`
    ([`basic/graphics.asm spr_set`](../basic/graphics.asm)) as **dead**. Both are
    fallthrough-entered and live. Fixed by reusing
-   [`tools/check_tenant_closure.py`](../tools/check_tenant_closure.py)'s own
+   `tools/check_tenant_closure.py`'s own
    `_is_terminator`, which handles the condition field.
 2. **Lines before a file's first label belonged to no span**, so references made
    there were invisible. That reported `sp_done`
@@ -57,7 +57,7 @@ one of those rows would have steered a crashing change.
    was actively dangerous.** `zkey_hook` — the C-BIOS function-key hook, the one
    thing [`basic/keytrap.asm`](../basic/keytrap.asm) says "genuinely cannot leave"
    the low region — is installed by `ld hl,zkey_hook`
-   ([`basic/subrom-boot.asm@2aee774:118`](../basic/ovfboot.asm)), not by a
+   (`basic/subrom-boot.asm@2aee774:118`), not by a
    `call`/`jp`. Walking only call/jp/jr/djnz therefore never reached it, and
    `keytrap.asm` came out **"PRESSURE-PLACED (whole)"** — i.e. the review would
    have nominated the `$0038` keyboard hook for promotion into page 1, where a
@@ -120,7 +120,7 @@ main page 1 is switched out. Two ways that happens, and they are the two the
 closure gates already encode:
 
 * **(a)** it is in the closure of the resident-ABI exports
-  ([`overflow/basic-resident-abi.inc`](../overflow/basic-resident-abi.inc)) — a page-1
+  (`overflow/basic-resident-abi.inc`) — a page-1
   sub-ROM tenant calls back into it;
 * **(b)** it is on the `$0038` ISR path (`htimi_guard`, `zkey_hook`,
   `sub_int_template`) — an IRQ can land inside a page-1 tenant.
@@ -134,7 +134,7 @@ labels** of 424 in the region.
 | [`basic/sprtrap-body.inc`](../basic/sprtrap-body.inc) | 1 | 0 | **CONTRACT-FORCED (whole)** |
 | [`basic/float.asm`](../basic/float.asm) | 35 | 2 | MIXED (effectively forced) |
 | [`basic/float-arith.asm`](../basic/float-arith.asm) | 116 | 75 | MIXED |
-| [`basic/ovfcall.asm`](../basic/ovfcall.asm) | 4 | 2 | MIXED |
+| `basic/ovfcall.asm` | 4 | 2 | MIXED |
 | [`basic/arrays.asm`](../basic/arrays.asm) (low half) | 2 | 37 | MIXED |
 | [`basic/str-engine.asm`](../basic/str-engine.asm) | 3 | 99 | MIXED |
 | [`basic/input.asm`](../basic/input.asm) | 0 | 33 | **PRESSURE-PLACED (whole)** |

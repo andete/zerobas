@@ -75,7 +75,7 @@ A span is byte-identical without being *entered* the same way.
 🔴 The naive predecessor test — a regex like `^\s*(ret|jp|jr)` — gets this
 wrong in both directions. `ret nz` and `jp nc,x` match it and are **not**
 terminators. This slice used
-[`tools/check_tenant_closure.py`](../tools/check_tenant_closure.py)'s
+`tools/check_tenant_closure.py`'s
 `_is_terminator`, the tree's own oracle, for exactly that reason.
 
 ⚠️ **And that oracle has its own blind spot, found here.** Walking back over

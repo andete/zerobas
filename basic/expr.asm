@@ -62,20 +62,6 @@ eval_any:
                 call    ev_arg              ; (a call: the stack is as deep as on the references, FRE(0) shows it)
                 ret
 
-; str_eval_desc: as str_eval, and A = the string's length, DE = its address. For our overflow ROM: the descriptor of an empty string is in
-; main's page 1, which it does not see.
-str_eval_desc:
-                call    str_eval
-                push    hl
-                ld      hl,(STRPTR)
-                ld      a,(hl)
-                inc     hl
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)
-                pop     hl
-                ret
-
 ; --- str_eval: a string expression at HL ------------------------------------
 ; out: STRPTR -> its descriptor, HL past it; a number is Type mismatch.
 ; str_eval_next (basic/interp.asm) steps past a delimiter first.
@@ -525,6 +511,14 @@ ec_mark:
                 ; $4C5F: `=` and then an expression, for a disk ROM's LSET and RSET.
 KEY_PART        defl    2
                 include "basic/key.asm"
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    37
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    36
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $4C5F - $, $00
                 rst     $08                 ; SYNCHR
                 db      EQ_TOKEN
@@ -609,8 +603,7 @@ evnl_miss:
 ; A refusal raises Out of memory; the raise resets SP, so nothing is unwound.
 ;
 ; The reserve (STK_EVAL_RESERVE, basic/sysvars.inc) need hold
-; only what runs below a factor that passed, the deepest leaf (a transcendental, a
-; overflow ROM tenant's CALSLT frames) plus an interrupt.
+; only what runs below a factor that passed, the deepest leaf (a transcendental) plus an interrupt.
 ; Evidence: evidence/stackcorrupt_run.out, evidence/stackhw_run.out.
 stk_guard:
                 push    hl
@@ -1229,6 +1222,11 @@ evmc_sub1:
 
                 include "basic/math-pow.asm"
 ; $517A: DAC to the type in A (2 integer, 4 single, 8 double), for a disk ROM's MKI$ / MKS$ / MKD$.
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    5
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $517A - $, $00
                 jp      ms_docnv
 
@@ -1317,16 +1315,16 @@ udiv16:
                 ld      hl,0                ; remainder
                 ld      a,16
 udiv_lp:
-                sla     e
-                rl      d                   ; DE <<= 1; CF = old bit15
+                ex      de,hl
+                add     hl,hl               ; DE <<= 1; CF = old bit15
+                ex      de,hl
                 adc     hl,hl               ; HL = HL<<1 | CF (32-bit shift of HL:DE)
                 or      a                   ; clear CF for the trial subtract
+                inc     e                   ; the quotient's low bit
                 sbc     hl,bc               ; HL -= divisor; CF set if it didn't fit
-                jr      nc,udiv_fit
-                add     hl,bc               ; restore remainder (divisor too big)
-                jr      udiv_next           ; quotient bit stays 0
-udiv_fit:
-                inc     e                   ; set the quotient's low bit
+                jr      nc,udiv_next
+                add     hl,bc               ; it did not go in: the remainder back, the bit 0
+                dec     e
 udiv_next:
                 dec     a
                 jr      nz,udiv_lp

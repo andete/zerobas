@@ -4,8 +4,7 @@
 ; interp.asm -- the interpreter spine: cold-boot entry, the statement execution
 ; loop, and error handling.
 ;
-; The main pieces are: `init` (the cartridge's INIT entry); `tokenise` (a stub that
-; calls the tokeniser in the overflow ROM); exec / exec_stmt (walk a line statement by
+; The main pieces are: `init` (the cartridge's INIT entry); `tokenise` (basic/tokenise.asm); exec / exec_stmt (walk a line statement by
 ; statement, separated by ':', dispatching each through the statement table in
 ; basic/field.asm on its leading token); the error path (raise_error, error_ent,
 ; ex_error, ex_resume and the ON ERROR bookkeeping); and the
@@ -28,7 +27,7 @@ init:
                 ; ROM claims. `init` never returns, so dropping the boot stack loses
                 ; nothing live.
                 ; Stack position as on the VG-8020 (measured there).
-                ds      $401C - $, $00
+                ds      $401C - $, $00              ; run through
                 call    layout_from_himem
                 push    hl
                 call    clear_vars          ; deterministic variable table; writes a zero word below STKTOP
@@ -61,7 +60,7 @@ init_usr:
                 ld      a,':'
                 ld      (KBFMIN),a          ; the `:` SAVTXT names when a typed line begins, as MS-BASIC keeps it
                 ld      (ENDPRG),a          ; and four zeros: a line with nothing on it
-                call    sub_first           ; SCNCNT := 1; our overflow ROM must be there
+                call    sub_first           ; SCNCNT := 1
                 ; C-BIOS's scan came to this ROM first, and `init` never returns to it. So it goes on
                 ; from here: the ROMs at $4000 and $8000 in slots 1 to 3, their INIT and their
                 ; entries in SLTATR.
@@ -84,6 +83,14 @@ init_usr:
                 ; Evidence: MSX2 Technical Handbook ch. 2; measured on the VG-8020.
                 ; zerobas's raise_error takes A: zb_error (basic/files.asm) moves it.
                 ; Evidence: evidence/AE_fbkill_err.out.
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    23
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    18
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $406F - $, $00
 error_ent:      jp      zb_error            ; $406F
 ie_go:
@@ -111,6 +118,11 @@ ie_go:
                 ; leaves a program through it, and so does ours (disk/kernel.asm).
                 ; Evidence: MSX2 Technical Handbook ch. 2; a disk ROM's ^C, measured on the CF-3300.
                 ; Evidence: evidence/AE_f37dbufin_fix1.out.
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    17
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $409B - $, $00
 readyr:         jp      repl                ; $409B
 ; bh_himem -- init_ceil's tail (basic/files.asm): the layout below HIMEM, the version line and the function-key
@@ -266,7 +278,6 @@ skip_comma:
 ; --- upcase: fold A to uppercase if it is 'a'..'z' -------------------------
 ; Preserves BC/DE/HL. Entered only by `call`, leaves only by `ret`, emits no data
 ; and no `jr` or `djnz` crosses its boundary, so it is position-independent.
-; Evidence: evidence/promote_scout.py.
 upcase:
                 cp      'a'
                 ret     c                   ; below 'a'
@@ -305,6 +316,14 @@ is_direct:
                 ret
                 include "basic/tapehead.asm"
 ; MS-BASIC's run-the-hand-over-line location, a disk ROM's H.RUNC handler's last jump (interp.asm boot_run).
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    40
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    35
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $4173 - $, $00
                 jp      boot_run            ; $4173
 ; --- pop_exec: the end of a statement whose cursor is on the stack. stmt_ret: the end of any other.
@@ -493,6 +512,14 @@ elt_str:
                 ret
 ; MS-BASIC's relink location: a disk ROM's BINL calls it (CALBAS) once the program is loaded and VARTAB (the
 ; program's end) set; every line's link is rebuilt.
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    50
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    47
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $4253 - $, $00
 ms_linker:                                  ; $4253
                 jp      relink
@@ -539,6 +566,7 @@ sks_low:
 ; ONELIN stores the handler line's LINK address (as find_line_bc returns it).
 ; Clobbers A, DE, HL (and SP, on the trap path only).
 raise_error:
+                ei                          ; from the low region an error comes through CALLF, which turns them off
                 call    set_errflg          ; the hook, then ERR
                 ; Evidence: `LPRINT "A[";1/0` measured on the VG-8020.
                 ; An error ends a partial printer line, trapped or not:
@@ -561,10 +589,6 @@ raise_error:
 ; raises the error that entered it again and enters here: ERR and ERL stay the original ones. The trap is taken
 ; if a handler is armed (ONELIN <> 0) and none is running (ONEFLG = 0).
 raise_again:
-                ei                           ; a raise through p0cb (a statement in
-                                             ; the overflow ROM, OPEN / SAVE) abandons its
-                                             ; CALSLT, so ovf_call's `ei` never ran;
-                                             ; BASIC runs with interrupts enabled
                 ld      de,(ONELIN)          ; DE = handler line LINK addr (kept to the end)
                 ld      a,d
                 or      e
@@ -630,7 +654,6 @@ ex_error:
 ; (ERR 22) via raise_error_forced, not raise_error (see its header).
 ; Otherwise clears ONEFLG and goes on at go_stmt, or for RESUME <line> at go_line, as GOTO does.
 ; Clobbers A, BC, DE, HL.
-; Evidence: docs/overflow-tenant-playbook.md §3A.
 ex_resume:
                 ld      a,(ONEFLG)
                 or      a
@@ -750,7 +773,6 @@ err_noline:
                 ld      a,8                 ; Undefined line number
                 jp      raise_error
 
-; err_line's text is overflow ROM hosted (ERRFLG = 8); goto_find reaches it through
 ; raise_error, which sets ERRFLG.
 
 ; --- ex_if: IF <expr> THEN <clause> [ELSE <clause>] ------------------------

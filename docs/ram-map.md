@@ -6,7 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 # The RAM map — every declared address, and what it is for
 
 🔴 **GENERATED. Do not edit.** `make ram-map-doc` rewrites it from
-`basic/sysvars.inc`, `overflow/`, `disk/equates.inc` and `disk/*.asm`;
+`basic/sysvars.inc`, `disk/equates.inc` and `disk/*.asm`;
 `make ram-map-check` fails if it has drifted. Change a cell's
 comment, not this file.
 
@@ -33,7 +33,7 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **191** in the MSX standard work area at or above `$F380`.
+* **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **187** in the MSX standard work area at or above `$F380`.
 * **disk** — 108 declared addresses in this project's own workspace `$E000..$F37F` (103 with a machine-readable width), plus **82** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
@@ -193,7 +193,6 @@ extents the standard already fixes would be noise, not rigour.
 | address | size | component | name(s) | purpose | inside |
 |---|---|---|---|---|---|
 | `$F380` |  | `basic` | `CLR_HIMEM_TOP` | 62336: highest address CLEAR accepts |  |
-| `$F38C` | 14 B | `basic` | `CLPRIM` | MSX work area: the BIOS's RAM inter-slot call primitive, copied there at boot; |  |
 | `$F39A` | 20 B | `basic` | `USRTAB` | 20 B total, 10 USR jump vectors of 2 B each. |  |
 | `$F3AE` |  | `basic` | `LINL40` | text columns for SCREEN 0 (WIDTH default) |  |
 | `$F3AE` | 1 B | `disk` | `BD_LINL40` | MSX2 TH work area: LINL40, SCREEN 0's width (1 B) |  |
@@ -365,7 +364,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$FCA6` | 1 B | `basic` | `GRPHED/GRP_HDR` | 1 = a CHR$(1) header is pending on the GRP: channel (the next byte draws |  |
 | `$FCA8` | 1 B | `basic` | `INSFLG` | published insert-mode flag: $FF on, 0 off (1 B) |  |
 | `$FCA9` |  | `basic` | `CSRSW` | cursor display: 0 = off, 1 = on |  |
-| `$FCAE` | 1 B | `basic` | `DISKOP_STATUS` | tenant -> main: the disposition (1 B) |  |
 | `$FCAF` |  | `basic` | `SCRMOD` | current screen mode (0..3) |  |
 | `$FCB3` | 2 B | `basic` | `GXPOS` | pending plot X (int16 LE) |  |
 | `$FCB5` | 2 B | `basic` | `GYPOS` | pending plot Y (int16 LE) |  |
@@ -379,8 +377,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$FD09` | 2 B | `basic` | `ZB_HOST` | (2 B) ZB_HOST_SIG while zerobas BASIC hosts the disk ROM: slot 0's own SLTWRK |  |
 | `$FD09` | 2 B | `disk` | `SLTWRK/ZB_HOST` | PUBLISHED: 2 B per slot x page, a ROM's work-area pointer (MSX2 TH work area) |  |
 | `$FD0B` | 1 B | `basic` | `SUBSLOT2` | unused: no code reads or writes it (1 B) |  |
-| `$FD0C` | 1 B | `basic` | `OVF_PING` | PING page tag: $C0 (page 0) / $C1 (page 1) (1 B) |  |
-| `$FD0D` | 1 B | `basic` | `OVF_INT_DELTA` | self-test tenant result: JIFFY ticks observed under EI (1) |  |
 | `$FD0E` | 2 B | `basic` | `STRPTR` | pointer to the [len][bytes] descriptor (2 bytes) |  |
 | `$FD89` | 16 B | `basic` | `PROCNM` | PUBLISHED: a CALL statement's name, 0-terminated, for an expansion ROM (16) |  |
 | `$FD89` |  | `disk` | `PROCNM` | PUBLISHED: a CALL statement's name, 0-terminated (expansion-ROM STATEMENT handler) |  |

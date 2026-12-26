@@ -29,7 +29,7 @@ stays main-ROM. No behaviour change — `SQR`'s outputs must stay byte-identical
 
 ## 2. Dispatch — reuse `ovf_call` unchanged (page-agnostic)
 
-`ovf_call` ([basic/ovfcall.asm `ovf_call`](../basic/ovfcall.asm)) already works for a
+`ovf_call` (basic/ovfcall.asm `ovf_call`) already works for a
 page-1 target with **no change**: it sets `IY`h=`SUBSLOT`, `DI`, `call CALSLT`, `EI`,
 `or a`(preserves A) `ret`. CALSLT switches the page that the caller's `IX` addresses — so a
 page-1 `IX` switches **page 1**, leaving **page 0 = slot-0 (C-BIOS + main-ROM low region +
@@ -39,7 +39,7 @@ describes the page-0 case, needs generalizing.)
 
 - Add to [basic/sysvars.inc](../basic/sysvars.inc): `OVF_ENTRY_BASE_P1 equ $4010` and
   `OVF_IDX_SQR equ 1` (append after the page-1 ping = index 0; never renumber).
-- Append `jp fp_sqrt` at index 1 of `ovf_p1_table` ([overflow/overflow.asm `ovf_p1_table`](../overflow/overflow.asm)).
+- Append `jp fp_sqrt` at index 1 of `ovf_p1_table` (overflow/overflow.asm `ovf_p1_table`).
 - `evmc_sqr` (main-ROM): `ld ix,OVF_ENTRY_BASE_P1 + 3*OVF_IDX_SQR` / `call ovf_call`.
 
 ## 3. Marshalling — FAC + A, no register args

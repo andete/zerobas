@@ -40,7 +40,7 @@ past blanks and keeps them unless it actually consumes what it finds.
 ## 1. The sites
 
 All four are in the **sub-ROM**, page 0. `basic/tokenise.inc` is `include`d by
-[`overflow/overflow.asm sis_spin`](../overflow/overflow.asm) **and by nothing else** — the whole
+`overflow/overflow.asm sis_spin` **and by nothing else** — the whole
 tokeniser body was evicted there in subrom wave 2 — so this slice does not touch
 the main ROM at all. See §6.1 for the assertion that makes that checkable rather
 than asserted.

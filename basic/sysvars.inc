@@ -1,24 +1,15 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; sysvars.inc -- the shared equates for every ROM in the tree: BIOS entry points,
-; the MSX work-area cells, zerobas's own RAM cells and their layout, token and error
-; codes, and overflow ROM tenant indices. It contains almost no code; the few `db` lines are assembly-time checks.
-; For the overflow ROM it also includes C-BIOS's hardware.asm / systemvars.asm /
-; hooks.asm, which the merged main ROM has already included.
+; sysvars.inc -- BASIC's equates: BIOS entry points, the MSX work-area cells, zerobas's own RAM cells and their
+; layout, token and error codes. It contains almost no code; the few `db` lines are assembly-time checks.
 ;
 ; CLEAN-ROOM: every address below is traced to an allowed source (see
 ; PROVENANCE.md). No value is taken from any MSX-BASIC / GW-BASIC disassembly
 ; or from a reference ROM disassembly.
 
-; The standard MSX names (work area, hooks, I/O ports) are C-BIOS's definitions. Inside the
-; merged build C-BIOS has already included them; the overflow ROM includes the same files here.
-
-        IF NOT DEFINED MERGED_BASIC
-                include "cbios/src/hardware.asm"
-                include "cbios/src/systemvars.asm"
-                include "cbios/src/hooks.asm"
-        ENDIF
+; The standard MSX names (work area, hooks, I/O ports) are C-BIOS's definitions (cbios/src/hardware.asm, systemvars.asm,
+; hooks.asm), which the merged build has included already.
 
 ; What the standard cells C-BIOS defines are to BASIC, one "; NAME: ..." line each;
 ; tools/ram_map.py reads these with C-BIOS's address.
@@ -562,14 +553,6 @@ COLON           equ     $3A     ; ':' statement separator
 QUOTE_REM       equ     $27     ; "'" — apostrophe comment, treated as REM
 APOS_MARK       equ     $E6     ; "remark-quote" marker emitted after `'`'s REM token
 
-; OVF_SLOT: where our overflow ROM is. On an MSX2 C-BIOS's sub-ROM, a disk ROM and the RAM are in the other
-; subslots.
-    IF NOT DEFINED MSX2_BASIC
-OVF_SLOT        equ     $8B     ; 3-2
-    ELSE
-OVF_SLOT        equ     $8F     ; 3-3
-    ENDIF
-
 ; STARTUP_SCREEN: the routine BASIC's start-up screen comes from, a locale choice.
 ; MSX1 disk ROMs read the word at main ROM $7D2F from their H.RUNC handler and CALSLT
 ; it; on the reference it re-initialises the start-up screen: text with LINLEN 37 on
@@ -800,7 +783,7 @@ STRENG_SPARE    equ     $ECFC               ; NOT-A-CELL: $ECFC: 1 B free
 ; Basic-core RAM (the graphics union, DRAW's state and the persistent cells) sits above
 ; disk.rom's cell block; its ceiling is basic's own FAT block, FAT_SECPERCLUS (below in this file).
 BASIC_WS_CEIL   equ     $EDFD  ; NOT-A-CELL: basic-core RAM stays below basic's FAT block
-; --- DRAW (overflow/mcl.asm) ------------------------------------------------------
+; --- DRAW (basic/mcl.asm) ---------------------------------------------------------
 GFX_DEXP        equ     BUFTX           ; $F567: the variable behind `=` or X in a DRAW or PLAY string, for the evaluator (40 B)
 ;
 ; The persistent pair DRWSCL / DRWANG: S and A survive RUN, NEW,
@@ -809,9 +792,6 @@ GFX_DEXP        equ     BUFTX           ; $F567: the variable behind `=` or X in
 ; editor overwrites it between statements) nor in any aliased window, and nothing
 ; else may write them, including disk.rom's FAT cells. Cold-boot init only
 ; (interp.asm `init`).
-DISKOP_STATUS   equ     $FCAE   ; tenant -> main: the disposition (1 B)
-                                ; 0 = ok (Cy=0 / Z set); nonzero = error (Cy=1)
-                                ; or no-match (NZ), per primitive
 ; --- the target of LET / FOR / READ / INPUT / MID$: where its value stands, a variable's or an element's.
 ; tgt_parse (basic/vars.asm) writes it, the stores read it. docs/spec-basic-arylv.md §4.3.
 TGT_ADDR        equ     $F667           ; $F667: the value's address (2)
@@ -956,7 +936,7 @@ FN_TOKEN        equ     $DE     ; FN (function token, single byte; DEF FN target
 ; DEFINT has its own single-byte statement token (`20 DEFINT 10` -> <AC> <0F><0A>,
 ; docs/lnref-msx1-characterization.md §4), not DEF_TOKEN + "INT".
 DEFINT_TOKEN    equ     $AC     ; DEFINT (statement, single byte -- NOT DEF_TOKEN+"INT")
-; DEFINT's siblings. overflow/deftype.asm's type-code lookup indexes off their being
+; DEFINT's siblings. ex_deftype's type-code lookup indexes off their being
 ; contiguous with DEFINT_TOKEN ($AB..$AE -> 0..3): do not reorder or space them.
 DEFSTR_TOKEN    equ     $AB     ; DEFSTR  (= DEFINT_TOKEN-1; keep adjacent)
 DEFSNG_TOKEN    equ     $AD     ; DEFSNG  (= DEFINT_TOKEN+1; keep adjacent)
@@ -1133,7 +1113,7 @@ FSECTOR_BUF     equ     $ED95   ; DISK-ONLY: file data / read sector buffer ($ED
 DSKBUF_PTR      equ     $F351   ; DISK-ONLY: word -> the DSKI$/DSKO$ sector buffer (2)
 FWBUF           equ     $EB95   ; DISK-ONLY: FAT/dir metadata sector buffer ($EB95..$ED94; the CF-3300's)
 
-; The shared FAT body (basic/fat-prim-body.inc) is assembled into overflow.rom AND
+; The shared FAT body (basic/fat-prim-body.inc) is assembled into the main ROM AND
 ; disk.rom and must not spell either ROM's private names, so it says FAT_DBUF /
 ; FAT_MBUF and each ROM binds them. Zero bytes (EQU).
 FAT_DBUF        equ     FSECTOR_BUF     ; the body's data/sector buffer
@@ -1158,7 +1138,26 @@ DSK_STAMP       equ     $F31B   ; DISK-ONLY: JIFFY at the last sector command (f
 ; advance here (zero-on-CR-only and zero-on-CR-or-LF agree after CR/LF).
 ; LPTPOS is the reference's cell (C-BIOS's LPTOUT zeroes it on an abort, as the reference).
 
-; PLAY (overflow/mcl.asm) works in the published cells only: the voice blocks at VCBA and the cells in front of them.
+; PLAY (basic/mcl.asm) works in the published cells only: the voice blocks at VCBA and the cells in front of them. What it uses
+; of a voice block:
+PLV_LEN         equ     2
+PLV_PACKET      equ     8
+PLV_OCT         equ     15
+PLV_NOTEL       equ     16
+PLV_TEMPO       equ     17
+PLV_VOL         equ     18
+PLV_ENV         equ     19
+PLV_IX          equ     PLV_LEN + 3         ; IX stands behind the string's cells
+PL_X_KEPT       equ     2                   ; so many X may a voice be in when it has to wait
+; and for DRAW and PLAY both:
+MCL_LFTQ        equ     $00F6
+MCL_PUTQ        equ     $00F9
+MCL_STRTMS      equ     $0099
+MCL_BREAKX      equ     $00B7
+MCL_SETATR      equ     $011A
+MCL_GETVC2      equ     $0153
+MCL_NAME_MAX    equ     40                  ; a variable behind = or X, with the ; behind it
+PL_ROOM         equ     8                   ; free bytes in its queue that a voice wants before each command
 ; H.TIMI ($FD9F) timer-interrupt hook: BASIC never writes it (hooks are for extensions);
 ; the music and the traps are C-BIOS's own interrupt work.
 ; The two prompt hooks, as the VG-8020 calls them: H.READ once the prompt is
@@ -1399,11 +1398,6 @@ MULCAND         equ     $F82A   ; mul16x16_32: multiplicand operand (2)
 MULTPLR         equ     $F82C   ; mul16x16_32: multiplier operand, shifted in place (2)
 MUL32           equ     $F82E   ; mul16x16_32: 32-bit unsigned product, LE
                                 ; (low16 then high16) (4)
-; --- overflow ROM dispatch (subrom S2b, docs/spec-basic-overflow-rom.md §3c/§3g) ---------
-; The slot is the build constant OVF_SLOT; no cell says that the overflow ROM is there, the start-up looks once.
-; --- interrupt trampoline (subrom trampoline slice, docs/spec-basic-overflow-rom-trampoline.md) ----
-; The overflow ROM's $0038 interrupt vector goes through CLPRIM (overflow/overflow.asm ovf_isr); no RAM stub is involved.
-; Evidence: evidence/wszero_s7_rich_bisect3.out.
 ZB_HOST         equ     $FD09   ; (2 B) ZB_HOST_SIG while zerobas BASIC hosts the disk ROM: slot 0's own SLTWRK
                                 ; page-0 entry (MSX2 TH ch.5 sec.7: a ROM's own work cell), written at the start before the cartridge scan
 ZB_HOST_SIG     equ     $425A   ; NOT-A-CELL: "ZB", little-endian
@@ -1413,11 +1407,6 @@ GRP_HDR         equ     GRPHED  ; 1 = a CHR$(1) header is pending on the GRP: ch
                                 ; "GRP:"; GRPPRT and bios_outdlp keep it. One flag, shared with CHPUT's
                                 ; CNVCHR, as on the VG-8020 and CF-3300 (1 B)
                                 ; Evidence: evidence/GRPHDR_run1.out.
-CLPRIM          equ     $F38C   ; MSX work area: the BIOS's RAM inter-slot call primitive, copied there at boot;
-                                ; page-0 call-backs from the overflow ROM into main go through it (14)
-OVF_INT_DELTA   equ     $FD0D   ; self-test tenant result: JIFFY ticks observed under EI (1)
-                                ; Own cell in slot 0's SLTWRK beside OVF_PING ($FD0C); the reference never writes
-                                ; $FCC9-$FFFE
 ; --- Math pack slice 2e RND_SEED (docs/spec-basic- -------
 ; mathpack-slice2.md §15.3. The RND generator's persistent 14-digit LCG state, packed BCD (2 digits/byte,
 ; MSD-first, as a double's digits), 7 bytes. It must survive
@@ -1465,20 +1454,8 @@ MATH_A          equ     FOUTBUF+8       ; the reduced argument (8)
 MATH_X          equ     FOUTBUF+16      ; SQR's argument, TAN's other half, ^'s y while LOG runs (8)
 MATH_N          equ     FPD_N+12        ; ^'s exponent (int16); the sign of ATN's argument (2)
 MATH_J          equ     FPD_N+14        ; a polynomial's coefficients left, ^'s mode (1)
-; Overflow ROM dispatch ABI.
-; IX = OVF_ENTRY_BASE_P0 + 3*index selects a tenant. This file holds the one
-; definition of the overflow ROM ABI; both builds include it.
-OVF_ENTRY_BASE_P0 equ $0040  ; overflow ROM page-0 jp-table base, above the fixed $0038 IM1 vector
-                                ; (the one definition; overflow/equates.inc uses it)
-OVF_IDX_INTTEST   equ 1      ; the interrupt self-test tenant (overflow/overflow.asm ovf_int_selftest): runs EI, spins
-                                ; > 1 frame, returns the JIFFY delta in OVF_INT_DELTA (a gate asserts it is >= 1)
-; Page-1 dispatch. Index 0 (not listed here) is the page-1 ping (overflow/overflow.asm ovf_p1_ping).
-; Evidence: docs/spec-basic-overflow-rom-mathpack.md §2.
-OVF_ENTRY_BASE_P1 equ $4010  ; overflow ROM page-1 jp-table base (the disk $4010 DSKIO convention)
-OVF_IDX_MCL       equ 1      ; mcl_tenant (overflow/mcl.asm): DRAW and PLAY, C = the token, HL = the text, in and out
-; EXBRSA ($FAF8): the published MSX2 work-area cell for the MSX2 SUB-ROM slot id. Not written: it belongs to the
-; real MSX2 SUB-ROM, ours is its own (marker "ZB"), and both MSX1 references leave it 0. Our dispatch uses
-; OVF_SLOT. Kept as a documented address (MSX2 TH work-area map).
+; EXBRSA ($FAF8): the published MSX2 work-area cell for the MSX2 SUB-ROM slot id. C-BIOS writes it on an MSX2;
+; both MSX1 references leave it 0. Kept as a documented address (MSX2 TH work-area map).
 ; Evidence: evidence/subsig_probe.out.
 
 ; --- D-WSZERO S11 (2026-10-15): the host-fit guards ---------------------------

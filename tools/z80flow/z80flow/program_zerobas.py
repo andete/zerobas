@@ -8,9 +8,6 @@ Facts taken from zerobas's source comments / build tool, not inferred:
     BASIC_ORG..$7FFF, the cartridge header $4000..$400F is data;
   * page-0 "islands" of zerobas code inside C-BIOS's padding (basic/island-*.asm):
     pad_font..$1BBE, $0160..$01FF, $0B18..$0D00;
-  * ovf_call is the overflow ROM tenant call wrapper (a far call by IX);
-  * p0cb (sub2/p0cb.asm, and overflow/overflow.asm's copy since D-SUB2RETIRE 2e) is a
-    overflow ROM's page-0 call back into main, through CLPRIM.
 """
 import os
 
@@ -20,44 +17,28 @@ from .program import FarCall, Opaque, Program, load_pasmo_sym
 
 ZEROBAS_LO, ZEROBAS_HI = 0x2B5C, 0x7FFF          # BASIC_ORG: build() refuses a build where it moved
 HEADER = (0x4000, 0x400F)
-PAD_FONT = 0x1A55                                 # C-BIOS's pad_font: build() refuses if it moved
-ISLAND_RANGES = ((0x0160, 0x0200), (PAD_FONT, 0x1BBF), (0x0B18, 0x0D01))   # basic/island-*.asm
+ISLAND_RANGES = ((0x0160, 0x0200), (0x0B18, 0x0D01))   # basic/island-*.asm; build() adds pad_font..$1BBE
 INLINE_STUBS = {}
-OVF_WRAPPERS = ["ovf_call"]
-FAR_CONVENTIONS_LATER = {"p0cb": "sub2 page 0: IX = main address, via CLPRIM ($F38C); sub2 image, not analysed in v0"}
 
 
 def in_island(a):
     return any(lo <= a < hi for lo, hi in ISLAND_RANGES)
 
 
-# The overflow ROM contexts (see Program.add_context): a tenant runs with ONLY its
-# own page switched in (docs/overflow-tenant-playbook.md section 2): a page-0
-# tenant sees main page 1, a page-1 tenant sees main page 0 (BIOS + low region).
-OVF_CTX = {"overflow": (1, 2), "sub2": (3, 4)}      # image -> (page-0 ctx, page-1 ctx)
-OVF_CODE = {"overflow": (0x0040, 0x4010), "sub2": (0x0010, 0x4010)}   # first code byte per page
-# zerobas-sub2 is RETIRED (D-SUB2RETIRE step 2f, 2026-11-04). It is still mapped
-# for a tree that has its source -- a `contract-diff BASE=` rev from before the
-# retirement -- so a base and a head can be compared across it; a later tree
-# (or a stale build/sub2.rom left in build/) maps zerobas-overflow alone.
-OVF_TOP = {"overflow": "overflow/overflow.asm", "sub2": "sub2/sub2.asm"}
-
-
-def subroms(zerobas_dir):
-    return [k for k in ("overflow", "sub2") if os.path.exists(os.path.join(zerobas_dir, OVF_TOP[k]))]
 DISK_CTX = 5    # build/disk.rom: page 1 of slot 3-1 ($4000-$7FFF), main page 0 shared
 
 
-def build(zerobas_dir, whole_image=False, hooks="practice", with_subroms=True, markers=True, ann_files=()):
+def build(zerobas_dir, whole_image=False, hooks="practice", with_diskrom=True, markers=True, ann_files=()):
     rom_path = os.path.join(zerobas_dir, "build", "zerobas-main-eu.rom")
     sym_path = os.path.join(zerobas_dir, "build", "basic-reloc.sym")
     rom = open(rom_path, "rb").read()
     syms = load_pasmo_sym(sym_path)
     have = dict(syms)
-    for name, want in (("BASIC_ORG", ZEROBAS_LO), ("pad_font", PAD_FONT)):
-        if have.get(name) != want:
-            raise SystemExit(f"program_zerobas: {name} is {have.get(name)!r} in {sym_path}, this adapter says "
-                             f"${want:04X}: update ZEROBAS_LO / ISLAND_RANGES")
+    if have.get("BASIC_ORG") != ZEROBAS_LO or "pad_font" not in have:
+        raise SystemExit(f"program_zerobas: BASIC_ORG is {have.get('BASIC_ORG')!r} in {sym_path}, this adapter says "
+                         f"${ZEROBAS_LO:04X}: update ZEROBAS_LO")
+    global ISLAND_RANGES
+    ISLAND_RANGES = ISLAND_RANGES[:2] + ((have["pad_font"], 0x1BBF),)
     p = Program("zerobas main ROM, whole image" if whole_image else "zerobas main ROM, zerobas code only")
     p.add_image(0x0000, rom, "zerobas-main-eu.rom")
     p.inputs = {"rom": rom_path, "sym": sym_path, "rom_len": len(rom)}
@@ -85,9 +66,6 @@ def build(zerobas_dir, whole_image=False, hooks="practice", with_subroms=True, m
     for n, k in INLINE_STUBS.items():
         if n in byname:
             p.declared_inline[byname[n]] = k
-    for n in OVF_WRAPPERS:
-        if n in byname:
-            p.far_call_groups[byname[n]] = "overflow ROM tenant call"
 
     def cls(a):
         if in_island(a):
@@ -95,8 +73,7 @@ def build(zerobas_dir, whole_image=False, hooks="practice", with_subroms=True, m
         return None
     p.classifier = cls
     platform_msx.apply(p, bios_in_code=whole_image, hooks=hooks)
-    if with_subroms:
-        add_subroms(p, zerobas_dir, byname, whole_image)
+    if with_diskrom:
         add_diskrom(p, zerobas_dir, byname, whole_image, hooks)
     # hand annotations: zerobas's own are `; z80flow:` markers in its sources
     # (inline.py); C-BIOS's, when it is analysed too, are a file of their own
@@ -105,81 +82,11 @@ def build(zerobas_dir, whole_image=False, hooks="practice", with_subroms=True, m
     files += list(ann_files or ())
     p.annotations = annotate.load([f for f in files if os.path.exists(f)], p)
     if markers:
-        inline.resolve(zerobas_dir, source_images(zerobas_dir, p, with_subroms), p, p.annotations)
+        inline.resolve(zerobas_dir, source_images(zerobas_dir, p, with_diskrom), p, p.annotations)
     p.notes.append("Candidate roots: every basic-reloc.sym name whose value lies in the code range; "
                    "the sym file does not separate labels from EQU constants, so data/constant roots "
                    "are expected and must be rejected by validation.")
     return p
-
-
-def add_subroms(p, zerobas_dir, byname, whole_image):
-    """Map build/overflow.rom and build/sub2.rom as contexts of their own, seed
-    their sym labels as roots, and resolve CALSLT (slot constant
-    OVF_SLOT + IX) and the page-0 p0cb call-back (IX = a main address)."""
-    from .decode import m
-    imgs = {}
-    present = subroms(zerobas_dir)
-    for k in present:
-        data = open(os.path.join(zerobas_dir, "build", k + ".rom"), "rb").read()
-        imgs[k] = data
-        c0, c1 = OVF_CTX[k]
-        p.add_context(c0, f"{k}p0", {0: (data, 0, k + ".rom"), 1: "shared"})
-        p.add_context(c1, f"{k}p1", {0: "shared", 1: (data, 0x4000, k + ".rom")})
-        lo0, lo1 = OVF_CODE[k]
-        p.code_ranges += [(c0 << 16 | lo0, c0 << 16 | 0x3FFF), (c1 << 16 | lo1, c1 << 16 | 0x7FFF)]
-        # the main pages each tenant context shares: page 1 for a page-0
-        # tenant, page 0 for a page-1 tenant (only the part analysed in ctx 0)
-        p.code_ranges.append((c0 << 16 | HEADER[1] + 1, c0 << 16 | ZEROBAS_HI))
-        p.code_ranges.append((c1 << 16 | (0 if whole_image else ZEROBAS_LO), c1 << 16 | 0x3FFF))
-        for name, v in load_pasmo_sym(os.path.join(zerobas_dir, "build", k + ".sym")):
-            # skip constants and the main-ROM ABI equates (same name, same value)
-            if name.isupper() or byname.get(name) == v or v > 0x7FFF:
-                continue
-            if name.startswith("p0_") and byname.get(name[3:]) == v:
-                continue        # sub2's names for main addresses (its p0cb targets)
-            page = v >> 14
-            ctx = c0 if page == 0 else c1
-            g = ctx << 16 | v
-            p.add_label(g, name)
-            p.boundaries.add(g)
-            if v >= (lo0 if page == 0 else lo1) and imgs[k][v] != 0xFF:
-                p.roots.setdefault(g, name)
-    slot_of = {byname["OVF_SLOT"]: "overflow", ("m", byname["DISKSLOT"]): "disk"}
-
-    def resolve(iyh, ixs):
-        k = slot_of.get(iyh)
-        if k is None:
-            return None
-        out = []
-        for v in ixs:
-            if k == "disk":
-                if v >> 14 != 1:        # the disk ROM is page 1 only
-                    return None
-                out.append(DISK_CTX << 16 | v)
-                continue
-            if v >> 14 > 1:
-                return None
-            out.append(OVF_CTX[k][v >> 14] << 16 | v)
-        return out
-    p.far_calls[0x001C] = platform_msx.calslt_far(resolve)
-    # sub2's call-back into main (sub2/p0cb.asm, docs/spec-sub2-p0cb.md:
-    # "HL / DE / BC / A / F cross in BOTH directions; IX is consumed"; it
-    # parks the caller's AF in AF', so AF' does not survive)
-    # D-SUB2RETIRE step 2e (2026-11-04): zerobas-overflow's page 0 has the same p0cb
-    # (overflow/overflow.asm, for sub/filestmt.asm), with the same contract.
-    def back(vals, site):
-        ix, = vals
-        return list(ix) if ix else None          # main code, or a hook cell called through
-    af_alt = REAL & ~m("A", "B", "C", "D", "E", "H", "L", "IXH", "IXL", "IYH", "IYL",
-                        "B'", "C'", "D'", "E'", "H'", "L'") & ~ALLF          # A' and F'
-    for where in ("sub2p0:p0cb", "subp0:p0cb"):
-        cb = p.resolve(where)
-        if cb is not None:
-            p.far_calls[cb] = FarCall("p0cb", ("IX",), back, kill=af_alt, gen=m("IXH", "IXL"))
-    p.notes.append("build/overflow.rom and build/sub2.rom are mapped as contexts sub/sub2 p0/p1 (each tenant "
-                   "page with the main page it sees); their .sym labels are roots; CALSLT with a constant "
-                   "IX and IYH = OVF_SLOT, and either ROM's page-0 p0cb with a constant IX, are followed into "
-                   "the routine they reach.")
 
 
 def add_diskrom(p, zerobas_dir, byname, whole_image, hooks):
@@ -190,9 +97,15 @@ def add_diskrom(p, zerobas_dir, byname, whole_image, hooks):
     the (hook, handler) pairs of hook_tab, plus HPHYD -> DSKIO in disk/init.asm),
     and whose handlers call back into main page 1 through `calbak` (IX = the
     main target; "A/HL/DE/BC pass through in both directions; IY is ours and
-    IX is consumed", kernel.asm). The CALSLT resolver (add_subroms) maps the
-    DISKSLOT cell to this context."""
+    IX is consumed", kernel.asm). CALSLT with the slot from the
+    DISKSLOT cell is followed into this context."""
     from .decode import m
+
+    def resolve(iyh, ixs):                      # the disk ROM is page 1 only
+        if iyh != ("m", byname["DISKSLOT"]) or any(v >> 14 != 1 for v in ixs):
+            return None
+        return [DISK_CTX << 16 | v for v in ixs]
+    p.far_calls[0x001C] = platform_msx.calslt_far(resolve)
     path = os.path.join(zerobas_dir, "build", "disk.rom")
     if not os.path.exists(path):
         return
@@ -337,7 +250,7 @@ def clobber_comments(zerobas_dir):
     return out
 
 
-def source_images(zerobas_dir, p, with_subroms=True):
+def source_images(zerobas_dir, p, with_diskrom=True):
     """zerobas's images as inline.Image: top source, include dirs (the
     Makefile's `pasmo -I`), symbols, and the context each address is
     analysed in."""
@@ -347,21 +260,8 @@ def source_images(zerobas_dir, p, with_subroms=True):
     main = syms("basic-reloc.sym")
     out = [inline.Image("main", "basic/main.asm", [], main,
                         lambda v: 0 if v <= ZEROBAS_HI else None, lambda c: "")]
-    if not with_subroms:
+    if not with_diskrom:
         return out
-    for k in subroms(zerobas_dir):
-        top = OVF_TOP[k]
-        s = syms(k + ".sym")
-        if s is None:
-            continue
-        c0, c1 = OVF_CTX[k]
-
-        def own(n, v):
-            # not one of main's names (the resident ABI equates, sub2's p0_*)
-            return main.get(n) != v and not (n.startswith("p0_") and main.get(n[3:]) == v)
-        out.append(inline.Image(k, top, ["overflow"], s,
-                                lambda v, c0=c0, c1=c1: c0 if v < 0x4000 else c1 if v <= 0x7FFF else None,
-                                lambda c: p.contexts[c], own))
     d = syms("disk.sym")
     if d is not None and DISK_CTX in p.contexts:
         out.append(inline.Image("disk", "disk/disk.asm", ["disk"], d,

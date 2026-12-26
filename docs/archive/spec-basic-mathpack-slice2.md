@@ -282,7 +282,7 @@ on this contract, Fable review after.
   entry to [basic/kwtable.inc](../../basic/kwtable.inc) (repack-only, the "math pack slice 2a"
   block). Gate confirms the byte vs the real crunch.
 - **Tenant index:** `SUBROM_IDX_ATN equ 2` (append after `SUBROM_IDX_SQR`=1; never renumber).
-  Append `jp fp_atan` at index 2 of `sub_p1_table` ([sub/sub.asm](../../overflow/overflow.asm)).
+  Append `jp fp_atan` at index 2 of `sub_p1_table` (sub/sub.asm).
 
 ### 11.2 Algorithm — Cody-Waite ATAN (decimal, OWN minimax), NOT halving+series
 
@@ -346,7 +346,7 @@ operand — never the raw post-op ARGA guard bytes.
 
 `fp_atan`'s direct resident callees: `fp_add · fp_sub · fp_mul · fp_div · fp_cmp ·
 dig15_iszero · widen_fac_to · widen_uint_to · arga_pack_fac` — **all already in**
-[sub/basic-resident-abi.inc](../../overflow/basic-resident-abi.inc) (the SQR import set). No new
+sub/basic-resident-abi.inc (the SQR import set). No new
 page-0 relocation needed. `fp_poly_horner` + the constants are tenant-local (page-1).
 `check_tenant_closure.py` re-audits the full transitive closure automatically and must stay
 green (the `cmp16_bits`/`div10` escape class is already fenced).

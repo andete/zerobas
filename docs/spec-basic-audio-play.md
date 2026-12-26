@@ -65,9 +65,9 @@ differential is load-bearing here.
 - **No audio anywhere:** no `PLAY`/`SOUND` token in [`basic/kwtable.inc`](../basic/kwtable.inc),
   no handler, no PSG/`WRTPSG`/`GICINI` access, no queue, no audio doc.
 - **The mechanism this rides already exists:**
-  - The EI-capable page-0 `$0038` trampoline — [`basic/ovfcall.asm ovf_absent_error`](../basic/ovfcall.asm)
+  - The EI-capable page-0 `$0038` trampoline — `basic/ovfcall.asm ovf_absent_error`
     (relevant only to §4's reentrancy discussion; the audio tenants are page-1).
-  - The append-only sub-ROM tenant ABI — dispatcher [`ovf_call`](../basic/ovfcall.asm),
+  - The append-only sub-ROM tenant ABI — dispatcher `ovf_call`,
     index tables [`basic/sysvars.inc OVF_ENTRY_BASE_P0`](../basic/sysvars.inc) + main mirror
     [`basic/sysvars.inc JIFFY`](../basic/sysvars.inc). Highest index today = **13**
     (`IDX_DIRVERB`). Audio takes **14+**.
@@ -123,7 +123,7 @@ differential is load-bearing here.
     references run `A$="O7L1C":PLAY"XA$;"` and sound O7 C (tone period 53), in all
     three spellings tried (`XA$;`, `X A$;`, a two-letter name). zerobas raises
     ERR 5: **not implemented**, and that is the one remaining MML gap.
-  > **Later (shipped):** `X var;` is implemented (`pt_cmd_x` in `sub/playparse.asm`, since 2026-12-25 [`overflow/mcl.asm`](../overflow/mcl.asm), §7.12),
+  > **Later (shipped):** `X var;` is implemented (`pt_cmd_x` in `sub/playparse.asm`, since 2026-12-25 [`basic/mcl.asm`](../basic/mcl.asm), §7.12),
   > and so is the `PLAY(n)` function (commit `84c0a49b7`); see [`PLAY`](keywords/PLAY.md).
 - **Live/asynchronous semantics (the crux):** each string is parsed by the
   interpreter into a queue of data packets terminated by an end byte; the *drain*
@@ -209,7 +209,7 @@ accounting — matched to a real machine on the harness. **Sizing is the load-
 bearing assumption:** this must fit the page-0 window as a small routine.
 
 **C. `H.TIMI` seam (RESIDENT, tiny).** Installed at boot next to
-[`sub_int_install`](../basic/ovfcall.asm) (from
+`sub_int_install` (from
 [`initext.asm`](../basic/initext.asm)): point `H.TIMI` (`FD9FH`) at `JP
 play_service`. `play_service` itself does the `MUSICF==0 → ret` fast-out, so the
 seam is a bare jump. (If another `H.TIMI` client must chain, preserve the prior
@@ -256,7 +256,7 @@ the reconciliation.
 Across the whole `$F800–$FBFF` range zerobas allocates exactly one cell, `EXBRSA`
 `$FAF8` (`< $FB35`), and its own scratch lives in pages `$E0–$E3` (nowhere near
 `F959`); it installs **no** `H.TIMI` hook (C-BIOS owns `$0038` and services
-`H.TIMI` itself — see [`ovfcall.asm`](../basic/ovfcall.asm)). Therefore
+`H.TIMI` itself — see `ovfcall.asm`). Therefore
 `FB35–FB41` (PLAY work area), `F959+` (QUETAB), and `FD9F` (H.TIMI) are all free
 for the reference-faithful layout, and the Slice-3 servicer seam. (Slice 1 uses
 none of these — `SOUND` is a stateless direct write.)

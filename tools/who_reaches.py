@@ -29,7 +29,7 @@ is not a property this tree has or should have -- `print_msg` alone has 66 of
 them, every one legitimate. The finding a sweep needs is the LIST, not a verdict.
 
     python3 tools/who_reaches.py print_msg
-    python3 tools/who_reaches.py <label> --build sub --hops 3
+    python3 tools/who_reaches.py <label> --build disk --hops 3
 """
 from __future__ import annotations
 
@@ -42,7 +42,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import check_dead_code as dc                                       # noqa: E402
 
-TOPS = {"main": "basic/main.asm", "overflow": "overflow/overflow.asm"}
+TOPS = {"main": "basic/main.asm", "disk": "disk/disk.asm"}
 
 
 def graph(build: str):

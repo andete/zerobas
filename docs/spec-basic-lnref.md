@@ -109,7 +109,7 @@ written, reachable, and has never fired because the crunch never produced its
 ### 3.1 `basic/tokenise.inc` — sub-ROM only
 
 `basic/tokenise.inc` is `include`d by
-[`overflow/overflow.asm sis_spin`](../overflow/overflow.asm) and nothing else, so both tokeniser
+`overflow/overflow.asm sis_spin` and nothing else, so both tokeniser
 changes are **sub-ROM page-0** changes. Measured on a clean build of HEAD that
 region had **3986 B** free (⚠️ *not* the ~4008 B the project notes carry — that
 figure predates a later slice, and it was re-measured here rather than quoted);

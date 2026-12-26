@@ -1068,7 +1068,7 @@ def _rom_fingerprint() -> str:
     root = _os.path.dirname(_os.path.dirname(_os.path.dirname(
         _os.path.abspath(__file__))))
     parts = []
-    for name in ("zerobas-main-eu.rom", "overflow.rom", "disk.rom"):
+    for name in ("zerobas-main-eu.rom", "disk.rom"):
         p = _os.path.join(root, "build", name)
         try:
             with open(p, "rb") as fh:

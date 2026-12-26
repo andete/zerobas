@@ -31,8 +31,7 @@ frame_room:
                 rst     $20
                 ret
 ; --- pdf_badname: a structurally malformed 8.3 filename -> ERR 56 ----------
-; Raises `Bad file name` and stops (KILL/LOAD/SAVE/OPEN/FILES). The message is
-; overflow/errmsg.asm em_bad_filename; err_msgtab[56] is the err_subhosted marker.
+; Raises `Bad file name` and stops (KILL/LOAD/SAVE/OPEN/FILES).
 pdf_badname:
                 ld      a,56
                 jp      raise_error
@@ -90,8 +89,7 @@ lra_copy:
 
 ; ===========================================================================
 ; Shared low-region helpers. Page 1 reaches them by ordinary in-slot call (page 1 and
-; the low region are the main ROM's co-mapped slot-0 pages). Not reachable from a
-; page-0 overflow ROM tenant; every caller is main-ROM code.
+; the low region are the main ROM's co-mapped slot-0 pages).
 ; ===========================================================================
 
 ; --- mk_rvdesc: A = len, HL = body address -> RVDESC := [len][ptr(=body)]; out: HL =
@@ -548,6 +546,16 @@ flt_neg:
 ; CVD use $2F08, its MKI$ / MKS$ / MKD$ $2F10 and $2EF3). Each copies VALTYP bytes; "DAC" is DAC+2 for
 ; VALTYP 2 or 3 and DAC for 4 or 8. Measured on the reference: out HL and DE past the bytes, B = 0,
 ; C kept, A the last byte (evidence/mathpack_bb.py, evidence/AE_nmscalbas_ref.out).
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    1
+                include "basic/mcl.asm"
+MCL_PART        defl    6
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    13
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $2EF3 - $, $00
 ms_vmove:                                   ; $2EF3: (DE) to (HL)
                 ld      a,(VALTYP_PUB)
@@ -655,6 +663,11 @@ ms_makint:
                 jp      set_factyp2
 CIRCLE_PART     defl    3
                 include "basic/circle.asm"
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    33
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $2F99 - $, $00
 makint:                                     ; $2F99
                 jp      ms_makint
@@ -735,7 +748,7 @@ ems_count:                                  ; C = how many
                 dec     e
                 push    de                  ; [B$][how many][n-1]
                 ld      hl,(TGT_ADDR)
-                call    mid_own             ; bytes in the program text are copied into the string space first
+                call    mid_own             ; a string in the program's text gets a copy first
                 ld      hl,(TGT_ADDR)
                 call    pu_deref_body
                 pop     de
@@ -757,43 +770,23 @@ CIRCLE_PART     defl    6
                 ds      $3042 - $, $00
 ms_todbl_ent:                               ; $3042
                 jp      ms_todbl
-; mid_own -- A$'s body must be the heap's before MID$ writes into it. A READ
-; string points at the DATA text (tgt_store_desc), and on the VG-8020
-; a MID$ into one does not reach the program: a re-READ gives the old bytes and LIST
-; shows them. Nothing else with a length points below VARTAB, so a body there is
-; copied into a fresh heap body and A$ repointed; a heap body or a FIELD
-; buffer is written in place. No room is error 14 (Out of string space).
-;   in: HL = A$'s descriptor. Clobbers A, BC, DE, HL.
+
+; mid_own: a READ string is in the DATA text, below the variables. MID$ does not write there, as on the VG-8020: a second READ
+; gives the old text, and LIST shows it. So such a string gets a copy in the string space first (no room: Out of string space).
+; HL = the string. Clobbers everything.
 mid_own:
-                ld      c,(hl)              ; C = La
+                push    hl
                 inc     hl
                 ld      e,(hl)
                 inc     hl
-                ld      d,(hl)              ; DE = A$'s body, HL = A$+2 (it rides the
-                                            ; stack across str_room)
-                ld      a,c
-                or      a
-                ret     z
-                push    hl                  ; [A$+2]
+                ld      d,(hl)
                 ld      hl,(VARTAB)
-                scf
-                sbc     hl,de               ; CF iff body >= VARTAB
-                pop     hl                  ; HL = A$+2 (pop keeps the flags)
-                ret     c                   ; at/above VARTAB: owned
-                push    de                  ; [the text]
-                push    hl                  ; [the text][A$+2]
-                ld      a,c
-                call    str_room            ; DE = the fresh body
+                rst     $20
                 pop     hl
-                ld      (hl),d
-                dec     hl
-                ld      (hl),e              ; A$ -> its own copy
-                pop     hl                  ; HL = the text
-                ld      c,a
-                ld      b,0
-                ldir
-                ret
-
+                ret     c                   ; its text is above the program
+                ld      d,h
+                ld      e,l
+                jp      str_store
 ; ===========================================================================
 ; String functions: HEX$/OCT$/SPACE$ (Group A, $FF-
 ; prefixed), STRING$ ($E3, Group B) and INSTR ($E5, Group C), per

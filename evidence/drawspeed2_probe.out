@@ -1,72 +1,72 @@
 # command: python3 evidence/drawspeed2_probe.py
 
 SCREEN 2          Philips_VG_8020   zerobas_MSX1_EU   ours / the reference
-empty loop                    311               212   0.68
-PSET                          928               641   0.69
-POINT                        1063               742   0.70
-LINE short                   1974              1654   0.84
-LINE long                   10756              9558   0.89
-LINE B                       8813              7235   0.82
-LINE BF                      3571              3450   0.97
+empty loop                    311               209   0.67
+PSET                          928               689   0.74
+POINT                        1063               800   0.75
+LINE short                   1974              1536   0.78
+LINE long                   10756              9382   0.87
+LINE B                       8813              7450   0.85
+LINE BF                      3571              3401   0.95
 PAINT 1 box                  3189              2998   0.94
-PAINT 1 circle               6244              5852   0.94
+PAINT 1 circle               6244              5853   0.94
 PAINT 1 screen              14741             13801   0.94
-CIRCLE 80                    1928              1458   0.76
-CIRCLE arc                   1200               779   0.65
-CIRCLE radii                 1517              1056   0.70
-DRAW                         2038              1764   0.87
-PUT SPRITE                   1293               924   0.71
-SPRITE$=                      687               480   0.70
-=SPRITE$                      787               588   0.75
-SPRITE$= 32                   769               563   0.73
-VDP(7)=                       598               397   0.66
-=VDP(7)                       756               534   0.71
-BASE(12)=                     777               606   0.78
-=BASE(12)                     669               545   0.81
+CIRCLE 80                    1928              1447   0.75
+CIRCLE arc                   1200               772   0.64
+CIRCLE radii                 1517              1044   0.69
+DRAW                         2038              1712   0.84
+PUT SPRITE                   1293               969   0.75
+SPRITE$=                      687               514   0.75
+=SPRITE$                      787               610   0.78
+SPRITE$= 32                   769               597   0.78
+VDP(7)=                       598               433   0.72
+=VDP(7)                       756               581   0.77
+BASE(12)=                     777               630   0.81
+=BASE(12)                     669               550   0.82
 
 SCREEN 3          Philips_VG_8020   zerobas_MSX1_EU   ours / the reference
-empty loop                    311               210   0.68
-PSET                          911               622   0.68
-POINT                        1055               729   0.69
-LINE short                   1245              1018   0.82
-LINE long                    2573              2379   0.92
-LINE B                       3106              2296   0.74
-LINE BF                      2648               836   0.32
-PAINT box                    1422              1088   0.77
-PAINT screen                 2655              1834   0.69
-CIRCLE 80                    1717              1256   0.73
-CIRCLE arc                   1135               716   0.63
-CIRCLE radii                 1204               779   0.65
-DRAW                         1170              1021   0.87
-PUT SPRITE                   1292               925   0.72
-SPRITE$=                      688               480   0.70
-=SPRITE$                      787               588   0.75
-SPRITE$= 32                   769               563   0.73
-VDP(7)=                       598               396   0.66
-=VDP(7)                       757               534   0.71
-BASE(12)=                     603               413   0.68
-=BASE(12)                     669               545   0.81
+empty loop                    311               207   0.67
+PSET                          911               670   0.74
+POINT                        1055               787   0.75
+LINE short                   1245               908   0.73
+LINE long                    2573              2302   0.89
+LINE B                       3106              2562   0.82
+LINE BF                      2648               786   0.30
+PAINT box                    1422              1089   0.77
+PAINT screen                 2655              1835   0.69
+CIRCLE 80                    1717              1246   0.73
+CIRCLE arc                   1135               708   0.62
+CIRCLE radii                 1204               769   0.64
+DRAW                         1170               969   0.83
+PUT SPRITE                   1292               969   0.75
+SPRITE$=                      688               512   0.74
+=SPRITE$                      787               608   0.77
+SPRITE$= 32                   769               597   0.78
+VDP(7)=                       598               432   0.72
+=VDP(7)                       757               581   0.77
+BASE(12)=                     603               434   0.72
+=BASE(12)                     669               548   0.82
 
 SCREEN 5         Philips_NMS_8250   zerobas_MSX2_EU   ours / the reference
-empty loop                    336               219   0.65
-PSET                         1163               813   0.70
-PSET XOR                     1204               862   0.72
-POINT                        1311               889   0.68
-LINE short                   1277               878   0.69
-LINE long                     693               484   0.70
-LINE B                       1921              1089   0.57
-LINE BF                      1191              1000   0.84
-PAINT box                    1865              1648   0.88
-PAINT screen                 1831              1849   1.01
-CIRCLE 80                    1638              1245   0.76
-CIRCLE arc                   1158               724   0.63
-CIRCLE radii                 1172               732   0.62
-DRAW                         1102               836   0.76
-PUT SPRITE                   1974              1467   0.74
-SPRITE$=                      745               530   0.71
-=SPRITE$                      851               627   0.74
-SPRITE$= 32                   783               601   0.77
-VDP(7)=                       802               566   0.71
-=VDP(7)                       953               712   0.75
-BASE(12)=                     800               593   0.74
-=BASE(12)                     876               793   0.91
+empty loop                    336               216   0.64
+PSET                         1163               858   0.74
+PSET XOR                     1204               905   0.75
+POINT                        1311               951   0.73
+LINE short                   1277               894   0.70
+LINE long                     693               501   0.72
+LINE B                       1921              1501   0.78
+LINE BF                      1191              1010   0.85
+PAINT box                    1865              1653   0.89
+PAINT screen                 1831              1851   1.01
+CIRCLE 80                    1638              1234   0.75
+CIRCLE arc                   1158               717   0.62
+CIRCLE radii                 1172               726   0.62
+DRAW                         1102               877   0.80
+PUT SPRITE                   1974              1531   0.78
+SPRITE$=                      745               565   0.76
+=SPRITE$                      851               649   0.76
+SPRITE$= 32                   783               635   0.81
+VDP(7)=                       802               573   0.71
+=VDP(7)                       953               740   0.78
+BASE(12)=                     800               586   0.73
+=BASE(12)                     876               759   0.87

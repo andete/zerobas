@@ -291,7 +291,7 @@ reference ROM ([[no-reference-rom-disasm]] is untouched).
 ## 3. Where the poll lives — page 1, and why the T3 argument does NOT carry over
 
 `event_poll` is main **page-1** resident (`$5ADA`), reached through `htimi_guard`
-([`ovfcall.asm htimi_guard`](../basic/ovfcall.asm)), which **skips the frame entirely**
+(`ovfcall.asm htimi_guard`), which **skips the frame entirely**
 when a sub-ROM page-1 tenant owns page 1. T3 could not accept that and put
 `keytrap.asm` in the low region, because a skipped frame **leaks an undiverted
 keystroke into `KEYBUF`** — a correctness divergence, not a deferral.

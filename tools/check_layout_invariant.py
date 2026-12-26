@@ -40,9 +40,7 @@ also the one edit that changes the byte count, so it must never be silent.
   * It is blind to DATA. `db`/`dw` tables are not instructions and are not
     fingerprinted; a layout pass that moves a jump table must argue that
     separately.
-  * A main<->sub move is NOT a placement change. Crossing that boundary turns a
-    `call` into `ovf_call` marshalling, with its own clobber rules -- a real
-    semantic change. Such moves are reported as NON-MECHANICAL and refused, so
+  * A move between the main ROM and the disk ROM is NOT a placement change. Such moves are reported as NON-MECHANICAL and refused, so
     they have to be taken deliberately and one at a time.
   * Identical instructions can still break: D-PUBTAIL's tail was byte-identical
     and carried a STACK PROTOCOL that a fingerprint cannot see. This bounds the
@@ -97,7 +95,7 @@ def routines() -> dict:
             if form:
                 out[cur]["forms"].append(form)
     for lab, d in out.items():
-        d["region"] = "overflow" if d["file"].startswith("overflow/") else "main"
+        d["region"] = "disk" if d["file"].startswith("disk/") else "main"
         d["fp"] = hashlib.sha1("\n".join(d["seq"]).encode()).hexdigest()[:12]
         d["n"] = len(d["seq"])
         del d["seq"]
@@ -148,9 +146,8 @@ def main(argv) -> int:
     bad = 0
     if crossed:
         bad += len(crossed)
-        print(f"\n🔴 {len(crossed)} routine(s) CROSSED THE main/sub BOUNDARY — that "
-              f"is not a placement change: it turns a `call` into ovf_call "
-              f"marshalling, with its own clobber rules.")
+        print(f"\n🔴 {len(crossed)} routine(s) CROSSED FROM ONE ROM TO THE OTHER: that "
+              f"is not a placement change.")
         for lab, a, b in crossed:
             print(f"      {lab:28s} {a} -> {b}")
     if changed:
@@ -189,7 +186,7 @@ def selftest() -> int:
               "forms": ["jr"]},                       # moved + form change
         "b": {"file": "basic/x.asm", "region": "main", "fp": "XXX", "n": 4,
               "forms": []},                           # CHANGED
-        "d": {"file": "overflow/y.asm", "region": "overflow", "fp": "ddd", "n": 1,
+        "d": {"file": "disk/y.asm", "region": "disk", "fp": "ddd", "n": 1,
               "forms": []},                           # crossed
         "e": {"file": "basic/x.asm", "region": "main", "fp": "eee", "n": 1,
               "forms": []},                           # added

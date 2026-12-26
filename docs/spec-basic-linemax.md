@@ -107,7 +107,7 @@ move already made once for `DETOKBUF`:
 
 **Page 2 is safe during the crunch.** The tokeniser runs as a page-0 sub-ROM
 tenant via `ovf_call`, whose contract is args "marshalled in **page-2/3 RAM**
-by the caller" ([`basic/subromcall.asm@d0e9692:34`](../basic/ovfcall.asm)); `CALSLT`
+by the caller" (`basic/subromcall.asm@d0e9692:34`); `CALSLT`
 switches page 0 only, and `overflow/detok.asm` already fills `DETOKBUF` at `$BE00`
 from a tenant. This was the item's stated risk and it does not hold.
 

@@ -546,7 +546,7 @@ Implemented 2026-08-08 on `main`, based on `8c284ad`.
 |---|---|
 | [`basic/field.asm`](../basic/field.asm) | `tgt_parse_fld` + `fld_key_de` + the §4.2 assert; both parse sites' `call var_name_key` → `call tgt_parse_fld`; `lrset_store`'s 68-byte body replaced by an 11-byte tenant stub |
 | [`sub/lrsetst.asm`](https://github.com/andete/zerobas/blob/eeb4c68dd8da/sub/lrsetst.asm) | **new** — `lrset_store_tenant`, the body verbatim with `pu_deref_body` inlined |
-| [`overflow/overflow.asm`](../overflow/overflow.asm) / [`overflow/equates.inc`](../overflow/equates.inc) / [`basic/sysvars.inc`](../basic/sysvars.inc) | page-0 table row 13, `OVF_IDX_LRSETST`, and the stale *"LAST index that fits before the $0038 vector"* note corrected |
+| `overflow/overflow.asm` / `overflow/equates.inc` / [`basic/sysvars.inc`](../basic/sysvars.inc) | page-0 table row 13, `OVF_IDX_LRSETST`, and the stale *"LAST index that fits before the $0038 vector"* note corrected |
 | [`basic/strvar.asm`](../basic/strvar.asm) | `sea_fld`, sited between `str_eval_no` and `str_eval_ok` so its tail falls through |
 | [`basic/arrays.asm`](../basic/arrays.asm) | `str_eval_arr`'s success arm jumps to page 1; the two arms stop sharing a tail |
 | [`probes/basic/basic_probe_fldary.py`](../probes/basic/basic_probe_fldary.py) | **new**, 13 rows, 2 positive controls — one per arm |
@@ -684,7 +684,7 @@ element field coexisting in one table, and a green reading there is what makes
 
 ⚠️ **K-FA6's first siting was unbuildable, and the reason generalises.** The cut
 re-pointed the stub at `OVF_IDX_PING` — which is defined in
-[`overflow/equates.inc`](../overflow/equates.inc) and **is not visible to the main-ROM
+`overflow/equates.inc` and **is not visible to the main-ROM
 assembly at all**; only the indices mirrored into
 [`basic/sysvars.inc`](../basic/sysvars.inc) are. `pasmo` refused with *"Symbol
 'OVF_IDX_PING' is undefined"* and the runner correctly scored `ABORT(build)`

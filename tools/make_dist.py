@@ -14,7 +14,7 @@ openMSX user folder and nothing points back into this checkout:
 
     share/machines/zerobas_MSX1_EU.xml       no disk (the VG-8020's shape)
     share/machines/zerobas_MSX1_EU_DISK.xml  + zerobas-disk behind a WD2793 in 3-1
-    share/machines/zerobas/*.rom             main, logo, sub, disk
+    share/machines/zerobas/*.rom             main, logo, disk
     share/machines/zerobas/LICENSE*, README.txt
 
 The machines are the ones every gate runs (tools/install_machines.py product()), with the ROMs
@@ -76,7 +76,7 @@ def build(logo: str | None = None) -> str:
     if not os.path.isfile(merged):
         sys.exit("missing build/zerobas-main-eu.rom -- run `make` first")
     shutil.copyfile(merged, os.path.join(rom_dir, "zerobas-main-eu.rom"))
-    for n in ("overflow.rom", "disk.rom"):
+    for n in ("disk.rom",):
         src = os.path.join(BUILD, n)
         if not os.path.isfile(src):
             sys.exit(f"missing build/{n} -- run `make` first")
@@ -95,7 +95,7 @@ def build(logo: str | None = None) -> str:
     rel = lambda n: "zerobas/" + n
     for name, disk in MACHINES:
         cfg = install_machines.product(disk, rel("zerobas-main-eu.rom"), rel("cbios_logo_msx1.rom"),
-                                       rel("overflow.rom"), rel("disk.rom"))
+                                       rel("disk.rom"))
         open(os.path.join(DIST, "share", "machines", name + ".xml"), "w").write(cfg)
     if os.path.exists(ZIP):
         os.unlink(ZIP)
@@ -128,11 +128,11 @@ def selftest() -> int:
         nonlocal ok
         print(f"{'PASS' if cond else 'FAIL'}  {name}")
         ok = ok and bool(cond)
-    cfg = install_machines.product(True, "zerobas/m.rom", "zerobas/l.rom", "zerobas/s.rom", "zerobas/d.rom")
+    cfg = install_machines.product(True, "zerobas/m.rom", "zerobas/l.rom", "zerobas/d.rom")
     arm("D1 the shipped machine names its ROMs by the relative paths it was given",
-        all(f"zerobas/{n}.rom" in cfg for n in "mlds"))
+        all(f"zerobas/{n}.rom" in cfg for n in "mld"))
     arm("D2 ...and no absolute path", "/Users" not in cfg and ROOT not in cfg)
-    bare = install_machines.product(False, "zerobas/m.rom", "zerobas/l.rom", "zerobas/s.rom", "zerobas/d.rom")
+    bare = install_machines.product(False, "zerobas/m.rom", "zerobas/l.rom", "zerobas/d.rom")
     arm("D3 the diskless one has no disk ROM", "zerobas/d.rom" not in bare)
     print("selftest:", "GREEN" if ok else "🔴 RED")
     return 0 if ok else 2

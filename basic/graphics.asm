@@ -3,7 +3,7 @@
 
 ; graphics.asm -- the graphics statements and functions in the main ROM: PSET, PRESET, POINT, SPRITE (statement and function), PUT
 ; SPRITE, VDP(n) and BASE(n) with their assignments, and PAINT's arguments. LINE, CIRCLE and PAINT are in files
-; of their own, DRAW in overflow/mcl.asm. Everything on the screen goes through the BIOS's published calls.
+; of their own, DRAW in basic/mcl.asm. Everything on the screen goes through the BIOS's published calls.
 ;
 ;   PSET (x,y)[,c]      plot one pixel
 ;   PRESET (x,y)[,c]    = PSET whose default colour is BAKCLR (not FORCLR)
@@ -279,7 +279,7 @@ ex_sprite:
 
 ; --- SPRITE$(n) = <string$> ------------------------------------------------
 ; Writing needs a graphics mode (SCREEN 0 -> ERR 5) although reading does not.
-; The tenant does the copy: short strings zero-pad, long ones truncate.
+; Short strings zero-pad, long ones truncate.
 spr_assign:
                 rst     $10
                 ld      a,(SCRMOD)
@@ -327,7 +327,7 @@ spa_done:
 
 ; --- ev_f_sprite: SPRITE$(n) as a string FACTOR -----------------------------
 ; Reached from ev_f_nonlet_far (basic/files.asm) with HL ON the SPRITE token. The
-; result is EXACTLY the entry size the tenant reports -- never the length that was
+; result is EXACTLY the entry size -- never the length that was
 ; assigned (§3). Legal in every screen mode, SCREEN 0 included.
 ev_f_sprite:
                 rst     $10                 ; past the SPRITE token

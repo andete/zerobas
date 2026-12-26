@@ -43,8 +43,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GUARD_ATTRS = {"hashes", "build", "moved"}
 # A module-local def that reads the built images.
 LOCAL_HASH_DEF = "hashes"
-IMAGE_HINTS = ("basic-reloc.rom", "overflow.rom", "zerobas-main-eu.rom", "disk.rom",
-               "sub2.rom")   # old runners still name it
+IMAGE_HINTS = ("basic-reloc.rom", "zerobas-main-eu.rom", "disk.rom",
+               "overflow.rom", "sub2.rom")   # old runners still name the last two
 
 
 def _call_is_romhash(node, local_hash_names):
@@ -291,7 +291,7 @@ def selftest():
     arm("S2 an explicit before/after compare -> acts", analyse(a2)[0] == "acts",
         analyse(a2)[0])
 
-    a3 = write("a3_knives.py", "def hashes():\n    return open('build/overflow.rom','rb')\n"
+    a3 = write("a3_knives.py", "def hashes():\n    return open('build/disk.rom','rb')\n"
                "base_h = hashes()\n"
                "h = hashes()\n"
                "assert h[0] != base_h[0], 'did not move'\n")

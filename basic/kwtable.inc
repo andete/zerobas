@@ -136,7 +136,7 @@ kwtable:
                 ; DEFINT has its own single-byte token, $AC (DEFINT_TOKEN, basic/sysvars.inc), as the
                 ; VG-8020: `20 DEFINT 10` crunches to `<AC> <0F><0A>` (docs/lnref-msx1-characterization.md
                 ; §4). ex_deftype (basic/usr.asm) serves all four DEF<type> rows and hands the cursor to
-                ; the range-list parser (overflow/deftype.asm deftype_tenant), which recovers the type from the
+                ; the range-list parser, which recovers the type from the
                 ; statement token one byte below the cursor; $AB..$AE are contiguous, so it indexes a
                 ; 4-byte type-code table directly.
                 ;

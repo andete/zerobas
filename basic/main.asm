@@ -5,9 +5,8 @@
 ; ===========================================================================
 ; A clean-room MSX1 BASIC, assembled as one contiguous slot-0 image that starts at
 ; BASIC_ORG in the reclaimed page-0 low region and runs through page 1 (to $7FFF).
-; `pasmo basic/main.asm` is the whole interpreter build, and the merged main ROM
-; (dist/zerobas-main-eu.ips/.bps) is this image spliced into C-BIOS. This file
-; holds BASIC_ORG, the OVF_BUILD switch, a few small routines in the
+; C-BIOS's source includes it (cbios/src/main_msx1_eu_basic.asm). This file
+; holds BASIC_ORG, a few small routines in the
 ; low region, and the include list that fixes the order of every other file in
 ; basic/. See README.md and PROVENANCE.md.
 ;
@@ -60,10 +59,6 @@ BASIC_ORG:      equ     $2BEC
                 include "basic/strspace.asm"
                 include "basic/fileitem.asm"
                 include "basic/kwpack.inc"
-; zerobas-overflow discovery recorder + dispatch helper.
-                include "basic/ovfcall.asm"
-; The screen editor's cell helpers: low, because the overflow ROM readline tenant calls
-; them from page 1 and main's own editing keys call them too.
 ; The KEY trap's BASIC half (es_latch); its event source is C-BIOS's keyboard scan.
 ; See basic/keytrap.asm.
                 include "basic/keytrap.asm"
@@ -72,7 +67,7 @@ BASIC_ORG:      equ     $2BEC
 ; Stack room inside an expression, per site (docs/spec-basic-deepexpr-guard.md).
 ; A deep expression near the memory edge must refuse with Out of memory (as the VG-8020) instead of
 ; overwriting the arrays or crashing. This is the low-region half (the page-1 half is
-; at the end of this file): DRAW's X, in the overflow ROM's page 1, calls it.
+; at the end of this file).
 ; ===========================================================================
 
 ; --- stk_room: raise Out of memory unless there is room to recurse ------------
@@ -93,19 +88,8 @@ stk_room:
                 sbc     hl,sp               ; CF iff SP is above it: room to recurse
                 pop     hl
                 ret     c
-; out_of_memory: every Out of memory a statement or an expression runs into, as on the
-; VG-8020: the stack of FOR, GOSUB and trap records is emptied, so a trapped one leaves the
-; handler room to work in, and a RETURN there is `RETURN without GOSUB`. A typed ERROR 7 and
-; Out of string space empty nothing. Evidence: probes/basic/basic_probe_memedge.py.
-out_of_memory:
-                in      a,($A8)             ; a math tenant may be in page 1: main (slot 0) back,
-                and     $F3                 ; as raise_now does
-                out     ($A8),a
-                jp      oom_main            ; basic/program.asm
+                jp      out_of_memory       ; basic/program.asm
 
-; (The event-trap statements, basic/trapstmt.asm, are included in main page 1; the
-; no-FN-call walk of var_find_typed and basic/varfind.asm are not low-region
-; tenants.)
 ; outdo_dest: OUTDO's ($0018) destination, after its hook. With PRTFLG non-zero
 ; OUTDO prints through the printer arm (bios_outdlp, basic/biosfnk.asm), as the
 ; VG-8020 (TAB columns tracked in LPTPOS). PRTFLG 0 keeps pchar (the screen, or the
@@ -190,7 +174,7 @@ mem_fit:
                 pop     de
                 ret     nc
 mft_no:
-                jr      out_of_memory
+                jp      out_of_memory
 
 ; --- ms_todbl (basic/pubent-math.inc's; it sits here for room) -------------------
 ; $3042: DAC becomes a double by zeroing its last four bytes; VALTYP 8, A = 8. Measured: a single,
@@ -203,7 +187,7 @@ ms_todbl:
 
                 include "basic/paint.asm"
 
-; Low-region overflow guard: the tenants must not reach the $4000 header. An
+; Low-region overflow guard: it must not reach the $4000 header. An
 ; overrun would make the `ds` below negative (pasmo warns and emits nothing), so
 ; assert first: the undefined symbol gives a clean ERROR whose name is the diagnostic.
     IF $ > $4000
@@ -211,6 +195,14 @@ ms_todbl:
     ENDIF
 ; Measurement label: low-region free = $4000 - __MEAS_LOW_END. Emits no bytes.
 __MEAS_LOW_END:
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    7
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    23
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $4000 - $, $00
 
 ; --- MSX cartridge header (MSX2 Technical Handbook, cartridge ROM format) ---
@@ -227,9 +219,6 @@ __MEAS_LOW_END:
 ; Interpreter front-end: defines `init` (the cartridge header points at it),
 ; the tokeniser, and the executor.
                 include "basic/interp.asm"
-
-; Boot-time half of the zerobas-overflow plumbing (defines `try_ovf_slot`).
-                include "basic/ovfboot.asm"
 
 ; Keyboard line editor + read/eval loop (defines `repl`, `print_string`).
                 include "basic/repl.asm"
@@ -272,7 +261,7 @@ __MEAS_LOW_END:
                 include "basic/screen.asm"
 
 
-; The PLAY(n) function; the statement is in our overflow ROM (overflow/mcl.asm).
+; The PLAY(n) function; the statement is in basic/mcl.asm.
                 include "basic/play.asm"
 
 ; Interrupt traps (docs/spec-basic-interrupt-traps.md): the BASIC side. The events
@@ -292,7 +281,6 @@ __MEAS_LOW_END:
 ; it is assembled before them.
                 include "basic/fat.asm"
 
-; Evidence: tools/promote_scout.py.
 ; mem_set: DE = MEMSIZ, HL = STKTOP. Keeps both.
 mem_set:
                 ld      (STKTOP),hl
@@ -324,7 +312,7 @@ mem_set:
                 include "basic/field.asm"
 
 ; CALL FORMAT (defines `ex_call`/`ex_call_us`; the menu is resident, the sector
-; build/write bulk is an overflow ROM tenant with its own write path, see basic/format.asm).
+; build/write bulk has its own write path, see basic/format.asm).
 ; It reuses fat.asm's resident layer, so it follows fat.asm + files.asm.
                 include "basic/format.asm"
                 include "basic/extdev.asm"
@@ -335,10 +323,9 @@ mem_set:
 ; The errors' texts
                 include "basic/errtext.asm"
 
+
 ; --- sub_first ---------------------------------------------------------------
-; The key scan on (SCNCNT := 1), then the test that the overflow ROM is there (it does not return if not). interp.asm calls it just before
-; the boot scan runs the cartridges' INITs. No trampoline is installed: the overflow ROM's $0038 goes
-; through the BIOS's own CLPRIM.
+; The key scan on (SCNCNT := 1). interp.asm calls it just before the boot scan runs the cartridges' INITs.
 ; Evidence: probes/bios/biosl/b5sound.asm.
 sub_first:
                 ld      a,1                 ; key scan on from here
@@ -352,7 +339,7 @@ sub_first:
                 out     ($A1),a             ; R11, so it is set once, at boot. Register
                                             ; and value are both 11. No PSG writer runs
                                             ; from the interrupt yet.
-                jp      try_ovf_slot
+                ret
 
 ; ===========================================================================
 ; Page-1 half of the per-site stack tests (docs/spec-basic-deepexpr-guard.md; the low
@@ -388,12 +375,12 @@ dski_hook:
 ; $8000 is the top of slot-0 page 1. Past it the pad below would be a negative `ds`,
 ; which pasmo assembles as a warning with exit 0 (a truncated ROM). So assert
 ; first: on overflow this references an undefined symbol, forcing a clean ERROR
-; whose name is the diagnostic. The remedies are to trim the code or evict it to a
-; overflow ROM tenant (docs/overflow-tenant-playbook.md). Two checks: a moderate overrun
+; whose name is the diagnostic. The remedy is to make the code
+; smaller. Two checks: a moderate overrun
 ; leaves $ in $8001-$FFFF (first); a catastrophic one wraps $ past 64 KB back below
 ; the org (second).
     IF $ > $8000
-                db      BASIC_IMAGE_OVERRAN_8000_CEILING__TRIM_IT_OR_EVICT_TO_SUBROM
+                db      BASIC_IMAGE_OVERRAN_8000_CEILING__TRIM_IT
     ENDIF
     IF $ < BASIC_ORG
                 db      BASIC_IMAGE_WRAPPED_PAST_64K__FEATURE_FAR_TOO_LARGE__SPLIT_IT
@@ -405,6 +392,14 @@ __MEAS_PAGE1_END:
 
 ; --- pad to the $8000 page ceiling -----------------------------------------
 ; The rest of page 1 is $00.
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    30
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    25
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $8000 - $, $00
 
 

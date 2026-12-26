@@ -4,15 +4,15 @@
 r"""build-assert-check — an ALIGNMENT assert over a moving symbol is a landmine.
 
 🔴 WHY THIS EXISTS (filed 2026-08-22 by D-DEFFN, docs/deffn-impl-2026-08-22.md
-§4.5; built 2026-09-05). `overflow/deftype.asm`'s `edt_codes` guard —
+§4.5; built 2026-09-05). a guard on the table `edt_codes` —
 
     IF (high edt_codes) != (high (edt_codes+3))
                 db      EDT_CODES_CROSSES_A_PAGE__...
     ENDIF
 
 — fired because a 40-byte routine was added to a file INCLUDED AHEAD OF IT. The
-guard was right and useless: *"never let an unrelated overflow ROM edit relocate this
-table"* is not a rule anyone can keep, and every future page-0 tenant re-rolls
+guard was right and useless: *"never let an unrelated edit relocate this
+table"* is not a rule anyone can keep, and every later addition re-rolls
 the dice. That one is now enforced with ≤3 B of pad, the assert kept as a proof.
 **The SWEEP was what stayed open** — "nothing has walked the tree for the rest".
 This walks it, every build.
@@ -26,9 +26,9 @@ identical and behave completely differently:
   fires depends on where X LANDS, so a stranger's unrelated edit upstream trips
   it and the remedy (pad to the boundary) is not obvious from the diagnostic.
 
-⚠️ **AND ALIGNMENT ALONE IS NOT ENOUGH TO CONDEMN ONE.** Two of this tree's
-three alignment asserts are over symbols that CANNOT MOVE — `USRTAB` is the
-published MSX sysvar `$F39A`, and `OVF_ENTRY_BASE_P1` is `equ $4010`. An
+⚠️ **AND ALIGNMENT ALONE IS NOT ENOUGH TO CONDEMN ONE.** An alignment assert can be
+over a symbol that CANNOT MOVE — `USRTAB` is the
+published MSX sysvar `$F39A`. An
 assert over a pinned literal is a PROOF, not a landmine: the only way to trip it
 is to edit the literal, which is deliberate and self-explanatory. The one that
 bit was the one over a **code label**, whose address is whatever the assembler
@@ -49,7 +49,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ALLOW = os.path.join(ROOT, "tools", "build-asserts-enforced.txt")
-SCAN_DIRS = ["basic", "overflow", "disk"]
+SCAN_DIRS = ["basic", "disk"]
 
 # `IF <cond>` … `db <SCREAMING_SYMBOL>` … `ENDIF`, the project's assert idiom.
 ASSERT = re.compile(
