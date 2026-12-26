@@ -1,0 +1,192 @@
+# command: python3 evidence/ramdisk_probe.py MACHINE PART, parts 1 to 4 (3 and 4: the sizes, a full disk, many files, two files at once, LOAD, names)
+# The NMS 8250 is the exception: it uses up to 96 KB and keeps 6400 bytes of it; the other three use up to 32 KB and keep 768.
+== Panasonic_FS-A1WSX
+10 CALL MEMINI | 20 OPEN"MEM:A" FOR OUTPUT AS #1:PRINT#1,"HELLO":CLOSE | 30 CALL MFILES | 40 OPEN"MEM:A" FOR INPUT AS #1:INPUT#1,A$:PRINT A$;EOF(1);LOF(1);LOC(1):CLOSE
+     => 32000 bytes allocated A 31744 bytes free HELLO-1 7 7 Ok
+10 CALL MEMINI(5000) | 20 CALL MFILES
+     => 4096 bytes allocated File not found in 20 Ok
+10 CALL MEMINI(0) | 20 CALL MFILES
+     => No RAM disk Disk offline in 20 Ok
+10 CALL MEMINI(100) | 20 CALL MFILES
+     => No RAM disk Disk offline in 20 Ok
+10 CALL MEMINI(1023)
+     => 256 bytes allocated Ok
+10 CALL MEMINI(32767)
+     => 32000 bytes allocated Ok
+10 CALL MEMINI(-1)
+     => Illegal function call in 10 Ok
+10 CALL MEMINI(1,2)
+     => Syntax error in 10 Ok
+10 CALL MEMINI()
+     => Syntax error in 10 Ok
+10 CALL MFILES
+     => Disk offline in 10 Ok
+10 OPEN"MEM:A" FOR OUTPUT AS #1
+     => Disk offline in 10 Ok
+10 CALL MKILL("A")
+     => Disk offline in 10 Ok
+== Panasonic_FS-A1WSX
+10 CALL MEMINI:SAVE"MEM:P":CALL MFILES:CALL MNAME("P" AS "Q"):CALL MFILES:CALL MKILL("Q"):CALL MFILES
+     => 32000 bytes allocated Ok
+10 CALL MEMINI:SAVE"MEM:P",A:CALL MFILES
+     => 32000 bytes allocated Ok
+10 CALL MEMINI:CALL MKILL("X")
+     => 32000 bytes allocated File not found in 10 Ok
+10 CALL MEMINI:CALL MNAME("X" AS "Y")
+     => 32000 bytes allocated File not found in 10 Ok
+10 CALL MEMINI:OPEN"MEM:A" AS #1 LEN=8
+     => 32000 bytes allocated Syntax error in 10 Ok
+10 CALL MEMINI:OPEN"MEM:A" FOR INPUT AS #1
+     => 32000 bytes allocated File not found in 10 Ok
+10 CALL MEMINI:OPEN"MEM:A" FOR APPEND AS #1:PRINT#1,"X":CLOSE:CALL MFILES
+     => 32000 bytes allocated File not found in 10 Ok
+10 CALL MEMINI:BSAVE"MEM:B",&HC000,&HC010:CALL MFILES
+     => 32000 bytes allocated Bad file name in 10 Ok
+10 CALL MEMINI:OPEN"MEM:TOOLONGNAME.EXTN" FOR OUTPUT AS #1:CLOSE:CALL MFILES
+     => 32000 bytes allocated TOOLONGN.AME 32000 bytes free Ok
+10 CALL MEMINI:OPEN"MEM:" FOR OUTPUT AS #1
+     => 32000 bytes allocated Ok
+10 CALL MEMINI(1024) | 20 OPEN"MEM:A" FOR OUTPUT AS #1 | 30 FOR I=1 TO 2000:PRINT#1,"0123456789":N=I:NEXT
+     => 256 bytes allocated Disk full in 30 Ok
+10 CALL MEMINI:FILES"MEM:"
+     => 32000 bytes allocated Bad drive name in 10 Ok
+10 CALL MEMINI:KILL"MEM:A"
+     => 32000 bytes allocated Bad drive name in 10 Ok
+10 CALL MEMINI:PRINT DSKF(0)
+     => 32000 bytes allocated Disk offline in 10 Ok
+== Panasonic_FS-A1WSX
+FOR I=1 TO 12:READ N:PRINT N;:CALL MEMINI(N):NEXT | DATA 6143,6144,6399,6400,6655,6656,6657,6911,6912,7000,8000,10000
+     => 6143 5376 bytes allocated 6144 5376 bytes allocated 6399 5632 bytes allocated 6400 5632 bytes allocated 6655 5888 bytes allocated 6656 5888 bytes allocated 6657 5888 bytes allocated 6911 6144 bytes allocated 6912 6144 bytes allocated 7000 6144 bytes allocated 8000 7168 bytes allocated 10000 9216 bytes allocated Ok
+FOR I=1 TO 9:READ N:PRINT N;:CALL MEMINI(N):NEXT | DATA 16383,16384,20000,24000,30000,32000,32511,32512,32767
+     => 16383 15616 bytes allocated 16384 15616 bytes allocated 20000 19200 bytes allocated 24000 23040 bytes allocated 30000 29184 bytes allocated 32000 31232 bytes allocated 32511 31744 bytes allocated 32512 31744 bytes allocated 32767 32000 bytes allocated Ok
+CALL MEMINI(7000) | OPEN"MEM:A" FOR OUTPUT AS #1 | FOR I=1 TO 200:PRINT#1,"0123456789":N=I:NEXT
+     => 6144 bytes allocated
+ON ERROR GOTO 50 | CALL MEMINI(8000) | FOR I=1 TO 99:OPEN"MEM:F"+MID$(STR$(I),2) FOR OUTPUT AS #1:CLOSE:N=I:NEXT | END | PRINT N;ERR;ERL:CALL MFILES
+     => 7168 bytes allocated 32 67 30 F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 F11 F12 F13 F14 F15 F16 F17 F18 F19 F20 F21 F22 F23 F24 F25 F26 F27 F28 F29 F30 F31 F32 7168 bytes free No RESUME in 50 Ok
+ON ERROR GOTO 50 | CALL MEMINI(32767) | FOR I=1 TO 99:OPEN"MEM:F"+MID$(STR$(I),2) FOR OUTPUT AS #1:PRINT#1,I:CLOSE:N=I:NEXT | PRINT N:END | PRINT N;ERR;ERL
+     => 32000 bytes allocated 32 67 30 No RESUME in 50 Ok
+== Panasonic_FS-A1WSX
+MAXFILES=2:CALL MEMINI(9000) | OPEN"MEM:A" FOR OUTPUT AS #1 | OPEN"MEM:B" FOR OUTPUT AS #2 | PRINT#1,"ONE":PRINT#2,"TWO":CLOSE | OPEN"MEM:A" FOR INPUT AS #1:OPEN"MEM:B" FOR INPUT AS #2:INPUT#2,B$:INPUT#1,A$:PRINT A$;B$:CLOSE
+     => 8192 bytes allocated ONETWO Ok
+MAXFILES=2:CALL MEMINI(9000) | OPEN"MEM:A" FOR OUTPUT AS #1:OPEN"MEM:A" FOR OUTPUT AS #2
+     => 8192 bytes allocated File already open in 20 Ok
+CALL MEMINI(9000):OPEN"MEM:A" FOR OUTPUT AS #1:PRINT#1,"30 PRINT 77":CLOSE | MERGE"MEM:A"
+     => 8192 bytes allocated Ok
+CALL MEMINI(9000):OPEN"MEM:A" FOR OUTPUT AS #1:PRINT#1,"30 PRINT 77":CLOSE | LOAD"MEM:A",R
+     => 8192 bytes allocated 77 Ok
+CALL MEMINI(9000):OPEN"MEM:A" FOR OUTPUT AS #1:PRINT#1,"30 PRINT 77":CLOSE | RUN"MEM:A"
+     => 8192 bytes allocated 77 Ok
+CALL MEMINI(9000):OPEN"MEM:A" FOR OUTPUT AS #1:PRINT#1,"X":CLOSE:OPEN"MEM:A" FOR APPEND AS #1:PRINT#1,"Y":CLOSE | CALL MNAME("A" AS "B.C"):CALL MFILES:OPEN"MEM:B.C" FOR INPUT AS #1:PRINT INPUT$(6,#1)
+     => 8192 bytes allocated B .C 7936 bytes free X Y Ok
+== Panasonic_FS-A1WSX
+CALL MEMINI(9000):OPEN"MEM:A" FOR OUTPUT AS #1:CLOSE:OPEN"MEM:B" FOR OUTPUT AS #1:CLOSE | CALL MNAME("A" AS "B")
+     => 8192 bytes allocated File already exists in 20 Ok
+CALL MEMINI(9000):OPEN"MEM:A" FOR OUTPUT AS #1:CALL MKILL("A")
+     => 8192 bytes allocated File still open in 10 Ok
+CALL MEMINI(9000):OPEN"MEM:A" FOR OUTPUT AS #1:CLOSE:CALL MKILL("*.*") | CALL MFILES
+     => 8192 bytes allocated File not found in 10 Ok
+CALL MEMINI(9000):OPEN"MEM:ab" FOR OUTPUT AS #1:CLOSE:CALL MFILES:PRINT DSKF(1)
+     => 8192 bytes allocated AB 8192 bytes free Disk offline in 10 Ok
+CALL MEMINI(9000):CALL MFILES("A")
+     => 8192 bytes allocated File not found in 10 Ok
+== Philips_NMS_8250
+10 CALL MEMINI | 20 OPEN"MEM:A" FOR OUTPUT AS #1:PRINT#1,"HELLO":CLOSE | 30 CALL MFILES | 40 OPEN"MEM:A" FOR INPUT AS #1:INPUT#1,A$:PRINT A$;EOF(1);LOF(1);LOC(1):CLOSE
+     => 91904 bytes allocated A 91648 bytes free HELLO-1 7 7 Ok
+10 CALL MEMINI(5000) | 20 CALL MFILES
+     => No RAM disk Disk offline in 20 Ok
+10 CALL MEMINI(0) | 20 CALL MFILES
+     => No RAM disk Disk offline in 20 Ok
+10 CALL MEMINI(100) | 20 CALL MFILES
+     => No RAM disk Disk offline in 20 Ok
+10 CALL MEMINI(1023)
+     => No RAM disk Ok
+10 CALL MEMINI(32767)
+     => 26368 bytes allocated Ok
+10 CALL MEMINI(-1)
+     => No RAM disk Ok
+10 CALL MEMINI(1,2)
+     => Syntax error in 10 Ok
+10 CALL MEMINI()
+     => Syntax error in 10 Ok
+10 CALL MFILES
+     => Disk offline in 10 Ok
+10 OPEN"MEM:A" FOR OUTPUT AS #1
+     => Disk offline in 10 Ok
+10 CALL MKILL("A")
+     => Disk offline in 10 Ok
+== Philips_NMS_8250
+10 CALL MEMINI:SAVE"MEM:P":CALL MFILES:CALL MNAME("P" AS "Q"):CALL MFILES:CALL MKILL("Q"):CALL MFILES
+     => 91904 bytes allocated Ok
+10 CALL MEMINI:SAVE"MEM:P",A:CALL MFILES
+     => 91904 bytes allocated Ok
+10 CALL MEMINI:CALL MKILL("X")
+     => 91904 bytes allocated File not found in 10 Ok
+10 CALL MEMINI:CALL MNAME("X" AS "Y")
+     => 91904 bytes allocated File not found in 10 Ok
+10 CALL MEMINI:OPEN"MEM:A" AS #1 LEN=8
+     => 91904 bytes allocated Syntax error in 10 Ok
+10 CALL MEMINI:OPEN"MEM:A" FOR INPUT AS #1
+     => 91904 bytes allocated File not found in 10 Ok
+10 CALL MEMINI:OPEN"MEM:A" FOR APPEND AS #1:PRINT#1,"X":CLOSE:CALL MFILES
+     => 91904 bytes allocated File not found in 10 Ok
+10 CALL MEMINI:BSAVE"MEM:B",&HC000,&HC010:CALL MFILES
+     => 91904 bytes allocated Bad file name in 10 Ok
+10 CALL MEMINI:OPEN"MEM:TOOLONGNAME.EXTN" FOR OUTPUT AS #1:CLOSE:CALL MFILES
+     => 91904 bytes allocated TOOLONGN.AME 91904 bytes free Ok
+10 CALL MEMINI:OPEN"MEM:" FOR OUTPUT AS #1
+     => 91904 bytes allocated Ok
+10 CALL MEMINI(1024) | 20 OPEN"MEM:A" FOR OUTPUT AS #1 | 30 FOR I=1 TO 2000:PRINT#1,"0123456789":N=I:NEXT
+     => No RAM disk Disk offline in 20 Ok
+10 CALL MEMINI:FILES"MEM:"
+     => 91904 bytes allocated Bad drive name in 10 Ok
+10 CALL MEMINI:KILL"MEM:A"
+     => 91904 bytes allocated Bad drive name in 10 Ok
+10 CALL MEMINI:PRINT DSKF(0)
+     => 91904 bytes allocated Disk offline in 10 Ok
+== Philips_NMS_8250
+FOR I=1 TO 12:READ N:PRINT N;:CALL MEMINI(N):NEXT | DATA 6143,6144,6399,6400,6655,6656,6657,6911,6912,7000,8000,10000
+     => 6143 No RAM disk 6144 No RAM disk 6399 No RAM disk 6400 No RAM disk 6655 256 bytes allocated 6656 256 bytes allocated 6657 256 bytes allocated 6911 512 bytes allocated 6912 512 bytes allocated 7000 512 bytes allocated 8000 1536 bytes allocated 10000 3584 bytes allocated Ok
+FOR I=1 TO 9:READ N:PRINT N;:CALL MEMINI(N):NEXT | DATA 16383,16384,20000,24000,30000,32000,32511,32512,32767
+     => 16383 9984 bytes allocated 16384 9984 bytes allocated 20000 13568 bytes allocated 24000 17408 bytes allocated 30000 23552 bytes allocated 32000 25600 bytes allocated 32511 26112 bytes allocated 32512 26112 bytes allocated 32767 26368 bytes allocated Ok
+CALL MEMINI(7000) | OPEN"MEM:A" FOR OUTPUT AS #1 | FOR I=1 TO 200:PRINT#1,"0123456789":N=I:NEXT
+     => 512 bytes allocated Disk full in 30 Ok
+ON ERROR GOTO 50 | CALL MEMINI(8000) | FOR I=1 TO 99:OPEN"MEM:F"+MID$(STR$(I),2) FOR OUTPUT AS #1:CLOSE:N=I:NEXT | END | PRINT N;ERR;ERL:CALL MFILES
+     => 1536 bytes allocated
+ON ERROR GOTO 50 | CALL MEMINI(32767) | FOR I=1 TO 99:OPEN"MEM:F"+MID$(STR$(I),2) FOR OUTPUT AS #1:PRINT#1,I:CLOSE:N=I:NEXT | PRINT N:END | PRINT N;ERR;ERL
+     => 26368 bytes allocated
+== Philips_NMS_8250
+MAXFILES=2:CALL MEMINI(9000) | OPEN"MEM:A" FOR OUTPUT AS #1 | OPEN"MEM:B" FOR OUTPUT AS #2 | PRINT#1,"ONE":PRINT#2,"TWO":CLOSE | OPEN"MEM:A" FOR INPUT AS #1:OPEN"MEM:B" FOR INPUT AS #2:INPUT#2,B$:INPUT#1,A$:PRINT A$;B$:CLOSE
+     => 2560 bytes allocated ONETWO Ok
+MAXFILES=2:CALL MEMINI(9000) | OPEN"MEM:A" FOR OUTPUT AS #1:OPEN"MEM:A" FOR OUTPUT AS #2
+     => 2560 bytes allocated File already open in 20 Ok
+CALL MEMINI(9000):OPEN"MEM:A" FOR OUTPUT AS #1:PRINT#1,"30 PRINT 77":CLOSE | MERGE"MEM:A"
+     => 2560 bytes allocated Ok
+CALL MEMINI(9000):OPEN"MEM:A" FOR OUTPUT AS #1:PRINT#1,"30 PRINT 77":CLOSE | LOAD"MEM:A",R
+     => 2560 bytes allocated 77 Ok
+CALL MEMINI(9000):OPEN"MEM:A" FOR OUTPUT AS #1:PRINT#1,"30 PRINT 77":CLOSE | RUN"MEM:A"
+     => 2560 bytes allocated 77 Ok
+CALL MEMINI(9000):OPEN"MEM:A" FOR OUTPUT AS #1:PRINT#1,"X":CLOSE:OPEN"MEM:A" FOR APPEND AS #1:PRINT#1,"Y":CLOSE | CALL MNAME("A" AS "B.C"):CALL MFILES:OPEN"MEM:B.C" FOR INPUT AS #1:PRINT INPUT$(6,#1)
+     => 2560 bytes allocated B .C 2304 bytes free X Y Ok
+== Philips_NMS_8250
+CALL MEMINI(9000):OPEN"MEM:A" FOR OUTPUT AS #1:CLOSE:OPEN"MEM:B" FOR OUTPUT AS #1:CLOSE | CALL MNAME("A" AS "B")
+     => 2560 bytes allocated File already exists in 20 Ok
+CALL MEMINI(9000):OPEN"MEM:A" FOR OUTPUT AS #1:CALL MKILL("A")
+     => 2560 bytes allocated File still open in 10 Ok
+CALL MEMINI(9000):OPEN"MEM:A" FOR OUTPUT AS #1:CLOSE:CALL MKILL("*.*") | CALL MFILES
+     => 2560 bytes allocated File not found in 10 Ok
+CALL MEMINI(9000):OPEN"MEM:ab" FOR OUTPUT AS #1:CLOSE:CALL MFILES:PRINT DSKF(1)
+     => 2560 bytes allocated AB 2560 bytes free Disk offline in 10 Ok
+CALL MEMINI(9000):CALL MFILES("A")
+     => 2560 bytes allocated File not found in 10 Ok
+== Sony_HB-F700P, MEMINI without a number, 8000, 32767; then 1023, 1024, 900, -1
+     => 32000 bytes allocated 7168 bytes allocated 32000 bytes allocated DE78 23354 Ok
+     => 256 bytes allocated 256 bytes allocated No RAM disk Illegal function call in 10 Ok
+== Panasonic_FS-A1WSX, MEMINI without a number, 8000, 32767; then 1023, 1024, 900, -1
+     => 32000 bytes allocated 7168 bytes allocated 32000 bytes allocated DE67 23337 Ok
+     => 256 bytes allocated 256 bytes allocated No RAM disk Illegal function call in 10 Ok
+== Panasonic_FS-A1GT, MEMINI without a number, 8000, 32767; then 1023, 1024, 900, -1
+     => 32000 bytes allocated 7168 bytes allocated 32000 bytes allocated E5A8 25194 Ok
+     => 256 bytes allocated 256 bytes allocated No RAM disk Illegal function call in 10 Ok
+== Philips_NMS_8250, MEMINI without a number, 8000, 32767; then 1023, 1024, 900, -1
+     => 91904 bytes allocated 1536 bytes allocated 26368 bytes allocated DE79 23355 Ok
+     => No RAM disk No RAM disk No RAM disk No RAM disk Ok

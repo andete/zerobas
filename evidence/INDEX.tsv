@@ -3565,6 +3565,8 @@ evidence/hookorder_probe.out	52c2a7b9c614	evidence/hookorder_probe.py	Philips_VG
 evidence/hookorder_probe.py	52c2a7b9c614				n/a	
 evidence/hookregs_run.out	5d80bc9ab777				unknown	
 evidence/hookscan_probe.py	d368e783534e				n/a	
+evidence/hookset_probe.out		evidence/hookset_probe.py	MACHINE, once per machine		stated	file
+evidence/hookset_probe.py					n/a	
 evidence/hread_hmain.out	d27f8d26437e	evidence/hread_hmain_probe.py	--ref		stated	file
 evidence/hread_hmain_probe.py	d27f8d26437e				n/a	
 evidence/hrunc_when.py	df172c9b2a63				n/a	
@@ -4567,6 +4569,8 @@ evidence/rambuf_knife.out	24d9ae4ff547				unknown
 evidence/ramceil_disk.out	1de9d81c1d94				unknown	
 evidence/ramceil_fremem.out	1de9d81c1d94				unknown	
 evidence/ramcode_probe.py	bca9e5eed004				n/a	
+evidence/ramdisk_probe.out		evidence/ramdisk_probe.py	MACHINE PART, parts 1 to 4 (3 and 4: the sizes, a full disk, many files, two files at once, LOAD, names)		stated	file
+evidence/ramdisk_probe.py					n/a	
 evidence/ramfld_apply.out	f6876a9cb004				unknown	
 evidence/ramfld_disk.out	f6876a9cb004				unknown	
 evidence/ramfld_fremem.out	f6876a9cb004				unknown	

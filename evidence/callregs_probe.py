@@ -15,6 +15,7 @@ import os, sys, tempfile, subprocess
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, "probes", "lib")]
 import omsx_preflight  # noqa: E402
+import omsx_repl  # noqa: E402
 import probe_tmp  # noqa: E402,F401
 OUT = os.path.join(ROOT, "evidence", "callregs_probe.out")
 REFS = ["Philips_VG_8020", "Philips_NMS_8250"]
@@ -42,7 +43,7 @@ def run(machine, slot="-cart"):
     open(cart, "wb").write(rom())
     with open(tcl, "w") as f:
         f.write("set throttle off\nset ::i -1\nset ::l {" + " ".join("{" + ln + "}" for ln in LINES) + "}\n"
-                f"set ::f [open {{{out}}} w]\n" + """
+                f"set ::f [open {{{out}}} w]\n" + omsx_repl.key_proc() + """
 proc __next {} {
   if {$::i >= 0} {
     set r {}; foreach a {0xD000 0xD001 0xD002 0xD003 0xD004 0xD010 0xD011 0xD00A 0xD00B} { lappend r [debug read memory $a] }
@@ -51,10 +52,7 @@ proc __next {} {
   if {$::i >= [llength $::l]} { close $::f; exit }
   for {set a 0xD000} {$a < 0xD012} {incr a} { debug write memory $a 0 }
   set t [lindex $::l $::i]
-  # into the keyboard buffer: no typing speed
-  set p 0xFBF0; foreach c [split "$t\\r" {}] { scan $c %c n; debug write memory $p $n; incr p }
-  debug write memory 0xF3FA 0xF0; debug write memory 0xF3FB 0xFB
-  debug write memory 0xF3F8 [expr {$p & 255}]; debug write memory 0xF3F9 [expr {$p >> 8}]
+  __key "$t\\r"
   after time 1.5 __next
 }
 after time 16 __next
