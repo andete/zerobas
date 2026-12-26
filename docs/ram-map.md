@@ -33,7 +33,7 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **193** in the MSX standard work area at or above `$F380`.
+* **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **191** in the MSX standard work area at or above `$F380`.
 * **disk** — 108 declared addresses in this project's own workspace `$E000..$F37F` (103 with a machine-readable width), plus **82** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
@@ -245,9 +245,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$F55E` |  | `basic` | `LINEBUF/STRSCR` | ASCII input line = the reference's BUF (LINEMAX B) (1 B) |  |
 | `$F55E` | 1 B | `disk` | `BD_LINE/BUF/LINEBUF` | ASCII input line = the reference's BUF (LINEMAX B) (1 B) |  |
 | `$F567` | 40 B | `basic` | `GFX_DEXP` | $F567: the variable behind `=` or X in a DRAW or PLAY string, for the evaluator (40 B) |  |
-| `$F65E` | 2 B | `basic` | `CLR_SAVE` | fg+bg, in flight across a COLOR statement (2) |  |
 | `$F661` | 1 B | `basic` | `TTYPOS` | BASIC's 0-based print column (1) |  |
-| `$F662` |  | `basic` | `GFX_SARGN` | $F662: how many extra SCREEN arguments have been |  |
 | `$F663` | 1 B | `basic` | `FACTYP/VALTYP_PUB` | published value type: 2 int / 4 single / 8 double (1) |  |
 | `$F663` | 1 B | `disk` | `FACTYP` | 2=int / 4=single / 8=double (1) |  |
 | `$F664` | 2 B | `basic` | `VRAM_FLAG` | 1 = ",S" VRAM save/load (1) -- published DORES, idle |  |

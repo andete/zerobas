@@ -61,7 +61,7 @@ def _build_ovf():
     """Assemble overflow/overflow.asm once per process -> (full 32 KB bytes, symbols). The
     overflow ROM's file layout already matches its two-page CALSLT contract: page-0
     tenants (dispatch table, evicted tokeniser and its keyword table, ...) sit at
-    $0000-$3FFF, page-1 tenants (scr_tenant, ...) at
+    $0000-$3FFF, page-1 tenants (mcl_tenant) at
     $4000-$7FFF, where a real CALSLT maps them. Callers slice the piece they need
     (see _install_ovf_bridge)."""
     if "bytes" not in _SUB_CACHE:

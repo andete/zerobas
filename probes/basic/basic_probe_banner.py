@@ -22,8 +22,8 @@ TWO ASSERTIONS, AND THE SECOND IS WHAT KEEPS THE FIRST HONEST:
 So: marker present + banner present -> PASS. Marker present + banner absent ->
 RED, the real finding. Marker ABSENT -> rc 2, instrument fault, never a verdict.
 
-⚠️ SUBJECT-ONLY BY CONSTRUCTION. The header text is zerobas's own (`overflow/title.asm`
-via `basic/title-body.inc`); the references print their own different banner, so
+⚠️ SUBJECT-ONLY BY CONSTRUCTION. The header text is zerobas's own (`basic/title.asm`
+); the references print their own different banner, so
 there is nothing to differentiate against. This gate asserts that OUR text is
 present, not that it matches anyone.
 
@@ -41,7 +41,7 @@ sys.path.insert(0, os.path.join(ROOT, "probes", "lib"))
 import omsx_repl                                                  # noqa: E402
 
 ZB = os.environ.get("ZEROBAS_BASIC_MACHINE", "zerobas_MSX1_EU_DISK")
-BODY = os.path.join(ROOT, "basic", "title-body.inc")
+BODY = os.path.join(ROOT, "basic", "title.asm")
 
 
 def expected() -> list[str]:

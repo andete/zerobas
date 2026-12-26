@@ -1,7 +1,7 @@
 # Spec — graphics Slice G1: the VDP floor + interrupt-under-draw proof
 
 > Since 2026-12-25 `sub/graphics.asm` is gone, with its self-test: the drawing statements and the sprites use the BIOS's published calls
-> ([basic/graphics.asm](../basic/graphics.asm), [overflow/grstmt.asm](../overflow/grstmt.asm), [overflow/paint.asm](../overflow/paint.asm)). The measurements still stand.
+> ([basic/graphics.asm](../basic/graphics.asm), overflow/grstmt.asm, overflow/paint.asm). The measurements still stand.
 
 **Status: LANDED (2026-07-21).** Signed off, implemented, and gated. Slice-design
 addendum to the arc spec [`spec-basic-graphics.md`](spec-basic-graphics.md) (crux

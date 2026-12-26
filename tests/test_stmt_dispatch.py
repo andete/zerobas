@@ -153,9 +153,6 @@ EXPECTED = [
     ('TRON_TOKEN', 'ex_tron'),
     ('TROFF_TOKEN', 'ex_troff'),
     ('LOCATE_TOKEN', 'ex_locate'),
-    # SWAP: gated at SWAP_RESIDENT = 0 and split out of the class. A statement
-    # with no dispatch arm shows up here as UNEXPECTED on the first build that
-    # carries it.
     ('SWAP_TOKEN', 'ex_swap'),
     # DELETE (docs/spec-basic-delete.md): the first of the four editor verbs to
     # get a handler. A verb with a token and no dispatch must not appear here.

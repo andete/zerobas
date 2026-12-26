@@ -58,9 +58,9 @@ ex_sprite ex_strig_stmt ex_time_assign ex_troff ex_tron
 ex_on_interval exp_spc exp_tab
 op_pow fn_dskf ev_f_base ev_f_csrlin ev_f_instr ev_f_play ev_f_point ev_f_sprite ev_f_varptr
 fn_cvd fn_cvi fn_cvs fn_eof fn_fpos fn_loc fn_lof fn_pad fn_pos fn_lpos
-ev_fn fn_fix fn_math
+ev_fn fn_fix fn_sqr fn_rnd fn_sin fn_log fn_exp fn_cos fn_tan fn_atn
 str_dski fn_bin fn_oct fn_mkd fn_mki fn_mks
-dr_draw fop_cart fop_cas gr_circle gr_line pch_grp pl_play
+ fop_cart fop_cas pch_grp
 """.split())
 
 # With a prompt these are in it.
@@ -208,6 +208,8 @@ class Rom:
                 continue
             elif key == "include":
                 self.read(self.find(word[1].strip().strip('"'), path))
+            elif (m := re.match(r"\s*(\w+)\s+defl\s+(.*)$", c, re.I)):
+                self.sym[m[1]] = evaluate(m[2], self.sym)       # which part of a file the next include is
             elif (m := EQU.match(c)):
                 self.equ.setdefault(m[1], m[2] if ours else "$%04X" % self.sym.get(m[1], 0))
             else:

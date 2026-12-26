@@ -6,7 +6,7 @@
 ; operands as doubles (op_right, dac_dbl, opd_dbl, dbl_int, int_bcd), the store coercions (fac_to_sng, fac_to_dbl),
 ; conversion of the FAC to integers (domain_convert_core, fac_to_int_*), signed integer
 ; \ and MOD (signed_div_de_bc, signed_mod_de_bc), the cmp16_bits leaf that
-; must sit in the page-0 low region, and the console row-bound helper crt_rows.
+; must sit in the page-0 low region.
 ; The four operations themselves are basic/dacmath.asm. It also includes basic/biosfnk.asm.
 ; docs/concepts/numbers.md is the behavioural contract this file implements. No
 ; disassembly anywhere -- every algorithm below is own-design over the MSX2 TH
@@ -29,7 +29,7 @@
 ; 4 (lhs>rhs). Leaf (no calls); clobbers A, HL, flags; DE preserved.
 ;
 ; It lives in page 0 beside bcd_cmp, whose answers it shares: the float core runs
-; under the page-1 overflow ROM tenants too (overflow/mathfn.asm). While a page-1 tenant runs,
+; under the page-1 overflow ROM tenants too (overflow/mcl.asm). While a page-1 tenant runs,
 ; main-ROM page 1 is switched out, so a `call` to a page-1 address would
 ; execute overflow ROM bytes. Page 0 is mapped for both the page-1 interpreter
 ; callers (ev_rel etc.) and the tenant's page-0 float routines. It is the transitive page-1
@@ -105,17 +105,6 @@ dcm_gt:
 ; basic/biosfnk.asm: CALBAS, OUTDLP and other BIOS entries.
 ; Evidence: evidence/basicint_pop.out, tools/pin_plan.py.
                 include "basic/biosfnk.asm"
-; --- crt_rows: the console's bottom row is CRTCNT + CNSDFG, where
-; CNSDFG is 0, or $FF (-1) while the key line is shown (as the VG-8020 bounds
-; it). Computed from the two existing cells so no extra RAM is needed.
-; Evidence: evidence/crtbound_probe.py.
-crt_rows:                                   ; A := CRTCNT + CNSDFG; flags; HL kept
-                push    hl
-                ld      hl,CNSDFG
-                ld      a,(CRTCNT)
-                add     a,(hl)
-                pop     hl
-                ret
 ; --- fac_is_dbl: every double result's end: FACTYP := 8. --- fac_is_typ: FACTYP := A.
 ; DE is no part of a real number: who wants an integer converts it (fac_to_int_strict,
 ; fac_to_int_addr, flt_to_int16). Tenants with page 1 switched out come here, so this stays
@@ -265,16 +254,7 @@ fac_to_int_go:
 ; --- eval_addr: eval, then fac_to_int_addr. HL = cursor in, advanced on return; DE = checked
 ; address-domain value. The argument parse shared by POKE and VPOKE (basic/poke.asm,
 ; basic/vdpio.asm). Clobbers as eval + fac_to_int_addr.
-    IF BASICINT_PINS
                                             ; (eval_addr is defined in basic/input.asm in the shipping build)
-    ELSE
-eval_addr:
-                call    eval
-                push    hl
-                call    fac_to_int_addr
-                pop     hl
-                ret
-    ENDIF
 
 ; --- fac_to_int_strict_reset: fac_to_int_strict, then FACTYP := 2. The shared tail for
 ; expr.asm's logical, \ and MOD operand sites (ev_xor/ev_or/ev_and/ev_not/ev_mod/ev_idiv),
@@ -599,7 +579,7 @@ op_dbl:
                 dec     a
                 jr      z,opd_div
                 dec     a
-                jr      z,op_pow
+                jp      z,op_pow
                 push    bc
                 call    fp_cmp
                 pop     bc
@@ -644,11 +624,6 @@ opd_zleft:
                 xor     a
                 ld      (DAC),a
                 jp      fac_is_dbl
-; --- op_pow: DAC := DAC ^ ARG, FACTYP := 8: fp_pow (overflow/mathfn.asm) decides everything.
-op_pow:
-                ld      a,EV_MATH_POW
-                jp      fn_tenant
-
 ; =============================================================================
 ; Signed \ and MOD
 ; =============================================================================

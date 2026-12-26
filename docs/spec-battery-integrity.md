@@ -21,7 +21,7 @@ ERROR: Unexpected 'EQ' used as instruction  on line 4216 of file basic/sysvars.i
 Line 4216 is a valid `MSGESC_SUB equ 6`, and the file ends with a newline. pasmo
 read that line **with its label missing** — a torn read of a static include.
 
-**Cause.** [`tools/check_switch_builds.py`](../tools/check_switch_builds.py)
+**Cause.** `tools/check_switch_builds.py`
 mutates `basic/sysvars.inc` and restores it — its own docstring says so — and
 `switch-build-check` runs **in parallel** with `unit-test`, whose `test_float.py`
 runs pasmo over `basic/main.asm`, which includes `sysvars.inc`.

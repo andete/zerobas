@@ -123,28 +123,13 @@ REQUIRED_SUB2_P0CB: list[str] = [
     # Every name is aliased `p0_`: the file is shared with zerobas-overflow, which has
     # its own copies of some, and the prefix says at each call
     # site that the address is for p0cb's IX, never for a `call`.
-    "p0_chrgtr=chrgtr",         # sub2's RST 10h (s2_chrgtr)
-    # The event-trap statements are in main's low region (basic/trapstmt.asm),
-    # every crossing a direct call.
-    "p0_stmt_ret=stmt_ret",     # the continuation most arms return in DE
-    # CONTINUATION (returned in DE, never p0cb'd): KEY(n) ON|OFF|STOP, which
-    # sub2's scr_key hands back to main's trap arm on the `(`.
-    "p0_ex_key_stmt=ex_key_stmt",
-    # Raises (never return through p0cb):
-    "p0_str_arg=str_arg",
-    "p0_eval_byte_arg=eval_byte_arg",
-    "p0_cas_sel=cas_sel",         # SCREEN ,,,n
-    "p0_key_list=key_list",           # KEY LIST: the print loop, in main
-    # ordinary returning routines (CHGMOD / CHGCLR / ERAFNK / DSPFNK are the
+    "p0_chrgtr=chrgtr",         # ordinary returning routines (CHGMOD / CHGCLR / ERAFNK / DSPFNK are the
     # BIOS's fixed jump-table addresses, from sysvars.inc -- not imports):
     "p0_req_operand=req_operand",
-    "p0_coord_first=coord_first",     # LINE and CIRCLE (overflow/grstmt.asm): the points, the colour, a number
-    "p0_parse_coord=parse_coord",
     "p0_gfx_mode_gate=gfx_mode_gate",
-    "p0_gfx_attr_fg=gfx_attr_fg",
+    "p0_gr_c_line=gr_c_line",         # DRAW: a line from the last point
     "p0_gfx_eval_int16=gfx_eval_int16",
     "p0_stmt_must_end=stmt_must_end",
-    "p0_eval=eval",
     "p0_str_eval_desc=str_eval_desc", # DRAW and PLAY (overflow/mcl.asm): a string, and room on the stack for one more X
     "p0_stk_room=stk_room",
 ]

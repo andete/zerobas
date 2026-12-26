@@ -106,7 +106,11 @@
         its value's address, not its entry's; every error has one place that raises it, and the statements jump there. The start no longer sets what C-BIOS has just set
         (our work area from $F39A to $FD98 is the same at the prompt, on four machines). `ON KEY`, `STRIG`, `STOP`, `SPRITE` and `INTERVAL` read their lines in one loop.
         About 590 bytes less. Total 23,742 bytes.
-        ➡️ Next: the overflow ROM's parts into the main ROM, one at a time: it has 4,015 bytes free in holes, and the overflow ROM's 4,812 hold about 400 that
-        only join the two. Then files, the devices; `I^3`.
+      ✅ **STEP 4, THE OVERFLOW ROM'S STATEMENTS INTO THE MAIN ROM 2026-12-26**: the maths, `LINE`, `CIRCLE`, `PAINT`, `KEY` and the MSX1's `SCREEN`, `COLOR` and `WIDTH`, cut in
+        parts that fit the gaps between the fixed entries. `PRINT #` to `GRP:` goes through the BIOS's `GRPPRT` and `LOCATE` through `POSIT`, as on the references
+        (evidence/grpheader_probe.py and .out). About 520 bytes less. C-BIOS's start-up and MSX1 screen set-up are 310 bytes
+        shorter, which leaves `DRAW` and `PLAY` room; the always-on build switches are gone. Total 23,221 bytes, 1,515 of them in the overflow ROM.
+        ➡️ Next: `DRAW` and `PLAY`, the last two there. Rewritten for the main ROM they are 1,271 bytes and its gaps hold about 1,100, so about 300 bytes have to
+        be saved first: `ev_fn`, the devices, the text of a number. Then `I^3`.
       ➡️ Step 2 is done on the MSX2 machine but for `KEY(n)`'s traps, which work as on MSX1. MSX2+ and turbo R follow the MSX2 machine: on the MSX2+ slot 3 is
         full, and the turbo R's BIOS is about 700 bytes longer before BASIC and keeps `slot0_page1` in page 1.

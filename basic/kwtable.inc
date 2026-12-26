@@ -368,34 +368,24 @@ kwtable:
                 ; docs/spec-basic-graphics-g6.md §3. DRAW is a new single-byte statement token
                 ; (sysvars.inc DRAW_TOKEN=$BE), black-box crunch-pinned. No prefix collision.
                 ; Evidence: evidence/g6_draw_notes.md.
-    IF G6_RESIDENT
                 db      4,"DRAW",1,DRAW_TOKEN                    ; $BE
-    ENDIF
                 ; --- SPRITE ---------------------------------------------------
                 ; docs/spec-basic-graphics-g7.md §1. SPRITE is one reserved word ($C7) behind the whole
                 ; sprite surface: `SPRITE$(n)` (the `$` is separate ASCII), `PUT SPRITE`, and
                 ; `SPRITE ON|OFF|STOP`. No prefix collision.
-    IF G7_RESIDENT
                 db      6,"SPRITE",1,SPRITE_TOKEN                ; $C7
-    ENDIF
                 ; --- VDP ------------------------------------------------------
                 ; docs/spec-basic-graphics-g8.md §2. VDP joins BASE (above) as a single-byte function
                 ; token; the assignment form `VDP(n)=v` uses the same token, dispatched as a statement.
-    IF G8_RESIDENT
                 db      3,"VDP",1,VDP_TOKEN                      ; $C8
-    ENDIF
                 ; --- input devices --------------------------------------------
                 ; docs/spec-basic-input-devices.md §3. Two-byte $FF-prefixed function tokens, same row
                 ; shape as EOF/LOF/DSKF above. No prefix collision with an existing keyword (STICK/STRIG
                 ; share only "ST" with each other and with STEP/STOP/STR$).
-    IF I1_RESIDENT
                 db      5,"STICK",2,PEEK_PREFIX,STICK_TOKEN      ; $FF $A2
                 db      5,"STRIG",2,PEEK_PREFIX,STRIG_TOKEN      ; $FF $A3
-    ENDIF
-    IF I2_RESIDENT
                 db      3,"PDL",2,PEEK_PREFIX,PDL_TOKEN          ; $FF $A4
                 db      3,"PAD",2,PEEK_PREFIX,PAD_TOKEN          ; $FF $A5
-    ENDIF
                 ; --- the missing class (docs/spec-basic-missing-class.md §3.1) ---
                 ; Three of these collide by value with the $FF-prefixed STICK/STRIG/PDL rows above
                 ; ($A2/$A3/$A4 in a different namespace). That is correct and measured. The crunch
@@ -408,9 +398,7 @@ kwtable:
                                                     ; LOC goes after LOCATE, never before: match_kw takes the first prefix match, and
                                                     ; "LOC" ahead of "LOCATE" crunched LOCATE as LOC+ATE.
                 db      4,"FPOS",2,PEEK_PREFIX,FPOS_TOKEN  ; $FF $A7
-    IF SWAP_RESIDENT
                 db      4,"SWAP",1,SWAP_TOKEN                    ; $A4
-    ENDIF
                 db      5,"TROFF",1,TROFF_TOKEN                  ; $A3
                 db      4,"TRON",1,TRON_TOKEN                    ; $A2
                 db      5,"MOTOR",1,MOTOR_TOKEN                  ; $CE

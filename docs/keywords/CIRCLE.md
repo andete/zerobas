@@ -165,7 +165,7 @@ proven is **RAM usage**.
 
 ## Where it lives
 
-`gr_circle` in [overflow/grstmt.asm](../../overflow/grstmt.asm) reads the arguments and draws, with the BIOS's `SCALXY`, `MAPXYC` and `SETC` for each
+`ex_circle` in [basic/circle.asm](../../basic/circle.asm) reads the arguments and draws, with the BIOS's `SCALXY`, `MAPXYC` and `SETC` for each
 dot. It works in the published cells, `ASPECT` (`$F931`) to `CSCLXY` (`$F941`):
 
 - `CNPNTS` is the number of dots in an eighth of the circle, the radius times .707107. The dots are numbered from the right,

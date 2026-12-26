@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""PAINT's way through a picture (overflow/paint.asm) without an emulator: random screens of 64 by 48 blocks against a plain flood fill.
+"""PAINT's way through a picture (basic/paint.asm) without an emulator: random screens of 64 by 48 blocks against a plain flood fill.
 
 The BIOS's pixel calls are played by Python, with junk in every register they do not promise to keep. The order of the calls is
 evidence/paintorder_probe.py's subject.
@@ -12,16 +12,15 @@ in the last column can stay as it was: as on the VG-8020 (evidence/paint_random.
 CLEAN-ROOM: our own code, run on a Z80 in Python. No disassembly."""
 import os
 import random
-import subprocess
 import sys
 from _tmp import tp
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
-from msxtest import Machine  # noqa: E402
+from msxtest import MAIN_BASE, Machine, assemble_main  # noqa: E402
 
-ROM, SYM = tp("zb_paint_sub.rom"), tp("zb_paint_sub.sym")
+ROM, SYM = tp("zb_paint.rom"), tp("zb_paint.sym")
 W, H, BORDER, PAINT = 64, 48, 5, 7
 fails = 0
 
@@ -154,15 +153,14 @@ class Bios:
 
 
 def run():
-    pasmo = os.environ.get("PASMO", "pasmo")
-    subprocess.run([pasmo, *os.environ.get("PASMOFLAGS", "").split(), "-I", "overflow", "--bin", "overflow/overflow.asm", ROM, SYM], cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
+    assemble_main(ROM, SYM)
     painted = edge = 0
     for seed in range(200):
         r, wall = random.Random(seed), seed % 2
         p = picture(r, wall)
         x, y = r.randrange(W), r.randrange(H)
         want = flood(p, x, y)
-        m = Machine(ROM, SYM, rom_base=0)
+        m = Machine(ROM, SYM, rom_base=MAIN_BASE)
         bios = Bios(m, p)
         m.poke_w(m.addr("GXPOS"), x)
         m.poke_w(m.addr("GYPOS"), y)

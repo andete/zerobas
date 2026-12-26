@@ -178,9 +178,9 @@ def selftest() -> int:
         fails.append(f"planted pair not counted twice: {c[('inc hl','call eval')]}")
     if c[("call eval", "lbl:")] != 0:
         fails.append("a LABEL was treated as an instruction")
-    if "title-body.inc" not in sub_included():
-        fails.append("title-body.inc is not detected as overflow-included -- the "
-                     "tenant-escape guard would let a helper call cross into overflow/")
+    if "fat-prim-body.inc" not in sub_included():
+        fails.append("fat-prim-body.inc is not detected as included by the disk ROM -- the "
+                     "guard would let a helper call cross into disk/")
     if isize("call skip_spaces") != 3 or isize("or a") != 1 or isize("ret") != 1:
         fails.append("the sizer disagrees with known encodings (call=3, or a=1, ret=1)")
     for form, want in (("inc ix", 2), ("push ix", 2), ("pop iy", 2),
@@ -212,7 +212,7 @@ def selftest() -> int:
             print("   ", x)
         return 2
     print("selftest: a planted pair is counted, a label is not an instruction, and "
-          "the overflow-included guard sees a real tenant body ✅")
+          "the guard sees a file that another ROM includes ✅")
     return 0
 
 

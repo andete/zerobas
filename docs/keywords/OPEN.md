@@ -306,8 +306,7 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
 - `MAXFILES` is `ex_maxfiles` in [basic/filestmt.asm](../../basic/filestmt.asm); the checks of a file's number (`fch_check`, `fch_check_nz`) and `INPUT #` (`inp_readvar`)
   are in [basic/files.asm](../../basic/files.asm).
 - `PRINT #` is `ex_print` in [basic/print.asm](../../basic/print.asm).
-- `GRP:`: a character goes through `pch_grp` in [basic/grpdev.asm](../../basic/grpdev.asm); the drawing is `grpprt_tenant` in
-  [overflow/grpprt.asm](../../overflow/grpprt.asm), in our extra BASIC ROM.
+- `GRP:`: a character goes through `pch_grp` in [basic/grpdev.asm](../../basic/grpdev.asm) to the BIOS's [`GRPPRT`](../bios/GRPPRT.md), as on the references.
 - A disk file is the disk ROM's: the open, the "is this file already open" check (`hkk_open_check`), reading and writing ([disk/kernel.asm](../../disk/kernel.asm),
   [disk/fat.asm](../../disk/fat.asm)).
 - The block layout: [spec-fcbshape.md](../spec-fcbshape.md); the channel

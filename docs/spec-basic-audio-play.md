@@ -219,7 +219,7 @@ hook — check whether C-BIOS/disk already own it.)
 `value` (0–255) per the D-F2-2 byte-arg idiom,
 range-check `reg ≤ 13` (else ERR 5 per §2.1's empirical correction), preserve R7's
 top 2 bits on a register-7 write, `OUT` the PSG directly (`$A0` latch / `$A1`
-data). No tenant, no interrupt. Implementation: [`basic/sound.asm`](../basic/sound.asm)
+data). No tenant, no interrupt. Implementation: `basic/sound.asm`
 (`ex_sound`); dispatched from [`interp.asm`](../basic/interp.asm); token `$C4`
 ([`sysvars.inc`](../basic/sysvars.inc), `SOUND_TOKEN`). Resident in **page 1** (the
 disk/file eviction freed ~1.1 KB there; the reclaimed page-0 low region is full),

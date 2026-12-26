@@ -1,25 +1,19 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; title.asm -- zerobas startup header: the resident stub show_title, which calls the
-; overflow ROM tenant that prints it.
-;
-; The few left-aligned lines printed at the top of the screen before the
-; interpreter is ready, the same role as MSX-BASIC's "version / copyright /
-; Bytes free" header. The text is original to zerobas: no header text is copied
-; from any reference ROM (that would be a clean-room violation and a false
-; copyright claim). See PROVENANCE.md.
-;
-; The body (show_title + banner_text) lives in basic/title-body.inc, which
-; overflow/title.asm includes.
+; title.asm -- the header at the top of the screen before the first prompt, as MSX-BASIC has its version line there.
+; CLEAN-ROOM: the text is zerobas's own, no text of a reference ROM; see basic/PROVENANCE.md.
 
-; --- show_title is an overflow ROM PAGE-1 tenant ----------------------------------
-; docs/spec-basic-input-devices.md §9.5.
-;
-; No arguments, no return value, no RAM state, so this stub is the whole
-; resident side. Called once, from `init` just before the REPL
-; (basic/interp.asm).
+    IF NOT DEFINED MSX2_BASIC
 show_title:
-                call    sc_inl1
-                db      low (OVF_ENTRY_BASE_P1 + 3*OVF_IDX_TITLE)
-                ret
+                ld      hl,banner_text
+                jp      prn_text            ; C-BIOS's
+; The text is our own; copying the reference's would be a clean-room violation and a false copyright claim
+; (basic/PROVENANCE.md). The `ZB` prompt is not `Ok` for the same reason: it marks this as not the reference.
+; The blank line parts the header from what comes next. From MSX2 on C-BIOS's SETSCR prints the header
+; (cbios/src/basic_sub.asm).
+banner_text:
+                db      "zerobas version 0.1",13,10
+                db      "clean-room MSX1 BASIC",13,10,13,10
+                db      0
+    ENDIF

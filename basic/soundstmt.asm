@@ -1,14 +1,11 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; soundstmt.asm -- the SOUND statement's handler. The PSG_* equates and the contract notes are in basic/sound.asm.
+; soundstmt.asm -- SOUND register, value: one byte to a register of the sound chip, at once.
+; CLEAN-ROOM: from the public MSX-BASIC language reference and what the VG-8020 answers (docs/keywords/SOUND.md).
 ;
-; Clean-room: original code. SOUND's semantics are
-; from the public MSX-BASIC language reference and the black-box VG-8020 captures cited in
-; sound.asm's header (see basic/PROVENANCE.md). No
-; disassembly.
-
-; Evidence: tools/promote_scout.py.
+; Registers 0 to 13; another is Illegal function call, as is a value outside 0 to 255 (outside an integer it is Overflow).
+; The two high bits of register 7 set the direction of the joystick ports and stay as they are: SOUND 7,255 leaves $BF there.
 ex_sound:
                 call    eval_byte_arg
                 cp      14                  ; registers 0..13 are the writable PSG set;
@@ -19,29 +16,15 @@ ex_sound:
                 rst     $08
                 db      ','
                 call    eval_byte_arg
-                ld      b,a                 ; B = value byte to write
-                pop     af                  ; A = register number
-                ; The latch+access below must be atomic against play_service, which
-                ; also programs the PSG from the $0038 ISR: a VBLANK landing between a
-                ; latch and its access would misdirect the write. DI/EI mirrors the
-                ; reference WRTPSG.
-                ; One latch before the test; R7's merge is ((cur ^ v) & $C0) ^ v. The R7
-                ; latch is repeated so the port sequence stays latch, latch, data
-                ; (tests/test_sound.py pins it).
-                di
-                out     (PSG_ADDR),a        ; latch the register number
-                cp      7                   ; register 7 (mixer) preserves its I/O bits
-                jr      nz,snd_nomask
-                out     (PSG_ADDR),a        ; latch 7 again (latch, latch, data)
-                in      a,(PSG_DATR)        ; A = current R7 (BIOS I/O-direction bits in 6-7)
-                xor     b
+                ld      e,a                 ; the value
+                pop     af                  ; the register
+                cp      7
+                jr      nz,snd_put
+                call    $0096               ; RDPSG: the mixer keeps its two bits for the joystick port
+                xor     e
                 and     $C0
-                xor     b                   ; = (curR7 & $C0) | (val & $3F)
-                ld      b,a                 ; B = merged byte to write
-snd_nomask:
-                ld      a,b
-                out     (PSG_DATW),a        ; write the data byte
-                ei
-                ret                         ; out preserves HL (still the cursor); next stmt
-; err_illegal is an alias of err_illegal; its equ is in basic/aliases-early.inc.
-
+                xor     e
+                ld      e,a
+                ld      a,7
+snd_put:
+                jp      $0093               ; WRTPSG

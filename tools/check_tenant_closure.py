@@ -544,7 +544,7 @@ def _resolve_include(arg, incdir):
 def collect_sources(top, seen=None, incdir=None):
     """Ordered, de-duplicated list of every source file the assembly at `top`
     pulls in via `include` (recursively). Used to build the whole sub call graph
-    (its own .asm + basic/title-body.inc, ...).
+    (its own .asm and what it includes).
 
     `incdir` is the assembler's `-I` directory; it defaults to the top file's
     own directory, which is what every build passes (`-I overflow` for overflow/overflow.asm,

@@ -120,6 +120,8 @@ newstt_go:
                 call    c,relink            ; one that left that out: the variables still begin inside its text
                 pop     hl
                 jp      exec_stmt
+CIRCLE_PART     defl    1
+                include "basic/circle.asm"
                 ds      $4601 - $, $00
 newstt:
                 jp      newstt_go
@@ -229,15 +231,15 @@ inp_store:
                 ld      a,(VARTYPE)
                 jp      var_store_val
 
+                include "basic/math-consts.inc"
+
 ; MS-BASIC's "unsigned HL to single precision" location ($46FF): DAC := HL (0..65535) as a single,
 ; VALTYP 4. A disk ROM's LOF / LOC (the NMS 1200's) builds a file's size through it (CALBAS).
 ; Measured on the reference: evidence/AE_nmscalbas_ref.out. IX and ARG are kept, as there: the NMS 1200 calls it
 ; twice with one IX (CALBAS's address), and its LOF keeps a product in ARG between the two.
-    IF BASICINT_PINS
                 ds      $46FF - $, $00
 ms_uhl_ent:                                 ; $46FF
                 jp      uhl_sng             ; (basic/float-arith.asm)
-    ENDIF
 ; trap_init: reset the whole ZTRAP table + all bookkeeping to zero -- every trap
 ; OFF, no handler, no pending, counters/gates clear. Called at cold boot (before
 ; any statement runs) and at RUN, so garbage RAM can never look like a phantom
@@ -255,11 +257,11 @@ trap_init:
                 db      TRAP_INIT_ASSUMES_ONGSBF_RIGHT_AFTER_FNKFLG
     ENDIF
 
-    IF BASICINT_PINS
 ; $4756, MS-BASIC's "a number 0..32767" (a disk ROM's OPEN ,LEN=)
+KEY_PART        defl    1
+                include "basic/key.asm"
                 ds      $4756 - $, $00
                 jp      ms_posint
-    ENDIF
 ; --- usr_fcerr: $475A, the published "Illegal function call" entry ----------------
 ; Every USRTAB vector holds this address at power-on
 ; (read with PEEK on the VG-8020), so an un-DEF'd USR raises error 5;

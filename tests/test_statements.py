@@ -7,7 +7,7 @@ bypass by calling internals directly:
   - PRINT  (ex_print + exp_* + print_number): captured CHPUT stream
   - GOTO   (ex_goto, the bare statement form)
   - CLEAR  (ex_clear / clr_himem: records HIMEM)
-  - WIDTH  (ex_width -> scr_width, overflow/scrstmt.asm, zerobas-overflow page 1:
+  - WIDTH  (ex_width, basic/screenmsx1.asm:
              sets LINLEN, re-inits via CHGMOD)
   - DELETE / RENUM / AUTO  (basic/linerange.asm, basic/renum.asm, basic/auto.asm;
              AUTO ends as a state of the prompt: AUTFLG, AUTLIN, AUTINC)

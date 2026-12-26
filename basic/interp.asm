@@ -23,15 +23,22 @@ init:
                 ; A disk that starts by itself reads this byte of the BASIC ROM and does not start when it
                 ; is below $90. A `call` ($CD) satisfies it.
                 ; Evidence: evidence/byte401c.out.
+                ; MS-BASIC's layout below HIMEM is in place when a cartridge's INIT
+                ; runs, and the scan runs on a stack at STKTOP, below the RAM a disk
+                ; ROM claims. `init` never returns, so dropping the boot stack loses
+                ; nothing live.
+                ; Stack position as on the VG-8020 (measured there).
                 ds      $401C - $, $00
-                call    clear_vars          ; deterministic variable table
+                call    layout_from_himem
+                push    hl
+                call    clear_vars          ; deterministic variable table; writes a zero word below STKTOP
+                pop     hl
+                ld      sp,hl
                 ; C-BIOS has just cleared the work area and set the tape's timing, MAXFIL, LINL40 (37 columns, as the VG-8020),
                 ; CLMLST and CLIKSW, so nothing of that is done again here. ERR, ERL, `.`, DRAW's angle and scale keep their 0
                 ; until something sets them: NEW, CLEAR and RUN leave them alone, as on the references.
-    IF G6_RESIDENT
                 ld      a,(FORCLR)
                 ld      (ATRBYT),a
-    ENDIF
                 ; The USR vectors point at $475A, the "Illegal function call" entry, as the VG-8020 has them: an unset USR is
                 ; ERR 5. Evidence: probes/basic/basic_probe_usr.py, evidence/usrdef_run.out.
                 ld      hl,USRTAB
@@ -55,13 +62,6 @@ init_usr:
                 ld      (KBFMIN),a          ; the `:` SAVTXT names when a typed line begins, as MS-BASIC keeps it
                 ld      (ENDPRG),a          ; and four zeros: a line with nothing on it
                 call    sub_first           ; SCNCNT := 1; our overflow ROM must be there
-                ; MS-BASIC's layout below HIMEM is in place when a cartridge's INIT
-                ; runs, and the scan runs on a stack at STKTOP, below the RAM a disk
-                ; ROM claims. `init` never returns, so dropping the boot stack loses
-                ; nothing live.
-                ; Stack position as on the VG-8020 (measured there).
-                call    layout_from_himem
-                ld      sp,hl
                 ; C-BIOS's scan came to this ROM first, and `init` never returns to it. So it goes on
                 ; from here: the ROMs at $4000 and $8000 in slots 1 to 3, their INIT and their
                 ; entries in SLTATR.
@@ -240,10 +240,7 @@ is_lref:
                 ret
 
 ; --- req_operand: a value is required at the cursor -------------------------
-; Shared by LOCATE's argument positions (missing.asm), PLAY's voice slot
-; (play.asm), PRINT USING's format and value list (printusing.asm x2) and SCREEN's
-; mode and trailing arguments (overflow/scrstmt.asm, reached through p0cb as
-; p0_req_operand).
+; PLAY's strings, PRINT USING's format and values, and SCREEN's arguments ask with it.
 ;   in:  HL = cursor.
 ;   out: A = the token, HL on it, so every caller's following `cp ','` reads the
 ;        same byte and re-sets its own flags. Does not return when the slot is
@@ -494,13 +491,11 @@ elt_str:
                 call    let_ref_at          ; by reference when the bytes are in the program, else a copy
                 pop     hl
                 ret
-    IF BASICINT_PINS
 ; MS-BASIC's relink location: a disk ROM's BINL calls it (CALBAS) once the program is loaded and VARTAB (the
 ; program's end) set; every line's link is rebuilt.
                 ds      $4253 - $, $00
 ms_linker:                                  ; $4253
                 jp      relink
-    ENDIF
 
 ; --- skip_spaces: advance HL past spaces, TABs and LFs ---------------------
 ; The VG-8020 skips all three between the words of a program: a listing written in an
@@ -925,7 +920,6 @@ get_vram_arg:
 eval_int16_checked:
                 call    eval
                 jr      get_int16_checked
-    IF BASICINT_PINS
 ; ms_posint -- MS-BASIC's $4756, the number at HL as 0..32767: DE = it, HL past it. A disk ROM's OPEN ,LEN= calls it.
 ; Negative: Illegal function call.
 ms_posint:
@@ -933,7 +927,6 @@ ms_posint:
                 bit     7,d
                 ret     z
                 jp      err_illegal
-    ENDIF
 ; eval_pos_arg: eval + a 1..255 POSITION. MID$'s p and INSTR's p are 1-based, so 0 is
 ; rejected on top of get_byte_arg's rule (MID$("abc",0) raises).
 eval_pos_arg:
@@ -949,7 +942,6 @@ eval_byte_arg:
 ; where get_byte_arg reads DE; a float is converted by get_byte_arg and DE is overwritten.
 conint_body:
                 ld      de,(DAC+2)
-    IF BASICINT_PINS
                 call    get_byte_arg
                 jr      ms_byt_end
 ; ms_getbyt -- GETBYT ($521C)
@@ -960,15 +952,6 @@ ms_byt_end:
                 rst     $10                 ; Z = the statement ends here
                 ld      a,e
                 ret
-    ELSE
-                jr      get_byte_arg
-ms_getbyt:
-                call    eval_byte_arg
-                dec     hl
-                rst     $10
-                ld      a,e
-                ret
-    ENDIF
 ; get_byte_arg: FAC -> A = E = a byte 0..255, else abort (ERR 6 if >int16, ERR 5
 ; if in-int16 but >255 or negative -- high byte non-zero). Serves STRING$ (count
 ; and char code), SPACE$, ON n, WIDTH n, and the string engine via the leaves above.

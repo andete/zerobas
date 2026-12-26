@@ -138,9 +138,7 @@ writes is not the same.
 
 ## Where it lives
 
-`scr_screen` and `scs_extra` in [overflow/scrstmt.asm](../../overflow/scrstmt.asm), a tenant of the overflow ROM's page 1 since
-2026-11-04 (the second overflow ROM's from 2026-10-24, D-P0CB slice D); the per-argument checks for the sprite size, key
-click and baud are `scs_extra_arg` there. The return
+`ex_screen` in [basic/screenmsx1.asm](../../basic/screenmsx1.asm) on MSX1; `scs_arg` reads each argument behind the mode. From MSX2 on the statement is in the BIOS's sub-ROM. The return
 to text is `txt_mode` in [basic/repl.asm](../../basic/repl.asm).
 
 ## Related concepts

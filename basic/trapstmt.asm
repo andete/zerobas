@@ -6,8 +6,7 @@
 ;
 ; ENTRY. ex_ff_stmt (basic/program.asm) reaches ex_strig_stmt / ex_interval, with
 ; HL as those stubs pass it and the stack as the statement entered (exec_stmt's
-; contract). ex_key_stmt is a continuation: the overflow ROM's scr_key (overflow/scrstmt.asm) returns
-; it in DE with HL on the `(`, and main's exs_tail does `push de / ret`.
+; contract). ex_key (basic/key.asm) jumps to ex_key_stmt with HL on the `(`.
 ;
 ; CLEAN-ROOM: own-design (basic/PROVENANCE.md); the statement forms and their
 ; errors are the black-box measurements the trap specs cite (docs/spec-traps-*.md).
@@ -21,7 +20,6 @@
                 db      TT_ZTRAP_ENTSZ_IS_NOT_3
     ENDIF
 
-    IF TRAPS_T5
 ; --- INTERVAL ON | OFF | STOP ---------------------------------------------------
 ex_interval:
                 call    skip_spaces         ; A = (HL)
@@ -29,14 +27,9 @@ ex_interval:
                 ld      hl,ZTRAP+ZTI_INTERVAL*ZTRAP_ENTSZ
                 jp      trap_state_done     ; set_state, then the rest of the line
 
-    ENDIF
 
 ; --- KEY(n) ON | OFF | STOP -------------------------------------------------------
-; A continuation: the overflow ROM's scr_key (overflow/scrstmt.asm) peeks the `(` after KEY and
-; returns here in DE with HL on it, off its CALSLT frame (main's exs_tail does the
-; `push de / ret`), so the stack is the statement's own.
-; Not under TRAPS_T3 although its only way in is: tools/gen_resident_abi.py
-; exports it to the overflow ROM as p0_ex_key_stmt and refuses a missing name.
+; ex_key (basic/key.asm) comes here with HL on the `(`.
 ex_key_stmt:
                 call    inc_eval            ; DE = n; HL past the expression
                 call    get_byte_arg        ; A = E = n

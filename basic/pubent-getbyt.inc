@@ -27,7 +27,6 @@ msc0_back:
 ; the text; out: A = E = the value 0..255, HL past the expression, Z at the statement's end (CHRGTR's flags for
 ; the character at HL). Out of range: Illegal function call.
                 include "basic/linerange.asm"
-    IF BASICINT_PINS
 ; $520F, "evaluate an integer": HL = the text; out: DE = the value, -32768..32767, HL past it, A and F as CHRGTR's there.
 ; The MSX2's sub-ROM calls it. Evidence: evidence/mainentry_probe.out (the same on MSX1).
                 ds      $520F - $, $00
@@ -44,4 +43,3 @@ getbyt_ent:     jp      ms_getbyt           ; fixed address $521C
 ; Measured on the reference: evidence/AE_nmscalbas_ref.out.
                 ds      $521F - $, $00
 conint_ent:     jp      conint_body         ; fixed address $521F (basic/interp.asm)
-    ENDIF

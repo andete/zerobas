@@ -72,20 +72,19 @@ SRC   := basic/main.asm
 DEPS  := basic/interp.asm basic/initext.asm basic/title.asm basic/repl.asm \
          basic/grpdev.asm basic/basicrom.asm \
          basic/vars.asm basic/strvar.asm basic/str-engine.asm basic/strmake.asm basic/strjoin.asm basic/strstore.asm basic/strspace.asm basic/expr.asm basic/poke.asm basic/catalias.asm basic/vdpio.asm \
-         basic/clear.asm basic/usr.asm basic/time.asm basic/print.asm basic/screen.asm basic/list.asm \
+         basic/clear.asm basic/usr.asm basic/time.asm basic/print.asm basic/screen.asm basic/screenmsx1.asm basic/key.asm basic/list.asm \
          basic/fat.asm basic/tape.asm basic/tapefile.asm basic/tapehead.asm basic/tapename.asm basic/tapewbyte.asm basic/csave.asm basic/cload.asm basic/files.asm \
          basic/field.asm basic/format.asm basic/extdev.asm basic/printusing.asm basic/program.asm basic/float.asm \
-         basic/float-arith.asm basic/dacmath.asm basic/biosfnk.asm basic/ovfcall.asm basic/input.asm \
-         basic/arrays.asm basic/sound.asm basic/soundstmt.asm basic/play.asm basic/graphics.asm basic/traps.asm \
+         basic/float-arith.asm basic/dacmath.asm basic/math-steps.asm basic/math-trig.asm basic/math-atn.asm basic/math-log.asm basic/math-exp.asm basic/math-pow.asm basic/math-rnd.asm basic/math-consts.inc basic/math-coeffs.inc basic/biosfnk.asm basic/ovfcall.asm basic/input.asm \
+         basic/arrays.asm basic/soundstmt.asm basic/play.asm basic/graphics.asm basic/circle.asm basic/line.asm basic/linefill.asm basic/lineseg.asm basic/paint.asm basic/traps.asm \
          basic/read.asm basic/data.asm basic/fileitem.asm basic/onerror.asm basic/locate.asm basic/swap.asm basic/errtext.asm basic/trapstmt.asm basic/varfind.asm basic/varwalk.inc \
          basic/tokenise.asm basic/keyword.asm basic/number.asm basic/kwpack.inc basic/linestore.asm basic/linerange.asm \
          basic/linerefs.asm basic/renum.asm basic/auto.asm basic/numtext.asm basic/numwrite.asm \
          basic/fat-prim-body.inc basic/fat-delete-body.inc \
          basic/deffn.asm basic/keytrap.asm basic/ovfboot.asm \
          basic/island-0160.asm basic/island-0b18.asm basic/island-font.asm \
-         basic/title-body.inc \
          basic/kwtable.inc basic/pubent-frcsng.inc basic/pubent-math.inc basic/pubent-getbyt.inc basic/pubent-coord.inc basic/pubent-ptrget.inc basic/mschan.inc basic/fileopen.inc basic/filename.asm basic/filestmt.asm basic/mschan-in.inc basic/mschan-len.inc basic/nisrc.inc \
-         basic/sysvars.inc basic/switches.inc cbios/src/hardware.asm cbios/src/systemvars.asm cbios/src/hooks.asm basic/aliases-early.inc
+         basic/sysvars.inc cbios/src/hardware.asm cbios/src/systemvars.asm cbios/src/hooks.asm basic/aliases-early.inc
 
 # zerobas-disk: a standalone 16 KB disk-interface ROM (not an IPS patch). Lives
 # in internal slot 3-1; built with the same pasmo + pad_rom flow as the BASIC image.
@@ -119,16 +118,12 @@ DISK_SYM := $(BUILD)/disk.sym
 # with the main ROM: a file missing from it lets an edit ship a stale overflow.rom (tools/check_rom_parts.py guards
 # the list).
 OVF_SRC   := overflow/overflow.asm
-OVF_PARTS := overflow/equates.inc overflow/mathfn.asm overflow/fp_rnd.asm basic/varwalk.inc \
+OVF_PARTS := overflow/equates.inc basic/varwalk.inc \
              basic/fat-prim-body.inc \
-             overflow/grstmt.asm \
-             overflow/title.asm basic/title-body.inc \
              overflow/mcl.asm \
-             overflow/math-coeffs.inc basic/sysvars.inc basic/switches.inc cbios/src/hardware.asm cbios/src/systemvars.asm cbios/src/hooks.asm basic/kwtable.inc \
+             basic/sysvars.inc cbios/src/hardware.asm cbios/src/systemvars.asm cbios/src/hooks.asm basic/kwtable.inc \
              overflow/basic-resident-abi.inc \
-             overflow/grpprt.asm \
-             overflow/raise.asm \
-             overflow/scrstmt.asm overflow/paint.asm
+             overflow/raise.asm
 OVF_ROM   := $(BUILD)/overflow.rom
 
 # Default goal: the three ROMs, built with pasmo + python3 from this tree alone.
@@ -209,16 +204,11 @@ disk/basic-resident-abi.inc: $(RELOC_SYM) tools/gen_resident_abi.py
 diskrom-abi-check: disk/basic-resident-abi.inc $(RELOC_SYM)
 	python3 tools/check_resident_abi.py $(RELOC_SYM) disk/basic-resident-abi.inc
 
-# --- Math-pack coefficient generator (math pack slice 2a, spec §11.3 point 3) --
-# fp_atan's ATAN_COEF/PI_2/PI_6/SQRT3/BREAK constants are a deterministic own
-# decimal-minimax fit (tools/gen_math_coeffs.py; no reloc-sym dependency, unlike
-# the resident-ABI import above -- it needs no build artifact, just the tool
-# itself), so a real prerequisite here (mirroring the resident-ABI rule) means an
-# edit to the generator can never leave a stale overflow/math-coeffs.inc silently
-# shipping in $(OVF_ROM) (same staleness class as the kwtable.inc/resident-ABI
-# fixes above).
-overflow/math-coeffs.inc: tools/gen_math_coeffs.py
+# --- The math functions' constants ----------------------------------------------
+# Our own fits (tools/gen_math_coeffs.py). The rule keeps a change of the generator from leaving old constants in the ROM.
+basic/math-consts.inc: tools/gen_math_coeffs.py
 	python3 tools/gen_math_coeffs.py --emit
+basic/math-coeffs.inc: basic/math-consts.inc ;
 
 # --- Standing resident-ABI consistency gate (spec §4.3/§8 sign-off) ------------
 # STRONG assert: re-runs the SAME generator against the CURRENT basic-reloc.sym
@@ -362,15 +352,6 @@ layout-invariant-selftest:
 # UNRESOLVED" without one rather than guessing.
 redundant-load-check: $(RELOC_SYM)
 	python3 tools/redundant_load_sweep.py
-
-# --- Inline-index tenant calls (D-STUBINL, space plan B-11) --------------------
-# basic/ovfcall.asm's sc_inl1 reads the byte AFTER its
-# `call` as the tenant's entry. A site that forgets that `db` runs the next opcode
-# as the index and calls some other tenant -- no emulator gate can name which.
-# Reads the source only: every reference is an unconditional `call` followed by
-# its own table's `db low (...)`, and never inside a body overflow/ or disk/ assembles.
-stubinl-check:
-	python3 tools/check_stub_inline.py
 
 # --- Wall-assertion check (D-WALLDATE) ----------------------------------------
 # D-REPRICE found FOUR open TODO items asserting a CURRENT free-space figure in
@@ -4275,20 +4256,6 @@ deffn-selftest:
 probe-sides-selftest:
 	python3 probes/lib/probe_sides.py
 
-# --- D-DEFFNKNIFE: EVERY BUILD SWITCH, FLIPPED ------------------------------
-# 🔴 NOTHING IN THIS TREE EVER RAN WITH A SWITCH OFF, SO THE SWITCHES DECAYED.
-# D-DUPSPAN2's `loc_missing equ g8_missing` -- an always-assembled alias to a
-# symbol that exists only under `IF G8_RESIDENT` -- had made `G8_RESIDENT equ 0`
-# unbuildable from the day that carve landed, and the only thing that ever
-# noticed was a SCAFFOLD, mid-slice, where a broken switch is indistinguishable
-# from a broken edit (docs/spec-basic-deffnland.md §3.3). This assembles the
-# main image with each switch off in turn and asks ONLY that it BUILDS -- not
-# that it fits, not that it is correct: a disabled feature's stub moves the
-# walls, and gating a wall here would fail for reasons that are not the switch.
-# It writes into build/switchcheck/ and never touches the shipping artefacts.
-switch-build-check:
-	python3 tools/check_switch_builds.py
-
 # --- strtop-acceptance: where a string's bytes lie (VARPTR, FRETOP), against the VG-8020's
 strtop-acceptance: machines
 	python3 probes/basic/basic_probe_strtop.py
@@ -4859,7 +4826,7 @@ clean:
         lineerr-characterize lineerr-acceptance hrun-acceptance strtop-acceptance memedge-acceptance \
         lof-characterize lof-acceptance \
         badfnum-characterize badfnum-acceptance \
-        deffn-acceptance deffn-selftest probe-sides-selftest switch-build-check cbios-build-check \
+        deffn-acceptance deffn-selftest probe-sides-selftest cbios-build-check \
         msgexact-gate msgexact-relock preflight-check latch-check injector-check \
         omsx-diag-teeth temp-root-check tracked-inputs-check shared-body-check probe-reach-check citation-check line-citation-check inputs-unchanged-check todo-marker-check todo-items-check evidence-index-check deferral-pin-check error-alphabet-check filed-pin-check disk-mount-check \
         tool-index tool-index-check disk-docs-links-check asm-warn-check \

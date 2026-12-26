@@ -197,10 +197,8 @@ The one rung not yet proven is **RAM usage**: `LOG` uses the same amount of free
 
 ## Where it lives
 
-- Main ROM: `fn_log` in [basic/expr.asm](../../basic/expr.asm) reads the
-  argument and rejects zero and negative values before anything is computed.
-- Overflow ROM: `fp_log` in [overflow/mathfn.asm](../../overflow/mathfn.asm) does the
-  calculation, with this project's own polynomials.
+- `fn_log` in [basic/math-log.asm](../../basic/math-log.asm), which refuses zero and negative
+  values before anything is computed, with this project's own polynomials.
 - The design notes are in
   [mathpack.md](../mathpack.md) §4.
 

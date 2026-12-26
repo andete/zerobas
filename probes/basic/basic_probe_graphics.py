@@ -429,7 +429,7 @@ CIRCLE_CASES = [
     #
     # No other row drew a radius above 20, so the "r<=255 domain" cited in four $8000 verdicts
     # and five headers was never tested near its claimed edge; the radius is in fact 0..32767
-    # (overflow/grstmt.asm). These read the whole
+    # (basic/line.asm). These read the whole
     # plane (h=128 at the screen centre, clamped by band_segs) because the figures are wider
     # than the screen. docs/circdom-msx1-characterization.md.
     #

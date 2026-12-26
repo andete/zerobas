@@ -27,7 +27,7 @@
          row files too.
       🧭 **JOOST 2026-12-08:** "I wonder if splitting should be postponed for now?" -- yes: basic/sysvars.inc
         gets its comment pass (D-COMMENTSTYLE), not a split. About 120 tools and probes name the file, and
-        tools/check_switch_builds.py and tools/ram_map.py read it as one piece, so a split is its own slice, later.
+        tools/ram_map.py reads it as one piece, so a split is its own slice, later.
       🧭 **JOOST 2026-12-08:** "when we split for the 1000 lines rule, it should be logical splits and the 1000 line
         is not a hard rule". A split follows the file's own topics; a cohesive file somewhat over 1,000 lines stays
         whole. The ratchet stays (a listed file may not grow).

@@ -1,7 +1,7 @@
 # zerobas BASIC — graphics slice G8: `VDP(n)` and `BASE(n)`
 
 > Since 2026-12-25 `sub/graphics.asm` is gone, with its self-test: the drawing statements and the sprites use the BIOS's published calls
-> ([basic/graphics.asm](../basic/graphics.asm), [overflow/grstmt.asm](../overflow/grstmt.asm), [overflow/paint.asm](../overflow/paint.asm)). The measurements still stand.
+> ([basic/graphics.asm](../basic/graphics.asm), overflow/grstmt.asm, overflow/paint.asm). The measurements still stand.
 
 Status: **LANDED 2026-07-22.** Signed off the same day (D8-1 reproduce the quirk;
 D8-2..D8-5 as recommended); §6 and §7 are as-built. Arc spec:

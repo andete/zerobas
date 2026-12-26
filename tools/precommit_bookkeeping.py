@@ -5,7 +5,7 @@
 
 Joost 2026-12-05 (approved): the reds that cost gate cycles were bookkeeping, found 30-40 minutes into a gate --
 counted over 738 gate logs (evidence/gate_wt/*.log `RED:` lines): tiers-md 28, todo-marker 13, todo-citation 12,
-ram-map 10, disk-mount 10, wall-assertion 7, temp-root 6, switch-build 6, redundant-load 4, probe-reach 3,
+ram-map 10, disk-mount 10, wall-assertion 7, temp-root 6, redundant-load 4, probe-reach 3,
 battery-membership 3 ... ; and the citation audit that stops the gate's warm-up. Each of these runs in seconds
 (timed 2026-12-05: all <= 10 s; selftest-check, 71 s, is left to the gate; tiers-md is precommit_generated's).
 
@@ -28,7 +28,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "probes", "lib"))
 import omsx_preflight  # noqa: E402  -- preflight-check: a variable argv must be guarded (a no-op without -machine)
 UNITS = ["todo-marker-check", "line-citation-check", "doc-link-check", "todo-items-check", "evidence-index-check", "ram-map-check", "disk-mount-check",
-         "wall-assertion-check", "temp-root-check", "switch-build-check", "redundant-load-check", "dead-alias-check",
+         "wall-assertion-check", "temp-root-check", "redundant-load-check", "dead-alias-check",
          "rom-parts-check", "battery-membership-check", "probe-reach-check", "preflight-check"]
 DIRECT = {"audit-citations": ["python3", "tools/audit_citations.py"],
           "citation-paths": ["python3", "tools/check_citation_paths.py"],

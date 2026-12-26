@@ -1,19 +1,19 @@
-== build/zerobas-main-eu.rom 28753
-  3210 cbios/src/main.asm |   1951 cbios/src/font.asm |   1442 basic/expr.asm |   1118 cbios/src/video_msx2.asm |   1091 basic/str-engine.asm |   1003 basic/program.asm |    872 basic/interp.asm |    820 basic/files.asm |    813 cbios/src/chput.asm |    794 basic/dacmath.asm |    732 basic/float-arith.asm |    718 basic/kwpack.inc |    710 cbios/src/inlin.asm |    641 basic/errtext.asm |    567 basic/graphics.asm |    477 cbios/src/video_msx1.asm |    467 basic/tokenise.asm |    453 basic/filestmt.asm |    447 basic/number.asm |    410 basic/deffn.asm |    402 cbios/src/tape.asm |    389 basic/input.asm |    388 basic/printusing.asm |    387 cbios/src/slot.asm |    374 basic/list.asm |    337 basic/vars.asm |    336 basic/field.asm |    310 basic/print.asm |    301 cbios/src/video_shared.asm |    242 basic/tapefile.asm |    241 basic/extdev.asm |    227 basic/filename.asm |    218 basic/strspace.asm |    215 basic/numtext.asm |    215 basic/numwrite.asm |    212 basic/biosfnk.asm |    204 basic/usr.asm |    203 basic/tape.asm |    190 basic/fileitem.asm |    188 basic/varfind.asm |    177 cbios/src/player.asm |    176 basic/island-font.asm |    173 basic/main.asm |    168 basic/strvar.asm |    159 basic/fat.asm |    154 basic/linestore.asm |    150 basic/arrays.asm |    149 basic/pubent-ptrget.inc |    139 basic/traps.asm |    137 basic/keyword.asm |    116 basic/renum.asm |    115 basic/linerange.asm |    113 basic/fileopen.inc |    112 cbios/src/turbor.asm |    104 basic/linerefs.asm |    101 basic/clear.asm |    100 basic/data.asm |     98 basic/repl.asm |     96 cbios/src/scancodes_de.asm |     93 basic/locate.asm | 
-== build/overflow.rom 4812
-  1374 overflow/mcl.asm |    959 overflow/grstmt.asm |    848 overflow/mathfn.asm |    490 overflow/scrstmt.asm |    370 overflow/paint.asm |    336 overflow/math-coeffs.inc |    161 overflow/grpprt.asm |    114 overflow/overflow.asm |     94 overflow/fp_rnd.asm |     61 overflow/title.asm |      5 overflow/raise.asm | 
+== build/zerobas-main-eu.rom 31227
+  3067 cbios/src/main.asm |   1951 cbios/src/font.asm |   1418 basic/expr.asm |   1091 basic/str-engine.asm |   1041 basic/program.asm |    921 cbios/src/video_msx2.asm |    874 basic/interp.asm |    813 cbios/src/chput.asm |    811 basic/files.asm |    794 basic/dacmath.asm |    718 basic/kwpack.inc |    710 cbios/src/inlin.asm |    709 basic/float-arith.asm |    641 basic/errtext.asm |    624 basic/circle.asm |    590 basic/graphics.asm |    515 cbios/src/video_msx1.asm |    467 basic/tokenise.asm |    453 basic/filestmt.asm |    447 basic/number.asm |    408 basic/deffn.asm |    402 cbios/src/tape.asm |    398 basic/input.asm |    388 basic/printusing.asm |    387 cbios/src/slot.asm |    374 basic/list.asm |    336 basic/field.asm |    333 basic/vars.asm |    317 basic/paint.asm |    310 basic/print.asm |    301 cbios/src/video_shared.asm |    259 basic/math-coeffs.inc |    259 basic/math-steps.asm |    242 basic/tapefile.asm |    241 basic/extdev.asm |    227 basic/filename.asm |    218 basic/strspace.asm |    215 basic/numtext.asm |    215 basic/numwrite.asm |    212 basic/biosfnk.asm |    204 basic/usr.asm |    203 basic/tape.asm |    190 basic/fileitem.asm |    177 cbios/src/player.asm |    176 basic/island-font.asm |    175 basic/main.asm |    175 basic/fat.asm |    171 basic/varfind.asm |    168 basic/strvar.asm |    167 basic/screenmsx1.asm |    163 basic/math-trig.asm |    154 basic/linestore.asm |    150 basic/arrays.asm |    149 basic/pubent-ptrget.inc |    147 basic/math-pow.asm |    139 basic/traps.asm |    137 basic/keyword.asm |    116 basic/renum.asm |    115 basic/linerange.asm |    113 basic/fileopen.inc | 
+== build/overflow.rom 1515
+  1408 overflow/mcl.asm |    105 overflow/overflow.asm |      2 overflow/raise.asm | 
 
-Running a program: dispatch, GOTO/FOR/IF, program store, CLEAR         main   3834 overflow    114 total   3948
+Running a program: dispatch, GOTO/FOR/IF, program store, CLEAR         main   3857 overflow    105 total   3962
 Typing and listing: line editor, tokeniser, LIST, keyword table, RENUM main   2235 overflow      0 total   2235
-Expressions, variables, arrays, DEF FN                                 main   2527 overflow      0 total   2527
+Expressions, variables, arrays, DEF FN                                 main   2480 overflow      0 total   2480
 Strings and their storage                                              main   1714 overflow      0 total   1714
-Numbers: arithmetic, conversion, SIN..RND                              main   2549 overflow   1278 total   3827
-PRINT, PRINT USING, INPUT, READ                                        main   1279 overflow      0 total   1279
-Drawing and sprites                                                    main    624 overflow   1490 total   2114
-Screen settings: SCREEN, COLOR, WIDTH, KEY, VDP, BASE                  main     18 overflow    490 total    508
-DRAW's and PLAY's strings, SOUND, BEEP                                 main     69 overflow   1374 total   1443
-Files, tape and cartridge devices                                      main   2789 overflow      0 total   2789
-ON ... GOSUB traps, error messages                                     main    868 overflow      5 total    873
-Glue and the rest                                                      main    424 overflow     61 total    485
-Total                                                                  main  18930 overflow   4812 total  23742
-the rest: basic/initext.asm 36, basic/island-0160.asm 57, basic/island-0b18.asm 5, basic/island-font.asm 176, basic/keytrap.asm 19, basic/ovfboot.asm 46, basic/ovfcall.asm 24, basic/poke.asm 9, basic/time.asm 15, basic/varwalk.inc 37, overflow/title.asm 61 | C-BIOS's own part of the main ROM 9823
+Numbers: arithmetic, conversion, SIN..RND                              main   3815 overflow      0 total   3815
+PRINT, PRINT USING, INPUT, READ                                        main   1288 overflow      0 total   1288
+Drawing and sprites                                                    main   1805 overflow      0 total   1805
+Screen settings: SCREEN, COLOR, WIDTH, KEY, VDP, BASE                  main    344 overflow      0 total    344
+DRAW's and PLAY's strings, SOUND, BEEP                                 main     65 overflow   1408 total   1473
+Files, tape and cartridge devices                                      main   2776 overflow      0 total   2776
+ON ... GOSUB traps, error messages                                     main    916 overflow      2 total    918
+Glue and the rest                                                      main    411 overflow      0 total    411
+Total                                                                  main  21706 overflow   1515 total  23221
+the rest: basic/initext.asm 36, basic/island-0160.asm 57, basic/island-0b18.asm 5, basic/island-font.asm 176, basic/keytrap.asm 19, basic/ovfboot.asm 46, basic/ovfcall.asm 11, basic/poke.asm 9, basic/time.asm 15, basic/varwalk.inc 37 | C-BIOS's own part of the main ROM 9521

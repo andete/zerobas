@@ -161,13 +161,6 @@ isc_brk:
                 ld      hl,(SAVTXT)         ; CONT re-runs this INPUT
                 jp      do_break            ; record, `Break in <line>`, the run over
 
-    IF !BASICINT_PINS
-; Without the pins the input hooks' code sits here; with them, in field.asm's pads.
-                include "basic/mschan-in.inc"
-                include "basic/mschan-len.inc"
-                include "basic/tapewbyte.asm"
-    ENDIF
-    IF BASICINT_PINS
 ; Placed here to fill the pad ahead of the $3297 pin: a self-contained wrapper
 ; entered only by `call`; basic/float-arith.asm has the other copy in its ELSE arm.
 ; Evidence: tools/pin_plan.py.
@@ -177,7 +170,6 @@ eval_addr:
                 call    fac_to_int_addr
                 pop     hl
                 ret
-    ENDIF
 
 msg_extra:      db      "?Extra ignored",0
 
@@ -323,11 +315,10 @@ inp_redo:
                 jp      go_stmt
                 include "basic/renum.asm"
                 include "basic/locate.asm"
-    IF BASICINT_PINS
+                include "basic/math-trig.asm"
                 ds      $6627 - $, $00
 ms_strini_ent:                              ; $6627: STRINI
                 jp      ms_strini
-    ENDIF
 
 ; --- mul16x16_32: HL(multiplicand, unsigned) * DE(multiplier, unsigned) ----
 ; -> 32-bit unsigned product in DE:HL (high:low). Classic shift-double-and-add

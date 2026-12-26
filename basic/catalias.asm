@@ -1,10 +1,10 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
+; CLEAN-ROOM: own code, no disassembly.
 ; catalias.asm -- small routines of main page 1, reached by `call` only, included from
 ; basic/main.asm in front of the $6CF3 pin: set_errflg (calls the error hook H.ERRO, then
-; stores ERR), brk_release (waits for Ctrl-STOP to be released), set_clmlst (CLMLST
-; from LINLEN) and scr_call (calls the SCRSTMT tenant for SCREEN / COLOR / WIDTH / KEY /
-; DELETE / AUTO / RENUM). Clean-room: own design, no reference code read.
+; stores ERR), brk_release (waits for Ctrl-STOP to be released), scr_mode (the
+; MSX1's SCREEN and WIDTH).
 
 ; ---------------------------------------------------------------------------------------
 ; --- set_errflg: A = an ERR code -> call H.ERRO, then ERR := the code -------
@@ -50,10 +50,11 @@ brk_release:
                 ld      (INTFLG),a
                 ret
 ; ---------------------------------------------------------------------------------------
-; set_clmlst: CLMLST := 14 less than the last multiple of 14 in LINLEN; -14 below 14 columns. Clobbers A, B, F.
-; Evidence: evidence/scrstmt2_probe.out; the VG-8020 too.
+; scr_mode: SCREEN and WIDTH: the screen mode A. The sprites' size stays, in RG1SAV. CLMLST := 14 less than the last multiple of 14
+; in LINLEN; -14 below 14 columns. Evidence: evidence/scrstmt2_probe.out; the VG-8020 too.
     IF NOT DEFINED MSX2_BASIC
-set_clmlst:
+scr_mode:
+                call    CHGMOD
                 ld      a,(LINLEN)
                 ld      b,a
 scl_zone:
@@ -65,28 +66,3 @@ scl_zone:
                 ld      (CLMLST),a
                 ret
     ENDIF                                   ; (the MSX2's sub-ROM sets it)
-; scr_call: program.asm's SCREEN / COLOR / WIDTH / KEY / DELETE / AUTO / RENUM call into the
-; SCRSTMT tenant, then CLMLST after SCREEN and WIDTH only (a CLMLST a program POKEd stays
-; through COLOR / KEY). In: C = the token. Out: DE / HL, the tenant's.
-scr_call:
-                push    bc
-                ld      ix,OVF_ENTRY_BASE_P1+3*OVF_IDX_SCRSTMT
-    IF DEFINED MSX2_BASIC
-                pop     bc
-                jp      ovf_call
-    ELSE
-                call    ovf_call         ; HL / C in; DE / HL out
-                pop     bc
-                push    af
-                ld      a,c
-                cp      SCREEN_TOKEN
-                jr      z,scc_clm
-                cp      WIDTH_TOKEN
-                jr      nz,scc_out
-scc_clm:
-                call    set_clmlst
-scc_out:
-                pop     af
-                ret
-    ENDIF
-

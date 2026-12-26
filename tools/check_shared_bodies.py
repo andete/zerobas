@@ -9,8 +9,8 @@ see this class, since it reasons about labels in an assembled image and an
 unassembled file contributes none.
 
 The match is by basename, because sources include each other across
-directories with relative paths (`include "../basic/title-body.inc"` from
-`overflow/title.asm`). Comparing against repo-relative paths reports every
+directories with relative paths (`include "../basic/X.inc"` from
+an overflow file). Comparing against repo-relative paths reports every
 cross-directory include as dead.
 
 The tool refuses on a degenerate scan: if the include regex matches almost
@@ -192,8 +192,8 @@ def selftest():
     # Control: a file included only across the directory boundary by a relative
     # path, which is why the match is by basename.
     arm("S1 a cross-directory relative include is seen "
-        "(title-body.inc, included as '../basic/title-body.inc')",
-        "title-body.inc" in inc)
+        "(fat-prim-body.inc, the disk ROM's from basic/)",
+        "fat-prim-body.inc" in inc)
     arm(f"S2 the scan is not degenerate ({len(inc)} includes, "
         f"floor {MIN_INCLUDES})", len(inc) >= MIN_INCLUDES)
     # Negative control: without it the checker could match nothing and still

@@ -50,13 +50,13 @@ DOCS_UNITS = ("basic-reloc", "wall-assertion-check", "ram-map-check", "size-chec
 # what it reads: tests/test_docs_tier.py goes red on it, so a new prose reader cannot silently fall out of the tier.
 AUDITED = frozenset("""basic-reloc kwpack-check deps-check ovf-abi-check diskrom-abi-check disk-standalone-check
 rom-parts-check ovf-closure-check unit-test deadcode wall-assertion-check ram-claim-check
-ram-map-check pin-check build-assert-check needle-case-check redundant-load-check stubinl-check rowshape-check
+ram-map-check pin-check build-assert-check needle-case-check redundant-load-check rowshape-check
 injector-check dead-alias-check alias-order-check size-check hostkill-check session-path-check temp-root-check
 tracked-inputs-check line-citation-check todo-marker-check todo-items-check deferral-pin-check error-alphabet-check
 chokepoint-check wall-literal-check filed-pin-check disk-mount-check bios-spec-index-check kw-spec-index-check
 tool-index-check disk-docs-links-check doc-link-check asm-warn-check
 spec-rules-check spec-live shared-body-check probe-reach-check battery-membership-check fixture-integrity-check
-hook-equate-check preflight-check latch-check diskdep-check switch-build-check cbios-build-check patch-freshness-check refcache-check
+hook-equate-check preflight-check latch-check diskdep-check cbios-build-check patch-freshness-check refcache-check
 knife-guard-check knife-rom-guard-check selftest-check deffn-selftest probe-sides-selftest z80flow-selftest
 tiers-md-check inputs-unchanged-check evidence-index-check""".split())
 

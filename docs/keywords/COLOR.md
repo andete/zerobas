@@ -150,9 +150,8 @@ the tree.
 
 ## Where it lives
 
-`scr_color` in [overflow/scrstmt.asm](../../overflow/scrstmt.asm), a tenant of the overflow ROM's page 1 since 2026-11-04
-(the second overflow ROM's from 2026-10-24, D-P0CB slice D), with the range check `scc_eval` and the apply step
-`scc_apply` beside it. The colours reach the screen through
+`ex_color` in [basic/screenmsx1.asm](../../basic/screenmsx1.asm) on MSX1, with the range check `clr_eval` and the apply step `clr_set` beside it. From MSX2 on
+the statement is in the BIOS's sub-ROM. The colours reach the screen through
 the BIOS colour call, which zerobas takes from C-BIOS ([cbios/src](../../cbios/src)); the one
 change it needed, R#7 in SCREEN 1..3, is now C-BIOS's own.
 

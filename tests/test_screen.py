@@ -7,33 +7,16 @@ ERAFNK, DSPFNK) that are trapped and replaced by Python stubs.  We assert
 that zerobas calls each entry with the correct arguments and/or writes the
 correct sysvar bytes, not that the BIOS entry itself does anything.
 
-Entry convention: each handler is entered with HL ON its own keyword token
-and A = that token (exec_stmt's contract; tests/test_stmt_dispatch.py).
-exec_stmt dispatches directly to ex_screen / ex_color / ex_cls / ex_key
-without the intermediary `inc hl` wrapper used by ex_poke. Since D-P0CB slice D
-SCREEN / COLOR / KEY run in an overflow ROM tenant (overflow/scrstmt.asm): zerobas-sub2's
-page 0 until D-SUB2RETIRE step 2d, zerobas-overflow's PAGE 1 since. Their labels are
-one shared `ld c,a` byte in front of ex_scr's ovf_call, and msxtest's overflow ROM
-bridge (with p1cb back into main) runs the tenant.
-CLS (ex_cls, basic/screen.asm) stayed in main.
+Entry convention: HL is on the first character behind the statement's word, with A and F as CHRGTR leaves them (Z at the statement's
+end). A handler ends with `ret`.
 
-So the token buffer layout for each verb is:
-    [ keyword_token | operand tokens... | 0x00 ]
-HL = start of buffer (on the keyword token).
-
-exec_stmt ends each handler with `jp exec_stmt`; exec_stmt sees 0x00 at HL
-and does `ret z` immediately — no trap needed on exec_stmt.
-
-Oracle basis for BIOS calls (sysvars.inc / MSX Assembly Page / MSX2 TH):
+What the BIOS calls take (sysvars.inc / MSX Assembly Page / MSX2 TH):
   CHGMOD ($005F): A = screen mode 0..3
-  CHGCLR ($0062): A = current screen mode (read from SCRMOD sysvar); reads
-                  FORCLR/BAKCLR/BDRCLR from their documented sysvar addresses.
+  CHGCLR ($0062): A = current screen mode (from SCRMOD); reads FORCLR, BAKCLR and BDRCLR.
   CLS    ($00C3): zero flag must be set on entry.
   ERAFNK ($00CC): erase the function-key line (KEY OFF).
   DSPFNK ($00CF): display the function-key line (KEY ON).
 
-Sysvar addresses (sysvars.inc; used verbatim via m.sym):
-  FORCLR=$F3E9, BAKCLR=$F3EA, BDRCLR=$F3EB, SCRMOD=$FCAF.
 """
 
 import os
@@ -90,17 +73,16 @@ def _stop_at(log):
     return fn
 
 
+def entry(m):
+    """A and F as CHRGTR leaves them on the character at BUF: every statement is entered so."""
+    a = m.mem[BUF]
+    return {"a": a, "f": 0x40 if a in (0, 0x3A) else 0}
+
+
 def run():
     build()
     m = Machine(ROM, SYM, rom_base=MAIN_BASE)
     s = m.sym
-    # 🚚 D-P0CB slice D (2026-10-24): SCREEN / COLOR / WIDTH / KEY run in a
-    # overflow ROM tenant (overflow/scrstmt.asm; zerobas-overflow's page 1 since D-SUB2RETIRE
-    # step 2d). The handler labels are ex_scr itself: it takes the TOKEN in C, as exec_stmt hands it
-    # (tests/test_stmt_dispatch.py), so each call below passes it. (SUBSLOT2, the
-    # sub2 bridge's presence flag, was seeded here until D-SUB2RETIRE step 2f
-    # retired zerobas-sub2 and the bridge.) CLS stayed main's.
-
     fails = 0
 
     # =========================================================================
@@ -114,7 +96,7 @@ def run():
         log = m.record("CHGMOD", regs=("a",))
         stream = bytes([0x11 + mode, 0x00])
         m.poke(BUF, stream)
-        m.call("ex_screen", hl=BUF, c=s["SCREEN_TOKEN"])
+        m.call("ex_screen", hl=BUF, **entry(m))
         ok_count = len(log) == 1 and log[0]["a"] == mode
         fails += not ok_count
         print(f"{'PASS' if ok_count else 'FAIL'}  SCREEN {mode}"
@@ -137,7 +119,7 @@ def run():
     stream = bytes([0x00])    # bare SCREEN, no operand
     m.poke(BUF, stream)
     try:
-        m.call("ex_screen", hl=BUF, c=s["SCREEN_TOKEN"])
+        m.call("ex_screen", hl=BUF, **entry(m))
     except _Raised:
         pass
     ok = raised == [24] and len(log) == 0
@@ -156,7 +138,7 @@ def run():
     stream = bytes([0x11 + 4, 0x00])   # SCREEN 4 (MSX2 only)
     m.poke(BUF, stream)
     try:
-        m.call("ex_screen", hl=BUF, c=s["SCREEN_TOKEN"])
+        m.call("ex_screen", hl=BUF, **entry(m))
     except _Raised:
         pass
     ok = raised == [5] and len(log) == 0
@@ -181,7 +163,7 @@ def run():
                      ord(','), 0x11 + BD,
                      0x00]))
     m.poke(BUF, stream)
-    m.call("ex_color", hl=BUF, c=s["COLOR_TOKEN"])
+    m.call("ex_color", hl=BUF, **entry(m))
 
     for svar, want, name in [
         (s["FORCLR"], FG, "FORCLR"),
@@ -244,7 +226,7 @@ def run():
     log_dsp = m.record("DSPFNK")
     stream = bytes([s["OFF_TOKEN"], 0x00])
     m.poke(BUF, stream)
-    m.call("ex_key", hl=BUF, c=s["KEY_TOKEN"])
+    m.call("ex_key", hl=BUF, **entry(m))
     ok_off = len(log_era) == 1 and len(log_dsp) == 0
     fails += not ok_off
     print(f"{'PASS' if ok_off else 'FAIL'}  KEY OFF -> ERAFNK called"
@@ -256,7 +238,7 @@ def run():
     log_dsp2 = m.record("DSPFNK")
     stream = bytes([s["ON_TOKEN"], 0x00])
     m.poke(BUF, stream)
-    m.call("ex_key", hl=BUF, c=s["KEY_TOKEN"])
+    m.call("ex_key", hl=BUF, **entry(m))
     ok_on = len(log_dsp2) == 1 and len(log_era2) == 0
     fails += not ok_on
     print(f"{'PASS' if ok_on else 'FAIL'}  KEY ON -> DSPFNK called"
@@ -277,7 +259,7 @@ def run():
         m.raised = 0               # the trapped raise never clears it
         m.poke(BUF, bytes(tail + [0x00]))
         try:
-            m.call("ex_color", hl=BUF, c=s["COLOR_TOKEN"])
+            m.call("ex_color", hl=BUF, **entry(m))
         except _Raised:
             pass
         ok = raised[:1] == [want] and len(log) == 0

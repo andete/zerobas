@@ -54,19 +54,19 @@ addresses of the file routines ($6A0E to $73E5) say about 2,500, so 1,000 bytes 
 
 | Part | Main | Our overflow ROM | Today | Target |
 |---|---|---|---|---|
-| Running a program: dispatch, `FOR`, `IF`, program store | 3,834 | 114 | 3,948 | 3,100 |
+| Running a program: dispatch, `FOR`, `IF`, program store | 3,857 | 105 | 3,962 | 3,100 |
 | Typing and listing: editor, tokeniser, `LIST`, keyword table | 2,235 | 0 | 2,235 | 2,800 |
-| Expressions, variables, arrays, `DEF FN` | 2,527 | 0 | 2,527 | 2,300 |
+| Expressions, variables, arrays, `DEF FN` | 2,480 | 0 | 2,480 | 2,300 |
 | Strings and their storage | 1,714 | 0 | 1,714 | 1,600 |
-| Numbers: arithmetic, conversion, text, `SIN` to `RND` | 2,549 | 1,278 | 3,827 | 3,300 |
-| `PRINT`, `PRINT USING`, `INPUT`, `READ` | 1,279 | 0 | 1,279 | 1,500 |
-| Drawing and sprites | 624 | 1,490 | 2,114 | 2,500 |
-| Screen settings | 18 | 490 | 508 | 500 |
-| `PLAY`, `SOUND`, `BEEP`, and the strings of `DRAW` | 69 | 1,374 | 1,443 | 1,000 |
-| Files, tape and cartridge devices | 2,789 | 0 | 2,789 | 2,500 |
-| Traps, error messages | 868 | 5 | 873 | 900 |
-| Glue and the rest | 424 | 61 | 485 | 300 |
-| **Total** | **18,930** | **4,812** | **23,742** | **22,300** |
+| Numbers: arithmetic, conversion, text, `SIN` to `RND` | 3,815 | 0 | 3,815 | 3,300 |
+| `PRINT`, `PRINT USING`, `INPUT`, `READ` | 1,288 | 0 | 1,288 | 1,500 |
+| Drawing and sprites | 1,805 | 0 | 1,805 | 2,500 |
+| Screen settings | 344 | 0 | 344 | 500 |
+| `PLAY`, `SOUND`, `BEEP`, and the strings of `DRAW` | 65 | 1,408 | 1,473 | 1,000 |
+| Files, tape and cartridge devices | 2,776 | 0 | 2,776 | 2,500 |
+| Traps, error messages | 916 | 2 | 918 | 900 |
+| Glue and the rest | 411 | 0 | 411 | 300 |
+| **Total** | **21,706** | **1,515** | **23,221** | **22,300** |
 
 The disk statements' own work is in the disk ROM already; the main ROM has only their heads, which call the disk ROM's hooks. The disk ROM
 is full, so nothing more goes there.
@@ -216,6 +216,22 @@ Measured on the VG-8020 and the NMS 8250 ([probe](../evidence/linein_probe.py), 
 
 Ours had an editor of its own beside the BIOS's. It is gone, with its four source files and two RAM cells; what the BIOS's editor in C-BIOS did differently (255
 characters, the hook of `INLIN`, `PINLIN` in `AUTO`, the column after Enter) is put right there.
+
+### The overflow ROM's statements into the main ROM
+
+`SQR` to `^`, `LINE`, `CIRCLE`, `PAINT`, `KEY`, the MSX1's `SCREEN`, `COLOR` and `WIDTH`, and `PRINT #` to `GRP:` are in the main ROM now. Only
+`DRAW` and `PLAY` are left in the overflow ROM.
+
+The main ROM has its free bytes in about fifty gaps between the fixed entries, none longer than a hundred bytes. So these routines are cut in parts
+that fit a gap; one source file holds them all and is included once per part.
+
+- `PRINT #` to `GRP:` calls the BIOS's `GRPPRT` for every character, as the VG-8020 and the NMS 8250 do, a graphic character's CHR$(1) included
+  ([results](../evidence/grpheader_probe.out)). The overflow ROM had a drawing routine of its own.
+- `LOCATE` moves the cursor with the BIOS's `POSIT`; `SOUND` reads the mixer's two port bits with `RDPSG`.
+- `SCREEN`, `COLOR`, `WIDTH` and `KEY` needed about 160 bytes less once they called the main ROM's routines directly.
+- C-BIOS's start-up and its MSX1 screen set-up are about 310 bytes shorter: the work area's start values come from one table, the four screen modes share
+  their common steps, and BASIC lays out its own memory. What the calls do and return is unchanged; BASIC gets the room.
+- The build switches that could leave out `DRAW`, `SPRITE`, `VDP()`, the traps or `STICK` are gone: nothing used them.
 
 ## Step 2: how main and sub-ROM meet
 

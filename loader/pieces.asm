@@ -110,15 +110,20 @@ synchr:
                 ret
 
 ; --- KEY ------------------------------------------------------
-scr_key:                                    ; KEY ON and KEY OFF
-                ld      a,(hl)
-                ld      ix,ERAFNK
+ex_key:                                     ; KEY ON and KEY OFF
+                inc     hl
+                push    hl
                 cp      OFF_TOKEN
-                jr      z,sck_fnk
-                ld      ix,DSPFNK
+                jr      z,key_off
                 cp      ON_TOKEN
                 jp      nz,err_syntax
-                jp      sck_fnk
+                call    DSPFNK
+                pop     hl
+                ret
+key_off:
+                call    ERAFNK
+                pop     hl
+                ret
 
 ; --- The start: C-BIOS's four MSX1 variants use this one ROM --------------------------
 ; Z-flag: a Japanese main ROM (the low half of $002B, the character set, is 0). Clobbers A.

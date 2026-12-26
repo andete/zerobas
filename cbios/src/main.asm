@@ -1495,26 +1495,16 @@ init_ram:
                 ld      bc,21
                 ldir
 
-; The workarea fill above has already cleared KEYBUF and RG9SAV-RG23SAV.
+; The cells from LINL40 up; the workarea fill above has already cleared KEYBUF and
+; RG9SAV-RG23SAV.
         IF VDP != TMS99X8
                 ld      hl,LOCALE_INT >> 6 * 256 + $08
                 ld      (RG8SAV),hl     ; and RG9SAV
         ENDIF
-
-; The tape timing: CS120 (1200 baud), CS240 (2400 baud) and the current
-; speed, LOW_, HIGH_ and HEADER: 1200 baud.
-                ld      hl,init_tape
-                ld      de,CS120
-                ld      bc,init_tape_end - init_tape
+                ld      hl,init_cells
+                ld      de,LINL40
+                ld      bc,init_cells_end - init_cells
                 ldir
-
-; Set address pointer
-                ld      hl,KEYBUF
-                ld      (PUTPNT),hl
-                ld      (GETPNT),hl
-; Scan the keyboard at the first interrupt: SCNCNT := 1 (it is 0 here)
-                ld      hl,SCNCNT
-                inc     (hl)
 
 ;                ld      hl,$8000
                 exx
@@ -1526,11 +1516,12 @@ init_ram:
                 ; reserve all of it.
                 ld      hl,$F380        ; was $F168, but needs to be changed by disk ROM
                 ld      (HIMEM),hl      ; limit of usable memory
+                ld      hl,MAXFIL       ; 0 from the work-area fill
+                inc     (hl)            ; MAXFILES=1: files 0 and 1
+        IF NOT DEFINED MERGED_BASIC     ; BASIC makes the layout itself
                 ; MS-BASIC's layout under HIMEM, which a disk ROM reads to
                 ; rebuild it lower: MEMSIZ $218 below HIMEM (FILTAB's table
                 ; and two file blocks in between), STKTOP 200 below MEMSIZ.
-                ld      hl,MAXFIL       ; 0 from the work-area fill
-                inc     (hl)            ; MAXFILES=1: files 0 and 1
                 ld      hl,$F0A0
                 ld      (STKTOP),hl     ; position of BASIC stack
                 dec     hl
@@ -1550,6 +1541,7 @@ init_ram:
                 ld      (hl),0
                 ld      hl,$F16E + 9
                 ld      (NULBUF),hl
+        ENDIF
 
 ;Transmit RDPRIM to RAM.
 
@@ -1558,85 +1550,6 @@ init_ram:
                 ld      bc,m_prim_end-m_rdprim
                 ldir
 
-; Initialize table of screen 0
-                ld      hl,$0000
-                ld      (TXTNAM),hl
-                ld      hl,$0800
-                ld      (TXTCGP),hl
-
-; Initialize table of screen 1
-                ld      hl,$1800
-                ld      (T32NAM),hl
-                ld      hl,$2000
-                ld      (T32COL),hl
-                ld      hl,$0000
-                ld      (T32CGP),hl
-                ld      hl,$1B00
-                ld      (T32ATR),hl
-                ld      hl,$3800
-                ld      (T32PAT),hl
-
-; Initialize table of screen 2
-
-                ld      hl,$1800
-                ld      (GRPNAM),hl
-                ld      hl,$2000
-                ld      (GRPCOL),hl
-                ld      hl,$0000
-                ld      (GRPCGP),hl
-                ld      hl,$1B00
-                ld      (GRPATR),hl
-                ld      hl,$3800
-                ld      (GRPPAT),hl
-
-; Initialize table fo screen 3
-                ld      hl,$0800
-                ld      (MLTNAM),hl
-                ld      hl,$0000
-                ld      (MLTCGP),hl
-                ld      hl,$1B00
-                ld      (MLTATR),hl
-                ld      hl,$3800
-                ld      (MLTPAT),hl
-
-        IF VDP = TMS99X8
-; The aspect ratio, for GTASPC. On MSX2 CHGMOD sets it.
-                ld      hl,$0100
-                ld      (ASPCT1),hl
-                ld      (ASPCT2),hl
-        ENDIF
-
-; QUETAB's queues 0-2 are set up by GICINI, through INITIO.
-                ld      hl,QUETAB
-                ld      (QUEUES),hl
-
-; other settings
-        IF LOCALE_BASIC = LOCAL_BASIC_JP
-                ld      a,39
-        ELSE
-                ld      a,37
-        ENDIF
-                ld      (LINL40),a
-                ld      a,32            ; Set to 29 after splash screen.
-                ld      (LINL32),a
-                ;TODO: Rely on call to INIT32 instead.
-                ld      a,(LINL32)
-                ld      (LINLEN),a
-                ld      hl,14*256 + 24
-                ld      (CRTCNT),hl     ; and CLMLST
-                ld      hl,CLIKSW       ; 0 here
-                inc     (hl)
-
-                ld      a,COLOR_BORDER
-                ld      (BDRCLR),a
-                ld      a,COLOR_BACK
-                ld      (BAKCLR),a
-                ld      a,COLOR_FORE
-                ld      (FORCLR),a
-
-                ld      a,$A0
-                ld      (RG1SAV),a
-
                 ld      a,(EXPTBL)
                 ld      (CGPNT),a
                 ld      hl,(4)
@@ -1644,10 +1557,38 @@ init_ram:
 
                 ret
 
-init_tape:      db      83,92,38,45,15  ; CS120
-                db      37,45,14,22,31  ; CS240
-                db      83,92,38,45,15  ; the current speed: CS120's
-init_tape_end:
+; The cells from LINL40 to ASPCT2 at the start.
+init_cells:
+        IF LOCALE_BASIC = LOCAL_BASIC_JP
+                db      39              ; LINL40
+        ELSE
+                db      37
+        ENDIF
+                db      32,32           ; LINL32 (29 after the splash screen), LINLEN
+                db      24,14           ; CRTCNT, CLMLST
+                dw      $0000,$0000,$0800,$0000,$0000   ; screen 0: TXTNAM, TXTCOL, TXTCGP, TXTATR, TXTPAT
+                dw      $1800,$2000,$0000,$1B00,$3800   ; screen 1: T32NAM and on
+                dw      $1800,$2000,$0000,$1B00,$3800   ; screen 2: GRPNAM and on
+                dw      $0800,$0000,$0000,$1B00,$3800   ; screen 3: MLTNAM and on
+                db      1               ; CLIKSW
+                db      1,1             ; CSRY, CSRX
+                db      0               ; CNSDFG
+                db      0,$A0,0,0,0,0,0,0               ; RG0SAV-RG7SAV
+                db      0,0             ; STATFL, TRGFLG
+                db      COLOR_FORE,COLOR_BACK,COLOR_BORDER
+                db      0,0,0,0,0,0     ; MAXUPD, MINUPD
+                db      0               ; ATRBYT
+                dw      QUETAB          ; QUEUES: queues 0-2 are set up by GICINI, through INITIO
+                db      0               ; FRCNEW
+                db      1,0             ; SCNCNT: the keyboard is read at the first interrupt; REPCNT
+                dw      KEYBUF,KEYBUF   ; PUTPNT, GETPNT
+                db      83,92,38,45,15  ; the tape: CS120 (1200 baud)
+                db      37,45,14,22,31  ; CS240 (2400 baud)
+                db      83,92,38,45,15  ; the current speed, LOW_, HIGH_ and HEADER: 1200 baud
+        IF VDP = TMS99X8
+                dw      $0100,$0100     ; ASPCT1, ASPCT2, for GTASPC. On MSX2 CHGMOD sets them.
+        ENDIF
+init_cells_end:
 
 ;----------------------
 ; Check which slots are expanded.

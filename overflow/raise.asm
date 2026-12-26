@@ -7,6 +7,4 @@
 
 ls_pop_exec:                                ; the text from the stack
                 pop     hl
-ls_exec:                                    ; HL = the text: DE = where main goes on
-                ld      de,p0_stmt_ret
                 ret

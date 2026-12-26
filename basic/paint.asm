@@ -3,7 +3,7 @@
 ; CLEAN-ROOM: own code, from black-box measurements: evidence/paintorder_probe.out (which published BIOS calls the references make
 ; for PAINT, with which registers, and what the published work-area cells hold at each). No disassembly.
 ;
-; paint.asm -- PAINT in SCREEN 2 to 4, in our overflow ROM's page 1 (entered as overflow/grstmt.asm's statements). It looks at the screen with the
+; paint.asm -- PAINT in SCREEN 2 to 4, from its arguments on (ex_paint, basic/graphics.asm). It looks at the screen with the
 ; BIOS's SCANR and SCANL only, a stretch of a row at a time, in the references' order: up first, a stretch that is wider than the one
 ; it came from goes back the other way at once, and what is left to look at waits on the stack.
 ;
@@ -19,28 +19,10 @@ PAINT_PNTINI       equ     $0129
 PAINT_SCANR        equ     $012C
 PAINT_SCANL        equ     $012F
 
-; PAINT [STEP](x,y)[,[colour][,border]]. HL = on the token.
-gr_paint:
-                ei
-                ld      ix,p0_coord_first
-                call    p1cb
-                call    gr_colour
-                cp      ','
-                jr      z,paint_border
-                ld      ix,p0_stmt_must_end
-                call    p1cb
-                ld      a,(ATRBYT)
-                jr      paint_start
-paint_border:
-                call    p0_chrgtr
-                jp      z,scr_missing
-                cp      ','
-                jp      z,err_syntax
-                ld      ix,p0_eval_byte_arg
-                call    p1cb
+; A = the border's colour, HL = the text behind the statement.
 paint_start:
                 push    hl
-                ld      hl,ls_pop_exec
+                ld      hl,pop_exec
                 push    hl
                 call    PAINT_PNTINI        ; SCREEN 2 and 4: the border is the paint, whatever is given
                 jp      c,err_illegal
@@ -99,10 +81,7 @@ paint_there:
                 ld      b,0
                 call    paint_scanr
                 jr      z,paint_pop
-                ex      de,hl
-                or      a
-                sbc     hl,de
-                push    hl                  ; what is behind the run, below 0 when the run is longer
+                push    hl                  ; what is behind the run
                 xor     a
                 ld      (LOHDIR),a
                 call    paint_left
@@ -128,9 +107,6 @@ paint_row:
                 ld      b,1                 ; the rest of the row's stretch
                 call    paint_scanr
                 jr      z,paint_loh
-                ex      de,hl
-                or      a
-                sbc     hl,de
                 push    hl
                 xor     a
                 ld      (LFPROG),a
@@ -158,15 +134,18 @@ paint_w_left:
                 call    paint_room
                 jp      paint_loh
 
-; SCANR, B and DE as it takes them. Out: as SCANR; Z: no run.
+; SCANR, B and DE as it takes them. Out: DE = the run, Z: none; HL = what is behind it, below 0 when the run is longer.
 paint_scanr:
                 call    PAINT_SCANR
                 ld      (SKPCNT),de
                 ld      (MOVCNT),hl
                 ld      a,c
                 ld      (RTPROG),a
-                ld      a,h
-                or      l
+                ex      de,hl
+                or      a
+                sbc     hl,de
+                ld      a,d
+                or      e
                 ret
 
 ; Behind SCANR: SCANL from the run's first pixel. CSAVEA, CSAVEM, MOVCNT := the whole stretch, DE = its pixels left of the run.
@@ -205,21 +184,20 @@ paint_hold:
                 ld      b,a
                 ld      a,(CSAVEM)
                 ld      c,a
-                pop     ix
                 ld      hl,(MOVCNT)
-                push    hl
+                ex      (sp),hl             ; HL = the return address
                 push    bc
-                ld      hl,(CSAVEA)
                 push    hl
-                push    ix
+                ld      hl,(CSAVEA)
+                ex      (sp),hl
+                push    hl
 ; Out of memory when the stack comes within PAINT_ROOM of the arrays: at the free memory where the VG-8020 gives it. BC lost.
 ; Evidence: evidence/paintmem_probe.py.
-PAINT_ROOM      equ     104
+PAINT_ROOM      equ     120
 paint_room:
                 ld      hl,(STREND)
                 ld      bc,PAINT_ROOM
                 add     hl,bc
                 sbc     hl,sp
                 ret     c
-                ld      a,7
-                jp      raise_now
+                jp      out_of_memory

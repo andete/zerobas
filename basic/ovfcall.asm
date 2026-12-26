@@ -4,8 +4,7 @@
 ; ovfcall.asm -- the calls into the overflow ROM, in the page-0 low region (included
 ; by basic/main.asm). docs/spec-basic-overflow-rom.md §3c/§3g.
 ;
-; Contents: ovf_call (the dispatcher into an overflow ROM tenant), its inline-byte call stubs
-; sc_inl1 and st_play (the music start).
+; Contents: ovf_call, the dispatcher into an overflow ROM tenant.
 ; The boot-time test that the overflow ROM is there is try_ovf_slot, basic/ovfboot.asm.
 ;
 ; Why page 0: these bodies must stay below $4000. They are reached from contexts where
@@ -32,7 +31,7 @@
 ; (§3b/§3d). CALSLT clobbers every register, so the caller guards what is live.
 ;   out: A = the tenant's, Z iff it is 0, CF = 0.
 ; Evidence: evidence/blocker_watch.out.
-; as sc_inl1
+; the overflow ROM call wrapper: analysed inside each caller, the tenant (IX) is a constant at the CALSLT
 ; z80flow: inline
 ovf_call:
                 ld      iy,OVF_SLOT * 256   ; IYh = the slot (CALSLT ABI)
@@ -41,41 +40,3 @@ ovf_call:
                 ei
                 or      a
                 ret
-
-; --- sc_inl1: a page-1 tenant call with its entry INLINE ---------------------
-; Instead of `ld ix,BASE+3*idx` + `call ovf_call`, a site is `call sc_inl1` +
-; `db low (BASE+3*idx)`. The stub reads the byte after the call, builds IX from it (the
-; high byte is the page-1 table's), steps the
-; return address past the byte and goes to ovf_call.
-; Preserves BC/DE/HL (the tenants' argument registers); clobbers A, F and IX. Documented
-; opcodes only: the host core (tests/z80.py) runs a DD-prefixed reg/reg move on the plain
-; register, so `ld ixh,a` / `ld ixl,a` would break host tests that cross the overflow ROM bridge.
-; A site that forgets its `db` executes the next opcode as the index; `make
-; stubinl-check` (tools/check_stub_inline.py) refuses a stub reached by anything but
-; `call`, a `call` not followed by its `db low (...)`, a db naming the other table,
-; a label on the db, and a stub used in a body that overflow/ or disk/ also assembles.
-; The stubs sit low, beside ovf_call: disk.rom and the overflow ROM's page-1 tenants
-; call main's LOW routines while page 1 is THEIR ROM, so a low routine that called a
-; page-1 stub would jump into the wrong ROM.
-STUBINL_P1H     equ     high OVF_ENTRY_BASE_P1
-
-; the overflow ROM call wrappers: analysed inside each caller, the tenant (IX or the inline byte) is a
-; constant at the CALSLT
-; z80flow: inline
-sc_inl1:
-                ex      (sp),hl             ; HL -> the inline byte; caller's HL parked
-                push    hl
-                ld      l,(hl)              ; the entry: L from the site, H the table's
-                ld      h,STUBINL_P1H
-                push    hl
-                pop     ix
-                pop     hl
-                inc     hl                  ; past the byte
-                ex      (sp),hl             ; caller's HL back; return address fixed
-                jr      ovf_call
-
-; ===========================================================================
-; The page-0 interrupt path (docs/spec-basic-overflow-rom-trampoline.md): the overflow ROM's own
-; $0038 -> overflow/overflow.asm ovf_isr -> the BIOS's CLPRIM ($F38C) -> basic/island-0b18.asm
-; ovf_isr_main (the real ISR, then DI). The reference machine keeps PAINT / CIRCLE /
-; SCANR scratch at $F92D-$F958, so no RAM stub is copied here at boot.

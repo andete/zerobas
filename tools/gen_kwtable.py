@@ -22,13 +22,12 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KWTABLE = os.path.join(ROOT, "basic", "kwtable.inc")
 SYSVARS = os.path.join(ROOT, "basic", "sysvars.inc")
-SWITCHES = os.path.join(ROOT, "basic", "switches.inc")   # included first by sysvars.inc
 OUT = os.path.join(ROOT, "basic", "kwpack.inc")
 
 
 def equates():
     raw = {}
-    lines = open(SWITCHES, encoding="utf-8").readlines() + open(SYSVARS, encoding="utf-8").readlines()
+    lines = open(SYSVARS, encoding="utf-8").readlines()
     for line in lines:
         m = re.match(r"^([A-Za-z_][A-Za-z0-9_]*)\s+equ\s+([^;]+)", line, re.I)
         if m and m.group(1) not in raw:      # first wins, as the assembler's include order

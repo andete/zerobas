@@ -50,7 +50,7 @@ ROWS = {
              '30 END\n'
              + "".join(f"{100 + i} REM {'FILLER TEXT ' * 3}\n" for i in range(60))
              + '900 DATA 42,FOUND\n'),
-    # CIRCLE's arc arithmetic (overflow/grstmt.asm): ~41 ms in DI
+    # CIRCLE's arc arithmetic (basic/circle.asm): ~41 ms in DI
     "circle": ('1 REM @ANSWERS SPHINX OF BLACK QUARTZ JUDGE MY VOW\n'
                '10 SCREEN 2:FOR K=1 TO 30:CIRCLE (128,96),20+K,15,K/10,K/5:NEXT:SCREEN 0\n'
                '20 LINE INPUT A$:LPRINT "CP 1 [";A$;"]";LEN(A$)\n'),

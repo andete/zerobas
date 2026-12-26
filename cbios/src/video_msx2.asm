@@ -80,7 +80,9 @@ clrspr:
 ;            FORCLR, and moves GRPACX on; CR moves to the next text line
 ; Input    : A - the character
 ; Registers: none
-; Remark   : A glyph pixel is drawn as SETC sets one, moving with RIGHTC,
+; Remark   : A 1 announces a graphic character: $40-$5F after it are
+;            glyphs $00-$1F.
+;            A glyph pixel is drawn as SETC sets one, moving with RIGHTC,
 ;            and down with TDOWNC after each line; it is a pixel where
 ;            MAPXYC takes pixels (SCREEN 2 and 4; on MSX2 also 0 and 1),
 ;            else a 4x4 block, and GRPACX then moves on by 32 instead of 8.
@@ -91,18 +93,22 @@ clrspr:
 ;            A control code leaves interrupts as they are. SCREEN 5-8: the
 ;            sub-ROM's GRPPRT.
 grpprt:
+                call    chknew
+                jr      nc,grpprt_sc5
                 push    af
                 push    hl
                 push    de
                 push    bc
+                call    cnvchr
+                jr      nc,grpprt_end   ; the 1 before a graphic character
+                jr      nz,grpprt_char  ; a graphic character
                 cp      $20
                 jr      nc,grpprt_char
                 cp      $0D
                 jr      nz,grpprt_end   ; other control codes do nothing
                 ld      hl,GRPACX
 ; CR, and a character past the right edge: a line feed to X 0, on the low
-; bytes of GRPACX and GRPACY only: Y goes on by the step, to 0 past 191 (not
-; in SCREEN 5-8).
+; bytes of GRPACX and GRPACY only: Y goes on by the step, to 0 past 191.
 grpprt_cr:
                 ld      (hl),0
                 inc     hl
@@ -112,8 +118,6 @@ grpprt_cr:
                 ld      (hl),a
                 cp      192
                 jr      c,grpprt_end
-                call    chknew
-                jr      nc,grpprt_end
                 ld      (hl),0
 grpprt_end:
                 pop     bc
@@ -123,8 +127,6 @@ grpprt_end:
                 ret
 
 grpprt_char:
-                call    chknew
-                jr      nc,grpprt_sc5
                 call    getpat          ; PATWRK = the glyph; RDSLT leaves
                 ei                      ; interrupts off
                 ld      a,(FORCLR)
@@ -168,10 +170,6 @@ grpprt_move:
                 jr      grpprt_end
 
 grpprt_sc5:
-                pop     bc
-                pop     de
-                pop     hl
-                pop     af
                 push    ix
                 ld      ix,$0089
                 jp      subrom

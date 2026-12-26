@@ -209,9 +209,7 @@ The one rung not yet proven is **RAM usage**: `ATN` uses the same amount of free
 
 ## Where it lives
 
-- Main ROM: `fn_atn` in [basic/expr.asm](../../basic/expr.asm) has the argument made a
-  double and calls the overflow ROM.
-- Overflow ROM: `fp_atan` in [overflow/mathfn.asm](../../overflow/mathfn.asm), with this
+- `fn_atn` in [basic/math-atn.asm](../../basic/math-atn.asm), with this
   project's own polynomial, never the reference's.
 - The design notes are in
   [mathpack.md](../mathpack.md) §3.

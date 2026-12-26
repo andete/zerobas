@@ -212,9 +212,7 @@ The one rung not yet proven is **RAM usage**: `COS` uses the same amount of free
 
 ## Where it lives
 
-- Main ROM: `fn_cos` in [basic/expr.asm](../../basic/expr.asm) has the argument made a
-  double and calls the overflow ROM.
-- Overflow ROM: `fp_cos` in [overflow/mathfn.asm](../../overflow/mathfn.asm): the sine of a quarter turn
+- `fn_cos` in [basic/math-trig.asm](../../basic/math-trig.asm), the sine of a quarter turn
   less the angle, by the polynomial that `SIN` and `TAN` use too.
 
 ## Related concepts

@@ -1,0 +1,75 @@
+; Copyright (c) 2026 Joost Yervante Damad
+; SPDX-License-Identifier: BSD-2-Clause
+;
+; math-pow.asm -- `^`
+; CLEAN-ROOM: own design; the constants are our own fits (tools/gen_math_coeffs.py). How it works: basic/math-steps.asm.
+
+; --- ^: x in DAC, y in ARG, DE = |y| and L = 1 for a negative y; or bit 7 of L: y has a fraction, or is beyond an integer, and x > 0.
+; A whole y squares and multiplies from the lowest bit on, as the reference does, and takes 1/x last ---------------------
+op_pow:
+                call    math_dbl
+                ld      hl,ARG
+                ld      de,MATH_X
+                call    cpy8
+                call    math_steps
+                db      M_ST+M_T,M_LD+M_X,0 ; x to T, y in hand
+                ld      a,(DAC)
+                or      a
+                jr      z,fpw_whole         ; y = 0: 1, for x = 0 too
+                ld      c,a
+                ld      a,(MATH_T)
+                or      a
+                jr      nz,fpw_whole
+                or      c
+                jp      p,raf_zero_ok       ; x = 0, y > 0: 0
+                jp      err_div0
+fpw_whole:
+                call    fp_trunc
+                jr      c,fpw_frac
+                ld      c,0
+                call    domain_convert_core
+                jr      c,fpw_frac
+                ld      a,d
+                ld      (MATH_J),a
+                rla
+                call    c,neg_de
+                ld      (MATH_N),de
+                call    math_steps
+                db      M_LD+K_ONE,0        ; a real 1: 1D62^1 is 1*x
+fpw_lp:
+                ld      hl,MATH_N+1
+                srl     (hl)
+                dec     hl
+                rr      (hl)
+                jr      nc,fpw_no_mul
+                call    math_steps
+                db      M_MUL+M_T,0
+fpw_no_mul:
+                ld      hl,(MATH_N)
+                ld      a,h
+                or      l
+                jr      z,fpw_done
+                call    math_steps
+                db      M_ST+M_A,M_LD+M_T,M_MUL+M_T,M_ST+M_T,M_LD+M_A,0
+                jr      fpw_lp
+fpw_done:
+                ld      a,(MATH_J)
+                rla
+                ret     nc
+                ld      a,(DAC)             ; y < 0: 1/x
+                or      a
+                jp      z,err_overflow     ; of an underflowed 0 (.5^-2000)
+                call    math_steps
+                db      M_ST+M_T,M_LD+K_ONE,M_DIV+M_T,0
+                ret
+fpw_frac:
+                call    math_steps
+                db      M_LD+M_T,0
+                call    fp_log              ; (-x)^frac: Illegal function call
+                call    math_steps
+                db      M_MUL+M_X,0
+                call    fp_exp
+                ld      a,(DAC)
+                or      a
+                ret     nz
+                jp      raf_zero_ok         ; ^'s zero has no digits

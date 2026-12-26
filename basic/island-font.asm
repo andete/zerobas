@@ -171,6 +171,11 @@ pu_deref_body:
                 ret
 
                 include "basic/initext.asm"
+                include "basic/title.asm"
+                include "basic/math-rnd.asm"
+    IF NOT DEFINED MSX2_BASIC
+                include "basic/linefill.asm"
+    ENDIF
 
 ; --- pure-data blocks in the font island ---------------
 ; Read only by absolute `ld` sites.

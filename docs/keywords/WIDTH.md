@@ -144,7 +144,7 @@ not the same.
 
 ## Where it lives
 
-`scr_width` in [overflow/scrstmt.asm](../../overflow/scrstmt.asm) (the overflow ROM's page 1 since 2026-11-04; the second overflow ROM's from 2026-10-24): the range check
+`ex_width` in [basic/screenmsx1.asm](../../basic/screenmsx1.asm) on MSX1 (from MSX2 on it is in the BIOS's sub-ROM): the range check
 per mode, the no-op test against `LINLEN`, then the BIOS mode switch to apply
 the new width, which also draws the function-key line again.
 

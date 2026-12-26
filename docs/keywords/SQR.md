@@ -225,10 +225,8 @@ scratch cells of its own for the calculation.
 
 ## Where it lives
 
-- Main ROM: `fn_sqr` in [basic/expr.asm](../../basic/expr.asm) reads the
-  argument, rejects a negative one and hands the rest on.
-- Overflow ROM: `fp_sqrt` in [overflow/mathfn.asm](../../overflow/mathfn.asm) computes the
-  root.
+- `fn_sqr` in [basic/math-steps.asm](../../basic/math-steps.asm), which refuses a negative argument
+  and computes the root.
 - The design notes are in
   [mathpack.md](../mathpack.md) §3.
 

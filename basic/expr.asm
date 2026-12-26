@@ -281,11 +281,10 @@ blk_dev:
                 add     a,4                 ; $FC GRP:, $FD CRT:, $FE LPT:, $FF CAS:
                 cp      4
                 ret
+                include "basic/math-steps.asm"
 ; MS-BASIC's $4AFF, which a disk ROM calls (CALBAS) at the end of FILES, COPY, BLOAD and BSAVE: PTRFIL := 0,
 ; A = 0, Z, NC, nothing else changed (measured: evidence/xdiskentries_regs.out).
-    IF BASICINT_PINS
                 ds      $4AFF - 4 - $, $00
-    ENDIF
 ; out_scr -- PRINT goes to the screen again, and no file is in use: PRTFLG and PTRFIL := 0. A = 0, the rest kept.
 out_scr:
                 xor     a
@@ -524,11 +523,11 @@ ec_mark:
                 ; Disk BASIC handler evaluates its arguments through it). zb_frmevl
                 ; (basic/files.asm) returns the reference's DAC / VALTYP shapes.
                 ; $4C5F: `=` and then an expression, for a disk ROM's LSET and RSET.
-    IF BASICINT_PINS
+KEY_PART        defl    2
+                include "basic/key.asm"
                 ds      $4C5F - $, $00
                 rst     $08                 ; SYNCHR
                 db      EQ_TOKEN
-    ENDIF
                 ds      $4C64 - $, $00
 frmevl_ent:     jp      zb_frmevl           ; fixed address $4C64
 ec_low:
@@ -819,7 +818,6 @@ fvp_sub:
                 call    RDVRM
                 jr      ev_ret_e
     ENDIF
-    IF I1_RESIDENT
 ; STICK(n) and STRIG(n), over the BIOS entries GTSTCK and GTTRIG, which keep no register.
 ; Evidence: docs/spec-basic-input-devices.md §5/§6, docs/spec-traps-t2-strig.md §4.
 ; DI/EI: reading triggers 1..4 latches PSG register 15 and then reads 14, and the
@@ -838,7 +836,6 @@ fn_strig:                                   ; 0 not pressed, -1 pressed
                 di
                 call    GTTRIG
                 ei
-    ENDIF
 fn_truth:                                   ; $00 / $FF -> 0 / -1
                 ld      e,a
                 ld      d,a
@@ -854,19 +851,24 @@ ev_ret_e:                                   ; the answer is A, 0..255
                 jp      set_factyp2
                 include "basic/keyword.asm"
                 include "basic/onerror.asm"
-    IF BASICINT_PINS
+                include "basic/math-exp.asm"
 ; Fixed entry $4EF8: some machine-code programs `ret` into this address of the
 ; reference's BIOS area and rely on its behaviour: one stack word taken, DE and HL
 ; swapped, A = NOT(A - C) with SUB-then-CPL flags, BC / IX / IY kept, no work-area
 ; cell written (measured black-box on the VG-8020).
 ; Evidence: evidence/biosint2_probe.py.
+CIRCLE_PART     defl    9
+                include "basic/circle.asm"
+    IF NOT DEFINED MSX2_BASIC
+SCREEN_PART     defl    5
+                include "basic/screenmsx1.asm"
+    ENDIF
                 ds      $4EF8 - $, $00
 basicint_4ef8:
                 ex      de,hl
                 sub     c
                 cpl
                 ret
-    ENDIF
 fn_eof:                                     ; EOF(n): -1 at end of the input file n
                 ; The disk ROM says whether the file's next byte is the end (fat_io_eof, H.EOF), asked with its
                 ; block: PTRFIL stays what it is, as on the references (a PRINT#1,EOF(2) goes on in file 1).
@@ -1020,7 +1022,6 @@ fre_pool:
                 ld      de,(STKTOP)
                 jr      fre_done
 
-    IF I2_RESIDENT
 ; --- PDL(n) / PAD(n): analog input devices ------------------------------
 ; Evidence: docs/spec-basic-input-devices.md §9.
 ; Thin wrappers over C-BIOS's GTPDL ($00DE) / GTPAD ($00DB), which keep no register.
@@ -1045,26 +1046,12 @@ fn_pad:                                     ; PAD(n): touch panel read
                 ld      a,c
                 jp      z,fn_truth
                 jp      ev_ret_e
-    ENDIF
 
 ; =============================================================================
 ; Evidence: docs/spec-basic-math-pack.md §9.
 ; ABS/SGN/INT/FIX/CINT/CSNG/CDBL: thin wrappers over basic/float-arith.asm and
 ; basic/dacmath.asm.
 ; =============================================================================
-
-; --- SQR RND SIN LOG EXP COS TAN ATN: the overflow ROM computes them (overflow/mathfn.asm), on DAC as a double, and
-; tests the argument too. A = the row in ev_optab, which is their number there. The answer is a double.
-; Evidence: docs/mathpack.md §2, docs/spec-basic-math-pack.md §10.5.
-fn_math:
-                push    af
-                call    dac_dbl
-                pop     af
-fn_tenant:
-                ld      c,a
-                ld      ix,OVF_ENTRY_BASE_P1 + 3*OVF_IDX_MATH
-                call    ovf_call            ; the result in DAC
-                jp      fac_is_dbl
 
 ; --- instr_search: the place of one string in another ------------------------------
 ; in:  HL = the descriptor of the string searched, DE = of the one looked for,
@@ -1240,11 +1227,10 @@ evmc_sub1:
 ; CINT truncates toward 0 (CINT(2.9) = 2, CINT(-32768.6) = -32768), as \, MOD, AND and NOT take their operands.
 ; Evidence: docs/concepts/numbers.md (the strict int16 domain).
 
-    IF BASICINT_PINS
+                include "basic/math-pow.asm"
 ; $517A: DAC to the type in A (2 integer, 4 single, 8 double), for a disk ROM's MKI$ / MKS$ / MKD$.
                 ds      $517A - $, $00
                 jp      ms_docnv
-    ENDIF
 
                 include "basic/pubent-getbyt.inc"
 
@@ -1299,19 +1285,6 @@ vptr_unset:
                 ; `DIM Z(2):A=VARPTR(Z(9)` is ERR 9 and outranks the missing ')'.
                 call    vptr_close
                 jp      err_illegal
-
-; --- ev_f_base: stub, assembled only when graphics is not resident ---
-; The shipping BASE(n) is ev_f_base in basic/graphics.asm; `IF !G8_RESIDENT`
-; Evidence: docs/spec-basic-graphics-g8.md §4.1 (the table matches the reference's, measured on both).
-; selects the stub below instead.
-    IF !G8_RESIDENT
-ev_f_base:
-                rst     $10
-                cp      '('
-                jp      nz,err_syntax
-                call    ev_f_paren          ; evaluated and discarded
-                jp      ret_de0             ; BASE is left out: a 0 result (no fabricated address)
-    ENDIF
 
 ; --- mul16: HL = (HL * DE) low 16 bits -------------------------------------
 ; Shift-add, MSB-first over 16 iterations. Clobbers A, BC, DE, HL.

@@ -30,12 +30,13 @@ polynomial. That is what their calls of the published entries show
 
 **Clean-room coefficients.** Every constant is this project's own. [tools/gen_math_coeffs.py](../tools/gen_math_coeffs.py)
 works them out in 60-digit `Decimal` arithmetic and writes the committed
-[overflow/math-coeffs.inc](../overflow/math-coeffs.inc): 42 numbers, 336 bytes. A polynomial, or for `EXP` and `LOG` a
+[basic/math-coeffs.inc](../basic/math-coeffs.inc) and
+[basic/math-consts.inc](../basic/math-consts.inc): 42 numbers, 336 bytes. A polynomial, or for `EXP` and `LOG` a
 quotient of two, is fitted at Chebyshev nodes of its range, which is close to the best fit there is. The tool compares
 each fit with the true function on a grid and stops when one is off by more than 2E-14. No reference ROM coefficient,
 table or code was read, and no constant here is derived from one. What is known of the reference was observed through
-`PRINT` output and the entries it calls. The Makefile rule `overflow/math-coeffs.inc` regenerates the file when the
-generator changes, and the file is a prerequisite of the overflow ROM's build.
+`PRINT` output and the entries it calls. The Makefile rule `basic/math-coeffs.inc` regenerates the file when the
+generator changes, and the file is a prerequisite of the main ROM's build.
 
 **One number format.** Everything is the packed double a variable holds: a byte with the sign (bit 7) and the exponent
 plus 64, then 14 digits, two a byte. The value is `0.d0d1..d13 x 10^e`; a first byte of 0 is the number 0. A constant is
@@ -48,8 +49,8 @@ one step is already the operand of the next, with nothing converted in between. 
 integer part in `DE`, which the reductions below use; `fp_cmp` compares and changes neither operand. An Overflow is
 raised at once, and a result below the range is 0.
 
-**Steps.** A function in [overflow/mathfn.asm](../overflow/mathfn.asm) is a row of one-byte steps behind
-`call math_steps`, up to a 0. The top three bits say what to do and the rest names a number: one of the three passing
+**Steps.** A function is a row of one-byte steps behind
+`call math_steps` ([basic/math-steps.asm](../basic/math-steps.asm)), up to a 0. The top three bits say what to do and the rest names a number: one of the three passing
 doubles `MATH_T`, `MATH_A`, `MATH_X`, or a constant.
 
 | step | does |
@@ -64,30 +65,20 @@ product with `n` is exact.
 
 ## 2. Home and dispatch
 
-**One tenant.** The functions are one page-1 tenant of the overflow ROM ([overflow/overflow.asm](../overflow/overflow.asm)), `OVF_IDX_MATH`.
-`C` says which: `math_table` in [overflow/mathfn.asm](../overflow/mathfn.asm) has them in the order of their tokens, `SQR` `RND` `SIN` `LOG` `EXP`
-`COS` `TAN` `ATN`, and `^` last.
+**In the main ROM.** The functions are in `basic/math-*.asm`: [steps](../basic/math-steps.asm) (the interpreter, `SQR`, `TAN`),
+[trig](../basic/math-trig.asm) (`SIN`, `COS`), [atn](../basic/math-atn.asm), [exp](../basic/math-exp.asm), [log](../basic/math-log.asm),
+[pow](../basic/math-pow.asm) (`^`) and [rnd](../basic/math-rnd.asm). They are apart because they fill the gaps between the fixed entries.
 
-`RND` is in [overflow/fp_rnd.asm](../overflow/fp_rnd.asm), the others in mathfn.asm. `^` uses `fp_log` and `fp_exp`, `TAN` uses the other two.
+**The way in.** A function's entry begins with `call fn_math`: the argument as a double in `DAC`, `VALTYP` 8 at the end. `^` begins with
+`call math_dbl`, the second half of that. `^` uses `fp_log` and `fp_exp`, `TAN` uses `fp_sin` and `fp_cos`.
 
-**Calling context.** A page-1 tenant runs with main-ROM page 1 switched out and slot-0 page 0 (BIOS and the float core)
-mapped. It can call the resident float core through the generated [overflow/basic-resident-abi.inc](../overflow/basic-resident-abi.inc)
-and cannot call main page-1 code. The generator's list is the pack's resident surface; `make ovf-abi-check` and
-`make ovf-closure-check` hold it.
+**Results and errors.** A function leaves the result in `DAC`, always a double; an error is raised where it is found. Nothing is saved around a
+function: its scratch lies in cells that hold nothing while an expression runs (**RAM** below), so an FN call or a `PRINT USING` in progress is
+safe.
 
-**Wrapper.** `math_wrap` finds the body in the table, runs it with
-interrupts enabled and returns with `DI`. Nothing is
-saved around a function: its scratch lies in cells that hold nothing while an expression runs (**RAM** below), so an FN
-call or a PRINT USING in progress is safe.
-
-**Results and errors.** A function leaves the result in `DAC`; an error is raised where it is found (`raise_now`).
-`fn_tenant` in [basic/expr.asm](../basic/expr.asm) calls the tenant and sets `FACTYP` to 8 (`fac_is_dbl`). Every result is a double. `CF` back from the call means "no overflow ROM".
-
-**In the main ROM** ([basic/expr.asm](../basic/expr.asm)). `ev_f_ff` works out `( argument )` for every function of one
-argument: a missing parenthesis, an empty argument or an error inside it is raised there and the overflow ROM is not
-called, so `RND`'s seed is never touched by a rejected call. `fn_math` then makes the argument a double in `DAC` (`dac_dbl`;
-a string is `Type mismatch`), and `fn_tenant` calls the tenant. `^` goes the same way (`op_pow`). The tests of the argument are the
-functions' own, in the overflow ROM:
+**The argument.** The evaluator ([basic/expr.asm](../basic/expr.asm)) works out `( argument )` for every function of one argument before the
+function is entered: a missing parenthesis, an empty argument or an error inside it is raised there, so `RND`'s seed is never touched by a
+rejected call. A string is `Type mismatch`. The tests of its value are the functions' own:
 
 - `SQR`: a negative argument, `-0` too, is `Illegal function call`. `LOG`: a negative argument or zero is.
 - `EXP`: a coarse magnitude test, `|x| >= 1000`. A positive argument is `Overflow`, a negative one returns 0 with no error.
@@ -101,8 +92,8 @@ $8E (`SQR` $87). The equates are in [basic/sysvars.inc](../basic/sysvars.inc) an
 **How `^` is parsed.** There is one precedence climber in `expr.asm`. `^` is its tightest level (`CL_POW`) and every binary
 level is left-associative, so `2^3^2` is 64. Unary minus is the next level down: `ev_f_neg` parses its operand through
 `ev_pw`, an entry that admits only `^`. That gives `-2^2` = -4 and `2^-3^2` = `2^-(3^2)`. The `cl_leaf` entry for `^` is
-`op_pow` ([basic/float-arith.asm](../basic/float-arith.asm)), always float; the tenant decides
-everything (§5).
+`op_pow` ([basic/float-arith.asm](../basic/float-arith.asm)), always float; it decides
+everything itself (§5).
 
 **RAM.** The pack claims no cells of its own except `RND_SEED`. Its scratch ([basic/sysvars.inc](../basic/sysvars.inc)) is
 the number formatter's output buffer and a few bytes behind it. The nine functions never run at the
@@ -120,7 +111,7 @@ same time, except that `^` calls LOG and EXP, and it keeps its own value in `MAT
 
 ### SQR
 
-`fp_sqrt`, index 1. The scale is halved, which leaves `x` from .1 up to 10; half of the scale is added back at the end.
+`fn_sqr`. The scale is halved, which leaves `x` from .1 up to 10; half of the scale is added back at the end.
 From `y = (x + 1)/2`, five Newton steps `y := y + (x/y - y)/2`. Written this way each step adds a small
 correction to `y`, so its rounding hardly counts and a square's root comes out exact. A zero goes to `fat_zero` (below).
 
@@ -129,7 +120,7 @@ VG-8020's .8).
 
 ### ATN
 
-`fp_atan`, index 2, with `a = |x|` and the sign put back at the end.
+`fn_atn`, with `a = |x|` and the sign put back at the end.
 
 1. `x = 0` (`fat_zero`), the double the VG-8020 returns, read from the argument's bytes: a single with exponent
    byte 0 keeps its three digit bytes (00 12 34 56 gives 00 12 34 56 00 00 00 00); a single with exponent byte &H80 (a
@@ -148,7 +139,7 @@ Deviation: the last digit differs from the reference on some arguments, and neit
 
 ### EXP
 
-`fp_exp`, index 3. Input `|x| < 1000`.
+`fp_exp`. Input `|x| < 1000`.
 
 1. `n := ` the whole number nearest to `x*2/LOG(10)`; `r := x - n*LOG(10)/2`, at most .58 either way.
 2. `a := r*P(r*r)`, `EXP(r) = 1 + 2a/(Q(r*r) - a)`: 3 constants each (`K_EXPP`, `K_EXPQ`).
@@ -170,7 +161,7 @@ arguments the average is .6 of a unit and the worst 3.1; the VG-8020's average i
 
 ### LOG
 
-`fp_log`, index 4. Input `x > 0`.
+`fp_log`. Input `x > 0`.
 
 1. `x = m * 10^e` with `m` from .32 up to 3.2.
 2. `s := (m - 1)/(m + 1)`; `s*P(s*s)/Q(s*s)`, 5 constants each (`K_LOGP`, `K_LOGQ`).
@@ -244,7 +235,7 @@ Deviations: near a half or a whole turn the leading digits of a small result dif
 
 ## 7. RND
 
-`fp_rnd`, index 9. Reference-identical: the recurrence is exact integer arithmetic mod 10^14. `A`, `C` and `S0` were
+`fp_rnd`. Reference-identical: the recurrence is exact integer arithmetic mod 10^14. `A`, `C` and `S0` were
 recovered by observing the reference's output and fitting the recurrence.
 
 - State `S`, a 14-digit integer. `advance(S) = (A*S + C) mod 10^14`, with `A = 21132486540519`, `C = 14389820420821`,

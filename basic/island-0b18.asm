@@ -4,6 +4,10 @@
 ; island-0b18.asm -- island 3: BASIC code in C-BIOS's padding before its ISR tail pin at $0D01.
 ; CLEAN-ROOM: original code, placed in C-BIOS's padding (cbios/src/main_msx1_eu_basic.asm places it).
 
+    IF DEFINED MSX2_BASIC                   ; C-BIOS's MSX2 code ends earlier
+                include "basic/linefill.asm"
+                include "basic/lineseg.asm"
+    ENDIF
                 ds      $0B18 - $          ; the island's start: the addresses the layout was measured on
 
 ; C-BIOS src/main.asm pads `ds $0D01 - $` from the end of debug.asm up to its
@@ -26,6 +30,8 @@ ovf_isr_main:
 
 ; A self-contained page-0 file, entered by `call` only and ending in a transfer.
                 include "basic/varfind.asm"
+                ds      $0C00 - $           ; a page of its own
+                include "basic/math-coeffs.inc"
     IF $ > $0D01
                 db      ISLAND3_OVERRAN_0D01__IT_WOULD_OVERWRITE_CBIOS
     ENDIF

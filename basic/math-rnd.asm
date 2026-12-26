@@ -2,7 +2,7 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 
 ; =============================================================================
-; fp_rnd -- RND(x). Current design: docs/mathpack.md §7; the bare § numbers
+; math-rnd.asm -- RND(x). Current design: docs/mathpack.md §7; the bare § numbers
 ; below are docs/archive/spec-basic-mathpack-slice2.md's (§15).
 ; RND is a pseudo-random generator whose contract is sequence
 ; reproducibility, so the target is bit-for-bit identity with the reference
@@ -20,14 +20,10 @@
 ;   RND(x<0): S := advance(mant14), return S*1e-14, where mant14 is x's
 ;             14 digits read as a 14-digit integer (exponent and
 ;             sign ignored, hence RND(-1)=RND(-0.001)=RND(-1E9)).
-; Always returns a double; evmc_rnd (basic/expr.asm) sets FACTYP:=8 as well. No
-; domain errors.
+; Always a double, no errors.
 ;
 ; The product is mul_digits' (basic/dacmath.asm), fp_mul's own digit multiply:
 ; all 28 digits, of which the low 14 are the product mod 1e14.
-;
-; Reached from basic/expr.asm through the overflow ROM page-1 table
-; (math_table).
 ;
 ; RAM (§15.3). RND_SEED (basic/sysvars.inc) is the only persistent cell: the
 ; state must survive arbitrary statements between calls. It is RNDX+1
@@ -40,8 +36,9 @@
 ; (PROVENANCE.md).
 ; =============================================================================
 
-; --- fp_rnd: DAC (x, a double) -> FAC (double, S*1e-14 in [0,1)) --------
-fp_rnd:
+; --- fn_rnd: DAC (x) -> FAC (double, S*1e-14 in [0,1)) --------
+fn_rnd:
+                call    fn_math
                 ld      a,(DAC)
                 or      a
                 jp      m,frnd_advance      ; RND(x<0): x's own digits are the state
@@ -77,8 +74,6 @@ frnd_output:
 ; rnd_seed_fac: FAC := the state * 1e-14 as a double, leading zeros and all.
 ; Clobbers A, BC, DE, HL.
 rnd_seed_fac:
-                ld      a,8
-                ld      (FACTYP),a
                 ld      hl,RND_SEED
                 ld      de,FAC
                 ld      a,64

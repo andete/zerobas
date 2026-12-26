@@ -305,7 +305,7 @@ dop_lead:
                 ret
 
 ; --- mul_digits: MP_ACC := DAC's 14 digits times ARG's, all 28, MSD first. The lead bytes are
-; not read. RND calls it for the low half (overflow/fp_rnd.asm). DAC and ARG are kept.
+; not read. RND calls it for the low half (basic/math-rnd.asm). DAC and ARG are kept.
 ; 1, 2, 4 and 8 times DAC's digits are made once, and each digit of ARG adds those its bits
 ; name: the high digits of the seven bytes first, then the sum moves one digit up, then the
 ; low ones. Only the bytes up to DAC's last nonzero digit are added, and a zero digit adds

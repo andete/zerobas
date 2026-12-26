@@ -7,13 +7,15 @@
 ; Own-design algorithms; number FORMAT is MSX2 TH; token bytes oracle-pinned. No disassembly.
 
                 include "basic/numtext.asm"
-    IF BASICINT_PINS
 ; $325C, a math-pack entry a disk ROM calls directly (the NMS 1200's LOF / LOC): DAC (a single) times
 ; BC:DE (a single), a double. The body is basic/pubent-math.inc's.
+    IF NOT DEFINED MSX2_BASIC
+SCREEN_PART     defl    1
+                include "basic/screenmsx1.asm"
+    ENDIF
                 ds      $325C - $, $00
 ms_smul_ent:                                ; $325C
                 jp      ms_smul
-    ENDIF
 ; --- the small parts of basic/numwrite.asm
 ; The digit before place D, in front of the text.
 nf_put:
@@ -52,12 +54,10 @@ nf_sign:                                        ; A = '-', '+' if the format wan
 ; $3297 must hold `pop hl / ret` (Punch & Judy and Harry Fox call it, docs/
 ; game-internal-addresses.md): a fixed address (tools/pin_plan.py), placed after an
 ; unconditional `ret`; the `ds` pads up to it.
-    IF BASICINT_PINS
                 ds      $3297 - $, $00
 basicint_3297:
                 pop     hl
                 ret
-    ENDIF
 ; --- vars_reset: no variables and no arrays ---------------------------------
 ; The variables begin right after the program, so whenever VARTAB moves (every
 ; program edit) they are gone. Like stock MSX-BASIC, a program edit clears them all.

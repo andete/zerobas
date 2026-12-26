@@ -5,13 +5,7 @@
 ;
 ;   CLS                                     clear the screen
 ;
-; SCREEN, COLOR, WIDTH and KEY (OFF / ON / LIST / n,"text") live in the overflow ROM
-; (overflow/scrstmt.asm, page 0): one CALSLT per statement, entered through ex_open's
-; shared `ld c,a` byte in front of ex_sub2 (basic/program.asm), calling main back
-; through p0cb (docs/spec-sub2-p0cb.md). What stays here is what is shared or
-; cannot be reached any other way:
-;   ex_cls                 CLS.
-;   key_list               KEY LIST's print loop, overflow/scrstmt.asm's continuation.
+; KEY itself is in key.asm, and the MSX1's SCREEN, COLOR and WIDTH in screenmsx1.asm.
 ;
 ; CLS is a thin wrapper over the documented C-BIOS screen entry point; this file
 ; programs no VDP registers itself:
@@ -22,9 +16,7 @@
 ; the MSX Assembly Page / MSX2 Technical Handbook / C-BIOS (see sysvars.inc and
 ; PROVENANCE.md). No disassembly.
 ;
-; ex_cls is entered with HL on its statement token and continues the line via
-; `jp pop_exec`. The C-BIOS entry points make no register guarantees, so HL is
-; guarded across every call.
+; The C-BIOS entry points make no register guarantees, so HL is guarded across every call.
 
 ; --- ex_cls: CLS -----------------------------------------------------------
                 ; The statement must end here BEFORE the screen goes: `CLS 1` /
@@ -39,8 +31,7 @@ ex_cls:
                 ret
 
 ; --- key_list: KEY LIST -------------------------------------------------------
-; Reached from the overflow ROM's scr_key (overflow/scrstmt.asm) through exs_tail, with HL = the
-; cursor. Each of the ten keys is a line of its 16 cells through CNVCHR, as on the
+; From ex_key (basic/key.asm), with HL = the cursor. Each of the ten keys is a line of its 16 cells through CNVCHR, as on the
 ; references: a $01 with $40-$5F after it is printed as it is, any other $01 is
 ; dropped, and a control code, a NUL or $7F prints as a space.
 ; Evidence: evidence/keylist_probe.out.

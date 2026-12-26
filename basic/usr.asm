@@ -88,10 +88,10 @@ ur_str:                                     ; a string result: DAC+2 = its descr
                 ret
 
                 include "basic/data.asm"
+                include "basic/math-atn.asm"
 ; FRMQNT ($542F), MS-BASIC's "evaluate an address" (MSX2 Technical Handbook, App. 2), for code outside BASIC:
 ; HL = the text; out: DE = the value as an address, -32768..65535 (65535 and -1 alike), HL past the expression.
 ; A string is Type mismatch, a value outside the range Overflow, both raised at once.
-    IF BASICINT_PINS
                 ds      $542F - $, $00
 zb_frmqnt:
                 jp      eval_addr
@@ -102,7 +102,6 @@ zb_frmqnt:
                 call    fac_to_int_addr
                 ex      de,hl
                 ret
-    ENDIF
 
 ; --- ev_usr: USR[n](arg) factor (called from expr.asm ev_f) ----
 ; in:  HL -> the USR token. out: DE = result, HL past ')'.

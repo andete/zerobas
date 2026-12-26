@@ -209,10 +209,8 @@ The one rung not yet proven is **RAM usage**: `SIN` uses the same amount of free
 
 ## Where it lives
 
-- Main ROM: `fn_sin` in [basic/expr.asm](../../basic/expr.asm) has the argument made a
-  double and calls the overflow ROM.
-- Overflow ROM: `fp_sin` in [overflow/mathfn.asm](../../overflow/mathfn.asm) reduces the angle
-  the reference's way and works out this project's own polynomial. `COS` and `TAN` use the same.
+- `fn_sin` in [basic/math-trig.asm](../../basic/math-trig.asm), which reduces the angle the
+  reference's way and works out this project's own polynomial. `COS` and `TAN` use the same.
 - The design notes are in
   [mathpack.md](../mathpack.md) §6.
 

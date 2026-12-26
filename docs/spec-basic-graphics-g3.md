@@ -1,7 +1,7 @@
 # Spec — graphics Slice G3: `LINE` (+ `,B` / `,BF`) — the first long, EI-during-draw op
 
 > **The design here was replaced on 2026-12-25**: `LINE` and `CIRCLE` draw through the BIOS's pixel calls, and `CIRCLE` counts its dots, in
-> [`overflow/grstmt.asm`](../overflow/grstmt.asm). See [`LINE`](keywords/LINE.md) and [`CIRCLE`](keywords/CIRCLE.md). The measurements still stand.
+> `overflow/grstmt.asm`. See [`LINE`](keywords/LINE.md) and [`CIRCLE`](keywords/CIRCLE.md). The measurements still stand.
 
 **Status: DRAFT — SIGN-OFF NEEDED (2026-07-21).** Slice-design addendum to the arc
 spec [`spec-basic-graphics.md`](spec-basic-graphics.md) (crux D1/D2/D3/D4 approved)

@@ -2,8 +2,8 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 
 ; graphics.asm -- the graphics statements and functions in the main ROM: PSET, PRESET, POINT, SPRITE (statement and function), PUT
-; SPRITE, VDP(n) and BASE(n) with their assignments, and the way to LINE, CIRCLE and PAINT, which are in the overflow ROM (overflow/grstmt.asm,
-; overflow/paint.asm; DRAW is in overflow/mcl.asm). Everything on the screen goes through the BIOS's published calls.
+; SPRITE, VDP(n) and BASE(n) with their assignments, and PAINT's arguments. LINE, CIRCLE and PAINT are in files
+; of their own, DRAW in overflow/mcl.asm. Everything on the screen goes through the BIOS's published calls.
 ;
 ;   PSET (x,y)[,c]      plot one pixel
 ;   PRESET (x,y)[,c]    = PSET whose default colour is BAKCLR (not FORCLR)
@@ -105,13 +105,32 @@ pt_return:
 iv_seq:
                 db      INT_TOKEN,"ER",PEEK_PREFIX,VAL_TOKEN
 
-; --- ex_line_gfx: LINE's drawing form. HL = behind the token. The statement is overflow/grstmt.asm's, as CIRCLE is. ---
+; --- ex_line_gfx: LINE's drawing form. HL = behind the token. The drawing is basic/line.asm's. ---
 ex_line_gfx:
     IF DEFINED MSX2_BASIC
                 ld      ix,$0075
                 call    gfx_bitmap
     ENDIF
-                jp      ex_circle           ; (basic/program.asm)
+                jp      gr_line
+
+; PAINT [STEP](x,y)[,[colour][,border]]. HL = on the token.
+ex_paint:
+    IF DEFINED MSX2_BASIC
+                ld      ix,$0069
+                call    gfx_bitmap
+    ENDIF
+                call    coord_first
+                call    gr_colour
+                cp      ','
+                jr      z,paint_border
+                call    stmt_must_end
+                ld      a,(ATRBYT)
+                jp      paint_start
+paint_border:
+                rst     $10
+                call    eval_byte_arg
+                jp      paint_start
+
                 include "basic/tapename.asm"
                 include "basic/pubent-ptrget.inc"
 
@@ -232,15 +251,6 @@ ga_set:
                 ret
 
 
-; =============================================================================
-; PAINT: overflow/paint.asm. A = the token, HL = on it.
-ex_paint:
-    IF DEFINED MSX2_BASIC
-                ld      ix,$0069
-                call    gfx_bitmap
-    ENDIF
-                jp      ex_circle           ; (basic/program.asm)
-
 ; ===========================================================================
 ; G7 -- SPRITES: SPRITE$(n)= / SPRITE$(n) / PUT SPRITE / SPRITE ON|OFF|STOP
 ; docs/spec-basic-graphics-g7.md. The places in video memory come from the BIOS's CALPAT, CALATR and GSPSIZ.
@@ -252,36 +262,20 @@ ex_paint:
 ; Not `jp err_syntax`: that prints and aborts the RUN, so `ON ERROR GOTO` never sees
 ; it; the reference raises a trappable ERR 2 for every malformed sprite statement.
 ; err_syntax = err_syntax (play.asm); its equ is in basic/aliases-early.inc.
-; It lives outside `IF G7_RESIDENT` because the G8 block uses it too (interp.asm's
-; ex_letkw refuses `LET VDP(0)=` / `LET BASE(0)=` with it); an equ emits no bytes.
 
-    IF G7_RESIDENT
 
 ; --- ex_sprite: the statement forms that start with the SPRITE token ---
 ; `SPRITE$(n) = <string$>` (the pattern write) and `SPRITE ON|OFF|STOP`, which
-; arm the sprite trap when TRAPS_T4 is built and are accepted no-ops otherwise;
+; arm the sprite trap;
 ; all are legal in every mode, SCREEN 0 included. A bare `SPRITE` is ERR 2.
 ex_sprite:
                 cp      '$'                      ; the `$` is a character of its own
                 jr      z,spr_assign
-    IF TRAPS_T4
                 call    tt_onoff            ; a bare SPRITE is a Syntax error
                 ; SPRITE is a level sampled in each frame (sprtrap.asm): a collision already there when `SPRITE ON` runs is seen.
                 ; `SPRITE STOP` does not remember one (docs/spec-traps-t4-sprite.md §1.3).
                 ld      hl,ZTRAP+ZTI_SPRITE*ZTRAP_ENTSZ
                 jp      trap_state_done
-    ELSE
-                cp      ON_TOKEN
-                jr      z,spr_on
-                cp      OFF_TOKEN
-                jr      z,spr_off
-                cp      STOP_TOKEN
-                jp      nz,err_syntax       ; bare SPRITE -> ERR 2
-spr_on:
-spr_off:
-                inc     hl
-                ret              ; accepted no-op (trap not built)
-    ENDIF
 
 ; --- SPRITE$(n) = <string$> ------------------------------------------------
 ; Writing needs a graphics mode (SCREEN 0 -> ERR 5) although reading does not.
@@ -445,7 +439,6 @@ psp_merge:
                 cp      ','
                 ret
 
-    ENDIF
 
 ; --- spr_index: "(n)" -> DE = n, 0..255, else ERR 5; HL past ')' ------------
 spr_index:
@@ -455,7 +448,6 @@ spr_index:
                 ret     z
                 jp      err_illegal
 
-    IF G8_RESIDENT
 ; =============================================================================
 ; G8 -- VDP(n) / BASE(n): the VDP-register and table-base pseudo-arrays.
 ; docs/spec-basic-graphics-g8.md. The reads are work-area fetches (RG0SAV and BASETAB); the writes go through the BIOS's WRTVDP and
@@ -508,7 +500,6 @@ g8_fn_byte:
                 jp      set_factyp2
     ENDIF
 
-    ENDIF   ; G8_RESIDENT -- reopened after gfx_eval_int16 below
 
 ; --- g8_open_paren: HL at "(<expr>)" -> DE = value, HL past the ')' --------
 ; Shared by the function forms above, the assignment forms below and
@@ -525,7 +516,6 @@ g8_open_paren:
                 db      ')'
                 ret
 
-    IF G8_RESIDENT
 
 ; --- ex_vdp_assign / ex_base_assign: the STATEMENT forms -------------------
 ; A statement whose first token is VDP/BASE is the assignment (spec §2), so these
@@ -621,5 +611,4 @@ g8_number:
                 rst     $08                 ; `VDP(0)` alone / `VDP(0),1`: Syntax error
                 db      EQ_TOKEN
                 jp      req_operand         ; `VDP(0)=`: Missing operand
-    ENDIF
     ENDIF

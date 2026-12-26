@@ -9,7 +9,7 @@
       ([`probes/basic/basic_probe_banner.py`](../../probes/basic/basic_probe_banner.py)).
       No `CLS` anywhere; asserts both header lines are above the prompt.
       🎯 **THE EXPECTATION IS READ OUT OF THE SOURCE**, not pinned in the probe
-      ([`basic/title-body.inc`](../../basic/title-body.inc)) — a copy would rot the day
+      (`basic/title-body.inc`) — a copy would rot the day
       the banner changes, and the gate would then be "fixed" by editing the
       expectation to match whatever it now prints, which asserts nothing.
       🎯 **AND THE PROGRAM'S OWN MARKER IS THE CONTROL.** Header absent + marker

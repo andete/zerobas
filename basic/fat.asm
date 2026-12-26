@@ -2,8 +2,7 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 
 ; fat.asm -- main page 1 code: ex_for (the FOR statement) and cont_record (the CONT
-; resume point). cont_record is assembled here only when the fixed-address pins
-; are in force (BASICINT_PINS); program.asm holds the other copies.
+; resume point).
 ;
 ; The FAT12 engine is no longer assembled here: its bodies are the shared files
 ; basic/fat-prim-body.inc, fat-delete-body.inc and fatio-body.inc, which
@@ -146,7 +145,6 @@ for_type:                                   ; A = the loop variable's type, from
                 ld      a,(hl)
                 ret
 
-    IF BASICINT_PINS
 ; cont_record sits here, at the hole before the $6CF3 pin, so
 ; the `jr`s that span the hole keep their reach. program.asm holds the copies
 ; assembled when the pins are off.
@@ -160,5 +158,4 @@ cont_record:
                 ld      (OLDTXT),hl
                 ld      (OLDLIN),de
                 ret
-    ENDIF
 

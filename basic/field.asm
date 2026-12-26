@@ -81,10 +81,7 @@
 ; VG-8020 answers to `FIELD` and to `FIELD#1,2 AS A$` alike (measured), before any parse.
 ; Evidence: evidence/fieldram_run.out.
 
-    IF BASICINT_PINS
 ; The code from here to the $73AC pin is laid out by tools/pin_plan.py with no pad.
-; (Without BASICINT_PINS the same order runs without the two pinned bodies.)
-    ENDIF
 
 ; Code in front of a pin is placed to fill the gap to the pinned address exactly.
 
@@ -110,10 +107,8 @@ GP_VERB_PUT     equ     $06
                 ; and SPRITE are told apart at run time on the token that follows
                 ; (basic/graphics.asm ex_put_sprite).
 ex_put:
-    IF G7_RESIDENT
                 cp      SPRITE_TOKEN
                 jp      z,ex_put_sprite
-    ENDIF
                 ld      a,GP_VERB_PUT
                 jr      gp_common
 ex_get:
@@ -165,6 +160,8 @@ gp_bfm:
                 ld      a,61                ; bad file mode (disk, not RANDOM)
 gp_raise:
                 jp      raise_error         ; no `pop` -- raise_error resets SP
+                include "basic/math-log.asm"
+
 ; --- stmt_table: statement token -> handler, indexed ---
 ; One `dw <handler>` per keyword statement token, IN TOKEN ORDER, $81 (END) to
 ; $D8 (LOCATE). The range is dense (88 tokens, no holes), so exec_stmt computes the
@@ -221,11 +218,7 @@ stmt_table:
                 dw      ex_else           ; $A1 ELSE_TOKEN
                 dw      ex_tron           ; $A2 TRON_TOKEN
                 dw      ex_troff          ; $A3 TROFF_TOKEN
-    IF SWAP_RESIDENT
                 dw      ex_swap           ; $A4 SWAP_TOKEN
-    ELSE
-                dw      err_syntax        ; $A4 SWAP_TOKEN -- not resident: Syntax error
-    ENDIF
                 dw      ex_erase          ; $A5 ERASE_TOKEN
                 dw      ex_error          ; $A6 ERROR_TOKEN
                 dw      ex_resume         ; $A7 RESUME_TOKEN
@@ -251,11 +244,7 @@ stmt_table:
                 dw      ex_lfiles         ; $BB LFILES_TOKEN
                 dw      ex_circle         ; $BC CIRCLE_TOKEN
                 dw      ex_color          ; $BD COLOR_TOKEN
-    IF G6_RESIDENT
                 dw      ex_draw           ; $BE DRAW_TOKEN
-    ELSE
-                dw      err_syntax        ; $BE DRAW_TOKEN -- not resident: Syntax error
-    ENDIF
                 dw      ex_paint          ; $BF PAINT_TOKEN
                 dw      ex_beep           ; $C0 BEEP_TOKEN
                 dw      ex_play           ; $C1 PLAY_TOKEN
@@ -264,21 +253,9 @@ stmt_table:
                 dw      ex_sound          ; $C4 SOUND_TOKEN
                 dw      ex_screen         ; $C5 SCREEN_TOKEN
                 dw      ex_vpoke          ; $C6 VPOKE_TOKEN
-    IF G7_RESIDENT
                 dw      ex_sprite         ; $C7 SPRITE_TOKEN
-    ELSE
-                dw      err_syntax        ; $C7 SPRITE_TOKEN -- not resident: Syntax error
-    ENDIF
-    IF G8_RESIDENT
                 dw      ex_vdp_assign     ; $C8 VDP_TOKEN
-    ELSE
-                dw      err_syntax        ; $C8 VDP_TOKEN -- not resident: Syntax error
-    ENDIF
-    IF G8_RESIDENT
                 dw      ex_base_assign    ; $C9 BASE_TOKEN
-    ELSE
-                dw      err_syntax        ; $C9 BASE_TOKEN -- not resident: Syntax error
-    ENDIF
                 dw      ex_call           ; $CA CALL_TOKEN
                 dw      ex_time_assign    ; $CB TIME_TOKEN
                 dw      ex_key            ; $CC KEY_TOKEN
@@ -306,9 +283,7 @@ stmt_table:
 ; the start of a block to write (A = 0 the short tone, else the long one). BC, DE and HL are kept; a failure and Ctrl-STOP are Device
 ; I/O error. The first two stand where the references have them: Demonia calls both, with its own pointer in HL.
 ; Evidence: evidence/basicint_tape_probe.py and .out.
-    IF BASICINT_PINS
                 ds      $72D4 - $, $00
-    ENDIF
 tap_in:
                 push    bc
                 push    de
@@ -320,9 +295,7 @@ tap_end:
                 pop     bc
                 jp      c,dpl_dio           ; basic/tape.asm
                 ret
-    IF BASICINT_PINS
                 ds      $72E9 - $, $00
-    ENDIF
 tap_read:
                 push    bc
                 push    de
@@ -352,16 +325,13 @@ tap_write:
 ; MS-BASIC's two newline locations, which a disk ROM's FILES calls (CALBAS) to end its rows: $7323 a new line
 ; unless output is at the line's start (TTYPOS 0; the cursor does not count), $7328 always one (CR LF). The prompt, an error
 ; and a break start with it here too. Evidence: evidence/freshline_probe.out.
-    IF BASICINT_PINS
                 ds      $7323 - $, $00
-    ENDIF
 ms_crdonz:                                  ; $7323
                 ld      a,(TTYPOS)
                 or      a
                 ret     z
 ms_crdo:                                    ; $7328
                 jp      print_crlf
-    IF BASICINT_PINS
 ; Pin $73AC: the reference's RUN-without-argument, which tape games (Loopy
 ; Laundry, Punch & Judy) jump to after loading a BASIC program and setting VARTAB
 ; ($F6C2) to its end themselves. Black-box on the VG-8020: variables cleared, DATA
@@ -399,19 +369,14 @@ binl_run:
 basicint_run:
                 call    ms_linker           ; the links of the game's program rebuilt (basic/interp.asm)
                 jp      run_prog
-    ENDIF
 
-    IF BASICINT_PINS
                 include "basic/mschan-len.inc"
-    ENDIF
-    IF BASICINT_PINS
 ; Pin $73E5: the reference's PLAY body, which A View to a Kill CALLs with HL at
 ; its own "..." arguments.
 ; Evidence: evidence/basicint_73e5_probe.py.
                 ds      $73E5 - $, $00
 basicint_73e5:
                 jp      basicint_play       ; basic/files.asm: call PLAY's body, return
-    ENDIF
 
 
 ; cl_leaf -- the evaluator's leaf for each operator on integers alone, by id (token - GT_TOKEN, 8..14), read only by

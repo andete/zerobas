@@ -20316,7 +20316,7 @@ the section headings they were written beneath.
       shows the deliberate sharing survived.
 - [x] 🟢 **THE BOOT BANNER STILL CALLS ZEROBAS A "PROGRAM LOADER", AND THE
       CHARTER STOPPED BEING THAT ON 2026-07-17.** Noticed 2026-08-26 while
-      gating the banner. [`basic/title-body.inc`](../basic/title-body.inc) prints:
+      gating the banner. `basic/title-body.inc` prints:
       ```
       zerobas version 0.1
       clean-room MSX-BASIC program loader

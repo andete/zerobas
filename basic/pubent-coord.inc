@@ -9,6 +9,10 @@
 
 ; $579C: the first point of LINE, CIRCLE, PAINT and PUT SPRITE. An `@` in front is allowed. At a `-` it is the last point,
 ; and HL stays there.
+    IF NOT DEFINED MSX2_BASIC
+SCREEN_PART     defl    3
+                include "basic/screenmsx1.asm"
+    ENDIF
                 ds      $579C - $, $00
 coord_first:
                 call    skip_spaces

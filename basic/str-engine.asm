@@ -351,14 +351,14 @@ ev_optab:
                 dw      fn_sgn              ; $84 SGN
                 dw      fn_int              ; $85 INT
                 dw      fn_abs              ; $86 ABS
-                dw      fn_math             ; $87 SQR
-                dw      fn_math             ; $88 RND
-                dw      fn_math             ; $89 SIN
-                dw      fn_math             ; $8A LOG
-                dw      fn_math             ; $8B EXP
-                dw      fn_math             ; $8C COS
-                dw      fn_math             ; $8D TAN
-                dw      fn_math             ; $8E ATN
+                dw      fn_sqr              ; $87 SQR
+                dw      fn_rnd              ; $88 RND
+                dw      fn_sin              ; $89 SIN
+                dw      fn_log              ; $8A LOG
+                dw      fn_exp              ; $8B EXP
+                dw      fn_cos              ; $8C COS
+                dw      fn_tan              ; $8D TAN
+                dw      fn_atn              ; $8E ATN
                 dw      fn_fre              ; $8F FRE
                 dw      fn_inp              ; $90 INP
                 dw      fn_pos              ; $91 POS
@@ -378,12 +378,8 @@ ev_optab:
                 dw      fac_to_sng          ; $9F CSNG
                 dw      fac_to_dbl          ; $A0 CDBL
                 dw      fn_fix              ; $A1 FIX
-    IF I1_RESIDENT
                 dw      fn_stick            ; $A2 STICK
                 dw      fn_strig            ; $A3 STRIG
-    ELSE
-                dw      err_syntax, err_syntax
-    ENDIF
                 dw      fn_pdl              ; $A4 PDL
                 dw      fn_pad              ; $A5 PAD
                 dw      fn_dskf             ; $A6 DSKF
@@ -545,7 +541,9 @@ flt_neg:
                 ret
 
                 include "basic/csave.asm"
-    IF BASICINT_PINS
+    IF NOT DEFINED MSX2_BASIC
+                include "basic/lineseg.asm"
+    ENDIF
 ; MS-BASIC's three moves by VALTYP, which a disk ROM calls directly in page 0 (the NMS 1200's CVI / CVS /
 ; CVD use $2F08, its MKI$ / MKS$ / MKD$ $2F10 and $2EF3). Each copies VALTYP bytes; "DAC" is DAC+2 for
 ; VALTYP 2 or 3 and DAC for 4 or 8. Measured on the reference: out HL and DE past the bytes, B = 0,
@@ -582,7 +580,6 @@ mvm_lp:
                 inc     hl
                 djnz    mvm_lp
                 ret
-    ENDIF
 ; --- ex_wait: WAIT port,mask[,xor] -------------------------------------------
 ; Spin until `(INP(port) XOR xor) AND mask` is non-zero.
 ; `mask = 0` never terminates, on the reference too: that is the documented
@@ -638,7 +635,6 @@ ex_copy:
                 ex_copy equ     H_COPY
     ENDIF
 
-    IF BASICINT_PINS
 ; STRINI ($6627), MS-BASIC's string-result start (a disk ROM's MKI$ / MKS$ / MKD$ call it through CALBAS):
 ; A bytes of string space, with a descriptor for them at DSCTMP (our RVDESC). Measured on the reference:
 ; in A = the length; out DE = the body, HL = DSCTMP = [length, body], A = the length, FRETOP fallen by
@@ -650,7 +646,6 @@ ms_strini:
                 call    sst_put
                 pop     hl
                 ret
-    ENDIF
 ; MAKINT ($2F99), a published entry (MSX2 Technical Handbook): DAC := the integer HL. A disk ROM's EOF
 ; (the NMS 1200's, through CALLF) answers -1 through it. Measured on the reference: DAC+2 = HL,
 ; VALTYP = 2, A = 2, flags and BC / DE / HL kept (evidence/AE_nmscalbas_ref.out); ours the same.
@@ -658,9 +653,9 @@ ms_strini:
 ms_makint:
                 ld      (DAC+2),hl
                 jp      set_factyp2
-    IF BASICINT_PINS
+CIRCLE_PART     defl    3
+                include "basic/circle.asm"
                 ds      $2F99 - $, $00
-    ENDIF
 makint:                                     ; $2F99
                 jp      ms_makint
                 include "basic/pubent-frcsng.inc"
@@ -755,13 +750,13 @@ ems_count:                                  ; C = how many
                 jp      pop_exec
 
 
-    IF BASICINT_PINS
 ; $3042, a math-pack entry a disk ROM calls directly (the NMS 1200's LOF / LOC): DAC to a double.
 ; The body is basic/pubent-math.inc's; 
+CIRCLE_PART     defl    6
+                include "basic/circle.asm"
                 ds      $3042 - $, $00
 ms_todbl_ent:                               ; $3042
                 jp      ms_todbl
-    ENDIF
 ; mid_own -- A$'s body must be the heap's before MID$ writes into it. A READ
 ; string points at the DATA text (tgt_store_desc), and on the VG-8020
 ; a MID$ into one does not reach the program: a re-READ gives the old bytes and LIST

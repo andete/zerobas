@@ -232,10 +232,8 @@ The one rung not yet proven is **RAM usage**: `EXP` uses the same amount of free
 
 ## Where it lives
 
-- Main ROM: `fn_exp` in [basic/expr.asm](../../basic/expr.asm) reads the
-  argument and handles the far ends itself.
-- Overflow ROM: `fp_exp` in [overflow/mathfn.asm](../../overflow/mathfn.asm) does the
-  calculation with this project's own polynomials, never the reference's.
+- `fn_exp` in [basic/math-exp.asm](../../basic/math-exp.asm), with this project's own polynomials,
+  never the reference's.
 - The design notes are in
   [mathpack.md](../mathpack.md) §4.
 

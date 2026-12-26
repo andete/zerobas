@@ -256,9 +256,8 @@ area at `&HF3B3`, two bytes per slot.
 
 Drawing goes through the BIOS as well, as on the references: a statement moves the pixel cursor with calls such as `MAPXYC` and
 `RIGHTC`, and paints with `SETC`, `NSETCX`, `SCANR` and `SCANL`. `PSET`, `POINT` and the sprites are in
-[basic/graphics.asm](../../basic/graphics.asm); `LINE`, `CIRCLE`, `PAINT` and `DRAW` in the overflow ROM's page 1
-([grstmt.asm](../../overflow/grstmt.asm), [paint.asm](../../overflow/paint.asm), [mcl.asm](../../overflow/mcl.asm);
-[rom-layout.md](rom-layout.md)), with the BIOS in page 0. Interrupts stay on, so `PLAY` keeps playing through a long `CIRCLE`. The
+[basic/graphics.asm](../../basic/graphics.asm); the others in
+[line.asm](../../basic/line.asm), [circle.asm](../../basic/circle.asm), [paint.asm](../../basic/paint.asm) and [mcl.asm](../../overflow/mcl.asm) (`DRAW`). Interrupts stay on, so `PLAY` keeps playing through a long `CIRCLE`. The
 sprite collision check runs every frame in the BIOS interrupt
 ([interrupts-and-traps.md](interrupts-and-traps.md)).
 

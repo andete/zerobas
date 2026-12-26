@@ -177,8 +177,7 @@ The same statement, on three machines and on zerobas's MSX2 test machine
 
 ## Where it lives
 
-`scr_key`, `sck_on` and `sck_off` in [overflow/scrstmt.asm](../../overflow/scrstmt.asm) (the overflow ROM's page 1) parse the
-statement and store the text; `key_list` in [basic/screen.asm](../../basic/screen.asm) prints `KEY LIST`. The ten default texts and
+`ex_key` in [basic/key.asm](../../basic/key.asm) reads the statement, and `key_text` there stores the text; `key_list` in [basic/screen.asm](../../basic/screen.asm) prints `KEY LIST`. The ten default texts and
 the line itself are the BIOS's: [`INIFNK`](../bios/INIFNK.md), [`DSPFNK`](../bios/DSPFNK.md), [`ERAFNK`](../bios/ERAFNK.md) and
 [`FNKSB`](../bios/FNKSB.md). SHIFT is followed by [`CHSNS`](../bios/CHSNS.md), as on the references.
 

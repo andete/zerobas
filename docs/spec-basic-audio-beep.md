@@ -100,7 +100,7 @@ independent, deterministic, and VG-8020-byte-faithful.
 
 ## 4. Implementation sketch
 
-Add `ex_beep` as a sibling of `ex_sound` in [`basic/sound.asm`](../basic/sound.asm)
+Add `ex_beep` as a sibling of `ex_sound` in `basic/sound.asm`
 (shares the `PSG_ADDR`/`PSG_DATW`/`PSG_DATR` equates; no new file, no Makefile
 `OVF_PARTS`/include churn). Wire the dispatch in
 [`interp.asm`](../basic/interp.asm) next to `SOUND_TOKEN`/`PLAY_TOKEN`

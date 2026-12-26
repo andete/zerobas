@@ -161,7 +161,7 @@ CASES = [
 
     # === o.sub.* THE overflow ROM TENANTS raise into the SAME cell ================
     # 🔴 These are the only rows that can see the resident-ABI half of the fix.
-    # EXP's and pow's overflow stores live in overflow/mathfn.asm,
+    # EXP's and pow's overflow stores live in basic/math-exp.asm,
     # page-1 tenant code that reaches penderr_set by absolute address through
     # tools/gen_resident_abi.py. A merge that converted only the main-ROM
     # writers would answer every OTHER row in this probe correctly.

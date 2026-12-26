@@ -168,20 +168,9 @@ rp_end:
 ; program that no longer exists. Sited immediately above `end_line_end` so the stop
 ; is a fall-through.
 ; Evidence: evidence/kwdrain_newdefect.py.
-    IF BASICINT_PINS
                                             ; (ex_new and the end_line_end it falls
                                             ; into live in basic/files.asm in the
                                             ; shipping build)
-    ELSE
-ex_new:
-                ; NEW takes no argument (as the VG-8020): `NEW 1` is `Syntax error` and the program
-                ; survives, so the check comes first, before anything is cleared.
-                ; Evidence: evidence/newarg_before.out.
-                jp      nz,err_syntax       ; anything else: ERR 2, nothing erased
-                call    clear_vars          ; NEW clears variables too
-                call    new_prog            ; then the stored program itself
-                jp      repl
-    ENDIF
 rp_break:
                 ; Consume the interrupt's CTRL-STOP latch: the VG-8020's interpreter
                 ; leaves INTFLG 0 once it has handled the key, so a later ISCNTC does
@@ -266,20 +255,8 @@ do_break:
 ; CONTINUE" (evidence/runcells_probe.out). Every run stop records: STOP and CTRL-STOP, END, an error (the
 ; failing statement), the program's end. A typed line records nothing and leaves an older point alone; CONT
 ; does not use it up. RUN, NEW, CLEAR, MAXFILES and a program edit clear it.
-    IF BASICINT_PINS
                                             ; (cont_record lives in basic/fat.asm in
                                             ; the shipping build)
-    ELSE
-cont_record:
-                ld      de,(CURLIN)
-                ld      a,d
-                and     e
-                inc     a
-                ret     z                   ; a typed line: leave the resume point alone
-                ld      (OLDTXT),hl
-                ld      (OLDLIN),de
-                ret
-    ENDIF
 
 ; --- print_in_line: " in <HL>", or nothing if HL is $FFFF, a typed line; the prompt opens the new line ---
 ; in: HL = CURLIN (a break) or ERRLIN (an error). Clobbers A, BC, DE, HL.
@@ -722,16 +699,12 @@ ex_on:
                 ld      bc,1*256 + (low (ZTRAP+ZTI_STOP*ZTRAP_ENTSZ+1))
                 cp      STOP_TOKEN
                 jr      z,on_event
-    IF TRAPS_T4
                 ld      c,low (ZTRAP+ZTI_SPRITE*ZTRAP_ENTSZ+1)
                 cp      SPRITE_TOKEN
                 jr      z,on_event
-    ENDIF
-    IF TRAPS_T3
                 ld      bc,10*256 + (low (ZTRAP+ZTI_KEY1*ZTRAP_ENTSZ+1))
                 cp      KEY_TOKEN
                 jr      z,on_event
-    ENDIF
                 cp      PEEK_PREFIX         ; STRIG and INTERVAL are words of two bytes and more; every other
                 jr      nz,ex_on_expr       ; function begins an expression (`ON VAL(x$) GOTO ...`)
                 inc     hl
@@ -739,10 +712,8 @@ ex_on:
                 ld      bc,5*256 + (low (ZTRAP+ZTI_STRIG0*ZTRAP_ENTSZ+1))
                 cp      STRIG_TOKEN
                 jr      z,on_event
-    IF TRAPS_T5
                 call    iv_match            ; INTERVAL is no word of its own; CF = 0 leaves HL
                 jp      c,ex_on_interval
-    ENDIF
                 dec     hl
 ex_on_expr:                                 ; ON <expr> GOTO/GOSUB -- the ordinary form
                 call    eval_byte_arg       ; ON's selector is a byte 0..255 (>int16: ERR 6,
@@ -812,7 +783,6 @@ one_put:
                 djnz    one_lp
                 jp      err_syntax          ; one line too many
 
-    IF BASICINT_PINS
 ; ms_open0 -- MS-BASIC's $6AFA, which a disk ROM calls (CALBAS) for BLOAD, BSAVE and COPY: file 0 opened by the name in
 ; FILNAM. in: D = the drive, E = NULO's mode (1 reads, 2 writes); PTRFIL = the block after it. HL and DE kept.
 ; Evidence: evidence/xdiskentries_regs.out.
@@ -826,7 +796,6 @@ ms_open0:
 ms_bload_end:
                 call    ms_close_a
                 jp      load_handoff        ; basic/tape.asm
-    ENDIF
 
 dskf_hook:
                 call    H_DSKF              ; a disk ROM leaves past our `call`; unclaimed (RETs) it returns:
@@ -870,7 +839,6 @@ lh_adopt:                                   ; HL = the statement cursor
                 pop     hl
                 ret
 
-    IF TRAPS_T5
 ; ===========================================================================
 ; INTERVAL (docs/spec-traps-t5-interval.md).
 ;
@@ -906,7 +874,6 @@ iv_m_no:
                 ret
 ; (iv_seq, which `ld de,iv_seq` reads, lives in basic/graphics.asm.)
 
-    ENDIF
 
 ; --- ex_ff_stmt: the `$FF <selector>` statement fork ---
 ; A statement that starts with a two-byte function token. MID$ ($FF $83) is the
@@ -920,35 +887,18 @@ ex_ff_stmt:
                 ld      a,(hl)
                 cp      STRIG_TOKEN         ; STRIG(n) ON|OFF|STOP
                 jp      z,ex_strig_stmt     ; (entered with HL on the selector)
-    IF TRAPS_T5
                 call    iv_match            ; INTERVAL ON|OFF|STOP
                 jp      c,ex_interval       ; CF=0 leaves HL on the selector, so
-    ENDIF                                   ; ex_mid_stmt's Syntax error is unchanged
                 jp      ex_mid_stmt
 
 ; --- the event-trap statements, in main's low region --------------------------
 ; INTERVAL ON|OFF|STOP, STRIG(n) ON|OFF|STOP and KEY(n) ON|OFF|STOP live in basic/trapstmt.asm. The trap
 ; machinery (check_traps, set_state, the ISR side) is elsewhere.
-; --- SCREEN / COLOR / WIDTH / KEY ---
-; basic/screen.asm's four handlers (and SCREEN's sprite-size arms from
-; graphics.asm, COLOR's helpers from main's low region) are overflow/scrstmt.asm's.
-; That file is zerobas-overflow's
-; page-1 tenant OVF_IDX_SCRSTMT, calling main back through p1cb. Their seven rows
-; land on an ovf_call that shares exs_tail.
-; KEY(n) ON|OFF|STOP comes as KEY_TOKEN and goes back out as the continuation
-; ex_key_stmt. What stays in main: CLS and the continuation key_list
-; (KEY LIST's print loop).
-ex_circle:
+; --- DRAW and PLAY: overflow/mcl.asm. C = the statement's token -------------------
 ex_draw:
 ex_play:
-    IF NOT DEFINED MSX2_BASIC
-ex_screen:
-ex_color:
-ex_width:
-    ENDIF
-ex_key:                                     ; C = the statement token
-                call    scr_call            ; the SCRSTMT tenant (+ CLMLST, basic/catalias.asm)
-                jr      exs_tail            ; the same continuation
+                ld      ix,OVF_ENTRY_BASE_P1+3*OVF_IDX_MCL
+                jp      ovf_call
     IF DEFINED MSX2_BASIC
 ; From MSX2 on these are the BIOS's sub-ROM's, at its published entries (cbios/src/basic_sub.asm).
 ex_screen:
@@ -965,11 +915,6 @@ ex_width:
                 ld      ix,$015D
                 jr      exc_sub
     ENDIF
-exs_tail:
-                push    de
-                ; DE = where to go on: every `ld de,p0_X / ret` of the statements in the overflow ROM (overflow.sym: p0_X = main's X)
-                ; z80flow: targets stmt_ret key_list ex_key_stmt
-                ret                         ; -> the continuation, HL = its cursor
 
 ; --- ex_motor: MOTOR | MOTOR ON | MOTOR OFF ---------------------------------
 ; Exactly three forms; everything else is a Syntax error (measured, spec §3.5):
@@ -995,7 +940,8 @@ mot_go:
                 ret                         ; continue the line (a bare `ret` would swallow
                                             ; the rest of it)
 
-    IF BASICINT_PINS
+                include "basic/line.asm"
+
 ; MS-BASIC's two boot locations an MSX1 disk ROM's H.RUNC handler uses (docs/archive/disk/disk-basic-hooks.md):
 ; the word at $7D2F, the start-up screen's routine (STARTUP_SCREEN, basic/sysvars.inc), and $7D31, the version line.
                 ds      $7D2F - $, $00
@@ -1005,7 +951,6 @@ mot_go:
                 dw      STARTUP_SCREEN      ; $7D2F
     ENDIF
                 jp      init_ceil           ; $7D31 (basic/files.asm)
-    ENDIF
 ; (err_syntax, the trappable ERR 2 of the trap statements, is an alias of err_syntax
 ; in basic/aliases-early.inc: its users sit above this file, and pasmo 0.5.3 reads such
 ; an alias as 0 there.)

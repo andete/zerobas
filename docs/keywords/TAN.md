@@ -221,10 +221,8 @@ The one rung not yet proven is **RAM usage**: `TAN` uses the same amount of free
 
 ## Where it lives
 
-- Main ROM: `fn_tan` in [basic/expr.asm](../../basic/expr.asm) has the argument made a
-  double and calls the overflow ROM.
-- Overflow ROM: `fp_tan` in [overflow/mathfn.asm](../../overflow/mathfn.asm) divides the sine
-  by the cosine, each worked out on its own.
+- `fn_tan` in [basic/math-steps.asm](../../basic/math-steps.asm), the sine divided by the cosine, each
+  worked out on its own.
 - The design notes are in
   [mathpack.md](../mathpack.md) §6.
 

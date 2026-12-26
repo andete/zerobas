@@ -3,9 +3,8 @@
 
 ; sysvars.inc -- the shared equates for every ROM in the tree: BIOS entry points,
 ; the MSX work-area cells, zerobas's own RAM cells and their layout, token and error
-; codes, overflow ROM tenant indices, and build switches (SWAP_RESIDENT and
-; others). It contains almost no code; the few `db` lines are assembly-time checks.
-; For the overflow ROM it also includes BASIC's switches and C-BIOS's hardware.asm / systemvars.asm /
+; codes, and overflow ROM tenant indices. It contains almost no code; the few `db` lines are assembly-time checks.
+; For the overflow ROM it also includes C-BIOS's hardware.asm / systemvars.asm /
 ; hooks.asm, which the merged main ROM has already included.
 ;
 ; CLEAN-ROOM: every address below is traced to an allowed source (see
@@ -14,11 +13,6 @@
 
 ; The standard MSX names (work area, hooks, I/O ports) are C-BIOS's definitions. Inside the
 ; merged build C-BIOS has already included them; the overflow ROM includes the same files here.
-; BASIC's build switches; the merged build includes them before C-BIOS (its islands test them), the
-; overflow ROM here.
-        IF NOT DEFINED MERGED_BASIC
-                include "basic/switches.inc"
-        ENDIF
 
         IF NOT DEFINED MERGED_BASIC
                 include "cbios/src/hardware.asm"
@@ -808,8 +802,6 @@ STRENG_SPARE    equ     $ECFC               ; NOT-A-CELL: $ECFC: 1 B free
 BASIC_WS_CEIL   equ     $EDFD  ; NOT-A-CELL: basic-core RAM stays below basic's FAT block
 ; --- DRAW (overflow/mcl.asm) ------------------------------------------------------
 GFX_DEXP        equ     BUFTX           ; $F567: the variable behind `=` or X in a DRAW or PLAY string, for the evaluator (40 B)
-GFX_SARGN       equ     $F662           ; $F662: how many extra SCREEN arguments have been
-                                        ; seen -- only the FIRST is the sprite size (1)
 ;
 ; The persistent pair DRWSCL / DRWANG: S and A survive RUN, NEW,
 ; CLEAR, CLS, COLOR and SCREEN; only a power-on resets them. They therefore cannot
@@ -1347,16 +1339,6 @@ DISKOP_ERR      equ     $FC9A   ; DISK-ONLY: ERR code of the last DSKIO failure,
 ; `write_sector`, which clobber every register.
 GP_SRC          equ     $EFC7   ; DISK-ONLY: pass cursor into FSECTOR_BUF (2)
 GP_LEFT         equ     $EFC9   ; DISK-ONLY: record bytes still to move (2 B)
-; --- D-PARTIAL: COLOR's shadow colour pair (2026-09-08) ----------------------
-; `COLOR 7,99` must leave the foreground UNCHANGED: both references reject the statement
-; atomically. COLOR writes the fg/bg here and its commit copies them out
-; (overflow/scrstmt.asm scr_color / scc_apply), so nothing reaches the real sysvars until the
-; statement has committed, which makes every failure path atomic.
-; FORCLR ($F3E9) and BAKCLR ($F3EA) are adjacent, so both ride one 16-bit load. BDRCLR is
-; not shadowed: the border is stored last and nothing between that store and the commit
-; can fail.
-CLR_SAVE        equ     WSTX   ; fg+bg, in flight across a COLOR statement (2)
-                                ; WSTX, held across COLOR's arguments
 ; --- DEF FN: the running call's formals ---------------------------------------
 ; They live in PARM1 ($F6E8), not in the variable table: `X=5 : P=VARPTR(X) : DEF FNA(X)=PEEK(P)` reads 5 on both
 ; references. PRMSTK ($F6E4), PRMLEN ($F6E6), PRMLN2 ($F74E) and PARM2 ($F750) are used as there too
@@ -1428,7 +1410,7 @@ ZB_HOST_SIG     equ     $425A   ; NOT-A-CELL: "ZB", little-endian
 SUBSLOT2        equ     $FD0B   ; unused: no code reads or writes it (1 B)
 GRP_HDR         equ     GRPHED  ; 1 = a CHR$(1) header is pending on the GRP: channel (the next byte draws
                                 ; glyph byte-64), or held back by OUTDLP for a non-MSX printer. Cleared by OPEN
-                                ; "GRP:"; overflow/grpprt.asm and bios_outdlp keep it. One flag, shared with CHPUT's
+                                ; "GRP:"; GRPPRT and bios_outdlp keep it. One flag, shared with CHPUT's
                                 ; CNVCHR, as on the VG-8020 and CF-3300 (1 B)
                                 ; Evidence: evidence/GRPHDR_run1.out.
 CLPRIM          equ     $F38C   ; MSX work area: the BIOS's RAM inter-slot call primitive, copied there at boot;
@@ -1493,19 +1475,7 @@ OVF_IDX_INTTEST   equ 1      ; the interrupt self-test tenant (overflow/overflow
 ; Page-1 dispatch. Index 0 (not listed here) is the page-1 ping (overflow/overflow.asm ovf_p1_ping).
 ; Evidence: docs/spec-basic-overflow-rom-mathpack.md §2.
 OVF_ENTRY_BASE_P1 equ $4010  ; overflow ROM page-1 jp-table base (the disk $4010 DSKIO convention)
-OVF_IDX_MATH      equ 1      ; the math functions (overflow/mathfn.asm), C = which one: fn_math (basic/expr.asm)
-EV_MATH_SQR       equ 6      ; which one: SQR's row in ev_optab (basic/str-engine.asm); RND SIN LOG EXP COS TAN ATN follow it
-EV_MATH_POW       equ 14     ; and `^`: op_pow (basic/float-arith.asm)
-OVF_IDX_TITLE     equ 2      ; title_tenant (overflow/title.asm): the startup header (show_title + banner_text,
-                                ; basic/title.asm). page 1, because its only edge is CHPUT, which is
-                                ; page-0 BIOS and so invisible to a page-0 tenant. No arguments, no result, no
-                                ; RAM state. Only basic/title.asm `show_title` computes IX =
-                                ; OVF_ENTRY_BASE_P1 + 3*OVF_IDX_TITLE.
-OVF_IDX_GRPPRT    equ 3      ; grpprt_tenant (overflow/grpprt.asm): one byte of PRINT # to OPEN "GRP:",
-                                ; E = the byte. page 1: it CALSLTs the graphics tenant's plot on this ROM's
-                                ; page 0 (BIOS is page 0).
-OVF_IDX_SCRSTMT   equ 4      ; scr_tenant (overflow/scrstmt.asm): SCREEN / COLOR / WIDTH / KEY, C = the token, HL = the cursor; DE / HL out = the
-                                ; main continuation (main's ex_scr). page 1, calling main back through p1cb.
+OVF_IDX_MCL       equ 1      ; mcl_tenant (overflow/mcl.asm): DRAW and PLAY, C = the token, HL = the text, in and out
 ; EXBRSA ($FAF8): the published MSX2 work-area cell for the MSX2 SUB-ROM slot id. Not written: it belongs to the
 ; real MSX2 SUB-ROM, ours is its own (marker "ZB"), and both MSX1 references leave it 0. Our dispatch uses
 ; OVF_SLOT. Kept as a documented address (MSX2 TH work-area map).

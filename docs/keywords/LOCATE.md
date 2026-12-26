@@ -129,8 +129,7 @@ writes is not the same.
 
 ## Where it lives
 
-`ex_locate`, `loc_next` (one argument) and `loc_apply` (the clamp) in
-[basic/locate.asm](../../basic/locate.asm).
+`ex_locate` in [basic/locate.asm](../../basic/locate.asm). The cursor moves with the BIOS's [`POSIT`](../bios/POSIT.md), as on the references.
 
 ## Related concepts
 

@@ -63,25 +63,15 @@ loc_cur:
                 jr      loc_apply
 loc_end:                                    ; `LOCATE 5,3X` moves nothing, but text after the
                 call    stmt_must_end       ; third argument is met after the move, as on the VG-8020
-loc_apply:                                  ; past an edge is on the edge
-                pop     de
-                ld      a,(LINLEN)
+loc_apply:
+                ex      (sp),hl             ; H = the column, L = the row
+                inc     h
+                inc     l
+                call    $00C6               ; POSIT: past an edge is on the edge
+                ld      a,(CSRX)
                 dec     a
-                cp      d
-                jr      c,loc_col_set
-                ld      a,d
-loc_col_set:
                 ld      (TTYPOS),a
-                inc     a
-                ld      (CSRX),a
-                call    crt_rows
-                dec     a
-                cp      e
-                jr      c,loc_row_set
-                ld      a,e
-loc_row_set:
-                inc     a
-                ld      (CSRY),a
+                pop     hl
                 ret
 
 

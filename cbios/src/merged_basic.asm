@@ -27,9 +27,6 @@
 ; MERGED_BASIC: see src/main.asm.
 MERGED_BASIC:   equ     1
 
-; The BASIC's build switches, before C-BIOS: its code in C-BIOS's padding tests them.
-                include "basic/switches.inc"
-
 ; The BASIC's code in C-BIOS's padding: src/main.asm expands each macro at its site.
 merged_basic_pad_0200   MACRO
                 include "basic/island-0160.asm"

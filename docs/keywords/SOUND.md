@@ -107,7 +107,7 @@ Nothing a program can observe through `FRE` differs.
 
 ## Where it lives
 
-`ex_sound` in [basic/sound.asm](../../basic/sound.asm). The argument checks are
+`ex_sound` in [basic/soundstmt.asm](../../basic/soundstmt.asm). The argument checks are
 the shared byte-argument routine `get_byte_arg` in
 [basic/interp.asm](../../basic/interp.asm). Design notes:
 [spec-basic-audio-play.md](../spec-basic-audio-play.md) §2.1.

@@ -24,8 +24,9 @@ code.
 
 zerobas does the same (D-GRPPRTPOS / D-GRPPRTCR / D-GRPPRTOFF / D-GRPPRTCOL, 2026-11-19): its GRPPRT
 is built on the BIOS's own MAPXYC / TDOWNC / SETC / RIGHTC, as these rules describe the VG-8020's,
-with the SCREEN 2 byte rule above. (BASIC's PRINT # to GRP keeps its own code, measured at BASIC
-level.)
+with the SCREEN 2 byte rule above. BASIC's `PRINT #` to `GRP:` calls it for every character, as on the
+references, a graphic character as CHR$(1) and its letter: CHR$(1) draws nothing and the next call draws the
+graphic character ([evidence/grpheader_probe.out](../../evidence/grpheader_probe.out)).
 
 ## The specification
 

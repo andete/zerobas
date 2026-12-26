@@ -5,7 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 # D-CIRCTC — CIRCLE's trailing comma was NOT a restructure; it is the same delete-and-delegate
 
 > **The design here was replaced on 2026-12-25**: `LINE` and `CIRCLE` draw through the BIOS's pixel calls, and `CIRCLE` counts its dots, in
-> [`overflow/grstmt.asm`](../overflow/grstmt.asm). See [`LINE`](keywords/LINE.md) and [`CIRCLE`](keywords/CIRCLE.md). The measurements still stand.
+> `overflow/grstmt.asm`. See [`LINE`](keywords/LINE.md) and [`CIRCLE`](keywords/CIRCLE.md). The measurements still stand.
 
 **Date:** 2026-08-24, from `14fd9a5`. **Fix:** delete CIRCLE's bespoke
 trailing-comma check at `cpt_asp_done` in

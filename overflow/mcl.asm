@@ -5,11 +5,17 @@
 ;
 ; mcl.asm -- DRAW and PLAY, in our overflow ROM's page 1: one reader for the strings of both, and their commands.
 ;
-; Entered from scr_tenant (overflow/scrstmt.asm), with its contract: C = the statement's token, HL = on it, out: DE = where
-; main goes on. Main's routines are called through p1cb; a raise there never comes back, from any depth.
+; Entered from main's ex_draw and ex_play: C = the statement's token, HL = the text, in and out. Main's routines are called through p1cb; a raise there never comes back, from any depth.
 ;
 ; The published cells: MCLTAB, the commands of the statement that runs; MCLFLG, 0 for DRAW and $FF for PLAY; MCLLEN and MCLPTR, what is
 ; left of the string. X keeps the string it leaves on the stack: MCLPTR, then MCLLEN with a 1 below it; a word 0 ends them.
+
+; C = the statement's token.
+mcl_tenant:
+                ld      a,c
+                cp      DRAW_TOKEN
+                jp      z,dr_draw
+                jp      pl_play
 
 MCL_LFTQ        equ     $00F6
 MCL_PUTQ        equ     $00F9
@@ -182,7 +188,7 @@ mcl_val:
 mcl_minus:
                 call    mcl_need
                 call    mcl_val
-                jp      gr_c_neg_de
+                jp      neg_de
 ; Digits only. Keeps BC.
 mcl_digits:
                 ld      de,0
@@ -367,7 +373,7 @@ dr_h:
 dr_minus:
                 push    af
                 call    dr_scale
-                call    gr_c_neg_de
+                call    neg_de
                 pop     af
                 ret
 ; A step from the last point: HL in x, DE in y, turned by A's angle; at dr_dir A = turns of its own.
@@ -382,7 +388,7 @@ dr_turn:
                 jr      c,dr_turned
                 ex      de,hl
                 push    af
-                call    gr_c_neg_de
+                call    neg_de
                 pop     af
                 jr      dr_turn
 dr_turned:
@@ -402,7 +408,8 @@ dr_to:
                 push    af
                 push    bc
                 push    de
-                call    nc,gr_c_line
+                ld      ix,p0_gr_c_line
+                call    nc,p1cb
                 pop     de
                 pop     bc
                 pop     af
@@ -453,11 +460,11 @@ dr_sc_add:
                 ex      de,hl
                 bit     7,d
                 jr      z,dr_sc_quarter
-                call    gr_c_neg_de
+                call    neg_de
                 bit     7,d
                 jr      nz,dr_sc_quarter
                 call    dr_sc_quarter
-                jp      gr_c_neg_de
+                jp      neg_de
 dr_sc_quarter:
                 srl     d
                 rr      e
@@ -900,3 +907,22 @@ pl_d_end:
 pl_semis:       db      10,12,1,3,5,6,8     ; A to G
 ; The tones of octave 1, C to B, with the B in front and the C behind for a flat C and a sharp B. An octave up is half of it, rounded.
 pl_tones:       dw      $0714,$0D5D,$0C9C,$0BE7,$0B3C,$0A9B,$0A02,$0973,$08EB,$086B,$07F2,$0780,$0714,$0D5D
+
+; Z iff `,` is next, HL past blanks, A = (HL); BC, DE, IX kept.
+scr_skip_comma:
+                call    ovf_skipsp
+                cp      ','
+                ret
+
+; ovf_skipsp: HL past blanks, tabs and line feeds; A = what stands there. Keeps the rest.
+ovf_skipsp_inc:
+                inc     hl
+ovf_skipsp:
+                ld      a,(hl)
+                cp      ' '
+                jr      z,ovf_skipsp_inc
+                cp      9
+                jr      z,ovf_skipsp_inc
+                cp      10
+                jr      z,ovf_skipsp_inc
+                ret

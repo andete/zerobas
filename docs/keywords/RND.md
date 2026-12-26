@@ -299,12 +299,8 @@ of its own.
 
 ## Where it lives
 
-- Main ROM: `fn_rnd` in [basic/expr.asm](../../basic/expr.asm) has the argument made a
-  double and calls the overflow ROM. `clear_vars` in
-  [basic/vars.asm](../../basic/vars.asm) resets the state on `RUN`, `NEW` and
-  `CLEAR`.
-- Overflow ROM: `fp_rnd` in [overflow/fp_rnd.asm](../../overflow/fp_rnd.asm) steps,
-  restarts or repeats the sequence.
+- `fn_rnd` in [basic/math-rnd.asm](../../basic/math-rnd.asm) steps, restarts or repeats the sequence.
+- `clear_vars` in [basic/vars.asm](../../basic/vars.asm) resets the state on `RUN`, `NEW` and `CLEAR`.
 
 ## Tests that cover it
 

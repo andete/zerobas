@@ -88,7 +88,7 @@ part. Each corresponds to a confidently wrong row the sweep produced.
       (an included body can open with a `jr z,<label>` above its first label).
 
   (19) A label after a pin pad is a pinned entry, also when the pad sits under
-      `IF BASICINT_PINS ... ENDIF` (see pad_pinned()).
+      `IF ... ENDIF` (see pad_pinned()).
 
   (21) The tail of an `IF ... ENDIF` is decided by its arms (see _last_code()).
       An include whose whole body is a conditional used to read as a span that
@@ -653,7 +653,7 @@ def pad_pinned(spans):
     for order in spans.seq.values():
         for a, b in zip(order, order[1:]):
             code = [c.strip() for c in spans.nodes.get(a, []) if c.strip()]
-            # a pad under `IF BASICINT_PINS` is closed by an ENDIF: the pad is
+            # a pad under an `IF` is closed by an ENDIF: the pad is
             # still the last thing that emits, and the entry after it still pinned
             while code and Spans._ENDIF.match(code[-1]):
                 code.pop()
@@ -951,7 +951,7 @@ def main(argv):
     missing = [t for t in tenants if t not in s.nodes]
     if missing:
         sys.exit(f"FAIL: sub entry-table seeds do not resolve to labels: {missing}")
-    if len(tenants) < 7:
+    if len(tenants) < 3:
         sys.exit(f"FAIL: only {len(tenants)} sub tenants parsed from the entry "
                  f"tables -- the table scrape broke, seeds would be vacuous")
     # (10) The entry tables themselves are reached by address arithmetic.

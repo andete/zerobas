@@ -101,14 +101,12 @@ dfv_next:
                 ld      a,(hl)
                 cp      ','
                 jr      z,dfv_next
-    IF BASICINT_PINS
                 jr      dfv_close
 ; $54F7: where MS-BASIC turns the program's line addresses into numbers for a tokenised save; a disk ROM's SAVE calls it.
 ; Ours has done that before H.BINS.
                 ds      $54F7 - $, $00
                 ret
 dfv_close:
-    ENDIF
                 rst     $08
                 db      ')'
 dfv_done:
@@ -198,12 +196,12 @@ fn_formal:
                 call    var_store_val
                 jr      fn_arg_done
 
-    IF BASICINT_PINS
 ; $5597, MS-BASIC's GETYPR: the type in VALTYP as flags (a disk ROM's FIELD, LSET, RSET and MKI$ family)
+CIRCLE_PART     defl    4
+                include "basic/circle.asm"
                 ds      $5597 - $, $00
                 rst     $28
                 ret
-    ENDIF
 fn_arg_str:
                 push    hl
                 call    str_own             ; HL = its temporary

@@ -326,35 +326,26 @@ clrspr_attr_8:
 ; Output   : NAMBAS, CGPBAS, LINLEN, SCRMOD, OLDSCR
 ; Registers: All
 initxt:
-                ; Disable video output.
-                call    disscr
-
-                ; New screen mode.
-                ld      a,$00
-                ld      (SCRMOD),a
-                ld      (OLDSCR),a
-
-                ; Line length.
                 ld      a,(LINL40)
                 ld      (LINLEN),a
-
-                ; Cursor position: top-left.
-                ld      a,1
-                ld      (CSRY),a
-                ld      (CSRX),a
-
-                ; Table base addresses.
                 ld      hl,(TXTNAM)     ; name table
                 ld      (NAMBAS),hl
                 ld      hl,(TXTCGP)     ; pattern table
                 ld      (CGPBAS),hl     ; ATRBAS and PATBAS stay as they were
-
-                ; Update VDP regs and VRAM.
-                call    chgclr
+                xor     a
+                ld      (OLDSCR),a
+                call    init_mode
                 call    settxt
-                call    cls             ; and the function key line
+                call    cls             ; the cursor home, and the function key line
                 call    init_font       ; stays whole if tables overlap
-                jp      chgmod_finish
+                jr      init_done
+
+; INITXT, INIT32, INIGRP and INIMLT start here: the screen off, A = the new
+; mode, and its colours.
+init_mode:
+                ld      (SCRMOD),a
+                call    disscr
+                jp      chgclr
 
 ;--------------------------------
 ; $006F INIT32
@@ -363,36 +354,32 @@ initxt:
 ; Output   : NAMBAS, CGPBAS, LINLEN, SCRMOD, OLDSCR
 ; Registers: All
 init32:
-                ; Disable video output.
-                call    disscr
-
-                ld      a,$01           ; SCREEN1
-                ld      (SCRMOD),a
-                ld      (OLDSCR),a
-
-                ld      a,1
-                ld      (CSRY),a
-                ld      (CSRX),a
-
-                call    chgclr
-
+                ld      a,(LINL32)
+                ld      (LINLEN),a
                 ld      hl,(T32NAM)
                 ld      (NAMBAS),hl
                 ld      hl,(T32CGP)
                 ld      (CGPBAS),hl
-                ld      hl,(T32PAT)
-                ld      (PATBAS),hl
+                ld      a,1             ; SCREEN1
+                ld      (OLDSCR),a
+                call    init_mode
                 ld      hl,(T32ATR)
-                ld      (ATRBAS),hl
-
-                ld      a,(LINL32)
-                ld      (LINLEN),a
-
+                ld      de,(T32PAT)
+                call    init_sprites
                 call    sett32
-                call    cls             ; and the function key line
+                call    cls             ; the cursor home, and the function key line
                 call    init_font
+; The end of a mode with sprites: they are put away, and the screen is on again.
+init_sprites_done:
                 call    clrspr_attr_spritemode1
+init_done:
                 jp      chgmod_finish
+
+; The sprites' tables: HL = the attributes, DE = the patterns.
+init_sprites:
+                ld      (ATRBAS),hl
+                ld      (PATBAS),de
+                ret
 
 ;--------------------------------
 ; $0072 INIGRP
@@ -401,13 +388,8 @@ init32:
 ; Output   : PATBAS, ATRBAS, SCRMOD; on MSX2 also NAMBAS, CGPBAS
 ; Registers: All
 inigrp:
-                ; Disable video output.
-                call    disscr
-
-                ld      a,$02
-                ld      (SCRMOD),a
-
-                call    chgclr
+                ld      a,2
+                call    init_mode
 
                 ld      hl,(GRPNAM)
                 call    setwrt
@@ -422,15 +404,12 @@ inigrp_lp:
                 ei
 
                 ld      hl,(GRPATR)
-                ld      (ATRBAS),hl
-
-                ld      hl,(GRPPAT)
-                ld      (PATBAS),hl
+                ld      de,(GRPPAT)
+                call    init_sprites
 
                 call    setgrp
                 call    cls_screen2     ; the tables, then the sprites
-                call    clrspr_attr_spritemode1
-                jp      chgmod_finish
+                jr      init_sprites_done
 
 ;------------------------------
 ; $0075 INIMLT
@@ -439,13 +418,8 @@ inigrp_lp:
 ; Output   : PATBAS, ATRBAS, SCRMOD; on MSX2 also NAMBAS, CGPBAS
 ; Registers: All
 inimlt:
-                ; Disable video output.
-                call    disscr
-
-                ld      a,$03
-                ld      (SCRMOD),a
-
-                call    chgclr
+                ld      a,3
+                call    init_mode
 
                 ld      hl,(MLTNAM)
                 call    setwrt
@@ -472,14 +446,12 @@ inimlt_loop3:
                 ei
 
                 ld      hl,(MLTATR)
-                ld      (ATRBAS),hl
-                ld      hl,(MLTPAT)
-                ld      (PATBAS),hl
+                ld      de,(MLTPAT)
+                call    init_sprites
 
                 call    setmlt
                 call    cls_screen3     ; the patterns, then the sprites
-                call    clrspr_attr_spritemode1
-                jp      chgmod_finish
+                jr      init_sprites_done
 
 ;------------------------------
 ; $0078 SETTXT
@@ -487,27 +459,9 @@ inimlt_loop3:
 ; Input    : TXTNAM, TXTCGP
 ; Registers: All
 settxt:
-
-                ld      a,(RG0SAV)
-                and     $01             ; only bit 0, external video
-                ld      b,a
-                ld      c,0
-                call    wrtvdp          ; write VDP R#0
-
-                ld      a,(RG1SAV)
-                and     $E7             ; MASK 11100111
-                or      $10
-                ld      b,a
-                inc     c
-                call    wrtvdp          ; write VDP R#1
-
-                ; Set the VDP base address registers.
+                ld      l,$10           ; M1
                 ld      de,TXTNAM
-                ; MSX1 sets all five, MSX2 only the name and pattern
-                ; generator tables.
-                jr      set_base_5
-
-; Switches VDP to TEXT2 mode (SCREEN 0, WIDTH 80).
+                jr      set_mode
 
 ;------------------------------
 ; $007B SETT32
@@ -515,21 +469,9 @@ settxt:
 ; Input    : T32NAM, T32COL, T32CGP, T32ATR, T32PAT
 ; Registers: All
 sett32:
-                ld      a,(RG0SAV)
-                and     $01             ; only bit 0, external video
-                ld      b,a
-                ld      c,0
-                call    wrtvdp          ; write VDP R#0
-
-                ld      a,(RG1SAV)
-                and     $E7             ; MASK 11100111
-                ld      b,a
-                inc     c
-                call    wrtvdp          ; write VDP R#1
-
-                ; Set the base address registers.
+                ld      l,0
                 ld      de,T32NAM
-                jr      set_base_5
+                jr      set_mode
 
 ;------------------------------
 ; $007E SETGRP
@@ -539,21 +481,13 @@ sett32:
 setgrp:
                 ld      a,(RG0SAV)
                 or      $02             ; M3 = 1
-                ld      b,a
-                ld      c,0
-                call    wrtvdp          ; write VDP R#0
-
-                ld      a,(RG1SAV)
-                and     $E7             ; MASK 11100111
-                ld      b,a
-                inc     c
-                call    wrtvdp          ; write VDP R#1
-
-                ; Set the base address registers. This works because GRPNAM,
+                ld      l,0
+                call    set_mode_regs
+                ; The base address registers. This works because GRPNAM,
                 ; GRPCOL, GRPCGP, GRPATR and GRPPAT are in same order as the
                 ; VDP base address registers.
                 ld      de,GRPNAM
-                ld      c,2
+                inc     c               ; 2
 
                 xor     a
                 call    set_base_address
@@ -564,9 +498,7 @@ setgrp:
                 xor     a
                 call    set_base_address
                 xor     a
-                call    set_base_address
-
-                ret
+                jr      set_base_address
 
 ;------------------------------
 ; $0081 SETMLT
@@ -574,23 +506,28 @@ setgrp:
 ; Input    : MLTNAM, MLTCGP, MLTCOL, MLTATR, MLTPAT
 ; Registers: All
 setmlt:
+                ld      l,$08           ; M2
+                ; TODO: Should we ignore MLTCOL?
+                ld      de,MLTNAM
+
+; The mode L, and the base address registers from the table at DE.
+set_mode:
                 ld      a,(RG0SAV)
                 and     $01             ; only bit 0, external video
+                call    set_mode_regs
+                jr      set_base_5
+
+; VDP R#0 := A, and the mode bits of R#1 := L. Out: C = 1. Keeps DE.
+set_mode_regs:
                 ld      b,a
                 ld      c,0
                 call    wrtvdp
-
                 ld      a,(RG1SAV)
-                and     $E7
-                or      $08             ; M2 = 1
+                and     $E7             ; MASK 11100111
+                or      l
                 ld      b,a
                 inc     c
-                call    wrtvdp
-
-                ; Set the base address registers.
-                ; TODO: Should we ignore MLTCOL?
-                ld      de,MLTNAM
-                ; fall through
+                jp      wrtvdp
 
 ;------------------------------
 ; Set the VDP base address registers R#2 to R#6 from a table of five
@@ -666,7 +603,9 @@ set_base_address_table:
 ;            FORCLR, and moves GRPACX on; CR moves to the next text line
 ; Input    : A - the character
 ; Registers: none
-; Remark   : A glyph pixel is drawn as SETC sets one, moving with RIGHTC,
+; Remark   : A 1 announces a graphic character: $40-$5F after it are
+;            glyphs $00-$1F.
+;            A glyph pixel is drawn as SETC sets one, moving with RIGHTC,
 ;            and down with TDOWNC after each line; it is a pixel where
 ;            MAPXYC takes pixels (SCREEN 2 and 4; on MSX2 also 0 and 1),
 ;            else a 4x4 block, and GRPACX then moves on by 32 instead of 8.
@@ -681,6 +620,9 @@ grpprt:
                 push    hl
                 push    de
                 push    bc
+                call    cnvchr
+                jr      nc,grpprt_end   ; the 1 before a graphic character
+                jr      nz,grpprt_char  ; a graphic character
                 cp      $20
                 jr      nc,grpprt_char
                 cp      $0D
@@ -766,48 +708,7 @@ grpprt_step:
 
 init_vdp:
                 in      a,(VDP_STAT)    ; reset latch
-
-                ld      bc,$0000        ; R#0
-                call    wrtvdp
-                ld      bc,$E001        ; R#1
-                call    wrtvdp
-                ld      bc,$0002        ; R#2
-                call    wrtvdp
-                ld      bc,$8003        ; R#3
-                call    wrtvdp
-                ld      bc,$0104        ; R#4
-                call    wrtvdp
-
-                ld      a,1
-                ld      (CSRY),a
-                ld      (CSRX),a
-                call    cls_screen1
-
-                ld      a ,$00
-                ld      hl,$0800
-                ld      bc,$0800
-                call    filvrm
-
-                ; for screen 1 color table
-                ld      a ,$F5
-                ld      hl,$2000
-                ld      bc,$0020
-                call    filvrm
-
-; PatGenTbl
-;        76543210 76543210
-;        00000100 00000000
-;             04h      00h
-
-                ld      bc,$F507        ; R#7
-                call    wrtvdp
-
-                ld      hl,B_Font
-                ld      de,$0800
-                ld      bc,$0800
-                call    ldirvm
-
-                ret
+                jp      init32
 
 ;------------------------------
 ; Initialise font.

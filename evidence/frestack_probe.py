@@ -40,8 +40,8 @@ ROWS = [("A=" + e) for e in EXPR] + STMT
 # What ours still holds in these, where the references hold the number in the .out file.
 KNOWN = {"A=POINT(FRE(0)*0,1)": 14, "A=POINT(1,FRE(0)*0)": 16, "A=VARPTR(R(FRE(0)*0))": 18, "PRINTTAB(FRE(0)*0)": -2, "PRINTSPC(FRE(0)*0)": -2,
         
-         "POKE&HE001,FRE(0)*0": 2, "COLORFRE(0)*0+15": 24, "WIDTHFRE(0)*0+37": 22, "DIMZ9(FRE(0)*0)": 6,
-         "KEY1,STR$(FRE(0))": 36, "CLEARFRE(0)*0+500": -2}
+         "POKE&HE001,FRE(0)*0": 2, "DIMZ9(FRE(0)*0)": 6,
+         "KEY1,STR$(FRE(0))": 12, "CLEARFRE(0)*0+500": -2}
 TCL = """set renderer none; set sound_driver null; set throttle off; set save_settings_on_exit false
 set f [open {%s} w]; fconfigure $f -buffering line; set on 0
 debug set_bp 0xE000 {} {if {$on} {puts $f "S [reg SP]"}}

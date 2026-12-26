@@ -166,7 +166,7 @@ hook_call:
 hook_jp:        jp      (hl)
 basicint_play:                              ; $73E5's (basic/field.asm): HL on PLAY's text
                 ld      c,PLAY_TOKEN
-                call    scr_call
+                call    ex_play
 bp_ret:
                 ret                         ; back to the game's `call $73E5`
 ; arl_getbyte -- the next byte of the file in use, whose block it is, on
@@ -251,9 +251,9 @@ pnum_fit:
 ; expression at HL; out as ms_fname (FILNAM, HL past the expression, A = D = the drive).
 ; Measured: evidence/AE_nmscalbas_ref.out.
                 include "basic/strjoin.asm"
-    IF BASICINT_PINS
+CIRCLE_PART     defl    8
+                include "basic/circle.asm"
                 ds      $6A0E - $, $00
-    ENDIF
 ms_namfil:                                  ; $6A0E
                 jp      file_name
 ; A statement handler: page 1 is always BASIC's when it runs, and ex_on / ex_ff_stmt reach it by `jp`.
@@ -306,11 +306,9 @@ fmz_lp:
 ; mode byte at it, flags `and a`'s (Z: not open), BC kept. A disk ROM's LOF / LOC (the NMS 1200's) calls it
 ; (CALBAS). Measured on the reference: evidence/AE_nmscalbas_ref.out (DE comes back 4 there, kept here).
 ; Body: ms_blk (basic/nisrc.inc). The blocks around it are ordered to put a boundary here.
-    IF BASICINT_PINS
                 ds      $6A6D - $, $00
 ms_filidx:                                  ; $6A6D
                 jp      ms_blk
-    ENDIF
 ; vlf_value: A = type (2/4/8), HL = a value field -> FACTYP = A, DE = the int16
 ; (type 2) or FAC = the float. ev_f_arr (arrays.asm) joins
 ; here with an array element's address.
@@ -397,15 +395,13 @@ arye_add:
                 add     hl,bc
                 ex      af,af'
                 dec     a
-    IF BASICINT_PINS
                 jr      z,arye_size
                 jr      arye_lp
+CIRCLE_PART     defl    5
+                include "basic/circle.asm"
                 ds      $6AFA - $, $00
                 jp      ms_open0            ; $6AFA: file 0 opened for a disk ROM (basic/mschan.inc)
 arye_size:
-    ELSE
-                jr      nz,arye_lp
-    ENDIF
                 ld      a,(VARTYPE)         ; the element's size
                 ld      b,a
                 ex      de,hl
@@ -422,13 +418,10 @@ ary_done:
 
 ; MS-BASIC's "close file A" location: a disk ROM's BINS calls it (CALBAS) once the program is written, the
 ; NMS 1200's among them. Body: ms_close_a (basic/pubent-getbyt.inc).
-    IF BASICINT_PINS
                 ds      $6B24 - $, $00
                 jp      ms_close_a          ; $6B24
-    ENDIF
 
 ; Reached only from ex_on (basic/program.asm, page 1) by `jp c`.
-    IF TRAPS_T5
 ; --- ON INTERVAL = <expr> GOSUB [<line>] -----------------------------------------
 ex_on_interval:
                 call    skip_spaces
@@ -442,7 +435,6 @@ ex_on_interval:
                 ld      (INTCNT),de         ; starts over from it
                 ld      bc,1*256 + (low (ZTRAP+ZTI_INTERVAL*ZTRAP_ENTSZ+1))
                 jp      on_gosub            ; (basic/program.asm)
-    ENDIF
 
 ; Fixed address $6CF3: games drop BLOAD,R's return address and `jp $6CF3`, the reference's continuation,
 ; which then runs the rest of the statement as a `ret` would. Ours is load_handoff's tail (lh_back).
@@ -458,18 +450,14 @@ ev_f_nonlet_far:
                 jp      z,ev_f_time
                 cp      INPUT_TOKEN         ; INPUT$: a `$` follows the token
                 jp      z,str_eval_maybe_inputd
-    IF G8_RESIDENT
                 cp      VDP_TOKEN           ; $C8 -> VDP(n) (graphics G8, graphics.asm)
                 jp      z,ev_f_vdp
-    ENDIF
                 cp      BASE_TOKEN          ; $C9 -> BASE(n) function
                 jp      z,ev_f_base
                 cp      PLAY_TOKEN          ; $C1 -> PLAY(n) background-queue status
                 jp      z,ev_f_play
-    IF G7_RESIDENT
                 cp      SPRITE_TOKEN        ; SPRITE$: a `$` follows the token
                 jp      z,ev_f_sprite
-    ENDIF
                 jp      evnl_digits
 evnf_not:
 ; NOT where an operand of another operator begins: `2*NOT 0`, `2+NOT 0=0`, `-NOT 0=1`. The VG-8020
@@ -554,9 +542,11 @@ fn_dskf:
                 ld      de,(FAC+2)          ; DE = free cluster count
                 ret
 ; MS-BASIC's close-all location; the body is ms_clsall (basic/pubent-ptrget.inc, where there is room).
-    IF BASICINT_PINS
-                ds      $6C1C - $, $00
+    IF NOT DEFINED MSX2_BASIC
+SCREEN_PART     defl    2
+                include "basic/screenmsx1.asm"
     ENDIF
+                ds      $6C1C - $, $00
 ms_ptrfil0:                                 ; $6C1C
                 jp      ms_clsall
 
@@ -582,11 +572,11 @@ zb_error:
 
 
                 include "basic/strstore.asm"
-    IF BASICINT_PINS
+CIRCLE_PART     defl    2
+                include "basic/circle.asm"
                 ds      $6CF3 - $, $00
 basicint_6cf3:
                 jp      lh_back
-    ENDIF
 
                 include "basic/fileopen.inc"
                 include "basic/mschan.inc"
@@ -663,11 +653,11 @@ ich_ok:
                 pop     hl
                 ret
 
-    IF BASICINT_PINS
+CIRCLE_PART     defl    7
+                include "basic/circle.asm"
                 ds      $6E41 - $, $00
 ms_bakuback:                                ; $6E41: past MS-BASIC's H.BAKU call (basic/fileitem.asm)
                 jp      din_bk
-    ENDIF
 
 ; --- sid_byte: INPUT$'s next byte: a file's, or without a file the next key ---------
 ; Source: CHGET $009F, the BIOS "wait for a character" entry (MSX2 Technical Handbook BIOS list); page 0,
@@ -684,6 +674,8 @@ sid_byte:
 ; BSAVE and BLOAD. MS-BASIC has the return of their name parse at $6E95 and $6EC9: a disk ROM knows the statement by that word (H.PARD's
 ; stack word 3) and puts its own there. What comes back here is for the tape. Below it, where the disk ROM's `ret` goes: the rest of the line.
 ; Measured on MSX BASIC 1.0 and 2.x (evidence/AE_pardret_ref.out).
+CIRCLE_PART     defl    10
+                include "basic/circle.asm"
                 ds      $6E92 - $, $00
 bsv_name:                                   ; (from ex_bsave, basic/filestmt.asm)
                 call    file_name
@@ -698,10 +690,10 @@ ex_bload:
                 inc     d                   ; $6EC9
                 jr      nz,bsv_other
                 jp      tap_bload
-    IF BASICINT_PINS
+CIRCLE_PART     defl    11
+                include "basic/circle.asm"
                 ds      $6EF4 - $, $00
                 jp      ms_bload_end        ; $6EF4: a disk ROM goes on here after a BLOAD (basic/program.asm)
-    ENDIF
 
 ; OPEN, CLOSE, MAXFILES, SAVE, LOAD and MERGE are in basic/filestmt.asm.
 
@@ -713,15 +705,11 @@ ex_bload:
 ; statement works with, 0 = none, as in MS-BASIC. A disk's file has an MSX-DOS FCB in the disk ROM besides.
 ; ===========================================================================
 
-    IF BASICINT_PINS
                 ds      $6F0B - $, $00
                 jp      zb_frmqnt           ; $6F0B: an address of BLOAD or BSAVE, for a disk ROM: HL the text, DE = it
-    ENDIF
-    IF BASICINT_PINS
                 ds      $6F1D - $, $00
 basicint_6f1d:
                 jp      fdv_name            ; $6F1D: where MS-BASIC's name parse goes on after H.POSD (the
-    ENDIF                                   ; NMS 1200 writes `inc sp / inc sp / jp $6F1D` there)
 
 ; --- fch_check -- a rejected channel number, dispositioned as the reference does ---
 ; (docs/spec-basic-badfnum-channel-class.md §2a.)
@@ -837,7 +825,6 @@ fcla_next:
 ; present; docs/spec-basic-dkname.md). See basic/PROVENANCE.md §NAME.
 ; Evidence: evidence/nameexist_probe.py, evidence/sweep_tranche65.py.
 
-    IF BASICINT_PINS
 ; ex_new. The copy in basic/program.asm is the ELSE arm.
 ex_new:
                 ; NEW takes no argument: `20 NEW 1` is `Syntax error in 20` and the
@@ -847,5 +834,4 @@ ex_new:
                 call    clear_vars
                 call    new_prog
                 jp      repl
-    ENDIF
 

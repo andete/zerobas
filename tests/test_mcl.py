@@ -63,6 +63,10 @@ def ticks(tempo, length, dots):
 def run():
     subprocess.run(["pasmo", "-I", "overflow", "--bin", "overflow/overflow.asm", ROM, SYM], cwd=ROOT, check=True, capture_output=True)
     m = Machine(ROM, SYM, rom_base=0)
+
+    def neg_de(mm):                         # the main ROM's
+        mm.cpu.de = -mm.cpu.de & 0xFFFF
+    m.trap("neg_de", neg_de)
     bad = n = 0
 
     def check(ok, what):
@@ -78,7 +82,7 @@ def run():
         got = signed(m.call("dr_scale", de=k & 0xFFFF).de)
         check(got == want, f"DRAW: {k} at S{s} is {got}, not {want}")
 
-    m.trap("gr_c_line", lambda mm: line.append((signed(mm.cpu.bc), signed(mm.cpu.de))))
+    m.trap("p1cb", lambda mm: line.append((signed(mm.cpu.bc), signed(mm.cpu.de))))
     for (dx, dy), a, (wx, wy) in TURN:
         for flag, drawn, kept in ((0, True, True), (0x80, False, True), (0x40, True, False), (0xC0, False, False)):
             line = []

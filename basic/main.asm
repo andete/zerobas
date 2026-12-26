@@ -193,7 +193,6 @@ mft_no:
                 jr      out_of_memory
 
 ; --- ms_todbl (basic/pubent-math.inc's; it sits here for room) -------------------
-    IF BASICINT_PINS
 ; $3042: DAC becomes a double by zeroing its last four bytes; VALTYP 8, A = 8. Measured: a single,
 ; a double and an integer in DAC alike keep DAC+0..3 and lose DAC+4..7.
 ms_todbl:
@@ -201,7 +200,8 @@ ms_todbl:
                 ld      (DAC+4),hl
                 ld      (DAC+6),hl
                 jp      fac_is_dbl
-    ENDIF
+
+                include "basic/paint.asm"
 
 ; Low-region overflow guard: the tenants must not reach the $4000 header. An
 ; overrun would make the `ds` below negative (pasmo warns and emits nothing), so
@@ -269,7 +269,6 @@ __MEAS_LOW_END:
                 include "basic/numwrite.asm"
 
 ; CLS and the end of KEY LIST (ex_cls, key_list).
-; SCREEN / COLOR / WIDTH / KEY are overflow ROM statements (overflow/scrstmt.asm).
                 include "basic/screen.asm"
 
 
@@ -294,8 +293,6 @@ __MEAS_LOW_END:
                 include "basic/fat.asm"
 
 ; Evidence: tools/promote_scout.py.
-                include "basic/sound.asm"
-                include "basic/title.asm"
 ; mem_set: DE = MEMSIZ, HL = STKTOP. Keeps both.
 mem_set:
                 ld      (STKTOP),hl

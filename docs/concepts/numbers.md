@@ -278,8 +278,7 @@ the two integer conversions `fac_to_int_strict` / `fac_to_int_addr`, and `dac_sn
 the rounding to a single. One
 formatter, [basic/numtext.asm](../../basic/numtext.asm) and
 [basic/numwrite.asm](../../basic/numwrite.asm), makes the text of every number for
-`PRINT`, `STR$` and `PRINT USING`, in the published `FBUFFR`. The maths functions and `^` run in the overflow ROM
-(`overflow/fp_*.asm`) with the project's own constants, never the reference's.
+`PRINT`, `STR$` and `PRINT USING`, in the published `FBUFFR`. The maths functions and `^` are in the `basic/math-*.asm` files ([mathpack.md](../mathpack.md)).
 The design record is [spec-basic-float-core.md](../archive/spec-basic-float-core.md),
 [spec-basic-math-pack.md](../spec-basic-math-pack.md) and
 [mathpack.md](../mathpack.md); where an

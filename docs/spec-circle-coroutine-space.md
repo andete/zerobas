@@ -1,7 +1,7 @@
 # spec — CIRCLE → co-routine eviction (page-1 space reclamation for interrupt-traps)
 
 > **The design here was replaced on 2026-12-25**: `LINE` and `CIRCLE` draw through the BIOS's pixel calls, and `CIRCLE` counts its dots, in
-> [`overflow/grstmt.asm`](../overflow/grstmt.asm). See [`LINE`](keywords/LINE.md) and [`CIRCLE`](keywords/CIRCLE.md). The measurements still stand.
+> `overflow/grstmt.asm`. See [`LINE`](keywords/LINE.md) and [`CIRCLE`](keywords/CIRCLE.md). The measurements still stand.
 
 Status: **✅ LANDED 2026-07-24.** Full re-host complete and gated: `ex_circle` is now a
 thin eval-bounce servicer; the whole grammar walk + angle/aspect float math live in the

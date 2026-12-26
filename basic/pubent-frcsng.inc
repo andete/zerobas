@@ -8,7 +8,6 @@
 ; FRCSNG ($2FB2), the Math-Pack's "DAC to single precision" (MSX2 Technical Handbook, App. 2), for code outside
 ; BASIC: a disk ROM's MKS$ / MKD$ call it with the disk ROM in page 1, so it uses only low-region routines. An
 ; integer in DAC is MS-BASIC's shape (the value at DAC+2), a float the whole DAC; out: DAC the single, VALTYP 4.
-    IF BASICINT_PINS
                 ds      $2FB2 - $, $00
 zb_frcsng:
                 rst     $28
@@ -16,4 +15,3 @@ zb_frcsng:
                 ld      de,(DAC+2)          ; fac_to_sng reads an integer in DE
 zfc_go:
                 jp      fac_to_sng          ; DAC := the single, FACTYP := 4
-    ENDIF

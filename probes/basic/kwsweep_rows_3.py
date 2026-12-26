@@ -496,8 +496,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "and not merely that the statement parsed, and it reads the mode BEFORE "
      "returning to SCREEN 0 because a graphics screen cannot be scraped as text. "
      "FORM:mode"),
-    # SCREEN's second argument is real here (G7_RESIDENT=1, basic/sysvars.inc
-    # `G7_RESIDENT`). RG1SAV ($F3E0, declared) is the VDP register 1 mirror whose bits
+    # SCREEN's second argument is real here. RG1SAV ($F3E0, declared) is the VDP register 1 mirror whose bits
     # 1..0 are the sprite size, so the row prints the mirror at size 3 and again at
     # size 0: the two readings must differ by exactly 3 and agree in every other bit.
     # `SCREEN 1,,99` once applied 99 as the sprite size (basic/screen.asm@25b10e0:121)
