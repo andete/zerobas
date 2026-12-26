@@ -17,8 +17,6 @@
 ; with pasmo 0.5.3, checked against the committed images, catches one that does not.
 ; Each comment names the file the alias came from.
 ; ===========================================================================
-vlf_unset_int   equ     ret_de0
-                                ; (from basic/vars.asm)
 ; (eoi_err5, ON INTERVAL=0's ERR 5, is not here either: basic/trapstmt.asm
 ; jumps to err_illegal itself.)
 ex_donothing    equ     err_illegal

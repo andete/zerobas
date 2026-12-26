@@ -44,7 +44,9 @@ ex_run:
 ; Technical Handbook ch.2). Body: zb_frestr (basic/files.asm).
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    19
+MCL_PART        defl    5
+                include "basic/mcl.asm"
+MCL_PART        defl    17
                 include "basic/mcl.asm"
     ELSE
 MCL_PART        defl    4

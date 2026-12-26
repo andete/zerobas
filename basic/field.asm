@@ -283,6 +283,11 @@ stmt_table:
 ; the start of a block to write (A = 0 the short tone, else the long one). BC, DE and HL are kept; a failure and Ctrl-STOP are Device
 ; I/O error. The first two stand where the references have them: Demonia calls both, with its own pointer in HL.
 ; Evidence: evidence/basicint_tape_probe.py and .out.
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    38
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $72D4 - $, $00
 tap_in:
                 push    bc
@@ -384,6 +389,9 @@ binl_run:
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
 MCL_PART        defl    36
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    16
                 include "basic/mcl.asm"
     ENDIF
                 ds      $73AC - $, $00

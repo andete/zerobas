@@ -782,7 +782,7 @@ EXPRS = [
     "int(-1.5)-fix(-1.5)", "int(1.5)-fix(1.5)", "int(-2)-fix(-2)",
     # --- INT/FIX result-TYPE preservation over DOUBLE operands (review F2,
     # 2026-07-12). The negative-non-integer cases above all crunch to SINGLE
-    # literals, so the evmc_sub1 DOUBLE branch and the single re-narrow were
+    # literals, so INT's DOUBLE branch and the single re-narrow were
     # never distinguished, and the result FACTYP was observationally invisible
     # (a wrong narrow-to-single reprints as E-notation / 6 digits). These
     # DOUBLE operands with >6 integer digits make the result type observable:

@@ -28,10 +28,6 @@ inp_console:
                 jr      z,inp_blank
                 xor     a
                 jp      rdi_start
-; Nothing but blanks typed: the statement ends, and the variables that are left keep their values.
-inp_blank:
-                ld      c,COLON
-                jp      tok_skip_to
 ; inp_more -- the typed line is used up (data_item): `?? ` and another one.
 inp_more:
                 ld      a,'?'
@@ -40,7 +36,10 @@ inp_more:
                 jp      nz,di_item
                 pop     hl                  ; data_item's return
                 pop     hl                  ; the text cursor
-                jr      inp_blank
+; Nothing but blanks typed: the statement ends, and the variables that are left keep their values.
+inp_blank:
+                ld      c,COLON
+                jp      tok_skip_to
 ; inp_end -- every variable has its item (basic/read.asm). DE = the last one's end: a comma, or the line's end.
 inp_end:
                 ld      a,(de)
@@ -130,7 +129,12 @@ isc_slow:
                 call    stop_pause          ; A = 4 (resumed, INTFLG 0) or 3 (CTRL-STOP)
                 cp      3
                 ret     nz                  ; A = 4
-                jr      isc_brk
+isc_brk:
+                xor     a
+                ld      (INTFLG),a          ; consumed, as the VG-8020's interpreter does
+                call    KILBUF
+                ld      hl,(SAVTXT)         ; CONT re-runs this INPUT
+                jp      do_break            ; record, `Break in <line>`, the run over
 ; stop_pause -- STOP's pause, shared by ISCNTC (above) and the run loop (exec_stmt):
 ; INTFLG cleared, then waited on. The pause ends on the NEXT latch, a press OR the
 ; keyboard's auto-repeat with the key still down; the release is not one (measured
@@ -154,12 +158,6 @@ sp_dn:
                 ld      (INTFLG),a
                 ld      a,4
                 ret
-isc_brk:
-                xor     a
-                ld      (INTFLG),a          ; consumed, as the VG-8020's interpreter does
-                call    KILBUF
-                ld      hl,(SAVTXT)         ; CONT re-runs this INPUT
-                jp      do_break            ; record, `Break in <line>`, the run over
 
 ; Placed here to fill the pad ahead of the $3297 pin: a self-contained wrapper
 ; entered only by `call`; basic/float-arith.asm has the other copy in its ELSE arm.

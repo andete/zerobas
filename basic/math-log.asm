@@ -11,7 +11,7 @@ fp_log:
                 ld      hl,DAC
                 ld      a,(hl)
                 or      a
-                jp      z,math_domain
+                jr      z,math_domain
                 jp      m,math_domain
                 ld      (hl),65
                 inc     hl

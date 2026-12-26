@@ -43,7 +43,7 @@ CASES = [("int", 8, v) for v in "0 3 -3 12 123.5 1234 12345 -32768 0.25".split()
         [("fin", 0, v) for v in "5 42 1234 32767 1.5 0.001 3.14159265358979 1E10 123456".split()]
 
 
-EXPRS = ["SQR(X)", "SQR(2)", "X/Y", "X*Y", "X+Y", "X-Y", "1000-X", "X+1E-9", "X-3.141592", "1/3", "I/7", "I*3", "I+1", "X^2", "I^3", "X^-3", "X^.5", "I\\3", "I MOD 3", "SIN(X)", "LOG(X)", "EXP(Y)", "ATN(X)", "RND(1)", "INT(X)", 'VAL("5")', 'VAL("1.5")', "LEN(STR$(X))", "LEN(STR$(I))"]
+EXPRS = ["SQR(X)", "SQR(2)", "X/Y", "X*Y", "X+Y", "X-Y", "1000-X", "X+1E-9", "X-3.141592", "1/3", "I/7", "I*3", "I+1", "X^2", "I^3", "I^4", "X^4", "X^15", "X^16", "X^-3", "X^.5", "I\\3", "I MOD 3", "SIN(X)", "LOG(X)", "EXP(Y)", "ATN(X)", "RND(1)", "INT(X)", 'VAL("5")', 'VAL("1.5")', "LEN(STR$(X))", "LEN(STR$(I))"]
 
 
 def code(ours, sym):

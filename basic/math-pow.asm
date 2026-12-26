@@ -5,7 +5,8 @@
 ; CLEAN-ROOM: own design; the constants are our own fits (tools/gen_math_coeffs.py). How it works: basic/math-steps.asm.
 
 ; --- ^: x in DAC, y in ARG, DE = |y| and L = 1 for a negative y; or bit 7 of L: y has a fraction, or is beyond an integer, and x > 0.
-; A whole y squares and multiplies from the lowest bit on, as the reference does, and takes 1/x last ---------------------
+; A whole y squares and multiplies from the lowest bit on, as the reference does, and takes 1/x last. It begins with
+; the first power it needs, not with 1: that saves the product 1*x ------
 op_pow:
                 call    math_dbl
                 ld      hl,ARG
@@ -15,7 +16,7 @@ op_pow:
                 db      M_ST+M_T,M_LD+M_X,0 ; x to T, y in hand
                 ld      a,(DAC)
                 or      a
-                jr      z,fpw_whole         ; y = 0: 1, for x = 0 too
+                jr      z,fpw_one           ; y = 0: 1, for x = 0 too
                 ld      c,a
                 ld      a,(MATH_T)
                 or      a
@@ -34,13 +35,20 @@ fpw_whole:
                 rla
                 call    c,neg_de
                 ld      (MATH_N),de
+                ld      a,(MATH_T)
+                and     $7F
+                inc     a
+                jp      m,err_overflow      ; 1D62^1 is too large on the reference, whose 1*x is
                 call    math_steps
-                db      M_LD+K_ONE,0        ; a real 1: 1D62^1 is 1*x
+                db      M_LD+M_T,0
+fpw_even:                                   ; square while y is even: DAC and T are the same
+                call    fpw_half
+                jr      c,fpw_no_mul
+                call    math_steps
+                db      M_MUL+M_T,M_ST+M_T,0
+                jr      fpw_even
 fpw_lp:
-                ld      hl,MATH_N+1
-                srl     (hl)
-                dec     hl
-                rr      (hl)
+                call    fpw_half
                 jr      nc,fpw_no_mul
                 call    math_steps
                 db      M_MUL+M_T,0
@@ -61,6 +69,16 @@ fpw_done:
                 jp      z,err_overflow     ; of an underflowed 0 (.5^-2000)
                 call    math_steps
                 db      M_ST+M_T,M_LD+K_ONE,M_DIV+M_T,0
+                ret
+fpw_half:                                   ; y := y / 2, CF = its lowest bit
+                ld      hl,MATH_N+1
+                srl     (hl)
+                dec     hl
+                rr      (hl)
+                ret
+fpw_one:
+                call    math_steps
+                db      M_LD+K_ONE,0
                 ret
 fpw_frac:
                 call    math_steps

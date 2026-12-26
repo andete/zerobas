@@ -120,7 +120,7 @@ ie_go:
                 ; Evidence: evidence/AE_f37dbufin_fix1.out.
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    17
+MCL_PART        defl    10
                 include "basic/mcl.asm"
     ENDIF
                 ds      $409B - $, $00
@@ -416,7 +416,49 @@ es_noword:
                 ld      a,c
                 cp      '_'
                 jp      z,ex_call_us        ; _name is CALL name
-                jr      ex_let
+; --- ex_let: variable assignment  <var> = <expr> --------------------------
+; The name may be multi-character (significant to 2 chars; see vars.asm). A
+; `$`-suffixed name (A$) is a string variable: the RHS is a string operand (a
+; "literal" or another string variable) -- see ex_let_str. Numeric vars keep the
+; integer path.
+; The target is created before the right side is evaluated, as on the VG-8020
+; (`X=FRE(0)` with X new sees the entry already allocated). The one lookup,
+; var_alloc_or_find (find-or-create), runs here before eval, and its entry
+; pointer rides the stack across the right side, so the store is var_store_at's
+; direct write and never looks again.
+; The pointer stays valid across the right side: a scalar entry's address moves
+; only if something is inserted below it or the region's base moves.
+; var_alloc_or_find inserts only at ARYTAB, the scalar region's end;
+; entries are never deleted; the base is VARTAB, which no expression moves.
+; Nothing in an expression creates a scalar (VARPTR and variable reads find, an
+; FN call's formals live in PARM1); only statements do (LET, FOR, READ/INPUT
+; targets, SWAP, DEF FN). An auto-DIM grows the array region above ARYTAB, and
+; the string GC moves bodies, never entries. (ex_let_arr's element sits above
+; ARYTAB and keeps its own offset correction.)
+; Nothing undoes the early create: an error raised by the right side leaves the
+; target standing with its zero value, as on the reference.
+; Evidence: evidence/letnew_probe.py, evidence/letnew_run.out.
+ex_let:                                     ; LET, or no word at all
+                call    req_letter          ; `LET TIME=5` and `LET VDP(0)=2` are Syntax errors, as on the references
+                call    ptr_get
+; let_val: `=` and the value into the target at DE, of type A. HL = the cursor, in and out. FOR's start value too.
+let_val:
+                push    de                  ; [the target]
+                push    af                  ; [the target][its type]
+                rst     $08
+                db      EQ_TOKEN
+                call    eval_any
+                pop     af
+                ex      (sp),hl             ; HL = the target, [cursor]
+                cp      DEFTBL_STR
+                jr      z,elt_str
+                ld      b,a
+                rst     $28
+                jp      z,err_type
+                ld      a,b
+                call    var_store_val       ; in the target's own type; Overflow is raised with nothing written
+                pop     hl
+                ret
 
 ex_end:
                 ; END is a run stop, so it records a CONT resume point like every
@@ -462,49 +504,6 @@ ex_data:
                 cp      '"'
                 jr      z,dat_str
                 jr      ex_data
-; --- ex_let: variable assignment  <var> = <expr> --------------------------
-; The name may be multi-character (significant to 2 chars; see vars.asm). A
-; `$`-suffixed name (A$) is a string variable: the RHS is a string operand (a
-; "literal" or another string variable) -- see ex_let_str. Numeric vars keep the
-; integer path.
-; The target is created before the right side is evaluated, as on the VG-8020
-; (`X=FRE(0)` with X new sees the entry already allocated). The one lookup,
-; var_alloc_or_find (find-or-create), runs here before eval, and its entry
-; pointer rides the stack across the right side, so the store is var_store_at's
-; direct write and never looks again.
-; The pointer stays valid across the right side: a scalar entry's address moves
-; only if something is inserted below it or the region's base moves.
-; var_alloc_or_find inserts only at ARYTAB, the scalar region's end;
-; entries are never deleted; the base is VARTAB, which no expression moves.
-; Nothing in an expression creates a scalar (VARPTR and variable reads find, an
-; FN call's formals live in PARM1); only statements do (LET, FOR, READ/INPUT
-; targets, SWAP, DEF FN). An auto-DIM grows the array region above ARYTAB, and
-; the string GC moves bodies, never entries. (ex_let_arr's element sits above
-; ARYTAB and keeps its own offset correction.)
-; Nothing undoes the early create: an error raised by the right side leaves the
-; target standing with its zero value, as on the reference.
-; Evidence: evidence/letnew_probe.py, evidence/letnew_run.out.
-ex_let:                                     ; LET, or no word at all
-                call    req_letter          ; `LET TIME=5` and `LET VDP(0)=2` are Syntax errors, as on the references
-                call    ptr_get
-; let_val: `=` and the value into the target at DE, of type A. HL = the cursor, in and out. FOR's start value too.
-let_val:
-                push    de                  ; [the target]
-                push    af                  ; [the target][its type]
-                rst     $08
-                db      EQ_TOKEN
-                call    eval_any
-                pop     af
-                ex      (sp),hl             ; HL = the target, [cursor]
-                cp      DEFTBL_STR
-                jr      z,elt_str
-                ld      b,a
-                rst     $28
-                jp      z,err_type
-                ld      a,b
-                call    var_store_val       ; in the target's own type; Overflow is raised with nothing written
-                pop     hl
-                ret
 elt_str:
                 call    str_only            ; a number: Type mismatch
                 call    let_ref_at          ; by reference when the bytes are in the program, else a copy
@@ -552,6 +551,52 @@ sks_low:
 ; The abort funnel (basic/arrays.asm) ends the run and emits the fresh-line and
 ; prints; the shared error sites in interp.asm/program.asm jump to it.
 
+; --- raise_error_forced: like raise_error but always aborts, never traps ---
+; Used where there is no error context to resume from, so re-entering ONELIN's
+; handler would be wrong even if one is armed: "RESUME without error" (ERR 22).
+; raise_error's ONEFLG==0 trap decision would re-trap here (ONELIN can be
+; non-zero, a handler armed but not active, while ONEFLG is 0).
+; in: A = MSX ERR code. Clobbers A, DE, HL.
+; Evidence: docs/spec-basic-error-handling-s2b-packet.md §5.4.
+ex_resume_noerr:                    ; ERR 22 entry, falls through into raise_error_forced
+                ld      a,22
+raise_error_forced:                          ; reached only via ex_resume_noerr, A=22
+                call    seterr_rec          ; set ERR and record ERL
+ra_abort:
+                ; An untrapped abort is a run stop too; record_errline has recorded the failing statement
+                ; for CONT: `10 PRINT"[7]":B=ASC("")` + RUN + CONT re-raises `Illegal function call in 10`
+                ; and does not reprint [7] (docs/spec-basic-cont-record.md §2.1, §3.4).
+                ; Back to text mode before the message: an untrapped error in
+                ; SCREEN 2 would otherwise print into the bitmap, and only the
+                ; prompt would return to text. txt_mode is the prompt's own rule
+                ; (nothing in SCREEN 0/1); a trapped error never reaches this
+                ; label, so a handler keeps its graphics mode.
+                ; Evidence: the VG-8020 shows the message on the text screen.
+                call    txt_mode
+                call    hstke                ; an untrapped error, once
+                jp      fre_abort_low
+                                             ; fre_abort_low) so the forced abort records a
+                                             ; resume point too: `10 RESUME`, RUN, CONT
+                                             ; re-raises `RESUME without error in 10`
+
+
+; --- ex_error: ERROR n statement ----------------------------------------------
+; The argument's domain is 1..255 (as the VG-8020): 0, >255 and negative values all
+; raise ERR 5, so the full evaluated value is tested, not just its low byte:
+; D<>0 (>= 256 or negative) OR E==0 -> A=5. In range -> A=E. The code's text: basic/errtext.asm.
+; Clobbers A, DE, HL.
+; The order is three shared helpers, as the VG-8020: the expression's own fault
+; first (`ERROR "A"` 13, bare `ERROR` 24, `ERROR 70000` 6), then the byte range
+; (`ERROR 300,1` / `ERROR -1,1` 5), then the statement end (`ERROR 1,1` 2), and only
+; then value 0 -> 5. eval_byte_arg + stmt_must_end are the first three stages.
+; Evidence: docs/spec-basic-error-handling-s2a-packet.md §3/(g).
+; Evidence: evidence/errorarg_run.out.
+ex_error:
+                call    eval_byte_arg   ; E = 0..255: 13 / 24 / 6 / 5 raised here
+                call    stmt_must_end       ; anything after it -> ERR 2 (DE survives)
+                ld      a,e
+                or      a
+                jp      z,err_illegal
 ; --- raise_error: the dispatcher (docs/spec-basic-error-handling-s2b-packet.md §5.1) ---
 ; in: A = MSX ERR code (1..23). Never returns to its caller.
 ; Records ERR/ERL (ERRFLG/ERRLIN, sysvars.inc), then decides trap vs abort:
@@ -600,54 +645,6 @@ raise_again:
                 ld      a,$FF                ; as the references store here
                 ld      (ONEFLG),a           ; inside a handler now
                 jp      go_line
-ra_abort:
-                ; An untrapped abort is a run stop too; record_errline has recorded the failing statement
-                ; for CONT: `10 PRINT"[7]":B=ASC("")` + RUN + CONT re-raises `Illegal function call in 10`
-                ; and does not reprint [7] (docs/spec-basic-cont-record.md §2.1, §3.4).
-                ; Back to text mode before the message: an untrapped error in
-                ; SCREEN 2 would otherwise print into the bitmap, and only the
-                ; prompt would return to text. txt_mode is the prompt's own rule
-                ; (nothing in SCREEN 0/1); a trapped error never reaches this
-                ; label, so a handler keeps its graphics mode.
-                ; Evidence: the VG-8020 shows the message on the text screen.
-                call    txt_mode
-                call    hstke                ; an untrapped error, once
-                jp      fre_abort_low
-; --- raise_error_forced: like raise_error but always aborts, never traps ---
-; Used where there is no error context to resume from, so re-entering ONELIN's
-; handler would be wrong even if one is armed: "RESUME without error" (ERR 22).
-; raise_error's ONEFLG==0 trap decision would re-trap here (ONELIN can be
-; non-zero, a handler armed but not active, while ONEFLG is 0).
-; in: A = MSX ERR code. Clobbers A, DE, HL.
-; Evidence: docs/spec-basic-error-handling-s2b-packet.md §5.4.
-ex_resume_noerr:                    ; ERR 22 entry, falls through into raise_error_forced
-                ld      a,22
-raise_error_forced:                          ; reached only via ex_resume_noerr, A=22
-                call    seterr_rec          ; set ERR and record ERL
-                jr      ra_abort             ; always abort, never trap; via ra_abort (not
-                                             ; fre_abort_low) so the forced abort records a
-                                             ; resume point too: `10 RESUME`, RUN, CONT
-                                             ; re-raises `RESUME without error in 10`
-
-
-; --- ex_error: ERROR n statement ----------------------------------------------
-; The argument's domain is 1..255 (as the VG-8020): 0, >255 and negative values all
-; raise ERR 5, so the full evaluated value is tested, not just its low byte:
-; D<>0 (>= 256 or negative) OR E==0 -> A=5. In range -> A=E. The code's text: basic/errtext.asm.
-; Clobbers A, DE, HL.
-; The order is three shared helpers, as the VG-8020: the expression's own fault
-; first (`ERROR "A"` 13, bare `ERROR` 24, `ERROR 70000` 6), then the byte range
-; (`ERROR 300,1` / `ERROR -1,1` 5), then the statement end (`ERROR 1,1` 2), and only
-; then value 0 -> 5. eval_byte_arg + stmt_must_end are the first three stages.
-; Evidence: docs/spec-basic-error-handling-s2a-packet.md §3/(g).
-; Evidence: evidence/errorarg_run.out.
-ex_error:
-                call    eval_byte_arg   ; E = 0..255: 13 / 24 / 6 / 5 raised here
-                call    stmt_must_end       ; anything after it -> ERR 2 (DE survives)
-                ld      a,e
-                or      a
-                jp      z,err_illegal
-                jr      raise_error
 
 ; --- ex_resume: RESUME / RESUME 0 / RESUME NEXT / RESUME <line> ------------
 ; ONEFLG=0 (no active trap) -> "RESUME without error"
@@ -835,6 +832,13 @@ ifs_step:
                 jr      ifs_lp
 ex_else:                                    ; an ELSE behind a THEN clause that ran: skip the rest of the line
                 ld      c,0
+tok_skip_to:                                ; C = the terminator token
+                ld      a,(hl)
+                or      a
+                ret     z                   ; end of line
+                cp      c
+                ret     z                   ; terminator found
+                call    tok_skip
                 jr      tok_skip_to
 
 ; --- skip_stmt_tail: advance HL to this statement's ':' or EOL --------------
@@ -853,14 +857,6 @@ skip_stmt_tail:
                 pop     bc
                 ret
 
-tok_skip_to:                                ; C = the terminator token
-                ld      a,(hl)
-                or      a
-                ret     z                   ; end of line
-                cp      c
-                ret     z                   ; terminator found
-                call    tok_skip
-                jr      tok_skip_to
 
 ; --- tok_skip: advance HL past one token, including its operand bytes ------
 ; Keeps BC and DE.
@@ -910,6 +906,21 @@ tsk_str:                                    ; behind a quote: past the next one,
                 jr      nz,tsk_str
                 ret
 
+; get_vram_arg: FAC -> DE = a VRAM address 0..16383, else abort (ERR 6 if >int16,
+; ERR 5 if in-int16 but outside 0..16383 -- top two address bits set, incl. any
+; negative). Serves VPOKE (statement) and VPEEK (function; see expr.asm). A/HL kept.
+get_vram_arg:
+                call    get_int16_checked
+                ld      a,d
+                and     $C0                 ; 0..16383 iff $0000..$3FFF (top 2 bits clear)
+                ret     z
+                jp      err_illegal
+; --- the checked arguments: eval and the conversion ------------------------------
+; An error in the argument itself comes before the conversion's: `WIDTH 70000+0*(1/0)` is error 11, not 6 (VG-8020
+; and CF-3300). HL is on the character behind the argument, the value in DE; A is lost.
+; Evidence: docs/spec-basic-str-domain.md §4, docs/spec-basic-evalchk.md §2.
+eval_int16_checked:
+                call    eval
 ; --- the shared Group-B checked-coercion leaves ------------------------------
 ; The int-argument statements/functions (STRING$/SPACE$/ON/WIDTH byte 0..255;
 ; VPOKE/VPEEK VRAM 0..16383) must raise the reference's Overflow (ERR 6, arg > int16)
@@ -926,22 +937,6 @@ get_int16_checked:
                 call    fac_to_int_strict   ; DE = int16, or raises Overflow
                 pop     hl
                 ret
-; get_vram_arg: FAC -> DE = a VRAM address 0..16383, else abort (ERR 6 if >int16,
-; ERR 5 if in-int16 but outside 0..16383 -- top two address bits set, incl. any
-; negative). Serves VPOKE (statement) and VPEEK (function; see expr.asm). A/HL kept.
-get_vram_arg:
-                call    get_int16_checked
-                ld      a,d
-                and     $C0                 ; 0..16383 iff $0000..$3FFF (top 2 bits clear)
-                ret     z
-                jp      err_illegal
-; --- the checked arguments: eval and the conversion ------------------------------
-; An error in the argument itself comes before the conversion's: `WIDTH 70000+0*(1/0)` is error 11, not 6 (VG-8020
-; and CF-3300). HL is on the character behind the argument, the value in DE; A is lost.
-; Evidence: docs/spec-basic-str-domain.md §4, docs/spec-basic-evalchk.md §2.
-eval_int16_checked:
-                call    eval
-                jr      get_int16_checked
 ; ms_posint -- MS-BASIC's $4756, the number at HL as 0..32767: DE = it, HL past it. A disk ROM's OPEN ,LEN= calls it.
 ; Negative: Illegal function call.
 ms_posint:
@@ -959,21 +954,6 @@ eval_pos_arg:
 ; eval_byte_arg: eval + get_byte_arg's plain 0..255, the byte argument of every statement.
 eval_byte_arg:
                 call    eval
-                jr      get_byte_arg
-; conint_body -- CONINT ($521F) for code outside BASIC: the integer sits at DAC+2 (MS-BASIC's shape),
-; where get_byte_arg reads DE; a float is converted by get_byte_arg and DE is overwritten.
-conint_body:
-                ld      de,(DAC+2)
-                call    get_byte_arg
-                jr      ms_byt_end
-; ms_getbyt -- GETBYT ($521C)
-ms_getbyt:
-                call    eval_byte_arg
-ms_byt_end:
-                dec     hl
-                rst     $10                 ; Z = the statement ends here
-                ld      a,e
-                ret
 ; get_byte_arg: FAC -> A = E = a byte 0..255, else abort (ERR 6 if >int16, ERR 5
 ; if in-int16 but >255 or negative -- high byte non-zero). Serves STRING$ (count
 ; and char code), SPACE$, ON n, WIDTH n, and the string engine via the leaves above.
@@ -987,5 +967,19 @@ get_byte_arg:
                 ld      a,d
                 or      a                   ; high byte set -> >255 or negative
                 jp      nz,err_illegal
+                ld      a,e
+                ret
+; conint_body -- CONINT ($521F) for code outside BASIC: the integer sits at DAC+2 (MS-BASIC's shape),
+; where get_byte_arg reads DE; a float is converted by get_byte_arg and DE is overwritten.
+conint_body:
+                ld      de,(DAC+2)
+                call    get_byte_arg
+                jr      ms_byt_end
+; ms_getbyt -- GETBYT ($521C)
+ms_getbyt:
+                call    eval_byte_arg
+ms_byt_end:
+                dec     hl
+                rst     $10                 ; Z = the statement ends here
                 ld      a,e
                 ret

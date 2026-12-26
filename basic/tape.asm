@@ -11,6 +11,10 @@
 ; CLEAN-ROOM: own code. The formats are the MSX2 Technical Handbook's; the calls, the cells and the messages were measured on the
 ; VG-8020 and the NMS 8250 (evidence/tapeskip_probe.out, tapecells2_probe.out, tapeload_probe.out, fileflow_probe.out).
 
+cfd_skip:
+                pop     de
+                ld      hl,cas_s_skip
+                call    cas_say
 ; cas_find -- the next file of the type in C with the name in FILNAM, a blank for any. The first ten bytes behind a tone must be the
 ; type; at the first that is not, the search goes on at the next tone, so a file's data needs no look. Out: the tape is behind the
 ; header, its name in FILNM2. Keeps DE.
@@ -44,11 +48,6 @@ cfd_found:
                 pop     de
                 ld      hl,cas_s_found
                 jp      cas_say             ; basic/print.asm
-cfd_skip:
-                pop     de
-                ld      hl,cas_s_skip
-                call    cas_say
-                jr      cas_find
 cas_s_found:    db      "Found:",0
 cas_s_skip:     db      "Skip :",0
 

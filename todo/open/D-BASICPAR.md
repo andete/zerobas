@@ -114,13 +114,18 @@
         each build its own. BIOS and BASIC are one 32 KB ROM on MSX1 and MSX2. The call into the overflow ROM, its interrupt entry, its tests, tools and suites
         are gone with it. An error raised while the disk ROM is in page 1 (`MKS$` of a number too large for a single) goes through CALLF, and
         `diskrom-reach-check` follows every entry the disk ROM calls for a way into page 1. About 280 bytes less. Total 22,942 bytes.
-        ➡️ Next: the parts over target (running a program, numbers, `PLAY` and `DRAW`), then `I^3`.
+        ➡️ Next: the parts over target (running a program, numbers, `PLAY` and `DRAW`).
       ✅ **THE MSX2+ MACHINE 2026-12-26**: `zerobas_MSX2P_JP` and `zerobas_MSX2P_JP_DISK` run the same BASIC on C-BIOS's MSX2+ (not shipped), with `SCREEN` 10 to 12
         and `SET SCROLL` in its sub-ROM: 186 lines as three machines answer (evidence/yjkstmt2_probe.py and .out, `yjkstmt2-acceptance`). C-BIOS's MSX2 start-up
         is 97 bytes shorter for it. Fixed on the way, on MSX2 too: a `WIDTH` that stays on its side of 40 columns only clears the text.
       ✅ **THE TURBO R MACHINE 2026-12-26**: `zerobas_MSXTR_JP` and `zerobas_MSXTR_JP_DISK` run the same BASIC on C-BIOS's turbo R (not shipped), and answer the same
         186 lines. Its BIOS is about 500 bytes longer than the MSX2's, so the work of `PCMPLY` and `PCMREC` is in the sub-ROM now (cbios/src/pcm.asm), reached
         from their published entries; `msxtr-acceptance` holds. `DRAW` and `PLAY`'s parts have one layout that fits MSX2, MSX2+ and turbo R.
+      ✅ **STEP 3, `^`, SMALLER FUNCTIONS, BLOCKS BESIDE THEIR JUMPS 2026-12-26**: `^` begins with the first power it needs instead of with 1, so no expression
+        measured is slower than on the VG-8020 any more (`I^3`: 29,100 clocks a pass to its 31,600; evidence/mathspeed_probe.out). `SGN`, `INT` and `FIX` are shorter,
+        and a block that is only jumped to stands behind one of its jumps where that fits. 95 bytes less. Total 22,847 bytes.
+        The assembler now needs two passes, so its listing has one; `pin-check` takes that (it had stopped measuring, and one expectation was out of date).
+        Not done: storing the error texts' repeated words once (about 70 bytes); a program's own H.ERRF handler finds plain text at HL, as on the references.
       ➡️ Step 2 is done but for `KEY(n)`'s traps, which work as on MSX1. The turbo R's `CALL PAUSE`, `CALL PCMPLY` and `CALL PCMREC`
         belong to the MSX-MUSIC ROM (evidence/basic_where_turbor.out), so they take no room here;
         C-BIOS's music ROM does not have them yet.

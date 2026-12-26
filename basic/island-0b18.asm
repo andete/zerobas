@@ -52,7 +52,10 @@ MCL_PART        defl    45
                 db      ISLAND3_OVERRAN_0D01__IT_WOULD_OVERWRITE_CBIOS
     ENDIF
 ; DRAW and PLAY's parts here
-    IF DEFINED MSX2_BASIC
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    32
+                include "basic/mcl.asm"
+    ELSE
 MCL_PART        defl    39
                 include "basic/mcl.asm"
     ENDIF

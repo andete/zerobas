@@ -53,7 +53,7 @@ str_cut:                                    ; A = the start, E = the count
 str_fn_mid:
                 call    str_arg_open        ; E = p, from 1
                 or      a
-                jp      z,err_illegal
+                jr      z,err_illegal
                 push    bc                  ; [a$]
                 push    de                  ; [a$][p]
                 call    sfm_count

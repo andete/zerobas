@@ -89,7 +89,7 @@ PINS = [
     Pin(0x2EF3, 3, bytes.fromhex("3A63F6"), None, "D-IFACEVALID (DE) to (HL) by VALTYP (MKI$ on the NMS 1200): ld a,(VALTYP) ..."),
     Pin(0x2F08, 1, bytes.fromhex("EB"), None, "D-IFACEVALID (HL) into DAC by VALTYP (CVI on the NMS 1200): ex de,hl / call mvm_dac ..."),
     Pin(0x2F10, 1, bytes.fromhex("EB"), None, "D-IFACEVALID DAC to (HL) by VALTYP (MKI$ on the NMS 1200): ex de,hl / call mvm_dac ..."),
-    Pin(0x2F99, 3, "jp", "ms_makint", "D-IFACEVALID MAKINT: DAC+2 := HL, VALTYP := A := 2 (page 0: CALLF maps only page 0): jp ms_makint"),
+    Pin(0x2F99, 3, bytes.fromhex("22F8F7"), None, "D-IFACEVALID MAKINT: DAC+2 := HL, VALTYP := A := 2 (page 0: CALLF maps only page 0): ld (DAC+2),hl ..."),
     Pin(0x3042, 3, "jp", "ms_todbl", "D-IFACEVALID DAC to double (zero DAC+4..7, VALTYP 8): jp ms_todbl"),
     Pin(0x325C, 3, "jp", "ms_smul", "D-IFACEVALID DAC single x BC:DE single -> double: jp ms_smul"),
     Pin(0x3297, 2, bytes([0xE1, 0xC9]), None, "D-BASICINT pop hl / ret"),
@@ -253,7 +253,9 @@ def last_pass(lines: list[str]) -> list[str]:
     first = next(i for i, ln in enumerate(lines) if not ln.startswith("WARNING"))
     starts = [i for i, ln in enumerate(lines) if ln == lines[first]]
     out = lines[starts[-1]:]
-    if len(starts) < 2:
+    # The first pass is not listed, so a source that needs only two has one listing. Then its first EQU stands there once.
+    equ = next((ln for ln in lines if "\tEQU " in ln), None)
+    if len(starts) < 2 and (equ is None or lines.count(equ) != 1):
         sys.exit("pin_plan: could not find pass boundaries in the pasmo -d listing")
     return out
 

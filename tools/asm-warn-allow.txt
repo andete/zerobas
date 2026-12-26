@@ -99,7 +99,6 @@ disk pageenv.asm unused bdd_call
 disk pageenv.asm unused cpmver_body
 disk pageenv.asm unused k_41EF
 disk runtime.asm unused conout_not_dispatch
-main basic/aliases-early.inc 3pass -
 main basic/biosfnk.asm unused BIOS_DOWNC
 main basic/biosfnk.asm unused BIOS_UPC
 main basic/biosfnk.asm unused nsx_px

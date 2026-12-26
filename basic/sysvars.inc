@@ -1442,10 +1442,6 @@ DEFTBL_STR      equ     3       ; an unsuffixed name of this letter is a string
                                 ; var. A namespace-P code: never hand it to the chain (ARY_TYPE) or to a `ldir` count.
 ; --- Math pack slice 1a RAM ------------------------------
 ; docs/spec-basic-math-pack.md §9.2.
-MC_TYPE         equ     $F803   ; evmc_sub1 (expr.asm): the operand's FACTYP (4/8), stashed across fp_sub's
-                                ; forced double so INT's post-truncate -1 adjustment (negative
-                                ; operand, spec §9.2) can re-round the exact result back to single when the original
-                                ; argument was single. DAC tail, over TKLEAD (1)
 ; --- The math functions' scratch (docs/mathpack.md §2) -----------------------------
 ; SQR ATN EXP LOG ^ SIN COS TAN never run at the same time, and nothing evaluates or formats while one
 ; does, so three doubles share the formatter's output buffer. The small cells are behind it, with fp_div's.

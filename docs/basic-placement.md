@@ -56,19 +56,19 @@ addresses of the file routines ($6A0E to $73E5) say about 2,500, so 1,000 bytes 
 
 | Part | Today | Target |
 |---|---|---|
-| Running a program: dispatch, `FOR`, `IF`, program store | 3,863 | 3,100 |
-| Typing and listing: editor, tokeniser, `LIST`, keyword table | 2,222 | 2,800 |
-| Expressions, variables, arrays, `DEF FN` | 2,463 | 2,300 |
-| Strings and their storage | 1,696 | 1,600 |
-| Numbers: arithmetic, conversion, text, `SIN` to `RND` | 3,804 | 3,300 |
-| `PRINT`, `PRINT USING`, `INPUT`, `READ` | 1,288 | 1,500 |
-| Drawing and sprites | 1,787 | 2,500 |
-| Screen settings | 329 | 500 |
-| `PLAY`, `SOUND`, `BEEP`, and the strings of `DRAW` | 1,469 | 1,000 |
-| Files, tape and cartridge devices | 2,764 | 2,500 |
-| Traps, error messages | 916 | 900 |
-| Glue and the rest | 341 | 300 |
-| **Total** | **22,942** | **22,300** |
+| Running a program: dispatch, `FOR`, `IF`, program store | 3,830 | 3,100 |
+| Typing and listing: editor, tokeniser, `LIST`, keyword table | 2,218 | 2,800 |
+| Expressions, variables, arrays, `DEF FN` | 2,398 | 2,300 |
+| Strings and their storage | 1,691 | 1,600 |
+| Numbers: arithmetic, conversion, text, `SIN` to `RND` | 3,814 | 3,300 |
+| `PRINT`, `PRINT USING`, `INPUT`, `READ` | 1,282 | 1,500 |
+| Drawing and sprites | 1,781 | 2,500 |
+| Screen settings | 324 | 500 |
+| `PLAY`, `SOUND`, `BEEP`, and the strings of `DRAW` | 1,488 | 1,000 |
+| Files, tape and cartridge devices | 2,770 | 2,500 |
+| Traps, error messages | 911 | 900 |
+| Glue and the rest | 340 | 300 |
+| **Total** | **22,847** | **22,300** |
 
 The disk statements' own work is in the disk ROM already; the main ROM has only their heads, which call the disk ROM's hooks. The disk ROM
 is full, so nothing more goes there.

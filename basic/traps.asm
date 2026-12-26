@@ -15,7 +15,7 @@
 ; statements' states), es_trap, ct_find, check_traps (fire the highest-priority
 ; pending trap that is ON) and trap_return_check (the RETURN re-enable).
 ; check_traps is called only when TRAPPEND is non-zero, so the per-statement cost
-; is one RAM load. trap_pend / trap_pend_late set that byte.
+; is one RAM load. trap_pend sets that byte, and so does set_state's end.
 ;
 ; INTERVAL is an MSX1 statement (it works on the VG-8020); it is not a keyword
 ; but a reserved-word compound INT+"ER"+VAL (docs/spec-basic-interrupt-traps.md
@@ -27,22 +27,6 @@
 ; service-stack mechanism is own-design. No ROM bytes lifted.
 
 
-; --- trap_pend: raise TRAPPEND ---------------------------------------------
-; Flag-transparent (neither `ld` nor `ret` writes F); A is left holding 1.
-trap_pend:
-                ld      a,1
-tpd_set:
-                ld      (TRAPPEND),a
-                ret
-; trap_pend_late: TRAPPEND := 2, one statement of grace. On the VG-8020 an event
-; held back by `INTERVAL STOP` fires after the statement that FOLLOWS
-; `INTERVAL ON`: `INTERVAL ON:C=C+1:C=C+1` -> the handler sees C=1;
-; `INTERVAL ON:GOTO 50` / `:REM` -> 0, that statement being the one. es_trap
-; counts it down.
-; Evidence: evidence/traplatchwhen_run.out.
-trap_pend_late:
-                ld      a,2
-                jr      tpd_set
 
 ; es_trap: exec_stmt's statement-boundary trap test.
 ;   IN:  TRAPPEND != 0, HL = the statement about to run (spaces not yet skipped;
@@ -56,7 +40,7 @@ trap_pend_late:
 es_trap:
                 call    skip_spaces
                 ld      a,(TRAPPEND)
-                cp      2                   ; 2 is trap_pend_late's countdown: one
+                cp      2                   ; 2 is set_state's countdown: one
                 jr      nz,est_go           ; statement more, then 1 (the BIOS's own
                 dec     a                   ; value) dispatches
                 jr      tpd_set
@@ -83,7 +67,7 @@ est_go:
 ; bits (bit 0 on, bit 1 stopped or in the handler, bit 2 the event):
 ;   OFF  -> 00: the event is forgotten.
 ;   ON   -> 01, the event kept; a kept event wakes the dispatcher one statement on
-;           (trap_pend_late): `INTERVAL ON:C=C+1:C=C+1` -> the handler sees C=1.
+;           (set_state): `INTERVAL ON:C=C+1:C=C+1` -> the handler sees C=1.
 ;   STOP -> bit 1 added, bit 0 and the event kept: from ON that is 03, so the
 ;           interrupt still records an event (07) and the next ON runs the handler.
 ;   IN: HL -> entry state byte;  A = ZTS_OFF / ZTS_ON / ZTS_STOP.
@@ -103,7 +87,14 @@ set_state:
                 ld      c,a
                 bit     2,a                 ; an event kept across STOP?
                 ret     z
-                jr      trap_pend_late
+; TRAPPEND := 2, one statement of grace. On the VG-8020 an event
+; held back by `INTERVAL STOP` fires after the statement that FOLLOWS
+; `INTERVAL ON`: `INTERVAL ON:C=C+1:C=C+1` -> the handler sees C=1;
+; `INTERVAL ON:GOTO 50` / `:REM` -> 0, that statement being the one. es_trap
+; counts it down.
+; Evidence: evidence/traplatchwhen_run.out.
+                ld      a,2
+                jr      tpd_set
 ss_stop:        or      ZTS_STOP            ; STOP: bit 1 added
 ss_put:         ld      (hl),a
                 ld      c,a
@@ -186,7 +177,13 @@ trap_return_check:
     ENDIF
                 bit     2,(hl)              ; an event while the handler ran?
                 ret     z
-                jp      trap_pend           ; yes -> fire again at the next boundary
+; --- trap_pend: raise TRAPPEND ---------------------------------------------
+; Flag-transparent (neither `ld` nor `ret` writes F); A is left holding 1.
+trap_pend:
+                ld      a,1
+tpd_set:
+                ld      (TRAPPEND),a
+                ret
                 ; No grace after RETURN, as on the VG-8020: a handler that outlasts
                 ; a frame under ON INTERVAL=1 livelocks both.
                 ; Evidence: evidence/trapstmt_slow.out.

@@ -173,7 +173,14 @@ arl_file:                                   ; HL = the block
                 cp      3
                 jp      z,cas_get
                 jp      c,err_illegal        ; the screens and the printer have nothing to read
-                jp      fat_io_seqbyte
+; The next byte of the file whose block is at HL: A, CF clear; at the end A = $1A, CF set. A disk's: H.INDS in
+; BASIC's frame, HL = the block; BASIC's HL, DE and BC pushed, which the handler takes off when it returns past our call.
+                ld      a,8
+                call    blk_ext
+                jp      c,ext_call
+                call    din_inds
+                ei                          ; a hook is a CALLF
+                ret
 
 ; --- str_release_top: release a consumed temporary ---------------------------
 ; If STRPTR is the newest temp-stack entry, pop it, as the reference frees a
@@ -248,9 +255,6 @@ pnum_fit:
                 include "basic/strjoin.asm"
 CIRCLE_PART     defl    8
                 include "basic/circle.asm"
-; DRAW and PLAY's parts here
-MCL_PART        defl    38
-                include "basic/mcl.asm"
                 ds      $6A0E - $, $00
 ms_namfil:                                  ; $6A0E
                 jp      file_name
@@ -279,15 +283,10 @@ var_load_fac:
                 ld      a,(VARTYPE)
                 jr      c,vlf_value
                 ld      (FACTYP),a
-                cp      2
-                jp     z,vlf_unset_int
-                ; lead byte 0 -> float zero, DE = 0: shares expr.asm's ecpst_zero
-                ; tail (`xor a / ld (FAC),a / jp ret_de0`).
-                ; fac_zero_mantissa is deliberately not called here. It is needed the day a
-                ; consumer reads FAC without re-packing (MKS$ / MKD$ do:
-                ; docs/spec-basic-faczero.md §5).
-                jp      ecpst_zero
-; (vlf_unset_int = ret_de0: its equ is in basic/aliases-early.inc)
+                xor     a                   ; never set: 0 in every type. A real's zero is its lead byte
+                ld      (FAC),a             ; (docs/spec-basic-faczero.md §5)
+                ld      de,0
+                ret
 ; Evidence: tools/dupspan_indep.py.
 ; fch_zero -- the mode byte of every file's block := 0: closed. Clobbers A, HL.
 fch_zero:
@@ -744,10 +743,11 @@ CIRCLE_PART     defl    11
 ; ===========================================================================
 
 ; DRAW and PLAY's parts here
-MCL_PART        defl    10
-                include "basic/mcl.asm"
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    32
+MCL_PART        defl    19
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    10
                 include "basic/mcl.asm"
     ENDIF
                 ds      $6F0B - $, $00
@@ -757,7 +757,7 @@ MCL_PART        defl    32
 MCL_PART        defl    13
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    16
+MCL_PART        defl    5
                 include "basic/mcl.asm"
     ENDIF
                 ds      $6F1D - $, $00

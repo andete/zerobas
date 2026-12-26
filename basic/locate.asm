@@ -90,12 +90,10 @@ loc_next:
                 call    req_operand         ; A = (HL); ERR 24 if the argument position is
                                             ; empty (`LOCATE :`, `LOCATE 5,3,:`)
                 cp      ','
-                jr      z,loc_omit
                 ; An argument position is a byte argument (docs/spec-basic-locarg.md §4).
-                jp      eval_byte_arg   ; A = E = 0..255 and CF = 0, or raises:
+                jp      nz,eval_byte_arg ; A = E = 0..255 and CF = 0, or raises:
                                             ; ERR 13 string, ERR 6 past int16,
                                             ; ERR 5 outside 0..255
-loc_omit:
                 inc     hl                  ; consume the comma
                 scf                         ; CF = 1: omitted
                 ret

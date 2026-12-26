@@ -55,10 +55,7 @@ oe_disable:
                 ; not on `ON ERROR`: `ON ERROR GOTO <n>` inside a handler re-arms and runs on.
                 ld      a,(ONEFLG)
                 or      a
-                jr      nz,oe_reraise
-                ; ONEFLG is already 0 on this arm, so no store is needed.
-                ret
-oe_reraise:
+                ret     z                   ; ONEFLG is 0 here, so no store is needed
                 ; res_ctx (basic/interp.asm) is RESUME's leave-the-handler restore: ONEFLG:=0,
                 ; CURLIN := the erroring statement's line, HL := its place in the text. The re-raise wants
                 ; that context and then an abort instead of a resume, so CONT goes on at the erroring statement

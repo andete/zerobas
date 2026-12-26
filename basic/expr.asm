@@ -307,7 +307,7 @@ cl_red_int:
                 ld      b,(hl)              ; BC = the leaf
                 pop     hl                  ; HL = the left operand
                 cp      MOD_TOKEN-GT_TOKEN
-                jp      c,lg_apply
+                jr      c,lg_apply
                 push    bc
                 ld      b,d
                 ld      c,e                 ; BC = the divisor
@@ -504,7 +504,7 @@ ec_mark:
                 jp      z,ev_f_paren
                 cp      '"'
                 jp      z,str_eval_lit
-                jp      ec_low              ; skip the FRMEVL entry
+                jr      ec_low              ; skip the FRMEVL entry
                 ; FRMEVL, the MS-BASIC expression evaluator entry, for code outside BASIC (a
                 ; Disk BASIC handler evaluates its arguments through it). zb_frmevl
                 ; (basic/files.asm) returns the reference's DAC / VALTYP shapes.
@@ -532,16 +532,15 @@ ec_low:
                 ; docs/lnref-msx1-characterization.md §1.3.
                 cp      OCT_TOKEN           ; below $0B -> not a 2-byte literal
                 jp      c,ev_f_nonlet_far
-                cp      LINENO_TOKEN+1      ; $0B..$0E -> 2-byte LE value
+                cp      INT1_TOKEN          ; $0B..$0E -> 2-byte LE value; $0F -> 1-byte value
                 jp      c,ev_f_word
-                cp      INT1_TOKEN          ; $0F -> 1-byte value
-                jp      z,ev_f_byte
+                jr      z,ev_f_byte
                 cp      INT2_TOKEN          ; $1C -> 2-byte LE value
-                jp      z,ev_f_word
+                jr      z,ev_f_word
                 cp      SNG_TOKEN           ; $1D -> single float literal (basic/float.asm)
-                jp      z,ev_f_float
+                jr      z,ev_f_float
                 cp      DBL_TOKEN           ; $1F -> double float literal
-                jp      z,ev_f_float
+                jr      z,ev_f_float
                 call    is_letter           ; a lower-case letter: DRAW's and PLAY's strings
                 jp      nc,ev_f_nonlet_far  ; an ASCII number, `&`, NOT, or a missing operand
 ev_f_name:
@@ -1119,18 +1118,6 @@ is_empty:
                 ld      h,a
                 ret
 
-; --- evconv_pack_same_type: the end of INT and FIX: DAC holds the integer part, FACTYP is
-; the argument's. Clobbers A, B, C, D, E, H, L.
-evconv_pack_same_type:
-                ld      a,(FAC)
-                and     $7F
-                ret     nz
-ecpst_zero:                                 ; shared tail: FAC := float zero, DE = 0
-                xor     a                   ; entered from var_load_fac (unset float)
-                ld      (FAC),a
-                jp      ret_de0
-
-
 ; --- fn_abs: ABS(x) -> |x|, same FACTYP as x ---
 ; Int path: magnitude; -32768's fits no int16 and is a single (int_pos). Float path: clear FAC's
 ; sign bit in place (0's is already clear); FACTYP untouched.
@@ -1143,8 +1130,6 @@ fn_abs:
                 jp      int_pos             ; basic/float-arith.asm
 evabs_float:
                 ld      a,(FAC)
-                or      a
-                ret     z                   ; zero: nothing to clear, DE already 0
                 and     $7F
                 ld      (FAC),a
                 ret
@@ -1153,27 +1138,19 @@ evabs_float:
 fn_sgn:
                 call    num_only
                 jp      m,evsgn_int
-                ld      a,(FAC)
-                or      a
-                jr      z,evsgn_zero
-                and     $80
-                jr      z,evsgn_pos
-                jr      evsgn_neg
+                ld      a,(FAC)             ; a real: 0 for zero, else its sign in bit 7
+                ld      d,a
+                ld      e,a
 evsgn_int:
                 ld      a,d
                 or      e
-                jr      z,evsgn_zero
+                jr      z,evsgn_done
                 ld      a,d
-                and     $80
-                jr      z,evsgn_pos
-evsgn_neg:
-                ld      de,$FFFF
-                jr      evsgn_done
-evsgn_pos:
-                ld      de,1
-                jr      evsgn_done
-evsgn_zero:
-                ld      de,0
+                rla
+                sbc     a,a
+                ld      d,a                 ; $FFFF or 1
+                or      1
+                ld      e,a
 evsgn_done:
                 jp      set_factyp2
 
@@ -1183,38 +1160,29 @@ evsgn_done:
 fn_int:
                 call    num_only
                 ret     m                   ; already int: INT(x)=x
-                call    dac_dbl
                 ld      a,(DAC)
                 push    af                  ; [the sign]
-                call    fp_trunc            ; CF set iff a fraction was dropped
+                call    fix_real            ; CF set iff a fraction was dropped
                 pop     bc
-                jr      nc,evconv_pack_same_type
+                ret     nc
                 bit     7,b
-                jr      z,evconv_pack_same_type ; positive: truncate == floor already
-                jr      evmc_sub1           ; negative + fraction dropped: floor = trunc-1
+                ret     z                   ; positive: truncate == floor already
+                ld      a,(FACTYP)          ; negative and a fraction dropped: one less
+                push    af
+                call    math_steps
+                db      M_SUB+K_ONE,0
+                pop     af
+                ld      (FACTYP),a          ; six digits hold a single's floor: nothing to round
+                ret
 
 ; --- fn_fix: FIX(x) -> truncate toward 0, same FACTYP as x ---
 ; Never needs INT's adjustment.
 fn_fix:
                 call    num_only
                 ret     m
+fix_real:
                 call    dac_dbl
-                call    fp_trunc            ; CF ignored -- FIX never adjusts
-                jp      evconv_pack_same_type
-
-; --- evmc_sub1: DAC (INT's truncated result) -= 1, preserving FACTYP ---
-; fp_sub leaves a double, so a single argument's result is made a single again.
-evmc_sub1:
-                ld      a,(FACTYP)
-                ld      (MC_TYPE),a
-                ld      hl,ARG
-                ld      de,1
-                call    dbl_int
-                call    fp_sub
-                ld      a,(MC_TYPE)
-                cp      8
-                ret     z
-                jp      dac_sng
+                jp      fp_trunc            ; FACTYP stays the argument's
 
 ; CINT, CSNG and CDBL are the conversions themselves (ev_optab): fac_to_int_strict_reset, fac_to_sng, fac_to_dbl.
 ; CINT truncates toward 0 (CINT(2.9) = 2, CINT(-32768.6) = -32768), as \, MOD, AND and NOT take their operands.
@@ -1222,9 +1190,6 @@ evmc_sub1:
 
                 include "basic/math-pow.asm"
 ; $517A: DAC to the type in A (2 integer, 4 single, 8 double), for a disk ROM's MKI$ / MKS$ / MKD$.
-; DRAW and PLAY's parts here
-MCL_PART        defl    5
-                include "basic/mcl.asm"
                 ds      $517A - $, $00
                 jp      ms_docnv
 

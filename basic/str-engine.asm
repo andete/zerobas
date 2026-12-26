@@ -654,13 +654,6 @@ ms_strini:
                 call    sst_put
                 pop     hl
                 ret
-; MAKINT ($2F99), a published entry (MSX2 Technical Handbook): DAC := the integer HL. A disk ROM's EOF
-; (the NMS 1200's, through CALLF) answers -1 through it. Measured on the reference: DAC+2 = HL,
-; VALTYP = 2, A = 2, flags and BC / DE / HL kept (evidence/AE_nmscalbas_ref.out); ours the same.
-; It must be here in page 0: a CALLF to it maps only page 0, page 1 stays the caller's.
-ms_makint:
-                ld      (DAC+2),hl
-                jp      set_factyp2
 CIRCLE_PART     defl    3
                 include "basic/circle.asm"
 ; DRAW and PLAY's parts here
@@ -670,7 +663,13 @@ MCL_PART        defl    33
     ENDIF
                 ds      $2F99 - $, $00
 makint:                                     ; $2F99
-                jp      ms_makint
+; MAKINT ($2F99), a published entry (MSX2 Technical Handbook): DAC := the integer HL. A disk ROM's EOF
+; (the NMS 1200's, through CALLF) answers -1 through it. Measured on the reference: DAC+2 = HL,
+; VALTYP = 2, A = 2, flags and BC / DE / HL kept (evidence/AE_nmscalbas_ref.out); ours the same.
+; It must be here in page 0: a CALLF to it maps only page 0, page 1 stays the caller's.
+ms_makint:
+                ld      (DAC+2),hl
+                jp      set_factyp2
                 include "basic/pubent-frcsng.inc"
 ; ===========================================================================
 ; MID$ statement: MID$(A$,n[,m])=B$ overwrites a substring
@@ -848,6 +847,15 @@ sfr_shift:
                 jr      nz,sfr_digit
                 ret
 
+sfi_done:                                   ; the same, and the text is on the stack
+                pop     hl
+str_is:                                     ; the operand is a string, at STRPTR
+                ld      a,3
+                jp      fac_is_typ
+
+fn_space:
+                call    get_byte_arg        ; A = the count
+                ld      e,' '
 ; --- shx_fill: the last step of CHR$, SPACE$ and STRING$: A times the character E.
 shx_fill:
                 push    de
@@ -862,16 +870,6 @@ shf_lp:
                 inc     de
                 djnz    shf_lp
                 jr      str_is
-sfi_done:                                   ; the same, and the text is on the stack
-                pop     hl
-str_is:                                     ; the operand is a string, at STRPTR
-                ld      a,3
-                jp      fac_is_typ
-
-fn_space:
-                call    get_byte_arg        ; A = the count
-                ld      e,' '
-                jr      shx_fill
 
 ; str_fn_inkey: INKEY$ -> a 0- or 1-character string. Samples the keyboard once,
 ; non-blocking: CHSNS ($009C) reports Z = buffer empty / NZ = a key waits; on a

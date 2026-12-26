@@ -50,7 +50,10 @@ bios_outdlp:
                 cp      $60
                 jr      nc,odl_nh
                 ld      a,' '               ; a graphic code, to a non-MSX printer: a space
-                jr      odl_send
+odl_send:
+                call    odl_put
+                pop     hl
+                ret
 odl_nh:
                 cp      1
                 jr      nz,odl_send
@@ -62,10 +65,6 @@ odl_nh:
                 ld      hl,$0142
                 push    hl
                 pop     af                  ; A 1, F $42
-                pop     hl
-                ret
-odl_send:
-                call    odl_put
                 pop     hl
                 ret
 odl_lpt:

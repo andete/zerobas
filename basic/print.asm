@@ -121,40 +121,6 @@ exp_comma:
                 call    print_comma_zone    ; pad to the next 14-column zone
                 jr      exp_stmt_end
 
-; --- print_crlf: CR + LF ---------------------------------------------------
-print_crlf:
-                ld      a,13
-                rst     $18
-                ld      a,10
-                ; ...and falls through into pchar
-
-; pchar -- emit the byte in A: to the printer when PRTFLG is set, to the file whose block PTRFIL names, else to
-; the screen. Every register is kept, so it stands in for `call CHPUT`.
-pchar:
-                push    hl
-                push    de
-                push    bc
-                push    af
-                ld      c,a
-                ld      a,(PRTFLG)
-                or      a
-                ld      a,c
-                jr      nz,pch_out
-                ld      hl,(PTRFIL)
-                ld      a,h
-                or      l
-                jr      z,pch_scr
-                call    blk_dev             ; A = 0 GRP:, 1 CRT:, 2 LPT:, 3 CAS:, CF; else a disk or a cartridge
-                jr      nc,pch_disk
-                or      a
-                jp      z,pch_grp           ; the graphics screen, the byte in C
-                dec     a
-                jr      z,pch_scr
-                dec     a
-                ld      a,c
-                jr      z,pch_out
-                call    cas_wbyte
-                jr      pch_done
 pch_scr:
                 ld      a,c
                 call    CHPUT
@@ -203,7 +169,40 @@ cas_say:
                 call    print_string
                 ld      hl,FILNM2
                 call    print_string
-                jr      print_crlf
+; --- print_crlf: CR + LF ---------------------------------------------------
+print_crlf:
+                ld      a,13
+                rst     $18
+                ld      a,10
+                ; ...and falls through into pchar
+
+; pchar -- emit the byte in A: to the printer when PRTFLG is set, to the file whose block PTRFIL names, else to
+; the screen. Every register is kept, so it stands in for `call CHPUT`.
+pchar:
+                push    hl
+                push    de
+                push    bc
+                push    af
+                ld      c,a
+                ld      a,(PRTFLG)
+                or      a
+                ld      a,c
+                jr      nz,pch_out
+                ld      hl,(PTRFIL)
+                ld      a,h
+                or      l
+                jr      z,pch_scr
+                call    blk_dev             ; A = 0 GRP:, 1 CRT:, 2 LPT:, 3 CAS:, CF; else a disk or a cartridge
+                jr      nc,pch_disk
+                or      a
+                jp      z,pch_grp           ; the graphics screen, the byte in C
+                dec     a
+                jr      z,pch_scr
+                dec     a
+                ld      a,c
+                jr      z,pch_out
+                call    cas_wbyte
+                jr      pch_done
                 include "basic/pubent-coord.inc"
 
 ; a PRINT item (ems_print): print it, then release it

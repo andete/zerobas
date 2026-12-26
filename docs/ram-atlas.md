@@ -621,7 +621,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F7F6-$F7F7` | 2 |   |   |   |   |   |   | B:M | B:M | DAC/FAC, FAC |
 | `$F7F8-$F7F9` | 2 |   | B:M | B:M | B:M | B:M |   | B:M | B:M | (in DAC/FAC), (in FAC) |
 | `$F7FA-$F7FE` | 5 |   |   |   |   |   |   | B:M | B:M | DACG, (in FAC) |
-| `$F7FF-$F856` | 88 |   |   |   |   |   |   |   |   | MC_TYPE, FO_DIG/MP_T, NF_FORM, NF_EXP, MP_ACC, MULCAND, MULTPLR, MUL32, ARGG, ARG |
+| `$F7FF-$F856` | 88 |   |   |   |   |   |   |   |   | FO_DIG/MP_T, NF_FORM, NF_EXP, MP_ACC, MULCAND, MULTPLR, MUL32, ARGG, ARG |
 | `$F857-$F857` | 1 |   | B:M | B:M | B:M | B:M |   |   |   | RNDX |
 | `$F858-$F85E` | 7 |   | B:M | B:M | B:M | B:M |   | B:M |   | RND_SEED |
 | `$F85F-$F85F` | 1 |   | B:D | B:D | B:D | B:D |   |   |   | MAXF, MAXFIL |

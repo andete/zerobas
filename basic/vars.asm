@@ -129,6 +129,8 @@ MCL_PART        defl    3
     ELSE
 MCL_PART        defl    26
                 include "basic/mcl.asm"
+MCL_PART        defl    38
+                include "basic/mcl.asm"
     ENDIF
                 ds      $4601 - $, $00
 newstt:
@@ -268,7 +270,7 @@ trap_init:
                 call    ti_fill
                 ld      hl,ZTRAP
                 ld      bc,ZTRAP_NENT*ZTRAP_ENTSZ-1
-                jp      ti_fill
+                jr      ti_fill
     IF TRAPPEND != FNKFLG+10
                 db      TRAP_INIT_ASSUMES_ONGSBF_RIGHT_AFTER_FNKFLG
     ENDIF

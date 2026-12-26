@@ -46,7 +46,21 @@ tk_look:
                 sub     '0'
                 cp      10
                 jr      c,tk_digit
-                jr      tk_mark
+; A mark. The operators have tokens, `?` is PRINT and `_` is CALL's short form.
+tk_mark:
+                ld      a,(hl)
+                push    hl
+                ld      hl,op_chars+8
+                ld      bc,9
+                cpdr                        ; C = its place
+                pop     hl
+                jr      nz,tk_noop
+                ld      a,c
+                add     a,GT_TOKEN
+                cp      GT_TOKEN+8          ; `\`: AND's token stands there
+                jr      nz,tk_put
+                ld      a,IDIV_TOKEN
+                jr      tk_put
 tk_letter:
                 call    match_kw            ; at every letter: `SCORE` is SC, OR and E
                 jp      c,tk_keyword
@@ -78,21 +92,6 @@ tk_far:
                 ld      a,25
 tk_error:
                 jp      raise_error
-; A mark. The operators have tokens, `?` is PRINT and `_` is CALL's short form.
-tk_mark:
-                ld      a,(hl)
-                push    hl
-                ld      hl,op_chars+8
-                ld      bc,9
-                cpdr                        ; C = its place
-                pop     hl
-                jr      nz,tk_noop
-                ld      a,c
-                add     a,GT_TOKEN
-                cp      GT_TOKEN+8          ; `\`: AND's token stands there
-                jr      nz,tk_put
-                ld      a,IDIV_TOKEN
-                jr      tk_put
 tk_noop:
                 cp      '?'
                 jr      nz,tk_noprint
@@ -156,7 +155,7 @@ tk_basenum:
                 push    de
                 push    bc                  ; [the token]
                 call    num_base
-                jp      c,tk_error
+                jr      c,tk_error
                 pop     af
 tk_word2:                                   ; a token and the two bytes of DE; [where they go]
                 ld      b,d
@@ -172,7 +171,7 @@ tk_word2:                                   ; a token and the two bytes of DE; [
 tk_number:
                 push    de
                 call    num_read
-                jp      c,tk_error
+                jr      c,tk_error
                 ld      a,(FACTYP)
                 cp      2
                 jr      z,tk_int

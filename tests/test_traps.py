@@ -86,7 +86,7 @@ def t_set_state(fails):
         m.poke(e, bytes([old]))
         m.call("set_state", hl=e, a=new)
         fails = check(fails, f"set_state {label}", m.peek(e)[0], want)
-    # ON with an event kept wakes the dispatcher one statement on (trap_pend_late: 2)
+    # ON with an event kept wakes the dispatcher one statement on (TRAPPEND 2)
     reset_traps(m)
     m.poke(e, bytes([3 | ZTS_PENDING]))
     m.call("set_state", hl=e, a=ZTS_ON)

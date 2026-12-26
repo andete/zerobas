@@ -6,15 +6,6 @@
 ; CLEAN-ROOM: own code; the hooks' registers and frames are this project's measurements
 ; (docs/archive/disk/disk-basic-hooks.md), the cells' addresses the MSX2 Technical Handbook's.
 
-; fat_io_seqbyte -- the next byte of the file whose block is at HL: A, CF clear; at the end A = $1A, CF set. A disk's: H.INDS in
-; BASIC's frame, HL = the block; BASIC's HL, DE and BC pushed, which the handler takes off when it returns past our call.
-fat_io_seqbyte:
-                ld      a,8
-                call    blk_ext
-                jp      c,ext_call
-                call    din_inds
-                ei                          ; a hook is a CALLF
-                ret
 din_inds:
                 push    hl
                 push    de

@@ -43,38 +43,20 @@ c16_ne:
                 sbc     hl,de               ; lhs - rhs; signed: less iff S xor V
                 jp      pe,c16_vset
                 jp      m,c16_lt            ; V clear -> less iff S set
-                jr      c16_gt
+c16_gt:
+                ld      a,4
+                ret
 c16_vset:
                 jp      m,c16_gt            ; V set  -> less iff S clear
 c16_lt:
                 ld      a,1
-                ret
-c16_gt:
-                ld      a,4
                 ret
 
 ; =============================================================================
 ; Low-level digit-array helpers (own design)
 ; =============================================================================
 
-; --- ret_de0: DE := 0, then return -- the shared zero-result tail -----------
-; FLAG-TRANSPARENT, and that is load-bearing: neither `ld de,0` nor `ret`
-; writes F, so a caller returning CF/Z set before the call still returns it.
-; Nothing that touches flags may be added here.
-ret_de0:
-                ld      de,0
-                ret
 
-; --- zero_fill: HL=ptr, B=count -> zero B bytes at (HL). HL NOT preserved --
-; (ends just past the zeroed span).
-; Clobbers A, B, HL.
-zero_fill:
-                xor     a
-zf_lp:
-                ld      (hl),a
-                inc     hl
-                djnz    zf_lp
-                ret
 
 ; --- bcd_cmp: HL -> A, DE -> B, both B bytes long, most significant first --
 ; -> A = 1 (A<B) / 2 (A==B) / 4 (A>B), as cmp16_bits. Clobbers A, B, C, HL, DE.
@@ -273,18 +255,6 @@ dac_dbl:
                 jp      m,dbl_int
                 jp      z,err_type
                 jr      dbl_tail
-; --- dbl_int: the 8 bytes at HL := DE (an int16) as a double. Clobbers A, B, C, DE, HL.
-dbl_int:
-                push    hl
-                ex      de,hl
-                call    int_bcd
-                pop     hl
-dbl_tail:                                   ; a single's last four bytes as a double
-                ld      a,l
-                add     a,4                 ; no operand crosses a page
-                ld      l,a
-                ld      b,4
-                jp      zero_fill
 ; --- dbl_uint: the 8 bytes at HL := DE (0..65535) as a double, A its sign (0 / $80; a 0
 ; has none). Clobbers A, B, C, DE, HL.
 dbl_uint:
@@ -308,7 +278,27 @@ opd_dbl:
                 jr      nz,opd_float
                 ld      h,b
                 ld      l,c
-                jr      dbl_int
+; --- dbl_int: the 8 bytes at HL := DE (an int16) as a double. Clobbers A, B, C, DE, HL.
+dbl_int:
+                push    hl
+                ex      de,hl
+                call    int_bcd
+                pop     hl
+dbl_tail:                                   ; a single's last four bytes as a double
+                ld      a,l
+                add     a,4                 ; no operand crosses a page
+                ld      l,a
+                ld      b,4
+; --- zero_fill: HL=ptr, B=count -> zero B bytes at (HL). HL NOT preserved --
+; (ends just past the zeroed span).
+; Clobbers A, B, HL.
+zero_fill:
+                xor     a
+zf_lp:
+                ld      (hl),a
+                inc     hl
+                djnz    zf_lp
+                ret
 opd_float:
                 ld      d,b
                 ld      e,c
@@ -545,11 +535,6 @@ opi_mulbig:
                 pop     de
                 pop     hl
                 ld      c,STAR_TOKEN-GT_TOKEN
-                jr      opi_dbl
-opi_rest:
-                bit     4,c
-                jr      z,opi_dbl           ; `/` and `^` work on doubles
-                jp      cmp16_bits
 opi_dbl:                                    ; two integers as doubles
                 push    bc
                 push    hl
@@ -579,6 +564,10 @@ op_dbl:
                 call    fp_cmp
                 pop     bc
                 ret
+opi_rest:
+                bit     4,c
+                jr      z,opi_dbl           ; `/` and `^` work on doubles
+                jp      cmp16_bits
 ; --- op_rel2: FACTYP := 2; DE := -1 when the relation A (1 <, 2 =, 4 >) is one of those asked for in C, else 0.
 ; Clobbers A, B. A comparison's op_int, op_dbl or str_cmp_bits returns here.
 op_rel2:

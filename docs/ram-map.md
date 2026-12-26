@@ -33,7 +33,7 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **187** in the MSX standard work area at or above `$F380`.
+* **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **186** in the MSX standard work area at or above `$F380`.
 * **disk** — 108 declared addresses in this project's own workspace `$E000..$F37F` (103 with a machine-readable width), plus **82** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
@@ -295,7 +295,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$F7F6` | 8 B | `basic` | `DAC/FAC` | = FAC; published decimal accumulator (FAC lives there) |  |
 | `$F7F6` | 8 B | `disk` | `FAC` | float accumulator = DAC: value bytes as tokenised (8) |  |
 | `$F7FE` |  | `basic` | `DACG` | the guard digits of each |  |
-| `$F803` | 1 B | `basic` | `MC_TYPE` | evmc_sub1 (expr.asm): the operand's FACTYP (4/8), stashed across fp_sub's |  |
 | `$F806` |  | `basic` | `FO_DIG/MP_T` | basic/numtext.asm: the digits, one a byte (14), the format byte and the exponent |  |
 | `$F814` |  | `basic` | `NF_FORM` | the format byte |  |
 | `$F815` |  | `basic` | `NF_EXP` | the exponent to show |  |

@@ -174,6 +174,19 @@ gfx_eval_int16:
                 call    eval
                 jp      get_int16_checked   ; tail call: ret serves both
 
+
+; --- gfx_eval_colour: a colour, 0..15 (ERR 5 if outside) -> A. HL = the text, in and out. Clobbers BC, DE.
+gfx_eval_colour:                            ; eval + strict int16 + 0..15 + GFX_C, the
+                ; Evidence: docs/archive/spec-basic-graphics-g5.md §8.
+                call    eval                ; three colour sites' pair
+                call    get_int16_checked   ; DE = int16, ERR 6 -- two calls, not
+                                            ; gfx_eval_int16, so the depth under eval
+                                            ; is unchanged
+    IF DEFINED MSX2_BASIC
+                xor     a                   ; a byte; SETATR refuses what the mode does not have
+    ELSE
+                ld      a,$F0               ; the 0..15 domain
+    ENDIF
 ; --- gfx_chk_dom: the shared "is this int16 inside its domain?" leaf ---------
 ; (docs/spec-basic-paintbord.md.) in: DE = an already-eval'd +
 ; get_int16_checked'd value; A = the high-nibble mask that names the domain --
@@ -196,20 +209,6 @@ gfx_chk_dom:
                 jp      nz,err_illegal
                 ld      a,e
                 ret
-
-; --- gfx_eval_colour: a colour, 0..15 (ERR 5 if outside) -> A. HL = the text, in and out. Clobbers BC, DE.
-gfx_eval_colour:                            ; eval + strict int16 + 0..15 + GFX_C, the
-                ; Evidence: docs/archive/spec-basic-graphics-g5.md §8.
-                call    eval                ; three colour sites' pair
-                call    get_int16_checked   ; DE = int16, ERR 6 -- two calls, not
-                                            ; gfx_eval_int16, so the depth under eval
-                                            ; is unchanged
-    IF DEFINED MSX2_BASIC
-                xor     a                   ; a byte; SETATR refuses what the mode does not have
-    ELSE
-                ld      a,$F0               ; the 0..15 domain
-    ENDIF
-                jp      gfx_chk_dom         ; A = E; ERR 5 if outside
 
 ; --- gfx_attr_fg / gfx_attr: the optional ",c" of PSET, PRESET, LINE, CIRCLE and PAINT ---
 ; In: HL = the cursor after the coordinates (CIRCLE: the radius); gfx_attr: A = the default colour, which is

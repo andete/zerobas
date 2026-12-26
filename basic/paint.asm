@@ -44,19 +44,6 @@ paint_start:
                 call    paint_hold          ; down, after everything above
                 ld      a,$C0
                 call    paint_hold
-                jr      paint_pop
-
-; The part that sticks out to the left, or else the last one on the stack.
-paint_loh:
-                ld      a,(LOHDIR)
-                or      a
-                jr      z,paint_pop
-                ld      (PDIREC),a
-                ld      hl,(LOHADR)
-                ld      de,(LOHCNT)
-                ld      a,(LOHMSK)
-                jr      paint_go
-
 ; The next stretch from the stack.
 paint_pop:
                 pop     hl
@@ -76,6 +63,18 @@ paint_go:
                 push    hl
                 jp      c,PAINT_TUPC
                 jp      PAINT_TDOWNC
+
+; The part that sticks out to the left, or else the last one on the stack.
+paint_loh:
+                ld      a,(LOHDIR)
+                or      a
+                jr      z,paint_pop
+                ld      (PDIREC),a
+                ld      hl,(LOHADR)
+                ld      de,(LOHCNT)
+                ld      a,(LOHMSK)
+                jr      paint_go
+
 paint_there:
                 jr      c,paint_pop         ; the edge of the screen
                 ld      b,0
@@ -118,7 +117,7 @@ paint_wide:
                 ld      e,a
                 inc     d                   ; DE = the pixels beyond, less the one next to it
                 or      a
-                jp      z,paint_loh
+                jr      z,paint_loh
                 push    de                  ; those go back the other way
                 ld      b,e
 paint_w_left:
@@ -132,7 +131,7 @@ paint_w_left:
                 push    bc
                 push    hl
                 call    paint_room
-                jp      paint_loh
+                jr      paint_loh
 
 ; SCANR, B and DE as it takes them. Out: DE = the run, Z: none; HL = what is behind it, below 0 when the run is longer.
 paint_scanr:

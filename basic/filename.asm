@@ -78,9 +78,6 @@ fnm_bad_z:
                 ld      e,0
                 pop     hl
                 ret
-fnm_bad:
-                xor     a
-                jr      fnm_bad_z
 
 ; file_dev -- the device of the name at HL, E characters. Out: A = the device, HL and E = what is left of the name.
 file_dev:
@@ -90,7 +87,9 @@ file_dev:
                 cp      ':'
                 jr      nc,fdv_name
                 call    H_POSD              ; a disk ROM takes such a name after all, and goes on at fdv_name
-                jr      fnm_bad
+fnm_bad:
+                xor     a
+                jr      fnm_bad_z
 fdv_name:
                 ld      d,e
                 dec     d
