@@ -14,83 +14,83 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 
 | keyword | region | harness | reference | page | open (not measured) | differences (TODO items, from the page) |
 |---|---|---|---|---|---|---|
-| `LEN` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](LEN.md) | 7 | — |
-| `LEFT$` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](LEFT$.md) | 9 | — |
-| `RIGHT$` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](RIGHT$.md) | 9 | — |
-| `MID$` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](MID$.md) | 11 | — |
-| `ASC` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](ASC.md) | 6 | — |
-| `CHR$` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](CHR$.md) | 7 | — |
-| `INSTR` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](INSTR.md) | 8 | D-CLOSESPACE, D-INSTREMPTY |
-| `SPACE$` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](SPACE$.md) | 8 | — |
-| `STRING$` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](STRING$.md) | 8 | D-CLOSESPACE |
-| `STR$` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](STR$.md) | 7 | — |
-| `VAL` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](VAL.md) | 8 | D-VALEXP, D-VALPCT |
-| `HEX$` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](HEX$.md) | 6 | — |
-| `OCT$` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](OCT$.md) | 6 | — |
-| `BIN$` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](BIN$.md) | 6 | — |
-| `ABS` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](ABS.md) | 6 | — |
-| `SGN` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](SGN.md) | 6 | — |
-| `INT` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](INT.md) | 7 | D-INTNEGTYPE |
-| `FIX` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](FIX.md) | 7 | — |
-| `SQR` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](SQR.md) | 8 | — |
-| `EXP` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](EXP.md) | 8 | — |
-| `LOG` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](LOG.md) | 7 | — |
-| `SIN` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](SIN.md) | 8 | — |
-| `COS` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](COS.md) | 8 | — |
-| `TAN` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](TAN.md) | 8 | — |
-| `ATN` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](ATN.md) | 7 | — |
-| `RND` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](RND.md) | 9 | — |
-| `CINT` | [conversion](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](CINT.md) | 8 | — |
-| `CSNG` | [conversion](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](CSNG.md) | 8 | — |
-| `CDBL` | [conversion](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](CDBL.md) | 8 | — |
-| `MKI$` | [conversion](../concepts/numbers.md) | RAM record | CF-3300 | [DRAFT 1](MKI$.md) | 6 | — |
-| `MKS$` | [conversion](../concepts/numbers.md) | RAM record | CF-3300 | [DRAFT 1](MKS$.md) | 6 | — |
-| `MKD$` | [conversion](../concepts/numbers.md) | RAM record | CF-3300 | [DRAFT 1](MKD$.md) | 6 | — |
-| `CVI` | [conversion](../concepts/numbers.md) | RAM record | CF-3300 | [DRAFT 1](CVI.md) | 7 | — |
-| `CVS` | [conversion](../concepts/numbers.md) | RAM record | CF-3300 | [DRAFT 1](CVS.md) | 7 | — |
-| `CVD` | [conversion](../concepts/numbers.md) | RAM record | CF-3300 | [DRAFT 1](CVD.md) | 7 | — |
-| `AND` | [operators](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](AND.md) | 6 | — |
-| `OR` | [operators](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](OR.md) | 6 | — |
-| `XOR` | [operators](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](XOR.md) | 6 | — |
-| `EQV` | [operators](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](EQV.md) | 6 | — |
-| `IMP` | [operators](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](IMP.md) | 6 | — |
-| `NOT` | [operators](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](NOT.md) | 6 | — |
-| `MOD` | [operators](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](MOD.md) | 6 | — |
-| `LET` | [operators](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](LET.md) | 5 | — |
-| `SWAP` | [operators](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](SWAP.md) | 4 | — |
-| `GOTO` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](GOTO.md) | 3 | D-GOTOSPACE |
-| `GOSUB` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](GOSUB.md) | 3 | — |
-| `RETURN` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](RETURN.md) | 3 | — |
-| `IF` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](IF.md) | 4 | — |
-| `FOR` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](FOR.md) | 4 | — |
-| `NEXT` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](NEXT.md) | 3 | — |
-| `END` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](END.md) | 7 | — |
-| `STOP` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](STOP.md) | 6 | — |
-| `CONT` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](CONT.md) | 19 | — |
-| `RUN` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](RUN.md) | 7 | — |
-| `ERR` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](ERR.md) | 2 | — |
-| `ERL` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](ERL.md) | 2 | — |
-| `ERROR` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](ERROR.md) | 2 | — |
-| `RESUME` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](RESUME.md) | 3 | D-CHRGTRTOK |
-| `TRON` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](TRON.md) | 2 | — |
-| `TROFF` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](TROFF.md) | 2 | — |
-| `REM` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](REM.md) | 2 | — |
-| `DEFINT` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](DEFINT.md) | 2 | — |
-| `DEFSNG` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](DEFSNG.md) | 2 | — |
-| `DEFDBL` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](DEFDBL.md) | 2 | — |
-| `DEFSTR` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](DEFSTR.md) | 2 | — |
-| `NEW` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](NEW.md) | 2 | — |
-| `LIST` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](LIST.md) | 2 | — |
+| `LEN` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](LEN.md) | 6 | — |
+| `LEFT$` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](LEFT$.md) | 8 | — |
+| `RIGHT$` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](RIGHT$.md) | 8 | — |
+| `MID$` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](MID$.md) | 10 | — |
+| `ASC` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](ASC.md) | 5 | — |
+| `CHR$` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](CHR$.md) | 6 | — |
+| `INSTR` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](INSTR.md) | 7 | D-CLOSESPACE, D-INSTREMPTY |
+| `SPACE$` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](SPACE$.md) | 7 | — |
+| `STRING$` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](STRING$.md) | 7 | D-CLOSESPACE |
+| `STR$` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](STR$.md) | 6 | — |
+| `VAL` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](VAL.md) | 7 | D-VALEXP, D-VALPCT |
+| `HEX$` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](HEX$.md) | 5 | — |
+| `OCT$` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](OCT$.md) | 5 | — |
+| `BIN$` | [strings](../concepts/strings-and-string-space.md) | RAM record | VG-8020 | [DRAFT 1](BIN$.md) | 5 | — |
+| `ABS` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](ABS.md) | 5 | — |
+| `SGN` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](SGN.md) | 5 | — |
+| `INT` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](INT.md) | 6 | D-INTNEGTYPE |
+| `FIX` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](FIX.md) | 6 | — |
+| `SQR` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](SQR.md) | 7 | — |
+| `EXP` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](EXP.md) | 7 | — |
+| `LOG` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](LOG.md) | 6 | — |
+| `SIN` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](SIN.md) | 7 | — |
+| `COS` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](COS.md) | 7 | — |
+| `TAN` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](TAN.md) | 7 | — |
+| `ATN` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](ATN.md) | 6 | — |
+| `RND` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](RND.md) | 8 | — |
+| `CINT` | [conversion](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](CINT.md) | 7 | — |
+| `CSNG` | [conversion](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](CSNG.md) | 7 | — |
+| `CDBL` | [conversion](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](CDBL.md) | 7 | — |
+| `MKI$` | [conversion](../concepts/numbers.md) | RAM record | CF-3300 | [DRAFT 1](MKI$.md) | 5 | — |
+| `MKS$` | [conversion](../concepts/numbers.md) | RAM record | CF-3300 | [DRAFT 1](MKS$.md) | 5 | — |
+| `MKD$` | [conversion](../concepts/numbers.md) | RAM record | CF-3300 | [DRAFT 1](MKD$.md) | 5 | — |
+| `CVI` | [conversion](../concepts/numbers.md) | RAM record | CF-3300 | [DRAFT 1](CVI.md) | 6 | — |
+| `CVS` | [conversion](../concepts/numbers.md) | RAM record | CF-3300 | [DRAFT 1](CVS.md) | 6 | — |
+| `CVD` | [conversion](../concepts/numbers.md) | RAM record | CF-3300 | [DRAFT 1](CVD.md) | 6 | — |
+| `AND` | [operators](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](AND.md) | 5 | — |
+| `OR` | [operators](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](OR.md) | 5 | — |
+| `XOR` | [operators](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](XOR.md) | 5 | — |
+| `EQV` | [operators](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](EQV.md) | 5 | — |
+| `IMP` | [operators](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](IMP.md) | 5 | — |
+| `NOT` | [operators](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](NOT.md) | 5 | — |
+| `MOD` | [operators](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](MOD.md) | 5 | — |
+| `LET` | [operators](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](LET.md) | 4 | — |
+| `SWAP` | [operators](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](SWAP.md) | 3 | — |
+| `GOTO` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](GOTO.md) | 2 | D-GOTOSPACE |
+| `GOSUB` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](GOSUB.md) | 2 | — |
+| `RETURN` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](RETURN.md) | 2 | — |
+| `IF` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](IF.md) | 3 | — |
+| `FOR` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](FOR.md) | 3 | — |
+| `NEXT` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](NEXT.md) | 2 | — |
+| `END` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](END.md) | 6 | — |
+| `STOP` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](STOP.md) | 5 | — |
+| `CONT` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](CONT.md) | 18 | — |
+| `RUN` | [flow](../concepts/program-text.md) | RAM record + screen | VG-8020 | [DRAFT 1](RUN.md) | 6 | — |
+| `ERR` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](ERR.md) | 1 | — |
+| `ERL` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](ERL.md) | 1 | — |
+| `ERROR` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](ERROR.md) | 1 | — |
+| `RESUME` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](RESUME.md) | 2 | D-CHRGTRTOK |
+| `TRON` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](TRON.md) | 1 | — |
+| `TROFF` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](TROFF.md) | 1 | — |
+| `REM` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](REM.md) | 1 | — |
+| `DEFINT` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](DEFINT.md) | 1 | — |
+| `DEFSNG` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](DEFSNG.md) | 1 | — |
+| `DEFDBL` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](DEFDBL.md) | 1 | — |
+| `DEFSTR` | [errors](../concepts/errors.md) | RAM record + screen | VG-8020 | [DRAFT 1](DEFSTR.md) | 1 | — |
+| `NEW` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](NEW.md) | 1 | — |
+| `LIST` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](LIST.md) | 1 | — |
 | `LLIST` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [user page](LLIST.md) | — | — |
-| `DELETE` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](DELETE.md) | 2 | — |
-| `RENUM` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](RENUM.md) | 2 | — |
+| `DELETE` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](DELETE.md) | 1 | — |
+| `RENUM` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](RENUM.md) | 1 | — |
 | `AUTO` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [user page](AUTO.md) | — | — |
-| `DATA` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](DATA.md) | 2 | — |
-| `READ` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](READ.md) | 2 | — |
-| `RESTORE` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](RESTORE.md) | 2 | — |
-| `DIM` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](DIM.md) | 2 | — |
-| `ERASE` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](ERASE.md) | 2 | — |
-| `CLEAR` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](CLEAR.md) | 2 | — |
+| `DATA` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](DATA.md) | 1 | — |
+| `READ` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](READ.md) | 1 | — |
+| `RESTORE` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](RESTORE.md) | 1 | — |
+| `DIM` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](DIM.md) | 1 | — |
+| `ERASE` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](ERASE.md) | 1 | — |
+| `CLEAR` | [program](../concepts/program-text.md) | screen + program text | VG-8020 | [DRAFT 1](CLEAR.md) | 1 | — |
 | `PEEK` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [user page](PEEK.md) | — | — |
 | `POKE` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [user page](POKE.md) | — | — |
 | `VARPTR` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [user page](VARPTR.md) | — | D-FCBSHAPE |

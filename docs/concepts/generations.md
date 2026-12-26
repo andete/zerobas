@@ -17,6 +17,10 @@ They were found by running the same 52 programs on a Philips VG-8020 (MSX1),
 Philips NMS 8250 (MSX2), Panasonic FS-A1WSX (MSX2+) and Panasonic FS-A1GT
 (turbo R). On all of them zerobas gives the result of the machine beside it.
 
+For single statements there is the keyword list, about 1,000 short checks of every MSX1 word, on the same four machines. Fewer than 30 of
+them answer differently on a newer machine, and all of those are in the tables below or are something new that works
+([`genlist_probe.out`](../../evidence/genlist_probe.out) names each one).
+
 ## The country
 
 Every MSX2+ and turbo R was sold in Japan, so these also separate an MSX2+ from a
@@ -75,6 +79,10 @@ USING`, the colours, 50 or 60 Hz, the first screen and its width.
 | Function key line at `WIDTH 40` | 7 columns a key | 8 | 8 |
 | `VDP(1)` in `SCREEN 1` | 224 | 96 | 96 |
 | [`PAD(n)`](../keywords/PAD.md): the highest `n` | 7 | 19 | 19 |
+| [`PDL(n)`](../keywords/PDL.md), paddles | works | works | MSX2+ works, turbo R always 0 |
+| `SET` with something it does not know | `Illegal function call` | `Syntax error` | `Syntax error` |
+| `VPEEK`, `VPOKE` above 16383, `WIDTH` above 40, `SCREEN` above 3, `BASE` above 19, `VDP(-1)` | `Illegal function call` | work | work |
+| `COPY 5 TO "B"` | `Type mismatch` | `Syntax error` | `Syntax error` |
 | The tape: `CSAVE`, `CLOAD`, `MOTOR`, `CAS:` | yes | yes | MSX2+ yes, turbo R no |
 | The [RAM disk](ram-disk.md): `CALL MEMINI`, `MEM:` | no | yes | yes |
 | Disk BASIC, from the disk ROM | 1 | 1 | MSX2+ 1, turbo R 2 (zerobas: 1) |

@@ -150,9 +150,10 @@ inside such a row gave no reading. Its common
 errors (`RUN 999`, a missing file, a bad option) are measured and agree.
 And **RAM usage**.
 
-## On later generations (MSX2, MSX2+)
+## On MSX2, MSX2+ and turbo R
 
-[A] Not measured yet: the probe has not run on the MSX2 / MSX2+ references (spec-method §4).
+The same. All 4 checks of `RUN` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
 
 ## Open (not measured)
 

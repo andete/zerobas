@@ -157,9 +157,10 @@ The one rung not yet proven is **RAM usage**: `CDBL` uses the same amount of
 free memory on both machines, but the two write different sets of work-area
 cells while doing it. Nothing a program can observe through `FRE` differs.
 
-## On later generations (MSX2, MSX2+)
+## On MSX2, MSX2+ and turbo R
 
-[A] Not measured yet: the probe has not run on the MSX2 / MSX2+ references (spec-method §4).
+The same. All 3 checks of `CDBL` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
 
 ## Open (not measured)
 

@@ -1,0 +1,53 @@
+<!--
+Copyright (c) 2026 Joost Yervante Damad
+SPDX-License-Identifier: BSD-2-Clause
+-->
+
+# Known differences from a real MSX
+
+← [zerobas](../README.md) · [Keyword pages](keywords/README.md) · [Concept pages](concepts/README.md)
+
+What zerobas's BASIC does differently from the real machine of the same generation, with the reason. Where real machines differ among
+themselves is another page: [Generations and countries](concepts/generations.md).
+
+A difference that is not here and not on the page of its statement is a fault. Please
+[report it](https://github.com/andete/zerobas/issues).
+
+## Not there
+
+| What | On a real machine | Why |
+|---|---|---|
+| **MSX-DOS 2 and Disk BASIC 2**: directories, `CALL RAMDISK`, `CALL CHDRV` | built into the turbo R | a large piece of its own; it is planned after BASIC's first release. zerobas has [MSX-DOS 1 and Disk BASIC 1](concepts/disk.md) on every generation |
+| **Typing kanji** by their sound, with a dictionary | MSX2+ and turbo R | not planned. [Showing and editing kanji](concepts/kanji.md) works |
+| **A second disk drive** | can be connected | not planned. The one drive answers as `A:` and as `B:`, with a prompt to change disks, as on a real machine with one drive |
+
+## You can see it
+
+| What | A real machine | zerobas | Why |
+|---|---|---|---|
+| The prompt and the start-up text | `Ok`, and the maker's text | `ZB`, and its own text | so that it is clear which one is running; the prompt becomes `Ok` for the release |
+| The letters on the screen | the maker's font | C-BIOS's font | a font can be copyrighted |
+| The last digit of some results: `PRINT 2/1.4142135623731#` | `1.4142135623729` | `1.4142135623731` | zerobas's is the more exact one; so too for [`SQR`, `EXP`, `LOG`, `TAN`](concepts/numbers.md) |
+| [`VAL`](keywords/VAL.md) of 192 digits or more | 0 or a very small number | `Overflow` | the real machine counts the digits in one byte |
+| `VAL("-32768%")` | -32768 | `Overflow` | rare; not repaired |
+| [`RESUME NEXT`](keywords/RESUME.md) after a line with a number too many, `20 X=(1)10` | `RESUME without error` | goes on in the next line | rare; not repaired |
+| [`PLAY`](keywords/PLAY.md) with computed strings in two or three voices | plays longer than the notes given | plays the notes given | |
+| The start of the music after `PLAY` | after 126 ms, for 24 notes | after 45 ms | zerobas reads the string faster |
+| [`LOAD`](keywords/LOAD.md) of a program that does not fit | reads it, then `Out of memory` | `Out of memory` at once | |
+| `FILES "A:   .   "`, blanks around a point | every file | `Bad file name` | rare |
+| `COPY` from `A:` to `B:` on one drive | asks for each disk several times | asks once | |
+| `CALL SYSTEM` after `MSXDOS.SYS` was deleted | `Boot error` | starts Disk BASIC again | rare; [MSX-DOS](concepts/msx-dos.md) has one more such case |
+| [FM music](concepts/fm-music.md): the voices from the ROM | the maker's | C-BIOS's own, with the same names | the originals are copyrighted; the fifteen in the sound chip are the same |
+
+## A program in machine code can see it
+
+- **Addresses inside the original BASIC ROM.** Not all work. Of the published ones some math routines are missing
+  ([D-BASICPUB](../todo/open/D-BASICPUB.md)); of the unpublished ones only some are there, and
+  [this list](game-internal-addresses.md) says which programs use them.
+- **[The hooks of BASIC](concepts/extension-hooks.md#differences-from-the-reference)** are called at the same places, some in another order.
+- **Registers a BIOS call is not documented to return** can hold something else. Each [BIOS page](bios/index.md) says so.
+- **[The disk ROM](../disk/docs/overview/differences.md)** has its own page, entry by entry.
+- **[Tape routines](concepts/cassette.md#differences-from-the-reference)** called in the middle of a block.
+
+The cases of the second table that a short program can show (digits, `VAL`, `RESUME NEXT`) were checked on 2026-12-26 with [`knowndiff_probe.py`](../evidence/knowndiff_probe.py)
+([`knowndiff_probe.out`](../evidence/knowndiff_probe.out)); the rest is measured on the pages it links to.

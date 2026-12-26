@@ -290,8 +290,6 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
 - **`COPY "A:X" TO "B:Y"`** prompts four times on the CF-3300 (B:, A:, B:,
   A: for one small file -- it swaps per buffer); zerobas prompts once
   (D-DSKIB). The copy itself is the same.
-- **A wildcard `COPY` with two or more matches** is error 5 here (D-COPYWILD;
-  Joost, 2026-10-09: *"stay error 5 for now"*).
 - **Keys typed during long disk work** are nearly all kept here; the CF-3300
   loses some of them (D-FDCDI). A key that lands while a sector's bytes move
   can still go (one in 22 at one of three timings, 2026-10-12). zerobas's driver keeps interrupts on while it waits

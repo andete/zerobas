@@ -169,9 +169,10 @@ after `CLEAR 200` ([`gosubedge_7b.out`](../../evidence/gosubedge_7b.out)) --
 because zerobas keeps a slightly larger reserve for its own stack before it
 refuses a frame (256 bytes, the reference about 130).
 
-## On later generations (MSX2, MSX2+)
+## On MSX2, MSX2+ and turbo R
 
-[A] Not measured yet: the probe has not run on the MSX2 / MSX2+ references (spec-method §4).
+The same. All 3 checks of `GOSUB` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
 
 ## Open (not measured)
 

@@ -31,6 +31,7 @@ page lists where zerobas still differs.
 
 | page | about |
 |---|---|
+| [Known differences](../known-differences.md) | everything zerobas does differently from a real MSX, on one page |
 | [Generations and countries](generations.md) | where the same program does something else on another MSX |
 | [The RAM disk](ram-disk.md) | files in memory on MSX2 and up: `CALL MEMINI`, `MEM:` |
 | [FM music](fm-music.md) | `CALL MUSIC`, `PLAY #2`, voices and drums |

@@ -485,7 +485,7 @@ jobs:
         run: |
           git tag -f nightly "$GITHUB_SHA"
           git push -f origin refs/tags/nightly
-          notes="Built from ${GITHUB_SHA::8} on $(date -u +%Y-%m-%d). Unzip zerobas-openmsx.zip into openMSX's user folder and pick the zerobas_MSX1 machine -- see QUICKSTART.md. This build passed the unit tests on GitHub; the comparison with real MSX machines runs on the developers' computers."
+          notes="Built from ${GITHUB_SHA::8} on $(date -u +%Y-%m-%d). Unzip zerobas-openmsx.zip into openMSX's user folder and pick the zerobas_MSX1_EU machine -- see QUICKSTART.md. This build passed the unit tests on GitHub; the comparison with real MSX machines runs on the developers' computers."
           if gh release view nightly > /dev/null 2>&1; then
             gh release edit nightly --prerelease --title "Nightly build" --notes "$notes"
           else

@@ -153,9 +153,10 @@ pass 1 the length and the sum only, which a keyword that reordered a source's by
 
 None measured: every case agrees with the VG-8020 (D-CLOSESPACE and D-INSTREMPTY were fixed 2026-11-24).
 
-## On later generations (MSX2, MSX2+)
+## On MSX2, MSX2+ and turbo R
 
-[A] Not measured yet: the probe has not run on the MSX2 / MSX2+ references (spec-method §4).
+The same. All 9 checks of `INSTR` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
 
 ## Open (not measured)
 

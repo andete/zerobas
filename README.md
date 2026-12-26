@@ -1,10 +1,12 @@
 # zerobas
 
-**zerobas** is a **clean-room reimplementation of MSX1 system software** — the BASIC
-interpreter, the cassette layer, and the disk interface — derived only from published
+**zerobas** is a **clean-room reimplementation of MSX system software** — the BASIC
+interpreter, the cassette layer, and the disk interface — for all four generations: MSX1, MSX2,
+MSX2+ and turbo R. It is derived only from published
 interfaces and this project's own black-box observation of real machines, never from
 disassembly of the original ROMs. The components mirror the hardware they replace:
-[`basic/`](basic/) (the interpreter, built into a C-BIOS main-ROM image), [`tape/`](https://github.com/andete/zerobas/blob/b9fe47e1a6c2/tape) (the cassette BIOS layer), and
+[`basic/`](basic/) (the interpreter, built into the main ROM with the BIOS), [`cbios/`](cbios/) (our copy of C-BIOS, the
+BIOS it runs on, with the tape calls and each generation's sub-ROM), and
 [`disk/`](disk/) (a disk-interface ROM with its own Disk BASIC and file layer).
 
 It has **two co-equal goals**: producing the clean-room *implementations*, and —
@@ -12,15 +14,10 @@ because the same discipline makes the resulting facts publishable — producing
 **clean-provenance documentation** of how these systems actually work, especially
 where good documentation does not yet exist (see [`MISSION.md`](MISSION.md)).
 
-**Scope today is MSX1.** The BASIC half targets **faithful, full MSX1 BASIC** — a
-clean-room reimplementation of the real MSX1 MSX-BASIC language, reference-compatible
-where clean-room-achievable. (It began life *game-loader-scoped* — just enough to run
-the `.BAS` / binary loader stubs that boot disk and tape games; that Phase-1 target is
-complete, and the charter has since been raised to full-language faithfulness, which
-Phase-3 pursues.) The cassette and disk halves are device-complete (read **and**
-write). Post-MSX1 axes (MSX2 / 2+ / Turbo-R, and extension hardware such as the V9990
-and Konami SCC/SCC+) are catalogued in [`TODO.md`](TODO.md) but remain out of charter
-until a charter raise.
+**BASIC aims to be the full MSX-BASIC of each generation**, compared statement by statement with real machines of that
+generation. What is still to do before its first release, which will come with C-BIOS, is in the
+[release plan](docs/basic-release-plan.md). MSX-DOS 2 with Disk BASIC 2 comes after that; other disk controllers and extension
+hardware such as the V9990 and Konami's SCC are not planned.
 
 zerobas is a **separate project** from the open BIOS it runs on (C-BIOS). It holds
 its own copy of the C-BIOS source in [`cbios/`](cbios/) (BSD-2-Clause, its notice in
@@ -40,7 +37,7 @@ and the measurements behind each behaviour are committed and cited.
 > 🚀 **Want to try it?** **[QUICKSTART.md](QUICKSTART.md)** gets zerobas running
 > in openMSX in a few steps — download `zerobas-openmsx.zip` from the
 > [nightly release](https://github.com/andete/zerobas/releases/tag/nightly), unzip
-> it into openMSX's user folder, pick *zerobas_MSX1* from the machine menu. No
+> it into openMSX's user folder, pick *zerobas_MSX1_EU* from the machine menu. No
 > proprietary ROM is needed.
 
 > 📖 **What does each BASIC keyword do, and how does zerobas compare with a real
@@ -211,7 +208,7 @@ make release    # + the main ROM, build/zerobas-main-eu.rom, and the disk extens
 make unit-test  # emulator-free Z80 unit tests (no openMSX, no reference ROMs)
 make install-openmsx  # build the openMSX package and copy it into openMSX (see below)
 make dist       # just the package: build/dist/ + build/zerobas-openmsx.zip
-make machines   # the older machine configs on openMSX's C-BIOS machines (see below)
+make machines   # every machine of every generation, for openMSX (see below)
 make install    # make + make machines
 ```
 
@@ -231,41 +228,36 @@ it. C-BIOS's cold-boot cartridge scan reaches its own
 slot-0 page 1, finds zerobas's "AB" header at `$4000`, and calls INIT — so **no
 boot-vector patch is needed**; the cartridge header does double duty.
 
-⚠️ **EU only.** The main ROM is built on C-BIOS's EU MSX1 ROM.
+The other machines are built the same way: four generations, each for Europe, Japan, Brazil and an international one. They differ in
+the BIOS's settings for the country (keyboard, character set, 50 or 60 Hz) and in the sub-ROM of the generation; BASIC's source is
+one. [docs/variants.md](docs/variants.md) lists them.
 
 **The openMSX package** (2026-10-13) is what users get: `make install-openmsx`
 (or the `zerobas-openmsx.zip` the CI publishes on the
 [nightly release](https://github.com/andete/zerobas/releases/tag/nightly)) puts two
-machines, `zerobas_MSX1` and `zerobas_MSX1_EU_DISK`, and their ROMs into openMSX's
+machines, `zerobas_MSX1_EU` and `zerobas_MSX1_EU_DISK`, and their ROMs into openMSX's
 user folder. It ships the ready-made main ROM (C-BIOS's BSD-2 notice beside it), and
 the machines are the ones the test battery runs on, with ROMs by relative path, so
 nothing points back into this checkout. See [QUICKSTART.md](QUICKSTART.md).
 
-`make machines` installs the older configs, openMSX's own C-BIOS machines with the
-main ROM and its logo ROM replaced by the built ones — a `zerobas_MSX1_EU` (no disk) and a
-`zerobas_MSX1_EU_DISK` (+ zerobas-disk in slot 3-1), each with zerobas-overflow in
-slot 3-2:
+`make machines` installs every machine, built from your working tree: `zerobas_MSX1_EU`, `zerobas_MSX2_EU`, `zerobas_MSX2P_JP`,
+`zerobas_MSXTR_JP` and so on, each also with a disk drive (`_DISK`):
 
 ```sh
-make machines                                        # -> zerobas_MSX1_EU[_DISK]
-openmsx -machine zerobas_MSX1_EU                # boots straight to the ZB prompt
+make machines
+openmsx -machine zerobas_MSX2_EU                                # boots to the prompt
 openmsx -machine zerobas_MSX1_EU_DISK -diska disk/test720.dsk   # + disk
 ```
-
-For development, `make machines` installs the two machines the test battery
-uses, built from your working tree: `zerobas_MSX1_EU_DISK` and
-`zerobas_MSX1_EU`.
 
 These configs embed absolute paths to your openMSX ROMs and this repo, so they're
 an install (regenerated per environment), not a portable file — which is why
 `make machines` is separate from `make`. Which machines it writes, and why, is
-[docs/variants.md](docs/variants.md): the product (`zerobas_MSX1_EU`, `zerobas_MSX1_EU_DISK`),
+[docs/variants.md](docs/variants.md): BASIC's own (`zerobas_*`),
 the C-BIOS staging machines (`zerobas_CBIOS_*`), and the `National_CF-3300_ZEROBASDISK` test rig.
 
 ## What works
 
-zerobas aims to run **any MSX1 BASIC program as a real MSX1 does**, and is most of
-the way there:
+zerobas aims to run **any MSX-BASIC program as a real MSX of that generation does**:
 
 - **The language** — integers, single- and double-precision floats with the MSX
   BCD maths (`SIN`, `LOG`, `^`, …), strings, arrays, `DEF FN`, `PRINT USING`,
@@ -280,8 +272,10 @@ the way there:
   `BLOAD`, `OPEN"CAS:"`) and **Disk BASIC** (`FILES`, `KILL`, `NAME`, `COPY`,
   sequential and random files with `FIELD`/`GET`/`PUT`, `BLOAD`/`BSAVE`, `DSKF`,
   …) on a FAT12 floppy.
-- **Two targets** — a disk machine (checked against a National CF-3300) and a
-  **diskless** one (checked against a Philips VG-8020), where the cassette is the
+- **MSX2, MSX2+ and turbo R** — their screen modes and statements (`SET`, `GET`, `COPY`, `COLOR=`, the RAM disk, ...), on the later
+  two also the FM music and kanji statements, and on the turbo R its sampled sound.
+- **With and without a disk** — a disk machine (checked against a National CF-3300) and a
+  diskless one (checked against a Philips VG-8020), where the cassette is the
   default device as on a real cassette-only MSX.
 
 **For a person, each keyword has its own page: [`docs/keywords/`](docs/keywords/README.md)**
@@ -297,18 +291,13 @@ the reference (T1), it completes within 10× the reference's time (T2), its comm
 errors match (T3), its RAM use (T4), its speed ratio (T5) and its full error set
 (T6) — and lists the open TODO items against it.
 
-**Known gaps**, all tracked in [`TODO.md`](TODO.md) by priority tier:
+Every difference is on one page: [Known differences](docs/known-differences.md). **The main gaps**, tracked in [`TODO.md`](TODO.md) by priority tier:
 
-- **Speed.** The interpreter is roughly 2.5–4× slower than the reference — inside
-  the 10× "reasonable time" bar, but not on par yet.
-- **Everyday cases found on 2026-10-09** — `READ` of a number like `1.5`,
-  `GET #` / `PUT #` without a record number, `&B` binary numbers, the cursor
-  after `FILES`, and `FILES " "` / `FILES "A:"` — are all fixed the same day.
-  So is `CALL SYSTEM`, the way back into MSX-DOS, measured and built the same
-  day.
-- **RAM usage** is measured but not yet proven equal to the reference's.
+- **MSX-DOS 2 and Disk BASIC 2**, which a real turbo R has built in: every zerobas machine has MSX-DOS 1.
+- **Speed**: the aim is never to be slower than the real machine. Most of what was measured is as fast or faster; a few statements are not yet.
+- **Programs that call undocumented addresses** inside the original ROM: some are supported,
+  [the known ones are listed](docs/game-internal-addresses.md).
 - **Rare error paths** — the long tail of unusual errors (TIER 6).
-- **MSX2 and later** are out of scope for now.
 
 ## How it is checked
 

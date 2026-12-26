@@ -177,9 +177,10 @@ free memory on both machines, but the two write different work-area cells
 along the way — the VG-8020 a few that zerobas does not, and zerobas some
 scratch cells of its own for the calculation.
 
-## On later generations (MSX2, MSX2+)
+## On MSX2, MSX2+ and turbo R
 
-[A] Not measured yet: the probe has not run on the MSX2 / MSX2+ references (spec-method §4).
+The same. All 5 checks of `SQR` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
 
 ## Open (not measured)
 
