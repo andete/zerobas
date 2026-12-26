@@ -2335,7 +2335,7 @@ evidence/biosuse_probe.py	d247bdc62943				n/a
 evidence/biosvram_run1.out	7fa701ffbb3b				unknown	
 evidence/biosvram_run2.out	7fa701ffbb3b				unknown	
 evidence/bisect_A_inpquote.out	6b62265a8edc				unknown	
-evidence/blankcomma_measure.bas					n/a	
+evidence/blankcomma_measure.bas	ac65bc9c4a56				n/a	
 evidence/blankname_probe.out	f92299d4ed43	evidence/blankname_probe.py	REF_VG_8020_NMS_1200 Philips_NMS_8250		stated	file
 evidence/blankname_probe.py	f92299d4ed43				n/a	
 evidence/blds_diag.out	9610a12699b2				unknown	
