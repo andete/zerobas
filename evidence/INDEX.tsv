@@ -3333,8 +3333,8 @@ evidence/fmbasic_probe.out	b0274c85910e	evidence/fmbasic_probe.py	Panasonic_FS-A
 evidence/fmbasic_probe.py	b0274c85910e				n/a	
 evidence/fmpac_probe.out	1989bad72dc7	evidence/fmpac_probe.py			stated	file
 evidence/fmpac_probe.py	1989bad72dc7				n/a	
-evidence/fmstmt_probe.out		evidence/fmstmt_probe.py	Panasonic_FS-A1WSX Panasonic_FS-A1GT Philips_NMS_8250+fmpac Philips_VG_8020+fmpac		stated	file
-evidence/fmstmt_probe.py					n/a	
+evidence/fmstmt_probe.out	7befff2f5f81	evidence/fmstmt_probe.py	Panasonic_FS-A1WSX Panasonic_FS-A1GT Philips_NMS_8250+fmpac Philips_VG_8020+fmpac		stated	file
+evidence/fmstmt_probe.py	7befff2f5f81				n/a	
 evidence/fmt_fillmap.py	8c7b9fd9976e				n/a	
 evidence/fmtbad_probe.py	e77e2f379b92				n/a	
 evidence/fmtbadbas_probe.py	e77e2f379b92				n/a	
@@ -3670,8 +3670,8 @@ evidence/jr_mapper_disk.py	68a6d298679e				n/a
 evidence/k5c11_probe.py	f24a748890a2				n/a	
 evidence/k5c11_run2.out	f24a748890a2	k5c11_probe.py			inferred	cite:docs/TODO-done.md
 evidence/k5c11_run3.out	f24a748890a2	//github.com/andete/zerobas/blob/8525679eaf65/scratchpad/k5c11_probe.py			inferred	cite:disk/docs/fixed/5C11.md
-evidence/kanjistmt_probe.out		evidence/kanjistmt_probe.py	Panasonic_FS-A1WSX Panasonic_FS-A1GT Panasonic_FS-A1WX Sony_HB-F1XD		stated	file
-evidence/kanjistmt_probe.py					n/a	
+evidence/kanjistmt_probe.out	7befff2f5f81	evidence/kanjistmt_probe.py	Panasonic_FS-A1WSX Panasonic_FS-A1GT Panasonic_FS-A1WX Sony_HB-F1XD		stated	file
+evidence/kanjistmt_probe.py	7befff2f5f81				n/a	
 evidence/keyassign_probe.py	0bff8257e05f				n/a	
 evidence/keycells_vg.out	4000867b5cc2				unknown	
 evidence/keycls_probe.py	b2b5ad38cfd1				n/a	
