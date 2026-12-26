@@ -291,7 +291,7 @@ the reference (T1), it completes within 10× the reference's time (T2), its comm
 errors match (T3), its RAM use (T4), its speed ratio (T5) and its full error set
 (T6) — and lists the open TODO items against it.
 
-Every difference is on one page: [Known differences](docs/known-differences.md). **The main gaps**, tracked in [`TODO.md`](TODO.md) by priority tier:
+Every difference is on one page: [Known differences](docs/known-differences.md). All pages: [the documentation](docs/README.md). **The main gaps**, tracked in [`TODO.md`](TODO.md) by priority tier:
 
 - **MSX-DOS 2 and Disk BASIC 2**, which a real turbo R has built in: every zerobas machine has MSX-DOS 1.
 - **Speed**: the aim is never to be slower than the real machine. Most of what was measured is as fast or faster; a few statements are not yet.

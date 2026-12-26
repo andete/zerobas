@@ -211,6 +211,9 @@ ROWS = {
     # the turbo R build of zerobas's C-BIOS copy, against the FS-A1GT
     "msxtr": ("Panasonic_FS-A1GT", "zerobas_CBIOS_MSXTR_JP_DISK"),
 }
+# ZEROBAS_BIOS_HOST=basic: the same calls on the machines whose main ROM holds BASIC (zerobas_MSX2_EU_DISK for zerobas_CBIOS_MSX2_EU_DISK, ...)
+if os.environ.get("ZEROBAS_BIOS_HOST") == "basic":
+    ROWS = {k: (r, o.replace("zerobas_CBIOS_", "zerobas_").replace("MSX2+", "MSX2P")) for k, (r, o) in ROWS.items()}
 
 
 def settings(asm_text: str) -> dict:

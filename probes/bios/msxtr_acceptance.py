@@ -40,7 +40,7 @@ import omsx_preflight  # noqa: E402
 import openmsx_paths  # noqa: E402
 import probe_tmp  # noqa: E402,F401
 
-MACHINE = "zerobas_CBIOS_MSXTR_JP_DISK"
+MACHINE = "zerobas_MSXTR_JP_DISK" if os.environ.get("ZEROBAS_BIOS_HOST") == "basic" else "zerobas_CBIOS_MSXTR_JP_DISK"
 DISK = os.path.join(REPO, "build", "zerobas-dos-720k.dsk")
 # the PCM inputs, built on each run; under the probes' temp root, where a recording's key holds a file's content, not its path
 WAVS = os.path.join(tempfile.gettempdir(), f"pcmwav_{os.getpid()}")

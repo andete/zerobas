@@ -10,7 +10,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 Every keyword page, the region the spec loop takes it in, and how far its page has become a SPECIFICATION: measured rules, each checked against the reference machine's cases ([the plan](spec-plan.md), [the method](../spec-method.md)). A page that is not yet a spec is a "user page": it says what the keyword does and was checked by its example, but its sentences are not yet executable rules. The reference is the Philips VG-8020; disk statements, the National CF-3300.
 
-**75 of 151 keyword pages are specs; 0 are FINAL.**
+**75 of 153 keyword pages are specs; 0 are FINAL.**
 
 | keyword | region | harness | reference | page | open (not measured) | differences (TODO items, from the page) |
 |---|---|---|---|---|---|---|
@@ -106,6 +106,7 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `DEF` | composite | per statement | VG-8020 | [user page](DEF.md) | — | — |
 | `GET` | composite | per statement | CF-3300 | [user page](GET.md) | — | — |
 | `PUT` | composite | per statement | CF-3300 | [user page](PUT.md) | — | — |
+| `CALL` | composite | per statement | — | [user page](CALL.md) | — | D-CALLGRAPH |
 | `PRINT` | [text](../concepts/screen-editor.md) | screen + work area | VG-8020 | [user page](PRINT.md) | — | — |
 | `LPRINT` | [text](../concepts/screen-editor.md) | screen + work area | VG-8020 | [user page](LPRINT.md) | — | — |
 | `CLS` | [text](../concepts/screen-editor.md) | screen + work area | VG-8020 | [user page](CLS.md) | — | — |
@@ -165,5 +166,6 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `IPL` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | VG-8020 | [user page](IPL.md) | — | — |
 | `CMD` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | VG-8020 | [user page](CMD.md) | — | — |
 | `SET` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | VG-8020 | [user page](SET.md) | — | — |
+| `ATTR$` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | — | [user page](ATTR$.md) | — | — |
 
 Reference: the machine the page's example and cases were measured on (its `<!-- example: -->` line). Harness: how the region's probes read a keyword's behaviour ([spec-plan.md §3](spec-plan.md)).
