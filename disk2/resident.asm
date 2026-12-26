@@ -324,7 +324,7 @@ seg0:   db 3                    ; the segments the caller has in the pages, as P
 seg1:   db 2
 seg2:   db 1
 seg3:   db 0
-vartab: dw 0
+vartab: dw VARTOP - 8         ; one mapper
 sv_psl: db 0
 sv_ssl: db 0
 r_sp:   dw 0
@@ -334,4 +334,28 @@ r_de:   dw 0
 r_hl:   dw 0
 r_a:    db 0
 resend:
+
+; What follows does not stay here. The start takes the addresses from it, and copies the jump table to its place.
+v_bdos: dw bdos
+v_ext:  dw extbio
+v_err:  dw errvec
+v_brk:  dw brkvec
+v_start:
+        dw kstart
+jumps:  jp allseg
+        jp freseg
+        jp rd_seg
+        jp wr_seg
+        jp cal_seg
+        jp calls
+        jp put_ph
+        jp get_ph
+        jp put_p0
+        jp get_p0
+        jp put_p1
+        jp get_p1
+        jp put_p2
+        jp get_p2
+        jp put_p3
+        jp get_p3
         end

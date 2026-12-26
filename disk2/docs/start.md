@@ -5,19 +5,43 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # The start
 
-The ROM needs a memory mapper of 128 KB or more in the slot that holds page 3. Without it, or when another ROM has already lowered `HIMEM`, it changes nothing.
+The ROM needs a memory mapper of 128 KB or more in the slot that holds page 3, and to be the first disk ROM. Otherwise it changes nothing.
 
 ```mermaid
 flowchart TD
-    A["ROM scan: INIT ($4002)"] --> B{"HIMEM = $F380 and<br>8 segments or more?"}
+    A["ROM scan: INIT ($4002)"] --> B{"DEVICE = 0 and<br>8 segments or more?"}
     B -- no --> C["return: no DOS 2"]
-    B -- yes --> D["HIMEM = $E61A<br>EXTBIO valid (HOKVLD bit 0)<br>H.RUNC = ours"]
-    D --> E["the other ROMs' INIT"]
+    B -- yes --> D["HIMEM down to $F1C9, DEVICE = 1<br>EXTBIO valid (HOKVLD bit 0)<br>H.RUNC = ours"]
+    D --> E["the other ROMs' INIT:<br>a disk ROM adds its drives to DRVTBL"]
     E --> F["BASIC's first H.RUNC"]
-    F --> G["H.RUNC given back<br>page-3 part, jump table and variable table written<br>kernel copied to its segment"]
-    G --> H["F37D, EXTBIO, DISKVECT, BREAKVECT, RAMAD0-3 set"]
+    F --> G["H.RUNC given back, DEVICE = 0, HIMEM down again<br>page-3 part, jump table and variable table written<br>kernel copied to its segment"]
+    G --> H["F37D, EXTBIO, DISKVECT, BREAKVECT, RAMAD0-3, MASTER set"]
     H --> I["the former H.RUNC, then BASIC"]
 ```
+
+## Beside other disk ROMs
+
+The first disk ROM is the master. The others only lend their drivers. The cell DEVICE (`$FD99`) tells them apart, measured with a cartridge of our own that leaves
+values behind ([dos2k_slave_which.out](../../evidence/dos2k_slave_which.out)):
+
+| DEVICE when a disk ROM starts | The disk ROMs of the NMS 8250 and the HB-F700P |
+|---|---|
+| 0 | the ROM is the master and claims `H.RUNC` |
+| 1-7Fh | it adds its drives and its slot to DRVTBL (`$FB21`), takes some memory below `HIMEM`, and adds 1 to DEVICE |
+| 80h-FFh | it does nothing |
+
+What such a ROM expects from its master:
+
+- `EXTBIO` and the two calls behind it, DISINT (`$FFCF`) and ENAINT (`$FFD4`), can be called: a RET each.
+- `$F365` holds `IN A,($A8)` and `RET`.
+- The stack lies just below `STKTOP`. The ROM moves the stack, with BASIC's file buffers and string space, when it lowers `HIMEM`; so does ours.
+- `$F33F` is not 0 when one mechanism may act as two drives. Ours stores 0 only while CTRL is held.
+
+At `H.RUNC` our own page-3 part goes below what those ROMs took. Every address in it, except those from `$F1C9` up, is lower by the same amount; kernel 2.20 does the same
+([dos2k_slave_hbf700p_220.out](../../evidence/dos2k_slave_hbf700p_220.out)). [build.py](../build.py) finds the words to adjust by assembling twice.
+
+`disk.rom`, zerobas's own disk ROM, does not know DEVICE yet: it takes over as the master, and DOS 2 does not start, with ours and with kernel 2.20
+([dos2k_slave_zerobas_220.out](../../evidence/dos2k_slave_zerobas_220.out)).
 
 The kernel waits for `H.RUNC` because a ROM or the BIOS may still use the highest segments before it: a turbo R copies its ROMs there.
 
@@ -42,6 +66,8 @@ A write to `$7FF0` selects the bank in page 1. Bank 0 is there except while bank
 On a turbo R the last four segments are left alone, and these two come below them.
 
 ## Page 3
+
+When no other ROM took memory:
 
 | Address | Content |
 |---|---|

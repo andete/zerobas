@@ -16,20 +16,40 @@
         ds 4094h - $
         db 0                    ; openMSX takes this byte for the choice of the switch's address: 0 is $7FF0
 
-; INIT, from the ROM scan: takes the memory below $F380 and claims H.RUNC, as kernel 2.20 does (measured). The kernel is put in place from
-; there, when every ROM has had its turn: a turbo R has by then copied its ROMs to the RAM's highest segments.
-init:   di
-        ld hl,(HIMEM)           ; our places in page 3 are fixed: when a ROM before us has taken memory there, DOS 2 does not start
-        ld de,NOTOP
+; INIT, from the ROM scan. The first disk ROM is the master, and counts in DEVICE that it is there; the disk ROMs after it see that, and
+; only add their drives to DRVTBL (evidence/dos2k_slave_which.out). As kernel 2.20: it takes the memory from $F1C9, and claims H.RUNC. The
+; kernel is put in place from there, when every ROM has had its turn: a turbo R has by then copied its ROMs to the RAM's highest segments.
+init:   ld a,(DEVICE)
         or a
+        ret nz                  ; an earlier disk ROM is the master
+        di
+        ld hl,NOTOP             ; what other ROMs have taken before us must leave room in page 3
+        ld de,(HIMEM)
         sbc hl,de
-        ret nz
+        ret c
+        ld a,h
+        cp 4
+        ret nc
         call ramslot
         ld a,d
         cp 8
-        jr c,ram_off
-        ld hl,DOS2TOP
-        ld (HIMEM),hl
+        jp c,ram_off
+        call ram_off
+        ld bc,NOTOP - INITTOP
+        call stackdown          ; the disk ROMs after us move the stack too, and count on it being just below STKTOP
+        call lower
+        ld hl,DEVICE
+        inc (hl)
+        ld hl,RAMAD0
+        ld b,MASTER + 1 - RAMAD0
+        call clear
+        ld hl,DRVTBL
+        ld b,20
+        call clear
+        ld a,6                  ; CTRL held: no second drive on a single mechanism
+        call SNSMAT
+        and 2
+        ld (TWODRV),a
         ld hl,HOKVLD
         ld a,(hl)
         rra
@@ -37,10 +57,14 @@ init:   di
         set 0,(hl)              ; EXTBIO is valid from here on, with nobody behind it yet
         ld hl,EXTBIO
         ld de,EXTBIO + 1
-        ld bc,4
-        ld (hl),0C9h
+        ld bc,3 * 5 - 1         ; and nobody behind the two after it, which a disk driver calls around a time without interrupts:
+        ld (hl),0C9h            ; DISINT and ENAINT (System Specification, 3.1)
         ldir
-in_1:   ld hl,H_RUNC
+in_1:   ld hl,rdslotreg         ; the disk ROMs after us call it
+        ld de,RDPSL
+        ld bc,3
+        ldir
+        ld hl,H_RUNC
         ld de,OLDRUNC
         ld bc,5
         ldir
@@ -56,6 +80,104 @@ in_1:   ld hl,H_RUNC
         ld (hl),d
         inc hl
         ld (hl),0C9h
+        ret
+
+rdslotreg:
+        in a,(PSL)
+        ret
+
+clear:  ld (hl),0
+        inc hl
+        djnz clear
+        ret
+
+; HIMEM goes down by BC, and with it what BASIC has laid out below it: the file buffers, all closed, their table, the string space and the
+; stack's place. Interrupts are off. Changes all but IX and IY.
+lower:  ld (TMP + 2),bc
+        ld de,(FILTAB)          ; the table, to its new place
+        ld h,d
+        ld l,e
+        or a
+        sbc hl,bc
+        ex de,hl
+        ld a,(MAXFIL)
+        and 15
+        inc a
+        ld b,a
+lo_lp:  push bc
+        push de
+        call lo_get
+        ld (hl),0               ; closed
+        ld b,h
+        ld c,l
+        pop hl
+        ld (hl),c
+        inc hl
+        ld (hl),b
+        inc hl
+        ex de,hl
+        pop bc
+        djnz lo_lp
+        ld hl,HIMEM
+        call lo_one
+        ld hl,MEMSIZ
+        call lo_one
+        ld hl,STKTOP
+        call lo_one
+        ld hl,SAVSTK
+        call lo_one
+        ld hl,NULBUF
+        call lo_one
+        ld hl,FILTAB
+lo_one: push hl                 ; the word at HL less (TMP + 2)
+        call lo_get
+        ex de,hl
+        pop hl
+        ld (hl),e
+        inc hl
+        ld (hl),d
+        ret
+; HL = the word at HL, less (TMP + 2); DE = HL + 2. Changes AF, BC.
+lo_get: ld c,(hl)
+        inc hl
+        ld b,(hl)
+        inc hl
+        ex de,hl
+        ld h,b
+        ld l,c
+        ld bc,(TMP + 2)
+        or a
+        sbc hl,bc
+        ret
+
+; The stack goes down by BC, when it lies in the 2 KB below HIMEM; the stack pointer with it. Interrupts are off. Changes all but BC, IX, IY.
+stackdown:
+        pop de                  ; the way back
+        ld (TMP),de
+        ld (TMP + 2),bc
+        ld hl,(HIMEM)
+        or a
+        sbc hl,sp
+        jr c,sd_x
+        ld a,h
+        cp 8
+        jr nc,sd_x
+        ex de,hl                ; DE = how much
+        ld hl,0
+        add hl,sp
+        push de
+        push hl
+        or a
+        sbc hl,bc
+        ld (TMP + 4),hl
+        ex de,hl
+        pop hl
+        pop bc
+        ldir
+        ld sp,(TMP + 4)
+        ld bc,(TMP + 2)
+sd_x:   ld hl,(TMP)
+        jp (hl)
 
 ; Page 2 as ramslot found it, from C and IX. Changes AF.
 ram_off:
@@ -98,16 +220,26 @@ start:  push af
         ld de,H_RUNC
         ld bc,5
         ldir
+        xor a
+        ld (DEVICE),a
+        ld (TWODRV),a
+        ld hl,INITTOP           ; how much lower our places are, for what other ROMs have taken
+        ld de,(HIMEM)
+        or a
+        sbc hl,de
+        push hl
+        ld bc,INITTOP - DOS2TOP
+        call stackdown
+        call lower
+        pop hl
+        ld (TMP + 6),hl
         call ramslot
-        ld a,d
-        cp 8
-        jr c,st_1
         push bc
         push ix
         call install
         pop ix
         pop bc
-st_1:   call ram_off
+        call ram_off
         pop iy
         pop ix
         pop hl
@@ -209,21 +341,10 @@ alters: ld a,(0C000h)
         or a
         ret
 
-; The kernel into its place. C = the slot, D = the segments.
+; The kernel into its place. C = the slot, D = the segments, (TMP + 6) = how much lower the page-3 part lies than its nominal place.
+; That part is made ready in the kernel's data segment, in page 2, 16 KB below its nominal place.
+P2      equ 4000h
 install:
-        push bc
-        push de
-        ld hl,resimage
-        ld de,RESIDENT
-        ld bc,RESLEN
-        ldir
-        ld hl,jumpimage
-        ld de,JUMPTAB
-        ld bc,16 * 3
-        ldir
-        pop de
-        pop bc
-
         ld e,0                  ; a turbo R's last four segments stand in for its ROMs in the R800's DRAM mode
         ld a,(MSXVER)
         cp 3
@@ -231,28 +352,43 @@ install:
         ld e,4
 is_0:   ld a,d                  ; below them the kernel's code and data
         sub e
-        dec a
-        ld (p_code + 1),a
-        dec a
-        ld (p_data + 1),a
+        sub 2
+        out (MAP_P2),a
+        push bc
+        push de
+        ld hl,RESIDENT - P2
+        ld de,RESIDENT - P2 + 1
+        ld bc,DTA - RESIDENT - 1
+        ld (hl),0
+        ldir
+        ld hl,resimage
+        ld de,RESIDENT - P2
+        ld bc,RESLEN
+        ldir
+        pop de
+        pop bc
+
+        ld (p_data + 1 - P2),a
+        inc a
+        ld (p_code + 1 - P2),a
         ld a,c                  ; the slot, for pages 0 and 2
         call both
-        ld (p_psl + 1),a
+        ld (p_psl + 1 - P2),a
         ld a,c
         rrca
         rrca
         call both
-        ld (p_ssl + 1),a
+        ld (p_ssl + 1 - P2),a
         bit 7,c
         jr nz,is_1
         xor a                   ; not expanded: no secondary register to write
-        ld hl,p_wr1
+        ld hl,p_wr1 - P2
         call nop3
-        ld hl,p_wr2
+        ld hl,p_wr2 - P2
         call nop3
 is_1:   ld a,(EXPTBL)           ; the main ROM's slot
         and 3
-        ld (p_mpri + 1),a
+        ld (p_mpri + 1 - P2),a
         ld b,a
         ld a,c
         and 83h
@@ -263,18 +399,16 @@ is_1:   ld a,(EXPTBL)           ; the main ROM's slot
         rrca
         rrca
         and 3
-        ld (p_msub + 1),a
+        ld (p_msub + 1 - P2),a
         push bc
         push de
-        ld hl,p_wr2             ; LD (SSL),A
-        ld de,p_wr3
+        ld hl,p_wr2 - P2        ; LD (SSL),A
+        ld de,p_wr3 - P2
         ld bc,3
         ldir
         pop de
         pop bc
-is_2:
-        ld hl,VARTOP - 8        ; the mapper variable table: one mapper
-        ld (vartab),hl
+is_2:   ld hl,VARTOP - 8 - P2   ; the mapper variable table: one mapper
         ld (hl),c
         inc hl
         ld (hl),d
@@ -287,53 +421,78 @@ is_2:
         ld (hl),a
         inc hl
         ld (hl),b
-        xor a
-        ld b,5
-is_3:   inc hl
-        ld (hl),a
-        djnz is_3
 
-        push bc
-        push de
-        ld a,(p_code + 1)       ; bank 1 to the code segment
-        out (MAP_P2),a
-        ld hl,copier
-        ld de,KSTKLOW
-        ld bc,COPYLEN
-        ldir
-        call KSTKLOW
-        pop de
-        push de
-        ld b,d
-        ld c,e
-        call kstart
-
-        ld hl,EXTBIO            ; EXTBIO: ours first, then who was there
-        ld de,oldext
-        ld bc,5
-        ldir
-        ld a,0C3h
-        ld (EXTBIO),a
-        ld hl,extbio
-        ld (EXTBIO + 1),hl
-        ld (SYSTEM),a
-        ld hl,bdos
-        ld (SYSTEM + 1),hl
-        ld hl,errvec
-        ld (DISKVECT),hl
-        ld hl,brkvec
-        ld (BREAKVECT),hl
-        pop de
-        pop bc
         ld a,c
         ld hl,RAMAD0
         ld b,4
-is_5:   ld (hl),a
+is_3:   ld (hl),a
         inc hl
-        djnz is_5
+        djnz is_3
+        push de
         call romslot
+        pop de
         ld (MASTER),a
-        ret
+        ld hl,DRVTBL            ; the drives of all disk ROMs
+        ld bc,4 * 256
+is_4:   ld a,(hl)
+        add a,c
+        ld c,a
+        inc hl
+        inc hl
+        djnz is_4
+        ld (DRIVES),a
+
+        push de                 ; the page-3 part to its place
+        ld hl,resreloc
+        ld de,RESIDENT - P2
+        call reloc
+        ld hl,EXTBIO            ; EXTBIO: ours first, then who was there
+        ld de,oldext - P2
+        ld bc,5
+        ldir
+        ld hl,RESIDENT
+        call down
+        ex de,hl
+        ld hl,RESIDENT - P2
+        ld bc,DTA - RESIDENT
+        ldir
+        ld hl,jumps - P2
+        ld de,JUMPTAB
+        ld bc,16 * 3
+        ldir
+        ld a,0C3h
+        ld (EXTBIO),a
+        ld (SYSTEM),a
+        ld hl,(v_ext - P2)
+        ld (EXTBIO + 1),hl
+        ld hl,(v_bdos - P2)
+        ld (SYSTEM + 1),hl
+        ld hl,(v_err - P2)
+        ld (DISKVECT),hl
+        ld hl,(v_brk - P2)
+        ld (BREAKVECT),hl
+        ld hl,(v_start - P2)
+        ld (TMP + 4),hl
+
+        ld hl,KSTKLOW           ; bank 1 to the code segment; the copier runs in page 3
+        call down
+        push hl
+        ex de,hl
+        ld hl,copier
+        ld bc,COPYLEN
+        ldir
+        pop hl
+        ld a,(p_code + 1 - P2)
+        out (MAP_P2),a
+        call jphl
+        ld hl,kerreloc
+        ld de,8000h
+        call reloc
+        pop de
+        ld b,d                  ; the kernel's own start
+        ld c,e
+        ld hl,(TMP + 4)
+jphl:   jp (hl)
 
 ; A = this ROM's slot. Changes DE, HL.
 romslot:
@@ -383,25 +542,57 @@ copier: ld a,1
         ret
 COPYLEN equ $ - copier
 
-jumpimage:
-        jp allseg
-        jp freseg
-        jp rd_seg
-        jp wr_seg
-        jp cal_seg
-        jp calls
-        jp put_ph
-        jp get_ph
-        jp put_p0
-        jp get_p0
-        jp put_p1
-        jp get_p1
-        jp put_p2
-        jp get_p2
-        jp put_p3
-        jp get_p3
+; The words that hold a page-3 address, less (TMP + 6). HL = the list: per word the distance from the one before, FFh for 254 and no word, 0 at
+; the end; DE = where the part is.
+reloc:  ld a,(hl)
+        inc hl
+        or a
+        ret z
+        cp 0FFh
+        jr nz,re_1
+        dec a
+        add a,e
+        ld e,a
+        jr nc,reloc
+        inc d
+        jr reloc
+re_1:   add a,e
+        ld e,a
+        jr nc,re_2
+        inc d
+re_2:   push hl
+        ld h,d
+        ld l,e
+        push hl
+        ld a,(hl)
+        inc hl
+        ld h,(hl)
+        ld l,a
+        call down
+        ld b,h
+        ld c,l
+        pop hl
+        ld (hl),c
+        inc hl
+        ld (hl),b
+        pop hl
+        jr reloc
+; HL = HL - (TMP + 6). Changes BC.
+down:   ld bc,(TMP + 6)
+        or a
+        sbc hl,bc
+        ret
+down_de:
+        ex de,hl
+        call down
+        ex de,hl
+        ret
 
 resimage:
         incbin "resident.bin"
 RESLEN  equ $ - resimage
+resreloc:
+        incbin "resident.rel"
+kerreloc:
+        incbin "kernel.rel"
         end

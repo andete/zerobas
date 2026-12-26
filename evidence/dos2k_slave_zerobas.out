@@ -1,0 +1,28 @@
+# command: python3 probes/dos2/dos2slave.py --record; -machine zerobas_MSX2_EU_DISK
+F348 := 87 by 3-1
+F347 := 02 by 3-1
+FB20 := 01 by 3-1
+FB21 := 02 by 3-1
+FB22 := 87 by 3-1
+F341 := 8B by 3-1
+F342 := 8B by 3-1
+F343 := 8B by 3-1
+F344 := 8B by 3-1
+FC4A := 95 by 3-1
+FC4B := F1 by 3-1
+H.PHYD written by 3-1
+H.RUNC written by 3-1
+H.RUNC called, HIMEM=95f1
+FC4A := 93 by 3-1
+FC4B := DF by 3-1
+SYSTEM written by 3-1
+F346 := 00 by 3-1
+FC4A := 77 by 3-1
+FC4B := DE by 3-1
+H.STKE called, HIMEM=77de
+--- FILES
+DRVTBL=0287000000000000 DRVINT=000000000000000000000000 RAMAD=8b8b8b8b MASTER=87 HIMEM=77de
+SLTWRK+0 = 0042
+SLTWRK+106 = bff1
+SCREEN  zerobas version 0.1 / clean-room MSX2 BASIC / / / ZB Disk BASIC 1.0 / ZB / / FILES / HELLO .TXT / ZB / / / / / / / / / / / / / / color auto goto list run /
+END

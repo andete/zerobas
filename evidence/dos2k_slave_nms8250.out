@@ -1,0 +1,81 @@
+# command: python3 probes/dos2/dos2slave.py --record; -machine Philips_NMS_8250
+H.STKE called, HIMEM=80f3
+H.RUNC called, HIMEM=80f3
+H.STKE called, HIMEM=80f3
+FB20 := 01 by 3-3
+EXTBIO written by 3-3
+FC4A := C1 by 3-3
+FC4B := F1 by 3-3
+F341 := 00 by 3-3
+F342 := 00 by 3-3
+F343 := 00 by 3-3
+F344 := 00 by 3-3
+F345 := 00 by 3-3
+F346 := 00 by 3-3
+F347 := 00 by 3-3
+F348 := 00 by 3-3
+SYSTEM written by 3-3
+FB21 := 00 by 3-3
+FB22 := 00 by 3-3
+FB23 := 00 by 3-3
+FB24 := 00 by 3-3
+FB25 := 00 by 3-3
+FB26 := 00 by 3-3
+FB27 := 00 by 3-3
+FB28 := 00 by 3-3
+FB29 := 00 by 3-3
+FB2A := 00 by 3-3
+FB2B := 00 by 3-3
+FB2C := 00 by 3-3
+FB2D := 00 by 3-3
+FB2E := 00 by 3-3
+FB2F := 00 by 3-3
+FB30 := 00 by 3-3
+FB31 := 00 by 3-3
+FB32 := 00 by 3-3
+FB33 := 00 by 3-3
+FB34 := 00 by 3-3
+H.RUNC written by 3-3
+FB21 := 02 by 3-3
+FB22 := 8F by 3-3
+FC4A := 97 by 3-3
+FD99 := 01 by 3-3
+H.RUNC called, HIMEM=97f1
+FD99 := 00 by 3-3
+F348 := 8F by 3-3
+F345 := 07 by 3-3
+FC4B := EF by 3-3
+FC4B := ED by 3-3
+FC4B := EB by 3-3
+F347 := 02 by 3-3
+FC4A := 96 by 3-3
+FC4B := E5 by 3-3
+FC4A := 95 by 3-3
+FC4B := DF by 3-3
+H.PHYD written by 3-3
+F343 := 8B by 3-3
+F344 := 8B by 3-3
+F341 := 8B by 3-3
+F342 := 8B by 3-3
+DSKIO in 3-3: AF=0044 BC=01F9 DE=0000 HL=EB97 IX=4010 IY=0314 SP=C1D4 A8=FC pages 0 X / 3 2
+DSKIO in 3-3: AF=0044 BC=01F9 DE=0000 HL=EB97 IX=4010 IY=0314 SP=C1D4 A8=FC pages 0 X / 3 2
+F346 := EB by 3-3
+F346 := 00 by 3-3
+DSKCHG in 3-3: AF=0051 BC=00F9 DE=F2BA HL=F197 IX=4013 IY=0314 SP=C1E0 A8=FF pages 3 2 / 3 2
+DSKIO in 3-3: AF=0054 BC=03F9 DE=0001 HL=E597 IX=4010 IY=0314 SP=C1D6 A8=FF pages 3 2 / 3 2
+GETDPB in 3-3: AF=0051 BC=F9F9 DE=0001 HL=F197 IX=4016 IY=0314 SP=C1E0 A8=FF pages 3 2 / 3 2
+DSKIO in 3-3: AF=0054 BC=01F9 DE=0007 HL=EB97 IX=4010 IY=0314 SP=C1D0 A8=FF pages 3 2 / 3 2
+FC4A := 92 by 3-3
+FC4B := DE by 3-3
+FC4A := 79 by 3-3
+H.RUNC called, HIMEM=79de
+H.STKE called, HIMEM=79de
+--- FILES
+DSKCHG in 3-3: AF=0051 BC=00F9 DE=F2BA HL=F197 IX=4013 IY=0314 SP=DB5F A8=FC pages 0 X / 3 2
+DSKIO in 3-3: AF=0054 BC=03F9 DE=0001 HL=E597 IX=4010 IY=0314 SP=DB55 A8=FC pages 0 X / 3 2
+GETDPB in 3-3: AF=0051 BC=F9F9 DE=0001 HL=F197 IX=4016 IY=0314 SP=DB5F A8=FC pages 0 X / 3 2
+DSKIO in 3-3: AF=0054 BC=01F9 DE=0007 HL=EB97 IX=4010 IY=0314 SP=DB4F A8=FC pages 0 X / 3 2
+DRVTBL=028f000000000000 DRVINT=000000000000000000000000 RAMAD=8b8b8b8b MASTER=8f HIMEM=79de
+SLTWRK+122 = c1f1
+SCREEN  MSX BASIC version 2.1 / Copyright 1986 by Microsoft / / Disk BASIC version 1.0 / Ok / / FILES / HELLO .TXT / Ok / / / / / / / / / / / / / / / color auto goto list run /
+END

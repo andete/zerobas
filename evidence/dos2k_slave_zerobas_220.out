@@ -1,0 +1,65 @@
+# command: python3 probes/dos2/dos2slave.py --record; -machine zerobas_MSX2_EU_DISK -ext msxdos2
+FB20 := 01 by 1
+EXTBIO written by 1
+FC4A := C9 by 1
+FC4B := F1 by 1
+F341 := 00 by 1
+F342 := 00 by 1
+F343 := 00 by 1
+F344 := 00 by 1
+F345 := 00 by 1
+F346 := 00 by 1
+F347 := 00 by 1
+F348 := 00 by 1
+SYSTEM written by 1
+FB21 := 00 by 1
+FB22 := 00 by 1
+FB23 := 00 by 1
+FB24 := 00 by 1
+FB25 := 00 by 1
+FB26 := 00 by 1
+FB27 := 00 by 1
+FB28 := 00 by 1
+FB29 := 00 by 1
+FB2A := 00 by 1
+FB2B := 00 by 1
+FB2C := 00 by 1
+FB2D := 00 by 1
+FB2E := 00 by 1
+FB2F := 00 by 1
+FB30 := 00 by 1
+FB31 := 00 by 1
+FB32 := 00 by 1
+FB33 := 00 by 1
+FB34 := 00 by 1
+H.RUNC written by 1
+FD99 := 01 by 1
+FD99 := 00 by 1
+FD99 := 01 by 1
+F348 := 87 by 3-1
+F347 := 02 by 3-1
+FB20 := 01 by 3-1
+FB21 := 02 by 3-1
+FB22 := 87 by 3-1
+F341 := 8B by 3-1
+F342 := 8B by 3-1
+F343 := 8B by 3-1
+F344 := 8B by 3-1
+FC4A := DE by 3-1
+FC4B := EF by 3-1
+H.PHYD written by 3-1
+H.RUNC written by 3-1
+H.RUNC called, HIMEM=deef
+FC4A := DC by 3-1
+FC4B := DD by 3-1
+SYSTEM written by 3-1
+F346 := 00 by 3-1
+FC4A := C0 by 3-1
+FC4B := DC by 3-1
+H.STKE called, HIMEM=c0dc
+--- FILES
+DRVTBL=0287000000000000 DRVINT=000000000000000000000000 RAMAD=8b8b8b8b MASTER=87 HIMEM=c0dc
+SLTWRK+0 = 0042
+SLTWRK+106 = 08f0
+SCREEN  zerobas version 0.1 / clean-room MSX2 BASIC / / / ZB Disk BASIC 1.0 / ZB / / FILES / HELLO .TXT / ZB / / / / / / / / / / / / / / color auto goto list run /
+END
