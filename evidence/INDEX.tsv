@@ -3409,8 +3409,8 @@ evidence/fray_calls_probe.py	d2c26b0ba41e				n/a
 evidence/fray_race_probe.py	c2d917481e8d				n/a	
 evidence/fray_write_probe.py	c2d917481e8d				n/a	
 evidence/freabs_run.out	14428e411109				unknown	
-evidence/freemem_probe.out		evidence/freemem_probe.py	Philips_VG_8020 zerobas_MSX1_EU National_CF-3300 zerobas_MSX1_EU_DISK Philips_NMS_8250 zerobas_MSX2_EU_DISK Panasonic_FS-A1WSX zerobas_MSX2P_JP_DISK		stated	file
-evidence/freemem_probe.py					n/a	
+evidence/freemem_probe.out	81e60584c45b	evidence/freemem_probe.py	Philips_VG_8020 zerobas_MSX1_EU National_CF-3300 zerobas_MSX1_EU_DISK Philips_NMS_8250 zerobas_MSX2_EU_DISK Panasonic_FS-A1WSX zerobas_MSX2P_JP_DISK		stated	file
+evidence/freemem_probe.py	81e60584c45b				n/a	
 evidence/frelive_model.py	ad968cac17d9				n/a	
 evidence/fremem_1012.out	705a178478f1				unknown	
 evidence/fremem_20261103.out	f7f42d43e4c8				unknown	
@@ -3518,8 +3518,8 @@ evidence/gosubedge_probe.py	429b4681a837				n/a
 evidence/gosuboom_after.out	b265909e88ab				unknown	
 evidence/gosuboom_knife.out	b265909e88ab	evidence/gosuboom_knife.py			inferred	name
 evidence/gosuboom_knife.py	b265909e88ab				n/a	
-evidence/graphline_probe.out		evidence/graphline_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
-evidence/graphline_probe.py					n/a	
+evidence/graphline_probe.out	81e60584c45b	evidence/graphline_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
+evidence/graphline_probe.py	81e60584c45b				n/a	
 evidence/grpac_knife.py	d40f3efcfa7c				n/a	
 evidence/grpheader_probe.out	d247bdc62943	evidence/grpheader_probe.py	Philips_VG_8020:2 zerobas_MSX1_EU:2 Philips_VG_8020:3 zerobas_MSX1_EU:3 Philips_NMS_8250:2 zerobas_MSX2_EU:2 Philips_NMS_8250:5 zerobas_MSX2_EU:5		stated	file
 evidence/grpheader_probe.py	d247bdc62943				n/a	
