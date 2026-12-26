@@ -57,7 +57,8 @@ pointer and HIMEM keeps the CF-3300's value. It is a deliberate choice: the layo
 
 | Cells | Our driver's state |
 |---|---|
-| $F313–$F31A | the operation in progress: the media byte, the saved interrupt state, sectors left, the current sector, the transfer address, the retry count |
+| $F2F0 | the media ID of the mounted disk, or the one last given to DSKIO in C: how logical sectors map to tracks and sides |
+| $F314–$F31A | the operation in progress: the saved interrupt state, sectors left, the current sector, the transfer address, the retry count |
 | $F31B–$F31C | JIFFY at the last sector command: DSKCHG's clock |
 | $F33F | the logical drive the one mechanism holds |
 | $F2F7–$F2F8 | the real destination of a sector read into page 1 through the buffer |
