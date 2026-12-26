@@ -111,15 +111,20 @@ ex_put:
                 jp      z,ex_put_sprite
                 ld      a,GP_VERB_PUT
                 jr      gp_common
-ex_get:
     IF DEFINED MSX2_BASIC
-                ld      ix,$01B1            ; the sub-ROM's GET DATE and GET TIME
-                call    $015F               ; EXTROM
-                ret     nc
+gp_done:
+                pop     af
+                ret
     ENDIF
+ex_get:
                 ld      a,GP_VERB_GET
 gp_common:
                 push    af
+    IF DEFINED MSX2_BASIC
+                ld      ix,$01B1            ; the sub-ROM's GET DATE, GET TIME and PUT KANJI: A tells which verb
+                call    $015F               ; EXTROM
+                jr      nc,gp_done
+    ENDIF
                 ld      a,(hl)
                 call    file_num
                 call    fch_check

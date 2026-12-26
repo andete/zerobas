@@ -370,7 +370,6 @@ str_get_key:
                 ret     c
                 ld      hl,STR_EMPTY        ; len-0 descriptor (uninitialised = "")
                 ret
-STR_EMPTY:      db      0                   ; a shared empty-string descriptor
 
 ; --- clear_vars: empty the numeric AND string tables (called at INIT / RUN) --
 ; Resets the control-flow frames, event traps, DEFtbl, RND state and string heap.

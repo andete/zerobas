@@ -4,7 +4,7 @@ SPDX-License-Identifier: BSD-2-Clause
 -->
 <!-- example: reference=CF-3300 disk=yes -->
 
-# `PUT` — write a record to a random-access file (and `PUT SPRITE`)
+# `PUT` — write a record to a random-access file (and `PUT SPRITE`, `PUT KANJI`)
 
 > **Status (2026-11-08):** `PUT` starts two statements: `PUT #`, documented
 > here, and `PUT SPRITE`, documented on [`SPRITE`](SPRITE.md). One recorded
@@ -25,7 +25,8 @@ half of [`GET`](GET.md). It is a Disk BASIC statement, so the reference is the
 National CF-3300.
 
 `PUT SPRITE` places a sprite on the screen; it shares only the first word —
-see [`SPRITE`](SPRITE.md), section *`PUT SPRITE` — the position*.
+see [`SPRITE`](SPRITE.md), section *`PUT SPRITE` — the position*. From MSX2 on
+`PUT KANJI` draws a Japanese character, see *On MSX2 and up*.
 
 ## Syntax
 
@@ -99,6 +100,35 @@ Error 5
 Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_put.out`](../../evidence/kwdoc_put.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+
+## On MSX2 and up
+
+`PUT KANJI` draws one character of the kanji ROM in the bitmap screens, `SCREEN 5` to 8 and, from MSX2+ on, 10 to 12:
+
+```
+PUT KANJI [[STEP](x,y)],code[,[colour][,[operation][,form]]]
+```
+
+- **The code** is the character's JIS code: `&H3021` is the first kanji. A code without a character draws nothing and is no error.
+- **Without a place** it goes on where the last one ended: each character moves the place 16 to the right. So does `STEP`.
+- **The colour** is that of `COLOR` when left out. **The operation** is one of `PSET`, `PRESET`, `AND`, `OR`, `XOR`, or one of
+  these with a `T` in front, which leaves out the dots of colour 0; `PSET` when left out.
+- **The form** is 0 for 16 x 16 dots; 1 and 2 draw only the even or the odd rows, as 8 lines, for an interlaced screen.
+- In another screen it is error 5, `Illegal function call`, before anything else is looked at. A place, colour or operation read
+  before a later mistake stays changed.
+- `PUT DATE` and `PUT TIME` are error 5 too, and `GET KANJI` a `Syntax error`.
+
+```basic
+10 SCREEN 5
+20 PUT KANJI (100,90),&H3021
+30 PUT KANJI ,&H3022,8
+40 GOTO 40
+```
+
+A machine without a kanji ROM draws a solid block. The HB-F1XD, NMS 8250, FS-A1WSX and FS-A1GT give the same answers in 85 cases, and so do
+zerobas's MSX2, MSX2+ and turbo R ([`putkanji_probe.py`](../../evidence/putkanji_probe.py),
+[`putkanji_probe.out`](../../evidence/putkanji_probe.out); `make setstmt2-acceptance`).
+The statement runs in the sub-ROM ([basic_sub.asm](../../cbios/src/basic_sub.asm)).
 
 ## Differences from the reference
 

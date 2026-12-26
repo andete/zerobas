@@ -659,7 +659,7 @@ CIRCLE_PART     defl    7
                 include "basic/circle.asm"
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    9
+MCL_PART        defl    47
                 include "basic/mcl.asm"
     ENDIF
                 ds      $6E41 - $, $00
@@ -836,7 +836,7 @@ fch_close_all:
 fcla_lp:
                 ld      a,(MAXF)
                 cp      b
-                jp      c,ms_xora           ; H.FINP, and PRINT goes to no file
+                jp      c,H_FINP            ; PTRFIL stays: a LOAD in ASCII stores a line and reads on
                 push    bc
                 ld      a,b
                 call    ms_blk

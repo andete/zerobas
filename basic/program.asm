@@ -918,7 +918,7 @@ mot_go:
 ; the word at $7D2F, the start-up screen's routine (STARTUP_SCREEN, basic/sysvars.inc), and $7D31, the version line.
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    47
+MCL_PART        defl    7
                 include "basic/mcl.asm"
     ENDIF
                 ds      $7D2F - $, $00

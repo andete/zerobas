@@ -2640,6 +2640,7 @@ vdpstmt2-acceptance: machines
 setstmt2-acceptance: machines
 	python3 -u evidence/setstmt2_probe.py --check zerobas_MSX2_EU
 	python3 -u evidence/setstmt2_probe.py --check zerobas_MSX2P_JP
+	python3 -u evidence/putkanji_probe.py --check zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
 
 # --- sprstmt2-acceptance: PUT SPRITE, COLOR SPRITE, COLOR SPRITE$ and SPRITE$ of the MSX2 test machine: the error or every changed
 # byte of video memory and the registers after 247 lines, as the NMS 8250, FS-A1WSX and FS-A1GT answer -------
@@ -2960,12 +2961,18 @@ programs-msx2-acceptance programs-msx2p-acceptance programs-msxtr-acceptance: pr
 trcall-acceptance: machines
 	python3 evidence/trcall_probe.py --check zerobas_MSXTR_JP_DISK
 	python3 evidence/trbasiccpu.py --check zerobas_MSXTR_JP zerobas_MSXTR_JP_DISK
-# --- cartentry-acceptance: what a cartridge gets from BASIC: the registers of its CALL statement, H.DIRD, IMULT ($3193); an extension's CMD, IPL, SET and ATTR$ ---
+# --- fmmusic-acceptance: FM music in BASIC: the answers of its statements and what the chip is told, beside the recorded FS-A1WSX and NMS 8250 ---
+.PHONY: fmmusic-acceptance
+fmmusic-acceptance: machines
+	python3 evidence/fmstmt_probe.py --check zerobas_MSX2P_JP zerobas_MSXTR_JP zerobas_MSX1_EU+zerobas-music zerobas_MSX2_EU+zerobas-music
+	python3 evidence/fmsound_probe.py --check zerobas_MSX2P_JP zerobas_MSXTR_JP zerobas_MSX1_EU+zerobas-music zerobas_MSX2_EU+zerobas-music
+# --- cartentry-acceptance: what a cartridge gets from BASIC: the registers of its CALL statement and of USR, H.DIRD, IMULT ($3193); an extension's CMD, IPL, SET and ATTR$ ---
 cartentry-acceptance: machines
 	python3 evidence/callregs_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
 	python3 evidence/imult_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
 	python3 evidence/hookadd_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
 	python3 evidence/hookregs_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
+	python3 evidence/usrcall_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
 # --- ramdisk-acceptance: the RAM disk of the MSX2 and up, and names on a device in the disk's statements, against the recorded answers ---
 .PHONY: ramdisk-acceptance
 ramdisk-acceptance: machines

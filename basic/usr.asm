@@ -166,7 +166,7 @@ evu_go:
                 inc     hl
                 ld      b,(hl)              ; BC = routine address (0 too: a reset)
                 ; The published convention, as measured on the VG-8020: the argument in
-                ; DAC with its type in VALTYP, HL = DAC, A = VALTYP.
+                ; DAC with its type in VALTYP, HL = DAC, A = VALTYP, a string's descriptor in DE.
     IF VALTYP_PUB != FACTYP
                 db      VALTYP_PUB_IS_NOT_FACTYP__USR_CALL_MUST_STORE_IT
     ENDIF
@@ -177,8 +177,9 @@ evu_go:
                 ld      de,usr_ret          ; continuation after the routine RETs
                 push    de
                 push    bc                  ; routine entry
-                ; USR: user machine code in RAM; gets HL = DAC, A = VALTYP
-                ; z80flow: targets external reads=HL,A
+                ld      de,(DAC+2)          ; a string's descriptor. Evidence: evidence/usrcall_probe.out
+                ; USR: user machine code in RAM; gets HL = DAC, A = VALTYP, DE = a string's descriptor
+                ; z80flow: targets external reads=HL,A,DE
                 ret                         ; -> routine; its RET -> usr_ret
 ; --- ex_deftype: DEFSTR, DEFINT, DEFSNG, DEFDBL <letter>[-<letter>][,...] ---------
 ; In: C = the token. Each letter's type goes into DEFTBL as its range is read, so an error further on leaves the ranges

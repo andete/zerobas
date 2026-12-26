@@ -36,17 +36,18 @@ Agreed with Joost on 2026-12-26. BASIC fits in the main ROM beside C-BIOS's BIOS
 | 4a | **Every C-BIOS machine gets BASIC**: international, European, Japanese and Brazilian, on MSX1, MSX2, MSX2+ and turbo R, 16 main ROMs. New for C-BIOS: the turbo R's three outside Japan | each starts, runs the 52 programs, and answers by the rule below; the kanji font is in the machine files of every MSX2+ and turbo R |
 | 4b | **Cartridges with BASIC in the machine**: C-BIOS's users mostly start games. The cartridge checks and the BIOS suites on the ROMs with BASIC | nothing starts worse than with today's C-BIOS |
 | 4c | **The builds without BASIC go**, when 4b is green: the switches in the source, the second logo and sub-ROM files. The ROMs keep C-BIOS's own file names, so its machine files stay as they are | one build per machine |
-| 5 | **Kanji statements**: measure where they live and what they do, then decide how to build them. `PUT KANJI` on MSX2 and up; the kanji text mode, `CALL KANJI`, on every MSX2+ and turbo R, if we build it. A commercial cartridge stops on `PUT KANJI` now | measured; the choice is made |
-| 5a | **FM music in BASIC** ([D-FMBASIC](../todo/open/D-FMBASIC.md)): `CALL MUSIC`, `PLAY #2` and about ten more statements, on every MSX2+ and turbo R with MSX-MUSIC; ours has none of them. Measure what they do, then decide whether they are in this release | the same answers as the FS-A1WSX, or listed as a known difference |
+| 5 | **Kanji statements**: `PUT KANJI` on MSX2 and up. The kanji text mode, `CALL KANJI`, comes after the release (Joost, 2026-12-26) and is a known difference until then | `PUT KANJI` gives the answers of the references |
+| 5a | **FM music in BASIC** (D-FMBASIC): `CALL MUSIC`, `PLAY #2` and about ten more statements, on every MSX2+ and turbo R, and on an MSX1 or MSX2 with the cartridge. **Done**: [the page](concepts/fm-music.md) | the same answers as the FS-A1WSX, or listed as a known difference |
 | 6 | **The published addresses of the math routines** ([D-BASICPUB](../todo/open/D-BASICPUB.md), about 70): count which we have as a routine already, and what the rest costs | a list with the price of each, then Joost decides |
 | 7 | **Decisions looked at again**: every place where zerobas differs on purpose, everything put off, the rare edges | each one is kept, repaired or closed |
-| 8 | **Documentation** for its readers. Quick start: the right machine name, all generations. README: how to run it first, today's scope, speed and gaps. An index of `docs/` that leads to every set of pages and says which notes are only working notes. New pages: differences between generations, known differences (with the turbo R's: no MSX-DOS 2, so no Disk BASIC 2 either), `CALL`, `ATTR$`, the screens of MSX2 and up. Texts about things that are gone corrected | read through as each kind of reader |
+| 8 | **Documentation** for its readers. Quick start: the right machine name, all generations. README: how to run it first, today's scope, speed and gaps. An index of `docs/` that leads to every set of pages and says which notes are only working notes. New pages: differences between generations, known differences (with the turbo R's: no MSX-DOS 2, so no Disk BASIC 2 either; no `CALL KANJI` there and on the MSX2+), `CALL`, `ATTR$`, the screens of MSX2 and up. Texts about things that are gone corrected | read through as each kind of reader |
 | 9 | **The package**: the start-up text below, the prompt `Ok`; ROM names; release notes | agreed with Joost |
 | 10 | **Hand-over to C-BIOS**: the patches on its master, all machines tested in a clone | C-BIOS has it |
 
 Steps 1 and 2 come first because they tell how much work the rest is.
 
 **After the release** (agreed with Joost, 2026-12-26): MSX-DOS 2 with Disk BASIC 2 for the turbo R, which has them built in. It is a project of its own: our disk ROM is full.
+Later too: the kanji text mode of MSX2+ and turbo R, `CALL KANJI` ([D-KANJISTMT](../todo/open/D-KANJISTMT.md)).
 
 ## Kanji, by generation
 
@@ -59,7 +60,7 @@ European one to follow, and their software expects kanji.
 | `KNJPRT` and `PUT KANJI` | yes | yes; without the font a solid block | yes |
 | Kanji text mode, `CALL KANJI` | no: `Syntax error`, as on the HB-F1XD | no: `Syntax error`, as on the NMS 8250 and the HB-F700P | yes, once it exists |
 
-`KNJPRT` is in every sub-ROM already. `PUT KANJI` and `CALL KANJI` do not exist here yet.
+`KNJPRT` and `PUT KANJI` are in every sub-ROM already. `CALL KANJI` does not exist here yet.
 
 ## Not for this release
 

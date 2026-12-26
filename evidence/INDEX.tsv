@@ -3333,6 +3333,8 @@ evidence/fmbasic_probe.out	b0274c85910e	evidence/fmbasic_probe.py	Panasonic_FS-A
 evidence/fmbasic_probe.py	b0274c85910e				n/a	
 evidence/fmpac_probe.out	1989bad72dc7	evidence/fmpac_probe.py			stated	file
 evidence/fmpac_probe.py	1989bad72dc7				n/a	
+evidence/fmsound_probe.out		evidence/fmsound_probe.py	Panasonic_FS-A1WSX Philips_NMS_8250+fmpac		stated	file
+evidence/fmsound_probe.py					n/a	
 evidence/fmstmt_probe.out	7befff2f5f81	evidence/fmstmt_probe.py	Panasonic_FS-A1WSX Panasonic_FS-A1GT Philips_NMS_8250+fmpac Philips_VG_8020+fmpac		stated	file
 evidence/fmstmt_probe.py	7befff2f5f81				n/a	
 evidence/fmt_fillmap.py	8c7b9fd9976e				n/a	
@@ -4578,6 +4580,8 @@ evidence/putiny_neg.out	9f88bcc8699a				unknown
 evidence/putiny_probe.bas	9f88bcc8699a				n/a	
 evidence/putiny_wide.bas	9f88bcc8699a				n/a	
 evidence/putiny_wide.out	9f88bcc8699a				unknown	
+evidence/putkanji_probe.out		evidence/putkanji_probe.py	Sony_HB-F1XD Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT		stated	file
+evidence/putkanji_probe.py					n/a	
 evidence/putstopwatch20.out	7d26f2358f1f				unknown	
 evidence/ram_inventory_f380.md	09d4a23b11f1				n/a	
 evidence/ramad_zb_after.out	d4b6274a5a60				unknown	
@@ -5228,6 +5232,8 @@ evidence/usingmany_probe.out	ad0de9fb0079	evidence/usingmany_probe.py	Philips_VG
 evidence/usingmany_probe.py	ad0de9fb0079				n/a	
 evidence/usingregion.out	c579b1aac8ca	evidence/usingregion_probe.py			stated	file
 evidence/usingregion_probe.py	c579b1aac8ca				n/a	
+evidence/usrcall_probe.out		evidence/usrcall_probe.py	Philips_VG_8020 Panasonic_FS-A1WSX		stated	file
+evidence/usrcall_probe.py					n/a	
 evidence/usrdac_after.out	30a03764a805				unknown	
 evidence/usrdac_fac.out	6824edd84dbb				unknown	
 evidence/usrdac_probe.py	30a03764a805				n/a	

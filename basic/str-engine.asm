@@ -541,6 +541,9 @@ MCL_PART        defl    6
 MCL_PART        defl    13
                 include "basic/mcl.asm"
     ENDIF
+; The descriptor of every string that was never set: its length, 0. In page 0, as the references have theirs, where a
+; cartridge in page 1 can read it.
+STR_EMPTY:      db      0
                 ds      $2EF3 - $, $00
 ms_vmove:                                   ; $2EF3: (DE) to (HL)
                 ld      a,(VALTYP_PUB)

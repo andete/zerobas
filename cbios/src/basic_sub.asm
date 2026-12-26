@@ -1,5 +1,5 @@
 ; The BASIC statements in the sub-ROM of MSX2 and up: COLOR, SCREEN, WIDTH, VDP, BASE, VPOKE, SET, GET DATE, GET TIME,
-; PUT SPRITE and COPY, and the function VPEEK
+; PUT SPRITE, PUT KANJI and COPY, and the function VPEEK
 ;
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
@@ -1403,13 +1403,23 @@ bas_clock_byte:
                 inc     c
                 ret
 
+; The string in DAC: HL = its length and address. That of a string never set is in page 0 of the main ROM, not to be read
+; from here
+bas_frestr:
+                ld      ix,BAS_FRESTR
+                call    bas_main
+                bit     7,h
+                ret     nz
+                ld      hl,bas_no_string
+                ret
+bas_no_string:  db      0,0,0
+
 ; The string expression at HL: B = its length, DE = its characters, HL behind it
 bas_string:
                 ld      ix,BAS_FRMEVL
                 call    bas_main
                 push    hl
-                ld      ix,BAS_FRESTR
-                call    bas_main
+                call    bas_frestr
                 ld      b,(hl)
                 inc     hl
                 ld      e,(hl)
@@ -1728,15 +1738,69 @@ bas_time_order:
 
 ;-------------------------------------
 ; $01B1 GETPUT
-; GET DATE variable$[,A] and GET TIME variable$[,A]. CF: it is not one of them, and HL is as it was.
+; GET DATE variable$[,A], GET TIME variable$[,A] and PUT KANJI; A = 6 for PUT. CF: it is not one of them, and HL is as it was.
 bas_get:
+                ld      de,bas_put_words
+                cp      6
+                jr      z,bas_get_word
                 ld      de,bas_get_words
+bas_get_word:
                 jp      bas_word
+; PUT KANJI [[STEP](x,y)],code[,[colour][,[operation][,form]]], in SCREEN 5 and up. Without a place it goes on where the last one
+; ended. Each part is stored as it is read, so a later error leaves the place and the colour changed, as on real machines.
+bas_put_kanji:
+                call    bas_copy_mode
+                ld      a,(hl)
+                cp      ','
+                ld      ix,BAS_COORD
+                call    nz,bas_main
+                call    bas_comma
+                call    bas_next
+                call    bas_integer
+                push    de                      ; [the code]
+                ld      a,(FORCLR)
+                call    bas_draw_colour
+                call    bas_comma_end
+                ld      a,0
+                jr      nc,bas_put_operation
+                call    bas_next
+                jp      z,bas_missing
+                cp      ','
+                ld      a,0
+                jr      z,bas_put_operation
+                ld      a,(hl)
+                call    bas_operation
+bas_put_operation:
+                ld      (LOGOPR),a
+                call    bas_comma_end
+                ld      a,0
+                jr      nc,bas_put_form
+                call    bas_next
+                jp      z,bas_missing
+                call    bas_byte
+                cp      3
+                jp      nc,bas_illegal
+bas_put_form:
+                pop     bc
+                call    knjprt
+                or      a                       ; NC: the statement is done
+                ret
+bas_put_words:
+                db      "KANJI",0
+                dw      bas_put_kanji
+                db      "DATE",0
+                dw      bas_illegal
+                db      BAS_TIME,0
+                dw      bas_illegal
+                db      0
+                dw      bas_get_other
 bas_get_words:
                 db      "DATE",0
                 dw      bas_get_date
                 db      BAS_TIME,0
                 dw      bas_get_time
+                db      "KANJI",0
+                dw      bas_syntax
                 db      0
                 dw      bas_get_other
 bas_get_other:
@@ -2091,8 +2155,7 @@ bas_copy_operand:
                 ret
 bas_copy_string:
                 ex      (sp),hl
-                ld      ix,BAS_FRESTR
-                call    bas_main
+                call    bas_frestr
                 ld      a,(hl)
                 inc     hl
                 ld      e,(hl)

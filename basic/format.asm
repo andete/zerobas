@@ -5,7 +5,8 @@
 ;
 ;   CALL name            (or the abbreviation _name)
 ;
-; As an MS-BASIC: the name, upper case, goes to PROCNM, 0-terminated, and each ROM with a STATEMENT word (bit 5
+; As an MS-BASIC: the name, upper case, goes to PROCNM, 0-terminated (all there is up to a `(`, a `:` or the end, at most 15,
+; the blanks behind it cut off: evidence/usrcall_probe.out), and each ROM with a STATEMENT word (bit 5
 ; of its SLTATR entry) is asked in slot order: its handler, the word at $4004 or $8004, is called in its slot with
 ; HL on the text after the name. CF = 0 back: it took the statement, HL past it. CF = 1: the next one. Nobody:
 ; Syntax error. The disk ROM's handler runs CALL FORMAT and CALL SYSTEM (disk/kernel-basent.asm stmt_hdl).
@@ -20,9 +21,14 @@ ex_call_us:                                 ; HL on the `_`
 ex_call:
                 ld      de,PROCNM
                 ld      b,15
-exn_lp:
-                call    is_ident_cont       ; a letter or a digit (spaces skipped, as in a name)
-                jr      nc,exn_end
+exn_lp:                                     ; all there is up to a `(` or a `:`, blanks within too
+                ld      a,(hl)
+                or      a
+                jr      z,exn_end
+                cp      '('
+                jr      z,exn_end
+                cp      ':'
+                jr      z,exn_end
                 call    upcase
                 ld      (de),a
                 inc     de
@@ -31,6 +37,10 @@ exn_lp:
 exn_end:
                 xor     a
                 ld      (de),a
+                dec     de
+                ld      a,(de)
+                cp      ' '
+                jr      z,exn_end           ; the blanks behind the name go
                 push    hl                  ; [text]
                 ld      hl,SLTATR
 exn_slot:                                   ; each ROM with a STATEMENT word, in slot order
