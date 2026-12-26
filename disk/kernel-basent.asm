@@ -220,11 +220,11 @@ bb_mark:
                 ld      hl, SECTOR_BUF + (bt_boot - basent_tramp)
                 ld      (hl), $C7           ; rst 0 over the copy's `ld hl,($4002)`
 bb_zb:
-                cp      'B'                 ; from a running program the hooks stay
-                jp      z, SECTOR_BUF + (bt_keep - basent_tramp) ; (the CF-3300 keeps four planted
-                jp      SECTOR_BUF          ; ones across $4022)
+                cp      'A'                 ; from a program or a boot loader the hooks stay, as on the
+                jp      nz, SECTOR_BUF + (bt_keep - basent_tramp) ; references (a game's loader takes the
+                jp      SECTOR_BUF          ; machine back through H.CHPU); after MSX-DOS they go
 ; basent_tramp -- position-independent: no absolute jumps or calls inside it.
-; Evidence: evidence/basent_hooks.out.
+; Evidence: evidence/basent_hooks.out, evidence/basent_boothook.out.
 basent_tramp:
                 ld      hl, $FD9A           ; every hook back to RET, as at power-on:
                 ld      de, $FD9B           ; DOS's must not survive into BASIC; the

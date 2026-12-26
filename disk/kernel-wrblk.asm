@@ -218,7 +218,7 @@ wf_div:
                 ld      hl, (FAT_FIRSTCLUS)
 wf_walk:                                    ; less the ones the chain has
                 push    hl
-                call    hl_isdata           ; CF iff HL is not a data cluster (0 / 1 / the end)
+                call    hl_isdata           ; CF iff HL is not a data cluster (0 / the end)
                 pop     hl
                 jp      c, wf_count
                 dec     bc

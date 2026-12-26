@@ -55,7 +55,7 @@ def run_one(machine: str, image: str, times: list[float], typed: str | None = No
              # (a program in RAM), else 0 -- because the classifier needs nothing finer and the cached reference rows
              # (probe_refcache) are keyed on this output. zerobas's own PC is written as is.
              ("  puts $f \"$tag [expr {([reg pc] >= 0x8000 && [reg pc] < 0xF380) ? 32768 : 0}] $r $cl $v\""
-              if machine != ZB else "  puts $f \"$tag [reg pc] $r $cl $v\""),
+              if not machine.startswith("zerobas") else "  puts $f \"$tag [reg pc] $r $cl $v\""),
              "  close $f",
              "}"]
     for k, t in enumerate(times):
@@ -316,6 +316,7 @@ def rescore(path, ref_path=None) -> int:
 
 
 def main() -> int:
+    global REF, ZB
     ap = argparse.ArgumentParser()
     ap.add_argument("--dir", default=os.environ.get("DISKCORPUS_DIR"))
     ap.add_argument("--limit", type=int, default=0)
@@ -336,7 +337,10 @@ def main() -> int:
                          "rules (both sides from their summary fields); no emulator, no disks")
     ap.add_argument("--rescore-ref", metavar="JSON",
                     help="with --rescore: take missing reference fields from this run's rows")
+    ap.add_argument("--ref", default=REF, help="the reference machine (an MSX2: Philips_NMS_8250)")
+    ap.add_argument("--zb", default=ZB, help="our machine beside it (zerobas_MSX2_EU_DISK)")
     a = ap.parse_args()
+    REF, ZB = a.ref, a.zb
     if a.rescore:
         return rescore(a.rescore, a.rescore_ref)
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)

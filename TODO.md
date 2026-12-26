@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (149)
+## Open (150)
 
 ### TIER 1 (12)
 
@@ -56,7 +56,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **There is no single RAM map, and that makes every RAM question expensive** -> [X-THERE-IS-NO-SINGLE-RAM-MAP](todo/open/X-THERE-IS-NO-SINGLE-RAM-MAP.md) <!-- item:open/X-THERE-IS-NO-SINGLE-RAM-MAP -->
 - [ ] **Tokenised LOAD costs more per byte than the reference, and that is not the interpretation gap** -> [X-TOKENISED-LOAD-IS-5-8-THE](todo/open/X-TOKENISED-LOAD-IS-5-8-THE.md) <!-- item:open/X-TOKENISED-LOAD-IS-5-8-THE -->
 
-### TIER 6 (69)
+### TIER 6 (70)
 
 - [ ] **D-PLAYERRNEXT — After a PLAY that failed in its second voice, the VG-8020's next PLAY fails too** -> [D-PLAYERRNEXT](todo/open/D-PLAYERRNEXT.md) <!-- item:open/D-PLAYERRNEXT -->
 - [ ] **D-FNAMEODD — two odd file names: `":"` without a disk, and `"A B"` with one** -> [D-FNAMEODD](todo/open/D-FNAMEODD.md) <!-- item:open/D-FNAMEODD -->
@@ -88,6 +88,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-FCBEXTENT — Sequential writes ignore the FCB's extent and record; FOPEN opens any extent** -> [D-FCBEXTENT](todo/open/D-FCBEXTENT.md) <!-- item:open/D-FCBEXTENT -->
 - [ ] **D-FSIZERS — FSIZE leaves the FCB's +14; both references clear it (and keep +15)** -> [D-FSIZERS](todo/open/D-FSIZERS.md) <!-- item:open/D-FSIZERS -->
 - [ ] **D-WRZEREXT — WRZER past 16 KB leaves +12 0 and RR's low byte in +32; references split RR** -> [D-WRZEREXT](todo/open/D-WRZEREXT.md) <!-- item:open/D-WRZEREXT -->
+- [ ] **D-SHORTCHAIN — A file whose chain is shorter than its size gives bytes past the chain's end** -> [D-SHORTCHAIN](todo/open/D-SHORTCHAIN.md) <!-- item:open/D-SHORTCHAIN -->
 - [ ] **D-F37DDTA — The DTA cell starts at $0080 and DSKRST does not reset it; the references differ on both** -> [D-F37DDTA](todo/open/D-F37DDTA.md) <!-- item:open/D-F37DDTA -->
 - [ ] **D-F37DREGS — The $F37D BDOS returns other working registers than both references** -> [D-F37DREGS](todo/open/D-F37DREGS.md) <!-- item:open/D-F37DREGS -->
 - [ ] **D-F37DSETDTAA — $F37D SETDTA returns A = $E1 (references $08); interrupt state after a call differs** -> [D-F37DSETDTAA](todo/open/D-F37DSETDTAA.md) <!-- item:open/D-F37DSETDTAA -->

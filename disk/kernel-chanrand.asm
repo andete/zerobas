@@ -235,10 +235,15 @@ din_fetch:
 dft_cmp:
                 ld      a, (hl)
                 cp      c
-                jr      z, dft_fill
+                jr      nz, dft_next
+                push    hl
+                call    din_fill            ; the next record
+                pop     hl
+                ret     c                   ; none: the index stays at the end, so the next fetch asks again
+                ld      a, 255              ; index 0
+dft_next:
                 inc     a
                 ld      (hl), a
-dft_get:
                 inc     hl
                 inc     hl
                 inc     hl                  ; HL = +9, the record
@@ -250,13 +255,6 @@ dft_nc:
                 ld      a, (hl)
                 or      a                   ; CF clear
                 ret
-dft_fill:
-                push    hl
-                call    din_fill            ; the next record, +6 = 0
-                pop     hl
-                ret     c
-                xor     a                   ; index 0
-                jr      dft_get
 ; clk_put -- the chip's three numbers below and at register C := H, L, D (as clk_get reads them); without a chip
 ; nothing. The clock stands still meanwhile, as on the references. Out: A = 0, Z; HL, DE kept.
 clk_put:

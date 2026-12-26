@@ -286,7 +286,7 @@ fwr_sec:
 clus_sec:
                 dec     hl
                 dec     hl
-                ex      de, hl              ; DE = cluster - 2 (a data cluster is >= 2)
+                ex      de, hl              ; DE = cluster - 2 (1 gives -1: the two sectors before the first)
                 ld      l, a
                 ld      h, 0                ; HL = the sector in the cluster
                 call    spc_a
@@ -297,6 +297,7 @@ cs_mul:
                 ld      de, (FAT_FIRSTDATA)
                 add     hl, de
                 ex      de, hl
+                or      a                   ; Cy = 0 (cluster 1 passes through -1)
                 ret
 
 

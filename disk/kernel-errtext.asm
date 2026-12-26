@@ -111,10 +111,10 @@ hrunc_h:
     IF CTRL_HIMEM + 62 + 5*37 > FAT_IMG                     ; CTRL's slots 1-5 must lie below the image
                 db      CTRL_SLOTS_1_5_OVERLAP_THE_FAT_IMAGE
     ENDIF
-                ld      hl, DOS_RESV_TOP - GETWRK_AREA
-                call    layout_rebuild      ; the H.RUNC claim: MSX-DOS runs with $DF93 (- N)
+                ld      hl, (DRVTBL + 1)    ; the reserved top: $DF93 (- N), or what a program left before $4022
+                call    lr_abs              ; the H.RUNC claim: MSX-DOS runs with it
                 call    init_p2             ; MSX-DOS: no return. Otherwise BASIC is next --
-                call    dout_slot0          ; CLAIM_D + the HIMEM offset (DRVCNT: CTRL at set_ramad) + 25
+                call    dout_slot0          ; the reserved top + the HIMEM offset (DRVCNT: CTRL at set_ramad) + 25
                 ld      de, -(62 - 37)
                 add     hl, de
                 ; (falls into hrunc_tail; reached only by hook_tab's H_RUNC row, by label.)

@@ -128,8 +128,16 @@ def run():
     # --- case 3: EOF guards ---------------------------------------------------
     m = new_machine()
     m.trap("read_sector", read_sector)
-    set_iter(m, 1, 0)                            # cluster < 2
-    check(carry(m.call("fat_read_file_sector")), "read_file_sector(cluster 1) -> Cy=1 (EOF)")
+    set_iter(m, 0, 0)
+    check(carry(m.call("fat_read_file_sector")), "read_file_sector(cluster 0) -> Cy=1 (EOF)")
+
+    # cluster 1 is the two sectors before the first data sector, as the references read it: 14 + (1-2)*2 + 0 = 12
+    m = new_machine()
+    m.trap("read_sector", read_sector)
+    set_iter(m, 1, 0)
+    captured.clear()
+    cpu = m.call("fat_read_file_sector")
+    check(not carry(cpu) and captured == [12], f"read_file_sector(cluster 1) -> sector {captured} (want [12])")
 
     m = new_machine()
     m.trap("read_sector", read_sector)

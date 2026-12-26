@@ -418,20 +418,22 @@ sr_store:
                 ; at $EF95, so +5 is 0; +7 / +9 are SECTOR_BUF / WBUF (+9 is DSKBUF_PTR; H.RUNC sets
                 ; it to the same WBUF). +13 and +15 (the DPB list: drive A's, drive B's) are ig_dpb's.
                 push    de                  ; D: the $F368 table's gate
-                ld      bc, (CLAIM_D)       ; CLAIM_D is DRVTBL+3 -- the LDIR below writes it
-                push    bc
                 ld      hl, drvtbl_tmpl
-                ld      de, DRVTBL + 1
-                ld      bc, 12              ; +1..+12 (+13 is the DPB pointer)
+                ld      de, DRVTBL + 5
+                ld      bc, 8               ; +5..+12 (+3 is CLAIM_D, stored by init_gate; +13 the DPB pointer)
                 ldir
-                ; +3 and +1 follow a foreign claim of N bytes, as the CF-3300's $F34B does ($DD0E -
-                ; N).
-                ; Evidence: evidence/AE_wasize.md.
-                pop     hl                  ; GETWRK_AREA - N
-                ld      (DRVTBL + 3), hl
+                ; +1, the reserved top, follows a foreign claim of N bytes as +3 does ($DD0E - N on the CF-3300).
+                ; A program that restarts BASIC through $4022 keeps the top it left there: MemMan takes its memory by
+                ; lowering this word first, and the references build BASIC's memory below it.
+                ; Evidence: evidence/AE_wasize.md, evidence/basent_return_probe.py.
+                call    basent_pending
+                cp      'B'
+                jr      z, sr_top_kept
+                ld      hl, (CLAIM_D)       ; GETWRK_AREA - N
                 ld      de, DOS_RESV_TOP - GETWRK_AREA
                 add     hl, de
                 ld      (DRVTBL + 1), hl    ; DOS_RESV_TOP - N
+sr_top_kept:
                 pop     de
                 ld      a, d
                 or      a
@@ -519,8 +521,7 @@ RES_PRINT       equ     $F1C9   ; resident $-string print routine the kernel CAL
 F365_STUB       equ     $F365   ; fixed disk-work-area slot-read stub (IN A,($A8);RET; M15 §7.1)
 ; drvtbl_tmpl -- DRVTBL+1..+12, LDIR'd by set_ramad.
 drvtbl_tmpl:
-                dw      DOS_RESV_TOP        ; +1  reserved top-of-RAM
-                dw      GETWRK_AREA         ; +3  $4030 work-area pointer
+                ; from +5: +1 (the reserved top) and +3 (CLAIM_D) are stored by code
                 dw      0                   ; +5  the CF's media-check buffer ($EF95): none here
                 dw      SECTOR_BUF          ; +7  the file-data buffer (the CF's $ED95)
                 dw      WBUF                ; +9  the directory / FAT buffer, $EB95 (= DSKBUF_PTR)

@@ -244,16 +244,15 @@ install_hook:
                 ld      (hl), $C9           ; +4: RET
                 ret
 ; dout_slot0 -- HL = slot 0, 37 B below channel 1's FCB slot: the disk claim + 62 - 37, the
-; claim being HIMEM as this ROM set it -- CLAIM_D (GETWRK_AREA - N, so a foreign claim N
-; moves it, as on the CF-3300) + the boot's offset, DISK_HIMEM's or, with one logical drive
-; (DRVCNT 1: CTRL held at power-on), CTRL_HIMEM's. Clobbers A, DE.
+; claim being HIMEM as this ROM set it -- the reserved top (DRVTBL + 1) + the boot's offset, DISK_HIMEM's
+; or, with one logical drive (DRVCNT 1: CTRL held at power-on), CTRL_HIMEM's. Clobbers A, DE.
 dout_slot0:
-                ld      hl, (CLAIM_D)
-                ld      de, DISK_HIMEM - GETWRK_AREA + 62 - 37
+                ld      hl, (DRVTBL + 1)
+                ld      de, DISK_HIMEM - DOS_RESV_TOP + 62 - 37
                 ld      a, (DRVCNT)
                 dec     a
                 jr      nz, dso_add
-                ld      de, CTRL_HIMEM - GETWRK_AREA + 62 - 37
+                ld      de, CTRL_HIMEM - DOS_RESV_TOP + 62 - 37
 dso_add:
                 add     hl, de
                 ret

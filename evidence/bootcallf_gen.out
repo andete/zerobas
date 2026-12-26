@@ -1,0 +1,12 @@
+# command: python3 -u evidence/bootcallf_gen_probe.py National_CF-3300 REF_VG_8020_NMS_1200 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WX Panasonic_FS-A1WSX Panasonic_FS-A1GT Sony_HB-F1XD zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK
+# A5: the RAM at $0141 was called; FF: the BIOS's SNSMAT, paged in
+National_CF-3300         CALLF $80 A5  $00 FF | CALSLT $80 A5  $00 FF | done 5A  exptbl 00000080 a8 FF t 10.0
+REF_VG_8020_NMS_1200     CALLF $80 FF  $00 FF | CALSLT $80 FF  $00 FF | done 5A  exptbl 00000000 a8 F7 t 8.0
+Philips_NMS_8250         CALLF $80 FF  $00 FF | CALSLT $80 FF  $00 FF | done 5A  exptbl 00000080 a8 FF t 9.5
+Sony_HB-F700P            CALLF $80 FF  $00 FF | CALSLT $80 FF  $00 FF | done 5A  exptbl 80000080 a8 FF t 12.0
+Panasonic_FS-A1WX        CALLF $80 FF  $00 FF | CALSLT $80 FF  $00 FF | done 5A  exptbl 80000080 a8 FF t 10.5
+Panasonic_FS-A1WSX       CALLF $80 FF  $00 FF | CALSLT $80 FF  $00 FF | done 5A  exptbl 80000080 a8 FF t 10.5
+Panasonic_FS-A1GT        CALLF $80 FF  $00 FF | CALSLT $80 FF  $00 FF | done 5A  exptbl 80000080 a8 FF t 12.5
+Sony_HB-F1XD             CALLF $80 FF  $00 FF | CALSLT $80 FF  $00 FF | done 5A  exptbl 00000080 a8 FF t 9.0
+zerobas_MSX1_EU_DISK     CALLF $80 FF  $00 FF | CALSLT $80 FF  $00 FF | done 5A  exptbl 00000080 a8 FF t 3.5
+zerobas_MSX2_EU_DISK     CALLF $80 FF  $00 FF | CALSLT $80 FF  $00 FF | done 5A  exptbl 00000080 a8 FF t 5.0

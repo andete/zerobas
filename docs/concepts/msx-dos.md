@@ -267,8 +267,10 @@ area on both machines.
   [`bootcallf_run.out`](../../evidence/bootcallf_run.out)): the two
   registers, the jump at `&H0000`, the BDOS with RAM in page 1, and the
   inter-slot call to a mis-marked slot. The boot code's `RST &H30` to "slot
-  `&H80`" is answered from RAM on the CF-3300; zerobas had started handing it to
-  the BIOS.
+  `&H80`" is answered from RAM on the CF-3300 and by the BIOS on every other
+  reference, MSX2 and up included
+  ([`bootcallf_gen.out`](../../evidence/bootcallf_gen.out)); zerobas hands it to
+  the BIOS, which the `fray` disks need on an MSX2.
 - **A game's boot loader could not find its own file** (2026-10-21,
   D-BDOSBASIC slice 1). A disk of the collection prints its title, then asks
   the disk system to search for its program, open it and read it; on zerobas

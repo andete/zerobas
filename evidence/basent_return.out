@@ -1,0 +1,47 @@
+# command: python3 -u evidence/basent_return_probe.py National_CF-3300 Sony_HB-F700P Philips_NMS_8250 zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK
+# words are little-endian as read from RAM; way 0 plain, way 1 H.STKE set, way 2 memory taken below $F349 first
+National_CF-3300 way 0
+  mark 00 sp-in 0dbd sp-out 0000 hl de bc af ffffffffffffffff himem 77de stke-count 00 stke-sp 0000 txttab 0180 hook c9c9c9 f349 93df kept 0
+  screen: MSX BASIC version 1.0 | Copyright 1983 by Microsoft | 23430 Bytes free | Disk BASIC version 1.0 | Ok | color   auto    goto    list    run
+National_CF-3300 way 1
+  mark 00 sp-in 0dbd sp-out 0000 hl de bc af ffffffffffffffff himem 77de stke-count 01 stke-sp 95db txttab 0180 hook c380c0 f349 93df kept 0
+  screen: MSX BASIC version 1.0 | Copyright 1983 by Microsoft | 23430 Bytes free | Disk BASIC version 1.0 | Ok | color   auto    goto    list    run
+National_CF-3300 way 2
+  mark 00 sp-in 0dbd sp-out 0000 hl de bc af ffffffffffffffff himem 46d9 stke-count 00 stke-sp 0000 txttab 0180 hook c9c9c9 f349 62da kept 1329
+  screen: MSX BASIC version 1.0 | Copyright 1983 by Microsoft | 22101 Bytes free | Disk BASIC version 1.0 | Ok | color   auto    goto    list    run
+Sony_HB-F700P way 0
+  mark 00 sp-in 0dbd sp-out 0000 hl de bc af ffffffffffffffff himem 78de stke-count 00 stke-sp 0000 txttab 0180 hook c9c9c9 f349 94df kept 0
+  screen: MSX BASIC version 2.0 | Copyright 1985 by Microsoft | Disk BASIC version 1.0 | Ok | color  auto   goto   list   run
+Sony_HB-F700P way 1
+  mark 00 sp-in 0dbd sp-out 0000 hl de bc af ffffffffffffffff himem 78de stke-count 01 stke-sp 96db txttab 0180 hook c380c0 f349 94df kept 0
+  screen: MSX BASIC version 2.0 | Copyright 1985 by Microsoft | Disk BASIC version 1.0 | Ok | color  auto   goto   list   run
+Sony_HB-F700P way 2
+  mark 00 sp-in 0dbd sp-out 0000 hl de bc af ffffffffffffffff himem 47d9 stke-count 00 stke-sp 0000 txttab 0180 hook c9c9c9 f349 63da kept 1329
+  screen: MSX BASIC version 2.0 | Copyright 1985 by Microsoft | Disk BASIC version 1.0 | Ok | color  auto   goto   list   run
+Philips_NMS_8250 way 0
+  mark 00 sp-in 0dbd sp-out 0000 hl de bc af ff00ff00ff00ff00 himem 79de stke-count 00 stke-sp 0000 txttab 0180 hook c9c9c9 f349 95df kept 0
+  screen: MSX BASIC version 2.1 | Copyright 1986 by Microsoft | Disk BASIC version 1.0 | Ok | color  auto   goto   list   run
+Philips_NMS_8250 way 1
+  mark 00 sp-in 0dbd sp-out 0000 hl de bc af ff00ff00ff00ff00 himem 79de stke-count 01 stke-sp 97db txttab 0180 hook c380c0 f349 95df kept 0
+  screen: MSX BASIC version 2.1 | Copyright 1986 by Microsoft | Disk BASIC version 1.0 | Ok | color  auto   goto   list   run
+Philips_NMS_8250 way 2
+  mark 00 sp-in 0dbd sp-out 0000 hl de bc af ff00ff00ff00ff00 himem 48d9 stke-count 00 stke-sp 0000 txttab 0180 hook c9c9c9 f349 64da kept 1329
+  screen: MSX BASIC version 2.1 | Copyright 1986 by Microsoft | Disk BASIC version 1.0 | Ok | color  auto   goto   list   run
+zerobas_MSX1_EU_DISK way 0
+  mark 00 sp-in 0bbd sp-out 0000 hl de bc af ffffffffffffffff himem 77de stke-count 00 stke-sp 0000 txttab 0180 hook c9c9c9 f349 93df kept 0
+  screen: zerobas version 0.1 | clean-room MSX1 BASIC | ZB Disk BASIC 1.0 | ZB | color   auto    goto    list    run
+zerobas_MSX1_EU_DISK way 1
+  mark 00 sp-in 0bbd sp-out 0000 hl de bc af ffffffffffffffff himem 77de stke-count 01 stke-sp 89db txttab 0180 hook c380c0 f349 93df kept 0
+  screen: zerobas version 0.1 | clean-room MSX1 BASIC | ZB Disk BASIC 1.0 | ZB | color   auto    goto    list    run
+zerobas_MSX1_EU_DISK way 2
+  mark 00 sp-in 0bbd sp-out 0000 hl de bc af ffffffffffffffff himem 46d9 stke-count 00 stke-sp 0000 txttab 0180 hook c9c9c9 f349 62da kept 1329
+  screen: zerobas version 0.1 | clean-room MSX1 BASIC | ZB Disk BASIC 1.0 | ZB | color   auto    goto    list    run
+zerobas_MSX2_EU_DISK way 0
+  mark 00 sp-in 0bbd sp-out 0000 hl de bc af ffffffffffffffff himem 77de stke-count 00 stke-sp 0000 txttab 0180 hook c9c9c9 f349 93df kept 0
+  screen: zerobas version 0.1 | clean-room MSX2 BASIC | ZB Disk BASIC 1.0 | ZB | color  auto   goto   list   run
+zerobas_MSX2_EU_DISK way 1
+  mark 00 sp-in 0bbd sp-out 0000 hl de bc af ffffffffffffffff himem 77de stke-count 01 stke-sp 89db txttab 0180 hook c380c0 f349 93df kept 0
+  screen: zerobas version 0.1 | clean-room MSX2 BASIC | ZB Disk BASIC 1.0 | ZB | color  auto   goto   list   run
+zerobas_MSX2_EU_DISK way 2
+  mark 00 sp-in 0bbd sp-out 0000 hl de bc af ffffffffffffffff himem 46d9 stke-count 00 stke-sp 0000 txttab 0180 hook c9c9c9 f349 62da kept 1329
+  screen: zerobas version 0.1 | clean-room MSX2 BASIC | ZB Disk BASIC 1.0 | ZB | color  auto   goto   list   run

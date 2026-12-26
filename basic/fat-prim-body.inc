@@ -543,7 +543,7 @@ frs_head:
                 cp      (hl)
                 call    nc, fat_advance     ; current cluster exhausted -> next
     ENDIF
-                ; data clusters are 2..$0FF7: cluster - 2 < $0FF6, unsigned
+                ; data clusters are 2..$0FF7 (cluster - 2 < $0FF6, unsigned); the disk ROM reads cluster 1 too
     IF DISK_BUILD
                 call    hl_cur_isdata       ; (disk/kernel.asm)
     ELSE

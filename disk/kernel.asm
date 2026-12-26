@@ -576,15 +576,16 @@ conout_echo:
                 push    af
                 call    const_body          ; a waiting key into an empty hold
                 jp      cnd_echo            ; conout_not_dispatch past co_ctl (runtime.asm)
-; hl_cur_isdata / hl_isdata: NC iff HL (FAT_CURCLUS) is a data cluster, 2 .. $0FF7: one unsigned add for both
-; bounds. Out: HL = cluster - 2 - $0FF6, DE = -$0FF6. Shared by wroe_incluster, wf_walk and frs_head (basic/
+; hl_cur_isdata / hl_isdata: NC iff HL (FAT_CURCLUS) can be read, 1 .. $0FF7: one unsigned add for both bounds.
+; Cluster 1 is the two sectors in front of the first real one, the end of the directory: the CF-3300, the NMS 8250
+; and the HB-F700P read a file that starts there, and some disks hide their start program that way
+; (evidence/cluster1_probe.py). Out: HL = cluster - $0FF8, DE = -$0FF7. Shared by wroe_incluster, wf_walk and frs_head (basic/
 ; fat-prim-body.inc).
 hl_cur_isdata:
                 ld      hl, (FAT_CURCLUS)
 hl_isdata:
                 dec     hl
-                dec     hl
-                ld      de, -$0FF6
+                ld      de, -$0FF7
                 add     hl, de
                 ret
 dxe_bad:

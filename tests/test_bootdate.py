@@ -184,13 +184,13 @@ def run():
         check(bool(cpu.f & 0x40) == want_z and cpu.hl == val,
               f"basent_pending, mark {val:04X}: Z={bool(cpu.f & 0x40)} HL={cpu.hl:04X}")
     # stop at the trampoline's copy: its first byte wipes the hooks, bt_keep's
-    # copy keeps them (D-BASENTRUN; the CF-3300 kept four planted hooks)
+    # copy keeps them: only after MSX-DOS do they go (evidence/basent_hooks.out, basent_boothook.out)
     sb = m.addr("SECTOR_BUF")
     keep_at = sb + m.addr("bt_keep") - m.addr("basent_tramp")
     entered = []
     m.trap(sb, lambda mach: entered.append("wipe"))
     m.trap(keep_at, lambda mach: entered.append("keep"))
-    for val, want, how in ((DOS_SIG, MARK_BA, "wipe"), (DOS_TRY, MARK_BD, "wipe"),
+    for val, want, how in ((DOS_SIG, MARK_BA, "wipe"), (DOS_TRY, MARK_BD, "keep"),
                            (0, MARK_BB, "keep"), (0x1234, MARK_BB, "keep"),
                            (ord("D") | ord("X") << 8, MARK_BB, "keep")):
         m.poke_w(req_at, val)

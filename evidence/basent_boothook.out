@@ -1,0 +1,9 @@
+# command: python3 -u evidence/basent_boothook_probe.py
+# planted: C95A = still there, C9C9 = wiped; the text screen is not meaningful on the machines that start in SCREEN 1
+National_CF-3300       H.CHPU calls 124 hook C380C0 planted C95A C95A C95A C95A
+Philips_NMS_8250       H.CHPU calls 90 hook C380C0 planted C95A C95A C95A C95A
+Sony_HB-F700P          H.CHPU calls 90 hook C380C0 planted C95A C95A C95A C95A
+Panasonic_FS-A1WSX     H.CHPU calls 106 hook C380C0 planted C95A C95A C95A C95A
+Panasonic_FS-A1GT      H.CHPU calls 106 hook C380C0 planted C95A C95A C95A C95A
+zerobas_MSX1_EU_DISK   H.CHPU calls 94 hook C380C0 planted C95A C95A C95A C95A
+zerobas_MSX2_EU_DISK   H.CHPU calls 72 hook C380C0 planted C95A C95A C95A C95A

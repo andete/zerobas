@@ -1,0 +1,41 @@
+# command: python3 -u evidence/newer_entries_probe.py
+Philips_VG_8020      RSLREG (control): returns, AF F000 BC 1122 DE 3344 HL 5566
+Philips_VG_8020      CHGCPU: returns, AF FFA0 BC F040 DE F0FF HL 5566
+Philips_VG_8020      GETCPU: returns, AF FFA0 BC F040 DE F0FF HL 5566
+Philips_VG_8020      RDRES: returns, AF FFA0 BC F040 DE F0FF HL 5566
+Philips_VG_8020      WRRES: returns, AF FFA0 BC F040 DE F0FF HL 5566
+National_CF-3300     RSLREG (control): returns, AF F000 BC 1122 DE 3344 HL 5566
+National_CF-3300     CHGCPU: does not return
+National_CF-3300     GETCPU: does not return
+National_CF-3300     RDRES: does not return
+National_CF-3300     WRRES: does not return
+Philips_NMS_8250     RSLREG (control): returns, AF F000 BC 1122 DE 3344 HL 5566
+Philips_NMS_8250     CHGCPU: does not return
+Philips_NMS_8250     GETCPU: does not return
+Philips_NMS_8250     RDRES: does not return
+Philips_NMS_8250     WRRES: does not return
+Sony_HB-F700P        RSLREG (control): returns, AF F000 BC 1122 DE 3344 HL 5566
+Sony_HB-F700P        CHGCPU: does not return
+Sony_HB-F700P        GETCPU: does not return
+Sony_HB-F700P        RDRES: does not return
+Sony_HB-F700P        WRRES: does not return
+Panasonic_FS-A1WSX   RSLREG (control): returns, AF F000 BC 1122 DE 3344 HL 5566
+Panasonic_FS-A1WSX   CHGCPU: does not return
+Panasonic_FS-A1WSX   GETCPU: does not return
+Panasonic_FS-A1WSX   RDRES: returns, AF 8012 BC 1122 DE 3344 HL 5566
+Panasonic_FS-A1WSX   WRRES: returns, AF 7E3A BC 1122 DE 3344 HL 5566
+zerobas_MSX1_EU      RSLREG (control): returns, AF F000 BC 1122 DE 3344 HL 5566
+zerobas_MSX1_EU      CHGCPU: does not return
+zerobas_MSX1_EU      GETCPU: returns, AF 8100 BC 1122 DE 3344 HL 5566  nothing changed
+zerobas_MSX1_EU      RDRES: does not return
+zerobas_MSX1_EU      WRRES: does not return
+zerobas_MSX2_EU      RSLREG (control): returns, AF F000 BC 1122 DE 3344 HL 5566
+zerobas_MSX2_EU      CHGCPU: does not return
+zerobas_MSX2_EU      GETCPU: does not return
+zerobas_MSX2_EU      RDRES: does not return
+zerobas_MSX2_EU      WRRES: does not return
+zerobas_MSX2P_JP     RSLREG (control): returns, AF F000 BC 1122 DE 3344 HL 5566
+zerobas_MSX2P_JP     CHGCPU: does not return
+zerobas_MSX2P_JP     GETCPU: does not return
+zerobas_MSX2P_JP     RDRES: returns, AF 8012 BC 1122 DE 3344 HL 5566
+zerobas_MSX2P_JP     WRRES: returns, AF 7E3A BC 1122 DE 3344 HL 5566

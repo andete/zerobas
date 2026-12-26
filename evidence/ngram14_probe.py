@@ -8,9 +8,8 @@ exercised only the dispatch would say nothing about the other three.
 
   r.sqr / r.atn / r.log / r.exp   evmc_dispatch (basic/expr.asm) -- four verbs
                                   through the one sub-ROM dispatch site
-  r.exphuge                       evmc_exp_huge: EXP of a large NEGATIVE is 0,
-                                  not an error, and it reaches the tail by its
-                                  own `jp`
+  r.exphuge                       evmc_exp_huge: EXP of a large NEGATIVE, which
+                                  reaches the tail by its own `jp`
   r.pow                           `^` (basic/float-arith.asm)
   r.round                         round_and_finalize, the FALLTHROUGH reacher --
                                   plain float arithmetic, no sub-ROM verb at all
@@ -30,18 +29,11 @@ add('r.sqr',     [], 'SQR(9)')
 add('r.atn',     [], 'ATN(1)')
 add('r.log',     [], 'LOG(1)')
 add('r.exp',     [], 'EXP(0)')
-# EXP(-huge) -> 0 on both references; the arm that is NOT an error.
 add('r.exphuge', [], 'EXP(-1E38)')
-# 📌 THE DOMAIN OF THE `evmc_exp_huge` REACHER, because its own comment makes a
-# claim -- "EXP(-huge) -> 0, not an error" -- that `r.exphuge` REFUTES: both
-# references answer Overflow. These rows say whether that is true of every
-# large negative or only of the extreme ones, which is what a fix would need.
+# Large negative arguments: a value at -100, Overflow from -150 on (evidence/expneg_measure.bas has the edges).
 add('x.m100',    [], 'EXP(-100)')
 add('x.m200',    [], 'EXP(-200)')
 add('x.m1e30',   [], 'EXP(-1E30)')
-# 🔴 WHERE EACH MACHINE SWITCHES from a value to the error. A fix that makes
-# underflow an ERROR is only right if the BOUNDARY agrees too -- otherwise it
-# just moves the divergence to a different argument.
 add('x.m150',    [], 'EXP(-150)')
 add('x.m170',    [], 'EXP(-175)')
 add('x.m180',    [], 'EXP(-180)')
@@ -70,19 +62,18 @@ sides = (sys.argv[1] if len(sys.argv) > 1 else "vg8020,cf3300,zb").split(",")
 # `.78539816339745` against `...46` is one digit, and any check coarser than the
 # literal string would call the row green while the mathpack drifted.
 PINNED = {
-    # measured 2026-09-10, re-measured at pin time. The §12.9-adjudicated
-    # negative-EXP carve-out plus the last-digit mathpack rows.
+    # Overflow for a large negative EXP on all three, and the rows that differ in the last digits.
     "r.atn":     {"vg8020": ".78539816339745", "cf3300": ".78539816339745",
-                  "zb": ".78539816339746"},
-    "r.exphuge": {"vg8020": "ERR 6 AT 60", "cf3300": "ERR 6 AT 60", "zb": "0"},
+                  "zb": ".78539816339744"},
+    "r.exphuge": {"vg8020": "ERR 6 AT 60", "cf3300": "ERR 6 AT 60", "zb": "ERR 6 AT 60"},
     "x.m100":    {"vg8020": "3.7200759760309E-44",
                   "cf3300": "3.7200759760309E-44",
-                  "zb": "3.7200759760208E-44"},
-    "x.m200":    {"vg8020": "ERR 6 AT 60", "cf3300": "ERR 6 AT 60", "zb": "0"},
-    "x.m1e30":   {"vg8020": "ERR 6 AT 60", "cf3300": "ERR 6 AT 60", "zb": "0"},
-    "x.m150":    {"vg8020": "ERR 6 AT 60", "cf3300": "ERR 6 AT 60", "zb": "0"},
-    "x.m170":    {"vg8020": "ERR 6 AT 60", "cf3300": "ERR 6 AT 60", "zb": "0"},
-    "x.m180":    {"vg8020": "ERR 6 AT 60", "cf3300": "ERR 6 AT 60", "zb": "0"},
+                  "zb": "3.7200759760209E-44"},
+    "x.m200":    {"vg8020": "ERR 6 AT 60", "cf3300": "ERR 6 AT 60", "zb": "ERR 6 AT 60"},
+    "x.m1e30":   {"vg8020": "ERR 6 AT 60", "cf3300": "ERR 6 AT 60", "zb": "ERR 6 AT 60"},
+    "x.m150":    {"vg8020": "ERR 6 AT 60", "cf3300": "ERR 6 AT 60", "zb": "ERR 6 AT 60"},
+    "x.m170":    {"vg8020": "ERR 6 AT 60", "cf3300": "ERR 6 AT 60", "zb": "ERR 6 AT 60"},
+    "x.m180":    {"vg8020": "ERR 6 AT 60", "cf3300": "ERR 6 AT 60", "zb": "ERR 6 AT 60"},
     "x.p100":    {"vg8020": "2.6881171418087E+43",
                   "cf3300": "2.6881171418087E+43",
                   "zb": "2.6881171418161E+43"},

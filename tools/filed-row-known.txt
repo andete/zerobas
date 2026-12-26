@@ -122,7 +122,6 @@ playfn_fixture_probe: one voice, no delay; voice 2, no delay; voice 3 only, no d
 # 🎯 ngram13_probe is the OLDER probe and never got the classification, so it
 # kept reporting three history rows as divergences -- and the correctness
 # scoreboard built from this pin counted them as outstanding debt.
-ngram14_probe: r.atn; r.exphuge; x.m100; x.m200; x.m1e30; x.m150; x.m170; x.m180; x.p100 -- the §12.9-adjudicated negative-EXP carve-out + the last-digit mathpack rows; D-EXPNEG's revert is the standing decision
 
 # --- ADDED 2026-09-05: the debt two of the day's slices left behind ----------
 # Both probes entered the sweep corpus the moment an OPEN item cited them, and

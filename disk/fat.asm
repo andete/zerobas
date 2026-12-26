@@ -564,7 +564,7 @@ din_held:
 ; din_fill -- the record := the file's next (up to) 256 bytes, read by the kernel's RDBLK as the CF-3300's Disk
 ; BASIC reads its buffer: the DTA := the record (block+9), DE := the channel's FCB (record size 1, so the random
 ; record is the byte offset), HL = 256. RDBLK delivers what the size leaves, moves the random record past it
-; and walks the chain from the FCB's running cluster (+28 / +30). The position (+6) goes to 0. out: CF =
+; and walks the chain from the FCB's running cluster (+28 / +30). The position (+6) is the caller's. out: CF =
 ; nothing read -- the end, or a failed read with its code pending (DISKOP_ERR; err_pend raises it). IX = the row (kept here: RDBLK
 ; leaves IX on the drive's DPB and IY on the FCB, as both references).
 ; Evidence: evidence/AE_basbdos_regs.out (RDBLK HL = 256, DTA = the buffer).
@@ -575,8 +575,6 @@ din_fill:
                 call    rr_at_size          ; (kernel-errtext.asm)
                 scf
                 ret     z                   ; RR = the size: the end
-                call    dout_pos
-                ld      (hl), 0             ; the position
                 call    rnd_rec             ; HL = the record
                 ld      (DOS_DTAPTR), hl
                 push    ix
@@ -802,35 +800,13 @@ br_callf_tmpl:
                 ld      a, (hl)
                 ld      (BR_CFOP + 2), a
                 inc     hl                  ; the caller's return: past the operand
-                ; An "expanded" slot id whose primary is NOT expanded ($80 for slot 0
-                ; here) is called where it is, no slot switch, as the CF-3300 does
-                ; before MSXDOS.SYS (evidence/bootcallf_run.out); a boot code
-                ; may ask for $80:$0141 and expect its own program's RAM there.
-                push    hl
-                ld      hl, (BR_CFOP)       ; L = the slot id
-                bit     7, l
-                jr      z, br_cf_bios_tmpl
-                ld      a, l
-                and     $03
-                ld      hl, EXPTBL
-                add     a, l                ; EXPTBL aligned: no page crossing
-                ld      l, a
-                bit     7, (hl)
-                jr      nz, br_cf_bios_tmpl ; really expanded: the BIOS's CALLF
-                pop     hl                  ; HL = past the operand
-                pop     af
-                ex      (sp), hl            ; [past the operand], HL = the caller's
-                push    hl
-                ld      hl, (BR_CFOP + 1)
-                ex      (sp), hl            ; [target][past the operand]
-                ret                         ; called where it is
-br_cf_bios_tmpl:
-                ; An expanded slot goes to BR_CALS, the page-0-RAM CALSLT, not the
+                ; BR_CALS, the page-0-RAM CALSLT, makes the call, not the
                 ; BIOS's CALLF: that one maps the BIOS into page 0 for the call, and a
                 ; boot code reading MSXDOS.SYS into its DTA at $0100 through the $F37D
                 ; door (RST 30h, the CF-3300's) would then write it into the BIOS.
-                ; A page-0 / page-3 target still takes the BIOS's CALSLT (BR_CALS's bcs_old).
-                pop     hl
+                ; A page-0 / page-3 target still takes the BIOS's CALSLT (BR_CALS's bcs_old). $80 is slot 0 with
+                ; the BIOS paged in, whether slot 0 is expanded or not, as on the MSX2 machines and the VG-8020 with
+                ; an external drive; the CF-3300 alone calls the RAM there (evidence/bootcallf_gen.out).
                 pop     af
                 ex      (sp), hl            ; [past the operand], HL = the caller's
                 ld      ix, (BR_CFOP + 1)   ; IX = the address

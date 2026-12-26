@@ -31,7 +31,7 @@ fdl_free:
                 ; stop on a non-data cluster (clus < 2, or >= $FF8 end-of-chain).
     IF DISK_BUILD
                 push    hl
-                call    hl_isdata           ; Cy: not 2 .. $0FF7 (disk/kernel.asm; clobbers DE)
+                call    hl_isdata           ; Cy: not 1 .. $0FF7 (disk/kernel.asm; clobbers DE)
                 pop     hl
                 jr      c, fdl_done
     ELSE

@@ -680,3 +680,5 @@
         frames that are the same byte for byte (T402 / T400, T405 / T400): timing. Blocker loops through the same lines on both. The RESET
         is Chuckie Egg, the slot 3 case (D-SLOT3EXP, won't fix): it ended in a black screen, now it ends at the start-up screen.
         The tool runs six titles side by side now: about a minute for all.
+      📼 **2026-12-26, all 42 after the rewrite of BASIC** ([`tapecorpus_20261226.out`](../../evidence/tapecorpus_20261226.out)): nothing lost. Chuckie Egg
+        runs now. Demonia is back at the start-up screen at T420; on the VG-8020 it ends there too, at about 840 s.

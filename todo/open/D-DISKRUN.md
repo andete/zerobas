@@ -505,3 +505,14 @@
       📏 **2026-12-24 (after the start-up fill fix, [diskcorpus_20261224.out](../../evidence/diskcorpus_20261224.out), against
       [diskcorpus_20261223.out](../../evidence/diskcorpus_20261223.out)):** YOUMAKOR and f1sp3d-2 UNSETTLED -> BOTH-RUN; UR-1 BOTH-RUN -> UNSETTLED
       and ss-final FILES-EMPTY -> ZB-ONLY. UR-1 restarts the CF-3300 too, so its class depends on the sample; ss-final is the item above.
+      📏 **2026-12-26, MSX1 again ([diskcorpus_20261226.out](../../evidence/diskcorpus_20261226.out)):** 100 BOTH-RUN (f1sp3d-2 depends on the sample); nothing lost to the
+      rewrite of BASIC. BREAKER, UR-1 and UZIX fail on both machines; ar4 is an MSX2 disk that calls an unpublished address in the BIOS.
+      📏 **2026-12-26, the first run on MSX2 ([diskcorpus_msx2_20261226.out](../../evidence/diskcorpus_msx2_20261226.out), the Sony HB-F700P
+      beside zerobas_MSX2_EU_DISK):** 105 BOTH-RUN, 16 FILES-DIFF, 4 FILES-SAME, 12 UNSETTLED, 3 ZB-NOBOOT, 4 ZB-ONLY. It was 94 BOTH-RUN
+      before four repairs: a file that starts in cluster 1 is read from the directory's last sectors ([cluster1.out](../../evidence/cluster1.out),
+      facdemo2); $4022 keeps the reserved top at $F349 ([basent_return.out](../../evidence/basent_return.out), the MemMan disks no-waste and
+      modedit) and the hooks a boot loader planted ([basent_boothook.out](../../evidence/basent_boothook.out), almost_real); `RST $30` to slot
+      $80 pages the BIOS in ([bootcallf_gen.out](../../evidence/bootcallf_gen.out), the eight fray images; the CF-3300 alone calls the RAM).
+      Not ours: ROBOCOP stops at its title on the Sony too; calculus crashes there too; Seedofda is a turbo R game whose CHGCPU call returns on
+      no MSX2 ([newer_entries.out](../../evidence/newer_entries.out)); quinpl-save is a save disk: the Sony prints its boot code's "Boot error".
+      - [ ] Multiple: `Type mismatch in 10` here, `Disk I/O error in 10` on the Sony; both fail.
