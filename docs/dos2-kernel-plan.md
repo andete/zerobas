@@ -1,0 +1,227 @@
+<!--
+Copyright (c) 2026 Joost Yervante Damad
+SPDX-License-Identifier: BSD-2-Clause
+-->
+
+# The MSX-DOS 2 kernel ROM: plan (DRAFT, 2026-12-26)
+
+Nothing is built yet. This work lives on the branch `dos2-kernel` and is not part of the first BASIC release.
+
+zerobas writes the **kernel ROM**. [zerobas-dos](https://github.com/andete/zerobas-dos) writes the two files on the disk,
+MSXDOS2.SYS and COMMAND2.COM.
+
+## Decided (Joost, 2026-12-26)
+
+- The kernel may be started now, beside the BASIC release.
+- References: kernel 2.20 (ASCII's cartridge) first, because the published specifications describe it; then 2.30 (FS-A1ST) and
+  2.31 (FS-A1GT).
+- It needs an MSX2 or later with at least 128 KB of mapped RAM.
+- Not in scope: FAT16, hard disks, other floppy controllers than the ones we have.
+- What the kernel and MSXDOS2.SYS ask of each other is measured by zerobas-dos. Its results are used here, not measured again.
+
+## Sources
+
+| Short name | What | Used for |
+|---|---|---|
+| **Functions** | MSX-DOS 2.20 Function Specification | every call 00h to 70h |
+| **Program** | MSX-DOS 2.20 Program Interface Specification | page 0, mapper routines, file handles, FIB, FCB, environment items, error codes |
+| **System** | MSX-DOS 2 System Specification **2.00** (ASCII, 1986) | start-up, the two environments, disk errors, the driver interface, the boot sector |
+| **Commands** | MSX-DOS 2.20 Command Specification | valid file name characters, `BASIC`, `RAMDISK`, chapter 10: Disk BASIC 2.0 |
+| ECMA-107 | FAT12 | the disk |
+| measuring | published calls, cells and screens on the three kernels | everything else |
+
+No source code or disassembly of the kernel, of COMMAND2 or of Nextor is used, and none is opened. In DOS 2 part of the system runs from RAM,
+so a probe checks the mapper segment as well as the slot before it reads memory.
+
+System is older than any kernel we compare with. **Two of its statements already differ from what we measured** (section c), so each
+statement taken from it gets a check on 2.20.
+
+## First measurements
+
+[dos2k_start_probe.out](../evidence/dos2k_start_probe.out), made by [dos2k_start_probe.py](../evidence/dos2k_start_probe.py): typed lines in,
+the text screen out; two runs were identical.
+
+| Kernel and machine | In the drive | What starts |
+|---|---|---|
+| 2.20 beside the Sony HB-F700P's or the NMS 8250's own DOS 1 disk ROM | nothing, or an empty disk | Disk BASIC 2.01, with `CALL RAMDISK`, drive H: and files on A: |
+| 2.20, NMS 8250 | an MSX-DOS 1 disk (zerobas-dos 1.0.x) | MSXDOS.SYS prints its line, then nothing more by the last look, 33 s after power-on |
+| 2.30 and 2.31, turbo R | nothing | Disk BASIC **2.01** |
+| 2.30 and 2.31, turbo R | an empty disk, also with `VOL_ID` in its boot sector | Disk BASIC **1.0**: no `CALL RAMDISK`, no drive H: |
+| 2.30 and 2.31, turbo R | the MSX-DOS 1 disk | MSX-DOS 1, up to `A>` |
+| 2.20, zerobas's MSX2 without a disk ROM | nothing | Disk BASIC 2.01, and `CALL RAMDISK` works |
+| 2.20, zerobas's MSX2 with our `disk.rom` | an empty disk | **our** Disk BASIC 1.0; the cartridge is pushed aside |
+
+What follows from it:
+
+1. The turbo R chooses between DOS 2 and DOS 1 at start-up, and the disk in the drive matters. `VOL_ID` alone does not decide it.
+2. Our BASIC can already carry a Disk BASIC 2 as far as this shows: ASCII's cartridge starts on it.
+3. **Our `disk.rom` cannot be a second disk ROM yet.** It runs as the master although the cartridge is in an earlier slot. The HB-F700P's and the NMS 8250's
+   own DOS 1 ROMs do step back, as System 2.1 says old ROMs do. In our source, INIT has no check for a disk ROM that came earlier;
+   that this is the cause is not proven yet.
+
+## What the kernel must offer
+
+### (a) The function calls
+
+92 functions: 43 old ones (00h to 1Bh, 21h to 24h, 26h to 28h, 2Ah to 31h) and 49 new ones (40h to 70h). Two entries: `$F37D` in the Disk BASIC
+environment, from the ROM; `$0005` under MSX-DOS 2, from MSXDOS2.SYS.
+
+| Group | Functions | Published | To measure |
+|---|---|---|---|
+| Console and devices | 01h-0Bh, 4Bh, 70h | registers, control keys, redirection | exact echo, the line editor and its 256-byte history, CON in binary mode |
+| System | 00h, 0Ch, 0Dh, 57h, 58h, 5Fh, 62h, 65h, 66h, 69h, 6Eh, 6Fh | registers, error codes, messages | what the calls leave in the other registers; buffer counts |
+| Drives and sectors | 0Eh, 18h, 19h, 1Ah, 1Bh, 2Eh-31h, 67h, 6Ah | registers, the 32-byte parameter block | 1Bh's pointers; formatting texts; ASSIGN's edge cases |
+| FCB files | 0Fh-17h, 21h-24h, 26h-28h | the FCB, with its volume id at +14h | the eight internal bytes (+18h); error order |
+| Date and time | 2Ah-2Dh | all | behaviour without a clock chip |
+| Handles | 43h-4Ah, 4Ch, 52h-56h | registers, modes, errors | error order when two apply; short reads |
+| Directories and names | 40h-42h, 4Dh-51h, 59h-5Eh | FIB bytes 0 to 25, attributes, parse flags | wildcard edge cases, order of entries, 5Eh after other calls |
+| Processes | 60h, 61h, 63h, 64h | registers, error codes | process numbers. 63h and 64h exist at `$0005` only |
+| Environment | 6Bh-6Dh | names, lengths, errors | names in capitals, order, room for how many |
+| RAM disk | 68h | sizes, errors | geometry: free space for each size |
+
+Rules for a call at `$F37D` (System 2.3.1), which our tests must keep as well:
+
+- no parameter and no stack in page 1; a disk transfer address or an environment string is always taken from mapped RAM;
+- a `DISKVECT` routine must exist before any call that can reach a disk;
+- System says every register is lost. Program says for `$0005` that the alternate registers and usually IX and IY survive. We measure
+  `$F37D`, and give the same.
+
+### (b) Mapper support
+
+| | |
+|---|---|
+| Published (Program 5) | `HOKVLD` `$FB20` bit 0; `EXTBIO` `$FFCA` with D = 4, E = 1 (the variable table) and E = 2 (the jump table); the 8-byte table entries; 16 routines with their registers; which mapper becomes the primary one; user segments from the bottom, system segments from the top |
+| Measured by zerobas-dos | the jump table is at `$F200` on all three kernels; the variable table moves (`$EF78`, `$EF66`, ...); 6 segments kept on 2.20, 10 on the turbo Rs |
+| To measure | that the choice of the primary mapper is as published; error returns of `ALL_SEG` and `FRE_SEG`; the interrupt state each routine leaves |
+
+This part needs no disk and no BASIC, so it is a good early piece with a complete test.
+
+### (c) Start-up and MSXDOS2.SYS
+
+| | |
+|---|---|
+| Published (System 2.1, 2.2) | the first disk ROM becomes the master, the others are used for their drivers only; memory is claimed by lowering `HIMEM`; two segments for the kernel; the boot sector is copied to `$C000` and called at `$C01E` with carry clear if its first byte is EBh or E9h; MSXDOS2.SYS is looked for on the boot drive, then on every drive, loaded at `$0100` and jumped to |
+| Measured by zerobas-dos | everything MSXDOS2.SYS finds: registers, SP = `$C1F8`, segments 3, 2, 1, 0, page 0's six entries, `HIMEM` |
+| To measure | how a second disk ROM knows it is second; the order of drives; what happens with a cartridge that has set `H.STKE` or holds a BASIC program; keys held at start-up; the two differences below |
+
+Where a measurement differs from System 2.00:
+
+- It says the boot sector is never called with carry set, so that an MSX-DOS 1 disk would end in Disk BASIC. On 2.20 MSXDOS.SYS is started. Why, and whether
+  it is meant to work, is open: the disk was zerobas-dos's, not Microsoft's.
+- It describes no DOS 1 mode. The turbo Rs have one.
+
+**What makes a stand-in MSXDOS2.SYS and the original COMMAND2.COM run is published**: zerobas-dos ran them on all three kernels through
+`$F37D`, `EXTBIO`, `DISKVECT` (`$F323`) and `BREAKVECT` (`$F325`) only. The original MSXDOS2.SYS also calls the kernel at entries that no
+document names (`KDSK_VECT` and `KAB_VECT` are named, without an address). See question 5.
+
+### (d) Disk BASIC 2
+
+| | |
+|---|---|
+| Published | a short chapter (Commands 10): `CALL CHDIR`, `CHDRV`, `MKDIR`, `RMDIR`, `RAMDISK`, `SYSTEM("command")` and `FILES "name",L`, each with its form and purpose, no error codes. Also `BASIC program` from DOS, and AUTOEXEC.BAS only at the first start (System 2.2) |
+| Measured | `CALL RAMDISK`, `CHDRV`, `MKDIR`, `CHDIR`, `RMDIR` and drive H: on both turbo Rs ([diskbasic2_probe.out](../evidence/diskbasic2_probe.out)) and, for `CALL RAMDISK` and H:, on 2.20 |
+| To measure | every disk statement of Disk BASIC 1 again, now with paths; error codes and texts; `FILES`' layout (it prints the directory first) and its `,L` form; memory free |
+
+The statements hang on the same hooks as Disk BASIC 1's, which are documented in [disk/docs](../disk/docs/README.md). This is the largest part, and the last.
+
+### (e) DOS 1 mode
+
+| | |
+|---|---|
+| Published | under 128 KB of mapped RAM DOS 2 does not start (Program 5.1). A DOS 1 ROM works beside a DOS 2 ROM as a driver (System 2.1). Nothing about a DOS 1 mode |
+| Measured | 2.20 has none that we saw: an empty disk gives Disk BASIC 2.01. 2.30 and 2.31 fall back to 1.0 with a disk that does not start DOS 2 |
+| To measure | what exactly decides on the turbo R: MSXDOS2.SYS on the disk, something in the boot sector, or a key; whether changing the disk later changes anything; 2.20 on a machine with 64 KB |
+
+## The acceptance bar, before any kernel code
+
+A program of our own, `dos2calls.asm`, loaded from Disk BASIC 2. It makes one published call per row at `$F37D` and stores the
+registers and its own buffers; the answers are recorded under `tests/recorded/`, so that they can be compared without the original ROMs.
+
+1. Order: version (6Fh, 0Ch, 65h, 66h), handles (43h-4Ch), names and paths (5Bh-5Eh), directories (40h-42h, 59h, 5Ah), environment (6Bh-6Dh).
+2. Kernels 2.20 and 2.31. Where they differ, both answers are kept and 2.30 is asked too.
+3. On the turbo R the machine starts **without a disk**, and the disk goes in afterwards: with one in the drive it would start Disk BASIC 1.0.
+4. The program sets `DISKVECT` and `BREAKVECT` first, and keeps its stack, parameters and buffers above `$8000`.
+5. The mapper routines get a program of their own.
+6. Every row must be able to fail: the suite is also run once against our DOS 1 `disk.rom`, where the new calls have to come out different.
+
+## What can be shared with the DOS 1 ROM
+
+`disk.rom` has 0 bytes free (`make basic-reloc` prints it), 61 addresses in it are fixed, and its routines lie where their bytes happened to fit. So
+its files cannot be included as they are, and it is not rearranged for this. What is reusable:
+
+| Part | Size there | Verdict |
+|---|---|---|
+| The floppy driver (DSKIO, DSKCHG, DSKFMT, ...) | 226 B for one sector's read / write set-up, 118 B for the transfer, plus formatting | **used as it is, not copied**: the kernel calls it through the published entries at `$4010` to `$401F`, as DOS 2 does with any DOS 1 ROM |
+| FAT12 primitives ([fat-prim-body.inc](../basic/fat-prim-body.inc)) | 847 B | **ideas and tests only**. It keeps the whole FAT in RAM, takes the geometry from the media byte and knows the root directory only. DOS 2 has sector buffers, reads the boot sector's parameter block and has subdirectories |
+| BDOS 00h-30h | most of the ROM | **the knowledge**: 42 pages in [disk/docs/bdos](../disk/docs/bdos/) and their test programs. The code writes DOS 1's fixed cells, and DOS 2's FCB differs inside |
+| Clock chip, date checks, console output, name parsing | small | **copied** into the new ROM and adapted |
+| Test programs in `probes/disk` | | **reused** to compare 00h-30h with 2.20 |
+
+New code goes in `disk2/`, with its own build rule and its own pages.
+
+## Proposal: ROM and machines
+
+For Joost to decide (questions 1 and 2).
+
+**The kernel is a ROM of its own, without a floppy driver, next to the present `disk.rom`.** The rule "one disk ROM for every generation" then stays
+true as it is; the DOS 2 ROM is an addition.
+
+| Machine | `disk.rom` | DOS 2 ROM |
+|---|---|---|
+| MSX1 | yes | no: no mapper |
+| MSX2, MSX2+ | yes | as a cartridge (an openMSX extension), as ASCII sold it |
+| turbo R | yes | built in, in an earlier slot than `disk.rom` |
+
+- For: the driver exists once. DOS 1 mode is simply `disk.rom`. The same DOS 2 ROM works beside other makers' DOS 1 disk ROMs.
+- Against: a real turbo R has both in one ROM, in slot 3-2. Ours would take one more slot there.
+- openMSX pushes the same way: our controller (the National type) brings a ROM of one fixed 16 KB bank, so in openMSX a bank-switched ROM cannot share its slot.
+- **It needs one change in `disk.rom`:** INIT must see that a disk ROM came earlier, and then offer its driver only. There are 0 bytes for it, so something has to
+  give way. Any DOS 2 cartridge in a machine with our `disk.rom` needs this, so it is worth doing apart from our kernel.
+
+**Size and bank switching: 64 KB, in 16 KB banks that all appear in page 1, switched by a write to `$7FF0`.** That is how openMSX models both ASCII's
+cartridge and the turbo R's disk ROM slot. The kernel's code is copied to RAM at start-up, so no bank has to stay visible.
+
+| Bank | Content |
+|---|---|
+| 0 | header, INIT, start-up, mapper routines, the `$F37D` entry |
+| 1 | the kernel (copied to its segment, runs in page 0) |
+| 2 | Disk BASIC 2, the RAM disk's driver |
+| 3 | messages; room |
+
+The other candidate is the ASCII 16 KB type (`$6000` and `$7000`), which more flash cartridges know, I believe; that is not checked. If the switch stays one routine
+and one constant, a second build for it is cheap later. In openMSX, the cartridge type reads the byte at offset 94h of the ROM to choose the switch address: it must be 0.
+
+## Memory
+
+- Cells that are published, or that the DOS 1 references use for the same purpose, keep that purpose: `$F323`, `$F325`, `$F341`-`$F344`, `$F37D`, `$FB20`, `$FB21`, `$FFCA`.
+- The jump table goes to `$F200`, as on all three kernels.
+- Everything else of ours goes into the kernel's own data segment, or into the area claimed by lowering `HIMEM`. The aim is the references'
+  `HIMEM`: `$E7F5` on 2.20, as measured when MSXDOS2.SYS starts.
+- A cell outside that is asked for first.
+
+## Order of work
+
+| | Step | Ready when |
+|---|---|---|
+| 1 | The questions below | answered |
+| 2 | The acceptance bar for the first groups of calls, and for the mapper routines | recorded on 2.20 and 2.31 |
+| 3 | The start-up measurements of (c) and (e) | a page with the answers |
+| 4 | The smallest kernel: starts on `zerobas_MSX2_EU`, which has no disk ROM, makes the mapper tables, answers 6Fh and the handle calls on the devices CON, NUL and PRN | those rows equal 2.20's |
+| 5 | `disk.rom` as a second disk ROM; files, directories, find first / next | the same, on `zerobas_MSX2_EU_DISK` |
+| 6 | The start of MSXDOS2.SYS: zerobas-dos's stand-in, then its shell | `A>` |
+| 7 | The remaining calls; the RAM disk; formatting | all rows |
+| 8 | Disk BASIC 2 | the disk statements equal the turbo R's |
+| 9 | DOS 1 mode, the turbo R machine | the start-up table above, on ours |
+
+Every step ends with its documentation pages, in the format of [disk/docs](../disk/docs/README.md).
+
+## Questions for Joost
+
+1. **ROM**: 64 KB, 16 KB banks in page 1, switched at `$7FF0`?
+2. **Machines**: a separate DOS 2 ROM beside the unchanged rule for `disk.rom`: cartridge on MSX2 and MSX2+, built in on the turbo R?
+3. **`disk.rom` as a second disk ROM**: may it be repaired, and where: on `main` as a fault of its own, or on this branch until the release is out?
+4. **System Specification 2.00** has no row in [allowed-sources.md](allowed-sources.md) (its MSX-DOS row names the 2.20 set). It calls its own
+   content "internal technical details" for OEMs. Proposed row: *B, Scoped*. Allowed: what a program, a driver, a disk or MSXDOS2.SYS can see. How the original is built
+   inside is no requirement for ours. Agreed?
+5. **The original MSXDOS2.SYS on our kernel**: leave it out of the first goal? It would need unpublished entries measured, and so a ruling first.
+6. **Memory**: may our own page-3 buffers lie anywhere inside the area claimed under `HIMEM`, as long as `HIMEM` itself and the published cells match?

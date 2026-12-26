@@ -1,0 +1,77 @@
+# command: python3 evidence/dos2k_start_probe.py
+== 2.20 + the NMS 8250's own disk ROM, empty disk
+   start: MSX BASIC version 2.1 / Copyright 1986 by Microsoft / Disk BASIC version 2.01 / Ok / color  auto   goto   list   run
+   after Return: MSX BASIC version 2.1 / Copyright 1986 by Microsoft / Disk BASIC version 2.01 / Ok / color  auto   goto   list   run
+   typed: MSX BASIC version 2.1 / Copyright 1986 by Microsoft / Disk BASIC version 2.01 / Ok / CALL RAMDISK(100,A):PRINT A / 32 / Ok / color  auto   goto   list   run
+   typed: MSX BASIC version 2.1 / Copyright 1986 by Microsoft / Disk BASIC version 2.01 / Ok / CALL RAMDISK(100,A):PRINT A / 32 / Ok / SAVE"A:T.BAS" / Ok / color  auto   goto   list   run
+   typed: MSX BASIC version 2.1 / Copyright 1986 by Microsoft / Disk BASIC version 2.01 / Ok / CALL RAMDISK(100,A):PRINT A / 32 / Ok / SAVE"A:T.BAS" / Ok / FILES"A:" / A:\ / T       .BAS / Ok / color  auto   goto   list   run
+   typed: MSX BASIC version 2.1 / Copyright 1986 by Microsoft / Disk BASIC version 2.01 / Ok / CALL RAMDISK(100,A):PRINT A / 32 / Ok / SAVE"A:T.BAS" / Ok / FILES"A:" / A:\ / T       .BAS / Ok / SAVE"H:T.BAS" / Ok / color  auto   goto   list   run
+   typed: MSX BASIC version 2.1 / Copyright 1986 by Microsoft / Disk BASIC version 2.01 / Ok / CALL RAMDISK(100,A):PRINT A / 32 / Ok / SAVE"A:T.BAS" / Ok / FILES"A:" / A:\ / T       .BAS / Ok / SAVE"H:T.BAS" / Ok / FILES"H:" / H:\ / T       .BAS / Ok / color  auto   goto   list   run
+== 2.20 + the Sony HB-F700P's own disk ROM, empty disk
+   start: MSX BASIC version 2.0 / Copyright 1985 by Microsoft / Disk BASIC version 2.01 / Ok / color  auto   goto   list   run
+   after Return: MSX BASIC version 2.0 / Copyright 1985 by Microsoft / Disk BASIC version 2.01 / Ok / color  auto   goto   list   run
+   typed: MSX BASIC version 2.0 / Copyright 1985 by Microsoft / Disk BASIC version 2.01 / Ok / CALL RAMDISK(100,A):PRINT A / 160 / Ok / color  auto   goto   list   run
+   typed: MSX BASIC version 2.0 / Copyright 1985 by Microsoft / Disk BASIC version 2.01 / Ok / CALL RAMDISK(100,A):PRINT A / 160 / Ok / SAVE"A:T.BAS" / Ok / color  auto   goto   list   run
+   typed: MSX BASIC version 2.0 / Copyright 1985 by Microsoft / Disk BASIC version 2.01 / Ok / CALL RAMDISK(100,A):PRINT A / 160 / Ok / SAVE"A:T.BAS" / Ok / FILES"A:" / A:\ / T       .BAS / Ok / color  auto   goto   list   run
+   typed: MSX BASIC version 2.0 / Copyright 1985 by Microsoft / Disk BASIC version 2.01 / Ok / CALL RAMDISK(100,A):PRINT A / 160 / Ok / SAVE"A:T.BAS" / Ok / FILES"A:" / A:\ / T       .BAS / Ok / SAVE"H:T.BAS" / Ok / color  auto   goto   list   run
+   typed: MSX BASIC version 2.0 / Copyright 1985 by Microsoft / Disk BASIC version 2.01 / Ok / CALL RAMDISK(100,A):PRINT A / 160 / Ok / SAVE"A:T.BAS" / Ok / FILES"A:" / A:\ / T       .BAS / Ok / SAVE"H:T.BAS" / Ok / FILES"H:" / H:\ / T       .BAS / Ok / color  auto   goto   list   run
+== 2.20 + zerobas MSX2 with our disk ROM, empty disk
+   start: zerobas version 0.1 / clean-room MSX2 BASIC / ZB Disk BASIC 1.0 / ZB / color  auto   goto   list   run
+   after Return: zerobas version 0.1 / clean-room MSX2 BASIC / ZB Disk BASIC 1.0 / ZB / color  auto   goto   list   run
+   typed: zerobas version 0.1 / clean-room MSX2 BASIC / ZB Disk BASIC 1.0 / ZB / CALL RAMDISK(100,A):PRINT A / Syntax error / ZB / color  auto   goto   list   run
+   typed: zerobas version 0.1 / clean-room MSX2 BASIC / ZB Disk BASIC 1.0 / ZB / CALL RAMDISK(100,A):PRINT A / Syntax error / ZB / SAVE"A:T.BAS" / ZB / color  auto   goto   list   run
+   typed: zerobas version 0.1 / clean-room MSX2 BASIC / ZB Disk BASIC 1.0 / ZB / CALL RAMDISK(100,A):PRINT A / Syntax error / ZB / SAVE"A:T.BAS" / ZB / FILES"A:" / T       .BAS / ZB / color  auto   goto   list   run
+   typed: zerobas version 0.1 / clean-room MSX2 BASIC / ZB Disk BASIC 1.0 / ZB / CALL RAMDISK(100,A):PRINT A / Syntax error / ZB / SAVE"A:T.BAS" / ZB / FILES"A:" / T       .BAS / ZB / SAVE"H:T.BAS" / Bad drive name / ZB / color  auto   goto   list   run
+   typed: zerobas version 0.1 / clean-room MSX2 BASIC / ZB Disk BASIC 1.0 / ZB / CALL RAMDISK(100,A):PRINT A / Syntax error / ZB / SAVE"A:T.BAS" / ZB / FILES"A:" / T       .BAS / ZB / SAVE"H:T.BAS" / Bad drive name / ZB / FILES"H:" / Bad drive name / ZB / color  auto   goto   list   run
+== 2.20 + the NMS 8250's own disk ROM, MSX-DOS 1 disk
+   start: MSX-DOS version 1.03 / zerobas-dos, BSD-2-Clause
+   after Return: MSX-DOS version 1.03 / zerobas-dos, BSD-2-Clause
+   typed: MSX-DOS version 1.03 / zerobas-dos, BSD-2-Clause
+== 2.30 FS-A1ST, MSX-DOS 1 disk
+   start: MSX-DOS version 1.03 / zerobas-dos, BSD-2-Clause / COMMAND version 1.11 / A>
+   after Return: MSX-DOS version 1.03 / zerobas-dos, BSD-2-Clause / COMMAND version 1.11 / A> / A>
+   typed: MSX-DOS version 1.03 / zerobas-dos, BSD-2-Clause / COMMAND version 1.11 / A> / A>VER / Bad command or file name / A>
+== 2.31 FS-A1GT, MSX-DOS 1 disk
+   start: MSX-DOS version 1.03 / zerobas-dos, BSD-2-Clause / COMMAND version 1.11 / A>
+   after Return: MSX-DOS version 1.03 / zerobas-dos, BSD-2-Clause / COMMAND version 1.11 / A> / A>
+   typed: MSX-DOS version 1.03 / zerobas-dos, BSD-2-Clause / COMMAND version 1.11 / A> / A>VER / Bad command or file name / A>
+== 2.31 FS-A1GT, empty disk
+   start: MSX BASIC version 4.1 / Copyright 1990 by Microsoft / 23409 Bytes free / Disk BASIC version 1.0 / Ok / color auto  goto  list  run
+   after Return: MSX BASIC version 4.1 / Copyright 1990 by Microsoft / 23409 Bytes free / Disk BASIC version 1.0 / Ok / color auto  goto  list  run
+   typed: MSX BASIC version 4.1 / Copyright 1990 by Microsoft / 23409 Bytes free / Disk BASIC version 1.0 / Ok / CALL RAMDISK(100,A):PRINT A / Syntax error / Ok / color auto  goto  list  run
+   typed: MSX BASIC version 4.1 / Copyright 1990 by Microsoft / 23409 Bytes free / Disk BASIC version 1.0 / Ok / CALL RAMDISK(100,A):PRINT A / Syntax error / Ok / SAVE"A:T.BAS" / Ok / color auto  goto  list  run
+   typed: MSX BASIC version 4.1 / Copyright 1990 by Microsoft / 23409 Bytes free / Disk BASIC version 1.0 / Ok / CALL RAMDISK(100,A):PRINT A / Syntax error / Ok / SAVE"A:T.BAS" / Ok / FILES"A:" / T       .BAS / Ok / color auto  goto  list  run
+   typed: MSX BASIC version 4.1 / Copyright 1990 by Microsoft / 23409 Bytes free / Disk BASIC version 1.0 / Ok / CALL RAMDISK(100,A):PRINT A / Syntax error / Ok / SAVE"A:T.BAS" / Ok / FILES"A:" / T       .BAS / Ok / SAVE"H:T.BAS" / Bad drive name / Ok / color auto  goto  list  run
+   typed: MSX BASIC version 4.1 / Copyright 1990 by Microsoft / 23409 Bytes free / Disk BASIC version 1.0 / Ok / CALL RAMDISK(100,A):PRINT A / Syntax error / Ok / SAVE"A:T.BAS" / Ok / FILES"A:" / T       .BAS / Ok / SAVE"H:T.BAS" / Bad drive name / Ok / FILES"H:" / Bad drive name / Ok / color auto  goto  list  run
+== 2.31 FS-A1GT, empty disk with VOL_ID
+   start: MSX BASIC version 4.1 / Copyright 1990 by Microsoft / 23409 Bytes free / Disk BASIC version 1.0 / Ok / color auto  goto  list  run
+   after Return: MSX BASIC version 4.1 / Copyright 1990 by Microsoft / 23409 Bytes free / Disk BASIC version 1.0 / Ok / color auto  goto  list  run
+   typed: MSX BASIC version 4.1 / Copyright 1990 by Microsoft / 23409 Bytes free / Disk BASIC version 1.0 / Ok / CALL RAMDISK(100,A):PRINT A / Syntax error / Ok / color auto  goto  list  run
+== 2.31 FS-A1GT, no disk
+   start: MSX BASIC version 4.1 / Copyright 1990 by Microsoft / 25271 Bytes free / Disk BASIC version 2.01 / Ok / color auto  goto  list  run
+   after Return: MSX BASIC version 4.1 / Copyright 1990 by Microsoft / 25271 Bytes free / Disk BASIC version 2.01 / Ok / color auto  goto  list  run
+   typed: MSX BASIC version 4.1 / Copyright 1990 by Microsoft / 25271 Bytes free / Disk BASIC version 2.01 / Ok / CALL RAMDISK(100,A):PRINT A / 112 / Ok / color auto  goto  list  run
+== 2.30 FS-A1ST, empty disk with VOL_ID
+   start: MSX BASIC version 4.0 / Copyright 1990 by Microsoft / 23414 Bytes free / Disk BASIC version 1.0 / Ok / color auto  goto  list  run
+   after Return: MSX BASIC version 4.0 / Copyright 1990 by Microsoft / 23414 Bytes free / Disk BASIC version 1.0 / Ok / color auto  goto  list  run
+   typed: MSX BASIC version 4.0 / Copyright 1990 by Microsoft / 23414 Bytes free / Disk BASIC version 1.0 / Ok / CALL RAMDISK(100,A):PRINT A / Syntax error / Ok / color auto  goto  list  run
+== 2.30 FS-A1ST, no disk
+   start: MSX BASIC version 4.0 / Copyright 1990 by Microsoft / 25276 Bytes free / Disk BASIC version 2.01 / Ok / color auto  goto  list  run
+   after Return: MSX BASIC version 4.0 / Copyright 1990 by Microsoft / 25276 Bytes free / Disk BASIC version 2.01 / Ok / color auto  goto  list  run
+   typed: MSX BASIC version 4.0 / Copyright 1990 by Microsoft / 25276 Bytes free / Disk BASIC version 2.01 / Ok / CALL RAMDISK(100,A):PRINT A / 96 / Ok / color auto  goto  list  run
+== 2.30 FS-A1ST, empty disk
+   start: MSX BASIC version 4.0 / Copyright 1990 by Microsoft / 23414 Bytes free / Disk BASIC version 1.0 / Ok / color auto  goto  list  run
+   after Return: MSX BASIC version 4.0 / Copyright 1990 by Microsoft / 23414 Bytes free / Disk BASIC version 1.0 / Ok / color auto  goto  list  run
+   typed: MSX BASIC version 4.0 / Copyright 1990 by Microsoft / 23414 Bytes free / Disk BASIC version 1.0 / Ok / CALL RAMDISK(100,A):PRINT A / Syntax error / Ok / color auto  goto  list  run
+== 2.20 + zerobas MSX2 without a disk ROM
+   start: zerobas version 0.1 / clean-room MSX2 BASIC / Disk BASIC version 2.01 / ZB / color  auto   goto   list   run
+   after Return: zerobas version 0.1 / clean-room MSX2 BASIC / Disk BASIC version 2.01 / ZB / color  auto   goto   list   run
+   typed: zerobas version 0.1 / clean-room MSX2 BASIC / Disk BASIC version 2.01 / ZB / CALL RAMDISK(100,A):PRINT A / 416 / ZB / color  auto   goto   list   run
+== 2.20 + the Sony HB-F700P, no disk
+   start: MSX BASIC version 2.0 / Copyright 1985 by Microsoft / Disk BASIC version 2.01 / Ok / color  auto   goto   list   run
+   after Return: MSX BASIC version 2.0 / Copyright 1985 by Microsoft / Disk BASIC version 2.01 / Ok / color  auto   goto   list   run
+   typed: MSX BASIC version 2.0 / Copyright 1985 by Microsoft / Disk BASIC version 2.01 / Ok / CALL RAMDISK(100,A):PRINT A / 160 / Ok / color  auto   goto   list   run
+== 2.20 + the NMS 8250, no disk
+   start: MSX BASIC version 2.1 / Copyright 1986 by Microsoft / Disk BASIC version 2.01 / Ok / color  auto   goto   list   run
+   after Return: MSX BASIC version 2.1 / Copyright 1986 by Microsoft / Disk BASIC version 2.01 / Ok / color  auto   goto   list   run
+   typed: MSX BASIC version 2.1 / Copyright 1986 by Microsoft / Disk BASIC version 2.01 / Ok / CALL RAMDISK(100,A):PRINT A / 32 / Ok / color  auto   goto   list   run

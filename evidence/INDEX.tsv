@@ -2959,6 +2959,8 @@ evidence/donothing_probe.py	fd1d826f0e07				n/a
 evidence/donothing_run.out	fd1d826f0e07				unknown	
 evidence/door_probe.asm	9d6fb2206523				n/a	
 evidence/door_probe.py	9d6fb2206523				n/a	
+evidence/dos2k_start_probe.out		evidence/dos2k_start_probe.py			stated	file
+evidence/dos2k_start_probe.py					n/a	
 evidence/dosbasic_autoexec.out	c5ff1966fb23				unknown	
 evidence/dosctlc_probe.py	227888223244				n/a	
 evidence/doskinds_probe.py	d39fd5431955				n/a	
