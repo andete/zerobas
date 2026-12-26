@@ -38,7 +38,7 @@ page lists where zerobas still differs.
 | [Japanese text](kanji.md) | the kanji text screen, `CALL KANJI`, and kanji in strings: `CALL KLEN`, `KMID`, `AKCNV` and seven more, on MSX2+ and turbo R |
 | [The turbo R's own statements](turbor-statements.md) | `CALL PAUSE`, `PCMPLAY`, `PCMREC`; no tape |
 | [The screen editor](screen-editor.md) | typing, fixing and re-entering lines |
-| [Screen modes](screen-modes.md) | the four MSX1 displays |
+| [Screen modes](screen-modes.md) | what each `SCREEN` mode is, from `SCREEN 0` to `12` |
 | [Interrupts and traps](interrupts-and-traps.md) | what runs between statements |
 | [The memory map](memory-map.md) | where BASIC keeps things in RAM |
 | [The BIOS](bios.md) | the machine's own routines: where they live, how to call them, one page per call |

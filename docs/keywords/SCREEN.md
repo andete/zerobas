@@ -10,7 +10,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## Summary
 
-`SCREEN m` switches the display to one of the four MSX1 modes: 0 is 40-column
+`SCREEN m` switches the display to another mode. An MSX1 has four: 0 is 40-column
 text, 1 is 32-column text, 2 is high-resolution graphics and 3 is multicolour
 (low-resolution) graphics. Further arguments set the sprite size, the key
 click and two cassette and printer settings. zerobas behaves exactly like the
@@ -113,7 +113,7 @@ The rest of this page is about the MSX1.
 ## Related concepts
 
 - [The cassette](../concepts/cassette.md) — files on tape, and how BASIC finds them
-- [Screen modes](../concepts/screen-modes.md) — the four MSX1 displays
+- [Screen modes](../concepts/screen-modes.md) — what each `SCREEN` mode is
 
 ## What we found, and how
 

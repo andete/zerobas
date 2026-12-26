@@ -105,7 +105,9 @@ Reading `BASE` takes the same amount of free memory on both machines.
 
 ## On MSX2 and up
 
-- Reading goes to `BASE(44)`: five numbers for each mode, `SCREEN 0` to `SCREEN 8`.
+- Reading goes to `BASE(44)`: five numbers for each mode, `SCREEN 0` to `SCREEN 8`. On an MSX2+ and a turbo R `BASE(50)` to
+  `BASE(64)` are there too, for `SCREEN 10` to `12`; `BASE(45)` to `(49)` are error 5, as there is no `SCREEN 9`
+  ([`modes_probe.out`](../../evidence/modes_probe.out)). [Screen modes](../concepts/screen-modes.md#the-modes-of-the-msx2-and-up) has the addresses.
 - Writing stays at `BASE(0)` to `BASE(19)`, the four MSX1 modes. If the mode is on the screen, it uses the new address at once.
 - In 80 columns `BASE(2)` is always 4096.
 
@@ -117,7 +119,7 @@ The rest of this page is about the MSX1.
 
 ## Related concepts
 
-- [Screen modes](../concepts/screen-modes.md) — the four MSX1 displays
+- [Screen modes](../concepts/screen-modes.md) — what each `SCREEN` mode is
 
 ## What we found, and how
 

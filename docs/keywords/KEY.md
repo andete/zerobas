@@ -128,7 +128,7 @@ The same statement, on three machines and on zerobas's MSX2 test machine
 - [Interrupts and traps](../concepts/interrupts-and-traps.md) — what runs between statements
 - [ROM layout](../concepts/rom-layout.md) — how zerobas is put together
 - [The screen editor](../concepts/screen-editor.md) — typing, fixing and re-entering lines
-- [Screen modes](../concepts/screen-modes.md) — the four MSX1 displays
+- [Screen modes](../concepts/screen-modes.md) — what each `SCREEN` mode is
 
 ## What we found, and how
 

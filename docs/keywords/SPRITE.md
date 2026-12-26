@@ -133,7 +133,7 @@ The rest of this page is about the MSX1.
 ## Related concepts
 
 - [Interrupts and traps](../concepts/interrupts-and-traps.md) — what runs between statements
-- [Screen modes](../concepts/screen-modes.md) — the four MSX1 displays
+- [Screen modes](../concepts/screen-modes.md) — what each `SCREEN` mode is
 
 ## What we found, and how
 

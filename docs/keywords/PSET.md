@@ -125,7 +125,7 @@ drawing statements; `make drawstmt2-acceptance`). The statement runs in the sub-
 
 ## Related concepts
 
-- [Screen modes](../concepts/screen-modes.md) — the four MSX1 displays
+- [Screen modes](../concepts/screen-modes.md) — what each `SCREEN` mode is
 
 ## What we found, and how
 
