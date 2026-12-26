@@ -2954,9 +2954,18 @@ KWSWEEP_ZB_msxtr  := zerobas_MSXTR_JP_DISK
 kwsweep-msx2-acceptance kwsweep-msx2p-acceptance kwsweep-msxtr-acceptance: kwsweep-%-acceptance: machines $(DISK_TEST_DSK)
 	ZEROBAS_RECORDED_SUITE=kwsweep_$* python3 probes/basic/basic_probe_kwsweep.py --machine $(KWSWEEP_REF_$*) \
 	        --disk-machine $(KWSWEEP_REF_$*) --zb-machine $(KWSWEEP_ZB_$*)
-# --- the 52 programs of probes/programs beside the same machines ---
-programs-msx2-acceptance programs-msx2p-acceptance programs-msxtr-acceptance: programs-%-acceptance: machines $(DISK_EMPTY_DSK)
-	ZEROBAS_RECORDED_SUITE=programs_$* python3 -u probes/programs/run_programs.py --pair $(KWSWEEP_REF_$*) $(KWSWEEP_ZB_$*)
+# --- the 52 programs of probes/programs beside the same machines, on the machines of every country ---
+PROGRAMS_REF_msx1   := National_CF-3300
+PROGRAMS_ZB_msx1    := zerobas_MSX1_JP_DISK
+PROGRAMS_ALSO_msx1  := zerobas_MSX1_DISK,zerobas_MSX1_BR_DISK Philips_NMS_8250
+PROGRAMS_ALSO_msx2  := zerobas_MSX2_DISK,zerobas_MSX2_BR_DISK,zerobas_MSX2_JP_DISK Sony_HB-F1XD
+PROGRAMS_ALSO_msx2p := zerobas_MSX2P_DISK,zerobas_MSX2P_EU_DISK,zerobas_MSX2P_BR_DISK Philips_NMS_8250
+PROGRAMS_ALSO_msxtr := zerobas_MSXTR_DISK,zerobas_MSXTR_EU_DISK,zerobas_MSXTR_BR_DISK Philips_NMS_8250
+programs-msx1-acceptance programs-msx2-acceptance programs-msx2p-acceptance programs-msxtr-acceptance: programs-%-acceptance: machines $(DISK_EMPTY_DSK)
+	ZEROBAS_RECORDED_SUITE=programs_$* python3 -u probes/programs/run_programs.py --pair $(or $(PROGRAMS_REF_$*),$(KWSWEEP_REF_$*)) $(or $(PROGRAMS_ZB_$*),$(KWSWEEP_ZB_$*)) --also $(PROGRAMS_ALSO_$*)
+# --- country-acceptance: what the country of a machine changes in BASIC, on all sixteen main ROMs, with and without a drive ---
+country-acceptance: machines
+	python3 evidence/country_probe.py --check
 # --- trcall-acceptance: the turbo R's CALL PAUSE, PCMPLAY and PCMREC against the FS-A1GT's answers, the processor BASIC runs on, the ROM of CALL KANJI and its statements for strings against the FS-A1WSX's answers ---
 trcall-acceptance: machines
 	python3 evidence/trcall_probe.py --check zerobas_MSXTR_JP_DISK

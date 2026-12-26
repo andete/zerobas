@@ -29,7 +29,9 @@ European MSX2.
 | currency sign | `$$###` | `¥¥###` (the character code of `\`) |
 | Frames a second at the start: `TIME`, `ON INTERVAL` | 50 | 60 |
 | [`PLAY`](../keywords/PLAY.md): a quarter note at `T120` | 25 ticks | 30 ticks, the same half second |
+| The first screen | `SCREEN 0` (the Philips VG-8230: `SCREEN 1`) | `SCREEN 1` |
 | `WIDTH` of `SCREEN 0` at the start | 37 | 39 |
+| [`GET DATE`](../keywords/GET.md) | day/month/year (the NMS 8250: month/day/year) | year/month/day |
 | Border colour at the start, and the text of F6 | 4, `color 15,4,4` | 7, `color 15,4,7` |
 
 The currency sign can differ inside Europe too: the German Sony HB-F700P takes
@@ -53,6 +55,17 @@ To wait a time in seconds, a program has to know the rate of the moment. On MSX2
 and up `VDP(10) AND 2` is 2 at 50 Hz and 0 at 60 Hz. An MSX1 cannot switch this way:
 there bit 7 of `PEEK(&H2B)` is set on a 50 Hz machine. `PEEK(&H2D)` is 0 on an
 MSX1.
+
+### Which machines zerobas is made for
+
+Four generations, and for each an international, a European, a Japanese and a
+Brazilian machine. The international and the Brazilian one are as the European one,
+at 60 Hz; the Brazilian one has some other characters on the screen.
+
+No MSX2+ or turbo R was sold outside Japan, so for those there is nothing to compare
+with. What the hardware decides is as on the FS-A1WSX and the FS-A1GT: the statements,
+the kanji font, F7. What the country decides is as on the European MSX2: `PRINT
+USING`, the colours, 50 or 60 Hz, the first screen and its width.
 
 ## The generation
 
@@ -86,6 +99,7 @@ has a section "On MSX2 and up" where its statement changed.
 
 ## Evidence
 
+[`country_probe.out`](../../evidence/country_probe.out) ·
 [`usingregion.out`](../../evidence/usingregion.out) ·
 [`playrate60.out`](../../evidence/playrate60.out) ·
 [`playswitch.out`](../../evidence/playswitch.out) · the programs in

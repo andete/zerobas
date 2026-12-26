@@ -8,7 +8,7 @@ this definition, not the other way round.
 
 | Dimension | Values | Built from |
 |---|---|---|
-| Generation | MSX1, MSX2, MSX2+, turbo R (JP only, zerobas's addition to C-BIOS) | [`cbios/`](../cbios/) |
+| Generation | MSX1, MSX2, MSX2+, turbo R (zerobas's addition to C-BIOS) | [`cbios/`](../cbios/) |
 | Region | international, EU, JP, BR (C-BIOS's four) | `cbios/src/main_<gen>[_<region>].asm` |
 | BASIC | zerobas's, or none (C-BIOS alone) | [`basic/`](../basic/) merged into the main ROM |
 | Small BASIC (a test build, not shipped) | what a loader program uses, in one 16 KB ROM at $4000 (`make loader`) | [`loader/`](../loader/), [`basic/`](../basic/) |
@@ -39,11 +39,9 @@ from `cbios/`) and installs every row. Probes and gates run these machines only:
 | Machine(s) | Content | Shipped | Used by |
 |---|---|---|---|
 | `zerobas_MSX1_EU`, `zerobas_MSX1_EU_DISK` | the product: MSX1 EU + zerobas BASIC, without / with disk | yes ([make_dist.py](../tools/make_dist.py), README) | every BASIC and Disk BASIC gate |
-| `zerobas_MSX2_EU`, `zerobas_MSX2_EU_DISK` | a test machine: the same BASIC on C-BIOS's MSX2 with the MSX2 statements, and the same disk ROM | no | D-BASICPAR |
-| `zerobas_MSX2P_JP`, `zerobas_MSX2P_JP_DISK` | the same on C-BIOS's MSX2+, with `SCREEN` 10 to 12 and `SET SCROLL` | no | D-BASICPAR |
-| `zerobas_MSXTR_JP`, `zerobas_MSXTR_JP_DISK` | the same on C-BIOS's turbo R; the slots are those of the turbo R staging machine | no | D-BASICPAR |
+| `zerobas_<GEN>[_<REGION>]`, `..._DISK`, with `MSX1`, `MSX2`, `MSX2P` (the MSX2+) or `MSXTR` (the turbo R); no region is the international one (30) | the same BASIC on each of C-BIOS's other machines, with the statements of its generation and the characters, colours and first screen of [its country](concepts/generations.md) | with the first release | `make country-acceptance`, `programs-*-acceptance`, D-BASICPAR |
 | `zerobas_CBIOS_<GEN>[_<REGION>]`, `..._DISK` (24) | C-BIOS staging: C-BIOS alone, each of its 12 main ROMs, without / with zerobas's disk ROM | no | the BIOS-call rows (D-MSX2STAGE, D-MSX2SPEC), the disk ROM on a host without zerobas's BASIC (`nobasic-*-acceptance`, `bdos-nobasic-acceptance`) |
-| `zerobas_CBIOS_MSXTR_JP`, `..._DISK` | C-BIOS staging for the turbo R: the MSX2+ JP machine with the S1990 and its R800, the turbo R's memory (in DRAM mode the last 64 KB of RAM take the place of the main ROM and sub-ROM), the E6 timer, the pause port, the PCM and the FS-A1GT's MSX-MIDI (the FS-A1ST has none). It and the MSX2+ JP machine have the auto-fire slider (Ren-Sha Turbo; openMSX: `set renshaturbo 0` to `100`). Its disk interface stays the WD2793 our disk ROM drives, where a real turbo R has a TC8566AF; no MSX-DOS 2 | no | `make msxtr-acceptance` |
+| `zerobas_CBIOS_MSXTR[_<REGION>]`, `..._DISK` (8) | C-BIOS staging for the turbo R: the MSX2+ machine of the same country with the S1990 and its R800, the turbo R's memory (in DRAM mode the last 64 KB of RAM take the place of the main ROM and sub-ROM), the E6 timer, the pause port, the PCM and the FS-A1GT's MSX-MIDI (the FS-A1ST has none). It and the MSX2+ JP machine have the auto-fire slider (Ren-Sha Turbo; openMSX: `set renshaturbo 0` to `100`). Its disk interface stays the WD2793 our disk ROM drives, where a real turbo R has a TC8566AF; no MSX-DOS 2 | no | `make msxtr-acceptance` |
 | `National_CF-3300_ZEROBASDISK` | a rig: the CF-3300 reference with its disk ROM swapped for zerobas's | no | disk differentials |
 | extension `zerobas-disk` | zerobas's disk ROM as a cartridge (`-ext zerobas-disk`) | no | any machine |
 | extension `zerobas-music` | the FM BIOS, its YM2413 and an FM-PAC's 8 KB of SRAM as a cartridge (`-ext zerobas-music`), with [FM music in BASIC](concepts/fm-music.md) | no | `make msxtr-acceptance` |
@@ -51,7 +49,7 @@ from `cbios/`) and installs every row. Probes and gates run these machines only:
 Every MSX2+ and turbo R has the ROM for `CALL KANJI` ([cbios/src/kanji_driver.asm](../cbios/src/kanji_driver.asm)) in the sub-ROM's slot at `$4000`-`$BFFF`, as the
 references do. It has [the ten statements for Japanese strings](concepts/kanji.md); the kanji text screen is not there yet.
 
-The Japanese MSX2, MSX2+ and turbo R machines have a kanji font ROM ([cbios/tools/kanji_font.py](../cbios/tools/kanji_font.py)): the public-domain
+The Japanese MSX2 and every MSX2+ and turbo R have a kanji font ROM ([cbios/tools/kanji_font.py](../cbios/tools/kanji_font.py)): the public-domain
 Shinonome font with 74 symbols of our own ([the licence](../cbios/src/kanji16-license.txt)). The MSX2 one has JIS level 1, as the
 HB-F900; the others levels 1 and 2.
 
@@ -64,14 +62,14 @@ Machine settings:
 
 References are not variants: openMSX's own configs of the Philips VG-8020 and National CF-3300 (MSX1),
 Philips NMS 8250, Sony HB-F900, Panasonic FS-A1WSX (MSX2 / MSX2+), Panasonic FS-A1GT / FS-A1ST (turbo R).
-The FS-A1GT is the reference of the turbo R staging machine.
+The FS-A1GT is the reference of the turbo R staging machine. No MSX2+ or turbo R was sold outside Japan: ours follow the FS-A1WSX and
+the FS-A1GT, and in what the country decides the European MSX2.
 
 ## Decisions (Joost 2026-12-21)
 
-1. **BASIC is zerobas's only**: "basic is not ready at all to be included in c-bios". The variants with BASIC
-   are zerobas's machines, MSX1 EU for now; C-BIOS gets BIOS fixes, not BASIC.
-2. **Names**: `zerobas_<GEN>_<REGION>[_DISK]` for the product (`zerobas_MSX1_EU`, `zerobas_MSX1_EU_DISK`);
+1. **BASIC in every variant** (2026-12-26): it comes out in C-BIOS, in all sixteen main ROMs; the ones without go ([the plan](basic-release-plan.md), steps 4a and 4c).
+2. **Names**: `zerobas_<GEN>[_<REGION>][_DISK]` for the product (`zerobas_MSX1_EU`, `zerobas_MSX1_EU_DISK`);
    `zerobas_CBIOS_<GEN>[_<REGION>][_DISK]` for C-BIOS staging (`zerobas_CBIOS_MSX2+_JP_DISK`). The `zerobas_`
    prefix keeps them apart from openMSX's bundled `C-BIOS_*` machines.
 3. **Every staging variant is installed**: C-BIOS's 12 main ROMs, each without and with the disk ROM.
-4. **BASIC on MSX2** (2026-12-24): a test machine first. BASIC is all in the main ROM since 2026-12-26. The plan for BASIC on every generation is in [basic-placement.md](basic-placement.md).
+4. **BASIC is all in the main ROM** since 2026-12-26 ([basic-placement.md](basic-placement.md)).

@@ -166,7 +166,7 @@ class Rom:
     def __init__(self, top, symfile):
         self.sym = symbols(symfile)
         self.order, self.body, self.equ, self.file, self.guards = [], {}, {}, {}, {}
-        self.cur = None
+        self.cur, self.defl = None, set()
         self.read(top)
         addr = [self.sym.get(x) for x in self.order]
         if None in addr or addr != sorted(addr):
@@ -202,7 +202,8 @@ class Rom:
             elif key == "include":
                 self.read(self.find(word[1].strip().strip('"'), path))
             elif (m := re.match(r"\s*(\w+)\s+defl\s+(.*)$", c, re.I)):
-                self.sym[m[1]] = evaluate(m[2], self.sym)       # which part of a file the next include is
+                self.sym[m[1]] = evaluate(m[2], self.sym)       # which part of a file the next include is, or a switch's value
+                self.defl.add(m[1])
             elif (m := EQU.match(c)):
                 self.equ.setdefault(m[1], m[2] if ours else "$%04X" % self.sym.get(m[1], 0))
             else:
@@ -308,6 +309,9 @@ class Loader:
             return x
         if x in self.bios:                          # C-BIOS, as built without a BASIC
             self.consts[x] = "$%04X" % self.bios[x]
+            return x
+        if x in r.defl and r.sym[x] is not None:
+            self.consts[x] = "$%04X" % r.sym[x]
             return x
         fail(f"unknown name {x}")
 

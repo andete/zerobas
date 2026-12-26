@@ -553,11 +553,15 @@ APOS_MARK       equ     $E6     ; "remark-quote" marker emitted after `'`'s REM 
 ; it; on the reference it re-initialises the start-up screen: text with LINLEN 37 on
 ; the European / Korean machines (VG-8020, FC-200), SCREEN 1 with LINLEN 29 on the
 ; Japanese ones (CF-2700 / CF-3000 / CF-3300) (docs/concepts/disk-rom-host.md item 4).
-; zerobas's own start-up screen is INITXT with LINL40 = 37, so this EU build pins INITXT; a JP variant
-; would pin INIT32 ($006F). From MSX2 on it is the screen SET SCREEN keeps in the clock chip
+; Ours follows the country in the same way. From MSX2 on it is the screen SET SCREEN keeps in the clock chip
 ; (startup_screen, basic/interp.asm).
 ; Evidence: evidence/AE_dosref_msx1.out, evidence/bootorder_probe.out.
-STARTUP_SCREEN  equ     INITXT
+STARTUP_SCREEN  defl    INITXT
+    IF DEFINED LOCALE_BASIC
+    IF LOCALE_BASIC = LOCAL_BASIC_JP
+STARTUP_SCREEN  defl    $006F           ; INIT32
+    ENDIF
+    ENDIF
 
 ; --- Step A: byte-identical constant + operator tokens --------------------
 ; Captured byte-exact from the reference (spec-tokens-statements.md §3/§4). The

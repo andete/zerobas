@@ -13,7 +13,8 @@ VERSION_FILE:=derived/asm/version.asm
 
 ROMS:=main_msx1 main_msx1_eu main_msx1_jp main_msx1_br \
 	main_msx2 main_msx2_eu main_msx2_jp main_msx2_br main_msx2+ \
-	main_msx2+_eu main_msx2+_jp main_msx2+_br main_msxtr_jp \
+	main_msx2+_eu main_msx2+_jp main_msx2+_br main_msxtr \
+	main_msxtr_eu main_msxtr_jp main_msxtr_br \
 	sub_msx2 sub_msx2+ sub_msxtr logo_msx1 logo_msx2 logo_msx2+ music music_cart music_msxtr \
 	kanji_driver \
 	basic
@@ -81,7 +82,7 @@ derived/bin/cbios_disk.rom: $(wildcard src/disk/* src/disk/basic/*)
 	@mkdir -p $(@D) derived/lst
 	@$(PASMO) -I src/disk src/disk/disk.asm $@ derived/lst/cbios_disk.lst
 
-# The kanji font of the Japanese MSX2 and up: see src/kanji16-license.txt.
+# The kanji font of the Japanese MSX2 and of every MSX2+ and turbo R: see src/kanji16-license.txt.
 ROMS_FULLPATH+=derived/bin/cbios_kanji.rom
 all: derived/bin/cbios_kanji.rom
 derived/bin/cbios_kanji.rom: src/kanji16.bin
@@ -89,11 +90,12 @@ derived/bin/cbios_kanji.rom: src/kanji16.bin
 	@mkdir -p $(@D)
 	@cp $< $@
 
-# The turbo R's one ROM chip, in blocks of 8 KB: 40-43 the main ROM, 56-57 the
+# The turbo R's one ROM chip, for each country, in blocks of 8 KB: 40-43 the main ROM, 56-57 the
 # sub-ROM. DRAM mode shows RAM in the place of those blocks. The rest is empty.
-ROMS_FULLPATH+=derived/bin/cbios_msxtr_jp.rom
-all: derived/bin/cbios_msxtr_jp.rom
-derived/bin/cbios_msxtr_jp.rom: derived/bin/cbios_main_msxtr_jp.rom derived/bin/cbios_sub_msxtr.rom \
+MSXTR_ROMS:=$(patsubst %,derived/bin/cbios_%.rom,msxtr msxtr_eu msxtr_jp msxtr_br)
+ROMS_FULLPATH+=$(MSXTR_ROMS)
+all: $(MSXTR_ROMS)
+$(MSXTR_ROMS): derived/bin/cbios_%.rom: derived/bin/cbios_main_%.rom derived/bin/cbios_sub_msxtr.rom \
 		derived/bin/cbios_kanji_driver.rom
 	@echo "Joining: $^"
 	@(head -c 327680 /dev/zero; cat $<; head -c 98304 /dev/zero; \

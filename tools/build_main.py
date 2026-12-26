@@ -24,6 +24,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 
 # --- zerobas: the openMSX preflight guard (probes/lib) ---
 import os as _zbo, sys as _zbs  # noqa: E402
@@ -96,11 +97,13 @@ def build_main(out_dir=None):
 
 def build_msx2():
     """The test machines' ROMs from MSX2 to turbo R: main.rom, logo.rom, cbios-sub.rom (C-BIOS's sub-ROM with BASIC's
-    statements for it) in build/msx2/, build/msx2+/ and build/msxtr/. BASIC is the same in all. The turbo R uses the MSX2+'s
+    statements for it) in build/msx2/, build/msx2+/ and build/msxtr/, and the other countries' main ROMs, the MSX1's in
+    build/msx1/ (COUNTRIES). BASIC is the same in all. The turbo R uses the MSX2+'s
     logo, and its main ROM, sub-ROM and kanji driver are blocks of one chip, msxtr.rom, as in cbios/Makefile. The disk ROM is the
     MSX1's: the build stops if its import would differ."""
     run(["make", "-s", "-C", CBIOS, os.path.join("derived", "asm", "version.asm")])
     abi = open(os.path.join(REPO, "disk", "basic-resident-abi.inc")).read()
+    chips = []
     for gen, main_rom in (("msx2", "main_msx2_eu_basic"), ("msx2+", "main_msx2+_jp_basic"), ("msxtr", "main_msxtr_jp_basic")):
         out = os.path.join("build", gen)
         os.makedirs(os.path.join(REPO, out), exist_ok=True)
@@ -110,11 +113,37 @@ def build_msx2():
             assemble(os.path.join("cbios", "src", src + ".asm"), os.path.join(out, rom + ".rom"), os.path.join(out, rom + ".sym"))
         if gen_resident_abi.generate(os.path.join(REPO, out, "main.sym")) != abi:
             sys.exit(f"build_main: the disk ROM's import differs on the {gen.upper()}; it must be one disk ROM for every generation")
-    main, sub = (open(os.path.join(REPO, out, f), "rb").read() for f in ("main.rom", "cbios-sub.rom"))
+    with ThreadPoolExecutor(4) as ex:
+        for gen, rom, abi_of_it in ex.map(build_country, COUNTRIES):
+            if abi_of_it != abi:
+                sys.exit(f"build_main: the disk ROM's import differs on {rom}; it must be one disk ROM for every machine")
+            if gen == "msxtr":
+                chips.append((rom, "msxtr" + rom.partition("main")[2]))
+    sub = open(os.path.join(REPO, out, "cbios-sub.rom"), "rb").read()
     assemble(os.path.join("cbios", "src", "kanji_driver.asm"), os.path.join(out, "kanji-driver.rom"), os.path.join(out, "kanji-driver.sym"))
     driver = open(os.path.join(REPO, out, "kanji-driver.rom"), "rb").read()
-    with open(os.path.join(REPO, out, "msxtr.rom"), "wb") as f:
-        f.write((bytes(40 * 8192) + main + bytes(12 * 8192) + sub + driver).ljust(64 * 8192, b"\0"))
+    for rom, chip in [("main.rom", "msxtr.rom")] + chips:
+        main = open(os.path.join(REPO, out, rom), "rb").read()
+        with open(os.path.join(REPO, out, chip), "wb") as f:
+            f.write((bytes(40 * 8192) + main + bytes(12 * 8192) + sub + driver).ljust(64 * 8192, b"\0"))
+
+
+# the other countries' main ROMs: build/<generation>/main_<country>.rom
+COUNTRIES = [(g, c) for g, built in (("msx1", "eu"), ("msx2", "eu"), ("msx2+", "jp"), ("msxtr", "jp")) for c in ("int", "eu", "jp", "br") if c != built]
+
+
+def build_country(which):
+    """(generation, ROM file, what the disk ROM imports from it): C-BIOS's main ROM of that country, with BASIC"""
+    gen, country = which
+    out = os.path.join("build", gen)
+    os.makedirs(os.path.join(REPO, out), exist_ok=True)
+    base = os.path.join(out, "main_" + country)
+    with open(os.path.join(REPO, base + ".asm"), "w") as f:
+        f.write('                include "merged_basic.asm"\n' + ("MSX2_BASIC:     equ     1\n" if gen != "msx1" else "")
+                + ("TURBOR_BASIC:   equ     1\n" if gen == "msxtr" else "")
+                + f'                include "main_{gen}{"" if country == "int" else "_" + country}.asm"\n                include "basic/main.asm"\n')
+    assemble(base + ".asm", base + ".rom", base + ".sym", ("-I", ".", "-I", os.path.join("cbios", "src"), "-I", os.path.join("cbios", "derived", "asm")))
+    return gen, "main_" + country + ".rom", gen_resident_abi.generate(os.path.join(REPO, base + ".sym"))
 
 
 def main() -> int:
@@ -122,7 +151,7 @@ def main() -> int:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     what = ap.add_mutually_exclusive_group(required=True)
     what.add_argument("--main", action="store_true", help="build the merged main ROM (build/zerobas-main-eu.rom)")
-    what.add_argument("--msx2", action="store_true", help="build the test machines' ROMs from MSX2 to turbo R (build/msx2/, msx2+/, msxtr/)")
+    what.add_argument("--msx2", action="store_true", help="build the other ROMs with BASIC: every generation and country (build/msx1/, msx2/, msx2+/, msxtr/)")
     ap.add_argument("--out-dir",
                     help="write every output under this directory instead of build/")
     args = ap.parse_args()
