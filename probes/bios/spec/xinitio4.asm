@@ -198,6 +198,11 @@ set1:
                 ld      ix, $BCDE
                 ld      iy, $789A
 set_go:
+                in      a, ($99)                ; (interrupts are off) an old frame's flag cleared, then wait for a new
+new_frame:                                      ; one, so that no other frame starts before the call is over
+                in      a, ($99)
+                rla
+                jr      nc, new_frame
                 ld      a, (cei)
                 or      a
                 jr      z, c_di

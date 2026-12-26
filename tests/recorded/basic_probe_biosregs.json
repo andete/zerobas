@@ -1288,6 +1288,15 @@
     "result":[
      "                                        [C 0  45 ]                              [R 5566 3344 1122 AD]                   Ok                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              color   auto    goto    list    run     "
     ]
+   },
+   {
+    "cases":[
+     ["direct",["NEW","10 CLEAR 200,&HCFFF","20 FOR I=0 TO 29:READ X:POKE &HD000+I,X:NEXT","30 DEFUSR=&HD000:Q=USR(0)","40 S$=\"\":FOR I=0 TO 2:S$=S$+\" \"+HEX$(PEEK(&HD101+2*I)*256+PEEK(&HD100+2*I)):NEXT","50 PRINT\"[R\";S$;\" A\";HEX$(PEEK(&HD106));\"]\"","60 DATA 118,1,34,17,17,68,51,33,102,85,62,0,205,62,1,34,0,209,237,83,2,209,237,67,4,209,50,6,209,201","RUN"]]
+    ],
+    "params":{"batch":false,"boot":8.0,"cap_gap":2.5,"capture":"screen","cart":null,"cassette":null,"diska":null,"hold_lead":null,"hold_secs":12.0,"holds":null,"omsx":null,"prologue":[],"reset":["","SCREEN 0:WIDTH 40"],"run_gap":20.0,"sentinel":null,"sentinel_capture":false,"step":3.0,"verify_delivery":true,"watch_values":[]},
+    "result":[
+     "Ok                                      NEW                                     Ok                                      10 CLEAR 200,&HCFFF                     20 FOR I=0 TO 29:READ X:POKE &HD000+I,X:NEXT                                    30 DEFUSR=&HD000:Q=USR(0)               40 S$=\"\":FOR I=0 TO 2:S$=S$+\" \"+HEX$(PEEK(&HD101+2*I)*256+PEEK(&HD100+2*I)):NEXT                                        50 PRINT\"[R\";S$;\" A\";HEX$(PEEK(&HD106));\"]\"                                     60 DATA 118,1,34,17,17,68,51,33,102,85,62,0,205,62,1,34,0,209,237,83,2,209,237,67,4,209,50,6,209,201                    RUN                                     [R 5566 3344 1122 A1F]                  Ok                                                                                                                                                                                                                                              color   auto    goto    list    run     "
+    ]
    }
   ]
  }

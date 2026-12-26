@@ -64,8 +64,9 @@ def stub(addr, a, bc, de, hl, buf=None, ix=None):
             + [0xDD, 0x22, 0x08, 0xD1, 0x2A, 0xFA, 0xF3, 0x22, 0xF8, 0xF3, 0xFB, 0xC9])
 
 
-def prog(addr, a=0, bc=0x1122, de=0x3344, hl=0x5566, before="", after="", buf=None, ix=None):
-    s = stub(addr, a, bc, de, hl, buf) if ix is None else stub(addr, a, bc, de, hl, buf, ix=ix)
+def prog(addr, a=0, bc=0x1122, de=0x3344, hl=0x5566, before="", after="", buf=None, ix=None, first=()):
+    """`first`: machine code in front of the call."""
+    s = list(first) + (stub(addr, a, bc, de, hl, buf) if ix is None else stub(addr, a, bc, de, hl, buf, ix=ix))
     ix = ';" IX";HEX$(PEEK(&HD109)*256+PEEK(&HD108))' if buf else ""
     return ["NEW",
             "10 CLEAR 200,&HCFFF" + (":" + before if before else ""),
@@ -335,7 +336,7 @@ ROWS = {
     "chsns": prog(0x009C, 0),
     "cnvchr": prog(0x00AB, 0x41),
     "rslreg": prog(0x0138, 0),
-    "rdvdp": prog(0x013E, 0),
+    "rdvdp": prog(0x013E, 0, first=[0x76]),     # HALT: just behind the interrupt, so the frame flag is clear
     "lptstt": prog(0x00A8, 0),
     "kilbuf": prog(0x0156, 0),
     "isflio": prog(0x014A, 0),
