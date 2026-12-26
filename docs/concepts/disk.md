@@ -209,13 +209,13 @@ diskless machine (`HIMEM` `&HF380`, as on the VG-8020, since 2026-10-16 —
 [DSKIO](../disk/DSKIO.md) `&H4010`, [DSKCHG](../disk/DSKCHG.md) `&H4013`,
 [GETDPB](../disk/GETDPB.md) `&H4016`, [CHOICE](../disk/CHOICE.md) `&H4019`,
 [DSKFMT](../disk/DSKFMT.md) `&H401C`, MTOFF `&H401F` — use, in
-zerobas (read from the driver's own code and the work-area map; addresses as of
-2026-12-01, after D-COPYSLOW moved them onto the CF-3300's places):
+zerobas (read from the driver's own code and the work-area map; addresses in
+`disk/equates.inc`):
 
 | cells | bytes | what for |
 |---|---|---|
 | `&HF314`–`&HF31A` | 7 | the transfer in flight: the caller's interrupt state, sectors left, the current sector and address, the retry count |
-| `&HF313` | 1 | the media ID DSKIO seats a sector by (sides, sectors per track) |
+| `&HF2F0` | 1 | the media ID DSKIO seats a sector by (sides, sectors per track) |
 | `&HF31B` | 2 | `JIFFY` at the last sector command: DSKCHG's "unchanged" window (also the FAT image's 2-second rule) |
 | `&HED95`, `&HF2F7`, `&HEFFE` | 512 + 2 + 27 | a transfer to or from page 1 — where the disk ROM itself sits — goes through the file-data buffer (the CF-3300's `&HED95`), copied by a routine in page 3 |
 | the drive's DPB at `&HF195` and the geometry cells from `&HF2B8` | 19 + ~12 | the disk's layout (sectors per cluster, FAT start and size, root and data start), which GETDPB reads — and DSKCHG through it, when it answers "unknown"; the FAT layer shares them |

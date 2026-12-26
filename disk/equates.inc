@@ -218,12 +218,16 @@ CLK_HOUR        equ     5       ; NOT-A-CELL: hour 5 / 4, minute 3 / 2, second 1
 DSK_CURDRV      equ     $F33F   ; the logical drive the one physical drive holds now -- 0 A:, 1 B: (1 B)
                                 ; the CF-3300's own current-drive cell -- 00 -> 01 -> 00
                                 ; with its A: / B: prompts
-; The FDC block sits in $F313-$F31A -- 16 B the CF-3300 clears at INIT and never writes in any measured scenario,
+; The FDC block sits in $F314-$F31A -- in 16 B the CF-3300 clears at INIT and never writes in any measured scenario,
 ; zero at every step (the CF's RET-stub table is $F24E-$F2B7, not here)
 ; Evidence: evidence/drvswap_probe.py.
 DBUF_TAG        equ     $F23F   ; the logical sector SECTOR_BUF holds, set only by SEQREAD's
                                 ; own load; $FFxx = nothing -- the CF-3300's data-buffer tag cell (2 B)
-DSK_MEDIA       equ     $F313   ; the media ID DSKIO seats sectors by (bit 0 two sides, bit 1 8 a track) (1 B)
+DSK_MEDIA       equ     $F2F0   ; the media ID DSKIO seats sectors by (bit 0 two sides, bit 1 8 a track) (1 B)
+                                ; the references keep the ID in the DPB (+1) and pass it in C; both write this
+                                ; byte, a kernel working cell, while files are used
+DOSVER          equ     $F313   ; PUBLISHED: the version of an MSX-DOS 2 kernel, 0 without one (1 B)
+                                ; programs read it to know whether they have MSX-DOS 2. Evidence: evidence/filecells_probe.py.
 FDC_IFF         equ     $F314   ; saved caller IFF2 across a sector op (1 = was EI) (1 B)
 FDC_CNT         equ     $F315   ; remaining sector count (1 B)
 FDC_LSEC        equ     $F316   ; current logical sector (word)
@@ -255,7 +259,7 @@ FAT_CURCLUS     equ     $F300   ; current cluster in the open file's chain (word
 FAT_CLUSSEC     equ     $F302   ; sector index within current cluster (byte)
 ; FAT_FIRSTCLUS + FAT_FILESIZE (6 B, contiguous: asserted at fat_found's copy) live in
 ; the CF-3300's kernel working cells $F31D-$F322 -- measured 0 at every CF step,
-; outside DSK_STAMP ($F31B) and the FDC cells ($F313-$F31A). Per call (every BDOS
+; outside DSK_STAMP ($F31B) and the FDC cells ($F314-$F31A). Per call (every BDOS
 ; path reloads them from its FCB or the directory).
 FAT_FIRSTCLUS   equ     $F31D   ; first cluster of the found file (word)
 FAT_FILESIZE    equ     $F31F   ; file size in bytes (4-byte LE)
@@ -311,7 +315,7 @@ BDOS_SRCHIDX    equ     $F2FE   ; runtime dir-search cursor (word)
 DOS_DTAPTR      equ     $F23D   ; disk work-area current-DTA cache (word, LE)
 ; FAT12 working scratch (transient within a single call)
 FAT_PARITY      equ     $F2EC   ; nonzero = odd cluster, 0 = even (FAT12 nibble pack; fat_write_fat_entry's) (1 B)
-; An FAT entry is addressed in the image, FAT_IMG + cluster * 3 / 2; $F2EF-$F2F0 are free.
+; An FAT entry is addressed in the image, FAT_IMG + cluster * 3 / 2; $F2EF is free.
 ; DIR_TAG -- the logical sector FAT_MBUF holds as read from the disk, so a root-directory read of the same
 ; sector is skipped, as both references skip it; $FFxx = none. Set by rs_mbuf; cleared by every other
 ; writer of FAT_MBUF and a failed read or write through it; trusted only while IMG_ST bit 0 holds.
