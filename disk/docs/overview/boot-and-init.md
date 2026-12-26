@@ -118,8 +118,8 @@ HIMEM $DE77, is claimed only now.
 - [BASIC's layout at INIT, both machines](https://github.com/andete/zerobas/blob/5281be5fc615/scratchpad/AE_nmshost_sysdata.out) · [when H.RUNC fires](https://github.com/andete/zerobas/blob/df172c9b2a63/scratchpad/AE_hrunc_when.out)
 - [The two-step claim](https://github.com/andete/zerobas/blob/e581593062f2/scratchpad/AE_diskhost2_ref.out) · [HIMEM when MSX-DOS starts](https://github.com/andete/zerobas/blob/0f5e72f1ff87/scratchpad/AE_c_dosstart.out) · [FRE after BASIC](https://github.com/andete/zerobas/blob/0f5e72f1ff87/scratchpad/AE_c_fre.out)
 - [File 0's mode byte and the 10 s cassette pause](https://github.com/andete/zerobas/blob/6ecf0d302546/scratchpad/AE_bootgap_ref.out) · [the drives up at INIT](https://github.com/andete/zerobas/blob/7f5dbf5b91ed/scratchpad/stkedrv_after.out)
-- As the second disk ROM: [the HB-F700P](../../../evidence/dos2k_slave_hbf700p_220.out), [the NMS 8250](../../../evidence/dos2k_slave_nms8250_220.out),
-  [ours](../../../evidence/dos2k_slave_zerobas_220.out), all with kernel 2.20; [drive B:, a page-1 buffer, the motor](../../../evidence/dos2k_second_hbf700p.out); [what DEVICE does](../../../evidence/dos2k_slave_which.out)
+- As the second disk ROM: [the HB-F700P](https://github.com/andete/zerobas/blob/d6729a8964e1/evidence/dos2k_slave_hbf700p_220.out), [the NMS 8250](https://github.com/andete/zerobas/blob/d6729a8964e1/evidence/dos2k_slave_nms8250_220.out),
+  [ours](https://github.com/andete/zerobas/blob/e649d89df411/evidence/dos2k_slave_zerobas_220.out), all with kernel 2.20; [drive B:, a page-1 buffer, the motor](https://github.com/andete/zerobas/blob/e649d89df411/evidence/dos2k_second_hbf700p.out); [what DEVICE does](https://github.com/andete/zerobas/blob/d6729a8964e1/evidence/dos2k_slave_which.out)
 - [The start-up screen on five MSX1 machines](https://github.com/andete/zerobas/blob/fdfdcc4c85cf/scratchpad/AE_dosref_msx1.out) · [the hand-back](https://github.com/andete/zerobas/blob/52b007d2e17e/scratchpad/AE_banner_handback_ref.out)
 
 ## Not yet measured
