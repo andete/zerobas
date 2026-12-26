@@ -204,8 +204,7 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
   [`COS`](../keywords/COS.md) and [`TAN`](../keywords/TAN.md) reduce the angle
   exactly as the reference does and differ only in the last digit or two
   (since 2026-11-04), and [`ATN`](../keywords/ATN.md) differs by one unit either
-  way. `EXP` of a large negative argument is 0 here where the VG-8020 says
-  `Overflow` (between about −149.7 and −297, and `EXP(-1E30)`).
+  way.
 - **`READ` of a number** (fixed 2026-10-09, D-READFLT): `DATA 1.5`, `2E3` and
   `-.25` were `Syntax error` here and `DATA 40000` read back as −25536, because
   `READ` parsed integers only. It now uses the same number reader as

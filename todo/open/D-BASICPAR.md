@@ -138,6 +138,10 @@
         One fault came out of it: `DRAW "C257"` and `DRAW "A256"` were errors, the references use the number's low byte for these two
         letters. `make argspace-acceptance` has 85 strings for `DRAW` and `PLAY` at and past their limits, recorded on the VG-8020 and
         equal on the NMS 8250 (evidence/mclrange_measure.bas).
+      ✅ **EXP AS THE REFERENCES 2026-12-26** (Joost: follow the reference): a negative argument whose result lies between 1E-129 and
+        1E-65, or one from -75454 down, is `Overflow`. 8 bytes more, with an unreachable ending removed. Total 22,557 bytes.
+      ➡️ BASIC fits on every machine, so it does not have to become smaller. What is left is in the plan for the release,
+        [`docs/basic-release-plan.md`](../../docs/basic-release-plan.md).
       ➡️ Step 2 is done but for `KEY(n)`'s traps, which work as on MSX1. The turbo R's `CALL PAUSE`, `CALL PCMPLY` and `CALL PCMREC`
         belong to the MSX-MUSIC ROM (evidence/basic_where_turbor.out), so they take no room here;
         C-BIOS's music ROM does not have them yet.

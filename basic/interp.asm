@@ -173,16 +173,6 @@ is_letter:
                 cp      'z'+1
                 ret
 
-; CF iff 'A'..'Z' / 'a'..'z'
-                jr      nc,il_no
-                pop     af
-                scf
-                ret
-il_no:
-                pop     af
-                or      a                   ; CF clear
-                ret
-
 ; --- req_letter: skip spaces, then demand an identifier-start letter --------
 ; Shared by DIM, ERASE, DEF FN, FIELD, the disk string-variable parse, INPUT,
 ; SWAP's two operands, FOR and READ.

@@ -1,4 +1,4 @@
-- [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** Re-measured 2026-08-31 by D-NGRAM14,
+- [x] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** Re-measured 2026-08-31 by D-NGRAM14,
       [`docs/spec-basic-ngram14.md`](../../docs/spec-basic-ngram14.md) §5, rows in
       `evidence/ngram14_probe.py`.
       [`docs/archive/spec-basic-mathpack-slice2.md`](../../docs/archive/spec-basic-mathpack-slice2.md)
@@ -17,6 +17,7 @@
       FULL** — `math-acceptance` encodes the §12.9 decision and went red.
       Nothing here is owed; this entry exists so the next reader finds the
       MEASUREMENT rather than repeating the mistake.
-      🎚️ STANDING — a DELIBERATE §12.9 carve-out in float output, not a live defect; it would be TIER 1 only if the carve-out were re-opened
-      🙋 NEEDS-JOOST — only if the §12.9 carve-out is ever to be re-opened, and
-      that is your call, not a gate's.
+      ✅ **CLOSED 2026-12-26: the references are followed** (Joost). Measured on the VG-8020, the NMS 8250 and the FS-A1WSX, all three
+      the same: 0 down to a result of 1E-65, `Overflow` to 1E-129 (x = -149.67 to -297.03), 0 again to x = -75453, `Overflow` from -75454.
+      `^` follows where it goes through `EXP`. 104 rows in `make argspace-acceptance` (`evidence/expneg_measure.bas`).
+      🎚️ TIER 3 — an error where zerobas gave 0

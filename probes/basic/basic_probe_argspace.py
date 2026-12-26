@@ -6,6 +6,7 @@ A space after `(` or `,` (or SPRITE$'s `=`) in front of a string function's STRI
 ignored, as on the VG-8020; so is one in front of the comma of a list (`ON 2 GOTO 80 , 70`), while
 the `(` of STRIG(n) ON and of MID$(a$,n)= must stand right behind the word (evidence/blankcomma_measure.bas).
 And which numbers DRAW's and PLAY's letters take: C and A go by the number's low byte, C257 is C1 (evidence/mclrange_measure.bas).
+And which negative arguments EXP answers with 0 and which with Overflow (evidence/expneg_measure.bas).
 
 Found 2026-10-31 by a D-REREAD batch 7 reviewer and measured the same day
 (evidence/argspace_run.out, evidence/argspace_sprite_probe.py): zerobas raised
@@ -24,7 +25,8 @@ import run_programs                                  # noqa: E402
 
 PROGS = (("argspace", "evidence/argspace_measure.bas", 8),
          ("blankcomma", "evidence/blankcomma_measure.bas", 23),
-         ("mclrange", "evidence/mclrange_measure.bas", 85))
+         ("mclrange", "evidence/mclrange_measure.bas", 85),
+         ("expneg", "evidence/expneg_measure.bas", 104))
 
 
 def one(name, prog, rows):

@@ -46,6 +46,21 @@
      "eNptUl3OhCAMfDfxDlyARFBQH8l+35u6CZi9/1HWMsWfsolJp8O0nYIv5ZQalOroa5uXI+Su3HjKzEVY5yrGA9+YkfBd441obEcr+mgjCetkla6H9Xb0o6wkcvohFFx41gVz2TaU91feUz4IfXUZgf0Nd2YWXazvRJVcPRx7ytm6ap2eRcnwseGc3IEhVDjxoIke68lIN0lXeyZdNfoYx5EOjgjFAXI/ioV5m6x8d8hmBBg5AI9rmwW6BbrFM1uEyynce5uVe49RO1bPwDMzTQDa2iGj1PG1QZGKNJ0+Nyi2GfO2kz8VEQ4jHEZ2GIvDeDpcIVwhXDWneNPjdTEp+IEjqkJpFLjgg4vDtWBD/hVyO9jF6Iz/t7+2+QLETpiO",
      "eNpz9XNxdVEosTU217NQUCi3NTHgUlDwz1YgChzerzAKRsEooBdIzs/JL1JQSCwtyQfy0vPBVE5mcQmQKirNg6oCAEqmhGI="
     ]
+   },
+   {
+    "argv":[
+     "-machine",
+     "Philips_VG_8020",
+     "-command",
+     "set renderer none; set sound_driver null",
+     "-script",
+     "<SCRIPT0>"
+    ],
+    "key":"58427b14ec820b6f2113f47681da0a6f417454de8f69b1674a3d55b1526fd6cd",
+    "outs":[
+     "eNplk0GSxCAIRfdd1XfIBUKJCsp+sp0j5P7HGE0q4eNk9R8CAcSda9rStvH2/excBXQD3adOtzbUJIE0UNt02/mh7iQJNLtWt+cEGvyzoRbQCrqB9tpLSq7FdQV7rai9OwEfMdcK9gaaEwak5cQpByq5aQ9hITuSRKqRxN4JDIK5NhGYbL9yvvNPEQ8FzXiQg1eGe25UcIeoaMAa10UX7JHxGhulErGGhkug+rqaGfnK2vyeM9h9WP0hKWmg5hHvSGBBcTjEp9YneMK7QhMUgHML1AMZUPa7JTkz5zf/oIxnsKU88Nrsp8h07loDSSBFmuUENETo/eqXQpNCAqcjU+AR6+53GSTLr6NhjdBMflkDCzhr8dh8zhcfc80H1uL/7ze3+PT/PgaZaLwTHqUetprkeO9x/J9T71j9bbK1qtmyLfMmfoKO35/v5w+G8+fv",
+     "eNpz9XNxdVEosTUx1TNRUCi3NTHgUlDwDY5QcHIM9nRWKEstKs7Mz1Mw1DNQwATO+QWVRZnpGSUKhpYWxgpJlQq+mclF+cX5aSUo6owsLAxNFZwqS1KLFdKKUlMVcAD/bAWiQFCon5KzY7CVEgF1bvmleSlWAUH+7vjVEWvv4f0Ko2AUDBxIzs/JL1JQSCwtyQfy0vPBVE5mMSi7FZXmQVUBAIOSlO4="
+    ]
    }
   ]
  }

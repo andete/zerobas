@@ -42,12 +42,18 @@ work-area RAM (CURLIN, TXTNAM / T32NAM, SCRMOD) out. No reference ROM byte is re
   python3 -u probes/programs/run_programs.py L1_guess   # some (name substring)
   ... --keep DIR    # keep each run's printer log (.lpt) and screen (.scr) in DIR
   ... --gaps        # also report frame-interrupt gaps (see GAP_TCL)
+  ... --pair REF ZB # every program on these two machines, for the MSX2 and up; both with a drive
+
+With --pair the listing is on a disk, as the turbo R has no cassette port, and `SCREEN 0:WIDTH 40:RUN"PROG.BAS` is typed at the
+prompt: the Japanese machines start in SCREEN 1, where a program's WIDTH 37 stops it at once. `generation:` shows the first place
+where that reference itself answers otherwise than the VG-8020 (the CF-3300 for a program with a disk).
 """
 import glob, os, shutil, signal, subprocess, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
-sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
+sys.path[:0] = [os.path.join(REPO, "probes", "lib"), os.path.join(REPO, "tools")]
 import cas_encode                                    # noqa: E402
+import make_test_dsk                                 # noqa: E402
 import omsx_preflight                                # noqa: E402
 import probe_tmp                                     # noqa: E402
 import probe_refcache                                # noqa: E402
@@ -159,6 +165,21 @@ debug set_watchpoint write_mem 0xF41D {$::wp_last_value != 0xFF} {if {$::__ph ==
 """
 
 
+def from_disk(tcl):
+    """The script for --pair: no tape; the start line goes into the keyboard buffer once the prompt has held; and the end counts
+    after three readings, as the turbo R's $FFFF can be another slot's for a moment."""
+    i = tcl.index("after time 0.3 {")
+    j = tcl.index("GAPWATCH")
+    tcl = tcl[:i] + tcl[j:]
+    for a, b in (('{ set ::__ph 1 }\n  } elseif', '{ set ::__ph 1; __key "SCREEN 0:WIDTH 40:RUN\\"PROG.BAS\\r" }\n  } elseif'),
+                 ("  if {$::__ph == 2 && $cl == 0xFFFF} {", "  if {$cl == 0xFFFF} {incr ::__end} else {set ::__end 0}\n"
+                  "  if {$::__ph == 2 && $::__end >= 3} {"),
+                 ("set ::__ph 0\n", "set ::__ph 0\nset ::__end 0\n")):
+        assert tcl.count(a) == 1, a
+        tcl = tcl.replace(a, b)
+    return tcl
+
+
 def answers(text):
     first = text.splitlines()[0] if text else ""
     if "@ANSWERS" not in first:
@@ -232,7 +253,7 @@ def needs_disk(text):
     return "@DISK" in (text.splitlines()[0] if text else "")
 
 
-def run(machine, name, text, gaps=False, typing="inject"):
+def run(machine, name, text, gaps=False, typing="inject", disk_load=False):
     """typing="inject": answers go into KEYBUF (key_proc) and cannot be lost;
     typing="type": openMSX's `type`, a real 1/15 s key press per character --
     for a gate whose subject IS whether a pressed key gets seen (gcdi)."""
@@ -245,7 +266,7 @@ def run(machine, name, text, gaps=False, typing="inject"):
         if os.path.exists(p):
             os.unlink(p)
     keys = " ".join(_tcl_dquote(a + "\r") for a in answers(text))
-    open(tcl, "w").write(TCL.replace("AUTORUN_FIX", omsx_preflight.AUTORUN_FIX)
+    open(tcl, "w").write((from_disk(TCL) if disk_load else TCL).replace("AUTORUN_FIX", omsx_preflight.AUTORUN_FIX)
                          .replace("{CAS}", "{" + cas + "}").replace("{LOG}", "{" + log + "}")
                          .replace("{OUT}", "{" + out + "}").replace("LIMIT", str(LIMIT))
                          .replace("ANSWERS", keys)
@@ -259,9 +280,13 @@ def run(machine, name, text, gaps=False, typing="inject"):
     cmd = [OMSX, "-machine", machine, "-command",
            "set renderer none; set sound_driver null", "-script", tcl]
     dsk = None
-    if needs_disk(text):
+    if needs_disk(text) or disk_load:
         dsk = probe_tmp.tmp(f"prog_{machine}_{name}.dsk")
         shutil.copyfile(os.path.join(REPO, "disk", "empty720.dsk"), dsk)
+        if disk_load:
+            image = make_test_dsk.Fat12Image()
+            image.add_file("PROG", "BAS", text.replace("\n", "\r\n").encode("latin-1") + b"\x1a")
+            open(dsk, "wb").write(image.finish())
         cmd += ["-diska", dsk]
 
     def launch():
@@ -357,6 +382,11 @@ def main():
         i = args.index("--keep")
         KEEP = args[i + 1]
         del args[i:i + 2]
+    pair = None
+    if "--pair" in args:
+        i = args.index("--pair")
+        pair = (args[i + 1], [args[i + 2]])
+        del args[i:i + 3]
     gaps = "--gaps" in args
     pick = [a for a in args if a != "--gaps"]
     # L* 80s-style programs, C* contest algorithms, G* hobbyist game-contest style
@@ -366,13 +396,18 @@ def main():
     for path in progs:
         name = os.path.basename(path)[:-4]
         text = open(path).read()
-        ref_m, zbs = (DISK_REF, DISK_ZB) if needs_disk(text) else (REF, ZB)
+        ref_m, zbs = pair or ((DISK_REF, DISK_ZB) if needs_disk(text) else (REF, ZB))
         any_more = False
-        ref = run(ref_m, name, text, gaps)
+        ref = run(ref_m, name, text, gaps, disk_load=bool(pair))
         print(f"{name}")
         print(f"  {ref_m:30} {ref[0]}  lpt {len(ref[1].splitlines())} lines")
+        if pair:
+            old = run(DISK_REF if needs_disk(text) else REF, name, text, gaps)
+            for what, d in (("printer", first_diff(old[1], ref[1])), ("screen", first_diff("\n".join(x.strip() for x in old[2]), "\n".join(x.strip() for x in ref[2])))):
+                if d:
+                    print(f"    generation: {what}: {d.replace('/ zb', '/ here')}")
         for m in zbs:
-            zb = run(m, name, text, gaps)
+            zb = run(m, name, text, gaps, disk_load=bool(pair))
             d_lpt = first_diff(ref[1], zb[1])
             d_scr = first_diff("\n".join(ref[2]), "\n".join(zb[2]))
             ok = not d_lpt and not d_scr and zb[0].split()[0] == ref[0].split()[0]

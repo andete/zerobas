@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (150)
+## Open (149)
 
 ### TIER 1 (12)
 
@@ -177,7 +177,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **DOS Tier-2 organic GETDPB: trap $4016 during a real DOS command to show DOS uses our GETDPB** -> [X-2-TIER2-B-ORGANIC-GETDPB](todo/open/X-2-TIER2-B-ORGANIC-GETDPB.md) <!-- item:open/X-2-TIER2-B-ORGANIC-GETDPB -->
 - [ ] **D-PINWORTH — Are the disk ROM's unofficial pins worth their placement cost?** -> [D-PINWORTH](todo/open/D-PINWORTH.md) <!-- item:open/D-PINWORTH -->
 
-### STANDING (8)
+### STANDING (7)
 
 - [ ] **Every hook-implementable keyword uses its hook; every disk command's implementation is in disk.rom** -> [X-JOOST-RULED-2026-09-17-EVERY](todo/open/X-JOOST-RULED-2026-09-17-EVERY.md) <!-- item:open/X-JOOST-RULED-2026-09-17-EVERY -->
 - [ ] **Per-keyword table (implementation, error handling, performance): parked, feasibility measured** -> [X-A-PER-KEYWORD-TABLE-IMPLEMENTATION-ERROR](todo/open/X-A-PER-KEYWORD-TABLE-IMPLEMENTATION-ERROR.md) <!-- item:open/X-A-PER-KEYWORD-TABLE-IMPLEMENTATION-ERROR -->
@@ -186,10 +186,10 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing tier: when the autonomous queue drains, review each statement's implementation in full** -> [X-STANDING-TIER-JOOST-2026-08-31](todo/open/X-STANDING-TIER-JOOST-2026-08-31.md) <!-- item:open/X-STANDING-TIER-JOOST-2026-08-31 -->
 - [ ] **The last three unattributed keywords (CLOAD, CSAVE, INKEY$) are an apparatus price, not a method** -> [X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE](todo/open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE.md) <!-- item:open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
-- [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (309)
+## Done (310)
 
+- [x] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/done/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:done/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 - [x] **D-PAINTCOL255 — PAINT fills a pocket at column 255 that the VG-8020 leaves** -> [D-PAINTCOL255](todo/done/D-PAINTCOL255.md) <!-- item:done/D-PAINTCOL255 -->
 - [x] **D-VCBLAYOUT — PLAY's voice-block bytes: zerobas's own layout, not the reference's** -> [D-VCBLAYOUT](todo/done/D-VCBLAYOUT.md) <!-- item:done/D-VCBLAYOUT -->
 - [x] **D-F37DTERMLINE — BDOS $00 through $F37D: the rest of the calling line still runs** -> [D-F37DTERMLINE](todo/done/D-F37DTERMLINE.md) <!-- item:done/D-F37DTERMLINE -->

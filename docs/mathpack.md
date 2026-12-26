@@ -81,7 +81,8 @@ function is entered: a missing parenthesis, an empty argument or an error inside
 rejected call. A string is `Type mismatch`. The tests of its value are the functions' own:
 
 - `SQR`: a negative argument, `-0` too, is `Illegal function call`. `LOG`: a negative argument or zero is.
-- `EXP`: a coarse magnitude test, `|x| >= 1000`. A positive argument is `Overflow`, a negative one returns 0 with no error.
+- `EXP`: a coarse magnitude test, `|x| >= 1000`. A positive argument is `Overflow`. A negative one is 0 down to -75453 and
+  `Overflow` below that; and under 1000 a result from 1E-129 up to 1E-65 is `Overflow` too, as on the reference.
 - `ATN`, `SIN`, `COS`, `TAN` and `RND` take any number.
 
 **Tokens.** The functions are `$FF`-prefixed: `RND` $88, `SIN` $89, `LOG` $8A, `EXP` $8B, `COS` $8C, `TAN` $8D, `ATN`

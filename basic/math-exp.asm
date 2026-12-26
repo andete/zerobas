@@ -4,9 +4,10 @@
 ; math-exp.asm -- EXP
 ; CLEAN-ROOM: own design; the constants are our own fits (tools/gen_math_coeffs.py). How it works: basic/math-steps.asm.
 
-; --- EXP: from 1000 on it is Overflow, from -1000 down 0; the references answer Overflow for EXP(-200) too, where the true
-; answer is 0: a difference kept on purpose (docs/mathpack.md §4; evidence/ngram14_probe.py). x less n times LOG(10)/2, n the nearest whole number, gives r; EXP(r) = 1 + 2a/(Q - a), a = r*P of r*r;
-; then times SQR(10) for an odd n, and n/2 on the scale ------------------------------------
+; --- EXP. Too large is Overflow. Too small is 0 or Overflow, as on the references: Overflow from 1E-65 down to 1E-129 and when
+; x * LOG10(e), cut to a whole number, is below -32768; 0 for the rest (evidence/expneg_measure.bas).
+; x less n times LOG(10)/2, n the nearest whole number, gives r; EXP(r) = 1 + 2a/(Q - a), a = r*P of r*r; then times SQR(10) for
+; an odd n, and n/2 on the scale -------------------------------------------------------------
 fn_exp:
                 call    fn_math
 fp_exp:
@@ -17,7 +18,14 @@ fp_exp:
                 jr      c,fexp_go
                 add     hl,hl               ; CF = the sign
                 jp      nc,err_overflow
-                jp      raf_zero_ok
+                call    math_steps
+                db      M_MUL+K_EXPN,M_MUL+K_HALF,0
+                call    flt_to_int16        ; 0 if it does not fit
+                ld      a,d
+                or      e
+                jp      nz,raf_zero_ok
+fexp_over:
+                jp      err_overflow
 fexp_go:
                 call    math_steps
                 db      M_ST+M_A,M_MUL+K_EXPN,M_ADD+K_1000,0
@@ -47,7 +55,12 @@ fexp_scale:
                 ld      d,0
                 add     hl,de
                 bit     7,h
-                jp      nz,raf_zero_ok
+                jr      z,fexp_fits
+                ld      e,64
+                add     hl,de
+                jr      c,fexp_over
+                jp      raf_zero_ok
+fexp_fits:
                 ld      a,h
                 or      a
                 jp      nz,err_overflow

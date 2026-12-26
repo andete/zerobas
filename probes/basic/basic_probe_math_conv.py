@@ -175,7 +175,7 @@ ATN_EXACT_FLOOR = 40
 # applies the engine's own ends of the range, so it represents what a perfect 14-digit engine's
 # OWN defined overflow("Overflow")/underflow(0) behaviour looks like -- not
 # raw unbounded math -- which lets the three underflow-to-0 dispositions
-# (EXP(-147.4)/(-200)/(-1000), §12.7) flow through the ordinary pure-call
+# (EXP(-147.4)/(-1000)/(-75453), §12.7) flow through the ordinary pure-call
 # truth assertion with no special-casing (LOG never overflows/underflows its
 # own FPNUM range for any x in its stub-guaranteed positive domain, so
 # truth_log14 needs no such floor).
@@ -935,32 +935,8 @@ EXP_BROAD_XS = [
     "0.14391156831213", "0.14391156831214", "-0.14391156831213",
     # --- finite range straddles (still in-range, value-asserted) ----------
     "145.062", "-147.3",
-    # --- deep underflow-to-0 (truth_exp14's own MINV floor gives 0) --------
-    # 🔴 THE REFERENCE'S OWN DEVIATION HERE IS A **BAND**, NOT A HALF-LINE, AND
-    # UNTIL 2026-09-05 EVERY WRITE-UP OF IT SAID OTHERWISE (spec §12.9 "the
-    # reference's own EXP(-200) throws Overflow"; basic/math-steps.asm's own
-    # fexp_underflow note "both references throw Overflow instead"). Measured
-    # on BOTH references, all four edges bracketed to <0.02 in x:
-    #
-    #     result >= 1E-64        value        both refs == ours
-    #     [1E-65, 1E-64)         0            both refs == ours   <- NOT a deviation
-    #     [1E-129, 1E-65)        Overflow     ours 0              <- the deviation
-    #     < 1E-129               0            both refs == ours   <- NOT a deviation
-    #
-    # i.e. x in (-297.033, -149.668] only -- a band exactly 64 DECADES wide.
-    # 🎯 SO TWO OF THE THREE ROWS ABOVE NEVER WITNESSED THE DEVIATION THEY WERE
-    # WRITTEN FOR: at -147.4 (9.5E-65) and -1000 the references return 0, same
-    # as us. `-1000` is the anchor fp_exp.asm cites as proof we deviate, and it
-    # is a row that AGREES -- for a reason nobody had measured.
-    # The DECISION (we
-    # return 0 throughout) is untouched and in fact strengthened: 0 is the
-    # references' own answer on BOTH sides of their band.
-    "-147.4", "-200", "-1000",
-    # --- the band's four edges, so the extent above is GATED, not prose ------
-    # Each asserts OURS=0 (truth_exp14's MINV floor); together they are what a
-    # future re-run of D-EXPNEG's reverted "raise Overflow like the references"
-    # would break, at the exact x where it would start and stop being wrong.
-    "-149.65", "-149.67", "-297.02", "-297.04",
+    # --- small results: 0, except between 1E-129 and 1E-65, where the references say Overflow and so does zerobas (EXP_BAND) ---
+    "-147.4", "-1000", "-149.65", "-297.04", "-75453",
     # --- D-NEG8K's `$8000` reachability, MEASURED at last (2026-09-05) -------
     # fp_exp takes `DE := |n8|` by negation, which is correct even at $8000
     # (widen_uint_to reads the magnitude UNSIGNED and the sign is poked
@@ -977,6 +953,9 @@ EXP_BROAD_XS = [
     "-999.9",
 ]
 EXPRS = EXPRS + [f"exp({_x})" for _x in EXP_BROAD_XS]
+# Overflow on both: the two ends of the band, its middle, and from -75454 down (evidence/expneg_measure.bas)
+EXP_BAND = {f"exp({_x})" for _x in ("-149.67", "-200", "-297.02", "-75454", "-1E30")}
+EXPRS = EXPRS + sorted(EXP_BAND)
 
 # --- LOG value battery (§12.7): same truth-oracle framework. Covers: the
 # near-1 ladder (both the j-scan and the e'=-1/e'=0 boundary), mid-range/
@@ -1199,21 +1178,13 @@ EXPRS = EXPRS + POW_FRAC_EXPRS
 # --- frac-path §13.1 rule-4 domain rows -------------------------------------
 # (-2)^2.5 -> Illegal function call (negative base, fractional exponent,
 # SPAN_ONLY); 10^62.5 -> a finite value (truth-bound, same frac cap);
-# 10^63.5 -> Overflow BOTH sides (SPAN_ONLY); 10^-70.5 -> the documented
-# §12.9-bug deviation row: OURS correctly gives 0 (our EXP's own -147.36
-# underflow floor), the REFERENCE throws its own buggy "Overflow" (a real
-# disposition bug in the reference's EXP(-162.3), already documented at
-# §12.9/§13.1 rule 4) -- asserted OURS=0 only, reference captured
-# informationally, never asserted against (the two sides deliberately
-# differ here, by design).
-EXPRS = EXPRS + ["(-2)^2.5", "10^63.5"]
+# 10^63.5 -> Overflow BOTH sides (SPAN_ONLY), and 10^-70.5 too: EXP(-162.3) is in EXP's band of small results that overflow.
+EXPRS = EXPRS + ["(-2)^2.5", "10^63.5", "10^-70.5"]
 POW_DOMAIN_IFC = {"(-2)^2.5"}
-POW_DOMAIN_OVERFLOW_BOTH = {"10^63.5"}
+POW_DOMAIN_OVERFLOW_BOTH = {"10^63.5", "10^-70.5"}
 POW_FRAC_XS = POW_FRAC_XS + [("10", "62.5")]
 POW_FRAC_EXPRS = POW_FRAC_EXPRS + ["(10)^(62.5)"]
 EXPRS = EXPRS + ["(10)^(62.5)"]
-POW_ZERO_VS_REF_OVERFLOW = {"10^-70.5"}
-EXPRS = EXPRS + ["10^-70.5"]
 
 # --- zero/one/type rows (§13.6) ---------------------------------------------
 EXPRS = EXPRS + ["0^0", "0^2", "0^.5", "0^-1", "0^-.5", "5^0",
@@ -1384,7 +1355,7 @@ ATN_DEVIATION_WORSE_THAN_REF = [       # zb 1-2 ulp off where the reference is e
 SPAN_ONLY = {"cint(32768)", "cint(-32769)", "cint(40000.5)", "cint(32768.1)",
              "sqr(-1)", "sqr(-1e-9)", "sqr(-4)",
              "log(0)", "log(-1)", "exp(146)", "exp(200)", "exp(1000)"} \
-            | POW_ERROR_EXPRS | {".1^-63"}
+            | POW_ERROR_EXPRS | EXP_BAND | {".1^-63"}
 
 # --- SQR pure-call matcher: routes a plain `sqr(x)` expression to the -------
 # truth assertion (compare(), below) instead of the reference. Deliberately
@@ -1699,13 +1670,6 @@ def main() -> int:
             d = ulp_dist(zb_val, truth)
             # just below 1 the unit is ten times smaller than the sum's own last digit: there, no worse than the reference
             return d is not None and (d <= LOG_MAX_ULP or d <= ulp_dist(parse_basic_number(ref_span), truth))
-        if expr in POW_ZERO_VS_REF_OVERFLOW:
-            # §13.1 rule 4's documented §12.9-bug deviation row: OURS must
-            # be exactly 0 (our EXP's own underflow floor); the reference's
-            # own "Overflow" here is ITS disposition bug (captured
-            # informationally below, never asserted against).
-            zb_val = parse_basic_number(zb_span)
-            return zb_val is not None and zb_val == 0
         if expr in POW_TRUTH_ROWS:
             # neg-y / frac / the "-2^.5" grammar outlier (documented bounded
             # deviation, §13.2 -- truth-bound, NOT reference-compared).
@@ -2020,9 +1984,7 @@ def main() -> int:
         print(f"\n--- POW reference-deviation report ({len(pow_ref_deviations)}) "
               "-- INFORMATIONAL ---")
         print("(inputs where the reference ROM's own POW misses mathematical "
-              "truth, incl. the `10^-70.5` row where the reference's own "
-              "EXP(-162.3) throws a disposition-bug Overflow that zerobas "
-              "correctly avoids -- §12.9. Never asserted against.)")
+              "truth. Never asserted against.)")
         for expr, x, y, ref_val, truth in pow_ref_deviations:
             print(f"  {expr:<26} x={x:<18} y={y:<12} "
                   f"reference={ref_val!s:<20} truth={truth!s}")

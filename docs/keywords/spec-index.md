@@ -33,7 +33,7 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `INT` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](INT.md) | 7 | D-INTNEGTYPE |
 | `FIX` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](FIX.md) | 7 | — |
 | `SQR` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](SQR.md) | 8 | — |
-| `EXP` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](EXP.md) | 9 | D-EXPNEG |
+| `EXP` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](EXP.md) | 8 | — |
 | `LOG` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](LOG.md) | 7 | — |
 | `SIN` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](SIN.md) | 8 | — |
 | `COS` | [maths](../concepts/numbers.md) | RAM record | VG-8020 | [DRAFT 1](COS.md) | 8 | — |
@@ -102,7 +102,7 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `OUT` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [user page](OUT.md) | — | D-PSGLATCH |
 | `WAIT` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [user page](WAIT.md) | — | — |
 | `TIME` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [user page](TIME.md) | — | — |
-| `ON` | composite | per statement | VG-8020 | [user page](ON.md) | — | D-TRAPNEVERON |
+| `ON` | composite | per statement | VG-8020 | [user page](ON.md) | — | — |
 | `DEF` | composite | per statement | VG-8020 | [user page](DEF.md) | — | — |
 | `GET` | composite | per statement | CF-3300 | [user page](GET.md) | — | — |
 | `PUT` | composite | per statement | CF-3300 | [user page](PUT.md) | — | — |

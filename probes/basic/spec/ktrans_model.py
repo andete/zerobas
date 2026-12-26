@@ -158,8 +158,7 @@ EXP_OVER = 63 * LN10          # e^x >= 1E63 from here: Overflow
 EXP_M64 = -64 * LN10          # e^x = 1E-64
 EXP_M65 = -65 * LN10
 EXP_M129 = -129 * LN10
-EXP_HUGE = Fr(-75460)         # Overflow from here down: measured 0 at -75453, Overflow at -75460 (KTR TS3); the edge
-                              # between is not measured
+EXP_HUGE = Fr(-75454)         # Overflow from here down: 0 at -75453, Overflow at -75454 (evidence/expneg_measure.bas)
 
 
 # --- numbers ---
@@ -566,9 +565,9 @@ def rules(fn):
                  "-65536, -70000, -75000, -75453) it is a clean double zero, 8 zero bytes.",
                  _sel(lambda c, w: w == ("bytes", ZERO8)), _ok),
             Rule("R-EXP-HUGE", sec,
-                 "From x = -75460 down it is error 6 (Overflow) again (measured -75460, -75500, -76000, -80000, "
-                 "-90000, -99999, -1E5, -1E6, -1E10, -1E30, -1E38, -9.99999E62, -9.9999999999999D62 ...); between "
-                 "-75453 and -75460 it is not measured.",
+                 "From x = -75454 down it is error 6 (Overflow) again (measured -75454, -75460, -75500, -76000, -80000, "
+                 "-90000, -99999, -1E5, -1E6, -1E10, -1E30, -1E38, -9.99999E62, -9.9999999999999D62 ...): there x * "
+                 "log10 e, cut to a whole number, is below -32768.",
                  _sel(lambda c, w: w == ("err", 6) and xval(c) <= EXP_HUGE), _ok),
         ]
     elif fn == "LOG":

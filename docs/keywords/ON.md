@@ -124,17 +124,13 @@ the test rather than the count. Run on the VG-8020 and on zerobas on
 
 ## Differences from the reference
 
-- **`INTERVAL STOP` on a timer that is not on** (D-TRAPNEVERON, found
-  2026-11-05, open). After `ON INTERVAL=50 GOSUB 100:INTERVAL STOP`, with no
-  `INTERVAL ON` before it, or after `INTERVAL ON:INTERVAL OFF:INTERVAL STOP`,
-  the VG-8020 holds no period back: two periods later `INTERVAL ON` calls
-  nothing. zerobas holds one back and calls the handler
-  ([`trapneveron_run.out`](../../evidence/trapneveron_run.out)).
-
-The other `ON` statements' differences, if any, are on their pages.
+None known for `ON INTERVAL`. The other `ON` statements' differences, if any, are on their pages.
 
 ## What we found, and how
 
+- **`INTERVAL STOP` on a timer that is not on** held a period back here, and `INTERVAL ON` then
+  called the handler; the VG-8020 calls nothing (found 2026-11-05, fixed 2026-11-07,
+  [`trapneveron_run.out`](../../evidence/trapneveron_run.out)).
 - **A blank between a line number and the comma behind it was a `Syntax error`** here
   (fixed 2026-12-26): `ON 2 GOTO 80 , 70`, and the lists of the traps too. The VG-8020 and
   the NMS 8250 take it. Found while the routine that reads a comma was made shorter: it

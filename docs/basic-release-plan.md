@@ -1,0 +1,60 @@
+<!--
+Copyright (c) 2026 Joost Yervante Damad
+SPDX-License-Identifier: BSD-2-Clause
+-->
+
+# The first release of BASIC: plan
+
+Agreed with Joost on 2026-12-26. BASIC fits in the main ROM beside C-BIOS's BIOS on MSX1, MSX2, MSX2+ and turbo R
+([sizes and places](basic-placement.md)), so making it smaller is no longer a goal. The goal is a release.
+
+## What the release is
+
+- **It comes out in C-BIOS**, and from there in openMSX. Few people try a separate beta, so there is none; zerobas gets a tag at
+  the version that is handed over.
+- **All four generations**, without a special mark on the turbo R.
+- **The code is frozen**: only repairs and the work below. Code is made smaller only where a repair needs the room.
+- **The documentation is part of the release**, not something beside it.
+
+## It is ready when
+
+1. The keyword list (about 1,000 checks) and the 52 test programs give the reference's answers on all four generations. Every remaining
+   difference is on one page, with its reason.
+2. The differences between the generations are measured on the references and written down, on the keyword's page and on one page of their own.
+3. The tape and disk collections do no worse than on 2026-12-24.
+4. No statement is slower than on the reference, or it is on the page of differences.
+5. Someone who downloads it can start it, and find out what a statement does, from the first page of the documentation.
+
+## The work, in order
+
+| | Step | Ready when |
+|---|---|---|
+| 1 | **MSX1 again after the rewrite**: tapes, disks, speed (`CLOSE`, `MAXFILES`, `FRE(0)`, `ON INTERVAL`, `VDP(n)`, the sprites) | the comparisons are in `evidence/`, regressions are repaired |
+| 2 | **MSX2, MSX2+, turbo R**: keyword list and programs beside the NMS 8250, FS-A1WSX and FS-A1GT; what each generation changes | the lists run for each machine and are recorded, so that GitHub runs them too |
+| 3 | **Known differences**: `FRE(0)` in nine cases inside `POINT`, `VARPTR`, `TAB`, `SPC`, `POKE`, `DIM`, `KEY` and `CLEAR` | repaired |
+| 4 | **Turbo R**: `CALL PAUSE`, `CALL PCMPLY`, `CALL PCMREC` in C-BIOS's music ROM | the same answers as the FS-A1GT |
+| 5 | **Kanji statements**: measure where they live and what they do, then decide | measured; the choice is made |
+| 6 | **The published addresses of the math routines** ([D-BASICPUB](../todo/open/D-BASICPUB.md), about 70): count which we have as a routine already, and what the rest costs | a list with the price of each, then Joost decides |
+| 7 | **Decisions looked at again**: every place where zerobas differs on purpose, everything put off, the rare edges | each one is kept, repaired or closed |
+| 8 | **Documentation** for its readers. Quick start: the right machine name, all generations. README: how to run it first, today's scope, speed and gaps. An index of `docs/` that leads to every set of pages and says which notes are only working notes. New pages: differences between generations, known differences, `CALL`, `ATTR$`, the screens of MSX2 and up. Texts about things that are gone corrected | read through as each kind of reader |
+| 9 | **The package**: the start-up text below, the prompt `Ok`; ROM names; release notes | agreed with Joost |
+| 10 | **Hand-over to C-BIOS**: the patches on its master, all machines tested in a clone | C-BIOS has it |
+
+Steps 1 and 2 come first because they tell how much work the rest is.
+
+## Not for this release
+
+Work-area bytes that differ without a program noticing. Register values left behind by BIOS and disk calls that no program is known to read.
+
+## Chosen by Joost, 2026-12-26
+
+- The start-up text is in the originals' layout, with the licence where they have the copyright line. The version follows the machine: 1.0, 2.0, 3.0, 4.0.
+
+  ```
+  C-BIOS BASIC version 2.0
+  Free software, BSD licence
+  23430 Bytes free
+  ```
+
+- The prompt becomes `Ok`; until now it was `ZB`, to show that this is not the original. The first line does that now.
+- `EXP` of a large negative number gives `Overflow` where the references do (built on 2026-12-26; the NMS 8250 and the FS-A1WSX answer as the VG-8020).
