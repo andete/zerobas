@@ -41,7 +41,7 @@ ki_lp:  push bc
         pop bc
         inc hl
         djnz ki_lp
-        ret
+        jp drvinit
 stdtab: db DEV_CON,DEV_CON,DEV_CON,DEV_AUX,DEV_PRN
 
 kbdos:  ld a,(r_bc)
@@ -62,6 +62,9 @@ kbdos:  ld a,(r_bc)
         ld de,k_done
         push de
         push hl
+        ld hl,callno            ; a drive's disk is looked at once per call
+        inc (hl)
+        call z,newround
         ld bc,(r_bc)
         ld de,(r_de)
         ld hl,(r_hl)
@@ -90,14 +93,41 @@ f_cpmver:                       ; 0Ch
         ld hl,0022h
         ld b,0
         ret
-f_login:                        ; 18h: a bit per drive; there are none yet
+newround:
+        inc (hl)
+        ld hl,drvtab + D_CALL
+        ld de,32
+        ld b,MAXDRV
+nr_1:   ld (hl),d
+        add hl,de
+        djnz nr_1
+        ret
+f_login:                        ; 18h: a bit per drive
+        ld a,(DRIVES)
+        ld b,a
         ld hl,0
+        or a
+        ret z
+lg_1:   scf
+        adc hl,hl
+        djnz lg_1
         xor a
         ret
+f_seldsk:                       ; 0Eh: E = the drive, 0 = A:. Out: L = the number of drives
+        ld hl,(DRIVES)
+        ld h,0
+        ld a,e
+        cp l
+        jr nc,sd_no
+        inc a
+        ld (curdrv),a
+sd_no:  ld a,l
+        ret
 f_curdrv:                       ; 19h
-        xor a
-        ld b,a
-        ld h,a
+        ld a,(curdrv)
+        dec a
+        ld b,0
+        ld h,b
         ld l,a
         ret
 f_setdta:                       ; 1Ah
@@ -131,18 +161,18 @@ f_dosver:                       ; 6Fh: the kernel's version, and MSXDOS2.SYS's, 
         xor a
         ret
 
-fntab:  dw 0,0,0,0,0,0,0,0                                                      ; 00
-        dw 0,0,0,0,f_cpmver,0,0,0
-        dw 0,0,0,0,0,0,0,0                                                      ; 10
-        dw f_login,f_curdrv,f_setdta,0,0,0,0,0
-        dw 0,0,0,0,0,0,0,0                                                      ; 20
-        dw 0,0,0,0,0,0,f_verify,0
-        dw 0,0,0,0,0,0,0,0                                                      ; 30
+fntab:  dw 0,0,0,0,0,0,0,0                                                              ; 00
+        dw 0,0,0,0,f_cpmver,0,f_seldsk,0
+        dw 0,0,0,0,0,0,0,0                                                              ; 10
+        dw f_login,f_curdrv,f_setdta,f_alloc,0,0,0,0
+        dw 0,0,0,0,0,0,0,0                                                              ; 20
+        dw 0,0,f_gdate,f_sdate,f_gtime,f_stime,f_verify,f_rdabs
+        dw f_wrabs,f_dparm,0,0,0,0,0,0                                                  ; 30
         dw 0,0,0,0,0,0,0,0
-        dw 0,0,0,f_open,f_create,f_close,f_ensure,f_dup                         ; 40
-        dw f_read,f_write,f_seek,f_ioctl,f_htest,0,0,0
-        dw 0,0,f_hdelete,f_hrename,f_hrename,f_hattr,f_hftime,f_getdta          ; 50
-        dw f_getvfy,0,0,0,0,0,0,0
-        dw 0,0,0,0,0,f_error,0,0                                                ; 60
+        dw f_ffirst,f_fnext,f_fnew,f_open,f_create,f_close,f_ensure,f_dup               ; 40
+        dw f_read,f_write,f_seek,f_ioctl,f_htest,f_delete,f_rename,f_move
+        dw f_attr,f_ftime,f_hdelete,f_hrename,f_hmove,f_hattr,f_hftime,f_getdta         ; 50
+        dw f_getvfy,f_getcd,f_chdir,f_parse,f_pfile,f_chkchr,f_wpath,f_flush
+        dw 0,0,0,0,0,f_error,0,0                                                        ; 60
         dw 0,0,0,0,0,0,0,f_dosver
 FNCOUNT equ ($ - fntab) / 2

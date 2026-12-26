@@ -13,15 +13,27 @@
 
 ; --- the function calls, behind $F37D: C = the function, the other registers as it wants them ---
 ; Out: as the function gives them; A = the error, and Z set when there is none.
+; A disk error routine may make calls: it runs on the kernel's stack already, and stays on it.
 bdos:   ld (r_sp),sp
-        ld sp,KSTACK
-        push ix
-        push iy
         ld (r_ix),ix
+        ld (r_iy),iy
         ld (r_bc),bc
         ld (r_de),de
         ld (r_hl),hl
         ld (r_a),a
+        ld hl,(r_sp)
+        ld de,KSTKLOW
+        or a
+        sbc hl,de
+        jr c,bd_1
+        ld a,h
+        cp 2
+        jr c,bd_2
+bd_1:   ld sp,KSTACK
+        ld hl,(r_sp)
+        ld (r_sp0),hl
+bd_2:   push ix
+        push iy
         call kenter
         ei
         call K_BDOS
@@ -31,8 +43,8 @@ bdos:   ld (r_sp),sp
         ld de,(r_de)
         ld hl,(r_hl)
         ld a,(r_a)
-        pop iy
-        pop ix
+        ld ix,(r_ix)
+        ld iy,(r_iy)
         ld sp,(r_sp)
         or a
         ei
@@ -54,6 +66,7 @@ p_psl:  or 0
         and 0CCh
 p_ssl:  or 0
 p_wr1:  ld (SSL),a              ; three NOPs when the slot is not expanded
+ksegs:
 p_code: ld a,0
         out (MAP_P0),a
 p_data: ld a,0
@@ -72,12 +85,81 @@ p_wr2:  ld (SSL),a
         ret
 
 ; --- the interrupt, from $0038 of the kernel's page 0: the caller's own $0038 handles it ---
+; Page 1 may hold a disk driver at that moment, so the slots go back to what they were, not to the kernel's.
 r_int:  push af
+        in a,(PSL)
+        push af
+        ld a,(SSL)
+        cpl
+        push af
         call kexit
         call 0038h
         di
-        call kset
         pop af
+p_wr4:  ld (SSL),a
+        pop af
+        out (PSL),a
+        call ksegs
+        pop af
+        ei
+        ret
+
+; --- a disk error, for the program's routine behind DISKVECT (System Specification, 2.3.2): (e_regs) = its A, C, B, DE and A' ---
+; Out: C = its answer.
+r_derr: di
+        call kexit
+        ld hl,sv_psl            ; it may make calls of its own, which use these
+        ld b,(resend - sv_psl) / 2
+rd_1:   ld e,(hl)
+        inc hl
+        ld d,(hl)
+        inc hl
+        push de
+        djnz rd_1
+        ld hl,rd_back
+        push hl
+        ld hl,(DISKVECT)
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        push de
+        ld a,(e_regs + 5)
+        ex af,af'
+        ld a,(e_regs)
+        ld bc,(e_regs + 1)
+        ld de,(e_regs + 3)
+        ei
+        ret
+rd_back:
+        di
+        ld hl,resend
+        ld b,(resend - sv_psl) / 2
+rd_2:   pop de
+        dec hl
+        ld (hl),d
+        dec hl
+        ld (hl),e
+        djnz rd_2
+        call kset
+        ei
+        ret
+
+; --- a program end: A and B for the routine behind BREAKVECT, entered as if the outermost call were about to return (2.3.3) ---
+r_abort:
+        di
+        ld c,a
+        call kexit
+        ld sp,KSTACK - 4
+        pop iy
+        pop ix
+        ld sp,(r_sp0)
+        ld hl,(BREAKVECT)
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        push de
+        ld a,c
+        or a
         ei
         ret
 
@@ -137,6 +219,33 @@ umove:  di
         di
         call kset
         ei
+        ret
+
+; --- for the disk drivers (System Specification, 3.1): LDIR with RAM in page 1, where the driver's ROM was. Keeps AF, IX and IY ---
+xfer_r: push af
+        in a,(PSL)
+        push af
+        ld a,(SSL)
+        cpl
+        push af
+        call rampg1
+        ldir
+        pop af
+p_wr6:  ld (SSL),a
+        pop af
+        out (PSL),a
+        pop af
+        ret
+; RAM in page 1. Changes AF.
+rampg1: ld a,(SSL)
+        cpl
+        and 0F3h
+p_x1s:  or 0
+p_wr5:  ld (SSL),a
+        in a,(PSL)
+        and 0F3h
+p_x1p:  or 0
+        out (PSL),a
         ret
 
 ; --- the mapper support routines ---
@@ -325,14 +434,17 @@ seg1:   db 2
 seg2:   db 1
 seg3:   db 0
 vartab: dw VARTOP - 8         ; one mapper
+e_regs: ds 6
+r_sp0:  dw 0                    ; the stack pointer of the outermost call
 sv_psl: db 0
 sv_ssl: db 0
 r_sp:   dw 0
 r_ix:   dw 0
+r_iy:   dw 0
 r_bc:   dw 0
 r_de:   dw 0
 r_hl:   dw 0
-r_a:    db 0
+r_a:    db 0,0
 resend:
 
 ; What follows does not stay here. The start takes the addresses from it, and copies the jump table to its place.
@@ -342,6 +454,8 @@ v_err:  dw errvec
 v_brk:  dw brkvec
 v_start:
         dw kstart
+v_xfer: dw xfer_r
+v_ram1: dw rampg1
 jumps:  jp allseg
         jp freseg
         jp rd_seg

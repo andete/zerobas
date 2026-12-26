@@ -17,7 +17,7 @@ with all 63 in use the error is `$C4`.
 ## Names
 
 CON, NUL, AUX, PRN and LST (the printer too), in capitals or not. A drive, a `\` in front and anything behind a dot do not matter: `Z:NUL`, `\NUL` and `NUL.TXT` are NUL. A
-name with a character that cannot be in one gives `$D9`. Every other name gives `$DB`, as there are no drives yet.
+name with a character that cannot be in one gives `$D9`. Every other name is a [file](files.md).
 
 ## The calls
 

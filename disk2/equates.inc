@@ -23,12 +23,18 @@ LPTSTT    equ 00A8h
 SNSMAT    equ 0141h
 
 ; work area
+DISKHOOKS equ 0F24Fh            ; the disk system's hooks: 35 of 3 bytes
+DISKHOOKN equ 105
 DISKVECT  equ 0F323h            ; address of a word that holds the disk error routine
 BREAKVECT equ 0F325h            ; the same for the abort routine
 TWODRV    equ 0F33Fh            ; during the ROM scan: not 0, and a disk ROM with one drive counts two (evidence/dos2k_slave_which.out)
 RAMAD0    equ 0F341h            ; the RAM's slot in page 0; pages 1, 2 and 3 follow
 DRIVES    equ 0F347h            ; the number of drives
 MASTER    equ 0F348h            ; the disk ROM's slot
+SSECBUF   equ 0F34Dh            ; address of 512 bytes that a disk driver may use; on 2.20 those of the first transfer address
+RAMPAGE1  equ 0F36Bh            ; JP to a routine that puts RAM in page 1
+XFER      equ 0F36Eh            ; JP to a block copy with RAM in page 1, for disk drivers
+DPBLIST   equ 0F355h            ; per drive the address of its disk ROM's parameter block
 RDPSL     equ 0F365h            ; IN A,(PSL), RET
 SYSTEM    equ 0F37Dh            ; JP to the function calls
 LINLEN    equ 0F3B0h
@@ -63,7 +69,7 @@ KSTKLOW   equ 0EA00h - SHIFT
 KSTACK    equ 0EB26h - SHIFT
 RESIDENT  equ 0EB26h - SHIFT
 VARTOP    equ 0EFB2h - SHIFT    ; the end of the mapper variable table: the 0 behind its last entry
-DTA       equ 0EFB4h - SHIFT    ; the disk transfer address at the start
+DTA       equ 0EFB4h - SHIFT    ; the disk transfer address at the start; 512 bytes
 JUMPTAB   equ 0F200h
 OLDRUNC   equ JUMPTAB           ; between INIT and the start: H.RUNC as INIT found it
 TMP       equ JUMPTAB + 48      ; the start's own cells, 8 bytes behind the jump table
@@ -75,12 +81,44 @@ K_FRESEG  equ 0106h
 K_INIT    equ 0109h
 
 ; errors
-E_EOF     equ 0C7h
-E_FILEX   equ 0C1h
-E_NOPEN   equ 0C2h
-E_IHAND   equ 0C3h
-E_NHAND   equ 0C4h
-E_ISBFN   equ 0B8h
-E_IPATH   equ 0D9h
-E_IDRV    equ 0DBh
+E_WPROT   equ 0F8h
+E_RNF     equ 0F9h
+E_DATA    equ 0FAh
+E_NRDY    equ 0FCh
+E_DISK    equ 0FDh
+E_WFILE   equ 0F4h
+E_WRERR   equ 0FEh
+E_NCOMP   equ 0FFh
+E_UFORM   equ 0F7h
+E_NDOS    equ 0F6h
+E_WDISK   equ 0F5h
+E_SEEK    equ 0F3h
 E_IBDOS   equ 0DCh
+E_IDRV    equ 0DBh
+E_IFNM    equ 0DAh
+E_IPATH   equ 0D9h
+E_PLONG   equ 0D8h
+E_NOFIL   equ 0D7h
+E_NODIR   equ 0D6h
+E_DRFUL   equ 0D5h
+E_DKFUL   equ 0D4h
+E_DUPF    equ 0D3h
+E_DIRE    equ 0D2h
+E_FILRO   equ 0D1h
+E_DIRNE   equ 0D0h
+E_IATTR   equ 0CFh
+E_DOT     equ 0CEh
+E_SYSX    equ 0CDh
+E_DIRX    equ 0CCh
+E_FILEX   equ 0CBh
+E_FOPEN   equ 0CAh
+E_EOF     equ 0C7h
+E_ACCV    equ 0C6h
+E_FILAL   equ 0C8h
+E_NHAND   equ 0C4h
+E_IHAND   equ 0C3h
+E_NOPEN   equ 0C2h
+E_IDEV    equ 0C1h
+E_HDEAD   equ 0BAh
+E_ISBFN   equ 0B8h
+E_ABORT   equ 09Dh

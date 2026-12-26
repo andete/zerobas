@@ -1,0 +1,224 @@
+; Copyright (c) 2026 Joost Yervante Damad
+; SPDX-License-Identifier: BSD-2-Clause
+;
+; fat.asm -- clusters and their chains, in a FAT of 12-bit entries (ECMA-107). IY = the drive's record.
+
+; HL = the byte HL of the FAT, in a buffer. Keeps BC and DE.
+fatbyte:
+        push de
+        ld a,h
+        push hl
+        srl a                   ; 512 bytes in a sector
+        ld l,(iy+D_FAT)
+        ld h,(iy+D_FAT + 1)
+        ld e,a
+        ld d,0
+        add hl,de
+        ex de,hl
+        call getbuf
+        push ix
+        ld ix,(curbuf)
+        ld (ix+B_FAT),1
+        pop ix
+        pop de
+        ld a,d
+        and 1
+        ld d,a
+        add hl,de
+        pop de
+        ret
+
+; HL = HL * 3 / 2, carry: HL was odd. Keeps BC and DE.
+fatoff: push de
+        ld d,h
+        ld e,l
+        srl d
+        rr e
+        push af
+        add hl,de
+        pop af
+        pop de
+        ret
+
+; HL = the cluster after HL; carry: it was the last. Keeps BC and DE.
+fatnext:
+        push de
+        call fatget
+        ld e,(iy+D_MAXC)
+        ld d,(iy+D_MAXC + 1)
+        ex de,hl
+        or a
+        sbc hl,de               ; above the highest
+        ex de,hl
+        pop de
+        ret c
+        ld a,h
+        or a
+        ret nz
+        ld a,l
+        cp 2
+        ret
+
+; HL = the entry of cluster HL. Keeps BC and DE.
+fatget: push de
+        call fatoff
+        push af
+        push hl
+        call fatbyte
+        ld e,(hl)
+        pop hl
+        inc hl
+        call fatbyte
+        ld d,(hl)
+        ex de,hl
+        pop af
+        jr nc,fg_1
+        ld a,4                  ; an odd one: the upper 12 bits
+fg_2:   srl h
+        rr l
+        dec a
+        jr nz,fg_2
+fg_1:   ld a,h
+        and 0Fh
+        ld h,a
+        pop de
+        ret
+
+; The entry of cluster HL := DE. Keeps BC, DE and HL.
+fatput: push hl
+        push de
+        push bc
+        call fatoff
+        jr c,fp_odd
+        push hl
+        call fatbyte
+        ld (hl),e
+        call setdirty
+        pop hl
+        inc hl
+        call fatbyte
+        ld a,(hl)
+        and 0F0h
+        or d
+        ld (hl),a
+        jr fp_end
+fp_odd: ex de,hl
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        ex de,hl
+        push hl
+        call fatbyte
+        ld a,(hl)
+        and 0Fh
+        or e
+        ld (hl),a
+        call setdirty
+        pop hl
+        inc hl
+        call fatbyte
+        ld (hl),d
+fp_end: call setdirty
+        pop bc
+        pop de
+        pop hl
+        ret
+
+; Frees the chain from cluster HL on.
+freechain:
+        ld a,h
+        or a
+        jr nz,fc_1
+        ld a,l
+        cp 2
+        ret c
+fc_1:   push hl
+        ld e,(iy+D_HINT)
+        ld d,(iy+D_HINT + 1)
+        or a
+        sbc hl,de
+        pop hl
+        jr nc,fc_2
+        ld (iy+D_HINT),l
+        ld (iy+D_HINT + 1),h
+fc_2:   push hl
+        call fatnext
+        ex (sp),hl
+        push af
+        ld de,0
+        call fatput
+        pop af
+        pop hl
+        jr nc,fc_1
+        ret
+
+; HL = a free cluster, the lowest, now the end of a chain. Carry, and A = the error: the disk is full.
+newclus:
+        call undelend
+        ld l,(iy+D_HINT)
+        ld h,(iy+D_HINT + 1)
+nc_1:   ex de,hl
+        ld l,(iy+D_MAXC)
+        ld h,(iy+D_MAXC + 1)
+        or a
+        sbc hl,de
+        ex de,hl
+        ld a,E_DKFUL
+        ret c
+        push hl
+        call fatget
+        ld a,h
+        or l
+        pop hl
+        jr z,nc_2
+        inc hl
+        jr nc_1
+nc_2:   ld (iy+D_HINT),l
+        ld (iy+D_HINT + 1),h
+        ld de,0FFFh
+        call fatput
+        or a
+        ret
+
+; HL = the number of free clusters.
+countfree:
+        ld bc,0
+        ld hl,2
+cf_1:   ld e,(iy+D_MAXC)
+        ld d,(iy+D_MAXC + 1)
+        ex de,hl
+        or a
+        sbc hl,de
+        ex de,hl
+        jr c,cf_3
+        push hl
+        call fatget
+        ld a,h
+        or l
+        pop hl
+        jr nz,cf_2
+        inc bc
+cf_2:   inc hl
+        jr cf_1
+cf_3:   ld h,b
+        ld l,c
+        ret
+
+; HL = the first sector of cluster HL. Keeps BC and DE.
+clussec:
+        push de
+        push bc
+        dec hl
+        dec hl
+        ld b,(iy+D_CSH)
+        inc b
+        jr cs_2
+cs_1:   add hl,hl
+cs_2:   djnz cs_1
+        ld e,(iy+D_DATA)
+        ld d,(iy+D_DATA + 1)
+        add hl,de
+        pop bc
+        pop de
+        ret

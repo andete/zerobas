@@ -35,6 +35,8 @@ What such a ROM expects from its master:
 - `EXTBIO` and the two calls behind it, DISINT (`$FFCF`) and ENAINT (`$FFD4`), can be called: a RET each.
 - `$F365` holds `IN A,($A8)` and `RET`.
 - The stack lies just below `STKTOP`. The ROM moves the stack, with BASIC's file buffers and string space, when it lowers `HIMEM`; so does ours.
+- The disk hooks `$F24F`-`$F2B7` hold RET. A driver calls some of them.
+- `$F34D` holds the address of a buffer of 512 bytes in page 3, `$F36E` a block copy with RAM in page 1, `$F36B` a routine that puts RAM there.
 - `$F33F` is not 0 when one mechanism may act as two drives. Ours stores 0 only while CTRL is held.
 
 At `H.RUNC` our own page-3 part goes below what those ROMs took. Every address in it, except those from `$F1C9` up, is lower by the same amount; kernel 2.20 does the same

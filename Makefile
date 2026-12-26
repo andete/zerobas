@@ -135,14 +135,27 @@ DOS2_ROM := $(BUILD)/dos2.rom
 $(DOS2_ROM): $(wildcard disk2/*.asm disk2/*.inc) disk2/build.py | $(BUILD)
 	PASMO="$(PASMO)" PASMOFLAGS="$(PASMOFLAGS)" python3 disk2/build.py $(DOS2_ROM)
 
-.PHONY: dos2 dos2-check
+.PHONY: dos2 dos2-check dos2-check-devices dos2-check-files dos2-check-files-sony dos2-check-drv dos2-check-2p dos2-check-tr dos2-check-map
 dos2: $(DOS2_ROM)
 
-# Our kernel against the recorded answers of kernel 2.20: the calls on devices on three machines, the mapper routines on one.
-dos2-check: $(DOS2_ROM)
+# Our kernel against the recorded answers of kernel 2.20: the calls on devices on three machines, files and
+# directories on two machines with a disk drive, when the driver is asked for a change, the mapper routines on one.
+# The file parts run three emulators at a time themselves, so no -j here.
+dos2-check: dos2-check-devices dos2-check-files dos2-check-files-sony dos2-check-drv dos2-check-2p dos2-check-tr dos2-check-map
+	@echo "dos2-check: every part agrees with kernel 2.20"
+dos2-check-devices: $(DOS2_ROM)
 	python3 probes/dos2/dos2calls.py --devices --rom $(DOS2_ROM)
+dos2-check-files: $(DOS2_ROM)
+	python3 probes/dos2/dos2calls.py --sets --rom $(DOS2_ROM)
+dos2-check-files-sony: $(DOS2_ROM)
+	python3 probes/dos2/dos2calls.py --sets --rom $(DOS2_ROM) --machine Sony_HB-F700P
+dos2-check-drv: $(DOS2_ROM)
+	python3 probes/dos2/dos2drv.py --rom $(DOS2_ROM)
+dos2-check-2p: $(DOS2_ROM)
 	python3 probes/dos2/dos2calls.py --devices --rom $(DOS2_ROM) --machine zerobas_MSX2P_JP
+dos2-check-tr: $(DOS2_ROM)
 	python3 probes/dos2/dos2calls.py --devices --rom $(DOS2_ROM) --machine zerobas_MSXTR_JP
+dos2-check-map: $(DOS2_ROM)
 	python3 probes/dos2/dos2map.py --rom $(DOS2_ROM)
 
 # --- disk-standalone-check: disk.rom builds from disk/ + the COMMITTED ABI include alone (C-BIOS step 2) ---

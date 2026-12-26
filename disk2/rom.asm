@@ -374,17 +374,31 @@ is_0:   ld a,d                  ; below them the kernel's code and data
         ld a,c                  ; the slot, for pages 0 and 2
         call both
         ld (p_psl + 1 - P2),a
+        and 0Fh
+        rlca
+        rlca
+        ld (p_x1p + 1 - P2),a
         ld a,c
         rrca
         rrca
         call both
         ld (p_ssl + 1 - P2),a
+        and 0Fh
+        rlca
+        rlca
+        ld (p_x1s + 1 - P2),a
         bit 7,c
         jr nz,is_1
         xor a                   ; not expanded: no secondary register to write
         ld hl,p_wr1 - P2
         call nop3
         ld hl,p_wr2 - P2
+        call nop3
+        ld hl,p_wr4 - P2
+        call nop3
+        ld hl,p_wr5 - P2
+        call nop3
+        ld hl,p_wr6 - P2
         call nop3
 is_1:   ld a,(EXPTBL)           ; the main ROM's slot
         and 3
@@ -460,9 +474,23 @@ is_4:   ld a,(hl)
         ld de,JUMPTAB
         ld bc,16 * 3
         ldir
+        ld hl,DISKHOOKS         ; the disk system's hooks do nothing until someone takes them; disk drivers call some
+        ld de,DISKHOOKS + 1
+        ld bc,DISKHOOKN - 1
+        ld (hl),0C9h
+        ldir
         ld a,0C3h
         ld (EXTBIO),a
         ld (SYSTEM),a
+        ld (XFER),a
+        ld (RAMPAGE1),a
+        ld hl,(v_xfer - P2)
+        ld (XFER + 1),hl
+        ld hl,(v_ram1 - P2)
+        ld (RAMPAGE1 + 1),hl
+        ld hl,DTA
+        call down
+        ld (SSECBUF),hl
         ld hl,(v_ext - P2)
         ld (EXTBIO + 1),hl
         ld hl,(v_bdos - P2)

@@ -1,0 +1,84 @@
+<!--
+Copyright (c) 2026 Joost Yervante Damad
+SPDX-License-Identifier: BSD-2-Clause
+-->
+
+# Drives, files and directories
+
+`$F37D` with C = the function. A = the error, 0 for none. The Function Specification describes the calls; this page has what it leaves open, as kernel 2.20 does it.
+Handles on devices have [their own page](device-handles.md), and so has [the start beside other disk ROMs](start.md#beside-other-disk-roms).
+
+## The calls
+
+| C | Calls |
+|---|---|
+| 0Dh, 0Eh, 18h, 19h, 1Ah, 1Bh, 2Fh-31h, 5Fh | reset, select and list drives, transfer address, free space, sectors, disk parameters, flush |
+| 2Ah-2Eh, 57h, 58h | date, time, verify |
+| 40h-42h | find first, find next, find new |
+| 43h-4Ch, 52h-56h | handles |
+| 4Dh-51h | delete, rename, move, attributes, date of a file |
+| 59h-5Eh | current directory, parse a path or a name, check a character, whole path |
+
+## Is it still the same disk?
+
+```mermaid
+flowchart TD
+    A["a call needs a drive"] --> B{"was the last transfer on it<br>less than 21 interrupts ago?"}
+    B -- yes --> OK["go on"]
+    B -- no --> C{"the driver's DSKCHG"}
+    C -- "not changed" --> OK
+    C -- "changed, or it cannot tell" --> D["read the boot sector"]
+    D --> E{"layout and volume id<br>as before?"}
+    E -- "yes, with a volume id" --> OK
+    E -- "yes, without one" --> F["write what waits, forget the buffers"]
+    E -- no --> G{"does something wait for<br>the disk before?"}
+    G -- yes --> H["disk error F5h: wrong disk"]
+    G -- no --> I["a new disk: its layout is taken over"]
+    F --> J["look the current directory up by name;<br>the root when it is not there"]
+    I --> J
+```
+
+- 21 is measured on 2.20, give or take one: 0.42 s at 50 Hz and 0.35 s at 60 Hz ([dos2k_drv_220.out](../../evidence/dos2k_drv_220.out)). The HB-F700P's driver never can tell, so without this
+  rule every call there reads the boot sector.
+- The driver of the NMS 8250 says "not changed" while the motor turns. A disk that is changed 0.6 s after a transfer goes unnoticed, on 2.20 too.
+- An open file remembers its disk's volume id. On another disk a call on its handle gives disk error F4h: wrong disk for this file.
+- Both errors reach the disk error routine with flags 02h, no sector, and DOS 1 code 12. After "abort", CLOSE has closed the handle all the same.
+- Without a volume id two disks of one format look the same. 2.20 then writes what it had kept back on the wrong disk. Ours has less to lose: it writes directories at once.
+
+## Deleted files
+
+On a disk with a volume id a deleted file can be restored. Its entry keeps the first letter of the name at offset 12, and gets the archive bit. The first FAT frees its clusters at
+once; the second keeps the chains, and byte 26h of the boot sector becomes 1. When a cluster is allocated again, the second FAT becomes a copy of the first, and the byte 0.
+Function 31h shows the byte at offset 19 of its block.
+
+## Sizes and dates
+
+The directory entry gets a file's size, first cluster and date when its handle is ensured or closed. Until then a search shows the old ones, and another handle on the file that
+is open already reads to the old end.
+
+A position from 32 MB on (sector 65536) gives C8h for READ and WRITE. "Input ready" (IOCTL 2) is FFh at the end of a file and 0 before it.
+
+## Names
+
+- `.` and `..` are names only when nothing follows. `..A` is an empty name with the extension empty, and stops at the second dot.
+- A device name counts in every directory: `SUB\NUL` is NUL. A search finds it, with attribute 80h and the time of the clock.
+- In the root `.` gives D7h, `..` D9h, `..\X` D6h.
+- Capitals come from the international character set's table, for the accented letters as well: 84h becomes 8Eh.
+- A volume name is taken as it is typed, spaces and dots included. `/`, `<`, `>` and `|` cannot be in it.
+- The current directory becomes the root when it, or one above it, is renamed, moved or deleted.
+
+## Our implementation
+
+| File | What |
+|---|---|
+| [disk.asm](../disk.asm) | drives, five sector buffers, the driver, disk errors |
+| [fat.asm](../fat.asm) | cluster chains |
+| [dir.asm](../dir.asm) | directory entries: search, create, delete, rename, move |
+| [path.asm](../path.asm), [names.asm](../names.asm) | paths and patterns; the calls on names |
+| [files.asm](../files.asm), [handles.asm](../handles.asm) | reading, writing, sectors; the calls on handles |
+| [dates.asm](../dates.asm) | the calls for date and time |
+
+Every transfer goes through the sector buffers. Not there yet: transfers straight to the caller's memory, double-byte characters on a Japanese machine, and the calls with FCBs.
+
+Evidence: [dos2k_files_220.out](../../evidence/dos2k_files_220.out), eleven sets of calls on a fresh disk each, with an independent check of the disk image after them.
+`make dos2-check` compares ours on the NMS 8250 and the HB-F700P.

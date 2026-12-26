@@ -46,11 +46,12 @@ xstart: ld (x_ptr),de
         ret
 
 f_write:                        ; 49h: B = the handle, DE = the data, HL = the count. Out: HL = bytes written
-        call gethnd
-        ret c
         call xstart
+        call livehnd
+        jp c,fr_err
+        jp nz,filewrite
 wr_lp:  call chunk
-        jr z,x_end
+        jr z,x_ret
         push bc
         ld hl,(x_ptr)
         ld de,BOUNCE
@@ -74,14 +75,14 @@ wr_lp:  call chunk
         pop bc
         dec c
         call nz,wr_dev
-        jr x_end
+        jr x_ret
 wr_noz: pop bc
 wr_all: push bc
         call wr_dev
         pop bc
         call advance
         jr wr_lp
-x_end:  ld hl,(x_done)
+x_ret:  ld hl,(x_done)
         xor a
         ret
 
@@ -103,12 +104,13 @@ wd_1:   push ix
         ret
 
 f_read:                         ; 48h: B = the handle, DE = the buffer, HL = the count. Out: HL = bytes read
-        call gethnd
-        ret c
         call xstart
+        call livehnd
+        jp c,fr_err
+        jp nz,fileread
         res S_EOF,(ix+R_STAT)
         call chunk
-        jr z,x_end
+        jr z,x_ret
         ld a,(ix+R_DEV)
         cp DEV_CON
         jr z,rd_con
@@ -120,7 +122,7 @@ rd_f:   ld (hl),1Ah
         inc hl
         djnz rd_f
 rd_lp:  call chunk
-        jr z,x_end
+        jr z,x_ret
         call give
         jr rd_lp
 rd_eof: ld a,1Ah                ; the buffer gets it, the count does not
@@ -143,7 +145,7 @@ rc_lp:  push ix                 ; binary: keys, without echo
         call give
         call chunk
         jr nz,rc_lp
-        jp x_end
+        jp x_ret
 
 rd_line:                        ; ASCII: what is left of the last line, or a new one
         ld hl,(lineleft)
@@ -158,11 +160,11 @@ rd_line:                        ; ASCII: what is left of the last line, or a new
         ld (lineleft),hl
         jr rd_eof
 rl_1:   call chunk              ; BC = what the caller still wants, at most BNCLEN
-        jp z,x_end
+        jp z,x_ret
         ld hl,(lineleft)
         ld a,h
         or l
-        jp z,x_end
+        jp z,x_ret
         sbc hl,bc
         jr nc,rl_2
         add hl,bc
@@ -246,9 +248,10 @@ putc:   push ix                 ; A = a character for the screen. Keeps BC, DE a
 
 f_ioctl:                        ; 4Bh: A = what, B = the handle, DE = its parameter and result
         ld c,a
-        call gethnd
+        call livehnd
         ret c
         ld a,c
+        jr nz,io_file
         or a
         jr z,io_stat
         dec a
@@ -308,3 +311,38 @@ io_out: ld a,(ix+R_DEV)         ; 3: it can take one
         jr z,io_no
 io_yes: ld de,00FFh
         jr io_ok
+
+io_file:                        ; of a disk file
+        or a
+        jr z,if_stat
+        cp 2
+        jr c,if_no              ; it has no ASCII mode
+        jr z,if_in
+        cp 4
+        jp c,io_yes
+        jp z,io_no              ; no screen
+if_no:  ld a,E_ISBFN
+        ret
+if_in:  call ateof              ; 2.20 says "ready" at the end, and only there
+        jp c,io_yes
+        jp io_no
+if_stat:
+        call ateof
+        ld e,(ix+R_STAT)
+        ld d,0
+        jr nc,if_1
+        set S_EOF,e
+if_1:   xor a
+        ret
+; Carry: the pointer of record IX is at the end of the file, or beyond it.
+ateof:  call getsize
+        ld hl,(x_size)
+        ld e,(ix+R_POS)
+        ld d,(ix+R_POS + 1)
+        scf
+        sbc hl,de
+        ld hl,(x_size + 2)
+        ld e,(ix+R_POS + 2)
+        ld d,(ix+R_POS + 3)
+        sbc hl,de
+        ret

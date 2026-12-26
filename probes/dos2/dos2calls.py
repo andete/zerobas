@@ -26,6 +26,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -208,6 +209,203 @@ def device_rows():
     return R
 
 
+def sets():
+    """The harder cases of files and directories, each set on a fresh disk: name -> rows"""
+    out = {}
+
+    def new(name):
+        R = out[name] = []
+        return lambda label, fn, **k: R.append((label, fn, k))
+    big = ("str", bytes(65 + i % 26 for i in range(256)))
+    r = new("names")
+    for p in (".NUL", "A.", "*", "A*B.C*D", "a\\b\\", "A:B:C", ".X\\Y", "...", "..A", "A..B", "?", "NUL", "CON:", "\\\\", "A:\\", "x|y", "\xE1\x8E.\x84", "A B", "A.B\\", " A"):
+        r(f"PARSE {p!r}", 0x5B, DE=S(p)); r(f"PFILE {p!r}", 0x5C, DE=S(p), HL=BUF, show=BUF)
+    r("CREATE directory SUB", 0x44, DE=S("SUB"), B=0x10); r("CREATE ONE.TXT", 0x44, DE=S("ONE.TXT"), save=1); r("CLOSE", 0x45, b=1)
+    for p in ("", "\\", "SUB\\", "*.*", "ON?.TXT", "S?B\\X", "ONE.TXT\\X", "SUB\\NUL", ".", "..", "SUB\\.", "SUB\\..", "SUB\\..\\ONE.TXT", "SUB\\.\\..\\ONE.TXT", "A:ONE.TXT", "A:\\SUB\\..\\one.txt", ".NUL", "ONE.TXT ", "ONE..TXT", "A:\\NUL"):
+        r(f"OPEN {p!r}", 0x43, DE=S(p), save=1); r("CLOSE", 0x45, b=1)
+        r(f"ATTR {p!r}", 0x50, DE=S(p), A=0); r(f"FTIME {p!r}", 0x51, DE=S(p), A=1, IX=0x1234, HL=0x1422)
+        r(f"FFIRST {p!r}", 0x40, DE=S(p), B=0x10, IX=F1, show=F1)
+    for p in ("", "\\", "*", "NUL", "SUB\\", "SUB\\.", "S*", "Z:", "A:"):
+        r(f"CHDIR {p!r}", 0x5A, DE=S(p)); r("GETCD", 0x59, DE=BUF, show=BUF); r("CHDIR to the root", 0x5A, DE=S("\\"))
+    for p in ("", "\\", "SUB\\", "Q?", "SUB\\.", "..", "A B", "CON"):
+        r(f"CREATE {p!r}", 0x44, DE=S(p), save=1); r("CLOSE", 0x45, b=1); r(f"CREATE directory {p!r}", 0x44, DE=S(p), B=0x10, save=1); r(f"DELETE {p!r}", 0x4D, DE=S(p))
+    for p in ("NUL", "\\X", "A:X", "", "X.", "?", "..", "ONE.TXT", "????A", "*.A?B", "X Y", "CON"):
+        r(f"RENAME ONE.TXT to {p!r}", 0x4E, DE=S("ONE.TXT"), HL=S(p)); r("FFIRST *.*", 0x40, DE=S("*.*"), IX=F1, show=F1); r("RENAME it back", 0x4E, DE=F1, HL=S("ONE.TXT"))
+    r("RENAME NUL", 0x4E, DE=S("NUL"), HL=S("X")); r("MOVE NUL", 0x4F, DE=S("NUL"), HL=S("\\SUB")); r("RENAME SUB\\.", 0x4E, DE=S("SUB\\."), HL=S("X")); r("MOVE SUB\\..", 0x4F, DE=S("SUB\\.."), HL=S("\\"))
+    for p in ("A:\\SUB", "", "\\", "SUB\\", "ONE.TXT", "S*", "NUL", ".", "SUB\\."):
+        r(f"MOVE ONE.TXT to {p!r}", 0x4F, DE=S("ONE.TXT"), HL=S(p)); r("MOVE it back", 0x4F, DE=S("SUB\\ONE.TXT"), HL=S("\\"))
+    r = new("files")
+    r("CREATE BIG", 0x44, DE=S("BIG"), save=1)
+    for i in range(24):
+        r(f"WRITE 256, number {i + 1}", 0x49, b=1, DE=big, HL=256)
+    r("ALLOC while it is open", 0x1B, DE=1); r("WRITE 5000 at once", 0x49, b=1, DE=0xC000, HL=5000)
+    for at, n in ((0, 3), (510, 5), (1023, 2), (2047, 200), (6143, 1), (11000, 200), (11143, 9)):
+        r(f"SEEK {at}", 0x4A, b=1, A=0, HL=at)
+        if at < 6144:
+            r(f"READ {n}", 0x48, b=1, DE=BUF, HL=n, show=BUF)
+        else:
+            r(f"READ {n}", 0x48, b=1, DE=BUF, HL=n)
+    r("IOCTL input ready at the end", 0x4B, b=1, A=2); r("SEEK 1", 0x4A, b=1, A=0, HL=1); r("IOCTL input ready after the start", 0x4B, b=1, A=2); r("WRITE 1 there", 0x49, b=1, DE=S("!"), HL=1)
+    r("SEEK 0", 0x4A, b=1, A=0); r("READ 4", 0x48, b=1, DE=BUF, HL=4, show=BUF); r("SEEK, the size", 0x4A, b=1, A=2); r("WRITE 0 there", 0x49, b=1, DE=S("!"), HL=0)
+    r("SEEK beyond the end", 0x4A, b=1, A=2, HL=100); r("READ there", 0x48, b=1, DE=BUF, HL=4); r("IOCTL status there", 0x4B, b=1, A=0); r("WRITE 0 there", 0x49, b=1, DE=S("!"), HL=0); r("SEEK, the size", 0x4A, b=1, A=2)
+    r("FFIRST BIG while it is open", 0x40, DE=S("BIG"), IX=F1); r("CREATE over it", 0x44, DE=S("BIG"), save=2); r("ATTR of the open file", 0x50, DE=S("BIG"), A=0); r("ATTR := of the open file", 0x50, DE=S("BIG"), A=1, HL=1); r("FTIME := of the open file", 0x51, DE=S("BIG"), A=1)
+    r("RENAME the open file", 0x4E, DE=S("BIG"), HL=S("X")); r("MOVE the open file", 0x4F, DE=S("BIG"), HL=S("\\")); r("FNEW over the open file", 0x42, DE=S("BIG"), IX=F1); r("CLOSE", 0x45, b=1)
+    r("FFIRST BIG", 0x40, DE=S("BIG"), IX=F1); r("CREATE over it", 0x44, DE=S("BIG"), save=1); r("SEEK, the size", 0x4A, b=1, A=2); r("ALLOC", 0x1B, DE=1); r("CLOSE", 0x45, b=1)
+    r("CREATE read only", 0x44, DE=S("RO"), B=1, save=1); r("WRITE it", 0x49, b=1, DE=big, HL=1); r("CLOSE", 0x45, b=1); r("CREATE over it", 0x44, DE=S("RO"), save=1); r("RENAME it", 0x4E, DE=S("RO"), HL=S("RO2")); r("DELETE it", 0x4D, DE=S("RO2"))
+    r("CREATE system", 0x44, DE=S("SYS"), B=4, save=1); r("CLOSE", 0x45, b=1); r("CREATE over it", 0x44, DE=S("SYS"), save=1); r("DELETE it", 0x4D, DE=S("SYS"))
+    r("CREATE hidden", 0x44, DE=S("HID"), B=2, save=1); r("CLOSE", 0x45, b=1); r("FFIRST H*", 0x40, DE=S("H*"), IX=F1); r("FFIRST H*, hidden", 0x40, DE=S("H*"), B=2, IX=F1, show=F1); r("OPEN it", 0x43, DE=S("HID"), save=1); r("CLOSE", 0x45, b=1)
+    r("CREATE with every attribute", 0x44, DE=S("ALL"), B=0x67, save=1); r("CLOSE", 0x45, b=1); r("ATTR of it", 0x50, DE=S("ALL"), A=0); r("ATTR := 27h", 0x50, DE=S("ALL"), A=1, HL=0x27); r("ATTR := 40h", 0x50, DE=S("ALL"), A=1, HL=0x40); r("ATTR := 0", 0x50, DE=S("ALL"), A=1)
+    # two handles on one file, and what a handle does to its file
+    r("CREATE TWO", 0x44, DE=S("TWO"), save=1); r("OPEN it again", 0x43, DE=S("TWO"), save=2); r("WRITE 9 by the first", 0x49, b=1, DE=big, HL=9); r("READ by the second", 0x48, b=2, DE=BUF, HL=20, show=BUF)
+    r("HRENAME, two handles", 0x53, b=1, HL=S("X")); r("HMOVE, two handles", 0x54, b=1, HL=S("\\")); r("HATTR, two handles", 0x55, b=1, A=1, HL=1); r("HATTR", 0x55, b=1, A=0); r("HFTIME, two handles", 0x56, b=1, A=1, HL=1); r("HDELETE, two handles", 0x52, b=1); r("CLOSE it", 0x45, b=1)
+    r("CREATE directory D", 0x44, DE=S("D"), B=0x10); r("HMOVE into D", 0x54, b=2, HL=S("D")); r("HRENAME there", 0x53, b=2, HL=S("*.MVD")); r("WRITE 3 more", 0x49, b=2, DE=S("xyz"), HL=3); r("CLOSE it", 0x45, b=2); r("FFIRST D\\*.*", 0x40, DE=S("D\\*.*"), IX=F1, show=F1)
+    r("OPEN by that block", 0x43, DE=F1, save=1); r("READ 20", 0x48, b=1, DE=BUF, HL=20, show=BUF); r("HTEST by that block", 0x4C, b=1, DE=F1); r("HATTR := 1", 0x55, b=1, A=1, HL=1); r("WRITE", 0x49, b=1, DE=big, HL=1); r("HDELETE a read-only file", 0x52, b=1); r("CLOSE it", 0x45, b=1); r("ATTR := 0 by that block", 0x50, DE=F1, A=1); r("DELETE by that block", 0x4D, DE=F1)
+    r("SETDTA", 0x1A, DE=0xD400); r("RDABS, sector 1 and 2", 0x2F, DE=1, HL=0x0200); r("WRABS, to sector 1000", 0x30, DE=1000, HL=0x0200); r("RDABS on drive G:", 0x2F, DE=1, HL=0x0106)
+    r("CREATE KEEP", 0x44, DE=S("KEEP"), save=1)
+    for i in range(10):
+        r(f"WRITE 256, number {i + 1}", 0x49, b=1, DE=big, HL=256)
+    r("SEEK 1000", 0x4A, b=1, HL=1000); r("WRITE 100", 0x49, b=1, DE=big, HL=100); r("FFIRST while it is open", 0x40, DE=S("KEEP"), IX=F1); r("SEEK 5000", 0x4A, b=1, HL=5000); r("WRITE 9", 0x49, b=1, DE=big, HL=9); r("ENSURE", 0x46, b=1); r("FFIRST after it", 0x40, DE=S("KEEP"), IX=F1); r("CLOSE", 0x45, b=1)
+    r("OPEN KEEP", 0x43, DE=S("KEEP"), save=1)
+    for hi, lo in ((0, 0xFFF0), (0xFF, 0xFFF0), (0x1FF, 0xFFF0), (0x1FF, 0xFFFF), (0x200, 0), (0x3FF, 0xFFF0), (0x400, 0), (0x7FF, 0xFFF0), (0x1000, 0), (0x4000, 0), (0x7FFF, 0xFFF0), (0x8000, 0), (0xFFFF, 0x0000), (0xFFFF, 0xFFF6), (0xFFFF, 0xFFF7), (0xFFFF, 0xFFF8)):
+        r(f"SEEK {hi:04X}{lo:04X}", 0x4A, b=1, DE=hi, HL=lo); r("READ 9", 0x48, b=1, DE=BUF, HL=9); r("WRITE 9", 0x49, b=1, DE=big, HL=9)
+    r("CLOSE", 0x45, b=1)
+    r("SELDSK B:", 0x0E, DE=1); r("CURDRV", 0x19); r("SELDSK G:", 0x0E, DE=6); r("CURDRV", 0x19); r("SELDSK A:", 0x0E); r("ALLOC of drive G:", 0x1B, DE=7); r("DPARM of drive G:", 0x31, HL=7, DE=BUF)
+    r = new("dirs")
+    for p in ("A", "A\\BB", "A\\BB\\CCC.DDD", "A\\BB\\CCC.DDD\\E", "OTHER"):
+        r(f"CREATE directory {p}", 0x44, DE=S(p), B=0x10)
+    r("CHDIR to the deepest", 0x5A, DE=S("A\\BB\\CCC.DDD\\E")); r("GETCD", 0x59, DE=BUF, show=BUF); r("CREATE F here", 0x44, DE=S("F"), save=1); r("CLOSE", 0x45, b=1)
+    r("FFIRST ..\\..\\*", 0x40, DE=S("..\\..\\*"), B=0x10, IX=F1, show=F1); r("WPATH", 0x5E, DE=BUF, show=BUF)
+    for i in range(3):
+        r("FNEXT", 0x41, IX=F1, show=F1)
+    r("FFIRST F by its full path", 0x40, DE=S("A:\\A\\BB\\CCC.DDD\\E\\F"), IX=F1, show=F1); r("WPATH", 0x5E, DE=BUF, show=BUF); r("FFIRST inside a file's block", 0x40, DE=F1, HL=S(""), IX=F2)
+    r("RENAME the directory above", 0x4E, DE=S("\\A\\BB"), HL=S("B2")); r("GETCD", 0x59, DE=BUF, show=BUF); r("MOVE that directory", 0x4F, DE=S("\\A\\B2"), HL=S("\\OTHER")); r("GETCD", 0x59, DE=BUF, show=BUF)
+    r("MOVE a directory below itself", 0x4F, DE=S("\\OTHER"), HL=S("\\OTHER\\B2")); r("DELETE F", 0x4D, DE=S("F")); r("DELETE the current directory", 0x4D, DE=S("\\OTHER\\B2\\CCC.DDD\\E")); r("GETCD", 0x59, DE=BUF, show=BUF); r("OPEN X in it", 0x43, DE=S("X")); r("GETCD", 0x59, DE=BUF, show=BUF)
+    r("CHDIR A", 0x5A, DE=S("\\A"))
+    for i in range(34):                     # more than a cluster of them
+        r(f"FNEW N{i:02}", 0x42, DE=S(f"N{i:02}"), IX=F1)
+    r("FFIRST N33", 0x40, DE=S("N33"), IX=F1, show=F1); r("DELETE N05", 0x4D, DE=S("N05")); r("DELETE N31", 0x4D, DE=S("N31")); r("FNEW Z", 0x42, DE=S("Z"), IX=F1); r("FFIRST N0?", 0x40, DE=S("N0?"), IX=F1, show=F1)
+    for i in range(6):
+        r("FNEXT", 0x41, IX=F1, show=F1)
+    r("FFIRST Z", 0x40, DE=S("Z"), IX=F1, show=F1); r("FNEXT", 0x41, IX=F1)
+    # a new entry from a template
+    r("FFIRST N10", 0x40, DE=S("N10"), IX=F1, show=F1); r("FNEW ?X?.TMP", 0x42, DE=S("?X?.TMP"), IX=F1, show=F1); r("WPATH", 0x5E, DE=BUF, show=BUF); r("FNEW, no name", 0x42, DE=S("\\OTHER\\"), IX=F1, show=F1); r("FNEW N1?????, too long for the template", 0x42, DE=S("N1?????Q"), IX=F1)
+    r("FNEW that exists, new", 0x42, DE=S("N12"), B=0x80, IX=F1, show=F1); r("FNEW over a directory", 0x42, DE=S("\\OTHER"), IX=F1, show=F1); r("FNEW a directory", 0x42, DE=S("\\OTHER\\ND"), B=0x12, IX=F1, show=F1); r("FNEW inside that block", 0x42, DE=F1, HL=S("IN.IT"), IX=F2, show=F2); r("WPATH", 0x5E, DE=BUF, show=BUF)
+    r("FNEW the volume name", 0x42, DE=S("MYDISK"), B=8, IX=F1, show=F1); r("FFIRST the volume name", 0x40, DE=S(""), B=8, IX=F1, show=F1); r("FNEW another volume name", 0x42, DE=S("OTHERVOL"), B=8, IX=F1, show=F1); r("FFIRST the volume name", 0x40, DE=S("A:"), B=8, IX=F1, show=F1); r("FNEXT", 0x41, IX=F1)
+    r("ATTR of the volume name", 0x50, DE=F1, A=0); r("RENAME the volume name", 0x4E, DE=F1, HL=S("THIRD")); r("OPEN the volume name", 0x43, DE=F1); r("DELETE the volume name", 0x4D, DE=F1); r("FFIRST the volume name", 0x40, DE=S("A:"), B=8, IX=F1)
+    r("ATTR of a directory", 0x50, DE=S("\\A"), A=0); r("ATTR := hidden", 0x50, DE=S("\\A"), A=1, HL=0x12); r("ATTR := read only", 0x50, DE=S("\\A"), A=1, HL=0x13); r("FTIME of a directory", 0x51, DE=S("\\A"), A=1, IX=0x1111, HL=0x2222); r("FFIRST \\*.*, directories", 0x40, DE=S("\\*.*"), B=0x10, IX=F1, show=F1)
+    r("FNEXT", 0x41, IX=F1, show=F1); r("FFIRST NUL", 0x40, DE=S("NUL"), IX=F1, show=F1); r("FNEXT", 0x41, IX=F1); r("OPEN by that block", 0x43, DE=F1, save=1); r("IOCTL status", 0x4B, b=1, A=0); r("CLOSE", 0x45, b=1); r("ATTR by that block", 0x50, DE=F1, A=0)
+    r("CHDIR to the root", 0x5A, DE=S("\\"))
+    for p in ("..\\X", ".\\X", "NOPE\\NUL", ".", "A\\..\\..\\X"):
+        r(f"CREATE {p}", 0x44, DE=S(p), save=1); r("CLOSE", 0x45, b=1)
+    r("CREATE M", 0x44, DE=S("M"), save=1); r("CLOSE", 0x45, b=1); r("MOVE to B:", 0x4F, DE=S("M"), HL=S("B:")); r("MOVE to B:\\A", 0x4F, DE=S("M"), HL=S("B:\\A")); r("MOVE to Z:\\", 0x4F, DE=S("M"), HL=S("Z:\\")); r("ATTR", 0x50, DE=S("\\A\\M")); r("CHDIR ..\\A", 0x5A, DE=S("..\\A")); r("MOVE to ..", 0x4F, DE=S("M"), HL=S(".."))
+    r("FNEW NUL", 0x42, DE=S("NUL"), IX=F1, show=F1); r("FNEW a directory NUL", 0x42, DE=S("NUL"), B=0x10, IX=F1); r("FNEW .X", 0x42, DE=S(".X"), IX=F1)
+    r("FNEW the volume name 'My Disk'", 0x42, DE=S("A:My Disk"), B=8, IX=F1, show=F1); r("FNEW the volume name, new", 0x42, DE=S("NEWVOL"), B=0x88, IX=F1, show=F1); r("FNEW the volume name 'A.B=C:?*'", 0x42, DE=S("A:A.B=C:?*"), B=8, IX=F1, show=F1); r("FNEW the volume name, 13 characters", 0x42, DE=S("ABCDEFGHIJKLM"), B=8, IX=F1, show=F1); r("FNEW the volume name, none", 0x42, DE=S("A:"), B=8, IX=F1, show=F1); r("WPATH", 0x5E, DE=BUF, show=BUF); r("FNEW the volume name in a path", 0x42, DE=S("A:\\SUB\\QQ"), B=8, IX=F1, show=F1)
+    r("FNEW the volume name 'My/Disk'", 0x42, DE=S("My/Disk"), B=8, IX=F1, show=F1); r("FNEW the volume name 'Q W'", 0x42, DE=S("Q W"), B=8, IX=F1, show=F1); r("WPATH", 0x5E, DE=BUF, show=BUF)
+    r("PARSE a volume name", 0x5B, B=0x10, DE=S("My/Disk")); r("PARSE a volume name with a \\", 0x5B, B=0x10, DE=S("B:My\\Disk")); r("PARSE a volume name with a dot", 0x5B, B=0x10, DE=S("A.B C*")); r("PARSE a volume name, none", 0x5B, B=0x10, DE=S("A:"))
+    r = new("full")
+    for i in range(112):
+        r(f"FNEW F{i:03}", 0x42, DE=S(f"F{i:03}"), IX=F1)
+    r("FNEW the volume name", 0x42, DE=S("VOL"), B=8, IX=F1); r("CREATE directory", 0x44, DE=S("DIR"), B=0x10); r("DELETE F050", 0x4D, DE=S("F050")); r("CREATE directory", 0x44, DE=S("DIR"), B=0x10); r("MOVE F001", 0x4F, DE=S("F001"), HL=S("DIR")); r("MOVE it back", 0x4F, DE=S("DIR\\F001"), HL=S("\\"))
+    r("OPEN F000", 0x43, DE=S("F000"), save=1); r("SEEK 800000", 0x4A, b=1, DE=0xC, HL=0x3500); r("WRITE 1", 0x49, b=1, DE=big, HL=1); r("SEEK, the size", 0x4A, b=1, A=2); r("SEEK 720000", 0x4A, b=1, DE=0xA, HL=0xFC80); r("WRITE 1", 0x49, b=1, DE=big, HL=1); r("SEEK, the size", 0x4A, b=1, A=2); r("ALLOC", 0x1B, DE=1)
+    r("OPEN F002", 0x43, DE=S("F002"), save=2); r("WRITE 8000", 0x49, b=2, DE=0xC000, HL=8000); r("WRITE 6000", 0x49, b=2, DE=0xC000, HL=6000); r("ALLOC", 0x1B, DE=1); r("WRITE 200", 0x49, b=2, DE=0xC000, HL=200); r("SEEK, the size", 0x4A, b=2, A=2); r("CREATE directory", 0x44, DE=S("DIR\\D2"), B=0x10)
+    r("CLOSE", 0x45, b=2); r("DELETE F002", 0x4D, DE=S("F002")); r("ALLOC", 0x1B, DE=1); r("CREATE directory", 0x44, DE=S("DIR\\D2"), B=0x10); r("CLOSE", 0x45, b=1); r("ALLOC", 0x1B, DE=1)
+    r("SEEK a far place", 0x43, DE=S("F003"), save=1); r("SEEK 7FFFFFFFh", 0x4A, b=1, DE=0x7FFF, HL=0xFFFF); r("WRITE 9", 0x49, b=1, DE=big, HL=9); r("SEEK FFFFFFF9h", 0x4A, b=1, DE=0xFFFF, HL=0xFFF9); r("WRITE 9", 0x49, b=1, DE=big, HL=9); r("READ 9", 0x48, b=1, DE=BUF, HL=9)
+    r = new("volid")                        # the disk has a volume id
+    r("DPARM", 0x31, HL=1, DE=BUF, show=BUF); r("CREATE X", 0x44, DE=S("X"), save=1); r("WRITE", 0x49, b=1, DE=big, HL=256); r("CLOSE", 0x45, b=1); r("DPARM", 0x31, HL=1, DE=BUF, show=BUF); r("DELETE X", 0x4D, DE=S("X")); r("DPARM", 0x31, HL=1, DE=BUF, show=BUF); r("FNEW Y", 0x42, DE=S("Y"), IX=F1); r("DPARM", 0x31, HL=1, DE=BUF, show=BUF)
+    r("CREATE directory D", 0x44, DE=S("D"), B=0x10); r("DPARM", 0x31, HL=1, DE=BUF, show=BUF); r("DELETE D", 0x4D, DE=S("D")); r("FLUSH and forget", 0x5F, B=0xFF, DE=0xFF00); r("DPARM", 0x31, HL=1, DE=BUF, show=BUF)
+    for n in ("P", "Q"):
+        r(f"CREATE {n}", 0x44, DE=S(n), save=1); r("WRITE", 0x49, b=1, DE=0xC000, HL=2500); r("CLOSE", 0x45, b=1)
+    r("DPARM", 0x31, HL=1, DE=BUF, show=BUF); r("DELETE Y, which is empty", 0x4D, DE=S("Y")); r("DPARM", 0x31, HL=1, DE=BUF, show=BUF); r("CREATE P, over it", 0x44, DE=S("P"), save=1); r("CLOSE", 0x45, b=1); r("DPARM", 0x31, HL=1, DE=BUF, show=BUF); r("DELETE Q", 0x4D, DE=S("Q")); r("DPARM", 0x31, HL=1, DE=BUF, show=BUF)
+    r = new("undel")                        # what is left of a deleted file, and when it goes
+    for n in ("P", "Q"):
+        r(f"CREATE {n}", 0x44, DE=S(n), save=1); r("WRITE", 0x49, b=1, DE=0xC000, HL=2500); r("CLOSE", 0x45, b=1)
+    r("CREATE directory D", 0x44, DE=S("D"), B=0x10); r("DELETE P", 0x4D, DE=S("P")); r("DELETE D", 0x4D, DE=S("D"))
+    r("CREATE directory E", 0x44, DE=S("E"), B=0x10); r("DELETE E", 0x4D, DE=S("E")); r("CREATE Z", 0x44, DE=S("Z"), save=1); r("CLOSE", 0x45, b=1); r("ATTR := 0", 0x50, A=1, L=0, DE=S("Z")); r("DELETE Z", 0x4D, DE=S("Z"))
+    r = new("undel2")
+    for n in ("P", "Q"):
+        r(f"CREATE {n}", 0x44, DE=S(n), save=1); r("WRITE", 0x49, b=1, DE=0xC000, HL=2500); r("CLOSE", 0x45, b=1)
+    r("CREATE P, over it", 0x44, DE=S("P"), save=1); r("CLOSE", 0x45, b=1); r("DPARM", 0x31, HL=1, DE=BUF, show=BUF); r("DELETE NONE", 0x4D, DE=S("NONE")); r("DPARM", 0x31, HL=1, DE=BUF, show=BUF)
+    r("DELETE P", 0x4D, DE=S("P")); r("DELETE Q", 0x4D, DE=S("Q")); r("CREATE R", 0x44, DE=S("R"), save=1); r("WRITE 1", 0x49, b=1, DE=0xC000, HL=1); r("CLOSE", 0x45, b=1); r("DPARM", 0x31, HL=1, DE=BUF, show=BUF)
+    for name in ("swap", "swapid"):         # another disk goes in; both disks are looked at afterwards
+        r = new(name)
+        def wait():                         # longer than a drive's motor goes on turning: until then the driver itself says "not changed"
+            for _ in range(5):
+                r("a pause", 0x49, B=1, DE=("str", b"\r" * 1300), HL=1300)
+        # The FLUSHes: 2.20 keeps some changes back, and without a volume id it then writes them on the wrong disk. Ours writes them at once.
+        r("CREATE ONE", 0x44, DE=S("ONE"), save=1); r("WRITE", 0x49, b=1, DE=0xC000, HL=3000); r("CLOSE", 0x45, b=1); r("CREATE directory D", 0x44, DE=S("D"), B=0x10); r("FLUSH", 0x5F, B=0xFF); r("CHDIR D", 0x5A, DE=S("D")); wait()
+        r("FFIRST *.*, the other disk", 0x40, DE=S("*.*"), IX=F1, show=F1, swap=1); r("GETCD", 0x59, DE=BUF, show=BUF); r("CREATE TWO", 0x44, DE=S("TWO"), save=1); r("WRITE", 0x49, b=1, DE=0xC000, HL=3000); r("CLOSE", 0x45, b=1); r("CREATE directory D there", 0x44, DE=S("D"), B=0x10); r("FLUSH", 0x5F, B=0xFF); wait()
+        r("FFIRST *.*, the first disk", 0x40, DE=S("*.*"), IX=F1, show=F1, swap=1); r("GETCD", 0x59, DE=BUF, show=BUF); r("OPEN ONE", 0x43, DE=S("\\ONE"), save=1); r("READ 100", 0x48, b=1, DE=0xD800, HL=100); wait()
+        r("READ 3000, the other disk", 0x48, b=1, DE=0xD000, HL=3000, swap=1); wait()
+        r("CLOSE, the first disk", 0x45, b=1, swap=1) if name == "swap" else r("READ 100, the first disk", 0x48, b=1, DE=0xD000, HL=100, swap=1)
+        r("CLOSE", 0x45, b=1)
+        r("CHDIR D", 0x5A, DE=S("D")); wait(); r("GETCD, no swap", 0x59, DE=BUF, show=BUF); wait(); r("GETCD, the other disk, with a D", 0x59, DE=BUF, show=BUF, swap=1); wait(); r("GETCD, the first disk", 0x59, DE=BUF, show=BUF, swap=1); r("CHDIR to the root", 0x5A, DE=S("\\"))
+        r("CREATE NEW", 0x44, DE=S("NEW"), save=1); r("FLUSH", 0x5F, B=0xFF); r("WRITE 700", 0x49, b=1, DE=0xC000, HL=700); wait()
+        if name == "swapid":                # without a volume id 2.20 writes the one's data on the other
+            r("FFIRST *.*, the other disk, NEW not written yet", 0x40, DE=S("*.*"), IX=F1, show=F1, swap=1); r("WRITE 9", 0x49, b=1, DE=0xC000, HL=9); r("CLOSE", 0x45, b=1); wait(); r("CLOSE, the first disk", 0x45, b=1, swap=1)
+        else:
+            r("CLOSE", 0x45, b=1)
+    for v in out.values():
+        v[:0] = [("SDATE 1990-01-02", 0x2B, dict(HL=1990, DE=0x0102)), ("STIME 03:04:00", 0x2D, dict(HL=0x0304))]
+        v.append(("FLUSH", 0x5F, dict(B=0xFF)))
+    for name, flags in (("chars", 0), ("volchars", 8)):
+        r = new(name)
+        for c in range(256):
+            r(f"CHKCHR {c:02X} flags {flags}", 0x5D, DE=flags * 256 + c)
+    return out
+
+
+def image(data):
+    """What is on the disk after a set, by our own reading of FAT12 (ECMA-107): every file, and every fault"""
+    fat, faults, used, two = data[512:512 * 4], [], {}, data[512 * 4:512 * 7]
+    if fat != two:
+        faults.append("the FATs differ at " + " ".join(f"{c}:{fat[c * 3 // 2] | fat[c * 3 // 2 + 1] << 8:04X}/{two[c * 3 // 2] | two[c * 3 // 2 + 1] << 8:04X}" for c in range(715) if fat[c * 3 // 2:c * 3 // 2 + 2] != two[c * 3 // 2:c * 3 // 2 + 2]))
+
+    def entry(c):
+        v = fat[c * 3 // 2] | fat[c * 3 // 2 + 1] << 8
+        return v >> 4 if c & 1 else v & 0xFFF
+
+    def chain(c, who):
+        out = []
+        while 2 <= c <= 714 and c not in used:
+            used[c] = who
+            out.append(c)
+            c = entry(c)
+        if c < 0xFF8 and out or not out and c:
+            faults.append(f"{who}: the chain ends in {c:03X}")
+        return out
+
+    def cluster(c):
+        return data[512 * (14 + (c - 2) * 2):512 * (16 + (c - 2) * 2)]
+    lines = []
+
+    def walk(raw, where, own, parent):
+        for i in range(0, len(raw), 32):
+            e = raw[i:i + 32]
+            if e[0] == 0:
+                break
+            if e[0] == 0xE5:
+                lines.append(f"      disk: {where}(deleted) {e[:22].hex(' ')} time {e[24:].hex(' ')}")
+                continue
+            name = e[:8].decode("latin-1").rstrip() + ("." + e[8:11].decode("latin-1").rstrip() if e[8:11] != b"   " else "")
+            c, size = struct.unpack_from("<HI", e, 26)
+            if name in (".", "..") and own is not None:
+                if c != (own if name == "." else parent) or i != (0 if name == "." else 32):
+                    faults.append(f"{where}{name} points to {c}")
+                continue
+            ch = chain(c, where + name)
+            body = b"".join(cluster(x) for x in ch)
+            lines.append(f"      disk: {where}{name} attributes {e[11]:02X} date {e[24] | e[25] << 8:04X} size {size}, clusters {ch[0] if ch else 0}+{len(ch)}" + (f" written {zlib.crc32(body[:2560] + body[5000:5009] + body[65520:65529]):08X}" if name == "KEEP" else ""))
+            if e[11] & 0x10:
+                walk(body, where + name + "\\", c, own or 0)
+            elif not e[11] & 8 and len(ch) != (size + 1023) // 1024:
+                faults.append(f"{where}{name}: {len(ch)} clusters for {size} bytes")
+    walk(data[512 * 7:512 * 14], "", None, None)
+    lost = [c for c in range(2, 715) if entry(c) and c not in used]
+    if lost:
+        faults.append(f"{len(lost)} lost clusters, from {lost[0]}")
+    return lines + [f"      disk: sector 1000 {data[512000:512009].hex(' ')}", f"      disk: volume id area {data[0x26:0x2B].hex(' ')}"] + ["      DISK FAULT: " + x for x in faults or ["none"]]
+
+
 TCL_DEVICES = r"""
 set throttle off
 set ::o [open {%(out)s} w]
@@ -224,6 +422,26 @@ after time 16 {__key "\r"}
 after time 18 {__key "CLEAR 200,&HBFFF\r"}
 after time 20 { set f [open {%(prog)s} rb]; debug write_block memory 0xC000 [read $f]; close $f; __key "CLS:DEFUSR=&HC000:A=USR(0)\r" }
 after time 60 {bye TIMEOUT}
+"""
+TCL_ROM = r"""
+set throttle off
+set ::o [open {%(out)s} w]; set ::n 0; set ::d2 0; set ::t [open {%(out)s.t} w]
+proc hex {a n} { binary scan [debug read_block memory $a $n] H* h; return $h }
+proc row {} {
+  puts $::o "[hex %(rec)d %(reslen)d] [hex %(fib1)d 26] [hex %(fib2)d 26] [hex %(buf)d 256]"
+  puts $::t [machine_info time]; flush $::t
+  incr ::n
+  if {$::n == %(eject)d} { diska eject }
+  if {[lsearch {%(swap)s} $::n] >= 0} { set ::d2 [expr {!$::d2}]; diska [lindex {{%(dsk)s} {%(dsk2)s}} $::d2] }
+}
+proc bye {why} { puts $::o $why; close $::o; exit }
+debug set_bp %(rowdone)d {} {row}
+debug set_bp %(alldone)d {} {bye END}
+after time 16 {diska {%(dsk)s}}
+after time 17 {__key "\r"}
+after time 19 {__key "CLEAR 200,&HBFFF\r"}
+after time 21 { set f [open {%(prog)s} rb]; debug write_block memory 0xC000 [read $f]; close $f; __key "CLS:DEFUSR=&HC000:A=USR(0)\r" }
+after time 200 {bye "TIMEOUT: [string map {\n /} [string trim [get_screen]]]"}
 """
 TCL = r"""
 set throttle off
@@ -265,7 +483,7 @@ def build(table=None):
         if v[1] not in at:
             at[v[1]] = base + len(strings)
             strings += v[1]
-        return at[v[1]]
+        return at[v[1]] + (v[2] if len(v) > 2 else 0)
     data = b""
     for _, fn, k in table:
         data += struct.pack("<BBBBHHHBB", fn, k.get("A", 0), k.get("B", 0), 0, val(k.get("DE", 0)), val(k.get("HL", 0)), val(k.get("IX", 0x1111)),
@@ -295,19 +513,31 @@ def shown(name, data, fn):
             f" cluster {clus} size {size} drive {data[25]}")
 
 
-def run(args, devices=False):
-    """-> the answers as lines"""
-    prog, syms, table = build(device_rows() if devices else None)
+TIMES = None        # with --time: per set the emulated seconds from its first row to its last, and the slowest rows
+
+
+def run(args, devices=False, rom=False, which=None, table=None, extra=""):
+    """-> the answers as lines; with TABLE, rows of the caller's own and EXTRA Tcl, the lines and each row's time"""
+    own = table
+    prog, syms, table = build(table if table else device_rows() if devices else sets()[which] if which else None)
     td = tempfile.mkdtemp(prefix="dos2calls_")
     img = bytearray(open(os.path.join(ROOT, "disk", "empty720.dsk"), "rb").read())
     fat12_add(img, "DOS2CALL", "BIN", prog)
     dsk, out, tcl = (os.path.join(td, x) for x in ("d.dsk", "o", "t.tcl"))
+    if which in ("volid", "undel", "undel2", "swapid"):
+        img[0x20:0x2B] = b"VOL_ID\0\x12\x34\x56\x78"
     open(dsk, "wb").write(img)
+    dsk2 = os.path.join(td, "d2.dsk")       # the other disk, for the sets that swap them
+    img = bytearray(open(os.path.join(ROOT, "disk", "empty720.dsk"), "rb").read())
+    fat12_add(img, "SECOND", "TXT", b"another disk " * 100)
+    if which == "swapid":
+        img[0x20:0x2B] = b"VOL_ID\0\x55\x55\x55\x55"
+    open(dsk2, "wb").write(img)
     reslen = syms["recend"] - syms["rec"]
     prn, loose = os.path.join(td, "prn"), os.path.join(td, "prog")
     open(loose, "wb").write(prog[7:])
     eject = next((i for i, x in enumerate(table) if x[2].get("eject")), -1)
-    open(tcl, "w").write(omsx_repl.key_proc() + (TCL_DEVICES if devices else TCL) % dict(syms, out=out, dsk=dsk, reslen=reslen, eject=eject, keys=" ".join("%d {%s}" % (i, x[2]["keys"]) for i, x in enumerate(table) if "keys" in x[2]), prn=prn, prog=loose))
+    open(tcl, "w").write(omsx_repl.key_proc() + (TCL_DEVICES if devices else TCL_ROM + extra if rom else TCL) % dict(syms, out=out, dsk=dsk, reslen=reslen, eject=eject, dsk2=dsk2, swap=" ".join(str(i) for i, x in enumerate(table) if x[2].get("swap")), keys=" ".join("%d {%s}" % (i, x[2]["keys"]) for i, x in enumerate(table) if "keys" in x[2]), prn=prn, prog=loose))
     p = subprocess.run(omsx_preflight.guarded([omsx_preflight.find_omsx(), *args, "-command", "set renderer none; set sound_driver null", "-script", tcl]),
                        stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=150)
     raw = open(out).read().splitlines() if os.path.exists(out) else []
@@ -326,7 +556,7 @@ def run(args, devices=False):
         names = RESULT.get(fn, "").split() if good else []
         if fn in (0x55, 0x56) and k.get("A"):
             names = []
-        s = f"{fn:02X} {label}:" + ("" if fn in NO_A else f" A={af >> 8:02X}") + "".join(f" {n}={'the clock' if devices and fn == 0x56 else format(regs[n], f'0{2 * len(n)}X')}" for n in names)
+        s = f"{fn:02X} {label}:" + ("" if fn in NO_A else f" A={af >> 8:02X}") + "".join(f" {n}={'the clock' if devices and fn == 0x56 or fn == 0x51 and 'NUL' in label else format(regs[n], f'0{2 * len(n)}X')}" for n in names)
         rest = [f"{n}={v:04X}" for n, v in pairs.items() if n not in names]
         kept = (bc2, de2, hl2) == (0xB1B1, 0xD1D1, 0x1A1A)
         lines.append(f"{s}  | AF={af:04X} {' '.join(rest)} alternates {'kept' if kept else 'lost'}")
@@ -337,9 +567,18 @@ def run(args, devices=False):
             lines.append(f"      DISKVECT x{res[21]}: A={res[22]:02X} A'={res[23]:02X} B={res[25]:02X} C={res[24]:02X} DE={struct.unpack_from('<H', res, 26)[0]:04X} SP={struct.unpack_from('<H', res, 28)[0]:04X}")
         if res[18]:
             lines.append(f"      BREAKVECT x{res[18]}: A={res[19]:02X} B={res[20]:02X}")
+    if TIMES is not None and os.path.exists(out + ".t"):
+        t = [float(x) for x in open(out + ".t")]
+        TIMES[which or "rows"] = t[-1] - t[0], sorted(((y - x, table[i + 1][0]) for i, (x, y) in enumerate(zip(t, t[1:]))), reverse=True)[:8]
+    if own:
+        return raw[-1:] if raw[-1:] == ["END"] else ["NOT FINISHED " + raw[-1][:300] if raw else "NOT FINISHED"], [float(x) for x in open(out + ".t")]
     if not raw or raw[-1] != "END":
         last = raw[-1][:600] if raw and len(raw[-1].split(" ")) != 4 or raw and raw[-1].startswith("TIMEOUT") else ""
         lines.append(f"NOT FINISHED after {len([x for x in raw if len(x.split(' ')) == 4])} of {len(table)} rows {last} {p.stderr.decode(errors='replace')[-300:]}")
+    if which and not which.endswith("chars"):
+        tail += image(open(dsk, "rb").read())
+        if which.startswith("swap"):
+            tail += ["      the other disk:"] + image(open(dsk2, "rb").read())
     return lines[:-1] + tail + lines[-1:] if lines and lines[-1].startswith("NOT FINISHED") else lines + tail
 
 
@@ -347,12 +586,52 @@ def path(k):
     return os.path.join(ROOT, "evidence", f"dos2k_calls_{k}.out")
 
 
+def published(lines):
+    """What the specification promises: of a call that failed not its buffer, of a disk error not the stack"""
+    out, bad = [], False
+    for x in lines:
+        if x[:1] != " ":
+            bad = " A=" in x and " A=00" not in x and not x.startswith("48")
+            x = re.sub(r"^(1B .* A=FF|4[89] .* A=9D).*", r"\1", x)
+        if not (bad and x.startswith("      buffer")):
+            out.append(re.sub(r" SP=\w+| IX=\w+ IY=\w+", "", x.split("  | ")[0]))
+    return out
+
+
+def files(a):
+    where = os.path.join(ROOT, "evidence", "dos2k_files_220.out")
+    names = a.sets or list(sets())
+    args = ["-machine", a.machine or "Philips_NMS_8250"] + (["-cart", a.rom, "-romtype", "MSXDOS2"] if a.rom else ["-ext", "msxdos2"])
+    with concurrent.futures.ThreadPoolExecutor(3) as ex:
+        got = dict(zip(names, ex.map(lambda n: run(args, rom=True, which=n), names)))
+    if a.record and not a.rom and not a.machine and not a.sets:
+        open(where, "w").write("# command: python3 probes/dos2/dos2calls.py --sets --record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2\n" + "".join(f"== {n}\n" + "\n".join(v) + "\n" for n, v in got.items()))
+        print(" ".join(f"{n}: {len(v)}" for n, v in got.items()))
+        return 0
+    for n in names if TIMES else ():
+        print(f"{n}: {TIMES[n][0]:.1f} s; " + ", ".join(f"{t:.1f} {x}" for t, x in TIMES[n][1]))
+    want = {x.split("\n")[0]: x.rstrip("\n").split("\n")[1:] for x in open(where).read().split("\n== ")[1:]}
+    bad = 0
+    for n in names:
+        d = [x for x in difflib.unified_diff(published(want[n]), published(got[n]), "2.20", "now", lineterm="", n=0) if not x.startswith("@@")]
+        bad += bool(d)
+        print(f"{n}: " + (f"the same as 2.20, {len(want[n])} lines" if not d else "\n".join(d)))
+    return 1 if bad else 0
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--record", action="store_true")
     ap.add_argument("--machine"); ap.add_argument("--ext"); ap.add_argument("--against", default="220")
     ap.add_argument("--devices", action="store_true"); ap.add_argument("--rom")
+    ap.add_argument("--sets", nargs="*", metavar="NAME", help="the harder cases of files and directories, on 2.20 (--record) or with --rom on ours")
+    ap.add_argument("--time", action="store_true", help="with --sets: the emulated time each took, and its slowest rows")
     a = ap.parse_args()
+    if a.time:
+        global TIMES
+        TIMES = {}
+    if a.sets is not None:
+        return files(a)
     if a.devices:
         out = os.path.join(ROOT, "evidence", "dos2k_devices_220.out")
         lines = run(["-machine", a.machine or "zerobas_MSX2_EU"] + (["-cart", a.rom, "-romtype", "MSXDOS2"] if a.rom else ["-ext", "msxdos2"]), devices=True)
@@ -368,6 +647,12 @@ def main():
         d = [x for x in difflib.unified_diff(want, lines, "2.20", "now", lineterm="", n=0) if not x.startswith("@@")]
         same = sum(x == y for x, y in zip(want, lines))
         print("the same as 2.20" if not d else "\n".join(d) + f"\n{same} of {len(want)} lines the same")
+        return 1 if d else 0
+    if a.rom:
+        want = published(open(path(a.against)).read().splitlines()[1:])
+        lines = published(run(["-machine", a.machine or "Philips_NMS_8250", "-cart", a.rom, "-romtype", "MSXDOS2"], rom=True))
+        d = [x for x in difflib.unified_diff(want, lines, "2.20", "now", lineterm="", n=0) if not x.startswith("@@")]
+        print("the same as 2.20" if not d else "\n".join(d))
         return 1 if d else 0
     if a.machine:
         jobs = {a.against: ["-machine", a.machine] + (["-ext", a.ext] if a.ext else [])}

@@ -5,7 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # The MSX-DOS 2 kernel ROM: plan (DRAFT, 2026-12-26)
 
-Nothing is built yet. This work lives on the branch `dos2-kernel` and is not part of the first BASIC release.
+Steps 1 to 5 of the [order of work](#order-of-work) are done, except the change in `disk.rom`. This work lives on the branch `dos2-kernel` and is not part of the first BASIC release.
 
 zerobas writes the **kernel ROM**. [zerobas-dos](https://github.com/andete/zerobas-dos) writes the two files on the disk,
 MSXDOS2.SYS and COMMAND2.COM.
@@ -277,7 +277,7 @@ and one constant, a second build for it is cheap later. In openMSX, the cartridg
 | 3 | The start-up measurements of (c) and (e) (main rules done) | a page with the answers |
 | 3a | The kernel entries ASCII's MSXDOS2.SYS uses (calls and vectors measured; results open) | their addresses and registers are known, on 2.20 at least |
 | 4 | The smallest kernel ([disk2/](../disk2/docs/README.md), done): starts on `zerobas_MSX2_EU`, which has no disk ROM, makes the mapper tables, answers 6Fh and the handle calls on the devices CON, NUL and PRN | those rows equal 2.20's: `make dos2-check` |
-| 5 | `disk.rom` as a second disk ROM; files, directories, find first / next | the same, on `zerobas_MSX2_EU_DISK` |
+| 5 | Files, directories, find first / next ([files.md](../disk2/docs/files.md), done); `disk.rom` as a second disk ROM (open: it needs about 230 bytes) | the same on the NMS 8250 and the HB-F700P (done), and on `zerobas_MSX2_EU_DISK` |
 | 6 | The start of MSXDOS2.SYS: zerobas-dos's stand-in and ASCII's original, each with COMMAND2.COM | `A>` with both |
 | 7 | The remaining calls; the RAM disk; formatting | all rows |
 | 8 | Disk BASIC 2 | the disk statements equal the turbo R's |
@@ -294,7 +294,15 @@ Evidence: [dos2k_devices_220.out](../evidence/dos2k_devices_220.out), [dos2k_map
 - 2.20 then starts Disk BASIC itself, so a turbo R stays on the Z80. Ours returns to BASIC, which goes on in the R800's DRAM mode; there the last four segments stand in for the
   ROMs. On a turbo R ours keeps them, and has 10 system segments, as 2.31. The hand-over itself is step 8.
 - After "no key" the call "input ready" answers "no" until the next timer interrupt, without looking. Ours does the same.
-- **Step 5:** our places in page 3 are fixed. When an earlier ROM has taken memory (`HIMEM` is not `$F380`), DOS 2 does not start; 2.20 moves its own places down.
-- **Step 5:** on an NMS 8250 with its own BASIC and disk ROM, ours does not come up: it restarts. The stack is then at `$EEBF`, inside our page-3 part.
 - **Later:** only the mapper in page 3's slot is used, no other ones. Not tested: a mapper in the main ROM's own slot (no machine here that can).
 - **Later:** the input line of CON knows backspace only; Ctrl-C, Ctrl-S, Ctrl-P and the other editing keys come with the CP/M calls (step 7).
+
+### What step 5 found, and leaves for later
+
+Evidence: [dos2k_files_220.out](../evidence/dos2k_files_220.out), [dos2k_calls_220.out](../evidence/dos2k_calls_220.out), [dos2k_drv_220.out](../evidence/dos2k_drv_220.out).
+
+- **`disk.rom` as a second disk ROM** is not done. It has no free bytes: 164 loose ones in gaps of 4 to 10. A role as driver only needs about 230.
+- The driver ROMs of the NMS 8250 and the HB-F700P work with ours. About as fast as 2.20 on both, by the emulated clock: `dos2calls.py --sets --time`.
+- **Later:** transfers go through the sector buffers, also long ones. Straight to the caller's memory would be faster.
+- **Step 6 or 8:** 2.20 also fills `$F349`, `$F34F`, `$F351` and `$F353` (buffer addresses and the sector size). Ours leaves them; no driver here missed them.
+- **Step 9:** double-byte characters in names, on Japanese machines.

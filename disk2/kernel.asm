@@ -10,6 +10,8 @@
 
         org 0
         ret
+        ds 0024h - $
+        jp enaslt               ; a disk driver may call it: the BIOS is not in page 0 then
         ds 0038h - $
         jp r_int
         ds 0066h - $
@@ -26,5 +28,11 @@
         include "device.asm"
         include "path.asm"
         include "clock.asm"
+        include "dates.asm"
+        include "disk.asm"
+        include "fat.asm"
+        include "dir.asm"
+        include "names.asm"
+        include "files.asm"
 kend:
         end
