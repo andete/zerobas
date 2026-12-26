@@ -13,8 +13,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## Summary
 
-On an MSX1, `SET` is a keyword with no job. BASIC recognises the word and
-then refuses it: every statement that starts with `SET` is `Illegal function
+On an MSX1, BASIC has no `SET` of its own. A cartridge or a program can add one
+through the hook H.SETS ([how](../concepts/extension-hooks.md)). Without that, every statement that starts with `SET` is `Illegal function
 call` (error 5), whatever follows. Because it is reserved, `SET` cannot be
 used as a variable name either. The Philips VG-8020 does this, and so does the
 National CF-3300 with its disk system; zerobas does the same on both its
@@ -128,12 +128,14 @@ The one rung not yet proven is **RAM usage**.
 ## Where it lives
 
 - The word is in the keyword table, [basic/kwtable.inc](../../basic/kwtable.inc).
-- Its statement handler is `ex_donothing` in
-  [basic/interp.asm](../../basic/interp.asm) — another name for the shared
-  error-5 tail `gb_illegal`, used by `IPL` and `CMD` as well.
+- On an MSX1 its row in the statement table ([basic/field.asm](../../basic/field.asm))
+  is the hook H.SETS itself; from the MSX2 on `ex_set`
+  ([basic/graphics.asm](../../basic/graphics.asm)) calls the hook, then the sub-ROM.
 
 ## Tests that cover it
 
+- `make cartentry-acceptance` — an extension that takes the hook, on all four
+  generations.
 - `make kwsweep` — `SET PASSWORD` and the error rows, against the
   references, and the check that the stored program's bytes match the
   reference's.

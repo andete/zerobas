@@ -1,0 +1,85 @@
+# command: python3 evidence/fmbasic_probe.py Panasonic_FS-A1WX Panasonic_FS-A1WSX Panasonic_FS-A1GT Philips_NMS_8250 zerobas_MSX2P_JP zerobas_MSXTR_JP
+== Panasonic_FS-A1WX
+   Ok / PRINT FRE(0) / 23414 / Ok
+   Ok / CALL VOICE(@3) / Syntax error / Ok
+   Ok / CALL MUSIC / Ok
+   Ok / PRINT FRE(0) / 22607 / Ok
+   Ok / CALL VOICE(@3) / Ok
+   Ok / CALL PITCH(442) / Ok
+   Ok / CALL TEMPER(9) / Ok
+   Ok / CALL TRANSPOSE(100) / Ok
+   Ok / CALL BGM(1) / Ok
+   Ok / PLAY#2,"CDE" / Ok
+   Ok / CALL PLAY(0,A):PRINT A / 0 / Ok
+   Ok / CALL STOPM / Ok
+   Ok / CALL AUDREG(48,0) / Ok
+== Panasonic_FS-A1WSX
+   Ok / PRINT FRE(0) / 23414 / Ok
+   Ok / CALL VOICE(@3) / Syntax error / Ok
+   Ok / CALL MUSIC / Ok
+   Ok / PRINT FRE(0) / 22607 / Ok
+   Ok / CALL VOICE(@3) / Ok
+   Ok / CALL PITCH(442) / Ok
+   Ok / CALL TEMPER(9) / Ok
+   Ok / CALL TRANSPOSE(100) / Ok
+   Ok / CALL BGM(1) / Ok
+   Ok / PLAY#2,"CDE" / Ok
+   Ok / CALL PLAY(0,A):PRINT A / 0 / Ok
+   Ok / CALL STOPM / Ok
+   Ok / CALL AUDREG(48,0) / Ok
+== Panasonic_FS-A1GT
+   Ok / PRINT FRE(0) / 25271 / Ok
+   Ok / CALL VOICE(@3) / Syntax error / Ok
+   Ok / CALL MUSIC / Ok
+   Ok / PRINT FRE(0) / 24464 / Ok
+   Ok / CALL VOICE(@3) / Ok
+   Ok / CALL PITCH(442) / Ok
+   Ok / CALL TEMPER(9) / Ok
+   Ok / CALL TRANSPOSE(100) / Ok
+   Ok / CALL BGM(1) / Ok
+   Ok / PLAY#2,"CDE" / Ok
+   Ok / CALL PLAY(0,A):PRINT A / 0 / Ok
+   Ok / CALL STOPM / Ok
+   Ok / CALL AUDREG(48,0) / Ok
+== Philips_NMS_8250
+   Ok / PRINT FRE(0) / 23432 / Ok
+   Ok / CALL VOICE(@3) / Syntax error / Ok
+   Ok / CALL MUSIC / Syntax error / Ok
+   Ok / PRINT FRE(0) / 23432 / Ok
+   Ok / CALL VOICE(@3) / Syntax error / Ok
+   Ok / CALL PITCH(442) / Syntax error / Ok
+   Ok / CALL TEMPER(9) / Syntax error / Ok
+   Ok / CALL TRANSPOSE(100) / Syntax error / Ok
+   Ok / CALL BGM(1) / Syntax error / Ok
+   Ok / PLAY#2,"CDE" / Syntax error / Ok
+   Ok / CALL PLAY(0,A):PRINT A / Syntax error / Ok
+   Ok / CALL STOPM / Syntax error / Ok
+   Ok / CALL AUDREG(48,0) / Syntax error / Ok
+== zerobas_MSX2P_JP
+   ZB / PRINT FRE(0) / 28815 / ZB
+   ZB / CALL VOICE(@3) / Syntax error / ZB
+   ZB / CALL MUSIC / Syntax error / ZB
+   ZB / PRINT FRE(0) / 28815 / ZB
+   ZB / CALL VOICE(@3) / Syntax error / ZB
+   ZB / CALL PITCH(442) / Syntax error / ZB
+   ZB / CALL TEMPER(9) / Syntax error / ZB
+   ZB / CALL TRANSPOSE(100) / Syntax error / ZB
+   ZB / CALL BGM(1) / Syntax error / ZB
+   ZB / PLAY#2,"CDE" / Syntax error / ZB
+   ZB / CALL PLAY(0,A):PRINT A / Syntax error / ZB
+   ZB / CALL STOPM / Syntax error / ZB
+   ZB / CALL AUDREG(48,0) / Syntax error / ZB
+== zerobas_MSXTR_JP
+   ZB / PRINT FRE(0) / 28815 / ZB
+   ZB / CALL VOICE(@3) / Syntax error / ZB
+   ZB / CALL MUSIC / Syntax error / ZB
+   ZB / PRINT FRE(0) / 28815 / ZB
+   ZB / CALL VOICE(@3) / Syntax error / ZB
+   ZB / CALL PITCH(442) / Syntax error / ZB
+   ZB / CALL TEMPER(9) / Syntax error / ZB
+   ZB / CALL TRANSPOSE(100) / Syntax error / ZB
+   ZB / CALL BGM(1) / Syntax error / ZB
+   ZB / PLAY#2,"CDE" / Syntax error / ZB
+   ZB / CALL PLAY(0,A):PRINT A / Syntax error / ZB
+   ZB / CALL STOPM / Syntax error / ZB
+   ZB / CALL AUDREG(48,0) / Syntax error / ZB

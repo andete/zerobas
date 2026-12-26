@@ -519,7 +519,8 @@ ex_vdp_assign:
 ex_base_assign:
                 ld      ix,$0169
                 jr      g8_assign
-ex_set:
+ex_set:                                     ; an extension's SET first: it drops the word under H.SETS and does the statement
+                call    H_SETS
                 ld      ix,$0179
                 jr      g8_assign
 ex_vpoke:

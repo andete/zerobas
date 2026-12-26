@@ -19,12 +19,6 @@
 ; ===========================================================================
 ; (eoi_err5, ON INTERVAL=0's ERR 5, is not here either: basic/trapstmt.asm
 ; jumps to err_illegal itself.)
-ex_donothing    equ     err_illegal
-    IF NOT DEFINED MSX2_BASIC
-ex_set          equ     err_illegal          ; SET does something from the MSX2 on (basic/graphics.asm)
-    ENDIF
-                                ; (from basic/interp.asm)
-ev_f_attr       equ     err_illegal
                                 ; (from basic/interp.asm)
                                 ; (from basic/graphics.asm)
 ; (strig_illegal, STRIG(n) / KEY(n)'s ERR 5, is not here either.)

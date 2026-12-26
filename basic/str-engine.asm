@@ -400,7 +400,7 @@ EV_FF_N         equ     48                  ; the $FF functions
                 dw      err_syntax          ; $E6 no operand
                 dw      ev_f_varptr         ; $E7 VARPTR
                 dw      ev_f_csrlin         ; $E8 CSRLIN
-                dw      ev_f_attr           ; $E9 ATTR$: tokenised, then Illegal function call
+                dw      ev_f_attr           ; $E9 ATTR$: an extension's
                 dw      str_dski            ; $EA DSKI$
                 dw      err_syntax          ; $EB no operand
                 dw      str_fn_inkey        ; $EC INKEY$

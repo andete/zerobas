@@ -674,6 +674,22 @@ romid:
                 include "video_shared.asm"
                 include "debug.asm"
 
+;--------------------------------
+; $0132 CHGCAP
+; Function : Alternates the CAP lamp status
+; Input    : A  - #00 is lamp on
+;             not #00 is lamp off
+; Registers: AF
+; Output   : A  - the PPI command written: $0C (lamp on) or $0D (lamp off)
+chgcap:
+                and     a
+                ld      a,$0C           ; PPI command: reset port C bit 6, lamp on
+                jr      z,chgcap_out
+                inc     a               ; $0D: set bit 6, lamp off
+chgcap_out:     out     (PPI_REGS),a
+                ret
+
+
 ; $0000 CHKRAM
 ; Function : Tests RAM and sets RAM slot for the system
 ; Registers: All
@@ -2415,6 +2431,7 @@ fnksb:
 ;            line's row, the rows above it first scroll up one, and the
 ;            cursor with them. SCREEN 2 and up: only CNSDFG is set.
 dspfnk:
+                call    H_DSPF
         IF VDP != TMS99X8
                 push    ix              ; the sub-ROM's DSPFNK
                 ld      ix,$011D
@@ -2496,6 +2513,7 @@ dspfnk_first:
 ; Registers: All
 ; Remark   : SCREEN 2 and up: only CNSDFG is cleared.
 erafnk:
+                call    H_ERAF
                 xor     a
                 call    fnk_span        ; A = CRTCNT
                 call    inlin_linttb
@@ -3042,21 +3060,6 @@ calc_queue_address:
                 ld      c,a
                 ld      b,0
                 add     hl,bc
-                ret
-
-;--------------------------------
-; $0132 CHGCAP
-; Function : Alternates the CAP lamp status
-; Input    : A  - #00 is lamp on
-;             not #00 is lamp off
-; Registers: AF
-; Output   : A  - the PPI command written: $0C (lamp on) or $0D (lamp off)
-chgcap:
-                and     a
-                ld      a,$0C           ; PPI command: reset port C bit 6, lamp on
-                jr      z,chgcap_out
-                inc     a               ; $0D: set bit 6, lamp off
-chgcap_out:     out     (PPI_REGS),a
                 ret
 
 ;--------------------------------

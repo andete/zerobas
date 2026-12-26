@@ -1072,6 +1072,9 @@ dspfnk_first:
                 jr      dspfnk_key
 
 ;-------------------------------------
+; The main ROM's DSPFNK, which calls the hook H.DSPF and then comes here.
+dspfnk_main:
+                ld      ix,$00CF
 ; Calls IX in the main ROM and turns interrupts on.
 call_main:
                 ld      iy,(EXPTBL-1)
@@ -1867,11 +1870,11 @@ clrtxt_clear:                           ; an interrupt comes during LD A,I
                 ld      a,(CNSDFG)
                 or      a
         IF VDP = V9958
-                call    nz,dspfnk
+                call    nz,dspfnk_main
                 pop     bc
         ELSE
                 pop     bc
-                jp      nz,dspfnk
+                jp      nz,dspfnk_main
         ENDIF
                 bit     2,c             ; P/V as it was
                 ret     nz
@@ -3030,7 +3033,7 @@ setscr:
                 ld      c,$29
                 call    redclk
                 rra
-                call    c,dspfnk
+                call    c,dspfnk_main
                 ld      hl,setscr_text
 ; Prints the string at HL, up to a 0, or up to two spaces and then a new line.
 print_line:

@@ -152,7 +152,7 @@ hrunc_tail:
                 ld      (BASENT_REQ + 1), a ; the mark, cleared
                 jr      hrt_plain
 hrt_find:
-                call    boot_cpu            ; a turbo R's processor, then auto_find. CF: no disk, a bad boot
+                call    boot_cpu            ; auto_find, and a turbo R's processor. CF: no disk, a bad boot
                                             ; sector, or no AUTOEXEC.BAS; A = 0 when found
                 ld      hl, DSK_STAMP + 1   ; the look-up's reads set 256 interrupts back (CF kept): the first
                 dec     (hl)                ; DSKCHG after start-up reads the disk, as on the references

@@ -72,16 +72,10 @@ cgt_low:                                    ; below a space: TAB and LF are skip
 ; The destination test is outdo_dest (basic/biosfnk.asm).
 outdo:
                 push    af
-                call    H_OUTD              ; the published hook (a RET by default)
+                call    H_OUTD              ; the published hooks (each a RET by default)
+                call    H_ISFL
                 pop     af
                 jp      outdo_dest
-
-; zb_chget -- waits for a key without a cursor of CHGET's own, and takes it. CHSNS keeps the key line as SHIFT is.
-zb_chget:
-                call    CHSNS
-                jp      nz,CHGET            ; a key is waiting: CHGET takes it
-                halt                        ; (CHSNS enabled interrupts)
-                jr      zb_chget
 
     IF $ > $0200
                 db      ISLAND_BEFORE_JUMPTABLE_OVERRAN_0200__IT_WOULD_OVERWRITE_CBIOS

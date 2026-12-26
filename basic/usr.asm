@@ -69,6 +69,15 @@ usi_dflt:
                 ret
 
 ; usr_ret (the USR routine's return, ev_usr's continuation) sits here to fill the pad in front of the FRMQNT pin.
+; ATTR$ is an extension's: HL = the text, on the word, A = the word's token. The extension drops the word under H.ATTR and returns with its
+; value in DAC, the type in VALTYP and HL behind what it read. Evidence: evidence/hookadd_probe.out.
+attr_hook:
+                ld      a,ATTR_TOKEN
+                call    H_ATTR
+                jp      err_illegal
+ev_f_attr:
+                call    attr_hook
+                push    hl
 usr_ret:
                 call    usr_value
                 pop     hl                  ; the text

@@ -18,6 +18,7 @@
         WRRES, NEWPAD / GTPAD 0-11 and GTPDL doing nothing, the cassette entries as stubs.
       🧭 **JOOST 2026-12-22: yes.** The first target: MSX2+ C-BIOS on turbo R hardware with the list above, one
         Japanese machine (both turbo Rs are Japanese). Left out: MSX-DOS 2, MSX-MIDI and the TC8566AF.
+        MSX-MIDI came after all on 2026-12-23: the port in the machine, $002E, and the BIOS's interrupt part, as the FS-A1GT.
       ✅ PART 1 DONE 2026-12-22 (`make msxtr-acceptance`): the target (cbios/src/main_msxtr_jp.asm, sub_msxtr.asm, turbor.asm), the machine
         zerobas_CBIOS_MSXTR_JP[_DISK], CHGCPU, GETCPU, the start-up ending in R800 DRAM mode, a restart through $0000, port $F4 with
         RDRES / WRRES, NEWPAD / GTPAD 0-11, GTPDL and the cassette stubs. zerobas-dos and MSX-DOS 1 start from a disk on the R800.

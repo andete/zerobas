@@ -263,6 +263,7 @@ init_vdp:
 ; Uploads the font at CGPNT to the VRAM address in CGPBAS: in one block from
 ; page 0 of the main ROM, where C-BIOS's own font is, else byte by byte.
 init_font:
+                call    H_INIP
                 ld      hl,CGPNT
                 ld      a,(EXPTBL)
                 cp      (hl)

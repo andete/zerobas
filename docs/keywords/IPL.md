@@ -4,7 +4,7 @@ SPDX-License-Identifier: BSD-2-Clause
 -->
 <!-- example: reference=VG-8020 disk=no -->
 
-# `IPL` — a reserved word that is always refused
+# `IPL` — a word for an extension
 
 > **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
 > errors ✓ · RAM usage not yet proven · every error ✓. No known divergence.
@@ -13,9 +13,9 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ## Summary
 
-On an MSX1, `IPL` is a keyword with no job. BASIC recognises the word and
-then refuses it: every statement that starts with `IPL` is `Illegal function
-call` (error 5), whatever follows. The Philips VG-8020 does this, and so does
+BASIC has no `IPL` of its own. A cartridge or a program can add one through the
+hook H.IPL ([how](../concepts/extension-hooks.md)). Without that, every statement
+that starts with `IPL` is `Illegal function call` (error 5), whatever follows. The Philips VG-8020 does this, and so does
 the National CF-3300 with its disk system. zerobas does the same on both its
 builds. [`SET`](SET.md) and [`CMD`](CMD.md) are the same kind of word.
 
@@ -25,7 +25,7 @@ builds. [`SET`](SET.md) and [`CMD`](CMD.md) are the same kind of word.
 IPL [<anything>]
 ```
 
-There is no form that does something.
+Without an extension there is no form that does something.
 
 ## Details
 
@@ -81,12 +81,13 @@ The one rung not yet proven is **RAM usage**.
 ## Where it lives
 
 - The word is in the keyword table, [basic/kwtable.inc](../../basic/kwtable.inc).
-- Its statement handler is `ex_donothing` in
-  [basic/interp.asm](../../basic/interp.asm) — another name for the shared
-  error-5 tail `gb_illegal`, used by `SET` and `CMD` as well.
+- Its row in the statement table ([basic/field.asm](../../basic/field.asm)) is the
+  hook H.IPL itself; the run loop puts `Illegal function call` under it.
 
 ## Tests that cover it
 
+- `make cartentry-acceptance` — an extension that takes the hook, on all four
+  generations.
 - `make kwsweep` — `IPL` against the references, its error row, and the check
   that the stored program's bytes match the reference's.
 - `make kwram` — the RAM-usage comparison.

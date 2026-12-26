@@ -2242,6 +2242,7 @@ evidence/basent_return.out	daf15c8de46e	evidence/basent_return_probe.py	National
 evidence/basent_return_probe.py	daf15c8de46e				n/a	
 evidence/basentrun_nowaste.out	f067c19c4b61				unknown	
 evidence/basfcbhid_probe.py	ea33ef396a2b				n/a	
+evidence/basic20vs21.out		the four commands below, each with a real MSX2 with BASIC 2.0 (Sony HB-F700P) beside one with 2.1 (Philips NMS 8250); 2026-12-26		Sony_HB-F700P,Philips_NMS_8250	stated	file
 evidence/basic_random.out	5e1bce359b6b	evidence/basic_random.py	2000 1500		stated	file
 evidence/basic_random.py	5e1bce359b6b				n/a	
 evidence/basic_sizes.out	870c0f5c74fc	evidence/basic_sizes.py			inferred	name
@@ -2905,6 +2906,8 @@ evidence/disk_reach.py	26adfa877475				n/a
 evidence/disk_sizemap.py	26adfa877475				n/a	
 evidence/diskalias_after.out	e98624bdadc5				unknown	
 evidence/diskalias_probe.out	e98624bdadc5				unknown	
+evidence/diskbasic2_probe.out		evidence/diskbasic2_probe.py			stated	file
+evidence/diskbasic2_probe.py					n/a	
 evidence/diskcarve_dupspan.out	10cc15b3e407				unknown	
 evidence/diskcarve_jr.out	68a6d298679e				unknown	
 evidence/diskcarve_ngram.out	b11c502366f8				unknown	
@@ -3326,6 +3329,8 @@ evidence/flowspeed_run.out	2d8ff6cd421f	evidence/flowspeed_probe.py		Philips_VG_
 evidence/flowtail_after.out	44ab6477bbb5				unknown	
 evidence/flowtail_probe.py	ebac843547ee				n/a	
 evidence/flowtail_sep.out	ebac843547ee				unknown	
+evidence/fmbasic_probe.out		evidence/fmbasic_probe.py	Panasonic_FS-A1WX Panasonic_FS-A1WSX Panasonic_FS-A1GT Philips_NMS_8250 zerobas_MSX2P_JP zerobas_MSXTR_JP		stated	file
+evidence/fmbasic_probe.py					n/a	
 evidence/fmpac_probe.out	1989bad72dc7	evidence/fmpac_probe.py			stated	file
 evidence/fmpac_probe.py	1989bad72dc7				n/a	
 evidence/fmt_fillmap.py	8c7b9fd9976e				n/a	
@@ -3555,6 +3560,8 @@ evidence/holecheck_firstrun.out	460b94d1f521				unknown
 evidence/holecheck_probe.out	b4a1b019a301	evidence/holecheck_probe.py			inferred	name
 evidence/holecheck_probe.py	b4a1b019a301				n/a	
 evidence/homekey_probe.py	a4528b25f765				n/a	
+evidence/hookadd_probe.out		evidence/hookadd_probe.py	Philips_VG_8020 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1GT		stated	file
+evidence/hookadd_probe.py					n/a	
 evidence/hookcensus_probe.py	554f137348cc				n/a	
 evidence/hookclaim_probe.py	e0e55d70f3fa				n/a	
 evidence/hookclaim_run.out	e0e55d70f3fa				unknown	

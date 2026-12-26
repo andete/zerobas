@@ -9,8 +9,6 @@
                 include "basic/lineseg.asm"
     ENDIF
 ; DRAW and PLAY's parts here
-MCL_PART        defl    25
-                include "basic/mcl.asm"
 MCL_PART        defl    46
                 include "basic/mcl.asm"
     IF NOT DEFINED MSX2_BASIC
@@ -19,7 +17,7 @@ MCL_PART        defl    24
 MCL_PART        defl    42
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    7
+MCL_PART        defl    25
                 include "basic/mcl.asm"
 MCL_PART        defl    49
                 include "basic/mcl.asm"

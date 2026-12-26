@@ -70,12 +70,10 @@ EXPECTED = [
     ('BSAVE_TOKEN', 'ex_bsave'),
     ('SAVE_TOKEN', 'ex_save'),
     ('FILES_TOKEN', 'ex_files'),
-    # SET / IPL / CMD are tokenised and then refused on sight (ERR 5, tail
-    # unparsed) on both references, so all three share one handler:
-    # `ex_donothing`, a 0-byte `equ` alias of `err_illegal`.
-    ('SET_TOKEN', 'ex_donothing'),
-    ('IPL_TOKEN', 'ex_donothing'),
-    ('CMD_TOKEN', 'ex_donothing'),
+    # SET, IPL and CMD are an extension's on an MSX1: the row is the hook.
+    ('SET_TOKEN', 'ex_set'),
+    ('IPL_TOKEN', 'ex_ipl'),
+    ('CMD_TOKEN', 'ex_cmd'),
     ('MERGE_TOKEN', 'ex_merge'),
     ('OPEN_TOKEN', 'ex_open'),
     ('INPUT_TOKEN', 'ex_input'),

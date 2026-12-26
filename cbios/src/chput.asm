@@ -533,6 +533,7 @@ chput_remove_cursor:
                 cp      1
                 ret     nz
 chput_undraw_cursor:
+                call    H_ERAC
                 ld      a,(SCRMOD)              ; Are we in text mode?
                 cp      2
                 ret     nc
@@ -548,6 +549,7 @@ chput_restore_cursor:
                 cp      1
                 ret     nz
 chput_draw_cursor:
+                call    H_DSPC
                 ld      a,(SCRMOD)
                 cp      2
                 ret     nc

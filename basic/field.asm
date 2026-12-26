@@ -289,9 +289,9 @@ stmt_table:
                 dw      ex_set            ; $D2 SET_TOKEN
                 dw      ex_name           ; $D3 NAME_TOKEN
                 dw      ex_kill           ; $D4 KILL_TOKEN
-                dw      ex_donothing      ; $D5 IPL_TOKEN
+                dw      ex_ipl            ; $D5 IPL_TOKEN
                 dw      ex_copy           ; $D6 COPY_TOKEN
-                dw      ex_donothing      ; $D7 CMD_TOKEN
+                dw      ex_cmd            ; $D7 CMD_TOKEN
                 dw      ex_locate         ; $D8 LOCATE_TOKEN
     IF ($ - stmt_table) != 2 * STMT_TABLE_ROWS
                 db      STMT_TABLE_IS_NOT_ONE_ROW_PER_TOKEN_81_TO_D8__A_ROW_IS_MISSING_OR_DOUBLED

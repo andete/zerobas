@@ -65,6 +65,11 @@ ex_field        equ     H_FIELD
 ex_dsko         equ     H_DSKO
 ex_lset         equ     H_LSET
 ex_rset         equ     H_RSET
+ex_ipl          equ     H_IPL               ; IPL, CMD and an MSX1's SET are an extension's (evidence/hookadd_probe.out)
+ex_cmd          equ     H_CMD
+    IF NOT DEFINED MSX2_BASIC
+ex_set          equ     H_SETS
+    ENDIF
 ex_lfiles:
                 ld      bc,err_illegal
                 push    bc

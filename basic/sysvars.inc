@@ -398,23 +398,18 @@ MAX_TOKEN       equ     $CD     ; MAX — 1st half of MAXFILES (statement: MAX F
 ; NAME has the same value as BASIC_ID ($D3) but a different namespace: this is a
 ; keyword token in the crunch stream, BASIC_ID a cassette file-format byte.
 NAME_TOKEN      equ     $D3     ; NAME "old" AS "new" — rename a file (statement)
-; --- D-DONOTHING3: SET / IPL / CMD (2026-09-08) ------------------------------
-; Three statement words the reference tokenises and then refuses on sight: `SET`,
-; `IPL` and `CMD` all raise ERR 5 (Illegal function call), and so do `SET ZZZ QQQ` /
-; `IPL ZZZ QQQ`, so the tail is never parsed and there is no verb. The cost is three
-; stmt_table rows. They are reserved in plain MSX BASIC too (the diskless VG-8020
-; answers ERR 5 to all three and to `SET=1`).
-; Evidence: evidence/donothing_probe.py.
-SET_TOKEN       equ     $D2     ; SET — tokenised, then ERR 5 (no verb)
-IPL_TOKEN       equ     $D5     ; IPL — tokenised, then ERR 5 (no verb)
-CMD_TOKEN       equ     $D7     ; CMD — tokenised, then ERR 5 (no verb)
+; Statements an extension adds through H.SETS, H.IPL and H.CMD. Without one each is Illegal function call, whatever follows;
+; from the MSX2 on SET has statements of its own. Evidence: evidence/hookadd_probe.out, evidence/donothing_probe.py.
+SET_TOKEN       equ     $D2
+IPL_TOKEN       equ     $D5
+CMD_TOKEN       equ     $D7
 ; --- D-ATTRFN: ATTR$ (2026-09-08) -------------------------------------------
 ; The fourth do-nothing word, a function rather than a statement, so it is an arm in
 ; `ev_f` (basic/expr.asm). `PRINT ATTR$`, `A$=ATTR$` and `A$=ATTR$(0)` raise ERR 5;
 ; `ATTR$="Z"` raises ERR 2 (a token is not an l-value), because the assignment
 ; reaches exec_stmt with a leading token that is in no stmt_table row. (measured on both references)
 ; Evidence: evidence/attr_probe.py.
-ATTR_TOKEN      equ     $E9     ; ATTR$ — tokenised, then ERR 5 (no function)
+ATTR_TOKEN      equ     $E9     ; ATTR$ — an extension's; without one Illegal function call
 DSKI_TOKEN      equ     $EA     ; DSKI$(d,s): read sector s into the buffer at (DSKBUF_PTR);
                                 ; the VALUE is the empty string
 DSKO_TOKEN      equ     $D1     ; DSKO$ d,s: write that buffer to sector s (statement only)

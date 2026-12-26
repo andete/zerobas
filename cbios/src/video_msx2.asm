@@ -204,19 +204,15 @@ init_vdp:
 ;          Z set: the main ROM's CLS does nothing with Z clear; the sub
 ;          ROM's CLS ignores the Z flag.
 ; Changes: AF, BC, DE
-; In SCREEN 0 and 1 the main ROM's CLS draws the function key line again
-; when it is on.
+; The sub-ROM's CLS draws the function key line again when it is on.
 cls_z:
                 ret     nz
 cls:
                 push    hl
                 push    ix
-                ld      ix,$0115        ; CLS in the sub-ROM
+                ld      ix,$0115        ; CLS in the sub-ROM, with the function key line
                 call    extrom
                 pop     ix
-                ld      a,(SCRMOD)
-                cp      2
-                call    c,fnksb         ; SCREEN 0, 1: the function key line
                 pop     hl
                 ret
 

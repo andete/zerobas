@@ -1,0 +1,221 @@
+# command: python3 evidence/hookadd_probe.py Philips_VG_8020 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1GT
+== Philips_VG_8020
+n CMD
+     => Ok / CMD / * / Ok
+n CMD X,1:PRINT 5
+     => Ok / CMD X,1:PRINT 5 / * 5 / Ok
+n 10 CMD X:PRINT 5 | 20 IPL B:IPL | RUN
+     => Ok / 10 CMD X:PRINT 5 / 20 IPL B:IPL / RUN / * 5 / ** / Ok
+n IF 1 THEN CMD A:IPL B
+     => Ok / IF 1 THEN CMD A:IPL B / ** / Ok
+n SET
+     => Ok / SET / * / Ok
+n SET X:PRINT 5
+     => Ok / SET X:PRINT 5 / * 5 / Ok
+n SET BEEP 1,1:PRINT 5
+     => Ok / SET BEEP 1,1:PRINT 5 / * 5 / Ok
+n 10 FOR I=1 TO 3:SET I:CMD:NEXT | RUN
+     => Ok / 10 FOR I=1 TO 3:SET I:CMD:NEXT / RUN / ****** / Ok
+n PRINT ATTR$;5
+     => Ok / PRINT ATTR$;5 / 1234  5 / Ok
+n A=ATTR$+1:PRINT A
+     => Ok / A=ATTR$+1:PRINT A / 1235 / Ok
+n PRINT 2*(ATTR$-1)
+     => Ok / PRINT 2*(ATTR$-1) / 2466 / Ok
+n A$=ATTR$
+     => Ok / A$=ATTR$ / Type mismatch / Ok
+s PRINT ATTR$;"Q"
+     => Ok / PRINT ATTR$;"Q" / XYZQ / Ok
+s A$=ATTR$:PRINT A$
+     => Ok / A$=ATTR$:PRINT A$ / XYZ / Ok
+s PRINT "A"+ATTR$+"B"
+     => Ok / PRINT "A"+ATTR$+"B" / AXYZB / Ok
+s PRINT LEN(ATTR$)
+     => Ok / PRINT LEN(ATTR$) / 3 / Ok
+s A=ATTR$
+     => Ok / A=ATTR$ / Type mismatch / Ok
+g CMD 3:PRINT 5
+     => Ok / CMD 3:PRINT 5 / C 5 / Ok
+g A=2:SET A+1:IPL &H4
+     => Ok / A=2:SET A+1:IPL &H4 / CD / Ok
+g 10 CMD 5 | 20 IPL 2+3:PRINT 5 | RUN
+     => Ok / 10 CMD 5 / 20 IPL 2+3:PRINT 5 / RUN / EE 5 / Ok
+g CMD
+     => Ok / CMD / Missing operand / Ok
+g CMD 1,2
+     => Ok / CMD 1,2 / A / Syntax error / Ok
+g CMD 300
+     => Ok / CMD 300 / Illegal function call / Ok
+- CMD
+     => Ok / CMD / Illegal function call / Ok
+- IPL X
+     => Ok / IPL X / Illegal function call / Ok
+- PRINT ATTR$
+     => Ok / PRINT ATTR$ / Illegal function call / Ok
+- SET X
+     => Ok / SET X / Illegal function call / Ok
+== Philips_NMS_8250
+n CMD
+     => Ok / CMD / * / Ok
+n CMD X,1:PRINT 5
+     => Ok / CMD X,1:PRINT 5 / * 5 / Ok
+n 10 CMD X:PRINT 5 | 20 IPL B:IPL | RUN
+     => Ok / 10 CMD X:PRINT 5 / 20 IPL B:IPL / RUN / * 5 / ** / Ok
+n IF 1 THEN CMD A:IPL B
+     => Ok / IF 1 THEN CMD A:IPL B / ** / Ok
+n SET
+     => Ok / SET / * / Ok
+n SET X:PRINT 5
+     => Ok / SET X:PRINT 5 / * 5 / Ok
+n SET BEEP 1,1:PRINT 5
+     => Ok / SET BEEP 1,1:PRINT 5 / * 5 / Ok
+n 10 FOR I=1 TO 3:SET I:CMD:NEXT | RUN
+     => Ok / 10 FOR I=1 TO 3:SET I:CMD:NEXT / RUN / ****** / Ok
+n PRINT ATTR$;5
+     => Ok / PRINT ATTR$;5 / 1234  5 / Ok
+n A=ATTR$+1:PRINT A
+     => Ok / A=ATTR$+1:PRINT A / 1235 / Ok
+n PRINT 2*(ATTR$-1)
+     => Ok / PRINT 2*(ATTR$-1) / 2466 / Ok
+n A$=ATTR$
+     => Ok / A$=ATTR$ / Type mismatch / Ok
+s PRINT ATTR$;"Q"
+     => Ok / PRINT ATTR$;"Q" / XYZQ / Ok
+s A$=ATTR$:PRINT A$
+     => Ok / A$=ATTR$:PRINT A$ / XYZ / Ok
+s PRINT "A"+ATTR$+"B"
+     => Ok / PRINT "A"+ATTR$+"B" / AXYZB / Ok
+s PRINT LEN(ATTR$)
+     => Ok / PRINT LEN(ATTR$) / 3 / Ok
+s A=ATTR$
+     => Ok / A=ATTR$ / Type mismatch / Ok
+g CMD 3:PRINT 5
+     => Ok / CMD 3:PRINT 5 / C 5 / Ok
+g A=2:SET A+1:IPL &H4
+     => Ok / A=2:SET A+1:IPL &H4 / CD / Ok
+g 10 CMD 5 | 20 IPL 2+3:PRINT 5 | RUN
+     => Ok / 10 CMD 5 / 20 IPL 2+3:PRINT 5 / RUN / EE 5 / Ok
+g CMD
+     => Ok / CMD / Missing operand / Ok
+g CMD 1,2
+     => Ok / CMD 1,2 / A / Syntax error / Ok
+g CMD 300
+     => Ok / CMD 300 / Illegal function call / Ok
+- CMD
+     => Ok / CMD / Illegal function call / Ok
+- IPL X
+     => Ok / IPL X / Illegal function call / Ok
+- PRINT ATTR$
+     => Ok / PRINT ATTR$ / Illegal function call / Ok
+- SET X
+     => Ok / SET X / Syntax error / Ok
+== Sony_HB-F700P
+n CMD
+     => Ok / CMD / * / Ok
+n CMD X,1:PRINT 5
+     => Ok / CMD X,1:PRINT 5 / * 5 / Ok
+n 10 CMD X:PRINT 5 | 20 IPL B:IPL | RUN
+     => Ok / 10 CMD X:PRINT 5 / 20 IPL B:IPL / RUN / * 5 / ** / Ok
+n IF 1 THEN CMD A:IPL B
+     => Ok / IF 1 THEN CMD A:IPL B / ** / Ok
+n SET
+     => Ok / SET / * / Ok
+n SET X:PRINT 5
+     => Ok / SET X:PRINT 5 / * 5 / Ok
+n SET BEEP 1,1:PRINT 5
+     => Ok / SET BEEP 1,1:PRINT 5 / * 5 / Ok
+n 10 FOR I=1 TO 3:SET I:CMD:NEXT | RUN
+     => Ok / 10 FOR I=1 TO 3:SET I:CMD:NEXT / RUN / ****** / Ok
+n PRINT ATTR$;5
+     => Ok / PRINT ATTR$;5 / 1234  5 / Ok
+n A=ATTR$+1:PRINT A
+     => Ok / A=ATTR$+1:PRINT A / 1235 / Ok
+n PRINT 2*(ATTR$-1)
+     => Ok / PRINT 2*(ATTR$-1) / 2466 / Ok
+n A$=ATTR$
+     => Ok / A$=ATTR$ / Type mismatch / Ok
+s PRINT ATTR$;"Q"
+     => Ok / PRINT ATTR$;"Q" / XYZQ / Ok
+s A$=ATTR$:PRINT A$
+     => Ok / A$=ATTR$:PRINT A$ / XYZ / Ok
+s PRINT "A"+ATTR$+"B"
+     => Ok / PRINT "A"+ATTR$+"B" / AXYZB / Ok
+s PRINT LEN(ATTR$)
+     => Ok / PRINT LEN(ATTR$) / 3 / Ok
+s A=ATTR$
+     => Ok / A=ATTR$ / Type mismatch / Ok
+g CMD 3:PRINT 5
+     => Ok / CMD 3:PRINT 5 / C 5 / Ok
+g A=2:SET A+1:IPL &H4
+     => Ok / A=2:SET A+1:IPL &H4 / CD / Ok
+g 10 CMD 5 | 20 IPL 2+3:PRINT 5 | RUN
+     => Ok / 10 CMD 5 / 20 IPL 2+3:PRINT 5 / RUN / EE 5 / Ok
+g CMD
+     => Ok / CMD / Missing operand / Ok
+g CMD 1,2
+     => Ok / CMD 1,2 / A / Syntax error / Ok
+g CMD 300
+     => Ok / CMD 300 / Illegal function call / Ok
+- CMD
+     => Ok / CMD / Illegal function call / Ok
+- IPL X
+     => Ok / IPL X / Illegal function call / Ok
+- PRINT ATTR$
+     => Ok / PRINT ATTR$ / Illegal function call / Ok
+- SET X
+     => Ok / SET X / Syntax error / Ok
+== Panasonic_FS-A1GT
+n CMD
+     => Ok / CMD / * / Ok
+n CMD X,1:PRINT 5
+     => Ok / CMD X,1:PRINT 5 / * 5 / Ok
+n 10 CMD X:PRINT 5 | 20 IPL B:IPL | RUN
+     => Ok / 10 CMD X:PRINT 5 / 20 IPL B:IPL / RUN / * 5 / ** / Ok
+n IF 1 THEN CMD A:IPL B
+     => Ok / IF 1 THEN CMD A:IPL B / ** / Ok
+n SET
+     => Ok / SET / * / Ok
+n SET X:PRINT 5
+     => Ok / SET X:PRINT 5 / * 5 / Ok
+n SET BEEP 1,1:PRINT 5
+     => Ok / SET BEEP 1,1:PRINT 5 / * 5 / Ok
+n 10 FOR I=1 TO 3:SET I:CMD:NEXT | RUN
+     => Ok / 10 FOR I=1 TO 3:SET I:CMD:NEXT / RUN / ****** / Ok
+n PRINT ATTR$;5
+     => Ok / PRINT ATTR$;5 / 1234  5 / Ok
+n A=ATTR$+1:PRINT A
+     => Ok / A=ATTR$+1:PRINT A / 1235 / Ok
+n PRINT 2*(ATTR$-1)
+     => Ok / PRINT 2*(ATTR$-1) / 2466 / Ok
+n A$=ATTR$
+     => Ok / A$=ATTR$ / Type mismatch / Ok
+s PRINT ATTR$;"Q"
+     => Ok / PRINT ATTR$;"Q" / XYZQ / Ok
+s A$=ATTR$:PRINT A$
+     => Ok / A$=ATTR$:PRINT A$ / XYZ / Ok
+s PRINT "A"+ATTR$+"B"
+     => Ok / PRINT "A"+ATTR$+"B" / AXYZB / Ok
+s PRINT LEN(ATTR$)
+     => Ok / PRINT LEN(ATTR$) / 3 / Ok
+s A=ATTR$
+     => Ok / A=ATTR$ / Type mismatch / Ok
+g CMD 3:PRINT 5
+     => Ok / CMD 3:PRINT 5 / C 5 / Ok
+g A=2:SET A+1:IPL &H4
+     => Ok / A=2:SET A+1:IPL &H4 / CD / Ok
+g 10 CMD 5 | 20 IPL 2+3:PRINT 5 | RUN
+     => Ok / 10 CMD 5 / 20 IPL 2+3:PRINT 5 / RUN / EE 5 / Ok
+g CMD
+     => Ok / CMD / Missing operand / Ok
+g CMD 1,2
+     => Ok / CMD 1,2 / A / Syntax error / Ok
+g CMD 300
+     => Ok / CMD 300 / Illegal function call / Ok
+- CMD
+     => Ok / CMD / Illegal function call / Ok
+- IPL X
+     => Ok / IPL X / Illegal function call / Ok
+- PRINT ATTR$
+     => Ok / PRINT ATTR$ / Illegal function call / Ok
+- SET X
+     => Ok / SET X / Syntax error / Ok

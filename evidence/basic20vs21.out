@@ -1,0 +1,21 @@
+# command: the four commands below, each with a real MSX2 with BASIC 2.0 (Sony HB-F700P) beside one with 2.1 (Philips NMS 8250); 2026-12-26
+# The result: the RAM disk (basicversion_probe.out) is the only difference found. What else differed came from the drive, the country or the video memory.
+python3 probes/basic/basic_probe_kwsweep.py --machine Sony_HB-F700P --disk-machine Sony_HB-F700P --zb-machine Philips_NMS_8250
+    999 rows run, 994 scored, 0 different; 5 weak rows not scored, the same too; 9 not run (a joystick rig, a window, a waiting key)
+python3 probes/programs/run_programs.py --pair Sony_HB-F700P Philips_NMS_8250
+    52 programs, 2 different: PRINT USING with a currency sign (the HB-F700P is a German machine)
+python3 evidence/hookset_probe.py Sony_HB-F700P Philips_NMS_8250
+    90 typed lines, 0 different in which hooks BASIC calls; 6 lines that go to the drive and 2 to the printer were cut off by the clock at another moment
+python3 evidence/{scrstmt2,vdpstmt2,setstmt2,sprstmt2,copystmt2,copydisk2,drawstmt2,keystmt2}_probe.py --check Sony_HB-F700P
+    2188 lines, 0 different; the one that setstmt2_probe prints for the prompt is its own reading: the answer is `Yes?` and `Ok` on every machine
+python3 evidence/setstmt2_probe.py --check MACHINE, two more of each version
+    Canon V-25, Sony HB-F900 (2.0), Philips NMS 8245, NMS 8255 (2.1): only the order of day, month and year in SET DATE and GET DATE, which is the
+    country's, and on the Canon SET PAGE 2 and 3, which its smaller video memory does not have
+# Seconds for nine loops, by the emulated clock
+#                      FOR     SIN  string   PRINT  LOCATE    INT%    PEEK    LINE     BOX
+2.1 NMS 8250         6.199   8.876   2.106   4.203   1.170   2.295   2.602   0.343   1.098
+2.1 NMS 8245         6.201   8.882   2.105   4.205   1.172   2.296   2.610   0.343   1.099
+2.0 HB-F700P         6.186   8.862   2.100   4.222   1.170   2.292   2.599   0.353   1.101
+2.0 V-25             5.855   8.385   1.988   3.978   1.106   2.169   2.459   0.323   1.156
+2.0 HB-F1XD          6.089   8.720   2.068   4.133   1.152   2.254   2.558   0.337   1.155
+2.0 VG-8230          6.197   8.873   2.104   4.201   1.172   2.295   2.612   0.342   1.099

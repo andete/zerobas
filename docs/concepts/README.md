@@ -43,6 +43,7 @@ page lists where zerobas still differs.
 | [The graphics calls](graphics-calls.md) | pixels, the graphics cursor and PAINT in the BIOS |
 | [The sound calls](sound-calls.md) | the PSG, PLAY's queues and the 1-bit port in the BIOS |
 | [The input calls](input-calls.md) | the key matrix, joysticks and CTRL+STOP in the BIOS |
+| [Adding to BASIC through its hooks](extension-hooks.md) | a statement of your own for `CMD`, `IPL`, `SET` or `ATTR$`; the hooks of the screen |
 | [The interpreter entries](interpreter-entries.md) | BASIC's text and value helpers in the BIOS table |
 
 ## Storage

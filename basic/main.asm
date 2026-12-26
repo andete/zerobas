@@ -160,6 +160,13 @@ ms_todbl:
 
                 include "basic/paint.asm"
 
+; zb_chget -- waits for a key without a cursor of CHGET's own, and takes it. CHSNS keeps the key line as SHIFT is.
+zb_chget:
+                call    CHSNS
+                jp      nz,CHGET            ; a key is waiting: CHGET takes it
+                halt                        ; (CHSNS enabled interrupts)
+                jr      zb_chget
+
 ; Low-region overflow guard: it must not reach the $4000 header. An
 ; overrun would make the `ds` below negative (pasmo warns and emits nothing), so
 ; assert first: the undefined symbol gives a clean ERROR whose name is the diagnostic.
@@ -169,8 +176,10 @@ ms_todbl:
 ; Measurement label: low-region free = $4000 - __MEAS_LOW_END. Emits no bytes.
 __MEAS_LOW_END:
 ; DRAW and PLAY's parts here
-    IF NOT DEFINED MSX2_BASIC
 MCL_PART        defl    7
+                include "basic/mcl.asm"
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    25
                 include "basic/mcl.asm"
     ELSE
 MCL_PART        defl    23

@@ -1,0 +1,41 @@
+# command: python3 evidence/diskbasic2_probe.py
+== Panasonic_FS-A1GT: Disk BASIC version 2.01
+   Ok / CALL RAMDISK(100,A):PRINT A / 112 / Ok
+   Ok / SAVE"H:T.BAS" / Ok
+   Ok / CALL MKDIR("H:X") / Ok
+   Ok / CALL CHDIR("H:X") / Ok
+   Ok / CALL CHDIR("H:¥") / Ok
+   Ok / CALL RMDIR("H:X") / Ok
+   Ok / CALL CHDRV("H:") / Ok
+== Panasonic_FS-A1ST: Disk BASIC version 2.01
+   Ok / CALL RAMDISK(100,A):PRINT A / 96 / Ok
+   Ok / SAVE"H:T.BAS" / Ok
+   Ok / CALL MKDIR("H:X") / Ok
+   Ok / CALL CHDIR("H:X") / Ok
+   Ok / CALL CHDIR("H:¥") / Ok
+   Ok / CALL RMDIR("H:X") / Ok
+   Ok / CALL CHDRV("H:") / Ok
+== Panasonic_FS-A1WSX: Disk BASIC version 1.0
+   Ok / CALL RAMDISK(100,A):PRINT A / Syntax error / Ok
+   Ok / SAVE"H:T.BAS" / Bad drive name / Ok
+   Ok / CALL MKDIR("H:X") / Syntax error / Ok
+   Ok / CALL CHDIR("H:X") / Syntax error / Ok
+   Ok / CALL CHDIR("H:¥") / Syntax error / Ok
+   Ok / CALL RMDIR("H:X") / Syntax error / Ok
+   Ok / CALL CHDRV("H:") / Syntax error / Ok
+== Philips_NMS_8250: Disk BASIC version 1.0
+   Ok / CALL RAMDISK(100,A):PRINT A / Syntax error / Ok
+   Ok / SAVE"H:T.BAS" / Bad drive name / Ok
+   Ok / CALL MKDIR("H:X") / Syntax error / Ok
+   Ok / CALL CHDIR("H:X") / Syntax error / Ok
+   Ok / CALL CHDIR("H:\") / Syntax error / Ok
+   Ok / CALL RMDIR("H:X") / Syntax error / Ok
+   Ok / CALL CHDRV("H:") / Syntax error / Ok
+== Sony_HB-F700P: Disk BASIC version 1.0
+   Ok / CALL RAMDISK(100,A):PRINT A / Syntax error / Ok
+   Ok / SAVE"H:T.BAS" / Bad drive name / Ok
+   Ok / CALL MKDIR("H:X") / Syntax error / Ok
+   Ok / CALL CHDIR("H:X") / Syntax error / Ok
+   Ok / CALL CHDIR("H:\") / Syntax error / Ok
+   Ok / CALL RMDIR("H:X") / Syntax error / Ok
+   Ok / CALL CHDRV("H:") / Syntax error / Ok

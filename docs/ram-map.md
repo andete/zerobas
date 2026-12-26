@@ -33,7 +33,7 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **186** in the MSX standard work area at or above `$F380`.
+* **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **189** in the MSX standard work area at or above `$F380`.
 * **disk** — 108 declared addresses in this project's own workspace `$E000..$F37F` (103 with a machine-readable width), plus **83** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
@@ -384,12 +384,15 @@ extents the standard already fixes would be noise, not rigour.
 | `$FD9F` |  | `disk` | `HOOK_LO/H_TIMI` | the timer interrupt: the motor's switch-off (ms_timi), then the earlier claim |  |
 | `$FDEF` |  | `basic` | `H_DSKO/ex_dsko` | DSKO$ handler -- the CF-3300 claims $FDEF and does |  |
 | `$FDEF` |  | `disk` | `H_DSKO` | DSKO$. Black-box on the CF-3300: un-claiming $FDEF |  |
+| `$FDF4` |  | `basic` | `ex_set` |  |  |
 | `$FDF9` |  | `basic` | `H_NAME/ex_name` | NAME handler |  |
 | `$FDF9` |  | `disk` | `H_NAME` | NAME (channel verbs) |  |
 | `$FDFE` |  | `basic` | `H_KILL/ex_kill` | KILL handler |  |
 | `$FDFE` |  | `disk` | `H_KILL` | KILL |  |
+| `$FE03` |  | `basic` | `ex_ipl` | IPL, CMD and an MSX1's SET are an extension's (evidence/hookadd_probe.out) |  |
 | `$FE08` |  | `basic` | `H_COPY` | COPY handler (the standard slot) |  |
 | `$FE08` |  | `disk` | `H_COPY` | COPY |  |
+| `$FE0D` |  | `basic` | `ex_cmd` |  |  |
 | `$FE12` |  | `basic` | `H_DSKF` | DSKF handler |  |
 | `$FE12` |  | `disk` | `H_DSKF` | DSKF |  |
 | `$FE17` |  | `basic` | `H_DSKI` | DSKI$ handler |  |
