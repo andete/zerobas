@@ -3746,7 +3746,8 @@ pad_font:
                 ds      $23bf - $
                 jp      BDOS            ; $23BF: the disk ROM needs page 0 here
         IF DEFINED MERGED_BASIC
-                jp      zb_error        ; $23C2: E = a BASIC error number
+                ld      ix,zb_error     ; $23C2: E = a BASIC error number. Page 1 may hold the caller, a cartridge:
+                jp      $0159           ; CALBAS brings BASIC there
         ELSE
                 call    H_ERRO          ; $23C2: E = a BASIC error number
                 ld      de,str_file_error
