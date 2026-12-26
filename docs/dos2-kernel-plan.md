@@ -18,6 +18,9 @@ MSXDOS2.SYS and COMMAND2.COM.
 - It needs an MSX2 or later with at least 128 KB of mapped RAM.
 - Not in scope: FAT16, hard disks, other floppy controllers than the ones we have.
 - What the kernel and MSXDOS2.SYS ask of each other is measured by zerobas-dos. Its results are used here, not measured again.
+- **ROM**: 64 KB, 16 KB banks in page 1, switched at `$7FF0`.
+- **Machines**: a separate DOS 2 ROM without a floppy driver beside the present `disk.rom`, as a cartridge on MSX2 and MSX2+, built in on the turbo R.
+- **Memory**: our buffers and work area in page 3 lie where the reference has them.
 
 ## Sources
 
@@ -112,7 +115,7 @@ Where a measurement differs from System 2.00:
 
 **What makes a stand-in MSXDOS2.SYS and the original COMMAND2.COM run is published**: zerobas-dos ran them on all three kernels through
 `$F37D`, `EXTBIO`, `DISKVECT` (`$F323`) and `BREAKVECT` (`$F325`) only. The original MSXDOS2.SYS also calls the kernel at entries that no
-document names (`KDSK_VECT` and `KAB_VECT` are named, without an address). See question 5.
+document names (`KDSK_VECT` and `KAB_VECT` are named, without an address). See question 3.
 
 ### (d) Disk BASIC 2
 
@@ -159,9 +162,9 @@ its files cannot be included as they are, and it is not rearranged for this. Wha
 
 New code goes in `disk2/`, with its own build rule and its own pages.
 
-## Proposal: ROM and machines
+## ROM and machines
 
-For Joost to decide (questions 1 and 2).
+Decided (above); the bank contents are a proposal.
 
 **The kernel is a ROM of its own, without a floppy driver, next to the present `disk.rom`.** The rule "one disk ROM for every generation" then stays
 true as it is; the DOS 2 ROM is an addition.
@@ -195,9 +198,11 @@ and one constant, a second build for it is cheap later. In openMSX, the cartridg
 
 - Cells that are published, or that the DOS 1 references use for the same purpose, keep that purpose: `$F323`, `$F325`, `$F341`-`$F344`, `$F37D`, `$FB20`, `$FB21`, `$FFCA`.
 - The jump table goes to `$F200`, as on all three kernels.
-- Everything else of ours goes into the kernel's own data segment, or into the area claimed by lowering `HIMEM`. The aim is the references'
-  `HIMEM`: `$E7F5` on 2.20, as measured when MSXDOS2.SYS starts.
-- A cell outside that is asked for first.
+- Our page-3 buffers and stacks lie where the reference has them. Each place is measured before it is used, from what our own code may see: the stack
+  pointer inside our `DISKVECT` routine, the addresses and buffers that published calls return, `HIMEM`. System code in RAM is not read.
+- `HIMEM` equals the reference's: `$E7F5` on 2.20, as measured when MSXDOS2.SYS starts.
+- What lies in the kernel's own data segment is seen by no program, so its layout there is ours.
+- Where a place cannot be measured, or the kernels differ, Joost is asked first.
 
 ## Order of work
 
@@ -217,11 +222,8 @@ Every step ends with its documentation pages, in the format of [disk/docs](../di
 
 ## Questions for Joost
 
-1. **ROM**: 64 KB, 16 KB banks in page 1, switched at `$7FF0`?
-2. **Machines**: a separate DOS 2 ROM beside the unchanged rule for `disk.rom`: cartridge on MSX2 and MSX2+, built in on the turbo R?
-3. **`disk.rom` as a second disk ROM**: may it be repaired, and where: on `main` as a fault of its own, or on this branch until the release is out?
-4. **System Specification 2.00** has no row in [allowed-sources.md](allowed-sources.md) (its MSX-DOS row names the 2.20 set). It calls its own
+1. **`disk.rom` as a second disk ROM**: may it be repaired, and where: on `main` as a fault of its own, or on this branch until the release is out?
+2. **System Specification 2.00** has no row in [allowed-sources.md](allowed-sources.md) (its MSX-DOS row names the 2.20 set). It calls its own
    content "internal technical details" for OEMs. Proposed row: *B, Scoped*. Allowed: what a program, a driver, a disk or MSXDOS2.SYS can see. How the original is built
    inside is no requirement for ours. Agreed?
-5. **The original MSXDOS2.SYS on our kernel**: leave it out of the first goal? It would need unpublished entries measured, and so a ruling first.
-6. **Memory**: may our own page-3 buffers lie anywhere inside the area claimed under `HIMEM`, as long as `HIMEM` itself and the published cells match?
+3. **The original MSXDOS2.SYS on our kernel**: leave it out of the first goal? It would need unpublished entries measured, and so a ruling first.
