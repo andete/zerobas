@@ -1,4 +1,8 @@
-# command: python3 evidence/tokraw_probe.py Philips_VG_8020 Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT
+# command: python3 evidence/tokraw_probe.py Philips_VG_8020 Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT National_CF-3300
+# describe: cbios-disk-rom-9-191-g2e5d75c09-dirty
+# machines: National_CF-3300
+# roms: basic-reloc.rom=af933c8f cbios_logo_msx1_basic.rom=0ef89046 cbios_with_basic.rom=50916f79 cbios_with_basic_br.rom=d9672290 cbios_with_basic_eu.rom=849739ab cbios_with_basic_jp.rom=ec6ea455 disk.rom=2d445a8f loader-c-bios.rom=ebf24ead loader.rom=1cfd6d16 overflow.rom=1682b71d pc_now-c.rom=e8ef1299 pc_now.rom=f054ec32 pc_prompt.rom=aa7af1b9 pc_prompt_LIST.rom=241cfd19 pc_prompt_LIST_CONT.rom=612bf99b pc_prompt_LIST_CONT_DELETE_RENUM_AUTO.rom=010aee9f pr.rom=a411d0ee pr_c.rom=b0c01745 pr_c_br.rom=033d6aea pr_c_eu.rom=c2b7714f pr_c_jp.rom=71108aa6 pr_flat.rom=82b08a2d prompt-c-bios.rom=886f5869 prompt-c-bios_br.rom=25728daf prompt-c-bios_eu.rom=18b121d2 prompt-c-bios_jp.rom=a998aeba prompt.rom=72771947 sub.rom=892c5d76 zerobas-main-eu.rom=fa5c1ff0
+# command: python3 evidence/tokraw_probe.py Philips_VG_8020 Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT National_CF-3300
 # Philips_VG_8020's answers; those of the others where they differ
 128 to 157 => line 10: 41 42
 158 to 187 => line 10: 41 42
@@ -23,4 +27,36 @@ behind CALL's name => line 10: ca 20 41 28 42 29
 in DATA and behind it => line 10: 84 20 41 c8 3a 42 43
 behind _ => line 10: 5f 41 42
 before ELSE => line 10: 3a a1 0e 05 00
-== 23 cases, 0 answers of another machine differ
+loaded, in a name, 1 to 9 => 1: 41, 2: 41 20 42, 3: 41 20 42, 4: 41 20 42, 5: 41 20 42, 6: 41 20 42, 7: 41 20 42, 8: 41 20 42, 9: 41 9 42
+loaded, in a name, 11 to 20 => 11: 41 20 42, 12: 41 20 42, 14: 41 20 42, 15: 41 20 42, 16: 41 20 42, 17: 41 20 42, 18: 41 20 42, 19: 41 20 42, 20: 41 20 42
+loaded, in a name, 21 to 31 => 21: 41 20 42, 22: 41 20 42, 23: 41 20 42, 24: 41 20 42, 25: 41 20 42, 27: 41 20 42, 28: 41 20 42, 29: 41 20 42, 30: 41 20 42, 31: 41 20 42
+loaded, in a name, 127 to 130 => 127: 41 7f 42, 128: 41 42, 129: 41 42, 130: 41 42
+loaded, in a keyword, 1 to 9 => 1: 50 52 49 54, 2: 50 52 49 20 4e 54, 3: 50 52 49 20 4e 54, 4: 50 52 49 20 4e 54, 5: 50 52 49 20 4e 54, 6: 50 52 49 20 4e 54, 7: 50 52 49 20 4e 54, 8: 50 52 49 20 4e 54, 9: 50 52 49 9 4e 54
+loaded, in a keyword, 11 to 20 => 11: 50 52 49 20 4e 54, 12: 50 52 49 20 4e 54, 14: 50 52 49 20 4e 54, 15: 50 52 49 20 4e 54, 16: 50 52 49 20 4e 54, 17: 50 52 49 20 4e 54, 18: 50 52 49 20 4e 54, 19: 50 52 49 20 4e 54, 20: 50 52 49 20 4e 54
+loaded, in a keyword, 21 to 31 => 21: 50 52 49 20 4e 54, 22: 50 52 49 20 4e 54, 23: 50 52 49 20 4e 54, 24: 50 52 49 20 4e 54, 25: 50 52 49 20 4e 54, 27: 50 52 49 20 4e 54, 28: 50 52 49 20 4e 54, 29: 50 52 49 20 4e 54, 30: 50 52 49 20 4e 54, 31: 50 52 49 20 4e 54
+loaded, in a keyword, 127 to 130 => 127: 50 52 49 7f 4e 54, 128: 50 52 49 4e 54, 129: 50 52 49 4e 54, 130: 50 52 49 4e 54
+loaded, in a CALL name, 1 to 9 => 1: ca 20 41, 2: ca 20 41 42, 3: ca 20 41 42, 4: ca 20 41 42, 5: ca 20 41 42, 6: ca 20 41 42, 7: ca 20 41 42, 8: ca 20 41 42, 9: ca 20 41 42
+loaded, in a CALL name, 11 to 20 => 11: ca 20 41 42, 12: ca 20 41 42, 14: ca 20 41 42, 15: ca 20 41 42, 16: ca 20 41 42, 17: ca 20 41 42, 18: ca 20 41 42, 19: ca 20 41 42, 20: ca 20 41 42
+loaded, in a CALL name, 21 to 31 => 21: ca 20 41 42, 22: ca 20 41 42, 23: ca 20 41 42, 24: ca 20 41 42, 25: ca 20 41 42, 27: ca 20 41 42, 28: ca 20 41 42, 29: ca 20 41 42, 30: ca 20 41 42, 31: ca 20 41 42
+loaded, in a CALL name, 127 to 130 => 127: ca 20 41 7f 42, 128: ca 20 41 42, 129: ca 20 41 42, 130: ca 20 41 42
+loaded, in a hexadecimal number, 1 to 9 => 1: c 1 0, 2: c 1 0 20 13, 3: c 1 0 20 13, 4: c 1 0 20 13, 5: c 1 0 20 13, 6: c 1 0 20 13, 7: c 1 0 20 13, 8: c 1 0 20 13, 9: c 1 0 9 13
+loaded, in a hexadecimal number, 11 to 20 => 11: c 1 0 20 13, 12: c 1 0 20 13, 14: c 1 0 20 13, 15: c 1 0 20 13, 16: c 1 0 20 13, 17: c 1 0 20 13, 18: c 1 0 20 13, 19: c 1 0 20 13, 20: c 1 0 20 13
+loaded, in a hexadecimal number, 21 to 31 => 21: c 1 0 20 13, 22: c 1 0 20 13, 23: c 1 0 20 13, 24: c 1 0 20 13, 25: c 1 0 20 13, 27: c 1 0 20 13, 28: c 1 0 20 13, 29: c 1 0 20 13, 30: c 1 0 20 13, 31: c 1 0 20 13
+loaded, in a hexadecimal number, 127 to 130 => 127: c 1 0 7f 13, 128: c 1 0 13, 129: c 1 0 13, 130: c 1 0 13
+loaded, at the end, 1 to 9 => 1: 41, 2: 41 20, 3: 41 20, 4: 41 20, 5: 41 20, 6: 41 20, 7: 41 20, 8: 41 20, 9: 41 9
+loaded, at the end, 11 to 20 => 11: 41 20, 12: 41 20, 14: 41 20, 15: 41 20, 16: 41 20, 17: 41 20, 18: 41 20, 19: 41 20, 20: 41 20
+loaded, at the end, 21 to 31 => 21: 41 20, 22: 41 20, 23: 41 20, 24: 41 20, 25: 41 20, 27: 41 20, 28: 41 20, 29: 41 20, 30: 41 20, 31: 41 20
+loaded, at the end, 127 to 130 => 127: 41 7f, 128: 41, 129: 41, 130: 41
+loaded, at the start, 1 to 9 => 1: 52 ff 85, 2: 20 91, 3: 20 91, 4: 20 91, 5: 20 91, 6: 20 91, 7: 20 91, 8: 20 91, 9: 9 91
+loaded, at the start, 127 to 130 => 127: 7f 91, 128: 91, 129: 91, 130: 91
+loaded, in a line number, 1 to 9 => 1: 89 20 e 1 0, 2: 89 20 e 1 0 20 e 2 0, 3: 89 20 e 1 0 20 e 2 0, 4: 89 20 e 1 0 20 e 2 0, 5: 89 20 e 1 0 20 e 2 0, 6: 89 20 e 1 0 20 e 2 0, 7: 89 20 e 1 0 20 e 2 0, 8: 89 20 e 1 0 20 e 2 0, 9: 89 20 e c 0
+loaded, in a line number, 127 to 130 => 127: 89 20 e 1 0 7f e 2 0, 128: 89 20 e 1 0 e 2 0, 129: 89 20 e 1 0 e 2 0, 130: 89 20 e 1 0 e 2 0
+loaded, in a number, 1 to 9 => 1: 41 ef 14, 2: 41 ef 14 20 13, 3: 41 ef 14 20 13, 4: 41 ef 14 20 13, 5: 41 ef 14 20 13, 6: 41 ef 14 20 13, 7: 41 ef 14 20 13, 8: 41 ef 14 20 13, 9: 41 ef f 20
+loaded, in a number, 127 to 130 => 127: 41 ef 14 7f 13, 128: 41 ef 14 13, 129: 41 ef 14 13, 130: 41 ef 14 13
+loaded, in a string, 1 to 9 => 1: 22 41 1 42 22, 2: 22 41 2 42 22, 3: 22 41 3 42 22, 4: 22 41 4 42 22, 5: 22 41 5 42 22, 6: 22 41 6 42 22, 7: 22 41 7 42 22, 8: 22 41 8 42 22, 9: 22 41 9 42 22
+loaded, in a string, 127 to 130 => 127: 22 41 7f 42 22, 128: 22 41 80 42 22, 129: 22 41 81 42 22, 130: 22 41 82 42 22
+loaded, in REM, 1 to 9 => 1: 8f 20 41 1 42, 2: 8f 20 41 2 42, 3: 8f 20 41 3 42, 4: 8f 20 41 4 42, 5: 8f 20 41 5 42, 6: 8f 20 41 6 42, 7: 8f 20 41 7 42, 8: 8f 20 41 8 42, 9: 8f 20 41 9 42
+loaded, in REM, 127 to 130 => 127: 8f 20 41 7f 42, 128: 8f 20 41 80 42, 129: 8f 20 41 81 42, 130: 8f 20 41 82 42
+loaded, in DATA, 1 to 9 => 1: 84 20 41 1 42, 2: 84 20 41 2 42, 3: 84 20 41 3 42, 4: 84 20 41 4 42, 5: 84 20 41 5 42, 6: 84 20 41 6 42, 7: 84 20 41 7 42, 8: 84 20 41 8 42, 9: 84 20 41 9 42
+loaded, in DATA, 127 to 130 => 127: 84 20 41 7f 42, 128: 84 20 41 80 42, 129: 84 20 41 81 42, 130: 84 20 41 82 42
+== 23 typed cases, 32 loaded listings, 0 answers of another machine differ

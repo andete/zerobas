@@ -354,17 +354,8 @@ inlin_enter:
 inlin_cell:
                 call    curs2hl
                 call    rdvrm
-        IF DEFINED KANJI_SCREEN
-                or      a               ; the free cell where a kanji did not fit
-                jr      z,inlin_cell_next
-        ENDIF
-                ld      (bc),a
-                inc     bc
-                dec     d
-                jr      z,inlin_trim
-        IF DEFINED KANJI_SCREEN
-inlin_cell_next:
-        ENDIF
+                call    inlin_take
+                jr      z,inlin_trim    ; BUF is full
                 call    inlin_next
                 jr      nz,inlin_cell
 inlin_trim:                             ; drop the trailing spaces
@@ -391,6 +382,10 @@ inlin_end:
                 ld      hl,BUF-1
                 pop     af
                 ret
+
+        IF NOT DEFINED MERGED_BASIC
+                include "inlin_take.asm"
+        ENDIF
 
 ; CTRL+STOP or CTRL+C: an empty line in BUF, C set; the screen stays as
 ; it is and the cursor goes to the row after the line, as with Enter.

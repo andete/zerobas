@@ -33,8 +33,8 @@ tk_look:
                 jr      nc,tk_letter
                 or      a
                 jr      z,tk_end
-                cp      ' '
-                jp      z,tk_copy
+                cp      ' '+1
+                jp      c,tk_control        ; a blank too; basic/field.asm
                 cp      '"'
                 jp      z,tk_string
                 cp      QUOTE_REM
@@ -113,6 +113,7 @@ tk_past:                                    ; a name ends here, a list of line n
                 ld      a,(DONUM)
                 inc     a
                 jp      z,tk_state
+tk_again:
                 jp      tk_loop
 tk_digit:
                 ld      a,(DONUM)
@@ -127,9 +128,11 @@ tk_digit:
                 call    lineno_read
                 ld      a,LINENO_TOKEN
                 jr      tk_word2
+tk_blank:
+                ld      (hl),' '
 tk_copy:
                 ldi
-                jp      tk_loop
+                jr      tk_again
 tk_string:
                 ldi
                 ld      a,(hl)
@@ -219,14 +222,13 @@ tk_keyword:
                 pop     af
                 or      a
                 jp      m,tk_word
-                ld      b,a
-                ld      a,PEEK_PREFIX       ; a function: $FF and its second byte
-                ld      (de),a
-                inc     de
-                ld      a,b
                 or      $80
-                ld      (de),a
-                inc     de
+                ex      de,hl
+                ld      (hl),PEEK_PREFIX    ; a function: $FF and its second byte
+                inc     hl
+                ld      (hl),a
+                inc     hl
+                ex      de,hl
                 jr      tk_other
 tk_word:
                 push    af

@@ -127,8 +127,13 @@ ie_go:
                 ; Evidence: evidence/AE_f37dbufin_fix1.out.
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    10
+MCL_PART        defl    33
                 include "basic/mcl.asm"
+    ELSE
+    IF MODEL_MSX != MODEL_MSXTR
+MCL_PART        defl    40
+                include "basic/mcl.asm"
+    ENDIF
     ENDIF
                 ds      $409B - $, $00
 readyr:         jp      repl                ; $409B
@@ -324,7 +329,7 @@ is_direct:
 ; MS-BASIC's run-the-hand-over-line location, a disk ROM's H.RUNC handler's last jump (interp.asm boot_run).
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    40
+MCL_PART        defl    44
                 include "basic/mcl.asm"
     ELSE
 MCL_PART        defl    35

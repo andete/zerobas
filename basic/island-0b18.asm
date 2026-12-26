@@ -21,15 +21,24 @@ MCL_PART        defl    25
                 include "basic/mcl.asm"
 MCL_PART        defl    49
                 include "basic/mcl.asm"
+    IF MODEL_MSX = MODEL_MSXTR
+                include "cbios/src/inlin_take.asm"  ; the line editor's
     ENDIF
-; The tokeniser (basic/tokenise.asm) at a character that is no letter, digit or mark of BASIC's: those below 32 and from 128
-; on are left out of the line. In quotes, REM and DATA they stay.
+    ENDIF
+; The tokeniser (basic/tokenise.asm) at a character that is no letter, digit or mark of BASIC's: from 128 on it is left out of
+; the line, and so is a graphic character of two codes, 1 and the next. In quotes, REM and DATA they stay.
 ; Evidence: evidence/tokraw_probe.out.
 tk_raw:
-                add     a,$80
-                cp      $80 + ' '
-                jp      nc,tk_plain
+                add     a,a
+                jr      c,tk_drop
+                jp      tk_plain
+tk_pair:                                    ; A = 0, HL at the 1
                 inc     hl
+                or      (hl)
+                jr      z,tk_next           ; the line's end
+tk_drop:
+                inc     hl
+tk_next:
                 jp      tk_loop
 
                 ds      $0B18 - $          ; the island's start: the addresses the layout was measured on

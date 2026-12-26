@@ -480,8 +480,7 @@ MSX-DOS from a system disk ([MSX-DOS](msx-dos.md));
 The statements are parsed in the main ROM
 ([basic/filestmt.asm](../../basic/filestmt.asm) and [basic/files.asm](../../basic/files.asm); names in
 [basic/filename.asm](../../basic/filename.asm)). The FAT12 engine
-([basic/fat-prim-body.inc](../../basic/fat-prim-body.inc)) runs as an overflow ROM
-tenant over `DSKIO`. `FILES`, `KILL`, `NAME`, `COPY` and `DSKF` cross to the
+([basic/fat-prim-body.inc](../../basic/fat-prim-body.inc)) runs over `DSKIO`. `FILES`, `KILL`, `NAME`, `COPY` and `DSKF` cross to the
 disk ROM through hooks (`H_FILE` … `H_DSKF`) answered by `hk_files` …
 `hk_dskf` in [disk/kernel.asm](../../disk/kernel.asm); raw sectors move in
 `sub/dirverb.asm` (deleted by 347452e0; now [`hk_dski` / `hk_dsko`](../../disk/kernel.asm)). Of the error texts,

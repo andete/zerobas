@@ -188,9 +188,7 @@ edge the `DIM` fits and the next statement may itself be `Out of memory`,
 because a formula needs a little stack too; the gate holds two such statements
 to the VG-8020's edge as well.
 
-More generally, zerobas has less free memory than the VG-8020, so an array that
-only just fits there can be `Out of memory` here. That is part of the **RAM
-usage** rung, which is not yet proven.
+The room is the VG-8020's to two bytes: the longest array there leaves 126 bytes, here 128 ([`freemem_probe.out`](../../evidence/freemem_probe.out)).
 
 ## On later generations (MSX2, MSX2+)
 

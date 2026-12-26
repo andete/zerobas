@@ -1734,11 +1734,12 @@ linemax-characterize: machines
 	        --zb-machine $(MACHINE_DISK) $(if $(ONLY),--only '$(ONLY)',) \
 	        $(if $(CAS),--cas,)
 
-linemax-acceptance: machines
+linemax-acceptance: machines $(DISK_TEST_DSK)
 	python3 probes/basic/basic_probe_linemax.py --gate \
 	        --zb-machine $(MACHINE_DISK) $(if $(ONLY),--only '$(ONLY)',) \
 	        $(if $(CAS),--cas,)
-	python3 evidence/tokraw_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
+	python3 evidence/tokraw_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP zerobas_MSX1_EU_DISK
+	python3 evidence/graphline_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
 
 # --- D-LNBLANK: a blank INSIDE a line number ---------------------------------
 # docs/spec-basic-lnblank.md, measurement docs/lnblank-msx1-characterization.md.

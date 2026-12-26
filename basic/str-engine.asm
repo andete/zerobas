@@ -537,6 +537,8 @@ MCL_PART        defl    1
                 include "basic/mcl.asm"
 MCL_PART        defl    6
                 include "basic/mcl.asm"
+MCL_PART        defl    10
+                include "basic/mcl.asm"
     ELSE
 MCL_PART        defl    13
                 include "basic/mcl.asm"
@@ -646,7 +648,7 @@ CIRCLE_PART     defl    3
                 include "basic/circle.asm"
 ; DRAW and PLAY's parts here
     IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    33
+MCL_PART        defl    40
                 include "basic/mcl.asm"
     ENDIF
                 ds      $2F99 - $, $00

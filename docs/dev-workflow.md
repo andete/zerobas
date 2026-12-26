@@ -161,7 +161,7 @@ alive.
 ## Build
 
 ```sh
-make            # build/disk.rom + build/overflow.rom
+make            # build/disk.rom
 make disk       # just build/disk.rom
 make build/zerobas-main-eu.rom  # the main ROM, build/zerobas-main-eu.rom (C-BIOS from cbios/ + BASIC)
 make release    # make + the main ROM + the disk extension
@@ -524,8 +524,6 @@ preserved or the crunch probe regresses:
 - **Statement dispatch** is by token in `basic/interp.asm`; one source file per
   verb (`basic/clear.asm`, `basic/usr.asm`, `basic/print.asm`, …) added to both
   `basic/main.asm` (include) and the `Makefile` `DEPS`.
-- **Out of ROM space?** The repack main ROM is near-full; overflow goes to a
-  zerobas-overflow tenant. See the [sub-ROM tenant playbook](overflow-tenant-playbook.md)
-  for the decision tree (leaf → whole tenant; non-leaf touching `eval`/`float-arith`
-  → glue-in-main + pure-RAM-leaf split), the ABI recipe, and the gates. Measure the
-  wall + classify *before* implementing (the arrays lesson).
+- **Out of ROM space?** All of BASIC is in the main ROM, in pieces between the addresses that programs and disk ROMs know
+  ([rom-layout.md](concepts/rom-layout.md)); the room left is a few bytes behind each piece. First look for a routine that does the job
+  already. The parts of `basic/mcl.asm` are small and may stand anywhere, so swapping two of them often gives the bytes.

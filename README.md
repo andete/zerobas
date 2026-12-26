@@ -206,7 +206,7 @@ Prerequisites:
 | **Windows** | `python3` from python.org, plus `pasmo` + `make` (via [MSYS2](https://www.msys2.org/), Git Bash, or WSL — the build needs a Unix-style `make`) |
 
 ```sh
-make            # build/disk.rom, build/overflow.rom
+make            # build/disk.rom
 make release    # + the main ROM, build/zerobas-main-eu.rom, and the disk extension
 make unit-test  # emulator-free Z80 unit tests (no openMSX, no reference ROMs)
 make install-openmsx  # build the openMSX package and copy it into openMSX (see below)

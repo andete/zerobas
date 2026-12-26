@@ -62,7 +62,9 @@ looks exactly like a wrapped one. Scrolling moves the table along with the rows.
 3. On the row where input began, start at the column where it began, so the
    `? ` of `INPUT` or the number `AUTO` printed is not part of the answer.
 4. Drop blank cells at the end (an empty cell and a typed space look the same).
-5. Keep at most **254 characters**; the rest is dropped, without an error.
+5. Keep at most **254 characters**; the rest is dropped, without an error. A graphic character (`CHR$(1)` and a letter) counts as
+   those two, and so it arrives in strings, comments and `INPUT`: `LEN` of one is 2. The blank with code 0 is left out
+   ([`graphline_probe.out`](../../evidence/graphline_probe.out)).
 6. Move the cursor to the start of the row below the line's **last** row, then
    hand the text over: to `INPUT`, to the program store, or to be run.
 
@@ -314,7 +316,7 @@ page is current.
   row on the VG-8020, the CF-3300 and zerobas.
 - `make ctrlkeys-acceptance` — the code every CTRL key gives, against the
   VG-8020.
-- `make linemax-acceptance` — the 254-character limit.
+- `make linemax-acceptance` — the 254-character limit; graphic characters in a line; what becomes of them in a program line.
 - `make keyshift-acceptance` — the function-key line while SHIFT is held.
 - `make curgeo-acceptance` — which name table the cursor (and `PRINT`) uses
   after a `POKE`d `TXTNAM` / `T32NAM`, in `SCREEN 0` and `SCREEN 1`, on the

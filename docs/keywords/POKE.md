@@ -41,8 +41,7 @@ Both arguments are required. There are no optional forms.
 - **A string in either place** is `Type mismatch` (error 13).
 - **`POKE` writes anywhere**, the BASIC work area included; nothing stops
   it. The MSX standard work area (`$F380` and up) holds published
-  variables at published addresses on both; zerobas's own working storage at
-  `$E000`–`$F37F` is not the VG-8020's, so what a POKE there does differs.
+  variables at published addresses on both. zerobas has no working storage of its own below it.
 
 | you write | you get |
 |---|---|

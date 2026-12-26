@@ -406,6 +406,16 @@ MCL_PART        defl    21
 MCL_PART        defl    15
                 include "basic/mcl.asm"
     ENDIF
+; The tokeniser (basic/tokenise.asm) at a character up to the blank: TAB and LF stay and end a name, the others become a
+; blank, which does not.
+; Evidence: evidence/tokraw_probe.out.
+tk_control:
+                dec     a
+                jp      z,tk_pair           ; basic/island-0b18.asm
+                sub     9-1
+                cp      10-9+1
+                jp      c,tk_plain
+                jp      tk_blank
                 ds      $739A - $, $00
 ; Pin $739A: a real disk ROM returns here from H.BINL when the loaded program is to run (`,R`, RUN "name"),
 ; with VARTAB at the program's end.

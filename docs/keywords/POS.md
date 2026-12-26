@@ -112,8 +112,7 @@ writes is not the same.
 - **The test does not use `POS` to check its neighbours.** The cursor
   measurements find where a marker landed on the screen grid instead of asking
   `POS`, so a wrong `TAB(` and a wrong `POS` cannot cancel out and look right.
-- **A string dummy argument is checked here and not there** (found
-  2026-09-27, D-POSDUMMY, still open).
+- **A string as the argument**, `POS("A")`, was refused; it is accepted now, as on the references.
 
 ## Where it lives
 

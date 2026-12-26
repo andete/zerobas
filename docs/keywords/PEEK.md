@@ -80,8 +80,7 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 
 None known in `PEEK` itself.
 
-What a `PEEK` *reads* can differ. Below `$F380`, the MSX standard work area,
-zerobas keeps its own working storage (`$E000`–`$F37F`) and its own memory
+What a `PEEK` *reads* can differ. zerobas's own code and the work area of its disk ROM have their own
 layout, so a program that PEEKs an undocumented address will not find the
 VG-8020's contents there. Inside the standard work area, the cells zerobas
 maintains are at their published addresses; the remaining ones from the

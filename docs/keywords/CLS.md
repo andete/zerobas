@@ -92,8 +92,7 @@ machines and zerobas's MSX2 test machine agree, in every screen
   It printed a bare marker after `CLS`, which a `CLS` that parsed and cleared
   nothing prints just as happily. The row now reads `CSRLIN` back after the
   clear, so it only passes if the cursor really went home.
-- **Junk after `CLS` is checked too late** (found 2026-09-27, D-BAREEXTRA, still
-  open): the statement-end check runs after the clear instead of before it.
+- **Text after `CLS`** was refused only after the screen had been cleared; now, as on the reference, before.
 
 ## Where it lives
 
