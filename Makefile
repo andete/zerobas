@@ -130,6 +130,21 @@ $(DISK_ROM): $(DISK_SRC) $(DISK_PARTS) disk/basic-resident-abi.inc | $(BUILD)
 
 disk: $(DISK_ROM)
 
+# --- the DOS 2 kernel, a ROM of its own (docs/dos2-kernel-plan.md); not part of `all` ---
+DOS2_ROM := $(BUILD)/dos2.rom
+$(DOS2_ROM): $(wildcard disk2/*.asm disk2/*.inc) disk2/build.py | $(BUILD)
+	PASMO="$(PASMO)" PASMOFLAGS="$(PASMOFLAGS)" python3 disk2/build.py $(DOS2_ROM)
+
+.PHONY: dos2 dos2-check
+dos2: $(DOS2_ROM)
+
+# Our kernel against the recorded answers of kernel 2.20: the calls on devices on three machines, the mapper routines on one.
+dos2-check: $(DOS2_ROM)
+	python3 probes/dos2/dos2calls.py --devices --rom $(DOS2_ROM)
+	python3 probes/dos2/dos2calls.py --devices --rom $(DOS2_ROM) --machine zerobas_MSX2P_JP
+	python3 probes/dos2/dos2calls.py --devices --rom $(DOS2_ROM) --machine zerobas_MSXTR_JP
+	python3 probes/dos2/dos2map.py --rom $(DOS2_ROM)
+
 # --- disk-standalone-check: disk.rom builds from disk/ + the COMMITTED ABI include alone (C-BIOS step 2) ---
 # tools/disk_standalone_check.py copies only these sources into an empty directory, assembles with pasmo (no make,
 # no build/, no main-ROM symbols) and requires the image byte-identical to $(DISK_ROM). A port (C-BIOS) builds it
