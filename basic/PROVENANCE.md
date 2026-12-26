@@ -16,7 +16,7 @@ observation, captured in
 
 | Item | Value | Source (allowed) | Status |
 |------|-------|------------------|--------|
-| Cartridge ROM header layout (`AB`, INIT, STATEMENT, DEVICE, TEXT, 6 reserved) | 16 bytes at $4000 | MSX2 Technical Handbook, cartridge ROM format | sourced |
+| Cartridge ROM header layout (`AB`, INIT, STATEMENT, DEVICE, TEXT, 6 reserved) | 16 bytes at $4000 or $8000 of the ROMs `init` looks for (the main ROM has none) | MSX2 Technical Handbook, cartridge ROM format | sourced |
 | ROM page span | $4000–$7FFF (16 KB) | MSX2 Technical Handbook, memory map | sourced |
 | TAPION entry point | $00E1 | MSX Assembly Page BIOS call list / MSX2 Tech Handbook | sourced |
 | TAPIN entry point | $00E4 | MSX Assembly Page BIOS call list / MSX2 Tech Handbook | sourced |

@@ -178,7 +178,7 @@ rom-parts-check:
 	python3 tools/check_rom_parts.py
 
 # The layout of the merged main ROM and the walls of both ROMs: BASIC's part of the main ROM
-# ($(RELOC_ROM) / $(RELOC_SYM), cut from the merged build by tools/build_main.py) lands its "AB" header at
+# ($(RELOC_ROM) / $(RELOC_SYM), cut from the merged build by tools/build_main.py) has no "A" at
 # $4000 and stays inside its region; the island plan, the disk ROM's free room, the kwtable
 # copies and the disk ROM's include agree with the build.
 basic-reloc: $(RELOC_SYM) $(RELOC_ROM) $(DISK_ROM)

@@ -40,6 +40,7 @@ work-area cells in, the same out) and given its own entry at that address
 | Animal Land | $3193 | BASIC ROM | IMULT, published in the MSX2 Technical Handbook: HL = DE times HL |
 | MSX-FAN Fandom Library 1, 2, 3 | $6B9C, $6C1C, $4253, $6AFA, $4AFF | BASIC ROM | a CALL statement and a device of the cartridge's own, which load programs in tokens |
 | Buzz Off, Shark Hunter | $0D12 | BIOS | the reference's keyboard scan |
+| Color Tochika, Color Midway, Gokiburi Daisakusen (cartridges, one maker) | $39AE | BASIC ROM | the word for `PLAY` in the reference's table of statement addresses ($392E and up). The game fetches it and jumps there with HL at its string. zerobas has the address $73E5 there, its `PLAY`; the rest of the table is not there |
 | 1942 (cartridge) | $016B | BIOS, on an MSX1 only | on an MSX2 this is the published [BIGFIL](msx2/main/BIGFIL.md); the game calls it on an MSX1 too, where the VG-8020 comes back with the stack intact. zerobas has a `ret` there |
 
 ## Recorded, not supported
@@ -51,7 +52,6 @@ work-area cells in, the same out) and given its own entry at that address
 | Loopy Laundry | $01C4, $1462, $1B49, $18E8 | BIOS |
 | Loopy Laundry | $2010 | the font |
 | Professional Mahjong (cartridge) | $0F74 | BIOS |
-| Color Tochika, Color Midway, Gokiburi Daisakusen (cartridges, one maker) | $39AE: the word for `PLAY` in the interpreter's table of statement addresses ($392E and up). The game fetches it and jumps there with HL at its string. Two bytes with the address $73E5, which zerobas has, would do; the block of code around $39AE has no byte free on an MSX1 | BASIC ROM |
 | Ski Command (cartridge) | $0042: it jumps to `LDIRVM` with a left-over word on the stack, so it "returns" into the address part of the jump at $0041 | BIOS |
 
 **$2010 is a special case.** The font is already where the VG-8020 has it

@@ -16,9 +16,8 @@
 ; oracle observations). Nothing is derived from an MSX-BASIC / GW-BASIC
 ; disassembly or a reference ROM disassembly. See PROVENANCE.md.
 ;
-; Runtime model: the "AB" header stays pinned at $4000. The BIOS finds it during
-; boot and calls INIT. INIT never returns: it scans the other slots for extension
-; ROMs, then enters the prompt loop (basic/repl.asm), which tokenises each line and
+; Runtime model: the BIOS's start-up jumps to `init` (basic/interp.asm), which never returns: it scans
+; the slots for extension ROMs, then enters the prompt loop (basic/repl.asm), which tokenises each line and
 ; has the executor dispatch it.
 ; ===========================================================================
 
@@ -167,11 +166,9 @@ zb_chget:
                 halt                        ; (CHSNS enabled interrupts)
                 jr      zb_chget
 
-; Low-region overflow guard: it must not reach the $4000 header. An
-; overrun would make the `ds` below negative (pasmo warns and emits nothing), so
-; assert first: the undefined symbol gives a clean ERROR whose name is the diagnostic.
+; Low-region overflow guard: it must not reach the words at $4000.
     IF $ > $4000
-                db      STRING_ENGINE_OVERRAN_4000_HEADER__LOW_REGION_FULL__TRIM_OR_SPLIT
+                db      LOW_REGION_OVERRAN_4000__TRIM_OR_SPLIT
     ENDIF
 ; Measurement label: low-region free = $4000 - __MEAS_LOW_END. Emits no bytes.
 __MEAS_LOW_END:
@@ -184,27 +181,26 @@ MCL_PART        defl    25
     ELSE
 MCL_PART        defl    7
                 include "basic/mcl.asm"
-MCL_PART        defl    23
-                include "basic/mcl.asm"
-    ENDIF
-    IF DEFINED MSX2_BASIC
 SCREEN_PART     defl    6
                 include "basic/screenmsx1.asm"
     ENDIF
                 ds      $4000 - $, $00
 
-; --- MSX cartridge header (MSX2 Technical Handbook, cartridge ROM format) ---
-; 16 bytes: ID, INIT, STATEMENT, DEVICE, TEXT, then 6 reserved bytes. INIT therefore
-; begins at $4010. C-BIOS's cartridge boot scan looks for the "AB" header in page 1
-; ($4000), never page 0, so the header stays pinned there.
-                db      "AB"            ; ROM signature
-                dw      init            ; INIT entry point
-                dw      0               ; STATEMENT expansion handler (none)
-                dw      0               ; DEVICE expansion handler (none)
-                dw      0               ; TEXT (BASIC program pointer) (none)
-                dw      0,0,0           ; reserved (pads header to 16 bytes)
+; This ROM has no cartridge header, and the byte at $4000 must not be $41 ("A"): a cartridge that looks for its own slot
+; takes the first one with an "A" there. Puzzle Panic does. tools/check_reloc.py checks the byte.
+; The word at $4002 is where zerobas's disk ROM starts BASIC again (disk/kernel-basent.asm).
+                dw      0
+                dw      init
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    53
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    23
+                include "basic/mcl.asm"
+    ENDIF
 
-; Interpreter front-end: defines `init` (the cartridge header points at it),
+; Interpreter front-end: defines `init`,
 ; the tokeniser, and the executor.
                 include "basic/interp.asm"
 

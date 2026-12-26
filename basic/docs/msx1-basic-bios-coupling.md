@@ -31,25 +31,23 @@ Plain `CALL` is enough for this even from a cartridge in another slot: page 0
 (`$0000–$3FFF`) stays mapped to slot 0 / the BIOS regardless of where the caller
 sits, so a same-page `CALL $00A2` reaches the jump table with no slot switching.
 
-## 2. The `"AB"` header — how BASIC is *found* and *started*
+## 2. The start: the BIOS calls BASIC, BASIC looks for the cartridges
 
-At `$4000` (the start of page 1) sits the standard ROM-module header, identical
-to the format every cartridge uses:
+At power-on the Z80 begins at `$0000`, in the BIOS, which sets up the RAM, the video chip and the work area. Then BASIC starts, and
+the other slots are searched for ROMs with the standard header at `$4000` or `$8000`:
 
 ```
 +0,+1  "AB"  ($41 $42)   signature
-+2,+3  INIT             cold-start / init entry
++2,+3  INIT             called at start-up
 +4,+5  STATEMENT        CALL-statement expansion hook
 +6,+7  DEVICE           device expansion hook
 +8,+9  TEXT             tokenized BASIC program to auto-run
 +A..+F reserved
 ```
 
-On boot the Z80 resets to `$0000` (BIOS), which does RAM/VDP/work-area init, then
-**scans all slots and subslots for the `"AB"` signature** at `$4000` and `$8000`,
-calling each module's `INIT`. The main BASIC ROM is just one such module — its
-`INIT` starts the interpreter and takes over (it does not return to the scanner).
-BASIC is launched through exactly the same discovery path a game cartridge uses.
+**The main ROM itself has no such header.** That can be seen from outside: the cartridge Puzzle Panic looks for its own slot by reading `$4000`
+of slot 0, 1, 2 and 3 with `RDSLT` and takes the first one that begins with an `A`. On a VG-8020 and an NMS 8250 it passes slot 0 and finds
+itself. On an FS-A1WSX it stops at the music ROM in slot 0-2, which does have a header, and crashes.
 
 ## 3. BIOS → BASIC (and extensions): the RAM hook table
 
@@ -72,8 +70,7 @@ etc., without the BIOS or main BASIC knowing they exist.
 
 - **Same physical 32 KB ROM**, BIOS in page 0, BASIC in page 1.
 - **BASIC calls down** through the fixed `JP` jump table at `$0000`.
-- **BIOS reaches BASIC** by slot-scanning for the `"AB"` header at boot, calling
-  its `INIT`.
+- **The BIOS starts BASIC** at the end of its own start-up; cartridges and the disk ROM are found by their `"AB"` header.
 - **Runtime patching** goes through the 5-byte RAM hooks.
 - **Syntax extension** goes through per-ROM `STATEMENT`/`DEVICE` vectors via
   inter-slot calls.
@@ -83,14 +80,8 @@ etc., without the BIOS or main BASIC knowing they exist.
 zerobas is already a well-behaved page-1 module: it uses the two connection
 points that matter and deliberately skips the rest.
 
-- **`"AB"` header + INIT (mechanism 2) ✓** — `basic/main.asm` lays the 16-byte
-  header at `$4000` with `INIT → init` and the other vectors zeroed; `init`
-  (`basic/interp.asm`) never returns, falling into the REPL. Faithful to the real
-  main BASIC, whose INIT also takes over.
-  - The cartridge form is normal; the *patch* form (`build-patches.sh` in the
-    zerobas repo) splices the same image into **slot-0 page 1**, so C-BIOS's own
-    cold-boot scan of its slot-0 page-1 finds the header and calls INIT — the
-    real-hardware layout reproduced exactly, no boot-vector patch needed.
+- **The start (mechanism 2) ✓** — the BIOS goes to `init` (`basic/interp.asm`) through `CALBAS`; `init` calls C-BIOS's scan for the other
+  slots and never returns. There is no header at `$4000`, and `tools/check_reloc.py` checks that no `A` stands there.
 - **BASIC → BIOS jump table (mechanism 1) ✓** — all I/O goes through fixed
   jump-table addresses, never hardware: `INITXT $006C`, `CHGET $009F`,
   `CHPUT $00A2`, `TAPION/TAPIN/TAPIOF $00E1/E4/E7` (`basic/sysvars.inc`). Plain

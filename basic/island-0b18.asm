@@ -19,6 +19,8 @@ MCL_PART        defl    42
     ELSE
 MCL_PART        defl    25
                 include "basic/mcl.asm"
+MCL_PART        defl    53                      ; it runs on into this
+                include "basic/mcl.asm"
 MCL_PART        defl    49
                 include "basic/mcl.asm"
     IF MODEL_MSX = MODEL_MSXTR

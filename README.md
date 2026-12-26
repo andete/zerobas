@@ -224,9 +224,8 @@ image spans from there to `$7FFF`. BIOS and BASIC together are 32 KB, as on a re
 ([`disk/`](disk/)) — the same places a real MSX keeps them.
 
 The main ROM, `build/zerobas-main-eu.rom`, is zerobas's C-BIOS with BASIC merged in above
-it. C-BIOS's cold-boot cartridge scan reaches its own
-slot-0 page 1, finds zerobas's "AB" header at `$4000`, and calls INIT — so **no
-boot-vector patch is needed**; the cartridge header does double duty.
+it. At the end of its start-up the BIOS calls BASIC, which looks for cartridges and
+the disk ROM and then shows its prompt.
 
 The other machines are built the same way: four generations, each for Europe, Japan, Brazil and an international one. They differ in
 the BIOS's settings for the country (keyboard, character set, 50 or 60 Hz) and in the sub-ROM of the generation; BASIC's source is

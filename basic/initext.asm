@@ -3,13 +3,12 @@
 
 ; initext.asm -- the extension ROMs at boot, and where to find them later.
 ;
-; C-BIOS's boot scan comes to this BASIC (slot 0, page 1) before the cartridges and the disk ROM, and `init` never
-; returns to it. So `init` goes on with the same scan, C-BIOS's search_roms_lp, from slot 1: every `AB` header at
+; The BIOS starts this BASIC before the cartridges and the disk ROM. `init` then calls C-BIOS's scan, search_roms_lp, from slot 1: every `AB` header at
 ; $4000 and $8000 has its INIT called and its other words marked in SLTATR ($FCC9), the published table, as on the
 ; VG-8020 and the CF-3300 (probes/basic/basic_probe_basicrom.py). CALL (basic/format.asm) and a cartridge with a BASIC
 ; program (basic/basicrom.asm) are found in that table.
 ;
-; An extension ROM in another subslot of slot 0 is not reached: C-BIOS has been there already, or this is slot 0-0.
+; From the MSX2+ on the other subslots of slot 0 come first (search_roms_rest).
 ;
 ; SOURCES: the header and SLTATR ($FCC9: a byte for each page of each slot; bit 7 TEXT, 6 DEVICE, 5 STATEMENT),
 ; EXPTBL ($FCC1) and the slot-id byte -- MSX2 Technical Handbook. Own code. See basic/PROVENANCE.md.

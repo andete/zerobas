@@ -1220,9 +1220,12 @@ vramsize_done:
                 call    prn_text
         ENDIF
 
+; BASIC in this ROM starts here. It looks for the other ROMs itself (search_roms_lp) and never returns.
+        IF DEFINED MERGED_BASIC
+                ld      ix,init         ; page 1 still holds the RAM
+                jp      $0159           ; CALBAS brings BASIC there
+        ELSE
                 call    search_roms
-; A merged BASIC is the first ROM the scan finds, and its INIT never returns.
-        IF NOT DEFINED MERGED_BASIC
         IF MODEL_MSX = MODEL_MSXTR
                 ld      a,$82           ; the cartridges started on the Z80; from
                 call    chgcpu          ; here on the R800 runs, in DRAM mode
@@ -1281,6 +1284,7 @@ logo_ident:
 
 ;----------------------
 ; Search for any extension ROMs and initialize them.
+        IF NOT DEFINED MERGED_BASIC     ; (the start-up has cleared SLTATR; BASIC comes in at search_roms_lp)
 search_roms:
                 xor     a
                 ld      hl,SLTATR
@@ -1290,6 +1294,7 @@ search_roms_clear:
                 inc     hl
                 djnz    search_roms_clear
                 ld      hl,EXPTBL       ; A = 0, input for RDSLT
+        ENDIF
 search_roms_lp:
                 push    hl
                 or      (hl)
@@ -1406,21 +1411,27 @@ search_roms_init_skip:
                 ; the third or fourth interrupt comes. So the ROM starts where the
                 ; real machines start it, counted from a frame's interrupt flag,
                 ; which is read away here: 11 ms on the VG-8020, 5.5 on the
-                ; FS-A1WSX. Interrupts are off since RDSLT.
+                ; FS-A1WSX. On an MSX2 (19.5 on the NMS 8250) it is the moment at
+                ; which most games run. Interrupts are off since RDSLT.
                 in      a,($99)         ; an old flag does not count
 search_roms_init_waitv:
                 in      a,($99)
                 rlca
                 jr      nc,search_roms_init_waitv
+                rrca                    ; A = $9F: 0.8 ms, then 1.3 ms for each more in B
         IF MODEL_MSX = MODEL_MSX1
-                ld      b,9             ; 10.6 ms: A is $3F here
+                ld      b,9             ; 11.1 ms
         ELSE
-                ld      b,5             ; 5.5 ms
+        IF MODEL_MSX = MODEL_MSX2
+                ld      b,6             ; 7.2 ms
+        ELSE
+                ld      b,5             ; 6.0 ms
+        ENDIF
         ENDIF
 search_roms_init_later:
                 dec     a
                 jr      nz,search_roms_init_later
-                djnz    search_roms_init_later  ; 1.3 ms
+                djnz    search_roms_init_later
                 ld      a,c             ; A = the ROM's slot, too
                 push    hl
                 call    calslt

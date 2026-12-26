@@ -19,9 +19,16 @@ str_gc:
 sgc_next:
                 ld      b,h
                 ld      c,l
-                ld      de,(STKTOP)
                 ld      hl,(TEMPPT)
                 ld      (TEMP9),hl
+                ; The word at $39AE is PLAY's address in the reference's table of statements. Color Tochika and
+                ; Color Midway fetch it and jump there. Here it is the operand of a load without effect.
+    IF $ > $39AD
+                db      PLAY_WORD_39AE_OVERRUN__MOVE_CODE_FROM_BEFORE_SGC_NEXT
+    ENDIF
+                ds      $39AD - $, $00              ; run through
+                ld      de,$73E5
+                ld      de,(STKTOP)
                 ld      hl,TEMPPOOL
                 call    sgc_run
                 ld      hl,(ARYTAB)

@@ -4,7 +4,7 @@
 ; interp.asm -- the interpreter spine: cold-boot entry, the statement execution
 ; loop, and error handling.
 ;
-; The main pieces are: `init` (the cartridge's INIT entry); `tokenise` (basic/tokenise.asm); exec / exec_stmt (walk a line statement by
+; The main pieces are: `init` (where the BIOS's start-up jumps to); `tokenise` (basic/tokenise.asm); exec / exec_stmt (walk a line statement by
 ; statement, separated by ':', dispatching each through the statement table in
 ; basic/field.asm on its leading token); the error path (raise_error, error_ent,
 ; ex_error, ex_resume and the ON ERROR bookkeeping); and the
@@ -16,7 +16,7 @@
 ; (basic-spec/docs/spec-tokenise.md, spec-tokens-statements.md) and the public
 ; MSX-BASIC language reference. No disassembly.
 
-; --- INIT entry (cartridge header points here) -----------------------------
+; --- init: the BIOS's start-up comes here -----------------------------------
 init:
                 ei                          ; keyboard ISR must run for CHGET
     IF DEFINED MSX2_BASIC
@@ -67,8 +67,7 @@ init_usr:
                 ld      (KBFMIN),a          ; the `:` SAVTXT names when a typed line begins, as MS-BASIC keeps it
                 ld      (ENDPRG),a          ; and four zeros: a line with nothing on it
                 call    sub_first           ; SCNCNT := 1
-                ; C-BIOS's scan came to this ROM first, and `init` never returns to it. So it goes on
-                ; from here: the ROMs at $4000 and $8000 in slots 1 to 3, their INIT and their
+                ; The scan for other ROMs, C-BIOS's: the ROMs at $4000 and $8000 in slots 1 to 3, their INIT and their
                 ; entries in SLTATR; from MSX2+ on those in the rest of slot 0 first, where the music ROM is.
                 ; A cartridge's INIT finds the cursor on row 15, as on the VG-8020 and the CF-3300.
                 ld      a,15

@@ -462,6 +462,13 @@ dr_scale:
 dr_sc_add:
                 add     hl,de
                 djnz    dr_sc_add
+    IF NOT DEFINED MSX2_BASIC
+                jr      dr_sc_quarter
+    ENDIF
+    ENDIF
+
+    IF MCL_PART = 53
+dr_sc_quarter:
                 ex      de,hl
                 ld      b,d
                 bit     7,d
