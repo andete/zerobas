@@ -1,4 +1,4 @@
-- [ ] **D-RAMDISK — MSX2 BASIC's RAM disk: CALL MEMINI, MFILES, MKILL, MNAME and files on MEM:**
+- [x] **D-RAMDISK — MSX2 BASIC's RAM disk: CALL MEMINI, MFILES, MKILL, MNAME and files on MEM:**
       🎚️ TIER 1 — statements of the MSX2's BASIC that ours does not know (filed 2026-12-26).
       🤖 **AUTONOMOUS** — [`ramdisk_probe.py`](../../evidence/ramdisk_probe.py), its answers in
       [`ramdisk_probe.out`](../../evidence/ramdisk_probe.out). Ours says `Syntax error`; a commercial MSX2 cartridge starts with `_MEMINI`, so
@@ -11,5 +11,5 @@
       Two files can be open at once, the same one twice is `File already open`; `MKILL` of an open file is `File still open`, `MNAME` to a
       name in use `File already exists`. No `*` in `MKILL`. A name is 8 + 3 characters, in capitals. `FILES"MEM:"` and `KILL"MEM:A"` are
       `Bad drive name`.
-      Still to measure: `LOC`, and what `NEW` and a reset leave of it.
+      `LOC` is the position in bytes. `NEW` and `CLEAR` leave the files; a reset gives `Disk offline`.
       Goes in the sub-ROM of the MSX2 and up; the MSX1 build stays as it is. The page for it: docs/keywords.

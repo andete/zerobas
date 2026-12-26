@@ -165,7 +165,7 @@ If no disk starts, the disk ROM asks the date and H.RUNC returns, because TXTTAB
 then shows "No cartridge found." (`make nobasicstart-acceptance`).
 
 **With zerobas BASIC:** Disk BASIC works. zerobas BASIC marks itself with **ZB_HOST** before the cartridge scan:
-$FD09-$FD0A = "ZB", which is slot 0's own SLTWRK entry. The disk ROM checks this marker before entering zerobas BASIC
+$FD0A = $42, the second byte of slot 0's own SLTWRK entry (the first, $FD09, is the slot of the MSX2's RAM disk). The disk ROM checks this marker before entering zerobas BASIC
 for the BIOS FORMAT routine ($0147).
 
 **With another BASIC (Microsoft's):** not supported yet. That is D-FOREIGNBASIC: a later step, after the port

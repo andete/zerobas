@@ -215,7 +215,10 @@ bb_mark:
                 ; Under another BASIC the main ROM's $4002 is not a cartridge INIT, so the restart is the host's
                 ; own reset: its BIOS reruns every cartridge INIT, ours too, which finds the mark (kept across the
                 ; reset) and comes back with the date kept and no DOS boot.
-                call    zb_host_cmp         ; (A kept)
+                ld      b, a
+                ld      a, (ZB_HOST)        ; does zerobas BASIC host this ROM? Evidence: evidence/AE_msx2host_boottrace.out
+                cp      ZB_HOST_SIG
+                ld      a, b
                 jr      z, bb_zb
                 ld      hl, SECTOR_BUF + (bt_boot - basent_tramp)
                 ld      (hl), $C7           ; rst 0 over the copy's `ld hl,($4002)`

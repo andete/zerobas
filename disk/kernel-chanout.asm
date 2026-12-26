@@ -119,11 +119,11 @@ hkp_name:
                 ret     nc
                 ld      a,(hl)
                 cp      '"'
-                jp      z,fbf_bad           ; "": 56
+                jp      z,fbf_dev           ; "": 56
                 call    drv_pfx
                 call    skip_sp             ; A = (HL), the first non-blank
                 cp      '"'
-                jp      nz,fbf_bad
+                jp      nz,fbf_dev
 ; fcb_all -- DISK_FCB_NAME := every file, eleven `?`; fcb_fill: eleven times A. Clobbers A, B, DE; HL kept.
 fcb_all:
                 ld      a,'?'

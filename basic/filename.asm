@@ -166,9 +166,5 @@ fdv_ask:
                 ret     c
                 jr      fnm_bad
 dev_names:
-    IF DEFINED TURBOR_BASIC
-                db      0,0,0,":"           ; no cassette
-    ELSE
-                db      "CAS:"              ; $FF
-    ENDIF
+                db      "CAS:"              ; $FF. A turbo R knows the name, and opens nothing on it
                 db      "LPT:CRT:GRP:"      ; $FE down to $FC

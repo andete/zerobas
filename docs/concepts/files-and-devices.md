@@ -57,6 +57,7 @@ CF-3300 it agreed.
 | `"CRT:"` | the screen | output only |
 | `"LPT:"` | the printer | output only |
 | `"GRP:"` | text on the graphics screen | output only, one channel at a time |
+| `"MEM:name"` | the [RAM disk](ram-disk.md) of an MSX2 and up | `INPUT`, `OUTPUT`, `APPEND` |
 | `"NAME:"` | a cartridge with a `DEVICE` word in its header | the cartridge decides |
 
 - **With no `FOR` clause** a disk file is opened for random access, and a

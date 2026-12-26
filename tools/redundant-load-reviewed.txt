@@ -97,7 +97,6 @@ dout_pos         POINTER  returns HL = the channel block's +6 (disk/kernel.asm, 
 din_held         POINTER  returns HL = the channel block's +3, the read-ahead byte (disk/fat.asm, D-COPYSLOW step 1a slice 4); din_peek's load reads it (2026-11-28)
 fat_entaddr      POINTER  returns HL = the FAT entry's low byte in the image (FAT_IMG + cluster * 3/2; basic/fat-prim-body.inc, D-COPYSLOW step 3 S1), A = the cluster's low byte rotated right (rra), not the entry; fat_next_cluster's load reads the entry (2026-12-01, found red at S1 by step 3 S2)
 ft_blk           POINTER  returns HL = file A's block (FILTAB; disk/kernel-chanout.asm); A is the block's low byte, never (HL): the load reads its mode byte
-ms_blk           POINTER  returns HL = file A's block (FILTAB); the load reads its mode byte
 H_PARD           POINTER  a hook: HL = the name in and out; A is its length, never the byte the load reads (2026-12-25)
 ptr_get          CLOBBER  returns DE = the variable's or element's address and A = its type, never (HL): the load reads the text behind the name (basic/deffn.asm, 2026-12-25)
 set_factyp2      CLOBBER  writes FACTYP and leaves A = 2: the load reads the text behind the value (basic/fat.asm, 2026-12-25)

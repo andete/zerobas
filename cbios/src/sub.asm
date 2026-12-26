@@ -37,8 +37,13 @@ MODEL_MSX:      equ     MODEL_SUBROM
                 org     $0000
                 db      "CD"
                 dw      0               ; Initialisation routine.
+        IF DEFINED MERGED_BASIC
+                dw      mem_call        ; Statement handler.
+                dw      mem_device      ; Device handler.
+        ELSE
                 dw      0               ; Statement handler.
                 dw      0               ; Device handler.
+        ENDIF
 ; $0008
                 ds      $0008 - $,$C9
 
@@ -4083,7 +4088,14 @@ set_clmlst:
 
         IF TURBO_R = YES
                 include "pcm.asm"
+        ENDIF
+
 ; C-BIOS's own entries, for its main ROM only
+        IF DEFINED MERGED_BASIC
+                ds      SUB_ERRTEXT - $
+                jp      mem_error_text
+        ENDIF
+        IF TURBO_R = YES
                 ds      SUB_PCMPLY - $
                 jp      pcmply
                 jp      pcmrec

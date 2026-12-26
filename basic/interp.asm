@@ -19,6 +19,14 @@
 ; --- INIT entry (cartridge header points here) -----------------------------
 init:
                 ei                          ; keyboard ISR must run for CHGET
+    IF DEFINED MSX2_BASIC
+                ; The sub-ROM has statements and a device too (cbios/src/basic_ramdisk.asm). Its entry is there before a
+                ; cartridge starts, as on the references. Evidence: evidence/ramdiskplace_probe.out.
+                ld      a,(EXBRSA)
+                ld      c,$60               ; DEVICE and STATEMENT
+                ld      h,0                 ; page 0
+                call    search_roms_init_variables
+    ENDIF
                 ; A disk that starts by itself reads this byte of the BASIC ROM and does not start when it
                 ; is below $90. A `call` ($CD) satisfies it.
                 ; Evidence: evidence/byte401c.out.
@@ -55,8 +63,8 @@ init_usr:
                 ; cartridge waiting for a key in its INIT (CHGET) gets one at once,
                 ; as on the VG-8020; not earlier, since the VG-8020 drops keys typed
                 ; during the first second of boot.
-                ld      hl,ZB_HOST_SIG      ; marks zerobas BASIC as the host, for the disk ROM
-                ld      (ZB_HOST),hl        ; (before the scan runs its INIT)
+                ld      hl,ZB_HOST_SIG*256  ; marks zerobas BASIC as the host, for the disk ROM
+                ld      (ZB_HOST-1),hl      ; (before the scan runs its INIT), and there is no RAM disk yet
                 ld      a,':'
                 ld      (KBFMIN),a          ; the `:` SAVTXT names when a typed line begins, as MS-BASIC keeps it
                 ld      (ENDPRG),a          ; and four zeros: a line with nothing on it

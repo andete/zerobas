@@ -2963,6 +2963,11 @@ trcall-acceptance: machines
 cartentry-acceptance: machines
 	python3 evidence/callregs_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
 	python3 evidence/imult_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
+# --- ramdisk-acceptance: the RAM disk of the MSX2 and up, and names on a device in the disk's statements, against the recorded answers ---
+.PHONY: ramdisk-acceptance
+ramdisk-acceptance: machines
+	python3 evidence/ramdiskplace_probe.py --check zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP zerobas_MSX2_EU_DISK
+	python3 evidence/diskdevname_probe.py --check zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP_DISK
 # --- pad-acceptance: GTPAD with a scripted pen in an openMSX replay: no window, no mouse ---
 pad-acceptance: machines
 	python3 probes/bios/pad_replay.py

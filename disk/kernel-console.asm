@@ -102,6 +102,9 @@ mfl_n:
                 jr      z,mfl_syn           ; nothing follows: 2, before the file is looked at
                 push    hl
                 call    ms_blk              ; HL = the block; raises 52 / 59
+                push    hl
+                call    mfl_rec             ; HL = the block's record; a device's file has none: 5
+                ex      (sp),hl             ; [the record]
                 ld      a,(hl)
                 cp      4
 ; filo_mode: Bad file mode when NZ; also ms_filo's refusal (disk/kernel-chanout.asm), which jumps here with NZ:
@@ -109,10 +112,8 @@ mfl_n:
 filo_mode:
                 ld      a,61                ; Bad file mode
                 jp      nz,hk_err_exit
-                push    hl
                 call    ms_rlen             ; GP_RECLEN := the record length
                 pop     hl
-                call    mfl_rec             ; HL = the block's record
                 ld      (FLD_CUROFF),hl     ; the record: where the first field starts
                 ld      de,(GP_RECLEN)
                 add     hl,de
@@ -359,12 +360,6 @@ dpp_set:
 ; disk ROMs in the shared ASCII-kernel block ($4768-$576F), the same ABI class as $4010 DSKIO /
 ; $4016 GETDPB, never a byte copy (oracle-artifacts.md "Cross-vendor disk-ROM set";
 ; spec-diskrom-kernel.md §1.3).
-; zb_host_cmp -- Z = zerobas BASIC hosts the disk ROM (ZB_HOST = ZB_HOST_SIG), Cy = 0; HL / DE changed, A kept.
-; Evidence: evidence/AE_msx2host_boottrace.out.
-zb_host_cmp:
-                ld      hl,(ZB_HOST)
-                ld      de,ZB_HOST_SIG
-                jp      hl_cmp_de           ; or a / sbc hl,de / ret
 ; clk_wr1 -- the clock chip's register C := A (its low four bits), C - 1. A, B kept. clk_wr_a: register A, the value pushed.
 clk_wr1:
                 push    af

@@ -31,7 +31,7 @@ REWORDED = (("; C-BIOS's placeholder for a ROM BASIC; a merged BASIC takes its p
             ("; are not decoded), so a ROM with a merged BASIC leaves them out for room.\n", "; are not decoded).\n"))
 ONLY_BASIC = ("merged_basic.asm", "main_msx1_eu_basic.asm", "logo_msx1_basic.asm", "main_msx2_eu_basic.asm", "logo_msx2_basic.asm",
               "sub_msx2_basic.asm", "main_msx2+_jp_basic.asm", "logo_msx2+_basic.asm", "sub_msx2+_basic.asm", "main_msxtr_jp_basic.asm", "sub_msxtr_basic.asm",
-              "basic_sub.asm")
+              "basic_sub.asm", "basic_ramdisk.asm")
 
 
 def without_basic(text: str) -> str:

@@ -537,7 +537,7 @@ A keyword's LEVEL is its highest UNBROKEN run of proven rungs from T1: `T1✓ T2
 | — | TIER 1 | 🤖 | Joost 2026-11-23: "we cannot assume that e.g. msx1 bios calls behave exactly the same on an msx2"; | T-C27984 |
 | — | TIER 1 | 🤖 | Joost 2026-11-23: "if we're finished with the msx2 and msx2+ specs we could also spec the turbor | T-02F673 |
 | — | TIER 1 | 🤖 | Joost 2026-11-23, third of "3, 2, 1". | T-7D6D22 |
-| — | TIER 1 | 🤖 | statements of the MSX2's BASIC that ours does not know (filed 2026-12-26). | T-97F3D0 |
+| — | TIER 1 | 🤖 | BASIC is about five times as slow as it should be there (filed 2026-12-26). | T-C3F4DF |
 | — | TIER 2 | 🤖 | extensions count on them (filed 2026-12-26). | T-AA629E |
 | — | TIER 2 | 🔭 | the gate system is rigorous but holds the work back (a scoped gate ~40 min, FULL | T-1D295B |
 | — | TIER 2 | 🔭 | room work is ~14% of all commits since 2026-08 (468 of 3406 subjects), much of it | T-76F4C7 |

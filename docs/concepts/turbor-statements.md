@@ -54,7 +54,7 @@ is the last of all: `(@0,1023,3,,,S)`. In an earlier place `S` is just the varia
 ## No tape
 
 A turbo R has no cassette port. [`CSAVE`](../keywords/CSAVE.md), [`CLOAD`](../keywords/CLOAD.md) and [`MOTOR`](../keywords/MOTOR.md) are a
-`Syntax error` there, and `CAS:` is not a device.
+`Syntax error` there. It still knows the name `CAS:`, but every statement that opens it is `Bad file name`.
 
 ## Where this comes from
 

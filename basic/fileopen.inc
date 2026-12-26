@@ -49,7 +49,11 @@ file_open:
                 ld      (GRP_HDR),a
 fop_out:
                 inc     d
+    IF DEFINED TURBOR_BASIC
+                jr      z,fop_bad           ; no cassette
+    ELSE
                 jr      z,fop_cas
+    ENDIF
                 ld      a,e
                 and     2+4                 ; screens and printer: out, or no mode at all
 fop_bad:
@@ -68,6 +72,7 @@ fop_cart:                                   ; the cartridge sets the mode itself
                 call    ext_call
                 pop     hl
                 jr      fop_ptr
+    IF NOT DEFINED TURBOR_BASIC
 fop_cas:
                 ld      a,e
                 cp      4
@@ -90,3 +95,4 @@ fop_casx:
 fop_casbad:
                 xor     a
                 jr      fop_bad
+    ENDIF

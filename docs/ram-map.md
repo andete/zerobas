@@ -34,7 +34,7 @@ names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
 * **basic** — 26 declared addresses in this project's own workspace `$E000..$F37F` (25 with a machine-readable width), plus **186** in the MSX standard work area at or above `$F380`.
-* **disk** — 108 declared addresses in this project's own workspace `$E000..$F37F` (103 with a machine-readable width), plus **82** in the MSX standard work area at or above `$F380`.
+* **disk** — 108 declared addresses in this project's own workspace `$E000..$F37F` (103 with a machine-readable width), plus **83** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
@@ -373,8 +373,9 @@ extents the standard already fixes would be noise, not rigour.
 | `$FCC1` | 1 B | `disk` | `EXPTBL` | expanded-slot flags, 1 byte/primary, bit 7 = expanded |  |
 | `$FCC5` |  | `disk` | `SLTTBL` | SLTTBL base: per-primary mirror of the secondary-slot regs |  |
 | `$FCC9` |  | `disk` | `SLTATR` | MSX2 TH work area: a byte for each page of each slot |  |
-| `$FD09` | 2 B | `basic` | `ZB_HOST` | (2 B) ZB_HOST_SIG while zerobas BASIC hosts the disk ROM: slot 0's own SLTWRK |  |
-| `$FD09` | 2 B | `disk` | `SLTWRK/ZB_HOST` | PUBLISHED: 2 B per slot x page, a ROM's work-area pointer (MSX2 TH work area) |  |
+| `$FD09` |  | `disk` | `SLTWRK` | PUBLISHED: 2 B per slot x page, a ROM's work-area pointer (MSX2 TH work area) |  |
+| `$FD0A` | 1 B | `basic` | `ZB_HOST` | ZB_HOST_SIG while zerobas BASIC hosts the disk ROM, written at the start before the cartridge scan (1 B) |  |
+| `$FD0A` | 1 B | `disk` | `ZB_HOST` | ZB_HOST_SIG while zerobas BASIC hosts the disk ROM, written at the start before the cartridge scan (1 B) |  |
 | `$FD0B` | 1 B | `basic` | `SUBSLOT2` | unused: no code reads or writes it (1 B) |  |
 | `$FD0E` | 2 B | `basic` | `STRPTR` | pointer to the [len][bytes] descriptor (2 bytes) |  |
 | `$FD89` | 16 B | `basic` | `PROCNM` | PUBLISHED: a CALL statement's name, 0-terminated, for an expansion ROM (16) |  |

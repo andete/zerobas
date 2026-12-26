@@ -14,8 +14,8 @@ machine, two boots:
           DSKF(0), MEMSIZ, STKTOP
 plus, in both, DRVTBL ($FB21-$FB22: drives, slot -- installed or not) and every non-zero SLTWRK entry ($FD09-$FD88;
 the disk ROM publishes its work-area base in its page-1 entry -- the CF-3300 $F1BF - N).
-Slot 0-0's page-0 entry ($FD09) is ZB_HOST, zerobas BASIC's host marker "ZB": checked on its own (zerobas has it,
-the CF-3300 does not) and left out of the SLTWRK comparison.
+Slot 0-0's page-0 entry ($FD09-$FD0A) is zerobas BASIC's: the RAM disk's slot, 0 on an MSX1, and ZB_HOST, $42, the
+mark by which our disk ROM knows our BASIC. It is checked on its own (zerobas has it, the CF-3300 does not) and left out of the SLTWRK comparison.
 FRE and DSKF are POKEd to $A000 / $A002 by typed lines and read back from RAM ($FFFF: the statement failed -- no
 Disk BASIC); openMSX's get_screen reads nothing on zerobas after BASIC at A> (a probe artefact, D-DISKROMHOST).
 
@@ -37,6 +37,7 @@ the TPA's $0100); no PC is recorded, no ROM byte read.
     python3 -u probes/disk/disk_probe_guard.py      (gate: diskguard-acceptance)
 
 Exit 0 when every row reads as expected, 1 a divergence, 2 no reading / an instrument fault."""
+import concurrent.futures
 import os
 import shutil
 import subprocess
@@ -128,7 +129,8 @@ def cart(td, n):
     return rom
 
 
-def run(machine, scen, n, td):
+def run(machine, scen, n, top):
+    td = tempfile.mkdtemp(dir=top)                      # its own: four run at once
     log = os.path.join(td, f"log_{machine}_{scen}_{n}.txt")
     if scen == "DOS":
         keys = [("20.0", "snap A"), ("20.2", "type " + tcl_str("\rBASIC\r")),
@@ -182,7 +184,7 @@ def parse(text, scen):
     return r
 
 
-MARKER = "0-0p0:425A"
+MARKER = "0-0p0:4200"
 
 
 def strip_marker(r):
@@ -208,17 +210,19 @@ def main():
         return 2
     td = tempfile.mkdtemp(dir=probe_tmp.ROOT)
     bad, fault = [], []
+    pool = concurrent.futures.ThreadPoolExecutor(4)
     try:
+        jobs = {(side, scen, n): pool.submit(run, m, scen, n, td) for n in NS for scen in ("DOS", "DATA") for side, m in MACHINES}
         for n in NS:
             for scen in ("DOS", "DATA"):
-                got = {side: run(m, scen, n, td) for side, m in MACHINES}
+                got = {side: jobs[side, scen, n].result() for side, _ in MACHINES}
                 tag = f"N={n:<3d} {scen:4s}"
                 if None in got.values():
                     fault.append(tag)
                     print(f"ROW {tag} NO-READING {[s for s, v in got.items() if v is None]}", flush=True)
                     continue
                 cf, zb = got["CF"], got["ZB"]
-                # ZB_HOST ($FD09 = slot 0-0's own page-0 SLTWRK entry, "ZB"): zerobas BASIC's host marker, written
+                # ZB_HOST ($FD0A, in slot 0-0's own page-0 SLTWRK entry): zerobas BASIC's host marker, written
                 # at BASIC's start (C-BIOS integration step 1, Joost 2026-11-27). Pinned, not compared: zerobas MUST carry
                 # it, the CF-3300 must NOT; the rest of SLTWRK is compared as before.
                 mk = {s: strip_marker(r) for s, r in (("CF", cf), ("ZB", zb))}
@@ -254,6 +258,7 @@ def main():
                       + ("" if same else "\n" + " " * 16 + " ZB=[" + show(zb) + "]  differs: "
                          + ", ".join(k for k in cf if cf[k] != zb.get(k))), flush=True)
     finally:
+        pool.shutdown()
         shutil.rmtree(td, ignore_errors=True)
     if fault:
         print(f"\nINSTRUMENT FAULT: {', '.join(fault)}")

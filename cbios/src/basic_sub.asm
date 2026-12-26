@@ -2477,3 +2477,5 @@ bas_draw_operation:
 
 bas_jump:
                 jp      (ix)
+
+                include "basic_ramdisk.asm"

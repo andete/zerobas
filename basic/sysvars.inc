@@ -1398,9 +1398,10 @@ MULCAND         equ     $F82A   ; mul16x16_32: multiplicand operand (2)
 MULTPLR         equ     $F82C   ; mul16x16_32: multiplier operand, shifted in place (2)
 MUL32           equ     $F82E   ; mul16x16_32: 32-bit unsigned product, LE
                                 ; (low16 then high16) (4)
-ZB_HOST         equ     $FD09   ; (2 B) ZB_HOST_SIG while zerobas BASIC hosts the disk ROM: slot 0's own SLTWRK
-                                ; page-0 entry (MSX2 TH ch.5 sec.7: a ROM's own work cell), written at the start before the cartridge scan
-ZB_HOST_SIG     equ     $425A   ; NOT-A-CELL: "ZB", little-endian
+                                ; $FD09, slot 0's own SLTWRK page-0 entry (MSX2 TH ch.5 sec.7: a ROM's own work cell), is the MSX2's
+                                ; RAM disk's: MEM_SLOT, cbios/src/basic_ramdisk.asm. Its second byte is ours:
+ZB_HOST         equ     $FD0A   ; ZB_HOST_SIG while zerobas BASIC hosts the disk ROM, written at the start before the cartridge scan (1 B)
+ZB_HOST_SIG     equ     $42     ; NOT-A-CELL: "B"
 SUBSLOT2        equ     $FD0B   ; unused: no code reads or writes it (1 B)
 GRP_HDR         equ     GRPHED  ; 1 = a CHR$(1) header is pending on the GRP: channel (the next byte draws
                                 ; glyph byte-64), or held back by OUTDLP for a non-MSX printer. Cleared by OPEN

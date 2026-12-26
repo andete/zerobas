@@ -872,6 +872,14 @@ fb_fname:
                 call    fb_parse
                 pop     hl
                 ret     nc
+; fbf_dev -- the name fb_fstr left in SECTOR_BUF is none: Bad drive name when it is on another device (`CAS:`, `LPT:`, a cartridge's),
+; which BASIC's own name routine tells, else 56. Evidence: evidence/diskdevname_probe.out.
+fbf_dev:
+                ld      hl, SECTOR_BUF
+                ld      ix, $6A0E           ; (raises 56 itself for a device it does not know)
+                call    hkd_calbas          ; A = the device, a drive up to 8
+                cp      9
+                jr      nc, fbp_baddrv
 fbf_bad:
                 ld      a, 56               ; Bad file name
 fbf_raise:
@@ -903,7 +911,7 @@ mnw_lp:
                 djnz    mnw_lp
                 ret
 ; fb_fstr -- fb_fname's first half (FILES parses the name its own way): FRMEVL / FRESTR at HL, the string
-; copied to SECTOR_BUF and closed with a `"`. out HL = SECTOR_BUF, DE = the text past the expression.
+; copied to SECTOR_BUF between two `"`. out HL = the copy, DE = the text past the expression.
 fb_fstr:
                 call    hkd_frm             ; FRMEVL (disk/kernel.asm)
                 push    hl
@@ -917,6 +925,9 @@ fb_fstr:
                 ld      h, (hl)
                 ld      l, a                ; HL = the bytes, BC = the length
                 ld      de, SECTOR_BUF
+                ld      a, '"'
+                ld      (de), a
+                inc     de
                 push    de
                 ld      a, c
                 or      a

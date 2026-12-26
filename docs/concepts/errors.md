@@ -90,6 +90,10 @@ the diskless zerobas build prints `Unprintable error` for them, as the
 diskless VG-8020 does ([readings](../../evidence/AE_errtexts_zb.out)).
 Code 72 has no text on either.
 
+An MSX2 without a disk ROM has texts for six of these codes, because its [RAM disk](ram-disk.md) uses them: 61, 64, 65 and 67 as above, 66
+`RAM disk full` and 70 `RAM disk offline`. The turbo R's disk ROM goes on after 71: 72 `File write protected`, 73 `Directory already exists`,
+74 `Directory not found`, 75 `RAM disk already exists` ([readings](../../evidence/ramdiskplace_probe.out)).
+
 **The `Unprintable error` rule.** `ERROR n` accepts any code from 1 to 255
 (`ERROR 0` and `ERROR 256` are error 5). A code with no message of its own
 still sets `ERR` to `n` and prints `Unprintable error`, which is also the

@@ -232,7 +232,7 @@ itself on a foreign BASIC. $7D31 and $4173 are not published; they were each rec
 ruling, 2026-12-03), and are the same on all three machines -- MSX-BASIC 1.0's and the MSX2 BASIC's alike.
 
 **zerobas (met in part, 2026-12-04, Joost: "the only real way zerobas can show to the user that a zb disk rom is in
-use"):** on a foreign BASIC (ZB_HOST is not "ZB") hrunc_tail ([disk/kernel.asm](../../disk/kernel.asm)) does steps
+use"):** on a foreign BASIC (ZB_HOST, `$FD0A`, is not `$42`) hrunc_tail ([disk/kernel.asm](../../disk/kernel.asm)) does steps
 2-7, with `RUN` and "ZB Disk BASIC 1.0" (the text since 2026-12-04; `RUN"AUTOEXEC.BAS` waits for LOAD on a foreign
 BASIC, which goes through its channel chain -- todo/open/D-FOREIGNCHAN.md); the jump runs from BUF, behind the line, since ENASLT takes page 1 from
 the disk ROM. Since 2026-12-09 zerobas's own main ROM gets the same hand-over: main implements $7D31 (its title, through

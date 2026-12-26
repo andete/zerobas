@@ -3,7 +3,7 @@
 
 ; errtext.asm -- the texts of the errors, one list, and the walk that finds one.
 ; The list, its order and the hook are as on the reference machines: a code past the list, 26 to 49 and 60 up, has
-; the text of 23. The disk ROM's codes, 60 to 71, print through H.ERRP.
+; the text of 23. The disk ROM's codes, 60 to 71, print through H.ERRP. Without a disk ROM the MSX2 has texts for six of them.
 ; CLEAN-ROOM: our own code. The texts were read off the reference's screen (`ERROR n`), the hook's registers
 ; measured at the hook. Evidence: evidence/errtext_probe.py, docs/msgexact-msx1-characterization.md.
 
@@ -23,6 +23,11 @@ err_text:
                 cp      50
                 jr      nc,et_files
 et_none:
+    IF DEFINED MSX2_BASIC
+                ld      ix,SUB_ERRTEXT      ; the RAM disk's texts are the sub-ROM's: CF = 1, it has printed one
+                call    $015F               ; EXTROM; HL and E are kept, and HL is at a 0
+                ret     c
+    ENDIF
                 ld      a,23 + 24
 et_files:
                 sub     24                  ; 50 follows 25

@@ -890,11 +890,6 @@ fnc_eoc:
                 ld      a, h
                 adc     a, $F0
                 ret
-; hl_cmp_de -- HL - DE for the flags (Cy = HL below).
-hl_cmp_de:                                  ; also zb_host_cmp's tail
-                or      a
-                sbc     hl, de
-                ret
 ; ms_node -- H.NODE: the default drive, 0. Contract: disk/docs/hooks/H.NODE.md.
 ms_node:
                 xor     a

@@ -1,0 +1,510 @@
+# command: python3 evidence/ramdiskplace_probe.py
+== route | all
+  60
+  1 32000 bytes allocated
+  2  3
+  A
+  32000 bytes free
+  Ok
+== route 0 | all
+  60
+  1 ERR 2
+  2 ERR 56
+  3 ERR 2
+  Ok
+== route 20 | all
+  60
+  1 32000 bytes allocated
+  2 ERR 56
+  3
+  ERR 53
+  Ok
+== route 40 | all
+  60
+  1 ERR 2
+  2 ERR 70
+  3 ERR 2
+  Ok
+== init | all
+  60
+  Ok
+== slot | all
+  032000 bytes allocated
+  -1  0
+  No RAM disk
+  0
+  Ok
+== device | all
+  32000 bytes allocated
+  -1
+  Ok
+== place | all
+  32000 bytes allocated
+  QFC          QFB
+  30208 bytes free
+  Ok
+  RAM QZWB 0500 768
+  RAM QZWC 0300 512
+  RAM QZWC 0800 512
+  RAM QFB 0110
+  RAM QFC 0100
+== block 1 | all
+  32000 bytes allocated
+  2 0 1 0 1 90 2 / 400  400  31488
+  2 10 1 0 0 0 0 / 0  0  31488
+  2 10 1 0 1 0 3 / 256  256  31232
+  2 10 1 0 1 1 4 / 257  257  30976
+  2 0 1 0 1 90 2 / 400  400  30976
+  Ok
+== block 2 | all
+  32000 bytes allocated
+  1 0 1 0 0 0 0 / 0  500  31488
+  1 0 1 0 0 1 1 / 1  500  31488
+  1 0 1 0 1 0 1 / 256  500  31488
+  1 0 1 0 1 1 2 / 257  500  31488
+  8 0 1 0 1 F4 2 / 500  500  31488
+  Ok
+== sizes 1 | all
+  No RAM disk
+  No RAM disk
+  No RAM disk
+  256 bytes allocated
+  256 bytes allocated
+  512 bytes allocated
+  512 bytes allocated
+  4096 bytes allocated
+  31488 bytes allocated
+  31744 bytes allocated
+  32000 bytes allocated
+  Ok
+== sizes 2 | all
+  A32000 bytes allocated
+  BNo RAM disk
+  C
+  4096 bytes allocated
+  7424 bytes allocated
+  8192 bytes allocated
+  File not found in 20
+  Ok
+== forms 1 | all
+  1  2  2  6  3  13  4  2  5  70  6  2  7
+  2  8  70  9  24  10  5  11  2  12  2
+  Ok
+== forms 2 | all
+  32000 bytes allocated
+  1  53  2  53  3  56  4  53  6  56  8
+  53  9  2  10  2
+  Ok
+== names 1 | all
+  32000 bytes allocated
+  1  65  2  56  4  56  6  53
+  A?
+  32000 bytes free
+  Ok
+== names 2 | all
+  32000 bytes allocated
+  31744 bytes free
+  1  56  3
+  A       .B C
+  31744 bytes free
+  4  56
+  Ok
+== names 3 | all
+  A            A         B  TOOLONGN.AME
+  32000 bytes free
+  Ok
+== names 4 | all
+  Ok
+  CALL MFILES
+  B
+  32000 bytes free
+  Ok
+  CALL MKILL("b")X
+  Syntax error
+  Ok
+  CALL MFILES
+  File not found
+  Ok
+  CALL MKILL(5)
+  Type mismatch
+  Ok
+== mode | all
+  32000 bytes allocated
+  1  55  2  61  3  61  4  5  5  61  5  5
+  31744
+  -1
+  7  55  8  52  5  5
+  10  51  11  58  12  53  13  53
+  Ok
+== full 1 | all
+  256 bytes allocated
+  256  66  256  256
+  A
+  0 bytes free
+  Ok
+== full 2 | all
+  256 bytes allocated
+  O
+  66
+  A            B
+  0 bytes free
+  B
+  256 bytes free
+  Ok
+== full 3 | all
+  7168 bytes allocated
+  32  67  20
+  F1           F2           F3
+  F4           F5           F6
+  F7           F8           F9
+  F10          F11          F12
+  F13          F14          F15
+  F16          F17          F18
+  F19          F20          F21
+  F22          F23          F24
+  F25          F26          F27
+  F28          F29          F30
+  F31          F32
+  7168 bytes free
+  Ok
+== open 1 | all
+  8192 bytes allocated
+  1  64  2  64  3  64  4  64
+  A
+  7936 bytes free
+  Ok
+== open 2 | all
+  8192 bytes allocated
+  File already open in 20
+  Ok
+== again | all
+  32000 bytes allocated
+  0
+  3  3
+  6 Z
+  Y
+  -1
+  Ok
+== bytes | all
+  8192 bytes allocated
+  GOOD
+  -1  300
+  Ok
+== unread | all
+  32000 bytes allocated
+  253  12 BC-1
+  Ok
+== save | all
+  12
+  Ok
+  CLOSE:OPEN"MEM:Q"FOR INPUT AS#1:?LOF(1)
+  12
+  Ok
+  LOAD"MEM:P"
+  Ok
+  LIST
+  10 PRINT 1
+  Ok
+  20 PRINT 2
+  MERGE"MEM:Q"
+  Ok
+  LIST
+  10 PRINT 1
+  20 PRINT 2
+  Ok
+  RUN"MEM:Q"
+  1
+  Ok
+== save 2 | all
+  8192 bytes allocated
+  77
+  Ok
+== load | all
+  8192 bytes allocated
+  Direct statement in file
+  Ok
+== names 5 | all
+  32000 bytes allocated
+  Y            FD
+  32000 bytes free
+  5  56  6  56  7  56  8  53  9  56  10
+  56
+  Ok
+== mname | all
+  32000 bytes allocated
+  1  53  2  2  3  53  4  2
+  FA           FB           FC
+  FD
+  32000 bytes free
+  Ok
+== others | Sony_HB-F700P
+  8192 bytes allocated
+  1  56  2  56  3  62  4  62  5  62  6
+  70
+  Ok
+== others | Panasonic_FS-A1WSX
+  8192 bytes allocated
+  1  56  2  56  3  62  4  62  5  62  6
+  70
+  Ok
+== others | Panasonic_FS-A1GT
+  8192 bytes allocated
+  1  56  2  56  3  62  4  62  5  62  6
+  70
+  Ok
+== others | Canon_V-25
+  8192 bytes allocated
+  1  56  2  56  3  5  4  5  5  5  6  5
+  Ok
+== texts 1 | Sony_HB-F700P
+  Ok
+  ERROR 60
+  Bad FAT
+  Ok
+  ERROR 61
+  Bad file mode
+  Ok
+  ERROR 62
+  Bad drive name
+  Ok
+  ERROR 63
+  Bad sector number
+  Ok
+  ERROR 64
+  File still open
+  Ok
+  ERROR 65
+  File already exists
+  Ok
+  ERROR 66
+  Disk full
+  Ok
+== texts 1 | Panasonic_FS-A1WSX
+  Ok
+  ERROR 60
+  Bad FAT
+  Ok
+  ERROR 61
+  Bad file mode
+  Ok
+  ERROR 62
+  Bad drive name
+  Ok
+  ERROR 63
+  Bad sector number
+  Ok
+  ERROR 64
+  File still open
+  Ok
+  ERROR 65
+  File already exists
+  Ok
+  ERROR 66
+  Disk full
+  Ok
+== texts 1 | Panasonic_FS-A1GT
+  Ok
+  ERROR 60
+  Bad FAT
+  Ok
+  ERROR 61
+  Bad file mode
+  Ok
+  ERROR 62
+  Bad drive name
+  Ok
+  ERROR 63
+  Bad sector number
+  Ok
+  ERROR 64
+  File still open
+  Ok
+  ERROR 65
+  File already exists
+  Ok
+  ERROR 66
+  Disk full
+  Ok
+== texts 1 | Canon_V-25
+  Ok
+  ERROR 60
+  Unprintable error
+  Ok
+  ERROR 61
+  Bad file mode
+  Ok
+  ERROR 62
+  Unprintable error
+  Ok
+  ERROR 63
+  Unprintable error
+  Ok
+  ERROR 64
+  File still open
+  Ok
+  ERROR 65
+  File already exists
+  Ok
+  ERROR 66
+  RAM disk full
+  Ok
+== texts 2 | Sony_HB-F700P
+  Ok
+  ERROR 67
+  Too many files
+  Ok
+  ERROR 68
+  Disk write protected
+  Ok
+  ERROR 69
+  Disk I/O error
+  Ok
+  ERROR 70
+  Disk offline
+  Ok
+  ERROR 71
+  Rename across disk
+  Ok
+  ERROR 72
+  Unprintable error
+  Ok
+== texts 2 | Panasonic_FS-A1WSX
+  Ok
+  ERROR 67
+  Too many files
+  Ok
+  ERROR 68
+  Disk write protected
+  Ok
+  ERROR 69
+  Disk I/O error
+  Ok
+  ERROR 70
+  Disk offline
+  Ok
+  ERROR 71
+  Rename across disk
+  Ok
+  ERROR 72
+  Unprintable error
+  Ok
+== texts 2 | Panasonic_FS-A1GT
+  Ok
+  ERROR 67
+  Too many files
+  Ok
+  ERROR 68
+  Disk write protected
+  Ok
+  ERROR 69
+  Disk I/O error
+  Ok
+  ERROR 70
+  Disk offline
+  Ok
+  ERROR 71
+  Rename across disk
+  Ok
+  ERROR 72
+  File write protected
+  Ok
+== texts 2 | Canon_V-25
+  Ok
+  ERROR 67
+  Too many files
+  Ok
+  ERROR 68
+  Unprintable error
+  Ok
+  ERROR 69
+  Unprintable error
+  Ok
+  ERROR 70
+  RAM disk offline
+  Ok
+  ERROR 71
+  Unprintable error
+  Ok
+  ERROR 72
+  Unprintable error
+  Ok
+== text in a program | Sony_HB-F700P
+  1
+  Disk offline in 10
+  Ok
+== text in a program | Panasonic_FS-A1WSX
+  1
+  Disk offline in 10
+  Ok
+== text in a program | Panasonic_FS-A1GT
+  1
+  Disk offline in 10
+  Ok
+== text in a program | Canon_V-25
+  1
+  RAM disk offline in 10
+  Ok
+== stays 1 | all
+  A
+  31744 bytes free
+  Ok
+  OPEN"MEM:A"FOR INPUT AS#1:?LOF(1)
+  3
+  Ok
+  CLEAR 200,&HC000
+  Ok
+  CALL MFILES
+  A
+  31744 bytes free
+  Ok
+== stays 2 | all
+  File not found
+  Ok
+  SAVE"MEM:A"
+  Ok
+  CALL MFILES
+  A
+  31744 bytes free
+  Ok
+== width 39 | all
+  FA           FB           FC
+  FD
+  32000 bytes free
+  Ok
+== width 38 | all
+  FA           FB           FC
+  FD
+  32000 bytes free
+  Ok
+== width 26 | all
+  FA           FB
+  FC           FD
+  32000 bytes free
+  Ok
+== width 25 | all
+  FA           FB
+  FC           FD
+  32000 bytes free
+  Ok
+== width 13 | all
+  FA
+  FB
+  FC
+  FD
+  32000 bytes f
+  ree
+  Ok
+== width 12 | all
+  FA
+  FB
+  FC
+  FD
+  32000 bytes
+  free
+  Ok
+== width 1 | all
+  FA      .X   FB      .X
+  FC      .X   FD      .X
+  FE      .X
+  32000 bytes free
+  Ok

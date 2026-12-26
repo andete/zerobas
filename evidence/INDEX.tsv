@@ -2924,6 +2924,8 @@ evidence/diskcorpus_rerun5.out	fa9488b7fc04				unknown
 evidence/diskcorpus_rescore.out	b11c502366f8				unknown	
 evidence/diskcorpus_rescore2.out	c092c08c9da4				unknown	
 evidence/diskcorpus_unsettled.out	890df5ba1389	diskcorpus_run.py			stated	file
+evidence/diskdevname_probe.out		evidence/diskdevname_probe.py			stated	file
+evidence/diskdevname_probe.py					n/a	
 evidence/diskfre_after.out	a072b1662df6				unknown	
 evidence/diskfre_probe.py	a072b1662df6				n/a	
 evidence/diskfre_run.out	a072b1662df6	diskfre_probe.py			inferred	cite:docs/TODO-done.md
@@ -3565,8 +3567,8 @@ evidence/hookorder_probe.out	52c2a7b9c614	evidence/hookorder_probe.py	Philips_VG
 evidence/hookorder_probe.py	52c2a7b9c614				n/a	
 evidence/hookregs_run.out	5d80bc9ab777				unknown	
 evidence/hookscan_probe.py	d368e783534e				n/a	
-evidence/hookset_probe.out		evidence/hookset_probe.py	MACHINE, once per machine		stated	file
-evidence/hookset_probe.py					n/a	
+evidence/hookset_probe.out	8877138939a2	evidence/hookset_probe.py	MACHINE, once per machine		stated	file
+evidence/hookset_probe.py	8877138939a2				n/a	
 evidence/hread_hmain.out	d27f8d26437e	evidence/hread_hmain_probe.py	--ref		stated	file
 evidence/hread_hmain_probe.py	d27f8d26437e				n/a	
 evidence/hrunc_when.py	df172c9b2a63				n/a	
@@ -4569,8 +4571,10 @@ evidence/rambuf_knife.out	24d9ae4ff547				unknown
 evidence/ramceil_disk.out	1de9d81c1d94				unknown	
 evidence/ramceil_fremem.out	1de9d81c1d94				unknown	
 evidence/ramcode_probe.py	bca9e5eed004				n/a	
-evidence/ramdisk_probe.out		evidence/ramdisk_probe.py	MACHINE PART, parts 1 to 4 (3 and 4: the sizes, a full disk, many files, two files at once, LOAD, names)		stated	file
-evidence/ramdisk_probe.py					n/a	
+evidence/ramdisk_probe.out	8877138939a2	evidence/ramdisk_probe.py	MACHINE PART, parts 1 to 4 (3 and 4: the sizes, a full disk, many files, two files at once, LOAD, names)		stated	file
+evidence/ramdisk_probe.py	8877138939a2				n/a	
+evidence/ramdiskplace_probe.out		evidence/ramdiskplace_probe.py			stated	file
+evidence/ramdiskplace_probe.py					n/a	
 evidence/ramfld_apply.out	f6876a9cb004				unknown	
 evidence/ramfld_disk.out	f6876a9cb004				unknown	
 evidence/ramfld_fremem.out	f6876a9cb004				unknown	
@@ -5168,6 +5172,8 @@ evidence/trapsvc_probe.py	051630fd66d1				n/a
 evidence/trapsvc_screen.py	051630fd66d1				n/a	
 evidence/trapsvc_six.out	051630fd66d1				unknown	
 evidence/trapsvc_six_zb.out	051630fd66d1	evidence/trapsvc_screen.py			inferred	cite:docs/archive/spec-basic-trapsvc.md
+evidence/trbasiccpu.out		evidence/trbasiccpu.py	$m -; python3 evidence/trbasiccpu.py $m disk/test720.dsk; done		stated	file
+evidence/trbasiccpu.py					n/a	
 evidence/trcall_probe.out	6cdb45b63a39	evidence/trcall_probe.py		Panasonic_FS-A1GT	stated	file
 evidence/trcall_probe.py	6cdb45b63a39				n/a	
 evidence/trdiskboot.py	c4190f6cf33c				n/a	

@@ -9,8 +9,8 @@
 ; work area, read out of our own build's symbol file. Nothing here is derived
 ; from a disassembly or byte-copy of any reference ROM.
 
-ZB_HOST equ 0FD09H   ; (2 B) ZB_HOST_SIG while zerobas BASIC hosts the disk ROM: slot 0's own SLTWRK
-ZB_HOST_SIG equ 0425AH   ; NOT-A-CELL: "ZB", little-endian
+ZB_HOST equ 0FD0AH   ; ZB_HOST_SIG while zerobas BASIC hosts the disk ROM, written at the start before the cartridge scan (1 B)
+ZB_HOST_SIG equ 00042H   ; NOT-A-CELL: "B"
 ONEFLG equ 0F6BBH   ; 1 B: $FF = currently inside a handler (no RESUME
 DISK_FCB_NAME equ 0EF9CH   ; DISK-ONLY: +1..+11: 8.3 name field (11 bytes)
 FILES_HIT equ 0F09DH   ; DISK-ONLY: FILES: 0 none matched / 1 some / 2 a disk error (1)

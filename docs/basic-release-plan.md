@@ -33,10 +33,10 @@ Agreed with Joost on 2026-12-26. BASIC fits in the main ROM beside C-BIOS's BIOS
 | 2 | **MSX2, MSX2+, turbo R**: keyword list and programs beside the NMS 8250, FS-A1WSX and FS-A1GT; what each generation changes | the lists run for each machine and are recorded, so that GitHub runs them too |
 | 3 | **Known differences**: `FRE(0)` in nine cases inside `POINT`, `VARPTR`, `TAB`, `SPC`, `POKE`, `DIM`, `KEY` and `CLEAR` | repaired |
 | 4 | **Turbo R**: `CALL PAUSE`, `CALL PCMPLAY`, `CALL PCMREC` in C-BIOS's music ROM | the same answers as the FS-A1GT |
-| 4a | **Every C-BIOS machine gets BASIC**: international, European, Japanese and Brazilian, on MSX1, MSX2, MSX2+ and turbo R, 16 main ROMs. New for C-BIOS: the turbo R's three outside Japan | each starts, runs the 52 programs, and answers by the rule below |
+| 4a | **Every C-BIOS machine gets BASIC**: international, European, Japanese and Brazilian, on MSX1, MSX2, MSX2+ and turbo R, 16 main ROMs. New for C-BIOS: the turbo R's three outside Japan | each starts, runs the 52 programs, and answers by the rule below; the kanji font is in the machine files of every MSX2+ and turbo R |
 | 4b | **Cartridges with BASIC in the machine**: C-BIOS's users mostly start games. The cartridge checks and the BIOS suites on the ROMs with BASIC | nothing starts worse than with today's C-BIOS |
 | 4c | **The builds without BASIC go**, when 4b is green: the switches in the source, the second logo and sub-ROM files. The ROMs keep C-BIOS's own file names, so its machine files stay as they are | one build per machine |
-| 5 | **Kanji statements**: measure where they live and what they do, then decide | measured; the choice is made |
+| 5 | **Kanji statements**: measure where they live and what they do, then decide how to build them. `PUT KANJI` on MSX2 and up; the kanji text mode, `CALL KANJI`, on every MSX2+ and turbo R, if we build it. A commercial cartridge stops on `PUT KANJI` now | measured; the choice is made |
 | 6 | **The published addresses of the math routines** ([D-BASICPUB](../todo/open/D-BASICPUB.md), about 70): count which we have as a routine already, and what the rest costs | a list with the price of each, then Joost decides |
 | 7 | **Decisions looked at again**: every place where zerobas differs on purpose, everything put off, the rare edges | each one is kept, repaired or closed |
 | 8 | **Documentation** for its readers. Quick start: the right machine name, all generations. README: how to run it first, today's scope, speed and gaps. An index of `docs/` that leads to every set of pages and says which notes are only working notes. New pages: differences between generations, known differences, `CALL`, `ATTR$`, the screens of MSX2 and up. Texts about things that are gone corrected | read through as each kind of reader |
@@ -44,6 +44,19 @@ Agreed with Joost on 2026-12-26. BASIC fits in the main ROM beside C-BIOS's BIOS
 | 10 | **Hand-over to C-BIOS**: the patches on its master, all machines tested in a clone | C-BIOS has it |
 
 Steps 1 and 2 come first because they tell how much work the rest is.
+
+## Kanji, by generation
+
+Kanji belongs to the generation, not to the country (Joost, 2026-12-26). The real MSX2+ and turbo R were only sold in Japan, so there is no
+European one to follow, and their software expects kanji.
+
+| | MSX2, Japan | MSX2, elsewhere | MSX2+ and turbo R, every country |
+|---|---|---|---|
+| Kanji font ROM | yes | no, as on the NMS 8250 | yes: to be added to C-BIOS's machine files outside Japan |
+| `KNJPRT` and `PUT KANJI` | yes | yes; without the font a solid block | yes |
+| Kanji text mode, `CALL KANJI` | to be measured | no: `Syntax error`, as on the NMS 8250 and the HB-F700P | yes, once it exists |
+
+`KNJPRT` is in every sub-ROM already. `PUT KANJI` and `CALL KANJI` do not exist here yet.
 
 ## Not for this release
 
