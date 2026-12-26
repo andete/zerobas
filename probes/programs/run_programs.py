@@ -256,6 +256,11 @@ def needs_disk(text):
     return "@DISK" in (text.splitlines()[0] if text else "")
 
 
+def settled(tcl, machine):
+    """On ours, 0.1 s more after the prompt: the cursor is drawn up to 10 ms after it, and the references' recorded screens have it."""
+    return tcl.replace("{ __done ENDED; return }", "{ after time 0.1 {__done ENDED}; return }") if machine.startswith("zerobas") else tcl
+
+
 def run(machine, name, text, gaps=False, typing="inject", disk_load=False):
     """typing="inject": answers go into KEYBUF (key_proc) and cannot be lost;
     typing="type": openMSX's `type`, a real 1/15 s key press per character --
@@ -269,7 +274,7 @@ def run(machine, name, text, gaps=False, typing="inject", disk_load=False):
         if os.path.exists(p):
             os.unlink(p)
     keys = " ".join(_tcl_dquote(a + "\r") for a in answers(text))
-    open(tcl, "w").write((from_disk(TCL) if disk_load else TCL).replace("AUTORUN_FIX", omsx_preflight.AUTORUN_FIX)
+    open(tcl, "w").write(settled(from_disk(TCL) if disk_load else TCL, machine).replace("AUTORUN_FIX", omsx_preflight.AUTORUN_FIX)
                          .replace("{CAS}", "{" + cas + "}").replace("{LOG}", "{" + log + "}")
                          .replace("{OUT}", "{" + out + "}").replace("LIMIT", str(LIMIT))
                          .replace("ANSWERS", keys)

@@ -120,7 +120,16 @@ def cart():
 
 
 def run(job):
+    """One run; when openMSX itself ended before the last case, that is said and the run done once more. A wrong answer never is."""
     machine, part = job
+    for n in 1, 2:
+        why, r = once(machine, part)
+        if not why: break
+        print(f"{machine}: {why}, {len(r)} of {len(part)} cases begun" + (": once more" if n == 1 else ""), file=sys.stderr)
+    return machine, r
+
+
+def once(machine, part):
     td = tempfile.mkdtemp(prefix="ramdiskplace_")
     state, out, tcl, crt = os.path.basename(td), os.path.join(td, "o"), os.path.join(td, "s.tcl"), os.path.join(td, "c.rom")
     open(crt, "wb").write(cart())
@@ -150,26 +159,28 @@ proc __ram {} {
     set a [expr {($p^0xC000)&0xC000 | $p&0x3FFF}]; if {$a<0x8000} { puts $::f "RAM $k [format %04X $a]" } } } }
 proc __cap {} {
   lassign [lindex $::c $::i] n wait ram keys
-  puts $::f "@@$n"; puts $::f [get_screen]; if {$ram} __ram
-  incr ::i; if {$::i >= [llength $::c]} { close $::f; exit }
+  puts $::f "@@$n"; puts $::f [get_screen]; if {$ram} __ram; flush $::f
+  incr ::i; if {$::i >= [llength $::c]} { puts $::f "@@END"; close $::f; exit }
   loadstate STATE; after time 0.2 {__go 0} }
 after time 17 {__key "SCREEN 0:WIDTH 40:KEY OFF:CLS\\r"}
 after time 19 {savestate STATE; __go 0}
 """.replace("STATE", state))
     try:
-        subprocess.run(omsx_preflight.guarded([omsx_preflight.find_omsx(), "-machine", machine, "-cart", crt, "-command", "set renderer none; set sound_driver null", "-script", tcl]),
-                       stdout=subprocess.DEVNULL, stderr=open(os.path.join(td, "e"), "w"), timeout=90)
+        rc = subprocess.run(omsx_preflight.guarded([omsx_preflight.find_omsx(), "-machine", machine, "-cart", crt, "-command", "set renderer none; set sound_driver null", "-script", tcl]),
+                       stdout=subprocess.DEVNULL, stderr=open(os.path.join(td, "e"), "w"), timeout=90).returncode
     except subprocess.TimeoutExpired:
-        print(f"{machine}: stopped after 90 s, incomplete", file=sys.stderr)
-    e = [x for x in open(os.path.join(td, "e")) if "firmwareswitch" not in x and x.strip()]
-    if e: print(machine, "".join(e)[:300], file=sys.stderr)
-    r = {}
+        rc = "none, stopped after 90 s"
+    e = [x for x in open(os.path.join(td, "e")) if x.strip() and not re.search("firmwareswitch|ALSA|sequencer", x)]
+    if e: print(machine, "".join(e)[-600:], file=sys.stderr)
+    r, done = {}, False
     for ln in (open(out, encoding="utf-8").read().split("\n") if os.path.exists(out) else ()):
-        if ln.startswith("@@"):
+        if ln == "@@END":
+            done = True
+        elif ln.startswith("@@"):
             cur = r.setdefault(CASES[int(ln[2:])][0], [])
         elif ln.strip():
             cur.append(re.sub(r"^ZB$", "Ok", ln.strip()))
-    return machine, r
+    return "" if done else f"openMSX ended early (exit code {rc})", r
 
 
 def measure(machines):
