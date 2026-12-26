@@ -401,6 +401,23 @@ def key_proc() -> str:
         "}\n")
 
 
+def run_to_end(cmd, out, timeout=120) -> str:
+    """Run an openMSX command whose script writes its answers to the file `out` and the line @@END as the last one; return the text before @@END.
+
+    openMSX sometimes ends by itself halfway, on GitHub's Linux only so far. Such a run has no result, so it is reported with its exit code
+    and error text and done once more. A run that gets to its end counts as it is, whatever it says; one that hangs until `timeout` raises."""
+    said = ""
+    for attempt in (1, 2):
+        if os.path.exists(out): os.remove(out)
+        done = subprocess.run(omsx_preflight.guarded(cmd), stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, errors="replace", timeout=timeout)
+        text = open(out, encoding="utf-8", errors="replace").read() if os.path.exists(out) else ""
+        if "@@END" in text: return text.split("@@END")[0]
+        errors = [x for x in done.stderr.splitlines() if x.strip() and not re.search("firmwareswitch|ALSA|sequencer", x)]
+        said = f"openMSX ended early (exit code {done.returncode}, {len(text)} characters written): " + " | ".join(errors[-5:])[-600:]
+        print(said + (" -- once more" if attempt == 1 else ""), file=sys.stderr, flush=True)
+    raise RuntimeError(said)
+
+
 def tcl_writes(body: str, addr: int) -> bool:
     """True if this Tcl `body` carries a memory write aimed at `addr`.
 

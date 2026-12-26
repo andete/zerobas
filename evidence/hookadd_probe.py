@@ -11,7 +11,7 @@ with `e` H.EVAL ($FF70) for the word ATTR$, and with `b` H.GONE ($FF43) for a st
 the stack, print `*`, skip to the end of the statement and return; for ATTR$ they drop the word, put 1234 or "XYZ" in DAC with its type in VALTYP, step HL over the word (it is on it), and
 return. In the cases with `g` the statement reads a number with BASIC's GETBYT ($521C) and prints it as a letter. The cases with `-` leave the hooks alone. CLEAN-ROOM: typed lines and our own code in RAM go in, the text screen comes out.
 """
-import concurrent.futures, os, re, subprocess, sys, tempfile
+import concurrent.futures, os, re, sys, tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, "probes", "lib")]
 import omsx_preflight  # noqa: E402
@@ -46,7 +46,7 @@ set ::i 0
 proc go {k} { set c [lindex $::c $::i]; if {$k == 0} { extension [lindex $c 0] }
   if {$k >= [llength $c] - 1} { after time 1.5 cap; return }
   keys [lindex $c [expr {$k + 1}]]; after time 0.9 "go [expr {$k + 1}]" }
-proc cap {} { puts $::f "@@$::i"; puts $::f [get_screen]; incr ::i; if {$::i >= [llength $::c]} { close $::f; exit }; loadstate %s; after time 0.2 {go 0} }
+proc cap {} { puts $::f "@@$::i"; puts $::f [get_screen]; incr ::i; if {$::i >= [llength $::c]} { puts $::f "@@END"; close $::f; exit }; loadstate %s; after time 0.2 {go 0} }
 after time 13 {__key "\r"}
 after time 17 {__key "SCREEN 0:WIDTH 40:KEY OFF:CLS\r"}
 after time 19 {savestate %s; go 0}
@@ -63,10 +63,9 @@ def run(machine):
         f.write(TCL % (out, STMT, NUMBER, XYZ, st, st))
         f.write("rename extension ext_all\nproc extension {kind} { ext_all $kind; if {$kind eq \"s\"} { bytes 0xC040 {" + STRING + "} }; if {$kind eq \"g\"} { bytes 0xC000 {" + BYTE + "} }\n"
                 "  if {$kind eq \"e\"} { bytes 0xC040 {" + OPERAND + "}; bytes 0xFF70 {C3 40 C0} }; if {$kind eq \"b\"} { bytes 0xC000 {" + BANG + "}; bytes 0xFF43 {C3 00 C0} } }\n")
-    subprocess.run(omsx_preflight.guarded([omsx_preflight.find_omsx(), "-machine", machine, "-command", "set renderer none; set sound_driver null", "-script", script]),
-                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=120)
+    text = omsx_repl.run_to_end([omsx_preflight.find_omsx(), "-machine", machine, "-command", "set renderer none; set sound_driver null", "-script", script], out, 120)
     got = []
-    for block in re.split(r"@@\d+\n", open(out).read())[1:]:
+    for block in re.split(r"@@\d+\n", text)[1:]:
         lines = [x.strip() for x in block.split("\n") if x.strip()]
         got.append(" / ".join("Ok" if x == "ZB" else x for x in lines))
     return got

@@ -57,7 +57,7 @@ European one to follow, and their software expects kanji.
 |---|---|---|---|
 | Kanji font ROM | yes | no, as on the NMS 8250 | yes: to be added to C-BIOS's machine files outside Japan |
 | `KNJPRT` and `PUT KANJI` | yes | yes; without the font a solid block | yes |
-| Kanji text mode, `CALL KANJI` | to be measured | no: `Syntax error`, as on the NMS 8250 and the HB-F700P | yes, once it exists |
+| Kanji text mode, `CALL KANJI` | no: `Syntax error`, as on the HB-F1XD | no: `Syntax error`, as on the NMS 8250 and the HB-F700P | yes, once it exists |
 
 `KNJPRT` is in every sub-ROM already. `PUT KANJI` and `CALL KANJI` do not exist here yet.
 

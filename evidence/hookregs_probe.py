@@ -8,7 +8,7 @@
 
 CLEAN-ROOM: the hooks are published addresses in RAM. Read there: the registers, and the count. Nothing HL points to is read.
 """
-import concurrent.futures, os, re, subprocess, sys, tempfile
+import concurrent.futures, os, re, sys, tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, "probes", "lib")]
 import omsx_preflight  # noqa: E402
@@ -33,7 +33,7 @@ proc keys {b} { set s {}; foreach c $b { append s [format %%c $c] }; __key $s }
 proc hit {n} { if {$::i >= 0} { lappend ::log [format "%%s A=%%02X %%s%%s HL=%%04X" $n [reg A] [expr {[reg F] & 64 ? "z" : "-"}] [expr {[reg F] & 1 ? "c" : "-"}] [reg HL]] } }
 foreach {n a} {%s} { debug set_bp $a {} "hit $n" }
 proc go {k} { set c [lindex $::c $::i]; if {$k == 0} { set ::log {} }
-  if {$k >= [llength $c]} { puts $::f [join $::log "; "]; incr ::i; if {$::i >= [llength $::c]} { close $::f; exit }; loadstate %s; after time 0.2 {go 0}; return }
+  if {$k >= [llength $c]} { puts $::f [join $::log "; "]; incr ::i; if {$::i >= [llength $::c]} { puts $::f "@@END"; close $::f; exit }; loadstate %s; after time 0.2 {go 0}; return }
   keys [lindex $c $k]; after time 1.2 "go [expr {$k + 1}]" }
 after time 13 {__key "\r"}
 after time 17 {__key "SCREEN 0:WIDTH 40:KEY OFF:CLS\r"}
@@ -48,9 +48,8 @@ def run(machine):
         f.write(omsx_repl.key_proc() + "\nset ::c {}\n")
         for case in CASES: f.write("lappend ::c {" + " ".join("{" + " ".join(str(b) for b in (x + "\r").encode()) + "}" for x in case.split("|")) + "}\n")
         f.write(TCL % (out, " ".join(f"{n} {a}" for n, a in HOOKS.items()), st, st))
-    subprocess.run(omsx_preflight.guarded([omsx_preflight.find_omsx(), "-machine", machine, "-command", "set renderer none; set sound_driver null", "-script", script]),
-                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=120)
-    return [x.rstrip("\n").split("; ") for x in open(out)]
+    text = omsx_repl.run_to_end([omsx_preflight.find_omsx(), "-machine", machine, "-command", "set renderer none; set sound_driver null", "-script", script], out, 120)
+    return [x.rstrip("\n").split("; ") for x in text.splitlines()]
 
 
 def held(calls, midi):

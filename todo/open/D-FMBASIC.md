@@ -5,6 +5,9 @@
         `CALL VOICE`, `PITCH`, `TEMPER`, `TRANSPOSE`, `BGM`, `PLAY`, `STOPM`, `AUDREG` and `PLAY #2`; before it they are a `Syntax error`.
         `CALL MUSIC` takes 807 bytes of BASIC's memory. Ours: `Syntax error` for all of them.
       Room: the statements belong in the music ROM (`cbios/src/fmbios.asm`), which has about 14 KB of its 16 KB free.
-      To measure first: every statement's arguments and errors, `CALL VOICE COPY`, the music language of `PLAY #2`, the queue lengths, what stops the music,
-        and whether an MSX1 or MSX2 with an MSX-MUSIC cartridge has the same.
+      Measured too ([`fmstmt_probe.out`](../../evidence/fmstmt_probe.out), 377 cases on the FS-A1WSX, FS-A1GT, and the VG-8020 and NMS 8250 with an
+        MSX-MUSIC cartridge): every statement's arguments and errors, `CALL VOICE COPY`, the music language of each kind of voice, which string plays what.
+        An MSX1 or MSX2 with the cartridge answers as the FS-A1WSX, but for a few that depend on the moment: one implementation in the music ROM can serve
+        all generations. `CALL MUSIC` clears the variables, the GOSUB and FOR frames, and lowers HIMEM by 807 bytes. The FS-A1GT takes a length of 65.
+      To measure still: what sounds (the chip's registers over time for a tune), the queue lengths, what stops the music, and two statements at once.
       The voices of the references' ROM are never recorded here.
