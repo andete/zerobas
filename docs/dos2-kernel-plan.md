@@ -52,14 +52,14 @@ the text screen out; two runs were identical.
 | 2.20 beside the Sony HB-F700P's or the NMS 8250's own DOS 1 disk ROM | nothing, or an empty disk | Disk BASIC 2.01, with `CALL RAMDISK`, drive H: and files on A: |
 | 2.20, NMS 8250 | an MSX-DOS 1 disk (zerobas-dos 1.0.x) | MSXDOS.SYS prints its line, then nothing more by the last look, 33 s after power-on |
 | 2.30 and 2.31, turbo R | nothing | Disk BASIC **2.01** |
-| 2.30 and 2.31, turbo R | an empty disk, also with `VOL_ID` in its boot sector | Disk BASIC **1.0**: no `CALL RAMDISK`, no drive H: |
+| 2.30 and 2.31, turbo R | an empty disk, also with `VOL_ID` at offset 40h of its boot sector | Disk BASIC **1.0**: no `CALL RAMDISK`, no drive H: |
 | 2.30 and 2.31, turbo R | the MSX-DOS 1 disk | MSX-DOS 1, up to `A>` |
 | 2.20, zerobas's MSX2 without a disk ROM | nothing | Disk BASIC 2.01, and `CALL RAMDISK` works |
 | 2.20, zerobas's MSX2 with our `disk.rom` | an empty disk | **our** Disk BASIC 1.0; the cartridge is pushed aside |
 
 What follows from it:
 
-1. The turbo R chooses between DOS 2 and DOS 1 at start-up, and the disk in the drive matters. `VOL_ID` alone does not decide it.
+1. The turbo R chooses between DOS 2 and DOS 1 at start-up, and the disk in the drive matters: `VOL_ID` at offset 20h decides (section (e)).
 2. Our BASIC can already carry a Disk BASIC 2 as far as this shows: ASCII's cartridge starts on it.
 3. **Our `disk.rom` cannot be a second disk ROM yet.** It runs as the master although the cartridge is in an earlier slot. The HB-F700P's and the NMS 8250's
    own DOS 1 ROMs do step back, as System 2.1 says old ROMs do. In our source, INIT has no check for a disk ROM that came earlier;
@@ -98,7 +98,14 @@ Rules for a call at `$F37D` (System 2.3.1), which our tests must keep as well:
 |---|---|
 | Published (Program 5) | `HOKVLD` `$FB20` bit 0; `EXTBIO` `$FFCA` with D = 4, E = 1 (the variable table) and E = 2 (the jump table); the 8-byte table entries; 16 routines with their registers; which mapper becomes the primary one; user segments from the bottom, system segments from the top |
 | Measured by zerobas-dos | the jump table is at `$F200` on all three kernels; the variable table moves (`$EF78`, `$EF66`, ...); 6 segments kept on 2.20, 10 on the turbo Rs |
-| To measure | that the choice of the primary mapper is as published; error returns of `ALL_SEG` and `FRE_SEG`; the interrupt state each routine leaves |
+| Recorded | 83 calls of the 16 routines and `EXTBIO`, by [dos2map.py](../probes/dos2/dos2map.py): [2.20](../evidence/dos2k_map_220.out), [2.30](../evidence/dos2k_map_230.out), [2.31](../evidence/dos2k_map_231.out), and [2.20](../evidence/dos2k_map_220_two.out) and [2.30](../evidence/dos2k_map_230_two.out) with a 1 MB mapper in a cartridge slot |
+
+What the records add to the published text:
+
+- **Primary mapper:** on the NMS 8250 the larger cartridge becomes the primary one; the FS-A1ST keeps its internal mapper although the cartridge is larger.
+- **Interrupts:** `RD_SEG`, `WR_SEG` and `EXTBIO` return with interrupts off; `ALL_SEG` and `FRE_SEG` with interrupts on, also when they were off; the others leave them alone.
+- **Segments:** user segments come from the bottom, system segments from the top. `A` = 2 counts as a system segment. `FRE_SEG` also frees segments of the basic 64 KB.
+- **Errors:** carry on a full mapper, a slot without a mapper, a segment that is free or not there. `PUT_Pn` checks nothing and `GET_Pn` gives back what was put.
 
 This part needs no disk and no BASIC, so it is a good early piece with a complete test.
 
@@ -108,12 +115,18 @@ This part needs no disk and no BASIC, so it is a good early piece with a complet
 |---|---|
 | Published (System 2.1, 2.2) | the first disk ROM becomes the master, the others are used for their drivers only; memory is claimed by lowering `HIMEM`; two segments for the kernel; the boot sector is copied to `$C000` and called at `$C01E` with carry clear if its first byte is EBh or E9h; MSXDOS2.SYS is looked for on the boot drive, then on every drive, loaded at `$0100` and jumped to |
 | Measured by zerobas-dos | everything MSXDOS2.SYS finds: registers, SP = `$C1F8`, segments 3, 2, 1, 0, page 0's six entries, `HIMEM` |
-| To measure | how a second disk ROM knows it is second; the order of drives; what happens with a cartridge that has set `H.STKE` or holds a BASIC program; keys held at start-up; the two differences below |
+| Recorded | [dos2k_boot_probe.out](../evidence/dos2k_boot_probe.out), by [dos2k_boot_probe.py](../evidence/dos2k_boot_probe.py): one change at a time to an empty disk, and keys held |
+| To measure | how a second disk ROM knows it is second; what happens with a cartridge that has set `H.STKE` or holds a BASIC program |
 
 Where a measurement differs from System 2.00:
 
-- It says the boot sector is never called with carry set, so that an MSX-DOS 1 disk would end in Disk BASIC. On 2.20 MSXDOS.SYS is started. Why, and whether
-  it is meant to work, is open: the disk was zerobas-dos's, not Microsoft's.
+- **The boot sector is called twice**, on all three kernels: with carry clear, and, when no MSXDOS2.SYS was started, again with carry set. System 2.00 says
+  never with carry set. That second call is how an MSX-DOS 1 disk gets started. At both calls DE = `$F368`, HL = `$F323`; SP = `$C1FC`, then `$C1FE`.
+- **MSXDOS2.SYS is looked for on A: only.** With the file on B: alone, a two-drive machine with 2.20 starts Disk BASIC, with an empty disk in A: and with
+  none; `FILES"B:"` shows the file. System 2.00 says every drive is tried.
+- **`VOL_ID` counts at offset 20h**, not at 40h as in System 3.7 (section (e)).
+- A disk whose first byte is not `$EB` does not start MSXDOS2.SYS either; it starts Disk BASIC 2.01. (`$E9` was not tried.)
+- Keys: SHIFT leaves out all disk ROMs. CTRL starts normally, with 21 bytes more free on the turbo R.
 - It describes no DOS 1 mode. The turbo Rs have one.
 
 **What makes a stand-in MSXDOS2.SYS and the original COMMAND2.COM run is published**: zerobas-dos ran them on all three kernels through
@@ -163,8 +176,8 @@ The statements hang on the same hooks as Disk BASIC 1's, which are documented in
 | | |
 |---|---|
 | Published | under 128 KB of mapped RAM DOS 2 does not start (Program 5.1). A DOS 1 ROM works beside a DOS 2 ROM as a driver (System 2.1). Nothing about a DOS 1 mode |
-| Measured | 2.20 has none that we saw: an empty disk gives Disk BASIC 2.01. 2.30 and 2.31 fall back to 1.0 with a disk that does not start DOS 2 |
-| To measure | what exactly decides on the turbo R: MSXDOS2.SYS on the disk, something in the boot sector, or a key; whether changing the disk later changes anything; 2.20 on a machine with 64 KB |
+| Measured | 2.20 has none: neither a disk nor the key 1 brings it. **2.30 and 2.31 go into DOS 1 mode in two cases: the key 1 is held at start-up, or the disk in the drive has a valid boot sector without `VOL_ID` at offset 20h**, also if MSXDOS2.SYS is on it. No disk, an unformatted disk, or a first byte of 0 gives DOS 2 ([dos2k_boot_probe.out](../evidence/dos2k_boot_probe.out)) |
+| To measure | whether part of `VOL_ID` is enough; the first byte `$E9`; 2.20 on a machine with 64 KB (on the NMS 8220 no text screen had appeared after 25 s) |
 
 ## The acceptance bar, before any kernel code
 
@@ -175,9 +188,9 @@ so that needs no original ROM. Before the bar in a row stands what the specifica
 
 1. Order: version (6Fh, 0Ch, 65h, 66h), handles (43h-4Ch), names and paths (5Bh-5Eh), directories (40h-42h, 59h, 5Ah), environment (6Bh-6Dh).
 2. Kernels 2.20 and 2.31. Where they differ, both answers are kept and 2.30 is asked too.
-3. On the turbo R the machine starts **without a disk**, and the disk goes in afterwards: with one in the drive it would start Disk BASIC 1.0.
+3. On the turbo R the machine starts **without a disk**, and the disk goes in afterwards: ours has no `VOL_ID`, so with it in the drive Disk BASIC 1.0 would start.
 4. The program sets `DISKVECT` and `BREAKVECT` first, and keeps its stack, parameters and buffers above `$8000`.
-5. The mapper routines get a program of their own.
+5. The mapper routines have a program of their own, [dos2map.asm](../probes/dos2/dos2map.asm).
 6. Every row must be able to fail: the suite is also run once against our DOS 1 `disk.rom`, where the new calls have to come out different.
 
 The first 229 rows are recorded: version, errors, state, names, environment, handles, directories, fork / join, program end and one disk error. Two runs were
@@ -196,7 +209,7 @@ What the kernels answer differently, in the promised part:
 The screen size is the machine's own (NMS 8250 against a Japanese turbo R), not the kernel's.
 
 Still to record: the FCB calls (0Fh-28h), absolute sectors (2Fh, 30h), formatting (67h), creating a RAM disk (68h), assigning drives (6Ah), 54h, console and printer
-calls, the mapper routines. `zerobas_MSX2_EU` has no drive to load the program from, so for step 4 the probe has to put it into RAM itself.
+calls. `zerobas_MSX2_EU` has no drive to load the program from, so for step 4 the probe has to put it into RAM itself.
 
 ## What can be shared with the DOS 1 ROM
 
@@ -260,8 +273,8 @@ and one constant, a second build for it is cheap later. In openMSX, the cartridg
 | | Step | Ready when |
 |---|---|---|
 | 1 | The questions of 2026-12-26 | answered |
-| 2 | The acceptance bar for the first groups of calls (done), and for the mapper routines | recorded on 2.20 and 2.31 |
-| 3 | The start-up measurements of (c) and (e) | a page with the answers |
+| 2 | The acceptance bar for the first groups of calls, and for the mapper routines (both done) | recorded on 2.20 and 2.31 |
+| 3 | The start-up measurements of (c) and (e) (main rules done) | a page with the answers |
 | 3a | The kernel entries ASCII's MSXDOS2.SYS uses (calls and vectors measured; results open) | their addresses and registers are known, on 2.20 at least |
 | 4 | The smallest kernel: starts on `zerobas_MSX2_EU`, which has no disk ROM, makes the mapper tables, answers 6Fh and the handle calls on the devices CON, NUL and PRN | those rows equal 2.20's |
 | 5 | `disk.rom` as a second disk ROM; files, directories, find first / next | the same, on `zerobas_MSX2_EU_DISK` |

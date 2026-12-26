@@ -2959,13 +2959,20 @@ evidence/donothing_probe.py	fd1d826f0e07				n/a
 evidence/donothing_run.out	fd1d826f0e07				unknown	
 evidence/door_probe.asm	9d6fb2206523				n/a	
 evidence/door_probe.py	9d6fb2206523				n/a	
+evidence/dos2k_boot_probe.out		evidence/dos2k_boot_probe.py			stated	file
+evidence/dos2k_boot_probe.py					n/a	
 evidence/dos2k_calls_220.out	ccf91652a66a	probes/dos2/dos2calls.py	--record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2	Philips_NMS_8250	stated	file
 evidence/dos2k_calls_230.out	ccf91652a66a	probes/dos2/dos2calls.py	--record; kernel 2.30, -machine Panasonic_FS-A1ST	Panasonic_FS-A1ST	stated	file
 evidence/dos2k_calls_231.out	ccf91652a66a	probes/dos2/dos2calls.py	--record; kernel 2.31, -machine Panasonic_FS-A1GT	Panasonic_FS-A1GT	stated	file
 evidence/dos2k_entry.out	88bcff36d107	probes/dos2/dos2entry.py			stated	file
+evidence/dos2k_map_220.out		probes/dos2/dos2map.py	--record; -machine Philips_NMS_8250 -ext msxdos2; table = [slot, segments, free, system, user] per mapper	Philips_NMS_8250	stated	file
+evidence/dos2k_map_220_two.out		probes/dos2/dos2map.py	--record; -machine Philips_NMS_8250 -ext msxdos2 -ext ram1mb; table = [slot, segments, free, system, user] per mapper	Philips_NMS_8250	stated	file
+evidence/dos2k_map_230.out		probes/dos2/dos2map.py	--record; -machine Panasonic_FS-A1ST; table = [slot, segments, free, system, user] per mapper	Panasonic_FS-A1ST	stated	file
+evidence/dos2k_map_230_two.out		probes/dos2/dos2map.py	--record; -machine Panasonic_FS-A1ST -ext ram1mb; table = [slot, segments, free, system, user] per mapper	Panasonic_FS-A1ST	stated	file
+evidence/dos2k_map_231.out		probes/dos2/dos2map.py	--record; -machine Panasonic_FS-A1GT; table = [slot, segments, free, system, user] per mapper	Panasonic_FS-A1GT	stated	file
 evidence/dos2k_start_probe.out	29101b311528	evidence/dos2k_start_probe.py			stated	file
 evidence/dos2k_start_probe.py	29101b311528				n/a	
-evidence/dos2k_vect.out		probes/dos2/dos2vect.py	; repeated with --cells		stated	file
+evidence/dos2k_vect.out	8c64c6ea4fab	probes/dos2/dos2vect.py	; repeated with --cells		stated	file
 evidence/dosbasic_autoexec.out	c5ff1966fb23				unknown	
 evidence/dosctlc_probe.py	227888223244				n/a	
 evidence/doskinds_probe.py	d39fd5431955				n/a	
