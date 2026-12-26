@@ -6,10 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `COLOR` — set the foreground, background and border colours
 
-> **Status (2026-10-21):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No known divergence.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -84,6 +81,12 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_color.out`](../../evidence/kwdoc_color.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## Differences from the reference
+
+None known.
+
+`COLOR` takes the same amount of free memory on both machines.
+
 ## On MSX2 and up
 
 - The colours run from 0 to 15, in `SCREEN 6` to 31 and in `SCREEN 8` to 255.
@@ -100,13 +103,9 @@ the same answers ([`scrstmt2_probe.py`](../../evidence/scrstmt2_probe.py), [`scr
 The statement runs in the sub-ROM there ([basic_sub.asm](../../cbios/src/basic_sub.asm)).
 The rest of this page is about the MSX1.
 
-## Differences from the reference
+## Related concepts
 
-None known.
-
-The one rung not yet proven is **RAM usage**: `COLOR` moves free memory the
-same way on both machines, but the set of documented work-area cells each one
-writes is not the same.
+- [Screen modes](../concepts/screen-modes.md) — the four MSX1 displays
 
 ## What we found, and how
 
@@ -154,10 +153,6 @@ the tree.
 the statement is in the BIOS's sub-ROM. The colours reach the screen through
 the BIOS colour call, which zerobas takes from C-BIOS ([cbios/src](../../cbios/src)); the one
 change it needed, R#7 in SCREEN 1..3, is now C-BIOS's own.
-
-## Related concepts
-
-- [Screen modes](../concepts/screen-modes.md) — the four MSX1 displays
 
 ## Tests that cover it
 

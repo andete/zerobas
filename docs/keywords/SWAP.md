@@ -6,14 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `SWAP` — exchange the values of two variables
 
-> **Spec:** DRAFT 1 (2026-11-24) — 30 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`klet.py`](../../probes/basic/spec/klet.py)); every rule is executable and
-> every recorded output is read by one. Not yet reviewed ([the keyword plan](spec-plan.md)).
->
-> **Status (2026-11-24):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** the differences are listed [below](#differences-from-the-reference).
 
 ## Summary
 
@@ -96,7 +89,26 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_swap.out`](../../evidence/kwdoc_swap.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## Differences from the reference
+
+No recorded difference since 2026-12-23.
+
+`SWAP` takes the same amount of free memory on both machines.
+
+## On MSX2, MSX2+ and turbo R
+
+The same. All 6 checks of `SWAP` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+
+## Related concepts
+
+- [Variables](../concepts/variables.md) — names, types, arrays, and where they live
+
 ## The specification
+
+> **Spec:** DRAFT 1 (2026-11-24) — 30 cases measured on the Philips VG-8020 (BASIC's reference) and on
+> zerobas, by typed BASIC ([`klet.py`](../../probes/basic/spec/klet.py)); every rule is executable and
+> every recorded output is read by one. Not yet reviewed ([the keyword plan](spec-plan.md)).
 
 Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
 (`zerobas_MSX1_EU`).
@@ -177,20 +189,6 @@ reference's cases: “numeric types converted and exchanged (no error)” is FAL
 
 <!-- RULES END -->
 
-## Differences from the reference
-
-No recorded difference since 2026-12-23.
-
-The one rung not yet proven is **RAM usage**: `SWAP` uses the same amount of
-free memory on both machines, but the two machines write different work-area
-cells along the way — the VG-8020 some that zerobas does not, and zerobas a few
-the VG-8020 does not.
-
-## On MSX2, MSX2+ and turbo R
-
-The same. All 6 checks of `SWAP` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
-
 ## Open (not measured)
 
 - [A] Direct mode: every case ran inside a program.
@@ -229,10 +227,6 @@ The same. All 6 checks of `SWAP` in the keyword list give the VG-8020's answer o
 
 `ex_swap` in [basic/swap.asm](../../basic/swap.asm) looks up both operands (creating them if needed), checks the
 types, raises error 5 if the second one is new, and exchanges the bytes.
-
-## Related concepts
-
-- [Variables](../concepts/variables.md) — names, types, arrays, and where they live
 
 ## Tests that cover it
 

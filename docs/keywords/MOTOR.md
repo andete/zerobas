@@ -6,10 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `MOTOR` — switch the cassette motor on or off
 
-> **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No known divergence.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -72,18 +69,20 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_motor.out`](../../evidence/kwdoc_motor.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## Differences from the reference
+
+None known.
+
+`MOTOR` takes the same amount of free memory on both machines.
+
 ## On a turbo R
 
 A turbo R has no cassette port: `MOTOR` is a `Syntax error` there, on the FS-A1GT and on zerobas
 ([the turbo R's own statements](../concepts/turbor-statements.md)).
 
-## Differences from the reference
+## Related concepts
 
-None known.
-
-The one rung not yet proven is **RAM usage**: `MOTOR` leaves the same amount
-of free memory on both machines, but each machine writes some work-area cells
-the other does not. Nothing a program can observe through `FRE` differs.
+- [The cassette](../concepts/cassette.md) — files on tape, and how BASIC finds them
 
 ## What we found, and how
 
@@ -106,10 +105,6 @@ the other does not. Nothing a program can observe through `FRE` differs.
 the shared `onoff_decode` in [basic/program.asm](../../basic/program.asm) and
 calls the BIOS entry `STMOTR`, which `stmotr` in
 [tape/tape.asm@b9fe47e1a](https://github.com/andete/zerobas/blob/b9fe47e1a6c2/tape/tape.asm) provides.
-
-## Related concepts
-
-- [The cassette](../concepts/cassette.md) — files on tape, and how BASIC finds them
 
 ## Tests that cover it
 

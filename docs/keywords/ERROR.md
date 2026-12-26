@@ -6,17 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `ERROR` — raise an error on purpose
 
-> **Spec:** DRAFT 1 (2026-11-25) — 17 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`kerr.py`](../../probes/basic/spec/kerr.py), with ERROR's, ERR's, ERL's and RESUME's
-> cases together; it reads the screen); every rule is executable and every recorded output is read by one. Goldfish
-> pass 1 acted on (2026-11-25: every rule pinned by a control of its own, 5 more cases); not yet
-> re-reviewed ([the keyword plan](spec-plan.md)).
->
-> **Status (2026-10-24):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No recorded
-> difference since 2026-11-04 (disk codes on the diskless build, below).
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -97,7 +87,26 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_error.out`](../../evidence/kwdoc_error.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## Differences from the reference
+
+None known.
+
+## On MSX2, MSX2+ and turbo R
+
+The same. All 8 checks of `ERROR` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+
+## Related concepts
+
+- [Errors](../concepts/errors.md) — codes, messages and `ON ERROR`
+
 ## The specification
+
+> **Spec:** DRAFT 1 (2026-11-25) — 17 cases measured on the Philips VG-8020 (BASIC's reference) and on
+> zerobas, by typed BASIC ([`kerr.py`](../../probes/basic/spec/kerr.py), with ERROR's, ERR's, ERL's and RESUME's
+> cases together; it reads the screen); every rule is executable and every recorded output is read by one. Goldfish
+> pass 1 acted on (2026-11-25: every rule pinned by a control of its own, 5 more cases); not yet
+> re-reviewed ([the keyword plan](spec-plan.md)).
 
 Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
 (`zerobas_MSX1_EU`).
@@ -159,16 +168,6 @@ included. Run file [`evidence/KER_run1.out`](../../evidence/KER_run1.out) (JSON,
 | **R-ERROR-CODE** The code is cut to an integer (1.7 is 1); outside -32768..32767 it is error 6 (Overflow: 40000, 70000, -32769); then outside 1..255 error 5 (Illegal function call: 0, 256); a string is 13, nothing 24 (Missing operand); anything after the code is 2 (`ERROR 1,1`) -- but only once the code itself was accepted (`ERROR 300,1` is 5). | 10 | ✓ | ✓ |
 
 <!-- RULES END -->
-
-## Differences from the reference
-
-The other rung not yet proven is **RAM usage**: the RAM comparison has not yet
-been able to rate `ERROR`'s test programs.
-
-## On MSX2, MSX2+ and turbo R
-
-The same. All 8 checks of `ERROR` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
 
 ## Open (not measured)
 
@@ -239,10 +238,6 @@ The same. All 8 checks of `ERROR` in the keyword list give the VG-8020's answer 
 hands the code to `raise_error` in the same file, which records `ERR`/`ERL`
 and either jumps to the handler or stops the program. The messages are
 one list, in [basic/errtext.asm](../../basic/errtext.asm).
-
-## Related concepts
-
-- [Errors](../concepts/errors.md) — codes, messages and `ON ERROR`
 
 ## Tests that cover it
 

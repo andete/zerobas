@@ -6,11 +6,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # Errors — codes, messages and `ON ERROR`
 
-> **Status (2026-10-27):** every error code and every message is the
-> reference's, letter for letter, and trapping, `ERR`, `ERL`, `RESUME` and the
-> error hook `H.ERRO` match the VG-8020 in every case measured.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** every error code and message is the same, letter for letter, and so are
+> trapping, `ERR`, `ERL`, `RESUME` and the hook `H.ERRO`.
 
 ## Summary
 

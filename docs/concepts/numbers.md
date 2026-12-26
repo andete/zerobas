@@ -6,13 +6,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # Numbers — integers, single and double precision
 
-> **Status (2026-10-09):** number types, literals, arithmetic, conversions and
-> printed output agree with the VG-8020 in every measured case, apart from
-> deliberate last-digit differences where zerobas is the more accurate side
-> (long divisors, `SQR`, `EXP`, `LOG`, `ATN`); `SIN`, `COS` and `TAN` reduce
-> the angle as the reference does and differ only in the last digit or two.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** number types, literals, arithmetic, conversions and printed output agree, but
+> for the last digit or two of some divisions and functions ([below](#differences-from-the-reference)).
 
 ## Summary
 

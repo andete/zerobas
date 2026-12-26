@@ -6,15 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `CVS` — read a single-precision number back from a 4-byte string
 
-> **Spec:** DRAFT 1 (2026-11-24) — 50 cases measured on the National CF-3300 (Disk BASIC, the reference) against zerobas's
-> disk build, and on the Philips VG-8020 (no Disk BASIC) against its diskless one, by typed BASIC
-> ([`kmkcv.py`](../../probes/basic/spec/kmkcv.py)); every rule is executable and every recorded output is read by one.
-> Goldfish pass 1 (2026-11-24) acted on ([the keyword plan](spec-plan.md)).
->
-> **Status (2026-11-24):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✗ (an error code differ). 1 difference, found by the spec probe (below); a variable's bytes agree since D-ZEROLET.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -80,7 +72,23 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_cvs.out`](../../evidence/kwdoc_cvs.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## Differences from the reference
+
+No rule on this page fails here.
+
+`CVS` takes the same amount of free memory on both machines.
+
+## On MSX2, MSX2+ and turbo R
+
+The same. All 5 checks of `CVS` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+
 ## The specification
+
+> **Spec:** DRAFT 1 (2026-11-24) — 50 cases measured on the National CF-3300 (Disk BASIC, the reference) against zerobas's
+> disk build, and on the Philips VG-8020 (no Disk BASIC) against its diskless one, by typed BASIC
+> ([`kmkcv.py`](../../probes/basic/spec/kmkcv.py)); every rule is executable and every recorded output is read by one.
+> Goldfish pass 1 (2026-11-24) acted on ([the keyword plan](spec-plan.md)).
 
 Reference: the National CF-3300's Disk BASIC, against zerobas on the disk machine
 (`zerobas_MSX1_EU_DISK`); and, for the diskless rules, the Philips VG-8020's MSX BASIC against zerobas
@@ -151,19 +159,6 @@ reference's cases: “a short string padded with zero bytes (no error)” is FAL
 | **R-CVS-ASSIGN** `R=CVS(s)` with R a double stores the result: a single's 4 bytes then four zero bytes -- an exponent-0 one too (CVS of 00 10 00 00 leaves R 00 10 00 00 00 00 00 00); after an error R keeps its sentinel -12345. Read in every case. | 54 | ✓ | ✓ |
 
 <!-- RULES END -->
-
-## Differences from the reference
-
-No rule on this page fails here.
-
-The one rung not yet proven is **RAM usage**: `CVS` uses the same amount of
-free memory on both machines, but the two write different sets of work-area
-cells while doing it.
-
-## On MSX2, MSX2+ and turbo R
-
-The same. All 5 checks of `CVS` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
 
 ## Open (not measured)
 

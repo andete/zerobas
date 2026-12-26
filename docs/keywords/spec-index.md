@@ -96,7 +96,7 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `VARPTR` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [user page](VARPTR.md) | — | D-FCBSHAPE |
 | `FRE` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [user page](FRE.md) | — | D-FNRAM |
 | `USR` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [user page](USR.md) | — | — |
-| `FN` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [user page](FN.md) | — | D-DEFFNVAR, D-FNRAM |
+| `FN` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [user page](FN.md) | — | — |
 | `BASE` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [user page](BASE.md) | — | — |
 | `INP` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [user page](INP.md) | — | D-PSGLATCH |
 | `OUT` | [memory](../concepts/memory-map.md) | RAM record + ports | VG-8020 | [user page](OUT.md) | — | D-PSGLATCH |
@@ -154,7 +154,7 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `KILL` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [user page](KILL.md) | — | — |
 | `NAME` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [user page](NAME.md) | — | — |
 | `COPY` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [user page](COPY.md) | — | — |
-| `DSKF` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [user page](DSKF.md) | — | D-ERRKEEP2 |
+| `DSKF` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [user page](DSKF.md) | — | — |
 | `DSKI$` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [user page](DSKI$.md) | — | D-BADCLUSTER |
 | `DSKO$` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [user page](DSKO$.md) | — | — |
 | `FIELD` | [disk](../concepts/disk.md) | disk image + screen (CF-3300) | CF-3300 | [user page](FIELD.md) | — | — |

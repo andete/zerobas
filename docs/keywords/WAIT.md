@@ -6,10 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `WAIT` — pause until an I/O port shows a bit pattern
 
-> **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No known divergence.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -91,9 +88,7 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 
 None known.
 
-The one rung not yet proven is **RAM usage**: a `WAIT` uses the same amount of
-free memory on both machines, but the VG-8020 writes a few work-area cells
-along the way that zerobas does not.
+A `WAIT` takes the same amount of free memory on both machines.
 
 ## What we found, and how
 

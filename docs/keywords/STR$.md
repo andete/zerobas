@@ -6,18 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `STR$` — a number as text
 
-> **Spec:** DRAFT 1 (2026-11-24) — 147 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`knum.py`](../../probes/basic/spec/knum.py)); every rule is executable and
-> every recorded output is read by one. Not yet reviewed ([the keyword plan](spec-plan.md)).
-> Goldfish pass 1 (test writer) 2026-11-24: 6 findings, 4 measured, 1 moved to open.
->
-> **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No known divergence: the
-> spec probe (2026-11-24) found zerobas's `STR$` agreeing in every case. (`READ`
-> stores 1E-65 differently on the two machines -- the argument of KNM SN S 1E-65 --
-> but that is `READ`'s, not `STR$`'s: both byte images give `" 0"`.)
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -100,7 +89,27 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_str_s.out`](../../evidence/kwdoc_str_s.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## Differences from the reference
+
+None known.
+
+`STR$` takes the same amount of free memory on both machines.
+
+## On MSX2, MSX2+ and turbo R
+
+The same. All 3 checks of `STR$` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+
+## Related concepts
+
+- [Numbers](../concepts/numbers.md) — integers, single and double precision
+
 ## The specification
+
+> **Spec:** DRAFT 1 (2026-11-24) — 147 cases measured on the Philips VG-8020 (BASIC's reference) and on
+> zerobas, by typed BASIC ([`knum.py`](../../probes/basic/spec/knum.py)); every rule is executable and
+> every recorded output is read by one. Not yet reviewed ([the keyword plan](spec-plan.md)).
+> Goldfish pass 1 (test writer) 2026-11-24: 6 findings, 4 measured, 1 moved to open.
 
 Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
 (`zerobas_MSX1_EU`).
@@ -156,20 +165,6 @@ from the `DATA` text.
 
 <!-- RULES END -->
 
-## Differences from the reference
-
-None known.
-
-The one rung not yet proven is **RAM usage**: `STR$` changes free memory by
-the same amount on both machines, but the set of work-area cells written
-differs ([`kwram_full.out`](../../evidence/kwram_full.out)). Nothing a
-program can observe through `FRE` differs. No keyword has this rung yet.
-
-## On MSX2, MSX2+ and turbo R
-
-The same. All 3 checks of `STR$` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
-
 ## Open (not measured)
 
 - [A] Direct mode: every case ran inside a program.
@@ -200,10 +195,6 @@ The same. All 3 checks of `STR$` in the keyword list give the VG-8020's answer o
 `fn_strd` in [basic/str-engine.asm](../../basic/str-engine.asm). The text comes
 from `num_text` in [basic/numtext.asm](../../basic/numtext.asm), the routine
 `PRINT` uses.
-
-## Related concepts
-
-- [Numbers](../concepts/numbers.md) — integers, single and double precision
 
 ## Tests that cover it
 

@@ -6,13 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # Screen modes — the four MSX1 displays
 
-> **Status (2026-10-09):** every keyword that sets up or draws on the screen
-> (`SCREEN`, `WIDTH`, `COLOR`, `BASE`, `VDP`, `SPRITE`, `PSET`, `LINE` and the
-> rest) is at level 3 with no known everyday difference from the VG-8020; RAM
-> usage is not yet proven for any of them. Open, both TIER 6: `CIRCLE` with a
-> negative radius (D-CIRCNEGR) and `CLS` with a stray argument (D-BAREEXTRA).
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known in what the statements draw or answer.
 
 ## Summary
 
@@ -211,13 +205,8 @@ None known in the measured behaviour of the four modes.
 - **Style differences between the references** (the power-on width, the F6
   text) follow the VG-8020 on both builds. Joost, 2026-09-04: *"when there is
   stylish differences (color, screen) between the oracles, pick the VG8020"*.
-- **Open, TIER 6:** `CIRCLE(99,99),-5` is error 5 here and draws on the
-  VG-8020 (D-CIRCNEGR); `CLS 1` clears the screen before its `Syntax error`,
-  where the VG-8020 leaves it (D-BAREEXTRA).
 - **Not measured:** the contents of the `SCREEN 3` name table, text colours in
   `SCREEN 1`, `PRINT` in a graphics mode, and `CIRCLE`'s shape in `SCREEN 3`.
-- **RAM usage**: free memory moves alike, but the work-area cells written
-  differ, so that rung is not proven for any screen keyword.
 
 ## What we found, and how
 

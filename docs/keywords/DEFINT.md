@@ -6,16 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `DEFINT` — make variables integers by their first letter
 
-> **Spec:** DRAFT 1 (2026-11-25) — 62 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`kdeftype.py`](../../probes/basic/spec/kdeftype.py), with the other three
-> `DEF` type statements' cases); every rule is executable and every recorded output is read by one. Goldfish
-> pass 1 acted on (2026-11-25: every rule pinned by a control of its own, 33 more cases); not yet
-> re-reviewed ([the keyword plan](spec-plan.md)).
->
-> **Status (2026-12-23):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** the differences are listed [below](#differences-from-the-reference).
 
 ## Summary
 
@@ -92,7 +83,28 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 `A` and `N` are integers, `D` is outside the declared letters and stays double,
 and `B#` keeps its own suffix.
 
+## Differences from the reference
+
+No difference in any measured case.
+
+`DEFINT` takes the same amount of free memory on both machines.
+
+## On MSX2, MSX2+ and turbo R
+
+The same. All 4 checks of `DEFINT` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+
+## Related concepts
+
+- [Variables](../concepts/variables.md) — names, types, arrays, and where they live
+
 ## The specification
+
+> **Spec:** DRAFT 1 (2026-11-25) — 62 cases measured on the Philips VG-8020 (BASIC's reference) and on
+> zerobas, by typed BASIC ([`kdeftype.py`](../../probes/basic/spec/kdeftype.py), with the other three
+> `DEF` type statements' cases); every rule is executable and every recorded output is read by one. Goldfish
+> pass 1 acted on (2026-11-25: every rule pinned by a control of its own, 33 more cases); not yet
+> re-reviewed ([the keyword plan](spec-plan.md)).
 
 Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
 (`zerobas_MSX1_EU`).
@@ -211,20 +223,6 @@ case's `DEFSTR A-Z` cannot retype the probe. Run file [`evidence/KDT_run1.out`](
 
 <!-- RULES END -->
 
-## Differences from the reference
-
-No difference in any measured case.
-
-The one rung not yet proven is **RAM usage**: `DEFINT` uses the same amount of
-free memory on both machines, but the two machines write different cells of
-the documented work area while doing it, and one cell ends on a different
-value.
-
-## On MSX2, MSX2+ and turbo R
-
-The same. All 4 checks of `DEFINT` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
-
 ## Open (not measured)
 
 - [A] A `DEF` inside a running `DEF FN` body; `ERASE` after a `DEF` change.
@@ -266,10 +264,6 @@ statements: the token gives the type, and each range of letters is filled into
 the 26-entry type table as it is read. Each
 variable reference consults that table (`deftbl_lookup` in
 [basic/vars.asm](../../basic/vars.asm)).
-
-## Related concepts
-
-- [Variables](../concepts/variables.md) — names, types, arrays, and where they live
 
 ## Tests that cover it
 

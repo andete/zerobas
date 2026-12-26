@@ -6,11 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `CLS` — clear the screen
 
-> **Status (2026-10-24):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors: not applicable · RAM usage not yet proven · every error not yet
-> proven. No recorded difference since `CLS 1` was fixed on 2026-10-24.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known. The list of errors on this page may not be complete.
 
 ## Summary
 
@@ -64,9 +60,7 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 
 ## Differences from the reference
 
-None recorded. The rung not yet proven is **RAM usage**: `CLS` moves free memory the
-same way on both machines, but the set of documented work-area cells each
-one writes is not the same.
+None recorded.
 
 ## On MSX2 and up
 
@@ -75,6 +69,10 @@ the active page of `SET PAGE`, not the one shown. It fills with the background
 colour of the last `COLOR`, and in `SCREEN 4` the sprites go too. Three
 machines and zerobas's MSX2 test machine agree, in every screen
 ([`keystmt2_probe.out`](../../evidence/keystmt2_probe.out)).
+
+## Related concepts
+
+- [The screen editor](../concepts/screen-editor.md) — typing, fixing and re-entering lines
 
 ## What we found, and how
 
@@ -98,10 +96,6 @@ machines and zerobas's MSX2 test machine agree, in every screen
 
 `ex_cls` in [basic/screen.asm](../../basic/screen.asm) calls the BIOS screen
 clear, which also draws the function-key line again when it is on.
-
-## Related concepts
-
-- [The screen editor](../concepts/screen-editor.md) — typing, fixing and re-entering lines
 
 ## Tests that cover it
 

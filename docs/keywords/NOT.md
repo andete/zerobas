@@ -6,14 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `NOT` — bitwise and logical "not"
 
-> **Spec:** DRAFT 1 (2026-11-24) — 65 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`kops.py`](../../probes/basic/spec/kops.py)); every rule is executable and
-> every recorded output is read by one. Goldfish pass 1 (2026-11-24) acted on ([the keyword plan](spec-plan.md)).
->
-> **Status (2026-11-24):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No known divergence (D-MINUSNOT fixed 2026-11-24).
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -80,7 +73,26 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_not.out`](../../evidence/kwdoc_not.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## Differences from the reference
+
+None known.
+
+`NOT` takes the same amount of free memory on both machines.
+
+## On MSX2, MSX2+ and turbo R
+
+The same. All 4 checks of `NOT` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+
+## Related concepts
+
+- [Numbers](../concepts/numbers.md) — integers, single and double precision
+
 ## The specification
+
+> **Spec:** DRAFT 1 (2026-11-24) — 65 cases measured on the Philips VG-8020 (BASIC's reference) and on
+> zerobas, by typed BASIC ([`kops.py`](../../probes/basic/spec/kops.py)); every rule is executable and
+> every recorded output is read by one. Goldfish pass 1 (2026-11-24) acted on ([the keyword plan](spec-plan.md)).
 
 Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
 (`zerobas_MSX1_EU`).
@@ -141,19 +153,6 @@ reference's cases: “operands rounded half away from zero (not truncated)” is
 
 <!-- RULES END -->
 
-## Differences from the reference
-
-None known.
-
-The one rung not yet proven is **RAM usage**: `NOT` uses the same amount of free
-memory on both machines, but the VG-8020 writes some work-area cells that
-zerobas does not.
-
-## On MSX2, MSX2+ and turbo R
-
-The same. All 4 checks of `NOT` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
-
 ## Open (not measured)
 
 - [A] Direct mode: every case ran inside a program.
@@ -191,10 +190,6 @@ The same. All 4 checks of `NOT` in the keyword list give the VG-8020's answer on
 operator-precedence loop, between the logical operators and the comparisons; the integer conversion is
 `fac_to_int_strict_reset` in
 [basic/float-arith.asm](../../basic/float-arith.asm).
-
-## Related concepts
-
-- [Numbers](../concepts/numbers.md) — integers, single and double precision
 
 ## Tests that cover it
 

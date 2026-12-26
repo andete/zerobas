@@ -6,10 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `STICK` — the direction of the cursor keys or a joystick
 
-> **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No known divergence.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 

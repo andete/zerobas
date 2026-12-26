@@ -6,10 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `PEEK` — read one byte of memory
 
-> **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No known divergence.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -86,9 +83,11 @@ VG-8020's contents there. Inside the standard work area, the cells zerobas
 maintains are at their published addresses; the remaining ones from the
 "All 29" list are open RAM-usage (TIER 4) work.
 
-The one rung not yet proven is **RAM usage**: a `PEEK` uses the same amount of
-free memory on both machines, but the VG-8020 writes a few work-area cells
-along the way that zerobas does not.
+A `PEEK` takes the same amount of free memory on both machines.
+
+## Related concepts
+
+- [The memory map](../concepts/memory-map.md) — where BASIC keeps things in RAM
 
 ## What we found, and how
 
@@ -110,10 +109,6 @@ along the way that zerobas does not.
 as for every function of one argument.
 The address check is `fac_to_int_addr` in [basic/float-arith.asm](../../basic/float-arith.asm),
 shared with [`INP`](INP.md).
-
-## Related concepts
-
-- [The memory map](../concepts/memory-map.md) — where BASIC keeps things in RAM
 
 ## Tests that cover it
 

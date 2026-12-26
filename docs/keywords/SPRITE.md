@@ -6,10 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `SPRITE` — sprite shapes, and the collision switch
 
-> **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No known divergence.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -111,6 +108,11 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_sprite.out`](../../evidence/kwdoc_sprite.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## Differences from the reference
+
+None known on MSX1. On MSX2 the references lose what `PUT SPRITE` leaves out for planes 29 to 31: it becomes bytes of the text typed
+last, which are in the keyboard buffer (`PUT SPRITE 31,(10,20)` changes the pattern as well). zerobas keeps it as it was.
+
 ## On MSX2 and up
 
 From `SCREEN 4` on a sprite has a colour for each of its 16 lines:
@@ -128,12 +130,10 @@ Measured line by line on the NMS 8250, the FS-A1WSX and the FS-A1GT; zerobas's M
 `PUT SPRITE` runs in the sub-ROM there ([basic_sub.asm](../../cbios/src/basic_sub.asm)).
 The rest of this page is about the MSX1.
 
-## Differences from the reference
+## Related concepts
 
-None known on MSX1. On MSX2 the references lose what `PUT SPRITE` leaves out for planes 29 to 31: it becomes bytes of the text typed
-last, which are in the keyboard buffer (`PUT SPRITE 31,(10,20)` changes the pattern as well). zerobas keeps it as it was.
-
-The one rung not yet proven is **RAM usage**.
+- [Interrupts and traps](../concepts/interrupts-and-traps.md) — what runs between statements
+- [Screen modes](../concepts/screen-modes.md) — the four MSX1 displays
 
 ## What we found, and how
 
@@ -176,11 +176,6 @@ All in [basic/graphics.asm](../../basic/graphics.asm). Everything in video memor
 - `ON SPRITE GOSUB` is parsed by `ex_on_sprite` in
   [basic/trapstmt.asm](../../basic/trapstmt.asm) (the main ROM), which arms the handler; the once-per-frame collision check is
   the BIOS interrupt's, as on the reference ([interrupts-and-traps.md](../concepts/interrupts-and-traps.md)).
-
-## Related concepts
-
-- [Interrupts and traps](../concepts/interrupts-and-traps.md) — what runs between statements
-- [Screen modes](../concepts/screen-modes.md) — the four MSX1 displays
 
 ## Tests that cover it
 

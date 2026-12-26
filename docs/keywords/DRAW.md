@@ -6,10 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `DRAW` — draw with a string of pen commands
 
-> **Status (2026-12-25):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No known divergence.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -78,7 +75,6 @@ The commands, each a letter followed by an optional number:
 | `DRAW 5` in SCREEN 2 | error 13, `Type mismatch` |
 | `DRAW"XA;"`, `DRAW"U=A$;"` (wrong variable type) | error 13, `Type mismatch` |
 | `DRAW` alone, in SCREEN 2 | error 24, `Missing operand` |
-
 | `DRAW"U=E;"` with `E` past 32767 | error 6, `Overflow` |
 | `DRAW"U=F(9);"`, outside the array | error 9, `Subscript out of range` |
 | a string that runs itself (`A$="XA$;"`) | error 7, `Out of memory` |
@@ -86,16 +82,6 @@ The commands, each a letter followed by an optional number:
 `X` sub-strings may nest as deep as the memory allows; 60 deep draws on both machines. How the commands are read (spaces, signs, lower case,
 `=name;`, `X`) is measured with 373 strings for `DRAW` and `PLAY` ([`mclread_probe.py`](../../evidence/mclread_probe.py),
 [`mclread_probe.out`](../../evidence/mclread_probe.out); `make mclread-acceptance`).
-
-## On MSX2 and up
-
-`DRAW` also draws in `SCREEN 4` to `8`, with the coordinates and colours of [`PSET`](PSET.md#on-msx2-and-up); in `SCREEN 8` `C` takes 0 to 255.
-
-- **It draws with the operation of the statement before it**: after `PSET(1,1),1,XOR`, `DRAW"R10"` is drawn with `XOR`.
-
-Measured line by line on the NMS 8250, the FS-A1WSX and the FS-A1GT; zerobas's MSX2 test machine gives the same answers, to the byte in video memory
-([`drawstmt2_probe.py`](../../evidence/drawstmt2_probe.py), [`drawstmt2_probe.out`](../../evidence/drawstmt2_probe.out), 440 lines for all the
-drawing statements; `make drawstmt2-acceptance`). The code is the one of `SCREEN 2`, with the lines by the VDP.
 
 ## Example
 
@@ -127,8 +113,6 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 
 None known.
 
-The one rung not yet proven is **RAM usage**.
-
 ## How the string is read
 
 `DRAW` and [`PLAY`](PLAY.md) read their strings the same way on the references, and zerobas has one reader for both:
@@ -137,6 +121,20 @@ The one rung not yet proven is **RAM usage**.
 - Signs toggle: `R--9` is `R9`.
 - A `;` ends the number in front of it, so a second `;` or one at the start is an error.
 - The name behind `=` or `X` goes up to the `;`; what stands behind the name there is not looked at.
+
+## On MSX2 and up
+
+`DRAW` also draws in `SCREEN 4` to `8`, with the coordinates and colours of [`PSET`](PSET.md#on-msx2-and-up); in `SCREEN 8` `C` takes 0 to 255.
+
+- **It draws with the operation of the statement before it**: after `PSET(1,1),1,XOR`, `DRAW"R10"` is drawn with `XOR`.
+
+Measured line by line on the NMS 8250, the FS-A1WSX and the FS-A1GT; zerobas's MSX2 test machine gives the same answers, to the byte in video memory
+([`drawstmt2_probe.py`](../../evidence/drawstmt2_probe.py), [`drawstmt2_probe.out`](../../evidence/drawstmt2_probe.out), 440 lines for all the
+drawing statements; `make drawstmt2-acceptance`). The code is the one of `SCREEN 2`, with the lines by the VDP.
+
+## Related concepts
+
+- [Screen modes](../concepts/screen-modes.md) — the four MSX1 displays
 
 ## What we found, and how
 
@@ -218,10 +216,6 @@ The one rung not yet proven is **RAM usage**.
 [basic/mcl.asm](../../basic/mcl.asm): the reader shared with `PLAY` (`mcl_...`) and the commands of `DRAW` (`dr_...`). The lines are
 `gr_c_line`'s, which `CIRCLE` draws its spokes with, in [basic/circle.asm](../../basic/circle.asm). The scale, angle and the flags of `B` and `N` are the published cells `DRWSCL`, `DRWANG`
 and `DRWFLG`.
-
-## Related concepts
-
-- [Screen modes](../concepts/screen-modes.md) — the four MSX1 displays
 
 ## Tests that cover it
 

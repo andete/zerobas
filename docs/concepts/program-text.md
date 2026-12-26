@@ -6,13 +6,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # Program text — how a typed line becomes a program line
 
-> **Status (2026-11-06):** a typed line is crunched to the same bytes as on the
-> VG-8020 and the CF-3300, stored in the same format at the same address, and
-> listed back the same way, in every case measured. No TIER 1–3 item is open.
-> How much program fits in memory is a RAM-usage question (TIER 4), covered on
-> [`memory-map.md`](memory-map.md).
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** a typed line is stored as the same bytes at the same address, and listed back
+> the same way, in every case measured. How much program fits in memory: [`memory-map.md`](memory-map.md).
 
 ## Summary
 

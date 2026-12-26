@@ -6,12 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `INP` — read a byte from an I/O port
 
-> **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. One recorded
-> difference: an interrupt can change what a PSG read returns on the
-> reference, never here (below).
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** the differences are listed [below](#differences-from-the-reference).
 
 ## Summary
 
@@ -50,9 +45,7 @@ One argument, always.
 | `INP()`, `INP(1,2)` | error 2, `Syntax error` |
 | `INP(99999)` | error 6, `Overflow` |
 
-The error set recorded for `INP`'s every-error rung is {2, 13}; the `Overflow`
-row is measured separately, by the argument-range gate. Both machines agree on
-all three.
+Both machines raise the same errors here.
 
 ## Example
 
@@ -90,9 +83,7 @@ read land well inside one frame on both machines. This was recorded on
 2026-09-24 (D-PSGLATCH) and deliberately not filed as work: matching it would
 mean reproducing a race.
 
-The one rung not yet proven is **RAM usage**: an `INP` uses the same amount of
-free memory on both machines, but the work-area cells each one writes along
-the way differ.
+An `INP` takes the same amount of free memory on both machines.
 
 ## What we found, and how
 

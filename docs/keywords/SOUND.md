@@ -6,10 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `SOUND` — write one register of the sound chip
 
-> **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No known divergence.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -85,10 +82,7 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 
 None known.
 
-The one rung not yet proven is **RAM usage**: `SOUND` leaves the same amount of
-free memory on both machines, but the VG-8020 writes some work-area cells that
-zerobas does not (and, in one of the two test programs, the other way round).
-Nothing a program can observe through `FRE` differs.
+`SOUND` takes the same amount of free memory on both machines.
 
 ## What we found, and how
 

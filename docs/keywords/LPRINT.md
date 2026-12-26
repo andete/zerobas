@@ -6,11 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `LPRINT` — print to the printer
 
-> **Status (2026-11-05):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error not yet proven. No known
-> divergence.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known. The list of errors on this page may not be complete.
 
 ## Summary
 
@@ -63,9 +59,6 @@ All measured with a printer attached, on both reference machines:
 | `LPRINT "A"+1` | error 13, `Type mismatch` |
 | `LPRINT #1,"A"` | error 2, `Syntax error`, nothing printed |
 
-The full set of errors `LPRINT` can raise has not been enumerated on the
-reference yet, which is why "every error" is not ticked.
-
 ## Example
 
 With a printer attached:
@@ -93,8 +86,7 @@ example checker; the behaviour it shows is covered by
 
 None known.
 
-The rungs not yet proven are **RAM usage**, which has not been compared for
-`LPRINT` yet, and **every error**, whose set has not been measured.
+The full set of errors `LPRINT` can raise has not been measured on the reference.
 
 ## What we found, and how
 

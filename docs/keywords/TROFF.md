@@ -6,16 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `TROFF` — stop tracing
 
-> **Spec:** DRAFT 1 (2026-11-25) — 5 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`ktron.py`](../../probes/basic/spec/ktron.py), with TRON's, TROFF's and REM's cases
-> together; it reads the screen); every rule is executable and every recorded output is read by one. Goldfish pass 1
-> acted on (2026-11-25: every rule pinned by a control of its own, 1 more cases); not yet re-reviewed
-> ([the keyword plan](spec-plan.md)).
->
-> **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No known divergence.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -65,7 +56,24 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 
 Line 30 is traced although it switches the trace off; line 40 is not.
 
+## Differences from the reference
+
+None known.
+
+`TROFF` takes the same amount of free memory on both machines.
+
+## On MSX2, MSX2+ and turbo R
+
+The same. All 3 checks of `TROFF` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+
 ## The specification
+
+> **Spec:** DRAFT 1 (2026-11-25) — 5 cases measured on the Philips VG-8020 (BASIC's reference) and on
+> zerobas, by typed BASIC ([`ktron.py`](../../probes/basic/spec/ktron.py), with TRON's, TROFF's and REM's cases
+> together; it reads the screen); every rule is executable and every recorded output is read by one. Goldfish pass 1
+> acted on (2026-11-25: every rule pinned by a control of its own, 1 more cases); not yet re-reviewed
+> ([the keyword plan](spec-plan.md)).
 
 Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
 (`zerobas_MSX1_EU`).
@@ -109,19 +117,6 @@ probe: it types each case and predicts the WHOLE screen. Run file
 | **R-TROFF-OFF** TROFF stops the trace after its own line -- that line was traced before it ran -- and it stays off for the next RUN; typed, it stops it for the next RUN; with the trace already off it does nothing. Anything after TROFF is error 2. | 5 | ✓ | ✓ |
 
 <!-- RULES END -->
-
-## Differences from the reference
-
-None known.
-
-The one rung not yet proven is **RAM usage**: `TROFF` uses the same amount of
-free memory on both machines, but the two machines write different cells of
-the documented work area while doing it.
-
-## On MSX2, MSX2+ and turbo R
-
-The same. All 3 checks of `TROFF` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
 
 ## Open (not measured)
 

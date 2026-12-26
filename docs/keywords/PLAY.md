@@ -6,11 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `PLAY` — play music in the background
 
-> **Status (2026-12-25):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. Two recorded
-> differences, both small (below).
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** the differences are listed [below](#differences-from-the-reference).
 
 ## Summary
 
@@ -175,9 +171,10 @@ zerobas plays all of them as written; copying the fault would help no program. T
 queue. zerobas reads 24 notes in 45 ms, the VG-8020 in 126, so the music starts and ends that much earlier; the
 notes last equally long ([times](../../evidence/playspeed_probe.out)).
 
-The one rung not yet proven is **RAM usage**: the work-area cells written
-differ between the machines, and in the last comparison (2026-10-01) three of
-the ten test programs also showed a different amount of free string space.
+## Related concepts
+
+- [FM music](../concepts/fm-music.md) — `CALL MUSIC` and `PLAY #2`, on an MSX2+, a turbo R or with an MSX-MUSIC cartridge
+- [Interrupts and traps](../concepts/interrupts-and-traps.md) — what runs between statements
 
 ## What we found, and how
 
@@ -292,11 +289,6 @@ the ten test programs also showed a different amount of free string space.
 - Design notes: [spec-basic-audio-play.md](../spec-basic-audio-play.md) and
   [spec-basic-playfn.md](../spec-basic-playfn.md); where they disagree with
   this page, this page is current.
-
-## Related concepts
-
-- [FM music](../concepts/fm-music.md) — `CALL MUSIC` and `PLAY #2`, on an MSX2+, a turbo R or with an MSX-MUSIC cartridge
-- [Interrupts and traps](../concepts/interrupts-and-traps.md) — what runs between statements
 
 ## Tests that cover it
 

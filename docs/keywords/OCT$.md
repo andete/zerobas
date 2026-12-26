@@ -6,16 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `OCT$` — a number written in octal
 
-> **Spec:** DRAFT 1 (2026-11-24) — 84 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`knum.py`](../../probes/basic/spec/knum.py)); every rule is executable and
-> every recorded output is read by one. Not yet reviewed ([the keyword plan](spec-plan.md)).
-> Goldfish pass 1 (test writer) 2026-11-24: 6 findings, 4 measured, 1 moved to open.
->
-> **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No known divergence: the
-> spec probe (2026-11-24) found zerobas agreeing in every case.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -79,7 +70,23 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_oct_s.out`](../../evidence/kwdoc_oct_s.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## Differences from the reference
+
+None known.
+
+`OCT$` takes the same amount of free memory on both machines.
+
+## On MSX2, MSX2+ and turbo R
+
+The same. All 5 checks of `OCT$` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+
 ## The specification
+
+> **Spec:** DRAFT 1 (2026-11-24) — 84 cases measured on the Philips VG-8020 (BASIC's reference) and on
+> zerobas, by typed BASIC ([`knum.py`](../../probes/basic/spec/knum.py)); every rule is executable and
+> every recorded output is read by one. Not yet reviewed ([the keyword plan](spec-plan.md)).
+> Goldfish pass 1 (test writer) 2026-11-24: 6 findings, 4 measured, 1 moved to open.
 
 Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
 (`zerobas_MSX1_EU`).
@@ -132,20 +139,6 @@ from the `DATA` text.
 | **R-OCT-NOSPACE** With string space full (filled until FRE("") is 0) OCT$(255) is error 14 (Out of string space) and assigns nothing. | 1 | ✓ | ✓ |
 
 <!-- RULES END -->
-
-## Differences from the reference
-
-None known.
-
-The one rung not yet proven is **RAM usage**: `OCT$` changes free memory by
-the same amount on both machines, but the set of work-area cells written
-differs ([`kwram_full.out`](../../evidence/kwram_full.out)). Nothing a
-program can observe through `FRE` differs. No keyword has this rung yet.
-
-## On MSX2, MSX2+ and turbo R
-
-The same. All 5 checks of `OCT$` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
 
 ## Open (not measured)
 

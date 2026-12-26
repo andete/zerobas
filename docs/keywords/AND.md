@@ -6,14 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `AND` — bitwise and logical "and"
 
-> **Spec:** DRAFT 1 (2026-11-24) — 78 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`kops.py`](../../probes/basic/spec/kops.py)); every rule is executable and
-> every recorded output is read by one. Goldfish pass 1 (2026-11-24) acted on ([the keyword plan](spec-plan.md)).
->
-> **Status (2026-11-24):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No known divergence.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -102,7 +95,26 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_and.out`](../../evidence/kwdoc_and.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## Differences from the reference
+
+None known.
+
+`AND` takes the same amount of free memory on both machines.
+
+## On MSX2, MSX2+ and turbo R
+
+The same. All 4 checks of `AND` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+
+## Related concepts
+
+- [Numbers](../concepts/numbers.md) — integers, single and double precision
+
 ## The specification
+
+> **Spec:** DRAFT 1 (2026-11-24) — 78 cases measured on the Philips VG-8020 (BASIC's reference) and on
+> zerobas, by typed BASIC ([`kops.py`](../../probes/basic/spec/kops.py)); every rule is executable and
+> every recorded output is read by one. Goldfish pass 1 (2026-11-24) acted on ([the keyword plan](spec-plan.md)).
 
 Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
 (`zerobas_MSX1_EU`).
@@ -163,19 +175,6 @@ reference's cases: “operands rounded half away from zero (not truncated)” is
 
 <!-- RULES END -->
 
-## Differences from the reference
-
-None known.
-
-The one rung not yet proven is **RAM usage**: `AND` uses the same amount of
-free memory on both machines, but the VG-8020 writes some work-area cells that
-zerobas does not. Nothing a program can observe through `FRE` differs.
-
-## On MSX2, MSX2+ and turbo R
-
-The same. All 4 checks of `AND` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
-
 ## Open (not measured)
 
 - [A] Direct mode: every case ran inside a program.
@@ -222,10 +221,6 @@ the token up in `cl_lvtab` ([basic/island-0160.asm](../../basic/island-0160.asm)
 conversion is `fac_to_int_strict_reset` in
 [basic/float-arith.asm](../../basic/float-arith.asm), shared with `\` and
 [`MOD`](MOD.md).
-
-## Related concepts
-
-- [Numbers](../concepts/numbers.md) — integers, single and double precision
 
 ## Tests that cover it
 

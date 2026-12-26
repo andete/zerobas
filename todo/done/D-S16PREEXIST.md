@@ -1,4 +1,4 @@
-- [ ] **D-S16PREEXIST — Three differences the S16 rows found, present on HEAD's ROM too**
+- [x] **D-S16PREEXIST — Three differences the S16 rows found, present on HEAD's ROM too**
       (Filed 2026-10-16.)
       🎚️ TIER 6 — provisional, until each is isolated (the first may be higher).
       🤖 AUTONOMOUS — measure, isolate, then tier each.
@@ -19,3 +19,4 @@
       40 -- VG-8020 ERL 30, zerobas 20 (the READ's line). The CF-3300 not run.
       (3) **`FRE(0)=FRE(2)` in ONE expression is 0 on the VG-8020, -1 on zerobas**
       (after `A$="ABC"+"D"`); split into two statements both answer 0.
+      📏 **2026-12-26**: all three agree now ([`oldedges_probe.out`](../../evidence/oldedges_probe.out)): `AQCD` on both, ERL 25 on both, 0 on both.

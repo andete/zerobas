@@ -7,6 +7,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 ← [Keyword pages](README.md)
 
+> **Compared with the real machines:** the differences are listed [below](#differences-from-the-reference).
+
 ## Summary
 
 `CALL` runs a statement that another ROM in the machine adds: the disk ROM, the music ROM, a cartridge. BASIC only reads the name and asks

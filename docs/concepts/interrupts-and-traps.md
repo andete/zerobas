@@ -6,16 +6,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # Interrupts and traps — what runs between statements
 
-> **Status (2026-11-05):** the five `ON … GOSUB` traps, Ctrl-STOP, `TIME` and
-> background `PLAY` match the VG-8020 in every case measured, except that
-> `INTERVAL STOP` holds back a period here even when the timer was never on or
-> was last switched off (D-TRAPNEVERON). Open: traps are
-> not dispatched at the prompt, where the reference has not been measured
-> (D-DIR-3); `PLAY(n)` on the statement right after a `PLAY` (declined by
-> ruling). Keys typed during long disk work are nearly all kept here, where the
-> CF-3300 loses some (D-FDCDI, 2026-10-11; D-TOKOVF, 2026-10-12).
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** the five `ON … GOSUB` traps, Ctrl-STOP, `TIME` and music in the background
+> agree in every case measured, but for the few listed [below](#differences-from-the-reference).
 
 ## Summary
 
@@ -201,12 +193,6 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 
 ## Differences from the reference
 
-- **`INTERVAL STOP` on a timer that is not on** (D-TRAPNEVERON, found
-  2026-11-05, open, TIER 6). The VG-8020 holds a period back only if the timer
-  was on when `INTERVAL STOP` ran: after `ON INTERVAL=50 GOSUB 100:INTERVAL
-  STOP`, or after `INTERVAL ON:INTERVAL OFF:INTERVAL STOP`, two periods later
-  `INTERVAL ON` calls nothing. zerobas holds one back in both cases and calls
-  the handler ([`trapneveron_run.out`](../../evidence/trapneveron_run.out)).
 - **Keys typed during long disk work** are nearly all kept here, and the
   CF-3300 loses some (D-FDCDI). Not every one: a key that lands while a
   sector's bytes move can still go, as on the reference -- one in 22 at one of
@@ -215,9 +201,6 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
   for each whole sector operation, and fewer keys arrived than on the
   CF-3300. Now it waits for each sector with the interrupt on, and turns it
   off only while the sector's bytes move.
-- **Traps at the prompt** (D-DIR-3). After a program with an enabled trap
-  stops, zerobas runs no handler for commands typed at the prompt. What the
-  reference does there has not been measured.
 - **`PLAY(n)` on the very next statement after a `PLAY`** can differ for a
   voice the `PLAY` did not name. Joost ruled on 2026-09-27 to leave it.
 - **A sixth line in `ON STRIG GOSUB`** takes the VG-8020 down; zerobas raises
@@ -225,6 +208,9 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 
 ## What we found, and how
 
+- **Traps do not run at the prompt.** A program that left `INTERVAL ON` has ended; a typed loop of a few seconds
+  then calls its handler not once, on the VG-8020, the NMS 8250 and the FS-A1WSX as here
+  ([`prompttraps_probe.out`](../../evidence/prompttraps_probe.out)).
 - **The function-key trap lives in the BIOS's keyboard scan** (changed
   2026-11-22, D-KEYTRAPREF). zerobas used to catch a trapped key through a
   hook it added to C-BIOS at `&HFFCF`; C-BIOS declined that hook, since that

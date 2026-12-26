@@ -6,10 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `VPOKE` — write one byte of video memory
 
-> **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No known divergence.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -78,6 +75,10 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_vpoke.out`](../../evidence/kwdoc_vpoke.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## Differences from the reference
+
+None known.
+
 ## On MSX2 and up
 
 - The address runs from 0 to 65535, or -32768 to -1 for the upper half, in every mode. Outside that is error 6, `Overflow`.
@@ -89,11 +90,9 @@ the same answers ([`vdpstmt2_probe.py`](../../evidence/vdpstmt2_probe.py), [`vdp
 The statement runs in the sub-ROM there ([basic_sub.asm](../../cbios/src/basic_sub.asm)).
 The rest of this page is about the MSX1.
 
-## Differences from the reference
+## Related concepts
 
-None known.
-
-The one rung not yet proven is **RAM usage**.
+- [Screen modes](../concepts/screen-modes.md) — the four MSX1 displays
 
 ## What we found, and how
 
@@ -119,10 +118,6 @@ The one rung not yet proven is **RAM usage**.
 `ex_vpoke` in [basic/vdpio.asm](../../basic/vdpio.asm) checks the
 address with `get_vram_arg` (shared with `VPEEK`), reads the value with
 `vdp_comma_byte`, and writes through the BIOS.
-
-## Related concepts
-
-- [Screen modes](../concepts/screen-modes.md) — the four MSX1 displays
 
 ## Tests that cover it
 

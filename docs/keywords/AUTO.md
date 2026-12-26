@@ -6,11 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `AUTO` — number the lines for you while you type
 
-> **Status (2026-11-06):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error not yet proven. No known
-> divergence.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known. The list of errors on this page may not be complete.
 
 ## Summary
 
@@ -84,12 +80,16 @@ which ends an `AUTO` with CTRL+C.
 
 None known.
 
-Two rungs are not yet proven: **RAM usage**, and **every error** — the full
-set of errors `AUTO` can raise has not been enumerated on the reference yet.
+The full set of errors `AUTO` can raise has not been measured on the reference.
 
 Not yet measured on the reference: backspacing over the prompt's digits, and
 what happens when a line typed during `AUTO` is itself an error (zerobas ends
 the `AUTO` session).
+
+## Related concepts
+
+- [Program text](../concepts/program-text.md) — how a typed line becomes a program line
+- [The screen editor](../concepts/screen-editor.md) — typing, fixing and re-entering lines
 
 ## What we found, and how
 
@@ -123,11 +123,6 @@ the `AUTO` session).
 - While `AUTFLG` is set the prompt shows a number before it reads
   a line: `auto_num` in [basic/program.asm](../../basic/program.asm).
 - The design notes are in [spec-basic-editverb.md](../spec-basic-editverb.md).
-
-## Related concepts
-
-- [Program text](../concepts/program-text.md) — how a typed line becomes a program line
-- [The screen editor](../concepts/screen-editor.md) — typing, fixing and re-entering lines
 
 ## Tests that cover it
 

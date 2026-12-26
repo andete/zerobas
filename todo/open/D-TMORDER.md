@@ -8,3 +8,4 @@
       raises at once in `"X"+1+USR(0)` (0) where zerobas runs on (1). The other six
       variations agree (0). The error itself is the same everywhere; only what runs
       before it differs, so it is latent until an operand has a side effect.
+      📏 **2026-12-26** ([`oldedges_probe.out`](../../evidence/oldedges_probe.out)): `"X"+1+USR(0)` agrees now (0 on both); the first three still differ.

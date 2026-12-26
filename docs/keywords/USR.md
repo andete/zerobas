@@ -6,10 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `USR` and `DEF USR` — call a machine-code routine
 
-> **Status (2026-11-13):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No known difference.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -95,7 +92,10 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 
 None known.
 
-The rung not yet proven is **RAM usage**: it has not been rated for `USR`.
+## Related concepts
+
+- [The memory map](../concepts/memory-map.md) — where BASIC keeps things in RAM
+- [ROM layout](../concepts/rom-layout.md) — how zerobas is put together
 
 ## What we found, and how
 
@@ -167,11 +167,6 @@ The rung not yet proven is **RAM usage**: it has not been rated for `USR`.
 [basic/usr.asm](../../basic/usr.asm): `ex_def` reads `DEF USR` (and hands
 `DEF FN` to [`FN`](FN.md)'s code), `usr_setslot` stores the address,
 `ev_usr` parses a call and performs it.
-
-## Related concepts
-
-- [The memory map](../concepts/memory-map.md) — where BASIC keeps things in RAM
-- [ROM layout](../concepts/rom-layout.md) — how zerobas is put together
 
 ## Tests that cover it
 

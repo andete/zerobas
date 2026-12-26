@@ -6,14 +6,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # Disk BASIC — files on a 720 KB floppy, one drive
 
-> **Status (2026-10-27):** the disk statements agree with the National CF-3300
-> in the forms measured, the logical drive B: and its prompt included (since
-> 2026-10-27; `COPY` from `A:` to `B:` prompts once here, per buffer there).
-> SHIFT held at power-on keeps Disk BASIC out, as on the CF-3300 (since
-> 2026-10-10); CTRL held gives one drive and the same free RAM as there
-> (since 2026-10-27, D-BOOTKEYS).
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** the disk statements agree with the National CF-3300, the logical drive B:
+> included. The differences are listed [below](#differences-from-the-reference).
 
 ## Summary
 

@@ -6,11 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `COPY` — copy a file on the disk
 
-> **Status (2026-11-06):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓.
-> No recorded difference since 2026-11-06 (below).
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -56,6 +52,36 @@ the wildcards `?` and `*`; so may the destination.
 - **The rest of the line runs** after `COPY`: `COPY "A" TO "B":PRINT "done"`.
 - **Without a disk system** (a diskless MSX such as the VG-8020) `COPY` is
   `Illegal function call` (error 5).
+
+## Example
+
+On a disk holding `HI.TXT`, `TEST.BIN`, `PROG.BIN`, `PROG.BAS`, `PROG2.BAS`
+and `PROG3.BAS`:
+
+```
+10 ON ERROR GOTO 90
+20 COPY "HI.TXT" TO "HI2.TXT"
+30 COPY "HI.TXT" TO "X?.TXT"
+40 COPY "NONE.TXT" TO "N.TXT"
+50 COPY "HI.TXT" TO "HI.TXT"
+60 FILES
+70 END
+90 PRINT "Err";ERR;"in";ERL:RESUME NEXT
+RUN
+Err 53 in 40
+Err 5 in 50
+TEST    .BIN HI      .TXT PROG    .BIN
+PROG    .BAS PROG2   .BAS PROG3   .BAS
+HI2     .TXT XI      .TXT
+```
+
+Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
+([`kwdoc_copy.out`](../../evidence/kwdoc_copy.out), from
+[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+
+## Differences from the reference
+
+None recorded. The one that stood until 2026-11-06 is under *What we found*.
 
 ## On MSX2 and up
 
@@ -112,37 +138,9 @@ Not yet measured on the reference: a disk that fills up during the copy, a
 write-protected disk with no file open, and device names (`CRT:`, `LPT:`,
 `CAS:`) as source or destination.
 
-## Example
+## Related concepts
 
-On a disk holding `HI.TXT`, `TEST.BIN`, `PROG.BIN`, `PROG.BAS`, `PROG2.BAS`
-and `PROG3.BAS`:
-
-```
-10 ON ERROR GOTO 90
-20 COPY "HI.TXT" TO "HI2.TXT"
-30 COPY "HI.TXT" TO "X?.TXT"
-40 COPY "NONE.TXT" TO "N.TXT"
-50 COPY "HI.TXT" TO "HI.TXT"
-60 FILES
-70 END
-90 PRINT "Err";ERR;"in";ERL:RESUME NEXT
-RUN
-Err 53 in 40
-Err 5 in 50
-TEST    .BIN HI      .TXT PROG    .BIN
-PROG    .BAS PROG2   .BAS PROG3   .BAS
-HI2     .TXT XI      .TXT
-```
-
-Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
-([`kwdoc_copy.out`](../../evidence/kwdoc_copy.out), from
-[`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
-
-## Differences from the reference
-
-None recorded. The one that stood until 2026-11-06 is under *What we found*.
-
-The one rung not yet proven is **RAM usage**.
+- [ROM layout](../concepts/rom-layout.md) — how zerobas is put together
 
 ## What we found, and how
 
@@ -223,10 +221,6 @@ The one rung not yet proven is **RAM usage**.
 - The 2026-09-11 design notes are in
   [spec-basic-copy.md](../spec-basic-copy.md); where they disagree with this
   page, this page is current.
-
-## Related concepts
-
-- [ROM layout](../concepts/rom-layout.md) — how zerobas is put together
 
 ## Tests that cover it
 

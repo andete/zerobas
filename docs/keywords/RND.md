@@ -6,16 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `RND` — a pseudo-random number
 
-> **Spec:** DRAFT 1 (2026-11-24) — 573 steps measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`krnd.py`](../../probes/basic/spec/krnd.py)): every result's bytes and the generator's
-> state after every step. Every rule is executable and every recorded output is read by one. Goldfish pass 1
-> (2026-11-24) acted on ([the keyword plan](spec-plan.md)).
->
-> **Status (2026-11-24):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No
-> known differences (2026-12-23).
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -109,7 +100,23 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_rnd.out`](../../evidence/kwdoc_rnd.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## Differences from the reference
+
+None known. Every result agrees byte for byte, RNDX included, in all 573 steps.
+
+`RND` takes the same amount of free memory on both machines.
+
+## On MSX2, MSX2+ and turbo R
+
+The same. All 4 checks of `RND` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+
 ## The specification
+
+> **Spec:** DRAFT 1 (2026-11-24) — 573 steps measured on the Philips VG-8020 (BASIC's reference) and on
+> zerobas, by typed BASIC ([`krnd.py`](../../probes/basic/spec/krnd.py)): every result's bytes and the generator's
+> state after every step. Every rule is executable and every recorded output is read by one. Goldfish pass 1
+> (2026-11-24) acted on ([the keyword plan](spec-plan.md)).
 
 Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
 (`zerobas_MSX1_EU`).
@@ -227,21 +234,6 @@ string target refused before RND runs (1 of 1); the type checked before the `)` 
 | **R-RND-LIT** The literals' own types (apparatus, `Q=USR(x)` with no RND): -1 and &HFFFF the integer -1, &H8000 the integer -32768, -.001 / -1E9 / -32768 singles, -1/3 AND -1!/3 doubles (c0 33 33 33 33 33 33 33: `/` gives a double even from a single). | 8 | ✓ | ✓ |
 
 <!-- RULES END -->
-
-## Differences from the reference
-
-None known. Every result agrees byte for byte, RNDX included, in all 573 steps.
-
-The one rung not yet proven is **RAM usage**: `RND` uses the same amount of
-free memory on both machines, and its state lives at the same address as the
-reference's (RNDX, byte for byte), but the two still write different work-area
-cells along the way — the VG-8020 a few that zerobas does not, and zerobas a few
-of its own.
-
-## On MSX2, MSX2+ and turbo R
-
-The same. All 4 checks of `RND` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
 
 ## Open (not measured)
 

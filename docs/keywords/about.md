@@ -33,13 +33,12 @@ result. This page is for people who maintain them.
   lives, and the tests that cover it.
 
 
-## The status line
+## The line under the title
 
-The status line names the rungs of the per-keyword ladder in
-[`docs/tier-status.md`](../tier-status.md), which is generated from
-measurements: the happy path (T1), a reasonable time (T2), the common errors
-(T3), RAM usage (T4) and every error (T6). A keyword's level is its unbroken
-run of proven rungs from T1. Speed (T5) is left out on purpose.
+It says whether anything is known to differ from the real machines, and links to the page's section on differences.
+The pages start with what a reader needs: summary, syntax, details, an example, the differences, and what newer MSX
+types add. The measurements behind them follow after that, for whoever wants to check or repeat them. How far each
+keyword is proven, rung by rung, is in the generated [`docs/tier-status.md`](../tier-status.md).
 
 ## The example check
 

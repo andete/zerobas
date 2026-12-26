@@ -38,15 +38,14 @@ Agreed with Joost on 2026-12-26. BASIC fits in the main ROM beside C-BIOS's BIOS
 | 4c | **The builds without BASIC go**, when 4b is green: the switches in the source, the second logo and sub-ROM files. The ROMs keep C-BIOS's own file names, so its machine files stay as they are | one build per machine |
 | 5 | **Kanji statements**: `PUT KANJI` on MSX2 and up, and the ten statements for Japanese strings on MSX2+ and turbo R ([the page](concepts/kanji.md)). The kanji text screen, `CALL KANJI` (Joost, 2026-12-26). **All done** | the answers of the references |
 | 5a | **FM music in BASIC** (D-FMBASIC): `CALL MUSIC`, `PLAY #2` and about ten more statements, on every MSX2+ and turbo R, and on an MSX1 or MSX2 with the cartridge. **Done**: [the page](concepts/fm-music.md) | the same answers as the FS-A1WSX, or listed as a known difference |
+| 5b | **MSX-DOS 2 with Disk BASIC 2, built in on the turbo R** (Joost, 2026-12-26: in this release, which waits for it). It is written on the branch `dos2-kernel`: a ROM of its own beside `disk.rom`, also usable as a cartridge on MSX2 and MSX2+. The branch changes `disk.rom` as well, so it comes into main before the disk collection, the cartridges and the package are done for the last time. Until then main leaves the code in `disk/` alone | the branch's own plan is done: ASCII's MSXDOS2.SYS and COMMAND2.COM start, the disk statements equal the FS-A1GT's, DOS 1 mode works; and on the other machines `disk.rom` does what it did |
 | 6 | **The published addresses of the math routines** ([D-BASICPUB](../todo/open/D-BASICPUB.md), about 70): count which we have as a routine already, and what the rest costs | a list with the price of each, then Joost decides |
 | 7 | **Decisions looked at again**: every place where zerobas differs on purpose, everything put off, the rare edges | each one is kept, repaired or closed |
-| 8 | **Documentation** for its readers. Quick start: the right machine name, all generations. README: how to run it first, today's scope, speed and gaps. An index of `docs/` that leads to every set of pages and says which notes are only working notes. New pages: differences between generations, known differences (with the turbo R's: no MSX-DOS 2, so no Disk BASIC 2 either), `CALL`, `ATTR$`, the screens of MSX2 and up. Texts about things that are gone corrected | read through as each kind of reader |
+| 8 | **Documentation** for its readers. Quick start: the right machine name, all generations. README: how to run it first, today's scope, speed and gaps. An index of `docs/` that leads to every set of pages and says which notes are only working notes. New pages: differences between generations, known differences, `CALL`, `ATTR$`, the screens of MSX2 and up. Texts about things that are gone corrected | read through as each kind of reader |
 | 9 | **The package**: the start-up text below, the prompt `Ok`; ROM names; release notes | agreed with Joost |
 | 10 | **Hand-over to C-BIOS**: the patches on its master, all machines tested in a clone | C-BIOS has it |
 
 Steps 1 and 2 come first because they tell how much work the rest is.
-
-**After the release** (agreed with Joost, 2026-12-26): MSX-DOS 2 with Disk BASIC 2 for the turbo R, which has them built in. It is a project of its own: our disk ROM is full.
 
 ## Kanji, by generation
 

@@ -17,7 +17,7 @@ A difference that is not here and not on the page of its statement is a fault. P
 
 | What | On a real machine | Why |
 |---|---|---|
-| **MSX-DOS 2 and Disk BASIC 2**: directories, `CALL RAMDISK`, `CALL CHDRV` | built into the turbo R | a large piece of its own; it is planned after BASIC's first release. zerobas has [MSX-DOS 1 and Disk BASIC 1](concepts/disk.md) on every generation |
+| **MSX-DOS 2 and Disk BASIC 2**: directories, `CALL RAMDISK`, `CALL CHDRV` | built into the turbo R | being written now, for BASIC's first release. zerobas has [MSX-DOS 1 and Disk BASIC 1](concepts/disk.md) on every generation |
 | **Typing kanji** by their sound, with a dictionary | MSX2+ and turbo R | not planned. [Showing and editing kanji](concepts/kanji.md) works |
 | **A second disk drive** | can be connected | not planned. The one drive answers as `A:` and as `B:`, with a prompt to change disks, as on a real machine with one drive |
 

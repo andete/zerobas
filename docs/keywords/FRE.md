@@ -6,13 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `FRE` — how much memory is free
 
-> **Status (2026-10-17):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. Since 2026-10-17
-> `FRE(0)` also counts what the expression around it holds open, as the
-> VG-8020 does (built; not yet confirmed on the machines). The amount of memory
-> there is to count differs (below).
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -100,6 +94,12 @@ read, on both references and here.
 the CF-3300 ([`freemem_probe.out`](../../evidence/freemem_probe.out)). On MSX2 and up the references with a drive differ by a few bytes among themselves
 (NMS 8250 23432, FS-A1WSX 23414); zerobas has 23430 on each.
 
+## Related concepts
+
+- [The memory map](../concepts/memory-map.md) — where BASIC keeps things in RAM
+- [Strings and string space](../concepts/strings-and-string-space.md) — where string values live
+- [Variables](../concepts/variables.md) — names, types, arrays, and where they live
+
 ## What we found, and how
 
 - **`FRE` did not exist** (added 2026-07-27). `FRE(0)` was read as an element
@@ -150,12 +150,6 @@ the CF-3300 ([`freemem_probe.out`](../../evidence/freemem_probe.out)). On MSX2 a
 `FRE(0)` it takes the end of the variables (`STREND`) from the stack pointer: the evaluator and
 the statements hold on the stack what the references' do. For `FRE("")` `str_gc` in
 [basic/strspace.asm](../../basic/strspace.asm) collects garbage first.
-
-## Related concepts
-
-- [The memory map](../concepts/memory-map.md) — where BASIC keeps things in RAM
-- [Strings and string space](../concepts/strings-and-string-space.md) — where string values live
-- [Variables](../concepts/variables.md) — names, types, arrays, and where they live
 
 ## Tests that cover it
 

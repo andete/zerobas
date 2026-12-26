@@ -5,8 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `FPOS` — the position in a cartridge's file
 
-> **Status (2026-12-24):** every error ✓. The only value it can have comes from
-> a cartridge.
+> The only value it can have comes from a cartridge.
 
 ## Summary
 

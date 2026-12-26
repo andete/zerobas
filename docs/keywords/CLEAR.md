@@ -6,16 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `CLEAR` — reset the variables, and size the string space
 
-> **Spec:** DRAFT 1 (2026-11-25) — 24 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`kdim.py`](../../probes/basic/spec/kdim.py), with DIM's, ERASE's and CLEAR's cases
-> together; it reads the screen); every rule is executable, every recorded output is read by one, and
-> every rule is pinned by a control of its own. Goldfish pass 1 acted on
-> (2026-11-25, 8 more cases); not yet re-reviewed ([the keyword plan](spec-plan.md)).
->
-> **Status (2026-11-06):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -92,7 +83,30 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_clear.out`](../../evidence/kwdoc_clear.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## Differences from the reference
+
+None known. The free memory and the largest `CLEAR` are the VG-8020's
+(`make memedge-acceptance`).
+
+## On MSX2, MSX2+ and turbo R
+
+The same. All 12 checks of `CLEAR` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+
+## Related concepts
+
+- [Files and devices](../concepts/files-and-devices.md) — numbered channels to the disk, the tape, the screen and the printer
+- [The memory map](../concepts/memory-map.md) — where BASIC keeps things in RAM
+- [Strings and string space](../concepts/strings-and-string-space.md) — where string values live
+- [Variables](../concepts/variables.md) — names, types, arrays, and where they live
+
 ## The specification
+
+> **Spec:** DRAFT 1 (2026-11-25) — 24 cases measured on the Philips VG-8020 (BASIC's reference) and on
+> zerobas, by typed BASIC ([`kdim.py`](../../probes/basic/spec/kdim.py), with DIM's, ERASE's and CLEAR's cases
+> together; it reads the screen); every rule is executable, every recorded output is read by one, and
+> every rule is pinned by a control of its own. Goldfish pass 1 acted on
+> (2026-11-25, 8 more cases); not yet re-reviewed ([the keyword plan](spec-plan.md)).
 
 Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
 (`zerobas_MSX1_EU`).
@@ -172,16 +186,6 @@ probe. Run file [`evidence/KDM_run1.out`](../../evidence/KDM_run1.out) (JSON, 20
 
 <!-- RULES END -->
 
-## Differences from the reference
-
-None known. The free memory and the largest `CLEAR` are the VG-8020's
-(`make memedge-acceptance`).
-
-## On MSX2, MSX2+ and turbo R
-
-The same. All 12 checks of `CLEAR` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
-
 ## Open (not measured)
 
 - [A] `CLEAR 200,65535`, `CLEAR ,&HD000`; open
@@ -248,13 +252,6 @@ The same. All 12 checks of `CLEAR` in the keyword list give the VG-8020's answer
 - The clearing itself is `vars_reset` in [basic/arrays.asm](../../basic/arrays.asm)
   and `clear_vars` in [basic/vars.asm](../../basic/vars.asm); the string space
   is set up by `heap_reset` in [basic/str-engine.asm](../../basic/str-engine.asm).
-
-## Related concepts
-
-- [Files and devices](../concepts/files-and-devices.md) — numbered channels to the disk, the tape, the screen and the printer
-- [The memory map](../concepts/memory-map.md) — where BASIC keeps things in RAM
-- [Strings and string space](../concepts/strings-and-string-space.md) — where string values live
-- [Variables](../concepts/variables.md) — names, types, arrays, and where they live
 
 ## Tests that cover it
 

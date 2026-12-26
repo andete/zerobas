@@ -6,13 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `FN` and `DEF FN` — one-line functions of your own
 
-> **Status (2026-11-04):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. One recorded difference:
-> an argument that reads the caller's own parameter after it was rebound
-> (below). An array-element parameter agrees since 2026-11-04. Since 2026-10-27 a parameter list that is
-> not a list of names is `Syntax error` at the `DEF`, as on the VG-8020.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -105,20 +99,16 @@ The formals lie where the references have them, in the work area's `PARM1`
 at `$F6E8`: `VARPTR` of a first formal gives the same address on both
 ([fncall_probe.out](../../evidence/fncall_probe.out)).
 
-The rung not yet proven is **RAM usage**. The free memory now agrees: defining
-and calling a numeric function in the sweep's row costs 22 bytes of `FRE(0)` on
-both machines, a string function 12 (it was 11 and 6 here before D-DEFFNVAR,
-[before](../../evidence/rdrndfix_kwram.out),
-[after](../../evidence/deffnvar_kwram.out)); the work-area cells each side
-writes still differ, as they do for every keyword. A call itself costs what it
-costs on both references (D-FNRAM, 2026-11-07): `FRE(0)` read as the function's
-body is 25 bytes below the free memory before the call, whatever the number and
-type of the arguments, and each level of one function calling another 36 more;
-read as the call's last argument it is 27 bytes below, plus 12 for every
-argument already evaluated
-([`fnram_run.out`](../../evidence/fnram_run.out),
-[`fnram_peak.out`](../../evidence/fnram_peak.out),
+Defining and calling a numeric function costs 22 bytes of `FRE(0)` on both machines, a string function 12. A call
+itself costs what it costs on both references: `FRE(0)` read as the function's body is 25 bytes below the free memory
+before the call, whatever the number and type of the arguments, and each level of one function calling another 36
+more; read as the call's last argument it is 27 bytes below, plus 12 for every argument already evaluated
+([`fnram_run.out`](../../evidence/fnram_run.out), [`fnram_peak.out`](../../evidence/fnram_peak.out),
 [after](../../evidence/fnram_after2.out)).
+
+## Related concepts
+
+- [Strings and string space](../concepts/strings-and-string-space.md) — where string values live
 
 ## What we found, and how
 
@@ -196,10 +186,6 @@ argument already evaluated
   is the call: the arguments, the body and the result.
 - Every search for a variable looks at the running call's parameters first
   ([basic/varfind.asm](../../basic/varfind.asm)).
-
-## Related concepts
-
-- [Strings and string space](../concepts/strings-and-string-space.md) — where string values live
 
 ## Tests that cover it
 

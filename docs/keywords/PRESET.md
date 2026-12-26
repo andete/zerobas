@@ -6,10 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `PRESET` — erase one pixel on the graphics screen
 
-> **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No known divergence.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -52,15 +49,6 @@ The errors measured for `PRESET` on the reference are {2, 5, 13}, and
 zerobas matches each one. An out-of-range coordinate (error 6) and a dangling
 comma (error 24) were measured for `PSET`, not separately for `PRESET`.
 
-## On MSX2 and up
-
-As [`PSET`](PSET.md#on-msx2-and-up): `SCREEN 4` to `8`, and in `SCREEN 5` and up an operation behind the colour, `PRESET(10,20),,XOR`. The
-background colour is still what it takes when none is given.
-
-Measured line by line on the NMS 8250, the FS-A1WSX and the FS-A1GT; zerobas's MSX2 test machine gives the same answers, to the byte in video memory
-([`drawstmt2_probe.py`](../../evidence/drawstmt2_probe.py), [`drawstmt2_probe.out`](../../evidence/drawstmt2_probe.out), 440 lines for all the
-drawing statements; `make drawstmt2-acceptance`). The statement runs in the sub-ROM there ([basic_sub.asm](../../cbios/src/basic_sub.asm)).
-
 ## Example
 
 ```
@@ -92,7 +80,18 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 
 None known.
 
-The one rung not yet proven is **RAM usage**.
+## On MSX2 and up
+
+As [`PSET`](PSET.md#on-msx2-and-up): `SCREEN 4` to `8`, and in `SCREEN 5` and up an operation behind the colour, `PRESET(10,20),,XOR`. The
+background colour is still what it takes when none is given.
+
+Measured line by line on the NMS 8250, the FS-A1WSX and the FS-A1GT; zerobas's MSX2 test machine gives the same answers, to the byte in video memory
+([`drawstmt2_probe.py`](../../evidence/drawstmt2_probe.py), [`drawstmt2_probe.out`](../../evidence/drawstmt2_probe.out), 440 lines for all the
+drawing statements; `make drawstmt2-acceptance`). The statement runs in the sub-ROM there ([basic_sub.asm](../../cbios/src/basic_sub.asm)).
+
+## Related concepts
+
+- [Screen modes](../concepts/screen-modes.md) — the four MSX1 displays
 
 ## What we found, and how
 
@@ -116,10 +115,6 @@ The one rung not yet proven is **RAM usage**.
 
 `ex_preset` in [basic/graphics.asm](../../basic/graphics.asm), which differs
 from `ex_pset` only in where the default colour comes from; the rest is on the [`PSET`](PSET.md#where-it-lives) page.
-
-## Related concepts
-
-- [Screen modes](../concepts/screen-modes.md) — the four MSX1 displays
 
 ## Tests that cover it
 

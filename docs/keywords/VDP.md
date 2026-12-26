@@ -6,10 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `VDP` — read or write a video chip register
 
-> **Status (2026-11-01):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No known divergence.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -81,6 +78,10 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_vdp.out`](../../evidence/kwdoc_vdp.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## Differences from the reference
+
+None known.
+
 ## On MSX2 and up
 
 - `VDP(0)` to `VDP(7)` are registers 0 to 7 and `VDP(8)` is status register 0, as on the MSX1.
@@ -96,11 +97,9 @@ the same answers ([`vdpstmt2_probe.py`](../../evidence/vdpstmt2_probe.py), [`vdp
 The statement runs in the sub-ROM there ([basic_sub.asm](../../cbios/src/basic_sub.asm)).
 The rest of this page is about the MSX1.
 
-## Differences from the reference
+## Related concepts
 
-None known.
-
-The one rung not yet proven is **RAM usage**.
+- [Screen modes](../concepts/screen-modes.md) — the four MSX1 displays
 
 ## What we found, and how
 
@@ -143,10 +142,6 @@ The one rung not yet proven is **RAM usage**.
 In [basic/graphics.asm](../../basic/graphics.asm): `ev_f_vdp` and `g8_fn` read
 a register; `ex_vdp_assign` handles `VDP(n)=v`, reached from the statement
 dispatch because there is no separate statement token. The write itself is the BIOS's `WRTVDP`, as on the VG-8020.
-
-## Related concepts
-
-- [Screen modes](../concepts/screen-modes.md) — the four MSX1 displays
 
 ## Tests that cover it
 

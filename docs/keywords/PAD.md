@@ -6,10 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `PAD` — read a touch pad
 
-> **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No known divergence.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -78,6 +75,13 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_pad.out`](../../evidence/kwdoc_pad.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## Differences from the reference
+
+None known.
+
+**RAM usage** is not yet proven: the RAM comparison has no `PAD` row yet,
+because its telling rows need a device plugged in.
+
 ## On MSX2 and up
 
 Twelve more numbers, the same on a Philips NMS 8250, Sony HB-F700P, Panasonic
@@ -95,13 +99,6 @@ FS-A1WSX and FS-A1GT, and in zerobas
 Ask 12 (or 16) first: that reads the mouse, and 13 and 14 return what it found.
 The mouse's buttons are `STRIG(1)` and `STRIG(3)`. `PAD(20)` and above is
 error 5. A machine without a light pen, such as zerobas, answers 0 to 8 to 11.
-
-## Differences from the reference
-
-None known.
-
-**RAM usage** is not yet proven: the RAM comparison has no `PAD` row yet,
-because its telling rows need a device plugged in.
 
 ## What we found, and how
 

@@ -6,10 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `BEEP` — sound one short beep
 
-> **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No known divergence.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -80,15 +77,17 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 
 None known.
 
-The one rung not yet proven is **RAM usage**: `BEEP` leaves the same amount of
-free memory on both machines, but each machine writes some work-area cells the
-other does not. Nothing a program can observe through `FRE` differs.
+`BEEP` takes the same amount of free memory on both machines.
 
 ## On MSX2 and up
 
 `BEEP` sounds what [`SET BEEP`](SET.md) chose: one of four sounds at one of four
 volumes. The machine's main ROM hands it to its sub-ROM (`$017D`). The screen
 does not change ([`keystmt2_probe.out`](../../evidence/keystmt2_probe.out)).
+
+## Related concepts
+
+- [Interrupts and traps](../concepts/interrupts-and-traps.md) — what runs between statements
 
 ## What we found, and how
 
@@ -130,10 +129,6 @@ does not change ([`keystmt2_probe.out`](../../evidence/keystmt2_probe.out)).
 `ex_beep` in [basic/pubent-ptrget.inc](../../basic/pubent-ptrget.inc) calls the BIOS's
 [`BEEP`](../bios/BEEP.md); C-BIOS has it in [cbios/src/main.asm](../../cbios/src/main.asm) for MSX1 and in
 [cbios/src/sub.asm](../../cbios/src/sub.asm) for the others.
-
-## Related concepts
-
-- [Interrupts and traps](../concepts/interrupts-and-traps.md) — what runs between statements
 
 ## Tests that cover it
 

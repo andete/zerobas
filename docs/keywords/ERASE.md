@@ -6,16 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `ERASE` — remove an array
 
-> **Spec:** DRAFT 1 (2026-11-25) — 8 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`kdim.py`](../../probes/basic/spec/kdim.py), with DIM's, ERASE's and CLEAR's cases
-> together; it reads the screen); every rule is executable, every recorded output is read by one, and
-> every rule is pinned by a control of its own. Goldfish pass 1 acted on
-> (2026-11-25, 0 more cases); not yet re-reviewed ([the keyword plan](spec-plan.md)).
->
-> **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No known divergence.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -74,7 +65,26 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_erase.out`](../../evidence/kwdoc_erase.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## Differences from the reference
+
+None known.
+
+## On MSX2, MSX2+ and turbo R
+
+The same. All 5 checks of `ERASE` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+
+## Related concepts
+
+- [Variables](../concepts/variables.md) — names, types, arrays, and where they live
+
 ## The specification
+
+> **Spec:** DRAFT 1 (2026-11-25) — 8 cases measured on the Philips VG-8020 (BASIC's reference) and on
+> zerobas, by typed BASIC ([`kdim.py`](../../probes/basic/spec/kdim.py), with DIM's, ERASE's and CLEAR's cases
+> together; it reads the screen); every rule is executable, every recorded output is read by one, and
+> every rule is pinned by a control of its own. Goldfish pass 1 acted on
+> (2026-11-25, 0 more cases); not yet re-reviewed ([the keyword plan](spec-plan.md)).
 
 Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
 (`zerobas_MSX1_EU`).
@@ -131,17 +141,6 @@ probe. Run file [`evidence/KDM_run1.out`](../../evidence/KDM_run1.out) (JSON, 20
 
 <!-- RULES END -->
 
-## Differences from the reference
-
-None known.
-
-The one rung not yet proven is **RAM usage**.
-
-## On MSX2, MSX2+ and turbo R
-
-The same. All 5 checks of `ERASE` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
-
 ## Open (not measured)
 
 - [A] ERASE inside a FOR over the array's element, ERASE of a DEF FN parameter's name, FRE after ERASE.
@@ -172,10 +171,6 @@ The same. All 5 checks of `ERASE` in the keyword list give the VG-8020's answer 
 `ex_erase` in [basic/arrays.asm](../../basic/arrays.asm) reads the names;
 `ary_erase` in [basic/vars.asm](../../basic/vars.asm) finds the array and closes
 the gap it leaves.
-
-## Related concepts
-
-- [Variables](../concepts/variables.md) — names, types, arrays, and where they live
 
 ## Tests that cover it
 

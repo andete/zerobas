@@ -6,16 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `DIM` — declare an array
 
-> **Spec:** DRAFT 1 (2026-11-25) — 37 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`kdim.py`](../../probes/basic/spec/kdim.py), with DIM's, ERASE's and CLEAR's cases
-> together; it reads the screen); every rule is executable, every recorded output is read by one, and
-> every rule is pinned by a control of its own. Goldfish pass 1 acted on
-> (2026-11-25, 19 more cases); not yet re-reviewed ([the keyword plan](spec-plan.md)).
->
-> **Status (2026-10-10):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No recorded difference.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** the differences are listed [below](#differences-from-the-reference).
 
 ## Summary
 
@@ -89,7 +80,35 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_dim.out`](../../evidence/kwdoc_dim.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## Differences from the reference
+
+**None in how close to the end of memory an array may come.** Size it with
+`X=INT((FRE(0)-K)/8):DIM A(X)`: both machines accept the `DIM` down to `K` = 109
+and refuse at 108 ([gate](../../probes/basic/basic_probe_dimedge.py)), and with 2-byte
+elements they agree to the byte ([readings](../../evidence/dimedge2_run.out)). Just past the
+edge the `DIM` fits and the next statement may itself be `Out of memory`,
+because a formula needs a little stack too; the gate holds two such statements
+to the VG-8020's edge as well.
+
+The room is the VG-8020's to two bytes: the longest array there leaves 126 bytes, here 128 ([`freemem_probe.out`](../../evidence/freemem_probe.out)).
+
+## On MSX2, MSX2+ and turbo R
+
+The same. All 13 checks of `DIM` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+
+## Related concepts
+
+- [The memory map](../concepts/memory-map.md) — where BASIC keeps things in RAM
+- [Variables](../concepts/variables.md) — names, types, arrays, and where they live
+
 ## The specification
+
+> **Spec:** DRAFT 1 (2026-11-25) — 37 cases measured on the Philips VG-8020 (BASIC's reference) and on
+> zerobas, by typed BASIC ([`kdim.py`](../../probes/basic/spec/kdim.py), with DIM's, ERASE's and CLEAR's cases
+> together; it reads the screen); every rule is executable, every recorded output is read by one, and
+> every rule is pinned by a control of its own. Goldfish pass 1 acted on
+> (2026-11-25, 19 more cases); not yet re-reviewed ([the keyword plan](spec-plan.md)).
 
 Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
 (`zerobas_MSX1_EU`).
@@ -178,23 +197,6 @@ probe. Run file [`evidence/KDM_run1.out`](../../evidence/KDM_run1.out) (JSON, 20
 
 <!-- RULES END -->
 
-## Differences from the reference
-
-**None in how close to the end of memory an array may come.** Size it with
-`X=INT((FRE(0)-K)/8):DIM A(X)`: both machines accept the `DIM` down to `K` = 109
-and refuse at 108 ([gate](../../probes/basic/basic_probe_dimedge.py)), and with 2-byte
-elements they agree to the byte ([readings](../../evidence/dimedge2_run.out)). Just past the
-edge the `DIM` fits and the next statement may itself be `Out of memory`,
-because a formula needs a little stack too; the gate holds two such statements
-to the VG-8020's edge as well.
-
-The room is the VG-8020's to two bytes: the longest array there leaves 126 bytes, here 128 ([`freemem_probe.out`](../../evidence/freemem_probe.out)).
-
-## On MSX2, MSX2+ and turbo R
-
-The same. All 13 checks of `DIM` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
-
 ## Open (not measured)
 
 - [A] The exact free-memory edge (7 against no error), string arrays, 32 dimensions, an array element as
@@ -245,11 +247,6 @@ The same. All 13 checks of `DIM` in the keyword list give the VG-8020's answer o
 - The evaluator's stack check is `stk_guard` in
   [basic/expr.asm](../../basic/expr.asm).
 - The design record is [docs/archive/spec-basic-arrays.md](../archive/spec-basic-arrays.md).
-
-## Related concepts
-
-- [The memory map](../concepts/memory-map.md) — where BASIC keeps things in RAM
-- [Variables](../concepts/variables.md) — names, types, arrays, and where they live
 
 ## Tests that cover it
 

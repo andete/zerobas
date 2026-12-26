@@ -6,12 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `GET` — read a record from a random-access file
 
-> **Status (2026-11-04):** `GET` has one statement, `GET #`, documented here.
-> No recorded difference: record numbers follow the CF-3300 across its whole
-> range, 1 to 4294967295, since 2026-11-04. A `GET` without a record number reads the next record, as on
-> the CF-3300, since 2026-10-09.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known. This page describes `GET #`.
 
 ## Summary
 

@@ -6,16 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `GOSUB` — call a subroutine
 
-> **Spec:** DRAFT 1 (2026-11-25) — 13 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`kgosub.py`](../../probes/basic/spec/kgosub.py), with GOTO's, GOSUB's and RETURN's cases
-> together); every rule is executable and every recorded output is read by one. Goldfish pass 1 acted on
-> (2026-11-25: the model is now an interpreter, 5 more cases); not yet re-reviewed ([the keyword
-> plan](spec-plan.md)).
->
-> **Status (2026-11-25):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** the differences are listed [below](#differences-from-the-reference).
 
 ## Summary
 
@@ -92,7 +83,29 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_gosub.out`](../../evidence/kwdoc_gosub.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## Differences from the reference
+
+No recorded difference since 2026-12-23.
+
+Each open `GOSUB` takes 7 bytes of free memory, as on the VG-8020, and a runaway recursion stops at the same depth.
+
+## On MSX2, MSX2+ and turbo R
+
+The same. All 3 checks of `GOSUB` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+
+## Related concepts
+
+- [Interrupts and traps](../concepts/interrupts-and-traps.md) — what runs between statements
+- [The memory map](../concepts/memory-map.md) — where BASIC keeps things in RAM
+
 ## The specification
+
+> **Spec:** DRAFT 1 (2026-11-25) — 13 cases measured on the Philips VG-8020 (BASIC's reference) and on
+> zerobas, by typed BASIC ([`kgosub.py`](../../probes/basic/spec/kgosub.py), with GOTO's, GOSUB's and RETURN's cases
+> together); every rule is executable and every recorded output is read by one. Goldfish pass 1 acted on
+> (2026-11-25: the model is now an interpreter, 5 more cases); not yet re-reviewed ([the keyword
+> plan](spec-plan.md)).
 
 Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
 (`zerobas_MSX1_EU`).
@@ -157,22 +170,6 @@ per-case answer.
 | **R-GOSUB-ERRORS** A line that does not exist is error 8, and NO frame is pushed (a RETURN after it is error 3); no line number is error 2; `GO SUB` with a space is error 2 (only GO TO has a spelled-out form). | 4 | ✓ | ✓ |
 
 <!-- RULES END -->
-
-## Differences from the reference
-
-No recorded difference since 2026-12-23.
-
-The one rung not yet proven is **RAM usage**. Each open `GOSUB` now uses 7
-bytes of free memory, as on the VG-8020 (since 2026-10-17; it was 8). A
-runaway recursion still stops a little sooner here -- 4069 calls against 4084
-after `CLEAR 200` ([`gosubedge_7b.out`](../../evidence/gosubedge_7b.out)) --
-because zerobas keeps a slightly larger reserve for its own stack before it
-refuses a frame (256 bytes, the reference about 130).
-
-## On MSX2, MSX2+ and turbo R
-
-The same. All 3 checks of `GOSUB` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
 
 ## Open (not measured)
 
@@ -243,11 +240,6 @@ line number is read by the shared `req_lineno`, and the statement tail is
 skipped by `skip_stmt_tail`, both in [basic/interp.asm](../../basic/interp.asm).
 How the reference lays out its frames, read from RAM only, is in
 [reference-stack-frames.md](../reference-stack-frames.md).
-
-## Related concepts
-
-- [Interrupts and traps](../concepts/interrupts-and-traps.md) — what runs between statements
-- [The memory map](../concepts/memory-map.md) — where BASIC keeps things in RAM
 
 ## Tests that cover it
 

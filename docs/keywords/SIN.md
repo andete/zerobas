@@ -6,19 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `SIN` — the sine of an angle
 
-> **Spec:** DRAFT 1 (2026-11-24) — 329 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`ktrans.py`](../../probes/basic/spec/ktrans.py)); every rule is executable and
-> every recorded output is read by one. Not yet reviewed ([the keyword plan](spec-plan.md)).
-> Goldfish pass 1 (test writer) 2026-11-24: 14 findings, 10 measured, 1 moved to open (new cases: KTR TS3, TD3, FY).
->
-> **Status (2026-11-04):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. Recorded
-> difference (below): the last digit (within the bound); a zero result's
-> bytes agree since D-TRANSZERO, and survive `*` since D-ZEROMUL; huge angles give the reference's answers since
-> D-TANBIG, results near a half or whole turn since D-TRIGHALF, and small
-> angles' last digits are within the bound since D-SINDIGITS.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** the differences are listed [below](#differences-from-the-reference).
 
 ## Summary
 
@@ -80,7 +68,28 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_sin.out`](../../evidence/kwdoc_sin.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## Differences from the reference
+
+- **The last digit, within the bound.** zerobas's digits may differ; every measured case is within R-SIN-NEAR's 2 units (zerobas's worst is 1.6; it works on
+  the reduced angle in turns, so no rounded radian angle stands between it and the result).
+
+`SIN` takes the same amount of free memory on both machines.
+
+## On MSX2, MSX2+ and turbo R
+
+The same. All 4 checks of `SIN` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+
+## Related concepts
+
+- [Numbers](../concepts/numbers.md) — integers, single and double precision
+
 ## The specification
+
+> **Spec:** DRAFT 1 (2026-11-24) — 329 cases measured on the Philips VG-8020 (BASIC's reference) and on
+> zerobas, by typed BASIC ([`ktrans.py`](../../probes/basic/spec/ktrans.py)); every rule is executable and
+> every recorded output is read by one. Not yet reviewed ([the keyword plan](spec-plan.md)).
+> Goldfish pass 1 (test writer) 2026-11-24: 14 findings, 10 measured, 1 moved to open (new cases: KTR TS3, TD3, FY).
 
 Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
 (`zerobas_MSX1_EU`).
@@ -154,18 +163,6 @@ type and bytes on both machines, or the loader refuses the run.
 
 <!-- RULES END -->
 
-## Differences from the reference
-
-- **The last digit, within the bound.** zerobas's digits may differ; every measured case is within R-SIN-NEAR's 2 units (zerobas's worst is 1.6; it works on
-  the reduced angle in turns, so no rounded radian angle stands between it and the result).
-
-The one rung not yet proven is **RAM usage**: `SIN` uses the same amount of free memory on both machines, but the two write different work-area cells along the way — the VG-8020 a few that zerobas does not, and zerobas some scratch cells of its own for the calculation.
-
-## On MSX2, MSX2+ and turbo R
-
-The same. All 4 checks of `SIN` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
-
 ## Open (not measured)
 
 - [A] Direct mode: every case ran inside a program.
@@ -214,10 +211,6 @@ The same. All 4 checks of `SIN` in the keyword list give the VG-8020's answer on
   reference's way and works out this project's own polynomial. `COS` and `TAN` use the same.
 - The design notes are in
   [mathpack.md](../mathpack.md) §6.
-
-## Related concepts
-
-- [Numbers](../concepts/numbers.md) — integers, single and double precision
 
 ## Tests that cover it
 

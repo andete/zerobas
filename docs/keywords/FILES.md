@@ -6,13 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `FILES` — list the files on the disk
 
-> **Status (2026-10-27):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No known divergence: the
-> happy-path differences found on 2026-10-09 (the cursor after the listing, a
-> blank or drive-only pattern) and 2026-10-27 (a name with no extension) are
-> fixed.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** the differences are listed [below](#differences-from-the-reference).
 
 ## Summary
 
@@ -92,7 +86,10 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
 - `FILES"A:   .   "`, blanks around a point alone, lists every file on the VG-8020 with a disk interface and the NMS 8250; here it is
   `Bad file name`. `COPY` with such a name too ([readings](../../evidence/blankname_probe.out)).
 
-The one rung not yet proven is **RAM usage**.
+## Related concepts
+
+- [MSX-DOS](../concepts/msx-dos.md) — booting DOS, the BDOS, and the way back to BASIC
+- [ROM layout](../concepts/rom-layout.md) — how zerobas is put together
 
 ## What we found, and how
 
@@ -160,11 +157,6 @@ The one rung not yet proven is **RAM usage**.
 - Disk ROM, [disk/kernel.asm](../../disk/kernel.asm): `hk_files` and
   `hkf_body` walk the directory; `df_emit` prints an entry and `df_end` ends
   the walk, for both `FILES` and `LFILES`.
-
-## Related concepts
-
-- [MSX-DOS](../concepts/msx-dos.md) — booting DOS, the BDOS, and the way back to BASIC
-- [ROM layout](../concepts/rom-layout.md) — how zerobas is put together
 
 ## Tests that cover it
 

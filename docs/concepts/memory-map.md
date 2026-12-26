@@ -6,20 +6,10 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # The memory map — where BASIC keeps things in RAM
 
-> **Status (2026-11-25):** program, variables and arrays sit at the Philips
-> VG-8020's addresses and cost the same bytes. A diskless machine starts with
-> `HIMEM` `&HF380`, `FRE(0)` 28815 and `FRE("")` 200, as the VG-8020 does, and
-> since D-BOOTCELLS (2026-11-24) the published layout cells -- MEMSIZ, STKTOP,
-> FRETOP, FILTAB, NULBUF, SAVSTK -- follow MS-BASIC's rule through boot, `CLEAR`
-> and `MAXFILES` ([D-BOOTCELLS](../../todo/open/D-BOOTCELLS.md)). The disk build
-> starts with `HIMEM` `&HDE77`, `FRE(0)` 23430 and `FRE("")` 200, as the National
-> CF-3300 does ([`AE_diskhost_fre.out`](../../evidence/AE_diskhost_fre.out)); its
-> disk ROM claims that RAM in the CF-3300's steps (INIT, then H.RUNC). Who writes
-> which part of high RAM, at which moment, on each machine: the generated
-> [high RAM atlas](../ram-atlas.md). CTRL held at power-on gives the CF-3300's
-> `HIMEM` (`&HE48D`) and free RAM (since 2026-10-27).
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** program, variables and arrays sit at the same addresses and cost the same
+> bytes. Without a disk, `HIMEM` is `&HF380`, `FRE(0)` 28815 and `FRE("")` 200, as on the VG-8020; with one `&HDE77`,
+> 23430 and 200, as on the National CF-3300 ([measured](../../evidence/AE_diskhost_fre.out)). Who writes which part of
+> high RAM, and when, is in the generated [high RAM atlas](../ram-atlas.md).
 
 ## Summary
 

@@ -6,16 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `RESUME` — leave an error handler and carry on
 
-> **Spec:** DRAFT 1 (2026-11-25) — 39 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`kerr.py`](../../probes/basic/spec/kerr.py), with ERROR's, ERR's, ERL's and RESUME's
-> cases together; it reads the screen); every rule is executable and every recorded output is read by one. Goldfish
-> pass 1 acted on (2026-11-25: every rule pinned by a control of its own, 18 more cases); not yet
-> re-reviewed ([the keyword plan](spec-plan.md)).
->
-> **Status (2026-11-25):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ (D-RESUMEMISS fixed 2026-11-25) · RAM usage not yet proven · every error ✓.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** the differences are listed [below](#differences-from-the-reference).
 
 ## Summary
 
@@ -108,7 +99,35 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 The first error is repaired and retried (`SQR(9)` is 3), the second is
 skipped, and the third jumps over line 60.
 
+## Differences from the reference
+
+- **`RESUME NEXT` after leftover text that is a number** ([D-CHRGTRTOK](../../todo/open/D-CHRGTRTOK.md)). After `20 X=(1)10`
+  with `90 N=1:RESUME NEXT` the VG-8020 goes on inside the handler, behind its last number, and says `RESUME without
+  error in 20`; zerobas goes on after line 20's statement ([`resume_contxt.out`](../../evidence/resume_contxt.out)). A handler
+  without a number in it, and any other error, is the same on both.
+
+**Every error** is now read on the screen (the older tool read errors through an
+`ON ERROR` handler and got nothing for `RESUME`): `RESUME 99` is 8 and `RESUME A`
+2, both in the handler's line, untrapped; `RESUME` with no error is 22 (KER FX 25,
+FY 21, FX 26). **RAM usage**: the RAM comparison has not yet
+been able to rate `RESUME`'s test programs.
+
+## On MSX2, MSX2+ and turbo R
+
+The same. All 4 checks of `RESUME` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+
+## Related concepts
+
+- [Errors](../concepts/errors.md) — codes, messages and `ON ERROR`
+
 ## The specification
+
+> **Spec:** DRAFT 1 (2026-11-25) — 39 cases measured on the Philips VG-8020 (BASIC's reference) and on
+> zerobas, by typed BASIC ([`kerr.py`](../../probes/basic/spec/kerr.py), with ERROR's, ERR's, ERL's and RESUME's
+> cases together; it reads the screen); every rule is executable and every recorded output is read by one. Goldfish
+> pass 1 acted on (2026-11-25: every rule pinned by a control of its own, 18 more cases); not yet
+> re-reviewed ([the keyword plan](spec-plan.md)).
 
 Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
 (`zerobas_MSX1_EU`).
@@ -200,24 +219,6 @@ included. Run file [`evidence/KER_run1.out`](../../evidence/KER_run1.out) (JSON,
 
 <!-- RULES END -->
 
-## Differences from the reference
-
-- **`RESUME NEXT` after leftover text that is a number** ([D-CHRGTRTOK](../../todo/open/D-CHRGTRTOK.md)). After `20 X=(1)10`
-  with `90 N=1:RESUME NEXT` the VG-8020 goes on inside the handler, behind its last number, and says `RESUME without
-  error in 20`; zerobas goes on after line 20's statement ([`resume_contxt.out`](../../evidence/resume_contxt.out)). A handler
-  without a number in it, and any other error, is the same on both.
-
-**Every error** is now read on the screen (the older tool read errors through an
-`ON ERROR` handler and got nothing for `RESUME`): `RESUME 99` is 8 and `RESUME A`
-2, both in the handler's line, untrapped; `RESUME` with no error is 22 (KER FX 25,
-FY 21, FX 26). **RAM usage**: the RAM comparison has not yet
-been able to rate `RESUME`'s test programs.
-
-## On MSX2, MSX2+ and turbo R
-
-The same. All 4 checks of `RESUME` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
-
 ## Open (not measured)
 
 - [A] Errors inside a GOSUB or a FOR in the handler, ERR / ERL after RUN and CLEAR, an error trap
@@ -296,10 +297,6 @@ The same. All 4 checks of `RESUME` in the keyword list give the VG-8020's answer
   [basic/arrays.asm](../../basic/arrays.asm).
 - `ON ERROR GOTO` is `ex_on_error` (disarm: `oe_disable`) in
   [basic/program.asm](../../basic/program.asm).
-
-## Related concepts
-
-- [Errors](../concepts/errors.md) — codes, messages and `ON ERROR`
 
 ## Tests that cover it
 

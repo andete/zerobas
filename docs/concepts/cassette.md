@@ -6,13 +6,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # The cassette — files on tape, and how BASIC finds them
 
-> **Status (2026-12-25):** every measured tape behaviour agrees with the
-> VG-8020, and with the CF-3300 where a row was run there too: the recorded
-> bytes, the search and its messages, the type filter, Ctrl-STOP while
-> reading and while writing, and since 2026-10-14 a machine-code loader that
-> calls `TAPION` again before the previous file's data has ended. Open:
-> a `TAPION` started deep inside a long data block. Speed is deliberately left out of these docs
-> until on-par speed is established for every keyword.
+> **Compared with the real machines:** every measured use of the tape from BASIC agrees: the recorded bytes, the
+> search and its messages, Ctrl-STOP. The differences are listed [below](#differences-from-the-reference).
 
 ## Summary
 

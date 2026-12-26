@@ -6,11 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `CIRCLE` — draw a circle, an ellipse or an arc
 
-> **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. A negative radius is
-> drawn as on the VG-8020 (since 2026-10-27).
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -77,20 +73,6 @@ Any optional argument can be skipped with an empty comma:
 The errors measured for `CIRCLE` are {2, 5, 6, 13, 24}, the same on both
 machines.
 
-## On MSX2 and up
-
-`CIRCLE` also draws in `SCREEN 4` to `8`, with the coordinates and colours of [`PSET`](PSET.md#on-msx2-and-up).
-
-- **In `SCREEN 6` and `7` it is flattened to half its height**, because dots are half as wide there. The default comes from the work area:
-  `ASPCT2` (`$F40D`) is the height out of 256, and from 256 on `ASPCT1` (`$F40B`) is the width out of 256.
-- **It takes no operation.** The dots replace what is there, whatever the operation of the statement before was. The radius lines of a negative angle
-  do use that one: after `PSET(1,1),1,XOR` they are drawn with `XOR`.
-- **A radius line is drawn where the arc's end comes up, instead of that dot.** This shows with `XOR`, and in the last point: the centre in `SCREEN 5` and up.
-
-Measured line by line on the NMS 8250, the FS-A1WSX and the FS-A1GT; zerobas's MSX2 test machine gives the same answers, to the byte in video memory
-([`drawstmt2_probe.py`](../../evidence/drawstmt2_probe.py), [`drawstmt2_probe.out`](../../evidence/drawstmt2_probe.out), 440 lines for all the
-drawing statements; `make drawstmt2-acceptance`). The code is the one of `SCREEN 2`: the BIOS's `SETC` sets the dots, and `DOGRPH` (`$0085`) in the sub-ROM draws the radius lines.
-
 ## Example
 
 ```
@@ -119,8 +101,25 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 
 ## Differences from the reference
 
-No known difference in what `CIRCLE` draws or answers. The one rung not yet
-proven is **RAM usage**.
+No known difference in what `CIRCLE` draws or answers.
+
+## On MSX2 and up
+
+`CIRCLE` also draws in `SCREEN 4` to `8`, with the coordinates and colours of [`PSET`](PSET.md#on-msx2-and-up).
+
+- **In `SCREEN 6` and `7` it is flattened to half its height**, because dots are half as wide there. The default comes from the work area:
+  `ASPCT2` (`$F40D`) is the height out of 256, and from 256 on `ASPCT1` (`$F40B`) is the width out of 256.
+- **It takes no operation.** The dots replace what is there, whatever the operation of the statement before was. The radius lines of a negative angle
+  do use that one: after `PSET(1,1),1,XOR` they are drawn with `XOR`.
+- **A radius line is drawn where the arc's end comes up, instead of that dot.** This shows with `XOR`, and in the last point: the centre in `SCREEN 5` and up.
+
+Measured line by line on the NMS 8250, the FS-A1WSX and the FS-A1GT; zerobas's MSX2 test machine gives the same answers, to the byte in video memory
+([`drawstmt2_probe.py`](../../evidence/drawstmt2_probe.py), [`drawstmt2_probe.out`](../../evidence/drawstmt2_probe.out), 440 lines for all the
+drawing statements; `make drawstmt2-acceptance`). The code is the one of `SCREEN 2`: the BIOS's `SETC` sets the dots, and `DOGRPH` (`$0085`) in the sub-ROM draws the radius lines.
+
+## Related concepts
+
+- [Screen modes](../concepts/screen-modes.md) — the four MSX1 displays
 
 ## What we found, and how
 
@@ -176,10 +175,6 @@ dot. It works in the published cells, `ASPECT` (`$F931`) to `CSCLXY` (`$F941`):
 
 After each statement these cells hold what the VG-8020 and the NMS 8250 have there
 ([`circcount_probe.out`](../../evidence/circcount_probe.out), 126 circles; [`circcells_probe.out`](../../evidence/circcells_probe.out)).
-
-## Related concepts
-
-- [Screen modes](../concepts/screen-modes.md) — the four MSX1 displays
 
 ## Tests that cover it
 

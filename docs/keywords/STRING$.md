@@ -6,19 +6,9 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `STRING$` — a character repeated a number of times
 
-> **Spec:** DRAFT 1 (2026-11-24) — 664 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`kstr.py`](../../probes/basic/spec/kstr.py)); every rule is executable and
-> every recorded output is read by one. Not yet reviewed ([the keyword plan](spec-plan.md)).
->
 > **Goldfish pass 1 (test writer) 2026-11-24:** 14 findings, 8 measured, 1 moved to open.
 >
-> **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. An empty fill string
-> is `Illegal function call` as on the VG-8020 (since 2026-10-27). One
-> divergence found on 2026-11-24 by the spec probe (a space before the closing
-> parenthesis after a string fill, a variable or a literal): see Differences.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -105,7 +95,25 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_string_s.out`](../../evidence/kwdoc_string_s.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## Differences from the reference
+
+None measured: every case agrees with the VG-8020 (the space before `)` after a string fill, D-CLOSESPACE, was fixed
+2026-11-24).
+
+## On MSX2, MSX2+ and turbo R
+
+The same. All 7 checks of `STRING$` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+
+## Related concepts
+
+- [Strings and string space](../concepts/strings-and-string-space.md) — where string values live
+
 ## The specification
+
+> **Spec:** DRAFT 1 (2026-11-24) — 664 cases measured on the Philips VG-8020 (BASIC's reference) and on
+> zerobas, by typed BASIC ([`kstr.py`](../../probes/basic/spec/kstr.py)); every rule is executable and
+> every recorded output is read by one. Not yet reviewed ([the keyword plan](spec-plan.md)).
 
 Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
 (`zerobas_MSX1_EU`).
@@ -165,16 +173,6 @@ pass 1 the length and the sum only, which a keyword that reordered a source's by
 
 <!-- RULES END -->
 
-## Differences from the reference
-
-None measured: every case agrees with the VG-8020 (the space before `)` after a string fill, D-CLOSESPACE, was fixed
-2026-11-24).
-
-## On MSX2, MSX2+ and turbo R
-
-The same. All 7 checks of `STRING$` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
-
 ## Open (not measured)
 
 - [A] Direct mode: every case ran inside a program.
@@ -229,10 +227,6 @@ number. Both numbers are checked by the shared `get_byte_arg` in
 [basic/interp.asm](../../basic/interp.asm). The characters are written by
 `shx_fill` in [basic/str-engine.asm](../../basic/str-engine.asm), into room made
 by `str_temp_alloc` in [basic/strmake.asm](../../basic/strmake.asm).
-
-## Related concepts
-
-- [Strings and string space](../concepts/strings-and-string-space.md) — where string values live
 
 ## Tests that cover it
 

@@ -6,10 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `CSAVE` — save the program to cassette
 
-> **Status (2026-10-11):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No known divergence.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -77,21 +74,23 @@ needs a cassette, so it is not run by the example checker; `make kwsweep`
 covers `CSAVE` by recording onto a blank tape on the VG-8020 and on zerobas
 and comparing the decoded recordings byte for byte.
 
-## On a turbo R
-
-A turbo R has no cassette port: `CSAVE` is a `Syntax error` there, on the FS-A1GT and on zerobas
-([the turbo R's own statements](../concepts/turbor-statements.md)).
-
 ## Differences from the reference
 
 None known.
-
-The one rung not yet proven is **RAM usage**.
 
 **Ctrl-STOP held after it broke the save.** The VG-8020 runs the `ON ERROR`
 handler at once and breaks it if the key is still down about 0.7 s later;
 zerobas waits for the key to come up and then runs the handler, so a key held
 that long does not break it here. A short press gives the same screen on both.
+
+## On a turbo R
+
+A turbo R has no cassette port: `CSAVE` is a `Syntax error` there, on the FS-A1GT and on zerobas
+([the turbo R's own statements](../concepts/turbor-statements.md)).
+
+## Related concepts
+
+- [The cassette](../concepts/cassette.md) — files on tape, and how BASIC finds them
 
 ## What we found, and how
 
@@ -128,10 +127,6 @@ that long does not break it here. A short press gives the same screen on both.
   written by `cas_head` in [basic/tapehead.asm](../../basic/tapehead.asm).
 - The tape signal: [tape/tape.asm@b9fe47e1a](https://github.com/andete/zerobas/blob/b9fe47e1a6c2/tape/tape.asm).
 - The format work: [cassave-msx1-characterization.md](../cassave-msx1-characterization.md).
-
-## Related concepts
-
-- [The cassette](../concepts/cassette.md) — files on tape, and how BASIC finds them
 
 ## Tests that cover it
 

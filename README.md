@@ -16,7 +16,7 @@ where good documentation does not yet exist (see [`MISSION.md`](MISSION.md)).
 
 **BASIC aims to be the full MSX-BASIC of each generation**, compared statement by statement with real machines of that
 generation. What is still to do before its first release, which will come with C-BIOS, is in the
-[release plan](docs/basic-release-plan.md). MSX-DOS 2 with Disk BASIC 2 comes after that; other disk controllers and extension
+[release plan](docs/basic-release-plan.md). MSX-DOS 2 with Disk BASIC 2, for the turbo R, is being written now and belongs to that release; other disk controllers and extension
 hardware such as the V9990 and Konami's SCC are not planned.
 
 zerobas is a **separate project** from the open BIOS it runs on (C-BIOS). It holds

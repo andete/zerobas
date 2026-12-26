@@ -6,15 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `RESTORE` — choose where `READ` starts
 
-> **Spec:** DRAFT 1 (2026-11-25) — 7 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`kdata.py`](../../probes/basic/spec/kdata.py), with DATA's, READ's and RESTORE's cases
-> together; it reads the screen); every rule is executable, every recorded output is read by one, and
-> every rule is pinned by a control of its own. Not yet reviewed ([the keyword plan](spec-plan.md)).
->
-> **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No known divergence.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -67,7 +59,24 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_restore.out`](../../evidence/kwdoc_restore.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## Differences from the reference
+
+None known.
+
+`RESTORE` to a line that exists but holds no `DATA` goes on at the next `DATA`
+after it, on both machines (KDA FX 24).
+
+## On MSX2, MSX2+ and turbo R
+
+The same. All 5 checks of `RESTORE` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+
 ## The specification
+
+> **Spec:** DRAFT 1 (2026-11-25) — 7 cases measured on the Philips VG-8020 (BASIC's reference) and on
+> zerobas, by typed BASIC ([`kdata.py`](../../probes/basic/spec/kdata.py), with DATA's, READ's and RESTORE's cases
+> together; it reads the screen); every rule is executable, every recorded output is read by one, and
+> every rule is pinned by a control of its own. Not yet reviewed ([the keyword plan](spec-plan.md)).
 
 Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
 (`zerobas_MSX1_EU`).
@@ -120,20 +129,6 @@ interpreter and runs over the reference's cases: “RESTORE n is plain RESTORE�
 | **R-RESTORE-ERRORS** A line that does not exist is error 8 (Undefined line number) -- and so is anything else after RESTORE: a variable, a comma. | 3 | ✓ | ✓ |
 
 <!-- RULES END -->
-
-## Differences from the reference
-
-None known.
-
-`RESTORE` to a line that exists but holds no `DATA` goes on at the next `DATA`
-after it, on both machines (KDA FX 24).
-
-The one rung not yet proven is **RAM usage**.
-
-## On MSX2, MSX2+ and turbo R
-
-The same. All 5 checks of `RESTORE` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
 
 ## Open (not measured)
 

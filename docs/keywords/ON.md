@@ -6,13 +6,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `ON` — the start of eight different statements
 
-> **Status (2026-11-05):** `ON` has no form of its own; it only ever starts one
-> of the statements below, and each is tracked and documented as that
-> statement. `ON INTERVAL GOSUB`, which has no other page, is covered in full
-> here: every measured form agrees with the VG-8020 except one, `INTERVAL STOP`
-> on a timer that is not on (D-TRAPNEVERON, below).
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> `ON` has no form of its own: it only ever starts one of the statements below, and each is described as that statement.
+> `ON INTERVAL GOSUB`, which has no other page, is described in full here.
 
 ## Summary
 

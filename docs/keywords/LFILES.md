@@ -6,11 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `LFILES` — list the files on the disk to the printer
 
-> **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error not yet proven. No known
-> divergence.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known. The list of errors on this page may not be complete.
 
 ## Summary
 
@@ -49,9 +45,8 @@ The pattern is a string expression with the wildcards `?` and `*`, as for
 - **Without a disk system** (the diskless VG-8020) `LFILES` is `Illegal
   function call` (error 5).
 
-Not yet measured on the reference: the full set of errors (`LFILES 5`, a bad
-drive name), which is why "every error" is not yet proven. `FILES`'s set is
-measured; see its page.
+Not yet measured on the reference: the full set of errors (`LFILES 5`, a bad drive name). `FILES`'s set is measured;
+see its page.
 
 ## Example
 
@@ -86,9 +81,11 @@ CF-3300.
 
 None known.
 
-The rungs not yet proven are **RAM usage** and **every error**: `LFILES`'s
-error cases have not been enumerated on the reference, because a case that
-reaches the printer waits for it.
+The full set of errors `LFILES` can raise has not been measured on the reference.
+
+## Related concepts
+
+- [Disk BASIC](../concepts/disk.md) — files on a 720 KB floppy, one drive
 
 ## What we found, and how
 
@@ -123,10 +120,6 @@ reaches the printer waits for it.
   head.
 - Measurements: [lptverb-msx1-characterization.md](../lptverb-msx1-characterization.md)
   §4, rules R-LF1 to R-LF7.
-
-## Related concepts
-
-- [Disk BASIC](../concepts/disk.md) — files on a 720 KB floppy, one drive
 
 ## Tests that cover it
 

@@ -6,17 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `RUN` — start the program
 
-> **Spec:** DRAFT 1 (2026-11-25) — 16 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`kstop.py`](../../probes/basic/spec/kstop.py), with END's, STOP's, CONT's and RUN's
-> cases together; it reads the screen); every rule is executable and every recorded output is read by one.
-> Goldfish pass 1 acted on (2026-11-25: the model is now an interpreter that predicts the whole screen, 11 more
-> cases); not yet re-reviewed ([the keyword plan](spec-plan.md)).
->
-> **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error not yet proven. No known
-> divergence.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known. The list of errors on this page may not be complete.
 
 ## Summary
 
@@ -80,7 +70,30 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_run.out`](../../evidence/kwdoc_run.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## Differences from the reference
+
+None known.
+
+`RUN`'s full set of errors has not been listed, because `RUN` switches off `ON ERROR GOTO`. Its common errors (`RUN
+999`, a missing file, a bad option) are measured and agree.
+
+## On MSX2, MSX2+ and turbo R
+
+The same. All 4 checks of `RUN` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+
+## Related concepts
+
+- [The cassette](../concepts/cassette.md) — files on tape, and how BASIC finds them
+- [Variables](../concepts/variables.md) — names, types, arrays, and where they live
+
 ## The specification
+
+> **Spec:** DRAFT 1 (2026-11-25) — 16 cases measured on the Philips VG-8020 (BASIC's reference) and on
+> zerobas, by typed BASIC ([`kstop.py`](../../probes/basic/spec/kstop.py), with END's, STOP's, CONT's and RUN's
+> cases together; it reads the screen); every rule is executable and every recorded output is read by one.
+> Goldfish pass 1 acted on (2026-11-25: the model is now an interpreter that predicts the whole screen, 11 more
+> cases); not yet re-reviewed ([the keyword plan](spec-plan.md)).
 
 Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
 (`zerobas_MSX1_EU`).
@@ -138,22 +151,6 @@ and predicts the WHOLE screen -- every prompt (so a hang cannot pass as "does no
 | **R-RUN-CLEAR** RUN clears first: numbers, strings, arrays (DIM again is no error), the DATA pointer, ON ERROR and open files. The end of a run clears nothing (the variables are still there at the prompt). | 8 | ✓ | ✓ |
 
 <!-- RULES END -->
-
-## Differences from the reference
-
-None known.
-
-Two rungs are not yet proven. **Every error**: `RUN`'s full set of errors has
-not been enumerated, because `RUN` switches off `ON ERROR GOTO` — the very
-thing the every-error rows use to catch and report an error — so `RUN 99`
-inside such a row gave no reading. Its common
-errors (`RUN 999`, a missing file, a bad option) are measured and agree.
-And **RAM usage**.
-
-## On MSX2, MSX2+ and turbo R
-
-The same. All 4 checks of `RUN` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
 
 ## Open (not measured)
 
@@ -213,11 +210,6 @@ The same. All 4 checks of `RUN` in the keyword list give the VG-8020's answer on
   in [basic/cload.asm](../../basic/cload.asm), which tells the forms apart.
 - `RUN "name"` is `LOAD "name",R`: `ex_run_file` in [basic/filestmt.asm](../../basic/filestmt.asm).
 - `run_prog` in [basic/program.asm](../../basic/program.asm) closes the files, clears the variables and starts the program.
-
-## Related concepts
-
-- [The cassette](../concepts/cassette.md) — files on tape, and how BASIC finds them
-- [Variables](../concepts/variables.md) — names, types, arrays, and where they live
 
 ## Tests that cover it
 

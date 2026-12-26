@@ -6,16 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `RETURN` — come back from a subroutine
 
-> **Spec:** DRAFT 1 (2026-11-25) — 16 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`kgosub.py`](../../probes/basic/spec/kgosub.py), with GOTO's, GOSUB's and RETURN's cases
-> together); every rule is executable and every recorded output is read by one. Goldfish pass 1 acted on
-> (2026-11-25: the model is now an interpreter, 7 more cases); not yet re-reviewed ([the keyword
-> plan](spec-plan.md)).
->
-> **Status (2026-11-25):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No known divergence.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -88,7 +79,28 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_return.out`](../../evidence/kwdoc_return.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## Differences from the reference
+
+None known.
+
+The size of a `GOSUB`'s record is discussed on the [`GOSUB`](GOSUB.md) page.
+
+## On MSX2, MSX2+ and turbo R
+
+The same. All 5 checks of `RETURN` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+
+## Related concepts
+
+- [Interrupts and traps](../concepts/interrupts-and-traps.md) — what runs between statements
+
 ## The specification
+
+> **Spec:** DRAFT 1 (2026-11-25) — 16 cases measured on the Philips VG-8020 (BASIC's reference) and on
+> zerobas, by typed BASIC ([`kgosub.py`](../../probes/basic/spec/kgosub.py), with GOTO's, GOSUB's and RETURN's cases
+> together); every rule is executable and every recorded output is read by one. Goldfish pass 1 acted on
+> (2026-11-25: the model is now an interpreter, 7 more cases); not yet re-reviewed ([the keyword
+> plan](spec-plan.md)).
 
 Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
 (`zerobas_MSX1_EU`).
@@ -158,18 +170,6 @@ per-case answer.
 
 <!-- RULES END -->
 
-## Differences from the reference
-
-None known.
-
-The one rung not yet proven is **RAM usage**; the size of a `GOSUB`'s record
-is discussed on the [`GOSUB`](GOSUB.md) page.
-
-## On MSX2, MSX2+ and turbo R
-
-The same. All 5 checks of `RETURN` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
-
 ## Open (not measured)
 
 - [A] Direct mode: every case ran inside a program.
@@ -203,10 +203,6 @@ The same. All 5 checks of `RETURN` in the keyword list give the VG-8020's answer
 `ex_return` in [basic/program.asm](../../basic/program.asm);
 the line form jumps through `ex_goto_at` in
 [basic/interp.asm](../../basic/interp.asm), the same code `GOTO` uses.
-
-## Related concepts
-
-- [Interrupts and traps](../concepts/interrupts-and-traps.md) — what runs between statements
 
 ## Tests that cover it
 

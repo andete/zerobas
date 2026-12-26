@@ -6,17 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `END` — stop the program
 
-> **Spec:** DRAFT 1 (2026-11-25) — 8 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`kstop.py`](../../probes/basic/spec/kstop.py), with END's, STOP's, CONT's and RUN's
-> cases together; it reads the screen); every rule is executable and every recorded output is read by one.
-> Goldfish pass 1 acted on (2026-11-25: the model is now an interpreter that predicts the whole screen, 4 more
-> cases); not yet re-reviewed ([the keyword plan](spec-plan.md)).
->
-> **Status (2026-10-24):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors: not applicable · RAM usage not yet proven · every error not yet
-> proven. No recorded difference since `END 1` was fixed on 2026-10-24.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known. The list of errors on this page may not be complete.
 
 ## Summary
 
@@ -75,7 +65,26 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_end.out`](../../evidence/kwdoc_end.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## Differences from the reference
+
+None is known.
+
+## On MSX2, MSX2+ and turbo R
+
+The same. The one check of `END` in the keyword list gives the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+
+## Related concepts
+
+- [Program text](../concepts/program-text.md) — how a typed line becomes a program line
+
 ## The specification
+
+> **Spec:** DRAFT 1 (2026-11-25) — 8 cases measured on the Philips VG-8020 (BASIC's reference) and on
+> zerobas, by typed BASIC ([`kstop.py`](../../probes/basic/spec/kstop.py), with END's, STOP's, CONT's and RUN's
+> cases together; it reads the screen); every rule is executable and every recorded output is read by one.
+> Goldfish pass 1 acted on (2026-11-25: the model is now an interpreter that predicts the whole screen, 4 more
+> cases); not yet re-reviewed ([the keyword plan](spec-plan.md)).
 
 Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
 (`zerobas_MSX1_EU`).
@@ -126,17 +135,6 @@ and predicts the WHOLE screen -- every prompt (so a hang cannot pass as "does no
 
 <!-- RULES END -->
 
-## Differences from the reference
-
-None is known.
-
-The rung not yet proven is **RAM usage**.
-
-## On MSX2, MSX2+ and turbo R
-
-The same. The one check of `END` in the keyword list gives the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
-
 ## Open (not measured)
 
 - [A] What the probe cannot reach yet: CTRL+STOP (a held key), STOP ON / OFF (the traps region), `RUN "name"`
@@ -173,10 +171,6 @@ The same. The one check of `END` in the keyword list gives the VG-8020's answer 
 `CONT` point through `cont_record` in
 [basic/program.asm](../../basic/program.asm), clears the error-handler flag,
 and stops the run loop.
-
-## Related concepts
-
-- [Program text](../concepts/program-text.md) — how a typed line becomes a program line
 
 ## Tests that cover it
 

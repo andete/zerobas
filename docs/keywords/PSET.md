@@ -6,10 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `PSET` — set one pixel on the graphics screen
 
-> **Status (2026-10-09):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No known divergence.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -73,31 +70,6 @@ graphics statement used.
 The whole set of errors `PSET` can raise is {2, 5, 6, 13, 24}, the same on
 both machines.
 
-## On MSX2 and up
-
-`PSET` also draws in `SCREEN 4` to `8`. `SCREEN 4` works as `SCREEN 2`. In `SCREEN 5` and up every dot has its own colour, so there is no colour
-clash, and an operation may follow:
-
-```
-PSET [STEP](<x>,<y>)[,[<colour>][,<operation>]]
-```
-
-| screen | x | y | colours |
-|---|---|---|---|
-| 5 | 0 to 255 | 0 to 211 | 0 to 15 |
-| 6 | 0 to 511 | 0 to 211 | 0 to 3; 4 to 31 are taken too, 32 is error 5 |
-| 7 | 0 to 511 | 0 to 211 | 0 to 15 |
-| 8 | 0 to 255 | 0 to 211 | 0 to 255 |
-
-- **The operation** says what happens with the dot that is there: `PSET` (when left out) replaces it, `PRESET` replaces it by the colour's
-  opposite, and `AND`, `OR` and `XOR` combine the two colours bit by bit. With a `T` in front (`TPSET`, `TXOR`) colour 0 draws nothing.
-- **It draws in the active page**, the second number of `SET PAGE`.
-- A comma with nothing behind it is error 24, `Missing operand`. In `SCREEN 4` and below an operation is a `Syntax error`, after the dot is drawn.
-
-Measured line by line on the NMS 8250, the FS-A1WSX and the FS-A1GT; zerobas's MSX2 test machine gives the same answers, to the byte in video memory
-([`drawstmt2_probe.py`](../../evidence/drawstmt2_probe.py), [`drawstmt2_probe.out`](../../evidence/drawstmt2_probe.out), 440 lines for all the
-drawing statements; `make drawstmt2-acceptance`). The statement runs in the sub-ROM there ([basic_sub.asm](../../cbios/src/basic_sub.asm)).
-
 ## Example
 
 ```
@@ -126,7 +98,34 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 
 None known.
 
-The one rung not yet proven is **RAM usage**.
+## On MSX2 and up
+
+`PSET` also draws in `SCREEN 4` to `8`. `SCREEN 4` works as `SCREEN 2`. In `SCREEN 5` and up every dot has its own colour, so there is no colour
+clash, and an operation may follow:
+
+```
+PSET [STEP](<x>,<y>)[,[<colour>][,<operation>]]
+```
+
+| screen | x | y | colours |
+|---|---|---|---|
+| 5 | 0 to 255 | 0 to 211 | 0 to 15 |
+| 6 | 0 to 511 | 0 to 211 | 0 to 3; 4 to 31 are taken too, 32 is error 5 |
+| 7 | 0 to 511 | 0 to 211 | 0 to 15 |
+| 8 | 0 to 255 | 0 to 211 | 0 to 255 |
+
+- **The operation** says what happens with the dot that is there: `PSET` (when left out) replaces it, `PRESET` replaces it by the colour's
+  opposite, and `AND`, `OR` and `XOR` combine the two colours bit by bit. With a `T` in front (`TPSET`, `TXOR`) colour 0 draws nothing.
+- **It draws in the active page**, the second number of `SET PAGE`.
+- A comma with nothing behind it is error 24, `Missing operand`. In `SCREEN 4` and below an operation is a `Syntax error`, after the dot is drawn.
+
+Measured line by line on the NMS 8250, the FS-A1WSX and the FS-A1GT; zerobas's MSX2 test machine gives the same answers, to the byte in video memory
+([`drawstmt2_probe.py`](../../evidence/drawstmt2_probe.py), [`drawstmt2_probe.out`](../../evidence/drawstmt2_probe.out), 440 lines for all the
+drawing statements; `make drawstmt2-acceptance`). The statement runs in the sub-ROM there ([basic_sub.asm](../../cbios/src/basic_sub.asm)).
+
+## Related concepts
+
+- [Screen modes](../concepts/screen-modes.md) — the four MSX1 displays
 
 ## What we found, and how
 
@@ -167,10 +166,6 @@ The one rung not yet proven is **RAM usage**.
 `ex_pset` in [basic/graphics.asm](../../basic/graphics.asm) parses the point
 and colour, moves the last point and checks the screen mode. The BIOS sets the dot, as on the references: `SCALXY`, `MAPXYC` and
 [`SETC`](../bios/SETC.md). In `SCREEN 5` and up C-BIOS's sub-ROM does the whole statement.
-
-## Related concepts
-
-- [Screen modes](../concepts/screen-modes.md) — the four MSX1 displays
 
 ## Tests that cover it
 

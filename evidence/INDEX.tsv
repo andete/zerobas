@@ -3040,6 +3040,8 @@ evidence/dskent_both3.out	53ab1db18f55				unknown
 evidence/dskent_drvtbl.out	af8a8b85cd89				unknown	
 evidence/dskfmt_acc.out	a3d96d015d7d				unknown	
 evidence/dskfmt_stock2.out	6f986d363f91				unknown	
+evidence/dskfopen_probe.out		evidence/dskfopen_probe.py		National_CF-3300	stated	file
+evidence/dskfopen_probe.py					n/a	
 evidence/dskfslow_probe.py	ba0a151439b9				n/a	
 evidence/dskiarg/dskiarg_ref.py	3a00e3ab80b6				n/a	
 evidence/dskiarg/ref.out	3a00e3ab80b6				unknown	
@@ -4277,6 +4279,8 @@ evidence/officialcell_probe.py	5f2e0e5e6fb6				n/a
 evidence/officialram_inventory.out	1db183911eb2	evidence/officialram_inventory.py			inferred	name
 evidence/officialram_inventory.py	1db183911eb2				n/a	
 evidence/okstore_probe.py	9316425d840f				n/a	
+evidence/oldedges_probe.out		evidence/oldedges_probe.py			stated	file
+evidence/oldedges_probe.py					n/a	
 evidence/ondom_probe.py	beb19b0a4f49				n/a	
 evidence/onerrarm_probe.py	29c4b69b9bfa				n/a	
 evidence/onerrgo_knives.py	e6b49fb247a5				n/a	
@@ -4546,6 +4550,8 @@ evidence/progladder_marks3.out	e63a8bcf5fef				unknown
 evidence/prologue_flatten.py	98c0d14b2359				n/a	
 evidence/prologue_knives.py	98c0d14b2359				n/a	
 evidence/prompt.out	60a29c068338	probes/basic/basic_probe_prompt.py			stated	file
+evidence/prompttraps_probe.out		evidence/prompttraps_probe.py			stated	file
+evidence/prompttraps_probe.py					n/a	
 evidence/prstr2x_measure.bas	84084f595fb3				n/a	
 evidence/prstrfn_measure.bas	91836d85a864				n/a	
 evidence/prstrfn_measure.out	91836d85a864				unknown	

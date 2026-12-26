@@ -6,14 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `LET` — give a variable a value
 
-> **Spec:** DRAFT 1 (2026-11-24) — 27 cases measured on the Philips VG-8020 (BASIC's reference) and on
-> zerobas, by typed BASIC ([`klet.py`](../../probes/basic/spec/klet.py)); every rule is executable and
-> every recorded output is read by one. Not yet reviewed ([the keyword plan](spec-plan.md)).
->
-> **Status (2026-11-24):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error ✓. No known divergence.
-> Speed is deliberately left out of these docs until on-par speed is
-> established for every keyword.
+> **Compared with the real machines:** no difference known.
 
 ## Summary
 
@@ -95,7 +88,27 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_let.out`](../../evidence/kwdoc_let.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## Differences from the reference
+
+None known.
+
+`LET` takes the same amount of free memory on both machines.
+
+## On MSX2, MSX2+ and turbo R
+
+The same. All 4 checks of `LET` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
+([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
+
+## Related concepts
+
+- [Strings and string space](../concepts/strings-and-string-space.md) — where string values live
+- [Variables](../concepts/variables.md) — names, types, arrays, and where they live
+
 ## The specification
+
+> **Spec:** DRAFT 1 (2026-11-24) — 27 cases measured on the Philips VG-8020 (BASIC's reference) and on
+> zerobas, by typed BASIC ([`klet.py`](../../probes/basic/spec/klet.py)); every rule is executable and
+> every recorded output is read by one. Not yet reviewed ([the keyword plan](spec-plan.md)).
 
 Reference: the Philips VG-8020's MSX BASIC. Ours: zerobas on the diskless machine
 (`zerobas_MSX1_EU`).
@@ -174,22 +187,6 @@ reference's cases: “rounded half away from zero (not truncated)” is FALSE on
 
 <!-- RULES END -->
 
-## Differences from the reference
-
-None known.
-
-The one rung not yet proven is **RAM usage**: `LET` uses the same amount of free
-memory on both machines, but the two machines write different work-area cells
-along the way — the VG-8020 some that zerobas does not, and zerobas a few the
-VG-8020 does not. Until 2026-10-19 a `FRE(0)` inside the right-hand side of an
-assignment to a *new* variable did differ (below); nothing else a program can
-observe through `FRE` is known to.
-
-## On MSX2, MSX2+ and turbo R
-
-The same. All 4 checks of `LET` in the keyword list give the VG-8020's answer on the NMS 8250, FS-A1WSX and FS-A1GT too
-([`genlist_probe.out`](../../evidence/genlist_probe.out)). The longer lists of cases on this page were measured on MSX1 only.
-
 ## Open (not measured)
 
 - [A] Direct mode: every case ran inside a program.
@@ -239,11 +236,6 @@ The same. All 4 checks of `LET` in the keyword list give the VG-8020's answer on
 `ex_let` in [basic/interp.asm](../../basic/interp.asm), with the word `LET` or
 without it: `ptr_get` finds or makes the variable or the array element, `let_val`
 works out the value and stores it. `FOR` stores its start through `let_val` too.
-
-## Related concepts
-
-- [Strings and string space](../concepts/strings-and-string-space.md) — where string values live
-- [Variables](../concepts/variables.md) — names, types, arrays, and where they live
 
 ## Tests that cover it
 

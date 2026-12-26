@@ -11,3 +11,5 @@
      (basic/fcbname-body.inc); `dev_name` in basic/program.asm is the reference's first step.
 
   Rows: evidence/before_error_files.rows and .out (the disk row with DISK=1).
+
+  2026-12-26 ([`oldedges_probe.out`](../../evidence/oldedges_probe.out)): the first one agrees now, error 52 on both; the second is left.
