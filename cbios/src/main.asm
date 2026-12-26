@@ -1282,16 +1282,14 @@ logo_ident:
 ;----------------------
 ; Search for any extension ROMs and initialize them.
 search_roms:
-                ; Clear SLTATR.
+                xor     a
                 ld      hl,SLTATR
-                ld      de,SLTATR+1
-                ld      bc,4*4*4-1
-                ld      (hl),0
-                ldir
-
-                ; Search for ROMs.
-                ld      hl,EXPTBL
-                xor     a               ; A = input for RDSLT
+                ld      b,4*4*4
+search_roms_clear:
+                ld      (hl),a
+                inc     hl
+                djnz    search_roms_clear
+                ld      hl,EXPTBL       ; A = 0, input for RDSLT
 search_roms_lp:
                 push    hl
                 or      (hl)
@@ -1329,19 +1327,16 @@ search_roms_rest:
 
                 ; Helper routine to read two bytes from a given slot.
 search_roms_read:
+                call    search_roms_byte
+search_roms_byte:
+                push    de
                 push    af              ; Save the input for RDSLT.
                 call    rdslt
                 inc     hl
                 pop     bc              ; B = input for RDSLT
-                push    bc
-                push    af
-                ld      a,b
-                call    rdslt
-                inc     hl
+                pop     de
+                ld      e,d             ; the byte before this one
                 ld      d,a
-                pop     af
-                ld      e,a
-                pop     bc              ; B = input for RDSLT
                 ld      a,b
                 ret
 
@@ -1407,13 +1402,25 @@ search_roms_init_skip:
                 ; By postponing the interrupt as long as possible,
                 ; there is a better chance they will boot correctly.
                 ; For example the game "Koronis Rift" depends on this.
-                ; So the ROM starts right after a frame's interrupt flag, which is
-                ; read away here; interrupts are off since RDSLT.
+                ; Too late is wrong as well: some games are not ready yet when
+                ; the third or fourth interrupt comes. So the ROM starts where the
+                ; real machines start it, counted from a frame's interrupt flag,
+                ; which is read away here: 11 ms on the VG-8020, 5.5 on the
+                ; FS-A1WSX. Interrupts are off since RDSLT.
                 in      a,($99)         ; an old flag does not count
 search_roms_init_waitv:
                 in      a,($99)
                 rlca
                 jr      nc,search_roms_init_waitv
+        IF MODEL_MSX = MODEL_MSX1
+                ld      b,9             ; 10.6 ms: A is $3F here
+        ELSE
+                ld      b,5             ; 5.5 ms
+        ENDIF
+search_roms_init_later:
+                dec     a
+                jr      nz,search_roms_init_later
+                djnz    search_roms_init_later  ; 1.3 ms
                 ld      a,c             ; A = the ROM's slot, too
                 push    hl
                 call    calslt

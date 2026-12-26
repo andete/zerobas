@@ -96,7 +96,7 @@ def runs(caps):
     if not caps:
         return False
     c = caps[-1]
-    if c["scrmod"] > 12:            # no such mode: it has crashed, as an MSX2 game does on an MSX1
+    if any(x["scrmod"] > 12 for x in caps):     # no such mode: it has crashed, as an MSX2 game does on an MSX1
         return False
     t = text(c)
     if t is None:

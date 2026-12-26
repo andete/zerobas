@@ -2224,8 +2224,8 @@ evidence/b7b_contract.out	bb626834e977	tools/build_patches.py	--main --cbios ~/p
 evidence/b8_contract.out	d7694764ebd6	tools/build_patches.py	--main --cbios ~/projects/cbios		stated	file
 evidence/b9_contract.out	5b59a6b5f260	tools/build_patches.py	--main --cbios ~/projects/cbios		stated	file
 evidence/b9_kwsweep.out	2b4ecd161ba5	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \	C-BIOS_MSX1_EU_REPACK_DISK	stated	file
-evidence/badbcd_probe.out		evidence/badbcd_probe.py			stated	file
-evidence/badbcd_probe.py					n/a	
+evidence/badbcd_probe.out	863130603116	evidence/badbcd_probe.py			stated	file
+evidence/badbcd_probe.py	863130603116				n/a	
 evidence/banner_knife.py	e87596449460				n/a	
 evidence/bareform_probe.py	d893b02db755				n/a	
 evidence/barerun.out	766948424b0c				unknown	
@@ -4799,8 +4799,8 @@ evidence/savetrap_probe.py	8ab05e190210				n/a
 evidence/savetrap_run.out	8ab05e190210				unknown	
 evidence/sc10scan_probe.out	33b78f7d9070	evidence/sc10scan_probe.py			stated	file
 evidence/sc10scan_probe.py	33b78f7d9070				n/a	
-evidence/scankskip_probe.out		evidence/scankskip_probe.py		Philips_VG_8020	stated	file
-evidence/scankskip_probe.py					n/a	
+evidence/scankskip_probe.out	863130603116	evidence/scankskip_probe.py		Philips_VG_8020	stated	file
+evidence/scankskip_probe.py	863130603116				n/a	
 evidence/scr1prompt_probe.py	598c51f0878b				n/a	
 evidence/scr3sweep_probe.py	6fcdeb78bb56				n/a	
 evidence/scr3sweep_run.out	6fcdeb78bb56				unknown	
