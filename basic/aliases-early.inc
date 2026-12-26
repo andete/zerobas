@@ -20,30 +20,13 @@
 vlf_unset_int   equ     ret_de0
                                 ; (from basic/vars.asm)
 ; (eoi_err5, ON INTERVAL=0's ERR 5, is not here either: basic/trapstmt.asm
-; jumps to gb_illegal itself.)
-; `jp stmt_error`, which prints and aborts the RUN, so an `ON ERROR GOTO` program
-; would never see it. The reference raises a trappable ERR 2 for every malformed
-; trap statement (VG-8020-measured for `ON STRIG` and `ON STRIG GOTO`,
-; spec-traps-t2-strig.md §1.3, cases S6/S7). An ALIAS of play.asm's
-; byte-identical pl_syntax; un-alias it for a distinct face and nothing moves.
-trap_syntax     equ     pl_syntax   ; ERR 2 (malformed trap statement)
-                                ; (from basic/program.asm; basic/trapstmt.asm and
-                                ; interp.asm use it above program.asm)
-                                ; (from basic/files.asm)
-ex_donothing    equ     gb_illegal
+; jumps to err_illegal itself.)
+ex_donothing    equ     err_illegal
     IF NOT DEFINED MSX2_BASIC
-ex_set          equ     gb_illegal          ; SET does something from the MSX2 on (basic/graphics.asm)
+ex_set          equ     err_illegal          ; SET does something from the MSX2 on (basic/graphics.asm)
     ENDIF
                                 ; (from basic/interp.asm)
-ev_f_attr       equ     gb_illegal
+ev_f_attr       equ     err_illegal
                                 ; (from basic/interp.asm)
                                 ; (from basic/graphics.asm)
-gfx_syntax      equ     pl_syntax   ; ERR 2 (malformed SPRITE statement)
-                                ; (from basic/graphics.asm)
-gfx_err5        equ     gb_illegal  ; ERR 5 (PSET/PRESET in SCREEN 0/1)
-                                ; (from basic/graphics.asm)
-pu_ifc          equ     gb_illegal
-                                ; (from basic/printusing.asm)
-snd_illegal     equ     gb_illegal  ; ERR 5 (register out of 0..13)
-                                ; (from basic/sound.asm)
 ; (strig_illegal, STRIG(n) / KEY(n)'s ERR 5, is not here either.)

@@ -41,7 +41,7 @@ ex_renum:
                 call    ltn_all
                 jp      repl
 prg_illegal2:
-                jp      gb_illegal
+                jp      err_illegal
 
 ; rnm_lines: the lines from HL on get the numbers BC, BC+DE, ...; with A = 0 they are only tried: one past 65529 is ERR 5. Keeps BC, DE, HL.
 rnm_lines:

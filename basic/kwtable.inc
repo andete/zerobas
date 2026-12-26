@@ -77,7 +77,7 @@ kwtable:
                 db      4,"NAME",1,NAME_TOKEN
                 ; SET / IPL / CMD are reserved words in plain MSX BASIC (the diskless VG-8020 reserves
                 ; them too, measured), so they belong in the base table, not behind a disk switch. The
-                ; statement handler is `gb_illegal`: ERR 5 on sight, as the reference. SET cannot shadow
+                ; statement handler is `err_illegal`: ERR 5 on sight, as the reference. SET cannot shadow
                 ; LSET/RSET/PSET/PRESET because the match starts at the current text position, which for
                 ; those is L, R or P.
                 db      3,"SET",1,SET_TOKEN

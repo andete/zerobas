@@ -166,6 +166,7 @@ tap_wordout:                                ; the two bytes of HL
 ; Evidence: probes/basic/basic_probe_casbrk.py.
 dpl_dio:
                 call    TAPIOF
+err_device:
                 ld      a,19
                 jp      raise_error
 

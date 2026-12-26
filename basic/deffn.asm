@@ -71,9 +71,6 @@ exdf_run:
                 set     7,b                 ; the FN namespace
                 call    var_alloc_or_find   ; HL = the entry (created if new)
                 pop     de                  ; DE = the text pointer to record
-                inc     hl
-                inc     hl
-                inc     hl                  ; HL -> the value field
                 ld      (hl),e
                 inc     hl
                 ld      (hl),d
@@ -120,8 +117,7 @@ dfv_done:
                 ; `DEF FNA(X)=X+1:B=9` does go on to run `B=9`. tok_skip_to
                 ; (basic/interp.asm) takes the terminator in C.
                 ld      c,COLON
-                call    tok_skip_to
-                ret
+                jp      tok_skip_to
 
 ; ===========================================================================
 ; The call
@@ -157,9 +153,6 @@ ev_fn:
                 call    var_find_typed
                 ld      a,18                ; Undefined user function
                 jp      nc,raise_error
-                inc     hl
-                inc     hl
-                inc     hl
                 ld      e,(hl)
                 inc     hl
                 ld      d,(hl)              ; DE = the definition, past its name
@@ -228,8 +221,7 @@ fn_arg_done:
                 inc     b
                 ld      a,FN_MAXP
                 cp      b
-                ld      a,5                 ; Illegal function call
-                jp      c,raise_error
+                jp      c,err_illegal
                 ex      de,hl
                 call    skip_spaces
                 ex      de,hl
@@ -240,7 +232,7 @@ fn_arg_done:
                 jp      z,fn_formal
                 cp      ')'
 fn_syntax:
-                jp      nz,stmt_error
+                jp      nz,err_syntax
                 inc     de
 fn_body:
                 ex      de,hl
@@ -328,8 +320,7 @@ fn_bind_next:
                 pop     hl
                 call    ev_arg
                 call    stmt_must_end       ; Syntax error in the call
-                ld      a,(FACTYP)
-                cp      3
+                rst     $28
                 jr      nz,fn_leave
                 call    str_own             ; a formal's string is gone in a moment
                 ex      de,hl               ; DE = its temporary
@@ -364,6 +355,7 @@ fn_leave:
                 ld      (TEMPPT),de
                 ret
 fn_result_num:                              ; A = the result's own type
+                ld      a,(FACTYP)
                 cp      c
                 ret     z
                 ld      a,c
@@ -376,11 +368,8 @@ fn_result_num:                              ; A = the result's own type
                 jp      vlf_value
 
 ; --- fn_match: a number for a numeric type A, a string for type 3, or Type mismatch --
-; out: Z for a string, NZ for a number and A = (FACTYP). Keeps BC, DE, HL.
+; out: Z for a string, NZ for a number. Keeps BC, DE, HL.
 fn_match:
                 cp      3
                 jp      z,str_only
-                ld      a,(FACTYP)
-                cp      3
-                ret     nz
-                jp      type_mismatch_set
+                jp      num_only

@@ -46,7 +46,7 @@
 ex_time_assign:
                 rst     $08
                 db      EQ_TOKEN
-                jp      z,loc_missing       ; `TIME=`: Missing operand
+                jp      z,err_missop       ; `TIME=`: Missing operand
                 call    eval_addr
                 ; --- the store, guarded --------------------------------------
                 ; `ld (JIFFY),de` is two byte writes and the timer ISR ticks

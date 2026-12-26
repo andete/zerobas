@@ -84,7 +84,7 @@ ary_parse_call:
 apsub_lp:
                 call    eval_int16_checked  ; DE = the subscript
                 bit     7,d
-                jp      nz,ev_f_ifc
+                jp      nz,err_illegal
                 pop     bc
                 push    de
                 inc     b                   ; (a line holds far fewer than 256)
@@ -92,7 +92,7 @@ apsub_lp:
                 call    skip_comma
                 jr      z,apsub_lp
                 cp      ')'
-                jp      nz,ev_f_empty
+                jp      nz,err_syntax
                 rst     $10
                 ex      de,hl               ; DE = the text cursor
                 pop     bc

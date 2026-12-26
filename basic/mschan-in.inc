@@ -20,4 +20,4 @@ din_inds:
                 push    de
                 push    bc
                 call    H_INDS
-                jp      gb_illegal          ; nobody there
+                jp      err_illegal          ; nobody there

@@ -66,9 +66,7 @@ sjn_last:
                 call    str_drop
                 pop     de
                 pop     af
-                call    str_push
-                ld      (STRPTR),hl
-                ret
+                jp      str_push
 sjn_long:
                 ld      a,ERRNO_STRLONG
                 jp      raise_now

@@ -199,7 +199,7 @@ def main(argv):
                 if any(x[3] is None for x in w):     # unpriceable -> never counted
                     continue
                 # 🔴 A CONDITIONAL JUMP IS NOT A TERMINATOR. The first cut
-                # keyed "is this a tail?" on the MNEMONIC, so `jp nc,stmt_error`
+                # keyed "is this a tail?" on the MNEMONIC, so `jp nc,err_syntax`
                 # counted as one and the top candidate was priced as a shared
                 # tail it can never be -- execution falls through a conditional.
                 # Only an unconditional ret/jp/jr (no condition operand) ends a

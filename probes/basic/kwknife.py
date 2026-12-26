@@ -44,7 +44,7 @@ DEADTOK = 0xFE          # matches no kwtable entry, so a `cp` against it never f
 
 
 def plant_optab(tok, func):
-    """Cut an operand's row of `ev_optab` (basic/str-engine.asm): its handler becomes `ev_f_empty`,
+    """Cut an operand's row of `ev_optab` (basic/str-engine.asm): its handler becomes `err_missop`,
     the evaluator's own Syntax error. The table holds the $FF functions by their second byte, then the
     tokens USR .. POINT; `func` says which of the two `tok` is, since the same byte names a statement too."""
     s, idx = syms(), None
@@ -54,7 +54,7 @@ def plant_optab(tok, func):
         idx = tok - 0xDD + 48
     if idx is None:
         return None, "no ev_optab row"
-    off, dead = s["ev_optab"] + 2 * idx, s["ev_f_empty"]
+    off, dead = s["ev_optab"] + 2 * idx, s["err_missop"]
     new = bytes([dead & 0xFF, dead >> 8])
     rom = bytearray(io.open(ROM, "rb").read())
     orig = bytes(rom[off:off + 2])
@@ -118,10 +118,10 @@ def plant(tok, dead):
     off = stmt_row(tok)
     rom = bytearray(io.open(ROM, "rb").read())
     orig = bytes(rom[off:off + 2])
-    # 🔴 A ROW THAT IS ALREADY stmt_error IS NOT A CUT: the old search refused a
-    # token with no row, and a switched-off verb's row now holds stmt_error.
-    if orig == bytes([syms()["stmt_error"] & 0xFF, syms()["stmt_error"] >> 8]):
-        sys.exit(f"knife: token ${tok:02X}'s row is stmt_error (no handler) -- "
+    # 🔴 A ROW THAT IS ALREADY err_syntax IS NOT A CUT: the old search refused a
+    # token with no row, and a switched-off verb's row now holds err_syntax.
+    if orig == bytes([syms()["err_syntax"] & 0xFF, syms()["err_syntax"] >> 8]):
+        sys.exit(f"knife: token ${tok:02X}'s row is err_syntax (no handler) -- "
                  "nothing was measured")
     rom[off] = dead & 0xFF
     rom[off + 1] = dead >> 8
@@ -311,7 +311,7 @@ def enumerate_targets():
     CONSUMER'S OWN parser. An ad-hoc regex here would be silent-failure mode 4:
     the last one admitted a bare `A` as a keyword and hid a real miss. The table
     is INDEXED (D-STMTIDX): row i is token $81+i, 88 rows, and a row holding
-    stmt_error is a token with no handler (a switched-off verb), not a target."""
+    err_syntax is a token with no handler (a switched-off verb), not a target."""
     sys.path.insert(0, os.path.join(ROOT, "tools"))
     sys.path.insert(0, os.path.join(ROOT, "probes", "basic"))
     import tier_table
@@ -368,7 +368,7 @@ def enumerate_targets():
     for kw, key in kw2any.items():
         kw2row.setdefault(kw, key)
     rom = io.open(ROM, "rb").read()
-    err = syms()["stmt_error"]
+    err = syms()["err_syntax"]
     out, i = [], 0
     for tok in range(STMT_TOK_LO, STMT_TOK_HI + 1):
         off = stmt_row(tok)
@@ -537,8 +537,8 @@ def plant_logtab(tok):
 # `_force_clean_rom` rebuilds at EXIT, which protects the NEXT run from THIS one
 # -- and nothing protected this run from the tree. `make basic-reloc` refreshes
 # build/basic-reloc.sym but NOT the merged ROM, so after a 1-byte source edit
-# the knife read `stmt_error` = $42FE from the new .sym and planted it into an
-# old ROM whose `stmt_error` was $42FF: every cut pointed at the LAST BYTE OF THE
+# the knife read `err_syntax` = $42FE from the new .sym and planted it into an
+# old ROM whose `err_syntax` was $42FF: every cut pointed at the LAST BYTE OF THE
 # ROUTINE BEFORE IT. The run looked healthy -- 53 MISSING became DIVERGENT, 8 read
 # nothing, NEW/REM/WIDTH went BLIND -- and hand cuts on a rebuilt ROM restored
 # every one [[a-knife-can-be-inert-because-the-build-did-not-happen]].
@@ -702,10 +702,10 @@ def _force_clean_rom():
         pass
     subprocess.run(["make", "machines"], cwd=ROOT, capture_output=True)
 
-dead = syms()["stmt_error"]
+dead = syms()["err_syntax"]
 FUNCTIONS = set(re.findall(r'db\s+\d+,"([^"]+)",2,\w+,\w+',   # the keywords with a two-byte ($FF) token
                            io.open(os.path.join(ROOT, "basic", "kwtable.inc"), encoding="utf-8").read()))
-print("knife: statement handlers -> stmt_error $%04X; a row still SUPPORTED is BLIND\n" % dead)
+print("knife: statement handlers -> err_syntax $%04X; a row still SUPPORTED is BLIND\n" % dead)
 for kw, row, tok in TARGETS:
     before = knife_guard.hashes()
     if FNMODE:

@@ -78,7 +78,7 @@ inp_prompt:
 ipr_scan:
                 ld      a,(hl)
                 or      a
-                jp      z,stmt_error        ; unterminated prompt literal
+                jp      z,err_syntax        ; unterminated prompt literal
                 inc     hl
                 cp      '"'
                 jr      nz,ipr_scan
@@ -223,9 +223,6 @@ aryn_mul:
                 pop     hl
                 push    hl
                 call    var_head
-                inc     hl
-                inc     hl
-                inc     hl
                 ex      de,hl
                 ld      bc,-5
                 add     hl,bc
@@ -311,7 +308,7 @@ exp_pos_arg:
                 db      ')'
                 ld      a,e
                 ret
-; exp_pos_syn is an alias of pl_syntax (`ld a,2 / jp raise_error`); its equ is in
+; exp_pos_syn is an alias of err_syntax (`ld a,2 / jp raise_error`); its equ is in
 ; basic/aliases-early.inc.
 
 ; inp_redo: ?Redo from start, then the WHOLE statement again, its prompt

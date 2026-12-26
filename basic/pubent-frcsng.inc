@@ -11,9 +11,8 @@
     IF BASICINT_PINS
                 ds      $2FB2 - $, $00
 zb_frcsng:
-                ld      a,(FACTYP)
-                cp      2
-                jr      nz,zfc_go
+                rst     $28
+                jp      p,zfc_go
                 ld      de,(DAC+2)          ; fac_to_sng reads an integer in DE
 zfc_go:
                 jp      fac_to_sng          ; DAC := the single, FACTYP := 4

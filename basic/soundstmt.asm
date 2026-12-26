@@ -12,7 +12,7 @@
 ex_sound:
                 call    eval_byte_arg
                 cp      14                  ; registers 0..13 are the writable PSG set;
-                jp      nc,snd_illegal      ; 14..255 -> Illegal function call (ERR5)
+                jp      nc,err_illegal      ; 14..255 -> Illegal function call (ERR5)
                 ; The register rides the stack, not C: evaluating a variable clobbers C,
                 ; so `V=12:SOUND 8,V` would write the wrong register (the VG-8020 reads 12).
                 push    af
@@ -43,5 +43,5 @@ snd_nomask:
                 out     (PSG_DATW),a        ; write the data byte
                 ei
                 ret                         ; out preserves HL (still the cursor); next stmt
-; snd_illegal is an alias of gb_illegal; its equ is in basic/aliases-early.inc.
+; err_illegal is an alias of err_illegal; its equ is in basic/aliases-early.inc.
 

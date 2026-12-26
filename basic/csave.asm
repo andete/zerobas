@@ -7,7 +7,7 @@
 ; ex_csave -- CSAVE name[,1|2]: the program as it is stored, with line numbers and no addresses.
 ; Evidence: evidence/tapetail_after.out.
 ex_csave:
-                jp      z,loc_missing
+                jp      z,err_missop
                 call    cas_name
                 dec     hl
                 rst     $10
@@ -17,7 +17,7 @@ ex_csave:
                 call    eval_byte_arg       ; the speed
                 dec     a
                 cp      2
-                jp      nc,gb_illegal
+                jp      nc,err_illegal
                 call    cas_sel
                 call    stmt_must_end
 csv_go:

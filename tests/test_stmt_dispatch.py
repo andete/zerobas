@@ -72,7 +72,7 @@ EXPECTED = [
     ('FILES_TOKEN', 'ex_files'),
     # SET / IPL / CMD are tokenised and then refused on sight (ERR 5, tail
     # unparsed) on both references, so all three share one handler:
-    # `ex_donothing`, a 0-byte `equ` alias of `gb_illegal`.
+    # `ex_donothing`, a 0-byte `equ` alias of `err_illegal`.
     ('SET_TOKEN', 'ex_donothing'),
     ('IPL_TOKEN', 'ex_donothing'),
     ('CMD_TOKEN', 'ex_donothing'),
@@ -237,19 +237,19 @@ def check_build(tag, rom_base):
     # Every entry is unconditionally resident, so the whole table is expected.
     want = {tokval(tname): (tname, hname) for tname, hname in EXPECTED}
     got = {t: a for t, a in table}
-    stmt_error = m.addr("stmt_error")
+    err_syntax = m.addr("err_syntax")
 
     # Tokens inside the dense range are table rows, compared by name. The three
     # outside it (COLON, '_', PEEK_PREFIX) are dispatched by `cp` in exec_stmt,
     # so they have no row and are asserted by execution in the loop below. An
-    # unused row in the range holds `stmt_error`.
+    # unused row in the range holds `err_syntax`.
     code_dispatched = []
     for tok, (tname, hname) in sorted(want.items()):
         if tok not in got:
             if STMT_TOK_LO <= tok <= STMT_TOK_HI:
                 fails.append(f"MISSING from stmt_table: {tname} (${tok:02X}) "
                              f"-> {hname}. The statement is gone: it now falls "
-                             f"through to stmt_error and a program using it "
+                             f"through to err_syntax and a program using it "
                              f"gets `syntax error`.")
             elif hname not in m.sym:
                 fails.append(f"{tname} (${tok:02X}) should dispatch to {hname}, "
@@ -258,12 +258,12 @@ def check_build(tag, rom_base):
                 code_dispatched.append((tok, m.sym[hname]))
         elif got[tok] != m.sym.get(hname):
             at = names.get(got[tok], [f"${got[tok]:04X}"])[0]
-            if got[tok] == stmt_error:
-                at = "stmt_error (an EMPTY row)"
+            if got[tok] == err_syntax:
+                at = "err_syntax (an EMPTY row)"
             fails.append(f"RE-POINTED: {tname} (${tok:02X}) should dispatch to "
                          f"{hname} but the table says {at}")
     for tok in sorted(set(got) - set(want)):
-        if got[tok] == stmt_error:
+        if got[tok] == err_syntax:
             continue                        # an empty row: the token is no statement
         at = names.get(got[tok], [f"${got[tok]:04X}"])[0]
         fails.append(f"UNEXPECTED entry ${tok:02X} -> {at}: not in the "
@@ -273,7 +273,7 @@ def check_build(tag, rom_base):
     # --- structural: the table itself ------------------------------------
     # Every dispatch the behavioural half must exercise: the table rows that
     # are real statements, plus the code-dispatched specials.
-    dispatch = [(t, a) for t, a in table if a != stmt_error] + code_dispatched
+    dispatch = [(t, a) for t, a in table if a != err_syntax] + code_dispatched
     toks = [t for t, _ in dispatch]
     # exec_stmt tests the letter range before it walks this table, so a token
     # byte in $41..$5A would be shadowed by the assignment path and run as
@@ -287,7 +287,7 @@ def check_build(tag, rom_base):
             " lie in $41..$5A, which exec_stmt's D-LETFIRST range test reaches "
             "FIRST: the statement would run as an assignment. Move the token, or "
             "put the table walk back in front of the letter test.")
-    unresolved = [(t, a) for t, a in table if a not in names and a != stmt_error]
+    unresolved = [(t, a) for t, a in table if a not in names and a != err_syntax]
     for t, a in unresolved:
         fails.append(f"token ${t:02X} -> ${a:04X}, which is not any ex_* label "
                      f"(stale or corrupt table entry)")
@@ -313,7 +313,7 @@ def check_build(tag, rom_base):
             c.hl = end                      # the handler leaves the cursor on the line's end
             if addr >= 0xFD9A:              # and a disk ROM drops the word under its hook
                 c.sp += 2
-        if addr == mm.addr("stmt_error"):   # it does not come back: SP goes to the test's own return address
+        if addr == mm.addr("err_syntax"):   # it does not come back: SP goes to the test's own return address
             def at(_m, base=at):
                 base(_m)
                 raise _Raised
@@ -342,7 +342,7 @@ def check_build(tag, rom_base):
             r, words = seen[0]
             back = [mm.addr("exec_stmt")]
             if addr >= 0xFD9A:
-                back = [mm.addr("gb_illegal")] + back
+                back = [mm.addr("err_illegal")] + back
             if words[:len(back)] != back:
                 fails.append(f"{who}: the words under it are {[f'${w:04X}' for w in words]}")
             want_hl = BUF + 1 if special else BUF + 2
@@ -355,8 +355,8 @@ def check_build(tag, rom_base):
 
     # --- the two tails: not-a-token letter, and not-a-token non-letter ----
     # `A` (a bare letter) must reach ex_let; a non-letter, non-token byte must
-    # reach stmt_error.
-    for byte_, want in ((ord('A'), "ex_let"), (ord('+'), "stmt_error")):
+    # reach err_syntax.
+    for byte_, want in ((ord('A'), "ex_let"), (ord('+'), "err_syntax")):
         if byte_ in toks:
             fails.append(f"test bug: ${byte_:02X} is itself a table token")
             continue
@@ -366,9 +366,9 @@ def check_build(tag, rom_base):
 
     # --- an empty statement dispatches nothing, and text behind a statement is a Syntax error ---
     for line, want in ((b":", 0), (b"X", 1)):
-        _, seen = run(line, stmt_error, BUF + 1)
+        _, seen = run(line, err_syntax, BUF + 1)
         if len(seen) != want:
-            fails.append(f"{line!r} in front of a statement: stmt_error reached {len(seen)} times, want {want}")
+            fails.append(f"{line!r} in front of a statement: err_syntax reached {len(seen)} times, want {want}")
 
     return table, fails
 
@@ -387,7 +387,7 @@ def main():
         print(f"\nFAILED: {len(total_fail)} problem(s)")
         return 1
     print("\nOK: every stmt_table entry dispatches to its handler; "
-          "non-token letter -> ex_let, non-token symbol -> stmt_error, "
+          "non-token letter -> ex_let, non-token symbol -> err_syntax, "
           "empty statement returns.")
     return 0
 

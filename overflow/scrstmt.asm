@@ -32,8 +32,8 @@
 ; Every other main routine is reached through p1cb with its `p0_` alias from
 ; basic-resident-abi.inc. A raise reached through p1cb never returns: raise_error
 ; resets SP and runs main's error path with main's pages mapped, discarding any
-; frame this code pushed. The shared tails ls_illegal (ERR 5), ls_exec,
-; ls_pop_exec and ls_trsyntax (a trappable ERR 2) are overflow/raise.asm's.
+; frame this code pushed. The shared tails err_illegal (ERR 5), ls_exec,
+; ls_pop_exec and err_syntax (a trappable ERR 2) are overflow/raise.asm's.
 ; Each arm keeps main's order of checks and side effects (CHGMOD before the
 ; trailing SCREEN arguments are evaluated; COLOR's shadow published only after
 ; every way the statement can fail), so errors come in the same order.
@@ -103,11 +103,11 @@ sck_store:
                 call    p1cb                ; A = n, 0..255 (ERR 6 / ERR 5 outside)
                 dec     a                   ; 1..10 -> 0..9; KEY 0, wraps to 255
                 cp      10
-                jp      nc,ls_illegal       ; KEY 0, / KEY 11, -> ERR 5 (measured)
+                jp      nc,err_illegal       ; KEY 0, / KEY 11, -> ERR 5 (measured)
                 push    af                     ; [n - 1] across the string's evaluation
                 ld      a,(hl)
                 cp      ','                      ; KEY n without `,`: Syntax error
-                jp      nz,ls_syntax
+                jp      nz,err_syntax
                 inc     hl
                 ld      ix,p0_str_arg
                 call    p1cb                ; HL = the string's text, E = its length
@@ -133,7 +133,7 @@ sck_len:        ld      b,a
                 jr      sck_next
 sck_copy:       ld      a,(hl)
                 or      a
-                jp      z,ls_illegal        ; a CHR$(0): ERR 5, with what is before it stored
+                jp      z,err_illegal        ; a CHR$(0): ERR 5, with what is before it stored
                 ld      (de),a
                 inc     hl
                 inc     de
@@ -164,9 +164,8 @@ sck_call:
                 jp      ls_pop_exec         ; main's `jp pop_exec`
 
 ; --- the shared tail: Missing operand (ERR 24) ---------------------------------
-scr_missing:                                ; loc_missing: ERR 24
-                ld      ix,p0_loc_missing
-                jp      p1cb                ; raises; never returns
+scr_missing:                                ; err_missop: ERR 24
+                jp      err_missop
 
 ; scr_skip_comma -- a local copy of main's skip_comma: Z iff `,` is next, HL past
 ; blanks, A = (HL); BC, DE, IX kept. The blank skip is ovf_skipsp
@@ -198,7 +197,7 @@ scr_screen:
                 ld      ix,p0_eval_byte_arg
                 call    p1cb                ; A = E = the mode, 0..255, or aborts
                 cp      4
-                jp      nc,ls_illegal       ; an MSX1 has modes 0..3 -> ERR 5 (`4` is
+                jp      nc,err_illegal       ; an MSX1 has modes 0..3 -> ERR 5 (`4` is
                                             ; a valid BYTE: its own test)
                 push    hl                  ; A = mode -> switch the VDP mode
                 ld      ix,CHGMOD           ; the sprites' size stays, in RG1SAV
@@ -223,7 +222,7 @@ scs_extra:                                  ; the trailing arguments
                 ; GFX_SARGN counts trailing slots (1 = sprite size .. 4 = printer):
                 ; 5 is a 6th argument.
                 cp      5
-                jp      nc,ls_trsyntax      ; ERR 2 (pl_syntax)
+                jp      nc,err_syntax      ; ERR 2 (err_syntax)
     ENDIF
                 ld      ix,p0_req_operand
                 call    p1cb                ; a comma promised an argument: ERR 24 at
@@ -264,7 +263,7 @@ scs_extra_arg:
 scs_bound:
                 ld      a,e
                 cp      c
-                jp      nc,ls_illegal       ; ERR 5 -- out of this slot's domain
+                jp      nc,err_illegal       ; ERR 5 -- out of this slot's domain
                 dec     c
                 dec     c                   ; 4 -> 2 (size), 2 -> 0 (baud)
                 ld      ix,p0_cas_sel
@@ -329,7 +328,7 @@ scc_end:                                    ; `COLOR 3,5X` applies nothing (evid
                 or      a
                 jr      z,scc_apply
                 cp      ':'
-                jp      nz,ls_syntax
+                jp      nz,err_syntax
 scc_apply:
                 push    hl
                 ld      hl,(CLR_SAVE)       ; (main's clr_commit) publish the shadow:
@@ -353,7 +352,7 @@ scc_eval:
                 ld      a,e
                 and     $F0
                 ret     z                   ; 0..15 -> good (E = it, D = 0)
-                jp      ls_illegal          ; ERR 5 Illegal function call
+                jp      err_illegal          ; ERR 5 Illegal function call
 
 ; ===========================================================================
 ; WIDTH <columns>   (main's ex_width)
@@ -385,7 +384,7 @@ scr_width:
                 ld      a,32-1
 scw_bound:
                 cp      c
-                jp      c,ls_illegal        ; width-1 > max-1, or `WIDTH 0` -> ERR 5
+                jp      c,err_illegal        ; width-1 > max-1, or `WIDTH 0` -> ERR 5
                 ; A WIDTH to the width already in force is a no-op on the VG-8020
                 ; (the screen and the cursor are kept). Tested against LINLEN, not
                 ; the per-mode cell; nothing at all is written.

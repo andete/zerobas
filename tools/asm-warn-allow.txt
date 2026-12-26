@@ -123,7 +123,6 @@ main basic/float.asm unused basicint_3297
 main basic/float.asm unused flt_to_int16
 main basic/float.asm unused ms_smul_ent
 main basic/graphics.asm unused gfx_attr_fg
-main basic/graphics.asm unused spr_set
 main basic/input.asm unused ms_strini_ent
 main basic/interp.asm unused error_ent
 main basic/interp.asm unused raise_error_forced
@@ -149,7 +148,6 @@ main basic/trapstmt.asm unused ex_key_stmt
 main basic/vars.asm unused chrgtr_ent
 main basic/vars.asm unused ms_uhl_ent
 main basic/vars.asm unused newstt
-main basic/vars.asm unused vnk_eat
 overflow ../basic/title-body.inc unused show_title
 overflow overflow/overflow.asm unused DISK_BUILD
 overflow overflow/overflow.asm unused __MEAS_OVF_P0_END

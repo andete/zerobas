@@ -103,7 +103,7 @@ set_state:
                 ld      c,a
                 bit     2,a                 ; an event kept across STOP?
                 ret     z
-                jp      trap_pend_late
+                jr      trap_pend_late
 ss_stop:        or      ZTS_STOP            ; STOP: bit 1 added
 ss_put:         ld      (hl),a
                 ld      c,a

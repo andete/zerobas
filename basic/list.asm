@@ -68,10 +68,8 @@ list_walk:
                 sbc     a,d
                 jr      c,lst_stop          ; the lines stand in order
                 push    hl                  ; [its text]
-                ex      de,hl
                 ; `.` is the last line listed, by LIST and by SAVE ,A (docs/spec-basic-dotline.md, 2; measured on the CF-3300).
-                ld      (DOT),hl
-                ex      de,hl
+                ld      (DOT),de
                 call    list_num
                 ld      a,' '
                 rst     $18

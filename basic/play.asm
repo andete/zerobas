@@ -6,10 +6,6 @@
 ;
 ; CLEAN-ROOM: own code, from black-box measurements (docs/spec-basic-playfn.md). No disassembly.
 
-pl_syntax:
-                ld      a,2                 ; Syntax error, trappable
-                jp      raise_error
-
 ; --- ev_f_play: the PLAY(n) FUNCTION ---------------------------------------
 ; `PLAY(n)` reports the background-queue state; a different surface from the PLAY
 ; statement. Measured on both references (docs/spec-basic-playfn.md):
@@ -27,7 +23,7 @@ ev_f_play:
                 call    g8_open_paren       ; DE = n, HL past ')'; ERR 13 on a string
                 push    hl                  ; [the text]
                 ld      a,$FC               ; 0..3: only the low two bits may be set
-                call    gfx_chk_dom         ; A = E; ERR 5 (gfx_err5 = gb_illegal) if not
+                call    gfx_chk_dom         ; A = E; ERR 5 (err_illegal = err_illegal) if not
                 ld      hl,pl_fn_mask
                 add     hl,de               ; D is 0, checked above
                 ld      a,(hl)

@@ -37,7 +37,7 @@ with a *string* code:
 
 **The two namespaces are distinct, and they happen to agree on the value `1`.**
 `DEFTBL_STR` is used symmetrically for the write (`overflow/deftype.asm deftype_tenant`)
-and the test ([`basic/vars.asm vnk_dollar`](../basic/vars.asm)), so namespace P is
+and the test ([`basic/vars.asm vnk_types`](../basic/vars.asm)), so namespace P is
 internally consistent whatever its value. But **three sites feed a namespace-P
 code straight into namespace C**, and today that is invisible because `1 == 1`:
 

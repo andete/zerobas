@@ -8,7 +8,7 @@
 ; CLEAN-ROOM: own-design; the layout is measured by PEEKing a variable table (evidence/vartab_run.out).
 
 ; vt_find: HL = the first entry, DE = the end, BC = the name (B first letter), (VARTYPE) = the type.
-; Callers fall into it. out: CF and HL = the entry, or no carry and HL = the end. Keeps BC, DE. Clobbers A.
+; Callers fall into it. out: CF and HL = its value, or no carry and HL = the end. Keeps BC, DE. Clobbers A.
 vt_find:
                 ld      a,l
                 cp      e
@@ -26,13 +26,14 @@ vt_try:
                 jr      nz,vt_back
                 inc     hl
                 ld      a,(hl)
-                dec     hl
+                inc     hl
                 cp      c
-vt_back:
-                dec     hl                  ; (keeps the flags)
-                jr      nz,vt_step
                 scf
-                ret
+                ret     z
+                dec     hl
+                dec     hl
+vt_back:
+                dec     hl
 vt_step:
                 ld      a,(hl)
                 add     a,3

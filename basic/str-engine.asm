@@ -65,17 +65,9 @@ dit_no:
 ; Evidence: probes/basic/basic_probe_litref.py, probes/basic/basic_probe_readref.py.
 buf_string:                                 ; the text in BUF, up to its 0
                 ld      hl,BUF
-                push    hl
-                xor     a
-                ld      b,a
-                ld      c,a
-                cpir
-                ld      a,c
-                cpl                         ; its length
-                pop     hl
+                call    text_len
 buf_store:                                  ; A bytes at HL
                 call    mk_rvdesc
-                ld      (STRPTR),hl
                 ld      hl,(TGT_ADDR)
 let_ref_at:
                 push    hl                  ; [the target]
@@ -111,6 +103,7 @@ mk_rvdesc:
                 ld      (RVDESC),a          ; RVDESC.len
                 ld      (RVDESC+1),hl       ; RVDESC.ptr = body
                 ld      hl,RVDESC
+                ld      (STRPTR),hl
                 ret
 
 ; str_eval_plus (a leading `+` on a string operand) is in basic/main.asm.
@@ -148,7 +141,6 @@ sel_close:
                 push    hl                  ; guard the advanced cursor
                 ex      de,hl               ; HL = literal start (mk_rvdesc's body)
                 call    mk_rvdesc           ; RVDESC := [len][ptr]; HL = RVDESC
-                ld      (STRPTR),hl
                 jp      sfi_done
 
 
@@ -238,8 +230,7 @@ shl_other:                                  ; a temp or a work cell
                 ld      de,(TEMPPT)
                 ld      hl,TEMPBASE-3
                 rst     $20
-                ld      a,16                ; String formula too complex
-                jp      c,raise_now
+                jp      c,err_formula
                 ld      hl,(STRPTR)
                 ld      bc,3
                 push    de                  ; the slot
@@ -286,7 +277,7 @@ fn_first:                                   ; A = the string's first character; 
                 call    fn_str
                 ld      a,(hl)
                 or      a
-                jp      z,gb_illegal
+                jp      z,err_illegal
                 call    pu_deref_body
                 ld      a,(hl)
                 ret
@@ -329,23 +320,26 @@ fn_chr:
 ; Evidence: evidence/strflt_probe.py.
 fn_strd:
                 call    num_text
-                ld      c,-1
+fn_text:                                    ; the text at HL, up to its 0, as a new string
+                call    text_len
                 push    hl
-fst_len:
-                inc     c
-                ld      a,(hl)
-                inc     hl
-                or      a
-                jr      nz,fst_len
-                push    bc
-                ld      a,c
-                call    str_temp_alloc          ; HL = the temporary, DE = its bytes
-                ld      (STRPTR),hl
-                pop     bc
+                call    str_temp_alloc      ; DE = its bytes
                 pop     hl
+                ld      c,a
                 ld      b,0
                 ldir
                 jp      str_is
+; text_len: A = the length of the text at HL, up to its 0. Clobbers BC; HL is kept.
+text_len:
+                push    hl
+                xor     a
+                ld      b,a
+                ld      c,a
+                cpir
+                ld      a,c
+                cpl
+                pop     hl
+                ret
 
 ; --- ev_optab: the evaluator's operand tokens ---------------------------------
 ; Read by ev_disp (basic/expr.asm): first the $FF functions by their second byte, then the
@@ -388,7 +382,7 @@ ev_optab:
                 dw      fn_stick            ; $A2 STICK
                 dw      fn_strig            ; $A3 STRIG
     ELSE
-                dw      trap_syntax, trap_syntax
+                dw      err_syntax, err_syntax
     ENDIF
                 dw      fn_pdl              ; $A4 PDL
                 dw      fn_pad              ; $A5 PAD
@@ -406,19 +400,19 @@ ev_optab:
 EV_FF_N         equ     48                  ; the $FF functions
                 dw      ev_usr              ; $DD USR
                 dw      ev_fn               ; $DE FN
-                dw      ev_f_empty          ; $DF no operand
+                dw      err_syntax          ; $DF no operand
                 dw      evnf_not            ; $E0 NOT
                 dw      ev_f_erlfn          ; $E1 ERL
                 dw      ev_f_errfn          ; $E2 ERR
                 dw      str_fn_string       ; $E3 STRING$
-                dw      ev_f_empty          ; $E4 no operand
+                dw      err_syntax          ; $E4 no operand
                 dw      ev_f_instr          ; $E5 INSTR
-                dw      ev_f_empty          ; $E6 no operand
+                dw      err_syntax          ; $E6 no operand
                 dw      ev_f_varptr         ; $E7 VARPTR
                 dw      ev_f_csrlin         ; $E8 CSRLIN
                 dw      ev_f_attr           ; $E9 ATTR$: tokenised, then Illegal function call
                 dw      str_dski            ; $EA DSKI$
-                dw      ev_f_empty          ; $EB no operand
+                dw      err_syntax          ; $EB no operand
                 dw      str_fn_inkey        ; $EC INKEY$
                 dw      ev_f_point          ; $ED POINT
 ; --- str_cmp_bits: compare two strings ----------------------------------------
@@ -489,10 +483,13 @@ maxf_set:
                 pop     hl
                 ret
 
-; heap_cells: the cells that follow from MEMSIZ: FRETOP = MEMSIZ (nothing in the string
-; space), FILTAB = MEMSIZ + 2 with its table, and the next word (NULBUF) = FCB #0 + 9 =
-; FILTAB + 2*(MAXF+1) + 9. Clobbers A, B, C, H, L.
+; heap_cells: the cells that follow from MEMSIZ: FRETOP = MEMSIZ (nothing in the string space), FILTAB = MEMSIZ + 2 and
+; the table there, a word for each file's block, the first right behind the table and FCH_BLKSZ from one to the next,
+; as the CF-3300 has it after MAXFILES=2; NULBUF = 9 into file 0's block. A disk ROM finds the blocks here.
+; Clobbers A, B, C, H, L.
+; Evidence: evidence/AE_bfiles_tab.out.
 heap_cells:
+                push    de
                 ld      hl,(MEMSIZ)
                 ld      (FRETOP),hl
                 inc     hl
@@ -500,21 +497,30 @@ heap_cells:
                 ld      (FILTAB),hl
                 ld      a,(MAXF)
                 inc     a
+                ld      b,a                 ; B = how many files, file 0 too
                 add     a,a
-                add     a,9
-                ld      c,a
-                ld      b,0
-                add     hl,bc
+                ld      e,a
+                ld      d,0
+                push    hl
+                add     hl,de
+                ex      de,hl               ; DE = file 0's block
+                ld      hl,9
+                add     hl,de
                 ld      (FILTAB+2),hl       ; NULBUF
-                jp      filtab_fill         ; ... and FILTAB's table (float.asm)
-
-; filtab_fill: entry (heap_cells' tail jump); the rest is float.asm ftf_a.
-filtab_fill:
-                push    de
-                ld      hl,(FILTAB)
-                ld      a,(MAXF)
-                inc     a
-                jp      ftf_a
+                pop     hl
+ftf_lp:
+                ld      (hl),e
+                inc     hl
+                ld      (hl),d
+                inc     hl
+                push    hl
+                ld      hl,FCH_BLKSZ
+                add     hl,de
+                ex      de,hl               ; DE = the next block
+                pop     hl
+                djnz    ftf_lp
+                pop     de
+                ret
 
 ; mxf_require_end: MAXFILES's operand must be the last thing in the statement.
 ; `stmt_bare_end` (interp.asm) does its own `inc hl`, so the `dec hl` cancels it and
@@ -623,7 +629,7 @@ ex_copy:
                 ld      ix,$018D            ; the sub-ROM's COPY: the screen, arrays, and those with a file
                 call    $015F               ; EXTROM
                 ret     nc
-                ld      bc,gb_illegal       ; a file to a file is the disk ROM's
+                ld      bc,err_illegal       ; a file to a file is the disk ROM's
                 push    bc
                 dec     hl
                 rst     $10
@@ -645,47 +651,13 @@ ms_strini:
                 pop     hl
                 ret
     ENDIF
-; filtab_fill: fills MS-BASIC's FILE TABLE as the CF-3300's BASIC fills it (observed after
-; MAXFILES=2): the word at (FILTAB) + 2*i is FCB #i's block, i = 0..MAXF, FCH_BLKSZ apart
-; from FCB #0 = (FILTAB) + 2*(MAXF+1). The disk ROM (disk/kernel-chanout.asm dout_blk) and ms_blk
-; find a channel's block here.
-; Tail of heap_cells (main.asm), so every clear_vars (boot, CLEAR, MAXFILES) runs it. It
-; must be in page 0: heap_cells is in the page-1 tenant's resident closure, and page 1 is
-; switched out while a tenant runs. Split across the low region's two holes: ftf_a, the
-; loop and the exit are here, the entry is at the low region's end (main.asm).
-; Keeps heap_cells' contract: clobbers A, B, C, H, L.
-; Evidence: evidence/AE_bfiles_tab.out.
-ftf_a:                                      ; (filtab_fill's entry is at the low region's tail, main.asm)
-                ld      b,a                 ; B = MAXF + 1 entries (#0 included)
-                add     a,a
-                ld      e,a
-                ld      d,0
-                push    hl
-                add     hl,de
-                ex      de,hl               ; DE = FCB #0
-                pop     hl
-ftf_lp:
-                ld      (hl),e
-                inc     hl
-                ld      (hl),d
-                inc     hl
-                push    hl
-                ld      hl,FCH_BLKSZ
-                add     hl,de
-                ex      de,hl               ; DE = the next block
-                pop     hl
-                djnz    ftf_lp
-                pop     de
-                ret
 ; MAKINT ($2F99), a published entry (MSX2 Technical Handbook): DAC := the integer HL. A disk ROM's EOF
 ; (the NMS 1200's, through CALLF) answers -1 through it. Measured on the reference: DAC+2 = HL,
 ; VALTYP = 2, A = 2, flags and BC / DE / HL kept (evidence/AE_nmscalbas_ref.out); ours the same.
 ; It must be here in page 0: a CALLF to it maps only page 0, page 1 stays the caller's.
 ms_makint:
                 ld      (DAC+2),hl
-                ld      a,2
-                ld      (VALTYP_PUB),a
-                ret
+                jp      set_factyp2
     IF BASICINT_PINS
                 ds      $2F99 - $, $00
     ENDIF
@@ -751,7 +723,7 @@ ex_mid_stmt:                                ; HL on the selector byte, from ex_f
                 ld      hl,(TGT_ADDR)
                 ld      a,(hl)
                 sub     e
-                jp      c,gb_illegal        ; n is behind A$'s end
+                jp      c,err_illegal        ; n is behind A$'s end
                 inc     a                   ; the characters from n on
                 cp      c
                 jr      nc,ems_cap
@@ -859,16 +831,8 @@ fn_radix:                                   ; C = the mask
                 pop     bc
                 ex      de,hl
                 call    radix_text
-                push    de                  ; [the digits]
-                ld      a,low (FOUTBUF+16)
-                sub     e                   ; A = how many
-                call    str_temp_alloc
-                ld      (STRPTR),hl
-                pop     hl
-                ld      c,a
-                ld      b,0
-                ldir
-                jr      str_is
+                ex      de,hl
+                jp      fn_text
 ; radix_text: HL in base C+1 (C = 1, 7 or 15) -> DE = its digits, which end at FOUTBUF+16 with a 0 behind them.
 ; Clobbers A, B, HL.
 radix_text:
@@ -900,7 +864,6 @@ sfr_shift:
 shx_fill:
                 push    de
                 call    str_temp_alloc
-                ld      (STRPTR),hl
                 pop     bc                  ; C = the character
                 or      a
                 jr      z,str_is
@@ -915,8 +878,7 @@ sfi_done:                                   ; the same, and the text is on the s
                 pop     hl
 str_is:                                     ; the operand is a string, at STRPTR
                 ld      a,3
-                ld      (FACTYP),a
-                ret
+                jp      fac_is_typ
 
 fn_space:
                 call    get_byte_arg        ; A = the count
@@ -955,8 +917,7 @@ str_fn_string:
                 rst     $08
                 db      ','
                 call    ev_arg
-                ld      a,(FACTYP)
-                cp      3
+                rst     $28
                 jr      z,sfg_str
                 call    get_byte_arg        ; E = the character
                 rst     $08
@@ -985,8 +946,7 @@ ev_f_instr:
                 rst     $08
                 db      '('
                 call    ev_logic
-                ld      a,(FACTYP)
-                cp      3
+                rst     $28
                 jr      nz,efi_place
                 ld      de,1
                 push    de                  ; [p]
@@ -994,7 +954,7 @@ ev_f_instr:
 efi_place:
                 call    get_byte_arg
                 or      a
-                jp      z,gb_illegal
+                jp      z,err_illegal
                 push    de                  ; [p]
                 rst     $08
                 db      ','
@@ -1037,13 +997,6 @@ efi_have_a:
 ; (probes/basic/basic_probe_str_cmp.py). The relation-bit encoding is zerobas's own
 ; (matches cmp16_bits, expr.asm). No disassembly.
 ; ===========================================================================
-
-; --- type_mismatch_set: a string compared with a number, or a string with no relational
-; operator after it, where a number is needed: Type mismatch. An operand's own fault was
-; raised before (`WIDTH 0*(1/0)+(A$<5)` is Division by zero; docs/spec-basic-tmfp.md).
-type_mismatch_set:
-                ld      a,ERRNO_TYPEMM      ; Type mismatch
-                jp      raise_now
 
 ; --- DSKO$ d,s: write the sector buffer to sector s --------------------------
 ; (docs/spec-basic-dskio.md.)

@@ -27,7 +27,7 @@ synchr:
                 cp      (hl)                ; = the expected byte?
                 inc     hl                  ; return PAST it
                 ex      (sp),hl
-                jp      nz,stmt_error       ; no: Syntax error
+                jp      nz,err_syntax       ; no: Syntax error
 chrgtr:
                 call    H_CHRG              ; the published hook (a RET by default)
                 ; Classic order, so the flags match the reference to the bit (a digit

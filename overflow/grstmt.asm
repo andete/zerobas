@@ -32,7 +32,7 @@ gr_line:
                 push    de                  ; [the first point]
                 call    ovf_skipsp
                 cp      MINUS_TOKEN
-                jp      nz,ls_trsyntax
+                jp      nz,err_syntax
                 inc     hl
                 ld      ix,p0_parse_coord   ; the second point is the last point from here on: GRPACX, GRPACY
                 call    p1cb
@@ -44,12 +44,12 @@ gr_line:
                 jr      nz,gr_ln_end
                 call    p0_chrgtr
                 cp      'B'
-                jp      nz,ls_trsyntax
+                jp      nz,err_syntax
                 inc     c
                 call    p0_chrgtr
                 jr      z,gr_ln_go
                 cp      'F'
-                jp      nz,ls_trsyntax
+                jp      nz,err_syntax
                 inc     c
                 inc     hl
                 jr      gr_ln_go
@@ -261,7 +261,7 @@ gr_circle:
                 call    p1cb
                 call    ovf_skipsp
                 cp      ','
-                jp      nz,ls_trsyntax
+                jp      nz,err_syntax
                 inc     hl
                 ld      ix,p0_gfx_eval_int16
                 call    p1cb
@@ -305,11 +305,11 @@ gr_c_end:
                 ld      (CENCNT),de
 gr_c_aspect:
                 call    gr_c_arg
-                jp      c,ls_trsyntax
+                jp      c,err_syntax
                 push    hl
                 ld      a,(DAC)
                 dec     a
-                jp      m,ls_illegal        ; 0 or negative
+                jp      m,err_illegal        ; 0 or negative
                 cp      64
                 ld      a,0
                 jr      c,gr_c_ratio
@@ -565,7 +565,7 @@ gr_c_arg:
                 cp      COLON
                 jr      z,gr_c_last
                 cp      ','
-                jp      nz,ls_trsyntax
+                jp      nz,err_syntax
                 inc     hl
                 call    ovf_skipsp
                 cp      ','
@@ -601,7 +601,7 @@ gr_ca_pos:
                 call    ld_arg
                 call    fp_cmp
                 dec     a
-                jp      nz,ls_illegal       ; more than 2 pi
+                jp      nz,err_illegal       ; more than 2 pi
                 call    dac_sng
                 call    dac_dbl
                 ld      hl,gr_ca_turn

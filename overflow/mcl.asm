@@ -54,7 +54,7 @@ dr_table:
                 db      'X',0
                 dw      mcl_x
                 db      0,0                 ; any other character
-                dw      ls_illegal
+                dw      err_illegal
 pl_table:
                 db      'R',4
                 dw      pl_rest
@@ -194,7 +194,7 @@ mcl_digit:
                 cp      10
                 jr      nc,mcl_unget
                 call    de_x10
-                jp      c,ls_illegal        ; 65535 at most
+                jp      c,err_illegal        ; 65535 at most
                 call    mcl_getc
                 jr      nz,mcl_digit
                 ret
@@ -222,7 +222,7 @@ mcl_nm_char:
                 call    mcl_need
                 djnz    mcl_nm_char
 mcl_bad:
-                jp      ls_illegal
+                jp      err_illegal
 mcl_nm_end:
                 inc     hl
                 ld      (hl),0
@@ -502,7 +502,7 @@ pl_arg:
                 ld      ix,p0_req_operand
                 call    p1cb
                 cp      ','
-                jp      z,ls_trsyntax
+                jp      z,err_syntax
                 call    mcl_string
                 push    hl
                 call    pl_keep
@@ -515,7 +515,7 @@ pl_arg:
                 ld      (VOICEN),a
                 cp      3
                 jr      nz,pl_arg
-                jp      ls_trsyntax
+                jp      err_syntax
 pl_go:
                 ld      ix,p0_stmt_must_end
                 call    p1cb
@@ -573,7 +573,7 @@ pl_wait:
                 ld      de,(SAVSP)
                 or      a
                 sbc     hl,de
-                jp      c,ls_illegal
+                jp      c,err_illegal
                 ; z80flow: ld-sp 0
                 ld      sp,(SAVSP)
                 jr      pl_leave
@@ -684,7 +684,7 @@ pl_m:
                 set     6,(ix+PLV_VOL)
                 ret
 pl_bad:
-                jp      ls_illegal
+                jp      err_illegal
 
 ; A to G [#|+|-] [length] [.]. A sharp or flat stays in the octave. The length: digits only, 0 for L's.
 pl_note:

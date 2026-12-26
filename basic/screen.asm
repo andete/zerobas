@@ -31,7 +31,7 @@
                 ; `CLS=1` raise Syntax error with the screen intact on the VG-8020.
                 ; Evidence: evidence/stmteq_run.out.
 ex_cls:
-                jp      nz,stmt_error
+                jp      nz,err_syntax
                 push    hl
                 xor     a                   ; CLS requires the zero flag set on entry
                 call    CLS

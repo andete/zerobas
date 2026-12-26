@@ -50,10 +50,11 @@ inc_eval:
 ; A string is Type mismatch. Clobbers A, BC, DE, IX.
 eval:
                 call    ev_arg
-                ld      a,(FACTYP)
-                cp      3
+; num_only: the value in hand is a number, or Type mismatch. Out: GETYPR's flags, M an integer, NC a double. Keeps BC, DE, HL.
+num_only:
+                rst     $28
                 ret     nz
-                jp      type_mismatch_set   ; a string where a number is needed
+                jp      err_type   ; a string where a number is needed
 
 ; --- eval_any: eval for a caller that takes either type ---------------------
 ; out: as eval; FACTYP = 3 for a string, and then STRPTR -> its descriptor.
@@ -81,10 +82,9 @@ str_eval_desc:
 str_eval:
                 call    eval_any
 str_only:                                   ; FACTYP must say string
-                ld      a,(FACTYP)
-                cp      3
+                rst     $28
                 ret     z
-                jp      type_mismatch_set
+                jp      err_type
 
 ; --- the precedence climber: one loop for every binary level ----------------
 ; Precedence, tightest first (arithmetic from the language reference §13.3, the logical
@@ -232,7 +232,7 @@ cl_lhs_str:
                 jr      c,cls_rel
                 ld      a,c
                 cp      PLUS_TOKEN-GT_TOKEN
-                jp      nz,type_mismatch_set
+                jp      nz,err_type
                 ; `+`: join with one operand, now. The result is again the operand in hand.
                 ; A NOT there takes the rest as its own operand and the left string is
                 ; forgotten, as on the VG-8020 (`A$+NOT 2` is -3).
@@ -565,11 +565,6 @@ ev_f_name:
                 call    var_load_fac        ; FAC/FACTYP=type, DE=int16
                 pop     hl
                 ret
-; ev_f_ifc: Illegal function call, for an operand that parsed cleanly but is out of range
-; (CVI of a string shorter than the integer).
-ev_f_ifc:
-                ld      a,5
-                jp      raise_now
 ; --- evnl_digits: a factor that is not a letter -- a number in plain text, or missing ---
 ; A number is plain text where the tokeniser takes it for part of a name (`OPEN"X"AS 1`), as `&B101`, and in a DRAW or
 ; PLAY string (`O=A(1.6);`). The references read it with the reader VAL has: a fraction, an exponent and a type character too.
@@ -593,20 +588,12 @@ evnl_miss:
                 ; else sitting there is a syntax error (`X=*5`, `X=TO`, `X=PRINT`). `X=ELSE`
                 ; is the empty case: ELSE is tokenised as `:ELSE`, so the slot sees a colon.
                 ; Evidence: docs/spec-basic-missopbound.md (measured on both references).
-                ld      e,ERRNO_MISSOP      ; default: the slot is empty
                 or      a
-                jr      z,ev_f_raise        ; end of line
+                jp      z,err_missop        ; end of line
                 cp      COLON
-                jr      z,ev_f_raise        ; end of statement
-                ld      e,2                 ; something is here: syntax error, as ev_f_empty
-                jr      ev_f_raise
+                jp      z,err_missop        ; end of statement
+                jp      err_syntax          ; something is here
 
-; ev_f_empty: an empty parenthesised/argument expression is a Syntax error (the VG-8020 stops
-; there, so a later USR does not run).
-ev_f_empty:
-                ; Evidence: evidence/deferr3_run.out.
-                ld      a,2
-                jp      raise_now
 ; --- stk_guard: the evaluator's stack floor -----------------------------------
 ; Called first in ev_f, which every unbounded expression recursion passes through (a
 ; parenthesis, a function argument, a unary minus, NOT, each operand after a pending
@@ -635,10 +622,6 @@ stk_guard:
                 pop     hl
                 ret     c
                 jp      out_of_memory
-ev_f_raise:                                 ; shared tail: E = the ERR number to raise
-                ld      a,e
-                jp      raise_now
-
 ; --- ev_f_errfn / ev_f_erlfn: ERR / ERL -> DE --------------------------------
 ; Single-byte value tokens with no operand bytes: read a RAM cell, widen to DE, step one
 ; Evidence: docs/spec-basic-error-handling-s2a-packet.md §3/(f).
@@ -705,13 +688,8 @@ ev_f_float:                                 ; A = SNG_TOKEN ($1D) / DBL_TOKEN ($
     ENDIF
                 sub     SNG_TOKEN-2         ; 2 / 4
                 add     a,a                 ; 4 / 8: FACTYP AND the value byte count
-                ld      c,a
-                ld      b,0                 ; BC = copy count
-                ld      (FACTYP),a
                 inc     hl                  ; past the token
-                ld      de,FAC
-                ldir
-                ret
+                jp      vlf_value
 
 ; --- ev_f_pos: unary plus is the identity ----------------------------
 ; Consumes the token and re-enters ev_f: the operand is just the next factor.
@@ -736,16 +714,15 @@ ev_f_neg:
                 push    af                  ; carry P/V across the FACTYP read --
                                             ; `cp 2` overwrites it with parity
                 ex      de,hl
-                call    factyp_is2
-                jr      nz,evfn_flt
+                rst     $28
+                jp      z,err_type
+                jp      p,evfn_flt
                 pop     af
                 ret     po                  ; int, no overflow -> DE is the answer
                 jp      sng_32768           ; int $8000: the true value is +32768,
                                             ; which fits no int16: a single
                                             ; (measured: docs/fixpoint8000-msx1-sweep.md §4.6)
 evfn_flt:
-                cp      3                   ; A = FACTYP
-                jp      z,type_mismatch_set ; -"A"
                 pop     af
                 jp      flt_neg             ; float: the sign lives in FAC
 
@@ -770,13 +747,13 @@ ev_f_ff:
                 ld      a,(hl)              ; the function selector byte
                 sub     LEFTD_TOKEN         ; the first of them
                 cp      EV_FF_N
-                jp      nc,ev_f_empty       ; no function: Syntax error
+                jp      nc,err_syntax       ; no function: Syntax error
                 cp      SGN_TOKEN-LEFTD_TOKEN
                 jr      c,ev_disp           ; LEFT$, RIGHT$ and MID$ read their own
                 push    af
                 rst     $10
                 cp      '('
-                jp      nz,ev_f_empty
+                jp      nz,err_syntax
                 call    ev_f_paren
                 pop     af
                 push    hl
@@ -800,13 +777,6 @@ fn_back:
                 pop     hl
                 ret
 
-; fn_num: a number is wanted. Z = an integer, in DE; a string is Type mismatch.
-fn_num:
-                call    factyp_is2
-                ret     z
-                cp      3
-                ret     nz
-                jp      type_mismatch_set
 ; fn_max: A = E = the argument, below B; else Illegal function call.
 fn_max:
                 push    bc
@@ -814,7 +784,7 @@ fn_max:
                 pop     bc
                 cp      b
                 ret     c
-                jp      gb_illegal
+                jp      err_illegal
 ; fn_chan: A = E = the argument, a file's number; D = 0, FACTYP 2.
 fn_chan:
                 call    get_byte_arg
@@ -836,8 +806,8 @@ fn_lpos:
                 jr      ev_ret_e
 fn_vpeek:
     IF DEFINED MSX2_BASIC
-                call    fn_num
-                jr      nz,fvp_sub
+                call    num_only
+                jp      p,fvp_sub
                 ld      (DAC+2),de          ; an integer goes in DAC as well
 fvp_sub:
                 ld      ix,$0175
@@ -915,7 +885,7 @@ fn_eof:                                     ; EOF(n): -1 at end of the input fil
                 ; raise is the tail.
                 ; Evidence: evidence/eofmode_run.out.
                 dec     a
-                jp      nz,sid_badmode
+                jp      nz,gp_bfm
                 call    fat_io_eof          ; H.EOF: DAC+2 = -1 at the end (a Ctrl-Z next
                                             ; counts), else 0. Only mode 1 gets here
                 ld      a,(FAC+3)
@@ -939,7 +909,7 @@ fn_lof:                                     ; LOF(n): length of open input file 
                 ld      c,6                 ; din_len's op 6: LOF
 ev_ff_field:                                ; C = the din_len's op (6 LOF, 8 LOC)
                 call    fch_mode_class      ; device/cassette channels have no length
-                jp      c,ev_f_ifc          ; ERR 5, as fn_eof above
+                jp      c,err_illegal          ; ERR 5, as fn_eof above
                 call    ext_fn
                 ld      (FAC+2),de          ; DAC+2 = the file number (fch_check's), VALTYP 2:
                 call    set_factyp2         ; MS-BASIC's shape, where a disk ROM's handler reads
@@ -975,10 +945,10 @@ varptr_chan:
 eof_dev:                                    ; A = the mode, HL = the block, not a disk's
                 ; Only a tape open FOR INPUT has an end: its next byte is read and given back.
                 dec     a
-                jp      nz,ev_f_ifc
+                jp      nz,err_illegal
                 call    blk_dev
                 cp      3
-                jp      nz,ev_f_ifc
+                jp      nz,err_illegal
                 call    cas_get
                 call    nc,cas_hold
                 jr      eof_answer
@@ -994,8 +964,8 @@ fn_mks:         ld      l,low H_MKS
 fn_mkd:         ld      l,low H_MKD
 fn_mk:
                 call    dsk_cell
-                call    fn_num
-                jr      nz,dsk_call
+                call    num_only
+                jp      p,dsk_call
                 ld      (DAC+2),de
 dsk_call:
                 ld      de,dsk_back
@@ -1027,7 +997,7 @@ dsk_cell:                                   ; HL = the hook's cell, L its low by
                 cp      $C9                 ; unclaimed: no disk ROM
                 ret     nz
 dsk_none:
-                jp      ev_f_ifc
+                jp      err_illegal
 
 ; --- FRE(n) / FRE(s$): free memory -----------------------------------
 ; The argument is a dummy; its type chooses: a string asks for the free string space, collecting garbage first, a number
@@ -1035,8 +1005,7 @@ dsk_none:
 ; around FRE is missing from the answer. Our evaluator holds what the references' does, so the stack pointer is all it takes.
 ; Evidence: docs/spec-basic-frelive.md, evidence/frestack_probe.out.
 fn_fre:
-                call    factyp_is2
-                cp      3
+                rst     $28
                 jr      z,fre_pool
                 ld      hl,2                ; what waits here and not on the references
                 add     hl,sp
@@ -1059,7 +1028,7 @@ fn_pdl:                                     ; PDL(n): 0..255 paddle dial positio
                 ld      b,13                ; 1..12
                 call    fn_max
                 or      a
-                jp      z,gb_illegal
+                jp      z,err_illegal
                 call    GTPDL
                 jp      ev_ret_e
 fn_pad:                                     ; PAD(n): touch panel read
@@ -1186,8 +1155,8 @@ ecpst_zero:                                 ; shared tail: FAC := float zero, DE
 ; Int path: magnitude; -32768's fits no int16 and is a single (int_pos). Float path: clear FAC's
 ; sign bit in place (0's is already clear); FACTYP untouched.
 fn_abs:
-                call    fn_num
-                jr      nz,evabs_float
+                call    num_only
+                jp      p,evabs_float
                 ex      de,hl
                 call    abs16
                 ex      de,hl
@@ -1202,8 +1171,8 @@ evabs_float:
 
 ; --- fn_sgn: SGN(x) -> -1/0/+1, always int (FACTYP:=2) ---
 fn_sgn:
-                call    fn_num
-                jr      z,evsgn_int
+                call    num_only
+                jp      m,evsgn_int
                 ld      a,(FAC)
                 or      a
                 jr      z,evsgn_zero
@@ -1232,8 +1201,8 @@ evsgn_done:
 ; fp_trunc truncates toward 0; if a fraction was dropped and x was negative, one
 ; more subtraction of 1 makes it a floor.
 fn_int:
-                call    fn_num
-                ret     z                   ; already int: INT(x)=x
+                call    num_only
+                ret     m                   ; already int: INT(x)=x
                 call    dac_dbl
                 ld      a,(DAC)
                 push    af                  ; [the sign]
@@ -1247,8 +1216,8 @@ fn_int:
 ; --- fn_fix: FIX(x) -> truncate toward 0, same FACTYP as x ---
 ; Never needs INT's adjustment.
 fn_fix:
-                call    fn_num
-                ret     z
+                call    num_only
+                ret     m
                 call    dac_dbl
                 call    fp_trunc            ; CF ignored -- FIX never adjusts
                 jp      evconv_pack_same_type
@@ -1297,16 +1266,13 @@ ev_f_varptr:
                 cp      '#'
                 jp      z,varptr_chan
                 call    is_letter           ; the argument must be a variable name
-                jp      nc,ev_f_empty
+                jp      nc,err_syntax
                 ; VARPTR(A$) must return the string descriptor address ([len][ptr],
                 ; entry+3 of the stride-6 string-scalar layout), not a numeric entry.
                 call    vnk_paren           ; BC = the name, HL past it; Z: `(` follows
                 jr      z,vptr_arr          ; an element, made by reading it as in a plain expression
                 push    hl
                 call    var_find_typed      ; FIND, never allocate. NC = not set
-                inc     hl
-                inc     hl
-                inc     hl                  ; HL = value field (entry+3)
                 ex      de,hl               ; DE = the value-field address
                 pop     hl
                 jr      nc,vptr_unset       ; unset -> Illegal function call
@@ -1332,7 +1298,7 @@ vptr_unset:
                 ; out-of-range subscript is evaluated while parsing, so
                 ; `DIM Z(2):A=VARPTR(Z(9)` is ERR 9 and outranks the missing ')'.
                 call    vptr_close
-                jp      ev_f_ifc
+                jp      err_illegal
 
 ; --- ev_f_base: stub, assembled only when graphics is not resident ---
 ; The shipping BASE(n) is ev_f_base in basic/graphics.asm; `IF !G8_RESIDENT`
@@ -1342,7 +1308,7 @@ vptr_unset:
 ev_f_base:
                 rst     $10
                 cp      '('
-                jp      nz,ev_f_empty
+                jp      nz,err_syntax
                 call    ev_f_paren          ; evaluated and discarded
                 jp      ret_de0             ; BASE is left out: a 0 result (no fabricated address)
     ENDIF
@@ -1393,15 +1359,4 @@ udiv_next:
                 jr      nz,udiv_lp
                 ret
 
-; --- set_factyp2 / factyp_is2: the two FACTYP idioms as calls ---
-; set_factyp2 returns with A = 2 (FACTYP := 2); factyp_is2 returns A = FACTYP and
-; Z iff it is 2.
-set_factyp2:
-                ld      a,2
-                ld      (FACTYP),a
-                ret
-factyp_is2:
-                ld      a,(FACTYP)
-                cp      2
-                ret
 

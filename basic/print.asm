@@ -44,7 +44,7 @@ ex_lprint:
                 ld      (PRTFLG),a
                 ld      a,(hl)
                 cp      '#'
-                jp      z,stmt_error        ; ERR 2, and nothing printed
+                jp      z,err_syntax        ; ERR 2, and nothing printed
                 jr      exp_loop
 
                 ; PRINT #n, … (file form): redirect the item loop to the channel.
@@ -75,7 +75,7 @@ exp_loop:
                 cp      ';'
                 jr      z,exp_semi
                 cp      ','
-                jp      z,exp_comma
+                jr      z,exp_comma
                 ; TAB( and SPC( are PRINT-item dispatch, not $FF factors: they appear
                 ; here and nowhere in ev_f, so `X=TAB(5)` and `IF TAB(5)=0` are a
                 ; Syntax error with no extra code (the token falls off the end of
@@ -90,8 +90,7 @@ exp_loop:
                 jp      z,exp_spc
                 call    eval_any            ; the item, a number or a string
                 push    hl                  ; the token cursor
-                ld      a,(FACTYP)
-                cp      3
+                rst     $28
                 jr      nz,exp_num
                 call    print_strval_rel    ; print, then pop the item's temp
                 pop     hl
@@ -112,12 +111,11 @@ exp_stmt_end:
                 dec     hl
                 rst     $10
                 jr      z,exp_done          ; a trailing ';' -> no newline
-                jp      exp_loop
+                jr      exp_loop
 exp_nl_stmt:
                 call    print_crlf
 exp_done:                                   ; HL on the ':' or the line's end
-                call    out_scr
-                ret
+                jp      out_scr
 exp_comma:
                 inc     hl
                 call    print_comma_zone    ; pad to the next 14-column zone
@@ -205,7 +203,7 @@ cas_say:
                 call    print_string
                 ld      hl,FILNM2
                 call    print_string
-                jp      print_crlf
+                jr      print_crlf
                 include "basic/pubent-coord.inc"
 
 ; a PRINT item (ems_print): print it, then release it

@@ -219,7 +219,7 @@ def main():
                     continue
                 cf, zb = got["CF"], got["ZB"]
                 # ZB_HOST ($FD09 = slot 0-0's own page-0 SLTWRK entry, "ZB"): zerobas BASIC's host marker, written
-                # by boot_wa (C-BIOS integration step 1, Joost 2026-11-27). Pinned, not compared: zerobas MUST carry
+                # at BASIC's start (C-BIOS integration step 1, Joost 2026-11-27). Pinned, not compared: zerobas MUST carry
                 # it, the CF-3300 must NOT; the rest of SLTWRK is compared as before.
                 mk = {s: strip_marker(r) for s, r in (("CF", cf), ("ZB", zb))}
                 if mk != {"CF": False, "ZB": True}:

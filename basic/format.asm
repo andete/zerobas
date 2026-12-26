@@ -53,7 +53,7 @@ exn_next:
                 ld      a,l
                 cp      low (SLTATR + 64)
                 jr      nz,exn_slot
-                jp      stmt_error
+                jp      err_syntax
 exn_taken:
                 pop     de                  ; [text]
                 ret

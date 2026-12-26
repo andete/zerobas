@@ -120,6 +120,9 @@ crt_rows:                                   ; A := CRTCNT + CNSDFG; flags; HL ke
 ; DE is no part of a real number: who wants an integer converts it (fac_to_int_strict,
 ; fac_to_int_addr, flt_to_int16). Tenants with page 1 switched out come here, so this stays
 ; in the low region. Clobbers A.
+set_factyp2:                                ; the value in hand is an integer. Out: A = 2
+                ld      a,2
+                jr      fac_is_typ
 fac_is_dbl:
                 ld      a,8
 fac_is_typ:
@@ -253,15 +256,11 @@ fac_to_int_addr:
 fac_to_int_strict:
                 ld      c,0
 fac_to_int_go:
-                call    fn_num
-                ret     z
-                cp      3
-                jp      z,type_mismatch_set
+                call    num_only
+                ret     m
                 call    domain_convert_core
                 ret     nc
-                ld      a,6                 ; raised at once, before FACTYP := 2, so the
-                                            ; error sees the operand's own VALTYP
-                jp      raise_now
+                jp      err_overflow        ; raised at once: the error sees the operand's own VALTYP
 
 ; --- eval_addr: eval, then fac_to_int_addr. HL = cursor in, advanced on return; DE = checked
 ; address-domain value. The argument parse shared by POKE and VPOKE (basic/poke.asm,
@@ -294,13 +293,10 @@ fac_to_int_strict_reset:
 ; bytes stand as they are, so DAC is still that single too. Clobbers A, B, C, DE, HL.
 dac_dbl:
                 ld      hl,DAC
-                ld      a,(FACTYP)
-                cp      8
-                ret     z
-                cp      2
-                jr      z,dbl_int
-                cp      3
-                jp      z,type_mismatch_set
+                rst     $28
+                ret     nc
+                jp      m,dbl_int
+                jp      z,err_type
                 jr      dbl_tail
 ; --- dbl_int: the 8 bytes at HL := DE (an int16) as a double. Clobbers A, B, C, DE, HL.
 dbl_int:
@@ -327,7 +323,7 @@ dbl_uint:
 op_right:
                 ld      a,(FACTYP)
                 cp      3
-                jp      z,type_mismatch_set
+                jp      z,err_type
                 ld      hl,DAC
                 ld      bc,ARG
 ; --- opd_dbl: the 8 bytes at BC := a number as a double: A = its type, DE = an integer, HL -> a real one's bytes.
@@ -371,8 +367,7 @@ int_pos:
 sng_32768:
 uint_sng:
                 call    flt_ret_uint        ; its first four bytes are the single's
-                ld      a,4
-                jp      fac_is_typ
+                jr      fac_is_sng
 flt_ret_uint:
                 ld      hl,DAC
                 xor     a
@@ -388,6 +383,7 @@ fac_to_sng:
                 call    dac_dbl
 dac_sng:
                 call    sng_round
+fac_is_sng:
                 ld      a,4
                 jp      fac_is_typ
 ; --- sng_round: the first four bytes of the double in DAC := it as a single.
@@ -677,8 +673,7 @@ sdivmod:
                 push    af
                 ld      a,b
                 or      c
-                ld      a,11
-                jp      z,raise_now         ; by 0, at once
+                jp      z,err_div0
                 push    de
                 ld      h,b
                 ld      l,c

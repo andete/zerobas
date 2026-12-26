@@ -3,8 +3,8 @@
 
 ; usr.asm -- DEF USR[n]=addr (statement) and USR[n](arg) (expression function), and
 ; the DEFINT / DEFSNG / DEFDBL / DEFSTR type statements (ex_deftype, which have their
-; own tokens). ex_def hands DEF FN to basic/deffn.asm. clear_usrtab, which sets the
-; ten USR vectors at boot, is also here.
+; own tokens). ex_def hands DEF FN to basic/deffn.asm. The start (basic/interp.asm) sets the
+; ten USR vectors.
 ;
 ;   DEFUSR[n] = <addr>      ; store a machine-code entry address (USR0..USR9)
 ;   x = USR[n](<arg>)       ; call that routine; the non-,R way a loader stub
@@ -27,32 +27,6 @@
 ; Clean-room: original code; DEF USR / USR *semantics* from the public MSX-BASIC
 ; language reference; tokens from Table 2.20; USRTAB from C-BIOS sysvars. No
 ; disassembly.
-
-; --- clear_usrtab: the 10 USR vectors at boot ------------------------------
-; Every vector points at $475A, the "Illegal function call" entry (usr_fcerr,
-; basic/vars.asm), as the VG-8020 holds them at power-on: an unset USR is ERR 5.
-; A vector set to 0 by `DEFUSR=0` is still jumped to (a $0000 jump resets the MSX).
-; Called from init.
-; Evidence: probes/basic/basic_probe_usr.py, evidence/usrdac_probe.py, evidence/usrdef_run.out.
-clear_usrtab:
-                ; The `:` before the direct-mode buffer: with the 0 before the first line (interp.asm) the bytes
-                ; SAVTXT names at a line's start, as MS-BASIC keeps it (rp_ran, basic/program.asm).
-                ld      a,':'
-                ld      (KBFMIN),a
-                ; ASPCT1 / ASPCT2 read $100 / $100 on the VG-8020 from the prompt on
-                ; (GTASPC returns them; C-BIOS never sets them).
-                ld      hl,$0100
-                ld      (ASPCT1),hl
-                ld      (ASPCT2),hl
-                ld      hl,USRTAB
-                ld      b,10
-cut_lp:
-                ld      (hl),low usr_fcerr
-                inc     hl
-                ld      (hl),high usr_fcerr
-                inc     hl
-                djnz    cut_lp
-                ret
 
 ; --- ex_def: DEF USR[n] = <addr> -------------------------------------------
 ; HL -> the DEF token. `DEF USR` (USR is its own token, $DD) stores a machine-code
@@ -120,11 +94,7 @@ ur_str:                                     ; a string result: DAC+2 = its descr
     IF BASICINT_PINS
                 ds      $542F - $, $00
 zb_frmqnt:
-                call    eval
-                push    hl
-                call    fac_to_int_addr     ; DE = the address; outside the range: Overflow
-                pop     hl
-                ret
+                jp      eval_addr
 ; $5439: the value in DAC, of type VALTYP; out: HL = it as an address. Errors as FRMQNT's. The MSX2's sub-ROM calls it.
 ; Evidence: evidence/mainentry_probe.out (the same on MSX1).
                 ds      $5439 - $, $00
@@ -142,14 +112,13 @@ ev_usr:
                 push    af                  ; save index
                 call    skip_spaces
                 cp      '('
-                jp      nz,ev_f_empty       ; a bare `A=USR` / `USR1` / `USR+1` is Syntax error
+                jp      nz,err_syntax       ; a bare `A=USR` / `USR1` / `USR+1` is Syntax error
                 call    ev_f_paren          ; the argument, of either type
                 ; The argument's type travels to the routine; usr_ret decides the result's
                 ; type from VALTYP. A string goes as DAC+2 = its [len][ptr] descriptor (for a
                 ; variable its own one), as on the VG-8020.
                 ; Evidence: evidence/usrstr_measure.out.
-                ld      a,(FACTYP)
-                cp      3
+                rst     $28
                 jr      nz,evu_go
                 ld      de,(STRPTR)
                 ld      (DAC+2),de
@@ -174,13 +143,9 @@ evu_go:
     IF VALTYP_PUB != FACTYP
                 db      VALTYP_PUB_IS_NOT_FACTYP__USR_CALL_MUST_STORE_IT
     ENDIF
-                call    factyp_is2          ; A = FACTYP, Z iff an int (F as `cp 2`)
-                jr      nz,uc_go            ; a float/string is already in DAC (FAC is DAC,
-                                            ; sysvars.inc); A = FACTYP = 3, 4 or 8
-                ld      hl,0
-                ld      (DAC),hl            ; DAC+0..1 = 0, as the VG-8020
-                ld      (DAC+2),de          ; the integer argument
-uc_go:                                      ; VALTYP_PUB = FACTYP ($F663): A is published
+                ld      a,(FACTYP)
+                cp      2
+                call    z,zf_int            ; an integer: into DAC; A = VALTYP ($F663) for the routine
                 ld      hl,DAC              ; HL = DAC on entry
                 ld      de,usr_ret          ; continuation after the routine RETs
                 push    de
@@ -220,7 +185,7 @@ edt_item:
 edt_fill:
                 ld      a,d
                 sub     e
-                jp      c,stmt_error
+                jp      c,err_syntax
                 inc     a
                 ld      b,a
                 push    hl

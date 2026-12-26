@@ -210,7 +210,7 @@ def run():
     # D-TRAPCOST (2026-11-05): var_find_typed walks [VARTAB, ARYTAB) in the main
     # ROM when no FN call is live (basic/varfind.asm). A hand-built chain: the same
     # name at three types (each a distinct key), a STRING entry (stride 6, not 4),
-    # names sharing name0, then lookups that must land on each entry's base, and
+    # names sharing name0, then lookups that must land on each entry's value, and
     # misses that must not land anywhere -- including a key whose name matches an
     # entry under another type.
     base = 0xA000
@@ -221,7 +221,7 @@ def run():
     for n0, n1, ty in chain:
         width = 3 + ty
         m.poke(addr, bytes([ty, n0[0], n1]) + bytes(range(1, width - 2)))
-        at[(n0[0], n1, ty)] = addr
+        at[(n0[0], n1, ty)] = addr + 3
         addr += width
     m.poke_w(s["ARYTAB"], addr)
     bad = []

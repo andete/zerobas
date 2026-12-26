@@ -5172,7 +5172,7 @@ evidence/usrdac_after.out	30a03764a805				unknown
 evidence/usrdac_fac.out	6824edd84dbb				unknown	
 evidence/usrdac_probe.py	30a03764a805				n/a	
 evidence/usrdef_gate.out	457c63894644				unknown	
-evidence/usrdef_run.out	457c63894644	probes/basic/basic_probe_usr.py			inferred	cite:basic/usr.asm
+evidence/usrdef_run.out	457c63894644	probes/basic/basic_probe_usr.py			inferred	cite:basic/interp.asm
 evidence/usrstr_measure.bas	72bf01c695f8				n/a	
 evidence/usrstr_measure.out	72bf01c695f8				unknown	
 evidence/usrstr_probe.bas	72bf01c695f8				n/a	

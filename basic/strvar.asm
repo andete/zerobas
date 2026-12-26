@@ -63,7 +63,7 @@ str_eval_maybe_inputd:
                 ; references). It reuses the file form's loop: with PTRFIL 0
                 ; sid_byte takes a key. No file, so no fch_check.
                 cp      ')'
-                jp      nz,ev_f_empty        ; anything else after the count: Syntax error
+                jp      nz,err_syntax        ; anything else after the count: Syntax error
                 inc     hl                  ; HL past ')'
                 pop     af                  ; n
                 ld      de,(PTRFIL)
@@ -88,14 +88,8 @@ sid_filef:
                 cp      1
                 jr      z,sid_ok
                 cp      4
-                ld      a,55                ; input past end
-                jr      nz,sid_raise
+                jp      nz,gp_past_eof
                 call    rnd_ext             ; 61, or a cartridge's file
-                jr      sid_ok
-sid_badmode:                                ; EOF() raises here too
-                ld      a,61                ; bad file mode (RANDOM)
-sid_raise:
-                jp      raise_error         ; no `pop hl` -- raise_error resets SP
 sid_ok:
                 ; PTRFIL names this file while it is read and what it named before after that: the INPUT$ of a
                 ; PRINT#1,INPUT$(1,#2) leaves the PRINT# in file 1.
@@ -116,14 +110,13 @@ sid_read:                                   ; A = n; [PTRFIL] [the cursor]
                 ; `INPUT$(0,#1)` with #1 not open is 59 on both.
                 ; Evidence: probes/disk/disk_probe_inputdn.py.
                 or      a
-                jp      z,gb_illegal        ; 5 (raise_error resets SP)
+                jp      z,err_illegal        ; 5 (raise_error resets SP)
                 ; The result is a TEMP in string space, allocated before a byte is
                 ; taken (as INKEY$ does, and the reference): with no room it raises 14
                 ; and leaves the typed keys queued (`CLEAR 10:A$=INPUT$(30)` on the
                 ; VG-8020 answers 14 without consuming them).
                 ; Evidence: evidence/inpoom_probe.out.
                 call    str_temp_alloc      ; A = n -> HL = the temp, DE = its body
-                ld      (STRPTR),hl
                 ld      b,(hl)              ; B = n, the temp's [len]
                 ex      de,hl               ; HL = the body
 sidr_lp:

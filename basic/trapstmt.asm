@@ -1,12 +1,10 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
-; trapstmt.asm -- main's low region: the event-trap statements. ON STOP / SPRITE /
-; STRIG / KEY / INTERVAL GOSUB, INTERVAL ON|OFF|STOP, STRIG(n) ON|OFF|STOP,
+; trapstmt.asm -- main's low region: the event-trap statements but ON's: INTERVAL ON|OFF|STOP, STRIG(n) ON|OFF|STOP,
 ; KEY(n) ON|OFF|STOP. The trap machinery (the per-statement poll check_traps, the
 ; ISR side, ZTRAP's helpers) lives elsewhere; only the statements that arm it are here.
 ;
-; ENTRY. ex_on (basic/program.asm) reaches ex_on_stop / ex_on_sprite / ex_on_key /
-; ex_on_strig / ex_on_interval, ex_ff_stmt reaches ex_strig_stmt / ex_interval, with
+; ENTRY. ex_ff_stmt (basic/program.asm) reaches ex_strig_stmt / ex_interval, with
 ; HL as those stubs pass it and the stack as the statement entered (exec_stmt's
 ; contract). ex_key_stmt is a continuation: the overflow ROM's scr_key (overflow/scrstmt.asm) returns
 ; it in DE with HL on the `(`, and main's exs_tail does `push de / ret`.
@@ -14,7 +12,7 @@
 ; CLEAN-ROOM: own-design (basic/PROVENANCE.md); the statement forms and their
 ; errors are the black-box measurements the trap specs cite (docs/spec-traps-*.md).
 
-; tt_entry_paren / tt_eostr_store compute &ZTRAP[i] in 8 bits (ZTRAP + 3*i):
+; tt_entry_paren and ON's on_event (basic/program.asm) compute &ZTRAP[i] in 8 bits (ZTRAP + 3*i):
 ; the 18-entry table must not cross a 256-byte page.
     IF (ZTRAP & $FF) + 3*17 + 2 > $FF
                 db      TT_ZTRAP_CROSSES_A_PAGE
@@ -23,107 +21,15 @@
                 db      TT_ZTRAP_ENTSZ_IS_NOT_3
     ENDIF
 
-; --- ON STOP / ON SPRITE GOSUB [<line>] ----------------------------------------
-ex_on_stop:
-                ld      de,ZTRAP+ZTI_STOP*ZTRAP_ENTSZ+1
-    IF TRAPS_T4
-                jr      tt_eos_common
-ex_on_sprite:
-                ld      de,ZTRAP+ZTI_SPRITE*ZTRAP_ENTSZ+1
-    ENDIF
-tt_eos_common:
-                rst     $10
-tt_eos_gosub:                               ; HL on GOSUB, DE = the entry's address
-                rst     $08
-                db      GOSUB_TOKEN
-                push    de
-                call    tt_line_link
-                jr      c,tt_eos_store
-                ld      de,0
-tt_eos_store:
-                ex      (sp),hl             ; HL = &entry.handler, the cursor stacked
-                ld      (hl),e
-                inc     hl
-                ld      (hl),d
-                pop     hl                  ; HL = the cursor
-                ret                         ; continue the same line
-
-; --- tt_line_link: an optional `$0E,lo,hi` line ref ------
-; CF=1 + DE = the handler's LINK; CF=0 when no line ref follows; ERR 8 (undefined
-; line) raised by goto_find.
-tt_line_link:
-                ld      a,(hl)
-                call    is_lref
-                jr      z,ttl_have
-                or      a                   ; not a line ref -> CF = 0
-                ret
-ttl_have:
-                call    lref_bc             ; BC = the handler line, HL past it
-                push    hl
-                call    goto_find
-                ex      de,hl               ; DE = the handler's LINK
-                pop     hl
-                scf
-                ret
-
     IF TRAPS_T5
 ; --- INTERVAL ON | OFF | STOP ---------------------------------------------------
 ex_interval:
                 call    skip_spaces         ; A = (HL)
                 call    tt_onoff            ; A = the ZTS_ state, DE = past the sub-keyword
-                push    de                  ; the exec-continue cursor
                 ld      hl,ZTRAP+ZTI_INTERVAL*ZTRAP_ENTSZ
                 jp      trap_state_done     ; set_state, then the rest of the line
 
     ENDIF
-
-; --- ON STRIG GOSUB [<l0>][,<l1>...] / ON KEY GOSUB <l1>[,<l2>...] ----------------
-    IF TRAPS_T3
-ex_on_key:
-                ld      bc,10*256+0         ; B = slot limit, C = slot index 0..9
-                jr      tt_trap_in
-    ENDIF
-ex_on_strig:
-                ld      bc,5*256+0          ; B = slot limit, C = slot index 0..4
-tt_trap_in:
-                rst     $10
-                rst     $08
-                db      GOSUB_TOKEN
-tt_eostr_lp:
-                call    skip_spaces
-                push    bc                  ; tt_line_link clobbers BC (find_line_bc)
-                call    tt_line_link
-                pop     bc                  ; pop does not disturb CF
-                jr      c,tt_eostr_store
-                ld      de,0                ; empty slot -> CLEAR this trigger's handler
-tt_eostr_store:
-                push    hl
-                ld      a,c
-                bit     3,b                 ; B = 10: ON KEY -- KEY n at entry n-1 = C
-                jr      nz,tt_eostr_idx     ;   (the reference's TRPTBL order)
-                add     a,ZTI_STRIG0        ; STRIG n at ZTI_STRIG0 + n
-tt_eostr_idx:                               ; A = the ZTRAP index
-    IF ZTI_KEY1 != 0
-                db      TT_EOSTR_ASSUMES_KEY1_AT_ENTRY_0
-    ENDIF
-                ld      l,a
-                add     a,a
-                add     a,l                 ; 3 * index (the assert above: no carry)
-                add     a,low (ZTRAP+1)     ; -> the handler field, DE (the LINK) kept
-                ld      l,a
-                ld      h,high ZTRAP
-                ld      (hl),e
-                inc     hl
-                ld      (hl),d
-                pop     hl                  ; HL = cursor
-                inc     c
-                call    skip_comma          ; another slot?
-                ret     nz
-                ld      a,c
-                cp      b                   ; slots 0..B-1 only
-                jp      nc,trap_syntax      ; a 6th STRIG slot -> trappable ERR 2
-                jr      tt_eostr_lp
-
 
 ; --- KEY(n) ON | OFF | STOP -------------------------------------------------------
 ; A continuation: the overflow ROM's scr_key (overflow/scrstmt.asm) peeks the `(` after KEY and
@@ -136,7 +42,7 @@ ex_key_stmt:
                 call    get_byte_arg        ; A = E = n
                 dec     a                   ; 1..10 -> slot 0..9; KEY(0) wraps to 255
                 cp      10
-                jp      nc,gb_illegal       ; KEY(0) and KEY(11..255) -> ERR 5
+                jp      nc,err_illegal       ; KEY(0) and KEY(11..255) -> ERR 5
                 push    af                  ; [slot] -- A is also the entry index (ZTI_KEY1 = 0)
                 call    tt_entry_paren      ; HL = the entry, DE = the cursor, A = the state
                 pop     bc                  ; B = the slot
@@ -173,13 +79,25 @@ tt_entry_paren:
                 add     a,low ZTRAP
                 ld      e,a
                 ld      d,high ZTRAP        ; DE = the entry pointer, kept to the end
-; tt_onoff -- ON | OFF | STOP at HL -> A = the state, HL = DE on entry, DE = the
-; cursor past the sub-keyword; anything else is ERR 2. INTERVAL calls it too.
                 rst     $08
                 db      ')'
+; tt_onoff: A = the word at HL: ON, OFF or STOP -> A = the state (ZTS_ON, ZTS_OFF, ZTS_STOP), DE = the cursor behind it,
+; HL = DE as it was. Anything else is a Syntax error. Clobbers B. STOP, SPRITE, INTERVAL and MOTOR come in here.
 tt_onoff:
-                call    onoff_decode        ; A = the state; CF=0 on junk (DE kept)
-                jp      nc,trap_syntax      ; bare `STRIG(n)` / `KEY(n)` -> ERR 2
-                inc     hl                  ; consume the ON/OFF/STOP sub-keyword
+                ld      b,ZTS_OFF
+                cp      OFF_TOKEN
+                jr      z,tto_got
+                inc     b
+                cp      ON_TOKEN
+                jr      z,tto_got
+                inc     b
+                cp      STOP_TOKEN
+                jp      nz,err_syntax
+tto_got:
+                ld      a,b
+                inc     hl
                 ex      de,hl
                 ret
+    IF ZTS_ON != ZTS_OFF+1 || ZTS_STOP != ZTS_ON+1
+                db      TT_ONOFF_COUNTS_THE_STATES
+    ENDIF

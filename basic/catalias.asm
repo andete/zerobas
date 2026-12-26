@@ -2,8 +2,7 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 ; catalias.asm -- small routines of main page 1, reached by `call` only, included from
 ; basic/main.asm in front of the $6CF3 pin: set_errflg (calls the error hook H.ERRO, then
-; stores ERR), brk_release (waits for Ctrl-STOP to be released), boot_wa (seeds work-area
-; cells at cold start: the cassette tables from bw_cas, LINL40, CLIKSW), set_clmlst (CLMLST
+; stores ERR), brk_release (waits for Ctrl-STOP to be released), set_clmlst (CLMLST
 ; from LINLEN) and scr_call (calls the SCRSTMT tenant for SCREEN / COLOR / WIDTH / KEY /
 ; DELETE / AUTO / RENUM). Clean-room: own design, no reference code read.
 
@@ -51,32 +50,6 @@ brk_release:
                 ld      (INTFLG),a
                 ret
 ; ---------------------------------------------------------------------------------------
-; Two published work-area cells BASIC keeps on the VG-8020 and the CF-3300 (measured as a
-; black box):
-;   CLIKSW ($F3DB) = 1 at power-on -- the key click switch (`SCREEN ,,n` moves it after);
-;   CLMLST ($F3B2) = 14 at power-on, and recomputed by SCREEN / WIDTH from LINLEN:
-;     LINLEN - LINLEN MOD 14 - 14: WIDTH 40 / 37 / 32 -> 14, WIDTH 20 -> 0, WIDTH 13 -> 242.
-;   INITXT does not recompute it (a POKEd 99 survives on both references): BASIC does.
-; boot_wa: called from interp.asm's cold start, before the cartridge scan (a cartridge's
-; INIT already sees these values there, as LINL40 37). Clobbers AF, BC, DE, HL.
-; Evidence: evidence/clmlst_probe1.out.
-boot_wa:
-                ; The cassette tables as both references hold them from power-on: CS120 ($F3FC)
-                ; 53 5C 26 2D 0F, CS240 25 2D 0E 16 1F, and the active LOW / HIGH / HEADER
-                ; ($F406) a copy of CS120.
-                ; Evidence: evidence/cstables.out.
-                ld      hl,bw_cas
-                ld      de,$F3FC
-                ld      bc,15
-                ldir
-                ld      hl,ZB_HOST_SIG      ; marks zerobas BASIC as the host, for the disk ROM
-                ld      (ZB_HOST),hl        ; (before the scan runs its INIT)
-                ld      a,':'
-                ld      (ENDPRG),a          ; and four zeros: a line with nothing on it
-                ld      a,37
-                ld      (LINL40),a
-                ld      a,1
-                ld      (CLIKSW),a
 ; set_clmlst: CLMLST := 14 less than the last multiple of 14 in LINLEN; -14 below 14 columns. Clobbers A, B, F.
 ; Evidence: evidence/scrstmt2_probe.out; the VG-8020 too.
     IF NOT DEFINED MSX2_BASIC
@@ -90,11 +63,8 @@ scl_zone:
                 add     a,b
                 sub     27
                 ld      (CLMLST),a
-    ENDIF                                   ; (the MSX2's sub-ROM sets it)
                 ret
-bw_cas:         db      $53, $5C, $26, $2D, $0F         ; CS120: LOW, HIGH, HEADER
-                db      $25, $2D, $0E, $16, $1F         ; CS240
-                db      $53, $5C, $26, $2D, $0F         ; active = CS120
+    ENDIF                                   ; (the MSX2's sub-ROM sets it)
 ; scr_call: program.asm's SCREEN / COLOR / WIDTH / KEY / DELETE / AUTO / RENUM call into the
 ; SCRSTMT tenant, then CLMLST after SCREEN and WIDTH only (a CLMLST a program POKEd stays
 ; through COLOR / KEY). In: C = the token. Out: DE / HL, the tenant's.

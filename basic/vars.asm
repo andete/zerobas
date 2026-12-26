@@ -6,7 +6,7 @@
 ; What is here: the variable-name scan (var_name_key reads a name and its type
 ; suffix into a two-character key plus a type; is_ident_cont); a statement's target and
 ; its stores (ptr_get, tgt_parse, str_target_parse, inp_store); deftbl_lookup;
-; parse_lineno; and the resets (rnd_reset, clear_vars).
+; parse_lineno; and the reset (clear_vars).
 ;
 ; The variable table's layout and its search are in basic/varfind.asm and basic/varwalk.inc.
 ;
@@ -41,36 +41,26 @@
 ; (docs/spec-basic-namspc.md).
 ; The character set is unchanged: `.` is not accepted here (the tokeniser and
 ; executor charsets differ, see PROVENANCE.md), so `B .5` stays a Syntax error.
-; Plain range compares rather than skip_spaces + is_letter + a digit test;
 ; skip_spaces is called only on a space or below.
 is_ident_cont:
                 ld      a,(hl)
                 cp      ' '+1
                 call    c,skip_spaces       ; A = the first other byte, HL on it
                 cp      '0'
-                jr      c,iic_no
+                jr      c,iic_letter
                 cp      '9'+1
-                ret     c                   ; digit -> CF set
-                cp      'A'
-                jr      c,iic_no
-                cp      'Z'+1
-                ret     c                   ; upper-case letter -> CF set
-                cp      'a'
-                jr      c,iic_no
-                cp      'z'+1               ; lower-case letter -> CF set
-                ret
-iic_no:
-                or      a                    ; CF clear
-                ret
+                ret     c
+iic_letter:
+                jp      is_letter
 
-; --- lineno_read: the line number at HL -> BC; HL behind its last digit, blanks between them passed over. It takes no digit
-; that would make it more than 65529 (LINENO_CEIL). DE is kept, A changes.
+; --- lineno_read: the line number at HL -> DE; HL behind its last digit, blanks between them passed over. It takes no digit
+; that would make it more than 65529 (LINENO_CEIL). BC is kept, A changes.
 lineno_read:
-                ld      bc,0
+                ld      de,0
 lnr_next:
                 push    hl
                 ld      hl,-LINENO_ACC_STOP
-                add     hl,bc
+                add     hl,de
                 pop     hl
                 ret     c
                 push    hl                  ; its end, if no digit follows
@@ -80,28 +70,23 @@ lnr_next:
                 jr      nc,lnr_end
                 inc     hl
                 ex      (sp),hl
-                push    de
-                ld      d,b
-                ld      e,c
                 call    de_x10
-                ld      b,d
-                ld      c,e
-                pop     de
                 pop     hl
                 jr      lnr_next
 lnr_end:
                 pop     hl
                 ret
 
-; --- parse_lineno: a stored line's own number -> BC, HL at the line's text. One blank behind the number belongs to it, not behind
+; --- parse_lineno: a stored line's own number -> DE, HL at the line's text. One blank behind the number belongs to it, not behind
 ; line 0; with nothing but blanks behind it the line has no text. AUTO's `*` is not part of the line either.
 parse_lineno:
                 call    lineno_read
                 push    hl
                 call    skipsp_test
-                pop     de
+                pop     bc
                 ret     z                   ; HL on the line's 0
-                ex      de,hl
+                ld      h,b
+                ld      l,c
                 ld      a,(AUTFLG)
                 cp      '*'
                 jr      nz,pl_blank
@@ -112,8 +97,8 @@ pl_blank:
                 ld      a,(hl)
                 cp      ' '
                 ret     nz
-                ld      a,b
-                or      c
+                ld      a,d
+                or      e
                 ret     z
                 inc     hl
                 ret
@@ -145,7 +130,7 @@ newstt:
 ;      advanced past the whole name + any type-suffix char. Clobbers A.
 ; The name may contain spaces at any position; on the no-suffix path HL comes back
 ; past the name's trailing spaces too (the skip in is_ident_cont runs before
-; vnk_more decides the name has ended). The suffix path (vnk_eat) does not skip, so
+; vnk_more decides the name has ended). Behind a type suffix nothing is skipped, so
 ; tgt_parse's own skip_spaces is still needed for `A$ (1)`.
 ; In the crunched stream a name's letters are already upcased and its digits are
 ; kept verbatim (see the tokeniser's identifier path), so this walks plain ASCII.
@@ -157,12 +142,7 @@ var_name_key:
                 ld      c,0                 ; name1 default (single-char name)
                 call    is_ident_cont       ; skips spaces first
                 jr      nc,vnk_suffix       ; so `A B` gives name1 = 'B'
-                call    is_letter
-                ; is_letter preserves A and is_ident_cont only compares, so a digit
-                ; second char is still in A: no reload.
-                jr      nc,vnk_set2         ; digit second char -> verbatim, no upcase
-                call    upcase
-vnk_set2:
+                call    upcase              ; a digit stays as it is
                 ld      c,a                 ; name1
                 inc     hl
 vnk_more:
@@ -173,41 +153,33 @@ vnk_more:
 ; vnk_suffix: resolve the type into (VARTYPE) (sysvars.inc). `%` `!` `#` `$` are eaten;
 ; with no suffix HL stays on the following char.
 vnk_suffix:
-                ld      a,(hl)              ; optional type suffix
-                cp      '%'
-                jr      z,vnk_pct
-                cp      '!'
-                jr      z,vnk_bang
-                cp      '#'
-                jr      z,vnk_hash
-                cp      '$'
-                jr      z,vnk_dollar
-                ; No suffix: the type is the DEFtbl default for name0 (B, kept through
-                ; the name walk). deftbl_lookup preserves BC/DE/HL.
-                call    deftbl_lookup       ; A = DEFtbl default for name0 (B)
-                ld      (VARTYPE),a         ; a DEFSTR letter gives 3, a string
-                ret                         ; HL not advanced
-vnk_pct:
-                ld      a,2
-                jr      vnk_type_eat
-vnk_bang:
-                ld      a,4
-                jr      vnk_type_eat
-vnk_hash:
-                ld      a,8
-                jr      vnk_type_eat
-vnk_dollar:
-                ; `$` stores DEFTBL_STR, the code a DEFSTR'd unsuffixed name already
-                ; carries, so every reader handles it the same way: `NEXT A$` matches no
-                ; FOR frame, `FOR A$=` shares the DEFSTR guard, and a `$` name in a
-                ; numeric factor gives Type mismatch (both references;
-                ; docs/spec-basic-forvar.md §4.2).
-                ld      a,DEFTBL_STR
-vnk_type_eat:                               ; shared tail: A = the type
-                ld      (VARTYPE),a
-vnk_eat:
+                ld      a,(hl)
+                sub     '!'
+                cp      5
+                jr      nc,vnk_default
+                push    hl
+                add     a,low vnk_types
+                ld      l,a
+                ld      h,high vnk_types
+                ld      a,(hl)
+                pop     hl
                 inc     hl
+                or      a
+                jr      nz,vnk_type
+                dec     hl                  ; a `"` is no suffix
+vnk_default:
+                call    deftbl_lookup       ; the DEFtbl default for name0 (B); BC, DE and HL kept
+vnk_type:
+                ld      (VARTYPE),a
                 ret
+; The types of `!`, `"`, `#`, `$`, `%`. `$` gives what a DEFSTR letter has, so every reader handles both the same way.
+    IF (low $) > 251
+                ds      256 - (low $), $00
+    ENDIF
+vnk_types:      db      4,0,8,DEFTBL_STR,2
+    IF (high vnk_types) != (high (vnk_types+4))
+                db      VNK_TYPES_CROSS_A_PAGE
+    ENDIF
 
                 ; CHRGTR ($4666), MS-BASIC's published text walker (MSX2 Technical Handbook, ch.2),
                 ; for code outside BASIC. Body: basic/files.asm.
@@ -229,9 +201,6 @@ ptr_get:
 ptg_scalar:                                 ; FOR's, which takes no element: BC, (VARTYPE) as var_name_key leaves them
                 push    hl
                 call    var_alloc_or_find
-                inc     hl
-                inc     hl
-                inc     hl
                 ex      de,hl
                 pop     hl
                 jr      ptg_type
@@ -252,7 +221,7 @@ str_target_parse:
                 call    tgt_parse
                 cp      DEFTBL_STR
                 ret     z
-                jp      type_mismatch_error
+                jp      err_type
 
 ; --- inp_store: the number val_read gave (FACTYP; DE or DAC) into (TGT_ADDR), a target of type (VARTYPE).
 inp_store:
@@ -297,8 +266,7 @@ trap_init:
 ; machine code may also call it. Pinned at $475A.
                 ds      $475A - $, $00
 usr_fcerr:
-                ld      a,5                 ; Illegal function call
-                jp      raise_error
+                jp      err_illegal
 
 ; ti_fill -- BC+1 bytes from HL := 0 (trap_init's). Clobbers BC, DE, HL.
 ti_fill:
@@ -313,7 +281,7 @@ ti_fill:
 ; is Illegal function call. Clobbers A, BC, DE, HL.
 ary_erase:
                 call    ary_find
-                jp      nc,ev_f_ifc
+                jp      nc,err_illegal
                 push    hl
                 inc     hl
                 inc     hl
@@ -365,31 +333,15 @@ deftbl_lookup:
 ; variable. Returns HL -> STR_EMPTY (a len-0 descriptor) on a miss, so the
 ; caller always has a printable/copyable value. Clobbers A, B, C, D, E, H, L.
 str_get_key:
-                call    var_find_typed      ; CF + HL = the entry / CF clear: unset
-                jr      nc,sgk_empty        ; unset -> STR_EMPTY
-                ld      de,3
-                add     hl,de               ; HL -> descriptor (entry+3, past
-                                            ; [name0][name1][type])
-                ret
-sgk_empty:
+                call    var_find_typed      ; CF and HL = the descriptor, or unset
+                ret     c
                 ld      hl,STR_EMPTY        ; len-0 descriptor (uninitialised = "")
                 ret
 STR_EMPTY:      db      0                   ; a shared empty-string descriptor
 
-; --- rnd_reset: RND's 14-digit state := S0 -----------------------------------
-; The VG-8020 resets it on power-on, NEW, CLEAR, RUN and a typed program line
-; (docs/keywords/RND.md). clear_vars covers the first four; store_line calls
-; this for the fifth. Clobbers BC, DE, HL.
-rnd_reset:
-                ld      hl,RND_S0_PACKED
-                ld      de,RND_SEED
-                ld      bc,7
-                ldir
-                ret
-
 ; --- clear_vars: empty the numeric AND string tables (called at INIT / RUN) --
 ; Resets the control-flow frames, event traps, DEFtbl, RND state and string heap.
-; Variables themselves are cleared by vars_reset (see the end of clear_vars).
+; The variables go too: it ends in vars_reset.
 ; Clobbers A, BC, HL.
 clear_vars:
                 ; Evidence: docs/spec-basic-direct-ctrl.md §4.
@@ -419,29 +371,17 @@ cv_deftbl:                                  ; (RUN clears here first, then the p
                 ld      (hl),a              ;  DEF lines run); consulted by var_name_key
                 inc     hl                  ;  at every variable reference
                 djnz    cv_deftbl
-                call    rnd_reset           ; RND state to S0 on NEW/CLEAR/RUN and cold boot
-                ; Reset the string heap and temp-descriptor stack (heap_reset, in
-                ; the low region, basic/str-engine.asm; reached by an in-slot
-                ; call). vars_reset in basic/arrays.asm also calls heap_reset, so a
-                ; bare relink (store_line edit / CLOAD, which does not run
-                ; clear_vars) gets its own heap reset: string scalars are
-                ; chain-resident and relink's vars_reset wipes their descriptors.
-                call    heap_reset
-                ; ERRFLG/ERRLIN are not reset here: the reference preserves
-                ; ERR/ERL across NEW/CLEAR/RUN until the next error, zeroing them
-                ; only at cold boot, so the zero lives in `init` (interp.asm)
-                ; (docs/spec-basic-error-handling-s2a-packet.md §4 correction).
-                ; vars_reset is not called here: it starts the variables at VARTAB,
-                ; and at cold INIT clear_vars runs before new_prog sets VARTAB, so
-                ; VARTAB is still power-on RAM garbage. INVARIANT: every clear_vars
-                ; caller resets the scalar and array regions itself after
-                ; establishing VARTAB -- init -> new_prog (jp vars_reset),
-                ; NEW -> jp new_prog, run_prog / ex_clear -> explicit vars_reset.
-                ret
+                ld      hl,RND_S0_PACKED    ; RND begins again
+                ld      de,RND_SEED
+                ld      bc,7
+                ldir
+                ; ERR and ERL stay: NEW, CLEAR and RUN leave them as the references do.
+                ; At the start VARTAB is not set yet; new_prog sets it and comes back to vars_reset.
+                jp      vars_reset
 
 ; --- RND_S0_PACKED: the RND power-on/reset seed -------------------------------
 ; (recovered black-box from the VG-8020, §15.1.)
 ; S0=40649651372358 as 7 bytes of packed BCD (2 digits/byte, MSD-first, the
 ; nibble convention of arga_pack_fac's FAC-mantissa packing). Pure data, used
-; only by rnd_reset; clear_vars ends in `ret`, so nothing falls through to it.
+; only by clear_vars.
 RND_S0_PACKED:  db      $40,$64,$96,$51,$37,$23,$58

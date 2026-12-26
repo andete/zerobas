@@ -190,7 +190,7 @@ mem_fit:
                 pop     de
                 ret     nc
 mft_no:
-                jp      out_of_memory
+                jr      out_of_memory
 
 ; --- ms_todbl (basic/pubent-math.inc's; it sits here for room) -------------------
     IF BASICINT_PINS
@@ -200,9 +200,7 @@ ms_todbl:
                 ld      hl,0
                 ld      (DAC+4),hl
                 ld      (DAC+6),hl
-                ld      a,8
-                ld      (VALTYP_PUB),a
-                ret
+                jp      fac_is_dbl
     ENDIF
 
 ; Low-region overflow guard: the tenants must not reach the $4000 header. An
@@ -256,7 +254,7 @@ __MEAS_LOW_END:
 ; The CLEAR statement handler (defines `ex_clear`).
                 include "basic/clear.asm"
 
-; DEF USR statement + USR() function (defines `ex_def`, `ev_usr`, `clear_usrtab`).
+; DEF USR statement + USR() function (defines `ex_def`, `ev_usr`).
                 include "basic/usr.asm"
 ; DEF FN / FN. Needs `eval`, `str_eval` and the typed variable store, so it is
 ; main-resident in page 1.
@@ -386,7 +384,7 @@ str_dski:
 dski_hook:
                 ld      a,DSKI_TOKEN        ; A = the token, as MS-BASIC's
                 call    H_DSKI              ; a disk ROM leaves past our `call`; unclaimed (RETs) it returns:
-                jp      gb_illegal          ; no disk ROM -> Illegal function call
+                jp      err_illegal          ; no disk ROM -> Illegal function call
 
 
 ; --- overflow guard: the image must not overrun the $8000 ceiling ----------

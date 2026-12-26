@@ -47,7 +47,7 @@ srm_try:                                    ; C = the length -> DE; CF: no room
 
 ; --- str_temp_alloc: A = a length -> HL = a new temporary, DE = its bytes, to fill (0 for
 ; length 0). --- str_push: A = a length, DE = its bytes -> HL = a new temporary for them.
-; Both keep A and DE; clobber BC. No free one is String formula too complex.
+; It is the value in hand (STRPTR). Both keep A and DE; clobber BC. No free one is String formula too complex.
 str_temp_alloc:
                 call    str_room
 str_push:
@@ -55,12 +55,10 @@ str_push:
                 ld      bc,-(TEMPBASE-2)
                 add     hl,bc
                 ld      hl,(TEMPPT)
-                jr      c,spu_full
+                jp      c,err_formula
                 push    hl
                 call    sst_put
                 ld      (TEMPPT),hl
                 pop     hl
+                ld      (STRPTR),hl
                 ret
-spu_full:
-                ld      a,16
-                jp      raise_now

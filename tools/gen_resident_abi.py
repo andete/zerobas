@@ -65,6 +65,9 @@ REQUIRED_SUB = [
     "flt_to_int16",
     "raise_now",
     "raise_now8",
+    "err_illegal",
+    "err_syntax",
+    "err_missop",
     # The overflow ROM's page-0 interrupt handler (overflow/overflow.asm ovf_isr) reaches the
     # real ISR through CLPRIM at this main page-0 helper (basic/island-0b18.asm).
     "ovf_isr_main",
@@ -124,14 +127,10 @@ REQUIRED_SUB2_P0CB: list[str] = [
     # The event-trap statements are in main's low region (basic/trapstmt.asm),
     # every crossing a direct call.
     "p0_stmt_ret=stmt_ret",     # the continuation most arms return in DE
-    "p0_gb_illegal=gb_illegal",  # ERR 5
     # CONTINUATION (returned in DE, never p0cb'd): KEY(n) ON|OFF|STOP, which
     # sub2's scr_key hands back to main's trap arm on the `(`.
     "p0_ex_key_stmt=ex_key_stmt",
     # Raises (never return through p0cb):
-    "p0_stmt_error=stmt_error",
-    "p0_raise_error=raise_error",
-    "p0_loc_missing=loc_missing",
     "p0_str_arg=str_arg",
     "p0_eval_byte_arg=eval_byte_arg",
     "p0_cas_sel=cas_sel",         # SCREEN ,,,n

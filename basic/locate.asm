@@ -55,7 +55,7 @@ loc_row:
                 jr      nz,loc_end
 loc_cur:
                 call    loc_next            ; the cursor argument
-                jp      c,gfx_syntax        ; `LOCATE 1,1,,1`: nothing is applied
+                jp      c,err_syntax        ; `LOCATE 1,1,,1`: nothing is applied
                 cp      1                   ; 0 = off; anything else = on, folded to 1:
                 sbc     a,a                 ; 0 -> $FF -> 0
                 inc     a                   ; n -> 0 -> 1

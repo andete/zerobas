@@ -22,7 +22,13 @@ str_copy_n:
                 ldir
                 ret
 
-; --- str_drop: HL = a string: if it is the newest temporary, it goes. Clobbers A, DE.
+; --- zb_frestr: FRESTR ($67D0), for code outside BASIC: VALTYP must be 3, or Type mismatch; DAC+2 = a string's descriptor,
+; which goes if it is the newest temporary. Out: HL = the descriptor. Clobbers A, DE.
+zb_frestr:
+                rst     $28
+                jp      nz,err_type
+                ld      hl,(DAC+2)
+; --- str_drop: HL = a string: if it is the newest temporary, it goes (Z). Clobbers A, DE.
 str_drop:
                 ld      de,(TEMPPT)
                 dec     de

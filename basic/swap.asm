@@ -52,7 +52,7 @@ ex_swap:
                 pop     ix
                 pop     bc                  ; B = type 1
                 cp      b
-                jp      nz,type_mismatch_error
+                jp      nz,err_type
                 ex      (sp),hl             ; HL = value 1, [cursor]
                 push    hl
                 ; A new operand 2 is Illegal function call, as on the VG-8020: it has been created
@@ -63,7 +63,7 @@ ex_swap:
                 ld      bc,(ARYTAB)
                 or      a
                 sbc     hl,bc
-                jp      nz,gb_illegal
+                jp      nz,err_illegal
                 pop     hl
                 ld      b,a                 ; a type is also its size: 2, 3 (a string's descriptor), 4 or 8
                 ; What follows the two operands is the next statement's: `SWAP A,B,C` exchanges A and B, then is a Syntax

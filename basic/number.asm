@@ -26,9 +26,8 @@ val_read:
 vr_minus:
                 call    num_read
                 ret     c
-                ld      a,(FACTYP)
-                cp      2
-                jr      nz,vr_real
+                rst     $28
+                jp      p,vr_real
                 call    neg_de
                 or      a
                 ret
@@ -286,7 +285,7 @@ nr_value:
                 pop     hl
                 ld      a,(FACTYP)
                 cp      2
-                ret     nz                  ; CF clear: 4 or 8
+                ret     nz                  ; (CF clear)
                 push    hl
                 push    bc
                 ld      c,0

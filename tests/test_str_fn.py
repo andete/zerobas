@@ -281,7 +281,7 @@ def run():
     ck_num('INSTR(4,"AAAA","AA")  no room left', num_expr('INSTR(4,"AAAA","AA")'), 0)
 
     # D-MISS-2: INSTR's start position is no longer checked by two hand-rolled
-    # tests that caught p<1 only (deferred ev_f_ifc, DE=0). It goes
+    # tests that caught p<1 only (deferred err_illegal, DE=0). It goes
     # through eval_pos_arg, which enforces the FULL reference rule -- 1..255 ->
     # ERR 5, past int16 -> ERR 6 -- because the old tests had no upper bound and
     # no int16 stage: INSTR(256,a$,b$) returned a silent 0 where the reference

@@ -19,8 +19,7 @@ store_line:
                 inc     a
                 dec     a                   ; Z = no text, CF kept
                 jr      nz,sl_there
-                ld      a,8
-                jp      nc,raise_error
+                jp      nc,err_noline
 sl_there:
                 push    af                  ; [CF = the line is there, Z = no text]
                 call    lines_to_numbers    ; lines are going to move

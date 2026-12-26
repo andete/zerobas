@@ -21,7 +21,7 @@ sub_first:
                 out     ($A1),a
                 call    is_japan
                 ret     nz
-                ld      a,39                ; SCREEN 0's columns on a Japanese machine; boot_wa has set 37
+                ld      a,39                ; SCREEN 0's columns on a Japanese machine; C-BIOS has set 37
                 ld      (LINL40),a
                 ret
 
@@ -90,10 +90,10 @@ ext_ask:                                    ; a cartridge has no device here
                 ret
 
 repl_file:                                  ; a program saved as text needs the tokeniser
-                jp      stmt_error
+                jp      err_syntax
 
 rnd_ext:
-                jp      sid_badmode
+                jp      gp_bfm
 
 pcz_file:                                   ; HL is on the stack
                 jp      pcz_pop
@@ -105,7 +105,7 @@ synchr:
                 cp      (hl)
                 inc     hl
                 ex      (sp),hl
-                jp      nz,stmt_error
+                jp      nz,err_syntax
                 rst     $10
                 ret
 
@@ -117,7 +117,7 @@ scr_key:                                    ; KEY ON and KEY OFF
                 jr      z,sck_fnk
                 ld      ix,DSPFNK
                 cp      ON_TOKEN
-                jp      nz,stmt_error
+                jp      nz,err_syntax
                 jp      sck_fnk
 
 ; --- The start: C-BIOS's four MSX1 variants use this one ROM --------------------------
@@ -152,7 +152,7 @@ at_6A0E:        jp      file_name           ; the file name at HL
 at_6AFA:        jp      ms_open0            ; file 0 opened
 at_6C1C:        jp      ms_clsall           ; the open files closed
 at_6CF3:        jp      lh_back             ; after the program of a BLOAD,R
-at_6EC9:        jp      stmt_error          ; BLOAD's name comes back: no disk ROM took it
+at_6EC9:        jp      err_syntax          ; BLOAD's name comes back: no disk ROM took it
 at_6EF4:        jp      ms_bload_end        ; after a disk ROM's BLOAD
 at_6F0B:        jp      zb_frmqnt           ; an address of BLOAD
 at_6F1D:        jp      fdv_name            ; after H.POSD

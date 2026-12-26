@@ -102,6 +102,11 @@
         (evidence/forbuild_probe.py and .out). `INPUT #` takes a byte and gives it back with `H.BAKU` when it is one too many, instead of looking ahead. `REM` and `DATA` are
         run and skipped by the same routine; fixed with it: a colon between quotes in a `DATA` ended it for `RENUM` and for `IF` (`readerl-acceptance`). `DRAW`'s eight directions
         are two and quarter turns. About 210 bytes less. Total 24,327 bytes.
-        ➡️ Next: running a program, second pass; files, the devices; `I^3`.
+      ✅ **STEP 3, TYPES, NAMES, ERRORS, THE START AND `ON` 2026-12-26**: the type is asked with `rst $28`, as the references offer it (GETYPR); a variable that is looked up is
+        its value's address, not its entry's; every error has one place that raises it, and the statements jump there. The start no longer sets what C-BIOS has just set
+        (our work area from $F39A to $FD98 is the same at the prompt, on four machines). `ON KEY`, `STRIG`, `STOP`, `SPRITE` and `INTERVAL` read their lines in one loop.
+        About 590 bytes less. Total 23,742 bytes.
+        ➡️ Next: the overflow ROM's parts into the main ROM, one at a time: it has 4,015 bytes free in holes, and the overflow ROM's 4,812 hold about 400 that
+        only join the two. Then files, the devices; `I^3`.
       ➡️ Step 2 is done on the MSX2 machine but for `KEY(n)`'s traps, which work as on MSX1. MSX2+ and turbo R follow the MSX2 machine: on the MSX2+ slot 3 is
         full, and the turbo R's BIOS is about 700 bytes longer before BASIC and keeps `slot0_page1` in page 1.

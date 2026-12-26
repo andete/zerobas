@@ -223,7 +223,7 @@ def main(argv):
 
     if "--selftest" in argv:
         # two tails in a sample: one jumps to a raiser, the other sets its error first; a third goes on normally
-        sample = ("one:\n                pop hl\n                pop de\n                jp stmt_error\n"
+        sample = ("one:\n                pop hl\n                pop de\n                jp err_noline\n"
                   "two:\n                pop hl\n                ld a,5\n                jp raise_error\n"
                   "three:\n                pop hl\n                jp elsewhere\n")
         want = {"one", "two"}
@@ -235,7 +235,7 @@ def main(argv):
                 got |= set(ns)
         missing = want - got
         # and the never-return set must contain the documented raisers
-        wantnr = {"stmt_error", "raise_now", "gb_illegal", "type_mismatch_set"}
+        wantnr = {"err_noline", "raise_now", "err_device"}
         missnr = wantnr - nr
         ok = not missing and not missnr and ok3
         print(f"selftest: tails={len(tails)} never-return={len(nr)}")

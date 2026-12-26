@@ -43,7 +43,7 @@ var_alloc_or_find:
                 ld      (ARYTAB),hl
                 pop     hl
                 pop     bc
-; var_head: HL = an entry, BC = the name, (VARTYPE) = the type -> written. CF set; HL, BC, DE kept.
+; var_head: HL = an entry, BC = the name, (VARTYPE) = the type -> written. CF set, HL = its value; BC, DE kept.
 var_head:
                 ld      a,(VARTYPE)
                 ld      (hl),a
@@ -51,8 +51,7 @@ var_head:
                 ld      (hl),b
                 inc     hl
                 ld      (hl),c
-                dec     hl
-                dec     hl
+                inc     hl
                 scf
                 ret
 

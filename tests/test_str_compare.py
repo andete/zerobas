@@ -12,8 +12,8 @@ Covers three layers:
      operands, and the comparator-level type-mismatch signal
      for `A$<5` / `5<A$` / a bare string in numeric context: Type mismatch (ERR 13) is raised.
   3. The statement-level abort (interp.asm/print.asm) -- IF/LET/PRINT each land on
-     type_mismatch_error, print zerobas's own "Type mismatch" message, and the
-     REST OF THE LINE does not run (mirrors stmt_error's existing convention).
+     err_type, print zerobas's own "Type mismatch" message, and the
+     REST OF THE LINE does not run (mirrors err_syntax's existing convention).
 
 It runs in the assembled main ROM (msxtest.assemble_main).
 

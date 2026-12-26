@@ -116,7 +116,7 @@ ex_line_gfx:
                 include "basic/pubent-ptrget.inc"
 
 ; --- shared error tails -----------------------------------------------------
-; gfx_err5 is an alias of interp.asm's gb_illegal (basic/aliases-early.inc).
+; err_illegal is an alias of interp.asm's err_illegal (basic/aliases-early.inc).
 ; Evidence: tools/dupspan_indep.py.
 
 ; --- gfx_mode_gate: a drawing statement needs SCREEN 2 or 3 -----------------
@@ -145,7 +145,7 @@ gfx_mode_gate:
                 ld      a,(SCRMOD)
                 cp      2
                 ret     nc
-                jp      gfx_err5            ; SCREEN 0/1 -> Illegal function call
+                jp      err_illegal            ; SCREEN 0/1 -> Illegal function call
 
 ; --- gfx_eval_int16: "evaluate + strict-int16-check" pair -------------------
 ; in: HL = cursor at the expression. out: DE = value, HL advanced past the
@@ -174,7 +174,7 @@ gfx_eval_int16:
 gfx_chk_dom:
                 and     e
                 or      d                   ; non-zero -> outside the domain
-                jp      nz,gfx_err5
+                jp      nz,err_illegal
                 ld      a,e
                 ret
 
@@ -222,7 +222,7 @@ ga_comma:
 ga_set:
     IF DEFINED MSX2_BASIC
                 call    $011A               ; SETATR: ATRBYT
-                jp      c,gfx_err5
+                jp      c,err_illegal
     ELSE
                 ld      (ATRBYT),a
     ENDIF
@@ -248,10 +248,10 @@ ex_paint:
 ; Every rule is a black-box measurement (evidence/g7_sprite_notes.md), never a
 ; disassembly.
 ; ===========================================================================
-; --- gfx_syntax: a trappable Syntax error (ERR 2) ---
-; Not `jp stmt_error`: that prints and aborts the RUN, so `ON ERROR GOTO` never sees
+; --- err_syntax: a trappable Syntax error (ERR 2) ---
+; Not `jp err_syntax`: that prints and aborts the RUN, so `ON ERROR GOTO` never sees
 ; it; the reference raises a trappable ERR 2 for every malformed sprite statement.
-; gfx_syntax = pl_syntax (play.asm); its equ is in basic/aliases-early.inc.
+; err_syntax = err_syntax (play.asm); its equ is in basic/aliases-early.inc.
 ; It lives outside `IF G7_RESIDENT` because the G8 block uses it too (interp.asm's
 ; ex_letkw refuses `LET VDP(0)=` / `LET BASE(0)=` with it); an equ emits no bytes.
 
@@ -265,22 +265,10 @@ ex_sprite:
                 cp      '$'                      ; the `$` is a character of its own
                 jr      z,spr_assign
     IF TRAPS_T4
-                ; Shared decode (basic/program.asm onoff_decode), built only with TRAPS_T4
-                ; (spec-basic-missing-class S-MC-5);
-                ; the ELSE arm decodes inline.
-                call    onoff_decode        ; A = ZTS_OFF / ZTS_ON / ZTS_STOP
-                jp      nc,gfx_syntax       ; bare SPRITE -> ERR 2
-spr_set:
-                ; No edge-shadow seed: SPRITE is a level sampled per frame (sprtrap.asm), so a
-                ; collision already present when `SPRITE ON` runs fires (docs/spec-traps-t4-sprite.md §1.3). `SPRITE STOP` is a
-                ; plain suspend: it does not latch, and a collision during the suspension
-                ; is forgotten.
-                inc     hl                  ; consume the ON/OFF/STOP sub-keyword
-                push    hl                  ; guard the exec-continue ptr across set_state
+                call    tt_onoff            ; a bare SPRITE is a Syntax error
+                ; SPRITE is a level sampled in each frame (sprtrap.asm): a collision already there when `SPRITE ON` runs is seen.
+                ; `SPRITE STOP` does not remember one (docs/spec-traps-t4-sprite.md §1.3).
                 ld      hl,ZTRAP+ZTI_SPRITE*ZTRAP_ENTSZ
-                ; Shared tail: set a trap state and resume. Its canonical is in
-                ; basic/program.asm, not here: this arm is under IF G7_RESIDENT + IF TRAPS_T4,
-                ; while program.asm's STOP arm is always assembled.
                 jp      trap_state_done
     ELSE
                 cp      ON_TOKEN
@@ -288,7 +276,7 @@ spr_set:
                 cp      OFF_TOKEN
                 jr      z,spr_off
                 cp      STOP_TOKEN
-                jp      nz,gfx_syntax       ; bare SPRITE -> ERR 2
+                jp      nz,err_syntax       ; bare SPRITE -> ERR 2
 spr_on:
 spr_off:
                 inc     hl
@@ -302,7 +290,7 @@ spr_assign:
                 rst     $10
                 ld      a,(SCRMOD)
                 or      a
-                jp      z,gfx_err5          ; SPRITE$= in SCREEN 0 -> ERR 5
+                jp      z,err_illegal          ; SPRITE$= in SCREEN 0 -> ERR 5
                 call    spr_index           ; DE = n; HL past ')'
                                             ; (SPRITE$(0)=5 -> ERR 13)
                 push    de                  ; [n]
@@ -357,7 +345,6 @@ ev_f_sprite:
                 call    CALPAT              ; HL = its place in VRAM, A = its size
                 push    hl
                 call    str_temp_alloc      ; HL = temp descriptor, DE = body; A is kept
-                ld      (STRPTR),hl
                 pop     hl
                 ld      c,a
                 ld      b,0
@@ -377,10 +364,10 @@ ex_put_sprite:
     ENDIF
                 inc     hl                  ; past the word SPRITE
                 or      a
-                jp      z,gfx_err5          ; SCREEN 0 has no sprites
+                jp      z,err_illegal          ; SCREEN 0 has no sprites
                 call    ms_getbyt           ; A = the plane
                 cp      32
-                jp      nc,gfx_err5
+                jp      nc,err_illegal
                 push    hl
                 call    CALATR              ; its four bytes: y, x, pattern, colour
                 inc     hl
@@ -417,7 +404,7 @@ psp_colour:
                 jr      z,psp_pattern
                 call    ms_getbyt           ; A = the colour
                 cp      16
-                jp      nc,gfx_err5
+                jp      nc,err_illegal
                 ld      b,a
                 ld      c,$80
                 ex      (sp),hl
@@ -430,7 +417,7 @@ psp_pattern:
                 ld      a,e
                 jr      nc,psp_put
                 cp      64
-                jp      nc,gfx_err5
+                jp      nc,err_illegal
                 add     a,a                 ; 16 x 16: four patterns each
                 add     a,a
 psp_put:
@@ -466,7 +453,7 @@ spr_index:
                 ld      a,d
                 or      a
                 ret     z
-                jp      gfx_err5
+                jp      err_illegal
 
     IF G8_RESIDENT
 ; =============================================================================
@@ -500,7 +487,7 @@ g8_fn:
                 call    spr_index           ; DE = n, HL past ')'
                 pop     af
                 cp      e
-                jp      c,gfx_err5
+                jp      c,err_illegal
                 push    hl                  ; [the text]
                 cp      19
                 ld      hl,RG0SAV           ; RG0SAV..+7 = register mirrors, +8 = STATFL (VDP(8))
@@ -567,8 +554,7 @@ ex_vdp_assign:
                 pop     bc
                 ld      c,b
                 ld      b,a
-                call    WRTVDP
-                ret                         ; `VDP(7)=17,2` writes, then is a Syntax error
+                jp      WRTVDP              ; `VDP(7)=17,2` writes, then is a Syntax error
 
 ; BASE(n)=address, five a mode: names, colours, patterns, sprite attributes, sprite patterns. The address has to be one the table can
 ; be at. When the mode is on the screen, the VDP gets it at once.
@@ -585,13 +571,13 @@ ex_base_assign:
                 add     hl,bc
                 ex      de,hl
                 add     hl,hl               ; H = the address / 64, L what is below that
-                jp      c,gfx_err5
+                jp      c,err_illegal
                 add     hl,hl
-                jp      c,gfx_err5          ; past the 16 KB
+                jp      c,err_illegal          ; past the 16 KB
                 ld      a,(de)
                 and     h
                 or      l
-                jp      nz,gfx_err5
+                jp      nz,err_illegal
                 pop     de
                 ld      hl,BASETAB
                 add     hl,bc
@@ -628,7 +614,7 @@ g8_number:
                 pop     bc
                 ld      a,e
                 cp      b
-                jp      nc,gfx_err5
+                jp      nc,err_illegal
                 pop     bc
                 push    af                  ; [n]
                 push    bc

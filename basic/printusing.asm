@@ -208,7 +208,7 @@ pu_field:
                 ld      a,e
                 add     a,c
                 cp      25
-                jp      nc,pu_ifc
+                jp      nc,err_illegal
 pu_narrow:
                 pop     af
                 ld      a,c
@@ -264,7 +264,7 @@ pu_sep:
                 cp      ';'
                 jr      z,pu_sepok
                 cp      ','
-                jp      nz,stmt_error
+                jp      nz,err_syntax
 pu_sepok:
                 inc     hl
 pu_state:
@@ -278,7 +278,7 @@ pu_end:                                         ; the format's end
                 pop     hl
                 pop     af
                 or      a
-                jp      z,pu_ifc
+                jp      z,err_illegal
                 push    af
                 dec     hl
                 rst     $10                 ; Z: the statement ends here

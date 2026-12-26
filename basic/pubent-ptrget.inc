@@ -57,9 +57,7 @@ mdc_end:
 ; HL kept. A disk ROM calls it through CALBAS: the NMS 1200's BINL, our CALL SYSTEM before MSX-DOS takes over.
 ; Evidence: evidence/AE_clsall.out (both references: the file closed, its data on the disk).
 ms_clsall:
-                push    hl
-                call    fch_close_all
-                pop     hl
+                call    cls_all
                 jp      ms_xora             ; PTRFIL := 0
 
 ; vsf_float_coerce: var_store_fac's (basic/vars.asm) coercion of FAC to a single
@@ -83,9 +81,8 @@ vfc_typed:
                 ld      a,b
                 cp      4
                 jp      z,vfc_single
-                ld      a,(FACTYP)
-                cp      8
-                ret     z                   ; a double already
+                rst     $28
+                ret     nc                   ; a double already
                 jp      fac_to_dbl
 vfc_single      equ     fac_to_sng
 vfc_exp0:
@@ -119,7 +116,7 @@ ptrget_array:
                 ld      a,(VARTYPE)
                 ld      (FACTYP),a
                 call    ary_find
-                jp      nc,ev_f_ifc
+                jp      nc,err_illegal
                 inc     hl
                 inc     hl
                 inc     hl

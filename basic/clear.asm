@@ -12,10 +12,10 @@
 ; <string-space> is range-checked as an int16 (negative is Illegal function
 ; call), <memory-top> by clr_chk, and both must leave room above the program
 ; (mem_fit), else Out of memory. An accepted CLEAR wipes the variables, closes
-; every open file (clr_files) and starts the stack anew under STKTOP. A rejected one leaves the variables, the files and the layout.
+; every open file (cls_all) and starts the stack anew under STKTOP. A rejected one leaves the variables, the files and the layout.
 ;
 ; Each argument passes through the checked evaluators (docs/spec-basic-evalchk.md), so a malformed
-; expression is not swallowed; trailing garbage falls through to `stmt_error`
+; expression is not swallowed; trailing garbage falls through to `err_syntax`
 ; via the normal `exec_stmt` dispatch.
 ;
 ; Clean-room: original code. CLEAR *semantics* (string space + memory ceiling)
@@ -43,7 +43,7 @@ ex_clear:
                 ; both references.
                 call    eval_int16_checked  ; DE = int16, or aborts
                 bit     7,d                 ; sign bit, tested in place
-                jp      nz,gb_illegal       ; negative -> ERR 5
+                jp      nz,err_illegal       ; negative -> ERR 5
                 push    de                  ; [new]: the string space, stored when CLEAR is accepted
                 call    skip_comma          ; a second (memory-top) arg?
                 jr      z,clr_himem         ; yes -> the memory-top arm
@@ -75,14 +75,13 @@ clr_chk:                                    ; both arms: [new] stacked, HL = cur
                 push    hl
                 dec     hl
                 rst     $10
-                ld      a,2
-                jr      nz,clr_h_set        ; raised before anything is stored
+                jp      nz,err_syntax        ; raised before anything is stored
                                             ; Evidence: evidence/clear3_run.out.
                 ld      hl,CLR_HIMEM_TOP    ; value > $F380 -> ERR 5. No `or a`: both
                 sbc     hl,de               ; of stmt_bare_end's Z exits leave CF = 0
-                jr      c,clr_h_ill
+                jp      c,err_illegal
                 bit     7,d                 ; value <= $7FFF (< $8000) -> ERR 5
-                jr      z,clr_h_ill
+                jp      z,err_illegal
                 pop     hl                  ; the cursor
                 pop     bc                  ; the string space
                 push    hl
@@ -93,7 +92,7 @@ clr_chk:                                    ; both arms: [new] stacked, HL = cur
                 call    mem_fit
                 push    hl
                 push    de
-                call    clr_files           ; they close where they still are: FILTAB is the old one
+                call    cls_all           ; they close where they still are: FILTAB is the old one
                 pop     de
                 pop     hl
                 call    mem_set
@@ -101,12 +100,8 @@ clr_chk:                                    ; both arms: [new] stacked, HL = cur
                 ld      (HIMEM),hl
                 pop     hl
                 jr      clr_wipe
-clr_h_ill:
-                ld      a,5                 ; ERR 5 Illegal function call
-clr_h_set:
-                jp      raise_now
 clr_done:                                   ; a bare CLEAR: nothing moved yet
-                call    clr_files
+                call    cls_all
 clr_wipe:                                   ; HL = the text behind the statement
                 ; Every FOR and GOSUB ends and STKTOP may have moved, so the stack starts anew there. It goes first:
                 ; what is wiped below may be where it was.
@@ -118,16 +113,8 @@ clr_wipe:                                   ; HL = the text behind the statement
                 push    de
                 call    hstke
                 call    clear_vars
-                call    vars_reset          ; CLEAR wipes any live scalars/arrays too;
-                                            ; VARTAB is already valid here
-                                            ; (a program may already exist)
                 call    fch_zero            ; the blocks may stand somewhere new: every mode 0, closed
                                             ; Evidence: evidence/clearmode_ref.out.
                 pop     hl
                 jp      exec_stmt           ; the word a handler's `ret` uses went with the old stack
 
-clr_files:                                  ; close every file, HL kept
-                push    hl
-                call    fch_close_all
-                pop     hl
-                ret

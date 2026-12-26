@@ -105,7 +105,7 @@ def run():
 
     # ==================================================================
     # Case 2: str_get_key for an unset key returns STR_EMPTY (len=0).
-    # Oracle: strvar.asm "sgk_empty: ld hl,STR_EMPTY — len-0 descriptor".
+    # Oracle: vars.asm's str_get_key: an unset one is STR_EMPTY, a len-0 descriptor.
     # ==================================================================
     reset_strtab()
     cpu_empty = m.call("str_get_key", b=ord("Z"), c=0)

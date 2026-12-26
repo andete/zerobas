@@ -99,7 +99,7 @@ def run():
               + ("" if ok else f"   want {want:#04x}")
               + f"  ({desc})")
 
-    # --- error path: missing comma -> req_comma -> stmt_error ----------------
+    # --- error path: missing comma -> req_comma -> err_syntax ----------------
     # The error ends in the abort funnel, which resets SP and never returns, so the
     # published ERRFLG is read there. The trap resets SP as the funnel does: how deep
     # the stack is when the error is raised is not part of the contract. No

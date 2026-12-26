@@ -98,7 +98,7 @@ PINS = [
     Pin(0x401C, 1, bytes.fromhex("CD"), None, "a disk's check of the BASIC ROM: any byte from $90 up (call clear_vars)"),
     # $475A: the published Illegal function call entry (every USRTAB vector at
     # power-on): ld a,5; the `jp raise_error` after it moves.
-    Pin(0x475A, 2, bytes.fromhex("3E05"), None, "D-USRDEF FCERR: ld a,5 / jp raise_error"),
+    Pin(0x475A, 3, "jp", "err_illegal", "Illegal function call: jp err_illegal"),
     # $4EF8: Head over Heels returns into it.
     Pin(0x4EF8, 4, bytes.fromhex("EB912FC9"), None, "D-BASICINT ex de,hl / sub c / cpl / ret"),
     Pin(0x6CF3, 3, "jp", "lh_back", "D-BASICINT BLOAD,R continuation: jp lh_back"),
@@ -140,13 +140,13 @@ PINS = [
     Pin(0x4601, 3, "jp", "newstt_go", "NEWSTT: jp newstt_go"),
     Pin(0x4666, 3, "jp", "chrgtr", "CHRGTR: jp chrgtr"),
     Pin(0x4C64, 3, "jp", "zb_frmevl", "FRMEVL: jp zb_frmevl"),
-    Pin(0x542F, 3, "call", "eval", "FRMQNT (body): call eval"),
+    Pin(0x542F, 3, "jp", "eval_addr", "FRMQNT: jp eval_addr"),
     Pin(0x67D0, 3, "jp", "zb_frestr", "FRESTR: jp zb_frestr"),
     Pin(0x6E92, 3, "call", "file_name", "BSAVE's name: its return word is $6E95"),
     Pin(0x6E95, 1, bytes.fromhex("14"), None, "BSAVE's return (body): inc d, CAS: is $FF"),
     Pin(0x6EC6, 3, "call", "file_name", "BLOAD's name: its return word is $6EC9"),
     Pin(0x6EC9, 1, bytes.fromhex("14"), None, "BLOAD's return (body): inc d, CAS: is $FF"),
-    Pin(0x2FB2, 3, bytes.fromhex("3A63F6"), None, "FRCSNG (body): ld a,(VALTYP)"),
+    Pin(0x2FB2, 1, bytes.fromhex("EF"), None, "FRCSNG (body): rst $28"),
     Pin(0x4756, 3, "jp", "ms_posint", "a number 0..32767 (a disk ROM's OPEN ,LEN=): jp ms_posint"),
     Pin(0x4C5F, 2, bytes.fromhex("CFEF"), None, "`=` and an expression (a disk ROM's LSET): rst $08, the token, FRMEVL"),
     Pin(0x521B, 1, bytes.fromhex("D7"), None, "the next character, then GETBYT: rst $10"),

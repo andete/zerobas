@@ -23,7 +23,7 @@ fp_sub:
                 ld      hl,ARG
                 ld      a,(hl)
                 or      a
-                jp      z,dop_done          ; x - 0
+                jr      z,dop_done          ; x - 0
                 xor     $80
                 ld      (hl),a
 ; --- fp_add: DAC := DAC + ARG ----------------------------------------------------
@@ -148,7 +148,7 @@ dad_nibble:
                 ld      hl,DAC+1
                 ld      a,(hl)
                 cp      $10
-                jp      nc,dop_round
+                jr      nc,dop_round
                 ld      l,low DACG
                 ld      b,8
                 call    nib_left
@@ -203,9 +203,7 @@ dac_expinc:
                 inc     (hl)
                 xor     (hl)
                 ret     p                   ; bit 7 is the sign: it must not have moved
-dop_overflow:
-                ld      a,6
-                jp      raise_now
+                jp      err_overflow
 
 ; --- dac_swap: DAC and ARG change places. Clobbers A, B, C, DE, HL. --------------
 dac_swap:
@@ -296,7 +294,7 @@ fpm_take:                                   ; 16 of its digits; the first one ma
 dop_lead:
                 jp      c,des_zero
                 jp      z,des_zero
-                jp      m,dop_overflow
+                jp      m,err_overflow
                 ld      b,a
                 ld      hl,DAC
                 ld      a,(hl)
@@ -443,8 +441,7 @@ fp_div:
                 ld      a,(ARG)
                 or      a
                 ld      c,a
-                ld      a,11                ; Division by zero
-                jp      z,raise_now
+                jp      z,err_div0
                 ld      a,(DAC)
                 or      a
                 jp      z,raf_zero_ok

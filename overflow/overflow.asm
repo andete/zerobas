@@ -272,7 +272,7 @@ title_tenant:   ret                             ; from MSX2 on C-BIOS's SETSCR p
 ; there. The p0_* targets (basic-resident-abi.inc's p0cb class) sit in BOTH main
 ; pages, so a call back must map main's page 1 for its duration.
 ; Not CALSLT (as disk.rom's calbak uses): C-BIOS's CALSLT switches only the page
-; the TARGET address is in. A low-region target (stmt_error, chrgtr, ... < $4000)
+; the TARGET address is in. A low-region target (err_syntax, chrgtr, ... < $4000)
 ; would map page 0 -- already main's -- and run with THIS ROM still in page 1, so
 ; whatever it calls in main page 1 would execute overflow ROM bytes. p1cb maps page 1
 ; whatever the target, through the BIOS's RAM primitive CLPRIM ($F38C, the one

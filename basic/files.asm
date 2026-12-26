@@ -7,7 +7,7 @@
 ; the head of each verb and the plumbing around it:
 ;   * the crossings into the disk ROM: chan_gate / chan_gate_bare (the presence gate
 ;     the channel verbs share), hook_call;
-;   * the channel table and its helpers: init_filechan, fch_use, fch_check,
+;   * the channel table and its helpers: fch_use, fch_check,
 ;     fch_do_close_ch, fch_close_all;
 ;   * the statement heads ex_files / ex_lfiles, ex_kill, ex_name,
 ;     ex_copy, ex_new / new_prog, ex_line, ex_input / input_common,
@@ -66,7 +66,7 @@ ex_dsko         equ     H_DSKO
 ex_lset         equ     H_LSET
 ex_rset         equ     H_RSET
 ex_lfiles:
-                ld      bc,gb_illegal
+                ld      bc,err_illegal
                 push    bc
                 ld      a,1                 ; (`ld` keeps CHRGTR's flags)
                 jp      H_FILE
@@ -138,9 +138,6 @@ new_prog_quiet:
 ; Evidence: evidence/AE_hrunc_when.out, evidence/AE_nmshost_sysdata.out, evidence/stke_memman.out.
 layout_from_himem:
                 call    mem_boot
-                push    hl
-                call    heap_cells
-                pop     hl
                 call    ctl_reset
                 inc     hl
                 inc     hl
@@ -180,7 +177,7 @@ arl_file:                                   ; HL = the block
                 call    blk_dev
                 cp      3
                 jp      z,cas_get
-                jp      c,gb_illegal        ; the screens and the printer have nothing to read
+                jp      c,err_illegal        ; the screens and the printer have nothing to read
                 jp      fat_io_seqbyte
 
 ; --- str_release_top: release a consumed temporary ---------------------------
@@ -195,19 +192,10 @@ str_release_top:
                 push    hl
                 push    de
                 ld      hl,(STRPTR)
-                ld      de,(TEMPPT)
-                dec     de
-                dec     de
-                dec     de                  ; DE = the newest entry (TEMPPT-3)
-                or      a
-                sbc     hl,de
-                jr      nz,srt_keep         ; not the newest -> keep it
-                ld      (TEMPPT),de         ; pop
-                ; A body at the heap's edge is given back at once, as the
-                ; reference's FRETOP does. A temp's body is uniquely owned
-                ; (sh_src_is_temp's invariant).
+                call    str_drop
+                jr      nz,srt_keep         ; not the newest: it stays
+                ; A body at the heap's edge is given back at once, as the reference's FRETOP does. A temporary's body is its own.
                 ; Evidence: evidence/strtemp_probe.py.
-                ex      de,hl               ; HL = the entry
                 ld      a,(hl)              ; A = len
                 inc     hl
                 ld      e,(hl)
@@ -215,7 +203,7 @@ str_release_top:
                 ld      d,(hl)
                 dec     de                  ; DE = the byte below the body
                 ld      hl,(FRETOP)
-                sbc     hl,de               ; CF is clear: the pop's sbc gave Z
+                sbc     hl,de               ; CF is clear: RST $20 found them equal
                 jr      nz,srt_keep         ; not the edge: waits for a collection
                 add     a,e
                 ld      l,a
@@ -243,15 +231,8 @@ pnum_fit:
                 or      l
                 pop     hl
                 ret     nz                  ; a file or the printer: not here
-                push    hl
-                ld      b,-1
-pnf_len:
-                ld      a,(hl)
-                inc     hl
-                inc     b
-                or      a
-                jr      nz,pnf_len
-                pop     hl                  ; B = the text's length
+                call    text_len
+                ld      b,a
                 ld      a,(CSRX)
                 dec     a                   ; columns already used
                 ret     z                   ; column 1: never a new line
@@ -283,10 +264,9 @@ ex_strig_stmt:
                 db      '('
                 call    eval_byte_arg
                 cp      5                   ; triggers 0..4
-                jp      nc,gb_illegal       ; STRIG(5..255) -> ERR 5
+                jp      nc,err_illegal       ; STRIG(5..255) -> ERR 5
                 add     a,ZTI_STRIG0
                 call    tt_entry_paren      ; HL = the entry, DE = the cursor, A = the state
-                push    de                  ; the exec-continue cursor
                 jp      trap_state_done     ; set_state, then the rest of the line
 vlf_found_int:
                 ld      e,(hl)
@@ -299,7 +279,7 @@ vlf_found_int:
 var_load_fac:
                 call    var_find_typed
                 ld      a,(VARTYPE)
-                jr      c,vlf_found
+                jr      c,vlf_value
                 ld      (FACTYP),a
                 cp      2
                 jp     z,vlf_unset_int
@@ -331,10 +311,6 @@ fmz_lp:
 ms_filidx:                                  ; $6A6D
                 jp      ms_blk
     ENDIF
-vlf_found:
-                inc     hl
-                inc     hl
-                inc     hl                  ; HL -> value field (entry+3)
 ; vlf_value: A = type (2/4/8), HL = a value field -> FACTYP = A, DE = the int16
 ; (type 2) or FAC = the float. ev_f_arr (arrays.asm) joins
 ; here with an array element's address.
@@ -410,7 +386,7 @@ arye_lp:
                 sub     e
                 ld      a,b
                 sbc     a,d
-                jp      nc,ary_oor
+                jr      nc,ary_oor
                 ld      a,h
                 or      l
                 jr      z,arye_add
@@ -430,24 +406,14 @@ arye_size:
     ELSE
                 jr      nz,arye_lp
     ENDIF
-                ld      d,h                 ; times the element's size
-                ld      e,l
-                add     hl,hl
-                ld      a,(VARTYPE)
-                cp      3
-                jr      c,arye_at           ; 2
-                jr      z,arye_three
-                add     hl,hl
-                cp      4
-                jr      z,arye_at
-                ld      d,h                 ; 8 is 4 + 4
-                ld      e,l
-arye_three:
-                add     hl,de
-arye_at:
+                ld      a,(VARTYPE)         ; the element's size
+                ld      b,a
+                ex      de,hl
                 push    ix
-                pop     de
+                pop     hl                  ; behind the last bound: element 0
+arye_mul:
                 add     hl,de
+                djnz    arye_mul
                 ex      de,hl               ; DE = the element
 ary_done:
                 pop     hl                  ; the cursor
@@ -471,11 +437,11 @@ ex_on_interval:
                 call    eval_addr
                 ld      a,d
                 or      e
-                jp      z,gb_illegal        ; ON INTERVAL=0 -> Illegal function call
+                jp      z,err_illegal        ; ON INTERVAL=0 -> Illegal function call
                 ld      (INTVAL),de         ; the period, and the interrupt's count
                 ld      (INTCNT),de         ; starts over from it
-                ld      de,ZTRAP+ZTI_INTERVAL*ZTRAP_ENTSZ+1
-                jp      tt_eos_gosub        ; GOSUB [<line>], as ON STOP's (low region)
+                ld      bc,1*256 + (low (ZTRAP+ZTI_INTERVAL*ZTRAP_ENTSZ+1))
+                jp      on_gosub            ; (basic/program.asm)
     ENDIF
 
 ; Fixed address $6CF3: games drop BLOAD,R's return address and `jp $6CF3`, the reference's continuation,
@@ -543,12 +509,11 @@ mem_boot:
                 call    mem_layout
                 call    mem_set
                 push    hl
-                call    fch_zero            ; no file is open
-                pop     hl
-                push    hl
                 dec     hl
                 dec     hl
                 ld      (SAVSTK),hl
+                call    heap_reset          ; the string space and the files' table
+                call    fch_zero            ; no file is open
                 pop     hl
                 ret
 ; zb_frmevl -- FRMEVL ($4C64) for code outside BASIC: HL = the text in; out: HL past the expression,
@@ -559,13 +524,12 @@ mem_boot:
 zb_frmevl:
                 call    skip_spaces               ; leading blanks skipped, as MS-BASIC's FRMEVL (`AS "B"`, `TO "B"`)
                 or      a
-                jp      z,zf_missop         ; nothing there: Missing operand, as MS-BASIC's FRMEVL
+                jp      z,err_missop         ; nothing there: Missing operand, as MS-BASIC's FRMEVL
                 cp      ':'                 ; (`KILL` alone: 24 on the CF-3300)
-                jp      z,zf_missop
+                jp      z,err_missop
                 call    eval_any            ; DE / FAC / STRPTR = the value, FACTYP its type
-                call    factyp_is2          ; Z iff an integer
-                jr      z,zf_int
-                cp      3
+                rst     $28
+                jp      m,zf_int
                 ret     nz                  ; a float is already in DAC
                 ld      de,(STRPTR)
                 jr      zf_word
@@ -584,9 +548,7 @@ fn_dskf:
                 ; H.DSKF is called as MS-BASIC calls it, so one disk ROM serves both BASICs: the drive
                 ; EVALUATED in DAC+2 with VALTYP 2, the answer back in DAC, from a routine whose `call`
                 ; word the handler drops (dskf_hook). An argument error is raised before this point.
-                ld      (FAC+2),de          ; DAC+2 := the drive
-                ld      hl,0
-                ld      (FAC),hl
+                call    zf_int
                 call    set_factyp2         ; VALTYP 2
                 call    dskf_hook           ; the handler returns past it, the count in DAC
                 ld      de,(FAC+2)          ; DE = free cluster count
@@ -612,28 +574,8 @@ fch_mode_class:
                 ld      a,(hl)              ; A = the mode
                 ret
                 include "basic/nisrc.inc"
-; zb_frestr -- FRESTR ($67D0) for code outside BASIC: VALTYP ($F663) must be 3 (else Type mismatch,
-; as the reference); DAC+2 = a string descriptor; if it is the top temporary (TEMPPT - 3, the published
-; TEMPST stack) it is popped. out: HL = the descriptor. Clobbers A, DE.
-zb_frestr:
-                ld      a,(FACTYP)
-                cp      3
-                jp      nz,type_mismatch_error
-                ld      hl,(TEMPPT)
-                dec     hl
-                dec     hl
-                dec     hl                  ; HL = the top temporary's slot
-                ld      de,(DAC+2)          ; DE = the descriptor
-                or      a
-                sbc     hl,de
-                ex      de,hl               ; HL = the descriptor
-                ret     nz                  ; not the top temporary: nothing to free
-                ld      (TEMPPT),hl         ; popped: TEMPPT := its slot
-                ret
 ; zb_error -- ERROR ($406F) for code outside BASIC: the code comes in E (MS-BASIC's), raise_error
 ; takes A. Never returns.
-zf_missop:
-                ld      e,24                ; Missing operand (falls into zb_error)
 zb_error:
                 ld      a,e
                 jp      raise_error
@@ -750,18 +692,6 @@ bsv_name:                                   ; (from ex_bsave, basic/filestmt.asm
 bsv_other:
                 jp      pdf_badname         ; only the tape
 
-; init_filechan -- cold-start the file-channel state: no channel open, PRINT to
-; screen, the multi-channel table empty, and MAXFILES = 1 (OPEN #1 works with no
-; MAXFILES on the real CF-3300). Called from `init` before the banner is printed.
-init_filechan:
-                call    out_scr             ; A = 0
-                ; LPTPOS is plain RAM and holds garbage at power-on; `repl` flushes the
-                ; printer line whenever it is non-zero, so it must be cleared here or the
-                ; first prompt sends a spurious CR/LF to the printer.
-                ld      (LPTPOS),a          ; printer head at column 0
-                ld      a,1
-                ld      (MAXF),a            ; default ceiling = 1 (#1 always usable)
-                ret
                 ds      $6EC6 - $, $00
 ex_bload:
                 call    file_name
@@ -792,45 +722,6 @@ ex_bload:
 basicint_6f1d:
                 jp      fdv_name            ; $6F1D: where MS-BASIC's name parse goes on after H.POSD (the
     ENDIF                                   ; NMS 1200 writes `inc sp / inc sp / jp $6F1D` there)
-
-; --- onoff_decode: the shared ON | OFF | STOP sub-keyword decode -------------
-; STOP, INTERVAL, STRIG(n), KEY(n), SPRITE and MOTOR all decode the same three
-; sub-keywords into the same three ZTRAP states.
-;
-;   IN:  A  = the token byte under the cursor (callers have already skipped
-;             spaces; HL is left pointing AT the token, not past it -- every
-;             caller consumes it itself).
-;   OUT: CF=1 -> matched; A = ZTS_OFF(0) / ZTS_ON(1) / ZTS_STOP(2), which is the
-;                set_state argument directly (the ZTS_ values ARE 0/1/2).
-;        CF=0 -> not one of the three; A = the original token, so a caller can
-;                still test it (ex_stop's bare-`STOP` path needs exactly that).
-;   Clobbers A, B, F. Preserves HL and DE: HL is the token cursor at every site,
-;   and the shared middle of STRIG(n) / KEY(n) (tt_entry_paren, basic/trapstmt.asm,
-;   through p0cb) holds the ZTRAP entry pointer in DE across this call.
-;
-; It returns "which one", NOT "is this allowed": acceptance stays with the
-; caller (`MOTOR STOP` is a Syntax error, MOTOR's own `cp ZTS_STOP`). `scf`
-; preserves Z on the Z80, which is what lets each arm be cp/scf/ld/ret-z with no
-; branch.
-onoff_decode:
-                ld      b,a                 ; keep the token: A is about to be the answer
-                cp      OFF_TOKEN
-                ld      a,ZTS_OFF
-                scf
-                ret     z
-                ld      a,b
-                cp      ON_TOKEN
-                ld      a,ZTS_ON
-                scf
-                ret     z
-                ld      a,b
-                cp      STOP_TOKEN
-                ld      a,ZTS_STOP
-                scf
-                ret     z
-                ld      a,b                 ; no match: hand the token back...
-                or      a                   ; ...with CF=0
-                ret
 
 ; --- fch_check -- a rejected channel number, dispositioned as the reference does ---
 ; (docs/spec-basic-badfnum-channel-class.md §2a.)
@@ -952,7 +843,7 @@ ex_new:
                 ; NEW takes no argument: `20 NEW 1` is `Syntax error in 20` and the
                 ; program survives. The check comes FIRST, before anything is cleared.
                 ; Evidence: evidence/newarg_before.out.
-                jp      nz,stmt_error
+                jp      nz,err_syntax
                 call    clear_vars
                 call    new_prog
                 jp      repl

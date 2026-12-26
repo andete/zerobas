@@ -124,6 +124,7 @@ tk_digit:
                 ld      a,(hl)
                 cp      '.'
                 jr      z,tk_copy           ; `GOTO .5` is a point and line 5
+                push    de
                 call    lineno_read
                 ld      a,LINENO_TOKEN
                 jr      tk_word2
@@ -152,15 +153,15 @@ tk_base:                                    ; `&H` and `&O`; `&B` and a bare `&`
                 ld      a,'&'
                 jr      nz,tk_put
 tk_basenum:
-                push    bc                  ; [the token]
                 push    de
+                push    bc                  ; [the token]
                 call    num_base
                 jp      c,tk_error
+                pop     af
+tk_word2:                                   ; a token and the two bytes of DE; [where they go]
                 ld      b,d
                 ld      c,e
                 pop     de
-                pop     af
-tk_word2:                                   ; a token and the two bytes of BC
                 ld      (de),a
                 inc     de
                 ld      a,c
@@ -188,13 +189,12 @@ tk_number:
                 pop     hl
                 jr      tk_past
 tk_int:
-                ld      b,d
-                ld      c,e
-                pop     de
-                ld      a,b
+                ld      a,d
                 or      a
                 ld      a,INT2_TOKEN
                 jr      nz,tk_word2
+                ld      c,e
+                pop     de
                 ld      a,INT1_TOKEN
                 ld      (de),a
                 ld      a,c

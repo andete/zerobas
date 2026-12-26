@@ -54,7 +54,7 @@ ex_for:
                 call    vnk_paren           ; BC = the name, (VARTYPE) = its type; an element is a Syntax error at its `(`
                 call    ptg_scalar          ; DE = the variable's value, A = its type
                 cp      DEFTBL_STR
-                jp      z,type_mismatch_error
+                jp      z,err_type
                 ld      (TGT_ADDR),de
                 call    let_val             ; the start, as LET stores it: the references go through LET's code too
                 rst     $08

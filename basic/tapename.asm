@@ -9,7 +9,7 @@
 cas_name:
                 call    str_arg
                 or      a
-                jp      z,gb_illegal
+                jp      z,err_illegal
                 ld      c,a
 cnm_fill:                                   ; C = the length, HL = the characters
                 ld      de,FILNAM

@@ -53,7 +53,7 @@ str_cut:                                    ; A = the start, E = the count
 str_fn_mid:
                 call    str_arg_open        ; E = p, from 1
                 or      a
-                jp      z,gb_illegal
+                jp      z,err_illegal
                 push    bc                  ; [a$]
                 push    de                  ; [a$][p]
                 call    sfm_count
@@ -109,6 +109,30 @@ ctl_reset:
 ; whatever the reference last evaluated (8 after `/`, SQR / LOG and (-x)^frac; 3 after
 ; ASC(""); 2 after `\` and 0^-1). raise_now8 sets it first, to 8.
 ; Evidence: evidence/herro_run2.out.
+;
+; The errors that many places raise, by name. Behind each number stands the first byte of an `ld hl,nn`, which takes the
+; next `ld a,n` as its operand, so A keeps the number it came in with.
+err_illegal:
+                ld      a,5                 ; Illegal function call
+                db      $21
+err_syntax:
+                ld      a,2                 ; Syntax error
+                db      $21
+err_type:
+                ld      a,ERRNO_TYPEMM      ; Type mismatch
+                db      $21
+err_overflow:
+                ld      a,6                 ; Overflow
+                db      $21
+err_div0:
+                ld      a,11                ; Division by zero
+                db      $21
+err_formula:
+                ld      a,16                ; String formula too complex
+                db      $21
+err_missop:
+                ld      a,ERRNO_MISSOP      ; Missing operand
+                jr      raise_now
 raise_now8:
                 ld      e,8                 ; the double the reference leaves
                 ld      hl,FACTYP

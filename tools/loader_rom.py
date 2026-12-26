@@ -55,12 +55,12 @@ ex_auto ex_base_assign ex_circle ex_cont ex_deffn ex_delete ex_draw ex_dsko ex_e
 ex_get ex_input ex_interval ex_kill ex_lfiles ex_line ex_list ex_llist ex_lprint ex_lset ex_mid_stmt
 ex_merge ex_motor ex_name ex_open ex_paint ex_play ex_preset ex_print_using ex_pset ex_put ex_renum ex_rset ex_bsave ex_save ex_sound
 ex_sprite ex_strig_stmt ex_time_assign ex_troff ex_tron
-ex_on_interval ex_on_key ex_on_sprite ex_on_strig exp_spc exp_tab
+ex_on_interval exp_spc exp_tab
 op_pow fn_dskf ev_f_base ev_f_csrlin ev_f_instr ev_f_play ev_f_point ev_f_sprite ev_f_varptr
 fn_cvd fn_cvi fn_cvs fn_eof fn_fpos fn_loc fn_lof fn_pad fn_pos fn_lpos
 ev_fn fn_fix fn_math
 str_dski fn_bin fn_oct fn_mkd fn_mki fn_mks
-dr_draw fop_cart fop_cas gr_circle gr_line pch_grp pl_play pl_syntax
+dr_draw fop_cart fop_cas gr_circle gr_line pch_grp pl_play
 """.split())
 
 # With a prompt these are in it.
@@ -671,7 +671,7 @@ def build(stem, prompt):
     """(the ROM at $4000, its size, what is lost in gaps, the job, {address: bytes below $4000}, their room)"""
     job = Loader(prompt)
     body, fixed, guards, consts = shorten(*job.build(), job.consts)
-    tail = ["left_out:"] + [f"{x}: equ left_out" for x in sorted(job.left)] + [f"{IND}jp stmt_error", "LOADER_END:"]
+    tail = ["left_out:"] + [f"{x}: equ left_out" for x in sorted(job.left)] + [f"{IND}jp err_syntax", "LOADER_END:"]
     have = {ln[:-1] for ln in body + tail if is_label(ln)}
     tail += [f"{n}: equ {v}" for n, v in sorted(consts.items()) if n not in have]
     stay = {x for x, _ in guards}

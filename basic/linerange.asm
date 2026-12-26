@@ -33,7 +33,7 @@ stmt_must_end:                              ; HL is where the last value ended: 
                 dec     hl
                 rst     $10
                 ret     z
-                jp      stmt_error
+                jp      err_syntax
 ; prg_next: a comma, then as prg_num.
 prg_next:
                 cp      ','
@@ -84,4 +84,4 @@ prg_step:
                 or      e
                 ret     nz
 prg_illegal:
-                jp      gb_illegal
+                jp      err_illegal

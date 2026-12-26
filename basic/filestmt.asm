@@ -52,7 +52,7 @@ opn_as:
                 call    upcase
                 cp      'S'
 opn_wrong:
-                jp      nz,stmt_error
+                jp      nz,err_syntax
                 rst     $10
                 call    file_num
                 jp      z,err_badfnum_raise ; file 0 is BASIC's own
@@ -96,7 +96,7 @@ cls_done:
                 call    skip_comma
                 jr      z,cls_next
                 ret
-cls_all:
+cls_all:                                    ; every file closed, HL kept
                 push    hl
                 call    fch_close_all
                 pop     hl
@@ -110,7 +110,7 @@ ex_maxfiles:
                 db      EQ_TOKEN
                 call    eval_byte_arg
                 cp      FCH_CEIL+1
-                jp      nc,gb_illegal
+                jp      nc,err_illegal
                 call    stmt_must_end
                 push    de
                 push    hl
@@ -156,7 +156,7 @@ opt_letter:
                 ld      b,a
                 call    skip_spaces
                 cp      b
-                jp      nz,stmt_error
+                jp      nz,err_syntax
                 inc     hl
                 jp      stmt_must_end
 
@@ -181,7 +181,7 @@ lod_opt:
 lod_run:
                 pop     af
                 push    af
-                jp      z,stmt_error        ; MERGE has no `,R`
+                jp      z,err_syntax        ; MERGE has no `,R`
                 ld      a,'R'
                 call    opt_letter
                 ld      e,$FF
@@ -205,8 +205,7 @@ lod_open:
 lod_badmode:
                 xor     a
                 call    fch_do_close_ch
-                ld      a,61                ; Bad file mode
-                jp      raise_error
+                jp      gp_bfm              ; Bad file mode
 lod_lines:
                 pop     af
                 call    nz,new_prog

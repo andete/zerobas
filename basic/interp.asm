@@ -25,46 +25,23 @@ init:
                 ; Evidence: evidence/byte401c.out.
                 ds      $401C - $, $00
                 call    clear_vars          ; deterministic variable table
-                ; ERR/ERL are zeroed at cold boot only: clear_vars also runs on
-                ; NEW/CLEAR/RUN, which the reference does not clear. Power-on RAM
-                ; above $D000 reads $FF; ERRFLG ($F414) happens to sit inside the
-                ; standard system-variable area that C-BIOS clears, but the store
-                ; stays explicit. (docs/valtyp-coldram-notes.md §1)
-                xor     a
-                ld      (ERRFLG),a
-                ; ERRFLG and DOT are inside the area C-BIOS clears, so no emulator row can see
-                ; those two stores.
-                ld      h,a
-                ld      l,a
-                ld      (ERRLIN),hl
-                ; A handler cannot survive power-on RAM garbage: cold-only clear.
-                ld      (ONELIN),hl         ; hl still 0 from just above
-                ; `.` reads 0 on a cold machine. NEW does not reset it, so this
-                ; must not move into new_prog. (DOT is inside the cleared area, so
-                ; the store is not observable.)
-                ; Evidence: docs/valtyp-coldram-notes.md §2.
-                ld      (DOT),hl            ; hl still 0
-                ld      (ONEFLG),a          ; A still 0 from the xor a above (the ld hl/
-                                            ; ld (nn),hl between don't touch A)
+                ; C-BIOS has just cleared the work area and set the tape's timing, MAXFIL, LINL40 (37 columns, as the VG-8020),
+                ; CLMLST and CLIKSW, so nothing of that is done again here. ERR, ERL, `.`, DRAW's angle and scale keep their 0
+                ; until something sets them: NEW, CLEAR and RUN leave them alone, as on the references.
     IF G6_RESIDENT
-                ; G6 DRAW's persistent state: S and A survive RUN, NEW, CLEAR, CLS,
-                ; COLOR and SCREEN; only a power-on resets them, so this cold-only
-                ; hook is the one place to initialise them. ATRBYT is the shared
-                ; graphics attribute a colourless DRAW reads, so it starts at FORCLR.
-                ; Evidence: docs/spec-basic-graphics-g6.md §4.
-                ld      (DRWANG),a      ; A still 0: angle 0, the same state an
-                                            ; explicit `A0` leaves behind
-                ; Evidence: docs/spec-basic-lineerr.md §12.
-                ld      (DRWSCL),a      ; A still 0: the never-set scale state,
-                                            ; which is not `S4`: from boot both
-                                            ; references move the full count, `S4`
-                                            ; wraps. 0 is a sentinel `gdo_s` cannot
-                                            ; write (it maps S0 to 4)
                 ld      a,(FORCLR)
                 ld      (ATRBYT),a
     ENDIF
-                call    clear_usrtab        ; zero the DEF USR vectors
-                call    init_filechan       ; no open channel; PRINT dest = screen
+                ; The USR vectors point at $475A, the "Illegal function call" entry, as the VG-8020 has them: an unset USR is
+                ; ERR 5. Evidence: probes/basic/basic_probe_usr.py, evidence/usrdef_run.out.
+                ld      hl,USRTAB
+                ld      b,10
+init_usr:
+                ld      (hl),low usr_fcerr
+                inc     hl
+                ld      (hl),high usr_fcerr
+                inc     hl
+                djnz    init_usr
                 ; The keyboard answers from here on: C-BIOS leaves the key-scan
                 ; countdown SCNCNT so that the interrupt wraps it before it scans,
                 ; and no key would be read for the first ~5 s. sub_first (below)
@@ -72,13 +49,11 @@ init:
                 ; cartridge waiting for a key in its INIT (CHGET) gets one at once,
                 ; as on the VG-8020; not earlier, since the VG-8020 drops keys typed
                 ; during the first second of boot.
-                ; Boot at width 37, the VG-8020's (the CF-3300 boots at 39): the VG
-                ; value ships on both targets. INITXT takes LINLEN from LINL40.
-                ; Set before the cartridge scan, so a cartridge's own
-                ; INITXT also sees 37 columns.
-                ; Evidence: probes/bios/biosl/b1text.asm, evidence/autorun_tokdiag_h2.out,
-                ;   evidence/bootkey_run.out.
-                call    boot_wa             ; LINL40 := 37, CLIKSW := 1, CLMLST := 14
+                ld      hl,ZB_HOST_SIG      ; marks zerobas BASIC as the host, for the disk ROM
+                ld      (ZB_HOST),hl        ; (before the scan runs its INIT)
+                ld      a,':'
+                ld      (KBFMIN),a          ; the `:` SAVTXT names when a typed line begins, as MS-BASIC keeps it
+                ld      (ENDPRG),a          ; and four zeros: a line with nothing on it
                 call    sub_first           ; SCNCNT := 1; our overflow ROM must be there
                 ; MS-BASIC's layout below HIMEM is in place when a cartridge's INIT
                 ; runs, and the scan runs on a stack at STKTOP, below the RAM a disk
@@ -142,7 +117,6 @@ readyr:         jp      repl                ; $409B
 ; line. Returns to init_ceil's caller.
 bh_himem:
                 call    mem_boot            ; the layout below it
-                call    heap_reset
     IF DEFINED MSX2_BASIC
                 ld      ix,$0189            ; SETSCR: the screen as SET SCREEN keeps it, the key line, the version
                 jp      $015F               ; EXTROM
@@ -159,7 +133,6 @@ startup_screen:
 ; Evidence: evidence/bootorder_probe.out.
 boot_main:
                 call    mem_boot
-                call    heap_reset
     IF DEFINED MSX2_BASIC
                 ld      a,12                ; an MSX2 starts the program on an empty screen
                 rst     $18                 ; OUTDO
@@ -203,10 +176,10 @@ il_no:
 ; Shared by DIM, ERASE, DEF FN, FIELD, the disk string-variable parse, INPUT,
 ; SWAP's two operands, FOR and READ.
 ;   in:  HL = cursor.  out: A = the letter, HL on it, CF set. Does not return
-;        when the byte is not a letter: stmt_error owns that exit.
-; `ret c / jp stmt_error` keeps the caller's flags exactly as an open-coded
-; `jp nc,stmt_error / ret` would: CF set, A the letter, HL the cursor. The extra
-; return address costs nothing on the failing path: stmt_error never returns, and
+;        when the byte is not a letter: err_syntax owns that exit.
+; `ret c / jp err_syntax` keeps the caller's flags exactly as an open-coded
+; `jp nc,err_syntax / ret` would: CF set, A the letter, HL the cursor. The extra
+; return address costs nothing on the failing path: err_syntax never returns, and
 ; both its arms reset SP (the trap arm in raise_error_hl, the abort arm through
 ; fre_abort_low).
 ; Evidence: docs/spec-ngram.md.
@@ -214,7 +187,7 @@ req_letter:
                 call    skip_spaces
                 call    is_letter
                 ret     c                   ; a letter: hand it back untouched
-                jp      stmt_error          ; not a letter: the statement aborts
+                jp      err_syntax          ; not a letter: the statement aborts
 
 
 ; --- req_lineno: a line number is required at the cursor --------------------
@@ -223,11 +196,11 @@ req_letter:
 ;   in:  A = the token at HL. Every caller already has it -- three from their own
 ;        `call skip_spaces`, and RESUME from the `cp NEXT_TOKEN` above its site.
 ;   out: BC = the line number (LE), HL past the whole $0E operand.
-; The bail never returns: stmt_error falls into raise_error, which resets SP from
+; The bail never returns: err_syntax falls into raise_error, which resets SP from
 ; SAVSTK, so no `ret` depth can change behind the `call`.
 req_lineno:
                 call    is_lref             ; $0E or $0D (below)
-                jp      nz,stmt_error
+                jp      nz,err_syntax
                 ; falls into lref_bc
 ; --- lref_bc: the line number a line reference names ------------------------
 ; in: HL -> a $0E or $0D token (is_lref said so). out: BC = the line number, HL
@@ -274,15 +247,13 @@ is_lref:
 ;   in:  HL = cursor.
 ;   out: A = the token, HL on it, so every caller's following `cp ','` reads the
 ;        same byte and re-sets its own flags. Does not return when the slot is
-;        empty: loc_missing owns that exit (ERR 24).
+;        empty: err_missop owns that exit (ERR 24).
 ; Evidence: tools/ngram_sweep.py.
 req_operand:
                 dec     hl
                 rst     $10
                 ret     nz
-loc_missing:                                ; the statement ends here: Missing operand
-                ld      a,24
-                jp      raise_error
+                jp      err_missop
 
 STMT_TABLE_ROWS equ     LOCATE_TOKEN - END_TOKEN + 1   ; the dense keyword-token range $81..$D8, one dw row each
 
@@ -367,7 +338,7 @@ es_next:
                 ; and is then a Syntax error. Evidence: evidence/stmtend_probe.out.
                 dec     hl
                 rst     $10
-                jp      nz,stmt_error
+                jp      nz,err_syntax
                 ; SAVTXT is the boundary in front of the statement, where RESUME goes back to. A THEN or ELSE clause keeps
                 ; the IF's. Evidence: docs/spec-basic-stmtpend.md.
                 ld      (SAVTXT),hl
@@ -414,7 +385,7 @@ es_stmt:                                    ; HL is in front of a statement: on 
                 ld      a,h
                 cp      high $FD9A
                 jr      c,es_go
-                ld      bc,gb_illegal       ; a hook: a disk ROM drops this word and does the statement. No disk ROM:
+                ld      bc,err_illegal       ; a hook: a disk ROM drops this word and does the statement. No disk ROM:
                 push    bc                  ; Illegal function call
 es_go:
                 push    hl
@@ -440,7 +411,7 @@ ex_end:
                 ; Evidence: `END 1` is ERR 2 on the VG-8020.
                 ; `END 1` is a syntax error, so the statement must end here; HL
                 ; then sits on the ':' / end, the same resume position.
-                jp      nz,stmt_error
+                jp      nz,err_syntax
                 call    cont_record         ; (basic/program.asm; run mode only)
                 ; END terminates the run, so the handler context dies with it: after
                 ; a handler ENDs the run, the next error traps afresh and a direct
@@ -512,9 +483,8 @@ let_val:
                 cp      DEFTBL_STR
                 jr      z,elt_str
                 ld      b,a
-                ld      a,(FACTYP)
-                cp      3
-                jr      z,type_mismatch_error
+                rst     $28
+                jp      z,err_type
                 ld      a,b
                 call    var_store_val       ; in the target's own type; Overflow is raised with nothing written
                 pop     hl
@@ -559,22 +529,6 @@ sks_low:
 ; --- fre_abort_low -------------------------------------------------------------
 ; The abort funnel (basic/arrays.asm) ends the run and emits the fresh-line and
 ; prints; the shared error sites in interp.asm/program.asm jump to it.
-
-; --- stmt_error: unknown statement -- report and return to the prompt -------
-; A statement-level syntax error is trappable: every malformed statement raises
-; ERR 2 into an armed `ON ERROR GOTO` handler rather than aborting the RUN.
-; Evidence: measured on the VG-8020; docs/spec-basic-graphics-g8.md §7.
-stmt_error:
-                ld      a,2                 ; -> trap if armed, else the identical
-                jr      raise_error         ; message + abort (fre_abort_low tail)
-    ; err_syntax lives in the low region (basic/arrays.asm). (docs/spec-basic-arrays-slice3-strings.md §5.3)
-
-; --- type_mismatch_error: raise ERR 13 from a statement -----------------------
-; For a statement that finds the wrong kind of value or variable. A mismatch inside an
-; expression is raised where it is found (type_mismatch_set).
-type_mismatch_error:
-                ld      a,13                ; ERR 13: type mismatch
-                jr      raise_error
 
 ; --- raise_error: the dispatcher (docs/spec-basic-error-handling-s2b-packet.md §5.1) ---
 ; in: A = MSX ERR code (1..23). Never returns to its caller.
@@ -672,11 +626,9 @@ ex_error:
                 call    eval_byte_arg   ; E = 0..255: 13 / 24 / 6 / 5 raised here
                 call    stmt_must_end       ; anything after it -> ERR 2 (DE survives)
                 ld      a,e
-                or      a                   ; Z <=> value 0
-                jr      nz,ee_raise         ; 1..255 -> raise E verbatim
-                ld      a,5                 ; 0 -> ERR 5 illegal fn
-ee_raise:
-                jp      raise_error
+                or      a
+                jp      z,err_illegal
+                jr      raise_error
 
 ; --- ex_resume: RESUME / RESUME 0 / RESUME NEXT / RESUME <line> ------------
 ; ONEFLG=0 (no active trap) -> "RESUME without error"
@@ -770,7 +722,7 @@ ex_goto:
 jump_line:
                 ld      a,(hl)
                 call    is_lref
-                jp      nz,stmt_error
+                jp      nz,err_syntax
                 cp      LINEADDR_TOKEN
                 inc     hl
                 ld      c,(hl)
@@ -799,7 +751,8 @@ jl_addr:
 goto_find:
                 call    find_line_bc
                 ret     c
-                ld      a,8                 ; ERR 8: undefined line number
+err_noline:
+                ld      a,8                 ; Undefined line number
                 jp      raise_error
 
 ; err_line's text is overflow ROM hosted (ERRFLG = 8); goto_find reaches it through
@@ -814,8 +767,8 @@ ex_if:
                 ; true branch), so a float condition must not be judged by the
                 ; truncated DE (.5 -> 0). For a real number DE := FAC's lead byte
                 ; twice, which is 0 only for the value 0.
-                call    factyp_is2
-                jr      z,exif_truth_ok
+                rst     $28
+                jp      m,exif_truth_ok
                 ld      a,(FAC)
                 ld      d,a
                 ld      e,a
@@ -829,7 +782,7 @@ exif_truth_ok:
                                             ; Evidence: `IF <expr> GOTO` measured on the VG-8020.
                                             ; Evidence: evidence/ifgoto_run.out.
                 cp      THEN_TOKEN
-                jp      nz,stmt_error
+                jp      nz,err_syntax
 if_then:
                 ld      a,d                 ; condition true?
                 or      e
@@ -841,52 +794,31 @@ if_clause:                                  ; HL on THEN, GOTO or ELSE
                 dec     hl
                 pop     de                  ; the IF's exec_stmt
                 jp      es_stmt             ; a clause: the boundary was the IF's
-if_false:
-                call    if_skip_to_else     ; scan to ELSE token or end of line
-                or      a
-                jr      nz,if_clause        ; ELSE <line> -> GOTO, else <statements>
-                ret                         ; no ELSE -> line done
-ex_else:                                    ; an ELSE behind a THEN clause that ran: skip the rest of the line
-                ld      c,0
-                jp      tok_skip_to
-
-; --- if_skip_to_else: token-aware scan to the ELSE token or EOL -------------
-; out: HL on the $A1 ELSE token (A = $A1) or on the 0 terminator (A = 0).
-; Steps over operand bytes so a value that happens to equal $A1/$00 is not
-; mistaken for a delimiter.
-; The scan counts nested `IF`s: each nested IF consumes one ELSE, so a false outer IF
-; is not caught by a nested IF's ELSE, while an ELSE at its own level still catches it.
-;
+; A false IF: on to its ELSE, over quotes, REM, DATA and numbers. Every IF on the way takes one ELSE for itself:
 ;   B=9 : IF 0 THEN IF 1 THEN B=1 ELSE B=2                gives 9
 ;   B=9 : IF 0 THEN IF 1 THEN B=1 ELSE B=2 ELSE B=3       gives 3
-;
-; ("a false IF ends the line" fits the first row but not the second.)
-; C is dead at both call sites and tok_skip preserves it. tok_skip_to, a flat scan
-; with the terminator in C, is the other caller's entry (DEF FN, C=COLON).
-; Evidence: nested-IF rows measured on both references.
-if_skip_to_else:
-                ld      b,0                 ; nested-IF depth
+; Without one the line is done. Evidence: nested-IF rows measured on both references.
+if_false:
+                ld      b,0                 ; the IFs on the way
 ifs_lp:
                 ld      a,(hl)
                 or      a
-                ret     z                   ; end of line -> no ELSE for us
+                ret     z
                 cp      ELSE_TOKEN
-                jr      z,ifs_else
+                jr      nz,ifs_if
+                dec     b
+                jp      m,if_clause         ; ELSE <line> is GOTO, else <statements>
+                jr      ifs_step
+ifs_if:
                 cp      IF_TOKEN
                 jr      nz,ifs_step
-                inc     b                   ; a nested IF claims the next ELSE
+                inc     b
 ifs_step:
-                call    tok_skip            ; token-aware: quotes/REM/DATA/floats
+                call    tok_skip
                 jr      ifs_lp
-ifs_else:
-                ld      a,b
-                or      a
-                jr      nz,ifs_nested
-                ld      a,ELSE_TOKEN        ; the caller tests A -- restore it
-                ret
-ifs_nested:
-                dec     b                   ; this ELSE belongs to a nested IF
-                jr      ifs_step
+ex_else:                                    ; an ELSE behind a THEN clause that ran: skip the rest of the line
+                ld      c,0
+                jr      tok_skip_to
 
 ; --- skip_stmt_tail: advance HL to this statement's ':' or EOL --------------
 ; `GOSUB <line> ZZ` is accepted and the tail is never executed; the resume point is
@@ -985,7 +917,7 @@ get_vram_arg:
                 ld      a,d
                 and     $C0                 ; 0..16383 iff $0000..$3FFF (top 2 bits clear)
                 ret     z
-                jr      gb_illegal
+                jp      err_illegal
 ; --- the checked arguments: eval and the conversion ------------------------------
 ; An error in the argument itself comes before the conversion's: `WIDTH 70000+0*(1/0)` is error 11, not 6 (VG-8020
 ; and CF-3300). HL is on the character behind the argument, the value in DE; A is lost.
@@ -1000,7 +932,7 @@ ms_posint:
                 call    eval_int16_checked
                 bit     7,d
                 ret     z
-                jr      gb_illegal
+                jp      err_illegal
     ENDIF
 ; eval_pos_arg: eval + a 1..255 POSITION. MID$'s p and INSTR's p are 1-based, so 0 is
 ; rejected on top of get_byte_arg's rule (MID$("abc",0) raises).
@@ -1008,7 +940,7 @@ eval_pos_arg:
                 call    eval_byte_arg       ; A = E = 0..255 (or aborts)
                 or      a
                 ret     nz
-                jr      gb_illegal          ; p = 0 -> Illegal function call
+                jp      err_illegal          ; p = 0 -> Illegal function call
 ; eval_byte_arg: eval + get_byte_arg's plain 0..255, the byte argument of every statement.
 eval_byte_arg:
                 call    eval
@@ -1049,16 +981,6 @@ get_byte_arg:
                 call    get_int16_checked
                 ld      a,d
                 or      a                   ; high byte set -> >255 or negative
-                jr      nz,gb_illegal
+                jp      nz,err_illegal
                 ld      a,e
                 ret
-; ex_donothing: the statement handler for SET / IPL / CMD, an `equ` alias of
-; gb_illegal (defined in basic/aliases-early.inc). Those words are tokenised and then
-; refused, which is the reference's whole behaviour for them. The alias keeps
-; `stmt_table`'s targets `ex_*` labels (tests/test_stmt_dispatch.py asserts that).
-; It is a label, not a decision: anything sited on `ex_donothing` serves every one of
-; `gb_illegal`'s callers too; a SET/IPL/CMD-specific behaviour needs its own body.
-; ev_f_attr: the function face of the same alias, for `ATTR$` (reached from `ev_f`).
-gb_illegal:                                 ; shared tail: the disk verbs'
-                ld      a,5                 ; unclaimed hooks and str-engine's MID$ bound
-                jp      raise_error         ; ERR 5 illegal function call  -- jump here

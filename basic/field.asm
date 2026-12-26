@@ -178,7 +178,7 @@ gp_raise:
 ; and the count assert below refuses a table that is not exactly STMT_TABLE_ROWS
 ; words (on `$`, not an end label: a 0 B label that no code names reads as an orphan
 ; span to tools/check_dead_code.py). A switched-off feature KEEPS its slot
-; (`dw stmt_error`), so no later row moves with a switch.
+; (`dw err_syntax`), so no later row moves with a switch.
 ; The rows must not cross a page (es_idx's L = low + 2 x row): this pad skips to
 ; the page when the table would start past low byte 80 (= 256 - 2 x STMT_TABLE_ROWS);
 ; the assert after the table re-proves it.
@@ -224,7 +224,7 @@ stmt_table:
     IF SWAP_RESIDENT
                 dw      ex_swap           ; $A4 SWAP_TOKEN
     ELSE
-                dw      stmt_error        ; $A4 SWAP_TOKEN -- not resident: Syntax error
+                dw      err_syntax        ; $A4 SWAP_TOKEN -- not resident: Syntax error
     ENDIF
                 dw      ex_erase          ; $A5 ERASE_TOKEN
                 dw      ex_error          ; $A6 ERROR_TOKEN
@@ -254,7 +254,7 @@ stmt_table:
     IF G6_RESIDENT
                 dw      ex_draw           ; $BE DRAW_TOKEN
     ELSE
-                dw      stmt_error        ; $BE DRAW_TOKEN -- not resident: Syntax error
+                dw      err_syntax        ; $BE DRAW_TOKEN -- not resident: Syntax error
     ENDIF
                 dw      ex_paint          ; $BF PAINT_TOKEN
                 dw      ex_beep           ; $C0 BEEP_TOKEN
@@ -267,17 +267,17 @@ stmt_table:
     IF G7_RESIDENT
                 dw      ex_sprite         ; $C7 SPRITE_TOKEN
     ELSE
-                dw      stmt_error        ; $C7 SPRITE_TOKEN -- not resident: Syntax error
+                dw      err_syntax        ; $C7 SPRITE_TOKEN -- not resident: Syntax error
     ENDIF
     IF G8_RESIDENT
                 dw      ex_vdp_assign     ; $C8 VDP_TOKEN
     ELSE
-                dw      stmt_error        ; $C8 VDP_TOKEN -- not resident: Syntax error
+                dw      err_syntax        ; $C8 VDP_TOKEN -- not resident: Syntax error
     ENDIF
     IF G8_RESIDENT
                 dw      ex_base_assign    ; $C9 BASE_TOKEN
     ELSE
-                dw      stmt_error        ; $C9 BASE_TOKEN -- not resident: Syntax error
+                dw      err_syntax        ; $C9 BASE_TOKEN -- not resident: Syntax error
     ENDIF
                 dw      ex_call           ; $CA CALL_TOKEN
                 dw      ex_time_assign    ; $CB TIME_TOKEN

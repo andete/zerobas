@@ -35,7 +35,7 @@ paint_border:
                 call    p0_chrgtr
                 jp      z,scr_missing
                 cp      ','
-                jp      z,ls_trsyntax
+                jp      z,err_syntax
                 ld      ix,p0_eval_byte_arg
                 call    p1cb
 paint_start:
@@ -43,11 +43,11 @@ paint_start:
                 ld      hl,ls_pop_exec
                 push    hl
                 call    PAINT_PNTINI        ; SCREEN 2 and 4: the border is the paint, whatever is given
-                jp      c,ls_illegal
+                jp      c,err_illegal
                 ld      bc,(GXPOS)
                 ld      de,(GYPOS)
                 call    GR_SCALXY
-                jp      nc,ls_illegal
+                jp      nc,err_illegal
                 call    GR_MAPXYC
                 ld      de,1
                 ld      b,d
@@ -222,4 +222,4 @@ paint_room:
                 sbc     hl,sp
                 ret     c
                 ld      a,7
-                jp      ls_raise
+                jp      raise_now

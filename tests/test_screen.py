@@ -127,7 +127,7 @@ def run():
     # D-SCRERR measured both references: an argument list that ENDS where a value
     # was required is Missing operand (docs/spec-basic-screenerr.md §2.2). The
     # old row passed because a no-op returns cleanly; the new contract goes
-    # `jp z,loc_missing` -> `jp raise_error`, whose `ld sp,(SAVSTK)` funnel the
+    # `jp z,err_missop` -> `jp raise_error`, whose `ld sp,(SAVSTK)` funnel the
     # host harness cannot follow (SAVSTK is 0 in zeroed RAM -> the CPU runs
     # away). So sample AT the funnel, exactly as test_poke.py's missing-comma row does
     # -- no except-guard, so a genuine runaway stays LOUD.
@@ -149,7 +149,7 @@ def run():
     # ...and the mode DOMAIN reject, the other half of D-SCRERR: 4 is a valid
     # BYTE, so `cp 4` is a test of its own on top of the shared byte coercion,
     # and it must raise ERR 5 (Illegal function call) BEFORE CHGMOD rather than
-    # the ERR 2 Syntax error it used to `jp stmt_error` for.
+    # the ERR 2 Syntax error it used to `jp err_syntax` for.
     log = m.record("CHGMOD", regs=("a",))
     raised = []
     m.trap("raise_error", _stop_at(raised))

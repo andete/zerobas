@@ -112,7 +112,7 @@ def main():
         m.raised = 0
         op = rng.choice(("var", "use", "use", "dim", "erase"))
         if op == "var":
-            want, err = model.var(key), 0
+            want, err = model.var(key) + 3, 0      # the value's address
             cpu = m.call("var_alloc_or_find", b=b, c=c, a=t)
             got = cpu.hl
             ok = carry(cpu) and m.call("var_find_typed", b=b, c=c, a=t).hl == want
@@ -146,7 +146,7 @@ def main():
         # give the stored values content, so a wrong move shows
         if want is not None and rng.random() < .8:
             val = bytes(rng.randrange(1, 256) for _ in range(t))
-            at = want + 3 if op == "var" else want
+            at = want
             m.poke(at, val)
             whole = bytearray(model.bytes())
             whole[at - BASE:at - BASE + t] = val
@@ -202,7 +202,7 @@ def main():
     m.poke_w(s["PRMLEN"], 0)
     after = m.call("var_find_typed", b=88, c=0, a=8).hl
     check("an FN formal hides its own name and type only, while the call runs",
-          (hid, own, after) == (area + 6, BASE, BASE + 7), f"{hid:#06x} {own:#06x} {after:#06x}")
+          (hid, own, after) == (area + 9, BASE + 3, BASE + 10), f"{hid:#06x} {own:#06x} {after:#06x}")
     print("ALL PASS -- variables and arrays" if not fails else f"{fails} CASE(S) FAILED")
     return fails
 

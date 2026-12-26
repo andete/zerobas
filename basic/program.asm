@@ -51,7 +51,7 @@ dl_cmd:
                 xor     a
                 ld      (AUTFLG),a          ; a command ends an AUTO, one that is refused does not
                 ld      hl,KBFMIN           ; the `:` before the line
-                jp      go_stmt             ; takes back room a CLEAR gave; unwinds to the REPL at end of line
+                jr      go_stmt             ; takes back room a CLEAR gave; unwinds to the REPL at end of line
 dl_store:
                 call    parse_lineno        ; HL -> first digit; BC = number, HL at the
                                             ; body (parse_lineno eats the one separator
@@ -64,17 +64,14 @@ dl_store:
                 cp      10
                 jr      nc,dl_lnok
                 call    curlin_direct
-                ld      a,2                 ; ERR 2
-                jp      raise_error
+                jp      err_syntax
 dl_file:                                    ; a line of a text file, HL on its number: what is left
                 call    parse_lineno        ; of a number past 65529 begins the body
 dl_lnok:
-                push    bc                  ; [the line's number]
+                push    de                  ; [the line's number]
                 push    hl
                 call    curlin_direct       ; an error in storing the line is a typed line's
                 pop     hl
-                ld      d,b
-                ld      e,c
                 call    tokenise            ; the rest of the line; DE = behind it
                 pop     bc
                 push    de
@@ -122,19 +119,8 @@ run_reset:
                 call    fch_close_all
                 call    hstke               ; RUN, once
                 call    clear_vars
-                call    vars_reset          ; a fresh RUN has no live scalars/arrays;
-                                            ; VARTAB is already correct here. Not
-                                            ; redundant: clear_vars does not call
-                                            ; vars_reset (docs/concepts/variables.md;
-                                            ; docs/spec-basic-arrays-slice4b-
-                                            ; scalar-reloc.md §3b, §13a-F1).
-                ; ONELIN is disarmed by vars_reset (basic/arrays.asm), called above; the
-                ; reference disarms it whenever the variable world is reset (RUN, NEW,
-                ; CLEAR/MAXFILES and every program edit); docs/spec-basic-onelin-reset-scope.md
-                ; §4, §7.
                 xor     a
                 ld      (ONEFLG),a          ; not inside a handler at RUN start
-                ; clear_vars disarms the traps.
                 ret
 
 ; --- run_prog: execute the stored program (RUN) ------------------------------
@@ -191,7 +177,7 @@ ex_new:
                 ; NEW takes no argument (as the VG-8020): `NEW 1` is `Syntax error` and the program
                 ; survives, so the check comes first, before anything is cleared.
                 ; Evidence: evidence/newarg_before.out.
-                jp      nz,stmt_error       ; anything else: ERR 2, nothing erased
+                jp      nz,err_syntax       ; anything else: ERR 2, nothing erased
                 call    clear_vars          ; NEW clears variables too
                 call    new_prog            ; then the stored program itself
                 jp      repl
@@ -257,8 +243,7 @@ rp_real_break:
                 pop     hl                  ; HL = resume stmt ptr
 rp_do_break:
                 ; Ctrl-STOP pressed between statements: CONT goes on at the one about to run.
-                call    skipsp_test         ; past the blanks before the separator
-                jr      do_break
+                call    skipsp_test         ; past the blanks before the separator; then do_break
 
 ; --- do_break: record a CONT resume point and report "Break in <line>" -------
 ; in: HL = where CONT goes on, a `:` or a line's end byte; CURLIN = the line.
@@ -330,10 +315,7 @@ print_msg:      call    print_string
 ; Evidence: tests/test_msgenc.py.
 ex_stop:
                 jr      z,do_break          ; bare STOP -> record + "Break in <line>"
-                call    onoff_decode        ; STOP ON|OFF|STOP -> A = the ZTS_ state
-                jp      nc,stmt_error       ; `STOP 1` is `Syntax error`, not a Break (as the VG-8020)
-                inc     hl                  ; consume the ON/OFF/STOP sub-keyword
-                push    hl                  ; guard the exec-continue ptr across set_state
+                call    tt_onoff            ; `STOP 1` is a Syntax error, not a Break (as the VG-8020)
                 ld      hl,ZTRAP+ZTI_STOP*ZTRAP_ENTSZ
                 ; Deliberately no edge-shadow seed here, unlike `STRIG(n) ON`/`KEY(n)
                 ; ON`; do not harmonise with ex_strig_set. STRIG seeds because a
@@ -347,11 +329,9 @@ ex_stop:
                 ; unreachable for STOP anyway: OFF (00) and STOP (10) both clear bit 0,
                 ; so a Ctrl-STOP held while the trap is not ON hits rp_real_break and
                 ; stops the program at the line boundary before `STOP ON` can run.
-                ; The canonical "set a trap state and resume" tail lives here because
-                ; this arm is assembled unconditionally, while its other two callers
-                ; sit under IF G7_RESIDENT / IF TRAPS_T4. The trap index is set by each
-                ; caller; only the call-and-resume is shared.
+; trap_state_done: HL = a trap's entry, A = its new state, DE = the cursor; the line goes on. The other trap statements end here too.
 trap_state_done:
+                push    de
                 call    set_state
                 pop     hl
                 ret                         ; continue the line (a bare `ret` would
@@ -630,8 +610,7 @@ nx_have:
                 ex      de,hl
                 or      a
                 adc     hl,bc
-                ld      a,6                 ; past the integers: Overflow, nothing stored
-                jp      pe,raise_error
+                jp      pe,err_overflow     ; past the integers: nothing is stored
                 ex      de,hl
                 ld      (hl),d
                 dec     hl
@@ -739,29 +718,30 @@ restore_done:
 ex_on:
                 cp      ERROR_TOKEN         ; ON ERROR GOTO / GOTO 0
                 jp      z,ex_on_error       ; (not an <expr> ON...GOTO/GOSUB list)
-                cp      STOP_TOKEN          ; ON STOP GOSUB <line>
-                jp      z,ex_on_stop        ; arm the STOP trap handler
+                ; An event: B = how many lines its list may have, C = where in TRPTBL the first goes.
+                ld      bc,1*256 + (low (ZTRAP+ZTI_STOP*ZTRAP_ENTSZ+1))
+                cp      STOP_TOKEN
+                jr      z,on_event
     IF TRAPS_T4
-                cp      SPRITE_TOKEN        ; ON SPRITE GOSUB <line>
-                jp      z,ex_on_sprite      ; a single-byte token ($C7), like KEY
+                ld      c,low (ZTRAP+ZTI_SPRITE*ZTRAP_ENTSZ+1)
+                cp      SPRITE_TOKEN
+                jr      z,on_event
     ENDIF
     IF TRAPS_T3
-                cp      KEY_TOKEN           ; ON KEY GOSUB <list>
-                jp      z,ex_on_key         ; a single-byte token, so cheaper than the
-                                            ; two-byte $FF $A3 STRIG peek below
+                ld      bc,10*256 + (low (ZTRAP+ZTI_KEY1*ZTRAP_ENTSZ+1))
+                cp      KEY_TOKEN
+                jr      z,on_event
     ENDIF
-                cp      PEEK_PREFIX         ; $FF -> a two-byte function token. STRIG
-                jr      nz,ex_on_expr       ; ($FF $A3) is the one trap event spelled that
-                inc     hl                  ; way; every other $FF function is an ordinary
-                ld      a,(hl)              ; selector expression (`ON VAL(x$) GOTO ...`),
-                cp      STRIG_TOKEN         ; so put the cursor back and fall through.
-                jp      z,ex_on_strig       ; (entered with HL on the selector byte)
+                cp      PEEK_PREFIX         ; STRIG and INTERVAL are words of two bytes and more; every other
+                jr      nz,ex_on_expr       ; function begins an expression (`ON VAL(x$) GOTO ...`)
+                inc     hl
+                ld      a,(hl)
+                ld      bc,5*256 + (low (ZTRAP+ZTI_STRIG0*ZTRAP_ENTSZ+1))
+                cp      STRIG_TOKEN
+                jr      z,on_event
     IF TRAPS_T5
-                call    iv_match            ; ON INTERVAL=n GOSUB <line>:
-                jp      c,ex_on_interval    ; a reserved-word compound, not a token,
-                                            ; so this is a literal compare, not a `cp`.
-                                            ; CF=0 leaves HL on the selector for the
-                                            ; dec below.
+                call    iv_match            ; INTERVAL is no word of its own; CF = 0 leaves HL
+                jp      c,ex_on_interval
     ENDIF
                 dec     hl
 ex_on_expr:                                 ; ON <expr> GOTO/GOSUB -- the ordinary form
@@ -773,7 +753,7 @@ ex_on_expr:                                 ; ON <expr> GOTO/GOSUB -- the ordina
                 cp      GOTO_TOKEN
                 jr      z,eon_list
                 cp      GOSUB_TOKEN
-                jp      nz,stmt_error
+                jp      nz,err_syntax
 eon_list:
 ; The Nth line of the list is GOTO's or GOSUB's own operand. A list that is too short, or N = 0 (which
 ; counts on from 255), goes on with the next statement; so does one that breaks off before the Nth.
@@ -796,6 +776,41 @@ eon_jump:
     ENDIF
                 jp      nz,ex_gosub
                 jp      ex_goto
+; ON KEY / STRIG / STOP / SPRITE / INTERVAL GOSUB: each line goes into its event's entry of TRPTBL, and an empty place
+; in the list clears one. In: HL on the event's last byte (on_event) or on GOSUB, B and C as ex_on sets them.
+; Evidence: docs/spec-traps-t3-key.md, docs/spec-traps-t2-strig.md.
+on_event:
+                rst     $10
+on_gosub:
+                rst     $08
+                db      GOSUB_TOKEN
+one_lp:
+                call    skip_spaces
+                push    bc
+                ld      de,0
+                call    is_lref
+                jr      nz,one_put
+                call    lref_bc
+                push    hl
+                call    goto_find
+                ex      de,hl
+                pop     hl
+one_put:
+                pop     bc
+                push    hl
+                ld      h,high ZTRAP
+                ld      l,c
+                ld      (hl),e
+                inc     hl
+                ld      (hl),d
+                inc     hl
+                inc     hl
+                ld      c,l
+                pop     hl
+                call    skip_comma
+                ret     nz
+                djnz    one_lp
+                jp      err_syntax          ; one line too many
 
     IF BASICINT_PINS
 ; ms_open0 -- MS-BASIC's $6AFA, which a disk ROM calls (CALBAS) for BLOAD, BSAVE and COPY: file 0 opened by the name in
@@ -815,7 +830,7 @@ ms_bload_end:
 
 dskf_hook:
                 call    H_DSKF              ; a disk ROM leaves past our `call`; unclaimed (RETs) it returns:
-                jp      gb_illegal          ; no disk ROM -> Illegal function call
+                jp      err_illegal          ; no disk ROM -> Illegal function call
                 ; (The range rule -- 5 for a value that is not a byte, 62 for a byte that is no drive -- lives
                 ; with the body, disk/kernel-rdblk.asm hk_dskf.)
 
@@ -900,7 +915,7 @@ iv_m_no:
 ; Both go on with HL on the selector byte and A = it. In: HL on the token, C = it.
 ex_ff_stmt:
                 inc     c
-                jp      nz,stmt_error
+                jp      nz,err_syntax
                 inc     hl                  ; -> the selector byte
                 ld      a,(hl)
                 cp      STRIG_TOKEN         ; STRIG(n) ON|OFF|STOP
@@ -912,9 +927,7 @@ ex_ff_stmt:
                 jp      ex_mid_stmt
 
 ; --- the event-trap statements, in main's low region --------------------------
-; ON STOP / SPRITE / STRIG / KEY / INTERVAL GOSUB, INTERVAL ON|OFF|STOP, STRIG(n)
-; ON|OFF|STOP and KEY(n) ON|OFF|STOP live in basic/trapstmt.asm, under the same labels
-; (ex_on_stop .. ex_key_stmt), so ex_on / ex_ff_stmt reach them directly. The trap
+; INTERVAL ON|OFF|STOP, STRIG(n) ON|OFF|STOP and KEY(n) ON|OFF|STOP live in basic/trapstmt.asm. The trap
 ; machinery (check_traps, set_state, the ISR side) is elsewhere.
 ; --- SCREEN / COLOR / WIDTH / KEY ---
 ; basic/screen.asm's four handlers (and SCREEN's sprite-size arms from
@@ -961,25 +974,20 @@ exs_tail:
 ; --- ex_motor: MOTOR | MOTOR ON | MOTOR OFF ---------------------------------
 ; Exactly three forms; everything else is a Syntax error (measured, spec §3.5):
 ; MOTOR 1, MOTOR 0, MOTOR "ON", MOTOR A, MOTOR ON,OFF, MOTOR ON, -- and, unlike
-; every other ON/OFF statement, MOTOR STOP. So onoff_decode returns which
+; every other ON/OFF statement, MOTOR STOP. So tt_onoff returns which
 ; sub-keyword it saw, and the 2-way policy is this caller's single `cp ZTS_STOP`.
 ;
 ; The body is the BIOS STMOTR ($00F3) with the MSX convention: A=0 stop, A=$FF
-; toggle, otherwise start. ZTS_OFF/ZTS_ON are 0/1 (sysvars.inc), so onoff_decode's
+; toggle, otherwise start. ZTS_OFF/ZTS_ON are 0/1 (sysvars.inc), so tt_onoff's
 ; answer is the STMOTR argument as it stands.
 ex_motor:
-                ; Not ON/OFF/STOP. A bare MOTOR is the toggle form, but only at a
-                ; statement boundary: `MOTOR 1` and `MOTOR A` must not toggle and
-                ; swallow their argument. onoff_decode returns the original token
-                ; in A on the CF=0 path, so no re-read of (HL) is needed.
                 ld      a,$FF               ; STMOTR: toggle
                 jr      z,mot_go            ; MOTOR alone
                 ld      a,(hl)
-                call    onoff_decode
-                jp      nc,trap_syntax      ; MOTOR 1, MOTOR A
+                call    tt_onoff            ; `MOTOR 1` and `MOTOR A` are Syntax errors
                 cp      ZTS_STOP
-                jp      z,trap_syntax       ; MOTOR STOP is a Syntax error; SPRITE, KEY and STRIG take it
-                inc     hl
+                jp      z,err_syntax       ; so is MOTOR STOP; SPRITE, KEY and STRIG take it
+                ex      de,hl
 mot_go:
                 push    hl                  ; guard the cursor across the BIOS call
                 call    STMOTR
@@ -998,10 +1006,9 @@ mot_go:
     ENDIF
                 jp      init_ceil           ; $7D31 (basic/files.asm)
     ENDIF
-; (trap_syntax, the trappable ERR 2 of the trap statements, is an alias of pl_syntax
+; (err_syntax, the trappable ERR 2 of the trap statements, is an alias of err_syntax
 ; in basic/aliases-early.inc: its users sit above this file, and pasmo 0.5.3 reads such
 ; an alias as 0 there.)
 
-; --- onoff_decode: in basic/files.asm ---
 
 

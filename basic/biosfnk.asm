@@ -97,8 +97,7 @@ odl_done:
 odl_fail:
                 ; the VG-8020 says `Device I/O error`, raised through BASIC like its
                 ; other errors
-                ld      a,19                ; Device I/O error
-                jp      raise_error
+                jp      err_device
 odl_tab:                                    ; (stack: the entry AF, HL)
 odl_tlp:
                 ld      a,' '

@@ -164,7 +164,7 @@ fn_fpos:
                 ld      a,(hl)
                 pop     hl
                 cp      $FC
-                jp      nc,ev_f_ifc
+                jp      nc,err_illegal
 fps_hook:
                 ld      (DAC+2),de          ; the number in DAC, as LOF and LOC have it
                 call    set_factyp2
@@ -179,7 +179,7 @@ rnd_ext:
                 call    blk_dev
                 jr      c,rnx_ok
                 call    blk_ext
-                jp      nc,sid_badmode
+                jp      nc,gp_bfm
 rnx_ok:
                 xor     a
                 ret

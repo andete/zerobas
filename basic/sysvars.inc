@@ -581,7 +581,7 @@ OVF_SLOT        equ     $8F     ; 3-3
 ; it; on the reference it re-initialises the start-up screen: text with LINLEN 37 on
 ; the European / Korean machines (VG-8020, FC-200), SCREEN 1 with LINLEN 29 on the
 ; Japanese ones (CF-2700 / CF-3000 / CF-3300) (docs/concepts/disk-rom-host.md item 4).
-; zerobas's own start-up screen is INITXT with LINL40 = 37 (boot_wa), so this EU build pins INITXT; a JP variant
+; zerobas's own start-up screen is INITXT with LINL40 = 37, so this EU build pins INITXT; a JP variant
 ; would pin INIT32 ($006F). From MSX2 on it is the screen SET SCREEN keeps in the clock chip
 ; (startup_screen, basic/interp.asm).
 ; Evidence: evidence/AE_dosref_msx1.out, evidence/bootorder_probe.out.
@@ -1423,7 +1423,7 @@ MUL32           equ     $F82E   ; mul16x16_32: 32-bit unsigned product, LE
 ; The overflow ROM's $0038 interrupt vector goes through CLPRIM (overflow/overflow.asm ovf_isr); no RAM stub is involved.
 ; Evidence: evidence/wszero_s7_rich_bisect3.out.
 ZB_HOST         equ     $FD09   ; (2 B) ZB_HOST_SIG while zerobas BASIC hosts the disk ROM: slot 0's own SLTWRK
-                                ; page-0 entry (MSX2 TH ch.5 sec.7: a ROM's own work cell), written by boot_wa before the cartridge scan
+                                ; page-0 entry (MSX2 TH ch.5 sec.7: a ROM's own work cell), written at the start before the cartridge scan
 ZB_HOST_SIG     equ     $425A   ; NOT-A-CELL: "ZB", little-endian
 SUBSLOT2        equ     $FD0B   ; unused: no code reads or writes it (1 B)
 GRP_HDR         equ     GRPHED  ; 1 = a CHR$(1) header is pending on the GRP: channel (the next byte draws
@@ -1465,7 +1465,7 @@ VARTYPE         equ     $F87C   ; var_name_key: the resolved type (2/4/8) of the
 ;   ev_f_name  -> ev_f_svar for a string name; the other names keep a number type
 ;   FOR/NEXT   -> ex_for's `cp DEFTBL_STR` (basic/program.asm), at parse time as the
 ;                 references do (`DEFSTR A` / `FOR AB=1 TO 3` is ERR 13)
-;   var_name_key's vnk_dollar writes DEFTBL_STR for an explicit `$` suffix, so
+;   var_name_key's table vnk_types gives DEFTBL_STR for an explicit `$` suffix, so
 ;                 `B=1+A$` is Type mismatch as on the references.
 DEFTBL_STR      equ     3       ; an unsuffixed name of this letter is a string
                                 ; var. A namespace-P code: never hand it to the chain (ARY_TYPE) or to a `ldir` count.

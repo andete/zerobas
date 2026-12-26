@@ -8,7 +8,7 @@ place; LEN(A$) invariant) directly, with no emulator: tokenise a full
 `MID$(A$,n,m)="..."` statement, seed A$ in STRTAB, call ex_mid_stmt on the crunched
 bytes, and read A$ back. The handler ends in `jp exec_stmt`, which returns at the
 end-of-line $00 with no BIOS output — so the SUCCESS path is host-testable. The
-range/type ERROR path routes through stmt_error -> print_string -> CHPUT (a BIOS
+range/type ERROR path routes through err_syntax -> print_string -> CHPUT (a BIOS
 entry absent in the host), so it is covered by the live acceptance gate
 (basic_probe_mid_stmt.py), not here.
 

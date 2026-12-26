@@ -17,7 +17,7 @@
 pch_grp:
                 ld      a,(SCRMOD)
                 cp      2
-                jp      c,gfx_err5          ; SCREEN 0/1 -> ERR 5
+                jp      c,err_illegal          ; SCREEN 0/1 -> ERR 5
                 ld      e,c
                 ld      ix,OVF_ENTRY_BASE_P1 + 3*OVF_IDX_GRPPRT
                 call    ovf_call
