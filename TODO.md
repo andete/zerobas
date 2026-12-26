@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (145)
+## Open (132)
 
 ### TIER 1 (12)
 
@@ -47,17 +47,16 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-FILECELLS — Disk BASIC's file statements keep their per-call state in other cells than both references** -> [D-FILECELLS](todo/open/D-FILECELLS.md) <!-- item:open/D-FILECELLS -->
 - [ ] **D-FMTSS — A two-sided FORMAT on a single-sided image: the CF-3300 says "Disk error", ours "Format complete"** -> [D-FMTSS](todo/open/D-FMTSS.md) <!-- item:open/D-FMTSS -->
 
-### TIER 5 (7)
+### TIER 5 (6)
 
 - [ ] **D-MSX2LEFTOVERS — MSX2 BIOS calls that leave other register values than the references since C-BIOS 0.36** -> [D-MSX2LEFTOVERS](todo/open/D-MSX2LEFTOVERS.md) <!-- item:open/D-MSX2LEFTOVERS -->
 - [ ] **D-PUTCHRKANA — sub-ROM PUTCHR with the Z flag clear converts romaji to kana; ours puts the letter in as it is** -> [D-PUTCHRKANA](todo/open/D-PUTCHRKANA.md) <!-- item:open/D-PUTCHRKANA -->
 - [ ] **D-PCMRECRATE — At what rate does a real turbo R's PCMREC sample?** -> [D-PCMRECRATE](todo/open/D-PCMRECRATE.md) <!-- item:open/D-PCMRECRATE -->
 - [ ] **LOAD has cells of its own and the reference's loop is per sector; the built slice is the wrong shape** -> [X-STEP-9-RE-OPENED-WITH-AN](todo/open/X-STEP-9-RE-OPENED-WITH-AN.md) <!-- item:open/X-STEP-9-RE-OPENED-WITH-AN -->
 - [ ] **D-ASCTAPESPD — An ASCII BASIC tape's load (RUN"CAS:") and SAVE ,A against the VG-8020's speed** -> [D-ASCTAPESPD](todo/open/D-ASCTAPESPD.md) <!-- item:open/D-ASCTAPESPD -->
-- [ ] **There is no single RAM map, and that makes every RAM question expensive** -> [X-THERE-IS-NO-SINGLE-RAM-MAP](todo/open/X-THERE-IS-NO-SINGLE-RAM-MAP.md) <!-- item:open/X-THERE-IS-NO-SINGLE-RAM-MAP -->
 - [ ] **Tokenised LOAD costs more per byte than the reference, and that is not the interpretation gap** -> [X-TOKENISED-LOAD-IS-5-8-THE](todo/open/X-TOKENISED-LOAD-IS-5-8-THE.md) <!-- item:open/X-TOKENISED-LOAD-IS-5-8-THE -->
 
-### TIER 6 (69)
+### TIER 6 (67)
 
 - [ ] **D-PLAYERRNEXT — After a PLAY that failed in its second voice, the VG-8020's next PLAY fails too** -> [D-PLAYERRNEXT](todo/open/D-PLAYERRNEXT.md) <!-- item:open/D-PLAYERRNEXT -->
 - [ ] **D-FNAMEODD — two odd file names: `":"` without a disk, and `"A B"` with one** -> [D-FNAMEODD](todo/open/D-FNAMEODD.md) <!-- item:open/D-FNAMEODD -->
@@ -66,7 +65,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-CLEARTOP — After `CLEAR n,address` the VG-8020 has one more byte of string space, until a collection** -> [D-CLEARTOP](todo/open/D-CLEARTOP.md) <!-- item:open/D-CLEARTOP -->
 - [ ] **D-DATEDEL — DEL in the boot date prompt: C-BIOS's INLIN deletes where the references' does not** -> [D-DATEDEL](todo/open/D-DATEDEL.md) <!-- item:open/D-DATEDEL -->
 - [ ] **D-LPTFIELD — FIELD on a file opened to LPT: raises 61 (Bad file mode); the reference 5** -> [D-LPTFIELD](todo/open/D-LPTFIELD.md) <!-- item:open/D-LPTFIELD -->
-- [ ] **D-FPMULBCD — fp_mul with an invalid BCD digit (> 9): the new loop's leftmost cell can differ** -> [D-FPMULBCD](todo/open/D-FPMULBCD.md) <!-- item:open/D-FPMULBCD -->
 - [ ] **D-TMORDER — A type mismatch is raised at a different point of the expression than on the VG-8020** -> [D-TMORDER](todo/open/D-TMORDER.md) <!-- item:open/D-TMORDER -->
 - [ ] **D-TAPINBLK — $72D4 past a block's end, and $72E9 with no tape** -> [D-TAPINBLK](todo/open/D-TAPINBLK.md) <!-- item:open/D-TAPINBLK -->
 - [ ] **D-BIOSSCRATCH — Undocumented registers after SNSMAT / GTTRIG / GTSTCK / CLRSPR** -> [D-BIOSSCRATCH](todo/open/D-BIOSSCRATCH.md) <!-- item:open/D-BIOSSCRATCH -->
@@ -94,7 +92,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-DSKFMTREGS — DSKFMT returns other working registers than the CF-3300's (the disks are the same)** -> [D-DSKFMTREGS](todo/open/D-DSKFMTREGS.md) <!-- item:open/D-DSKFMTREGS -->
 - [ ] **D-DSKCHGTIME — DSKCHG's unchanged window is about 3 s here, under 2 s on the reference** -> [D-DSKCHGTIME](todo/open/D-DSKCHGTIME.md) <!-- item:open/D-DSKCHGTIME -->
 - [ ] **D-DSKCHGREGS — DSKCHG's unknown answer returns working values; the reference returns the media byte** -> [D-DSKCHGREGS](todo/open/D-DSKCHGREGS.md) <!-- item:open/D-DSKCHGREGS -->
-- [ ] **D-SCANKSKIP — A SCANR that ends in its skip keeps K; zerobas stores the skip's HL 0** -> [D-SCANKSKIP](todo/open/D-SCANKSKIP.md) <!-- item:open/D-SCANKSKIP -->
 - [ ] **D-TAPEPHASE — Our tape cycles start high; the VG-8020's start low (the signal is inverted)** -> [D-TAPEPHASE](todo/open/D-TAPEPHASE.md) <!-- item:open/D-TAPEPHASE -->
 - [ ] **D-SELECTKEY — The SELECT key delivers nothing; the references deliver $18** -> [D-SELECTKEY](todo/open/D-SELECTKEY.md) <!-- item:open/D-SELECTKEY -->
 - [ ] **D-GRPPRTSETC — GRPPRT draws each set glyph bit as one SETC; GRPPRT.md R-GP-VRAM says otherwise** -> [D-GRPPRTSETC](todo/open/D-GRPPRTSETC.md) <!-- item:open/D-GRPPRTSETC -->
@@ -129,22 +126,18 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-F1D6CELLS — something uses $F1D6..$F1D8 that no RAM map declares** -> [D-F1D6CELLS](todo/open/D-F1D6CELLS.md) <!-- item:open/D-F1D6CELLS -->
 - [ ] **D-KERNELCALSLT — The CF-3300 kernel reaches DSKCHG / DSKIO through page-0 CALSLT; ours calls them directly** -> [D-KERNELCALSLT](todo/open/D-KERNELCALSLT.md) <!-- item:open/D-KERNELCALSLT -->
 
-### APPARATUS (21)
+### APPARATUS (17)
 
 - [ ] **refcache-check goes red on the calendar, and the retry arm calls it real** -> [X-REFCACHE-CHECK-GOES-RED-ON-THE](todo/open/X-REFCACHE-CHECK-GOES-RED-ON-THE.md) <!-- item:open/X-REFCACHE-CHECK-GOES-RED-ON-THE -->
-- [ ] **Battery and knife scores taken while the host was in Maintenance Sleep are suspect** -> [X-ANY-BATTERY-OR-KNIFE-SCORE-TAKEN](todo/open/X-ANY-BATTERY-OR-KNIFE-SCORE-TAKEN.md) <!-- item:open/X-ANY-BATTERY-OR-KNIFE-SCORE-TAKEN -->
 - [ ] **A hand-written error-message alphabet is a blind spot, and 19 probes carry one** -> [X-A-HAND-WRITTEN-ERROR-MESSAGE-ALPHABET](todo/open/X-A-HAND-WRITTEN-ERROR-MESSAGE-ALPHABET.md) <!-- item:open/X-A-HAND-WRITTEN-ERROR-MESSAGE-ALPHABET -->
 - [ ] **Capture on a done sentinel: the program announces completion instead of fixed-time budgets** -> [X-CAPTURE-ON-A-DONE-SENTINEL](todo/open/X-CAPTURE-ON-A-DONE-SENTINEL.md) <!-- item:open/X-CAPTURE-ON-A-DONE-SENTINEL -->
-- [ ] **A rule witnessed only by a deferred error is witnessed by nothing; one shipped guard was** -> [X-A-RULE-WITNESSED-ONLY-BY-A](todo/open/X-A-RULE-WITNESSED-ONLY-BY-A.md) <!-- item:open/X-A-RULE-WITNESSED-ONLY-BY-A -->
 - [ ] **A probe with an honest rc that no battery collects is not an oracle** -> [X-A-PROBE-WITH-AN-HONEST-RC](todo/open/X-A-PROBE-WITH-AN-HONEST-RC.md) <!-- item:open/X-A-PROBE-WITH-AN-HONEST-RC -->
 - [ ] **A linear predecessor walk stops at ENDIF and calls it an instruction** -> [X-A-LINEAR-PREDECESSOR-WALK-STOPS-AT](todo/open/X-A-LINEAR-PREDECESSOR-WALK-STOPS-AT.md) <!-- item:open/X-A-LINEAR-PREDECESSOR-WALK-STOPS-AT -->
 - [ ] **Two fat-error gaps left by the 8-of-8 closure** -> [X-TWO-FAT-ERROR-GAPS-LEFT-BY](todo/open/X-TWO-FAT-ERROR-GAPS-LEFT-BY.md) <!-- item:open/X-TWO-FAT-ERROR-GAPS-LEFT-BY -->
 - [ ] **basic_probe_kwsweep.py prints rows no runner can parse; its exit-2 path prints another table** -> [X-BASIC-PROBE-KWSWEEP-PY-PRINTS-ROWS](todo/open/X-BASIC-PROBE-KWSWEEP-PY-PRINTS-ROWS.md) <!-- item:open/X-BASIC-PROBE-KWSWEEP-PY-PRINTS-ROWS -->
 - [ ] **Nine acceptance rows still need a refusal cut, one per path** -> [X-NINE-ACCEPTANCE-ROWS-STILL-NEED-A](todo/open/X-NINE-ACCEPTANCE-ROWS-STILL-NEED-A.md) <!-- item:open/X-NINE-ACCEPTANCE-ROWS-STILL-NEED-A -->
 - [ ] **Each emulator unit pays its own boot: collapse suites that share a machine into one run** -> [X-THE-BATTERY-IS-NOW-846-S](todo/open/X-THE-BATTERY-IS-NOW-846-S.md) <!-- item:open/X-THE-BATTERY-IS-NOW-846-S -->
-- [ ] **build/disk.rom pad-only damage is invisible on purpose** -> [X-BUILD-DISK-ROM-PAD-ONLY-DAMAGE](todo/open/X-BUILD-DISK-ROM-PAD-ONLY-DAMAGE.md) <!-- item:open/X-BUILD-DISK-ROM-PAD-ONLY-DAMAGE -->
 - [ ] **The raw-byte class beyond the dump row has no mechanical floor, by measurement** -> [X-THE-RAW-BYTE-CLASS-BEYOND-THE](todo/open/X-THE-RAW-BYTE-CLASS-BEYOND-THE.md) <!-- item:open/X-THE-RAW-BYTE-CLASS-BEYOND-THE -->
-- [ ] **The inline decoded form is measured undecidable, a standing hole rather than a closed item** -> [X-THE-INLINE-DECODED-FORM-IS-MEASURED](todo/open/X-THE-INLINE-DECODED-FORM-IS-MEASURED.md) <!-- item:open/X-THE-INLINE-DECODED-FORM-IS-MEASURED -->
 - [ ] **lof-acceptance intermittent oracle drift: two sightings, nothing since** -> [X-LOF-ACCEPTANCE-INTERMITTENT-ORACLE-DRIFT-TWO](todo/open/X-LOF-ACCEPTANCE-INTERMITTENT-ORACLE-DRIFT-TWO.md) <!-- item:open/X-LOF-ACCEPTANCE-INTERMITTENT-ORACLE-DRIFT-TWO -->
 - [ ] **D-READONLYINPUTS — The harness mounts a per-run copy of every disk / tape image; checks flag changes** -> [D-READONLYINPUTS](todo/open/D-READONLYINPUTS.md) <!-- item:open/D-READONLYINPUTS -->
 - [ ] **D-KNIFEROWS — A knife harness scores the rows a crashed probe never printed as unmoved** -> [D-KNIFEROWS](todo/open/D-KNIFEROWS.md) <!-- item:open/D-KNIFEROWS -->
@@ -152,14 +145,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **A --say row with no brackets cannot have a reading** -> [X-A-SAY-ROW-WITH-NO-BRACKETS](todo/open/X-A-SAY-ROW-WITH-NO-BRACKETS.md) <!-- item:open/X-A-SAY-ROW-WITH-NO-BRACKETS -->
 - [ ] **A trailing blank at end of line is not measurable through the keyboard** -> [X-A-TRAILING-BLANK-AT-END-OF](todo/open/X-A-TRAILING-BLANK-AT-END-OF.md) <!-- item:open/X-A-TRAILING-BLANK-AT-END-OF -->
 - [ ] **D-CASTAILROWS — The tokenised tape reader's failure exits have no row** -> [D-CASTAILROWS](todo/open/D-CASTAILROWS.md) <!-- item:open/D-CASTAILROWS -->
-
-### BUDGET (5)
-
-- [ ] **IXH / IXL / IYH / IYL: no gain on size (2 B), unmeasured on speed** -> [X-IXH-IXL-IYH-IYL-MEASURED](todo/open/X-IXH-IXL-IYH-IYL-MEASURED.md) <!-- item:open/X-IXH-IXL-IYH-IYL-MEASURED -->
-- [ ] **ems_typecheck's two pop de are provably unnecessary (knife K-MD2 moved 0 of 9 rows)** -> [X-A-2-B-CARVE-WITH-ITS](todo/open/X-A-2-B-CARVE-WITH-ITS.md) <!-- item:open/X-A-2-B-CARVE-WITH-ITS -->
-- [ ] **clone_scout prices label blocks, so a routine split by an interior label is priced too low** -> [X-CLONE-SCOUT-PRICES-LABEL-BLOCKS-SO](todo/open/X-CLONE-SCOUT-PRICES-LABEL-BLOCKS-SO.md) <!-- item:open/X-CLONE-SCOUT-PRICES-LABEL-BLOCKS-SO -->
-- [ ] **Bare jp raise_error carve family is worth about 2 B; the reason is worth more than the bytes** -> [X-THE-BARE-JP-RAISE-ERROR-CARVE](todo/open/X-THE-BARE-JP-RAISE-ERROR-CARVE.md) <!-- item:open/X-THE-BARE-JP-RAISE-ERROR-CARVE -->
-- [ ] **err_verify and brk_msg: the last two main-resident messages, blocked for different reasons** -> [X-ERR-VERIFY-AND-BRK-MSG-ARE](todo/open/X-ERR-VERIFY-AND-BRK-MSG-ARE.md) <!-- item:open/X-ERR-VERIFY-AND-BRK-MSG-ARE -->
 
 ### OTHER (9)
 
@@ -173,18 +158,30 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **DOS Tier-2 organic GETDPB: trap $4016 during a real DOS command to show DOS uses our GETDPB** -> [X-2-TIER2-B-ORGANIC-GETDPB](todo/open/X-2-TIER2-B-ORGANIC-GETDPB.md) <!-- item:open/X-2-TIER2-B-ORGANIC-GETDPB -->
 - [ ] **D-PINWORTH — Are the disk ROM's unofficial pins worth their placement cost?** -> [D-PINWORTH](todo/open/D-PINWORTH.md) <!-- item:open/D-PINWORTH -->
 
-### STANDING (7)
+### STANDING (6)
 
 - [ ] **Every hook-implementable keyword uses its hook; every disk command's implementation is in disk.rom** -> [X-JOOST-RULED-2026-09-17-EVERY](todo/open/X-JOOST-RULED-2026-09-17-EVERY.md) <!-- item:open/X-JOOST-RULED-2026-09-17-EVERY -->
 - [ ] **Per-keyword table (implementation, error handling, performance): parked, feasibility measured** -> [X-A-PER-KEYWORD-TABLE-IMPLEMENTATION-ERROR](todo/open/X-A-PER-KEYWORD-TABLE-IMPLEMENTATION-ERROR.md) <!-- item:open/X-A-PER-KEYWORD-TABLE-IMPLEMENTATION-ERROR -->
-- [ ] **The correctness scoreboard: what full correctness actually requires** -> [X-THE-CORRECTNESS-SCOREBOARD-WHAT-FULL-CORRECTNESS](todo/open/X-THE-CORRECTNESS-SCOREBOARD-WHAT-FULL-CORRECTNESS.md) <!-- item:open/X-THE-CORRECTNESS-SCOREBOARD-WHAT-FULL-CORRECTNESS -->
 - [ ] **Standing ruling: a purely stylistic oracle split goes to the VG-8020, on both targets** -> [X-STANDING-JOOST-2026-09-04-A](todo/open/X-STANDING-JOOST-2026-09-04-A.md) <!-- item:open/X-STANDING-JOOST-2026-09-04-A -->
 - [ ] **Standing tier: when the autonomous queue drains, review each statement's implementation in full** -> [X-STANDING-TIER-JOOST-2026-08-31](todo/open/X-STANDING-TIER-JOOST-2026-08-31.md) <!-- item:open/X-STANDING-TIER-JOOST-2026-08-31 -->
 - [ ] **The last three unattributed keywords (CLOAD, CSAVE, INKEY$) are an apparatus price, not a method** -> [X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE](todo/open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE.md) <!-- item:open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (323)
+## Done (336)
 
+- [x] **build/disk.rom pad-only damage is invisible on purpose** -> [X-BUILD-DISK-ROM-PAD-ONLY-DAMAGE](todo/done/X-BUILD-DISK-ROM-PAD-ONLY-DAMAGE.md) <!-- item:done/X-BUILD-DISK-ROM-PAD-ONLY-DAMAGE -->
+- [x] **The inline decoded form is measured undecidable, a standing hole rather than a closed item** -> [X-THE-INLINE-DECODED-FORM-IS-MEASURED](todo/done/X-THE-INLINE-DECODED-FORM-IS-MEASURED.md) <!-- item:done/X-THE-INLINE-DECODED-FORM-IS-MEASURED -->
+- [x] **There is no single RAM map, and that makes every RAM question expensive** -> [X-THERE-IS-NO-SINGLE-RAM-MAP](todo/done/X-THERE-IS-NO-SINGLE-RAM-MAP.md) <!-- item:done/X-THERE-IS-NO-SINGLE-RAM-MAP -->
+- [x] **The correctness scoreboard: what full correctness actually requires** -> [X-THE-CORRECTNESS-SCOREBOARD-WHAT-FULL-CORRECTNESS](todo/done/X-THE-CORRECTNESS-SCOREBOARD-WHAT-FULL-CORRECTNESS.md) <!-- item:done/X-THE-CORRECTNESS-SCOREBOARD-WHAT-FULL-CORRECTNESS -->
+- [x] **Battery and knife scores taken while the host was in Maintenance Sleep are suspect** -> [X-ANY-BATTERY-OR-KNIFE-SCORE-TAKEN](todo/done/X-ANY-BATTERY-OR-KNIFE-SCORE-TAKEN.md) <!-- item:done/X-ANY-BATTERY-OR-KNIFE-SCORE-TAKEN -->
+- [x] **A rule witnessed only by a deferred error is witnessed by nothing; one shipped guard was** -> [X-A-RULE-WITNESSED-ONLY-BY-A](todo/done/X-A-RULE-WITNESSED-ONLY-BY-A.md) <!-- item:done/X-A-RULE-WITNESSED-ONLY-BY-A -->
+- [x] **IXH / IXL / IYH / IYL: no gain on size (2 B), unmeasured on speed** -> [X-IXH-IXL-IYH-IYL-MEASURED](todo/done/X-IXH-IXL-IYH-IYL-MEASURED.md) <!-- item:done/X-IXH-IXL-IYH-IYL-MEASURED -->
+- [x] **clone_scout prices label blocks, so a routine split by an interior label is priced too low** -> [X-CLONE-SCOUT-PRICES-LABEL-BLOCKS-SO](todo/done/X-CLONE-SCOUT-PRICES-LABEL-BLOCKS-SO.md) <!-- item:done/X-CLONE-SCOUT-PRICES-LABEL-BLOCKS-SO -->
+- [x] **err_verify and brk_msg: the last two main-resident messages, blocked for different reasons** -> [X-ERR-VERIFY-AND-BRK-MSG-ARE](todo/done/X-ERR-VERIFY-AND-BRK-MSG-ARE.md) <!-- item:done/X-ERR-VERIFY-AND-BRK-MSG-ARE -->
+- [x] **Bare jp raise_error carve family is worth about 2 B; the reason is worth more than the bytes** -> [X-THE-BARE-JP-RAISE-ERROR-CARVE](todo/done/X-THE-BARE-JP-RAISE-ERROR-CARVE.md) <!-- item:done/X-THE-BARE-JP-RAISE-ERROR-CARVE -->
+- [x] **ems_typecheck's two pop de are provably unnecessary (knife K-MD2 moved 0 of 9 rows)** -> [X-A-2-B-CARVE-WITH-ITS](todo/done/X-A-2-B-CARVE-WITH-ITS.md) <!-- item:done/X-A-2-B-CARVE-WITH-ITS -->
+- [x] **D-FPMULBCD — fp_mul with an invalid BCD digit (> 9): the new loop's leftmost cell can differ** -> [D-FPMULBCD](todo/done/D-FPMULBCD.md) <!-- item:done/D-FPMULBCD -->
+- [x] **D-SCANKSKIP — A SCANR that ends in its skip keeps K; zerobas stores the skip's HL 0** -> [D-SCANKSKIP](todo/done/D-SCANKSKIP.md) <!-- item:done/D-SCANKSKIP -->
 - [x] **D-BRIDGEIX — The host subrom bridge keeps IX (and A, F) the way the machine does not** -> [D-BRIDGEIX](todo/done/D-BRIDGEIX.md) <!-- item:done/D-BRIDGEIX -->
 - [x] **D-CBIOSTURBOR — A turbo R C-BIOS machine to stage the turbo R BIOS calls on** -> [D-CBIOSTURBOR](todo/done/D-CBIOSTURBOR.md) <!-- item:done/D-CBIOSTURBOR -->
 - [x] **D-PAGE2ISLAND — Tenants mapped into page 2 ($8000-$BFFF), for audited tenants only** -> [D-PAGE2ISLAND](todo/done/D-PAGE2ISLAND.md) <!-- item:done/D-PAGE2ISLAND -->

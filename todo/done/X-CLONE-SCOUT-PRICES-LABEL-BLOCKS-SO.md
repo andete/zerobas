@@ -1,4 +1,4 @@
-- [ ] **clone_scout prices label blocks, so a routine split by an interior label is priced too low** Filed 2026-08-23 by
+- [x] **clone_scout prices label blocks, so a routine split by an interior label is priced too low** Filed 2026-08-23 by
       D-DEFFNLAND, [`docs/spec-basic-deffnland.md`](../../docs/spec-basic-deffnland.md)
       §4.3. `arga_pack_fac`/`arga_pack_single` were ranked at **14 B** and
       measured at **27 B**: the tool compared only their 22-byte header spans,
@@ -47,3 +47,4 @@
       extend. Re-ranking them is still owed, but not for the label-block reason.
       🎚️ BUDGET — carve tool
       🤖 AUTONOMOUS — the reference or a gate settles it; finishable unattended (tool fixed + calibrated 2026-08-26; the ranked groups extend by zero).
+      ✅ **CLOSED 2026-12-26**: the tool is repaired, and the groups it ranked are in code that is gone. Room is no goal any more (Joost, 2026-12-26).

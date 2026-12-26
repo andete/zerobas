@@ -1,0 +1,19 @@
+# command: python3 evidence/scankskip_probe.py
+# HL, DE, CLOC (low, high each), CMASK, -, K (low, high), colour byte
+# describe: cbios-disk-rom-9-202-gda390c582-dirty
+# machines: Philips_VG_8020
+SCANR, all border, 3 to skip, K was 7
+   Philips_VG_8020    0,0,0,0,0,0,20,FF,7,0,4,
+   Philips_NMS_8250   0,0,0,0,0,0,20,0,7,0,4,
+   zerobas_MSX1_EU    0,0,0,0,0,0,20,FF,7,0,4,
+   zerobas_MSX2_EU    0,0,0,0,0,0,20,FF,7,0,4,
+SCANR, border to the row's end, K was 7
+   Philips_VG_8020    0,0,0,0,F8,0,1,FF,7,0,4,
+   Philips_NMS_8250   0,0,0,0,F8,0,1,0,7,0,4,
+   zerobas_MSX1_EU    0,0,0,0,F8,0,1,FF,7,0,4,
+   zerobas_MSX2_EU    0,0,0,0,F8,0,1,FF,7,0,4,
+SCANL at X 0, K 0, border 9, colour 6
+   Philips_VG_8020    0,0,0,0,0,0,80,FF,0,0,4,
+   Philips_NMS_8250   0,0,0,0,0,0,80,0,0,0,4,
+   zerobas_MSX1_EU    0,0,0,0,0,0,80,FF,0,0,4,
+   zerobas_MSX2_EU    0,0,0,0,0,0,80,FF,0,0,4,

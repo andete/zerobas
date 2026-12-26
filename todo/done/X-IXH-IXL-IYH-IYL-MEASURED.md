@@ -1,4 +1,4 @@
-- [ ] **IXH / IXL / IYH / IYL: no gain on size (2 B), unmeasured on speed**
+- [x] **IXH / IXL / IYH / IYL: no gain on size (2 B), unmeasured on speed**
       Asked by Joost 2026-08-28, who confirmed every official MSX machine
       supports them (and `pasmo` encodes them correctly), so availability is
       SETTLED and is not the question.
@@ -25,3 +25,4 @@
       a differential times it.
       🎚️ BUDGET — ROM/speed idiom
       🤖 AUTONOMOUS — the reference or a gate settles it; finishable unattended.
+      ✅ **CLOSED 2026-12-26**: measured: nothing to win in size. Whether a loop gains speed by them belongs to that loop's own item.

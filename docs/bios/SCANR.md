@@ -56,6 +56,8 @@ pixel in pixel row 0 at X 8 / 2 / 5, SCANR from X 0 with B 0 and DE 1, then the 
   66), B $02 / $80 (70, 71), a mid-byte stop with B 1 (77); PNTINI with ATRBYT $00 / $0A / $1A
   (67-69), SCRMOD 0 / 1 (72, 73), SCREEN 3 A $80 (76); SCANL at X 254 with windows on the next
   character row (74), X 105 BDRATR 3 (75), B 2 (78, 79), alternate-register sets 0 and 4 (80, 81).
+- A skip that reaches the row's last pixel, still the border's, ends there: HL 0, DE 0, CLOC / CMASK on that pixel, nothing
+  painted ([`scankskip_probe.out`](../../evidence/scankskip_probe.out)).
 - Run 10: SCANR B 1 (run 8) then SCANR B 0 (run 4) then SCANL -- K is 4 (82-84); SCANR skips with DE
   $0101 (85) and ended by DE 1 with B 1 (86); SCREEN 3 SCANL with a border block to the left (87);
   SCREEN 3 SCANR from an odd block (88). Case numbers are the table's indices (the probe's comments
@@ -100,7 +102,7 @@ Machine differences, not the call's: the V9938 / V9958 has no R#1 bit 7, so the 
 
 ## Open (not measured)
 
-- **[A]** A skip running to the row's end (every pixel the border's); DE's high byte only $00 / $01; B
+- **[A]** DE's high byte only $00 / $01; B
   only 0, 1, $02, $80; ATRBYT only $0C, $0E, $03 (the NSETCX step for a byte whose other bits are all
   set never ran in a SCANR); a skip ended by DE in SCREEN 3.
 - **[A]** SCRMOD other than 2 and 3; moved tables (only the published defaults); rows other than Y

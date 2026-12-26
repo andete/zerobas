@@ -1,4 +1,4 @@
-- [ ] **A rule witnessed only by a deferred error is witnessed by nothing; one shipped guard was** Filed 2026-08-23 by
+- [x] **A rule witnessed only by a deferred error is witnessed by nothing; one shipped guard was** Filed 2026-08-23 by
       D-DEFFNKNIFE,
       [`docs/spec-basic-deffnknife.md`](../../docs/spec-basic-deffnknife.md) §4.
       `raise_error`'s `FN_FEND` reset had a comment in TWO files
@@ -78,3 +78,4 @@
       🔁 **RULED (Joost, 2026-09-10): stays as classed** — not before TIERS 1–4 unless it
       blocks a keyword tier; still his call when it is picked.
       🔭 SCOUT-THEN-ASK — measured and isolated 2026-08-26; the FIX costs bytes, which is yours to spend.
+      ✅ **CLOSED 2026-12-26**: the guard it is about (`FN_FEND`) is gone: a `DEF FN` keeps its state on the machine stack now.

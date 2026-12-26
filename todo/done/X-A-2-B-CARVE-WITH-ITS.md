@@ -1,4 +1,4 @@
-- [ ] **ems_typecheck's two pop de are provably unnecessary (knife K-MD2 moved 0 of 9 rows)** Filed 2026-08-26 by D-MIDOP
+- [x] **ems_typecheck's two pop de are provably unnecessary (knife K-MD2 moved 0 of 9 rows)** Filed 2026-08-26 by D-MIDOP
       ([`docs/spec-basic-midop.md`](../../docs/spec-basic-midop.md) §4). They were
       written to be correct under a DISAGREEMENT between two records about
       whether `raise_error` resets SP — and **knife K-MD2 deleted both and moved
@@ -58,3 +58,4 @@
       🎯 **RULED (Joost, 2026-09-10): carve freely under the standing ≤20 B rule.** BUDGET;
       picked when a keyword tier needs the bytes.
       🤖 AUTONOMOUS — a carve under the standing rule (ruled 2026-09-10).
+      ✅ **CLOSED 2026-12-26**: it is about saving a few bytes. BASIC fits (Joost, 2026-12-26: no more shrinking), and the code it names is gone since BASIC was written anew.

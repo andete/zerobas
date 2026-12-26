@@ -1,4 +1,4 @@
-- [ ] **err_verify and brk_msg: the last two main-resident messages, blocked for different reasons** Filed 2026-08-02 by
+- [x] **err_verify and brk_msg: the last two main-resident messages, blocked for different reasons** Filed 2026-08-02 by
       D-MSGMIGRATE §6.2/§6.3, which measured both and declined both.
       * `err_verify` (8 B): `verify_error` ([`basic/cload.asm cig_eof`](../../basic/cload.asm))
         is `ld hl,err_verify / jp print_msg` with **no `ld (ERRFLG),a`**. Adding
@@ -30,3 +30,4 @@
         err_msgtab[20] = err_subhosted), its main copy and three dead overflow ROM imports (p0_err_verify, p0_print_msg,
         p0_dpl_err) are gone. The pin moved from tests/test_msgenc.py to tests/test_msgsub.py in the same edit.
         cloadverr-acceptance: `[Verify error | E 20]` SAME. ➡️ Left: brk_msg (needs the printer change above).
+      ✅ **CLOSED 2026-12-26**: it is about saving a few bytes, which is no goal any more (Joost, 2026-12-26). `err_verify` has moved; the text of `Break` stays where it is.

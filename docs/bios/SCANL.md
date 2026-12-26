@@ -97,9 +97,9 @@ Machine differences, not the call's: the V9938 / V9958 has no R#1 bit 7, so the 
   three SCREEN 2 SCANRs with B 0, runs of 8 / 2 / 5, the whole of $F380-$FFFF dumped after each; a run of 256
   left $0100 there, [`evidence/XSCANK_run1.out`](../../evidence/XSCANK_run1.out)). An earlier note here
   said RAM $EF04-$FFFF did not hold it ("snapshots between calls"). That was wrong: the cell is in that range.
-  Any SCREEN 2 SCANR sets it, painting or not (82-84: K 4 after a B 0 SCANR). Not measured: whether one stopped by its skip
-  (HL 0), PNTINI in SCREEN 2 / 3, a reset or a tape operation (the same FILNAM cells) changes it (PNTINI in
-  SCRMOD 0 / 1 does not: 72-75). zerobas takes the skip's HL 0 as K too.
+  Any SCREEN 2 SCANR sets it, painting or not (82-84: K 4 after a B 0 SCANR). One stopped by its skip (HL 0) keeps the K
+  there was, on both references as on zerobas ([`scankskip_probe.out`](../../evidence/scankskip_probe.out)). Not measured: whether PNTINI in SCREEN 2 / 3, a reset or a tape operation (the same FILNAM cells) changes it (PNTINI in
+  SCRMOD 0 / 1 does not: 72-75).
 - **[A]** SCRMOD other than 2 and 3; moved tables (only the published defaults); rows other than Y
   50 (SCREEN 2) and block row 20 (SCREEN 3).
 - **[A]** ATRBYT other than $0C (the NSETCX steps for ATRBYT equal to a cell's colour never ran in a

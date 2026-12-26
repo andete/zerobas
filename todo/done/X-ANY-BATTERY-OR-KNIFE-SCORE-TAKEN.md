@@ -1,4 +1,4 @@
-- [ ] **Battery and knife scores taken while the host was in Maintenance Sleep are suspect** Found 2026-08-31 by
+- [x] **Battery and knife scores taken while the host was in Maintenance Sleep are suspect** Found 2026-08-31 by
       (Affected window: battery or knife scores taken 2026-08-30 evening to 2026-08-31 04:30.)
       D-NOSLEEP2, [`docs/spec-nosleep2.md`](../../docs/spec-nosleep2.md).
       `caffeinate -i` asserts `PreventUserIdleSystemSleep` and does NOT block
@@ -22,3 +22,4 @@
       building on it. **The wall time is the cheap discriminator.**
       🎚️ APPARATUS — battery-score validity window
       🤖 AUTONOMOUS — a re-run settles each one.
+      ✅ **CLOSED 2026-12-26**: nothing rests on the scores of that night in August any more; every suite has run many times since.

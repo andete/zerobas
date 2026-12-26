@@ -1,4 +1,4 @@
-- [ ] **There is no single RAM map, and that makes every RAM question expensive** — Joost, 2026-09-21: *"Don't you have a single RAM map?"*
+- [x] **There is no single RAM map, and that makes every RAM question expensive** — Joost, 2026-09-21: *"Don't you have a single RAM map?"*
       🎚️ TIER 5 — re-tagged 2026-10-10 from TIER 2 (*"reasonable time; it is
       apparatus, and it gates steps 10-11"*): the map shipped with a gate
       (D-RAMGATE, `make ram-map-check`), step 11 is done, and step 10's last
@@ -412,3 +412,4 @@
       shipped (`tools/ram_map.py`) and has a gate (D-RAMGATE, `make
       ram-map-check`); what is left here is the ⚠️ residual list above.
       🤖 **AUTONOMOUS** — ruled above; price it from a clean tree, carve first.
+      ✅ **CLOSED 2026-12-26**: the map is there ([ram-map.md](../../docs/ram-map.md), [ram-atlas.md](../../docs/ram-atlas.md)) with a check. What it still lists belonged to a redesign of the disk crossing that was done differently.
