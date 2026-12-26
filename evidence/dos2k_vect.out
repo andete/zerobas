@@ -1,0 +1,112 @@
+# command: DOS2DISK=(a 2.20 system disk) [DOS2SYS=(the pair, an image or a folder)] python3 probes/dos2/dos2vect.py; repeated with --cells
+
+################ the original pair:
+MSXDOS2.SYS 42ee104c 4480 bytes
+COMMAND2.COM 3d13089b 14976 bytes
+
+===== kernel 2.20: when, address, the different values (how many)
+running F340 F3 (1)
+running F300 D4 (1)
+running F301 E3 (1)
+running F302 BA (1)
+running F303 E3 (1)
+running F323 09 (1)
+running F324 DC (1)
+running F325 0B (1)
+running F326 DC (1)
+
+===== kernel 2.30: when, address, the different values (how many)
+running F340 F3 (1)
+running F300 D4 (1)
+running F301 E3 (1)
+running F302 BA (1)
+running F303 E3 (1)
+running F323 09 (1)
+running F324 DC (1)
+running F325 0B (1)
+running F326 DC (1)
+
+===== kernel 2.31: when, address, the different values (how many)
+running F340 F3 (1)
+running F300 D4 (1)
+running F301 E3 (1)
+running F302 BA (1)
+running F303 E3 (1)
+running F323 09 (1)
+running F324 DC (1)
+running F325 0B (1)
+running F326 DC (1)
+
+################ the original pair:
+MSXDOS2.SYS 3da0efc5 4870 bytes
+COMMAND2.COM 07817918 15472 bytes
+
+===== kernel 2.20: when, address, the different values (how many)
+running F340 F3 (1)
+running F300 07 (1)
+running F301 E3 (1)
+running F302 ED (1)
+running F303 E2 (1)
+running F323 09 (1)
+running F324 DB (1)
+running F325 0B (1)
+running F326 DB (1)
+
+===== kernel 2.30: when, address, the different values (how many)
+running F340 F3 (1)
+running F300 07 (1)
+running F301 E3 (1)
+running F302 ED (1)
+running F303 E2 (1)
+running F323 09 (1)
+running F324 DB (1)
+running F325 0B (1)
+running F326 DB (1)
+
+===== kernel 2.31: when, address, the different values (how many)
+running F340 F3 (1)
+running F300 07 (1)
+running F301 E3 (1)
+running F302 ED (1)
+running F303 E2 (1)
+running F323 09 (1)
+running F324 DB (1)
+running F325 0B (1)
+running F326 DB (1)
+
+################ the original pair:
+MSXDOS2.SYS 3da0efc5 4870 bytes
+COMMAND2.COM 1d780393 15708 bytes
+
+===== kernel 2.20: when, address, the different values (how many)
+running F340 F3 (1)
+running F300 07 (1)
+running F301 E3 (1)
+running F302 ED (1)
+running F303 E2 (1)
+running F323 09 (1)
+running F324 DB (1)
+running F325 0B (1)
+running F326 DB (1)
+
+===== kernel 2.30: when, address, the different values (how many)
+running F340 F3 (1)
+running F300 07 (1)
+running F301 E3 (1)
+running F302 ED (1)
+running F303 E2 (1)
+running F323 09 (1)
+running F324 DB (1)
+running F325 0B (1)
+running F326 DB (1)
+
+===== kernel 2.31: when, address, the different values (how many)
+running F340 F3 (1)
+running F300 07 (1)
+running F301 E3 (1)
+running F302 ED (1)
+running F303 E2 (1)
+running F323 09 (1)
+running F324 DB (1)
+running F325 0B (1)
+running F326 DB (1)

@@ -129,11 +129,23 @@ each entry). [dos2k_entry.out](../evidence/dos2k_entry.out), by [dos2entry.py](.
 | `$F36B` | once at the start and once after our test program ended, from the same place | at the start page 1 is not RAM yet on the 2.20 machine |
 | `$F37A` | **every function call seen after that** (62 to 63 different ones) | C = the function, the others as the call has them; strings already in a page-3 buffer; pages 0-3 are the program's own segments, all four in RAM; the stack is above HIMEM (`$EB19`-`$EB23` on 2.20) |
 | `$FFCA` (EXTBIO) | after a disk error | D = `$11`, E = 0 |
-| `$F1FA` | at a program's end and at a disk error, with the **kernel's** segment in page 0; HL = the return address | not settled: a call by MSXDOS2.SYS, or the kernel on its way into it |
+| `$F1FA` | at a program's end and at a disk error, with the **kernel's** segment in page 0; HL = the return address | HL is what MSXDOS2.SYS put in `$F302` or `$F300` (below), so most likely the kernel on its way into it, not an entry |
 
 - The addresses are the same on the three kernels and for all the pairs. MSXDOS2.SYS never writes page 0's mapper port itself: `$F37A` is where the paging happens.
 - `$F36B` and `$F37A` are in the table that ends at `$F37D`, of which our DOS 1 ROM already fills `$F368` and `$F36B`.
-- Open: the addresses of `KDSK_VECT` and `KAB_VECT`; what `$F36B` and `$F37A` give back; whether there are more entries. The addresses in the table were looked
+- **The two vectors are words, at `$F300` and `$F302`.** MSXDOS2.SYS writes nine cells above HIMEM, and no others in these runs, the same on the three kernels
+  ([dos2k_vect.out](../evidence/dos2k_vect.out), by [dos2vect.py](../probes/dos2/dos2vect.py); Joost, 2026-12-26: "Yes, record them"):
+
+  | Cells | MSXDOS2.SYS 2.20 | 2.30 | |
+  |---|---|---|---|
+  | `$F300` | `$E3D4` | `$E307` | the return address seen at a disk error: `KDSK_VECT` |
+  | `$F302` | `$E3BA` | `$E2ED` | the return address seen at a program's end and after "Abort": `KAB_VECT` |
+  | `$F323` | `$DC09` | `$DB09` | `DISKVECT` |
+  | `$F325` | `$DC0B` | `$DB0B` | `BREAKVECT` |
+  | `$F340` | `$F3` | `$F3` | one byte; its meaning is open |
+
+  Which vector is which follows from those return addresses; the kernel's own values for Disk BASIC are not measured.
+- Open: the registers the two routines get and give back; what `$F36B` and `$F37A` give back; whether there are more entries. The addresses in the table were looked
   for with the 2.20 pair on 2.20 only.
 
 ### (d) Disk BASIC 2
@@ -250,7 +262,7 @@ and one constant, a second build for it is cheap later. In openMSX, the cartridg
 | 1 | The questions of 2026-12-26 | answered |
 | 2 | The acceptance bar for the first groups of calls (done), and for the mapper routines | recorded on 2.20 and 2.31 |
 | 3 | The start-up measurements of (c) and (e) | a page with the answers |
-| 3a | The kernel entries ASCII's MSXDOS2.SYS uses (calls measured; the two vectors open) | their addresses and registers are known, on 2.20 at least |
+| 3a | The kernel entries ASCII's MSXDOS2.SYS uses (calls and vectors measured; results open) | their addresses and registers are known, on 2.20 at least |
 | 4 | The smallest kernel: starts on `zerobas_MSX2_EU`, which has no disk ROM, makes the mapper tables, answers 6Fh and the handle calls on the devices CON, NUL and PRN | those rows equal 2.20's |
 | 5 | `disk.rom` as a second disk ROM; files, directories, find first / next | the same, on `zerobas_MSX2_EU_DISK` |
 | 6 | The start of MSXDOS2.SYS: zerobas-dos's stand-in and ASCII's original, each with COMMAND2.COM | `A>` with both |
