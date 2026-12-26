@@ -1,0 +1,74 @@
+<!--
+Copyright (c) 2026 Joost Yervante Damad
+SPDX-License-Identifier: BSD-2-Clause
+-->
+
+# Generations and countries
+
+← [Concept pages](README.md) · [What MSX2 adds](../msx2/index.md)
+
+A BASIC program written on one MSX usually runs on every later one. This page
+lists where the same program does something else: some differences come with the
+generation (MSX1, MSX2, MSX2+, turbo R), others with the country the machine was
+made for. zerobas has them too, on purpose, so that a program does there what it
+does on the real machine.
+
+They were found by running the same 52 programs on a Philips VG-8020 (MSX1),
+Philips NMS 8250 (MSX2), Panasonic FS-A1WSX (MSX2+) and Panasonic FS-A1GT
+(turbo R). On all of them zerobas gives the result of the machine beside it.
+
+## The country
+
+Every MSX2+ and turbo R was sold in Japan, so these also separate an MSX2+ from a
+European MSX2.
+
+| What | European | Japanese |
+|---|---|---|
+| [`PRINT USING`](../keywords/PRINT.md): a string field | `\  \` | `&  &` |
+| the whole string | `&` | `@` |
+| currency sign | `$$###` | `¥¥###` (the character code of `\`) |
+| Frames a second at the start: `TIME`, `ON INTERVAL` | 50 | 60 |
+| [`PLAY`](../keywords/PLAY.md): a quarter note at `T120` | 25 ticks | 30 ticks, the same half second |
+| `WIDTH` of `SCREEN 0` at the start | 37 | 39 |
+| Border colour at the start, and the text of F6 | 4, `color 15,4,4` | 7, `color 15,4,7` |
+
+The currency sign can differ inside Europe too: the German Sony HB-F700P takes
+neither `$$` nor the yen sign, and prints `$$` as text.
+
+**To print a column of text on every machine**, leave the string fields out:
+`PRINT LEFT$(A$+SPACE$(10),10);` does what `\        \` and `&        &` do. Number
+fields (`#`, `.`, `,`, `+`, `-`, `**`, `^^^^`) and `!` are the same everywhere.
+
+### Switching between 50 and 60 Hz
+
+From MSX2 on, a program can switch at any time: `VDP(10)=VDP(10) OR 2` gives 50 Hz
+and `VDP(10)=VDP(10) AND 253` gives 60 Hz. BASIC does not follow the switch. A note
+of `PLAY` keeps the number of ticks its machine was built for, so a tune
+plays a fifth faster on a European machine at 60 Hz, and a sixth slower on a
+Japanese one at 50 Hz; `TIME` and `ON INTERVAL` go on counting frames
+([`playswitch.out`](../../evidence/playswitch.out): five machines, and zerobas
+the same).
+
+To wait a time in seconds, a program has to know the rate of the moment. On MSX2
+and up `VDP(10) AND 2` is 2 at 50 Hz and 0 at 60 Hz. An MSX1 cannot switch this way:
+there bit 7 of `PEEK(&H2B)` is set on a 50 Hz machine. `PEEK(&H2D)` is 0 on an
+MSX1.
+
+## The generation
+
+| What | MSX1 | MSX2 | MSX2+ and turbo R |
+|---|---|---|---|
+| F7 at the start | `cload"` | `cload"` | `load"` |
+| Function key line at `WIDTH 40` | 7 columns a key | 8 | 8 |
+| `VDP(1)` in `SCREEN 1` | 224 | 96 | 96 |
+
+New statements, and old ones that take more, are in
+[What MSX2 adds](../msx2/index.md); each [keyword page](../keywords/README.md)
+has a section "On MSX2 and up" where its statement changed.
+
+## Evidence
+
+[`usingregion.out`](../../evidence/usingregion.out) ·
+[`playrate60.out`](../../evidence/playrate60.out) ·
+[`playswitch.out`](../../evidence/playswitch.out) · the programs in
+[`probes/programs`](../../probes/programs/run_programs.py)

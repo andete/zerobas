@@ -73,6 +73,13 @@ leaves that voice alone, so `PLAY "","","C"` plays on the third voice only.
   `A(J+1)` is `Syntax error`); out of range, or the wrong number of
   subscripts, is `Subscript out of range` (9); an array never dimensioned
   reads 0.
+- **A tune lasts as long on a 60 Hz machine as on a 50 Hz one**: a quarter note
+  at `T120` is 25 ticks of `TIME` on a European machine and 30 on a Japanese one,
+  half a second on both
+  ([`playrate60.out`](../../evidence/playrate60.out)). Switching an MSX2 or
+  later between 50 and 60 Hz with `VDP(10)` does not change the number, so the
+  tune then plays faster or slower
+  ([Generations and countries](../concepts/generations.md)).
 - **No note or rest lasts less than 5 ticks of the 50 Hz clock** (60 Hz on a
   Japanese machine), however fast the tempo and short the length: 16 notes of
   `T255L64` take 80 ticks, not 16. Above that the tempo rules as written

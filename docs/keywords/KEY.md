@@ -123,6 +123,10 @@ The same statement, on three machines and on zerobas's MSX2 test machine
 
 - Above `WIDTH 40` the line is laid out over the whole width: at `WIDTH 80`
   the labels are 15 characters on a 16-column pitch.
+- Two texts differ at the start: F6 is `color 15,4,7` on a Japanese machine,
+  whose border starts white, and F7 is `load"` on the MSX2+ and the turbo R
+  (measured on the Sony HB-F1XD and HB-F900 and the Panasonic FS-A1WSX and
+  FS-A1GT).
 - In `SCREEN 2` and up nothing is drawn, but `KEY ON` and `KEY OFF` still
   count: the line appears, or stays away, at the next text screen.
 - `KEY ON` draws the line through the sub-ROM's own entry (`$011D`).

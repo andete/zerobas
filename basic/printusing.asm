@@ -19,7 +19,17 @@
 ; place in the format is what is left of it (B), counted back from its end.
 ; The state: 0 no value yet, 1 the values are over, 2 a separator behind the last one.
 
-PU_BACKSLASH    equ     $5C
+; A Japanese machine has its own three characters: & around a field, @ for the whole string, and the yen sign (the code of \ elsewhere)
+; for the currency (evidence/usingregion.out).
+    IF LOCALE_BASIC = LOCAL_BASIC_JP
+PU_FIELD        equ     '&'
+PU_WHOLE        equ     '@'
+PU_CURRENCY     equ     $5C
+    ELSE
+PU_FIELD        equ     $5C
+PU_WHOLE        equ     '&'
+PU_CURRENCY     equ     '$'
+    ENDIF
 
 ex_print_using:
                 inc     hl                      ; past USING
@@ -91,10 +101,10 @@ pu_first:
 pu_twice:                                       ; ** $$ **$
                 cp      '*'
                 jr      z,pu_star
-                cp      '$'
+                cp      PU_CURRENCY
                 jr      nz,pu_nonumber
                 call    pu_next
-                cp      '$'
+                cp      PU_CURRENCY
                 jr      nz,pu_nonumber
                 inc     e
                 jr      pu_dollar
@@ -106,7 +116,7 @@ pu_star:
                 inc     e
                 inc     e
                 call    pu_next
-                cp      '$'
+                cp      PU_CURRENCY
                 jr      nz,pu_columns
 pu_dollar:
                 set     4,d
@@ -171,9 +181,9 @@ pu_nonumber:
                 cp      '!'
                 jr      z,pu_string
                 dec     e                       ; 0: as long as it is
-                cp      '&'
+                cp      PU_WHOLE
                 jr      z,pu_string
-                cp      PU_BACKSLASH
+                cp      PU_FIELD
                 jr      nz,pu_literal
 pu_blanks:
                 inc     e
@@ -181,7 +191,7 @@ pu_blanks:
                 cp      ' '
                 jr      z,pu_blanks
                 inc     e
-                cp      PU_BACKSLASH
+                cp      PU_FIELD
                 jr      z,pu_string
 pu_literal:
                 pop     bc

@@ -101,7 +101,7 @@ nf_lead:                                        ; E = the sign in front, D = the
                 ld      a,(NF_FORM)
                 bit     4,a
                 jr      z,nf_nodollar
-                ld      d,'$'
+                ld      d,PU_CURRENCY
 nf_nodollar:
                 bit     2,a
                 jr      nz,nf_zero

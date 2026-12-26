@@ -242,10 +242,11 @@ GAP_OUT = "gaps=[llength $::__gaps] max=[expr {[llength $::__gaps] ? [lindex [ls
 
 
 # A data disk in the drive makes the disk ROM ask `Enter date` at power-on, on the
-# CF-3300 as on zerobas: answer it with RETURN, early, before the BASIC prompt.
+# CF-3300 as on zerobas: answer it with RETURN, early, before the BASIC prompt has held. A machine with
+# a clock chip does not ask, and may already be running the program: a RETURN there would answer its INPUT.
 DATE_TCL = r"""
-after time 6 { type "\r" }
-after time 10 { type "\r" }
+after time 6 { if {$::__ph == 0} { type "\r" } }
+after time 10 { if {$::__ph == 0} { type "\r" } }
 """
 
 

@@ -4423,6 +4423,8 @@ evidence/playqbytes_measure.bas	e37600c3433a				n/a
 evidence/playqueue_gate.bas	fad8757d358b				n/a	
 evidence/playqueue_measure.bas	e37600c3433a				n/a	
 evidence/playqueue_measure.out	e37600c3433a				unknown	
+evidence/playrate60.out		evidence/playrate60_probe.py			stated	file
+evidence/playrate60_probe.py					n/a	
 evidence/playrate_dots2.out	89af5cdfdd1c				unknown	
 evidence/playrate_grid_3way.out	c3555311736e				unknown	
 evidence/playrate_rdot.out	7fe97cae071d				unknown	
@@ -4430,6 +4432,8 @@ evidence/playrate_rest_after.out	7fe97cae071d				unknown
 evidence/playspeed_probe.out	7158346b8ce6	evidence/playspeed_probe.py			stated	file
 evidence/playspeed_probe.py	7158346b8ce6				n/a	
 evidence/playstart_grid.out	788b1f1021c7				unknown	
+evidence/playswitch.out		evidence/playswitch_probe.py			stated	file
+evidence/playswitch_probe.py					n/a	
 evidence/playtemp.out	6492ace752a7	evidence/playtemp_probe.py			stated	file
 evidence/playtemp_probe.py	6492ace752a7				n/a	
 evidence/playtrace_run1.out	8eac343a65b6	probes/bios/play_trace.py			stated	file
@@ -5186,6 +5190,8 @@ evidence/using_probe.py	1dfbfe2fa3a7				n/a
 evidence/using_run.out	1dfbfe2fa3a7				unknown	
 evidence/usingmany_probe.out	ad0de9fb0079	evidence/usingmany_probe.py	Philips_VG_8020 zerobas_MSX1_EU		stated	file
 evidence/usingmany_probe.py	ad0de9fb0079				n/a	
+evidence/usingregion.out		evidence/usingregion_probe.py			stated	file
+evidence/usingregion_probe.py					n/a	
 evidence/usrdac_after.out	30a03764a805				unknown	
 evidence/usrdac_fac.out	6824edd84dbb				unknown	
 evidence/usrdac_probe.py	30a03764a805				n/a	

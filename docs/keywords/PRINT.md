@@ -101,6 +101,25 @@ The 24 columns count every `#`, the point, commas, a leading `+`, `**` and
 `$$`, but not `^^^^` and not a trailing `+` or `-`. A format itself can be up
 to 255 characters long.
 
+
+## On a Japanese machine
+
+`PRINT USING` and `LPRINT USING` use three other characters there
+([`usingregion.out`](../../evidence/usingregion.out): Sony HB-F1XD and HB-F900,
+Panasonic FS-A1WSX and FS-A1GT, beside the Philips NMS 8250). The yen sign has
+the character code of `\`, 92.
+
+| Field | International | Japanese |
+|---|---|---|
+| Characters of a string, as many as the field is long | `\  \` | `&  &` |
+| The whole string | `&` | `@` |
+| Currency sign in front of a number | `$$###`, `**$###` | `¥¥###`, `**¥###` |
+
+The other characters are ordinary text on each: `PRINT USING "@";"ABC"` prints
+`@` and stops with an error on an MSX from Europe. zerobas's MSX2+ and turbo R
+ROMs are Japanese and follow the right-hand column; the MSX1 and MSX2 ROMs are
+international. See [Generations and countries](../concepts/generations.md).
+
 ## Example
 
 ```
@@ -230,12 +249,11 @@ the set of documented work-area cells each machine writes is not the same.
   Along the way the formatter turned out to render into an 8-byte buffer: the
   comma format already overran it, and a very large number printed nothing at
   all (fixed 2026-09-04, D-PUBUF).
-- **`$$` follows the VG-8020** (2026-09-09, D-PUDOLLAR). The two references
-  disagree: the VG-8020 floats one `$` against the digits, the CF-3300 prints
-  `$$` literally. The CF-3300 handles `**` correctly, the same kind of
-  two-character prefix, which showed that it simply lacks `$$`; zerobas
-  follows the machine that implements it, as it already did for `&` and
-  `\ \`, which the CF-3300 refuses.
+- **The string fields and the currency sign belong to the country, not to the
+  maker.** The VG-8020 and the CF-3300 disagree about `$$`, `&` and `\ \` because
+  the CF-3300 is a Japanese machine; all Japanese machines measured agree with
+  it. zerobas follows the country its ROM is built for (see the table under
+  "On a Japanese machine").
 - **A `PRINT USING` format longer than 32 characters was cut short** (fixed
   2026-10-14, D-PULONG). zerobas copied the format into 32 bytes of its own; a
   35-character format garbled its last field, and a field that started after

@@ -897,7 +897,14 @@ pl_p_start:
     ENDIF
 
     IF MCL_PART = 49
-; HL = the ticks of the length DE, 0 for L's: 12000 / (T * length), and the dots behind it.
+; The ticks of a whole note at T1: a machine with 60 frames a second counts more of them for the same time (evidence/playrate60.out).
+    IF LOCALE_INT = LOCAL_INT_60HZ
+PL_WHOLE        equ     14400
+    ELSE
+PL_WHOLE        equ     12000
+    ENDIF
+
+; HL = the ticks of the length DE, 0 for L's: PL_WHOLE / (T * length), and the dots behind it.
 ; A length makes VALTYP an integer: a USR routine that played a note gives a number.
 pl_ticks:
                 ld      bc,$0040
@@ -914,7 +921,7 @@ pl_tk_given:
                 call    mul16x16_32
                 ld      b,h
                 ld      c,l
-                ld      de,12000
+                ld      de,PL_WHOLE
                 call    udiv16
                 ex      de,hl
                 jp      pl_dots

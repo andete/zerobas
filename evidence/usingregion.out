@@ -1,0 +1,26 @@
+# command: python3 -u evidence/usingregion_probe.py
+| case | NMS_8250 | HB-F700P | HB-F1XD | HB-F900 | FS-A1WSX | FS-A1GT | zerobas_MSX2_EU_DISK | zerobas_MSX2P_JP_DISK | zerobas_MSXTR_JP_DISK |
+| "!";"abcdefg" | a] | a] | a] | a] | a] | a] | a] | a] | a] |
+| Y$+"  "+Y$;"abcdefg" | abcd] | abcd] | \  \ | \  \ | \  \ | \  \ | abcd] | \  \ | \  \ |
+| Y$+Y$;"abcdefg" | ab] | ab] |  |  |  |  | ab] |  |  |
+| "&  &";"abcdefg" | abcdefg  ] | abcdefg  ] | abcd] | abcd] | abcd] | abcd] | abcdefg  ] | abcd] | abcd] |
+| "&&";"abcdefg" | abcdefg] | abcdefg] | ab] | ab] | ab] | ab] | abcdefg] | ab] | ab] |
+| "&";"abcdefg" | abcdefg] | abcdefg] | & | & | & | & | abcdefg] | & | & |
+| "& ";"abcdefg" | abcdefg ] | abcdefg ] | &  | &  | &  | &  | abcdefg ] | &  | &  |
+| "@";"abcdefg" | @ | @ | abcdefg] | abcdefg] | abcdefg] | abcdefg] | @ | abcdefg] | abcdefg] |
+| "[@]";"abcdefg" | [@] | [@] | [abcdefg]] | [abcdefg]] | [abcdefg]] | [abcdefg]] | [@] | [abcdefg]] | [abcdefg]] |
+| "a@b@c";"abcdefg" | a@b@c | a@b@c | aabcdefgb] | aabcdefgb] | aabcdefgb] | aabcdefgb] | a@b@c | aabcdefgb] | aabcdefgb] |
+| "&  &-";"abc";"defgh" | abc  defgh-] | abc  defgh-] | abc -defg-] | abc -defg-] | abc -defg-] | abc -defg-] | abc  defgh-] | abc -defg-] | abc -defg-] |
+| Y$+"  "+Y$+"-";"abc";"defgh" | abc -defg-] | abc -defg-] | \  \- | \  \- | \  \- | \  \- | abc -defg-] | \  \- | \  \- |
+| "@-";"abc";"defgh" | @- | @- | abc-defgh-] | abc-defgh-] | abc-defgh-] | abc-defgh-] | @- | abc-defgh-] | abc-defgh-] |
+| "&-";"abc";"defgh" | abc-defgh-] | abc-defgh-] | &- | &- | &- | &- | abc-defgh-] | &- | &- |
+| "$$###";42 |   $42] | $$ 42] | $$ 42] | $$ 42] | $$ 42] | $$ 42] |   $42] | $$ 42] | $$ 42] |
+| Y$+Y$+"###";42 |  |  |   \42] |   \42] |   \42] |   \42] |  |   \42] |   \42] |
+| "**$###";42 | ***$42] | 42$] | 42$] | 42$] | 42$] | 42$] | ***$42] | 42$] | 42$] |
+| "**"+Y$+"###";42 | 42\] | 42\] | ***\42] | ***\42] | ***\42] | ***\42] | 42\] | ***\42] | ***\42] |
+| Y$+"###";42 | \ 42] | \ 42] | \ 42] | \ 42] | \ 42] | \ 42] | \ 42] | \ 42] | \ 42] |
+| "$###";42 | $ 42] | $ 42] | $ 42] | $ 42] | $ 42] | $ 42] | $ 42] | $ 42] | $ 42] |
+| "&###";42 |  |  | & 42] | & 42] | & 42] | & 42] |  | & 42] | & 42] |
+| "@###";42 | @ 42] | @ 42] |  |  |  |  | @ 42] |  |  |
+| "**###";42 | ***42] | ***42] | ***42] | ***42] | ***42] | ***42] | ***42] | ***42] | ***42] |
+| Y$+Y$+"###.##-";42 |  |  |   \42.00 ] |   \42.00 ] |   \42.00 ] |   \42.00 ] |  |   \42.00 ] |   \42.00 ] |

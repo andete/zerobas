@@ -2018,8 +2018,12 @@ inifnk_texts:
                 db      "goto",' '+$80
                 db      "list",' '+$80
                 db      "run",$0D+$80
-                db      "color 15,4,4",$0D+$80
+                db      "color 15,4,",'0'+COLOR_BORDER,$0D+$80
+        IF VDP = V9958
+                db      "load",'"'+$80
+        ELSE
                 db      "cload",'"'+$80
+        ENDIF
                 db      "cont",$0D+$80
                 db      "list.",$0D,$1E,$1E+$80
                 db      $0C,"run",$0D+$80

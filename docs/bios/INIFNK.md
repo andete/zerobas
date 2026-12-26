@@ -91,7 +91,7 @@ Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+):
 | **R-F-AF**, **R-F-REGS** | A $00, F $6C, BC $000A, DE $140B, HL $F91F, whatever went in [M] | the same, but DE $140A [M] |
 | every other rule | holds [M] | holds [M] |
 
-Machine differences, not the call's: key 6 is 'color 15,4,7' on the HB-F900 and FS-A1WSX (their BDRCLR 7); key 7 is 'load"' on the FS-A1WSX, the others 'cload"' -- MSX2+ or that machine, not separated (one MSX2+ reference).
+Machine differences, not the call's: key 6 is 'color 15,4,7' on the Japanese machines (HB-F1XD, HB-F900, FS-A1WSX, FS-A1GT: their BDRCLR 7); key 7 is 'load"' on the MSX2+ and turbo R (FS-A1WSX, FS-A1GT), 'cload"' on MSX1 and MSX2. Ours follow both.
 
 **On the turbo R** (FS-A1GT / FS-A1ST, measured 2026-11-23, D-TRSPEC): every case gives the same bytes as on the FS-A1WSX, on both models: the FS-A1WSX column above holds [M] ([AE_trall/xfnk.out](../../evidence/AE_trall/xfnk.out), [AE_trall/xfnk2.out](../../evidence/AE_trall/xfnk2.out), [AE_trall/xfnk3.out](../../evidence/AE_trall/xfnk3.out); overview: [turbor/remeasured.md](../turbor/remeasured.md)).
 
