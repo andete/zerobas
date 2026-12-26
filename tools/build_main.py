@@ -97,7 +97,7 @@ def build_main(out_dir=None):
 def build_msx2():
     """The test machines' ROMs from MSX2 to turbo R: main.rom, logo.rom, cbios-sub.rom (C-BIOS's sub-ROM with BASIC's
     statements for it) in build/msx2/, build/msx2+/ and build/msxtr/. BASIC is the same in all. The turbo R uses the MSX2+'s
-    logo, and its main ROM and sub-ROM are blocks of one chip, msxtr.rom, as in cbios/Makefile. The disk ROM is the
+    logo, and its main ROM, sub-ROM and kanji driver are blocks of one chip, msxtr.rom, as in cbios/Makefile. The disk ROM is the
     MSX1's: the build stops if its import would differ."""
     run(["make", "-s", "-C", CBIOS, os.path.join("derived", "asm", "version.asm")])
     abi = open(os.path.join(REPO, "disk", "basic-resident-abi.inc")).read()
@@ -111,8 +111,10 @@ def build_msx2():
         if gen_resident_abi.generate(os.path.join(REPO, out, "main.sym")) != abi:
             sys.exit(f"build_main: the disk ROM's import differs on the {gen.upper()}; it must be one disk ROM for every generation")
     main, sub = (open(os.path.join(REPO, out, f), "rb").read() for f in ("main.rom", "cbios-sub.rom"))
+    assemble(os.path.join("cbios", "src", "kanji_driver.asm"), os.path.join(out, "kanji-driver.rom"), os.path.join(out, "kanji-driver.sym"))
+    driver = open(os.path.join(REPO, out, "kanji-driver.rom"), "rb").read()
     with open(os.path.join(REPO, out, "msxtr.rom"), "wb") as f:
-        f.write((bytes(40 * 8192) + main + bytes(12 * 8192) + sub).ljust(64 * 8192, b"\0"))
+        f.write((bytes(40 * 8192) + main + bytes(12 * 8192) + sub + driver).ljust(64 * 8192, b"\0"))
 
 
 def main() -> int:

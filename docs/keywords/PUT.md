@@ -125,6 +125,8 @@ PUT KANJI [[STEP](x,y)],code[,[colour][,[operation][,form]]]
 40 GOTO 40
 ```
 
+For kanji in strings, and from a string's codes to these, see [Japanese text](../concepts/kanji.md).
+
 A machine without a kanji ROM draws a solid block. The HB-F1XD, NMS 8250, FS-A1WSX and FS-A1GT give the same answers in 85 cases, and so do
 zerobas's MSX2, MSX2+ and turbo R ([`putkanji_probe.py`](../../evidence/putkanji_probe.py),
 [`putkanji_probe.out`](../../evidence/putkanji_probe.out); `make setstmt2-acceptance`).

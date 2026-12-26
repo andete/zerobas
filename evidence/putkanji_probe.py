@@ -116,7 +116,7 @@ proc go {k} { set c [lindex $::c $::i]
   set s {}; foreach b [lindex $c $k] { append s [format %%c $b] }; __key $s; after time 0.35 "go [expr {$k + 1}]" }
 proc cap {} { set r {}; foreach a {0xC000 0xC001 0xFCB3 0xFCB4 0xFCB5 0xFCB6 0xFCB7 0xFCB8 0xFCB9 0xFCBA 0xF3F2 0xFB02 0xFCAF} { append r [format %%02X [debug read memory $a]] }
   binary scan [debug read_block "VRAM" 0 27136] cu* l; set n 0; foreach v $l { if {$v} { incr n } }; puts $::f "$r $n"
-  incr ::i; if {$::i >= [llength $::c]} { puts $::f "@@END"; close $::f; exit }; loadstate %s; after time 0.2 {go 0} }
+  incr ::i; if {$::i >= [llength $::c]} { puts $::f "@@END"; close $::f; exit }; reload %s {after time 0.2 {go 0}} }
 after time 13 {__key "\r"}
 after time 17 {__key "CLEAR 200,&HC000\r"}
 after time 19 {savestate %s; go 0}

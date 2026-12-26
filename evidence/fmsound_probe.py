@@ -67,7 +67,7 @@ proc go {k} { set c [lindex $::c $::i]
   if {$k >= [llength $c]} { after time 9 cap; return }
   if {![empty]} { after time 0.1 "go $k"; return }
   set s {}; foreach b [lindex $c $k] { append s [format %%c $b] }; if {$k == [lindex $::m $::i]} { puts $::f "MARK"; set ::t0 -1 }; __key $s; after time 0.35 "go [expr {$k + 1}]" }
-proc cap {} { puts $::f "@@"; incr ::i; if {$::i >= [llength $::c]} { puts $::f "@@END"; close $::f; exit }; set ::t0 -1; loadstate %s; after time 0.1 watch; after time 0.2 {go 0} }
+proc cap {} { puts $::f "@@"; incr ::i; if {$::i >= [llength $::c]} { puts $::f "@@END"; close $::f; exit }; set ::t0 -1; reload %s {after time 0.1 watch; after time 0.2 {go 0}} }
 after time 13 {__key "\r"}
 after time 17 {__key "SCREEN 0:CLS\r"}
 after time 19 {savestate %s; watch; go 0}

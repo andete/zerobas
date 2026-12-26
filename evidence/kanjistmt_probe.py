@@ -35,7 +35,7 @@ proc go {k} { set c [lindex $::c $::i]
   if {![empty]} { after time 0.1 "go $k"; return }
   set s {}; foreach b [lindex $c $k] { append s [format %%c $b] }; __key $s; after time 0.35 "go [expr {$k + 1}]" }
 proc cap {} { set r {}; for {set j 0} {$j < 24} {incr j} { append r [format %%02X [debug read memory [expr {0xC000 + $j}]]] }; puts $::f $r
-  incr ::i; if {$::i >= [llength $::c]} { puts $::f "@@END"; close $::f; exit }; loadstate %s; after time 0.2 {go 0} }
+  incr ::i; if {$::i >= [llength $::c]} { puts $::f "@@END"; close $::f; exit }; reload %s {after time 0.2 {go 0}} }
 after time 13 {__key "\r"}
 after time 17 {__key "CLEAR 200,&HC000:KEY OFF\r"}
 after time 19 {savestate %s; go 0}

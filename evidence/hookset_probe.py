@@ -50,12 +50,12 @@ proc __line {} {
   array unset ::c; array set ::c {}; set ::o {}; set ::on 1
   __put [lindex $::l $::i]; after time 1.2 __done }
 proc __done {} { set ::on 0; set r {}; foreach n $::o { lappend r "$n:$::c($n)" }; puts $::f "$::i $r"; flush $::f; incr ::i; store_back }
-proc store_back {} { loadstate hookset_start; after time 0.2 __line }
+proc store_back {} { reload hookset_start {after time 0.2 __line} }
 proc __prog {k} { if {$k >= [llength $::p]} { savestate hookset_start; __line; return }; __put [lindex $::p $k]; after time 0.6 "__prog [expr {$k+1}]" }
 after time 16 { set a 0xFD9A; foreach n $::n { debug set_bp $a {} "__h $n"; incr a 5 }; __prog 0 }
 """.replace("hookset_start", state))
     try:
-        subprocess.run(omsx_preflight.guarded([omsx_preflight.find_omsx(), "-machine", machine, "-command", "set renderer none; set sound_driver null", "-script", tcl]),
+        subprocess.run(omsx_preflight.guarded([omsx_preflight.find_omsx(), "-machine", machine, "-command", "set renderer none; set sound_driver null", "-command", omsx_repl.RELOAD, "-script", tcl]),
                        stdout=subprocess.DEVNULL, stderr=open(os.path.join(td, "e"), "w"), timeout=60)
     except subprocess.TimeoutExpired:
         print(f"{machine}: stopped after 60 s, incomplete", file=sys.stderr)

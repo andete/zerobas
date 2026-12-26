@@ -15,6 +15,7 @@ ROMS:=main_msx1 main_msx1_eu main_msx1_jp main_msx1_br \
 	main_msx2 main_msx2_eu main_msx2_jp main_msx2_br main_msx2+ \
 	main_msx2+_eu main_msx2+_jp main_msx2+_br main_msxtr_jp \
 	sub_msx2 sub_msx2+ sub_msxtr logo_msx1 logo_msx2 logo_msx2+ music music_cart music_msxtr \
+	kanji_driver \
 	basic
 ROMS_FULLPATH:=$(ROMS:%=derived/bin/cbios_%.rom)
 
@@ -92,10 +93,11 @@ derived/bin/cbios_kanji.rom: src/kanji16.bin
 # sub-ROM. DRAM mode shows RAM in the place of those blocks. The rest is empty.
 ROMS_FULLPATH+=derived/bin/cbios_msxtr_jp.rom
 all: derived/bin/cbios_msxtr_jp.rom
-derived/bin/cbios_msxtr_jp.rom: derived/bin/cbios_main_msxtr_jp.rom derived/bin/cbios_sub_msxtr.rom
+derived/bin/cbios_msxtr_jp.rom: derived/bin/cbios_main_msxtr_jp.rom derived/bin/cbios_sub_msxtr.rom \
+		derived/bin/cbios_kanji_driver.rom
 	@echo "Joining: $^"
 	@(head -c 327680 /dev/zero; cat $<; head -c 98304 /dev/zero; \
-		cat $(word 2,$^); head -c 49152 /dev/zero) > $@
+		cat $(word 2,$^) $(word 3,$^); head -c 16384 /dev/zero) > $@
 
 # The FM music cartridge's ROM, four times: an FM-PAC has four banks of 16 KB,
 # and openMSX reads past the end of a file that does not have them all.

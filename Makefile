@@ -2957,10 +2957,12 @@ kwsweep-msx2-acceptance kwsweep-msx2p-acceptance kwsweep-msxtr-acceptance: kwswe
 # --- the 52 programs of probes/programs beside the same machines ---
 programs-msx2-acceptance programs-msx2p-acceptance programs-msxtr-acceptance: programs-%-acceptance: machines $(DISK_EMPTY_DSK)
 	ZEROBAS_RECORDED_SUITE=programs_$* python3 -u probes/programs/run_programs.py --pair $(KWSWEEP_REF_$*) $(KWSWEEP_ZB_$*)
-# --- trcall-acceptance: the turbo R's CALL PAUSE, PCMPLAY and PCMREC against the FS-A1GT's answers, and the processor BASIC runs on ---
+# --- trcall-acceptance: the turbo R's CALL PAUSE, PCMPLAY and PCMREC against the FS-A1GT's answers, the processor BASIC runs on, the ROM of CALL KANJI and its statements for strings against the FS-A1WSX's answers ---
 trcall-acceptance: machines
 	python3 evidence/trcall_probe.py --check zerobas_MSXTR_JP_DISK
 	python3 evidence/trbasiccpu.py --check zerobas_MSXTR_JP zerobas_MSXTR_JP_DISK
+	python3 evidence/kanjidrv_probe.py --check zerobas_MSX2P_JP zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP zerobas_MSXTR_JP_DISK
+	python3 evidence/kanjistr_probe.py --check zerobas_MSX2P_JP zerobas_MSXTR_JP
 # --- fmmusic-acceptance: FM music in BASIC: the answers of its statements and what the chip is told, beside the recorded FS-A1WSX and NMS 8250 ---
 .PHONY: fmmusic-acceptance
 fmmusic-acceptance: machines

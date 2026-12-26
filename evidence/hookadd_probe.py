@@ -46,7 +46,7 @@ set ::i 0
 proc go {k} { set c [lindex $::c $::i]; if {$k == 0} { extension [lindex $c 0] }
   if {$k >= [llength $c] - 1} { after time 1.5 cap; return }
   keys [lindex $c [expr {$k + 1}]]; after time 0.9 "go [expr {$k + 1}]" }
-proc cap {} { puts $::f "@@$::i"; puts $::f [get_screen]; incr ::i; if {$::i >= [llength $::c]} { puts $::f "@@END"; close $::f; exit }; loadstate %s; after time 0.2 {go 0} }
+proc cap {} { puts $::f "@@$::i"; puts $::f [get_screen]; incr ::i; if {$::i >= [llength $::c]} { puts $::f "@@END"; close $::f; exit }; reload %s {after time 0.2 {go 0}} }
 after time 13 {__key "\r"}
 after time 17 {__key "SCREEN 0:WIDTH 40:KEY OFF:CLS\r"}
 after time 19 {savestate %s; go 0}

@@ -245,6 +245,16 @@ pnum_fit:
                 include "basic/strjoin.asm"
 CIRCLE_PART     defl    8
                 include "basic/circle.asm"
+; zf_string -- DE = the descriptor of the string in hand, for zb_frmevl. HL is kept.
+zf_string:
+                push    hl
+                ld      hl,(STRPTR)
+                ld      de,RVDESC           ; one cell for all constants, and STRINI's
+                rst     $20
+                call    z,str_hold          ; HL = its temporary
+                ex      de,hl
+                pop     hl
+                ret
                 ds      $6A0E - $, $00
 ms_namfil:                                  ; $6A0E
                 jp      file_name
@@ -515,6 +525,7 @@ mem_boot:
 ; the value in DAC typed by VALTYP ($F663 = FACTYP) in the reference's shapes. A string: DAC+2 = its
 ; [len][address] descriptor, VALTYP 3. An integer at DAC+2 with DAC+0..1 = 0; a float is already the whole
 ; DAC (FAC is DAC, BCD). Any byte that continues no expression ends it (NAME's `AS`, COPY's `TO`).
+; A constant gets a temporary of its own, as in the reference: the caller may make strings before it reads it.
 ; Clobbers A, BC, DE, IX.
 zb_frmevl:
                 call    req_operand         ; blanks skipped; nothing there: Missing operand (`KILL` alone: 24 on the CF-3300)
@@ -522,7 +533,7 @@ zb_frmevl:
                 rst     $28
                 jp      m,zf_int
                 ret     nz                  ; a float is already in DAC
-                ld      de,(STRPTR)
+                call    zf_string
                 jr      zf_word
 zf_int:
                 push    hl

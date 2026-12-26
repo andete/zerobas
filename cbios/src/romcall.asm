@@ -1,5 +1,5 @@
-; What the CALL statements in the MSX-MUSIC ROM share: finding a statement by its
-; name, reading its text, and calling BASIC.
+; What the ROMs with CALL statements share: finding a statement by its name in the
+; ROM's table call_names, reading its text, and calling BASIC.
 ;
 ; Copyright (c) 2026 Joost Yervante Damad.  All rights reserved.
 ;
@@ -48,6 +48,9 @@ call_statement:
                 push    hl
                 ld      hl,call_names
 call_name:
+                ld      a,(hl)
+                or      a
+                jr      z,call_none
                 ld      de,B_PROCNM
 call_char:
                 ld      a,(de)
@@ -91,9 +94,8 @@ call_other:
                 jr      nz,call_other
                 inc     hl
                 inc     hl
-                ld      a,(hl)
-                or      a
-                jr      nz,call_name
+                jr      call_name
+call_none:
                 pop     hl
                 scf
                 ret

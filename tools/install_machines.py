@@ -61,7 +61,7 @@ STAGING = [(g, r) for g in ("MSX1", "MSX2", "MSX2+") for r in ("", "EU", "JP", "
 CBIOS_ROMS = ([f"cbios_main_{g.lower()}{'_' + r.lower() if r else ''}.rom" for g, r in STAGING]
               + ["cbios_logo_msx1.rom", "cbios_logo_msx2.rom", "cbios_logo_msx2+.rom", "cbios_sub_msx2.rom", "cbios_sub_msx2+.rom",
                  "cbios_music.rom", "cbios_music_cart_64k.rom", "cbios_music_msxtr.rom", "cbios_main_msxtr_jp.rom", "cbios_sub_msxtr.rom",
-                 "cbios_kanji.rom", "cbios_msxtr_jp.rom"])
+                 "cbios_kanji.rom", "cbios_kanji_driver.rom", "cbios_msxtr_jp.rom"])
 
 
 def staging_name(gen: str, region: str, disk: bool) -> str:
@@ -220,6 +220,20 @@ def kanji(xml: str, levels: int) -> str:
     return xml.replace("  </devices>", dev)
 
 
+def kanji_driver(xml: str) -> str:
+    """an MSX2+ with the ROM for CALL KANJI, behind the sub-ROM in the same slot, as on every MSX2+ and turbo R reference"""
+    xml, n = re.subn(r'( *)<ROM id="C-BIOS Sub ROM">.*?</ROM>\n', lambda m: m.group(0) + f"""{m.group(1)}<ROM id="C-BIOS Kanji Driver">
+{m.group(1)}  <mem base="0x4000" size="0x8000"/>
+{m.group(1)}  <rom>
+{m.group(1)}    <filename>{os.path.join(CBIOS_BIN, "cbios_kanji_driver.rom")}</filename>
+{m.group(1)}  </rom>
+{m.group(1)}</ROM>
+""", xml, flags=re.S)
+    if n != 1 or xml.count("Kanji Driver") != 1:
+        raise SystemExit(f"install_machines: {n} sub-ROMs in an MSX2+ staging machine, want 1, or a kanji driver already")
+    return xml
+
+
 def rensha(xml: str) -> str:
     """the auto-fire slider of the Panasonic, Sanyo and Sony MSX2+ and of both turbo Rs: it pulses the space bar and trigger A.
     Hardware only, no BIOS call; openMSX's setting is `renshaturbo`, 0 to 100, and 0 is off"""
@@ -238,8 +252,8 @@ def turbor(xml: str) -> str:
     """a turbo R from the MSX2+ JP staging machine (openMSX bundles no C-BIOS turbo R): the S1990 with the R800, the
     engine chip T9769C (one more wait at the VDP's ports on the Z80), the R800's timer, the pause port, the PCM, the memory chip and the FS-A1GT's MSX-MIDI added; no cassette port; the reset port's bits not inverted. The hardware
     numbers are those of openMSX's own turbo R configs. The disk controller stays the WD2793 our disk ROM drives."""
-    # The main ROM and sub-ROM are blocks of one chip, and in DRAM mode the last 64 KB of RAM take their place.
-    for rom, first, last in (("cbios_main_msx2+_jp.rom", 40, 43), ("cbios_sub_msx2+.rom", 56, 57)):
+    # The main ROM, sub-ROM and kanji driver are blocks of one chip, and in DRAM mode the last 64 KB of RAM take their place.
+    for rom, first, last in (("cbios_main_msx2+_jp.rom", 40, 43), ("cbios_sub_msx2+.rom", 56, 57), ("cbios_kanji_driver.rom", 58, 61)):
         xml, n = re.subn(r"( *)<rom>\s*<filename>[^<]*" + re.escape(rom) + r"</filename>\s*</rom>",
                          rf"\1<mappertype>DRAM</mappertype>\n\1<rom>\n\1  <firstblock>{first}</firstblock>\n"
                          rf"\1  <lastblock>{last}</lastblock>\n\1</rom>", xml)
@@ -376,6 +390,8 @@ def main() -> int:
     for gen, region in STAGING:
         bare, with_disk, sub = staging(os.path.join(share_machines, bundled_name(gen, region) + ".xml"),
                                        gen, region)
+        if gen == "MSX2+":
+            bare, with_disk = kanji_driver(bare), kanji_driver(with_disk)
         if region == "JP" and gen != "MSX1":
             bare, with_disk = (kanji(x, 1 if gen == "MSX2" else 2) for x in (bare, with_disk))
             if gen == "MSX2+":

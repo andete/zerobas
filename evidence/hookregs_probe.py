@@ -33,7 +33,7 @@ proc keys {b} { set s {}; foreach c $b { append s [format %%c $c] }; __key $s }
 proc hit {n} { if {$::i >= 0} { lappend ::log [format "%%s A=%%02X %%s%%s HL=%%04X" $n [reg A] [expr {[reg F] & 64 ? "z" : "-"}] [expr {[reg F] & 1 ? "c" : "-"}] [reg HL]] } }
 foreach {n a} {%s} { debug set_bp $a {} "hit $n" }
 proc go {k} { set c [lindex $::c $::i]; if {$k == 0} { set ::log {} }
-  if {$k >= [llength $c]} { puts $::f [join $::log "; "]; incr ::i; if {$::i >= [llength $::c]} { puts $::f "@@END"; close $::f; exit }; loadstate %s; after time 0.2 {go 0}; return }
+  if {$k >= [llength $c]} { puts $::f [join $::log "; "]; incr ::i; if {$::i >= [llength $::c]} { puts $::f "@@END"; close $::f; exit }; reload %s {after time 0.2 {go 0}}; return }
   keys [lindex $c $k]; after time 1.2 "go [expr {$k + 1}]" }
 after time 13 {__key "\r"}
 after time 17 {__key "SCREEN 0:WIDTH 40:KEY OFF:CLS\r"}
