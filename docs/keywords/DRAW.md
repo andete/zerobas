@@ -53,6 +53,9 @@ The commands, each a letter followed by an optional number:
   colour sets it back to the foreground colour.
 - **Rotation applies to relative moves only** — the eight letters and a
   signed `M` — never to an absolute `M`.
+- **`C` and `A` look at the low byte of their number only**: `C257` is `C1`, `C-251` is `C5`
+  and `A256` is `A0`, on the VG-8020 and the NMS 8250. `S` takes 0 to 255 and nothing else.
+  ([`mclrange_measure.bas`](../../evidence/mclrange_measure.bas), `make argspace-acceptance`)
 - **Large counts wrap the way the reference's do.** Once an `S` has run, the
   distance is the count times the scale in 16-bit arithmetic, divided by 4.
   From power-on, before any `S`, the count is used as it is.
@@ -137,6 +140,9 @@ The one rung not yet proven is **RAM usage**.
 
 ## What we found, and how
 
+- **`DRAW"C256"` and `DRAW"A256"` were errors here** (fixed 2026-12-26): the references look
+  at the number's low byte only for these two letters. Found when all letters' numbers were
+  compared at and past their limits; `PLAY`'s letters agreed already.
 - **Where two colours meet, the VG-8020 keeps both** (fixed 2026-10-30,
   D-FULLCLASH). `DRAW` draws with the same pixel rule as `PSET`, so a stroke ending on a
   full row of another colour now leaves that row's colour alone, as on the

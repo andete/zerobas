@@ -313,6 +313,19 @@ inp_redo:
                 call    print_msg           ; "?Redo from start" (CRLF emitted)
                 ld      hl,(SAVTXT)
                 jp      go_stmt
+; chan_use -- `#n,` of PRINT, INPUT and LINE INPUT, HL on the `#`: PTRFIL = the file's block, A = its mode, HL behind
+; the comma. RANDOM: 61, or Z and A = 0 for a device that takes it. A bad number 5 or 52, not open 59.
+chan_use:
+                call    file_num
+                rst     $08                 ; ERR 2 before the channel is looked at: `PRINT#1` alone, `PRINT#1;A`
+                db      ','
+                call    fch_check
+                push    hl
+                call    fch_use
+                cp      4
+                call    z,rnd_ext
+                pop     hl
+                ret
                 include "basic/renum.asm"
                 include "basic/locate.asm"
                 include "basic/math-trig.asm"

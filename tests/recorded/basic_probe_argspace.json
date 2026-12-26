@@ -31,6 +31,21 @@
      "eNo9jlsOgjAUBf9J2MMswUtb0E/B4gM0IYbg/lfiuSX6MzNt+rgY57qiYczzrAi8177YGRnExEVsyTq2h9hpmSgxikeu4ombaAfuLvvdUD1cDZMr/PcDy+aPWWT5lEj4FNbydHXsfyjyS0N8AfBfGk8=",
      "eNpz9XNxdVEosTU217NQUCi3NTHgUlDwDY5QcHIM9nRWKEstKs7Mz1Mw1DNQwATO+QWVRZnpGSUKhpYWxgpJlQq+mclF+cX5aSUo6owsLAxNFZwqS1KLFdKKUlMVcAD/bAWiQFCon5KzY7CVEgF1bvmleSlWAUH+7vjVEWvv4f0Ko2AUDBxIzs/JL1JQSCwtyQfy0vPBVE5mMSi7FZXmQVUBAJaAlPM="
     ]
+   },
+   {
+    "argv":[
+     "-machine",
+     "Philips_VG_8020",
+     "-command",
+     "set renderer none; set sound_driver null",
+     "-script",
+     "<SCRIPT0>"
+    ],
+    "key":"f4f753acd31bbbecb172a462ca1fbef2c57197b7707b4d728a88b593ffc8919d",
+    "outs":[
+     "eNptUl3OhCAMfDfxDlyARFBQH8l+35u6CZi9/1HWMsWfsolJp8O0nYIv5ZQalOroa5uXI+Su3HjKzEVY5yrGA9+YkfBd441obEcr+mgjCetkla6H9Xb0o6wkcvohFFx41gVz2TaU91feUz4IfXUZgf0Nd2YWXazvRJVcPRx7ytm6ap2eRcnwseGc3IEhVDjxoIke68lIN0lXeyZdNfoYx5EOjgjFAXI/ioV5m6x8d8hmBBg5AI9rmwW6BbrFM1uEyynce5uVe49RO1bPwDMzTQDa2iGj1PG1QZGKNJ0+Nyi2GfO2kz8VEQ4jHEZ2GIvDeDpcIVwhXDWneNPjdTEp+IEjqkJpFLjgg4vDtWBD/hVyO9jF6Iz/t7+2+QLETpiO",
+     "eNpz9XNxdVEosTU217NQUCi3NTHgUlDwz1YgChzerzAKRsEooBdIzs/JL1JQSCwtyQfy0vPBVE5mcQmQKirNg6oCAEqmhGI="
+    ]
    }
   ]
  }

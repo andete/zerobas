@@ -532,11 +532,7 @@ nx_find:                                    ; DE = the variable's value, HL = th
 nx_scan:
                 call    nx_more
                 push    hl
-                inc     hl                  ; the address of its variable's value
-                ld      a,(hl)
-                inc     hl
-                ld      h,(hl)
-                ld      l,a
+                call    pu_deref_body       ; the address of its variable's value
                 rst     $20
                 pop     hl
                 jr      z,nx_found

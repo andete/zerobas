@@ -14,11 +14,7 @@ str_copy:
                 ld      c,a
 str_copy_n:
                 ld      b,0
-                inc     hl
-                ld      a,(hl)
-                inc     hl
-                ld      h,(hl)
-                ld      l,a
+                call    pu_deref_body
                 ldir
                 ret
 

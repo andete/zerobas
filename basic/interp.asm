@@ -161,14 +161,19 @@ boot_run:
                 jp      repl                ; read/eval loop (never returns)
 
 ; --- is_letter: CF set if A is 'A'..'Z' or 'a'..'z' (A preserved) ----------
-; `and $DF` folds the case in place of a `call upcase`: it maps exactly $61-$7A
-; onto $41-$5A and nothing else into that range (bit 7 is kept), so the verdict is
-; upcase's.
 is_letter:
-                push    af
-                and     $DF
-                sub     'A'
-                cp      26                  ; CF iff 'A'..'Z' / 'a'..'z'
+                cp      'A'
+                ccf
+                ret     nc
+                cp      'Z'+1
+                ret     c
+                cp      'a'
+                ccf
+                ret     nc
+                cp      'z'+1
+                ret
+
+; CF iff 'A'..'Z' / 'a'..'z'
                 jr      nc,il_no
                 pop     af
                 scf

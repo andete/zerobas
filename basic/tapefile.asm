@@ -170,8 +170,3 @@ err_device:
                 ld      a,19
                 jp      raise_error
 
-; err_badfnum_raise -- Bad file number: OPEN's, and a file used the wrong way by PRINT # or INPUT #.
-oo_fail_bfn:
-err_badfnum_raise:
-                ld      a,52
-                jp      raise_error

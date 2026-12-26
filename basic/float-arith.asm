@@ -30,51 +30,52 @@
 ;
 ; Its answers are bcd_cmp's.
 cmp16_bits:
-                ld      a,h
-                cp      d
-                jr      nz,c16_ne
-                ld      a,l
-                cp      e
-                jr      nz,c16_ne
-                ld      a,2                 ; equal
-                ret
-c16_ne:
                 or      a
                 sbc     hl,de               ; lhs - rhs; signed: less iff S xor V
-                jp      pe,c16_vset
-                jp      m,c16_lt            ; V clear -> less iff S set
-c16_gt:
+                ld      a,2
+                ret     z
+                ld      a,h
+                jp      po,c16_sign
+                cpl
+c16_sign:
+                rla
+rel_ne:                                     ; not equal: C-flag = less
+                ld      a,1
+                ret     c
                 ld      a,4
                 ret
-c16_vset:
-                jp      m,c16_gt            ; V set  -> less iff S clear
-c16_lt:
-                ld      a,1
-                ret
 
-; =============================================================================
-; Low-level digit-array helpers (own design)
-; =============================================================================
-
-
-
+; --- fp_cmp: DAC against ARG -> A = 1 (<) / 2 (=) / 4 (>), cmp16_bits' relation bits. DAC and
+; ARG are kept. Clobbers B, C, DE, HL. --------------------------------------------
+fp_cmp:
+                ld      hl,DAC
+                ld      de,ARG
+                ld      a,(de)
+                xor     (hl)
+                ld      a,(hl)
+                rla
+                jp      m,rel_ne            ; the signs differ: the negative one is the smaller
+                jr      nc,fcm_go
+                ex      de,hl               ; both negative: the larger digits are the smaller
+fcm_go:
+                ld      b,8
+                ld      a,(hl)
+                or      a
+                jr      nz,bcd_cmp
+                ld      b,1                 ; a 0, whatever digits stand behind it
 ; --- bcd_cmp: HL -> A, DE -> B, both B bytes long, most significant first --
 ; -> A = 1 (A<B) / 2 (A==B) / 4 (A>B), as cmp16_bits. Clobbers A, B, C, HL, DE.
 bcd_cmp:
-dcm_lp:
                 ld      a,(de)
                 ld      c,a
                 ld      a,(hl)
                 cp      c
-                jr      c,dcm_lt
-                jr      nz,c16_gt
+                jr      nz,rel_ne
                 inc     hl
                 inc     de
-                djnz    dcm_lp
+                djnz    bcd_cmp
                 ld      a,2
                 ret
-; dcm_lt is an alias for c16_lt: identical code, position-independent by tools/dupspan_indep.py.
-dcm_lt          equ     c16_lt
 
 ; basic/biosfnk.asm: CALBAS, OUTDLP and other BIOS entries.
 ; Evidence: evidence/basicint_pop.out, tools/pin_plan.py.

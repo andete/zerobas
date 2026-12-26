@@ -56,19 +56,19 @@ addresses of the file routines ($6A0E to $73E5) say about 2,500, so 1,000 bytes 
 
 | Part | Today | Target |
 |---|---|---|
-| Running a program: dispatch, `FOR`, `IF`, program store | 3,759 | 3,100 |
-| Typing and listing: editor, tokeniser, `LIST`, keyword table | 2,215 | 2,800 |
-| Expressions, variables, arrays, `DEF FN` | 2,366 | 2,300 |
-| Strings and their storage | 1,675 | 1,600 |
-| Numbers: arithmetic, conversion, text, `SIN` to `RND` | 3,777 | 3,300 |
-| `PRINT`, `PRINT USING`, `INPUT`, `READ` | 1,279 | 1,500 |
+| Running a program: dispatch, `FOR`, `IF`, program store | 3,773 | 3,100 |
+| Typing and listing: editor, tokeniser, `LIST`, keyword table | 2,210 | 2,800 |
+| Expressions, variables, arrays, `DEF FN` | 2,357 | 2,300 |
+| Strings and their storage | 1,662 | 1,600 |
+| Numbers: arithmetic, conversion, text, `SIN` to `RND` | 3,748 | 3,300 |
+| `PRINT`, `PRINT USING`, `INPUT`, `READ` | 1,283 | 1,500 |
 | Drawing and sprites | 1,771 | 2,500 |
-| Screen settings | 323 | 500 |
-| `PLAY`, `SOUND`, `BEEP`, and the strings of `DRAW` | 1,494 | 1,000 |
-| Files, tape and cartridge devices | 2,735 | 2,500 |
+| Screen settings | 321 | 500 |
+| `PLAY`, `SOUND`, `BEEP`, and the strings of `DRAW` | 1,480 | 1,000 |
+| Files, tape and cartridge devices | 2,698 | 2,500 |
 | Traps, error messages | 908 | 900 |
 | Glue and the rest | 338 | 300 |
-| **Total** | **22,640** | **22,300** |
+| **Total** | **22,549** | **22,300** |
 
 The disk statements' own work is in the disk ROM already; the main ROM has only their heads, which call the disk ROM's hooks. The disk ROM
 is full, so nothing more goes there.

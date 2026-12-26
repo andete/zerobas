@@ -300,11 +300,7 @@ spr_assign:
                 jr      nc,spa_copy
                 ld      c,a
 spa_copy:
-                inc     hl
-                ld      a,(hl)
-                inc     hl
-                ld      h,(hl)
-                ld      l,a
+                call    pu_deref_body
                 call    LDIRVM
 spa_done:
                 pop     hl

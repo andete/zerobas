@@ -742,7 +742,7 @@ foreignbasic-acceptance: $(DISK_ROM) $(DISK_TEST_DSK)
 # The Disk-BASIC verbs, every one but the two that boot the MSX-DOS disk; their CF-3300 answers are
 # recorded in tests/recorded/, so this runs on GitHub. ONLY= picks verbs and then nothing is left out.
 DISKBASIC_DOS_VERBS := GET(RDBLK),PUT(WRBLK)
-diskbasic-acceptance: $(DISK_ROM) $(DISK_TEST_DSK) machines
+diskbasic-acceptance: $(DISK_ROM) machines
 	python3 probes/disk/diskbasic_acceptance.py \
 	        --machine $(MACHINE_DISK) \
 	        $(if $(ONLY),--only '$(ONLY)',--skip '$(DISKBASIC_DOS_VERBS)')

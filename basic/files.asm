@@ -502,12 +502,7 @@ mem_boot:
 ; DAC (FAC is DAC, BCD). Any byte that continues no expression ends it (NAME's `AS`, COPY's `TO`).
 ; Clobbers A, BC, DE, IX.
 zb_frmevl:
-                dec     hl                  ; leading blanks skipped, as MS-BASIC's FRMEVL (`AS "B"`, `TO "B"`)
-                rst     $10
-                or      a
-                jp      z,err_missop         ; nothing there: Missing operand, as MS-BASIC's FRMEVL
-                cp      ':'                 ; (`KILL` alone: 24 on the CF-3300)
-                jp      z,err_missop
+                call    req_operand         ; blanks skipped; nothing there: Missing operand (`KILL` alone: 24 on the CF-3300)
                 call    eval_any            ; DE / FAC / STRPTR = the value, FACTYP its type
                 rst     $28
                 jp      m,zf_int
@@ -640,21 +635,11 @@ inp_done:
 ; inp_chan -- `#n,`: the file to read from, in PTRFIL. 61 on a RANDOM file, 52 on one open FOR OUTPUT or APPEND.
 ; Evidence: evidence/chdir_run.out.
 inp_chan:
-                call    file_num
-                rst     $08                 ; ERR 2 before the channel is looked at
-                db      ','
-                call    fch_check           ; D!=0 -> ERR 5, 0 -> ERR 59, > MAXF -> ERR 52
-                push    hl
-                call    fch_use             ; PTRFIL = the block; A = the mode; ERR 59 if not open
-                cp      4
-                call    z,rnd_ext           ; 61, or A = 0
-                jr      z,ich_ok
+                call    chan_use
+                ret     z
                 dec     a                   ; it must be open for INPUT (1)
-                jp      nz,err_badfnum_raise
-ich_ok:
-                pop     hl
-                ret
-
+                ret     z
+                jp      err_badfnum_raise
 CIRCLE_PART     defl    7
                 include "basic/circle.asm"
 ; DRAW and PLAY's parts here

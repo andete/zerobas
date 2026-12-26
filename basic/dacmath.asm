@@ -550,30 +550,6 @@ fpd_done:
                 rld
                 ret
 
-; --- fp_cmp: DAC against ARG -> A = 1 (<) / 2 (=) / 4 (>), cmp16_bits' relation bits. DAC and
-; ARG are kept. Clobbers B, C, DE, HL. --------------------------------------------
-fp_cmp:
-                ld      hl,DAC
-                ld      de,ARG
-                ld      a,(de)
-                xor     (hl)
-                jp      m,fcm_signs
-                bit     7,(hl)
-                jr      z,fcm_go
-                ex      de,hl               ; both negative: the larger digits are the smaller
-fcm_go:
-                ld      a,(hl)
-                or      a
-                ld      b,8
-                jp      nz,bcd_cmp
-                ld      b,1                 ; a 0, whatever digits stand behind it
-                jp      bcd_cmp
-fcm_signs:                                  ; the signs differ: the negative one is the smaller
-                bit     7,(hl)
-                ld      a,1
-                ret     nz
-                ld      a,4
-                ret
 ; --- fp_trunc: DAC (a double) := its integer part, toward 0. Out: CF = digits other than 0
 ; were dropped. |x| < 1 gives a zero lead byte and keeps the digits. FACTYP and DE are not
 ; touched. Clobbers A, B, C, HL.

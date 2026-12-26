@@ -98,9 +98,7 @@ scs_arg:
                 cp      ','
                 scf
                 ret     z
-                call    eval_byte_arg
-                or      a
-                ret
+                jp      eval_byte_arg       ; (C-flag off)
 scs_done:
                 pop     af
                 ret

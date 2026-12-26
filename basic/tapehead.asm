@@ -14,17 +14,10 @@ chd_type:
                 call    tap_out
                 djnz    chd_type
                 ld      hl,FILNAM
-                ld      b,6
-                call    tap_outs
+                ld      de,FILNAM+5
+                call    tap_outto
                 jp      TAPOOF
 
-; tap_outs -- B bytes (0 = 256) from HL. HL is behind them.
-tap_outs:
-                ld      a,(hl)
-                call    tap_out
-                inc     hl
-                djnz    tap_outs
-                ret
 tap_outto:                                  ; the bytes from HL to DE, with the last
                 ld      a,(hl)
                 call    tap_out

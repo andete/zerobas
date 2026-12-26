@@ -30,11 +30,6 @@ frame_room:
                 ld      hl,(SAVSTK)
                 rst     $20
                 ret
-; --- pdf_badname: a structurally malformed 8.3 filename -> ERR 56 ----------
-; Raises `Bad file name` and stops (KILL/LOAD/SAVE/OPEN/FILES).
-pdf_badname:
-                ld      a,56
-                jp      raise_error
 ; desc_in_text -- Z iff the descriptor at HL has a length and its bytes lie below
 ; VARTAB, i.e. in the program text (mid_own uses the same rule). Such a string costs
 ; the string space nothing when assigned, as on the VG-8020: the rule is where the
@@ -417,43 +412,32 @@ EV_FF_N         equ     48                  ; the $FF functions
 str_cmp_bits:
                 push    bc
                 ld      b,(hl)              ; B = the left length
-                inc     hl
-                ld      a,(hl)
-                inc     hl
-                ld      h,(hl)
-                ld      l,a                 ; HL = the left bytes
+                call    pu_deref_body
                 ex      de,hl
                 ld      c,(hl)              ; C = the right length
-                inc     hl
-                ld      a,(hl)
-                inc     hl
-                ld      h,(hl)
-                ld      l,a                 ; HL = the right bytes, DE = the left ones
+                call    pu_deref_body       ; HL = the right bytes, DE = the left ones
                 inc     b
                 inc     c
+                or      a
 scb_lp:
                 dec     b
                 jr      z,scb_left
                 dec     c
-                jr      z,scb_gt            ; only the right one ended
+                jr      z,scb_ne            ; only the right one ended: greater
                 ld      a,(de)
                 cp      (hl)
                 inc     de
                 inc     hl
                 jr      z,scb_lp
-                jr      c,scb_lt
-scb_gt:
-                ld      a,4
+scb_ne:
                 pop     bc
-                ret
+                jp      rel_ne
 scb_left:                                   ; the left one ended: the right one too?
                 dec     c
-                ld      a,2
-                jr      z,scb_done
-scb_lt:
-                ld      a,1
-scb_done:
+                scf
+                jr      nz,scb_ne
                 pop     bc
+                ld      a,2
                 ret
 
 ; maxf_set: MAXFILES = A, the string space as it is. Keeps HL.

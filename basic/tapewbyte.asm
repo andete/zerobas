@@ -24,12 +24,12 @@ cas_wbyte:
                 push    hl
                 add     hl,de
                 ld      (hl),c
+                ex      de,hl               ; DE = this place, the last when full
                 pop     hl
                 ret     nz
                 xor     a                   ; the short tone
                 call    tap_write
-                ld      b,0                 ; 256
-                call    tap_outs
+                call    tap_outto
                 call    TAPOOF
                 xor     a                   ; Z
                 ret

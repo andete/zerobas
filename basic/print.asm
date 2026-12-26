@@ -53,20 +53,12 @@ ex_lprint:
 ex_print:
                 cp      '#'
                 jr      nz,exp_loop
-                call    file_num
-                rst     $08                 ; `PRINT#1` alone, `PRINT#1;A` and `PRINT#1 A` are Syntax errors
-                db      ','
-                call    fch_check
-                push    hl                  ; the text cursor
-                call    fch_use             ; PTRFIL = the block; A = the mode; ERR 59 if not open
+                call    chan_use
                 ; A trappable raise, as the CF-3300: PRINT# to a file open FOR INPUT is 52, a tape's too, to a
                 ; RANDOM one 61.
                 ; Evidence: evidence/chdir_run.out, probes/basic/basic_probe_casprdir.py.
-                cp      4
-                call    z,rnd_ext           ; 61, or A = 0
                 dec     a
                 jp      z,err_badfnum_raise
-                pop     hl
                 ; fall through into the shared item loop
 exp_loop:
                 dec     hl

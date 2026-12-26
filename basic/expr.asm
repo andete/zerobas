@@ -570,7 +570,6 @@ evnl_fin:
                 ret     nc
                 jp      raise_now8          ; Overflow, or a bare `&`
 evnl_miss:
-                ld      a,(hl)              ; the test below reads the byte in A
                 ; Reached only from ev_f's is_letter failure, with A = the offending byte
                 ; (is_letter restores it). A factor was required and what is here cannot start
                 ; one.
@@ -580,10 +579,7 @@ evnl_miss:
                 ; else sitting there is a syntax error (`X=*5`, `X=TO`, `X=PRINT`). `X=ELSE`
                 ; is the empty case: ELSE is tokenised as `:ELSE`, so the slot sees a colon.
                 ; Evidence: docs/spec-basic-missopbound.md (measured on both references).
-                or      a
-                jp      z,err_missop        ; end of line
-                cp      COLON
-                jp      z,err_missop        ; end of statement
+                call    req_operand         ; end of line or statement: Missing operand
                 jp      err_syntax          ; something is here
 
 ; --- stk_guard: the evaluator's stack floor -----------------------------------
@@ -720,6 +716,7 @@ evfn_flt:
 ev_f_paren:
                 rst     $08
                 db      '('
+ev_f_inner:                                 ; behind the `(`
                 call    ev_logic            ; DE = inner value (full expression)
                 rst     $08                 ; the `)` must follow
                 db      ')'
@@ -924,7 +921,8 @@ fn_loc:                                     ; LOC(n)
 ; --- VARPTR(#n): the address of file n's block, #0's too, open or not. HL on the `#` ------
 ; Fixed-stride blocks (ms_blk); the base is machine-specific, as the variable form's is. A number past MAXFILES is 52.
 varptr_chan:
-                call    ev_f_paren
+                inc     hl
+                call    ev_f_inner
                 push    hl
                 call    get_byte_arg
                 call    set_factyp2
@@ -1055,11 +1053,7 @@ instr_search:
                 jr      c,is_zero           ; it ends before place C
                 inc     a
                 ld      b,a                 ; B = the characters from place C on
-                inc     hl
-                ld      a,(hl)
-                inc     hl
-                ld      h,(hl)
-                ld      l,a
+                call    pu_deref_body
                 ld      a,(de)
                 or      a
                 jr      z,is_empty
@@ -1258,8 +1252,7 @@ udiv_lp:
                 add     hl,hl               ; DE <<= 1; CF = old bit15
                 ex      de,hl
                 adc     hl,hl               ; HL = HL<<1 | CF (32-bit shift of HL:DE)
-                or      a                   ; clear CF for the trial subtract
-                inc     e                   ; the quotient's low bit
+                inc     e                   ; the quotient's low bit; C-flag is off: BC is 32768 at most, so HL was less
                 sbc     hl,bc               ; HL -= divisor; CF set if it didn't fit
                 jr      nc,udiv_next
                 add     hl,bc               ; it did not go in: the remainder back, the bit 0

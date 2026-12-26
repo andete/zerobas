@@ -273,16 +273,16 @@ mcl_unget:
     IF MCL_PART = 14
 ; A = the number DE, if it is B to C; else Illegal function call.
 mcl_range:
-                ld      a,d
-                or      a
-                jp      nz,mcl_bad
                 ld      a,c
                 cp      e
-                jp      c,mcl_bad
+                ld      a,0
+                sbc     a,d
+                jr      c,mrg_bad
                 ld      a,e
                 cp      b
                 ret     nc
-                jp      mcl_bad
+mrg_bad:
+                jp      err_illegal
     ENDIF
 
     IF MCL_PART = 15
@@ -320,9 +320,10 @@ dr_flag:
     ENDIF
 
     IF MCL_PART = 17
-dr_a:
-                ld      bc,$0003
-                call    mcl_range
+dr_a:                                           ; A256 is A0, as on the references
+                ld      a,e
+                cp      4
+                jp      nc,mcl_bad
                 ld      (DRWANG),a
                 ret
     ENDIF
@@ -337,10 +338,9 @@ dr_s:
     ENDIF
 
     IF MCL_PART = 19
-dr_c:
+dr_c:                                           ; C257 is C1, as on the references
                 jp      c,mcl_bad
-                ld      bc,$00FF
-                call    mcl_range
+                ld      a,e
                 call    MCL_SETATR
                 ret     nc
                 jp      mcl_bad

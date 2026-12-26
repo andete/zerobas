@@ -98,8 +98,4 @@ fatz_clear:
                 ld      hl,FAC
                 ld      b,8
 fatz_lp:
-                ld      (hl),0
-                inc     hl
-                djnz    fatz_lp
-                xor     a                   ; A = 0, as fsc_pack_zero leaves it
-                ret
+                jp      zero_fill           ; A = 0, Z

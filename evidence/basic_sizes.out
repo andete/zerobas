@@ -1,17 +1,17 @@
-== build/zerobas-main-eu.rom 32161
-  3067 cbios/src/main.asm |   1951 cbios/src/font.asm |   1429 basic/mcl.asm |   1316 basic/expr.asm |   1057 basic/str-engine.asm |   1021 basic/program.asm |    921 cbios/src/video_msx2.asm |    847 basic/interp.asm |    813 cbios/src/chput.asm |    789 basic/dacmath.asm |    789 basic/files.asm |    718 basic/kwpack.inc |    710 cbios/src/inlin.asm |    664 basic/float-arith.asm |    641 basic/errtext.asm |    613 basic/circle.asm |    576 basic/graphics.asm |    515 cbios/src/video_msx1.asm |    463 basic/tokenise.asm |    450 basic/filestmt.asm |    447 basic/number.asm |    405 basic/deffn.asm |    402 cbios/src/tape.asm |    392 basic/input.asm |    388 basic/printusing.asm |    387 cbios/src/slot.asm |    371 basic/list.asm |    336 basic/field.asm |    328 basic/vars.asm |    313 basic/paint.asm |    308 basic/print.asm |    301 cbios/src/video_shared.asm |    252 basic/math-steps.asm |    248 basic/math-coeffs.inc |    242 basic/tapefile.asm |    233 basic/extdev.asm |    224 basic/filename.asm |    218 basic/strspace.asm |    215 basic/numtext.asm |    215 basic/numwrite.asm |    210 basic/biosfnk.asm |    201 basic/tape.asm |    190 basic/fileitem.asm |    185 basic/usr.asm |    179 basic/math-pow.asm |    177 cbios/src/player.asm |    175 basic/fat.asm |    171 basic/varfind.asm |    169 basic/main.asm |    165 basic/island-font.asm |    163 basic/strvar.asm |    163 basic/math-trig.asm |    155 basic/screenmsx1.asm |    154 basic/linestore.asm |    149 basic/pubent-ptrget.inc |    146 basic/arrays.asm |    137 basic/keyword.asm |    134 basic/traps.asm |    116 basic/renum.asm |    113 basic/fileopen.inc
+== build/zerobas-main-eu.rom 32070
+  3067 cbios/src/main.asm |   1951 cbios/src/font.asm |   1415 basic/mcl.asm |   1307 basic/expr.asm |   1046 basic/str-engine.asm |   1019 basic/program.asm |    921 cbios/src/video_msx2.asm |    854 basic/interp.asm |    813 cbios/src/chput.asm |    767 basic/dacmath.asm |    765 basic/files.asm |    718 basic/kwpack.inc |    710 cbios/src/inlin.asm |    675 basic/float-arith.asm |    641 basic/errtext.asm |    615 basic/circle.asm |    574 basic/graphics.asm |    515 cbios/src/video_msx1.asm |    463 basic/tokenise.asm |    450 basic/filestmt.asm |    447 basic/number.asm |    411 basic/input.asm |    405 basic/deffn.asm |    402 cbios/src/tape.asm |    388 basic/printusing.asm |    387 cbios/src/slot.asm |    366 basic/list.asm |    345 basic/field.asm |    328 basic/vars.asm |    313 basic/paint.asm |    301 cbios/src/video_shared.asm |    293 basic/print.asm |    248 basic/math-coeffs.inc |    238 basic/math-steps.asm |    237 basic/tapefile.asm |    233 basic/extdev.asm |    224 basic/filename.asm |    218 basic/strspace.asm |    215 basic/numtext.asm |    215 basic/numwrite.asm |    210 basic/biosfnk.asm |    201 basic/tape.asm |    190 basic/fileitem.asm |    185 basic/usr.asm |    179 basic/math-pow.asm |    177 cbios/src/player.asm |    175 basic/fat.asm |    171 basic/varfind.asm |    169 basic/main.asm |    165 basic/island-font.asm |    163 basic/strvar.asm |    159 basic/math-trig.asm |    154 basic/linestore.asm |    153 basic/screenmsx1.asm |    149 basic/pubent-ptrget.inc |    146 basic/arrays.asm |    137 basic/keyword.asm |    134 basic/traps.asm |    116 basic/renum.asm |    113 basic/fileopen.inc
 
-Running a program: dispatch, GOTO/FOR/IF, program store, CLEAR           3759
-Typing and listing: line editor, tokeniser, LIST, keyword table, RENUM   2215
-Expressions, variables, arrays, DEF FN                                   2366
-Strings and their storage                                                1675
-Numbers: arithmetic, conversion, SIN..RND                                3777
-PRINT, PRINT USING, INPUT, READ                                          1279
+Running a program: dispatch, GOTO/FOR/IF, program store, CLEAR           3773
+Typing and listing: line editor, tokeniser, LIST, keyword table, RENUM   2210
+Expressions, variables, arrays, DEF FN                                   2357
+Strings and their storage                                                1662
+Numbers: arithmetic, conversion, SIN..RND                                3748
+PRINT, PRINT USING, INPUT, READ                                          1283
 Drawing and sprites                                                      1771
-Screen settings: SCREEN, COLOR, WIDTH, KEY, VDP, BASE                     323
-DRAW's and PLAY's strings, SOUND, BEEP                                   1494
-Files, tape and cartridge devices                                        2735
+Screen settings: SCREEN, COLOR, WIDTH, KEY, VDP, BASE                     321
+DRAW's and PLAY's strings, SOUND, BEEP                                   1480
+Files, tape and cartridge devices                                        2698
 ON ... GOSUB traps, error messages                                        908
 Glue and the rest                                                         338
-Total                                                                   22640
+Total                                                                   22549
 the rest: basic/initext.asm 36, basic/island-0160.asm 57, basic/island-font.asm 165, basic/keytrap.asm 19, basic/poke.asm 9, basic/time.asm 15, basic/varwalk.inc 37 | C-BIOS's own part of the main ROM 9521

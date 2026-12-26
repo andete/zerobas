@@ -148,6 +148,19 @@ gp_back:
                 jp      exp_done
 ; Each code's load is followed by an `ld bc,nn` opcode that steps over the next code's 2-byte load
 ; (BC is dead: raise_error resets the stack).
+; Bad file number: OPEN's, and a file used the wrong way by PRINT # or INPUT #.
+oo_fail_bfn:
+err_badfnum_raise:
+                ld      a,52
+                db      $01
+; Bad file name: a structurally malformed 8.3 name (KILL, LOAD, SAVE, OPEN, FILES).
+pdf_badname:
+                ld      a,56
+                db      $01
+; File not OPEN.
+err_notopen_raise:
+                ld      a,59
+                db      $01
 gp_dev:
                 ld      a,58                ; sequential i/o only (LPT:/CRT:)
                 db      $01
