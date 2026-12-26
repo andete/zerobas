@@ -9,10 +9,13 @@
 
         include "equates.inc"
         include "resident.inc"
+        include "slots.inc"
 
         org 4000h
         db "AB"
         dw init,0,0,0
+        ds 4022h - $
+        jp bo_basic
         ds 4094h - $
         db 0                    ; openMSX takes this byte for the choice of the switch's address: 0 is $7FF0
 
@@ -240,6 +243,7 @@ start:  push af
         pop ix
         pop bc
         call ram_off
+        call boot
         pop iy
         pop ix
         pop hl
@@ -365,6 +369,10 @@ is_0:   ld a,d                  ; below them the kernel's code and data
         ld de,RESIDENT - P2
         ld bc,RESLEN
         ldir
+        ld hl,slimage
+        ld de,SLOTS - P2
+        ld bc,SLLEN
+        ldir
         pop de
         pop bc
 
@@ -399,6 +407,8 @@ is_0:   ld a,d                  ; below them the kernel's code and data
         ld hl,p_wr5 - P2
         call nop3
         ld hl,p_wr6 - P2
+        call nop3
+        ld hl,p_wr7 - P2
         call nop3
 is_1:   ld a,(EXPTBL)           ; the main ROM's slot
         and 3
@@ -462,6 +472,16 @@ is_4:   ld a,(hl)
         ld hl,resreloc
         ld de,RESIDENT - P2
         call reloc
+        ld hl,slreloc
+        ld de,SLOTS - P2
+        call reloc
+        ld hl,SLOTS
+        call down
+        ld (DOSLOW),hl
+        ex de,hl
+        ld hl,SLOTS - P2
+        ld bc,SLLEN
+        ldir
         ld hl,EXTBIO            ; EXTBIO: ours first, then who was there
         ld de,oldext - P2
         ld bc,5
@@ -486,6 +506,24 @@ is_4:   ld a,(hl)
         ld (SYSTEM),a
         ld (XFER),a
         ld (RAMPAGE1),a
+        ld (ROMPAGE1),a
+        ld (DOSFN),a
+        ld (AUXIN),a
+        ld (AUXOUT),a
+        ld hl,AUXINH
+        ld (AUXIN + 1),hl
+        ld (hl),3Eh             ; LD A,$1A; RET
+        inc hl
+        ld (hl),1Ah
+        inc hl
+        ld (hl),0C9h
+        ld hl,AUXOUTH
+        ld (AUXOUT + 1),hl
+        ld (hl),0C9h
+        ld hl,(v_dosfn - P2)
+        ld (DOSFN + 1),hl
+        ld hl,(v_rom1 - P2)
+        ld (ROMPAGE1 + 1),hl
         ld hl,(v_xfer - P2)
         ld (XFER + 1),hl
         ld hl,(v_ram1 - P2)
@@ -623,6 +661,13 @@ resimage:
 RESLEN  equ $ - resimage
 resreloc:
         incbin "resident.rel"
+slimage:
+        incbin "slots.bin"
+SLLEN   equ $ - slimage
+slreloc:
+        incbin "slots.rel"
 kerreloc:
         incbin "kernel.rel"
+
+        include "boot.asm"
         end

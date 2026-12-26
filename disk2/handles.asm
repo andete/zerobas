@@ -67,6 +67,10 @@ od_got: pop hl
         inc hl
         ld (hl),d
         ld (ix+R_DEV),c
+        ld a,(o_mode)
+        ld (ix+R_MODE),a
+        xor a                   ; the standard handles may be others now
+        ld (rd_set),a
         inc (ix+R_REFS)
         xor a
         ld (ix+R_POS),a
@@ -200,10 +204,10 @@ ct_2:   ld hl,0
         ld (u_own),hl
         call create
         ret c
-        call flushall
         ld a,(c_attr)
         bit 4,a
         jp z,openfile
+        call flushall           ; a directory at once, a file with the buffers
         ld b,0FFh
         xor a
         ret
@@ -224,6 +228,8 @@ f_close:                        ; 45h
         pop bc
         ret c
 drophnd:                        ; handle B goes; IX = its record. A = 0.
+        xor a
+        ld (rd_set),a
         dec (ix+R_REFS)
         call hndslot
         xor a
@@ -237,11 +243,16 @@ f_hdelete:                      ; 52h: of a device no more than its handle goes;
         ret c
         jr z,drophnd
         push bc
+        ld a,b
+        inc a
+        ld (u_cls),a            ; the handle goes at a disk error too
         call ensure
         call nc,recent
         call nc,delete
         pop bc
         push af
+        ld a,0
+        ld (u_cls),a
         call nc,hd_dead
         call drophnd
         pop af
@@ -261,6 +272,8 @@ f_dup:                          ; 47h
         inc hl
         ld (hl),d
         inc (ix+R_REFS)
+        xor a
+        ld (rd_set),a
         xor a
         ret
 

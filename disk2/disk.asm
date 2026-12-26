@@ -46,6 +46,7 @@ di_none:
         djnz di_rom
         ld hl,bufmem            ; the buffers
         ld ix,bufs
+        ld (curbuf),ix
         ld b,NBUF
 di_buf: ld (ix+B_ADR),l
         ld (ix+B_ADR + 1),h
@@ -57,8 +58,15 @@ di_buf: ld (ix+B_ADR),l
         ret
 
 ; IY = the record of drive A: 0 = the current one, 1 = A:. Its disk has been looked at. Carry, and A = the error: there is none such.
-; Changes everything but IX.
-seldrv: or a
+; What earlier calls have changed waits no longer, as on 2.20. Changes everything but IX.
+seldrv: call seldrvh
+        ret c
+        call flushall
+        or a
+        ret
+; The same for a call that has a handle: those leave the changes in the buffers.
+seldrvh:
+        or a
         jr nz,sl_1
         ld a,(curdrv)
 sl_1:   call drvrec
@@ -405,6 +413,14 @@ undelset:
         ret nz
         call flushall           ; what belongs in both
         ld a,1
+        call undelput
+        push ix                 ; the mark is on the disk before the FATs differ; it counts when it has been written
+        ld (iy+D_UNDEL),0
+        ld ix,(curbuf)
+        call flush1
+        ld (iy+D_UNDEL),1
+        pop ix
+        ret
 undelput:
         ld (iy+D_UNDEL),a
         push af
@@ -429,7 +445,7 @@ undelend:
 ue_1:   call getbuf
         push ix
         ld ix,(curbuf)
-        ld (ix+B_FAT),1
+        ld (ix+B_FAT),3
         pop ix
         call setdirty
         inc de
@@ -500,7 +516,8 @@ de_1:   ld a,(hl)
         dec hl
         dec hl
 de_2:   dec hl
-        ld a,(hl)
+        ld a,(io_wr)            ; bit 0: at a write
+        or (hl)
         ld (e_regs + 1),a
         ld a,(iy+D_NUM)
         dec a
@@ -513,7 +530,19 @@ de_2:   dec hl
         ld hl,(io_sec)
         bit 3,a
         jr nz,de_3
+        ld a,(fn)               ; looking at the disk failed. Reading and writing sectors tells which one was wanted, as 2.20
+        sub 2Fh
+        cp 2
         ld hl,0FFFFh
+        jr nc,de_3
+        ld hl,e_regs + 1
+        or (hl)
+        ld (hl),a
+        inc hl
+        and 1
+        or 8
+        ld (hl),a
+        ld hl,(x_sec)
 de_3:   ld (e_regs + 3),hl
         push iy
         ld a,(fn)               ; the routine may make calls of its own
@@ -692,7 +721,23 @@ en_2:   in a,(PSL)
 ; HL = the address of sector DE of drive IY, in a buffer. getnew does not read it: every byte will be written. Keeps BC, DE, IX, IY.
 getnew: scf
         jr gb_0
-getbuf: or a
+getbuf: push ix                 ; often it is the one given last
+        ld ix,(curbuf)
+        ld a,(ix+B_DRV)
+        cp (iy+D_NUM)
+        jr nz,gb_s
+        ld a,(ix+B_SEC)
+        cp e
+        jr nz,gb_s
+        ld a,(ix+B_SEC + 1)
+        cp d
+        jr nz,gb_s
+        ld l,(ix+B_ADR)
+        ld h,(ix+B_ADR + 1)
+        pop ix
+        ret
+gb_s:   pop ix
+        or a
 gb_0:   push ix
         push bc
         push de
@@ -730,7 +775,15 @@ gb_5:   call bufnext
         call flush1
         pop de
         ld (ix+B_DRV),0         ; nothing, until it has been read
-        ld (ix+B_FAT),0
+        ld l,(iy+D_DATA)        ; an error with a sector in front of the files, or of a directory, should not be ignored
+        ld h,(iy+D_DATA + 1)
+        dec hl
+        or a
+        sbc hl,de
+        ld a,(io_sys)
+        jr c,gb_7
+        ld a,2
+gb_7:   ld (ix+B_FAT),a
         ld (ix+B_SEC),e
         ld (ix+B_SEC + 1),d
         pop af
@@ -742,7 +795,8 @@ gb_5:   call bufnext
         ld (io_adr),hl
         xor a
         ld (io_wr),a
-        ld a,8
+        ld a,(ix+B_FAT)
+        or 8
         ld (io_flg),a
         push ix
         call dskio
@@ -786,8 +840,7 @@ flush1: ld a,(ix+B_DIRTY)
         ld a,(ix+B_DRV)
         call drvrec
         ld b,1
-        ld a,(ix+B_FAT)
-        or a
+        bit 0,(ix+B_FAT)
         jr z,fl_1
         ld a,(iy+D_UNDEL)
         or a
@@ -803,7 +856,9 @@ fl_lp:  push bc
         ld (io_adr),hl
         ld a,1
         ld (io_wr),a
-        ld a,8
+        ld a,(ix+B_FAT)
+        and 2
+        or 8
         ld (io_flg),a
         push ix
         call dskio

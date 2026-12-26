@@ -8,6 +8,7 @@
     python3 probes/dos2/dos2calls.py --machine NAME [--ext EXT] [--against 220]     another machine against a recorded kernel
 
     python3 probes/dos2/dos2calls.py --devices [--record]          the rows that need no drive, on zerobas_MSX2_EU: 2.20 (recorded) or our kernel
+    python3 probes/dos2/dos2calls.py --console [--record]          the same for the character functions with typed keys, and every error text
     ... --rom build/dos2.rom [--machine NAME]        with our ROM as the cartridge in place of ASCII's
 
 --devices puts the program into RAM itself, since that machine has no drive, and logs the printer. Otherwise:
@@ -41,12 +42,12 @@ KERNELS = {"220": ["-machine", "Philips_NMS_8250", "-ext", "msxdos2"], "230": ["
 BUF, F1, F2 = "buf", "fib1", "fib2"
 TEXT = b"The quick brown fox!"
 # what the Function Specification gives back beside A; a call that fails promises A alone, except for the byte counts of 48h and 49h on a handle that exists
-RESULT = {0x0C: "L H B", 0x18: "HL", 0x19: "L", 0x1B: "BC DE HL IX IY", 0x2A: "HL D E", 0x31: "DE", 0x43: "B", 0x44: "B", 0x47: "B", 0x48: "HL", 0x49: "HL",
+RESULT = {0x01: "L", 0x03: "L", 0x06: "L", 0x07: "L", 0x08: "L", 0x0B: "L", 0x0C: "L H B", 0x18: "HL", 0x19: "L", 0x1B: "BC DE HL IX IY", 0x2A: "HL D E", 0x31: "DE", 0x43: "B", 0x44: "B", 0x47: "B", 0x48: "HL", 0x49: "HL",
           0x4A: "DE HL", 0x4B: "DE", 0x4C: "B", 0x50: "L", 0x51: "DE HL", 0x55: "L", 0x56: "DE HL", 0x57: "DE", 0x58: "B", 0x5B: "DE HL B C",
           0x5C: "DE HL B", 0x5D: "D E", 0x5E: "HL", 0x60: "B", 0x65: "B", 0x66: "B", 0x68: "B", 0x69: "B", 0x6A: "D", 0x6B: "DE", 0x6D: "HL",
           0x6E: "B", 0x6F: "BC DE", 0x70: "B"}
-NO_ERROR_IN_A = (0x0C, 0x18, 0x19, 0x1B, 0x2A, 0x57, 0x58)
-NO_A = (0x18, 0x1A, 0x2E, 0x57, 0x58)       # A is not among the results
+NO_ERROR_IN_A = (0x01, 0x03, 0x06, 0x07, 0x08, 0x0B, 0x0C, 0x18, 0x19, 0x1B, 0x2A, 0x57, 0x58)
+NO_A = (0x02, 0x04, 0x05, 0x09, 0x0A, 0x18, 0x1A, 0x2E, 0x57, 0x58)       # A is not among the results
 ASCIIZ = (0x59, 0x5E, 0x66, 0x6B, 0x6D)     # the buffer holds a string: what lies behind its zero is not part of the answer
 
 
@@ -209,6 +210,36 @@ def device_rows():
     return R
 
 
+def console_rows():
+    """The character functions with typed keys, and every error text"""
+    R = []
+
+    def r(label, fn, **k):
+        R.append((label, fn, dict(k, wait=1)))    # after a "no" 2.20 looks at the keyboard again when the timer has ticked
+    r("DOSVER", 0x6F); r("CONIN a", 0x01, keys="a"); r("CONIN, a tab", 0x01, keys="\\t"); r("CONIN, Ctrl-A", 0x01, keys="\\x01"); r("CONIN, Return", 0x01, keys="\\r"); r("CONIN, a cursor key", 0x01, keys="\\x1c")
+    r("INNOE b", 0x08, keys="b"); r("INNOE, Return", 0x08, keys="\\r"); r("DIRIN c", 0x07, keys="c"); r("DIRIN, Ctrl-C", 0x07, keys="\\x03"); r("DIRIN, Ctrl-P", 0x07, keys="\\x10")
+    r("DIRIO, no key", 0x06, DE=0xFF); r("DIRIO d", 0x06, DE=0xFF, keys="d"); r("DIRIO, Ctrl-C", 0x06, DE=0xFF, keys="\\x03"); r("DIRIO, x out", 0x06, DE=ord("x")); r("DIRIO, a tab out", 0x06, DE=9); r("DIRIO, y out", 0x06, DE=ord("y"))
+    r("CONST, no key", 0x0B); r("CONST e", 0x0B, keys="e"); r("CONST again", 0x0B); r("DIRIO after it", 0x06, DE=0xFF); r("CONST after that", 0x0B)
+    r("CONST, two keys", 0x0B, keys="fg"); r("INNOE", 0x08); r("INNOE Ctrl-C before a letter, and one behind it", 0x08, keys="A\\x03B"); r("CONST", 0x0B); r("DIRIO", 0x06, DE=0xFF); r("CONST, two keys", 0x0B, keys="fg"); r("INNOE", 0x08); r("DIRIN", 0x07); r("DIRIO", 0x06, DE=0xFF)
+    r("CONOUT, a key typed", 0x02, DE=ord("|"), keys="h"); r("CONST", 0x0B); r("CONIN", 0x01)
+    r("STROUT", 0x09, DE=("str", b"\r\nab\tc\x1bx4\td\x08\te\r\n$")); r("STROUT, 300 long", 0x09, DE=("str", b"0123456789" * 30 + b"\r\n$"))
+    r("CONOUT, a tab", 0x02, DE=9); r("CONOUT z", 0x02, DE=ord("z")); r("CONOUT, a control character", 0x02, DE=0x1C); r("STROUT, a tab", 0x09, DE=("str", b"\tT\r\n$"))
+    r("BUFIN hello", 0x0A, DE=BUF, show=BUF, keys="hello\\r"); r("BUFIN, a tab and a control character", 0x0A, DE=BUF, show=BUF, keys="a\\tb\\x01c\\r"); r("BUFIN, nothing", 0x0A, DE=BUF, show=BUF, keys="\\r"); r("BUFIN, the line before", 0x0A, DE=BUF, show=BUF, keys="\\x1e\\r")
+    r("STROUT", 0x09, DE=("str", b"\r\n$"))
+    r("AUXIN", 0x03); r("AUXOUT", 0x04, DE=ord("u")); r("LSTOUT", 0x05, DE=ord("p")); r("LSTOUT, a tab", 0x05, DE=9)
+    r("INNOE, Ctrl-P first", 0x08, keys="\\x10i"); r("CONOUT q, on the printer too", 0x02, DE=ord("q")); r("CONOUT, a tab", 0x02, DE=9); r("DIRIO r", 0x06, DE=ord("r")); r("CONIN j", 0x01, keys="j"); r("BUFIN", 0x0A, DE=BUF, show=BUF, keys="kl\\r"); r("CONOUT, a line feed", 0x02, DE=10)
+    r("INNOE, Ctrl-N first", 0x08, keys="\\x0em"); r("CONOUT s, not on the printer", 0x02, DE=ord("s"))
+    r("CONOUT, Ctrl-S and a key", 0x02, DE=ord("t"), keys="\\x13n"); r("CONST", 0x0B); r("DIRIO", 0x06, DE=0xFF)
+    r("INNOE, Ctrl-C", 0x08, keys="\\x03"); r("CONIN, Ctrl-C", 0x01, keys="\\x03"); r("CONST, Ctrl-C", 0x0B, keys="\\x03"); r("CONOUT, Ctrl-C", 0x02, DE=ord("v"), keys="\\x03"); r("STROUT, Ctrl-C", 0x09, DE=("str", b"w$"), keys="\\x03"); r("BUFIN, Ctrl-C", 0x0A, DE=BUF, show=BUF, keys="op\\x03"); r("CONST after it", 0x0B)
+    r("STROUT", 0x09, DE=("str", b"\r\n$"))
+    for c in [x for x in range(1, 32) if x not in (3, 0x0E, 0x10, 0x13)] + [0x7F, 0x80, 0xFF]:
+        r(f"CONIN {c:02X}", 0x01, keys=f"\\x{c:02x}")
+    r("REDIR", 0x70); r("REDIR := 3", 0x70, A=1, B=3); r("REDIR", 0x70); r("REDIR := 0", 0x70, A=1, B=0); r("REDIR := FF", 0x70, A=1, B=0xFF); r("REDIR := 0", 0x70, A=1, B=0)
+    for c in range(256):
+        r(f"EXPLAIN {c:02X}", 0x66, B=c, DE=BUF, show=BUF)
+    return R
+
+
 def sets():
     """The harder cases of files and directories, each set on a fresh disk: name -> rows"""
     out = {}
@@ -344,6 +375,34 @@ def sets():
             r("FFIRST *.*, the other disk, NEW not written yet", 0x40, DE=S("*.*"), IX=F1, show=F1, swap=1); r("WRITE 9", 0x49, b=1, DE=0xC000, HL=9); r("CLOSE", 0x45, b=1); wait(); r("CLOSE, the first disk", 0x45, b=1, swap=1)
         else:
             r("CLOSE", 0x45, b=1)
+    r = new("attrs")                        # what sets a file's archive bit
+    r("CREATE F", 0x44, DE=S("F"), save=1); r("CLOSE", 0x45, b=1); r("CREATE directory D", 0x44, DE=S("D"), B=0x10)
+    for what, fn, k in (("RENAME", 0x4E, dict(DE=S("F"), HL=S("G"))), ("RENAME back", 0x4E, dict(DE=S("G"), HL=S("F"))), ("MOVE", 0x4F, dict(DE=S("F"), HL=S("D"))), ("MOVE back", 0x4F, dict(DE=S("D\\F"), HL=S("\\")))):
+        r("ATTR := 0", 0x50, A=1, HL=0, DE=k["DE"]); r(what, fn, **k); r("ATTR", 0x50, A=0, DE=S({"RENAME": "G", "MOVE": "D\\F"}.get(what, "F")))
+    r("ATTR := 1", 0x50, A=1, HL=1, DE=S("F")); r("RENAME read only", 0x4E, DE=S("F"), HL=S("G")); r("ATTR", 0x50, A=0, DE=S("G")); r("RENAME back", 0x4E, DE=S("G"), HL=S("F")); r("ATTR := 0", 0x50, A=1, HL=0, DE=S("F"))
+    r("FTIME := 1", 0x51, DE=S("F"), A=1, IX=1, HL=2); r("ATTR", 0x50, A=0, DE=S("F")); r("OPEN", 0x43, DE=S("F"), save=1); r("CLOSE", 0x45, b=1); r("ATTR", 0x50, A=0, DE=S("F"))
+    r("OPEN", 0x43, DE=S("F"), save=1); r("HRENAME", 0x53, b=1, HL=S("G")); r("CLOSE", 0x45, b=1); r("ATTR", 0x50, A=0, DE=S("G")); r("ATTR := 0", 0x50, A=1, HL=0, DE=S("G"))
+    r("OPEN", 0x43, DE=S("G"), save=1); r("HMOVE", 0x54, b=1, HL=S("D")); r("CLOSE", 0x45, b=1); r("ATTR", 0x50, A=0, DE=S("D\\G")); r("ATTR := 0", 0x50, A=1, HL=0, DE=S("D\\G"))
+    r("OPEN", 0x43, DE=S("D\\G"), save=1); r("HFTIME", 0x56, b=1, A=1, DE=1, IX=2); r("CLOSE", 0x45, b=1); r("ATTR", 0x50, A=0, DE=S("D\\G")); r("RENAME the directory", 0x4E, DE=S("D"), HL=S("E")); r("ATTR", 0x50, A=0, DE=S("E"))
+    r = new("ioerr")                        # what a disk error tells: a write-protected disk, then none. Both disks have A.TXT
+    r("OPEN A.TXT", 0x43, DE=S("A.TXT"), save=1); r("READ 100", 0x48, b=1, DE=0xD000, HL=100); r("OPEN A.TXT, again", 0x43, DE=S("A.TXT"), save=2)
+    r("WRITE 100, write protected", 0x49, b=1, DE=0xC000, HL=100, swap=1); r("ENSURE", 0x46, b=1); r("WRITE 2048", 0x49, b=1, DE=0xC000, HL=2048); r("CLOSE", 0x45, b=1)
+    r("CREATE N.TXT", 0x44, DE=S("N.TXT"), save=1); r("FLUSH", 0x5F, B=0xFF); r("CREATE directory", 0x44, DE=S("DD"), B=0x10); r("DELETE A.TXT", 0x4D, DE=S("A.TXT")); r("ATTR := 1", 0x50, A=1, HL=1, DE=S("A.TXT")); r("SETDTA", 0x1A, DE=0xD000); r("WRABS", 0x30, DE=700, HL=0x0100); r("WRABS, 3", 0x30, DE=700, HL=0x0300)
+    r("FLUSH and forget", 0x5F, B=0xFF, DE=0xFF00); r("OPEN A.TXT", 0x43, DE=S("A.TXT"), save=1); r("READ 10", 0x48, b=1, DE=0xD000, HL=10); r("FFIRST, no disk", 0x40, DE=S("*.*"), IX=F1, eject=1)
+    r("READ 100 more", 0x48, b=1, DE=0xD000, HL=600); r("READ 2048", 0x48, b=1, DE=0xD000, HL=2048); r("RDABS", 0x2F, DE=50, HL=0x0100); r("RDABS, 4", 0x2F, DE=50, HL=0x0400); r("ALLOC", 0x1B, DE=1); r("WRABS", 0x30, DE=700, HL=0x0100)
+    r = new("lazy")                         # which calls write at once, and which leave it in the buffers: on a write-protected disk
+    def after(): r("FLUSH", 0x5F, B=0xFF); r("FLUSH and forget", 0x5F, B=0xFF, DE=0xFF00)
+    r("FFIRST", 0x40, DE=S("*.*"), IX=F1, swap=1); r("DELETE", 0x4D, DE=S("A.TXT")); r("FFIRST", 0x40, DE=S("*.*"), IX=F1); r("GETCD", 0x59, B=1, DE=0xD000); after()
+    r("FFIRST", 0x40, DE=S("*.*"), IX=F1); [r(f"ATTR {n}", 0x50, A=1, HL=1, DE=S(n + ".TXT")) for n in "ABCDEF"]; after(); r("RENAME", 0x4E, DE=S("B.TXT"), HL=S("Q.TXT")); after()
+    r("ATTR", 0x50, A=1, HL=1, DE=S("C.TXT")); after(); r("FTIME", 0x51, DE=S("D.TXT"), A=1, IX=1, HL=2); after(); r("CREATE N", 0x44, DE=S("N.TXT"), save=1); after(); r("CLOSE", 0x45, b=1); after()
+    r("OPEN", 0x43, DE=S("E.TXT"), save=1); r("HDELETE", 0x52, b=1); after(); r("OPEN", 0x43, DE=S("F.TXT"), save=1); r("HATTR", 0x55, b=1, A=1, L=1); after(); r("HRENAME", 0x53, b=1, HL=S("R.TXT")); after(); r("CLOSE", 0x45, b=1); after()
+    for what, fn, k in (("CONST", 0x0B, {}), ("CURDRV", 0x19, {}), ("GDATE", 0x2A, {}), ("CONOUT", 0x02, dict(E=0x2E)), ("DIRIO", 0x06, dict(E=0xFF)), ("SELDSK", 0x0E, dict(E=0)), ("FFIRST", 0x40, dict(DE=S("*.*"), IX=F1)), ("DPARM", 0x31, dict(DE=0xD000, L=1)), ("GETCD", 0x59, dict(B=1, DE=0xD000)), ("FORK", 0x60, {}), ("JOIN", 0x61, dict(B=1)), ("DSKRST", 0x0D, {})):
+        r("DELETE", 0x4D, DE=S("A.TXT")); r(what, fn, **k); after()
+    out["lazyid"] = out["lazy"][:]          # the same with a volume id
+    r = new("forks")                        # 2.20 goes on to 67, where its memory ends
+    for i in range(17):
+        r(f"FORK {i + 1}", 0x60)
+    r("JOIN 0", 0x61, B=0); r("FORK", 0x60)
     for v in out.values():
         v[:0] = [("SDATE 1990-01-02", 0x2B, dict(HL=1990, DE=0x0102)), ("STIME 03:04:00", 0x2D, dict(HL=0x0304))]
         v.append(("FLUSH", 0x5F, dict(B=0xFF)))
@@ -412,11 +471,12 @@ set ::o [open {%(out)s} w]
 proc hex {a n} { binary scan [debug read_block memory $a $n] H* h; return $h }
 proc row {} { puts $::o "[hex %(rec)d %(reslen)d] [hex %(fib1)d 26] [hex %(fib2)d 26] [hex %(buf)d 256]" }
 proc cells {} { set s "CELLS HIMEM=[hex 0xFC4A 2]"; foreach {a n} {0xF1C9 0 0xF323 2 0xF325 2 0xF341 4 0xF348 1 0xF37D 1 0xFB20 1 0xFB21 8 0xFFCA 1} { if {$n} { append s [format " %%04X=%%s" $a [hex $a $n]] } }; puts $::o $s }
-proc bye {why} { catch { puts $::o "SCREEN [string map {\n /} [get_screen]]" }; puts $::o $why; close $::o; exit }
+proc bye {why} { catch { puts $::o "CHPUT $::ch" }; catch { puts $::o "SCREEN [string map {\n /} [get_screen]]" }; puts $::o $why; close $::o; exit }
 set ::n 0; array set ::keys {%(keys)s}
 debug set_bp %(rowdone)d {} {row; incr ::n; if {[info exists ::keys($::n)]} {__key [subst -nocommands -novariables $::keys($::n)]}}
 debug set_bp %(alldone)d {} {after time 1 {bye END}}
 catch { set printerlogfilename {%(prn)s}; plug printerport logger }
+if {%(chput)d} { set ::ch ""; debug set_bp 0x00A2 {[pc_in_slot 0 X X] && $::n > 0} { append ::ch [format %%02x [reg A]] } }
 after time 15 {cells}
 after time 16 {__key "\r"}
 after time 18 {__key "CLEAR 200,&HBFFF\r"}
@@ -463,10 +523,10 @@ after time 100 {bye "TIMEOUT: [string map {\n /} [string trim [get_screen]]]"}
 """
 
 
-def build(table=None):
+def build(table=None, waits=0):
     td = tempfile.mkdtemp(prefix="dos2calls_")
     out, sym = os.path.join(td, "b"), os.path.join(td, "s")
-    p = subprocess.run([os.environ.get("PASMO", "pasmo"), os.path.join(HERE, "dos2calls.asm"), out, sym], capture_output=True, text=True)
+    p = subprocess.run([os.environ.get("PASMO", "pasmo"), "-E", f"WAITS={waits}", os.path.join(HERE, "dos2calls.asm"), out, sym], capture_output=True, text=True)
     if p.returncode:
         raise SystemExit("pasmo: " + p.stdout + p.stderr)
     syms = {x.split()[0]: int(x.split()[2].rstrip("H"), 16) for x in open(sym) if len(x.split()) > 2}
@@ -486,7 +546,7 @@ def build(table=None):
         return at[v[1]] + (v[2] if len(v) > 2 else 0)
     data = b""
     for _, fn, k in table:
-        data += struct.pack("<BBBBHHHBB", fn, k.get("A", 0), k.get("B", 0), 0, val(k.get("DE", 0)), val(k.get("HL", 0)), val(k.get("IX", 0x1111)),
+        data += struct.pack("<BBBBHHHBB", fn, k.get("A", 0), k.get("B", 0), 2 * k.get("wait", 0), val(k.get("DE", 0)), val(k.get("HL", 0)), val(k.get("IX", 0x1111)),
                             k.get("b", 0), k.get("save", 0))
     body = open(out, "rb").read() + data + b"\xFF" + strings
     end = 0xC000 + len(body) - 1
@@ -516,15 +576,15 @@ def shown(name, data, fn):
 TIMES = None        # with --time: per set the emulated seconds from its first row to its last, and the slowest rows
 
 
-def run(args, devices=False, rom=False, which=None, table=None, extra=""):
+def run(args, devices=False, rom=False, which=None, table=None, extra="", rows_=None):
     """-> the answers as lines; with TABLE, rows of the caller's own and EXTRA Tcl, the lines and each row's time"""
     own = table
-    prog, syms, table = build(table if table else device_rows() if devices else sets()[which] if which else None)
+    prog, syms, table = build(table if table else rows_ if rows_ else device_rows() if devices else sets()[which] if which else None, waits=int(bool(rows_)))
     td = tempfile.mkdtemp(prefix="dos2calls_")
     img = bytearray(open(os.path.join(ROOT, "disk", "empty720.dsk"), "rb").read())
     fat12_add(img, "DOS2CALL", "BIN", prog)
     dsk, out, tcl = (os.path.join(td, x) for x in ("d.dsk", "o", "t.tcl"))
-    if which in ("volid", "undel", "undel2", "swapid"):
+    if which in ("volid", "undel", "undel2", "swapid", "lazyid"):
         img[0x20:0x2B] = b"VOL_ID\0\x12\x34\x56\x78"
     open(dsk, "wb").write(img)
     dsk2 = os.path.join(td, "d2.dsk")       # the other disk, for the sets that swap them
@@ -532,18 +592,29 @@ def run(args, devices=False, rom=False, which=None, table=None, extra=""):
     fat12_add(img, "SECOND", "TXT", b"another disk " * 100)
     if which == "swapid":
         img[0x20:0x2B] = b"VOL_ID\0\x55\x55\x55\x55"
+    if which in ("lazy", "lazyid"):
+        img = bytearray(open(dsk, "rb").read())
+        for n in "ABCDEF":
+            fat12_add(img, n, "TXT", bytes(range(100)))
+        open(dsk, "wb").write(img)
+    if which == "ioerr":                    # the same disk twice, the second one write protected
+        img = bytearray(open(dsk, "rb").read())
+        fat12_add(img, "A", "TXT", bytes(range(200)) * 25)
+        open(dsk, "wb").write(img)
     open(dsk2, "wb").write(img)
+    os.chmod(dsk2, 0o444 if which in ("ioerr", "lazy", "lazyid") else 0o644)
     reslen = syms["recend"] - syms["rec"]
     prn, loose = os.path.join(td, "prn"), os.path.join(td, "prog")
     open(loose, "wb").write(prog[7:])
     eject = next((i for i, x in enumerate(table) if x[2].get("eject")), -1)
-    open(tcl, "w").write(omsx_repl.key_proc() + (TCL_DEVICES if devices else TCL_ROM + extra if rom else TCL) % dict(syms, out=out, dsk=dsk, reslen=reslen, eject=eject, dsk2=dsk2, swap=" ".join(str(i) for i, x in enumerate(table) if x[2].get("swap")), keys=" ".join("%d {%s}" % (i, x[2]["keys"]) for i, x in enumerate(table) if "keys" in x[2]), prn=prn, prog=loose))
+    open(tcl, "w").write(omsx_repl.key_proc() + (TCL_DEVICES if devices else TCL_ROM + extra if rom else TCL) % dict(syms, out=out, dsk=dsk, reslen=reslen, eject=eject, chput=bool(rows_), dsk2=dsk2, swap=" ".join(str(i) for i, x in enumerate(table) if x[2].get("swap")), keys=" ".join("%d {%s}" % (i, x[2]["keys"]) for i, x in enumerate(table) if "keys" in x[2]), prn=prn, prog=loose))
     p = subprocess.run(omsx_preflight.guarded([omsx_preflight.find_omsx(), *args, "-command", "set renderer none; set sound_driver null", "-script", tcl]),
                        stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=150)
     raw = open(out).read().splitlines() if os.path.exists(out) else []
     lines = [x for x in raw if x.startswith("CELLS")]
     tail = [x.rstrip() for x in raw if x.startswith("SCREEN")] + ([f"PRINTER {open(prn, 'rb').read()!r}"] if devices and os.path.exists(prn) else [])
-    raw = [x for x in raw if not x.startswith(("CELLS", "SCREEN"))]
+    tail += [f"CHPUT {bytes.fromhex(x[6:])!r}" for x in raw if x.startswith("CHPUT")]
+    raw = [x for x in raw if not x.startswith(("CELLS", "SCREEN", "CHPUT"))]
     for (label, fn, k), x in zip(table, raw):
         f = x.split(" ")
         if len(f) != 4:
@@ -554,7 +625,7 @@ def run(args, devices=False, rom=False, which=None, table=None, extra=""):
         regs = dict(pairs, B=bc >> 8, C=bc & 255, D=de >> 8, E=de & 255, H=hl >> 8, L=hl & 255)
         good = fn in NO_ERROR_IN_A or not af >> 8 or (fn in (0x48, 0x49) and af >> 8 not in (0xC2, 0xC3))     # no such handle: no count
         names = RESULT.get(fn, "").split() if good else []
-        if fn in (0x55, 0x56) and k.get("A"):
+        if fn in (0x55, 0x56) and k.get("A") or fn == 0x1B and af >> 8 == 0x9D:       # an abort gives no values
             names = []
         s = f"{fn:02X} {label}:" + ("" if fn in NO_A else f" A={af >> 8:02X}") + "".join(f" {n}={'the clock' if devices and fn == 0x56 or fn == 0x51 and 'NUL' in label else format(regs[n], f'0{2 * len(n)}X')}" for n in names)
         rest = [f"{n}={v:04X}" for n, v in pairs.items() if n not in names]
@@ -592,7 +663,7 @@ def published(lines):
     for x in lines:
         if x[:1] != " ":
             bad = " A=" in x and " A=00" not in x and not x.startswith("48")
-            x = re.sub(r"^(1B .* A=FF|4[89] .* A=9D).*", r"\1", x)
+            x = re.sub(r"^(1B .* A=FF|4[89] .* A=9D|0[138B] .* A=9[BE]) .*", r"\1", x + " ")
         if not (bad and x.startswith("      buffer")):
             out.append(re.sub(r" SP=\w+| IX=\w+ IY=\w+", "", x.split("  | ")[0]))
     return out
@@ -602,9 +673,12 @@ def files(a):
     where = os.path.join(ROOT, "evidence", "dos2k_files_220.out")
     names = a.sets or list(sets())
     args = ["-machine", a.machine or "Philips_NMS_8250"] + (["-cart", a.rom, "-romtype", "MSXDOS2"] if a.rom else ["-ext", "msxdos2"])
-    with concurrent.futures.ThreadPoolExecutor(3) as ex:
+    with concurrent.futures.ThreadPoolExecutor(int(os.environ.get("DOS2_JOBS", 3))) as ex:
         got = dict(zip(names, ex.map(lambda n: run(args, rom=True, which=n), names)))
-    if a.record and not a.rom and not a.machine and not a.sets:
+    if a.record and not a.rom and not a.machine and a.sets:       # the others stay as they are
+        old = {x.split("\n")[0]: x.rstrip("\n").split("\n")[1:] for x in open(where).read().split("\n== ")[1:]}
+        names, got = list(sets()), {**old, **got}
+    if a.record and not a.rom and not a.machine:
         open(where, "w").write("# command: python3 probes/dos2/dos2calls.py --sets --record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2\n" + "".join(f"== {n}\n" + "\n".join(v) + "\n" for n, v in got.items()))
         print(" ".join(f"{n}: {len(v)}" for n, v in got.items()))
         return 0
@@ -623,7 +697,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--record", action="store_true")
     ap.add_argument("--machine"); ap.add_argument("--ext"); ap.add_argument("--against", default="220")
-    ap.add_argument("--devices", action="store_true"); ap.add_argument("--rom")
+    ap.add_argument("--devices", action="store_true"); ap.add_argument("--console", action="store_true", help="the character functions and the error texts"); ap.add_argument("--rom")
     ap.add_argument("--sets", nargs="*", metavar="NAME", help="the harder cases of files and directories, on 2.20 (--record) or with --rom on ours")
     ap.add_argument("--time", action="store_true", help="with --sets: the emulated time each took, and its slowest rows")
     a = ap.parse_args()
@@ -632,16 +706,26 @@ def main():
         TIMES = {}
     if a.sets is not None:
         return files(a)
-    if a.devices:
-        out = os.path.join(ROOT, "evidence", "dos2k_devices_220.out")
-        lines = run(["-machine", a.machine or "zerobas_MSX2_EU"] + (["-cart", a.rom, "-romtype", "MSXDOS2"] if a.rom else ["-ext", "msxdos2"]), devices=True)
+    if a.devices or a.console:
+        what = "--console" if a.console else "--devices"
+        out = os.path.join(ROOT, "evidence", f"dos2k_{what[2:]}_220.out")
+        lines = run(["-machine", a.machine or "zerobas_MSX2_EU"] + (["-cart", a.rom, "-romtype", "MSXDOS2"] if a.rom else ["-ext", "msxdos2"]), devices=True, rows_=console_rows() if a.console else None)
         if a.record and not a.rom and not a.machine:
-            open(out, "w").write("# command: python3 probes/dos2/dos2calls.py --devices --record; kernel 2.20, -machine zerobas_MSX2_EU -ext msxdos2\n" + "\n".join(lines) + "\n")
+            open(out, "w").write(f"# command: python3 probes/dos2/dos2calls.py {what} --record; kernel 2.20, -machine zerobas_MSX2_EU -ext msxdos2\n" + "\n".join(lines) + "\n")
             print(f"{len(lines)} lines written; {lines[-1][:300]}")
             return 0
         want = open(out).read().splitlines()[1:]
         if a.rom:       # those three cells hold addresses of each kernel's own
             want, lines = ([re.sub(r" (F323|F325|FFCA" + ("|F341" if a.machine else "") + r")=\w+", "", x.split("  | ")[0]) for x in v] for v in (want, lines))
+        if a.console and a.rom:
+            want, lines = published(want), published(lines)
+            for v in (want, lines):
+                for i in range(1, len(v)):
+                    if v[i - 1].startswith("0A") and v[i].startswith("      buffer = ee"):      # 2.20 gives its whole line buffer back
+                        x = bytes.fromhex(v[i].split("= ")[1])
+                        v[i] = "      buffer = " + x[:3 + x[1]].hex(" ")
+                    if v[i - 1].startswith("66 EXPLAIN 00"):    # no error, no text: 2.20 leaves 64 bytes of something there
+                        v[i] = "      buffer"
         if a.machine:   # its screen may have another width
             want, lines = ([re.sub(r"(screen size: .*DE=..)..", r"\1", x) for x in v if not x.startswith("SCREEN")] for v in (want, lines))
         d = [x for x in difflib.unified_diff(want, lines, "2.20", "now", lineterm="", n=0) if not x.startswith("@@")]
@@ -659,7 +743,7 @@ def main():
     else:
         jobs = KERNELS
     bad = 0
-    with concurrent.futures.ThreadPoolExecutor(3) as ex:
+    with concurrent.futures.ThreadPoolExecutor(int(os.environ.get("DOS2_JOBS", 3))) as ex:
         for k, lines in zip(jobs, ex.map(run, jobs.values())):
             if lines and lines[-1].startswith("NOT FINISHED"):
                 bad += 1

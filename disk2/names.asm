@@ -283,9 +283,6 @@ at_1:   xor c
         ret nz
         ld (hl),c
         call setdirty
-        push bc
-        call flushall
-        pop bc
         ld a,c
 at_get:  ld l,a
         xor a
@@ -313,6 +310,11 @@ ftime:  dec a
         call isopen
         ld a,E_FOPEN
         ret nz
+        push hl
+        ld de,11 - 22
+        add hl,de
+        call archive
+        pop hl
         ld de,(r_ix)
         ld (hl),e
         inc hl
@@ -323,7 +325,6 @@ ftime:  dec a
         inc hl
         ld (hl),d
         call setdirty
-        call flushall
         ld de,(r_ix)
         ld hl,(u_new)
         xor a

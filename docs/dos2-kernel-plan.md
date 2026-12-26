@@ -292,7 +292,6 @@ Evidence: [dos2k_devices_220.out](../evidence/dos2k_devices_220.out), [dos2k_map
   ROMs. On a turbo R ours keeps them, and has 10 system segments, as 2.31. The hand-over itself is step 8.
 - After "no key" the call "input ready" answers "no" until the next timer interrupt, without looking. Ours does the same.
 - **Later:** only the mapper in page 3's slot is used, no other ones. Not tested: a mapper in the main ROM's own slot (no machine here that can).
-- **Later:** the input line of CON knows backspace only; Ctrl-C, Ctrl-S, Ctrl-P and the other editing keys come with the CP/M calls (step 7).
 
 ### What step 5 found, and leaves for later
 
@@ -303,6 +302,5 @@ Evidence: [dos2k_files_220.out](../evidence/dos2k_files_220.out), [dos2k_calls_2
   [dos2k_second_hbf700p.out](../evidence/dos2k_second_hbf700p.out).
 - **Step 7:** GETDPB and DSKFMT of `disk.rom` in that role; the prompt at `$F24F` of our kernel, for one mechanism as two drives.
 - The driver ROMs of the NMS 8250 and the HB-F700P work with ours. About as fast as 2.20 on both, by the emulated clock: `dos2calls.py --sets --time`.
-- **Later:** transfers go through the sector buffers, also long ones. Straight to the caller's memory would be faster.
-- **Step 6 or 8:** 2.20 also fills `$F349`, `$F34F`, `$F351` and `$F353` (buffer addresses and the sector size). Ours leaves them; no driver here missed them.
+- **Step 8:** 2.20 also fills `$F349`, `$F34F`, `$F351` and `$F353` (buffer addresses and the sector size). Ours leaves them; no driver here missed them.
 - **Step 9:** double-byte characters in names, on Japanese machines.

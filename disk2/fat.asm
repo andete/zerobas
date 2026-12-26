@@ -18,7 +18,7 @@ fatbyte:
         call getbuf
         push ix
         ld ix,(curbuf)
-        ld (ix+B_FAT),1
+        ld (ix+B_FAT),3
         pop ix
         pop de
         ld a,d
@@ -63,14 +63,24 @@ fatnext:
 fatget: push de
         call fatoff
         push af
-        push hl
+        ld d,h
+        ld e,l
         call fatbyte
-        ld e,(hl)
-        pop hl
-        inc hl
-        call fatbyte
-        ld d,(hl)
+        ld a,(hl)
+        inc e
+        jr nz,fg_same
+        inc d
+        bit 0,d
+        jr nz,fg_same
+        push af                 ; the second byte is in the next sector
         ex de,hl
+        call fatbyte
+        pop af
+        jr fg_got
+fg_same:
+        inc hl
+fg_got: ld h,(hl)
+        ld l,a
         pop af
         jr nc,fg_1
         ld a,4                  ; an odd one: the upper 12 bits

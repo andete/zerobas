@@ -14,7 +14,15 @@
 ; --- the function calls, behind $F37D: C = the function, the other registers as it wants them ---
 ; Out: as the function gives them; A = the error, and Z set when there is none.
 ; A disk error routine may make calls: it runs on the kernel's stack already, and stays on it.
-bdos:   ld (r_sp),sp
+; dosfn, behind $F37A, is the same for MSXDOS2.SYS: a program's end and a disk error then go to its own two routines (KDSKVEC, KABVEC).
+dosfn:  push af
+        ld a,1
+        jr bd_0
+bdos:   push af
+        xor a
+bd_0:   ld (r_via),a
+        pop af
+        ld (r_sp),sp
         ld (r_ix),ix
         ld (r_iy),iy
         ld (r_bc),bc
@@ -118,10 +126,9 @@ rd_1:   ld e,(hl)
         djnz rd_1
         ld hl,rd_back
         push hl
+        ld de,(KDSKVEC)
         ld hl,(DISKVECT)
-        ld e,(hl)
-        inc hl
-        ld d,(hl)
+        call vector
         push de
         ld a,(e_regs + 5)
         ex af,af'
@@ -153,14 +160,22 @@ r_abort:
         pop iy
         pop ix
         ld sp,(r_sp0)
+        ld de,(KABVEC)
         ld hl,(BREAKVECT)
-        ld e,(hl)
-        inc hl
-        ld d,(hl)
+        call vector
         push de
         ld a,c
         or a
         ei
+        ret
+
+; DE = the routine: the one DE names for MSXDOS2.SYS's own calls, else the one whose address is at HL. Changes AF.
+vector: ld a,(r_via)
+        or a
+        ret nz
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
         ret
 
 ; --- a BIOS routine: IX = its address, registers as it wants them and as it gives them ---
@@ -180,16 +195,101 @@ jpix:   jp (ix)
 ; The caller's pages, with the main ROM in page 0. Interrupts are off on return. Changes AF.
 p0bios: di
         call kexit
-        ld a,(sv_ssl)
+        push de
+        ld de,(sv_psl)
+        call p0rom
+        pop de
+        ret
+; The main ROM in page 0. E and D = the primary and the secondary slot register now. Changes AF.
+p0rom:  ld a,d
         and 0FCh
 p_msub: or 0
 p_wr3:  nop                     ; LD (SSL),A when the main ROM shares its primary slot with the RAM
         nop
         nop
-        ld a,(sv_psl)
+        ld a,e
         and 0FCh
 p_mpri: or 0
         out (PSL),a
+        ret
+
+; --- $0038 while page 0 is RAM: the main ROM's own handler ---
+; It must not run on a stack in page 0, which goes away under it. No function call is under way then, so the kernel's stack is free.
+userint:
+        push af
+        push hl
+        push de
+        ld hl,0
+        add hl,sp
+        ld a,h
+        cp 40h
+        jr nc,ui_1
+        ld sp,KSTACK
+ui_1:   push hl
+        in a,(PSL)
+        ld e,a
+        ld a,(SSL)
+        cpl
+        ld d,a
+        push de
+        call p0rom
+        call 0038h
+        di
+        pop de
+        ld a,d
+p_wr7:  ld (SSL),a
+        ld a,e
+        out (PSL),a
+        pop hl
+        ld sp,hl
+        pop de
+        pop hl
+        pop af
+        ei
+        ret
+
+; --- behind $F368: this ROM in page 1. Changes nothing else ---
+rompage1:
+        push af
+        push bc
+        push de
+        push hl
+        ld a,(MASTER)
+        ld h,40h
+        call 0024h              ; ENASLT, the BIOS's or that of slots.asm
+        pop hl
+        pop de
+        pop bc
+        pop af
+        ret
+
+; --- the driver at $4010 with the caller's memory in the other pages ---
+; In: BOUNCE = its AF, BC, DE, HL, its slot, and the caller's slot in page 1. Out: AF as the driver gives it. Changes the rest.
+dio:    di
+        call kexit
+        ld a,(BOUNCE + 8)
+        push af
+        ld h,40h
+        call 0024h              ; ENASLT, the BIOS's or that of slots.asm
+        pop hl
+        push hl
+        pop iy                  ; its slot in the high byte
+        ld hl,(BOUNCE)
+        push hl
+        pop af
+        ld bc,(BOUNCE + 2)
+        ld de,(BOUNCE + 4)
+        ld hl,(BOUNCE + 6)
+        ei
+        call 4010h
+        di
+        push af
+        ld a,(BOUNCE + 9)
+        ld h,40h
+        call 0024h
+        call kset
+        pop af
+        ei
         ret
 
 ; --- B characters from HL, in page 3, to the BIOS routine IX ---
@@ -425,8 +525,27 @@ kstart: call kenter
         call K_INIT
         jp kexit
 
-no_vec: ret                     ; the disk error and abort routines while no program has set its own
-errvec: dw no_vec
+; --- for slots.asm: the registers from its cells, and to them ---
+cf_rg:  ld hl,(cf_af)
+        push hl
+        pop af
+        ld bc,(cf_bc)
+        ld de,(cf_de)
+        ld hl,(cf_hl)
+        ret
+cf_sv:  ld (cf_hl),hl
+        ld (cf_bc),bc
+        ld (cf_de),de
+        push af
+        pop hl
+        ld (cf_af),hl
+        ret
+ei_ret: ei
+        ret
+
+no_err: ld c,2                  ; the disk error and abort routines while no program has set its own: abort,
+no_vec: ret                     ; and back to the call
+errvec: dw no_err
 brkvec: dw no_vec
 
 seg0:   db 3                    ; the segments the caller has in the pages, as PUT_Pn left them
@@ -435,6 +554,7 @@ seg2:   db 1
 seg3:   db 0
 vartab: dw VARTOP - 8         ; one mapper
 e_regs: ds 6
+onechar: db 0                   ; a character on its way to or from a standard handle, or a length for the caller
 r_sp0:  dw 0                    ; the stack pointer of the outermost call
 sv_psl: db 0
 sv_ssl: db 0
@@ -444,8 +564,18 @@ r_iy:   dw 0
 r_bc:   dw 0
 r_de:   dw 0
 r_hl:   dw 0
-r_a:    db 0,0
+r_a:    db 0
+r_via:  db 0                    ; 1: the call came through $F37A
 resend:
+cf_af:  dw 0                    ; the cells of slots.asm, in this order
+cf_bc:  dw 0
+cf_de:  dw 0
+cf_hl:  dw 0
+cf_slot:
+        db 0
+cf_pg:  db 0
+cf_jp:  jp 0
+reslast:
 
 ; What follows does not stay here. The start takes the addresses from it, and copies the jump table to its place.
 v_bdos: dw bdos
@@ -456,6 +586,9 @@ v_start:
         dw kstart
 v_xfer: dw xfer_r
 v_ram1: dw rampg1
+v_dosfn:
+        dw dosfn
+v_rom1: dw rompage1
 jumps:  jp allseg
         jp freseg
         jp rd_seg

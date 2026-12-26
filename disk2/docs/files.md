@@ -43,7 +43,25 @@ flowchart TD
 - The driver of the NMS 8250 says "not changed" while the motor turns. A disk that is changed 0.6 s after a transfer goes unnoticed, on 2.20 too.
 - An open file remembers its disk's volume id. On another disk a call on its handle gives disk error F4h: wrong disk for this file.
 - Both errors reach the disk error routine with flags 02h, no sector, and DOS 1 code 12. After "abort", CLOSE has closed the handle all the same.
-- Without a volume id two disks of one format look the same. 2.20 then writes what it had kept back on the wrong disk. Ours has less to lose: it writes directories at once.
+- Without a volume id two disks of one format look the same. 2.20 then writes what it had kept back on the wrong disk. Ours does the same.
+
+## When a change reaches the disk
+
+Changes wait in the sector buffers, and reach the disk
+
+- at the next call that names a drive or a path (search, open, delete, attributes, current directory, free space...): that call writes them first;
+- at ENSURE, CLOSE, FLUSH, disk reset and JOIN;
+- when their buffer is needed for another sector.
+
+So a write-protected disk shows itself one call late: DELETE succeeds, the call after it fails. Calls on a handle and on the console write nothing extra. MKDIR writes at once, and so
+does the undelete mark in the boot sector. After "abort" nothing waits any more: the changes are lost. Measured by calls on a write-protected disk (`lazy` and `lazyid` in the recording).
+
+One difference: when a file was renamed by its handle and that change was lost like this, 2.20 no longer finds the file for that handle (D7h). Ours does.
+
+## Disk errors
+
+The flags the disk error routine gets in B: bit 0 = writing, bit 1 = better not ignored (a sector of the FAT or a directory), bit 3 = DE is the sector. The DOS 1 code in C is odd when
+writing. CLOSE and the deletion of a handle's file release the handle also when they fail.
 
 ## Deleted files
 
@@ -51,10 +69,14 @@ On a disk with a volume id a deleted file can be restored. Its entry keeps the f
 once; the second keeps the chains, and byte 26h of the boot sector becomes 1. When a cluster is allocated again, the second FAT becomes a copy of the first, and the byte 0.
 Function 31h shows the byte at offset 19 of its block.
 
+RENAME, MOVE and a new date give a file its archive bit, as writing does.
+
 ## Sizes and dates
 
 The directory entry gets a file's size, first cluster and date when its handle is ensured or closed. Until then a search shows the old ones, and another handle on the file that
 is open already reads to the old end.
+
+A sector that is written for the first time is filled up with zeros.
 
 A position from 32 MB on (sector 65536) gives C8h for READ and WRITE. "Input ready" (IOCTL 2) is FFh at the end of a file and 0 before it.
 
@@ -75,10 +97,12 @@ A position from 32 MB on (sector 65536) gives C8h for READ and WRITE. "Input rea
 | [fat.asm](../fat.asm) | cluster chains |
 | [dir.asm](../dir.asm) | directory entries: search, create, delete, rename, move |
 | [path.asm](../path.asm), [names.asm](../names.asm) | paths and patterns; the calls on names |
+| [direct.asm](../direct.asm) | whole sectors straight between the disk and the caller's memory |
 | [files.asm](../files.asm), [handles.asm](../handles.asm) | reading, writing, sectors; the calls on handles |
 | [dates.asm](../dates.asm) | the calls for date and time |
 
-Every transfer goes through the sector buffers. Not there yet: transfers straight to the caller's memory, double-byte characters on a Japanese machine, and the calls with FCBs.
+Whole sectors that follow each other on the disk go in one call of the driver; the rest, and everything after an error, goes through the sector buffers. Not there yet: more buffers
+than five, double-byte characters on a Japanese machine, and the calls with FCBs.
 
-Evidence: [dos2k_files_220.out](../../evidence/dos2k_files_220.out), eleven sets of calls on a fresh disk each, with an independent check of the disk image after them.
+Evidence: [dos2k_files_220.out](../../evidence/dos2k_files_220.out), sixteen sets of calls on a fresh disk each, with an independent check of the disk image after them.
 `make dos2-check` compares ours on the NMS 8250 and the HB-F700P.

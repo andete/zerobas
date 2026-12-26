@@ -1,0 +1,636 @@
+# command: python3 probes/dos2/dos2calls.py --console --record; kernel 2.20, -machine zerobas_MSX2_EU -ext msxdos2
+CELLS HIMEM=1ae6 F323=6365 F325=6865 F341=8b8b8b8b F348=01 F37D=c3 FB20=01 FB21=0000000000000000 FFCA=f7
+6F DOSVER: A=00 BC=0220 DE=0000  | AF=0044 HL=0000 IX=1111 IY=BB80 alternates lost
+01 CONIN a: A=61 L=61  | AF=6120 BC=00FF DE=0000 HL=0061 IX=1111 IY=BB80 alternates lost
+01 CONIN, a tab: A=09 L=09  | AF=090C BC=00FF DE=0000 HL=0009 IX=1111 IY=BB80 alternates lost
+01 CONIN, Ctrl-A: A=01 L=01  | AF=0100 BC=00FF DE=0000 HL=0001 IX=1111 IY=BB80 alternates lost
+01 CONIN, Return: A=0D L=0D  | AF=0D08 BC=00FF DE=0000 HL=000D IX=1111 IY=BB80 alternates lost
+01 CONIN, a cursor key: A=1C L=1C  | AF=1C08 BC=00FF DE=0000 HL=001C IX=1111 IY=BB80 alternates lost
+08 INNOE b: A=62 L=62  | AF=6220 BC=00FF DE=0000 HL=0062 IX=1111 IY=BB80 alternates lost
+08 INNOE, Return: A=0D L=0D  | AF=0D08 BC=00FF DE=0000 HL=000D IX=1111 IY=BB80 alternates lost
+07 DIRIN c: A=63 L=63  | AF=6324 BC=0000 DE=0000 HL=0063 IX=1111 IY=BB80 alternates lost
+07 DIRIN, Ctrl-C: A=03 L=03  | AF=0304 BC=0000 DE=0000 HL=0003 IX=1111 IY=BB80 alternates lost
+07 DIRIN, Ctrl-P: A=10 L=10  | AF=1000 BC=0000 DE=0000 HL=0010 IX=1111 IY=BB80 alternates lost
+06 DIRIO, no key: A=00 L=00  | AF=0044 BC=0000 DE=00FF HL=0000 IX=1111 IY=BB80 alternates lost
+06 DIRIO d: A=64 L=64  | AF=6420 BC=0000 DE=00FF HL=0064 IX=1111 IY=BB80 alternates lost
+06 DIRIO, Ctrl-C: A=03 L=03  | AF=0304 BC=0000 DE=00FF HL=0003 IX=1111 IY=BB80 alternates lost
+06 DIRIO, x out: A=00 L=00  | AF=0044 BC=0000 DE=0078 HL=0000 IX=1111 IY=BB80 alternates lost
+06 DIRIO, a tab out: A=00 L=00  | AF=0044 BC=0000 DE=0009 HL=0000 IX=1111 IY=BB80 alternates lost
+06 DIRIO, y out: A=00 L=00  | AF=0044 BC=0000 DE=0079 HL=0000 IX=1111 IY=BB80 alternates lost
+0B CONST, no key: A=00 L=00  | AF=0044 BC=000B DE=0000 HL=0000 IX=1111 IY=BB80 alternates lost
+0B CONST e: A=FF L=FF  | AF=FFAC BC=000B DE=0000 HL=00FF IX=1111 IY=BB80 alternates lost
+0B CONST again: A=FF L=FF  | AF=FFAC BC=000B DE=0000 HL=00FF IX=1111 IY=BB80 alternates lost
+06 DIRIO after it: A=65 L=65  | AF=6524 BC=0000 DE=00FF HL=0065 IX=1111 IY=BB80 alternates lost
+0B CONST after that: A=00 L=00  | AF=0044 BC=000B DE=0000 HL=0000 IX=1111 IY=BB80 alternates lost
+0B CONST, two keys: A=FF L=FF  | AF=FFAC BC=000B DE=0000 HL=00FF IX=1111 IY=BB80 alternates lost
+08 INNOE: A=66 L=66  | AF=6624 BC=00FF DE=0000 HL=0066 IX=1111 IY=BB80 alternates lost
+08 INNOE Ctrl-C before a letter, and one behind it: A=67 L=67  | AF=6720 BC=00FF DE=0000 HL=0067 IX=1111 IY=BB80 alternates lost
+0B CONST: A=FF L=FF  | AF=FFAC BC=000B DE=0000 HL=00FF IX=1111 IY=BB80 alternates lost
+06 DIRIO: A=41 L=41  | AF=4104 BC=0000 DE=00FF HL=0041 IX=1111 IY=BB80 alternates lost
+0B CONST, two keys: A=9E L=17  | AF=9E42 BC=000B DE=0000 HL=C117 IX=1111 IY=BB80 alternates lost
+      BREAKVECT x1: A=9E B=00
+08 INNOE: A=42 L=42  | AF=4204 BC=00FF DE=0000 HL=0042 IX=1111 IY=BB80 alternates lost
+07 DIRIN: A=66 L=66  | AF=6624 BC=0000 DE=0000 HL=0066 IX=1111 IY=BB80 alternates lost
+06 DIRIO: A=67 L=67  | AF=6720 BC=0000 DE=00FF HL=0067 IX=1111 IY=BB80 alternates lost
+02 CONOUT, a key typed:  | AF=0044 BC=0002 DE=007C HL=0000 IX=1111 IY=BB80 alternates lost
+0B CONST: A=FF L=FF  | AF=FFAC BC=000B DE=0000 HL=00FF IX=1111 IY=BB80 alternates lost
+01 CONIN: A=68 L=68  | AF=6828 BC=00FF DE=0000 HL=0068 IX=1111 IY=BB80 alternates lost
+09 STROUT:  | AF=0044 BC=0002 DE=D4DA HL=0000 IX=1111 IY=BB80 alternates lost
+09 STROUT, 300 long:  | AF=0044 BC=0002 DE=D609 HL=0000 IX=1111 IY=BB80 alternates lost
+02 CONOUT, a tab:  | AF=0044 BC=0002 DE=0009 HL=0000 IX=1111 IY=BB80 alternates lost
+02 CONOUT z:  | AF=0044 BC=0002 DE=007A HL=0000 IX=1111 IY=BB80 alternates lost
+02 CONOUT, a control character:  | AF=0044 BC=0002 DE=001C HL=0000 IX=1111 IY=BB80 alternates lost
+09 STROUT, a tab:  | AF=0044 BC=0002 DE=D60E HL=0000 IX=1111 IY=BB80 alternates lost
+0A BUFIN hello:  | AF=0044 BC=0000 DE=C2CC HL=0000 IX=1111 IY=BB80 alternates lost
+      buffer = ee 05 68 65 6c 6c 6f 0d 43 2e 42 41 53 00 ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff 00 ff ff ff ff ff ff 00 ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff
+0A BUFIN, a tab and a control character:  | AF=0044 BC=0000 DE=C2CC HL=0000 IX=1111 IY=BB80 alternates lost
+      buffer = ee 05 61 09 62 01 63 0d 43 2e 42 41 53 00 ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff 00 ff ff ff ff ff ff 00 ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff
+0A BUFIN, nothing:  | AF=0044 BC=0000 DE=C2CC HL=0000 IX=1111 IY=BB80 alternates lost
+      buffer = ee 00 0d 09 62 01 63 0d 43 2e 42 41 53 00 ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff 00 ff ff ff ff ff ff 00 ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff
+0A BUFIN, the line before:  | AF=0044 BC=0000 DE=C2CC HL=0000 IX=1111 IY=BB80 alternates lost
+      buffer = ee 05 61 09 62 01 63 0d 43 2e 42 41 53 00 ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff 00 ff ff ff ff ff ff 00 ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff
+09 STROUT:  | AF=0044 BC=0002 DE=D611 HL=0000 IX=1111 IY=BB80 alternates lost
+03 AUXIN: A=9B L=17  | AF=9B80 BC=C79B DE=03FF HL=C117 IX=A357 IY=BB80 alternates lost
+      BREAKVECT x1: A=9B B=C7
+04 AUXOUT:  | AF=0044 BC=00FF DE=A357 HL=0000 IX=A357 IY=BB80 alternates lost
+05 LSTOUT:  | AF=0044 BC=00FF DE=A31F HL=0000 IX=A31F IY=BB80 alternates lost
+05 LSTOUT, a tab:  | AF=0044 BC=00FF DE=A31F HL=0000 IX=A31F IY=BB80 alternates lost
+08 INNOE, Ctrl-P first: A=69 L=69  | AF=692C BC=00FF DE=0000 HL=0069 IX=1111 IY=BB80 alternates lost
+02 CONOUT q, on the printer too:  | AF=0044 BC=00FF DE=A31F HL=0000 IX=A31F IY=BB80 alternates lost
+02 CONOUT, a tab:  | AF=0044 BC=00FF DE=A31F HL=0000 IX=A31F IY=BB80 alternates lost
+06 DIRIO r: A=00 L=00  | AF=0044 BC=0000 DE=0072 HL=0000 IX=1111 IY=BB80 alternates lost
+01 CONIN j: A=6A L=6A  | AF=6A2C BC=00FF DE=A31F HL=006A IX=A31F IY=BB80 alternates lost
+0A BUFIN:  | AF=0044 BC=0000 DE=C2CC HL=0000 IX=A31F IY=BB80 alternates lost
+      buffer = ee 02 6b 6c 0d 01 63 0d 43 2e 42 41 53 00 ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff 00 ff ff ff ff ff ff 00 ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff
+02 CONOUT, a line feed:  | AF=0044 BC=00FF DE=A31F HL=0000 IX=A31F IY=BB80 alternates lost
+08 INNOE, Ctrl-N first: A=6D L=6D  | AF=6D28 BC=00FF DE=0000 HL=006D IX=1111 IY=BB80 alternates lost
+02 CONOUT s, not on the printer:  | AF=0044 BC=0002 DE=0073 HL=0000 IX=1111 IY=BB80 alternates lost
+02 CONOUT, Ctrl-S and a key:  | AF=0044 BC=0002 DE=0074 HL=0000 IX=1111 IY=BB80 alternates lost
+0B CONST: A=00 L=00  | AF=0044 BC=000B DE=0000 HL=0000 IX=1111 IY=BB80 alternates lost
+06 DIRIO: A=00 L=00  | AF=0044 BC=0000 DE=00FF HL=0000 IX=1111 IY=BB80 alternates lost
+08 INNOE, Ctrl-C: A=9E L=17  | AF=9E42 BC=00FF DE=0000 HL=C117 IX=1111 IY=BB80 alternates lost
+      BREAKVECT x1: A=9E B=00
+01 CONIN, Ctrl-C: A=9E L=17  | AF=9E42 BC=00FF DE=0000 HL=C117 IX=1111 IY=BB80 alternates lost
+      BREAKVECT x1: A=9E B=00
+0B CONST, Ctrl-C: A=9E L=17  | AF=9E42 BC=000B DE=0000 HL=C117 IX=1111 IY=BB80 alternates lost
+      BREAKVECT x1: A=9E B=00
+02 CONOUT, Ctrl-C:  | AF=9E42 BC=0002 DE=0076 HL=C117 IX=1111 IY=BB80 alternates lost
+      BREAKVECT x1: A=9E B=00
+09 STROUT, Ctrl-C:  | AF=9E42 BC=0002 DE=D677 HL=C117 IX=1111 IY=BB80 alternates lost
+      BREAKVECT x1: A=9E B=00
+0A BUFIN, Ctrl-C:  | AF=9E42 BC=00EE DE=05AC HL=C117 IX=1111 IY=BB80 alternates lost
+      buffer = untouched
+      BREAKVECT x1: A=9E B=00
+0B CONST after it: A=00 L=00  | AF=0044 BC=000B DE=0000 HL=0000 IX=1111 IY=BB80 alternates lost
+09 STROUT:  | AF=0044 BC=0002 DE=D611 HL=0000 IX=1111 IY=BB80 alternates lost
+01 CONIN 01: A=01 L=01  | AF=0100 BC=00FF DE=0000 HL=0001 IX=1111 IY=BB80 alternates lost
+01 CONIN 02: A=02 L=02  | AF=0200 BC=00FF DE=0000 HL=0002 IX=1111 IY=BB80 alternates lost
+01 CONIN 04: A=04 L=04  | AF=0400 BC=00FF DE=0000 HL=0004 IX=1111 IY=BB80 alternates lost
+01 CONIN 05: A=05 L=05  | AF=0504 BC=00FF DE=0000 HL=0005 IX=1111 IY=BB80 alternates lost
+01 CONIN 06: A=06 L=06  | AF=0604 BC=00FF DE=0000 HL=0006 IX=1111 IY=BB80 alternates lost
+01 CONIN 07: A=07 L=07  | AF=0700 BC=00FF DE=0000 HL=0007 IX=1111 IY=BB80 alternates lost
+01 CONIN 08: A=08 L=08  | AF=0808 BC=00FF DE=0000 HL=0008 IX=1111 IY=BB80 alternates lost
+01 CONIN 09: A=09 L=09  | AF=090C BC=00FF DE=0000 HL=0009 IX=1111 IY=BB80 alternates lost
+01 CONIN 0A: A=0A L=0A  | AF=0A0C BC=00FF DE=0000 HL=000A IX=1111 IY=BB80 alternates lost
+01 CONIN 0B: A=0B L=0B  | AF=0B08 BC=00FF DE=0000 HL=000B IX=1111 IY=BB80 alternates lost
+01 CONIN 0C: A=0C L=0C  | AF=0C0C BC=00FF DE=0000 HL=000C IX=1111 IY=BB80 alternates lost
+01 CONIN 0D: A=0D L=0D  | AF=0D08 BC=00FF DE=0000 HL=000D IX=1111 IY=BB80 alternates lost
+01 CONIN 0F: A=0F L=0F  | AF=0F0C BC=00FF DE=0000 HL=000F IX=1111 IY=BB80 alternates lost
+01 CONIN 11: A=11 L=11  | AF=1104 BC=00FF DE=0000 HL=0011 IX=1111 IY=BB80 alternates lost
+01 CONIN 12: A=12 L=12  | AF=1204 BC=00FF DE=0000 HL=0012 IX=1111 IY=BB80 alternates lost
+01 CONIN 14: A=14 L=14  | AF=1404 BC=00FF DE=0000 HL=0014 IX=1111 IY=BB80 alternates lost
+01 CONIN 15: A=15 L=15  | AF=1500 BC=00FF DE=0000 HL=0015 IX=1111 IY=BB80 alternates lost
+01 CONIN 16: A=16 L=16  | AF=1600 BC=00FF DE=0000 HL=0016 IX=1111 IY=BB80 alternates lost
+01 CONIN 17: A=17 L=17  | AF=1704 BC=00FF DE=0000 HL=0017 IX=1111 IY=BB80 alternates lost
+01 CONIN 18: A=18 L=18  | AF=180C BC=00FF DE=0000 HL=0018 IX=1111 IY=BB80 alternates lost
+01 CONIN 19: A=19 L=19  | AF=1908 BC=00FF DE=0000 HL=0019 IX=1111 IY=BB80 alternates lost
+01 CONIN 1A: A=1A L=1A  | AF=1A08 BC=00FF DE=0000 HL=001A IX=1111 IY=BB80 alternates lost
+01 CONIN 1B: A=1B L=1B  | AF=1B0C BC=00FF DE=0000 HL=001B IX=1111 IY=BB80 alternates lost
+01 CONIN 1C: A=1C L=1C  | AF=1C08 BC=00FF DE=0000 HL=001C IX=1111 IY=BB80 alternates lost
+01 CONIN 1D: A=1D L=1D  | AF=1D0C BC=00FF DE=0000 HL=001D IX=1111 IY=BB80 alternates lost
+01 CONIN 1E: A=1E L=1E  | AF=1E0C BC=00FF DE=0000 HL=001E IX=1111 IY=BB80 alternates lost
+01 CONIN 1F: A=1F L=1F  | AF=1F08 BC=00FF DE=0000 HL=001F IX=1111 IY=BB80 alternates lost
+01 CONIN 7F: A=7F L=7F  | AF=7F28 BC=00FF DE=0000 HL=007F IX=1111 IY=BB80 alternates lost
+01 CONIN 80: A=80 L=80  | AF=8080 BC=00FF DE=0000 HL=0080 IX=1111 IY=BB80 alternates lost
+01 CONIN FF: A=FF L=FF  | AF=FFAC BC=00FF DE=0000 HL=00FF IX=1111 IY=BB80 alternates lost
+70 REDIR: A=00 B=00  | AF=0044 BC=0000 DE=0000 HL=0000 IX=1111 IY=BB80 alternates lost
+70 REDIR := 3: A=00 B=00  | AF=0044 BC=0000 DE=0000 HL=0000 IX=1111 IY=BB80 alternates lost
+70 REDIR: A=00 B=03  | AF=0044 BC=0303 DE=0000 HL=0000 IX=1111 IY=BB80 alternates lost
+70 REDIR := 0: A=00 B=03  | AF=0044 BC=0303 DE=0000 HL=0000 IX=1111 IY=BB80 alternates lost
+70 REDIR := FF: A=00 B=00  | AF=0044 BC=0000 DE=0000 HL=0000 IX=1111 IY=BB80 alternates lost
+70 REDIR := 0: A=00 B=FF  | AF=0044 BC=FFFF DE=0000 HL=0000 IX=1111 IY=BB80 alternates lost
+66 EXPLAIN 00: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff
+66 EXPLAIN 01: A=00 B=01  | AF=0044 BC=0100 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 1' + zero
+66 EXPLAIN 02: A=00 B=02  | AF=0044 BC=0200 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 2' + zero
+66 EXPLAIN 03: A=00 B=03  | AF=0044 BC=0300 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 3' + zero
+66 EXPLAIN 04: A=00 B=04  | AF=0044 BC=0400 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 4' + zero
+66 EXPLAIN 05: A=00 B=05  | AF=0044 BC=0500 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 5' + zero
+66 EXPLAIN 06: A=00 B=06  | AF=0044 BC=0600 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 6' + zero
+66 EXPLAIN 07: A=00 B=07  | AF=0044 BC=0700 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 7' + zero
+66 EXPLAIN 08: A=00 B=08  | AF=0044 BC=0800 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 8' + zero
+66 EXPLAIN 09: A=00 B=09  | AF=0044 BC=0900 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 9' + zero
+66 EXPLAIN 0A: A=00 B=0A  | AF=0044 BC=0A00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 10' + zero
+66 EXPLAIN 0B: A=00 B=0B  | AF=0044 BC=0B00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 11' + zero
+66 EXPLAIN 0C: A=00 B=0C  | AF=0044 BC=0C00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 12' + zero
+66 EXPLAIN 0D: A=00 B=0D  | AF=0044 BC=0D00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 13' + zero
+66 EXPLAIN 0E: A=00 B=0E  | AF=0044 BC=0E00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 14' + zero
+66 EXPLAIN 0F: A=00 B=0F  | AF=0044 BC=0F00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 15' + zero
+66 EXPLAIN 10: A=00 B=10  | AF=0044 BC=1000 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 16' + zero
+66 EXPLAIN 11: A=00 B=11  | AF=0044 BC=1100 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 17' + zero
+66 EXPLAIN 12: A=00 B=12  | AF=0044 BC=1200 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 18' + zero
+66 EXPLAIN 13: A=00 B=13  | AF=0044 BC=1300 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 19' + zero
+66 EXPLAIN 14: A=00 B=14  | AF=0044 BC=1400 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 20' + zero
+66 EXPLAIN 15: A=00 B=15  | AF=0044 BC=1500 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 21' + zero
+66 EXPLAIN 16: A=00 B=16  | AF=0044 BC=1600 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 22' + zero
+66 EXPLAIN 17: A=00 B=17  | AF=0044 BC=1700 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 23' + zero
+66 EXPLAIN 18: A=00 B=18  | AF=0044 BC=1800 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 24' + zero
+66 EXPLAIN 19: A=00 B=19  | AF=0044 BC=1900 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 25' + zero
+66 EXPLAIN 1A: A=00 B=1A  | AF=0044 BC=1A00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 26' + zero
+66 EXPLAIN 1B: A=00 B=1B  | AF=0044 BC=1B00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 27' + zero
+66 EXPLAIN 1C: A=00 B=1C  | AF=0044 BC=1C00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 28' + zero
+66 EXPLAIN 1D: A=00 B=1D  | AF=0044 BC=1D00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 29' + zero
+66 EXPLAIN 1E: A=00 B=1E  | AF=0044 BC=1E00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 30' + zero
+66 EXPLAIN 1F: A=00 B=1F  | AF=0044 BC=1F00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 31' + zero
+66 EXPLAIN 20: A=00 B=20  | AF=0044 BC=2000 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 32' + zero
+66 EXPLAIN 21: A=00 B=21  | AF=0044 BC=2100 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 33' + zero
+66 EXPLAIN 22: A=00 B=22  | AF=0044 BC=2200 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 34' + zero
+66 EXPLAIN 23: A=00 B=23  | AF=0044 BC=2300 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 35' + zero
+66 EXPLAIN 24: A=00 B=24  | AF=0044 BC=2400 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 36' + zero
+66 EXPLAIN 25: A=00 B=25  | AF=0044 BC=2500 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 37' + zero
+66 EXPLAIN 26: A=00 B=26  | AF=0044 BC=2600 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 38' + zero
+66 EXPLAIN 27: A=00 B=27  | AF=0044 BC=2700 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 39' + zero
+66 EXPLAIN 28: A=00 B=28  | AF=0044 BC=2800 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 40' + zero
+66 EXPLAIN 29: A=00 B=29  | AF=0044 BC=2900 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 41' + zero
+66 EXPLAIN 2A: A=00 B=2A  | AF=0044 BC=2A00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 42' + zero
+66 EXPLAIN 2B: A=00 B=2B  | AF=0044 BC=2B00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 43' + zero
+66 EXPLAIN 2C: A=00 B=2C  | AF=0044 BC=2C00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 44' + zero
+66 EXPLAIN 2D: A=00 B=2D  | AF=0044 BC=2D00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 45' + zero
+66 EXPLAIN 2E: A=00 B=2E  | AF=0044 BC=2E00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 46' + zero
+66 EXPLAIN 2F: A=00 B=2F  | AF=0044 BC=2F00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 47' + zero
+66 EXPLAIN 30: A=00 B=30  | AF=0044 BC=3000 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 48' + zero
+66 EXPLAIN 31: A=00 B=31  | AF=0044 BC=3100 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 49' + zero
+66 EXPLAIN 32: A=00 B=32  | AF=0044 BC=3200 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 50' + zero
+66 EXPLAIN 33: A=00 B=33  | AF=0044 BC=3300 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 51' + zero
+66 EXPLAIN 34: A=00 B=34  | AF=0044 BC=3400 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 52' + zero
+66 EXPLAIN 35: A=00 B=35  | AF=0044 BC=3500 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 53' + zero
+66 EXPLAIN 36: A=00 B=36  | AF=0044 BC=3600 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 54' + zero
+66 EXPLAIN 37: A=00 B=37  | AF=0044 BC=3700 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 55' + zero
+66 EXPLAIN 38: A=00 B=38  | AF=0044 BC=3800 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 56' + zero
+66 EXPLAIN 39: A=00 B=39  | AF=0044 BC=3900 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 57' + zero
+66 EXPLAIN 3A: A=00 B=3A  | AF=0044 BC=3A00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 58' + zero
+66 EXPLAIN 3B: A=00 B=3B  | AF=0044 BC=3B00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 59' + zero
+66 EXPLAIN 3C: A=00 B=3C  | AF=0044 BC=3C00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 60' + zero
+66 EXPLAIN 3D: A=00 B=3D  | AF=0044 BC=3D00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 61' + zero
+66 EXPLAIN 3E: A=00 B=3E  | AF=0044 BC=3E00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 62' + zero
+66 EXPLAIN 3F: A=00 B=3F  | AF=0044 BC=3F00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 63' + zero
+66 EXPLAIN 40: A=00 B=40  | AF=0044 BC=4000 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 64' + zero
+66 EXPLAIN 41: A=00 B=41  | AF=0044 BC=4100 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 65' + zero
+66 EXPLAIN 42: A=00 B=42  | AF=0044 BC=4200 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 66' + zero
+66 EXPLAIN 43: A=00 B=43  | AF=0044 BC=4300 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 67' + zero
+66 EXPLAIN 44: A=00 B=44  | AF=0044 BC=4400 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 68' + zero
+66 EXPLAIN 45: A=00 B=45  | AF=0044 BC=4500 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 69' + zero
+66 EXPLAIN 46: A=00 B=46  | AF=0044 BC=4600 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 70' + zero
+66 EXPLAIN 47: A=00 B=47  | AF=0044 BC=4700 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 71' + zero
+66 EXPLAIN 48: A=00 B=48  | AF=0044 BC=4800 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 72' + zero
+66 EXPLAIN 49: A=00 B=49  | AF=0044 BC=4900 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 73' + zero
+66 EXPLAIN 4A: A=00 B=4A  | AF=0044 BC=4A00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 74' + zero
+66 EXPLAIN 4B: A=00 B=4B  | AF=0044 BC=4B00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 75' + zero
+66 EXPLAIN 4C: A=00 B=4C  | AF=0044 BC=4C00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 76' + zero
+66 EXPLAIN 4D: A=00 B=4D  | AF=0044 BC=4D00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 77' + zero
+66 EXPLAIN 4E: A=00 B=4E  | AF=0044 BC=4E00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 78' + zero
+66 EXPLAIN 4F: A=00 B=4F  | AF=0044 BC=4F00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 79' + zero
+66 EXPLAIN 50: A=00 B=50  | AF=0044 BC=5000 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 80' + zero
+66 EXPLAIN 51: A=00 B=51  | AF=0044 BC=5100 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 81' + zero
+66 EXPLAIN 52: A=00 B=52  | AF=0044 BC=5200 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 82' + zero
+66 EXPLAIN 53: A=00 B=53  | AF=0044 BC=5300 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 83' + zero
+66 EXPLAIN 54: A=00 B=54  | AF=0044 BC=5400 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 84' + zero
+66 EXPLAIN 55: A=00 B=55  | AF=0044 BC=5500 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 85' + zero
+66 EXPLAIN 56: A=00 B=56  | AF=0044 BC=5600 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 86' + zero
+66 EXPLAIN 57: A=00 B=57  | AF=0044 BC=5700 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 87' + zero
+66 EXPLAIN 58: A=00 B=58  | AF=0044 BC=5800 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 88' + zero
+66 EXPLAIN 59: A=00 B=59  | AF=0044 BC=5900 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 89' + zero
+66 EXPLAIN 5A: A=00 B=5A  | AF=0044 BC=5A00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 90' + zero
+66 EXPLAIN 5B: A=00 B=5B  | AF=0044 BC=5B00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 91' + zero
+66 EXPLAIN 5C: A=00 B=5C  | AF=0044 BC=5C00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 92' + zero
+66 EXPLAIN 5D: A=00 B=5D  | AF=0044 BC=5D00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 93' + zero
+66 EXPLAIN 5E: A=00 B=5E  | AF=0044 BC=5E00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 94' + zero
+66 EXPLAIN 5F: A=00 B=5F  | AF=0044 BC=5F00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 95' + zero
+66 EXPLAIN 60: A=00 B=60  | AF=0044 BC=6000 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 96' + zero
+66 EXPLAIN 61: A=00 B=61  | AF=0044 BC=6100 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 97' + zero
+66 EXPLAIN 62: A=00 B=62  | AF=0044 BC=6200 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 98' + zero
+66 EXPLAIN 63: A=00 B=63  | AF=0044 BC=6300 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 99' + zero
+66 EXPLAIN 64: A=00 B=64  | AF=0044 BC=6400 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 100' + zero
+66 EXPLAIN 65: A=00 B=65  | AF=0044 BC=6500 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 101' + zero
+66 EXPLAIN 66: A=00 B=66  | AF=0044 BC=6600 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 102' + zero
+66 EXPLAIN 67: A=00 B=67  | AF=0044 BC=6700 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 103' + zero
+66 EXPLAIN 68: A=00 B=68  | AF=0044 BC=6800 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 104' + zero
+66 EXPLAIN 69: A=00 B=69  | AF=0044 BC=6900 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 105' + zero
+66 EXPLAIN 6A: A=00 B=6A  | AF=0044 BC=6A00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 106' + zero
+66 EXPLAIN 6B: A=00 B=6B  | AF=0044 BC=6B00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 107' + zero
+66 EXPLAIN 6C: A=00 B=6C  | AF=0044 BC=6C00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 108' + zero
+66 EXPLAIN 6D: A=00 B=6D  | AF=0044 BC=6D00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 109' + zero
+66 EXPLAIN 6E: A=00 B=6E  | AF=0044 BC=6E00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 110' + zero
+66 EXPLAIN 6F: A=00 B=6F  | AF=0044 BC=6F00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 111' + zero
+66 EXPLAIN 70: A=00 B=70  | AF=0044 BC=7000 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 112' + zero
+66 EXPLAIN 71: A=00 B=71  | AF=0044 BC=7100 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 113' + zero
+66 EXPLAIN 72: A=00 B=72  | AF=0044 BC=7200 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 114' + zero
+66 EXPLAIN 73: A=00 B=73  | AF=0044 BC=7300 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 115' + zero
+66 EXPLAIN 74: A=00 B=74  | AF=0044 BC=7400 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 116' + zero
+66 EXPLAIN 75: A=00 B=75  | AF=0044 BC=7500 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 117' + zero
+66 EXPLAIN 76: A=00 B=76  | AF=0044 BC=7600 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 118' + zero
+66 EXPLAIN 77: A=00 B=77  | AF=0044 BC=7700 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 119' + zero
+66 EXPLAIN 78: A=00 B=78  | AF=0044 BC=7800 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 120' + zero
+66 EXPLAIN 79: A=00 B=79  | AF=0044 BC=7900 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 121' + zero
+66 EXPLAIN 7A: A=00 B=7A  | AF=0044 BC=7A00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 122' + zero
+66 EXPLAIN 7B: A=00 B=7B  | AF=0044 BC=7B00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 123' + zero
+66 EXPLAIN 7C: A=00 B=7C  | AF=0044 BC=7C00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 124' + zero
+66 EXPLAIN 7D: A=00 B=7D  | AF=0044 BC=7D00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 125' + zero
+66 EXPLAIN 7E: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Press any key to continue... ' + zero
+66 EXPLAIN 7F: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Insert MSX-DOS2 disk in drive \x07:' + zero
+66 EXPLAIN 80: A=00 B=80  | AF=0044 BC=8000 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 128' + zero
+66 EXPLAIN 81: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Cannot overwrite previous destination file' + zero
+66 EXPLAIN 82: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'File cannot be copied onto itself' + zero
+66 EXPLAIN 83: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Cannot create destination file' + zero
+66 EXPLAIN 84: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Cannot concatenate destination file' + zero
+66 EXPLAIN 85: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Wrong version of MSX-DOS' + zero
+66 EXPLAIN 86: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'File for HELP not found' + zero
+66 EXPLAIN 87: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Invalid number' + zero
+66 EXPLAIN 88: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Invalid option' + zero
+66 EXPLAIN 89: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Missing parameter' + zero
+66 EXPLAIN 8A: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Too many parameters' + zero
+66 EXPLAIN 8B: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Invalid parameter' + zero
+66 EXPLAIN 8C: A=00 B=8C  | AF=0044 BC=8C00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 140' + zero
+66 EXPLAIN 8D: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Command too long' + zero
+66 EXPLAIN 8E: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Unrecognized command' + zero
+66 EXPLAIN 8F: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Wrong version of command' + zero
+66 EXPLAIN 90: A=00 B=90  | AF=0044 BC=9000 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 144' + zero
+66 EXPLAIN 91: A=00 B=91  | AF=0044 BC=9100 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 145' + zero
+66 EXPLAIN 92: A=00 B=92  | AF=0044 BC=9200 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 146' + zero
+66 EXPLAIN 93: A=00 B=93  | AF=0044 BC=9300 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 147' + zero
+66 EXPLAIN 94: A=00 B=94  | AF=0044 BC=9400 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 148' + zero
+66 EXPLAIN 95: A=00 B=95  | AF=0044 BC=9500 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 149' + zero
+66 EXPLAIN 96: A=00 B=96  | AF=0044 BC=9600 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 150' + zero
+66 EXPLAIN 97: A=00 B=97  | AF=0044 BC=9700 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 151' + zero
+66 EXPLAIN 98: A=00 B=98  | AF=0044 BC=9800 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 152' + zero
+66 EXPLAIN 99: A=00 B=99  | AF=0044 BC=9900 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 153' + zero
+66 EXPLAIN 9A: A=00 B=9A  | AF=0044 BC=9A00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 154' + zero
+66 EXPLAIN 9B: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Error on standard input' + zero
+66 EXPLAIN 9C: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Error on standard output' + zero
+66 EXPLAIN 9D: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Disk operation aborted' + zero
+66 EXPLAIN 9E: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Ctrl-C pressed' + zero
+66 EXPLAIN 9F: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Ctrl-STOP pressed' + zero
+66 EXPLAIN A0: A=00 B=A0  | AF=0044 BC=A000 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 160' + zero
+66 EXPLAIN A1: A=00 B=A1  | AF=0044 BC=A100 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 161' + zero
+66 EXPLAIN A2: A=00 B=A2  | AF=0044 BC=A200 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 162' + zero
+66 EXPLAIN A3: A=00 B=A3  | AF=0044 BC=A300 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 163' + zero
+66 EXPLAIN A4: A=00 B=A4  | AF=0044 BC=A400 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 164' + zero
+66 EXPLAIN A5: A=00 B=A5  | AF=0044 BC=A500 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 165' + zero
+66 EXPLAIN A6: A=00 B=A6  | AF=0044 BC=A600 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 166' + zero
+66 EXPLAIN A7: A=00 B=A7  | AF=0044 BC=A700 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 167' + zero
+66 EXPLAIN A8: A=00 B=A8  | AF=0044 BC=A800 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 168' + zero
+66 EXPLAIN A9: A=00 B=A9  | AF=0044 BC=A900 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 169' + zero
+66 EXPLAIN AA: A=00 B=AA  | AF=0044 BC=AA00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 170' + zero
+66 EXPLAIN AB: A=00 B=AB  | AF=0044 BC=AB00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 171' + zero
+66 EXPLAIN AC: A=00 B=AC  | AF=0044 BC=AC00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 172' + zero
+66 EXPLAIN AD: A=00 B=AD  | AF=0044 BC=AD00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 173' + zero
+66 EXPLAIN AE: A=00 B=AE  | AF=0044 BC=AE00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 174' + zero
+66 EXPLAIN AF: A=00 B=AF  | AF=0044 BC=AF00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 175' + zero
+66 EXPLAIN B0: A=00 B=B0  | AF=0044 BC=B000 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 176' + zero
+66 EXPLAIN B1: A=00 B=B1  | AF=0044 BC=B100 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 177' + zero
+66 EXPLAIN B2: A=00 B=B2  | AF=0044 BC=B200 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 178' + zero
+66 EXPLAIN B3: A=00 B=B3  | AF=0044 BC=B300 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 179' + zero
+66 EXPLAIN B4: A=00 B=B4  | AF=0044 BC=B400 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 180' + zero
+66 EXPLAIN B5: A=00 B=B5  | AF=0044 BC=B500 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 181' + zero
+66 EXPLAIN B6: A=00 B=B6  | AF=0044 BC=B600 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 182' + zero
+66 EXPLAIN B7: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Invalid File Control Block' + zero
+66 EXPLAIN B8: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Invalid sub-function number' + zero
+66 EXPLAIN B9: A=00 B=B9  | AF=0044 BC=B900 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 185' + zero
+66 EXPLAIN BA: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'File handle has been deleted' + zero
+66 EXPLAIN BB: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'RAM disk does not exist' + zero
+66 EXPLAIN BC: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'RAM disk (drive H:) already exists' + zero
+66 EXPLAIN BD: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Invalid time' + zero
+66 EXPLAIN BE: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Invalid date' + zero
+66 EXPLAIN BF: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Environment string too long' + zero
+66 EXPLAIN C0: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Invalid environment string' + zero
+66 EXPLAIN C1: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Invalid device operation' + zero
+66 EXPLAIN C2: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'File handle not open' + zero
+66 EXPLAIN C3: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Invalid file handle' + zero
+66 EXPLAIN C4: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'No spare file handles' + zero
+66 EXPLAIN C5: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Invalid process id' + zero
+66 EXPLAIN C6: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'File access violation' + zero
+66 EXPLAIN C7: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'End of file' + zero
+66 EXPLAIN C8: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'File allocation error' + zero
+66 EXPLAIN C9: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Cannot transfer above 64k' + zero
+66 EXPLAIN CA: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'File is already in use' + zero
+66 EXPLAIN CB: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'File exists' + zero
+66 EXPLAIN CC: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Directory exists' + zero
+66 EXPLAIN CD: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System file exists' + zero
+66 EXPLAIN CE: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Invalid . or .. operation' + zero
+66 EXPLAIN CF: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Invalid attributes' + zero
+66 EXPLAIN D0: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Directory not empty' + zero
+66 EXPLAIN D1: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Read only file' + zero
+66 EXPLAIN D2: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Invalid directory move' + zero
+66 EXPLAIN D3: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Duplicate filename' + zero
+66 EXPLAIN D4: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Disk full' + zero
+66 EXPLAIN D5: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Root directory full' + zero
+66 EXPLAIN D6: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Directory not found' + zero
+66 EXPLAIN D7: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'File not found' + zero
+66 EXPLAIN D8: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Pathname too long' + zero
+66 EXPLAIN D9: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Invalid pathname' + zero
+66 EXPLAIN DA: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Invalid filename' + zero
+66 EXPLAIN DB: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Invalid drive' + zero
+66 EXPLAIN DC: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Invalid MSX-DOS call' + zero
+66 EXPLAIN DD: A=00 B=DD  | AF=0044 BC=DD00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 221' + zero
+66 EXPLAIN DE: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Not enough memory' + zero
+66 EXPLAIN DF: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Internal error' + zero
+66 EXPLAIN E0: A=00 B=E0  | AF=0044 BC=E000 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 224' + zero
+66 EXPLAIN E1: A=00 B=E1  | AF=0044 BC=E100 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 225' + zero
+66 EXPLAIN E2: A=00 B=E2  | AF=0044 BC=E200 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 226' + zero
+66 EXPLAIN E3: A=00 B=E3  | AF=0044 BC=E300 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 227' + zero
+66 EXPLAIN E4: A=00 B=E4  | AF=0044 BC=E400 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 228' + zero
+66 EXPLAIN E5: A=00 B=E5  | AF=0044 BC=E500 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 229' + zero
+66 EXPLAIN E6: A=00 B=E6  | AF=0044 BC=E600 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 230' + zero
+66 EXPLAIN E7: A=00 B=E7  | AF=0044 BC=E700 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 231' + zero
+66 EXPLAIN E8: A=00 B=E8  | AF=0044 BC=E800 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 232' + zero
+66 EXPLAIN E9: A=00 B=E9  | AF=0044 BC=E900 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 233' + zero
+66 EXPLAIN EA: A=00 B=EA  | AF=0044 BC=EA00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 234' + zero
+66 EXPLAIN EB: A=00 B=EB  | AF=0044 BC=EB00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 235' + zero
+66 EXPLAIN EC: A=00 B=EC  | AF=0044 BC=EC00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 236' + zero
+66 EXPLAIN ED: A=00 B=ED  | AF=0044 BC=ED00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 237' + zero
+66 EXPLAIN EE: A=00 B=EE  | AF=0044 BC=EE00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 238' + zero
+66 EXPLAIN EF: A=00 B=EF  | AF=0044 BC=EF00 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 239' + zero
+66 EXPLAIN F0: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Cannot format this drive' + zero
+66 EXPLAIN F1: A=00 B=F1  | AF=0044 BC=F100 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 241' + zero
+66 EXPLAIN F2: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Bad file allocation table' + zero
+66 EXPLAIN F3: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Seek error' + zero
+66 EXPLAIN F4: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Wrong disk for file' + zero
+66 EXPLAIN F5: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Wrong disk' + zero
+66 EXPLAIN F6: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Not a DOS disk' + zero
+66 EXPLAIN F7: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Unformatted disk' + zero
+66 EXPLAIN F8: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Write protected disk' + zero
+66 EXPLAIN F9: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Sector not found' + zero
+66 EXPLAIN FA: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Data error' + zero
+66 EXPLAIN FB: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Verify error' + zero
+66 EXPLAIN FC: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Not ready' + zero
+66 EXPLAIN FD: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Disk error' + zero
+66 EXPLAIN FE: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Write error' + zero
+66 EXPLAIN FF: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=E96F IX=4109 IY=BB80 alternates lost
+      buffer = 'Incompatible disk' + zero
+SCREEN   x       y|h                           /  ab      c             e               /  0123456789012345678901234567890123456 /  7890123456789012345678901234567890123 /  4567890123456789012345678901234567890 /  1234567890123456789012345678901234567 /  8901234567890123456789012345678901234 /  5678901234567890123456789012345678901 /  2345678901234567890123456789012345678 /  9012345678901234567890123456789012345 /  6789                                  /          z        T                    /  a       b^Ac                          /  q       rjkl                          /  stop                                  /                                      Ç /                                        /  ZB                                    /                                        /                                        /                                        /                                        /                                        /  color  auto   goto   list   run       /
+PRINTER b'p\tq       jkl\r\n'
+CHPUT b'a       \rx\ty|h\r\nab      c\x1bx4     d\x08        e\r\n012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789\r\n        z\x1c       T\r\n\x1bx4hello\x1bK\x1bx4\r\x1bx4a       b^Ac\x1bK\x1bx4\r\x1bx4\x1bK\x1bx4\r\x1bx4\x1bKa       b^Ac\x1bx4\x1bK\x1bx4\r\r\nq       rj\x1bx4kl\x1bK\x1bx4\r\nst\x1bx4op\r\n\x08        \n\r\x7f\x80\xff\r\nZB\r\n'

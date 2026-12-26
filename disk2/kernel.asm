@@ -34,5 +34,11 @@
         include "dir.asm"
         include "names.asm"
         include "files.asm"
+        include "direct.asm"
+        include "console.asm"
+        include "lineedit.asm"
+        include "process.asm"
+        include "system.asm"
+        include "messages.asm"
 kend:
         end

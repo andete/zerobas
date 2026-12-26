@@ -46,7 +46,11 @@ dg_sub: ld a,(iy+D_SPC)
 dg_1:   add hl,de
         ld (d_sec),hl
         ex de,hl
+        ld a,2
+        ld (io_sys),a
         call getbuf
+        xor a
+        ld (io_sys),a
         ld a,(d_off)
 ; HL = HL + 32 * A. Carry is clear.
 entat:  ex de,hl
@@ -601,6 +605,10 @@ zeroclus:
         ex de,hl
         ld b,(iy+D_SPC)
 zc_1:   call getnew
+        push ix
+        ld ix,(curbuf)
+        ld (ix+B_FAT),2         ; of a directory
+        pop ix
         push bc
         push de
         ld d,h
@@ -672,8 +680,7 @@ dl_4:   pop hl
         call setdirty
         ld hl,(t_ent + 26)
         call freechain
-dl_end: call flushall
-        xor a
+dl_end: xor a                   ; written with the buffers, as on 2.20
         ret
 
 ; Carry, and A = the error: the entry in t_ent is one that stays: "." or "..", or a volume name.
@@ -751,6 +758,8 @@ rename: call entcopy
         ld hl,pat
         ld bc,11
         ldir
+        ex de,hl
+        call archive
         call setdirty
         call cwdgone
         jp dl_end
@@ -816,6 +825,7 @@ mv_2:   call cwdgone
         ld de,pat
         ld bc,11
         ldir
+        call archive
         ld a,ANYFILE
         call findfirst
         ld a,E_DUPF
@@ -841,6 +851,14 @@ mv_2:   call cwdgone
         ld (hl),e
         call setdirty
         jp dl_end
+
+; The attributes at HL of an entry that changes: a file gets its archive bit.
+archive:
+        ld a,(hl)
+        and 18h                 ; a directory, the volume name
+        ret nz
+        set 5,(hl)
+        ret
 
 ; HL = the parent of directory HL, 0: the root.
 parent: call parentptr

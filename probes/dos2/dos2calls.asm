@@ -40,7 +40,16 @@ next:   ld (rowp),hl
         ld bc,255
         ld (hl),0EEh
         ldir
-nofill: ld l,(ix+8)
+nofill:
+        if WAITS
+        bit 1,(ix+3)            ; the keys typed just now are to be old: two timer interrupts
+        jr z,nowait
+        ei
+        halt
+        halt
+nowait:
+        endif
+        ld l,(ix+8)
         ld h,(ix+9)
         ld (tix),hl
         ld b,(ix+2)

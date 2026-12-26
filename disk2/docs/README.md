@@ -6,13 +6,15 @@ SPDX-License-Identifier: BSD-2-Clause
 # The DOS 2 ROM
 
 A clean-room MSX-DOS 2 kernel in a ROM of its own, without a floppy driver. It starts, also beside the disk ROM of a machine and
-with that ROM's drives, sets up the memory mapper support, and does the calls on files, directories, drives and devices. There is no MSXDOS2.SYS start, RAM disk or Disk BASIC yet. The plan: [dos2-kernel-plan.md](../../docs/dos2-kernel-plan.md).
+with that ROM's drives, sets up the memory mapper support, and does the calls on files, directories, drives and devices. It starts MSXDOS2.SYS from a disk. There are no FCB calls, no formatting, no RAM disk and no Disk BASIC 2 yet. The plan: [dos2-kernel-plan.md](../../docs/dos2-kernel-plan.md).
 
 | Page | What |
 |---|---|
 | [start.md](start.md) | how the ROM starts, and what lies where in memory |
 | [mapper-support.md](mapper-support.md) | EXTBIO device 4 and the 16 mapper routines |
 | [files.md](files.md) | drives, files and directories; what happens when the disk is changed |
+| [msx-dos.md](msx-dos.md) | how MSX-DOS 2 starts, and what the kernel offers MSXDOS2.SYS |
+| [console.md](console.md) | the character functions, the line editor, processes, the environment, error texts |
 | [device-handles.md](device-handles.md) | function calls 43h-4Ch and 52h-56h on CON, NUL, AUX and PRN |
 
 ## Building and testing

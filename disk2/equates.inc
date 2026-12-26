@@ -26,6 +26,9 @@ SNSMAT    equ 0141h
 DISKHOOKS equ 0F24Fh            ; the disk system's hooks: 35 of 3 bytes
 DISKHOOKN equ 105
 DOSVER    equ 0F313h            ; the kernel's version, 22h: a disk ROM or a program sees by it that a DOS 2 kernel runs
+KDSKVEC   equ 0F300h            ; MSXDOS2.SYS puts its own disk error routine and abort routine here (evidence/dos2k_vect.out)
+KABVEC    equ 0F302h
+SSW       equ 0040h             ; while page 0 is RAM: boot.asm, sswt
 DISKVECT  equ 0F323h            ; address of a word that holds the disk error routine
 BREAKVECT equ 0F325h            ; the same for the abort routine
 TWODRV    equ 0F33Fh            ; during the ROM scan: not 0, and a disk ROM with one drive counts two (evidence/dos2k_slave_which.out)
@@ -33,6 +36,13 @@ RAMAD0    equ 0F341h            ; the RAM's slot in page 0; pages 1, 2 and 3 fol
 DRIVES    equ 0F347h            ; the number of drives
 MASTER    equ 0F348h            ; the disk ROM's slot
 SSECBUF   equ 0F34Dh            ; address of 512 bytes that a disk driver may use; on 2.20 those of the first transfer address
+DOSLOW    equ 0F349h            ; the lowest address the kernel uses in page 3: MSXDOS2.SYS places itself below it
+ROMPAGE1  equ 0F368h            ; JP to a routine that puts this ROM in page 1
+DOSFN     equ 0F37Ah            ; JP to the function calls, as MSXDOS2.SYS makes them (evidence/dos2k_entry.out)
+AUXINH    equ 0F327h            ; the serial driver's own routines, 5 bytes each: until there is one, Ctrl-Z in and nothing out
+AUXOUTH   equ 0F32Ch
+AUXIN     equ 0F371h            ; JP to the serial driver's routines
+AUXOUT    equ 0F374h
 RAMPAGE1  equ 0F36Bh            ; JP to a routine that puts RAM in page 1
 XFER      equ 0F36Eh            ; JP to a block copy with RAM in page 1, for disk drivers
 DPBLIST   equ 0F355h            ; per drive the address of its disk ROM's parameter block
@@ -40,6 +50,9 @@ RDPSL     equ 0F365h            ; IN A,(PSL), RET
 SYSTEM    equ 0F37Dh            ; JP to the function calls
 LINLEN    equ 0F3B0h
 CRTCNT    equ 0F3B1h
+PUTPNT    equ 0F3F8h            ; the keyboard buffer: where the next key goes,
+GETPNT    equ 0F3FAh            ; and where the next one comes from: equal when there is none
+CSRX      equ 0F3DDh            ; the cursor's column, 1 = the left edge
 CNSDFG    equ 0F3DEh            ; FFh: the function keys are shown
 MEMSIZ    equ 0F672h            ; BASIC's layout below HIMEM: the string space's end,
 STKTOP    equ 0F674h            ; the stack's top,
@@ -54,6 +67,7 @@ JIFFY     equ 0FC9Eh            ; the timer interrupt counts here
 EXPTBL    equ 0FCC1h            ; bit 7 of byte n: slot n is expanded
 SLTTBL    equ 0FCC5h            ; what is in the secondary slot register of slot n
 DEVICE    equ 0FD99h            ; during the ROM scan: how many disk ROMs have started
+INTFLG    equ 0FC9Bh            ; 3: CTRL + STOP was pressed, 4: STOP
 H_RUNC    equ 0FECBh            ; BASIC calls it at its start, when the ROM scan is over, and then at NEW and RUN
 EXTBIO    equ 0FFCAh
 
@@ -68,6 +82,7 @@ BOUNCE    equ 0E900h - SHIFT    ; what goes between the caller's memory and the 
 BNCLEN    equ 128
 KSTKLOW   equ 0EA00h - SHIFT
 KSTACK    equ 0EB26h - SHIFT
+SLOTS     equ 0E7F5h - SHIFT    ; the lowest of the kernel's memory
 RESIDENT  equ 0EB26h - SHIFT
 VARTOP    equ 0EFB2h - SHIFT    ; the end of the mapper variable table: the 0 behind its last entry
 DTA       equ 0EFB4h - SHIFT    ; the disk transfer address at the start; 512 bytes
@@ -94,6 +109,15 @@ E_UFORM   equ 0F7h
 E_NDOS    equ 0F6h
 E_WDISK   equ 0F5h
 E_SEEK    equ 0F3h
+E_IFORM   equ 0F0h
+E_NORAM   equ 0DEh
+E_IPROC   equ 0C5h
+E_IENV    equ 0C0h
+E_ELONG   equ 0BFh
+E_STOP    equ 09Fh
+E_CTRLC   equ 09Eh
+E_OUTERR  equ 09Ch
+E_INERR   equ 09Bh
 E_IBDOS   equ 0DCh
 E_IDRV    equ 0DBh
 E_IFNM    equ 0DAh

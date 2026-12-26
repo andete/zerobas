@@ -18,6 +18,44 @@ rtcval    equ DATA + 16         ; 13 digits of the clock
 linebuf   equ DATA + 100h       ; 255 characters, CR, LF
 LINEMAX   equ 255
 
+; the console
+rd_set    equ DATA + 20Fh       ; not 0: rd_over counts
+rd_over   equ DATA + 210h       ; the redirection as 70h set it, FFh: as the handles 0 and 1 are
+chsaved   equ DATA + 211h       ; a key that was read while looking for Ctrl-C and the like, or 0
+prnecho   equ DATA + 212h       ; 1: Ctrl-P, the printer gets everything too
+outcol    equ DATA + 213h       ; the column in a file or on the printer
+le_max    equ DATA + 214h       ; the line editor: the most characters,
+le_len    equ DATA + 215h       ; how many there are,
+le_pos    equ DATA + 216h       ; the cursor among them,
+le_ins    equ DATA + 217h       ; not 0: inserting,
+le_col    equ DATA + 218h       ; the column on the screen where the line starts,
+le_hist   equ DATA + 219h       ; 1: the line came from the list,
+le_wide   equ DATA + 21Ah       ; columns before a change
+h_len     equ DATA + 21Ch
+h_pos     equ DATA + 21Eh
+h_cur     equ DATA + 220h       ; that line's place in the list, and the next one's
+h_nxt     equ DATA + 222h
+level     equ DATA + 224h       ; how many processes deep
+jo_all    equ DATA + 225h
+e_size    equ DATA + 226h
+dskchk    equ DATA + 227h
+linepos2  equ DATA + 228h
+io_sys    equ DATA + 22Fh       ; 2: the sector wanted belongs to a directory
+x_run     equ DATA + 22Ah       ; sectors in one go,
+x_left    equ DATA + 22Bh       ; how many are wanted,
+x_sec     equ DATA + 22Ch       ; the first one
+x_slow    equ DATA + 22Eh       ; not 0: one at a time
+strbuf    equ DATA + 280h       ; a piece of a string for the screen
+
+envmem    equ DATA + 1800h      ; the environment
+ENVSIZE   equ 1000h
+histbuf   equ DATA + 2800h      ; the lines typed before
+envname   equ DATA + 2900h
+envval    equ DATA + 2A00h
+forktab   equ DATA + 2B00h      ; per process that waits 64 bytes: the R_NUM of each handle
+FORKS     equ 18
+jointab   equ DATA + 2F80h
+
 handles   equ DATA + 300h       ; per handle the address of its record, or 0
 HANDLES   equ 63
 records   equ DATA + 400h       ; one per open file or device
@@ -25,13 +63,15 @@ RECSIZE   equ 31
 R_DEV     equ 0                 ; DEV_...
 R_STAT    equ 1                 ; as IOCTL 0 gives it
 R_REFS    equ 2                 ; handles on it; 0: the record is free
+R_NUM     equ 3                 ; its number, from 1
 R_POS     equ 4                 ; 4 bytes: the file pointer
 RECORDS   equ 63
 
 ; of a disk file: R_DEV = DEV_FILE, R_POS, and
 DEV_FILE  equ 80h
 R_DRV     equ 8                 ; the drive, 1 = A:
-R_MODE    equ 9                 ; the open mode
+R_MODE    equ 9                 ; the open mode, of a device too
+M_INHER   equ 2                 ; a child process gets the handle
 R_SEC     equ 10                ; its directory entry: the sector,
 R_OFF     equ 12                ; and the number there, 0-15
 R_FLAG    equ 13                ; F_...
@@ -102,7 +142,7 @@ B_DIRTY   equ 1
 B_SEC     equ 2
 B_ADR     equ 4
 B_AGE     equ 6
-B_FAT     equ 7
+B_FAT     equ 7                 ; bit 0: of the FAT, bit 1: of the FAT or a directory
 NBUF      equ 5
 
 p_dir     equ DATA + 112        ; a path: the directory's cluster,
@@ -162,5 +202,5 @@ cwdnam    equ DATA + 3E00h      ; one name of it
 
 segstat   equ DATA + 1000h      ; per mapper, in the variable table's order, 256 bytes: a segment's SEG_...
 SEG_FREE  equ 0
-SEG_USER  equ 1
-SEG_SYS   equ 2
+SEG_SYS   equ 1
+SEG_USER  equ 2                 ; and more: + the process that took it

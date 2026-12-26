@@ -94,7 +94,9 @@ wr_dev: ld a,(ix+R_DEV)
         cp DEV_PRN
         ret nz
         ld de,LPTOUT
-wd_1:   push ix
+        jr wd_2
+wd_1:   call ctlkeys            ; Ctrl-S, Ctrl-C and CTRL+STOP work on what is written to the screen
+wd_2:   push ix
         push de
         pop ix
         ld b,c
@@ -137,8 +139,7 @@ rd_eof: ld a,1Ah                ; the buffer gets it, the count does not
 rd_con: bit S_ASCII,(ix+R_STAT)
         jr nz,rd_line
 rc_lp:  push ix                 ; binary: keys, without echo
-        ld ix,CHGET
-        call bios
+        call key
         pop ix
         ld (BOUNCE),a
         ld bc,1
@@ -181,65 +182,6 @@ rl_2:   ld (lineleft),hl
         call give
         jr rl_1
 
-; A line from the keyboard to linebuf, with CR and LF; linepos and lineleft are set. Backspace takes a character back.
-getline:
-        push ix
-        ld hl,linebuf
-        ld (linepos),hl
-gl_lp:  push hl
-        ld ix,CHGET
-        call bios
-        pop hl
-        cp 13
-        jr z,gl_end
-        cp 8
-        jr z,gl_bs
-        ld b,a
-        ld a,l                  ; linebuf is on a page boundary: L = the length so far
-        cp LINEMAX
-        jr z,gl_lp
-        ld (hl),b
-        inc hl
-        ld a,b
-        cp 20h
-        jr nc,gl_echo
-        cp 9
-        jr z,gl_echo
-        ld a,'^'
-        call putc
-        ld a,b
-        add a,40h
-gl_echo:
-        call putc
-        jr gl_lp
-gl_bs:  ld a,l
-        or a
-        jr z,gl_lp
-        dec hl
-        ld a,(hl)
-        cp 20h
-        call c,rubout           ; a control character took two places
-        call rubout
-        jr gl_lp
-gl_end: ld (hl),13
-        inc hl
-        ld (hl),10
-        inc hl
-        ld de,linebuf
-        or a
-        sbc hl,de
-        ld (lineleft),hl
-        ld a,13
-        call putc
-        ld a,10
-        call putc
-        pop ix
-        ret
-rubout: ld a,8
-        call putc
-        ld a,' '
-        call putc
-        ld a,8
 putc:   push ix                 ; A = a character for the screen. Keeps BC, DE and HL.
         ld ix,CHPUT
         call bios
@@ -289,6 +231,9 @@ io_ok:  xor a
         ret
 io_in:  ld a,(ix+R_DEV)         ; 2: a character is waiting
         cp DEV_CON
+        jr nz,io_yes
+        ld a,(chsaved)
+        or a
         jr nz,io_yes
         ld hl,(JIFFY)           ; keys come with the timer interrupt: after a "no" it stays "no" until the next one, as on 2.20
         ld de,(nokeyat)

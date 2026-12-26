@@ -33,11 +33,13 @@ def assemble(name, out, shift=0):
 def movable(name, out):
     """The part assembled at its nominal place, its symbols, and the list of the words that hold a page-3 address (rom.asm, reloc)."""
     code, syms = assemble(name, out)
-    if name == "resident":
+    if name in ("resident", "slots"):
         shared = set(re.findall(r"^(\w+)\s+equ", open(os.path.join(HERE, "equates.inc")).read(), re.M)) | {"SHIFT"}
+        if name == "slots":
+            shared |= set(re.findall(r"^(\w+) equ", open(os.path.join(out, "shift0", "resident.inc")).read(), re.M))
         for s in (0, STEP):
             _, y = assemble(name, out, s)
-            open(os.path.join(out, f"shift{s}", "resident.inc"), "w").writelines(f"{n} equ {v:05X}h\n" for n, v in sorted(y.items()) if n not in shared)
+            open(os.path.join(out, f"shift{s}", name + ".inc"), "w").writelines(f"{n} equ {v:05X}h\n" for n, v in sorted(y.items()) if n not in shared)
     moved, _ = assemble(name, out, STEP)
     if len(code) != len(moved):
         sys.exit(f"disk2/{name}.asm: its length depends on its place")
@@ -70,15 +72,16 @@ def main():
     rom = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "build", "dos2.rom")
     out = os.path.splitext(rom)[0]
     resident, syms = movable("resident", out)
+    slots, sl = movable("slots", out)
     kernel, _ = movable("kernel", out)
     bank0, _ = assemble("rom", out)
-    room = {"page 3 part": (syms["resend"], syms["VARTOP"] - 16 * 8), "kernel": (len(kernel), BANK - 16), "bank 0": (len(bank0), BANK - 16)}
+    room = {"page 3 part": (syms["reslast"], syms["VARTOP"] - 16 * 8), "slot routines": (sl["slend"], syms["BOUNCE"]), "kernel": (len(kernel), BANK - 16), "bank 0": (len(bank0), BANK - 16)}
     for what, (used, limit) in room.items():
         if used > limit:
             sys.exit(f"disk2: the {what} is {used - limit} bytes too large")
     banks = [bank0, kernel, b"", b""]
     open(rom, "wb").write(b"".join(b.ljust(BANK, b"\xff") for b in banks))
-    print(f"{rom}: bank 0 {len(bank0)} bytes, kernel {len(kernel)}, page 3 {syms['resend'] - syms['RESIDENT']} ({limit_left(room)} left there)")
+    print(f"{rom}: bank 0 {len(bank0)} bytes, kernel {len(kernel)}, page 3 {syms['reslast'] - syms['RESIDENT']} ({limit_left(room)} left there)")
 
 
 def limit_left(room):

@@ -10,7 +10,7 @@
 ; IY = the drive of record IX, with the disk that the file is on. Carry, and A = the error.
 filedrv:
         ld a,(ix+R_DRV)
-        call seldrv
+        call seldrvh
         ret c
         call samevol
         ret z
@@ -102,7 +102,6 @@ ensure: bit F_DEAD,(ix+R_FLAG)
         ld c,6
         ldir
         call setdirty
-        res F_MOD,(ix+R_FLAG)
         push ix                 ; the other handles on the file learn it now
         ld ix,records
         ld b,RECORDS
@@ -124,6 +123,7 @@ es_3:   ld de,RECSIZE
         djnz es_2
         pop ix
 es_1:   call flushall
+        res F_MOD,(ix+R_FLAG)   ; only now: after an error it is still to be done
         xor a
         ret
 
@@ -207,6 +207,7 @@ fileread:
         ld (x_count),de
 fr_1:   xor a
         ld (x_wr),a
+        ld (x_slow),a
         call xfer
         ld hl,(x_done)          ; also when the rest cannot be read
         ret c
@@ -281,7 +282,9 @@ fw_4:   pop hl
         ld a,h
         or l
         jr nz,fw_2
-fw_go:  ld a,1
+fw_go:  xor a
+        ld (x_slow),a
+        inc a
         ld (x_wr),a
         call xfer
         jp c,fr_err
@@ -439,6 +442,8 @@ xf_1:   ld (x_n),hl
         call cluat
         pop de                  ; D = the sector in the cluster
         ret c
+        call xdirect
+        jr nc,xfer
         call clussec
         ld e,d
         ld d,0
@@ -466,8 +471,33 @@ xsector:
         ld hl,(x_n)
         ld a,h
         cp 2
-        jr nz,xs_get
+        jr nz,xs_part
         call getnew             ; all of it
+        jr xs_1
+xs_part:                        ; a sector behind the file's end: what is not written in it is 0, as on 2.20
+        ld a,(ix+R_POS + 1)
+        and 0FEh
+        ld h,a
+        ld l,0
+        ld bc,(x_size)
+        or a
+        sbc hl,bc
+        ld l,(ix+R_POS + 2)
+        ld h,(ix+R_POS + 3)
+        ld bc,(x_size + 2)
+        sbc hl,bc
+        jr c,xs_get
+        call getnew
+        push hl
+        push de
+        ld d,h
+        ld e,l
+        inc de
+        ld (hl),0
+        ld bc,511
+        ldir
+        pop de
+        pop hl
         jr xs_1
 xs_get: call getbuf
 xs_1:   ld de,(x_off)
@@ -524,6 +554,7 @@ f_rdabs:                        ; 2Fh: DE = the sector, L = the drive, 0 = A:, H
 f_wrabs:                        ; 30h
         ld a,1
 ab_1:   ld (x_wr),a
+        ld (x_sec),de
         push de
         push hl
         ld a,l
@@ -535,6 +566,18 @@ ab_1:   ld (x_wr),a
         ld b,h
         ld hl,(dtaptr)
         ld (x_ptr),hl
+        ld a,b
+        or a
+        jr z,ab_4
+        ld (x_run),a
+        push bc
+        push de
+        cp 128                  ; more than fits in memory: as far as it goes
+        ccf
+        call nc,xdrive
+        pop de
+        pop bc
+        jr nc,ab_4
         ld hl,0
         ld (x_off),hl
         inc b
@@ -545,11 +588,14 @@ ab_2:   push bc
         ld (x_n),hl
         call xsector
         call xcopy
+        ld a,(x_wr)
+        or a
+        call nz,flushall
         pop de
         pop bc
         inc de
 ab_3:   djnz ab_2
-        ld a,(x_wr)
+ab_4:   ld a,(x_wr)
         or a
         ret z
         call flushall

@@ -82,7 +82,9 @@ at_u:   ld a,(hl)
         djnz at_u
         scf
         ret
-at_uok: ld (hl),SEG_USER
+at_uok: ld a,(level)            ; whose it is: "join" frees it
+        add a,SEG_USER
+        ld (hl),a
         inc (ix+4)
         jr at_ok
 at_sys: ld l,b
@@ -141,7 +143,7 @@ fs_1:   ld a,e
         ld (hl),SEG_FREE
         inc (ix+2)
         dec a
-        jr nz,fs_sys
+        jr z,fs_sys
         dec (ix+4)
         or a
         ret

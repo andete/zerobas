@@ -73,6 +73,7 @@ When no other ROM took memory:
 
 | Address | Content |
 |---|---|
+| `$E7F5` | the slot routines for MSX-DOS's page 0 |
 | `$E900`-`$E97F` | the buffer between the caller's memory and the kernel's |
 | `$EA00`-`$EB25` | the kernel's stack |
 | `$EB26` | the page-3 part: calls, interrupt, BIOS calls, mapper routines |

@@ -31,18 +31,17 @@ kinit:  push bc
 ki_top: dec l
         ld (hl),a
         djnz ki_top
-        ld hl,stdtab            ; handles 0 to 4
-        ld b,5
-ki_lp:  push bc
-        push hl
-        ld a,(hl)
-        call opendev
-        pop hl
-        pop bc
-        inc hl
-        djnz ki_lp
+        xor a
+        ld (rd_set),a
+        ld hl,records + R_NUM
+        ld de,RECSIZE
+        ld bc,RECORDS * 256 + 1
+ki_num: ld (hl),c
+        inc c
+        add hl,de
+        djnz ki_num
+        call stdopen            ; handles 0 to 4
         jp drvinit
-stdtab: db DEV_CON,DEV_CON,DEV_CON,DEV_AUX,DEV_PRN
 
 kbdos:  ld a,(r_bc)
         ld (fn),a
@@ -84,7 +83,17 @@ k_done: ld (r_bc),bc
         xor a                   ; the functions from CP/M give no error
 k_err:  ld (lasterr),a
         ret
-k_none: ld a,E_IBDOS
+k_none: ld a,(fn)               ; the FCB functions are not made yet: they fail as such a call fails, with FFh
+        cp 0Fh
+        jr c,k_no
+        cp 29h
+        jr nc,k_no
+        ld a,0FFh
+        ld (r_a),a
+        ld (r_hl),a
+        ld a,E_IBDOS
+        jr k_err
+k_no:   ld a,E_IBDOS
         ld (r_a),a
         jr k_err
 
@@ -161,8 +170,8 @@ f_dosver:                       ; 6Fh: the kernel's version, and MSXDOS2.SYS's, 
         xor a
         ret
 
-fntab:  dw 0,0,0,0,0,0,0,0                                                              ; 00
-        dw 0,0,0,0,f_cpmver,0,f_seldsk,0
+fntab:  dw f_term0,f_conin,f_conout,f_auxin,f_auxout,f_lstout,f_dirio,f_dirin                 ; 00
+        dw f_innoe,f_strout,f_bufin,f_const,f_cpmver,f_dskrst,f_seldsk,0
         dw 0,0,0,0,0,0,0,0                                                              ; 10
         dw f_login,f_curdrv,f_setdta,f_alloc,0,0,0,0
         dw 0,0,0,0,0,0,0,0                                                              ; 20
@@ -173,6 +182,7 @@ fntab:  dw 0,0,0,0,0,0,0,0                                                      
         dw f_read,f_write,f_seek,f_ioctl,f_htest,f_delete,f_rename,f_move
         dw f_attr,f_ftime,f_hdelete,f_hrename,f_hmove,f_hattr,f_hftime,f_getdta         ; 50
         dw f_getvfy,f_getcd,f_chdir,f_parse,f_pfile,f_chkchr,f_wpath,f_flush
-        dw 0,0,0,0,0,f_error,0,0                                                        ; 60
-        dw 0,0,0,0,0,0,0,f_dosver
+        dw f_fork,f_join,f_term,0,0,f_error,f_explain,f_format                          ; 60
+        dw f_ramd,f_buffer,f_assign,f_genv,f_senv,f_fenv,f_dskchk,f_dosver
+        dw f_redir                                                                      ; 70
 FNCOUNT equ ($ - fntab) / 2
