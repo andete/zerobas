@@ -2233,13 +2233,13 @@ evidence/basbdos_regs_probe.py	867ba1198182				n/a
 evidence/basctlc_probe.py	227888223244				n/a	
 evidence/basdup_probe.py	c7609149464b				n/a	
 evidence/basent_autoexec.out	f067c19c4b61				unknown	
-evidence/basent_boothook.out		evidence/basent_boothook_probe.py			stated	file
-evidence/basent_boothook_probe.py					n/a	
+evidence/basent_boothook.out	daf15c8de46e	evidence/basent_boothook_probe.py			stated	file
+evidence/basent_boothook_probe.py	daf15c8de46e				n/a	
 evidence/basent_hooks.out	f067c19c4b61				unknown	
 evidence/basent_ref1.out	f067c19c4b61				unknown	
 evidence/basent_ref2.out	f067c19c4b61				unknown	
-evidence/basent_return.out		evidence/basent_return_probe.py	National_CF-3300 Sony_HB-F700P Philips_NMS_8250 zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK		stated	file
-evidence/basent_return_probe.py					n/a	
+evidence/basent_return.out	daf15c8de46e	evidence/basent_return_probe.py	National_CF-3300 Sony_HB-F700P Philips_NMS_8250 zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK		stated	file
+evidence/basent_return_probe.py	daf15c8de46e				n/a	
 evidence/basentrun_nowaste.out	f067c19c4b61				unknown	
 evidence/basfcbhid_probe.py	ea33ef396a2b				n/a	
 evidence/basic_random.out	5e1bce359b6b	evidence/basic_random.py	2000 1500		stated	file
@@ -2373,8 +2373,8 @@ evidence/blocker_trace_fixed.out	64903472fe19				unknown
 evidence/blocker_watch.out	64903472fe19				unknown	
 evidence/boolaxis_probe.py	e43e1c43a032				n/a	
 evidence/boot5e10_gate.out	1192bf95f108	probes/disk/disk_probe_5e10.py			inferred	cite:disk/docs/fixed/5E10.md
-evidence/bootcallf_gen.out		evidence/bootcallf_gen_probe.py	National_CF-3300 REF_VG_8020_NMS_1200 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WX Panasonic_FS-A1WSX Panasonic_FS-A1GT Sony_HB-F1XD zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK		stated	file
-evidence/bootcallf_gen_probe.py					n/a	
+evidence/bootcallf_gen.out	daf15c8de46e	evidence/bootcallf_gen_probe.py	National_CF-3300 REF_VG_8020_NMS_1200 Philips_NMS_8250 Sony_HB-F700P Panasonic_FS-A1WX Panasonic_FS-A1WSX Panasonic_FS-A1GT Sony_HB-F1XD zerobas_MSX1_EU_DISK zerobas_MSX2_EU_DISK		stated	file
+evidence/bootcallf_gen_probe.py	daf15c8de46e				n/a	
 evidence/bootcallf_probe.py	0b417fb308a2				n/a	
 evidence/bootcallf_run.out	0b417fb308a2				unknown	
 evidence/bootcallf_run2.out	0b417fb308a2				unknown	
@@ -2647,8 +2647,8 @@ evidence/clrtrapstk_stop_probe.py	f82530a3fe66				n/a
 evidence/clrtrapstk_strig.out	f3b2c4b093d3				unknown	
 evidence/clrtrapstk_strig_probe.py	f82530a3fe66				n/a	
 evidence/clsall_probe.py	aeb64a4c0a75				n/a	
-evidence/cluster1.out		evidence/cluster1_probe.py			stated	file
-evidence/cluster1_probe.py					n/a	
+evidence/cluster1.out	daf15c8de46e	evidence/cluster1_probe.py			stated	file
+evidence/cluster1_probe.py	daf15c8de46e				n/a	
 evidence/cnsdfg_probe.py	6af6f233badc				n/a	
 evidence/collatz_speed.bas	a0fa720b2210				n/a	
 evidence/colon_after_run.out	5da5c0ae03cd	evidence/colon_probe.py			inferred	cite:basic/PROVENANCE.md
@@ -2908,13 +2908,13 @@ evidence/diskcorpus_20261104.out	9c15c6a591cf				unknown
 evidence/diskcorpus_20261113b.out	cbb4b2462a4a				unknown	
 evidence/diskcorpus_20261223.out	e10819afa041	probes/disk/diskcorpus_run.py			stated	file
 evidence/diskcorpus_20261224.out	aa21dbf3432c	probes/disk/diskcorpus_run.py			stated	file
-evidence/diskcorpus_20261226.out		probes/disk/diskcorpus_run.py			stated	file
+evidence/diskcorpus_20261226.out	daf15c8de46e	probes/disk/diskcorpus_run.py			stated	file
 evidence/diskcorpus_dc.out	68a6d298679e				unknown	
 evidence/diskcorpus_dc5.out	b11c502366f8				unknown	
 evidence/diskcorpus_f37.out	ddf44524f884				unknown	
 evidence/diskcorpus_full_1101.out	5068d1ad1488				unknown	
 evidence/diskcorpus_iffread.out	3ac1df3c175b				unknown	
-evidence/diskcorpus_msx2_20261226.out		probes/disk/diskcorpus_run.py	--ref Sony_HB-F700P --zb zerobas_MSX2_EU_DISK		stated	file
+evidence/diskcorpus_msx2_20261226.out	daf15c8de46e	probes/disk/diskcorpus_run.py	--ref Sony_HB-F700P --zb zerobas_MSX2_EU_DISK		stated	file
 evidence/diskcorpus_rerun.out	d7dca9b4285a				unknown	
 evidence/diskcorpus_rerun2.out	7e854f60099b				unknown	
 evidence/diskcorpus_rerun4.out	0b417fb308a2				unknown	
@@ -4149,8 +4149,8 @@ evidence/nearspan_sweep.py	0b93cb4babc4				n/a
 evidence/negscan.py	15b53bf90593				n/a	
 evidence/newarg_after.out	f0b3a7c3cadf				unknown	
 evidence/newarg_before.out	f0b3a7c3cadf				unknown	
-evidence/newer_entries.out		evidence/newer_entries_probe.py			stated	file
-evidence/newer_entries_probe.py					n/a	
+evidence/newer_entries.out	daf15c8de46e	evidence/newer_entries_probe.py			stated	file
+evidence/newer_entries_probe.py	daf15c8de46e				n/a	
 evidence/nextcost_counts.out	2c7e3d9e6e42				unknown	
 evidence/ngram10_knives.py	49e96c08e3ea				n/a	
 evidence/ngram10_probe.py	49e96c08e3ea				n/a	
@@ -5051,7 +5051,7 @@ evidence/tapecells2_probe.py	d192b010f921				n/a
 evidence/tapecells_probe.out	ff3977aea7bc	evidence/tapecells_probe.py	Philips_VG_8020 National_CF-3300 Philips_NMS_8250		stated	file
 evidence/tapecells_probe.py	ff3977aea7bc				n/a	
 evidence/tapecorpus_20261224.out	8e1e05d107a1	probes/tape/tapecorpus_run.py	(zerobas of d27f8d264)		stated	file
-evidence/tapecorpus_20261226.out		probes/tape/tapecorpus_run.py	(zerobas of d27f8d264)		stated	file
+evidence/tapecorpus_20261226.out	daf15c8de46e	probes/tape/tapecorpus_run.py	(zerobas of d27f8d264)		stated	file
 evidence/tapecorpus_bloadstk.out	24205b17f952				unknown	
 evidence/tapecorpus_clmlst.out	7fa701ffbb3b				unknown	
 evidence/tapecorpus_grpbase.out	646f97dd32a6				unknown	
