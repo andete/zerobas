@@ -2458,6 +2458,8 @@ evidence/callsystem_swap.out	aa2385286106	evidence/callsystem_swap.py			inferred
 evidence/callsystem_swap.py	aa2385286106				n/a	
 evidence/callsystem_swap_zb.out	aa2385286106	evidence/callsystem_swap.py			inferred	name
 evidence/callsystem_warm.out	aa2385286106				unknown	
+evidence/cartstart_probe.out		evidence/cartstart_probe.py			stated	file
+evidence/cartstart_probe.py					n/a	
 evidence/cartsurvey.py	96459bf2d01b				n/a	
 evidence/carve2_knife.out	97b3a7b1505c				unknown	
 evidence/carve2_knife_arrays.out	97b3a7b1505c				unknown	
@@ -3692,6 +3694,8 @@ evidence/kanjistr_probe.out	391bbd1f2d87	evidence/kanjistr_probe.py	Panasonic_FS
 evidence/kanjistr_probe.py	391bbd1f2d87				n/a	
 evidence/kanjitext_probe.out	77d950e036cb	evidence/kanjitext_probe.py	Panasonic_FS-A1WSX Panasonic_FS-A1GT Panasonic_FS-A1WX		stated	file
 evidence/kanjitext_probe.py	77d950e036cb				n/a	
+evidence/keepix_probe.out		evidence/keepix_probe.py		Philips_VG_8020,Philips_NMS_8250,zerobas_MSX1_EU,zerobas_MSX2_EU	stated	file
+evidence/keepix_probe.py					n/a	
 evidence/keyassign_probe.py	0bff8257e05f				n/a	
 evidence/keycells_vg.out	4000867b5cc2				unknown	
 evidence/keycls_probe.py	b2b5ad38cfd1				n/a	

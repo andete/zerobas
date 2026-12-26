@@ -31,16 +31,14 @@ init:
                 ; is below $90. A `call` ($CD) satisfies it.
                 ; Evidence: evidence/byte401c.out.
                 ; MS-BASIC's layout below HIMEM is in place when a cartridge's INIT
-                ; runs, and the scan runs on a stack at STKTOP, below the RAM a disk
+                ; runs, and the scan runs on a stack under STKTOP, below the RAM a disk
                 ; ROM claims. `init` never returns, so dropping the boot stack loses
                 ; nothing live.
                 ; Stack position as on the VG-8020 (measured there).
                 ds      $401C - $, $00              ; run through
                 call    mem_boot
-                push    hl
                 call    clear_vars          ; deterministic variable table; writes a zero word below STKTOP
-                pop     hl
-                ld      sp,hl
+                ld      sp,(SAVSTK)         ; under it, as on the references: a cartridge's INIT has SP = $F08E
                 ; C-BIOS has just cleared the work area and set the tape's timing, MAXFIL, LINL40 (37 columns, as the VG-8020),
                 ; CLMLST and CLIKSW, so nothing of that is done again here. ERR, ERL, `.`, DRAW's angle and scale keep their 0
                 ; until something sets them: NEW, CLEAR and RUN leave them alone, as on the references.
@@ -87,7 +85,7 @@ init_usr:
                 ; The program starts above BOTTOM, which a cartridge's INIT raises to keep RAM for itself.
                 ; Evidence: probes/basic/basic_probe_cartclaim.py.
                 ld      hl,(BOTTOM)
-                ld      (hl),0              ; the 0 before the first line
+                ld      (hl),b              ; the 0 before the first line (trap_init leaves B = 0)
                 inc     hl
                 jr      ie_go               ; (over ERROR's pinned entry)
                 ; ERROR, MS-BASIC's published error entry: E = the code, page 1 =

@@ -1027,7 +1027,7 @@ fn_pad:                                     ; PAD(n): touch panel read
 ; in:  HL = the descriptor of the string searched, DE = of the one looked for,
 ;      C = the first place to try, 1..255.
 ; out: HL = the place, 1 = the first character, or 0. An empty string is found at C if the
-;      other one has a character there. Clobbers A, B, C, D, E, IX.
+;      other one has a character there. Clobbers A, B, C, D, E, A'.
 instr_search:
                 ld      a,(hl)
                 sub     c
@@ -1039,18 +1039,22 @@ instr_search:
                 or      a
                 jr      z,is_empty
                 push    hl                  ; [the first character's address]
-                push    de
-                pop     ix                  ; (ix+0) = the length looked for
+                ex      af,af'              ; A' = the length looked for
                 ld      a,b
                 ld      b,0
                 add     hl,bc
-                dec     hl                  ; HL = place C
-                sub     (ix+0)
+                dec     hl
+                ex      de,hl               ; DE = place C
+                sub     (hl)
                 jr      c,is_none
                 inc     a
                 ld      c,a                 ; BC = the places left to try
-                ld      e,(ix+1)
-                ld      d,(ix+2)
+                inc     hl
+                ld      a,(hl)
+                inc     hl
+                ld      h,(hl)
+                ld      l,a
+                ex      de,hl               ; HL = place C, DE = the characters looked for
 is_scan:
                 ld      a,(de)
                 cpir                        ; the next place with its first character
@@ -1058,7 +1062,9 @@ is_scan:
                 push    hl
                 push    de
                 push    bc
-                ld      b,(ix+0)
+                ex      af,af'
+                ld      b,a
+                ex      af,af'
                 jr      is_next
 is_cmp:
                 ld      a,(de)

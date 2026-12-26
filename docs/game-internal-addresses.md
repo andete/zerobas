@@ -49,6 +49,8 @@ work-area cells in, the same out) and given its own entry at that address
 | Loopy Laundry | $4604 $4649 $4669 $4B02 $4C70 $4CA9 $4DDC $593F $5EAC $629D $62A4 $62B2 $62F3 $6686 $67F1 $6AB6 $6AF9 $6B12 $6C48 $6F18 $6F92 $732B $732E $7331 $79CF, and $3002 | BASIC ROM |
 | Loopy Laundry | $01C4, $1462, $1B49, $18E8 | BIOS |
 | Loopy Laundry | $2010 | the font |
+| Professional Mahjong (cartridge) | $0F74 | BIOS |
+| Ski Command (cartridge) | $0042: it jumps to `LDIRVM` with a left-over word on the stack, so it "returns" into the address part of the jump at $0041 | BIOS |
 
 **$2010 is a special case.** The font is already where the VG-8020 has it
 (CGPNT is slot 0, $1BBF, on both), so $2010 is character 138's glyph on both

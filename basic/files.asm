@@ -369,26 +369,27 @@ ary_raise:
 
 ; HL = the array. Every subscript must be under its size: place = place * size + subscript.
 ary_elem:
-                push    hl
-                pop     ix
+                ld      de,5
+                add     hl,de
                 ex      af,af'
-                cp      (ix+5)
+                cp      (hl)
                 jr      nz,ary_oor
-                ld      de,6
-                add     ix,de               ; IX = the last dimension's size
-                ld      hl,0
+                inc     hl                  ; HL = the last dimension's size
+                ld      de,0                ; DE = the place so far
 arye_lp:
                 ex      af,af'
-                ld      e,(ix+0)
-                ld      d,(ix+1)
-                inc     ix
-                inc     ix
-                pop     bc
+                pop     bc                  ; the subscript
+                push    de
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)
+                inc     hl
                 ld      a,c
                 sub     e
                 ld      a,b
                 sbc     a,d
                 jr      nc,ary_oor
+                ex      (sp),hl             ; [the next size]
                 ld      a,h
                 or      l
                 jr      z,arye_add
@@ -397,6 +398,8 @@ arye_lp:
                 pop     bc
 arye_add:
                 add     hl,bc
+                pop     de
+                ex      de,hl
                 ex      af,af'
                 dec     a
                 jr      z,arye_size
@@ -407,10 +410,7 @@ CIRCLE_PART     defl    5
                 jp      ms_open0            ; $6AFA: file 0 opened for a disk ROM (basic/mschan.inc)
 arye_size:
                 ld      a,(VARTYPE)         ; the element's size
-                ld      b,a
-                ex      de,hl
-                push    ix
-                pop     hl                  ; behind the last bound: element 0
+                ld      b,a                 ; HL is behind the last bound: element 0
 arye_mul:
                 add     hl,de
                 djnz    arye_mul

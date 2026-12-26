@@ -1080,8 +1080,8 @@ chkram_done:
 
                 ; The stack starts at STKTOP for HIMEM $F380: a disk ROM's
                 ; INIT claims and clears the RAM above it.
-                ld      hl,$F0A0
-                ld      sp,hl
+                ld      sp,$F0A0
+                im      1
 
                 call    init_ram
                 call    check_expanded
@@ -1350,7 +1350,7 @@ search_roms_check:
                 push    hl
                 call    search_roms_read
                 ld      hl,$4241        ; "AB"
-                call    dcompr          ; ZF is set if the ROM is present.
+                rst     $20             ; DCOMPR: ZF is set if the ROM is present.
                 ld      a,b
                 pop     hl
                 ret
@@ -1407,10 +1407,13 @@ search_roms_init_skip:
                 ; By postponing the interrupt as long as possible,
                 ; there is a better chance they will boot correctly.
                 ; For example the game "Koronis Rift" depends on this.
+                ; So the ROM starts right after a frame's interrupt flag, which is
+                ; read away here; interrupts are off since RDSLT.
+                in      a,($99)         ; an old flag does not count
 search_roms_init_waitv:
                 in      a,($99)
-                or      a
-                jp      m,search_roms_init_waitv
+                rlca
+                jr      nc,search_roms_init_waitv
                 ld      a,c             ; A = the ROM's slot, too
                 push    hl
                 call    calslt
