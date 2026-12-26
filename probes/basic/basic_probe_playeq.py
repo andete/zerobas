@@ -13,6 +13,11 @@ prove the VALUE is read (9 and 31 are out of range). An array element
 One program, evidence/playeq_probe.bas; both zerobas targets against the
 VG-8020.
 
+A second one, evidence/playnlen_probe.bas: `N` and its number may be followed by a
+length once a `;` has ended the number (`N40;8`, `N=A;4.`), as a note letter's
+number is one. Each row is PLAY's error code, or `plays` and 1 when it lasts more
+than 9 ticks. Measured: evidence/playnlen_measure.out.
+
 Clean-room: typed keys and a tape in; the printer port out.
 """
 import os, sys
@@ -21,26 +26,30 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(REPO, "probes", "programs"))
 import run_programs                                  # noqa: E402
 
-PROG = "evidence/playeq_probe.bas"
-ROWS = 31
+PROGS = [("playeq", "evidence/playeq_probe.bas", 31), ("playnlen", "evidence/playnlen_probe.bas", 34)]
+
+
+def compare(name, prog, rows):
+    text = open(os.path.join(REPO, prog)).read()
+    ref = run_programs.run(run_programs.REF, name, text)
+    rl = ref[1].replace("\r", "").splitlines()
+    print(f"{name}: {run_programs.REF:30} {ref[0]}  {len(rl)} rows")
+    bad = 0
+    for m in run_programs.ZB:
+        zb = run_programs.run(m, name, text)
+        zl = zb[1].replace("\r", "").splitlines()
+        diff = [(a, b) for a, b in zip(rl, zl) if a != b]
+        ok = len(rl) == rows and zl == rl
+        bad += not ok
+        print(f"{name}: {m:30} {zb[0]}  {len(zl)} rows, {len(diff)} differ  {'SAME' if ok else 'DIVERGES'}")
+        for a, b in diff:
+            print(f"      ref {a!r}  zb {b!r}")
+    return bad
 
 
 def main():
-    text = open(os.path.join(REPO, PROG)).read()
-    ref = run_programs.run(run_programs.REF, "playeq", text)
-    rl = ref[1].replace("\r", "").splitlines()
-    print(f"{run_programs.REF:30} {ref[0]}  {len(rl)} rows")
-    bad = 0
-    for m in run_programs.ZB:
-        zb = run_programs.run(m, "playeq", text)
-        zl = zb[1].replace("\r", "").splitlines()
-        diff = [(a, b) for a, b in zip(rl, zl) if a != b]
-        ok = len(rl) == ROWS and zl == rl
-        bad += not ok
-        print(f"{m:30} {zb[0]}  {len(diff)} differ  {'SAME' if ok else 'DIVERGES'}")
-        for a, b in diff:
-            print(f"      ref {a!r}  zb {b!r}")
-    print(f"\n{'PASS' if not bad else 'FAIL'}: PLAY takes =name; as on the VG-8020")
+    bad = sum(compare(*p) for p in PROGS)
+    print(f"\n{'PASS' if not bad else 'FAIL'}: PLAY takes =name; and a length after N's number as on the VG-8020")
     return 1 if bad else 0
 
 

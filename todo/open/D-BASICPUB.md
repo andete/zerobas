@@ -31,4 +31,5 @@
       📏 **2026-12-26: a measured title calls the math pack.** A commercial MSX1 cartridge calls IMULT, `$3193` (HL = DE times HL), as
         its music starts. On the VG-8020 and the NMS 8250 it runs; with our BASIC other code is there and the machine resets. Found by
         `probes/programs/cartcorpus_run.py`: of 124 cartridges it is the only one that got worse with BASIC in the machine, 107 look the
-        same and 8 run only with BASIC. By the standing ruling IMULT gets its address.
+        same and 8 run only with BASIC. IMULT is now
+        at its address (`make cartentry-acceptance`), and the cartridge looks the same as on the VG-8020 and the NMS 8250.

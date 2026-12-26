@@ -1,0 +1,16 @@
+# command: python3 evidence/callregs_probe.py
+# Philips_VG_8020: 12 rows, the same as Philips_VG_8020
+# Philips_NMS_8250: 12 rows, the same as Philips_VG_8020
+_ZZ                    A=00 Z=1 C=0 DE=the routine (HL)=00 BC=0001; H.DIRD called 1, the line begins with 5F
+_ZZ:A=1                A=3A Z=1 C=0 DE=the routine (HL)=3A BC=0001; H.DIRD called 1, the line begins with 5F
+_ZZ(1)                 A=28 Z=0 C=0 DE=the routine (HL)=28 BC=0001; H.DIRD called 1, the line begins with 5F
+_ZZ 5                  A=00 Z=1 C=0 DE=the routine (HL)=00 BC=0001; H.DIRD called 1, the line begins with 5F
+_ZZ,5                  A=00 Z=1 C=0 DE=the routine (HL)=00 BC=0001; H.DIRD called 1, the line begins with 5F
+_ZZ  :A=1              A=3A Z=1 C=0 DE=the routine (HL)=3A BC=0001; H.DIRD called 1, the line begins with 5F
+_ZZ  (1)               A=28 Z=0 C=0 DE=the routine (HL)=28 BC=0001; H.DIRD called 1, the line begins with 5F
+CALL ZZ                A=00 Z=1 C=0 DE=the routine (HL)=00 BC=0001; H.DIRD called 1, the line begins with CA
+CALL ZZ(1)             A=28 Z=0 C=0 DE=the routine (HL)=28 BC=0001; H.DIRD called 1, the line begins with CA
+_ZZ$                   A=00 Z=1 C=0 DE=the routine (HL)=00 BC=0001; H.DIRD called 1, the line begins with 5F
+PRINT 1:_ZZ:PRINT 2    A=3A Z=1 C=0 DE=the routine (HL)=3A BC=0001; H.DIRD called 1, the line begins with 91
+A=1                    not called; H.DIRD called 1, the line begins with 41
+# the cartridge in slot 2, the third line: _ZZ(1)                 A=28 Z=0 C=0 DE=the routine (HL)=28 BC=0002; H.DIRD called 1, the line begins with 5F

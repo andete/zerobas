@@ -39,10 +39,15 @@ exn_slot:                                   ; each ROM with a STATEMENT word, in
                 push    hl                  ; [entry] [text]
                 ld      a,4                 ; the header's STATEMENT word
                 call    slt_word
-                pop     de
+                pop     bc
                 pop     hl
                 push    hl
-                push    de
+                push    bc
+                ld      b,0                 ; as the references call it, and a cartridge can count on it: BC = the slot,
+                ld      c,a                 ; DE = the routine, A and the flags = the character behind the name, as from
+                dec     hl                  ; CHRGTR.
+                                            ; Evidence: evidence/callregs_probe.out.
+                rst     $10
                 call    CALSLT
                 ei
                 pop     de

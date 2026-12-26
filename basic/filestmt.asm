@@ -203,8 +203,8 @@ lod_open:
                 pop     af                  ; a program in tokens: the disk ROM's, which doesn't come back for LOAD and RUN
                 jr      z,lod_badmode
                 push    af
-                call    H_BINL
-                jp      pdf_badname
+                call    H_BINL              ; without a disk ROM it is read like any other: a cartridge's device that sets the bit counts on it
+                jr      lod_lines
 lod_badmode:
                 xor     a
                 call    fch_do_close_ch

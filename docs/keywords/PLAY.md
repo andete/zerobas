@@ -39,7 +39,7 @@ leaves that voice alone, so `PLAY "","","C"` plays on the third voice only.
 | command | meaning | refused (error 5) |
 |---|---|---|
 | `A`–`G` | a note; `#` or `+` raises it, `-` lowers it; a number after it is its length | — |
-| `N` n | a note by number, 1–96 (`N1` is C#1, `N96` is C9) | `N97` |
+| `N` n | a note by number, 1–96 (`N1` is C#1, `N96` is C9). A `;` after the number may be followed by a length, 1–64, with dots, as after a note letter: `N40;8`, `N=A;4.` | `N97`, `N40 8`, `N40;65`, `N0;8` |
 | `R` | a rest; a number after it is its length, and a bare `R` is a quarter whatever `L` says | `R0`, a bare `R.` |
 | `O` n | octave, 1–8 | `O9` |
 | `L` n | default note length, 1–64 (bigger is shorter); a `.` after a length dots it | `L0` |
@@ -307,7 +307,7 @@ the ten test programs also showed a different amount of free string space.
 - `make play-acceptance` — MML parsing and errors, and the `PLAY(n)` values,
   against the VG-8020.
 - `make playeq-acceptance` — `=name;` for every command that takes it, and the
-  ways it fails (D-PLAYEQ).
+  ways it fails (D-PLAYEQ); and the length after `N`'s number.
 - `make playarr-acceptance` — `=name;` with an array element (D-PLAYEQARR).
 - `make play-trace-acceptance` — the sound chip's registers, frame by frame,
   while music plays.

@@ -1,0 +1,72 @@
+# command: the program evidence/playnlen_measure.bas from disk, its printer output
+# T255: the ticks a string takes; Philips NMS 8250 (50 Hz) and Panasonic FS-A1WSX (60 Hz)
+== Philips_NMS_8250
+N40;64 : ticks 7
+N40 64 : error 5
+N4064 : error 5
+N40 : ticks 6
+C;8 : error 5
+C4;8 : error 5
+C4;64 : error 5
+C4 64 : error 5
+64 : error 5
+L8;64 : error 5
+N=A;64 : ticks 7
+N=A;4 : ticks 12
+N=A;65 : error 5
+N=A;0 : ticks 7
+N=A;64. : ticks 7
+N40;64. : ticks 7
+N40. : ticks 6
+N=A;. : ticks 6
+N=A;.. : ticks 7
+R;8 : error 5
+R4;8 : error 5
+C=A;8 : error 5
+N0;8 : error 5
+N=Z;8 : error 5
+N=S(1);64 : ticks 7
+N=S(K);64 : ticks 7
+N96;8 : ticks 7
+N97 : error 5
+O4;8 : error 5
+N40;;64 : error 5
+C;;8 : error 5
+N40;L8 : ticks 6
+N=A;+ : error 5
+A#;8 : error 5
+== Panasonic_FS-A1WSX
+N40;64 : ticks 7
+N40 64 : error 5
+N4064 : error 5
+N40 : ticks 7
+C;8 : error 5
+C4;8 : error 5
+C4;64 : error 5
+C4 64 : error 5
+64 : error 5
+L8;64 : error 5
+N=A;64 : ticks 7
+N=A;4 : ticks 16
+N=A;65 : error 5
+N=A;0 : ticks 7
+N=A;64. : ticks 7
+N40;64. : ticks 7
+N40. : ticks 7
+N=A;. : ticks 7
+N=A;.. : ticks 7
+R;8 : error 5
+R4;8 : error 5
+C=A;8 : error 5
+N0;8 : error 5
+N=Z;8 : error 5
+N=S(1);64 : ticks 7
+N=S(K);64 : ticks 7
+N96;8 : ticks 9
+N97 : error 5
+O4;8 : error 5
+N40;;64 : error 5
+C;;8 : error 5
+N40;L8 : ticks 7
+N=A;+ : error 5
+A#;8 : error 5

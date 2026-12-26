@@ -11,16 +11,13 @@ ms_close_a:
                 call    ms_blkptr
                 pop     de
                 call    blk_ext
-                ld      a,2
-                jp      c,ext_call
                 ld      bc,msc0_back
                 push    bc
+                ld      a,2
+                jp      c,ext_call
                 push    de
                 push    hl
-                call    H_NTFL
-msc0_back:
-                ei
-                ret
+                call    H_NTFL              ; a disk ROM drops this frame and returns to msc0_back
 ; (ms_close_a belongs with basic/mschan.inc; it sits here for room.)
 
 ; GETBYT ($521C), MS-BASIC's "evaluate a byte" (MSX2 Technical Handbook, App. 2), for code outside BASIC: HL =

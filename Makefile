@@ -2959,6 +2959,10 @@ programs-msx2-acceptance programs-msx2p-acceptance programs-msxtr-acceptance: pr
 # --- trcall-acceptance: the turbo R's CALL PAUSE, PCMPLAY and PCMREC against the FS-A1GT's answers ---
 trcall-acceptance: machines
 	python3 evidence/trcall_probe.py --check zerobas_MSXTR_JP_DISK
+# --- cartentry-acceptance: what a cartridge gets from BASIC: the registers of its CALL statement, H.DIRD, IMULT ($3193) ---
+cartentry-acceptance: machines
+	python3 evidence/callregs_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
+	python3 evidence/imult_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
 # --- pad-acceptance: GTPAD with a scripted pen in an openMSX replay: no window, no mouse ---
 pad-acceptance: machines
 	python3 probes/bios/pad_replay.py

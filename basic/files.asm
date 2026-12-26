@@ -419,6 +419,9 @@ MCL_PART        defl    51
     ENDIF
                 ds      $6B24 - $, $00
                 jp      ms_close_a          ; $6B24
+msc0_back:                                  ; where ms_close_a's work ends, for a disk's file and a cartridge's
+                ei
+                jp      ms_xora             ; no file is current after a close, as in the references: PTRFIL := 0, A = 0
 
 ; Reached only from ex_on (basic/program.asm, page 1) by `jp z`.
 ; --- ON INTERVAL = <expr> GOSUB [<line>] -----------------------------------------
@@ -496,6 +499,13 @@ mem_boot:
                 call    fch_zero            ; no file is open
                 pop     hl
                 ret
+; $6B9C: an extension's loader comes here when it has put a program in tokens in memory: file 0 is in use again, and the prompt
+; reads the rest of it, usually nothing.
+                ds      $6B9C - $, $00
+                xor     a
+                call    ms_blk
+                ld      (PTRFIL),hl
+                jp      repl_quiet
 ; zb_frmevl -- FRMEVL ($4C64) for code outside BASIC: HL = the text in; out: HL past the expression,
 ; the value in DAC typed by VALTYP ($F663 = FACTYP) in the reference's shapes. A string: DAC+2 = its
 ; [len][address] descriptor, VALTYP 3. An integer at DAC+2 with DAC+0..1 = 0; a float is already the whole

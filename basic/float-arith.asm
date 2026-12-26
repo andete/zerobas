@@ -445,7 +445,30 @@ neg_de_hl:
                 sbc     hl,de
                 ret
 
-; (mul16x16_32 lives in basic/input.asm)
+; --- mul16x16_32: HL(multiplicand, unsigned) * DE(multiplier, unsigned) ----
+; -> 32-bit unsigned product in DE:HL (high:low). Classic shift-double-and-add
+; over 16 iterations, MSB-first on the multiplier. The accumulator lives in
+; DE:HL, the multiplier shifting out of DE's top as the product shifts in.
+; Keeps BC; A = 0 on return.
+mul16x16_32:
+                push    bc                  ; C = the caller's sign: kept
+                ld      b,h
+                ld      c,l                 ; BC = multiplicand
+                ld      hl,0                ; DE:HL = accumulator; DE = multiplier
+                ld      a,16
+m32_lp:
+                add     hl,hl
+                rl      e
+                rl      d                   ; CF = the next multiplier bit
+                jr      nc,m32_skip
+                add     hl,bc
+                jr      nc,m32_skip
+                inc     de                  ; carry into the high word
+m32_skip:
+                dec     a
+                jr      nz,m32_lp
+                pop     bc
+                ret
 
 ; =============================================================================
 ; + - * / ^ and the comparisons
@@ -486,6 +509,7 @@ opi_sub:
 opi_mul:
                 dec     a
                 jr      nz,opi_rest
+opi_times:
                 ; The magnitudes' full 32-bit product, against 32767 or, for a negative one, 32768.
                 push    hl                  ; both, for a product past the integers
                 push    de

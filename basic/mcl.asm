@@ -731,6 +731,8 @@ pl_note:
                 ld      hl,pl_semis
                 add     hl,bc
                 ld      b,(hl)
+                ld      c,(ix+PLV_OCT-PLV_IX)
+                dec     c
                 call    mcl_getc
                 jr      z,pl_n_plain
                 cp      '#'
@@ -743,14 +745,14 @@ pl_note:
                 dec     b
 pl_n_sharp:
                 inc     b
+pl_n_behind:                                ; B = the note, C = the octave: what follows a note
                 call    mcl_getc
                 jr      nz,pl_n_length
 pl_n_plain:
                 ld      a,';'               ; no length: 0
 pl_n_length:
                 call    mcl_digits
-                ld      a,(ix+PLV_OCT-PLV_IX)
-                dec     a
+                ld      a,c
                 jp      pl_tone
     ENDIF
 
@@ -787,7 +789,8 @@ pl_t_found:
     ENDIF
 
     IF MCL_PART = 44
-; N: a note by its number; 0 a rest of the shortest length.
+; N: a note by its number, and behind the `;` a length, as behind a letter; 0 a rest of the shortest length.
+; Evidence: evidence/playnlen_measure.out.
 pl_n:
                 ld      bc,$0060
                 call    mcl_range
@@ -801,9 +804,7 @@ pl_n_octave:
                 jr      nc,pl_n_octave
                 add     a,13
                 ld      b,a
-                ld      a,c
-                ld      de,0
-                jp      pl_tone
+                jp      pl_n_behind
     ENDIF
 
     IF MCL_PART = 45

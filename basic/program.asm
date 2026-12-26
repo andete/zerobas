@@ -51,6 +51,9 @@ dl_cmd:
                 xor     a
                 ld      (AUTFLG),a          ; a command ends an AUTO, one that is refused does not
                 ld      hl,KBFMIN           ; the `:` before the line
+                push    hl
+                call    H_DIRD              ; a typed line is about to run
+                pop     hl
                 jr      go_stmt             ; takes back room a CLEAR gave; unwinds to the REPL at end of line
 dl_store:
                 call    parse_lineno        ; HL -> first digit; BC = number, HL at the

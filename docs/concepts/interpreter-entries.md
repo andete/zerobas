@@ -69,6 +69,21 @@ apart (S integer, Z string, carry single, no carry double) and changes nothing e
 SYNCHR, on a mismatch, raises Syntax error and does not return: the error hook H.ERRO ($FFB1) is
 called with E = 2 [M]. Error codes are on the [errors](errors.md) page.
 
+### What a cartridge's `CALL` statement is given
+
+BASIC finds the cartridge that knows the name and calls its STATEMENT routine with [M]:
+
+| register | holds |
+|---|---|
+| HL | the text behind the name, spaces skipped |
+| A and the flags | the character there, as CHRGTR gives them: Z at a `:` or the line's end |
+| DE | the address of the routine itself |
+| BC | the slot: B = 0, C = the primary slot of a cartridge in slot 1 or 2 |
+
+At least one commercial cartridge counts on BC. Before a line typed at the prompt runs, BASIC calls the hook
+H.DIRD (`&HFF11`), whether or not the line has a `CALL`; HL is the byte in front of the line.
+Evidence: `evidence/callregs_probe.out` (Philips VG-8020 and NMS 8250, the same).
+
 ### Where they run
 
 The table's entries are in page 0 of the main ROM. On the VG-8020 the code continues into the

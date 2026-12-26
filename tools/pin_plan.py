@@ -115,6 +115,7 @@ PINS = [
     # PTRFIL $F864, TTYPOS $F661 are fixed cells).
     Pin(0x4253, 3, "jp", "relink", "D-IFACEVALID relink: jp relink"),
     Pin(0x6B24, 3, "jp", "ms_close_a", "D-IFACEVALID close file A: jp ms_close_a"),
+    Pin(0x6B9C, 1, bytes.fromhex("AF"), None, "an extension has loaded a program in tokens: file 0 is read on"),
     Pin(0x6C1C, 3, "jp", "ms_clsall", "D-IFACEVALID close-all (every file written and closed, PTRFIL := 0, HL kept): jp ms_clsall"),
     Pin(0x46FF, 3, "jp", "uhl_sng", "D-IFACEVALID unsigned HL -> single: jp uhl_sng"),
     Pin(0x4AFF, 4, bytes.fromhex("AF3264F8"), None, "the end of a disk ROM's FILES, COPY, BLOAD: xor a, PTRFIL := 0"),
@@ -137,6 +138,7 @@ PINS = [
     Pin(0x409B, 3, "jp", "repl", "READYR: jp repl"),
     Pin(0x4173, 3, "jp", "boot_run", "$4173 run entry: jp boot_run"),
     Pin(0x4601, 3, "jp", "newstt_go", "NEWSTT: jp newstt_go"),
+    Pin(0x3193, 3, "call", "set_factyp2", "IMULT: HL := DE * HL, page 0 alone: call set_factyp2 ..."),
     Pin(0x4666, 3, "jp", "chrgtr", "CHRGTR: jp chrgtr"),
     Pin(0x4C64, 3, "jp", "zb_frmevl", "FRMEVL: jp zb_frmevl"),
     Pin(0x542F, 3, "jp", "eval_addr", "FRMQNT: jp eval_addr"),

@@ -4,7 +4,7 @@
 ; input.asm -- INPUT and LINE INPUT from the keyboard, plus a few unrelated routines that live in
 ; this region: isc_slow, isc_brk and stop_pause (the ISCNTC / CKCNTC slow path: a
 ; CTRL-STOP break, or the STOP pause), EOF, LOF and LOC of a disk file (basic/mschan-len.inc), ary_new and ary_size
-; (making an array), and mul16x16_32.
+; (making an array).
 ;
 ; `INPUT ["prompt";] var[,var...]` and `LINE INPUT ["prompt";] A$`; the statements begin in basic/files.asm, where
 ; the forms for a file are. The BIOS leaves the typed line in BUF with a 0 behind it, HL on the comma in front of it
@@ -353,27 +353,3 @@ MCL_PART        defl    31
 ms_strini_ent:                              ; $6627: STRINI
                 jp      ms_strini
 
-; --- mul16x16_32: HL(multiplicand, unsigned) * DE(multiplier, unsigned) ----
-; -> 32-bit unsigned product in DE:HL (high:low). Classic shift-double-and-add
-; over 16 iterations, MSB-first on the multiplier. The accumulator lives in
-; DE:HL, the multiplier shifting out of DE's top as the product shifts in.
-; Keeps BC; A = 0 on return.
-mul16x16_32:
-                push    bc                  ; C = the caller's sign: kept
-                ld      b,h
-                ld      c,l                 ; BC = multiplicand
-                ld      hl,0                ; DE:HL = accumulator; DE = multiplier
-                ld      a,16
-m32_lp:
-                add     hl,hl
-                rl      e
-                rl      d                   ; CF = the next multiplier bit
-                jr      nc,m32_skip
-                add     hl,bc
-                jr      nc,m32_skip
-                inc     de                  ; carry into the high word
-m32_skip:
-                dec     a
-                jr      nz,m32_lp
-                pop     bc
-                ret

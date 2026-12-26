@@ -2439,6 +2439,8 @@ evidence/calc_tpa_probe.py	f321b4c35773				n/a
 evidence/calculus_regs.out	617cdb8d2c22	scratchpad/screen_timeline.py			stated	file
 evidence/calculus_timeline.out	617cdb8d2c22	screen_timeline.py			inferred	cite:todo/open/D-DISKRUN.md
 evidence/callfmt_lowmem.out	28ba70613fd4				unknown	
+evidence/callregs_probe.out		evidence/callregs_probe.py			stated	file
+evidence/callregs_probe.py					n/a	
 evidence/callsystem_after.out	aa2385286106				unknown	
 evidence/callsystem_cells.out	aa2385286106				unknown	
 evidence/callsystem_gate_noseed.out	aa2385286106				unknown	
@@ -3579,6 +3581,8 @@ evidence/iffread_journal_seed.out	01503928f7c4				unknown
 evidence/ifgoto_after.out	d43b2bd398d6				unknown	
 evidence/ifgoto_run.out	d43b2bd398d6	ifgoto_probe.py			inferred	cite:docs/TODO-done.md
 evidence/ifsem_knives.py	0fe1b2805822				n/a	
+evidence/imult_probe.out		evidence/imult_probe.py			stated	file
+evidence/imult_probe.py					n/a	
 evidence/initio_cf.out	d5a7316d5008				unknown	
 evidence/initio_run4.out	d5a7316d5008	make initio-acceptance			inferred	cite:docs/TODO-done.md
 evidence/initslot_probe.py	6365bc1c840e				n/a	
@@ -4402,6 +4406,9 @@ evidence/playlong_probe.py	06b43d371893				n/a
 evidence/playmml_probe.py	9fe552e453c7				n/a	
 evidence/plaympend_measure.bas	fad8757d358b				n/a	
 evidence/playmusicf_probe.py	3eb2e3f23108				n/a	
+evidence/playnlen_measure.bas					n/a	
+evidence/playnlen_measure.out		the program evidence/playnlen_measure.bas from disk, its printer output			stated	file
+evidence/playnlen_probe.bas					n/a	
 evidence/playnote_probe.py	9fe552e453c7				n/a	
 evidence/playnote_run.out	fc86b2c11a3e				unknown	
 evidence/playop_knives.py	789fd5ba98cd				n/a	
@@ -5157,8 +5164,8 @@ evidence/trapsvc_probe.py	051630fd66d1				n/a
 evidence/trapsvc_screen.py	051630fd66d1				n/a	
 evidence/trapsvc_six.out	051630fd66d1				unknown	
 evidence/trapsvc_six_zb.out	051630fd66d1	evidence/trapsvc_screen.py			inferred	cite:docs/archive/spec-basic-trapsvc.md
-evidence/trcall_probe.out		evidence/trcall_probe.py		Panasonic_FS-A1GT	stated	file
-evidence/trcall_probe.py					n/a	
+evidence/trcall_probe.out	6cdb45b63a39	evidence/trcall_probe.py		Panasonic_FS-A1GT	stated	file
+evidence/trcall_probe.py	6cdb45b63a39				n/a	
 evidence/trdiskboot.py	c4190f6cf33c				n/a	
 evidence/trnew_recheck.py	482a8ca9664a				n/a	
 evidence/trptbl_probe.out	705a178478f1	evidence/trptbl_probe.py			inferred	name

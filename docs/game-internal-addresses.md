@@ -37,6 +37,8 @@ work-area cells in, the same out) and given its own entry at that address
 | Demonia | $72E9, $72D4 | BASIC ROM | reads its tape through them, per block and per byte |
 | A View to a Kill | $73E5 | BASIC ROM | the PLAY statement's body |
 | Head over Heels | $4EF8 | BASIC ROM | reached by a `ret` from the game's own code |
+| Animal Land | $3193 | BASIC ROM | IMULT, published in the MSX2 Technical Handbook: HL = DE times HL |
+| MSX-FAN Fandom Library 1, 2, 3 | $6B9C, $6C1C, $4253, $6AFA, $4AFF | BASIC ROM | a CALL statement and a device of the cartridge's own, which load programs in tokens |
 | Buzz Off, Shark Hunter | $0D12 | BIOS | the reference's keyboard scan |
 
 ## Recorded, not supported

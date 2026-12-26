@@ -104,6 +104,15 @@ nf_scale0:
                 ld      (NF_EXP),a
                 ret
 
+; IMULT, the math pack's published entry: HL := DE times HL, two integers, FACTYP 2. Past the integers the product is in DAC, as `*`
+; gives it: 32768 a single, anything else a double. Page 0 alone, as a cartridge that calls it can have page 1.
+; Evidence: evidence/imult_probe.py.
+                ds      $3193 - $, $00
+                call    set_factyp2
+                call    opi_times
+                ex      de,hl
+                ret
+
 nf_big:                                         ; 1E14 and up: `%` and the number as PRINT shows it, without its sign
                 ld      hl,DAC
                 res     7,(hl)
