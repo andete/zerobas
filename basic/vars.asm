@@ -64,7 +64,8 @@ lnr_next:
                 pop     hl
                 ret     c
                 push    hl                  ; its end, if no digit follows
-                call    skip_spaces
+                dec     hl
+                rst     $10
                 sub     '0'
                 cp      10
                 jr      nc,lnr_end
@@ -372,6 +373,11 @@ STR_EMPTY:      db      0                   ; a shared empty-string descriptor
 ; The variables go too: it ends in vars_reset.
 ; Clobbers A, BC, HL.
 clear_vars:
+                ; Disarm the event traps too: an armed ON INTERVAL trap does not
+                ; fire after CLEAR on the VG-8020. trap_init already runs on cold boot and RUN, so this adds NEW
+                ; and CLEAR and is idempotent on the others.
+                ; Evidence: evidence/clrarm_probe.py.
+                call    trap_init
                 ; Evidence: docs/spec-basic-direct-ctrl.md §4.
                 ; Empty the FOR and GOSUB frame stacks. There are exactly four
                 ; call sites (cold boot in interp.asm init, RUN, NEW, CLEAR) and
@@ -380,17 +386,11 @@ clear_vars:
                 ; typed line. One call empties the whole pool from STKTOP
                 ; down, which CLEAR has moved before it comes here
                 ; (docs/control-stack.md §1).
-                call    ctl_reset
-                ; Disarm the event traps too: an armed ON INTERVAL trap does not
-                ; fire after CLEAR on the VG-8020. trap_init already runs on cold boot and RUN, so this adds NEW
-                ; and CLEAR and is idempotent on the others.
-                ; Evidence: evidence/clrarm_probe.py.
-                call    trap_init
+                call    ctl_reset           ; HL = 0
                 ; CLEAR in direct mode, then CONT, is `Can't CONTINUE` on the
                 ; VG-8020 and the CF-3300. Every caller ends the CONT resume
                 ; point, so it is dropped here once (NEW keeps its own store
                 ; because LOAD reaches new_prog without passing through here).
-                ld      hl,0
                 ld      (OLDTXT),hl
                 ld      hl,DEFTBL           ; reset every letter's default type
                 ld      b,26                ; to DOUBLE (8) -- DEFINT/SNG/DBL/STR are

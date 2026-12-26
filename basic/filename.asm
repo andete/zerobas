@@ -9,7 +9,8 @@
 
 ; str_arg -- the string expression at HL. Out: HL = its text, A = E = the length, TEMP2 = the text behind the expression.
 str_arg:
-                call    skip_spaces
+                dec     hl
+                rst     $10
                 call    str_eval
                 ld      (TEMP2),hl
                 ld      hl,(STRPTR)

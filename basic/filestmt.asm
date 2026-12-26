@@ -43,7 +43,8 @@ opn_mode:
                 inc     hl
 opn_as:
                 push    de                  ; [D = the device, E = the mode]
-                call    skip_spaces
+                dec     hl
+                rst     $10
                 call    upcase
                 cp      'A'
                 jr      nz,opn_wrong
@@ -83,7 +84,8 @@ fnu_num:
 ex_close:
                 jr      z,cls_all
 cls_next:
-                call    skip_spaces
+                dec     hl
+                rst     $10
                 call    file_num
                 push    hl
                 jr      z,cls_done          ; CLOSE #0 does nothing
@@ -154,7 +156,8 @@ sav_list:
 ; opt_letter -- the letter in A behind a comma, and the end of the statement; anything else is a Syntax error. DE kept.
 opt_letter:
                 ld      b,a
-                call    skip_spaces
+                dec     hl
+                rst     $10
                 cp      b
                 jp      nz,err_syntax
                 inc     hl

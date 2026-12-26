@@ -119,14 +119,6 @@ mc_add:
                 add     hl,de
                 ret
 
-ld_arg:         ld      de,ARG
-                jr      cpy8
-ld_dac:         ld      de,DAC
-cpy8:                                       ; (DE) := (HL), 8 bytes; HL and DE past them, BC = 0
-                ld      bc,8
-                ldir
-                ret
-
 ; --- SQR: Illegal function call below 0. Five steps y := y + (x/y - y)/2 from (x + 1)/2, on x brought to .1..10; the last step adds a small part to y,
 ; so a square's root is exact ---------------------------------------------------------
 fn_sqr:

@@ -82,7 +82,10 @@ errors table rest on the earlier measurements cited under "What we found", not o
 - **The target can be an array element**: `MID$(A$(1),1,2)="XY"` works.
 - **A string that came from `READ` is copied before it is changed**, so the
   `DATA` line in the program is left as it was.
-- **A space before the `=`** is allowed.
+- **A space before the `=`** is allowed, and so are spaces around the arguments; but the
+  `(` must stand right behind the word: `MID$ (A$,2)="X"` is a `Syntax error`, on the VG-8020
+  and the NMS 8250 as well ([`blankcomma_measure.bas`](../../evidence/blankcomma_measure.bas),
+  `make argspace-acceptance`).
 
 ### Errors
 

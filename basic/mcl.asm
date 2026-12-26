@@ -143,7 +143,7 @@ mcl_x:
                 ld      c,1
                 push    bc
                 push    ix
-                call    stk_room  ; Out of memory, if X goes too deep
+                call    stk_guard           ; Out of memory, if X goes too deep
                 call    mcl_string
                 pop     ix
                 jp      mcl_next
@@ -201,7 +201,7 @@ mcl_digit:
 mcl_var:
                 call    mcl_name
                 push    ix
-                call    gfx_eval_int16
+                call    eval_int16_checked
                 pop     ix
                 ret
     ENDIF
@@ -911,7 +911,7 @@ pl_tk_given:
                 ld      h,0
                 ld      d,h
                 ld      e,(ix+PLV_TEMPO-PLV_IX)
-                call    mul16
+                call    mul16x16_32
                 ld      b,h
                 ld      c,l
                 ld      de,12000

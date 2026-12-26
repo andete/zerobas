@@ -126,6 +126,12 @@
         and a block that is only jumped to stands behind one of its jumps where that fits. 95 bytes less. Total 22,847 bytes.
         The assembler now needs two passes, so its listing has one; `pin-check` takes that (it had stopped measuring, and one expectation was out of date).
         Not done: storing the error texts' repeated words once (about 70 bytes); a program's own H.ERRF handler finds plain text at HL, as on the references.
+      ✅ **STEP 3, ONE ROUTINE PER JOB 2026-12-26**: routines that did what another one does are gone: the copies of eight bytes, the two
+        16-bit negations, two multiplications, two stack checks, two address checks, `INTERVAL`'s own table search, the start-up's second
+        memory set-up, `SWAP`'s exchange loop, and the brackets read by hand where `SYNCHR` reads them. 207 bytes less. Total 22,640 bytes.
+        One fault came out of it: a blank between a line number and its comma (`ON 2 GOTO 80 , 70`) was a Syntax error; and
+        `STRIG (1) ON` and `MID$ (A$,2)=` were taken where the references report one. `make argspace-acceptance` has the rows,
+        recorded on the VG-8020 (evidence/blankcomma_measure.bas).
       ➡️ Step 2 is done but for `KEY(n)`'s traps, which work as on MSX1. The turbo R's `CALL PAUSE`, `CALL PCMPLY` and `CALL PCMREC`
         belong to the MSX-MUSIC ROM (evidence/basic_where_turbor.out), so they take no room here;
         C-BIOS's music ROM does not have them yet.

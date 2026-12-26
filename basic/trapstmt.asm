@@ -21,8 +21,7 @@
     ENDIF
 
 ; --- INTERVAL ON | OFF | STOP ---------------------------------------------------
-ex_interval:
-                call    skip_spaces         ; A = (HL)
+ex_interval:                                    ; A = (HL)
                 call    tt_onoff            ; A = the ZTS_ state, DE = past the sub-keyword
                 ld      hl,ZTRAP+ZTI_INTERVAL*ZTRAP_ENTSZ
                 jp      trap_state_done     ; set_state, then the rest of the line

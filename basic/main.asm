@@ -63,33 +63,6 @@ BASIC_ORG:      equ     $2BEC
 ; See basic/keytrap.asm.
                 include "basic/keytrap.asm"
 
-; ===========================================================================
-; Stack room inside an expression, per site (docs/spec-basic-deepexpr-guard.md).
-; A deep expression near the memory edge must refuse with Out of memory (as the VG-8020) instead of
-; overwriting the arrays or crashing. This is the low-region half (the page-1 half is
-; at the end of this file).
-; ===========================================================================
-
-; --- stk_room: raise Out of memory unless there is room to recurse ------------
-; Returns CF set iff (the call site's SP - 2) > STREND + STK_EVAL_RESERVE, the
-; threshold stk_guard (basic/expr.asm) tests, so a recursion arm and a factor refuse
-; at the same byte; otherwise it raises. Preserves A, BC, DE, HL, IX, IY.
-; The -2 in the constant: stk_guard's `sbc` sees the site's SP-2, here it sees SP-4
-; (the return plus our pushed HL), so loading R-2 makes both tests mean
-; "site SP - 2 > STREND + R".
-; Evidence: evidence/deepexpr_probe.py.
-stk_room:
-                push    hl
-                push    bc
-                ld      bc,STK_EVAL_RESERVE-2   ; -2: our own pushed HL
-                ld      hl,(STREND)
-                add     hl,bc               ; CF = 0: STREND is far below $FF80
-                pop     bc                  ; (POP touches no flag)
-                sbc     hl,sp               ; CF iff SP is above it: room to recurse
-                pop     hl
-                ret     c
-                jp      out_of_memory       ; basic/program.asm
-
 ; outdo_dest: OUTDO's ($0018) destination, after its hook. With PRTFLG non-zero
 ; OUTDO prints through the printer arm (bios_outdlp, basic/biosfnk.asm), as the
 ; VG-8020 (TAB columns tracked in LPTPOS). PRTFLG 0 keeps pchar (the screen, or the
@@ -340,14 +313,6 @@ sub_first:
                                             ; and value are both 11. No PSG writer runs
                                             ; from the interrupt yet.
                 ret
-
-; ===========================================================================
-; Page-1 half of the per-site stack tests (docs/spec-basic-deepexpr-guard.md; the low
-; half, stk_room, is above __MEAS_LOW_END). Each
-; site below is reached by a call that replaces a call of the same size, so the
-; bodies live here, past the last pin.
-; ===========================================================================
-
 
 ; --- DSKI$(d,s): read sector s into the buffer; the VALUE is "" ------------------
 ; Reached from ev_optab; dsk_core is in the

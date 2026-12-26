@@ -68,14 +68,6 @@ ex_swap:
                 ld      b,a                 ; a type is also its size: 2, 3 (a string's descriptor), 4 or 8
                 ; What follows the two operands is the next statement's: `SWAP A,B,C` exchanges A and B, then is a Syntax
                 ; error, as on both references (docs/spec-basic-swap3.md).
-sw_xloop:
-                ld      a,(de)
-                ld      c,(hl)
-                ld      (hl),a
-                ld      a,c
-                ld      (de),a
-                inc     hl
-                inc     de
-                djnz    sw_xloop
+                call    mem_swap
                 pop     hl
                 ret

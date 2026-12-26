@@ -231,7 +231,8 @@ fn_arg_done:
                 cp      b
                 jp      c,err_illegal
                 ex      de,hl
-                call    skip_spaces
+                dec     hl
+                rst     $10
                 ex      de,hl
                 cp      (hl)
                 inc     hl
@@ -244,7 +245,8 @@ fn_syntax:
                 inc     de
 fn_body:
                 ex      de,hl
-                call    skip_spaces
+                dec     hl
+                rst     $10
                 cp      EQ_TOKEN
                 jr      nz,fn_noeq          ; a definition without `=` works
                 inc     hl

@@ -131,17 +131,6 @@ new_prog_quiet:
 ; scan; not on CLEAR, MAXFILES, a direct statement or a direct error.
 ; Every register is kept: a hook may clobber anything, and the call sites sit
 ; mid-routine with live registers.
-; --- layout_from_himem: MS-BASIC's memory layout below HIMEM ------------------
-; A stock disk ROM reads it (through H.RUNC) to rebuild the layout under the HIMEM it
-; lowers. As the VG-8020 has it at HIMEM $F380 and $DF95 alike: MEMSIZ = HIMEM - $218,
-; STKTOP = MEMSIZ - 200, SAVSTK = STKTOP - 2, FILTAB = MEMSIZ + 2. Out: HL = STKTOP.
-; Evidence: evidence/AE_hrunc_when.out, evidence/AE_nmshost_sysdata.out, evidence/stke_memman.out.
-layout_from_himem:
-                call    mem_boot
-                call    ctl_reset
-                inc     hl
-                inc     hl
-                ret
 hrunc:
                 push    hl
                 ld      hl,H_RUNC
@@ -243,11 +232,7 @@ pnum_fit:
                 ld      a,(LINLEN)
                 cp      c
                 ret     nc                  ; it fits
-                ld      a,13
-                rst     $18
-                ld      a,10
-                rst     $18
-                ret
+                jp      print_crlf
 
 ; MS-BASIC's file-name parse ($6A0E), which a disk ROM's FILES calls (CALBAS): the name is a string
 ; expression at HL; out as ms_fname (FILNAM, HL past the expression, A = D = the drive).
@@ -261,7 +246,6 @@ ms_namfil:                                  ; $6A0E
 ; A statement handler: page 1 is always BASIC's when it runs, and ex_on / ex_ff_stmt reach it by `jp`.
 ; --- STRIG(n) ON | OFF | STOP -----------------------------------------------------
 ex_strig_stmt:
-                rst     $10
                 rst     $08
                 db      '('
                 call    eval_byte_arg
@@ -394,7 +378,7 @@ arye_lp:
                 or      l
                 jr      z,arye_add
                 push    bc
-                call    mul16
+                call    mul16x16_32
                 pop     bc
 arye_add:
                 add     hl,bc
@@ -436,10 +420,9 @@ MCL_PART        defl    51
                 ds      $6B24 - $, $00
                 jp      ms_close_a          ; $6B24
 
-; Reached only from ex_on (basic/program.asm, page 1) by `jp c`.
+; Reached only from ex_on (basic/program.asm, page 1) by `jp z`.
 ; --- ON INTERVAL = <expr> GOSUB [<line>] -----------------------------------------
 ex_on_interval:
-                call    skip_spaces
                 rst     $08
                 db      EQ_TOKEN
                 call    eval_addr
@@ -483,12 +466,8 @@ evnf_not:
                 call    evnf_rel            ; DE / FAC = the comparison-level operand
                 call    get_int16_checked   ; -> int16 (else Overflow)
                 call    set_factyp2
-                ld      a,e
-                cpl
-                ld      e,a
-                ld      a,d
-                cpl
-                ld      d,a                 ; DE = ~DE, NOT's own complement
+                call    neg_de              ; NOT x = -x - 1
+                dec     de
                 ret
 
 ; the climber's entry at the relational level (expr.asm's ev_logic / ev_e shape: the
@@ -498,13 +477,11 @@ evnf_rel:
                 push    bc                  ; [sentinel]
                 jp      cl_opnd
 
-; init_ceil -- the start-up's second half, $7D31's routine: MS-BASIC's version line, which a disk ROM's
-; hand-over calls (CALBAS) before its own banner. HIMEM stays as it is, $F380 or what a disk ROM or a cartridge
-; left; interp.asm's bh_himem does the rest: the heap, the title, the key row; returns.
-init_ceil:
-                jp      bh_himem
-; mem_boot: the start-up's layout under HIMEM, 200 bytes of string space. Out: HL = STKTOP. It writes no zero word
-; there (ctl_reset): a disk ROM asks for the version line with its stack at STKTOP.
+; mem_boot: the start-up's layout under HIMEM, 200 bytes of string space. As the VG-8020 has it at HIMEM $F380 and $DF95
+; alike: MEMSIZ = HIMEM - $218, STKTOP = MEMSIZ - 200, SAVSTK = STKTOP - 2, FILTAB = MEMSIZ + 2. A disk ROM reads these at
+; H.RUNC to lay out the memory under the HIMEM it lowers. Out: HL = STKTOP. It writes no zero word there (ctl_reset): a disk
+; ROM asks for the version line with its stack at STKTOP.
+; Evidence: evidence/AE_hrunc_when.out, evidence/AE_nmshost_sysdata.out, evidence/stke_memman.out.
 mem_boot:
                 ld      a,(MAXF)
                 ld      bc,200
@@ -525,7 +502,8 @@ mem_boot:
 ; DAC (FAC is DAC, BCD). Any byte that continues no expression ends it (NAME's `AS`, COPY's `TO`).
 ; Clobbers A, BC, DE, IX.
 zb_frmevl:
-                call    skip_spaces               ; leading blanks skipped, as MS-BASIC's FRMEVL (`AS "B"`, `TO "B"`)
+                dec     hl                  ; leading blanks skipped, as MS-BASIC's FRMEVL (`AS "B"`, `TO "B"`)
+                rst     $10
                 or      a
                 jp      z,err_missop         ; nothing there: Missing operand, as MS-BASIC's FRMEVL
                 cp      ':'                 ; (`KILL` alone: 24 on the CF-3300)

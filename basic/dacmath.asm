@@ -92,10 +92,8 @@ dop_round:
                 jr      dop_done
 
 dad_take:                                   ; 0 + y
-                ex      de,hl               ; DE = DAC
                 ld      hl,ARG
-                ld      bc,8
-                ldir
+                call    ld_dac
                 jr      dop_done
 dad_far:
                 pop     af
@@ -210,15 +208,25 @@ dac_swap:
                 ld      hl,DAC
                 ld      de,ARG
                 ld      b,8
-dsw_lp:
+; mem_swap: the B bytes at HL and at DE change places. HL and DE end behind them. Clobbers A, B, C.
+mem_swap:
                 ld      a,(de)
                 ld      c,(hl)
                 ld      (hl),a
                 ld      a,c
                 ld      (de),a
-                inc     l
-                inc     e
-                djnz    dsw_lp
+                inc     hl
+                inc     de
+                djnz    mem_swap
+                ret
+
+; --- eight bytes from HL to ARG, to DAC, to DE. In page 0: a disk ROM adds and multiplies with itself in page 1. ---
+ld_arg:         ld      de,ARG
+                jr      cpy8
+ld_dac:         ld      de,DAC
+cpy8:                                       ; (DE) := (HL), 8 bytes; HL and DE past them, BC = 0
+                ld      bc,8
+                ldir
                 ret
 
 ; --- arg_shr: ARG's digits A places right (0..15), zeros in front; what passes the
@@ -285,8 +293,7 @@ fp_mul:
 fpm_take:                                   ; 16 of its digits; the first one may be 0
                 ld      hl,MP_ACC
                 ld      de,DAC+1
-                ld      bc,8
-                ldir
+                call    cpy8
                 jp      dad_nibble
 
 ; dop_lead: the result's lead byte, for * and /. A = its exponent byte (may be past the range),

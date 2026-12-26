@@ -20,8 +20,13 @@ str_arg_open:
                 call    ev_byte
                 pop     bc
                 ret
-; str_fit: HL = the descriptor of BC's a$, A = its length, E = n or the length if that is less.
-str_fit:
+; str_fitted: the `)`; HL = the descriptor of BC's a$, A = its length, E = n or the length if that is less.
+; The text behind the `)` is on the stack, for the caller to take off.
+str_fitted:
+                rst     $08
+                db      ')'
+                ex      (sp),hl
+                push    hl
                 ld      h,b
                 ld      l,c
                 call    str_resolve
@@ -32,18 +37,12 @@ str_fit:
                 ret
 str_fn_left:
                 call    str_arg_open
-                rst     $08
-                db      ')'
-                push    hl                  ; [the text]
-                call    str_fit
+                call    str_fitted
                 xor     a
                 jr      str_cut
 str_fn_right:
                 call    str_arg_open
-                rst     $08
-                db      ')'
-                push    hl                  ; [the text]
-                call    str_fit
+                call    str_fitted
                 sub     e                   ; the start = the length - the count
 str_cut:                                    ; A = the start, E = the count
                 ld      d,a
@@ -89,11 +88,8 @@ sfm_count:                                  ; E = n behind its `,`; none: 255, n
                 ret
 
 ; ctl_reset -- no FOR and no GOSUB: SAVSTK is at the stack's bottom, the zero word under STKTOP that ends every search,
-; as on the references. No FN call is running either (the string collector walks PRMSTK's chain). Out: HL = (SAVSTK), A = 0.
+; as on the references. No FN call is running either. Out: HL = 0, A = 0.
 ctl_reset:
-                ld      hl,0
-                ld      (PRMSTK),hl
-                ld      (PRMLEN),hl
                 ld      hl,(STKTOP)
                 xor     a
                 dec     hl
@@ -101,6 +97,11 @@ ctl_reset:
                 dec     hl
                 ld      (hl),a
                 ld      (SAVSTK),hl
+; fn_none -- no FN call is running (the string collector walks PRMSTK's chain). Out: HL = 0. A stays.
+fn_none:
+                ld      hl,0
+                ld      (PRMSTK),hl
+                ld      (PRMLEN),hl
                 ret
 
 ; --- raise_now: A = an ERR number -> raise it. Errors are raised where they are found, so of two faults in a statement the

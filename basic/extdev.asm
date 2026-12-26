@@ -97,11 +97,7 @@ exc_ptr:
                 push    bc
                 push    de
                 push    hl
-                inc     hl
-                inc     hl
-                inc     hl
-                inc     hl
-                ld      a,(hl)
+                call    blk_dev             ; its number + 4, so the same low two bits, and the rest one more
                 ld      b,a
                 and     3
                 ld      (DEVICE),a
@@ -109,7 +105,7 @@ exc_ptr:
                 rrca
                 rrca
                 and     $3F
-                add     a,low SLTATR        ; slt_slot looks at L only
+                add     a,(low SLTATR) - 1  ; slt_slot looks at L only
                 ld      l,a
                 ld      a,6
                 call    slt_word
@@ -156,15 +152,8 @@ fn_fpos:
                 jr      z,fps_hook
                 ld      c,2                 ; ext_fn asks 18 - C
                 call    ext_fn
-                push    hl
-                inc     hl
-                inc     hl
-                inc     hl
-                inc     hl
-                ld      a,(hl)
-                pop     hl
-                cp      $FC
-                jp      nc,err_illegal
+                call    blk_dev
+                jp      c,err_illegal       ; a built-in device
 fps_hook:
                 ld      (DAC+2),de          ; the number in DAC, as LOF and LOC have it
                 call    set_factyp2

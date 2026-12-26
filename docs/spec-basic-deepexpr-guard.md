@@ -6,7 +6,8 @@ SPDX-License-Identifier: BSD-2-Clause
 # Stack room inside an expression, per site (D-DEEPEXPR)
 
 > **Since 2026-12-25** the evaluator holds per construct what the references hold ([spec-basic-frelive.md](spec-basic-frelive.md)), so the
-> costs per level in §5.3 are those of the earlier builds; the routine names below are of 2026-10-20.
+> costs per level in §5.3 are those of the earlier builds; the routine names below are of 2026-10-20. One
+> routine is left of `stk_room` and `stk_guard`, which tested the same: `stk_guard` (basic/expr.asm).
 
 Status: **BUILT 2026-10-20 (D-DEEPEXPR): §10 steps 1 and 2 -- `stk_room`, R1-R3,
 R5, `sh_go_g` with P1-P3, `sp_ceil` -- with `STK_EVAL_RESERVE` still 128. Host

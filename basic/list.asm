@@ -75,8 +75,7 @@ list_walk:
                 rst     $18
                 pop     hl
                 call    list_body
-                call    print_string
-                call    print_crlf
+                call    print_msg
                 pop     bc
                 pop     hl
                 jr      list_walk

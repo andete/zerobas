@@ -190,7 +190,8 @@ curlin_direct:
                 ret
 ; skipsp_test -- skip spaces at (HL); A = the first non-space char, Z iff it is the terminator.
 skipsp_test:
-                call    skip_spaces
+                dec     hl
+                rst     $10
                 or      a
                 ret
 
@@ -702,9 +703,7 @@ ms_makint:
                 ; skips spaces, and `MID$(A$,2) ="X"` must be accepted. The other
                 ; separators need no skip: str_target_parse and eval leave HL past
                 ; trailing spaces.
-ex_mid_stmt:                                ; HL on the selector byte, from ex_ff_stmt
-                rst     $08                 ; must be MID$; any other $FF here is no statement
-                db      MIDD_TOKEN
+ex_mid_stmt:                                ; HL behind the token, from ex_ff_stmt
                 rst     $08
                 db      '('
                 call    req_letter          ; a target that is not a name is Syntax error
@@ -775,14 +774,9 @@ ms_todbl_ent:                               ; $3042
 ; HL = the string. Clobbers everything.
 mid_own:
                 push    hl
-                inc     hl
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)
-                ld      hl,(VARTAB)
-                rst     $20
+                call    desc_in_text
                 pop     hl
-                ret     c                   ; its text is above the program
+                ret     nz
                 ld      d,h
                 ld      e,l
                 jp      str_store
@@ -829,11 +823,9 @@ radix_text:
 sfr_digit:
                 ld      a,l
                 and     c
-                add     a,'0'
-                cp      '9'+1
-                jr      c,sfr_put
-                add     a,'A'-'9'-1
-sfr_put:
+                cp      10                  ; 0..15 to `0`..`9`, `A`..`F`, by a decimal subtraction
+                sbc     a,$69
+                daa
                 dec     de
                 ld      (de),a
                 ld      b,c                 ; the next digit down: as many shifts as mask bits

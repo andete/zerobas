@@ -28,7 +28,7 @@ init:
                 ; nothing live.
                 ; Stack position as on the VG-8020 (measured there).
                 ds      $401C - $, $00              ; run through
-                call    layout_from_himem
+                call    mem_boot
                 push    hl
                 call    clear_vars          ; deterministic variable table; writes a zero word below STKTOP
                 pop     hl
@@ -98,16 +98,11 @@ ie_go:
                 call    new_prog_quiet      ; empty stored program; no H.STKE yet -- it
                                             ; comes after the banner
                 call    hrunc               ; the cold start's H.RUNC, after the scan (as the VG-8020)
-                ; A disk ROM that lowered HIMEM rebuilt the layout through H.RUNC,
-                ; or did not: STKTOP not below HIMEM any more -> rebuild it here.
-                ; Either way the rest of the start-up runs on a stack below what the
-                ; disk ROM now owns (repl takes SP from SAVSTK after that).
-                ld      hl,(STKTOP)
-                ld      de,(HIMEM)
-                or      a
-                sbc     hl,de
-                call    nc,layout_from_himem
-                ld      sp,(SAVSTK)         ; 2 under STKTOP: ctl_reset puts a zero word there
+                ; The layout again: a disk ROM or a cartridge may have lowered HIMEM. The rest of the start-up
+                ; runs on a stack below what it now owns.
+                call    mem_boot
+                ld      sp,(SAVSTK)         ; 2 under STKTOP, for the zero word is there that ends the search for a frame
+                call    ctl_reset
                 ; HIMEM stays as the start-up left it: $F380 from C-BIOS, or lower when
                 ; a disk ROM or a cartridge keeps RAM for itself. mem_layout (basic/main.asm)
                 ; keeps BASIC below the disk ROM's cells when CLEAR raises HIMEM.
@@ -125,9 +120,9 @@ MCL_PART        defl    10
     ENDIF
                 ds      $409B - $, $00
 readyr:         jp      repl                ; $409B
-; bh_himem -- init_ceil's tail (basic/files.asm): the layout below HIMEM, the version line and the function-key
-; line. Returns to init_ceil's caller.
-bh_himem:
+; init_ceil -- the start-up's second half, $7D31's routine: MS-BASIC's version line and the function-key line, which a disk
+; ROM's hand-over calls (CALBAS) before its own banner. HIMEM stays as it is, $F380 or what a disk ROM or a cartridge left.
+init_ceil:
                 call    mem_boot            ; the layout below it
     IF DEFINED MSX2_BASIC
                 ld      ix,$0189            ; SETSCR: the screen as SET SCREEN keeps it, the key line, the version
@@ -144,7 +139,6 @@ startup_screen:
 ; the title and the prompt.
 ; Evidence: evidence/bootorder_probe.out.
 boot_main:
-                call    mem_boot
     IF DEFINED MSX2_BASIC
                 ld      a,12                ; an MSX2 starts the program on an empty screen
                 rst     $18                 ; OUTDO
@@ -266,10 +260,11 @@ req_operand:
 
 STMT_TABLE_ROWS equ     LOCATE_TOKEN - END_TOKEN + 1   ; the dense keyword-token range $81..$D8, one dw row each
 
-; --- skip_comma: Z when HL is on a comma, and HL goes behind it --------------
-; HL is where a value or a variable ended, which is past any spaces. NZ: A = the character, HL still on it.
+; --- skip_comma: Z when a comma is next, and HL goes behind it --------------
+; Blanks in front of it are skipped, comma or not. NZ: A = the character there. Clobbers A.
 skip_comma:
-                ld      a,(hl)
+                dec     hl
+                rst     $10
                 cp      ','
                 ret     nz
                 inc     hl
@@ -626,9 +621,7 @@ raise_error:
                 ; name reading a dead slot. Free of register cost: record_errline
                 ; clobbers A anyway and rerr_msg below reloads it from (ERRFLG).
                 ; Evidence: evidence/deffn_knives.py.
-                ld      hl,0
-                ld      (PRMLEN),hl
-                ld      (PRMSTK),hl         ; and the saved ones went with the stack
+                call    fn_none             ; (the saved ones went with the stack)
                 call    record_errline
 ; --- raise_again: the trap decision, ERRFLG and ERRLIN already set. `ON ERROR GOTO 0` inside a handler
 ; raises the error that entered it again and enters here: ERR and ERL stay the original ones. The trap is taken

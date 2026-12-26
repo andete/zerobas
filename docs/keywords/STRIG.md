@@ -41,7 +41,10 @@ STRIG(<numeric expression>) ON|OFF|STOP  (a statement, for ON STRIG GOSUB)
 - **As a statement**, `STRIG(n) ON`, `OFF` and `STOP` switch the trap that
   `ON STRIG GOSUB` installs, so a press can jump to a subroutine while the
   program runs. A bare `STRIG(0)` as a statement is `Syntax error` and
-  `STRIG(5) ON` is `Illegal function call`. The trap's own rules are in
+  `STRIG(5) ON` is `Illegal function call`. The `(` must stand right behind the
+  word here: `STRIG (1) ON` is a `Syntax error`, on the VG-8020 and the NMS 8250 as well
+  ([`blankcomma_measure.bas`](../../evidence/blankcomma_measure.bas),
+  `make argspace-acceptance`). The function takes a blank there. The trap's own rules are in
   [spec-traps-t2-strig.md](../spec-traps-t2-strig.md).
 
 | you write | you get |
@@ -94,6 +97,8 @@ because its rows need a key held or a button pressed.
 - **The statement form followed two days later** (2026-07-25, with the
   `ON STRIG GOSUB` trap). Until then `STRIG(1) ON` was a `Syntax error` here,
   while the VG-8020 accepts it.
+- **`STRIG (1) ON`, with a blank, was accepted here** (until 2026-12-26), where the
+  references report a `Syntax error`.
 - **Joystick buttons could not be tested until 2026-09-26** (D-RIGFW). The
   emulator the tests run on offers no way to press a joystick button from a
   script, and the idle 0 is also what a `STRIG` that does nothing returns. A

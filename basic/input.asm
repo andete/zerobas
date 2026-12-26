@@ -69,7 +69,8 @@ lin_console:
 ; printed first.
 ; Evidence: evidence/inputcomma_measure.out.
 inp_prompt:
-                call    skip_spaces
+                dec     hl
+                rst     $10
                 cp      '"'
                 ret     nz
                 inc     hl                  ; past the opening quote
@@ -81,7 +82,8 @@ ipr_scan:
                 inc     hl
                 cp      '"'
                 jr      nz,ipr_scan
-                call    skip_spaces
+                dec     hl
+                rst     $10
                 rst     $08
                 db      ';'
                 ex      (sp),hl
@@ -338,9 +340,7 @@ ms_strini_ent:                              ; $6627: STRINI
 
 ; --- mul16x16_32: HL(multiplicand, unsigned) * DE(multiplier, unsigned) ----
 ; -> 32-bit unsigned product in DE:HL (high:low). Classic shift-double-and-add
-; over 16 iterations, MSB-first on the multiplier; extends expr.asm's mul16 (which
-; keeps only the low 16 bits) to the full width, needed to detect MSX-signed 16-bit
-; multiply overflow exactly rather than by wraparound. The accumulator lives in
+; over 16 iterations, MSB-first on the multiplier. The accumulator lives in
 ; DE:HL, the multiplier shifting out of DE's top as the product shifts in.
 ; Keeps BC; A = 0 on return.
 mul16x16_32:

@@ -57,14 +57,13 @@ str_eval_maybe_inputd:
                 call    eval_byte_arg
                 push    af                  ; [n]: each INPUT$ keeps its own count,
                                             ; across the channel eval below
-                call    skip_comma          ; Z iff ','; skips spaces first
+                call    skip_comma
                 jr      z,sid_filef
                 ; `)` here is the console form (`A$=INPUT$(1)` reads a key on both
                 ; references). It reuses the file form's loop: with PTRFIL 0
                 ; sid_byte takes a key. No file, so no fch_check.
-                cp      ')'
-                jp      nz,err_syntax        ; anything else after the count: Syntax error
-                inc     hl                  ; HL past ')'
+                rst     $08
+                db      ')'
                 pop     af                  ; n
                 ld      de,(PTRFIL)
                 push    de                  ; [PTRFIL], as for a file
@@ -76,7 +75,8 @@ sid_filef:
                 ; The `#` is optional and spaces may follow the comma (the documented
                 ; form is INPUT$(n[,[#]f])); the CF-3300 reads the file for
                 ; `INPUT$(5,1)` and `INPUT$(5, #1)`.
-                call    skip_spaces
+                dec     hl
+                rst     $10
                 call    file_num
                 rst     $08
                 db      ')'

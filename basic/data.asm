@@ -63,7 +63,8 @@ di_quoted:
                 inc     b
                 jr      di_quoted
 di_quote_end:
-                call    skip_spaces         ; `DATA "A" ,7` is fine, `DATA "A"X` is not
+                dec     hl                  ; `DATA "A" ,7` is fine, `DATA "A"X` is not
+                rst     $10
                 call    di_ends
                 ret     z
                 jp      rdi_bad

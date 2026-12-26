@@ -20,7 +20,7 @@ ex_circle:
                 call    coord_first
                 rst     $08
                 db      ','
-                call    gfx_eval_int16
+                call    eval_int16_checked
                 res     7,d
                 ld      (GXPOS),de          ; r
                 push    hl

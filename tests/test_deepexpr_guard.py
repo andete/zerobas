@@ -10,8 +10,8 @@ every expression-time string-heap op, and caps an allocation's ceiling at the li
 SP. This file drives each of those pieces on the host Z80, placing the "arrays"
 (STREND) right under the stack the way tests/test_control_flow.py pokes the pool:
 
-  U1  stk_room: its threshold equals stk_guard's to the byte, both sides of it;
-      registers preserved; Out of memory only on a refusal.
+  U1  stk_guard: refuses from one STREND on, not a byte below it; A, DE and HL
+      preserved; Out of memory only on a refusal.
   U3  per caller: str_temp_alloc and a snapshot raise ERR 7 (not 14); INSTR and
       FRE("") are right with room and raise without (P3).
   U4  the recursion arms: a 40-deep string paren, a 20-deep LEFT$ source nest and
@@ -129,10 +129,8 @@ def run():
     LOOSE = 0x9100          # STREND far below the stack: every test passes
 
     # ------------------------------------------------------------------
-    print("# --- U1 stk_room: stk_guard's threshold, non-dropping ---")
-    # Both called from a 1-instruction RAM stub so the call site's SP is the same:
-    # `call <guard>` / `ret`. stk_guard DROPS its frame on a refusal and leaves
-    # through ev_f_raise, which raises.
+    print("# --- U1 stk_guard: its threshold ---")
+    # Called from a 1-instruction RAM stub, so the call site's SP is known.
     def stub_call(target):
         a = s[target]
         m.poke(STUB, bytes([0xCD, a & 0xFF, a >> 8, 0xC9]))
@@ -147,18 +145,16 @@ def run():
                 return c, cpu
         return None, None
 
-    t_room, _ = threshold("stk_room")
     t_guard, _ = threshold("stk_guard")
-    check(f"stk_room refuses from STREND ${t_room or 0:04X}, stk_guard from "
-          f"${t_guard or 0:04X} -- the same byte", t_room is not None and t_room == t_guard)
-    # the boundary itself, both sides, with every register watched
-    stub_call("stk_room")
-    for c, want_ok in ((t_room - 1, True), (t_room, False)):
+    check(f"stk_guard refuses from STREND ${t_guard or 0:04X}", t_guard is not None)
+    # the boundary itself, both sides, with the registers watched
+    stub_call("stk_guard")
+    for c, want_ok in ((t_guard - 1, True), (t_guard, False)):
         fresh(c)
         cpu = m.call(STUB, a=0x42, bc=0x9ABC, de=0x5678, hl=0x1234)
-        kept = cpu.bc == 0x9ABC and cpu.de == 0x5678 and cpu.hl == 0x1234
+        kept = cpu.de == 0x5678 and cpu.hl == 0x1234
         if want_ok:
-            check("one byte above it: CF set, A/BC/DE/HL kept, ERR 0",
+            check("one byte above it: CF set, A/DE/HL kept, ERR 0",
                   carry(cpu) and kept and cpu.a == 0x42 and m.raised == 0,
                   f"CF={carry(cpu)} A={cpu.a} ERR={m.raised}")
         else:

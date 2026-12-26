@@ -38,6 +38,10 @@ statements, which fall into two families:
 | `ON STOP GOSUB l` | run a line instead of stopping on Ctrl-STOP | [`STOP`](STOP.md) |
 | `ON INTERVAL=n GOSUB l` | run a line every n frames | this page, below |
 
+Blanks may stand on both sides of a comma in any of these lists:
+`ON N GOTO 80 , 70`
+([`blankcomma_measure.bas`](../../evidence/blankcomma_measure.bas), `make argspace-acceptance`).
+
 The five interrupt traps share one model: `ON … GOSUB` **arms** the trap, a
 separate statement (`KEY(n) ON`, `STRIG(n) ON`, `SPRITE ON`, `STOP ON`,
 `INTERVAL ON`) **enables** it, and `… OFF` disables it; the handler ends with
@@ -131,6 +135,10 @@ The other `ON` statements' differences, if any, are on their pages.
 
 ## What we found, and how
 
+- **A blank between a line number and the comma behind it was a `Syntax error`** here
+  (fixed 2026-12-26): `ON 2 GOTO 80 , 70`, and the lists of the traps too. The VG-8020 and
+  the NMS 8250 take it. Found while the routine that reads a comma was made shorter: it
+  skips the blanks itself now.
 - **`INTERVAL` was first recorded as an MSX2 feature, and that was wrong**
   (2026-07-24, corrected two days later). The test that looked for it searched
   the keyword table, where `INTERVAL` never is; it is built from `INT` and

@@ -460,33 +460,24 @@ ret_found:
                 sub     GOSUB_TOKEN
                 ld      a,3                 ; RETURN without GOSUB: the end of the stack, a zero
                 jp      nz,raise_error
-                inc     hl
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)              ; the trap's entry, or 0
-                inc     hl
-                push    hl
-                ex      de,hl
+                pop     bc                  ; BC = RETURN's own text
+                ld      sp,hl               ; the frame is on this stack, and it goes: nothing below it is needed any more
+                inc     sp
+                pop     hl                  ; the trap's entry, or 0
                 ld      a,h
                 or      l
                 call    nz,trap_return_check
-                pop     hl
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)              ; DE = the line
-                inc     hl
-                ld      c,(hl)
-                inc     hl
-                ld      b,(hl)              ; BC = where to go on
-                inc     hl
-                ld      (SAVSTK),hl
-                pop     hl
+                pop     de                  ; DE = the line
+                pop     hl                  ; where to go on
+                ld      (SAVSTK),sp
+                push    hl
+                ld      h,b
+                ld      l,c
                 dec     hl
                 rst     $10                 ; Z iff the statement ends here
                 jp      nz,ex_goto
                 ld      (CURLIN),de
-                ld      h,b
-                ld      l,c
+                pop     hl
                 jp      go_stmt
 
 ; --- var_store_val: the number in hand into the value field at HL, in type A (2, 4 or 8) ---
@@ -610,7 +601,7 @@ nx_have:
 nx_real:
                 push    af
                 push    de
-                call    nx_arg              ; ARG := the step
+                call    ld_arg              ; ARG := the step
                 pop     de
                 pop     af
                 push    hl                  ; [the limit]
@@ -637,7 +628,7 @@ nx_put:
                 ld      hl,DAC
                 ldir
                 pop     hl
-                call    nx_arg              ; ARG := the limit
+                call    ld_arg              ; ARG := the limit
                 push    hl                  ; [the line]
                 call    fp_cmp
 nx_test:                                    ; A = 1 / 2 / 4: the variable <, =, > the limit
@@ -664,12 +655,6 @@ nx_end:
                 jp      z,nx_comma
                 jp      go_stmt
 
-; nx_arg: ARG := the double at HL; HL goes behind it. Clobbers BC, DE.
-nx_arg:
-                ld      de,ARG
-                ld      bc,8
-                ldir
-                ret
 
 ; --- ex_restore: RESTORE [<line>] --------------------------------------------
 ; Set the DATA position to the program start, or to a given line. The optional
@@ -716,8 +701,10 @@ ex_on:
                 ld      bc,5*256 + (low (ZTRAP+ZTI_STRIG0*ZTRAP_ENTSZ+1))
                 cp      STRIG_TOKEN
                 jr      z,on_event
-                call    iv_match            ; INTERVAL is no word of its own; CF = 0 leaves HL
-                jp      c,ex_on_interval
+                inc     hl
+                call    iv_match            ; INTERVAL is no word of its own
+                jp      z,ex_on_interval
+                dec     hl
                 dec     hl
 ex_on_expr:                                 ; ON <expr> GOTO/GOSUB -- the ordinary form
                 call    eval_byte_arg       ; ON's selector is a byte 0..255 (>int16: ERR 6,
@@ -760,7 +747,8 @@ on_gosub:
                 rst     $08
                 db      GOSUB_TOKEN
 one_lp:
-                call    skip_spaces
+                dec     hl
+                rst     $10
                 push    bc
                 ld      de,0
                 call    is_lref
@@ -850,50 +838,47 @@ lh_adopt:                                   ; HL = the statement cursor
 ; "ER" + `VAL`, i.e. FF 85 45 52 FF 94 (the same shape as MAXFILES = MAX+FILES in
 ; kwtable.inc; byte-identical to the VG-8020's crunch). The crunch finds INT first and the statement layer
 ; matches the
-; resulting byte sequence, so both entry points need a literal compare instead of a
-; `cp`.
+; resulting byte sequence, so both entry points need more than a `cp`.
 
-; --- iv_match: does the cursor spell INTERVAL's compound? --------------------
-;   IN:  HL -> the selector byte AFTER the $FF prefix (the caller consumed it).
-;   OUT: CF=1 -> HL is past the whole compound (on the `=` or the ON/OFF/STOP).
-;        CF=0 -> HL UNMOVED, so the caller's fall-through is undisturbed.
-;   Clobbers A, B, DE.
+; --- iv_match: is this INTERVAL? --------------------------------------------
+;   IN:  A = the byte behind the $FF prefix, HL behind that.
+;   OUT: Z: yes, HL is past it and past blanks, A = the byte there. NZ: no, HL as it was.
+; `INT` with an `E` behind it can be nothing else, so anything wrong after that is a Syntax error.
 iv_match:
-                push    hl
-                ld      de,iv_seq
-                ld      b,5
-iv_m_lp:
-                ld      a,(de)
-                cp      (hl)
-                jr      nz,iv_m_no
-                inc     hl
-                inc     de
-                djnz    iv_m_lp
-                pop     de                  ; discard the saved cursor; HL is past
-                scf
+                cp      INT_TOKEN
+                ret     nz
+                ld      a,(hl)
+                cp      'E'
+                ret     nz
+                rst     $08
+                db      'E'
+                rst     $08
+                db      'R'
+                rst     $08
+                db      PEEK_PREFIX
+                rst     $08
+                db      VAL_TOKEN
+                cp      a
                 ret
-iv_m_no:
-                pop     hl                  ; restore -- the caller still needs it
-                or      a                   ; CF = 0
-                ret
-; (iv_seq, which `ld de,iv_seq` reads, lives in basic/graphics.asm.)
-
 
 ; --- ex_ff_stmt: the `$FF <selector>` statement fork ---
-; A statement that starts with a two-byte function token. MID$ ($FF $83) is the
-; string-assignment form; STRIG ($FF $A3) arms the STRIG trap. Anything else falls
-; into ex_mid_stmt's Syntax error, and so does a token that starts no statement (`THEN`, `=`).
-; Both go on with HL on the selector byte and A = it. In: HL on the token, C = it.
+; A statement that starts with a two-byte function token: STRIG arms the STRIG trap, MID$ is the
+; string-assignment form, INTERVAL is a compound of two. Anything else is a Syntax error, and so is a
+; token that starts no statement (`THEN`, `=`). In: HL on the token, C = it. All go on with HL right
+; behind the selector: the `(` of STRIG and MID$ must stand there, with no blank between.
 ex_ff_stmt:
                 inc     c
                 jp      nz,err_syntax
                 inc     hl                  ; -> the selector byte
                 ld      a,(hl)
+                inc     hl
                 cp      STRIG_TOKEN         ; STRIG(n) ON|OFF|STOP
-                jp      z,ex_strig_stmt     ; (entered with HL on the selector)
+                jp      z,ex_strig_stmt
+                cp      MIDD_TOKEN          ; MID$(v$,n[,m]) = x$
+                jp      z,ex_mid_stmt
                 call    iv_match            ; INTERVAL ON|OFF|STOP
-                jp      c,ex_interval       ; CF=0 leaves HL on the selector, so
-                jp      ex_mid_stmt
+                jp      z,ex_interval
+                jp      err_syntax
 
 ; --- the event-trap statements, in main's low region --------------------------
 ; INTERVAL ON|OFF|STOP, STRIG(n) ON|OFF|STOP and KEY(n) ON|OFF|STOP live in basic/trapstmt.asm. The trap
@@ -954,7 +939,7 @@ MCL_PART        defl    47
     ELSE
                 dw      STARTUP_SCREEN      ; $7D2F
     ENDIF
-                jp      init_ceil           ; $7D31 (basic/files.asm)
+                jp      init_ceil           ; $7D31 (basic/interp.asm)
 ; (err_syntax, the trappable ERR 2 of the trap statements, is an alias of err_syntax
 ; in basic/aliases-early.inc: its users sit above this file, and pasmo 0.5.3 reads such
 ; an alias as 0 there.)

@@ -91,9 +91,8 @@ apsub_lp:
                 push    bc
                 call    skip_comma
                 jr      z,apsub_lp
-                cp      ')'
-                jp      nz,err_syntax
-                rst     $10
+                rst     $08
+                db      ')'
                 ex      de,hl               ; DE = the text cursor
                 pop     bc
                 jp      ary_apply

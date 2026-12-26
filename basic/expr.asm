@@ -28,7 +28,7 @@
 ; variables ERR, ERL, CSRLIN and TIME, VARPTR, BASE, and the function tokens behind
 ; the $FF prefix (ev_f_ff: PEEK, VPEEK, INP, STICK, STRIG, PAD, PDL, POS, LPOS, EOF,
 ; LOF, LOC, FRE, CVI / CVS / CVD, ABS, SGN, INT, FIX,
-; CINT, CSNG, CDBL, SQR, LOG, EXP). mul16 and udiv16 (16-bit multiply and divide)
+; CINT, CSNG, CDBL, SQR, LOG, EXP). udiv16 (16-bit divide)
 ; are at the end of the file.
 ;
 ; Clean-room: original code. POKE/PEEK *semantics* from the public MSX-BASIC
@@ -718,7 +718,8 @@ evfn_flt:
                 jp      flt_neg             ; float: the sign lives in FAC
 
 ev_f_paren:
-                inc     hl                  ; '('
+                rst     $08
+                db      '('
                 call    ev_logic            ; DE = inner value (full expression)
                 rst     $08                 ; the `)` must follow
                 db      ')'
@@ -743,8 +744,6 @@ ev_f_ff:
                 jr      c,ev_disp           ; LEFT$, RIGHT$ and MID$ read their own
                 push    af
                 rst     $10
-                cp      '('
-                jp      nz,err_syntax
                 call    ev_f_paren
                 pop     af
                 push    hl
@@ -1246,29 +1245,6 @@ vptr_unset:
                 ; `DIM Z(2):A=VARPTR(Z(9)` is ERR 9 and outranks the missing ')'.
                 call    vptr_close
                 jp      err_illegal
-
-; --- mul16: HL = (HL * DE) low 16 bits -------------------------------------
-; Shift-add, MSB-first over 16 iterations. Clobbers A, BC, DE, HL.
-mul16:
-                ld      b,h
-                ld      c,l                 ; BC = multiplicand
-                ld      hl,0                ; product
-                ld      a,16
-mul_lp:
-                add     hl,hl               ; product <<= 1
-                ex      de,hl
-                add     hl,hl               ; multiplier <<= 1, CF = old MSB
-                ex      de,hl               ; (ex does not affect flags)
-                jr      nc,mul_skip
-                add     hl,bc               ; bit set -> product += multiplicand
-mul_skip:
-                dec     a
-                jr      nz,mul_lp
-                ret
-
-; --- (removed) div_de_bc / mod_de_bc / div_zero ---
-; `/` is float division and `\` / MOD reach udiv16 by their own paths, so the
-; unsigned 16-bit front-ends are gone. udiv16 below stays: it has live callers.
 
 ; --- udiv16: DE / BC -> DE = quotient, HL = remainder ----------------------
 ; Restoring division: shift the dividend (DE) left into the remainder (HL) one

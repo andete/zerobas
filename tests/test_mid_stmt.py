@@ -104,13 +104,9 @@ def run():
         m.poke(SRC, stmt.encode("ascii") + b"\x00")
         m.mem[TOKBUF:TOKBUF + 192] = b"\x00" * 192
         m.call("tk_state0", hl=SRC, de=TOKBUF)
-        # ex_mid_stmt is entered ON THE SELECTOR byte -- program.asm's ex_ff_stmt
-        # consumes the leading $FF (PEEK_PREFIX) itself and fetches the selector
-        # to dispatch STRIG/INTERVAL, so the handler never re-reads the prefix.
-        # (It used to own a `inc hl` head for a $FF-relative entry; D-SEEDPROSE
-        # deleted it once the dead-code gate stopped being seeded by prose --
-        # this test was its only caller, and tests/ is not a seed.)
-        m.call("ex_mid_stmt", hl=TOKBUF + 1)
+        # ex_mid_stmt is entered right behind the token, $FF and its second byte
+        # (program.asm's ex_ff_stmt has read them).
+        m.call("ex_mid_stmt", hl=TOKBUF + 2)
         return get_var(avar)
 
     def ck(label, got, want):

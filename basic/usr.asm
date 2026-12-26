@@ -40,7 +40,8 @@ ex_def:
                 db      USR_TOKEN
                 call    usr_index           ; A = vector index 0..9 (HL advanced)
                 push    af
-                call    skip_spaces
+                dec     hl
+                rst     $10
                 rst     $08
                 db      EQ_TOKEN
                 call    eval_addr           ; POKE's address reader: Overflow outside
@@ -54,7 +55,8 @@ ex_def:
 ; out: A = index (0 if none present); HL advanced past a digit token if taken.
 ; The number crunches to a digit token ($11..$1A).
 usr_index:
-                call    skip_spaces
+                dec     hl
+                rst     $10
                 cp      INT_DIGIT_BASE      ; $11
                 jr      c,usi_dflt
                 cp      $1A+1               ; $11..$1A -> digits 0..9
@@ -73,15 +75,11 @@ usr_ret:
                 ret
 ; usr_value: the operand in hand := the value in DAC, of the type VALTYP. Clobbers A, DE, HL.
 usr_value:
-                ld      a,(VALTYP_PUB)
-                cp      3
+                rst     $28
                 jr      z,ur_str
-                cp      4
-                ret     z                   ; a float result is where it belongs already
-                cp      8
-                ret     z
+                ret     p                   ; a float result is where it belongs already
                 ld      de,(DAC+2)          ; an integer result
-                jp      set_factyp2      ; FACTYP := 2
+                ret
 ur_str:                                     ; a string result: DAC+2 = its descriptor
                 ld      hl,(DAC+2)
                 ld      (STRPTR),hl
@@ -119,10 +117,9 @@ ev_usr:
                 inc     hl                  ; past USR token
                 call    usr_index           ; A = index 0..9
                 push    af                  ; save index
-                call    skip_spaces
-                cp      '('
-                jp      nz,err_syntax       ; a bare `A=USR` / `USR1` / `USR+1` is Syntax error
-                call    ev_f_paren          ; the argument, of either type
+                dec     hl
+                rst     $10
+                call    ev_f_paren          ; the argument, of either type; `USR` or `USR1` alone: Syntax error
                 ; The argument's type travels to the routine; usr_ret decides the result's
                 ; type from VALTYP. A string goes as DAC+2 = its [len][ptr] descriptor (for a
                 ; variable its own one), as on the VG-8020.

@@ -23,7 +23,8 @@ MCL_PART        defl    1
     ENDIF
                 ds      $579C - $, $00
 coord_first:
-                call    skip_spaces
+                dec     hl
+                rst     $10
                 cp      '@'
                 jr      nz,crf_minus
                 rst     $10
@@ -47,7 +48,8 @@ crd_store:
 ; The same without storing it: POINT's.
 coord_read:
                                             ; raise resets SP, as for the x below)
-                call    skip_spaces
+                dec     hl
+                rst     $10
                 cp      STEP_TOKEN
                 push    af                  ; Z: STEP, relative
                 jr      nz,pc_open
@@ -55,11 +57,11 @@ coord_read:
 pc_open:
                 rst     $08
                 db      '('
-                call    gfx_eval_int16      ; DE = x, ERR 6 if > int16 (HL guarded)
+                call    eval_int16_checked      ; DE = x, ERR 6 if > int16 (HL guarded)
                 push    de
                 rst     $08
                 db      ','
-                call    gfx_eval_int16      ; DE = y
+                call    eval_int16_checked      ; DE = y
                 rst     $08
                 db      ')'
                 pop     bc                  ; BC = x ; DE = y

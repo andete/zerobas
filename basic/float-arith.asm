@@ -67,7 +67,7 @@ dcm_lp:
                 ld      a,(hl)
                 cp      c
                 jr      c,dcm_lt
-                jr      nz,dcm_gt
+                jr      nz,c16_gt
                 inc     hl
                 inc     de
                 djnz    dcm_lp
@@ -75,9 +75,6 @@ dcm_lp:
                 ret
 ; dcm_lt is an alias for c16_lt: identical code, position-independent by tools/dupspan_indep.py.
 dcm_lt          equ     c16_lt
-dcm_gt:
-                ld      a,4
-                ret
 
 ; basic/biosfnk.asm: CALBAS, OUTDLP and other BIOS entries.
 ; Evidence: evidence/basicint_pop.out, tools/pin_plan.py.
@@ -95,31 +92,15 @@ fac_is_typ:
                 ld      (FACTYP),a
                 ret
 
-; --- fac_zero_mantissa: zero the FAC mantissa so a zero FAC is canonical ----
-; (docs/spec-basic-faczero.md). in: A = 0. Clears FAC+1..FAC+7. Clobbers HL and
-; B; A stays 0, so every caller's following `ld a,<type>` is unaffected and DE
-; is untouched. Lead byte 0 already means zero, but the mantissa bytes are
-; observable (MKS$/MKD$ emit them), so stale bytes must not survive (both references give a
-; zero mantissa).
-fac_zero_mantissa:
-                ld      hl,FAC+1
-                ld      b,7                 ; always all 7 (single uses 4, double 8)
-fzm_lp:         ld      (hl),a
-                inc     hl
-                djnz    fzm_lp
-                ret
-
 ; --- the zero-result tail: FAC+0..7 := 0, FACTYP := A := 8, DE := 0, B = 0, -
 ; HL = FAC+8, C untouched.
 raf_zero_ok:
-                xor     a
-                ld      (FAC),a
-                call    fac_zero_mantissa   ; B := 0, HL := FAC+8
-                ld      a,8
+                ld      hl,FAC
+                ld      b,8                 ; MKS$ and MKD$ show the digits, so they go too
+                call    zero_fill
                 ld      d,b
-                ld      e,b                 ; DE := 0 (B = 0: fac_zero_mantissa's djnz)
-                ld      (FACTYP),a
-                ret
+                ld      e,b
+                jp      fac_is_dbl
 
 ; --- domain_convert_core: the whole part of the number in DAC as an integer. C says which ones are allowed: 0 = the int16
 ; (\, MOD, AND, OR, XOR, NOT; -32769<x<32768), 1 = an address (POKE, VPOKE, HEX$, flt_to_int16; -32769<x<65536: one from
@@ -303,8 +284,7 @@ opd_float:
                 ld      d,b
                 ld      e,c
                 push    de
-                ld      bc,8
-                ldir
+                call    cpy8
                 pop     hl
                 cp      8
                 ret     z
@@ -367,12 +347,8 @@ sng_round:
 ; Clobbers A, BC, DE, HL.
 int_bcd:
                 push    de                  ; [dest]
-                ld      a,h
-                and     $80
-                push    af                  ; [sign]
-                jr      z,npk_go
-                ex      de,hl
-                call    neg_de_hl           ; HL = |value| (32768 stays 32768)
+                call    abs16               ; (32768 counts as 32768)
+                push    af                  ; [dest][the sign]
 npk_go:
                 ld      de,0
                 ld      bc,16*256+0         ; C, D, E = the packed digits so far
@@ -460,10 +436,12 @@ abs16:
                 ld      a,h
                 and     $80
                 ret     z
-                push    af
                 ex      de,hl
-                call    neg_de_hl           ; HL = -DE
-                pop     af
+; HL = -DE, P/V set for $8000 only. A stays.
+neg_de_hl:
+                ld      hl,0
+                or      a
+                sbc     hl,de
                 ret
 
 ; (mul16x16_32 lives in basic/input.asm)
@@ -600,10 +578,8 @@ opd_zero:
                 or      b
                 and     8
                 jr      nz,opd_zleft
-                ex      de,hl
                 ld      hl,ARG
-                ld      bc,8
-                ldir
+                call    ld_dac
 opd_zleft:
                 xor     a
                 ld      (DAC),a
@@ -646,11 +622,3 @@ sdivmod:
                 pop     af
                 ret
 
-; --- neg_de_hl: HL = 0 - DE, with `sbc hl,de`'s flags (P/V = int16 overflow,
-; the one ev_f_neg reads). Unlike float.asm's neg_de, which negates DE in place
-; and keeps HL, this leaves the result in HL. A untouched.
-neg_de_hl:
-                ld      hl,0
-                or      a
-                sbc     hl,de
-                ret

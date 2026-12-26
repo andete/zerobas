@@ -99,11 +99,6 @@ pt_return:
                 ld      (FACTYP),a          ; result is an int16
                 pop     hl                  ; HL = advanced cursor
                 ret
-; iv_seq is INTERVAL's keyword spelling, read only through `ld de,iv_seq`
-; (basic/program.asm, ex_interval's matcher), so it works at any address.
-; Evidence: tools/pin_plan.py.
-iv_seq:
-                db      INT_TOKEN,"ER",PEEK_PREFIX,VAL_TOKEN
 
 ; --- ex_line_gfx: LINE's drawing form. HL = behind the token. The drawing is basic/line.asm's. ---
 ex_line_gfx:
@@ -166,21 +161,12 @@ gfx_mode_gate:
                 ret     nc
                 jp      err_illegal            ; SCREEN 0/1 -> Illegal function call
 
-; --- gfx_eval_int16: "evaluate + strict-int16-check" pair -------------------
-; in: HL = cursor at the expression. out: DE = value, HL advanced past the
-; expression (ERR 6 aborts if the magnitude exceeds int16 -- get_int16_checked's
-; own contract). Clobbers A (+ whatever eval/get_int16_checked already clobber).
-gfx_eval_int16:
-                call    eval
-                jp      get_int16_checked   ; tail call: ret serves both
-
-
 ; --- gfx_eval_colour: a colour, 0..15 (ERR 5 if outside) -> A. HL = the text, in and out. Clobbers BC, DE.
 gfx_eval_colour:                            ; eval + strict int16 + 0..15 + GFX_C, the
                 ; Evidence: docs/archive/spec-basic-graphics-g5.md §8.
                 call    eval                ; three colour sites' pair
                 call    get_int16_checked   ; DE = int16, ERR 6 -- two calls, not
-                                            ; gfx_eval_int16, so the depth under eval
+                                            ; eval_int16_checked, so the depth under eval
                                             ; is unchanged
     IF DEFINED MSX2_BASIC
                 xor     a                   ; a byte; SETATR refuses what the mode does not have
@@ -510,7 +496,7 @@ g8_fn_byte:
 g8_open_paren:
                 rst     $08
                 db      '('
-                call    gfx_eval_int16      ; DE = n (ERR 13 on a string, ERR 6 > int16)
+                call    eval_int16_checked      ; DE = n (ERR 13 on a string, ERR 6 > int16)
                 rst     $08
                 db      ')'
                 ret
@@ -550,7 +536,7 @@ ex_vdp_assign:
 ex_base_assign:
                 ld      b,20
                 call    g8_number
-                call    gfx_eval_int16      ; DE = the address
+                call    eval_int16_checked      ; DE = the address
                 pop     bc
                 ld      c,b                 ; C = n
                 push    hl                  ; [the text]
