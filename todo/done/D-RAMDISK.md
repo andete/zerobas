@@ -3,7 +3,7 @@
       🤖 **AUTONOMOUS** — [`ramdisk_probe.py`](../../evidence/ramdisk_probe.py), its answers in
       [`ramdisk_probe.out`](../../evidence/ramdisk_probe.out). Ours says `Syntax error`; a commercial MSX2 cartridge starts with `_MEMINI`, so
       it stops in its line 10.
-      Follow the HB-F700P, the FS-A1WSX and the FS-A1GT, which agree. The NMS 8250 is the exception: it uses 96 KB and keeps 6400 bytes of it.
+      Follow the HB-F700P, the FS-A1WSX and the FS-A1GT, which agree. The NMS 8250 has BASIC 2.1 and another RAM disk: up to 96 KB, of which 6400 bytes are its own.
       The size: (n+1) down to a multiple of 256, minus 768, n up to 32767, which is also what no number means (`32000 bytes allocated`).
       900 is `No RAM disk`, 1023 gives 256 bytes, a negative number is `Illegal function call`. Without a RAM disk `MEM:` and the statements
       give `Disk offline`. Space goes in blocks of 256 bytes, a full one is `Disk full`; at most 32 files, then `Too many files` (67).

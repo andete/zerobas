@@ -2267,6 +2267,8 @@ evidence/basicrom_golf.out	fc16fb814cd0				unknown
 evidence/basicrom_synth.out	18f684639c78				unknown	
 evidence/basicrows_probe.out	9796fb30d298	evidence/basicrows_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
 evidence/basicrows_probe.py	9796fb30d298				n/a	
+evidence/basicversion_probe.out		evidence/basicversion_probe.py			stated	file
+evidence/basicversion_probe.py					n/a	
 evidence/batchcheck.py	50d8ef148c85				n/a	
 evidence/bd2_probe.py	fa3a18fce72f				n/a	
 evidence/bd2_tapepos.out	6bbb351a1ff2				unknown	
@@ -5172,7 +5174,7 @@ evidence/trapsvc_probe.py	051630fd66d1				n/a
 evidence/trapsvc_screen.py	051630fd66d1				n/a	
 evidence/trapsvc_six.out	051630fd66d1				unknown	
 evidence/trapsvc_six_zb.out	051630fd66d1	evidence/trapsvc_screen.py			inferred	cite:docs/archive/spec-basic-trapsvc.md
-evidence/trbasiccpu.out	e26896f05f61	evidence/trbasiccpu.py	$m -; python3 evidence/trbasiccpu.py $m disk/test720.dsk; done		stated	file
+evidence/trbasiccpu.out	e26896f05f61	evidence/trbasiccpu.py			stated	file
 evidence/trbasiccpu.py	e26896f05f61				n/a	
 evidence/trcall_probe.out	6cdb45b63a39	evidence/trcall_probe.py		Panasonic_FS-A1GT	stated	file
 evidence/trcall_probe.py	6cdb45b63a39				n/a	

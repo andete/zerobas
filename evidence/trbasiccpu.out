@@ -1,106 +1,13 @@
-# command: for m in Panasonic_FS-A1GT Panasonic_FS-A1ST; do python3 evidence/trbasiccpu.py $m -; python3 evidence/trbasiccpu.py $m disk/test720.dsk; done
-# The hooks before 1 s are the RAM test's writes, not calls.
-== Panasonic_FS-A1GT -
-0.00 reg6 := 60
-0.57 STKE R6=60
-0.57 RUNC R6=60
-0.57 CLEA R6=60
-0.57 LOPD R6=60
-0.58 STKE R6=60
-0.62 reg6 := 40
-1.90 reg6 := 60
-4.04 INIP R6=60
-8.61 RUNC R6=60
-9.18 INIP R6=60
-14.12 reg6 := 00
-14.16 INIP R6=00
-14.34 CRUN R6=00
-14.34 RUNC R6=00
-14.34 CLEA R6=00
-14.34 LOPD R6=00
-14.34 STKE R6=00
-14.34 NEWS R6=00
-14.34 READ R6=00
-14.34 MAIN R6=00
-16.09 MAIN R6=00
-END 00 CB1=80
-
-== Panasonic_FS-A1GT test720.dsk
-0.00 reg6 := 60
-0.57 STKE R6=60
-0.57 RUNC R6=60
-0.57 CLEA R6=60
-0.57 LOPD R6=60
-0.58 STKE R6=60
-0.62 reg6 := 40
-1.90 reg6 := 60
-4.04 INIP R6=60
-8.61 RUNC R6=60
-9.18 INIP R6=60
-10.17 INIP R6=60
-11.68 PHYD R6=60
-11.89 PHYD R6=60
-13.47 CRUN R6=60
-13.47 RUNC R6=60
-13.47 CLEA R6=60
-13.47 LOPD R6=60
-13.47 STKE R6=60
-13.47 NEWS R6=60
-13.47 READ R6=60
-13.48 MAIN R6=60
-16.10 MAIN R6=60
-END 60 CB1=02
-
-== Panasonic_FS-A1ST -
-0.00 reg6 := 60
-0.57 STKE R6=60
-0.57 RUNC R6=60
-0.57 CLEA R6=60
-0.57 LOPD R6=60
-0.58 STKE R6=60
-0.60 reg6 := 40
-1.90 reg6 := 60
-4.04 INIP R6=60
-7.91 RUNC R6=60
-8.48 INIP R6=60
-10.24 reg6 := 00
-10.26 reg6 := 60
-11.30 reg6 := 00
-11.34 INIP R6=00
-11.52 CRUN R6=00
-11.52 RUNC R6=00
-11.52 CLEA R6=00
-11.52 LOPD R6=00
-11.52 STKE R6=00
-11.52 NEWS R6=00
-11.52 READ R6=00
-11.52 MAIN R6=00
-16.09 MAIN R6=00
-END 00 CB1=80
-
-== Panasonic_FS-A1ST test720.dsk
-0.00 reg6 := 60
-0.57 STKE R6=60
-0.57 RUNC R6=60
-0.57 CLEA R6=60
-0.57 LOPD R6=60
-0.58 STKE R6=60
-0.60 reg6 := 40
-1.90 reg6 := 60
-4.04 INIP R6=60
-7.91 RUNC R6=60
-8.48 INIP R6=60
-9.47 INIP R6=60
-10.98 PHYD R6=60
-11.19 PHYD R6=60
-12.77 CRUN R6=60
-12.77 RUNC R6=60
-12.77 CLEA R6=60
-12.77 LOPD R6=60
-12.77 STKE R6=60
-12.77 NEWS R6=60
-12.77 READ R6=60
-12.78 MAIN R6=60
-16.10 MAIN R6=60
-END 60 CB1=02
-
+# command: python3 evidence/trbasiccpu.py
+no disk                          | Panasonic_FS-A1GT      | prompt on the R800 DRAM, H.READ on the R800 DRAM
+a boot disk                      | Panasonic_FS-A1GT      | prompt on the Z80, H.READ on the Z80
+an unformatted disk              | Panasonic_FS-A1GT      | prompt on the R800 DRAM, H.READ on the R800 DRAM
+no disk, cartridge               | Panasonic_FS-A1GT      | program on the Z80
+a boot disk, cartridge           | Panasonic_FS-A1GT      | program on the Z80
+an unformatted disk, cartridge   | Panasonic_FS-A1GT      | program on the Z80
+no disk                          | Panasonic_FS-A1ST      | prompt on the R800 DRAM, H.READ on the R800 DRAM
+a boot disk                      | Panasonic_FS-A1ST      | prompt on the Z80, H.READ on the Z80
+an unformatted disk              | Panasonic_FS-A1ST      | prompt on the R800 DRAM, H.READ on the R800 DRAM
+no disk, cartridge               | Panasonic_FS-A1ST      | program on the Z80
+a boot disk, cartridge           | Panasonic_FS-A1ST      | program on the Z80
+an unformatted disk, cartridge   | Panasonic_FS-A1ST      | program on the Z80

@@ -2956,9 +2956,10 @@ kwsweep-msx2-acceptance kwsweep-msx2p-acceptance kwsweep-msxtr-acceptance: kwswe
 # --- the 52 programs of probes/programs beside the same machines ---
 programs-msx2-acceptance programs-msx2p-acceptance programs-msxtr-acceptance: programs-%-acceptance: machines $(DISK_EMPTY_DSK)
 	ZEROBAS_RECORDED_SUITE=programs_$* python3 -u probes/programs/run_programs.py --pair $(KWSWEEP_REF_$*) $(KWSWEEP_ZB_$*)
-# --- trcall-acceptance: the turbo R's CALL PAUSE, PCMPLAY and PCMREC against the FS-A1GT's answers ---
+# --- trcall-acceptance: the turbo R's CALL PAUSE, PCMPLAY and PCMREC against the FS-A1GT's answers, and the processor BASIC runs on ---
 trcall-acceptance: machines
 	python3 evidence/trcall_probe.py --check zerobas_MSXTR_JP_DISK
+	python3 evidence/trbasiccpu.py --check zerobas_MSXTR_JP zerobas_MSXTR_JP_DISK
 # --- cartentry-acceptance: what a cartridge gets from BASIC: the registers of its CALL statement, H.DIRD, IMULT ($3193) ---
 cartentry-acceptance: machines
 	python3 evidence/callregs_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP

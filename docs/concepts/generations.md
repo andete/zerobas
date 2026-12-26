@@ -64,7 +64,11 @@ MSX1.
 | [`PAD(n)`](../keywords/PAD.md): the highest `n` | 7 | 19 | 19 |
 | The tape: `CSAVE`, `CLOAD`, `MOTOR`, `CAS:` | yes | yes | MSX2+ yes, turbo R no |
 | The [RAM disk](ram-disk.md): `CALL MEMINI`, `MEM:` | no | yes | yes |
+| The processor | Z80 | Z80 | MSX2+ Z80, turbo R [Z80 or R800](turbor-statements.md#which-processor-basic-runs-on) |
 | `CALL PAUSE`, `PCMPLAY`, `PCMREC` | no | no | only the [turbo R](turbor-statements.md) |
+
+An MSX2 has BASIC 2.0 or 2.1. The NMS 8250 has 2.1, whose [RAM disk](ram-disk.md)
+is larger and refuses small sizes that 2.0 takes; zerobas follows 2.0 there.
 
 New statements, and old ones that take more, are in
 [What MSX2 adds](../msx2/index.md); each [keyword page](../keywords/README.md)

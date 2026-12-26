@@ -1,0 +1,8 @@
+# command: python3 evidence/basicversion_probe.py
+Philips_NMS_8250     | MSX BASIC version 2.1 | 91904 bytes allocated | ERR 66 AFTER 91750 BYTES | 91904 bytes allocated | ERR 67 AFTER 64 FILES | No RAM disk | No RAM disk | No RAM disk | 256 bytes allocated
+Philips_NMS_8245     | MSX BASIC version 2.1 | 91904 bytes allocated | ERR 66 AFTER 91750 BYTES | 91904 bytes allocated | ERR 67 AFTER 64 FILES | No RAM disk | No RAM disk | No RAM disk | 256 bytes allocated
+Philips_NMS_8255     | MSX BASIC version 2.1 | 91904 bytes allocated | ERR 66 AFTER 91750 BYTES | 91904 bytes allocated | ERR 67 AFTER 64 FILES | No RAM disk | No RAM disk | No RAM disk | 256 bytes allocated
+Sony_HB-F700P        | MSX BASIC version 2.0 | 32000 bytes allocated | ERR 66 AFTER 32000 BYTES | 32000 bytes allocated | ERR 67 AFTER 32 FILES | No RAM disk | 256 bytes allocated | 5632 bytes allocated | 5888 bytes allocated
+Canon_V-25           | MSX BASIC version 2.0 | 32000 bytes allocated | ERR 66 AFTER 32000 BYTES | 32000 bytes allocated | ERR 67 AFTER 32 FILES | No RAM disk | 256 bytes allocated | 5632 bytes allocated | 5888 bytes allocated
+Panasonic_FS-A1WSX   | MSX BASIC version 3.0 | 32000 bytes allocated | ERR 66 AFTER 32000 BYTES | 32000 bytes allocated | ERR 67 AFTER 32 FILES | No RAM disk | 256 bytes allocated | 5632 bytes allocated | 5888 bytes allocated
+Panasonic_FS-A1GT    | MSX BASIC version 4.1 | 32000 bytes allocated | ERR 66 AFTER 32000 BYTES | 32000 bytes allocated | ERR 67 AFTER 32 FILES | No RAM disk | 256 bytes allocated | 5632 bytes allocated | 5888 bytes allocated

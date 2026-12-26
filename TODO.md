@@ -6,9 +6,9 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (153)
+## Open (152)
 
-### TIER 1 (13)
+### TIER 1 (12)
 
 - [ ] **D-BD2FRAGILE — Boulder Dash II is fragile to low-region changes that preserve every value** -> [D-BD2FRAGILE](todo/open/D-BD2FRAGILE.md) <!-- item:open/D-BD2FRAGILE -->
 - [ ] **D-PROGLADDER — The program ladder: whole 1980s-style BASIC programs as integration tests** -> [D-PROGLADDER](todo/open/D-PROGLADDER.md) <!-- item:open/D-PROGLADDER -->
@@ -22,7 +22,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-MSX1ON2 — The MSX1 BIOS calls on the MSX2 / MSX2+ references: same cases, not assumed same answers** -> [D-MSX1ON2](todo/open/D-MSX1ON2.md) <!-- item:open/D-MSX1ON2 -->
 - [ ] **D-TRSPEC — Elephant / goldfish spec pages for the MSX turbo R BIOS calls** -> [D-TRSPEC](todo/open/D-TRSPEC.md) <!-- item:open/D-TRSPEC -->
 - [ ] **D-KWSPEC — Elephant / goldfish spec pages for the BASIC keywords** -> [D-KWSPEC](todo/open/D-KWSPEC.md) <!-- item:open/D-KWSPEC -->
-- [ ] **D-TRBASICCPU — The turbo R's BASIC runs on the slow Z80, where the real one uses the R800** -> [D-TRBASICCPU](todo/open/D-TRBASICCPU.md) <!-- item:open/D-TRBASICCPU -->
 
 ### TIER 2 (6)
 
@@ -191,8 +190,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **The last three unattributed keywords (CLOAD, CSAVE, INKEY$) are an apparatus price, not a method** -> [X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE](todo/open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE.md) <!-- item:open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (311)
+## Done (312)
 
+- [x] **D-TRBASICCPU — The turbo R's BASIC runs on the slow Z80, where the real one uses the R800** -> [D-TRBASICCPU](todo/done/D-TRBASICCPU.md) <!-- item:done/D-TRBASICCPU -->
 - [x] **D-RAMDISK — MSX2 BASIC's RAM disk: CALL MEMINI, MFILES, MKILL, MNAME and files on MEM:** -> [D-RAMDISK](todo/done/D-RAMDISK.md) <!-- item:done/D-RAMDISK -->
 - [x] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/done/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:done/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 - [x] **D-PAINTCOL255 — PAINT fills a pocket at column 255 that the VG-8020 leaves** -> [D-PAINTCOL255](todo/done/D-PAINTCOL255.md) <!-- item:done/D-PAINTCOL255 -->

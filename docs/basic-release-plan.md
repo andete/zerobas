@@ -29,8 +29,8 @@ Agreed with Joost on 2026-12-26. BASIC fits in the main ROM beside C-BIOS's BIOS
 
 | | Step | Ready when |
 |---|---|---|
-| 1 | **MSX1 again after the rewrite**: tapes, disks, speed (`CLOSE`, `MAXFILES`, `FRE(0)`, `ON INTERVAL`, `VDP(n)`, the sprites) | the comparisons are in `evidence/`, regressions are repaired |
-| 2 | **MSX2, MSX2+, turbo R**: keyword list and programs beside the NMS 8250, FS-A1WSX and FS-A1GT; what each generation changes | the lists run for each machine and are recorded, so that GitHub runs them too |
+| 1 | **MSX1 again after the rewrite**: tapes, disks, speed (`CLOSE`, `MAXFILES`, `FRE(0)`, `ON INTERVAL`, `VDP(n)`, the sprites, strings on the turbo R's R800: 3.25 seconds against 3.11) | the comparisons are in `evidence/`, regressions are repaired |
+| 2 | **MSX2, MSX2+, turbo R**: keyword list and programs beside the HB-F700P (BASIC 2.0), NMS 8250 (2.1), FS-A1WSX and FS-A1GT; what each generation changes | the lists run for each machine and are recorded, so that GitHub runs them too |
 | 3 | **Known differences**: `FRE(0)` in nine cases inside `POINT`, `VARPTR`, `TAB`, `SPC`, `POKE`, `DIM`, `KEY` and `CLEAR` | repaired |
 | 4 | **Turbo R**: `CALL PAUSE`, `CALL PCMPLAY`, `CALL PCMREC` in C-BIOS's music ROM | the same answers as the FS-A1GT |
 | 4a | **Every C-BIOS machine gets BASIC**: international, European, Japanese and Brazilian, on MSX1, MSX2, MSX2+ and turbo R, 16 main ROMs. New for C-BIOS: the turbo R's three outside Japan | each starts, runs the 52 programs, and answers by the rule below; the kanji font is in the machine files of every MSX2+ and turbo R |
@@ -76,5 +76,7 @@ Work-area bytes that differ without a program noticing. Register values left beh
   23430 Bytes free
   ```
 
+- **MSX2: two references.** MSX BASIC 2.0 (the Sony HB-F700P) and 2.1 (the Philips NMS 8250), and a choice for each difference between them. The
+  RAM disk follows 2.0: 2.1's is larger, but refuses small sizes that 2.0 takes ([The RAM disk](concepts/ram-disk.md)).
 - The prompt becomes `Ok`; until now it was `ZB`, to show that this is not the original. The first line does that now.
 - `EXP` of a large negative number gives `Overflow` where the references do (built on 2026-12-26; the NMS 8250 and the FS-A1WSX answer as the VG-8020).

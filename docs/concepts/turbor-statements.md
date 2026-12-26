@@ -51,6 +51,18 @@ is the last of all: `(@0,1023,3,,,S)`. In an earlier place `S` is just the varia
   long silence.
 - STOP ends the sample, and the program stops with `Break`.
 
+## Which processor BASIC runs on
+
+A turbo R has a Z80, as every MSX, and an R800 that is several times as fast. BASIC takes one at the start, and keeps it:
+
+| At the start | BASIC runs on |
+|---|---|
+| no disk in the drive, or one that is not formatted | the R800 |
+| a disk in the drive | the Z80, so that older programs keep their speed |
+| a cartridge with a BASIC program | the Z80 |
+
+[Measured](../../evidence/trbasiccpu.out) on the FS-A1GT and the FS-A1ST; a disk with MSX-DOS 2 was not tried.
+
 ## No tape
 
 A turbo R has no cassette port. [`CSAVE`](../keywords/CSAVE.md), [`CLOAD`](../keywords/CLOAD.md) and [`MOTOR`](../keywords/MOTOR.md) are a

@@ -59,10 +59,13 @@ has none: [Errors](errors.md).
 
 ## Differences from the reference
 
-- Writing 15,000 bytes takes 23 seconds, on the originals 35. Reading them takes 33 seconds on both.
+- It is faster. Writing 15,000 bytes takes 14 seconds and reading them 23; on the originals that is 35 and 33. On a turbo R's R800 it is 3 and 5
+  seconds, on the FS-A1GT 7 and 6.
 - `CALL MKILL("Z:NAME")` and `CALL MNAME` with a drive letter that does not exist are `Bad file name`; on the originals with a drive they are
   `Bad drive name`.
-- The Philips NMS 8250 has a larger memory and uses 96 KB of it for the RAM disk, of which 6400 bytes are for files. We follow the other machines.
+- MSX BASIC 2.1 (the Philips NMS 8245, 8250 and 8255) has another RAM disk: up to 96 KB, 64 files, and 6400 bytes for its own lists. So `CALL MEMINI`
+  gives `91904 bytes allocated` there, and a small one that works elsewhere is `No RAM disk`: `n` has to be 6655 or more, not 1023. BASIC 2.0, 3.0
+  and 4.1 have the 32 KB described here, and we follow those ([measured](../../evidence/basicversion_probe.out)). Programs written for 2.0 are said to have broken on 2.1 because of it.
 
 ## Where this comes from
 

@@ -8,4 +8,5 @@
       ERRO, ERRP and ERRF for nine disk statements where the NMS 8250, which has a disk ROM, does not: compare those with the disk machine.
       By the ruling our set is the reference's, each contract measured (registers in and out, and what an extension may change). Some sit in
       the statement loop and the evaluator: measure the speed before and after, never slower than the reference.
+      At the start both turbo Rs call H.CRUN before the first prompt; ours does not.
       First the ones no table entry replaces (SETS, IPL, CMD, ATTR: a disk ROM or a cartridge adds the statement there), then the loop's.

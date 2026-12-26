@@ -156,6 +156,10 @@ boot_main:
                 rst     $18                 ; OUTDO
     ENDIF
                 call    brom_run            ; RUN a cartridge's BASIC program (does not return)
+    IF DEFINED TURBOR_BASIC
+                ld      a,$82               ; that runs on the Z80, and all else on the R800, in DRAM mode
+                call    $0180               ; CHGCPU. Evidence: evidence/trbasiccpu.out
+    ENDIF
                 call    hstke
     IF NOT DEFINED MSX2_BASIC
                 call    STARTUP_SCREEN

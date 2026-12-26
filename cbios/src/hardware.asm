@@ -73,6 +73,7 @@ PCM_CTRL:       equ     $A5
 PCM_PLAYS:      equ     $03             ; PCM_CTRL while it plays or rests
 ; C-BIOS's own entries at the end of the turbo R's sub-ROM: the main ROM's
 ; PCMPLY and PCMREC go on there.
+SUB_MEMDEV:     equ     $3FF4   ; BASIC's: mem_device, basic_ramdisk.asm
 SUB_ERRTEXT:    equ     $3FF7   ; BASIC's: mem_error_text, basic_ramdisk.asm
 SUB_PCMPLY:     equ     $3FFA
 SUB_PCMREC:     equ     $3FFD

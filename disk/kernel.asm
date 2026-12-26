@@ -116,8 +116,10 @@ boot_rd:
                 ld      d, a
                 ld      e, a            ; logical sector 0 (the boot sector)
                 ld      hl, BOOT_LOAD   ; -> $C000 (page-3 RAM)
+                ld      (hl), a         ; no signature when the read fails
                 call    dskio
                 ret     c
+boot_sig:                               ; the test alone, for the sector read last
                 ld      a, (BOOT_LOAD)  ; first byte = boot signature?
                 cp      $EB
                 ret     z
@@ -301,6 +303,18 @@ ff_resume:
                 push    bc
                 push    hl
                 jp      ff_skip
+; boot_cpu -- before Disk BASIC starts: without a boot disk in the drive a turbo R's BASIC runs on the R800, in DRAM mode, and
+; with one it stays on the Z80. Then auto_find, whose answer this returns.
+; Evidence: evidence/trbasiccpu.out.
+boot_cpu:
+                call    boot_sig        ; Z: there was a boot disk
+                ld      a, ($002D)      ; 3: a turbo R
+                jr      z, bcp_find
+                cp      3
+                ld      a, $82
+                call    nc, $0180       ; CHGCPU
+bcp_find:
+                jp      auto_find
                 ds      $4E4B - $, $00  ; the $4E4B kernel veneer
                 ret                     ; $4E4B: a COMMAND.COM-load kernel entry, no body: returns at once
 ; --- the $F37D door: a 5-byte CALLF at $F331, as on the CF-3300 (oracle: evidence/door_probe.py; MSX2 TH CALLF) ---

@@ -121,7 +121,7 @@ text:   db "10 PRINT 5",13,10,"XY,Z",13,10,0
         ds $C000-$,255
 '''
 MACHINES = {"VG-8020": "Philips_VG_8020", "CF-3300": "National_CF-3300",
-            "zerobas": "zerobas_MSX1_EU", "zerobas disk": "zerobas_MSX1_EU_DISK"}
+            "zerobas": "zerobas_MSX1_EU", "zerobas disk": "zerobas_MSX1_EU_DISK", "zerobas MSX2": "zerobas_MSX2_EU"}
 REFS = ("Philips_VG_8020", "National_CF-3300")
 DISK = ("National_CF-3300", "zerobas_MSX1_EU_DISK")
 STATEMENTS = [
@@ -296,7 +296,7 @@ def main():
                 print("      " + line)
             if len(shown) > 6:
                 print(f"      ... {len(shown)} calls")
-    print(f"RESULT: {len(statements)} statements, {bad} of {2 * len(statements)} zerobas runs differ, {known} more as known")
+    print(f"RESULT: {len(statements)} statements, {bad} of {3 * len(statements)} zerobas runs differ, {known} more as known")
     return bad > 0
 
 

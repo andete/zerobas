@@ -107,8 +107,23 @@ exc_ptr:
                 and     $3F
                 add     a,(low SLTATR) - 1  ; slt_slot looks at L only
                 ld      l,a
+    IF DEFINED MSX2_BASIC
+                push    hl
+                call    slt_slot
+                pop     hl
+                ld      b,a
+                push    bc
+                pop     iy                  ; IYh = its slot
+                ld      ix,SUB_MEMDEV
+                ld      a,(EXBRSA)
+                cp      b
+                jr      z,exc_go            ; the sub-ROM's RAM disk: no look in the header for each byte
+    ENDIF
                 ld      a,6
                 call    slt_word
+    IF DEFINED MSX2_BASIC
+exc_go:
+    ENDIF
                 pop     hl
                 pop     de
                 pop     bc

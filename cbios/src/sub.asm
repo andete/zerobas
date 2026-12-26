@@ -4092,7 +4092,8 @@ set_clmlst:
 
 ; C-BIOS's own entries, for its main ROM only
         IF DEFINED MERGED_BASIC
-                ds      SUB_ERRTEXT - $
+                ds      SUB_MEMDEV - $
+                jp      mem_device
                 jp      mem_error_text
         ENDIF
         IF TURBO_R = YES

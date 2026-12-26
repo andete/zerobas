@@ -1,5 +1,5 @@
 # command: python3 evidence/ramdisk_probe.py MACHINE PART, parts 1 to 4 (3 and 4: the sizes, a full disk, many files, two files at once, LOAD, names)
-# The NMS 8250 is the exception: it uses up to 96 KB and keeps 6400 bytes of it; the other three use up to 32 KB and keep 768.
+# The NMS 8250 has BASIC 2.1 and another RAM disk: up to 96 KB, of which 6400 bytes are its own; the other three use up to 32 KB, 768 their own.
 == Panasonic_FS-A1WSX
 10 CALL MEMINI | 20 OPEN"MEM:A" FOR OUTPUT AS #1:PRINT#1,"HELLO":CLOSE | 30 CALL MFILES | 40 OPEN"MEM:A" FOR INPUT AS #1:INPUT#1,A$:PRINT A$;EOF(1);LOF(1);LOC(1):CLOSE
      => 32000 bytes allocated A 31744 bytes free HELLO-1 7 7 Ok
