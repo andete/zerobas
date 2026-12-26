@@ -1,0 +1,27 @@
+# "Ignore" at errors that cannot be ignored: no disk while the kernel looks at it, three times; a read-only disk
+F:ONE.TXT="one\r\n"
+T:MODE 80
+D:eject
+Q:TYPE ONE.TXT
+K:I
+S:
+K:I
+S:
+K:I
+S:
+K:A
+S:
+P:
+D:main
+T:DIR ONE.TXT
+D:ro
+Q:COPY ONE.TXT TWO.TXT
+K:I
+S:
+K:I
+S:
+K:A
+S:
+D:main
+P:
+T:DIR

@@ -1,0 +1,780 @@
+# command: python3 probes/dos2/dos2calls.py --f37a --record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2
+== base
+6F DOSVER: A=00 BC=0220 DE=0000  | AF=0044 HL=0000 IX=1111 IY=BB80 alternates kept
+0C CPMVER: A=00 L=22 H=00 B=00  | AF=0044 BC=000C DE=0000 HL=0022 IX=1111 IY=BB80 alternates kept
+3F a function that does not exist: A=DC  | AF=DC44 BC=003F DE=0000 HL=0000 IX=1111 IY=BB80 alternates kept
+65 ERROR after it: A=00 B=DC  | AF=0044 BC=DC65 DE=0000 HL=0000 IX=1111 IY=BB80 alternates kept
+63 DEFAB, for $0005 only: A=DC  | AF=DC44 BC=0063 DE=0000 HL=0000 IX=1111 IY=BB80 alternates kept
+64 DEFER, for $0005 only: A=DC  | AF=DC44 BC=0064 DE=0000 HL=0000 IX=1111 IY=BB80 alternates kept
+66 EXPLAIN FC: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=C1E5 IX=4109 IY=BB80 alternates lost
+      buffer = 'Not ready' + zero
+66 EXPLAIN D7: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=C1EA IX=4109 IY=BB80 alternates lost
+      buffer = 'File not found' + zero
+66 EXPLAIN DC: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=C1F0 IX=4109 IY=BB80 alternates lost
+      buffer = 'Invalid MSX-DOS call' + zero
+66 EXPLAIN C7: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=C1E7 IX=4109 IY=BB80 alternates lost
+      buffer = 'End of file' + zero
+66 EXPLAIN 9D: A=00 B=00  | AF=0044 BC=0066 DE=C1DC HL=C1F2 IX=4109 IY=BB80 alternates lost
+      buffer = 'Disk operation aborted' + zero
+66 EXPLAIN DD: A=00 B=DD  | AF=0044 BC=DD00 DE=C1DC HL=C1EC IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 221' + zero
+66 EXPLAIN F1: A=00 B=F1  | AF=0044 BC=F100 DE=C1DC HL=C1EC IX=4109 IY=BB80 alternates lost
+      buffer = 'System error 241' + zero
+66 EXPLAIN 2D: A=00 B=2D  | AF=0044 BC=2D00 DE=C1DC HL=C1E9 IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 45' + zero
+66 EXPLAIN 01: A=00 B=01  | AF=0044 BC=0100 DE=C1DC HL=C1E8 IX=4109 IY=BB80 alternates lost
+      buffer = 'User error 1' + zero
+2B SDATE 1990-01-02: A=00  | AF=0044 BC=0100 DE=0A0D HL=0102 IX=1111 IY=BB80 alternates kept
+2A GDATE: A=00 HL=07C6 D=01 E=02  | AF=0044 BC=0002 DE=0102 IX=1111 IY=BB80 alternates kept
+2B SDATE 1990-02-29: A=BE  | AF=BE4A BC=0AFF DE=021D HL=1097 IX=1111 IY=BB80 alternates kept
+2B SDATE 2080-01-01: A=BE  | AF=BE62 BC=F8FF DE=0101 HL=0064 IX=1111 IY=BB80 alternates kept
+2D STIME 03:04:00: A=00  | AF=0044 BC=3000 DE=0306 HL=0400 IX=1111 IY=BB80 alternates kept
+2D STIME 24:00:00: A=BD  | AF=BD4A BC=00FF DE=0000 HL=1800 IX=1111 IY=BB80 alternates kept
+19 CURDRV: A=00 L=00  | AF=0044 BC=0019 DE=0000 HL=0000 IX=1111 IY=BB80 alternates kept
+18 LOGIN: HL=0003  | AF=0044 BC=00DB DE=0000 IX=1111 IY=BB80 alternates kept
+57 GETDTA: DE=EF82  | AF=0044 BC=0057 HL=0000 IX=1111 IY=BB80 alternates kept
+58 GETVFY: B=00  | AF=0044 BC=0058 DE=0000 HL=0000 IX=1111 IY=BB80 alternates kept
+2E VERIFY on:  | AF=0044 BC=002E DE=0001 HL=0000 IX=1111 IY=BB80 alternates kept
+58 GETVFY: B=FF  | AF=0044 BC=FF58 DE=0000 HL=0000 IX=1111 IY=BB80 alternates kept
+2E VERIFY off:  | AF=0044 BC=002E DE=0000 HL=0000 IX=1111 IY=BB80 alternates kept
+69 BUFFER: how many: A=00 B=05  | AF=0044 BC=0569 DE=0000 HL=0000 IX=1111 IY=BB80 alternates kept
+6A ASSIGN: what is A:: A=00 D=01  | AF=0044 BC=0001 DE=0100 HL=BA1B IX=1111 IY=BB80 alternates kept
+6E DSKCHK: A=00 B=00  | AF=0044 BC=006E DE=0000 HL=0000 IX=1111 IY=BB80 alternates kept
+70 REDIR: A=00 B=00  | AF=0044 BC=0000 DE=0000 HL=0000 IX=1111 IY=BB80 alternates kept
+68 RAMD: size: A=00 B=00  | AF=0050 BC=0000 DE=0800 HL=BA22 IX=1111 IY=BB80 alternates kept
+1A SETDTA:  | AF=0044 BC=001A DE=C1DC HL=0000 IX=1111 IY=BB80 alternates kept
+57 GETDTA: DE=C1DC  | AF=0044 BC=0057 HL=0000 IX=1111 IY=BB80 alternates kept
+31 DPARM of A:: A=00 DE=C1DC  | AF=0044 BC=000E HL=C1E5 IX=AF98 IY=BB80 alternates kept
+      buffer = 01 00 02 02 01 00 02 70 00 a0 05 f9 03 07 00 0e 00 cb 02 00 ff ff ff ff 00 00 00 00 00 00 00 00
+1B ALLOC of A:: A=00 BC=F102 DE=02C9 HL=02C5 IX=F197 IY=EF82  | AF=0044  alternates kept
+5B PARSE 'A:\\XYZ\\P.Q /F': A=00 DE=CE67 HL=CE64 B=1F C=01  | AF=0044 BC=1F01 IX=B9DA IY=BB80 alternates kept
+5C PFILE 'A:\\XYZ\\P.Q /F': A=00 DE=CE5E HL=C1DC B=09  | AF=0044 BC=0900 IX=1111 IY=BB80 alternates kept
+      buffer = 'A          '
+5B PARSE '': A=00 DE=CE6B HL=CE6B B=00 C=01  | AF=0044 BC=0001 IX=B9DA IY=BB80 alternates kept
+5C PFILE '': A=00 DE=CE6B HL=C1DC B=00  | AF=0044 BC=0000 IX=1111 IY=BB80 alternates kept
+      buffer = '           '
+5B PARSE 'B:': A=00 DE=CE6E HL=CE6E B=04 C=02  | AF=0044 BC=0402 IX=B9DA IY=BB80 alternates kept
+5C PFILE 'B:': A=00 DE=CE6D HL=C1DC B=09  | AF=0044 BC=0900 IX=1111 IY=BB80 alternates kept
+      buffer = 'B          '
+5B PARSE '..\\X': A=00 DE=CE73 HL=CE72 B=0B C=01  | AF=0044 BC=0B01 IX=B9DA IY=BB80 alternates kept
+5C PFILE '..\\X': A=00 DE=CE71 HL=C1DC B=C9  | AF=0044 BC=C900 IX=1111 IY=BB80 alternates kept
+      buffer = '..         '
+5B PARSE '..': A=00 DE=CE76 HL=CE74 B=C9 C=01  | AF=0044 BC=C901 IX=B9DA IY=BB80 alternates kept
+5C PFILE '..': A=00 DE=CE76 HL=C1DC B=C9  | AF=0044 BC=C900 IX=1111 IY=BB80 alternates kept
+      buffer = '..         '
+5B PARSE '.': A=00 DE=CE78 HL=CE77 B=49 C=01  | AF=0044 BC=4901 IX=B9DA IY=BB80 alternates kept
+5C PFILE '.': A=00 DE=CE78 HL=C1DC B=49  | AF=0044 BC=4900 IX=1111 IY=BB80 alternates kept
+      buffer = '.          '
+5B PARSE 'FOO*.B?': A=00 DE=CE80 HL=CE79 B=39 C=01  | AF=0044 BC=3901 IX=B9DA IY=BB80 alternates kept
+5C PFILE 'FOO*.B?': A=00 DE=CE80 HL=C1DC B=39  | AF=0044 BC=3900 IX=1111 IY=BB80 alternates kept
+      buffer = 'FOO?????B? '
+5B PARSE '\\': A=00 DE=CE82 HL=CE82 B=03 C=01  | AF=0044 BC=0301 IX=B9DA IY=BB80 alternates kept
+5C PFILE '\\': A=00 DE=CE81 HL=C1DC B=00  | AF=0044 BC=0000 IX=1111 IY=BB80 alternates kept
+      buffer = '           '
+5B PARSE '\\DIR\\': A=00 DE=CE88 HL=CE88 B=03 C=01  | AF=0044 BC=0301 IX=B9DA IY=BB80 alternates kept
+5C PFILE '\\DIR\\': A=00 DE=CE83 HL=C1DC B=00  | AF=0044 BC=0000 IX=1111 IY=BB80 alternates kept
+      buffer = '           '
+5B PARSE 'AB.CDE.F': A=00 DE=CE8F HL=CE89 B=19 C=01  | AF=0044 BC=1901 IX=B9DA IY=BB80 alternates kept
+5C PFILE 'AB.CDE.F': A=00 DE=CE8F HL=C1DC B=19  | AF=0044 BC=1900 IX=1111 IY=BB80 alternates kept
+      buffer = 'AB      CDE'
+5B PARSE 'lower.txt': A=00 DE=CE9B HL=CE92 B=19 C=01  | AF=0044 BC=1901 IX=B9DA IY=BB80 alternates kept
+5C PFILE 'lower.txt': A=00 DE=CE9B HL=C1DC B=19  | AF=0044 BC=1900 IX=1111 IY=BB80 alternates kept
+      buffer = 'LOWER   TXT'
+5B PARSE 'NINELETTERS.LONG': A=00 DE=CEAC HL=CE9C B=19 C=01  | AF=0044 BC=1901 IX=B9DA IY=BB80 alternates kept
+5C PFILE 'NINELETTERS.LONG': A=00 DE=CEAC HL=C1DC B=19  | AF=0044 BC=1900 IX=1111 IY=BB80 alternates kept
+      buffer = 'NINELETTLON'
+5B PARSE 'Z:X': A=00 DE=CEB0 HL=CEAF B=0D C=1A  | AF=0044 BC=0D1A IX=B9DA IY=BB80 alternates kept
+5C PFILE 'Z:X': A=00 DE=CEAE HL=C1DC B=09  | AF=0044 BC=0900 IX=1111 IY=BB80 alternates kept
+      buffer = 'Z          '
+5B PARSE 'A:\\\\X': A=00 DE=CEB6 HL=CEB5 B=0F C=01  | AF=0044 BC=0F01 IX=B9DA IY=BB80 alternates kept
+5C PFILE 'A:\\\\X': A=00 DE=CEB2 HL=C1DC B=09  | AF=0044 BC=0900 IX=1111 IY=BB80 alternates kept
+      buffer = 'A          '
+5B PARSE 'a b': A=00 DE=CEB8 HL=CEB7 B=09 C=01  | AF=0044 BC=0901 IX=B9DA IY=BB80 alternates kept
+5C PFILE 'a b': A=00 DE=CEB8 HL=C1DC B=09  | AF=0044 BC=0900 IX=1111 IY=BB80 alternates kept
+      buffer = 'A          '
+5B PARSE 'My Disk' as a volume name: A=00 DE=CEBF HL=CEBD B=0D C=01  | AF=0044 BC=0D01 IX=B9DA IY=BB80 alternates kept
+5D CHKCHR 61 flags 0: A=00 D=00 E=41  | AF=0044 BC=0000 DE=0041 HL=0000 IX=1111 IY=BB80 alternates kept
+5D CHKCHR 61 flags 1: A=00 D=01 E=61  | AF=0044 BC=0001 DE=0161 HL=0000 IX=1111 IY=BB80 alternates kept
+5D CHKCHR 20 flags 0: A=00 D=10 E=20  | AF=0044 BC=0010 DE=1020 HL=0000 IX=1111 IY=BB80 alternates kept
+5D CHKCHR 20 flags 8: A=00 D=08 E=20  | AF=0044 BC=0008 DE=0820 HL=0000 IX=1111 IY=BB80 alternates kept
+5D CHKCHR 3A flags 0: A=00 D=10 E=3A  | AF=0044 BC=0010 DE=103A HL=0000 IX=1111 IY=BB80 alternates kept
+5D CHKCHR 2A flags 0: A=00 D=00 E=2A  | AF=0044 BC=0000 DE=002A HL=0000 IX=1111 IY=BB80 alternates kept
+5D CHKCHR 81 flags 0: A=00 D=00 E=9A  | AF=0044 BC=0000 DE=009A HL=0000 IX=1111 IY=BB80 alternates kept
+6D FENV 1: A=00 HL=C1DC  | AF=0044 BC=3F6D DE=0F76 IX=1111 IY=BB80 alternates kept
+      buffer = '' + zero
+6C SENV FOO=bar: A=00  | AF=0044 BC=0011 DE=0000 HL=BBEE IX=1111 IY=BB80 alternates kept
+6B GENV FOO: A=00 DE=C1DC  | AF=0044 BC=386B HL=A266 IX=1111 IY=BB80 alternates kept
+      buffer = 'bar Baz' + zero
+6B GENV fOo: A=00 DE=C1DC  | AF=0044 BC=386B HL=A266 IX=1111 IY=BB80 alternates kept
+      buffer = 'bar Baz' + zero
+6B GENV FOO, 3 bytes: A=BF  | AF=BFA8 BC=FF6B DE=C1DC HL=A266 IX=1111 IY=BB80 alternates kept
+      buffer = 'bar'
+6B GENV FOO, 8 bytes: A=00 DE=C1DC  | AF=0044 BC=006B HL=A266 IX=1111 IY=BB80 alternates kept
+      buffer = 'bar Baz' + zero
+6B GENV NONE: A=00 DE=C1DC  | AF=0044 BC=3F6B HL=0F76 IX=1111 IY=BB80 alternates kept
+      buffer = '' + zero
+6B GENV with no name: A=00 DE=C1DC  | AF=0044 BC=3F6B HL=0F76 IX=1111 IY=BB80 alternates kept
+      buffer = '' + zero
+6C SENV TWO=2: A=00  | AF=0044 BC=A263 DE=0000 HL=BBEE IX=1111 IY=BB80 alternates kept
+6D FENV 1: A=00 HL=C1DC  | AF=0044 BC=3C6D DE=A258 IX=1111 IY=BB80 alternates kept
+      buffer = 'TWO' + zero
+6D FENV 2: A=00 HL=C1DC  | AF=0044 BC=3C6D DE=A262 IX=1111 IY=BB80 alternates kept
+      buffer = 'FOO' + zero
+6D FENV 3: A=00 HL=C1DC  | AF=0044 BC=3F6D DE=0F76 IX=1111 IY=BB80 alternates kept
+      buffer = '' + zero
+6D FENV 0: A=00 HL=C1DC  | AF=0044 BC=3F6D DE=0F76 IX=1111 IY=BB80 alternates kept
+      buffer = '' + zero
+6D FENV 1, 2 bytes: A=BF  | AF=BFA8 BC=FF6D DE=A258 HL=C1DC IX=1111 IY=BB80 alternates kept
+      buffer = 'TW'
+6C SENV 'A B': A=C0  | AF=C084 BC=FE10 DE=CEE4 HL=CEE6 IX=1111 IY=BB80 alternates kept
+6C SENV FOO=: A=00  | AF=0044 BC=A260 DE=A257 HL=A261 IX=1111 IY=BB80 alternates kept
+6B GENV FOO: A=00 DE=C1DC  | AF=0044 BC=3F6B HL=0F76 IX=1111 IY=BB80 alternates kept
+      buffer = '' + zero
+6C SENV TWO=: A=00  | AF=0044 BC=A256 DE=BBEF HL=A257 IX=1111 IY=BB80 alternates kept
+43 OPEN a missing file: A=D7  | AF=D784 BC=0B00 DE=AA5F HL=AF98 IX=B9DA IY=BB80 alternates kept
+43 OPEN of a bad path: A=D9  | AF=D988 BC=0758 DE=B926 HL=AF98 IX=B9DA IY=BB80 alternates kept
+43 OPEN on drive G:: A=DB  | AF=DB8C BC=0D00 DE=B926 HL=BA32 IX=B9DA IY=BB80 alternates kept
+44 CREATE ONE.TXT: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates kept
+49 WRITE 20: A=00 HL=0014  | AF=0044 BC=0014 DE=CF13 IX=A23B IY=BB80 alternates lost
+4A SEEK to 4: A=00 DE=0000 HL=0004  | AF=0044 BC=0000 IX=A23B IY=BB80 alternates kept
+48 READ 5: A=00 HL=0005  | AF=0044 BC=0005 DE=C1E1 IX=A23B IY=BB80 alternates lost
+      buffer = 'quick'
+48 READ 100: A=00 HL=000B  | AF=0044 BC=000B DE=C1E7 IX=A23B IY=BB80 alternates lost
+      buffer = ' brown fox!'
+48 READ at the end: A=C7 HL=0000  | AF=C780 BC=0000 DE=C1DC IX=A23B IY=BB80 alternates lost
+      buffer = untouched
+4B IOCTL status at the end: A=00 DE=0040  | AF=0044 BC=004B HL=FFFF IX=A237 IY=BB80 alternates kept
+48 READ 0 at the end: A=00 HL=0000  | AF=0044 BC=0000 DE=C1DC IX=A23B IY=BB80 alternates kept
+      buffer = untouched
+4A SEEK, where am I: A=00 DE=0000 HL=0014  | AF=0044 BC=0000 IX=A23B IY=BB80 alternates kept
+4A SEEK 3 back: A=00 DE=0000 HL=0011  | AF=0044 BC=0000 IX=A23B IY=BB80 alternates kept
+4A SEEK, the size: A=00 DE=0000 HL=0014  | AF=0044 BC=0000 IX=A23B IY=BB80 alternates kept
+4A SEEK before the start: A=00 DE=FFFF HL=FFFF  | AF=0044 BC=0000 IX=A23B IY=BB80 alternates kept
+4A SEEK, method 3: A=00 DE=0000 HL=0014  | AF=0044 BC=0000 IX=A23B IY=BB80 alternates kept
+4A SEEK to 0: A=00 DE=0000 HL=0000  | AF=0044 BC=0000 IX=A23B IY=BB80 alternates kept
+4B IOCTL status: A=00 DE=0000  | AF=0044 BC=014B HL=FFFF IX=A238 IY=BB80 alternates kept
+4B IOCTL binary mode, a file: A=B8  | AF=B874 BC=054B DE=0000 HL=FFFF IX=A23B IY=BB80 alternates kept
+4B IOCTL input ready: A=00 DE=0000  | AF=0054 BC=014B HL=FFFF IX=A238 IY=BB80 alternates kept
+4B IOCTL output ready: A=00 DE=00FF  | AF=0074 BC=054B HL=0002 IX=A23B IY=BB80 alternates kept
+4B IOCTL screen size, a file: A=00 DE=0000  | AF=0044 BC=054B HL=FFFF IX=A23B IY=BB80 alternates kept
+4B IOCTL 9: A=B8  | AF=B802 BC=054B DE=0000 HL=FFFF IX=A23B IY=BB80 alternates kept
+43 OPEN it again: A=00 B=06  | AF=0044 BC=0600 DE=A21C HL=AF98 IX=A203 IY=BB80 alternates kept
+49 WRITE without the right: A=C6 HL=0000  | AF=C684 BC=0000 DE=CEFF IX=A203 IY=BB80 alternates kept
+45 CLOSE: A=00  | AF=0044 BC=0645 DE=A203 HL=A397 IX=A203 IY=BB80 alternates kept
+45 CLOSE again: A=C2  | AF=C245 BC=0645 DE=0000 HL=A396 IX=0000 IY=BB80 alternates kept
+43 OPEN not for reading: A=00 B=06  | AF=0044 BC=0600 DE=A21C HL=AF98 IX=A203 IY=BB80 alternates kept
+48 READ without the right: A=C6 HL=0000  | AF=C684 BC=0000 DE=C1DC IX=A203 IY=BB80 alternates kept
+      buffer = untouched
+45 CLOSE: A=00  | AF=0044 BC=0645 DE=A203 HL=A397 IX=A203 IY=BB80 alternates kept
+4C HTEST the same file: A=00 B=FF  | AF=0068 BC=FF4C DE=AF98 HL=AF98 IX=A23B IY=BB80 alternates kept
+4C HTEST another file: A=00 B=00  | AF=0044 BC=004C DE=A23B HL=AF98 IX=A23B IY=BB80 alternates kept
+4C HTEST a missing file: A=D7  | AF=D784 BC=054C DE=AA7F HL=AF98 IX=B9DA IY=BB80 alternates kept
+4D DELETE an open file: A=CA  | AF=CA8C BC=B7FF DE=AA5F HL=AF98 IX=B9DA IY=BB80 alternates kept
+47 DUP: A=00 B=06  | AF=0044 BC=0647 DE=A23B HL=A397 IX=A23B IY=BB80 alternates kept
+45 CLOSE the first: A=00  | AF=0044 BC=0000 DE=A254 HL=AF98 IX=A23B IY=BB80 alternates kept
+48 READ 3 from the copy: A=00 HL=0003  | AF=0044 BC=0003 DE=C1DF IX=A23B IY=BB80 alternates lost
+      buffer = 'The'
+46 ENSURE: A=00  | AF=0044 BC=0646 DE=A23B HL=A396 IX=A23B IY=BB80 alternates kept
+4A SEEK to 600: A=00 DE=0000 HL=0258  | AF=0044 BC=0000 IX=A23B IY=BB80 alternates kept
+49 WRITE 1 past the end: A=00 HL=0001  | AF=0044 BC=0001 DE=CF00 IX=A23B IY=BB80 alternates lost
+4A SEEK, the size: A=00 DE=0000 HL=0259  | AF=0044 BC=0000 IX=A23B IY=BB80 alternates kept
+45 CLOSE the copy: A=00  | AF=0044 BC=0000 DE=A254 HL=AF98 IX=A23B IY=BB80 alternates kept
+48 READ a closed handle: A=C2  | AF=C245 BC=0001 DE=C1DC HL=A396 IX=0000 IY=BB80 alternates kept
+48 READ handle 64: A=C3  | AF=C384 BC=0001 DE=C1DC HL=0001 IX=1111 IY=BB80 alternates kept
+44 CREATE new, exists: A=CB  | AF=CB88 BC=2000 DE=AA5F HL=AF98 IX=B9DA IY=BB80 alternates kept
+44 CREATE a volume name: A=CF  | AF=CF19 BC=0844 DE=CF38 HL=0000 IX=1111 IY=BB80 alternates kept
+43 OPEN with mode bit 3: A=00 B=05  | AF=0044 BC=0500 DE=A254 HL=AF98 IX=A23B IY=BB80 alternates kept
+4B IOCTL status of handle 0: A=00 DE=00A3  | AF=00B0 BC=004B HL=0932 IX=A353 IY=BB80 alternates kept
+4B IOCTL status of handle 1: A=00 DE=00A3  | AF=00B0 BC=014B HL=0932 IX=A31B IY=BB80 alternates kept
+4B IOCTL status of handle 2: A=00 DE=00A3  | AF=00B0 BC=024B HL=0932 IX=A2E3 IY=BB80 alternates kept
+4B IOCTL status of handle 3: A=00 DE=00A0  | AF=00B0 BC=034B HL=09BF IX=A2AB IY=BB80 alternates kept
+4B IOCTL status of handle 4: A=00 DE=00A0  | AF=00B0 BC=044B HL=09E2 IX=A273 IY=BB80 alternates kept
+4B IOCTL screen size: A=00 DE=1725  | AF=0044 BC=000C HL=F3DE IX=A31B IY=BB80 alternates kept
+43 OPEN NUL: A=00 B=06  | AF=0044 BC=0600 DE=A21C HL=AE80 IX=A203 IY=BB80 alternates kept
+4B IOCTL status of NUL: A=00 DE=00A0  | AF=00B0 BC=064B HL=0A03 IX=A203 IY=BB80 alternates kept
+49 WRITE NUL: A=00 HL=0009  | AF=0044 BC=0009 DE=CF08 IX=A203 IY=BB80 alternates kept
+48 READ NUL: A=C7 HL=0000  | AF=C780 BC=0000 DE=C1DC IX=A203 IY=BB80 alternates kept
+      buffer = 1a
+4C HTEST a device: A=00 B=00  | AF=0044 BC=004C DE=AE89 HL=AE80 IX=B9DA IY=BB80 alternates kept
+45 CLOSE NUL: A=00  | AF=0044 BC=0645 DE=A203 HL=A397 IX=A203 IY=BB80 alternates kept
+59 GETCD: A=00  | AF=0044 BC=0000 DE=C1DC HL=C1DC IX=B9DA IY=BB80 alternates kept
+      buffer = '' + zero
+44 CREATE directory SUB: A=00 B=FF  | AF=0044 BC=FFFC DE=AA7F HL=AF98 IX=B9DA IY=BB80 alternates kept
+44 CREATE it again: A=CC  | AF=CC8C BC=1010 DE=AA7F HL=AF98 IX=B9DA IY=BB80 alternates kept
+44 CREATE file SUB: A=CC  | AF=CC8C BC=1010 DE=AA7F HL=AF98 IX=B9DA IY=BB80 alternates kept
+44 CREATE directory ONE.TXT: A=CB  | AF=CB88 BC=2000 DE=AA5F HL=AF98 IX=B9DA IY=BB80 alternates kept
+43 OPEN a directory: A=CC  | AF=CC10 BC=B710 DE=AA7F HL=AF98 IX=B9DA IY=BB80 alternates kept
+5A CHDIR SUB: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFB8 IX=B9DA IY=BB80 alternates kept
+59 GETCD: A=00  | AF=0044 BC=0000 DE=C1DC HL=C1DC IX=B9DA IY=BB80 alternates kept
+      buffer = 'SUB' + zero
+59 GETCD of drive G:: A=DB  | AF=DB8C BC=0000 DE=C1DC HL=BA32 IX=B9DA IY=BB80 alternates kept
+      buffer = untouched
+44 CREATE IN.TXT: A=00 B=06  | AF=0044 BC=06FC DE=A21C HL=AF98 IX=A203 IY=BB80 alternates kept
+45 CLOSE: A=00  | AF=0044 BC=0645 DE=A203 HL=A397 IX=A203 IY=BB80 alternates kept
+4D DELETE '.': A=CE  | AF=CE45 BC=10FF DE=A831 HL=AF98 IX=B9DA IY=BB80 alternates kept
+5A CHDIR ..: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFB8 IX=B9DA IY=BB80 alternates kept
+59 GETCD: A=00  | AF=0044 BC=0000 DE=C1DC HL=C1DC IX=B9DA IY=BB80 alternates kept
+      buffer = '' + zero
+5A CHDIR to nowhere: A=D6  | AF=D680 BC=0900 DE=B926 HL=AF98 IX=B9DA IY=BB80 alternates kept
+5A CHDIR to a file: A=D6  | AF=D680 BC=1900 DE=B926 HL=AF98 IX=B9DA IY=BB80 alternates kept
+5A CHDIR .. from the root: A=D6  | AF=D680 BC=C900 DE=B926 HL=AF98 IX=B9DA IY=BB80 alternates kept
+43 OPEN through nowhere: A=D6  | AF=D680 BC=0B58 DE=B926 HL=AF98 IX=B9DA IY=BB80 alternates kept
+40 FFIRST *.*, files: A=00  | AF=0068 BC=0000 DE=C193 HL=BBEA IX=C15C IY=BB80 alternates kept
+      fib1 = FF 'DOS2CALL.BIN' attributes 20 date 1980-00-00 cluster 2 size 4018 drive 1
+5E WPATH: A=00 HL=C1DC  | AF=0044 BC=0000 DE=C1DC IX=1111 IY=BB80 alternates kept
+      buffer = '????????.???' + zero
+41 FNEXT: A=00  | AF=0068 BC=0000 DE=C193 HL=BBEA IX=C15C IY=BB80 alternates kept
+      fib1 = FF 'ONE.TXT' attributes 20 date 1990-01-02 cluster 6 size 601 drive 1
+41 FNEXT: A=D7  | AF=D720 BC=0000 DE=C193 HL=BBEA IX=C15C IY=BB80 alternates kept
+      fib1 = FF 'ONE.TXT' attributes 20 date 1990-01-02 cluster 6 size 601 drive 1
+41 FNEXT past the last: A=D7  | AF=D720 BC=0000 DE=C193 HL=BBEA IX=C15C IY=BB80 alternates kept
+      fib1 = FF 'ONE.TXT' attributes 20 date 1990-01-02 cluster 6 size 601 drive 1
+40 FFIRST, no name: A=00  | AF=0068 BC=0000 DE=C193 HL=BBEA IX=C15C IY=BB80 alternates kept
+      fib1 = FF 'DOS2CALL.BIN' attributes 20 date 1980-00-00 cluster 2 size 4018 drive 1
+40 FFIRST a missing name: A=D7  | AF=D720 BC=0000 DE=C193 HL=BBEA IX=C15C IY=BB80 alternates kept
+40 FFIRST the volume name: A=D7  | AF=D720 BC=0000 DE=C193 HL=BBEA IX=C15C IY=BB80 alternates kept
+40 FFIRST SUB as a file: A=D7  | AF=D720 BC=0000 DE=C193 HL=BBEA IX=C15C IY=BB80 alternates kept
+40 FFIRST SUB: A=00  | AF=0068 BC=0000 DE=C193 HL=BBEA IX=C15C IY=BB80 alternates kept
+      fib1 = FF 'SUB' attributes 10 date 1990-01-02 cluster 7 size 0 drive 1
+40 FFIRST inside that FIB: A=00  | AF=0040 BC=0000 DE=C1D3 HL=BBEA IX=C19C IY=BB80 alternates kept
+      fib2 = FF '.' attributes 10 date 1990-01-02 cluster 7 size 0 drive 1
+5E WPATH: A=00 HL=C1E0  | AF=0044 BC=0000 DE=C1DC IX=1111 IY=BB80 alternates kept
+      buffer = 'SUB\\????????.???' + zero
+41 FNEXT: A=00  | AF=0040 BC=0000 DE=C1D3 HL=BBEA IX=C19C IY=BB80 alternates kept
+      fib2 = FF '..' attributes 10 date 1990-01-02 cluster 0 size 0 drive 1
+41 FNEXT: A=00  | AF=0040 BC=0000 DE=C1D3 HL=BBEA IX=C19C IY=BB80 alternates kept
+      fib2 = FF 'IN.TXT' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+5E WPATH: A=00 HL=C1E0  | AF=0044 BC=0000 DE=C1DC IX=1111 IY=BB80 alternates kept
+      buffer = 'SUB\\????????.???' + zero
+41 FNEXT: A=D7  | AF=D720 BC=0000 DE=C1D3 HL=BBEA IX=C19C IY=BB80 alternates kept
+42 FNEW TWO.TXT: A=00  | AF=0068 BC=0000 DE=C193 HL=BBEA IX=C15C IY=BB80 alternates kept
+      fib1 = FF 'TWO.TXT' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+4E RENAME to THREE.TXT: A=00  | AF=0044 BC=0000 DE=AA9F HL=AF98 IX=B9DA IY=BB80 alternates kept
+4E RENAME onto ONE.TXT: A=D3  | AF=D365 BC=B700 DE=AA5F HL=AF98 IX=B9DA IY=BB80 alternates kept
+4E RENAME with a wildcard: A=00  | AF=0044 BC=0000 DE=AA9F HL=AF98 IX=B9DA IY=BB80 alternates kept
+4F MOVE into SUB: A=00  | AF=0054 BC=0000 DE=A891 HL=AF98 IX=B9DA IY=BB80 alternates kept
+4F MOVE SUB into itself: A=D2  | AF=D238 BC=0B00 DE=B906 HL=AF98 IX=B9DA IY=BB80 alternates kept
+4F MOVE to nowhere: A=D6  | AF=D680 BC=0B00 DE=B926 HL=AF98 IX=B9DA IY=BB80 alternates kept
+4D DELETE SUB, not empty: A=D0  | AF=D0A8 BC=10FF DE=A871 HL=AF98 IX=B9DA IY=BB80 alternates kept
+50 ATTR: A=00 L=20  | AF=0044 BC=0000 DE=A891 HL=A820 IX=B9DA IY=BB80 alternates kept
+50 ATTR := read only: A=00 L=01  | AF=0044 BC=D801 DE=A891 HL=A801 IX=B9DA IY=BB80 alternates kept
+4D DELETE a read-only file: A=D1  | AF=D110 BC=01FF DE=A891 HL=AF98 IX=B9DA IY=BB80 alternates kept
+43 OPEN a read-only file: A=00 B=06  | AF=0044 BC=0600 DE=A21C HL=AF98 IX=A203 IY=BB80 alternates kept
+49 WRITE a read-only file: A=D1 HL=0000  | AF=D184 BC=0000 DE=CEFF IX=A203 IY=BB80 alternates kept
+45 CLOSE: A=00  | AF=0044 BC=0645 DE=A203 HL=A397 IX=A203 IY=BB80 alternates kept
+50 ATTR := directory: A=CF  | AF=CF8C BC=D810 DE=A891 HL=AF98 IX=B9DA IY=BB80 alternates kept
+50 ATTR := 0: A=00 L=00  | AF=0044 BC=D800 DE=A891 HL=A800 IX=B9DA IY=BB80 alternates kept
+51 FTIME := 1: A=00 DE=1234 HL=1422  | AF=0044 BC=1422 IX=B9DA IY=BB80 alternates kept
+51 FTIME: A=00 DE=1234 HL=1422  | AF=0044 BC=0000 IX=B9DA IY=BB80 alternates kept
+4D DELETE: A=00  | AF=0044 BC=0000 DE=A891 HL=AF98 IX=B9DA IY=BB80 alternates kept
+4D DELETE: A=00  | AF=0044 BC=0000 DE=A871 HL=AF98 IX=B9DA IY=BB80 alternates kept
+4D DELETE SUB: A=00  | AF=0044 BC=0000 DE=AA7F HL=AF98 IX=B9DA IY=BB80 alternates kept
+4D DELETE a missing file: A=D7  | AF=D784 BC=0B00 DE=AABF HL=AF98 IX=B9DA IY=BB80 alternates kept
+4D DELETE with a wildcard: A=DA  | AF=DA38 BC=3900 DE=B90F HL=AF98 IX=B9DA IY=BB80 alternates kept
+4D DELETE NUL: A=00  | AF=00B8 BC=09FF DE=AE89 HL=AE80 IX=B9DA IY=BB80 alternates kept
+44 CREATE H.TXT: A=00 B=06  | AF=0044 BC=06FC DE=A21C HL=AF98 IX=A203 IY=BB80 alternates kept
+53 HRENAME to I.TXT: A=00  | AF=0044 BC=0000 DE=A21C HL=AF98 IX=A203 IY=BB80 alternates kept
+55 HATTR: A=00 L=20  | AF=0044 BC=0600 DE=A203 HL=A320 IX=A203 IY=BB80 alternates kept
+56 HFTIME := : A=00  | AF=0044 BC=1422 DE=1234 HL=1422 IX=A203 IY=BB80 alternates kept
+56 HFTIME: A=00 DE=1234 HL=1422  | AF=0044 BC=0000 IX=A203 IY=BB80 alternates kept
+47 DUP: A=00 B=07  | AF=0044 BC=0747 DE=A203 HL=A399 IX=A203 IY=BB80 alternates kept
+52 HDELETE: A=00  | AF=0044 BC=0000 DE=AA7F HL=AF98 IX=A203 IY=BB80 alternates kept
+48 READ the copy: A=BA HL=0000  | AF=BAA8 BC=0000 DE=C1DC IX=A203 IY=BB80 alternates kept
+45 CLOSE the copy: A=00  | AF=0044 BC=0745 DE=A203 HL=A399 IX=A203 IY=BB80 alternates kept
+45 CLOSE the first: A=C2  | AF=C245 BC=0645 DE=0000 HL=A396 IX=0000 IY=BB80 alternates kept
+5F FLUSH: A=00  | AF=0044 BC=FF5F DE=0000 HL=0000 IX=1111 IY=BB80 alternates kept
+60 FORK: A=00 B=01  | AF=0044 BC=0160 DE=A407 HL=A235 IX=A23B IY=BB80 alternates kept
+61 JOIN: A=00  | AF=0044 BC=0000 DE=0000 HL=B1D2 IX=0000 IY=BB80 alternates kept
+61 JOIN 99: A=C5  | AF=C502 BC=6361 DE=0000 HL=BBFE IX=1111 IY=BB80 alternates kept
+== files
+2B SDATE 1990-01-02: A=00  | AF=0044 BC=0100 DE=0A0D HL=0102 IX=1111 IY=BB80 alternates kept
+2D STIME 03:04:00: A=00  | AF=0044 BC=3000 DE=0306 HL=0400 IX=1111 IY=BB80 alternates kept
+44 CREATE BIG: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates kept
+49 WRITE 256, number 1: A=00 HL=0100  | AF=0044 BC=0100 DE=CE2C IX=A23B IY=BB80 alternates lost
+49 WRITE 256, number 2: A=00 HL=0100  | AF=0044 BC=0100 DE=CE2C IX=A23B IY=BB80 alternates lost
+49 WRITE 256, number 3: A=00 HL=0100  | AF=0044 BC=0100 DE=CE2C IX=A23B IY=BB80 alternates lost
+49 WRITE 256, number 4: A=00 HL=0100  | AF=0044 BC=0100 DE=CE2C IX=A23B IY=BB80 alternates lost
+49 WRITE 256, number 5: A=00 HL=0100  | AF=0044 BC=0100 DE=CE2C IX=A23B IY=BB80 alternates lost
+49 WRITE 256, number 6: A=00 HL=0100  | AF=0044 BC=0100 DE=CE2C IX=A23B IY=BB80 alternates lost
+49 WRITE 256, number 7: A=00 HL=0100  | AF=0044 BC=0100 DE=CE2C IX=A23B IY=BB80 alternates lost
+49 WRITE 256, number 8: A=00 HL=0100  | AF=0044 BC=0100 DE=CE2C IX=A23B IY=BB80 alternates lost
+49 WRITE 256, number 9: A=00 HL=0100  | AF=0044 BC=0100 DE=CE2C IX=A23B IY=BB80 alternates lost
+49 WRITE 256, number 10: A=00 HL=0100  | AF=0044 BC=0100 DE=CE2C IX=A23B IY=BB80 alternates lost
+49 WRITE 256, number 11: A=00 HL=0100  | AF=0044 BC=0100 DE=CE2C IX=A23B IY=BB80 alternates lost
+49 WRITE 256, number 12: A=00 HL=0100  | AF=0044 BC=0100 DE=CE2C IX=A23B IY=BB80 alternates lost
+49 WRITE 256, number 13: A=00 HL=0100  | AF=0044 BC=0100 DE=CE2C IX=A23B IY=BB80 alternates lost
+49 WRITE 256, number 14: A=00 HL=0100  | AF=0044 BC=0100 DE=CE2C IX=A23B IY=BB80 alternates lost
+49 WRITE 256, number 15: A=00 HL=0100  | AF=0044 BC=0100 DE=CE2C IX=A23B IY=BB80 alternates lost
+49 WRITE 256, number 16: A=00 HL=0100  | AF=0044 BC=0100 DE=CE2C IX=A23B IY=BB80 alternates lost
+49 WRITE 256, number 17: A=00 HL=0100  | AF=0044 BC=0100 DE=CE2C IX=A23B IY=BB80 alternates lost
+49 WRITE 256, number 18: A=00 HL=0100  | AF=0044 BC=0100 DE=CE2C IX=A23B IY=BB80 alternates lost
+49 WRITE 256, number 19: A=00 HL=0100  | AF=0044 BC=0100 DE=CE2C IX=A23B IY=BB80 alternates lost
+49 WRITE 256, number 20: A=00 HL=0100  | AF=0044 BC=0100 DE=CE2C IX=A23B IY=BB80 alternates lost
+49 WRITE 256, number 21: A=00 HL=0100  | AF=0044 BC=0100 DE=CE2C IX=A23B IY=BB80 alternates lost
+49 WRITE 256, number 22: A=00 HL=0100  | AF=0044 BC=0100 DE=CE2C IX=A23B IY=BB80 alternates lost
+49 WRITE 256, number 23: A=00 HL=0100  | AF=0044 BC=0100 DE=CE2C IX=A23B IY=BB80 alternates lost
+49 WRITE 256, number 24: A=00 HL=0100  | AF=0044 BC=0100 DE=CE2C IX=A23B IY=BB80 alternates lost
+1B ALLOC while it is open: A=00 BC=F102 DE=02C9 HL=02BF IX=F197 IY=EF82  | AF=0044  alternates kept
+49 WRITE 5000 at once: A=00 HL=1388  | AF=0044 BC=1388 DE=D388 IX=A23B IY=BB80 alternates lost
+4A SEEK 0: A=00 DE=0000 HL=0000  | AF=0044 BC=0000 IX=A23B IY=BB80 alternates kept
+48 READ 3: A=00 HL=0003  | AF=0044 BC=0003 DE=C1D6 IX=A23B IY=BB80 alternates lost
+      buffer = 'ABC'
+4A SEEK 510: A=00 DE=0000 HL=01FE  | AF=0044 BC=0000 IX=A23B IY=BB80 alternates kept
+48 READ 5: A=00 HL=0005  | AF=0044 BC=0005 DE=C1D8 IX=A23B IY=BB80 alternates lost
+      buffer = 'UVABC'
+4A SEEK 1023: A=00 DE=0000 HL=03FF  | AF=0044 BC=0000 IX=A23B IY=BB80 alternates kept
+48 READ 2: A=00 HL=0002  | AF=0044 BC=0002 DE=C1D5 IX=A23B IY=BB80 alternates lost
+      buffer = 'VA'
+4A SEEK 2047: A=00 DE=0000 HL=07FF  | AF=0044 BC=0000 IX=A23B IY=BB80 alternates kept
+48 READ 200: A=00 HL=00C8  | AF=0044 BC=00C8 DE=C29B IX=A23B IY=BB80 alternates lost
+      buffer = 'VABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQ'
+4A SEEK 6143: A=00 DE=0000 HL=17FF  | AF=0044 BC=0000 IX=A23B IY=BB80 alternates kept
+48 READ 1: A=00 HL=0001  | AF=0044 BC=0001 DE=C1D4 IX=A23B IY=BB80 alternates lost
+      buffer = 'V'
+4A SEEK 11000: A=00 DE=0000 HL=2AF8  | AF=0044 BC=0000 IX=A23B IY=BB80 alternates kept
+48 READ 200: A=00 HL=0090  | AF=0044 BC=0090 DE=C263 IX=A23B IY=BB80 alternates lost
+4A SEEK 11143: A=00 DE=0000 HL=2B87  | AF=0044 BC=0000 IX=A23B IY=BB80 alternates kept
+48 READ 9: A=00 HL=0001  | AF=0044 BC=0001 DE=C1D4 IX=A23B IY=BB80 alternates lost
+4B IOCTL input ready at the end: A=00 DE=00FF  | AF=0010 BC=004B HL=FFFF IX=A237 IY=BB80 alternates kept
+4A SEEK 1: A=00 DE=0000 HL=0001  | AF=0044 BC=0000 IX=A23B IY=BB80 alternates kept
+4B IOCTL input ready after the start: A=00 DE=0000  | AF=0054 BC=024B HL=FFFF IX=A239 IY=BB80 alternates kept
+49 WRITE 1 there: A=00 HL=0001  | AF=0044 BC=0001 DE=CE2D IX=A23B IY=BB80 alternates lost
+4A SEEK 0: A=00 DE=0000 HL=0000  | AF=0044 BC=0000 IX=A23B IY=BB80 alternates kept
+48 READ 4: A=00 HL=0004  | AF=0044 BC=0004 DE=C1D7 IX=A23B IY=BB80 alternates lost
+      buffer = 'A!CD'
+4A SEEK, the size: A=00 DE=0000 HL=2B88  | AF=0044 BC=0000 IX=A23B IY=BB80 alternates kept
+49 WRITE 0 there: A=00 HL=0000  | AF=0044 BC=0000 DE=CE2C IX=A23B IY=BB80 alternates kept
+4A SEEK beyond the end: A=00 DE=0000 HL=2BEC  | AF=0044 BC=0000 IX=A23B IY=BB80 alternates kept
+48 READ there: A=C7 HL=0000  | AF=C780 BC=0000 DE=C1D3 IX=A23B IY=BB80 alternates lost
+4B IOCTL status there: A=00 DE=0040  | AF=0044 BC=014B HL=FFFF IX=A238 IY=BB80 alternates kept
+49 WRITE 0 there: A=00 HL=0000  | AF=0044 BC=0000 DE=CE2C IX=A23B IY=BB80 alternates kept
+4A SEEK, the size: A=00 DE=0000 HL=2B88  | AF=0044 BC=0000 IX=A23B IY=BB80 alternates kept
+40 FFIRST BIG while it is open: A=00  | AF=0068 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+44 CREATE over it: A=CA  | AF=CA8C BC=2000 DE=A435 HL=AF98 IX=B9DA IY=BB80 alternates kept
+50 ATTR of the open file: A=00 L=20  | AF=0044 BC=0000 DE=A435 HL=A420 IX=B9DA IY=BB80 alternates kept
+50 ATTR := of the open file: A=CA  | AF=CA8C BC=0001 DE=A435 HL=AF98 IX=B9DA IY=BB80 alternates kept
+51 FTIME := of the open file: A=CA  | AF=CA8C BC=0000 DE=1111 HL=AF98 IX=B9DA IY=BB80 alternates kept
+4E RENAME the open file: A=CA  | AF=CA8C BC=CE2E DE=A435 HL=AF98 IX=B9DA IY=BB80 alternates kept
+4F MOVE the open file: A=CA  | AF=CA8C BC=CE30 DE=A435 HL=AF98 IX=B9DA IY=BB80 alternates kept
+42 FNEW over the open file: A=CA  | AF=CA48 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+45 CLOSE: A=00  | AF=0044 BC=0000 DE=A254 HL=AF98 IX=A23B IY=BB80 alternates kept
+40 FFIRST BIG: A=00  | AF=0068 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+44 CREATE over it: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates kept
+4A SEEK, the size: A=00 DE=0000 HL=0000  | AF=0044 BC=0000 IX=A23B IY=BB80 alternates kept
+1B ALLOC: A=00 BC=F102 DE=02C9 HL=02C5 IX=F197 IY=EF82  | AF=0044  alternates kept
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates kept
+44 CREATE read only: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates kept
+49 WRITE it: A=D1 HL=0000  | AF=D184 BC=0000 DE=CD2C IX=A23B IY=BB80 alternates kept
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates kept
+44 CREATE over it: A=D1  | AF=D184 BC=2100 DE=A455 HL=AF98 IX=B9DA IY=BB80 alternates kept
+4E RENAME it: A=00  | AF=0044 BC=0000 DE=A455 HL=AF98 IX=B9DA IY=BB80 alternates kept
+4D DELETE it: A=D1  | AF=D130 BC=21FF DE=A455 HL=AF98 IX=B9DA IY=BB80 alternates kept
+44 CREATE system: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates kept
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates kept
+44 CREATE over it: A=CD  | AF=CD88 BC=2410 DE=A475 HL=AF98 IX=B9DA IY=BB80 alternates kept
+4D DELETE it: A=00  | AF=0044 BC=0000 DE=A475 HL=AF98 IX=B9DA IY=BB80 alternates kept
+44 CREATE hidden: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates kept
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates kept
+40 FFIRST H*: A=D7  | AF=D720 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+40 FFIRST H*, hidden: A=00  | AF=0068 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+      fib1 = FF 'HID' attributes 22 date 1990-01-02 cluster 0 size 0 drive 1
+43 OPEN it: A=00 B=05  | AF=0044 BC=0510 DE=A254 HL=AF98 IX=A23B IY=BB80 alternates kept
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates kept
+44 CREATE with every attribute: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates kept
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates kept
+50 ATTR of it: A=00 L=27  | AF=0044 BC=0000 DE=A495 HL=A427 IX=B9DA IY=BB80 alternates kept
+50 ATTR := 27h: A=00 L=27  | AF=0044 BC=D827 DE=A495 HL=A427 IX=B9DA IY=BB80 alternates kept
+50 ATTR := 40h: A=CF  | AF=CF8C BC=D840 DE=A495 HL=AF98 IX=B9DA IY=BB80 alternates kept
+50 ATTR := 0: A=00 L=00  | AF=0044 BC=D800 DE=A495 HL=A400 IX=B9DA IY=BB80 alternates kept
+44 CREATE TWO: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates kept
+43 OPEN it again: A=00 B=06  | AF=0044 BC=0610 DE=A21C HL=AF98 IX=A203 IY=BB80 alternates kept
+49 WRITE 9 by the first: A=00 HL=0009  | AF=0044 BC=0009 DE=CD35 IX=A23B IY=BB80 alternates lost
+48 READ by the second: A=C7 HL=0000  | AF=C780 BC=0000 DE=C1D3 IX=A203 IY=BB80 alternates lost
+      buffer = untouched
+53 HRENAME, two handles: A=CA  | AF=CA8C BC=CE2E DE=A4B5 HL=AF98 IX=A23B IY=BB80 alternates kept
+54 HMOVE, two handles: A=CA  | AF=CA8C BC=CE30 DE=A4B5 HL=AF98 IX=A23B IY=BB80 alternates kept
+55 HATTR, two handles: A=CA  | AF=CA8C BC=0501 DE=A4B5 HL=AF98 IX=A23B IY=BB80 alternates kept
+55 HATTR: A=00 L=20  | AF=0044 BC=0500 DE=A23B HL=A320 IX=A23B IY=BB80 alternates kept
+56 HFTIME, two handles: A=CA  | AF=CA8C BC=0001 DE=1111 HL=AF98 IX=A23B IY=BB80 alternates kept
+52 HDELETE, two handles: A=CA  | AF=CA8C BC=B7FF DE=A4B5 HL=AF98 IX=A23B IY=BB80 alternates kept
+45 CLOSE it: A=C2  | AF=C245 BC=0545 DE=0000 HL=A394 IX=0000 IY=BB80 alternates kept
+44 CREATE directory D: A=00 B=FF  | AF=0044 BC=FFFC DE=A4D5 HL=AF98 IX=B9DA IY=BB80 alternates kept
+54 HMOVE into D: A=00  | AF=0044 BC=0000 DE=A21C HL=AF98 IX=A203 IY=BB80 alternates kept
+53 HRENAME there: A=00  | AF=0044 BC=0000 DE=A21C HL=AF98 IX=A203 IY=BB80 alternates kept
+49 WRITE 3 more: A=00 HL=0003  | AF=0044 BC=0003 DE=CE57 IX=A203 IY=BB80 alternates lost
+45 CLOSE it: A=00  | AF=0044 BC=0000 DE=A21C HL=AF98 IX=A203 IY=BB80 alternates kept
+40 FFIRST D\*.*: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+      fib1 = FF 'TWO.MVD' attributes 20 date 1990-01-02 cluster 6 size 9 drive 1
+43 OPEN by that block: A=00 B=05  | AF=0044 BC=0543 DE=A254 HL=AF98 IX=A23B IY=BB80 alternates kept
+48 READ 20: A=00 HL=0009  | AF=0044 BC=0009 DE=C1DC IX=A23B IY=BB80 alternates lost
+      buffer = 'xyzDEFGHI'
+4C HTEST by that block: A=00 B=FF  | AF=0068 BC=FF4C DE=AF98 HL=AF98 IX=A23B IY=BB80 alternates kept
+55 HATTR := 1: A=00  | AF=0044 BC=D801 DE=A254 HL=AF01 IX=A23B IY=BB80 alternates kept
+49 WRITE: A=D1 HL=0000  | AF=D184 BC=0000 DE=CD2C IX=A23B IY=BB80 alternates kept
+52 HDELETE a read-only file: A=D1  | AF=D110 BC=01FF DE=A871 HL=AF98 IX=A23B IY=BB80 alternates kept
+45 CLOSE it: A=C2  | AF=C245 BC=0545 DE=0000 HL=A394 IX=0000 IY=BB80 alternates kept
+50 ATTR := 0 by that block: A=00 L=00  | AF=0044 BC=D800 DE=A871 HL=A800 IX=C153 IY=BB80 alternates kept
+4D DELETE by that block: A=00  | AF=0044 BC=0000 DE=A871 HL=AF98 IX=C153 IY=BB80 alternates kept
+1A SETDTA:  | AF=0044 BC=001A DE=D400 HL=0000 IX=1111 IY=BB80 alternates kept
+2F RDABS, sector 1 and 2: A=00  | AF=0044 BC=0002 DE=0009 HL=AFA1 IX=B9DA IY=BB80 alternates lost
+30 WRABS, to sector 1000: A=00  | AF=0044 BC=0002 DE=0009 HL=AFA1 IX=B9DA IY=BB80 alternates lost
+2F RDABS on drive G:: A=DB  | AF=DB8C BC=0106 DE=0000 HL=BA32 IX=B9DA IY=BB80 alternates kept
+44 CREATE KEEP: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates kept
+49 WRITE 256, number 1: A=00 HL=0100  | AF=0044 BC=0100 DE=CE2C IX=A23B IY=BB80 alternates lost
+49 WRITE 256, number 2: A=00 HL=0100  | AF=0044 BC=0100 DE=CE2C IX=A23B IY=BB80 alternates lost
+49 WRITE 256, number 3: A=00 HL=0100  | AF=0044 BC=0100 DE=CE2C IX=A23B IY=BB80 alternates lost
+49 WRITE 256, number 4: A=00 HL=0100  | AF=0044 BC=0100 DE=CE2C IX=A23B IY=BB80 alternates lost
+49 WRITE 256, number 5: A=00 HL=0100  | AF=0044 BC=0100 DE=CE2C IX=A23B IY=BB80 alternates lost
+49 WRITE 256, number 6: A=00 HL=0100  | AF=0044 BC=0100 DE=CE2C IX=A23B IY=BB80 alternates lost
+49 WRITE 256, number 7: A=00 HL=0100  | AF=0044 BC=0100 DE=CE2C IX=A23B IY=BB80 alternates lost
+49 WRITE 256, number 8: A=00 HL=0100  | AF=0044 BC=0100 DE=CE2C IX=A23B IY=BB80 alternates lost
+49 WRITE 256, number 9: A=00 HL=0100  | AF=0044 BC=0100 DE=CE2C IX=A23B IY=BB80 alternates lost
+49 WRITE 256, number 10: A=00 HL=0100  | AF=0044 BC=0100 DE=CE2C IX=A23B IY=BB80 alternates lost
+4A SEEK 1000: A=00 DE=0000 HL=03E8  | AF=0044 BC=0000 IX=A23B IY=BB80 alternates kept
+49 WRITE 100: A=00 HL=0064  | AF=0044 BC=0064 DE=CD90 IX=A23B IY=BB80 alternates lost
+40 FFIRST while it is open: A=00  | AF=0068 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+4A SEEK 5000: A=00 DE=0000 HL=1388  | AF=0044 BC=0000 IX=A23B IY=BB80 alternates kept
+49 WRITE 9: A=00 HL=0009  | AF=0044 BC=0009 DE=CD35 IX=A23B IY=BB80 alternates lost
+46 ENSURE: A=00  | AF=0044 BC=0000 DE=A254 HL=AF98 IX=A23B IY=BB80 alternates kept
+40 FFIRST after it: A=00  | AF=0068 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates kept
+43 OPEN KEEP: A=00 B=05  | AF=0044 BC=0510 DE=A254 HL=AF98 IX=A23B IY=BB80 alternates kept
+4A SEEK 0000FFF0: A=00 DE=0000 HL=FFF0  | AF=0044 BC=0000 IX=A23B IY=BB80 alternates kept
+48 READ 9: A=C7 HL=0000  | AF=C780 BC=0000 DE=C1D3 IX=A23B IY=BB80 alternates lost
+49 WRITE 9: A=00 HL=0009  | AF=0044 BC=0009 DE=CD35 IX=A23B IY=BB80 alternates lost
+4A SEEK 00FFFFF0: A=00 DE=00FF HL=FFF0  | AF=0044 BC=0000 IX=A23B IY=BB80 alternates kept
+48 READ 9: A=C7 HL=0000  | AF=C780 BC=0000 DE=C1D3 IX=A23B IY=BB80 alternates lost
+49 WRITE 9: A=D4 HL=0000  | AF=D484 BC=0000 DE=CD2C IX=A23B IY=BB80 alternates lost
+4A SEEK 01FFFFF0: A=00 DE=01FF HL=FFF0  | AF=0044 BC=0000 IX=A23B IY=BB80 alternates kept
+48 READ 9: A=C7 HL=0000  | AF=C780 BC=0000 DE=C1D3 IX=A23B IY=BB80 alternates lost
+49 WRITE 9: A=D4 HL=0000  | AF=D484 BC=0000 DE=CD2C IX=A23B IY=BB80 alternates lost
+4A SEEK 01FFFFFF: A=00 DE=01FF HL=FFFF  | AF=0044 BC=0000 IX=A23B IY=BB80 alternates kept
+48 READ 9: A=C8 HL=0000  | AF=C888 BC=0000 DE=C1D3 IX=A23B IY=BB80 alternates kept
+49 WRITE 9: A=C8 HL=0000  | AF=C888 BC=0000 DE=CD2C IX=A23B IY=BB80 alternates kept
+4A SEEK 02000000: A=00 DE=0200 HL=0000  | AF=0044 BC=0000 IX=A23B IY=BB80 alternates kept
+48 READ 9: A=C8 HL=0000  | AF=C888 BC=0000 DE=C1D3 IX=A23B IY=BB80 alternates kept
+49 WRITE 9: A=C8 HL=0000  | AF=C888 BC=0000 DE=CD2C IX=A23B IY=BB80 alternates kept
+4A SEEK 03FFFFF0: A=00 DE=03FF HL=FFF0  | AF=0044 BC=0000 IX=A23B IY=BB80 alternates kept
+48 READ 9: A=C8 HL=0000  | AF=C888 BC=0000 DE=C1D3 IX=A23B IY=BB80 alternates kept
+49 WRITE 9: A=C8 HL=0000  | AF=C888 BC=0000 DE=CD2C IX=A23B IY=BB80 alternates kept
+4A SEEK 04000000: A=00 DE=0400 HL=0000  | AF=0044 BC=0000 IX=A23B IY=BB80 alternates kept
+48 READ 9: A=C8 HL=0000  | AF=C888 BC=0000 DE=C1D3 IX=A23B IY=BB80 alternates kept
+49 WRITE 9: A=C8 HL=0000  | AF=C888 BC=0000 DE=CD2C IX=A23B IY=BB80 alternates kept
+4A SEEK 07FFFFF0: A=00 DE=07FF HL=FFF0  | AF=0044 BC=0000 IX=A23B IY=BB80 alternates kept
+48 READ 9: A=C8 HL=0000  | AF=C888 BC=0000 DE=C1D3 IX=A23B IY=BB80 alternates kept
+49 WRITE 9: A=C8 HL=0000  | AF=C888 BC=0000 DE=CD2C IX=A23B IY=BB80 alternates kept
+4A SEEK 10000000: A=00 DE=1000 HL=0000  | AF=0044 BC=0000 IX=A23B IY=BB80 alternates kept
+48 READ 9: A=C8 HL=0000  | AF=C888 BC=0000 DE=C1D3 IX=A23B IY=BB80 alternates kept
+49 WRITE 9: A=C8 HL=0000  | AF=C888 BC=0000 DE=CD2C IX=A23B IY=BB80 alternates kept
+4A SEEK 40000000: A=00 DE=4000 HL=0000  | AF=0044 BC=0000 IX=A23B IY=BB80 alternates kept
+48 READ 9: A=C8 HL=0000  | AF=C888 BC=0000 DE=C1D3 IX=A23B IY=BB80 alternates kept
+49 WRITE 9: A=C8 HL=0000  | AF=C888 BC=0000 DE=CD2C IX=A23B IY=BB80 alternates kept
+4A SEEK 7FFFFFF0: A=00 DE=7FFF HL=FFF0  | AF=0044 BC=0000 IX=A23B IY=BB80 alternates kept
+48 READ 9: A=C8 HL=0000  | AF=C888 BC=0000 DE=C1D3 IX=A23B IY=BB80 alternates kept
+49 WRITE 9: A=C8 HL=0000  | AF=C888 BC=0000 DE=CD2C IX=A23B IY=BB80 alternates kept
+4A SEEK 80000000: A=00 DE=8000 HL=0000  | AF=0044 BC=0000 IX=A23B IY=BB80 alternates kept
+48 READ 9: A=C8 HL=0000  | AF=C888 BC=0000 DE=C1D3 IX=A23B IY=BB80 alternates kept
+49 WRITE 9: A=C8 HL=0000  | AF=C888 BC=0000 DE=CD2C IX=A23B IY=BB80 alternates kept
+4A SEEK FFFF0000: A=00 DE=FFFF HL=0000  | AF=0044 BC=0000 IX=A23B IY=BB80 alternates kept
+48 READ 9: A=C8 HL=0000  | AF=C888 BC=0000 DE=C1D3 IX=A23B IY=BB80 alternates kept
+49 WRITE 9: A=C8 HL=0000  | AF=C888 BC=0000 DE=CD2C IX=A23B IY=BB80 alternates kept
+4A SEEK FFFFFFF6: A=00 DE=FFFF HL=FFF6  | AF=0044 BC=0000 IX=A23B IY=BB80 alternates kept
+48 READ 9: A=C8 HL=0000  | AF=C888 BC=0000 DE=C1D3 IX=A23B IY=BB80 alternates kept
+49 WRITE 9: A=C8 HL=0000  | AF=C888 BC=0000 DE=CD2C IX=A23B IY=BB80 alternates kept
+4A SEEK FFFFFFF7: A=00 DE=FFFF HL=FFF7  | AF=0044 BC=0000 IX=A23B IY=BB80 alternates kept
+48 READ 9: A=C8 HL=0000  | AF=C888 BC=0000 DE=C1D3 IX=A23B IY=BB80 alternates kept
+49 WRITE 9: A=C8 HL=0000  | AF=C888 BC=0000 DE=CD2C IX=A23B IY=BB80 alternates kept
+4A SEEK FFFFFFF8: A=00 DE=FFFF HL=FFF8  | AF=0044 BC=0000 IX=A23B IY=BB80 alternates kept
+48 READ 9: A=C8 HL=0000  | AF=C888 BC=0000 DE=C1D3 IX=A23B IY=BB80 alternates kept
+49 WRITE 9: A=C8 HL=0000  | AF=C888 BC=0000 DE=CD2C IX=A23B IY=BB80 alternates kept
+45 CLOSE: A=00  | AF=0044 BC=0000 DE=A254 HL=AF98 IX=A23B IY=BB80 alternates kept
+0E SELDSK B:: A=00  | AF=00A8 BC=0000 DE=0002 HL=0002 IX=1111 IY=BB80 alternates kept
+19 CURDRV: A=00 L=01  | AF=0044 BC=0019 DE=0000 HL=0001 IX=1111 IY=BB80 alternates kept
+0E SELDSK G:: A=DB  | AF=DB44 BC=00DB DE=0007 HL=0002 IX=1111 IY=BB80 alternates kept
+19 CURDRV: A=00 L=01  | AF=0044 BC=0019 DE=0000 HL=0001 IX=1111 IY=BB80 alternates kept
+0E SELDSK A:: A=00  | AF=00A8 BC=0000 DE=0001 HL=0002 IX=1111 IY=BB80 alternates kept
+1B ALLOC of drive G:: A=DB BC=00FF DE=0000 HL=BA32 IX=B9DA IY=BB80  | AF=DB8C  alternates kept
+31 DPARM of drive G:: A=DB  | AF=DB8C BC=00DB DE=C1D3 HL=BA32 IX=B9DA IY=BB80 alternates kept
+5F FLUSH: A=00  | AF=0044 BC=FF5F DE=0000 HL=0000 IX=1111 IY=BB80 alternates kept
+      disk: DOS2CALL.BIN attributes 20 date 0000 size 3690, clusters 2+4
+      disk: BIG attributes 20 date 1422 size 0, clusters 0+0
+      disk: RO2 attributes 21 date 1422 size 0, clusters 0+0
+      disk: HID attributes 22 date 1422 size 0, clusters 0+0
+      disk: ALL attributes 00 date 1422 size 0, clusters 0+0
+      disk: KEEP attributes 20 date 1422 size 65529, clusters 6+64 written 15614EEA
+      disk: D attributes 10 date 1422 size 0, clusters 7+1
+      disk: D\(deleted) e5 57 4f 20 20 20 20 20 4d 56 44 20 54 00 00 00 00 00 00 00 00 00 time 22 14 06 00 09 00 00 00
+      disk: sector 1000 f9 ff ff 03 40 00 05 f0 ff
+      disk: volume id area 00 00 00 00 00
+      DISK FAULT: none
+== dirs
+2B SDATE 1990-01-02: A=00  | AF=0044 BC=0100 DE=0A0D HL=0102 IX=1111 IY=BB80 alternates kept
+2D STIME 03:04:00: A=00  | AF=0044 BC=3000 DE=0306 HL=0400 IX=1111 IY=BB80 alternates kept
+44 CREATE directory A: A=00 B=FF  | AF=0044 BC=FFFC DE=A435 HL=AF98 IX=B9DA IY=BB80 alternates kept
+44 CREATE directory A\BB: A=00 B=FF  | AF=0044 BC=FFFC DE=A871 HL=AF98 IX=B9DA IY=BB80 alternates kept
+44 CREATE directory A\BB\CCC.DDD: A=00 B=FF  | AF=0044 BC=FFFC DE=AA7F HL=AF98 IX=B9DA IY=BB80 alternates kept
+44 CREATE directory A\BB\CCC.DDD\E: A=00 B=FF  | AF=0044 BC=FFFC DE=AC8D HL=AF98 IX=B9DA IY=BB80 alternates kept
+44 CREATE directory OTHER: A=00 B=FF  | AF=0044 BC=FFFC DE=A871 HL=AF98 IX=B9DA IY=BB80 alternates kept
+5A CHDIR to the deepest: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFC5 IX=B9DA IY=BB80 alternates kept
+59 GETCD: A=00  | AF=0044 BC=0000 DE=C1D3 HL=C1E0 IX=B9DA IY=BB80 alternates kept
+      buffer = 'A\\BB\\CCC.DDD\\E' + zero
+44 CREATE F here: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates kept
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates kept
+40 FFIRST ..\..\*: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+      fib1 = FF '.' attributes 10 date 1990-01-02 cluster 7 size 0 drive 1
+5E WPATH: A=00 HL=C1D8  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates kept
+      buffer = 'A\\BB\\????????' + zero
+41 FNEXT: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+      fib1 = FF '..' attributes 10 date 1990-01-02 cluster 6 size 0 drive 1
+41 FNEXT: A=D7  | AF=D720 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+      fib1 = FF '..' attributes 10 date 1990-01-02 cluster 6 size 0 drive 1
+41 FNEXT: A=D7  | AF=D720 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+      fib1 = FF '..' attributes 10 date 1990-01-02 cluster 6 size 0 drive 1
+40 FFIRST F by its full path: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+      fib1 = FF 'F' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+5E WPATH: A=00 HL=C1E2  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates kept
+      buffer = 'A\\BB\\CCC.DDD\\E\\F' + zero
+40 FFIRST inside a file's block: A=CF  | AF=CF74 BC=0001 DE=CAF3 HL=AF98 IX=C193 IY=BB80 alternates kept
+4E RENAME the directory above: A=00  | AF=0044 BC=0000 DE=AC8D HL=AF98 IX=B9DA IY=BB80 alternates kept
+59 GETCD: A=00  | AF=0044 BC=0000 DE=C1D3 HL=C1D3 IX=B9DA IY=BB80 alternates kept
+      buffer = '' + zero
+4F MOVE that directory: A=00  | AF=0044 BC=000A DE=A435 HL=AF98 IX=B9DA IY=BB80 alternates kept
+59 GETCD: A=00  | AF=0044 BC=0000 DE=C1D3 HL=C1D3 IX=B9DA IY=BB80 alternates kept
+      buffer = '' + zero
+4F MOVE a directory below itself: A=D2  | AF=D238 BC=0B00 DE=B905 HL=AF98 IX=B9DA IY=BB80 alternates kept
+4D DELETE F: A=D7  | AF=D784 BC=0B00 DE=A891 HL=AF98 IX=B9DA IY=BB80 alternates kept
+4D DELETE the current directory: A=D0  | AF=D0A8 BC=10FF DE=A871 HL=AF98 IX=B9DA IY=BB80 alternates kept
+59 GETCD: A=00  | AF=0044 BC=0000 DE=C1D3 HL=C1D3 IX=B9DA IY=BB80 alternates kept
+      buffer = '' + zero
+43 OPEN X in it: A=D7  | AF=D784 BC=0B00 DE=AA9F HL=AF98 IX=B9DA IY=BB80 alternates kept
+59 GETCD: A=00  | AF=0044 BC=0000 DE=C1D3 HL=C1D3 IX=B9DA IY=BB80 alternates kept
+      buffer = '' + zero
+5A CHDIR A: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFB8 IX=B9DA IY=BB80 alternates kept
+42 FNEW N00: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+42 FNEW N01: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+42 FNEW N02: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+42 FNEW N03: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+42 FNEW N04: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+42 FNEW N05: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+42 FNEW N06: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+42 FNEW N07: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+42 FNEW N08: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+42 FNEW N09: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+42 FNEW N10: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+42 FNEW N11: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+42 FNEW N12: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+42 FNEW N13: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+42 FNEW N14: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+42 FNEW N15: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+42 FNEW N16: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+42 FNEW N17: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+42 FNEW N18: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+42 FNEW N19: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+42 FNEW N20: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+42 FNEW N21: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+42 FNEW N22: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+42 FNEW N23: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+42 FNEW N24: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+42 FNEW N25: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+42 FNEW N26: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+42 FNEW N27: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+42 FNEW N28: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+42 FNEW N29: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+42 FNEW N30: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+42 FNEW N31: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+42 FNEW N32: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+42 FNEW N33: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+40 FFIRST N33: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+      fib1 = FF 'N33' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+4D DELETE N05: A=00  | AF=0044 BC=0000 DE=A4F5 HL=AF98 IX=B9DA IY=BB80 alternates kept
+4D DELETE N31: A=00  | AF=0044 BC=0000 DE=A851 HL=AF98 IX=B9DA IY=BB80 alternates kept
+42 FNEW Z: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+40 FFIRST N0?: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+      fib1 = FF 'N00' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+41 FNEXT: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+      fib1 = FF 'N01' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+41 FNEXT: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+      fib1 = FF 'N02' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+41 FNEXT: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+      fib1 = FF 'N03' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+41 FNEXT: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+      fib1 = FF 'N04' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+41 FNEXT: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+      fib1 = FF 'N06' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+41 FNEXT: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+      fib1 = FF 'N07' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+40 FFIRST Z: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+      fib1 = FF 'Z' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+41 FNEXT: A=D7  | AF=D720 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+40 FFIRST N10: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+      fib1 = FF 'N10' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+42 FNEW ?X?.TMP: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+      fib1 = FF 'NX0.TMP' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+5E WPATH: A=00 HL=C1D5  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates kept
+      buffer = 'A\\?X?.TMP' + zero
+42 FNEW, no name: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+      fib1 = FF 'NX0.TMP' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+42 FNEW N1?????, too long for the template: A=DA  | AF=DAA8 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+42 FNEW that exists, new: A=CB  | AF=CB68 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+      fib1 = FF 'N12' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+42 FNEW over a directory: A=CC  | AF=CC68 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+      fib1 = FF 'OTHER' attributes 10 date 1990-01-02 cluster 10 size 0 drive 1
+42 FNEW a directory: A=00  | AF=0040 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+      fib1 = FF 'ND' attributes 12 date 1990-01-02 cluster 12 size 0 drive 1
+42 FNEW inside that block: A=00  | AF=0040 BC=0000 DE=C1CA HL=BBEA IX=C193 IY=BB80 alternates kept
+      fib2 = FF 'IN.IT' attributes 20 date 1990-01-02 cluster 0 size 0 drive 1
+5E WPATH: A=00 HL=C1DC  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates kept
+      buffer = 'OTHER\\ND\\IN.IT' + zero
+42 FNEW the volume name: A=00  | AF=0068 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+      fib1 = FF 'MYDISK     ' attributes 28 date 1990-01-02 cluster 0 size 0 drive 1
+40 FFIRST the volume name: A=00  | AF=0068 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+      fib1 = FF 'MYDISK     ' attributes 28 date 1990-01-02 cluster 0 size 0 drive 1
+42 FNEW another volume name: A=00  | AF=0068 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+      fib1 = FF 'OTHERVOL   ' attributes 28 date 1990-01-02 cluster 0 size 0 drive 1
+40 FFIRST the volume name: A=00  | AF=0068 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+      fib1 = FF 'OTHERVOL   ' attributes 28 date 1990-01-02 cluster 0 size 0 drive 1
+41 FNEXT: A=D7  | AF=D720 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+50 ATTR of the volume name: A=CF  | AF=CF10 BC=0000 DE=AABF HL=AF98 IX=C153 IY=BB80 alternates kept
+4E RENAME the volume name: A=CF  | AF=CF10 BC=CBF7 DE=AABF HL=AF98 IX=C153 IY=BB80 alternates kept
+43 OPEN the volume name: A=CF  | AF=CF10 BC=1643 DE=AABF HL=AF98 IX=C153 IY=BB80 alternates kept
+4D DELETE the volume name: A=CF  | AF=CF10 BC=164D DE=AABF HL=AF98 IX=C153 IY=BB80 alternates kept
+40 FFIRST the volume name: A=00  | AF=0068 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+50 ATTR of a directory: A=00 L=10  | AF=0044 BC=0000 DE=AA5F HL=AA10 IX=B9DA IY=BB80 alternates kept
+50 ATTR := hidden: A=00 L=12  | AF=0044 BC=DD12 DE=AA5F HL=AA12 IX=B9DA IY=BB80 alternates kept
+50 ATTR := read only: A=CF  | AF=CF8C BC=DD13 DE=AA5F HL=AF98 IX=B9DA IY=BB80 alternates kept
+51 FTIME of a directory: A=00 DE=1111 HL=2222  | AF=0044 BC=2222 IX=B9DA IY=BB80 alternates kept
+40 FFIRST \*.*, directories: A=00  | AF=0068 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+      fib1 = FF 'DOS2CALL.BIN' attributes 20 date 1980-00-00 cluster 2 size 3228 drive 1
+41 FNEXT: A=00  | AF=0068 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+      fib1 = FF 'OTHER' attributes 10 date 1990-01-02 cluster 10 size 0 drive 1
+40 FFIRST NUL: A=00  | AF=0068 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+      fib1 = FF 'NUL' attributes 80 date 1990-01-02 cluster 0 size 0 drive 1
+41 FNEXT: A=D7  | AF=D7A0 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+43 OPEN by that block: A=00 B=05  | AF=0044 BC=0543 DE=A254 HL=AE80 IX=A23B IY=BB80 alternates kept
+4B IOCTL status: A=00 DE=00A0  | AF=00B0 BC=054B HL=0A03 IX=A23B IY=BB80 alternates kept
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates kept
+50 ATTR by that block: A=00 L=80  | AF=0044 BC=0000 DE=AE89 HL=AE80 IX=C153 IY=BB80 alternates kept
+5A CHDIR to the root: A=00  | AF=0044 BC=0000 DE=AFB8 HL=AFB8 IX=B9DA IY=BB80 alternates kept
+44 CREATE ..\X: A=D6  | AF=D680 BC=CB58 DE=B926 HL=AF98 IX=B9DA IY=BB80 alternates kept
+45 CLOSE: A=C2  | AF=C245 BC=3E45 DE=0000 HL=A406 IX=0000 IY=BB80 alternates kept
+44 CREATE .\X: A=D6  | AF=D680 BC=4B58 DE=B926 HL=AF98 IX=B9DA IY=BB80 alternates kept
+45 CLOSE: A=C2  | AF=C245 BC=3E45 DE=0000 HL=A406 IX=0000 IY=BB80 alternates kept
+44 CREATE NOPE\NUL: A=D6  | AF=D680 BC=0B4E DE=B926 HL=AF98 IX=B9DA IY=BB80 alternates kept
+45 CLOSE: A=C2  | AF=C245 BC=3E45 DE=0000 HL=A406 IX=0000 IY=BB80 alternates kept
+44 CREATE .: A=CE  | AF=CE88 BC=0B00 DE=B926 HL=AF98 IX=B9DA IY=BB80 alternates kept
+45 CLOSE: A=C2  | AF=C245 BC=3E45 DE=0000 HL=A406 IX=0000 IY=BB80 alternates kept
+44 CREATE A\..\..\X: A=D6  | AF=D680 BC=CB58 DE=B926 HL=AF98 IX=B9DA IY=BB80 alternates kept
+45 CLOSE: A=C2  | AF=C245 BC=3E45 DE=0000 HL=A406 IX=0000 IY=BB80 alternates kept
+44 CREATE M: A=00 B=05  | AF=0044 BC=05FC DE=A254 HL=AF98 IX=A23B IY=BB80 alternates kept
+45 CLOSE: A=00  | AF=0044 BC=0545 DE=A23B HL=A395 IX=A23B IY=BB80 alternates kept
+4F MOVE to B:: A=DB  | AF=DBB8 BC=0489 DE=0228 HL=AF98 IX=B9DA IY=BB80 alternates kept
+4F MOVE to B:\A: A=DB  | AF=DBB8 BC=0489 DE=022B HL=AF98 IX=B9DA IY=BB80 alternates kept
+4F MOVE to Z:\: A=DB  | AF=DBB8 BC=0489 DE=1A30 HL=AF98 IX=B9DA IY=BB80 alternates kept
+50 ATTR: A=D7  | AF=D784 BC=0000 DE=A8B1 HL=AF98 IX=B9DA IY=BB80 alternates kept
+5A CHDIR ..\A: A=D6  | AF=D680 BC=CB41 DE=B926 HL=AF98 IX=B9DA IY=BB80 alternates kept
+4F MOVE to ..: A=D6  | AF=D680 BC=C900 DE=B926 HL=AF98 IX=B9DA IY=BB80 alternates kept
+42 FNEW NUL: A=00  | AF=0068 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+      fib1 = FF 'NUL' attributes 80 date 1990-01-02 cluster 0 size 0 drive 1
+42 FNEW a directory NUL: A=C1  | AF=C180 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+42 FNEW .X: A=DA  | AF=DA88 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+42 FNEW the volume name 'My Disk': A=00  | AF=0068 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+      fib1 = FF 'My Disk    ' attributes 28 date 1990-01-02 cluster 0 size 0 drive 1
+42 FNEW the volume name, new: A=CB  | AF=CB68 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+      fib1 = FF 'My Disk    ' attributes 28 date 1990-01-02 cluster 0 size 0 drive 1
+42 FNEW the volume name 'A.B=C:?*': A=00  | AF=0068 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+      fib1 = FF 'A.B=C:?*   ' attributes 28 date 1990-01-02 cluster 0 size 0 drive 1
+42 FNEW the volume name, 13 characters: A=00  | AF=0068 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+      fib1 = FF 'ABCDEFGHIJK' attributes 28 date 1990-01-02 cluster 0 size 0 drive 1
+42 FNEW the volume name, none: A=00  | AF=0068 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+      fib1 = FF '           ' attributes 28 date 1990-01-02 cluster 0 size 0 drive 1
+5E WPATH: A=00 HL=C1D3  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates kept
+      buffer = '' + zero
+42 FNEW the volume name in a path: A=00  | AF=0068 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+      fib1 = FF '\\SUB\\QQ    ' attributes 28 date 1990-01-02 cluster 0 size 0 drive 1
+42 FNEW the volume name 'My/Disk': A=D9  | AF=D928 BC=092F DE=B90E HL=AF98 IX=C153 IY=BB80 alternates kept
+      fib1 = FF '\\SUB\\QQ    ' attributes 28 date 1990-01-02 cluster 0 size 0 drive 1
+42 FNEW the volume name 'Q W': A=00  | AF=0068 BC=0000 DE=C18A HL=BBEA IX=C153 IY=BB80 alternates kept
+      fib1 = FF 'Q W        ' attributes 28 date 1990-01-02 cluster 0 size 0 drive 1
+5E WPATH: A=00 HL=C1D3  | AF=0044 BC=0000 DE=C1D3 IX=1111 IY=BB80 alternates kept
+      buffer = 'Q W        ' + zero
+5B PARSE a volume name: A=00 DE=CC7A HL=CC78 B=09 C=01  | AF=0044 BC=0901 IX=B9DA IY=BB80 alternates kept
+5B PARSE a volume name with a \: A=00 DE=CC8D HL=CC89 B=0F C=02  | AF=0044 BC=0F02 IX=B9DA IY=BB80 alternates kept
+5B PARSE a volume name with a dot: A=00 DE=CC91 HL=CC8E B=19 C=01  | AF=0044 BC=1901 IX=B9DA IY=BB80 alternates kept
+5B PARSE a volume name, none: A=00 DE=CBF6 HL=CBF6 B=04 C=01  | AF=0044 BC=0401 IX=B9DA IY=BB80 alternates kept
+5F FLUSH: A=00  | AF=0044 BC=FF5F DE=0000 HL=0000 IX=1111 IY=BB80 alternates kept
+      disk: DOS2CALL.BIN attributes 20 date 0000 size 3228, clusters 2+4
+      disk: A attributes 12 date 2222 size 0, clusters 6+2
+      disk: A\N00 attributes 20 date 1422 size 0, clusters 0+0
+      disk: A\N01 attributes 20 date 1422 size 0, clusters 0+0
+      disk: A\N02 attributes 20 date 1422 size 0, clusters 0+0
+      disk: A\N03 attributes 20 date 1422 size 0, clusters 0+0
+      disk: A\N04 attributes 20 date 1422 size 0, clusters 0+0
+      disk: A\Z attributes 20 date 1422 size 0, clusters 0+0
+      disk: A\N06 attributes 20 date 1422 size 0, clusters 0+0
+      disk: A\N07 attributes 20 date 1422 size 0, clusters 0+0
+      disk: A\N08 attributes 20 date 1422 size 0, clusters 0+0
+      disk: A\N09 attributes 20 date 1422 size 0, clusters 0+0
+      disk: A\N10 attributes 20 date 1422 size 0, clusters 0+0
+      disk: A\N11 attributes 20 date 1422 size 0, clusters 0+0
+      disk: A\N12 attributes 20 date 1422 size 0, clusters 0+0
+      disk: A\N13 attributes 20 date 1422 size 0, clusters 0+0
+      disk: A\N14 attributes 20 date 1422 size 0, clusters 0+0
+      disk: A\N15 attributes 20 date 1422 size 0, clusters 0+0
+      disk: A\N16 attributes 20 date 1422 size 0, clusters 0+0
+      disk: A\N17 attributes 20 date 1422 size 0, clusters 0+0
+      disk: A\N18 attributes 20 date 1422 size 0, clusters 0+0
+      disk: A\N19 attributes 20 date 1422 size 0, clusters 0+0
+      disk: A\N20 attributes 20 date 1422 size 0, clusters 0+0
+      disk: A\N21 attributes 20 date 1422 size 0, clusters 0+0
+      disk: A\N22 attributes 20 date 1422 size 0, clusters 0+0
+      disk: A\N23 attributes 20 date 1422 size 0, clusters 0+0
+      disk: A\N24 attributes 20 date 1422 size 0, clusters 0+0
+      disk: A\N25 attributes 20 date 1422 size 0, clusters 0+0
+      disk: A\N26 attributes 20 date 1422 size 0, clusters 0+0
+      disk: A\N27 attributes 20 date 1422 size 0, clusters 0+0
+      disk: A\N28 attributes 20 date 1422 size 0, clusters 0+0
+      disk: A\N29 attributes 20 date 1422 size 0, clusters 0+0
+      disk: A\N30 attributes 20 date 1422 size 0, clusters 0+0
+      disk: A\NX0.TMP attributes 20 date 1422 size 0, clusters 0+0
+      disk: A\N32 attributes 20 date 1422 size 0, clusters 0+0
+      disk: A\N33 attributes 20 date 1422 size 0, clusters 0+0
+      disk: OTHER attributes 10 date 1422 size 0, clusters 10+1
+      disk: OTHER\B2 attributes 10 date 1422 size 0, clusters 7+1
+      disk: OTHER\B2\CCC.DDD attributes 10 date 1422 size 0, clusters 8+1
+      disk: OTHER\B2\CCC.DDD\E attributes 10 date 1422 size 0, clusters 9+1
+      disk: OTHER\B2\CCC.DDD\E\F attributes 20 date 1422 size 0, clusters 0+0
+      disk: OTHER\NX0.TMP attributes 20 date 1422 size 0, clusters 0+0
+      disk: OTHER\ND attributes 12 date 1422 size 0, clusters 12+1
+      disk: OTHER\ND\IN.IT attributes 20 date 1422 size 0, clusters 0+0
+      disk: Q W attributes 28 date 1422 size 0, clusters 0+0
+      disk: M attributes 20 date 1422 size 0, clusters 0+0
+      disk: sector 1000 00 00 00 00 00 00 00 00 00
+      disk: volume id area 00 00 00 00 00
+      DISK FAULT: none
+== forks
+2B SDATE 1990-01-02: A=00  | AF=0044 BC=0100 DE=0A0D HL=0102 IX=1111 IY=BB80 alternates kept
+2D STIME 03:04:00: A=00  | AF=0044 BC=3000 DE=0306 HL=0400 IX=1111 IY=BB80 alternates kept
+60 FORK 1: A=00 B=01  | AF=0044 BC=0160 DE=A407 HL=A26D IX=A273 IY=BB80 alternates kept
+60 FORK 2: A=00 B=02  | AF=0044 BC=0260 DE=A26D HL=A1EB IX=A273 IY=BB80 alternates kept
+60 FORK 3: A=00 B=03  | AF=0044 BC=0360 DE=A1EB HL=A169 IX=A273 IY=BB80 alternates kept
+60 FORK 4: A=00 B=04  | AF=0044 BC=0460 DE=A169 HL=A0E7 IX=A273 IY=BB80 alternates kept
+60 FORK 5: A=00 B=05  | AF=0044 BC=0560 DE=A0E7 HL=A065 IX=A273 IY=BB80 alternates kept
+60 FORK 6: A=00 B=06  | AF=0044 BC=0660 DE=A065 HL=9FE3 IX=A273 IY=BB80 alternates kept
+60 FORK 7: A=00 B=07  | AF=0044 BC=0760 DE=9FE3 HL=9F61 IX=A273 IY=BB80 alternates kept
+60 FORK 8: A=00 B=08  | AF=0044 BC=0860 DE=9F61 HL=9EDF IX=A273 IY=BB80 alternates kept
+60 FORK 9: A=00 B=09  | AF=0044 BC=0960 DE=9EDF HL=9E5D IX=A273 IY=BB80 alternates kept
+60 FORK 10: A=00 B=0A  | AF=0044 BC=0A60 DE=9E5D HL=9DDB IX=A273 IY=BB80 alternates kept
+60 FORK 11: A=00 B=0B  | AF=0044 BC=0B60 DE=9DDB HL=9D59 IX=A273 IY=BB80 alternates kept
+60 FORK 12: A=00 B=0C  | AF=0044 BC=0C60 DE=9D59 HL=9CD7 IX=A273 IY=BB80 alternates kept
+60 FORK 13: A=00 B=0D  | AF=0044 BC=0D60 DE=9CD7 HL=9C55 IX=A273 IY=BB80 alternates kept
+60 FORK 14: A=00 B=0E  | AF=0044 BC=0E60 DE=9C55 HL=9BD3 IX=A273 IY=BB80 alternates kept
+60 FORK 15: A=00 B=0F  | AF=0044 BC=0F60 DE=9BD3 HL=9B51 IX=A273 IY=BB80 alternates kept
+60 FORK 16: A=00 B=10  | AF=0044 BC=1060 DE=9B51 HL=9ACF IX=A273 IY=BB80 alternates kept
+60 FORK 17: A=00 B=11  | AF=0044 BC=1160 DE=9ACF HL=9A4D IX=A273 IY=BB80 alternates kept
+61 JOIN 0: A=00  | AF=0044 BC=0000 DE=21F6 HL=B1D2 IX=A273 IY=BB80 alternates kept
+60 FORK: A=00 B=01  | AF=0044 BC=0160 DE=A407 HL=A26D IX=A273 IY=BB80 alternates kept
+5F FLUSH: A=00  | AF=0044 BC=FF5F DE=0000 HL=0000 IX=1111 IY=BB80 alternates kept
+      disk: DOS2CALL.BIN attributes 20 date 0000 size 1251, clusters 2+2
+      disk: sector 1000 00 00 00 00 00 00 00 00 00
+      disk: volume id area 00 00 00 00 00
+      DISK FAULT: none

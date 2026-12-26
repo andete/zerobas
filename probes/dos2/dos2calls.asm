@@ -7,7 +7,7 @@
 ; dos2calls.py appends the rows and strings at `rows` and puts the BLOAD header in front.
 ; Sources: the Function Specification 2.20; System Specification 2.00, 2.3 (DISKVECT, BREAKVECT, their registers).
 
-F37D    equ 0F37Dh
+F37D    equ 0F37Dh - VIA        ; VIA = 3: the entry MSXDOS2.SYS uses, $F37A
 DISKVE  equ 0F323h              ; holds the address of a word with the disk-error routine's address
 BREAKV  equ 0F325h              ; the same for the program-end routine
 

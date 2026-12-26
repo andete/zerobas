@@ -30,6 +30,10 @@ Only the root of A: is looked at, as kernel 2.20 does ([dos2k_boot_probe.out](..
 | Segments | 3, 2, 1, 0 in pages 0 to 3; page 1 holds this ROM until `$F36B` is called |
 | Page 0 | zeros, and the jumps below |
 | `$F340` | 0 at the first start |
+| `$F2FD` | the drive it was started from, 1 = A: |
+| `$F2FE` | the address of the kernel's stack top; it calls `$F37A` with its stack there |
+| `$F34B` | the kernel's lowest address: ASCII's file places itself by this cell, zerobas-dos's by `$F349`. Both hold the same |
+| `$F30E` | how the machine's country writes dates: bits 4-6 of `$002B` |
 
 | Page 0 | Routine |
 |---|---|
@@ -52,6 +56,40 @@ stack when the program's own lies in page 0.
 | `$F368` | this ROM in page 1 |
 | `$F371`, `$F374` | a character from and to the serial port; without a driver Ctrl-Z, and nothing |
 
+### What is different at `$F37A`
+
+A is always the error, also for the functions from CP/M, which at `$F37D` give their result there. Measured with a program of ours that makes the same calls at both
+([dos2k_f37a_220.out](../../evidence/dos2k_f37a_220.out)):
+
+| C | At `$F37A` | At `$F37D` |
+|---|---|---|
+| 0Eh | A = DBh when there is no such drive | A = the number of drives |
+| 1Bh | C = the sectors of a cluster; A = DBh when there is no such drive | A = that number, or FFh; BC = 512 |
+| 2Ah | C = the day of the week | A = the day |
+| 2Bh, 2Dh | A = BEh or BDh for a bad date or time, and C = FFh | A = FFh |
+| other functions below 2Fh | A = 0 | A = L |
+
+MSXDOS2.SYS makes the published answers of `$0005` out of these. The functions 02h, 04h, 05h, 0Ah, 0Dh, 1Ah and 2Eh have no result; they leave HL = 0 at both.
+
+### The disk error routine
+
+The routine whose address is in `$F300` gets the same as [the published one](files.md#disk-errors), in other registers ([dos2k_f300_220.out](../../evidence/dos2k_f300_220.out)):
+
+| Register | In |
+|---|---|
+| A | the error |
+| A' | the DOS 1 code, odd when writing |
+| B | the drive, 1 = A: |
+| C | the flags: bit 0 writing, 1 better not ignored, 2 abort recommended, 3 DE is the sector |
+| DE | the sector, or FFFFh |
+
+It answers with C: 0 ignore, 1 try again, 2 abort.
+
+### The version
+
+COMMAND2.COM's `VER` reads the address of a text at `$4038` of this ROM. The text is `MSX-DOS kernel version 2.20` and a 0.
+
+The cells `$F2FD`, `$F2FE` and `$F34B` were found by changing them on our own kernel and looking where ASCII's file then goes ([dos2k_cells.out](../../evidence/dos2k_cells.out)).
 `$F37A`, `$F300` and `$F302` are in no published document. Their addresses are measured ([dos2k_entry.out](../../evidence/dos2k_entry.out), [dos2k_vect.out](../../evidence/dos2k_vect.out)).
 
 ## Programs in programs

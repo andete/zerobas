@@ -14,6 +14,7 @@ SSL       equ 0FFFFh            ; secondary slot select of the slot in page 3, r
 BANKSEL   equ 7FF0h             ; the ROM's bank in page 1
 
 ; BIOS
+BASRVN    equ 002Bh             ; bits 4-6: how the machine's country writes dates
 MSXVER    equ 002Dh             ; 3: turbo R
 CHSNS     equ 009Ch
 CHGET     equ 009Fh
@@ -28,6 +29,9 @@ DISKHOOKN equ 105
 DOSVER    equ 0F313h            ; the kernel's version, 22h: a disk ROM or a program sees by it that a DOS 2 kernel runs
 KDSKVEC   equ 0F300h            ; MSXDOS2.SYS puts its own disk error routine and abort routine here (evidence/dos2k_vect.out)
 KABVEC    equ 0F302h
+DATEFMT   equ 0F30Eh            ; how a date is written: 0 year-month-day, 1 month-day-year, 2 day-month-year
+BOOTDRV   equ 0F2FDh            ; the drive MSX-DOS starts from, 1 = A:
+DOSSP     equ 0F2FEh            ; address of the stack that MSXDOS2.SYS uses for its calls: ASCII's file takes KSTACK from here
 SSW       equ 0040h             ; while page 0 is RAM: boot.asm, sswt
 DISKVECT  equ 0F323h            ; address of a word that holds the disk error routine
 BREAKVECT equ 0F325h            ; the same for the abort routine
@@ -78,12 +82,12 @@ EXTBIO    equ 0FFCAh
 NOTOP     equ 0F380h            ; HIMEM when no ROM has taken memory yet
 INITTOP   equ 0F1C9h            ; HIMEM after our INIT
 DOS2TOP   equ 0E61Ah            ; HIMEM with the kernel in
-BOUNCE    equ 0E900h - SHIFT    ; what goes between the caller's memory and the kernel's passes here
+BOUNCE    equ 0E980h - SHIFT    ; what goes between the caller's memory and the kernel's passes here
 BNCLEN    equ 128
 KSTKLOW   equ 0EA00h - SHIFT
-KSTACK    equ 0EB26h - SHIFT
-SLOTS     equ 0E7F5h - SHIFT    ; the lowest of the kernel's memory
-RESIDENT  equ 0EB26h - SHIFT
+KSTACK    equ 0EB63h - SHIFT    ; where a call of $F37D puts the stack, and MSXDOS2.SYS before it calls $F37A (evidence/dos2k_entry.out)
+SLOTS     equ 0E827h - SHIFT    ; the lowest of the kernel's memory
+RESIDENT  equ KSTACK
 VARTOP    equ 0EFB2h - SHIFT    ; the end of the mapper variable table: the 0 behind its last entry
 DTA       equ 0EFB4h - SHIFT    ; the disk transfer address at the start; 512 bytes
 JUMPTAB   equ 0F200h
@@ -113,6 +117,8 @@ E_IFORM   equ 0F0h
 E_NORAM   equ 0DEh
 E_IPROC   equ 0C5h
 E_IENV    equ 0C0h
+E_IDATE   equ 0BEh
+E_ITIME   equ 0BDh
 E_ELONG   equ 0BFh
 E_STOP    equ 09Fh
 E_CTRLC   equ 09Eh
@@ -139,6 +145,7 @@ E_FILEX   equ 0CBh
 E_FOPEN   equ 0CAh
 E_EOF     equ 0C7h
 E_ACCV    equ 0C6h
+E_BADFAT  equ 0F2h
 E_FILAL   equ 0C8h
 E_NHAND   equ 0C4h
 E_IHAND   equ 0C3h

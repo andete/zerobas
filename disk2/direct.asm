@@ -11,9 +11,6 @@ xdirect:
         ld a,b
         or c
         jr nz,xd_no
-        ld a,(x_slow)
-        or a
-        jr nz,xd_no
         ld a,(x_count + 1)
         srl a
         jr z,xd_no
@@ -53,21 +50,14 @@ xd_go:  pop de
         call xdrive
         pop de
         pop hl
-        ret c
         ld a,(x_run)
         add a,a
-        ld b,a
-        ld c,0
-        ld l,(ix+R_POS)
-        ld h,(ix+R_POS + 1)
-        add hl,bc
-        ld (ix+R_POS),l
-        ld (ix+R_POS + 1),h
-        jr nc,xd_2
-        inc (ix+R_POS + 2)
-        jr nz,xd_2
-        inc (ix+R_POS + 3)
-xd_2:   ld hl,(x_ptr)
+        ld h,a
+        ld l,0
+        push hl
+        call posup
+        pop bc
+        ld hl,(x_ptr)
         add hl,bc
         ld (x_ptr),hl
         call advance
@@ -76,9 +66,19 @@ xd_2:   ld hl,(x_ptr)
 xd_no:  scf
         ret
 
-; x_run sectors from DE on between drive IY and x_ptr, in the direction x_wr. Carry: it went wrong, and x_slow is set: one sector at a
-; time will find out where, and tell the program. Keeps IX, IY.
-xdrive: ld (x_sec),de
+; x_run sectors from DE on between drive IY and x_ptr, in the direction x_wr. Comes back when they are done, or their errors ignored.
+; Keeps x_run, x_ptr, IX, IY.
+xdrive: ld hl,(x_ptr)
+        push hl
+        ld a,(x_run)
+        push af
+        call xv_go
+        pop af
+        ld (x_run),a
+        pop hl
+        ld (x_ptr),hl
+        ret
+xv_go:  ld (x_sec),de
         push ix                 ; what the buffers have of them
         ld ix,bufs
         ld b,NBUF
@@ -130,6 +130,42 @@ xv_3:   call bufnext
         pop ix
         ld iy,(u_ptr)
         jp nc,io_don
+        push af                 ; the driver tells how many are left: the first of them went wrong
+        ld a,(BOUNCE + 3)
+        ld b,a
+        ld a,(x_run)
+        sub b
+        jr c,xv_4
+        call nz,xv_skip
+xv_4:   ld hl,(x_sec)
+        ld (io_sec),hl
+        ld a,(x_wr)
+        ld (io_wr),a
+        ld a,8
+        ld (io_flg),a
+        pop af
+        call ioerr
         ld a,1
-        ld (x_slow),a
+        call z,xv_skip          ; ignored
+        ld a,(x_run)
+        or a
+        ret z
+        ld de,(x_sec)
+        jp xv_go
+; The first A of the sectors are done.
+xv_skip:
+        ld c,a
+        ld a,(x_run)
+        sub c
+        ld (x_run),a
+        ld b,0
+        ld hl,(x_sec)
+        add hl,bc
+        ld (x_sec),hl
+        ld hl,(x_ptr)
+        ld a,c
+        add a,a
+        add a,h
+        ld h,a
+        ld (x_ptr),hl
         ret

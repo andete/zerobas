@@ -44,7 +44,6 @@ io_sys    equ DATA + 22Fh       ; 2: the sector wanted belongs to a directory
 x_run     equ DATA + 22Ah       ; sectors in one go,
 x_left    equ DATA + 22Bh       ; how many are wanted,
 x_sec     equ DATA + 22Ch       ; the first one
-x_slow    equ DATA + 22Eh       ; not 0: one at a time
 strbuf    equ DATA + 280h       ; a piece of a string for the screen
 
 envmem    equ DATA + 1800h      ; the environment

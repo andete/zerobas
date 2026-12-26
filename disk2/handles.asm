@@ -207,7 +207,6 @@ ct_2:   ld hl,0
         ld a,(c_attr)
         bit 4,a
         jp z,openfile
-        call flushall           ; a directory at once, a file with the buffers
         ld b,0FFh
         xor a
         ret

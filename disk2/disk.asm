@@ -64,7 +64,7 @@ seldrv: call seldrvh
         call flushall
         or a
         ret
-; The same for a call that has a handle: those leave the changes in the buffers.
+; The same for a call that has a handle or a file info block, and for the whole path: those leave the changes in the buffers.
 seldrvh:
         or a
         jr nz,sl_1
@@ -161,10 +161,9 @@ mt_cmp: ld a,(de)
         djnz mt_cmp
         ld (iy+D_OK),1
         ld a,(iy+D_VOLID + 3)   ; a volume id is at most 7Fh there
-        inc a
-        ret nz
-        call flushall           ; without a volume id another disk can look the same: at least read it again
-        call dropdrv
+        inc a                   ; without a volume id another disk can look the same: nothing is kept
+        call z,flushall
+        call dropcln            ; and a copy has the same volume id: it is read again, as on 2.20
         ld (iy+D_HINT + 1),0
         ld (iy+D_HINT),2
         jp cwdback
@@ -273,7 +272,7 @@ mt_bad: ld (iy+D_OK),0
         ld a,E_NDOS
         ld hl,0FFFFh
         ld (io_sec),hl
-        ld a,2 + 4              ; cannot be ignored
+        ld a,2                  ; should not be ignored
         ld (io_flg),a
         ld a,E_NDOS
         call derror
@@ -466,7 +465,9 @@ rb_1:   ld hl,0
         ld (io_wr),a
         ld a,2                  ; ignoring an error is not recommended, and the sector is not told
         ld (io_flg),a
-        jr dskio
+        call dskio
+        jr z,rb_1               ; and it does not help: the disk must be known
+        ret
 
 ; One sector, io_sec, from or to io_adr. Comes back when it is done, or its error ignored.
 dskio:  ld a,(io_wr)
@@ -479,7 +480,11 @@ dskio:  ld a,(io_wr)
         ld ix,DSKIO
         call driver
         jr nc,io_don
-        ld hl,errmap            ; to the DOS 2 code
+        call ioerr
+        ret z
+        jr dskio
+; The driver's error A: Z: ignore it, NZ: try again.
+ioerr:  ld hl,errmap            ; to the DOS 2 code
         ld b,ERRMAP
 io_e1:  cp (hl)
         inc hl
@@ -488,15 +493,14 @@ io_e1:  cp (hl)
         djnz io_e1
         dec hl                  ; the last one is for all others
 io_e2:  ld a,(hl)
-        call derror
-        ret z
-        jr dskio
+        jr derror
 io_don: ld a,(iy+D_NUM)
         ld (io_drv),a
         ld hl,(JIFFY)
         ld (io_time),hl
+        or a                    ; NZ
         ret
-errmap: db 0,E_WPROT,2,E_NRDY,4,E_DATA,6,E_SEEK,8,E_RNF,10,E_WRERR,18,E_NDOS,20,E_NCOMP,22,E_UFORM,24,E_WDISK,12,E_DISK
+errmap: db 0,E_WPROT,2,E_NRDY,4,E_DATA,6,E_SEEK,8,E_RNF,10,E_WRERR,18,E_NDOS,20,E_NCOMP,22,E_UFORM,24,E_WDISK,8Ch,E_BADFAT,12,E_DISK
 ERRMAP  equ ($ - errmap) / 2
 
 ; Tells the program of disk error A. Z: ignore it. NZ: try again. An abort does not come back.
@@ -553,7 +557,15 @@ de_3:   ld (e_regs + 3),hl
         push hl
         ld hl,(x_done)
         push hl
+        ld a,(e_regs + 5)
+        push af
+        ld a,(r_via)
+        or a
+        call nz,de_sys
         call r_derr
+        pop hl
+        ld a,h
+        ld (e_regs + 5),a
         pop hl
         ld (x_done),hl
         pop hl
@@ -582,6 +594,18 @@ de_3:   ld (e_regs + 3),hl
         ld (lasterr),a
         ld a,E_ABORT
         jp r_abort
+; The routine behind $F300 has them elsewhere: A = the error, A' = the DOS 1 code, B = the drive, 1 = A:, C = the flags, DE = the sector.
+de_sys: ld hl,(e_regs + 1)      ; L = the code, H = the flags
+        ld a,(e_regs)
+        ld c,h
+        inc a
+        ld b,a
+        ld a,(e_regs + 5)
+        ld (e_regs),a
+        ld a,l
+        ld (e_regs + 5),a
+        ld (e_regs + 1),bc
+        ret
 de_try: inc a                   ; NZ
         ret
 
@@ -868,34 +892,66 @@ fl_lp:  push bc
         ld d,0
         add hl,de
         pop bc
+        jr z,fl_ign             ; ignored: the second copy of the FAT is left out, as on 2.20
         djnz fl_lp
+fl_ign:
         pop iy
         ld (u_ptr),iy
         ret
 
-; Writes all changed buffers. Keeps IX and IY.
+; Writes all changed buffers, the one that has waited longest first, as 2.20: the FAT, a file's data, its directory. Keeps IX and IY.
 flushall:
         push ix
-        ld ix,bufs
-        ld b,NBUF
-fa_1:   push bc
-        call flush1
-        pop bc
-        call bufnext
+fa_0:   ld ix,bufs
+        ld bc,NBUF * 256        ; C = 0: none yet
+fa_1:   ld a,(ix+B_DIRTY)
+        or a
+        jr z,fa_3
+        ld a,(bufclk)
+        sub (ix+B_AGE)
+        inc c
+        dec c
+        jr z,fa_2
+        cp h
+        jr c,fa_3
+fa_2:   ld h,a
+        ld c,1
+        push ix
+        pop de
+fa_3:   call bufnext
         djnz fa_1
+        dec c
+        jr nz,fa_4
+        push de
         pop ix
+        call flush1
+        jr fa_0
+fa_4:   pop ix
         ret
 
-; Forgets all buffers of drive IY.
+; Forgets the buffers of drive IY that hold no change.
+dropcln:
+        push ix
+        push bc
+        ld c,0
+        jr dd_0
+; Forgets all of them.
 dropdrv:
         push ix
         push bc
-        ld ix,bufs
+        ld c,0FFh
+dd_0:   ld ix,bufs
         ld b,NBUF
 dd_1:   ld a,(ix+B_DRV)
         cp (iy+D_NUM)
         jr nz,dd_2
-        ld (ix+B_DRV),0
+        ld a,(ix+B_DIRTY)
+        or a
+        jr z,dd_3
+        inc c
+        dec c
+        jr z,dd_2
+dd_3:   ld (ix+B_DRV),0
         ld (ix+B_DIRTY),0
 dd_2:   call bufnext
         djnz dd_1

@@ -36,12 +36,22 @@ bd_0:   ld (r_via),a
         jr c,bd_1
         ld a,h
         cp 2
-        jr c,bd_2
+        jr nc,bd_1
+        ld a,(r_nest)           ; on the kernel's stack: MSXDOS2.SYS, or a disk error routine
+        or a
+        jr z,bd_3
+        push ix
+        push iy
+        jr bd_2
 bd_1:   ld sp,KSTACK
+        xor a
+        ld (r_nest),a
+bd_3:   push ix
+        push iy
+        ld (r_sp1),sp           ; for a program's end
         ld hl,(r_sp)
         ld (r_sp0),hl
-bd_2:   push ix
-        push iy
+bd_2:
         call kenter
         ei
         call K_BDOS
@@ -130,6 +140,8 @@ rd_1:   ld e,(hl)
         ld hl,(DISKVECT)
         call vector
         push de
+        ld a,1
+        ld (r_nest),a
         ld a,(e_regs + 5)
         ex af,af'
         ld a,(e_regs)
@@ -139,6 +151,8 @@ rd_1:   ld e,(hl)
         ret
 rd_back:
         di
+        xor a
+        ld (r_nest),a
         ld hl,resend
         ld b,(resend - sv_psl) / 2
 rd_2:   pop de
@@ -156,10 +170,12 @@ r_abort:
         di
         ld c,a
         call kexit
-        ld sp,KSTACK - 4
+        ld sp,(r_sp1)
         pop iy
         pop ix
         ld sp,(r_sp0)
+        xor a
+        ld (r_nest),a
         ld de,(KABVEC)
         ld hl,(BREAKVECT)
         call vector
@@ -284,6 +300,7 @@ dio:    di
         call 4010h
         di
         push af
+        ld (BOUNCE + 2),bc      ; B = the sectors that were not done
         ld a,(BOUNCE + 9)
         ld h,40h
         call 0024h
@@ -555,7 +572,9 @@ seg3:   db 0
 vartab: dw VARTOP - 8         ; one mapper
 e_regs: ds 6
 onechar: db 0                   ; a character on its way to or from a standard handle, or a length for the caller
-r_sp0:  dw 0                    ; the stack pointer of the outermost call
+r_sp0:  dw 0                    ; the stack pointer of the outermost call,
+r_sp1:  dw 0                    ; where it has saved IY and IX
+r_nest: db 0                    ; 1: a disk error routine is running
 sv_psl: db 0
 sv_ssl: db 0
 r_sp:   dw 0

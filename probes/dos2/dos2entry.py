@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """dos2entry.py -- where ASCII's MSXDOS2.SYS enters the kernel, and with which registers, on kernels 2.20, 2.30 and 2.31.
 
-    DOS2DISK=... [DOS2SYS=...] python3 probes/dos2/dos2entry.py [220 230 231]
+    DOS2DISK=... [DOS2SYS=...] python3 probes/dos2/dos2entry.py [220 230 231 | ours]
 DOS2DISK: a system disk image; DOS2SYS: another image, or a folder, to take MSXDOS2.SYS and COMMAND2.COM from. Only a temporary copy is attached.
 
 MSXDOS2.SYS runs at the top of page 3, below HIMEM. A breakpoint stands on each address of ENTRIES and on nothing else; the registers are noted when the
@@ -31,7 +31,8 @@ from dos2calls import KERNELS  # noqa: E402
 
 # $F36B and $F37A: found as the addresses MSXDOS2.SYS calls; $F1FA: seen only at a program's end and a disk error; the rest is published (the mapper jump table, $F37D, EXTBIO)
 ENTRIES = [0xF1FA, 0xF36B, 0xF37A, 0xF37D, 0xFFCA] + [0xF200 + 3 * i for i in range(16)]
-MASK = {"220": 7, "230": 15, "231": 31}         # the mapper's number of segments - 1
+KERNELS = dict(KERNELS, ours=["-machine", "Philips_NMS_8250", "-cart", os.path.join(ROOT, "build", "dos2.rom"), "-romtype", "MSXDOS2"])
+MASK = {"ours": 7, "220": 7, "230": 15, "231": 31}         # the mapper's number of segments - 1
 BATCH = ["VER", "MD D1", "COPY T.TXT D1", "CD D1", "DIR", "REN T.TXT U.TXT", "TYPE U.TXT", "ATTRIB +R U.TXT", "ATTRIB -R U.TXT", "DEL U.TXT", "CD \\",
          "RD D1", "SET ZB=1", "PATH", "VOL", "VERIFY", "BUFFERS", "ASSIGN", "RAMDISK", "D2FNS", "VER"]
 TCL = r"""
@@ -118,7 +119,7 @@ def run(k, img, td):
 
 
 def main():
-    ks = sys.argv[1:] or list(KERNELS)
+    ks = sys.argv[1:] or [k for k in KERNELS if k != "ours"]
     td = tempfile.mkdtemp(prefix="dos2entry_")
     com = os.path.join(td, "c")
     p = subprocess.run([os.environ.get("PASMO", "pasmo"), os.path.join(HERE, "dos2fns.asm"), com], capture_output=True, text=True)

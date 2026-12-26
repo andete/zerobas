@@ -7,15 +7,53 @@ f_ffirst:                       ; 40h: DE = a path or a file info block, HL = th
         ld a,b
         ld (c_attr),a
         call where
-        ret c
+        jp c,fibbad
         jr nz,devfib
         call savepath
         ld a,(c_attr)
         call findfirst
 ff_end: ld a,E_NOFIL
-        ret c
+        jr c,fibnone
 ff_fib: call putfib
         xor a
+        ret
+
+; The path is no good: a "find next" with this block is to find nothing.
+fibbad: push af
+        ld hl,pat
+        ld b,11
+fb_1:   ld (hl),0
+        inc hl
+        djnz fb_1
+        ld h,b
+        ld l,b
+        ld (d_dir),hl
+        ld (d_idx),hl
+        pop af
+; Nothing was found: the block gets its first byte, the drive and what we keep behind it. The rest stays as it was. Keeps A and carry.
+fibnone:
+        push af
+        ld hl,BOUNCE + FIB_DRV
+        ld b,64 - FIB_DRV
+fb_2:   ld (hl),0
+        inc hl
+        djnz fb_2
+        ld a,(p_drive)
+        call fibpriv
+        ld a,0FFh
+        ld (BOUNCE),a
+        ld hl,BOUNCE
+        ld de,(r_ix)
+        ld bc,1
+        call umove
+        ld hl,(r_ix)
+        ld de,FIB_DRV
+        add hl,de
+        ex de,hl
+        ld hl,BOUNCE + FIB_DRV
+        ld bc,64 - FIB_DRV
+        call umove
+        pop af
         ret
 
 ; The file info block of a device.
@@ -39,7 +77,7 @@ dv_2:   ld (hl),' '
         ld (t_ent + 22),de
         ld (t_ent + 24),hl
         ld a,(p_dev)
-        ld (d_dir),a
+        ld (d_idx),a
         ld a,(p_drive)
         call fibout
         xor a
@@ -61,7 +99,8 @@ where:  ld (u_new),hl
         scf
         ret z
         ld a,(pathbuf + FIB_DRV)
-        call seldrv
+        ld (p_drive),a
+        call seldrvh
         ret c
         ld hl,(pathbuf + 19)
         ld (d_dir),hl
@@ -109,7 +148,8 @@ wh_vol: ld hl,0                 ; the volume name: in the root directory; only t
         pop af
         jr z,wh_v1
         ld a,(p_drive)
-wh_v1:  call seldrv
+wh_v1:  ld (p_drive),a
+        call seldrv
         ret c
         call volname
         ret c
@@ -162,15 +202,13 @@ f_fnext:                        ; 41h: IX = the block
         ld a,E_NOFIL
         ret c                   ; there is one device of a name
         ld a,(pathbuf + FIB_DRV)
-        call seldrv
+        ld (p_drive),a
+        call seldrvh
         ret c
-        ld hl,pathbuf + FIB_DIR
-        ld de,d_dir
-        ld bc,6
-        ldir
+        call fibplace
         ld a,(hl)
         ld (s_attr),a
-        inc hl
+        ld hl,pathbuf + FIB_PAT
         ld de,pat
         ld c,11
         ldir
@@ -185,7 +223,7 @@ f_fnew:                         ; 42h: as 40h, but creates it. A ? is filled in 
         ld a,b
         ld (c_attr),a
         call where
-        ret c
+        jp c,fibnone
         jr z,fn_1
         ld a,(c_attr)
         bit 4,a
@@ -401,7 +439,7 @@ f_chdir:                        ; 5Ah: DE = the path
 f_wpath:                        ; 5Eh: DE = the buffer. Out: HL = the last item in it
         ld (u_new),de
         ld a,(w_drv)
-        call seldrv
+        call seldrvh
         ret c
         ld hl,(w_dir)
         call mkpath

@@ -66,6 +66,8 @@ bo_1:   ld hl,(DOSLOW)          ; MSX-DOS has the memory up to the kernel's
         ld (TMP),hl
         xor a
         ld (WARMF),a
+        inc a
+        ld (BOOTDRV),a
         ld sp,0C1F8h
         ei
         jp 0100h

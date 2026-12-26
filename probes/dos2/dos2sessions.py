@@ -43,6 +43,7 @@ def main():
     ap.add_argument("--kernel220", action="store_true", help="on kernel 2.20 with the original files: what the answer should be")
     ap.add_argument("--jobs", type=int, default=int(os.environ.get("DOS2_JOBS", 3)))
     ap.add_argument("--keep", metavar="DIR", help="copy each session's log, with the time of every character, to this folder")
+    ap.add_argument("--errors", metavar="FILE", help="note the registers at every entry of the routine whose address MSXDOS2.SYS has put in $F300")
     a = ap.parse_args()
     dos = os.environ.get("ZEROBAS_DOS") or os.path.expanduser("~/projects/zerobas-dos")
     if not (os.path.isdir(dos) and os.path.exists(os.environ.get("DOS2DISK", ""))):
@@ -65,16 +66,37 @@ def main():
     session2_probe.WORKERS = a.jobs
     exact = session2_probe.difference
 
-    def difference(want, got):                  # a kernel that is quicker than 2.20 stamps its files earlier, that is no difference
+    def difference(want, got):                  # another kernel's files get another time by some seconds, that is no difference
         for part in ("disk", "diskb", "blank"):
             w, g = want.get(part), got.get(part)
             if isinstance(w, dict) and isinstance(g, dict) and "entries" in w and "entries" in g:
                 old = {e["path"]: e for e in w["entries"]}
                 got = dict(got, **{part: dict(g, entries=[dict(e, time=old[e["path"]]["time"]) if e["path"] in old and e["date"] == old[e["path"]]["date"]
-                                                          and 0 < old[e["path"]]["time"] - e["time"] <= 64 else e for e in g["entries"]])})
+                                                          and abs(old[e["path"]]["time"] - e["time"]) <= 64 else e for e in g["entries"]])})
         return exact(want, got)
+    near = session2_probe.near
+
+    def near_time(want, got):                   # the same in a listing: a minute earlier or later
+        clock = r"\b(\d+):(\d\d)(?=[ap]\b)"
+        times = [[int(h) % 12 * 60 + int(m) for h, m in re.findall(clock, x)] for x in (want, got)]
+        if len(times[0]) == len(times[1]) and all(abs(x - y) <= 1 for x, y in zip(*times)):
+            here = iter(re.findall(clock, want))
+            got = re.sub(clock, lambda m: ":".join(next(here)), got)
+        return near(want, got)
     if not a.kernel220:
         session2_probe.difference = difference
+        session2_probe.near = near_time
+    if a.errors:
+        plain = dos2_lib.boot
+
+        def noted(args, dsk, script, *more):
+            open(script, "a").write("""
+debug set_watchpoint write_mem 0xF301 {} { after time 1 { set ::ke [expr {[debug read memory 0xF300] + 256 * [debug read memory 0xF301]}]
+ if {$::ke > 0xC000 && ![info exists ::kb]} { set ::kb [debug set_bp $::ke {} { set f [open {%s} a]
+  puts $f [format "A=%%02X A'=%%02X B=%%02X C=%%02X DE=%%04X" [reg a] [expr {[reg af2] >> 8}] [reg b] [reg c] [reg de]]; close $f }] } } }
+""" % a.errors)
+            return plain(args, dsk, script, *more)
+        dos2_lib.boot = noted
     if a.keep:
         boot = dos2_lib.boot
 
@@ -91,6 +113,7 @@ if __name__ == "__main__":
     a = sys.argv        # paths given on the command line are the caller's, not this script's
     if "--rom" in a:
         a[a.index("--rom") + 1] = os.path.abspath(a[a.index("--rom") + 1])
-    if "--keep" in a:
-        a[a.index("--keep") + 1] = os.path.abspath(a[a.index("--keep") + 1])
+    for k in ("--keep", "--errors"):
+        if k in a:
+            a[a.index(k) + 1] = os.path.abspath(a[a.index(k) + 1])
     sys.exit(main())

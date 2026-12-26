@@ -375,6 +375,11 @@ def sets():
             r("FFIRST *.*, the other disk, NEW not written yet", 0x40, DE=S("*.*"), IX=F1, show=F1, swap=1); r("WRITE 9", 0x49, b=1, DE=0xC000, HL=9); r("CLOSE", 0x45, b=1); wait(); r("CLOSE, the first disk", 0x45, b=1, swap=1)
         else:
             r("CLOSE", 0x45, b=1)
+    r = new("swapsame")                     # a copy of the disk goes in, with the same volume id and other files
+    for i in range(3):
+        r("OPEN ONLY1", 0x43, DE=S("ONLY1.TXT"), A=1); r("OPEN SECOND", 0x43, DE=S("SECOND.TXT"), A=1); wait()
+        r("OPEN SECOND, swapped", 0x43, DE=S("SECOND.TXT"), A=1, swap=1); r("OPEN SECOND, again", 0x43, DE=S("SECOND.TXT"), A=1); wait()
+        r("OPEN SECOND, later", 0x43, DE=S("SECOND.TXT"), A=1); wait(); r("FFIRST", 0x40, DE=S("S*.*"), IX=F1); r("FLUSH and forget", 0x5F, B=0xFF, DE=0xFF00)
     r = new("attrs")                        # what sets a file's archive bit
     r("CREATE F", 0x44, DE=S("F"), save=1); r("CLOSE", 0x45, b=1); r("CREATE directory D", 0x44, DE=S("D"), B=0x10)
     for what, fn, k in (("RENAME", 0x4E, dict(DE=S("F"), HL=S("G"))), ("RENAME back", 0x4E, dict(DE=S("G"), HL=S("F"))), ("MOVE", 0x4F, dict(DE=S("F"), HL=S("D"))), ("MOVE back", 0x4F, dict(DE=S("D\\F"), HL=S("\\")))):
@@ -399,6 +404,46 @@ def sets():
     for what, fn, k in (("CONST", 0x0B, {}), ("CURDRV", 0x19, {}), ("GDATE", 0x2A, {}), ("CONOUT", 0x02, dict(E=0x2E)), ("DIRIO", 0x06, dict(E=0xFF)), ("SELDSK", 0x0E, dict(E=0)), ("FFIRST", 0x40, dict(DE=S("*.*"), IX=F1)), ("DPARM", 0x31, dict(DE=0xD000, L=1)), ("GETCD", 0x59, dict(B=1, DE=0xD000)), ("FORK", 0x60, {}), ("JOIN", 0x61, dict(B=1)), ("DSKRST", 0x0D, {})):
         r("DELETE", 0x4D, DE=S("A.TXT")); r(what, fn, **k); after()
     out["lazyid"] = out["lazy"][:]          # the same with a volume id
+    r = new("lazyfib")                      # the same for calls that name the file by a block: which of them write what waits
+    r("FFIRST", 0x40, DE=S("*.*"), IX=F1, swap=1)
+    for what, fn, k in (("FNEXT", 0x41, dict(IX=F2)), ("OPEN", 0x43, dict(DE=F1)), ("ATTR", 0x50, dict(DE=F1, A=0)), ("ATTR := 1", 0x50, dict(DE=F1, A=1, HL=1)), ("FTIME", 0x51, dict(DE=F1, A=0)), ("RENAME", 0x4E, dict(DE=F1, HL=S("Q.TXT"))),
+                        ("DELETE", 0x4D, dict(DE=F1)), ("MOVE", 0x4F, dict(DE=F1, HL=S("\\"))), ("WPATH", 0x5E, dict(DE=BUF)), ("FNEW", 0x42, dict(DE=S("N.TXT"), IX=F2)), ("CHDIR", 0x5A, dict(DE=F1)), ("FFIRST in it", 0x40, dict(DE=F1, HL=S("*.*"), IX=F2)),
+                        ("CHDIR Z:, no name", 0x5A, dict(DE=("str", b"Z:\xffB\0"))), ("ATTR, no name", 0x50, dict(A=0, DE=("str", b"A:\xffB\0"))), ("OPEN, no name after a path", 0x43, dict(DE=("str", b"NODIR\\\xffB\0")))):
+        r("FFIRST B.TXT", 0x40, DE=S("B.TXT"), IX=F1); r("FFIRST", 0x40, DE=S("*.*"), IX=F2); r("DELETE A", 0x4D, DE=S("A.TXT")); r(what, fn, **k); r("FLUSH", 0x5F, B=0xFF); r("FLUSH and forget", 0x5F, B=0xFF, DE=0xFF00)
+    r = new("order")                        # in which order the changes go to the disk: dos2drv.py notes the sectors
+    r("DELETE A", 0x4D, DE=S("A.TXT")); after(); r("CREATE N", 0x44, DE=S("N.TXT"), save=1); r("WRITE 100", 0x49, b=1, DE=0xC000, HL=100); r("CLOSE", 0x45, b=1); after()
+    r("CREATE DD", 0x44, DE=S("DD"), B=0x10); after(); r("CREATE DD\\X", 0x44, DE=S("DD\\X"), save=1); r("WRITE 100", 0x49, b=1, DE=0xC000, HL=100); r("ENSURE", 0x46, b=1); r("WRITE 100", 0x49, b=1, DE=0xC000, HL=100); r("CLOSE", 0x45, b=1); after()
+    r("OPEN N", 0x43, DE=S("N.TXT"), save=1); r("WRITE 10", 0x49, b=1, DE=0xC000, HL=10); r("OPEN B", 0x43, DE=S("B.TXT"), save=2); r("WRITE 10", 0x49, b=2, DE=0xC000, HL=10); r("CLOSE B", 0x45, b=2); r("CLOSE N", 0x45, b=1); after()
+    r("OPEN N", 0x43, DE=S("N.TXT"), save=1); r("WRITE 3000", 0x49, b=1, DE=0xC000, HL=3000); r("CLOSE N", 0x45, b=1); after(); r("RENAME N", 0x4E, DE=S("N.TXT"), HL=S("Q.TXT")); after(); r("MOVE Q", 0x4F, DE=S("Q.TXT"), HL=S("\\DD")); after()
+    r("OPEN Q", 0x43, DE=S("DD\\Q.TXT"), save=1); r("SEEK 100", 0x4A, b=1, A=0, DE=0, HL=100); r("WRITE 2048", 0x49, b=1, DE=0xC000, HL=2048); r("SEEK 700", 0x4A, b=1, A=0, DE=0, HL=700); r("READ 1500", 0x48, b=1, DE=0xD000, HL=1500); r("CLOSE", 0x45, b=1); after()
+    r("OPEN Q", 0x43, DE=S("DD\\Q.TXT"), save=1); r("WRITE 512", 0x49, b=1, DE=0xC000, HL=512); r("READ 512", 0x48, b=1, DE=0xD000, HL=512); r("WRITE 100", 0x49, b=1, DE=0xC000, HL=100); r("READ 1000", 0x48, b=1, DE=0xD000, HL=1000); r("CLOSE", 0x45, b=1); after()
+    r("DELETE Q", 0x4D, DE=S("DD\\Q.TXT")); after(); r("DELETE X", 0x4D, DE=S("DD\\X")); r("DELETE DD", 0x4D, DE=S("DD")); after()
+    r = new("aborts")                       # what is still to be done after an aborted write: A.TXT of 5000 bytes, write protected
+    r("OPEN A", 0x43, DE=S("A.TXT"), save=1); r("WRITE 100", 0x49, b=1, DE=0xC000, HL=100, swap=1); r("ENSURE", 0x46, b=1); r("CLOSE", 0x45, b=1); after()
+    r("OPEN A", 0x43, DE=S("A.TXT"), save=1); r("WRITE 100", 0x49, b=1, DE=0xC000, HL=100); r("ENSURE", 0x46, b=1); r("ENSURE again", 0x46, b=1); r("CLOSE", 0x45, b=1); after()
+    r("OPEN A", 0x43, DE=S("A.TXT"), save=1); r("SEEK 100", 0x4A, b=1, A=0, DE=0, HL=100); r("WRITE 2048", 0x49, b=1, DE=0xC000, HL=2048); r("SEEK +0", 0x4A, b=1, A=1, DE=0, HL=0); r("CLOSE", 0x45, b=1); after()
+    r("OPEN A", 0x43, DE=S("A.TXT"), save=1); r("WRITE 2048", 0x49, b=1, DE=0xC000, HL=2048); r("SEEK +0", 0x4A, b=1, A=1, DE=0, HL=0); r("CLOSE", 0x45, b=1); after()
+    r = new("small")                        # small pieces of a file, one sector after the other; and a read that cannot end, on a file with too short a chain
+    r("CREATE N", 0x44, DE=S("N.TXT"), save=1); r("WRITE 600", 0x49, b=1, DE=0xC000, HL=600); r("WRITE 300", 0x49, b=1, DE=0xC000, HL=300); r("WRITE 300", 0x49, b=1, DE=0xC000, HL=300); r("SEEK 0", 0x4A, b=1, A=0, DE=0, HL=0)
+    r("READ 10", 0x48, b=1, DE=0xD000, HL=10); r("SEEK 1100", 0x4A, b=1, A=0, DE=0, HL=1100); r("READ 10", 0x48, b=1, DE=0xD000, HL=10); r("WRITE 10", 0x49, b=1, DE=0xC000, HL=10); r("SEEK 500", 0x4A, b=1, A=0, DE=0, HL=500); r("WRITE 100", 0x49, b=1, DE=0xC000, HL=100)
+    r("SEEK 412", 0x4A, b=1, A=0, DE=0, HL=412); r("WRITE to the end", 0x49, b=1, DE=0xC000, HL=100); r("SEEK 412", 0x4A, b=1, A=0, DE=0, HL=412); r("WRITE again", 0x49, b=1, DE=0xC000, HL=100)
+    r("SEEK 0", 0x4A, b=1, A=0, DE=0, HL=0); r("READ to the end", 0x48, b=1, DE=0xD000, HL=512 - 1); r("READ 1", 0x48, b=1, DE=0xD000, HL=1); r("SEEK 0", 0x4A, b=1, A=0, DE=0, HL=0); r("READ again", 0x48, b=1, DE=0xD000, HL=10)
+    r("CLOSE", 0x45, b=1); after(); r("OPEN BAD", 0x43, DE=S("BAD.TXT"), save=1); r("READ 100", 0x48, b=1, DE=0xD000, HL=100); r("READ 3000", 0x48, b=1, DE=0xD000, HL=3000); r("SEEK +0", 0x4A, b=1, A=1, DE=0, HL=0)
+    r("SEEK 600", 0x4A, b=1, A=0, DE=0, HL=600); r("READ 100", 0x48, b=1, DE=0xD000, HL=100); r("SEEK +0", 0x4A, b=1, A=1, DE=0, HL=0); r("CLOSE", 0x45, b=1); after()
+    r = new("abssec")                       # reading and writing sectors: when the kernel looks at the disk, and what waits in a buffer
+    r("SETDTA", 0x1A, DE=0xD000); r("RDABS 14", 0x2F, DE=14, HL=0x0100); r("RDABS 14", 0x2F, DE=14, HL=0x0100); wait(); r("RDABS 14, later", 0x2F, DE=14, HL=0x0100); r("FLUSH and forget", 0x5F, B=0xFF, DE=0xFF00); r("RDABS 14", 0x2F, DE=14, HL=0x0100)
+    r("OPEN SECOND, swapped", 0x43, DE=S("SECOND.TXT"), A=1, swap=1); wait(); r("RDABS 7", 0x2F, DE=7, HL=0x0100, swap=1); r("OPEN SECOND", 0x43, DE=S("SECOND.TXT"), A=1)
+    r("CREATE", 0x44, DE=S("N.TXT"), save=1); r("RDABS 7", 0x2F, DE=7, HL=0x0100); r("WRITE 10", 0x49, b=1, DE=0xC000, HL=10); r("RDABS 700", 0x2F, DE=700, HL=0x0100); r("WRABS 700", 0x30, DE=700, HL=0x0100)
+    r("RDABS 1500", 0x2F, DE=1500, HL=0x0100); r("RDABS 1439", 0x2F, DE=1439, HL=0x0200); r("CLOSE", 0x45, b=1); after()
+    r = new("fromfile")                     # what "console status" and the other character functions say while the input comes from a file
+    r("CREATE", 0x44, DE=S("I.TXT"), save=1); r("WRITE 5", 0x49, b=1, DE=0xC000, HL=5); r("SEEK 0", 0x4A, b=1, A=0); r("CLOSE 0", 0x45, B=0); r("DUP", 0x47, b=1)
+    for what, fn in (("CONST", 0x0B), ("DIRIO", 6), ("CONST", 0x0B), ("INNOE", 8), ("CONST", 0x0B), ("DIRIN", 7), ("INNOE", 8), ("DIRIO", 6), ("CONST at the end", 0x0B)):
+        r(what, fn, E=0xFF)
+    r("CLOSE 0", 0x45, B=0); r("OPEN CON", 0x43, DE=S("CON"), A=0); r("CONST", 0x0B)
+    r = new("fibfail")                      # what a search that finds nothing leaves in an empty file info block
+    for what, fn, k in (("FFIRST the volume name", 0x40, dict(DE=S("A:"), B=8)), ("FFIRST a missing name", 0x40, dict(DE=S("Q*"))), ("FFIRST a missing directory", 0x40, dict(DE=S("X\\Q"))), ("FFIRST a bad drive", 0x40, dict(DE=S("G:*.*"))),
+                        ("FFIRST a bad name", 0x40, dict(DE=S("A|B"))), ("FNEW a bad name", 0x42, dict(DE=S("A|B"))), ("FNEW a missing directory", 0x42, dict(DE=S("X\\Q")))):
+        r("SETDTA", 0x1A, DE=F1); r("RDABS an empty sector", 0x2F, DE=700, HL=0x0100); r(what, fn, IX=F1, show=F1, **k); r("FNEXT", 0x41, IX=F1, show=F1)
     r = new("forks")                        # 2.20 goes on to 67, where its memory ends
     for i in range(17):
         r(f"FORK {i + 1}", 0x60)
@@ -523,10 +568,13 @@ after time 100 {bye "TIMEOUT: [string map {\n /} [string trim [get_screen]]]"}
 """
 
 
+VIA = 0        # 3: call $F37A
+
+
 def build(table=None, waits=0):
     td = tempfile.mkdtemp(prefix="dos2calls_")
     out, sym = os.path.join(td, "b"), os.path.join(td, "s")
-    p = subprocess.run([os.environ.get("PASMO", "pasmo"), "-E", f"WAITS={waits}", os.path.join(HERE, "dos2calls.asm"), out, sym], capture_output=True, text=True)
+    p = subprocess.run([os.environ.get("PASMO", "pasmo"), "-E", f"WAITS={waits}", "-E", f"VIA={VIA}", os.path.join(HERE, "dos2calls.asm"), out, sym], capture_output=True, text=True)
     if p.returncode:
         raise SystemExit("pasmo: " + p.stdout + p.stderr)
     syms = {x.split()[0]: int(x.split()[2].rstrip("H"), 16) for x in open(sym) if len(x.split()) > 2}
@@ -583,26 +631,41 @@ def run(args, devices=False, rom=False, which=None, table=None, extra="", rows_=
     td = tempfile.mkdtemp(prefix="dos2calls_")
     img = bytearray(open(os.path.join(ROOT, "disk", "empty720.dsk"), "rb").read())
     fat12_add(img, "DOS2CALL", "BIN", prog)
+    if which == "swapsame":
+        fat12_add(img, "ONLY1", "TXT", b"one")
     dsk, out, tcl = (os.path.join(td, x) for x in ("d.dsk", "o", "t.tcl"))
-    if which in ("volid", "undel", "undel2", "swapid", "lazyid"):
+    if which in ("volid", "undel", "undel2", "swapid", "swapsame", "lazyid"):
         img[0x20:0x2B] = b"VOL_ID\0\x12\x34\x56\x78"
     open(dsk, "wb").write(img)
     dsk2 = os.path.join(td, "d2.dsk")       # the other disk, for the sets that swap them
     img = bytearray(open(os.path.join(ROOT, "disk", "empty720.dsk"), "rb").read())
     fat12_add(img, "SECOND", "TXT", b"another disk " * 100)
+    if which == "swapsame":
+        img[0x20:0x2B] = b"VOL_ID\0\x12\x34\x56\x78"
     if which == "swapid":
         img[0x20:0x2B] = b"VOL_ID\0\x55\x55\x55\x55"
-    if which in ("lazy", "lazyid"):
+    if which in ("lazy", "lazyid", "lazyfib", "order", "small"):
         img = bytearray(open(dsk, "rb").read())
         for n in "ABCDEF":
             fat12_add(img, n, "TXT", bytes(range(100)))
+        if which == "small":                # its size says 1424 KB sectors further than the disk goes: its first cluster is the last one, and the size 5000
+            fat12_add(img, "BAD", "TXT", bytes(range(250)) * 20)
+            at = img.index(b"BAD     TXT") + 26
+            first = int.from_bytes(img[at:at + 2], "little")
+            for i in range(first, first + 4):           # cluster I goes on in I + 1; the second one points behind the disk's end
+                nxt = i + 1 if i != first else 0x7F0
+                for fat in (512, 512 * 4):
+                    o = fat + i * 3 // 2
+                    v = img[o] | img[o + 1] << 8
+                    v = (v & 0xF000 | nxt) if not i & 1 else (v & 0x000F | nxt << 4)
+                    img[o], img[o + 1] = v & 255, v >> 8
         open(dsk, "wb").write(img)
-    if which == "ioerr":                    # the same disk twice, the second one write protected
+    if which in ("ioerr", "aborts"):                    # the same disk twice, the second one write protected
         img = bytearray(open(dsk, "rb").read())
         fat12_add(img, "A", "TXT", bytes(range(200)) * 25)
         open(dsk, "wb").write(img)
     open(dsk2, "wb").write(img)
-    os.chmod(dsk2, 0o444 if which in ("ioerr", "lazy", "lazyid") else 0o644)
+    os.chmod(dsk2, 0o444 if which in ("ioerr", "aborts", "lazy", "lazyid", "lazyfib") else 0o644)
     reslen = syms["recend"] - syms["rec"]
     prn, loose = os.path.join(td, "prn"), os.path.join(td, "prog")
     open(loose, "wb").write(prog[7:])
@@ -687,7 +750,41 @@ def files(a):
     want = {x.split("\n")[0]: x.rstrip("\n").split("\n")[1:] for x in open(where).read().split("\n== ")[1:]}
     bad = 0
     for n in names:
-        d = [x for x in difflib.unified_diff(published(want[n]), published(got[n]), "2.20", "now", lineterm="", n=0) if not x.startswith("@@")]
+        w = published(want[n])
+        if n == "abssec" and a.machine:     # sectors behind the disk's end: the HB-F700P's disk ROM calls them not found, also under 2.20 (dos2k_past_end.out)
+            w = [re.sub(r"A'=FC B=08 C=02 (DE=05(DC|A0))", r"A'=F9 B=08 C=08 \1", x) for x in w]
+            w = [x.replace("B=FC", "B=F9") for x in w]
+        d = [x for x in difflib.unified_diff(w, published(got[n]), "2.20", "now", lineterm="", n=0) if not x.startswith("@@")]
+        bad += bool(d)
+        print(f"{n}: " + (f"the same as 2.20, {len(want[n])} lines" if not d else "\n".join(d)))
+    return 1 if bad else 0
+
+
+def f37a(a):
+    global VIA
+    VIA = 3
+    where = os.path.join(ROOT, "evidence", "dos2k_f37a_220.out")
+    names = a.f37a or ["base", "files", "dirs", "forks"]
+    args = ["-machine", "Philips_NMS_8250"] + (["-cart", a.rom, "-romtype", "MSXDOS2"] if a.rom else ["-ext", "msxdos2"])
+
+    def one(n):
+        if n != "base":
+            return run(args, rom=True, which=n)
+        t = rows()              # up to the end of a program: that one goes to MSXDOS2.SYS's own routine, with its stack
+        return run(args, rom=True, rows_=t[:next(i for i, x in enumerate(t) if x[1] == 0x62)])
+    with concurrent.futures.ThreadPoolExecutor(int(os.environ.get("DOS2_JOBS", 3))) as ex:
+        got = dict(zip(names, ex.map(one, names)))
+    if a.record and not a.rom:
+        open(where, "w").write("# command: python3 probes/dos2/dos2calls.py --f37a --record; kernel 2.20, -machine Philips_NMS_8250 -ext msxdos2\n" + "".join(f"== {n}\n" + "\n".join(v) + "\n" for n, v in got.items()))
+        print(" ".join(f"{n}: {len(v)}" for n, v in got.items()))
+        return 0
+    want = {x.split("\n")[0].removeprefix("== "): x.rstrip("\n").split("\n")[1:] for x in ("\n" + open(where).read().split("\n", 1)[1]).split("\n== ")[1:]}
+    bad = 0
+
+    def plain(v):               # C is a value of its own for four calls
+        return published([re.sub(r"^((?:2A|2B|2D|1B) [^|]*)\|.*BC=..(..).*", r"\1C=\2 |", re.sub(r"^(1B [^|]*?)BC=..(..)", r"\1 C=\2", x)) for x in v if not re.match("1B .*A=[^0]", x)])
+    for n in names:
+        d = [x for x in difflib.unified_diff(plain(want[n]), plain(got[n]), "2.20", "now", lineterm="", n=0) if not x.startswith("@@")]
         bad += bool(d)
         print(f"{n}: " + (f"the same as 2.20, {len(want[n])} lines" if not d else "\n".join(d)))
     return 1 if bad else 0
@@ -700,7 +797,10 @@ def main():
     ap.add_argument("--devices", action="store_true"); ap.add_argument("--console", action="store_true", help="the character functions and the error texts"); ap.add_argument("--rom")
     ap.add_argument("--sets", nargs="*", metavar="NAME", help="the harder cases of files and directories, on 2.20 (--record) or with --rom on ours")
     ap.add_argument("--time", action="store_true", help="with --sets: the emulated time each took, and its slowest rows")
+    ap.add_argument("--f37a", nargs="*", metavar="SET", help="the calls at $F37A, as MSXDOS2.SYS makes them: the base rows, or --sets' (evidence/dos2k_f37a_220.out)")
     a = ap.parse_args()
+    if a.f37a is not None:
+        return f37a(a)
     if a.time:
         global TIMES
         TIMES = {}

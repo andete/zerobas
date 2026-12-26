@@ -58,6 +58,9 @@ $89 for 12. A good transfer leaves F $42.
 | 8 | record not found | a **write** of a sector that is not on the disk; the sectors before it are written (the CF-3300 then leaves B the count as asked, the NMS 1200 the sectors not written) |
 | 12 | other | a media byte below $F8; refused before any sector |
 
+Under an MSX-DOS 2 kernel in an earlier slot the entry answers as the HB-F700P's: a sector that is not on the disk gives 8 for a read too,
+and B is always the sectors not done ([dos2k_past_end.out](../../../evidence/dos2k_past_end.out)).
+
 A drive the machine does not have is refused with code 12 before any sector, B as asked.
 
 A transfer whose last sector does not fit in 16 bits is refused before any sector with code 2, B as asked:

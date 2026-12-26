@@ -46,7 +46,7 @@ ki_num: ld (hl),c
 kbdos:  ld a,(r_bc)
         ld (fn),a
         cp FNCOUNT
-        jr nc,k_none
+        jp nc,k_none
         ld l,a
         ld h,0
         add hl,hl
@@ -57,7 +57,7 @@ kbdos:  ld a,(r_bc)
         ld h,(hl)
         ld l,a
         or h
-        jr z,k_none
+        jp z,k_none
         ld de,k_done
         push de
         push hl
@@ -80,9 +80,62 @@ k_done: ld (r_bc),bc
         cp 40h
         ld a,b
         jr nc,k_err
+        ld a,(fn)
+        ld hl,noresult
+        ld c,NORES
+k_nr:   cp (hl)
+        inc hl
+        jr z,k_hl0
+        dec c
+        jr nz,k_nr
+        jr k_cpm
+k_hl0:  ld hl,0                 ; as 2.20. MSXDOS2.SYS gives H to a program as B
+        ld (r_hl),hl
+k_cpm:  ld a,(r_via)
+        or a
+        call nz,k_via
         xor a                   ; the functions from CP/M give no error
 k_err:  ld (lasterr),a
         ret
+; At $F37A A is the error for a function from CP/M too, B = what it is at $F37D. See evidence/dos2k_f37a_220.out.
+k_via:  ld a,(fn)
+        cp 2Fh                  ; sectors, a drive's parameters: it is that already
+        ret nc
+        ld hl,r_a
+        ld (hl),0
+        cp 1Bh                  ; the sectors of a cluster
+        jr z,kv_1
+        cp 0Eh                  ; no such drive
+        jr z,kv_4
+        cp 2Ah                  ; the day of the week
+        jr z,kv_2
+        ld c,E_IDATE
+        cp 2Bh
+        jr z,kv_3
+        ld c,E_ITIME
+        cp 2Dh
+        ret nz
+kv_3:   ld a,b                  ; 0 or FFh
+        ld (r_bc),a
+        or a
+        ret z
+        ld (hl),c
+        ret
+kv_4:   ld a,(r_de)
+        cp b
+        ret c
+        ld (hl),E_IDRV
+        ret
+kv_1:   ld (hl),E_IDRV
+        inc b
+        ret z
+        dec b
+        ld (hl),0
+kv_2:   ld a,b
+        ld (r_bc),a
+        ret
+noresult: db 02h,04h,05h,0Ah,0Dh,1Ah,2Eh        ; the functions from CP/M that give nothing back
+NORES   equ $ - noresult
 k_none: ld a,(fn)               ; the FCB functions are not made yet: they fail as such a call fails, with FFh
         cp 0Fh
         jr c,k_no

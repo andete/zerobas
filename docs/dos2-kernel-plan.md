@@ -156,7 +156,7 @@ each entry). [dos2k_entry.out](../evidence/dos2k_entry.out), by [dos2entry.py](.
   | `$F340` | `$F3` | `$F3` | one byte; its meaning is open |
 
   Which vector is which follows from those return addresses; the kernel's own values for Disk BASIC are not measured.
-- Open: the registers the two routines get and give back; what `$F36B` and `$F37A` give back; whether there are more entries. The addresses in the table were looked
+- The registers of the routine behind `$F300`, and what `$F37A` gives back, are on [msx-dos.md](../disk2/docs/msx-dos.md). Open: whether there are more entries. The addresses in the table were looked
   for with the 2.20 pair on 2.20 only.
 
 ### (d) Disk BASIC 2
@@ -261,7 +261,7 @@ and one constant, a second build for it is cheap later. In openMSX, the cartridg
 - The jump table goes to `$F200`, as on all three kernels.
 - Our page-3 buffers and stacks lie where the reference has them. Each place is measured before it is used, from what our own code may see: the stack
   pointer inside our `DISKVECT` routine, the addresses and buffers that published calls return, `HIMEM`. System code in RAM is not read.
-- `HIMEM` equals the reference's: `$E7F5` on 2.20, as measured when MSXDOS2.SYS starts.
+- `HIMEM` equals the reference's: `$E7F5` on 2.20 in an NMS 8250, as measured when MSXDOS2.SYS starts.
 - What lies in the kernel's own data segment is seen by no program, so its layout there is ours.
 - Where a place cannot be measured, or the kernels differ, Joost is asked first.
 
@@ -275,7 +275,7 @@ and one constant, a second build for it is cheap later. In openMSX, the cartridg
 | 3a | The kernel entries ASCII's MSXDOS2.SYS uses (calls and vectors measured; results open) | their addresses and registers are known, on 2.20 at least |
 | 4 | The smallest kernel ([disk2/](../disk2/docs/README.md), done): starts on `zerobas_MSX2_EU`, which has no disk ROM, makes the mapper tables, answers 6Fh and the handle calls on the devices CON, NUL and PRN | those rows equal 2.20's: `make dos2-check` |
 | 5 | Files, directories, find first / next ([files.md](../disk2/docs/files.md), done); `disk.rom` as [a second disk ROM](../disk/docs/overview/boot-and-init.md#as-the-second-disk-rom) (done) | the same on the NMS 8250, the HB-F700P and `zerobas_MSX2_EU_DISK`: `make dos2-check` |
-| 6 | The start of MSXDOS2.SYS: zerobas-dos's stand-in and ASCII's original, each with COMMAND2.COM | `A>` with both |
+| 6 | The [start of MSXDOS2.SYS](../disk2/docs/msx-dos.md): zerobas-dos's stand-in and ASCII's original, each with COMMAND2.COM (done) | `A>` with both, and the typed sessions show the same: `make dos2-check` |
 | 7 | The remaining calls; the RAM disk; formatting | all rows |
 | 8 | Disk BASIC 2 | the disk statements equal the turbo R's |
 | 9 | DOS 1 mode, the turbo R machine | the start-up table above, on ours |
@@ -304,3 +304,17 @@ Evidence: [dos2k_files_220.out](../evidence/dos2k_files_220.out), [dos2k_calls_2
 - The driver ROMs of the NMS 8250 and the HB-F700P work with ours. About as fast as 2.20 on both, by the emulated clock: `dos2calls.py --sets --time`.
 - **Step 8:** 2.20 also fills `$F349`, `$F34F`, `$F351` and `$F353` (buffer addresses and the sector size). Ours leaves them; no driver here missed them.
 - **Step 9:** double-byte characters in names, on Japanese machines.
+
+### What step 6 found, and leaves for later
+
+Evidence: [dos2k_console_220.out](../evidence/dos2k_console_220.out), [dos2k_f37a_220.out](../evidence/dos2k_f37a_220.out), [dos2k_cells.out](../evidence/dos2k_cells.out);
+the pages [msx-dos.md](../disk2/docs/msx-dos.md) and [console.md](../disk2/docs/console.md).
+
+- Both pairs start: zerobas-dos's, and ASCII's MSXDOS2.SYS with COMMAND2.COM. The bar is zerobas-dos's recorded sessions, typed at the prompt; `make dos2-check-sessions` runs
+  those that need nothing of step 7 or 8. It needs private system files, and is skipped without them.
+- Changes wait in the sector buffers as long as on 2.20, and whole sectors go straight to the caller's memory. The usual file calls take no longer than on 2.20.
+- The order and the moment of every write are 2.20's: the user sees them when a disk is write-protected ([dos2k_order_220.out](../evidence/dos2k_order_220.out)).
+- UNDEL.COM and `VER` take things from the kernel that no document promises: two fields of a file info block, and a text by its address at `$4038`.
+- ASCII's MSXDOS2.SYS calls `$F37A`, where some functions answer differently from `$F37D`.
+- **Step 7:** more than five sector buffers, and FORK deeper than 18 (2.20: 67). Both need a segment of their own.
+- **Step 8:** from MSX-DOS to BASIC. Until then `BASIC` starts the machine again.

@@ -210,9 +210,21 @@ devnames:
 walk:   call parse
         ld a,(de)
         or a
-        ld a,E_IPATH
+        jr z,wk_ok
+        ld a,(p_drive)          ; characters that cannot be: 2.20 looks at the drive first
+        call seldrv
+        jr nc,wk_chr
+        ld hl,p_def             ; and tells of a drive that is not there only when the string named it
+        ld c,a
+        ld a,(p_drive)
+        cp (hl)
+        ld a,c
         scf
         ret nz
+wk_chr: ld a,E_IPATH
+        scf
+        ret
+wk_ok:
         ld a,(p_items)
         or a
         jr nz,wk_0

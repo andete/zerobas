@@ -41,7 +41,12 @@ dg_sub: ld a,(iy+D_SPC)
         and l
         ld e,a
         ld d,0
+        ld a,(d_off)
+        or e
         ld hl,(d_clus)
+        push hl
+        call z,fatnext          ; 2.20 looks at the FAT before a cluster of a directory: this decides what is written first
+        pop hl
         call clussec
 dg_1:   add hl,de
         ld (d_sec),hl
@@ -174,7 +179,7 @@ ma_no:  pop hl
 
 ; HL = the entry at e_sec and e_off.
 entry:  ld de,(e_sec)
-        call getbuf
+        call dirbuf
         ld a,(e_off)
         jp entat
 
@@ -194,18 +199,20 @@ locate: call getpath
         inc a
         jr nz,lo_str
         ld a,(pathbuf + 14)
+        bit 3,a
+        ld a,E_IATTR            ; a volume name
+        scf
+        ret nz
+        ld a,(pathbuf + 14)
         rlca
-        ld a,(pathbuf + FIB_DIR)
+        ld a,(pathbuf + FIB_IDX)
         jr c,lo_dev
         ld a,0FFh
         ld (p_dev),a
         ld a,(pathbuf + FIB_DRV)
-        call seldrv
+        call seldrvh
         ret c
-        ld hl,pathbuf + FIB_DIR
-        ld de,d_dir
-        ld bc,6
-        ldir
+        call fibplace
         call dirget
         jr c,lo_no
         ld a,(hl)
@@ -263,9 +270,10 @@ rd_no:  ld a,E_IPATH
 
 ; A file info block: 26 published bytes, and what we keep behind them.
 FIB_DRV equ 25
-FIB_DIR equ 26                  ; d_dir, d_idx, d_clus
-FIB_ATR equ 32                  ; s_attr
-FIB_PAT equ 33                  ; pat
+FIB_IDX equ 26                  ; d_idx, d_clus
+FIB_ATR equ 30                  ; s_attr
+FIB_PAT equ 32                  ; pat: ASCII's UNDEL takes the name from here (evidence/dos2k_undel_fib.out)
+FIB_DIR equ 53                  ; d_dir, FFFFh for the root directory: UNDEL takes it from here
 
 ; Writes the entry at e_sec to the caller's file info block at IX.
 putfib: call entcopy
@@ -297,21 +305,48 @@ pf_2:   pop bc
         ld de,BOUNCE + 15
         ld bc,10
         ldir
-        ld (de),a
-        inc de
-        ld hl,d_dir
-        ld c,6
-        ldir
-        ld a,(s_attr)
-        ld (de),a
-        inc de
-        ld hl,pat
-        ld c,11
-        ldir
+        call fibpriv
         ld hl,BOUNCE
         ld de,(r_ix)
         ld bc,64
         jp umove
+
+; The bytes from 25 on in BOUNCE, for drive A.
+fibpriv:
+        ld (BOUNCE + FIB_DRV),a
+        ld hl,d_idx
+        ld de,BOUNCE + FIB_IDX
+        ld bc,4
+        ldir
+        ld a,(s_attr)
+        ld (de),a
+        ld hl,pat
+        ld de,BOUNCE + FIB_PAT
+        ld c,11
+        ldir
+        ld hl,(d_dir)
+        ld a,h
+        or l
+        jr nz,fv_done
+        dec hl
+fv_done:
+        ld (BOUNCE + FIB_DIR),hl
+        ret
+; d_dir, d_idx and d_clus from the block in pathbuf. HL = FIB_ATR there.
+fibplace:
+        ld hl,(pathbuf + FIB_DIR)
+        ld a,h
+        and l
+        inc a
+        jr nz,fibpl_1
+        ld h,a
+        ld l,a
+fibpl_1:   ld (d_dir),hl
+        ld hl,pathbuf + FIB_IDX
+        ld de,d_idx
+        ld bc,4
+        ldir
+        ret
 
 ; The name of 11 characters at HL as a string to DE. DE = its 0.
 namestr:
@@ -603,14 +638,13 @@ zeroclus:
         push hl
         call clussec
         ex de,hl
-        ld b,(iy+D_SPC)
-zc_1:   call getnew
+        call getnew
         push ix
         ld ix,(curbuf)
         ld (ix+B_FAT),2         ; of a directory
         pop ix
-        push bc
         push de
+        ld (io_adr),hl
         ld d,h
         ld e,l
         inc de
@@ -618,10 +652,23 @@ zc_1:   call getnew
         ld (hl),0
         ldir
         pop de
-        pop bc
         call setdirty
-        inc de
-        djnz zc_1
+        ld b,(iy+D_SPC)         ; the first sector waits in its buffer, the others go to the disk at once, as on 2.20
+        jr zc_2
+zc_1:   inc de
+        ld (io_sec),de
+        push bc
+        push de
+        ld a,1
+        ld (io_wr),a
+        ld a,2 | 8
+        ld (io_flg),a
+        push ix
+        call dskio
+        pop ix
+        pop de
+        pop bc
+zc_2:   djnz zc_1
         pop hl
         ret
 
@@ -665,6 +712,8 @@ dl_2:   pop hl
         ld (d_dir),hl
         call cwdgone
 dl_go:  call undelset
+        ld hl,(t_ent + 26)
+        call freechain
         call entry
         ld a,(hl)
         ld (hl),FREEENT
@@ -678,8 +727,6 @@ dl_go:  call undelset
         set 5,(hl)              ; a file's change, as on 2.20
 dl_4:   pop hl
         call setdirty
-        ld hl,(t_ent + 26)
-        call freechain
 dl_end: xor a                   ; written with the buffers, as on 2.20
         ret
 
@@ -833,13 +880,13 @@ mv_2:   call cwdgone
         ret c
         call place
         ret c
-        call cr_put
         ld de,(m_sec)
-        call getbuf
+        call dirbuf
         ld a,(m_off)
         call entat
         ld (hl),FREEENT
         call setdirty
+        call cr_put
         ld a,(t_ent + 11)
         bit 4,a
         jp z,dl_end

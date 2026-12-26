@@ -1,0 +1,9 @@
+# command: DOS2DISK=(a 2.20 system disk) python3 probes/dos2/dos2sessions.py show ignore --kernel220 --errors FILE; -machine Philips_NMS_8250 -ext msxdos2
+# at the routine whose address is in $F300: no disk four times (Ignore, Ignore, Ignore, Abort); then a write-protected disk (Ignore, Ignore, Abort)
+A=FC A'=02 B=01 C=02 DE=FFFF
+A=FC A'=02 B=01 C=02 DE=FFFF
+A=FC A'=02 B=01 C=02 DE=FFFF
+A=FC A'=02 B=01 C=02 DE=FFFF
+A=F8 A'=01 B=01 C=0B DE=0001
+A=F8 A'=01 B=01 C=09 DE=0038
+A=F8 A'=01 B=01 C=0B DE=0005

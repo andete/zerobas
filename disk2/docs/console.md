@@ -18,6 +18,7 @@ below are kernel 2.20's: [dos2k_console_220.out](../../evidence/dos2k_console_22
 | Ctrl-C, CTRL+STOP | end the program with error 9Eh or 9Fh, in every other character function |
 | Ctrl-S, Ctrl-P, Ctrl-N | a pause until the next key; the printer follows; it no longer does |
 | "No key" | stays the answer until the next timer interrupt |
+| 0Bh | tells about the keyboard, also when the input comes from a file |
 | Nothing to read at the redirected input | error 9Bh, with C7h (end of file) as the second code |
 
 ## The line editor

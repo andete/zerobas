@@ -29,11 +29,12 @@ flowchart TD
     C -- "not changed" --> OK
     C -- "changed, or it cannot tell" --> D["read the boot sector"]
     D --> E{"layout and volume id<br>as before?"}
-    E -- "yes, with a volume id" --> OK
+    E -- "yes, with a volume id" --> K["forget the buffers without changes"]
     E -- "yes, without one" --> F["write what waits, forget the buffers"]
     E -- no --> G{"does something wait for<br>the disk before?"}
     G -- yes --> H["disk error F5h: wrong disk"]
     G -- no --> I["a new disk: its layout is taken over"]
+    K --> J
     F --> J["look the current directory up by name;<br>the root when it is not there"]
     I --> J
 ```
@@ -43,18 +44,26 @@ flowchart TD
 - The driver of the NMS 8250 says "not changed" while the motor turns. A disk that is changed 0.6 s after a transfer goes unnoticed, on 2.20 too.
 - An open file remembers its disk's volume id. On another disk a call on its handle gives disk error F4h: wrong disk for this file.
 - Both errors reach the disk error routine with flags 02h, no sector, and DOS 1 code 12. After "abort", CLOSE has closed the handle all the same.
+- A copy of a disk has the same volume id, but its files may be others. So the FAT and the directories are read again.
+- An error while the kernel looks at the disk cannot be ignored: after "ignore" it asks again.
+- Functions 2Fh and 30h, for sectors, do not look at a disk that is known already. The next other call does.
 - Without a volume id two disks of one format look the same. 2.20 then writes what it had kept back on the wrong disk. Ours does the same.
 
 ## When a change reaches the disk
 
 Changes wait in the sector buffers, and reach the disk
 
-- at the next call that names a drive or a path (search, open, delete, attributes, current directory, free space...): that call writes them first;
+- at the next call that names a drive or a path (search, open, delete, attributes, current directory, free space...): that call writes them first. A call that names
+  its file by a file info block does not;
+- when a read or write of a file comes to the end of a sector;
 - at ENSURE, CLOSE, FLUSH, disk reset and JOIN;
 - when their buffer is needed for another sector.
 
-So a write-protected disk shows itself one call late: DELETE succeeds, the call after it fails. Calls on a handle and on the console write nothing extra. MKDIR writes at once, and so
-does the undelete mark in the boot sector. After "abort" nothing waits any more: the changes are lost. Measured by calls on a write-protected disk (`lazy` and `lazyid` in the recording).
+So a write-protected disk shows itself one call late: DELETE succeeds, the call after it fails. Calls on a handle and on the console write nothing extra. The undelete mark in the
+boot sector is written at once, and of a new directory every sector but the first. After "abort" nothing waits any more: the changes are lost. Measured by calls on a write-protected disk (`lazy`, `lazyid` and `lazyfib` in the recording).
+
+The buffer that has been used least lately is written first. For most calls that gives: the FAT, the file's data, its directory. The order can be seen when the user
+answers "ignore" ([dos2k_order_220.out](../../evidence/dos2k_order_220.out)). After an ignored error in the first FAT the second one is not written.
 
 One difference: when a file was renamed by its handle and that change was lost like this, 2.20 no longer finds the file for that handle (D7h). Ours does.
 
@@ -62,6 +71,11 @@ One difference: when a file was renamed by its handle and that change was lost l
 
 The flags the disk error routine gets in B: bit 0 = writing, bit 1 = better not ignored (a sector of the FAT or a directory), bit 3 = DE is the sector. The DOS 1 code in C is odd when
 writing. CLOSE and the deletion of a handle's file release the handle also when they fail.
+
+DE is the sector that went wrong, also when several were asked for: the driver tells how many are left. The file pointer moves only when the whole read or write is done. After
+an abort in ENSURE the next CLOSE does not try again; after one in WRITE it still writes the directory entry.
+
+A chain of clusters that goes to a cluster the disk does not have gives disk error F2h: DOS 1 code 8Ch, flags 04h, no sector. A chain that ends before the file's size gives C8h.
 
 ## Deleted files
 
@@ -80,8 +94,16 @@ A sector that is written for the first time is filled up with zeros.
 
 A position from 32 MB on (sector 65536) gives C8h for READ and WRITE. "Input ready" (IOCTL 2) is FFh at the end of a file and 0 before it.
 
+## File info blocks
+
+- After a search that failed, byte 0 is still FFh and byte 25 the drive. "Find next" then gives D7h, or DBh when there is no such drive.
+- Bytes 26 to 63 are internal by the specification. ASCII's UNDEL.COM uses two fields there all the same: the pattern, 11 characters at 20h, and the first cluster of the
+  directory at 35h, FFFFh for the root. It takes them from the block of a search that found nothing. We found this by changing the bytes on our own kernel
+  ([dos2k_undel_fib.out](../../evidence/dos2k_undel_fib.out)).
+
 ## Names
 
+- Characters that cannot be in a path give D9h, but a drive in the string that is not there gives DBh first.
 - `.` and `..` are names only when nothing follows. `..A` is an empty name with the extension empty, and stops at the second dot.
 - A device name counts in every directory: `SUB\NUL` is NUL. A search finds it, with attribute 80h and the time of the clock.
 - In the root `.` gives D7h, `..` D9h, `..\X` D6h.
@@ -101,8 +123,8 @@ A position from 32 MB on (sector 65536) gives C8h for READ and WRITE. "Input rea
 | [files.asm](../files.asm), [handles.asm](../handles.asm) | reading, writing, sectors; the calls on handles |
 | [dates.asm](../dates.asm) | the calls for date and time |
 
-Whole sectors that follow each other on the disk go in one call of the driver; the rest, and everything after an error, goes through the sector buffers. Not there yet: more buffers
+Whole sectors that follow each other on the disk go in one call of the driver; the rest goes through the sector buffers. Not there yet: more buffers
 than five, double-byte characters on a Japanese machine, and the calls with FCBs.
 
-Evidence: [dos2k_files_220.out](../../evidence/dos2k_files_220.out), sixteen sets of calls on a fresh disk each, with an independent check of the disk image after them.
+Evidence: [dos2k_files_220.out](../../evidence/dos2k_files_220.out), sets of calls on a fresh disk each, with an independent check of the disk image after them.
 `make dos2-check` compares ours on the NMS 8250 and the HB-F700P.

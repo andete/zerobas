@@ -16,6 +16,9 @@
         dw init,0,0,0
         ds 4022h - $
         jp bo_basic
+        ds 4038h - $
+        dw vertext              ; COMMAND2.COM's VER takes the text from here, with RDSLT from the slot in $F348
+vertext: db "MSX-DOS kernel version 2.20",0
         ds 4094h - $
         db 0                    ; openMSX takes this byte for the choice of the switch's address: 0 is $7FF0
 
@@ -478,6 +481,19 @@ is_4:   ld a,(hl)
         ld hl,SLOTS
         call down
         ld (DOSLOW),hl
+        ld (DOSLOW + 2),hl      ; ASCII's MSXDOS2.SYS looks here
+        ld hl,KSTACK
+        call down
+        ld (DOSSP),hl
+        ld a,(BASRVN)
+        rrca
+        rrca
+        rrca
+        rrca
+        and 7
+        ld (DATEFMT),a
+        ld hl,SLOTS
+        call down
         ex de,hl
         ld hl,SLOTS - P2
         ld bc,SLLEN

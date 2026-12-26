@@ -135,6 +135,28 @@ fp_end: call setdirty
         pop hl
         ret
 
+; As getbuf, for the sector DE of a directory: 2.20 looks at the FAT first when it is a subdirectory's. Keeps BC, DE, IX, IY.
+dirbuf: push bc
+        push de
+        ld l,(iy+D_DATA)
+        ld h,(iy+D_DATA + 1)
+        ex de,hl
+        or a
+        sbc hl,de
+        jr c,db_2
+        ld b,(iy+D_CSH)
+        inc b
+        jr db_1
+db_0:   srl h
+        rr l
+db_1:   djnz db_0
+        inc hl
+        inc hl
+        call fatnext
+db_2:   pop de
+        pop bc
+        jp getbuf
+
 ; Frees the chain from cluster HL on.
 freechain:
         ld a,h

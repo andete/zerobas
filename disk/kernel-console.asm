@@ -490,10 +490,7 @@ dp_err:
                 ret     z
                 ld      e, $11
                 cp      8
-                jr      nz, dpe_12
-                ld      b, h
-                ret
-dpe_12:
+                jp      z, dpe_8            ; disk/guest.asm
                 ld      e, $89
                 cp      12
                 ret     z

@@ -343,11 +343,7 @@ so_end: pop de
         xor a
         jp ret_al
 
-f_const:                        ; 0Bh
-        call redir
-        rr b
-        ld a,0FFh
-        jp c,ret_al
+f_const:                        ; 0Bh: a key is waiting, also while the input comes from a file, as on 2.20
         call ctlkeys
         jr z,cs_no
         ld a,0FFh

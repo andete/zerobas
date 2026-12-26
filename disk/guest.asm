@@ -79,6 +79,13 @@ g_init:
                 call    hook_a
                 ei
                 ret
+; dpe_8 -- dp_err's B for a write past the disk: the count as entered. Under the kernel, which tells the program the
+; sector by it, the sectors not done, as the HB-F700P. Evidence: evidence/dos2k_past_end.out.
+dpe_8:
+                call    gate
+                ret     z
+                ld      b, h
+                ret
 ; g_sel -- drive A (0 A:, 1 B:) in the mechanism, the kernel's prompt ($F24F, A = the letter) when the other one was;
 ; then g_swap: the driver's cells at $F313, which are the kernel's, and our copy of them change places. Every register
 ; kept.

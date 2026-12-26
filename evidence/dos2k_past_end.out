@@ -1,0 +1,7 @@
+# command: python3 probes/dos2/dos2calls.py --sets abssec, on -machine Sony_HB-F700P -ext msxdos2 (kernel 2.20); the two rows with sectors behind the disk's end
+2F RDABS 1500: A=9D
+      DISKVECT x1: A=00 A'=F9 B=08 C=08 DE=05DC SP=EB02
+      BREAKVECT x1: A=9D B=F9
+2F RDABS 1439: A=9D
+      DISKVECT x1: A=00 A'=F9 B=08 C=08 DE=05A0 SP=EB02
+      BREAKVECT x1: A=9D B=F9

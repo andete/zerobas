@@ -73,16 +73,17 @@ When no other ROM took memory:
 
 | Address | Content |
 |---|---|
-| `$E7F5` | the slot routines for MSX-DOS's page 0 |
-| `$E900`-`$E97F` | the buffer between the caller's memory and the kernel's |
-| `$EA00`-`$EB25` | the kernel's stack |
-| `$EB26` | the page-3 part: calls, interrupt, BIOS calls, mapper routines |
+| `$E827` | the slot routines for MSX-DOS's page 0 |
+| `$E980`-`$E9FF` | the buffer between the caller's memory and the kernel's |
+| `$EA00`-`$EB62` | the kernel's stack |
+| `$EB63` | the page-3 part: calls, interrupt, BIOS calls, mapper routines |
 | `$EFAA` | the mapper variable table; it ends at `$EFB2` |
 | `$EFB4` | the disk transfer area at the start |
 | `$F200` | the mapper jump table |
 
-`HIMEM`, the two tables and the transfer area are where kernel 2.20 has them on the same machine
-([dos2k_devices_220.out](../../evidence/dos2k_devices_220.out), [dos2k_map_220_zb.out](../../evidence/dos2k_map_220_zb.out)). What lies between is seen by no program.
+`HIMEM`, the two tables and the transfer area and the stack are where kernel 2.20 has them
+([dos2k_devices_220.out](../../evidence/dos2k_devices_220.out), [dos2k_map_220_zb.out](../../evidence/dos2k_map_220_zb.out)). What lies between is seen by no program. On an NMS 8250 all of
+it lies 32h lower, below the memory of that machine's disk ROM.
 
 ## During a call
 

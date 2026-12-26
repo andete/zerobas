@@ -122,8 +122,8 @@ es_3:   ld de,RECSIZE
         add ix,de
         djnz es_2
         pop ix
-es_1:   call flushall
-        res F_MOD,(ix+R_FLAG)   ; only now: after an error it is still to be done
+es_1:   res F_MOD,(ix+R_FLAG)   ; before the writing: what an error stops is not tried again, as on 2.20
+        call flushall
         xor a
         ret
 
@@ -207,8 +207,7 @@ fileread:
         ld (x_count),de
 fr_1:   xor a
         ld (x_wr),a
-        ld (x_slow),a
-        call xfer
+        call xfile
         ld hl,(x_done)          ; also when the rest cannot be read
         ret c
 x_end0: ld hl,(x_done)
@@ -282,11 +281,10 @@ fw_4:   pop hl
         ld a,h
         or l
         jr nz,fw_2
-fw_go:  xor a
-        ld (x_slow),a
-        inc a
+fw_go:  ld a,1
         ld (x_wr),a
-        call xfer
+        set F_MOD,(ix+R_FLAG)   ; also when it goes wrong, as on 2.20
+        call xfile
         jp c,fr_err
         ld hl,(x_size)          ; has it grown?
         ld de,(x_end)
@@ -300,7 +298,6 @@ fw_go:  xor a
         ld (x_size),hl
         ld (x_size + 2),de
 fw_5:   call putsize
-        set F_MOD,(ix+R_FLAG)
         jp x_end0
 fw_full:
         ld a,E_DKFUL
@@ -405,18 +402,56 @@ ca_ok:  pop de
         or a
         ret
 ca_no:  pop de                  ; the chain is shorter than the size
-        ld a,E_FILAL
+        ld a,h                  ; at its end; or it goes to where there is no cluster
+        cp 0Fh
+        jr nz,ca_brk
+        ld a,l
+        cp 0F8h
+        jr nc,ca_end
+ca_brk: xor a
+        ld (io_wr),a
+        ld a,4                  ; an abort is recommended, and there is no sector to tell
+        ld (io_flg),a
+ca_bad: ld a,E_BADFAT
+        call derror
+        jr nz,ca_bad
+ca_end: ld a,E_FILAL
         scf
         ret
 
 ; x_count bytes between the caller, x_ptr, and record IX's file, from its pointer on, which moves along. The clusters are there.
-; Carry, and A = the error.
+; Carry, and A = the error: the pointer stays, as after an abort.
+; The file pointer moves when all is done.
+xfile:  ld l,(ix+R_POS)
+        ld h,(ix+R_POS + 1)
+        ld (x_pos),hl
+        ld l,(ix+R_POS + 2)
+        ld h,(ix+R_POS + 3)
+        ld (x_pos + 2),hl
+        call xfer
+        ret c
+        ld hl,(x_pos)
+        ld (ix+R_POS),l
+        ld (ix+R_POS + 1),h
+        ld hl,(x_pos + 2)
+        ld (ix+R_POS + 2),l
+        ld (ix+R_POS + 3),h
+        ret
+; x_pos = x_pos + HL.
+posup:  ld bc,(x_pos)
+        add hl,bc
+        ld (x_pos),hl
+        ret nc
+        ld hl,(x_pos + 2)
+        inc hl
+        ld (x_pos + 2),hl
+        ret
 xfer:   ld hl,(x_count)
         ld a,h
         or l
         ret z
-        ld e,(ix+R_POS)         ; the bytes in this sector
-        ld a,(ix+R_POS + 1)
+        ld de,(x_pos)           ; the bytes in this sector
+        ld a,d
         and 1
         ld d,a
         ld (x_off),de
@@ -431,9 +466,8 @@ xfer:   ld hl,(x_count)
         jr c,xf_1               ; the sector's rest is less
         ex de,hl
 xf_1:   ld (x_n),hl
-        ld l,(ix+R_POS + 1)     ; the file's sector
-        ld h,(ix+R_POS + 2)
-        ld a,(ix+R_POS + 3)
+        ld hl,(x_pos + 1)       ; the file's sector
+        ld a,(x_pos + 3)
         rra
         rr h
         rr l
@@ -451,17 +485,21 @@ xf_1:   ld (x_n),hl
         ex de,hl
         call xsector
         ld hl,(x_n)
-        ld c,(ix+R_POS)
-        ld b,(ix+R_POS + 1)
-        add hl,bc
-        ld (ix+R_POS),l
-        ld (ix+R_POS + 1),h
-        jr nc,xf_2
-        inc (ix+R_POS + 2)
-        jr nz,xf_2
-        inc (ix+R_POS + 3)
-xf_2:   call xcopy
-        jr xfer
+        call posup
+        call xcopy
+        ld hl,(x_pos)           ; at the end of a sector it is written, as on 2.20
+        ld a,h
+        and 1
+        or l
+        jr nz,xfer
+        push ix
+        ld ix,(curbuf)
+        call flush1
+        ld a,(bufclk)           ; and its buffer is the next to go
+        sub 128
+        ld (ix+B_AGE),a
+        pop ix
+        jp xfer
 
 ; x_buf = byte x_off of sector DE, in a buffer; x_n bytes there will be written when x_wr is not 0.
 xsector:
@@ -475,15 +513,15 @@ xsector:
         call getnew             ; all of it
         jr xs_1
 xs_part:                        ; a sector behind the file's end: what is not written in it is 0, as on 2.20
-        ld a,(ix+R_POS + 1)
+        ld hl,(x_pos)
+        ld a,h
         and 0FEh
         ld h,a
         ld l,0
         ld bc,(x_size)
         or a
         sbc hl,bc
-        ld l,(ix+R_POS + 2)
-        ld h,(ix+R_POS + 3)
+        ld hl,(x_pos + 2)
         ld bc,(x_size + 2)
         sbc hl,bc
         jr c,xs_get
@@ -559,48 +597,25 @@ ab_1:   ld (x_wr),a
         push hl
         ld a,l
         inc a
-        call seldrv
+        call drvrec
+        jr c,ab_bad
+        ld a,(iy+D_OK)          ; only a disk that has never been seen is looked at, as on 2.20
+        or a
+        call z,mount
+        call flushall
         pop hl
         pop de
-        ret c
-        ld b,h
+        ld a,h
+        ld (x_run),a
         ld hl,(dtaptr)
         ld (x_ptr),hl
-        ld a,b
         or a
-        jr z,ab_4
-        ld (x_run),a
-        push bc
-        push de
-        cp 128                  ; more than fits in memory: as far as it goes
-        ccf
-        call nc,xdrive
-        pop de
-        pop bc
-        jr nc,ab_4
-        ld hl,0
-        ld (x_off),hl
-        inc b
-        jr ab_3
-ab_2:   push bc
-        push de
-        ld hl,512
-        ld (x_n),hl
-        call xsector
-        call xcopy
-        ld a,(x_wr)
-        or a
-        call nz,flushall
-        pop de
-        pop bc
-        inc de
-ab_3:   djnz ab_2
-ab_4:   ld a,(x_wr)
-        or a
-        ret z
-        call flushall
+        call nz,xdrive
         call forget             ; it may have been the boot sector
         xor a
+        ret
+ab_bad: pop hl
+        pop hl
         ret
 
 f_alloc:                        ; 1Bh: E = the drive
