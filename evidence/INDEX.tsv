@@ -2330,7 +2330,7 @@ evidence/biossweep_setc.out	a6dcf99346a5				unknown
 evidence/biossweep_tud2.out	399776bf0447				unknown	
 evidence/biostext_run1.out	646f97dd32a6				unknown	
 evidence/biostext_run2.out	646f97dd32a6				unknown	
-evidence/biosuse_probe.py	8ee2b275d522				n/a	
+evidence/biosuse_probe.py	d247bdc62943				n/a	
 evidence/biosvram_run1.out	7fa701ffbb3b				unknown	
 evidence/biosvram_run2.out	7fa701ffbb3b				unknown	
 evidence/bisect_A_inpquote.out	6b62265a8edc				unknown	
@@ -3488,8 +3488,8 @@ evidence/gosuboom_after.out	b265909e88ab				unknown
 evidence/gosuboom_knife.out	b265909e88ab	evidence/gosuboom_knife.py			inferred	name
 evidence/gosuboom_knife.py	b265909e88ab				n/a	
 evidence/grpac_knife.py	d40f3efcfa7c				n/a	
-evidence/grpheader_probe.out	8ee2b275d522	evidence/grpheader_probe.py	Philips_VG_8020:2 zerobas_MSX1_EU:2 Philips_VG_8020:3 zerobas_MSX1_EU:3 Philips_NMS_8250:2 zerobas_MSX2_EU:2 Philips_NMS_8250:5 zerobas_MSX2_EU:5		stated	file
-evidence/grpheader_probe.py	8ee2b275d522				n/a	
+evidence/grpheader_probe.out	d247bdc62943	evidence/grpheader_probe.py	Philips_VG_8020:2 zerobas_MSX1_EU:2 Philips_VG_8020:3 zerobas_MSX1_EU:3 Philips_NMS_8250:2 zerobas_MSX2_EU:2 Philips_NMS_8250:5 zerobas_MSX2_EU:5		stated	file
+evidence/grpheader_probe.py	d247bdc62943				n/a	
 evidence/grpprt3_probe.py	031878442c48				n/a	
 evidence/grpprt3_run.out	031878442c48				unknown	
 evidence/grpprt3_run2.out	031878442c48	/Users/joost/projects/zerobas/scratchpad/grpprt3_probe.py			stated	file
