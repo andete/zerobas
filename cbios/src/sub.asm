@@ -2608,6 +2608,9 @@ setmode_next:
                 ld      b,16
                 otir
         IF VDP = V9958
+; Writes R#25 to R#27 from their copies. Interrupts have to be off.
+; Registers: A, BC, HL
+write_r25:
                 ld      a,25
                 call    scan_r17
                 ld      hl,RG25SAV
@@ -4076,6 +4079,14 @@ set_clmlst:
 
         IF DEFINED MERGED_BASIC
                 include "basic_sub.asm"
+        ENDIF
+
+        IF TURBO_R = YES
+                include "pcm.asm"
+; C-BIOS's own entries, for its main ROM only
+                ds      SUB_PCMPLY - $
+                jp      pcmply
+                jp      pcmrec
         ENDIF
 
 ; Empty space until end of page.

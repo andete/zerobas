@@ -8,9 +8,6 @@
     IF NOT DEFINED MSX2_BASIC
 MCL_PART        defl    28
                 include "basic/mcl.asm"
-    ELSE
-MCL_PART        defl    5
-                include "basic/mcl.asm"
     ENDIF
                 ds      $018C - $          ; past the turbo R's last BIOS call, so that every generation has the same layout
 

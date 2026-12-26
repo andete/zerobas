@@ -13,7 +13,7 @@ For the tools that read BASIC's layout it also writes BASIC's part of the build:
 
     python3 tools/build_main.py --main               # the merged main ROM
     python3 tools/build_main.py --main --out-dir D   # the same, every output under D
-    python3 tools/build_main.py --msx2               # the ROMs of the MSX2 test machine, in build/msx2/
+    python3 tools/build_main.py --msx2               # the ROMs of the MSX2, MSX2+ and turbo R test machines, in build/msx2/, msx2+/ and msxtr/
 """
 from __future__ import annotations
 
@@ -95,17 +95,24 @@ def build_main(out_dir=None):
 
 
 def build_msx2():
-    """The MSX2 test machine's ROMs: build/msx2/main.rom, logo.rom, cbios-sub.rom (C-BIOS's sub-ROM
-    with BASIC's statements for it). The disk ROM is the MSX1's: the build stops if its import would differ."""
-    out = os.path.join("build", "msx2")
-    os.makedirs(os.path.join(REPO, out), exist_ok=True)
-    sym = os.path.join(out, "main.sym")
+    """The test machines' ROMs from MSX2 to turbo R: main.rom, logo.rom, cbios-sub.rom (C-BIOS's sub-ROM with BASIC's
+    statements for it) in build/msx2/, build/msx2+/ and build/msxtr/. BASIC is the same in all. The turbo R uses the MSX2+'s
+    logo, and its main ROM and sub-ROM are blocks of one chip, msxtr.rom, as in cbios/Makefile. The disk ROM is the
+    MSX1's: the build stops if its import would differ."""
     run(["make", "-s", "-C", CBIOS, os.path.join("derived", "asm", "version.asm")])
-    assemble(os.path.join("cbios", "src", "main_msx2_eu_basic.asm"), os.path.join(out, "main.rom"), sym)
-    assemble(os.path.join("cbios", "src", "logo_msx2_basic.asm"), os.path.join(out, "logo.rom"), os.path.join(out, "logo.sym"))
-    assemble(os.path.join("cbios", "src", "sub_msx2_basic.asm"), os.path.join(out, "cbios-sub.rom"), os.path.join(out, "cbios-sub.sym"))
-    if gen_resident_abi.generate(os.path.join(REPO, sym)) != open(os.path.join(REPO, "disk", "basic-resident-abi.inc")).read():
-        sys.exit("build_main: the disk ROM's import differs on the MSX2; it must be one disk ROM for every generation")
+    abi = open(os.path.join(REPO, "disk", "basic-resident-abi.inc")).read()
+    for gen, main_rom in (("msx2", "main_msx2_eu_basic"), ("msx2+", "main_msx2+_jp_basic"), ("msxtr", "main_msxtr_jp_basic")):
+        out = os.path.join("build", gen)
+        os.makedirs(os.path.join(REPO, out), exist_ok=True)
+        for src, rom in ((main_rom, "main"), (f"logo_{gen}_basic", "logo"), (f"sub_{gen}_basic", "cbios-sub")):
+            if (gen, rom) == ("msxtr", "logo"):
+                continue
+            assemble(os.path.join("cbios", "src", src + ".asm"), os.path.join(out, rom + ".rom"), os.path.join(out, rom + ".sym"))
+        if gen_resident_abi.generate(os.path.join(REPO, out, "main.sym")) != abi:
+            sys.exit(f"build_main: the disk ROM's import differs on the {gen.upper()}; it must be one disk ROM for every generation")
+    main, sub = (open(os.path.join(REPO, out, f), "rb").read() for f in ("main.rom", "cbios-sub.rom"))
+    with open(os.path.join(REPO, out, "msxtr.rom"), "wb") as f:
+        f.write((bytes(40 * 8192) + main + bytes(12 * 8192) + sub).ljust(64 * 8192, b"\0"))
 
 
 def main() -> int:
@@ -113,7 +120,7 @@ def main() -> int:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     what = ap.add_mutually_exclusive_group(required=True)
     what.add_argument("--main", action="store_true", help="build the merged main ROM (build/zerobas-main-eu.rom)")
-    what.add_argument("--msx2", action="store_true", help="build the MSX2 test machine's ROMs (build/msx2/)")
+    what.add_argument("--msx2", action="store_true", help="build the test machines' ROMs from MSX2 to turbo R (build/msx2/, msx2+/, msxtr/)")
     ap.add_argument("--out-dir",
                     help="write every output under this directory instead of build/")
     args = ap.parse_args()

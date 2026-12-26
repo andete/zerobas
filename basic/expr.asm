@@ -1223,10 +1223,8 @@ evmc_sub1:
                 include "basic/math-pow.asm"
 ; $517A: DAC to the type in A (2 integer, 4 single, 8 double), for a disk ROM's MKI$ / MKS$ / MKD$.
 ; DRAW and PLAY's parts here
-    IF NOT DEFINED MSX2_BASIC
 MCL_PART        defl    5
                 include "basic/mcl.asm"
-    ENDIF
                 ds      $517A - $, $00
                 jp      ms_docnv
 

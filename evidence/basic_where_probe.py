@@ -8,12 +8,14 @@ Read are the slots selected in pages 0 and 1 after each write to the slot regist
 sub-ROM entry is reached, and the clock. Each run has its own copy of the machine's saved clock memory. No ROM byte is read and no instruction of a ROM is followed.
 
 usage: basic_where_probe.py [--only TEXT] [MACHINE ...]
+       basic_where_probe.py --turbor [MACHINE ...]      the turbo R's own CALL statements instead (basic_where_turbor.out)
 """
 import concurrent.futures as cf, os, re, subprocess, sys, tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, d) for d in ("tools", "probes/lib", "probes")]
 import probe_tmp, omsx_preflight  # noqa: E401,F401
 REFS = ["Philips_VG_8020", "Philips_NMS_8250", "Panasonic_FS-A1WSX", "Panasonic_FS-A1GT"]
+TR = "--turbor" in sys.argv
 PARTS = 4       # each machine's list in this many runs, side by side
 SUBS = sorted({int(a, 16) for a in re.findall(r"^\| \$([0-9A-F]{4}) \| [^|]+ \| sub \|", open(ROOT + "/docs/msx2/index.md").read(), re.M)})
 PROG = ["10 RETURN", "20 DATA 5,A", "30 REM"]
@@ -30,10 +32,12 @@ DRAWN = """PSET(9,9)|PSET(9,9),2|PRESET(9,9)|A=POINT(9,9)|LINE(0,0)-(99,50)|LINE
 DRAW "R9D9"|PUT SPRITE 0,(9,9),1,0|SPRITE$(1)="A"|A$=SPRITE$(1)|CLS|VPOKE 0,1|A=VPEEK(0)|SCREEN {m}""".replace("\n", "|").split("|")
 BITMAP = """COPY(0,0)-(9,9) TO (20,20)|COPY(0,0)-(9,9) TO D%|COPY D% TO (20,20)|SET PAGE 0,1|COLOR SPRITE(0)=4|COLOR SPRITE$(0)="A"|LINE(0,0)-(99,50),2,BF,XOR""".replace("\n", "|").split("|")
 V2P = ["SET SCROLL 8,8", "SCREEN 12", "SCREEN 10"]
+TURBOR = ["CALL PAUSE(1)", "CALL PCMREC(@&HD000,&HD100,0)", "CALL PCMPLY(@&HD000,&HD100,0)", "CALL MEMINI", "CALL FOO", "BEEP"]
 SETUP = 'B=1.5:C=2.5:B$="BC":A$="AB":'
 
 
 def tests():
+    if TR: return [("-", s, SETUP) for s in TURBOR]
     t = [("-", s, SETUP) for s in ANY + MSX2]
     for m in (2, 3, 5, 8):
         pre = f"DIM D%(99):SCREEN {m}:" if m > 4 else f"SCREEN {m}:"
@@ -102,7 +106,7 @@ after time 30 {{ puts $o "sub [format %02X [peek 0xFAF8]] main [peek 0xFCC1]"; f
 
 
 def main():
-    a = sys.argv[1:]; only = None
+    a = [x for x in sys.argv[1:] if x != "--turbor"]; only = None
     if a[:1] == ["--only"]: only, a = a[1], a[2:]
     ms = a or REFS
     print("# command: python3 evidence/basic_where_probe.py", " ".join(sys.argv[1:]))

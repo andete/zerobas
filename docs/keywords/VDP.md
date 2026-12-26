@@ -87,7 +87,7 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 - `VDP(9)` to `VDP(24)` are registers 8 to 23: the number is one higher than the register's.
 - `VDP(33)` to `VDP(47)` are registers 32 to 46, for writing only.
 - `VDP(-1)` to `VDP(-9)` are status registers 1 to 9, for reading only.
-- `VDP(26)` to `VDP(28)` belong to the MSX2+; zerobas has no build for that yet.
+- `VDP(26)` to `VDP(28)` are the MSX2+'s registers 25 to 27; zerobas's MSX2+ test machine has them.
 - Any other number is error 5, `Illegal function call`.
 
 Measured line by line on the NMS 8250, the FS-A1WSX and

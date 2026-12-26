@@ -97,11 +97,9 @@ ur_str:                                     ; a string result: DAC+2 = its descr
 MCL_PART        defl    4
                 include "basic/mcl.asm"
     ELSE
-MCL_PART        defl    14
+MCL_PART        defl    29
                 include "basic/mcl.asm"
 MCL_PART        defl    37
-                include "basic/mcl.asm"
-MCL_PART        defl    40
                 include "basic/mcl.asm"
     ENDIF
                 ds      $542F - $, $00

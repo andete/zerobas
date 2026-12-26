@@ -40,6 +40,8 @@ from `cbios/`) and installs every row. Probes and gates run these machines only:
 |---|---|---|---|
 | `zerobas_MSX1_EU`, `zerobas_MSX1_EU_DISK` | the product: MSX1 EU + zerobas BASIC, without / with disk | yes ([make_dist.py](../tools/make_dist.py), README) | every BASIC and Disk BASIC gate |
 | `zerobas_MSX2_EU`, `zerobas_MSX2_EU_DISK` | a test machine: the same BASIC on C-BIOS's MSX2 with the MSX2 statements, and the same disk ROM | no | D-BASICPAR |
+| `zerobas_MSX2P_JP`, `zerobas_MSX2P_JP_DISK` | the same on C-BIOS's MSX2+, with `SCREEN` 10 to 12 and `SET SCROLL` | no | D-BASICPAR |
+| `zerobas_MSXTR_JP`, `zerobas_MSXTR_JP_DISK` | the same on C-BIOS's turbo R; the slots are those of the turbo R staging machine | no | D-BASICPAR |
 | `zerobas_CBIOS_<GEN>[_<REGION>]`, `..._DISK` (24) | C-BIOS staging: C-BIOS alone, each of its 12 main ROMs, without / with zerobas's disk ROM | no | the BIOS-call rows (D-MSX2STAGE, D-MSX2SPEC), the disk ROM on a host without zerobas's BASIC (`nobasic-*-acceptance`, `bdos-nobasic-acceptance`) |
 | `zerobas_CBIOS_MSXTR_JP`, `..._DISK` | C-BIOS staging for the turbo R: the MSX2+ JP machine with the S1990 and its R800, the turbo R's memory (in DRAM mode the last 64 KB of RAM take the place of the main ROM and sub-ROM), the E6 timer, the pause port, the PCM and the FS-A1GT's MSX-MIDI (the FS-A1ST has none). It and the MSX2+ JP machine have the auto-fire slider (Ren-Sha Turbo; openMSX: `set renshaturbo 0` to `100`). Its disk interface stays the WD2793 our disk ROM drives, where a real turbo R has a TC8566AF; no MSX-DOS 2 | no | `make msxtr-acceptance` |
 | `National_CF-3300_ZEROBASDISK` | a rig: the CF-3300 reference with its disk ROM swapped for zerobas's | no | disk differentials |

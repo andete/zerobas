@@ -1,0 +1,28 @@
+# command: python3 evidence/basic_where_probe.py --turbor Panasonic_FS-A1GT Panasonic_FS-A1ST
+# per machine: cycles from OUT to OUT (- = does not come back), ERR n = BASIC error n, slots of page 0/page 1 = cycles, [sub-ROM entries]
+# Panasonic_FS-A1GT sub 87 main 128
+# Panasonic_FS-A1ST sub 87 main 128
+
+SCREEN -  CALL PAUSE(1)
+   Panasonic_FS-A1GT          7825  0-0/0-0=2662,0-0/0-2=5163  []
+   Panasonic_FS-A1ST          7806  0-0/0-0=2675,0-0/0-2=5131  []
+
+SCREEN -  CALL PCMREC(@&HD000,&HD100,0)
+   Panasonic_FS-A1GT        115088  0-0/0-0=110742,0-0/0-2=3792,0-0/3-2=554  []
+   Panasonic_FS-A1ST        115079  0-0/0-0=110751,0-0/0-2=3774,0-0/3-2=554  []
+
+SCREEN -  CALL PCMPLY(@&HD000,&HD100,0)
+   Panasonic_FS-A1GT             - ERR 2  0-0/0-0=30761539,0-0/0-2=2180,0-0/3-1=732,0-0/3-2=294969,0-0/3-3=130,3-1/0-0=144844  [17D,181]
+   Panasonic_FS-A1ST             - ERR 2  0-0/0-0=30760784,0-0/0-2=2150,0-0/3-1=720,0-0/3-2=295723,0-0/3-3=143,3-1/0-0=144901  [17D,181]
+
+SCREEN -  CALL MEMINI
+   Panasonic_FS-A1GT         62674  0-0/0-0=14943,0-0/0-2=1742,0-0/3-2=553,3-0/0-0=10099,3-1/0-0=35338  []
+   Panasonic_FS-A1ST         62539  0-0/0-0=14943,0-0/0-2=1625,0-0/3-2=565,3-0/0-0=10098,3-1/0-0=35307  []
+
+SCREEN -  CALL FOO
+   Panasonic_FS-A1GT             - ERR 2  0-0/0-0=30759975,0-0/0-2=566,0-0/3-1=729,0-0/3-2=294974,0-0/3-3=130,3-1/0-0=144803  [17D,181]
+   Panasonic_FS-A1ST             - ERR 2  0-0/0-0=30759043,0-0/0-2=548,0-0/3-1=705,0-0/3-2=295729,0-0/3-3=143,3-1/0-0=145049  [17D,181]
+
+SCREEN -  BEEP
+   Panasonic_FS-A1GT        149898  0-0/0-0=4657,0-0/3-2=1106,3-1/0-0=144135  [17D]
+   Panasonic_FS-A1ST        149902  0-0/0-0=4646,0-0/3-2=1107,3-1/0-0=144150  [17D]

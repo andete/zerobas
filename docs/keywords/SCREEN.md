@@ -90,13 +90,20 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 
 ## On MSX2 and up
 
-- The modes run from 0 to 8. The MSX2+ adds 10 to 12; zerobas has no build for that yet.
+- The modes run from 0 to 8. The MSX2+ and the turbo R add 10, 11 and 12: `SCREEN 8` with YJK colours.
+  `SCREEN 9` is error 5.
+- `SCREEN 10` and 11 mix YJK with the 16 colours of the palette. The drawing statements use those 16 in `SCREEN 10`; in `SCREEN 11`
+  and 12 they write the byte itself, 0 to 255.
+- **From one of 10, 11 and 12 to another the picture stays**, with the pages, the palette and the scroll. From 12 to 10 or 11 bit 3 of
+  every byte is cleared in lines 0 to 211 of the page that is drawn in: with that bit set a dot would become a palette colour.
 - There is a sixth argument, the interlace mode, 0 to 3.
 - `SCREEN 0` has 80 columns after a `WIDTH` above 40.
 
 Measured line by line on the NMS 8250, the FS-A1WSX and
 the FS-A1GT; zerobas's MSX2 test machine gives
 the same answers ([`scrstmt2_probe.py`](../../evidence/scrstmt2_probe.py), [`scrstmt2_probe.out`](../../evidence/scrstmt2_probe.out); `make scrstmt2-acceptance`).
+The modes 10 to 12 are measured on the FS-A1WX, the FS-A1WSX and the FS-A1GT, and zerobas's MSX2+ test machine gives the same answers
+([`yjkstmt2_probe.py`](../../evidence/yjkstmt2_probe.py), [`yjkstmt2_probe.out`](../../evidence/yjkstmt2_probe.out); `make yjkstmt2-acceptance`).
 The statement runs in the sub-ROM there ([basic_sub.asm](../../cbios/src/basic_sub.asm)).
 The rest of this page is about the MSX1.
 

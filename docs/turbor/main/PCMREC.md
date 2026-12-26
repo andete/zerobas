@@ -165,7 +165,7 @@ Turbo-R Technical Handbook's text (not read; the interface line is MAP's).
 which reads $00 or $03 on one model and the other in [XR 14] (and in two cases of a first xpcmrec2 run, not kept):
 what reading the D/A port returns is not known [A], so it is not counted as an output.
 
-**C-BIOS / zerobas:** the turbo R build (`cbios/src/turbor.asm`) agrees with the FS-A1GT in the registers, the port writes,
+**C-BIOS / zerobas:** the turbo R build (`cbios/src/turbor.asm`; the recording itself is in the sub-ROM, `pcm.asm`) agrees with the FS-A1GT in the registers, the port writes,
 STOP, the refusal of rate code 0, the values stored, the threshold and the code for silence (`make msxtr-acceptance`).
 What differs: **the rate** is the one PCMPLY plays at (63.9, 127.6, 191.3 and 255.0 µs a sample for codes 0-3, in RAM and in
 VRAM: [pcmrec_rate.out](../../../evidence/pcmrec_rate.out)), so that a

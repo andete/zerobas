@@ -94,6 +94,11 @@ inlin_del_cell:
                 call    wrtvrm          ; into this cell
                 pop     hl
                 jr      inlin_del_cell
+        IF DEFINED MERGED_BASIC
+        IF MODEL_MSX = MODEL_MSXTR
+                merged_basic_dadd
+        ENDIF
+        ENDIF
 inlin_del_done:
                 pop     hl              ; the line's last cell
                 ld      a,' '
@@ -145,7 +150,9 @@ inlin_put:
                 jr      inlin_loop
         IF DEFINED MERGED_BASIC
         IF VDP != TMS99X8
+        IF MODEL_MSX != MODEL_MSXTR
                 merged_basic_dadd
+        ENDIF
         ENDIF
         ENDIF
 ;--------------------------------

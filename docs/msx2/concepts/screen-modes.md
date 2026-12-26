@@ -79,7 +79,11 @@ On the MSX2+ these are **SCREEN 8 with bits set in R#25**. SCRMOD stays 8; what 
 | 8 | 8 | $00 | as it was |
 | 10 | 8 | $18 (YJK, YAE) | 0 |
 | 11 | 8 | $18 (YJK, YAE) | 1 |
-| 12 | 8 | $08 (YJK) | 1 |
+| 12 | 8 | $08 (YJK) | as it was |
+
+BASIC sets no mode from one of the three to another: only these bits change, and the picture, pages, palette and scroll stay. From
+SCREEN 12 to 10 or 11 it clears bit 3 of the bytes in lines 0-211 of the page in ACPAGE [M]
+([yjkstmt2_probe.out](../../../evidence/yjkstmt2_probe.out), FS-A1WX, FS-A1WSX and FS-A1GT).
 
 - **A mode call leaves them.** CHGMOD with A 0-8, CHGMDP with A 0-8, INITXT, INIT32, INIGRP and INIMLT, in the main ROM and in
   the sub-ROM, set RG25SAV := RG25SAV AND $E4 and send it to R#25: YJK, YAE, MSK and SP2 go off, the other bits stay.

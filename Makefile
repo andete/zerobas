@@ -485,10 +485,13 @@ CBIOS_SRC  := $(shell git ls-files cbios/src cbios/Makefile 2>/dev/null)
 # it) rebuilds the merged main ROM when any BASIC or C-BIOS source changes.
 $(MAIN_ROM): $(SRC) $(DEPS) $(CBIOS_SRC) tools/build_main.py | $(BUILD)
 	PASMO="$(PASMO)" PASMOFLAGS="$(PASMOFLAGS)" python3 tools/build_main.py --main
-# The MSX2 test machine's ROMs: the same BASIC on C-BIOS's MSX2. After the MSX1's ROMs, whose
-# disk ROM it shares.
+# The ROMs of the test machines from MSX2 to turbo R: the same BASIC on C-BIOS's MSX2, MSX2+ and turbo R. After the MSX1's ROMs, whose
+# disk ROM they share.
 $(BUILD)/msx2/main.rom: $(MAIN_ROM) $(DISK_ROM) tools/build_main.py tools/gen_resident_abi.py
 	PASMO="$(PASMO)" PASMOFLAGS="$(PASMOFLAGS)" python3 tools/build_main.py --msx2
+# The others that recipe writes, after main.rom. Without a rule `make -q` calls such a file up to date, and a probe would run an old one.
+MSX2_UP_ROMS = $(addprefix $(BUILD)/,msx2/logo.rom msx2/cbios-sub.rom msx2+/main.rom msx2+/logo.rom msx2+/cbios-sub.rom msxtr/msxtr.rom)
+$(MSX2_UP_ROMS): $(BUILD)/msx2/main.rom ;
 # The product machine boots to the ZB prompt and runs a statement.
 boot-check: machines
 	python3 probes/basic/basic_probe_boot.py
@@ -2614,20 +2617,29 @@ basicrom-acceptance: machines
 filecells-acceptance: machines
 	python3 -u evidence/filecells_probe.py --check $(MACHINE_DISK)
 
-# --- scrstmt2-acceptance: COLOR, SCREEN and WIDTH of the MSX2 test machine, whose BASIC has them in C-BIOS's sub-ROM: the error, the
+# --- scrstmt2-acceptance: COLOR, SCREEN and WIDTH of the MSX2 and MSX2+ test machines, whose BASIC has them in C-BIOS's sub-ROM: the error, the
 # work area, the VDP's registers and the palette after 227 lines, as the NMS 8250, FS-A1WSX and FS-A1GT answer -------
 scrstmt2-acceptance: machines
 	python3 -u evidence/scrstmt2_probe.py --check zerobas_MSX2_EU
+	python3 -u evidence/scrstmt2_probe.py --check zerobas_MSX2P_JP
 
-# --- vdpstmt2-acceptance: VDP, BASE, VPOKE and VPEEK of the MSX2 test machine, in C-BIOS's sub-ROM as well: the value or the error, the
+# --- yjkstmt2-acceptance: SCREEN 10 to 12 and SET SCROLL of the MSX2+ and turbo R test machines, and what WIDTH does to the scroll: the error, the work
+# area, the VDP's registers and the picture after 186 lines, as the FS-A1WX, FS-A1WSX and FS-A1GT answer -------
+yjkstmt2-acceptance: machines
+	python3 -u evidence/yjkstmt2_probe.py --check zerobas_MSX2P_JP
+	python3 -u evidence/yjkstmt2_probe.py --check zerobas_MSXTR_JP
+
+# --- vdpstmt2-acceptance: VDP, BASE, VPOKE and VPEEK of the MSX2 and MSX2+ test machines, in C-BIOS's sub-ROM as well: the value or the error, the
 # table of addresses, the registers and the bytes of VRAM after 339 lines, as the same three answer -------
 vdpstmt2-acceptance: machines
 	python3 -u evidence/vdpstmt2_probe.py --check zerobas_MSX2_EU
+	python3 -u evidence/vdpstmt2_probe.py --check zerobas_MSX2P_JP
 
 # --- setstmt2-acceptance: SET, GET DATE and GET TIME of the MSX2 test machine, in C-BIOS's sub-ROM: the string or the error, the clock
 # chip's memory, the pages and the registers after 335 lines, as the NMS 8250, HB-F900, FS-A1WSX and FS-A1GT answer -------
 setstmt2-acceptance: machines
 	python3 -u evidence/setstmt2_probe.py --check zerobas_MSX2_EU
+	python3 -u evidence/setstmt2_probe.py --check zerobas_MSX2P_JP
 
 # --- sprstmt2-acceptance: PUT SPRITE, COLOR SPRITE, COLOR SPRITE$ and SPRITE$ of the MSX2 test machine: the error or every changed
 # byte of video memory and the registers after 247 lines, as the NMS 8250, FS-A1WSX and FS-A1GT answer -------

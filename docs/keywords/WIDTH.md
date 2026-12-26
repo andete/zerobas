@@ -91,6 +91,8 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 
 - The width goes to 80 in `SCREEN 0`; above 40 the screen switches to the 80-column text mode.
 - The drawing modes keep their picture with a width up to 40; above it the screen becomes `SCREEN 0`.
+- From 40 columns or less to more, or back, the screen mode is set again, with the standard palette. Any other new width only clears the
+  text: letters a program changed in video memory and `SET SCROLL` stay.
 
 Measured line by line on the NMS 8250, the FS-A1WSX and
 the FS-A1GT; zerobas's MSX2 test machine gives

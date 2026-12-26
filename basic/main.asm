@@ -396,9 +396,9 @@ __MEAS_PAGE1_END:
     IF NOT DEFINED MSX2_BASIC
 MCL_PART        defl    30
                 include "basic/mcl.asm"
-    ELSE
-MCL_PART        defl    25
-                include "basic/mcl.asm"
+    ENDIF
+    IF DEFINED TURBOR_BASIC
+                slot0_page1_code            ; C-BIOS's, which has to be in page 1
     ENDIF
                 ds      $8000 - $, $00
 

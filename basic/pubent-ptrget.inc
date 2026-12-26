@@ -131,5 +131,10 @@ ptrget_array:
 SCREEN_PART     defl    4
                 include "basic/screenmsx1.asm"
     ENDIF
+; DRAW and PLAY's parts here
+    IF DEFINED MSX2_BASIC
+MCL_PART        defl    14
+                include "basic/mcl.asm"
+    ENDIF
                 ds      $5EA4 - $, $00
 ptrget_ent:     jp      zb_ptrget           ; fixed address $5EA4

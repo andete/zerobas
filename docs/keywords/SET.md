@@ -71,6 +71,7 @@ keeps, and count again after a reset.
 | `SET BEEP tone,volume` | the sound of `BEEP`, 1 to 4 each; one of the two may be left out |
 | `SET DATE d$[,A]` | the date, or with `,A` the alarm's day; 8 characters, in the machine's order ([`GET`](GET.md)) |
 | `SET TIME t$[,A]` | the time, or the alarm's hour and minute; `"12:34:50"` |
+| `SET SCROLL x,y,mask,pages` | MSX2+ and turbo R: moves the picture `x` dots to the left (0 to 511) and `y` up (0 to 255). `mask` 1 hides the first 8 dots, `pages` 1 scrolls over two pages; each may be left out and then stays |
 | `SET PAGE shown,active` | the page on the screen and the page drawn in, from `SCREEN 5` on; one of the two may be left out |
 | `SET SCREEN` | keeps the mode (0 or 1), the width, the colours and `SCREEN`'s other settings |
 | `SET TITLE t$,colour` | six characters for the start-up screen, colour 1 to 4 |
@@ -80,7 +81,10 @@ keeps, and count again after a reset.
 
 - `SET TITLE`, `SET PROMPT` and `SET PASSWORD` share one place, so only the last one counts.
 - A date is checked for a month up to 12 and a day up to 31, not for the length of the month, and 0 passes.
-- Anything else behind `SET` is error 2, `Syntax error`. The MSX2+ adds `SET SCROLL`; zerobas has no build for that yet.
+- Anything else behind `SET` is error 2, `Syntax error`; `SET SCROLL` too on an MSX2.
+- `SET SCROLL` works in every screen mode. The picture moves when all numbers are read, so an error leaves it where it was. A new
+  screen mode ends the scroll, and `CLS` and a `WIDTH` that keeps the mode do not
+  ([`yjkstmt2_probe.out`](../../evidence/yjkstmt2_probe.out), three machines; `make yjkstmt2-acceptance`).
 - `SET PROMPT` works at once. Without one, zerobas's prompt is `ZB` where the references have `Ok`.
 
 At the next start the machine uses what was kept ([`bootset_probe.out`](../../evidence/bootset_probe.out), three machines;

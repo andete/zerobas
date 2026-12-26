@@ -44,7 +44,9 @@ What follows from it:
   main ROM's size has to be solved for MSX1, and that solves most of it for the others.
 - **The MSX2 difference is small and clear**: the statements with a sub-ROM entry. On MSX1 their code is in the main ROM; on the
   others the main ROM calls the entry, and the MSX2 statements come with it.
-- **The MSX2+ and turbo R add no place of their own** in these rows. `CALL PAUSE`, `CALL PCMPLY` and the kanji statements are not measured.
+- **The MSX2+ and turbo R add no place of their own** in these rows. The turbo R's `CALL PAUSE`, `CALL PCMPLY` and `CALL PCMREC` are not in BASIC's
+  ROM either: the MSX-MUSIC ROM in slot 0-2 answers them, like any other ROM with `CALL` statements
+  ([results](../evidence/basic_where_turbor.out)). The kanji statements are not measured.
 
 ## The size of each part
 
@@ -94,7 +96,10 @@ Joost, 2026-12-24: the places before the shrinking.
    typing and listing.
 4. Our overflow ROM goes when it is empty. Done on 2026-12-26.
 
-Step 3 goes on after it: the parts still over target make room for what MSX2+ and turbo R need.
+Since then the same BASIC also runs on test machines for the MSX2+ and the turbo R, each in 32 KB with its BIOS. On the turbo R the work of `PCMPLY` and
+`PCMREC` moved to the sub-ROM to make room; their published entries stay in the main ROM.
+
+Step 3 goes on after it: the parts still over target.
 
 ## Step 3: smaller designs
 
@@ -296,7 +301,9 @@ Done so far, in `cbios/src/basic_sub.asm`, assembled only into a build with BASI
 
 `POINT` reads through the BIOS on every machine now, MSX1 included. How long they take in SCREEN 5 next to the NMS 8250: [drawspeed2_probe.out](../evidence/drawspeed2_probe.out).
 
-`SCREEN 9` to `12` and `VDP(26)` to `VDP(28)` belong to the MSX2+ and wait for its machine. The MSX1 build keeps its own three statements and has none of this.
+The MSX2+ has the same BASIC in its main ROM, byte for byte the MSX2's but for the addresses in C-BIOS it calls. Its sub-ROM adds `SCREEN` 10 to 12 and `SET SCROLL`:
+`yjkstmt2-acceptance`, 186 lines as the FS-A1WX, FS-A1WSX and FS-A1GT answer. C-BIOS's own code is 158 bytes longer there than on the MSX2; its
+start-up now leaves the screen to `INIT32`, 97 bytes less, and BASIC's gaps are laid out for the smaller of the two. The MSX1 build keeps its own three statements and has none of this.
 
 Joost, 2026-12-24: C-BIOS built without BASIC has to stay **functionally** the same, not byte for byte. Its code may move and be shared with the
 statements; the published entries keep their addresses, and `msx2stage-acceptance` and the BIOS suites say whether it still does the same.

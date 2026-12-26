@@ -114,6 +114,13 @@
         each build its own. BIOS and BASIC are one 32 KB ROM on MSX1 and MSX2. The call into the overflow ROM, its interrupt entry, its tests, tools and suites
         are gone with it. An error raised while the disk ROM is in page 1 (`MKS$` of a number too large for a single) goes through CALLF, and
         `diskrom-reach-check` follows every entry the disk ROM calls for a way into page 1. About 280 bytes less. Total 22,942 bytes.
-        ➡️ Next: the parts over target (running a program, numbers, `PLAY` and `DRAW`), which is also the room MSX2+ and turbo R need. Then `I^3`.
-      ➡️ Step 2 is done on the MSX2 machine but for `KEY(n)`'s traps, which work as on MSX1. MSX2+ and turbo R follow the MSX2 machine: on the MSX2+ slot 3 is
-        full, and the turbo R's BIOS is about 700 bytes longer before BASIC and keeps `slot0_page1` in page 1.
+        ➡️ Next: the parts over target (running a program, numbers, `PLAY` and `DRAW`), then `I^3`.
+      ✅ **THE MSX2+ MACHINE 2026-12-26**: `zerobas_MSX2P_JP` and `zerobas_MSX2P_JP_DISK` run the same BASIC on C-BIOS's MSX2+ (not shipped), with `SCREEN` 10 to 12
+        and `SET SCROLL` in its sub-ROM: 186 lines as three machines answer (evidence/yjkstmt2_probe.py and .out, `yjkstmt2-acceptance`). C-BIOS's MSX2 start-up
+        is 97 bytes shorter for it. Fixed on the way, on MSX2 too: a `WIDTH` that stays on its side of 40 columns only clears the text.
+      ✅ **THE TURBO R MACHINE 2026-12-26**: `zerobas_MSXTR_JP` and `zerobas_MSXTR_JP_DISK` run the same BASIC on C-BIOS's turbo R (not shipped), and answer the same
+        186 lines. Its BIOS is about 500 bytes longer than the MSX2's, so the work of `PCMPLY` and `PCMREC` is in the sub-ROM now (cbios/src/pcm.asm), reached
+        from their published entries; `msxtr-acceptance` holds. `DRAW` and `PLAY`'s parts have one layout that fits MSX2, MSX2+ and turbo R.
+      ➡️ Step 2 is done but for `KEY(n)`'s traps, which work as on MSX1. The turbo R's `CALL PAUSE`, `CALL PCMPLY` and `CALL PCMREC`
+        belong to the MSX-MUSIC ROM (evidence/basic_where_turbor.out), so they take no room here;
+        C-BIOS's music ROM does not have them yet.

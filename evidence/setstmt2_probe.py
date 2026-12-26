@@ -12,6 +12,7 @@ usage: setstmt2_probe.py [--only TEXT] [MACHINE ...]
        setstmt2_probe.py --check MACHINE     that machine against the reference answers in setstmt2_probe.out; exit 1 on a difference.
        A European C-BIOS writes a date as day/month/year, the NMS 8250 as month/day/year, the others as year/month/day. So for
        such a machine the first two parts of each date are swapped, going in and coming out, and the NMS 8250's answer counts.
+       A Japanese one is compared with the other three as it is, and in SET SCROLL with the MSX2+ and the turbo R.
 """
 import concurrent.futures as cf, os, re, subprocess, sys, tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -176,7 +177,7 @@ def state(words, base=None):
 
 def check(m):
     global TESTS
-    want = {}; bad = n = 0; lines = TESTS; swap = lambda t: DATE.sub(r"\2/\1/\3", t)
+    want = {}; bad = n = 0; lines = TESTS; jp = "_JP" in m; swap = (lambda t: t) if jp else lambda t: DATE.sub(r"\2/\1/\3", t)
     for b in open(os.path.join(ROOT, "evidence", "setstmt2_probe.out")).read().split("\n\n")[1:]:
         L = b.strip("\n").split("\n"); one = state(L[1].split(" ")[4:]); want[L[0]] = [fields(x) for x in [one] + [state(l.split()[1:], one) for l in L[2:5]] if x]
     TESTS = [swap(t) if "DATE" in t else t for t in lines]
@@ -184,7 +185,7 @@ def check(m):
     for i, s in enumerate(lines):
         n += 1; o = fields(state(got[i].split(" "))) if i in got else {"state": "missing"}
         if "DATE" in s and "A$" in o: o["A$"] = (o["A$"][0], swap(o["A$"][1]))
-        refs = want[s][:1] if "DATE" in s else want[s][:2] if "SCROLL" in s else want[s]
+        w = want[s]; refs = (w[1:] if jp else w[:1]) if "DATE" in s else (w[2:] if jp else w[:2]) if "SCROLL" in s else w
         d = {k: v for k, v in o.items() if v not in [r.get(k) for r in refs]}
         if len(refs) < len(want[s]):                        # those machines have an adjustment and interlace of their own
             for k in ("copy 9", "copy 18", "R#18"): d.pop(k, 0)

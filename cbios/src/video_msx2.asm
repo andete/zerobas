@@ -193,58 +193,9 @@ grpprt_step:
 
 init_vdp:
                 in      a,(VDP_STAT)    ; reset latch
-
-                ld      bc,$0000        ; R#0
-                call    wrtvdp
-                ld      bc,$E001        ; R#1
-                call    wrtvdp
-                ld      bc,$0002        ; R#2
-                call    wrtvdp
-                ld      bc,$8003        ; R#3
-                call    wrtvdp
-                ld      bc,$0104        ; R#4
-                call    wrtvdp
-                ld      bc,$0808        ; R#8
-                call    wrtvdp
-
-                ld      a,1
-                ld      (CSRY),a
-                ld      (CSRX),a
-                call    cls
-
-                ld      a ,$00
-                ld      hl,$0800
-                ld      bc,$0800
-                call    filvrm
-
-                ; for screen 1 color table
-                ld      a ,$F5
-                ld      hl,$2000
-                ld      bc,$0020
-                call    filvrm
-
-; PatGenTbl
-;        76543210 76543210
-;        00000100 00000000
-;             04h      00h
-
-                ld      bc,$F507        ; R#7
-                call    wrtvdp
-
-                ld      hl,B_Font
-                ld      de,$0800
-                ld      bc,$0800
-                call    ldirvm
-
-                ; Write colour burst settings.
-                ld      bc,$0014        ; B = $00, C = 20
-                call    wrtvdp          ; VDP R#20
-                ld      bc,$3B15        ; B = $3B, C = 21
-                call    wrtvdp          ; VDP R#21
-                ld      bc,$0516        ; B = $05, C = 22
-                call    wrtvdp          ; VDP R#22
-
-                ret
+                ld      hl,$053B        ; the colour burst: R#21 = $3B, R#22 = 5 (R#20 = 0)
+                ld      (RG8SAV + 21 - 8),hl
+                jp      init32          ; writes R#0 to R#23 from their copies
 
 ;--------------------------------
 ; $00C3 CLS

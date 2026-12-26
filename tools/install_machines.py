@@ -11,6 +11,8 @@ One table, one tool (`make machines` runs it):
   zerobas_MSX2_EU, zerobas_MSX2_EU_DISK
       a test machine, not shipped: the same BASIC on C-BIOS's MSX2 (build/msx2/): the MSX2 EU staging machine with that
       main ROM and logo ROM.
+  zerobas_MSX2P_JP, zerobas_MSX2P_JP_DISK; zerobas_MSXTR_JP, zerobas_MSXTR_JP_DISK
+      the same for the MSX2+ (build/msx2+/) and the turbo R (build/msxtr/)
   zerobas_CBIOS_<GEN>[_<REGION>], zerobas_CBIOS_<GEN>[_<REGION>]_DISK
       C-BIOS staging: C-BIOS alone, built from cbios/, for each of C-BIOS's 12 main ROMs (openMSX's bundled
       C-BIOS configs give the hardware); the _DISK one adds zerobas's disk ROM in the first free subslot of
@@ -48,7 +50,7 @@ BUILD = os.path.join(ROOT, "build")
 MAIN_ROM = os.path.join(BUILD, "zerobas-main-eu.rom")
 LOGO_ROM = os.path.join(BUILD, "cbios_logo_msx1_basic.rom")
 DISK_ROM = os.path.join(BUILD, "disk.rom")
-MSX2_BIN = os.path.join(BUILD, "msx2")          # tools/build_main.py --msx2
+WITH_BASIC = {("MSX2", "EU"): "zerobas_MSX2_EU", ("MSX2+", "JP"): "zerobas_MSX2P_JP", ("MSXTR", "JP"): "zerobas_MSXTR_JP"}   # ROMs: tools/build_main.py --msx2
 CBIOS_BIN = os.path.join(ROOT, "cbios", "derived", "bin")
 KANJI_ROM = os.path.join(CBIOS_BIN, "cbios_kanji.rom")
 MSXTR_ROM = os.path.join(CBIOS_BIN, "cbios_msxtr_jp.rom")          # cbios/Makefile
@@ -184,15 +186,19 @@ def staging(bundled: str, gen: str, region: str) -> tuple[str, str, int]:
     return bare, with_disk, sub
 
 
-def msx2_basic(xml: str, disk: bool) -> str:
-    """the MSX2 EU staging machine -> the one with zerobas's BASIC"""
-    for rom, new in (("cbios_main_msx2_eu.rom", "main.rom"), ("cbios_logo_msx2.rom", "logo.rom"), ("cbios_sub_msx2.rom", "cbios-sub.rom")):
+def with_basic(xml: str, gen: str, region: str, disk: bool) -> str:
+    """the MSX2 EU, MSX2+ JP or turbo R JP staging machine -> the one with zerobas's BASIC"""
+    g = gen.lower()
+    roms = ((f"cbios_main_{g}_{region.lower()}.rom", "main.rom"), (f"cbios_logo_{g}.rom", "logo.rom"), (f"cbios_sub_{g}.rom", "cbios-sub.rom"))
+    if gen == "MSXTR":      # one chip; the MSX2+'s logo
+        roms = (("cbios_msxtr_jp.rom", "msxtr.rom"), ("cbios_logo_msx2+.rom", "../msx2+/logo.rom"))
+    for rom, new in roms:
         old = os.path.join(CBIOS_BIN, rom)
         if xml.count(old) != 1:
-            raise SystemExit(f"install_machines: {xml.count(old)} x {rom} in the MSX2 EU staging machine, want 1")
-        xml = xml.replace(old, os.path.join(MSX2_BIN, new))
-    return retitle(xml, "zerobas MSX2 EU" + (", disk" if disk else ""),
-                   "a test machine: zerobas's BASIC on C-BIOS's MSX2" + (", with zerobas's disk ROM." if disk else "."))
+            raise SystemExit(f"install_machines: {xml.count(old)} x {rom} in the {gen} {region} staging machine, want 1")
+        xml = xml.replace(old, os.path.normpath(os.path.join(BUILD, g, new)))
+    return retitle(xml, f"zerobas {gen} {region}" + (", disk" if disk else ""),
+                   f"a test machine: zerobas's BASIC on C-BIOS's {gen}" + (", with zerobas's disk ROM." if disk else "."))
 
 
 def kanji(xml: str, levels: int) -> str:
@@ -377,12 +383,14 @@ def main() -> int:
         out[staging_name(gen, region, False)] = bare
         out[staging_name(gen, region, True)] = with_disk
         notes[staging_name(gen, region, True)] = f"disk in 3-{sub}"
-        if (gen, region) == ("MSX2", "EU"):
-            out["zerobas_MSX2_EU"], out["zerobas_MSX2_EU_DISK"] = msx2_basic(bare, False), msx2_basic(with_disk, True)
+        if name := WITH_BASIC.get((gen, region)):
+            out[name], out[name + "_DISK"] = with_basic(bare, gen, region, False), with_basic(with_disk, gen, region, True)
         if (gen, region) == ("MSX2+", "JP"):
             out[staging_name("MSXTR", region, False)] = turbor(bare)
             out[staging_name("MSXTR", region, True)] = turbor(with_disk)
             notes[staging_name("MSXTR", region, True)] = "disk in 3-2"
+            name = WITH_BASIC["MSXTR", region]
+            out[name], out[name + "_DISK"] = with_basic(turbor(bare), "MSXTR", region, False), with_basic(turbor(with_disk), "MSXTR", region, True)
     out["National_CF-3300_ZEROBASDISK"] = cf3300_rig(share_machines)
     if only:
         unknown = only - set(out)
@@ -391,7 +399,7 @@ def main() -> int:
         out = {k: v for k, v in out.items() if k in only}
 
     need = [p for p in (MAIN_ROM, LOGO_ROM, DISK_ROM, KANJI_ROM) if not os.path.isfile(p)]
-    need += [p for f in ("main.rom", "logo.rom", "cbios-sub.rom") if not os.path.isfile(p := os.path.join(MSX2_BIN, f))]
+    need += [p for g, _ in WITH_BASIC for f in (("msxtr.rom",) if g == "MSXTR" else ("main.rom", "logo.rom", "cbios-sub.rom")) if not os.path.isfile(p := os.path.join(BUILD, g.lower(), f))]
     need += [os.path.join(CBIOS_BIN, f) for f in CBIOS_ROMS if not os.path.isfile(os.path.join(CBIOS_BIN, f))]
     if need and not a.dry_run:
         sys.exit("install_machines: not built (make machines builds them): " + ", ".join(need))

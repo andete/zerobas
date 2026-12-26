@@ -4028,23 +4028,7 @@ unk7E14_text:   db      "unknown@7E14",0
                 ret
 
         IF MODEL_MSX = MODEL_MSXTR
-; The part of slot0_access that runs while page 0 is another subslot's.
-slot0_page1:
-                ld      a,c
-                xor     d
-                and     $F0
-                xor     d               ; A = the saved SSL, but pages 0 and 1
-                bit     4,d
-                ld      (SSL_REGS),a
-                jr      nz,slot0_write
-                ld      e,(hl)
-slot0_write:
-                jr      z,slot0_done
-                ld      (hl),e
-slot0_done:
-                and     $F0
-                ld      (SSL_REGS),a
-                jp      slot0_end
+                slot0_page1_code
         ENDIF
 
                 ds      $8000 - $

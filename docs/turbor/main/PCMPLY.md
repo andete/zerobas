@@ -148,7 +148,7 @@ XP2, XM2], and IN $A4 after the call: it reads $00, $01, $02 or $03, and differs
 36], [XS 7, 8, 10, 11, 12] and [XP2 2]. Port $A4 is the D/A the call writes; what reading it returns is not known
 [A], so it is not counted as an output of the call.
 
-**C-BIOS / zerobas:** the turbo R build (`cbios/src/turbor.asm`) agrees with the FS-A1GT in every case that returns there
+**C-BIOS / zerobas:** the turbo R build (`cbios/src/turbor.asm`; the playing itself is in the sub-ROM, `pcm.asm`) agrees with the FS-A1GT in every case that returns there
 (`make msxtr-acceptance`): the samples, the port writes, HL / DE / BC / AF, STOP, and the time per sample (one display line,
 228 clocks of 3.58 MHz). What differs: IX, IY and the other register set hold other values on return; A = $08 plays, where the
 references never return [XS 14]; a source in page 1 is read from the caller's slot; E = $FE plays from $04000 [XP 33].

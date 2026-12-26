@@ -197,6 +197,6 @@ MCL_PART        defl    11
                 include "basic/mcl.asm"
 MCL_PART        defl    27
                 include "basic/mcl.asm"
-MCL_PART        defl    46
+MCL_PART        defl    40
                 include "basic/mcl.asm"
     ENDIF

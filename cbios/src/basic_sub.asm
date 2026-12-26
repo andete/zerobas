@@ -114,7 +114,7 @@ bas_color:
                 cp      BAS_SPRITE
                 jp      z,bas_color_sprite
                 cp      BAS_EQUAL
-                jr      z,bas_palette
+                jp      z,bas_palette
                 ld      de,(FORCLR)
                 push    de                      ; [the background, the text colour]
                 cp      ','
@@ -153,22 +153,30 @@ bas_color_set:
                 ret
 
 ; A colour: E, and F as it came from bas_byte. SCREEN 8 takes 0-255. SCREEN 6 takes 0-31 and has four colours; two dots
-; next to each other have a colour each, so the number is there twice. The others take 0-15.
+; next to each other have a colour each, so the number is there twice. The others take 0-15, SCREEN 10 too.
 bas_colour:
                 call    bas_byte
 bas_colour_value:
                 push    af
                 ld      a,(SCRMOD)
                 cp      8
-                jr      z,bas_colour_good
+                jr      z,bas_colour_sc8
                 cp      6
                 ld      a,e
                 jr      z,bas_colour_sc6
+bas_colour_16:
                 cp      16
                 jp      nc,bas_illegal
 bas_colour_good:
                 pop     af
                 ret
+bas_colour_sc8:
+        IF VDP = V9958
+                call    yae_check
+                ld      a,e
+                jr      z,bas_colour_16         ; SCREEN 10
+        ENDIF
+                jr      bas_colour_good
 bas_colour_sc6:
                 cp      32
                 jp      nc,bas_illegal
@@ -477,15 +485,26 @@ bas_put_x:
 ;-------------------------------------
 ; $0159 SCREEN
 ; SCREEN [mode][,[sprite size][,[key click][,[tape speed][,[printer][,interlace]]]]]: each is done before the next is read.
+; The V9958 adds the modes 10, 11 and 12: SCREEN 8 with YJK colours, see bas_screen_yjk.
 bas_screen:
                 jp      z,bas_missing
                 cp      ','
-                jr      z,bas_screen_sprite
+                jp      z,bas_screen_sprite
                 call    bas_byte
                 cp      9
+        IF VDP = V9958
+                jp      z,bas_illegal_far
+                cp      13
                 jp      nc,bas_illegal_far
                 push    hl
+                cp      10
+                jp      nc,bas_screen_yjk
+        ELSE
+                jp      nc,bas_illegal_far
+                push    hl
+        ENDIF
                 call    chgmdp
+bas_screen_width:
                 ei
                 ld      a,(LINLEN)
                 ld      b,a
@@ -554,6 +573,66 @@ bas_screen_r9:
                 ld      c,9
                 jp      wrtvdp
 
+        IF VDP = V9958
+; SCREEN 10, 11 and 12 are SCREEN 8 with YJK on, and in 10 and 11 YAE: then a byte with bit 3 set is a palette colour. Bit 5 of
+; MODE is 0 in SCREEN 10, where BASIC draws in the palette's colours, and 1 in SCREEN 11; SCREEN 12 leaves it.
+; From one of the three to another only this changes, and the picture stays. SCREEN 12's bytes with bit 3 set would become palette
+; colours, so that bit is cleared in the page that is drawn in.
+bas_screen_yjk:
+                push    af
+                ld      a,(SCRMOD)
+                cp      8
+                jr      nz,bas_screen_new
+                ld      a,(RG25SAV)
+                and     $18
+                jr      z,bas_screen_new
+                cp      $08
+                jr      nz,bas_screen_r25       ; from 10 or 11
+                pop     af
+                push    af
+                cp      12
+                jr      z,bas_screen_r25
+                ld      a,$F7
+                ld      (ATRBYT),a
+                ld      hl,255
+                ld      (GXPOS),hl
+                ld      l,211
+                ld      (GYPOS),hl
+                ld      a,1                     ; AND
+                ld      (LOGOPR),a
+                ld      bc,0
+                ld      d,b
+                ld      e,b
+                call    nvbxfl
+                xor     a
+                ld      (LOGOPR),a
+                jr      bas_screen_r25
+bas_screen_new:
+                ld      a,8
+                call    chgmdp
+bas_screen_r25:
+                pop     af
+                ld      hl,MODE
+                cp      11
+                ld      a,$08                   ; YJK
+                jr      z,bas_screen_11
+                jr      nc,bas_screen_12
+                res     5,(hl)
+                db      $11                     ; LD DE,nn: skips the SET
+bas_screen_11:
+                set     5,(hl)
+                ld      a,$18                   ; YAE and YJK
+bas_screen_12:
+                ld      b,a
+                ld      a,(RG25SAV)
+                and     $E7
+                or      b
+                ld      b,a
+                ld      c,25
+                call    wrtvdp
+                jp      bas_screen_width
+        ENDIF
+
 ; Behind an argument: back to BASIC unless there is a comma.
 bas_more:
                 ld      a,(hl)
@@ -579,7 +658,7 @@ bas_argument:
 ; $015D WIDTHS
 ; Input    : A = E - the width
 ; Remark   : Nothing happens when it is the width already. Up to 40 a drawing stays; above, the screen becomes SCREEN 0.
-;            The palette becomes the standard one with SCREEN 0 or between 40 and 80 columns.
+;            From 40 to 80 columns or back the mode is set again and the palette becomes the standard one, else the text is cleared.
 bas_width:
                 ld      e,a
                 ld      a,(SCRMOD)
@@ -619,13 +698,15 @@ bas_width_max:
                 ld      d,0
                 ld      l,$80
 bas_width_text:
-                push    hl
+                bit     7,l
+                jr      z,bas_width_clear
                 ld      a,d
                 call    chgmod
                 ei
-                pop     hl
-                bit     7,l
-                call    nz,iniplt               ; the palette's copy in VRAM is at another place
+                call    iniplt                  ; the palette's copy in VRAM is at another place
+                jr      bas_width_done
+bas_width_clear:
+                call    clrtxt
 bas_width_done:
                 pop     hl
                 ld      a,(LINLEN)
@@ -1004,8 +1085,86 @@ bas_set_words:
                 dw      bas_set_password
                 db      "VIDEO",0
                 dw      bas_set_video
+        IF VDP = V9958
+                db      "SCROLL",0
+                dw      bas_set_scroll
+        ENDIF
                 db      0
                 dw      bas_syntax
+
+        IF VDP = V9958
+; SET SCROLL [x][,[y][,[mask][,two pages]]]: x 0-511, y 0-255, the others 0 or 1. What is left out stays. The registers are
+; written when all is read; an error leaves the copies of what came before it changed.
+bas_set_scroll:
+                jp      z,bas_missing
+                ld      de,bas_scroll_set       ; bas_more ends there
+                push    de
+                cp      ','
+                jr      z,bas_scroll_y
+                call    bas_integer
+                ld      a,d
+                cp      2
+                jr      nc,bas_scroll_illegal
+                push    hl
+                ld      hl,7
+                add     hl,de
+                add     hl,hl
+                add     hl,hl
+                add     hl,hl
+                add     hl,hl
+                add     hl,hl
+                ld      a,h                     ; R#26: x in eights, rounded up
+                and     63
+                ld      l,a
+                xor     a
+                sub     e
+                and     7
+                ld      h,a                     ; R#27: back by the dots that is too far
+                ld      (RG25SAV + 1),hl
+                pop     hl
+                call    bas_more
+bas_scroll_y:
+                call    bas_argument
+                jr      z,bas_scroll_mask
+                ld      (RG8SAV + 23 - 8),a
+                call    bas_more
+bas_scroll_mask:
+                call    bas_argument
+                jr      z,bas_scroll_pages
+                ld      bc,2 * 256 + $FD        ; R#25's MSK
+                call    bas_scroll_bit
+                call    bas_more
+bas_scroll_pages:
+                call    bas_argument
+                jp      z,bas_syntax
+                ld      bc,1 * 256 + $FE        ; R#25's SP2
+bas_scroll_bit:                                 ; the bit B of R#25's copy becomes A, 0 or 1; C = the others
+                or      a
+                jr      z,bas_scroll_put
+                dec     a
+                jr      nz,bas_scroll_illegal
+                ld      a,b
+bas_scroll_put:
+                ld      b,a
+                ld      a,(RG25SAV)
+                and     c
+                or      b
+                ld      (RG25SAV),a
+                ret
+bas_scroll_illegal:
+                jp      bas_illegal
+bas_scroll_set:
+                push    hl
+                ld      hl,RG8SAV + 23 - 8
+                ld      b,(hl)
+                ld      c,23
+                call    wrtvdp
+                di
+                call    write_r25
+                ei
+                pop     hl
+                ret
+        ENDIF
 
 ; SET ADJUST(x,y): -7 to 8, moves the picture and is kept in the clock chip
 bas_set_adjust:
