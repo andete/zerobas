@@ -27,7 +27,6 @@
 ; same slot. It has CALL KANJI and the statements that go with it, which an MSX2
 ; does not know. In the turbo R's DRAM mode page 1 runs from RAM and page 2 from
 ; the ROM.
-; So far it has the ten statements for strings, not yet CALL KANJI and its text screen.
 
                 org     $4000
 
@@ -38,7 +37,18 @@
                 dw      0               ; basic text
                 dw      0,0,0
 
+; What the sub-ROM calls while the kanji mode is on (kanji_screen.asm)
+                jp      kt_mode         ; $4010, the text screen is set
+                jp      kt_cls          ; $4013, CLS
+                jp      kt_width        ; $4016, WIDTH A; carry: not a width it has
+                jp      kt_keys         ; $4019, the function key line
+                jp      kt_palette_all  ; $401C, the standard colours
+
+                include "hardware.asm"
+VDP:            equ     V9958
+MODEL_MSX:      equ     MODEL_MSX2P
                 include "systemvars.asm"
+                include "hooks.asm"
                 include "romcall.asm"
 
 ; The CALL statements, for call_statement: the name with a 0 behind it, then the
@@ -46,10 +56,24 @@
 call_names:
                 db      "AKCNV",0
                 dw      kj_akcnv
+                db      "ANK",0
+                dw      kt_ank
+                db      "CLS",0
+                dw      kt_cls_stmt
                 db      "JIS",0
                 dw      kj_jis
                 db      "KACNV",0
                 dw      kj_kacnv
+                db      "KANJI",0
+                dw      kt_kanji0
+                db      "KANJI0",0
+                dw      kt_kanji0
+                db      "KANJI1",0
+                dw      kt_kanji1
+                db      "KANJI2",0
+                dw      kt_kanji2
+                db      "KANJI3",0
+                dw      kt_kanji3
                 db      "KEXT",0
                 dw      kj_kext
                 db      "KINSTR",0
@@ -62,6 +86,8 @@ call_names:
                 dw      kj_knj
                 db      "KTYPE",0
                 dw      kj_ktype
+                db      "PALETTE",0
+                dw      kt_palette
                 db      "SJIS",0
                 dw      kj_sjis
                 db      0               ; the end
@@ -1040,5 +1066,7 @@ kj_kana_codes:
                 db      $DF,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
                 db      $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$DE
                 db      $00,$00
+
+                include "kanji_screen.asm"
 
                 ds      $C000 - $,$FF

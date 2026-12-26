@@ -84,6 +84,11 @@ Numbers become constants, so `LIST` always shows them in one standard form:
 Blanks inside a decimal number are ignored here too: `A=1 0` stores the
 constant 10 and `A=1 . 5` the constant 1.5. Inside an `&H` number they are not.
 
+**Graphic and accented characters** (codes 128 and up, and those below 32) are kept only in strings, comments and `DATA`. Anywhere else, a `CALL` name
+included, they are left out of the stored line without an error: `10 PRI`, such a character, `NT` is stored as `PRINT`. They do end a number, so in
+`GOTO 1`, such a character, `2` there are two line numbers, 1 and 2. The VG-8020, NMS 8250, FS-A1WSX and FS-A1GT store the same bytes in 23 cases, and
+so does zerobas ([`tokraw_probe.py`](../../evidence/tokraw_probe.py), [`tokraw_probe.out`](../../evidence/tokraw_probe.out); `make linemax-acceptance`).
+
 ### Line numbers inside a line
 
 After fourteen words — `GOTO`, `GOSUB`, `THEN`, `ELSE`, `RUN`, `RESTORE`,

@@ -1,4 +1,4 @@
-- [ ] **D-KANJISTMT — The kanji text mode (`CALL KANJI`) of MSX2+ and turbo R is missing**
+- [x] **D-KANJISTMT — The kanji text mode (`CALL KANJI`) of MSX2+ and turbo R is missing**
       🎚️ TIER 3 — Japanese programs only (filed 2026-12-26).
       🤖 **AUTONOMOUS** — in the first release of BASIC, after step 4a of [the plan](../../docs/basic-release-plan.md) (Joost, 2026-12-26: "yes"). A RAM cell of its own: ask first, with what the references keep there.
       Done: `PUT KANJI`, and the ten statements for strings ([the page](../../docs/concepts/kanji.md), `cbios/src/kanji_driver.asm`, `make trcall-acceptance`).

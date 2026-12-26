@@ -1,0 +1,26 @@
+# command: python3 evidence/tokraw_probe.py Philips_VG_8020 Philips_NMS_8250 Panasonic_FS-A1WSX Panasonic_FS-A1GT
+# Philips_VG_8020's answers; those of the others where they differ
+128 to 157 => line 10: 41 42
+158 to 187 => line 10: 41 42
+188 to 217 => line 10: 41 42
+218 to 246 => line 10: 41 42
+247 to 255 => line 10: 41 42
+1 to 31 => line 10: 41 42
+127 is DEL => line 10: 41 42
+marks => line 10: 42 7b 7d 7e 43
+in a keyword => line 10: 50 52 49 4e 54 20 42
+in a line number => line 10: 89 20 0e 01 00 0e 02 00
+in the line's own number => line 1: 11 20 41 42
+in a hexadecimal number => line 10: 0c 01 00 13
+in a decimal number => line 10: 41 ef 12 13
+in a name, before a digit => line 10: 41 31
+behind GOTO => line 10: 89 0e 0c 00
+behind a remark's mark => line 10: 3a 8f e6 41 c8 42
+behind REM => line 10: 8f 20 41 c8 42
+in a string => line 10: 22 41 c8 22 42
+in CALL's name => line 10: ca 20 41 42
+behind CALL's name => line 10: ca 20 41 28 42 29
+in DATA and behind it => line 10: 84 20 41 c8 3a 42 43
+behind _ => line 10: 5f 41 42
+before ELSE => line 10: 3a a1 0e 05 00
+== 23 cases, 0 answers of another machine differ

@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (153)
+## Open (152)
 
 ### TIER 1 (12)
 
@@ -32,9 +32,8 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-CBIOSTURBOR — A turbo R C-BIOS machine to stage the turbo R BIOS calls on** -> [D-CBIOSTURBOR](todo/open/D-CBIOSTURBOR.md) <!-- item:open/D-CBIOSTURBOR -->
 - [ ] **D-BASICPAR — BASIC at the reference's size, in the reference's places, on MSX1, MSX2, MSX2+ and turbo R** -> [D-BASICPAR](todo/open/D-BASICPAR.md) <!-- item:open/D-BASICPAR -->
 
-### TIER 3 (2)
+### TIER 3 (1)
 
-- [ ] **D-KANJISTMT — The kanji text mode (`CALL KANJI`) of MSX2+ and turbo R is missing** -> [D-KANJISTMT](todo/open/D-KANJISTMT.md) <!-- item:open/D-KANJISTMT -->
 - [ ] **D-DOSSHAREISR — Could zerobas-dos use the disk ROM's $0038 handler instead of its own?** -> [D-DOSSHAREISR](todo/open/D-DOSSHAREISR.md) <!-- item:open/D-DOSSHAREISR -->
 
 ### TIER 4 (8)
@@ -191,8 +190,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **The last three unattributed keywords (CLOAD, CSAVE, INKEY$) are an apparatus price, not a method** -> [X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE](todo/open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE.md) <!-- item:open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 
-## Done (313)
+## Done (314)
 
+- [x] **D-KANJISTMT — The kanji text mode (`CALL KANJI`) of MSX2+ and turbo R is missing** -> [D-KANJISTMT](todo/done/D-KANJISTMT.md) <!-- item:done/D-KANJISTMT -->
 - [x] **D-FMBASIC — FM music in BASIC (`CALL MUSIC`, `PLAY #2`) is missing on MSX2+ and turbo R** -> [D-FMBASIC](todo/done/D-FMBASIC.md) <!-- item:done/D-FMBASIC -->
 - [x] **D-TRBASICCPU — The turbo R's BASIC runs on the slow Z80, where the real one uses the R800** -> [D-TRBASICCPU](todo/done/D-TRBASICCPU.md) <!-- item:done/D-TRBASICCPU -->
 - [x] **D-RAMDISK — MSX2 BASIC's RAM disk: CALL MEMINI, MFILES, MKILL, MNAME and files on MEM:** -> [D-RAMDISK](todo/done/D-RAMDISK.md) <!-- item:done/D-RAMDISK -->

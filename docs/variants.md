@@ -47,7 +47,7 @@ from `cbios/`) and installs every row. Probes and gates run these machines only:
 | extension `zerobas-music` | the FM BIOS, its YM2413 and an FM-PAC's 8 KB of SRAM as a cartridge (`-ext zerobas-music`), with [FM music in BASIC](concepts/fm-music.md) | no | `make msxtr-acceptance` |
 
 Every MSX2+ and turbo R has the ROM for `CALL KANJI` ([cbios/src/kanji_driver.asm](../cbios/src/kanji_driver.asm)) in the sub-ROM's slot at `$4000`-`$BFFF`, as the
-references do. It has [the ten statements for Japanese strings](concepts/kanji.md); the kanji text screen is not there yet.
+references do: [the kanji text screen and the ten statements for Japanese strings](concepts/kanji.md).
 
 The Japanese MSX2 and every MSX2+ and turbo R have a kanji font ROM ([cbios/tools/kanji_font.py](../cbios/tools/kanji_font.py)): the public-domain
 Shinonome font with 74 symbols of our own ([the licence](../cbios/src/kanji16-license.txt)). The MSX2 one has JIS level 1, as the

@@ -3,10 +3,13 @@
 The MSX has two sets of Japanese characters. The half-width katakana are single characters of the ordinary character set of a Japanese MSX. The *kanji*,
 and with them hiragana, full-width letters and signs, are 16 dots wide and come from a font ROM of their own. In a string each of those takes two bytes.
 
-BASIC has two things for them:
+BASIC has three things for them:
 
 - [`PUT KANJI`](../keywords/PUT.md) draws one character on a bitmap screen, on MSX2 and up;
-- ten `CALL` statements work on strings with such characters in them, on MSX2+ and turbo R. An MSX1 or MSX2 answers `Syntax error`, a Japanese one too.
+- ten `CALL` statements work on strings with such characters in them, on MSX2+ and turbo R;
+- `CALL KANJI` makes the text screen show them, on MSX2+ and turbo R.
+
+To the `CALL` statements on this page an MSX1 or MSX2 answers `Syntax error`, a Japanese one too.
 
 ```basic
 10 SCREEN 5:X=0
@@ -22,6 +25,46 @@ BASIC has two things for them:
 ```
 
 This makes a string of three kanji from their codes, 日本語, and draws it.
+
+## The text screen: `CALL KANJI`
+
+```basic
+CALL KANJI
+PRINT CHR$(&H93)+CHR$(&HFA)+CHR$(&H96)+CHR$(&H7B)
+```
+
+prints 日本. From here on `PRINT`, `LIST`, `INPUT` and the line editor all know kanji. A kanji takes two places in a line, and the editor's DEL, BS and the
+cursor take it as a whole. The screen is a picture of `SCREEN 5` or 7, but to BASIC it stays `SCREEN 0` or 1: `SCREEN 0` clears it, and after a program's
+graphics screen the prompt is back in kanji.
+
+| Statement | Letters | Rows, with the function keys | Longest line |
+|---|---|---|---|
+| `CALL KANJI` or `KANJI0` | 8 dots wide | 13 | 64 |
+| `CALL KANJI1` | 6 dots | 13 | 80 |
+| `CALL KANJI2` | 8 dots | 24, the picture interlaced | 64 |
+| `CALL KANJI3` | 6 dots | 24, interlaced | 80 |
+
+- **`CALL ANK`** goes back to the ordinary text screen. Without kanji mode it does nothing.
+- **`CALL CLS`** clears the screen; so does `PRINT CHR$(12)`. The statement `CLS` is an `Illegal function call` in the kanji mode.
+- **`CALL PALETTE(colour,red,green,blue)`** changes a colour, each part from 0 to 7, and `CALL PALETTE` gives the standard colours. They work in every mode.
+  `COLOR=(…)`, `COLOR=NEW`, `COLOR=RESTORE` and `COLOR` alone are an `Illegal function call` in the kanji mode. `COLOR 15,4` works, for what is printed after it.
+- **The length of the line** at the start is as many dots as `WIDTH` had: `WIDTH 40` gives 32 letters of 8 dots or 40 of 6. After it `WIDTH` takes 26 up to the longest
+  line. Above 32 or 40 letters the picture is `SCREEN 7`. A shorter line stands in the middle.
+- **`CALL KANJI` clears the variables**, as `CLEAR` does, and the first one takes some memory, which `CALL ANK` does not give back.
+- **A first half without its second.** Any character from 32 on behind a first half counts as the second one; if together they are no kanji, two places stay empty. A
+  control character makes it forget the first half.
+- **At the end of a line** a kanji that needs one place more goes to the next line. The place that stays free is no part of the text.
+
+### For machine language
+
+Device 17 of the extended BIOS (`EXTBIO`, `$FFCA`) is the kanji mode, from the first `CALL KANJI` on. Registers without a mention keep their value.
+
+| D | E | A before | A after |
+|---|---|---|---|
+| 17 | 0: ask | | 0 without kanji mode, 1 to 4 for `KANJI0` to `KANJI3` |
+| 17 | 1: set | 0 for `ANK`, 1 to 4 for `KANJI0` to `KANJI3`; all others do nothing | the same |
+
+The device does not add itself to the list that device 0 makes. `CHPUT`, `CLS`, `POSIT`, `INLIN` and the other text calls of the BIOS work in the kanji mode as in a text screen.
 
 ## Two codes for one character
 
@@ -83,16 +126,22 @@ ABC
 
 ## Differences from the reference
 
-- **`CALL KANJI` is missing**, and with it `CALL ANK`, `CALL CLS` and `CALL PALETTE`: the text screen in kanji of the MSX2+ and turbo R. They are a `Syntax error`.
+- **No typing of kanji.** The real machines turn sounds you type into kanji with a dictionary in ROM; zerobas shows and edits kanji but has no way to type them.
+- **The kanji screen: codes that are no character** stay empty. The font ROMs of the real machines have pictures of their maker at some of them.
+- **The letters** are zerobas's own shapes, and the kanji those of its public-domain font.
 - **`KINSTR` with two computed strings** gives the right answer. A real machine lays the second string over the end of the first one before it looks:
   `CALL KINSTR(N,A$+"CDZ","C"+"D")` finds the part one character too far there.
 - **`KNJ` on a turbo R.** The FS-A1GT takes a Shift-JIS code with a second half below `&H80` for a JIS code and gives another character. zerobas does what the
   FS-A1WX and FS-A1WSX do, and leaves it as it is.
 - **`KACNV` with bytes that are no character** behind `&H82` or `&H83` leaves them as they are, where a real machine gives something arbitrary.
 
-Otherwise zerobas's MSX2+ and turbo R give the FS-A1WSX's answer in all of 8,618 cases, for every byte in every place, and take no longer over it
+The kanji screen of zerobas's MSX2+ and turbo R has the same text, places and colours as that of the FS-A1WX, FS-A1WSX and FS-A1GT in 98 cases, and is as fast or faster:
+forty times ten kanji take 2.50 seconds against the FS-A1WSX's 3.71, forty scrolls 0.99 against 2.03 ([`kanjitext_probe.py`](../../evidence/kanjitext_probe.py),
+[`kanjitext_probe.out`](../../evidence/kanjitext_probe.out)).
+
+The statements for strings give the FS-A1WSX's answer in all other of 8,618 cases, for every byte in every place, and take no longer over it
 ([`kanjistr_probe.py`](../../evidence/kanjistr_probe.py), [`kanjistr_probe.out`](../../evidence/kanjistr_probe.out); `make trcall-acceptance`).
-The statements are in a ROM of their own beside the sub-ROM ([cbios/src/kanji_driver.asm](../../cbios/src/kanji_driver.asm)), as on the real machines.
+All of this is in a ROM of its own beside the sub-ROM ([cbios/src/kanji_driver.asm](../../cbios/src/kanji_driver.asm), [kanji_screen.asm](../../cbios/src/kanji_screen.asm)), as on the real machines.
 
 ## See also
 

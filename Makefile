@@ -1738,6 +1738,7 @@ linemax-acceptance: machines
 	python3 probes/basic/basic_probe_linemax.py --gate \
 	        --zb-machine $(MACHINE_DISK) $(if $(ONLY),--only '$(ONLY)',) \
 	        $(if $(CAS),--cas,)
+	python3 evidence/tokraw_probe.py --check zerobas_MSX1_EU zerobas_MSX2_EU zerobas_MSX2P_JP zerobas_MSXTR_JP
 
 # --- D-LNBLANK: a blank INSIDE a line number ---------------------------------
 # docs/spec-basic-lnblank.md, measurement docs/lnblank-msx1-characterization.md.
@@ -2966,12 +2967,13 @@ programs-msx1-acceptance programs-msx2-acceptance programs-msx2p-acceptance prog
 # --- country-acceptance: what the country of a machine changes in BASIC, on all sixteen main ROMs, with and without a drive ---
 country-acceptance: machines
 	python3 evidence/country_probe.py --check
-# --- trcall-acceptance: the turbo R's CALL PAUSE, PCMPLAY and PCMREC against the FS-A1GT's answers, the processor BASIC runs on, the ROM of CALL KANJI and its statements for strings against the FS-A1WSX's answers ---
+# --- trcall-acceptance: the turbo R's CALL PAUSE, PCMPLAY and PCMREC against the FS-A1GT's answers, the processor BASIC runs on, the ROM of CALL KANJI, its text screen and its statements for strings against the FS-A1WSX's answers ---
 trcall-acceptance: machines
 	python3 evidence/trcall_probe.py --check zerobas_MSXTR_JP_DISK
 	python3 evidence/trbasiccpu.py --check zerobas_MSXTR_JP zerobas_MSXTR_JP_DISK
 	python3 evidence/kanjidrv_probe.py --check zerobas_MSX2P_JP zerobas_MSX2P_JP_DISK zerobas_MSXTR_JP zerobas_MSXTR_JP_DISK
 	python3 evidence/kanjistr_probe.py --check zerobas_MSX2P_JP zerobas_MSXTR_JP
+	python3 evidence/kanjitext_probe.py --check zerobas_MSX2P_JP zerobas_MSXTR_JP zerobas_MSX2P_EU_DISK zerobas_MSXTR_BR
 # --- fmmusic-acceptance: FM music in BASIC: the answers of its statements and what the chip is told, beside the recorded FS-A1WSX and NMS 8250 ---
 .PHONY: fmmusic-acceptance
 fmmusic-acceptance: machines

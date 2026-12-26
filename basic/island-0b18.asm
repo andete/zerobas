@@ -22,6 +22,16 @@ MCL_PART        defl    25
 MCL_PART        defl    49
                 include "basic/mcl.asm"
     ENDIF
+; The tokeniser (basic/tokenise.asm) at a character that is no letter, digit or mark of BASIC's: those below 32 and from 128
+; on are left out of the line. In quotes, REM and DATA they stay.
+; Evidence: evidence/tokraw_probe.out.
+tk_raw:
+                add     a,$80
+                cp      $80 + ' '
+                jp      nc,tk_plain
+                inc     hl
+                jp      tk_loop
+
                 ds      $0B18 - $          ; the island's start: the addresses the layout was measured on
 
 ; C-BIOS src/main.asm pads `ds $0D01 - $` from the end of debug.asm up to its

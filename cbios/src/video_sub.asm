@@ -66,6 +66,12 @@ chgclr_cut:
                 ; R#7 is the text colours in SCREEN0, the border colour
                 ; in all other screens. In the main ROM an invalid SCRMOD
                 ; from $81 to $FF gets the text colours too.
+        IF VDP = V9958
+                call    kanji_on                ; CALL KANJI's text screen: as SCREEN0, and no colour table
+                jr      z,chgclr_mode
+                ld      d,0
+chgclr_mode:
+        ENDIF
                 ld      a,d
                 cp      1                       ; Cy: SCRMOD 0
                 jr      c,chgclr_r7

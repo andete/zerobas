@@ -26,6 +26,9 @@ ex_cls:
                 jp      nz,err_syntax
                 push    hl
                 xor     a                   ; CLS requires the zero flag set on entry
+    IF DEFINED MSX2_BASIC
+                scf                         ; for the sub-ROM: the statement (no CLS in CALL KANJI's text screen)
+    ENDIF
                 call    CLS
                 pop     hl
                 ret

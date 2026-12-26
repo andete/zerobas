@@ -102,7 +102,7 @@ tk_noprint:
                 cp      '_'
                 jp      z,tk_callname
                 cp      COLON
-                jr      nz,tk_put
+                jp      nz,tk_raw           ; basic/island-0b18.asm
                 ldi
                 jp      tk_state0
 tk_put:
@@ -137,6 +137,7 @@ tk_string:
                 jr      z,tk_past
                 cp      '"'
                 jr      nz,tk_string
+tk_plain:
                 ldi
                 jr      tk_past
 tk_base:                                    ; `&H` and `&O`; `&B` and a bare `&` stay as they are
@@ -186,6 +187,7 @@ tk_number:
                 ld      hl,DAC
                 ldir
                 pop     hl
+tk_numdone:
                 jr      tk_past
 tk_int:
                 ld      a,d
@@ -206,7 +208,7 @@ tk_int1:
 tk_last:
                 ld      (de),a
                 inc     de
-                jp      tk_past
+                jr      tk_numdone
     IF DBL_TOKEN != SNG_TOKEN+2
                 db      THE_TOKEN_OF_A_REAL_NUMBER_IS_MADE_FROM_ITS_SIZE
     ENDIF
@@ -299,7 +301,7 @@ tk_dataput:
                 inc     de
                 inc     hl
                 jr      tk_datalp
-; CALL's name, up to a `(`, a `:` or the end: no keywords in it, capitals, and the characters $21 to $2F left out
+; CALL's name, up to a `(`, a `:` or the end: no keywords in it, capitals, and the characters $21 to $2F and from $80 on left out
 ; (docs/spec-basic-cname.md).
 tk_callname:
                 ldi                         ; the `_`
@@ -307,6 +309,7 @@ tk_name:
                 ld      a,(hl)
                 or      a
                 jr      z,tk_other
+                jp      m,tk_nameskip
                 cp      COLON
                 jr      z,tk_other
                 cp      '('

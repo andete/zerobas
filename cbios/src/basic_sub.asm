@@ -110,7 +110,7 @@ bas_equals:
 ; one, nothing changes. COLOR SPRITE is below. COLOR alone, COLOR=NEW: the standard palette. COLOR=RESTORE: the palette from its copy in VRAM.
 ; COLOR=(colour[,[red][,[green][,blue]]]): what is left out stays.
 bas_color:
-                jp      z,iniplt
+                jp      z,bas_color_new
                 cp      BAS_SPRITE
                 jp      z,bas_color_sprite
                 cp      BAS_EQUAL
@@ -202,6 +202,10 @@ bas_border:
                 ret
 
 bas_palette:
+        IF VDP = V9958
+                call    kanji_on
+                jp      nz,bas_illegal
+        ENDIF
                 call    bas_next
                 cp      '('
                 jr      z,bas_palette_one
@@ -213,6 +217,11 @@ bas_palette:
                 jp      rstplt
 bas_palette_new:
                 call    bas_next
+bas_color_new:
+        IF VDP = V9958
+                call    kanji_on
+                jp      nz,bas_illegal
+        ENDIF
                 jp      iniplt
 bas_palette_one:
                 call    bas_next
@@ -660,6 +669,18 @@ bas_argument:
 ; Remark   : Nothing happens when it is the width already. Up to 40 a drawing stays; above, the screen becomes SCREEN 0.
 ;            From 40 to 80 columns or back the mode is set again and the palette becomes the standard one, else the text is cleared.
 bas_width:
+        IF VDP = V9958
+                call    kanji_on
+                jr      z,bas_width_normal
+                push    hl
+                ld      ix,$4016
+                call    kanji_call
+                jp      c,bas_illegal
+                xor     a
+                ld      (TTYPOS),a
+                jr      bas_width_done
+bas_width_normal:
+        ENDIF
                 ld      e,a
                 ld      a,(SCRMOD)
                 ld      d,a

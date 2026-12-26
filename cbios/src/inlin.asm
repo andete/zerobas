@@ -28,7 +28,10 @@
 ; Output   : See PINLIN
 ; Registers: All
 qinlin:
+        IF DEFINED KANJI_SCREEN
+        ELSE
                 call    H_QINL
+        ENDIF
                 ld      a,'?'
                 call    chput
                 ld      a,' '
@@ -42,7 +45,10 @@ qinlin:
 ; Output   : See PINLIN
 ; Registers: All
 inlin:
+        IF DEFINED KANJI_SCREEN
+        ELSE
                 call    H_INLI
+        ENDIF
                 ld      a,(CSRY)
                 dec     a
                 jr      z,inlin_top
@@ -80,8 +86,12 @@ inlin_bs:
 ; DEL: delete the character under the cursor and pull the rest of the
 ; logical line one cell left; its last cell becomes a space.
 inlin_del:
+        IF DEFINED KANJI_SCREEN
+                call    kt_del_cells    ; a kanji: from its first cell, twice
+        ENDIF
                 ld      hl,(CSRY)
                 push    hl              ; the cursor, put back at the end
+inlin_del_again:
                 call    inlin_lastrow_cur ; E := the line's last row
                 call    curs2hl
 inlin_del_cell:
@@ -103,6 +113,13 @@ inlin_del_done:
                 pop     hl              ; the line's last cell
                 ld      a,' '
                 call    wrtvrm
+        IF DEFINED KANJI_SCREEN
+                pop     hl
+                ld      (CSRY),hl
+                push    hl
+                dec     (ix + KB_DEL)
+                jr      nz,inlin_del_again
+        ENDIF
 inlin_setcur:
                 pop     hl
                 ld      (CSRY),hl
@@ -162,7 +179,10 @@ inlin_put:
 ;            C-flag set when it ends with the STOP key
 ; Registers: All
 pinlin:
+        IF DEFINED KANJI_SCREEN
+        ELSE
                 call    H_PINL
+        ENDIF
                 ld      a,(AUTFLG)
                 or      a
                 jp      nz,inlin        ; AUTO's number is part of the line
@@ -214,6 +234,9 @@ inlin_clrln:
 ; CTRL+E: clear from the cursor to the end of the logical line; the line
 ; now ends on the cursor's row.
 inlin_clreol:
+        IF DEFINED KANJI_SCREEN
+                call    kt_del_cells    ; a kanji goes as a whole
+        ENDIF
                 ld      hl,(CSRY)
                 push    hl
                 call    inlin_lastrow_cur   ; E := the line's last row
@@ -331,10 +354,17 @@ inlin_enter:
 inlin_cell:
                 call    curs2hl
                 call    rdvrm
+        IF DEFINED KANJI_SCREEN
+                or      a               ; the free cell where a kanji did not fit
+                jr      z,inlin_cell_next
+        ENDIF
                 ld      (bc),a
                 inc     bc
                 dec     d
                 jr      z,inlin_trim
+        IF DEFINED KANJI_SCREEN
+inlin_cell_next:
+        ENDIF
                 call    inlin_next
                 jr      nz,inlin_cell
 inlin_trim:                             ; drop the trailing spaces
