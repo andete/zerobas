@@ -28,3 +28,7 @@
         tools/pin_plan.py's PINS (pin-check fails on a moved one): CHRGTR $4666, FRMEVL $4C64, FRMQNT $542F, GETBYT
         $521C, FRESTR $67D0, PTRGET $5EA4, NEWSTT $4601, READYR $409B. The math pack's ~70 App. 2 entries stay "as
         needed" by the standing ruling above.
+      📏 **2026-12-26: a measured title calls the math pack.** A commercial MSX1 cartridge calls IMULT, `$3193` (HL = DE times HL), as
+        its music starts. On the VG-8020 and the NMS 8250 it runs; with our BASIC other code is there and the machine resets. Found by
+        `probes/programs/cartcorpus_run.py`: of 124 cartridges it is the only one that got worse with BASIC in the machine, 107 look the
+        same and 8 run only with BASIC. By the standing ruling IMULT gets its address.

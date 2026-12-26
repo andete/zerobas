@@ -167,11 +167,12 @@ debug set_watchpoint write_mem 0xF41D {$::wp_last_value != 0xFF} {if {$::__ph ==
 
 def from_disk(tcl):
     """The script for --pair: no tape; the start line goes into the keyboard buffer once the prompt has held; and the end counts
-    after three readings, as the turbo R's $FFFF can be another slot's for a moment."""
+    after three readings, as the turbo R's $FFFF can be another slot's for a moment; and not at all when a program line comes back."""
     i = tcl.index("after time 0.3 {")
     j = tcl.index("GAPWATCH")
     tcl = tcl[:i] + tcl[j:]
-    for a, b in (('{ set ::__ph 1 }\n  } elseif', '{ set ::__ph 1; __key "SCREEN 0:WIDTH 40:RUN\\"PROG.BAS\\r" }\n  } elseif'),
+    for a, b in (("proc __settle {} {\n", "proc __settle {} {\n  if {[__rd16 0xF41C] != 0xFFFF} { set ::__ph 2; set ::__sn 0; set ::__end 0; after time 0.1 __poll; return }\n"),
+                 ('{ set ::__ph 1 }\n  } elseif', '{ set ::__ph 1; __key "SCREEN 0:WIDTH 40:RUN\\"PROG.BAS\\r" }\n  } elseif'),
                  ("  if {$::__ph == 2 && $cl == 0xFFFF} {", "  if {$cl == 0xFFFF} {incr ::__end} else {set ::__end 0}\n"
                   "  if {$::__ph == 2 && $::__end >= 3} {"),
                  ("set ::__ph 0\n", "set ::__ph 0\nset ::__end 0\n")):

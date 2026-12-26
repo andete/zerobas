@@ -77,6 +77,11 @@ needs a cassette, so it is not run by the example checker; `make kwsweep`
 covers `CSAVE` by recording onto a blank tape on the VG-8020 and on zerobas
 and comparing the decoded recordings byte for byte.
 
+## On a turbo R
+
+A turbo R has no cassette port: `CSAVE` is a `Syntax error` there, on the FS-A1GT and on zerobas
+([the turbo R's own statements](../concepts/turbor-statements.md)).
+
 ## Differences from the reference
 
 None known.

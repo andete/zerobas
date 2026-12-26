@@ -221,8 +221,13 @@ stmt_table:
                 dw      ex_def            ; $97 DEF_TOKEN
                 dw      ex_poke           ; $98 POKE_TOKEN
                 dw      ex_cont           ; $99 CONT_TOKEN
+    IF DEFINED TURBOR_BASIC                     ; no cassette port: these words have no statement
+                dw      err_syntax        ; $9A CSAVE_TOKEN
+                dw      err_syntax        ; $9B CLOAD_TOKEN
+    ELSE
                 dw      ex_csave          ; $9A CSAVE_TOKEN
                 dw      ex_cload          ; $9B CLOAD_TOKEN
+    ENDIF
                 dw      ex_out            ; $9C OUT_TOKEN
                 dw      ex_lprint         ; $9D LPRINT_TOKEN
                 dw      ex_llist          ; $9E LLIST_TOKEN
@@ -273,7 +278,11 @@ stmt_table:
                 dw      ex_time_assign    ; $CB TIME_TOKEN
                 dw      ex_key            ; $CC KEY_TOKEN
                 dw      ex_maxfiles       ; $CD MAX_TOKEN
+    IF DEFINED TURBOR_BASIC
+                dw      err_syntax        ; $CE MOTOR_TOKEN
+    ELSE
                 dw      ex_motor          ; $CE MOTOR_TOKEN
+    ENDIF
                 dw      ex_bload          ; $CF BLOAD_TOKEN
                 dw      ex_bsave          ; $D0 BSAVE_TOKEN
                 dw      ex_dsko           ; $D1 DSKO_TOKEN

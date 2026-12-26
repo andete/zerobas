@@ -62,6 +62,8 @@ MSX1.
 | Function key line at `WIDTH 40` | 7 columns a key | 8 | 8 |
 | `VDP(1)` in `SCREEN 1` | 224 | 96 | 96 |
 | [`PAD(n)`](../keywords/PAD.md): the highest `n` | 7 | 19 | 19 |
+| The tape: `CSAVE`, `CLOAD`, `MOTOR`, `CAS:` | yes | yes | MSX2+ yes, turbo R no |
+| `CALL PAUSE`, `PCMPLAY`, `PCMREC` | no | no | only the [turbo R](turbor-statements.md) |
 
 New statements, and old ones that take more, are in
 [What MSX2 adds](../msx2/index.md); each [keyword page](../keywords/README.md)

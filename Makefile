@@ -2943,6 +2943,22 @@ msxtr-acceptance: machines $(ZEROBAS_DOS_DSK)
 # --- fmcart-acceptance: our FM music cartridge's registers and SRAM against an FM-PAC's recorded answers ---
 fmcart-acceptance: machines
 	python3 evidence/fmpac_probe.py check
+# --- the keyword list beside the reference of each newer generation, whose answers are recorded: tests/recorded/kwsweep_<generation>.json ---
+KWSWEEP_REF_msx2  := Philips_NMS_8250
+KWSWEEP_REF_msx2p := Panasonic_FS-A1WSX
+KWSWEEP_REF_msxtr := Panasonic_FS-A1GT
+KWSWEEP_ZB_msx2   := zerobas_MSX2_EU_DISK
+KWSWEEP_ZB_msx2p  := zerobas_MSX2P_JP_DISK
+KWSWEEP_ZB_msxtr  := zerobas_MSXTR_JP_DISK
+kwsweep-msx2-acceptance kwsweep-msx2p-acceptance kwsweep-msxtr-acceptance: kwsweep-%-acceptance: machines $(DISK_TEST_DSK)
+	ZEROBAS_RECORDED_SUITE=kwsweep_$* python3 probes/basic/basic_probe_kwsweep.py --machine $(KWSWEEP_REF_$*) \
+	        --disk-machine $(KWSWEEP_REF_$*) --zb-machine $(KWSWEEP_ZB_$*)
+# --- the 52 programs of probes/programs beside the same machines ---
+programs-msx2-acceptance programs-msx2p-acceptance programs-msxtr-acceptance: programs-%-acceptance: machines $(DISK_EMPTY_DSK)
+	ZEROBAS_RECORDED_SUITE=programs_$* python3 -u probes/programs/run_programs.py --pair $(KWSWEEP_REF_$*) $(KWSWEEP_ZB_$*)
+# --- trcall-acceptance: the turbo R's CALL PAUSE, PCMPLAY and PCMREC against the FS-A1GT's answers ---
+trcall-acceptance: machines
+	python3 evidence/trcall_probe.py --check zerobas_MSXTR_JP_DISK
 # --- pad-acceptance: GTPAD with a scripted pen in an openMSX replay: no window, no mouse ---
 pad-acceptance: machines
 	python3 probes/bios/pad_replay.py

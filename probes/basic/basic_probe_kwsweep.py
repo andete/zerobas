@@ -817,6 +817,23 @@ SUPPORT_DIVERGENT_PINNED: dict[str, str] = {
     "playkw_x": "the same PSG register race as playkw (see the row's WEAK note)",
 }
 
+# The same for a run beside a newer generation (--machine). There the list compares the generation's own reference with our machine of it.
+SUPPORT_DIVERGENT_NEWER: dict[str, str] = {
+    "t6vpeek5": "VPEEK(16384) is a video memory cell nothing has written: the start-up's leftover differs from machine to machine",
+}
+# These read a sound register while the interrupt's keyboard and music work uses the sound chip's address: which of the two answers comes
+# out depends on the moment, so they may agree or not.
+NEWER_TIMING = ("sound_b", "playkw_f")
+# Lines that are an error on an MSX1 and work from MSX2 on, where they clear the screen with the line the test looks for: there the row
+# reads what the statement did.
+NEWER_EXEC: dict[str, tuple[str, str]] = {
+    "t6screenm5": ('SCREEN 4:A=PEEK(&HFCAF):SCREEN 0:PRINT"[4s";A;"]"', "stored"),
+    "t9widthtextwidth5": ('WIDTH 41:A=PEEK(&HF3B0):WIDTH 37:PRINT"[4w";A;"]"', "stored"),
+    "width_t3": ('WIDTH 80:A=PEEK(&HF3B0):WIDTH 37:PRINT"[4x";A;"]"', "stored"),
+}
+# No cassette port, so openMSX has no player to put a tape in.
+NO_TAPE = ("Panasonic_FS-A1GT", "Panasonic_FS-A1ST")
+
 CRUNCH_DIFF_PINNED = {
 }
 # `LFILES` is the control that makes this a list and not a class: it is a Disk
@@ -1153,6 +1170,14 @@ def main() -> int:
                       "not have"))
             return 2
     batch = not args.boot_per_case
+    pinned = dict(SUPPORT_DIVERGENT_PINNED)
+    if args.machine != MACHINE:
+        pinned |= SUPPORT_DIVERGENT_NEWER | dict.fromkeys(NEWER_TIMING, "a sound register read at a moment that differs")
+        rows = [(k, c, *NEWER_EXEC[k], "NOECHO:" + NEWER_EXEC[k][0].split('PRINT"')[1][:3] + " " + n) if k in NEWER_EXEC else
+                (k, c, ex, m, n.replace("+7,0x10@0.5/2.0", "+7,0x10@0.5/0.8")) for k, c, ex, m, n in rows]
+    if args.machine in NO_TAPE:
+        rows = [(k, c, None, m, "NOT RUN -- this machine has no cassette port. " + n) if {"tape", "tapew"} & set(_row_rigs(n)) else (k, c, ex, m, n)
+                for k, c, ex, m, n in rows]
 
     # Find the board once, and only if a selected row needs it. With no board
     # those rows lose their exec line: crunch-only, listed with the reason
@@ -1604,7 +1629,8 @@ def main() -> int:
                                 "stmt": stmt[key], "carried": True,
                                 "measured": cv["measured"]}
         _root = _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
-        pin_path = _os.path.join(_root, "build", "kwsweep-verdicts.json")
+        pin_path = _os.path.join(_root, "build", "kwsweep-verdicts.json" if args.machine == MACHINE
+                                 else f"kwsweep-{args.machine}.json")
         try:
             _os.makedirs(_os.path.dirname(pin_path), exist_ok=True)
             with open(pin_path, "w", encoding="utf-8") as fh:
@@ -1686,7 +1712,7 @@ def main() -> int:
         regress = []
         for key, *_ in rows:
             sv = results[key].get("support")
-            if (sv and sv[0] == "DIVERGENT" and key not in SUPPORT_DIVERGENT_PINNED
+            if (sv and sv[0] == "DIVERGENT" and key not in pinned
                     and _readable(sv[2]) and _readable(sv[4])):
                 regress.append(key)
             # EXTRA (the reference errors and zerobas does not) is a divergence
@@ -1695,7 +1721,7 @@ def main() -> int:
             # evidence/defusrrange_knife.out). zerobas's side is typically
             # blank (no message), so only the reference's side has to be
             # readable.
-            elif (sv and sv[0] == "EXTRA" and key not in SUPPORT_DIVERGENT_PINNED
+            elif (sv and sv[0] == "EXTRA" and key not in pinned
                     and _readable(sv[2])):
                 regress.append(key)
         if regress:
@@ -1706,9 +1732,9 @@ def main() -> int:
                   "Fix it, or pin it in\n    SUPPORT_DIVERGENT_PINNED with its "
                   "measured why.")
             return 6
-        stale = sorted(k for k in SUPPORT_DIVERGENT_PINNED
+        stale = sorted(k for k in pinned
                        if (results.get(k, {}).get("support") or ("-",))[0] == "SUPPORTED"
-                       and not notes.get(k, "").startswith("WEAK:"))
+                       and k not in NEWER_TIMING and not notes.get(k, "").startswith("WEAK:"))
         if stale:
             print(f"\n*** \U0001f534 {len(stale)} SUPPORT PIN(S) NO LONGER DIVERGE: "
                   f"{', '.join(stale)} -- book it: drop the pin")

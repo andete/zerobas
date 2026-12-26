@@ -5157,6 +5157,8 @@ evidence/trapsvc_probe.py	051630fd66d1				n/a
 evidence/trapsvc_screen.py	051630fd66d1				n/a	
 evidence/trapsvc_six.out	051630fd66d1				unknown	
 evidence/trapsvc_six_zb.out	051630fd66d1	evidence/trapsvc_screen.py			inferred	cite:docs/archive/spec-basic-trapsvc.md
+evidence/trcall_probe.out		evidence/trcall_probe.py		Panasonic_FS-A1GT	stated	file
+evidence/trcall_probe.py					n/a	
 evidence/trdiskboot.py	c4190f6cf33c				n/a	
 evidence/trnew_recheck.py	482a8ca9664a				n/a	
 evidence/trptbl_probe.out	705a178478f1	evidence/trptbl_probe.py			inferred	name

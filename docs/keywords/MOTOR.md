@@ -72,6 +72,11 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_motor.out`](../../evidence/kwdoc_motor.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
 
+## On a turbo R
+
+A turbo R has no cassette port: `MOTOR` is a `Syntax error` there, on the FS-A1GT and on zerobas
+([the turbo R's own statements](../concepts/turbor-statements.md)).
+
 ## Differences from the reference
 
 None known.

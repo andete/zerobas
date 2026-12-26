@@ -33,7 +33,11 @@
 
                 db      "AB"
                 dw      0               ; init
+        IF TURBO_R = YES
+                dw      pcm_statement
+        ELSE
                 dw      0               ; statement
+        ENDIF
                 dw      0               ; device
                 dw      0               ; basic text
                 dw      0,0,0
@@ -871,5 +875,9 @@ voices:
                 db      $CE,$87,$22,$00,$F3,$F3,$32,$32 ; 61 star 2
                 db      $E1,$60,$04,$1F,$90,$A0,$05,$06 ; 62 engine 2
                 db      $00,$00,$3F,$00,$00,$00,$FF,$FF ; 63 silence
+
+        IF TURBO_R = YES
+                include "pcmcall.asm"
+        ENDIF
 
                 ds      $8000 - $,$FF

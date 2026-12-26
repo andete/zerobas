@@ -32,7 +32,10 @@ Agreed with Joost on 2026-12-26. BASIC fits in the main ROM beside C-BIOS's BIOS
 | 1 | **MSX1 again after the rewrite**: tapes, disks, speed (`CLOSE`, `MAXFILES`, `FRE(0)`, `ON INTERVAL`, `VDP(n)`, the sprites) | the comparisons are in `evidence/`, regressions are repaired |
 | 2 | **MSX2, MSX2+, turbo R**: keyword list and programs beside the NMS 8250, FS-A1WSX and FS-A1GT; what each generation changes | the lists run for each machine and are recorded, so that GitHub runs them too |
 | 3 | **Known differences**: `FRE(0)` in nine cases inside `POINT`, `VARPTR`, `TAB`, `SPC`, `POKE`, `DIM`, `KEY` and `CLEAR` | repaired |
-| 4 | **Turbo R**: `CALL PAUSE`, `CALL PCMPLY`, `CALL PCMREC` in C-BIOS's music ROM | the same answers as the FS-A1GT |
+| 4 | **Turbo R**: `CALL PAUSE`, `CALL PCMPLAY`, `CALL PCMREC` in C-BIOS's music ROM | the same answers as the FS-A1GT |
+| 4a | **Every C-BIOS machine gets BASIC**: international, European, Japanese and Brazilian, on MSX1, MSX2, MSX2+ and turbo R, 16 main ROMs. New for C-BIOS: the turbo R's three outside Japan | each starts, runs the 52 programs, and answers by the rule below |
+| 4b | **Cartridges with BASIC in the machine**: C-BIOS's users mostly start games. The cartridge checks and the BIOS suites on the ROMs with BASIC | nothing starts worse than with today's C-BIOS |
+| 4c | **The builds without BASIC go**, when 4b is green: the switches in the source, the second logo and sub-ROM files. The ROMs keep C-BIOS's own file names, so its machine files stay as they are | one build per machine |
 | 5 | **Kanji statements**: measure where they live and what they do, then decide | measured; the choice is made |
 | 6 | **The published addresses of the math routines** ([D-BASICPUB](../todo/open/D-BASICPUB.md), about 70): count which we have as a routine already, and what the rest costs | a list with the price of each, then Joost decides |
 | 7 | **Decisions looked at again**: every place where zerobas differs on purpose, everything put off, the rare edges | each one is kept, repaired or closed |
@@ -48,6 +51,10 @@ Work-area bytes that differ without a program noticing. Register values left beh
 
 ## Chosen by Joost, 2026-12-26
 
+- **All variants have BASIC**; the ROMs without it make no sense any more.
+- **MSX2+ and turbo R outside Japan**: no such machine was sold that we know of, so each half follows a machine that was. What depends on the
+  hardware follows the FS-A1WSX or the FS-A1GT; what depends on the country follows the NMS 8250. What could go either way (the first
+  screen, its width, the function keys' texts) is listed as our choice on [Generations and countries](concepts/generations.md).
 - The start-up text is in the originals' layout, with the licence where they have the copyright line. The version follows the machine: 1.0, 2.0, 3.0, 4.0.
 
   ```

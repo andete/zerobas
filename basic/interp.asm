@@ -63,13 +63,17 @@ init_usr:
                 call    sub_first           ; SCNCNT := 1
                 ; C-BIOS's scan came to this ROM first, and `init` never returns to it. So it goes on
                 ; from here: the ROMs at $4000 and $8000 in slots 1 to 3, their INIT and their
-                ; entries in SLTATR.
+                ; entries in SLTATR; from MSX2+ on those in the rest of slot 0 first, where the music ROM is.
                 ; A cartridge's INIT finds the cursor on row 15, as on the VG-8020 and the CF-3300.
                 ld      a,15
                 ld      (CSRY),a
+    IF VDP = V9958
+                call    search_roms_rest
+    ELSE
                 ld      hl,EXPTBL + 1
                 ld      a,1
                 call    search_roms_lp
+    ENDIF
                 call    trap_init           ; what an INIT or the RAM left must not look like an armed trap
                 ei
                 ; The program starts above BOTTOM, which a cartridge's INIT raises to keep RAM for itself.

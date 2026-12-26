@@ -80,6 +80,11 @@ same search — `CLOAD"ZR"` reading `Skip :ZQ` and `Found:ZR`, and bare `CLOAD`
 reading `Found:ZQ` — is a row of `make kwsweep`, run against the VG-8020 with
 that two-program tape.
 
+## On a turbo R
+
+A turbo R has no cassette port: `CLOAD` is a `Syntax error` there, on the FS-A1GT and on zerobas
+([the turbo R's own statements](../concepts/turbor-statements.md)).
+
 ## Differences from the reference
 
 None known.

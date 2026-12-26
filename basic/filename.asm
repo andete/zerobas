@@ -166,4 +166,9 @@ fdv_ask:
                 ret     c
                 jr      fnm_bad
 dev_names:
-                db      "CAS:LPT:CRT:GRP:"  ; $FF down to $FC
+    IF DEFINED TURBOR_BASIC
+                db      0,0,0,":"           ; no cassette
+    ELSE
+                db      "CAS:"              ; $FF
+    ENDIF
+                db      "LPT:CRT:GRP:"      ; $FE down to $FC

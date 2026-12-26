@@ -1300,6 +1300,17 @@ search_roms_next_slot:
                 jr      nz,search_roms_lp
                 ret
 
+        IF DEFINED MERGED_BASIC
+        IF VDP = V9958
+; BASIC goes on with the search here, after its own place in slot 0-0.
+search_roms_rest:
+                ld      hl,EXPTBL
+                push    hl
+                ld      a,(hl)
+                jr      search_roms_no
+        ENDIF
+        ENDIF
+
                 ; Helper routine to read two bytes from a given slot.
 search_roms_read:
                 push    af              ; Save the input for RDSLT.
