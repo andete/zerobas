@@ -3496,8 +3496,8 @@ evidence/gctime_run.out	6ad7daba112c	evidence/gctime_probe.py		Philips_VG_8020	s
 evidence/gcwalk_probe.out	8c14a41b288d	evidence/gcwalk_probe.py	Philips_VG_8020 zerobas_MSX1_EU		stated	file
 evidence/gcwalk_probe.py	8c14a41b288d				n/a	
 evidence/gdpstamp_edit.py	34fb3e91a140				n/a	
-evidence/genlist_probe.out	e3f65460a3d2	evidence/genlist_probe.py	> evidence/genlist_probe.out		stated	file
-evidence/genlist_probe.py	e3f65460a3d2				n/a	
+evidence/genlist_probe.out	eaa493a83147	evidence/genlist_probe.py	> evidence/genlist_probe.out		stated	file
+evidence/genlist_probe.py	eaa493a83147				n/a	
 evidence/georegions_probe.py	407b798022b8				n/a	
 evidence/getdpb_entry.out	bacde488f9f3				unknown	
 evidence/geteject_run.out	be9d4c4d5f8e				unknown	
@@ -3730,8 +3730,8 @@ evidence/knives1/dupspan_knives.log	0f182217748f	evidence/dupspan_knives.py			in
 evidence/knives1/paintbord_knives.log	0f182217748f	evidence/paintbord_knives.py			inferred	name
 evidence/knives1/paintmc_knives.log	0f182217748f	evidence/paintmc_knives.py			inferred	name
 evidence/knives1/paints2seed_knives.log	0f182217748f	evidence/paints2seed_knives.py			inferred	name
-evidence/knowndiff_probe.out	e3f65460a3d2	evidence/knowndiff_probe.py			stated	file
-evidence/knowndiff_probe.py	e3f65460a3d2				n/a	
+evidence/knowndiff_probe.out	eaa493a83147	evidence/knowndiff_probe.py			stated	file
+evidence/knowndiff_probe.py	eaa493a83147				n/a	
 evidence/kq_files_slow.out	d4b6274a5a60				unknown	
 evidence/kwauto_full.out	21481b1afc9b	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \	C-BIOS_MSX1_EU_REPACK_DISK	stated	file
 evidence/kwdisk_full.out	89f439854416	tools/install-repack-machine.py	--merged build/zerobas-main-eu.rom --disk-rom build/disk.rom \	C-BIOS_MSX1_EU_REPACK_DISK	stated	file
