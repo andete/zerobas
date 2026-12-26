@@ -83,7 +83,17 @@ gfx_bitmap_sub:
 ; against the last point but does not move it. Returns DE = value with FACTYP int.
 ev_f_point:
                 inc     hl                  ; past the POINT token
+                push    af                  ; five words as the references hold: FRE(0) in a coordinate counts the stack
+                push    af
+                push    af
+                push    af
+                push    af
                 call    coord_read          ; BC = x, DE = y (int16, STEP resolved); HL past ')'
+                pop     af
+                pop     af
+                pop     af
+                pop     af
+                pop     af
                 push    hl                  ; save the advanced cursor across the call
                 call    $010E               ; SCALXY: C-flag set iff it is on the screen. The BIOS's pixel calls
                 jr      nc,pt_offscreen     ; leave GXPOS / GYPOS and GRPAC alone, as both references do

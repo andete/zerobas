@@ -24,7 +24,10 @@
                                             ; `POKE 99999,256` is ERR 6 (measured).
 ex_poke:
                 call    eval_addr
-                call    vdp_comma_byte      ; BC = the address, E = the byte
-                ld      a,e
-                ld      (bc),a
+                push    de
+                rst     $08
+                db      ','
+                call    eval_byte_arg       ; not vdp_comma_byte: FRE(0) in it counts the stack
+                pop     de
+                ld      (de),a
                 ret

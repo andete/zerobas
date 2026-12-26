@@ -294,7 +294,9 @@ exp_pad:
 ; get_byte_arg truncates toward zero, ERR 6 (Overflow) outside int16 and ERR 5
 ; (Illegal function call) in-int16 but negative or >255. Both abort; neither returns.
 exp_pos_arg:
+                push    hl                  ; a word as the references hold: FRE(0) in the argument counts the stack
                 call    inc_eval            ; DE = argument, HL advanced
+                pop     bc
                 call    get_byte_arg        ; E = n, or abort (ERR 6 / ERR 5)
                 rst     $08
                 db      ')'

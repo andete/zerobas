@@ -12,6 +12,8 @@ str_arg:
                 dec     hl
                 rst     $10
                 call    str_eval
+str_arg_value:                              ; KEY has worked the value out itself
+                call    str_only
                 ld      (TEMP2),hl
                 ld      hl,(STRPTR)
                 ld      a,(hl)

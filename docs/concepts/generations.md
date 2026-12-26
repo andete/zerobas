@@ -61,6 +61,7 @@ MSX1.
 | F7 at the start | `cload"` | `cload"` | `load"` |
 | Function key line at `WIDTH 40` | 7 columns a key | 8 | 8 |
 | `VDP(1)` in `SCREEN 1` | 224 | 96 | 96 |
+| [`PAD(n)`](../keywords/PAD.md): the highest `n` | 7 | 19 | 19 |
 
 New statements, and old ones that take more, are in
 [What MSX2 adds](../msx2/index.md); each [keyword page](../keywords/README.md)

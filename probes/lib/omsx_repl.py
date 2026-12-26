@@ -1080,6 +1080,13 @@ def _why_missing(machine: str, got: int, want: int, killer: str | None,
             f"-- {cause}; the run wrote {out_lines} line(s).{tail}")
 
 
+# When a machine's prompt is there, in emulated seconds, and what to type first; a machine that is not here has it before the default
+# start of 8 s, in SCREEN 0. The Japanese machines start in SCREEN 1, which the screen capture does not read.
+START = {"Philips_NMS_8250": (14.0, ()), "Sony_HB-F700P": (17.0, ()),
+         "Panasonic_FS-A1WSX": (15.0, ("SCREEN 0:WIDTH 37",)), "Panasonic_FS-A1GT": (17.0, ("SCREEN 0:WIDTH 37",))}
+START |= {f"zerobas_{m}_JP{d}": (8.0, ("SCREEN 0:WIDTH 37",)) for m in ("MSX2P", "MSXTR") for d in ("", "_DISK")}
+
+
 def _run_batch(machine: str, cases: list[tuple[str, list[str]]], *,
                boot: float = 8.0, step: float = 2.5, cap_gap: float = 2.5,
                reset: tuple[str, ...] = (), capture="screen",
@@ -1147,6 +1154,8 @@ def _run_batch(machine: str, cases: list[tuple[str, list[str]]], *,
     # after the Tcl has been written. Sweep, do not enumerate: the same class as the
     # `zb_*` files `probe_tmp` exists for.
     try:
+        ready, first = START.get(machine, (boot, ()))
+        boot = max(boot, ready)
         slots: list[tuple[int, str]] = []
         with open(tcl, "w") as f:
             f.write(_tcl(out, cases, boot, step, cap_gap, reset, capture,
@@ -1155,7 +1164,7 @@ def _run_batch(machine: str, cases: list[tuple[str, list[str]]], *,
                          settle_n=settle_n, sentinel=sentinel, run_gap=run_gap,
                          sentinel_capture=sentinel_capture,
                          watch_values=watch_values,
-                         boot_lines=("",) if diska else ()))
+                         boot_lines=(("",) if diska else ()) + first))
         for p in (out, hb):
             if os.path.exists(p):
                 os.unlink(p)

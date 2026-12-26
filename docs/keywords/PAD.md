@@ -15,7 +15,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 `PAD(n)` reads a touch pad (a drawing tablet) plugged into a joystick port: is
 it being touched, where, and is its button pressed. `n` runs from 0 to 7, four
-numbers per port.
+numbers per port; an MSX2 or later goes on to 19, for a light pen and a mouse.
 zerobas behaves like the Philips VG-8020 in every case we have measured,
 errors included.
 
@@ -25,7 +25,7 @@ errors included.
 PAD(<numeric expression>)
 ```
 
-One argument, 0 to 7.
+One argument, 0 to 7; 0 to 19 on MSX2 and up.
 
 ## Details
 
@@ -77,6 +77,24 @@ normally wait for a touch with `10 IF PAD(0)=0 THEN 10` and then read
 Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 ([`kwdoc_pad.out`](../../evidence/kwdoc_pad.out), from
 [`kwdoc_examples.py`](../../evidence/kwdoc_examples.py)).
+
+## On MSX2 and up
+
+Twelve more numbers, the same on a Philips NMS 8250, Sony HB-F700P, Panasonic
+FS-A1WSX and FS-A1GT, and in zerobas
+([`padrange2.out`](../../evidence/padrange2.out)):
+
+| `n` | answers | nothing plugged in |
+|---|---|---|
+| 8 to 11 | a light pen: touched, X, Y, switch | 0 |
+| 12 / 16 | reads the mouse or trackball in port 1 / 2 | −1 |
+| 13 / 17 | how far it moved sideways, 0 to 255; above 127 is to the other side | 1 |
+| 14 / 18 | how far it moved up or down, the same way | 1 |
+| 15 / 19 | 0 | 0 |
+
+Ask 12 (or 16) first: that reads the mouse, and 13 and 14 return what it found.
+The mouse's buttons are `STRIG(1)` and `STRIG(3)`. `PAD(20)` and above is
+error 5. A machine without a light pen, such as zerobas, answers 0 to 8 to 11.
 
 ## Differences from the reference
 

@@ -2741,10 +2741,11 @@ soundreset-acceptance: machines
 frames-acceptance: machines
 	python3 -u evidence/frames_probe.py --check $(MACHINE_DISK)
 
-# --- frestack-acceptance: what an expression or a statement has on the stack when FRE(0) runs, against the VG-8020's; what still
+# --- frestack-acceptance: what an expression or a statement has on the stack when FRE(0) runs, against the VG-8020's and the NMS 8250's; what still
 # differs is listed in the probe with its value -------
 frestack-acceptance: machines
 	python3 -u evidence/frestack_probe.py --check zerobas_MSX1_EU
+	python3 -u evidence/frestack_probe.py --check zerobas_MSX2_EU
 
 # --- stmtend-acceptance: 135 statements with text behind them: which act first, and the error, as the VG-8020 and the NMS 8250 -------
 stmtend-acceptance: machines

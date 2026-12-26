@@ -42,7 +42,8 @@ key_text:
                 push    af                  ; [n - 1]
                 rst     $08
                 db      ','
-                call    str_arg             ; HL = the text, E = its length, TEMP2 = the statement's text
+                call    eval_any            ; str_arg in its parts: FRE(0) in the text counts the stack
+                call    str_arg_value       ; HL = the text, E = its length, TEMP2 = the statement's text
                 pop     af
                 add     a,a
                 add     a,a

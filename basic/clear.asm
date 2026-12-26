@@ -41,7 +41,9 @@ ex_clear:
                 ; return-address parking.
                 ; The int16 entry point, not the byte one: `CLEAR 500` is accepted on
                 ; both references.
+                push    af                  ; a word as the references hold: FRE(0) in the argument counts the stack
                 call    eval_int16_checked  ; DE = int16, or aborts
+                pop     af
                 bit     7,d                 ; sign bit, tested in place
                 jp      nz,err_illegal       ; negative -> ERR 5
                 push    de                  ; [new]: the string space, stored when CLEAR is accepted

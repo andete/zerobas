@@ -1219,6 +1219,9 @@ def main() -> int:
     # machines.
     MACH_BOOT = {"National_CF-3300": 14.0}
     MACH_RESET_PRE = {"National_CF-3300": ("", "SCREEN 0")}
+    # On the newer generations SCREEN 4 and up and WIDTH 41 and up work, and would hide every row after them.
+    if args.machine != MACHINE:
+        MACH_RESET_PRE |= {m: ("SCREEN 0:WIDTH 37",) for m in (args.machine, args.disk_machine, args.zb_machine)}
 
     def capture(machine_for, specs, sel_rows, mount: bool = True, **kw):
         """Capture `specs`, split by (machine, rig) and re-interleaved in row
@@ -1249,7 +1252,7 @@ def main() -> int:
             # the disk group starts at 39; a per-row `WIDTH 39` cannot do it,
             # because the change re-inits the screen on one side only and wipes
             # the anchor echo.
-            if "disk" in rig and mach == args.zb_machine:
+            if "disk" in rig and mach == args.zb_machine and args.disk_machine == DISK_MACHINE:
                 pre = pre + (f"WIDTH {DISK_ORACLE_WIDTH}",)
             if pre:
                 mkw["reset"] = pre + tuple(kw.get("reset", ()))

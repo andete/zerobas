@@ -1022,7 +1022,11 @@ fn_pdl:                                     ; PDL(n): 0..255 paddle dial positio
                 call    GTPDL
                 jp      ev_ret_e
 fn_pad:                                     ; PAD(n): touch panel read
+    IF VDP = TMS99X8
                 ld      b,8                 ; 4 * the device + 0..3
+    ELSE
+                ld      b,20                ; and the light pen and the mice (evidence/padrange2.out)
+    ENDIF
                 call    fn_max
                 push    af
                 call    GTPAD
@@ -1223,9 +1227,11 @@ vptr_close:
 vptr_arr:
                 ; HL is still the cursor at '(' (nothing since var_name_key has touched
                 ; it), BC = key.
+                push    bc                  ; a word as the references hold: FRE(0) in a subscript counts the stack
                 call    ary_op0_vt          ; HL = cursor past ')', DE = elem addr; a bad
                                             ; subscript raises (subscript out of range,
                                             ; illegal function call, syntax error)
+                pop     bc
                 ; the subscripts have left their own type in FACTYP
                 call    set_factyp2
                 jr      vptr_close

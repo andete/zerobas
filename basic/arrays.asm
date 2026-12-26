@@ -124,8 +124,9 @@ ex_dim:
                 ld      a,(VARTYPE)
                 ld      d,a
                 ld      e,1                 ; op = DIM
-                                            ; item with no bound list
+                push    de                  ; a word as the references hold: FRE(0) in a bound counts the stack
                 call    ary_parse_call
+                pop     de
 ed_next:                                    ; also behind a name with no bound list
                 call    skip_comma
                 jr      z,ex_dim

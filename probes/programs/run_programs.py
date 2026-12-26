@@ -242,12 +242,13 @@ GAP_OUT = "gaps=[llength $::__gaps] max=[expr {[llength $::__gaps] ? [lindex [ls
 
 
 # A data disk in the drive makes the disk ROM ask `Enter date` at power-on, on the
-# CF-3300 as on zerobas: answer it with RETURN, early, before the BASIC prompt has held. A machine with
-# a clock chip does not ask, and may already be running the program: a RETURN there would answer its INPUT.
+# CF-3300 as on zerobas: answer it with RETURN, early, before the BASIC prompt.
 DATE_TCL = r"""
-after time 6 { if {$::__ph == 0} { type "\r" } }
-after time 10 { if {$::__ph == 0} { type "\r" } }
+after time 6 { type "\r" }
+after time 10 { type "\r" }
 """
+# For --pair: a machine with a clock chip does not ask, and may already be running the program, where a RETURN would answer its INPUT.
+DATE_TCL_PAIR = DATE_TCL.replace('{ type "\\r" }', '{ if {$::__ph == 0} { type "\\r" } }')
 
 
 def needs_disk(text):
@@ -276,7 +277,7 @@ def run(machine, name, text, gaps=False, typing="inject", disk_load=False):
                          .replace("GAPWATCH", (GAP_TCL if gaps else "") +
                                   ((GAP_TRACE_TCL.replace("TRACEFILE", os.environ["ZB_GAPTRACE"])
                                     if gaps and os.environ.get("ZB_GAPTRACE") else "")) +
-                                  (DATE_TCL if needs_disk(text) else ""))
+                                  ((DATE_TCL_PAIR if disk_load else DATE_TCL) if needs_disk(text) else ""))
                          .replace("GAPOUT", GAP_OUT if gaps else ""))
     cmd = [OMSX, "-machine", machine, "-command",
            "set renderer none; set sound_driver null", "-script", tcl]

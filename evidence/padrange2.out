@@ -1,0 +1,8 @@
+# command: python3 -u evidence/padrange2_probe.py
+Philips_NMS_8250        0 0 0 0 0 0 0 0 0 0 0 0 -1 1 1 0 -1 1 1 0 E5 E5 E5 E5 E5 E5
+Sony_HB-F700P           0 0 0 0 0 0 0 0 0 0 0 0 -1 1 1 0 -1 1 1 0 E5 E5 E5 E5 E5 E5
+Panasonic_FS-A1WSX      0 0 0 0 0 0 0 0 0 0 0 0 -1 1 1 0 -1 1 1 0 E5 E5 E5 E5 E5 E5
+Panasonic_FS-A1GT       0 0 0 0 0 0 0 0 0 0 0 0 -1 1 1 0 -1 1 1 0 E5 E5 E5 E5 E5 E5
+zerobas_MSX2_EU_DISK    0 0 0 0 0 0 0 0 0 0 0 0 -1 1 1 0 -1 1 1 0 E5 E5 E5 E5 E5 E5
+zerobas_MSX2P_JP_DISK   0 0 0 0 0 0 0 0 0 0 0 0 -1 1 1 0 -1 1 1 0 E5 E5 E5 E5 E5 E5
+zerobas_MSXTR_JP_DISK   0 0 0 0 0 0 0 0 0 0 0 0 -1 1 1 0 -1 1 1 0 E5 E5 E5 E5 E5 E5

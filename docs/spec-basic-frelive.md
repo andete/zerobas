@@ -71,9 +71,8 @@ either ([control-stack.md](control-stack.md)): `PRINT FRE(0)` on a fresh machine
 
 `FRE("")` (the string space) does not move: no stack there.
 
-**Still different**, each listed with its value in the probe: `POINT`'s two arguments (8 less), the subscripts of `VARPTR`, `SWAP`, `DIM` and an
-assignment's target (2 to 4 less), and the arguments of `FOR`'s `TO` and `STEP`, `TAB`, `SPC`, `PRINT USING`, `ON`, `POKE`, `OUT`, `ERROR` and `CLEAR`
-(2 to 10 bytes); `KEY`'s text (12 more).
+All 138 lines give the reference's number on an MSX1. **Still different** on an MSX2: `VPOKE` and `COLOR` hold 34 bytes more, because
+these statements run in the sub-ROM there and read their arguments from it (D-FRESUB).
 
 ## Tests
 
