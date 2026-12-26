@@ -11,7 +11,9 @@ read or written are ones the routines gave us.
 """
 import concurrent.futures
 import difflib
+import itertools
 import os
+import re
 import struct
 import subprocess
 import sys
@@ -29,6 +31,8 @@ CASES["230_two"] = KERNELS["230"] + ["-ext", "ram1mb"]
 ALL, FRE, RD, WR, CAL, CALLS, PUTPH, GETPH = 0, 3, 6, 9, 12, 15, 18, 21
 PUT, GET = (24, 30, 36, 42), (27, 33, 39, 45)
 AT = 0x8100
+ZB = "220_zb"         # 2.20 on zerobas_MSX2_EU, which has no drive: the program is put into RAM; --rom FILE compares our kernel with it
+CASES[ZB] = ["-machine", "zerobas_MSX2_EU", "-ext", "msxdos2"]
 
 
 def rows(body):
@@ -76,10 +80,9 @@ proc row {} { binary scan [debug read_block memory %(rec)d %(reclen)d] H* h; put
 proc bye {why} { puts $::o $why; close $::o; exit }
 debug set_bp %(rowdone)d {} {row}
 debug set_bp %(alldone)d {} {bye END}
-after time 16 {diska {%(dsk)s}}
+%(load)s
 after time 17 {__key "\r"}
 after time 19 {__key "CLEAR 200,&HBFFF\r"}
-after time 21 {__key "BLOAD\"A:DOS2MAP.BIN\",R\r"}
 after time 60 {bye "TIMEOUT: [string map {\n /} [string trim [get_screen]]]"}
 """
 
@@ -104,6 +107,10 @@ def build():
     return b"\xFE" + struct.pack("<HHH", 0xC000, 0xC000 + len(body) - 1, 0xC000) + body, s, table
 
 
+DISK = 'after time 16 {diska {%(dsk)s}}\nafter time 21 {__key "BLOAD\\"A:DOS2MAP.BIN\\",R\\r"}'
+RAM = 'after time 21 { set f [open {%(prog)s} rb]; debug write_block memory 0xC000 [read $f]; close $f; __key "DEFUSR=&HC000:A=USR(0)\\r" }'
+
+
 def run(args):
     prog, s, table = build()
     td = tempfile.mkdtemp(prefix="dos2map_")
@@ -111,7 +118,9 @@ def run(args):
     fat12_add(img, "DOS2MAP", "BIN", prog)
     dsk, out, tcl = (os.path.join(td, x) for x in ("d.dsk", "o", "t.tcl"))
     open(dsk, "wb").write(img)
-    open(tcl, "w").write(omsx_repl.key_proc() + TCL % dict(s, out=out, dsk=dsk, reclen=s["recend"] - s["rec"]))
+    open(dsk + ".prog", "wb").write(prog[7:])
+    load = RAM % {"prog": dsk + ".prog"} if any(a.startswith("zerobas_MSX") and not a.endswith("_DISK") for a in args) else DISK % {"dsk": dsk}
+    open(tcl, "w").write(omsx_repl.key_proc() + TCL % dict(s, out=out, load=load, reclen=s["recend"] - s["rec"]))
     p = subprocess.run(omsx_preflight.guarded([omsx_preflight.find_omsx(), *args, "-command", "set renderer none; set sound_driver null", "-script", tcl]),
                        stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=150)
     raw = open(out).read().splitlines() if os.path.exists(out) else []
@@ -139,7 +148,27 @@ def run(args):
     return lines
 
 
+def published(x, want):
+    """What the specification promises of a row: no flags but carry, no registers it calls corrupted, no A with an error"""
+    what, x = re.match(r"\w+", x)[0], re.sub(r", F=\w+", "", x)
+    if what in ("ALL_SEG", "FRE_SEG"):          # BC is not kept: B is a result of ALL_SEG, without an error
+        b = re.search(r"changed BC=(..)", x) or re.search(r" B=(\w\w)", x)
+        x = re.sub(r"changed (nothing else|BC=\w+)", f"B={b[1]}" if ", NC " in x and what == "ALL_SEG" else "", x)
+    if what in ("FRE_SEG", "WR_SEG") or ", C A=" in x:
+        x = re.sub(r"(, N?C) A=\w+", r"\1", x)
+    if what == "EXTBIO":
+        x = re.sub(r" I[XY]=\w+", "", x).replace("changed;", "changed nothing else;")
+    return re.sub(r", alternates \w+", "", x) if "alternates lost" in want else x
+
+
 def main():
+    if "--rom" in sys.argv:
+        want = open(os.path.join(ROOT, "evidence", f"dos2k_map_{ZB}.out")).read().splitlines()[1:]
+        now = run(["-machine", "zerobas_MSX2_EU", "-cart", sys.argv[sys.argv.index("--rom") + 1], "-romtype", "MSXDOS2"])
+        pairs = [(published(w, w), published(n, w)) for w, n in itertools.zip_longest(want, now, fillvalue="")]
+        bad = [f"-{w}\n+{n}" for w, n in pairs if w != n]
+        print("\n".join(bad + [f"{len(pairs) - len(bad)} of {len(pairs)} lines as 2.20"]))
+        return 1 if bad else 0
     record, bad = "--record" in sys.argv, 0
     with concurrent.futures.ThreadPoolExecutor(3) as ex:
         for k, lines in zip(CASES, ex.map(run, CASES.values())):

@@ -1,0 +1,337 @@
+; Copyright (c) 2026 Joost Yervante Damad
+; SPDX-License-Identifier: BSD-2-Clause
+;
+; resident.asm -- the part of the DOS 2 kernel that stays in page 3. INIT (rom.asm) copies it there and fills in the operands named
+; p_...: the slots and segments that are fixed from then on.
+;
+; The kernel's code runs in page 0 and its data lies in page 2, each in a segment of its own of the primary mapper. Only code in page 3
+; may change those pages, so every way in, out and across is here: the function calls, the interrupt, calls to the BIOS, copies from
+; and to the caller's memory, and the mapper support routines (Program Interface Specification 2.20, chapter 5).
+
+        include "equates.inc"
+        org RESIDENT
+
+; --- the function calls, behind $F37D: C = the function, the other registers as it wants them ---
+; Out: as the function gives them; A = the error, and Z set when there is none.
+bdos:   ld (r_sp),sp
+        ld sp,KSTACK
+        push ix
+        push iy
+        ld (r_ix),ix
+        ld (r_bc),bc
+        ld (r_de),de
+        ld (r_hl),hl
+        ld (r_a),a
+        call kenter
+        ei
+        call K_BDOS
+        di
+        call kexit
+        ld bc,(r_bc)
+        ld de,(r_de)
+        ld hl,(r_hl)
+        ld a,(r_a)
+        pop iy
+        pop ix
+        ld sp,(r_sp)
+        or a
+        ei
+        ret
+
+; --- into the kernel's pages, and out of them ---
+; kenter keeps the caller's slots; kset only selects the kernel's. Both are called with interrupts off or turn them off. Change AF.
+kenter: di
+        in a,(PSL)
+        ld (sv_psl),a
+        ld a,(SSL)
+        cpl
+        ld (sv_ssl),a
+kset:   ld a,(sv_psl)
+        and 0CCh                ; pages 0 and 2
+p_psl:  or 0
+        out (PSL),a
+        ld a,(sv_ssl)
+        and 0CCh
+p_ssl:  or 0
+p_wr1:  ld (SSL),a              ; three NOPs when the slot is not expanded
+p_code: ld a,0
+        out (MAP_P0),a
+p_data: ld a,0
+        out (MAP_P2),a
+        ret
+
+; The caller's slots and segments. Changes A, keeps the flags.
+kexit:  ld a,(sv_ssl)
+p_wr2:  ld (SSL),a
+        ld a,(sv_psl)
+        out (PSL),a
+        ld a,(seg0)
+        out (MAP_P0),a
+        ld a,(seg2)
+        out (MAP_P2),a
+        ret
+
+; --- the interrupt, from $0038 of the kernel's page 0: the caller's own $0038 handles it ---
+r_int:  push af
+        call kexit
+        call 0038h
+        di
+        call kset
+        pop af
+        ei
+        ret
+
+; --- a BIOS routine: IX = its address, registers as it wants them and as it gives them ---
+bios:   push af
+        call p0bios
+        pop af
+        ei
+        call jpix
+        di
+        push af
+        call kset
+        pop af
+        ei
+        ret
+jpix:   jp (ix)
+
+; The caller's pages, with the main ROM in page 0. Interrupts are off on return. Changes AF.
+p0bios: di
+        call kexit
+        ld a,(sv_ssl)
+        and 0FCh
+p_msub: or 0
+p_wr3:  nop                     ; LD (SSL),A when the main ROM shares its primary slot with the RAM
+        nop
+        nop
+        ld a,(sv_psl)
+        and 0FCh
+p_mpri: or 0
+        out (PSL),a
+        ret
+
+; --- B characters from HL, in page 3, to the BIOS routine IX ---
+charout:
+        call p0bios
+        ei
+co_lp:  ld a,(hl)
+        push hl
+        push bc
+        push ix
+        call jpix
+        pop ix
+        pop bc
+        pop hl
+        inc hl
+        djnz co_lp
+        di
+        call kset
+        ei
+        ret
+
+; --- LDIR with the caller's pages selected: one side is in page 3, the other anywhere in the caller's memory ---
+umove:  di
+        call kexit
+        ei
+        ldir
+        di
+        call kset
+        ei
+        ret
+
+; --- the mapper support routines ---
+; ALL_SEG and FRE_SEG are in the kernel's page 0, their table in its data segment. They run on the caller's stack.
+allseg: push ix
+        ld ix,K_ALLSEG
+        jr segcall
+freseg: push ix
+        ld ix,K_FRESEG
+segcall:
+        push hl
+        push de
+        ld h,a
+        call kenter
+        ld a,h
+        call jpix
+        ld h,a
+        call kexit
+        ld a,h
+        pop de
+        pop hl
+        pop ix
+        ei
+        ret
+
+rd_seg: push hl
+        res 6,h
+        set 7,h
+        di
+        out (MAP_P2),a
+        ld l,(hl)
+        ld a,(seg2)
+        out (MAP_P2),a
+        ld a,l
+        pop hl
+        ret
+
+wr_seg: push hl
+        res 6,h
+        set 7,h
+        di
+        out (MAP_P2),a
+        ld (hl),e
+        ld a,(seg2)
+        out (MAP_P2),a
+        pop hl
+        ret
+
+; CALLS: the segment and the address stand behind the call.
+calls:  exx
+        ex af,af'
+        pop hl
+        ld d,(hl)
+        inc hl
+        ld c,(hl)
+        inc hl
+        ld b,(hl)
+        inc hl
+        push hl
+        ld h,b
+        ld l,c
+        jr segjump
+; CAL_SEG: IYh = the segment, IX = the address.
+cal_seg:
+        exx
+        ex af,af'
+        push iy
+        pop de
+        push ix
+        pop hl
+segjump:
+        ld a,h                  ; HL = the address, D = the segment
+        rlca
+        rlca
+        and 3
+        cp 3
+        jr z,cs_go              ; page 3 is never switched
+        ld c,a
+        ld b,0
+        push hl
+        ld hl,seg0
+        add hl,bc
+        ld b,(hl)               ; B = the segment to put back
+        ld (hl),d
+        ld a,c
+        add a,MAP_P0
+        ld c,a
+        out (c),d
+        pop hl
+        push bc
+        ld de,cs_back
+        push de
+cs_go:  push hl
+        exx
+        ex af,af'
+        ret
+cs_back:
+        exx
+        ex af,af'
+        pop de                  ; D = the segment, E = the port
+        ld a,e
+        sub MAP_P0
+        ld c,a
+        ld b,0
+        ld hl,seg0
+        add hl,bc
+        ld (hl),d
+        ld c,e
+        out (c),d
+        exx
+        ex af,af'
+        ret
+
+put_ph: bit 7,h
+        jr nz,put_hi
+        bit 6,h
+        jr nz,put_p1
+put_p0: ld (seg0),a
+        out (MAP_P0),a
+        ret
+put_hi: bit 6,h
+        ret nz
+put_p2: ld (seg2),a
+        out (MAP_P2),a
+        ret
+put_p1: ld (seg1),a
+        out (MAP_P0 + 1),a
+put_p3: ret
+
+get_ph: bit 7,h
+        jr nz,get_hi
+        bit 6,h
+        jr nz,get_p1
+get_p0: ld a,(seg0)
+        ret
+get_hi: bit 6,h
+        jr nz,get_p3
+get_p2: ld a,(seg2)
+        ret
+get_p1: ld a,(seg1)
+        ret
+get_p3: ld a,(seg3)
+        ret
+
+; --- EXTBIO: D = 4, the mapper support; anything else goes to who was there before ---
+extbio: push af
+        ld a,d
+        cp 4
+        jr nz,ext_on
+        ld a,e
+        dec a
+        jr z,ext_1
+        dec a
+        jr z,ext_2
+ext_on: pop af
+        di
+oldext: ds 5,0C9h               ; the hook as INIT found it
+        ret
+ext_1:  pop af                  ; the variable table
+        di
+        ld hl,(vartab)
+        ld a,(hl)
+        ret
+ext_2:  pop af                  ; the jump table
+        di
+        ld hl,(vartab)
+        ld b,(hl)
+        inc hl
+        ld a,(hl)
+        inc hl
+        ld c,(hl)
+        ld hl,JUMPTAB
+        ret
+
+; --- the way to the kernel's own start: B = the number of segments, C = how many at the top it may not use ---
+kstart: call kenter
+        call K_INIT
+        jp kexit
+
+no_vec: ret                     ; the disk error and abort routines while no program has set its own
+errvec: dw no_vec
+brkvec: dw no_vec
+
+seg0:   db 3                    ; the segments the caller has in the pages, as PUT_Pn left them
+seg1:   db 2
+seg2:   db 1
+seg3:   db 0
+vartab: dw 0
+sv_psl: db 0
+sv_ssl: db 0
+r_sp:   dw 0
+r_ix:   dw 0
+r_bc:   dw 0
+r_de:   dw 0
+r_hl:   dw 0
+r_a:    db 0
+resend:
+        end

@@ -87,8 +87,12 @@ lit:    ld c,(ix+0)
         ld c,a
         ld b,0
         add hl,bc
+        ld a,(r_af+1)           ; only of a call that worked: after an error B is no handle
+        or a
         ld a,(r_bc+1)
-        ld (hl),a
+        jr z,keepb
+        ld a,3Eh                ; the highest handle there is, never open in the rows
+keepb:  ld (hl),a
 rowdone:
         nop                     ; the probe's breakpoint
         ld hl,(rowp)

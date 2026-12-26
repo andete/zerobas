@@ -276,7 +276,7 @@ and one constant, a second build for it is cheap later. In openMSX, the cartridg
 | 2 | The acceptance bar for the first groups of calls, and for the mapper routines (both done) | recorded on 2.20 and 2.31 |
 | 3 | The start-up measurements of (c) and (e) (main rules done) | a page with the answers |
 | 3a | The kernel entries ASCII's MSXDOS2.SYS uses (calls and vectors measured; results open) | their addresses and registers are known, on 2.20 at least |
-| 4 | The smallest kernel: starts on `zerobas_MSX2_EU`, which has no disk ROM, makes the mapper tables, answers 6Fh and the handle calls on the devices CON, NUL and PRN | those rows equal 2.20's |
+| 4 | The smallest kernel ([disk2/](../disk2/docs/README.md), done): starts on `zerobas_MSX2_EU`, which has no disk ROM, makes the mapper tables, answers 6Fh and the handle calls on the devices CON, NUL and PRN | those rows equal 2.20's: `make dos2-check` |
 | 5 | `disk.rom` as a second disk ROM; files, directories, find first / next | the same, on `zerobas_MSX2_EU_DISK` |
 | 6 | The start of MSXDOS2.SYS: zerobas-dos's stand-in and ASCII's original, each with COMMAND2.COM | `A>` with both |
 | 7 | The remaining calls; the RAM disk; formatting | all rows |
@@ -284,3 +284,17 @@ and one constant, a second build for it is cheap later. In openMSX, the cartridg
 | 9 | DOS 1 mode, the turbo R machine | the start-up table above, on ours |
 
 Every step ends with its documentation pages, in the format of [disk/docs](../disk/docs/README.md).
+
+### What step 4 found, and leaves for later
+
+Evidence: [dos2k_devices_220.out](../evidence/dos2k_devices_220.out), [dos2k_map_220_zb.out](../evidence/dos2k_map_220_zb.out), both on `zerobas_MSX2_EU`.
+
+- 2.20 starts in two parts. In the ROM scan it lowers `HIMEM` to `$F1C9`, makes `EXTBIO` valid and claims `H.RUNC`; the kernel is set up at the first `H.RUNC`. Ours does the
+  same, but takes all its memory (`$E61A`) in the ROM scan.
+- 2.20 then starts Disk BASIC itself, so a turbo R stays on the Z80. Ours returns to BASIC, which goes on in the R800's DRAM mode; there the last four segments stand in for the
+  ROMs. On a turbo R ours keeps them, and has 10 system segments, as 2.31. The hand-over itself is step 8.
+- After "no key" the call "input ready" answers "no" until the next timer interrupt, without looking. Ours does the same.
+- **Step 5:** our places in page 3 are fixed. When an earlier ROM has taken memory (`HIMEM` is not `$F380`), DOS 2 does not start; 2.20 moves its own places down.
+- **Step 5:** on an NMS 8250 with its own BASIC and disk ROM, ours does not come up: it restarts. The stack is then at `$EEBF`, inside our page-3 part.
+- **Later:** only the mapper in page 3's slot is used, no other ones. Not tested: a mapper in the main ROM's own slot (no machine here that can).
+- **Later:** the input line of CON knows backspace only; Ctrl-C, Ctrl-S, Ctrl-P and the other editing keys come with the CP/M calls (step 7).

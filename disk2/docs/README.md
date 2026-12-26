@@ -1,0 +1,25 @@
+<!--
+Copyright (c) 2026 Joost Yervante Damad
+SPDX-License-Identifier: BSD-2-Clause
+-->
+
+# The DOS 2 ROM
+
+A clean-room MSX-DOS 2 kernel in a ROM of its own, without a floppy driver. It is at its first step: it starts, sets up the memory mapper support, and answers the
+version call and the file handle calls on devices. There are no drives, files or Disk BASIC statements yet. The plan: [dos2-kernel-plan.md](../../docs/dos2-kernel-plan.md).
+
+| Page | What |
+|---|---|
+| [start.md](start.md) | how the ROM starts, and what lies where in memory |
+| [mapper-support.md](mapper-support.md) | EXTBIO device 4 and the 16 mapper routines |
+| [device-handles.md](device-handles.md) | function calls 43h-4Ch and 52h-56h on CON, NUL, AUX and PRN |
+
+## Building and testing
+
+`make dos2` builds `build/dos2.rom`, 64 KB. `make dos2-check` compares it with the recorded answers of kernel 2.20. In openMSX: `-cart build/dos2.rom -romtype MSXDOS2`.
+
+## Sources
+
+- The MSX-DOS 2.20 Function Specification and Program Interface Specification, the System Specification 2.00, the MSX2 Technical Handbook.
+- Measurements of kernels 2.20, 2.30 and 2.31 from outside: what calls return, published cells, mapper ports. The recordings are `evidence/dos2k_*.out`.
+- No source or disassembly of any DOS 2 kernel, of COMMAND2 or of Nextor was used: [allowed-sources.md](../../docs/allowed-sources.md).
