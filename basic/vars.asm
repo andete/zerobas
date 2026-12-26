@@ -133,6 +133,13 @@ MCL_PART        defl    26
 MCL_PART        defl    38
                 include "basic/mcl.asm"
     ENDIF
+; var_name_key's first instructions, for the room behind the pin
+var_name_key:
+                call    H_PTRG
+                ld      a,(hl)
+                and     $DF                 ; a letter: upper case
+                ld      b,a                 ; name0
+                jr      vnk_rest
                 ds      $4601 - $, $00
 newstt:
                 jp      newstt_go
@@ -147,10 +154,7 @@ newstt:
 ; tgt_parse's own skip_spaces is still needed for `A$ (1)`.
 ; In the crunched stream a name's letters are already upcased and its digits are
 ; kept verbatim (see the tokeniser's identifier path), so this walks plain ASCII.
-var_name_key:
-                ld      a,(hl)
-                call    upcase
-                ld      b,a                 ; name0
+vnk_rest:
                 inc     hl
                 ld      c,0                 ; name1 default (single-char name)
                 call    is_ident_cont       ; skips spaces first
@@ -373,6 +377,7 @@ STR_EMPTY:      db      0                   ; a shared empty-string descriptor
 ; The variables go too: it ends in vars_reset.
 ; Clobbers A, BC, HL.
 clear_vars:
+                call    H_CLEA
                 ; Disarm the event traps too: an armed ON INTERVAL trap does not
                 ; fire after CLEAR on the VG-8020. trap_init already runs on cold boot and RUN, so this adds NEW
                 ; and CLEAR and is idempotent on the others.
@@ -394,6 +399,7 @@ clear_vars:
                 ld      (OLDTXT),hl
                 ld      hl,DEFTBL           ; reset every letter's default type
                 ld      b,26                ; to DOUBLE (8) -- DEFINT/SNG/DBL/STR are
+                call    H_LOPD
                 ld      a,8                 ; re-established by re-running their statements
 cv_deftbl:                                  ; (RUN clears here first, then the program's
                 ld      (hl),a              ;  DEF lines run); consulted by var_name_key

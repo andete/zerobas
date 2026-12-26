@@ -344,6 +344,8 @@ stmt_ret:
 ; A handler ends with a `ret`, HL on the `:` or the line's end: the word on the stack is exec_stmt. The references
 ; have NEWSTT there (evidence/progflow_probe.out, H.GONE).
 exec_stmt:
+                call    H_NEWS
+es_typed:                                   ; a typed line's first statement: no H.NEWS, as on the references
                 ; HL is where the statement ended, or on a `:` or a line's end byte. The STOP / CTRL-STOP latch and the
                 ; traps are looked at here, between two statements, as on the references. Each is reached by a `call`, so it
                 ; sees the stack exec_stmt was called with ; a break drops that one frame. A press that goes to a STOP trap
@@ -351,7 +353,7 @@ exec_stmt:
                 ; Evidence: docs/decision-missing-class-slicing.md §4, evidence/trapstmt_run.out.
                 ld      a,(INTFLG)
                 or      a
-                jr      nz,es_bl
+                jp      nz,es_bl            ; basic/cload.asm
                 ld      a,(TRAPPEND)
                 or      a
                 call    nz,es_trap          ; basic/traps.asm; may not return
@@ -385,6 +387,7 @@ es_stmt:                                    ; HL is in front of a statement: on 
                 ld      (TEMPPT),de
                 ld      de,exec_stmt        ; where a statement's `ret` goes
                 push    de
+                call    H_GONE              ; HL on the statement's first character, A = it
                 ret     z                   ; an empty statement
                 ; A statement is entered with HL on the first character behind its word, A = that character, CHRGTR's
                 ; flags (Z: the statement ends there, C: a digit) and C = its token. An assignment has no word: HL is on
@@ -415,9 +418,6 @@ es_go:
                 rst     $10
                 ; z80flow: table stmt_table 88
                 ret
-es_bl:
-                call    es_latch            ; basic/keytrap.asm (A = INTFLG)
-                jr      es_next             ; no trap test at this boundary
 es_noword:
                 ld      a,c
                 cp      '_'
@@ -625,7 +625,7 @@ raise_error:
                 ; own output. A is reloaded below.
                 ; Evidence: evidence/lpterrnl_run.out.
                 call    lpt_flush
-                call    out_scr             ; a message or a handler's PRINT goes to the screen, not on in the file
+                call    scr_plain           ; a message or a handler's PRINT goes to the screen, not on in the file
                 ; A fault inside an FN body must not leave the shadow frame
                 ; standing. Nothing unwinds fn_leave here (SP is reset outright),
                 ; so a stale PRMLEN would leave later references to a formal's

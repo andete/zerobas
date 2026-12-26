@@ -836,7 +836,7 @@ fch_close_all:
 fcla_lp:
                 ld      a,(MAXF)
                 cp      b
-                ret     c
+                jp      c,ms_xora           ; H.FINP, and PRINT goes to no file
                 push    bc
                 ld      a,b
                 call    ms_blk

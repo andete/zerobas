@@ -137,6 +137,9 @@ ev_logic:
                 push    bc                  ; [sentinel]
 ; the next operand. NOT is one of them (basic/files.asm: evnf_not).
 cl_opnd:
+                dec     hl                  ; the hook has HL one before the expression, for CHRGTR
+                call    H_FRME
+                inc     hl
                 call    ev_f                ; DE / FAC / STRPTR = the operand
                 call    skip_spaces
                 ld      (TEMP2),hl          ; the text waits there, as on the references, so that HL is free
@@ -276,10 +279,8 @@ out_scr:
                 xor     a
                 ld      (PRTFLG),a
 ms_xora:                                    ; $4AFF
-                xor     a
-                ld      (PTRFIL),a
-                ld      (PTRFIL+1),a
-                ret
+                call    H_FINP
+                jp      out_nofile          ; basic/cload.asm
 ; two strings: the word that keeps the left one is on the stack
 cl_red_str:
                 call    str_only            ; the right side must be one too
@@ -307,7 +308,7 @@ cl_red_int:
                 ld      b,(hl)              ; BC = the leaf
                 pop     hl                  ; HL = the left operand
                 cp      MOD_TOKEN-GT_TOKEN
-                jr      c,lg_apply
+                jp      c,lg_apply
                 push    bc
                 ld      b,d
                 ld      c,e                 ; BC = the divisor
@@ -327,6 +328,8 @@ cl_shift:
                 jr      nc,cl_sh_int
                 cp      PLUS_TOKEN-GT_TOKEN
                 jr      c,cl_sh_rel
+                rst     $28                 ; GETYPR; Z: strings are joined
+                call    nz,H_NTPL
 ; the left operand under its type: 4 bytes for an integer, 6 for a single, 10 for a double. FACTYP := 2.
 ; Evidence: evidence/arithnest_run.out.
 cl_sh_val:
@@ -364,6 +367,7 @@ cl_sh_int:
                 ; AND OR XOR EQV IMP MOD \: strict int16 -- the lhs is converted now and
                 ; FACTYP reset, so a float does not leak into the rhs.
                 push    bc                  ; the conversion clobbers HL and C
+                call    H_NTPL
                 call    fac_to_int_strict_reset
                 pop     bc
                 push    de
@@ -394,25 +398,6 @@ csr_go:
 ; cl_leaf (each operator's leaf by id) is pure data read only by `ld hl,cl_leaf-6`; it
 ; lives in basic/field.asm.
 
-; cl_lvtab: the evaluator's precedence code of each binary operator, indexed by
-; token - GT_TOKEN ($EE..$FC), read once per operand with an absolute
-; `ld hl,cl_lvtab`. The CL_* codes are defined at the climber above.
-cl_lvtab:
-                db      CL_REL              ; $EE >
-                db      CL_REL              ; $EF =
-                db      CL_REL              ; $F0 <
-                db      CL_ADD              ; $F1 +
-                db      CL_ADD              ; $F2 -
-                db      CL_MUL              ; $F3 *
-                db      CL_MUL              ; $F4 /
-                db      CL_POW              ; $F5 ^
-                db      CL_AND              ; $F6 AND
-                db      CL_OR               ; $F7 OR
-                db      CL_XOR              ; $F8 XOR
-                db      CL_EQV              ; $F9 EQV
-                db      CL_IMP              ; $FA IMP
-                db      CL_MOD              ; $FB MOD
-                db      CL_IDIV             ; $FC integer division
 
 ; lg_apply: HL = lhs, DE = rhs, BC = apply leaf -> DE = result.
 ; The byte loop is shared; each leaf is the 2-3 byte ALU core that actually
@@ -489,6 +474,8 @@ ev_const:                                   ; LIST reads its numbers here: A = t
                 jr      c,ec_mark
                 cp      'Z'+1
                 jp      c,ev_f_name
+                or      a
+                call    m,ev_hook           ; a token
                 cp      MINUS_TOKEN         ; unary minus
                 jp      z,ev_f_neg
                 cp      PEEK_PREFIX         ; $FF -> PEEK / VPEEK / INP function token
@@ -501,24 +488,20 @@ ev_const:                                   ; LIST reads its numbers here: A = t
                 ld      a,(hl)
 ec_mark:
                 cp      '('
-                jp      z,ev_f_paren
+                jr      z,ec_evh
                 cp      '"'
-                jp      z,str_eval_lit
-                jr      ec_low              ; skip the FRMEVL entry
+                jr      nz,ec_low
+ec_evh:
+                call    ev_hook
+                cp      '('
+                jp      z,ev_f_paren
+                jp      str_eval_lit
                 ; FRMEVL, the MS-BASIC expression evaluator entry, for code outside BASIC (a
                 ; Disk BASIC handler evaluates its arguments through it). zb_frmevl
                 ; (basic/files.asm) returns the reference's DAC / VALTYP shapes.
                 ; $4C5F: `=` and then an expression, for a disk ROM's LSET and RSET.
 KEY_PART        defl    2
                 include "basic/key.asm"
-; DRAW and PLAY's parts here
-    IF NOT DEFINED MSX2_BASIC
-MCL_PART        defl    37
-                include "basic/mcl.asm"
-    ELSE
-MCL_PART        defl    36
-                include "basic/mcl.asm"
-    ENDIF
                 ds      $4C5F - $, $00
                 rst     $08                 ; SYNCHR
                 db      EQ_TOKEN
@@ -752,6 +735,8 @@ ev_disp:                                    ; keeps DE and HL
                 ld      h,0
                 add     hl,hl
                 ld      bc,ev_optab
+                cp      EV_FF_N
+                call    c,fn_hooks
                 add     hl,bc
                 ld      c,(hl)
                 inc     hl
@@ -764,14 +749,6 @@ fn_back:
                 pop     hl
                 ret
 
-; fn_max: A = E = the argument, below B; else Illegal function call.
-fn_max:
-                push    bc
-                call    get_byte_arg
-                pop     bc
-                cp      b
-                ret     c
-                jp      err_illegal
 ; fn_chan: A = E = the argument, a file's number; D = 0, FACTYP 2.
 fn_chan:
                 call    get_byte_arg
@@ -1186,6 +1163,48 @@ fix_real:
 ; Evidence: docs/concepts/numbers.md (the strict int16 domain).
 
                 include "basic/math-pow.asm"
+; cl_lvtab: the evaluator's precedence code of each binary operator, indexed by
+; token - GT_TOKEN ($EE..$FC), read once per operand with an absolute
+; `ld hl,cl_lvtab`. The CL_* codes are defined at the climber above.
+cl_lvtab:
+                db      CL_REL              ; $EE >
+                db      CL_REL              ; $EF =
+                db      CL_REL              ; $F0 <
+                db      CL_ADD              ; $F1 +
+                db      CL_ADD              ; $F2 -
+                db      CL_MUL              ; $F3 *
+                db      CL_MUL              ; $F4 /
+                db      CL_POW              ; $F5 ^
+                db      CL_AND              ; $F6 AND
+                db      CL_OR               ; $F7 OR
+                db      CL_XOR              ; $F8 XOR
+                db      CL_EQV              ; $F9 EQV
+                db      CL_IMP              ; $FA IMP
+                db      CL_MOD              ; $FB MOD
+                db      CL_IDIV             ; $FC integer division
+; fn_max: A = E = the argument, below B; else Illegal function call.
+fn_max:
+                push    bc
+                call    get_byte_arg
+                pop     bc
+                cp      b
+                ret     c
+                jp      err_illegal
+; fn_hooks: a function, A = its row, HL = 2 x A, its argument is there
+fn_hooks:
+    IF MODEL_MSX != MODEL_MSXTR
+                cp      SQR_TOKEN-LEFTD_TOKEN
+                call    nc,H_OKNO           ; on a turbo R it is MSX-MIDI's
+    ENDIF
+                jp      H_FING
+; DRAW and PLAY's parts here
+    IF NOT DEFINED MSX2_BASIC
+MCL_PART        defl    37
+                include "basic/mcl.asm"
+    ELSE
+MCL_PART        defl    36
+                include "basic/mcl.asm"
+    ENDIF
 ; $517A: DAC to the type in A (2 integer, 4 single, 8 double), for a disk ROM's MKI$ / MKS$ / MKD$.
                 ds      $517A - $, $00
                 jp      ms_docnv

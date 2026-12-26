@@ -185,6 +185,10 @@ MCL_PART        defl    25
 MCL_PART        defl    23
                 include "basic/mcl.asm"
     ENDIF
+    IF DEFINED MSX2_BASIC
+SCREEN_PART     defl    6
+                include "basic/screenmsx1.asm"
+    ENDIF
                 ds      $4000 - $, $00
 
 ; --- MSX cartridge header (MSX2 Technical Handbook, cartridge ROM format) ---

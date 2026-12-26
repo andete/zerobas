@@ -3574,6 +3574,8 @@ evidence/hookid_load.py	e4f9cfdbd428				n/a
 evidence/hookid_probe.py	8d76e2e6d77e				n/a	
 evidence/hookorder_probe.out	52c2a7b9c614	evidence/hookorder_probe.py	Philips_VG_8020 Philips_NMS_8250 Panasonic_FS-A1WSX		stated	file
 evidence/hookorder_probe.py	52c2a7b9c614				n/a	
+evidence/hookregs_probe.out		evidence/hookregs_probe.py	Philips_VG_8020 Philips_NMS_8250 Panasonic_FS-A1ST Panasonic_FS-A1GT		stated	file
+evidence/hookregs_probe.py	5d80bc9ab777				n/a	
 evidence/hookregs_run.out	5d80bc9ab777				unknown	
 evidence/hookscan_probe.py	d368e783534e				n/a	
 evidence/hookset_probe.out	8877138939a2	evidence/hookset_probe.py	MACHINE, once per machine		stated	file

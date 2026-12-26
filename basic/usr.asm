@@ -75,8 +75,20 @@ attr_hook:
                 ld      a,ATTR_TOKEN
                 call    H_ATTR
                 jp      err_illegal
+; ev_hook: H.EVAL, for an operand that is neither a number nor a variable: A = its first byte, HL on it. An extension that takes it drops
+; the word under the hook and returns as one for H.ATTR does.
+ev_hook:
+                ld      bc,evh_done
+                push    bc
+                call    H_EVAL
+                pop     bc
+                ret
+evh_done:
+                pop     bc                  ; the operand is done: back to who asked for it
+                jr      eva_value
 ev_f_attr:
                 call    attr_hook
+eva_value:
                 push    hl
 usr_ret:
                 call    usr_value

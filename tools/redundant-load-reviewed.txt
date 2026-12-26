@@ -103,3 +103,4 @@ set_factyp2      CLOBBER  writes FACTYP and leaves A = 2: the load reads the tex
 file_name        CLOBBER  returns D = the device, HL behind the name; A is lost with the hooks it calls (basic/filestmt.asm, 2026-12-25)
 pl_p_start       POINTER  returns HL = the voice's packet buffer (IX + 3), A as it came; the load reads the buffer (basic/mcl.asm)
 pl_string        POINTER  returns HL = the voice's string cells (the BIOS's GETVC2, $0153); A is its loop count; the load reads the length there
+H_PTRG           CLOBBER  an extension's hook: A is anything after it; the load reads the name's first letter (basic/vars.asm, 2026-12-26)

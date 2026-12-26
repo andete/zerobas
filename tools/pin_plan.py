@@ -118,7 +118,7 @@ PINS = [
     Pin(0x6B9C, 1, bytes.fromhex("AF"), None, "an extension has loaded a program in tokens: file 0 is read on"),
     Pin(0x6C1C, 3, "jp", "ms_clsall", "D-IFACEVALID close-all (every file written and closed, PTRFIL := 0, HL kept): jp ms_clsall"),
     Pin(0x46FF, 3, "jp", "uhl_sng", "D-IFACEVALID unsigned HL -> single: jp uhl_sng"),
-    Pin(0x4AFF, 4, bytes.fromhex("AF3264F8"), None, "the end of a disk ROM's FILES, COPY, BLOAD: xor a, PTRFIL := 0"),
+    Pin(0x4AFF, 4, bytes.fromhex("CD5CFFC3"), None, "the end of a disk ROM's FILES, COPY, BLOAD: call H_FINP, then PTRFIL := 0"),
     Pin(0x517A, 3, "jp", "ms_docnv", "DAC to the type in A (a disk ROM's MKI$, MKS$, MKD$): jp ms_docnv"),
     Pin(0x54F7, 1, bytes([0xC9]), None, "line addresses to numbers for a disk ROM's SAVE: ret, SAVE has done it"),
     Pin(0x521F, 3, "jp", "conint_body", "D-IFACEVALID CONINT: jp conint_body (ld de,(DAC+2), into get_byte_arg)"),

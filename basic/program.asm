@@ -54,7 +54,8 @@ dl_cmd:
                 push    hl
                 call    H_DIRD              ; a typed line is about to run
                 pop     hl
-                jr      go_stmt             ; takes back room a CLEAR gave; unwinds to the REPL at end of line
+                ld      sp,(SAVSTK)         ; takes back room a CLEAR gave; unwinds to the REPL at end of line
+                jp      es_typed
 dl_store:
                 call    parse_lineno        ; HL -> first digit; BC = number, HL at the
                                             ; body (parse_lineno eats the one separator
@@ -78,6 +79,8 @@ dl_lnok:
                 call    tokenise            ; the rest of the line; DE = behind it
                 pop     bc
                 push    de
+                ld      hl,KBFMIN
+                call    H_DIRD              ; the line is crunched, as for one that runs
                 ; AUTLIN is the number of the next line, with or without an AUTO, as on the references. An AUTO
                 ; ends where there is none, past LINENO_CEIL, and does not store a line without text.
                 ; Evidence: evidence/autocells_probe.out.
@@ -152,6 +155,7 @@ go_stmt:
 ; STOP, CTRL-STOP and the traps are looked at by exec_stmt, on every separator.
                 jp      exec_stmt
 rp_end:
+                call    H_PRGE
                 call    is_direct
                 jp      z,repl
                 ld      a,(ONEFLG)
@@ -246,7 +250,7 @@ do_break:
                                             ; break records and invalidates nothing
                 call    txt_mode            ; `Break in 10` on the TEXT screen (as the VG-8020),
                                             ; as ra_abort does for an error, not into the bitmap
-                call    out_scr
+                call    scr_plain
                 call    ms_crdonz
                 ld      hl,brk_msg
                 ld      de,(CURLIN)
@@ -449,6 +453,7 @@ ex_gosub:                                   ; ON ... GOSUB comes here too: HL on
 ; FORs go all the same and it is RETURN without GOSUB, whatever follows the word. `RETURN <line>` reads its line after
 ; that, as GOTO does, so an error in it is in RETURN's own line and finds the frame gone (as both references).
 ex_return:
+                call    H_RETU
                 push    hl
                 ld      hl,(SAVSTK)
                 ld      de,FOR_FRAME
@@ -683,6 +688,7 @@ restore_done:
 ex_on:
                 cp      ERROR_TOKEN         ; ON ERROR GOTO / GOTO 0
                 jp      z,ex_on_error       ; (not an <expr> ON...GOTO/GOSUB list)
+                call    H_ONGO              ; the token in A
                 ; An event: B = how many lines its list may have, C = where in TRPTBL the first goes.
                 ld      bc,1*256 + (low (ZTRAP+ZTI_STOP*ZTRAP_ENTSZ+1))
                 cp      STOP_TOKEN
@@ -882,23 +888,6 @@ ex_ff_stmt:
 ; --- the event-trap statements, in main's low region --------------------------
 ; INTERVAL ON|OFF|STOP, STRIG(n) ON|OFF|STOP and KEY(n) ON|OFF|STOP live in basic/trapstmt.asm. The trap
 ; machinery (check_traps, set_state, the ISR side) is elsewhere.
-    IF DEFINED MSX2_BASIC
-; From MSX2 on these are the BIOS's sub-ROM's, at its published entries (cbios/src/basic_sub.asm).
-ex_screen:
-                ld      ix,$0159
-                jr      exc_sub
-ex_color:
-                ld      ix,$0155
-exc_sub:                                    ; HL = the text, A and F as CHRGTR left them; HL back at the end
-                call    $015F               ; EXTROM
-                ret
-ex_width:
-                call    req_operand
-                call    eval_byte_arg   ; A = E = the width
-                ld      ix,$015D
-                jr      exc_sub
-    ENDIF
-
 ; --- ex_motor: MOTOR | MOTOR ON | MOTOR OFF ---------------------------------
 ; Exactly three forms; everything else is a Syntax error (measured, spec §3.5):
 ; MOTOR 1, MOTOR 0, MOTOR "ON", MOTOR A, MOTOR ON,OFF, MOTOR ON, -- and, unlike

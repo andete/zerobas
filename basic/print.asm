@@ -89,6 +89,7 @@ exp_loop:
                 jr      exp_loop
 exp_num:
                 call    num_text
+                call    H_PRTF
                 call    pnum_fit            ; a new line first if it does not fit
                 call    print_string
                 ld      a,' '
@@ -109,8 +110,11 @@ exp_nl_stmt:
 exp_done:                                   ; HL on the ':' or the line's end
                 jp      out_scr
 exp_comma:
-                inc     hl
+                push    hl
+                call    H_COMP
                 call    print_comma_zone    ; pad to the next 14-column zone
+                pop     hl
+                inc     hl
                 jr      exp_stmt_end
 
 pch_scr:
@@ -163,6 +167,7 @@ cas_say:
                 call    print_string
 ; --- print_crlf: CR + LF ---------------------------------------------------
 print_crlf:
+                call    H_CRDO
                 ld      a,13
                 rst     $18
                 ld      a,10
