@@ -2267,8 +2267,8 @@ evidence/basicrom_golf.out	fc16fb814cd0				unknown
 evidence/basicrom_synth.out	18f684639c78				unknown	
 evidence/basicrows_probe.out	9796fb30d298	evidence/basicrows_probe.py	Philips_VG_8020 Philips_NMS_8250		stated	file
 evidence/basicrows_probe.py	9796fb30d298				n/a	
-evidence/basicversion_probe.out		evidence/basicversion_probe.py			stated	file
-evidence/basicversion_probe.py					n/a	
+evidence/basicversion_probe.out	2ea3a36c0bde	evidence/basicversion_probe.py			stated	file
+evidence/basicversion_probe.py	2ea3a36c0bde				n/a	
 evidence/batchcheck.py	50d8ef148c85				n/a	
 evidence/bd2_probe.py	fa3a18fce72f				n/a	
 evidence/bd2_tapepos.out	6bbb351a1ff2				unknown	
