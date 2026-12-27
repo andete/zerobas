@@ -26,7 +26,7 @@ T += [f"{m}PUT SPRITE 2,(10,20),5,3" for m in ("", "SCREEN 1:", "SCREEN 2:", "SC
 T += [f"{m}PUT SPRITE 0,(-5,20),5,3" for m in ("SCREEN 2:", S4, S8, "SCREEN 5,2:")] + [f"{m}PUT SPRITE 0,(300,-3),5,3" for m in ("SCREEN 6:", "SCREEN 7:")]
 T += [f"{m}PUT SPRITE 0,(10,{y}),5,3" for m in (S4, "SCREEN 2:", S8) for y in (208, 209, 216)]
 T += [S5 + x for x in ("PSET(50,60):PUT SPRITE 1,STEP(3,4),5,3", "COLOR SPRITE(0)=79:PUT SPRITE 0,(10,20),5,3", "COLOR SPRITE$(0)=STRING$(16,64):PUT SPRITE 0,(-5,20),5,3", "COLOR SPRITE(0)=79:PUT SPRITE 0,(-5,20),,3", "PUT SPRITE 0,(-5,20),5:PUT SPRITE 0,(5,20)", "SET PAGE 1,1:PUT SPRITE 0,(10,20),5,3")]
-T += [f'{m}SPRITE$({n})={c}' for m, n, c in ((S4, 0, '"AB"'), (S5, 0, '"AB"'), (S5, 255, '"ABCDEFGHI"'), (S5, 256, '"A"'), (S5, -1, '"A"'), (S5, 1, '""'), ("SCREEN 5,2:", 1, "STRING$(32,65)"), ("SCREEN 5,2:", 63, '"A"'), ("SCREEN 5,2:", 64, '"A"'), ("SCREEN 6:", 1, '"A"'), ("SCREEN 7:", 1, '"A"'), (S8, 1, '"A"'), ("", 0, '"A"'))]
+T += [f'{m}SPRITE$({n})={c}' for m, n, c in ((S4, 0, '"AB"'), (S5, 0, '"AB"'), (S5, 255, '"ABCDEFGHI"'), (S5, 256, '"A"'), (S5, -1, '"A"'), (S5, 1, '""'), ("SCREEN 5,2:", 1, "STRING$(32,65)"), ("SCREEN 5,2:", 63, '"A"'), ("SCREEN 5,2:", 64, 'STRING$(32,65)'), ("SCREEN 6:", 1, '"A"'), ("SCREEN 7:", 1, '"A"'), (S8, 1, '"A"'), ("", 0, '"A"'))]
 T += [f'{m}SPRITE$(1)=STRING$({k},65):A=ASC(SPRITE$(1))+LEN(SPRITE$(1))' for m, k in ((S4, 8), (S5, 8), ("SCREEN 5,2:", 32), (S8, 8))] + ["A=LEN(SPRITE$(0))", f"{S5}SET PAGE 1,1:SPRITE$(1)=\"AB\""]
 T += ["COLOR SPRITE", "COLOR SPRITE(99", "COLOR SPRITE$", "PUT SPRITE", "PUT SPRITE 99"] + [S5 + x for x in (
     'COLOR SPRITE(32)="A"', "COLOR SPRITE$(32)=1", "COLOR SPRITE$(32)", "A$=COLOR SPRITE$(0)", 'PUT SPRITE 32,("A",1)', 'PUT SPRITE 0,(1,2),200,"A"',

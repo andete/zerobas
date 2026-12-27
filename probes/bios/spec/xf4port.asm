@@ -23,6 +23,11 @@ CAP     equ     $C001
 init:
                 di
                 in      a, ($F4)
+                ld      hl, CAP                 ; the machines' RAM differs at power-on: the whole capture is set first
+                ld      de, CAP+1
+                ld      bc, $0040-1
+                ld      (hl), $FF
+                ldir
                 ld      (CAP), a
                 ld      hl, vals
                 ld      de, CAP+1

@@ -67,9 +67,9 @@ xextromnx msx2eu SAME
 xextromnx msx2jp DIFFERS:3
 xextromnx msx2p DIFFERS:3
 xextromnx msxtr SAME
-xf4port msx2eu DIFFERS:22
+xf4port msx2eu SAME
 xf4port msx2jp SAME
-xf4port msx2p DIFFERS:22
+xf4port msx2p SAME
 xf4reset msx2eu DIFFERS:14
 xf4reset msx2jp DIFFERS:3
 xf4reset msx2p DIFFERS:14

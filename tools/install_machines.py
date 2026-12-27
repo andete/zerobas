@@ -35,10 +35,12 @@ and the response cache knows them as the subject by those paths as well as by th
 from __future__ import annotations
 
 import argparse
+import base64
 import glob
 import os
 import re
 import sys
+import zlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -246,6 +248,23 @@ def kanji_driver(xml: str) -> str:
     return xml
 
 
+# What the RAM holds at power-on, repeated over all of it: as openMSX has it for the reference machine of the generation (VG-8020,
+# NMS 8250, FS-A1WSX, FS-A1GT). Without it openMSX fills the RAM with $FF, and there are cartridges that crash on that.
+RAM_START = {"MSX1": b"\xff\xff\0\0" * 64 + b"\0\0\xff\xff" * 64, "MSX2": b"\0\xff" * 128 + b"\xff\0" * 128,
+             "MSX2+": b"\0\xff", "MSXTR": b"\xff\0\xff\0\0\xff\0\xff"}
+
+
+def ram_start(xml: str, gen: str) -> str:
+    """the machine with the RAM's contents at power-on"""
+    data = RAM_START[gen]
+    line = (f'<initialContent encoding="hex">{data.hex().upper()}<' if len(data) < 16 else
+            f'<initialContent encoding="gz-base64">{base64.b64encode(zlib.compress(data, 9)).decode()}<') + "/initialContent>"
+    xml, n = re.subn(r"</(RAM|MemoryMapper|PanasonicRAM)>", lambda m: line + m.group(0), xml)
+    if n != 1 or xml.count("<initialContent") != 1:
+        raise SystemExit(f"install_machines: {n} RAMs in a machine of {gen}, want 1, or its contents are there already")
+    return xml
+
+
 def rensha(xml: str) -> str:
     """the auto-fire slider of the Panasonic, Sanyo and Sony MSX2+ and of both turbo Rs: it pulses the space bar and trigger A.
     Hardware only, no BIOS call; openMSX's setting is `renshaturbo`, 0 to 100, and 0 is off"""
@@ -425,6 +444,9 @@ def main() -> int:
             if (g, region) != ("MSX1", "EU"):       # that one is product()
                 for disk, xml in enumerate(both):
                     out[basic_name(g, region, bool(disk))] = with_basic(xml, g, region, bool(disk))
+    for name in out:
+        gen = re.match(r"zerobas_(?:CBIOS_)?(MSXTR|MSX2\+|MSX2P|MSX2|MSX1)(?:_|$)", name).group(1).replace("2P", "2+")
+        out[name] = ram_start(out[name], gen)
     out["National_CF-3300_ZEROBASDISK"] = cf3300_rig(share_machines)
     if only:
         unknown = only - set(out)
