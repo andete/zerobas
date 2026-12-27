@@ -65,20 +65,20 @@ print("=== D-ECHO comparator ===")
 # the screen editor read back the remainder and BASIC rejected it.
 slots = [(0, "CLS"), (0, "10 ON ERROR GOTO 40")]
 check("head-swallowed line is MANGLED",
-      verdicts(slots, [(0, ZEROBAS, ["ZB"]),
-                       (0, ZEROBAS, ["ZBN ERROR GOTO 40", "Syntax error", "ZB"])]),
+      verdicts(slots, [(0, ZEROBAS, ["Ok"]),
+                       (0, ZEROBAS, ["OkN ERROR GOTO 40", "Syntax error", "Ok"])]),
       ["BLIND/rewrote", "MANGLED"])
 
 # the GREEN control: the same slots, the line delivered intact
 check("intact line is OK",
-      verdicts(slots, [(0, ZEROBAS, ["ZB"]),
-                       (0, ZEROBAS, ["ZB10 ON ERROR GOTO 40", "ZB"])]),
+      verdicts(slots, [(0, ZEROBAS, ["Ok"]),
+                       (0, ZEROBAS, ["Ok10 ON ERROR GOTO 40", "Ok"])]),
       ["BLIND/rewrote", "OK"])
 
 # --- 2. neither geometry may be hard-coded (the K6 shape, made permanent) ----
 for name, geo in (("VG8020 margin 2/width 37", VG8020),
                   ("zerobas margin 1/width 39", ZEROBAS)):
-    pre = "Ok" if geo is VG8020 else "ZB"
+    pre = "Ok" if geo is VG8020 else "Ok"
     check(f"intact line is OK on {name}",
           verdicts([(0, "CLS"), (0, "PRINT 1")],
                    [(0, geo, [pre]), (0, geo, [pre, "PRINT 1", " 1", pre])]),
@@ -101,7 +101,7 @@ for name, geo in (("VG8020", VG8020), ("zerobas", ZEROBAS)):
 # positive evidence and needs no growth proof; only the ABSENCE of it does.
 check("a payload that clears its own echo is not MANGLED",
       verdicts([(0, "PRINT 1"), (0, "CLS")],
-               [(0, ZEROBAS, ["ZBPRINT 1", " 1", "ZB"]), (0, ZEROBAS, ["ZB"])]),
+               [(0, ZEROBAS, ["OkPRINT 1", " 1", "Ok"]), (0, ZEROBAS, ["Ok"])]),
       ["OK", "BLIND/rewrote"])
 
 # 🔴 THE ROW THAT WOULD HAVE CAUGHT THE REGRESSION. `linemax` types a
@@ -112,8 +112,8 @@ check("a payload that clears its own echo is not MANGLED",
 # append -- a row count cannot.
 check("a payload whose output SCROLLS its echo away is not MANGLED",
       verdicts([(0, "POKE&HC100,7"), (0, "LIST")],
-               [(0, ZEROBAS, ["ZB10 " + "?" * 249, "ZBPOKE&HC100,7", "ZB"]),
-                (0, ZEROBAS, ["?" * 249, "?" * 249, "?" * 249, "ZB"])]),
+               [(0, ZEROBAS, ["Ok10 " + "?" * 249, "OkPOKE&HC100,7", "Ok"]),
+                (0, ZEROBAS, ["?" * 249, "?" * 249, "?" * 249, "Ok"])]),
       ["OK", "BLIND/rewrote"])
 
 # 🔴 THE 59-FIRE STORM. `missing` types `WIDTH 40:CLS:PRINT "AB";CHR$(35)`: the
@@ -149,36 +149,36 @@ check("a truncated echo on the same screen IS MANGLED",
 # and the baseline SURVIVES, so the following slot is judged normally.
 check("a payload with a control character is refused",
       verdicts([(0, "CLS"), (0, "2\t0 REMX"), (0, "PRINT 1")],
-               [(0, ZEROBAS, ["ZB"]), (0, ZEROBAS, ["ZB2      0 REMX", "ZB"]),
-                (0, ZEROBAS, ["ZB2      0 REMX", "ZBPRINT 1", " 1", "ZB"])]),
+               [(0, ZEROBAS, ["Ok"]), (0, ZEROBAS, ["Ok2      0 REMX", "Ok"]),
+                (0, ZEROBAS, ["Ok2      0 REMX", "OkPRINT 1", " 1", "Ok"])]),
       ["BLIND/rewrote", "BLIND/unprintable", "OK"])
 
 check("SCRMOD != 0 is BLIND, not MANGLED",
       verdicts([(0, "CLS"), (0, "PRINT 1")],
-               [(0, ZEROBAS, ["ZB"]), (2, ZEROBAS, ["garbage"])]),
+               [(0, ZEROBAS, ["Ok"]), (2, ZEROBAS, ["garbage"])]),
       ["BLIND/rewrote", "BLIND/mode"])
 
 # a blind slot destroys the BASELINE, so the NEXT slot has nothing to compare to
 check("the slot after a blind slot is blind too",
       verdicts([(0, "CLS"), (0, "PRINT 1"), (0, "PRINT 2")],
-               [(0, ZEROBAS, ["ZB"]), (2, ZEROBAS, ["garbage"]),
-                (0, ZEROBAS, ["ZBxxxxx", "ZB"])]),
+               [(0, ZEROBAS, ["Ok"]), (2, ZEROBAS, ["garbage"]),
+                (0, ZEROBAS, ["Okxxxxx", "Ok"])]),
       ["BLIND/rewrote", "BLIND/mode", "BLIND/rewrote"])
 
 check("a missing dump is NODUMP", verdicts([(0, "PRINT 1")], [None]), ["NODUMP"])
 
 check("a blank screen is not MANGLED",
       verdicts([(0, "CLS"), (0, "PRINT 1")],
-               [(0, ZEROBAS, ["ZB"]), (0, ZEROBAS, [])]),
+               [(0, ZEROBAS, ["Ok"]), (0, ZEROBAS, [])]),
       ["BLIND/rewrote", "BLIND/rewrote"])
 
 # --- 4b. D-ECHOCURSOR: the cursor standing on the echo is not a swallow -----
 # input-devices phase C (2026-10-20): a held cursor key walked the cursor up over
 # the `RUN` row; the dump read ` UN` with the cursor's LIVE cell at column 0.
 _g = ZEROBAS
-_run = screen(["ZB", " UN", "Z 1  0", "ZB"], **_g)
+_run = screen(["Ok", " UN", "Z 1  0", "Ok"], **_g)
 _r_cell = 1 * COLS + _g["margin"]
-_base = (0, _g["linlen"], screen(["ZB"], **_g))
+_base = (0, _g["linlen"], screen(["Ok"], **_g))
 check("cursor on the echo's first cell is BLIND/cursor",
       [t[3] for t in omsx_repl.echo_verdicts(
           [(0, "CLS"), (0, "RUN")],
@@ -195,13 +195,13 @@ check("a live cell that explains nothing stays MANGLED",
       ["BLIND/rewrote", "MANGLED"])
 
 # --- 5. mis_echoed reports only MANGLED, and names the case -----------------
-e = {0: (0, 39, screen(["ZB"], **ZEROBAS)),
-     1: (0, 39, screen(["ZBN ERROR GOTO 40", "Syntax error", "ZB"], **ZEROBAS))}
+e = {0: (0, 39, screen(["Ok"], **ZEROBAS)),
+     1: (0, 39, screen(["OkN ERROR GOTO 40", "Syntax error", "Ok"], **ZEROBAS))}
 check("mis_echoed names (case, slot, typed)",
       omsx_repl.mis_echoed(omsx_repl.echo_verdicts(
           [(7, "CLS"), (7, "10 ON ERROR GOTO 40")], e)),
       [(7, 1, "10 ON ERROR GOTO 40",
-        ["ZBN ERROR GOTO 40", "Syntax error", "ZB"])])
+        ["OkN ERROR GOTO 40", "Syntax error", "Ok"])])
 
 # --- 6. the guard is switchable, and OFF must emit nothing ------------------
 os.environ["ZEROBAS_ECHOGUARD"] = "off"

@@ -84,6 +84,22 @@ derived/bin/cbios_disk.rom: $(wildcard src/disk/* src/disk/basic/*)
 	@mkdir -p $(@D) derived/lst
 	@$(PASMO) -I src/disk src/disk/disk.asm $@ derived/lst/cbios_disk.lst
 
+# zerobas's MSX-DOS 2 ROM, for the turbo R machines and the C-BIOS_MSX-DOS2 cartridge, pasmo only: see src/disk2/README.txt.
+# Four banks of 16 KB. The first one holds two of the other pieces, which move to RAM at the start; src/disk2/places/
+# has their addresses, ready-made.
+ROMS_FULLPATH+=derived/bin/cbios_dos2.rom
+all: derived/bin/cbios_dos2.rom
+DOS2_PIECES:=derived/disk2
+$(DOS2_PIECES)/%.bin: src/disk2/%.asm $(wildcard src/disk2/* src/disk2/places/*)
+	@echo "Assembling: $<"
+	@mkdir -p $(@D)
+	@$(PASMO) -I src/disk2/places -I src/disk2 -I $(DOS2_PIECES) $< $@
+$(DOS2_PIECES)/rom.bin: $(DOS2_PIECES)/resident.bin $(DOS2_PIECES)/slots.bin
+derived/bin/cbios_dos2.rom: $(patsubst %,$(DOS2_PIECES)/%.bin,rom kernel basic dos1sys)
+	@echo "Joining: $@"
+	@mkdir -p $(@D)
+	@for i in $^; do cat $$i; head -c $$((16384 - $$(wc -c < $$i))) /dev/zero | LC_ALL=C tr '\000' '\377'; done > $@
+
 # The kanji font of the Japanese MSX2 and of every MSX2+ and turbo R: see src/kanji16-license.txt.
 ROMS_FULLPATH+=derived/bin/cbios_kanji.rom
 all: derived/bin/cbios_kanji.rom

@@ -2,11 +2,12 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """The next C-BIOS as one patch: C-BIOS at the base of cbios/UPSTREAM, plus everything changed in cbios/ here, plus the sources of BASIC and
-the disk ROM.
+of both disk ROMs.
 
     python3 tools/cbios_handover.py CBIOS_CHECKOUT DISK_TAG OUT_DIR
 
-BASIC (basic/*.asm, *.inc) goes to src/basic/, where src/main.asm finds it. OUT_DIR gets cbios/, the whole
+BASIC (basic/*.asm, *.inc) goes to src/basic/, where src/main.asm finds it. The disk ROMs are taken from DISK_TAG: disk/ goes to
+src/disk/, and disk2/ (MSX-DOS 2) to src/disk2/, with the addresses that disk2/build.py works out. OUT_DIR gets cbios/, the whole
 tree built and compared with our own ROMs, and cbios.patch, which `git am` or `git apply` takes on the base commit. The C-BIOS
 checkout is only read."""
 import glob
@@ -38,6 +39,42 @@ def our_rom(name: str) -> str:
     return install_machines.main_rom_of("MSXTR", (chip[1] or "").upper()) if chip else install_machines.rom_path(name)
 
 
+DOS2_README = """zerobas's MSX-DOS 2 ROM (BSD-2-Clause, see each file's header), built as
+cbios_dos2.rom: four banks of 16 KB. These files are a verbatim copy of disk2/
+at zerobas tag {tag} ({commit}). Pasmo only.
+places/ is made by zerobas's disk2/build.py: the addresses of the two pieces
+that move to RAM at the start, and the list of the words that hold one.
+Changing a source here makes them wrong: change it in zerobas, and copy again.
+"""
+
+
+def write(path: str, data: bytes) -> None:
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "wb") as f:
+        f.write(data)
+
+
+def disk_sources(tag: str, src: str, out: str, pasmo: str) -> tuple:
+    """src/disk/ and src/disk2/ as they are at `tag`: the number of files in src/disk/, and what is wrong"""
+    names = git(ROOT, "ls-tree", "-r", "--name-only", tag, "disk", "disk2").decode().splitlines()
+    text = {n: git(ROOT, "show", f"{tag}:{n}") for n in names if re.fullmatch(r"disk2?/[^/]+\.(asm|inc)", n)}
+    shared = {n for name, t in text.items() if name.startswith("disk/") for n in re.findall(rb'^[^;\n]*include\s+"(basic/[^"]+)"', t, re.M)}
+    text.update({"disk/" + n.decode(): git(ROOT, "show", f"{tag}:{n.decode()}") for n in shared})
+    old = {os.path.relpath(p, src) for p in glob.glob(src + "/disk/**/*", recursive=True) if os.path.isfile(p)}
+    bad = [f"src/{n} is not in {tag}: take it out by hand" for n in sorted(old - set(text) - {"disk/README.txt"})]
+    for n, t in text.items():
+        write(os.path.join(src, n), t)
+        if n.startswith("disk2/"):
+            write(os.path.join(out, n), t)              # where build.py works
+    write(os.path.join(out, "disk2", "build.py"), git(ROOT, "show", f"{tag}:disk2/build.py"))
+    subprocess.run([sys.executable, os.path.join(out, "disk2", "build.py"), os.path.join(out, "dos2.rom")], check=True, stdout=subprocess.DEVNULL,
+                   env=dict(os.environ, PASMO=pasmo))
+    for n in ("shift.inc", "resident.inc", "resident.rel", "slots.inc", "slots.rel", "kernel.rel"):
+        with open(os.path.join(out, "dos2", "shift0", n), "rb") as f:
+            write(os.path.join(src, "disk2", "places", n), f.read())
+    return sum(n.startswith("disk/") for n in text), bad
+
+
 def main() -> int:
     if len(sys.argv) != 4:
         sys.exit(__doc__)
@@ -62,28 +99,28 @@ def main() -> int:
         os.makedirs(os.path.dirname(os.path.join(tree, rel)), exist_ok=True)
         shutil.copy(os.path.join(ROOT, name), os.path.join(tree, rel))
 
-    disk = os.path.join(tree, "src", "disk")
-    for path in glob.glob(disk + "/**/*", recursive=True):
-        rel = os.path.relpath(path, disk)
-        if os.path.isfile(path) and rel != "README.txt":
-            with open(path, "wb") as f:
-                f.write(git(ROOT, "show", f"{tag}:{rel if rel.startswith('basic/') else 'disk/' + rel}"))
     pasmo = os.environ.get("PASMO", "pasmo")
+    commit = git(ROOT, "rev-parse", "--short=9", tag + "^{commit}").decode().strip()
+    count, bad = disk_sources(tag, os.path.join(tree, "src"), out, pasmo)
+    with open(os.path.join(tree, "src", "disk2", "README.txt"), "w") as f:
+        f.write(DOS2_README.format(tag=tag, commit=commit))
     subprocess.run(["make", "-C", tree, f"PASMO={pasmo}"], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    bin_dir, bad, n = os.path.join(tree, "derived", "bin"), [], 0
+    bin_dir, n = os.path.join(tree, "derived", "bin"), 0
     rom = sha1(os.path.join(bin_dir, "cbios_disk.rom"))
-    if rom != sha1(os.path.join(ROOT, "build", "disk.rom")):
-        bad.append("cbios_disk.rom is not build/disk.rom")
+    for name, mine in (("cbios_disk.rom", "disk.rom"), ("cbios_dos2.rom", "dos2.rom")):
+        if sha1(os.path.join(bin_dir, name)) != sha1(os.path.join(ROOT, "build", mine)):
+            bad.append(f"{name} is not build/{mine}")
     for path in sorted(glob.glob(bin_dir + "/*.rom")):
         name = os.path.basename(path)
-        if name in ("cbios_disk.rom", "cbios_music_cart.rom") or name.startswith(("cbios_main_msxtr", "cbios_sub_msxtr")):
+        if name in ("cbios_disk.rom", "cbios_dos2.rom", "cbios_music_cart.rom") or name.startswith(("cbios_main_msxtr", "cbios_sub_msxtr")):
             continue                            # compared above, or as a part of a larger ROM
         n += 1
         if sha1(path) != sha1(our_rom(name)):
             bad.append(f"{name} differs from ours")
-    readme = os.path.join(disk, "README.txt")
+    readme = os.path.join(tree, "src", "disk", "README.txt")
     text = open(readme).read()
-    text = re.sub(r"cbios-disk-rom-\d+ \(\w+\)", f"{tag} ({git(ROOT, 'rev-parse', '--short=9', tag + '^{commit}').decode().strip()})", text)
+    text = re.sub(r"cbios-disk-rom-\d+ \(\w+\)", f"{tag} ({commit})", text)
+    text = re.sub(r"These \d+ files", f"These {count} files", text)
     text = re.sub(r"\b[0-9a-f]{40}\b", rom, text)
     with open(readme, "w") as f:
         f.write(text)

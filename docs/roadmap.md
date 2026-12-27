@@ -157,22 +157,10 @@ costs a question.
    scarce ROM. An item that fails it is RE-TIERED or RETIRED rather than left
    open forever against a wall it will never be worth crossing.
 
-### CF-3300 hook denominator (D-NODISKDEN; no item file)
+### A hook the CF-3300 uses and ours does not (Joost 2026-09-15)
 
-*(from TODO.md@12f23e9d:4177-4223)* **Standing disk rule.**
-
-🎯 **THE RULING** (Joost, 2026-09-15): *"every hook claimed on 3300 we don't
-presumably is a sign of a defect or divergence."* **TWO DENOMINATORS THAT SHOULD
-AGREE**, and where they do not is where the next `LFILES` hides:
-
-*(The count table that followed, hook cells the CF-3300 claims against names this tree has, is measurement and rots; it is in `todo/history/TODO-prose.md`.)*
-
-⚠️ **SO JOOST'S "PRESUMABLY" IS TEMPERED TWICE OVER, AND BOTH TEMPERINGS ARE
-MEASUREMENTS.** `GET`/`PUT` are hooked on the reference and diverge NOT AT ALL;
-and of the dozen unasked verbs, the eight that can be asked all agree. **A claimed
-hook marks a CANDIDATE, not a defect** — which is exactly why the divergence is
-measured before a slot is ever hunted, and why that order kept the last hunt to
-two verbs instead of four.
+*"every hook claimed on 3300 we don't presumably is a sign of a defect or divergence."* It is a candidate, not yet a
+fault: `GET` and `PUT` were hooked there and answered the same here. So the difference is measured first.
 
 ### ROM space (Joost 2026-10-20 / 10-21)
 
@@ -285,5 +273,3 @@ believing it.
   readout gives an unmodelled result a self-describing sentinel (`<UNREADABLE: …>` with the screen text), never a
   bucket that reads as "nothing"; `make error-alphabet-check` enforces it for error-alphabet classifiers. Existing
   sentinels convert when touched, never in a sweep.
-- **The carve routes measured shut** ([D-LONGRUN](../todo/done/D-LONGRUN.md)): the mechanical carve family is about
-  20-40 B and none of it in one piece; the `push de` + `push_lhs_frame` + `set_factyp_int_ret` run stays refused.

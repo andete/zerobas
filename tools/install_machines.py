@@ -247,6 +247,7 @@ RAM_START = {"MSX1": b"\xff\xff\0\0" * 64 + b"\0\0\xff\xff" * 64, "MSX2": b"\0\x
 
 def ram_start(xml: str, gen: str) -> str:
     """the machine with the RAM's contents at power-on"""
+    xml = re.sub(r"\s*<initialContent.*?</initialContent>", "", xml)     # C-BIOS's files have it; the turbo R comes from an MSX2+'s
     data = RAM_START[gen]
     line = (f'<initialContent encoding="hex">{data.hex().upper()}<' if len(data) < 16 else
             f'<initialContent encoding="gz-base64">{base64.b64encode(zlib.compress(data, 9)).decode()}<') + "/initialContent>"

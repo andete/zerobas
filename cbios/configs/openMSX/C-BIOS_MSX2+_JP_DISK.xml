@@ -81,6 +81,7 @@
         <MemoryMapper id="Main RAM">
           <mem base="0x0000" size="0x10000"/>
           <size>512</size>
+          <initialContent encoding="hex">00FF</initialContent>
         </MemoryMapper>
       </secondary>
 
